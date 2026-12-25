@@ -43,6 +43,7 @@ export const HUNTS = {
   seats_under: 'Poniżej Poziomu {level} (ryzyko śmierci): {who}',
   share_you: 'Udział w XP Poziomu: {pct}% (znacznie poniżej Poziomu {top})',
   share_seat: '{name}, udział w XP Poziomu: {pct}% (znacznie poniżej Poziomu {top})',
+  tag_tutorial: 'Samouczek',
   tag_right_level: 'Zalecane',
   lean_xp: 'Więcej XP',
   lean_gold: 'Więcej złota',

@@ -76,7 +76,7 @@ export async function rules(base) {
     if (coach) cs.accountCoach = coach;
     return cs;
   };
-  const ctx = (cs, t) => ({ character: cs, account: null, now: () => t, wm: { openIds: () => [], isOpen: () => false } });
+  const ctx = (cs, t) => ({ character: cs, account: null, now: () => t, wm: { openIds: () => [], rows: () => [], isOpen: () => false } });
   /* TO-5 (QA pass 9: "Next: Better gear found" beside Hunt again): the hunt summary's Next press names an ACTION, a verb first, for every
      card it can name (every step but a knowledge card: launcher-coach.js heldStep); "Equip upgrades" for the card the QA met */
   for (const card of T.HUNT_TUTORIAL.filter((r) => !r.knowledge)) {
@@ -295,7 +295,7 @@ export async function rules(base) {
     const at = (sec, more) => ({ charLevel: 2, levelXp: 50, huntId: 'mill_cellar', sessionId: 's15', inParty: false, name: 'Wren', self: 0, role: 'melee_dps', discipline: 'club',
       skillXp: {}, slots: [strike, null, food, drink], read, huntMs: sec * 1000, tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 3, target: 18, done: false } }, paidTasks: [] }, ...more });
     const cellar = T.HUNT_TUTORIAL.filter((r) => /^cellar_/.test(r.id)).map((r) => r.id);
-    if (cellar.join() !== 'cellar_food,cellar_crowd,cellar_interrupt') fails.push('TO-15 CONTROL: the Cellar holds ' + cellar.join());
+    if (cellar.join() !== 'cellar_talents,cellar_food,cellar_crowd,cellar_interrupt') fails.push('TO-15 CONTROL: the Cellar holds ' + cellar.join());
     const lesson = (sec, more) => { const f = at(sec, more), c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
     /* silent on the way, at every Level and with the task's count full; What next too (tutorial-sections.js) */
     const full = { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 18, target: 18, done: true } }, paidTasks: [] };
@@ -304,7 +304,7 @@ export async function rules(base) {
     if (!/f\.huntId === 'mill_cellar'\) return null;/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next speaks in the Mill Cellar');
     const wind = { metric: 'target_winding_up', op: 'eq', value: true };
     const own = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
-    const DOORS = [['food', food, /^Add Cooked Shrimp to heal in a fight\.$/, null], ['crowd', own('turning_cut'), /^Add Sweeping Blow for fights with several enemies\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /^Add Stagger to stop his heavy bite\.$/, 'stagger']];
+    const DOORS = [['food', food, /^This slot holds food\. Press it to add some\.$/, null], ['crowd', own('turning_cut'), /^Sweeping Blow is made for several enemies\. Press the empty slot to add it\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /^Press the empty slot to add Stagger\.$/, 'stagger']];
     const { barSays } = await imp('src/shell/widgets/iron-coach.js');
     /* the free slot it rings stands in the group that will hold the ability: a healer's damage ability goes on the right, a fighter's on the left (played with a Staff, 2026-12-25) */
     const { barGroups } = await imp('src/shell/bar-groups.js');
@@ -579,7 +579,7 @@ export async function rules(base) {
     };
     /* the shell's account: one hero on the roster, so "a second hero" is a fact the coach can read */
     const ctxAt = (cs, t) => ({ character: cs, account: { characters: () => [cs], lastRoster: () => [{ slot: 0, exists: true, level: 5, name: 'Solo' }], statedLimit: () => 4 },
-      now: () => t, wm: { openIds: () => [], isOpen: () => false } });
+      now: () => t, wm: { openIds: () => [], rows: () => [], isOpen: () => false } });
     const cs = solo(true);
     const first = L.heldCard(ctxAt(cs, 1000));
     if (!first || first.id !== 'more_heroes') fails.push('TO-11 the Thicket at Level 5 opens on ' + JSON.stringify(first && first.id) + ', want Your recruits are ready ahead of Depth');
@@ -657,7 +657,7 @@ export async function rules(base) {
     const press = (cs) => {
       const calls = [], line = { kind: 'away', key: 'to12', slot: 0, facts: {} };
       const ctx = Object.assign(ctxAt(cs, 5000), { peers: () => [cs], alerts: { list: () => [line], dismiss() {}, mark() {} }, goTo: (slot, win) => calls.push('hero:' + slot + ':' + win),
-        wm: { close: (id) => calls.push('close:' + id), goTo: (id, o) => { calls.push('goTo:' + id + ':' + (o && o.tab)); return true; }, openTab() {}, isOpen: () => false, openIds: () => [] } });
+        wm: { close: (id) => calls.push('close:' + id), goTo: (id, o) => { calls.push('goTo:' + id + ':' + (o && o.tab)); return true; }, openTab() {}, isOpen: () => false, rows: () => [], openIds: () => [] } });
       const attrs = { 'data-alert': 'to12', 'data-go': 'ground', 'data-hunt': 'meadowbrook_thicket' };
       A.renderAway.act(ctx, null, 'away-go', { type: 'click' }, { getAttribute: (k) => (k in attrs ? attrs[k] : null) });
       return calls.join();

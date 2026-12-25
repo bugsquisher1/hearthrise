@@ -123,7 +123,7 @@ export const HUNT_TUTORIAL = {
   'The First Hunt': 'A Primeira Caçada',
   'Rats have taken over the Mill Cellar. This short hunt teaches how fights work, one step at a time.': 'Ratos tomaram o Porão do Moinho. Esta caçada curta ensina como as lutas funcionam, um passo de cada vez.',
   'Spend a Talent Point': 'Gaste um Ponto de Talento',
-  'Press Talents. The hunt waits until the point is spent.': 'Pressione Talentos. A caçada espera até o ponto ser gasto.',
+  'Open Talents. The hunt waits until the point is spent.': 'Abra Talentos. A caçada espera até o ponto ser gasto.',
   'Load ammo from the bag onto the Action Bar.': 'Coloque munição da bolsa na Barra de Ação.',
   'Leave the hunt, then load ammo from the bag.': 'Saia da caçada, depois carregue munição da bolsa.',
   'Target sets which monster the hero hits first. Follow hits whatever the tank is fighting.': 'Alvo define qual monstro o herói ataca primeiro. Seguir ataca o que o tanque estiver enfrentando.',

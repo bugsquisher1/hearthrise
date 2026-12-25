@@ -123,7 +123,7 @@ export const HUNT_TUTORIAL = {
   'The First Hunt': 'Pierwsze polowanie',
   'Rats have taken over the Mill Cellar. This short hunt teaches how fights work, one step at a time.': 'Szczury opanowały Piwnicę Młyna. To krótkie polowanie krok po kroku uczy, jak działa walka.',
   'Spend a Talent Point': 'Wydaj punkt talentów',
-  'Press Talents. The hunt waits until the point is spent.': 'Kliknij Talenty. Polowanie czeka, aż punkt zostanie wydany.',
+  'Open Talents. The hunt waits until the point is spent.': 'Otwórz Talenty. Polowanie czeka, aż punkt zostanie wydany.',
   'Load ammo from the bag onto the Action Bar.': 'Przenieś amunicję z torby na pasek akcji.',
   'Leave the hunt, then load ammo from the bag.': 'Opuść polowanie, potem załaduj amunicję z torby.',
   'Target sets which monster the hero hits first. Follow hits whatever the tank is fighting.': 'Opcja „Cel” określa, którego potwora bohater atakuje jako pierwszego. Przy ustawieniu „Podążaj” bohater atakuje cel tanka.',

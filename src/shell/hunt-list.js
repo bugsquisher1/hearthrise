@@ -100,6 +100,8 @@ export function huntRows() {
       /* WHO MAY COME is the server's party size on every ground, never the ground's start tiles: two tiles read "up to 1 more"
          on the Thicket while the server walked in four (panel 2026-11-01; heroes past the tiles stand beside them). */
       heroes: PARTY.maxSize,
+      /* the tutorial's own hunt (the Mill Cellar's rooms): on the list and the map, never a pick anything recommends (Tyler 2026-12-25) */
+      tutorial: g.rooms === true,
       packs: g.pockets.length, packMin: Math.min(...sizes), packMax: Math.max(...sizes),
       respawnS: Math.round(g.respawnMs / 1000),
       boss: g.pockets.some((p) => p.spawns.some((s) => MONSTERS[s.monster] && MONSTERS[s.monster].boss === true)),
@@ -302,7 +304,7 @@ export function recommendation(levels, rows = huntRows(), pays = null) {
   if (!lv.length) return { row: rows[0] || null, said: false };
   const lo = Math.min(...lv), top = Math.max(...lv);
   const open = rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt)), on = open.length ? open : rows;
-  const can = on.filter((r) => pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
+  const can = on.filter((r) => !r.tutorial && pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
   if (best) {
     const enough = Math.max(...can.map((r) => pays[r.hunt])) * NEXT_BAND_PM;
     /* ...never DOWN to a ground it has outgrown too (lane/ladder-10-30, C-11): past Wickstead's band a four was sent back to the lower Sewer, whose band
@@ -338,7 +340,7 @@ export const FRESH_PM = 850;
 export function freshGround(levels, rows, pays, usual, hunted) {
   if (!hunted || !pays || !usual || !hunted.has(usual.hunt) || !Object.hasOwn(pays, usual.hunt) || !levels.length) return null;
   const lo = Math.min(...levels), top = Math.max(...levels), enough = pays[usual.hunt] * FRESH_PM;
-  return rows.filter((r) => !hunted.has(r.hunt) && r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt) && pays[r.hunt] * 1000 >= enough)
+  return rows.filter((r) => !r.tutorial && !hunted.has(r.hunt) && r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt) && pays[r.hunt] * 1000 >= enough)
     .sort((x, y) => pays[y.hunt] - pays[x.hunt] || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null;
 }
 /** The grounds this hero has hunted, the server's: a step held on the ground (danger-sections.js) and its open or latest hunt. Null before the section comes. */
@@ -423,6 +425,7 @@ export function diedOnPick(sc, h) {
 /** THE LIST'S TAGS on one ground: "Recommended" on the advice, where it is said (it pays this company most), "Not Yet Hunted" on the ground never hunted it names beside it, and "Better gear" on the ground whose gear
     beats what drops there (hunt-tutorial.js gearStep: the coach's own answer). Two questions, one name each. Pure. */
 export function adviceTag(r, rec, step) {
+  if (r.tutorial) return t('hunts.tag_tutorial');
   if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');
   if (rec && rec.fresh && rec.fresh.hunt === r.hunt) return t('hunts.key_not_hunted');
   return step && step.hunt === r.hunt ? t('hunts.tag_next_step') : '';

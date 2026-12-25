@@ -60,8 +60,10 @@ export function stepCard(ctx, card) {
   if (HEROES[card.id] && card.who) {
     return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
-  if (card.id === 'last_room' && topOf(ctx.wm) === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '[data-hs-act="again"]:not([disabled])')] };
+  if (card.id === 'last_room' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, text: t('coach.last_room_report'), textIn: null, rings: [inWin(REPORT, '[data-hs-act="again"]:not([disabled])')] };
   if (card.id === 'cellar_talents') return topOf(ctx.wm) === 'talents' ? { ...talentsCard(card), textIn: null } : card;
+  if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,
+    rings: [inWin('recruit', '[data-hs-act="recruit-send"]:not([disabled])')] };
   if (card.id === 'recruit_town' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, text: t('coach.recruit_report'), textIn: null, rings: [inWin(REPORT, '.rn-party .hh-tool')] };
   if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);

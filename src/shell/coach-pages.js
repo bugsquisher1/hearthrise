@@ -30,8 +30,10 @@ export function pagedCard(ctx, card) {
   const rows = card && ctx.character && PAGES[card.id];
   if (!rows) return begun(card);
   const at = rows.find((p) => !isRead(ctx.character, p.id) && onScreen(ctx.doc, p.on));
-  if (!at) return begun(card);
-  return { ...card, page: at.id, part: 'pg_' + at.id, said: true, whole: true, holdOpen: true, win: at.win || topOf(ctx.wm), near: !!at.win && !!at.hooks, textIn: null, start: null, also: null,
+  /* a page about the World waits for the window over it to close: the report's own card, or the last step's, sends the player there */
+  const top = topOf(ctx.wm);
+  if (!at || (!at.win && top)) return begun(card);
+  return { ...card, page: at.id, part: 'pg_' + at.id, said: true, whole: true, holdOpen: true, win: at.win, near: !!at.win && !!at.hooks, textIn: null, start: null, also: null,
     title: t('coach.pg_' + at.id + '_t'), text: t('coach.pg_' + at.id, { skill: (ABILITIES[card.spell] || {}).n || '' }), rings: at.hooks ? [at.hooks] : [], got: t('coach.next_page') };
 }
 

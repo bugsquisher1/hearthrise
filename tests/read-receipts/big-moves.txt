@@ -1,3 +1,6 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
-6Xl17lBl 8fsNtCdD AHa5h8AO EsicZzso FwvO50Qo Gs40I2O6 IobxdHtc K-BRu6yB KjMW52SH NT-LFMQg RuGsmcdx V3s0LfwV WJ2ky63y ZEoNMY6S ZXrYpC3t _d1u3VL7
-azX2rVR- eurjJpU_ inWKR_Jx kpdFoNJZ mSs3nrlx nD8tBAQQ ohdOCtIZ pmZLtGTG w7OGfgRO xeRvV8ku zAEkg0b6 zMxRbYrJ
+-QlJTqQ- -qlpmUas 2bd7G9CN 5NNlGjAH 6W4ewVX3 6Xl17lBl 8QQB3ny9 8fsNtCdD AHa5h8AO AWtHB0s_ Bxlum-M4 ClDjMj4g DgxkiTSI EAo8iJhm EsicZzso FftJZuu9
+FrdCRDcd FwvO50Qo Gs40I2O6 HOFZOCJE IeDLadfg IobxdHtc K-BRu6yB KjMW52SH KrdaspmS KsgVLFQu MrAUF6R5 NT-LFMQg QN8Bd6ol QkADXcUD RuGsmcdx SHpEtYWG
+V3s0LfwV WJ2ky63y WNyyfSP4 ZEoNMY6S ZXrYpC3t _29Zp7Fz _d1u3VL7 a4voVJO1 aHTIPv08 azX2rVR- e07Bl9ek eurjJpU_ gvmN7dmS hgslQfzR inWKR_Jx jxwMyD-d
+kpdFoNJZ lFQFbC99 mRWBdbxl mSs3nrlx nD8tBAQQ ohdOCtIZ pmZLtGTG rZWgwl8Z ssRuJSLz sz9RfWOI tqxeBdEt v57FEbJD w-sC6uY- w7OGfgRO xCabPIVW xCgmDfdT
+xeRvV8ku zAEkg0b6 zMxRbYrJ

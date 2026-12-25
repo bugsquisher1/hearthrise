@@ -166,6 +166,9 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       if (cx && cx.guard && fresh.includes(cx.guard)) return cx.guard;
       /* (the monster its condition found: enemy_in_shell, enemy_healing) */
       if (cx && cx.foe && fresh.includes(cx.foe)) return cx.foe;
+      /* (what ends a wind-up takes the hero's own target while it winds one up, before the roles it would pick) */
+      const own = row.interrupts ? fresh.find((m) => m.id === hero.target && m.cast) : null;
+      if (own) return own;
       if (Array.isArray(row.prefers)) {
         const picked = fresh.find((m) => { const r = monsterRoleOf(inst, m); return !!r && row.prefers.some((id) => MONSTER_ROLES[id] === r); });
         if (picked) return picked;
@@ -608,7 +611,8 @@ function effect(inst, u, row, t, sc, v) {
   const answer = (m) => {
     if (!m || m.alive !== true) return;
     const winding = !!m.cast;
-    if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);
+    /* (one monster a cast: the one it was aimed at, or in a shape the hero's own target) */
+    if (row.interrupts === true && m.id === (AREA_TARGETS.includes(row.target) ? u.target : t.id)) interrupt(inst, m, sc, u, row.id);
     if (hasEffect(m, 'stuns')) interrupt(inst, m, sc, u, row.id);
     /* THE COUNTER of an attack (src/data/foe-attacks.js): its one ability ends it, or takes what it left off this monster */
     counterLands(inst, sc, u, m, row.id);

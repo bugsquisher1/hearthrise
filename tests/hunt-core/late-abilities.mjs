@@ -426,7 +426,7 @@ const cases = {
     };
     const wrong = [];
     for (const s of Object.values(SG)) {
-      if (!s.move || s.aura || s.needs) continue;
+      if (!s.move || s.aura || s.needs || s.gathers) continue;   // (a gather moves monsters, which this reading leaves out: big-moves.mjs gather-pulls)
       for (const [id, r] of Object.entries(A)) if (r.pair && (M.AD.isMove(id, s.move) || s.reacts.some((x) => x.of && M.AD.isMove(id, x.of)))) {
         const starts = L.startsRule(s, r), did = [3, BIG.hp].some((hp) => after(hp, id, s.id) !== after(hp, id, null));
         if (starts !== did) wrong.push(s.id + ' with ' + id + (did ? ' works and is not said' : ' is said to start it and does nothing'));
@@ -507,7 +507,7 @@ const mutants = [
   { name: 'Limepot poisons nobody', case: 'limepot', edits: [['src/data/abilities.js', "element: 'poison', status: 'limed'", "element: 'poison'"]] },
   { name: 'a hero dug in loads no faster', case: 'dug-in', edits: [['src/core/hunt/damage.js', 'slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst)', 'slowed(u, COMBAT_BALANCE.tickMs, inst)']] },
   { name: 'digging in costs nothing', case: 'dug-in', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: 250', 'quickPm: 1000']] },
-  { name: 'Shield Bash weakens nothing', case: 'shield-bash', edits: [['src/data/abilities.js', "hitPm: 450, status: 'bashed'", 'hitPm: 450']] },
+  { name: 'Shield Bash weakens nothing', case: 'shield-bash', edits: [['src/data/abilities.js', "hitPm: 450, interrupts: true, status: 'bashed'", 'hitPm: 450']] },
   { name: 'Iron Wall shells the party', case: 'iron-wall', edits: [['src/data/abilities.js', "target: 'self', shieldPm: 7000, base: 60,", "target: 'party', radius: 8, shieldPm: 7000, base: 60,"]] },
   { name: 'nothing that hits a hero is hurt', case: 'bristle', edits: [['src/core/hunt/damage.js', 'for (const th of thornsOf(target)) {', 'for (const th of []) {']] },
   { name: 'a tick is hurt back', case: 'bristle', edits: [['src/core/hunt/damage.js', "isMonster(source) && !(ability && ability.dot) && Array.isArray(target.statuses)", 'isMonster(source) && Array.isArray(target.statuses)']] },

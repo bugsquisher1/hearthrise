@@ -66,6 +66,9 @@
 //   (one target or a shape), applied to every monster it reaches that still stands, after its hit:
 //     interrupts: true = ENDS its wind-up (a monster's spell, or the heavy blow a role winds up: one engine state, monster-spells.js
 //       `cast`): it lands nothing, `spell_end` says why ('interrupted'), and its cooldown runs on as if it had landed (Stagger)
+//       Every weapon type has one open from the start (owner 2026-12-25: a new hero interrupts as "whoever they created the character as"), on
+//       its own target alone whatever its shape. An attack with a Counter still ends for its Counter only. The Hammer's and the Crossbow's
+//       also push (pushMs), which keeps them the stronger answer
 //     pushMs: its next swing waits this much longer (whole sub-steps, at most ABILITY_RULES.pushMaxMs): an interrupted monster does
 //       not swing at once instead (Stagger: 1 s)
 //   type: THE KIND OF WORK THE ROW DOES (ABILITY_TYPES), one a row. Talents and Signatures may name a type, so a swap inside it never wastes them
@@ -221,7 +224,7 @@ export const ABILITIES = Object.freeze([
      about 12, its max hit 7, and 700 floored the strike's top 4.9 to 4 (3.0 landed against a swing's 3.2); 720 is the smallest share that
      beats a swing at Levels 10, 60 and 110 (tests/hunt-core/spell-rule.mjs power-strike-beats-a-swing), +2.9%. */
   ab({ id: 'power_strike', n: 'Power Strike', type: 'primary', disciplines: ['shield', ...(FIST_LINE.live ? [FIST_LINE.family] : [])], lane: 'offense', cdMs: 6000, mana: 6,
-    target: 'enemy', hitPm: 720, base: [7, 13] }),
+    target: 'enemy', hitPm: 720, base: [7, 13], interrupts: true }),
   /* STAND FAST, THE SHIELD'S COUNTER (owner 2026-12-23, took over from Mend): Health back and 15% less damage taken for 6 s, so the one heavy
      blow it is braced for lands lighter, or at a quarter when it is a boss's crushing blow. 12 s, so up half the time.
      8 mana, under the others' 1 a second (12 until the same day): it stays on every tank's bar, and at 12 a lone Level 10 hero bought a mana
@@ -232,7 +235,7 @@ export const ABILITIES = Object.freeze([
      IRON WALL: one shell on the tank, more than twice a hero's share of Shelter. BRISTLE: what hits the tank is hurt by it, and nothing slows. RIME
      STRIKE: ice, and harder on what Frost Slam chilled. */
   ab({ id: 'shield_bash', n: 'Shield Bash', type: 'primary', pair: 'power_strike', disciplines: ['shield'], lane: 'offense', cdMs: 6000, mana: 6, unlock: 25,
-    target: 'enemy', hitPm: 450, status: 'bashed' }),
+    target: 'enemy', hitPm: 450, interrupts: true, status: 'bashed' }),
   ab({ id: 'iron_wall', n: 'Iron Wall', type: 'protection', pair: 'shelter', disciplines: ['shield'], party: true, lane: 'support', cdMs: 20000, mana: 25, unlock: 35,
     rune: 'chalked_earth_rune', target: 'self', shieldPm: 7000, base: 60, magicXpMult: 250, whenBelowPct: 80, versions: [25, 30, 36, 43, 52] }),
   ab({ id: 'bristle', n: 'Bristle', type: 'control', pair: 'frost_slam', disciplines: ['shield'], party: true, lane: 'support', cdMs: 12000, mana: 8, unlock: 50,
@@ -252,7 +255,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'cross_cut', n: 'Cross Cut', type: 'area', takes: 'turning_cut', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,
     target: 'ring', maxHits: 3, hitPm: 900, few: { n: 3, pm: 1600 } }),
   ab({ id: 'reprisal', n: 'Reprisal', type: 'recovery', takes: 'mend', disciplines: ['sword'], lane: 'offense', cdMs: 10000, mana: 10, target: 'enemy',
-    hitPm: 720, base: [7, 13], leechPm: 500, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }] }),
+    hitPm: 720, base: [7, 13], interrupts: true, leechPm: 500, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }] }),
   /* PARRY, THE SWORD'S COUNTER (docs/design/redesign/23-spell-audit.md sections 4 and 7, wave 3: the sword shared every move it had; 02's
      "guard against one heavy blow"). A support cast on the sword's target that lands only its status, Parried (statuses.js): that
      monster's next blow within 2 s, a swing or a wind-up's landing, lands nothing. Every 10 s, 10 mana, no rune. A new slot starts on "my
@@ -301,7 +304,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'harrow', n: 'Harrow', type: 'area', takes: 'turning_cut', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
     maxHits: 8, hitPm: 500, vsStatus: { status: 'bleed', pm: 1400 } }),
   ab({ id: 'red_harvest', n: 'Red Harvest', type: 'recovery', takes: 'mend', disciplines: ['dual_axe'], lane: 'offense', cdMs: 12000, mana: 10, target: 'ring',
-    maxHits: 8, hitPm: 300, leechPm: 400, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }, { metric: 'enemies_in_aoe', op: 'gte', value: 1 }] }),
+    maxHits: 8, hitPm: 300, interrupts: true, leechPm: 400, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }, { metric: 'enemies_in_aoe', op: 'gte', value: 1 }] }),
   /* REND, THE AXES' COUNTER, the two axes' strike (Tyler 2026-11-21, call 32-3: it stays at 6 s): two hits and a bleed a hit, on the RUPTURE family
      (Tyler 2026-10-23); its bleed ticks a share of the axes' own blow at the rune's tier (statuses.js bleed blowPm, tierPermille). */
   ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'], lane: 'offense', cdMs: 6000, mana: 8, rune: 'chalked_rupture_rune', target: 'enemy',
@@ -341,7 +344,7 @@ export const ABILITIES = Object.freeze([
      (`prefers`, 23-spell-audit.md section 4: the bow's job is the back row): a Shooter, Caster or Stalker in reach first, else the
      bow's own target. */
   ab({ id: 'precision_shot', n: 'Precision Shot', type: 'primary', disciplines: ['ranged'], lane: 'offense', cdMs: 6000, mana: 6, ammo: 1,
-    target: 'enemy', prefers: ['shooter', 'caster', 'stalker'], hitPm: 750, base: [7, 12] }),
+    target: 'enemy', prefers: ['shooter', 'caster', 'stalker'], hitPm: 750, base: [7, 12], interrupts: true }),
   /* RAKING SHOT (the area-spells design): an arrow line with no element, 4 tiles from the hero through its aim, each monster on
      it hit for 80% of the hero's own largest blow (hitPm). Two shots of the bar's ammo a cast. The Ranger's area that a slime's
      element resistance never touches (Andy 11-06: every Ranger area was fire). PROVISIONAL, unmeasured. */
@@ -352,7 +355,7 @@ export const ABILITIES = Object.freeze([
      against Brutes and Warders, which it takes first, and on a boss. ARROWFALL: a wider patch, softer. RIME VOLLEY: ice, and it Chills. SLIP AWAY:
      the monsters on the bow turn to the rest of the party, and for 6 s it takes less. */
   ab({ id: 'barbed_arrow', n: 'Barbed Arrow', type: 'primary', pair: 'precision_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 6000, mana: 6, ammo: 1, unlock: 25,
-    target: 'enemy', prefers: ['brute', 'warder'], hitPm: 240, status: 'barbed' }),
+    target: 'enemy', prefers: ['brute', 'warder'], hitPm: 240, interrupts: true, status: 'barbed' }),
   ab({ id: 'arrowfall', n: 'Arrowfall', type: 'area', pair: 'raking_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 10000, mana: 12, ammo: 3, unlock: 35,
     target: 'area', side: 2, hitPm: 230 }),
   ab({ id: 'rime_volley', n: 'Rime Volley', type: 'rune', pair: 'flame_volley', disciplines: ['ranged'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_ice_rune', ammo: 3,
@@ -385,7 +388,7 @@ export const ABILITIES = Object.freeze([
      small group; HUNTER'S RESOLVE heals the thrower for half of what it takes; SHIELD BRACE is a short strong guard; FINISHING THROW lands hard on
      what is nearly down. No throw spends anything: the javelin comes back. */
   ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 8,
-    target: 'enemy', hitPm: 480, base: [5, 9], status: 'chill', turnsMs: 4000, turns: 2 }),
+    target: 'enemy', hitPm: 480, base: [5, 9], interrupts: true, status: 'chill', turnsMs: 4000, turns: 2 }),
   ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, target: 'line', len: 3,
     maxHits: 2, hitPm: 660, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 11000, mana: 10, unlock: 5,
@@ -408,7 +411,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'reap', n: 'Reap', type: 'control', counter: true, disciplines: ['scythe'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy', reach: 6, drags: 3,
     hitPm: 350, base: [3, 5], trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'long_cut', n: 'Long Cut', type: 'primary', takes: 'power_strike', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, target: 'enemy', reach: 3,
-    hitPm: 800, base: [7, 13] }),
+    hitPm: 800, base: [7, 13], interrupts: true }),
   ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
     maxHits: 8, hitPm: 500, base: [3, 6], vsStatus: { status: 'pulled', pm: 1600 } }),
   ab({ id: 'shackle', n: 'Shackle', type: 'control', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'enemy', reach: 3, links: 4,
@@ -417,7 +420,7 @@ export const ABILITIES = Object.freeze([
     selfStatus: 'gather_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* THE CHAIN SCYTHE'S LATE FOUR, each the later half of a pair */
   ab({ id: 'far_hook', n: 'Far Hook', type: 'primary', pair: 'long_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, unlock: 25, target: 'enemy', reach: 5,
-    hooks: true, hitPm: 600, status: 'stunned' }),
+    hooks: true, hitPm: 600, interrupts: true, status: 'stunned' }),
   ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35, target: 'ring',
     maxHits: 8, hitPm: 450, hastens: { move: 'reap', ms: 1000 } }),
   ab({ id: 'tangle', n: 'Tangle', type: 'control', pair: 'shackle', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 50, target: 'self',
@@ -430,7 +433,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 9000, mana: 20, target: 'enemy', hitPm: 1000, base: [12, 18],
     magicXpMult: 1600 }),
   ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 11000, mana: 20, target: 'enemy',
-    hitPm: 500, base: [5, 9], status: 'unwritten', magicXpMult: 1600 }),
+    hitPm: 500, base: [5, 9], interrupts: true, status: 'unwritten', magicXpMult: 1600 }),
   ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
     hitPm: 150, base: [2, 3], element: 'poison', status: 'slow_rot', magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'turn_the_page', n: 'Turn the Page', type: 'area', disciplines: ['grimoire'], lane: 'offense', cdMs: 15000, mana: 22, unlock: 5, target: 'enemy',
@@ -449,7 +452,7 @@ export const ABILITIES = Object.freeze([
     target: 'area', hitPm: 730, base: [7, 12], element: 'ember', magicXpMult: 1600, versions: [25, 30, 36, 43, 52] }),
   /* (it no longer kills a Level 10 monster in one cast: 126% of one before the spell rule, about two thirds now) */
   ab({ id: 'frost_lance', n: 'Frost Lance', type: 'primary', counter: true, disciplines: ['destruction'], lane: 'offense', cdMs: 6000, mana: 20, rune: 'chalked_ice_rune',
-    target: 'enemy', hitPm: 1140, base: [12, 18], element: 'frost', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
+    target: 'enemy', hitPm: 1140, base: [12, 18], interrupts: true, element: 'frost', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   /* HOARFROST (the area-spells design): an ICE rune spell on Fireball's 3x3, and every monster it hits is Chilled (statuses.js:
      its swings and spell windups run 30% slower for 4 s), so frost slows a pack and its casts where fire burns hardest.
      PROVISIONAL, unmeasured. */
@@ -463,7 +466,7 @@ export const ABILITIES = Object.freeze([
      lighter fire hit that burns. HAILFALL: ice on a 5x5, half as often. EMBER BED: the ground burns for 6 s where the pack stands. HUSH: no
      monster near the Mage starts an ability for 6 s. */
   ab({ id: 'ember_dart', n: 'Ember Dart', type: 'primary', counter: true, pair: 'frost_lance', disciplines: ['destruction'], lane: 'offense', cdMs: 6000, mana: 20,
-    rune: 'chalked_fire_rune', unlock: 25, target: 'enemy', hitPm: 500, element: 'ember', status: 'smolder', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
+    rune: 'chalked_fire_rune', unlock: 25, target: 'enemy', hitPm: 500, interrupts: true, element: 'ember', status: 'smolder', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   ab({ id: 'hailfall', n: 'Hailfall', type: 'area', counter: true, pair: 'fireball', disciplines: ['destruction'], lane: 'offense', cdMs: 16000, mana: 45, rune: 'chalked_ice_rune',
     unlock: 35, target: 'area', side: 2, hitPm: 660, element: 'frost', magicXpMult: 1600, versions: [45, 54, 65, 78, 94] }),
   ab({ id: 'ember_bed', n: 'Ember Bed', type: 'control', pair: 'hoarfrost', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_fire_rune',
@@ -505,7 +508,7 @@ export const ABILITIES = Object.freeze([
      Bible §17: a fixed, non-stacking vulnerability that no rune tier raises). Its hits land double alone (aloneHitPm), in place of
      Undertow, cut (23 section 4). */
   ab({ id: 'green_sickness', n: 'Pestilence', type: 'area', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, rune: 'chalked_poison_rune',
-    target: 'area', hitPm: 400, base: [3, 6], element: 'poison', status: 'sickness', aloneHitPm: 2000, magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
+    target: 'area', hitPm: 400, base: [3, 6], interrupts: true, element: 'poison', status: 'sickness', aloneHitPm: 2000, magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   /* PROTECTIVE WARD (Bible §17: Restoration's friend shield; roadmap p22; the name is the Bible's, the designer's to
      keep): an EARTH rune spell that shields the ally its conditions name (else the lowest wounded one in reach)
      while that ally holds no shield. Its shell is a share of the staff's blow sized to today's Level 60 (0.85 of a monster's

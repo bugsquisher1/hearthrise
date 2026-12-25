@@ -566,6 +566,47 @@ const cases = {
     if (mark(1000, true) !== 11) return 'with its own target marked the Mark took monster ' + mark(1000, true) + ', not the healthiest unmarked (11)';
     return null;
   },
+  /* EVERY WEAPON INTERRUPTS (owner 2026-12-25): each weapon type has one open from the start, fired in a real cast at a target winding up. Its
+     swap (`pair`) keeps it where the swap strikes too. In a shape it ends the hero's own target's wind-up alone. */
+  'every-weapon-interrupts': (M) => {
+    const rows = Object.values(M.AD.ABILITIES), ends = (d) => rows.filter((r) => r.disciplines.includes(d) && r.interrupts === true), seen = [];
+    const kit = { ranged: ['ranger', 7], crossbow: ['ranger', 7], javelin: ['skirmisher', 4], destruction: ['mage', 7], grimoire: ['mage', 7], restoration: ['healer', 7], shield: ['tank', 1] };
+    const windup = () => ({ s: 'heavy_blow', ms: 1600, left: 900, kind: 'cone', x: 13, y: 3, dx: -1, dy: 0, r: 0, len: 2 });
+    for (const d of M.AD.DISCIPLINE_IDS) {
+      const open = ends(d).filter((r) => !r.unlock);
+      if (open.length !== 1) return d + ' has ' + open.length + ' interrupts open from the start: ' + open.map((r) => r.id);
+      const swap = rows.find((r) => r.pair === open[0].id && r.target === 'enemy' && !r.rune);
+      if (swap && swap.interrupts !== true) return d + ' loses its interrupt by choosing ' + swap.n;
+      const [role, range] = kit[d] || ['melee_dps', 1], row = open[0];
+      const bag = Object.assign({ iron_arrows: { loaded: 50 } }, row.rune ? { [row.rune]: { loaded: 5 } } : {});
+      const x = oneHero(M, { role, acc: 1000, maxHit: 40, target: 10, mana: 500, maxMana: 500, hp: 900, maxHp: 1000 },
+        { hs: supplySession(M, { bag }), range, ammo: 'iron_arrows', bar: [{ action: { type: 'ability', id: row.id }, conditions: [], join: 'and' }] },
+        [{ x: 13, y: 3, hp: 5000, maxHp: 5000 }, { x: 13, y: 4, hp: 5000, maxHp: 5000 }]);
+      x.sc.rng = rngOf(M, 21);
+      const [own, near] = [10, 11].map((id) => x.inst.world.units.find((u) => u.id === id));
+      own.cast = windup(); near.cast = windup();
+      M.abilities.castAbilities(x.inst, x.sc);
+      if (casts(x.sc)[0] !== row.id) return d + ': ' + row.id + ' was not cast: ' + JSON.stringify(casts(x.sc));
+      if (own.cast) return d + ': ' + row.id + ' left its target winding up';
+      if (!near.cast) return d + ': ' + row.id + ' ended the wind-up of a monster it was not aimed at';
+      seen.push(row.id);
+    }
+    return seen.length >= 11 ? null : 'only ' + seen.length + ' weapon types read';
+  },
+  /* A strike that picks its marks still answers its own target's wind-up first, and picks again once nothing winds up. */
+  'bow-answers-its-own-target': async (M) => {
+    const { MONSTERS } = await import(pathToFileURL(join(M.root, 'src/data/monsters.js')).href + sourceQuery(M.root));
+    const { openDanger } = await import(pathToFileURL(join(M.root, 'src/core/hunt/danger.js')).href + sourceQuery(M.root));
+    const x = oneHero(M, { role: 'ranger', target: 10 }, { hs: supplySession(M, { bag: { iron_arrows: { loaded: 50 } } }), bar: ['precision_shot'], range: 7, ammo: 'iron_arrows' },
+      [{ x: 13, y: 3, hp: 5000, maxHp: 5000 }, { x: 16, y: 3, hp: 5000, maxHp: 5000, kind: 'slime' }]);
+    x.inst.monsters = Object.assign({}, MONSTERS, { rat: Object.assign({}, MONSTERS.rat, { role: 'brute' }), slime: Object.assign({}, MONSTERS.slime, { role: 'stalker' }) });
+    openDanger(x.w, 'steady', 0);
+    x.sc.rng = rngOf(M, 3);
+    x.w.units.find((u) => u.id === 10).cast = { s: 'heavy_blow', ms: 1600, left: 900, kind: 'cone', x: 13, y: 3, dx: -1, dy: 0, r: 0, len: 2 };
+    M.abilities.castAbilities(x.inst, x.sc);
+    const c = x.sc.events.find((e) => e.type === 'cast');
+    return c && c.t === 10 ? null : 'Precision Shot left its own target winding up for monster ' + (c && c.t);
+  },
   /* WAVE 3, STAGGER (lane/moves-wave-3, 23-spell-audit.md sections 4 and 7: Quarry Blow reworked, the hammer's answer to a wind-up). A
      hammer with Stagger on its own starting rule waits while its target is not winding up; once it is, Stagger lands its share of the
      hammer's blow, ENDS the wind-up (spell_end 'interrupted', after the hit) and holds the monster's next swing back its pushMs. On a plain
@@ -1359,8 +1400,12 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', 'const r = monsterRoleOf(inst, m);', 'const r = MONSTER_ROLES[((inst.monsters || {})[m.kind] || {}).role];']] },
   { name: 'the Mark takes the healthiest again', case: 'bow-picks-its-marks',
     edits: [['src/core/hunt/abilities.js', '      if (own && !(own.markUntil > sc.atMs)) return own;\n', '']] },
+  { name: 'the Bow interrupts nothing (data)', case: 'every-weapon-interrupts', edits: [['src/data/abilities.js', "hitPm: 750, base: [7, 12], interrupts: true }", "hitPm: 750, base: [7, 12] }"]] },
+  { name: 'Shield Bash gives the interrupt up', case: 'every-weapon-interrupts', edits: [['src/data/abilities.js', 'hitPm: 450, interrupts: true', 'hitPm: 450']] },
+  { name: 'a shape ends every wind-up it covers', case: 'every-weapon-interrupts', edits: [['src/core/hunt/abilities.js', '(AREA_TARGETS.includes(row.target) ? u.target : t.id)', '(AREA_TARGETS.includes(row.target) ? m.id : t.id)']] },
+  { name: 'Precision Shot leaves its own target winding up', case: 'bow-answers-its-own-target', edits: [['src/core/hunt/abilities.js', '      if (own) return own;\n', '']] },
   /* lane/moves-wave-3: Stagger, Parry, Gash */
-  { name: 'Stagger ends no wind-up', case: 'stagger-ends-a-wind-up', edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);\n', '']] },
+  { name: 'Stagger ends no wind-up', case: 'stagger-ends-a-wind-up', edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true && m.id === ', '    if (false && m.id === ']] },
   { name: 'Stagger holds back no swing', case: 'stagger-ends-a-wind-up', edits: [['src/core/hunt/abilities.js', '    if (row.pushMs > 0) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + Math.min(row.pushMs, ABILITY_RULES.pushMaxMs);\n', '']] },
   { name: 'an interrupted wind-up says it was reset', case: 'stagger-ends-a-wind-up', edits: [['src/core/hunt/monster-spells.js', "  drop(inst, u, sc, 'interrupted');", "  drop(inst, u, sc, 'reset');"]] },
   { name: 'Stagger loses its answer (data)', case: 'stagger-ends-a-wind-up', edits: [['src/data/abilities.js', "base: [5, 8], interrupts: true, pushMs: 1000,", "base: [5, 8], pushMs: 1000,"]] },
@@ -1373,7 +1418,7 @@ const mutants = [
   { name: 'Parried misses a 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
   { name: 'Gash bleeds nothing', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed',", "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4],"]] },
   { name: 'the real settle ends no wind-up', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
-    edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);\n', '']] },
+    edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true && m.id === ', '    if (false && m.id === ']] },
   { name: 'a Parried stack is lost at a settle cut (the viewed hunt and the closed one part)', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/status.js', "export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]),", "export const PERSISTED = Object.freeze({ unit: Object.freeze([]),"]] },
   { name: 'Gash cuts one monster', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'ring',", "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'enemy',"]] },

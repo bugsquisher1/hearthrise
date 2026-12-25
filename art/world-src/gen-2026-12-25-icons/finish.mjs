@@ -20,6 +20,13 @@ function toBronze(img) {
   }
   return img;
 }
+// drawn point down: turned half around, so every sword points to the upper right
+const TURN = new Set(['ember_sword']);
+function halfTurn(img) {
+  const to = createImage(32, 32);
+  for (let i = 0; i < 1024; i++) to.data.set(img.data.subarray(i * 4, i * 4 + 4), (1023 - i) * 4);
+  return to;
+}
 mkdirSync(out, { recursive: true });
 for (const [id, file] of Object.entries(picks)) {
   const src = decodePNG(readFileSync(file)), img = createImage(32, 32);
@@ -34,6 +41,7 @@ for (const [id, file] of Object.entries(picks)) {
   let own = snapTo(img, PALETTE);
   if (id === 'bronze_gauntlets') own = toBronze(own);
   if (LIFT[id]) own = rimLight(liftBody(own, LIFT[id], INTO), { steps: 1, into: INTO });
+  if (TURN.has(id)) own = halfTurn(own);
   if (metalOf(id)) own = metalDepth(own, metalOf(id));
   writeFileSync(`${out}/${id}.png`, encodePNG(own));
 }

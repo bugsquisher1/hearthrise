@@ -159,8 +159,6 @@ const AWAY = '1183-boot-one-read.sql';
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1124-removed-by.sql restates hr_hunt_party_kick last (ALONE's body + the remover beside the leave it schedules): the kick mutants plant there. */
 const REMOVED = '1124-removed-by.sql';
-/* 1059-no-party-finder.sql restates hr_party_join_for last (no listing argument): the join mutants plant there. */
-const NOFINDER = '1059-no-party-finder.sql';
 /* 1112-party-notice-risk.sql restates hr_party_notice last (the Risk in the far-pick notice): its mutants plant there. */
 const RISKN = '1112-party-notice-risk.sql';
 /* 1115-far-pick-taken-back.sql restates hr_party_notices_view last (a far pick's notice goes with the pick): its mutants plant there. */
@@ -1868,8 +1866,8 @@ MUTANTS.push(
   { arm: 'PF-TOWN', fn: 'hr_hunt_enter_check', why: 'a member at town work refuses the start',
     find: "  if v_st.active_kind not in ('gather', 'artisan', 'training') and v_st.active_kind <> 'idle' then",
     repl: "  if v_st.active_kind <> 'idle' then" },
-  /* hr_party_join_for is restated last by 1059-no-party-finder.sql (no listing argument): planted there. */
-  { arm: 'PF-BLOCK', file: NOFINDER, why: 'an accept ignores a member’s block',
+  /* hr_party_join_for: 1059-no-party-finder.sql writes it last whole (no listing argument) and 2730-training-in-town.sql SPLICES it: planted in the live body */
+  { arm: 'PF-BLOCK', fn: 'hr_party_join_for', why: 'an accept ignores a member’s block',
     find: "  if exists (select 1 from public.hunt_party_members m where m.party_id = p_party and m.user_id <> p_uid\n               and public.hr_social_blocked(p_uid, m.user_id)) then",
     repl: '  if false then' },
   { arm: 'PF-BLOCK', fn: 'hr_party_invite_core', why: 'an invite ignores a member’s block',
@@ -1902,10 +1900,10 @@ MUTANTS.push(
     find: "      if tg_op = 'UPDATE' and new.item_id is not distinct from old.item_id then return null; end if;\n", repl: '' },
   { arm: 'PF-ROLE', file: OWN, why: 'any worn slot nudges',
     find: "      if new.equip_slot not in ('weapon', 'shield') then return null; end if;\n", repl: '' },
-  { arm: 'PF-CROSS', file: NOFINDER, why: 'a party of one refuses a Join: the crossing invite is a dead end again',
+  { arm: 'PF-CROSS', fn: 'hr_party_join_for', why: 'a party of one refuses a Join: the crossing invite is a dead end again',
     find: "(v_own = p_party or exists (select 1 from public.hunt_party_members m where m.party_id = v_own\n                                                         and (m.user_id, m.slot) is distinct from (p_uid, p_slot)))",
     repl: '(true)' },
-  { arm: 'PF-CROSS', file: NOFINDER, why: 'a hero with company walks out on it for an invite',
+  { arm: 'PF-CROSS', fn: 'hr_party_join_for', why: 'a hero with company walks out on it for an invite',
     find: "(v_own = p_party or exists (select 1 from public.hunt_party_members m where m.party_id = v_own\n                                                         and (m.user_id, m.slot) is distinct from (p_uid, p_slot)))",
     repl: '(v_own = p_party)' },
   { arm: 'PF-NOTICE', file: TRUTH, why: 'a refused invite tells nobody',

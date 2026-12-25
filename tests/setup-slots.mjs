@@ -113,7 +113,7 @@ export const MUTANTS = {
   reader_invents: { arm: 'SS-CLIENT', why: 'a section with no count reads as the limit', js: ['src/session/item-sections.js', [["if (!isObj(s) || count(s.count) === null || count(s.max) === null) return null;", "if (!isObj(s)) return { count: 5, max: 5 };"]]] },
   /* SETUPS SWITCH MID-HUNT, BAR ONLY (2027-05-04-setup-swap-mid-hunt.sql) */
   swap_town_only: { arm: 'SS-SWAP-CLOSED', why: 'Use is refused hunt_open again, as before the ruling',
-    db: [APPLY, "  if v_s.id is not null then\n    -- THE BAR ONLY, MID-HUNT.", "  if v_s.id is not null then\n    return public.hr_note_rejection('hunt_preset_apply', p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'session', v_s.id));\n    -- THE BAR ONLY, MID-HUNT."] },
+    db: [APPLY, "  if public.hr_hunt_away(v_s.hunt_id) then\n    -- THE BAR ONLY, MID-HUNT.", "  if public.hr_hunt_away(v_s.hunt_id) then\n    return public.hr_note_rejection('hunt_preset_apply', p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'session', v_s.id));\n    -- THE BAR ONLY, MID-HUNT."] },
   swap_any_weapon: { arm: 'SS-SWAP-CLOSED', why: 'a setup of another weapon type swaps mid-hunt',
     db: [APPLY, 'is distinct from (select r.discipline from public.hr_hunt_weapon_roles r where r.weapon_type = v_wears) then', 'is distinct from (select r.discipline from public.hr_hunt_weapon_roles r where r.weapon_type = v_needs) then'] },
   swap_unsettled: { arm: 'SS-SWAP-VIEWED', why: 'the bar swaps over a hunt ten minutes behind (a retroactive bar)',

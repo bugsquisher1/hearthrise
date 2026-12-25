@@ -4,6 +4,7 @@
 //   rows         every `does` row names an act this file plays, carries three rising amounts (a count falls), and moves no blow's steps
 //   wide         an area's outer ring takes the share of the hit, one tile and no more; no status, no leech, no crust from it... but the
 //                move's own shape is untouched
+//   wide-hush    a shape that lands only its status (Hush) has no hit to share: the outer ring is left alone and every health stays a number
 //   linger       a wearer's bleed runs 15/20/25% longer and its cut-short tick lands its share; a plain hero's refresh never shortens it
 //   give-back    a landed heal on another hero heals the caster for its share; a heal on oneself, and one that landed nothing, do not
 //   brim         what a heal has past full health becomes a shield, never past the cap and never over a cast shield
@@ -77,6 +78,17 @@ const cases = {
     if (out.length !== 1 || out[0][0] !== last + 1) return 'the outer ring took ' + JSON.stringify(out) + ', want one hit on ' + (last + 1);
     const top = Math.max(...plain.map((e) => e[1]));
     return out[0][1] >= 1 && out[0][1] <= Math.ceil(top * 0.35) ? null : 'the outer tile took ' + out[0][1] + ' beside hits of ' + top;
+  },
+  'wide-hush': async (M) => {
+    const X = await of(M);
+    const x = caster(M, 'mage', 'hush', null, [13, 14, 15, 16, 17].map((px) => ({ x: px, y: 3, hp: 100000, maxHp: 100000 })));
+    wear(X, x.h, ['wide_embers', 3]);
+    const mons = x.w.units.filter((u) => u.side === 'mon');
+    M.abilities.fire(x.inst, x.h, { row: M.AD.ABILITIES.hush, target: mons[0], lines: [] }, x.sc);
+    if (!mons.some((m) => (m.statuses || []).some((st) => st.s === 'hushed'))) return 'CONTROL: Hush landed on nothing';
+    const hurt = mons.filter((m) => m.hp !== 100000);
+    if (hurt.length) return 'Hush moved the health of ' + JSON.stringify(hurt.map((m) => [m.id, String(m.hp)]));
+    return x.sc.events.some((e) => e.type === 'dmg') ? 'Hush logged a hit' : null;
   },
   linger: async (M) => {
     const X = await of(M), bleed = M.status.statusRow('bleed');
@@ -257,6 +269,7 @@ const S = 'src/core/hunt/';
 const mutants = [
   { name: 'a pull hauls nothing', case: 'pull-hauls', edits: [['src/core/hunt/abilities.js', "if (hauls(u)) applyStatus(inst, m, statusRow('hauled')", "if (false) applyStatus(inst, m, statusRow('hauled')"]] },
   { name: 'the outer ring reaches two tiles', case: 'wide', edits: [[S + 'trait-acts.js', 'for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)', 'for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)']] },
+  { name: 'Hush shares a hit it never lands', case: 'wide-hush', edits: [[S + 'abilities.js', "const wide = landsBlow(row) && reached.length", 'const wide = reached.length']] },
   { name: 'a longer bleed drops its cut-short tick', case: 'linger', edits: [[S + 'status.js', '      const cut = st.lg && st.left <= 0 && st.next > 0 ?', '      const cut = st.lg && st.left < -1e9 && st.next > 0 ?']] },
   { name: 'a plain bleed cuts a longer one short', case: 'linger', edits: [[S + 'status.js', 'st.left = st.lg ? Math.max(st.left, runs) : runs;', 'st.left = runs;']] },
   { name: 'a heal on oneself gives back', case: 'give-back', edits: [[S + 'heal-rules.js', 'if (a.n && t !== u && u.alive', 'if (a.n && u.alive']] },

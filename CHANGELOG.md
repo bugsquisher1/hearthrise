@@ -30,7 +30,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Chat says when its connection is lost.
 - Sliders and number boxes look right in Firefox and Safari.
 
-## v0.3.49 — 2026-12-26 (Hobb's Fell)
 ## v0.3.49 — 2026-12-25 (Hobb's Fell)
 
 **Hobb's Fell is open.** A new hunting ground for Levels 62 to 69, between the Muster Barrows and the Pyre Field, with its own monsters, goods and cache.

@@ -125,6 +125,7 @@ import { effectCells, tellEffect, effectTipHtml, flipEffects, effectsHtml } from
 import { ironBarHtml } from '../src/shell/widgets/iron-bar.js';
 import { openEffects, noteEffects, effectsAt } from '../src/hunt-view/effect-ledger.js';
 import { STATUSES, harmful } from '../src/data/statuses.js';
+import { FOE_ATTACK_SPELLS } from '../src/data/foe-attacks.js';
 import { ROWS as ROWS33 } from '../src/data/settings-iron.js';
 
 /* the HUD's words: its rows of the shared table (ir_, ground_) and its own late table */
@@ -458,8 +459,8 @@ export function check(M) {
   ok('IH-33', ['Guarded', 'Takes 10% less damage.', 'Source|Quarry Chain'].every((w) => tip33(worn33).includes(w)) && !tip33(worn33).includes('Cast By'), 'Quarry Chain\'s effect says ' + tip33(worn33));
   ok('IH-33', ['Absorbs 80 damage.', 'Source|Protective Ward', 'Cast By|Wren'].every((w) => tip33(ward33).includes(w)), 'a friend\'s shield says ' + tip33(ward33));
   ok('IH-33', ['Negative Effect', 'Source|' + MONSTERS.rat_king.name].every((w) => tip33(bad33).includes(w)), 'a creature\'s poison says ' + tip33(bad33));
-  /* (the bar shows what stands on a hero: a status an ability lays on its enemy, or a pull leaves on one, is not told there) */
-  const onFoe33 = new Set(['pulled', ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
+  /* (the bar shows what stands on a hero: a status an ability lays on its enemy, a pull or a Trait's mark leaves on one, or a creature's own attack lays on itself is not told there) */
+  const onFoe33 = new Set(['pulled', 'hauled', ...Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape === 'self' && a.lays).map((a) => a.lays), ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
   const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });

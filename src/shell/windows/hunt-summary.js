@@ -71,7 +71,7 @@ import { watchHtml, patchWatch, openWatch } from '../death-replay.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
+import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, hoverIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
@@ -507,9 +507,9 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
 
 /* the window's name under the new interface ("Hunt Report", the prototype's); null keeps the row's */
 renderHuntSummary.title = (ctx) => ironReportTitle(ctx, () => { const { pick } = scratchOf(ctx.character), list = sanitizeSummaries(summariesOf(ctx.character)); return list.find((s) => s.id === pick) || liveSummaryOf(ctx.character) || list[0]; });
-
+renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);   // over what a hero wears: ../pair-view.js
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
-  if (ev.type !== 'click') return false;
+  if (hoverIronReport(ctx, action, ev, el) || ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);

@@ -21,6 +21,7 @@ import { isRareOnly } from '../../hunt-ground-facts.js';
 import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
 import { huntGear } from '../../gear-gate.js';
 import { isWorn } from './item-facts.js';
+import { actPair } from '../../pair-view.js';
 import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection, pressSelect } from './selection.js';
@@ -65,6 +66,7 @@ function pickRare(st, ev, el) {
 
 export function actItem(ctx, action, ev, el, repaint) {
   const st = stateOf(ctx), { sc } = st, type = ev.type;
+  if (actPair(ctx, action, ev, el)) return true;   // both items side by side: Compare, or the pointer over the worn one
   /* the tooltip says less than the window open on the same thing: it stays down there */
   if (type === 'mouseover' && el.matches('.is-cur, .is-picked') && !st.sc.slot && subjectOf(st)) { hideTip(ctx.doc); return true; }
   if (st.door && actAtStore(ctx, st, action, ev, el, repaint)) return true;

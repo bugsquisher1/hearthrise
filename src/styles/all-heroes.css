@@ -92,7 +92,7 @@
 :root[data-ui="iron"] .ah-w { font: 700 var(--t-small)/1.25 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .ah-w > em { margin-left: 6px; font: 700 var(--t-micro)/1 var(--f-ui); font-style: normal; color: var(--k-count); white-space: nowrap; }
 :root[data-ui="iron"] .ah-w > :is(.v-best, .v-upgrade) { color: var(--k-gain); }
-:root[data-ui="iron"] .ah-w > .v-tradeoff { color: var(--k-gold); }
+:root[data-ui="iron"] .ah-w > .pv-btn { margin-left: 8px; padding: 0; min-height: 0; font-size: var(--t-micro); line-height: 1.25; vertical-align: baseline; }
 :root[data-ui="iron"] .ah-w > :is(.v-downgrade, .v-cannot) { color: var(--k-loss); }
 :root[data-ui="iron"] .ah-d { font-size: var(--t-micro); line-height: 1.35; color: var(--k-label); }
 :root[data-ui="iron"] .ah-d > * { display: inline-block; margin-right: 8px; font-weight: 500; }

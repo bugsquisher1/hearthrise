@@ -49,6 +49,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { TRAINING_RULES, TRAINING_SKILLS } from '../../../data/training.js';
 import { skillWord, trainingRefusal } from '../../training-words.js';
 import { showHtml, hideTip } from '../item-tip.js';
+import { tipAttrs } from './tips.js';
 
 const PRESETS = Object.freeze([100, 500, 1000]);
 const TYPING_MS = 400;
@@ -137,7 +138,7 @@ function boardHtml(cs) {
     + '<div class="wk-mid"><div class="wk-station"><i class="wk-glow" aria-hidden="true"></i>' + '<i class="wk-ember"></i>'.repeat(4)
     + '<span class="wk-who">' + faceHtml(cs, 16) + '<b class="wk-who-n"></b></span></div>'
     + '<i class="wk-arrow" aria-hidden="true"></i><span class="wk-st-name"></span></div>'
-    + '<div class="wk-out"><span class="ik-sock wk-sock"></span><b class="wk-out-n"></b><span class="wk-out-name"></span></div>'
+    + '<div class="wk-out" tabindex="0"><span class="ik-sock wk-sock"></span><b class="wk-out-n"></b><span class="wk-out-name"></span></div>'
     + IK.bar('job', 0, ' ', 'mid').replace('class="ik-bar', 'class="wk-onboard ik-bar') + '</div>'
     + '<div class="wk-order">'
     + '<div class="wk-amt"><span class="wk-amt-l">' + esc(t('bench.amount')) + '</span><div class="ik-choices wk-presets" role="group">'
@@ -216,7 +217,7 @@ function insHtml(g, r, need, held, mode) {
   return Object.entries(r.inputs || {}).map(([id, n]) => {
     const want = need[id] ?? n, have = held[id] || 0, short = mode === 'short' && have < want;
     const line = mode === 'taken' ? esc(t('bench.taken')) : short ? '<span>' + esc(t('bench.owned_n', { n: whole(have) })) + '</span> <span>' + esc(t('bench.missing_n', { n: whole(want - have) })) + '</span>' : esc(t('bench.owned_n', { n: whole(have) }));
-    return '<div class="wk-in' + (short ? ' is-short' : '') + '" data-item="' + esc(id) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, id) + '</span>'
+    return '<div class="wk-in' + (short ? ' is-short' : '') + '" data-item="' + esc(id) + '"' + tipAttrs(id) + '><span class="ik-sock wk-sock">' + itemIconHtml(g, id) + '</span>'
       + '<b>' + esc(mode === 'taken' ? itemNameFor(id, 2) : whole(want) + ' ' + itemNameFor(id, want)) + '</b><small>' + line + '</small></div>';
   }).join('');
 }
@@ -229,7 +230,7 @@ function toolInHtml(g, st, trade, lenMs) {
   const safe = w && w.tool ? w.tool.wearsFrom : null;   // a new company's tools do not wear yet
   const line = safe ? t('bench.tool_safe', { level: whole(safe) }) : left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
   const tip = toolTip(w, trade);
-  return '<div class="wk-in is-tool" data-item="' + esc(item) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + (tip ? '<span class="wk-tool-tip" title="' + esc(tip) + '">' + esc(line) + '</span>' : esc(line)) + '</small></div>';
+  return '<div class="wk-in is-tool" data-item="' + esc(item) + '"' + tipAttrs(item) + '><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + (tip ? '<span class="wk-tool-tip" title="' + esc(tip) + '">' + esc(line) + '</span>' : esc(line)) + '</small></div>';
 }
 
 /* how long the goods keep the party hunting: the company's real use an hour when the read carries it, else the catalogue's one-hero estimate */
@@ -334,6 +335,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   attr(board.querySelector('.wk-who canvas'), 'data-face', String(cs.slot));   // the hero picked now, not the one the board was first drawn for (town review T45)
   text(board.querySelector('.wk-who-n'), running ? nameWord(cs) : '');
   markup(board.querySelector('.wk-out > .wk-sock'), itemIconHtml(ctx.glyphs, r.face));
+  attr(board.querySelector('.wk-out'), 'data-wk-item', r.face);
   const amount = running ? (v.job.amount ?? v.job.count * perTryOf(r.id)) : pv ? pv.amount : f.made, made = running && v.job.landed ? v.job.landed.made : 0;
   text(board.querySelector('.wk-out-n'), (running && !done ? whole(made) + ' / ' : !running && f.about ? '~' : '') + whole(amount) + ' ' + itemNameFor(r.face, amount));   // finished: the whole amount, as Made says (town review T68)
   text(board.querySelector('.wk-out-name'), withNeed(cs, r.face, v.what));   // ...and what it asks of this hero, before the order is paid for

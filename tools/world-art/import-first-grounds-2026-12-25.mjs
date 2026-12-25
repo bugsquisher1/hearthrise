@@ -65,6 +65,16 @@ function swept(img, share) {
 /** A frame turned left for right about its anchor's column (every class anchor is its frame's middle, so half a frame each way). */
 const turned = (img) => { const f = flipX(img), out = createImage(img.width, img.height); blit(out, f, 0, 0, f.width, f.height, 1, 0, true); return out; };
 
+/** A body of ooze sunk to `k` of its height, spreading as it goes: whole rows and columns dropped or laid twice, its foot row kept. */
+function melted(img, k) {
+  const m = measureFrame(img), { x0, y0, y1, w, h } = m.box, H = Math.max(4, Math.round(h * k)), W = Math.round(w * (1 + (1 - k) * 0.35)), out = createImage(img.width, img.height), left = x0 - ((W - w) >> 1);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const from = ((y0 + Math.floor((y * h) / H)) * img.width + x0 + Math.floor((x * w) / W)) * 4, X = left + x, Y = y1 - H + 1 + y;
+    if (X >= 0 && X < img.width) out.data.set(img.data.subarray(from, from + 4), (Y * img.width + X) * 4);
+  }
+  return out;
+}
+
 const coloursOf = (img, into) => { for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] >= ALPHA_CUT) into.add('#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('')); };
 
 /** How far a frame must move, whole, to stand on contact row `ay`: up when a pixel is more than `tips` under it, down when its feet are more than `hop` over it. */
@@ -106,8 +116,8 @@ export function importOne(id, row) {
     const def = { ...CLIPS[name], ...((row.clips || {})[name] || {}) };
     clips[name] = { ...def, frames: {} };
     /* `mirror` { clip: { facing: facing } }: a creature the same on both sides may lay its other side's better drawing, turned over */
-    const twin = (row.mirror || {})[name] || {};
-    for (const d of FACINGS.filter((f) => !twin[f])) {
+    const twin = (row.mirror || {})[name] || {}, side = (row.turn || {})[name] || {};
+    for (const d of FACINGS.filter((f) => !twin[f] && !side[f])) {
       const src = raw(name, d);
       if (name === 'idle') {
         const still = laid(src[0], d, `idle ${d}`);
@@ -115,11 +125,19 @@ export function importOne(id, row) {
         if (row.spindly) clips.idle.frames[d] = clips.idle.frames[d].map((im, i) => { const dy = toFloor(im, ay, tips, i ? HOP : 1), o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
         continue;
       }
+      if (name === 'death' && row.melt) {
+        clips.death.frames[d] = row.melt.map((k, i) => laid(melted(raw('idle', d)[0], k), d, `death ${d} ${i}`));
+        clips.corpse ||= { ...CLIPS.corpse, frames: {} };
+        clips.corpse.frames[d] = clips.death.frames[d].slice(-1);
+        continue;
+      }
       const lay = (def.by || {})[d] || def.lay;
       clips[name].frames[d] = lay.map((i) => laid(i ? src[Math.min(i, src.length - 1)] : raw('idle', d)[0], d, `${name} ${d} ${i}`));
-      if (name === 'death') { clips.corpse ||= { ...CLIPS.corpse, frames: {} }; clips.corpse.frames[d] = [laid(src[src.length - 1], d, `corpse ${d}`)]; }
+      if (name === 'death') { clips.corpse ||= { ...CLIPS.corpse, frames: {} }; clips.corpse.frames[d] = [laid(src[(def.by || {})[d] ? lay[lay.length - 1] : src.length - 1], d, `corpse ${d}`)]; }
     }
     for (const [d, of] of Object.entries(twin)) for (const c of name === 'death' ? ['death', 'corpse'] : [name]) clips[c].frames[d] = clips[c].frames[of].map(turned);
+    /* `turn` { clip: { facing: facing } }: a facing that takes another's drawing as it is (a boss seen from behind that turns his side to the fight) */
+    for (const [d, of] of Object.entries((row.turn || {})[name] || {})) for (const c of name === 'death' ? ['death', 'corpse'] : [name]) clips[c].frames[d] = clips[c].frames[of];
   }
   const order = ['idle', 'walk', 'attack', 'death', 'hit', 'corpse', ...(row.extra || [])];
   const cols = Math.max(...order.map((n) => Math.max(...FACINGS.map((d) => clips[n].frames[d].length))));

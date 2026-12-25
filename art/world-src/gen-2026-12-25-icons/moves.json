@@ -391,6 +391,20 @@
     "hit": "flinches from a blow: it staggers half a step back and hunches, then straightens into its stance, still holding the pole.",
     "death": "drops its pole, falls to its knees, topples over and ends lying flat and completely still on the ground."
    }
+  },
+  "cistern_plain": {
+   "still": "sewer/spiders_slimes/c01.png",
+   "dir": "south",
+   "seed": 71,
+   "canvas": 64,
+   "words": "A fat plain black spider low to the ground, smooth black round belly, thick armored black legs with small green bands, small green eyes, short grey fangs.",
+   "act": {
+    "idle": "The black spider stands with all eight legs spread on the floor, its body rising and sinking one pixel and its two front legs lifting a little in turn, the other feet planted. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "walk": "The black spider creeps on the spot, its eight legs stepping in turn in a quick even loop, its body level and steady. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "attack": "The black spider lifts its two front legs high with its mouth closed, holds them there, then strikes them down and forward and bites, then stands as it stood. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "hit": "The black spider is struck: its body drops low to the floor with its legs bending outward, then rises back to where it stood. Feet stay planted. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
+   }
   }
  }
 }

@@ -67,6 +67,10 @@ export const CLASSES = Object.freeze({
   // stands to a hero's knee, a giant rat or a spider (a `hound`) to the waist, a miniboss as tall as he is and twice as wide, a boss far over his
   // head. A boss's frame holds his weapon raised and his body fallen its whole length.
   small_vermin: row({ frame: [48, 48], anchor: [24, 40], body: [18, 28], measure: 'max', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
+  // A hero-high body with a pole longer than itself (the Sewer's kobold and his lantern hook): the character's body in a frame its swing fits.
+  poled: row({ frame: [80, 80], anchor: [40, 72], body: [36, 44], measure: 'h', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
+  // The Sewer's bat drawn again at the new monsters' size (sewerfolk 2026-12-25): its wings spread past the 48 px flier's frame.
+  great_flier: row({ frame: [64, 64], anchor: [32, 60], body: [32, 48], measure: 'min', contact: 'flier', hover: [6, 16], shadow: 'ellipse', layer: 'unit' }),
   miniboss: row({ frame: [112, 96], anchor: [56, 90], body: [54, 70], measure: 'w', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
   boss: row({ frame: [128, 120], anchor: [64, 117], body: [80, 96], measure: 'h', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
   // A town mount (tools/world-art/import-mounts-2026-12-22.mjs): a saddled animal walking under its rider in a town, never a hunt. Its frames

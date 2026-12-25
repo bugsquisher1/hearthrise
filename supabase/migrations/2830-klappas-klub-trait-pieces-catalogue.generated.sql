@@ -6,7 +6,7 @@
 --
 -- WHAT (lane/t1-traits-drop, backend-architect, 2026-11-26; 12-targets.md 3.3 / 8 / 8.1): the numbers 1071-trait-pieces.sql re-proves a
 -- found piece against, so none is typed twice: hr_piece_rules (one row), hr_piece_traits (118), hr_piece_fixed (47), hr_piece_grounds (23),
--- hr_piece_depths (460), hr_piece_bases (615), hr_piece_signatures (53), rewritten whole; hr_piece_depth_of(hunt, step) and
+-- hr_piece_depths (460), hr_piece_bases (639), hr_piece_signatures (53), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at 542 points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
 -- ORDER: 2830 in its name, after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place). Idempotent: the tables are made if missing and their rows
@@ -620,6 +620,10 @@ insert into public.hr_piece_bases (hunt_id, slot, item_id) values
   ('meadowbrook_thicket', 'boots', 'leather_boots'), ('meadowbrook_thicket', 'gloves', 'apprentice_gloves'), ('meadowbrook_thicket', 'gloves', 'bronze_gauntlets'),
   ('meadowbrook_thicket', 'helmet', 'apprentice_helmet'), ('meadowbrook_thicket', 'helmet', 'bronze_helm'), ('meadowbrook_thicket', 'helmet', 'leather_helmet'),
   ('meadowbrook_thicket', 'pants', 'apprentice_pants'), ('meadowbrook_thicket', 'pants', 'bronze_platelegs'), ('meadowbrook_thicket', 'pants', 'leather_pants'),
+  ('meadowbrook_thicket', 'shield', 'ironbound_shield'), ('meadowbrook_thicket', 'shield', 'oak_spellbook'), ('meadowbrook_thicket', 'weapon', 'iron_hatchets'),
+  ('meadowbrook_thicket', 'weapon', 'iron_javelin'), ('meadowbrook_thicket', 'weapon', 'iron_scythe'), ('meadowbrook_thicket', 'weapon', 'iron_sword'),
+  ('meadowbrook_thicket', 'weapon', 'iron_warhammer'), ('meadowbrook_thicket', 'weapon', 'longbow'), ('meadowbrook_thicket', 'weapon', 'oak_crossbow'),
+  ('meadowbrook_thicket', 'weapon', 'oak_grimoire'), ('meadowbrook_thicket', 'weapon', 'oak_staff'), ('meadowbrook_thicket', 'weapon', 'oak_wand'),
   ('mill_cellar', 'helmet', 'apprentice_helmet'), ('mill_cellar', 'helmet', 'bronze_helm'), ('mill_cellar', 'helmet', 'leather_helmet'),
   ('millrace_sewer', 'body', 'apprentice_body'), ('millrace_sewer', 'body', 'bronze_platebody'), ('millrace_sewer', 'body', 'leather_body'),
   ('millrace_sewer', 'boots', 'apprentice_boots'), ('millrace_sewer', 'boots', 'bronze_boots'), ('millrace_sewer', 'boots', 'leather_boots'),
@@ -708,7 +712,11 @@ insert into public.hr_piece_bases (hunt_id, slot, item_id) values
   ('wickstead', 'body', 'leather_body'), ('wickstead', 'boots', 'apprentice_boots'), ('wickstead', 'boots', 'bronze_boots'),
   ('wickstead', 'boots', 'leather_boots'), ('wickstead', 'gloves', 'apprentice_gloves'), ('wickstead', 'gloves', 'bronze_gauntlets'),
   ('wickstead', 'helmet', 'apprentice_helmet'), ('wickstead', 'helmet', 'bronze_helm'), ('wickstead', 'helmet', 'leather_helmet'),
-  ('wickstead', 'pants', 'apprentice_pants'), ('wickstead', 'pants', 'bronze_platelegs'), ('wickstead', 'pants', 'leather_pants');
+  ('wickstead', 'pants', 'apprentice_pants'), ('wickstead', 'pants', 'bronze_platelegs'), ('wickstead', 'pants', 'leather_pants'),
+  ('wickstead', 'shield', 'ironbound_shield'), ('wickstead', 'shield', 'oak_spellbook'), ('wickstead', 'weapon', 'iron_hatchets'),
+  ('wickstead', 'weapon', 'iron_javelin'), ('wickstead', 'weapon', 'iron_scythe'), ('wickstead', 'weapon', 'iron_sword'),
+  ('wickstead', 'weapon', 'iron_warhammer'), ('wickstead', 'weapon', 'longbow'), ('wickstead', 'weapon', 'oak_crossbow'),
+  ('wickstead', 'weapon', 'oak_grimoire'), ('wickstead', 'weapon', 'oak_staff'), ('wickstead', 'weapon', 'oak_wand');
 delete from public.hr_piece_signatures;
 insert into public.hr_piece_signatures (signature_id, slot) values
   ('bannermans_pavise', 'shield'),
@@ -791,7 +799,7 @@ declare v_r record;
 begin
   if (select count(*) from public.hr_piece_rules) <> 1 or (select count(*) from public.hr_piece_traits) <> 118
      or (select count(*) from public.hr_piece_grounds) <> 23 or (select count(*) from public.hr_piece_depths) <> 460
-     or (select count(*) from public.hr_piece_bases) <> 615 or (select count(*) from public.hr_piece_fixed) <> 47
+     or (select count(*) from public.hr_piece_bases) <> 639 or (select count(*) from public.hr_piece_fixed) <> 47
      or (select count(*) from public.hr_piece_signatures) <> 53 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   if exists (select 1 from public.hr_piece_grounds t where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = t.hunt_id)) then
@@ -947,7 +955,7 @@ begin
     if public.hr_piece_top_rank(v_r.hunt, v_r.depth) is distinct from v_r.top then
       raise exception 'VERIFY(c): % depth % opens rank % in SQL, % in the engine', v_r.hunt, v_r.depth, public.hr_piece_top_rank(v_r.hunt, v_r.depth), v_r.top; end if;
   end loop;
-  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 118, 23, 615, 542;
+  raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 118, 23, 639, 542;
 end $mig$;
 
 -- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.

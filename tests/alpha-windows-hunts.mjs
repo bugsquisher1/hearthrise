@@ -209,13 +209,13 @@ async function huntsPure(imp) {
       if (hadKing === undefined) delete MV[KING].dropBonus; else MV[KING].dropBonus = hadKing;
     }
   }
-  /* AW-25 THE HERO'S OWN WAY (lane/scarce-set-way, CLAUDE.md §6): under personal loot the server lands only the gear the roller's worn way wears
-     (src/core/prize-fit.js lootFitOf, handed to the roller by hunt-rewards.js payPersonal), so every list that names or prices a drop for this
+  /* AW-25 THE HERO'S OWN WAY (lane/scarce-set-way, CLAUDE.md §6): under personal loot the server lands the gear the roller's worn way wears whole, another
+     kind's plain pieces in part and the rest never (src/core/prize-fit.js lootFitOf and lootShareOf, handed to the roller by hunt-rewards.js payPersonal), so every list that names or prices a drop for this
      hero reads through it: the gear lines (scarceSetOf, its chance the roller's own over the fitting rows alone), the Rares, the other loot,
      the Book's ground pages and the bestiary's drops. Before the fix the gear line counted every way's rows: a mage was shown plate odds. */
   {
     const { lootOf: lootFor, materialsOf } = await imp('src/shell/hunt-ground-facts.js');
-    const { lootFitOf } = await imp('src/core/prize-fit.js');
+    const { lootFitOf, lootShareOf } = await imp('src/core/prize-fit.js');
     const { rollDropTable } = await imp('src/core/drops.js');
     const { weaknessInfo } = await imp('src/core/combat.js');
     const { monsterFactsOf } = await imp('src/shell/monster-facts.js');
@@ -225,7 +225,8 @@ async function huntsPure(imp) {
     const near = (a, b) => Math.abs(a - b) < 1e-12;
     let narrowed = 0;
     for (const eq of [{ weapon: 'oak_staff' }, { weapon: 'longbow' }, { weapon: 'iron_sword', boots: 'leather_boots' }]) {
-      const fit = lootFitOf(eq), who = eq.weapon;
+      const fit = lootFitOf(eq), part = lootShareOf(eq), who = eq.weapon;
+      const never = (id) => (SIGNATURE_DROPS[id] ? !fit({ id: SIGNATURE_DROPS[id].base }) : !(part({ id }) > 0));
       const pages = new Map(groundPages(eq).map((g) => [g.id, g]));
       for (const r of huntRows()) {
         const g = Object.values(HUNT_GROUNDS).find((x) => x.hunt === r.hunt);
@@ -239,11 +240,14 @@ async function huntsPure(imp) {
         if (gear.some((e) => e.lines.length > 1 || e.weapons.some((n) => !Object.values(ITEMS).some((it) => it.n === n && fit({ id: it.id }))))) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown another way\'s gear: ' + gear.map((e) => e.lines.join(',') + ':' + e.weapons.join(',')).join('|'));
         if (scarceSetOf(r.hunt, wornWeightOf(eq)).map((e) => e.chance).join() !== gear.map((e) => e.chance).join()) narrowed += 1;
         const named = [...raresOf(r.hunt, eq), ...lootFor(r.hunt, eq), ...materialsOf(r.hunt, eq), ...((pages.get(r.hunt) || {}).drops || [])].map((x) => x.id);
-        const odd = named.filter((id) => !fit({ id: SIGNATURE_DROPS[id] ? SIGNATURE_DROPS[id].base : id }));
+        const odd = named.filter(never);
         if (odd.length) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown drops the server never pays it: ' + [...new Set(odd)].join(','));
         for (const id of Object.keys(pts)) {
-          const f = monsterFactsOf(id, r.hunt, eq), bad = f ? f.drops.filter((d) => !fit({ id: SIGNATURE_DROPS[d.id] ? SIGNATURE_DROPS[d.id].base : d.id })).map((d) => d.id) : [];
+          const f = monsterFactsOf(id, r.hunt, eq), bad = f ? f.drops.map((d) => d.id).filter(never) : [];
           if (bad.length) fails.push('AW-25 the ' + id + ' page shows ' + who + ' drops the server never pays it: ' + bad.join(','));
+          /* ...and leaves out none it can land (Tyler 2026-12-24: weapons it doesn't carry drop too), each at the share it lands */
+          const hid = f ? PAYS(r.hunt)[id].drops.filter((d) => ITEMS[d.id] && ['weapon', 'offhand'].includes(ITEMS[d.id].type) && part(d) > 0 && !f.drops.some((x) => x.id === d.id)).map((d) => d.id) : [];
+          if (hid.length) fails.push('AW-25 the ' + id + ' page hides from ' + who + ' weapons it can find: ' + hid.join(','));
         }
       }
     }
@@ -253,6 +257,10 @@ async function huntsPure(imp) {
       const g = OPEN_G.muster_barrows, k = 0.25 * dangerDial(g, 200, 4).dropPm / 1000, at = { step: 200, size: 4 };
       const plain = raresOf(g.hunt), mine = raresOf(g.hunt, null, at), off = mine.filter((x, i) => !x.signature && !near(x.chance, plain[i].chance * k));
       if (!mine.length || off.length || mine.some((x, i) => x.signature && !near(x.chance, plain[i].chance / 4))) fails.push('AW-25 a hero in a party of four is shown the whole party\'s chance: ' + JSON.stringify(off.slice(0, 2)));
+    }
+    {
+      const at = (eq) => (raresOf('mosslight_glade', eq).find((x) => x.id === 'iron_hatchets') || {}).chance, own = at({ weapon: 'iron_hatchets' }), other = at({ weapon: 'longbow' });
+      if (!(own > 0) || !near(other, own * lootShareOf({ weapon: 'longbow' })({ id: 'iron_hatchets' }))) fails.push('AW-25 the Glade shows Iron Hatchets to an archer at ' + other + ', beside ' + own + ' to a hero who fights with them');
     }
     if (!narrowed) fails.push('AW-25 CONTROL: no way narrows any ground\'s gear, so the way check reads nothing');
   }

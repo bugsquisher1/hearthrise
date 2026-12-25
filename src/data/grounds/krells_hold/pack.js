@@ -111,10 +111,10 @@ export default definePack({
       role: 'shooter',
       drops: [{ id: 'bones', everyHours: 0.0833, ch: 0.411, band: 'common' }, { id: 'iron_bar', everyHours: 0.139, ch: 0.246, band: 'common' }, { id: 'lookouts_whistle', everyHours: 0.521, ch: 0.0657, band: 'uncommon' },
         { id: 'rune_helm', everyHours: 1.6, ch: 0.0214, band: 'scarce' }, { id: 'wyvernhide_helmet', everyHours: 1.6, ch: 0.0214, band: 'scarce' }, { id: 'sorcerer_helmet', everyHours: 1.6, ch: 0.0214, band: 'scarce' },
-        { id: 'yew_bow', everyHours: 1.6, ch: 0.0214, band: 'scarce' },
+        { id: 'yew_bow', everyHours: 1.65, ch: 0.0208, band: 'scarce' },
         { id: 'rune_gauntlets', everyHours: 23.1, ch: 0.00148, band: 'rare' }, { id: 'wyvernhide_gloves', everyHours: 23.1, ch: 0.00148, band: 'rare' }, { id: 'sorcerer_gloves', everyHours: 23.1, ch: 0.00148, band: 'rare' },
         /* the Runewood Crossbow from the Provosts too (lane/scale-grounds-2): a sentry's crossbow */
-        { id: 'yew_crossbow', everyHours: 20.8, ch: 0.00165, band: 'rare' }],
+        { id: 'yew_crossbow', everyHours: 15.2, ch: 0.00225, band: 'rare' }],
       hp: 120, atk: 88, aim: 122, evasion: 34, def: 4, xp: 1215, gp: [18, 53], formula: true }, // atk: balance-sheet.js FORMULA_EXCEPTIONS (a danger fix: close calls at the floor)
     grave_guard: {
       name: 'Grave Guard', icon: '🛡️', tier: 6, level: 92, cls: 'undead', family: 'Undead', speed: 2400,
@@ -128,9 +128,9 @@ export default definePack({
       spells: ['shield_slam'],
       drops: [{ id: 'big_bones', everyHours: 0.0556, ch: 0.411, band: 'common' }, { id: 'grave_dust', everyHours: 0.0556, ch: 0.411, band: 'common' }, { id: 'barrow_nail', everyHours: 0.3472, ch: 0.0658, band: 'uncommon' },
         { id: 'rune_platelegs', everyHours: 1.63, ch: 0.014, band: 'scarce' }, { id: 'wyvernhide_pants', everyHours: 1.63, ch: 0.014, band: 'scarce' }, { id: 'sorcerer_pants', everyHours: 1.63, ch: 0.014, band: 'scarce' },
-        { id: 'runebound_shield', everyHours: 1.63, ch: 0.014, band: 'scarce' },
+        { id: 'runebound_shield', everyHours: 1.7, ch: 0.0134, band: 'scarce' },
         { id: 'rune_belt', everyHours: 23.1, ch: 0.000988, band: 'rare' }, { id: 'wyvernhide_belt', everyHours: 23.1, ch: 0.000988, band: 'rare' }, { id: 'sorcerer_belt', everyHours: 23.1, ch: 0.000988, band: 'rare' },
-        { id: 'rune_javelin', everyHours: 23.1, ch: 0.000988, band: 'rare' }],
+        { id: 'rune_javelin', everyHours: 15.3, ch: 0.00149, band: 'rare' }],
       hp: 200, atk: 86, aim: 79, evasion: 53, def: 22, xp: 1889, gp: [29, 89], formula: true },
     pyre_priest: {
       name: 'Pyre Priest', icon: '📿', tier: 6, level: 95, cls: 'human', family: 'Human', speed: 3000,
@@ -140,8 +140,8 @@ export default definePack({
          wand and codex. He mends the dead in his pull, so the Grave Guards beside him take far longer to drop (Mend the Dead, `spells` below). Kill him first. */
       spells: ['pyre_rite'],
       drops: [{ id: 'bones', everyHours: 0.1333, ch: 0.411, band: 'common' }, { id: 'coal', everyHours: 0.1333, ch: 0.411, band: 'common' }, { id: 'priests_cord', everyHours: 0.833, ch: 0.0658, band: 'uncommon' },
-        { id: 'yew_staff', everyHours: 1.36, ch: 0.0403, band: 'scarce' }, // 0.045 -> 0.049 and the two Rares 0.0035 -> 0.0037 (lane/d-harder-monsters 2026-11-19: a tenth more HP, fewer Priests met an hour: 1.59 h and 20.4 h)
-        { id: 'yew_wand', everyHours: 18, ch: 0.00304, band: 'rare' }, { id: 'yew_spellbook', everyHours: 18, ch: 0.00304, band: 'rare' }],
+        { id: 'yew_staff', everyHours: 1.43, ch: 0.0383, band: 'scarce' }, // 0.045 -> 0.049 and the two Rares 0.0035 -> 0.0037 (lane/d-harder-monsters 2026-11-19: a tenth more HP, fewer Priests met an hour: 1.59 h and 20.4 h)
+        { id: 'yew_wand', everyHours: 12.4, ch: 0.00442, band: 'rare' }, { id: 'yew_spellbook', everyHours: 12.4, ch: 0.00442, band: 'rare' }],
       hp: 172, atk: 110, aim: 108, evasion: 40, def: 8, xp: 1496, gp: [25, 76], formula: true },
     gatekeeper: {
       name: 'Gatekeeper', icon: '🗝️', tier: 6, level: 100, cls: 'human', family: 'Human', speed: 2800,

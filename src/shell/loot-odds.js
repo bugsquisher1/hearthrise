@@ -4,7 +4,7 @@
 //   dropScale(hunt, depth, n)      how many times a drop row's written chance a kill there rolls it at, for a party of n (1 off the Depth scale)
 //   oddsAt(chance, scale, share)   that a kill drops the item for someone in the party: the roller's cap, then the party's share of it
 //   partyShare(kits)               (item id) => the part of an item's chance the party lands, 0 to 1. A kill's drops are rolled by its heroes one share
-//                                  each, and a hero lands a piece of its own fighting style whole, another weight's plain armor in part, the rest never
+//                                  each, and a hero lands a piece of its own fighting style whole, another weight's plain armor or another kind of plain weapon in part, the rest never
 //   sealOf(hunt, n, rarity)        the ground's Rare Seal, or its Very Rare Seal ('very_rare', null while the ground rolls none): { chance(depth), slots: [{ slot, traits: [ids] }], ranks(depth): [{ rank, pct }], next(depth):
 //                                  { rank, depth } | null }, or null where no Rare rolls. The chance is the party's, with no pity or luck in it
 //   signaturesOn(hunt)             [{ id, name, slot, monster, chance, rule }]: the Signatures that drop there, `chance` a kill of `monster`, any Depth

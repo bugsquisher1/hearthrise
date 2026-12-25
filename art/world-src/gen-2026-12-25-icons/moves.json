@@ -448,7 +448,7 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "dire_gray": {
+  "dire_gray": {"turned": {"death": {"south": "its front legs give way and its whole body sinks slowly straight down onto its belly, all four paws stay on the ground, its head drops onto its front paws, its eyes close and it lies flat and completely still."}, "attack": {"north-east": "crouches back in a clear windup, then lunges forward and snaps its jaws shut once, then steps back into its stance. Only the wolf moves, the air around it stays empty."}}, 
    "still": "thicket/wolves/c11.png",
    "dir": "south-east",
    "seed": 111,
@@ -476,7 +476,7 @@
     "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
    }
   },
-  "barn_wasp": {
+  "barn_wasp": {"turned": {"attack":{"south-east":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","north-east":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","north":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","west":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","south-west":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty."},"death":{"north-east":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still.","north":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still.","north-west":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still."}}, 
    "still": "thicket/farm/c03.png",
    "dir": "south",
    "seed": 203,

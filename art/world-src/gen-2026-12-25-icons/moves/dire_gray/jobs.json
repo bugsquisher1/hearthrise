@@ -177,5 +177,13 @@
  "death.2 south": {
   "job": "265c3485-20b2-468e-8c9b-a5c30a83afc6",
   "usage": 1
+ },
+ "attack.3 north-east": {
+  "job": "deea37da-ce8e-427b-864b-6c84bca8e185",
+  "usage": 1
+ },
+ "death.3 south": {
+  "job": "edae3244-b0c1-473c-a169-c08e75d1db31",
+  "usage": 1
  }
 }

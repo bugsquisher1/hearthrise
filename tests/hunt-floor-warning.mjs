@@ -25,6 +25,7 @@
 //       summary's Next ground never less pay; the coach names the same grounds the list tags, one name an answer
 //   G2  no ground keeps a hall, pocket or Level for a party or a hero alone (forParty, soloFrom refused by the data); a party is read by its seats' levels;
 //       every ground reads "Up to N players can hunt here together." (the size the server allows)
+//   G12 ITS OWN HUNTS DECIDE between two grounds it has hunted (provenGround), on the list, the window's opening and the end card; the road's own pick never moves
 //   G11 A GROUND NEVER HUNTED that is as good a trip goes before the usual pick, once (freshGround, FRESH_PM); the road's own pick never moves
 //   G4  the Warrens keeps no Level for a hero alone (its soloFrom 45 retired)
 //
@@ -325,6 +326,27 @@ async function run(base) {
       'a Level 4 hero five minutes from Level 5 is advised ' + JSON.stringify(near && near.row && near.row.hunt) + ', the ground that ends its hunt at 5');
     ok('G10', HL.adviceLevel({ level: 4, into: 90, need: 100 }, { xp: 60 }) === 5 && HL.adviceLevel({ level: 4, into: 0, need: 100 }, { xp: 60 }) === 4
       && HL.adviceLevel({ level: 4, into: 99, need: 100 }, null) === 4, 'adviceLevel reads the ten minutes wrong');
+  }
+  /* G12 ITS OWN HUNTS DECIDE (Tyler 2026-12-25, his own party's numbers: Greenfire Smelter at 285,634 XP/h Recommended over Hask's Ford at 338,349) */
+  {
+    const L4 = [45, 46, 44, 44], usual = rows.find((r) => r.hunt === 'greenfire_smelter'), est = { xp: 260000 };
+    const b = (more = {}, kind = 'party') => ({ grounds: Object.fromEntries(Object.entries({ coppercap_warrens: [257139, 9969], greenfire_smelter: [285634, 16200], hasks_ford: [338349, 19607], ...more })
+      .filter(([, v]) => v).map(([h, [xpH, balanceH]]) => [h, { solo: null, party: null, [kind]: { xpH, balanceH } }])) });
+    const got = (bests, levels = L4, e = est, party = true) => (HL.provenGround(levels, rows, usual, e, bests, party) || {}).hunt || null;
+    ok('G12', got(b()) === 'hasks_ford', 'the ground his party earned most on is not the pick: ' + got(b()));
+    ok('G12', got(b({ hasks_ford: [250000, 90000] })) === 'greenfire_smelter', 'a ground that paid less Level XP is picked: ' + got(b({ hasks_ford: [250000, 90000] })));
+    ok('G12', got(b({ hasks_ford: [280000, 30000] })) === 'hasks_ford' && got(b({ hasks_ford: [290000, 9000] })) === 'greenfire_smelter', 'two grounds within a twentieth on Level XP are not settled by gold');
+    ok('G12', got(b({ greenfire_smelter: null })) === null && got(b({ hasks_ford: null, coppercap_warrens: null })) === null && got(null) === null && got(b({}, 'solo')) === null, 'with nothing to compare, its hunts still name a ground');
+    ok('G12', got(b({ greenfire_smelter: [90000, 5000], hasks_ford: [200000, 9000], coppercap_warrens: null })) === 'greenfire_smelter', 'a record from many Levels ago sinks the usual pick');
+    ok('G12', got(b(), [54, 54, 54, 54], null) !== 'hasks_ford' && got(b(), [45, 46, 44, 39]) !== 'hasks_ford', 'a ground outside one hero\'s Level is picked by its record');
+    /* the hero as the server sends it: the list's tag, the opening, the end card; the road's row stays the server's */
+    const env = { level: { xp: 9e6, level: 45, into: 0, need: 9e9 }, gold_estimate: { level: 44, grounds: { coppercap_warrens: { open: 170, pay: 1101, xp: 150000, gold: 22000 }, greenfire_smelter: { open: 285, pay: 1230, xp: 260000, gold: 17000 }, hasks_ford: { open: 730, pay: 1166, xp: 240000, gold: 18000 } } },
+      hunt_bests: { min_ms: 600000, grounds: { greenfire_smelter: { solo: { xp_h: 285634, balance_h: 16200 } }, hasks_ford: { solo: { xp_h: 338349, balance_h: 19607 } } } },
+      danger: { risk: null, held: { coppercap_warrens: 190, greenfire_smelter: 305, hasks_ford: 710 }, deepest: {}, playing: null } };
+    const cs = { read: (k) => env[k] }, a = HL.adviceOf(cs), tags = rows.filter((r) => HL.adviceTag(r, a, null) === 'Recommended').map((r) => r.hunt).join();
+    ok('G12', a.row.hunt === 'greenfire_smelter' && a.proven?.hunt === 'hasks_ford' && tags === 'hasks_ford' && HL.advisedHunt(cs) === 'hasks_ford' && HL.openingPick(a, rows, null).hunt === 'hasks_ford', 'the hero is advised ' + JSON.stringify([a.row.hunt, a.proven?.hunt, tags, HL.advisedHunt(cs)]));
+    ok('G12', HL.nextGroundFrom('greenfire_smelter', a, rows)?.hunt === 'hasks_ford' && HL.nextGroundFrom('hasks_ford', a, rows) === null, 'the end card sends him from the Smelter to ' + HL.nextGroundFrom('greenfire_smelter', a, rows)?.hunt);
+    ok('G12', read('src/shell/windows/hunts-iron.js').includes('new Set(rec.said ? [rec.fresh, pickOf(rec)]'), 'the list marks another ground than the pick');
   }
   /* G11 A GROUND NEVER HUNTED THAT IS AS GOOD A TRIP (mock players 2026-12-24: every four walked one road and none was ever sent to the Glade, the Smelter or
      the Icehouse): it goes before the usual pick until this hero has hunted it once, in its band for every seat, for FRESH_PM of the pick's pay or more;
@@ -722,18 +744,24 @@ const MUTANTS = [
   ['the coach names another ground than the list recommends', 'src/data/hunt-tutorial.js', 'to = better ? step.hunt : facts.advised;', "to = better ? step.hunt : 'millrace_sewer';"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],
   /* G11: a ground never hunted */
+  ['its own hunts never move the pick (G12)', 'src/shell/hunt-list.js', '  return pool.length > 1 ? first : null;', '  return null;'],
+  ['gold outweighs Level XP between two hunted grounds (G12)', 'src/shell/hunt-list.js', 'x.xp * 1000 >= most * (1000 - TIE_PM)', 'x.xp > 0'],
+  ['an old record sinks the usual pick (G12)', 'src/shell/hunt-list.js', 'r.hunt === usual.hunt && est ? est.xp : 0) }));', '0) }));'],
+  ['a ground outgrown is picked by its old record (G12)', 'src/shell/hunt-list.js', '(holds(r) && own(r))', 'own(r)'],
+  ['the end card ignores its own hunts (G12)', 'src/shell/hunt-list.js', '  if (advice.proven && !out) return', '  if (false) return'],
+  ['the list marks the estimate over its own hunts (G12)', 'src/shell/windows/hunts-iron.js', '[rec.fresh, pickOf(rec)].filter', '[rec.fresh, rec.row].filter'],
   ['a new ground is named for any pay', 'src/shell/hunt-list.js', 'export const FRESH_PM = 850;', 'export const FRESH_PM = 0;'],
   ['a new ground is named over a Level', 'src/shell/hunt-list.js', 'r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt)', 'Object.hasOwn(pays, r.hunt)'],
   ['a ground hunted before is named again', 'src/shell/hunt-list.js', 'rows.filter((r) => !hunted.has(r.hunt) && r.band[0]', 'rows.filter((r) => r.hunt !== usual.hunt && r.band[0]'],
   ['the ground just hunted still reads as new', 'src/shell/hunt-list.js', ', ...(h ? [h.huntId] : [])]) : null;', ']) : null;'],
-  ['the new ground moves the road itself', 'src/shell/hunt-list.js', 'return { ...rec, levels, pays, fresh:', 'return { ...rec, row: freshGround(levels, rows, pays, rec.row, hunted) || rec.row, levels, pays, fresh:'],
+  ['the new ground moves the road itself', 'src/shell/hunt-list.js', 'return { ...rec, levels, pays, proven, fresh:', 'return { ...rec, row: freshGround(levels, rows, pays, rec.row, hunted) || rec.row, levels, pays, proven, fresh:'],
   ['Hunts opens past the new ground', 'src/shell/hunt-list.js', '  if (rec && rec.fresh && !(last && (last.endReason === null || last.endReason === \'died\'))) return rec.fresh;\n', ''],
   ['the end card leaves the new ground out', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'null'],
   ['an outgrown ground\'s next is not the server\'s', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'advice.fresh'],
-  ['the list leaves the new ground unmarked', 'src/shell/windows/hunts-iron.js', '[rec.fresh, rec.row].filter(Boolean).map', '[rec.row].map'],
+  ['the list leaves the new ground unmarked', 'src/shell/windows/hunts-iron.js', '[rec.fresh, pickOf(rec)].filter(Boolean).map', '[pickOf(rec)].map'],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
-  ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",
-    "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],
+  ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && pickOf(rec).hunt === r.hunt) return t('hunts.tag_right_level');",
+    "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && pickOf(rec).hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],
 ];
 
 /* Each planted tree is a fresh module graph this process keeps, and together they outgrew Node 20's 2 GB heap (release run 50476154124, 2026-12-19:

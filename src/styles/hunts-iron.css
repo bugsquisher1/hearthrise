@@ -35,7 +35,8 @@
 :root[data-ui="iron"] .is-iron .hw-hunt-tag > b:not(:empty) { margin-right: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tag[data-tag="now"] > span { color: var(--k-ember-3); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tag > span:not(:empty) { margin-right: calc(4 * var(--m-ap)); }
-:root[data-ui="iron"] .is-iron .hw-hunt-lean { font: inherit; letter-spacing: inherit; color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron .hw-hunt:has(> .hw-hunt-pays) > .hw-hunt-name { padding-right: 26px; }
+:root[data-ui="iron"] .is-iron .hw-hunt-pays { top: -4px; right: 2px; }   /* a line is two short rows: the icon stands on its frame, clear of the pay under it */
 :root[data-ui="iron"] .is-iron .hw-hunt-tag[hidden] { display: none; }
 :root[data-ui="iron"] .is-iron .hw-hunt.is-rec .hw-hunt-name { color: var(--k-title); }
 :root[data-ui="iron"] .is-iron .hw-hunt[data-group="above"] :is(.hw-hunt-name, .hw-hunt-pay > b) { color: var(--k-count); }

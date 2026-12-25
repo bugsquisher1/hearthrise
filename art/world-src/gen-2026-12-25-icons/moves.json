@@ -813,7 +813,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "rook_poacher": {
+  "rook_poacher": {"turned": {"hit":{"east":"flinches from a blow: his shoulders jolt back and his hat dips, then he settles back into his stance. The tall curved bow stays whole and upright in his hand in every frame.","west":"flinches from a blow: his shoulders jolt back and his hat dips, then he settles back into his stance. The tall curved bow stays whole and upright in his hand in every frame."}}, 
    "still": "bosses/rook_poacher-71.png",
    "dir": "south",
    "seed": 71,

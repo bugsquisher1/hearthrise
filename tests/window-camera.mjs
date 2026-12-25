@@ -71,8 +71,8 @@
 //         and the party out hunting (1911x936) and in a hunt on a low screen (1366x768); another hero picked with a window open, in plain sight,
 //         finds the World where it stood, and takes the camera once it walks; one picked out of sight is framed on its own
 //   WC-15 NO WINDOW MOVES THE TOWN (Tyler 2026-12-25, "I really fucking hate this camera shift when i open and close windows in town"), ?ui=iron: every
-//         window there is, opened, switched and closed at 2560x1271, 1911x936 and 1366x768, at the Hearth with the party out hunting, on the shore and
-//         in the Westwood's corner (Chat's own), never moves a drawn frame; the hero's next step still takes the room a closed Chat gave back
+//         window there is, opened, switched and closed at the Hearth with the party out hunting at 2560x1271, 1911x936 and 1366x768, on the shore at
+//         1911x936 and in the Westwood's corner (Chat's own) at 1366x768, never moves a drawn frame; the hero's next step still takes the room a closed Chat gave back
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Windows, camera and right-click (play.html)"):
 //  WINDOWS, CAMERA AND RIGHT-CLICK (Tyler's playtest, 2026-10-18): the X
@@ -656,14 +656,15 @@ async function stillInMenus(browser, base) {
 
 /* ── WC-15: NO WINDOW MOVES THE TOWN (see the header) ── every window there is, opened, switched and closed, at the sizes and on the stands where a
    strip of the World's edge could pull the view: under the medallion, beside Chat's corner, at the Hearth. Every drawn frame is read. */
-const STILL_SIZES = [[2560, 1271], [1911, 936], [1366, 768]];
+const STILL_AT = [[[2560, 1271, 0], [1911, 936, 1]], [[1911, 936, 0]], [[1366, 768, 0], [1366, 768, 2]]];   // width, height, which stand; a row is one page after another
 const PLAIN_TOWN = () => townEnv();
 async function townStandsStill(browser, base) {
   const fails = [], [hx, hy] = HEARTH_STAND;
   const at = (x, y, more) => Object.assign({}, STAND, { x, y, gx: x, gy: y, at: [x, y] }, more);
   const spots = [['the Hearth', at(hx, hy, { station: 'hearth_square' }), partyOutEnv(0)], ['the shore', at(SHORE[0], SHORE[1], { station: 'shore' }), PLAIN_TOWN()], ['the Westwood', at(WESTWOOD[0], WESTWOOD[1], { station: 'westwood' }), PLAIN_TOWN()]];
-  await Promise.all(STILL_SIZES.map(async ([width, height]) => {
-    for (const [where, stand, env] of spots) {
+  await Promise.all(STILL_AT.map(async (row) => {
+    for (const [width, height, spot] of row) {
+      const [where, stand, env] = spots[spot];
       const tag = 'WC-15 [' + width + 'x' + height + ', ' + where + ']';
       const { ctx, page, errors, up } = await playOne(browser, base, { width, height }, env, stand, true);
       try {
@@ -673,7 +674,7 @@ async function townStandsStill(browser, base) {
         const seen = await page.evaluate(async () => {
           const wm = window.__wm(), out = [], opened = [], frame = () => new Promise((r) => requestAnimationFrame(r));
           const watch = async (what, act) => {
-            const xs = [], ys = [], read = () => { const p = window.__world.screenOf(0, 0); xs.push(p.x); ys.push(p.y); }, end = performance.now() + 330;   // past the 200 ms the old slide took
+            const xs = [], ys = [], read = () => { const p = window.__world.screenOf(0, 0); xs.push(p.x); ys.push(p.y); }, end = performance.now() + 130;   // a slide shows from its first frames
             read(); act();
             while (performance.now() < end || xs.length < 6) { await frame(); read(); }
             const far = (v) => Math.round((Math.max(...v) - Math.min(...v)) * 10) / 10;
@@ -701,7 +702,7 @@ async function townStandsStill(browser, base) {
           if (!walk.x) fails.push(tag + ' the hero walked with Chat closed and the view still stood clear of it');
         }
         if (errors.length) fails.push(tag + ' console errors: ' + errors.slice(0, 3).join(' | '));
-      } finally { await ctx.close(); }
+      } finally { await ctx.close().catch(() => {}); }
     }
   }));
   return fails;

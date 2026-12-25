@@ -1,0 +1,169 @@
+{
+ "rot": {
+  "object": "a9193090-509a-4fce-93fc-badfdbcc6557",
+  "job": "796a2b4f-eca3-4431-9c46-c6e84492df88",
+  "words": "A giant monstrous Rat King boss: a hulking grey rat with a scarred snout, red eyes and long fangs, a tall crown of rusted iron drain grates, a torn dark red cloak hung with bones, a heavy iron sewer grate held as a shield in one claw and a long bone mace in the other, a thick knot of tangled rat tails behind him.",
+  "seed": 13,
+  "usage": 2
+ },
+ "idle south": {
+  "job": "712f5a2a-97a4-4c8e-a4a3-6a995988fb5f",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "08e5ef5d-7d2e-4c60-a078-eef1b58b6dcc",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "e49ed478-3fb6-4c2d-90fa-75de2f19e665",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "97d4c4c5-370a-4e2c-8a1b-6473cce75749",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "f810eb02-f5b2-4f56-a3b1-33b740fa3944",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "09d28d5b-dbe9-4830-9fbd-1a714ebecc58",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "94fe00c9-c112-4d5d-a893-b48b4c7c6182",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "e37469d5-b2f9-4be0-91ff-4578659c7e6b",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "45e9360a-89f7-468e-817a-f5c5b2360472",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "dc4db603-1615-49b7-9e50-a2fabe89b73b",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "1368addf-4f25-466d-87fc-796aed2de003",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "f302e5eb-87b7-4921-9e00-e59ed3978203",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "1fceb3cd-5fdd-4a52-b166-b984b2213482",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "b2b31a6e-aaa8-44c2-8bc4-f6f31308fac8",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "709b496f-9a2b-4ec4-93d4-9d7d7865ccd5",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "e365827c-87af-42c0-8eb5-b28e04de144b",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "35a06ce7-8f2f-4f18-a1ff-36b395031c05",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "a051af58-3a06-4d48-b459-2b694866ed4d",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "2ebc42b5-723d-4347-97b9-2e04ee91b985",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "06c9f6a3-a2bb-4885-834f-c141f10e83e6",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "6e95fa5a-a818-418a-9c58-1db5a4a7cf52",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "97004861-5c94-425b-b23a-85c3c4e13cf5",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "6db3851e-473a-4cdf-ae82-5f915c2276fa",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "933cc806-9265-4887-9788-b17373138a78",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "31e3d3a2-1766-41b8-8f4e-922c19def67c",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "3092892c-74f0-438f-ae60-7493d6383c3e",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "c0f6c664-ed51-4cae-a2a6-5f7a9776de5a",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "0cbbc6dc-c82d-4379-89dc-65b06aa6ae48",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "ff2fbfc0-575c-4436-a1e4-145fb980b7cc",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "da74b82d-ce55-4fa4-9ca7-e1754682a767",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "0c170f17-2725-4bb7-a9a8-45d19a611e3e",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "626f0c98-d8e4-41a6-9a14-2445fc1f2b18",
+  "usage": 2
+ },
+ "death south": {
+  "job": "4091a295-2e97-437b-90b5-84e69ac5ca0a",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "344cb649-70a9-4c23-940c-c3d5a829a6f2",
+  "usage": 2
+ },
+ "death east": {
+  "job": "4e9c1167-e4b5-47d1-a110-29f6705d21a4",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "d318122f-7b62-4c64-8201-72906a73f7db",
+  "usage": 2
+ },
+ "death north": {
+  "job": "1b6d3fbc-438e-45bd-872c-2f884d57cb20",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "41737b0f-df04-42c7-bfeb-cec55d00717c",
+  "usage": 2
+ },
+ "death west": {
+  "job": "7d52fa89-f017-4911-99da-7664df01fedc",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "706d412a-94d2-46d8-a676-8c52ce1e7ffe",
+  "usage": 2
+ }
+}

@@ -4288,8 +4288,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2693995423aa38d9e643a58f1a749306",
@@ -4850,8 +4849,7 @@
       ],
       "touched_by": [
         "1144-carry-over.sql",
-        "1379-carry-ranks.sql",
-        "2835-carry-item-lock.sql"
+        "1379-carry-ranks.sql"
       ],
       "live": {
         "md5": "a77e80bf5010ccf0c83da20f8feb26f0",
@@ -4860,12 +4858,11 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c9a0ee4e1c95ceb40fb55b5ff8f6fe45",
-        "norm_len": 5232,
+        "md5": "a77e80bf5010ccf0c83da20f8feb26f0",
+        "norm_len": 4972,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2835-carry-item-lock.sql. Live is the current body, replay is the staged body from 2835-carry-item-lock.sql."
+      "agree": true
     },
     {
       "sig": "hr_catacomb_section(p_user uuid, p_slot integer)",
@@ -9680,8 +9677,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -9722,8 +9718,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -9764,8 +9759,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -9807,8 +9801,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -9873,8 +9866,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -9917,8 +9909,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -9984,8 +9975,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -10075,8 +10065,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -10195,8 +10184,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -10262,8 +10250,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -10304,8 +10291,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -14188,8 +14174,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -19159,8 +19144,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fdf85dbc5c0b58c68362aaf05fff8b3a",
@@ -19202,8 +19186,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e6acd5778db434dd749867060c274660",
@@ -19281,8 +19264,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -21748,8 +21730,7 @@
       ],
       "touched_by": [
         "1271-market-pieces.sql",
-        "1457-market-wanted.sql",
-        "2836-signature-own-price.sql"
+        "1457-market-wanted.sql"
       ],
       "live": {
         "md5": "50162d8dfc1568f8d33a9ab49a718049",
@@ -21758,12 +21739,11 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d5d12fd4f9181f2a8e4cd2dbb660320e",
-        "norm_len": 15378,
+        "md5": "50162d8dfc1568f8d33a9ab49a718049",
+        "norm_len": 15155,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2836-signature-own-price.sql. Live is the current body, replay is the staged body from 2836-signature-own-price.sql."
+      "agree": true
     },
     {
       "sig": "hr_market_piece_listing_immutable()",
@@ -24955,24 +24935,6 @@
       "agree": true
     },
     {
-      "sig": "hr_piece_bid(p_piece trait_pieces)",
-      "name": "hr_piece_bid",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2836-signature-own-price.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "9f79d527f10f787eb1fd66f7c99620a8",
-        "norm_len": 1046,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2836-signature-own-price.sql. Not on production yet: made by 2836-signature-own-price.sql."
-    },
-    {
       "sig": "hr_piece_book(p_rarity text, p_item_level integer, p_top_rank integer)",
       "name": "hr_piece_book",
       "tracked_by": [
@@ -25076,9 +25038,7 @@
         "2625-javelin-trait-pieces-catalogue.generated.sql",
         "2756-traits-that-act-trait-pieces-catalogue.generated.sql",
         "2800-fuller-grounds-trait-pieces-catalogue.generated.sql",
-        "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql",
-        "2822-early-weapons-trait-pieces-catalogue.generated.sql",
-        "2830-klappas-klub-trait-pieces-catalogue.generated.sql"
+        "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "530c9d02df25a9482202bc613ac7813e",
@@ -25087,12 +25047,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "08d5a73897ccef4409bea937f78553df",
-        "norm_len": 496,
+        "md5": "7449c57184950745fce50fe8b4c0f30c",
+        "norm_len": 499,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2822-early-weapons-trait-pieces-catalogue.generated.sql, 2830-klappas-klub-trait-pieces-catalogue.generated.sql. Live is the current body, replay is the staged body from 2830-klappas-klub-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.49 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql, 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql, 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql, 1924-own-conditions-trait-pieces-catalogue.generated.sql, 1938-weapon-abilities-trait-pieces-catalogue.generated.sql, 2625-javelin-trait-pieces-catalogue.generated.sql, 2756-traits-that-act-trait-pieces-catalogue.generated.sql, 2800-fuller-grounds-trait-pieces-catalogue.generated.sql, 2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -25221,8 +25181,7 @@
         "1072-piece-verbs.sql",
         "1512-rare-storage.sql",
         "1992-store-buyback.sql",
-        "2672-hearth-molds.sql",
-        "2836-signature-own-price.sql"
+        "2672-hearth-molds.sql"
       ],
       "live": {
         "md5": "7123a514a0de0836b723461403f8486e",
@@ -25231,12 +25190,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "8fa1890d6b1277852a1c5350523b2990",
-        "norm_len": 6235,
+        "md5": "db5b010d86b925d6adad408720f85782",
+        "norm_len": 6306,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2836-signature-own-price.sql. Live is the current body, replay is the staged body from 2836-signature-own-price.sql."
+      "why": "STAGED for the v0.3.49 release by 1072-piece-verbs.sql, 1512-rare-storage.sql, 1992-store-buyback.sql, 2672-hearth-molds.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2672-hearth-molds.sql."
     },
     {
       "sig": "hr_piece_store(p_slot integer, p_pieces uuid[], p_stored boolean)",
@@ -25347,9 +25306,7 @@
         "2625-javelin-trait-pieces-catalogue.generated.sql",
         "2756-traits-that-act-trait-pieces-catalogue.generated.sql",
         "2800-fuller-grounds-trait-pieces-catalogue.generated.sql",
-        "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql",
-        "2822-early-weapons-trait-pieces-catalogue.generated.sql",
-        "2830-klappas-klub-trait-pieces-catalogue.generated.sql"
+        "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "223d70ca7304df7aa967d1673d6db30f",
@@ -25358,12 +25315,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ec5fc18ae8e293e54342cc9529445e3d",
-        "norm_len": 692,
+        "md5": "687746ba1cdd0bdbe49f47393113a727",
+        "norm_len": 695,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2822-early-weapons-trait-pieces-catalogue.generated.sql, 2830-klappas-klub-trait-pieces-catalogue.generated.sql. Live is the current body, replay is the staged body from 2830-klappas-klub-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.49 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql, 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql, 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql, 1924-own-conditions-trait-pieces-catalogue.generated.sql, 1938-weapon-abilities-trait-pieces-catalogue.generated.sql, 2625-javelin-trait-pieces-catalogue.generated.sql, 2756-traits-that-act-trait-pieces-catalogue.generated.sql, 2800-fuller-grounds-trait-pieces-catalogue.generated.sql, 2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",
@@ -25461,8 +25418,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -25503,8 +25459,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -27889,96 +27844,6 @@
         "source": "computed-from-replay"
       },
       "agree": true
-    },
-    {
-      "sig": "hr_signature_hours_pm(p_signature text)",
-      "name": "hr_signature_hours_pm",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2836-signature-own-price.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "72fbb137a72eb8f52405929b5c659127",
-        "norm_len": 410,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2836-signature-own-price.sql. Not on production yet: made by 2836-signature-own-price.sql."
-    },
-    {
-      "sig": "hr_signature_upgrade(p_slot integer, p_piece uuid, p_base text, p_fee bigint, p_idem uuid)",
-      "name": "hr_signature_upgrade",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2833-signature-upgrade.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "4e90ca75ef0bb8d27100e9ce8f263746",
-        "norm_len": 6288,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by 2833-signature-upgrade.sql."
-    },
-    {
-      "sig": "hr_signature_upgrade_fee(p_item_level integer)",
-      "name": "hr_signature_upgrade_fee",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2833-signature-upgrade.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "4869926c990dcc5edaa749cb0e54e5b4",
-        "norm_len": 381,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by 2833-signature-upgrade.sql."
-    },
-    {
-      "sig": "hr_signature_upgrade_refusal(p_piece trait_pieces)",
-      "name": "hr_signature_upgrade_refusal",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2833-signature-upgrade.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "87b9a2f820c839c075b10a7a37943b61",
-        "norm_len": 1344,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by 2833-signature-upgrade.sql."
-    },
-    {
-      "sig": "hr_signature_upgrade_target(p_piece trait_pieces, p_base text)",
-      "name": "hr_signature_upgrade_target",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2833-signature-upgrade.sql"
-      ],
-      "live": null,
-      "replay": {
-        "md5": "cf90d094ded3638b056291f4584f9f1c",
-        "norm_len": 2084,
-        "source": "computed-from-replay"
-      },
-      "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by 2833-signature-upgrade.sql."
     },
     {
       "sig": "hr_signup_gate(event jsonb)",
@@ -30944,8 +30809,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -31012,8 +30876,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "42fbc66aff850a895a5a8ad58c085038",
@@ -31054,8 +30917,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -31096,8 +30958,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -31162,8 +31023,7 @@
         "1594-journeyman-flame-temper-catalogue.generated.sql",
         "1927-free-imbue-flame-temper-catalogue.generated.sql",
         "2625-javelin-flame-temper-catalogue.generated.sql",
-        "2754-imbuements-flame-temper-catalogue.generated.sql",
-        "2933-banded-kinds-flame-temper-catalogue.generated.sql"
+        "2754-imbuements-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -35981,8 +35841,7 @@
         "1511-rare-sealed.sql",
         "1512-rare-storage.sql",
         "1540-storage-chests-apart.sql",
-        "2672-hearth-molds.sql",
-        "2836-signature-own-price.sql"
+        "2672-hearth-molds.sql"
       ],
       "live": {
         "md5": "3c15eeb763cd003c0b1fbf0d6bc892ca",
@@ -35991,12 +35850,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0c7bfe4d390e984805a414e7dc1c7245",
-        "norm_len": 5921,
+        "md5": "77da89f5b7fe2bff4561cd915c502b16",
+        "norm_len": 5801,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.51 release by 2836-signature-own-price.sql. Live is the current body, replay is the staged body from 2836-signature-own-price.sql."
+      "why": "STAGED for the v0.3.49 release by 1071-trait-pieces.sql, 1072-piece-verbs.sql, 1267-piece-give.sql, 1510-rare-open.sql, 1511-rare-sealed.sql, 1512-rare-storage.sql, 1540-storage-chests-apart.sql, 2672-hearth-molds.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2672-hearth-molds.sql."
     },
     {
       "sig": "hr_trait_reroll(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text, p_times integer)",

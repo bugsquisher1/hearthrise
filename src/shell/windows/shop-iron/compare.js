@@ -55,6 +55,14 @@ function fitFrom(r, id) {
 /** One hero's reading of item `id` with no other hero beside it, or null while the server has not said who it is. Pure. */
 export function fitOf(cs, id) { const hero = heroFacts(cs); return hero ? fitFrom(verdictFor(itemOf(id), hero), id) : null; }
 
+/** The same with the Trait of the Rare `cs` wears there moved onto it (prototype: Move Trait), or null where nothing would move up. Pure. */
+export function fitMoved(cs, id) {
+  const hero = heroFacts(cs), old = hero ? wornPieceOf(cs, ITEMS[id].slot) : null;
+  if (!old) return null;
+  const item = itemOf({ ...old, id: 'moved', base: id, il: itemOf(id).il });
+  return item.il > itemOf(old).il ? fitFrom(verdictFor(item, hero), id) : null;
+}
+
 /** Item `id` read for every hero, in the order given; the one it is Recommended for says which number put it first, when no other hero gains as much of it. Pure. */
 export function fitsOf(heroes, id) {
   const rows = rowsFor(id, heroes), all = heroes.map((h) => rows.find((r) => r.hero.cs === h)).filter(Boolean);

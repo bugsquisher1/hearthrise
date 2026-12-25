@@ -89,6 +89,8 @@ export const STALL_TEXT = Object.freeze({
   g_rares: 'Rares',
   g_supplies: 'Supplies',
   no_price: 'Unsellable',
+  sec_move: 'Move Trait',
+  buy_move: 'Buy and Move Trait — {price}',
   sec_spare: 'Spare Gear',
   sell_spare: 'Sell Spare Gear — {price}',
   sell_spare_none: 'Sell Spare Gear',

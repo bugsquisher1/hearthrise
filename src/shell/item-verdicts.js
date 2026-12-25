@@ -20,6 +20,7 @@
 // `item`: { id, il, traits: [{ id, rank }], signature, piece (a Rare's own id, or null), worn: { hero slot, equip slot } | null }: itemOf makes one.
 // Display only: no press reads a verdict to decide what the server accepts (gear-gate.js does that).
 // ════════════════════════════════════════════════════════════════════════
+import { rowAt } from './rare-stats.js';
 import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
@@ -100,15 +101,16 @@ export function setAfter(item, hero, slot) {
   return { eq, off: Object.keys(ops).filter((k) => k !== slot && ops[k] === null && hero.eq[k]) };
 }
 
-const sumOf = (eq, k) => Object.values(eq).reduce((n, id) => n + num(ITEMS[id], k), 0);
+const sumOf = (eq, k, plus = {}) => Object.entries(eq).reduce((n, [s, id]) => n + num(rowAt(id, plus[s] || 0), k), 0);
 const resistOf = (eq, k) => Object.values(eq).reduce((n, id) => n + num((ITEMS[id] || {}).resistPm, k), 0);
 
 export function changesOf(item, hero, slot) {
   const now = hero.eq, then = setAfter(item, hero, slot).eq, own = ROLE_KEYS[hero.role] || [], out = [];
+  const plus = Object.fromEntries(Object.keys(now).map((s) => { const w = wornIn(hero, s); return [s, w && w.piece ? w.plus : 0]; })), next = { ...plus, [slot]: item.piece ? item.plus : 0 };
   const add = (key, delta, main) => { const d = round(delta); if (d) out.push({ key, delta: d, main }); };
   /* five pieces of one tier and weight give Critical Chance (core/combat.js armorSetBonus): the piece that breaks a set gives it up (gear check G5) */
   const setCrit = (eq) => (armorSetBonus(eq, ITEMS) || { critB: 0 }).critB;
-  for (const k of STAT_KEYS) add(k, sumOf(then, k) - sumOf(now, k) + (k === 'critB' ? setCrit(then) - setCrit(now) : 0), own.includes(k));
+  for (const k of STAT_KEYS) add(k, sumOf(then, k, next) - sumOf(now, k, plus) + (k === 'critB' ? setCrit(then) - setCrit(now) : 0), own.includes(k));
   const w0 = armourWeights(now, ITEMS), w1 = armourWeights(then, ITEMS);
   add('hp', maxHpFor(hero.level, w1.heavy) - maxHpFor(hero.level, w0.heavy), own.includes('hp'));
   add('mana', maxManaFor(hero.level, w1.light) - maxManaFor(hero.level, w0.light), own.includes('mana'));

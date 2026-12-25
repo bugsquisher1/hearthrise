@@ -10,6 +10,7 @@
 //   huntHold(row, id, piece) why this hero may not change into it now, as { why, town } or null (gear-gate.js huntSwapRefusal's rule, in two words)
 // Display only: every number is the catalogue's or the server's section, and every press is judged again by the server.
 // ════════════════════════════════════════════════════════════════════════
+import { rowAt } from '../../rare-stats.js';
 import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { CACHE, cacheGroundOf } from '../../../data/ground-caches.js';
@@ -107,7 +108,8 @@ export function typeWords(id, piece) {
 
 /* ── its numbers ── */
 export { statName, statText };
-export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
+export const statsOf = (id, plus = 0) => new Map(id ? statLines(id, rowAt(id, plus)).map((s) => [s.key, s.value]) : []);
+
 export function effectsOf(id, level) {
   const it = ITEMS[id] || {}, out = [], dr = DRINK_ITEMS[id], imb = imbueOfItem(id);
   if (it.heals > 0) out.push([t('details.restores_health'), whole(it.heals)]);

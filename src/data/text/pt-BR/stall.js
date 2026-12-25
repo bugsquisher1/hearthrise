@@ -76,6 +76,8 @@ export const STALL = {
   g_rares: 'Raros',
   g_supplies: 'Suprimentos',
   no_price: 'Invendável',
+  sec_move: 'Mover Traço',
+  buy_move: 'Comprar e Mover Traço — {price}',
   sec_spare: 'Equipamento de Sobra',
   sell_spare: 'Vender Equipamento de Sobra — {price}',
   sell_spare_none: 'Vender Equipamento de Sobra',

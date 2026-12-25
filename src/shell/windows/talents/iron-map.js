@@ -18,7 +18,7 @@ import { whole } from '../../../render/format.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { hearthWorth, pointsAt, spentHearth, spentRoad } from '../../../core/roads.js';
-import { FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
+import { EXPERTISE, expertiseFor, FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { draw } from '../character/iron-parts.js';
 import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
@@ -27,7 +27,7 @@ import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, 
 import { costWords, onBoard, pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
 
 const FIRE = Object.freeze({ w: 72, h: 60 });
-const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 456, 586]), FAVORED_W = Object.freeze([54, 82, 86]), FAVORED_Y = 38;
+const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 456, 586]), FAVORED_W = Object.freeze([54, 82, 86]), FAVORED_Y = 38, EXPERT_Y = 96, EXPERT_X = Object.freeze([352, 500]);
 
 export const mapHtml = () => '<div class="itl-map" role="group" aria-label="' + esc(t('roads.map_label')) + '"><canvas class="itl-stone" width="' + PLACE.w / 2 + '" height="' + PLACE.h / 2 + '" aria-hidden="true"></canvas>'
   + '<canvas class="itl-hearth" width="' + FIRE.w + '" height="' + FIRE.h + '" aria-hidden="true"></canvas><div class="itl-points"><b></b><span></span></div><div class="itl-sum"></div><div class="itl-over"></div></div>';
@@ -98,7 +98,13 @@ function attributesHtml(ctx, sc, v, book) {
       + label('is-value' + (n ? '' : ' is-zero'), { left: X - 40, top: rankY(MAX - 1) - 31, width: 80 }, worth(n))
       + Array.from({ length: MAX }, (_, k) => stud(sc, { x: X, y: rankY(k), sel: rankSel(h.id, k + 1), name: t('roads.rank_of', { name: h.n, n: k + 1 }), state: t(n > k ? (mine > k ? 'roads.learned' : 'roads.planned') : 'roads.available'), tip: tip('|' + k, { name: t('roads.rank_of', { name: h.n, n: k + 1 }), sub: n > k ? t(mine > k ? 'roads.learned' : 'roads.planned') : '', rows: [[fxName(key), worth(k + 1)]] }) })).join('');
   }).join('');
-  const early = v.now < ROAD_RULES.favoredLevel;
+  const early = v.now < ROAD_RULES.favoredLevel, expert = sc.expert || expertiseFor(v.weapon);
+  html += label('is-road is-favored', { left: 220, top: EXPERT_Y - 20, width: 108 }, t('roads.expertise'), esc(t('roads.free_town')));
+  EXPERTISE.forEach((x, i) => {
+    const on = expert === x.id, X = EXPERT_X[i], says = t('roads.expertise_' + x.k, { p: share(Math.abs(x.bp)) });
+    html += press(ctx, sc, { kind: 'favored', tone: on ? 'learned' : 'open', at: [X, EXPERT_Y, PLACE.pick], sel: 'e|' + x.id, icon: ['item', x.icon], name: x.n, state: t(on ? 'roads.active' : 'roads.expertise'), tip: book.add('e|' + x.id, { name: x.n, sub: t('roads.expertise'), lines: [says] })['data-ic-tip'] })
+      + '<span class="itl-label is-pick' + (on ? ' is-mine' : '') + '"' + put({ left: X + 28, top: EXPERT_Y - 22, width: i ? 140 : 100 }) + '><i>' + esc(x.n) + '<small>' + esc(x.k === 'dealt' ? '+5% Damage' : '−5% Damage Taken') + '</small></i></span>';
+  });
   html += label('is-road is-favored', { left: 220, top: 18, width: 108 }, t('roads.favored'), esc(early ? t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) : t('roads.free_town')));
   FAVORED.forEach((f, i) => {
     const on = v.tl.favored === f.id, X = FAVORED_X[i];
@@ -214,12 +220,13 @@ export function patchMap(root, ctx, sc, v, book) {
 /** Where a pick stands, or null. */
 export function placeOf(v, sel) {
   const { kind, id, n } = pickOf(sel), i = roadsOf(v.weapon).findIndex((r) => r.id === id);
+  if (kind === 'e') return [EXPERT_X[EXPERTISE.findIndex((x) => x.id === id)], EXPERT_Y];
   if (kind === 'f') return [FAVORED_X[FAVORED.findIndex((f) => f.id === id)], FAVORED_Y];
   if (kind === 'h') return [STAT_X[HEARTH.findIndex((h) => h.id === id)], rankY(Math.max(1, n) - 1)];
   return i < 0 ? null : [ROAD_X[i], PLACE.base + (kind === 's' ? UP[n] : 0)];
 }
 export function toward(sc, v, dx, dy) {
-  const all = v.isHearth ? HEARTH.flatMap((h) => Array.from({ length: MAX }, (_, k) => rankSel(h.id, k + 1))).concat(FAVORED.map((f) => 'f|' + f.id)) : roadsOf(v.weapon).flatMap((r) => [roadSel(r.id), ...STEPS.map((_, k) => stepSel(r.id, k))]), from = placeOf(v, sc.sel);
+  const all = v.isHearth ? HEARTH.flatMap((h) => Array.from({ length: MAX }, (_, k) => rankSel(h.id, k + 1))).concat(FAVORED.map((f) => 'f|' + f.id), EXPERTISE.map((x) => 'e|' + x.id)) : roadsOf(v.weapon).flatMap((r) => [roadSel(r.id), ...STEPS.map((_, k) => stepSel(r.id, k))]), from = placeOf(v, sc.sel);
   if (!from) return all[0];
   let best = null, least = Infinity;
   for (const sel of all) {

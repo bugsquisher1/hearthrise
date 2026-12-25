@@ -69,7 +69,7 @@ function rulesHtml(items) {
 
 export function pairHtml(ctx, row, x) {
   const { cs, name } = row.hero, item = itemOf(x), it = ITEMS[item.id], worn = [row.worn, row.off].filter(Boolean).map((w) => sideOf(cs, w)), now = { ...sideOf(cs, item), piece: x && typeof x === 'object' ? x : null };
-  const was = sum(worn.map((w) => statsOf(w.id))), own = statsOf(item.id), said = new Map(row.changes.map((c) => [c.key, c.delta])), judged = !row.need && !row.ammo, out = [];
+  const was = sum(worn.map((w) => statsOf(w.id, w.piece ? w.plus : 0))), own = statsOf(item.id, item.piece ? item.plus : 0), said = new Map(row.changes.map((c) => [c.key, c.delta])), judged = !row.need && !row.ammo, out = [];
   const delta = (k, d) => (judged ? said.get(k) || 0 : d);
   /* its Item Level with what the rarity adds, as Item Details counts it */
   const il = worn.length ? worn[0].il : 0;

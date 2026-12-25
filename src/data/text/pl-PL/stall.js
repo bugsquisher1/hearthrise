@@ -76,6 +76,8 @@ export const STALL = {
   g_rares: 'Rzadkie',
   g_supplies: 'Zapasy',
   no_price: 'Brak skupu',
+  sec_move: 'Przeniesienie cechy',
+  buy_move: 'Kup i przenieś cechę — {price}',
   sec_spare: 'Zbędny sprzęt',
   sell_spare: 'Sprzedaj zbędny sprzęt — {price}',
   sell_spare_none: 'Sprzedaj zbędny sprzęt',

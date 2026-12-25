@@ -113,6 +113,7 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-commit': { const p = pressOf(v, sc); shut(sc); if (p && !p.block) learn(ctx, sc, v, p, repaint, o); else repaint(); return true; }
     case 'tl-both': { const { id, n } = pickOf(sc.sel); learn(ctx, sc, v, { kind: 'both', id, k: n, build: withBoth(v.b, id, STEPS[n]) }, repaint, o); return true; }
     case 'tl-drop': drop(sc, v); sc.pick = null; repaint(); return true;
+    case 'tl-expert': sc.expert = pickOf(sc.sel).id; repaint(); return true;
     case 'tl-favored': { const { id } = pickOf(sc.sel); run(() => learnTalents(who, cs, v.weapon, v.own, v.own.hearth, id), () => ''); return true; }
     /* ── the foot and its panels ── */
     case 'tl-pop': {

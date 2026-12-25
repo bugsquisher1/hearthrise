@@ -5,6 +5,9 @@
 // THE PURCHASE IS THE SHOP'S OWN (../shop.js buyOffer): one `shop_buy` at the price shown, for the hero the comparison has lit. Party Upgrades is
 // ../../party-outfit.js outfitPlan, whose last 500 gp is never spent: the Gold bar shows that as Reserved. Every number is the server's.
 // ════════════════════════════════════════════════════════════════════════
+import { wornPieceOf } from '../../../session/piece-sections.js';
+import { itemOf } from '../../item-verdicts.js';
+import { traitRules, pieceName } from '../../piece-words.js';
 import '../../../data/text/late/stall.js';
 import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
@@ -25,7 +28,7 @@ import { targetOf, gotoKey } from '../../goto.js';
 import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
 import { askHtml, heroesOf, heroAt, faceHtml, lowCounter, pairsHtml, saidHtml, span } from './parts.js';
-import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
+import { fitsOf, fitMoved, fitsHtml, buyerOf, wantsIt } from './compare.js';
 import { typeLine, levelOfItem } from './kinds.js';
 import { markedOf, ownedOf } from './shelves.js';
 import { mountPicked, mountPickedHtml } from './mounts.js';
@@ -128,7 +131,7 @@ export const statsHtml = (id) => { const list = statLines(id); return list.lengt
 /* A WARE ON THE COUNTER */
 function pickedHtml(ctx, st, sc, view, o) {
   const it = ITEMS[o.item] || {}, seed = o.kind === 'seed', gear = o.kind === 'gear';
-  const fits = gear ? fitsOf(heroesOf(ctx), o.item) : null, b = buyingOf(ctx, st, view, o, fits), needs = o.needs || {};
+  const fits = gear ? fitsOf(heroesOf(ctx), o.item).map((f) => fitMoved(f.cs, o.item) || f) : null, b = buyingOf(ctx, st, view, o, fits), needs = o.needs || {};
   const lv = levelOfItem(o.item), held = ownedOf(ctx).get(o.item) || 0;
   let pan = headHtml(itemName(o.item), typeLine(o.item, gear && lv), t('stall.sec_party'));
   if (gear) pan += '<div class="sp-stats">' + statsHtml(o.item) + (it.reqLv > 1 ? IK.row(t('stall.required_level'), whole(it.reqLv), { tone: fits.every((f) => f.verdict === 'no') ? 'loss' : '' }) : '') + '</div>';
@@ -137,11 +140,15 @@ function pickedHtml(ctx, st, sc, view, o) {
   if (seed && needs.plot_tier && needs.plot_tier.need) pan += IK.row(t('stall.plot_tier'), whole(needs.plot_tier.need), { tone: 'loss' });
   if (fits) pan += IK.sec(t('stall.sec_compare')) + fitsHtml(fits, b.to);
   const short = b.facts.short, name = itemName(o.item);
+  /* MOVE TRAIT (prototype, not for release: Tyler's proposal of 2026-12-25): a new tier takes over the Trait of the Rare it replaces, in one press */
+  const old = gear ? wornPieceOf(b.to, it.slot) : null, now = old ? itemOf(old) : null, then = old ? itemOf({ ...old, base: o.item, il: lv }) : null, moves = !!old && then.il > now.il;
+  if (moves) pan += IK.sec(t('stall.sec_move')) + IK.row(pieceName(old), traitRules(old).map((r) => r.head).join(', ')) + IK.row(t('item.item_level'), whole(now.il) + ' \u203a ' + whole(then.il), { tone: 'gain' });
   let foot = IK.sec(t('stall.sec_purchase')) + '<div class="sp-qty" role="group" aria-label="' + esc(t('stall.quantity')) + '">'
     + qtysOf(o).map((n) => '<button type="button" class="hh-seg" data-hs-act="qty" data-n="' + n + '" aria-pressed="' + (n === b.n) + '">' + n + '</button>').join('') + '</div>'
     + pairsHtml([[t('stall.total'), gold(b.total), { tone: 'gold' }], short ? [t('stall.gold_needed'), gold(short), { tone: 'loss' }] : [t('stall.gold_left'), gold((st.gold || 0) - b.total)],
       [t('stall.owned'), whole(held)], gear && heroesOf(ctx).length > 1 ? [t('stall.goes_to'), nameOf(b.to) || ''] : ['', '']]);
-  foot += '<div class="sp-acts">' + IK.btn(b.n > 1 ? t('stall.buy_many', { n: b.n, price: gold(b.total) }) : t('stall.buy_one', { price: gold(b.total) }), { act: 'buy', primary: !b.ready.length, off: sc.pending || b.facts.off, attrs: { 'data-offer': o.offer, 'data-off-why': b.facts.why, 'aria-label': name } })
+  if (moves) foot += '<div class="sp-acts">' + IK.btn(t('stall.buy_move', { price: gold(b.total) }), { act: 'buy', primary: true, off: sc.pending || b.facts.off, cls: 'is-wide' }) + '</div>';
+  foot += '<div class="sp-acts">' + IK.btn(b.n > 1 ? t('stall.buy_many', { n: b.n, price: gold(b.total) }) : t('stall.buy_one', { price: gold(b.total) }), { act: 'buy', primary: !b.ready.length && !moves, off: sc.pending || b.facts.off, attrs: { 'data-offer': o.offer, 'data-off-why': b.facts.why, 'aria-label': name } })
     + (gear ? IK.btn(t('widgets.equip_upgrades'), { act: 'equip-picked', primary: b.ready.length > 0, off: sc.pending || !b.ready.length })
       : seed ? IK.btn(t('stall.open_farm'), { attrs: { 'data-hs-goto': gotoKey(targetOf({ kind: 'farm' })) } }) : '') + '</div>' + saidHtml(sc.msg);
   return { pan, foot };

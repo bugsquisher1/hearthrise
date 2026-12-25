@@ -97,7 +97,6 @@ export function keyHtml(ctx, icon) {
   const read = gearRead(ctx), other = read.heroes.find((h) => h !== ctx.character) || null;
   const row = (marks, words, extra = '') => '<li><span class="ik-sock has-gm' + extra + '">' + icon(KEY) + '<span class="gm">' + marks + '</span></span><span>' + esc(words) + '</span></li>';
   const cut = (kind, words) => '<li class="is-cut">' + cutMark(kind) + '<span>' + esc(words) + '</span></li>';
-  return '<ul class="gm-key">' + row(levelMark(40, ''), t('gear.key_level')) + row(levelMark(43, ' is-fine'), t('gear.key_fine')) + row(levelMark(60, ' is-short'), t('gear.key_short'))
-    + row('<i class="gm-up"></i>', t('gear.key_up')) + (other ? row(faceMark(other), t('gear.key_who')) : '')
-    + cut('reinforced', t('gear.key_reinforced')) + cut('fitted', t('gear.key_fitted')) + cut('heavy', t('gear.key_heavy')) + cut('true', t('gear.key_true')) + '</ul>';
+  return '<ul class="gm-key">' + row(levelMark(40, ''), t('gear.key_level')) + row(levelMark(60, ' is-short'), t('gear.key_short'))
+    + row('<i class="gm-up"></i>', t('gear.key_up')) + (other ? row(faceMark(other), t('gear.key_who')) : '') + '</ul>';
 }

@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES } from '../../../data/abilities.js';
 import { STATUSES } from '../../../data/statuses.js';
-import { EFFECTS, FAVORED, HEARTH, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
+import { EFFECTS, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
 import { bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { hasText, t } from '../../../render/player-text.js';
@@ -195,4 +195,4 @@ export function fxSays(e, weapon) {
 }
 export const saysAll = (list, weapon) => list.map((e) => fxSays(e, weapon));
 export const eachRank = (list) => list.map((e) => fxName(keyOf(e)) + ' ' + signed(e.bp)).join(', ');
-export { keyOf as fxKey, FAVORED, HEARTH, attributeOf, favoredOf, roadOf, roadsOf };
+export { keyOf as fxKey, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, attributeOf, favoredOf, roadOf, roadsOf };

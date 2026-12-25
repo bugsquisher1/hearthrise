@@ -441,8 +441,7 @@ const baneValue = (it, cls) => (it ? banePctOf(baneMultFor(cls, baneIndex({ piec
 const baneLabel = (cls) => t('item.stat_bane', { kind: baneKindName(cls) });
 
 /** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). */
-export function statLines(id) {
-  const it = ITEMS[id];
+export function statLines(id, it = ITEMS[id]) {
   const out = [];
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);

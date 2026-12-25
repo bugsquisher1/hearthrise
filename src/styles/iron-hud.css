@@ -811,6 +811,8 @@
 :root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="right"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: auto; right: -9px; bottom: auto; }
 :root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="top"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: -9px; bottom: auto; }
 /* ...and any other card whose control is on the World or its frame stands beside it the same way (hud-room.js tipBeside) */
+/* ...over the chat and the panel's own bar, where it was half hidden (played 2026-12-25) */
+:root[data-ui="iron"] .hs-widget.is-coach-beside:has(.hs-pointer:not(.is-min)) { z-index: 6; }
 :root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer) { box-sizing: border-box; max-height: none; width: var(--coach-cw, 250px); }
 :root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { overflow: visible; }
 :root[data-ui="iron"] .hs-win-coach.is-near > .hs-pointer:not(.is-min) { position: absolute; z-index: 8; left: var(--coach-x); top: var(--coach-y); box-sizing: border-box; width: 250px; max-height: none; margin: 0; }

@@ -76,7 +76,7 @@ export async function rules(base) {
     if (coach) cs.accountCoach = coach;
     return cs;
   };
-  const ctx = (cs, t) => ({ character: cs, account: null, now: () => t, wm: { openIds: () => [], isOpen: () => false } });
+  const ctx = (cs, t) => ({ character: cs, account: null, now: () => t, wm: { openIds: () => [], rows: () => [], isOpen: () => false } });
   /* TO-5 (QA pass 9: "Next: Better gear found" beside Hunt again): the hunt summary's Next press names an ACTION, a verb first, for every
      card it can name (every step but a knowledge card: launcher-coach.js heldStep); "Equip upgrades" for the card the QA met */
   for (const card of T.HUNT_TUTORIAL.filter((r) => !r.knowledge)) {
@@ -295,7 +295,7 @@ export async function rules(base) {
     const at = (sec, more) => ({ charLevel: 2, levelXp: 50, huntId: 'mill_cellar', sessionId: 's15', inParty: false, name: 'Wren', self: 0, role: 'melee_dps', discipline: 'club',
       skillXp: {}, slots: [strike, null, food, drink], read, huntMs: sec * 1000, tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 3, target: 18, done: false } }, paidTasks: [] }, ...more });
     const cellar = T.HUNT_TUTORIAL.filter((r) => /^cellar_/.test(r.id)).map((r) => r.id);
-    if (cellar.join() !== 'cellar_food,cellar_crowd,cellar_interrupt') fails.push('TO-15 CONTROL: the Cellar holds ' + cellar.join());
+    if (cellar.join() !== 'cellar_talents,cellar_food,cellar_crowd,cellar_interrupt') fails.push('TO-15 CONTROL: the Cellar holds ' + cellar.join());
     const lesson = (sec, more) => { const f = at(sec, more), c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
     /* silent on the way, at every Level and with the task's count full; What next too (tutorial-sections.js) */
     const full = { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 18, target: 18, done: true } }, paidTasks: [] };
@@ -304,7 +304,7 @@ export async function rules(base) {
     if (!/f\.huntId === 'mill_cellar'\) return null;/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next speaks in the Mill Cellar');
     const wind = { metric: 'target_winding_up', op: 'eq', value: true };
     const own = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
-    const DOORS = [['food', food, /^Add Cooked Shrimp to heal in a fight\.$/, null], ['crowd', own('turning_cut'), /^Add Sweeping Blow for fights with several enemies\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /^Add Stagger to stop his heavy bite\.$/, 'stagger']];
+    const DOORS = [['food', food, /^This slot holds food\. Press it to add some\.$/, null], ['crowd', own('turning_cut'), /^Sweeping Blow is made for several enemies\. Press the empty slot to add it\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /^Press the empty slot to add Stagger\.$/, 'stagger']];
     const { barSays } = await imp('src/shell/widgets/iron-coach.js');
     /* the free slot it rings stands in the group that will hold the ability: a healer's damage ability goes on the right, a fighter's on the left (played with a Staff, 2026-12-25) */
     const { barGroups } = await imp('src/shell/bar-groups.js');
@@ -337,6 +337,9 @@ export async function rules(base) {
     const over = besideSpot({ left: 250, top: 705, width: 50, height: 50 }, null, 90, 1440, 810, 8, 236), press = besideSpot({ left: 370, top: 450, width: 130, height: 46 }, { left: 332, top: 270, width: 776, height: 256 }, 90, 1440, 810, 8);
     if (over.x !== 236 || over.side !== 'bottom' || over.y + 90 > 705 || over.x + over.tip < 250 || over.x + over.tip > 300) fails.push('TO-15 the food card stands at ' + JSON.stringify(over));
     if (press.side !== 'right' || press.x + 250 > 332 || press.y > 473 || press.y + 90 < 473) fails.push('TO-15 the card beside Add Supply stands at ' + JSON.stringify(press));
+    /* the Hunts list is as tall as its window: the card stands at its side with Next on screen (it ran off the foot, played 2026-12-25) */
+    const list = besideSpot({ left: 40, top: 20, width: 245, height: 610 }, null, 169, 1390, 720, 8);
+    if (list.x < 285 || list.y < 8 || list.y + 169 > 720) fails.push('TO-15 the card beside the whole Hunts list stands at ' + JSON.stringify(list));
     /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the food door's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */
     const doorHooks = (id) => T.HUNT_TUTORIAL.find((x) => x.id === id).hooks.join(' > ');
     if (!/hb-slot\.is-next.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="cooked_shrimp"\].*data-x="save"/.test(doorHooks('cellar_food'))) fails.push('TO-15 on a phone the food door rings ' + doorHooks('cellar_food'));
@@ -500,21 +503,28 @@ export async function rules(base) {
     const I = await imp('src/shell/iron-steps.js'), cs = hero(0, null), env = cs.record.data;
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { solo: { xp_h: 1, balance_h: 1 } } } };
     const cx = (...open) => ({ character: cs, wm: { openIds: () => [...open, 'chat'], rows: () => [{ id: 'chat', besideCoach: true }, { id: 'talents' }] } });
-    const card = (id) => { const c = T.HUNT_TUTORIAL.find((x) => x.id === id); return { id, title: c.title, text: c.text, anchor: c.anchor, done: c.done }; };
+    const card = (id) => { const c = T.HUNT_TUTORIAL.find((x) => x.id === id); return { id, title: c.title, text: c.text, anchor: c.anchor, done: c.done, start: c.start }; };
     const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('TO-20 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
     const say = (id, ...open) => { const c = I.stepCard(cx(...open), card(id)); return [c.title, c.text, c.shuts || null, (c.rings || []).length > 0]; };
     is('the open Hunt Report', [I.stepCard(cx('hunt-summary'), card('talent_point')).rings, I.reportStep(cx('hunt-summary'), card('talent_point'), true)],
-      [['[data-hs-win="hunt-summary"] :is([data-hs-act="rare-give"], [data-hs-act="rare-don"]):not([hidden]):not([disabled])', '[data-hs-win="hunt-summary"] .rp-close'], { title: 'Next: Talents', text: 'Close this report to spend Talent Points.' }]);
+      [['[data-hs-win="hunt-summary"] .rp-home:not([hidden])', '[data-hs-win="hunt-summary"] .rp-close'], { title: 'Next: Talents', text: 'Close this report to spend Talent Points.' }]);
     is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Close this report. Cook a meal, spend Talent Points and take a task before the next hunt.' });
     is('the report with the tips off', I.reportStep(cx('hunt-summary'), card('talent_point'), false), null);
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
     is('a report that still offers recruits', I.reportStep(cx('hunt-summary'), card('talent_point'), true), null);
     delete env.recruits;
     /* ON A PHONE one sheet stands at a time and hides the world's tips: each first step a new party has left stands beside the sheet the last one left open */
-    const PL = await imp('src/shell/launcher-coach.js'), hadParty = env.party, sheet = (id) => ({ character: cs, wm: { isOpen: (w) => w === id } });
+    const PL = await imp('src/shell/phone-steps.js'), hadParty = env.party, sheet = (id) => ({ character: cs, wm: { isOpen: (w) => w === id } });
     env.party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 1, members: [1, 2].map((seat) => ({ seat, name: 'Hero' + seat, level: 5, slot: seat - 1 })) };
     is('a phone\'s next step over the sheet left open', [['cook_first', 'talents'], ['sewer_task', 'skills-trade'], ['roast_wait', 'tally'], ['first_roast', 'tally'], ['go_below', 'tally']].map(([id, open]) => PL.phoneCard(sheet(open), card(id)).win),
       ['talents', 'skills-trade', 'tally', 'tally', 'tally']);
+    is('a phone\'s Cellar lessons inside the sheet they are done in', [PL.phoneCard(sheet('talents'), card('cellar_talents')).win, PL.phoneCard(sheet('configure-action'), card('cellar_food')).win], ['talents', 'configure-action']);
+    /* played on a phone, 2026-12-25: the tip beside the Heroes sheet had no way on, and the report's tip marked a second Recruit Party under the fold */
+    { const g = PL.phoneCard(sheet('characters'), card('last_room')), html = L.windowCoachHtml(Object.assign(sheet('characters'), { isPhone: () => true, doc: null }), g);
+      is('the Gnawler\'s button beside the Heroes sheet', [g.win, g.startIn, /data-hs-act="coach-start"/.test(html)], ['characters', true, true]);
+      const CP = await imp('src/shell/coach-pages.js'), over = { ...sheet('skills-trade'), wm: { isOpen: (w) => w === 'skills-trade', openIds: () => ['skills-trade'], rows: () => [] } };
+      const pg = CP.pagedCard(over, PL.phoneCard(over, card('sewer_task'))); is('the Tasks page beside a sheet left open', [pg.page, pg.win], ['tasks', 'skills-trade']);
+      is('the report\'s own Recruit Party', /\[data-hs-act="next-ground"\]/.test(PL.phoneCard(sheet('hunt-summary'), card('recruit_town')).rings[0]), true); }
     is('the same with no sheet open', PL.phoneCard(sheet(''), card('first_roast')).win || null, null);
     env.party = hadParty;
     if (!/if \(!firstHourOf\(cs\) && !firstTownOf\(cs\) && [^\n]*\) markCoachQuiet\(cs, ctx\.account\);/.test(readFileSync(join(base, 'src/shell/launcher-coach.js'), 'utf8'))) fails.push('TO-13 past the first days a Got it no longer keeps the next card quiet');
@@ -579,7 +589,7 @@ export async function rules(base) {
     };
     /* the shell's account: one hero on the roster, so "a second hero" is a fact the coach can read */
     const ctxAt = (cs, t) => ({ character: cs, account: { characters: () => [cs], lastRoster: () => [{ slot: 0, exists: true, level: 5, name: 'Solo' }], statedLimit: () => 4 },
-      now: () => t, wm: { openIds: () => [], isOpen: () => false } });
+      now: () => t, wm: { openIds: () => [], rows: () => [], isOpen: () => false } });
     const cs = solo(true);
     const first = L.heldCard(ctxAt(cs, 1000));
     if (!first || first.id !== 'more_heroes') fails.push('TO-11 the Thicket at Level 5 opens on ' + JSON.stringify(first && first.id) + ', want Your recruits are ready ahead of Depth');
@@ -657,7 +667,7 @@ export async function rules(base) {
     const press = (cs) => {
       const calls = [], line = { kind: 'away', key: 'to12', slot: 0, facts: {} };
       const ctx = Object.assign(ctxAt(cs, 5000), { peers: () => [cs], alerts: { list: () => [line], dismiss() {}, mark() {} }, goTo: (slot, win) => calls.push('hero:' + slot + ':' + win),
-        wm: { close: (id) => calls.push('close:' + id), goTo: (id, o) => { calls.push('goTo:' + id + ':' + (o && o.tab)); return true; }, openTab() {}, isOpen: () => false, openIds: () => [] } });
+        wm: { close: (id) => calls.push('close:' + id), goTo: (id, o) => { calls.push('goTo:' + id + ':' + (o && o.tab)); return true; }, openTab() {}, isOpen: () => false, rows: () => [], openIds: () => [] } });
       const attrs = { 'data-alert': 'to12', 'data-go': 'ground', 'data-hunt': 'meadowbrook_thicket' };
       A.renderAway.act(ctx, null, 'away-go', { type: 'click' }, { getAttribute: (k) => (k in attrs ? attrs[k] : null) });
       return calls.join();

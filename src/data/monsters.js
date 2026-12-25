@@ -734,7 +734,7 @@ export const MONSTERS = {
     role: 'brute',
     hp: 56, atk: 6, aim: 9, evasion: 15, def: 2, xp: 107, gp: [7, 22], formula: true, speed: 2400,
     /* the Sticky Core came here with the Cellar's slime gone (2026-12-25) */
-    drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' }, { id: 'sticky_core', everyHours: 2.5, ch: 0.02, band: 'uncommon' },
+    drops: [{ id: 'sump_membrane', everyHours: 0.625, ch: 0.08, band: 'uncommon' }, { id: 'sticky_core', everyHours: 0.98, ch: 0.051, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'leather_body', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'apprentice_body', everyHours: 1, ch: 0.05, band: 'scarce' }] },
   culvert_bat: { name: 'Culvert Bat', icon: '🦇', tier: 1, level: 15, shownLevel: 7, cls: 'vermin', family: 'Vermin', formation: true,
     role: 'stalker', keepsTarget: true,   // seven bats that broke off a Challenge every 5 seconds ran the back row about (Tyler 2026-12-23: "just the bats")
@@ -960,9 +960,9 @@ export const MONSTERS = {
     hp: 18, atk: 9, aim: 31, evasion: 10, def: 0, xp: 65, gp: [3, 10], formula: true, speed: 4600,
     /* the helmets .0231 to .0247 (lane/d-harder-monsters, 2026-11-19): with the formula's tenth more HP the floor hero met fewer wasps, a helmet every 1.55 h (the band is 0.75-1.5) */
     /* the hive's stinger and comb came here with the Cellar's wasps gone (2026-12-25) */
-    drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0557, band: 'uncommon' }, { id: 'hive_wasp_stinger', everyHours: 1.55, ch: 0.02, band: 'uncommon' }, { id: 'queens_comb', everyHours: 76, ch: 0.000407, band: 'rare' },
+    drops: [{ id: 'barn_wasp_sting', everyHours: 0.5563, ch: 0.0557, band: 'uncommon' }, { id: 'hive_wasp_stinger', everyHours: 0.61, ch: 0.051, band: 'uncommon' },
       { id: 'bronze_helm', everyHours: 1.39, ch: 0.0223, band: 'scarce' }, { id: 'leather_helmet', everyHours: 1.39, ch: 0.0223, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 1.39, ch: 0.0223, band: 'scarce' },
-      { id: 'leather_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'wasp_sting', everyHours: 7, ch: 0.00442, band: 'rare' }] },
+      { id: 'queens_comb', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'leather_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'apprentice_belt', everyHours: 14.83, ch: 0.00209, band: 'rare' }, { id: 'wasp_sting', everyHours: 7, ch: 0.00442, band: 'rare' }] },
   barn_spider: { name: 'Barn Spider', icon: '🕷️', tier: 2, level: 13, cls: 'vermin', family: 'Vermin',
     /* the tank: slow and webbed in; fire takes the web */
     elements: { ember: -15, poison: 50 },

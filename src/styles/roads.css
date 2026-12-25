@@ -91,6 +91,8 @@
 /* ── Phone, landscape: the sheet is the whole width; every press is a thumb's height ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hs-win[data-hs-win="talents"] { width: 100%; max-width: 100%; }
+  /* the coach's card has no World beside a sheet this wide: over the foot, clear of the Roads' names and Follow Road (it stood off the screen, played 2026-12-25) */
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) { left: 10px; top: auto; bottom: 8px; z-index: 5; }
   .hs-win[data-hs-win="talents"] .hs-win-body { padding: 4px 6px 6px; }
   .rw { gap: 6px; }
   .rw-main { height: auto; }

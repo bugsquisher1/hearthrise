@@ -698,7 +698,7 @@ const cases = {
     const paid = tallyFact([], [RATS]);
     if (id(at(3, { visited: new Set(['mill_cellar']), tally: paid, upgrades: ['bronze_helm'] })) !== 'equip_upgrades') return 'paid a helmet, the town card is not Wear what you found';
     const down = said(at(3, { visited: new Set(['mill_cellar']), tally: paid }));
-    if (!down || down.id !== 'back_down' || !/^Open Hunts, pick the Mill Cellar and press Enter\.$/.test(down.text)) return 'paid and dressed, the town card reads ' + JSON.stringify(down && [down.id, down.text]);
+    if (!down || down.id !== 'back_down' || !/^The tutorial hunt isn't finished\. Go back to the Mill Cellar and carry on\.$/.test(down.text)) return 'paid and dressed, the town card reads ' + JSON.stringify(down && [down.id, down.text]);
     if (!ringPlan(down, { open: (w) => w === 'hunts' }).some((q) => q.includes('data-hunt="mill_cellar"'))) return 'Back down rings ' + JSON.stringify(ringPlan(down, { open: (w) => w === 'hunts' }));
     if (id(at(5, { visited: new Set(['mill_cellar']), tally: paid, sellable: 0 })) === 'back_down') return 'a Level 5 hero is sent back down';
     /* 5. her rats are not her wolves: the Thicket's task is still asked for, and its pay still waited for */
@@ -1163,7 +1163,8 @@ const cases = {
     const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
     const row = (open) => renderLaunchers({ character: { read: (k) => env[k] }, glyphs: {}, hud: { isShown: () => false },
       wm: { openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
-    if (!/data-coach-ring/.test(row([]))) return 'R-04: a fresh hero icon row rings nothing';
+    /* the first card is the welcome, with its own press (Tyler 2026-12-25): no icon is rung before the tutorial's own button starts it */
+    if (/data-coach-ring/.test(row([])) || !/data-hs-act="coach-got"/.test(row([]))) return 'R-04: a fresh hero\'s first card has no press of its own, or an icon is rung beside it';
     if (/data-coach-ring/.test(row(['tally']))) return 'R-04: with a window over the coach, an icon is rung with no card';
     /* R-02: a running job finishes Cook your catch; a finished one asks for Collect and rings it; collected, the card goes */
     const T = tutKit(M, 'tank');
@@ -1236,7 +1237,7 @@ const cases = {
     if ((say(R({ ...inThicket, supplies: own(2) }, 'first_eat')) || {}).id !== 'tamsin_pays') return 'read, the ate card does not give the chain back';
     const drink = T.slots.findIndex((s) => s.id === 'thin_turnip_juice');
     const drank = say(R({ ...inThicket, supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 1 }] }));
-    if (!drank || drank.id !== 'first_drink' || drank.text !== 'Abilities spend Mana, the blue bar. The hero drinks when Mana is low, from the drink slot under Supplies. The Shop\'s juice is bought for gold as it hunts.' || drank.barSlot !== drink) return 'the drink card reads ' + JSON.stringify(drank && drank.text);
+    if (!drank || drank.id !== 'first_drink' || drank.text !== 'Abilities spend Mana, the blue bar. The hero drinks when Mana is low.' || drank.barSlot !== drink) return 'the drink card reads ' + JSON.stringify(drank && drank.text);
     /* the card speaks of the drink the hero HAD (QA pass 14: the untouched bar holds its own Turnip Juice before the store's): its own juice drunk */
     const ownDrink = T.slots.findIndex((s) => s.id === 'turnip_juice');
     const brewed = say(R({ ...inThicket, supplies: [{ item: 'turnip_juice', source: 'own', count: 1, gold: 0 }] }));
@@ -1829,7 +1830,7 @@ const cases = {
     const ctxOf = (cs) => ({ character: cs, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
     const draw = (cs) => renderLaunchers(ctxOf(cs));
     const press = (cs, act) => renderLaunchers.act(ctxOf(cs), { ownerDocument: null, querySelector: () => null }, act, { type: 'click' });
-    const FULL = 'Open Hunts, pick the Mill Cellar and press Enter.';
+    const FULL = 'Heroes fight automatically. There is no attack button, and a hunt goes on even after the game is closed.';
     let cs = hero(env(), {});
     if (!draw(cs).includes(FULL) || !draw(cs).includes('data-hs-act="coach-min"')) return 'the coach shows no minimize control: ' + draw(cs);
     if (typeof renderLaunchers.act !== 'function') return 'the launcher row answers no coach press';
@@ -2003,13 +2004,15 @@ const cases = {
     if (ringPlan(ate, at('configure-action', { configuring: 2 })).length) return 'Your hero just ate rings ' + JSON.stringify(ringPlan(ate, at('configure-action', { configuring: 2 }))) + ' inside Configure action';
     if (!ringPlan(barCard, at('configure-action', { configuring: 0 })).some((q) => q.includes('.hb-slot[data-slot="2"]'))) return 'Configure action open on another slot: the food slot lost its ring';
     if (ringPlan(M.tut.cardFor(card('food_when'), { slots: [] }), at(null)).length) return 'no food on the bar, yet a slot is ringed';
-    /* the icon row: a fresh hero's Hunts icon carries the ring (once, last attribute); with Hunts open, no icon does */
+    /* the icon row: a fresh hero's welcome has its own press, so no icon is rung; nor with Hunts open */
     const env = { state: { level_xp: 0 }, level: srvLevel(M, 0), hunt_settings: { preset: 1, slots: [] } };
     const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
     const row = (open) => renderLaunchers({ character: { read: (k) => env[k] }, glyphs: {}, hud: { isShown: () => false },
       wm: { openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
     const town = row([]);
-    if ((town.match(/data-coach-ring/g) || []).length !== 1 || !/data-hs-open="hunts"[^>]*data-key="H" data-coach-ring="">/.test(town)) return 'a fresh hero\'s icon row rings ' + (town.match(/data-hs-open="[a-z-]+"[^>]*data-coach-ring/g) || []).join();
+    if (/data-coach-ring/.test(town)) return 'a fresh hero\'s icon row rings ' + (town.match(/data-hs-open="[a-z-]+"[^>]*data-coach-ring/g) || []).join();
+    env.level = srvLevel(M, M.xp.charXpForLevel(8));   // sent to the Thicket: the Hunts icon carries the ring, once, last attribute
+    if ((row([]).match(/data-coach-ring/g) || []).length !== 1 || !/data-hs-open="hunts"[^>]*data-key="H" data-coach-ring="">/.test(row([]))) return 'a Level 8 hero\'s Hunts icon is not ringed: ' + row([]);
     if (/data-coach-ring/.test(row(['hunts']))) return 'with Hunts open an icon is still ringed';
     return null;
   },

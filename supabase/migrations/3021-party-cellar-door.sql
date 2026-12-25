@@ -19,9 +19,11 @@ end $pre$;
 
 create or replace function public.hr_party_cellar_level(p_user uuid, p_slot integer, p_hunt text)
 returns integer language sql stable set search_path = public, pg_catalog as $fn$
-  -- the Level a ground that ends at one shuts its door at: its own, and 8 in the Mill Cellar for a hero whose party is two or more
+  -- the Level a ground that ends at one shuts its door at: its own, and 8 in the Mill Cellar for a hero whose party is two or more and who has not
+  -- beaten the Gnawler yet (Tyler 2026-12-25: the Cellar is the tutorial's, never a hunt to pick again)
   select case when g.hunt_id = 'mill_cellar' and (select count(*) from public.hunt_party_members m
                 where m.party_id = (select me.party_id from public.hunt_party_members me where me.user_id = p_user and me.slot = p_slot)) > 1
+                and public.hr_title_kills(p_user, p_slot, array['gnawler']) = 0
               then greatest(g.ends_at_level, 8) else g.ends_at_level end
     from public.hr_hunt_grounds g where g.hunt_id = p_hunt;
 $fn$;
@@ -67,6 +69,9 @@ begin
     insert into public.hunt_party_members (party_id, user_id, slot, seat) values (v_party, v_u, 0, 0), (v_party, v_u, 1, 1);
     v := public.hr_hunt_admit(v_u, 0, 'mill_cellar');
     if v is not null then raise exception 'VERIFY: a Level 5 party at the Cellar door answered %', v; end if;
+    insert into public.player_progress (user_id, slot, kind, key, period_key, value) values (v_u, 0, 'stat', 'ev:kill_monster:gnawler', '', 1);
+    v := public.hr_hunt_admit(v_u, 0, 'mill_cellar');
+    if v->>'error' is distinct from 'outgrown' then raise exception 'VERIFY: a Level 5 party that beat the Gnawler is let back in: %', v; end if;
     if public.hr_party_cellar_level(v_u, 0, 'millrace_sewer') is not null then raise exception 'VERIFY: another ground has an exit'; end if;
     raise exception 'ROLLBACK_PROBE';
   exception when others then if sqlerrm <> 'ROLLBACK_PROBE' then raise; end if;

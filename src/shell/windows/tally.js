@@ -20,6 +20,7 @@
 // the server's day_ends_at and clock; nothing can spend it (§6). Every control is off while an
 // intent is in flight; the window changes only from the re-read envelope and her next answer.
 // ════════════════════════════════════════════════════════════════════════
+import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { tallyOf, pickWords, storedWords, countsWords, resetWords, countsIn, labelOf } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
 import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
@@ -117,7 +118,8 @@ export function farAbove(r, level) {
 export function foldBoard(board, level, daily = false) {
   /* on the daily board, the grounds nearest the hero's Level first: its own and the ones under it down, then the ones over it up */
   const at = (r) => (Number.isInteger(level) && Number.isInteger(r.bandMin) ? (r.bandMin <= level ? level - r.bandMin : 1000 + r.bandMin) : 0);
-  const open = board.filter((r) => !r.held);
+  /* the tutorial's own task (the Mill Cellar's) is held from the start, never offered again: that hunt is not one a player picks (Tyler 2026-12-25) */
+  const open = board.filter((r) => !r.held && !(HUNT_GROUNDS[r.hunt] && HUNT_GROUNDS[r.hunt].rooms === true));
   if (daily) open.sort((a, b) => at(a) - at(b));
   const far = open.filter((r) => farAbove(r, level));
   return far.length && far.length < open.length ? { near: open.filter((r) => !far.includes(r)), far } : { near: open, far: [] };

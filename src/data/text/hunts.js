@@ -79,6 +79,8 @@ export const HUNTS_TEXT = Object.freeze({
   share_seat: '{name}\'s Level XP share: {pct}% (far under Level {top})',
 
   levels_range: 'Levels {lo}–{hi}',
+  replay_tutorial: 'Replay Tutorial',
+  tag_tutorial: 'Tutorial',
   tag_right_level: 'Recommended',
   lean_xp: 'More XP',
   lean_gold: 'More Gold',

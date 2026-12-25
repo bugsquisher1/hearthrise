@@ -8,6 +8,11 @@
 //   FD-ROOMS   every weapon a hero can start with is asked, in the Cellar's fourth and fifth rooms, for an ability that weapon has at Level 1; the
 //              interrupt interrupts; the card names it, rings a slot, stands at its own door only, and goes once the bar answers
 //   FD-REST    a hero that stands at a lesson's door goes on with a full mana bar, however much it spent on the way (a Staff, on the real engine)
+//   FD-STEPS   what a thing is comes before the first press on it (Tyler 2026-12-25: "step. by. step."): every page belongs to a card, has its title and
+//              words, and is read once with a Next press; the welcome has no ring and the tutorial its own button; one said over the World waits
+//              for the window over it. The Mill Cellar is the tutorial's: Hunts tags it and never recommends it
+//   FD-REPLAY  past the Mill Cellar's Levels its row plays the tutorial's pages again, first to last, and ends (Tyler 2026-12-25)
+//   FD-TALENT  the hunt waits at the second room's door for as long as the first Talent Point is unspent, and goes on once it is
 //   FD-LONE    a lone hero's last room, once cleared, stays empty for ten seconds: the report opens on it, not on spiders coming back (the real engine)
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
@@ -20,7 +25,7 @@
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
 // mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
-// mutant-anchors: src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js
+// mutant-anchors: src/core/hunt/pull-cycle.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -110,6 +115,50 @@ export async function rules(base) {
     is('FD-REST', 'its mana there, percent', least, 100);
   }
 
+  /* FD-STEPS */
+  {
+    const P = await imp('src/shell/coach-pages.js'), { PAGES } = await imp('src/data/tutorial-pages.js'), { t } = await imp('src/render/player-text.js'), H = await imp('src/shell/hunt-list.js');
+    const ctx = (open = []) => ({ character: { read: () => null, record: { data: {}, residue: {} } }, doc: { querySelectorAll: () => [{ getClientRects: () => [1] }], querySelector: () => null }, wm: { rows: () => [], openIds: () => open } });
+    for (const [id, pages] of Object.entries(PAGES)) {
+      if (!card(id)) { fails.push('FD-STEPS pages for a card that is none: ' + id); continue; }
+      for (const p of pages) for (const k of ['pg_' + p.id + '_t', 'pg_' + p.id]) { const s = t('coach.' + k, { skill: 'Stagger' }); if (!s || /coach\.|[{}]/.test(s) || s.length > 110) fails.push('FD-STEPS ' + k + ' reads ' + JSON.stringify(s)); }
+    }
+    const c = ctx(), first = card('to_the_cellar'), seen = [];
+    for (let i = 0; i < 9; i++) { const x = P.pagedCard(c, first); if (!x.page) { seen.push(x.start); break; } seen.push(x.page); P.turnPage(c, x); }
+    is('FD-STEPS', 'the first screen, page by page, to the tutorial\'s button', seen, ['welcome', 'your_part', 'mill_cellar']);
+    is('FD-STEPS', 'a page about the World with a window over it', P.pagedCard(ctx(['hunt-summary']), card('cook_first')).page || null, null);
+    is('FD-STEPS', 'the foot of a page and of the button', [/coach-got/.test(P.stepFoot({ page: 'welcome', got: 'Next' })), /coach-start/.test(P.stepFoot(P.pagedCard(c, first)))], [true, true]);
+    const rows = H.huntRows(), cellar = rows.find((r) => r.hunt === 'mill_cellar'), pays = Object.fromEntries(rows.map((r) => [r.hunt, r.hunt === 'mill_cellar' ? 1000 : 1]));
+    is('FD-STEPS', 'the Mill Cellar in Hunts: its tag, and whether it is recommended where it pays most', [H.adviceTag(cellar, null, null), H.recommendation([1], rows, pays).row.hunt === 'mill_cellar'], ['Tutorial', false]);
+  }
+
+  /* FD-REPLAY */
+  {
+    const R = await imp('src/shell/coach-replay.js'), { PAGES } = await imp('src/data/tutorial-pages.js'), said = Object.values(PAGES).flat().map((p) => p.id);
+    const cs = { read: () => undefined, record: { data: {}, residue: {} } }, open = ['hunts'], ctx = { character: cs, wm: { rows: () => [], openIds: () => open.slice(), close: (id) => open.splice(open.indexOf(id), 1) } };
+    is('FD-REPLAY', 'who is offered the tutorial again', [R.canReplay(ctx, { tutorial: true }, [{}]), R.canReplay(ctx, { tutorial: true }, []), R.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
+    is('FD-REPLAY', 'a page before the press', R.replayCard(ctx), null);
+    R.startReplay(ctx);
+    const read = [], ids = new Set();   // each page its own card: under one id the box kept the first page on screen (played 2026-12-25)
+    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.page); ids.add(c.id); if (!c.text || /\{/.test(c.text)) fails.push('FD-REPLAY the page ' + c.page + ' reads ' + c.text); R.replayPress(ctx, 'coach-got'); }
+    is('FD-REPLAY', 'the pages, first to last, then none', [read, read.every((id) => said.includes(id)), open, ids.size], [[...R.REPLAY], true, [], R.REPLAY.length]);
+    R.startReplay(ctx); R.replayPress(ctx, 'coach-close');
+    is('FD-REPLAY', 'End Tutorial', R.replayCard(ctx), null);
+  }
+
+  /* FD-TALENT */
+  {
+    const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs'), play = await loadPlay(base);
+    const act = (id, conditions = [], type = 'ability') => ({ id, action: { type, id }, conditions, join: 'and' });
+    const bar = [act('crack_plate'), act('turning_cut'), act('cooked_shrimp', [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], 'consume')];
+    const waited = (roads) => { let ms = 0, on = false;
+      play.run('mill_cellar', 1, ['melee_dps'], { spanMs: 90000, windowMs: 1000, equipment: { weapon: 'practice_club' }, bar: () => structuredClone(bar), learned: () => roads, start: () => ({ levelXp: 0, skills: { melee: 0, ranged: 0, magic: 0, defense: 0 } }), dropEnded: true, plan: { risk: 'steady', danger: 0 }, gold: 0,
+        onWindow: (x) => { const w = typeof x.world === 'string' ? JSON.parse(x.world) : x.world; if (!w) return; if (w.w[7] === 'regroup' && w.w[8] === 0 && w.w[9] > 5000) ms += 1000; if (w.w[8] > 0) on = true; } });
+      return [ms >= 30000, on]; };
+    is('FD-TALENT', 'a hero with its first point unspent: waits at the door, went on', waited({ auto: false, weapons: {}, hearth: {}, favored: null }), [true, false]);
+    is('FD-TALENT', 'a hero that follows a Road: waits at the door, went on', waited({ auto: true, weapons: {}, hearth: {}, favored: null }), [false, true]);
+  }
+
   /* FD-LONE */
   {
     const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs'), play = await loadPlay(base), { HUNT_GROUNDS } = await imp('src/data/hunt-grounds.js');
@@ -180,6 +229,11 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
+  ['the hunt walks past an unspent first point', 'src/core/hunt/pull-cycle.js', 'return !pointWaits(h, k);', 'return true;', 'FD-TALENT'],
+  ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!at.win && top)', 'false', 'FD-STEPS'],
+  ['the tutorial is recommended', 'src/shell/hunt-list.js', '!r.tutorial && pays && Object', 'pays && Object', 'FD-STEPS'],
+  ['a page is never read', 'src/shell/coach-pages.js', 'TURNED.get(cs).add(card.page);', '', 'FD-STEPS'],
   ['the report sends a new party on to The Sewer', 'src/shell/iron-steps.js', ": { title: t('early.gs_next_home'), text: t('early.gs_report_home') };", ': null;', 'FD-HOME'],
   ['the report leads home over the recruits it offers', 'src/shell/iron-steps.js', '|| !reportWaits(ctx) || (card', '|| (card', 'FD-HOME'],
   ['the report that leads home keeps its way to a ground', 'src/shell/windows/report-stage.js', 'if (step) { way.lead = false; way.ground = null; }', '', 'FD-HOME'],

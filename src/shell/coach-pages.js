@@ -30,21 +30,25 @@ export function pagedCard(ctx, card) {
   const rows = card && ctx.character && PAGES[card.id];
   if (!rows) return begun(card);
   const at = rows.find((p) => !isRead(ctx.character, p.id) && onScreen(ctx.doc, p.on));
-  if (!at) return begun(card);
-  return { ...card, page: at.id, part: 'pg_' + at.id, said: true, whole: true, holdOpen: true, win: at.win || topOf(ctx.wm), near: !!at.win && !!at.hooks, textIn: null, start: null, also: null,
+  /* a page about the World waits for the window over it to close: the report's own card, or the last step's, sends the player there */
+  const top = topOf(ctx.wm);
+  const win = at && (at.win || (card.beside ? top : null));   // (a phone always has a sheet open: its page stands beside it, phone-steps.js)
+  if (!at || (!win && top)) return begun(card);
+  return { ...card, page: at.id, part: 'pg_' + at.id, said: true, whole: true, holdOpen: true, win, near: !!at.win && !!at.hooks, textIn: null, start: null, also: null,
     title: t('coach.pg_' + at.id + '_t'), text: t('coach.pg_' + at.id, { skill: (ABILITIES[card.spell] || {}).n || '' }), rings: at.hooks ? [at.hooks] : [], got: t('coach.next_page') };
 }
 
+/* (Configure Action is where every bar lesson is done; a phone's food too: it has no Supplies) */
 export function backToFight(ctx, card) {
   if (!ctx.wm || !ctx.character || !inCellar(ctx.character)) return card;
   const top = topOf(ctx.wm);
-  if (!top || (card ? !card.door || coachWindow(card) === top || (card.anchor === 'talents' && top === 'character') : !LEFT.has(top))) return card;
+  if (!top || (card ? !card.door || coachWindow(card) === top || (card.anchor === 'talents' && top === 'character') || top === 'configure-action' : !LEFT.has(top))) return card;
   return { id: 'cellar_close', anchor: 'world', done: { kind: 'none' }, door: true, said: true, whole: true, holdOpen: true, near: true, win: top, title: t('coach.back_to_fight_t'), text: t('coach.back_to_fight'),
     rings: ['[data-hs-win="' + top + '"] .hs-win-head [data-hs-close]'] };
 }
 
 const btn = (act, words) => '<button type="button" class="hs-coach-got" data-hs-act="' + act + '">' + esc(words) + '</button>';
-export const stepFoot = (card) => '<span class="hs-coach-foot">' + (card.page ? (card.door ? '' : '<button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips')) + '</button>') + btn('coach-got', card.got)
+export const stepFoot = (card) => '<span class="hs-coach-foot">' + (card.page ? (card.replay ? '<button type="button" class="hs-coach-off" data-hs-act="coach-close">' + esc(t('coach.replay_end')) + '</button>' : card.door ? '' : '<button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips')) + '</button>') + btn('coach-got', card.got)
   : btn('coach-start', t(card.id === 'last_room' ? 'coach.start_gnawler_go' : 'coach.start_cellar_go'))) + '</span>';
 /** Does `card` stand in the middle of the screen: a page about nothing on it, or the tutorial's own button? */
 export const inMiddle = (card, inWin) => !inWin && !!card.rings && !card.rings.length && (card.page || !!card.start);

@@ -24,6 +24,8 @@ const STEPS = Object.freeze({
   talent_point: { win: 'talents', after: [REPORT], next: 'early.gs_next_talents', report: 'early.gs_report_talents' },
   cook_first: { win: 'skills-trade', after: [REPORT, 'talents'], next: 'coach.cook_first_title', report: 'early.gs_report_cook' },
   sewer_task: { win: 'tally', after: [REPORT, 'talents', 'skills-trade'], next: 'early.gs_next_tasks', report: 'early.gs_report_tasks' },
+  roast_wait: { after: ['tally'], next: 'coach.cook_first_title' },
+  first_roast: { after: ['tally', 'skills-trade'], next: 'coach.first_roast_title' },
   go_below: { win: 'hunts', after: ['tally', 'talents', 'skills-trade'], next: 'early.gs_next_hunt' },
 });
 const CLOSE = Object.freeze({ talents: 'early.gs_close_talents', tally: 'early.gs_close_tally', 'skills-trade': 'early.gs_close_work' });
@@ -47,7 +49,7 @@ export function topOf(wm) {
 const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof Set && !seen.has(SEWER); };
 
 /* The talents, on the choice itself: the Auto-Allocate panel says what each Road is for, so the card only says what the press does. */
-const talentsCard = (card) => ({ ...card, said: true, part: 'auto', win: 'talents', whole: true, near: true, title: t('early.gs_title'), text: t('early.gs_auto'),
+export const talentsCard = (card) => ({ ...card, said: true, part: 'auto', win: 'talents', whole: true, near: true, title: t('early.gs_title'), text: t('early.gs_auto'),
   rings: [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])')] });
 
 export function stepCard(ctx, card) {
@@ -60,13 +62,18 @@ export function stepCard(ctx, card) {
   if (HEROES[card.id] && card.who) {
     return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
-  if (card.id === 'last_room' && topOf(ctx.wm) === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '[data-hs-act="again"]:not([disabled])')] };
+  if (card.id === 'last_room' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, text: t('coach.last_room_report'), textIn: null, rings: [inWin(REPORT, '[data-hs-act="again"]:not([disabled])')] };
   if (card.id === 'cellar_talents') return topOf(ctx.wm) === 'talents' ? { ...talentsCard(card), textIn: null } : card;
+  if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,
+    rings: [inWin('recruit', '[data-hs-act="recruit-send"]:not([disabled])')] };
   if (card.id === 'recruit_town' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, text: t('coach.recruit_report'), textIn: null, rings: [inWin(REPORT, '.rn-party .hh-tool')] };
   if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {
-    if (top === REPORT) return reportWaits(ctx) ? { ...card, win: null, rings: [...PRIZE, inWin(REPORT, '.rp-close')] } : card;
+    if (top === REPORT && !reportWaits(ctx)) return card;
+    if (top === REPORT && prizeWaits(ctx)) return { ...card, said: true, part: 'gear', win: REPORT, whole: true, holdOpen: true, near: true, door: true, title: t('coach.first_gear_t'), textIn: null, rings: PRIZE,
+      text: t(ctx.doc.querySelector(inWin(REPORT, '[data-hs-act="rare-don"]:not([hidden]):not([disabled])')) ? 'coach.first_gear_wear' : 'coach.first_gear_give') };
+    if (top === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '.rp-home:not([hidden])'), inWin(REPORT, '.rp-close')] };
     return { ...card, said: true, part: 'close_' + top.replace(/-/g, '_'), win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, near: true, rings: [inWin(top, '.hs-win-head [data-hs-close]')] };
   }
   if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card) : { ...card, said: true, title: t('early.gs_title'), text: t('early.gs_talents') };

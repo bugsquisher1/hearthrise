@@ -182,7 +182,7 @@ function style1Input(root = ROOT, over = {}) {
 const UNIT = ['s', 'e', 'n', 'w'], PROP = ['s'];
 const REQUIRED = {
   // the Mill Cellar's three
-  rat: { set: 'hunt', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
+  giant_rat: { set: 'cellarfolk', class: 'hound', anims: ['idle', 'walk'], dirs: FACINGS },
   slime: { set: 'hunt', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
   hive_wasp: { set: 'mill', class: 'vermin_flier', anims: ['idle', 'walk'], dirs: FACINGS },
   // Wickstead's rat, wasp and spider, each its own drawing (the live-ground contract checks the blow and fall)
@@ -214,13 +214,10 @@ const REQUIRED = {
   // the four that fight from range have a hero set of their own since every outfit took a drawn swing and fall (atlas-sets.js FAR_HEROES)
   ...Object.fromEntries(['outfit_ranger', 'outfit_sorcerer', 'outfit_witch', 'outfit_druid']
     .map((id) => [id, { set: 'farheroes', class: 'character', anims: ['idle', 'walk'], dirs: FACINGS }])),
-  rat_king: { set: 'hunt', class: 'beast', anims: ['idle', 'walk'], dirs: FACINGS },
-  // the Millrace Sewer's six (src/data/monsters.js: the sprite id is the monster id). The hunt atlas is at 2048x1972 of 2048,
-  // so the rat and the slime with art of their own live in the Sewer's set, loaded on that map only.
-  ...Object.fromEntries(['drain_rat', 'sump_slime'].map((id) => [id, { set: 'sewer', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS }])),
-  cistern_spider: { set: 'hunt', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
-  culvert_bat: { set: 'hunt', class: 'vermin_flier', anims: ['idle', 'walk'], dirs: FACINGS },
-  kobold_tosher: { set: 'hunt', class: 'character', anims: ['idle', 'walk'], dirs: FACINGS },
+  rat_king_clan: { set: 'clanboss', class: 'boss', anims: ['idle', 'walk'], dirs: FACINGS },
+  // the Millrace Sewer's five, drawn again at one size (2026-12-25); a monster names its drawing in src/data/monster-art.js HUNT_ART_ALIAS
+  ...Object.fromEntries([['sewer_rat', 'hound'], ['sewer_slime', 'hound'], ['sewer_spider', 'hound'], ['sewer_bat', 'great_flier'], ['sewer_kobold', 'poled']]
+    .map(([id, cls]) => [id, { set: 'sewerfolk', class: cls, anims: ['idle', 'walk'], dirs: FACINGS }])),
   // the Meadowbrook Thicket's wolves and the Coppercap Warrens' goblins (2026-10-18): idle, walk and the
   // blow (choreo.js `attack`) in all eight facings, the fall (`death`) in the four cardinals
   ...Object.fromEntries([['gray_whelp', 'forest', 'vermin'], ['gray_wolf', 'forest', 'vermin'], ['briarcoat_wolf', 'forest', 'vermin'],
@@ -868,7 +865,7 @@ function selftest(atlases) {
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [live] (wanted "${want}")`); }
   };
   const dropClip = (clip) => (sp) => ({ anims: Object.fromEntries(Object.entries(sp.anims).filter(([n]) => n !== clip)) });
-  liveCase('a Mill Cellar rat with no corpse', 'rat (', monsters, without('rat', dropClip('corpse')));
+  liveCase('a Mill Cellar rat with no corpse', 'rat (', monsters, without('giant_rat', dropClip('corpse')));
   liveCase('a Sewer bat with no death clip', 'culvert_bat (', monsters, without('culvert_bat', dropClip('death')));
   liveCase('a Warrens goblin with no attack', 'goblin_digger (', monsters, without('goblin_digger', dropClip('attack')));
   liveCase('a slime with no swing north or one step round it', 'slime (mill_cellar) has no attack facing n or within', monsters,
@@ -887,22 +884,22 @@ function selftest(atlases) {
   /* an alias is no way round the rules: an alias to a sprite no set carries is the stub, a second wearer of a drawing is a twin */
   { const probe = new Map([['alias_probe', new Set(['mill_cellar'])]]);
     const stub = liveFindings(probe, sprites, atlasOf, wornBy({ alias_probe: 'no_such_sprite' })).some((f) => f.includes('"no_such_sprite"') && f.includes('brown stub'));
-    const twin = twinFindings(new Map([...monsters, ...probe]), sprites, atlasOf, wornBy({ alias_probe: 'rat' })).some((f) => f.includes('alias_probe'));
-    const clean = !liveFindings(probe, sprites, atlasOf, wornBy({ alias_probe: 'rat' })).length;
+    const twin = twinFindings(new Map([...monsters, ...probe]), sprites, atlasOf, wornBy({ alias_probe: 'giant_rat' })).some((f) => f.includes('alias_probe'));
+    const clean = !liveFindings(probe, sprites, atlasOf, wornBy({ alias_probe: 'giant_rat' })).length;
     if (stub) console.log('  ✓ a body whose alias names a sprite no set carries: caught by [live]'); else { escaped++; console.log('  ✗ a body whose alias names a sprite no set carries: NOT caught by [live]'); }
     if (twin && clean) console.log('  ✓ a second body aliased onto the Giant Rat: caught by [twin] (and clean under [live], it wears real art)');
     else { escaped++; console.log(`  ✗ a second body aliased onto the Giant Rat: twin ${twin}, live clean ${clean}`); } }
-  { const a = aliasFindings(sprites, { alias_probe: 'no_such_sprite' }), b = aliasFindings(sprites, { alias_probe: 'rat' }, (by) => by), c = aliasFindings(sprites);
+  { const a = aliasFindings(sprites, { alias_probe: 'no_such_sprite' }), b = aliasFindings(sprites, { alias_probe: 'giant_rat' }, (by) => by), c = aliasFindings(sprites);
     if (a.some((f) => f.includes('no unit sprite')) && b.some((f) => f.includes('empty portrait')) && !c.length) console.log('  ✓ an alias to no sprite, and a lineup that forgets the alias: both caught by [alias]');
     else { escaped++; console.log('  ✗ [alias]: missing sprite ' + a.length + ', forgetful lineup ' + b.length + ', shipped ' + c.length); } }
   const idleOf = (id, over) => without(id, (sp) => ({ anims: { ...sp.anims, idle: over(sp.anims.idle) } }));
-  liveCase('a monster standing on one still frame in one facing', 'stands still facing e', monsters, idleOf('rat', (c) => ({ ...c, dirs: { ...c.dirs, e: c.dirs.e.slice(0, 1) } })));
+  liveCase('a monster standing on one still frame in one facing', 'stands still facing e', monsters, idleOf('giant_rat', (c) => ({ ...c, dirs: { ...c.dirs, e: c.dirs.e.slice(0, 1) } })));
   liveCase('an idle of four rects that are one drawing', 'stands still facing s', monsters, idleOf('goblin_digger', (c) => ({ ...c, dirs: { ...c.dirs, s: c.dirs.s.map(() => c.dirs.s[0]) } })));
   liveCase('an idle with no frame rate (it would hold its first frame)', 'stands still facing n', monsters, idleOf('gray_wolf', (c) => ({ ...c, fps: 0 })));
   /* a monster wearing another's drawing: the shipped sprites stay silent, the planted twin is named */
   const twinShipped = twinFindings(monsters, sprites, atlasOf);
   if (twinShipped.length) { console.error('world-assets --selftest: harness — two live monsters already share a drawing: ' + twinShipped.join('; ')); process.exit(2); }
-  const twins = twinFindings(monsters, { ...sprites, drain_rat: sprites.rat }, atlasOf);
+  const twins = twinFindings(monsters, { ...sprites, sewer_rat: sprites.giant_rat }, atlasOf);
   if (twins.some((f) => f.includes('drain_rat') && f.includes('rat'))) console.log('  ✓ the Drain Rat wearing the Giant Rat: caught by [twin]');
   else { escaped++; console.log(`  ✗ the Drain Rat wearing the Giant Rat: NOT caught by [twin] (${twins.join('; ') || 'silent'})`); }
   /* [ring]: the shipped March reads 3:1 off its floors; each planted dimming is named, and a ground outside the held kits is not judged */

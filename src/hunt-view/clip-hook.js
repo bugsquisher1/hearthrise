@@ -33,6 +33,7 @@
 //      the rest of the way on its own feet. The whole clip on the move slid a hero up to 5 tiles in one held pose.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
+export { clipFacing, asDirDiag };   // (the wind-up's pose reads the same rule: ./wind-clip.js)
 import { isSkill } from '../session/hunt-sections.js';
 export { isSkill };
 

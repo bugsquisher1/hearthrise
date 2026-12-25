@@ -2,7 +2,7 @@
   "id": "fx_shield_blow",
   "class": "vfx",
   "style": "s1",
-  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
+  "drawn": "tools/world-art/house-fx.mjs",
   "material": "light",
   "source": "fx_shield_blow.png",
   "frame": [
@@ -24,9 +24,9 @@
       "fps": 14,
       "loop": false,
       "dirs": {
-        "s": 6
+        "s": 7
       }
     }
   ],
-  "notes": "A shield's slam: a cracked shock of pale steel. PixelLab, art/world-src/gen-2026-12-25-icons/fx/shield_blow-1, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
+  "notes": "Shield Bash lands: a steel shield face, then white, steel and muted gold. Its burst is PixelLab, art/world-src/gen-2026-12-25-icons/fx/shield_blow-1, its cold colors turned to metal. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

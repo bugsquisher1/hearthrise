@@ -70,7 +70,6 @@ export const LAYS = Object.freeze({
   moss_hag: { n: '023410', sw: '123540' },
   chief_coppercap: { w: '023150', sw: '043210', n: '012320' },
   goblin_skulker: { w: '023100', se: '023540' },
-  cistern_spider: { s: '013210' },
   pan_priest_ancel: { s: '023450', nw: '023450' },
   glade_poacher: { nw: '222345' },
   goblin_sluicer: { ne: '022450' },

@@ -6,7 +6,7 @@
 // each, with a Next press. Words: src/data/text/coach.js `pg_<id>_t` (title) and `pg_<id>` (one or two short sentences).
 //   PAGES[card id]  [{ id, on, win, hooks }] in order
 //     on     a selector that must be on screen for the page (inside a window or panel the card's own press opened); none: right away
-//     win    the window the page stands in; none: over the World, or in whichever window is open over it
+//     win    the window the page stands in; none: over the World, once no window covers it
 //     hooks  what it speaks about, outlined
 // A page is shown once for the account (src/session/account-coach.js `read`, 'pg_' + id). Display only: src/shell/coach-pages.js draws them.
 //
@@ -19,12 +19,12 @@ export const PAGES = Object.freeze({
   /* the first screen after Create Hero: what kind of game this is */
   to_the_cellar: [page('welcome'), page('your_part')],
   /* the doors of the Mill Cellar (src/data/cellar-lessons.js): the hunt waits */
-  cellar_talents: [page('levels', BAR + '[data-coach-hook="level"]'), page('talents'), page('roads', IN('talents', '.itl-map, .rd-map'), 'talents')],
+  cellar_talents: [page('levels', BAR + '[data-coach-hook="level"]'), page('talents'), page('roads', IN('talents', ':is(.itl-map, .rw-roads)'), 'talents')],
   cellar_food: [page('health', BAR + ':is(.hi-vital.is-hp, .hh-vital.is-hp, .hh-hp)'), page('food')],
   cellar_crowd: [page('abilities', BAR + ':is(.hi-gp.is-l, .hb-grid)'), page('spiders')],
   cellar_interrupt: [page('gnawler'), page('interrupt')],
   /* home from the first hunt */
-  recruit_town: [page('report', IN('hunt-summary', '.hres-figs'), 'hunt-summary'), page('party', IN('hunt-summary', '.rn-party'), 'hunt-summary'), page('roles', IN('hunt-summary', '.rn-party'), 'hunt-summary')],
+  recruit_town: [page('report', IN('hunt-summary', '.rp-figs'), 'hunt-summary'), page('party', IN('hunt-summary', '.rn-party'), 'hunt-summary'), page('roles', IN('hunt-summary', '.rn-party'), 'hunt-summary')],
   /* the first day in Havora */
   cook_first: [page('work'), page('meals')],
   sewer_task: [page('tasks')],

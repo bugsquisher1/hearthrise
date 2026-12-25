@@ -504,7 +504,7 @@ export function mountShell(root, o) {
     if (!render || !render.act) return false;
     ageAsks(Date.now());   // ...and no press answers one the tick has not reached (a tab just shown again)
     const where = box.hasAttribute('data-hs-widget') ? box : bodyOf(box);
-    render.act(ctx, where, t.getAttribute('data-hs-act'), e, t);
+    render.act(ctx, where, t.getAttribute('data-hs-act'), e, t); if (t.matches('.hs-coach-got, .hs-coach-off')) coach(true);   // the next page at once
     return true;
   }
 

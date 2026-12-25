@@ -284,7 +284,9 @@ export function simulateHuntInstance(inst, ctx) {
   const tick = Number.isInteger(ctx.tickMs) && ctx.tickMs > 0 ? ctx.tickMs : COMBAT_BALANCE.tickMs;
   const toMs = Math.floor(Number(ctx.toMs) || 0);
   const members = inst.members;
-  let world = inst.world || null;
+  /* A GROUND REBUILT UNDER A RUNNING HUNT (another number of packs than the saved world stands: the Mill Cellar's five rooms, 2026-12-25) starts over at its
+     first room; its saved packs name pockets that are gone, and the walk to a new one threw. A world with no pack list is as it was. */
+  let world = inst.world && !(ctx.ground && ctx.ground.pockets && Array.isArray(inst.world.packs) && inst.world.packs.length !== ctx.ground.pockets.length) ? inst.world : null;
   /* THE GROUND'S ROWS (huntPlayOf): a hall's table or the ground's own drop rows, the same for every swing of this span. */
   const play = huntPlayOf(ctx.ground.id);
   const monsOf = (onScale) => swingRows(ctx.ground.id, play, onScale, ctx.broken);   // `broken`: the clan boss's attacks the server says are Broken

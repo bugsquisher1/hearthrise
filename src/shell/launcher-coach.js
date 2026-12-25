@@ -13,7 +13,7 @@ import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hun
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { groundsSeenOf, huntOf, serverNowOf } from '../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
 import { TIPS } from '../data/tips.js';
@@ -29,7 +29,7 @@ import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { advisedHunt } from './hunt-list.js';
-import { partyMembershipOf, seatedWithFriend } from '../session/party-sections.js';
+import { seatedWithFriend } from '../session/party-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
@@ -38,7 +38,9 @@ import { pathShows } from '../session/path-sections.js';
 import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
 import { backToFight, inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
+import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
+import { replayCard, replayPress } from './coach-replay.js';
 import { roomWaiting } from './last-room.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
 
@@ -243,20 +245,7 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, backToFight(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c))); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
-/* ON A PHONE A SHEET HIDES THE TIP FOR THE NEXT STEP (played on one, 2026-12-25): after the recruits joined the Heroes sheet said nothing, and the Gnawler's
-   report offered The Sewer past the meal, the Talents and the task. A new party's next step stands beside the sheet the last one left open, its ring on the
-   next icon (a phone's sheets take each other's place), and Talents open rings Follow Road. */
-const FIRST_STEPS = new Set(['last_room', 'talent_point', 'cook_first', 'sewer_task', 'roast_wait', 'first_roast', 'go_below']), LEFT_OPEN = ['hunt-summary', 'characters', 'talents', 'skills-trade', 'tally'];
-const FOLLOW = ['[data-hs-act="tl-auto-on"]', '[data-pop="auto"][aria-expanded="false"]'].map((q) => '[data-hs-win="talents"] ' + q);
-export function phoneCard(ctx, c) {
-  if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
-  if (c.id === 'talent_point' && ctx.wm.isOpen('talents')) return { ...c, rings: FOLLOW };
-  const over = LEFT_OPEN.find((id) => ctx.wm.isOpen(id));
-  return over && coachWindow(c) !== over && !ctx.wm.isOpen(coachWindow(c)) ? { ...c, win: over, textIn: c.text } : c;
-}
-/* a new party, its first ground for four still ahead */
-const sewerAhead = (cs) => { const seen = groundsSeenOf(cs), p = partyMembershipOf(cs); return seen instanceof Set && !seen.has('millrace_sewer') && !!p && p.seats.length > 1; };
+export const heldCard = (ctx) => { const again = replayCard(ctx); if (again) return again; const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, backToFight(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c))); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
 /** Does the phone's report leave the next step to that tip? */
 export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'last_room' && c.id !== 'go_below'; };
 function serverCard(ctx) {
@@ -306,7 +295,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
   /* a door's card (hunt-tutorial.js `door`) has no foot: it goes when its press is made or the room begins */
-  const foot = card.page || (card.start && !inWin) ? stepFoot(card) : card.door ? ''
+  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door ? ''
     : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
     + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
@@ -420,6 +409,7 @@ export function actCoach(ctx, el, action, ev) {
   }
   const cs = ctx.character;
   const card = cs && heldCard(ctx);
+  if (card && card.replay) { replayPress(ctx, action); return true; }
   if (card && card.page && action === 'coach-got') { turnPage(ctx, card); return true; }
   if (!card || typeof cs.setResidue !== 'function') return true;
   if (action === 'coach-open' && el.ownerDocument) revealInWindow(el.ownerDocument.querySelector('[data-coach-ring]'));   // the player's press on the coach is what scrolls a report

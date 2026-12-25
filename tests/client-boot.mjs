@@ -146,8 +146,9 @@ import { bootAnswer } from './_boot-answer.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
 /* Level 10's total on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
-/* B-18's hero stands at the Thicket's floor: under it a Got it quiets nothing (src/shell/coach-rest.js firstHourOf), so nothing would wait in the debounce */
-const LEVEL_5_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(5);
+/* B-18's hero is past its first days: under Level 25 a Got it in town quiets nothing (src/shell/coach-rest.js firstTownOf, 2026-12-25), so nothing would wait
+   in the debounce */
+const LEVEL_26_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(26);
 
 /* account.max_concurrent is the server's concurrent limit (AccountSession.limit): without it one character plays. */
 /* The server states the Level itself (hr_state_of's `level` block): stated for the XP a case names (./_server-level.mjs). */
@@ -961,7 +962,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
     }
 
     if (leaving) { // B-18 a Got it pressed just before a reload stays pressed
-      /* a hero in town at the Thicket's floor, unhunted: its town card has a Got it (a press there keeps the next card quiet, in the debounce) */
+      /* a hero in town past its first days, unhunted: its town card has a Got it (a press there keeps the next card quiet, in the debounce) */
       const fixture = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
       const residue = { coach: { read: [] } };
       let version = 1;
@@ -981,7 +982,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           return true;
         }
         const hero = name === 'hr_load' || name === 'hr-accrue' || name === 'hr_boot';
-        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: LEVEL_5_XP, active_kind: null, active_id: null }),
+        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: LEVEL_26_XP, active_kind: null, active_id: null }),
           equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } }));
         /* the start read (hr_boot, 1183-boot-one-read.sql): the same hero, in one */
         const answer = name === 'hr_boot' ? bootAnswer(body, () => heroBody()) : hero ? heroBody() : { ok: true };
@@ -1012,7 +1013,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           }).filter((x) => x.lines > 1));
           if (wrapped.length) fails.push('B-18b a card button wraps at 1280 px: ' + JSON.stringify(wrapped));
         }
-        if (!(await wait(page, (q) => document.querySelector(q), got, 15000))) fails.push('B-18 CONTROL: a Level 5 hero shows no card with Got it');
+        if (!(await wait(page, (q) => document.querySelector(q), got, 15000))) fails.push('B-18 CONTROL: a Level 26 hero shows no card with Got it');
         else {
           await page.waitForTimeout(2000);   // what the first paint wrote has landed: only the press is left to lose
           const card = await page.evaluate((q) => document.querySelector(q).closest('[data-tutorial]').getAttribute('data-tutorial'), got);

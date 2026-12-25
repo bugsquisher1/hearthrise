@@ -84,7 +84,6 @@ export const HUNTS = {
   plan_train_saved: 'Następne polowanie: {ground}. Zatrzymaj trening, a potem je rozpocznij.',
   plan_train_tip: 'Ustawia następne polowanie. Zatrzymaj trening, a potem je rozpocznij.',
   plan_undone: 'Następne polowanie: to samo co ostatnio',
-  setup_saved: 'Zestaw dla: {ground}',
   head_before: 'Przed wejściem',
   head_party: 'Drużyna',
   rares_per: 'szansa za zabicie danego stworzenia',

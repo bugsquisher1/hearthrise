@@ -1209,7 +1209,7 @@ const MUTANTS = [
   { name: 'a weapon leaves the Hearth warm', arm: 'open', want: /^TCH-OPEN (a weapon left|key \d+ opened)/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '      v_dry := case when v_weapon is null and v_armor is null then v_dry + 1 else 0 end;', replace: '      v_dry := v_dry + 1;' },
   { name: 'a hero in a hunt opens the chest', arm: 'forged', want: /^TCH-FORGED a hero on a climb/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
-    find: "  if v_s.id is not null then return", replace: "  if false then return" },
+    find: "  if public.hr_hunt_away(v_s.hunt_id) then return", replace: "  if false then return" },
   { name: 'a key with no weapons opens', arm: 'forged', want: /^TCH-FORGED a key with no weapons/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '  if cardinality(v_fams) <> (select count(*) from public.hr_chest_families) then', replace: '  if cardinality(v_fams) = 0 and false then' },
   { name: 'the room is checked after the roll', arm: 'outfit', want: /^TCH-OUTFIT the bag's worst case/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',

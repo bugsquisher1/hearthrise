@@ -31,6 +31,8 @@ import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
 import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
 import { askAll, carryNow } from './carry.js';
+import { upgradeNow } from './upgrade.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
 import { listIt, sellAll, sellOne } from './sell.js';
@@ -88,7 +90,7 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
     rows(root.querySelector('.ah-cols'), heroes, { key: (cs) => String(cs.slot), build: () => element(ctx.doc, heroHtml()), patch: (el, cs) => patchHero(el, ctx, sc, cs) });
     if (im) patchImbues(root.querySelector('.ah-ims'), ctx, sc); else patchShelf(root.querySelector('.ah-shelf'), ctx, sc);
   }
-  if (sc.view === 'carry') { const x = resolve(ctx, sc.pick); if (x && x.piece) askAll(ctx, x.piece, false, () => ctx.refresh('all-heroes')); }
+  if (sc.view === 'carry') { const x = resolve(ctx, sc.pick); if (x && x.piece && !upgrades(x.piece)) askAll(ctx, x.piece, false, () => ctx.refresh('all-heroes')); }
   patchAside(root.querySelector('.ah-aside'), ctx, sc, picked);
   markCells(root, (k) => (sc.many || sc.sel.size > 1 ? sc.sel.has(k) : sc.pick === k));
 };
@@ -136,7 +138,7 @@ function pressAside(ctx, sc, action, el, repaint) {
   switch (action) {
     case 'ah-view':
       sc.view = el.getAttribute('data-view'); sc.ask = null; sc.carryTo = null;
-      if (sc.view === 'carry') askAll(ctx, x.piece, true, repaint);
+      if (sc.view === 'carry' && !upgrades(x.piece)) askAll(ctx, x.piece, true, repaint);
       return repaint();
     case 'ah-less': sc.amount = Math.max(1, n - 1); sc.typed = null; return repaint();
     case 'ah-more': sc.amount = Math.min(x.qty, n + 1); sc.typed = null; return repaint();
@@ -149,7 +151,7 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellOne(ctx, sc, x, n, repaint);
     case 'ah-market': return listIt(ctx, x);
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
-    case 'ah-carry-go': return carryNow(ctx, sc, x, el.getAttribute('data-key'), repaint);
+    case 'ah-carry-go': return (upgrades(x.piece) ? upgradeNow : carryNow)(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-break': {
       const parts = breakParts(x.piece) || [];
       sc.view = null; sc.undo = null;

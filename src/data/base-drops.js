@@ -55,9 +55,20 @@ function ownDrops(ground) {
 /** The kills a head an hour a home's rows are converted at: its scale row's reference, else the server's one ceiling. */
 const killsOf = (ground) => (own(DANGER_GROUNDS, ground) && Number(DANGER_GROUNDS[ground].refKillsHead) > 0 ? DANGER_GROUNDS[ground].refKillsHead : PAY.refKillsHead);
 
-/** ground id -> its base drop rows (frozen), for every step tier that names it a home. */
+/** THE FIRST REAL WEAPONS (Tyler, 2026-12-24: "make sure all weapons are lootable"): the two grounds a hero hunts between the practice kit and the
+    Glade dropped no weapon of any ladder, so no hero under Level 16 found one. Each drops every kind's Iron rung (worn from Level 10), the
+    spellbook and the shield, one in this many hunted hours a hero, in the Rare band's hours: the Shop sells the same rung from Level 10, so a find is a
+    saving and a moment, never the pace. The Mill Cellar and the Sewer end before Level 10 and have none */
+export const FIRST_WEAPONS = Object.freeze({ meadowbrook_thicket: 16, wickstead: 10 });
+/** The Level 10 rungs those grounds drop, each on the Shop's shelf too (supply-basics.js SHOP_ARMORY). */
+export const FIRST_WEAPON_IDS = Object.freeze([...GEAR_LADDERS.filter((l) => l.key.startsWith('weapon:') || l.key === 'spellbook').map((l) => l.ids[1]), SHIELD_LADDER[1]]);
+
+/** ground id -> its base drop rows (frozen), for every step tier that names it a home, and the first weapons' two grounds. */
 export const BASE_DROPS = Object.freeze((() => {
   const out = {};
+  for (const [g, everyHours] of Object.entries(FIRST_WEAPONS)) {
+    out[g] = Object.freeze(FIRST_WEAPON_IDS.map((id) => Object.freeze({ id, everyHours, ch: roundChance(chanceOf(everyHours, killsOf(g))), band: 'rare' })));
+  }
   for (const mat of STEP_MATERIALS) for (const g of mat.homes) {
     /* a piece one of the home's own bodies already drops keeps that row alone (the Ox Road's Dawnsteel weapons, Carter's Rest's Emberforged
        boots, gloves, legs and belts): one source a ground, never two rates for one piece */

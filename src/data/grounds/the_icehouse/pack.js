@@ -90,7 +90,7 @@ export default definePack({
       /* the glass: a hunched figure of packed grey snow with an icicle beard, throwing ice from behind the blocks. The wands and books */
       role: 'shooter',
       drops: [{ id: 'magic_essence', everyHours: 0.167, ch: 0.299, band: 'common' }, { id: 'sleet_ball', everyHours: 0.4, ch: 0.125, band: 'uncommon' },
-        { id: 'willow_wand', everyHours: 1, ch: 0.05, band: 'scarce' }, { id: 'willow_spellbook', everyHours: 14.5, ch: 0.00345, band: 'rare' }],
+        { id: 'willow_wand', everyHours: 1.03, ch: 0.0485, band: 'scarce' }, { id: 'willow_spellbook', everyHours: 10, ch: 0.005, band: 'rare' }],
       hp: 68, atk: 39, aim: 81, evasion: 21, def: 2, xp: 556, gp: [10, 30], formula: true },
     frozen_pikeman: {
       name: 'Frozen Pikeman', icon: '🗿', tier: 4, level: 51, cls: 'undead', family: 'Undead', speed: 2400,

@@ -137,6 +137,7 @@
 //   #53 Grave Lantern           pull -> a shield of 10% a monster of the pack, at most 50%
 // BATCH 7 (2026-12-22; 15 "Batch 7"), the first under Level 40, live with its drop row:
 //   #54 Quarry Chain            hit_taken (three or more monsters on the wearer) -> Guarded, 4 s, its own clock of 6 s
+//   #55 Klappa's Klub           cast (of Sweeping Blow, 3 monsters hit) -> the wearer's next Sunder Armor or Anvil Drop doubled (2026-12-24)
 //
 // `home` is where it drops, as 24-content-pipeline.md section 4's contract reads it (tests/content-coherence.mjs CC-6): { kind, id } with
 // kind 'monster' (MONSTERS), 'ground' (HUNT_GROUNDS: the Flooded Wing) or 'chest' (a Hearth Chest key: the Tower's Bronze lock); `move` the
@@ -406,6 +407,12 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'pit_drowned' }, best: { seat: 'tank', ground: 'bellstone_cut' },
     tip: 'When hit while 3 or more monsters attack you: take 10% less damage for 4s (once every 6s). Casting Reap also does this',
     reacts: [{ on: 'hit_taken', min: 3, do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }, { on: 'cast', of: 'reap', do: 'boon', to: 'self', status: 'guarded', ms: 4000 }] }),
+  /* THE FIRST ONE A NEW PARTY FINDS (Tyler, 2026-12-24, picked with the player it is named for, whose item this is: tests/catalogue-coherence.mjs C15).
+     It was a plain weapon of the Thicket's until then. A Sweeping Blow lays no status, so `min` counts the monsters it hit (abilities.js tally) */
+  klappas_club: sig({ id: 'klappas_club', n: 55, name: 'Klappa\'s Klub', slot: 'weapon', weapon: 'hammer', move: 'turning_cut',
+    home: { kind: 'monster', id: 'gray_whelp' }, best: { seat: 'melee_dps', ground: 'meadowbrook_thicket' },
+    tip: 'Sweeping Blow hits 3 or more: your next Sunder Armor or Anvil Drop deals double damage',
+    reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
@@ -421,7 +428,8 @@ export const SIGNATURE_RULES = Object.freeze({
    (src/core/chest-signatures.js, the server's hr_chest_open). A Signature with no row here drops nowhere (#30, #39, #40, every row homed
    on a staged ground). The roll is src/core/signature-roll.js; the server's twin, 1156-signature-drops-catalogue.generated.sql.
    THE RATE and THE BASE (the piece a row wears as): 20-v030-the-roads.md 1.3a (tests/signature-drop.mjs SD-2 holds every row to it). */
-const drop = (ground, base) => Object.freeze({ ground, base });
+/* `hours`: a row's own drop hours, where it is not the rarity's (src/core/signature-chance.js homesOn) */
+const drop = (ground, base, hours) => Object.freeze({ ground, base, ...(hours ? { hours } : {}) });
 export const SIGNATURE_DROPS = Object.freeze({
   /* Muster Barrows, Captain Hask with them */
   pikemans_gauntlets: drop('muster_barrows', 'mithril_gauntlets'),
@@ -456,6 +464,8 @@ export const SIGNATURE_DROPS = Object.freeze({
   grave_lantern: drop('gallowgate', 'wolfram_shield'),
   /* Bellstone Cut, the first a four can find (batch 7) */
   quarry_chain: drop('bellstone_cut', 'iron_belt'),
+  /* 10 hours a hero (Tyler, 2026-12-24), so a party of four finds one in its first evenings there: a drop no new player meets is wasted on the Thicket */
+  klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

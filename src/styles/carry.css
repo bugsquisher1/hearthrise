@@ -41,6 +41,13 @@
 .hw-co-up { margin: 2px 0 0; font-size: var(--t-micro); font-weight: 700; color: var(--green); font-variant-numeric: lining-nums tabular-nums; }
 .hw-co-up.is-hint { font-weight: 400; color: var(--ink-2); }
 .hw-co-stage.is-done { grid-template-columns: minmax(0, 1fr); }
+/* a Signature's upgrade (inventory/upgrade.js): each number before and after, label left, value right */
+.hw-co-stats { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 3px 16px; margin: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.hw-co-stats dd { text-align: right; }
+.hw-co-stats dd, .hw-co-stats i { font-style: normal; font-weight: 400; color: var(--ink-2); }
+.hw-co-stats b { color: var(--ink); }
+.hw-co-stats b.is-gain { color: var(--green); }
+.hw-co-stats b.is-loss { color: var(--red); }
 /* THE CHOICE: one row a plain piece, a radio group. The picked row is lifted a rung and marked gold at its left edge. */
 .hw-co-h { margin: 12px 2px 2px; }
 .hw-co-list .hw-fit { padding: 4px 8px; cursor: pointer; }

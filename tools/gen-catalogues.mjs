@@ -253,7 +253,9 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    whole. The 25 made imbuements are added; the ten retired stay, at their value. ORDER: before 2751 to 2755. */
 /* 2780-clan-boss-items-catalogue (owner 2026-12-24, src/data/clan-boss.js): 2750 is STAGED before it and this forward file carries it whole. The Clan Boss's
    two rows join hr_activities and no other row moves: he ships after the weapons do, so 2750 stays without him. */
-const OUT = join(ROOT, 'supabase', 'migrations', '2808-open-hobbs-fell-items-catalogue.generated.sql');
+/* 2930-banded-kinds-items-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2808 is staged before it and this forward file carries it
+   whole. The Banded Scythe, Javelin and Grimoire are added; no row moves. ORDER: before 2931 to 2934. EDGE: after the engine that plays them. */
+const OUT = join(ROOT, 'supabase', 'migrations', '2930-banded-kinds-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

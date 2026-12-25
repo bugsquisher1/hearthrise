@@ -3816,6 +3816,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-piece-value.mjs --selftest
           node tests/piece-verbs-db.mjs
           node tools/mutant-gate.mjs node tests/piece-verbs-db.mjs --mutate
+      # tests/signature-upgrade-db.mjs
+      - name: Signature upgrade - a Signature weapon takes a better one's Level and stats, once, for that weapon and the server's gold (2833)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/signature-upgrade-db.mjs
+          node tools/mutant-gate.mjs node tests/signature-upgrade-db.mjs --mutate
       # tests/trait-reroll-db.mjs
       - name: The Trait reroll - paid, picked, kept, every refusal, both paths (1368, 2031)
         if: ${{ !cancelled() }}
@@ -4174,18 +4180,28 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 3 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 1 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 4 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 2 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
@@ -9873,6 +9889,12 @@ jobs:
         run: |
           node tests/party-close-race.mjs
           node tools/mutant-gate.mjs node tests/party-close-race.mjs --mutate
+      # tests/signature-upgrade-race.mjs
+      - name: Signature upgrade races - one weapon or one Signature pressed twice at once (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/signature-upgrade-race.mjs
+          node tools/mutant-gate.mjs node tests/signature-upgrade-race.mjs --mutate
       # tests/store-buyback-race.mjs
       - name: Store buyback races - one sale bought back twice at once, one lands (PostgreSQL 17)
         if: ${{ !cancelled() }}

@@ -36,7 +36,7 @@ import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { cardNow } from './coach-card.js';
-import { restsNow, readMs, firstHourOf, pastRested } from './coach-rest.js';
+import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
 import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
 
 /**
@@ -174,7 +174,6 @@ const heroesOf = (ctx) => {
 };
 /** Are the tips on for this player (the coach's cards here, the town criers in chat)? */
 export function tipsOn(ctx) { return switchOn(heroesOf(ctx), TIPS); }
-const visitOf = (cs) => { const h = huntOf(cs); return (h && h.sessionId ? String(h.sessionId).slice(0, 56) : 'none') + (h && h.huntId && !h.ended ? ':in' : ':town'); };
 /** The cards this character hid with Got it on this visit (ids), or null when this client cannot record one. */
 export function coachHidOf(cs) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return null;
@@ -191,11 +190,6 @@ export function markCoachHid(cs, card) {
 
 /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is
    kept quiet (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, the Level moves, or on the next visit. */
-/* A NEW LEVEL IS A CHANGE (the designer's 2026-12-10 re-read: a Got it on Depth kept "Your recruits are ready" quiet for a whole Thicket hunt, Level 5 to
-   10 in 2 h 45 min, one visit): the quiet is this visit's at the server's Level, so a hunting day that climbs shows the card at the next Level */
-const quietKey = (cs) => { const lv = levelOf(cs); return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64); };
-/* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
-const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
 /** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit at this Level. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
@@ -264,8 +258,8 @@ function serverCard(ctx) {
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pastRested(ctx, cardNow(ctx, cs, sh), (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) })), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
-  if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }   // the card a Got it raised waits for its own moment
+  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
+  if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
   const had = HELD.get(cs);
@@ -441,7 +435,7 @@ export function actCoach(ctx, el, action, ev) {
     /* a card that teaches is read; one a server fact finishes is hidden until that fact (Tyler 2026-11-11: never mandatory) */
     if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);
     if (card.readKey) markCoachRead(cs, { id: card.readKey });   // ...and a What next goal is never named again on this account (nextGoal `read`)
-    if (!firstHourOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);   // the first hour talks (coach-rest.js firstHourOf): a Got it there quiets nothing
+    if (!firstHourOf(cs) && !firstTownOf(cs) && (!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);   // the first hour talks (coach-rest.js firstHourOf): a Got it there quiets nothing
     return true;
   }
   /* DON'T SHOW TIPS: the player's switch off, into every open hero (src/data/tips.js); Settings > Interface turns it back on */
@@ -526,6 +520,8 @@ export function ringPlan(card, at) {
          until it reads 50%"), then Save. A card that only teaches rings nothing. */
       /* a rule the words ask for and the slot has not (the Gnawler's wind-up): Add Condition, then the condition's own list */
       if (card.needs && at.edited && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '.ca-add')];
+      /* ...and alone: any other condition would have to be true in the same moment */
+      if (card.needs && at.edited && at.tests.length > 1) return [inWin('configure-action', '[data-x="drop"][data-i="' + (at.tests[at.tests.length - 1] === card.needs ? 0 : at.tests.length - 1) + '"]')];
       const save = inWin('configure-action', '[data-x="save"]:not([disabled], [data-idle])');
       if (at.edited && !(Number.isFinite(card.goal) && Number.isFinite(at.cond0) && at.cond0 > card.goal)) return [save];
       const hooks = card.hooks || [];

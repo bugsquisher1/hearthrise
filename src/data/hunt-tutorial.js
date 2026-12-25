@@ -85,6 +85,7 @@ import { ABILITIES, abilitySkill, moveOf, partyOnly, suggestedTrigger } from './
 import { WEAPON_LESSONS, lessonMet } from './cellar-lessons.js';
 import { skillLevelFromXp } from '../core/xp.js';
 import { CONSUMABLES, ownVersionOf } from './consumables.js';
+import { CACHE, cacheGroundOf } from './ground-caches.js';
 import { RUNE_FAMILIES } from './runes.js';
 import { ROLE_DEFAULTS, ACTION_SET_LIMITS } from './rule-subjects.js';
 import { START_EQUIPMENT, START_BAR } from './start-kit.js';
@@ -178,6 +179,7 @@ const FIRST = 'millrace_sewer';
 const RATS = tallyTask('cellar_giant_rats');
 /* The party's first task, on the party's first ground (the Rat King in the Sewer): what a company of recruits is offered in place of the wolves. */
 const KING = tallyTask('sewer_rat_king');
+const KING_ID = 'rat_king';
 const RATS_WORDS = Object.freeze({ label: RATS.label, count: RATS.count, ground: HUNT_INDEX[CELLAR].name, level: HUNT_INDEX[FIRST].band[0], next: HUNT_INDEX[FIRST].name });
 /* The first hour's lessons are for a hero under that ground's floor. */
 const UNDER_FIRST = { kind: 'level_at', at: 1, below: HUNT_INDEX[FIRST].band[0] };
@@ -250,6 +252,8 @@ const roomStep = (lesson, after, anchor, more) => step('cellar_' + lesson, t('co
 const SUPPLY_WIN = '.hi-supwin.is-open ';
 const SUPPLY_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
 const ABILITY_HOOKS = Object.freeze(['[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]']);
+/* the Work window's amount, then its Start once that amount is chosen */
+const COOK_HOOKS = (n) => Object.freeze(['[data-hs-win="skills-trade"] .wk-presets [data-n="' + n + '"][aria-pressed="false"]:not([disabled])', '[data-hs-win="skills-trade"]:has(.wk-presets [data-n="' + n + '"][aria-pressed="true"]) .wk-start:not([disabled])']);
 const lessonStep = (id, title, text, anchor, more) => { const l = cellarLesson(id); return step(id, title, text, anchor, l.done, { ...l.more, ...(more || {}) }); };
 /* WHAT THE FIRST TWO HUNTS DON'T NEED WAITS (panel 2026-11-01: eighteen cards before the second hunt, boredom peaking at "Decide
    once"): the first ground past the Cellar is where a hero has time to read, and the second return is when a bag has something to decide about. */
@@ -298,7 +302,10 @@ const NEXT_ACTION = Object.freeze({
   load_shot_hunt: t('coach.next_load_shot'),
   tamsin_owes: t('coach.next_tamsin_owes'),
   talent_point: t('coach.next_talent_point'),
-  stamina_low: t('coach.next_stamina_low'),
+  stamina_low: t('coach.next_stamina_out'),
+  stamina_out: t('coach.next_stamina_out'),
+  stamina_buy: t('coach.next_stamina_low'),
+  first_cache: t('coach.next_first_cache'),
   first_eat: t('coach.next_first_eat'),
   first_drink: t('coach.next_first_drink'),
   job_due: t('coach.next_job_due'),
@@ -330,7 +337,7 @@ const NEXT_ACTION = Object.freeze({
   harvest_juice: t('coach.next_harvest_juice'),
   bless_paid: t('coach.next_bless_paid'),
   /* the first Sewer hunt's lessons (lane/teach-first-hunt): what each asks of the player is to hunt on with the party */
-  ...Object.fromEntries(['sewer_party', 'sewer_challenge', 'sewer_gear', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away'].map((id) => [id, t('coach.next_sewer')])),
+  ...Object.fromEntries(['king_ahead', 'king_down', 'sewer_party', 'sewer_challenge', 'sewer_gear', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away'].map((id) => [id, t('coach.next_sewer')])),
 });
 
 export const HUNT_TUTORIAL = Object.freeze([
@@ -402,6 +409,12 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* WHAT THE TANK IS FOR (owner 2026-12-23): half a minute in, its Challenge has taken the first pack. The ring stands on the tank's tab, then on the slot itself */
   step('sewer_challenge', t('coach.sewer_challenge_title'), t('coach.sewer_challenge_any'),
     'strip', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(30), hooks: ['.char-tab[data-slot="{other}"]'] }),
+  /* THE RAT KING, BEFORE HE IS MET (round 0: his first death passed unseen): what he does, and the Cellar's interrupt that answers it */
+  step('king_ahead', t('coach.king_ahead_title'), t('coach.king_ahead_title'),
+    'action_bar', READ, { reactive: true, gotIt: true, paced: true, inWindow: t('coach.king_ahead_title'), hooks: ABILITY_HOOKS,
+      when: [{ kind: 'in_party' }, { kind: 'in_hunt', hunt: SEWER }, { kind: 'any', of: [{ kind: 'monster_up', monster: KING_ID }, { kind: 'hunt_for', hunt: SEWER, min: 240000 }] }, { kind: 'task_kills_under', task: KING.id, n: 1 }] }),
+  step('king_down', t('coach.king_down_title'), t('coach.king_down_title'),
+    'tally', READ, { reactive: true, gotIt: true, paced: true, when: [{ kind: 'in_party' }, { kind: 'in_hunt', hunt: SEWER }, { kind: 'task_kills', task: KING.id, n: 1 }, { kind: 'task_kills_under', task: KING.id, n: KING.count }] }),
   step('sewer_target', t('coach.sewer_target_title'), t('coach.sewer_target_any'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'target_changed' }), hooks: ['.hb-pl-row.is-target select'] }),
   step('sewer_distance', t('coach.sewer_distance_title'), t('coach.sewer_distance'),
@@ -466,14 +479,20 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [{ kind: 'fell_back' }] }),
   step('stamina_low', 'Low Stamina',
     t('coach.stamina_low'),
-    'hud_vitals', READ, { reactive: true, when: [HUNTING, { kind: 'stamina_low' }], hooks: ['[data-coach-hook="stamina-buy"]'] }),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [HUNTING, { kind: 'stamina_low' }], hooks: ['[data-coach-hook="stamina"]'] }),
+  /* THE FIRST HUNT THAT ENDS ON STAMINA: what it is and what to do meanwhile; the purchase is named only after it is read */
+  step('stamina_out', t('coach.stamina_out_title'), t('coach.stamina_out'),
+    'crafting', orGotIt({ kind: 'job_open' }), { reactive: true, gotIt: true, paced: true, inWindow: t('coach.stamina_out_in'), when: [IN_TOWN, { kind: 'stamina_ended' }] }),
+  step('stamina_buy', t('coach.stamina_buy_title'), t('coach.stamina_buy'),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [IN_TOWN, { kind: 'stamina_low' }, { kind: 'card_read', card: 'stamina_out' }], hooks: ['[data-coach-hook="stamina-buy"]'] }),
   step('first_death', 'Get a Blessing',
     t('coach.bless'),
     'services', { kind: 'blessed' }, { reactive: true, when: [IN_TOWN, { kind: 'died' }, { kind: 'below_free' }],
       inWindow: 'Press Bless.', hooks: TO_BLESS }),
   step('first_eat', 'Low Food',
     'Cook more food to save gold.',
-    'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }] }),
+    /* no FRESH: it speaks of what is left now, true after an absence too (round 0: 21 shrimp left and nothing said) */
+    'action_bar', READ, { reactive: true, gotIt: true, paced: true, when: [HUNTING, { kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }] }),
   step('first_drink', 'Brewing Drinks',
     'Brew drinks in town to save gold.',
     'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'drank' }] }),
@@ -500,7 +519,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('cook_first', t('coach.cook_first_title'), t('coach.cook_first'), 'crafting',
     { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, paced: true, inWindow: t('coach.cook_first_in'),
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }, { kind: 'carries', item: 'shrimp', n: 20 }],
-      hooks: ['[data-hs-win="skills-trade"] .wk-presets [data-n="20"][aria-pressed="false"]:not([disabled])', '[data-hs-win="skills-trade"]:has(.wk-presets [data-n="20"][aria-pressed="true"]) .wk-start:not([disabled])'] }),
+      hooks: COOK_HOOKS(20) }),
   step('sewer_task', 'Task: The Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
     'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
@@ -528,8 +547,10 @@ export const HUNT_TUTORIAL = Object.freeze([
       /* the hunt summary's Back in town Equip row while that card shows (a card about the return rings its row, never the summary's gold press), then the bag's Equip upgrades */
       hooks: ['[data-hs-win="hunt-summary"] [data-hs-act="town"][data-step="equip"]', '[data-hs-win="inventory"] [data-hs-act="equip-upgrades"]'] }),
   step('storage', 'Inventory Nearly Full',
-    'Deposit stacks in Storage.',
-    'storage', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, when: [{ kind: 'bag_full' }] }),
+    t('coach.bag_nearly_full'),
+    'inventory', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, paced: true, when: [{ kind: 'bag_full' }] }),
+  step('first_cache', t('coach.first_cache_title'), t('coach.first_cache_title'),
+    'inventory', READ, { reactive: true, gotIt: true, paced: true, when: [{ kind: 'holds_cache' }] }),
   /* DEFENSE THAT NEVER TRAINS (designer 2026-10-28): it rises only from blows taken in armor or behind a shield
      (Tyler 2026-10-18; core/vitals.js wearsArmour). The kit's Practice Shield trains it, but a hero who took up a staff,
      a bow, the hatchets or the club wears nothing that counts. In town with nothing worn that counts (its first-minute
@@ -645,10 +666,10 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE KIT'S SHRIMP ARE A JOB (09-crafting 4.17): its 146 are the one try this card asks for (lane/job-input-ratio). Only once the day's stamina
      is low (playtest loop 7: with 10 h left, the job kept the whole party in town 8 minutes) */
   step('cook_catch', 'Cook the Catch',
-    'Open Work, go to Jobs and start Cook Shrimp.',
+    t('coach.cook_catch'),
     /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */
-    'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, when: [IN_TOWN, FIRST_BEHIND, { kind: 'stamina_low' }], ring: { job: 'meal_b0' },
-      inWindow: 'Press Jobs, then Start on Cook Shrimp.' }),
+    'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, paced: true, inWindow: t('coach.cook_catch_in'), hooks: COOK_HOOKS(100),
+      when: [IN_TOWN, FIRST_BEHIND, { kind: 'carries', item: 'shrimp', n: 100 }, { kind: 'any', of: [{ kind: 'stamina_low' }, { kind: 'food_short', n: 40 }] }] }),
   step('tamsins_task', 'Tamsin\'s Next Task',
     TAMSIN_WAY,
     'tally', orGotIt({ kind: 'tally_taken', task: WOLVES.id }), { gotIt: true, when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id } }),
@@ -771,6 +792,7 @@ function storeFirst(f) {
 /* This hunt's supplies of one kind (food or drink), as the analyzer counts them. */
 const used = (f, kind, source) => (Array.isArray(f.supplies) ? f.supplies.filter((r) => CONSUMABLES[r.item] && CONSUMABLES[r.item].kind === kind
   && (!source || r.source === source) && r.count > 0) : null);
+const cacheIn = (c) => Object.keys(c).find((id) => c[id] > 0 && cacheGroundOf(id) !== null) || null;
 const sum = (rows) => rows.reduce((n, r) => n + r.count, 0);
 /* The family of the first rune spell on the shown bar that the hero carries no rune of, or null. */
 function runeless(f) {
@@ -983,6 +1005,12 @@ const FACTS = Object.freeze({
   /* ...never a death its mode took nothing for (the Tower spits you out: session-modes.js deathLossPm 0), which a Blessing has nothing to cut */
   died: (p, f) => !f.huntId && f.endReason === 'died' && f.freeDeath !== true,
   /* the latest hunt ended because stamina ran out (the server's end reason): the moment a town job costs the hunt nothing (plan L08) */
+  /* a monster kind standing in the open world now; the count on a held task, the server's (at n or more, under n: true too with the task not held) */
+  monster_up: (p, f) => (f.unitKinds instanceof Set ? f.unitKinds.has(p.monster) : null),
+  task_kills: (p, f) => known(f.tally && f.tally.tasks, (ts) => !!ts[p.task] && ts[p.task].kills >= p.n),
+  task_kills_under: (p, f) => known(f.tally && f.tally.tasks, (ts) => !ts[p.task] || ts[p.task].kills < p.n),
+  food_short: (p, f) => known(f.carried, (c) => Object.keys(c).reduce((n, id) => n + (CONSUMABLES[id] && CONSUMABLES[id].kind === 'food' ? c[id] : 0), 0) < p.n),
+  holds_cache: (p, f) => known(f.bag, (c) => cacheIn(c) !== null),
   stamina_ended: (p, f) => !f.huntId && f.endReason === 'stamina',
   /* the server offers the Burning Tower (its section, the burning_tower switch); climbed: a floor on its record */
   /* the Great Hearth: its fire out with `held` Remains or more in this hero's bag; any height (null: no section) */
@@ -1045,7 +1073,7 @@ const FACTS = Object.freeze({
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
-const PARAMS = Object.freeze({ bar_answers: ['lesson'], lesson_past: ['card', 'lesson'], unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
+const PARAMS = Object.freeze({ monster_up: ['monster'], task_kills: ['task', 'n'], task_kills_under: ['task', 'n'], food_short: ['n'], bar_answers: ['lesson'], lesson_past: ['card', 'lesson'], unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
   carries: ['item'], stored_item: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
@@ -1218,6 +1246,15 @@ const SAY = Object.freeze({
   cellar_food: (f) => (Array.isArray(f.slots) ? { text: t('coach.cellar_food', { item: name('cooked_shrimp') }) } : null),
   cellar_crowd: (f) => roomWords(f, 'crowd'),
   cellar_interrupt: (f) => roomWords(f, 'stop'),
+  king_ahead: (f) => {
+    const w = roomWords(f, 'stop');
+    if (!w) return { text: t('coach.king_ahead_any'), textIn: t('coach.king_ahead_any') };
+    const ready = answered(f, 'interrupt');
+    return ready ? { text: t('coach.king_ahead', { skill: ABILITIES[w.spell].n }), textIn: t('coach.king_ahead', { skill: ABILITIES[w.spell].n }), barSlot: w.barSlot }
+      : { ...w, text: t('coach.king_ahead_add', { skill: ABILITIES[w.spell].n }) };
+  },
+  king_down: (f) => { const r = f.tally && f.tally.tasks && f.tally.tasks[KING.id]; return r ? { text: t('coach.king_down', { n: r.kills, count: KING.count }) } : null; },
+  first_cache: (f) => { const id = f.bag && cacheIn(f.bag); return id ? { text: t(f.huntId ? 'coach.first_cache_hunt' : 'coach.first_cache', { item: name(id), count: CACHE.offers }) } : null; },
   cellar_rule: (f) => {
     const i = foodSlot(f);
     if (i < 0) return Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_rule_any'), textIn: t('coach.cellar_rule_in_any'), barSlot: f.slots.findIndex(on) } : null;
@@ -1317,7 +1354,8 @@ const SAY = Object.freeze({
     let i = item ? slotOf(f, (s) => s.type === 'consume' && s.id === item) : -1;
     if (i < 0 && item) i = slotOf(f, (s) => s.type === 'consume' && ownVersionOf(s.id) === item);   // a store food's slot that ate the hero's own version
     if (i < 0 || hpBelow(f.slots[i]) === null) return null;
-    return { text: t('coach.first_eat', { item: name(item) }), barSlot: i };
+    /* the Shop's food on the bar is bought by itself when the hero's own runs out (the recruits' starting rules) */
+    return { text: t(f.slots.some((s) => on(s) && isFood(s) && isStore(s)) ? 'coach.first_eat' : 'coach.first_eat_none', { item: name(item) }), barSlot: i };
   },
   first_drink: (f) => {
     /* the slot of the drink it drank, else the bar's first (QA pass 14: own juice stands before the store's, and a hero with none drinks the store's) */
@@ -1423,8 +1461,10 @@ function roomWords(f, what) {
   const at = held >= 0 ? held : gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
   if (at < 0) return null;
   const key = 'coach.cellar_' + (what === 'crowd' ? 'crowd' : 'interrupt'), v = { skill: a.n };
-  const asks = what === 'stop' && !suggestedTrigger(a).some((c) => c.metric === 'target_winding_up');
-  return { text: t(key + (held >= 0 ? '_held' : ''), v), textIn: t(key + (held >= 0 ? '_rule' : asks ? '_in_rule' : '_in'), v), barSlot: at, spell: a.id, ...(what === 'stop' ? { needs: 'target_winding_up' } : {}) };
+  const own = what === 'stop' ? suggestedTrigger(a) : [], asks = what === 'stop' && !own.some((c) => c.metric === 'target_winding_up');
+  /* its own conditions must all be true at once, so a wind-up beside them is almost never met: they go first */
+  const clear = asks && own.length > 0;
+  return { text: t(key + (held >= 0 ? '_held' : ''), v), textIn: t(key + (held >= 0 ? (clear ? '_rule_clear' : '_rule') : clear ? '_in_clear' : asks ? '_in_rule' : '_in'), v), barSlot: at, spell: a.id, ...(what === 'stop' ? { needs: 'target_winding_up' } : {}) };
 }
 /* The first own food slot that eats on an HP rule and can fire (the kit's Cooked Shrimp on a new hero's bar), or -1. */
 function foodSlot(f) { return slotOf(f, (s) => ownFood(s) && hpBelow(s) !== null && s.usable !== false && s.count !== 0); }

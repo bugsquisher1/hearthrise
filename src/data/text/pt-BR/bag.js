@@ -127,7 +127,7 @@ export const BAG = {
   taking_off: 'Desequipando…',
   hunt_goes_on: 'Seu herói passa a usar em até um minuto.',
   hunt_going_on: 'Equipando: {item}',
-  not_worn: 'Itens não equipados em {who}: {items}. A caçada terminou antes da troca de equipamento.',
+  not_worn: 'Itens não equipados em {who}: {items}. A caçada terminou antes da troca. Equipe as melhorias de novo na cidade.',
   not_worn_heroes: 'Itens não equipados em {count} heróis. A caçada terminou antes da troca de equipamento.',
   hunt_weapon_only: 'Durante a caçada, só é possível equipar outra arma do tipo {type}.',
   hunt_weapon_town: 'Heróis desarmados só podem equipar uma arma na cidade.',

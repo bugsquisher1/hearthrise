@@ -46,7 +46,8 @@
 //      a unit the snapshot's pose no longer lists is forgotten once its last step
 //      is `forgetMs` behind the pose (a corpse has lain; a respawn is a new id).
 //   T17 A PULL (the Chain Scythe, src/core/hunt/drag.js): one step several tiles long, drawn as a quick eased slide over its own `dur`, never
-//      a walk at the unit's pace and never T8's fade: the player must see who was pulled and to whom.
+//      a walk at the unit's pace and never T8's fade: the player must see who was pulled and to whom. The slide leaves from where the unit is
+//      DRAWN (mid-step too) and closes on where it stands by then, so a step taken before the slide is over bends it and never cuts it short.
 //   T11 FORGET (the live view, which reads no pose): forget(u) drops a unit the scene has
 //      finished drawing (its corpse has lain), steps and book, once nothing it holds is still
 //      to play (no step rolling or ahead of the instant shown, no queued event naming it).
@@ -94,6 +95,8 @@ const FADE_EDGE = 0.1;
 /* T2b: a walk step that followed its previous one within this many of that step's tile times is part of a walk: its
    pace (the unit's speed; a diagonal 1.414 x) is the one measured from that previous step */
 const STRIDE_SLACK = 2;
+/* T17: no pull slides longer than this, so the look for one under way ends here */
+const SLIDE_WITHIN_MS = 1000;
 
 /** How long an ended wind-up is said (castOf). */
 const CAST_BROKEN_MS = 1800;
@@ -240,18 +243,33 @@ export function createTimeline(o) {
    * `d` (its odometer, tiles walked: a walk cycle's frame is a function of it) and
    * (hx, hy), the heading of its latest move (a held unit keeps facing that way), and `since`, the server
    * instant that move began (what it acted on before it is behind it: scene.js facing); moving, (tx, ty) is the tile it rolls to.
+   * On a pull (T17), `pull` is the server instant it was caught at.
    */
   function positionAt(u, now) {
     const a = steps.get(u);
     const t = serverAt(now);
-    if (!a || !a.length || t === null) return null;
-    let i = a.length - 1;
+    return !a || !a.length || t === null ? null : placeAt(a, t, a.length - 1);
+  }
+  /* The place at server instant `t` by the steps a[0..top]. */
+  function placeAt(a, t, top) {
+    let i = top;
     while (i > 0 && a[i].atMs > t) i--;
+    const p = walkAt(a, t, i);
+    /* T17: the newest pull still sliding: from where the unit was drawn as it was caught, onto its place now */
+    let j = i;
+    const slides = (s) => s.pull && t < s.atMs + s.dur;
+    while (j > 0 && !slides(a[j]) && t - a[j].atMs < SLIDE_WITHIN_MS) j--;
+    if (j === 0 || !slides(a[j])) return p;
+    const s = a[j], from = placeAt(a, s.atMs, j - 1), k = Math.max(0, t - s.atMs) / s.dur, f = k * k * (3 - 2 * k);
+    return Object.assign({ tx: p.x, ty: p.y }, p, { until: s.atMs + s.dur, x: from.x + (p.x - from.x) * f, y: from.y + (p.y - from.y) * f, moving: true, pull: s.atMs });
+  }
+  /* The same with every pull landed at once: the unit's own steps. */
+  function walkAt(a, t, i) {
     const cur = a[i];
-    if (cur.atMs > t || i === 0) return { x: cur.x, y: cur.y, moving: false, d: cur.d, hx: cur.hx, hy: cur.hy, since: cur.atMs };
+    if (cur.atMs > t || i === 0 || cur.pull) return { x: cur.x, y: cur.y, moving: false, d: cur.d, hx: cur.hx, hy: cur.hy, since: cur.atMs };
     const prev = a[i - 1];
     const roll = rollMs(a, i);
-    const k = Math.min(1, (t - cur.atMs) / roll), f = cur.pull ? k * k * (3 - 2 * k) : k;   // T17: a drag starts and stops softly
+    const k = Math.min(1, (t - cur.atMs) / roll), f = k;
     const moving = f < 1 && (cur.x !== prev.x || cur.y !== prev.y);
     /** @type {{x:number,y:number,moving:boolean,d:number,hx:any,hy:any,since:number,until:number,tx:number,ty:number,fade?:number}} */
     const out = { x: prev.x + (cur.x - prev.x) * f, y: prev.y + (cur.y - prev.y) * f, moving,

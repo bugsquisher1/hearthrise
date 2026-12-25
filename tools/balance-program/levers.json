@@ -886,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -3110,6 +3110,11 @@
      "file": "src/data/statuses.js",
      "text": "braced: Object.freeze({ id: 'braced', name: 'Braced', key: 'braced', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -500, once: true }),",
      "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "text": "grand_slam: Object.freeze({ id: 'grand_slam', name: 'Grand Slam', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,",
+     "binding": "STATUSES"
     }
    ],
    "definition": "status rows no move lands yet: a tick (blowPm of the source's blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster's defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled's key, 15 #20, lane/signatures-batch-3), each for durationMs",
@@ -3180,7 +3185,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/status-effects.mjs)",
-   "authored": "45118057dc30b2b2"
+   "authored": "8823e131d42c8386"
   },
   {
    "id": "spell.status-keys",
@@ -5881,6 +5886,66 @@
    "authored": "48e091f1d70e1f8c"
   },
   {
+   "id": "amount.first-bonus",
+   "category": "base-damage",
+   "name": "What the first helmet, legs and boots add to a hero's blows on the two starting grounds",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "text": "firstBonus: Object.freeze({ grounds: Object.freeze(['mill_cellar', 'millrace_sewer']), slots: Object.freeze({ helmet: 160, pants: 210, boots: 110 }) }),",
+     "binding": "AMOUNT"
+    },
+    {
+     "file": "src/core/hunt/amount.js",
+     "text": "export const firstBonus = (g, u) => (g && FIRST.grounds.includes(g.id) ? (10000 + FIRST_SET - int(u.emptyBp) + int(u.roads && u.roads.first)) / 10000 : 1);",
+     "binding": "firstBonus"
+    }
+   ],
+   "definition": "on the Mill Cellar and the Sewer every blow of a hero x (1 + (its filled slots' shares + its first Road Talents' firstStepBp) / 10000); never under 1, and 1 on every other ground; heals and blows taken never read it",
+   "range": "hundredths of a percent, 350 to 600 together: with the first Talents about 10 to 15% XP an hour for a party that hunts the Sewer (owner 2026-12-25)",
+   "touches": "a hero's first hours",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-HERO-POWER"
+   ],
+   "reach": {
+    "feeds": 6,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "mixed: data and code",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "first: a filled slot adds its share there, an empty one takes nothing anywhere",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "every matrix kit wears all three pieces",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-25; docs/design/redesign/12-targets.md section 43)",
+   "authored": "daa75f80705b0599"
+  },
+  {
    "id": "amount.pressure",
    "category": "monster-stats",
    "name": "What a monster's row blow lands at a gap of 0",
@@ -6012,18 +6077,10 @@
      "binding": "AMOUNT"
     }
    ],
-   "definition": "item Levels a cut adds to its one rating: a Reinforced piece adds its weight's steps to armor and ward (x its slot weight) and a Fitted one takes them off; a Heavy weapon adds them to its blow and a True one takes them off. The base piece reads 0",
+   "definition": "item Levels a cut adds to its one rating: a Reinforced piece adds its weight's steps to armor and ward (x its slot weight) and a Fitted one takes them off. The base piece reads 0",
    "range": "steps, above 0 and under tierSteps (20), so a cut never beats the next tier",
-   "touches": "whether a Reinforced or Heavy piece is a real trade for the accuracy it gives up",
+   "touches": "whether a Reinforced piece is a real trade for the accuracy it gives up",
    "outcomes": [
-    "dps",
-    "dpsHero",
-    "ttkS",
-    "killsPerH",
-    "levelXpPerH",
-    "netPerH",
-    "hoursPerLevel",
-    "xContract",
     "takenPerH",
     "healPerH",
     "deathsPer1000h",
@@ -6065,7 +6122,62 @@
    },
    "flags": [],
    "evidence": "MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)",
-   "authored": "d9de94fdbda8ae70"
+   "authored": "0be2c27236627d2b"
+  },
+  {
+   "id": "amount.strength-steps",
+   "category": "base-damage",
+   "name": "What Strength on worn gear is worth on hunting grounds",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "text": "strengthSteps: 70,",
+     "binding": "AMOUNT"
+    }
+   ],
+   "definition": "power steps the whole offense budget of a hero's Level is worth. The Strength a kit has over the usual of its pieces (src/core/strength-part.js) adds its share of that to the blow, and less than the usual takes it off",
+   "range": "steps, 20 to 100. At 50 a Heavy weapon hits 1 to 1.5% harder; at 100 it is 2 to 3% and a True weapon stops paying for its accuracy",
+   "touches": "whether Strength on an item is worth wearing: Heavy against True, a mage in plate, a shield in place of a spellbook",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "strength: each point over the usual of the kit counts the same, only its own weapon kind",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix kits wear standard pieces, whose Strength is the usual of their item Level",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tests/hunt-core/amount.mjs, 2026-12-25)",
+   "authored": "fbc0e64c36b2ff1b"
   },
   {
    "id": "amount.ammo-steps",
@@ -7192,7 +7304,7 @@
      "binding": "TOWER_MIXES"
     }
    ],
-   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1250 net of its role's armor and its blow x monsterBlowPm 1125, fought on the hunting grounds' damage at each hero's own Level (amount.js atOwnLevel), its gear part counted x gearPm 2000 (amount.js runGearSteps); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
+   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1250 net of its role's armor and its blow x monsterBlowPm 1125, fought on the hunting grounds' damage at each hero's own Level (amount.js atOwnLevel), its gear part counted x gearPm 2000 (amount.js gearAgainSteps); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
    "range": "roomSize 2..8, levelPm 100..10000, depthPm 0..10000, hpPm and monsterBlowPm over 0, gearPm 1000 or more, payPm 1..1000, refKillsHead >= PAY.refKillsHead, a mix 2..8 (validateTower); the pay under the mode's cut (tower.js at load)",
    "touches": "the run grounds",
    "outcomes": [],
@@ -7232,7 +7344,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)",
-   "authored": "ed566319e395dfb7"
+   "authored": "4863507f905d6184"
   },
   {
    "id": "reward.tower-first-gold",
@@ -8277,7 +8389,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 25, payStepXp: 0.007 })]) });",
+     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 })]) });",
      "binding": "DEEP"
     }
    ],
@@ -8391,7 +8503,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "ROWS"
     }
    ],
@@ -8454,7 +8566,7 @@
    "sites": [
     {
      "file": "tools/lib/ground-rates.mjs",
-     "text": "export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xpBand: 0.2, hours: 2, seeds: 4, lean: 0.15,",
+     "text": "export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xpBand: 0.2, hours: 2, seeds: 4, lean: 0.15, stepUp: 1.1, fadeLeast: 6,",
      "binding": null
     }
    ],
@@ -8511,7 +8623,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8521,17 +8633,17 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refHeld: 120, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),",
+     "text": "wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refHeld: 120, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, fadeSteps: 6, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
+     "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8541,72 +8653,72 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160, refHeld: 120, fadeSteps: 22, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
+     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160, refHeld: 120, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "quickthorn_maze: ground({ refStep: 165, floorStep: 150, topStep: 285, refHeld: 255, fadeSteps: 18, topLevel: 27, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('quickthorn_maze'), entryLevel: 18, refLevel: 22, monsters: 'formula' }),",
+     "text": "quickthorn_maze: ground({ refStep: 165, floorStep: 150, topStep: 285, refHeld: 255, topLevel: 27, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('quickthorn_maze'), entryLevel: 18, refLevel: 22, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "bellstone_cut: ground({ refStep: 85, floorStep: 80, topStep: 190, refHeld: 175, hpPm: 1450, fadeSteps: 60, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),",
+     "text": "bellstone_cut: ground({ refStep: 85, floorStep: 80, topStep: 190, refHeld: 175, hpPm: 1450, topLevel: 35, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('bellstone_cut'), entryLevel: 24, refLevel: 29, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, fadeSteps: 32, topLevel: 69, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
+     "text": "hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, topLevel: 69, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, fadeSteps: 3, topLevel: 50, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),",
+     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, topLevel: 50, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "greenfire_smelter: ground({ refStep: 145, floorStep: 130, topStep: 265, refHeld: 205, fadeSteps: 3, topLevel: 46, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('greenfire_smelter'), entryLevel: 36, refLevel: 41, monsters: 'formula' }),",
+     "text": "greenfire_smelter: ground({ refStep: 145, floorStep: 130, topStep: 265, refHeld: 205, topLevel: 46, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('greenfire_smelter'), entryLevel: 36, refLevel: 41, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 165, refHeld: 135, fadeSteps: 3, topLevel: 65, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
+     "text": "the_slake: ground({ refStep: 100, floorStep: 45, topStep: 165, refHeld: 135, topLevel: 65, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_slake'), entryLevel: 50, refLevel: 57, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "the_saltings: ground({ refStep: 90, floorStep: 60, topStep: 205, refHeld: 145, fadeSteps: 3, topLevel: 88, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),",
+     "text": "the_saltings: ground({ refStep: 90, floorStep: 60, topStep: 205, refHeld: 145, topLevel: 88, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 145, refHeld: 95, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
+     "text": "pyre_field: ground({ refStep: 50, floorStep: 0, topStep: 145, refHeld: 95, formulaStep: 70, topLevel: 90, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('pyre_field'), entryLevel: 70, refLevel: 80, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "the_icehouse: ground({ refStep: 160, floorStep: 125, topStep: 255, refHeld: 205, fadeSteps: 20, topLevel: 54, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_icehouse'), entryLevel: 45, refLevel: 50, monsters: 'formula' }),",
+     "text": "the_icehouse: ground({ refStep: 160, floorStep: 125, topStep: 255, refHeld: 205, topLevel: 54, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('the_icehouse'), entryLevel: 45, refLevel: 50, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refHeld: 115, fadeSteps: 14, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
+     "text": "krells_hold: ground({ refStep: 40, floorStep: 0, topStep: 160, refHeld: 115, topLevel: 110, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('krells_hold'), entryLevel: 85, refLevel: 97, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "ash_gardens: ground({ refStep: 80, floorStep: 20, topStep: 135, refHeld: 125, fadeSteps: 20, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),",
+     "text": "ash_gardens: ground({ refStep: 80, floorStep: 20, topStep: 135, refHeld: 125, topLevel: 99, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('ash_gardens'), entryLevel: 90, refLevel: 95, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "the_tanyards: ground({ refStep: 150, floorStep: 95, topStep: 215, refHeld: 180, fadeSteps: 20, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),",
+     "text": "the_tanyards: ground({ refStep: 150, floorStep: 95, topStep: 215, refHeld: 180, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refHeld: 145, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),",
+     "text": "lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refHeld: 145, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8616,27 +8728,27 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "ox_road: ground({ refStep: 70, floorStep: 0, topStep: 175, refHeld: 100, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
+     "text": "ox_road: ground({ refStep: 70, floorStep: 0, topStep: 175, refHeld: 100, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refHeld: 100, fadeSteps: 5, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 130, refLevel: 140, monsters: 'formula' }),",
+     "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refHeld: 100, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 130, refLevel: 140, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refHeld: 145, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),",
+     "text": "sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refHeld: 145, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "cobalt_delvings: ground({ refStep: 150, floorStep: 105, topStep: 240, refHeld: 180, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),",
+     "text": "cobalt_delvings: ground({ refStep: 150, floorStep: 105, topStep: 240, refHeld: 180, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
      "file": "src/data/danger.js",
-     "text": "charwood: ground({ refStep: 90, floorStep: 50, topStep: 150, refHeld: 75, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),",
+     "text": "charwood: ground({ refStep: 90, floorStep: 50, topStep: 150, refHeld: 75, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8646,7 +8758,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "gallowgate: ground({ refStep: 90, floorStep: 55, topStep: 160, refHeld: 130, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),",
+     "text": "gallowgate: ground({ refStep: 90, floorStep: 55, topStep: 160, refHeld: 130, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -9068,7 +9180,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
@@ -9801,7 +9913,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
@@ -9861,28 +9973,101 @@
    "authored": "f07b943e6d4bcbcb"
   },
   {
+   "id": "danger.power-gear-again",
+   "category": "monster-stats",
+   "name": "The gear part counted again on a hunting ground",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "binding": "POWER"
+    }
+   ],
+   "definition": "on a DANGER_GROUNDS ground a gear part counts (groundGearPm - 1000) / 1000 steps a gear step more, over or under the kit that ground is built for (its gearLevel), in a blow, a blow taken and a heal (src/core/hunt/amount.js gearAgainSteps); a Level gained in the same gear never costs a hero anything",
+   "range": "1000 (once) to 2000. A tier of item Levels is x1.072 a blow at 1000 and x1.150 at 2000",
+   "touches": "what a tier of gear is worth on every hunting ground, and how far an under-geared company holds",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "ground-gear: the second count, and a Level gained in the same gear",
+      "reads": [
+       "POWER"
+      ]
+     },
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "power: a tier moves the blow by both counts",
+      "reads": [
+       "POWER"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-25, seven parties, Bold at Depth 25, an hour x 4 seeds): a tier up +11.6% Level XP (5 to 13), +5.5% before; a tier down -8.2%",
+   "authored": "2f91467cacdd0167"
+  },
+  {
    "id": "danger.power-skill",
    "category": "monster-stats",
    "name": "What a combat skill is worth",
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     },
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     },
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
-   "definition": "on the scale each level of a combat skill over or under the usual one (danger.usual-skill) counts weightSkillPm / 1000 steps for the first skillFullLevels, weightSkillPastPm / 1000 past them; + skill on worn gear counts weightSkillPm whole on top (src/core/bands.js skillPartPm). The weapon's skill moves blows and heals, Defense the blows taken (member.js heroSnapshot skillOffPm, skillDefPm; src/core/hunt/amount.js offensePm and defensePm)",
-   "range": "weightSkillPm x skillFullLevels about one gear tier (20 steps): the owner's pick, 2026-12-24 (\"As strong as a gear tier\"). weightSkillPastPm well under weightSkillPm, so training never stands in for gear",
+   "definition": "on the scale each level of a combat skill over or under the usual one (danger.usual-skill) counts weightSkillPm / 1000 steps; past skillFullLevels under it each counts weightSkillPastPm / 1000, and over it there is no such line; + skill on worn gear counts weightSkillPm whole on top (src/core/bands.js skillPartPm). The weapon's skill moves blows and heals, Defense the blows taken (member.js heroSnapshot skillOffPm, skillDefPm; src/core/hunt/amount.js offensePm and defensePm)",
+   "range": "weightSkillPm x skillFullLevels about one gear tier (20 steps): the owner's pick, 2026-12-24 (\"As strong as a gear tier\"). weightSkillPastPm well under weightSkillPm, so a hero new to a weapon is not crushed; no soft cap over the usual skill (owner, 2026-12-25)",
    "touches": "how far a trained hero or a style switcher holds from its Level's reference, a Tower weapon's + skill, and what a paid night of training is worth (tests/combat-training.mjs CT-WORTH); nothing for a hero at its usual skill",
    "outcomes": [
     "dps",
@@ -9918,7 +10103,7 @@
     "asserts": [
      {
       "file": "tests/hunt-core/danger.mjs",
-      "what": "skill: the weapon skill moves the blows dealt and Defense the blows taken, ten levels whole, on the scale only",
+      "what": "skill: the weapon skill moves the blows dealt and Defense the blows taken, every level over the usual whole, on the scale only",
       "reads": [
        "POWER"
       ]
@@ -9940,8 +10125,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED by the owner; the first build of the rule MEASURED over 450 played hunts on six grounds (2026-12-24)",
-   "authored": "44563117961eeeef"
+   "evidence": "STATED by the owner; the first build of the rule MEASURED over 450 played hunts on six grounds (2026-12-24); with no cap over the usual, 20 and 30 levels ahead in the weapon skill read +13 to +25% and +25 to +31% party XP at Levels 41, 80 and 150, and 30 ahead in Defense 22 to 34% less taken (2026-12-25)",
+   "authored": "3e89f75378f855c9"
   },
   {
    "id": "danger.usual-skill",
@@ -10021,7 +10206,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
@@ -10259,7 +10444,7 @@
    "name": "An outgrown ground fades past its band",
    "sites": [],
    "definition": "each Level of a hero over a ground's topLevel (its band's top Level) takes the row's fadeSteps (PAY.levelSteps where unset) own steps, instead of PAY.levelSteps, off the gap its Level XP and its coin are paid by (src/core/hunt/danger.js fadeGap, inside levelGap), bounded below by PAY.floor and PAY.coinFloor; inside the band nothing moves; drops read no Level",
-   "range": "whole steps from 0. The smallest that holds 12-targets C-11 at the same Level one Level past each band (the next ground 1.10 or more of the outgrown one): the Thicket 55, Wickstead 36, the Sewer 55 read 1.18, 1.11 and 1.18 (Wickstead no lower than 36: G8 sends a three of 19 holding its record on to the Glade) (at 47, 32 and 47 the measured table read 1.08, 1.08 and 1.10)",
+   "range": "whole steps, never under RATE_RULE.fadeLeast (6) and never over what the ground took before the rule (FADE_MOST): the fewest that leave the next open ground RATE_RULE.stepUp (1.1) of staying at the first Level it takes a party past this one (12-targets C-11)",
    "touches": "which ground pays a company most once it is past a band, so the road's pick and the advice; nothing inside a band, no fight, no drop, no server ceiling (the coin's is read at the entry Level)",
    "outcomes": [
     "levelXpPerH",
@@ -10308,14 +10493,14 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the bronze scale grounds' fade past their band (fadeSteps, whole steps a Level past topLevel, the hunt's band top Level on every row that fades; PAY.levelSteps where unset; lane/ladder-10-30)",
+    "what": "every open ground's drop past its last Level (fadeSteps, whole steps a Level past topLevel, its hunt's band top), solved by the pay rule and never typed (src/data/ground-rates.js)",
     "homes": [
-     "src/data/danger.js#ROWS"
+     "src/data/ground-rates.js#GROUND_RATES"
     ]
    },
    "flags": [],
-   "evidence": "MEASURED (lane/ladder-10-30 2026-12-13, held-four, the starter four held, 2 seeds x 1 h, then ground-pay.mjs on the three grounds, seeds 0 and 1)",
-   "authored": "24033db7cbb341e1"
+   "evidence": "MEASURED (2026-12-25, tools/ground-rates.mjs --past: the rule's two parties past every open ground's last Level and on the grounds that follow, 4 seeds x 2 h)",
+   "authored": "65df09c5a1982bbf"
   },
   {
    "id": "danger.boss-pay",
@@ -11076,7 +11261,7 @@
       "uncommon"
      ],
      "rows": 369,
-     "distinct": 164,
+     "distinct": 165,
      "low": 0.0556,
      "high": 1
     }
@@ -11282,8 +11467,8 @@
       "key",
       "trophy"
      ],
-     "rows": 525,
-     "distinct": 156,
+     "rows": 524,
+     "distinct": 165,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -12255,7 +12440,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12263,7 +12448,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12345,15 +12530,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
-      "carrying": 1264,
+      "rows": 1686,
+      "carrying": 1267,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -12444,7 +12629,7 @@
   {
    "id": "gear.cuts",
    "category": "equipment",
-   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops",
+   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops",
    "sites": [
     {
      "file": "src/data/gear-profiles.js",
@@ -12453,8 +12638,13 @@
     },
     {
      "file": "src/data/loot-bands.js",
-     "text": "export const OFF_WEIGHT_PM = 250;",
+     "text": "export const OFF_WEIGHT_PM = 150;",
      "binding": "OFF_WEIGHT_PM"
+    },
+    {
+     "file": "src/data/loot-bands.js",
+     "text": "export const OFF_WEAPON_PM = 200;",
+     "binding": "OFF_WEAPON_PM"
     },
     {
      "file": "src/data/gear-profiles.js",
@@ -12477,8 +12667,8 @@
      "binding": "GEAR_CUTS"
     }
    ],
-   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance (src/core/prize-fit.js lootShareOf)",
-   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8); the shapes of one kind summing under 1000",
+   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)",
+   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12); the shapes of one kind summing under 1000",
    "touches": "which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold",
    "outcomes": [
     "dps",
@@ -12517,6 +12707,7 @@
        "GEAR_CUTS",
        "FINE",
        "OFF_WEIGHT_PM",
+       "OFF_WEAPON_PM",
        "cutOfDrop"
       ]
      }
@@ -12531,7 +12722,7 @@
    },
    "flags": [],
    "evidence": "STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)",
-   "authored": "bf7a509160e7a367"
+   "authored": "1b055ff3a4c3be7e"
   },
   {
    "id": "gear.slot-weights",
@@ -12540,7 +12731,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "text": "weapon: 200, shield: 80, body: 120, pants: 90, helmet: 70, boots: 60, gloves: 60, belt: 50, cape: 60,",
+     "text": "weapon: 360, shield: 64, body: 96, pants: 72, helmet: 56, boots: 48, gloves: 48, belt: 40, cape: 48,",
      "binding": "GEAR_STEPS"
     }
    ],
@@ -12955,6 +13146,11 @@
      "binding": "EVERY_HOURS"
     },
     {
+     "file": "src/data/base-drops.js",
+     "text": "export const FIRST_WEAPONS = Object.freeze({ meadowbrook_thicket: 16, wickstead: 10 });",
+     "binding": "FIRST_WEAPONS"
+    },
+    {
      "file": "src/data/drop-hours.js",
      "text": "chDigits: 3,",
      "binding": "DROP_HOURS"
@@ -12975,6 +13171,11 @@
      "binding": "DROP_HOURS"
     },
     {
+     "file": "src/data/signatures.js",
+     "text": "klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),",
+     "binding": "SIGNATURE_DROPS"
+    },
+    {
      "file": "src/data/drop-hours.js",
      "text": "depthPm: Object.freeze([1000, 2000]),",
      "binding": "DROP_HOURS"
@@ -12990,7 +13191,7 @@
      "binding": "DROP_HOURS"
     }
    ],
-   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home; each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
+   "definition": "a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home (Klappa's Klub every 10, its own row's hours); each chance is 1 / (hours x the ground's reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference's depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part's hours over the rung's",
    "range": "each rung inside its band (rare 6 to 12, very rare 60 to 120, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)",
    "touches": "hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame's worth",
    "outcomes": [],
@@ -13021,7 +13222,7 @@
    },
    "flags": [],
    "evidence": "STATED (12-targets 8.14: a Very Rare every 80, the party reads simulated; the drops redesign approved 2026-12-20: a Rare every 8 hours, x2 at depth 20; 21 D-4: the top rank)",
-   "authored": "9481f0e1b948c73b"
+   "authored": "9c79673f8eeea574"
   },
   {
    "id": "gear.trait-trade",
@@ -13257,7 +13458,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "ROWS"
     }
    ],
@@ -13321,7 +13522,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
      "binding": "ROWS"
     }
    ],
@@ -13385,7 +13586,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
+     "text": "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -13637,12 +13838,17 @@
      "binding": "ROAD_RULES"
     },
     {
+     "file": "src/data/roads.js",
+     "text": "firstStepBp: 150,",
+     "binding": "ROAD_RULES"
+    },
+    {
      "file": "src/core/roads.js",
      "text": "road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),",
      "binding": "pointsAt"
     }
    ],
-   "definition": "one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; an unspent point costs nothing but itself",
+   "definition": "one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; each of the first firstSteps Road steps on the weapon in hand also adds firstStepBp of damage on the two starting grounds; an unspent point costs nothing but itself",
    "range": "Level 61: 26 Road and 30 Hearth Points; Level 1000: 57 and 60. Bonus Ranks never past 5 ranks a line (endless ones broke 8 of 24 Roads). First Vow 30, second Vow 200, both Talents from 300, at most 5",
    "touches": "how many Talents a hero holds at a Level and what the late Levels still add",
    "outcomes": [
@@ -13701,13 +13907,14 @@
      "src/data/roads.js: roadPoints: 26,",
      "src/data/roads.js: bonusTop: 5,",
      "src/data/roads.js: bothFrom: 300,",
+     "src/data/roads.js: firstStepBp: 150,",
      "src/core/roads.js: road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),"
     ],
     "existingPatches": []
    },
    "flags": [],
    "evidence": "MEASURED (2026-12-23, 72 four-hero hunts at Levels 22 to 200)",
-   "authored": "efafced8dec10e86"
+   "authored": "e3fa6d6445e8b6d6"
   },
   {
    "id": "roads.nodes",
@@ -14409,6 +14616,53 @@
    "flags": [],
    "evidence": "STATED (21 section 2.3)",
    "authored": "2d9265bd1dc4df2f"
+  },
+  {
+   "id": "signature.upgrade",
+   "category": "economy",
+   "name": "A Signature weapon's upgrade: its price",
+   "sites": [
+    {
+     "file": "src/data/carry-ranks.js",
+     "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });",
+     "binding": "SIGNATURE_UPGRADE"
+    }
+   ],
+   "definition": "a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare's Trait at rank 3 is ten), with no parts and no work-hours",
+   "range": "steps 20 to 60",
+   "touches": "how long a Signature weapon stays in use, and where a full purse goes",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/signature-upgrade-db.mjs",
+      "what": "SU-1 the server asks this price, SU-2 never a richer sale",
+      "reads": [
+       "upgradeFee"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "a purse price: no measured hunt pays it",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)",
+   "authored": "1937140b3794ff15"
   },
   {
    "id": "reroll.price",
@@ -15234,7 +15488,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15242,7 +15496,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1683,
+      "rows": 1686,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -15417,7 +15671,7 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
+     "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, renewMs: 2000, holderMinHpPm: 900 });",
      "binding": "CHALLENGE"
     },
     {
@@ -15426,7 +15680,7 @@
      "binding": "HUNT_ROLES"
     }
    ],
-   "definition": "Challenge takes every monster within 6 tiles not on a tank and holds it 8 s (not under 90% HP holder); a Healer's basic draws a free monster 18% of the time",
+   "definition": "Challenge takes every monster within 6 tiles not on a tank and holds it 10 s (not under 90% HP holder), and renews a shooter or caster it holds with 2 s or less left (renewMs); a Healer's basic draws a free monster 18% of the time",
    "range": "tiles, ms, permille",
    "touches": "who takes damage in a party (the front hero takes 92 to 100% on nine of 14 grounds)",
    "outcomes": [
@@ -15466,7 +15720,7 @@
    "perturb": {
     "kind": "patch",
     "from": [
-     "src/data/hunt-roles.js: export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
+     "src/data/hunt-roles.js: export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, renewMs: 2000, holderMinHpPm: 900 });",
      "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,"
     ],
     "existingPatches": []
@@ -15479,7 +15733,7 @@
     }
    ],
    "evidence": "CONFIRMED (read)",
-   "authored": "cad7a729561ab32c"
+   "authored": "05bb4bd6168c3e97"
   },
   {
    "id": "party.positioning",
@@ -18559,6 +18813,70 @@
    "why": "each sound's repeat spacing in ms and gain: audio mix only, display, never a gameplay number"
   },
   {
+   "at": "src/data/ambience.js#layer",
+   "why": "how far apart a background loop's two copies stand, left and right: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#LAYERS",
+   "why": "each background loop's length in seconds: audio only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#PLACES",
+   "why": "how loud each background loop plays in a hunting ground: audio mix only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/ambience.js#TOWN",
+   "why": "the town's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#TOWN_NIGHT",
+   "why": "the town's background loops' loudness at night: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#HOME",
+   "why": "the home's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#TOWER",
+   "why": "the Burning Tower's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#HALL",
+   "why": "a boss hall's background loops' loudness: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#LOOP_LEAD_S",
+   "why": "the spare stretch at each end of a background loop's file: audio only, display"
+  },
+  {
+   "at": "src/data/ambience.js#AMBIENT_GAIN",
+   "why": "the background sound's loudness against the effects: audio mix only, display"
+  },
+  {
+   "at": "src/data/ambience.js#FADE_S",
+   "why": "seconds one place's sound takes to give way to the next: audio only, display"
+  },
+  {
+   "at": "src/data/sounds.js#AMBIENT_VOLUME",
+   "why": "the background sound's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/sounds.js#MUSIC_VOLUME",
+   "why": "the music's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/music.js#FIRST_S",
+   "why": "seconds before the first song of a visit: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#REST_S",
+   "why": "the least and most seconds of quiet between songs, by place: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#MUSIC_GAIN",
+   "why": "the music's level under the other sounds: audio mix only, display, never a gameplay number"
+  },
+  {
    "at": "src/data/loot-bands.js#BAND_TARGETS",
    "why": "drop band TARGETS (hours a piece); the rows' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)"
   },
@@ -18979,12 +19297,16 @@
    "why": "a clamp: a cut of 999 permille at most, so its steps are finite"
   },
   {
+   "at": "src/core/hunt/amount.js#critChancePm",
+   "why": "units: Talents hold crit in hundredths of a percent, gear in permille (10); the levers are COMBAT_BALANCE.critCap and the rows"
+  },
+  {
    "at": "src/core/hunt/amount.js#blowAmount",
    "why": "units: blowTopBp in hundredths of a percent (10000); the lever is amount.blow-top"
   },
   {
    "at": "src/core/hunt/amount.js#damageRange",
-   "why": "the hero sheet's words for a basic attack, no outcome reads it: units (10000), and 0.5005, the mean of an even roll of 1 to 1000 permille (combat.js), the share blowAmount takes as c.mean"
+   "why": "the hero sheet's words for a basic attack, no outcome reads it: units (10000)"
   },
   {
    "at": "src/core/hunt/amount.js#healAmount",
@@ -19684,7 +20006,6 @@
    "keys": [
     "bossXpPm",
     "entryLevel",
-    "fadeSteps",
     "floorStep",
     "formulaStep",
     "gearLevel",
@@ -19704,6 +20025,7 @@
    "keys": [
     "coinPm",
     "entrySteps",
+    "fadeSteps",
     "refKillsHead",
     "xpPm"
    ]
@@ -20934,7 +21256,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 147
+   "typed": 148
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21100,6 +21422,7 @@
    "keys": [
     "armorSteps",
     "axe",
+    "boots",
     "dawn_whetstone",
     "dawnpoint_arrows",
     "dawnpoint_bolts",
@@ -21110,6 +21433,7 @@
     "grimoire",
     "hammer",
     "heavy",
+    "helmet",
     "iron_arrows",
     "iron_bolts",
     "iron_whetstone",
@@ -21120,6 +21444,7 @@
     "mithril_bolts",
     "mithril_whetstone",
     "neutral",
+    "pants",
     "pressurePm",
     "ranged",
     "rollSpreadPm",
@@ -21131,11 +21456,18 @@
     "steel_arrows",
     "steel_bolts",
     "steel_whetstone",
+    "strengthSteps",
     "sword",
-    "wardSteps",
-    "weapon"
+    "wardSteps"
    ],
-   "typed": 38
+   "typed": 41
+  },
+  "src/core/hunt/amount.js#firstBonus": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 2
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {
    "pin": "count",
@@ -21409,6 +21741,7 @@
   "src/data/danger.js#POWER": {
    "pin": "count",
    "keys": [
+    "groundGearPm",
     "skillFullLevels",
     "underEntrySteps",
     "underKitFree",
@@ -21417,7 +21750,7 @@
     "weightSkillPastPm",
     "weightSkillPm"
    ],
-   "typed": 7
+   "typed": 8
   },
   "src/data/monster-roles.js#MONSTER_ROLES": {
    "pin": "count",
@@ -21710,14 +22043,17 @@
    "pin": "count",
    "keys": [
     "banded_crossbow",
+    "banded_grimoire",
     "banded_hatchets",
+    "banded_javelin",
     "banded_longbow",
+    "banded_scythe",
     "banded_staff",
     "banded_sword",
     "banded_wand",
     "banded_warhammer"
    ],
-   "typed": 7
+   "typed": 10
   },
   "src/data/banded-armor.js#BOOK": {
    "pin": "count",
@@ -21831,6 +22167,13 @@
    ],
    "typed": 1
   },
+  "src/data/loot-bands.js#OFF_WEAPON_PM": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
+  },
   "src/data/gear-profiles.js#GEAR_CUTS": {
    "pin": "count",
    "keys": [
@@ -21846,6 +22189,14 @@
    ],
    "typed": 1
   },
+  "src/data/base-drops.js#FIRST_WEAPONS": {
+   "pin": "count",
+   "keys": [
+    "meadowbrook_thicket",
+    "wickstead"
+   ],
+   "typed": 2
+  },
   "src/data/drop-hours.js#DROP_HOURS": {
    "pin": "count",
    "keys": [
@@ -21858,6 +22209,13 @@
     "valueHours"
    ],
    "typed": 15
+  },
+  "src/data/signatures.js#SIGNATURE_DROPS": {
+   "pin": "count",
+   "keys": [
+    "klappas_club"
+   ],
+   "typed": 1
   },
   "src/data/power-ledger.js#POWER_LEDGER": {
    "pin": "count",
@@ -21890,6 +22248,8 @@
     "bothFrom",
     "bothMax",
     "favoredLevel",
+    "firstStepBp",
+    "firstSteps",
     "half",
     "hearthMax",
     "hearthPoints",
@@ -21903,7 +22263,7 @@
     "steadyTo",
     "vowLevel"
    ],
-   "typed": 22
+   "typed": 24
   },
   "src/core/roads.js#pointsAt": {
    "pin": "count",
@@ -22046,6 +22406,13 @@
    "pin": "count",
    "keys": [
     "hoursPm"
+   ],
+   "typed": 1
+  },
+  "src/data/carry-ranks.js#SIGNATURE_UPGRADE": {
+   "pin": "count",
+   "keys": [
+    "steps"
    ],
    "typed": 1
   },
@@ -22199,9 +22566,10 @@
    "keys": [
     "holdMs",
     "holderMinHpPm",
-    "radius"
+    "radius",
+    "renewMs"
    ],
-   "typed": 3
+   "typed": 4
   },
   "src/data/rule-subjects.js#HERO_DISTANCE": {
    "pin": "count",
@@ -22678,7 +23046,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 39
+   "typed": 41
   },
   "src/data/companions.js#COMPANIONS": {
    "pin": "count",

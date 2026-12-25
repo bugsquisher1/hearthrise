@@ -44,9 +44,10 @@ import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
+import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
-import { lockItems, giveItem } from '../../../session/storage-intents.js';
+import { giveItem } from '../../../session/storage-intents.js';
+import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
@@ -295,8 +296,8 @@ function bulk(st, repaint, ask, busy, said) {
 /* Deposit the selection: ONE hr_bank_move_many, every stack whole at the server's count. Refused here only for what the
    screen already knows (the chest is at home and the hero is out: the Storage window's own rule). */
 function doDeposit(st, repaint, only) {
-  const ids = only ? [only] : selectedIds(st.sc, st.items), { pieces } = only ? { pieces: [] } : pickedRares(st);
-  if (!ids.length && !pieces.length) return;
+  const ids = only ? [only] : selectedIds(st.sc, st.items), { pieces: all } = only ? { pieces: [] } : pickedRares(st), pieces = all.filter((p) => !p.locked);
+  if (!ids.length && !pieces.length) { if (all.length) say(st, repaint, REFUSAL_WORDS.item_locked); return; }   // a locked Rare stays in the bag, as a locked stack does
   const why = storeOffWhy(st.cs);
   if (why) { say(st, repaint, why); return; }
   bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),
@@ -311,14 +312,13 @@ function doGive(st, id, slot, repaint) {
   send(st, repaint, () => giveItem(st.account, st.cs, id, n, g.cs), t('bag.giving'), () => tw('bag.piece_given_to', { name: g.name }));
 }
 
-/* Lock the selection (Unlock when every stack in it is locked): ONE hr_item_lock_many over the stacks not there yet. */
+/* Lock the selection (Unlock when all of it is locked: rare-picks.js lockPicked). With Rares in it, the locks drawn on the squares are the answer. */
 function doLockMany(st, repaint) {
-  const ids = selectedIds(st.sc, st.items);
-  if (!ids.length) return;
-  if (!st.rules) { say(st, repaint, t('bag.locks_reading')); return; }
-  const on = !ids.every((id) => st.rules.locked.has(id));
-  const todo = ids.filter((id) => st.rules.locked.has(id) !== on);
-  bulk(st, repaint, () => lockItems(st.account, st.cs, todo, on), on ? t('bag.locking') : t('bag.unlocking'), on ? 'bag.locked_n' : 'bag.unlocked_n');
+  const ids = selectedIds(st.sc, st.items), { pieces } = pickedRares(st);
+  if (!ids.length && !pieces.length) return;
+  if (!st.rules && ids.length) { say(st, repaint, t('bag.locks_reading')); return; }
+  const on = !allLocked(st, ids, pieces);
+  bulk(st, repaint, () => lockPicked(st, ids, pieces, on), t(on ? 'bag.locking' : 'bag.unlocking'), pieces.length ? () => '' : on ? 'bag.locked_n' : 'bag.unlocked_n');
 }
 
 /* The item's loot plan or its pickup filter: ONE hr_loot_rule_set. "Don't pick up" pressed again goes back to Keep in bag. */
@@ -473,7 +473,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   /* List on market: the Weighhouse's Sell, on this piece (market-door.js; the server lists it, or says why not) */
   if (action === 'market-piece' && sc.slot) { if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces'); return true; }
   if ((action === 'imbue' || action === 'imbue-more') && sc.slot) return actImbue(ctx, st, action, el, repaint);   // the slot's imbuement (imbue-line.js)
-  if (action.startsWith('carry-') && sc.slot) return actCarry(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
+  if (action === 'carry-back' || (action.startsWith('carry-') && sc.slot)) return actCarry(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   if (action.startsWith('reroll-') && sc.slot) return actReroll(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {

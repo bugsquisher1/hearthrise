@@ -80,7 +80,7 @@ export function campOf(ctx, cs) {
   const seats = members.slice(0, SEATS).map((m) => {
     const mine = own.get(m.seat), who = people.get(m.seat), vit = mine ? vitalsOf(mine) : null, offline = !mine && (m.away || seatOffline(people, social, m.seat)), full = !!vit && !m.hunting && Number.isFinite(vit.hpMax);
     return { m, seat: m.seat, own: mine || null, id: who ? who.id : null, target: p ? seatPlayer(people, m, r.selfSeat) : null, name: m.name, level: m.level, role: m.role,
-      look: mine ? lookOf(mine) : lookOf({ outfit: (worn.get(m.seat) || {}).outfit, role: m.role, dye: (worn.get(m.seat) || {}).dye || (who && who.dye) }), player: mine ? null : (who && who.player) || null,
+      look: mine ? lookOf(mine) : lookOf({ outfit: (worn.get(m.seat) || {}).outfit, role: m.role, weapon: (worn.get(m.seat) || {}).weapon, dye: (worn.get(m.seat) || {}).dye || (who && who.dye) }), player: mine ? null : (who && who.player) || null,
       hp: full ? vit.hp : m.hp, hpMax: full ? vit.hpMax : m.hpMax, mp: full ? vit.mana : m.mana, mpMax: full ? vit.manaMax : m.manaMax,
       stamina: vit ? vit.staminaMs : m.staminaLowMs, low: Number.isFinite(m.staminaLowMs), dim: offline || !!m.ended, state: stateOf(m, offline, !!mine && trainsNow(mine)) };
   });

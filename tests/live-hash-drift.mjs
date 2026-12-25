@@ -656,6 +656,12 @@ export function valuesTargets(loops, rec, field, at) {
   return names.size ? names : null;
 }
 
+/* A FILE THAT PINS AN hr_ops BODY AN EARLIER FILE INSTALLED, by name: hr_ops is not tracked here, so the pin guards the apply alone. */
+const OPS_PINS = { '2841-slow-job-alarm.sql': 'alert_run' };   // §1 checks the hourly alert's body before it replaces it whole
+/* A REGPROCEDURE CONSTANT (2392, 2980-hunt-again-worn-bar.sql): `c_fn constant regprocedure := 'public.x(integer)'::regprocedure`, read back
+   as `pg_get_functiondef(c_fn)` or `where oid = c_fn`. */
+const DEF_OF_VAR = /pg_get_functiondef\(\s*([a-z_][a-z0-9_]*)\s*\)/g;
+const regConsts = (sql, name) => [...sql.matchAll(new RegExp(`\\b${name}\\s+constant\\s+regprocedure\\s*:=\\s*'([^']+)'\\s*::\\s*regprocedure`, 'g'))].filter((m) => SIGLIT.test(m[1]));
 /* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`; `kept` is the file's settings. */
 function anchoredPatchesIn(raw, kept = new Map(), values = true) {
   /* A VALUES list of literals is data (above): its cells are blanked, newlines kept, so no taint pass reads them as code. */
@@ -672,6 +678,8 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*'([^']+)'\s*::\s*regprocedure\s*\)/g)) put(m[1]);
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*to_regprocedure\(\s*'([^']+)'\s*\)/g)) put(m[1]);
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*oid\s*\)\s+from\s+pg_proc\s+where\s+proname\s*=\s*'([a-z_0-9]+)'/g)) out.add(m[1]);
+    /* a regprocedure constant (`c_fn constant regprocedure := 'public.x(integer)'::regprocedure`), 2980-hunt-again-worn-bar.sql */
+    for (const m of stmt.matchAll(DEF_OF_VAR)) for (const c of regConsts(sql, m[1])) put(c[1]);
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)\s*::\s*regprocedure\s*\)/g)) {
       const [base, field] = m[1].split('.');
       const bound = valuesTargets(loops, base, field || base, at);   // `rec.col` of a VALUES loop, or a foreach array's own variable
@@ -797,6 +805,10 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over two bodies (one equip line each, md5-pinned before and after)' },
   '1913-party-fall-together.sql': { patches: ['hr_hunt_instance_read', 'hr_hunt_party_view', 'hr_hunt_settle_session', 'hr_hunt_view'],
     why: 'the same loop as 1705, over four bodies (three md5-pinned before and after); its other functions are plain create or replace' },
+  '2960-climb-gold-live.sql': { patches: ['hr_hunt_analyzer_of', 'hr_hunt_analyzer_basic'],
+    why: 'a loop splices each body from its own row of anchored lines, md5 pinned before and after, so the reader sees `execute v_def` and no name' },
+  '2961-signature-names.sql': { patches: ['hr_clan_boss_resolve'],
+    why: 'one anchored line, held in constants and md5 pinned before and after, so the reader sees `execute replace(v_def, c_was, c_now)` and no name' },
   '2127-party-totals.sql': { patches: ['hr_hunt_analyzer_of', 'hr_hunt_view', 'hr_hunt_section_view'],
     why: 'the same loop as 1705, over three bodies (one line each, md5-pinned before and after)' },
   '2124-who-is-shown.sql': { patches: ['hr_block_set', 'hr_clan_invite', 'hr_clan_roster', 'hr_friend_remove', 'hr_friend_request', 'hr_ground_presence', 'hr_market_mine', 'hr_offer_send', 'hr_offer_view', 'hr_social_state', 'hr_town_view', 'hr_whisper_send', 'hr_whispers_recent', 'hr_whispers_with'],
@@ -815,14 +827,18 @@ export const UNREAD_PATCHERS = {
   '2672-hearth-molds.sql': { patches: ['hr_hunt_instance_read', 'hr_hunt_apply_instance', 'hr_trait_pieces_view', 'hr_reroll_refusal', 'hr_market_pieces', 'hr_market_mine',
     'hr_piece_give', 'hr_piece_sell', 'hr_store_buyback', 'hr_world_notice_rare'],
     why: 'the same loop as 1705, over the bodies its edit list names, each md5-pinned before; its other functions are plain create or replace' },
+  '2835-carry-item-lock.sql': { patches: ['hr_carry_target'],
+    why: 'the same loop as 1705, over one body, md5-pinned before' },
+  '2836-signature-own-price.sql': { patches: ['hr_piece_sell', 'hr_trait_pieces_view', 'hr_market_piece_list'],
+    why: 'the same loop as 1705, over three bodies, each md5-pinned before; its new functions are plain create or replace' },
   '2730-training-in-town.sql': { patches: ['hr_bank_move_many', 'hr_piece_store', 'hr_storage_chest_put', 'hr_imbue_apply', 'hr_loot_dispatch', 'hr_hunt_preset_save', 'hr_item_give',
     'hr_item_give_many', 'hr_store_buyback', 'hr_piece_wear', 'hr_chest_open', 'hr_hunt_preset_delete', 'hr_hunt_preset_apply',
     'hr_hunt_preset_project', 'hr_hero_rename_quote', 'hr_party_join_for', 'hr_party_join_bar', 'hr_party_invite_core', 'hr_party_seat_own',
     'hr_flame_stoke_set', 'hr_hearth_burn', 'hr_company_wear_apply', 'hr_companion_equip', 'hr_carry_over', 'hr_town_sinks_view',
     'hr_hunt_open_refusal', 'hr_setup_gear_follow', 'hr_flame_temper_settle', 'hr_hunt_enter_for', 'hr_town_show', 'hr_scroll_use'],
     why: 'the same loop as 1705, over 31 bodies, md5-pinned before and after; its other functions are plain create or replace' },
-  '2392-early-goods-orders.sql': { patches: ['hr_hunt_after_trade_start'],
-    why: 'one body read by a signature constant (c_fn) and written back with one comment line and its lines added before c_was; hr_bench_buy_shown is a plain create or replace' },
+  '2950-rare-lock.sql': { patches: ['hr_piece_sell', 'hr_piece_give', 'hr_carry_piece_refusal', 'hr_reroll_refusal', 'hr_market_piece_list', 'hr_trait_pieces_view'],
+    why: 'the same loop as 1705, over the six bodies its edit list names, each md5-pinned before; its two new functions are plain create or replace' },
 };
 
 /**
@@ -963,9 +979,11 @@ export async function sweep(sources, patches, plant = {}) {
       for (const r of oidReads) {
         if (r[5]) {
           /* AN OPS BODY'S OWN SELF-CHECK (1276-tick-alarms-see-hunts.sql): hr_ops is not a schema this file tracks, and a read of a body
-             the SAME file wrote whole above it pins nobody else's. An hr_ops body the file did not write first is still refused. */
+             the SAME file wrote whole above it pins nobody else's. An hr_ops body the file did not write first is still refused, unless the
+             file is named in OPS_PINS. */
           const own = /^hr_ops\.([a-z_][a-z0-9_]*)\(/.exec(r[5]);
           if (own && new RegExp(`create\\s+or\\s+replace\\s+function\\s+hr_ops\\.${own[1]}\\s*\\(`, 'i').test(sql.slice(0, r.index))) { ownReads += 1; continue; }
+          if (own && OPS_PINS[f] === own[1]) { ownReads += 1; continue; }
           if (SIGLIT.test(r[5])) { const n = r[5].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(r[5]), r.index); prosrcHits += 1; }
           else shapeless.push(`${f}: reads prosrc from pg_proc where oid = '${r[5]}'::regprocedure, not a public.name(args) signature`);
           continue;
@@ -997,6 +1015,8 @@ export async function sweep(sources, patches, plant = {}) {
         for (const m of sql.matchAll(new RegExp(`\\b${r[1]}\\s*:=\\s*to_regprocedure\\(\\s*'(public\\.[a-z_][a-z0-9_]*\\([^']*\\))'\\s*\\)`, 'g'))) {
           if (SIGLIT.test(m[1])) { const n = m[1].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(m[1]), m.index); prosrcHits += 1; }
         }
+        // …or a regprocedure constant (2980-hunt-again-worn-bar.sql): `c_fn constant regprocedure := 'public.name(args)'::regprocedure`
+        for (const m of regConsts(sql, r[1])) { const n = m[1].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(m[1]), m.index); prosrcHits += 1; }
         // …or a jsonb EDIT LIST (2672-hearth-molds.sql): `v := to_regprocedure('public.' || (e->>'f'))`, each body named in the list as 'f', 'name(args)'
         for (const m of sql.matchAll(new RegExp(`\\b${r[1]}\\s*:=\\s*to_regprocedure\\(\\s*'public\\.'\\s*\\|\\|\\s*\\(\\s*[a-z_][a-z0-9_]*\\s*->>\\s*'([a-z_]+)'\\s*\\)\\s*\\)`, 'g'))) {
           for (const e of sql.matchAll(new RegExp(`'${m[1]}'\\s*,\\s*'([a-z_][a-z0-9_]*\\([^']*\\))'`, 'g'))) {
@@ -1013,7 +1033,8 @@ export async function sweep(sources, patches, plant = {}) {
           /pg_get_functiondef\(\s*'[^']+'\s*::\s*regprocedure\s*\)/.test(sql)
           || /pg_get_functiondef\(\s*to_regprocedure\(/.test(sql)
           || /pg_get_functiondef\(\s*oid\s*\)\s+from\s+pg_proc/.test(sql)
-          || /pg_get_functiondef\(\s*[a-z_][a-z0-9_.]*\s*::\s*regprocedure\s*\)/.test(sql);
+          || /pg_get_functiondef\(\s*[a-z_][a-z0-9_.]*\s*::\s*regprocedure\s*\)/.test(sql)
+          || [...sql.matchAll(DEF_OF_VAR)].some((m) => regConsts(sql, m[1]).length);
         if (!hasRealReader) continue;
       }
     }
@@ -1027,6 +1048,7 @@ export async function sweep(sources, patches, plant = {}) {
     for (const m of sql.matchAll(/pg_get_functiondef\(\s*oid\s*\)\s+from\s+pg_proc\s+where\s+proname\s*=\s*'([a-z_0-9]+)'/g)) {
       note(m[1], 'pin', f, restates(m[1])); hits += 1;
     }
+    for (const m of sql.matchAll(DEF_OF_VAR)) for (const c of regConsts(sql, m[1])) sig(c[1]);
     // …and the indirect shape: pg_get_functiondef(<var>::regprocedure).
     const vars = new Set();
     for (const m of sql.matchAll(/pg_get_functiondef\(\s*([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)\s*::\s*regprocedure\s*\)/g)) {
@@ -2242,12 +2264,18 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     + `  if to_regprocedure('${ASIG}') is null then raise exception 'A first'; end if;\n`
     + `  for v_r in select unnest(array['${BSIG}']) as fn loop\n`
     + "    v_def := pg_get_functiondef(v_r.fn::regprocedure);\n    execute replace(v_def, 'select 1', 'select 2');\n  end loop;\nend $mig$;\n";
+  const REG_CONST = `do $mig$\ndeclare c_fn constant regprocedure := '${BSIG}'::regprocedure; v_def text := pg_get_functiondef(c_fn);\nbegin\n`
+    + `  if to_regprocedure('${ASIG}') is null then raise exception 'A first'; end if;\n`
+    + "  if md5((select p.prosrc from pg_proc p where p.oid = c_fn)) <> 'x' then raise exception 'moved'; end if;\n"
+    + "  execute replace(v_def, 'select 1', 'select 2');\nend $mig$;\n";
   const filesOf = (third) => [['9100-01-make-a.sql', A_MAKE], ['9100-02-make-b.sql', B_MAKE], ['9100-03-last.sql', third]];
   const SCOPE = {
     existence_check_beside_a_patch_block: { files: filesOf(SCOPED), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
       what: 'A named only in a §0 existence check, B pinned in a loop there and patched in its own block: A is not touched by the file, B is' },
     restatement_beside_the_same_blocks: { files: filesOf(RESTATED), a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
       what: 'the same file restating A outright is A\'s toucher (the narrowing never hides a real install)' },
+    regprocedure_constant_patcher: { files: filesOf(REG_CONST), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'a body read and spliced through a regprocedure constant is that constant\'s body, and no other the file names' },
     loop_patcher_in_one_block: { files: filesOf(ONE_BLOCK_LOOP), a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
       what: 'a loop-driven patcher that reads and executes in one block cannot name its target, so every literal it names is attributed (the loud direction stays)' },
   };

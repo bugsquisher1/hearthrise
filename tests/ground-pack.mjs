@@ -92,7 +92,10 @@ function gp3(unfold = {}) {
     if (have === null) { ok(false, 'GP-3 ' + f + ' is not on disk'); continue; }
     const tab = (stmts) => { const m = new Map(); for (const t of stmts) m.set(t.table, [...(m.get(t.table) || []), ...t.rows.map((r) => r.join(','))]); return m; };
     const mine = tab(rowsOf(have)), now = tab(ship.added.map((t) => ({ table: t.table, rows: t.rows })));
-    const wholes = folded.map((o) => tab(rowsOf(readFileSync(join(MIG, o), 'utf8'))));
+    /* THE DANGER ROW a pack brings (tools/pack/ship.mjs DANGER_ROW_FROM) is the danger catalogue's from the first one after it: gen-danger writes every open ground
+       whole and folds nothing, so it is no COVERED file (2803's row met 2865, a kill's ceiling at Depth 35, 2026-12-25) */
+    const danger = outOf('gen-danger.mjs'), order = applyOrder();
+    const wholes = folded.concat(order.indexOf(danger) > order.indexOf(f) ? [danger] : []).map((o) => tab(rowsOf(readFileSync(join(MIG, o), 'utf8'))));
     /* (lane/d-drop-homes, 2026-11-18: this read every table row for row, the folded whole files' own too, so a world move that re-issues a partly
        folded pack's rows in its whole file, Krell's Hold's kill bounds, read red against the pack's applied file. As the paragraph above says, a
        table a folded whole file writes is that file's: today's rows must be in it, row for row, or in the pack's file.) */
@@ -216,7 +219,8 @@ function restagedCut() {
   const pf = join(base, 'src', 'data', 'grounds', 'bellstone_cut', 'pack.js'), gf = join(base, 'tools', 'gen-flame-temper.mjs');
   const pt = readFileSync(pf, 'utf8'), gt = readFileSync(gf, 'utf8');
   const p2 = pt.replace(/^(\s*)status: ("|')open\2,$/m, "$1status: 'staged',").replace(/^(\s*)sql: ("|')[^"']*\2,$/m, '$1sql: null,');
-  const g2 = gt.replace(/^export const OUT_NAME = '[^']+';$/m, "export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';");
+  const g2 = gt.replace(/^export const OUT_NAME = '[^']+';$/m, "export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';")
+    .replace(/^  if \(problems\.length\) throw .*$/m, '');   // 1253's world holds no ground opened after it, and today's imbuements are made from those grounds' parts
   const tf = join(base, 'src', 'data', 'tally-tasks.js'), tt = readFileSync(tf, 'utf8'), t2 = tt.replace(/^  row\(\{ id: '[^']+', hunt: 'bellstone_cut',.*\n/gm, '');
   if (p2 === pt || g2 === gt || t2 === tt) throw new Error('restagedCut: the fixture planted nothing');
   writeFileSync(pf, p2); writeFileSync(gf, g2); writeFileSync(tf, t2);
@@ -509,6 +513,14 @@ async function mutate() {
     if (fail.length !== before) { fail.length = before; throw new Error('GP-3 control: the unfolded Krell\'s Hold reads red with no row moved'); }
     writeFileSync(file, planted);
     try { gp3(UNFOLD); } finally { writeFileSync(file, was); }
+  });
+  /* GP-3: a pack's danger row moved with no danger catalogue re-issued: Hobb's Fell's coin level a fifth higher, so its kill ceiling is in neither file */
+  await bites('GP-3 a pack\'s danger row moved with no danger catalogue re-issued', async () => {
+    const file = join(ROOT, 'src', 'data', 'ground-rates.js'), was = readFileSync(file, 'utf8');
+    const planted = was.replace(/(hobbs_fell: Object\.freeze\(\{ refKillsHead: \d+, coinPm: )(\d+)/, (m, a, n) => a + Math.round(Number(n) * 1.2));
+    if (planted === was) throw new Error('the GP-3 danger mutant planted nothing');
+    writeFileSync(file, planted);
+    try { gp3(); } finally { writeFileSync(file, was); }
   });
   /* GP-5: a pack that moves a base row (the fixture's monster takes a base monster's id: refused at load) */
   await bites('GP-5 a pack taking a base monster id', async () => {

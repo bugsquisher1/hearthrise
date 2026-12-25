@@ -72,8 +72,8 @@
 //        start ends 24 px left of the hero as the World draws it (camera.js keep-only cover) and takes at most 0.3 of the World; at 1024x768
 //        opening Character moves no hero; in a hunt with Chat the player opened, the same (a sized one: tests/shell-core.mjs W15c)
 //   HR-20 A PHONE'S SHEET NEVER HIDES THE HERO (QA pass 14, 844x390: in a hunt the camera framed it 196 px right, behind the sheet): at 844x390
-//        and 667x375, in a hunt and in town, with Inventory open the hero's tile as the World draws it ends left of the sheet, and the hero moved no
-//        nearer it (camera.js keep-only cover, hud-room.js sheetKeep)
+//        and 667x375, in a hunt with Inventory open the hero's tile as the World draws it ends left of the sheet, and the hero moved no nearer it
+//        (camera.js keep-only cover, hud-room.js sheetKeep); in town the sheet moves nothing (Tyler 2026-12-25, window-camera.mjs WC-15)
 //   HR-21 CHAT ALWAYS SHOWS LINES (new-player playthrough 2026-12-18: in a hunt at 1280x720 the messages had 0 px and Send was cut): 72 px of messages and the
 //        whole of Send in a hunt, in a hunt of 4 and in town, at 1280x720, 1366x657, 1536x730, 1920x1080 and 844x390, never over the bar
 //   HR-13 THE CARD'S ONE PRESS IN VIEW ON A PHONE (v0.2.141 visual gate: Open Training lay under the sticky OK; Tyler 2026-12-07: one press): at
@@ -421,7 +421,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       }
     }
 
-    if (run('HR-20')) { // HR-20 a phone's sheet never hides the hero
+    if (run('HR-20')) { // HR-20 a phone's sheet never hides a hunting hero, and never moves the town
       for (const [w, h] of [[844, 390], [667, 375]]) for (const where of ['hunt', 'town']) {
         const at = w + 'x' + h + ' ' + where;
         const { ctx, page } = await open(where === 'hunt' ? (env) => { env.client_state = Object.assign({}, env.client_state, { tips: { on: false, at: 1 }, hudLayout: { phone: { party: { folded: false } } } }); } /* the Party panel as a player left it open: it starts folded (PH-29). Tips off: a lesson's card folds under the sheet, and its own room is HR-11's and PH-10's, not the sheet's */ : (env) => { env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null }); env.atHearth = true; }, { width: w, height: h });
@@ -432,8 +432,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.click('[data-hs-open="inventory"]');
         const now = await hero();
         if (now.left === null || now.left < w / 3) fails.push('HR-20 CONTROL ' + at + ': no sheet on the right (' + now.left + ')');
-        else if (now.x + 32 > now.left) fails.push('HR-20 ' + at + ': the sheet starts at ' + now.left + ', on the hero drawn at ' + now.x);
-        if (now.x > was.x + 1) fails.push('HR-20 ' + at + ': opening the sheet moved the hero toward it, from ' + was.x + ' to ' + now.x);
+        else if (where === 'hunt' && now.x + 32 > now.left) fails.push('HR-20 ' + at + ': the sheet starts at ' + now.left + ', on the hero drawn at ' + now.x);
+        if (where === 'town' ? now.x !== was.x : now.x > was.x + 1) fails.push('HR-20 ' + at + ': opening the sheet moved the hero' + (where === 'town' ? '' : ' toward it') + ', from ' + was.x + ' to ' + now.x);
         await ctx.close();
       }
     }
@@ -1101,7 +1101,7 @@ async function main() {
   if (shard.line) console.log(shard.line);
   const MINE = scopedMutants('tests/hud-reachable.mjs', shard.list, { tag: shard.tag });
   if (!MINE.length) process.exit(0);
-  const clean = await cleanControl(() => checks(null, null));
+  const clean = await cleanControl(() => checks(null, null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   const counts = { caught: 0, harness: 0, escaped: 0 };

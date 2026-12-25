@@ -177,5 +177,6 @@ export const BENCH_TEXT = Object.freeze({
   kit_full: 'Stocked',
   kit_order: 'Set Order',
   kit_view: 'View Job',
+  kit_for: 'Replaces {name}',
   kit_none: 'No supplies used in the last 7 days.',
 });

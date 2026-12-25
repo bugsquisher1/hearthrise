@@ -28,7 +28,7 @@
 import '../../data/text/late/ironhud.js';
 import { heroTitle } from '../hero-title.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { METRICS, MAX_CONDITIONS, offeredMetrics } from '../../data/condition-metrics.js';
+import { METRICS, MAX_CONDITIONS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
 import { vitalsOf } from '../../session/party-sections.js';
 import { biggestBlowOn } from '../../core/hunt/pull-cycle.js';
@@ -42,6 +42,7 @@ import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
 import { whyFacts, slotWhy, setupNote } from '../slot-waits.js';
+import { rangeFor, subjectsFor, testsFor } from '../action-tests.js';
 import { glyphSvg } from '../launcher.js';
 import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLine, pickHint } from '../action-table.js';
 import { carryFor, carryWords, askCarry } from '../carry-in.js';
@@ -76,7 +77,7 @@ function condHtml(i) {
   const b = (x, label, body) => '<button type="button" class="hh-seg ca-step" data-hs-act="cfg" data-x="' + x + '" data-i="' + i + '" aria-label="' + label + '">' + body + '</button>';
   const whose = (cls) => '<select class="ca-token ' + cls + '" data-hs-act="cfg-f" data-f="subject" data-i="' + i + '" aria-label="' + t('hunting.whose') + '"></select>';
   return '<li class="ca-cond" data-cond="' + i + '"><span class="ca-glue">' + (i ? t('hunting.and_word') : t('hunting.when_word')) + '</span> '
-    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '">' + options(offeredMetrics().map((m) => [m.id, m.say])) + '</select>'
+    + '<select class="ca-token" data-hs-act="cfg-f" data-f="metric" data-i="' + i + '" aria-label="' + t('hunting.test', { i: i + 1 }) + '"></select>'
     + whose('ca-whose')
     + '<select class="ca-token" data-hs-act="cfg-f" data-f="op" data-i="' + i + '" aria-label="' + t('hunting.comparison') + '"></select>'
     + '<span class="ca-num">' + b('dec', t('hunting.lower'), '−')
@@ -135,16 +136,18 @@ function fill(sel, pairs) {
   attr(sel, 'data-for', key);
 }
 
-function patchCond(row, c, i, s, doc, disc) {
+function patchCond(row, c, i, s, doc, disc, a) {
   cls(row, 'is-on', !!c);
   cls(row, 'is-error', !!s.error && s.error.condition === i);
   if (!c) return;
   const m = METRIC.get(c.metric) || METRICS[0];
-  prop(row.querySelector('[data-f="metric"]'), 'value', m.id);
+  const test = row.querySelector('[data-f="metric"]'), range = rangeFor(m, a);
+  fill(test, testsFor(a, m.id).map((x) => [x.id, x.say]));
+  prop(test, 'value', m.id);
   /* whose: before the comparison ("the HP of [the lowest ally]"), or after the number as its unit ("2 heroes under [half health]") */
   for (const [sel, here] of [['.ca-whose', !!m.subject && !m.subjectAfter], ['.ca-whose-after', !!m.subject && !!m.subjectAfter]]) {
     const subj = row.querySelector(sel);
-    fill(subj, here ? Object.entries(m.subject) : []);
+    fill(subj, here ? subjectsFor(m, a, c.subject || Object.keys(m.subject)[0]).map((k) => [k, m.subject[k]]) : []);
     cls(subj, 'is-on', here);
     if (here) prop(subj, 'value', c.subject || Object.keys(m.subject)[0]);
   }
@@ -156,10 +159,10 @@ function patchCond(row, c, i, s, doc, disc) {
   const numeric = m.value === 'pct' || m.value === 'count';
   cls(row.querySelector('.ca-num'), 'is-on', numeric);
   const num = row.querySelector('[data-f="value"]');
-  if (m.range) { attr(num, 'min', m.range[0]); attr(num, 'max', m.range[1]); }
+  if (range) { attr(num, 'min', range[0]); attr(num, 'max', range[1]); }
   if (numeric && doc.activeElement !== num) prop(num, 'value', String(c.value));
   /* a step that has nowhere to go is off (screen check 2026-12-19: Lower answered a press at the lowest value and nothing changed) */
-  if (m.range) { prop(row.querySelector('[data-x="dec"]'), 'disabled', Number(c.value) <= m.range[0]); prop(row.querySelector('[data-x="inc"]'), 'disabled', Number(c.value) >= m.range[1]); }
+  if (range) { prop(row.querySelector('[data-x="dec"]'), 'disabled', Number(c.value) <= range[0]); prop(row.querySelector('[data-x="inc"]'), 'disabled', Number(c.value) >= range[1]); }
   /* the unit, from the registry: a percent's % inside the number box, a count's noun after it */
   text(row.querySelector('.ca-num .ca-unit'), m.value === 'pct' ? unitWords(m, c.value) : '');
   const noun = countNoun(m, c.value);
@@ -167,7 +170,7 @@ function patchCond(row, c, i, s, doc, disc) {
   prop(row.querySelector('.ca-noun'), 'hidden', !noun);
   /* A NAMED VALUE (condition-metrics.js VALUE_IDS): an effect, or a move ("my last move is [Rend]"), from its kind's ids */
   const eff = row.querySelector('[data-f="effect"]');
-  const ids = valueIds(m, disc, c.value);
+  const ids = valueIds(m, disc, c.value, a);
   fill(eff, ids ? ids.map((id) => [id, valueName(m, id)]) : []);
   attr(eff, 'aria-label', m.value === 'move' ? t('hunting.move') : t('hunting.effect'));
   cls(eff, 'is-on', !!ids);
@@ -269,7 +272,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   text(root.querySelector('.ca-item'), say.item);
   text(root.querySelector('.ca-note'), say.note ? (say.stop ? '. ' : ' ') + say.note : '');
   text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length && d.action.type !== 'attack_with_item' ? ' ' + t('hunting.whenever_it_is_ready') : '');
-  root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc, set && set.discipline));
+  root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc, set && set.discipline, d.action));
   text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs), set.arm));
   /* The heal warning: the hero's hunt (running, else the last one), its biggest blow for any party size (2026-11-08), the server's max HP. */
   const h = huntOf(cs), p = partyOf(cs);
@@ -353,11 +356,12 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
 };
 
 /* A numeric value nudged by − / + (5 on a percent, 1 on a count), kept inside its range. */
-function nudge(c, by) {
+function nudge(c, by, a) {
   const m = METRIC.get(c.metric);
   if (!m || !m.range) return;
   const step = m.value === 'pct' ? 5 : 1;
-  c.value = Math.max(m.range[0], Math.min(m.range[1], (Number(c.value) || 0) + by * step));
+  const [lo, hi] = rangeFor(m, a);
+  c.value = Math.max(lo, Math.min(hi, (Number(c.value) || 0) + by * step));
 }
 
 const EVENTS = Object.freeze(['mouseover', 'focusin']), IRON_EVENTS = Object.freeze([...EVENTS, 'mouseout', 'focusout', 'pointerdown']);
@@ -415,7 +419,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
     else if (x === 'store') d.action = runesEdit(d, hit, (editSet(cs) || {}).store) || d.action;
     else if (x === 'add' && d.conditions.length < MAX_CONDITIONS) d.conditions.push(blankCondition());
     else if (x === 'drop' && c) d.conditions.splice(Number(hit.getAttribute('data-i')), 1);
-    else if ((x === 'inc' || x === 'dec') && c) nudge(c, x === 'inc' ? 1 : -1);
+    else if ((x === 'inc' || x === 'dec') && c) nudge(c, x === 'inc' ? 1 : -1, d.action);
     else if (x === 'up' || x === 'down') { moveSlot(cs, s.open, x === 'up' ? -1 : 1, repaint); return; }
     else if (x === 'carry') {
       const row = (carryFor(cs, d.action) || []).find((r) => r.id === hit.getAttribute('data-item'));
@@ -434,7 +438,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
   if (action !== 'cfg-f' || ev.type !== 'change') return;
   const f = hit.getAttribute('data-f');
   if (f === 'rn-own' || f === 'rn-tick' || f === 'rn-empty') { d.action = runesEdit(d, hit, (editSet(cs) || {}).store) || d.action; keepInHost(cs); repaint(); return; }
-  if (c && f === 'metric') { const n = conditionFor(hit.value, (editSet(cs) || {}).discipline); if (n) d.conditions[Number(hit.getAttribute('data-i'))] = n; }
+  if (c && f === 'metric') { const n = conditionFor(hit.value, (editSet(cs) || {}).discipline, d.action); if (n) d.conditions[Number(hit.getAttribute('data-i'))] = n; }
   else if (c && f === 'op') c.op = hit.value;
   else if (c && f === 'subject') c.subject = hit.value;
   else if (c && f === 'value') c.value = Math.round(Number(hit.value)) || 0;

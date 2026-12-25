@@ -255,8 +255,10 @@ function floorTimeRun(M) {
    ties: over 112 climbs the tank is the lowest on 28% and 43% of floors 41-50 and 91-100 on v0.3.20 (bow 23% and 44%), 31% and 47% with Bellstone
    Cut's bodies in the rooms of floors 24-35 (bow 24% and 39%), so blocks of 8 climbs read red 2 of 14 times before the Cut and 7 of 14 after, with
    the curve unmoved (typical top 108 and 108). A Tower whose six bands are all the Line reads the tank on 62% to 75% of every band's floors (32
-   climbs), and the old verdict passed it 1 block in 4. `lead` sits between, permille; the all-Line Tower is a mutant below. */
-const CURVE = Object.freeze({ levels: Object.freeze([30, 74, 110]), party: Object.freeze(['tank', 'bow', 'mage', 'healer']), seeds: 8, minutes: 70, over: 45, lead: 450 });
+   climbs), and the old verdict passed it 1 block in 4. `lead` sits between, permille; the all-Line Tower is a mutant below.
+   450 to 520 (2026-12-25, critical hits rolled): over 40 climbs the tank is the lowest on 41% of floors 41-50 before the roll and 43% after, so
+   a block of 8 read 38% before and 48% after by its dice alone. 520 stands clear of both and 10 points under the all-Line Tower's best band. */
+const CURVE = Object.freeze({ levels: Object.freeze([30, 74, 110]), party: Object.freeze(['tank', 'bow', 'mage', 'healer']), seeds: 8, minutes: 70, over: 45, lead: 520 });
 async function curveArm(_db, M) {
   const bad = [];
   const every = M.TD.TOWER_RULES.landingEvery;

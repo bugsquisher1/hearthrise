@@ -167,13 +167,15 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'a blow at a monster is multiplied by the same ratio, the same as less health to take']],
   'danger.power-gear-below': [['-tier.dmg', 'under the ground\'s base a gear step counts weightGearBelowPm: a smaller cut on a blow at the hero (danger.js gearSteps)'],
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
+  'danger.power-gear-again': [['-tier.dmg', 'a gear step counts once more against the ground\'s own kit, on a blow at the hero (amount.js gearAgainSteps)'],
+    ['-tier.hp', 'and on the hero\'s own blow, the same as less health to take']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */
   /* the amount pipeline (lane/stage3-pipeline, src/core/hunt/amount.js): on the scale a monster's blow lands its row's x pressurePm, and armor and ward are steps on the hero's two defense ratings */
   'amount.ammo-steps': [['-tier.hp', 'the ammo a hero carries adds its steps to every blow at a monster (amount.js ammoSteps): the same as less health to take']],
   'amount.pressure': [['+tier.dmg', 'on the scale every monster blow is its row blow x pressurePm / 1000 before the step contest (amount.js blowAmount)']],
   'amount.defense-split': [['-tier.dmg', 'a heavy piece adds armorSteps (shieldArmorSteps beside a shield) to the armor rating: a smaller blow at its wearer from a plain blow (amount.js defenseGearPm)']],
-  'amount.cut-steps': [['-tier.dmg', 'a Reinforced piece adds its steps to both defense ratings: a smaller blow at its wearer (amount.js defenseGearPm)'],
-    ['-tier.hp', 'and a Heavy weapon adds them to the blow it lands, the same as less health to take (danger.js gearPartPm)']],
+  'amount.cut-steps': [['-tier.dmg', 'a Reinforced piece adds its steps to both defense ratings: a smaller blow at its wearer (amount.js defenseGearPm)']],
+  'amount.strength-steps': [['-tier.hp', 'Strength over the usual of the worn pieces adds steps to the blow, the same as less health to take (strength-part.js strengthPartPm)']],
   'danger.loot-step': [['+pull.rows', 'deeper than the reference a kill rolls its own table at dropPm over 1000 (danger.js dangerDial dropPm, drops.js effectiveDropChance): more rows of the pull drop']],
   'danger.power-skill': [['-tier.dmg', 'on the scale a skill over its career line divides a blow at the hero by (1 + powerStep)^steps of the skill part (danger.js skillSteps)'],
     ['-tier.hp', 'and multiplies the hero\'s blow at a monster by the same ratio, the same as less health to take']],
@@ -260,6 +262,7 @@ export const LEVER_MOVES = Object.freeze({
   'temper.steps': [['+gear.special', 'each seated rank is +1 item Level on its slot inside the gear part (danger.js gearPartPm)'], ['+sink.temper', 'ranks and re-seats are priced in hours of wage, burned']],
   'imbue.rules': [['+gear.special', 'an imbuement is 2 steps on its cell in the consumable slice (power-ledger.js), once the fight reads its condition'], ['+sink.other', 'the apply fee and the parts are burned']],
   'carry.price': [['+sink.other', 'parts and a fee in hours of wage a Trait step, burned (carry-over.js carryQuote)']],
+  'signature.upgrade': [['+sink.other', 'a fee in gold on the weapon used up, burned (signature-upgrade.js upgradeFee, carry-over.js carryFee)']],
   'reroll.price': [['+sink.other', 'a flat price by the piece\'s item Level and the Trait\'s rank, burned (group-sinks.js rerollFee)']],
   /* (lane/hunt-drops-3) the ground caches: one about every everyHours a hero, opened in town for a fee, one of its offers kept */
   'cache.price': [['+sink.other', 'opening a cache burns feeHoursPm of the ground\'s wage (ground-caches.js CACHE, priced by the server from 1437)'],

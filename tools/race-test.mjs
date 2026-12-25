@@ -128,7 +128,7 @@
 
 import fs from 'node:fs';
 import http from 'node:http';
-import readline from 'node:readline';
+import { liveLogin } from './lib/live-login.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -193,24 +193,6 @@ function readProjectConfig() {
   const url = (boot.match(/https:\/\/[a-z0-9]+\.supabase\.co/) || [])[0];
   const key = (boot.match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0];
   return { url, key };
-}
-
-function ask(question, { hidden = false } = {}) {
-  return new Promise((resolve) => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    if (hidden) {
-      const onData = (char) => {
-        if (['\n', '\r', ''].includes(char.toString('utf8'))) process.stdin.removeListener('data', onData);
-        else process.stdout.write(`\x1b[2K\x1b[200D${question}${'*'.repeat(rl.line.length)}`);
-      };
-      process.stdin.on('data', onData);
-    }
-    rl.question(question, (answer) => {
-      rl.close();
-      if (hidden) process.stdout.write('\n');
-      resolve(answer.trim());
-    });
-  });
 }
 
 /* ── THE RATE ACCOUNTANT ────────────────────────────────────────────────────
@@ -1027,34 +1009,16 @@ async function main(a) {
     console.log(`   (could not pack the repo for comparison: ${String(e?.message || e).slice(0, 120)})`);
   }
 
-  /* FAIL FAST WITHOUT A TERMINAL. The password is read from stdin by design
-     (never argv, never an env var), which means a piped or closed stdin leaves
-     the hidden-input readline waiting for a keypress that can never arrive —
-     the process then hangs with no output at all. A silent hang is the worst
-     diagnostic this tool could produce, so it is named instead. */
-  if (!process.stdin.isTTY) {
-    console.log('\n   STDIN IS NOT A TERMINAL, so the password cannot be prompted for.');
-    console.log('   Run this from an interactive shell. The password is read from stdin on purpose:');
-    console.log('   argv is visible in the process table and an env var leaks into child processes.');
+  /* The kept login, or a password typed in a terminal (never argv, never an env var). With neither it says so at once: a piped stdin
+     would leave a hidden prompt waiting for a keypress that can never come. */
+  const auth = await liveLogin({ url: ctx.base, key: ctx.key });
+  if (auth.error) {
+    console.log('\nSIGN-IN FAILED — ' + auth.error);
+    console.log('   Nothing was raced and nothing was written.');
     return 4;
   }
-  const email = await ask('\n   throwaway account email: ');
-  const password = await ask('   password (hidden)      : ', { hidden: true });
-  if (!email || !password) {
-    console.log('\n   No credentials entered — nothing was raced and nothing was written.');
-    return 4;
-  }
-  const auth = await fetch(`${ctx.base}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { apikey: ctx.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  }).then((r) => r.json()).catch((e) => ({ error: String(e) }));
-  if (!auth?.access_token) {
-    console.log('\nSIGN-IN FAILED —', JSON.stringify(auth).slice(0, 300));
-    return 4;
-  }
-  ctx.jwt = auth.access_token;
-  console.log(`\n   signed in — user ${auth.user.id}`);
+  ctx.jwt = auth.token;
+  console.log(`\n   signed in — user ${auth.userId}`);
   console.log('   ONE sign-in for the whole run; every child gets this token over its stdin, never argv.');
 
   // character present?

@@ -206,8 +206,8 @@ export const DEATH_FX = row({
     'Extra Dimensional': 'fx_death_wisp' }),
 });
 
-/* A BLOW'S WEIGHT (ART_DIRECTION §11): a blow that took at least `heavyShare` of its target's max HP prints as the crit
-   does (gold, `scale` times a hit's size, a `popMs` pop to `pop` and back). The engine names no crit; the share is the tell. */
+/* A BLOW'S WEIGHT (ART_DIRECTION §11): a hero's critical hit prints gold, `scale` times a hit's size, with a `popMs` pop to `pop` and back; so
+   does, in its own red, a blow that took a hero at least `heavyShare` of its max HP (combat-juice.js weightOf). */
 export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });
 
 /* THE SCREEN'S KICK (lane/visual-alive-1211, Tyler's visual program item 3, impact): a heavy blow (HIT_WEIGHT) on the viewed

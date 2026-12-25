@@ -87,10 +87,11 @@ export function slideBar(doc, hud, gap) {
   const v = (by || 0) + 'px';
   if (bar.style.getPropertyValue('--ht-dx') !== v) bar.style.setProperty('--ht-dx', v);
   bar.classList.toggle('is-tight', by === null);
-  /* ...and the ground's name plate over it, in every hunt: at 1440x900 beside the Hunt Analyzer, Tasks lay over its right end (playtest 2026-12-24) */
+  /* ...and the ground's name plate over it, in every hunt: at 1440x900 beside the Hunt Analyzer, Tasks lay over its right end (playtest 2026-12-24); measured where it
+     stands, since a long name starts at the slat's left (iron-hud.css is-long; slid twice, it lay on Party Settings, play session 2026-12-25) */
   const plate = /** @type {HTMLElement|null} */ (bar.querySelector('.ht-ground'));
   if (!plate || !plate.offsetWidth) return;
-  const off = (barSlide({ left: at.left + (at.width - plate.offsetWidth) / 2, width: plate.offsetWidth }, box(cornersOf(doc)[0]), box(hud.querySelector('[data-hs-widget="party"]')), gap) || 0) + 'px';
+  const off = (barSlide({ left: at.left + plate.offsetLeft, width: plate.offsetWidth }, box(cornersOf(doc)[0]), box(hud.querySelector('[data-hs-widget="party"]')), gap) || 0) + 'px';
   if (bar.style.getPropertyValue('--ht-px') !== off) bar.style.setProperty('--ht-px', off);
 }
 

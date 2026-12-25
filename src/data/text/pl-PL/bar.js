@@ -234,6 +234,7 @@ export const BAR = {
   cond_who_self: 'ty',
   cond_i_have: 'masz',
   cond_i_lack: 'nie masz efektu',
+  cond_n_enemies_in_range: '{count} [potwora|potwory|potworów] w zasięgu',
   cond_n_enemies_in_aoe: '{count} [potwora|potwory|potworów]',
   cond_n_allies_below: '{count} [bohatera|bohaterów|bohaterów] poniżej {who}',
   cond_n_enemy_casting: '{count} [potwora rzucającego|potwory rzucające|potworów rzucających] zaklęcie na {who}',

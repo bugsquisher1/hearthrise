@@ -326,6 +326,8 @@ cases['shop-outfits-defense'] = async (M) => {
   for (const g of Object.values(M.grounds.HUNT_GROUNDS)) for (const p of g.pockets) for (const s of p.spawns) {
     for (const d of (M.MONSTERS[s.monster] || {}).drops || []) if (ITEMS[d.id] && ITEMS[d.id].slot === 'weapon' && regular(d)) dropsPlain.add(d.id);
   }
+  /* the shield and the spellbook of the same rung (2026-12-25): the first weapons' two grounds drop them beside the weapons (base-drops.js) */
+  for (const id of (await imp('src/data/base-drops.js')).FIRST_WEAPON_IDS) if (ITEMS[id].slot === 'shield') dropsPlain.add(id);
   for (const o of gear.filter((x) => SHOP_ARMORY.items.includes(x.item))) {
     /* THE BANDED STEP (src/data/banded-weapons.js, playtest loop 2026-12-20) drops nowhere: Levels 20 to 29 have no plain piece of their own. The drop still
        wins: the family's (or the weight and slot's) next plain piece a walked ground drops is the better one, by item Level */

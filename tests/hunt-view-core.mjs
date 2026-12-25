@@ -132,6 +132,22 @@ async function rules(M) {
     const ms = M.RM.REAP_LOOK.slideMs, p = (k) => tl.positionAt(2, 50000 + ms * k);
     const [q, h, end] = [p(0.25), p(0.5), p(1)];
     ok('TL-17', q && h && end && q.x > 0 && q.x < 1.2 && Math.abs(h.x - 2.5) < 0.1 && end.x === 5 && !end.moving && h.fade === undefined, 'a pull must be a quick eased slide, got ' + JSON.stringify([q, h, end]));
+    /* CAUGHT MID-STEP, AND WALKING ON BEFORE IT HAS LANDED (Tyler 2026-12-25, "a bit janky at times"): no frame jumps, on any refresh rate */
+    for (const [why, rows] of [['caught halfway through a step', [[0, 0, 9000, 300], [1, 0, 9850, 300], [5, 0, 10000, ms, true]]],
+      ['walking on 0.1 s after it is caught', [[0, 0, 9000, 300], [4, 0, 10000, ms, true], [5, 0, 10100, 300], [6, 0, 10400, 300]]]]) {
+      for (const fps of [30, 60, 144]) {
+        const live = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
+        live.ingest({ serverNowMs: 10000, track: rows.map(([x, y, atMs, dur, pull]) => ({ u: 1, x, y, atMs, dur, pull })) }, 50000);
+        let most = 0, was = null;
+        for (let t = 49800; t <= 50800; t += 1000 / fps) { const at = live.positionAt(1, t); if (was) most = Math.max(most, Math.hypot(at.x - was.x, at.y - was.y)); was = at; }
+        /* five tiles over the slide, at the eased middle's 1.5 x its mean pace, and a walk's own pace on top */
+        const cap = (5 * 1.5 / ms + 1 / 300) * (1000 / fps);
+        ok('TL-17', most <= cap && was.x === rows[rows.length - 1][0], `${why}, ${fps} fps: a frame moved it ${most.toFixed(2)} tiles (want ${cap.toFixed(2)} at most), and it stands at ${was.x}`);
+      }
+    }
+    const near = [{ u: 1, x: 1, y: 0, atMs: 500 }];
+    M.P.markPulls(near, [{ ...cast(500), t: 2 }], new Map([[1, { x: 0, y: 0 }], [2, { x: 2, y: 0 }]]));
+    ok('TL-17', near[0].pull === true, 'a hook of one tile is a slide too, got ' + JSON.stringify(near));
     const kinds = (ev) => M.FX.reapFx({ atMs: 1, u: 1, t: 2, ...ev }, 0).map((e) => (e.sweep ? 'sweep' : 'chain')).join();
     ok('TL-17', kinds({ type: 'dmg', ability: 'reap' }) === 'chain' && kinds({ type: 'cast', ability: 'full_circle' }) === 'sweep' && kinds({ type: 'dmg', ability: 'long_cut' }) === '' && kinds({ type: 'cast', ability: 'reap' }) === '', 'the chain is the hook\'s, the sweep the circle\'s');
     const away = (list) => Math.max(...list.map((c) => c.x)), L = M.RM.REAP_LOOK;
@@ -512,6 +528,17 @@ async function rules(M) {
     cs.liveLink.engine.gainsSince = (at) => M.HL.hudGainsSince(led, at);
     ok('HUD-2', M.HP.partyNow(cs, pw) === pw, 'a ledger with no party record moved the party\'s figures');
     ok('HUD-2', a.lootValue === held.lootValue && a.balance === held.balance + 2, 'between saves the loot reads ' + JSON.stringify([a.lootValue, a.balance]) + ' over a list of ' + held.lootValue + ', want the save\'s ' + JSON.stringify([held.lootValue, held.balance + 2]));
+    /* A RUNNING CLIMB (2960-climb-gold-live.sql): what its first floors paid is in the gold, the profit and their rates, never in the card's own coins */
+    {
+      const v = { ...held, climbGold: 10400, climbGoldH: 20800, perHour: { ...held.perHour, goldAndLoot: 100, balance: 40 } };
+      for (const [what, x] of [['hero', M.HP.heroNow(cs, v)], ['mate', M.HP.mateNow(cs, v)], ['party', M.HP.partyNow(cs, v)]]) {
+        const rose = what === 'party' ? 0 : 2;
+        ok('HUD-2', x.gold === held.gold + rose + 10400 && x.balance === held.balance + rose + 10400 && x.perHour.goldAndLoot === 20900 && x.perHour.balance === 20840, 'the ' + what + ' of a climb paid 10,400 reads ' + JSON.stringify([x.gold, x.balance, x.perHour]) + ' over ' + held.gold);
+      }
+      const sent = clone(body); Object.assign(sent.hunt_analyzer.hero, { first_gold: 10400, first_gold_h: null });
+      const read = M.H.analyzerFrom(cs, sent.hunt_analyzer).hero;
+      ok('HUD-2', read.climbGold === 10400 && read.climbGoldH === null && read.gold === held.gold && held.climbGold === null, 'the server\'s climb gold is read as ' + JSON.stringify([read.climbGold, read.climbGoldH, read.gold]));
+    }
     /* THE PREDICTION RAN AHEAD: the save at the last swing credits 20 where it showed 70: the HUD falls to the save, nothing kept */
     saved(T + 4000, 5420, 165);
     await cs.load();
@@ -529,8 +556,8 @@ async function rules(M) {
       }
     };
     walk(join(M.base, 'src'));
-    /* iron-bar, iron-feed and iron-tasks (the held task's count, the hunt bar's under ?ui=iron) are the new HUD's halves of the same */
-    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js', 'src/shell/windows/report-live.js'];   // report-live: the Hunt Report's totals while the hunt runs, the analyzer's own (H32)
+    /* iron-analyzer (the party's XP per hour), iron-bar, iron-feed and iron-tasks (the held task's count, the hunt bar's under ?ui=iron) are the new HUD's halves of the same */
+    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-analyzer.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js', 'src/shell/windows/report-live.js'];   // report-live: the Hunt Report's totals while the hunt runs, the analyzer's own (H32)
     ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the HUD widgets may)');
     /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
     const readers = [];
@@ -608,9 +635,13 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['a running climb\'s gold is not in the hero\'s (HUD-2)', 'src/shell/hud-predict.js', 'h = climbed(hero && f ? f.gained(hero) : hero);', 'h = hero && f ? f.gained(hero) : hero;'],
   ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],
   ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
-  ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = cur.pull ? k * k * (3 - 2 * k) : k;', 'f = k;'],
+  ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = k * k * (3 - 2 * k);', 'f = k;'],
+  ['a pull starts from the tile, not from where the unit is drawn (TL-17)', 'src/hunt-view/timeline.js', 'from = placeAt(a, s.atMs, j - 1)', 'from = a[j - 1]'],
+  ['the next step cuts a pull short (TL-17)', 'src/hunt-view/timeline.js', 'let j = i;', 'let j = a[i].pull ? i : 0;'],
+  ['a hook of one tile is walked (TL-17)', 'src/hunt-view/pulls.js', 'off(was, foe) > 1 && off(s, foe) <= 1', 'false'],
   ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
   ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
   ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],
@@ -634,7 +665,7 @@ const MUTANTS = [
   ['gold counts unsold loot at its shop price (SEC-1, Brannoc 10-22)', 'src/session/hunt-sections.js', 'gold: num(v.coins),', 'gold: num(v.gold),'],
   ['the hunt bag reads what was loaded, not what is left (SEC-4)', 'src/session/hunt-sections.js', 'int(l.left) !== null && l.left > 0 ? { id: l.item, qty: l.left }', 'int(l.loaded) !== null && l.loaded > 0 ? { id: l.item, qty: l.loaded }'],
   ['a training row reads Level XP', 'src/session/hunt-sections.js', "Object.entries(m).filter(([k]) => k !== 'level')", 'Object.entries(m)'],
-  ['the session clock runs from each answer (SEC-3, live v0.2.23)', 'src/session/hunt-clock.js', 'return a.sessionMs + Math.max(0, serverNowMs - a.settledMs);', 'return a.sessionMs;'],
+  ['the session clock runs from each answer (SEC-3, live v0.2.23)', 'src/session/hunt-clock.js', 'return ms + Math.max(0, serverNowMs - a.settledMs);', 'return a.sessionMs;'],
   ['a role read off the outfit', 'src/session/hunt-sections.js', 'role: roleForWeapon(str(m.weapon), str(m.role_pick)),', "role: roleForWeapon(str(m.weapon) || (m.outfit ? 'shield' : null), str(m.role_pick)),"],
   ['the bleed badge defaults on for monsters', 'src/data/combat-text.js', "label: 'Bleed stack count', on: on(false, true)", "label: 'Bleed stack count', on: on(true, true)"],
   ['a forged toggle passes', 'src/session/residue.js', "for (const k of ['regular', 'boss']) if (typeof r[k] === 'boolean') e[k] = r[k];", 'Object.assign(e, r);'],
@@ -654,7 +685,7 @@ const MUTANTS = [
   ['the XP ring fills a Level the save has not', 'src/hunt-view/hud-ledger.js', 'Math.min(0.999, (v.into + f.levelXp) / v.need)', '(v.into + f.levelXp) / v.need'],
   ['an intent reads the prediction', 'src/session/carry-intents.js', '// Refused settle_first', "import { huntGains } from '../shell/hud-predict.js';\n// Refused settle_first"],
   ['an intent reads the mana the screen plays (HUD-3)', 'src/session/carry-intents.js', '// Refused settle_first', "import { liveHeroOf } from './hunt-sections.js';\n// Refused settle_first"],
-  ['the Party press stands on the last save (HUD-2)', 'src/shell/hud-predict.js', 'return party && g?.crew ?', 'return party && g?.nobody ?'],
+  ['the Party press stands on the last save (HUD-2)', 'src/shell/hud-predict.js', 'climbed(party && g?.crew ?', 'climbed(party && g?.nobody ?'],
   ['the party\'s record is the viewer\'s alone (HUD-4)', 'src/hunt-view/hud-ledger.js', 'for (const x of s.sides) {', 'for (const x of s.sides.filter((y) => y.mi && y.mi.self)) {'],
   ['the party\'s XP is one hero\'s share (HUD-4)', 'src/hunt-view/hud-ledger.js', 'else mates += ev.amount;', 'else mates += 0;'],
   ['the party\'s XP forgets the kills before (HUD-4)', 'src/hunt-view/hud-ledger.js', 'const mates = last.crew ? last.crew.lx - last.lx : 0;', 'const mates = 0;'],

@@ -48,7 +48,7 @@ import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskH
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { canReplay, replayEnter, startReplay } from '../coach-replay.js';
-import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, diedOnPick, adviceTag, tagOf, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, pickOf, recommendation, openingPick, diedOnPick, adviceTag, tagOf, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hunt-detail.js';
@@ -77,7 +77,8 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
-import { scratchSlot, leadCtx, coachedTab } from './hunt-scratch.js';
+import { withPays } from './ground-pays.js';
+import { scratchSlot, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
@@ -276,7 +277,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
@@ -294,7 +295,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
   cls(nowEl, 'is-hint', !now && !rejoin);
   /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
-  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? (rec.fresh || rec.row).hunt : null);
+  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? (rec.fresh || pickOf(rec)).hunt : null);
   /* WHAT STAYS OUT OF THE FOLD: the advice and the gear step, the ground the window opened on, the plan's, where the hero or its party is or was,
      every ground it holds a record on, and a held tally's. A line pressed here never moves: the pick alone is no reason, it only stays shown */
   const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
@@ -302,10 +303,10 @@ renderHunts.patch = function patchHunts(body, shown) {
   if (iron) {
     IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead: trains ? '' : rejoin && !rejoinOff(rejoin) ? t('hunts.party_at', { ground: huntName(rejoin) }) : lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt });
   } else {
-    const { near, far } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
+    const { near, far } = foldRows(list, level, kept, new Set([rec.row && pickOf(rec).hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
     rows(root.querySelector('.hw-hunt-list'), [...near, ...(far.length ? [FOLD, ...far] : [])], {
       key: (r) => r.hunt,
-      build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
+      build: (r) => r === FOLD ? element(ctx.doc, '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>') : withPays(element(ctx.doc, lineHtml(r, ctx.glyphs)), r.hunt),
       patch: (li, r) => {
         if (r === FOLD) { const b = li.firstElementChild; text(b, foldWords(far, !shut)); attr(b, 'aria-expanded', String(!shut)); return; }
         prop(li, 'hidden', r.hunt !== sc.pick && shut && far.includes(r));
@@ -320,10 +321,10 @@ renderHunts.patch = function patchHunts(body, shown) {
         text(band, fit ? fit.words : '');
         attr(band, 'data-tone', fit ? fit.tone : null);
         prop(band.previousElementSibling, 'hidden', !fit || !fit.words);
-        const tag = tagOf(adviceTag(r, rec, step), r.hunt), best = bestLine(bests, r.hunt);
-        text(li.querySelector('.hw-hunt-fits'), tag.words); attr(li.querySelector('.hw-hunt-fits'), 'title', tag.tip);
+        const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt);
+        text(li.querySelector('.hw-hunt-fits'), tag);
         text(li.querySelector('.hw-hunt-bestline'), best);
-        prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag.words || !best);
+        prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);
         /* Tamsin's tallies held on this ground, the server's count ("Gray Wolves 112/200"). */
         patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(tally, r.hunt).map(tallyLine)));
         /* A live event on this ground or its boss, the server's (live-events-view.js rowLines): Open Halls frees its call out. */

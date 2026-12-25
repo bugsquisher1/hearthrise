@@ -6,6 +6,7 @@
 import { ITEMS } from '../data/items.js';
 import { plusLevelsOf } from '../core/gear-level.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
+import { statsOfRow } from '../core/gear-stats.js';
 import { t } from '../render/player-text.js';
 import { whole, MINUS } from '../render/format.js';
 import { uiIron } from '../render/ui-skin.js';
@@ -22,6 +23,18 @@ export const shownLevel = (il) => il || 1;
 /** The item Levels `id` adds over its tier, worn as the piece `piece` or plain: a rarity's, or a Tower's or Catacombs piece's own (src/core/gear-level.js). Every
     item Level the interface says is the tier and these, as the fight counts it. */
 export const plusOf = (id, piece = null) => plusLevelsOf(id, ITEMS[id], piece ? piece.rarity : null);
+
+/** The Defense of `id` as the fight counts it, worn as the piece `piece` or plain: an armor piece's at its item Level with what the rarity adds, by the one stat formula
+    (core/gear-stats.js), and one point over plain at least, as a Fine piece's. A Rare's card printed its plain base's, so it read as less armor than a Fine piece it beats (2026-12-25). Defense ALONE: a rarity
+    moves no hit chance, critical chance or Strength (core/member.js), and a shield's Defense is its miss chance, which it doesn't move either. */
+const MADE = new Map();
+export function defenseOf(id, piece = null) {
+  const it = ITEMS[id], own = it && Number.isFinite(it.defB) ? it.defB : 0, plus = it && it.armourClass ? plusOf(id, piece) : 0;
+  if (!plus) return own;
+  const key = id + '|' + plus;
+  if (!MADE.has(key)) MADE.set(key, Math.max(own + 1, /** @type {any} */ (statsOfRow({ ...it, statsAs: id, levelsUp: plus }, undefined, ITEMS) || {}).defB || 0));
+  return MADE.get(key);
+}
 
 /** A step in item Level as a swap says it, "+20". */
 export const levelStep = (n) => (n > 0 ? '+' : MINUS) + whole(Math.abs(n));

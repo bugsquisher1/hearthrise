@@ -119,6 +119,8 @@ export const HUD = {
   depth_open: 'Otwórz przewodnik po Głębi',
   fell_back_more: '{n}+',
   purse: 'Złoto',
+  sound_on: 'Dźwięk: włączony',
+  sound_off: 'Dźwięk: wyłączony',
   leaving: 'Opuszczanie…',
   leaving_now: 'Wychodzisz…',
   leaving_late: 'Wciąż trwa opuszczanie…',

@@ -20,6 +20,7 @@ import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { forgeOpen, freePiecesOf, moldsOf, pieceById, piecesOf } from '../../session/piece-sections.js';
+import { lockPieces } from '../../session/piece-intents.js';
 import { forgePiece, pickForged } from '../../session/hearth-forge.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { pieceName, standingWord, traitRules, traitWords } from '../piece-words.js';
@@ -45,7 +46,7 @@ function readOf(ctx, sc) {
 }
 const askKey = (s) => 'forge:' + s.mold.id + ':' + s.item.id + ':' + s.item.forgeFee;
 /* why the paid press is off, or '' */
-const offWhy = (s) => (s.out ? t('forge.forge') : !s.mold ? t('forge.pick_mold') : !isFull(s.mold) ? t('forge.not_full') : !s.item ? t('forge.pick_item') : purseShort(s.cs, s.item.forgeFee) ? needGoldWords(s.item.forgeFee) : '');
+const offWhy = (s) => (s.out ? t('forge.forge') : !s.mold ? t('forge.pick_mold') : !isFull(s.mold) ? t('forge.not_full') : !s.item ? t('forge.pick_item') : s.item.locked ? t('details.why_locked') : purseShort(s.cs, s.item.forgeFee) ? needGoldWords(s.item.forgeFee) : '');
 
 /* an item waiting for its Trait opens the window on the Forge */
 const onForge = (cs, sc) => sc.forge ?? (piecesOf(cs)?.pieces || []).some((p) => p.forge);
@@ -87,6 +88,8 @@ export function panHtml(ctx, sc) {
 export function pressHtml(ctx, sc) {
   const s = readOf(ctx, sc), said = sc.msg && sc.fSaid ? '<p class="hg-said" role="status" aria-live="polite">' + esc(sc.msg) + '</p>' : '';
   if (s.held) return said || (s.out ? '<p class="hg-said">' + esc(t('forge.forge')) + '</p>' : '');
+  /* a locked Rare is not forged: its press unlocks it (2950-rare-lock.sql) */
+  if (!s.out && s.mold && isFull(s.mold) && s.item && s.item.locked) return said + IK.row(t('details.why_locked'), pieceName(s.item)) + IK.btn(t('details.unlock'), { act: 'forge-unlock', off: sc.pending, cls: 'is-wide' });
   const why = offWhy(s), asking = !why && askStands(sc, askKey(s));
   return said + IK.btn(why || (sc.pending ? t('forge.forging') : t(asking ? 'forge.sure' : 'forge.press', { gold: gold(s.item.forgeFee) })), { act: 'forge-pay', primary: !why, off: !!why || sc.pending, cls: 'is-wide' });
 }
@@ -100,6 +103,7 @@ export function actForge(ctx, sc, action, el, repaint, lit) {
   else if (action === 'forge-skip') sc.fShow = true;
   else if (action === 'forge-mold') Object.assign(sc, { fMold: id, fDone: null, msg: '', fSaid: false });
   else if (action === 'forge-item') Object.assign(sc, { fMold: s.mold ? s.mold.id : null, fItem: id, fDone: null, msg: '', fSaid: false });
+  else if (action === 'forge-unlock' && s.item) { sc.fItem = s.item.id; sc.fMold = s.mold.id; send(() => lockPieces(ctx.account, s.cs, [s.item], false), t('satchel.unlocking'), () => ''); return true; }
   else if (action === 'forge-pay' && !s.held && !offWhy(s)) {
     const key = askKey(s), { mold, item } = s;
     if (!askStands(sc, key)) { armAsk(sc, key, t('forge.spends')); sc.fSaid = true; sc.fItem = item.id; sc.fMold = mold.id; }

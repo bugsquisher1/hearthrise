@@ -381,7 +381,7 @@ const cases = {
     if (M.GS.GEAR_STEPS.traitsLive !== true) return 'GEAR_STEPS.traitsLive is ' + M.GS.GEAR_STEPS.traitsLive + ': worn Traits play in v0.3.0 (1136-arm-traits.sql)';
     /* (lane/t1-traits-drop) the settle's projection hands it, the server's own read only (hr_hunt_instance_read `worn_traits`, null while
        the server's `trait_pieces` switch is off: 1071-trait-pieces.sql, tests/trait-pieces-db.mjs), so the edge file joins the engine's readers */
-    const allowed = new Set(['src/core/hunt/trait-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js']);
+    const allowed = new Set(['src/core/hunt/trait-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js', 'src/shell/hit-numbers.js']);
     const strip = (x) => x.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     const walk = (abs, rel, out) => {
       if (!existsSync(abs)) return out;
@@ -397,6 +397,11 @@ const cases = {
     /* the settle hands only the read's own field, never a list of its own making */
     const settle = files.find(([rel]) => rel === 'supabase/functions/hr-accrue/hunt-settle.js');
     if (settle && /\bwornTraits\b/.test(strip(settle[1])) && !/_wornTraits: Array\.isArray\(m\.worn_traits\) && m\.worn_traits\.length \? m\.worn_traits : null,/.test(settle[1])) return 'hunt-settle.js hands worn Traits that are not the server read\'s worn_traits';
+    /* Display only (Security, 2026-12-25): a throwaway hero for the Damage tab, the ability cards and the Inventory comparison, wearing the Traits of
+       the account's own pieces and its items' fixed ones. Never sent, saved or played. Its one line, exactly */
+    const shown = files.find(([rel]) => rel === 'src/shell/hit-numbers.js'), names = shown ? strip(shown[1]).split('\n').filter((l) => /\bwornTraits\b/.test(l)).map((l) => l.trim()) : [];
+    if (!shown) return 'CONTROL: src/shell/hit-numbers.js was not read';
+    if (names.join('\n') !== 'syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });') return 'hit-numbers.js names wornTraits outside its one display line: ' + JSON.stringify(names);
     /* none worn: no field, the rows untouched (no copy), the event carries nothing */
     const u = heroU('tank');
     M.TRR.syncTraits(u, { wornTraits: [{ id: 'last_file', rank: 1 }] });
@@ -523,7 +528,7 @@ const cases = {
       'ash_collar', 'fresh_ash', 'watering_round', 'chalk_line', 'timbered_back', 'stitched_hide']) {
       const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
-      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,
+      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(),
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
         onWindow: (out) => {
           for (const m of out.members) unit[m.hunt.unit_id] = m.key.split(':')[1];
@@ -587,12 +592,14 @@ const mutants = [
   { name: 'only a flagged row is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row && row.boss === true;']] },
   { name: 'every monster of a run is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row;']] },
   { name: 'Poison no longer counts as poisoned', case: 'poison-counts', edits: [[TR, 'STATUSES[st.s].countsAs === id', 'STATUSES[st.s].countsAs === null']] },
-  { name: 'Hangman\'s Knot waits for half health again', case: 'home', edits: [[TD, "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health'", "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_50'), tip: '−{pct}% damage taken while any party member is below 50% health'"]] },
+  /* (under_50, the line it had, holds on 14% of the hits since gear counts twice, 2026-12-25: the armor's weight split is felt twice there) */
+  { name: 'Hangman\'s Knot waits for a third of its health', case: 'home', edits: [[TD, "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health'", "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_30'), tip: '−{pct}% damage taken while any party member is below 30% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
   { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */
   { name: 'another server file hands worn Traits', case: 'live', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornTraits = null;\nexport function accrueHunt(inp) {']] },
+  { name: 'the Damage tab wears Traits of its own making', case: 'live', edits: [['src/shell/hit-numbers.js', 'syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });', "syncTraits(u, { wornTraits: [{ id: 'last_file', rank: 3 }] });"]] },
   { name: 'the settle hands worn Traits of its own making', case: 'live', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '_wornTraits: Array.isArray(m.worn_traits) && m.worn_traits.length ? m.worn_traits : null,', "_wornTraits: [{ id: 'last_file', rank: 3 }],"]] },
 ];
 
@@ -614,7 +621,7 @@ if (!process.argv.includes('--no-mutants')) {
   const whys = await judgeMutants(named, async (mu) => {
     /* the trees a planted run needs: the real settle's (play-ground.mjs) and, for the view's cases, the log's own import graph */
     const view = mu.case === 'view-names', lab = mu.case === 'lab-kits';
-    const p = plant(mu.edits, ['src/render', 'supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', ...(view ? VIEW_TREES : []), ...(lab ? ['tools/balance-program/trait-kits.mjs'] : [])]);
+    const p = plant(mu.edits, ['src/render', 'supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', ...(view ? VIEW_TREES : []), ...(lab ? ['tools/balance-program/trait-kits.mjs'] : []), ...(mu.case === 'live' ? ['src/shell/hit-numbers.js'] : [])]);
     try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
   });
   named.forEach((mu, k) => R.ok(caughtBy(whys[k]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[k])));

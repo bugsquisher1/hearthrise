@@ -25,7 +25,7 @@
 // Enter while it is open: window-manager.js takeCaret); Chat open at start
 // (src/shell/start-open.js) leaves the caret in the World.
 // ════════════════════════════════════════════════════════════════════════
-import { CHAT_TABS, WHISPER, SLOW_MODE_WORDS, COMMAND_WORDS } from '../../data/chat-channels.js';
+import { CHAT_TABS, CRIER, WHISPER, SLOW_MODE_WORDS, COMMAND_WORDS } from '../../data/chat-channels.js';
 import { chatCommand } from '../../social/chat-commands.js';
 import { refusalWords } from '../intent-words.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
@@ -121,8 +121,8 @@ const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fr
 /** One line's element, written once: time, name [level role], body. */
 function lineEl(ctx, l) {
   if (l.system) return element(ctx.doc, '<li class="hc-line is-system"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-body">' + partsHtml(partsAt(l, serverNowOf(ctx.character))) + '</span></li>');
-  /* a townsperson (a town crier, src/shell/town-criers.js): named, no level, no player menu */
-  if (l.npc) return element(ctx.doc, '<li class="hc-line is-npc"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-npc">' + esc(l.name) + '</span>: <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
+  /* a townsperson (a town crier, src/shell/town-criers.js): named, no level, no player menu: its name mutes the Town Crier */
+  if (l.npc) return element(ctx.doc, '<li class="hc-line is-npc"><time class="hc-time">' + esc(l.time) + '</time> <button type="button" class="hc-npc" data-hs-act="crier-menu">' + esc(l.name) + '</button>: <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
   const role = l.role && HUNT_ROLES[l.role] ? l.role : null;
   const tag = (l.level !== null || role)
     ? ' <span class="hc-tag">[' + (l.level !== null ? esc(l.level) : '') + (role ? '<span class="hc-role" title="' + esc(HUNT_ROLES[role].label) + '">' + glyphSvg(ctx.glyphs, ROLE_GLYPH[role] || 'uiPeople') + '</span>' : '') + ']</span>'
@@ -255,7 +255,7 @@ function patchInput(body, ctx, social, st) {
   /* "No player by that name" stood after her whisper came in (QA pass 14): a conversation with that name now says she is there */
   const named = st.missing && social ? st.missing.toLowerCase() : null;
   if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }
-  text(body.querySelector('.hc-msg'), st.msg);
+  text(body.querySelector('.hc-msg'), st.msg || (social && social.chat.lost ? t('hud.leaving_lost') : ''));
   if (social && social.chat.draft.rev !== st.rev) { st.rev = social.chat.draft.rev; prop(field, 'value', social.chat.draft.text); }
   /* the caret comes when the player asked for Chat (a press, or Enter on it open: window-manager.js takeCaret), never when
      the shell opened it at start, so the World's keys and the window keys still work for a player who has not typed */
@@ -263,6 +263,9 @@ function patchInput(body, ctx, social, st) {
 }
 
 /* A whisper to a name the server is to find: read as two words first, then as one, and only "nobody by that name" asks again. */
+/* a line that waits for a Level (3010-chat-from-level-5.sql), with the server's two numbers */
+const LEVEL_SAYS = Object.freeze({ chat_level: 'social.chat_level', whisper_level: 'social.whisper_level' });
+
 async function sendNamed(whispers, wh) {
   const r = wh.two ? await whispers.sendName(wh.two.name, wh.two.body) : null;
   return r && (r.ok || r.error !== 'no_player') ? r : whispers.sendName(wh.name, wh.body);
@@ -297,7 +300,7 @@ async function doSend(ctx, body, st) {
   if (r.ok && r.tab) st.tab = r.tab;
   /* a channel's line is taken out of the field by the store itself; a second time would take what was typed since */
   if (r.ok) { if (whisper) social.chat.spent(textNow, links); st.jump = true; }
-  else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? (room === 'trade' ? ironOf(body).tradeBusy(r.waitS) : SLOW_MODE_WORDS.wait(r.waitS)) : refusalWords(r.error, 'chat');
+  else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? (room === 'trade' ? ironOf(body).tradeBusy(r.waitS) : SLOW_MODE_WORDS.wait(r.waitS)) : LEVEL_SAYS[r.error] && r.need ? t(LEVEL_SAYS[r.error], { need: r.need, level: r.level }) : refusalWords(r.error, 'chat');
   renderChat.patch(body, ctx);
 }
 
@@ -329,6 +332,11 @@ renderChat.act = function actChat(ctx, body, action, ev, tt) {
   if (action === 'close-tab' && social) { social.whispers.close(tt.getAttribute('data-tab')); renderChat.patch(body, ctx); return true; }
   if (action === 'send') { doSend(ctx, body, st); return true; }
   if (action === 'to-bottom') { st.jump = true; renderChat.patch(body, ctx); return true; }
+  if (action === 'crier-menu' && ctx.menu) {
+    const r = tt.getBoundingClientRect();
+    ctx.menu.open({ kind: 'crier', title: CRIER.label }, { x: r.left, y: r.bottom + 2 });
+    return true;
+  }
   if (action === 'name' && ctx.menu) {
     const r = tt.getBoundingClientRect();
     ctx.menu.open(playerTargetOf(tt), { x: r.left, y: r.bottom + 2 });

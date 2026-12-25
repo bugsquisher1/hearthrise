@@ -22,7 +22,7 @@ import { huntOf, huntBestsOf } from '../../session/hunt-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { setHuntAfter } from '../../session/hunt-after-intents.js';
-import { adviceOf, huntRows } from '../hunt-list.js';
+import { adviceOf, pickOf, huntRows } from '../hunt-list.js';
 import { dropAsk, holdAsks } from '../armed-ask.js';
 import { runIntent } from '../intent-words.js';
 import { afterChoices, afterPick } from '../hunt-after.js';
@@ -62,7 +62,7 @@ function groundOf(cs, sc, now, rejoin) {
   const list = huntRows(), at = (id) => list.find((r) => r.hunt === id) || null;
   const row = at(now && now.huntId) || at(rejoin) || at(sc.pick);
   if (row) return row;
-  const rec = adviceOf(cs, list), first = (rec && (rec.fresh || rec.row)) || list[0];
+  const rec = adviceOf(cs, list), first = (rec && (rec.fresh || pickOf(rec))) || list[0];
   sc.pick = first.hunt;
   sc.auto = true;
   return at(first.hunt);

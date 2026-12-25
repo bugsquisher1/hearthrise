@@ -24,11 +24,13 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemName } from '../../widgets/bits.js';
 import { DOLL } from './doll.js';
 import { t } from '../../../render/player-text.js';
+import { wornPiecesOf } from '../../../session/piece-sections.js';
+import { wornSum } from './iron-sums.js';
 import { tw } from './iron-words.js';
 import { hoursWords } from '../../../render/format.js';
 import { dec } from '../../../data/lang.js';
 
-const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('satchel.melee_damage')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
+const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('bag.iv_strength')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
 const SLOT_LABEL = new Map(DOLL.map(([s, l]) => [s, l]));
 
 /** "1h 20m" / "12m" / "under a minute". */
@@ -84,7 +86,7 @@ export function patchAdvanced(root, st, ctx) {
   cls(box.querySelector('.hw-buffs-none'), 'is-on', !buffs.length);
   text(box.querySelector('.hw-role'), roleWords(cs, st.eq));
   for (const [k] of TOTALS) {
-    const v = Object.values(st.eq).reduce((s, id) => s + (ITEMS[id] && Number.isFinite(ITEMS[id][k]) ? ITEMS[id][k] : 0), 0);
+    const v = wornSum(st.eq, k, wornPiecesOf(cs) || {});
     text(box.querySelector('[data-total="' + k + '"]'), v > 0 ? '+' + v : '0');
   }
   const imb = imbuesOf(cs);

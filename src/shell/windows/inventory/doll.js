@@ -51,6 +51,7 @@ import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over page and a Rare's Give load when a line can show them (slot-doors.js) */
 import { linkHtml, targetOf } from '../../goto.js';
 import { SHELL_WINDOWS } from '../../../data/shell-windows.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
 import { patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
@@ -318,12 +319,12 @@ export function patchPieceStrip(root, st, ctx) {
   });
 }
 
-/** IDENTICAL RARES STAND AS ONE ROW: free pieces alike in base, step, Traits, item Level and price, counted; a press acts on the newest.
+/** IDENTICAL RARES STAND AS ONE ROW: free pieces alike in base, step, Traits, item Level, price and lock, counted; a press acts on the newest.
     { list: the first of each kind, n: Map(id -> count), of: Map(id -> its pieces) }. Pure. */
 export function stackPieces(pieces) {
   const first = new Map(), n = new Map(), of = new Map(), list = [];
   for (const p of pieces || []) {
-    const k = [p.base, p.rarity, p.signature || '', p.il, p.sell, (p.traits || []).map((x) => x.id + ':' + x.rank).join()].join('|');
+    const k = [p.base, p.rarity, p.signature || '', p.il, p.sell, !!p.locked, (p.traits || []).map((x) => x.id + ':' + x.rank).join()].join('|');
     if (!first.has(k)) { first.set(k, p.id); n.set(p.id, 0); of.set(p.id, []); list.push(p); }
     n.set(first.get(k), n.get(first.get(k)) + 1);
     of.get(first.get(k)).push(p);
@@ -363,6 +364,9 @@ function patchRerollPress(b, sc, id) {
 /* STORAGE FOR A RARE (1512-rare-storage.sql; in town only, 1627-rare-storage-town.sql): Deposit on a free piece's row, Withdraw on a stored one's. Never part of a bulk press. */
 const storeHtml = (p) => '<button type="button" class="hh-tool" data-hs-act="store-piece" data-piece="' + esc(p.id) + '">' + t(p.stored ? 'controls.withdraw' : 'controls.deposit') + '</button>';
 
+/* LOCK FOR A RARE (2950-rare-lock.sql): what would take or change it is off while it is locked, and this press unlocks it */
+const lockPressHtml = (p) => '<button type="button" class="hh-tool" data-hs-act="lock-piece" data-piece="' + esc(p.id) + '"></button>';
+
 /** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Deposit, Sell and (not on a Signature) Carry over. Pure. */
 export function pieceFitHtml(glyphs, p) {
   /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
@@ -371,12 +375,13 @@ export function pieceFitHtml(glyphs, p) {
     + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
     + (p.stored ? '' : '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>')
     + '<button type="button" class="hh-tool" data-hs-act="wear-piece-on" data-piece="' + esc(p.id) + '" hidden></button>'
-    + storeHtml(p)
+    + storeHtml(p) + lockPressHtml(p)
     + (p.stored ? '</span></li>' : freeActsHtml(p));
 }
 /* the presses only a piece out of Storage has */
 function freeActsHtml(p) {
-  return (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+  return (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>'
+    : upgrades(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.sig_upgrade') + '</button>' : '')
     + (rerolls(p) ? '<button type="button" class="hh-tool" data-hs-act="reroll-piece">' + t('bag.reroll') + '</button>' : '')
     + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="break-piece" data-piece="' + esc(p.id) + '" hidden></button>' : '')
     /* the Weighhouse's Sell on this piece (market-door.js offerForSale, 1271-market-pieces.sql): another player may pay more than the store */
@@ -448,6 +453,9 @@ function patchPieceFits(line, st, ctx, o) {
       text(storeB, t(p.stored ? 'controls.withdraw' : 'controls.deposit') + (storeWhy ? ' · ' + storeWhy : ''));   // in a hunt the button says why, as Break down does
       prop(storeB, 'disabled', sc.pending || !!storeWhy);
       attr(storeB, 'data-off-why', storeWhy || null);
+      const lockB = li.querySelector('[data-hs-act="lock-piece"]'), held = p.locked ? REFUSAL_WORDS.item_locked : null;
+      text(lockB, held ? held + ' · ' + t('controls.unlock') : t('controls.lock'));   // the row's one line on why the others are off, on the press that ends it
+      prop(lockB, 'disabled', sc.pending);
       if (p.stored) return;
       const sellB = li.querySelector('[data-hs-act="sell-piece"]');
       const asking = sc.sellPiece === p.id;
@@ -455,30 +463,31 @@ function patchPieceFits(line, st, ctx, o) {
       const why = p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null;
       text(sellB, why ? why : asking ? sw.ask : ironOn() ? t('satchel.sell_for', { total: gold(p.sell) }) : t('controls.sell') + ' · ' + gold(p.sell));
       cls(sellB, 'is-primary', asking && !why);
-      prop(sellB, 'disabled', sc.pending || !!why);
-      attr(sellB, 'data-off-why', why);
+      prop(sellB, 'disabled', sc.pending || !!held || !!why);
+      attr(sellB, 'data-off-why', held || why);
       const carryB = li.querySelector('[data-hs-act="carry-piece"]');
       /* Carry over opens its page in a hunt too: it reads the server's prices and its press stays off, saying the hunt (carry.js) */
-      prop(carryB, 'disabled', sc.pending);
+      prop(carryB, 'disabled', sc.pending || !!held);
+      attr(carryB, 'data-off-why', held);
       const rerollB = li.querySelector('[data-hs-act="reroll-piece"]');
-      if (rerollB) patchRerollPress(rerollB, sc, p.id);
+      if (rerollB) { patchRerollPress(rerollB, sc, p.id); prop(rerollB, 'disabled', sc.pending || !!held); attr(rerollB, 'data-off-why', held); }
       const breakB = li.querySelector('[data-hs-act="break-piece"]');
       if (breakB) {
         const bw = breakWords(p, sc.breakPiece === p.id, o.away, suit && suit.name);
         prop(breakB, 'hidden', !bw);
         text(breakB, bw ? bw.text + (bw.off ? ' · ' + bw.off : '') : '');   // in a hunt the button says why
         cls(breakB, 'is-primary', !!bw && !bw.off && sc.breakPiece === p.id);
-        prop(breakB, 'disabled', sc.pending || !bw || !!bw.off);
-        attr(breakB, 'data-off-why', bw ? bw.off : null);
+        prop(breakB, 'disabled', sc.pending || !!held || !bw || !!bw.off);
+        attr(breakB, 'data-off-why', held || (bw ? bw.off : null));
       }
       /* List on market: off, saying so, while the server's last market answer says trading is off (market-door.js tradingShut) */
       const mkB = li.querySelector('[data-hs-act="market-piece"]');
-      const shut = tradingShut(st.cs);
-      text(mkB, shut ? t('bag.trading_later') : tw('controls.list_on_market'));
-      prop(mkB, 'disabled', sc.pending || shut);
-      attr(mkB, 'data-off-why', shut ? t('bag.trading_later') : null);
+      const shut = tradingShut(st.cs) ? t('bag.trading_later') : null;
+      text(mkB, shut || tw('controls.list_on_market'));
+      prop(mkB, 'disabled', sc.pending || !!shut || !!held);
+      attr(mkB, 'data-off-why', shut || held);
       /* Give to a friend who sat in the hunt it dropped in, one press a hero the server names (piece-give.js, through slot-doors.js) */
-      patchGive(li, p, st, ctx, sec.giveLeft);
+      patchGive(li, held ? Object.assign({}, p, { give: null }) : p, st, ctx, sec.giveLeft);
     },
   });
   return list;

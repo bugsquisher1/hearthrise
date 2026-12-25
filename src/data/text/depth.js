@@ -7,6 +7,8 @@ export const DEPTH_TEXT = Object.freeze({
   head: 'Hunting Depth',
   guide: 'Depth Guide',
   best_xp: 'Best XP per Hour',
+  rec_own: 'Past Hunts',
+  rec_guess: 'Estimated Rewards',
   best_profit: 'Best Profit per Hour',
   last: 'Last Depth',
   now: 'Current Depth',

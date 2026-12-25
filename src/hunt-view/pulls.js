@@ -1,7 +1,7 @@
 // src/hunt-view/pulls.js - WHICH STEPS WERE A PULL (the Chain Scythe, src/core/hunt/drag.js). The track says only that a monster stood on
 // another tile; its `pulled` status at the same instant says it was dragged there. Such a step is drawn as a quick slide (timeline.js T17),
 // never as a walk of several tiles at the monster's own pace. A HOOK (Far Hook) moves the hero instead: its cast at the same instant says so, and the
-// tiles between tell it from a step on foot. Pure, display only.
+// tiles between tell it from a step on foot: more than one, or one that brought it beside the monster it threw at. Pure, display only.
 import { ABILITIES } from '../data/abilities.js';
 import { PULL_SLIDE_MS } from '../data/world/motion.js';
 
@@ -10,13 +10,15 @@ import { PULL_SLIDE_MS } from '../data/world/motion.js';
     `stood`: unit -> { x, y }, where each stood before this track. */
 export function markPulls(track, events, stood) {
   const at = new Set(events.filter((e) => e.type === 'status_on' && e.status === 'pulled').map((e) => e.t + ':' + e.atMs));
-  const threw = new Set(events.filter((e) => e.type === 'cast' && ABILITIES[e.ability] && ABILITIES[e.ability].hooks).map((e) => e.u + ':' + e.atMs));
+  const threw = new Map(events.filter((e) => e.type === 'cast' && ABILITIES[e.ability] && ABILITIES[e.ability].hooks).map((e) => [e.u + ':' + e.atMs, e.t]));
+  const off = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  /* where unit `u` stood as the step track[i] was made: its last step before it, else where it stood before this track */
+  const before = (u, i) => { let j = i - 1; while (j >= 0 && track[j].u !== u) j--; return j >= 0 ? track[j] : stood && stood.get(u); };
   for (let i = 0; threw.size && i < track.length; i++) {
     const s = track[i], k = s.u + ':' + s.atMs;
-    let j = i - 1;
-    while (j >= 0 && track[j].u !== s.u) j--;
-    const was = j >= 0 ? track[j] : stood && stood.get(s.u);
-    if (threw.has(k) && was && Math.max(Math.abs(s.x - was.x), Math.abs(s.y - was.y)) > 1) at.add(k);
+    if (!threw.has(k)) continue;
+    const was = before(s.u, i), foe = before(threw.get(k), i);
+    if (was && (off(s, was) > 1 || (foe && off(was, foe) > 1 && off(s, foe) <= 1))) at.add(k);
   }
   for (let i = track.length - 1; at.size && i >= 0; i--) {
     const s = track[i], k = s.u + ':' + s.atMs;

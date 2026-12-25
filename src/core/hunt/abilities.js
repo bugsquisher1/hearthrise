@@ -55,7 +55,7 @@ import { makeEvent } from './events.js';
 import { landHit, PIPE_TOP, AGAIN } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
 import { roadHeal } from './road-rows.js';
-import { challengeable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
+import { challengeable, renewable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
@@ -133,7 +133,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
   const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
   switch (row.target) {
     /* The Challenge (targeting.js challengeable): a target only while a monster in its reach is off the tank. */
-    case 'taunt': return challengeable(inst, hero).length ? hero : null;
+    case 'taunt': return challengeable(inst, hero).length || renewable(inst, hero).length ? hero : null;
     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
        healthiest in reach (a pull just begun), never one already marked */
     case 'mark': {
@@ -568,7 +568,7 @@ function effect(inst, u, row, t, sc, v) {
   /* ONE HIT OF THIS CAST on `m`: the blow (damage.js landHit), then what the row returns from it: its leech (leechBack), and for a row
      that gives mana back, the hit and the kill it counts (`v.back`). A row with neither does exactly the blow. */
   const back = v && v.back ? v.back : null;
-  /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on) */
+  /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on, or, with no status, the monsters it hit) */
   const tally = v && v.tally ? v.tally : null;
   const strike = (m) => {
     const here = situationPm(inst, u, row, m);
@@ -582,6 +582,7 @@ function effect(inst, u, row, t, sc, v) {
     if (row.again) u.cds = Object.assign({}, u.cds || {}, r.killed || r.felled ? { [row.id]: sc.atMs } : { [AGAIN + row.id]: m.id });
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
+    if (tally && !row.status && r.dmg > 0) tally.n.add(m.id);   // a move that lays no status counts the monsters it hit
   };
   /* The row's status on `m` after a hit (applyStatus refuses a look-alike) and its source: the unit, its own largest blow (a
      ticking status's tick is a share of it: statuses.js blowPm, the spell rule) and the version's rune tier. A marking status (Green

@@ -128,6 +128,7 @@ export function createPlateTall() {
  * A PHONE'S SHEET IS KEEP-ONLY TOO, in town and in a hunt (QA pass 14, 844x390: a sheet opened in a hunt took the coach card's cover
  * away and covered none itself, so the hero was framed 196 px right, behind it). A sheet is for a task (first-hour rulings 2026-12-03):
  * it never centres the World, but the hero is held clear of its column, on the side it stands, the camera moving only that far.
+ * In town the camera takes it with the hero's next step, never as the sheet opens (world/render/canvas-backend.js frameBy, Tyler 2026-12-25).
  * `width`: the World's (the layer shares its box).
  */
 export function sheetKeep(inset, layer, width) {

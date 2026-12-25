@@ -28,6 +28,7 @@
 //         only when they could have finished a creature there; a server without the titles is asked nothing
 //   BK-13 the Depth on the hunt plate opens the Book on Hunting Depth, on this hunt's ground, with no Hunts window; Escape is the hunt again (owner
 //         2026-12-23). On a half-screen page (955x936, 1024x768) no words of a page or of the top row stand over others, and the left page is wide enough to read
+//   BK-14 a creature's role opens the page on whom creatures attack; its numbers are the engine's, and the search finds it by what it explains
 //   BK-12 in a hunt on a laptop's page (1366x641) the open book ends inside its window, clear of the action bar (hunting review 2026-12-23 H170)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -179,7 +180,7 @@ async function titleWatch(imp) {
 }
 
 async function checks(overrides, shots, opts) {
-  const { library, LISTS, HOW_TO, isRareBand, isDepthPage } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
+  const { library, LISTS, HOW_TO, TARGETS, isRareBand, isGuidePage } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, log = LOG, env = {}, town = true) => {
       const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, town ? account(e) : {}, env), answer: log ? { hr_hunt_log: () => log } : null });
@@ -217,7 +218,7 @@ async function checks(overrides, shots, opts) {
       await done('BK-13', at);
       await Promise.all([{ width: 955, height: 936 }, { width: 1024, height: 768 }].map(async (viewport) => {
         const it = await show(viewport), half = it.page;
-        if (it.ok) for (const [sec, id] of [['bestiary', 'gray_wolf'], ['bestiary', 'cistern_spider'], ['grounds', 'depth'], ['grounds', 'risk'], ['grounds', 'mosslight_glade'], ['traits', 'weapon'], ['formulas', 'blow']]) {
+        if (it.ok) for (const [sec, id] of [['bestiary', 'gray_wolf'], ['bestiary', 'cistern_spider'], ['grounds', 'depth'], ['grounds', 'risk'], ['grounds', TARGETS], ['grounds', 'mosslight_glade'], ['traits', 'weapon'], ['formulas', 'blow']]) {
           await go(half, sec, id); await half.waitForTimeout(80);
           const r = await half.evaluate(OVERLAPS, W);
           if (r.wide < 200 || r.hits.length) fails.push('BK-13 at ' + viewport.width + ' the page ' + id + ' ' + JSON.stringify(r));
@@ -225,6 +226,20 @@ async function checks(overrides, shots, opts) {
         }
         await done('BK-13', it);
       }));
+    }
+    if (runs('BK-14')) {
+      const it = await show(SIZES[0]), { page } = it, { CHALLENGE } = await import('../src/data/hunt-roles.js'), { MONSTER_ROLES } = await import('../src/data/monster-roles.js');
+      if (it.ok) {
+        await go(page, 'bestiary', 'gray_wolf');
+        await press(page, '.bk-sub .bk-link'); await page.waitForTimeout(300);
+        const [l, r] = (await words(page, '.bk-leaf')), hold = CHALLENGE.holdMs / 1000;
+        await shot(page, 'book-targeting');
+        if (!/^creature targeting/i.test(l) || !Object.values(MONSTER_ROLES).every((x) => l.includes(x.name))) fails.push('BK-14 a creature\'s role opened ' + l.slice(0, 200));
+        for (const [name, value] of [['Range', CHALLENGE.radius + ' tiles'], ['Duration', hold + 's'], ['Duration on Stalkers', hold * MONSTER_ROLES.stalker.heldPm / 1000 + 's']]) if (!r.includes(name + ' ' + value)) fails.push('BK-14 the page does not say ' + name + ' ' + value + ': ' + r);
+        await page.fill(W + 'input', 'challenge'); await page.waitForTimeout(300);
+        if (!(await page.$(W + '.bk-entry-row[data-sec="grounds"][data-pick="' + TARGETS + '"]'))) fails.push('BK-14 a search for challenge does not find the page');
+      }
+      await done('BK-14', it);
     }
     if (runs('BK-1')) await Promise.all(SIZES.map(async (viewport) => {
       const it = await show(viewport), { page } = it;
@@ -236,8 +251,8 @@ async function checks(overrides, shots, opts) {
         if (!r.seen) fails.push('BK-1 the index at ' + viewport.width + ' does not show the open page, ' + sec + '/' + id);
         if (sec === 'traits' && !HOW_TO.includes(id) && !r.right) fails.push('BK-1 the right page of ' + id + '\'s Traits at ' + viewport.width + ' is blank');
         if (sec === 'bestiary' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
-        if (isDepthPage(id) && sec === 'grounds' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
-        if (sec === 'grounds' && !isDepthPage(id) && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
+        if (isGuidePage(id) && sec === 'grounds' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
+        if (sec === 'grounds' && !isGuidePage(id) && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
         if (sec === 'bestiary' && r.bare && lib.creatures.get(id).drops.filter((d) => lib.items.get(d.id).slot && !isRareBand(d.band)).length < 4) fails.push('BK-1 ' + id + ' at ' + viewport.width + ' shows ' + r.bare + ' pieces with no name');
         if (['cistern_spider', 'muster_barrows', 'helmet'].includes(id)) { await page.waitForTimeout(500); await shot(page, 'book-iron-' + viewport.width + '-' + id); }
       }
@@ -400,7 +415,7 @@ async function checks(overrides, shots, opts) {
       await done('BK-9', it);
     }));
     if (runs('BK-10')) await Promise.all(SIZES.map(async (viewport) => {
-      const kills = { rat: 10400, drain_rat: 9999 }, sale = { id: 'ratcatcher', words: 'the Ratcatcher', price: 1500, kills: 2500, have: 100, held: false, worn: false }, title = (held) => ({ worn: null, slayer: true, rows: held ? [sale, { id: 'slayer_rat', words: 'the Giant Rat Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false }] : [sale] });
+      const TURNS = ['gray_wolf', 'goblin_scavenger', 'brook_bear', 'smolder', 'char_oak'], kills = Object.assign({ rat: 10400, drain_rat: 9999 }, Object.fromEntries(TURNS.map((id) => [id, 900]))), sale = { id: 'ratcatcher', words: 'the Ratcatcher', price: 1500, kills: 2500, have: 100, held: false, worn: false }, title = (held) => ({ worn: null, slayer: true, rows: held ? [sale, { id: 'slayer_rat', words: 'the Giant Rat Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false }] : [sale] });
       let asks = 0;
       /* the log is answered from the first ask on: the page asks seconds after it loads */
       const log = (pg) => pg.route(/\/rpc\/hr_hunt_log/, (route) => { asks += 1; return route.fulfill({ json: { ok: true, kills: { 0: kills }, found: {} } }); });
@@ -431,6 +446,12 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => !document.querySelector(w + '.bk-claim'), W, 5000); await page.waitForTimeout(3600);
         const cut = await page.evaluate(CUT, [W]);
         if (cut.length) fails.push('BK-10 after the press the page ends on a cut row: ' + JSON.stringify(cut));
+        /* ...nor does any page turned to after it: five, since where one page's foot falls moves with its words (run 51815862923: the rat's alone fell between two rows) */
+        for (const id of TURNS) {
+          await go(page, 'bestiary', id); await page.waitForTimeout(400);
+          const torn = await page.evaluate(CUT, [W]);
+          if (torn.length) fails.push('BK-10 a page turned to after the press ends on a cut row: ' + JSON.stringify([id, torn]));
+        }
         if (await count() || await marked()) fails.push('BK-10 claimed, and still marked: ' + JSON.stringify([await count(), await marked()]));
         if (asks !== 1) fails.push('BK-10 the kills were asked for ' + asks + ' times');
       }

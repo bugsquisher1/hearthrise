@@ -104,6 +104,7 @@
   background: linear-gradient(135deg, var(--k-bronze) 50%, transparent 50%) right 4px center / 7px 7px no-repeat, var(--k-void); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-groove); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .cfa .cfa-sel:is(:hover, :focus-visible) { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze-d); outline: none; }
 :root[data-ui="iron"] .cfa .cfa-sel.is-test { flex: 1.5 1 112px; font-weight: 700; }
+:root[data-ui="iron"] .cfa .cfa-sel.is-test:has(+ .cfa-fill) { flex-grow: 9; }   /* a yes or no has the line to itself: its name reads whole */
 :root[data-ui="iron"] .cfa .cfa-sel.is-op { flex: 0 1 92px; }
 :root[data-ui="iron"] .cfa .cfa-sel.is-effect { flex: 1.3 1 98px; }
 :root[data-ui="iron"] .cfa .cfa-line:has(.is-effect) > .is-op { flex-basis: 78px; }
@@ -166,6 +167,8 @@
 :root[data-ui="iron"] .cfa-rune:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -3px; }
 :root[data-ui="iron"] .cfa-out { display: flex; align-items: center; gap: 10px; margin: 4px 0 2px; }
 :root[data-ui="iron"] .cfa-out > .ik-sec { flex: 1; min-width: 0; margin: 0; letter-spacing: .06em; white-space: nowrap; }
+/* what a rune of one's own lands over the Shop's; the rune's tooltip names the Shop's rune it is read against */
+:root[data-ui="iron"] .cfa-gain { flex: none; font: 700 var(--t-small)/1.1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-gain); white-space: nowrap; }
 /* Leave Hunt: a box beside its words, its ember lit while it is what happens */
 :root[data-ui="iron"] .cfa .cfa-out > button { flex: none; min-width: 0; height: 20px; min-height: 0; padding: 0; white-space: nowrap; }
 :root[data-ui="iron"] .cfa .cfa-leave { display: inline-flex; align-items: center; gap: 7px; }
@@ -218,6 +221,7 @@
 :root[data-ui="iron"] :is(.cfa-runes > .ik-sec, .cfa-runes > .cfa-out > .ik-sec)::after { display: none; }
 :root[data-ui="iron"] .cfa-runes > .cfa-out { flex-direction: column; align-items: flex-start; gap: 3px; margin: 0; }
 :root[data-ui="iron"] .cfa .cfa-runes > .cfa-out > .cfa-leave { gap: 4px; height: auto; font-size: var(--t-micro); line-height: 1.1; letter-spacing: 0; white-space: normal; text-align: left; }
+:root[data-ui="iron"] .cfa-gain { font-size: var(--t-micro); white-space: normal; }
 :root[data-ui="iron"] .cfa-when { min-height: 0; padding-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 :root[data-ui="iron"] .cfa-when-h { flex: 1 1 auto; }
 :root[data-ui="iron"] .cfa-list { padding: 2px 6px 2px 0; }
@@ -254,7 +258,10 @@
 :root[data-ui="iron"] .cfa-facts > .ik-row { line-height: 1.1; }
 :root[data-ui="iron"] .cfa-runes { gap: 0 5px; padding-top: 1px; }
 :root[data-ui="iron"] .cfa-runes > .ik-sec { align-self: start; padding-top: 2px; }
-:root[data-ui="iron"] .cfa-runes > .cfa-out { gap: 1px; margin-top: -6px; }
+:root[data-ui="iron"] .cfa-runes > .cfa-out { gap: 1px; }
+/* (two short lines a row of tiers is all this height has: the rune's tooltip still says it) */
+:root[data-ui="iron"] .cfa-gain { display: none; }
+:root[data-ui="iron"] .cfa-runes > .cfa-out:has(.cfa-leave) { margin-top: -6px; }
 :root[data-ui="iron"] .cfa-grp > h4 { display: none; }
 :root[data-ui="iron"] .cfa-list:has(+ .cfa-when .cfa-line[data-cond="2"]) .cfa-head { display: none; }
 }

@@ -10,7 +10,8 @@
 //   ST-0  (pure) what a chest holds, its count and room are the server's `depot`; a server that keeps no chests apart reads as one shared space; Deposit
 //         Matching Items names no gear and nothing locked
 //   ST-1  at 1366×768 and 1920×1080: every chest in the row with its count, three whole rows of sockets and Expand Storage in view, the Inventory open beside
-//         it and neither over the other; closing Storage gives the Inventory its Equipment back
+//         it and neither over the other; closing Storage gives the Inventory its Equipment back,
+//         with Deposit Materials and Upgrade Bag still in its row
 //   ST-2  an item moved to another chest sends ONE put naming that chest; a full chest sends nothing and says so; a stored item withdraws once a press
 //   ST-3  the next chest and the bag's next size ask first with their price; Cancel sends nothing, the yes sends one purchase at that price
 //   ST-4  a chest's name: a short one can't be sent, a good one is sent once, Restore Name sends none (null)
@@ -19,6 +20,8 @@
 //         Deposit, the count and Item Details, which opens on nothing else and is gone when Storage opens again; with Storage shut a press opens it
 //   ST-8  on a page as low as a laptop's browser gives it, and on a narrow one: every press of Storage, and of the Inventory where there is room for both,
 //         stands inside its frame with nothing over it; with room for one, T opens Storage and not the Inventory in its place (town review T138, T139)
+//   ST-9  on a hunt, Storage shut (Tyler 2026-12-25): Upgrade Bag stands alone in the Inventory's row, inside its frame, asks at its price and sends one
+//         purchase; no deposit stands there; at the bag's largest the row is gone
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -95,8 +98,8 @@ async function checks(overrides, shots, opts) {
         await go(page, W + '[data-chest="ironbanded_strongbox"]');
         await shot(page, 'storage-iron-next-' + viewport.width);
         await page.click(W + '[data-hs-close="storage"]');   // its X: T, which opened both, shuts both (tests/iron-top.mjs IT-16)
-        const back = await wait(page, (b) => { const d = document.querySelector(b + '.hw-doll'), w = document.querySelector(b.trim()); return !!d && d.getClientRects().length > 0 && !!document.querySelector(b + '.iv-store:not([hidden]) [data-hs-act="put-materials"]') && !document.querySelector(b + '[data-hs-act="put-matching"], ' + b + '[data-hs-act="bag-grow"]') && w.getBoundingClientRect().left >= 0 && w.getBoundingClientRect().right <= innerWidth; }, B, 3000);
-        if (!back) fails.push('ST-1 Storage closed, the Inventory did not get its Equipment and its one deposit press back' + at);
+        const back = await wait(page, (b) => { const d = document.querySelector(b + '.hw-doll'), w = document.querySelector(b.trim()); return !!d && d.getClientRects().length > 0 && !!document.querySelector(b + '.iv-store:not([hidden]) [data-hs-act="put-materials"]') && !!document.querySelector(b + '.iv-store [data-hs-act="bag-grow"]') && !document.querySelector(b + '[data-hs-act="put-matching"]') && w.getBoundingClientRect().left >= 0 && w.getBoundingClientRect().right <= innerWidth; }, B, 3000);
+        if (!back) fails.push('ST-1 Storage closed, the Inventory did not get its Equipment, its one deposit press and Upgrade Bag back' + at);
       }
       if (errors.length) fails.push('ST-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -241,6 +244,43 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('ST-8 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('ST-9')) for (const largest of [false, true]) {
+      const hunting = (e) => {
+        const was = {}, { active_kind, active_id } = e.state;
+        for (const k of HUNT) if (e[k] !== undefined) was[k] = e[k];
+        account(e);
+        Object.assign(e, was);
+        Object.assign(e.state, { active_kind, active_id });
+        if (largest) e.bag_expand = { cap: 260, rung: 8, max: 8, next: null };
+      };
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: hunting });
+      const row = () => page.$$eval(B + '.iv-store:not([hidden]) button', (l) => l.map((e) => e.getAttribute('data-hs-act')).join());
+      if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, (b) => /\d/.test((document.querySelector(b + '.hw-captext') || {}).textContent || ''), B))) fails.push('ST-9 CONTROL: the Inventory did not open on a hunt');
+      else if (largest) { await page.waitForTimeout(500); if (await row()) fails.push('ST-9 at the largest bag the row on a hunt holds ' + (await row())); }
+      else {
+        await page.waitForTimeout(700);
+        await shot(page, 'inventory-hunt-upgrade-bag');
+        const at = await row(), fits = await page.evaluate((b) => {
+          const p = document.querySelector(b + '[data-hs-act="bag-grow"]'), f = document.querySelector(b.trim()).getBoundingClientRect(), bar = document.querySelector('.hb-bar');
+          if (!p) return null;
+          const c = p.getBoundingClientRect(), over = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+          return { inFrame: c.bottom <= f.bottom - 8, clear: over === p || p.contains(over), overBar: !bar || f.bottom <= bar.getBoundingClientRect().top + 1 };
+        }, B);
+        if (at !== 'bag-grow' || !fits || !fits.inFrame || !fits.clear || !fits.overBar) fails.push('ST-9 on a hunt the row holds ' + JSON.stringify(at) + ', placed ' + JSON.stringify(fits));
+        else {
+          await go(page, B + '[data-hs-act="bag-grow"]');
+          const q = await page.$eval(B + '.iv-store', (e) => e.textContent);
+          await shot(page, 'inventory-hunt-upgrade-bag-asks');
+          if (!/Add 20 bag slots for 3,000 gp\?/.test(q) || unlocks(s).length) fails.push('ST-9 on a hunt Upgrade Bag asked ' + JSON.stringify(q) + ', sent ' + unlocks(s).length);
+          await go(page, B + '[data-hs-act="bag-yes"]');
+          await page.waitForTimeout(400);
+          const u = unlocks(s);
+          if (u.length !== 1 || !/bag\.stacks\.1/.test(u[0]) || !/3000/.test(u[0])) fails.push('ST-9 on a hunt the yes sent ' + JSON.stringify(u));
+        }
+      }
+      if (errors.length) fails.push('ST-9 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('ST-6')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-store .hw-pocket'), W, 5000))) fails.push('ST-6 the live window did not open');
@@ -262,8 +302,10 @@ const MUTANTS = [
   ['ST-3 the next chest is built on one press', 'src/shell/windows/storage-iron.js', '{ sc.ask = { id: store.next.chest, gold: store.next.gold }; repaint(); return true; }', "{ buyChest(ctx, sc, repaint, { id: store.next.chest, gold: store.next.gold }, () => {}); return true; }"],
   ['ST-4 a short name can be sent', 'src/shell/windows/storage-iron.js', "'disabled', !!why);", "'disabled', false);"],
   ['ST-5 the deposit buttons forget the open chest', 'src/shell/windows/inventory/store-row.js', "'deposit', depositChest())", "'deposit')"],
-  ['ST-1 Upgrade Bag stays with Storage shut', 'src/shell/windows/inventory/store-row.js', 'b = beside ?', 'b = on ?'],
-  ['ST-1 Deposit Materials goes with Storage', 'src/shell/windows/inventory/store-row.js', "const on = st.loaded && !outHunting(st.cs), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage')", "const on = st.loaded && !outHunting(st.cs) && !!ctx.wm && ctx.wm.openIds().includes('storage'), beside = on"],
+  ['ST-1 Upgrade Bag goes with Storage', 'src/shell/windows/inventory/store-row.js', 'b = st.loaded ?', 'b = beside ?'],
+  ['ST-9 Upgrade Bag is town only', 'src/shell/windows/inventory/store-row.js', 'b = st.loaded ?', 'b = town ?'],
+  ['ST-9 a deposit stands in the row on a hunt', 'src/shell/windows/inventory/store-row.js', '(town ? press(', '(true ? press('],
+  ['ST-1 Deposit Materials goes with Storage', 'src/shell/windows/inventory/store-row.js', "const town = st.loaded && !outHunting(st.cs), beside = town && !!ctx.wm && ctx.wm.openIds().includes('storage')", "const town = st.loaded && !outHunting(st.cs) && !!ctx.wm && ctx.wm.openIds().includes('storage'), beside = town"],
   ['ST-7 a press on the bag opens Item Details beside Storage', 'src/shell/windows/inventory/item-acts.js', 'if (st.door && actAtStore(', 'if (false && actAtStore('],
   ['ST-7 a deposit forgets the open chest', 'src/shell/windows/storage.js', "dir === 'deposit' ? countedChest() : null)", 'null)'],
   ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],

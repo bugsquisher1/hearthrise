@@ -1561,7 +1561,7 @@ const cases = {
     const { ringPlan } = await import(pathToFileURL(join(M.root, 'src/shell/launcher-coach.js')).href + V);
     {
       const plan = ringPlan(sw, { open: () => false });
-      if (!/rule-hunt-on/.test(plan[0] || '') || !/data-hs-act="leave"/.test(plan[1] || '')) return 'Send one to cook rings ' + JSON.stringify(plan) + ', want The rest hunt on, then Leave hunt';
+      if (plan[0] !== '[data-hs-group="town"]' || /leave|rule-hunt-on/.test(plan.join())) return 'Town Work rings ' + JSON.stringify(plan) + ', want the Town menu and never Leave Hunt (it takes all four home)';
     }
     const home = { huntId: null, endReason: 'left', roster: roster(true) };
     if (id(home) !== 'cook_party') return 'home from the Sewer with no job the card is ' + id(home) + ', not Cook food';

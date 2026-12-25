@@ -71,6 +71,35 @@ Every clip keeps the reference identity: no gear appearing or disappearing betwe
   - **May share a base:** food's raw and cooked pair, ammunition (its own arrowhead), runes (tier marks), materials, training pieces, and a piece's cuts (Reinforced, Fitted, True, Heavy, Fine keep their base's shape and their corner mark).
   - **Judged in a full bag at the size players see** (32 px at the screen's density, on the slot's own dark background, count and marks on top), in color and in grayscale. The brightest fifth of an icon's pixels has a luminance of at least 60 of 255, or it is lost on a dark slot.
   - The lesson may come from another game's famous item (one shape nobody confuses); the design never does.
+- **It is a thing first, an idea second (law for every item icon; Tyler, 2026-12-25).** A player names the slot at 32x32 with no tooltip. An item is held, worn or eaten; it never becomes the emblem, gem, flame or animal it is themed on.
+  - **What each slot always shows:**
+
+    | Slot | Always in the picture | Never |
+    |---|---|---|
+    | Sword | Grip, guard and one blade, corner to corner; the blade at most a third as wide as long | A slab |
+    | Hatchets | Two hafts crossed, two axe heads with a cutting edge | Heads replaced by wings, flames or antlers |
+    | Hammer | A long haft and a head with a striking face | A lump without a haft |
+    | Chain Scythe | A pole, one hooked blade at its end, some chain | A free crescent or a wing |
+    | Javelin | A thin straight shaft corner to corner, the head at most a third of the length | A dagger, a lantern or a hook |
+    | Staff | A pole corner to corner, the head at most a third; a wand is half as long | A hoop, moon or claw on a short handle |
+    | Bow, crossbow | The bent limbs and the string; a crossbow also its stock | |
+    | Grimoire | A thick book seen at an angle: cover, spine and page edges | A leaf, a stone or a cloth |
+    | Helmet | A shell with an opening for the face | A mask or a skull with no opening |
+    | Body | Neck hole, two shoulders, a closed torso | Bare ribs |
+    | Legs | A waist and two separate legs | A cloak shape |
+    | Boots | A pair, with soles and open tops | Loose crystals or claws |
+    | Gloves | Fingers and an open cuff; metal ones also knuckle plates | A block, a tube or an open hand sign |
+    | Belt | A closed band in perspective, its far inner side visible, and a buckle no wider than a third of it | An emblem, crown, ring or collar |
+    | Cape | Shoulders with a clasp, cloth widening to the hem | |
+    | Food, drink | The food or the vessel at its largest, cut, plated or poured | An animal's head, a hand |
+
+  - **One theme, one place.** The theme (sun, crystal, fire, dragon) takes at most a quarter of the pixels, is made of the item's own material (an engraved sun, set crystals, coals behind a grille) and never breaks the slot's outline by more than 3 px. No glow, halo, sparks or loose bits around an item: those belong to ability icons.
+  - **One light, one outline.** Light from the upper left. A 1 px outline in the darkest shadow color around the whole shape, broken nowhere. Shadow falls on the lower right side of every part, so each plate, strap and finger is a volume.
+  - **A metal is one ramp, and uses all of it.** An item in a metal draws in that metal's own ramp (`art/world/palette.json`: bronze, iron, steel, mithril), never in a neighbor's grays. Of its metal pixels about a third are the darkest step, a third the second, a quarter the third and an eighth the brightest: highlights are edges, not areas. `tools/world-art/metal-depth.mjs` sets this for a finished drawing. Leather, cloth, wood and bone use three steps or more, and the lightest covers less than a fifth.
+  - **An upgrade is better made, not only louder.** Along a line, left to right: one plain piece and few parts; then riveted, layered or fluted parts; then shaped edges and inlay; then a silhouette of its own. It must read in grayscale. A higher tier never looks thinner, paler or simpler than the one before it.
+  - **A line's construction is fixed once, then used in every slot,** so a new slot or tier is a new row and not a new style: Bronze is cast and rounded. Iron is plain plate with leather. Banded is dark hoops with brass rivets. Steel is fluted, with flared edges. Mithril is slim, ridged, with a crescent. Rune is pale squared plate with one inlaid blue rune. Ember is black iron with coals behind a grille. Dawn is gold with an engraved sun. Cobalt is blue steel with set crystals on its edges. Wolfram is black, spiked, with bone and one red gem.
+  - **A Signature or a named Rare outranks the best standard gear beside it (Tyler, 2026-12-25).** Somebody hunts 100 hours for it, so it is recognized from across the bag. Standard gear is well made; these are one of a kind. Each has at least two of these and says who owned it or where it came from: an asymmetrical shape, a living gemstone, a distinctive engraving, a hanging or suspended part, an unusual material (a jaw, a saw, brick, charcoal, yew), a silhouette of its own. One jewel-bright accent against dark, rich materials. It still follows the slot table, and it needs no glow or particles.
+  - **The check for a new icon:** `tests/pixel-icons.mjs`, then a reader who has seen no names says the slot of every icon from an unlabeled, shuffled sheet at bag size. A wrong or unsure answer is a redraw. The builder never does this read.
 
 ## 8. Rarity and rewards (decided)
 | Rarity (a drop's band in the world) | Colour (world palette) | Reward presentation |

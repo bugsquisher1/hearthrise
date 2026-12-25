@@ -230,7 +230,7 @@ try {
     await page.locator(W + '.ah-view-up').click();
     step('AH-17 View Upgrades opens the Gear tab in groups', await page.locator(W + '.ah-top [data-tab="gear"].is-on').count() === 1 && await page.locator(W + '.ah-gh').count() > 0, await page.locator(W + '.ah-cols').innerText());
     const press = page.locator(W + '.ah-gsell:enabled').first(), slot = await press.getAttribute('data-slot'), was = await bagOf(slot);
-    const shown = await press.evaluate((b) => { const o = {}; for (let n = b.closest('.ah-gh').nextElementSibling; n && !n.matches('.ah-gh'); n = n.nextElementSibling) o[n.dataset.key.split(':')[2]] = Number((n.querySelector('.ik-q') || { textContent: '1' }).textContent); return o; });
+    const shown = await press.evaluate((b) => { const o = {}; for (let n = b.closest('.ah-gh').nextElementSibling; n && !n.matches('.ah-gh'); n = n.nextElementSibling) o[n.dataset.key.split(':')[2]] = Number((n.querySelector('.ik-q') || { textContent: '1' }).textContent.replace('×', '')); return o; });
     await a.shot('gear-groups');
     await press.click();
     step('AH-17 Sell All asks first', JSON.stringify(await bagOf(slot)) === JSON.stringify(was), await msg());

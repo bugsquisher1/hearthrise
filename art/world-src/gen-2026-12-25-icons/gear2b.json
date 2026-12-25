@@ -1,0 +1,123 @@
+{
+ "description": "a single game item icon for an inventory bag, 32 px pixel art, one bold unmistakable silhouette that fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "helms": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "bronze_helm_a": "a simple round open bronze cap with a rim and leather chin strap",
+    "bronze_helm_b": "a plain bronze bowl helmet with a small nose guard",
+    "iron_helm_a": "an iron helmet with a flat top like a bucket and one straight eye slit",
+    "iron_helm_b": "a cone shaped iron helmet with a long nose guard and chain neck guard",
+    "banded_helm_a": "a dark iron helmet made of three stacked rings with bright brass edges",
+    "banded_helm_b": "a dark helmet with a thick brass cross over the face",
+    "steel_helm_a": "a bright steel knight helmet with a long pointed beak visor",
+    "steel_helm_b": "a steel helmet with a tall sharp crest ridge from front to back",
+    "mithril_helm_a": "a slim silver blue helmet with two large swept back fins at the sides",
+    "mithril_helm_b": "a silver blue helmet with metal wings standing up at each side",
+    "rune_helm_a": "a heavy pale helmet with one large glowing blue rune where the face should be",
+    "rune_helm_b": "a pale helmet with a floating crown of blue rune stones",
+    "ember_helm_a": "a black iron helmet with fire pouring out of the top and glowing orange eyes",
+    "ember_helm_b": "a black demon helmet with two curved horns and lava cracks",
+    "dawn_helm_a": "a golden helmet with a rayed sun crest standing behind it like a halo",
+    "dawn_helm_b": "a golden helmet with a tall feathered wing crest",
+    "cobalt_helm_a": "a rough stone helmet with a crown of tall jagged blue crystals",
+    "cobalt_helm_b": "a helmet carved out of one huge faceted blue crystal, dark eye slits",
+    "wolfram_helm_a": "a black glass helmet shaped like a snarling beast skull with white edged spikes and red eyes",
+    "wolfram_helm_b": "a black helmet with a ring of long hooked thorns and one red eye in the middle"
+   }
+  },
+  "bodies": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "bronze_platebody_a": "a simple round bronze chest plate with leather shoulder straps and one round boss",
+    "bronze_platebody_b": "a bronze chest plate hammered to look like chest muscles",
+    "mithril_platebody_a": "a slim silver blue chest armour with overlapping fish scale plates and fin shaped shoulders",
+    "mithril_platebody_b": "a silver blue chest armour with narrow waist and swept back wing shoulders",
+    "rune_platebody_a": "a wide heavy pale chest armour with a big glowing blue rune cut through the middle, square stone shoulders",
+    "rune_platebody_b": "a pale chest armour with a floating blue rune stone over each shoulder",
+    "ember_platebody_a": "a black iron chest armour with a burning furnace door in the chest, flames on the shoulders",
+    "ember_platebody_b": "a cracked black chest armour glowing orange inside, curved horn shoulders",
+    "dawn_platebody_a": "a golden chest armour with a huge rayed sun across the chest and feathered shoulders",
+    "dawn_platebody_b": "a golden chest armour with big round sun disc shoulders and a white cape collar",
+    "cobalt_platebody_a": "a rough stone chest armour with tall blue crystals growing from the shoulders and heart",
+    "cobalt_platebody_b": "a chest armour made of large faceted blue crystal plates",
+    "wolfram_platebody_a": "a black glass chest armour shaped like a ribcage of thorns with white edges and a red eye in the middle",
+    "wolfram_platebody_b": "a black spiked chest armour with huge hooked shoulder blades, white glinting edges",
+    "bronze_platelegs_a": "a pair of short bronze thigh plates over a brown leather skirt",
+    "bronze_platelegs_b": "a simple bronze leg armour with round knee discs",
+    "iron_platelegs_a": "dull iron leg armour with two leather buckled straps on each leg",
+    "iron_platelegs_b": "iron leg armour made of thick chain with square knee plates",
+    "steel_platelegs_a": "bright steel leg armour with tall pointed knee spikes and layered hip plates",
+    "steel_platelegs_b": "steel leg armour with long pointed hip plates like petals",
+    "mithril_platelegs_a": "slim silver blue leg armour with fins sweeping back from the knees",
+    "mithril_platelegs_b": "silver blue scale leg armour like a fish tail split in two",
+    "rune_platelegs_a": "wide heavy pale leg armour with a glowing blue rune cut in each thigh",
+    "rune_platelegs_b": "pale leg armour with a rune stone hanging from the belt like a tabard",
+    "ember_platelegs_a": "black iron leg armour with fire coming out at the knees and glowing cracks",
+    "ember_platelegs_b": "black leg armour with clawed knee plates and a burning belt",
+    "dawn_platelegs_a": "golden leg armour with a sun disc on each knee and a long white cloth in front",
+    "dawn_platelegs_b": "golden leg armour with feather shaped plates layered down each leg",
+    "cobalt_platelegs_a": "rough stone leg armour with blue crystals growing out of the knees",
+    "cobalt_platelegs_b": "leg armour made of large faceted blue crystal plates",
+    "wolfram_platelegs_a": "black glass leg armour with long white edged thorns at the knees and hips",
+    "wolfram_platelegs_b": "black leg armour shaped like the back legs of a beast, a red eye on the belt"
+   }
+  },
+  "weapons": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "bronze_sword_a": "a short wide leaf shaped bronze sword with a round pommel",
+    "bronze_sword_b": "a short bronze sword with a curved back tip",
+    "iron_sword_a": "a plain straight iron sword with a simple crossbar, a notch in the blade",
+    "iron_sword_b": "a short thick iron sword with a square cut tip",
+    "banded_sword_a": "a wide dark cleaver sword with three bright brass bands across the blade",
+    "banded_sword_b": "a dark sword with a brass basket hand guard",
+    "mithril_sword_a": "a slim silver blue curved saber with a flowing wave shaped edge",
+    "mithril_sword_b": "a silver blue sword with two thin blades side by side and a gap between",
+    "rune_sword_a": "a wide pale greatsword with three glowing blue rune holes cut through the blade",
+    "rune_sword_b": "a pale sword whose blade is broken in floating pieces joined by blue rune light",
+    "ember_sword_a": "a black sword with a blade shaped like a tall wavy flame, glowing orange cracks",
+    "ember_sword_b": "a sword whose blade is burning coals held in an iron frame",
+    "dawn_sword_a": "a golden sword with a rayed half sun for a guard and a white blade",
+    "dawn_sword_b": "a golden sword with two feathered wings for a guard",
+    "cobalt_sword_a": "a sword with a jagged blade of blue crystal shards growing sideways",
+    "cobalt_sword_b": "a sword that is one huge raw blue crystal on a stone handle",
+    "wolfram_sword_a": "a black glass sword with big hooked thorns along both edges and a red eye in the guard",
+    "wolfram_sword_b": "a black jagged broken blade with bright white edges, a claw for a guard",
+    "iron_warhammer_a": "a plain iron hammer with a square block head and a brown handle",
+    "iron_warhammer_b": "a small headed iron hammer with a spike at the back",
+    "banded_warhammer_a": "a barrel shaped dark iron hammer with bright brass hoops",
+    "banded_warhammer_b": "a dark hammer with a brass capped head and a red leather handle",
+    "steel_warhammer_a": "a steel hammer whose striking face is four sharp pyramid teeth, long beak at the back",
+    "steel_warhammer_b": "a steel mace with six wide fin blades around the head",
+    "mithril_warhammer_a": "a slim silver blue hammer with a head shaped like a leaping fish",
+    "mithril_warhammer_b": "a silver blue hammer with a swept back wing behind the head",
+    "rune_warhammer_a": "a giant square pale stone hammer head with a glowing blue rune cut through it",
+    "rune_warhammer_b": "a hammer whose stone head floats above the handle on blue light",
+    "ember_warhammer_a": "a hammer whose head is a burning iron furnace with a small grate",
+    "ember_warhammer_b": "a cracked black hammer head glowing orange inside, flames streaming off the back",
+    "dawn_warhammer_a": "a golden mace with a rayed sun for a head",
+    "dawn_warhammer_b": "a golden hammer with a wing on each side of the head",
+    "cobalt_warhammer_a": "a hammer whose head is a cluster of huge blue crystals",
+    "cobalt_warhammer_b": "a stone hammer with a jagged blue crystal spike at each end",
+    "wolfram_warhammer_a": "a black glass ball mace covered in long white edged thorns, a red eye in the middle",
+    "wolfram_warhammer_b": "a black hammer with a head shaped like a snarling beast skull"
+   }
+  }
+ }
+}

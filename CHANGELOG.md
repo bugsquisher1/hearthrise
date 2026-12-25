@@ -43,6 +43,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
 
+**New monsters in The Sewer.** The Sewer's monsters and the Rat King have new art and animations, and so does the Rat in the Mill Cellar. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+
+**New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.
+
 **The town holds still.** Opening or closing a window in town no longer moves the camera.
 
 **Smaller fixes.**

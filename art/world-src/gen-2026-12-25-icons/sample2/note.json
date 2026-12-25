@@ -1,0 +1,85 @@
+{
+ "calls": {
+  "food-2": {
+   "slots_n": 64,
+   "job": "a8a97888-8053-4cd4-aff5-f7f589703a99",
+   "object": "0e2b2ad8-b5d8-422f-ad83-aa57f25e8593",
+   "styles": [
+    "lobster",
+    "pumpkin",
+    "tomato",
+    "goldenroot_tea"
+   ],
+   "ids": [
+    "cooked_shark_a",
+    "cooked_shark_b",
+    "cooked_shark_c",
+    "cooked_shark_d",
+    "cooked_trout_a",
+    "cooked_trout_b",
+    "cooked_trout_c",
+    "cooked_trout_d"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 9960,
+   "balance_after_submit": 9960,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "iron-2": {
+   "slots_n": 64,
+   "job": "286e9672-e534-4f44-8ffb-595d9b4c7c6e",
+   "object": "756fd7b0-d56f-4ad4-bad7-ecc6a716b595",
+   "styles": [
+    "dawn_helm",
+    "coppercap_shield",
+    "watchknight_body",
+    "coffer_guards_helm"
+   ],
+   "ids": [
+    "iron_platebody_a",
+    "iron_platebody_b",
+    "iron_reinforced_a",
+    "iron_reinforced_b",
+    "iron_reinforced_c",
+    "iron_fitted_a",
+    "iron_fitted_b",
+    "iron_fine_a",
+    "steel_platebody_a",
+    "steel_platebody_b"
+   ],
+   "slots": "slot i = ids[i % 10] for i < 60, rest from the description",
+   "balance_before": 9960,
+   "balance_after_submit": 9960,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "monsters": {
+   "slots_n": 16,
+   "job": "3e39adce-ca2e-4478-aa05-5a729c21347c",
+   "object": "4baa9185-0735-4d94-8206-88a9932162d8",
+   "styles": [
+    "styles/rat_king.png",
+    "styles/chief_coppercap.png",
+    "styles/cistern_spider.png",
+    "styles/glade_poacher.png"
+   ],
+   "ids": [
+    "slime",
+    "carrion_crow",
+    "kobold_tosher",
+    "pit_drowned",
+    "turncoat"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 9960,
+   "balance_after_submit": 9960,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9900
+}

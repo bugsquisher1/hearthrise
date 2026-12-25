@@ -115,7 +115,7 @@ function patchCells(root, st, ctx, rare) {
     piece: (p) => element(ctx.doc, pieceCell(ctx.glyphs, p)),
     patchPiece: (li, p) => {
       const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + (p.locked ? t('satchel.locked') : '') + patchNeed(li, st.cs, p.base) + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
-      text(li.querySelector('.hw-count'), n > 1 ? String(n) : '');
+      text(li.querySelector('.hw-count'), n > 1 ? '×' + n : '');
       attr(li, 'aria-label', words);
       cls(li, 'is-locked', p.locked);
       cls(li, 'is-cur', st.sc.piece === p.id);

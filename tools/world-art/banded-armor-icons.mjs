@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG } from './png.mjs';
 import { BANDED_ARMOR, bandedArmorFrom } from '../../src/data/banded-armor.js';
@@ -49,7 +50,7 @@ function band(id) {
   return img;
 }
 /** id -> () => the icon. */
-export const DRAW = Object.freeze(Object.fromEntries(BANDED_ARMOR.map((id) => [id, () => band(id)])));
+export const DRAW = withoutPicks(Object.fromEntries(BANDED_ARMOR.map((id) => [id, () => band(id)])));
 
 if (isMain(import.meta.url)) {
   for (const [id, fn] of Object.entries(DRAW)) writeFileSync(join(DIR, id + '.png'), encodePNG(fn()));

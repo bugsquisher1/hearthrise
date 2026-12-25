@@ -522,3 +522,4 @@
 {"id":"28ddd74e","on":"2026-12-25","move":{"sign-in":{"gzipBytes":180}},"why":"the sign-up captcha, built switched off (auth.js, captcha line), beside the line for a full house (3070)"}
 {"id":"ed32a03a","on":"2026-12-25","move":{"sign-in":{"gzipBytes":75},"town":{"gzipBytes":71}},"why":"boot.js asks for src/app/other-site.js when the page stands in a frame: two lines, no new file for a page in none"}
 {"id":"14319063","on":"2026-12-25","move":{"town":{"gzipBytes":99}},"why":"the Sewer, the Cellar's rats and the Rat King drawn again: their drawings' names, five body sizes and three sheets join the tables the town's art reads first"}
+{"id":"b63cd76e","on":"2026-12-25","move":{"town":{"gzipBytes":132}},"why":"the count on a gear square is written by the page instead of the stylesheet, a few bytes"}

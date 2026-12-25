@@ -1,0 +1,71 @@
+{
+ "description": "a single game item icon for an inventory bag, 32 px pixel art, one bold unmistakable silhouette that fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "javelins": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "practice_javelin_a": "a blunt wooden throwing stick with a round padded cloth ball for a head",
+    "practice_javelin_b": "a plain wooden pole sharpened to a point, a rag tied under the tip",
+    "iron_javelin_a": "a short throwing spear with a small square iron spike and one iron ring, brown pole",
+    "iron_javelin_b": "a simple iron throwing spear with a plain leaf shaped head tied on with cord",
+    "eelwater_javelin_a": "a river fishing spear with three barbed prongs like a fork, a wriggling green eel stuck on it",
+    "eelwater_javelin_b": "a long eel spear, wide comb of barbed teeth, wet weed hanging from the pole",
+    "steel_javelin_a": "a throwing spear with a very long thin needle head of bright steel, half its length",
+    "steel_javelin_b": "a steel throwing spear with a big arrow shaped head and two swept back barbs",
+    "fordmark_javelin_a": "a throwing spear with a small red and white swallowtail flag tied below the head, a ring of river stones",
+    "fordmark_javelin_b": "a river marker pole with a spear tip, painted in thick red and white bands",
+    "mithril_javelin_a": "a slim silver blue throwing spear whose tail has two long metal fins like a fish",
+    "mithril_javelin_b": "a silver blue throwing spear with a twisted corkscrew head",
+    "rune_javelin_a": "a throwing spear with a wide pale diamond head with a big glowing blue rune hole cut through it",
+    "rune_javelin_b": "a throwing spear whose head floats free in two halves around a glowing blue rune stone",
+    "ember_javelin_a": "a throwing spear whose head is a tall burning flame in an iron cage",
+    "ember_javelin_b": "a black throwing spear with a cracked glowing orange lava head, fire trailing back along the pole",
+    "last_bearer_javelin_a": "a throwing spear with a small coffin shaped lantern hanging below a white bone head",
+    "last_bearer_javelin_b": "a broken funeral banner pole with a bone spear tip, long torn black and white cloth streaming",
+    "dawn_javelin_a": "a golden throwing spear with a big rayed sun disc behind the point",
+    "dawn_javelin_b": "a golden throwing spear with two spread feathered wings below the head",
+    "plumb_line_javelin_a": "a throwing spear with a heavy brass teardrop plumb weight for a head and a long coil of builder's string",
+    "plumb_line_javelin_b": "a brass pointed plumb bob on a pole, white string wound thickly around it",
+    "cobalt_javelin_a": "a throwing spear with three jagged blue crystal shards for a head",
+    "cobalt_javelin_b": "a rough stone pole with a huge blue crystal growing through the end",
+    "wolfram_javelin_a": "a black glass throwing spear with a hooked spiked head with white edges and a red eye",
+    "wolfram_javelin_b": "a black harpoon of broken obsidian, big backward thorns down the whole pole, white glinting edges"
+   }
+  },
+  "staves": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "apprentice_staff_a": "a plain crooked walking stick with a single green leaf at the top",
+    "apprentice_staff_b": "a simple wooden staff with a small bundle of herbs tied to the top",
+    "oak_staff_a": "a thick wooden staff with a big round knotted burl on top and an acorn hanging from it",
+    "oak_staff_b": "a heavy wooden staff that forks into a wide Y shape at the top",
+    "banded_staff_a": "a wooden staff with four wide brass rings and a brass bell shaped cap",
+    "banded_staff_b": "a staff topped with a large open brass hoop",
+    "willow_staff_a": "a staff that bends over at the top with long hanging green leaves like a weeping tree",
+    "willow_staff_b": "a shepherd shaped staff braided from thin green branches, leaves hanging in a curtain",
+    "maple_staff_a": "a staff with one giant red maple leaf spread at the top",
+    "maple_staff_b": "a staff with an orange amber stone held by a claw of red branches",
+    "yew_staff_a": "a dark red staff with a twisted spiral head full of red berries",
+    "yew_staff_b": "a dark staff with a pair of wooden antlers and red berries",
+    "runewood_staff_a": "a pale staff with a floating ring of glowing blue rune stones around its top",
+    "runewood_staff_b": "a pale staff split open at the top with a glowing blue light between the halves",
+    "duskwood_staff_a": "a black staff with a huge silver crescent moon on top",
+    "duskwood_staff_b": "a black staff with a raven sitting on it, wings half open, a silver moon behind",
+    "juniper_staff_a": "a green scaled staff with a bronze dragon claw gripping a large green gem",
+    "juniper_staff_b": "a green staff wrapped by a coiled bronze serpent",
+    "rowan_staff_a": "a living red wooden staff with an open wooden hand at the top, a flame in its palm",
+    "rowan_staff_b": "a gnarled red staff whose top is a wooden face with glowing eyes and branch horns"
+   }
+  }
+ }
+}

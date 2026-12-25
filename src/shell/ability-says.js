@@ -51,6 +51,7 @@ export function abilityNumbers(id) {
   if (r.drags) out.pulls = r.drags;
   if (r.reach) out.reach = r.reach;
   if (r.hastens) out.sooner = secs(r.hastens.ms);
+  if (r.stunMs) out.down = secs(r.stunMs);
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
 }

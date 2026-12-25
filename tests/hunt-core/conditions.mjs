@@ -460,7 +460,7 @@ const cases = {
     const near = mon(M, 10, 0, 13, 4, { target: 2 }), on = mon(M, 11, 0, 9, 3, { target: 3 });
     const inst = instOf(M, world(M, [h, tank, healer, near, on])), row = heroRow(M, { range: 1 });
     inst.grid = openGrid(M); inst.heroes = { 1: row };
-    const is = (who, id = 'precision_shot', u = h) => M.cond.testSlot(inst, u, row, ab(id, [c('enemy_attacking', 'eq', true, who)])).pass;
+    const is = (who, id = 'far_hook', u = h) => M.cond.testSlot(inst, u, row, ab(id, [c('enemy_attacking', 'eq', true, who)])).pass;
     if (!is('ranged') || !is('healer') || !is()) return 'an enemy after the Healer does not read as one after a ranged hero';
     if (is('self') || is('mage') || is('melee_dps')) return 'it reads as after a hero it is not after';
     if (is('ranged', 'power_strike')) return 'a blow that reaches one tile answers for an enemy three away';
@@ -473,7 +473,7 @@ const cases = {
     on.holdMs = 4000; if (is('ranged')) return 'what the off-tank holds reads as loose';
     on.target = 3; if (!is('ranged')) return 'one that broke off a hold does not read';
     /* the cast goes to it, not to the one the hero fights */
-    const cx = { inst, u: h, h: row, slot: ab('precision_shot'), aim: null, ally: null };
+    const cx = { inst, u: h, h: row, slot: ab('far_hook'), aim: null, ally: null };
     M.cond.holds(cx, c('enemy_attacking', 'eq', true, 'ranged'));
     return cx.foe === on ? null : 'the attack is not aimed at the enemy after the Healer';
   },

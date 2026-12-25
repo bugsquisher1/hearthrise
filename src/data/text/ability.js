@@ -141,6 +141,8 @@ export const ABILITY_TEXT = Object.freeze({
   hint_bristle: 'Strongest when you are surrounded.',
   does_rime_strike: 'Deals ice damage to a single enemy, with {more}% more damage to Chilled targets.',
   hint_rime_strike: 'Use it after an ability that applies Chill.',
+  does_shield_throw: 'Strikes a single enemy up to {reach} tiles away, interrupts its current attack or spell and stuns it for {down} seconds. An enemy attacking an ally other than a tank attacks you instead for {hold} seconds. Bosses, Brutes and Warders cannot be stunned.',
+  hint_shield_throw: 'Use it when an enemy attacks your ranged heroes.',
   does_press_on: 'Strikes a single enemy. The cooldown resets when that enemy dies.',
   hint_press_on: 'Strongest against enemies that die quickly.',
   does_rimed_edge: 'Deals ice damage to a single enemy and applies Chill, reducing its damage.',

@@ -124,7 +124,7 @@ export const METRICS = Object.freeze([
   /* WHOM AN ENEMY IS AFTER (Tyler, 2026-12-25: "if enemy is attacking x character, use hammer leap"): one that a tank or an off-tank holds is not after them. Whoever
      the rule names, an attack goes to that enemy (conditions.js foeWhere). A role, never a name: a hero who leaves or dies takes no rule along. No tank and no
      off-tank among them, since theirs is held. */
-  Object.freeze({ id: 'enemy_attacking', say: 'an enemy is attacking', tip: 'An enemy is attacking', subjectAfter: true, value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, subject: ATTACKED }),
+  Object.freeze({ id: 'enemy_attacking', say: 'an enemy is attacking', tip: 'An enemy is attacking', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, subject: ATTACKED }),
   Object.freeze({ id: 'in_fight', say: 'the fight is on', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the slot's own attack, its element and its weapon type, against its aim (else my target): it takes more from it, or less */
   Object.freeze({ id: 'target_weak', say: 'your target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),

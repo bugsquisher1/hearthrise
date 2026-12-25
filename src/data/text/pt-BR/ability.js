@@ -121,6 +121,8 @@ export const ABILITY = {
   hint_bristle: 'Mais forte quando você está cercado.',
   does_rime_strike: 'Causa dano de gelo a um único inimigo, com {more}% mais dano a alvos Gelados.',
   hint_rime_strike: 'Use depois de uma habilidade que deixe o inimigo Gelado.',
+  does_shield_throw: 'Atinge um único inimigo a até {reach} quadrados de distância, interrompe o ataque ou feitiço atual dele e o atordoa por {down} segundos. Um inimigo que ataca um aliado que não é tanque passa a atacar você por {hold} segundos. Chefes, Brutamontes e Protetores não podem ser atordoados.',
+  hint_shield_throw: 'Use quando um inimigo atacar seus heróis à distância.',
   does_press_on: 'Atinge um único inimigo. A recarga é zerada quando esse inimigo morre.',
   hint_press_on: 'Mais forte contra inimigos que morrem rápido.',
   does_rimed_edge: 'Causa dano de gelo a um único inimigo e o deixa Gelado, reduzindo o dano que ele causa.',

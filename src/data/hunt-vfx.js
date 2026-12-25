@@ -101,7 +101,7 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
     harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
-    shield_bash: 'fx_power_strike', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
+    shield_bash: 'fx_power_strike', shield_throw: 'fx_power_strike', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
     anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
     press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
     barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',

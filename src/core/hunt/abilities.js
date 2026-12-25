@@ -683,8 +683,8 @@ function effect(inst, u, row, t, sc, v) {
         strike(t);
         for (const m of near) landHit(inst, sc, u, m, dmg(), el, share, sg);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
-        /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; no Challenge takes it before that runs out) */
-        if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(inst, sc, u, t, row.leap.turnsMs + stunLeft(t), 1);
+        /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; the holding tank's Challenge may take it sooner) */
+        if (t.alive === true && looseOnAlly(inst, u, t)) { const ms = row.leap.turnsMs + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
         break;
       }
       for (let i = 0; i < (row.hits || 1); i++) {

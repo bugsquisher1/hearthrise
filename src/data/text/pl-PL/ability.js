@@ -121,6 +121,8 @@ export const ABILITY = {
   hint_bristle: 'Najlepiej działa, gdy otaczają cię wrogowie.',
   does_rime_strike: 'Zadaje jednemu wrogowi obrażenia od mrozu, a Wychłodzonym celom o {more}% większe.',
   hint_rime_strike: 'Użyj po zdolności, która nakłada Wychłodzenie.',
+  does_shield_throw: 'Trafia jednego wroga z odległości do {reach} pól, przerywa jego bieżący atak lub zaklęcie i ogłusza go na {down} s. Wróg atakujący sojusznika innego niż tank przez {hold} s atakuje ciebie. Bossów, Osiłków i Osłaniaczy nie da się ogłuszyć.',
+  hint_shield_throw: 'Użyj, gdy wróg atakuje twoich bohaterów dystansowych.',
   does_press_on: 'Trafia jednego wroga. Gdy ten wróg zginie, zdolność odnawia się od razu.',
   hint_press_on: 'Najlepiej działa przeciw wrogom, którzy szybko giną.',
   does_rimed_edge: 'Zadaje jednemu wrogowi obrażenia od mrozu i nakłada Wychłodzenie, które zmniejsza zadawane przez niego obrażenia.',

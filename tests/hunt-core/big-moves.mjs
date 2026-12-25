@@ -102,9 +102,9 @@ const cases = {
       return x.mons.map((m) => m.target + ':' + m.holdMs).join(' ');
     };
     if (LEAP.turnsMs !== 2000) return 'the hold is ' + LEAP.turnsMs;
-    const got = [await on('ranger'), await on('healer'), await on('tank'), await on('ranger', { holdMs: 3000 }), await on('ranger', { kind: 'boss' })];
-    const want = ['1:3520 2:0', '1:3520 2:0', '2:0 2:0', '2:3000 2:3000', '1:2000 2:0'];
-    if (got.join() !== want.join()) return 'on a ranger, a healer, a tank, one held already, a boss: ' + got.join(' | ');
+    const got = [await on('ranger'), await on('healer'), await on('tank'), await on('ranger', { holdMs: 3000 }), await on('ranger', { kind: 'boss' }), await on('skirmisher', { holdMs: 3000 })];
+    const want = ['1:3520 2:0', '1:3520 2:0', '2:0 2:0', '1:3520 2:3000', '1:2000 2:0', '2:3000 2:3000'];
+    if (got.join() !== want.join()) return 'on a ranger, a healer, a tank, one that broke off a Challenge, a boss, one an off-tank holds: ' + got.join(' | ');
     /* the card's two seconds are ones it can attack in: played on, how long it is held once the Stun is over */
     const T = await of(M, 'src/core/hunt/targeting.js'), x = await slide(M, [{ x: 17, y: 4 }], 'hammerfall'), m = x.mons[0];
     x.w.units.push(hero(M, 2, 20, 4, { ...BIG, role: 'ranger' })); x.w.leader = 2; m.target = 2;
@@ -112,6 +112,39 @@ const cases = {
     let free = 0;
     for (let i = 0; i < 60; i++) { x.run(100); T.chooseTargets(x.inst, x.sc); if (m.holdMs > 0 && m.target === 1 && !holds(m, 'stunned')) free += 100; }
     return free >= 1900 && free <= 2100 ? null : 'held for ' + free + ' ms after its Stun';
+  },
+  /* SHIELD THROW (owner 2026-12-25): the tank's shield at an enemy after a hero who fights from range: down for two seconds, then on the tank for the rest of ten */
+  'shield-throw': async (M) => {
+    const row = M.AD.ABILITIES.shield_throw, T = await of(M, 'src/core/hunt/targeting.js'), C = await of(M, 'src/core/hunt/conditions.js');
+    const thrown = (role, over = {}) => {
+      const x = facing(M, [{ x: 13, y: 3 }, { x: 18, y: 3, ...over }], { role: 'tank', target: null }, 1);
+      x.w.units.push(hero(M, 2, 19, 3, { ...BIG, role })); x.w.leader = 1; x.mons[0].target = 1; x.mons[1].target = 2; x.mons[1].holdMs = over.holdMs || 0; x.h.target = x.mons[0].id;
+      const slot = { action: { type: 'ability', id: 'shield_throw' }, conditions: row.trigger, join: 'and' }, got = C.testSlot(x.inst, x.h, x.inst.heroes[1], slot);
+      x.aim = got.pass ? M.abilities.targetFor(x.inst, x.h, x.inst.heroes[1], row, x.sc, got) : null;
+      x.cast = () => { M.abilities.fire(x.inst, x.h, { row, target: x.mons[1], lines: [] }, x.sc); return x.mons[1].target + ':' + x.mons[1].holdMs; };
+      return x;
+    };
+    const x = thrown('healer'), m = x.mons[1];
+    if (x.aim !== m) return 'it is aimed at ' + (x.aim && x.aim.id) + ', not the enemy on the Healer six tiles off';
+    for (const role of ['tank', 'melee_dps']) if (thrown(role).aim) return 'it is thrown at an enemy on a ' + role;
+    if (thrown('skirmisher', { holdMs: 3000 }).aim) return 'it takes what an off-tank holds';
+    if (!thrown('ranger', { holdMs: 3000 }).aim) return 'it leaves an enemy that broke off a Challenge';
+    if (thrown('healer', { x: 20 }).aim) return 'it reaches eight tiles';
+    const on = x.cast(), ev = x.sc.events.find((e) => e.type === 'cast');
+    if (on !== '1:10000' || !holds(m, 'stunned') || !(lost(m) > 0)) return 'the enemy is on ' + on + (holds(m, 'stunned') ? '' : ', standing') + ', ' + lost(m) + ' lost';
+    if (ev.how !== 'toss' || ev.loop !== row.tossMs) return 'its cast does not say a shield flies';
+    x.run(1900); if (!holds(m, 'stunned')) return 'up again within two seconds';
+    x.run(200); if (holds(m, 'stunned')) return 'still down after two seconds';
+    for (const kind of ['brute', 'warder', 'boss']) { const b = thrown('healer', { kind }), at2 = b.cast(); if (at2 !== '1:10000' || holds(b.mons[1], 'stunned')) return 'a ' + kind + ' is on ' + at2 + (holds(b.mons[1], 'stunned') ? ', knocked down' : ''); }
+    if (thrown('tank').cast() !== '2:0') return 'it takes an enemy off another tank';
+    return T.heldThere(m, x.h) ? null : 'the tank does not hold what it took';
+  },
+  /* A STALKER breaks off a Challenge halfway; what a throw or a leap took stays for the whole hold (monster-roles.js keptOn) */
+  'kept-stays': async (M) => {
+    const R = await of(M, 'src/core/hunt/monster-roles.js'), kind = Object.keys(M.MONSTERS || (await of(M, 'src/data/monsters.js')).MONSTERS).find((k) => k === 'barn_wasp');
+    const at4 = (statuses) => { const x = facing(M, [{ x: 13, y: 3 }], { role: 'tank' }, 1), m = x.mons[0]; x.inst.monsters = { ...KINDS, swarm: { role: 'stalker' } }; x.w.units.push(hero(M, 2, 14, 4, { hp: 10, maxHp: 10, role: 'healer' })); m.target = 1; m.holdMs = 4000; m.statuses = statuses; return R.reaimOf(x.inst, m); };
+    if (at4([]) === null) return 'a Stalker stays past half of a Challenge' + (kind ? '' : ' (no Barn Wasp)');
+    return at4([{ s: 'kept', src: 1, tier: 1, left: 4000, ms: 10000 }]) === null ? null : 'a Stalker that was knocked down breaks off halfway too';
   },
   'leap-stays': async (M) => {
     const far = [{ x: 16, y: 3 }];
@@ -356,9 +389,12 @@ const mutants = [
   { name: 'the leap never lands beside its target', case: 'leap-lands', edits: [[BM, '  setDown(inst, u, best.x, best.y);\n', '']] },
   { name: 'the landing deals the whole hit to all', case: 'leap-lands', edits: [['src/core/hunt/abilities.js', '* row.leap.sharePm) / 1000)', '* 1000) / 1000)']] },
   { name: 'the Stun runs out in the air', case: 'leap-lands', edits: [[BM, '    stretchStatus(m, id, u.id, landMs);\n', '']] },
-  { name: 'the leap peels nobody', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(', 'if (false) turnFrom(']] },
+  { name: 'the thrown shield knocks nobody down', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', 'if (row.stunMs && movable(inst, t))', 'if (false)']] },
+  { name: 'the thrown shield knocks a boss down', case: 'shield-throw', edits: [['src/core/hunt/abilities.js', 'if (row.stunMs && movable(inst, t))', 'if (row.stunMs)']] },
+  { name: 'what a throw turned breaks off halfway', case: 'kept-stays', edits: [['src/core/hunt/monster-roles.js', '  if (keptOn(m)) return null;\n', '']] },
+  { name: 'the leap peels nobody', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) { const ms', 'if (false) { const ms']] },
   { name: 'the Stun eats the hold', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'row.leap.turnsMs + stunLeft(t)', 'row.leap.turnsMs']] },
-  { name: 'the leap takes one off the tank', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(', 'if (t.alive === true) turnFrom('], ['src/core/hunt/targeting.js', 'isAlly(u, on) && !isTank(on)', 'isAlly(u, on)']] },
+  { name: 'the leap takes one off the tank', case: 'leap-peels', edits: [['src/core/hunt/abilities.js', 'if (t.alive === true && looseOnAlly(inst, u, t)) { const ms', 'if (t.alive === true) { const ms'], ['src/core/hunt/targeting.js', 'isAlly(u, on) && !isTank(on)', 'isAlly(u, on)']] },
   { name: 'a hero with Chase off leaps', case: 'leap-stays', edits: [[BM, 'u.chase === true && !(lead', '!(lead']] },
   { name: 'it leaps ahead of the pull', case: 'leap-stays', edits: [[BM, 'lead.path.length > 0);', 'false);']] },
   { name: 'the wand takes a boss or a Brute', case: 'gather-pulls', edits: [[BM, ' && movable(inst, m) && los', ' && los']] },

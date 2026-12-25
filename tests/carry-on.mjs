@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/2341-carry-on-tally-room.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql supabase/migrations/1197-party-storage-draw.sql supabase/migrations/1912-party-told-before-bold.sql src/shell/go-ask.js supabase/migrations/2130-party-start-rules.sql
+// mutant-anchors: supabase/migrations/2730-training-in-town.sql supabase/migrations/1024-carry-on.sql supabase/migrations/2341-carry-on-tally-room.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql supabase/migrations/1197-party-storage-draw.sql supabase/migrations/1912-party-told-before-bold.sql src/shell/go-ask.js supabase/migrations/2130-party-start-rules.sql
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -1252,9 +1252,10 @@ async function dressArm(db, M) {
       if (mode === 'viewed' && v.needs.shown.some((r) => r.kind === 'gear_choice')) bad.push('CO-DRESS with the line on, Needs you still asks: ' + JSON.stringify(v.needs.shown));
     }
     /* a piece a partner's saved loadout wears is no spare (played 2026-12-23: the leader's Iron Platebody went to another hero, and its loadout was refused
-       at every Start after): the ground's loadout is the first one, so the partner goes out in that very helm; the tank's own finds still go on */
+       at every Start after), so the tank goes without a helm. The partner goes as it stands, in the Reinforced one, though the ground's loadout is
+       the first (Tyler 2026-12-25, goAsWorn); the tank's own finds still go on */
     const kept = await run('loadout');
-    if (kept.worn.helmet || kept.mate !== 'bronze_helm' || kept.spare || kept.passed || kept.worn.body !== 'bronze_platebody' || kept.open !== 2) bad.push('CO-DRESS a partner\'s loadout wears the Bronze Helm: the tank went out in ' + JSON.stringify(kept.worn) + ', the partner in ' + kept.mate + ' with ' + kept.spare + ' spare, ' + kept.passed + ' bank rows, ' + kept.open + ' hunts open');
+    if (kept.worn.helmet || kept.mate !== 'bronze_helm_reinforced' || kept.spare !== 1 || kept.passed || kept.worn.body !== 'bronze_platebody' || kept.open !== 2) bad.push('CO-DRESS a partner\'s loadout wears the Bronze Helm: the tank went out in ' + JSON.stringify(kept.worn) + ', the partner in ' + kept.mate + ' with ' + kept.spare + ' spare, ' + kept.passed + ' bank rows, ' + kept.open + ' hunts open');
     const off = await run('off');
     if (off.worn.body || off.worn.helmet || off.open !== 2 || off.wearSent.length) bad.push('CO-DRESS with the line off the tank went out in ' + JSON.stringify(off.worn) + ' after ' + off.wearSent.length + ' wear asks');
     if (!off.needs.shown.some((r) => r.kind === 'gear_choice' && /^1 hero has better gear in the bag\.$/.test(r.text))) bad.push('CO-DRESS with the line off Needs you reads ' + JSON.stringify(off.needs));
@@ -2539,7 +2540,7 @@ const MUTANTS = [
   { name: 'the Start hands over what a saved loadout wears', arm: 'dress', want: /^CO-DRESS a partner's loadout/, src: ['src/core/upgrade-pick.js',
     "(left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);", '(left.get(slot).get(id) || 0);'] },
   { name: 'the server puts nothing on', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, fn: FN.wear,
-    find: "    if (v_kind = 'idle' and v_s.id is null) or (v_s.id is not null and not public.hr_hunt_away(v_s.hunt_id)) then v_free := v_free || v_slot; end if;", replace: '    null;' },
+    find: "    if (v_kind = 'idle' and v_s.id is null) or (v_s.id is not null and not public.hr_hunt_away(v_s.hunt_id)) then v_free", replace: '    if false then v_free' },
   { name: 'the press dresses with the line off', arm: 'dress', want: /^CO-DRESS with the line off/, src: ['src/shell/carry-on.js',
     "const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot) : null);",
     "const wearFor = (ctx, plan) => plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot);"] },

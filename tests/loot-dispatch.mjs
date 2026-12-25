@@ -55,6 +55,7 @@ const FILE = '2027-01-23-loot-dispatch.sql';
 const COPY_FILE = '2027-04-24-loot-plan-copy.sql';
 const STORE_FILE = '1288-store-day-budget.sql';   // restated hr_loot_dispatch (N-17), the image 1457 (renumbered from 1390) was written against
 const CACHE_FILE = '1438-ground-caches.sql';      // restated hr_loot_rule_set (the caches' open plans) after 1130
+const DISPATCH = 'public.hr_loot_dispatch(integer,uuid)';   // planted in its live body (1457-market-wanted.sql, spliced by 2730-training-in-town.sql)
 const DISPATCH_FILE = '1457-market-wanted.sql';    // restates hr_loot_dispatch last (Wanted orders: the players first): its mutants are planted there
 const MIG = join(ROOT, 'supabase', 'migrations', FILE);
 const idem = () => crypto.randomUUID();
@@ -489,19 +490,18 @@ const MUTANTS = [
     find: '  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  if not public.hr_rpc_gate', repl: '  if not public.hr_rpc_gate' },
   { arm: 'LD-COPY', file: COPY_FILE, why: 'the copy writes nothing',
     find: '    perform public.hr_item_rule_put(v_uid, p_slot, v_row.item_id, v_row.locked, v_row.want, v_row.restock);\n', repl: '' },
-  { arm: 'LD-FULL', file: DISPATCH_FILE, why: 'a deposit ignores the Storage room',
+  { arm: 'LD-FULL', fn: DISPATCH, why: 'a deposit ignores the Storage room',
     find: '      if not public.hr_storage_room_fits(v_uid, v_row.item_id) then', repl: '      if false and not public.hr_storage_room_fits(v_uid, v_row.item_id) then' },
-  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'the sale pays twice the catalogue bid',
+  { arm: 'LD-PLAY', fn: DISPATCH, why: 'the sale pays twice the catalogue bid',
     find: '      v_gold   := v_gold + v_q * v_row.unit;', repl: '      v_gold   := v_gold + 2 * v_q * v_row.unit;' },
-  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a hunting hero is dispatched',
-    find: '  if public.hr_hunt_away(v_s.hunt_id) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'',
-    repl: '  if false then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'' },
-  { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a locked stack is dispatched',
+  { arm: 'LD-PLAY', fn: DISPATCH, why: 'a hunting hero is dispatched',
+    find: '  if public.hr_hunt_away(v_s.hunt_id) then', repl: '  if false then' },
+  { arm: 'LD-PLAY', fn: DISPATCH, why: 'a locked stack is dispatched',
     find: '    if v_row.locked then v_locked := v_locked + 1; continue; end if;', repl: '    if false then v_locked := v_locked + 1; continue; end if;' },
   { arm: 'LD-PLAY', why: 'a sell plan sells at pickup again',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   /* Both key checks out (one backend cannot race two presses, so either check alone still answers the replay here). */
-  { arm: 'LD-REPLAY', file: DISPATCH_FILE, why: 'a decided key runs again',
+  { arm: 'LD-REPLAY', fn: DISPATCH, why: 'a decided key runs again',
     pairs: [['  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  -- SETTLE', '  v_r := null;\n  -- SETTLE'],
       ['  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n  -- A hero', '  v_r := null;\n  -- A hero']] },
   /* hr_loot_plan_refusal's last author is 1438-ground-caches.sql (the open plans), so its two mutants are planted there */
@@ -557,8 +557,24 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   let missed = 0;
+  /* hr_loot_dispatch is planted in the live body: 1457 writes it last whole and 2730-training-in-town.sql splices it at a pinned md5, so a
+     chain replayed over a planted 1457 stops at that pin */
+  let live = null;
   for (const mu of MUTANTS) {
     let db;
+    if (mu.fn) {
+      if (!live) { live = (await bootReplay()).db; await ctx.H.pinDice(live); }
+      const was = (await live.query('select pg_get_functiondef($1::regprocedure) as d', [mu.fn])).rows[0].d.replace(/\r/g, '');
+      const edits = mu.pairs || [[mu.find, mu.repl]];
+      if (edits.some(([find]) => was.split(find).length !== 2)) { console.error(`✗ HARNESS ${mu.arm} (${mu.why}): ${mu.fn} does not hold the anchor exactly once`); missed++; continue; }
+      await live.exec(edits.reduce((d, [find, repl]) => d.replace(find, () => repl), was));
+      const [r] = await runArms(live, ctx, [mu.arm]);
+      await live.exec(was);
+      const real = r.problems.filter((x) => !x.startsWith('HARNESS') && !x.startsWith('CONTROL'));
+      if (real.length) console.log(`✓ ${mu.arm} catches: ${mu.why} — ${real[0].slice(0, 140)}`);
+      else { console.error(`✗ ${mu.arm} MISSED: ${mu.why}${r.problems.length ? ' (' + r.problems[0].slice(0, 200) + ')' : ''}`); missed++; }
+      continue;
+    }
     try { ({ db } = await bootReplay({ patches: new Map([[mu.file || FILE, [selfCheckOff(mu.file), ...(mu.pairs || [[mu.find, mu.repl]])]]]),
       /* The arms play a real hunt on today's engine: a chain cut here holds an older world shape (2027-02-11-no-fight's
          catalogue moved it), so every settle answers world_shape_pending and the hunt picks up nothing. */

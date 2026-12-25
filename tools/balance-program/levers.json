@@ -3329,7 +3329,7 @@
     },
     {
      "file": "src/data/abilities.js",
-     "text": "bossInterrupts: 2,",
+     "text": "bossInterrupts: 2,   // a boss's wind-ups end at most this many times in a row (monster-spells.js interrupt); measured on real parties 2026-12-25",
      "binding": "ABILITY_RULES"
     }
    ],
@@ -3389,7 +3389,7 @@
    "sites": [
     {
      "file": "src/data/roads.js",
-     "text": "export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520 });",
+     "text": "export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520, turnsMs: 2000 });",
      "binding": "LEAP"
     },
     {
@@ -21138,9 +21138,10 @@
    "pin": "count",
    "keys": [
     "landMs",
-    "reach"
+    "reach",
+    "turnsMs"
    ],
-   "typed": 2
+   "typed": 3
   },
   "src/data/roads.js#LOOP": {
    "pin": "count",

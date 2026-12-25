@@ -674,6 +674,8 @@ function effect(inst, u, row, t, sc, v) {
         const near = nearLanding(inst, u, t, row.leap.r), share = Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * row.leap.sharePm) / 1000) });
         strike(t);
         for (const m of near) landHit(inst, sc, u, m, dmg(), el, share, sg);
+        /* (one that was on an ally who is no tank turns on the hero for a moment, so the tank's next Challenge can take it) */
+        if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(inst, sc, u, t, row.leap.turnsMs, 1);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
         break;
       }

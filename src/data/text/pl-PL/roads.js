@@ -141,7 +141,7 @@ export const ROADS = {
   do_resisting_up: 'Zadaje o {p} więcej obrażeń wrogom odpornym na atak.',
   do_spread_up: 'Skopiowane klątwy zadają o {p} więcej obrażeń.',
   do_spread_up_of: 'Klątwy skopiowane przez {move} zadają o {p} więcej obrażeń.',
-  do_leap_up: '{move} (Młot {level}) to skok do celu w promieniu {reach} pól. Wrogowie w promieniu {r} pól od miejsca lądowania zostają ogłuszeni na 1 s i otrzymują {p} obrażeń ciosu.',
+  do_leap_up: '{move} (Młot {level}) to skok do celu w promieniu {reach} pól. Wrogowie w promieniu {r} pól od miejsca lądowania zostają ogłuszeni na 1 s i otrzymują {p} obrażeń ciosu. Jeśli cel atakuje sojusznika, który nie jest tankiem, przez {hold} s atakuje ciebie zamiast niego.',
   do_loop_up: '{a} i {b}: raz na {s} s oba topory lecą we wszystkich wrogów w promieniu {r} pól, a wracając, trafiają ponownie za {p} obrażeń.',
   do_rip_up: '{move}: oszczepy pozostają wbite w cele, a potem wyrywają się i wracają, ponownie trafiając każdy cel i zadając {p} obrażeń. Odnowienie: {s} s.',
   do_wave_up: '{move} raz na {s} s wysyła też falę. Wrogowie w promieniu {r} pól otrzymują {p} obrażeń Ataku i zostają ogłuszeni na 1 s.',

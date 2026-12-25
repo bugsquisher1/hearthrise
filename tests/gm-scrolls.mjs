@@ -23,7 +23,7 @@
 //   DS-REAL    ★ a death priced by the shipped settle's own Blessing rule is given back to the same totals
 //
 // Exit: 0 green · 1 red · 2 harness.
-// mutant-anchors: supabase/migrations/2380-death-scrolls.sql
+// mutant-anchors: supabase/migrations/2730-training-in-town.sql supabase/migrations/2380-death-scrolls.sql
 // ci-step: db-replay-11 | Scroll of Wrongful Death - Game Master only, from a recorded death, used once by the hero that died
 // ci-run: node tests/gm-scrolls.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gm-scrolls.mjs --mutate
@@ -268,7 +268,7 @@ const MUTANTS = [
   ['DS-MINE', "any of the player's heroes will do", U, 'and d.slot = p_slot', ''],
   ['DS-MINE', 'a scroll taken back still works', U, 'or s.taken_at is not null', ''],
   ['DS-BUSY', 'a hunting hero uses it', U, 'if v_no is not null then return v_no; end if;', ''],
-  ['DS-BUSY', 'a hero at an activity uses it', U, 'if public.hr_playing(v_uid, p_slot) then', 'if false then'],
+  ['DS-BUSY', 'a hero at an activity uses it', U, 'if public.hr_playing(v_uid, p_slot) and not public.hr_trains(v_uid, p_slot) then', 'if false then'],
   ['DS-BLESSED', 'the second Blessing is lost', U, 'used_at = case when v_blessed or not d.blessing then clock_timestamp() end', 'used_at = clock_timestamp()'],
   ['DS-BLESSED', 'a kept scroll gives its XP again', U, 'if s.xp_at is null then\n    update', 'if true then\n    update'],
   ['DS-MANY', 'the newest stand first, given or not', 'public.hr_gm_deaths(integer,boolean)', '(t.state = c_want) desc, ', ''],

@@ -30,9 +30,10 @@
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { settleTownActivity } from './party-intents.js';
-import { huntOf } from './hunt-sections.js';
+import { huntOf, settingsOf } from './hunt-sections.js';
 import { partyMembershipOf } from './party-sections.js';
-import { companyPlanOf } from './company-sections.js';
+import { companyPlanOf, groundSetupOf } from './company-sections.js';
+import { setGroundSetup } from './company-intents.js';
 import { COMPANY_LINES } from '../data/company-lines.js';
 import { STANCE_IDS } from './danger-sections.js';
 
@@ -158,6 +159,15 @@ export async function wearForStart(account, cs, heroes) {
   try { return await companyWear(account, cs, slots); } catch (e) { return null; }
 }
 
+/* EVERY HERO GOES AS IT STANDS (Tyler 2026-12-25: a hammer put back over a scythe). hr_carry_on puts on the loadout the ground was last hunted with
+   (its first with none), so a ground that names another than the one in use is pointed at that first. */
+async function goAsWorn(account, plan) {
+  for (const h of plan ? plan.heroes : []) {
+    const o = h.state === 'go' && h.hunt && typeof account.character === 'function' ? account.character(h.slot) : null, s = o ? settingsOf(o) : null;
+    if (s && Number.isInteger(s.preset) && (groundSetupOf(o, h.hunt) || 0) !== s.preset) await setGroundSetup(account, o, h.hunt, s.preset);
+  }
+}
+
 /** THE ONE PRESS. `gold`: the plan's Blessings gold the player was shown. `jobs`: the heroes whose town job the hunt stops. `wear`: the
     heroes to dress first (companyWear, the server's pick); its answer rides the press's as `wore` (a refusal there never stops the press). `shown`: the plan
     on screen, whose Risks the server holds the press to (risksOf). */
@@ -166,6 +176,7 @@ export async function carryOn(account, cs, gold, slots, jobs, wear, shown) {
   if (!usable(account, cs) || scope === undefined || whole(gold) === null) return { ok: false, error: 'bad_intent', verb: VERB, plan: null };
   for (const o of Array.isArray(jobs) ? jobs : []) await settleTownActivity(o);
   const dressed = Array.isArray(wear) && wear.length ? await companyWear(account, cs, wear) : null;
+  await goAsWorn(account, shown);
   const r = await press(account, cs, gold, scope, shown);
   return dressed && dressed.ok ? Object.assign(r, { wore: dressed.heroes }) : r;
 }
@@ -248,6 +259,7 @@ export async function regear(account, cs, slots, o = {}) {
   const goers = scopeOf(scope.concat(home));
   const read = await carryOnPlan(account, cs, goers);
   if (!read.ok) return read;
+  await goAsWorn(account, read.plan);
   return carryOn(account, cs, read.plan.gold, goers, [], scope);
 }
 

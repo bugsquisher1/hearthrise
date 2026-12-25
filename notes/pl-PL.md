@@ -1,4 +1,4 @@
-## v0.3.51 — 2026-12-27 (Wypada każda broń)
+## v0.3.51 — 2026-12-26 (Wypada każda broń)
 
 **Każda broń może wypaść każdemu bohaterowi.** Na polowaniach wypadają teraz zwykłe bronie, tarcze i księgi zaklęć każdego rodzaju, nie tylko tego, którego używają bohaterowie. Inne rodzaje są rzadsze, mają około jednej piątej zwykłej szansy. W Gąszczu Meadowbrook i w Wickstead wypada wszystkie dziesięć żelaznych broni.
 
@@ -9,3 +9,5 @@
 **Więcej broni w Sklepie.** Okuta Kosa, Okuty Oszczep i Okuty Grymuar są dostępne na poziomie 20 za 22 000 gp. Żelazne Toporki, Dębowa Różdżka, Tarcza Okuta Żelazem i Dębowa Księga Zaklęć są na poziomie 10.
 
 **Koniec z mijaniem pełnej grupy.** Pokonana grupa potworów wraca dopiero wtedy, gdy drużyna zaczyna następne okrążenie. Dzięki temu w Brodzie Haska, Lodowni i na innych terenach drużyna idzie do grupy, która tam jest.
+
+**Poznaj dowolny z dwóch talentów.** Przy wyborze między dwoma talentami każdy ma teraz własny przycisk Poznaj talent.

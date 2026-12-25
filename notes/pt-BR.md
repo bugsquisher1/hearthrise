@@ -1,4 +1,4 @@
-## v0.3.51 — 2026-12-27 (Toda Arma Cai)
+## v0.3.51 — 2026-12-26 (Toda Arma Cai)
 
 **Toda arma pode cair para todo herói.** As caçadas agora dão armas comuns, escudos e grimórios de todos os tipos, não só do tipo que seus heróis usam. Os outros tipos são mais raros, com cerca de um quinto da chance normal. O Matagal de Meadowbrook e Wickstead dão todas as dez armas de Ferro.
 
@@ -9,3 +9,5 @@
 **Mais armas na Loja.** Foice Reforçada, Dardo Reforçado e Tomo Reforçado estão no nível 20 por 22.000 gp. Machadinhas de Ferro, Varinha de Carvalho, Escudo Reforçado com Ferro e Grimório de Capa de Carvalho estão no nível 10.
 
 **Chega de passar reto por um grupo cheio.** Um grupo de monstros que você venceu só volta quando seu grupo começa a próxima volta. Assim, no Vau do Hask, na Casa do Gelo e em outras áreas, o grupo vai até os monstros que estão lá.
+
+**Aprenda qualquer um dos dois Talentos.** Ao escolher entre dois Talentos, cada um agora tem o próprio botão Aprender Talento.

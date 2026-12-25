@@ -93,6 +93,7 @@ const FREED_ROOM = async (id) => {
   const F = await import(new URL('src/shell/window-fit.js' + new URL(boot.src).search, boot.src.replace(/src\/app\/boot\.js.*$/, '')).href);
   const r = Array.from(frame.querySelectorAll('*')).find((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1);
   if (!r) return null;
+  r.scrollTop = 0;   // Hunts opens at its picked ground, further down (2026-12-24)
   const was = r.offsetHeight;
   r.style.maxHeight = was - 100 + 'px';
   r.setAttribute('data-hs-trim', '');

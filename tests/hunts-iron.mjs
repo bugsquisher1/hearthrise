@@ -181,7 +181,7 @@ const NAMES = (w) => {
 const FITS = (w) => {
   const root = document.querySelector(w + '.hw-hunts'), sheet = root.querySelector('.hmap-sheet').getBoundingClientRect(), on = (e) => e.getClientRects().length > 0, out = [];
   const over = (s) => { const e = root.querySelector(s); if (e && on(e) && e.scrollHeight > e.clientHeight + 1) out.push(s + ' ' + e.scrollHeight + '/' + e.clientHeight); };
-  over('.hw-hd-page'); over('.hw-hunt-list');
+  over('.hw-hd-page');   // the list holds every ground, so it scrolls (HU-41)
   for (const p of root.querySelectorAll('.hmap-pin .hmap-name')) { const b = p.getBoundingClientRect(); if (on(p) && (b.left < sheet.left || b.right > sheet.right || b.top < sheet.top || b.bottom > sheet.bottom)) out.push(p.textContent.trim() + ' off the paper'); }
   return out;
 };

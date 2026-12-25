@@ -29,7 +29,7 @@
 //       (the Thicket over the Cellar) must charge three times the XP for the same minutes
 //   C7  T-02 RE-AIMED (12-targets 2.6): on every scale ground (src/data/danger.js DANGER_GROUNDS), a Steady mixed four
 //       (hammer, bow, mage, healer; MID kits) started at its held depth (the game's own start: refStep - startMargin)
-//       earns the hours table's Level XP a head an hour, +-20%, at the ground's reference Level and 10 Levels over it.
+//       earns C7_AT_DEPTH (1.4) times the hours table's Level XP a head an hour, +-20%, at the ground's reference Level and 10 Levels over it.
 //       The real engine (tools/balance-program/redesign/held-four.mjs: 3 seeds x 2 h a cell, 9-17 s a seed; 32 cells, 7.6-12.2 min
 //       on a 4-core runner). Ground rows not on the scale are not judged. A scale ground with no reference Level in REF_LEVEL below
 //       is red: name the Level its refStep was measured at.
@@ -93,6 +93,13 @@ const SNAP = JSON.parse(readFileSync(join(ROOT, 'tools/balance-sim/level-pace.js
    Ford 590 at 45 to 55 in its own tier's kit (held 573 and 594; at 62 the four wears Muster's tier and holds deeper), each wing 480 / 440 at 175) */
 export const REF_LEVEL = { muster_barrows: 60, catacomb_bone_wing: 175, catacomb_flooded_wing: 160 };   // Hask's Ford reads its row (refLevel 46, re-cut 40-52 2026-12-13)   // the Flooded Wing 150-170, reference 160 (12-targets 8.4)
 const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 3, C7_HOURS = 2;
+/* THE TABLE IS A WHOLE HUNT'S PACE, C7 PLAYS ITS BEST PART (2026-12-24). A cell's four starts at its held depth, in its own Level's gear, with the
+   skills live heroes have (tools/balance-sim/skill-lines.mjs asLived; until then it played Melee 25 at Level 41, where live heroes have about 40, and
+   that hid this gap: 1.0). Live hunts also climb from Depth 1, wear gear a tier old and stand in town. MEASURED: 20 live Steady hunts of three days, 1.5 h
+   or longer, before the kill bonuses: 1.01 times the table in the middle (0.50 to 1.51); the same engine at held depth: 1.13 to 1.67 over all 58 cells, 1.4 in the
+   middle, on the old skill rule and the new one alike. So the table's promise is kept by the game as played, and a cell is held both ways round
+   1.4. Re-read BOTH when a kill rate or the hours table moves. */
+const C7_AT_DEPTH = 1.4;
 /* a ground a ruling pays over the table, held both ways round ITS multiple: the Mill Cellar's 250 -> 120 kills a head (Tyler 2026-12-19, the first hunt
    in 3 to 5 minutes; it ends itself at Level 5, so no hero farms it) */
 const C7_RULED = Object.freeze({ mill_cellar: 250 / 120 });
@@ -222,8 +229,8 @@ function judge(w) {
   for (const { ground: g, L } of cellsOf(w.scaleGrounds, w.shard)) {
     const m = w.held && w.held[g] && w.held[g][L];
     if (!m || !Number.isFinite(m.ratio)) { out.push(`C7: ${g} at Level ${L} was not measured`); continue; }
-    const want = C7_RULED[g] || 1;
-    if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND}${want === 1 ? '' : ' of its ruled ' + want.toFixed(2) + 'x'})`);
+    const ruled = C7_RULED[g] || 1, want = ruled * C7_AT_DEPTH;
+    if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND} of ${want.toFixed(2)}x${ruled === 1 ? '' : ', its ruled ' + ruled.toFixed(2) + 'x at depth'})`);
   }
   /* C8: the hours formula's promises (w.hours: the engine's hours a Level, src/core/hunt/danger.js hoursForLevel) */
   {

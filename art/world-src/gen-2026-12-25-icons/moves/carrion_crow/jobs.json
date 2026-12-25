@@ -5,5 +5,165 @@
   "words": "A huge carrion crow in the air with ragged wide black wings with a blue sheen, a bald pink neck, a long bone white beak, a strip of red meat held in its claws.",
   "seed": 300,
   "usage": 1
+ },
+ "idle north": {
+  "job": "0e8c07d3-bddc-41ec-be88-f83e36f98852",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "3ff5ac7f-23d7-4aa6-bb65-b1e5415e8003",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "1dd4e9dc-7ffb-4de4-86af-905ada250fb1",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "d3830482-14cf-4e99-8177-e9a837d79dee",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "0a3527ed-da9d-453b-ac33-b2d663a73542",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "a716ca22-4043-46ce-a7a0-ec83c6a2179b",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "a16334c0-7cd3-4d65-9795-9451d94ca774",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "ec4b4439-d3aa-4091-95ae-215f219ebd8f",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "74ad58fc-2691-4aa7-9a3d-f26f25a21193",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "e1f74ae4-f890-420e-81a1-0bb781ecbbaf",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "a8815ef4-f312-44cf-a745-69338ecd5d05",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "6a22886d-e65a-42a6-9cd2-a9db9999ebfd",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "8bcd134c-1443-4960-ba9a-bed78d713d0a",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "1b574e26-ca0d-4384-a745-7b4cdf42a779",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "b5563e0b-b1cd-4d93-9d58-e0fc2b1054c4",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "732468fa-ee0c-4f7f-9b10-02db9914c4cc",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "0a24fffb-f293-4ca4-a9e7-8a3d51ce8ce7",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "ea8058fc-dc9a-4532-831a-98d2f3dc5524",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "0eff4fcb-9a2c-4e08-9766-2ff0dae94adc",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "3c4bf227-e56f-4e74-8e85-f37ceb6c64b0",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "2b2e02f7-203d-4b72-818b-752c4d19ac40",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "5f041157-c258-4d25-aef4-29b71812c0cf",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "ff749c7f-eaeb-43a3-9724-29517dd9dcdd",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "01812849-86a4-4b62-9f6f-f1f903fe60fb",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "849c942e-802e-49ba-a95d-ac9a252712ce",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "99af646f-31e4-4b92-8c0e-5858ebf4c6f2",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "1d11e951-fa82-4f32-b06f-30606d536d36",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "7014bcdb-9778-4384-9a3d-4ee22a67187a",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "83a97ed9-8f4c-46ce-b9b0-dad4edf2d535",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "e1b52f69-c2ab-4bea-ba5d-1e9fc5a3bc9c",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "6e4f81c9-09a2-4841-8b76-01c64fc1e255",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "8822ff9c-3fcd-40f2-b135-b2af29d3e3fe",
+  "usage": 1
+ },
+ "death south": {
+  "job": "97c0d3f7-5bf5-446e-9d4f-c76c95a343b1",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "6a7c82a8-ad7f-440b-ba2f-f121ce3bf133",
+  "usage": 1
+ },
+ "death east": {
+  "job": "a054d4f4-b2aa-4f1f-9a6f-98f1efa53c2d",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "faed30c4-9a78-404e-a38d-2a87d5c2ad05",
+  "usage": 1
+ },
+ "death north": {
+  "job": "453ef01a-e2ee-4ed9-ac1a-2055ab445b97",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "98eef569-9275-4a96-82b5-6d603ffd82cb",
+  "usage": 1
+ },
+ "death west": {
+  "job": "d5267e72-4403-425b-8e63-e4bc90f6a394",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "cffb409e-6854-48c8-8b73-c323793163c0",
+  "usage": 1
  }
 }

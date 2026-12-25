@@ -31,6 +31,8 @@ import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
 import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel, clockOf } from './chat-lines.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
 import { FIND_HOLD, createFindQueue, findKeyOf } from '../session/find-hold.js';
+import { switchOn } from '../session/player-switch.js';
+import { CRIER_SHOWN } from '../data/play-switches.js';
 import { askVia } from '../session/intent-ledger.js';
 import { reconnectDelay } from '../session/frame-channel.js';
 import { uiIron } from '../render/ui-skin.js';
@@ -106,7 +108,13 @@ export class ChatStore {
   /** The character this store speaks for: the viewed one. */
   character() { const a = this._account; return a.viewed === null ? null : a.character(a.viewed); }
 
-  lines(tab) { return this._lines.get(tab) || []; }
+  /* every line a tab holds; lines() is those the player lets show */
+  _held(tab) { return this._lines.get(tab) || []; }
+  /* THE TOWN CRIER MUTED (src/data/play-switches.js CRIER_SHOWN): the paid lines and the townsfolk's tips are held, not shown, so on again they are
+     there. A line this account paid for stays: its own player must see it went out. */
+  _muted(l) { return (l.npc === true || (l.crier === true && l.fromId !== this._account.userId)) && !this._crierOn(); }
+  _crierOn() { return !this._account.characters || switchOn(this._account.characters(), CRIER_SHOWN); }
+  lines(tab) { const all = this._held(tab); return all.some((l) => l.npc || l.crier) && !this._crierOn() ? all.filter((l) => !this._muted(l)) : all; }
   unread(tab) { return this._unread.get(tab) || 0; }
   /** The viewed hero's party seats this account's heroes alone, so nobody else reads its lines (the server's `party_people`; false when it sends none). */
   get alone() {
@@ -161,12 +169,12 @@ export class ChatStore {
     this._channels(b);
     for (const tab of SERVER_TABS) {
       /* the server's window replaces the server's lines; the client's own stay: the System tab's alerts, a townsperson's line (tell) */
-      const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);
-      for (const l of this.lines(tab)) if (!keep.includes(l)) this._ids.delete(l.id);
+      const keep = this._held(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);
+      for (const l of this._held(tab)) if (!keep.includes(l)) this._ids.delete(l.id);
       this._lines.set(tab, keep);
     }
     for (const row of b.lines) this._take(row, false);
-    for (const tab of SERVER_TABS) this.lines(tab).sort((x, y) => x.at - y.at);
+    for (const tab of SERVER_TABS) this._held(tab).sort((x, y) => x.at - y.at);
     this._listen();
     this._changed();
     return true;
@@ -181,8 +189,8 @@ export class ChatStore {
     this.trade = b.trade === 'trade';
     const moved = ['party', 'clan'].filter((tab) => this[tab] !== was[tab]);
     for (const tab of moved) {
-      const keep = this.lines(tab).filter((l) => l.npc === true);
-      for (const l of this.lines(tab)) if (!keep.includes(l)) this._ids.delete(l.id);
+      const keep = this._held(tab).filter((l) => l.npc === true);
+      for (const l of this._held(tab)) if (!keep.includes(l)) this._ids.delete(l.id);
       this._lines.set(tab, keep); this._unread.delete(tab);
     }
     return moved.length > 0 || traded !== this.trade;
@@ -246,7 +254,7 @@ export class ChatStore {
         let any = this._channels(b);
         this._listen();
         for (const row of b.lines) if (this._take(row, !first)) any = true;
-        if (any) { for (const tab of SERVER_TABS) this.lines(tab).sort((x, y) => x.at - y.at); this._changed(); }
+        if (any) { for (const tab of SERVER_TABS) this._held(tab).sort((x, y) => x.at - y.at); this._changed(); }
       }
     } catch (e) { /* the next join asks again */ } finally {
       c.busy = false;
@@ -284,7 +292,7 @@ export class ChatStore {
 
   _rename(l) {
     const tab = l.system ? null : tabOfChannel(l.channel, this.party, this.clan);
-    const held = tab ? this.lines(tab).find((x) => x.id === l.id) : null;
+    const held = tab ? this._held(tab).find((x) => x.id === l.id) : null;
     if (!held || held.name === l.name) return false;
     held.name = l.name;
     return true;
@@ -298,7 +306,7 @@ export class ChatStore {
     while (at && list[at - 1].at > l.at) at--;
     list.splice(at, 0, l);
     while (list.length > CHAT_LIMITS.linesPerTab) this._ids.delete(list.shift().id);
-    if (live && !this._onScreen(tab)) this._unread.set(tab, this.unread(tab) + 1);
+    if (live && !this._onScreen(tab) && !this._muted(l)) this._unread.set(tab, this.unread(tab) + 1);
   }
 
   /* The server's clock, as its lines are stamped; this browser's before it has answered. */
@@ -339,9 +347,9 @@ export class ChatStore {
 
   /** Take a townsperson's line back (the thing it spoke of has passed): only a line `tell` put there. @returns whether one went */
   untell(tab, id) {
-    const at = this.lines(tab).findIndex((l) => l.id === id && l.npc === true);
+    const at = this._held(tab).findIndex((l) => l.id === id && l.npc === true);
     if (at < 0) return false;
-    this.lines(tab).splice(at, 1);
+    this._held(tab).splice(at, 1);
     this._ids.delete(id);
     this._changed();
     return true;

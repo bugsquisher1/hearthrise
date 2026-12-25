@@ -11,7 +11,7 @@
 // the one this device has heard the fewest times (HEARD_KEY, so a reload carries on
 // through the tips and never starts them over: Tyler 2026-12-23, it only ever talked
 // about Blessings), a tie by lot; a line is said once while its situation stands (factMark). Quiet while a hunt is viewed, and quiet when "Show tips" is off
-// (src/data/tips.js, the player's switch for every hero). A line is this client's and
+// (src/data/tips.js, the player's switch for every hero) or the Town Crier is muted (CRIER_SHOWN). A line is this client's and
 // display-only: it is never sent to the server and no other player sees it
 // (ChatStore.tell), and nothing here gates or spends anything.
 // Loaded by an import() after sign-in (src/shell/watch-doors.js), never on the town's load: the first line is 40 s off (SITE-10).
@@ -24,6 +24,7 @@ import '../data/text/late/criers.js';
 import { TOWN_CRIERS, CRIER_CLOCK, POINTER } from '../data/town-criers.js';
 import { STATION_BY_ID } from '../data/world/stations.js';
 import { TIPS } from '../data/tips.js';
+import { CRIER_SHOWN } from '../data/play-switches.js';
 import { crierFactsOf } from '../session/crier-facts.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { switchOn } from '../session/player-switch.js';
@@ -142,8 +143,8 @@ export function mountTownCriers(win, account, o = {}) {
     const cs = viewed();
     const h = cs ? huntOf(cs) : null;
     takeBack(cs);
-    /* in town, on a showing page, with tips on: else the clock holds, and a hero back from a hunt starts the first gap again */
-    if (!cs || !cs.record || hidden() || (h && !h.ended) || !switchOn(account.characters(), TIPS)) { clock.started = null; return; }
+    /* in town, on a showing page, with tips on and the Town Crier not muted: else the clock holds, and a hero back from a hunt starts the first gap again */
+    if (!cs || !cs.record || hidden() || (h && !h.ended) || !switchOn(account.characters(), TIPS) || !switchOn(account.characters(), CRIER_SHOWN)) { clock.started = null; return; }
     const at = now();
     if (clock.started === null) clock.started = at;
     const social = account.social;

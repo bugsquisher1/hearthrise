@@ -5,6 +5,7 @@
 // Social"); the Settings window draws them like any row and holds no logic of
 // the social side. A row that needs a panel of its own is an action row that
 // OPENS the window owning that panel:
+//   chat.crier       the Town Crier's lines and the townsfolk's tips in Chat, shown or muted: a player switch, one for every hero
 //   social.blocked   Blocked players: opens Friends, whose block list
 //                    (src/shell/windows/block-list.js) lists each block with
 //                    Unblock — ONE hr_block_set. Server state (chat_blocks), so
@@ -13,12 +14,22 @@
 //                    (`shown`), and both stand only where it does. How they are sent: src/shell/windows/settings-discord.js.
 // ════════════════════════════════════════════════════════════════════════
 
+import { CRIER_SHOWN } from './play-switches.js';
+
 const presenceOf = (ctx) => (ctx && ctx.character && typeof ctx.character.read === 'function' ? ctx.character.read('presence') : null) || {};
 /** A yes or no of the server's, null where it has not said. */
 const said = (field) => (ctx) => { const v = presenceOf(ctx)[field]; return typeof v === 'boolean' ? v : null; };
 export const discordShown = said('discord'), discordLinked = said('discord_linked');
 
 export const SOCIAL_SETTINGS = Object.freeze([
+  Object.freeze({
+    id: 'chat.crier',
+    category: 'chat_social',
+    label: 'Town Crier',
+    help: 'Shows Town Crier messages in chat. When off, tips from townsfolk are hidden too.',
+    type: 'toggle', default: CRIER_SHOWN.defaultOn,
+    bind: Object.freeze({ store: 'switch', field: CRIER_SHOWN.field, sw: CRIER_SHOWN }),
+  }),
   Object.freeze({
     id: 'social.blocked',
     category: 'chat_social',

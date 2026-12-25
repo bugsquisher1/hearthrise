@@ -31,6 +31,9 @@ export const SOUND_BACK = Object.freeze({ field: 'sfxBack', defaultOn: false });
 /** The size of Chat's lines, and whether its offensive words are hidden (src/shell/windows/chat-iron.js). */
 export const CHAT_SIZE = word('chatSize', ['normal', 'large']);
 export const CHAT_FILTER = Object.freeze({ field: 'chatClean', defaultOn: true });
+/** The Town Crier in Chat: the lines players pay for and the townsfolk's tips (Tyler 2026-12-25: "an option to mute the town crier stuff").
+    Off, Chat holds neither and counts neither as unread (src/social/chat-store.js), but for a line this account paid for itself. */
+export const CRIER_SHOWN = Object.freeze({ field: 'crierShown', defaultOn: true });
 /** A purchase of this much gold or more asks first (src/shell/spend-ask.js); the presses that always ask still do. */
 export const CONFIRM_OVER = word('buyAsk', ['never', '10k', '100k', '1m'], '100k');
 /** Which alerts tell the player, in the game and as desktop notifications: `kinds` are the alert centre's (src/data/alerts.js). The two with none

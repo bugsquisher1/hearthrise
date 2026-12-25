@@ -15,4 +15,4 @@
 - Analiza polowania liczy złoto zdobyte w Płonącej Wieży.
 - XP/h drużyny jest poprawne dla bohatera, który dołącza lub wraca do trwającego polowania.
 - Czat klanu podaje nazwę unikatu zdobytego przez bohatera.
-- Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast nagolenników.
+- Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.

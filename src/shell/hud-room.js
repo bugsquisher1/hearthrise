@@ -450,7 +450,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   function tipBeside(host, box, card) {
     const doc = worldHud.ownerDocument, at = isPhone() || !uiIron(doc) ? null : ringedOnHud(doc), rel = relTo(worldHud);
     if (!at && !card.classList.contains('is-door')) { standApart(host); return false; }
-    standBeside(host, card, rel(box), at && rel(at.ring), at && at.panel && rel(at.panel), worldHud.clientWidth, worldHud.clientHeight, gap, at && at.bar ? Math.max(gap, rel(at.bar).left) : gap);
+    const sup = worldHud.querySelector('.hi-supwin.is-open'), under = !!sup && !(at && sup.contains(at.ring));   // the Supplies window lies over it: it waits, unless it names a press in there
+    standBeside(host, card, rel(box), at && !under && rel(at.ring), at && at.panel && rel(at.panel), worldHud.clientWidth, worldHud.clientHeight, gap, at && at.bar ? Math.max(gap, rel(at.bar).left) : gap);
     return true;
   }
   let tipWas = null;   // where the tip was read: { key, far: in the Analyzer's column, short: the loot list gave it room }

@@ -262,8 +262,8 @@ async function fightArm(boot) {
   if (!same(may, [[A], [A]])) bad.push('CB-FALL a member an hour in, or a fall short, may claim, or the other may not: ' + JSON.stringify(may));
   await db.query('update public.hr_clan_boss_fighters set fight_ms = $2, falls = $3 where user_id = $1', [B, 2 * HOUR, c.claimFalls]);
   /* THE PIECES, beside a full party with all its Health in: what the other member's heroes put in before the fall, the most it brought, and the clan's points past his
-     Health. Every hero counts the same, a lone one a quarter of a full party; one brought after the fall counts as the points reach its Health, and never takes a piece away */
-  const W = c.partyWeight, share = c.hoursEach * c.pointsPartyHour / c.partyFull, enough = Math.ceil(2 * share), laid = [];
+     Health. Every hero counts the same, a lone one a quarter of a full party; one brought after the fall counts as the points reach its Health, the cheapest first */
+  const W = c.partyWeight, share = c.hoursEach * c.pointsPartyHour / c.partyFull, enough = Math.ceil(W[1] * share / 1000), laid = [];
   const CASES = [['a full party', 4000, 4, 0, 1], ['two heroes', W[1], 2, 0, 1], ['a lone hero', W[0], 1, 0, 0], ['two heroes, then four after the fall', W[1], 4, 0, 1],
     ['a four after the fall, nothing dealt for it', 0, 4, 0, 0], ['a four after the fall, a point under', 0, 4, enough - 1, 0], ['a four after the fall, enough dealt', 0, 4, enough, 1]];
   for (const [, weight, heroes, over] of CASES) await whatIf(db, async () => {
@@ -271,6 +271,40 @@ async function fightArm(boot) {
     await db.query('update public.hr_clan_boss_fighters set weight = 4000, heroes = 4, milli = (select size from public.hr_clan_boss_fights) * 1000, late_milli = 0 where user_id = $1', [A]);
     await tick(db);
     laid.push(await num(db, 'select count(*) from public.hr_clan_boss_fighters where may_claim') === 2 ? (await pieces()).length : 'a claim lost');
+  });
+  /* NOBODY WHO COMES LATE TAKES A PIECE AWAY: clans drawn at random, laid as they stand and again once a member joins late or comes back with more heroes and deals a little.
+     Each fall is laid by the server and by the rule in plain words: points buy the cheapest hero still owed */
+  await whatIf(db, async () => {
+    const F0 = '00000000-0000-4000-8000-00000000c1a0', ids = Array.from({ length: 9 }, (_, i) => '00000000-0000-4000-8000-0000000c1a' + String(i).padStart(2, '0'));
+    await db.query("insert into public.hr_clan_boss_fights (id, clan_id, week, ends) values ($1, null, now(), now() + interval '9 hours')", [F0]);
+    await db.query('insert into auth.users (id) select unnest($1::uuid[]) on conflict (id) do nothing', [ids]);
+    await db.query('insert into public.hr_clan_boss_fighters (fight_id, user_id, week, slot, level, heroes) select $1, u, now(), 0, 45, 1 from unnest($2::uuid[]) u', [F0, ids]);
+    const steps = W.map((w, i) => w - (W[i - 1] || 0)), dear = steps.map((_, i) => i).sort((x, y) => steps[x] - steps[y]);
+    const rule = (clan, points) => {
+      let paid = Math.floor(Math.floor(points) * 1000 * c.partyFull / (c.hoursEach * c.pointsPartyHour)), heroes = 0;
+      for (const i of dear) for (const m of clan) { const had = Math.min(steps[i], Math.max(0, m.weight - (W[i - 1] || 0))), owed = m.heroes > i ? steps[i] - had : 0, buy = Math.min(owed, paid); paid -= buy; heroes += (had + buy) / steps[i]; }
+      return Math.floor(heroes * c.spoils.of / (c.spoils.per * c.partyFull) + 1e-6);
+    };
+    const lay = async (clan, points) => {
+      await db.query(`update public.hr_clan_boss_fighters f set may_claim = m.w is not null, weight = coalesce(m.w, 0), heroes = coalesce(m.h, 1), milli = 0, late_milli = case when f.user_id = $4 then $5::bigint * 1000 else 0 end
+        from unnest($2::uuid[]) with ordinality u(id, n) left join unnest($3::int[], $6::int[]) with ordinality m(w, h, n) using (n) where f.fight_id = $1 and f.user_id = u.id`, [F0, ids, clan.map((m) => m.weight), ids[0], points, clan.map((m) => m.heroes)]);
+      await db.query('delete from public.hr_clan_boss_spoils where fight_id = $1', [F0]);
+      return num(db, 'select public.hr_clan_boss_lay($1, 0)', [F0]);
+    };
+    let seed = 2962; const die = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    const at = (fought, heroes) => ({ weight: fought ? W[fought - 1] : 0, heroes }), ones = Array.from({ length: 5 }, () => at(1, 1));
+    /* the review's own: five lone heroes and a sixth who came late, then a four who barely fights; and two who come back for their last heroes */
+    for (const [clan, points, more, extra] of [[[...ones, at(0, 1)], 315, [...ones, at(0, 1), at(0, 4)], 132], [[at(3, 4), at(2, 2)], 1024, [at(3, 4), at(2, 4)], 0]]) {
+      const laidTwice = [await lay(clan, points), await lay(more, points + extra)];
+      if (!same(laidTwice, [1, 1])) bad.push('CB-SHARE a late party beside the piece already earned left ' + laidTwice + ', want 1,1');
+    }
+    for (let i = 0; i < 120; i++) {
+      const clan = Array.from({ length: 2 + die(6) }, () => { const now = die(5), brought = Math.max(1, now, die(5)); return { weight: now ? W[now - 1] : 0, heroes: brought }; }), points = die(2) ? 0 : die(2600);
+      const back = die(2) ? clan.findIndex((m) => m.heroes < 4) : -1, more = back < 0 ? [...clan, { weight: 0, heroes: 1 + die(4) }] : clan.map((m, n) => (n === back ? { ...m, heroes: 4 } : m)), extra = die(200);
+      const before = await lay(clan, points), after = await lay(more, points + extra);
+      if (before !== rule(clan, points) || after !== rule(more, points + extra)) bad.push(`CB-SHARE the server laid ${before} then ${after}, the rule ${rule(clan, points)} then ${rule(more, points + extra)}: ` + JSON.stringify([clan, points, more, extra]));
+      if (after < before) bad.push(`CB-SHARE help brought late took a piece away (${before} to ${after}): ` + JSON.stringify([clan, points, more, extra]));
+    }
   });
   CASES.forEach(([what, , , , want], n) => { if (laid[n] !== want) bad.push('CB-SHARE ' + what + ' beside a full party left ' + laid[n] + ' pieces, want ' + want); });
   /* each kind of piece can be drawn at every Level, not only the kind the die happens to give */
@@ -394,9 +428,11 @@ const MUTANTS = [
   { name: 'the last fight closed strands a party', arm: 'door', fn: TICK, find: 'and not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', repl: 'and (true or not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', also: { find: 'and h.leave_at is null and h.change_at is null) then', repl: 'and h.leave_at is null and h.change_at is null)) then' }, want: /CB-HOME/ },
   { name: 'one account in two hunts', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: "if exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id", repl: 'if false and exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id', want: /CB-DOOR a second hunt/ },
   { name: 'a fall after the fall pays points', arm: 'fight', fn: CREDIT, find: 'if x.fell_at is not null then', repl: 'if false then', want: /CB-FALL twenty/ },
-  { name: 'a late member\'s share is not asked', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'least(v_in.cost, v_paid)', repl: 'v_in.cost', want: /CB-SHARE a four after the fall, nothing/ },
-  { name: 'a member counts whole with one hero', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: '* r.hero_first +', repl: '* 5 +', want: /CB-SHARE a lone hero/ },
-  { name: 'help brought later takes a piece away', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'where q.fight_id = p_fight and q.may_claim;', repl: 'where q.fight_id = p_fight and q.may_claim and q.weight >= q.heroes * 1000;', want: /CB-SHARE two heroes, then four/ },
+  { name: 'a late member\'s share is not asked', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'least(s.owed, greatest(0, v_paid - s.before))', repl: 's.owed', want: /CB-SHARE a four after the fall, nothing/ },
+  { name: 'a member counts whole with one hero', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'then r.hero_first else', repl: 'then 5 else', want: /CB-SHARE a lone hero/ },
+  { name: 'help brought later takes a piece away', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'q.may_claim group by', repl: 'q.may_claim and q.weight >= r.party_weight[q.heroes] group by', want: /CB-SHARE two heroes, then four/ },
+  { name: 'the dearest hero is paid for first', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'order by t.step::numeric / t.worth, t.k', repl: 'order by t.step::numeric / t.worth desc, t.k', want: /CB-SHARE help brought late took a piece away/ },
+  { name: 'a third hero is paid for before a fourth', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'order by t.step::numeric / t.worth, t.k', repl: 'order by t.k', want: /CB-SHARE a late party beside the piece/ },
   { name: 'the claims open under a hunt', arm: 'fight', fn: TICK, find: 'and h.hunt_id = r.hunt_id and h.ended_at is null));', repl: 'and false));', want: /CB-SHUT the claims opened with/ },
   { name: 'a hunt that never ends holds the claims', arm: 'fight', fn: TICK, find: "f.ends < now() - interval '60 minutes' or", repl: 'false or', want: /CB-SHUT the claims opened not/ },
   { name: 'time alone makes a cache', arm: 'fight', fn: F('hr_clan_boss_caches', 'bigint,integer'), find: ', p_falls / r.claim_falls)', repl: ')', want: /CB-CACHE 4.5 hours a fall short/ },

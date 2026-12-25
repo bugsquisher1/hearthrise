@@ -8,6 +8,7 @@
 //   FD-ROOMS   every weapon a hero can start with is asked, in the Cellar's fourth and fifth rooms, for an ability that weapon has at Level 1; the
 //              interrupt interrupts; the card names it, rings a slot, stands at its own door only, and goes once the bar answers
 //   FD-REST    a hero that stands at a lesson's door goes on with a full mana bar, however much it spent on the way (a Staff, on the real engine)
+//   FD-LONE    a lone hero's last room, once cleared, stays empty for ten seconds: the report opens on it, not on spiders coming back (the real engine)
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
 //   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
@@ -109,6 +110,17 @@ export async function rules(base) {
     is('FD-REST', 'its mana there, percent', least, 100);
   }
 
+  /* FD-LONE */
+  {
+    const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs'), play = await loadPlay(base), { HUNT_GROUNDS } = await imp('src/data/hunt-grounds.js');
+    const act = (id, conditions = [], type = 'ability') => ({ id, action: { type, id }, conditions, join: 'and' }), last = HUNT_GROUNDS.mill_cellar.partyRoom - 1;
+    const bar = [act('crack_plate'), act('turning_cut'), act('cooked_shrimp', [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], 'consume')];
+    let rest = 0;
+    play.run('mill_cellar', 1, ['melee_dps'], { spanMs: 90000, windowMs: 1000, equipment: { weapon: 'practice_club' }, bar: () => structuredClone(bar), start: () => ({ levelXp: 0, skills: { melee: 0, ranged: 0, magic: 0, defense: 0 } }), dropEnded: true, plan: { risk: 'steady', danger: 0 }, gold: 0,
+      onWindow: (x) => { const w = typeof x.world === 'string' ? JSON.parse(x.world) : x.world; if (w && w.w[7] === 'regroup' && w.w[8] === last) rest = Math.max(rest, w.w[9]); } });
+    is('FD-LONE', 'the last room rests ten seconds once cleared (' + rest + ' ms)', rest >= 10000, true);
+  }
+
   /* FD-TASK */
   {
     const { taskGround } = await imp('src/session/tally-sections.js'), HL = await imp('src/shell/hunt-list.js');
@@ -174,6 +186,7 @@ const MUTANTS = [
   ['the scythe is asked for the club\'s Sweeping Blow', 'src/data/cellar-lessons.js', "scythe: row('reap', 'full_circle', 'long_cut')", "scythe: row('reap', 'turning_cut', 'long_cut')", 'FD-ROOMS'],
   ['the bow is told a shot interrupts that does not', 'src/data/cellar-lessons.js', "'flame_volley', 'precision_shot')", "'flame_volley', 'hunters_mark')", 'FD-ROOMS'],
   ['a room\'s card shows away from its door', 'src/data/hunt-tutorial.js', 'at_door: (p, f) => f.door === p.lesson,', 'at_door: () => true,', 'FD-ROOMS'],
+  ['the spiders come back as the hunt ends', 'src/core/hunt/pull-cycle.js', '(loneEnd(inst) ? LONE_END_MS : inst', '(false ? LONE_END_MS : inst', 'FD-LONE'],
   ['a door leaves the hero its empty mana bar', 'src/core/hunt/pull-cycle.js', 'if (h.alive && h.maxMana > 0) h.mana = h.maxMana;', ';', 'FD-REST'],
   ['Hunts opens on a finished task\'s ground', 'src/session/tally-sections.js', 'heldOn(tally, r.hunt).some((x) => !x.done)', 'heldOn(tally, r.hunt).length > 0', 'FD-TASK'],
   ['a task sends a hero over its Level', 'src/session/tally-sections.js', 'r.band[0] <= level && level <= r.band[1] && heldOn', 'heldOn', 'FD-TASK'],

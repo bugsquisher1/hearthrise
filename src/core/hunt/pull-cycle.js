@@ -307,11 +307,14 @@ export function lessonDoor(ground, world) {
   const room = roomAhead(/** @type {any} */ ({ ground, world }));
   return (room && room.lesson) || null;
 }
-const restMs = (inst) => (inst.world.regroupNext ? roomRestMs(roomAhead(inst)) : HUNT_TUNING.regroupMs);
+/* a lone hero's last room, cleared: its hunt ends here at the next save, so the room stays empty until then (played 2026-12-25: spiders came back as the report opened) */
+const LONE_END_MS = 12000;
+const loneEnd = (inst) => inst.ground.rooms === true && inst.world.regroupNext && inst.world.routeIdx === inst.ground.partyRoom - 1;
+const restMs = (inst) => (loneEnd(inst) ? LONE_END_MS : inst.world.regroupNext ? roomRestMs(roomAhead(inst)) : HUNT_TUNING.regroupMs);
 /* the bar a room asks is the party leader's own hero's, never the tank's that pulls */
 function lessonAnswered(inst, k) {
   const room = roomAhead(inst), all = inst.heroes || {}, h = Object.values(all).find((x) => x && x.lead === true) || all[k.id];
-  return !room || !room.lesson || (!!h && lessonMet(room.lesson, (h.slots || []).map((r) => r.slot), HEALS));
+  return (!room && !loneEnd(inst)) || (!!room && !room.lesson) || (!!room && !!h && lessonMet(room.lesson, (h.slots || []).map((r) => r.slot), HEALS));
 }
 
 function nextPocket(inst, k, sc) {

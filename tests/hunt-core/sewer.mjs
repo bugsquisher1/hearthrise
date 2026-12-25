@@ -1985,7 +1985,7 @@ const cases = {
     const bar = { slots: [slot('ability', 'challenge'), slot('ability', 'power_strike'), slot('consume', 'cooked_shrimp', [{ metric: 'self_hp_pct', op: 'lt', value: 60 }])] };
     const barCard = M.tut.cardFor(card('food_when'), bar);
     /* the slot's own menu once it is open (Edit Slot), else the slot */
-    const EDIT = '[data-hs-widget="action-bar"] .hi-menu.is-open[data-slot="2"] [data-x="edit"]', onSlot = (c) => { const p = ringPlan(c, at(null)); return p[0] === EDIT && p[1] === '[data-hs-widget="action-bar"] .hb-slot[data-slot="2"]'; };
+    const EDIT = '[data-hs-widget="action-bar"] .hi-menu.is-open[data-slot="2"] [data-x="edit"]', onSlot = (c) => { const p = ringPlan(c, at(null)); return p[0] === EDIT && p[1] === '[data-hs-widget="action-bar"] .hb-slot[data-slot="2"]:not(.is-empty)'; };
     if (!onSlot(barCard)) return 'the bar card rings ' + first(barCard, at(null));
     /* inside Configure action on the food slot: the HP condition's − (the card's hook) until the slot is changed, then Save */
     if (!first(barCard, at('configure-action', { configuring: 2 })).includes('[data-cond="0"] [data-x="dec"]')) return 'Configure action open on the food slot: the − is not ringed first: ' + first(barCard, at('configure-action', { configuring: 2 }));

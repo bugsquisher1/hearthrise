@@ -41,7 +41,7 @@
 // the account held when the race began; Storage's change = the depot side of the depot_restock rows - the bank rows (hr_bank_move_stack
 // journals the bag's delta: a Withdraw +n, a deposit -n); every depot_restock pair matched (one -n on side depot, one +n on side bag).
 //
-// mutant-anchors: supabase/migrations/1176-hunt-restock-storage.sql
+// mutant-anchors: supabase/migrations/1176-hunt-restock-storage.sql supabase/migrations/2821-hearth-stock-burn.sql
 // ci-step: pg17 | Hunt restock from Storage races - a top-up beside a Withdraw, a deposit, a start and a second hunt (PostgreSQL 17)
 // ci-run: node tests/hunt-restock-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
@@ -57,7 +57,7 @@ import { HARNESS as H } from './hunt-sessions-settle.mjs';
 const MUTATE = process.argv.includes('--mutate');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const TEMPLATE = process.env.HR_PG_TEMPLATE || undefined;
-const LANE_FILES = ['1176-hunt-restock-storage.sql'];
+const LANE_FILES = ['1176-hunt-restock-storage.sql', '2821-hearth-stock-burn.sql'];
 const U = H.UIDS[0];
 const FROM = Date.UTC(2026, 11, 1, 12, 0, 0);
 const HUNT = 'mill_cellar';
@@ -398,6 +398,32 @@ const RACES = {
     w.notes.push(`${ROUNDS} rounds: ${mid.dep_rows} top-ups, ${moves} Storage moves; at home ${js(n)}`);
     return w;
   },
+  /* R9 AUTO-BURN'S HELD STOCK (2821-hearth-stock-burn.sql): a Withdraw of Bones by the hero in town holds the account's Storage while the settle that would burn them runs: the
+     settle never waits and burns nothing; the next one burns down to the kept number, every Bone in one place or on the fire */
+  async R9(M) {
+    const w = await world(M, { storage: 0 });
+    await w.S.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'bones', 500)", [U]);
+    await w.S.query(`insert into public.company_flame (user_id, height_mpts, stoke) values ($1, 0, public.hr_flame_stoke_clamp('{"keep": "full", "stock_keep": 100}'))
+      on conflict (user_id) do update set height_mpts = 0, stoke = excluded.stoke`, [U]);
+    const bones = async () => (await w.S.query(`select coalesce((select qty from public.account_bank where user_id = $1 and item_id = 'bones'), 0)::int as bank,
+      coalesce((select sum(qty) from public.player_inventory where user_id = $1 and item_id = 'bones'), 0)::int as bags,
+      coalesce((select -sum(qty) from public.player_ledger where user_id = $1 and intent = 'flame_burn:stock'), 0)::int as burned`, [U])).rows[0];
+    const p = await proposal(w, M, FROM + 20000);
+    const hw = await clientOpen(w.A, BANK, [2, 'bones', 50, 'withdraw', idem()]);
+    if (!ok(hw.v)) w.problems.push(`CONTROL: the held Withdraw answered ${js(hw.v).slice(0, 200)}`);
+    const run = guard(p.commit(w.S));
+    await finishesAlone(w, w.S, run, [w.A.pid], 'R9 a Withdraw of Bones: the settle');
+    await hw.commit();
+    const res = await run;
+    if (!ok(res)) w.problems.push(`R9: the settle answered ${js(res).slice(0, 240)}`);
+    const a = await bones();
+    if (a.burned) w.problems.push(`R9: the settle burned ${a.burned} Bones while a Withdraw held Storage`);
+    await settle(w, M, FROM + 30000);
+    const b = await bones();
+    if (b.burned < 400 || b.bank + b.bags !== 100 || a.bank + a.bags < 500) w.problems.push(`R9 UNITS: ${js(a)} then ${js(b)}, want all but 100 burned`);
+    w.notes.push(`${js(a)} then ${js(b)}`);
+    return w;
+  },
 };
 
 /* A WRITER HOLDS THE ACCOUNT'S STORAGE (its key and the stack, transaction open) WHILE HERO 0'S SETTLE RUNS: the settle must finish without
@@ -446,6 +472,9 @@ const MUTANTS = [
     plant: plant(REST, [[KEY_TRY, ''], [ROW_SKIP, ROW_SKIP.replace(' skip locked', '')]]) },
   { name: 'no key, no row lock, the stack written back whole from a stale read (a lost update: the Withdraw\'s units minted again)', races: ['R2'], want: /UNITS/,
     plant: plant(REST, [[KEY_TRY, ''], [ROW_SKIP, ROW_SKIP.replace(' for update skip locked', '')], [DEBIT, DEBIT.replace('qty = qty - v_n', 'qty = v_stock - v_n')]]) },
+  { name: 'the held-stock burn WAITS for the account\'s Storage key', races: ['R9'], want: /WAITED/,
+    plant: plant('public.hr_flame_stock_burn(uuid,jsonb)', [["  if not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0)) then return 0; end if;\n",
+      "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0));\n"]]) },
   { name: 'the start\'s top-up WAITS for the account\'s Storage key', races: ['R6'], want: /WAITED/,
     plant: plant(TOP, [[TOP_TRY, "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_uid::text, 0));\n"]]) },
 ];

@@ -3,6 +3,7 @@
 //   takes   { clip: { facing | all: take } }, the second or third drawing where the first went wrong
 //   clips   { clip: { lay, by: { facing: lay }, fps, hit } }, over the importer's own defaults · extra  clips past the five every creature has
 //   swap    { clip: { facing: other clip } } · mirror  { clip: { facing: facing } }, for a creature the same on both sides
+//   stir    how few pixels of its idle may move (idle-clip.mjs MIN_MOTION asks 12) · spindly  legs too thin to be read as feet, so its idle is held by its shape alone
 //   also    palette colours its stills don't wear and its clips may (the inside of a mouth) · crumb  the smallest loose piece kept, a share of the body
 
 export const PICKS = Object.freeze({
@@ -12,7 +13,7 @@ export const PICKS = Object.freeze({
   giant_rat: { from: 'giant_rat', set: 'cellarfolk', cls: 'hound', swap: { idle: { n: 'walk' } }, mirror: { death: { e: 'w' } } },
   grain_beetle: { from: 'grain_beetle', set: 'cellarfolk', cls: 'small_vermin' },
   /* seen from behind its bite put a mouth on the wrong end, so it rears there instead; its south-east walk grew a hat */
-  cellar_spider: { from: 'cellar_spider', set: 'cellarfolk', cls: 'hound', swap: { attack: { n: 'hit', ne: 'hit', nw: 'hit' } }, mirror: { walk: { se: 'sw' } } },
+  cellar_spider: { from: 'cellar_spider', set: 'cellarfolk', cls: 'hound', spindly: true, swap: { attack: { n: 'hit', ne: 'hit', nw: 'hit' } }, mirror: { walk: { se: 'sw' } } },
   gnawler: { from: 'gnawler_s', set: 'cellarfolk', cls: 'miniboss', extra: ['windup', 'lunge', 'stagger'] },
   rat_king_clan: { from: 'rat_king_clan', set: 'clanboss', cls: 'boss', crumb: 0.004, holdLegs: true,
     takes: { attack: { all: 3, e: 2, ne: 2 }, death: { all: 3, n: 2 }, walk: { all: 2 } } },

@@ -89,5 +89,6 @@ export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king', chief
      Grave Guard (art/world/holdguard). */
   hall_hask: 'captain_hask', hall_grave_guard: 'grave_guard',
   /* The world boss wears the Brook Bear until his own art lands (src/data/world-boss.js), his poachers the Glade's. */
+  rat: 'giant_rat',
   grain_beetle: 'cobalt_beetle', gnawler: 'rat_king',   // stand-in art (The First Adventure)
   mossback: 'brook_bear', mossback_poacher: 'glade_poacher', drain_rat_clan: 'drain_rat' });

@@ -188,6 +188,12 @@ async function posts(guild, forum) {
   return [...open, ...old];
 }
 
+// Every line of text in a card, with channel and emoji ids turned back into names, so two versions can be laid side by side.
+const lines = (cs, w) => (cs || []).flatMap((c) => [...(c.content ? c.content.split('\n') : []), ...(c.label ? [`[${c.label}] ${c.url}`] : []), ...lines(c.components, w)])
+  .map((l) => l.replace(/<#(\d+)>/g, (_, id) => `#${bare(w.channels.find((c) => c.id === id)?.name || id)}`).replace(/<a?:(\w+):\d+>/g, ':$1:').trim()).filter(Boolean);
+const drafted = (p) => p.card.flatMap((x) => (x === 'line' ? [] : typeof x === 'string' ? x.split('\n') : x.buttons.map((q) => `[${q.label}] ${q.url}`)))
+  .map((l) => l.replace(/\{#([\w-]+)\}/g, (_, k) => `#${CATEGORIES.flatMap((c) => c.channels).find((c) => c.key === k).name}`).replace(/\{:(\w+)\}/g, ':$1:').trim()).filter(Boolean);
+
 async function plan() {
   const w = await world(), { want, at } = placing(w), hunt = w.channels.find((c) => c.id === huntera);
   console.log(hunt ? `LEFT ALONE  #${hunt.name} (Huntera guild chat)` : 'LEFT ALONE  the Huntera guild chat, which is private and out of the bot\'s reach');
@@ -197,6 +203,31 @@ async function plan() {
     else if (x.optional && !(want.has(key) && [...want].some(([k, y]) => y.cat === key && at.has(k)))) continue;
     else console.log(`${pad}new    ${called(x)}${x.type === FORUM ? '  (forum)' : ''}${x.soon ? '  (hidden for now)' : ''}`);
   }
+  // What apply would change in what is already there.
+  const roles = Object.fromEntries(ROLES.map((r) => [r.key, w.guild.roles.find((x) => x.name === r.name && !x.managed)?.id]));
+  for (const r of ROLES) if (!roles[r.key]) console.log(`change: new role ${r.name}`);
+  for (const [key, x] of want) {
+    const c = at.get(key); if (!c) continue;
+    if (x.topic && c.topic !== x.topic) console.log(`change: ${key} topic "${c.topic || ''}" -> "${x.topic}"`);
+    if (x.cat && c.parent_id !== at.get(x.cat)?.id) console.log(`change: ${key} moves to ${want.get(x.cat).name}`);
+    if (roles.mod && w.mine && !same(overwrites(x, c.permission_overwrites, w, roles), c.permission_overwrites)) console.log(`change: ${key} permissions`);
+  }
+  for (const [key, ps] of Object.entries(POSTS)) {
+    if (!at.has(key)) continue;
+    const mine = (await get(`/channels/${at.get(key).id}/messages?limit=100`)).filter((m) => m.author.id === w.me.id && m.type === 0).reverse();
+    for (const [i, p] of ps.entries()) {
+      const was = lines(mine[i]?.components, w), will = drafted(p);
+      for (const l of was.filter((y) => !will.includes(y))) console.log(`change: ${key} post - ${l}`);
+      for (const l of will.filter((y) => !was.includes(y))) console.log(`change: ${key} post + ${l}`);
+    }
+  }
+  const join = w.community ? await get(`/guilds/${w.guild.id}/onboarding`) : null, old = at.get('suggestions')?.id;
+  if (join?.enabled && !(at.has('proposals') && join.default_channel_ids.includes(at.get('proposals').id) && !join.default_channel_ids.includes(old))) {
+    console.log(`change: channels for new members: ${join.default_channel_ids.includes(old) ? '- #suggestions ' : ''}+ #proposals, the other ${join.default_channel_ids.filter((c) => c !== old).length} and the join questions stay`);
+  }
+  const emoji = (await get(`/guilds/${w.guild.id}/emojis`)).map((e) => e.name), rules = await get(`/guilds/${w.guild.id}/auto-moderation/rules`);
+  for (const n of Object.keys(EMOJI)) if (!emoji.includes(n)) console.log(`change: new emoji ${n}`);
+  for (const f of FILTER) if (!rules.some((x) => x.name === f.name || (f.trigger_type !== 1 && x.trigger_type === f.trigger_type))) console.log(`change: new filter ${f.name}`);
   const said = at.has('proposals') ? await posts(w.guild.id, at.get('proposals').id) : [];
   for (const p of PROPOSALS) console.log(`${said.some((t) => t.name === p.title) ? 'there' : 'post '}  #proposals "${p.title}"${p.pinned ? ', pinned' : `, votes ${VOTES.join(' ')}`}${p.pictures ? `, ${p.pictures.length} pictures` : ''}`);
   // What posts into the channels already there, by looking at who sent the latest messages. Never the Huntera channel.
@@ -208,12 +239,13 @@ async function plan() {
   }
 }
 
-// The channels everybody gets on joining. The questions and their answers go back exactly as they are, so nobody is asked again.
-async function defaults(w, ids) {
+// The channels everybody gets on joining: #proposals in for #suggestions and nothing else. The questions and their answers go back exactly as they are, so nobody is asked again.
+async function defaults(w, ids, old) {
   if (!w.community) return;
   try {
-    const have = await get(`/guilds/${w.guild.id}/onboarding`), now = ONBOARDING.defaults.map((k) => ids[k]);
-    if (!have.enabled || now.some((x) => !x) || JSON.stringify([...have.default_channel_ids].sort()) === JSON.stringify([...now].sort())) return;
+    const have = await get(`/guilds/${w.guild.id}/onboarding`), was = have.default_channel_ids;
+    if (!have.enabled || !ids.proposals || (was.includes(ids.proposals) && !was.includes(old))) return;
+    const now = [...new Set([...was.filter((c) => c !== old), ids.proposals])];
     const prompts = have.prompts.map((p) => ({ ...p, options: p.options.map(({ emoji, ...o }) => ({ ...o, emoji_id: emoji?.id ?? null, emoji_name: emoji?.name ?? null, emoji_animated: !!emoji?.animated })) }));
     await send('PUT', `/guilds/${w.guild.id}/onboarding`, { enabled: true, mode: have.mode, default_channel_ids: now, prompts });
     console.log('channels for new members updated');
@@ -255,7 +287,7 @@ async function apply() {
   const news = g.features.includes('NEWS'), ids = {};
   let asked = false;
   for (const [key, x] of want) {
-    if (key === 'archive' && !asked) { asked = true; await defaults(w, ids); }
+    if (key === 'archive' && !asked) { asked = true; await defaults(w, ids, at.get('suggestions')?.id); }
     const c = at.get(key);
     if (c && c.id === held && x.staff) { console.log(`left ${c.name} (${c.id}): Community still uses it`); continue; }
     if (!c && x.optional && ![...want].some(([k, y]) => y.cat === key && at.has(k))) continue;

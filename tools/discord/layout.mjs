@@ -81,7 +81,7 @@ It's free while it's in beta.`,
 {:chest} {#screenshots} for drops, builds and wipes
 {:lantern} {#help} if you're stuck
 {:rat} {#bug-reports} when something's broken
-{:mend} {#proposals} for ideas, yours and mine. Vote on them
+{:mend} {#proposals} when you've got an idea
 {:pumpkin} {#portugues} and {#polski} if English isn't your thing`,
     'line',
 `{:ratspin} There's a pile of emojis in here from the game, use them. Bring a friend too: ${RULES_AND_LINKS.invite}
@@ -139,7 +139,7 @@ in my tests at Depth 25 on Bold (with the next balance update in), crit was abou
 - clicking a reward keeps it, no Keep button after
 - gear says who it's an upgrade for, and you can equip it right there
 
-what's inside, the prices and the odds stay the same. you'd still have to be in town to open them, and phones keep the old screen for now
+what's inside, the prices and the odds stay the same. you'd still have to be in town to open them
 
 one more change: Open wouldn't ask you to confirm anymore, the price is just on the button. good or bad?
 

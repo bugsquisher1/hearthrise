@@ -111,7 +111,11 @@ assert.deepEqual(S.threads.map((t) => [votesOn(t), t.flags, t.thread_metadata.lo
 // Join questions that are already on keep their questions and answers when the channels change, and the hiding comes after.
 { const q = S.onboarding, old = copy(S.channels.find((c) => c.id === '110')); q.default_channel_ids = q.default_channel_ids.map((c) => (c === forum.id ? '110' : c));
   q.prompts[0].options[0] = { ...q.prompts[0].options[0], emoji: { id: null, name: '📜', animated: false } }; const ids = q.prompts.map((x) => x.id);
-  S.channels.find((c) => c.id === '110').permission_overwrites = []; const at = wrote.length; r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
+  S.channels.find((c) => c.id === '110').permission_overwrites = []; const at = wrote.length;
+  const card = S.messages[byName('welcome').id][0], good = copy(card.components); card.components = JSON.parse(JSON.stringify(good).replaceAll(`<#${forum.id}> when`, '<#110> when'));
+  r = await run('plan', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.equal(wrote.length, at, 'plan wrote something');
+  assert.deepEqual(r.out.split('\n').filter((l) => /^change: (welcome post|channels|new|proposals)/.test(l)), ["change: welcome post - :mend: #suggestions when you've got an idea", "change: welcome post + :mend: #proposals when you've got an idea", `change: channels for new members: - #suggestions + #proposals, the other ${q.default_channel_ids.length - 1} and the join questions stay`]);
+  r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.deepEqual(card.components, good);
   assert(S.onboarding.default_channel_ids.includes(forum.id) && !S.onboarding.default_channel_ids.includes('110')); assert.deepEqual(S.onboarding.prompts.map((x) => x.id), ids);
   assert(!S.onboarding.prompts[0].options[0].emoji && S.onboarding.prompts[0].options[0].emoji_name === '📜');
   const ks = wrote.slice(at).map((x) => x.k); assert(ks.indexOf('PUT /guilds/1/onboarding') >= 0 && ks.indexOf('PUT /guilds/1/onboarding') < ks.indexOf('PATCH /channels/110')); assert(old.parent_id === byName('Archive').id); }

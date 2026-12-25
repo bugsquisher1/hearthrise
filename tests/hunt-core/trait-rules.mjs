@@ -183,7 +183,7 @@ const cases = {
       const s = scene(M, id);
       if (s.err) return s.err;
       const t = s.t, worn = [{ id, rank: RANK }];
-      const want = t.trade ? { offense: S.tradeSteps[RANK - 1], [t.trade === 'heal' ? 'heal' : 'defense']: -S.traitSteps[RANK - 1] } : { [t.raises]: M.GS.traitSizeOf(t).steps[RANK - 1] };
+      const want = t.trade ? { offense: M.GS.traitSizeOf(t).gain[RANK - 1], [t.trade === 'heal' ? 'heal' : 'defense']: -M.GS.traitSizeOf(t).steps[RANK - 1] } : { [t.raises]: M.GS.traitSizeOf(t).steps[RANK - 1] };
       for (const [ch, steps] of Object.entries(want)) {
         s.set(true);
         const on = condOf(M, s, ch, worn) - condOf(M, s, ch, []);
@@ -205,7 +205,7 @@ const cases = {
      Hask's Ford, every monster of which is weak to hammers, holds it on its basic attacks, the same viewed or closed (MEASURED: 152 of
      278 blows) */
   'weapon-weak': async (M) => {
-    const s = scene(M, 'soft_scale'), worn = [{ id: 'soft_scale', rank: RANK }], want = M.GS.GEAR_STEPS.traitSteps[RANK - 1];
+    const s = scene(M, 'soft_scale'), worn = [{ id: 'soft_scale', rank: RANK }], want = M.GS.GEAR_STEPS.traitPower * M.GS.GEAR_STEPS.traitSteps[RANK - 1];
     s.set(false);
     const by = (tag) => condOf(M, s, 'offense', worn, tag) - condOf(M, s, 'offense', [], tag);
     if (by({ id: 'basic', answerPm: 1250 }) !== want) return 'Soft Scale moved a blow of the weapon type its target is weak to by ' + by({ id: 'basic', answerPm: 1250 }) + ', not ' + want;
@@ -229,7 +229,7 @@ const cases = {
     return null;
   },
   families: (M) => {
-    const S = M.GS.GEAR_STEPS, R3 = S.traitSteps[2];
+    const S = M.GS.GEAR_STEPS, R3 = S.traitPower * S.traitSteps[2];
     /* PARTY: Raised Colors on its wearer reaches the ranger, once with two wearers, never a monster, and not while its wearer is down */
     const s = scene(M, 'raised_colors');
     s.set(true);
@@ -250,7 +250,7 @@ const cases = {
     if (asRanger([s.w], true) !== none) return 'a party Trait reached an ally while its wearer was down';
     const rows = M.TRR.withTraits([], { world: { units: [...s.party, s.mon] }, heroes: {}, atMs: 0 }, s.mon, 'offense', { target: ranger, tag: null });
     if (rows.length) return 'a party Trait reached a monster';
-    /* THEY ADD UP: three rank 3 offense Traits that all hold are 30 steps, each its card's whole number (Tyler 2026-12-25; 20 together until then) */
+    /* THEY ADD UP: three rank 3 offense Traits that all hold are three times one, each its card's whole number (Tyler 2026-12-25; one tier together until then) */
     const f = scene(M, 'early_start');
     f.set(true);
     f.party.forEach((u) => { u.hp = u.maxHp; });
@@ -273,8 +273,8 @@ const cases = {
     const held = (own) => { for (const u of o.party) M.TRR.syncTraits(u, u === o.w ? { wornTraits: [{ id: 'banded_oath', rank: 3 }] } : u === mate && own ? { wornTraits: own } : {});
       for (const u of o.party) u.hp = Math.floor(u.maxHp * 0.6);
       return M.TRR.withTraits([], { world: { units: [...o.party, o.mon] }, heroes: {}, atMs: 0 }, mate, 'defense', { source: o.mon, tag: null }).map((r) => r.slice + r.steps).join(); };
-    if (held(null) !== 'synergy13') return 'Banded Oath gave an ally ' + held(null);
-    if (held([{ id: 'barred_door', rank: 3 }]) !== 'synergy13') return 'two Traits of one key counted together across the two slices: ' + held([{ id: 'barred_door', rank: 3 }]);
+    if (held(null) !== 'synergy26') return 'Banded Oath gave an ally ' + held(null);
+    if (held([{ id: 'barred_door', rank: 3 }]) !== 'synergy26') return 'two Traits of one key counted together across the two slices: ' + held([{ id: 'barred_door', rank: 3 }]);
     const hb = scene(M, 'hasks_bargain');
     hb.set(true);
     const cost = condOf(M, hb, 'defense', [{ id: 'hasks_bargain', rank: 3 }, { id: 'first_rank', rank: 3 }]) - condOf(M, hb, 'defense', [{ id: 'first_rank', rank: 3 }]);
@@ -482,7 +482,7 @@ const cases = {
       s.set(false);
       if (M.MONSTERS[kind].boss === true || s.mon.kind !== kind) return 'CONTROL: ' + kind + ' is the ordinary monster of this case';
       s.rows = { ...M.MONSTERS, [kind]: { ...M.MONSTERS[kind], bossKind: 'keeper' } };
-      if (condOf(M, s, ch, worn) - condOf(M, s, ch, []) !== M.GS.GEAR_STEPS.traitSteps[RANK - 1]) return id + ' does not count a Keeper as a boss';
+      if (condOf(M, s, ch, worn) - condOf(M, s, ch, []) !== M.GS.GEAR_STEPS.traitPower * M.GS.GEAR_STEPS.traitSteps[RANK - 1]) return id + ' does not count a Keeper as a boss';
       s.rows = undefined;
       if (condOf(M, s, ch, worn) !== condOf(M, s, ch, [])) return id + ' counts an ordinary ' + kind + ' as a boss';
     }

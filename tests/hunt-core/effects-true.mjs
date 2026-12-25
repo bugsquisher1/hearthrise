@@ -511,7 +511,7 @@ const mutants = [
   { name: 'a Talent on a type of ability never lands', case: 'talents-sword', edits: [[RR, 'if (k && r.types[k]) bp += r.types[k];', 'if (k && r.types[k]) bp += 0;']] },
   { name: 'a Counter Talent takes half off the cooldown it says', case: 'talents-sword', edits: [[RR, 'o.cdPm = Math.round(r.counter / 10);', 'o.cdPm = Math.round(r.counter / 20);']] },
   { name: 'the Favored Enemy is worth half', case: 'hearth', edits: [[RR, 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;', 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp / 2;']] },
-  { name: 'a Trait card promises more than its rank gives', case: 'traits', edits: [['src/data/gear-steps.js', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5])', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 5])']] },
+  { name: 'a Trait card promises more than its rank gives', case: 'traits', edits: [['src/data/gear-steps.js', 'shownPct: Object.freeze({ rank: Object.freeze([3, 5, 7])', 'shownPct: Object.freeze({ rank: Object.freeze([3, 5, 10])']] },
   { name: 'a meal card says more than the meal gives', case: 'gear', edits: [[AM, '(ratioAt(steps) - 1) * 100;', '(ratioAt(steps) - 1) * 150;']] },
   { name: 'a Signature gives half the shield its card says', case: 'signatures-2', edits: [['src/data/signatures.js', "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }", "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 30 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 30 }"]] },
   { name: 'better ammo hits no harder than its half', case: 'supplies', edits: [[AM, ': source.ammoSt || 0) + mightSteps(source);', ': (source.ammoSt || 0) / 2) + mightSteps(source);']] },

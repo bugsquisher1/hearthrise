@@ -429,7 +429,7 @@ cases.sources = (M) => {
     return M.damage.landHit(at, sc, atHero ? x : u, atHero ? u : x, 1e8, el || null, { id: 'basic' }, false).dmg; };
   /* [what, on the hero, on the monster, the card's percent]: `slot` the field the pair adds to (statuses go in one list) */
   const row = (what, says, h, m = {}) => ({ what, says, h, m }), ledger = (key, steps) => ({ slice: 'gear', raises: 'offense', steps, key });
-  const card = (pm) => A.heldMorePct(pm), shown = M.dangerData.GEAR_STEPS.shownPct.rank[2], r3 = M.dangerData.GEAR_STEPS.traitSteps[2];
+  const card = (pm) => A.heldMorePct(pm), shown = M.dangerData.GEAR_STEPS.shownPct.rank[2], r3 = M.dangerData.GEAR_STEPS.traitPower * M.dangerData.GEAR_STEPS.traitSteps[2];
   const dealt = [row('Hunter\'s Mark', card(200), {}, { markPm: 200, markUntil: 1e9 }), row('Sickness', card(S.sickness.takenPm), {}, { statuses: [st('sickness')] }),
     row('Emboldened', card(S.emboldened.dealtPm), { statuses: [st('emboldened')] }), row('a 4% meal', 4, { buffDmgPm: 40 }), row('Might I', 1.5, { imbues: [{ id: 'might_1', band: 25, msLeft: 1e7 }] }),
     ...['a', 'b', 'c', 'd'].map((k) => row('Trait ' + k, shown, { ledger: [ledger(k, r3)] }))];

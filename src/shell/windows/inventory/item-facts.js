@@ -15,7 +15,8 @@ import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { CACHE, cacheGroundOf } from '../../../data/ground-caches.js';
 import { isRune } from '../../../data/runes.js';
 import { dec } from '../../../data/lang.js';
-import { whole, shortTime } from '../../../render/format.js';
+import { MINUS, whole, shortTime } from '../../../render/format.js';
+import { mealPct } from '../../../core/hunt/amount.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/details.js';
 import { freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
@@ -107,11 +108,13 @@ export function typeWords(id, piece) {
 /* ── its numbers ── */
 export { statName, statText };
 export const statsOf = (id, piece = null) => new Map(id ? statLines(id, piece).map((s) => [s.key, s.value]) : []);
+/** A meal's bonus as a hunt really lands it (amount.js mealPct): a damage or defense meal moves less than the number on its row. */
+const buffText = (b) => { const real = mealPct(b.type, b.magnitude); return (b.type === 'defense' ? MINUS : '+') + dec(real === null ? b.magnitude : Math.round(real * 10) / 10) + '%'; };
 export function effectsOf(id) {
   const it = ITEMS[id] || {}, out = [], dr = DRINK_ITEMS[id], imb = imbueOfItem(id);
   if (it.heals > 0) out.push([t('details.restores_health'), whole(it.heals)]);
   if (dr) out.push([t('details.restores_mana'), whole(dr.mana)]);
-  if (it.buff && it.buff.magnitude) out.push([t('details.buff_' + it.buff.type), '+' + dec(it.buff.magnitude) + '%'], [t('details.buff_time'), shortTime(it.buff.durationMs)]);
+  if (it.buff && it.buff.magnitude) out.push([t('details.buff_' + it.buff.type), buffText(it.buff)], [t('details.buff_time'), shortTime(it.buff.durationMs)]);
   if (imb) out.push([t('details.effect'), imbueEffect(imb)], ...(imbueWornFrom(imb) > 1 ? [[t('details.need_level'), whole(imbueWornFrom(imb))]] : []), [t('details.imbue_slot'), EQUIP_SLOT_META[imbueSlotOf(imb)].label], [t('details.imbue_hours'), t('details.imbue_hours_v', { hours: imbueHours() })]);
   if (cacheGroundOf(id)) out.push([t('details.cache_shown'), whole(CACHE.offers)], [t('details.cache_kept'), '1']);
   return out.filter((r) => r[1]);

@@ -244,9 +244,10 @@ const cases = {
     const w = (...ids) => ids.map((id) => ({ id, rank: 3 }));
     /* (a heal goes past full health on the Slake, where the healer's group heals land on heroes barely hurt; not once on Muster) */
     const KIT = [w('haul_in'), w('spare_bolt', 'crust_of_ice', 'lingering_wounds'), w('wide_embers'), w('reciprocity')], SLAKE = [w('brimful'), w('brimful'), w('brimful'), w('brimful')];
-    const go = (kit, windowMs, ground = 'muster_barrows', L = 72) => {   /* (Level 72: the tank's one Challenge there takes three; at 60 a single die decided it) */
+    const go = (kit, windowMs, ground = 'muster_barrows', L = 72) => {   /* (Level 72: the tank's one Challenge there takes three; at 60 a single die decided it)
+       (and a secret whose healer is ever hurt while she heals another, so Reciprocity has something to give back: critical hits took a draw of their own, 2026-12-25) */
       const seen = {};
-      const r = P.run(ground, L, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 630 }),
+      const r = P.run(ground, L, four, { spanMs: 900000, windowMs, secret: '31', options: () => ({ risk: 'steady', danger: 630 }),
         ...(kit ? { traits: (role, i) => kit[i] } : {}),
         onWindow: (out) => { for (const e of out.events || []) if (e) for (const id of [...(typeof e.tr === 'string' ? e.tr.split(',') : []), ...(e.type === 'heal' ? [e.ability] : [])]) seen[id] = (seen[id] || 0) + 1; } });
       return { sig: JSON.stringify({ t: r.totals, x: r.heroXp, seen }), seen };

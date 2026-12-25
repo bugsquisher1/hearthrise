@@ -44,9 +44,8 @@
 //   session and simply sends nothing this time.
 //   Waking a hidden tab checks the token before anything else is sent.
 //
-// THE BOOT READ NEVER WAITS ON THE AUTH LOCK (QA on live v0.2.74: a third of
-// reloads reached the roster in 5.7-11.7 s instead of 1.1 s, each with gotrue's
-// 'Lock "lock:hr-auth" was not released within 5000ms ... Forcefully acquiring').
+// THE BOOT READ NEVER WAITS ON THE AUTH LOCK (a third of live reloads reached the
+// roster in 5.7-11.7 s instead of 1.1 s, each with gotrue's 'was not released').
 // supabase-js serialises getSession behind a cross-tab Web Lock; whoever holds it
 // (another tab refreshing, this page's own refresh in flight, a frozen tab) kept
 // the first read, and the roster with it, waiting until supabase-js stole the lock

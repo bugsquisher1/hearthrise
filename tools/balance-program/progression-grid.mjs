@@ -76,7 +76,7 @@ export const RUNS = Object.freeze({
   deaths: Object.freeze({ id: 'deaths', checkpoints: STD.CHECKPOINTS, parties: [1, 2, 3, 4], tiers: 'harder', seeds: 4, hours: 8, steps: false, file: GRID_FILE, rotate: 3 }),
 });
 /* The main skill of each way (measure.mjs MAIN) */
-export const MAIN = Object.freeze({ hammer: 'melee', tank: 'melee', sword: 'melee', axes: 'melee', mage: 'magic', healer: 'magic', bow: 'ranged', crossbow: 'ranged' });
+export const MAIN = Object.freeze({ hammer: 'melee', tank: 'melee', sword: 'melee', axes: 'melee', mage: 'magic', healer: 'magic', bow: 'ranged', crossbow: 'ranged', javelin: 'ranged', scythe: 'melee', grimoire: 'magic' });
 /* the share of supplies home-made (50-standards 1.3: a quarter from Level 30, held the same for every gear state) */
 export const ownShareAt = (L) => (L >= STD.SUPPLY.ownFromLevel ? STD.SUPPLY.ownShare : 0);
 

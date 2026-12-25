@@ -234,7 +234,7 @@ export const STATUSES = Object.freeze({
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 55, tierPermille: TIERS, damageType: 'ember' }),
   /* POT FIRE (the crossbow's Firepot): the ground it breaks on burns for 6 s; it is most of what the pot does */
   pot_fire: Object.freeze({ id: 'pot_fire', name: 'Burning Ground', key: 'pot_fire', hidden: true, refresh: 'keep',
-    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 75,
+    ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 85,
     tierPermille: TIERS, damageType: 'ember' }),
   /* THE LATE ABILITIES' FIVE (owner's yes 2026-12-23). BARBED (Barbed Arrow): a bleed of its own for 8 s that reads
      no armor (`pierces`), where every other tick is cut by it.

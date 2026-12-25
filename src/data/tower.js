@@ -75,7 +75,7 @@ export const TOWER_RULES = Object.freeze({
      Fitted so a climb ends within a few floors of where it ended on the old damage (tests/tower-climb.mjs) */
   hpPm: 1250,
   monsterBlowPm: 1140,
-  /* HOW MUCH A HERO'S GEAR COUNTS in a run's rooms, permille of what it counts on a hunting ground (src/core/hunt/amount.js runGearSteps): twice, so
+  /* HOW MUCH A HERO'S GEAR COUNTS in a run's rooms, permille of what it counts on a hunting ground (src/core/hunt/amount.js gearAgainSteps): twice, so
      a party two tiers low ends about a landing under the same party in its own tier */
   gearPm: 2000,
   minLevel: 10,

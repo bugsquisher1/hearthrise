@@ -42,7 +42,7 @@ import { loadTraitKits } from './trait-kits.mjs';
 
 export const ARMOR_SLOTS = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']);
 export const JEWEL_SLOTS = Object.freeze({ ring1: 'ring', ring2: 'ring', earrings: 'earrings', necklace: 'necklace', cape: 'cape' });
-const MAIN_FIELDS = Object.freeze({ ranger: ['rangeAtkB', 'rangeStrB'], mage: ['magicAtkB', 'magicStrB'], healer: ['magicAtkB', 'magicStrB'] });
+const MAIN_FIELDS = Object.freeze({ ranger: ['rangeAtkB', 'rangeStrB'], skirmisher: ['rangeAtkB', 'rangeStrB'], mage: ['magicAtkB', 'magicStrB'], healer: ['magicAtkB', 'magicStrB'] });
 const GRADE = Object.freeze({ hallmarked: 2, fine: 1 });
 /* the rungs each state holds on an OPEN ladder (50-standards 1.4: standards.mjs GEAR_STATES[state].temper.blows) */
 const rungsOfState = (states, state) => Number((states[state].temper || {}).blows) || 0;
@@ -199,7 +199,7 @@ export async function loadKits(root, opts = {}) {
     }
     if (state === 'low') {
       /* D-3 ruling 2: the Shop's basic ammo for every way that spends one: the bow's Bronze Arrows, the melee ways' Coarse Whetstones */
-      const melee = S.role === 'tank' || S.role === 'melee_dps';
+      const melee = S.role === 'tank' || S.role === 'melee_dps' || S.role === 'skirmisher';
       set.ammo = S.role === 'ranger' ? 'bronze_arrows' : melee && ITEMS.coarse_whetstone ? 'coarse_whetstone' : null;
       reasons.ammo = S.role === 'ranger' ? 'the store\'s basic arrow' : melee ? 'the Shop\'s Coarse Whetstone (D-3)' : 'none (a caster spends no ammo)';
     } else if (set.ammo) reasons.ammo = 'the best its skill may spend (skill ' + mainSkill + ')';

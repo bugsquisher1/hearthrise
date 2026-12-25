@@ -1014,8 +1014,7 @@ export const REFUSAL_WORDS = Object.freeze({
   not_in_party: 'Not in a party',
   /* One Global with a slow mode (1041-social-clans.sql, 31-1); the Clan tab. */
   slow_mode: 'Global chat is busy. Wait a moment.',
-  /* 3010-chat-from-level-5.sql: said with its two Levels by windows/chat.js */
-  chat_level: 'Requires a higher Level',
+  chat_level: 'Requires a higher Level',   // 3010: said with its two Levels by windows/chat.js
   whisper_level: 'Requires a higher Level',
   not_in_clan: 'Not in a clan',
   /* Clans and the friend link (1041-social-clans.sql, 1044-friend-link.sql): the codes no other verb answers. */

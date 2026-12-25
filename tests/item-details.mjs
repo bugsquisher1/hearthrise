@@ -25,6 +25,7 @@
 //   ID-10 a jewelry perk a swap would cost is named first, in red, and never read as an Upgrade: every ring, necklace and pair of earrings, every role
 //   ID-11 a Rare's Defense is said as the fight counts it, its rarity's item Levels in it, on its card, in every comparison and in the worn set's sum: never under a Fine piece
 //         of its tier it beats (2026-12-25: a Rare Iron Platebody read "−2 Defense" beside one). What a rarity does not move in a fight reads as its base's
+//   ID-12  a damage or defense meal says what a hunt really gives for it (amount.js mealPct), a defense meal as less Damage Taken
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Item Details - its verdicts, its place and its words
 // ci-run: node tests/item-details.mjs
@@ -40,12 +41,13 @@ import { wornSum } from '../src/shell/windows/inventory/iron-sums.js';
 import { upgradePlan } from '../src/shell/upgrade-plan.js';
 import { heroSnapshot, loadoutOf } from '../src/core/member.js';
 import { ITEMS } from '../src/data/items.js';
+import { mealPct } from '../src/core/hunt/amount.js';
 import { TRAITS } from '../src/data/traits.js';
 import { baseOfCut } from '../src/data/gear-cuts.js';
 import { fixedTraitsOf } from '../src/data/danger.js';
 import { ARMOUR_SLOTS, ARMOUR_WEIGHT } from '../src/data/core-model.js';
 import { WEIGHT_FOR_ROLE } from '../src/data/hunt-roles.js';
-import { dressWeight, pickUpgrades, traitHelps } from '../src/core/upgrade-pick.js';
+import { dressWeight, pickUpgrades, pieceStepsPm, plainStepsPm, traitHelps } from '../src/core/upgrade-pick.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { DETAILS_TEXT } from '../src/data/text/details.js';
 import { DETAILS as PT } from '../src/data/text/pt-BR/details.js';
@@ -171,6 +173,14 @@ export function checks(o = {}) {
   if (o.gear || !Object.keys(o).length) rightGear(V, must);
   if (o.perks || !Object.keys(o).length) perksKept(V, must);
   if (o.rares || !Object.keys(o).length) rareChecks(V, o, must);
+  /* ID-12 */
+  const meals = Object.keys(ITEMS).filter((id) => ITEMS[id].buff && ['damage', 'defense'].includes(ITEMS[id].buff.type));
+  must('ID-12', meals.length >= 3, 'only ' + meals.length + ' damage and defense meals to read');
+  for (const id of meals) {
+    const b = ITEMS[id].buff, cut = b.type === 'defense', row = (o.effectsOf || Facts.effectsOf)(id, 40).find((x) => x[0] === DETAILS_TEXT['buff_' + b.type]);
+    const shown = row ? row[1] : 'nothing', real = mealPct(b.type, b.magnitude), n = Number(shown.replace(/[^\d.]/g, ''));
+    must('ID-12', Math.abs(n - real) <= 0.051 && /^\+/.test(shown) !== cut, id + ' says ' + shown + ', a hunt gives ' + (cut ? '-' : '+') + real.toFixed(2) + '%');
+  }
   return bad;
 }
 
@@ -193,7 +203,7 @@ function rightGear(V, must) {
   const cloak = on(plan({ ...apollo, cape: 'mossback_cloak_defense_1' }, ['mossback_cloak_focus_1']), 'cape'), helm = on(plan({ ...apollo, helmet: 'iron_helm' }, ['banded_helm'], { helmet: rareOf('iron_helm', 'keepers_carry') }), 'helmet');
   must('ID-9', cloak === null && helm === 'banded_helm', 'a tank\'s Defense Cloak goes off for ' + cloak + ', and a Rare Iron Helm with a healing Trait gives way to ' + helm);
   /* every role, every armor slot, every piece of its own weight against every piece of another */
-  let n = 0;
+  let n = 0, outgrown = 0;
   for (const [role, hands] of Object.entries(WAYS)) {
     must('ID-9', roleOfSet(hands) === role, 'the ' + role + ' of this test plays as ' + roleOfSet(hands));
     const own = WEIGHT_FOR_ROLE[role], weigh = (id) => ARMOUR_WEIGHT[ITEMS[id].armourClass];
@@ -207,11 +217,14 @@ function rightGear(V, must) {
         const r = V.verdictFor(V.itemOf(used ? rareOf(other, used) : other), hero(0, wearing, 200));
         must('ID-9', r.verdict !== 'upgrade' && !V.ledTo(r), say + 'the other role\'s piece reads ' + r.verdict + ' and is led to');
         if (idle && ITEMS[mine].tier >= ITEMS[other].tier) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }), slot) === mine, say + 'a Rare whose Trait (' + idle + ') does nothing for it stays on');
-        if (idle) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }, [], 200, true), slot) === null, say + 'a Start, with no press, takes the Rare off');
+        /* a Start counts every Trait worn, so the Rare gives way only to a plain piece of more steps than all of it (gear counts twice since 2026-12-25: Item Level 80 over 38 does) */
+        const beaten = idle && plainStepsPm(slot, mine) > pieceStepsPm(slot, rareOf(other, idle));
+        if (beaten) outgrown++;
+        if (idle) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }, [], 200, true), slot) === (beaten ? mine : null), say + 'a Start, with no press, ' + (beaten ? 'leaves a Rare on that the plain piece outgrew' : 'takes the Rare off'));
       }
     }
   }
-  must('ID-9', n > 500, 'only ' + n + ' pairs were read');
+  must('ID-9', n > 500 && outgrown <= 8, n + ' pairs were read, and ' + outgrown + ' Rares gave way at a Start: only the biggest gear step may do it');
 }
 
 /* ID-10 (2026-12-25: a ring that cost a hero Surge read as an Upgrade, with no word of Surge) */
@@ -295,6 +308,7 @@ const MUTANTS = [
   ['ID-9', 'a plan with no role\'s weight', { gear: 1, pickUpgrades: (o) => pickUpgrades({ ...o, chosen: null, prefer: null }) }],
   ['ID-11', 'a Rare\'s card prints its plain base', { rares: 1, statLines: (id) => statLines(id) }],
   ['ID-11', 'a comparison reads the plain base', { rares: 1, verdictFor: (item, h, at) => Verdicts.verdictFor({ ...item, rare: null }, h, at) }],
+  ['ID-12', 'a meal says the number on its row', { effectsOf: (id, lv) => Facts.effectsOf(id, lv).map(([k, v]) => [k, [DETAILS_TEXT.buff_damage, DETAILS_TEXT.buff_defense].includes(k) ? '+' + ITEMS[id].buff.magnitude + '%' : v]) }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],
 ];
 

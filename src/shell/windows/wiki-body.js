@@ -110,7 +110,7 @@ function groundHtml(gl, g) {
     + esc(d.from ? t('wiki.drop_from', { monster: d.from }) : t('wiki.drop_here')) + '</small></span><span class="hw-hd-odds">' + esc(chance(d.chance)) + '</span></li>').join('');
   return page('grounds', g.id, g.name, (g.band ? '<p class="wk-sub">' + esc(t('wiki.band', { lo: g.band[0], hi: g.band[1] })) + '</p>' : '')
     + (g.theme ? '<p class="wk-text">' + esc(g.theme) + '</p>' : '')
-    + '<dl class="mf-facts wk-ground-facts">' + (g.rating === null ? '' : fact(t('wiki.ground_rating'), dec(Math.round(g.rating * 10) / 10)))
+    + '<dl class="mf-facts wk-ground-facts">' + (g.rating === null ? '' : fact(t('wiki.ground_rating'), dec(Math.round(g.rating * 10) / 10)) + fact(t('wiki.ground_item_level'), dec(g.itemLevel)))
     + fact(t('wiki.ground_deals'), listWords(g.deals.map((e) => t('monster.el_' + e)), Infinity)) + '</dl>'
     + '<h5 class="wk-h">' + esc(t('wiki.monsters')) + '</h5><ul class="hw-hd-lineup wk-lineup">' + mons + '</ul>'
     + '<h5 class="wk-h">' + esc(t('wiki.drops')) + ' <small>' + esc(t('monster.per_kill_party')) + '</small></h5>'
@@ -133,7 +133,7 @@ function formulaWords(f) {
       words: t('wiki.blow_words', { ...Object.fromEntries(Object.entries(T.swings).map(([k, v]) => [k, pc(v)])), hp: T.hp, per: T.per, step: T.step, weak: T.weak, resist: T.resist, lo: pc(1 - T.spread), hi: pc(1 + T.spread) }),
       example: t('wiki.blow_example', { mine: tenth(I.rating), ground: I.name, theirs: tenth(I.ground), level: I.level, result: whole(r) }) };
     case 'rating': return { name: t('wiki.rating_name'),
-      words: t('wiki.rating_words', { over: dec(T.over), under: dec(T.under), skill: dec(T.skill), past: dec(T.past), full: T.full, weapon: pc(T.usual.weapon), shield: pc(T.usual.shield), defense: pc(T.usual.defense), guard: pc(T.usual.guard) }),
+      words: t('wiki.rating_words', { over: dec(T.over), under: dec(T.under), again: dec(T.again), skill: dec(T.skill), past: dec(T.past), full: T.full, weapon: pc(T.usual.weapon), shield: pc(T.usual.shield), defense: pc(T.usual.defense), guard: pc(T.usual.guard) }),
       example: t('wiki.rating_example', { level: I.level, il: I.il, skill: I.skill, result: tenth(r) }) };
     case 'mon_blow': return { name: t('wiki.mon_blow_name'),
       words: t('wiki.mon_blow_words', { share: pc(T.share), hp: T.hp, per: T.per, step: T.step }),

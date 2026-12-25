@@ -50,7 +50,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    hr_imbue_pieces lists the pieces. ORDER: after 2750 (the items). */
 /* 2933-banded-kinds-flame-temper-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2754 is staged before it and this forward file carries it
    whole. hr_item_levels gains the three at item Level 30; nothing else moves. ORDER: after 2930. */
-export const OUT_NAME = '2933-banded-kinds-flame-temper-catalogue.generated.sql';
+/* 3041-stronger-gear-flame-temper-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2933 is staged before it and this forward file carries it whole.
+   hr_temper_slots only: a slot's share of a full Temper follows its share of the gear (gear-steps.js slotPm), the weapon's from 20% to 36%. */
+export const OUT_NAME = '3041-stronger-gear-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

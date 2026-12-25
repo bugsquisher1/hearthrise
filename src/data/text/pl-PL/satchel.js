@@ -22,7 +22,6 @@ export const SATCHEL = {
   legs: 'Nogi',
   character: 'Bohater {slot}',
   melee_accuracy: 'Celność wręcz',
-  melee_damage: 'Obrażenia wręcz (wyzwani bossowie)',
   stacks: '{n} [stos|stosy|stosów]',
   dispatching_loot: 'Stosowanie zasad łupów…',
   confirm_the_sale: 'Potwierdź sprzedaż',

@@ -5,6 +5,7 @@
 // A mouse over, the keyboard on or a tap on a `data-wk-item` (a job in the list, a material, the finished item, the next unlock, a Party Supplies row) or
 // a workstation's material shows the item card every window shows (../item-tip.js), read for the hero picked in the hero row. Display only.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
 import { t } from '../../../render/player-text.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';

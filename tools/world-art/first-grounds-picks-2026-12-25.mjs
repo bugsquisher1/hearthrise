@@ -16,7 +16,13 @@ export const PICKS = Object.freeze({
     mirror: { idle: { se: 'sw', e: 'w', ne: 'nw' }, walk: { se: 'sw', e: 'w', ne: 'nw' }, attack: { se: 'sw' }, death: { s: 'sw', se: 'sw', n: 'w', ne: 'w', nw: 'e' } } },
   /* seen from behind its bite put a mouth on the wrong end, so it rears there instead; its south-east walk grew a hat */
   cellar_spider: { from: 'cellar_spider', set: 'cellarfolk', cls: 'hound', spindly: 6, takes: { death: { all: 2 } }, swap: { attack: { n: 'hit', ne: 'hit', nw: 'hit' } }, mirror: { walk: { se: 'sw' }, death: { ne: 'nw' } } },
-  gnawler: { from: 'gnawler_s', set: 'cellarfolk', cls: 'miniboss', extra: ['windup', 'lunge', 'stagger'] },
+  /* the boss a new hero learns the interrupt on. Seen from behind his strikes grew sparks and a second tail: there he rears (his own idle) and drops. His west bites
+     blew fire and his front rear-up stood up as another beast, so those lay the other side's. */
+  gnawler: { from: 'gnawler_s', set: 'cellarfolk', cls: 'miniboss', extra: ['windup', 'lunge', 'stagger'],
+    swap: { idle: { n: 'walk', nw: 'walk' }, attack: { n: 'idle' }, hit: { n: 'idle' }, windup: { n: 'idle' }, lunge: { n: 'idle' }, stagger: { n: 'idle' } },
+    mirror: { idle: { ne: 'nw' }, attack: { w: 'e', sw: 'se', ne: 'nw' }, hit: { e: 'w', ne: 'nw' }, windup: { s: 'sw', nw: 'ne' }, lunge: { s: 'se', sw: 'se', nw: 'ne' }, stagger: { s: 'se', sw: 'se', nw: 'ne' } },
+    clips: { attack: { by: { n: [1, 2, 3, 2, 1, 0] } }, hit: { by: { n: [1, 2, 2, 1, 0] } }, windup: { lay: [1, 2, 3, 4, 5, 6], by: { n: [1, 2, 3, 4, 3, 4] } },
+      lunge: { hit: 3, by: { n: [4, 3, 2, 1, 0, 0, 0, 1] } }, stagger: { by: { n: [4, 3, 2, 1, 0, 1, 0, 0] } } } },
   rat_king_clan: { from: 'rat_king_clan', set: 'clanboss', cls: 'boss', crumb: 0.004, holdLegs: true,
     takes: { attack: { all: 3, e: 2, ne: 2 }, death: { all: 3, n: 2 }, walk: { all: 2 } } },
 });

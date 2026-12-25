@@ -14,10 +14,10 @@ const roomy = (file) => {
   for (let y = 0; y < a.height; y++) out.data.set(a.data.subarray(y * a.width * 4, (y + 1) * a.width * 4), ((y + dy) * W.canvas + dx) * 4);
   return { type: 'base64', base64: encodePNG(out).toString('base64'), format: 'png' };
 };
-/** A clip's first picture: the facing's still, or (`from`) the last frame of a clip drawn before it, so a strike starts where the wind-up ended. */
+/** A clip's first picture: the facing's still, or (`from`) the last frame of a clip drawn before it, this take's own when there is one, so a strike starts where the wind-up ended. */
 const start = (c, f) => {
   if (!c.from) return roomy(`${D}/rot/${f}.png`);
-  const dir = `${D}/${c.from}/${f}`, last = readdirSync(dir).filter((x) => /^\d+\.png$/.test(x)).map((x) => parseInt(x, 10)).sort((a, b) => b - a)[0];
+  const dir = existsSync(`${D}/${c.from}${T}/${f}/0.png`) ? `${D}/${c.from}${T}/${f}` : `${D}/${c.from}/${f}`, last = readdirSync(dir).filter((x) => /^\d+\.png$/.test(x)).map((x) => parseInt(x, 10)).sort((a, b) => b - a)[0];
   return img(`${dir}/${last}.png`);
 };
 const over = (j) => /completed|failed|error/i.test(j.status);

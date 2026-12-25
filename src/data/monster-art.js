@@ -88,7 +88,7 @@ export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king', chief
      drawing is the body everyone already met. Lord Krell wears his own. The two officers who stand up out of the hall floor are the Hold's
      Grave Guard (art/world/holdguard). */
   hall_hask: 'captain_hask', hall_grave_guard: 'grave_guard',
-  /* The world boss wears the Brook Bear until his own art lands (src/data/world-boss.js), his poachers the Glade's. */
+  /* The Cellar's second room and every rat poured from it (art/world/cellarfolk). */
   rat: 'giant_rat',
-  gnawler: 'rat_king',   // stand-in art (The First Adventure)
+  /* The world boss wears the Brook Bear until his own art lands (src/data/world-boss.js), his poachers the Glade's. */
   mossback: 'brook_bear', mossback_poacher: 'glade_poacher', drain_rat_clan: 'drain_rat' });

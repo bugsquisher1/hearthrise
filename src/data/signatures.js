@@ -423,7 +423,7 @@ export const SIGNATURES = Object.freeze({
      (at 30% it was +5 to 15%). */
   hobbs_come_along: sig({ id: 'hobbs_come_along', n: 56, name: 'Hobb\'s Come-Along', slot: 'weapon', weapon: 'axe', move: 'reap',
     home: { kind: 'monster', id: 'foreman_hobb' }, best: { seat: 'melee_dps', ground: 'hobbs_fell' },
-    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. It deals its damage only, uses no rune and starts no cooldown',
+    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. This extra swing only deals damage, uses no rune and starts no cooldown',
     follows: { of: 'reap', move: 'full_circle', ms: 400 }, reacts: [] }),
   gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
     home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
@@ -444,7 +444,7 @@ export const SIGNATURES = Object.freeze({
     skewers: { of: ['impale', 'barbed_spear'], len: 5, ms: 420 }, reacts: [] }),
   hags_long_list: sig({ id: 'hags_long_list', n: 62, name: 'The Hag\'s Long List', slot: 'weapon', weapon: 'magic', move: 'last_page',
     home: { kind: 'monster', id: 'moss_hag' }, best: { seat: 'mage', ground: 'sallow_moss' },
-    tip: 'Last Page: also hits every enemy with your Slow Rot or Kindling Page',
+    tip: 'Last Page: also hits every enemy affected by your Slow Rot or Kindling Page',
     also: { of: ['last_page'], to: 'cursed' }, reacts: [] }),
   /* THE FIRST THAT MOVES A MONSTER (Tyler, 2026-12-25: "yep fireball is sick"; #56 to #58 are kept for the Scythe, the Javelin and the Grimoire).
      The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */

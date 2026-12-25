@@ -4,7 +4,7 @@
 --   src/core/signature-upgrade.js).
 --
 -- STATUS: supabase/migration-notes/2833-signature-upgrade.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name, after 2832 (Klappa's Klub, the first Signature weapon most players meet). It restates NO existing
+-- ORDER: after 2830 and 2831, BEFORE the hr-accrue deploy; 2832 and 2834 go after that deploy, whatever their numbers say. It restates NO existing
 --   body: every function here is new, so no pin of another file moves. The carry's own refusal (hr_carry_piece_refusal) is left alone on
 --   purpose: Break Down (1408) and the Hearth Mold (2672) read it to keep a Signature safe. Applied as ONE transaction by the apply tool;
 --   never begin/commit here. Ends with its §4 self-check.
@@ -27,7 +27,8 @@
 -- hr_signature_upgrade(p_slot int, p_piece uuid, p_base text, p_fee bigint, p_idem uuid) -> jsonb   authenticated, BURNS GOLD AND A WEAPON.
 --   Refusals: not_signed_in · pieces_dark · not_open · bad_slot · bad_idem · bad_piece · bad_base · bad_quote · rate_limited · intent_in_flight /
 --   intent_mismatch · no_character · hunt_open · unknown_piece · not_signature · not_weapon · piece_worn · piece_stored · piece_escrowed ·
---   unknown_item · wrong_kind · not_plain · no_item_level · not_higher · no_base · quote_changed { fee } · hr_apply's own (insufficient_gold).
+--   unknown_item · wrong_kind · not_plain · no_item_level · not_higher · item_locked { item } ·
+--   no_base · quote_changed { fee } · hr_apply's own (insufficient_gold).
 --   Ok: hr_apply's envelope (rule 11); a replay answers the envelope and moves nothing.
 -- JOURNAL: one player_ledger row through hr_apply, kind shop, intent signature_upgrade:<piece>:<base>, meta { reason, piece, signature, from, to,
 --   fee, took }.
@@ -53,7 +54,8 @@ begin
   if to_regclass('public.trait_pieces') is null or to_regclass('public.hr_piece_signatures') is null or to_regclass('public.hr_piece_fixed') is null
      or to_regclass('public.hr_carry_parts') is null or to_regclass('public.hr_item_levels') is null or to_regclass('public.hr_hunt_weapons') is null
      or to_regprocedure('public.hr_carry_fee(integer,integer)') is null or to_regprocedure('public.hr_materials_take(uuid,integer,jsonb,boolean)') is null
-     or to_regprocedure('public.hr_hunt_open_refusal(text,uuid,integer)') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null then
+     or to_regprocedure('public.hr_hunt_open_refusal(text,uuid,integer)') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null
+     or to_regprocedure('public.hr_item_locked(uuid,integer,text)') is null then
     raise exception 'PRECONDITION: the piece table, the carry''s catalogue, the weapon kinds and the lever rule first (1071, 1130, 1143)'; end if;
 end $mig$;
 
@@ -148,6 +150,9 @@ begin
   -- THE PRICE IS THE SERVER'S, HERE, under every lock: what the player saw is compared and never used
   v_q := public.hr_signature_upgrade_target(v_p, p_base);
   if coalesce(v_q->>'ok', 'false') <> 'true' then return public.hr_note_rejection(c_verb, p_slot, v_q); end if;
+  -- A LOCKED WEAPON IS NEVER USED UP: the hero's own lock on the item, in the bag or in Storage, as every sale and deposit reads it
+  if public.hr_item_locked(v_uid, p_slot, p_base) then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'item_locked', 'item', p_base)); end if;
   v_fee := (v_q->>'fee')::bigint;
   if v_fee is distinct from p_fee then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'fee', v_fee)); end if;
@@ -247,6 +252,9 @@ begin
     if public.hr_signature_upgrade(0, v_id, v_other, v_fee, gen_random_uuid())->>'error' is distinct from 'wrong_kind' then raise exception 'VERIFY(c): another kind of weapon went in'; end if;
     if v_lo is not null and public.hr_signature_upgrade(0, v_id, v_lo, v_fee, gen_random_uuid())->>'error' is distinct from 'not_higher' then raise exception 'VERIFY(c): a weapon no better went in'; end if;
     if public.hr_signature_upgrade(0, v_id, v_t.item_id, v_fee - 1, gen_random_uuid())->>'error' is distinct from 'quote_changed' then raise exception 'VERIFY(c): a price of the player''s own was taken'; end if;
+    insert into public.player_item_rules (user_id, slot, item_id, locked) values (v_u, 0, v_t.item_id, true) on conflict (user_id, slot, item_id) do update set locked = true;
+    if public.hr_signature_upgrade(0, v_id, v_t.item_id, v_fee, gen_random_uuid())->>'error' is distinct from 'item_locked' then raise exception 'VERIFY(c): a locked weapon went in'; end if;
+    delete from public.player_item_rules where user_id = v_u;
     if public.hr_signature_upgrade(0, v_x, v_t.item_id, v_fee, gen_random_uuid())->>'error' is distinct from 'unknown_piece' then raise exception 'VERIFY(c): another account''s piece'; end if;
     if public.hr_signature_upgrade(0, v_id, v_t.item_id, v_fee, gen_random_uuid())->>'error' is distinct from 'insufficient_gold' then raise exception 'VERIFY(c): an empty purse paid'; end if;
     if (select b.qty from public.player_inventory b where b.user_id = v_u and b.slot = 0 and b.item_id = v_t.item_id) is distinct from 1

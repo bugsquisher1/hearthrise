@@ -20,7 +20,7 @@ import { t } from '../../../render/player-text.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { purseShort, runIntent } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
-import { bagOf, bankOf, goldOf } from '../../../session/item-sections.js';
+import { bagOf, bankOf, goldOf, rulesOf } from '../../../session/item-sections.js';
 import { upgradeSignature } from '../../../session/piece-intents.js';
 import { upgradesAmong } from '../../../core/signature-upgrade.js';
 import { roleWeaponOf } from '../../../data/hunt-roles.js';
@@ -33,7 +33,8 @@ import { cardHtml, factHtml, handTo, levelWords } from './carry-bits.js';
 
 export function upgradeRows(cs, p) {
   const bag = new Set((bagOf(cs) || []).map((r) => r.id)), ids = [...bag, ...(bankOf(cs) || []).map((r) => r.id)];
-  return upgradesAmong(p, ids).map((x) => ({ ...x, bag: bag.has(x.base), state: purseShort(cs, x.fee) ? 'gold' : '' }))
+  const rules = rulesOf(cs), shut = (id) => !!rules && rules.locked.has(id);   // the server refuses a locked weapon: it stands in the list, its press off
+  return upgradesAmong(p, ids).map((x) => ({ ...x, bag: bag.has(x.base), state: shut(x.base) ? 'locked' : purseShort(cs, x.fee) ? 'gold' : '' }))
     .sort((a, b) => Number(!!a.state) - Number(!!b.state) || b.il - a.il);
 }
 
@@ -49,10 +50,13 @@ export function upgradeStats(p, base) {
   return out.concat({ label: t('carry.sig_effect'), was: '', now: t('carry.sig_same'), tone: '' });
 }
 
+/** What stands in a weapon's way, as its row says it. */
+export const upgradeStateWords = (x) => (x.state === 'locked' ? t('details.why_locked') : x.state ? t('carry.row_gold') : '');
+
 /** What the press did, with the item Level the item windows show. Pure. */
 export const upgradedWords = (p, row) => t('carry.sig_done', { name: pieceName(p), level: whole(pieceLevel(after(p, row.base, row.il))) });
 
-export const upgradeOffWhy = (cs, row) => (purseShort(cs, row.fee) ? t('carry.short_gold', { gold: gold(row.fee - (goldOf(cs) || 0)) }) : '');
+export const upgradeOffWhy = (cs, row) => (row.state === 'locked' ? t('bag.locked_first') : purseShort(cs, row.fee) ? t('carry.short_gold', { gold: gold(row.fee - (goldOf(cs) || 0)) }) : '');
 
 const askKey = (p, base) => 'upgrade:' + p.id + ':' + base;
 const rowText = (r) => (r.was ? esc(r.was) + ' <i aria-hidden="true">→</i> ' : '') + '<b' + (r.tone ? ' class="is-' + r.tone + '"' : '') + '>' + esc(r.now) + '</b>';
@@ -70,8 +74,8 @@ function stageHtml(ctx, st, p, row, done) {
 }
 
 const rowHtml = (ctx, x, on) => '<li class="hw-fit" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-hs-act="carry-pick" data-base="' + esc(x.base) + '" aria-label="'
-  + esc([itemName(x.base), levelWords(x.il), x.state ? t('carry.row_gold') : ''].filter(Boolean).join(', ')) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span><span class="hw-fit-name"><b>'
-  + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">' + esc(levelWords(x.il)) + '</small><small class="hw-fit-need">' + esc(x.state ? t('carry.row_gold') : '') + '</small></span></li>';
+  + esc([itemName(x.base), levelWords(x.il), upgradeStateWords(x)].filter(Boolean).join(', ')) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span><span class="hw-fit-name"><b>'
+  + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">' + esc(levelWords(x.il)) + '</small><small class="hw-fit-need">' + esc(upgradeStateWords(x)) + '</small></span></li>';
 
 export function patchUpgrade(page, st, ctx, o, p) {
   const sc = st.sc, done = sc.carryDone && sc.carryDone.id === p.id ? sc.carryDone : null, list = done ? [] : upgradeRows(st.cs, p);

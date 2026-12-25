@@ -12,11 +12,13 @@
 //   SU-3 THE PRESS: the piece keeps its id, Signature and name and takes the weapon's item and item Level; the weapon goes (the bag's first, then
 //        Storage's), the gold goes once, one ledger row says both; the same key again moves nothing; the same weapon again is no better.
 //   SU-4 REFUSED, AND NOTHING MOVES: a Rare, a worn, stored or listed Signature, another account's, a price that is not the server's, too little gold, a
-//        weapon nobody holds, another kind, a Tower weapon, another Signature's own item, a hero out hunting, the switch off.
+//        weapon nobody holds, one the hero has locked (in the bag or in Storage), another kind, a Tower weapon, another Signature's own item, a hero out hunting, the switch off.
 //   SU-5 THE UPGRADED ONE STILL PLAYS: worn, it is the hero's Signature, on the stats of its new weapon.
+//   SU-7 THE STORE'S PRICE (2836-signature-own-price.sql): for every Signature, the price shown and paid is the core's (piece-value.js pieceStoreBid),
+//        and none pays more an hour of hunting than the rarity's hours do.
 //   SU-6 TWO HEROES, ONE WEAPON: the second press of the account finds it gone and pays nothing.
 //
-// mutant-anchors: supabase/migrations/2833-signature-upgrade.sql src/core/signature-upgrade.js
+// mutant-anchors: supabase/migrations/2833-signature-upgrade.sql supabase/migrations/2836-signature-own-price.sql src/core/signature-upgrade.js
 // ci-step: in-page-6 | Signature upgrade - a Signature weapon takes a better one's Level and stats, once, for that weapon and the server's gold (2833)
 // ci-run: node tests/signature-upgrade-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/signature-upgrade-db.mjs --mutate
@@ -27,6 +29,7 @@ import { upgradeTo, upgradeFee } from '../src/core/signature-upgrade.js';
 import { pieceStoreBid } from '../src/core/piece-value.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../src/data/signatures.js';
 import { ITEMS } from '../src/data/items.js';
+import { DROP_HOURS } from '../src/data/drop-hours.js';
 
 const idem = () => crypto.randomUUID();
 const js = (x) => JSON.stringify(x === undefined ? null : x).slice(0, 200);
@@ -136,6 +139,14 @@ async function guard({ sql, core = upgradeTo } = {}) {
   await refused('another account\'s Signature', 'unknown_piece', q, UP, {}, b);
   await refused('a price of the player\'s own', 'quote_changed', q, UP, { fee: 1 });
   await refused('a weapon nobody holds', 'no_base', q, 'mithril_warhammer');
+  const lock = (on) => db.query('insert into public.player_item_rules (user_id, slot, item_id, locked) values ($1, 0, $2, true) on conflict (user_id, slot, item_id) do update set locked = true', [a, UP]).then(() => (on ? null : db.query('delete from public.player_item_rules where user_id = $1 and item_id = $2', [a, UP])));
+  await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [a, UP]);
+  await lock(true);
+  await refused('a locked weapon', 'item_locked', q, UP);
+  await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [a, UP]);
+  await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1)', [a, UP]);
+  await refused('a locked weapon in Storage', 'item_locked', q, UP);
+  await lock(false); await hold(a, UP, 1);
   const others = { 'another kind': ['wrong_kind', 'mithril_sword'], 'a weapon that always has a Trait': ['not_plain', WEAPONS.find((w) => upgradeTo({ rarity: 'signature', slot: 'weapon', base: 'klappas_club', il: 5 }, w).error === 'not_plain' && w !== 'klappas_club')] };
   for (const [label, [code, w]] of Object.entries(others)) { await hold(a, w, 1); await refused(label, code, q, w); }
   await hold(a, 'klappas_club', 1);
@@ -154,6 +165,24 @@ async function guard({ sql, core = upgradeTo } = {}) {
   await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [a, UP]);
   const first = await press(db, a, q, UP), second = await press(db, a, q2, UP);
   if (!first || first.ok !== true || !second || second.error !== 'no_base' || await purse(a) !== g0 - upgradeFee(ITEMS[UP].iL)) out.push('SU-6 one weapon answered ' + js(first && (first.error || first.ok)) + ' then ' + js(second && (second.error || second.ok)));
+
+  /* SU-7: every Signature at five item Levels; then the section's `sell`, which the press must name */
+  let own = 0;
+  for (const id of Object.keys(SIGNATURE_DROPS)) {
+    for (const il of [0, 5, 40, 100, 160]) {
+      const s = Number(await one(db, 'select public.hr_piece_bid(jsonb_populate_record(null::public.trait_pieces, $1::jsonb))', [JSON.stringify({ rarity: 'signature', signature: id, slot: SIGNATURES[id].slot, item_level: il, traits: [] })]));
+      const c = pieceStoreBid({ rarity: 'signature', signature: id, il, traits: [] }), all = pieceStoreBid({ rarity: 'signature', il, traits: [] });
+      if (s !== c) out.push('SU-7 ' + id + ' at item Level ' + il + ' sells for ' + s + ', the core says ' + c);
+      const hours = SIGNATURE_DROPS[id].hours || DROP_HOURS.rarity.signature.everyHours;
+      if (hours !== DROP_HOURS.rarity.signature.everyHours) own++;
+      if (c / hours > all / DROP_HOURS.rarity.signature.everyHours + 1) out.push('SU-7 ' + id + ' pays ' + (c / hours).toFixed(1) + ' gp an hour of hunting, a Signature ' + (all / DROP_HOURS.rarity.signature.everyHours).toFixed(1));
+    }
+  }
+  if (!own) out.push('SU-7 CONTROL: no Signature has drop hours of its own');
+  const q3 = await plant(db, a), view = await one(db, 'select public.hr_trait_pieces_view($1, 0)', [a]), shown = view.pieces.find((x) => x.id === q3), want = pieceStoreBid({ rarity: 'signature', signature: 'klappas_club', il: ITEMS.klappas_club.iL, traits: [] });
+  if (!shown || shown.sell !== want) out.push('SU-7 the Klub is shown at ' + js(shown && shown.sell) + ', want ' + want);
+  const g1 = await purse(a), sold = await asClient(db, a, 'select public.hr_piece_sell(0, $1::uuid, $2, $3::uuid)', [q3, want, idem()]);
+  if (!sold || sold.ok !== true || await purse(a) !== g1 + want) out.push('SU-7 the sale answered ' + js(sold && (sold.error || sold.ok)) + ' and paid ' + (await purse(a) - g1));
 
   /* SU-5 */
   await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [a]);
@@ -175,6 +204,8 @@ const MUTANTS = [
   ['SU-4', 'a listed Signature changes under its buyer', { sql: { fn: REFUSAL, find: 'if p_piece.escrow is not null then', repl: 'if false then' } }],
   ['SU-4', 'a worn Signature changes', { sql: { fn: REFUSAL, find: 'if p_piece.worn_slot is not null then', repl: 'if false then' } }],
   ['SU-4', 'another account\'s Signature', { sql: { fn: VERB, find: 'where id = p_piece and user_id = v_uid for update', repl: 'where id = p_piece for update' } }],
+  ['SU-4', 'a locked weapon goes in', { sql: { fn: VERB, find: 'if public.hr_item_locked(v_uid, p_slot, p_base) then', repl: 'if false then' } }],
+  ['SU-7', 'the Klub sells at a Signature\'s 45 hours', { sql: { fn: 'public.hr_signature_hours_pm(text)', find: 'then 10000::bigint', repl: 'then 45000::bigint' } }],
   ['SU-4', 'the player names the price', { sql: { fn: VERB, find: 'if v_fee is distinct from p_fee then', repl: 'v_fee := p_fee; if false then' } }],
   ['SU-4', 'a hunting hero upgrades', { sql: { fn: VERB, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;' } }],
 ];

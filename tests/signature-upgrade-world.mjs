@@ -48,6 +48,21 @@ async function main() {
     const held = async () => { const q = async (t, i) => Number((await sql('select coalesce(sum(qty), 0)::int q from public.' + t + ' where user_id = $1 and item_id = $2', [uid, i]))[0].q);
       return { bag: await q('player_inventory', STEEL), bank: await q('account_bank', RUNE), gold: Number((await sql('select gold::bigint g from public.account_wallet where user_id = $1', [uid]))[0].g), piece: (await sql('select base, item_level as il, signature from public.trait_pieces where id = $1', [id]))[0] }; };
 
+    /* a weapon the hero has locked stands in the list with its press off, and the other one is the pick */
+    const lock = (item, on) => sql(on ? 'insert into public.player_item_rules (user_id, slot, item_id, locked) values ($1, 0, $2, true) on conflict (user_id, slot, item_id) do update set locked = true' : 'delete from public.player_item_rules where user_id = $1 and item_id = $2', [uid, item]);
+    await lock(STEEL, true);
+    await p.reload().catch(() => {});
+    await open(page, 'inventory');
+    await page.click(INV + ' [data-piece="' + id + '"]');
+    await page.click(act(INV, 'it-carry'));
+    await has(page, INV + ' .hw-co', /Unchanged/);
+    const pick1 = await words(page, INV + ' .hw-co-list [aria-checked="true"]');
+    await page.click(INV + ' .hw-co-list [data-base="' + STEEL + '"]');
+    const shut = await has(page, INV + ' .hw-co-foot', /Unlock it first/), off = await page.locator(act(INV, 'carry-to')).isDisabled();
+    await shot(page, 'upgrade-locked');
+    step('UW-7 a locked weapon says so and cannot go in', /Rune Warhammer/.test(pick1) && /Item Locked/i.test(await words(page, INV + ' .hw-co-list')) && shut && off, { pick1, shut, off });
+    await lock(STEEL, false);
+
     await p.reload().catch(() => {});
     await open(page, 'inventory');
     await page.click(INV + ' [data-piece="' + id + '"]');

@@ -17,7 +17,7 @@ import { pieceName } from '../../piece-words.js';
 import { runIntent } from '../../intent-words.js';
 import { outHunting } from '../../training-words.js';
 import { pieceGem } from '../inventory/iron-item.js';
-import { upgradedWords, upgradeOffWhy, upgradeRows, upgradeStats } from '../inventory/upgrade.js';
+import { upgradedWords, upgradeOffWhy, upgradeRows, upgradeStateWords, upgradeStats } from '../inventory/upgrade.js';
 import { heroesOf, heroName } from './state.js';
 
 /** Every weapon Signature `p` can take: [{ cs, base, il, fee, bag, state, key }], those the purse can pay for first. */
@@ -26,7 +26,7 @@ export function weaponsOf(ctx, p) {
   for (const cs of heroesOf(ctx).filter((c) => !outHunting(c))) {
     for (const r of upgradeRows(cs, p)) {
       const key = (r.bag ? cs.slot : 's') + ':' + r.base;
-      if (!out.has(key)) out.set(key, { ...r, cs, key });
+      if (!out.has(key) || (r.state === 'locked' && !r.bag)) out.set(key, { ...r, cs, key });   // one hero's lock keeps a weapon in Storage
     }
   }
   return [...out.values()].sort((a, b) => Number(!!a.state) - Number(!!b.state) || b.il - a.il);
@@ -43,7 +43,7 @@ export function upgradeAside(ctx, sc, x) {
     + sock(ctx, p, p) + '<b>' + esc(pieceName(p)) + '</b></div></header>'
     + upgradeStats(p, on.base).map((r) => IK.row(r.label, (r.was ? r.was + ' → ' : '') + r.now, { tone: r.tone })).join('') + IK.sec(t('carry.sig_onto'))
     + '<ul class="ah-crs">' + list.map((r) => '<li class="ah-cr is-pick' + (r === on ? ' is-on' : '') + (r.state ? ' is-off' : '') + '" data-hs-act="ah-carry-pick" data-key="' + esc(r.key) + '" role="button" tabindex="0" aria-pressed="' + (r === on) + '">'
-      + sock(ctx, null, r.base) + '<div class="ah-crw"><p class="ah-w">' + esc(itemName(r.base)) + '</p><p class="ah-d"><u>' + esc([t('item.piece_item_level', { level: whole(r.il) }), place(r), r.state ? t('carry.row_gold') : ''].filter(Boolean).join(', ')) + '</u></p></div></li>').join('') + '</ul>'
+      + sock(ctx, null, r.base) + '<div class="ah-crw"><p class="ah-w">' + esc(itemName(r.base)) + '</p><p class="ah-d"><u>' + esc([t('item.piece_item_level', { level: whole(r.il) }), place(r), upgradeStateWords(r)].filter(Boolean).join(', ')) + '</u></p></div></li>').join('') + '</ul>'
     + IK.row(t('carry.sig_cost'), gold(on.fee), { tone: on.state ? 'loss' : 'gold' }) + '<p class="ah-hint">' + esc(ask ? t('carry.ask', { name: itemName(on.base) }) : off) + '</p>'
     + '<div class="ah-col">' + IK.btn(ask ? t('controls.sure') : t('carry.sig_pay', { gold: gold(on.fee) }), { act: 'ah-carry-go', primary: true, off: sc.pending || !!off, attrs: { 'data-key': on.key, 'data-off-why': off || null } }) + '</div>';
 }

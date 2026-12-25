@@ -9,9 +9,10 @@
 //
 //   CG-1  it opens by itself once, in town: the note, the skins on the hero's own weapon, no price; closed, a new sign-in never opens it again, and
 //         the Outfit tab's door does
+//         too; another hero clicked with it open brings it back on that hero, and Decide Later there ends it
 //   CG-2  one pick: a skin, Choose (asks, sends nothing), Keep (one hr_gift_look_pick however often it is pressed), then Equip (one hr_outfit_set);
 //         the door is gone, and the skins not picked are on no list
-//   CG-3  it stays away: on a hunt, under Level 5, with nothing to pick, beside another window
+//   CG-3  it stays away: on a hunt, under Level 10 (the first party ground), with nothing to pick, beside another window
 //   CG-4  picked on another device a moment before: the server's refusal is said, the popup offers nothing more
 //   CG-5  at 1440x900, 1366x641, 1280x720 and a phone's 922x423, under both interfaces and in the game's own fonts: the note, every skin and both presses are in view
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -81,6 +82,23 @@ async function checks(overrides, shots, opts) {
       if (line) { await page.click('[data-hs-win="character"] .gf-door button'); need('CG-1', await opens(page, 3000), 'the door does not open it'); }
       await ctx.close();
     }
+    if (runs('CG-1')) {
+      const { ctx, page } = await open({ mutateEnv: town(), names, each, before: iron });
+      if (!(await opens(page))) need('CG-1', false, 'the popup did not open before the switch');
+      else {
+        const other = () => page.locator('.it-heroes .char-tab:not(.is-shown) .it-face').first().click();
+        await other();
+        need('CG-1', await wait(page, () => document.querySelector('.char-tab.is-shown .char-tab-name').textContent !== 'Aldric', null, 6000), 'CONTROL: the click did not switch the hero');
+        need('CG-1', await opens(page, 8000), 'another hero clicked with it open loses the popup');
+        const on = await words(page, W + ' .gf-heroes .is-sel');
+        need('CG-1', !!on && on !== 'Aldric', 'it comes back on the hero left: ' + on);
+        await press(page, 'gf-back');
+        await wait(page, (q) => !document.querySelector(q), W);
+        await other();
+        need('CG-1', !(await opens(page, 4000)), 'it comes back after Decide Later');
+      }
+      await ctx.close();
+    }
     if (runs('CG-2')) {
       const { ctx, page, s } = await open({ mutateEnv: town(), names, each, before: iron });
       s.answer = Object.assign({}, s.answer, { hr_gift_look_pick: kept(s) });
@@ -112,9 +130,14 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('CG-3')) {
-      for (const [why, env] of [['on a hunt', gift()], ['at Level 4', town(4)], ['with nothing to pick', town(31, [])]]) {
+      for (const [why, env] of [['on a hunt', gift()], ['at Level 9', town(9)], ['with nothing to pick', town(31, [])]]) {
         const { ctx, page } = await open({ mutateEnv: env, before: iron });
         need('CG-3', !(await opens(page, 4000)), 'it opened ' + why);
+        await ctx.close();
+      }
+      {
+        const { ctx, page } = await open({ mutateEnv: town(9), names, each: (e, slot) => { each(e, slot); if (slot) { gift(31)(e); delete e.level; withServerLevel(e); } }, before: iron });
+        need('CG-3', await opens(page, 8000), 'a Level 9 hero shown keeps it from an account with a Level 31 one');
         await ctx.close();
       }
       const { ctx, page, s } = await open({ mutateEnv: town(31, []), before: iron });
@@ -163,12 +186,16 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['CG-1 the popup opens on every sign-in', 'src/shell/gift-due.js', '!coach.read.has(GIFT_SEEN) && ', ''],
+  ['CG-1 the popup opens on every sign-in', 'src/shell/gift-due.js', '(!coach.read.has(GIFT_SEEN) || LEFT.has(ctx.account)) && ', ''],
   ['CG-1 closed, the gift is lost', 'src/shell/windows/character/outfit.js', "prop(door, 'hidden', !n);", "prop(door, 'hidden', true);"],
+  ['CG-1 a hero switch loses the popup', 'src/shell/windows/gift.js', 'giftLeft(ctx, true);', ''],
+  ['CG-1 Decide Later does not end it after a switch', 'src/shell/windows/gift.js', 'giftLeft(ctx, false);', ''],
   ['CG-2 Choose sends at once', 'src/shell/windows/gift.js', "if (!sc.ask) { sc.ask = true;", "if (false) { sc.ask = true;"],
   ['CG-2 Equip sends another pick', 'src/shell/windows/gift.js', "() => cs.saveOutfit(sc.kept)", "() => pickGiftLook(ctx.account, cs, sc.kept)"],
   ['CG-3 it opens over a hunt', 'src/shell/gift-due.js', '(!h || h.ended) && ', ''],
-  ['CG-3 it opens on a new player', 'src/shell/gift-due.js', 'lv.level >= FROM_LEVEL', 'true'],
+  ['CG-3 it opens on a new player', 'src/shell/gift-due.js', 'top >= FROM_LEVEL', 'top >= 5'],
+  ['CG-3 it asks the hero shown alone', 'src/shell/gift-due.js', '[cs, ...(ctx.peers ? ctx.peers() : [])].map((c)', '[cs].map((c)'],
+  ['CG-3 a hero read later is not heard', 'src/shell/gift-due.js', "if (why === 'opened') fn();", ''],
   ['CG-3 it opens over a window', 'src/shell/gift-due.js', "!ctx.wm.openIds().some((id) => id !== 'chat') && ", ''],
   ['CG-4 a refused pick reads as kept', 'src/shell/windows/gift.js', "() => pickGiftLook(ctx.account, cs, look),", "() => pickGiftLook(ctx.account, cs, look).then(() => ({ ok: true })),"],
   ['CG-5 the picture pushes the presses out of view', 'src/shell/windows/gift-scene.js', 'const H = 84,', 'const H = 260,'],

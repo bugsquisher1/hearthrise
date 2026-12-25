@@ -31,6 +31,7 @@
 :root[data-ui="iron"] .is-iron .hw-hunt-list .hw-hunt-name { margin-right: calc(-2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hunt-pay > b { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tag { grid-column: 1 / -1; font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-ui="iron"] .is-iron .hw-hunt-tag > * { white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hw-hunt-tag > b:not(:empty) { margin-right: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tag[data-tag="now"] > span { color: var(--k-ember-3); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tag > span:not(:empty) { margin-right: calc(4 * var(--m-ap)); }

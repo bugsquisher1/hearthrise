@@ -233,6 +233,8 @@ async function checks(overrides, shots, opts) {
       if (!runs('BI-5')) return;
       const it = await show('BI-5', SIZES[0], OWED), { page, s } = it;
       if (it.ok) {
+        /* the heroes' rows can come a moment after the page on a busy machine */
+        await page.waitForFunction((w) => document.querySelectorAll(w + '.bf-wins li').length === 4, W, { timeout: 15000 }).catch(() => {});
         const is = { wins: await read(page, '.bf-wins'), slide: await up(page, '.bf-slide'), off: await page.$eval(W + '.bf-go', (b) => b.disabled), why: await read(page, '.bf-cost') };
         if (is.wins !== 'Aldric 7/10 Brannoc ✓ 10/10 Maela 4/10 Tamsin ✓ 10/10' || is.slide || !is.off || !/^Requires 10 Chief Coppercap Wins$/.test(is.why) || sent(s, 'hr_boss_call').length) fails.push('BI-5 the wins owed read ' + JSON.stringify(is));
       }

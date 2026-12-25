@@ -25,10 +25,11 @@ const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q;
 /* Each step's own window, the windows a step before it left open, and what a line to close one says comes next. */
 const STEPS = Object.freeze({
   talent_point: { win: 'talents', after: [REPORT], next: 'early.gs_next_talents', report: 'early.gs_report_talents' },
-  sewer_task: { win: 'tally', after: [REPORT, 'talents'], next: 'early.gs_next_tasks', report: 'early.gs_report_tasks' },
-  go_below: { win: 'hunts', after: ['tally', 'talents'], next: 'early.gs_next_hunt' },
+  cook_first: { win: 'skills-trade', after: [REPORT, 'talents'], next: 'coach.cook_first_title', report: 'early.gs_report_cook' },
+  sewer_task: { win: 'tally', after: [REPORT, 'talents', 'skills-trade'], next: 'early.gs_next_tasks', report: 'early.gs_report_tasks' },
+  go_below: { win: 'hunts', after: ['tally', 'talents', 'skills-trade'], next: 'early.gs_next_hunt' },
 });
-const CLOSE = Object.freeze({ talents: 'early.gs_close_talents', tally: 'early.gs_close_tally' });
+const CLOSE = Object.freeze({ talents: 'early.gs_close_talents', tally: 'early.gs_close_tally', 'skills-trade': 'early.gs_close_work' });
 /* The fight settings a tip names: each stands under Combat Rules on the new bar, so the way starts at that button (owner 2026-12-23: "highlight the combat rules button"). */
 const RULES = Object.freeze({ sewer_distance: 'move', sewer_aggro: 'move', sewer_target: 'target', fight_settings: 'stance' });
 const SETTING = Object.freeze({ move: 'widgets.distance', target: 'widgets.target', stance: 'prep.stance' });
@@ -83,8 +84,10 @@ export function stepOn(ctx, card) {
 /* The report leads to a step only once the recruits it offers are in the party. */
 const reportWaits = (ctx) => { const offer = recruitsOf(ctx.character); return !(offer && offer.ready); };
 
-/** `card`: the coach's held card (launcher-coach.js heldCard), null with tips off. */
-export function reportStep(ctx, card) {
+/** `card`: the coach's held card (launcher-coach.js heldCard), null with none; `tips`: whether tips are on. A new party with no step of its own yet is still sent
+    home before The Sewer: cooking, Talents and the first task all stand in Havora (blind newcomers, 2026-12-25: both pressed Travel and learned none of them). */
+export function reportStep(ctx, card, tips = false) {
   const step = card && STEPS[card.id];
-  return step && step.report && isFirst(ctx.character) && reportWaits(ctx) ? { title: t(step.next), text: t(step.report) } : null;
+  if (!tips || !isFirst(ctx.character) || !reportWaits(ctx)) return null;
+  return step && step.report ? { title: t(step.next), text: t(step.report) } : { title: t('early.gs_next_home'), text: t('early.gs_report_home') };
 }

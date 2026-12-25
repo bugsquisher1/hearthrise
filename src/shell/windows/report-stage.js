@@ -61,7 +61,7 @@ import { wentFirst } from '../hunt-times.js';
 import { END_WORDS } from './party-iron.js';
 export { historyOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
-import { heldCard } from '../launcher-coach.js';
+import { heldCard, tipsOn } from '../launcher-coach.js';
 import { reportStep } from '../iron-steps.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
@@ -342,8 +342,8 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
-  const step = newest && cur && !cur.live && !end && !p ? reportStep(ctx, heldCard(ctx)) : null;
-  if (step) way.lead = false;
+  const step = newest && cur && !cur.live && !end && !p ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
+  if (step) { way.lead = false; way.ground = null; }
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);

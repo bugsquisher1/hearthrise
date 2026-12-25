@@ -148,7 +148,7 @@ export const SUMMARY = {
   times_with: 'Powrót z drużyną',
   times_on: 'Poluje',
   times_row: '{time} · {why}',
-  end_outgrown: 'To łowisko jest już dla ciebie za łatwe.',
+  end_outgrown: 'Czas na następne łowisko.',
   end_outgrown_plain: 'Łowisko już za łatwe',
   again_outgrown: 'To łowisko jest już za łatwe.',
   end_heals_out: 'Skończyło się jedzenie',

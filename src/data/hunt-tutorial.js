@@ -476,7 +476,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'on_scale' }, { kind: 'not_in', hunt: CELLAR }] }),
   /* THE FIRST FALL BACK, EXPLAINED (20 section 3.1: "nothing explained the edge before"): the newest hunt's report holds one and no death */
   step('fell_back', t('coach.fell_back_title'), t('coach.fell_back'),
-    'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [{ kind: 'fell_back' }] }),
+    'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [{ kind: 'fell_back' }, { kind: 'been', hunt: SEWER }] }),
   step('stamina_low', 'Low Stamina',
     t('coach.stamina_low'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: [HUNTING, { kind: 'stamina_low' }], hooks: ['[data-coach-hook="stamina"]'] }),

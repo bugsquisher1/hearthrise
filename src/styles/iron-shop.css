@@ -102,6 +102,7 @@
 :root[data-ui="iron"]:not(:lang(en)) .sp-acts:has(> [data-hs-act="wd-keep"]) { grid-template-columns: 2fr 3fr; }
 :root[data-ui="iron"] .sp-qty { display: flex; gap: calc(2 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .sp .sp-qty > .hh-seg { flex: 1; min-width: 0; min-height: calc(14 * var(--m-ap)); margin: 0; padding: 0 var(--m-ap); }
+:root[data-ui="iron"] .sp-ask .hw-confirm-do > .hw-primary { flex: 1 1 auto; font-weight: 700; }
 :root[data-ui="iron"] .sp-ask { margin: calc(3 * var(--m-ap)) 0; }
 
 /* a piece of many numbers (an all-round ring has six) lets the comparison read first, so every hero is seen without a scroll */

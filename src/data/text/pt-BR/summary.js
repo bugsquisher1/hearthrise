@@ -178,7 +178,7 @@ export const SUMMARY = {
   again_off: '{why}',
   again_unsaved: 'Os ajustes desta caçada não foram salvos.',
   again_call: 'Para lutar de novo, abra {ground} em Caçadas e pressione Chamar.',
-  end_outgrown: 'Você superou esta área de caça.',
+  end_outgrown: 'Pronto para a próxima área de caça.',
   ir_title: 'Relatório da Caçada',
   ir_result: 'Resultado da Caçada',
   ir_fig_xp: 'XP Ganho',

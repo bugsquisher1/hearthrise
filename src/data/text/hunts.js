@@ -145,7 +145,6 @@ export const HUNTS_TEXT = Object.freeze({
   plan_train_saved: 'Next hunt: {ground}. Stop training, then start it.',
   plan_train_tip: 'Sets the next hunt. Stop training, then start it.',
   plan_undone: 'Next hunt: same as last',
-  setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',
   head_party: 'Party',
   rares_per: 'chance per kill of its creature',

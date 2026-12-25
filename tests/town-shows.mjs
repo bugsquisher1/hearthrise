@@ -201,7 +201,7 @@ export const MUTANTS = {
       "  -- A SECOND PRESS OF ONE KEY that waited on that lock answers the first one's decision\n  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);\n  if v_r is not null then return public.hr_note_rejection('town_show', p_slot, v_r); end if;\n", ''] },
   /* HUNTING */
   hunting_allowed: { arm: 'TS-HUNT', why: 'a hero out hunting throws a powder',
-    db: [SHOW, "  if v_hunt is not null then\n", "  if false then\n"] },
+    db: [SHOW, "  if public.hr_hunt_away(v_hunt) then\n", "  if false then\n"] },
   /* QUIET */
   quiet_named: { arm: 'TS-QUIET', why: 'a quiet hero is named in the square', db: [FLAME, "'by', case when coalesce(ps.presence_quiet, false) then null else left(public.hr_character_name(s.user_id, s.slot), 24) end,\n              'from_ms', floor(extract(epoch from s.starts_at) * 1000)::bigint,\n              'until_ms', floor(extract(epoch from s.ends_at) * 1000)::bigint,\n              'now_ms', floor(extract(epoch from now()) * 1000)::bigint,\n              'queued', 0)", "'by', left(public.hr_character_name(s.user_id, s.slot), 24),\n              'from_ms', floor(extract(epoch from s.starts_at) * 1000)::bigint,\n              'until_ms', floor(extract(epoch from s.ends_at) * 1000)::bigint,\n              'now_ms', floor(extract(epoch from now()) * 1000)::bigint,\n              'queued', 0)"] },
   quiet_posts_line: { arm: 'TS-QUIET', why: 'a quiet hero posts a line', db: [SHOW, "    if not v_quiet then\n", "    if true then\n"] },

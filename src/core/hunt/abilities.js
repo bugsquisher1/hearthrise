@@ -700,7 +700,7 @@ function effect(inst, u, row, t, sc, v) {
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
       for (const m of reached) {
-        if (landsBlow(row)) strike(m);
+        if (landsBlow(row)) strike(m, loop && loop.restPm && m !== t ? loop.restPm : undefined);   // (a burst: the ones round its target take a share)
         afflict(m);
       }
       /* (A MOVE THAT STRIKES TWICE hits what still stands again, for its share, and a launch Stuns it until it lands: big-moves.js) */

@@ -8,7 +8,7 @@ import { PALETTE, RAMPS } from '../../../tools/world-art/palette.mjs';
 const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync('picks.json', 'utf8'));
 const INTO = { shadow: 'stone', cloth: 'blood', water: 'frost' };
 // drawn too dark for a bag slot: lifted this many steps along their own ramps, with a rim light inside the outline
-const LIFT = { wolfram_hatchets: 2, wolfram_boots: 1, wolfram_scythe: 1, sootbound_grimoire: 1, steel_scythe: 1 };
+const LIFT = { wolfram_hatchets: 2, wolfram_boots: 1, wolfram_scythe: 1, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1 };
 // drawn in plain gray metal: the grays move to the line's own metal, dark to light
 const METAL = { mithril_scythe: 'mithril' };
 const GRAYS = new Set(['stone', 'iron', 'steel'].flatMap((r) => RAMPS[r]));

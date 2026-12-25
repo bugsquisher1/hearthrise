@@ -483,8 +483,9 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (i >= 245 && i < 260) s.plate = { text: i < 252 ? 'Ada' : 'Bram', kind: 'peer' };
     if (i >= 260 && i < 275) s.alpha = (275 - i) / 15;
     if (i >= 275 && i < 290) s.recoil = [i % 2, 0];
-    if (i >= 290 && i < 300) s.grey = (i - 290) / 10;
-    if (i >= 305) s.props = [{ id: flatId, x: 22 + (i % 2), y: 18, anim: 'idle' }];   // flat art moved on the ground: only the decals change
+    /* a step every third frame, after a rest: twelve changes in a row are painted unread (canvas-backend.js MOVING_FRAMES), which proves no read */
+    if (i >= 299 && i < 329) s.grey = Math.floor((i - 299) / 3) / 10;
+    if (i >= 335) s.props = [{ id: flatId, x: 22 + (i % 2), y: 18, anim: 'idle' }];   // flat art moved on the ground: only the decals change
     return s;
   };
   const framesAt = (i) => {
@@ -498,7 +499,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     return { hero: { x: hx, y: hy, anim: (i >= 40 && i < 80) || (i > 150 && i < 190) ? 'walk' : 'idle', dir: 'e' }, floats: o.floats, fx: o.fx, props: o.props,
       units: [{ id: 'drain_rat', x: rx, y: 19, anim: i >= 100 && i < 140 ? 'walk' : 'idle', dir: 'e', bar: o.bar, plate: o.plate, alpha: o.alpha, recoil: o.recoil, grey: o.grey }, { id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t };
   };
-  for (let i = 0; i < 315; i++) {
+  for (let i = 0; i < 345; i++) {
     const state = framesAt(i);
     a.sync(state); b.sync(state);
     const pa = px('a'), pb = px('b');

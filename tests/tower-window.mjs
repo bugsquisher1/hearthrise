@@ -616,7 +616,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const HOLTS = ['Torrinvald Holtstead', 'Ysoldewyn Marshfield', 'Corrabelle Wintermos'].map((name, i) => ({ seat: i + 1, name, floor: 19, outfit: 'ranger' }));
       /* every marker's name: its words inside the stage, none cut, and off the next marker's */
       const marksOf = (page, stage) => page.evaluate((q) => {
-        const st = document.querySelector(q), sb = st.getBoundingClientRect(), foot = st.querySelector('.tt-shaft').getBoundingClientRect().bottom;
+        const st = document.querySelector(q), sb = st.getBoundingClientRect(), shaft = st.querySelector('.tt-shaft');
+        const foot = shaft.getBoundingClientRect().top + parseFloat(shaft.style.height);   // the tower's own foot: scrollToFloor stretches the shaft under it
         const ms = Array.from(st.querySelectorAll('.tt-mk')).map((m) => {
           const b = m.querySelector('b'), who = m.querySelector('.tt-mk-who').getBoundingClientRect();
           const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect();

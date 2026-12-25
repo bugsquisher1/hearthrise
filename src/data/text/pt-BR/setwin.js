@@ -127,6 +127,7 @@ export const SETWIN = {
   flt_loot: 'Espólios',
   flt_ability: 'Nomes das Habilidades',
   flt_bleed_badge: 'Acúmulos de Sangramento',
+  flt_counter: 'Ataques e Neutralizações',
   pre_std: 'Padrão',
   pre_std_h: 'Os ajustes iniciais.',
   pre_mine: 'Só o Herói na Tela',

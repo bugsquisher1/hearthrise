@@ -127,6 +127,7 @@ export const SETWIN = {
   flt_loot: 'Łupy',
   flt_ability: 'Nazwy umiejętności',
   flt_bleed_badge: 'Ładunki Krwawienia',
+  flt_counter: 'Ataki i kontry',
   pre_std: 'Domyślny',
   pre_std_h: 'Ustawienia początkowe.',
   pre_mine: 'Oglądany bohater',

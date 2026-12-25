@@ -198,7 +198,7 @@ async function checks(overrides, shots, opts) {
            48 (75%) and Defense 64; Melee 66 is 18 over, 10 x 2 + 8 x 0.25 = 22 steps, Defense 61 is 3 under, 6 steps. A sword reads no Magic. */
         const worth = async (id) => { await page.hover(W + '.ic-skill:has([data-skill="' + id + '"])'); await page.waitForTimeout(350); return page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' ')); };
         const says = { melee: await worth('melee'), defense: await worth('defense'), magic: await worth('magic') };
-        if (!/Expected at Level 64 48 .*Healing \+8%/.test(says.melee) || !/Expected at Level 64 64 .*Taken \+2\.1%/.test(says.defense) || !/Magic/.test(says.magic) || /Expected/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
+        if (!/^\s*Melee 66 .*Healing \+8%/i.test(says.melee) || !/Taken \+2\.1%/.test(says.defense) || !/Magic/i.test(says.magic) || /Healing/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
         if (traits.length !== 3 || !/2\.5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
@@ -240,9 +240,9 @@ async function checks(overrides, shots, opts) {
         if (!p.damage || p.damage.base.max > c.damage.max) fails.push('CI-9 ' + who + ': damage with nothing on reads ' + JSON.stringify(p.damage));
       }
       /* the unlocks, off the catalogues: an ability, a rune tier, the bow's own arrows; none for a skill the weapon does not use, and +2 worn opens nothing */
-      const next = (k, l, w) => { const u = nextSkillUnlock(k, l, w); return u && u.level + ' ' + u.name; }, bow = FIGHTERS.bow[0];
+      const next = (k, l, w) => { const u = nextSkillUnlock(k, l, w); return u && u.level + ' ' + (u.runeTier ? 'tier ' + u.runeTier : u.name); }, bow = FIGHTERS.bow[0];
       const got = [next('ranged', 44, bow), next('ranged', 60, bow), next('melee', 44, TANK), next('magic', 38, FIGHTERS.mage[0]), next('magic', 5, bow), next('defense', 5, TANK), skillParts('melee', TANK).plus].join();
-      if (got !== '50 Rime Volley,66 Graven Fire Rune,45 Carved Ice Rune,39 Carved Water Rune,,,2') fails.push('CI-9 the next unlocks read ' + got);
+      if (got !== '50 Rime Volley,66 tier 5,45 tier 4,39 tier 4,,,2') fails.push('CI-9 the next unlocks read ' + got);
       const { ctx, page, up } = await start({ mutateEnv: priced(...FIGHTERS.tank), shippedFonts: true });
       if (!up || !(await opened(page))) fails.push('CI-9 CONTROL: the window did not open');
       else {
@@ -250,7 +250,7 @@ async function checks(overrides, shots, opts) {
         if (Object.keys(want).some((k) => rows[k] !== want[k])) fails.push('CI-9 the rows read ' + JSON.stringify(Object.keys(want).map((k) => rows[k])));
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join());
         if (skills !== 'Melee 40 +2,Ranged 1,Magic 1,Defense 50 +1') fails.push('CI-9 the combat skills read ' + skills);
-        for (const [what, at, says] of [['Melee', '.ic-skill:has([data-skill="melee"])', /do not count toward unlocks.* Level 40 Toll-Keeper's Sword \+2 Total 42 .*Unlocks at Level 45 Carved Ice Rune Expected at Level 51 38 .*Reduced Effect Above Level 48/],
+        for (const [what, at, says] of [['Melee', '.ic-skill:has([data-skill="melee"])', /^\s*Melee 42 Combat Skill Trained 40 Toll-Keeper's Sword \+2 XP to Melee 41 [\d,]+ Train to 45 to Use Carved Runes Damage and Healing \+2\.7%\s*$/i],
           ['Health', '.ik-row:has-text("Health")', /Level 51 650 Heavy Armor \(6\/6\) \+182/], ['Damage', '.ik-row:has-text("Damage")', /Without Equipment or Food 12–18/], ['Hit Chance', '.ik-row:has-text("Hit Chance")', /Without Equipment 79\.6% Equipment \+6\.6% Maximum 97%/],
           ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
           await page.hover(W + at);

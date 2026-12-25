@@ -144,6 +144,7 @@ export const SETWIN_TEXT = Object.freeze({
   flt_loot: 'Loot',
   flt_ability: 'Ability Names',
   flt_bleed_badge: 'Bleed Stacks',
+  flt_counter: 'Attacks and Counters',
   pre_std: 'Default',
   pre_std_h: 'The starting settings.',
   pre_mine: 'Viewed Hero',

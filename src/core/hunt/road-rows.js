@@ -46,7 +46,7 @@ const firstStepsShort = (g) => (!Number.isInteger(g.walked) ? 0 : ROAD_RULES.fir
 /**
  * WHAT EVERY HERO OF A PARTY PLAYS WITH: `list`, one grant (or null) a hero; answers one frozen record a hero, or null when no hero of the
  * party has a build:
- *   { dealt, taken, party: { dealt, taken }, foes, mana, counter, lowTaken, packTaken, heal ... hp, on: { effect: bp } | null, types, roles, rolesBp }
+ *   { dealt, crit, taken, party: { dealt, taken }, foes, mana, counter, lowTaken, packTaken, heal ... hp, on: { effect: bp } | null, types, roles, rolesBp }
  */
 export function partyRoads(list) {
   if (!list.some(Boolean)) return null;
@@ -60,7 +60,7 @@ export function partyRoads(list) {
         else self[EFFECTS[k].as] = n(self[EFFECTS[k].as]) + bp;
       }
     });
-    const o = { dealt: n(self.dealt) - (g ? firstStepsShort(g) : 0) + Math.round(n(self.crit) * (COMBAT_BALANCE.critMult - 1)), taken: n(self.taken), party: Object.freeze(party), foes,
+    const o = { dealt: n(self.dealt) - (g ? firstStepsShort(g) : 0), crit: n(self.crit), taken: n(self.taken), party: Object.freeze(party), foes,
       mana: n(self.mana), counter: n(self.counter), lowTaken: n(self.lowTaken), packTaken: n(self.packTaken) };
     for (const k of PLAIN) o[k] = n(self[k]);
     const on = {};
@@ -106,10 +106,11 @@ const HOLDS = {
 /* A party share of `bp` beside what other sources already moved (`got`, a multiplier), held so both together stop at `limit` */
 const beside = (bp, got, limit) => (bp < 0 ? Math.min(1, Math.max((BP + bp) / BP, (BP - limit) / BP / got)) : Math.max(1, Math.min((BP + bp) / BP, (BP + limit) / BP / got)));
 
-/** WHAT HERO `u`'S BLOW AT MONSTER `t` IS MULTIPLIED BY. `c`: { tag, el, weaponPm } (the hit's tag, the monster's answer to its element and to the weapon's type); `got`: what a boon on the hero already makes of it. */
+/** WHAT HERO `u`'S BLOW AT MONSTER `t` IS MULTIPLIED BY. `c`: { tag, el, weaponPm, critMult? } (the hit's tag, the monster's answer to its element and to the weapon's type; what a rolled critical hit is worth, none off the scale); `got`: what a boon on the hero already makes of it. */
 export function roadDealt(inst, u, t, c, got) {
   const r = u.roads;
-  let bp = r.dealt;
+  /* (Critical Chance is rolled on the scale, amount.js critChancePm; the called bosses' old chain rolls none for it and takes its mean) */
+  let bp = r.dealt + (c.critMult ? 0 : Math.round(r.crit * (COMBAT_BALANCE.critMult - 1)));
   if (r.on) for (const k of Object.keys(r.on)) if (HOLDS[k](inst, u, t, c.tag, c)) bp += r.on[k];
   if (r.types) { const k = kindOf(c.tag); if (k && r.types[k]) bp += r.types[k]; }
   if (r.roles && r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;

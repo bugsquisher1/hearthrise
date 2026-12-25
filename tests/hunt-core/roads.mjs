@@ -158,7 +158,7 @@ const cases = {
     const swarm = () => foe(M, 9, 'swarm');
     const bleed = { s: 'bleed', src: 1, left: 1000, scale: 1000 };
     const list = [
-      ['Damage', { dealt: 1000 }, {}, swarm(), {}, null, 1.1], ['a Critical Chance of 10%', { crit: 1000 }, {}, swarm(), {}, null, 1.05],
+      ['Damage', { dealt: 1000 }, {}, swarm(), {}, null, 1.1], ['a Critical Chance of 10% on a hit that is not critical', { crit: 1000 }, {}, swarm(), {}, null, 1],
       ['Basic Attacks on a swing', { basic: 1000 }, {}, swarm(), {}, null, 1.1], ['Basic Attacks on an ability', { basic: 1000 }, {}, swarm(), {}, { id: 'power_strike' }, 1],
       ['Bleed on a bleed', { bleed: 1000 }, {}, swarm(), {}, { id: 'bleed', dot: true }, 1.1], ['Bleed on a burn', { bleed: 1000 }, {}, swarm(), {}, { id: 'burning', dot: true }, 1],
       ['high Health at 80%', { high: 1000 }, { hp: 800 }, swarm(), {}, null, 1.1], ['high Health at 79%', { high: 1000 }, { hp: 790 }, swarm(), {}, null, 1],

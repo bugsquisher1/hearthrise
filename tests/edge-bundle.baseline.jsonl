@@ -337,5 +337,7 @@
 {"id":"e8fc81f5","on":"2026-12-24","fn":"hr-accrue","bytes":6394,"why":"death replays (the last half minute before a death, kept for the Hunt Report) and training heroes counted as in town"}
 {"id":"5b4744d5","on":"2026-12-24","fn":"hr-accrue","bytes":649,"why":"the Tower and the Catacombs count a hero's gear twice"}
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
+{"id":"cdd0b6d4","on":"2026-12-25","fn":"hr-accrue","bytes":1554,"why":"Strength on worn gear moves the blow on hunting grounds (src/core/strength-part.js) and critical hits are rolled"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
 {"id":"7f127eff","on":"2026-12-25","fn":"hr-accrue","bytes":848,"why":"the first armor set and the first Road Talents are felt: bareBp and firstStepBp, with their readers (owner 2026-12-25)"}
+{"id":"8b4dd686","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"a few bytes more from the merge with the v0.3.49 set (f5e780636a)"}

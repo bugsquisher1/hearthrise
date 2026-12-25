@@ -6072,18 +6072,10 @@
      "binding": "AMOUNT"
     }
    ],
-   "definition": "item Levels a cut adds to its one rating: a Reinforced piece adds its weight's steps to armor and ward (x its slot weight) and a Fitted one takes them off; a Heavy weapon adds them to its blow and a True one takes them off. The base piece reads 0",
+   "definition": "item Levels a cut adds to its one rating: a Reinforced piece adds its weight's steps to armor and ward (x its slot weight) and a Fitted one takes them off. The base piece reads 0",
    "range": "steps, above 0 and under tierSteps (20), so a cut never beats the next tier",
-   "touches": "whether a Reinforced or Heavy piece is a real trade for the accuracy it gives up",
+   "touches": "whether a Reinforced piece is a real trade for the accuracy it gives up",
    "outcomes": [
-    "dps",
-    "dpsHero",
-    "ttkS",
-    "killsPerH",
-    "levelXpPerH",
-    "netPerH",
-    "hoursPerLevel",
-    "xContract",
     "takenPerH",
     "healPerH",
     "deathsPer1000h",
@@ -6125,7 +6117,62 @@
    },
    "flags": [],
    "evidence": "MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)",
-   "authored": "d9de94fdbda8ae70"
+   "authored": "0be2c27236627d2b"
+  },
+  {
+   "id": "amount.strength-steps",
+   "category": "base-damage",
+   "name": "What Strength on worn gear is worth on hunting grounds",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "text": "strengthSteps: 50,",
+     "binding": "AMOUNT"
+    }
+   ],
+   "definition": "power steps the whole offense budget of a hero's Level is worth. The Strength a kit has over the usual of its pieces (src/core/strength-part.js) adds its share of that to the blow, and less than the usual takes it off",
+   "range": "steps, 20 to 100. At 50 a Heavy weapon hits 1 to 1.5% harder; at 100 it is 2 to 3% and a True weapon stops paying for its accuracy",
+   "touches": "whether Strength on an item is worth wearing: Heavy against True, a mage in plate, a shield in place of a spellbook",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "strength: each point over the usual of the kit counts the same, only its own weapon kind",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix kits wear standard pieces, whose Strength is the usual of their item Level",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tests/hunt-core/amount.mjs, 2026-12-25)",
+   "authored": "fbc0e64c36b2ff1b"
   },
   {
    "id": "amount.ammo-steps",
@@ -9941,8 +9988,8 @@
      "binding": "POWER"
     }
    ],
-   "definition": "on the scale each level of a combat skill over or under the usual one (danger.usual-skill) counts weightSkillPm / 1000 steps for the first skillFullLevels, weightSkillPastPm / 1000 past them; + skill on worn gear counts weightSkillPm whole on top (src/core/bands.js skillPartPm). The weapon's skill moves blows and heals, Defense the blows taken (member.js heroSnapshot skillOffPm, skillDefPm; src/core/hunt/amount.js offensePm and defensePm)",
-   "range": "weightSkillPm x skillFullLevels about one gear tier (20 steps): the owner's pick, 2026-12-24 (\"As strong as a gear tier\"). weightSkillPastPm well under weightSkillPm, so training never stands in for gear",
+   "definition": "on the scale each level of a combat skill over or under the usual one (danger.usual-skill) counts weightSkillPm / 1000 steps; past skillFullLevels under it each counts weightSkillPastPm / 1000, and over it there is no such line; + skill on worn gear counts weightSkillPm whole on top (src/core/bands.js skillPartPm). The weapon's skill moves blows and heals, Defense the blows taken (member.js heroSnapshot skillOffPm, skillDefPm; src/core/hunt/amount.js offensePm and defensePm)",
+   "range": "weightSkillPm x skillFullLevels about one gear tier (20 steps): the owner's pick, 2026-12-24 (\"As strong as a gear tier\"). weightSkillPastPm well under weightSkillPm, so a hero new to a weapon is not crushed; no soft cap over the usual skill (owner, 2026-12-25)",
    "touches": "how far a trained hero or a style switcher holds from its Level's reference, a Tower weapon's + skill, and what a paid night of training is worth (tests/combat-training.mjs CT-WORTH); nothing for a hero at its usual skill",
    "outcomes": [
     "dps",
@@ -9978,7 +10025,7 @@
     "asserts": [
      {
       "file": "tests/hunt-core/danger.mjs",
-      "what": "skill: the weapon skill moves the blows dealt and Defense the blows taken, ten levels whole, on the scale only",
+      "what": "skill: the weapon skill moves the blows dealt and Defense the blows taken, every level over the usual whole, on the scale only",
       "reads": [
        "POWER"
       ]
@@ -10000,8 +10047,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED by the owner; the first build of the rule MEASURED over 450 played hunts on six grounds (2026-12-24)",
-   "authored": "44563117961eeeef"
+   "evidence": "STATED by the owner; the first build of the rule MEASURED over 450 played hunts on six grounds (2026-12-24); with no cap over the usual, 20 and 30 levels ahead in the weapon skill read +13 to +25% and +25 to +31% party XP at Levels 41, 80 and 150, and 30 ahead in Defense 22 to 34% less taken (2026-12-25)",
+   "authored": "3e89f75378f855c9"
   },
   {
    "id": "danger.usual-skill",
@@ -19045,12 +19092,16 @@
    "why": "a clamp: a cut of 999 permille at most, so its steps are finite"
   },
   {
+   "at": "src/core/hunt/amount.js#critChancePm",
+   "why": "units: Talents hold crit in hundredths of a percent, gear in permille (10); the levers are COMBAT_BALANCE.critCap and the rows"
+  },
+  {
    "at": "src/core/hunt/amount.js#blowAmount",
    "why": "units: blowTopBp in hundredths of a percent (10000); the lever is amount.blow-top"
   },
   {
    "at": "src/core/hunt/amount.js#damageRange",
-   "why": "the hero sheet's words for a basic attack, no outcome reads it: units (10000), and 0.5005, the mean of an even roll of 1 to 1000 permille (combat.js), the share blowAmount takes as c.mean"
+   "why": "the hero sheet's words for a basic attack, no outcome reads it: units (10000)"
   },
   {
    "at": "src/core/hunt/amount.js#healAmount",
@@ -21200,9 +21251,9 @@
     "steel_arrows",
     "steel_bolts",
     "steel_whetstone",
+    "strengthSteps",
     "sword",
-    "wardSteps",
-    "weapon"
+    "wardSteps"
    ],
    "typed": 41
   },

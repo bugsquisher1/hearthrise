@@ -152,8 +152,9 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       1 to 3 depths either way; evidence in tools/balance-program/redesign/econ/.
 //   weightSkillPm 2000, skillFullLevels 10, weightSkillPastPm 250  A COMBAT SKILL IS WORTH A GEAR TIER (owner 2026-12-24: "As strong as a gear
 //                       tier"). A skill level over or under the usual one for the weapon worn at that Level (src/data/bands.js
-//                       USUAL_SKILL) is weightSkillPm / 1000 steps, so ten are 20 steps, +7.2% on every blow and heal, as one tier of gear is. Past
-//                       skillFullLevels either way each is weightSkillPastPm / 1000: training never stands in for gear. The weapon's skill moves the
+//                       USUAL_SKILL) is weightSkillPm / 1000 steps, so ten are 20 steps, +7.2% on every blow and heal, as one tier of gear is. Over
+//                       it that never ends (owner 2026-12-25: "why should we penalize someone for focusing on training?"). Under it, past
+//                       skillFullLevels each is weightSkillPastPm / 1000, so a hero new to a weapon is not crushed. The weapon's skill moves the
 //                       offense rating and the Defense skill the defense rating (it read the weapon's skill until then). +Skill on worn gear (the Tower's
 //                       weapons, special-attributes.js) counts whole on top, outside the ten. src/core/bands.js skillPartPm
 //   weightGearBelowPm 750  THE TUNING PASS (lane/tuning-pass, 2026-11-23; 29-tuning-pass.md, C-2): under the amount pipeline a gear step is a

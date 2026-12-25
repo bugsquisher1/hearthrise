@@ -161,8 +161,11 @@ const OWN_SQL = '2026-10-09-xp-frac-carry.sql';
    aa228c9e -> fb733336, kills 692 -> 670, cores 68 -> 64; the levelling run n 2492 -> 2276, 12cf552f -> 2f2fef11, kills 177 -> 122. The
    carry, floor and none sinks still draw the same stream (the arm above). Proof it is ONLY the style: --measure-draws on a copy of this tree
    with the tank's stance put back to 'balanced' reads 4498 / aa228c9e / 692 and 2492 / 12cf552f again, as does the base 06765d2b7e. */
+/* RE-MEASURED one pay rule (2026-12-24, src/data/ground-rates.js): the Cellar's kills an hour are measured, so the Slime's Sticky Core
+   chance is 9% (was 8%): cores 64 -> 80; n 4412, fb733336 and 670 kills hold. Proof it is ONLY that row: --measure-draws with the 8% put
+   back reads 64 again. */
 const PRE_CHANGE_DRAWS = { n: 4412, hash: 'fb733336', kills: 670,
-  items: '{"sticky_core":64}' };   // re-measured lane S1 (instance engine; n = events); items lane/hunt-drops-2 (the junk cut took the slime's jelly and gel; the draws hold)
+  items: '{"sticky_core":80}' };   // re-measured lane S1 (instance engine; n = events); items lane/hunt-drops-2 (the junk cut took the slime's jelly and gel; the draws hold)
 /* RE-MEASURED lane/newcomer-pace (2026-12-11, 12-targets section 30): core-model.js LEVEL_HOURS firstS 36 -> 20, so combat skills 5 to 9
    cost less and the levelling hero (every combat skill at 5) levels more inside its 30 minutes: n 2432 -> 2492, a070112b -> 87c07eb2, kills
    162 -> 177. The slime hunt at the start-kit hero holds. Proof it is ONLY the curve: --measure-draws on a copy of this tree (src/ and

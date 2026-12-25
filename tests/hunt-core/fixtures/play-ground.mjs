@@ -81,6 +81,7 @@ export async function loadPlay(root) {
      guide food and drink (supplies.js BAG_GUIDE_BY_HUNT: its cooked food, the store row partnered to it, its
      drink's store row). Tier-1 grounds are exactly START_BAR. opts.bar (role, seat, L) -> stored bar overrides. */
   const { BAG_GUIDE_BY_HUNT } = await import(u('src/data/supplies.js'));
+  const { usualSkillPm } = await import(u('src/core/bands.js'));
   const { START_BAR } = await import(u('src/data/start-kit.js'));
   const storeOf = (kind, cooked) => (SB.BASIC_SUPPLIES.find((b) => b.kind === kind && b.partner === cooked) || {}).id;
   const refBar = (huntId) => {
@@ -307,7 +308,16 @@ export async function loadPlay(root) {
      test can wear one hero differently and the rest as measured (drop-tables.mjs ranger-floor: the crossbow). */
   const kitFor = (L, role, full) => (full ? fullKit(L, role) : kit(L, role));
   /* refBar(huntId): the reference bar a measured hero runs (above), so a test can add its own ability lane beside the ground's food and drink. */
-  return { run, kitFor, refBar, memberKey, MONSTERS, ITEMS, vendorPriceOf: CAT.vendorPriceOf, basics: SB.BASIC_INDEX };
+  /* A HERO AT ITS USUAL SKILLS (src/data/bands.js USUAL_SKILL): `start` for run(), the weapon skill and Defense a hero of its Level and hands has,
+     Defense `over` levels past it. run()'s own default, every skill AT the Level, stands far over the usual Defense with no shield, and every one of
+     those levels counts (owner, 2026-12-25), so a check of how hard a hero is hurt starts from here. `shield(role, seat)`: does it hold one */
+  const usualStart = (over = 0, shield = (role) => role === 'tank' || role === 'skirmisher') => (role, seat, L) => {
+    const held = shield(role, seat), usual = (kind) => Math.round(usualSkillPm(kind, L, held) / 1000);
+    const main = role === 'ranger' || role === 'skirmisher' ? 'ranged' : role === 'mage' || role === 'healer' ? 'magic' : 'melee';
+    const lv = { ...Object.fromEntries(COMBAT.map((k) => [k, 1])), [main]: usual('weapon'), defense: usual('defense') + over };
+    return { skills: Object.fromEntries(Object.entries(lv).map(([k, n]) => [k, XP.skillXpForLevel(k, n)])) };
+  };
+  return { run, usualStart, kitFor, refBar, memberKey, MONSTERS, ITEMS, vendorPriceOf: CAT.vendorPriceOf, basics: SB.BASIC_INDEX };
 }
 
 export async function play(root, only) {

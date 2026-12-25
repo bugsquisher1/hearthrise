@@ -28,7 +28,7 @@ import { tw } from './iron-words.js';
 import { hoursWords } from '../../../render/format.js';
 import { dec } from '../../../data/lang.js';
 
-const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('satchel.melee_damage')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
+const TOTALS = Object.freeze([['atkB', t('satchel.melee_accuracy')], ['strB', t('bag.iv_strength')], ['defB', t('satchel.defense')], ['rangeAtkB', t('satchel.ranged')], ['magicAtkB', t('satchel.magic')]]);
 const SLOT_LABEL = new Map(DOLL.map(([s, l]) => [s, l]));
 
 /** "1h 20m" / "12m" / "under a minute". */

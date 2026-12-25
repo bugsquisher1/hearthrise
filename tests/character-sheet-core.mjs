@@ -150,7 +150,7 @@ async function rules(root) {
       const lo = AC.loadoutOf(equipment, ITEMS), bonus = AC.bonusFor(p, AC.liveBuffHost(() => o.live || []));
       const snap = AC.heroSnapshot({ skills: Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, v.xp])), levelXp: XP.charXpForLevel(L) }, { eq: lo.eq, equipment, items: ITEMS, bonus, setBonus: lo.setBonus, profile: lo.profile, temperSteps: o.temper || null });
       const hero = { ...snap, side: 'hero', id: 1, alive: true, heroLv: L };
-      const lands = (pick) => A.blowAmount(instOn('steady'), { source: hero, target: mon(), mean: (DM.PIPE_TOP + 1) / 2, el: 1000, critMult: C.COMBAT_BALANCE.critMult, rng: { int: pick } });
+      const lands = (pick) => A.blowAmount(instOn('steady'), { source: hero, target: mon(), mean: (DM.PIPE_TOP + 1) / 2, el: 1000, critMult: C.COMBAT_BALANCE.critMult, rng: { int: pick, chance: () => false } });   // (the sheet's Damage is a hit that is not critical)
       const hall = (n) => DM.hurt(instOn(''), mon(), n, hero, null, { id: 'basic' }, { chance: () => true, int: (a) => a }).dmg;
       return { s: S.characterSheetOf(e, p, Date.now()), low: lands((a) => a), high: lands((a, b) => b), hall: hall(snap.maxHit) };
     };
@@ -169,7 +169,7 @@ async function rules(root) {
     const base = { weapon: 'dawn_sword', helmet: 'dawn_helm' }, one = at(base).s, meal = { type: 'damage', magnitude: 4, from: new Date(Date.now() - 60000).toISOString(), until: new Date(Date.now() + 3600000).toISOString() };
     const B = await imp('src/core/buffs.js'), live = B.buffQueueFromServer([meal], Date.now());
     const ranks = Object.fromEntries(['weapon', 'helmet', 'body', 'pants', 'boots', 'gloves', 'shield'].map((k) => [k, 5]));
-    const more = { 'a whole armor set (its critical chance)': [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets', belt: 'dawn_belt' }], jewelry: [{ ...base, earrings: 'dawn_earrings', necklace: 'dawn_necklace', ring1: 'dawn_ring', ring2: 'dawn_ring' }],
+    const more = { 'a whole armor set': [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets', belt: 'dawn_belt' }], jewelry: [{ ...base, earrings: 'dawn_earrings', necklace: 'dawn_necklace', ring1: 'dawn_ring', ring2: 'dawn_ring' }],
       Temper: [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots' }, { temper: ranks }], 'a Catacombs helmet': [{ ...base, helmet: helm }], 'a whetstone': [{ ...base, ammo: 'dawn_whetstone' }], 'a damage meal': [base, { buffs: [meal], live }] };
     for (const [what, [eq, o]] of Object.entries(more)) {
       if (Object.values(eq).some((id) => !ITEMS[id])) { fails.push('CS-G1 fixture: no such item in ' + JSON.stringify(eq)); continue; }
@@ -220,9 +220,9 @@ const MUTANTS = [
   ['the hit chance is priced against a foe with no evasion (every hero reads the rail)', SHEET, "const levelFoe = Object.freeze({ evasion: evasionFor(STAT_FORMULA.heroHit, vit.level) });", "const levelFoe = Object.freeze({});"],
   ['the Damage is the old formula again', SHEET, "    damage: blow.ground,", "    damage: { min: 1, max: snap.maxHit },"],
   ['the sheet leaves Temper out', SHEET, " temperSteps: (perkState && perkState.temperSteps) || null,", ""],
-  ['the Damage forgets the critical chance', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "(u.ammoSt || 0) + might;"],
-  ['the Damage forgets the ammo', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "strikeSteps(u, { critMult }) + might;"],
-  ['the Damage forgets the meal', AMOUNT, "clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult })", "strikeSteps(u, { critMult })"],
+  ['the Damage folds the critical chance in again', AMOUNT, ").offense + (u.ammoSt || 0) + might;", ").offense + (u.ammoSt || 0) + might + int(u.critPm) / 10;"],
+  ['the Damage forgets the ammo', AMOUNT, ").offense + (u.ammoSt || 0) + might;", ").offense + might;"],
+  ['the Damage forgets the meal', AMOUNT, "clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + (u.ammoSt", "(u.ammoSt"],
   ['the halls\' damage forgets Temper', AMOUNT, "ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might)", "ratioAt(might)"],
   ['the put is handed a fixed engine version', SHEET, "const version = o.version || PAYLOAD_SHA256;", "const version = o.version || 'unpacked0';"],
   ['the view ignores the engine', BODIES, "    v_fresh := v_cs.engine_version = v_engine\n      and", "    v_fresh := true\n      and"],

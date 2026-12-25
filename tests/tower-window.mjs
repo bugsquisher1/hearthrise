@@ -1370,7 +1370,7 @@ async function main() {
   const shard = mutantShard('tests/tower-window.mjs', MUTANTS);
   if (shard.harness) { console.log('  ✗ ' + shard.harness); process.exit(2); }
   if (shard.line) console.log(shard.line);
-  const clean = await cleanControl(() => checks(null), { argv: controlArgv() });
+  const clean = await cleanControl(() => checks(null), { argv: controlArgv(), samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* --mutant=<part of a name>: those alone (a lane proves its own) */

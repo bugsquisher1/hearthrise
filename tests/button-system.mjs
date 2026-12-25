@@ -106,7 +106,7 @@ export const CONTROLS = Object.freeze({
   'hw-soil': 'choice', 'ca-rs': 'choice', 'ca-item': 'choice',
   // rows pressed whole: a list's line, a doll's slot, a landing, a page in a table of contents, a name
   'hw-go': 'row', 'hw-mi': 'row', 'hw-slot': 'row', 'tt-lbl': 'row', 'ca-row': 'row', 'hw-dl-head': 'row', 'mf-open': 'row', 'mf-ix-row': 'row',
-  'hw-icon-name': 'row', 'hc-name': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row', 'hz-pick': 'row',
+  'hw-icon-name': 'row', 'hc-name': 'row', 'hc-npc': 'row', 'hc-crier-mark': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row', 'hz-pick': 'row',
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box

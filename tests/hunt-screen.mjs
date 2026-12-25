@@ -2458,7 +2458,7 @@ async function main() {
       : 'hunt-screen: panels mount; patch in place; intents only; the analyzer is the server’s; badge defaults; each log line once' + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
-  /* --shard=K/N: the mutants split over N CI jobs (in-page-3 … in-page-9, in-page-14 … 16), BALANCED BY MEASURED TIME
+  /* --shard=K/N: the mutants split over N CI jobs (in-page-3 to in-page-5), BALANCED BY MEASURED TIME
      (2026-10-22: round-robin by count let shard 1/3 hit its 46-min limit on run 39765799475 — a mutant
      costs 2-155 s). planShards (tools/lib/mutant-scope.mjs) books each mutant at its seconds in
      tests/hunt-screen.mutant-times.json; checkShards proves the plan is a partition (every mutant in
@@ -2491,7 +2491,7 @@ async function main() {
     for (const [name] of mine) console.log('    ' + name + ' — ' + scope.why.get(name));
     if (!mine.length) { console.log('hunt-screen --mutate' + tag + ': no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
   } else if (process.env.HR_MUTANT_SCOPE) console.log('  scope: every mutant — ' + scope.why);
-  const clean = await cleanControl(() => checks(null, null));
+  const clean = await cleanControl(() => checks(null, null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   const caughtBy = await caughtRules();

@@ -81,7 +81,7 @@ export const SETWIN_TEXT = Object.freeze({
   row_lang: 'Language',
   row_lang_h: 'Reloads the game in the selected language.',
   row_tips: 'Show Tips',
-  row_tips_h: 'Shows guide cards under the menu icons, and Town Crier lines in Local chat.',
+  row_tips_h: 'Shows guide cards under the menu icons, and tips from townsfolk in Global chat.',
   row_idle: 'Idle Animations',
   row_idle_h: 'Animates heroes, townsfolk and monsters while they stand still.',
   row_names: 'Monster Names',
@@ -381,6 +381,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_csize_large: 'Large',
   row_filter: 'Profanity Filter',
   row_filter_h: 'Hides offensive words in chat.',
+  row_crier: 'Town Crier',
+  row_crier_h: 'Shows Town Crier messages in chat. When off, tips from townsfolk are hidden too.',
 
   /* Reduced Motion */
   row_motion: 'Reduced Motion',

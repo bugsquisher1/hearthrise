@@ -78,4 +78,5 @@ export const SOCIAL_TEXT = Object.freeze({
   joining: 'Joining…',
   invite_declined: 'Invite declined',
   crier_again: 'Again: {line}',
+  crier_muted: 'Town Crier muted. Turn it back on in Settings.',
 });

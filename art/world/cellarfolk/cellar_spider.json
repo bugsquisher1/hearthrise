@@ -12,6 +12,12 @@
     1,
     1
   ],
+  "overhang_px": [
+    0,
+    0,
+    6,
+    0
+  ],
   "anims": [
     {
       "name": "idle",

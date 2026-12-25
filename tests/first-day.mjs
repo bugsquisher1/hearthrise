@@ -11,6 +11,7 @@
 //   FD-STEPS   what a thing is comes before the first press on it (Tyler 2026-12-25: "step. by. step."): every page belongs to a card, has its title and
 //              words, and is read once with a Next press; the welcome has no ring and the tutorial its own button; one said over the World waits
 //              for the window over it. The Mill Cellar is the tutorial's: Hunts tags it and never recommends it
+//   FD-REPLAY  past the Mill Cellar's Levels its row plays the tutorial's pages again, first to last, and ends (Tyler 2026-12-25)
 //   FD-TALENT  the hunt waits at the second room's door for as long as the first Talent Point is unspent, and goes on once it is
 //   FD-LONE    a lone hero's last room, once cleared, stays empty for ten seconds: the report opens on it, not on spiders coming back (the real engine)
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
@@ -24,7 +25,7 @@
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
 // mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
-// mutant-anchors: src/core/hunt/pull-cycle.js src/shell/coach-pages.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js
+// mutant-anchors: src/core/hunt/pull-cycle.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -131,6 +132,20 @@ export async function rules(base) {
     is('FD-STEPS', 'the Mill Cellar in Hunts: its tag, and whether it is recommended where it pays most', [H.adviceTag(cellar, null, null), H.recommendation([1], rows, pays).row.hunt === 'mill_cellar'], ['Tutorial', false]);
   }
 
+  /* FD-REPLAY */
+  {
+    const R = await imp('src/shell/coach-replay.js'), { PAGES } = await imp('src/data/tutorial-pages.js'), said = Object.values(PAGES).flat().map((p) => p.id);
+    const cs = {}, open = ['hunts'], ctx = { character: cs, wm: { rows: () => [], openIds: () => open.slice(), close: (id) => open.splice(open.indexOf(id), 1) } };
+    is('FD-REPLAY', 'who is offered the tutorial again', [R.canReplay({ tutorial: true }, [{}]), R.canReplay({ tutorial: true }, []), R.canReplay({ tutorial: false }, [{}])], [true, false, false]);
+    is('FD-REPLAY', 'a page before the press', R.replayCard(ctx), null);
+    R.startReplay(ctx);
+    const read = [];
+    for (let c = R.replayCard(ctx); c && read.length < 40; c = R.replayCard(ctx)) { read.push(c.page); if (!c.text || /\{/.test(c.text)) fails.push('FD-REPLAY the page ' + c.page + ' reads ' + c.text); R.replayPress(ctx, 'coach-got'); }
+    is('FD-REPLAY', 'the pages, first to last, then none', [read, read.every((id) => said.includes(id)), open], [[...R.REPLAY], true, []]);
+    R.startReplay(ctx); R.replayPress(ctx, 'coach-close');
+    is('FD-REPLAY', 'End Tutorial', R.replayCard(ctx), null);
+  }
+
   /* FD-TALENT */
   {
     const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs'), play = await loadPlay(base);
@@ -214,6 +229,7 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
   ['the hunt walks past an unspent first point', 'src/core/hunt/pull-cycle.js', 'return !pointWaits(h, k);', 'return true;', 'FD-TALENT'],
   ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!at.win && top)', 'false', 'FD-STEPS'],
   ['the tutorial is recommended', 'src/shell/hunt-list.js', '!r.tutorial && pays && Object', 'pays && Object', 'FD-STEPS'],

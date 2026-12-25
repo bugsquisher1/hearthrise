@@ -321,7 +321,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-' + viewport.width + '-worn-body');
         if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
         await go(page, B + '[data-hs-act="it-wide"]');
-        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
+        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { c.style.fontSize = '125%';   /* room for a machine whose letters run wider: on GitHub's the word just fitted */ const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
         await shot(page, 'item-' + viewport.width + '-worn-body-all');
         if (!over.some((c) => c[0] === 'Equipped')) fails.push('IL-13 CONTROL: nobody reads Equipped' + at + JSON.stringify(over));
         if (over.some((c) => c[0] === 'Equipped' && c[1] !== 1)) fails.push('IL-13 "Equipped" breaks' + at + JSON.stringify(over));
@@ -478,7 +478,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '1"]');
         await shot(page, 'item-signature-' + what.replace(/ /g, '-').toLowerCase());
         const row = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on .it-needs'), v = e && e.lastElementChild; return e && { words: e.innerText.replace(/\s+/g, ' '), red: v.classList.contains('is-loss'), whole: e.scrollWidth <= e.clientWidth + 1 }; }, B);
-        if (!row || !/Kindled Edge \(Sword\)/.test(row.words) || /Flame Strike/.test(row.words) !== (weapon !== 'iron_sword') || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
+        if (!row || !/Kindled Edge or Rimed Edge \(Sword\)/.test(row.words) || /Flame Strike or Rime Strike/.test(row.words) !== (weapon !== 'iron_sword') || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
         else if (row.red !== red) fails.push('IL-17 Kobold Idol with ' + what + ' is ' + (row.red ? 'red' : 'not red') + ': ' + row.words);
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '2"]');
         const none = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { effect: /Signature Effect/i.test(e.innerText), row: !!e.querySelector('.it-needs') }; }, B);

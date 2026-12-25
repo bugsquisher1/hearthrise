@@ -59,17 +59,17 @@ async function load(root) {
   M.terrain = await imp('src/data/world/terrain.js');
   M.mapc = await imp('src/world/core/map-compile.js');
   M.sets = await imp('src/data/world/atlas-sets.js');
-  M.classes = await imp('src/data/monster-classes.js');
+  M.audit = await imp('src/data/monster-audit.js');
   M.tut = await imp('src/data/hunt-tutorial.js');
   M.hunts = await imp('src/data/hunts.js');
   M.danger = await imp('src/data/danger.js');
   M.recruits = await imp('src/data/recruits.js');
   M.hl = await imp('src/shell/hunt-list.js');
-  M.cm = await imp('src/data/condition-metrics.js');
+  M.cm = { ...await imp('src/data/condition-metrics.js'), ...await imp('src/data/checks/condition-metrics.js') };
   M.kit = await imp('src/data/start-kit.js');
   M.xp = await imp('src/core/xp.js');
   M.supplies = await imp('src/data/supplies.js');
-  M.roles = await imp('src/data/hunt-roles.js');
+  M.roles = { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') };
   M.hs = await imp('src/core/hunt-spawn.js');
   M.ws = await imp('src/core/hunt/world-step.js');
   M.basics = await imp('src/data/supply-basics.js');
@@ -80,15 +80,15 @@ async function load(root) {
   M.trades = await imp('src/data/trades.js');
   M.tally = await imp('src/data/tally-tasks.js');
   M.items = await imp('src/data/items.js');
-  M.abilities = await imp('src/data/abilities.js');
+  M.abilities = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.rules = await imp('src/data/rule-subjects.js');
   M.blessings = await imp('src/data/blessings.js');
   /* the ONE Blessing's price (lane/level-costs): hours of the wage at the hero's Level */
   M.wage = await imp('src/core/wage.js');
   M.sessions = await imp('src/data/hunt-sessions.js');
   M.coreModel = await imp('src/data/core-model.js');
-  M.runes = await imp('src/data/runes.js');
-  M.consumables = await imp('src/data/consumables.js');
+  M.runes = { ...await imp('src/data/runes.js'), ...await imp('src/data/checks/runes.js') };
+  M.consumables = { ...await imp('src/data/consumables.js'), ...await imp('src/data/checks/consumables.js') };
   return M;
 }
 
@@ -507,7 +507,7 @@ const cases = {
     return null;
   },
   'formation-rows': (M) => {
-    const bad = M.classes.auditRoster(M.MONSTERS);
+    const bad = M.audit.auditRoster(M.MONSTERS);
     if (bad.length) return 'roster audit: ' + bad.join('; ');
     for (const id of SEWER) {
       const m = M.MONSTERS[id];
@@ -647,7 +647,7 @@ const cases = {
     const B = tutKit(M, null, 'practice_bow', null);
     const bow = (more) => tutAt(M, B, 1, { ammo: null, ...(more || {}) });
     const town = bow({ visited: new Set(['mill_cellar']), read: new Set(['styles', 'tamsins_rats']) }), said = M.tut.cardFor(M.tut.currentCard(town), town);
-    if (said.id !== 'load_shot' || !said.text.includes('press Bronze Arrows, then Put on the bar.') || !said.hooks.some((h) => h.includes('data-item="bronze_arrows"'))) return 'a bow with nothing loaded in town reads ' + JSON.stringify(said);
+    if (said.id !== 'load_shot' || !said.text.includes('press Bronze Arrows, then Add to Action Bar.') || !said.hooks.some((h) => h.includes('data-item="bronze_arrows"'))) return 'a bow with nothing loaded in town reads ' + JSON.stringify(said);
     /* and before the first kill that would never come */
     if (id(bow({ huntId: 'mill_cellar', visited: new Set(['mill_cellar']), read: new Set(['styles']) })) !== 'load_shot_hunt') return 'a bow with nothing loaded in a hunt is on ' + id(bow({ huntId: 'mill_cellar', visited: new Set(['mill_cellar']) }));
     const S = { read: new Set(['styles', 'tamsins_rats']) };
@@ -1667,14 +1667,14 @@ const cases = {
       const said = c && M.tut.cardFor(c, co(seated));
       if (seated.length === 4) { if (c && c.id === 'party_own') return 'the whole company seated, Hunt together is still up'; break; }
       if (!said || said.id !== 'party_own') return 'with ' + seated.join(', ') + ' seated the card is ' + (said && said.id) + ', not Hunt together';
-      /* two or more out: one Bring all (lane/ux-party-moment); one out: that hero's own Bring */
+      /* two or more out: one Bring All (lane/ux-party-moment); one out: that hero's own Bring */
       const next = / press Bring (\w+)\.$/.exec(said.text);
       const out = ['Tess', 'Lark', 'Bren'].filter((n) => !seated.includes(n));
-      if (!next || (out.length > 1 ? next[1] !== 'all' : next[1] !== out[0])) return 'Hunt together names ' + JSON.stringify(said.text) + ' with ' + seated.join(', ') + ' seated';
+      if (!next || (out.length > 1 ? next[1] !== 'All' : next[1] !== out[0])) return 'Hunt together names ' + JSON.stringify(said.text) + ' with ' + seated.join(', ') + ' seated';
       invites.push(next[1]);
       seated = out.length > 1 && seated.length === 1 ? [...seated, out[0], out[1]] : [...seated, out[0]];
     }
-    if (invites.join() !== 'all,Bren') return 'the invites named ' + invites.join(', ');
+    if (invites.join() !== 'All,Bren') return 'the invites named ' + invites.join(', ');
     /* A POINT SPENT FOR THE HERO IS NEVER HELD OVER TOWN (02-architecture 8b.1 finding 5, played: back from the Cellar with three recruits the
        only card up was "Spent as suggested"): in town Hunt together shows. ONE WORD FOR AN AUTO-SPENT POINT (designer re-read 2026-12-11: the
        Talent card and the Talent line said the same thing): the line (talent-news.js) says it, so no Talent card comes in the hunt either */
@@ -2551,7 +2551,7 @@ const mutants = [
   { name: 'nothing to aim at after the guide (no what-next line)', case: 'tutorial-launcher-card',
     edits: [['src/session/tutorial-sections.js', '  if (card) return cardFor(card, f);\n', '  return card && cardFor(card, f);\n']] },
   { name: 'the launcher shows only the first card', case: 'tutorial-launcher-card',
-    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, pointerCardOf(cs, sh), (past)',
+    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, cardNow(ctx, cs, sh), (past)',
       "card = pastRested(ctx, pointerCardOf(cs, sh) && { id: 'to_the_cellar', title: 'a', text: 'b' }, (past)"]] },
   { name: 'the pointer is drawn over an open window', case: 'tutorial-launcher-card',
     edits: [['src/shell/launcher-coach.js', 'coachCovered(ctx.wm)', 'ctx.wm.row(ctx.wm.openIds()[0] || "") && ctx.wm.row(ctx.wm.openIds()[0]).modal']] },
@@ -2636,7 +2636,7 @@ const mutants = [
     edits: [['src/data/hunt-grounds.js', "pocket([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]),", "pocket([15, 5, 21, 10], ['rat_king', 18, 7]),"]] },
   { name: 'the King\'s hall is kept for a party again', case: 'one-king',
     edits: [['src/data/hunt-grounds.js', "      pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]),", "      { ...pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]), forParty: 2 },"],
-      ['src/data/hunt-grounds.js', "    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');", '']] },
+      ['src/data/checks/hunt-grounds.js', "    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');", '']] },
   /* THE FIRST HOUR (lane/b-first-hour, 2026-10-28) */
   /* THE PANEL, ROUND 2 (2026-11-01): the coach's load before hunt 2, a return's stale cards, What next's goals */
   { name: 'Decide once is back before the second hunt', case: 'tutorial-town-chain',
@@ -2870,7 +2870,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "export const AUTO_KINDS = Object.freeze(['kills', 'level', 'pull']);", "export const AUTO_KINDS = Object.freeze(['kills', 'level', 'pull', 'unlock']);"]] },
   /* lane 2: the shell's facts, Got it, read on sight, the hooks' order */
   { name: 'the shell passes the coach no facts (the twelve cards stay hidden)', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, pointerCardOf(cs, sh), (past)', 'card = pastRested(ctx, pointerCardOf(cs, undefined), (past)']] },
+    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, cardNow(ctx, cs, sh), (past)', 'card = pastRested(ctx, pointerCardOf(cs, undefined), (past)']] },
   { name: 'the coach counts the bag, not what Sell all loot sells', case: 'tutorial-shell-facts',
     edits: [['src/shell/launcher-coach.js', 'lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length', 'bag.length']] },
   { name: 'Got it records nothing', case: 'tutorial-shell-facts',

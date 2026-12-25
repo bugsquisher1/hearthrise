@@ -43,7 +43,7 @@ function targetsOf(r) {
   return r.target === 'taunt' ? t('configure.to_near') : r.target === 'self' ? t('configure.to_self') : r.target === 'ally' ? t('configure.to_ally') : r.target === 'party' ? t('configure.to_party', { n: r.radius }) : t('configure.to_one');
 }
 const landsLabel = (r) => (landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : 'ironhud.healing');
-/** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or '') }. */
+/** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or ''), rival (the other of its pair, or ''), replaces (does a Save take that one off the bar?) }. */
 function abilityRows(a, c, p) {
   const k = castOf(a, c);
   if (!k) return '';
@@ -59,6 +59,7 @@ function abilityRows(a, c, p) {
     + (fam && !p.pick ? row('ironhud.rune', RUNE_FAMILIES[fam].label) : '')
     + (fits && r.unlock && !short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock })) : '')
     + (party ? row('ironhud.party_only', t('ironhud.yes'), p.alone ? { tone: 'loss' } : {}) : '')
+    + (p.rival ? row(p.replaces ? 'configure.replaces' : 'configure.exclusive', p.rival, p.replaces ? { tone: 'gold' } : {}) : '')
     + (p.shares ? row('ironhud.shared_cooldown', p.shares, { tone: 'gold' }) : '');
 }
 
@@ -101,7 +102,7 @@ export function factsHtml(q, r, pick) {
   if (r.kind === 'spells') {
     const a = ABILITIES[id];
     return { name: r.name, sub: abilitySub(id), glow: GLOWS[a.element] || GLOWS[a.status] || (a.lane === 'heal' ? 'leaf' : shells(a) ? 'frost' : ''),
-      html: saysHtml(id, 'cfa-says', (kw) => ' tabindex="0" data-hs-act="cfg-tip" data-tip="kw.' + kw + '"') + abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '' }) + hintHtml(id) };
+      html: saysHtml(id, 'cfa-says', (kw) => ' tabindex="0" data-hs-act="cfg-tip" data-tip="kw.' + kw + '"') + abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '', ...q.rivalOf(id) }) + hintHtml(id) };
   }
   if (r.kind === 'ammo') return { name: Object.hasOwn(ATTACK_KINDS, id) ? t('configure.equipped_ammo') : r.name, sub: t('ironhud.ammo_used'), glow: '', html: ammoRows(r, q.facts) };
   return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };

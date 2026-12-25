@@ -28,6 +28,11 @@ export const OWNER_COLUMNS = ['user_id', 'clan_id', 'session_id'];
 /** 1085's seven places, in its block's order (gen-catalogues.mjs heldGoodsBlock c_tabs; the generator refuses a mismatch). */
 export const HELD = ['player_inventory', 'account_bank', 'player_equipment', 'hunt_bag', 'company_stock', 'market_listings', 'clan_stores'];
 
+/** Bases of trait_pieces that are no hr_items row and never were (2672-hearth-molds.sql: a Hearth Mold is a piece row with a base of its
+    own): no items list can cut them, so P6 and its checks leave them alone. By name, so a list written before that file reads the same. */
+export const OWN_BASES = ['hearth_mold'];
+export const OWN_BASES_SQL = `array[${OWN_BASES.map((b) => `'${b}'`).join(', ')}]::text[]`;
+
 /** The pending block's places, in its run order. `pred` names a row holding a cut id, with $1 the kept ids (the census, the §4 and the
     post-replace verify all read it). `step` is the block's marker for the place. */
 export const PENDING = [
@@ -41,8 +46,8 @@ export const PENDING = [
     pred: 'h.item_id <> all ($1)' },
   { table: 'hero_tally_tasks', cols: ['reward_item'], step: 'P5', does: 'a held task keeps its count and gold; its frozen material is cleared',
     pred: 'h.reward_item <> all ($1)' },
-  { table: 'trait_pieces', cols: ['base'], step: 'P6', does: 'a Trait piece of a cut base is deleted, worn or free',
-    pred: 'h.base <> all ($1)' },
+  { table: 'trait_pieces', cols: ['base'], step: 'P6', does: 'a Trait piece of a cut base is deleted, worn or free (OWN_BASES stay)',
+    pred: `h.base <> all ($1) and h.base <> all (${OWN_BASES_SQL})` },
 ];
 
 /** A removal the database itself refuses while a hero holds the row: the column, the catalogue it references, and why that holds. */
@@ -54,12 +59,15 @@ export const REFUSED = {
 
 /** Never a source of a credit after a cut. Each reason says why a cut id there reaches no player. */
 export const EXEMPT = {
+  'hr_death_scrolls.monster': 'the creature that caused the death a Scroll of Wrongful Death answers (2380-death-scrolls.sql), a record: the scroll returns XP and a Blessing, never an item',
+  'hr_gm_returns.item_id': 'an item the Game Master returned (2073-gm-return.sql), a record: a return of a cut item is refused (item_retired), and an undo only takes the item back out of Storage',
   'player_ledger.item_id': 'the journal: a record of a move, never read to make one',
   'clan_ledger.item_id': 'the clan journal: a record of a move, never read to make one',
   'hr_faction_ledger.piece_id': 'the faction journal (a faction outfit piece, not an item)',
   'hr_faction_company_claims.piece_id': 'a faction outfit piece (hr_faction_outfits), not an hr_items id',
   'hero_tally_claims.item_id': 'a paid claim\'s record (the day\'s count reads it), never a credit',
   'hero_tally_claims.task_id': 'a paid claim\'s record, never a credit',
+  'hero_tally_claims.stored_items': 'a paid claim\'s record of which of its goods went to Storage (2340-tally-to-storage.sql), written after they landed there, never a credit',
   'hero_tally_claims.cache_item': 'a paid claim\'s record of its sealed cache (one a hero a day is counted from it), never a credit',
   'hero_tally_tasks.cache_item': 'the sealed cache a held task pays (1555-tally-daily-board.sql): the claim reads it through hr_items, so a cache cut '
     + 'since the take is never paid and the task still pays its gold and pick (tests/cut-sweep.mjs CS-TALLY)',

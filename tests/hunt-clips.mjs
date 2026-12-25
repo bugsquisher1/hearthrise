@@ -21,11 +21,15 @@
 //         the blow's own instant, winds up only while the blow is queued, and ends with its frames; a blow a rebase drops
 //         takes its wind-up with it; a status tick and a heal on a friend move nobody, a follow-through swings nobody; a
 //         fall starts at its kill, never before, and lies as its corpse in a facing the fall has.
+//   HC-9  A MONSTER'S SPECIAL BLOW WINDS UP (hunt-motion.js SKILL_MOTION.monster): longer than its plain swing, its blow frame on the event.
+//   HC-10 A BOW SHOOTS THE WAY IT IS DRAWN (STANCE aim): the looks whose north and south shots lose the bow aim east or west.
+//   HC-8  AN ABILITY'S OWN CLIP (clip-hook.js H8): the scythe's pull and spin play a look's `reap` and `circle` where it has them.
 //   HC-7  THE KNIGHT STRIKES WITH THE SWORD (Tyler 2026-12-20: "the animation attacks with the shield more than the sword in some angles"):
 //         its south-east and south-west swings are the a1 r1 sword thrusts (the r2 rolls punched out the shield arm and flung the shield),
-//         and it draws no north-west swing (both rolls punched with an empty hand), so a foe there swings through north or west. The
-//         Dawnward draws none either (both rolls dropped the shield and punched with the bare fist). Its east swing is the 12-20 re-roll
+//         and its north-west swing, like the Dawnward's, is the 12-24 redraw (the earlier rolls punched with an empty hand). Its east swing is the 12-20 re-roll
 //         (sword raised and thrust at the foe), not brief 40's, which drew the sword back and shoved the shield out.
+//   HC-11 EVERY REDRAW IS IN THE GAME (tools/world-art/clip-picks-2026-12-24.mjs): its facing is in the shipped atlas, frame for frame, and the
+//         sheet names its raw roll. The wyverns and the pit rat, which had no flinch at all, have one on all eight facings.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -170,12 +174,38 @@ async function rules(M) {
       'a skill winds up longer than a basic swing, from its first frame: ' + JSON.stringify(start && [start.anim, start.frame, lead]));
     ok('HC-5', onBlow && onBlow.anim === 'attack' && onBlow.frame === katk.hit, 'the skill\'s blow frame shows on its event: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
   }
+  { // HC-9 (2026-12-24): a monster's spell or special blow winds up longer than its plain swing, its blow frame still on the event
+    const T = S0 + 2000, seq = M.MO.SKILL_MOTION.monster, ratk = M.book.sprite('rat').anims.attack;
+    const start = (ability) => unit(fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 101, t: 1, amount: 9, ability, element: null }]).at(T - (ratk.hit * 1000) / ratk.fps - 60), 101);
+    const special = start('web_spit'), basic = start('basic');
+    ok('HC-9', seq && seq.indexOf(ratk.hit) > ratk.hit && special && special.anim === 'attack' && basic && basic.anim !== 'attack',
+      'a monster\'s special blow must be winding up while a plain one still stands: ' + JSON.stringify([special && special.anim, basic && basic.anim]));
+  }
+  { // HC-10 (2026-12-24): the bows that loose cleanly east and west only (hunt-motion.js STANCE) aim there, and the art has both facings
+    for (const id of ['outfit_bellfounder_bow', 'outfit_pyre_sworn_bow', 'outfit_frost_reaver_bow']) {
+      const st = M.MO.STANCE[id], atk = M.book.sprite(id).anims.attack;
+      ok('HC-10', st && st.aim.join() === 'e,w' && st.aim.every((d) => atk.dirs[d] && st.muzzle[d]), id + ' must aim east or west, from facings its shot is drawn in: ' + JSON.stringify(st));
+    }
+  }
   { // HC-6 (H6, lane/combat-anim-art): a sprite with a drawn skill clip plays it on a skill blow, its blow frame on the event; a basic blow swings
     const T = S0 + 2000, sk = M.book.sprite('outfit_berserker').anims.skill;
     const b = (ability) => fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability, element: null }], { outfit: 'berserker', role: 'melee_dps' });
     const onBlow = unit(b('cleave').at(T + 1), 1), basic = unit(b('basic').at(T + 1), 1);
     ok('HC-6', sk && onBlow && onBlow.anim === 'skill' && onBlow.frame === sk.hit, 'the berserker\'s skill plays its own cross-slash clip on its blow frame: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
     ok('HC-6', basic && basic.anim === 'attack', 'a basic blow keeps the swing: ' + JSON.stringify(basic && basic.anim));
+  }
+  { // HC-8 (H8): a look drawn with an ability's own clip plays it for that ability, on its own blow frame; a look without it swings as ever
+    const T = S0 + 2000, bz = M.book.sprite('outfit_berserker').anims, spun = { ...bz.attack, fps: 16, hit: 0 };
+    const own = { ...M.book, sprite: (id) => { const s = M.book.sprite(id); return id === 'outfit_berserker' ? { ...s, anims: { ...s.anims, reap: bz.attack, circle: spun } } : s; },
+      frames: (id, a, d) => M.book.frames(id, id === 'outfit_berserker' && (a === 'reap' || a === 'circle') ? 'attack' : a, d) };
+    const at = (book, ability, now) => unit(fight(Object.assign({}, M, { book }), [{ u: 101, kind: 'rat', x: 11, y: 10 }],
+      [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability, element: null }], { outfit: 'berserker', role: 'melee_dps' }).at(now), 1);
+    const seen = (d) => d && d.anim + ' ' + d.frame, got = [at(own, 'reap', T + 1), at(own, 'far_hook', T - 5), at(own, 'full_circle', T + 1), at(own, 'harvest_ring', T + 130), at(own, 'full_circle', T - 20)].map(seen);
+    const hit = bz.attack.hit;
+    ok('HC-8', got[0] === 'reap ' + hit && got[1] === 'reap ' + (hit - 1) && got[2] === 'circle 0' && got[3] === 'circle 2' && !/circle/.test(got[4]),
+      'the pull and the spin play their own clips, each blow frame on its event: ' + JSON.stringify(got));
+    const plain = [at(own, 'cleave', T + 1), at(M.book, 'reap', T + 1), at(own, 'basic', T + 1)].map((d) => d && d.anim);
+    ok('HC-8', plain[0] === 'skill' && plain[1] === 'skill' && plain[2] === 'attack', 'another ability, or a look without the clip, plays as before: ' + JSON.stringify(plain));
   }
     const knight = k(T + 1);
     ok('HC-3', knight && knight.anim === 'hit' && knight.frame === 0 && M.book.sprite('outfit_knight').anims.hit.dirs[drawn(knight)],
@@ -216,11 +246,22 @@ async function rules(M) {
     const pick = (f) => R10C_PICKS.find((r) => r[1] === 'outfit_knight' && r[2] === 'attack' && r[3] === f);
     const atk = M.manifests.heroes.sprites.outfit_knight.anims.attack.dirs;
     for (const f of ['se', 'sw']) ok('HC-7', pick(f) && /-r1$/.test(pick(f)[4]) && atk[f], 'the knight\'s ' + f + ' swing must be the r1 sword thrust, got ' + JSON.stringify(pick(f) && pick(f)[4]));
-    ok('HC-7', !pick('nw') && !atk.nw, 'the knight must draw no north-west swing (both rolls punch with an empty hand), got ' + JSON.stringify(pick('nw') && pick('nw')[4]));
+const { withRedraws, REDRAWS } = await import(pathToFileURL(join(ROOT, 'tools/world-art/clip-picks-2026-12-24.mjs')).href);
+    const redrawn = withRedraws([]), rowOf = (id) => redrawn.find((q) => q.id === id), sprite = (q) => (M.manifests[q.set] || openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + q.set + '.json'), 'utf8')))).sprites[q.id];
+    for (const id of ['outfit_knight', 'outfit_dawnward']) ok('HC-7', !pick('nw') && rowOf(id).clips.attack.dirs.nw && M.manifests.heroes.sprites[id].anims.attack.dirs.nw, id + ' must swing north-west with the 12-24 redraw, weapon in hand');
     const { HUNT_CLIPS } = await import(pathToFileURL(join(ROOT, 'tools/world-art/hunt-clips.mjs')).href);
     const east = HUNT_CLIPS.find((r) => r.id === 'outfit_knight').clips.attack.dirs.e;
     ok('HC-7', east && /gen-2026-12-20\/knight-east\//.test(east.dir) && atk.e, 'the knight\'s east swing must be the 12-20 sword strike, not brief 40\'s shield shove, got ' + JSON.stringify(east && east.dir));
-    ok('HC-7', !M.manifests.heroes.sprites.outfit_dawnward.anims.attack.dirs.nw, 'the Dawnward must draw no north-west swing (both rolls punch with the bare fist)');
+    // HC-11: every redrawn facing is what the game ships
+    for (const [id, clip, f] of REDRAWS) {
+      const q = rowOf(id), src = q.clips[clip].dirs[f], sc = JSON.parse(readFileSync(join(ROOT, 'art/world', q.set, id + '.json'), 'utf8'));
+      const sp = sprite(q), at = sp && sp.anims[clip] && sp.anims[clip].dirs[f], made = ((sc.pixellab.clips || {})[clip] || {})[f];
+      ok('HC-11', at && at.length === src.lay.length && made === src.dir + ' lay ' + src.lay.join(' '), id + ' ' + clip + '/' + f + ' is not the redraw: ' + JSON.stringify([at && at.length, made]));
+    }
+    for (const id of ['brood_wyvern', 'bull_wyvern', 'crag_wyvern', 'ledge_wyvern', 'wyvern_fledgling', 'pit_rat']) {
+      const sp = sprite(rowOf(id)), hit = sp.anims.hit;
+      ok('HC-11', hit && Object.keys(hit.dirs).length === 8, id + ' must flinch on all eight facings, got ' + (hit ? Object.keys(hit.dirs).join() : 'none'));
+    }
   }
   return fails;
 }
@@ -231,7 +272,12 @@ const MUTANTS = [
   ['the reach is not held (HC-1)', 'src/world/core/facing.js', 'for (let k = 1; k <= Math.min(4, reach); k++) {', 'for (let k = 1; k <= 4; k++) {'],
   ['a dropped blow keeps its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', '    look(now) {\n      ahead = new Map();', '    look(now) {\n      ahead = ahead || new Map();'],
   ['a swing starts on its blow, not before it (HC-3)', 'src/hunt-view/clip-hook.js', 'const lead = c ? Math.min(CLIP_RULES.leadCapMs, ((use ? k : hit) * 1000) / c.fps) : 0;', 'const lead = 0;'],
+  ['the pull plays no clip of its own (HC-8)', 'src/hunt-view/scene.js', 'clip: (ev) => (isHero(ev.u) && ABILITY_CLIP[ev.ability]) || null', 'clip: () => null'],
+  ['a queued pull winds up as a plain blow (HC-8)', 'src/hunt-view/clip-hook.js', 'push({ t: ev.t, at, seq: seqOf(u, ev), clip: clipFor(ev) });', 'push({ t: ev.t, at, seq: seqOf(u, ev) });'],
+  ['a look without the clip is asked for it (HC-8)', 'src/hunt-view/clip-hook.js', 'clip && clipOf(id, clip) ? clip', 'clip ? clip'],
   ['a skill swings as a basic blow (HC-5)', 'src/hunt-view/clip-hook.js', "(isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null)", 'null'],
+  ['a monster\'s spell swings as a plain blow (HC-9)', 'src/data/hunt-motion.js', '  monster: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),', ''],
+  ['a drawn bow aims north again (HC-10)', 'src/data/hunt-motion.js', "['bellfounder', 'pyre_sworn', 'frost_reaver']", "['bellfounder', 'frost_reaver']"],
   ['a skill lands its blow at the end of its order (HC-5)', 'src/hunt-view/clip-hook.js', 'const k = seq ? seq.indexOf(hit) : -1;', 'const k = seq ? seq.length - 1 : -1;'],
   ['a status tick flinches (HC-3)', 'src/hunt-view/clip-hook.js', '&& ev.amount > 0 && !ev.dot ? ev.t : null;', '&& ev.amount > 0 ? ev.t : null;'],
   ['a cast on a friend swings (HC-3)', 'src/hunt-view/clip-hook.js', "if (ev.type === 'cast') return foes(ev.u, ev.t) ? ev.u : null;", "if (ev.type === 'cast') return ev.u;"],

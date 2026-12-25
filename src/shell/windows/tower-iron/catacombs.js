@@ -24,7 +24,8 @@ import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { monsterName } from '../../widgets/bits.js';
 import { rankWords, keyFamilyWord } from '../../tower-words.js';
-import { leaderJobHolds } from '../../job-words.js';
+import { leaderJobHolds, partyJobBlock } from '../../job-words.js';
+import { stopJobWords } from '../../stop-jobs.js';
 import { towerBeforeLines } from '../tower.js';
 import { wingPicked, doorPicked, descentBlock, lastRows } from '../tower-catacombs.js';
 import { ROOM } from './words.js';
@@ -68,14 +69,14 @@ export function patchDescent(pane, ctx, cat, sc) {
   const doc = ctx.doc, cs = ctx.character, peers = ctx.peers(), w = wingPicked(sc, cat), picked = doorPicked(sc, w), name = nameOf(cs) || t('away.your_hero'), party = partyMembershipOf(cs), people = partyPeopleOf(cs);
   const out = huntOf(cs), run = cat.run && cat.run.wing === w.wing ? cat.run : null, at = run ? run.room ?? run.start : null, block = descentBlock(cs, cat, w, picked, peers), rules = runRulesOf(w.hunt), gate = cat.gate;
   patchWings(doc, pane.querySelector('.bt-wings'), cat, w, sc.pending || !!cat.run);
-  const roleOf = (seat) => { const s = party ? party.seats.find((x) => x.seat === seat) : null; return s ? s.role : null; };
+  const seatOf = (seat) => { const s = party ? party.seats.find((x) => x.seat === seat) : null; return s || {}; };
   const heroes = [{ id: 'you', who: 'you', name, floor: at !== null ? at : w.best, sprite: heroSprite(cs), dye: heroDye(cs) }].concat(cat.party.map((s, i) => ({ id: 'party' + i, who: 'party', name: s.name,
-    floor: at !== null ? at : s.best[w.wing] || 0, sprite: outfitSprite(s.outfit, roleOf(s.seat)), dye: (people.get(s.seat) || {}).dye || null })));
+    floor: at !== null ? at : s.best[w.wing] || 0, sprite: outfitSprite(s.outfit, seatOf(s.seat).role, seatOf(s.seat).weapon), dye: (people.get(s.seat) || {}).dye || null })));
   const p = {
     facts: null, cs, w: ROOM, down: true, name, rank: w.best > 0 ? rankWords(cat.field.solo) : '', best: w.best, every: cat.rules.doorEvery, top: cat.rules.roomTop, next: nextOf(w.best, cat.rules.doorEvery), limitMin: cat.rules.doorLimitMs / 60000,
     starts: w.checkpoints, picked, party: !!party, run: at, hunting: !!out && !out.ended, keeperAt: (d) => (rules ? towerRoom(d, rules).keeper : null), keyAt: (d) => keyForDoor(cat, w, d),
     tiers: cat.chest ? cat.chest.keys.filter((k) => k.ground === w.hunt).slice().sort((a, b) => a.from - b.from) : [], tiersShown: true, nextKey: nextKeyDoor(cat, w), gold: () => 0, pays: cat.pays,
-    before: towerBeforeLines(cs, { hunt: w.hunt, run: cat.run }), block, leaveParty: leaderJobHolds(cs, peers, block),
+    before: towerBeforeLines(cs, { hunt: w.hunt, run: cat.run }), block, leaveParty: leaderJobHolds(cs, peers, block), stopJob: block && block === partyJobBlock(cs, peers) ? stopJobWords(cs, peers, true) : '',
     seatsShort: gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short.map((x) => t('tower.seat_level', { name: x.name, level: x.level })) : [],
     moreTips: (kind) => (kind === 'mobs' && rules && rules.roster ? { name: t('ascent.monsters'), lines: Object.keys(rules.roster).map(monsterName) } : kind === 'held-keys' ? { name: t('catacomb.keys_head'), lines: [t('ascent.keys_held_tip')] } : null),
   };

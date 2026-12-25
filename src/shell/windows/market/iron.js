@@ -34,6 +34,7 @@ import { raresLeaf, raresDrops, patchRareList, rareHtml, rareMode, patchRareShee
 import { sellSource, sellIndex, stacksLeaf, ownRaresLeaf, patchStacks, patchOwnRares, sellNote, sellHtml, sellMode, patchSellSheet, sellRareHtml, patchSellRare } from './iron-sell.js';
 import { offersLeaf, offersMode, patchOffersList, offerHtml, patchOfferSheet, newOfferHtml, patchNewOffer } from './iron-offers.js';
 import { mineHtml, patchMine, historyHtml, patchHistory } from './iron-books.js';
+import { whileOpen } from '../../while-open.js';
 
 const TAB_WORD = Object.freeze({ offers: 'market.mi_offers' });
 const VIEWS = new WeakMap();   // a window's root -> what is drawn in it: { scales, leaf, sheet, tools, book }
@@ -53,11 +54,9 @@ export function buildIron(root, ctx) {
   VIEWS.set(root, { scales: makeScales(root.querySelector('.mk-scene'), t('market.mi_plate')), leaf: '', sheet: '', tools: '', book: '' });
   /* Escape shuts the open list, and only that: the window stays (town review, Market 2). Heard before the page's own Escape, wherever the
      focus is: the press that opened the list may have been redrawn since. */
-  const win = ctx.doc.defaultView, onKey = (e) => {
-    if (!root.isConnected) { win.removeEventListener('keydown', onKey, true); return; }
+  whileOpen(root, ctx.doc.defaultView, 'keydown', (e) => {
     if (e.key === 'Escape' && !root.querySelector('.mk-pop').hidden && root.getClientRects().length) { e.preventDefault(); e.stopPropagation(); VIEWS.get(root).shut(); }
-  };
-  win.addEventListener('keydown', onKey, true);
+  });
   /* a press anywhere else shuts the open list */
   root.addEventListener('click', (e) => {
     const s = root.querySelector('.mk-pop');

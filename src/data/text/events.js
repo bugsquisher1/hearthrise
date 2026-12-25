@@ -22,6 +22,8 @@ export const EVENTS_TEXT = Object.freeze({
   next_in: Object.freeze({ one: 'Next: {event} in 1 day', other: 'Next: {event} in {count} days' }),
   /* ...and beside it what it gives: {low} and {high} percent, {count} days long */
   next_gives: Object.freeze({ one: '+{low}–{high}% Level XP for 1 day', other: '+{low}–{high}% Level XP for {count} days' }),
+  /* ...and beside a Game Master's event, whose size is known: {pct} percent, {count} days long */
+  next_xp: Object.freeze({ one: '+{pct}% Level XP for 1 day', other: '+{pct}% Level XP for {count} days' }),
   /* ...and beside a ground weekend's name: {pct} percent, {count} days long */
   next_finds: Object.freeze({ one: '+{pct}% Rare Drop Chance for 1 day', other: '+{pct}% Rare Drop Chance for {count} days' }),
 });

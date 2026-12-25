@@ -32,7 +32,7 @@ export { watchTabLeft } from './tab-left.js';
 export { reconnectDelay } from '../session/frame-channel.js';
 export { mountWorldPane } from './world-pane.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';
-export { renderHeroCreate } from './hero-create.js';
+export { renderHeroCreate } from './hero-create-door.js';
 /* an account set to be deleted signs in to its way back (1322-account-privacy.sql): the screen and its one ask */
 export { renderAccountLeaving } from './account-leaving.js';
 export { keepAccount } from '../session/account-privacy.js';
@@ -57,6 +57,6 @@ export { coachFactsOf } from '../shell/launcher-coach.js';
 export { loadIronHud, mountIronWatch } from '../shell/widgets/iron-door.js';
 export { HERO_READERS } from '../net/hero-readers.js';
 /* the shell's sounds: only their door ships with the game half, the watch and the player load behind it (SITE-10) */
-export { mountSoundWatch, mountPicturesBack, mountTownCriers } from '../shell/watch-doors.js';
+export { mountSoundWatch, mountPicturesBack, mountTownCriers, mountNoticeWatch } from '../shell/watch-doors.js';
 /* the new interface's first screens: only their door ships with the game half (SITE-10) */
 export { loadEntry, entryOf } from './iron/entry-door.js';

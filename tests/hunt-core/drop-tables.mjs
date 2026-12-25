@@ -44,7 +44,7 @@
 //   floor-hour       at its band floor each non-starter ground's reference group plays its whole first hour (no death ends it)
 //   warrens-floor    the Warrens' party of four at 32 and a lone own-tier Melee at the card's soloFrom live the hour on two seeds
 //   caster-floor     the Sewer's party of four at its floor lives the hour and the Mage casts
-//   ranger-floor     a crossbow + shield Ranger in the party of four lives the hour at the Sewer and Warrens floors. Under the paid rung's
+//   ranger-floor     a crossbow Ranger in the party of four lives the hour at the Sewer and Warrens floors. Under the paid rung's
 //                    gate (Ranged 9: the Sewer's floor) it shoots the free Bronze Arrows and buys none (09 4.18 call 5); at or over it
 //                    (the Sewer in range, the Warrens) its shots are store Iron Bolts and it buys them. Margin and bill are printed
 // NO PROFIT MOLDS (Tyler 2026-11-13): every margin here is PRINTED, never graded. The old +25% floors (profit-floor, and the
@@ -726,10 +726,9 @@ function warrensFloor(M, P, R, print) {
 }
 
 /* THE RANGER FLOOR (designer 2026-10-23, the spell-release balance, PROVISIONAL: a store shot is 1 g at tiers 1-3,
-   supply-basics.js BASIC_AMMO_PREMIUM). A crossbow takes a shield (Tyler 2026-10-23: a Ranger with guard, never a tank)
-   and past the free rung's gate a store-fed one buys every shot. The Ranger wears the crossbow and shield of its Level
-   (the Practice Crossbow and the Shop's Bronze-Rimmed under 15, Oak and the smiths' Ironbound under 30, then Willow and
-   the Coppercap: the fixture kit's shield steps) beside the measured party, its bag empty (one free Bronze Bolt under the gate), its ammo slot on Iron Bolts, or under
+   supply-basics.js BASIC_AMMO_PREMIUM). A crossbow fills both hands (the owner, 2026-12-23)
+   and past the free rung's gate a store-fed one buys every shot. The Ranger wears the crossbow of its Level
+   (the Practice Crossbow under 15, Oak under 30, then Willow) beside the measured party, its bag empty (one free Bronze Bolt under the gate), its ammo slot on Iron Bolts, or under
    their gate (the item row's reqLv, Ranged 9) on the free Bronze Bolts (a crossbow fires bolts only, Tyler 2026-12-23; the
    hour a new Ranger paid 125% of its coin for shots, the Sewer at 5, costs it nothing).
    MEASURED (1 h, the fixture seed): at 2 g a shot the floors read -30% (Sewer 8) and -30% (Warrens 32), in range +13%
@@ -742,8 +741,7 @@ const RANGER_SEEDS = Object.freeze(['', '1234567890123']);   // '': the fixture'
 const RANGER_FLOOR_DICE = Object.freeze({ millrace_sewer: 2, coppercap_warrens: 2 });
 const paidShots = (M, L) => L >= M.ITEMS.iron_bolts.reqLv;
 const crossbowSet = (M, L, kit) => ({ ...kit, ammo: paidShots(M, L) ? 'iron_bolts' : 'bronze_bolts',
-  weapon: L < 15 ? 'practice_crossbow' : L < 30 ? 'oak_crossbow' : 'willow_crossbow',
-  shield: L < 15 ? 'bronze_rimmed_shield' : L < 30 ? 'ironbound_shield' : 'coppercap_shield' });
+  weapon: L < 15 ? 'practice_crossbow' : L < 30 ? 'oak_crossbow' : 'willow_crossbow' });
 function rangerFloor(M, P, R, print, dice = RANGER_FLOOR_DICE) {
   const out = [];
   const hour = (gid, L, secret) => {
@@ -760,7 +758,7 @@ function rangerFloor(M, P, R, print, dice = RANGER_FLOOR_DICE) {
     const floor = M.HUNTS[M.G.HUNT_GROUNDS[gid].hunt].band[0];
     const rows = RANGER_SEEDS.slice(0, dice[gid]).map((secret) => hour(gid, floor, secret));
     for (const { x, T, rk, bolts } of rows) {
-      R.ok(x.playedMs >= H && T.falls === 0, 'ranger-floor: the ' + gid + ' party with a crossbow + shield Ranger at ' + floor + ' ended after ' + (x.playedMs / 60000).toFixed(1) + ' min, ' + T.falls + ' death(s) (' + T.ended.join(', ') + ')');
+      R.ok(x.playedMs >= H && T.falls === 0, 'ranger-floor: the ' + gid + ' party with a crossbow Ranger at ' + floor + ' ended after ' + (x.playedMs / 60000).toFixed(1) + ' min, ' + T.falls + ' death(s) (' + T.ended.join(', ') + ')');
       R.ok((bolts.length > 0) === paidShots(M, floor), 'ranger-floor: the crossbow Ranger at the ' + gid + ' floor bought ' + (bolts.length ? 'store shots under their gate' : 'no store shots') + ' (' + JSON.stringify(T.buys[rk] || {}) + ')');
     }
     /* the mean margin is printed, never graded (NO PROFIT MOLDS, Tyler 2026-11-13) */
@@ -770,7 +768,7 @@ function rangerFloor(M, P, R, print, dice = RANGER_FLOOR_DICE) {
     R.ok(y.bolts.length > 0, 'ranger-floor: the ' + gid + ' party at ' + inRange + ': its crossbow Ranger bought no store shots (' + JSON.stringify(y.T.buys[y.rk] || {}) + ')');
     out.push(gid + ' L' + inRange + ': shots ' + Math.round(y.shots) + ' g/h = ' + Math.round(100 * y.shots / y.coin) + '% of coin ' + Math.round(y.coin) + ', bill ' + Math.round(y.bill) + ', ' + pct(y.m));
   }
-  if (print) console.log('  crossbow + shield Ranger on store shots (Bronze Bolts under their gate, then Iron Bolts), party of 4, per hero per hour: ' + out.join(' ; '));
+  if (print) console.log('  crossbow Ranger on store shots (Bronze Bolts under their gate, then Iron Bolts), party of 4, per hero per hour: ' + out.join(' ; '));
 }
 
 /* ── MUTANTS: every case and every play rule must bite ─────────────────── */

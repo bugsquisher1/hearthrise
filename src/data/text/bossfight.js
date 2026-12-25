@@ -3,10 +3,6 @@
 // {boss} is the boss as a sentence names it ("the Rat King"), {name} a hero or a creature, {time} a length, {pct} a percentage the rules hold.
 
 export const BOSSFIGHT_TEXT = Object.freeze({
-  /* the two pages of Preparation on a boss's ground (the second is the call's name or BOSS_HALL_WORDS.heading) */
-  pages: 'Hunt or Boss Fight',
-  hunt: 'Hunt',
-  call: 'Call Out',
 
   /* WHAT THE BOSS DOES as its health falls: a column a mark */
   level: 'Level {level} · Boss',
@@ -105,12 +101,15 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   /* a prize under its socket, by its kind (its full name is the tooltip's) */
   cap_dawn_warhammer: 'Warhammer',
   cap_dawn_sword: 'Sword',
+  cap_dawn_javelin: 'Javelin',
   cap_dawn_hatchets: 'Hatchets',
+  cap_dawn_scythe: 'Scythe',
   cap_duskwood_bow: 'Bow',
   cap_duskwood_crossbow: 'Crossbow',
   cap_duskwood_staff: 'Staff',
   cap_duskwood_wand: 'Wand',
   cap_duskwood_codex: 'Codex',
+  cap_duskwood_grimoire: 'Grimoire',
   cap_dawn_platebody: 'Platebody',
   cap_dawnhide_body: 'Body',
   cap_duskweave_body: 'Robe Top',

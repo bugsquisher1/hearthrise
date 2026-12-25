@@ -246,7 +246,7 @@ async function wardrobeRules(open, shot, fails) {
     const all = await words(page, S + '.sp'), counts = [LOOKS.length, LOOKS.filter((id) => OUTFIT_ROWS[id].shop === 'show').length, LOOKS.filter((id) => OUTFIT_ROWS[id].shop === 'place').length];
     if (!new RegExp('All ?' + counts[0] + ' Showpieces ?' + counts[1] + ' Regional Looks ?' + counts[2] + ' Showpieces Available With Premium', 'i').test(all) || !/Other Weapons: Staff Staff Heroes Only/i.test(all)) fails.push('LO-8 the shelves read ' + JSON.stringify(all.slice(0, 400)));
     if (/Crowns|Kept/i.test(all)) fails.push('LO-8 the store is closed and a price shows: ' + JSON.stringify(all));
-    if (!/Frost Reaver Cosmetic Only Weapon Every weapon Dyeable Armor, Fur Available While Premium is active Replaces .+ Unequip$/i.test(await read())) fails.push('LO-8 the worn look reads ' + JSON.stringify(await read()));
+    if (!/Frost Reaver Cosmetic Only Weapon Every weapon except Javelin, Scythe, Grimoire Dyeable Armor, Fur Available While Premium is active Replaces .+ Unequip$/i.test(await read())) fails.push('LO-8 the worn look reads ' + JSON.stringify(await read()));
     await pick(STAFF);
     if (!/Weapon Staff heroes only/i.test(await read()) || !(await page.$(S + '[data-hs-act="wd-equip"]:disabled'))) fails.push('LO-8 a staff look on a sword hero reads ' + JSON.stringify(await read()));
     await pick(PLACE);
@@ -523,7 +523,7 @@ const MUTANTS = [
   ['LO-7 the looks hang over their boards', 'src/shell/windows/shop-iron/wardrobe.js', 'Object.freeze([2, 6, 60, 54])', 'Object.freeze([2, 0, 60, 54])'],
   ['LO-7 the fitting room pushes the facts out of view', 'src/styles/iron-shop.css', '.sp-stage { height: 174px; }', '.sp-stage { height: 316px; }'],
   ['LO-7 a hero\'s name stands beside a small face', 'src/styles/iron-shop.css', '.sp-who:not(.is-under) > .hh-seg { flex-direction: row;', '.sp-who > .hh-seg { flex-direction: row;'],
-  ['LO-7 a raised ax pushes the face out of its square', 'src/shell/hero-face.js', 'return Math.max(at.top, TOPS.get(sprite));', 'return at.top;'],
+  ['LO-7 a raised ax pushes the face out of its square', 'src/render/outfit-sprite.js', 'top: doc ? tops[sprite] : top', 'top'],
   ['LO-7 a hunt pushes the facts out of view', 'src/shell/windows/shop-iron/wardrobe.js', "for (const low of ['0', '1', '2'])", "for (const low of ['0'])"],
   ['LO-8 Equip says only that it saved', 'src/shell/windows/shop-iron/wardrobe.js', 'ev, el, repaint, SAID);', 'ev, el, repaint);'],
   ['LO-8 the Wardrobe opens on the hero picked last', 'src/shell/windows/shop-iron.js', 'build(root); view.who = null;', 'build(root);'],

@@ -47,6 +47,13 @@ CHANGELOG.md merge=union
 # The boot path's ceilings are one move per line, summed (tools/build-site.mjs THE MERGE RULE): two lanes' raises are two appended lines,
 # and union keeps both, as the merged tree's ceiling needs. tests/boot-path-merge.mjs merges two raising branches through this line.
 tests/boot-path.baseline.jsonl merge=union
+# The records every branch adds a line to (2026-12-24: they stood in 84 of the 130 joins that conflicted in a day). Git keeps both sides'
+# lines; each file's own check then judges the whole against the tree, so a line a merge kept wrongly is red, never quietly wrong.
+# tests/merge-records.mjs merges two branches through each of these lines. A file that is not one fact a line never goes here.
+tests/edge-bundle.baseline.jsonl merge=union
+tests/schema-drift.baseline.json merge=union
+tests/ci-shape.baseline.json merge=union
+docs/design/redesign/13-security-list.md merge=union
 art/world/hunt-masks/*.json text eol=lf
 # OM-4 compares a mask sidecar to a fresh run byte for byte: every mask set keeps LF (factionwear-masks: lane/c-faction-outfit-path).
 art/world/factionwear-masks/*.json text eol=lf

@@ -7,7 +7,7 @@
 // (tests/settings-iron.mjs ST-1), so nothing is lost by the new window.
 //
 //   PAGES     [{ id, sections: [{ id, scope, rows: [setting id], part? }] }], in the order the list shows them. `part` is a piece the window
-//             draws in place of plain rows (settings-iron/*.js): plan, presets, floats, keys, guide, sign, data, desk, privacy
+//             draws in place of plain rows (settings-iron/*.js): plan, presets, floats, keys, guide, sign, data, desk, privacy, discord
 //   SCOPES    whose a setting is: hero (the viewed hero's), all (every hero's), account, device
 //   ROWS      a setting by id: the registry's row with `k`, the key of its words (src/data/text/setwin.js: k the label, k_h the help)
 //   FLOATS, PRESETS    the combat text table and its presets
@@ -16,6 +16,7 @@
 // PURE ESM DATA.
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS } from './settings.js';
+import { discordLinked, discordShown } from './social-settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
 import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
@@ -70,6 +71,9 @@ const NEW_ROWS = [
   served('social.online', 'online', 'toggle', (p) => p.quiet !== true, {}),
   ...['whispers', 'invites'].map((f) => served('social.' + f, f, 'choice', (p) => p[f], {
     options: ['everyone', 'friends', 'nobody'].map((value) => Object.freeze({ value, k: 'from_' + value })), visibleWhen: (ctx) => { const p = presenceOf(ctx); return !!p && typeof p[f] === 'string'; } })),
+  /* the game's Discord server (settings-iron/discord.js): shown there or not, and the account linked to it. `link` is drawn by its part */
+  served('social.discord', 'dshow', 'toggle', null, { shown: discordShown, visibleWhen: LIVE.get('social.discord').visibleWhen }),
+  served('social.link', 'dlink', 'action', null, { shown: discordLinked, visibleWhen: LIVE.get('social.link').visibleWhen }),
   here('alert.desk', 'desk', 'toggle', { default: false, visibleWhen: (ctx) => !!ctx.doc.defaultView.Notification }),
 ];
 
@@ -100,7 +104,7 @@ const page = (id, ...sections) => Object.freeze({ id, sections: Object.freeze(se
 export const PAGES = Object.freeze([
   page('interface',
     sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
-    sec('windows', 'hero', ['ui.windowOpacity'])),
+    sec('windows', 'all', ['ui.windowOpacity'])),
   page('hud', sec('hud', 'hero', Object.keys(PLAN), 'plan')),
   page('display', sec('screen', 'device', ['ui.style', 'screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),
   page('combat',
@@ -109,7 +113,8 @@ export const PAGES = Object.freeze([
   page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.back'])),
   page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
   page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
-  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy')),
+  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy'),
+    sec('discord', 'account', ['social.discord', 'social.link'], 'discord')),
   page('controls', sec('keys', 'all', [], 'keys')),
   page('account',
     sec('streaming', 'device', ['account.streamer']),
@@ -120,7 +125,7 @@ export const PAGES = Object.freeze([
 ]);
 export const PAGE_INDEX = Object.freeze(Object.fromEntries(PAGES.map((p) => [p.id, p])));
 
-export const KEEP = Object.freeze(['ui.language', 'ui.style', 'help.replay', 'social.online', 'social.whispers', 'social.invites']);
+export const KEEP = Object.freeze(['ui.language', 'ui.style', 'help.replay', 'social.online', 'social.whispers', 'social.invites', 'social.discord', 'social.link']);
 /* The settings a page's Restore Defaults puts back: what it holds that has a default, less KEEP. */
 export const restorable = (id) => PAGE_INDEX[id].sections.flatMap((s) => s.rows).filter((r) => !KEEP.includes(r) && ROWS[r].type !== 'action').map((r) => ROWS[r]);
 /* The page a press elsewhere asks for by the live window's category (window-manager.js openTab). */

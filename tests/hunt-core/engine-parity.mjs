@@ -395,6 +395,8 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-24 (v0.3.44's set), RULES AND DATA MEANT TO MOVE THEM, every kill count held: muster-steps-4 (601cf116f2: heavy armor keeps
    more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
    rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
+/* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
+   Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -508,6 +510,7 @@ const WRITERS = [
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.target = null;', 'fallen drops the index'],
+  ['src/core/hunt/drag.js', 'setDown(inst, u, best.x, best.y); u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
   ['src/core/hunt/pull-cycle.js', 'h.target = null;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', 'startPull drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = false;', 'a pack\'s alive, not a unit\'s'],

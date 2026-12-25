@@ -3,11 +3,12 @@
 // 2026-12-19; Tyler: "put a gold sink in to reroll traits on gear" and "gold sinks that are fun and give players a real decision to make
 // with their group").
 //
-// REROLL. A Rare's one Trait, for gold: the server draws `offers` other Traits of the piece's slot and the owner takes one or keeps its own.
-//   The rank never moves, so a reroll never makes a piece weaker. The price is hours of the wage (src/data/wage.js) at the piece's item
-//   Level, by the Trait's rank, half as much again each time the SAME piece is rerolled (the count stays with the piece when it is given or
-//   sold), up to growthMax times. The offers come only from Traits of open grounds (hr_piece_traits beside hr_piece_grounds), and never one
-//   the piece's weapon cannot use (`only`)
+// REROLL. One Trait of a Rare or a Very Rare, the owner's choice which, for gold: the server draws `offers` other Traits of the piece's slot and
+//   the owner takes one or keeps its own. The rank never moves, so a reroll never makes a piece weaker. The price is FLAT (owner 2026-12-24):
+//   plain gold by the piece's item Level and the Trait's rank, the same on every press. It is not hours of the wage: there are too many ways to
+//   hunt for an income to price it by. The offers come only from Traits of open grounds (hr_piece_traits beside hr_piece_grounds), never one the
+//   piece's weapon cannot use (`only`), and never one that may not stand beside the piece's other Trait (the roller's own pair rule:
+//   traits.js `key`, gear-steps.js veryRareBanned)
 // GUIDE. Before a party's hunt its heroes hire ONE guide, together: the first share bought names him and the rest of the shares are his.
 //   The Tracker raises each hero's Rare find rate, the Drillmaster each kill's Level XP. The effect is a share's, so a party that chips in
 //   four times gets four times one share. The price is hours of the wage at the party's highest hero Level, half as much again a share, so
@@ -23,10 +24,14 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const REROLL = Object.freeze({
-  /* hours of wage (permille) the first reroll costs, by the Trait's rank: I, II, III */
-  rankHoursPm: Object.freeze([1000, 2000, 3500]),
-  growthNum: 3, growthDen: 2,      // each further reroll of one piece
-  growthMax: 12,                   // the price stops growing here (about 130 times the first), under the purse's per-call clamp
+  /* gold a reroll costs, from this item Level up, by the Trait's rank: I, II, III. A rank no ground of the band drops (II under 40, III under
+     80) costs what it costs in the first band that does */
+  prices: Object.freeze([
+    Object.freeze({ from: 0, gold: Object.freeze([20000, 50000, 100000]) }),
+    Object.freeze({ from: 40, gold: Object.freeze([25000, 50000, 100000]) }),
+    Object.freeze({ from: 80, gold: Object.freeze([30000, 60000, 100000]) }),
+    Object.freeze({ from: 120, gold: Object.freeze([40000, 80000, 125000]) }),
+  ]),
   offers: 2,                       // the Traits a reroll shows beside the piece's own
   dayMax: 60,                      // a server fuse, not a balance number: an account's rerolls in a UTC day
   /* the weapon types (hr_hunt_weapons) a weapon Trait needs to do anything; any other Trait fits every piece of its slot */

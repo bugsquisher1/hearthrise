@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/hunt-strip.js — THE PARTY UNDER THE HUNTS WINDOW'S MAP (?ui=iron): four places, each hero's face, Level and Stamina.
 //
-// stripSeats is who they are, for the strip and for whatever else on the page speaks of the party (hunt-facts.js, hunts-iron.js). Display only.
+// stripSeats is who they are, for the strip and for whatever else on the page speaks of the party (hunt-facts.js, hunts-iron.js). A card is a press (./hunt-iron-acts.js); this module sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -29,7 +29,7 @@ export function stripSeats(cs, peers) {
     const o = s.seat === party.me ? cs : mates.find((x) => { const p = partyMembershipOf(x); return !!p && p.id === party.id && p.me === s.seat; });
     if (o) return { key: 's' + s.seat, ...own(o), name: s.name };
     const m = crew ? crew.members.find((x) => x.seat === s.seat) : null, who = people.get(s.seat);
-    return { key: 's' + s.seat, name: s.name, level: s.level, staminaMs: m ? m.staminaMs : null, cs: null, look: m ? { outfit: m.outfit, role: m.role, dye: who ? who.dye : null } : null };
+    return { key: 's' + s.seat, name: s.name, level: s.level, staminaMs: m ? m.staminaMs : null, cs: null, look: m ? { outfit: m.outfit, role: m.role, weapon: m.weapon, dye: who ? who.dye : null } : null };
   }) : [{ key: 'me', ...own(cs) }];
   for (let i = seats.length; i < PARTY.maxSize; i++) seats.push({ key: 'e' + i });
   return seats;
@@ -52,9 +52,10 @@ export function patchParty(ul, ctx, r) {
   const mixed = new Set(seats.map(fitOf).filter(Boolean).map((f) => f.words)).size > 1;
   rows(ul, seats, {
     key: (s) => s.key,
-    build: (s) => element(ctx.doc, '<li class="hi-seat ik-panel">' + (s.name ? faceHtml() + '<b class="hi-seat-name"></b><small class="hi-fit"></small><span class="hi-seat-lv"></span><span class="hi-seat-st"><i>' + esc(t('hunts.strip_stamina')) + '</i><b></b></span>' : '<span class="hi-seat-open">' + esc(t('hunts.strip_open')) + '</span>') + '</li>'),
+    build: (s) => element(ctx.doc, '<button type="button" class="hi-seat ik-panel" data-hs-act="seat">' + (s.name ? faceHtml() + '<b class="hi-seat-name"></b><small class="hi-fit"></small><span class="hi-seat-lv"></span><span class="hi-seat-st"><i>' + esc(t('hunts.strip_stamina')) + '</i><b></b></span>' : '<span class="hi-seat-open">' + esc(t('hunts.strip_open')) + '</span>') + '</button>'),
     patch: (li, s) => {
       cls(li, 'is-open', !s.name);
+      attr(li, 'data-slot', s.cs ? String(s.cs.slot) : null);   // a press: that own hero's windows, else the Party window (hunt-iron-acts.js)
       if (!s.name) return;
       patchFace(li.querySelector('.hi-face'), ctx, s.cs, s.look);
       text(li.querySelector('.hi-seat-name'), s.name);

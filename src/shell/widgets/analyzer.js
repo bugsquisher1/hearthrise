@@ -43,7 +43,7 @@ import { foldButtonHtml } from '../widget-move.js';
 import { thenValue } from '../hunt-after.js';
 import { trainingNowOf } from '../training-now.js';
 import { skillLevelsOf } from '../../session/item-sections.js';
-import { skillBarHtml, patchSkillProgress } from '../windows/skills.js';
+import { skillBarHtml, patchSkillProgress } from '../skill-bar.js';
 import { t } from '../../render/player-text.js';
 import { barIndexOf } from '../bar-assign.js';
 import { CONSUMABLES } from '../../data/consumables.js';
@@ -234,10 +234,10 @@ function patchView(root, v, ctx, premium, lasts = new Map(), idle = []) {
     if (s.stats) {
       for (const [k, , fmt, from] of s.stats) {
         const dd = sec.querySelector('[data-stat="' + statId(k, from) + '"]');
+        /* what this hunt earned the account in the world boss's room, the server's (world-boss-sections.js); no such row anywhere else */
+        if (k === 'bossPoints') { const b = bossHuntOf(ctx.character, (huntOf(ctx.character) || {}).sessionId); text(dd, b ? whole(b.points) : ''); prop(dd, 'hidden', !b); prop(dd.previousElementSibling, 'hidden', !b); continue; }
         text(dd, !premium && PREMIUM_STATS.has(s.id + '.' + k) ? '' : fmt(from ? v[from][k] : v[k]));
         if (k === 'balance') cls(dd, 'is-loss', (from ? v[from][k] : v[k]) < 0);
-        /* what this hunt earned the account in the world boss's room, the server's (world-boss-sections.js); no such row anywhere else */
-        if (k === 'bossPoints') { const b = bossHuntOf(ctx.character, (huntOf(ctx.character) || {}).sessionId); text(dd, b ? whole(b.points) : ''); prop(dd, 'hidden', !b); prop(dd.previousElementSibling, 'hidden', !b); }
         /* the event's row stands only while the server counted an event's part (the party's view has none) */
         if (k === 'eventXp') { const off = !(v.eventXp > 0); prop(dd, 'hidden', off); prop(dd.previousElementSibling, 'hidden', off); }
       }
@@ -281,12 +281,29 @@ function patchView(root, v, ctx, premium, lasts = new Map(), idle = []) {
 
 /* NO ROW CUT IN TWO (UI audit 2026-11-18: "Supplies per hour" stood cut mid-line on the panel's foot). Where the panel's room holds fewer
    rows than it has, its list ends at the top of the first row the foot would cut, so it ends on a whole row and scrolls on from there.
-   Measured with the list at its top only (a list the player scrolled keeps its height and never jumps under the hand), on every patch,
-   so a room that grows or shrinks (the Tally stacked under it, a smaller window) is met on the next tick. Layout reads, one style write. */
+   Measured with the list at its top only (a list the player scrolled keeps its height and never jumps under the hand).
+   MEASURED ONLY WHEN SOMETHING IT READS MOVED (2026-12-24: read on every pass, it laid the whole page out again inside each display tick,
+   the longest step of a hunt's tick): the rows shown, the tab, the room it is given (the Tally stacked under it, a smaller window), each read
+   without layout, and any size the browser itself saw change (a line that wraps, the fonts landing), met on the next tick. */
 const ROWS = '.ha-stats > dt, .ha-stats > dd, .ha-sec-head, .ha-line, .ha-later, .ha-none, .ha-train-level';
-function snapRows(panel) {
+const SNAPPED = new WeakMap();   // the list's box -> what its foot was last measured with; '' once one of its sizes moved
+function watchSizes(panel, box) {
+  SNAPPED.set(box, '');
+  const Watch = box.ownerDocument.defaultView.ResizeObserver;
+  if (!Watch) return;
+  const ro = new Watch(() => SNAPPED.set(box, ''));
+  for (const n of [panel, box, ...box.children]) ro.observe(n);
+}
+function snapRows(el, panel) {
   const box = panel && panel.querySelector('.ha-scroll');
-  if (!box || box.scrollTop > 0) return;
+  if (!box) return;
+  if (!SNAPPED.has(box)) watchSizes(panel, box);
+  const win = box.ownerDocument.defaultView;
+  const now = win.ResizeObserver && [panel.className, panel.getAttribute('data-tab'), box.querySelectorAll(ROWS).length, box.querySelectorAll('[hidden]').length,
+    el.className, el.style.getPropertyValue('--hs-room'), win.innerWidth, win.innerHeight].join('|');
+  if (now && SNAPPED.get(box) === now) return;
+  if (box.scrollTop > 0) return;
+  SNAPPED.set(box, now || '');
   box.style.maxHeight = '';
   if (box.scrollHeight <= box.clientHeight + 1) return;
   const top = box.getBoundingClientRect().top + box.clientTop, foot = top + box.clientHeight;
@@ -301,7 +318,7 @@ function snapRows(panel) {
 renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
   patchNumbers(el, ctx);
   if (el.querySelector('.hi-analyzer')) drawnHud().patchIronAnalyzer(el, ctx);
-  if (analyzerOf(ctx.character)) snapRows(el.querySelector('.ha-analyzer'));
+  if (analyzerOf(ctx.character)) snapRows(el, el.querySelector('.ha-analyzer'));
 };
 
 function patchNumbers(el, ctx) {
@@ -315,7 +332,8 @@ function patchNumbers(el, ctx) {
   if (tn) patchTraining(panel.querySelector('.ha-train'), tn, ctx.character);
   cls(panel, 'is-waiting', !a && !tn);
   /* The premium rows: shown only to a premium character; a free one gets the one quiet line. */
-  for (const n of panel.querySelectorAll('[data-premium]')) prop(n, 'hidden', !premium);
+  const nextClock = panel.querySelector('[data-clock="next"]'), unrated = !!a && !a.hero.rated;   // its row waits for a rate (below): said once a pass, never shown and hidden again
+  for (const n of panel.querySelectorAll('[data-premium]')) prop(n, 'hidden', !premium || (unrated && n === nextClock.parentElement));
   prop(panel.querySelector('.ha-more'), 'hidden', premium);
   if (!premium && panel.getAttribute('data-tab') && premiumTab(panel.getAttribute('data-tab'))) {
     attr(panel, 'data-tab', 'session');
@@ -342,9 +360,7 @@ function patchNumbers(el, ctx) {
   text(panel.querySelector('[data-clock="session"]'), iron ? lengthWords(sessionMs) : clock(sessionMs));
   /* NEXT LEVEL IN stays away until the server has a rate (first-hour play 2026-10-31: "Next level in: after 10 min" read as
      a promise, with Level 3 landing at minute 3); the Per hour section's line says when it comes. */
-  const nextClock = panel.querySelector('[data-clock="next"]');
   if (premium) {
-    prop(nextClock.parentElement, 'hidden', !a.hero.rated);
     const left = a.nextLevelMs === null ? null : Math.max(0, a.nextLevelMs - live);
     text(nextClock, !a.hero.rated ? '' : iron ? timeLeft(left) : clock(left));
     text(panel.querySelector('.ha-later'), RATE_LATER_PREMIUM);

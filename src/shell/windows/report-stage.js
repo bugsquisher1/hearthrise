@@ -49,7 +49,7 @@ import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, lay
 import { actReportCache } from './report-cache.js';
 import { wearFind } from './report-wear.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
-import { allOwn, counted, evenOf, readMates, toldOf } from './report-live.js';
+import { allOwn, comingHome, counted, evenOf, readMates, toldOf } from './report-live.js';
 import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
@@ -100,7 +100,7 @@ export function stageHtml() {
 /* A NEW REPORT STARTS OVER: what was opened on another hunt's is in the Inventory (review 2026-12-23 H41: two minutes into a hunt that had found
    nothing, its report showed the last one's Rare as if it had just dropped; 2026-12-23: Loot Kept opened on the last hunt's Bones, two rows out of
    sight, and not on the Strongbox). */
-const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.pick = undefined; st.opened = []; st.loot = null; st.side = null; } };
+const newReport = (st, card) => { if (card && st.card !== card) { st.card = card; st.hero = null; st.pick = undefined; st.opened = []; st.loot = null; st.side = null; } };
 
 /**
  * THE SHEET'S PICK on a first look, a new report, or a pick that is gone (sold, given, opened elsewhere): what waits, else this hunt's first Rare
@@ -115,6 +115,7 @@ export function stagePick(st, card, wait, finds, here, again = false, fold = fal
   newReport(st, card);
   if (again && st.loot === st.lootLed) st.loot = null;
   if (again && st.side === 'none') st.side = null;
+  if (again) { st.hero = null; st.suited = null; }   // the hero on screen is lit, never the one lit when it was last open
   const gone = (st.pick === SEAL && !wait.length) || (!!st.pick && st.pick !== SEAL && !finds.some((p) => p.id === st.pick));
   if (st.pick === undefined || st.pick === null || gone || ((again || fold) && st.pick === st.led)) {
     st.pick = fold ? null : wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
@@ -389,7 +390,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (shut) prop(store, 'disabled', true);
   attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, kept: haul, told: sums, side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
+  patchSide(root, ctx, { cur, cards, heroes, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }
@@ -397,8 +398,10 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
 /* the piece on its way to this hero in a hunt (the server's `hunt_equip` section), or null */
 const comingOf = (o, p) => huntEquipOf(o).find((x) => x.piece === p.id) || null;
 const wearsIt = (o, p) => !!comingOf(o, p) || (!!p.worn && p.worn.slot === o.slot);
+/* a hero out hunting off screen sends no Equipment: the verdict beside it already read its hunt's gear (../item-verdicts.js heroFacts), so its square reads the same piece ("Empty" over worn legs, played 2026-12-24) */
+const wornInHunt = (v) => { const w = v && v.row && v.row.worn; return w ? w.piece || w.id : null; };
 /* what a hero wears where the open Rare goes: the Rare itself, another piece, an item id, or null for an empty slot */
-const wornFor = (o, p, v) => { const slot = (v && v.row && v.row.slot) || slotOf(p); return wearsIt(o, p) ? p : wornPieceOf(o, slot) || (equipmentOf(o) || {})[slot] || null; };
+export const wornFor = (o, p, v) => { const slot = (v && v.row && v.row.slot) || slotOf(p); return wearsIt(o, p) ? p : wornPieceOf(o, slot) || (equipmentOf(o) || {})[slot] || wornInHunt(v) || null; };
 const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : pieceName(worn)) : t('summary.rr_empty'));
 /* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
 const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };

@@ -46,14 +46,16 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_weapon_1: 'There are no classes. A hero\'s role comes from the equipped weapon. Equip a different weapon to change roles.',
   top_weapon_r1: 'Sword and Shield',
   top_weapon_v1: 'Tank',
-  top_weapon_r2: 'Hatchets or Club',
+  top_weapon_r2: 'Hatchets, Club or Scythe',
   top_weapon_v2: 'Melee Damage',
   top_weapon_r3: 'Bow or Crossbow',
   top_weapon_v3: 'Ranged Damage',
-  top_weapon_r4: 'Wand and Spellbook',
+  top_weapon_r4: 'Wand or Grimoire',
   top_weapon_v4: 'Magic Damage',
   top_weapon_r5: 'Staff',
   top_weapon_v5: 'Healer',
+  top_weapon_r6: 'Javelin and Shield',
+  top_weapon_v6: 'Off-Tank',
 
   /* Food and Drinks */
   top_food: 'Food and Drinks',

@@ -36,7 +36,7 @@
 //     kills 21-36% slower). The floor never grows and the version's step multiplies it as it does the share, so past about Level 15
 //     (a blow of 19 for Power Strike) every cast is its share alone and nothing decays (castAmount, hitRange).
 //   target: taunt | mark | enemy | area | line | ring | self | ally | party
-//     area   the 3x3 round its best aim; line: `len` tiles from the hero through its best aim;
+//     area   the 3x3 round its best aim (`side`: 2 makes it 5x5); line: `len` tiles from the hero through its best aim;
 //     ring   every monster within `r` (default 1) of the hero, up to `maxHits` (AREA_TARGETS, areaSpec:
 //            src/core/hunt/shapes.js is the one geometry, the monsters' spells' too)
 //   hitPm (above); element (an elements.js id), hits, maxHits, status (a statuses.js id, H3), bonusPct +
@@ -86,10 +86,27 @@
 //     own now. Whatever names the old move (a talent, a Signature, a next cast raised, a saved bar) reads the weapon's own row instead: isMove
 //     and movesNamed below, the one reading
 //   THE SITUATIONS A HIT READS (src/core/hunt/abilities.js situationPm), each raising what the row's hits land, never its base:
+//     low: { pct, pm } the hits land pm permille on a monster under pct% health (Finishing Throw)
+//     spreads: tiles; the caster's own Afflictions on the target (statuses.js `affliction`) land on every engaged monster that near it too, at the
+//             strength they have there, their time starting again (Turn the Page)
+//     turnsMs a monster hit while it is on an ally that is no tank turns on the caster, held so long (Pinning Throw); `turns`: how many in all, the
+//             nearest loose ones beside it with it (targeting.js turnFrom)
+//     reach: tiles; the farthest this row of a melee weapon reaches, with a clear line, in place of the weapon's one
+//     drags: how many monsters the cast hits and sets down beside the caster (src/core/hunt/drag.js: whom, and where); within `reach`. Nothing to
+//             pull: it is not cast
+//     hooks: true = the cast lands the caster beside its target, up to `reach` tiles off (Far Hook; drag.js hookTo, hookAim)
+//     links: tiles; its status lands on the target and on the healthiest monster that near it (Shackle)
+//     hastens: { move, ms } each monster the shape hits takes that much off that move's cooldown (Harvest Ring)
 //     few: { n, pm } the hits land pm permille while at most n monsters are in the fight (Cross Cut)
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
 //     opens: pm more of everything the hero lands on this row's target, until the row lands on another first (Lunge; damage.js openPmOn)
 //   selfStatus: a status a `self` row lays on its caster (Stand Fast); patch: a ground status a shape leaves on its middle (Firepot)
+//   pair: THE EARLY ROW THIS LATE ONE STANDS IN A PAIR WITH (owner 2026-12-23: "give all classes more spells and some of them are the same
+//     "type" so they can only choose one at a time"): both of its weapon type and its `type`. A bar plays ONE of a pair, the first that stands
+//     on it (src/core/hunt/conditions.js placeBar, the server's rule), and picking one in Configure Action takes the other's slot. pairOf below. (A later row needs no `base`: no hero that has it is in its first hours)
+//   again: true = once the monster it struck falls, by any hand, it is ready again (Press On). selfStacks: how many stacks its selfStatus lands with (Measured Guard).
+//   costHpPm: permille of the caster's max Health a cast costs, taken as it fires and never while the caster holds under twice it (Red Wager)
+//   sheds: true = the cast turns every monster on the caster that no Challenge holds onto the rest of the party (Slip Away; targeting.js shedFrom)
 //   fx: the heal pieces a row is born with ({ hotAll, hotMs, cleanse }: heal-rules.js), under a talent's own (talent-rows.js moddedRow)
 //   unlock: a level in the row's own skill (abilitySkill) the ability waits for: a slot set up
 //     early is kept and waits (`level`, the wait a locked rune version gives), never refused
@@ -112,17 +129,10 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
-import { SUPPLIES } from './supplies.js';
-import { HUNT_TUNING } from './hunt-tuning.js';
-import { isElement } from './elements.js';
-import { ITEMS } from './items.js';
-import { isRune, runeTierOf, RUNE_TIERS, versionStep } from './runes.js';
-import { shapeProblem } from './shape-kinds.js';
+import { versionStep } from './runes.js';
+import { SHAPE_BOUNDS } from './shape-kinds.js';
 import { FIST_LINE, FIST_ELEMENTS } from './fists.js';
 import { NECROTIC_STORM } from './necrotic-storm.js';
-import { MONSTER_ROLES } from './monster-roles.js';
-import { AURAS } from './auras.js';
-import { STATUSES } from './statuses.js';
 
 /* THE ABILITY LANES and their lockouts (AB-02; Tyler 2026-10-19: attack, support and healing are separate
    groups; 2026-10-23 COMBAT AUDIT ANSWERS: offense 2 s, support 2 s, healing 1 s). A cast locks its row's lane;
@@ -143,14 +153,15 @@ export const DISCIPLINES = Object.freeze({
   club: Object.freeze({ skill: 'melee' }), // a two-handed club: crush (no stagger, Tyler 2026-10-23)
   ranged: Object.freeze({ skill: 'ranged' }), // a bow
   crossbow: Object.freeze({ skill: 'ranged' }), // a crossbow, its own list since 2026-12-23
+  javelin: Object.freeze({ skill: 'ranged' }), // a javelin and a shield: thrown, never used up
+  scythe: Object.freeze({ skill: 'melee' }), // a scythe on a chain, in both hands: pulls monsters to the hero
+  grimoire: Object.freeze({ skill: 'magic' }), // a book in both hands: curses and Afflictions, a Mage
   destruction: Object.freeze({ skill: 'magic' }), // a wand (and its spellbook): the Mage
   restoration: Object.freeze({ skill: 'magic' }), // a staff: the Healer
   /* wraps: the fist line (src/data/fists.js), its blows on Melee, its strikes naming Magic; only while the sample is live */
   ...(FIST_LINE.live ? { [FIST_LINE.family]: Object.freeze({ skill: 'melee' }) } : {}),
 });
 export const DISCIPLINE_IDS = Object.freeze(Object.keys(DISCIPLINES));
-/* a line no player meets (the wraps sample, src/data/fists.js): it plays the shield's free strike and has no Counter */
-const HIDDEN_LINES = Object.freeze([FIST_LINE.family]);
 
 /* THE TYPES (the header's `type`). */
 export const ABILITY_TYPES = Object.freeze(['primary', 'area', 'rune', 'control', 'recovery', 'protection', 'mark', 'heal', 'group_heal', 'emergency']);
@@ -232,6 +243,18 @@ export const ABILITIES = Object.freeze([
      drink in 8 of every 12 saves, a ledger row each (tests/per-player-cost.mjs: 96 rows a hero-hour against 75; 90 at 8). */
   ab({ id: 'stand_fast', n: 'Stand Fast', type: 'recovery', counter: true, takes: 'mend', disciplines: ['shield'], lane: 'heal', cdMs: 12000, mana: 8,
     target: 'self', healHpPm: 80, selfStatus: 'standing_fast', whenBelowPct: 60 }),
+  /* THE SWORD AND SHIELD'S LATE FOUR (owner's yes 2026-12-23), each the later half of a pair. SHIELD BASH: less damage, and the monster hits softer.
+     IRON WALL: one shell on the tank, more than twice a hero's share of Shelter. BRISTLE: what hits the tank is hurt by it, and nothing slows. RIME
+     STRIKE: ice, and harder on what Frost Slam chilled. */
+  ab({ id: 'shield_bash', n: 'Shield Bash', type: 'primary', pair: 'power_strike', disciplines: ['shield'], lane: 'offense', cdMs: 6000, mana: 6, unlock: 25,
+    target: 'enemy', hitPm: 450, status: 'bashed' }),
+  ab({ id: 'iron_wall', n: 'Iron Wall', type: 'protection', pair: 'shelter', disciplines: ['shield'], party: true, lane: 'support', cdMs: 20000, mana: 25, unlock: 35,
+    rune: 'chalked_earth_rune', target: 'self', shieldPm: 7000, base: 60, magicXpMult: 250, whenBelowPct: 80, versions: [25, 30, 36, 43, 52] }),
+  ab({ id: 'bristle', n: 'Bristle', type: 'control', pair: 'frost_slam', disciplines: ['shield'], party: true, lane: 'support', cdMs: 12000, mana: 8, unlock: 50,
+    target: 'self', selfStatus: 'bristling', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'rime_strike', n: 'Rime Strike', type: 'rune', pair: 'flame_strike', disciplines: ['shield'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 60,
+    rune: 'chalked_ice_rune', target: 'enemy', hitPm: 1200, base: [8, 14], element: 'frost', vsStatus: Object.freeze({ status: 'chill', pm: 1250 }), magicXpMult: 250,
+    versions: [10, 12, 14, 17, 21] }),
   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──
      LUNGE opens a monster up: the hero lands 40% more on it until Lunge strikes another first, so the longer the duel the more it gives.
      CROSS CUT reaches three and lands 60% harder with three or fewer monsters in the fight. Neither raises a base number. MEASURED (two
@@ -255,6 +278,16 @@ export const ABILITIES = Object.freeze([
      hammer's rune choice from Level 1 (call 32-5), which the first-hour card already offers (tests/hunt-core/sewer.mjs starter-bars) */
   ab({ id: 'parry', n: 'Parry', type: 'protection', counter: true, disciplines: ['sword'], lane: 'support', cdMs: 10000, mana: 10, unlock: 10, target: 'enemy', status: 'parried',
     trigger: [{ metric: 'target_winding_up', op: 'eq', value: true }] }),
+  /* THE SWORD'S LATE FOUR (owner's yes 2026-12-23), each the later half of a pair. PRESS ON: one hit, ready again once the monster it struck falls, by any hand. RIMED EDGE: the
+     cold answer to Kindled Edge. HALF MOON: everything beside the hero, softer. MEASURED GUARD: the next three blows land at half. */
+  ab({ id: 'press_on', n: 'Press On', type: 'primary', pair: 'lunge', disciplines: ['sword'], lane: 'offense', cdMs: 6000, mana: 6, unlock: 25, target: 'enemy',
+    hitPm: 1600, again: true, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'rimed_edge', n: 'Rimed Edge', type: 'rune', pair: 'kindled_edge', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 35,
+    rune: 'chalked_ice_rune', target: 'enemy', hitPm: 1950, element: 'frost', status: 'chill', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
+  ab({ id: 'half_moon', n: 'Half Moon', type: 'area', pair: 'cross_cut', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 50,
+    target: 'ring', r: 2, maxHits: 8, hitPm: 560 }),
+  ab({ id: 'measured_guard', n: 'Measured Guard', type: 'recovery', pair: 'reprisal', disciplines: ['sword'], lane: 'support', cdMs: 12000, mana: 10, unlock: 60,
+    target: 'self', selfStatus: 'measured', selfStacks: 3, whenBelowPct: 80 }),
   /* TURNING BLOW, the hammer's own (owner 2026-12-23; every melee weapon without a shield before): every monster beside the hero, each for 60% of the hero's own largest blow (hitPm), so it
      grows with the weapon. CLEAVE MERGED INTO IT (Tyler 2026-11-21, call 32-2: "the hit-several button" twice, and the row that put the
      axes and the hammer over the bar budget), so a new slot starts at the generic area trigger, "when it would hit at least 2"
@@ -267,6 +300,16 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hitPm: 660, base: [7, 13], status: 'armor_break' }),
   ab({ id: 'dig_in', n: 'Endure', type: 'recovery', takes: 'mend', disciplines: ['club'], lane: 'heal', cdMs: 15000, mana: 15, target: 'self', healHpPm: 240,
     fx: Object.freeze({ hotAll: true, hotMs: 8000 }), whenBelowPct: 60 }),
+  /* THE HAMMER'S LATE THREE (owner's yes 2026-12-23), each the later half of a pair. ANVIL DROP: the biggest single hit there is, on the longest wait,
+     and not on a monster near its end. QUAKE LINE: four in a line, harder than the ring beside the hero. GRUDGE: every blow taken comes back in the next
+     Sunder Armor; no healing. */
+  ab({ id: 'anvil_drop', n: 'Anvil Drop', type: 'rune', pair: 'stagger', disciplines: ['club'], lane: 'offense', cdMs: 25000, mana: 20, unlock: 25, rune: 'chalked_earth_rune',
+    target: 'enemy', prefers: ['brute', 'warder'], hitPm: 2400, magicXpMult: 250, versions: [20, 24, 29, 35, 42],
+    trigger: [{ metric: 'in_fight', op: 'eq', value: true }, { metric: 'target_hp_pct', op: 'gte', value: 40 }] }),
+  ab({ id: 'quake_line', n: 'Quake Line', type: 'area', pair: 'turning_cut', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
+    target: 'line', len: 4, maxHits: 4, hitPm: 1000 }),
+  ab({ id: 'grudge', n: 'Grudge', type: 'recovery', pair: 'dig_in', disciplines: ['club'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
+    target: 'self', selfStatus: 'grudge', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the two axes: big groups, living off what they cut (owner 2026-12-23: "dense groups through bleeding and self-sustain"). ──
      HARROW (from Sweeping Blow) hits everything beside the hero, 40% harder on what bleeds. RED HARVEST (from Mend) hits the same ring and
      gives 40% of what it took back as Health. */
@@ -285,6 +328,14 @@ export const ABILITIES = Object.freeze([
      of the axes' offense lane (0.58 before, the emptiest bar). A new slot starts on the area rule, "when it would hit at least 2". */
   ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',
     target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
+  /* THE AXES' LATE THREE (owner's yes 2026-12-23). BUTCHER'S CUT: one deep wound, deeper with every blow after it. WINDROW: a long line, each one
+     bleeding. RED WAGER: Health spent for a harder next area hit. */
+  ab({ id: 'butchers_cut', n: 'Butcher’s Cut', type: 'rune', pair: 'gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 25, rune: 'chalked_rupture_rune',
+    target: 'enemy', hitPm: 600, status: 'deep_wound', magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
+  ab({ id: 'windrow', n: 'Windrow', type: 'area', pair: 'harrow', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
+    target: 'line', len: 4, maxHits: 5, hitPm: 700, status: 'bleed' }),
+  ab({ id: 'red_wager', n: 'Red Wager', type: 'recovery', pair: 'red_harvest', disciplines: ['dual_axe'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
+    target: 'self', selfStatus: 'wagered', costHpPm: 100, trigger: [{ metric: 'self_hp_pct', op: 'gt', value: 60 }, { metric: 'in_fight', op: 'eq', value: true }] }),
   /* STAGGER, THE HAMMER'S ANSWER TO A WIND-UP (23-spell-audit.md sections 4 and 7, wave 3: Quarry Blow, a copy of Flame Strike with its
      element taken off, reworked; 02 gives the hammer "break a wind-up"). One target, still the hammer's Earth rune strike (Tyler 2026-11-21,
      call 32-5: a rune choice from Level 1; Earth is the stone the hammer drives, never an element a monster resists), at 60% of the rune
@@ -312,18 +363,100 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'raking_shot', n: 'Raking Shot', type: 'area', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, ammo: 2, unlock: 5, target: 'line', len: 4, hitPm: 800 }),
   ab({ id: 'bind_wounds', n: 'Bind Wounds', type: 'recovery', takes: 'mend', disciplines: ['ranged'], lane: 'heal', cdMs: 15000, mana: 15, target: 'self',
     healHpPm: 220, whenBelowPct: 50 }),
+  /* THE BOW'S LATE FOUR (owner's yes 2026-12-23), each in a pair with an early one. BARBED ARROW: the bleed goes through armor, so it is the pick
+     against Brutes and Warders, which it takes first, and on a boss. ARROWFALL: a wider patch, softer. RIME VOLLEY: ice, and it Chills. SLIP AWAY:
+     the monsters on the bow turn to the rest of the party, and for 6 s it takes less. */
+  ab({ id: 'barbed_arrow', n: 'Barbed Arrow', type: 'primary', pair: 'precision_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 6000, mana: 6, ammo: 1, unlock: 25,
+    target: 'enemy', prefers: ['brute', 'warder'], hitPm: 240, status: 'barbed' }),
+  ab({ id: 'arrowfall', n: 'Arrowfall', type: 'area', pair: 'raking_shot', disciplines: ['ranged'], lane: 'offense', cdMs: 10000, mana: 12, ammo: 3, unlock: 35,
+    target: 'area', side: 2, hitPm: 230 }),
+  ab({ id: 'rime_volley', n: 'Rime Volley', type: 'rune', pair: 'flame_volley', disciplines: ['ranged'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_ice_rune', ammo: 3,
+    unlock: 50, target: 'area', hitPm: 800, element: 'frost', status: 'chill', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
+  ab({ id: 'slip_away', n: 'Slip Away', type: 'recovery', pair: 'bind_wounds', disciplines: ['ranged'], lane: 'support', cdMs: 15000, mana: 15, unlock: 60, target: 'self',
+    sheds: true, selfStatus: 'slipped', whenBelowPct: 60 }),
   /* ── the crossbow: one armored target, few shots (owner 2026-12-23: bow and crossbow were the same list). ── SIEGE BOLT, ITS COUNTER: one
      heavy shot every 10 s at a Brute or a Warder first, that ends a wind-up. SKEWER goes through three in a line. FIREPOT breaks on the
-     ground and burns it for 6 s. TAKE COVER lays a shell on the hero. One shot a cast each. MEASURED against the bow's list (seven grounds,
-     1.5 h): XP -0.3%, supplies -14%. */
+     ground and burns it for 6 s. TAKE COVER lays a shell on the hero. One shot a cast each. It fills both hands (owner
+     2026-12-23), so its bolt is the heavier one. MEASURED against the bow (seven grounds, 1.5 h): party XP +1.1% beside a Mage, -0.5% beside a Hammer,
+     best where monsters wear armor (Coppercap Warrens +6.3%). */
   ab({ id: 'siege_bolt', n: 'Siege Bolt', type: 'primary', counter: true, takes: 'precision_shot', disciplines: ['crossbow'], lane: 'offense', cdMs: 10000, mana: 10,
     ammo: 1, target: 'enemy', prefers: ['brute', 'warder'], hitPm: 2100, base: [7, 12], interrupts: true, pushMs: 1000 }),
   ab({ id: 'skewer', n: 'Skewer', type: 'area', takes: 'raking_shot', disciplines: ['crossbow'], lane: 'offense', cdMs: 8000, mana: 10, ammo: 1, unlock: 5,
-    target: 'line', len: 3, hitPm: 1100 }),
+    target: 'line', len: 3, hitPm: 900 }),
   ab({ id: 'firepot', n: 'Firepot', type: 'rune', takes: 'flame_volley', disciplines: ['crossbow'], lane: 'offense', cdMs: 12000, mana: 15,
     rune: 'chalked_fire_rune', ammo: 1, target: 'area', hitPm: 300, base: [3, 5], element: 'ember', patch: 'pot_fire', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'take_cover', n: 'Take Cover', type: 'recovery', takes: 'mend', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, target: 'self',
     shieldPm: 2200, base: 30, whenBelowPct: 60 }),
+  /* THE CROSSBOW'S LATE THREE (owner's yes 2026-12-23), each the later half of a pair. CALTROPS: a patch of ground that cuts and slows. LIMEPOT: poison on
+     each monster it breaks over, wherever that monster goes, where Firepot burns the ground. DUG IN: six seconds of double speed, taking more. */
+  ab({ id: 'caltrops', n: 'Caltrops', type: 'area', pair: 'skewer', disciplines: ['crossbow'], lane: 'offense', cdMs: 10000, mana: 10, ammo: 1, unlock: 25,
+    target: 'area', hitPm: 250, patch: 'caltrops' }),
+  ab({ id: 'limepot', n: 'Limepot', type: 'rune', pair: 'firepot', disciplines: ['crossbow'], lane: 'offense', cdMs: 12000, mana: 15, unlock: 35,
+    rune: 'chalked_poison_rune', ammo: 1, target: 'area', hitPm: 350, element: 'poison', status: 'limed', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
+  ab({ id: 'dug_in', n: 'Dug In', type: 'recovery', pair: 'take_cover', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, unlock: 60,
+    target: 'self', selfStatus: 'dug_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* ── the javelin and shield: the off-tank (owner 2026-12-23: "medium range and damage, high survival, off-tank"). ── PINNING THROW, ITS COUNTER,
+     slows a monster and turns two that are on an ally, not on a tank, onto the thrower. IMPALE goes through two in a line; VOLLEY OF SPEARS falls on a
+     small group; HUNTER'S RESOLVE heals the thrower for half of what it takes; SHIELD BRACE is a short strong guard; FINISHING THROW lands hard on
+     what is nearly down. No throw spends anything: the javelin comes back. */
+  ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 8,
+    target: 'enemy', hitPm: 480, base: [5, 9], status: 'chill', turnsMs: 4000, turns: 2 }),
+  ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, target: 'line', len: 3,
+    maxHits: 2, hitPm: 660, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 11000, mana: 10, unlock: 5,
+    target: 'area', hitPm: 360, base: [3, 6] }),
+  ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 14000, mana: 10, target: 'enemy',
+    hitPm: 500, base: [5, 9], leechPm: 800, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }] }),
+  ab({ id: 'shield_brace', n: 'Shield Brace', type: 'protection', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'self',
+    selfStatus: 'shield_braced', whenBelowPct: 75 }),
+  ab({ id: 'finishing_throw', n: 'Finishing Throw', type: 'primary', disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 10, unlock: 18, target: 'enemy',
+    hitPm: 700, base: [7, 13], low: { pct: 35, pm: 1600 }, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 35 }] }),
+  /* THE JAVELIN'S LATE TWO, each the later half of a pair */
+  ab({ id: 'barbed_spear', n: 'Barbed Spear', type: 'primary', pair: 'impale', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, unlock: 25,
+    target: 'enemy', hitPm: 620, status: 'spear_barb' }),
+  ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
+    target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
+  /* ── the chain scythe: a melee weapon that brings the fight to it (owner 2026-12-24: "a melee weapon that has a skill that pulls in archers/ranged
+     enemies"). ── REAP, ITS COUNTER, drags up to three monsters to the hero, those that shoot and cast first; LONG CUT reaches three tiles; FULL
+     CIRCLE hits all that stand close, harder what was just pulled; SHACKLE chains two, and what one takes the other shares; GATHER IN makes the
+     next swing heal the party. */
+  ab({ id: 'reap', n: 'Reap', type: 'control', counter: true, disciplines: ['scythe'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy', reach: 6, drags: 3,
+    hitPm: 350, base: [3, 5], trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'long_cut', n: 'Long Cut', type: 'primary', takes: 'power_strike', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, target: 'enemy', reach: 3,
+    hitPm: 800, base: [7, 13] }),
+  ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
+    maxHits: 8, hitPm: 500, base: [3, 6], vsStatus: { status: 'pulled', pm: 1600 } }),
+  ab({ id: 'shackle', n: 'Shackle', type: 'control', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'enemy', reach: 3, links: 4,
+    status: 'shackled', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'gather_in', n: 'Gather In', type: 'recovery', takes: 'mend', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, target: 'self',
+    selfStatus: 'gather_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* THE CHAIN SCYTHE'S LATE FOUR, each the later half of a pair */
+  ab({ id: 'far_hook', n: 'Far Hook', type: 'primary', pair: 'long_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, unlock: 25, target: 'enemy', reach: 5,
+    hooks: true, hitPm: 600, status: 'stunned' }),
+  ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35, target: 'ring',
+    maxHits: 8, hitPm: 450, hastens: { move: 'reap', ms: 1000 } }),
+  ab({ id: 'tangle', n: 'Tangle', type: 'control', pair: 'shackle', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 50, target: 'self',
+    selfStatus: 'tangle', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'last_sheaf', n: 'Last Sheaf', type: 'recovery', pair: 'gather_in', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 60, target: 'self',
+    selfStatus: 'last_sheaf', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
+     away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
+     death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
+  ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 9000, mana: 20, target: 'enemy', hitPm: 1000, base: [12, 18],
+    magicXpMult: 1600 }),
+  ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 11000, mana: 20, target: 'enemy',
+    hitPm: 500, base: [5, 9], status: 'unwritten', magicXpMult: 1600 }),
+  ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
+    hitPm: 150, base: [2, 3], element: 'poison', status: 'slow_rot', magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
+  ab({ id: 'turn_the_page', n: 'Turn the Page', type: 'area', disciplines: ['grimoire'], lane: 'offense', cdMs: 15000, mana: 22, unlock: 5, target: 'enemy',
+    hitPm: 150, base: [2, 3], spreads: 2, magicXpMult: 1600, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }] }),
+  ab({ id: 'blood_ledger', n: 'Blood Ledger', type: 'recovery', takes: 'mend', disciplines: ['grimoire'], lane: 'support', cdMs: 16000, mana: 15, target: 'self',
+    selfStatus: 'blood_ledger', whenBelowPct: 75 }),
+  ab({ id: 'last_page', n: 'Last Page', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 18000, mana: 22, unlock: 18, target: 'enemy',
+    hitPm: 200, base: [2, 3], status: 'last_page', magicXpMult: 1600 }),
+  /* THE GRIMOIRE'S LATE ONE, Slow Rot's pair */
+  ab({ id: 'kindling_page', n: 'Kindling Page', type: 'rune', pair: 'slow_rot', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, unlock: 25,
+    rune: 'chalked_fire_rune', target: 'enemy', hitPm: 150, element: 'ember', status: 'kindling_page', magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
   /* staff — Mage (destruction) */
   /* Fireball is a FIRE rune spell (Tyler 2026-10-23, the approved spell map: "gold per cast covers heroes without
      runes"): a hero with no Fire Rune casts it on the store's, which the Mage's default slot names (rule-subjects.js). */
@@ -341,6 +474,17 @@ export const ABILITIES = Object.freeze([
      recast while its shell still stands, the unused part comes back as mana (abilities.js barrierRefund). */
   ab({ id: 'arcane_barrier', n: 'Arcane Barrier', type: 'protection', disciplines: ['destruction'], lane: 'support', cdMs: 20000, mana: 30, rune: 'chalked_earth_rune', target: 'self',
     shieldPm: 2290, base: 40, whenBelowPct: 85, magicXpMult: 1600, versions: [30, 36, 43, 52, 62] }),
+  /* THE WAND'S LATE FOUR (owner's yes 2026-12-23), each in a pair with an early one, the other element where the early one has one. EMBER DART: a
+     lighter fire hit that burns. HAILFALL: ice on a 5x5, half as often. EMBER BED: the ground burns for 6 s where the pack stands. HUSH: no
+     monster near the Mage starts an ability for 6 s. */
+  ab({ id: 'ember_dart', n: 'Ember Dart', type: 'primary', counter: true, pair: 'frost_lance', disciplines: ['destruction'], lane: 'offense', cdMs: 6000, mana: 20,
+    rune: 'chalked_fire_rune', unlock: 25, target: 'enemy', hitPm: 500, element: 'ember', status: 'smolder', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
+  ab({ id: 'hailfall', n: 'Hailfall', type: 'area', counter: true, pair: 'fireball', disciplines: ['destruction'], lane: 'offense', cdMs: 16000, mana: 45, rune: 'chalked_ice_rune',
+    unlock: 35, target: 'area', side: 2, hitPm: 660, element: 'frost', magicXpMult: 1600, versions: [45, 54, 65, 78, 94] }),
+  ab({ id: 'ember_bed', n: 'Ember Bed', type: 'control', pair: 'hoarfrost', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_fire_rune',
+    unlock: 50, target: 'area', hitPm: 150, element: 'ember', patch: 'ember_bed', magicXpMult: 1600, versions: [22, 26, 32, 38, 46] }),
+  ab({ id: 'hush', n: 'Hush', type: 'protection', pair: 'arcane_barrier', disciplines: ['destruction'], lane: 'support', cdMs: 18000, mana: 30, unlock: 60, target: 'area',
+    side: 2, status: 'hushed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }], magicXpMult: 1600 }),
   /* staff — Healer (restoration). Its heals are WATER rune spells (spring water closes wounds, the approved map);
      Greater Mend's mana ladder is the designer's own example (25/30/36/43/52, d3-manacost). A heal is a share of the staff's own blow
      (the spell rule), sized to today's Level 60: Greater Mend 1.42 of a same-Level monster's largest blow on a Graven rune.
@@ -383,6 +527,19 @@ export const ABILITIES = Object.freeze([
      largest blow on a Graven rune), on the support lane with every shield (roadmap p12). */
   ab({ id: 'protective_ward', n: 'Protective Ward', type: 'protection', disciplines: ['restoration'], lane: 'support', cdMs: 12000, mana: 25, rune: 'chalked_earth_rune',
     target: 'ally', shieldPm: 1910, base: 30, whenBelowPct: 80, magicXpMult: 1600, versions: [25, 30, 36, 43, 52] }),
+  /* THE STAFF'S LATE FOUR (owner's yes 2026-12-23), each the later half of a pair. SLOW WATER: more healing for its mana, over 8 seconds. THORN WARD: a
+     smaller shell on a hero that hurts what hits it. NETTLE FIELD: the healer's own patch, and no monster takes more. HELD BREATH: the party takes less for
+     a few seconds, and nothing is healed. */
+  ab({ id: 'slow_water', n: 'Slow Water', type: 'heal', pair: 'greater_mend', disciplines: ['restoration'], lane: 'heal', cdMs: 3000, mana: 25, unlock: 25,
+    rune: 'chalked_water_rune', target: 'ally', healPm: 4400, base: 70, fx: Object.freeze({ hotAll: true, hotMs: 8000 }), magicXpMult: 1600, whenBelowPct: 85,
+    versions: [25, 30, 36, 43, 52] }),
+  ab({ id: 'thorn_ward', n: 'Thorn Ward', type: 'protection', pair: 'protective_ward', disciplines: ['restoration'], lane: 'support', cdMs: 12000, mana: 25, unlock: 35,
+    rune: 'chalked_earth_rune', target: 'ally', shieldPm: 1150, base: 18, allyStatus: 'thorned', magicXpMult: 1600, whenBelowPct: 90, versions: [25, 30, 36, 43, 52] }),
+  ab({ id: 'nettle_field', n: 'Nettle Field', type: 'area', pair: 'green_sickness', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, unlock: 50,
+    rune: 'chalked_poison_rune', target: 'area', hitPm: 150, element: 'poison', patch: 'nettles', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
+  ab({ id: 'held_breath', n: 'Held Breath', type: 'emergency', pair: 'spring_tide', disciplines: ['restoration'], lane: 'support', cdMs: 60000, mana: 120, unlock: 60,
+    rune: 'chalked_water_rune', target: 'party', radius: 8, allyStatus: 'held_breath', magicXpMult: 1600, versions: [120, 144, 173, 207, 249],
+    trigger: [{ metric: 'party_hp_pct', op: 'lt', value: 85 }, { metric: 'in_fight', op: 'eq', value: true }, { metric: 'self_mana_pct', op: 'gte', value: 50 }] }),
   /* THE FIST LINE'S TWO STRIKES (itemization plan §7, phase 1; src/data/fists.js: HIDDEN, in this table only while the sample is
      live). One target each, no area. Each comes in fire, ice and poison (FIST_ELEMENTS): the element is the player's choice, the
      row its bar slots, and it lands half a weakness's bonus (weakPm 500). Both name MAGIC as their own skill (`skill`): their
@@ -440,16 +597,9 @@ export const ABILITIES = Object.freeze([
       target: 'area', hitPm: 420, base: [4, 7], element: 'necrotic', status: 'withered', magicXpMult: 1600, versions: [25, 30, 36, 43, 52] }),
   ] : []),
 ].reduce((acc, r) => { acc[r.id] = r; return acc; }, Object.create(null)));
-
-/* 'aura': a move that is never cast, on while slotted (src/data/auras.js: its `aura` row; src/core/hunt/auras.js) */
-const TARGETS = ['taunt', 'mark', 'enemy', 'area', 'line', 'ring', 'self', 'ally', 'party', 'aura'];
 /* The targets that strike a SHAPE (src/core/hunt/shapes.js): an action set that skips area abilities skips them all,
    and a new slot of one starts "when it would hit at least ABILITY_RULES.areaMin". */
 export const AREA_TARGETS = Object.freeze(['area', 'line', 'ring']);
-/* The targets that land damage on monsters. */
-const DAMAGING = Object.freeze(['enemy', ...AREA_TARGETS]);
-/* THE NUMBER FIELDS (the header's spell rule): what a cast lands, each read off its caster as castAmount reads it. */
-const NUMBER_FIELDS = Object.freeze(['hitPm', 'healPm', 'shieldPm', 'healHpPm']);
 
 /** Does `row` land a BLOW (a share of the hero's own blow, hitPm)? A shape row with only a `status` lands none (Frost Slam). */
 export const landsBlow = (row) => !!row && Number.isInteger(row.hitPm);
@@ -487,28 +637,35 @@ export function castAmount(row, maxHit, maxHp, pm) {
     through its aim, a ring of `r` round the hero; null for a row that strikes no shape. */
 export function areaSpec(row) {
   if (!row) return null;
-  /* (a wider square: a modded row's fx.side, src/core/hunt/talent-rows.js, Wide Sickness) */
-  if (row.target === 'area') return { shape: 'square', n: ABILITY_RULES.areaSide + (row.fx && Number.isInteger(row.fx.side) ? row.fx.side : 0) };
+  /* (a wider square: the row's own `side`, Hailfall's 5x5, or a modded row's fx.side, src/core/hunt/talent-rows.js, Wide Sickness) */
+  if (row.target === 'area') return { shape: 'square', n: Math.min(SHAPE_BOUNDS.n[1], ABILITY_RULES.areaSide + (row.side || 0) + (row.fx && Number.isInteger(row.fx.side) ? row.fx.side : 0)) };
   if (row.target === 'line') return { shape: 'line', len: row.len };
   if (row.target === 'ring') return { shape: 'ring', r: Number.isInteger(row.r) ? row.r : 1 };
   return null;
 }
 
-/** IS ability `id` THE MOVE `name`: itself, or the row that took over from it (`takes`). Whatever names a move by id (a talent, a Signature, a
-    next cast raised, a saved bar) asks here, so a name written for a shared move works on the weapon's own. */
-export const isMove = (id, name) => id === name || (typeof name === 'string' && !!ABILITIES[id] && ABILITIES[id].takes === name);
-/** The ids that answer to the move `name`: itself first, then each row that took over from it. */
-export const movesNamed = (name) => NAMED[name] || (NAMED[name] = Object.freeze([name, ...Object.keys(ABILITIES).filter((id) => ABILITIES[id].takes === name)]));
+/** IS ability `id` THE MOVE `name`: itself, the row that took over from it (`takes`), or the later half of the pair it stands in (`pair`). Whatever
+    names a move by id (a talent, a Signature, a next cast raised, a condition, a saved bar) asks here, so a name written for a shared move works on
+    the weapon's own, and one written for Fireball works on the Hailfall in its place: picking the other of a pair turns nothing off. */
+export const isMove = (id, name) => id === name || (typeof name === 'string' && !!ABILITIES[id] && (ABILITIES[id].takes === name || (!!ABILITIES[id].pair && isMove(ABILITIES[id].pair, name))));
+/** The ids that answer to the move `name`: itself first, then each other row that is it (isMove). */
+export const movesNamed = (name) => NAMED[name] || (NAMED[name] = Object.freeze([name, ...Object.keys(ABILITIES).filter((id) => id !== name && isMove(id, name))]));
 const NAMED = Object.create(null);
 /** THE MOVE A HERO OF DISCIPLINE `d` CASTS FOR THE NAME `id` (a saved bar's, a rule's): `id` itself when its weapon holds it, else the
     weapon's own row out of the same old move (Power Strike and all that took over from it), else null. Both ways round, so a bar put
-    down with a hammer in hand (Sunder Armor) reads right again with the sword and shield back on (Power Strike). */
+    down with a hammer in hand (Sunder Armor) reads right again with the sword and shield back on (Power Strike). The later half of a pair is read
+    as its early one (a bow's Barbed Arrow on a crossbow's bar: Siege Bolt, as its Precision Shot would be). */
 export function moveOf(d, id) {
-  const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d);
-  return own(id) ? id : movesNamed((ABILITIES[id] && ABILITIES[id].takes) || id).find(own) || null;
+  const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d), base = (ABILITIES[id] && ABILITIES[id].pair) || id;
+  return own(id) ? id : movesNamed((ABILITIES[base] && ABILITIES[base].takes) || base).find(own) || null;
 }
+/** THE PAIR ability `id` stands in: the early row's id for both of the two (abilities.js `pair`), or null for a move that competes with none. */
+export const pairOf = (id) => (ABILITIES[id] ? ABILITIES[id].pair || (PAIRED[id] ? id : null) : null);
+/** The other of `id`'s pair, or null. */
+export const pairedWith = (id) => (ABILITIES[id] && ABILITIES[id].pair) || PAIRED[id] || null;
+const PAIRED = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => r.pair).map((r) => [r.pair, r.id])));
 /** A saved slot's `action` as the move `to` plays it: its id, and no rune's words (`own`, `onEmpty`, `store`) on a move that spends none, which
-    the slot check refuses (a Staff's Clear Spring read as a shield's Stand Fast; the server's hr_hunt_place_bar does the same). */
+    the slot check refuses (a Staff's Purifying Spring read as a shield's Stand Fast; the server's hr_hunt_place_bar does the same). */
 export function actionAs(action, to) {
   const out = Object.assign({}, action, { id: to });
   if (ABILITIES[to] && !ABILITIES[to].rune) { delete out.own; delete out.onEmpty; delete out.store; }
@@ -575,144 +732,4 @@ export function versionOf(row, n) {
   /* (`full`: the cost before a talent's saving, src/core/hunt/talent-rows.js moddedRow; absent on a row that saves nothing) */
   if (Number.isInteger(mana)) return { mana, outPm: versionStep(n), ...(row.versionsFull ? { full: row.versionsFull[n - 1] } : {}) };
   return { mana: row ? row.mana : 0, outPm: 1000, ...(row && row.manaFull ? { full: row.manaFull } : {}) };
-}
-
-/** Every problem with the table (or `rows`, a table of the same shape: a test plants a defective row), as strings. Empty = valid. */
-export function validate(rows = ABILITIES) {
-  const out = [];
-  const step = HUNT_TUNING.stepMs;
-  for (const [lane, ms] of Object.entries(ABILITY_LANES)) if (!Number.isInteger(ms) || ms <= 0 || ms % step) out.push('lane ' + lane + ' ' + ms + ' ms is not a whole number of sub-steps');
-  for (const [d, row] of Object.entries(DISCIPLINES)) if (!/^[a-z_]{1,32}$/.test(d) || !['melee', 'ranged', 'magic'].includes(row.skill)) out.push('discipline ' + d + ': a [a-z_] id leveling on melee, ranged or magic');
-  const per = Object.fromEntries(DISCIPLINE_IDS.map((d) => [d, 0]));
-  for (const r of Object.values(rows)) {
-    const bad = (m) => out.push(r.id + ': ' + m);
-    if (!ABILITY_LANES[r.lane]) bad('unknown lane ' + r.lane);
-    if (!TARGETS.includes(r.target)) bad('unknown target ' + r.target);
-    if (!ABILITY_TYPES.includes(r.type)) bad('type names one of ABILITY_TYPES');
-    if (r.counter !== undefined && r.counter !== true) bad('counter is true or absent');
-    /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
-    if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {
-      bad('takes names a move its weapon no longer holds, each taken over once a weapon');
-    }
-    const permille = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
-    if (r.few !== undefined && !(r.few && permille(r.few.n, 1, 7) && permille(r.few.pm, 1001, 3000) && landsBlow(r))) bad('few is { n: 1..7 monsters, pm: 1001..3000 } on a row that lands blows');
-    if (r.vsStatus !== undefined && !(r.vsStatus && Object.prototype.hasOwnProperty.call(STATUSES, r.vsStatus.status) && permille(r.vsStatus.pm, 1001, 3000) && landsBlow(r))) bad('vsStatus is { status, pm: 1001..3000 } on a row that lands blows');
-    if (r.opens !== undefined && !(permille(r.opens, 1, 1000) && landsBlow(r))) bad('opens is a whole permille 1..1000 on a row that lands blows');
-    if (r.selfStatus !== undefined && !(r.target === 'self' && Object.prototype.hasOwnProperty.call(STATUSES, r.selfStatus))) bad('selfStatus is a statuses.js id on a self row');
-    if (r.patch !== undefined && !(AREA_TARGETS.includes(r.target) && landsBlow(r) && STATUSES[r.patch] && STATUSES[r.patch].ground)) bad('patch is a ground status on a shape that lands blows');
-    if (r.fx !== undefined && !(heals(r) && Object.keys(r.fx).every((k) => ['hotAll', 'hotMs', 'cleanse'].includes(k)))) bad('fx is a heal row\'s hotAll, hotMs and cleanse');
-    if (!Number.isInteger(r.cdMs) || r.cdMs <= 0 || r.cdMs % step) bad('cdMs is not a whole number of sub-steps');
-    for (const k of ['mana', 'ammo', 'magicXpMult']) if (!Number.isInteger(r[k]) || r[k] < 0) bad(k + ' must be an integer >= 0');
-    for (const d of r.disciplines) { if (!(d in per)) bad('unknown discipline ' + d); else if (!r.universal) per[d]++; }
-    /* A universal row is every discipline's, on a skill it names (the self-heal: Magic). */
-    if (r.universal && (DISCIPLINE_IDS.some((d) => !r.disciplines.includes(d)) || !Object.values(DISCIPLINE_SKILL).includes(r.skill))) bad('a universal row lists every discipline and names its skill');
-    /* A row's OWN skill is a combat skill a discipline levels on, and it differs from its discipline's (else it says nothing). */
-    if (!r.universal && r.skill !== undefined && (!Object.values(DISCIPLINE_SKILL).includes(r.skill) || r.disciplines.some((d) => DISCIPLINE_SKILL[d] === r.skill))) bad('its own skill must be another combat skill than its discipline\'s');
-    /* A weakness share is a striking row's with an element: whole permille 0..1000 of the bonus. */
-    if (r.weakPm !== undefined && (!Number.isInteger(r.weakPm) || r.weakPm < 0 || r.weakPm > 1000 || !r.element || !DAMAGING.includes(r.target))) bad('weakPm is a whole permille 0..1000 on a damaging row with an element');
-    if (new Set(r.disciplines).size !== r.disciplines.length) bad('a discipline is listed twice');
-    /* THE SPELL RULE (the header): a cast's number is a share of its caster's blow (hitPm, healPm, shieldPm) or Mend's of its max HP
-       (healHpPm), never a fixed number: the retired fields would land the same at Level 10 and Level 400. */
-    for (const k of ['dmg', 'heal', 'shield', 'lvPm']) if (r[k] !== undefined) bad(k + ' is retired by the spell rule: a cast is a share of its caster\'s blow (' + NUMBER_FIELDS.join(', ') + ')');
-    const nums = NUMBER_FIELDS.filter((k) => r[k] !== undefined);
-    if (nums.length > 1) bad('a cast lands one number: ' + nums.join(' and '));
-    /* A damaging target lands a share of the hero's own largest blow (hitPm). A SHAPE or ONE TARGET may land only its status instead
-       (Frost Slam, Parry: no blow, no kill); a row with neither numbers nor a status does nothing. */
-    if (DAMAGING.includes(r.target) && r.hitPm === undefined && (AREA_TARGETS.includes(r.target) || !r.status)) {
-      bad(AREA_TARGETS.includes(r.target) ? 'a shape with no hitPm' : 'a damaging target with no hitPm and no status');
-    }
-    /* THE ANSWERS TO A WIND-UP (the header): on a row that reaches monsters; a push is whole sub-steps, at most pushMaxMs */
-    if (r.interrupts !== undefined && !(r.interrupts === true && DAMAGING.includes(r.target))) bad('interrupts is true on a row that reaches monsters, or absent');
-    if (r.pushMs !== undefined && !(Number.isInteger(r.pushMs) && r.pushMs > 0 && r.pushMs % step === 0 && r.pushMs <= ABILITY_RULES.pushMaxMs && DAMAGING.includes(r.target))) {
-      bad('pushMs is whole sub-steps 1..' + ABILITY_RULES.pushMaxMs + ' ms on a row that reaches monsters');
-    }
-    /* A row that lands no blow has no element to land it as (its words would name one that never strikes). */
-    if (DAMAGING.includes(r.target) && !landsBlow(r) && 'element' in r) bad('an element on a row that lands no blow');
-    if (r.hitPm !== undefined && (!DAMAGING.includes(r.target) || !Number.isInteger(r.hitPm) || r.hitPm < 100 || r.hitPm > 4000)) bad('hitPm is a damaging row\'s whole share of the blow, 100..4000');
-    for (const k of ['healPm', 'shieldPm']) if (r[k] !== undefined && !(Number.isInteger(r[k]) && r[k] >= 100 && r[k] <= 20000)) bad(k + ' is a whole share of the blow, 100..20000');
-    if (r.healHpPm !== undefined && !(Number.isInteger(r.healHpPm) && r.healHpPm >= 1 && r.healHpPm <= 1000 && r.target === 'self')) bad('healHpPm is a self-heal\'s whole share of its own max HP, 1..1000');
-    /* THE BEGINNER'S FLOOR (`base`, the header's first hours): a hit's [lo, hi] beside its hitPm, a heal's or a shell's whole number
-       beside its share of the blow; never beside Mend's share of max HP (Tyler 32-4: 11% at every Level) and never alone. */
-    if (r.base !== undefined) {
-      const pair = Array.isArray(r.base) && r.base.length === 2 && r.base.every(Number.isInteger) && r.base[0] > 0 && r.base[0] <= r.base[1];
-      if (landsBlow(r) ? !pair : !((Number.isInteger(r.healPm) || shells(r)) && Number.isInteger(r.base) && r.base > 0)) bad('base is a hit\'s [lo, hi] or a heal\'s or shell\'s whole number beside its share of the blow');
-    }
-    /* The shape an area row strikes, in the one geometry's bounds (shapes.js: a line at most 4 long, a ring at most 2 out). */
-    const spec = areaSpec(r);
-    if (spec && shapeProblem(spec)) bad(shapeProblem(spec));
-    if (r.len !== undefined && r.target !== 'line') bad('only a line has a len');
-    if (r.r !== undefined && r.target !== 'ring') bad('only a ring has an r');
-    if (r.unlock !== undefined && !(Number.isInteger(r.unlock) && r.unlock >= 2 && r.unlock <= 99)) bad('unlock is a level 2..99 in the row\'s skill');
-    /* A strike's preferred marks: monster roles, each once, on a one-target row (an area picks its aim by count) */
-    if (r.prefers !== undefined && !(r.target === 'enemy' && Array.isArray(r.prefers) && r.prefers.length >= 1 && new Set(r.prefers).size === r.prefers.length
-      && r.prefers.every((id) => Object.prototype.hasOwnProperty.call(MONSTER_ROLES, id)))) bad('prefers is a list of monster roles, each once, on a one-target strike');
-    /* A row's own starting rule: at most three plain conditions (conditions.js slotProblem judges each against the registry:
-       tests/hunt-core/abilities.mjs rows-validate). */
-    if (r.trigger !== undefined && !(Array.isArray(r.trigger) && r.trigger.length >= 1 && r.trigger.length <= 3
-      && r.trigger.every((c) => c && typeof c === 'object' && typeof c.metric === 'string' && typeof c.op === 'string'))) bad('trigger is one to three { metric, op, value, subject? } conditions');
-    /* A friendly target heals or shields (an ally one: the friend shield), never both (one number field, above). */
-    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r)) bad('a friendly target with no heal and no shield');
-    /* A PARTY row heals or shields every living hero within its radius (the tiles round the caster), never both. */
-    if (r.target === 'party' && !heals(r) && !shells(r)) bad('a party row with neither heal nor shield');
-    /* A heal or a shell lands on a friend, never on a monster. */
-    if ((heals(r) || shells(r)) && !['ally', 'self', 'party'].includes(r.target)) bad('a heal or a shell on a target that is no friend');
-    if (r.target === 'party' && !(Number.isInteger(r.radius) && r.radius >= 1)) bad('a party row reaches a whole radius of 1 or more tiles');
-    /* One vocabulary (elements.js): a name outside it would match no monster's element profile. */
-    if ('element' in r && !isElement(r.element)) bad('unknown element ' + r.element);
-    /* No ability may name a missing item (spec §1.2): an active rune is a carried supply line of a rune family. */
-    if (r.rune && r.active && !(SUPPLIES[r.rune] && SUPPLIES[r.rune].kind === 'ammo' && isRune(ITEMS[r.rune]))) bad('rune ' + r.rune + ' is not a carried rune line');
-    /* The family's version-I rune: the one its store row partners (a cast spends any tier of the family). */
-    if (r.rune && r.active && runeTierOf(ITEMS[r.rune]) !== 1) bad('rune ' + r.rune + ' is not its family\'s Chalked rune');
-    /* A CAST'S RETURNS (the Necrotic and Storm spells): a leech is a whole permille of a blow it lands, mana back a whole number a
-       hit or a kill, each only on a row that lands blows (a status-only shape, a heal or a shield has none to return from). */
-    if (r.leechPm !== undefined && !(Number.isInteger(r.leechPm) && r.leechPm > 0 && r.leechPm <= 1000 && DAMAGING.includes(r.target) && landsBlow(r))) bad('leechPm is a whole permille 1..1000 on a row that lands blows');
-    for (const k of ['manaPerHit', 'manaPerKill']) if (r[k] !== undefined && !(Number.isInteger(r[k]) && r[k] > 0 && DAMAGING.includes(r.target) && landsBlow(r))) bad(k + ' is a whole number of mana >= 1 on a row that lands blows');
-    if (r.alone !== undefined) bad('alone is retired: a strike that does more alone carries aloneHitPm');
-    /* (never on a party-only row: it is never alone when it casts) */
-    if (r.aloneHitPm !== undefined && !(Number.isInteger(r.aloneHitPm) && r.aloneHitPm > 1000 && r.aloneHitPm <= 4000 && landsBlow(r) && !r.universal && r.party === undefined)) {
-      bad('aloneHitPm is a whole permille 1001..4000 on a non-universal, non-party row that lands blows');
-    }
-    /* Party-only is never on a row everyone holds. A list names the hunt roles it binds, each once (hunt-roles.js validate holds each to
-       a role one of the row's disciplines plays). */
-    const partyList = Array.isArray(r.party) && r.party.length >= 1 && r.party.every((x) => typeof x === 'string' && /^[a-z_]{1,32}$/.test(x)) && new Set(r.party).size === r.party.length;
-    if (r.party !== undefined && ((r.party !== true && !partyList) || r.universal)) bad('party is true or a list of hunt roles on a non-universal row, or absent');
-    /* AN AURA MOVE (lane/e2-e3-statuses, E3): names its auras.js row, lands nothing itself and costs nothing (it is never cast) */
-    if (r.target === 'aura' && !(typeof r.aura === 'string' && Object.prototype.hasOwnProperty.call(AURAS, r.aura))) bad('an aura move names its auras.js row (aura)');
-    if (r.aura !== undefined && r.target !== 'aura') bad('only an aura move names an aura');
-    if (r.target === 'aura' && (NUMBER_FIELDS.some((k) => r[k] !== undefined) || r.status || r.rune || r.mana !== 0 || r.ammo)) bad('an aura move lands nothing and costs nothing');
-    /* HEALING PAST FULL KEPT AS A SHIELD (High Tide; src/core/hunt/shields.js overflowShield): a heal row's whole permille of its overflow */
-    if (r.overShieldPm !== undefined && !(Number.isInteger(r.overShieldPm) && r.overShieldPm >= 1 && r.overShieldPm <= 1000 && heals(r))) bad('overShieldPm is a heal row\'s whole permille 1..1000 of its overflow');
-    /* WHAT A ROW STANDS IN FOR (`replaces`, change 3): other rows of its lane, each held by every discipline it names, none replacing
-       anything itself (a clock is a row's own cooldown, never a chain of them). */
-    if (r.replaces !== undefined) {
-      const ok = Array.isArray(r.replaces) && r.replaces.length >= 1 && new Set(r.replaces).size === r.replaces.length;
-      if (!ok || r.universal) bad('replaces is a list of other rows, each once, on a non-universal row');
-      else for (const id of r.replaces) {
-        const o = rows[id];
-        if (!o || id === r.id) bad('replaces ' + id + ': not another row');
-        else if (o.lane !== r.lane) bad('replaces ' + id + ': another lane');
-        else if (o.replaces !== undefined) bad('replaces ' + id + ', which replaces another itself');
-        else if (r.disciplines.some((d) => !o.disciplines.includes(d))) bad('replaces ' + id + ', which a discipline it names does not hold');
-      }
-    }
-    if (!r.universal && new Set(r.disciplines.map((d) => DISCIPLINE_SKILL[d])).size !== 1) bad('its disciplines level on different skills');
-    if (r.versions !== undefined) {
-      const vs = r.versions;
-      if (!r.rune) bad('only a rune spell has versions');
-      if (!Array.isArray(vs) || !vs.length || vs.length > RUNE_TIERS.length) bad('versions must list 1..' + RUNE_TIERS.length);
-      else vs.forEach((mana, i) => {
-        if (!Number.isInteger(mana) || mana < (i ? vs[i - 1] : 0)) bad('version ' + (i + 1) + ' must cost at least version ' + i + "'s (whole mana)");
-      });
-      if (Array.isArray(vs) && vs[0] !== r.mana) bad("version I's mana is the row's mana");
-    }
-  }
-  /* Every discipline a weapon can play holds at least one ability of its own (no fixed count: a discipline grows
-     by data rows). */
-  for (const [d, n] of Object.entries(per)) if (n < 1) out.push(d + ' has no ability of its own');
-  /* NO TWO WEAPON TYPES SHARE A MOVE (owner 2026-12-23), and each has its Counter (the Wand's one a element) */
-  if (rows === ABILITIES) {
-    for (const r of Object.values(rows)) if (r.disciplines.filter((d) => !HIDDEN_LINES.includes(d)).length > 1 && !r.universal) out.push(r.id + ': two weapon types share it');
-    for (const d of DISCIPLINE_IDS) if (!HIDDEN_LINES.includes(/** @type {any} */ (d)) && countersOf(d).length !== (d === 'destruction' ? 2 : 1)) out.push(d + ': its Counters are ' + countersOf(d).join(', '));
-  }
-  return out;
 }

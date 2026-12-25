@@ -34,7 +34,10 @@ export const BASIC_SETUPS = Object.freeze({
   club: setup('melee_dps', 'dig_in'),
   ranged: setup('ranger', 'bind_wounds'),
   crossbow: setup('ranger', 'take_cover'),
+  javelin: setup('skirmisher', 'hunters_resolve'),
   destruction: setup('mage', null),
+  scythe: setup('melee_dps', 'gather_in'),
+  grimoire: setup('mage', 'blood_ledger'),
   restoration: setup('healer', null),
 });
 

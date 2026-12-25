@@ -74,6 +74,7 @@ const { workBlockOf, timeRuleOf, timeOfferOf } = await mod('src/session/time-sec
 const { setTimeRule, answerTimeOffer } = await mod('src/session/time-intents.js');
 const { workDayOf } = await mod('src/session/trade-sections.js');
 const TB = await mod('src/data/time-blocks.js');
+const TBC = await mod('src/data/checks/time-blocks.js');
 const { wage, blockPrice } = await mod('src/core/wage.js');
 const { one, q } = H;
 const idem = () => crypto.randomUUID();
@@ -204,7 +205,7 @@ async function huntSettle(db, M, door, toMs) {
 const ARMS = {
   'WB-DATA': async (db) => {
     const p = [];
-    if (TB.validate().length) p.push('src/data/time-blocks.js is refused: ' + TB.validate().join('; '));
+    if (TBC.validate().length) p.push('src/data/time-blocks.js is refused: ' + TBC.validate().join('; '));
     const rows = await q(db, 'select kind, block_min, per_day, growth_num, growth_den, price_hour_pm, earns_pm, lead_min from public.hr_time_blocks order by kind');
     const want = Object.keys(TB.TIME_BLOCKS).sort().map((k) => { const R = TB.TIME_BLOCKS[k]; return { kind: k, block_min: R.blockMin, per_day: R.perDay,
       growth_num: R.growthNum, growth_den: R.growthDen, price_hour_pm: R.priceHourPm, earns_pm: TB.EARNS_PM[k], lead_min: TB.STANDING.leadMin[k] }; });

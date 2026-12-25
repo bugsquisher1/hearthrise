@@ -92,7 +92,7 @@ const SHARED = {
     plots: [{ i: 0, crop: 'turnip', ready: false, ready_in_s: 600, waterable: false, regrows_left: null, by: 1, by_name: 'Bren', extra: false },
       { i: 3, crop: 'turnip', ready: true, ready_in_s: 0, waterable: false, regrows_left: null, by: 0, by_name: 'Alda', extra: true }] },
 };
-const EXTRA_HARVEST = { ok: true, plot: 3, crop: 'turnip', produce: 'turnip', qty: 2, xp: 672, regrew: false, withered: false, extra: true, planted_by: 0 };
+const EXTRA_HARVEST = { ok: true, plot: 3, crop: 'turnip', produce: 'turnip', qty: 2, xp: 672, regrew: false, withered: false, extra: true, planted_by: 0, stored: { turnip: 2 } };
 const HARVEST = { ok: true, plot: 1, crop: 'turnip', produce: 'turnip', qty: 3, xp: 1008, regrew: false, withered: false,
   replant: { ok: true, bought: 0, plot: 1, crop: 'turnip' } };
 /* Report #66: tomatoes REGROW. Room for 3: plot 0 growing (the server says 4 more regrows), plot 1
@@ -142,7 +142,7 @@ const TEND = {
     seeds: [{ seed: 'turnip_seed', crop: 'turnip', use: 1, bag: 0, storage: 0, buy: 1, price: 5, gold: 5 }], gold: 5,
     choices: [{ crop: 'turnip', plant: 2, water: 3, bag: 0, storage: 0, buy: 2, gold: 10, price: 5, empty: [], why: null }] },
 };
-const TENDED = { ok: true, crop: null, harvested: [{ i: 0, crop: 'turnip', produce: 'turnip', qty: 3, xp: 1008, regrew: false, withered: false, extra: false }],
+const TENDED = { ok: true, crop: null, harvested: [{ i: 0, crop: 'turnip', produce: 'turnip', qty: 3, xp: 1008, regrew: false, withered: false, extra: false, stored: { turnip: 3 } }],
   planted: [{ i: 0, crop: 'turnip' }], watered: [0, 1], bought: [{ seed: 'turnip_seed', qty: 1, gold: 5 }], gold: 5, xp: 1260,
   empty: [{ i: 2, crop: null, why: 'unplanted' }], failed: [] };
 const RPCS = ['hr_farm_plant', 'hr_farm_water', 'hr_farm_harvest', 'hr_farm_harvest_replant', 'hr_farm_harvest_clear', 'hr_farm_upgrade_plot', 'hr_farm_tend'];
@@ -260,7 +260,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const hv = sent(s, 'hr_farm_harvest_replant');
         if (hv.length !== 1 || hv[0].body.p_plot_idx !== 1 || sent(s, 'hr_farm_harvest').length) fails.push('FW-3 Harvest sent ' + JSON.stringify(s.calls.filter((c) => /harvest/.test(c.name))));
         const line = await txt(page, W + '.hh-intent-msg');
-        if (!/Harvested 3 Turnips/.test(line || '') || !/Replanted/.test(line || '')) fails.push('FW-3 the line reads ' + JSON.stringify(line));
+        if (!/Harvested 3 Turnips/.test(line || '') || !/Replanted/.test(line || '') || /Storage/.test(line || '')) fails.push('FW-3 the line reads ' + JSON.stringify(line));
         // FW-4
         await press(page, W + '.hw-plot[data-plot="0"] [data-hs-act="water"]', 'FW-4');
         await idle(page);
@@ -308,7 +308,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const hv = s.calls.filter((c) => /harvest/.test(c.name));
         if (hv.length !== 1 || hv[0].name !== 'hr_farm_harvest' || hv[0].body.p_plot_idx !== 3 || hv[0].body.p_slot !== 0) fails.push('FW-7 the extra plot\'s Harvest sent ' + JSON.stringify(hv));
         const line = await txt(page, W + '.hh-intent-msg');
-        if (!/Harvested 2 Turnips/.test(line || '') || !/Extra plot gone\.$/.test(line || '')) fails.push('FW-7 the line reads ' + JSON.stringify(line));
+        if (!/Harvested 2 Turnips/.test(line || '') || !/Sent to Storage\. Extra plot gone\.$/.test(line || '')) fails.push('FW-7 the line reads ' + JSON.stringify(line));
       }
       await ctx.close();
     }
@@ -440,7 +440,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           if (t1.length !== 1 || t1[0].body.p_slot !== 0 || t1[0].body.p_crop !== null || t1[0].body.p_gold !== 5 || typeof t1[0].body.p_idem !== 'string')
             fails.push('FW-11 the press sent ' + JSON.stringify(t1.map((c) => c.body)));
           const line = await txt(page, W + '.hh-intent-msg');
-          if (line !== 'Harvested 3 Turnips. Planted 1 plot. Watered 2 plots. +1,260 Farming XP. Bought 1 Turnip Seed for 5 gp.') fails.push('FW-11 the line reads ' + JSON.stringify(line));
+          if (line !== 'Harvested 3 Turnips. Sent to Storage: 3 Turnips. Planted 1 plot. Watered 2 plots. +1,260 Farming XP. Bought 1 Turnip Seed for 5 gp.') fails.push('FW-11 the line reads ' + JSON.stringify(line));
         }
         /* Plant with: Turnip in every plot it plants, the server's compact bill for it, then one press carrying that crop and that gold */
         await page.selectOption(W + '[data-hs-act="tendcrop"]', 'turnip');
@@ -578,7 +578,7 @@ const MUTANTS = [
   ['the link opens the Shop without asking for the row (11-08)', 'src/shell/shell.js', '    seekRow(wm, id, body);', '    void seekRow;'],
   /* Two layers keep Enter on the link: goto.js ownsKey in the shell, and the window manager's pressesControl (a focused button, audit
      2026-11-13). The link is a button, so either alone holds it: the mutant takes both (its fifth element: further [file, from, to]). */
-  ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => wm.handleKey(e)))', 'if (focus.key(e, () => wm.handleKey(e)))',
+  ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e,', 'if (focus.key(e,',
     [['src/shell/key-map.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
   ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */

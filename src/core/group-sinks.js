@@ -15,11 +15,11 @@ function grown(hoursPm, gold, num, den, n) {
   return Number((top + bot - 1n) / bot);
 }
 
-/** The gold the next reroll costs a piece of `itemLevel` whose Trait holds `rank`, rerolled `times` before; null for a rank with no price. */
-export function rerollFee({ itemLevel, rank, times }, row = REROLL) {
-  const hours = row.rankHoursPm[rank - 1];
-  if (!Number.isInteger(hours) || !(Number.isInteger(times) && times >= 0) || !Number.isInteger(itemLevel)) return null;
-  return grown(hours, wage(wageStep(itemLevel)), row.growthNum, row.growthDen, Math.min(times, row.growthMax));
+/** The gold one reroll of a Trait of `rank` costs on a piece of `itemLevel`, the same every time; null for a rank or a Level with no price. */
+export function rerollFee({ itemLevel, rank }, row = REROLL) {
+  if (!Number.isInteger(itemLevel) || !Number.isInteger(rank)) return null;
+  const band = row.prices.filter((p) => p.from <= itemLevel).pop();
+  return band && Number.isInteger(band.gold[rank - 1]) ? band.gold[rank - 1] : null;
 }
 
 /** The gold share `n` (1 for the first) of a guide costs a party whose highest hero is `level`; null past the last share. */

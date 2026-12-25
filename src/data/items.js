@@ -222,9 +222,12 @@ export const ITEMS={
   practice_hatchets:{n:'Practice Hatchets',icon:'🪓',v:1,type:'weapon',slot:'weapon',weaponType:'axe',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_club:{n:'Practice Club',icon:'🏏',v:1,type:'weapon',slot:'weapon',weaponType:'hammer',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_bow:{n:'Practice Bow',icon:'🏹',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
-  practice_crossbow:{n:'Practice Crossbow',icon:'🏹',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_crossbow:{n:'Practice Crossbow',icon:'🏹',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',discipline:'crossbow',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_javelin:{n:'Practice Javelin',icon:'🔱',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',discipline:'javelin',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_wand:{n:'Practice Wand',icon:'🪄',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_spellbook:{n:'Practice Spellbook',icon:'📕',v:1,type:'offhand',slot:'shield',offhand:'spellbook',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_scythe:{n:'Practice Scythe',icon:'⛓️',v:1,type:'weapon',slot:'weapon',weaponType:'axe',discipline:'scythe',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_grimoire:{n:'Practice Grimoire',icon:'📓',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'grimoire',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_staff:{n:'Practice Staff',icon:'🔮',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   /* Klappa's Klub (Tyler 2026-11-03, the tribute to Andy; style-gear.js holds the reforge): the club hero's rung between the Practice Club and the
      Iron Warhammer: the formula's club at its own Level 5, between the two (tests/style-gear.mjs SG-7; it was the Iron Warhammer's damage with

@@ -61,8 +61,8 @@ export const PIN_LEVELS = Object.freeze([1, 10, 20, 50, 60, 63, 70, 200, 300, 40
 async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
-  const [blocks, wageData, danger, core] = await Promise.all([imp('src/data/time-blocks.js'), imp('src/data/wage.js'), imp('src/data/danger.js'), imp('src/core/wage.js')]);
-  return { TIME_BLOCKS: blocks.TIME_BLOCKS, EARNS_PM: blocks.EARNS_PM, STANDING: blocks.STANDING, validate: blocks.validate, WAGE: wageData.WAGE,
+  const [blocks, checks, wageData, danger, core] = await Promise.all([imp('src/data/time-blocks.js'), imp('src/data/checks/time-blocks.js'), imp('src/data/wage.js'), imp('src/data/danger.js'), imp('src/core/wage.js')]);
+  return { TIME_BLOCKS: blocks.TIME_BLOCKS, EARNS_PM: blocks.EARNS_PM, STANDING: blocks.STANDING, validate: checks.validate, WAGE: wageData.WAGE,
     stepMax: danger.DANGER.stepMax, wage: core.wage, blockPriceOf: core.blockPriceOf };
 }
 

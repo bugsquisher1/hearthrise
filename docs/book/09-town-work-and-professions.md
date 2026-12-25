@@ -214,7 +214,7 @@ Some food can burn. A Kitchen room cuts the chance.
 - **Planks:** Normal (1), Oak (15), Willow (30), Maple (45), Yew (60), Runewood (75), Duskwood (88).
 - **Timber Beam** (25).
 - **Arrows, 50 at a time:** Bronze (5), Iron Bolts and Barbed (18), Iron (20), Steel (33), Mithril (48), Rune (63), Emberhead (78), Dawnpoint (91).
-- **Cloaks:** Graypelt and Houndskin (1), Warband Bulwark (30).
+- **Cloaks:** Graypelt and Houndskin (1), Warband Cloak (30).
 - **Other:** Set Keystone (60), packing Tempering Salts (45, 60, 75).
 
 **[New in 0.3]:** arrows and bolts and **ward charms** move to Woodcrafting.

@@ -40,9 +40,11 @@ import { landHit } from './damage.js';
 import { stepsOn, healAmount, chainHeal } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { healIn } from './heal-cut.js';
-import { isHero, isEnemy } from './sides.js';
+import { isHero, isEnemy, isMonster } from './sides.js';
+import { isBossRow } from '../../data/bosses.js';
+import { MONSTERS } from '../../data/monsters.js';
 import { cheb } from './grid.js';
-import { isMove } from '../../data/abilities.js';
+import { ABILITIES, isMove } from '../../data/abilities.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -68,7 +70,7 @@ export function stackScale(row, source, unit) {
   if (!Number.isInteger(tier) || tier < 1 || tier > row.tierPermille.length) {
     throw new Error('status: rune tier ' + tier + ' is outside 1..' + row.tierPermille.length + ' for ' + row.id);
   }
-  if (!ticks(row)) return row.tierPermille[tier - 1];
+  if (!ticks(row) && !row.thorns) return row.tierPermille[tier - 1];
   return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));
 }
 
@@ -86,6 +88,7 @@ const countOf = (unit, id) => stacksOf(unit).filter((st) => st.s === id).length;
 function strength(row, scale) {
   let n = 0;
   if (ticks(row)) n += tickAmount(row.tick[0] + row.tick[1], scale);
+  if (row.thorns) n += tickAmount(1, scale);
   for (const k of ['takenPm', 'dealtPm', 'armorPm']) if (Number.isInteger(row[k])) n += Math.abs(row[k]);
   if (row.slowPm) n += slowAt(row, scale);
   if (row.healCutPm) n += Math.floor(((row.healCutPm.hero + row.healCutPm.monster) * scale) / 1000);
@@ -105,23 +108,55 @@ export function spendOnce(unit, sc, side = 'dealtPm') {
   const list = stacksOf(unit);
   const spent = (s) => rowOf(s).once === true && rowOf(s)[side] !== undefined;
   if (!list.length || !list.some(spent)) return;
-  unit.statuses = list.filter((s) => !spent(s));
-  for (const id of new Set(list.filter(spent).map((s) => s.s))) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: id }));
+  /* (a guard held for several blows, `each`: this blow spends its oldest stack alone) */
+  const kept = new Set();
+  unit.statuses = list.filter((s) => { if (!spent(s)) return true; if (!rowOf(s).each || kept.has(s.s)) return !!rowOf(s).each; kept.add(s.s); return false; });
+  for (const id of new Set(list.filter(spent).map((s) => s.s))) if (!countOf(unit, id)) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: id }));
 }
 
 /**
- * A NEXT CAST RAISED (statuses.js `castPm` / `castOf`, Kindled): `unit`'s strongest live stack whose row names `move` is spent now, and
- * its castPm answered (0 with none: a cast of any other move, or a unit that carries none, spends nothing). abilities.js fire reads it.
+ * A WOUND THAT DEEPENS (statuses.js `deepens`, Butcher's Cut): a blow of the hero that laid it, on the monster that carries it, lays one more
+ * stack beside those there, ending when they end, up to maxStacks. damage.js landHit calls it after a hero's blow. Draws nothing.
  */
+export function deepen(unit, src, sc) {
+  const st = stacksOf(unit).find((s) => s.left > 0 && s.src === src && rowOf(s).deepens === true);
+  if (!st || unit.alive !== true || countOf(unit, st.s) >= rowOf(st).maxStacks) return;
+  another(unit, st, sc);
+}
+
+/* One more stack beside `st`, ending when it ends */
+function another(unit, st, sc) {
+  unit.statuses = [...stacksOf(unit), { ...st }];
+  sc.emit(makeEvent('status_on', sc.atMs, { t: unit.id, status: st.s, stacks: countOf(unit, st.s) }));
+}
+
+/** A BLOW KEPT (statuses.js `gathers`, Grudge): a blow that lands on hero `unit` lays one more stack, up to maxStacks. damage.js landHit. Draws nothing. */
+export function gather(unit, sc) {
+  const st = stacksOf(unit).find((s) => s.left > 0 && rowOf(s).gathers === true);
+  if (st && unit.alive === true && countOf(unit, st.s) < rowOf(st).maxStacks) another(unit, st, sc);
+}
+
+/** WHAT A BLOW ON `unit` LANDS BACK (statuses.js `thorns`, Bristle and Thorn Ward), one entry a status that stands: { by (the caster's unit id), amount
+    (the mean of its hit, a share of the caster's blow), type, id }. damage.js landHit lands each. Draws nothing. */
+export function thornsOf(unit) {
+  return stacksOf(unit).filter((s) => s.left > 0 && rowOf(s).thorns === true).map((s) => ({ by: s.src, amount: s.scale / 1000, type: rowOf(s).damageType, id: s.s }));
+}
+
+/**
+ * A NEXT CAST RAISED (statuses.js `castPm` / `castOf`, Kindled; `castElement`, Stoked): `unit`'s strongest live stack whose row names `move` is spent now, and
+ * its castPm answered (0 with none: a cast of any other move, or a unit that carries none, spends nothing). One that gathers (Grudge) is spent whole,
+ * its castPm a stack. abilities.js fire reads it.
+ */
+const raises = (r, move) => (r.castOf ? r.castOf.some((m) => isMove(move, m)) : !!ABILITIES[move] && !!ABILITIES[move].rune && ABILITIES[move].element === r.castElement);
 export function spendCastPm(unit, move, sc) {
   const list = stacksOf(unit);
   let st = null;
-  for (const s of list) { const r = rowOf(s); if (s.left > 0 && r.castPm > 0 && r.castOf.some((m) => isMove(move, m)) && (!st || r.castPm > rowOf(st).castPm)) st = s; }
+  for (const s of list) { const r = rowOf(s); if (s.left > 0 && r.castPm > 0 && raises(r, move) && (!st || r.castPm > rowOf(st).castPm)) st = s; }
   if (!st) return 0;
-  const spent = st;
-  unit.statuses = list.filter((s) => s !== spent);
+  const spent = st, all = rowOf(spent).gathers === true, n = all ? countOf(unit, spent.s) : 1;
+  unit.statuses = list.filter((s) => s !== spent && !(all && s.s === spent.s));
   if (!countOf(unit, spent.s)) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: spent.s }));
-  return rowOf(spent).castPm;
+  return rowOf(spent).castPm * n;
 }
 
 /**
@@ -144,12 +179,15 @@ export function spendFlag(unit, flag, sc) {
  */
 export function applyStatus(inst, unit, row, source, sc) {
   if (!unit || unit.alive !== true) return null;
+  /* (a boss is never stunned) */
+  if (row && row.stuns && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
   const bad = validateStatus(row);
   if (bad.length) throw new Error('applyStatus: ' + bad.join('; '));
   if (statusRow(row.id) !== row) throw new Error('applyStatus: ' + row.id + ' is not the statuses.js row');
   const at = row.ground ? source && source.at : null;
   if (row.ground && !(Array.isArray(at) && at.length === 2 && at.every(Number.isSafeInteger))) throw new Error('applyStatus: a ground status needs its tile (source.at)');
-  const scale = stackScale(row, source, unit);
+  /* (a stack copied from another unit keeps the strength it has there: `scale`, copyAfflictions) */
+  const scale = source && Number.isInteger(source.scale) ? source.scale : stackScale(row, source, unit);
   const mine = sameStack(row);
   let list = stacksOf(unit).slice();
   const src = source && Number.isSafeInteger(source.u) ? source.u : null;
@@ -230,6 +268,18 @@ export function layStack(inst, sc, unit, row, by, amt, ms, once) {
   return st;
 }
 
+/** TURN THE PAGE (abilities.js `spreads`): every Affliction unit `src` holds on `from` lands on each of `units` too, at its own strength there (a
+    Talent's share with it), its time starting again. Draws nothing. */
+export function copyAfflictions(inst, from, units, src, sc, pm) {
+  const list = stacksOf(from).filter((s) => s.left > 0 && s.src === src && rowOf(s).affliction === true);
+  for (const m of units) for (const s of list) {
+    applyStatus(inst, m, rowOf(s), { u: src, scale: s.scale }, sc);
+    /* (`pm`, a Talent's: a copy lands at least that strong, never stronger again when it is copied on) */
+    const pw = Math.max(Number.isInteger(s.pw) ? s.pw : 1000, pm || 0);
+    if (pw !== 1000) tuneStacks(m, s.s, src, pw);
+  }
+}
+
 /** A LONGER STATUS (a modded row's statusMs, talent-rows.js moddedRow): the stack of status `id` source `src` just laid on `m` (its time
     still the row's whole duration) runs `ms` longer. Its `left` is persisted with the world, so a viewed and a closed hunt run it out alike. */
 export function stretchStatus(m, id, src, ms) {
@@ -275,7 +325,7 @@ function tickOne(inst, sc, unit, row, st, units) {
     /* A PATCH THAT LAYS A STATUS (frozen ground): every enemy of its holder in it takes `lays` from the holder, in id order, no draw */
     const laid = statusRow(row.lays);
     for (const m of units) if (inPatch(unit, m, st, row.ground.r)) applyStatus(inst, m, laid, { u: unit.id, maxHit: 1, runeTier: 1 }, sc);
-    return;
+    if (!row.damageType) return;   // (caltrops cut as well: the damage below)
   }
   if (row.ground) {
     if (!piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount, element: row.damageType, x: st.at[0], y: st.at[1] }));
@@ -289,7 +339,7 @@ function tickOne(inst, sc, unit, row, st, units) {
   }
   const source = st.src === null ? null : (units.find((u) => u.id === st.src) || null);
   if (!piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount, element: row.damageType }));
-  const hit = landHit(inst, sc, source, unit, amount, row.damageType, { id: st.s, dot: true });
+  const hit = landHit(inst, sc, source, unit, amount, row.damageType, { id: st.s, dot: true, ...(row.pierces ? { pierces: true } : {}) });
   if (piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: hit.dmg || 0, element: row.damageType }));
 }
 

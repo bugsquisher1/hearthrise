@@ -17,7 +17,7 @@ const V = sourceQuery(ROOT);
 async function loadAll(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
-  M.statuses = await imp('src/data/statuses.js');
+  M.statuses = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   M.huntxp = await imp('src/data/hunt-xp.js');
   M.xpcurve = await imp('src/core/xp.js');
   M.cm = await imp('src/data/core-model.js');

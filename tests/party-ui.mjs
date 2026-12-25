@@ -2453,7 +2453,7 @@ async function pureRules(M, base) {
     if (why('party_member_died', 'Bramwell', 'died') !== 'Your party returned to town. Bramwell died.') return 'a death reads ' + why('party_member_died', 'Bramwell', 'died');
     if (why('party_member_left', 'Bramwell', 'no_such_reason') !== 'Your party returned to town. Bramwell left the hunt.') return 'an unknown reason reads ' + why('party_member_left', 'Bramwell', 'no_such_reason');
     /* a full bag brings the party home only from a boss room (lane/bag-full-party, ENDS_ALONE), and says so, never "left the hunt" */
-    if (why('party_member_left', 'Bramwell', 'bag_full') !== 'Your party returned to town. Bramwell’s bag is full.') return 'a full bag reads ' + why('party_member_left', 'Bramwell', 'bag_full');
+    if (why('party_member_left', 'Bramwell', 'bag_full') !== 'Your party returned to town. Bramwell’s bag and Storage are full.') return 'a full bag reads ' + why('party_member_left', 'Bramwell', 'bag_full');
     /* ONE END, ONE LINE (party-end-lines.js onCard): an own hero home with a full bag or a death while the one on screen hunts on under
        All come home is no "soon": the one on screen is not coming home with it, so its line is a toast, not the System tab's alone */
     {
@@ -3638,7 +3638,7 @@ const PURE_MUTANTS = [
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
   ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')", "'. ' + say('{name} can die there.')"],
   /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
-  ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Your party returned to town. {member}’s bag is full.',\n", ''],
+  ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Your party returned to town. {member}’s bag and Storage are full.',\n", ''],
   ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', "ENDS_ALONE.includes(h.endReason) ? p.fallTogether === true && !runRulesOf(h.huntId) : p.leaveTogether === true", 'p.leaveTogether === true'],
   ['a knock-out in the Tower is said to bring the climb home (1913)', 'src/shell/party-end-lines.js', 'p.fallTogether === true && !runRulesOf(h.huntId)', 'p.fallTogether === true'],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
@@ -3668,7 +3668,7 @@ const PURE_MUTANTS = [
   ['a hero sent home by a leave raises a plain end line', 'src/shell/alerts.js', "  else if (h.ended && h.endReason === 'party_member_left') out.push(", '  else if (false) out.push('],
   ['the summary says the hunt ended (no member, no hero)', 'src/hunt-view/summary-model.js', "  if (typeof by === 'string' && by && (reason === 'party_member_left'", "  if (false && (reason === 'party_member_left'"],
   ['the summary forgets who sent the hero home', 'src/hunt-view/summary-model.js', "    by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,", '    by: null,'],
-  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return t('shell.nobody_went_in', { waits });", "  if (waits) return 'Not everyone in the party is ready.';"],
+  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return [t('shell.nobody_went_in', { waits })", "  if (waits) return ['Not everyone in the party is ready.'"],
 ];
 const PAGE_MUTANTS = [
   /* iron play-test P1-4: the Party window marks the hero on screen, never "(you)" after its name (UI-9, on the page) */
@@ -3698,10 +3698,10 @@ const PAGE_MUTANTS = [
   ['the button reads Enter Anyway over a seat it leaves in town (UI-AWAY)', 'src/shell/go-ask.js', 'ask && Array.isArray(ask.without) && ask.without.length ?', 'false ?'],
   ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
   ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],
-  ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? t('hunts.party_left'", "false ? t('hunts.party_left'"],
+  ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? [t('hunts.party_left'", "false ? [t('hunts.party_left'"],
   ['the second press still sends one hero alone (UI-BRING)', 'src/shell/windows/hunts.js', 'if (ask && ask.bring && !alone) {', 'if (false) {'],
   ['Enter alone is never offered (UI-BRING)', 'src/shell/windows/hunts.js', "'hidden', !(armed && ask.bring));", "'hidden', true);"],
-  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go);", 'false) return;'],
+  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go, repaint);", 'false) return;'],
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter Anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],

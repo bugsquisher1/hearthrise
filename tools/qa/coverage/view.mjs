@@ -94,7 +94,7 @@ export function sameFamily(set, id) {
   const it = ITEMS[id];
   const w = set.map((x) => ITEMS[x]).find((x) => x && x.slot === 'weapon');
   if (!it || it.slot !== 'weapon' || !w) return false;
-  return roleWeaponOf(it) === roleWeaponOf(w) && !!it.twoHanded === !!w.twoHanded;
+  return roleWeaponOf(it) === roleWeaponOf(w);
 }
 
 export { SUPPLIES };

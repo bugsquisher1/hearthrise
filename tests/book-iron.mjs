@@ -210,6 +210,9 @@ async function checks(overrides, shots, opts) {
         if (!up || wins !== 'wiki' || !ground || !said.includes(ground)) fails.push('BK-13 a click on Depth opened ' + JSON.stringify([wins, ground, said.slice(0, 120)]));
         await page.keyboard.press('Escape'); await page.waitForTimeout(400);
         if ((await open13()) !== '' || !(await page.$('.ht-bar.is-iron'))) fails.push('BK-13 Escape does not go back to the hunt: ' + (await open13()));
+        /* Risk beside it is changed on Hunts, so its press goes there (2026-12-24: it answered none) */
+        await page.click('.ht-fact.is-risk', { timeout: 4000 }).catch((e) => fails.push('BK-13 Risk: ' + e.message.split('\n')[0]));
+        if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'), null, 8000))) fails.push('BK-13 a click on Risk opened ' + JSON.stringify(await open13()));
       }
       await done('BK-13', at);
       await Promise.all([{ width: 955, height: 936 }, { width: 1024, height: 768 }].map(async (viewport) => {
@@ -462,6 +465,7 @@ const MUTANTS = [
   ['BK-1 the index stops at the first creature with a kill mark', 'src/shell/windows/book-iron/book.js', "box.querySelector('.bk-entry-row.is-on')", "box.querySelector('.is-on')"],
   ['BK-1 the Traits leave the right page blank', 'src/shell/windows/book-iron/page-reading.js', '  R.append(head, ...entries);\n  if (R.scrollHeight <= R.clientHeight + 2) return;\n', ''],
   ['BK-13 the Depth on the hunt plate opens the Hunts window', 'src/shell/widgets/depth-glow.js', "goTo('wiki', { tab: 'grounds', find: 'depth' })", "goTo('hunts', { tab: 'mill_cellar', find: null })"],
+  ['BK-13 the Risk on the hunt plate answers no press', 'src/shell/widgets/hunt-topbar.js', "if (action === 'risk') { ctx.show('hunts'); return; }", ''],
   ['BK-13 a half-screen page is set like a wide one', 'src/shell/windows/book-iron/book.js', 'HALF = 1000', 'HALF = 0'],
   ['BK-12 a low window keeps the book\'s first size (H170)', 'src/shell/windows/book-iron/book.js', 'LEAST_H = 180', 'LEAST_H = 300'],
   ['BK-2 another hero\'s kills are counted', 'src/shell/windows/book-iron/model.js', 'mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}', 'mine = log ? Object.assign({}, ...Object.values(log.kills)) : {}'],

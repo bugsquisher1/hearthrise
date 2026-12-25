@@ -65,7 +65,8 @@ const REROLL_WORDS = Object.freeze({
   not_open: 'Trait rerolls aren\'t open yet.',
   hunt_open: 'Traits can\'t be rerolled during a hunt.',
   signature: 'Signature pieces keep their own Trait.',
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  no_trait: 'There\'s no Trait to reroll.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   piece_worn: 'Another hero is wearing this. Take it off first.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
@@ -180,7 +181,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
-  /* A workstation's next tier (1502-work-benches.sql hr_bench_buy, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
+  /* A workstation's next tier (2392-early-goods-orders.sql hr_bench_buy_shown, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
      (src/shell/windows/work-bench.js, work-iron/benches.js). */
   bench_buy: Object.freeze({
     not_open: 'Workstations aren\'t open yet',
@@ -276,6 +277,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     no_job: 'No job running',
     not_due: 'Not done yet',
   }),
+  /* loot the bag can't hold goes to Storage (2580-hunt-loot-to-storage.sql), so only both full keep a hero home */
+  hunt_enter: Object.freeze({ bag_full: 'Bag and Storage full' }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
   key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
@@ -464,6 +467,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),
+  /* A Scroll of Wrongful Death (2380-death-scrolls.sql). */
+  scroll_use: Object.freeze({ hunt_open: 'Available in Town', hero_busy: 'Available in Town', no_scroll: 'That scroll is no longer in your bag' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
   friend_link: Object.freeze({
     bad_code: 'Friend link not found',
@@ -487,6 +492,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
+  piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
   sell_day_cap: 'Daily Shop sales limit reached',
   store_budget: 'Daily limit on town goods reached',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
@@ -509,7 +515,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_parts: 'Not enough parts',
   carry_day_cap: 'Daily carry-over limit reached',
   /* The Trait reroll and the party guide (1368, 1369), for a reader with no verb to go by */
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
   reroll_day_cap: 'Daily reroll limit reached',
@@ -555,6 +561,24 @@ export const REFUSAL_WORDS = Object.freeze({
   not_member: 'No side yet',
   /* The Game Master's wall and his tools (2027-03-13-gm-tools.sql). */
   gm_walled: 'Not with a Game Master\'s account',
+  gm_locked: 'Game Master tools are locked',
+  gm_off: 'Game Master tools are off',
+  gm_code: 'Needs a new two-step code',
+  gm_device: 'This authenticator is not approved in the Supabase dashboard',
+  gm_code_wrong: 'Wrong code',
+  /* the Events page (2060-gm-events.sql) and Bug Reports (2181-bug-digest.sql); each page adds its own numbers */
+  event_off: 'This bonus is turned off for players',
+  event_start_past: 'Start time has passed',
+  event_start_far: 'Start date too far ahead',
+  event_too_short: 'Event too short',
+  event_too_long: 'Event too long',
+  event_clash: 'Overlaps another event',
+  words_short: 'Text too short',
+  words_long: 'Text too long',
+  blocked_words: 'Contains a blocked word',
+  off: 'Feature currently disabled',
+  digest_running: 'Summary in progress',
+  digest_nothing_new: 'No new reports',
   muted: 'Muted by the Game Master',
   needs_reason: 'Write a reason first',
   nothing_to_stop: 'Nothing to stop',
@@ -664,6 +688,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_crowns: 'Not enough Crowns',
   not_yours: 'Belongs to someone else',
   bag_full: 'Bag full',
+  bag_and_storage_full: 'Bag and Storage full',
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
   bank_full: 'Bag full',   // the engine's `bank` is the hero's bag (hr_apply); a move into Storage says Storage (REFUSAL_VERB_WORDS bank_move)

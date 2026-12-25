@@ -208,6 +208,25 @@ export async function cleanControl(run, { env = process.env, argv = process.argv
   return { code: harness ? 2 : 1, line: '  ✗ clean control ' + (harness ? 'HARNESS' : 'RED') + ': ' + fails.join('; ') };
 }
 
+/** MANY PLANTED FAULTS TO ONE RUN (tests/_alpha-windows.mjs --still-shows). Batches of { m, rules }, m a [name, file, from, to]: first fit, no rule and no planted text twice in one. A mutant that names no rule goes alone. Pure. */
+export function batchesOf(mutants, rulesFor, companion = {}) {
+  const out = [];
+  for (const m of mutants) {
+    const rules = rulesFor(m[0]) || [];
+    const at = [m, companion[m[0]]].filter(Boolean).map((x) => x.slice(-3)).map(([f, from]) => f + '\n' + from);
+    const b = rules.length ? out.find((x) => x.open && !rules.some((r) => x.rules.has(r)) && !at.some((t) => x.at.has(t))) : null;
+    const to = b || { open: rules.length > 0, rules: new Set(), at: new Set(), of: [] };
+    if (!b) out.push(to);
+    rules.forEach((r) => to.rules.add(r));
+    at.forEach((t) => to.at.add(t));
+    to.of.push({ m, rules });
+  }
+  return out.map((b) => b.of);
+}
+
+/** The mutants of one batch whose own rule its fail lines do not show red. A batch that threw proves only the rules it reached. Pure. */
+export const unshown = (batch, fails) => batch.filter(({ rules }) => !fails.some((f) => rules.includes(ruleOf(f)) && verdict([f]).kind === 'caught'));
+
 // ── --selftest ──────────────────────────────────────────────────────────────
 /* A miniature page guard with the alpha-windows shape: rules run in order inside one
    try, and its catch-all swallows a throw. Each arm is judged by the real judge(). */
@@ -316,6 +335,21 @@ async function caseSelftest(c = { caseVerdict, answerVerdict, caughtBy, missWhy 
     if (want === 'harness' && !/HARNESS, not a catch/.test(c.missWhy(why))) fails.push(`missWhy, ${label}: says ${JSON.stringify(c.missWhy(why))}, not HARNESS`);
   }
   return fails;
+}
+
+/* Many faults to one run: no two of a batch may answer for each other, and a fault whose own rule stayed green is never passed over. */
+function batchSelftest(b = { batchesOf, unshown }) {
+  const M = (n, from = n, file = 'a.css') => [n, file, from, 'x'];
+  const ms = [M('AW-1 a'), M('AW-1 b'), M('AW-2 c'), M('AW-3 d', 'AW-2 c'), M('no rule'), M('AW-4 e')];
+  const names = b.batchesOf(ms, (n) => (/^AW-\d/.test(n) ? [n.slice(0, 4)] : null), { 'AW-4 e': ['b.css', 'AW-1 a', 'x'] }).map((x) => x.map(({ m }) => m[0]).join('+')).join(' | ');
+  const pair = [{ m: M('AW-1 a'), rules: ['AW-1'] }, { m: M('AW-2 c'), rules: ['AW-2'] }];
+  const left = (fails) => b.unshown(pair, fails).map(({ m }) => m[0]).join();
+  return [
+    [names === 'AW-1 a+AW-2 c+AW-4 e | AW-1 b+AW-3 d | no rule', `no rule and no planted text twice in a batch, a fault that names no rule alone: ${names}`],
+    [left(['AW-1 the bar is cut']) === 'AW-2 c', 'a fault whose own rule stayed green is left over'],
+    [left(['AW-1 the bar is cut', 'AW-2 the foot is gone']) === '', 'each own rule red leaves none'],
+    [left(['HARNESS a page step threw: x']) === 'AW-1 a,AW-2 c' && left(['AW-1: threw x']) === 'AW-1 a,AW-2 c', 'a throw shows no fault'],
+  ].filter(([ok]) => !ok).map(([, why]) => why);
 }
 
 /* The plain run. Every runner that imports this file judges through it: none of the old shapes survives in it (a fail-count catch
@@ -496,7 +530,15 @@ if (isMain(import.meta.url) && process.argv.includes('--selftest')) {
     console.log(f.length ? `  caught  planted: ${label} — ${f[0]}` : `  MISSED  planted: ${label}`);
     if (!f.length) caseMissed++;
   }
-  const bad = real.length + cases.length + caseMissed + (old.length ? 0 : 1) + (always.length ? 0 : 1) + (never.length ? 0 : 1) + (nameless.length ? 0 : 1) + (unmeasured.length ? 0 : 1)
+  const batch = batchSelftest();
+  for (const f of batch) console.log('  FAILED ' + f);
+  let batchMissed = 0;
+  for (const [label, impl] of [
+    ['two faults of one rule share a run (one covers for the other)', { unshown, batchesOf: (ms, r, c2) => { const all = batchesOf(ms, r, c2); return [all.flat()]; } }],
+    ['any red line shows every fault of the run', { batchesOf, unshown: (b2, fails) => (fails.length ? [] : b2) }],
+    ['a throw shows the fault its line names', { batchesOf, unshown: (b2, fails) => b2.filter(({ rules }) => !fails.some((f) => rules.includes(ruleOf(f)))) }],
+  ]) { const f = batchSelftest(impl); console.log(f.length ? `  caught  planted: ${label}` : `  MISSED  planted: ${label}`); if (!f.length) batchMissed++; }
+  const bad = real.length + cases.length + caseMissed + batch.length + batchMissed + (old.length ? 0 : 1) + (always.length ? 0 : 1) + (never.length ? 0 : 1) + (nameless.length ? 0 : 1) + (unmeasured.length ? 0 : 1)
     + plantFails.length + (plantBlind.length ? 0 : 1);
   console.log(bad ? `_mutant-verdict --selftest: ${bad} FAILED` : '_mutant-verdict --selftest: a throw before the rule, a thrown run, an unnamed fail and AW-x are HARNESS, each naming the guard line that threw; a named rule is a catch; the old any-fail rule is caught; a case runner\'s throwing mutant (a copy that cannot load, a case that throws) and its fixture line read NOT caught, and the old `!!why` score is caught');
   process.exit(bad ? 1 : 0);

@@ -257,14 +257,16 @@ async function run(mutant) {
 
     // ── FT-6 ──
     const n6 = await rows(A);
-    const before6 = JSON.stringify(await plots(A));
+    /* the field by what is stored: `age` is read off now(), and two reads straddle a second on a busy machine */
+    const still = async () => JSON.stringify((await q('select plot_idx, crop_id, planted_at::text, waterings::text from public.account_farm_plots where user_id = $1 order by 1', [A])));
+    const before6 = await still();
     const forged = [await FT.tendField(account, cs, 'moonbloom', 0), await FT.tendField(account, cs, 'mandrake', 0),
       await as(A, SQL.hr_farm_tend[0], [0, null, -5, idem()])];
     ok(forged.map((f) => f && f.error).join() === 'level_too_low,unknown_crop,bad_intent', 'FT-6 forged presses answered ' + JSON.stringify(forged));
-    ok(await rows(A) === n6 && JSON.stringify(await plots(A)) === before6, 'FT-6 a forged press moved something');
+    ok(await rows(A) === n6 && await still() === before6, 'FT-6 a forged press moved something');
     const otherSent = [];
     const other = await FT.tendField({ server: linkOf(B, otherSent) }, sessionOf(B, otherSent), 'turnip', 0);
-    ok(other.ok === true && JSON.stringify(await plots(A)) === before6 && await rows(A) === n6
+    ok(other.ok === true && await still() === before6 && await rows(A) === n6
        && (await plots(B)).length === 2 && other.body.planted.every((p) => p.i < cap),
       'FT-6 another account\'s press answered ' + JSON.stringify(other) + ' and this field reads ' + JSON.stringify(await plots(A)));
 

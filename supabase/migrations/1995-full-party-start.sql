@@ -422,9 +422,9 @@ begin
 
     -- (j) a hero who never stood there takes the third seat; the three it replaces ended a second ahead of the press
     begin
-      update public.hunt_sessions set ended_at = date_trunc('milliseconds', now()) + interval '1 second', party_end = 3, danger_end = 171 where instance_id = v_old;
+      update public.hunt_sessions set ended_at = date_trunc('milliseconds', now()) + interval '1 second', party_end = 3, danger_end = 171 where user_id = any (c_u) and instance_id = v_old;
       insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values (v_pid, v_g, 'party', now(), now()) on conflict (id) do nothing;
-      update public.hunt_sessions set instance_id = v_pid where instance_id = v_old;
+      update public.hunt_sessions set instance_id = v_pid where user_id = any (c_u) and instance_id = v_old;
       delete from public.hunt_party_members where party_id = v_pid and user_id = c_u[3];
       perform public.hr_party_seat_into(v_pid, c_u[4], 0);
       v := public.hr_hunt_party_start(0, v_g, gen_random_uuid());
@@ -438,7 +438,7 @@ begin
     begin
       update public.hunt_parties set hunt_id = v_g where id = v_pid;
       v := public.hr_hunt_enter(0, v_g, '[]'::jsonb, 0, null, gen_random_uuid());
-      update public.hunt_sessions set entered_at = entered_at - interval '1 second' where instance_id = v_pid and ended_at is null;
+      update public.hunt_sessions set entered_at = entered_at - interval '1 second' where user_id = any (c_u) and instance_id = v_pid and ended_at is null;
       for i in 2 .. 3 loop
         perform set_config('request.jwt.claim.sub', c_u[i]::text, true);
         v := public.hr_hunt_enter(0, v_g, '[]'::jsonb, 0, null, gen_random_uuid());

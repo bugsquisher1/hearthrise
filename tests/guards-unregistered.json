@@ -257,6 +257,46 @@
         "selftest": true,
         "runner": "by hand: node tests/work-board-world.mjs --shots DIR"
       }
+    },
+    "gm-events-world.mjs": {
+      "reason": "A MANUAL WALK, like tests/gm-tools-world.mjs: an event scheduled on the Game Master's Events page of the real play.html over the replayed chain, seen by a player beside him, moved and stopped. The rules are mutation-proven in CI by tests/gm-events.mjs and tests/gm-events-page.mjs.",
+      "owner": "backend-architect",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/gm-events-world.mjs --shots DIR"
+      }
+    },
+    "gm-notices-world.mjs": {
+      "reason": "A MANUAL WALK, like tests/gm-tools-world.mjs: a shutdown and an announcement sent from the real Game Master window over the replayed chain, read on a player's page and in chat, then taken down. The rules are mutation-proven in CI by tests/gm-notices.mjs and tests/gm-notices-page.mjs.",
+      "owner": "backend-architect",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/gm-notices-world.mjs --shots DIR"
+      }
+    },
+    "gm-scrolls-world.mjs": {
+      "reason": "A MANUAL WALK, like tests/gm-tools-world.mjs: Scrolls of Wrongful Death given on the Game Master's Deaths page of the real play.html over the replayed chain, told to a player, used in the Inventory of both looks and taken back. The rules are mutation-proven in CI by tests/gm-scrolls.mjs and tests/gm-pages-page.mjs.",
+      "owner": "backend-architect",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/gm-scrolls-world.mjs --shots DIR"
+      }
+    },
+    "bug-digest-world.mjs": {
+      "reason": "A MANUAL WALK, like tests/gm-tools-world.mjs: the daily bug summary turned on, run and read on the real Game Master window over the replayed chain, with a stand-in for the model. The rules are mutation-proven in CI by tests/bug-digest.mjs and tests/bug-digest-page.mjs.",
+      "owner": "backend-architect",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/bug-digest-world.mjs --shots DIR"
+      }
     }
   },
   "$proof_baseline_comment": [

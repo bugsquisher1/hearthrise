@@ -450,7 +450,7 @@ const mutants = [
   { name: 'a hit\'s weakness share is ignored', case: 'weak-share', edits: [[D, 'el > 1000 && ability && Number.isInteger(ability.weakPm)', 'false && ability']] },
   { name: 'a weakness share also cuts a resistance', case: 'weak-share', edits: [[D, 'el > 1000 && ability && Number.isInteger(ability.weakPm)', 'el !== 1000 && ability && Number.isInteger(ability.weakPm)']] },
   { name: 'a slime is immune to ember again', case: 'weak-resist-half', edits: [[D, '  const el = elementOn(target, element);', "  const el = element === 'ember' && target.kind === 'slime' ? 0 : elementOn(target, element);\n  if (el === 0) return { dmg: 0, absorbed: 0, killed: false, immune: true };"]] },
-  { name: 'defence is ignored', case: 'def-reduction', edits: [[D, " - defenceKept(inst, target);", ';']] },
+  { name: 'defence is ignored', case: 'def-reduction', edits: [[D, " - (pierces(ability) ? 0 : defenceKept(inst, target));", ';']] },
   { name: 'the dealer\'s stance is ignored', case: 'stance-dealt-and-taken', edits: [[D, '  n = Math.floor((n * stanceOf(source).dealt) / 1000);\n', '']] },
   { name: 'the target\'s stance is ignored', case: 'stance-dealt-and-taken', edits: [[D, '  n = Math.floor((n * stanceOf(target).taken) / 1000);\n', '']] },
   { name: 'the shield is ignored', case: 'shield-absorbs-first', edits: [[D, '  if (absorbed) target.shield -= absorbed;', '  if (false) target.shield -= absorbed;']] },
@@ -494,7 +494,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', "  return pickSlot(inst, u, h, rows, act, sc, 'attack');", "  return pickSlot(inst, u, h, rows, (s, cx, r) => { const own = h && h.hs && h.hs.bag && h.hs.bag[s.action.id === 'loaded' ? h.ammo : s.action.id]; return own && own.left > 0 ? act(s, cx, r) : null; }, null, 'attack', sc && sc.atMs) || pickSlot(inst, u, h, rows, act, sc, 'attack');"]] },
   { name: 'the worn ammo ahead of the bar\'s pick', case: 'the-picked-ammo-fires',
     edits: [['src/core/hunt/conditions.js', '  return ruled.concat(plain, worn ? [worn] : []);', '  return ruled.concat(worn ? [worn] : [], plain);']] },
-  { name: 'no swing interval', case: 'swing-every-interval', edits: [[D, 'export function restart(u, inst) { u.swingLeftMs = slowed(u, COMBAT_BALANCE.tickMs, inst); }', 'export function restart(u, inst) { u.swingLeftMs = 0; }']] },
+  { name: 'no swing interval', case: 'swing-every-interval', edits: [[D, 'export function restart(u, inst) { u.swingLeftMs = slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst); }', 'export function restart(u, inst) { u.swingLeftMs = 0; }']] },
 ];
 
 await suite('hunt-core/damage', cases, mutants);

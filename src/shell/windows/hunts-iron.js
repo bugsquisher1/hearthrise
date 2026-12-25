@@ -25,7 +25,8 @@ import { patchCrown } from './hunt-crown.js';
 import { patchParty } from './hunt-strip.js';
 
 export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-page.js';
-export { patchHeroes, asLoadouts } from './hunt-iron-prep.js';
+export { anyShort } from './hunt-iron-prep.js';
+export { pressHero } from './hunt-iron-acts.js';
 export { heldBack } from './hunt-compare.js';
 export { ironFacts, riskHtml } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
@@ -36,7 +37,7 @@ export function ironWindowHtml(v) {
   return '<div class="hw-hunts-cols"><section class="hi-grounds">'
     + '<p class="hi-note hw-hunts-now"></p>' + v.event
     + '<ul class="hw-hunt-list" role="listbox" aria-label="' + esc(t('hunts.win_list')) + '"></ul></section>'
-    + '<section class="hi-map">' + chartHtml() + '<ul class="hi-party" aria-label="' + esc(t('hunts.head_party')) + '"></ul></section>'
+    + '<section class="hi-map">' + chartHtml() + '<div class="hi-party" role="group" aria-label="' + esc(t('hunts.head_party')) + '"></div></section>'
     + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section></div>';
 }
 

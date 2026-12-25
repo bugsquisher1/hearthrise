@@ -1,0 +1,32 @@
+{
+  "id": "fx_hold_ground",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_hold_ground.png",
+  "frame": [
+    40,
+    38
+  ],
+  "anchor_px": [
+    20,
+    37
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Hold Ground: stone slabs rise round the feet. PixelLab, art/world-src/gen-2026-12-24-fx/raw/hold_ground-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

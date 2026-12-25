@@ -67,7 +67,7 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('combat_text', 'Combat text', 'What pops up over monsters and heroes.'),
   cat('effects', 'Effects', 'How strongly spells, hits and danger marks show in a hunt.'),
   cat('sound', 'Sound', 'Sound effects and their volume.'),
-  cat('chat_social', 'Chat & Social', 'Blocked players.'),
+  cat('chat_social', 'Chat & Social', 'Privacy and Discord.'),
   cat('controls', 'Controls', 'Keys.'),
   cat('account', 'Account', 'Your data, and deleting your account.'),
   cat('help', 'Help', 'How Hearthrise works, and how to report a problem.'),
@@ -133,7 +133,7 @@ const LOOK_ROWS = [row({
   type: 'slider',
   default: PANEL_ALPHA.initial,
   options: Object.freeze({ min: PANEL_ALPHA.min, max: PANEL_ALPHA.max, step: PANEL_ALPHA.step, unit: '%' }),
-  bind: Object.freeze({ store: 'residue', field: 'panelAlpha' }),
+  bind: Object.freeze({ store: 'switch', field: PANEL_ALPHA.field, sw: PANEL_ALPHA }),
 }), row({
   /* IDLE ANIMATIONS (Tyler 2026-11-07, src/data/world/motion.js): the player's switch, kept for every hero; off holds every idle clip still */
   id: 'ui.idleMotion',

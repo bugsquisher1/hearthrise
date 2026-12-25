@@ -1,7 +1,7 @@
 // ============================================================
 // src/core/hunt/signature-auras.js — AN AURA A SIGNATURE WEARS: a standing effect on the heroes round its wearer, or on its partner (systems,
 // lane/signatures-batch-4, 2026-11-28; docs/design/redesign/15-signature-candidates.md "Batch 4: what is left, and the pieces it needs" P1,
-// "Stacking keys"; the rows are src/data/signatures.js `aura`: Sergeant's Sash, Gatekeeper's Plate, Convoy Bell, Lead Rein, Lock-Keeper's Chain).
+// "Stacking keys"; the rows are src/data/signatures.js `aura`: Sergeant's Cape, Gatekeeper's Plate, Convoy Bell, Lead Rein, Lock-Keeper's Chain).
 //
 // A worn Signature with `aura` holds its effect on every living hero it covers while its wearer lives, read at every blow, heal and regen
 // tick (never persisted, never a stack on the unit, so a settle cut anywhere reads the same tiles and health at the same sub-step):
@@ -25,6 +25,7 @@
 // ============================================================
 
 import { SIGNATURES } from '../../data/signatures.js';
+import { movesNamed } from '../../data/abilities.js';
 import { cheb } from './grid.js';
 import { isHero, isAlly } from './sides.js';
 import { slotsFor } from './conditions.js';
@@ -46,11 +47,13 @@ function wearersOf(inst) {
 /* does a living hero of `w`'s side other than `w` wear Signature `id` */
 const partnerIn = (inst, w, id) => inst.world.units.some((o) => o !== w && o.alive === true && isHero(o) && isAlly(w, o) && o.signature === id);
 
-/* is ability `id` on hero `w`'s bar and on its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
+/* is ability `id`, or the one its weapon holds in its place (abilities.js movesNamed: Held Breath for Spring Tide), on hero `w`'s bar and on
+   its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
 function recharging(inst, w, id) {
   const h = inst.heroes && inst.heroes[w.id];
-  if (!slotsFor(h, 'ability').some((r) => r.slot.action.id === id)) return false;
-  return own(w.cds, id) && w.cds[id] > int(inst.atMs);
+  const names = movesNamed(id);
+  if (!slotsFor(h, 'ability').some((r) => names.includes(r.slot.action.id))) return false;
+  return names.some((n) => own(w.cds, n) && w.cds[n] > int(inst.atMs));
 }
 
 /**

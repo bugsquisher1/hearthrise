@@ -39,6 +39,7 @@ import { memberSide, frozenSide, frozenKey } from '../core/member.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { goneOf } from './gone-units.js';
 import { huntTimeline, worldKey } from '../core/hunt-track.js';
+import { markPulls } from './pulls.js';
 import { encodeText as encodeWorld, decodeStored as decodeWorldRow } from '../core/hunt/world-state.js';
 import { COMBAT_BALANCE } from '../core/combat.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
@@ -57,8 +58,7 @@ export { worldDiff } from './live-diff.js';   // what a diverged start point dif
 
 /* How many swings of world hashes are kept to judge a server commit against. */
 const KEEP_HASHES = 64;
-/* How many swings of the world's own text are kept: a diverged verdict names what differs (worldAt, live-diff.js) when
-   the start point that corrects it lands, a moment after a commit that lies at most one look-ahead behind. */
+/* How many swings of the world's own text are kept, to name what differs in a diverged verdict (worldAt, live-diff.js): one look-ahead's worth. */
 const KEEP_TEXTS = HUNT_TUNING.liveSeeds;
 /* The most swings one call runs (a frame's advance, a catch-up): never an unbounded loop on the main thread. */
 const MAX_SWINGS_PER_CALL = 64;
@@ -115,7 +115,7 @@ export function timeSteps(steps, speedOf, memo) {
     if (m.x === s.x && m.y === s.y) continue;   // an anchor on the tile it is rolling to or holds
     const budget = Math.floor((Number(speedOf(s.u)) * sub) / 1000);   // movement.js stepUnit's budget
     const adjacent = Math.max(Math.abs(s.x - m.x), Math.abs(s.y - m.y)) === 1;
-    if (!adjacent || !(budget > 0)) { memo.set(s.u, { x: s.x, y: s.y, end: s.atMs, first: null }); continue; }
+    if (!adjacent || s.pull || !(budget > 0)) { memo.set(s.u, { x: s.x, y: s.y, end: s.atMs + (s.pull ? s.dur : 0), first: null }); continue; }
     const start = Number.isFinite(m.end) && m.end >= s.atMs && m.end < s.atMs + sub ? m.end : s.atMs;
     const end = start + (stepCost(m.x, m.y, s.x, s.y) * sub) / budget;
     const at = Math.round(start);
@@ -266,7 +266,7 @@ export function createLiveEngine(o) {
     const tl = Object.assign(huntTimeline(sim.track, sim.events.filter(predicted), at, sim.nextSwingAtMs, at, sim.units), { endUnits, gone: /** @type {{u: number, atMs: number}[]} */ ([]) });
     tl.gone = goneOf(before, s.world ? s.world.units : [], tl.hunt_track, tl.hunt_events, s.next);
     const alive = new Set();
-    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, u.speed); alive.add(u.id); }
+    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, u.speed); alive.add(u.id); } markPulls(tl.hunt_track, tl.hunt_events, s.drawn);
     timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);
     for (const id of s.drawn.keys()) if (!alive.has(id)) s.drawn.delete(id);
     return tl;

@@ -429,7 +429,7 @@ export function buildSummary(s, an, deaths, role, stop, line, report, roles) {
     /* THE LEVEL LINE (levelLine): the Level the hunt began at and ended at, and the skills it raised, each the server's. */
     lvFrom: line ? line.lvFrom : null, lvTo: line ? line.lvTo : null, ups: line ? line.ups : [],
     standing: line && Array.isArray(line.standing) ? line.standing : [],
-    died: s.died, loot, supplies,
+    died: s.died, loot, stored: countPairs(tl.stored), supplies,
     /* 1532-hunt-report-numbers.sql: the hero's own damage dealt, healing done and damage taken, and the creatures it had never killed before */
     dealt: int(tl.dealt), healed: int(tl.healed), taken: int(tl.taken), first: Array.isArray(tl.first_kills) ? tl.first_kills : [],
     preset: s.preset, hoursLimit: s.hoursLimit, bag: s.bag, deaths,

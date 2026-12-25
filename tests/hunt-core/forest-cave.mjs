@@ -37,7 +37,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:f
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { makeReport, ROOT } from './fixtures/h1.js';
+import { makeReport, ROOT, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { openManifest } from '../../src/data/world/art-budget.js';
@@ -62,7 +62,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   return {
     root,
-    grounds: await imp('src/data/hunt-grounds.js'), hunts: await imp('src/data/hunts.js'), MONSTERS: (await imp('src/data/monsters.js')).MONSTERS,
+    grounds: { ...await imp('src/data/hunt-grounds.js'), ...await imp('src/data/checks/hunt-grounds.js') }, hunts: await imp('src/data/hunts.js'), MONSTERS: (await imp('src/data/monsters.js')).MONSTERS,
     maps: await imp('src/data/world/maps/index.js'), terrain: await imp('src/data/world/terrain.js'), mapc: await imp('src/world/core/map-compile.js'),
     sets: await imp('src/data/world/atlas-sets.js'), budget: await imp('src/data/world/art-budget.js'),
     kit: await imp('src/data/start-kit.js'), packs: (await imp('src/data/grounds/index.js')).GROUND_PACKS,
@@ -612,27 +612,27 @@ function plant(edits) {
 }
 
 const R = makeReport('hunt-core/forest-cave');
-const M = await load(ROOT);
 if (process.argv.includes('--play')) {
   const { play } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   await play(ROOT);
   process.exit(0);
 }
-for (const [cn, fn] of Object.entries(cases)) {
-  let why = null;
-  try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
-  R.ok(!why, cn + ': ' + why);
+if (!inMutantBatch()) {
+  const M = await load(ROOT);
+  for (const [cn, fn] of Object.entries(cases)) {
+    let why = null;
+    try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+    R.ok(!why, cn + ': ' + why);
+  }
 }
 casesDone(R);
-for (const mu of mutants) {
-  if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
+const named = mutants.filter((mu) => cases[mu.case]);
+for (const mu of mutants) R.ok(cases[mu.case], 'mutant "' + mu.name + '" names no case ' + mu.case);
+/* a batch a child: each planted copy is a module graph that never unloads (v0.3.45's run 51613826762: 1,137 MB in one process) */
+const whys = await judgeMutants(named, async (mu) => {
   const p = plant(mu.edits);
-  try {
-    let why = null;
-    const PM = await load(p.root);
-    try { why = await cases[mu.case](PM); } catch (e) { why = 'threw ' + e.message; }
-    R.ok(caughtBy(why), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(why));
-  } finally { p.done(); }
-}
+  try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
+}, { per: 6 });
+named.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + mutants.length + ' mutants caught');
 R.finish();

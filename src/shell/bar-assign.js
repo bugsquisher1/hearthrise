@@ -17,6 +17,7 @@
 import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { attackItem } from '../core/hunt/conditions.js';
+import { pairedWith } from '../data/abilities.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { kindOf } from './bag-model.js';
 import { startConditions, moveOffWeapon } from './bar-draft.js';
@@ -85,6 +86,24 @@ export function putOnBar(bar, id, at) {
 }
 
 /**
+ * THE AMMO PRESSED IS THE AMMO USED (Tyler 2026-12-20; conditions.js attackOrder: the bar's ammo with no condition fires before the worn): `bar` (the wire
+ * shape) with `id` in the place of the ammo it uses first. The same `bar` when that is `id` already, or is the worn ammo's own slot and `id` is being worn
+ * (`add` false). One the bar holds further down trades places with it. A slot with a condition, or turned off, is the player's and stays. With no such
+ * slot: `add` puts it in as putOnBar does (null when the bar is full), else the bar stays. Pure.
+ */
+export function pickShot(bar, id, add) {
+  const plain = (w) => !!w && w.enabled !== false && w.action.type === 'attack_with_item' && !(w.conditions || []).length;
+  const at = bar.findIndex(plain);
+  if (at < 0) return add ? putOnBar(bar, id) : bar;
+  const was = bar[at].action.id;
+  if (was === id || (was === 'loaded' && !add)) return bar;
+  const next = bar.slice(), named = (i, x) => { next[i] = { ...bar[i], action: { ...bar[i].action, id: x } }; }, other = bar.findIndex((w) => plain(w) && w.action.id === id);
+  if (other >= 0) named(other, was);
+  named(at, id);
+  return next;
+}
+
+/**
  * PUT NEW MOVES ON THE BAR (the new spell prompt's Add to bar, spell-news.js): each move `ids` names that the server's bar
  * does not hold yet goes in an empty slot under every ability already there, written as the basic setup writes it (basic-setup.js moveSlot: its role
  * rule set's trigger and Plain store rune). ONE intent, the whole bar restated, like assignToBar. Nothing to add answers
@@ -100,10 +119,13 @@ async function assignMoves(cs, ids) {
   const skills = skillsOf(cs);
   const todo = (Array.isArray(ids) ? ids : []).filter((id, i, all) => all.indexOf(id) === i && !held.has(id) && moveReady(id, s.discipline, skills));
   if (!todo.length) return { ok: true };
+  /* one of a pair the bar already plays the other of is the player's choice (Hunt prep), never added beside it (abilities.js `pair`) */
+  const add = todo.filter((id, i) => !held.has(pairedWith(id)) && !todo.slice(0, i).includes(pairedWith(id)));
+  if (!add.length) return { ok: false, error: 'bar_full' };
   const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);
-  if (free.length < todo.length) return { ok: false, error: 'bar_full' };
+  if (free.length < add.length) return { ok: false, error: 'bar_full' };
   let bar = wire;
-  for (const id of todo) { const room = roomAtEnd(bar); bar = room.bar.slice(); bar[room.slot] = moveSlot(id, s.discipline); }
+  for (const id of add) { const room = roomAtEnd(bar); bar = room.bar.slice(); bar[room.slot] = moveSlot(id, s.discipline); }
   return cs.setHuntOptions(s.preset, { slots: bar });
 }
 

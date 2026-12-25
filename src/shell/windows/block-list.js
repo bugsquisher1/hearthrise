@@ -15,6 +15,7 @@ import { SOCIAL_SETTINGS } from '../../data/social-settings.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { atOf } from '../../social/friends.js';
 
 const ROW = SOCIAL_SETTINGS.find((r) => r.id === 'social.blocked');
 const PENDING = new WeakSet();   // the hosts with an Unblock in flight
@@ -28,8 +29,8 @@ export function patchBlocks(body, ctx) {
   const social = ctx.account && ctx.account.social;
   const list = social ? social.blocks.list() : [];
   rows(body.querySelector('.hs-blocks'), list, {
-    key: (p) => p.id,
-    build: (p) => element(ctx.doc, '<li class="hs-block"><b></b> <button type="button" class="hh-tool" data-hs-act="unblock" data-id="' + esc(p.id) + '">' + t('panes.unblock') + '</button></li>'),
+    key: atOf,
+    build: (p) => element(ctx.doc, '<li class="hs-block"><b></b> <button type="button" class="hh-tool" data-hs-act="unblock" data-id="' + esc(atOf(p)) + '">' + t('panes.unblock') + '</button></li>'),
     patch: (el, p) => { text(el.querySelector('b'), p.name); prop(el.querySelector('button'), 'disabled', PENDING.has(body)); },
   });
   cls(body.querySelector('.hs-blocks-none'), 'is-on', !list.length);

@@ -98,6 +98,9 @@ export const CONFIGURE_TEXT = Object.freeze({
   to_self: 'Self',
   to_ally: 'Lowest-Health Ally',
   to_party: 'Party Within {n} Tiles',
+  /* an ability that competes with another (abilities.js `pair`): the other's name, and the one a Save takes off the bar */
+  exclusive: 'Exclusive With',
+  replaces: 'Replaces',
   per_cast: '{n} per cast',
   weapon: 'Weapon',
   requires: 'Requires',

@@ -53,7 +53,7 @@
 // ============================================================
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
-import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, actionAs } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
@@ -67,6 +67,8 @@ import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
 import { castsCovering } from './marks.js';
 import { elementPermille } from '../elements.js';
+import { bared } from './targeting.js';
+import { STATUSES } from '../../data/statuses.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
@@ -404,7 +406,14 @@ export function placeBar(stored, role, allowed, level = 1) {
   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still holds its lane (no
      defaults stand in for it) but never fires; a store food whose own version it names only `buys` (consumables.js ownVersionOf). */
   const buys = (s) => s.action.type === 'consume' && ownVersionOf(s.action.id) !== ownVersionOf(s.action.id, list);
-  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
+  /* ONE OF A PAIR (abilities.js `pair`, owner 2026-12-23: "so they can only choose one at a time"): the first of the two on the bar plays and a slot
+     naming the other holds its place and never fires. Read here, so a bar no screen would write plays one of them as well */
+  const paired = Object.create(null);
+  const second = (s) => {
+    const p = s.action.type === 'ability' ? pairOf(s.action.id) : null;
+    return p !== null && (paired[p] || (paired[p] = s.action.id)) !== s.action.id;
+  };
+  list.forEach((s, at) => { if (keep(s) && s.enabled !== false && !second(s)) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
   out.push(DEFAULT_ATTACK_ROW);
   return { rows: out, fresh };
 }
@@ -523,6 +532,19 @@ export function bestAim(inst, hero, range, n, slot) {
   return best ? { aim: best, count: bc } : null;
 }
 
+/** TURN THE PAGE'S AIM (abilities.js `spreads`): of the monsters in `hero`'s reach that hold an Affliction of its own, the one with the most
+    monsters within that many tiles (itself with them), the bar's preference on a tie: { aim, count }, or null when none holds one. */
+export function spreadAim(inst, hero, range, row, slot) {
+  const mons = engagedFoes(inst, hero);
+  let best = null, bc = 0;
+  for (const c of mons) {
+    if (!(c.statuses || []).some((s) => s.left > 0 && s.src === hero.id && STATUSES[s.s] && STATUSES[s.s].affliction === true) || !reaches(inst, hero, range, c) || ignores(slot, c)) continue;
+    const count = mons.filter((m) => cheb(m, c) <= row.spreads).length;
+    if (count > bc || (count === bc && aimsFirst(hero, c, best))) { bc = count; best = c; }
+  }
+  return best ? { aim: best, count: bc } : null;
+}
+
 /* ── THE METRICS (one evaluator per registry row) ─────────────────────── */
 
 /* A share as a ratio { n, d } (pct of a pool), so a test cross-multiplies: no floats. */
@@ -579,7 +601,7 @@ function elementVs(cx) {
     : a.type === 'attack_with_item' ? cx.u.element || null : null;
   const t = cx.aim && cx.aim.alive ? cx.aim : Number.isInteger(cx.u.target) ? cx.inst.world.units.find((x) => x.id === cx.u.target) : null;
   if (!el || !isMonster(t) || !MONSTERS[t.kind]) return null;
-  return elementPermille(MONSTERS[t.kind], el);
+  return bared(t, elementPermille(MONSTERS[t.kind], el));
 }
 
 /* The hero's own target, while it stands and is a foe (sides.js), else null. */
@@ -594,6 +616,8 @@ const EVAL = Object.freeze({
   ally_hp_pct: (cx, c) => { const a = allyOf(cx, c.subject, 'hp'); if (a) cx.ally = cx.ally || a; return a ? share(a.hp, a.maxHp) : null; },
   ally_mana_pct: (cx, c) => { const a = allyOf(cx, c.subject, 'mana'); return a ? share(a.mana, a.maxMana) : null; },
   enemies_in_aoe: (cx) => {
+    const own = cx.slot && cx.slot.action.type === 'ability' ? ABILITIES[cx.slot.action.id] : null;
+    if (own && own.spreads) { const s = spreadAim(cx.inst, cx.u, cx.h && cx.h.range, own, cx.slot); if (s) cx.aim = s.aim; return s ? s.count : 0; }
     const sh = shapedRow(cx.slot);
     if (sh) {
       const s = shapedAim(cx.inst, cx.u, cx.h && cx.h.range, sh, cx.slot);
@@ -690,7 +714,9 @@ export function holds(cx, c) {
   if (m.value === 'count') return compare(c.op, int(v), c.value);
   if (m.value === 'bool') return compare(c.op, v === true, c.value === true);
   if (m.value === 'effect') return c.op === 'has_effect' ? v.includes(c.value) : !v.includes(c.value);
-  if (m.value === 'move') return isMove(v, c.value) === (c.op === 'eq');
+  /* (a move the hero's own row took over from is that row, abilities.js isMove; and either of a pair answers for the other, so a rule written
+     before a swap holds after it) */
+  if (m.value === 'move') return (isMove(v, c.value) || (typeof v === 'string' && pairedWith(v) === c.value)) === (c.op === 'eq');
   return false;
 }
 

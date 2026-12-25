@@ -83,11 +83,11 @@ export default definePack({
     ash_sower: {
       name: 'Ash Sower', icon: '🧑‍🌾', tier: 5, level: 94, cls: 'human', family: 'Human', speed: 3200,
       /* the caster the bow answers: one of Krell's lay gardeners in a grey smock dusted with ash, a seed bag on the hip. He scatters the ash
-         and the beds wake (the caster's Hex, its wind-up). The bodies, and his apron */
+         and the beds wake (the caster's Hex, its wind-up). The bodies, the grimoire he reads from, and his apron */
       role: 'caster',
       drops: [{ id: 'bones', everyHours: 0.05, ch: 0.516, band: 'common' }, { id: 'grave_dust', everyHours: 0.095, ch: 0.272, band: 'common' }, { id: 'sowers_bag', everyHours: 0.25, ch: 0.103, band: 'uncommon' },
         { id: 'rune_platebody', everyHours: 2.7, ch: 0.00956, band: 'scarce' }, { id: 'wyvernhide_body', everyHours: 2.7, ch: 0.00956, band: 'scarce' }, { id: 'sorcerer_body', everyHours: 2.7, ch: 0.00956, band: 'scarce' },
-        { id: 'sowers_apron', everyHours: 34, ch: 0.000759, band: 'rare' }],
+        { id: 'yew_grimoire', everyHours: 2.06, ch: 0.0125, band: 'scarce' }, { id: 'sowers_apron', everyHours: 34, ch: 0.000759, band: 'rare' }],
       hp: 128, atk: 88, aim: 129, evasion: 36, def: 4, xp: 1358, gp: [19, 56], formula: true },
     ash_carrier: {
       name: 'Ash Carrier', icon: '🧺', tier: 5, level: 96, cls: 'humanoid', family: 'Humanoid', speed: 2400,

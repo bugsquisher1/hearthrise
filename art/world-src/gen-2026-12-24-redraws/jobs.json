@@ -1,0 +1,1818 @@
+[
+ {
+  "key": "outfit_dawnward/attack/ne/r1",
+  "still": "stills/outfit_dawnward/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the mace high, then brings it down in one hard clear strike up and to the right, the mace fully in view past the body at the blow, then returns to its stance, both feet planted. The shield stays held still. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_dawnward/attack/nw/r1",
+  "still": "stills/outfit_dawnward/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the mace high, then brings it down in one hard clear strike up and to the left, the mace fully in view past the body at the blow, then returns to its stance, both feet planted. The shield stays held still. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_dawnward/attack/nw/r2",
+  "still": "stills/outfit_dawnward/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small flanged mace over the shoulder, then swings it down and forward so the small flanged mace points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The small flanged mace keeps the same shape the whole time and stays in one hand. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_dawnward/attack/nw/r3",
+  "still": "stills/outfit_dawnward/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small round-headed mace over the shoulder, then swings it down and forward so the small round-headed mace points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The small round-headed mace keeps the same shape the whole time and stays in one hand. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_dawnward/attack/sw/r1",
+  "still": "stills/outfit_dawnward/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the mace high, then brings it down in one hard clear strike down and to the left, the mace fully in view past the body at the blow, then returns to its stance, both feet planted. The shield stays held still. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_dawnward/attack/e/r1",
+  "still": "stills/outfit_dawnward/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the mace high, then brings it down in one hard clear strike to the right, the mace fully in view past the body at the blow, then returns to its stance, both feet planted. The shield stays held still. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_dawnward/attack/e/r2",
+  "still": "stills/outfit_dawnward/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small flanged mace over the shoulder, then swings it down and forward so the small flanged mace points to the right at arm's length, holds it there a moment, then brings it back to where it began. The small flanged mace keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_dawnward/attack/e/r3",
+  "still": "stills/outfit_dawnward/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the small round-headed mace over the shoulder, then swings it down and forward so the small round-headed mace points to the right at arm's length, holds it there a moment, then brings it back to where it began. The small round-headed mace keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_dawnward/attack/se/r1",
+  "still": "stills/outfit_dawnward/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the mace high, then brings it down in one hard clear strike down and to the right, the mace fully in view past the body at the blow, then returns to its stance, both feet planted. The shield stays held still. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/s/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far down toward the viewer, the whole staff in view pointing down toward the viewer at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/se/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far down and to the right, the whole staff in view pointing down and to the right at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/se/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points down and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading down and to the right, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/se/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points down and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading down and to the right, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/e/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far to the right, the whole staff in view pointing to the right at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/ne/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far up and to the right, the whole staff in view pointing up and to the right at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/ne/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/ne/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/n/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far up, away from the viewer, the whole staff in view pointing up, away from the viewer at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/nw/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far up and to the left, the whole staff in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/nw/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/nw/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/w/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far to the left, the whole staff in view pointing to the left at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/w/r2",
+  "still": "stills/outfit_bellfounder_staff/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long dark staff with a golden bell-shaped head until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The long dark staff with a golden bell-shaped head is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/w/r3",
+  "still": "stills/outfit_bellfounder_staff/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black staff with a golden tip until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The long black staff with a golden tip is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_bellfounder_staff/attack/sw/r1",
+  "still": "stills/outfit_bellfounder_staff/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the staff back, then thrusts its point hard and far down and to the left, the whole staff in view pointing down and to the left at full reach, then returns to its stance, both feet planted. The staff stays one straight unbroken pole. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_roost_drakehide/attack/ne/r1",
+  "still": "stills/outfit_roost_drakehide/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws a broad steel sword and raises the sword high, then brings it down in one hard clear strike up and to the right, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_roost_drakehide/attack/w/r1",
+  "still": "stills/outfit_roost_drakehide/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws a broad steel sword and raises the sword high, then brings it down in one hard clear strike to the left, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_roost_drakehide/attack/w/r2",
+  "still": "stills/outfit_roost_drakehide/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the broad steel sword over the shoulder, then swings it down and forward so the broad steel sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The broad steel sword keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_roost_drakehide/attack/w/r3",
+  "still": "stills/outfit_roost_drakehide/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the broad steel sword over the shoulder, then swings it down and forward so the broad steel sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The broad steel sword keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_roost_drakehide/attack/nw/r1",
+  "still": "stills/outfit_roost_drakehide/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws a broad steel sword and raises the sword high, then brings it down in one hard clear strike up and to the left, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_pyre_stoker/attack/w/r1",
+  "still": "stills/outfit_pyre_stoker/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the iron poker high, then brings it down in one hard clear strike to the left, the iron poker fully in view past the body at the blow, then returns to its stance, both feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_pyre_stoker/attack/w/r2",
+  "still": "stills/outfit_pyre_stoker/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the thin black iron poker over the shoulder, then swings it down and forward so the thin black iron poker points to the left at arm's length, holds it there a moment, then brings it back to where it began. The thin black iron poker keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_pyre_stoker/attack/w/r3",
+  "still": "stills/outfit_pyre_stoker/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the thin straight black iron rod over the shoulder, then swings it down and forward so the thin straight black iron rod points to the left at arm's length, holds it there a moment, then brings it back to where it began. The thin straight black iron rod keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_pyre_stoker/attack/sw/r1",
+  "still": "stills/outfit_pyre_stoker/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the iron poker high, then brings it down in one hard clear strike down and to the left, the iron poker fully in view past the body at the blow, then returns to its stance, both feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_glade_staghunter/attack/e/r1",
+  "still": "stills/outfit_glade_staghunter/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the bow to the right at arm's length, draws the string back to the cheek, looses, then lowers the bow, both feet planted. The whole bow stays in view. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_glade_staghunter/attack/ne/r1",
+  "still": "stills/outfit_glade_staghunter/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the bow up and to the right at arm's length, draws the string back to the cheek, looses, then lowers the bow, both feet planted. The whole bow stays in view. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_glade_staghunter/attack/n/r1",
+  "still": "stills/outfit_glade_staghunter/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the bow up, away from the viewer at arm's length, draws the string back to the cheek, looses, then lowers the bow, both feet planted. The whole bow stays in view. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_hold_captain/attack/n/r1",
+  "still": "stills/outfit_hold_captain/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the sword high, then brings it down in one hard clear strike up, away from the viewer, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. The sword is seen above the shoulder at the top of the swing and past the side of the body at the blow. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_barrow_king/attack/n/r1",
+  "still": "stills/outfit_barrow_king/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the sword high, then brings it down in one hard clear strike up, away from the viewer, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. The sword is seen above the shoulder at the top of the swing and past the side of the body at the blow. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_knight/attack/nw/r1",
+  "still": "stills/outfit_knight/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the sword high, then brings it down in one hard clear strike up and to the left, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. The shield stays held still. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/s/r1",
+  "still": "stills/brood_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/se/r1",
+  "still": "stills/brood_wyvern/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/e/r1",
+  "still": "stills/brood_wyvern/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/ne/r1",
+  "still": "stills/brood_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/n/r1",
+  "still": "stills/brood_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/nw/r1",
+  "still": "stills/brood_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/w/r1",
+  "still": "stills/brood_wyvern/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "brood_wyvern/hit/sw/r1",
+  "still": "stills/brood_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and long neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/s/r1",
+  "still": "stills/bull_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/s/r2",
+  "still": "stills/bull_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "bull_wyvern/hit/s/r3",
+  "still": "stills/bull_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "bull_wyvern/hit/se/r1",
+  "still": "stills/bull_wyvern/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/e/r1",
+  "still": "stills/bull_wyvern/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/ne/r1",
+  "still": "stills/bull_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/n/r1",
+  "still": "stills/bull_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/nw/r1",
+  "still": "stills/bull_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/nw/r2",
+  "still": "stills/bull_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "bull_wyvern/hit/nw/r3",
+  "still": "stills/bull_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "bull_wyvern/hit/w/r1",
+  "still": "stills/bull_wyvern/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "bull_wyvern/hit/sw/r1",
+  "still": "stills/bull_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the horned head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/s/r1",
+  "still": "stills/crag_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/se/r1",
+  "still": "stills/crag_wyvern/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/e/r1",
+  "still": "stills/crag_wyvern/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/ne/r1",
+  "still": "stills/crag_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/n/r1",
+  "still": "stills/crag_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/nw/r1",
+  "still": "stills/crag_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/w/r1",
+  "still": "stills/crag_wyvern/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "crag_wyvern/hit/sw/r1",
+  "still": "stills/crag_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/s/r1",
+  "still": "stills/ledge_wyvern/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/se/r1",
+  "still": "stills/ledge_wyvern/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/e/r1",
+  "still": "stills/ledge_wyvern/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/ne/r1",
+  "still": "stills/ledge_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/ne/r2",
+  "still": "stills/ledge_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "ledge_wyvern/hit/ne/r3",
+  "still": "stills/ledge_wyvern/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "ledge_wyvern/hit/n/r1",
+  "still": "stills/ledge_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/n/r2",
+  "still": "stills/ledge_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "ledge_wyvern/hit/n/r3",
+  "still": "stills/ledge_wyvern/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "ledge_wyvern/hit/nw/r1",
+  "still": "stills/ledge_wyvern/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/w/r1",
+  "still": "stills/ledge_wyvern/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/sw/r1",
+  "still": "stills/ledge_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is struck and flinches hard: the head and neck jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "ledge_wyvern/hit/sw/r2",
+  "still": "stills/ledge_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "ledge_wyvern/hit/sw/r3",
+  "still": "stills/ledge_wyvern/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "is startled: it leans its head and neck back and to one side, shifts its weight back, then settles into its first pose, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "wyvern_fledgling/hit/s/r1",
+  "still": "stills/wyvern_fledgling/idle-s.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "wyvern_fledgling/hit/se/r1",
+  "still": "stills/wyvern_fledgling/idle-se.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "wyvern_fledgling/hit/e/r1",
+  "still": "stills/wyvern_fledgling/idle-e.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "wyvern_fledgling/hit/ne/r1",
+  "still": "stills/wyvern_fledgling/idle-ne.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "wyvern_fledgling/hit/n/r1",
+  "still": "stills/wyvern_fledgling/idle-n.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "wyvern_fledgling/hit/nw/r1",
+  "still": "stills/wyvern_fledgling/idle-nw.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "wyvern_fledgling/hit/w/r1",
+  "still": "stills/wyvern_fledgling/idle-w.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "wyvern_fledgling/hit/sw/r1",
+  "still": "stills/wyvern_fledgling/idle-sw.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/s/r1",
+  "still": "stills/pit_rat/idle-s.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/se/r1",
+  "still": "stills/pit_rat/idle-se.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/e/r1",
+  "still": "stills/pit_rat/idle-e.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/ne/r1",
+  "still": "stills/pit_rat/idle-ne.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/n/r1",
+  "still": "stills/pit_rat/idle-n.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/nw/r1",
+  "still": "stills/pit_rat/idle-nw.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/w/r1",
+  "still": "stills/pit_rat/idle-w.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_rat/hit/sw/r1",
+  "still": "stills/pit_rat/idle-sw.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "rat/hit/ne/r1",
+  "still": "stills/rat/idle-ne.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "rat/hit/n/r1",
+  "still": "stills/rat/idle-n.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "rat/hit/nw/r1",
+  "still": "stills/rat/idle-nw.png",
+  "w": 48,
+  "h": 48,
+  "action": "is struck and flinches hard: the head and shoulders jerks back away from the blow, the body recoils a little, then it settles back to its stance, feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/s/r1",
+  "still": "stills/grayjaw/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard down toward the viewer with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/se/r1",
+  "still": "stills/grayjaw/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard down and to the right with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/e/r1",
+  "still": "stills/grayjaw/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard to the right with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/ne/r1",
+  "still": "stills/grayjaw/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard up and to the right with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/n/r1",
+  "still": "stills/grayjaw/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard up, away from the viewer with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/nw/r1",
+  "still": "stills/grayjaw/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard up and to the left with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/w/r1",
+  "still": "stills/grayjaw/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard to the left with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grayjaw/attack/sw/r1",
+  "still": "stills/grayjaw/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "crouches back, then lunges its head and shoulders hard down and to the left with jaws wide open and snaps them shut in a savage bite, then draws back to its stance, hind paws planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "the_landlord/attack/se/r1",
+  "still": "stills/the_landlord/idle-se.png",
+  "w": 96,
+  "h": 72,
+  "action": "heaves the wooden barrel off its shoulder high over its head, then slams it down hard on the ground down and to the right, bending low over it at the blow, then lifts it back onto its shoulder. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "the_landlord/attack/ne/r1",
+  "still": "stills/the_landlord/idle-ne.png",
+  "w": 96,
+  "h": 72,
+  "action": "heaves the wooden barrel off its shoulder high over its head, then slams it down hard on the ground up and to the right, bending low over it at the blow, then lifts it back onto its shoulder. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "the_landlord/attack/nw/r1",
+  "still": "stills/the_landlord/idle-nw.png",
+  "w": 96,
+  "h": 72,
+  "action": "heaves the wooden barrel off its shoulder high over its head, then slams it down hard on the ground up and to the left, bending low over it at the blow, then lifts it back onto its shoulder. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "lord_krell/attack/n/r1",
+  "still": "stills/lord_krell/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the sword high, then brings it down in one hard clear strike up, away from the viewer, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "lord_krell/attack/n/r2",
+  "still": "stills/lord_krell/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the robe, never hidden. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "lord_krell/attack/n/r3",
+  "still": "stills/lord_krell/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "lord_krell/attack/e/r1",
+  "still": "stills/lord_krell/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the sword high, then brings it down in one hard clear strike to the right, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "lord_krell/attack/e/r2",
+  "still": "stills/lord_krell/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points to the right at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the robe, never hidden. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "lord_krell/attack/e/r3",
+  "still": "stills/lord_krell/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long steel sword over the shoulder, then swings it down and forward so the long steel sword points to the right at arm's length, holds it there a moment, then brings it back to where it began. The long steel sword keeps the same shape the whole time and stays in one hand. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "sergeant_brill/attack/n/r1",
+  "still": "stills/sergeant_brill/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the short sword high, then brings it down in one hard clear strike up, away from the viewer, the short sword fully in view past the body at the blow, then returns to its stance, both feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "sergeant_brill/attack/n/r2",
+  "still": "stills/sergeant_brill/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the short sword over the shoulder, then swings it down and forward so the short sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The short sword keeps the same shape the whole time and stays in one hand. The sword shows clearly beside the body, never hidden. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "sergeant_brill/attack/n/r3",
+  "still": "stills/sergeant_brill/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the short sword over the shoulder, then swings it down and forward so the short sword points up, away from the viewer at arm's length, holds it there a moment, then brings it back to where it began. The short sword keeps the same shape the whole time and stays in one hand. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "sergeant_brill/attack/ne/r1",
+  "still": "stills/sergeant_brill/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the short sword high, then brings it down in one hard clear strike up and to the right, the short sword fully in view past the body at the blow, then returns to its stance, both feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "foreman_hobb/attack/w/r1",
+  "still": "stills/foreman_hobb/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the great sword high, then brings it down in one hard clear strike to the left, the great sword fully in view past the body at the blow, then returns to its stance, both feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "foreman_hobb/attack/sw/r1",
+  "still": "stills/foreman_hobb/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the great sword high, then brings it down in one hard clear strike down and to the left, the great sword fully in view past the body at the blow, then returns to its stance, both feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "hangman_crale/attack/n/r1",
+  "still": "stills/hangman_crale/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts a heavy crossbow up up, away from the viewer to the shoulder, its bow arms in view past both sides of the body, fires with a hard kick back, then lowers it, both feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "rat_king/attack/nw/r1",
+  "still": "stills/rat_king/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "rears back and swipes one clawed hand hard up and to the left, the claws in view past the robe at the blow, then returns to its stance. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "rat_king/attack/nw/r2",
+  "still": "stills/rat_king/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts one furry clawed hand and reaches it far out up and to the left past the edge of the robe, raking down, then draws it back under the robe. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "rat_king/attack/nw/r3",
+  "still": "stills/rat_king/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "stretches one long furry arm out up and to the left past the robe and rakes the claws downward, then draws it back. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "the_burnmaster/attack/nw/r1",
+  "still": "stills/the_burnmaster/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the hammer high, then brings it down in one hard clear strike up and to the left, the hammer fully in view past the body at the blow, then returns to its stance, both feet planted. The hammer lands in front, never behind. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "the_burnmaster/attack/nw/r2",
+  "still": "stills/the_burnmaster/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the big square stone hammer over the shoulder, then swings it down and forward so the big square stone hammer points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The big square stone hammer keeps the same shape the whole time and stays in one hand. The round iron shield stays on the other arm. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "the_burnmaster/attack/nw/r3",
+  "still": "stills/the_burnmaster/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the heavy square hammer over the shoulder, then swings it down and forward so the heavy square hammer points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The heavy square hammer keeps the same shape the whole time and stays in one hand. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "sister_marl/attack/w/r1",
+  "still": "stills/sister_marl/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the long curved iron hook high, then brings it down in one hard clear strike to the left, the long curved iron hook fully in view past the body at the blow, then returns to its stance, both feet planted. There is only ever one hook. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/s/r1",
+  "still": "stills/reek/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/se/r1",
+  "still": "stills/reek/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/se/r2",
+  "still": "stills/reek/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "slumps forward, sinks down and lies face down flat along the ground, limp, and stays there. In the last frames it lies completely flat. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "reek/death/se/r3",
+  "still": "stills/reek/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "falls slowly forward and lies flat on its front along the ground, and stays there. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "reek/death/e/r1",
+  "still": "stills/reek/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/ne/r1",
+  "still": "stills/reek/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/n/r1",
+  "still": "stills/reek/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/nw/r1",
+  "still": "stills/reek/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/w/r1",
+  "still": "stills/reek/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/sw/r1",
+  "still": "stills/reek/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: its smoky body sags, folds down and collapses into a low flat heap of grey ash spread on the ground, and lies there. In the last frames no figure stands, only the low flat heap. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/death/sw/r2",
+  "still": "stills/reek/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "slumps forward, sinks down and lies face down flat along the ground, limp, and stays there. In the last frames it lies completely flat. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "reek/death/sw/r3",
+  "still": "stills/reek/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "falls slowly forward and lies flat on its front along the ground, and stays there. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "gray_whelp/death/e/r1",
+  "still": "stills/gray_whelp/idle-e.png",
+  "w": 48,
+  "h": 48,
+  "action": "dies: its legs give way, it topples onto its side and lies flat on the ground, legs limp, eyes shut. In the last frames it lies flat and still. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "gray_whelp/death/w/r1",
+  "still": "stills/gray_whelp/idle-w.png",
+  "w": 48,
+  "h": 48,
+  "action": "dies: its legs give way, it topples onto its side and lies flat on the ground, legs limp, eyes shut. In the last frames it lies flat and still. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "greened_pikeman/death/w/r1",
+  "still": "stills/greened_pikeman/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "dies: it crumples to the ground and lies flat, and its pike falls with it and lies flat along the ground beside it. In the last frames nothing stands upright. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "greened_pikeman/attack/nw/r1",
+  "still": "stills/greened_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far up and to the left, the whole pike in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "greened_pikeman/attack/ne/r1",
+  "still": "stills/greened_pikeman/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far up and to the right, the whole pike in view pointing up and to the right at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "greened_pikeman/attack/ne/r2",
+  "still": "stills/greened_pikeman/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the pike until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "greened_pikeman/attack/ne/r3",
+  "still": "stills/greened_pikeman/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long thin spear until it points up and to the right, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the right, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "greened_pikeman/attack/e/r1",
+  "still": "stills/greened_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far to the right, the whole pike in view pointing to the right at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "greened_pikeman/attack/e/r2",
+  "still": "stills/greened_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the pike until it points to the right, slides it back, then pushes it forward to full reach with the sharp tip leading to the right, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "greened_pikeman/attack/e/r3",
+  "still": "stills/greened_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long thin spear until it points to the right, slides it back, then pushes it forward to full reach with the sharp tip leading to the right, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "greened_pikeman/attack/w/r1",
+  "still": "stills/greened_pikeman/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far to the left, the whole pike in view pointing to the left at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "greened_pikeman/attack/w/r2",
+  "still": "stills/greened_pikeman/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the pike until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "greened_pikeman/attack/w/r3",
+  "still": "stills/greened_pikeman/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long thin spear until it points to the left, slides it back, then pushes it forward to full reach with the sharp tip leading to the left, then lifts it upright again. The long thin spear is one straight unbroken pole with a single metal head, and the head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "frozen_pikeman/attack/e/r1",
+  "still": "stills/frozen_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far to the right, the whole pike in view pointing to the right at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "frozen_pikeman/attack/e/r2",
+  "still": "stills/frozen_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stays standing upright inside its block of ice while its arm lowers the long pike to point to the right, pushes it forward to full reach, then lifts it upright again. The block of ice stays upright. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "frozen_pikeman/attack/e/r3",
+  "still": "stills/frozen_pikeman/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands upright, a soldier in a tall block of ice. The block rocks forward a little and the pike tips down to point to the right, then both stand straight again. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "frozen_pikeman/attack/nw/r1",
+  "still": "stills/frozen_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far up and to the left, the whole pike in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "barrow_pikeman/attack/nw/r1",
+  "still": "stills/barrow_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far up and to the left, the whole pike in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "banded_pikeman/attack/nw/r1",
+  "still": "stills/banded_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far up and to the left, the whole pike in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "charred_pikeman/attack/nw/r1",
+  "still": "stills/charred_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the pike back, then thrusts its point hard and far up and to the left, the whole pike in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The pike stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "charred_pikeman/attack/nw/r2",
+  "still": "stills/charred_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the dark pike until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The dark pike is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "charred_pikeman/attack/nw/r3",
+  "still": "stills/charred_pikeman/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lowers the long black halberd until it points up and to the left, slides it back, then pushes it forward to full reach with the sharp tip leading up and to the left, then lifts it upright again. The long black halberd is one straight unbroken pole with a single metal head, and the head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "salt_boiler/attack/w/r1",
+  "still": "stills/salt_boiler/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the long rake high, then brings it down in one hard clear strike to the left, the long rake fully in view past the body at the blow, then returns to its stance, both feet planted. The rake head lands in front, never behind. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "salt_boiler/attack/w/r2",
+  "still": "stills/salt_boiler/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points to the left at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "salt_boiler/attack/w/r3",
+  "still": "stills/salt_boiler/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points to the left at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "salt_boiler/attack/sw/r1",
+  "still": "stills/salt_boiler/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the long rake high, then brings it down in one hard clear strike down and to the left, the long rake fully in view past the body at the blow, then returns to its stance, both feet planted. The rake head lands in front, never behind. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "salt_boiler/attack/sw/r2",
+  "still": "stills/salt_boiler/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points down and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "salt_boiler/attack/sw/r3",
+  "still": "stills/salt_boiler/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points down and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "salt_boiler/attack/nw/r1",
+  "still": "stills/salt_boiler/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the long rake high, then brings it down in one hard clear strike up and to the left, the long rake fully in view past the body at the blow, then returns to its stance, both feet planted. The rake head lands in front, never behind. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "salt_boiler/attack/nw/r2",
+  "still": "stills/salt_boiler/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long wooden rake with a grey metal head over the shoulder, then swings it down and forward so the long wooden rake with a grey metal head points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long wooden rake with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head is always at the front end. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "salt_boiler/attack/nw/r3",
+  "still": "stills/salt_boiler/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the long hoe with a grey metal head over the shoulder, then swings it down and forward so the long hoe with a grey metal head points up and to the left at arm's length, holds it there a moment, then brings it back to where it began. The long hoe with a grey metal head keeps the same shape the whole time and stays in one hand. The grey metal head leads. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "salt_boiler/attack/se/r1",
+  "still": "stills/salt_boiler/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the long rake high, then brings it down in one hard clear strike down and to the right, the long rake fully in view past the body at the blow, then returns to its stance, both feet planted. The rake head lands in front, never behind. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grave_guard/attack/w/r1",
+  "still": "stills/grave_guard/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the sword high, then brings it down in one hard clear strike to the left, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. The sword strikes past the front edge of the shield. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "grave_guard/attack/w/r2",
+  "still": "stills/grave_guard/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the sword over the shoulder, then swings it down and forward so the sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The sword keeps the same shape the whole time and stays in one hand. The tall shield stays in front on the same side the whole time. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "grave_guard/attack/w/r3",
+  "still": "stills/grave_guard/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "lifts the straight sword over the shoulder, then swings it down and forward so the straight sword points to the left at arm's length, holds it there a moment, then brings it back to where it began. The straight sword keeps the same shape the whole time and stays in one hand. The tall shield does not move. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "grave_guard/attack/nw/r1",
+  "still": "stills/grave_guard/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the sword high, then brings it down in one hard clear strike up and to the left, the sword fully in view past the body at the blow, then returns to its stance, both feet planted. The sword strikes past the front edge of the shield. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "drover/attack/n/r1",
+  "still": "stills/drover/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the spear back, then thrusts its point hard and far up, away from the viewer, the whole spear in view pointing up, away from the viewer at full reach, then returns to its stance, both feet planted. The spear stays one straight unbroken pole. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "drover/attack/ne/r1",
+  "still": "stills/drover/idle-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the spear back, then thrusts its point hard and far up and to the right, the whole spear in view pointing up and to the right at full reach, then returns to its stance, both feet planted. The spear stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/attack/n/r1",
+  "still": "stills/reek/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws one long arm back and swings its fist hard up, away from the viewer, the arm fully stretched at the blow, then returns to its stance. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "reek/attack/s/r1",
+  "still": "stills/reek/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws one long arm back and swings its fist hard down toward the viewer, the arm fully stretched at the blow, then returns to its stance. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "kobold_tosher/attack/nw/r1",
+  "still": "stills/kobold_tosher/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the spear back, then thrusts its point hard and far up and to the left, the whole spear in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The spear stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "kobold_delver/attack/nw/r1",
+  "still": "stills/kobold_delver/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "draws the spear back, then thrusts its point hard and far up and to the left, the whole spear in view pointing up and to the left at full reach, then returns to its stance, both feet planted. The spear stays one straight unbroken pole. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "hobgoblin_foreman/attack/n/r1",
+  "still": "stills/hobgoblin_foreman/idle-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the pick high, then brings it down in one hard clear strike up, away from the viewer, the pick fully in view past the body at the blow, then returns to its stance, both feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "pit_drowned/attack/w/r1",
+  "still": "stills/pit_drowned/idle-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises one arm high overhead, then swipes its open hand down hard to the left, the arm fully stretched past the body at the blow, then returns to its stance, both feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "glade_poacher/attack/s/r1",
+  "still": "stills/glade_poacher/idle-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "raises the knife high, then brings it down in one hard clear strike down toward the viewer, the knife fully in view past the body at the blow, then returns to its stance, both feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_druid/idle/se/r1",
+  "still": "stills/outfit_druid/idle-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands still at ease, both feet planted and never lifting, only breathing: the chest slowly swells and settles and the cloak sways a little, a calm seamless loop. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_druid/idle/sw/r1",
+  "still": "stills/outfit_druid/idle-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands still at ease, both feet planted and never lifting, only breathing: the chest slowly swells and settles and the cloak sways a little, a calm seamless loop. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_druid/idle/nw/r1",
+  "still": "stills/outfit_druid/idle-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands still at ease, both feet planted and never lifting, only breathing: the chest slowly swells and settles and the cloak sways a little, a calm seamless loop. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_javelin/idle/e/r1",
+  "still": "stills/outfit_javelin/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands still at ease, both feet planted and never lifting, only breathing: the chest slowly swells and settles. The javelin stays exactly the same length and does not move. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_javelin/idle/e/r2",
+  "still": "stills/outfit_javelin/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands perfectly still, both feet planted, breathing gently: only the chest and shoulders rise and fall by a pixel. The upright javelin stands on the ground like a post and never moves, tilts or lifts. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 23
+ },
+ {
+  "key": "outfit_javelin/idle/e/r3",
+  "still": "stills/outfit_javelin/idle-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "stands like a guard on duty, breathing slowly. The arms and the upright javelin are frozen; only the chest moves. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty.",
+  "seed": 35
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/s/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-s.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/se/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-se.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/e/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-e.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/ne/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-ne.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/n/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-n.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/nw/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-nw.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/w/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-w.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/rest/sw/r1",
+  "still": "stills/outfit_mosslight_stalker_bow/attack-sw.png",
+  "w": 64,
+  "h": 64,
+  "action": "slowly lowers the bow and lets the string go slack, the arrow gone, then stands at rest with the bow held low at the side in one hand, the whole bow in view, both feet planted. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. A plain body animation: no impact flash, no sparks, no fire, no glow, no motion lines, nothing new appears in the frame.",
+  "seed": 11
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/s/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace down toward the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/se/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/se/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace down and to the right, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/e/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/e/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace to the right, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/ne/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/ne/r1/5.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace up and to the right, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/n/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/n/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace up, away from the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/nw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/nw/r1/6.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace up and to the left, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/w/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/w/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace to the left, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/sw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/sw/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "walks in place at a steady pace down and to the left, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the cloak swaying, a seamless loop. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/s/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/s/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/s/r2",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 23,
+  "action": "walks in place at a steady pace down toward the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the horned hood staying the same, a seamless loop. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/walk/s/r3",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/s/r1/8.png",
+  "w": 64,
+  "h": 64,
+  "seed": 35,
+  "action": "walks in place at a steady pace down toward the viewer, the left and right legs alternating clearly with each foot lifting in turn, the bow held low at the side in one hand the whole time, the horned hood staying the same, a seamless loop. It faces the viewer the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/se/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/se/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/se/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/se/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It faces down and to the right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/e/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/e/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/e/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/e/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It stands side-on in profile facing right the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/ne/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/ne/r1/5.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It is seen from behind at an angle, facing up and to the right the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/n/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/n/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/n/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/n/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It is seen from behind the whole time, facing straight away from the viewer; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/nw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/nw/r1/6.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/nw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/nw/r1/6.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It is seen from behind at an angle, facing up and to the left the whole time; its face never shows. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/w/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/w/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/death/w/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/w/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "slumps, sinks to its knees, then falls and lies flat along the ground, limp, the bow lying flat on the ground beside it. In the last frames nothing stands upright. It stands side-on in profile facing left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ },
+ {
+  "key": "outfit_mosslight_stalker_bow/hit/sw/r1",
+  "still": "raw/outfit_mosslight_stalker_bow/rest/sw/r1/7.png",
+  "w": 64,
+  "h": 64,
+  "seed": 11,
+  "action": "is startled: it leans its head and shoulders back, shifts its weight back, then settles into its first pose, feet planted, the bow held low the whole time. It faces down and to the left the whole time. It keeps facing exactly the same direction and never turns. Same body, same gear, same colours, same size in every frame. Only the body and what it holds move; the space around it stays completely empty."
+ }
+]

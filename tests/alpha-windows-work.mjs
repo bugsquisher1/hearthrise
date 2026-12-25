@@ -36,7 +36,7 @@
 //   AW-22 THE JOBS LIST (in the page): G opens the Work window on the work day, the Jobs list and the trades, every number the server's;
 //         no gathering or bench row is drawn; Start is ONE hr_trade_job_start naming the quote's recipe, count and fee; the running job's
 //         line and its Stop come from the server's next read and survive a reload; Stop is ONE hr_trade_job_end, early
-//   AW-WB THE WORKSTATIONS IN TODAY'S WINDOW, desktop and phone: a job behind a tier says which, Buy asks and the yes sends ONE hr_bench_buy, a worn
+//   AW-WB THE WORKSTATIONS IN TODAY'S WINDOW, desktop and phone: a job behind a tier says which, Buy asks and the yes sends ONE hr_bench_buy_shown, a worn
 //         tool's price is in the quote and in the Start; off, the card and the fee are as before
 //   AW-FIT A TRADE'S TOOL FITTING, desktop and phone: the card's picker lists every fitting and what it does, one not owned is off; a pick is ONE
 //         hr_work_fit_set and its answer stands at once; the line says the time left, what a start takes, that none is left, or that it does nothing here
@@ -208,6 +208,26 @@ async function jobsRules(base) {
     const long = { ...job, started_at: new Date(eve - H).toISOString(), ends_at: new Date(eve + 5 * H).toISOString() };
     const over = TS.workDayAt(at({ work_day: late, state: { active_kind: 'gather', active_id: 'chop_normal', accrued_to: long.started_at }, trade_jobs: { trades: {}, job: long } }), eve + 2 * H);
     if (JSON.stringify([rest, over]) !== JSON.stringify([{ capMs: 10 * H, leftMs: 10 * H }, { capMs: 10 * H, leftMs: 8 * H }])) fails.push('AW-J1 the work day past midnight reads ' + JSON.stringify([rest, over]));
+    /* THE HERO ON A JOB STANDS `idle` (Tyler 2026-12-24: Work Time stood still for a whole job): its job counts from the job's own start to its end, never
+       from an old watermark, and reads what the settle charges (hr_trade_job_close folds [started, ended] onto the hero's day). Noon, so no case leans on the hour */
+    const day0 = Math.floor(t0 / 86400000) * 86400000, noon = day0 + 12 * H, iso = (x) => new Date(x).toISOString(), M = 60000;
+    const idleAt = (day2, from, to, nowMs) => TS.workDayAt(at({ work_day: { ...wd, ...day2 }, state: { active_kind: 'idle', accrued_to: iso(day0 + H) }, trade_jobs: { trades: {}, job: from === null ? null : { ...job, started_at: iso(from), ends_at: iso(to) } } }), nowMs);
+    const got = {
+      running: idleAt({}, noon, noon + 6 * H, noon + 90 * M),
+      minuteOn: idleAt({}, noon, noon + 6 * H, noon + 91 * M),
+      second: idleAt({ today_ms: 3 * H, used_ms: 3 * H, left_ms: 7 * H }, noon, noon + 6 * H, noon + 2 * H),
+      premium: idleAt({ premium: true, base_ms: 12 * H, cap_ms: 12 * H, left_ms: 12 * H }, noon, noon + 6 * H, noon + H),
+      bought: idleAt({ extra_ms: 2 * H, cap_ms: 12 * H, today_ms: 9 * H, used_ms: 9 * H, left_ms: 3 * H }, noon, noon + 3 * H, noon + 2 * H),
+      ended: idleAt({}, noon, noon + 2 * H, noon + 5 * H),
+      settled: idleAt({ today_ms: 2 * H, used_ms: 2 * H, left_ms: 8 * H }, null, null, noon + 5 * H),
+      overReset: idleAt({ today_ms: 4 * H, used_ms: 4 * H, left_ms: 6 * H }, day0 + 23 * H, day0 + 29 * H, day0 + 26 * H),
+      /* the same job once an answer has come in the new day, the used hours still the old day's */
+      overResetRead: idleAt({ today: iso(day0 + 86400000).slice(0, 10), used_ms: 4 * H }, day0 + 23 * H, day0 + 29 * H, day0 + 26 * H),
+      /* ended before the reset and not settled yet: nothing of the new day is spent */
+      endedBefore: idleAt({ today: iso(day0 + 86400000).slice(0, 10), used_ms: 4 * H }, day0 + 21 * H, day0 + 23 * H, day0 + 24 * H + M),
+    };
+    const want = { running: [10, 8.5], minuteOn: [10, 8.5 - 1 / 60], second: [10, 5], premium: [12, 11], bought: [12, 1], ended: [10, 8], settled: [10, 8], overReset: [10, 8], overResetRead: [10, 8], endedBefore: [10, 10] };
+    for (const [name, [cap, left]] of Object.entries(want)) if (got[name].capMs !== cap * H || got[name].leftMs !== Math.round(left * H)) fails.push('AW-J1 an idle hero with a job, ' + name + ', reads ' + JSON.stringify(got[name]));
   }
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);
@@ -993,7 +1013,7 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, s, up } = await open({ viewport, mutateEnv: town });
       s.onCall = (name, b) => {
         const tj = s.env.trade_jobs;
-        if (name === 'hr_bench_buy') { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; const x = tj.work.benches[0]; x.tier = b.p_tier; x.next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: true, goods: {}, recipes: 4, usable: 0, band: 4 }; tj.recipes[0].quote = Object.assign({}, tj.recipes[0].quote); tj.recipes[1].quote = tj.recipes[0].quote; }
+        if (name === 'hr_bench_buy_shown') { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; const x = tj.work.benches[0]; x.tier = b.p_tier; x.next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: true, goods: {}, recipes: 4, usable: 0, band: 4 }; tj.recipes[0].quote = Object.assign({}, tj.recipes[0].quote); tj.recipes[1].quote = tj.recipes[0].quote; }
       };
       const card = () => page.evaluate((w) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job'), seen = (q) => { const el = c && c.querySelector(q); return el && el.getClientRects().length ? el.textContent : ''; };
         return { quote: seen('.hw-job-quote'), tool: seen('.hw-job-tool'), own: seen('.hw-bench-own'), next: seen('.hw-bench-next > span'), now: seen('.hw-bench-now'), buy: seen('[data-hs-act="tjob-bench"]'), ask: seen('.hw-confirm-q'),
@@ -1023,20 +1043,20 @@ async function checks(overrides, shots, opts) {
         if (full.goods !== HEAD + '120|0' || full.off || full.next !== 'Sturdy Kitchen +5% speed' || full.now) say('with every good held the tier reads ' + JSON.stringify(full));
         await page.click(W + ' [data-hs-act="tjob-bench-no"]');
         await page.waitForTimeout(300);
-        if (sent(s, 'hr_bench_buy').length) { say('Cancel bought the tier'); await ctx.close(); continue; }
+        if (sent(s, 'hr_bench_buy_shown').length) { say('Cancel bought the tier'); await ctx.close(); continue; }
         /* Buy asks; Cancel sends nothing; the yes sends ONE purchase at the price read, and the tier and its job are the server's next read */
         await page.click(W + ' [data-hs-act="tjob-bench"]');
         const ask = (await card()).ask;
         const inside = await page.evaluate((w) => { const b = document.querySelector(w).getBoundingClientRect(); return ['yes', 'no'].every((k) => { const el = document.querySelector(w + ' [data-hs-act="tjob-bench-' + k + '"]'); el.scrollIntoView({ block: 'nearest' }); const q = el.getBoundingClientRect(); return q.width > 0 && q.left >= b.left && q.right <= b.right && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === el; }); }, W);
-        if (ask !== 'Buy the Sturdy Kitchen for 150,000 gp and these materials?' || !inside || sent(s, 'hr_bench_buy').length) say('Buy asked ' + JSON.stringify(ask) + ', its two buttons ' + (inside ? 'in reach' : 'out of reach') + ', and sent ' + sent(s, 'hr_bench_buy').length);
+        if (ask !== 'Buy the Sturdy Kitchen for 150,000 gp and these materials?' || !inside || sent(s, 'hr_bench_buy_shown').length) say('Buy asked ' + JSON.stringify(ask) + ', its two buttons ' + (inside ? 'in reach' : 'out of reach') + ', and sent ' + sent(s, 'hr_bench_buy_shown').length);
         await page.click(W + ' [data-hs-act="tjob-bench-no"]');
         await page.waitForTimeout(300);
-        if ((await card()).ask || sent(s, 'hr_bench_buy').length) say('Cancel left the question or bought it');
+        if ((await card()).ask || sent(s, 'hr_bench_buy_shown').length) say('Cancel left the question or bought it');
         await page.click(W + ' [data-hs-act="tjob-bench"]');
         await page.click(W + ' [data-hs-act="tjob-bench-yes"]');
         await wait(page, (w) => document.querySelector(w + ' .hw-bench-own').textContent === 'Sturdy Kitchen', W, 8000);
-        const buy = sent(s, 'hr_bench_buy').map((c) => c.body), after = await card();
-        if (buy.length !== 1 || buy[0].p_trade !== 'cooking' || buy[0].p_tier !== 2 || buy[0].p_price !== 150000 || !buy[0].p_idem) say('the yes sent ' + JSON.stringify(buy));
+        const buy = sent(s, 'hr_bench_buy_shown').map((c) => c.body), after = await card();
+        if (buy.length !== 1 || buy[0].p_trade !== 'cooking' || buy[0].p_tier !== 2 || buy[0].p_price !== 150000 || !buy[0].p_goods || !Object.keys(buy[0].p_goods).length || !buy[0].p_idem) say('the yes sent ' + JSON.stringify(buy));
         if (after.own !== (phone ? '' : 'Sturdy Kitchen') || after.ask || after.goods) say('a bought tier reads ' + JSON.stringify(after));
         /* a tier whose recipes wait for a hunting ground says so beside its price (1800-tools-wear-from.sql) */
         if (after.buy !== 'Buy for 530,000 gp' || after.now !== (phone ? '' : 'Recipes usable now: 0 of 4 · Hunt The Pyre Field first')) say('a tier with no recipe usable yet reads ' + JSON.stringify(after));
@@ -1055,7 +1075,7 @@ async function checks(overrides, shots, opts) {
         for (const x of s.env.trade_jobs.recipes) if (x.quote.work) x.quote.work = { tools: 0, made: 0, tool_gold: 0, gold: 0 };
         s.env.trade_jobs.work.tool.wears_from = 15;
         await pushEnvelope(page, s);
-        const fresh = await wait(page, (w) => { const e = document.querySelector(w + ' .hw-job-tool'); return !!e && e.textContent === 'Kitchen Knife, no wear until hero Level 15'; }, W, 8000);
+        const fresh = await wait(page, (w) => { const e = document.querySelector(w + ' .hw-job-tool'); return !!e && e.textContent === 'Kitchen Knife, unbreakable until hero Level 15'; }, W, 8000);
         if (!fresh) say('a new company\'s tool reads ' + JSON.stringify((await card()).tool));
         s.env.trade_jobs.work.tool.wears_from = null;
         /* dark, the server sends no `work`: the fee as before, and neither line */
@@ -1276,7 +1296,7 @@ const MUTANTS = [
   ['AW-FIT a pick puts the amount back to the most', 'src/shell/windows/work-bench.js', '    if (ans.ok) again(repaint);\n', ''],
   ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],
   ['AW-FIT a job it does nothing for says nothing', 'src/shell/windows/work-bench.js', "if (own.idle) return t('work.fit_idle');", ''],
-  ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price)', 'trade, next.tier, next.price - 1)'],
+  ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price, next.goods)', 'trade, next.tier, next.price - 1, next.goods)'],
   ['AW-22 the window forgets the job just run', 'src/shell/windows/work-jobs.js', 'const again = ranRow(order, job, last, open);', 'const again = undefined;'],
   ['jobs: a job that cannot start is picked again (AW-J2)', 'src/shell/windows/work-jobs.js', 'last && last.recipe) && open(r));', 'last && last.recipe));'],
   ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],
@@ -1419,6 +1439,9 @@ const MUTANTS = [
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
   ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],
+  ['jobs: an idle hero on a job is not counted', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', "const from = job && isWorkKind(st.active_kind) ? job.startedAt :"],
+  ['jobs: a job counts from the old watermark', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', 'const from = job ? ms(st.accrued_to) :'],
+  ['jobs: a job ended before the reset spends the new day', 'src/session/trade-sections.js', 'spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : null', 'spent ? spent.leftMs : null'],
   ['jobs: the work day says what is used as left', 'src/session/trade-sections.js', 'leftMs: n(s.left_ms)', 'leftMs: n(s.today_ms)'],
   ['jobs: the unlock names the job the Level already opened', 'src/shell/windows/skills.js', '  const next = jobsOf(trade).filter((j) => j.R > level);', '  const next = jobsOf(trade).filter((j) => j.R >= level - 10);'],
   ['jobs: the trade bar is drawn outside the server\'s Level', 'src/shell/windows/skills.js', '  if (!Number.isSafeInteger(lo) || r.xp < lo || (hi !== null && r.xp >= hi)) return null;', '  if (!Number.isSafeInteger(lo)) return null;'],

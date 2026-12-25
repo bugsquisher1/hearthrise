@@ -25,6 +25,9 @@
 // every control stays off until the server has answered, and a refusal
 // keeps the draft and outlines its condition. On a phone (922×423) it is a full sheet.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ironhud.js';
+import { heroTitle } from '../hero-title.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { METRICS, MAX_CONDITIONS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
 import { vitalsOf } from '../../session/party-sections.js';
@@ -360,6 +363,8 @@ function nudge(c, by) {
 const EVENTS = Object.freeze(['mouseover', 'focusin']), IRON_EVENTS = Object.freeze([...EVENTS, 'mouseout', 'focusout', 'pointerdown']);
 Object.defineProperty(renderConfigureAction, 'events', { get: () => (IRON.body ? IRON_EVENTS : EVENTS) });
 
+/** Whose bar it is, in its heading (../hero-title.js); one hero, the window's own name. */
+renderConfigureAction.title = (ctx) => (ctx && uiIron(ctx.doc) ? heroTitle(ctx, t('ironhud.configure')) : null);
 renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, hit) {
   const cs = ctx.character;
   const s = draftOf(cs);

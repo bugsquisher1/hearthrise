@@ -30,11 +30,14 @@ const PORT = Number(opt('--port', 8801));
 /* The way's lines: the weapon family, the off-hand, the armour line, the ammo. */
 const WAYS = {
   tank: { skill: 'melee', weapon: (it) => it.weaponType === 'sword' && !it.twoHanded, shield: (id) => /shield|grate/.test(id), armor: 'plate', ammo: null },
-  dual_axes: { skill: 'melee', weapon: (it) => it.weaponType === 'axe', armor: 'plate', ammo: null },
+  dual_axes: { skill: 'melee', weapon: (it) => it.weaponType === 'axe' && it.discipline !== 'scythe', armor: 'plate', ammo: null },
   club: { skill: 'melee', weapon: (it) => it.weaponType === 'hammer' && it.twoHanded, armor: 'plate', ammo: null },
-  mage: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && !it.twoHanded, shield: (id) => /spellbook|codex|primer/.test(id), armor: 'cloth', ammo: 'rune' },
-  ranger: { skill: 'ranged', weapon: (it) => it.weaponType === 'ranged' && it.twoHanded, armor: 'hide', ammo: 'arrows' },
-  healer: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && it.twoHanded, armor: 'cloth', ammo: 'rune' },
+  mage: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && !it.twoHanded && it.discipline !== 'grimoire', shield: (id) => /spellbook|codex|primer/.test(id), armor: 'cloth', ammo: 'rune' },
+  ranger: { skill: 'ranged', weapon: (it) => it.weaponType === 'ranged' && it.discipline !== 'crossbow' && it.discipline !== 'javelin', armor: 'hide', ammo: 'arrows' },
+  healer: { skill: 'magic', weapon: (it) => it.weaponType === 'magic' && it.twoHanded && it.discipline !== 'grimoire', armor: 'cloth', ammo: 'rune' },
+  scythe: { skill: 'melee', weapon: (it) => it.discipline === 'scythe', armor: 'plate', ammo: null },
+  javelin: { skill: 'ranged', weapon: (it) => it.discipline === 'javelin', shield: (id) => /shield|grate/.test(id), armor: 'hide', ammo: null },
+  grimoire: { skill: 'magic', weapon: (it) => it.discipline === 'grimoire', armor: 'cloth', ammo: 'rune' },
 };
 const ARMOR = {
   plate: { helmet: '_helm', body: '_platebody', pants: '_platelegs', boots: '_boots', gloves: '_gauntlets', belt: '_belt', tiers: ['bronze', 'iron', 'steel', 'mithril', 'rune', 'ember', 'dawn', 'cobalt', 'wolfram'] },

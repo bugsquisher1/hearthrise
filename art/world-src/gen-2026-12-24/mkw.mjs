@@ -1,0 +1,6 @@
+import { writeFileSync } from 'node:fs';
+const T='Redraw this pixel art sorcerer so she is clearly a woman at small size, keeping the same huge open book held in both hands, the same black and oxblood red robe with brass clasps, black gloves and pose. ';
+const E=' Practical, fully covered robe with a high collar. Same height, same feet position, one dark outline, few flat shades, crisp pixels, no glow, nothing else in the picture.';
+const V={a:'She has very long straight silver hair falling past the shoulders down to the waist on both sides, a pale soft oval face with dark eyes and dark red lips, narrow sloping shoulders, slim arms, a fitted bodice with a brass belt at a narrow waist, and a long robe skirt that flares wide to the floor.',b:'She has long silver hair, one thick braid falling over the front of one shoulder and the rest loose behind her, a pale stern face with dark eyes and dark red lips, narrow shoulders, slim fitted sleeves with wide cuffs, a cinched waist with a brass belt, and a long robe skirt that flares out to the floor.'};
+const jobs={};for(const k in V)for(const s of [81,82])jobs[`gw_${k}_${s}`]={path:'/edit-image-pro-flash',body:{image:{$file:'grimoire/look-hair.png'},method:'text',no_background:true,seed:s,description:T+V[k]+E}};
+writeFileSync('w1.json',JSON.stringify(jobs));

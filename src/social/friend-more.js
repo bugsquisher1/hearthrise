@@ -2,7 +2,7 @@
 // src/social/friend-more.js — WHAT THE NEW FRIENDS AND PROFILE WINDOWS ASK OF THE SERVER ABOUT ONE PLAYER (1650-friend-marks.sql): their heroes, and
 // this account's own star and note on them. Its own file, so the town's load never carries it: only the windows' new bodies import it.
 //
-//   heroesOf(account, id)              a player's heroes, [{ slot, name, level, role, outfit, dye }], or null until the answer is in
+//   heroesOf(account, id)              a player's heroes, [{ slot, name, level, role, weapon, outfit, dye }], or null until the answer is in
 //   askHeroes(account, id, now, done)  hr_friend_heroes, once a picked row and kept HEROES_MS: a friend's, or the one hero a request names
 //   mark(account, id, { favorite?, note? })  hr_friend_mark; its answer is applied to the list, nothing is read again
 // ════════════════════════════════════════════════════════════════════════
@@ -20,7 +20,7 @@ const heldOf = (account) => { let m = HELD.get(account); if (!m) HELD.set(accoun
 /* One hero as the server names it: outfit null is its role's own look. */
 function heroOf(h) {
   if (!h || !Number.isInteger(h.slot) || h.slot < 0 || h.slot > 5) return null;
-  return { slot: h.slot, name: typeof h.name === 'string' ? h.name.trim().slice(0, 24) : '', level: Number.isInteger(h.level) ? h.level : null, role: idOf(h.role), outfit: idOf(h.outfit), dye: dyeKeyOf(h.colors) };
+  return { slot: h.slot, name: typeof h.name === 'string' ? h.name.trim().slice(0, 24) : '', level: Number.isInteger(h.level) ? h.level : null, role: idOf(h.role), weapon: idOf(h.weapon), outfit: idOf(h.outfit), dye: dyeKeyOf(h.colors) };
 }
 
 export function heroesOf(account, id) { const h = heldOf(account).get(id); return h ? h.list : null; }

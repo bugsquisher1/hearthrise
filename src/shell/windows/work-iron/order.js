@@ -5,7 +5,7 @@
 //                    bag and Storage hold; a gathering job's tool), the workstation at the company's tier with this hero at it while it works,
 //                    what comes out; the job's bar along the board's foot while it works
 //   the order        BY AMOUNT (the owner 2026-12-22: "600 turnip juice instead of 2 hours of turnip juice"): 100, 500, 1,000 and Max, a typed
-//                    amount, Fewer and More by a lot; a bar of the hours it covers (a supply: the party's hunting day; goods: the hero's work
+//                    amount, Fewer and More by a lot, food and drink opened on about two hunting days of it (openOnDays); a bar of the hours it covers (a supply: the party's hunting day; goods: the hero's work
 //                    day), Work Duration, Skill XP with the Level it reaches, Party Hunting Supply, Shop Value (the Shop's bid), the tool, a Cost
 //   short            only when the SERVER refuses the order for its ingredients: Owned and Missing on the ingredient, and the press to the job
 //                    that makes it, or Move to Storage when another hero in town holds enough. An order the server quotes open is never drawn short
@@ -28,17 +28,20 @@ import { IK } from '../../../render/iron-kit.js';
 import { TRADES, KINDS, WORK_BENCHES } from '../../../data/trades.js';
 import { xpPm, tradeLevel } from '../../../core/trades.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
-import { rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
+import { slotsShort, rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
 import { runIntent, sayOff } from '../../intent-words.js';
 import { shutWords, feeShort, holderOf } from '../../job-words.js';
 import { withNeed } from '../../gear-gate.js';
 import { itemIconHtml, itemName, itemNameFor } from '../../widgets/bits.js';
 import { faceHtml, askHtml, span } from '../shop-iron/parts.js';
-import { nameOf, roleOf } from '../../../session/item-sections.js';
+import { nameOf, roleOf, goldOf } from '../../../session/item-sections.js';
+import { workBlockOf, timeRuleOf } from '../../../session/time-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
+import { toolTip } from '../work-bench.js';
+import { partyUse, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
 import { setJobThen } from '../../../session/job-then-intents.js';
@@ -59,12 +62,12 @@ export function factsOf(cs, r) {
   if (o.whole) {
     const ord = o.order, w = ord && ord.work;
     return { ok: !!ord, lot: o.whole.lot, max: o.whole.max, amount: o.amount, made: ord ? ord.made : o.amount, about: !!ord && ord.made !== ord.amount,
-      lenMs: ord ? ord.lenMs : null, gold: w ? w.gold : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0, asking: o.asking, why: o.why, order: ord, quote: null };
+      lenMs: ord ? ord.lenMs : null, gold: w ? w.gold : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0, ruleMs: ord ? ord.ruleMs : 0, asking: o.asking, why: o.why, order: ord, quote: null };
   }
   const q = rowQuoteOf(cs, r), per = perTryOf(r.id), qu = q.quote, w = qu && qu.ok ? qu.work : null;
   const amount = (q.count ?? 0) * per, made = qu && qu.ok ? (qu.made ?? amount) : amount;
   return { ok: !!(qu && qu.ok), lot: per, max: (q.whole ?? 0) * per, amount, made, about: !!(qu && qu.ok) && (made !== amount || per > 1),
-    lenMs: qu && qu.ok ? qu.lenMs : null, gold: w ? w.gold : qu && qu.ok ? qu.fee : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0,
+    lenMs: qu && qu.ok ? qu.lenMs : null, gold: w ? w.gold : qu && qu.ok ? qu.fee : 0, tools: w ? w.tools : 0, toolMade: w ? w.made : 0, toolGold: w ? w.toolGold : 0, ruleMs: qu && qu.ok ? qu.ruleMs : 0,
     asking: q.asking, why: q.why, order: null, quote: qu && qu.ok ? qu : null };
 }
 
@@ -76,6 +79,34 @@ function pick(ctx, cs, r, f, n, repaint) {
   if (want === f.amount && f.ok && !f.asking) return true;
   if (orders) return pickAmount(ctx.account, cs, r.id, n, repaint);
   return pickCount(ctx.account, cs, r.id, Math.max(1, Math.round(n / lot)), repaint);
+}
+
+/** AN AMOUNT ASKED FROM OUTSIDE THE BOARD (./supplies.js): the row's order for `n`, held to what the server allows, as a preset asks it. */
+export function pickFor(ctx, st, view, r, n, repaint) {
+  const f = factsOf(st.cs, r);
+  if (!(f.max > 0) || !(n > 0)) return;
+  /* `n` counts goods: a job that can fail is asked for as many more tries as its own quote says fail */
+  const y = yieldOf(r);
+  view.asked = { id: r.id, n };
+  n /= y;
+  pick(ctx, st.cs, r, f, Math.ceil(n / Math.max(1, f.lot)) * Math.max(1, f.lot), repaint);
+}
+
+/* FOOD AND DRINK OPEN ON ABOUT TWO HUNTING DAYS (played through 2026-12-24: Cook Shrimp opened on 20,878, enough for 1006 hours): the row's order is asked
+   for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
+   two days opens on it, as every other job does; so does one the player put on Max, and one whose shorter order the server would not price. */
+const OPEN_DAYS = 2;
+function openOnDays(ctx, st, view, r, running) {
+  const cs = st.cs, o = rowOrderOf(cs, r), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '');
+  if (running || r.trade !== 'cooking' || o.picked || !o.order || view.opened === key) return;
+  if (view.asked && view.asked.id === r.id && view.asked.n >= o.whole.max) return;
+  const sup = supplyOf(st, r, o.order.made), day = STAMINA_MAX_MS[st.day && st.day.premium ? 'premium' : 'free'];
+  if (!sup) return;
+  view.opened = key;
+  const n = lotAmount(o.whole, (o.whole.max * OPEN_DAYS * day) / sup.ms);
+  if (!n || n >= o.whole.max) return;
+  const redraw = () => ctx.refresh('skills-trade');
+  pickAmount(ctx.account, cs, r.id, n, () => { const g = rowOrderOf(cs, r); if (g.picked && g.amount === n && !g.order) pickAmount(ctx.account, cs, r.id, o.whole.max, redraw); else redraw(); });
 }
 
 /* A START PRESSED OVER AN AMOUNT NOT YET IN: the press goes down first, the typed box's change then asks that amount, and the button is off while it is
@@ -101,7 +132,7 @@ export function orderXp(st, r, ms = null) {
 /* THE BOARD: its heading (Work Order, At Work, Finished), the job's goods, the conversion on its trade's work surface, then the order or the job */
 function boardHtml(cs) {
   const row = (k, label, o) => IK.row(t(label), '', Object.assign({ attrs: { 'data-f': k } }, o));
-  return IK.sec('', { cls: 'wk-state' }) + '<h3 class="wk-name"></h3>'
+  return kitHead('', 'wk-state') + '<h3 class="wk-name"></h3>'
     + '<div class="wk-conv"><div class="wk-ins"></div>'
     + '<div class="wk-mid"><div class="wk-station"><i class="wk-glow" aria-hidden="true"></i>' + '<i class="wk-ember"></i>'.repeat(4)
     + '<span class="wk-who">' + faceHtml(cs, 16) + '<b class="wk-who-n"></b></span></div>'
@@ -117,7 +148,8 @@ function boardHtml(cs) {
     + '<div class="wk-cover" aria-hidden="true"></div>'
     + '<p class="wk-supply"><span class="wk-supply-w"></span><span class="wk-go"></span></p>'
     + '<div class="wk-facts">' + row('takes', 'bench.takes') + row('xp', 'bench.skill_xp') + row('worth', 'bench.shop_value', { tone: 'gold' })
-    + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' }) + '</div>'
+    + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' })
+    + row('bought', 'bench.time_bought', { tone: 'gold' }) + '</div>'
     + '<div class="wk-do"><div class="wk-busy" hidden><span class="wk-busy-l"></span><b class="wk-busy-n"></b><span class="wk-busy-t"></span></div>'
     + '<div class="wk-busy-ask" hidden></div>'
     + '<div class="wk-do-r">' + trainHtml() + '<small class="wk-why" hidden></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button>' + IK.btn(t('bench.stop_current'), { act: 'tjob-stop', cls: 'wk-busy-end' }) + '</div></div>'
@@ -144,7 +176,7 @@ const trainTip = () => IK.tip({ name: t('bench.train_after'), sub: t('bench.trai
 /* the switch as the server holds it; hidden on a server without the setting */
 /* the skill a first switch-on picks: the one the hero's worn weapon fights with (the server's `role`), Melee for none (town review: a healer
    started on Melee) */
-const ROLE_SKILL = Object.freeze({ healer: 'magic', mage: 'magic', ranger: 'ranged', tank: 'defense', melee_dps: 'melee' });
+const ROLE_SKILL = Object.freeze({ healer: 'magic', mage: 'magic', ranger: 'ranged', tank: 'defense', skirmisher: 'ranged', melee_dps: 'melee' });
 const roleSkill = (cs) => { const r = roleOf(cs), k = r && Object.hasOwn(ROLE_SKILL, r.id) ? ROLE_SKILL[r.id] : null; return k && TRAINING_SKILLS.includes(k) ? k : TRAINING_SKILLS[0]; };
 
 function patchTrain(order, cs, sc) {
@@ -196,16 +228,17 @@ function toolInHtml(g, st, trade, lenMs) {
   const life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null, left = tr && life ? Math.max(0, life - tr.wornMs) : null;
   const safe = w && w.tool ? w.tool.wearsFrom : null;   // a new company's tools do not wear yet
   const line = safe ? t('bench.tool_safe', { level: whole(safe) }) : left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
-  return '<div class="wk-in is-tool" data-item="' + esc(item) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + esc(line) + '</small></div>';
+  const tip = toolTip(w, trade);
+  return '<div class="wk-in is-tool" data-item="' + esc(item) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + (tip ? '<span class="wk-tool-tip" title="' + esc(tip) + '">' + esc(line) + '</span>' : esc(line)) + '</small></div>';
 }
 
 /* how long the goods keep the party hunting: the company's real use an hour when the read carries it, else the catalogue's one-hero estimate */
 function supplyOf(st, r, made) {
   /* only what a party eats or loads itself (a meal, a drink, a charge): ore or a bar is no hunting supply, however far down the chain it feeds one (town review) */
-  if (!(KINDS[r.kind] && ['meal', 'charge'].includes(KINDS[r.kind].line)) && !(st.list.use[r.face] > 0)) return null;
+  if (!(KINDS[r.kind] && ['meal', 'charge'].includes(KINDS[r.kind].line)) && !(partyUse(st.list.use, r.face) > 0)) return null;
   const est = hourGoodsOf(r.face);
-  if (!est && !st.list.use[r.face]) return null;
-  const real = st.list.use[r.face] > 0 ? st.list.use[r.face] : null, per = real || est;
+  /* the store's version of a supply counts with it: a party on store drinks uses drinks */
+  const real = partyUse(st.list.use, r.face) || null, per = real || est;
   if (!(per > 0) || !(made > 0)) return null;
   const ms = Math.max(60000, Math.round((made / per) * 3600000 / 60000) * 60000), hours = span(ms);
   return { ms, hours, words: t(real ? 'bench.supply_real' : 'bench.supply_est', { hours }), tip: t(real ? 'bench.supply_real_tip' : 'bench.supply_est_tip', { n: whole(Math.round(per)), item: itemNameFor(r.face, Math.round(per)) }) };
@@ -226,6 +259,17 @@ function toolWords(st, r, f) {
   if (w.tool && w.tool.wearsFrom) return t('work.tool_new', { name: itemName(item), level: whole(w.tool.wearsFrom) });
   const tr = w.trades && w.trades[r.trade], life = tr && tr.lifeMs ? tr.lifeMs : w.tool ? w.tool.lifeMs : null;
   return tr && life ? t('bench.tool_left', { name: itemName(item), time: span(Math.max(0, life - tr.wornMs)) }) : '';
+}
+
+/* THE JOB TIME DAILY BUYING PAYS FOR in this order (the server's rule_ms: what runs past the time left): whole blocks, each a price of its own. The
+   server sends the next one's; those after it cost more, so past one block the words say From. On hover, the gold the rule waits for. */
+function boughtWords(cs, ms) {
+  const b = workBlockOf(cs), rule = timeRuleOf(cs, 'work');
+  if (!b) return { words: span(ms), tip: null };
+  const n = Math.ceil(ms / b.blockMs), time = span(n * b.blockMs), purse = goldOf(cs);
+  const need = rule && rule.reserve !== null && b.price !== null ? { need: gold(b.price + rule.reserve), reserve: gold(rule.reserve) } : null;
+  return { words: b.price === null ? time : t(n > 1 ? 'bench.time_bought_from' : 'bench.time_bought_for', { time, gold: gold(b.price) }),
+    tip: need ? t(purse !== null && purse < b.price + rule.reserve ? 'work.rule_short' : 'work.rule_needs', need) : null };
 }
 
 /* THE COVER BAR: an hour a segment over the day it fills (a supply: the party's hunting day; goods: the hero's work day), lit where this order
@@ -260,7 +304,9 @@ export function patchBoard(board, ctx, st, view, r, v) {
   for (const part of board.querySelectorAll('.wk-name, .wk-conv, .wk-order')) prop(part, 'hidden', !r);
   text(board.querySelector('.wk-state'), t('bench.state_order'));
   if (!r) { prop(board.querySelector('.wk-run'), 'hidden', true); return; }
-  const f = factsOf(cs, r), running = !!v.job && v.job.recipe === r.id, done = running && !!v.job.due;
+  const running = !!v.job && v.job.recipe === r.id, done = running && !!v.job.due;
+  openOnDays(ctx, st, view, r, running);
+  const f = factsOf(cs, r);
   attr(board, 'data-id', r.id);
   attr(board, 'data-state', done ? 'done' : running ? 'run' : 'order');
   text(board.querySelector('.wk-state'), t(done ? 'bench.state_done' : running ? 'bench.state_run' : 'bench.state_order'));
@@ -323,8 +369,13 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const sup = f.ok ? supplyOf(st, r, f.made) : null, bid = st.shop && st.shop.bids ? st.shop.bids.get(r.face) : null;
   /* the supply's hours are said once, by the line over the cover bar (town review: a Party Hunting Supply row said 157h 34m again) */
   set('worth', f.ok && bid > 0 ? gold(bid * f.made) : '');
-  set('tool', f.ok ? toolWords(st, r, f) : '');
+  set('tool', f.ok ? toolWords(st, r, f) : '', toolTip(st.list.work, r.trade));
   set('cost', f.ok && f.gold > 0 ? gold(f.gold) : '');
+  const buys = f.ok && f.ruleMs > 0 ? boughtWords(cs, f.ruleMs) : null;
+  set('bought', buys ? buys.words : '', buys ? buys.tip : null);
+  cls(order, 'is-buying', !!buys);
+  const slots = f.ok ? slotsShort(cs, [r.face, ...Object.keys(r.inputs || {})]) : null;
+  const tight = slots ? t('bench.slots_short', { n: whole(slots.need), free: whole(slots.free) }) : '';
   /* the cover bar and its line: a supply over the party's hunting day, goods over the hero's work day */
   const day = st.day, dayMs = sup ? STAMINA_MAX_MS[day && day.premium ? 'premium' : 'free'] : day ? day.capMs : null;
   const coverMs = sup ? sup.ms : f.ok ? f.lenMs : 0, segs = dayMs ? Math.max(1, Math.round(dayMs / 3600000)) : 0;
@@ -332,7 +383,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   markup(order.querySelector('.wk-cover'), segs && coverMs > 0 ? coverHtml(coverMs / 3600000, wantMs / 3600000, segs) : '');
   prop(order.querySelector('.wk-cover'), 'hidden', !(segs && coverMs > 0));
   /* a press past what the ingredients make (500 with 292): the order is cut to the most, and the line says so in view, not only on hover (town review) */
-  const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made;
+  const cut = !shortNow && f.ok && pressed && f.made > 0 && pressed > f.made && f.amount === f.made && matsFor(r, st.held) <= f.made;
   /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
   const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut, lack = shortNow ? lackOf(st, r, need) : null;
   /* another hero in town holds enough of it for a lot: who, and the press that puts it in Storage, before the press that sends this hero to make more */
@@ -349,7 +400,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   prop(board.querySelector('.wk-last'), 'hidden', !last);
   /* START: on only with the server's order in hand, this hero free, no job running and the purse holding what it takes; a press on it off says why */
   const poor = f.ok && f.gold > 0 && st.gold !== null && f.gold > st.gold;
-  const why = v.block || (v.job ? t('work.jobs_one') : '') || (st.list.off && !st.list.loading ? offWords(st.list.why) : '') || (!f.ok && !f.asking ? shutWords(cs, r) || (f.why ? offWords(f.why) : '') : '') || (poor ? feeShort(cs, f.gold) : '');
+  const why = v.block || (v.job ? t('work.jobs_one') : '') || (st.list.off && !st.list.loading ? offWords(st.list.why) : '') || (!f.ok && !f.asking ? shutWords(cs, r) || (f.why ? offWords(f.why) : '') : '') || (poor ? feeShort(cs, f.gold) : '') || (slots && slots.sure ? tight : '');
   const start = order.querySelector('.wk-start');
   prop(start, 'disabled', !f.ok || f.asking || !!why || !!sc.pending || !(f.amount > 0));
   attr(start, 'data-off-why', why || null);
@@ -358,8 +409,10 @@ export function patchBoard(board, ctx, st, view, r, v) {
      running is the row over it already */
   const said = !!why && !sc.pending && !f.asking;
   const line = said && (!!v.block || !v.job);
-  text(order.querySelector('.wk-why'), line ? why : '');
-  prop(order.querySelector('.wk-why'), 'hidden', !line);
+  /* Storage that may be short (kinds kept for Market listings could cover it) is said there too, with Start left on: the server decides */
+  const note = line ? why : why ? '' : tight;
+  text(order.querySelector('.wk-why'), note);
+  prop(order.querySelector('.wk-why'), 'hidden', !note);
   text(start, f.asking ? t('controls.loading') : t('bench.start_trade', { trade: TRADES[r.trade].name }));
 }
 const nameWord = (cs) => nameOf(cs) || '';
@@ -473,10 +526,14 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
     view.typing = setTimeout(() => { if (el.isConnected && el.value.trim()) { pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint); } }, TYPING_MS);
     return false;
   }
-  if (ev.type === 'change') { clearTimeout(view.typing); if (action === 'wamt-typed') { view.asked = { id: r.id, n: Number(el.value.replace(/[^\d]/g, '')) }; pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint); repaint(); return true; } return false; }
+  if (ev.type === 'change') { clearTimeout(view.typing); if (action === 'wamt-typed') { view.asked = { id: r.id, n: Number(el.value.replace(/[^\d]/g, '')) }; pick(ctx, cs, r, f, Number(el.value.replace(/[^\d]/g, '')), repaint);
+    /* the box the player typed in shows the whole lots ordered, also while it keeps the focus (Enter) */
+    const now = factsOf(cs, r);
+    if (now.max > 0) el.value = whole(now.amount);
+    repaint(); return true; } return false; }
   if (ev.type !== 'click') return false;
   if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n) }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
-  if (action === 'wamt-step') { view.asked = null; pick(ctx, cs, r, f, f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10), repaint); repaint(); return true; }
+  if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }
   /* Stop asks first (the coordinator's 12-23 list: "Stop ends the job without asking"); its yes ends the job, Collect needs no ask */
   if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }

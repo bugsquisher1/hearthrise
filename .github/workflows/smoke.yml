@@ -635,12 +635,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/boss-iron.mjs
-      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/boss-iron.mjs
-          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
       # tests/chest-iron.mjs
       - name: Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
         if: ${{ !cancelled() }}
@@ -711,12 +705,6 @@ jobs:
         run: |
           node tests/leftovers-iron.mjs
           node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
-      # tests/small-iron.mjs
-      - name: The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/small-iron.mjs
-          node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
       # tests/social-iron.mjs
       - name: Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
         if: ${{ !cancelled() }}
@@ -2286,6 +2274,20 @@ jobs:
         run: |
           node tests/retired-flame-skill.mjs
           node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
+      # tests/shop-to-storage.mjs
+      - name: Shop and Buy Back - what a full bag can't hold goes to Storage, once and at the same price
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/shop-to-storage.mjs
+          node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest
+      # tests/steady-after-a-wipe.mjs
+      - name: Risk after a wipe - the heroes that died plan on Steady, and nobody else does
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/steady-after-a-wipe.mjs
+          node tools/mutant-gate.mjs node tests/steady-after-a-wipe.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -2833,6 +2835,13 @@ jobs:
         background: true
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/balance-readings.mjs
+      - name: Balance readings - which kept measurements are out of date (a warning), and none without a date
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/balance-readings.mjs
+          node tools/mutant-gate.mjs node tests/balance-readings.mjs --selftest
       # tests/boot-path-heavy.mjs
       - name: Boot path - the hunt summary, the Tally, Storage and the hunting grounds' maps load on need, never with the town
         if: ${{ !cancelled() }}
@@ -2847,6 +2856,13 @@ jobs:
         run: |
           node tests/brand-art.mjs
           node tools/mutant-gate.mjs node tests/brand-art.mjs --mutate
+      # tests/bug-digest-page.mjs
+      - name: The Bug Reports page - its asks, its words, strangers' text only as text, and no player's page loads it
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/bug-digest-page.mjs
+          node tools/mutant-gate.mjs node tests/bug-digest-page.mjs --mutate
       # tests/button-system.mjs
       - name: Presentation floor - one button system
         if: ${{ !cancelled() }}
@@ -2949,6 +2965,27 @@ jobs:
         run: |
           node tests/fx-pixel-clean.mjs
           node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest
+      # tests/gm-events-page.mjs
+      - name: The Events page - its asks, its words in three languages, the town's decorations, and no player's page loads it
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-events-page.mjs
+          node tools/mutant-gate.mjs node tests/gm-events-page.mjs --mutate
+      # tests/gm-notices-page.mjs
+      - name: Announce - its asks, the countdown, a closed notice, System's lines in three languages, and no player's page loads the page
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-notices-page.mjs
+          node tools/mutant-gate.mjs node tests/gm-notices-page.mjs --mutate
+      # tests/gm-pages-page.mjs
+      - name: The Game Master's pages - their asks, their words, people's text only as text, and no player's page loads them
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-pages-page.mjs
+          node tools/mutant-gate.mjs node tests/gm-pages-page.mjs --mutate
       # tests/gold-estimate.mjs
       - name: Gold an hour - the Hunts window shows records and never an estimate, the report and the return card what the hunt earned
         if: ${{ !cancelled() }}
@@ -3118,6 +3155,13 @@ jobs:
         run: |
           node tests/market-read-wait.mjs
           node tools/mutant-gate.mjs node tests/market-read-wait.mjs --mutate
+      # tests/merge-records.mjs
+      - name: Records merge by themselves - two branches' lines are both kept, and a security entry stands once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/merge-records.mjs
+          node tools/mutant-gate.mjs node tests/merge-records.mjs --selftest
       # tests/mounts-draw.mjs
       - name: Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
         if: ${{ !cancelled() }}
@@ -3173,6 +3217,13 @@ jobs:
         background: true
         run: |
           node tests/page-mutant-shards.mjs
+      # tests/pair-picks.mjs
+      - name: One of a pair on the Action Bar - what a pick saves and what no screen adds
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/pair-picks.mjs
+          node tools/mutant-gate.mjs node tests/pair-picks.mjs --mutate
       # tests/party-one-unit-pure.mjs
       - name: A party reads as one unit (the top bar's frame, the town formation, one end line, the party's summary rows)
         if: ${{ !cancelled() }}
@@ -3337,6 +3388,13 @@ jobs:
         background: true
         run: |
           node tests/stale-chunk-reload.mjs
+      # tests/strike-lays.mjs
+      - name: Strike lays - every swing lands on its blow, no flinch draws a burst, every beast falls
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/strike-lays.mjs
+          node tools/mutant-gate.mjs node tests/strike-lays.mjs --selftest
       # tests/tally-first-task-fits.mjs
       - name: A tally task fits the kills its ground gives before it ends itself
         if: ${{ !cancelled() }}
@@ -3418,6 +3476,12 @@ jobs:
         run: |
           node tests/world-type.mjs
           node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      # tools/before-release.local.mjs
+      - name: Before a release - the touched checks of a joined branch, quickest first, each slot in its own clone
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/before-release.local.mjs --selftest
       # tools/deploy-edge.local.mjs
       - name: Edge deploy - every live copy of the engine rides every deploy, and an unread one stops it
         if: ${{ !cancelled() }}
@@ -3711,7 +3775,7 @@ jobs:
           node tests/piece-verbs-db.mjs
           node tools/mutant-gate.mjs node tests/piece-verbs-db.mjs --mutate
       # tests/trait-reroll-db.mjs
-      - name: The Trait reroll - paid, picked, kept, every refusal, both paths (1368)
+      - name: The Trait reroll - paid, picked, kept, every refusal, both paths (1368, 2031)
         if: ${{ !cancelled() }}
         run: |
           node tests/trait-reroll-db.mjs
@@ -5011,6 +5075,62 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
+  # ── utc-midnight-replay-2 ── the ten clock times of the night, and the proof, three steps at a time (see utc-midnight-replay).
+  utc-midnight-replay-2:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-2|') }}
+    timeout-minutes: 62
+    defaults:
+      run:
+        shell: bash tools/ci-slot.sh {0}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        shell: bash
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 1 of 4 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
+      # ── END SELF-REGISTERED GUARDS ──
+      - name: Every guard above has ended
+        wait-all:
+
   # in-page-70 to -74: the new interface's tests, out of in-page-22 (2026-12-23). in-page-22 held 17 of them on 51212520952 and was cancelled at
   # its 38 min; it has 28 now. Shared out by their mutants, about 130 a job; that run's own time for one is 5 to 10 s.
   in-page-70:
@@ -5122,12 +5242,6 @@ jobs:
         run: |
           node tests/iron-steady.mjs
           node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-      # tests/iron-top.mjs
-      - name: The top bar and the see-through Analyzer under the new interface
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/iron-top.mjs
-          node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
       # tests/pictures-back.mjs
       - name: Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
         if: ${{ !cancelled() }}
@@ -5170,6 +5284,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-ready.mjs
+      - name: Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-ready.mjs
+          node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
       # tests/hunts-iron.mjs
       - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
         if: ${{ !cancelled() }}
@@ -5432,6 +5552,15 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=1/13
 
       # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/iron-top.mjs
+      - name: The top bar and the see-through Analyzer under the new interface
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-top.mjs
+          node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
@@ -5774,6 +5903,79 @@ jobs:
         if: ${{ !cancelled() }}
         background: true
         run: node tools/mutant-gate.mjs node tests/kill-daily-credit.mjs --selftest
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/bug-digest.mjs
+      - name: The bug report summary - Game Master only, nothing personal leaves, and a report's orders change nothing (2181)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/bug-digest.mjs
+          node tools/mutant-gate.mjs node tests/bug-digest.mjs --mutate
+      # tests/discord-bot.mjs
+      - name: The Discord bot - only Discord gets in, quiet channels stay quiet, no private data in an answer
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/discord-bot.mjs
+          node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
+      # tests/gm-events.mjs
+      - name: The Events page - Game Master only, the cap, one at a time, and no change moves XP already paid
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-events.mjs
+          node tools/mutant-gate.mjs node tests/gm-events.mjs --mutate
+      # tests/gm-find.mjs
+      - name: Find the Game Master - Game Master only, three finders, a title and no value
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-find.mjs
+          node tools/mutant-gate.mjs node tests/gm-find.mjs --mutate
+      # tests/gm-lock.mjs
+      - name: The Game Master's lock - a player, a visitor, a copied request and a password alone are refused by every tool
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-lock.mjs
+          node tools/mutant-gate.mjs node tests/gm-lock.mjs --mutate
+      # tests/gm-notices.mjs
+      - name: Announce - Game Master only, no ping or link, the game and Discord agree, one post a notice
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-notices.mjs
+          node tools/mutant-gate.mjs node tests/gm-notices.mjs --mutate
+      # tests/gm-record.mjs
+      - name: The Game Master's record - his alone, nothing private in it, the day's bounds are the real ones
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-record.mjs
+          node tools/mutant-gate.mjs node tests/gm-record.mjs --mutate
+      # tests/gm-return.mjs
+      - name: Return Item - Game Master only, from the player's own ledger row, once, its price taken back
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-return.mjs
+          node tools/mutant-gate.mjs node tests/gm-return.mjs --mutate
+      # tests/gm-scrolls.mjs
+      - name: Scroll of Wrongful Death - Game Master only, from a recorded death, used once by the hero that died
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-scrolls.mjs
+          node tools/mutant-gate.mjs node tests/gm-scrolls.mjs --mutate
+      # tests/gm-switches.mjs
+      - name: Switches - Game Master only, off at once, on with a new code, never a flag of money
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/gm-switches.mjs
+          node tools/mutant-gate.mjs node tests/gm-switches.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
 
@@ -6294,6 +6496,12 @@ jobs:
         run: |
           node tests/job-took-from.mjs
           node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
+      # tests/small-iron.mjs
+      - name: The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/small-iron.mjs
+          node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
       # tests/stamina-runs-out.mjs
       - name: Stamina runs out - a hunt uses the whole pool, viewed and closed, and the server keeps none back
         if: ${{ !cancelled() }}
@@ -6916,6 +7124,13 @@ jobs:
         run: |
           node tests/charge-sheaf-db.mjs
           node tools/mutant-gate.mjs node tests/charge-sheaf-db.mjs --mutate
+      # tests/claude-spend.mjs
+      - name: The Claude API's one door - no call without a key, a switch and room under every cap (2180)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/claude-spend.mjs
+          node tools/mutant-gate.mjs node tests/claude-spend.mjs --mutate
       # tests/level-curve.mjs
       - name: Level hours, shard 3 of 3 - the Level curve, and a Steady four at its held depth earns the hours table (T-02 re-aimed)
         if: ${{ !cancelled() }}
@@ -7041,62 +7256,6 @@ jobs:
         run: |
           node tests/utc-midnight-replay.mjs --day
       # ── END SELF-REGISTERED GUARDS ──
-
-  # ── utc-midnight-replay-2..5 ── the ten clock times of the night, and the proof (see utc-midnight-replay).
-  utc-midnight-replay-2:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-2|') }}
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0}
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        shell: bash
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 1 of 4 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
-      # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
   economy-selftests-6:
     runs-on: ubuntu-latest
@@ -9274,6 +9433,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-iron.mjs
+      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boss-iron.mjs
+          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
       # tests/chat-social.mjs
       - name: Chat and social (play.html)
         if: ${{ !cancelled() }}
@@ -9458,6 +9623,16 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/gm-lock-world.mjs
+      - name: The Game Master's lock, played - set up, a code, a used code, a second device, shut off
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-lock-world.mjs
+      # tests/gm-pages-world.mjs
+      - name: The Game Master's pages, played - a player looked up, an item returned, a feature off, a round won
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-pages-world.mjs
       # tests/hero-colors-world.mjs
       - name: A hero's colors, played (play.html, two accounts on the replayed chain)
         if: ${{ !cancelled() }}
@@ -9552,6 +9727,12 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/bag-room-race.mjs
+      - name: Full bags and Storage - two heroes at once for its last space (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/bag-room-race.mjs
+          node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate
       # tests/carry-on-race.mjs
       - name: Carry on with a friend races - two players' presses meet on one hero (PostgreSQL 17)
         if: ${{ !cancelled() }}
@@ -9696,7 +9877,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, in-page-13, in-page-19, in-page-22, in-page-73, db-replay-2, in-page-41, in-page-10, in-page-24, in-page-2, client-guards-7, client-guards-2, in-page-40, in-page-44, db-replay-18, in-page-43, db-replay-10, db-replay-14, in-page-42, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, in-page-25, db-replay-12, artisan-selftest, db-replay-16, in-page-75, db-replay-8, economy-selftests, in-page-70, in-page-74, in-page-71, in-page-76, in-page-77, in-page-72, in-page-64, in-page-57, in-page-3, in-page-53, in-page-51, perf, db-replay-15, db-replay-11, in-page-21, in-page-56, in-page-55, in-page-59, in-page-12, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-58, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-52, in-page-4, in-page-5, in-page-26, in-page-50, db-replay, in-page-68, in-page-54, pg17-lt, in-page-67, in-page-69, db-replay-3, in-page-61, in-page, artisan-selftest-2, settle-properties, in-page-17, in-page-62, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, in-page-13, in-page-19, in-page-22, in-page-73, db-replay-2, in-page-41, in-page-10, in-page-24, in-page-2, client-guards-7, client-guards-2, in-page-40, in-page-44, db-replay-18, in-page-43, db-replay-10, db-replay-14, in-page-42, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, in-page-25, db-replay-12, artisan-selftest, db-replay-16, in-page-75, db-replay-8, economy-selftests, utc-midnight-replay-2, in-page-70, in-page-74, in-page-71, in-page-76, in-page-77, in-page-72, in-page-64, in-page-57, in-page-3, in-page-53, in-page-51, perf, db-replay-15, db-replay-11, in-page-21, in-page-56, in-page-55, in-page-59, in-page-12, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-58, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-52, in-page-4, in-page-5, in-page-26, in-page-50, db-replay, in-page-68, in-page-54, pg17-lt, in-page-67, in-page-69, db-replay-3, in-page-61, in-page, artisan-selftest-2, settle-properties, in-page-17, in-page-62, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

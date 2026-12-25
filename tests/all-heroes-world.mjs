@@ -197,6 +197,35 @@ try {
     step('AH-11 ...and comes back as it was', await rares() === was && await gold() === had, [await rares(), was, await msg()]);
   });
 
+  await part('full', async () => {
+    /* every bag at its size and one stack sold since: it is bought back into Storage, and so is a purchase from the Shop (2346-shop-to-storage.sql) */
+    await cell('b:1:tusker_charm').click();
+    await page.locator(W + '.ah-aside [data-view="sell"]').click();
+    await page.locator(W + '[data-hs-act="ah-sell"]').click();
+    await idle();
+    const caps = await sql('select slot, bank_cap from public.player_state where user_id = $1', [uid]);
+    await sql('update public.player_state s set bank_cap = (select count(*) from public.player_inventory i where i.user_id = s.user_id and i.slot = s.slot) where s.user_id = $1', [uid]);
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    await page.locator(W + '[data-hs-act="ah-buyback"][data-item="tusker_charm"]').first().click();
+    await idle();
+    await a.shot('back-to-storage');
+    step('AH-15 with every bag full a sale comes back to Storage and says so', await bank('tusker_charm') === 1 && await qty(1, 'tusker_charm') === 0 && /bought back for .*Sent to Storage\./.test(await msg()), [await bank('tusker_charm'), await msg()]);
+    const S = '.hs-win[data-hs-win="shop"] ';
+    await page.locator(W + '[data-hs-close]').first().click();
+    await page.keyboard.press('v'); await page.waitForSelector(S + '.sp-ware'); await page.waitForTimeout(600);
+    const ware = page.locator(S + '[data-hs-act="ware"][data-item="copper_studs"]').first(), had = await bank('copper_studs');
+    await ware.click(); await page.waitForTimeout(400);
+    await page.locator(S + '[data-hs-act="buy"]').click(); await page.waitForTimeout(400);
+    if (await page.locator(S + '[data-hs-act="confirm-yes"]').count()) await page.locator(S + '[data-hs-act="confirm-yes"]').click();
+    await page.waitForFunction((q) => /bought for/.test(document.querySelector(q).textContent), S + '.sp-foot', { timeout: 15000 });
+    await a.shot('shop-to-storage');
+    step('AH-15 ...and so does a purchase', await bank('copper_studs') === had + 1 && /Sent to Storage\./.test(await page.locator(S + '.sp-foot').innerText()), [await bank('copper_studs'), await page.locator(S + '.sp-foot').innerText()]);
+    for (const c of caps) await sql('update public.player_state set bank_cap = $3 where user_id = $1 and slot = $2', [uid, c.slot, c.bank_cap]);
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+  });
+
   await part('rest', async () => {
     await sql("insert into public.account_storage_chests (user_id, chest_id, built_slot) select $1, chest_id, 0 from public.hr_storage_chests order by ord limit 2 on conflict do nothing", [uid]);
     await sql("update public.account_bank set chest_id = (select chest_id from public.hr_storage_chests order by ord limit 1) where user_id = $1 and item_id = 'coal'", [uid]);

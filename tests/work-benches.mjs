@@ -39,7 +39,7 @@
 //               was replaced while that start waited for the depot key; two worn out cost two; an empty purse starts nothing and takes nothing, and its key starts the job once it can pay
 //   WB-NEW      (1800-tools-wear-from.sql) under TOOL_WEARS_FROM two nights of four heroes on one trade, the browser closed, wear nothing and cost nothing; from
 //               that Level on a job wears its own hours and none before, and the read names the Level only while it is ahead
-//   WB-OPEN     a job open when the switch is lit keeps its fee's refund and its pace
+//   WB-OPEN     a job open when the switch is lit keeps its fee's refund and its pace, and run to its end it lands every good and all its XP for that fee
 //   WB-ITEM     a Shop tool is never an item: a replacement puts nothing in the bag or in Storage
 //   WB-MADE     a tool's recipe is refused and unlisted while dark; lit, a finished one lands in Storage, page open or browser closed. A worn tool
 //               takes it from there for no gold, once, also with two heroes on one quote, and says so in the start's answer; it lasts WORK_TOOL.madeHours;
@@ -114,7 +114,9 @@ async function as(db, uid, sql, params, role = 'authenticated') {
   catch (e) { await db.query('rollback to savepoint wb_as'); await db.exec('reset role'); return { thrown: String(e.message).split('\n')[0] }; }
   finally { await db.query("select set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claims', '', true)"); }
 }
-const buy = (db, u, trade, tier, price, key = idem(), role) => as(db, u, 'select public.hr_bench_buy(0, $1, $2, $3::bigint, $4::uuid)', [trade, tier, String(price), key], role);
+/* through the client's door (2392), with the tier's own materials unless the press shows others */
+const buy = async (db, u, trade, tier, price, key = idem(), role, goods) => as(db, u, 'select public.hr_bench_buy_shown(0, $1, $2, $3::bigint, $4::jsonb, $5::uuid)', [trade, tier, String(price),
+  JSON.stringify(goods || await one(db, 'select goods from public.hr_bench_tiers where trade = $1 and tier = $2', [trade, tier]) || {}), key], role);
 const goodsOf = (trade, tier) => WORK_BENCH_GOODS[trade][tier - 2];
 /* exactly a tier's goods, one of each in slot 0's bag and the rest in Storage, less `short` {item: n}; what was held of them is gone */
 async function stock(db, u, trade, tier, short = {}) {
@@ -336,6 +338,16 @@ const ARMS = {
     await refuse('a price one gold under', 'quote_changed', () => buy(db, u, 'cooking', 2, price - 1));
     const over = await refuse('a price one gold over', 'quote_changed', () => buy(db, u, 'cooking', 2, price + 1));
     if (!over || !over.detail || over.detail.price !== price || !over.work) p.push('quote_changed does not carry the price: ' + js(over && over.detail));
+    /* the materials the player was shown (2392): others, a short list or none is refused with the benches, whatever the hero holds */
+    const m = await company(db);
+    await stock(db, m, 'cooking', 2);
+    const full = await moved(db, m);
+    for (const [what, goods] of [['materials without the Turnip Juice', { ...goodsOf('cooking', 2), turnip_juice: undefined }], ['no materials', {}], ['one bar more', { ...goodsOf('cooking', 2), iron_bar: 26 }]]) {
+      const v = await buy(db, m, 'cooking', 2, price, idem(), undefined, goods);
+      if (!v || v.error !== 'quote_changed' || !v.work || !v.detail || !v.detail.goods || await moved(db, m) !== full) p.push(what + ' answered ' + err(v) + ' or moved something');
+    }
+    const old = await as(db, m, 'select public.hr_bench_buy(0, $1, 2, $2::bigint, $3::uuid)', ['cooking', String(price), idem()]);
+    if (!old || !/permission denied/.test(old.thrown || '') || await moved(db, m) !== full) p.push('the door without materials answered ' + js(old));
     await refuse('no price', 'bad_quote', () => buy(db, u, 'cooking', 2, 0));
     await refuse('a skipped tier', 'bench_out_of_order', () => buy(db, u, 'cooking', 3, priceOf(3)));
     await refuse('the owned tier', 'bad_tier', () => buy(db, u, 'cooking', 1, price));
@@ -599,6 +611,23 @@ const ARMS = {
     const v = await one(db, 'select public.hr_trade_jobs_view($1, 0)', [u]);
     await end(db, u, true);
     if (!okd(s) || !(fee > 0) || job.pace !== 1000 || Number(v.job.fee) !== fee || await purse(db, u) !== g + fee) p.push(`a job open when the switch is lit is at pace ${job.pace}, shows fee ${v.job && v.job.fee} and its stop gave ${await purse(db, u) - g} back, want ${fee}`);
+    /* ...and one left to run to its end, the browser closed or the window open: core/trades.js settleJob's goods and XP at the old pace, its fee kept
+       and nothing more taken, its hours on the tool only from TOOL_WEARS_FROM */
+    for (const [closed, hero] of [[true, TOOL_WEARS_FROM], [false, TOOL_WEARS_FROM], [true, TOOL_WEARS_FROM - 1]]) {
+      await lit(db, false);
+      const c = await company(db, { hero }), xp0 = await tradeXp(db, c), paid = Number((await quote(db, c, R2.id, 5)).fee);
+      const began = await start(db, c, R2.id, 5, paid);
+      await db.query('update public.trade_jobs set seed = 4242 where user_id = $1', [c]);
+      await lit(db);
+      const j = await lastJob(db, c), had = await bank(db, c, j.face), gold = await purse(db, c);
+      const b = T.jobBound(CAT.kinds[R2.kind], R2.rung, 21, { count: 5, elapsedMs: 1e12 }), want = T.settleJob(CAT.kinds[R2.kind], R2.rung, 21, { count: 5, elapsedMs: b.spentMs, seed: 4242 });
+      await pin(db, new Date(j.started_at).getTime() + b.spentMs + (closed ? 40 * MIN : 0));
+      await (closed ? sweep(db) : end(db, c, false));
+      const r = await lastJob(db, c);
+      const got = js({ end: r.end_reason, made: await bank(db, c, j.face) - had, xp: await tradeXp(db, c) - xp0, fee: Number(r.fee), purse: await purse(db, c) - gold, worn: await worn(db, c) });
+      const w = js({ end: 'done', made: want.plain * R2.out, xp: want.xp, fee: paid, purse: 0, worn: hero < TOOL_WEARS_FROM ? 0 : b.spentMs });
+      if (!okd(began) || got !== w) p.push(`a job open when the switch is lit, ${closed ? 'browser closed' : 'viewed'} at hero Level ${hero}, landed ${got}, want ${w}`);
+    }
     return p;
   },
 
@@ -1054,6 +1083,7 @@ const MUTANTS = [
   { arm: 'WB-BUY', name: 'the purse is never debited', fn: BUY, find: 'public.hr_purse_move(v_uid, -n.price, 0)', repl: 'public.hr_purse_move(v_uid, 0, 0)' },
   { arm: 'WB-BUY', name: 'no journal row', fn: BUY, find: '  insert into public.player_ledger (user_id, slot, kind, intent, gold, gold_in, xp_in, qty_in, purse, gold_kind, meta)\n  values (', repl: '  perform (' },
   { arm: 'WB-FORGE', name: 'the price is not compared', fn: BUY, find: 'when p_price <> n.price then', repl: 'when false then' },
+  { arm: 'WB-FORGE', name: 'the materials shown are not compared', fn: 'public.hr_bench_buy_shown(integer,text,integer,bigint,jsonb,uuid)', find: 'if found and v_goods is distinct from p_goods then', repl: 'if false then' },
   { arm: 'WB-FORGE', name: 'the order is not compared', fn: BUY, find: 'when p_tier <> n.tier then', repl: 'when false then' },
   { arm: 'WB-FORGE', name: 'the trade Level is not asked for', fn: BUY, find: 'when v_level < n.opens then', repl: 'when false then' },
   { arm: 'WB-FORGE', name: 'a short purse keeps the key claimed', fn: BUY, find: '    delete from public.player_intents where user_id = v_uid and intent_id = p_idem;\n', repl: '' },

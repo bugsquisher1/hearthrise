@@ -20,7 +20,7 @@ import { ACTION_SET_LIMITS, HERO_DISTANCE, HUNT_STANCES } from '../../../data/ru
 import { heroDye, heroSprite } from '../../../session/hero-look.js';
 import { huntOf, settingsOf } from '../../../session/hunt-sections.js';
 import { openJobOf } from '../../../session/trade-sections.js';
-import { bagRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
+import { lootRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { levelOf, outfitOf } from '../../../session/character-sections.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -28,7 +28,7 @@ import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { gold, whole, MINUS, capital } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { roleOfSet } from '../../bag-model.js';
+import { roleOfSet, weaponOfSet } from '../../bag-model.js';
 import { barKind, addWeaponMoves } from '../../bar-assign.js';
 import { huntSupplyRows } from '../../carry-in.js';
 import { setupsOf } from '../../hunt-go.js';
@@ -47,6 +47,7 @@ import { loadoutRack } from '../town-iron/loadout-rack.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup, readPicked, saveDraft as saveCopy } from './builder.js';
 import { awayOf, changesOf, differs, freeTip, gearHtml, gearOfLoadout, gearTip, onHands, patchBar, readBar, slotTip } from './loadout-bar.js';
+import { openChoice } from '../../company-chores.js';
 import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js';
 
 const STANDS = ACTION_SET_LIMITS.presets;
@@ -54,9 +55,9 @@ const STANDS = ACTION_SET_LIMITS.presets;
 const TALL = Object.freeze([56, 45, 45, 45]);
 /* which weapons a combat role takes, for the role's tooltip */
 /** @type {ReadonlyArray<[string, () => string]>} */
-const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_shoots')], ['mage', () => t('annex.ld_arm_destruction')],
+const WAYS = Object.freeze([['tank', () => t('annex.ld_arm_shield')], ['skirmisher', () => t('annex.ld_arm_javelin')], ['melee_dps', () => t('annex.ld_arm_melee')], ['ranger', () => t('annex.ld_arm_shoots')], ['mage', () => t('annex.ld_arm_casts')],
   ['healer', () => t('annex.ld_arm_restoration')]]);
-const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'ranged', 'crossbow', 'destruction', 'restoration']);
+const ARMS = Object.freeze(['shield', 'sword', 'dual_axe', 'club', 'scythe', 'javelin', 'ranged', 'crossbow', 'destruction', 'grimoire', 'restoration']);
 const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: () => t('annex.ld_rd_weapon'), ammo: () => t('annex.ld_rd_ammo'), stamina: () => t('annex.ld_rd_stamina'),
   food_weak: () => t('annex.ld_rd_food_weak') });
 
@@ -83,10 +84,12 @@ function readOf(ctx, sc, repaint) {
 }
 const lookFor = (s, x) => {
   const outfit = outfitOf(s.cs);
-  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role), dye: heroDye(s.cs) };
+  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role, weaponOfSet((x.row || {}).gear)), dye: heroDye(s.cs) };
 };
 /* the loadout in use, its own gear on: after a swap in a hunt the bar alone is its (setups.js midHuntUse) */
 const isWorn = (x) => x.inUse && !!x.row && x.row.wearing !== false;
+/* the gear drawn is what the hero wears or goes back to: New Loadout's, and the one in use, in town. Another loadout's is changed once it is equipped */
+const wears = (s) => !s.hunting && (s.form || (!!s.on && isWorn(s.on)));
 const asking = (sc, s) => (sc.leave && s.dirty ? 'leave' : s.on && sc.arming === s.on.preset ? 'delete' : sc.armingEquipped && s.on ? 'overwrite' : '');
 
 /* ── THE BOARDS ── */
@@ -124,8 +127,8 @@ function patchRack(host, ctx, sc, s, low) {
    mends it: Add Abilities, for that hero */
 function shortWord(cs, r) {
   if (r.ready) return t(openJobOf(cs) ? 'ironhud.now_working' : 'annex.ld_ok');   // its job holds the hunt back
-  const c = r.checks.find((x) => !x.ok), room = bagRoomOf(cs);
-  return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
+  const c = r.checks.find((x) => !x.ok), room = lootRoomOf(cs);
+  return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.full ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
 }
 const readyHtml = (ctx, sc) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
   const r = readinessOf(cs), c = r.checks.find((x) => !x.ok), bar = !!c && c.id === 'bar';
@@ -249,7 +252,7 @@ export function patchLoadouts(host, ctx, sc, repaint) {
     sc.unnamed = s.form ? t('annex.ld_n', { n: s.next }) : '';   // what a loadout saved with no name is called (setups.js saveNew)
     const field = q('.ld-head .hw-preset-name');
     if (field) prop(field, 'disabled', sc.pending);
-    markup(q('.ld-gear'), gearHtml(ctx, s.gear, s.changes, s.away));
+    markup(q('.ld-gear'), gearHtml(ctx, s.gear, s.changes, s.away, wears(s)));
     const bar = readBar(s.cs, sc.draft, s.view);
     patchBar(q('.ld-bar'), ctx, bar, sc.drag, sc.pending || !sc.draft);
     cls(q('.ld-barwrap'), 'is-named-long', bar.groups[bar.groups.length - 1].id === 'group_support_attack');
@@ -329,7 +332,15 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
     if (html) showHtml(ctx.doc, on, 'ld|' + key + '|' + sc.picked + '|' + (sc.draft ? draftKey(sc.draft) : '') + '|' + s.hunting, html);
     return false;
   }
-  if (action === 'ld-tip') return click;
+  /* a press on its gear opens that slot in the Inventory (2026-12-24: it answered none) */
+  if (action === 'ld-tip') {
+    const slot = /^gear\.(.+)$/.exec(el.getAttribute('data-tip') || ''), key = ev.type === 'keydown' && (ev.key === 'Enter' || ev.key === ' ');
+    if (!slot || !(click || key) || !wears(readOf(ctx, sc, repaint))) return click;
+    if (key) ev.preventDefault();
+    hideTip(ctx.doc, true);
+    openChoice(ctx, { place: { slot: slot[1] } }, null);
+    return true;
+  }
   if (action === 'ld-name') {
     const k = nameKey(ev);
     if (!k) return false;

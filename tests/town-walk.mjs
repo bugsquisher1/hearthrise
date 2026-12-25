@@ -859,7 +859,9 @@ async function pureRules(M) {
   // viewer reloads it still is.
   {
     const { body, roleFn } = chainOf(M.base, 'hr_town_look');
-    const said = body && /'role',\s*public\.([a-z_]+)\(p_user,\s*p_slot\)(->>'id')?/.exec(body);
+    /* the view named once beside the look (`from (select public.<fn>(p_user, p_slot) as v) r`, 2633) reads as if it stood in the row */
+    const once = body && /from \(select (public\.[a-z_]+\(p_user, p_slot\)) as v\) r/.exec(body);
+    const said = body && /'role',\s*public\.([a-z_]+)\(p_user,\s*p_slot\)(->>'id')?/.exec(once ? body.replaceAll('r.v->>', once[1] + '->>') : body);
     const sectionRole = !!said && said[1] === roleFn && !!said[2];
     if (!body || !roleFn) fail('TW-16 the chain has no hr_town_look body or no `role` state section');
     else if (!sectionRole)
@@ -1291,13 +1293,13 @@ const PURE_MUTANTS = [
   ['closing a character keeps its body in town', 'src/session/account-session.js', 'if (town) { this._towns.delete(slot); town.destroy(); }', 'void town;'],
   ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')),", "busy: () => !!cs.read('hunt'),"],
   ['an ended hunt section is an open hunt', 'src/session/roster-read.js', " && h.ended !== true;\n}", ';\n}'],
-  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/1570-mounts-seen.sql',
-    "'role', public.hr_role_view(p_user, p_slot)->>'id'", "'role', public.hr_chat_role_pick(p_user, p_slot)"],
+  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/2633-weapon-looks.sql',
+    "'role', r.v->>'id',\n           -- WEAPON-LOOKS", "'role', public.hr_chat_role_pick(p_user, p_slot),\n           -- WEAPON-LOOKS"],
   ['a walker\'s chosen outfit is dropped', 'src/session/town-presence.js', 'OUTFIT.test(w.outfit.id) ? w.outfit.id : null', 'OUTFIT.test(w.outfit.id) ? null : null'],
 ];
 const PAGE_MUTANTS = [
   ['the World never tells the presence it is in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);\n", ''],
-  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf, onScene, onMark });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, personOf, onScene, onMark });'],
+  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark });'],
   ['a switch starts the hero at the map start', 'src/world/world-boot.js', "const at = held ? town.placeOn(map.id) : heroPosOn(G, map.id);", 'const at = heroPosOn(G, map.id);'],
   ['each pane mount makes a new display scratch', 'src/app/world-pane.js', '  const scratch = scratchOf(character);', "  const scratch = { choice: 'town' };"],
   ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],

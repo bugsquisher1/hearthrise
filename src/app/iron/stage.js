@@ -142,11 +142,11 @@ export function createStage(win, version) {
 
   /* ONE TOOLTIP: beside what it names, inside the page */
   self.untip = () => { tipBox.hidden = true; };
-  self.tip = (on, html) => {
+  self.tip = (on, html, beside) => {   // beside: what the card must leave in sight, when that is more than the square itself
     const show = () => {
       tipBox.innerHTML = html();
       tipBox.hidden = false;
-      const r = on.getBoundingClientRect(), b = el.getBoundingClientRect(), W = tipBox.offsetWidth, H = tipBox.offsetHeight;
+      const r = (beside || on).getBoundingClientRect(), b = el.getBoundingClientRect(), W = tipBox.offsetWidth, H = tipBox.offsetHeight;
       const left = r.left - b.left - W - 8 > 6 ? r.left - b.left - W - 8 : Math.min(r.right - b.left + 8, b.width - W - 6);
       tipBox.style.left = Math.max(6, left) + 'px';
       tipBox.style.top = Math.max(6, Math.min(r.top - b.top, b.height - H - 6)) + 'px';

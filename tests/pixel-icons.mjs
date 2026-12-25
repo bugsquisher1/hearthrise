@@ -33,11 +33,13 @@
 //             krell-icons.mjs (Lord Krell's two unique pieces) and step-tier-icons.mjs (the step tiers' re-dyed placeholders), job-face-icons.mjs, named-piece-icons.mjs and last-pool-part-icons.mjs (re-dyed placeholders; Bellstone Cut's six were re-dyed too until its imported icons landed, 2026-12-15),
 //             world-boss-icons.mjs (Mossback's claw and cloaks), arrowhead-icons.mjs (the six arrowheads), tool-icons.mjs (the nine tools and their haft) and import-signature-icons-2026-12-05.mjs (the 46 Signatures' picks, ahead of their rows)
 //             draw, and for the factions' icons tools/world-art/faction-icons.mjs finishes
-//             and tools/world-art/bow-icons.mjs (the bows that were drawn as crossbows)
+//             and tools/world-art/bow-icons.mjs (the bows that were drawn as crossbows) and cape-icons.mjs (two capes that showed another slot's piece)
 //   looks     a weapon, shield, spellbook or weapon Signature whose picture nobody has looked at, or that shows another kind of weapon than
 //             the item is (the owner, 2026-12-23: a Willow Longbow under a crossbow's picture; six bows and a hammer were wrong). What each
 //             picture shows is written down with its pixels in art/world/weapon-looks.json, so a new or redrawn icon is a finding until
 //             someone opens it and says what it shows:  node tests/pixel-icons.mjs --looked willow_longbow=bow
+//             Capes and legs too (2026-12-24): the Warband Bulwark, a cape, wore a round shield's picture, and the Cerecloth Robe Bottom a cloak's
+//   slotname  a worn piece whose name holds another slot's word (a cape called a Bulwark or a Sash)
 //   bowshape  a bow with a stock across its string, or a crossbow with none (counted: a stock cuts the space behind the string in two)
 //   cuts      a cut (True, Heavy, Fine ...) whose icon is not its base's with the mark (tools/world-art/cut-icons.mjs): a base redrawn alone
 //   factions  src/data/item-art.js FACTION_ART is not exactly the sides (src/data/grounds/shape.js STANDING_SIDES) and the pieces
@@ -75,6 +77,7 @@ import { inPalette } from '../tools/world-art/lock.mjs';
 import { drawGrid, toImage } from '../tools/world-art/longbow-icon.mjs';
 import { DRAW as TWIN_ICONS, toImage as twinImage } from '../tools/world-art/twin-icons.mjs';
 import { DRAW as BOW_ICONS } from '../tools/world-art/bow-icons.mjs';
+import { DRAW as CAPE_ICONS } from '../tools/world-art/cape-icons.mjs';
 import { cutIcons } from '../tools/world-art/cut-icons.mjs';
 import { DRAW as LADDER_ICONS } from '../tools/world-art/ladder-icons.mjs';
 import { DRAW as MARCH_SHIELD_ICONS } from '../tools/world-art/march-shield-icons.mjs';
@@ -153,6 +156,10 @@ export function checkDuplicates(dir, ids, twins = KNOWN_TWINS) {
   return out;
 }
 
+/** Pictures of what the bag shows from a server row and never as an item, so ITEMS has no key for them; every item rule holds them too.
+    scroll_of_wrongful_death: 2380-death-scrolls.sql, drawn by src/shell/windows/inventory/scroll-door.js. */
+const SERVER_ROW_ART = Object.freeze(['scroll_of_wrongful_death']);
+
 /** The supply icons in `dir` against BASIC_SUPPLIES' ids `sids`: the item rules, plus no shared art. */
 export function checkSupplies(dir, sids) {
   return [...checkIcons(dir, sids), ...checkDuplicates(dir, sids)];
@@ -213,21 +220,24 @@ export function checkDrawn(dir, draw, image) {
 }
 
 const LOOKS = 'art/world/weapon-looks.json';
-/** What kind of weapon a catalogue row is, as a picture shows it; null for a row that is none. */
+/** What kind of piece a catalogue row is, as a picture shows it: a weapon's kind, a shield, a spellbook, a cape or legs; null for any other row. */
 export function weaponKind(it) {
   if (it.offhand === 'spellbook') return 'spellbook';
   if (it.slot === 'shield') return 'shield';
+  if (it.slot === 'cape') return 'cape';
+  if (it.slot === 'pants') return 'legs';
   if (it.slot !== 'weapon') return null;
   if (it.weaponType === 'magic') return { restoration: 'staff', destruction: 'wand' }[it.discipline] || it.discipline;
   if (it.weaponType === 'ranged') return it.discipline || (it.twoHanded ? 'bow' : 'crossbow');
-  return it.weaponType;
+  return it.discipline === 'scythe' ? 'scythe' : it.weaponType;   // (a Chain Scythe hits as an axe does)
 }
 /** id -> kind for every picture the looks and bowshape rules hold: the items but their cuts (the cuts rule has those), and the weapon Signatures. */
 export function weaponKinds(items, cutOf, signatures) {
   const out = {};
   for (const [id, it] of Object.entries(items)) { const k = Object.hasOwn(cutOf, id) ? null : weaponKind(it); if (k) out[id] = k; }
   /* a Signature row says 'ranged' or 'magic'; its name says which */
-  for (const [id, s] of Object.entries(signatures)) if (s.slot === 'weapon') {
+  for (const [id, s] of Object.entries(signatures)) if (s.slot === 'cape' || s.slot === 'pants') out[id] = weaponKind(s);
+  else if (s.slot === 'weapon') {
     out[id] = s.weapon === 'ranged' ? (/crossbow/i.test(s.name) ? 'crossbow' : 'bow') : s.weapon === 'magic' ? (/wand/i.test(s.name) ? 'wand' : 'staff') : s.weapon;
   }
   return out;
@@ -270,8 +280,22 @@ export function checkLooks(dir, kinds, looks) {
       if (stock !== (kind === 'crossbow')) out.push({ rule: 'bowshape', id, detail: id + '.png has ' + (stock ? 'a stock across its string and is a bow' : 'no stock and is a crossbow') + ' (spaces ' + a + ', ' + b + ')' });
     }
   }
-  for (const id of Object.keys(looks)) if (!Object.hasOwn(kinds, id)) out.push({ rule: 'looks', id, detail: id + ' is in ' + LOOKS + ' and is no weapon' });
+  for (const id of Object.keys(looks)) if (!Object.hasOwn(kinds, id)) out.push({ rule: 'looks', id, detail: id + ' is in ' + LOOKS + ' and is no piece the looks rule holds' });
   return out;
+}
+
+/* the word that names a slot, in a piece's name: a Bulwark or a Sash worn as a cape reads as a shield or a belt */
+const SLOT_WORDS = Object.freeze({ shield: /\b(shield|buckler|bulwark|pavise)\b/i, belt: /\b(belt|sash|girdle)\b/i, cape: /\b(cape|cloak|mantle)\b/i, boots: /\b(boots|slippers)\b/i,
+  helmet: /\b(helm|hat|hood)\b/i, gloves: /\b(gauntlets|gloves|bracers|mitts)\b/i, ring: /\b(ring|signet)\b/i, earrings: /\b(earrings|studs)\b/i, necklace: /\b(necklace|amulet)\b/i });
+/** The worn pieces (`rows`: id -> { name, slot }) whose name holds the word of another slot. */
+export function checkSlotNames(rows) {
+  return Object.entries(rows).flatMap(([id, r]) => Object.entries(SLOT_WORDS).filter(([slot, re]) => r.slot && slot !== r.slot && re.test(r.name))
+    .map(([slot]) => ({ rule: 'slotname', id, detail: '"' + r.name + '" is worn as ' + r.slot + ' and its name says ' + slot })));
+}
+async function loadNames() {
+  const at = (p) => import(pathToFileURL(join(ROOT, p)).href);
+  const { ITEMS } = await at('src/data/items.js'), { SIGNATURES } = await at('src/data/signatures.js');
+  return Object.fromEntries([...Object.entries(ITEMS).map(([id, i]) => [id, { name: i.n, slot: i.slot }]), ...Object.entries(SIGNATURES).map(([id, s]) => [id, { name: s.name, slot: s.slot }])]);
 }
 
 /** Every cut's file against its base's marked (`want`: id -> bytes, cut-icons.mjs cutIcons). */
@@ -324,7 +348,7 @@ async function loadIds() {
   const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
   const { ITEM_ART_AHEAD } = await import(pathToFileURL(join(ROOT, 'src/data/item-art.js')).href);
   // icons drawn ahead of their row must exist too; once the row lands the id is in ITEMS and counted once
-  return [...new Set([...Object.keys(ITEMS), ...ITEM_ART_AHEAD])];
+  return [...new Set([...Object.keys(ITEMS), ...ITEM_ART_AHEAD, ...SERVER_ROW_ART])];
 }
 
 /** The head lists against the creature rows (`monsterIds`): a live head belongs to a creature, and no id sits in both lists (an AHEAD id whose row has landed may stay until moved). */
@@ -493,10 +517,12 @@ async function selftest(ids) {
     const stray = has(checkLooks(real, kinds, { ...looks, no_such: ['bow', ''] }), 'looks', 'no_such');
     copyFileSync(join(real, 'willow_crossbow_fine.png'), join(d, 'willow_longbow_fine.png'));
     const alone = has(checkCuts(d, cuts), 'cuts', 'willow_longbow_fine');
-    const oks = { looks: quiet && swapped && fresh && axe && stray, bowshape: quiet && swapped, cuts: quiet && alone };
+    const names = await loadNames(), named = checkSlotNames(names).length === 0
+      && has(checkSlotNames({ ...names, warband_bulwark: { name: 'Warband Bulwark', slot: 'cape' } }), 'slotname', 'warband_bulwark');
+    const oks = { slotname: named, looks: quiet && swapped && fresh && axe && stray, bowshape: quiet && swapped, cuts: quiet && alone };
     for (const [rule, ok] of Object.entries(oks)) { console.log(`  ${ok ? 'caught ' : 'ESCAPED'} ${rule}`); if (!ok) escaped++; } }
   rmSync(tmp, { recursive: true, force: true });
-  console.log(escaped ? `pixel-icons --selftest: RED — ${escaped} planted defect(s) escaped` : 'pixel-icons --selftest: all 19 planted defects caught; clean control silent');
+  console.log(escaped ? `pixel-icons --selftest: RED — ${escaped} planted defect(s) escaped` : 'pixel-icons --selftest: all 20 planted defects caught; clean control silent');
   process.exit(escaped ? 1 : 0);
 }
 
@@ -515,7 +541,7 @@ const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js
 const headIds = headArt.HEAD_ART.concat(headArt.HEAD_ART_AHEAD);
 const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(join(ROOT, HEADS), headIds, []), ...checkHeads(headArt, new Set(Object.keys(MONSTERS))),
   ...checkIcons(join(ROOT, DIR), ids), ...checkDuplicates(join(ROOT, DIR), ids), ...checkSupplies(join(ROOT, SUPPLY), supplyIds), ...(await checkWiring(ROOT, abilityIds)), ...checkSwitch(ROOT), ...checkLongbow(join(ROOT, DIR, 'longbow.png')),
-  ...checkLooks(join(ROOT, DIR), await loadKinds(), readLooks()), ...checkCuts(join(ROOT, DIR), await cutIcons()), ...checkDrawn(join(ROOT, DIR), BOW_ICONS, (img) => img),
+  ...checkLooks(join(ROOT, DIR), await loadKinds(), readLooks()), ...checkSlotNames(await loadNames()), ...checkCuts(join(ROOT, DIR), await cutIcons()), ...checkDrawn(join(ROOT, DIR), BOW_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CAPE_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),

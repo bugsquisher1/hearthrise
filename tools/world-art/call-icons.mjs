@@ -6,8 +6,8 @@
 //
 //   kingstooth    "the Rat King's long front tooth, set in an iron hilt": the Iron Sword's own icon (its outline, hilt and
 //                 shape, so it reads as a sword of that tier) with the blade's iron ramp turned to old yellowed bone.
-//   cauldron_lid  "the lid off the cauldron Chief Coppercap wears as a crown": a round copper lid seen from above at a slant,
-//                 lit from the upper left, a dark rim band, and a cast knob, in the ramp of Coppercap's Cauldron's own icon.
+//   cauldron_lid  "the lid off the cauldron Chief Coppercap wears as a crown": a round copper lid seen from the front,
+//                 lit from the upper left, a rolled rim with rivets and a cast knob, in the ramp of Coppercap's Cauldron's own icon.
 //
 // Every colour is an entry of hr-world-56-v2 (art/world/palette.json), binary alpha, 32x32, a 1 px #0b0a0c outline with its
 // corners cut. tests/pixel-icons.mjs holds the files to the palette, the size and the alpha.
@@ -52,27 +52,27 @@ function kingstooth(dir) {
 const COPPER = ['#ffd36a', '#f2a03a', '#cfa25c', '#b5835f', '#a8743a', '#7a4f26', '#4a2e18', '#3d2a1d'];
 
 function cauldronLid() {
+  /* seen from the front, the way a shield hangs (2026-12-24): the slanted one read as a loaf of bread */
   const g = Array.from({ length: 32 }, () => Array(32).fill(null));
-  const cx = 15.5, cy = 18, rx = 13.4, ry = 9.2;
+  const c = 15.5, at = (x, y) => [x - c, y - c], ramp = (lit, from) => COPPER[Math.max(0, Math.min(7, Math.round(from - lit)))];
   for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-    const dx = (x - cx) / rx, dy = (y - cy) / ry, r = Math.hypot(dx, dy);
-    if (r > 1) continue;
-    /* the rim band, darker on the lower right where the slant turns it away */
-    if (r > 0.8) { g[y][x] = dx + dy > 0.2 ? COPPER[6] : dx + dy < -0.5 ? COPPER[3] : COPPER[5]; continue; }
-    const lit = -(dx + dy * 1.3);
-    g[y][x] = lit > 0.75 ? COPPER[1] : lit > 0.35 ? COPPER[2] : lit > -0.1 ? COPPER[3] : lit > -0.5 ? COPPER[4] : COPPER[5];
+    const [dx, dy] = at(x, y), r = Math.hypot(dx, dy), lit = -(dx + dy) / 9;
+    if (r > 14) continue;
+    /* the rolled rim, a dark seam, the hammered dome, a raised ring round the knob */
+    g[y][x] = r > 11.8 ? ramp(lit, 2.6) : r > 10.8 ? COPPER[7] : r > 7 ? ramp(lit * 1.2, 4.2) : r > 6 ? COPPER[6] : ramp(-lit, 4.6);
   }
-  /* a hammered ring halfway out, and the knob: a cast copper button on a short neck, lit on its upper left */
+  /* eight rivets on the rim's seam */
+  for (let i = 0; i < 8; i++) {
+    const a = (i + 0.5) * Math.PI / 4, x = Math.round(c + 9 * Math.cos(a)), y = Math.round(c + 9 * Math.sin(a));
+    g[y][x] = COPPER[0]; if (g[y + 1][x]) g[y + 1][x] = COPPER[6];
+  }
+  /* the cast knob, standing off the dome: a dark seat, a lit ball */
   for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
-    const r = Math.hypot((x - cx) / rx, (y - cy) / ry);
-    if (g[y][x] && r > 0.48 && r < 0.56 && (x + y) % 2 === 0) g[y][x] = COPPER[5];
+    const [dx, dy] = at(x, y), r = Math.hypot(dx, dy);
+    if (r <= 4.3) g[y][x] = Math.hypot(dx + 1.4, dy + 1.4) < 1 ? '#e6dcbc' : ramp(-(dx + dy) / 2.6, 2.4);
+    else if (r <= 5.3) g[y][x] = K;
   }
-  for (const [x, y, c] of [[14, 15, COPPER[5]], [15, 15, COPPER[5]], [16, 15, COPPER[6]], [17, 15, COPPER[6]],
-    [13, 12, COPPER[2]], [14, 12, COPPER[1]], [15, 12, COPPER[0]], [16, 12, COPPER[2]], [17, 12, COPPER[3]], [18, 12, COPPER[4]],
-    [13, 13, COPPER[2]], [14, 13, COPPER[1]], [15, 13, COPPER[2]], [16, 13, COPPER[3]], [17, 13, COPPER[4]], [18, 13, COPPER[5]],
-    [14, 14, COPPER[3]], [15, 14, COPPER[4]], [16, 14, COPPER[4]], [17, 14, COPPER[5]],
-    [14, 11, COPPER[3]], [15, 11, COPPER[2]], [16, 11, COPPER[3]], [17, 11, COPPER[4]]]) g[y][x] = c;
-  /* the set's outline: every empty pixel 4-touching art turns #0b0a0c, so corners stay cut */
+/* the set's outline: every empty pixel 4-touching art turns #0b0a0c, so corners stay cut */
   const out = g.map((r) => r.slice());
   for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
     if (g[y][x]) continue;

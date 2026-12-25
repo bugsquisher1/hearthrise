@@ -151,7 +151,7 @@ const USE_ALL = Object.freeze(Object.fromEntries(FIELDS.map((f) => [f, true])));
 function styleOf(role, kit, items) {
   const w = (items && items[kit && kit.weapon]) || {};
   if (role === 'tank' || role === 'mage' || role === 'healer') return role;
-  if (role === 'ranger') return kit && kit.shield ? 'crossbow' : 'bow';
+  if (role === 'ranger') return w.discipline === 'crossbow' ? 'crossbow' : 'bow';
   return w.weaponType === 'hammer' ? 'hammer' : w.weaponType === 'axes' || w.weaponType === 'axe' ? 'axes' : 'sword';
 }
 /** Sim rates per seat, in the tally's own terms. */

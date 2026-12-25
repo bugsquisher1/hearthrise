@@ -22,6 +22,7 @@
 //               moved by exactly the price, a retry never paid twice, the 32 saved builds, another account's hero out of reach
 //   TR-HEALTH   a hero's maximum Health in town (hr_vitals_of, 2260-town-health-talents.sql) is the one the engine gives it alone in a hunt: every
 //               Road to its Vow, both picks, every rank of Health to 400, auto-spend on a weapon type it never learned, a weapon with no Roads
+//   TR-READS    town Health reads the weapon in hand once, and walks no Road for a hero whose Talents are placed (2570-weapon-read-once.sql)
 //   TR-REFUND   the old map's points came back: a hero that had spent some holds none, keeps auto-spend where it had it, and its journal says so
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -115,8 +116,8 @@ async function health(db) {
       }
       await ask(`auto-spend on ${r.weapon}, never learned`, { hand: r.weapon, auto: true, weapons: {}, hearth: {} });
     }
-    /* Thick Oak twice and Thick Skull at steps 8, 11 and 12; Light Harness at 12 with either pick */
-    if (moved !== 11) bad.push(`TR-HEALTH CONTROL: ${moved} Road builds move Health, not 11`);
+    /* Thick Oak twice and Thick Skull at steps 8, 11 and 12; Light Harness at 12 with either pick; Strong Back at 7, 8, 11 and 12; Hard Cover at 8, 11 and 12, Open Vein at 12 */
+    if (moved !== 19) bad.push(`TR-HEALTH CONTROL: ${moved} Road builds move Health, not 19`);
     for (let n = 1; n <= 400; n++) await ask(`Health at ${n}`, { hand: ROADS[0].weapon, weapons: {}, hearth: { health: n } });
     await holds('fist');
     await ask('a weapon type with no Roads', { hand: 'fist', weapons: {}, hearth: { health: 10 } });
@@ -439,6 +440,44 @@ async function switches(db) {
   return bad;
 }
 
+/* TR-READS: hr_talent_hp_bp's own calls, counted by a sequence each of the two functions steps before it answers as it did. Every combat read of
+   every hero asks it several times over, so a lookup for each row or a walk with nothing to place is most of a save's database time (2570). */
+async function reads(db) {
+  const bad = [];
+  await db.query('begin');
+  try {
+    await db.query('update public.hr_talent_config set live = true where id');
+    await db.exec('create sequence public.tr_weapon; create sequence public.tr_walk;');
+    for (const [fn, seq] of [['hr_hunt_weapon_of', 'tr_weapon'], ['hr_talent_now', 'tr_walk']]) {
+      const args = (await db.query('select oid::regprocedure::text sig, prorettype::regtype::text ret from pg_proc where proname = $1 and pronamespace = $2::regnamespace', [fn, 'public'])).rows;
+      if (args.length !== 1) throw new Error('HARNESS: ' + fn + ' stands ' + args.length + ' times');
+      await db.exec(`alter function ${args[0].sig} rename to ${fn}_as_it_was;
+        create function public.${fn}(p_user uuid, p_slot integer) returns ${args[0].ret} language plpgsql stable as $f$ begin perform nextval('public.${seq}'); return public.${fn}_as_it_was(p_user, p_slot); end $f$;`);
+    }
+    /* the role table read row by row, as the live database reads one so short (an index there would hide a lookup for each row) */
+    await db.exec('discard plans; set local enable_indexscan = off; set local enable_bitmapscan = off; set local enable_indexonlyscan = off;');
+    /* ...and the hero's own row last in it: the read stops at the first match, so a hero whose weapon stands first would show one lookup either way */
+    await hero(db, U, 1, 0);
+    await db.query('update public.hr_talent_disciplines set role_key = role_key where role_key = public.hr_hunt_weapon_of_as_it_was($1::uuid, 0)', [U]);
+    const count = async (level) => {
+      await db.query("select setval('public.tr_weapon', 1, false), setval('public.tr_walk', 1, false)");
+      await one(db, 'select public.hr_talent_hp_bp($1::uuid, 0, $2)', [U, level]);
+      return (await db.query('select case when a.is_called then a.last_value else 0 end::int weapon, case when b.is_called then b.last_value else 0 end::int walk from public.tr_weapon a, public.tr_walk b')).rows[0];
+    };
+    for (const level of [1, 12, 30, 45, 80, 200]) {
+      await hero(db, U, level, 0);
+      await db.query('delete from public.hero_talents where user_id = $1', [U]);
+      await db.query('update public.player_state set talent_auto = true where user_id = $1 and slot = 0', [U]);
+      if (level === 80 && (await count(level)).walk !== 1) bad.push('TR-READS CONTROL: a hero with every point waiting is not walked');
+      const s = await one(db, 'select public.hr_talent_now($1::uuid, 0)', [U]);
+      await db.query('insert into public.hero_talents (user_id, slot, weapons, hearth) values ($1, 0, $2::jsonb, $3::jsonb)', [U, JSON.stringify(s.weapons), JSON.stringify(s.hearth)]);
+      const n = await count(level);
+      if (n.weapon !== 1 || n.walk !== 0) bad.push(`TR-READS Level ${level}: the weapon is looked up ${n.weapon} times and the Roads walked ${n.walk}, for a hero with every Talent placed`);
+    }
+  } finally { await db.query('rollback'); }
+  return bad;
+}
+
 /* TR-REFUND: the file applied over heroes of the old map (its own replay, up to the file before it) */
 async function refund() {
   const { readFile } = await import('node:fs/promises');
@@ -471,7 +510,7 @@ async function refund() {
   return bad;
 }
 
-const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-HEALTH': health, 'TR-JUDGE': judged, 'TR-PRESS': presses, 'TR-SWITCH': switches };
+const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-HEALTH': health, 'TR-READS': reads, 'TR-JUDGE': judged, 'TR-PRESS': presses, 'TR-SWITCH': switches };
 const MUTANTS = [
   { name: 'a Road Point too few past Level 200', want: 'TR-POINTS', fn: 'hr_talent_road_points(integer)', find: '(v_l - 200) / 50', put: '(v_l - 201) / 50' },
   { name: 'the build it puts on is saved again', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: 'v_lost := array_remove(v_lost, b.weapon);', put: 'null;' },
@@ -482,6 +521,8 @@ const MUTANTS = [
   { name: 'town Health leaves the Talents out', want: 'TR-HEALTH', fn: 'hr_vitals_of(uuid,integer)', find: '(10000 + b.bp)', put: '10000' },
   { name: 'a Bonus Rank of Health is worth a whole one', want: 'TR-HEALTH', fn: 'hr_talent_hp_bp(uuid,integer,integer)', find: 'h.bp * 5.0 * (r.n - c.hearth_max) / (r.n - c.hearth_max + 4)', put: 'h.bp * (r.n - c.hearth_max)' },
   { name: 'auto-spend on a new weapon type is not read', want: 'TR-HEALTH', fn: 'hr_talent_hp_bp(uuid,integer,integer)', find: 's := public.hr_talent_now(p_user, p_slot);', put: "s := jsonb_build_object('weapons', '{}'::jsonb, 'hearth', v_h);" },
+  { name: 'the weapon is looked up for every row', want: 'TR-READS', fn: 'hr_talent_hp_bp(uuid,integer,integer)', find: '(select public.hr_hunt_weapon_of(p_user, p_slot))', put: 'public.hr_hunt_weapon_of(p_user, p_slot)' },
+  { name: 'the point left for the Vow counts as waiting', want: 'TR-READS', fn: 'hr_talent_hp_bp(uuid,integer,integer)', find: 'then v_left := 0;', put: 'then null;' },
   { name: 'a second Road past seven at any Level', want: 'TR-JUDGE', fn: 'hr_talent_problem(jsonb,jsonb,integer,jsonb,jsonb)', find: '(v_far = 2 and p_level < c.second_road_level)', put: 'false' },
   { name: 'the points are never counted', want: 'TR-JUDGE', fn: 'hr_talent_problem(jsonb,jsonb,integer,jsonb,jsonb)', find: 'public.hr_talent_spent(p_build) > public.hr_talent_road_points(p_level)', put: 'false' },
   { name: 'a Bonus Rank before the nine ranks', want: 'TR-JUDGE', fn: 'hr_talent_build_of(text,jsonb)', find: '(v_b > 0 and v_n < c.steps - 1)', put: 'false' },

@@ -72,14 +72,14 @@ async function pure(base) {
   }
 
   { // IE-SAYS
-    const { abilitySays } = await imp('src/shell/ability-says.js'), { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js');
+    const { abilitySays } = await imp('src/shell/ability-says.js'), { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js'), { STATUSES: S } = await imp('src/data/statuses.js');
     const live = Object.values(A.ABILITIES).filter((a) => a.active);
     is('IE-SAYS', Object.keys(ABILITY_TEXT).filter((k) => k.startsWith('does_')).sort(), live.map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
     /* a word in a line and the fact of the row it stands on: neither without the other */
-    const HOLDS = [[/\bfire(ball)?\b|flam/, (a) => a.element === 'ember'], [/\bice\b|frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill'],
-      [/Sick/, (a) => a.status === 'sickness'], [/inflict(s|ing) Bleed/, (a) => a.status === 'bleed'], [/Burning/, (a) => a.status === 'burning'], [/shield/, A.shells], [/interrupts/, (a) => a.interrupts === true],
+    const HOLDS = [[/\bfire(ball)?\b|flam/, (a) => a.element === 'ember'], [/\bice\b|frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill' || (a.vsStatus && a.vsStatus.status === 'chill')],
+      [/Sick/, (a) => a.status === 'sickness'], [/inflict(s|ing) Bleed/, (a) => a.status === 'bleed'], [/Burning/, (a) => (S[a.status] || {}).key === 'burning'], [/shield/, (a) => A.shells(a) || (S[a.selfStatus] || {}).shellsPm > 0], [/interrupts/, (a) => a.interrupts === true],
       [/adjacent enem/, (a) => a.target === 'ring'], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members/, (a) => a.target === 'party'],
-      [/estores (\d|health)|[Hh]eal/, (a) => A.heals(a) || a.leechPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers)]];
+      [/estores (\d|health)|\b[Hh]eal(s|ing)?\b/, (a) => A.heals(a) || a.leechPm > 0 || (S[a.selfStatus] || {}).drinksPm > 0 || (S[a.selfStatus] || {}).feedsPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers)]];
     for (const a of live) {
       const says = ABILITY_TEXT['does_' + a.id] ? abilitySays(a.id) : '';
       if (/[{}]|undefined|NaN/.test(says)) fails.push('IE-SAYS ' + a.id + ' names a number its row has not: ' + says);
@@ -140,7 +140,7 @@ async function pure(base) {
 const MUTANTS = [
   ['IE-OWNER a rewritten tagline', 'src/data/text/entry.js', "tagline: 'Every adventure begins at the hearth.'", "tagline: 'Every adventure starts at the hearth.'"],
   ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
-  ['IE-KIT a Wand is promised whetstones', 'src/app/iron/create.js', "['tank', 'club', 'dual_axes'].includes(set)", 'true'],
+  ['IE-KIT a Wand is promised whetstones', 'src/app/iron/create.js', "['tank', 'club', 'dual_axes', 'scythe'].includes(set)", 'true'],
   ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : []", '[]'],
   ['IE-SAYS an ability with no line', 'src/data/text/ability.js', "  does_harrow: '", "  does_harow: '"],
   ['IE-SAYS a line that claims a Chill', 'src/data/text/ability.js', 'powerful burst of fire.', 'powerful burst of fire and applies Chill.'],

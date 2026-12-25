@@ -240,8 +240,8 @@ const MUTANTS = [
   ['ONE ask from a hidden tab, 5 s past the grace (a timer armed on the way out): the budget is 0, so a lone ask is red', 'src/session/page-away.js',
     '    cs._dropChannel();\n    return null;', '    cs._dropChannel();\n    if (cs._viewed) setTimeout(() => cs.hello(), 5000);\n    return null;', /^hidden: the page asked the server 1 time/, 'scenario', 2, 40000],
   ['each bar watches the timeline with its ctx (old-laptop player 10-31: ~1,080 nodes and 35 listeners a hop, never freed)', 'src/shell/widgets/action-bar.js',
-    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const at = new Map();\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    const ate = ev && (ev.type === \'eat\' || ev.type === \'drink\');   // food and drink share one cooldown (the new bar\'s Supplies)\n    if (!ev || !(ate || (ev.type === \'cast\' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;\n    const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null;\n    at.set(ate ? \'supply\' : ev.ability, Number.isFinite(c) ? c : performance.now());',
-    '  if (ctx.__casts) return ctx.__casts;\n  const at = new Map();\n  ctx.__casts = { at };\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    const ate = ev && (ev.type === \'eat\' || ev.type === \'drink\');   // food and drink share one cooldown (the new bar\'s Supplies)\n    if (!ev || !(ate || (ev.type === \'cast\' && ABILITIES[ev.ability])) || !h || ev.u !== h.hero.unit) return;\n    const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null;\n    at.set(ate ? \'supply\' : ev.ability, Number.isFinite(c) ? c : ctx.now());', /^leak/, 'leak'],
+    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const out = { at: new Map(), struck: new Map() };\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : performance.now(); });',
+    '  if (ctx.__casts) return ctx.__casts;\n  const out = { at: new Map(), struck: new Map() };\n  ctx.__casts = out;\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : ctx.now(); });', /^leak/, 'leak'],
   ['a hero\'s live scene keeps the pane that opened it (12-23: two whole screens held, 4,490 nodes for 2,250)', 'src/hunt-view/scene.js',
     'roster(readNow())', 'roster(o.read())', /^leak: the page holds/, 'leak'],
   ['a window\'s loader keeps the last screen that asked for it, its file long here (12-23: ~1,050 nodes and 42 listeners held after a hero switch)', 'src/shell/body-loader.js',
@@ -483,8 +483,9 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (i >= 245 && i < 260) s.plate = { text: i < 252 ? 'Ada' : 'Bram', kind: 'peer' };
     if (i >= 260 && i < 275) s.alpha = (275 - i) / 15;
     if (i >= 275 && i < 290) s.recoil = [i % 2, 0];
-    if (i >= 290 && i < 300) s.grey = (i - 290) / 10;
-    if (i >= 305) s.props = [{ id: flatId, x: 22 + (i % 2), y: 18, anim: 'idle' }];   // flat art moved on the ground: only the decals change
+    /* a step every third frame, after a rest: twelve changes in a row are painted unread (canvas-backend.js MOVING_FRAMES), which proves no read */
+    if (i >= 299 && i < 329) s.grey = Math.floor((i - 299) / 3) / 10;
+    if (i >= 335) s.props = [{ id: flatId, x: 22 + (i % 2), y: 18, anim: 'idle' }];   // flat art moved on the ground: only the decals change
     return s;
   };
   const framesAt = (i) => {
@@ -498,7 +499,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     return { hero: { x: hx, y: hy, anim: (i >= 40 && i < 80) || (i > 150 && i < 190) ? 'walk' : 'idle', dir: 'e' }, floats: o.floats, fx: o.fx, props: o.props,
       units: [{ id: 'drain_rat', x: rx, y: 19, anim: i >= 100 && i < 140 ? 'walk' : 'idle', dir: 'e', bar: o.bar, plate: o.plate, alpha: o.alpha, recoil: o.recoil, grey: o.grey }, { id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t };
   };
-  for (let i = 0; i < 315; i++) {
+  for (let i = 0; i < 345; i++) {
     const state = framesAt(i);
     a.sync(state); b.sync(state);
     const pa = px('a'), pb = px('b');
@@ -513,7 +514,8 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   const di = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function (...r) { blits.n++; return di.apply(this, r); };
   const still = (clock) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t: clock });
-  a.sync(still(t)); a.sync(still(t));
+  /* it came to rest out of frames that all differed: held within a few (canvas-backend.js UNREAD_FRAMES; world-core.mjs W5 counts them) */
+  for (let i = 0; i < 10; i++) a.sync(still(t));
   const k0 = a.snapshot().kept; blits.n = 0;
   for (let i = 0; i < 100; i++) a.sync(still(t));
   const k1 = a.snapshot().kept;

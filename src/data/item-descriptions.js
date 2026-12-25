@@ -9,8 +9,7 @@
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { WAVE3_DESC } from './wave3-uniques.js';
-import { SLOT_DESC } from './slot-ladders.js';
-import { LIB2_DESC } from './library2-items.js';
+import { SLOT_DESC, LIB2_DESC } from './item-lines.js';
 import { CHAMPION_DESC } from './champions.js';
 import { DRINK_DESC } from './drinks.js';
 import { IMBUE_DESC } from './imbuements.js';
@@ -57,6 +56,7 @@ const STEP_LORE = Object.freeze({
   cerecloth: 'Cerecloth is the waxed linen the Keepers wrap the dead in',
 });
 const stepWordOf = (it, mat) => (it.armourClass === 'leather' ? mat.words.leather[0] : it.armourClass === 'cloth' || it.slot === 'cape' ? mat.words.cloth[0]
+  : it.discipline === 'javelin' ? mat.id   // a javelin is named for its metal head
   : it.weaponType === 'ranged' || it.weaponType === 'magic' || it.offhand === 'spellbook' ? mat.words.wood[0] : mat.id);
 const STEP_DESC = Object.fromEntries(Object.entries({ ...GEAR_ITEMS, ...SHIELD_ITEMS, ...SLOT_ITEMS }).filter(([, it]) => it && Number.isInteger(it.step) && STEP_MATERIALS.some((m) => m.step === it.step)).map(([id, it]) => {
   const mat = STEP_MATERIALS.find((m) => m.step === it.step), word = mat ? stepWordOf(it, mat) : null;
@@ -107,17 +107,17 @@ export const ITEM_DESC = {
   ...TOWER_WEAPON_DESC,  // lane/d-tower-weapons: who left each tower weapon on the Hearth's ledge
   ...CALL_ITEM_DESC,  // lane/d-boss-call-drops: the call-only pieces
   /* THE RUNES, family x tier (lane b-spell-content, 2026-10-23): what the rune casts, then one line of the mark. */
-  'chalked_earth_rune': 'Your shield spells and Stagger use one of these each cast. Just one chalk mark, yet heavier than it looks',
+  'chalked_earth_rune': 'Your shield spells, Stagger and Anvil Drop use one of these each cast. Just one chalk mark, yet heavier than it looks',
   'scored_earth_rune': 'A better Earth rune that needs a bit more skill to use. Grit collects in the scratched-in lines',
   'etched_earth_rune': 'An Earth rune that needs a fair amount of skill. The etched mark feels as cold as a cellar wall',
   'carved_earth_rune': 'An Earth rune for someone with a lot of skill. It\'s heavy enough that it won\'t slide off a tilted table',
   'graven_earth_rune': 'The strongest Earth rune, and it takes the most skill to use. The mark is cut so deep it rings when you tap it',
-  'chalked_water_rune': 'Each cast of Greater Mend, Circle of Renewal, Purifying Spring or Spring Tide uses one. The chalk mark always feels a little damp',
+  'chalked_water_rune': 'Your Water spells use one of these each cast. The chalk mark always feels a little damp',
   'scored_water_rune': 'A better Water rune that needs a bit more skill to use. Water collects in the scratched-in lines',
   'etched_water_rune': 'A Water rune that needs a fair amount of skill. The etching smells like a spring after the rain',
   'carved_water_rune': 'A Water rune for someone with a lot of skill. The carved groove never quite dries out',
   'graven_water_rune': 'The strongest Water rune, and it takes the most skill to use. The deep mark looks like a little stream bed',
-  'chalked_fire_rune': 'Each cast of Flame Strike, Kindled Edge, Flame Volley, Firepot or Fireball uses one. The chalk comes off warm on your fingers',
+  'chalked_fire_rune': 'Your Fire spells use one of these each cast. The chalk comes off warm on your fingers',
   'scored_fire_rune': 'A better Fire rune that needs a bit more skill to use. Somebody scratched the flame in with a nail',
   'etched_fire_rune': 'A Fire rune that needs a fair amount of skill. It dries out everything else in your bag',
   'carved_fire_rune': 'A Fire rune for someone with a lot of skill. You can feel the carved flame\'s heat through a glove',
@@ -127,12 +127,12 @@ export const ITEM_DESC = {
   'etched_ice_rune': 'An Ice rune that needs a fair amount of skill. Your breath fogs up when you hold it',
   'carved_ice_rune': 'An Ice rune for someone with a lot of skill. It\'s cold enough to stick to a bare finger',
   'graven_ice_rune': 'The strongest Ice rune, and it takes the most skill to use. Frost grows back in the groove as fast as you wipe it off',
-  'chalked_poison_rune': 'Pestilence uses one of these each cast. The chalk is a little green and smells bitter',
+  'chalked_poison_rune': 'Your Poison spells use one of these each cast. The chalk is a little green and smells bitter',
   'scored_poison_rune': 'A better Poison rune that needs a bit more skill to use. The scratched-in lines ooze a little green',
   'etched_poison_rune': 'A Poison rune that needs a fair amount of skill. Wear gloves, because the etching stains your hands',
   'carved_poison_rune': 'A Poison rune for someone with a lot of skill. Moss won\'t grow anywhere near it',
   'graven_poison_rune': 'The strongest Poison rune, and it takes the most skill to use. The deep cut smells like a swamp',
-  'chalked_rupture_rune': 'Rend and Gash use one of these each time. The red chalk mark looks like a fresh scratch',
+  'chalked_rupture_rune': 'Rend, Gash and Butcher’s Cut use one of these each time. The red chalk mark looks like a fresh scratch',
   'scored_rupture_rune': 'A better Rupture rune that needs a bit more skill to use. The mark looks like a torn hide',
   'etched_rupture_rune': 'A Rupture rune that needs a fair amount of skill. The etched lines always look wet',
   'carved_rupture_rune': 'A Rupture rune for someone with a lot of skill. The carved tear snags on your clothes',
@@ -384,13 +384,16 @@ export const ITEM_DESC = {
   'oak_log': 'A sturdy oak log, sawn into planks or burned for fuel',
   'oak_plank': 'A solid oak plank, dependable timber for crafted goods',
   'practice_sword': 'Use it with the Practice Shield and you\'re the tank, keeping the monsters on you. It\'s a blunt sword from the drill yard',
-  'practice_shield': 'Use it with a one-handed sword and you\'re the tank. It\'s ash boards, all scratched up from the drill yard',
+  'practice_shield': 'Hold it beside a one-handed sword or a javelin. It\'s ash boards, all scratched up from the drill yard',
   'practice_hatchets': 'Two light axes, one for each hand. Hold them and you fight up close as a damage dealer',
   'practice_club': 'Swing it with both hands to deal damage up close. It\'s a heavy ash club with no edge at all',
   'practice_bow': 'Use it to fight as a ranger and shoot from a distance. It\'s strung light for beginners',
+  'practice_javelin': 'Hold it beside a shield to throw from a few steps away and take the hits a tank would. It\'s an ash pole with a burnt point',
   'practice_crossbow': 'Use it to fight as a ranger and shoot from a distance. It\'s a small crossbow that\'s easy to hold steady',
   'practice_wand': 'Hold it with the Practice Spellbook and you\'re a mage, casting spells from a distance. It\'s plain birch',
   'practice_spellbook': 'Carry it next to a wand. It has the first spells every mage learns',
+  'practice_scythe': 'Hold it in both hands to pull monsters off their feet and cut them down up close. It\'s a hay scythe tied to a well chain',
+  'practice_grimoire': 'Hold it in both hands to curse monsters from the back row. It\'s a school copybook, and the handwriting is terrible',
   'practice_staff': 'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff',
   'klappas_club': 'A Practice Club banded in bronze and set with rat teeth. Klappa broke every club in the drill yard finding this one',
   'oak_practice_blade': 'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing',
@@ -542,10 +545,16 @@ const CUT_LINES_MANY = Object.freeze({
   heavy: '{a} weighted heavy so they hit harder. They are harder to aim',
   fine: CUT_LINES.fine,
 });
+/* ...and a book is written, not balanced or weighted (a fresh reader, 2026-12-23) */
+const CUT_LINES_BOOK = Object.freeze({
+  ...CUT_LINES,
+  true: '{a} written in a small, careful hand, so its curses rarely miss. They hit a little lighter',
+  heavy: '{a} written in thick, heavy ink, so its curses hit harder. They miss more often',
+});
 /* "A bronze helm", and a name in the plural with none ("Leather boots", never "A leather boots": plurals.js aName). Fine names its piece bare
    ("Steel platelegs made with care"), so a pair reads as well as a helm */
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
-  if (ITEMS[c.base]) ITEM_DESC[id] = (namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
+  if (ITEMS[c.base]) ITEM_DESC[id] = (ITEMS[c.base].discipline === 'grimoire' ? CUT_LINES_BOOK : namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
     .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
 }

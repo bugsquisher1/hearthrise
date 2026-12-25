@@ -30,6 +30,7 @@ import { walkable, astar, bfsTo, bfsWithin, cheb, dist2, stepCost, tileKey } fro
 import { leashAllows, inArea } from './leash.js';
 import { trackStep } from './events.js';
 import { isHero, isMonster } from './sides.js';
+import { hasEffect } from './status-effects.js';
 
 /* What this module keeps on the persisted world (world-state.js encodes it). */
 export const PERSISTED = Object.freeze({
@@ -128,6 +129,12 @@ export function wayRound(inst, u, gx, gy, slack) {
   u.path = round && round.length <= plain.length + slack ? round : plain;
 }
 
+/** Unit `u` set down on tile (x, y) in one step, its walk forgotten (drag.js: a pull, a hook). The caller asked that the tile is free and in its area. */
+export function setDown(inst, u, x, y) {
+  u.x = u.fx = x; u.y = u.fy = y; u.prog = 0;
+  clearGoal(u); occupancy(inst);
+}
+
 /** Aim `u` at (gx, gy). The same goal keeps its path (MV-01); no path = stand. `avoid(x, y)` (optional) refuses more tiles on the
     way (roles.js: a ranged hero's walk keeps off the tiles beside a monster). */
 export function setGoal(inst, u, gx, gy, avoid = null) {
@@ -135,6 +142,9 @@ export function setGoal(inst, u, gx, gy, avoid = null) {
   u.goal = [gx, gy];
   u.path = plan(inst, u, gx, gy, avoid) || [];
 }
+
+/** May monster or hero `u` be set down on (x, y): open ground its leash allows. */
+export const landable = (inst, u, x, y) => walkable(inst.grid, x, y) && leashAllows(inst, u, x, y);
 
 export function clearGoal(u) {
   u.goal = null;
@@ -206,6 +216,8 @@ export function moveAll(inst, sc) {
       u.path = plan(inst, u, u.goal[0], u.goal[1]) || [];
       u.repathMs = HUNT_TUNING.blockedRepathMs;
     }
+    /* (STUNNED: statuses.js `stuns`) */
+    if (u.statuses && hasEffect(u, 'stuns')) continue;
     /* A MONSTER WINDING UP A SPELL stands until it lands (monster-spells.js: it starts only at rest). */
     if (u.cast) continue;
     stepUnit(inst, u, sc);

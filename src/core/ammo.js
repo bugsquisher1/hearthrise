@@ -204,6 +204,15 @@ export function honeOf(equipment, items) {
   return def && def.reqSkill === 'melee' && ammoPerShot(def) > 0 ? id : null;
 }
 
+/** The damage points the worn ammo row adds to a swing: its style's own field, and a hone's to a javelin (the point it sharpens is thrown, so the
+ *  blow rolls on Ranged; the stone's points are written on Melee's field). */
+export function ammoStrength(row, equipment, items, profile) {
+  const own = Number(row && row[profile.strengthBonusField]) || 0;
+  if (own || !row || row.reqSkill !== 'melee') return own;
+  const w = equipment && items ? items[equipment.weapon] : null;
+  return w && w.discipline === 'javelin' ? Number(row.strB) || 0 : 0;
+}
+
 /** Whole hones worn at the member's swing `index` (the swing index after it counts this swing). */
 export function honeWornAt(index, perShot) {
   const i = Math.floor(Number(index) || 0);

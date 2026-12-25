@@ -2,7 +2,7 @@
 // src/shell/windows/work-iron/benches.js — THE WORKSTATIONS (1502-work-benches.sql; the owner's approved Work screen, 2026-12-22): one bench a
 // making trade (Kitchen, Forge, Workshop, Library), bought tier by tier for the whole account, each tier faster than the one before. The panel
 // lies over the board: every tier of every bench drawn, owned ones lit, the next one with the server's price and its Buy, the rest with the
-// Level that opens them. A Buy asks first; the yes sends ONE hr_bench_buy of that tier at the shown price (trade-intents.js buyBench).
+// Level that opens them. A Buy asks first; the yes sends ONE hr_bench_buy_shown of that tier at the shown price and materials (trade-intents.js buyBench).
 // While the benches are dark (the jobs read carries no `work`) every bench stands at its first tier with no price and no Buy.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/bench.js';
@@ -66,11 +66,12 @@ function tierHtml(trade, tier, b, lv) {
   const speed = tier > 1 ? t('bench.tier_speed', { pct: whole(row ? pct(row.pacePm) : Math.round(WORK_BENCHES.speedStep * 100 * (tier - 1))) }) : '';
   const recipes = upTo ? t('bench.tier_recipes', { from: whole(opens), to: whole(upTo) }) : t('bench.tier_recipes_up', { from: whole(opens) });
   /* a price never breaks inside itself ("1,600,000" over "gp": town review T87) */
-  const nw = (g) => '<span class="wk-nw">' + esc(g) + '</span>', HOLE = '\u0001';
+  const nw = (g) => '<span class="wk-nw">' + esc(g) + '</span>';
+  /* a locked tier's Level and its price stand a line each: joined, "Cooking 61 ·" ended a line on its dot at 1366 */
+  const needs = esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) }));
   /* a tier whose recipes wait for a hunting ground says how many work today; its question names the ground */
   const now = usableWords(next);
-  const state = owned ? esc(t('bench.tier_owned')) : press ? '' : row && b.lit ? esc(t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: HOLE })).replace(HOLE, nw(gold(row.price)))
-    : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) }));
+  const state = owned ? esc(t('bench.tier_owned')) : press ? '' : row && b.lit ? needs + '<br> ' + nw(gold(row.price)) : needs;
   return '<div class="wk-tc' + (owned ? ' is-own' : press ? ' is-next' : reached ? '' : ' is-lock') + '" data-tier="' + tier + '">'
     + '<span class="wk-tc-art" style="background-image:url(' + benchArt(trade, tier) + ')">' + (owned ? '<i class="wk-tc-chk" aria-hidden="true"></i>' : !reached ? '<i class="wk-tc-pad" aria-hidden="true"></i>' : '') + '</span>'
     + '<b>' + esc(t('bench.tier_label', { tier: whole(tier), name: t('bench.tier_' + tier) })) + '</b><small' + (speed ? ' title="' + esc(speed) + '"' : '') + '>'
@@ -135,10 +136,15 @@ export function actTiers(ctx, st, view, action, el, repaint) {
   }
   if (action === 'confirm-no' && view.ask && view.ask.kind === 'tier') { view.ask = null; repaint(); return true; }
   if (action === 'confirm-yes' && view.ask && view.ask.kind === 'tier') {
-    const a = view.ask;
+    const a = view.ask, next = (benchOf(st, a.trade) || {}).next;   // the question's materials are drawn from it
     view.ask = null;
+    if (!next || next.tier !== a.tier) { repaint(); return true; }
     /* bought: the jobs read carries the benches, so it is asked again at once and the new tier lights as soon as it answers */
-    runIntent(sc, repaint, () => buyBench(ctx.account, st.cs, a.trade, a.tier, a.price), t('bench.tier_buying'),
+    runIntent(sc, repaint, async () => {
+      const r = await buyBench(ctx.account, st.cs, a.trade, a.tier, a.price, next.goods);
+      if (!r.ok) askAgain(st.cs);   // a refusal was made on an old list
+      return r;
+    }, t('bench.tier_buying'),
       () => { askAgain(st.cs); return t('bench.tier_bought', { tier: t('bench.tier_' + a.tier), bench: t('bench.bench_' + a.trade) }); }, st.cs);
     return true;
   }

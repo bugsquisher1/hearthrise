@@ -32,6 +32,10 @@
 //         letters, its tooltip says why; the press sends one intent for that hero that fills empty slots alone, and the row reads Ready
 //   LD-17 a ring fits either hand (gear review G16): the worn pair saved the other way round is nothing to change and nothing missing, a shared ring stays
 //         on, and only the ring that is new is marked, put on, or said to be missing (1813-setup-ring-hands.sql puts them on by the same rule)
+//   LD-18 a press on a loadout's gear opens that slot in the Inventory, for New Loadout and the one in use alone; a slot nothing in the bag fits leads on to
+//         the Shop, Storage and Market, and a press on Storage opens it (2026-12-24: both were dead ends)
+//   LD-19 the bar's Loadout menu lists the saved loadouts, the one in use marked, and a press on another equips it with one intent; an ability's own menu says
+//         Change Ability (2026-12-24: the menu only named the one in use)
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -40,6 +44,7 @@
 // ci-run: node tests/loadouts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
+// mutant-anchors: src/shell/windows/inventory/doll.js src/shell/widgets/iron-loadouts.js src/shell/widgets/iron-bar.js
 // mutant-anchors: src/shell/windows/hunt-prep.js src/shell/windows/hunt-prep/builder.js src/styles/iron-loadouts.css src/shell/widgets/action-bar.js src/shell/windows/hunt-iron-page.js
 // mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js src/shell/readiness.js src/shell/bar-draft.js
 // ════════════════════════════════════════════════════════════════════════
@@ -328,14 +333,21 @@ async function names(open, shot, fails) {
   await page.click('.hi-pop.is-preset > .hi-pop-go');
   if ((await pop('preset')).says.toLowerCase() !== 'loadouts') fails.push('LD-9 the Loadout panel\'s press says ' + JSON.stringify(await pop('preset')));
   await shot(page, 'loadouts-action-bar-panel');
+  /* a loadout nobody has named has one name on the press and in its panel; the open panel stands over the screen's own notices, and only while it is open (played through 2026-12-24) */
+  const over = () => page.evaluate(() => Number(getComputedStyle(document.querySelector('.hs-screen')).zIndex) < Number(getComputedStyle(document.querySelector('.hs-hud:not(.is-screen)')).zIndex));
+  r.s.env.hunt_settings.presets = r.s.env.hunt_settings.presets.map((p) => ({ ...p, name: 'Preset ' + (p.preset + 1) })); await pushEnvelope(page, r.s); await page.waitForTimeout(400);
+  const called = await page.evaluate(() => ['.hi-pop-go', '.hs-name-t'].map((q) => document.querySelector('.hi-pop.is-preset ' + q).textContent.trim()));
+  if (!/Loadout \d$/.test(called[0]) || !called[0].endsWith(called[1])) fails.push('LD-9 the loadout is named ' + JSON.stringify(called));
+  if (!(await over())) fails.push('LD-9 a notice lies over the bar\'s open panel');
   await page.click('.hi-pop.is-more > .hi-pop-go'); await page.click('.hi-pop.is-more .hb-effects'); await page.waitForTimeout(300);
+  if (await over()) fails.push('LD-9 the notices stay under the bar with its panel shut');
   if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');
   await page.keyboard.press('Escape'); await page.waitForTimeout(250);
   await openWin(page, 'h', 'hunts');
-  const go = W.replace('hunt-prep', 'hunts') + '[data-hs-act="go-prep"]';
+  const go = '.rdy [data-hs-act="go-prep"]', ready = '[data-hs-win="hunts"] [data-hs-act="to-ready"]';
+  await wait(page, (q) => !!document.querySelector(q), ready);
+  await page.click(ready).catch(() => {});
   await wait(page, (q) => !!document.querySelector(q), go);
-  const prep = page.locator('[data-hs-win="hunts"] [role="tab"]', { hasText: 'Preparation' });
-  if (await prep.count()) await prep.first().click();
   if (!await page.locator(go).count()) fails.push('LD-9 Hunts has no way to edit the loadouts it lists');
   else {
     await page.locator(go).first().click();
@@ -614,6 +626,56 @@ async function trimmed(open, fails) {
   await close(r, fails, 'LD-17');
 }
 
+async function clicks(open, shot, fails) {
+  const r = await window1(open, (e) => { L.kits()(e); e.inventory = { cooked_shrimp: 5 }; e.pieces = { sell_left: 5, give_left: 0, pieces: [] }; });
+  if (!r.ok) { fails.push('LD-18 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page } = r, up = (id) => wait(page, (k) => !!document.querySelector('[data-hs-win="' + k + '"]:not(.is-leaving)'), id, 6000), cape = W + '.ld-gear > [data-tip="gear.cape"]', role = () => page.evaluate((q) => (document.querySelector(q) || { getAttribute() { return null; } }).getAttribute('role'), cape);
+  await stand(page, 2); await page.waitForTimeout(500);
+  await page.click(cape); await page.waitForTimeout(400);
+  if (await role() !== 'img' || await page.locator('[data-hs-win="inventory"]').count()) { fails.push('LD-18 another loadout\'s gear opens the Inventory'); return close(r, fails, 'LD-18'); }
+  await act(page, 'new'); await page.waitForTimeout(300);
+  if (await role() !== 'button') fails.push('LD-18 New Loadout\'s gear is no press');
+  await page.click(cape);
+  const links = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win="inventory"] .hw-nofit-go .hs-goto')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join());
+  if (!await up('inventory')) fails.push('LD-18 a press on the gear does not open the Inventory');
+  else {
+    await page.waitForTimeout(500);
+    await shot(page, 'loadouts-gear-pressed');
+    const head = await page.evaluate(() => (document.querySelector('[data-hs-win="inventory"] .hw-slothead') || {}).textContent);
+    if (!/Cape/.test(head || '') || await links() !== 'Shop,Storage,Market') fails.push('LD-18 the slot reads ' + JSON.stringify([head, await links()]));
+    else { await page.click('[data-hs-win="inventory"] .hw-nofit-go [data-hs-goto^="storage"]'); if (!await up('storage')) fails.push('LD-18 Storage does not open from the slot'); }
+  }
+  await close(r, fails, 'LD-18');
+}
+
+async function barMenu(open, shot, fails) {
+  const r = await window1(open, L.kits(), SIZES[2]);
+  if (!r.ok) { fails.push('LD-19 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page, s } = r, go = '.hi-pop.is-preset .hi-pop-go';
+  await page.evaluate(() => { if (document.activeElement) document.activeElement.blur(); }); await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+  await page.evaluate((q) => { const b = document.querySelector(q); if (!b.getClientRects().length) document.querySelector('.hi-key[data-x="hb.controls"]').click(); }, go);
+  if (!await wait(page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0 && getComputedStyle(b).visibility === 'visible'; }, go, 6000)) fails.push('LD-19 CONTROL: the bar does not come back');
+  const lines = () => page.evaluate(() => [...document.querySelectorAll('.hi-sets [data-hs-act="hi-loadout"]')].filter((b) => b.getClientRects().length).map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
+  await page.click(go);
+  await wait(page, () => !!document.querySelector('.hi-sets [data-hs-act="hi-loadout"]'), null, 8000);
+  await shot(page, 'loadouts-bar-menu');
+  const all = await lines();
+  if (all.length !== 3 || !/\*$/.test(all[0]) || all[1] !== 'Boss Nights') fails.push('LD-19 the menu lists ' + JSON.stringify(all));
+  s.calls.length = 0;
+  await page.click('.hi-sets [data-preset="1"]', { timeout: 4000 }).catch((e) => fails.push('LD-19 ' + e.message.split('\n')[0]));
+  for (let i = 0; i < 60 && !wrote(s).length; i++) await page.waitForTimeout(100);
+  await page.waitForTimeout(400);
+  if (wrote(s).join() !== 'apply:1') fails.push('LD-19 a press on Boss Nights sent ' + JSON.stringify(wrote(s)));
+  await page.click(go); await page.waitForTimeout(300);
+  if ((await lines())[1] !== 'Boss Nights*') fails.push('LD-19 after the press the menu lists ' + JSON.stringify(await lines()));
+  await page.keyboard.press('Escape');
+  await page.click('.hi-rows .hb-slot:not(.is-empty)', { timeout: 4000 }).catch((e) => fails.push('LD-19 ' + e.message.split('\n')[0]));
+  await page.waitForTimeout(300);
+  const word = await page.evaluate(() => { const m = document.querySelector('.hi-menu'); return m ? m.innerText : ''; });
+  if (!/change ability/i.test(word) || /configure|disable/i.test(word)) fails.push('LD-19 an ability\'s menu reads ' + JSON.stringify(word));
+  await close(r, fails, 'LD-19');
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('LD-1')) await looks(open, shot, fails);
@@ -634,9 +696,16 @@ async function checks(overrides, shots, opts) {
     if (runs('LD-16')) await locked(open, shot, fails);
     if (runs('LD-17')) await trimmed(open, fails);
     if (runs('LD-17')) await rings(open, fails);
+    if (runs('LD-18')) await clicks(open, shot, fails);
+    if (runs('LD-19')) await barMenu(open, shot, fails);
   });
 }
 const MUTANTS = [
+  ['LD-18 every loadout\'s gear is a press', DIR + 'loadouts.js', 'const wears = (s) => !s.hunting &&', 'const wears = (s) => true || !s.hunting &&'],
+  ['LD-18 the gear answers no press', DIR + 'loadouts.js', "openChoice(ctx, { place: { slot: slot[1] } }, null);", ''],
+  ['LD-18 a slot nothing fits leads nowhere', 'src/shell/windows/inventory/doll.js', "'.hw-nofit, .hw-nofit-go'", "'.hw-nofit'"],
+  ['LD-19 a press on a loadout does nothing', 'src/shell/widgets/iron-loadouts.js', 'if (!l || l.on || l.off) return;', 'if (l) return;'],
+  ['LD-19 the ability\'s menu names the window', 'src/shell/widgets/iron-bar.js', "word('edit', t('ironhud.change_ability'));", "word('edit', t('ironhud.configure'));"],
   ['LD-17 a trimmed window fits under the target and stays', 'src/shell/window-fit.js', "(b && b.style.maxHeight ? b.scrollHeight - b.clientHeight : 0)", '0'],
   ['LD-1 a small laptop\'s hunt leaves Save under the scroll', DIR + 'loadouts.js', '[56, 45, 45, 45]', '[56, 45, 45]'],
   ['LD-1 the edits lie over Support in Portuguese', 'src/styles/iron-loadouts.css', ':not(:lang(en)) .ld:is(', ':lang(xx) .ld:is('],
@@ -660,11 +729,13 @@ const MUTANTS = [
   ['LD-8 Loadouts is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
   ['LD-10 Configure Action opens beside the loadout', 'src/styles/iron-loadouts.css', '> .hs-win-body:not(.is-page):not([hidden]) {', '> .hs-win-body:not(.is-page) {'],
   ['LD-9 the Action Bar still says Hunt prep', 'src/shell/widgets/action-bar.js', "prepName(iron ? t('windows.loadouts') : PREP.label));", 'prepName(PREP.label));'],
-  ['LD-9 Hunts has no door', 'src/shell/windows/hunt-iron-page.js', "act: 'go-prep'", "act: 'go-nowhere'"],
+  ['LD-9 Hunts has no door', 'src/shell/windows/hunt-ready-hero.js', "act: 'go-prep'", "act: 'go-nowhere'"],
   ['LD-2 the rules look live under New Loadout', DIR + 'loadouts.js', 'off = sc.pending || s.form, blank', 'off = sc.pending, blank'],
   ['LD-5 what the hunt carries is not listed once the bag has none', 'src/shell/carry-in.js', '  return rows.concat(only).sort(', '  return rows.sort('],
   ['LD-9 the X keeps the old name', 'src/shell/window-head.js', '{ title: own || row.label }));', '{ title: row.label }));'],
   ['LD-9 the Loadout panel\'s press has no word', 'src/shell/widgets/action-bar.js', "(iron ? esc(t('windows.loadouts')) : glyphSvg(g, PREP.glyph))", 'glyphSvg(g, PREP.glyph)'],
+  ['LD-9 the panel says Preset 1 under Loadout 1', 'src/shell/widgets/action-bar.js', "set && iron ? iron.loadoutName(set.name) : set ?", 'set ?'],
+  ['LD-9 a notice covers the open panel', 'src/styles/iron-hud.css', '.is-bar-menu .hs-screen { z-index: 1; }', '.is-bar-menu .hs-screen { z-index: 6; }'],
   ['LD-9 More stays open behind Settings', 'src/shell/widgets/action-bar.js', "if (action === 'effects' && ev.type === 'click') { if (iron) iron.closePop(el);", "if (action === 'effects' && ev.type === 'click') {"],
   ['LD-10 an empty tile opens the tab last used', 'src/shell/bar-draft.js', '  s.tab = !cur && kind ? kind : null;', '  s.tab = null;'],
   ['LD-11 the boards take the names\' room', 'src/styles/iron-loadouts.css', 'left: 452px; right: 0;', 'left: 552px; right: 0;'],

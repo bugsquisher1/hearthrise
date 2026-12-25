@@ -12,6 +12,7 @@ import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { refusalWords } from './intent-words.js';
 import { uiIron } from '../render/ui-skin.js';
 import { lowerFirst } from '../render/format.js';
 import { runRulesOf } from '../data/tower.js';
@@ -51,7 +52,7 @@ export function staminaLines(p, session, hero, ownSeat) {
     named by `who` (a new leader or a friend's Carry on is said to every hero of the party too, 1587 and 1588), and the key alerts.js fire folds the party's line by (`party`, `seat`); null for any other notice or a hero in no party. Pure. */
 export function warnedOf(account, cs, n, who) {
   if (n.kind === 'room') return steppedOutOf(account, cs, n, who);
-  const p = n.kind === 'ground_warn' || n.kind === 'led' || n.kind === 'brought' ? partyMembershipOf(cs) : null;
+  const p = n.kind === 'ground_warn' || n.kind === 'led' || n.kind === 'brought' || n.kind === 'stayed' ? partyMembershipOf(cs) : null;
   if (!p) return null;
   const same = (m) => m.kind === n.kind && m.who === n.who && m.hunt === n.hunt && m.risk === n.risk;
   const heroes = account.characters().filter((o) => o === cs || (noticesOf(o) || []).some(same)).sort((a, b) => a.slot - b.slot);
@@ -65,8 +66,10 @@ export function allUnder(heroes, hunt) {
   return floor === null || heroes.every((o) => { const lv = levelOf(o); return !lv || lv.level < floor; });
 }
 
-/** Notice `n` as `heroes` read it, `name` their names: the alert's line and the desktop's (desk-news.js); '' for a kind this client does not know. Pure. */
-export const noticeLine = (n, name, heroes) => noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null, under: allUnder(heroes, n.hunt) });
+/** Notice `n` as `heroes` read it, `name` their names: the alert's line and the desktop's (desk-news.js); '' for a kind this client does not know. A hero a leader's
+    Start left in town after its death (`stayed`, 2130-party-start-rules.sql) reads that it stays and that its own Join is the way in, in the lines the Start and the refusal use. Pure. */
+export const noticeLine = (n, name, heroes) => n.kind === 'stayed' ? t(heroes.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: name }) + '. ' + (n.hunt && roomOfHunt(n.hunt) ? t('hunts.stay_room', { names: name }) : refusalWords('bold_own') + '.')
+  : noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null, under: allUnder(heroes, n.hunt) });
 
 /** ONE JOIN, ONE LINE (friends flow 2026-12-13: two heroes stepped out for a friend read two lines): for a `room` notice of hero `cs`, the own
     heroes seated with it that hold the same notice (the friend who joined), named in slot order, the party's fold key, and `go`: the slot of
@@ -145,6 +148,18 @@ export function ownSeatEnd(cs, home = () => false) {
   return { id: seatEndId(p, s), text: on.length > 1 ? t('party.seat_end_rest', vars) : t('party.seat_end_alone', vars) };
 }
 
+/* One press of Leave: how far apart its heroes' own ends may stand (a leave lands at the server's settle). */
+const LEFT_MS = 60000;
+
+/** THE LAST OF A PARTY ON ITS WAY HOME (played through 2026-12-24: one Leave for all four, and "Brannoc hunts on alone." twice while Brannoc walked home too): each
+    leaves at its own swing, so for some seconds one seat still hunts with no word of its leave on its record. Seat `seat` of party `p` is the only one
+    hunting and two others or more left within one press of each other (LEFT_MS). Asked of an own hero's seat alone (alerts.js homeSeat). Pure. */
+export function lastToLeave(p, seat) {
+  if (!p || p.seats.some((s) => s.hunting !== (s.seat === seat))) return false;
+  const at = p.seats.filter((s) => s.ended && (s.ended.why === 'left' || s.ended.why === 'party_member_left')).map((s) => Date.parse(s.ended.at || '')).filter(Number.isFinite);
+  return at.length > 1 && Math.max(...at) - Math.min(...at) <= LEFT_MS;
+}
+
 /** A FAR PICK'S LINE ENDS WITH THE PICK (played 2026-12-02: "on Bold" beside "on Steady" for two minutes, and only one was the plan): line `a` is a far pick's
     and this read's lines (`now`, the notices newest first) hold another one first, or none: the server lists the party's pick while it stands
     (1115-far-pick-taken-back.sql). A hero sits in one party, so the newest pick is its party's. Pure. */
@@ -171,9 +186,6 @@ export function partyEndFold(cs, h) {
   const why = sent && h.endWhy ? seatEndWords(h.endWhy, h.huntId) : whyEnded(h);
   return { fold: 'partyend:' + p.id + ':' + h.huntId, foldText: t('summary.party_ended', { why: lowerFirst(why) }), main: !sent };
 }
-
-/* One press of Leave: how far apart its heroes' own ends may stand (a leave lands at the server's settle). */
-const LEFT_MS = 60000;
 
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
     say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's

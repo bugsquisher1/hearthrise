@@ -63,6 +63,22 @@ export const CLIENT_RPCS = Object.freeze({
   hr_boot: 'the page\'s start read and a return\'s read: the roster (every owned slot as hr_load answers it), the open heroes\' push bases (the caller\'s own memo rows) and the social snapshot, in ONE answer; slots only, no value (AccountSession.roster, _back; 1183-boot-one-read.sql)',
   /* THE GAME MASTER (2027-03-13-gm-tools.sql; src/session/gm-intents.js, loaded only once the server says `gm`): each refuses everyone without the server-written row. */
   hr_gm_online: 'who is online or playing; names, ground or job, Level',
+  hr_gm_record: 'the Game Master\'s own journal, a page of it: a row to read before, and whether the looks are listed',
+  hr_gm_account: 'one account and its heroes, by its id: no email, no address',
+  hr_gm_items: 'one account\'s sold, broken down, found and traded items, a page of them',
+  hr_gm_return: 'check (writes nothing) or give back one item from its owner\'s own ledger row: the row, the item, a reason and a key; what it is and what is taken back are the server\'s',
+  hr_gm_return_undo: 'a return\'s id, a reason and a key',
+  hr_gm_switches: 'nothing: the features that can be turned off',
+  hr_gm_switch: 'one feature on the server\'s list, on or off, a reason and a key',
+  hr_gm_find_state: 'nothing: the rounds of Find the Game Master',
+  hr_gm_find_start: 'the Game Master\'s own hero and a key: the length, the winners and the title are the server\'s',
+  hr_gm_find_end: 'a round\'s id and a key',
+  hr_gm_deaths: 'a number of hours, 1 to 720, and whether the page gives or takes back',
+  hr_gm_scroll_give: 'the ids of deaths the server recorded, a reason and a key; whose they were and what each cost are the server\'s',
+  hr_gm_scroll_take: 'the same ids, a reason and a key',
+  hr_scroll_use: 'the caller\'s own hero slot and one scroll\'s id; what it gives back is the server\'s record of that death',
+  hr_scroll_seen: 'the caller\'s own line about new scrolls, closed: a hero slot',
+  hr_return_seen: 'the caller\'s own line about a returned item, closed: its hero slot and the line\'s id',
   hr_gm_hero: 'one hero as the server holds it, by a name or an account id and slot',
   hr_gm_mute: 'mute an account\'s chat for a set time, with a reason',
   hr_gm_unmute: 'lift a mute, with a reason',
@@ -75,6 +91,18 @@ export const CLIENT_RPCS = Object.freeze({
   /* 1326-player-reports.sql: the reports list, Close with a note, and the forced rename (1275) through the GM's door, each journalled. */
   hr_gm_reports: 'the reports players filed, open ones or all, with the line the server copied',
   hr_gm_report_close: 'close a report with a note; refused on a report the GM is part of',
+  /* 2060-gm-events.sql: the Events page (src/shell/windows/game-master-events.js), each through the GM's door. */
+  hr_gm_event_list: 'the events set on the page, coming and past, and the built-in ones',
+  hr_gm_notice_list: 'nothing: what was announced, answered to an unlocked Game Master alone',
+  hr_gm_notice_send: 'check (writes nothing) or say one notice: its kind, words, start and length, which places, the Discord text and a key; the server\'s clock, word check and ping rule judge it',
+  hr_gm_notice_move: 'a planned shutdown\'s id, its new start and length, a key',
+  hr_gm_notice_end: 'a notice\'s id and a key',
+  hr_gm_event_make: 'check (writes nothing) or schedule one event: a type, a size the server clamps, a start and an end, its names and lines, its decorations and a key; the server\'s clock and clash rule judge it',
+  hr_gm_event_end: 'stop an event or move its end, never into what the server has paid or shown: an id, an end or none, and a key',
+  /* 2181-bug-digest.sql: the Bug Reports page (src/shell/windows/game-master-bugs.js), each through the GM's door. */
+  hr_gm_bug_digest: 'the summaries of bug reports, what waits and what was spent',
+  hr_gm_bug_digest_run: 'ask for one summary now, under the server\'s spending caps: a key alone',
+  hr_gm_bug_digest_set: 'turn the daily summary on or off: a yes or no and a key',
   hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
   hr_report_player: 'report another player: a slot, the other player\'s id and hero slot, a reason id, a chat or whisper line id, an optional note and a key; never a line\'s text (src/social/player-report.js sendReport)',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
@@ -188,7 +216,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE ORDER BY AMOUNT (the Work economy lane, 2026-12-22; the new Work screen, src/shell/windows/work-iron/): an amount of the goods, not tries */
   hr_trade_order_quote: 'a job row\'s Amount as goods: the slot, the recipe and an amount; a read, the server brings the amount to a whole lot at most its max and answers its own order, never a price (job-quotes.js pickAmount)',
   hr_trade_order_start: 'MONEY: start a kit-trade job for an amount of its goods as the server\'s order quoted it; the gold the player saw (the fee and the tools) is compared, never charged (trade-intents.js startTradeOrder)',
-  hr_bench_buy: 'MONEY: the next tier of a workstation for the account at the server\'s price; the price the player saw is compared, never charged (trade-intents.js buyBench; 1502-work-benches.sql, dark until `work_benches`)',
+  hr_bench_buy_shown: 'MONEY: the next tier of a workstation for the account at the server\'s price; the price and the materials the player saw are compared, never charged (trade-intents.js buyBench; 2392-early-goods-orders.sql, dark until `work_benches`)',
   hr_work_fit_set: 'a SETTING: the fitting one trade\'s tool takes from its next start, or none; moves no item and no gold (trade-intents.js setFit; 1693-tool-fittings.sql, dark until `work_benches`)',
   hr_trade_job_land: 'MONEY: a running job\'s finished tries go to Storage, the job left running: the slot and nothing else, the server\'s clock and seed; asked again it lands nothing (trade-intents.js landTradeJob; 1365-job-landing.sql)',
   hr_trade_job_end: 'MONEY: collect a finished kit-trade job (not_due until the server\'s clock says so) or stop one now; the goods from the server\'s seed (trade-intents.js endTradeJob)',
@@ -214,7 +242,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
   /* THE TRAIT REROLL (1368-trait-reroll.sql; src/session/trait-reroll.js) and THE PARTY GUIDE (1369-party-guide.sql; src/session/party-guide.js): each quote a
      read, each press ids, a Trait or guide name and the fee the read showed */
-  hr_reroll_quote: 'read-only: what rerolling one of the account\'s Rares costs now, and the Traits its last reroll drew (trait-reroll.js askReroll)',
+  hr_reroll_quote: 'read-only: what rerolling each Trait of one of the account\'s pieces costs now, and the Traits its last reroll drew (trait-reroll.js askReroll)',
   hr_trait_reroll: 'gold for new Traits to pick from at the fee the read showed; the server re-prices under the lock, refuses quote_changed, draws (trait-reroll.js rerollTrait)',
   hr_reroll_pick: 'one Trait of the server\'s own open offer onto the piece, or none to keep it; refuses not_offered (trait-reroll.js pickTrait)',
   /* A GROUND'S CACHE (1438-ground-caches.sql; src/session/ground-caches.js): the read names the slot, each press an item or the server's own offer and the fee the read showed */
@@ -333,6 +361,9 @@ export const CLIENT_RPCS = Object.freeze({
   hr_friend_link_redeem: 'a new account arriving by a friend’s link becomes that account’s friend, once, nothing else moving (friend-link.js redeem)',
   hr_presence_quiet_set: 'quiet presence for every hero of the account (friend-link.js setQuiet)',
   hr_contact_set: 'who may whisper to the account and who may invite it, each everyone, friends or nobody (friend-link.js setContact)',
+  hr_discord_show_set: 'may the Discord bot name this account’s heroes, a yes/no (friend-link.js setDiscordShown)',
+  hr_discord_code_new: 'a one-time code to link a Discord account, made by the server; names the slot alone (friend-link.js newDiscordCode)',
+  hr_discord_unlink: 'ends this account’s own Discord link (friend-link.js endDiscordLink)',
   hr_ground_presence: 'the other parties hunting a ground, by leader, clan tag and size, a read (ground-presence.js presenceOf)',
   hr_social_poll: 'the social read plus stamping this account’s own open characters present (slots only) and how many characters are playing, of how many accounts, with their lines by activity, counts only, in one request (SocialSession._presence; 2027-02-17-social-poll.sql, 2027-05-05-players-online-by-activity.sql, 1114-players-online-accounts.sql)',
   /* Report #78 (2027-03-26-signout-presence.sql): no argument at all; the server reads the account from the token. */

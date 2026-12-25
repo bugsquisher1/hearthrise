@@ -91,12 +91,18 @@ export const GEAR_PROFILES = Object.freeze({
   sword: Object.freeze({ curve: 'offense', atkB: 1000, strB: 833 }),
   warhammer: Object.freeze({ curve: 'offense', atkB: 544, strB: 1156 }),
   hatchets: Object.freeze({ curve: 'offense', atkB: 714, strB: 646 }),
+  /* two hands: truer than the hammer, with a lighter blow */
+  scythe: Object.freeze({ curve: 'offense', atkB: 630, strB: 1000 }),
   /* the hidden fist line has no Dawnsteel rung: its shape is its two sample rungs' (src/data/fists.js) */
   fists: Object.freeze({ curve: 'offense', atkB: 700, strB: 860 }),
   bow: Object.freeze({ curve: 'offense', rangeAtkB: 765, rangeStrB: 612 }),
-  crossbow: Object.freeze({ curve: 'offense', rangeAtkB: 1024, rangeStrB: 881 }),
+  crossbow: Object.freeze({ curve: 'offense', rangeAtkB: 731, rangeStrB: 629 }),
+  /* one hand, as the sword: the shield takes the rest of the budget */
+  javelin: Object.freeze({ curve: 'offense', rangeAtkB: 1000, rangeStrB: 833 }),
   staff: Object.freeze({ curve: 'offense', magicAtkB: 612, magicStrB: 833 }),
   wand: Object.freeze({ curve: 'offense', magicAtkB: 1000, magicStrB: 1071 }),
+  /* two hands: aimed closer to the wand than the staff is, with a smaller blow; the rest of what it does is its curses */
+  grimoire: Object.freeze({ curve: 'offense', magicAtkB: 833, magicStrB: 935 }),
   /* OFF-HANDS: the Mage's book (Magic and a little armor), the shield (armor) */
   spellbook: Object.freeze({ curve: 'offense', magicAtkB: 833, magicStrB: 1131, defB: 714 }),
   shield: Object.freeze({ curve: 'guard', defB: 1000 }),
@@ -127,8 +133,8 @@ export const GEAR_PROFILES = Object.freeze({
              2026-12-20: a cut moved one number a point or two, too small to feel)
      dropPm  the share of a plain drop that lands as each cut (250 each; FINE below takes its own share, the standard piece the rest) */
 export const CUT_AIM = Object.freeze({ plate: 'atkB', leather: 'rangeAtkB', cloth: 'magicAtkB',
-  sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB' });
-export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB' });
+  sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', scythe: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', javelin: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB', grimoire: 'magicAtkB' });
+export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', scythe: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', javelin: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB', grimoire: 'magicStrB' });
 export const GEAR_CUTS = Object.freeze({
   reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),
   fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),

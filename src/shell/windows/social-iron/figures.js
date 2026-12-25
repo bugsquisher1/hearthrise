@@ -21,8 +21,8 @@ const FLICKER = Object.freeze([1, 0.8, 1.15, 0.9, 1.1, 0.75]);
 const RIM = Object.freeze([0, 0.5, 0.62, 0.36, 0.18, 0.07]);
 const MOST = 240;   // lit frames kept: four heroes' twelve steps and room for the next party
 
-/** What a hero is drawn as: { sprite, dye }. `who`: an open hero of this account, or { outfit, role, dye } as the server named them. */
-export const lookOf = (who) => (who && typeof who.read === 'function' ? { sprite: heroSprite(who), dye: heroDye(who) } : { sprite: outfitSprite(who && who.outfit, who && who.role), dye: (who && who.dye) || null });
+/** What a hero is drawn as: { sprite, dye }. `who`: an open hero of this account, or { outfit, role, weapon, dye } as the server named them. */
+export const lookOf = (who) => (who && typeof who.read === 'function' ? { sprite: heroSprite(who), dye: heroDye(who) } : { sprite: outfitSprite(who && who.outfit, who && who.role, who && who.weapon), dye: (who && who.dye) || null });
 
 const marks = (look) => ' data-so-sprite="' + look.sprite + '"' + (look.dye ? ' data-so-dye="' + look.dye + '"' : '');
 /** A hero standing: `dir` the way it faces, `light` a fire's side and strength (-1..1, 0 none), `still` held on one frame. */
@@ -97,7 +97,7 @@ export function paintFigures(root, doc) {
     const put = () => {
       if (!canvas.isConnected) return;
       if (!face) { drawBeat(f); return; }
-      const at = outfitHead(f.art, sprite);
+      const at = outfitHead(f.art, sprite, doc);
       if (at) drawOutfit(canvas, f.art, sprite, { dir: 's', scale: 1, dyes, masks: f.masks, crop: [Math.round(at.cx - FACE / 2), Math.max(0, at.top - 2), FACE, FACE] });
     };
     outfitArt(doc, v, [sprite]).then((art) => {

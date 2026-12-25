@@ -67,7 +67,14 @@ export const EFFECTS = Object.freeze({
   type: eff('self', 1), basic: eff('self', 1), bleed: eff('self', 1),
   high: eff('self', 1, { when: 'healthy' }), mid: eff('self', 1, { when: 'wounded' }), shielded: eff('self', 1, { when: 'shielded' }),
   exec: eff('self', 1, { when: 'low' }), fresh: eff('self', 1, { when: 'fresh' }), armored: eff('self', 1, { when: 'armored' }),
-  bleeding: eff('self', 1, { when: 'bleeding' }), crowd: eff('self', 1, { when: 'crowd' }),
+  bleeding: eff('self', 1, { when: 'bleeding' }), slowed: eff('self', 1, { when: 'slowed' }), finisher: eff('self', 1, { when: 'finisher' }),
+  /* the Grimoire's: its own Afflictions' damage, a monster it has Unwritten, a blow the monster's armor against it would cut, and how strong a copied curse lands */
+  affliction: eff('self', 1, { when: 'affliction' }), cursed: eff('self', 1, { when: 'cursed' }), resisting: eff('self', 1, { when: 'resisting' }), spread: eff('self', 1), crowd: eff('self', 1, { when: 'crowd' }),
+  /* the Chain Scythe's: a monster just pulled (status-effects.js wasPulled) */
+  pulled: eff('self', 1, { when: 'pulled' }),
+  /* on the abilities of a type: how long a Control ability's effect lasts, how much a Protection ability's guard takes off, and the share of that
+     guard the ally with the lowest Health gets too (road-rows.js moveMods) */
+  control: eff('self', 1), guard: eff('self', 1), cover: eff('self', 1),
   lowTaken: eff('self', -1, { when: 'wounded' }), packTaken: eff('self', -1, { when: 'pack' }),
   allyTaken: eff('allies', -1), allyDealt: eff('allies', 1),
   allyLowTaken: eff('allies', -1, { as: 'lowTaken' }), allyHealIn: eff('allies', 1, { as: 'healIn' }), allyExec: eff('allies', 1, { as: 'exec' }),
@@ -173,6 +180,32 @@ export const ROADS = Object.freeze([
     [opt('spare_string', 'Spare String', [fx('mana', -1200)]), opt('packed_crates', 'Packed Crates', [fx('allyFood', 2000)])],
     [opt('pavise', 'Pavise', [fx('shield', 3000)]), opt('from_cover', 'From Cover', [fx('shielded', 1000)])],
     vow('field_kitchen', 'Field Kitchen', [fx('food', 4000), fx('allyFood', 4000)], [fx('dealt', -300)]), [0, 0], ['mana', 'provisions', 'health']),
+  /* ── Javelin & Shield ── (its Protection abilities are guards, not shields: the design's shield Talents raise the guard) */
+  road('long_throw', 'javelin', 'Long Throw', 'Single Target', [fx('dealt', 40)],
+    [opt('heavy_spear', 'Heavy Spear', [fx('type', 2000, 'primary')]), opt('first_spear', 'First Spear', [fx('fresh', 2000)])],
+    [opt('strong_finish', 'Strong Finish', [fx('finisher', 2500)]), opt('clear_field', 'Clear Field', [fx('high', 700)])],
+    vow('slung_shield', 'Slung Shield', [fx('dealt', 800)], [fx('guard', -4000)]), [0, 0], ['crit', 'health', 'guard']),
+  road('pinned_down', 'javelin', 'Pinned Down', 'Control', [fx('slowed', 60)],
+    [opt('long_barb', 'Long Barb', [fx('control', 2000)]), opt('quick_throw', 'Quick Throw', [fx('counter', -2000)])],
+    [opt('weak_knees', 'Weak Knees', [fx('foeDealt', -200)]), opt('falling_spears', 'Falling Spears', [fx('type', 1600, 'area')])],
+    vow('no_way_out', 'No Way Out', [fx('slowed', 1000)], [fx('mana', 2000)]), [0, 0], ['crit', 'guard', 'mana']),
+  road('rear_guard', 'javelin', 'Rear Guard', 'Party Protection', [fx('guard', 200)],
+    [opt('broad_rim', 'Broad Rim', [fx('guard', 2500)]), opt('firm_ground', 'Firm Ground', [fx('packTaken', -800)])],
+    [opt('shared_cover', 'Shared Cover', [fx('cover', 3000)]), opt('caught_breath', 'Caught Breath', [fx('healIn', 1500)])],
+    vow('covering_arm', 'Covering Arm', [fx('cover', 5000)], [fx('dealt', -500)]), [0, 0], ['guard', 'health', 'healing']),
+  /* ── Chain Scythe ── */
+  road('harvest', 'scythe', 'Harvest', 'Area Damage', [fx('type', 200, 'area')],
+    [opt('long_blade', 'Long Blade', [fx('type', 2000, 'primary')]), opt('wide_swath', 'Wide Swath', [fx('type', 1600, 'area')])],
+    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('back_swing', 'Back Swing', [fx('basic', 700)])],
+    vow('bare_field', 'Bare Field', [fx('type', 3000, 'area')], [fx('type', -1500, 'primary')]), [1, 0], ['crit', 'guard', 'health']),
+  road('short_chain', 'scythe', 'Short Chain', 'Control', [fx('pulled', 60)],
+    [opt('quick_reel', 'Quick Reel', [fx('counter', -2000)]), opt('rough_landing', 'Rough Landing', [fx('pulled', 800)])],
+    [opt('heavy_links', 'Heavy Links', [fx('control', 2000)]), opt('tired_arms', 'Tired Arms', [fx('foeDealt', -200)])],
+    vow('no_slack', 'No Slack', [fx('pulled', 1000)], [fx('mana', 2000)]), [0, 0], ['crit', 'health', 'mana']),
+  road('full_barn', 'scythe', 'Full Barn', 'Party Healing', [fx('recov', 200)],
+    [opt('good_season', 'Good Season', [fx('recov', 2500)]), opt('strong_back', 'Strong Back', [fx('hp', 1000)])],
+    [opt('shared_table', 'Shared Table', [fx('allyHealIn', 1200)]), opt('even_load', 'Even Load', [fx('packTaken', -800)])],
+    vow('last_load', 'Last Load', [fx('recov', 3500)], [fx('dealt', -500)]), [0, 1], ['health', 'guard', 'healing']),
   /* ── Staff ── */
   road('hearthkeeper', 'restoration', 'Hearthkeeper', 'Healing', [fx('heal', 150)],
     [opt('close_call', 'Close Call', [fx('healLow', 1500)]), opt('kept_embers', 'Kept Embers', [fx('mana', -1500)])],
@@ -199,6 +232,19 @@ export const ROADS = Object.freeze([
     [opt('thick_barrier', 'Thick Barrier', [fx('shield', 5000)]), opt('glass_calm', 'Glass Calm', [fx('shielded', 600)])],
     [opt('clear_mind', 'Clear Mind', [fx('counter', -2000)]), opt('even_flow', 'Even Flow', [fx('mana', -1200)])],
     vow('barrier_mage', 'Barrier Mage', [fx('shield', 5000), fx('shielded', 800)], [fx('healIn', -2000)]), [0, 1], ['mana', 'health', 'crit']),
+  /* ── Grimoire ── */
+  road('spreading_ink', 'grimoire', 'Spreading Ink', 'Curse Damage', [fx('affliction', 200)],
+    [opt('heavy_ink', 'Heavy Ink', [fx('affliction', 1400)]), opt('loose_leaves', 'Loose Leaves', [fx('spread', 2500)])],
+    [opt('margin_notes', 'Margin Notes', [fx('crowd', 600)]), opt('quick_reader', 'Quick Reader', [fx('counter', -2000)])],
+    vow('running_ink', 'Running Ink', [fx('affliction', 2200)], [fx('type', -1500, 'primary')]), [0, 0], ['crit', 'mana', 'health']),
+  road('broken_seals', 'grimoire', 'Broken Seals', 'Resistant Enemies', [fx('cursed', 50)],
+    [opt('plain_reading', 'Plain Reading', [fx('resisting', 1000)]), opt('long_curse', 'Long Curse', [fx('control', 2500)])],
+    [opt('final_chapter', 'Final Chapter', [fx('exec', 1200)]), opt('opening_line', 'Opening Line', [fx('fresh', 1800)])],
+    vow('read_aloud', 'Read Aloud', [fx('cursed', 800)], [fx('taken', 2000)]), [0, 0], ['crit', 'health', 'mana']),
+  road('red_ledger', 'grimoire', 'Red Ledger', 'Self-Healing', [fx('recov', 200)],
+    [opt('interest_owed', 'Interest Owed', [fx('recov', 2500)]), opt('fine_quill', 'Fine Quill', [fx('mana', -1200)])],
+    [opt('shared_page', 'Shared Page', [fx('allyHealIn', 1200)]), opt('hard_cover', 'Hard Cover', [fx('hp', 1000)])],
+    vow('open_vein', 'Open Vein', [fx('recov', 3500)], [fx('hp', -1200)]), [0, 1], ['health', 'mana', 'healing']),
 ]);
 
 /** THE HEARTH: what one rank of each attribute gives. */
@@ -221,8 +267,8 @@ export const FAVORED = Object.freeze([
 ]);
 
 /** THE ROAD A NEW HERO of each weapon type is first offered. */
-export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach',
-  restoration: 'hearthkeeper', destruction: 'wildfire' });
+export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw', scythe: 'harvest',
+  restoration: 'hearthkeeper', destruction: 'wildfire', grimoire: 'spreading_ink' });
 
 const BY_ID = new Map(ROADS.map((r) => [r.id, r]));
 const BY_WEAPON = new Map();
@@ -232,57 +278,3 @@ export const roadOf = (id) => BY_ID.get(id) || null;
 export const roadsOf = (weapon) => BY_WEAPON.get(weapon) || Object.freeze([]);
 export const attributeOf = (id) => HEARTH.find((h) => h.id === id) || null;
 export const favoredOf = (id) => FAVORED.find((f) => f.id === id) || null;
-
-/** Every problem with the rows (or `d`, tables of the same shape: a test plants a defective one), as strings. Empty = valid.
-    `known` { weapons, roles } (ids, src/data/abilities.js and monster-roles.js) is handed in: this module imports nothing.
-    @param {any} [d] @param {{ weapons?: string[], roles?: string[] }} [known] */
-export function validate(d = {}, known = {}) {
-  const roads = d.roads || ROADS, hearth = d.hearth || HEARTH, enemies = d.favored || FAVORED;
-  const out = [], ids = new Set(), perWeapon = new Map();
-  const isId = (s) => typeof s === 'string' && /^[a-z][a-z_]{1,31}$/.test(s);
-  const effects = (list, at) => {
-    if (!Array.isArray(list) || !list.length) { out.push(at + 'names no effect'); return; }
-    for (const e of list) {
-      if (!Object.prototype.hasOwnProperty.call(EFFECTS, e.k)) { out.push(at + 'effect ' + e.k + ' is not one the engine reads'); continue; }
-      if (!Number.isInteger(e.bp) || e.bp === 0 || Math.abs(e.bp) > 5000) out.push(at + e.k + ' is a whole number of hundredths of a percent, at most 50%');
-      if ((e.k === 'type') !== (e.type !== undefined)) out.push(at + 'a type goes with the effect that reads it');
-      if (e.type !== undefined && !Object.prototype.hasOwnProperty.call(TYPE_READS, e.type)) out.push(at + 'type ' + e.type + ' is not one an ability has');
-    }
-  };
-  const helps = (e) => EFFECTS[e.k] && Math.sign(e.bp) === EFFECTS[e.k].good;
-  for (const r of roads) {
-    const at = 'road ' + (r && r.id) + ': ';
-    if (!r || !isId(r.id)) { out.push(at + 'an id of [a-z_]'); continue; }
-    if (ids.has(r.id)) out.push(at + 'listed twice');
-    ids.add(r.id);
-    if (known.weapons && !known.weapons.includes(r.weapon)) out.push(at + r.weapon + ' is not a weapon type');
-    perWeapon.set(r.weapon, (perWeapon.get(r.weapon) || 0) + 1);
-    effects(r.rank, at + 'its rank ');
-    const picks = new Set();
-    for (const c of ['c1', 'c2']) {
-      if (!Array.isArray(r[c]) || r[c].length !== 2) { out.push(at + c + ' offers two Talents'); continue; }
-      for (const o of r[c]) {
-        if (!isId(o.id) || picks.has(o.id)) out.push(at + 'Talent ' + o.id + ' needs an id of its own');
-        picks.add(o.id);
-        effects(o.fx, at + o.id + ' ');
-        if (Array.isArray(o.fx) && !o.fx.every(helps)) out.push(at + o.id + ' only helps: a cost is a Vow\'s');
-      }
-    }
-    if (!r.vow || !isId(r.vow.id)) { out.push(at + 'ends in a Vow'); continue; }
-    effects(r.vow.fx, at + r.vow.id + ' ');
-    effects(r.vow.cost, at + r.vow.id + ' cost ');
-    if (Array.isArray(r.vow.fx) && !r.vow.fx.every(helps)) out.push(at + r.vow.id + ' gives what helps');
-    if (!Array.isArray(r.picks) || r.picks.length !== 2 || r.picks.some((p) => p !== 0 && p !== 1)) out.push(at + 'auto-spend picks one of each pair');
-    if (!Array.isArray(r.hearth) || new Set(r.hearth).size !== 3 || r.hearth.some((h) => !hearth.some((x) => x.id === h))) out.push(at + 'auto-spend fills three attributes');
-    if (Array.isArray(r.vow.cost) && r.vow.cost.some(helps)) out.push(at + r.vow.id + ' has a cost that always bites');
-  }
-  for (const [w, n] of perWeapon) if (n !== 3) out.push('weapon type ' + w + ' has ' + n + ' Roads, not 3');
-  if (known.weapons) for (const w of known.weapons) if (!perWeapon.has(w)) out.push('weapon type ' + w + ' has no Roads');
-  if (!d.roads) for (const w of perWeapon.keys()) if (!BY_ID.has(FIRST_ROAD[w]) || BY_ID.get(FIRST_ROAD[w]).weapon !== w) out.push('weapon type ' + w + ' is offered one of its own Roads first');
-  for (const h of hearth) { effects([h.fx], 'attribute ' + h.id + ': '); if (!helps(h.fx)) out.push('attribute ' + h.id + ' helps'); }
-  if (hearth.length * ROAD_RULES.hearthMax !== 2 * ROAD_RULES.hearthPoints) out.push('the Hearth Points fill half the Hearth');
-  const roles = enemies.flatMap((f) => f.roles);
-  if (new Set(roles).size !== roles.length) out.push('a monster role is one Favored Enemy');
-  if (known.roles) for (const r of roles) if (!known.roles.includes(r)) out.push('role ' + r + ' is not a monster role');
-  return out;
-}

@@ -150,6 +150,7 @@ export const BAG = {
   piece_suits: 'Serve para {name}',
   piece_wear_on: 'Equipar em {name}',
   piece_suit_hunting: '{name} está caçando',
+  piece_suit_training: '{name} está treinando',
   piece_sell_ask_suit: 'Serve para {name}. Vender por {gold}?',
   piece_worn_on: 'Equipado em {name}',
   give_in_town: 'Disponível na Cidade',
@@ -246,4 +247,5 @@ export const BAG = {
   iv_share: '{n}/{of}',
   iv_given_to: 'Entregue a {name}',
   iv_no_kind: '{kind}: nenhum item',
+  scroll: 'Pergaminho da Morte Injusta',
 };

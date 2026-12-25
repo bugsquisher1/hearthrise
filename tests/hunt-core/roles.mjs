@@ -676,16 +676,16 @@ const cases = {
      the Voidmaw Scepter were cut, docs/design/redesign/28-named-pieces.md). */
   'every-magic-weapon-has-a-discipline': (M) => {
     const RW = M.roleData.roleWeaponOf;
-    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration'].includes(M.ITEMS[id].discipline));
+    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire'].includes(M.ITEMS[id].discipline));
     if (loose.length) return 'magic weapons with no discipline: ' + loose.join(', ');
-    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand' };
+    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire' };
     for (const [id, key] of Object.entries(want)) if (RW(M.ITEMS[id]) !== key) return id + ' plays ' + RW(M.ITEMS[id]) + ', want ' + key;
     return M.ITEMS.demoncaller_staff.twoHanded === true ? null : 'the Demoncaller staff is one-handed (a staff fills both hands, Tyler 10-19)';
   },
   /* THE SHIELD MAKES THE TANK (Tyler 2026-10-23, SHIELDS; roadmap p15, audit c02): a one-hand melee weapon and a
-     shield play the tank, a sword alone Melee damage; a crossbow and a shield a Ranger (with guard), never a tank;
-     a spellbook beside a wand or a sword is no shield; a BOW fills both hands (every bow is two-handed, every
-     crossbow one-handed, so the server's two_handed refusal keeps a shield off a bow). The worn set's key reads both
+     shield play the tank, a sword alone Melee damage; a crossbow beside a shield (no hero can wear the pair) a Ranger, never a tank;
+     a spellbook beside a wand or a sword is no shield; a BOW and a CROSSBOW fill both hands (the crossbow since
+     2026-12-23), so the server's two_handed refusal keeps a shield off both. The worn set's key reads both
      hands (wornRoleKey) and heroSetup plays it: a sword alone carries no Challenge on its bar. */
   'the-shield-makes-the-tank': (M) => {
     const R = M.roleData, I = M.ITEMS, f = (w, o) => R.roleForWeapon(R.roleKeyOf(I[w] || null, I[o] || null));
@@ -697,9 +697,10 @@ const cases = {
     const ranged = Object.keys(I).filter((id) => I[id].slot === 'weapon' && I[id].weaponType === 'ranged');
     /* a named crossbow whose id does not say so (its pack row does): Crale's Drop, Gallowgate */
     const NAMED = ['crales_drop'], xbow = (id) => /crossbow/.test(id) || NAMED.includes(id);
-    const oneHandBow = ranged.filter((id) => !xbow(id) && I[id].twoHanded !== true);
-    const twoHandXbow = ranged.filter((id) => xbow(id) && I[id].twoHanded === true);
-    if (oneHandBow.length || twoHandXbow.length || !ranged.some((id) => /crossbow/.test(id))) return 'a bow is one-handed (' + oneHandBow + ') or a crossbow two-handed (' + twoHandXbow + ')';
+    /* (a javelin is the one-handed ranged weapon: its shield goes beside it, owner 2026-12-23) */
+    const oneHand = ranged.filter((id) => (I[id].twoHanded !== true) !== (R.roleWeaponOf(I[id]) === 'javelin'));
+    const mixed = ranged.filter((id) => (R.roleWeaponOf(I[id]) === 'crossbow') !== xbow(id));
+    if (oneHand.length || mixed.length || !ranged.some((id) => /crossbow/.test(id))) return 'one-handed and no javelin, or a two-handed javelin: ' + oneHand + '; a crossbow that plays the bow, or a bow the crossbow: ' + mixed;
     const tank = M.hs.heroSetup({ weaponType: 'shield', options: {}, bar: [], partyRoles: [] });
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);
@@ -831,11 +832,12 @@ const mutants = [
     edits: [['src/data/shields.js', "export const isShield = (item) => !!item && item.slot === 'shield' && item.offhand === 'shield';", "export const isShield = (item) => !!item && item.slot === 'shield';"]] },
   { name: 'the worn set ignores the shield slot', case: 'the-shield-makes-the-tank',
     edits: [['src/data/hunt-roles.js', 'items && e.shield ? items[e.shield] : null', 'null']] },
-  /* the reader half planted with it (lane/c-hollow-proofs 2026-11-20): chests.js tells a bow from a crossbow by twoHanded and refuses at
-     load a tower bow with no bow rung, so alone this mutant never loaded and was "caught" by that throw, the case unrun */
   { name: 'a bow is one-handed again', case: 'the-shield-makes-the-tank',
-    edits: [['src/data/gear-tiers.js', "    key: 'bow', label: 'Bow', weaponType: 'ranged', skill: 'crafting', mat: 'plank', twoHanded: true,", "    key: 'bow', label: 'Bow', weaponType: 'ranged', skill: 'crafting', mat: 'plank',"],
-      ['src/data/chests.js', "    case 'ranged': return item.twoHanded === true ? 'bow' : 'crossbow';", "    case 'ranged': return /crossbow/i.test(item.n || '') ? 'crossbow' : 'bow';"]] },
+    edits: [['src/data/gear-tiers.js', "    key: 'bow', label: 'Bow', weaponType: 'ranged', skill: 'crafting', mat: 'plank', twoHanded: true,", "    key: 'bow', label: 'Bow', weaponType: 'ranged', skill: 'crafting', mat: 'plank',"]] },
+  { name: 'a crossbow takes a shield again', case: 'the-shield-makes-the-tank',
+    edits: [['src/data/gear-tiers.js', "weaponType: 'ranged', discipline: 'crossbow', twoHanded: true,", "weaponType: 'ranged', discipline: 'crossbow',"]] },
+  { name: 'Crale\'s Drop plays the bow\'s abilities', case: 'the-shield-makes-the-tank',
+    edits: [['src/data/grounds/gallowgate/pack.js', "weaponType: 'ranged', discipline: 'crossbow', twoHanded: true,", "weaponType: 'ranged', twoHanded: true,"]] },
   { name: 'the club shares the axes\' list (audit c03)', case: 'the-club-is-its-own-discipline',
     edits: [['src/data/hunt-roles.js', "  club: key(['melee_dps'], 'club'),\n  hammer: key(['melee_dps'], 'club'),", "  club: key(['melee_dps'], 'dual_axe'),\n  hammer: key(['melee_dps'], 'dual_axe'),"]] },
   { name: 'the club bleeds', case: 'the-club-is-its-own-discipline',

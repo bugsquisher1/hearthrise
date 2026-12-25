@@ -28,7 +28,7 @@ import { marketScratch, rereadAll, readTab, readItem, patchReads, endWaits, form
 import { browseHtml, patchBrowse, actBrowse } from './browse.js';
 import { sellHtml, patchSell, actSell } from './sell.js';
 import { offersHtml, patchOffers, actOffers } from './offers.js';
-import { ledgerHtml, patchLedger, actLedger } from './ledger.js';
+import { ledgerHtml, patchLedger, actLedger, browseOn } from './ledger.js';
 import { t } from '../../../render/player-text.js';
 import { leaveAsks } from '../../armed-ask.js';
 
@@ -61,6 +61,9 @@ renderMarket.patch = function patchMarket(body, ctx) {
   const cs = ctx.character;
   const sc = marketScratch(cs);
   patchReads(ctx, cs, sc, ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('market') : null);
+  /* a link's item (goto.js; the Ammo window's Market): Browse on it, for sale or not, as Buy Again opens one */
+  const find = ctx.wm && typeof ctx.wm.takeFind === 'function' ? ctx.wm.takeFind('market') : null;
+  if (find) browseOn(ctx, cs, sc, find);
   const root = body.querySelector('.hw-mk');
   if (root.classList.contains('is-iron')) {
     if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('market')); return; }

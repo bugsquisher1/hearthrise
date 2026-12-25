@@ -104,6 +104,7 @@ function madeSet() {
 /* What every new hero starts with (src/data/start-kit.js, the source of the server's hr_start_inventory): the Weighhouse won't list it. */
 const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQUIPMENT)]);
 export const isStartKit = (id) => KIT.has(id);
+export const KIT_SPARE_LEVEL = 10;   // its gear is spare from this Level on (played 2026-12-24: six practice weapons in the bag at Level 60)
 export const soldByHand = (id) => { const it = ITEMS[id] || {}; return !!(it.towerKey || it.catacombTier || it.event); };   // a Hearth Chest find (Tower weapon, Catacombs armor) or a world boss's: no bulk sale takes it
 
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
@@ -322,13 +323,13 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter
  * piece, a higher tier than the piece worn in that slot, the start kit, a chest's find (soldByHand), or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
- * bag (the server's inventory). `worn`: equipmentOf. Ids, in the bag's order. Pure.
+ * bag (the server's inventory). `o.kit`: the start kit's gear goes too (Sell spare gear, from KIT_SPARE_LEVEL on). `worn`: equipmentOf. Ids, in the bag's order. Pure.
  */
 export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 
@@ -563,7 +564,7 @@ export function handsDropped(slot, ops, equipment) {
   return other && ops && ops[slot] && ops[other] === null && eq[other] ? eq[other] : null;
 }
 
-const STYLE_NAME = Object.freeze({ tank: t('shell.a_shield_tank'), melee_dps: t('shell.a_melee_hero'), ranger: t('shell.a_ranger'), mage: t('shell.a_mage'), healer: t('shell.a_healer') });
+const STYLE_NAME = Object.freeze({ tank: t('shell.a_shield_tank'), melee_dps: t('shell.a_melee_hero'), skirmisher: t('shell.an_off_tank'), ranger: t('shell.a_ranger'), mage: t('shell.a_mage'), healer: t('shell.a_healer') });
 /**
  * What a press of Equip changed about how the hero fights, in words, or null when the style is the same: the bar's
  * moves follow the weapon with no other sign on screen (first-hour play 2026-10-31). `eq`: the worn set; `ops`: the delta.
@@ -575,9 +576,9 @@ export function styleWords(eq, ops) {
 }
 
 /** The role the worn set `gear` plays (the weapon and the shield beside it), or null. */
-export function roleOfSet(gear) {
-  return gear && gear.weapon && ITEMS[gear.weapon] ? roleForWeapon(wornRoleKey(gear, ITEMS)) : null;
-}
+export const roleOfSet = (gear) => (weaponOfSet(gear) ? roleForWeapon(weaponOfSet(gear)) : null);
+/** The role key the worn set `gear` plays (hunt-roles.js ROLE_KEYS), or null: what its hero is drawn holding. */
+export const weaponOfSet = (gear) => (gear && gear.weapon && ITEMS[gear.weapon] ? wornRoleKey(gear, ITEMS) : null);
 
 /**
  * The ammo to load for the worn set `gear`, or null: nothing when its role does not shoot or what is loaded can be shot.

@@ -212,8 +212,8 @@ export const COACH_TEXT = Object.freeze({
   io_time: '+{hours} for {price}',
   io_time_party: '+{hours} per Hero, {price} Total',
   io_time_each: '+{hours} per Purchase',
-  io_goal: 'The {name} costs {price}. Gold also buys extra hunting time each day.',
-  io_goal_work: 'The next House project costs {price}. Gold also buys extra hunting time each day.',
+  io_goal: 'Gold buys extra hunting time each day. There is also enough gold for the {name} ({price}).',
+  io_goal_work: 'Gold buys extra hunting time each day. There is also enough gold for the next House project ({price}).',
   io_works: 'Enough gold for the next House project.',
   io_works_price: 'Next Project: {price}',
   /* THE NEXT PRESS (the hunt summary's "Next: …", src/shell/windows/hunt-summary.js): a card whose title says what happened ("Better gear
@@ -255,6 +255,7 @@ export const COACH_TEXT = Object.freeze({
   sewer_role_tank: 'Tank ({name})',
   sewer_role_melee_dps: 'Melee DPS ({name})',
   sewer_role_ranger: 'Ranged DPS ({name})',
+  sewer_role_skirmisher: 'Off-Tank ({name})',
   sewer_role_mage: 'Magic DPS ({name})',
   sewer_role_healer: 'Healer ({name})',
   /* what a tank is for (owner 2026-12-23), then the bag's first lesson with a party: Item Details' own comparison */

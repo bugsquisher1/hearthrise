@@ -16,10 +16,10 @@
 // size, or before it lights the size the fire would light at now), the times are its windows read against its clock
 // (CharacterSession.serverNow). A window that has closed on the server's clock is gone at once, before the next envelope says so.
 // ════════════════════════════════════════════════════════════════════════
-import { liveEventsOf, fireOf } from '../session/live-event-sections.js';
+import { eventWordsOf, liveEventsOf, fireOf } from '../session/live-event-sections.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { LIVE_EVENTS, LIVE_EVENT_SHOWN, LIVE_EVENT_TYPES } from '../data/live-events.js';
+import { LIVE_EVENT_SHOWN, LIVE_EVENT_TYPES } from '../data/live-events.js';
 import { FIRE_WORDS } from '../data/hearthrise.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { timeLeft, whole } from '../render/format.js';
@@ -41,8 +41,8 @@ const placeOf = (e) => (e.dial === 'findPm' && HUNT_INDEX[e.scope[0]] ? HUNT_IND
 /* An event's words filled: {ground} a ground weekend's ground, {pct} the server's dial, {start} and {end} how long until it begins and is over
    (owner, 2026-12-22: what is still to come is a length, never a clock time). */
 function fill(line, x) {
-  const vars = { pct: dec(pctOf(x.e.pm)), start: timeLeft(x.e.startsMs - x.ref), end: timeLeft(x.e.endsMs - x.ref), ground: placeOf(x.e) };
-  return String(line || '').replace(/\{(pct|start|end|ground)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
+  const vars = { pct: dec(pctOf(x.e.pm)), start: timeLeft(x.e.startsMs - x.ref), end: timeLeft(x.e.endsMs - x.ref), ground: placeOf(x.e), name: x.w.name };
+  return String(line || '').replace(/\{(pct|start|end|ground|name)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
 }
 
 /* soon | on | ending | later | null (over), on the SERVER's clock; with no clock yet, the server's own `live` at its read. */
@@ -58,7 +58,7 @@ const clockOf = (cs) => { const c = serverNowOf(cs); return Number.isFinite(c) ?
 /**
  * The server's events this hero can read, each with its words and its state: [{ e, w, state, now, ref }]. `now` is the server's
  * clock (null before one came), `ref` the instant that names a day (the server's, else this machine's: a word, never a number). An
- * event the data has no words for (or names under another type) is left out: its words ship with its catalogue row, never guessed.
+ * event the data has no words for (or names under another type) is left out, never guessed at; one a Game Master made brings its own name.
  */
 function eventsNow(cs) {
   const list = liveEventsOf(cs);
@@ -67,10 +67,10 @@ function eventsNow(cs) {
   const ref = now === null ? Date.now() : now;
   const out = [];
   for (const e of list) {
-    const row = Object.hasOwn(LIVE_EVENTS, e.id) ? LIVE_EVENTS[e.id] : null;
-    if (!row || row.type !== e.type || (e.dial === 'findPm' && !placeOf(e))) continue;
+    const w = eventWordsOf(e);
+    if (!w || (e.dial === 'findPm' && !placeOf(e))) continue;
     const state = stateOf(e, now);
-    if (state) out.push({ e, w: row.words, state, now, ref });
+    if (state) out.push({ e, w, state, now, ref });
   }
   return out;
 }
@@ -87,6 +87,7 @@ function givesWords(e) {
   if (!type || !gains(e) || !type.range) return '';
   const count = Math.max(1, Math.round((e.endsMs - e.startsMs) / DAY_MS));
   if (e.dial === 'findPm') return t('events.next_finds', { pct: dec(pctOf(e.pm)), count });
+  if (e.name) return t('events.next_xp', { pct: dec(pctOf(e.pm)), count });
   return t('events.next_gives', { low: String(pctOf(type.range[0])), high: String(pctOf(type.range[1])), count });
 }
 

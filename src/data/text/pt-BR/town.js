@@ -123,6 +123,7 @@ export const TOWN = {
   loading_prices: 'Carregando preços…',
   paid: 'Pago: {math}.',
   bought: 'Comprado.',
+  stored: 'Enviado para o Depósito.',
   blessed: 'Bênção recebida: {names}',
   the_shop_paid: 'Vendido por {paid}.',
   sold: 'Vendido.',

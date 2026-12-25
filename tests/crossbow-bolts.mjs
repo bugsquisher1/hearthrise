@@ -4,7 +4,7 @@
 //   (lane/crossbow-bolts; Tyler 2026-12-23: "no they should fire bolts only"; supabase/migrations/1956-crossbow-bolts-only.sql).
 //
 //   CB-ROWS   every Ranged ammo row says which weapon looses it (items.js firedBy); each arrow rung has its bolt: the same requirement, the
-//             same price in the store and in worth, the same wear; every ranged weapon is one of the two
+//             same price in the store and in worth, the same wear; every ranged weapon is one of the two, or a javelin, which spends none
 //   CB-FIRE   ★ BOTH PATHS, the real settle: the hunt viewed (16 s saves) and closed (2 min windows). A crossbow with Iron Bolts looses
 //             bolts; with Iron Arrows it looses none and kills nothing; a bow the mirror of it. (What a swing rolls is keyed by
 //             the hunt's id, so two hunts differ by a few shots; one hunt cut both ways is tests/hunt-sessions-settle.mjs's)
@@ -18,14 +18,16 @@
 //             changed is refused, never undone
 //   CB-KEEP   the other paid arrows in its bag become bolts when its only bow is the Practice Bow, and stay arrows with a real one: in the bag, in
 //             hand while the crossbow is on its way, in Storage, or a Rare one free on the account (trait_pieces, never a bag row)
-//   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears bow), another bow does: the server and the client agree
+//   CB-ARM    ★ the server tells a crossbow from a bow by its weapon type, never by the hands it fills (2620-crossbow-shield-off.sql): both fill
+//             two, and every ranged weapon answers what src/data/hunt-roles.js shotArmOf does, on the chain's end
+//   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears 'bow'), another bow does: the server and the client agree
 //
 //   node tests/crossbow-bolts.mjs            the guard
 //   node tests/crossbow-bolts.mjs --mutate   planted bodies must each turn their own arm red
 // ci-step: in-page-9 | A crossbow fires bolts only - the rule in both paths, and the bolts for heroes already out hunting
 // ci-run: node tests/crossbow-bolts.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/crossbow-bolts.mjs --mutate
-// mutant-anchors: supabase/migrations/1956-crossbow-bolts-only.sql
+// mutant-anchors: supabase/migrations/1956-crossbow-bolts-only.sql supabase/migrations/2620-crossbow-shield-off.sql
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -62,7 +64,7 @@ export function rowsRed(items = ITEMS, basics = BASIC_INDEX) {
     const p = basics['plain_' + id], q = basics['plain_' + b];
     if (!!p !== !!q) out.push(`CB-ROWS the store sells one of plain_${id} and plain_${b}`);
   }
-  for (const [id, it] of Object.entries(items)) if (it.slot === 'weapon' && it.weaponType === 'ranged' && !['bow', 'crossbow'].includes(shotArmOf(it))) out.push(`CB-ROWS ${id} is neither a bow nor a crossbow`);
+  for (const [id, it] of Object.entries(items)) if (it.slot === 'weapon' && it.weaponType === 'ranged' && !(it.discipline === 'javelin' ? shotArmOf(it) === null : ['bow', 'crossbow'].includes(shotArmOf(it)))) out.push(`CB-ROWS ${id} fires ${shotArmOf(it)}: a bow, a crossbow, or a javelin that fires nothing`);
   return out;
 }
 
@@ -253,9 +255,19 @@ async function underToday(M, fn) {
   try { return await fn(); } finally { M.ITEMS.iron_arrows = row; }
 }
 
+/* The file is applied again where it ships: before 2620-crossbow-shield-off.sql and the item catalogue that makes a crossbow two-handed (2621). After
+   them its own PIN refuses it, as it refuses any later file's body. So its hr_shot_arm and one-handed crossbows are stood up first. */
+async function asItShips(db) {
+  const m = readFileSync(FILE, 'utf8').replace(/\r/g, '').match(/create or replace function public\.hr_shot_arm\([\s\S]*?\n\$fn\$;/);
+  if (!m) throw harness('hr_shot_arm is not in 1956-crossbow-bolts-only.sql');
+  await db.query(`update public.hr_items i set two_handed = false from public.hr_hunt_weapons w where w.item_id = i.item_id and w.weapon_type = 'crossbow'`);
+  await db.exec(m[0]);
+}
+
 /* ── CB-AGAIN: the whole file, applied again and again ── */
 export async function againReading(db, M, { file = readFileSync(FILE, 'utf8') } = {}) {
   return H.inTx(db, async () => {
+    await asItShips(db);
     const total = [], ways = [];
     const h = await hunt(db, M, 'oak_crossbow', 'iron_arrows', { load: 5000, more: [] });
     let sid = h.sid;
@@ -331,6 +343,25 @@ export function equipRed(x) {
   return out;
 }
 
+/* ── CB-ARM ───────────────────────────────────────────────────────────────── */
+export async function armReading(db) {
+  const { rows } = await db.query(`select w.item_id, i.two_handed, public.hr_shot_arm(w.item_id) as arm from public.hr_hunt_weapons w join public.hr_items i using (item_id)`);
+  return rows;
+}
+export function armRed(rows, items = ITEMS) {
+  const out = [], n = { bow: 0, crossbow: 0 };
+  for (const r of rows) {
+    const it = items[r.item_id];
+    if (!it) continue;
+    const want = shotArmOf(it);
+    if (want) n[want]++;
+    if (want && !r.two_handed) out.push(`CB-ARM ${r.item_id} is one-handed on the server`);
+    if ((r.arm || null) !== want) out.push(`CB-ARM the server says ${r.item_id} fires as ${r.arm || 'nothing'}, the game says ${want || 'nothing'}`);
+  }
+  if (n.bow < 10 || n.crossbow < 10) out.push(`CB-ARM harness: only ${n.bow} bows and ${n.crossbow} crossbows were read`);
+  return out;
+}
+
 async function boot() {
   const { db } = await bootReplay({});
   const M = await H.loadEdge(H.ROOT);
@@ -340,10 +371,10 @@ async function boot() {
 async function guard() {
   const { db, M } = await boot();
   const fire = await fireReading(db, M), swap = await swapReading(db, M), moves = await movesReading(db, M), today = await underToday(M, () => movesReading(db, M)), again = await againReading(db, M), equip = await equipReading(db, M), keep = await keepReading(db, M);
-  const red = [...rowsRed(), ...fireRed(fire), ...swapRed(swap), ...movesRed(moves), ...movesRed(today).map((x) => x + ' (the engine before the rule)'), ...againRed(again), ...equipRed(equip), ...keepRed(keep)];
+  const red = [...rowsRed(), ...fireRed(fire), ...swapRed(swap), ...movesRed(moves), ...movesRed(today).map((x) => x + ' (the engine before the rule)'), ...againRed(again), ...equipRed(equip), ...keepRed(keep), ...armRed(await armReading(db))];
   for (const r of red) console.log('  ✗ ' + r);
   if (!red.length) console.log(`✓ a crossbow fires bolts only: CB-ROWS, CB-FIRE (${fire.bolts.viewed.shot} bolts and ${fire.arrows.viewed.shot} arrows loosed, both paths; none by the wrong weapon), `
-    + `CB-SWAP (on at once, 12 min behind too, ${swap.room.viewed.shot} bolts loosed both paths; a full bag and the free rung too), CB-HUNT (${Object.keys(moves).length} ways, under the engine before the rule and after it), CB-AGAIN (${again.total.join(', ')} bolts after three applies), CB-KEEP, CB-EQUIP`);
+    + `CB-SWAP (on at once, 12 min behind too, ${swap.room.viewed.shot} bolts loosed both paths; a full bag and the free rung too), CB-HUNT (${Object.keys(moves).length} ways, under the engine before the rule and after it), CB-AGAIN (${again.total.join(', ')} bolts after three applies), CB-KEEP, CB-EQUIP, CB-ARM`);
   return red.length ? 1 : 0;
 }
 
@@ -390,6 +421,9 @@ async function mutate() {
   await again('a re-apply undoes a later file', 'if v_md5 is distinct from v_r.before and v_md5', 'if false and v_md5');
   const undo = await sqlSwap(db, 'public.hr_hunt_equip(integer,jsonb,uuid)', 'if public.hr_shot_arm(v_after', 'if false and public.hr_shot_arm(v_after');
   try { want('a bow becomes a crossbow in a hunt', equipRed(await equipReading(db, M)), 'CB-EQUIP'); } finally { await undo(); }
+  /* the rule 1956 ships, right only while a crossbow is one-handed */
+  const hands = await sqlSwap(db, 'public.hr_shot_arm(text)', "case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' end", "case when (select i.two_handed from public.hr_items i where i.item_id = w.item_id) then 'bow' else 'crossbow' end");
+  try { want('a crossbow told from a bow by its hands', armRed(await armReading(db)), 'CB-ARM'); } finally { await hands(); }
   if (misses.length) { console.error('crossbow-bolts --mutate: MISSED ' + misses.length); return 1; }
   console.log('✓ crossbow-bolts: every mutant caught');
   return 0;

@@ -9,6 +9,7 @@
 import '../../data/text/late/early.js';
 import '../../data/text/late/entry.js';
 import { ABILITIES, DISCIPLINES } from '../../data/abilities.js';
+import { STATUSES } from '../../data/statuses.js';
 import { ABILITY_DIR, PIXEL_DIR } from '../../data/item-art.js';
 import { ITEMS } from '../../data/items.js';
 import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_BODY } from '../../data/start-kit.js';
@@ -28,15 +29,17 @@ import { focusOffTouch } from '../sign-in.js';
 import { colorOf } from './dyes.js';
 import { node, link, messageHtml, standAt } from './parts.js';
 
-/* the five who stand at the fire, where, and the weapons each one is: the melee fighter holds either of two */
+/* the five who stand at the fire, where, and the weapons each one is: the shield bearer, and the mage hold either of two, the melee fighter one of three (ROLE: a set
+   whose role is not its figure's) */
+const ROLE = Object.freeze({ javelin: 'offtank' });
 const FIGHTERS = Object.freeze([
-  { sets: ['tank'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
-  { sets: ['mage'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
-const SETS = Object.freeze(['tank', 'club', 'dual_axes', 'ranger', 'mage', 'healer']);
+  { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes', 'scythe'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
+  { sets: ['mage', 'grimoire'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
+const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'ranger', 'mage', 'grimoire', 'healer']);
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
-const CASTS = Object.freeze({ tank: 'shield', club: 'club', dual_axes: 'dual_axe', ranger: 'ranged', mage: 'destruction', healer: 'restoration' });
-const WHY = Object.freeze({ tank: 'tank', club: 'club', dual_axes: 'dual_axes', ranger: 'ranger', mage: 'spells', healer: 'spells' });
+const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', scythe: 'scythe', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
+const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', scythe: 'scythe', ranger: 'ranger', mage: 'spells', grimoire: 'spells', healer: 'spells' });
 const DOES = (set) => (['mage', 'ranger', 'healer'].includes(set) ? t('entry.does_' + set) : t('early.does_' + set));
 const fighterOf = (set) => FIGHTERS.findIndex((f) => f.sets.includes(set));
 const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that take a press
@@ -49,7 +52,7 @@ export function firstAbilities(set) {
 /** What a new hero with `set` wears and holds: item ids. Pure. */
 export const firstGear = (set) => STARTER_SETS[set].concat(set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : [], START_BODY[set]);
 /** Everything the account's first hero with `set` is given beside its gear: [item, count], food first; a whetstone only to a weapon it hones, as the server pays it. Pure. */
-export const firstSupplies = (set) => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT)).filter(([id]) => ITEMS[id].reqSkill !== 'melee' || ['tank', 'club', 'dual_axes'].includes(set));
+export const firstSupplies = (set) => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT)).filter(([id]) => ITEMS[id].reqSkill !== 'melee' || ['tank', 'club', 'dual_axes', 'scythe'].includes(set));
 
 const itemIcon = (id) => PIXEL_DIR + id + '.png';
 const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
@@ -67,7 +70,7 @@ export function createScreen(win, stage, o) {
     + messageHtml()
     + '<section class="id-rule">' + IK.sec(t('entry.no_classes')) + [t('entry.rule_1'), t('entry.rule_2'), t('entry.rule_3')].map((s) => '<p>' + esc(s) + '</p>').join(' ') + '</section>'
     + IK.sec(t('entry.choose_weapon')) + '<div class="id-weapons" role="radiogroup" aria-label="' + esc(t('entry.starting_weapon')) + '">'
-    + SETS.map((s) => '<button type="button" class="id-weapon" role="radio" data-id-set="' + s + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.weapon_' + s)) + '</span></button>').join('') + '</div>'
+    + SETS.map((s) => '<button type="button" class="id-weapon" role="radio" data-id-set="' + s + '" aria-label="' + esc(t('entry.weapon_' + s)) + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.weapon_' + s)) + '</span></button>').join('') + '</div>'
     + '<div class="id-way"></div>'
     + IK.sec(t('entry.colors')) + '<div class="id-colors"></div>'
     + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(itemName('cooked_shrimp'))
@@ -90,7 +93,7 @@ export function createScreen(win, stage, o) {
   function paintWay() {
     const f = FIGHTERS[fighterOf(set)], best = set === BEST, gear = firstGear(set), casts = firstAbilities(set);
     for (const b of body.querySelectorAll('[data-id-set]')) { const on = b.getAttribute('data-id-set') === set; b.setAttribute('aria-checked', String(on)); /** @type {HTMLElement} */ (b).tabIndex = on ? 0 : -1; }
-    q('.id-way').innerHTML = '<h2 class="id-head">' + esc(t('early.way_' + set)) + ' <small>' + esc(t('early.rc_' + f.role)) + '</small>' + (best ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</h2>'
+    q('.id-way').innerHTML = '<h2 class="id-head">' + esc(t('early.way_' + set)) + ' <small>' + esc(t('early.rc_' + (ROLE[set] || f.role))) + '</small>' + (best ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</h2>'
       + '<p class="id-says">' + esc(DOES(set)) + '<br>' + esc(t('entry.why_' + WHY[set])) + '</p><div class="id-two"><div>' + IK.sec(t('entry.equipment'))
       + socks(gear.map((id) => IK.sock({ icon: itemIcon(id), alt: itemName(id), q: HERO_KIT[id] || null, tag: 'button', attrs: { 'data-id-item': id } }))) + '</div><div>' + IK.sec(t('entry.abilities'))
       + socks(casts.map((a) => IK.sock({ icon: ABILITY_DIR + a.id + '.png', alt: sourceName(a.id), tag: 'button', attrs: { 'data-id-ability': a.id } }))) + '</div></div>';
@@ -210,11 +213,13 @@ export function createScreen(win, stage, o) {
     all[to].focus();
   });
   input.addEventListener('input', () => { name = input.value; says(''); ready(); pose(); });
+  /* a short window stands the nine weapons in one row without names (iron-door.css): the card says which is which */
+  for (const b of body.querySelectorAll('[data-id-set]')) { const s = b.getAttribute('data-id-set'); stage.tip(b, () => IK.tip({ icon: itemIcon(STARTER_SETS[s][0]), name: t('early.way_' + s), sub: t('early.rc_' + (ROLE[s] || FIGHTERS[fighterOf(s)].role)) }, '<p class="id-says">' + esc(DOES(s)) + '</p>'), q('.id-weapons')); }
   paintWay();
   paintColors();
   ready();
 
-  return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 752 : 736), cls: 'id-tall', body,
+  return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 804 : 736), cls: 'id-tall', body,
     figures: () => { figs = scene.stand(FIGHTERS.map((f) => ({ id: spriteOf(f), x: f.at[0], y: f.at[1] }))); return figs; },
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark

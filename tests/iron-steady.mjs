@@ -124,12 +124,12 @@ const BOARD = [job('cellar_giant_rats', 'mill_cellar', 'rat', 120, 100, 1, 'appr
 /* a full board: nine tasks near the hero */
 const NINE = [['cellar_giant_rats', 'mill_cellar', 'rat'], ['thicket_gray_whelps', 'meadowbrook_thicket', 'gray_whelp'], ['thicket_gray_wolves', 'meadowbrook_thicket', 'gray_wolf'], ['thicket_briarcoats', 'meadowbrook_thicket', 'briarcoat_wolf'], ['wickstead_turncoats', 'wickstead', 'turncoat'],
   ['glade_poachers', 'mosslight_glade', 'glade_poacher'], ['warrens_goblin_diggers', 'coppercap_warrens', 'goblin_digger'], ['ford_fordsunk', 'hasks_ford', 'fordsunk'], ['slake_mudlarks', 'the_slake', 'mudlark']].map(([task, hunt, foe], i) => job(task, hunt, foe, 10 + i, 1400 + i * 500, 1, 'apprentice_body'));
-/* a Practice Bow worn and four better bows in the bag, one with a Trait of its own: no clear best, so the pick is the player's */
+/* a Longbow worn (a practice weapon is replaced outright) and four better bows in the bag, one with a Trait of its own: no clear best, so the pick is the player's */
 const BOWS = ['ferrymans_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true'];
 const bows = (e) => {
   town(e); delete e.trade_jobs; e.tally = TALLY;
   e.level = Object.assign({}, e.level, { level: 64 }); e.skills = Object.assign({}, e.skills, { ranged: { xp: 20000000, level: 90, frac: 0 } });
-  e.equipment = { weapon: 'practice_bow' }; e.inventory = Object.fromEntries(BOWS.map((b) => [b, 1]));
+  e.equipment = { weapon: 'longbow' }; e.inventory = Object.fromEntries(BOWS.map((b) => [b, 1]));
 };
 /* the Inventory's open slot list as drawn: its pieces with an Equip that is on, and the upgrade button */
 const PIECES = (b) => {
@@ -687,7 +687,7 @@ const MUTANTS = [
   ['IY-12 a held fire stands still', 'src/shell/widgets/iron-embers.js', 'if (at === f.at) continue;', 'continue;'],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
-  ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],
+  ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'went); back(); closePop(el);', 'went); closePop(el);'],
   ['IY-13 the picture is no part of the press', 'src/shell/widgets/iron-supplies.js', `press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span><span`, `'<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span>' + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span`],
   ['IY-13 nothing lights up under the pointer', 'src/styles/iron-hud.css', '.hi-supwin ol:not(.is-eq) > .hi-rule > .hi-r-edit:is(:hover, :focus-visible) { background: var(--k-rule-dark); }', '.hi-supwin ol:not(.is-eq) > .hi-rule > .hi-r-edit:focus-visible { background: var(--k-rule-dark); }'],
   ['IY-9 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],

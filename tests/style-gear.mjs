@@ -36,6 +36,7 @@
 //   SG-11 THE SHOP'S STEP BETWEEN IRON AND STEEL IS FOR EVERY KIND (Tyler 2026-12-25: "i bet you didn't add them to the shop"): each kind with
 //         a practice weapon has one the Shop sells, worn at Level 20 and stronger than its Iron one, and a word of its own on the Skills
 //         page (item-uses.js). The Scythe, the Javelin and the Grimoire came after the Banded seven and had neither.
+//         And the Level 10 rung of every kind, the shield and the spellbook too, is on the shelf.
 //
 //   node tests/style-gear.mjs            the shipped data
 //   node tests/style-gear.mjs --mutate   each arm driven red by a planted defect on the live objects
@@ -55,6 +56,7 @@ import { START_EQUIPMENT, START_INVENTORY } from '../src/data/start-kit.js';
 import { reachableSources, ITEMS, MONSTERS } from '../src/data/catalogue-coherence.js';
 import { roleWeaponOf } from '../src/data/hunt-roles.js';
 import { BANDED, bandedFrom } from '../src/data/banded-weapons.js';
+import { FIRST_WEAPON_IDS } from '../src/data/base-drops.js';
 import { SUPPLY_SHOP_OFFERS } from '../src/data/supply-basics.js';
 import { itemUse } from '../src/data/item-uses.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
@@ -133,6 +135,7 @@ export function check({ offers = SUPPLY_SHOP_OFFERS, use = itemUse, grounds = nu
   }
   /* SG-11: every kind has its step at the Shop, and its own word (the header) */
   const sold = offers.map((o) => o.item).filter((id) => ITEMS[id].slot === 'weapon' && ITEMS[id].reqLv === BANDED.level);
+  for (const id of FIRST_WEAPON_IDS) if (!offers.some((o) => o.item === id)) fails.push(`SG-11 the Shop sells no ${id}, a Level 10 rung every other kind has`);
   for (const [kind, practice] of practiceOf) {
     const step = sold.find((id) => profileKeyOf(ITEMS[id]) === kind);
     if (!step) fails.push(`SG-11 the Shop sells no ${kind} worn at Level ${BANDED.level}`);
@@ -217,9 +220,9 @@ function mutate() {
     if (!undo.length) throw new Error('style-gear --mutate: no monster drops ' + item + ', so its plant removes nothing');
     return () => undo.reverse().forEach((u) => u());
   };
-  /* and off the grounds' own rows: the Thicket and Wickstead drop every Iron weapon (base-drops.js FIRST_WEAPONS, 2026-12-25) */
+  /* and off the grounds' own rows (base-drops.js) */
   const without = (item) => Object.fromEntries(Object.entries(OPEN_GROUNDS).map(([id, g]) => [id, { ...g, drops: (g.drops || []).filter((d) => d.id !== item) }]));
-  run('the wand rung loses its drop (a style with no reachable upgrade)', 'SG-1', () => undropAll('oak_wand'), { grounds: without('oak_wand') });
+  run('the hatchets\' second rung loses its drop (every first rung is on the Shop\'s shelf too)', 'SG-1', () => undropAll('steel_hatchets'), { grounds: without('steel_hatchets') });
   /* every body that drops it, read from the rows (the Chief and his called copy, and now the Warlock and the Color
      Sergeant too): a named list of two stopped biting once a second home dropped it (2026-11-23) */
   run('the wand\'s tier-3 rung loses every drop', 'SG-1', () => {
@@ -249,7 +252,7 @@ function mutate() {
   run('the Banishing Censer one-handed again (a staff beside a shield)', 'SG-10', () => setField('void_censer', 'twoHanded', false));
   run('the Bramble Blade two-handed (a sword that takes the shield off)', 'SG-10', () => setField('bramble_blade', 'twoHanded', true));
   /* SG-11: a kind off the Shop's shelf, one no better than its Iron, one with no word */
-  for (const id of ['banded_scythe', 'banded_javelin', 'banded_grimoire']) run(id + ' off the shelf', 'SG-11', () => () => {}, { offers: SUPPLY_SHOP_OFFERS.filter((o) => o.item !== id) });
+  for (const id of ['banded_scythe', 'banded_javelin', 'banded_grimoire', 'iron_hatchets', 'oak_wand', 'ironbound_shield', 'oak_spellbook']) run(id + ' off the shelf', 'SG-11', () => () => {}, { offers: SUPPLY_SHOP_OFFERS.filter((o) => o.item !== id) });
   run('the Banded Scythe as weak as the Iron one', 'SG-11', () => setField('banded_scythe', 'strB', 5));
   run('a grimoire called a weapon', 'SG-11', () => () => {}, { use: (id) => (id === 'practice_grimoire' ? 'weapon' : itemUse(id)) });
   run('Klappa\'s Club worn from Level 1', 'SG-7', () => setField('klappas_club', 'reqLv', 1));

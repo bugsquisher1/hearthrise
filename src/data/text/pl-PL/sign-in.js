@@ -89,6 +89,7 @@ export const SIGN_IN = { src: {
   'Updating the game. Back in a few minutes.': 'Trwa aktualizacja gry. Gra wróci za kilka minut.',
   'Hearthrise is temporarily unavailable. Please try again later.': 'Hearthrise jest chwilowo niedostępne. Spróbuj ponownie później.',
   'Connection lost. Reconnecting…': 'Utracono połączenie. Ponowne łączenie…',
+  'Too many accounts were created from this connection today. Try again tomorrow.': 'Z tego połączenia założono dziś zbyt wiele kont. Spróbuj ponownie jutro.',
   'Too many email requests right now. Try again in an hour.': 'Zbyt wiele próśb o e-mail w tej chwili. Spróbuj ponownie za godzinę.',
   'It\'s too soon to send another email. Try again in {wait}.': 'Jest za wcześnie na kolejny e-mail. Spróbuj za {wait}.',
   '{n} second': '{n} [sekundę|sekundy|sekund]',

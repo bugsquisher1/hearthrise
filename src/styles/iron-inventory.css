@@ -71,7 +71,8 @@
 :root[data-ui="iron"] .iv .hw-slot.is-choice::after { content: ''; position: absolute; left: auto; right: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--k-ember-2); box-shadow: 0 0 0 1px var(--k-void); }
 
 /* ── THE FACTS BESIDE THE HERO ── */
-:root[data-ui="iron"] .iv-col { width: calc(75 * var(--m-tp)); height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display: flex; flex-direction: column; }
+/* as tall as the bag beside it, or its own words when the browser is zoomed out: an art px is rounded down there and the text is not (2026-12-25) */
+:root[data-ui="iron"] .iv-col { width: calc(75 * var(--m-tp)); min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display: flex; flex-direction: column; }
 :root[data-ui="iron"] .iv-sums > .ik-row { gap: calc(3 * var(--m-ap)); line-height: 1.45; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-row { line-height: 1.25; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-sec { margin-top: calc(2 * var(--m-ap)); margin-bottom: 0; }
@@ -135,6 +136,9 @@
 :root[data-ui="iron"] :is(.it-rows .is-me > .it-hero, .it-table .is-me) { color: var(--k-title); }
 :root[data-ui="iron"] .it-chg { min-width: 0; display: flex; flex-wrap: wrap; column-gap: calc(4 * var(--m-ap)); line-height: 1.2; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .it-chg > b { min-width: 0; }   /* a chip goes to its own line whole, and folds only when longer than the column (Polish Critical Chance pushed the verdict out) */
+:root[data-ui="iron"] .it-end td > .pv-btn { margin: 0; padding: 0; min-height: 0; font-size: var(--t-micro); line-height: 1.2; }
+:root[data-ui="iron"] .it-v[data-hs-act] { margin: 0; border: 0; background: none; cursor: pointer; }
+:root[data-ui="iron"] .it-v[data-hs-act]:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 16%, transparent); box-shadow: inset 0 0 0 1px currentColor; outline: none; }
 :root[data-ui="iron"] .it-v { justify-self: end; display: inline-flex; align-items: center; gap: calc(2 * var(--m-ap)); padding: 1px calc(3 * var(--m-ap)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 55%, transparent); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .02em; white-space: nowrap; color: var(--k-meta); }
 :root[data-ui="iron"] .it-v > i { flex: none; width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: url('../../assets/ui/iron/shop/v-no.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 :root[data-ui="iron"] .it-v.is-up { color: var(--k-gain); }
@@ -334,7 +338,7 @@
 :root[data-ui="iron"] .iv.is-folded .iv-left { display: none; }
 :root[data-ui="iron"] .iv.is-folded .iv-left > .ik-sec, :root[data-ui="iron"] .iv.is-folded .hw-doll { display: none; }
 :root[data-ui="iron"] .iv.is-folded .iv-set { margin: 0; }
-:root[data-ui="iron"] .iv.is-folded .iv-col { flex: 1; width: auto; height: auto; }
+:root[data-ui="iron"] .iv.is-folded .iv-col { flex: 1; width: auto; min-height: 0; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot { flex-wrap: wrap; row-gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .iv-more { margin-left: auto; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .hw-bulk { flex-wrap: wrap; align-content: space-between; }

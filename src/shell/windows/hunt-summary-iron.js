@@ -29,7 +29,13 @@ import '../../data/text/late/early.js';
 export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
 /** THE REPORT KEEPS NO TOWN TASKS (owner 2026-12-22): they stand in the Tasks list (../widgets/iron-tasks.js), and here only the way on leads the
     foot, never a chore. `town` as the switch leaves it, and `list`, the rows the card draws. */
-export const ironTown = (ctx, town) => (ironOn(ctx) ? { steps: town.steps, list: [], primary: town.primary === 'ground' || town.primary === 'party' ? town.primary : 'again' } : Object.assign({ list: town.steps }, town));
+export function ironTown(ctx, town) {
+  if (!ironOn(ctx)) return Object.assign({ list: town.steps }, town);
+  /* EVERY HERO IS ABOVE THE GROUND'S LEVELS: the next one leads the foot, and Hunt Again stands beside it (outside audit 2026-12-25: a party
+     back from its first night at Level 16 was led into the Sewer, Levels 5 to 9, again, the next ground hidden behind its unopened Rares) */
+  const past = town.primary !== 'party' && town.steps.some((s) => s.id === 'ground' && !s.done && s.past);
+  return { steps: town.steps, list: [], primary: past || town.primary === 'ground' ? 'ground' : town.primary === 'party' ? 'party' : 'again', beside: past && town.primary !== 'ground' };
+}
 
 /* a party that left its hunt lands in town a hero at a time, up to a flush apart */
 const COMING_MS = 40000;
@@ -99,6 +105,9 @@ export function patchIronReport(root, ctx, { cur, climb, name, rares, mates, loo
   prop(stage, 'hidden', !on);
   cls(root, 'is-loading', on && !STAGE.body);   // today's card and its presses never show for the moment the stage takes to come (report.css)
   cls(cols, 'is-staged', on);
+  /* the four hero columns are one row 140 px tall: ended on a whole row, a report 30 px too tall for a hunt's screen hid every verdict (played 2026-12-25) */
+  const page = cols.closest('.hs-win-body');
+  if (page) attr(page, 'data-hs-ends', on ? '' : null);
   prop(head, 'hidden', !told);
   /* the result's owner and period: the hero on screen, the hunt's length */
   text(head.querySelector('span'), t('summary.ir_result'));
@@ -141,6 +150,15 @@ export function growLeft(cols) {
   if (room === whole && frame.style.maxHeight) frame.style.maxHeight = px('--hs-most') ? whole + 'px' : '';
 }
 
+/** The px of the World left under the report once the window is as tall as its stage needs, under 0 for what stands below the fold: how many more
+ *  lines the heroes' columns have, or how many too many (owner 2026-12-25: "Cracked Ore I" lay under the foot). Null before it is measured. */
+export function roomUnder(stage) {
+  const cols = stage.parentElement, frame = stage.closest('.hs-win'), world = frame && frame.parentElement, body = stage.closest('.hs-win-body');
+  if (!cols || !world || !body || !cols.clientHeight) return null;
+  const rest = frame.offsetHeight - (cols.clientHeight - Math.max(0, body.scrollHeight - body.clientHeight));
+  return (parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16) - rest - rowsTall(stage, cols.ownerDocument.defaultView);
+}
+
 /** OPENED AFRESH THE REPORT STARTS ON THE NEWEST HUNT (review 2026-12-23 H92: an older hunt read once was the report of every hunt that ended after it).
  *  The older one read (`sc.pick`) stands while the window does, and as it comes back from the window that took its place. @returns {Element} `root` */
 export function openedAfresh(ctx, sc, root) {
@@ -150,6 +168,9 @@ export function openedAfresh(ctx, sc, root) {
   }
   return root;
 }
+
+/** The two items of a hero's column side by side; true when the event was theirs. */
+export const hoverIronReport = (ctx, action, ev, el) => ironOn(ctx) && !!STAGE.body && STAGE.body.pairIn(ctx, action, ev, el);
 
 /** A press on the stage; true when it was the stage's. */
 export const actIronReport = (ctx, root, action, el, repaint, ev, sc) => ironOn(ctx) && !!STAGE.body && STAGE.body.actStage(ctx, root.querySelector('.rr'), action, el, repaint, ev && ev.clientX, sc);

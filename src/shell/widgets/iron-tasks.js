@@ -2,13 +2,14 @@
 // src/shell/widgets/iron-tasks.js — THE TASKS LIST UNDER ?ui=iron (the early game prototype, approved by the owner 2026-12-22), in the Tally
 // widget's place (./tally-hud.js): one icon at the top with a count, and the list it opens.
 //
+//   Ready Now          what waits to be taken, any hero's (../ready-marks.js), in a hunt too; a press opens the window that does it
 //   Completed          the hunting tasks paid today. Tamsin's tasks pay by themselves when the hunt ends (owner, 2026-12-22), so a row reads
 //                      Claimed and nothing here is pressed to be paid
 //   Suggested Actions  in town: the Hunt Report's own Back in town steps (../back-in-town.js), and Recruit while the server offers it. A press
 //                      runs the report's own press (windows/hunt-summary.js doTown), fetched on the first one
 //   Hunting Tasks      the tasks held, the server's count, and why a finished one is not paid yet
 //
-// The icon's number is the payments the list has not shown yet: opening the list shows them (residue `tasksSeen`), and so does the Hunt Report
+// With no payment to show, the icon carries a ! while anything is Ready Now. The icon's number is the payments the list has not shown yet: opening the list shows them (residue `tasksSeen`), and so does the Hunt Report
 // that brought a hero's first one. In a hunt the icon carries a strip, how far the task on this ground is.
 // Every number is the server's (tally-sections.js tallyOf); nothing here gates or counts. Fetched by ./iron-door.js.
 // ════════════════════════════════════════════════════════════════════════
@@ -30,6 +31,7 @@ import { townStepsOf, townAsk } from '../back-in-town.js';
 import { companyRows, crewOf, bagHeroOf, openChoice } from '../company-chores.js';
 import { holdAsks, dropAsk, askStands } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
+import { TAKEN, readyOf, readyWords } from '../ready-marks.js';
 import { runIntent } from '../intent-words.js';
 import { taskKills } from '../hud-predict.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
@@ -141,15 +143,31 @@ function suggestionsOf(ctx, cs, sc) {
   return out;
 }
 
+/* What is ready to take, for the list and its icon. */
+const takenOf = (ctx) => readyOf(ctx).filter((r) => TAKEN.includes(r.id));
+/* its picture where no item is one, and its count's words; a hero's own names the hero where another is on screen */
+const READY_GLYPH = Object.freeze({ boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', keys: 'uiKey', crops: 'uiSprout' });
+function readyRow(ctx, r) {
+  const own = r.slot === null || r.slot === ctx.character.slot ? null : ctx.peers().find((cs) => cs.slot === r.slot);
+  return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : glyphSvg(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),
+    words: [own ? nameOf(own) : '', r.id === 'crops' ? t('tasks.ready_plots', { count: r.n }) : r.id === 'keys' ? t('tasks.ready_held', { count: r.n }) : ''].filter(Boolean).join(', ') };
+}
+/* its window, on the hero whose it is */
+function openReady(ctx, r) {
+  if (r.slot !== null && r.slot !== ctx.character.slot) { if (ctx.goTo) ctx.goTo(r.slot, r.win); return; }
+  if (r.tab) ctx.wm.openTab(r.win, r.tab); else ctx.wm.open(r.win);
+}
+
 /** The icon at the top: its count, or in a hunt its strip. '' until the server has sent the hero's tasks. */
 export function tasksIconHtml(ctx) {
   const cs = ctx.character, tally = tallyOf(cs);
   if (!tally) return '';
   const n = view.open ? 0 : unseenOf(tally, seenOf(cs)).length, h = huntingOf(cs);
   const here = h ? heldOn(tally, h.huntId)[0] : null;
-  const word = esc(n ? t('tasks.count_new', { count: n }) : t('tasks.tasks'));
+  const ready = n || view.open ? [] : takenOf(ctx);
+  const word = esc(n ? t('tasks.count_new', { count: n }) : [t('tasks.tasks'), ...ready.map(readyWords)].join('\n'));
   return '<button type="button" class="hk-tasks-go' + (view.open ? ' is-on' : '') + '" data-hs-act="tasks" aria-expanded="' + view.open + '" title="' + word + '" aria-label="' + word + '"><i class="hk-tasks-ico" aria-hidden="true"></i>'
-    + (n ? '<b class="hk-n">' + n + '</b>' : '')
+    + (n || ready.length ? '<b class="hk-n">' + (n || '!') + '</b>' : '')
     + (here ? '<span class="hk-strip' + (here.done ? ' is-done' : '') + '" aria-hidden="true"><i style="width:' + Math.floor(100 * taskKills(cs, here) / here.target) + '%"></i></span>' : '') + '</button>';
 }
 
@@ -173,7 +191,7 @@ const groupHtml = (id, word, more = '') => '<section class="hk-group is-' + id +
 export function ironTasksHtml() {
   return '<section class="hk-tasks hi-piece ik" aria-label="' + t('tasks.tasks') + '"><header data-hs-wdrag><b>' + t('tasks.tasks') + '</b>'
     + '<button type="button" class="hi-cell is-minus" data-hs-act="tasks-close" title="' + t('tasks.close') + '" aria-label="' + t('tasks.close') + '"></button></header><div class="hk-tasks-body">'
-    + groupHtml('paid', t('tasks.completed')) + '</section>'
+    + groupHtml('ready', t('tasks.ready')) + '</section>' + groupHtml('paid', t('tasks.completed')) + '</section>'
     + groupHtml('do', t('tasks.suggested')) + '<button type="button" class="hk-more" data-hs-act="task-more"></button></section>'
     + groupHtml('held', t('tasks.hunting'), '<span class="hk-paid">' + t('tasks.claimed_of') + ' <b></b></span>') + '<p class="hk-none"><span></span><small></small><button type="button" class="hk-do" data-hs-act="task-board">' + t('tasks.board') + '</button></p></section></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
@@ -223,7 +241,9 @@ export function patchIronTasks(el, ctx) {
   markSeen(cs, tally);
   roomFor(el, box, ctx.doc);
 
-  const paid = paidTodayOf(tally, now), groups = (id) => box.querySelector('.hk-group.is-' + id);
+  const paid = paidTodayOf(tally, now), groups = (id) => box.querySelector('.hk-group.is-' + id), ready = takenOf(ctx);
+  prop(groups('ready'), 'hidden', !ready.length);
+  rows(groups('ready').querySelector('ul'), ready.map((r) => readyRow(ctx, r)), { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, Object.assign(r, { step: r.id })) });
   prop(groups('paid'), 'hidden', !paid.length);
   const bonus = bonusOf(tally, paid);
   rows(groups('paid').querySelector('ul'), paid, { key: (r) => r.claim, build: make, patch: (li, r) => {
@@ -266,7 +286,7 @@ export function patchIronTasks(el, ctx) {
   prop(box.querySelector('footer'), 'hidden', ask && !cache);
   /* THE HUNTING TASKS STAY IN VIEW: on a short screen fewer suggestions stand over them, measured once for each room and content */
   const most = view.all || todo.length <= SUGGESTED + 1 ? todo.length : SUGGESTED, body = box.querySelector('.hk-tasks-body');
-  const key = [view.all, box.style.maxHeight, el.style.cssText, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
+  const key = [view.all, box.style.maxHeight, el.style.cssText, ready.length, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
   if (sc.fitKey === key) suggest(sc.fit);
   else {
     let n = most;
@@ -280,6 +300,8 @@ export function patchIronTasks(el, ctx) {
 
 /* A suggested action's press: the window it names, or the report's own press for it. */
 function doTask(ctx, cs, sc, repaint, id) {
+  const ready = takenOf(ctx).find((r) => 'ready-' + r.id === id);
+  if (ready) { openReady(ctx, ready); return; }
   const s = sc.steps && sc.steps.get(id);
   if (!s || sc.pending) return;
   const open = (place) => { const g = targetOf(place); if (g && ctx.wm.goTo(g.win, g)) ctx.refresh(g.win); };

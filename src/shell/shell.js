@@ -48,6 +48,7 @@ import { pathKeys } from './key-locked.js';
 import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
+import { readyKey } from './ready-marks.js';
 import { createShellHud, fightOn, calmOn } from './shell-hud.js';
 import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, createPlateTall, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
@@ -446,10 +447,9 @@ export function mountShell(root, o) {
       placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');
       fitCoachLine(slot);
     }
-    const id = card ? card.id : null;
+    const id = cs ? (card ? card.id : '') + '|' + readyKey(ctx) : null;   // ...and so does a mark come or gone (ready-marks.js): another hero's record and the social stores paint nothing here
     if (tick && id !== coachShown) paintWidgets();
-    coachShown = id;
-    ringCoach(ctx, card, ringRoots);
+    coachShown = id; ringCoach(ctx, card, ringRoots);
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
     if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card) && !(card.lesson && layer.querySelector('.hs-win-coach > .hs-pointer')));   // a lesson read inside its window is off the clock: the player is at work there
   }

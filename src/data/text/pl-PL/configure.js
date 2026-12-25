@@ -110,6 +110,7 @@ export const CONFIGURE = {
   own_then_shop: 'Niesione, potem Sklep',
   available: 'Dostępne',
   runes_own: 'Niesione runy',
+  over_shop: '+{pct}% {stat}',
   runes_out: 'Brak run',
   leave: 'Opuść polowanie',
   lv: 'Poz. {n}',

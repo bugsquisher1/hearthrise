@@ -358,6 +358,8 @@ const RPC_OK = Object.fromEntries(['call', 'enter', 'claim', 'collect'].map((v) 
 async function bossRules(open, fails, shot) {
   const at = async (stand, o = {}, more = {}) => {
     const r = await up(open, fails, 'SO-13', 'clan', S.clanBoss(stand, more), { rpc: RPC_OK, ...o });
+    /* his attacks ship switched off (foe-attacks.js ATTACK_SWITCH); off, tests/other-browsers.mjs OB-4 holds the page */
+    if (r.ok) await r.page.evaluate(() => { const v = (performance.getEntriesByType('resource').find((e) => /foe-attacks\.js/.test(e.name)) || {}).name; return import(v).then((m) => { m.ATTACK_SWITCH.live = true; }); });
     if (r.ok && o.iron !== false) await r.click('[data-tab="boss"]');
     return r;
   };

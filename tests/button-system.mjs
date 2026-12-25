@@ -66,6 +66,8 @@ export const CONTROLS = Object.freeze({
   'bf-side': 'tab',
   // the new Shop (shop-iron/*, iron-shop.css): a ware on its shelf, a hero in the comparison and a savings goal are rows pressed whole; a service's room is the picked choice
   'sp-ware': 'row', 'sp-fit': 'row', 'sp-goal': 'row', 'sp-niche': 'choice',
+  // Item Details (inventory/iron-item.js, iron-inventory.css): a hero's verdict in its frame opens both items side by side
+  'it-v': 'choice',
   // the new Settings (settings-iron/*, iron-settings.css): its pages, a row's switch, a key's cap, and a panel on the HUD's plan or in its list
   'si-cat': 'tab', 'si-tog': 'choice', 'si-key': 'choice', 'si-panel': 'choice',
   // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name

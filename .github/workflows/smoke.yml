@@ -3246,6 +3246,13 @@ jobs:
         run: |
           node tests/open-ground-flinches.mjs
           node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      # tests/other-browsers.mjs
+      - name: Firefox and Safari's engine - sliders dressed for both, no arrows in number fields, no picture that needs a blend
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/other-browsers.mjs
+          node tools/mutant-gate.mjs node tests/other-browsers.mjs --mutate
       # tests/outage-watch.mjs
       - name: The hourly outside check pages when the site, the sign-in server or the database is shut
         if: ${{ !cancelled() }}
@@ -3398,6 +3405,12 @@ jobs:
         run: |
           node tests/read-receipts.mjs
           node tools/mutant-gate.mjs node tests/read-receipts.mjs --selftest
+      # tests/ready-marks.mjs
+      - name: Ready marks - a crop, a key or a reward that waits carries a mark until it is taken
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ready-marks.mjs
       # tests/return-card.mjs
       - name: Return card - one results screen, one press, the party's lines once
         if: ${{ !cancelled() }}

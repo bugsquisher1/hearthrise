@@ -86,7 +86,7 @@ try {
   for (const [ground, h] of [[level < 55 ? 'the_icehouse' : 'muster_barrows', Math.ceil(hours / 3)], [null, hours]]) {
     at = 'hunt ' + (ground || 'the recommended ground') + ' for ' + h + ' h'; console.log('fastforward: ' + at);
     await open('KeyH', 'hunts');
-    await page.locator(ground ? `[data-hs-win="hunts"] [data-hunt="${ground}"]` : '[data-hs-win="hunts"] .hw-hunt-list .hw-hunt').first().click(); await wait(800);   // the recommended ground leads the list
+    await page.locator(ground ? `[data-hs-win="hunts"] [data-hunt="${ground}"]` : '[data-hs-win="hunts"] .hw-hunt.is-rec').first().click(); await wait(800);   // the list is in Level order, the recommended ground marked in its place
     await page.click('[data-hs-win="hunts"] button:has-text("Start Hunt")'); await wait(1500);
     const anyway = await page.$('[data-hs-win="hunts"] button:has-text("Enter Anyway")'); if (anyway) await anyway.click();   // a ground above their Level, a full bag: it asks once
     await page.waitForSelector('[data-hs-widget="hunt-topbar"]'); await wait(3000);

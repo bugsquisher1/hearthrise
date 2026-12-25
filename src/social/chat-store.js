@@ -43,6 +43,8 @@ const SERVER_TABS = Object.freeze(['global', 'trade', 'party', 'clan', 'system']
 export const ALL_TAB = 'all';
 const SEND_KIND = Object.freeze(Object.fromEntries(CHAT_TABS.filter((t) => t.send).map((t) => [t.id, t.send])));
 
+const LOST_MS = 4000;
+
 export class ChatStore {
   /**
    * @param {object} o
@@ -68,6 +70,7 @@ export class ChatStore {
     this._finds = createFindQueue(o.finds);   // the server's lines of finds still to fall in the World (find-hold.js)
     this._unread = new Map();
     this._listeners = new Set();
+    this.lost = false; this._offLine = null; this._lostDue = null;   // the live lines have been away for LOST_MS (the Chat says Reconnecting)
     this._leavePublic = null; this._leaveInbox = null; this._inbox = false;   // Global and System, joined once; the inbox's line listener
     this._gate = o.gate || null;   // social-session.js JoinGate: a join before the page's start read left needs no catch-up
     this._caught = () => this._catchUpSoon();
@@ -198,6 +201,7 @@ export class ChatStore {
      hero has either. A join the gate says the start read covers asks nothing. */
   _listen() {
     if (!this._rt) return;
+    if (!this._offLine && this._rt.watch) this._offLine = this._rt.watch((off) => this._line(off));
     const channels = ['global', 'system', this.party, this.clan].filter(Boolean);
     const onRow = (row) => { if (this._take(row, true)) this._changed(); };
     const caught = this._gate ? this._gate.wrap(this._caught) : this._caught;
@@ -207,6 +211,13 @@ export class ChatStore {
     this._inbox = inbox.length > 0;
     if (this._leaveInbox) { this._leaveInbox(); this._leaveInbox = null; }
     if (this._inbox) this._leaveInbox = this._rt.chat(this._account.userId, inbox, onRow, caught);
+  }
+
+  /* The live lines dropped or are back. A blip is not said; past LOST_MS it is, so a quiet room is never mistaken for an empty one. */
+  _line(off) {
+    clearTimeout(this._lostDue);
+    if (off) this._lostDue = setTimeout(() => { this.lost = true; this._changed(); }, LOST_MS);
+    else if (this.lost) { this.lost = false; this._changed(); }
   }
 
   /* A topic (re)joined: re-read the history once the joins of a burst have landed (CHAT_LIMITS.catchUpMs) and ADD
@@ -424,6 +435,8 @@ export class ChatStore {
   destroy() {
     this._dead = true;
     this._finds.clear();
+    if (this._offLine) this._offLine();
+    clearTimeout(this._lostDue);
     if (this._leavePublic) this._leavePublic();
     if (this._leaveInbox) this._leaveInbox();
     if (this._offChar) this._offChar();

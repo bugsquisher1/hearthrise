@@ -621,7 +621,7 @@ const MUTANTS = [
   ['a report that grows has no cap for a moment', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "px('--hs-most') ? whole + 'px' : ''", "''"],
   ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
-  ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null; }', 'st.side = null; }'],
+  ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null;', 'st.side = null;'],
   ['a find\'s lore ends without its full stop', 'HR-PICK', 'src/shell/windows/report-find.js', ".replace(/([^.!?])$/, '$1.')", ''],
   ['a Rare pressed again stays on the sheet', 'HR-PICK', 'src/shell/windows/report-find.js', 'st.side === null && st.pick === id', 'false'],
   ['a report opened again keeps a find nobody picked', 'HR-PICK', 'src/shell/windows/report-stage.js', 'if (again && st.loot === st.lootLed) st.loot = null;', ''],

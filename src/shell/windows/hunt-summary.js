@@ -71,7 +71,7 @@ import { watchHtml, patchWatch, openWatch } from '../death-replay.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
+import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, hoverIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
@@ -377,7 +377,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(toGround, 'is-primary', !!way);
     /* a phone's stacked sheet puts the foot above the steps then (summary.css), so the press is in view as it opens */
     cls(root.querySelector('.hsum-card'), 'is-onward', !!way);
-    if (way) againWhy = '';
+    if (way && !town.beside) againWhy = '';
     /* ...and a seat its leader moves reads who picks the next ground, never a dead Hunt again beside the leader's live one (friends playthrough 2026-12-22) */
     const seat = partyMembershipOf(cs), follows = !way && !huntOpen && !trainAgain && cur === list[0] && cur.reason === 'outgrown' && !!seat && !seat.isLeader;
     if (follows) againWhy = seat.leaderName ? t('hunts.off_follower', { leader: seat.leaderName }) : t('hunts.lead_follower');
@@ -395,7 +395,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       prop(go, 'hidden', true);
       cls(toClimb, 'is-primary', town.primary === 'again');
       againWhy = '';
-    } else prop(go, 'hidden', !!cur.live || !!way || follows);
+    } else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows);
     /* the hunt on now has no Hunt again: it is the hunt */
     if (cur.live) againWhy = '';
     for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"], .rp-gear)')) prop(b, 'disabled', sc.pending);
@@ -507,9 +507,9 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
 
 /* the window's name under the new interface ("Hunt Report", the prototype's); null keeps the row's */
 renderHuntSummary.title = (ctx) => ironReportTitle(ctx, () => { const { pick } = scratchOf(ctx.character), list = sanitizeSummaries(summariesOf(ctx.character)); return list.find((s) => s.id === pick) || liveSummaryOf(ctx.character) || list[0]; });
-
+renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);   // over what a hero wears: ../pair-view.js
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
-  if (ev.type !== 'click') return false;
+  if (hoverIronReport(ctx, action, ev, el) || ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);

@@ -204,7 +204,11 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
   /* ── Seals ── */
   const seals = left.querySelector('.rp-seals'), any = stacks.length + finds.length + st.hold.size > 0, can = !!sec && typeof sec.autoOpen === 'boolean';
   cls(seals, 'is-folded', folded);
-  prop(seals, 'hidden', !any);   // no row of empty squares (owner's early game report: no empty Seal section; H03); it keeps its room while the last Seals open
+  prop(seals, 'hidden', !any && !st.shelf && (folded || !found));   // no empty Seal section (owner's early game report; H03); it keeps its room while the last Seals open
+  /* everything found has its place: the count stays, without a row of empty squares, but a row that empties while it is looked at keeps its room, so
+     nothing below moves under the pointer */
+  st.shelf = st.shelf || any;
+  prop(seals.querySelector('.rp-shelf'), 'hidden', !st.shelf);
   const auto = seals.querySelector('.rr-auto');
   prop(auto, 'hidden', !can); prop(auto, 'disabled', st.pending);
   attr(auto, 'aria-pressed', can && sec.autoOpen ? 'true' : 'false'); attr(auto, 'title', t('summary.rr_auto_tip'));

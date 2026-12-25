@@ -44,13 +44,12 @@ import { glyphSvg } from '../launcher.js';
 import { refusalWords, refusalText, playCapOf, withNote } from '../intent-words.js';
 import { addMovesOrOpen } from '../bar-assign.js';
 import { huntOf } from '../../session/hunt-sections.js';
-import { OPENS } from '../alert-goes.js';
+import { OPENS, opensHere } from '../alert-goes.js';
 import { returnOf } from '../return-report.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { boldJoin, friendRisk, goAskOf } from '../go-ask.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { partyPeersOf } from '../../session/party-intents.js';
 import { readyAmmo } from './action-bar.js';
 import { homeThenJoin } from '../../session/party-home.js';
 import { splitOf, inviteAll, groupedLine, closeSplit, inviting } from '../own-party.js';
@@ -354,8 +353,8 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (a.action === 'bless' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('shop', 'services'); return; }
     /* a hero with nothing to shoot: Configure Action on that hero's ammunition; with no slot free for it, Preparation */
     if (a.action === 'ammo') { const cs = ctx.peers().find((p) => p.slot === a.slot); if (cs && ctx.goTo) ctx.goTo(a.slot, readyAmmo(cs) ? 'configure-action' : 'hunt-prep'); return; }
-    /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10) */
-    const here = a.action === 'party' && ctx.character && partyPeersOf(ctx.account, ctx.character).some((o) => o.slot === a.slot);
+    /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10), nor does a mate's Seal */
+    const here = !!ctx.character && !!ctx.account && opensHere(a, ctx.character, ctx.account.character(a.slot));
     /* a pair that stepped out for a friend: its leader's Hunts (`go`, party-end-lines.js steppedOutOf) */
     if (ctx.goTo) ctx.goTo(here ? ctx.character.slot : Number.isInteger(a.go) ? a.go : a.slot, OPENS[a.action] || null);
     return;

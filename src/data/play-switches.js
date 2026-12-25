@@ -10,8 +10,9 @@ const word = (field, values, initial = values[0]) => Object.freeze({ field, valu
 
 /** Whose combat text shows: every hero in the party's, or the viewed hero's alone. ONE HERO'S OWN, beside its `combatText` rows. */
 export const TEXT_FROM = word('textFrom', ['all', 'me']);
-/** The effects on the viewed hero, beside the action bar's Level (src/shell/widgets/iron-effects.js). ONE HERO'S OWN, as the HUD's panels are. */
-export const STATUS_FX = Object.freeze({ field: 'statusFx', defaultOn: false });
+/** The effects on the viewed hero, beside the action bar's Level (src/shell/widgets/iron-effects.js). ONE HERO'S OWN, as the HUD's panels are;
+    on until that hero's player turns it off (owner 2026-12-25: "default turn it on for everyone moving forward"). */
+export const STATUS_FX = Object.freeze({ field: 'statusFx', defaultOn: true });
 /** The size of combat text. */
 export const TEXT_SIZE = word('textSize', ['normal', 'large']);
 /** The danger marks' colors (src/styles/tokens.css, [data-marks]). */
@@ -25,8 +26,8 @@ const share = (field) => Object.freeze({ field, min: 0, max: 100, step: 10, init
 export const SFX_FIGHT = share('sfxFight');
 export const SFX_LOOT = share('sfxLoot');
 export const SFX_UI = share('sfxUi');
-/** Sound while another window is in use. */
-export const SOUND_BACK = Object.freeze({ field: 'sfxBack', defaultOn: true });
+/** Sound while another window or tab is in use: silent then, unless the player asks for it. */
+export const SOUND_BACK = Object.freeze({ field: 'sfxBack', defaultOn: false });
 /** The size of Chat's lines, and whether its offensive words are hidden (src/shell/windows/chat-iron.js). */
 export const CHAT_SIZE = word('chatSize', ['normal', 'large']);
 export const CHAT_FILTER = Object.freeze({ field: 'chatClean', defaultOn: true });

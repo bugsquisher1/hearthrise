@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { say, joinWords } from '../data/lang.js';
-import { GLYPH_SOURCES, ICON_AUTHORS, ICON_LICENSE, ICON_SITE, FONTS, FONT_LICENSE, LIBRARIES, NOTICES_FILE } from '../data/credits.js';
+import { GLYPH_SOURCES, ICON_AUTHORS, ICON_LICENSE, ICON_SITE, FONTS, FONT_LICENSE, LIBRARIES, MUSIC, NOTICES_FILE } from '../data/credits.js';
 
 /** Every author the atlas draws from, with how many distinct icons of theirs it uses. */
 export function iconCredits(sources = GLYPH_SOURCES) {
@@ -39,11 +39,13 @@ export function creditsHtml() {
     + '<h2>' + say('Fonts') + '</h2>'
     + '<ul class="credits-list">' + FONTS.map((f) => '<li><span class="credits-name">' + link(f.url, f.name) + '</span><span class="credits-note">'
       + esc(f.by) + ', ' + link(at(f.license), FONT_LICENSE) + '</span></li>').join('') + '</ul>'
+    + '<h2>' + say('Music') + '</h2>'
+    + '<ul class="credits-list">' + MUSIC.map((m) => '<li><span class="credits-name">' + link(m.url, m.name) + '</span><span class="credits-note">' + esc(m.by) + '</span></li>').join('') + '</ul>'
     + '<h2>' + say('Libraries') + '</h2>'
     + '<ul class="credits-list">' + LIBRARIES.map((l) => '<li><span class="credits-name">' + link(l.url, l.name + (l.version ? ' ' + l.version : '')) + '</span><span class="credits-note">'
       + esc(l.license) + '. ' + esc(l.copyright) + '</span></li>').join('') + '</ul>'
     + '<p>' + link(at(NOTICES_FILE), say('Full license texts')) + '</p>'
     + '<h2>Hearthrise</h2>'
-    + '<p>' + say('The world art, sounds and every other icon are made for Hearthrise.') + '</p>'
+    + '<p>' + say('The world art and every other icon are made for Hearthrise. The sounds are cut from public domain recordings.') + '</p>'
     + '</div>';
 }

@@ -6,7 +6,7 @@
 //   node tests/alert-relay.mjs            the guard (the replayed chain, stub Vault, pg_net and pg_cron)
 //   node tests/alert-relay.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql supabase/migrations/1619-hunt-save-every-3-min.sql
+// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql supabase/migrations/1619-hunt-save-every-3-min.sql supabase/migrations/2841-slow-job-alarm.sql
 //
 // PGlite has neither Vault, pg_net nor pg_cron's run history, so the replay exercises the relay dry. Here the three are
 // stubbed with production's shape (read 2026-11-03): net.http_post records what would leave, Discord's answer is a row a
@@ -32,6 +32,8 @@
 //                100 s behind (between two flushes, by design) does not, nor one hidden tab among many.
 //   WT-LAG-ONE   the watch's freeze line is hunt-lag's (tools/lib/hunt-lag.mjs POLL_S, STALL_SLACK_S) and config.js huntPollMs.
 //   WT-CRON      a job failing 3+ times and failing still files; one that recovered does not.
+//   JB-SLOW      hourly and daily jobs (2841-slow-job-alarm.sql): 3 failures in a row, or one of a daily job, file at once; a stopped
+//                one files when read twice an hour apart; a success clears it; new, healthy and pruned jobs file nothing.
 //   WT-CONN      the 85 % seam fires (clamped: it can only fire sooner).
 //   SL-IDLE      no slot with nobody online is OK and idle; with someone online it alarms, sustained; hr_slot_health_alert files no false row.
 //   DM-PING      the dead-man pings the Vault URL only when set and well-formed, and not at all when a step broke.
@@ -60,7 +62,9 @@ const fileText = () => readFileSync(join(ROOT, 'supabase', 'migrations', MIG), '
 /* hr_ops.alert_watch is RESTATED by 1619-hunt-save-every-3-min.sql (the hunts' answers, the freeze line from one source):
    its live body is that file's, so the watch's mutants edit that text and a re-apply of MIG is followed by this one. */
 const WATCH_MIG = '1619-hunt-save-every-3-min.sql';
-const watchText = () => readFileSync(join(ROOT, 'supabase', 'migrations', WATCH_MIG), 'utf8').replace(/\r\n/g, '\n');
+/* hr_ops.alert_run is restated, and the slow jobs' two functions made, by 2841-slow-job-alarm.sql: read, mutated and re-applied with it. */
+const JOBS_MIG = '2841-slow-job-alarm.sql';
+const watchText = () => [WATCH_MIG, JOBS_MIG].map((f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 
 const STUBS = `
   create schema if not exists vault;
@@ -380,6 +384,33 @@ async function arms(db, src, group = null) {
 
   }
 
+  // ── THE SLOW JOBS (2841-slow-job-alarm.sql) ───────────────────────────────
+  if (want('JB')) {
+  await reset();
+  await db.exec(`delete from cron.job where jobname like 'hr-slow-%';
+    insert into cron.job (jobname, schedule, command) values ('hr-slow-hourly', '7 * * * *', ''), ('hr-slow-daily', '41 4 * * *', ''),
+      ('hr-slow-stopped', '7 * * * *', ''), ('hr-slow-well', '7 * * * *', ''), ('hr-slow-new', '7 * * * *', '')`);
+  const ran = (name, status, hoursAgo) => db.query(`insert into cron.job_run_details (jobid, status, return_message, start_time)
+    select jobid, $2, 'boom', now() - make_interval(mins => $3) from cron.job where jobname = $1`, [name, status, Math.round(hoursAgo * 60)]);
+  const jobs = () => one('select hr_ops.alert_jobs() r');
+  const told = async () => (await q(`select ref from public.maintenance_alerts where ref like 'watch:job:hr-slow-%' and acked_at is null order by ref`)).map((r) => r.ref.split(':')[2].slice(8)).join(',');
+  await ran('hr-slow-hourly', 'failed', 2.1); await ran('hr-slow-hourly', 'failed', 1.1);
+  await ran('hr-slow-daily', 'succeeded', 25); await ran('hr-slow-stopped', 'succeeded', 4);
+  await ran('hr-slow-well', 'failed', 2); await ran('hr-slow-well', 'failed', 1.5); await ran('hr-slow-well', 'succeeded', 0.5);
+  await jobs(); const two = await told();
+  await ran('hr-slow-hourly', 'failed', 0.1); await ran('hr-slow-daily', 'failed', 0.1);
+  await jobs(); const third = await told();
+  await age('job:hr-slow-stopped', 3600); await jobs(); const again = await told();
+  await db.query(`delete from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'hr-slow-stopped')`);
+  await jobs(); const pruned = await told();
+  await ran('hr-slow-hourly', 'succeeded', 0); await db.exec(`update cron.job set active = false where jobname = 'hr-slow-stopped'`);
+  await jobs(); const well = await told();
+  await db.exec(`delete from cron.job where jobname like 'hr-slow-%'`);
+  arm('JB-SLOW', two === '' && third === 'daily,hourly' && again === 'daily,hourly,stopped' && pruned === again && well === 'daily',
+    'a slow job that fails or stops files once, and clears when it runs again or is switched off',
+    `two failures [${two}], a third and a daily one [${third}], stopped read twice [${again}], its history pruned [${pruned}], after a success [${well}]`);
+  }
+
   // ── THE SLOT ───────────────────────────────────────────────────────────
   if (want('SL')) {
   await reset(); await healthyTick();
@@ -514,6 +545,12 @@ const MUTANTS = [
   { id: 'poll_drift', arm: 'WT-LAG-ONE', why: 'the watch\'s poll is its own number, not hunt-lag\'s', edits: [['  c_poll       constant numeric := 16;', '  c_poll       constant numeric := 30;']] },
   { id: 'freeze_blind', arm: 'WT-FREEZE', why: 'freezing viewers are not read', edits: [['  v_on := v_freezing >= 2 and v_freezing >= 0.3 * v_watched;', '  v_on := false;']] },
   { id: 'cron_recovered_fires', arm: 'WT-CRON', why: 'a job that recovered still pages', edits: [["       where x.fails >= 3 and x.latest = 'failed'", '       where x.fails >= 3']] },
+  { id: 'slow_failures_unread', arm: 'JB-SLOW', why: 'an hourly job can fail for ever', edits: [['    v_failing := coalesce(r.bad3 >= 3 or (v_rare and r.bad1), false);', '    v_failing := false;']] },
+  { id: 'slow_daily_waits', arm: 'JB-SLOW', why: 'a daily job must fail three days running', edits: [['r.bad3 >= 3 or (v_rare and r.bad1)', 'r.bad3 >= 3']] },
+  { id: 'slow_recovered_fires', arm: 'JB-SLOW', why: 'a job that recovered still pages', edits: [['r.bad3 >= 3 or', 'r.bad3 >= 2 or']] },
+  { id: 'slow_stop_unread', arm: 'JB-SLOW', why: 'a job that stopped is not told', edits: [['    if v_failing or v_late then v_n', '    v_late := false;\n    if v_failing or v_late then v_n']] },
+  { id: 'slow_pruned_clears', arm: 'JB-SLOW', why: 'pruning the history reads as a recovery', edits: [['    continue when r.seen = 0;\n', '']] },
+  { id: 'slow_off_stays', arm: 'JB-SLOW', why: 'a job switched off stays on the alarm', edits: [["w.code like 'job:%' and not", "false and not"]] },
   { id: 'conn_unclamped', arm: 'WT-CONN', why: 'the seam can raise the fuse: an off switch', edits: [['  c_conn       constant numeric := least(0.85, greatest(0.000000001, coalesce(p_conn_crit, 0.85)));', '  c_conn       constant numeric := greatest(0.000000001, coalesce(p_conn_crit, 0.85));']] },
   { id: 'conn_blind', arm: 'WT-CONN', why: 'a full pool is not read', edits: [['  v_on := v_max > 0 and v_conns::numeric / v_max::numeric > c_conn;', '  v_on := false;']] },
   { id: 'idle_alarms_again', arm: 'SL-IDLE', why: 'the false alarm is back: no slot with nobody online', edits: [['    if coalesce(p_present, true) then\n', '    if true then\n']] },

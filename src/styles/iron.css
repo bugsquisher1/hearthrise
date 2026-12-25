@@ -748,8 +748,8 @@
 :root[data-ui="iron"] .hw-menu .hw-amt-n { flex: 1; min-width: 5em; height: calc(15 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); text-align: center; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-value); background: none;
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
 :root[data-ui="iron"] .hw-menu .hw-amt-n:focus { outline: 0; border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); }
-:root[data-ui="iron"] .hw-menu .hw-amt-n::-webkit-inner-spin-button { -webkit-appearance: none; }
-:root[data-ui="iron"] .hw-menu .hw-amt-n { appearance: textfield; }
+:root[data-ui="iron"] input::-webkit-inner-spin-button { appearance: none; }
+:root[data-ui="iron"] input[type="number"] { appearance: textfield; }
 :root[data-ui="iron"] .hw-menu .hw-amt-go { margin: 0 calc(5 * var(--m-ap)) calc(3 * var(--m-ap)); }
 
 /* A LINE THAT TAKES NO PRESS (what a menu's pick did; a key whose window opens later: src/shell/key-locked.js): the plate, named in bronze */

@@ -1340,7 +1340,7 @@ const MUTANTS = [
   /* QA audit 2026-11-18 N2: the Hearth Chest's own line in the Town menu */
   ['TW-2 N2: the Hearth Chest has no Town menu line', 'src/data/shell-windows.js', ", menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })])", ''],
   ['TW-2 N2: the Hearth Chest line opens the Tower on its Climb', 'src/shell/launcher-menu.js', 'if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id);', 'ctx.wm.open(id);'],
-  ['TW-2 N2: the menu draws no line of a row\'s tabs', 'src/shell/launcher.js', " + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')", ''],
+  ['TW-2 N2: the menu draws no line of a row\'s tabs', 'src/shell/launcher.js', " + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m, marks)).join('')", ''],
   ['TW-2 QA: an opening reads nothing', 'src/shell/windows/tower.js', "if (!hunting && typeof cs.load === 'function') cs.load();", ''],
   ['TW-2 QA: the Story stays over a tab', 'src/shell/windows/tower.js', "sc.msg = ''; sc.story = false; sc.scrolled = false;", "sc.msg = ''; sc.scrolled = false;"],
   ['TW-4 QA: the chest\'s chance is a bare number', 'src/shell/windows/tower-chest.js', ": t('tower.weapon_chance', { pct }));", ': pct);'],

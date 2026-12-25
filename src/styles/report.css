@@ -284,6 +284,10 @@
 :root[data-ui="iron"] .rr-verdict:is([data-mark="soon"], [data-mark="none"]) > i { display: none; }
 :root[data-ui="iron"] .rr-worn > .ik-sock.is-coming > * { opacity: .6; }   /* on its way: put on in a hunt, on the hero at the next save */
 :root[data-ui="iron"] .rr-verdict b { font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
+:root[data-ui="iron"] .rr-verdict.is-long b { letter-spacing: 0; }
+:root[data-ui="iron"] .rr-verdict.is-bare > :is(i, b), :root[data-ui="iron"] .rr-verdict.is-long > i { display: none; }   /* a Trade-off is the press alone (owner 2026-12-25) */
+:root[data-ui="iron"] .rr-verdict > button { flex: none; margin-left: auto; padding: 0; min-height: 0; font-size: var(--t-micro); line-height: 1.15; }
+:root[data-ui="iron"] .rr-verdict.is-bare > button { margin-left: 0; }
 :root[data-ui="iron"] .rr-facts .is-gain, :root[data-ui="iron"] .rr-facts .is-gain > b { color: var(--k-gain); }
 :root[data-ui="iron"] .rr-facts .is-loss, :root[data-ui="iron"] .rr-facts .is-loss > b { color: var(--k-loss); }
 :root[data-ui="iron"] .rr-more { font: 700 var(--t-micro)/1.25 var(--f-ui); color: var(--k-head); cursor: help; }

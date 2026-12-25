@@ -16,6 +16,7 @@
 // PURE ESM DATA.
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS } from './settings.js';
+import { AMBIENT_VOLUME } from './sounds.js';
 import { discordLinked, discordShown } from './social-settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
@@ -27,7 +28,7 @@ const LIVE = new Map(SETTINGS.map((r) => [r.id, r]));
 /* the words of a live row, where its id does not say them */
 const WORDS = Object.freeze({
   'ui.language': 'lang', 'ui.style': 'style', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
-  'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
+  'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'sound.ambient': 'amb', 'sound.music': 'vmus', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
   'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
   'panel.alerts': 'hud_alerts', 'panel.online': 'hud_online', 'panel.chat-peek': 'hud_chat', 'panel.events': 'hud_events', 'panel.hunt-topbar': 'hud_bar',
   'panel.party': 'hud_party', 'panel.analyzer': 'hud_an', 'panel.tally': 'hud_tally', 'panel.boss-bar': 'hud_boss', 'panel.action-bar': 'hud_act',
@@ -58,7 +59,7 @@ const NEW_ROWS = [
   flip('fx.flash', 'flash', FLASH),
   pick('fx.markColor', 'mark', MARK_COLOR),
   pick('motion.reduced', 'motion', MOTION),
-  slide('sound.fight', 'vfight', SFX_FIGHT), slide('sound.loot', 'vloot', SFX_LOOT), slide('sound.ui', 'vui', SFX_UI), flip('sound.back', 'bg', SOUND_BACK),
+  slide('sound.fight', 'vfight', SFX_FIGHT), slide('sound.loot', 'vloot', SFX_LOOT), slide('sound.ui', 'vui', SFX_UI), slide('sound.place', 'vamb', AMBIENT_VOLUME), flip('sound.back', 'bg', SOUND_BACK),
   flip('chat.times', 'stamp', CHAT_TIMES), pick('chat.size', 'csize', CHAT_SIZE), flip('chat.filter', 'filter', CHAT_FILTER),
   pick('buy.confirm', 'conf', CONFIRM_OVER),
   ...ALERT_PICKS.map((p) => flip('alert.' + p.id, 'a' + p.id, p)),
@@ -110,7 +111,7 @@ export const PAGES = Object.freeze([
   page('combat',
     sec('presets', 'hero', ['text.from', 'loot.ground', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
   page('effects', sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
-  page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.back'])),
+  page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.ambient', 'sound.place', 'sound.music', 'sound.back'])),
   page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
   page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
   page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy'),

@@ -31,6 +31,7 @@ import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.j
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
+import { actPair } from '../../pair-view.js';
 import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
 import { askAll, carryNow } from './carry.js';
 import { move, undoLast } from './moves.js';
@@ -184,6 +185,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
   if (type === 'dragover') return overDrag(ctx, root, sc, ev);
   if (type === 'dragend') { endDrag(root, sc); repaint(); return false; }
   if (type === 'drop') { if (!sc.drag) return false; const d = dropAt(ctx, root, sc, ev); if (d) move(ctx, sc, d.xs, d.place, repaint); else repaint(); return true; }
+  if (!sc.drag && actPair(ctx, action, ev, el)) return false;   // both items side by side
   if (type === 'mouseover' || type === 'mouseout') {
     if (action !== 'ah-cell' || sc.drag) return false;
     const x = type === 'mouseover' ? resolve(ctx, el.getAttribute('data-key')) : null;

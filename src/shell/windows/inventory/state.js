@@ -61,7 +61,7 @@ export function scratchOf(cs) {
       sellPiece: null, givePiece: null, breakPiece: null,
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
       carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null,
-      /* Upgrade Bag's question beside Storage (store-row.js) */
+      /* Upgrade Bag's question (store-row.js) */
       bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null, ask: null },
       /* what Item Details is open on: no question, so it stands as long as the Inventory does (review H113: a Rare shut itself after 30 seconds). In the new
          interface a slot's list goes the same way: it lay over the bag of the next visit (review 2026-12-23 H175) */

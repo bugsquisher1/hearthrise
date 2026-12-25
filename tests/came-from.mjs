@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/came-from.mjs — WHERE NEW PLAYERS COME FROM AND WHO COMES BACK (src/platform/came-from.js, supabase/migrations/2880-newcomer-counts.sql).
+//
+//   node tests/came-from.mjs              the guard: the word, the sign-up, then the counts on the replayed chain
+//   node tests/came-from.mjs --mutate     every planted fault must turn its rule red
+//
+//   CF-WORD    the site a visitor came from is one word of the list; no address, search or unknown word gets through; ?noanalytics=1 says nothing
+//   CF-LINK    the front page's Play link carries the word, and a visitor who typed the address gets the plain link
+//   CF-SIGNUP  a sign-up sends the word beside the language, and nothing at all when there is neither
+//   CF-LIST    the server's list is the page's
+//   CF-KEEPS   nothing is kept on the device: the module names no storage and no cookie
+//   CF-DAYS    a player's return on day 1 and day 7 is counted, a hunt with the page closed is not, a day not over yet is in no share
+//   CF-FOLD    at 31 days the account's row is gone and the week's total holds it once; the report reads the same before and after
+//   CF-GONE    a deleted account takes its row with it; no client role reads a table or runs a function
+//
+// ci-step: db-replay-4 | Where new players come from and who comes back - one word from a list, nothing on the device, counts only after 31 days
+// ci-run: node tests/came-from.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/came-from.mjs --mutate
+// mutant-anchors: src/platform/came-from.js supabase/migrations/2880-newcomer-counts.sql
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { bootReplay, ROOT } from './schema-replay.mjs';
+import { createAuth } from '../src/net/auth.js';
+import { setLang } from '../src/data/lang.js';
+
+const MIG = '2880-newcomer-counts.sql', read = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+const PAGE = read('src/platform/came-from.js'), SQL = read('supabase/migrations/' + MIG);
+const js = JSON.stringify, load = (src) => import('data:text/javascript,' + encodeURIComponent(src));
+
+async function pageArms(src) {
+  const bad = [], want = (id, why, got, exp) => { if (js(got) !== js(exp)) bad.push(id + ' ' + why + ': ' + js(got)); };
+  const m = await load(src), at = (search, hostname = 'hearthrise.net') => ({ search, hostname });
+  for (const [ref, word] of [['https://www.reddit.com/r/incremental_games/comments/abc', 'reddit'], ['https://store.steampowered.com/app/1', 'steam'], ['https://someone.itch.io/hearthrise', 'itch'],
+    ['https://www.google.com.br/', 'search'], ['https://t.co/xyz', 'x'], ['https://a-blog.example/post?user=bob', 'other'], ['https://notreddit.com/', 'other'], ['https://hearthrise.net/', null], ['', null], ['nonsense', null]]) {
+    want('CF-WORD', 'from ' + ref, m.cameFrom(at(''), ref), word);
+  }
+  want('CF-WORD', 'a link that says so beats the site', m.cameFrom(at('?from=reddit'), 'https://discord.com/'), 'reddit');
+  want('CF-WORD', 'an unknown word', m.cameFrom(at('?utm_source=bob@example.org'), ''), 'other');
+  want('CF-WORD', 'a built-in name is no word', m.cameFrom(at('?from=constructor'), ''), 'other');
+  want('CF-WORD', 'a friend\'s link', m.cameFrom(at('?friend=abcdefghij'), 'https://discord.com/'), 'friend');
+  want('CF-WORD', 'a visit with analytics off', m.cameFrom(at('?noanalytics=1&from=reddit'), 'https://discord.com/'), null);
+  const link = (search, referrer) => { let href = 'play.html'; m.markPlayLink({ referrer, querySelector: () => ({ setAttribute: (_, v) => { href = v; } }) }, at(search)); return href; };
+  want('CF-LINK', 'from Discord', link('', 'https://discord.com/'), 'play.html?from=discord');
+  want('CF-LINK', 'typed in', link('', ''), 'play.html');
+  const front = read('index.html');
+  want('CF-LINK', 'the front page runs it', [/class="notice-page front-page"/.test(front), /<a class="notice-play" href="play\.html"/.test(front), /type="module" src="src\/platform\/front-from\.js/.test(front)], [true, true, true]);
+  want('CF-KEEPS', 'storage', /Storage|cookie|indexedDB/.test(src), false);
+  const server = [...SQL.slice(SQL.indexOf('create or replace function public.hr_came_from')).match(/in \(([^)]*)\)/)[1].matchAll(/'(\w+)'/g)].map((x) => x[1]);
+  want('CF-LIST', 'the server\'s words', [...server, 'other'].sort(), Object.keys(m.CAME_FROM).sort());
+  return bad;
+}
+
+async function signUpArms() {
+  const bad = [], store = () => ({ get: () => null, set: () => true, remove() {}, keys: () => [] });
+  const send = async (lang, search, referrer) => {
+    let sent;
+    setLang(lang);
+    const doc = { referrer, visibilityState: 'visible', addEventListener() {}, defaultView: { location: { search, hostname: 'hearthrise.net' }, addEventListener() {} } };
+    const auth = { signUp: async (a) => { sent = a.options.data; return { data: {}, error: null }; }, getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) };
+    await createAuth({ client: { auth }, device: store(), tab: store(), redirectTo: 'https://x/', doc }).signUp('a@b.co', 'abcdefghij', 'abcdefghij');
+    return sent;
+  };
+  try {
+    for (const [args, exp] of [[['en', '?from=itch', ''], { came_from: 'itch' }], [['pt-BR', '?from=discord', ''], { language: 'pt-BR', came_from: 'discord' }],
+      [['en', '?friend=abcdefghij', ''], { came_from: 'friend' }], [['en', '?from=bob@example.org', ''], {}], [['en', '?from=itch&noanalytics=1', ''], {}], [['en', '', ''], {}]]) {
+      const got = await send(...args);
+      if (js(got) !== js(exp)) bad.push('CF-SIGNUP ' + js(args) + ': ' + js(got));
+    }
+  } finally { setLang('en'); }
+  return bad;
+}
+
+async function dbArms(edits) {
+  const bad = [], want = (id, why, got, exp) => { if (js(got) !== js(exp)) bad.push(id + ' ' + why + ': ' + js(got)); };
+  const { db } = await bootReplay(edits ? { patches: new Map([[MIG, edits]]), upTo: MIG } : {});
+  const id = (n) => '00000000-0000-4000-8000-00000000cf0' + n, count = () => db.query('select public.hr_newcomers_count()');
+  const report = async () => (await db.query(`select came_from, joined::int, made_hero::int, day_1::int, day_1_of::int, day_7::int, day_7_of::int, day_30::int, day_30_of::int, after_week::int from public.hr_newcomers()
+    where came_from in ('reddit', 'other', 'direct') order by came_from`)).rows.map((r) => Object.values(r).join(' '));
+  /* everyone's sign-up is moved to `hours` ago; the clock itself stays */
+  const age = (n, hours) => db.query("update public.profiles set created_at = now() - make_interval(hours => $2) where id = $1", [id(n), hours]);
+  const seen = (n, open) => db.query('insert into public.character_presence (user_id, slot, seen_at, viewed_at) values ($1, 0, now(), case when $2 then now() end) on conflict (user_id, slot) do update set viewed_at = excluded.viewed_at', [id(n), open]);
+  try {
+    await db.exec('alter table auth.users add column if not exists raw_user_meta_data jsonb, add column if not exists email_confirmed_at timestamptz');   // the auth server's own, which the replay's stand-in lacks
+    for (const [n, word] of [[1, 'reddit'], [2, 'reddit'], [3, 'junk'], [4, null]]) {
+      await db.query('insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3::text::jsonb)', [id(n), 'cf' + n + '@example.org', js(word ? { came_from: word } : {})]);
+    }
+    await count();
+    for (const n of [1, 2, 3, 4]) await age(n, 30);
+    await seen(1, true); await seen(2, false); await seen(3, true);
+    await count();
+    want('CF-DAYS', 'day 1 is not over, so it is in no share', await report(), ['direct 1 0 0 0 0 0 0 0 0', 'other 1 0 0 0 0 0 0 0 0', 'reddit 2 0 0 0 0 0 0 0 0']);
+    for (const n of [1, 2, 3, 4]) await age(n, 7 * 24 + 5);
+    await seen(1, true); await seen(3, false);
+    await count();
+    for (const n of [1, 2, 3, 4]) await age(n, 9 * 24);
+    await seen(1, false);
+    await count();
+    const nine = ['direct 1 0 0 1 0 1 0 0 0', 'other 1 0 1 1 0 1 0 0 0', 'reddit 2 0 1 2 1 2 0 0 1'];
+    want('CF-DAYS', 'after nine days', await report(), nine);
+    const rows = async () => Number((await db.query('select count(*) as n from public.account_return_days where user_id = any($1)', [[1, 2, 3, 4].map(id)])).rows[0].n);
+    await db.query('delete from auth.users where id = $1', [id(4)]);
+    want('CF-GONE', 'a deleted account\'s row', await rows(), 3);
+    for (const n of [1, 2, 3]) await age(n, 31 * 24 + 1);
+    await count(); await count();
+    want('CF-FOLD', 'the rows left', await rows(), 0);
+    want('CF-FOLD', 'the totals, once', await report(), ['other 1 0 1 1 0 1 0 1 0', 'reddit 2 0 1 2 1 2 0 2 1']);
+    const reach = (await db.query(`select r.role || ' ' || o.what as x from (values ('anon'), ('authenticated'), ('service_role')) r(role), (values ('account_return_days'), ('hr_newcomer_weeks')) o(what)
+      where has_table_privilege(r.role, 'public.' || o.what, 'select') union all select r.role || ' ' || f.what from (values ('anon'), ('authenticated'), ('service_role')) r(role), (values ('hr_newcomers()'), ('hr_newcomers_count()')) f(what)
+      where has_function_privilege(r.role, 'public.' || f.what, 'execute')`)).rows.map((r) => r.x);
+    want('CF-GONE', 'who can reach it', reach, []);
+  } finally { await db.close().catch(() => {}); }
+  return bad;
+}
+
+const MUTANTS = [
+  ['CF-WORD', 'any site named like it counts', PAGE, "host === s || host.endsWith('.' + s)", 'host.endsWith(s)'],
+  ['CF-WORD', 'a word off the list goes through', PAGE, "return listed(said) || 'other';", 'return said;'],
+  ['CF-WORD', 'the switch for no analytics is not read', PAGE, "if (q.get('noanalytics') === '1') return null;", ''],
+  ['CF-LINK', 'the Play link drops the word', PAGE, "'play.html?from=' + word", "'play.html'"],
+  ['CF-LIST', 'a place the server has not heard of', PAGE, '  friend: [],', '  friend: [], mastodon: [],'],
+  ['CF-DAYS', 'a day not over yet counts against the share', SQL, "count(*) filter (where l.age >= interval '2 days') as day_1_of", 'count(*) as day_1_of'],
+  ['CF-FOLD', 'the week starts over at each fold', SQL, "p.created_at <= now() - interval '31 days'", "p.created_at <= now() - interval '40 days'"],
+];
+
+async function main() {
+  if (!process.argv.includes('--mutate')) {
+    const bad = [...await pageArms(PAGE), ...await signUpArms(), ...await dbArms()];
+    for (const b of bad) console.log('  ✗ ' + b);
+    console.log(bad.length ? 'came-from: RED (' + bad.length + ')' : 'came-from: green (the word, the link, the sign-up, the counts)');
+    process.exit(bad.length ? 1 : 0);
+  }
+  let survived = 0;
+  for (const [arm, why, src, a, b] of MUTANTS) {
+    if (src.split(a).length !== 2) { console.error('came-from: HARNESS, anchor not found once: ' + a); process.exit(2); }
+    let bad;
+    try { bad = src === PAGE ? await pageArms(process.env.HR_MUTANT_CONTROL ? src : src.replace(a, b)) : await dbArms(process.env.HR_MUTANT_CONTROL ? null : [[a, b]]); } catch (e) {
+      if (!/VERIFY\(/.test(String(e.message))) { console.error('came-from: HARNESS, ' + why + ': ' + e.message); process.exit(2); }
+      bad = [arm + ' refused by the file\'s own self-check'];
+    }
+    const caught = bad.some((x) => x.startsWith(arm));
+    if (!caught) survived++;
+    console.log((caught ? '  ✓ ' : '  ✗ SURVIVED ') + why + ' (' + arm + ')');
+  }
+  console.log('came-from --mutate: ' + (MUTANTS.length - survived) + '/' + MUTANTS.length + ' caught');
+  process.exit(survived ? 1 : 0);
+}
+await main();

@@ -7176,6 +7176,13 @@ jobs:
         run: |
           node tests/account-privacy.mjs
           node tools/mutant-gate.mjs node tests/account-privacy.mjs --mutate
+      # tests/came-from.mjs
+      - name: Where new players come from and who comes back - one word from a list, nothing on the device, counts only after 31 days
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/came-from.mjs
+          node tools/mutant-gate.mjs node tests/came-from.mjs --mutate
       # tests/charge-sheaf-db.mjs
       - name: Store charge sheaf - the server proves the carry and bills the buys, closed and viewed (1097)
         if: ${{ !cancelled() }}

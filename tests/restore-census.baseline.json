@@ -586,6 +586,7 @@
    "hr-live-events-announce | * * * * * | select public.hr_live_events_announce()",
    "hr-market-expire | */5 * * * * | select public.hr_market_expire(200)",
    "hr-market-sales-prune | 45 3 * * * | select public.market_sales_prune()",
+   "hr-newcomers | 52 * * * * | select public.hr_newcomers_count()",
    "hr-ops-capacity | * * * * * | select hr_ops.capacity_sample()",
    "hr-party-reap | */10 * * * * | select public.hr_party_reap_stale(200)",
    "hr-player-reports-prune | 55 4 * * * | select public.hr_player_reports_prune()",
@@ -905,7 +906,8 @@
   "hr_bot_feed": "Moments already told in Discord (2241): copies, 30 days. A lost row costs a line in a channel.",
   "hr_bot_level": "The last Level told in Discord a hero (2241), written again when the feed is switched on.",
   "hr_discord_code": "A ten-minute one-time code (2242). A lost row is asked for again.",
-  "hr_discord_link": "Which Discord account a player linked (2240). Nothing earned is held here: linking again takes a minute and gives the same roles."
+  "hr_discord_link": "Which Discord account a player linked (2240). Nothing earned is held here: linking again takes a minute and gives the same roles.",
+  "account_return_days": "Which of an account's first 31 days it opened the game, kept only to count returns (2880-newcomer-counts.sql). Losing it costs one month of our own return counts and costs a player nothing."
  },
  "tables": {
   "account_bank": {
@@ -989,6 +991,12 @@
    "class": "operational",
    "wiped_at_cutover": true,
    "note": "2027-01-19-play-cap.sql, ships EMPTY. The network each account last showed on its own PostgREST call (a 32-byte salted SHA-256 of the IPv4 address / IPv6 /64, never the address), written by hr_play_net_note only when it changes and read by the per-network play cap for a start that is not the account's own call. An empty table counts such starts per account only until the account's next hr_load (the client calls it on every open and every minute per unviewed hero)."
+  },
+  "account_return_days": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER DATA, not value (2880-newcomer-counts.sql): which of an account's first 31 days it opened the game, one integer a new account, deleted once folded into hr_newcomer_weeks. Written only by the hourly hr_newcomers_count. A rebuild returns it EMPTY: the newest month's return counts are lost and no player loses anything.",
+   "replay": 0
   },
   "account_round_hours": {
    "class": "restore_only",
@@ -1394,7 +1402,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 352,
+   "replay": 353,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {
@@ -2549,6 +2557,12 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "MODERATION STATE - the fold keys of names a moderator took back (hr_mod_force_rename). One row per moderation. A rebuild returns it EMPTY, after which every moderated name (and its spacing/leet variants) becomes claimable again by anyone. Written only by hr_mod_force_rename; no client grant. Not gold, but a player-scoped row whose loss re-publishes abuse, so it is restored like player value."
+  },
+  "hr_newcomer_weeks": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Weekly totals by where new players came from, naming nobody (2880-newcomer-counts.sql). Written only by hr_newcomers_count. The per-account days behind it are deleted, so a rebuild returns it EMPTY and the history cannot be worked out again. No player value.",
+   "replay": 0
   },
   "hr_outfit_dyes": {
    "class": "seeded",

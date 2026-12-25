@@ -42,6 +42,8 @@ Jeśli mieszkasz w Europejskim Obszarze Gospodarczym, jesteśmy administratorem 
 
 **Próby założenia konta.** Gdy ktoś zakłada konto, serwer zapisuje tę próbę, aby powstrzymać masowe rejestracje: czas, czy się udała, kod zaproszenia, jeśli został użyty, część adresu e-mail po znaku @ oraz taki sam solony skrót adresu sieciowego, nigdy sam adres. Te wpisy są usuwane po 90 dniach.
 
+**Skąd do nas trafiasz i czy wracasz.** Gdy zakładasz konto, przeglądarka przekazuje serwerowi, jaki rodzaj strony Cię tu skierował: jedno słowo z krótkiej listy (na przykład Reddit, Discord lub Steam) albo nic, jeśli tego nie wie. Przeglądarka nie wysyła adresu strony, z której przychodzisz, ani tego, czego szukasz, i nic z tego nie zostaje na Twoim urządzeniu. Słowo zostaje przy Twoim koncie. Przez pierwsze 31 dni serwer zapisuje też, w które z tych dni gra była otwarta. Potem dodaje Cię do tygodniowej sumy i usuwa ten zapis. Sumy nikogo nie wskazują. To zostaje tylko u nas: nie dostaje tego żadna zewnętrzna usługa. Aby pominąć to słowo, przed założeniem konta dodaj ?noanalytics=1 do adresu gry.
+
 **Zgłoszenia problemów.** Gdy klikniesz „Zgłoś problem”, otrzymujemy to, co napiszesz, wersję gry, to, czego potrzebujemy, aby znaleźć problem (urządzenie i rozmiar ekranu, otwarte okna, numer i imię postaci, jej polowanie i stan gry), ostatnie błędy oraz, jeśli zostawisz zaznaczone „Dołącz obrazek widoku gry”, obraz widoku gry. Zgłoszenie jest zapisywane w naszej bazie danych i publikowane na kanale naszego serwera Discord, który czyta nasz zespół. Obraz trafia razem z nim na Discord i nie jest zapisywany w naszej bazie danych.
 **Błędy i zawieszenia (Sentry).** Gdy gra napotka błąd albo strona zawiesi się na kilka sekund, nasza usługa do śledzenia błędów, Sentry, otrzymuje treść błędu, miejsce w kodzie, w którym wystąpił, wersję gry, rodzaj przeglądarki i urządzenia oraz identyfikator konta. Nie otrzymuje twojego adresu e-mail. Adres strony jest wysyłany bez niczego, co stoi po „?” lub „#”. Przy zawieszeniu otrzymuje też informację, co gra robiła, na przykład identyfikator otwartego polowania.
 
@@ -108,6 +110,7 @@ Nasi dostawcy mogą przetwarzać dane w Stanach Zjednoczonych i innych krajach. 
 * **Zgłoszenia błędów i zdarzenia analityczne:** przechowywane przez Sentry i PostHog według limitów, które u nich ustawiliśmy.
 * **Twój adres sieciowy w zaszyfrowanej postaci:** tak długo, jak istnieje konto.
 * **Próby założenia konta:** 90 dni.
+* **Słowo o tym, skąd do nas trafiasz:** tak długo, jak istnieje Twoje konto. **Dni, w które gra była otwarta:** Twoje pierwsze 31 dni. Tygodniowe sumy, które nikogo nie wskazują, zostają.
 * **Zapisy zachowane po usunięciu konta:** zobacz sekcję 9. Nie zawierają imienia, adresu e-mail ani identyfikatora konta.
 * **Wiadomości e-mail, które do nas wysyłasz:** tak długo, jak trzeba, aby ci odpowiedzieć.
 

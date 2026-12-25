@@ -190,13 +190,16 @@ const copyFor = (error, says, other) => { const key = authErrorCopy(error); retu
  * @param {object} [o.lock]      supabase-js's lock (src/net/auth-lock.js), told of a forced refresh
  */
 /* THE EMAILS SPEAK THE PLAYER'S LANGUAGE: the auth server's letters (confirm, reset) read the account's user_metadata.language
-   (tools/lang/mail.mjs). Only a language that is not English is written, so an English account's metadata stays as it was. */
+   (tools/lang/mail.mjs), written only when it is not English. came_from is the address's word. */
 const mailWord = () => (pageLang() === 'en' ? null : pageLang());
+/* The front page's word for the site that sent the player (src/platform/came-from.js), or a friend's link: letters only, else nothing. */
+const sentBy = (at) => (/noanalytics=1/.test(at) ? null : (/[?&]from=([a-z]{1,8})(?:&|$)/.exec(at) || /[?&](friend)=/.exec(at) || [])[1]);
 
 export function createAuth(o) {
   const cfg = o.config || SESSION_CONFIG;
   const auth = o.client.auth;
   const now = o.now || (() => Date.now());
+  const from = sentBy(o.doc && o.doc.defaultView && o.doc.defaultView.location.search);   // read now: a friend's code leaves the address later
   let session = null;
   let renewing = null;
   const forcedRefresh = (fn) => (o.lock ? o.lock.refreshing(fn) : fn());
@@ -352,7 +355,7 @@ export function createAuth(o) {
       if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
       if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
-        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, ...(mailWord() && { data: { language: mailWord() } }) } });
+        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, data: { ...(mailWord() && { language: mailWord() }), ...(from && { came_from: from }) } } });
         /* A session in the answer means the auth server confirms no email: the player is signed in, so no "check your email"
            (playtest 2026-12-01). No session: the link is on its way. */
         if (!error && data && data.session) {

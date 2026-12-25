@@ -237,7 +237,9 @@ declare
     /* the Game Master's lock, its open sign-ins and its notices (2070-gm-lock.sql, 2071-gm-notices.sql): the owner's, never progress */
     'hr_gm_lock', 'hr_gm_unlocks', 'hr_gm_notices', 'hr_gm_notice_posts',
     /* the Claude API's call log (2180-claude-spend.sql) and the bug report summaries (2181-bug-digest.sql): the team's, as bug_reports is */
-    'hr_ai_calls', 'hr_bug_digests', 'hr_bug_groups', 'hr_bug_sorted'];
+    'hr_ai_calls', 'hr_bug_digests', 'hr_bug_groups', 'hr_bug_sorted',
+    /* a new account's first 31 days and the weekly counts (2880-newcomer-counts.sql): the account's visits, never progress */
+    'account_return_days', 'hr_newcomer_weeks'];
   c_market constant text[] := array['market_listings', 'market_sales', 'market_item_daily'];
   c_no_player constant text[] := array[
     /* where each account id lives (1322-account-privacy.sql): table and column names, no person */

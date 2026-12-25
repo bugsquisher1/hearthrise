@@ -7,17 +7,14 @@
 // WHO HOLDS THE FRAME is the browser's word: location.ancestorOrigins names every page above this one, and where a browser has no
 // such list, document.referrer names the nearest. NO WORD MEANS PLAY: a hidden referrer, a sandbox's "null", the itch.io app's own
 // scheme and a browser that says nothing all start the game. Only a web address that is plainly another site's does not.
-// It imports nothing, so a page in no frame loads the files it always did, and asks only on the hosts players use, so a local copy or a test page in a frame always plays.
+// boot.js imports it on need, so a page in no frame loads the files it always did. It asks only on the hosts players use, so a local copy or a test page in a frame always plays.
 // ═════════════════════════════════════════════════════════════════
+
+import { OTHER_SITE_TEXT as WORDS } from '../data/text/pages/other-site.js';
 
 /** Sites that may hold the game in a frame, each with its subdomains: itch.io's pages, and the hosts it serves an uploaded page from. */
 export const FRAME_SITES = Object.freeze(['itch.io', 'itch.zone', 'hwcdn.net']);
 const HOME = 'https://hearthrise.net/play.html';
-const WORDS = Object.freeze({
-  en: Object.freeze({ head: 'Play on hearthrise.net', lead: 'Hearthrise can\'t be played inside this site.', go: 'Open Hearthrise' }),
-  pt: Object.freeze({ head: 'Jogue em hearthrise.net', lead: 'Hearthrise não pode ser jogado dentro deste site.', go: 'Abrir Hearthrise' }),
-  pl: Object.freeze({ head: 'Graj na hearthrise.net', lead: 'W Hearthrise nie można grać wewnątrz tej strony.', go: 'Otwórz Hearthrise' }),
-});
 
 /** The pages above this one as far as the browser says, as origins or addresses. */
 function above(win) {

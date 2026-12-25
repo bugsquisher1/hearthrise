@@ -50,6 +50,8 @@
 
 **Nowe ikony przedmiotów.** Setki broni, części pancerza oraz przedmiotów Rzadkich i Unikatowych mają nowe ikony, więc rozpoznasz każdy z nich bez najeżdżania kursorem.
 
+**Spokojniejsze efekty walki.** W Ustawieniach, w sekcji Efekty, są nowe opcje: Efekty walki (Pełne, Ograniczone lub Minimalne), Efekty drużyny, Efekty podstawowych ataków i Cząsteczki. Żadna opcja nie ukrywa znaku zagrożenia.
+
 **Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
 
 **Mniejsze poprawki.**

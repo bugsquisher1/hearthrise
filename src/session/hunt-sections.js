@@ -53,10 +53,16 @@ function section(cs, key) {
    12 (76 units) lost its newest spawns' kinds: the scene drew them nowhere ("no sprite for unit N (null)", Andy #65). */
 const POSE_UNITS_MAX = Math.max(...Object.values(HUNT_GROUNDS).map((g) => 2 * g.pockets.reduce((n, p) => n + Math.max(p.spawns.length, ...g.densityMax), 0) + g.start.length));
 
-/* The pose's units as unit id -> { kind, side, boss, name, hp, hpMax, alive }: the log's names, the scene's bars. */
+/* The pose's units as unit id -> { kind, side, boss, name, hp, hpMax, alive }: the log's names, the scene's bars. Read once a pose, never written
+   after: a frame asks for the hunt a dozen times, and an envelope REPLACES the pose, so its map is made when the next one lands. */
+const poses = new WeakMap();
 function unitsOf(pose) {
+  if (!isObj(pose)) return new Map();
+  const kept = poses.get(pose);
+  if (kept) return kept;
   const out = new Map();
-  for (const u of isObj(pose) ? list(pose.units, (x) => x, POSE_UNITS_MAX) : []) {
+  poses.set(pose, out);
+  for (const u of list(pose.units, (x) => x, POSE_UNITS_MAX)) {
     if (isObj(u) && int(u.u) !== null) out.set(u.u, { kind: str(u.kind), side: u.side === 'hero' ? 'hero' : 'monster', boss: bool(u.boss), name: u.side !== 'hero' && str(u.name) ? say(u.name) : str(u.name),
       hp: num(u.hp), hpMax: num(u.hp_max), alive: u.alive !== false });
   }

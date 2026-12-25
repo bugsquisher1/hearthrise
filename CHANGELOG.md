@@ -57,6 +57,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.
 
+**Calmer combat effects.** Settings has new choices under Effects: Combat Effects (Full, Reduced or Minimal), Party Effects, Basic Attack Effects and Particles. No setting can hide a danger mark.
+
 **The town holds still.** Opening or closing a window in town no longer moves the camera.
 
 **Smaller fixes.**

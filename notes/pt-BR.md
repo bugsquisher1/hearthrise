@@ -50,6 +50,8 @@
 
 **Novos ícones de itens.** Centenas de armas, armaduras, itens Raros e Exclusivos têm novos ícones, para você reconhecer cada um sem passar o mouse por cima.
 
+**Efeitos de combate mais calmos.** As Configurações têm novas opções em Efeitos: Efeitos de Combate (Completos, Reduzidos ou Mínimos), Efeitos do Grupo, Efeitos de Ataque Básico e Partículas. Nenhuma opção esconde uma marca de perigo.
+
 **A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.
 
 **Correções menores.**

@@ -11,7 +11,7 @@
 //   NS-2  the first hunt: a card is on screen under the hunt bar
 //   NS-3  the Cellar ends at Level 5: the end card's one gold press is Recruit your party and its words name the Sewer
 //   NS-4  Recruit N heroes: the same press seats every recruit in the first hero's party (the server's seats)
-//   NS-5  back in town: the card is Into the sewer, together and names the Sewer, before Sell junk
+//   NS-5  back in town: the end card leads to the Sewer, and once it is closed the coach card is Enter The Sewer as a Party, before Sell junk
 //   NS-6  Hunts: Recommended names the Sewer and the Sewer is the picked line (card, list and end card name one ground)
 //   NS-7  Enter: four heroes hunt the Sewer on the server, four presses from the end card
 //   NS-8  the browser closed: the four hunts keep running on the server
@@ -70,10 +70,16 @@ try {
   step('NS-4 one recruit press seats all four in one party', seated === 4 && /joined the party/.test(msg), seated + ' ' + msg);
   await p.shot('recruited');
 
+  /* the Heroes window closed, the end card stands over the town again and leads on itself; closed too, the coach card names the first Talent Point and the Rat King task, then the same step */
+  const leads = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')].filter((b) => b.offsetParent).map((b) => b.textContent).join());
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
   await page.waitForTimeout(2000);
-  const c5 = await card();
-  step('NS-5 back in town the card is Into the sewer, together', /Into the sewer, together/.test(c5) && /The Sewer/.test(c5), c5);
+  const onward = await leads();
+  for (let i = 0; i < 4 && await leads(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
+  await page.waitForTimeout(1500);
+  const cards = [await card()];
+  while (cards.length < 3 && /Talent Point|Rat King/.test(cards.at(-1))) { await page.click('button:has-text("Got It")'); await page.waitForTimeout(2000); cards.push(await card()); }
+  step('NS-5 back in town the next step is the Sewer as a party, on the end card and on the coach card', onward === 'Go to The Sewer' && /Enter The Sewer as a Party/.test(cards.at(-1)), onward + ' :: ' + cards.join(' >> '));
   await p.shot('town-party');
 
   await press('[data-hs-open="hunts"]');

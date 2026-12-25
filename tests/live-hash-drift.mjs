@@ -799,6 +799,8 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over four bodies (three md5-pinned before and after); its other functions are plain create or replace' },
   '2960-climb-gold-live.sql': { patches: ['hr_hunt_analyzer_of', 'hr_hunt_analyzer_basic'],
     why: 'a loop splices each body from its own row of anchored lines, md5 pinned before and after, so the reader sees `execute v_def` and no name' },
+  '2962-clan-boss-party-weight.sql': { patches: ['hr_clan_boss_credit', 'hr_clan_boss_tick', 'hr_clan_boss_view', 'hr_clan_boss_lay'],
+    why: 'the same loop as 2127, over four bodies (one splice each, md5 pinned before and after)' },
   '2961-signature-names.sql': { patches: ['hr_clan_boss_resolve'],
     why: 'one anchored line, held in constants and md5 pinned before and after, so the reader sees `execute replace(v_def, c_was, c_now)` and no name' },
   '2127-party-totals.sql': { patches: ['hr_hunt_analyzer_of', 'hr_hunt_view', 'hr_hunt_section_view'],

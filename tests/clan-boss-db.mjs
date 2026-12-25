@@ -8,7 +8,7 @@
 //   node tests/clan-boss-db.mjs            the guard
 //   node tests/clan-boss-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/2785-clan-boss.sql supabase/migrations/2961-signature-names.sql src/data/clan-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
+// mutant-anchors: supabase/migrations/2785-clan-boss.sql supabase/migrations/2961-signature-names.sql supabase/migrations/2962-clan-boss-party-weight.sql src/data/clan-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
 //
 //   CB-DATA    the server's rule, his attacks and the points of a fall are the data's, number for number
 //   CB-OFF     the switch as it ships: no section, every verb refuses clan_boss_closed, his room is refused at the other doors, nothing written; closed again
@@ -81,7 +81,7 @@ async function doorArm(boot) {
   const g = EVENT_GROUNDS[ROOM], c = CLAN_BOSS;
   const r = (await q(db, 'select * from public.hr_clan_boss_rule where id'))[0];
   const want = { switch_id: c.switch, hunt_id: ROOM, monster_id: c.monster, mode_id: c.mode, of_monster: c.of, min_level: c.minLevel, hours: c.hours, join_close_hours: c.joinCloseHours, hour_points: c.pointsPartyHour,
-    fall_points: c.fallPoints, hours_each: c.hoursEach, party_full: c.partyFull, weigh_minutes: c.weighMinutes, claim_falls: c.claimFalls, cap_hours: c.capHours, reward_hours: c.rewardHours, spoils_of: c.spoils.of, spoils_per: c.spoils.per, hero_first: c.spoils.heroFirst, hero_next: c.spoils.heroNext, claim_hours: c.spoils.claimHours,
+    fall_points: c.fallPoints, hours_each: c.hoursEach, party_full: c.partyFull, weigh_minutes: c.weighMinutes, party_weight: c.partyWeight, claim_falls: c.claimFalls, cap_hours: c.capHours, reward_hours: c.rewardHours, spoils_of: c.spoils.of, spoils_per: c.spoils.per, hero_first: c.spoils.heroFirst, hero_next: c.spoils.heroNext, claim_hours: c.spoils.claimHours,
     roll_max: c.rollMax, luck_each: c.luckEach, signature_one_in: c.signatureOneIn, ref_step: g.refStep, ref_level: g.refLevel, level_steps: g.levelSteps };
   for (const [k, v] of Object.entries(want)) if (!same(typeof v === 'number' ? Number(r[k]) : r[k], v)) bad.push('CB-DATA the rule\'s ' + k + ' is ' + r[k] + ', the data says ' + v);
   const mine = (await q(db, 'select attack_id, counter, risk, break_each from public.hr_clan_boss_attacks order by attack_id')).map((a) => [a.attack_id, a.counter, a.risk, a.break_each]);
@@ -205,6 +205,15 @@ async function fightArm(boot) {
   await tick(db);
   if (!(a1.weight > 1500 && a1.weight < 2200) || await num(db, 'select size from public.hr_clan_boss_fights') !== Math.floor((a3.weight + b3.weight) * c.hoursEach * c.pointsPartyHour / 1000 / c.partyFull) || !(a3.weight > 3500 && a3.weight <= 4000))
     bad.push('CB-WEIGHT a four half an hour in weighs ' + a1.weight + ', an hour in ' + a3.weight + ', his Health ' + await num(db, 'select size from public.hr_clan_boss_fights'));
+  /* one hero alone, an hour in, adds what one hero can remove, and his attacks are Broken by its share */
+  await whatIf(db, async () => {
+    await db.query('delete from public.hr_clan_boss_fighters where user_id = $1', [A]);
+    await db.query('update public.hr_clan_boss_fighters set weight = 0, heroes = 1, milli = 0, fight_ms = 0, counted_to = null');
+    await one(db, `select public.hr_clan_boss_credit(null, $1, now() - interval '1 hour', now(), $2::jsonb)`, [calledStep(40, EVENT_GROUNDS[ROOM]), JSON.stringify([{ user: B, slot: 0, delta: { journal: { meta: { kills: 10 } } } }])]);
+    await tick(db);
+    const lone = await fighter(db, B), size = Number((await fight()).size), need = (await viewOf(db, B)).fight.attacks.find((a) => a.id !== FIRST), w = c.partyWeight[0];
+    if (lone.weight !== w || size !== Math.floor(w * c.hoursEach * c.pointsPartyHour / 1000 / c.partyFull) || need.need !== Math.ceil(c.breakEach[need.id] * w / 1000 / c.partyFull)) bad.push('CB-WEIGHT a lone hero an hour in weighs ' + lone.weight + ', his Health ' + size + ', ' + need.id + ' Broken at ' + need.need);
+  });
   if (!(a3.falls >= c.claimFalls)) bad.push('CB-FIGHT an hour of a four reads ' + a3.falls + ' falls of its own');
 
   /* CB-FALL: he falls once, his room stays open, and what a member does there after it is time and nothing else */
@@ -253,9 +262,9 @@ async function fightArm(boot) {
   if (!same(may, [[A], [A]])) bad.push('CB-FALL a member an hour in, or a fall short, may claim, or the other may not: ' + JSON.stringify(may));
   await db.query('update public.hr_clan_boss_fighters set fight_ms = $2, falls = $3 where user_id = $1', [B, 2 * HOUR, c.claimFalls]);
   /* THE PIECES, beside a full party with all its Health in: what the other member's heroes put in before the fall, the most it brought, and the clan's points past his
-     Health. A lone hero counts two fifths of a full party, two heroes three; one brought after the fall counts as the points reach its Health, and never takes a piece away */
-  const share = c.hoursEach * c.pointsPartyHour / c.partyFull, enough = Math.ceil(1.5 * share), laid = [];
-  const CASES = [['a full party', 4000, 4, 0, 1], ['two heroes', 2000, 2, 0, 1], ['a lone hero', 1000, 1, 0, 0], ['two heroes, then four after the fall', 2000, 4, 0, 1],
+     Health. Every hero counts the same, a lone one a quarter of a full party; one brought after the fall counts as the points reach its Health, and never takes a piece away */
+  const W = c.partyWeight, share = c.hoursEach * c.pointsPartyHour / c.partyFull, enough = Math.ceil(2 * share), laid = [];
+  const CASES = [['a full party', 4000, 4, 0, 1], ['two heroes', W[1], 2, 0, 1], ['a lone hero', W[0], 1, 0, 0], ['two heroes, then four after the fall', W[1], 4, 0, 1],
     ['a four after the fall, nothing dealt for it', 0, 4, 0, 0], ['a four after the fall, a point under', 0, 4, enough - 1, 0], ['a four after the fall, enough dealt', 0, 4, enough, 1]];
   for (const [, weight, heroes, over] of CASES) await whatIf(db, async () => {
     await db.query('update public.hr_clan_boss_fighters set weight = $2, heroes = $3, milli = 0, late_milli = $4::bigint * 1000 where user_id = $1', [B, weight, heroes, over]);
@@ -362,6 +371,7 @@ const F = (n, a) => 'public.' + n + '(' + a + ')';
 const CREDIT = F('hr_clan_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), TICK = F('hr_clan_boss_tick', '');
 const MUTANTS = [
   { name: 'a Signature is announced by its base item', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'where g.signature_id = s.signature_id', repl: 'where false', want: /CB-NAMES a won/ },
+  { name: 'every hero adds a quarter party of Health', arm: 'fight', fn: CREDIT, find: 'least(r.party_weight[v_m.n],', repl: 'least(v_m.n * 1000,', also: { find: 'h.weight + r.party_weight[v_m.n] *', repl: 'h.weight + v_m.n * 1000 *' }, want: /CB-WEIGHT a lone hero/ },
   { name: 'the switch is not asked', arm: 'door', fn: F('hr_clan_boss_begin', 'text,integer,uuid'), find: 'if not public.hr_feature_on(', repl: 'if false and not public.hr_feature_on(', want: /CB-OFF/ },
   { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.clan_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /CB-DOOR the ordinary door/ },
   { name: 'a refused four stays in', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'and public.hr_level_of(h.user_id, h.slot) < r.min_level', repl: 'and h.slot = p_slot and public.hr_level_of(h.user_id, h.slot) < r.min_level', want: /CB-DOOR a four with one under/ },
@@ -377,14 +387,14 @@ const MUTANTS = [
   { name: 'an hour makes a claim', arm: 'fight', fn: TICK, find: 'x.fight_ms >= r.reward_hours * 3600000::bigint and', repl: '', want: /CB-FALL a member an hour/ },
   { name: 'the Spoils are laid at the fall', arm: 'fight', fn: TICK, find: 'if v_shut and f.fell_at is not null then', repl: 'if f.fell_at is not null then', want: /CB-FALL the fall closed/ },
   { name: 'who plays late is shut out', arm: 'fight', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'when x.user_id is null and f.fell_at is null and now()', repl: 'when x.user_id is null and now()', want: /CB-LATE/ },
-  { name: 'his Health is there at the door', arm: 'fight', fn: CREDIT, find: 'h.weight + v_m.n * 1000 * (x.fight_ms + v_left) / (r.weigh_minutes * 60000) - v_m.n * 1000 * x.fight_ms / (r.weigh_minutes * 60000)', repl: 'v_m.n * 1000', want: /CB-WEIGHT/ },
+  { name: 'his Health is there at the door', arm: 'fight', fn: CREDIT, find: 'h.weight + r.party_weight[v_m.n] * (x.fight_ms + v_left) / (r.weigh_minutes * 60000) - r.party_weight[v_m.n] * x.fight_ms / (r.weigh_minutes * 60000)', repl: 'r.party_weight[v_m.n]', want: /CB-WEIGHT/ },
   { name: 'who never felled him may claim', arm: 'fight', fn: TICK, find: 'and x.falls >= r.claim_falls', repl: '', want: /CB-FALL a member an hour/ },
   { name: 'who passed is given a piece', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'and c.user_id = x.user_id and c.n is null)', repl: 'and false)', want: /CB-PASS/ },
   { name: "one fight's error stops the rest", arm: 'fight', fn: TICK, find: "exception when others then perform public.hr_clan_boss_alert('fight', f.id, sqlstate, sqlerrm); end;", repl: 'end;', want: /CB-THREW|CB-ALONE/ },
   { name: 'the last fight closed strands a party', arm: 'door', fn: TICK, find: 'and not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', repl: 'and (true or not exists (select 1 from public.hunt_sessions h where h.hunt_id = (select', also: { find: 'and h.leave_at is null and h.change_at is null) then', repl: 'and h.leave_at is null and h.change_at is null)) then' }, want: /CB-HOME/ },
   { name: 'one account in two hunts', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: "if exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id", repl: 'if false and exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.hunt_id = r.hunt_id', want: /CB-DOOR a second hunt/ },
   { name: 'a fall after the fall pays points', arm: 'fight', fn: CREDIT, find: 'if x.fell_at is not null then', repl: 'if false then', want: /CB-FALL twenty/ },
-  { name: 'a late member\'s share is not asked', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'least(v_in.late_one, v_paid)', repl: 'v_in.late_one', also: { find: 'least(v_in.late_more, greatest(0, v_paid - v_in.late_one))', repl: 'v_in.late_more' }, want: /CB-SHARE a four after the fall, nothing/ },
+  { name: 'a late member\'s share is not asked', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'least(v_in.cost, v_paid)', repl: 'v_in.cost', want: /CB-SHARE a four after the fall, nothing/ },
   { name: 'a member counts whole with one hero', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: '* r.hero_first +', repl: '* 5 +', want: /CB-SHARE a lone hero/ },
   { name: 'help brought later takes a piece away', arm: 'fight', fn: F('hr_clan_boss_lay', 'uuid,bigint'), find: 'where q.fight_id = p_fight and q.may_claim;', repl: 'where q.fight_id = p_fight and q.may_claim and q.weight >= q.heroes * 1000;', want: /CB-SHARE two heroes, then four/ },
   { name: 'the claims open under a hunt', arm: 'fight', fn: TICK, find: 'and h.hunt_id = r.hunt_id and h.ended_at is null));', repl: 'and false));', want: /CB-SHUT the claims opened with/ },

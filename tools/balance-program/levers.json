@@ -8811,8 +8811,8 @@
      "binding": "CLAN_BOSS"
     }
    ],
-   "definition": "one clan calls him once a week for hours; each account fights up to capHours. His health is hoursEach party hours of pointsPartyHour for each full party that joins, so hoursEach sets how often a clan wins",
-   "range": "hoursEach above 0, rewardHours and claimFalls inside capHours (2785-clan-boss.sql holds the same numbers, tests/clan-boss-db.mjs)",
+   "definition": "one clan calls him once a week for hours; each account fights up to capHours. His health is hoursEach party hours of pointsPartyHour for each full party that joins and partyWeight of it for a smaller one, so hoursEach sets how often a clan wins and partyWeight whether a small party helps",
+   "range": "hoursEach above 0, partyWeight rising to 1000 a hero at partyFull, rewardHours and claimFalls inside capHours (2785-clan-boss.sql and 2962-clan-boss-party-weight.sql hold the same numbers, tests/clan-boss-db.mjs)",
    "touches": "a clan's wins, caches and Spoils a week; no other ground",
    "outcomes": [
     "levelXpPerH",
@@ -8869,7 +8869,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/balance-program/clan-boss.mjs, 2026-12-24: clans of 2, 4, 10 and 30 at 1 to 4 hours a member win 51, 67, 83 and 94%)",
-   "authored": "b36dd29d957a42cf"
+   "authored": "1498ec5c4e00d0dc"
   },
   {
    "id": "mon.foe-attacks",
@@ -19784,6 +19784,7 @@
     "luckEach",
     "minLevel",
     "partyFull",
+    "partyWeight",
     "per",
     "pointsPartyHour",
     "sewer_fever",

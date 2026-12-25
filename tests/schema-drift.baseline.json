@@ -6650,6 +6650,7 @@
    "hr_clan_boss_rule.monster_id text NOT NULL",
    "hr_clan_boss_rule.of_monster text NOT NULL",
    "hr_clan_boss_rule.party_full integer NOT NULL",
+   "hr_clan_boss_rule.party_weight integer[] NOT NULL",
    "hr_clan_boss_rule.ref_level integer NOT NULL",
    "hr_clan_boss_rule.ref_step integer NOT NULL",
    "hr_clan_boss_rule.reward_hours integer NOT NULL",

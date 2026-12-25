@@ -25,10 +25,13 @@ export const CLAN_BOSS = freeze({
   /* a party hour is 1,050 points: what a four with nothing set for him makes (1,065 and 1,050 measured, tank or bow, Levels 12, 40 and 80, once combat skills counted for more).
      With each Counter set for its sign it makes 1,600 to 1,800 (tools/balance-program/clan-boss.mjs) */
   pointsPartyHour: 1050, fallPoints: 22,
-  /* his health grows by this many party hours for each member's full party as it first joins, a smaller party by its share of four.
-     Simulated clans of 2, 4, 10 and 30 whose members play 1 to 4 hours, half of them with their Counters set, win 54, 70, 83 and 92% (at 1,000 points a party hour: 59,
-     76, 88 and 97%); at 2 to 8 hours 90, 98, 100 and 100%. */
+  /* his health grows by this many party hours for each member's full party as it first joins */
   hoursEach: 3, partyFull: 4,
+  /* ...and by what a smaller party can remove, not by its number of heroes: a party of one, two, three and four, in thousandths of a hero (a full party is 4,000).
+     Measured at Levels 12, 40 and 80, with and without a Counter set (tools/balance-program/clan-boss.mjs): a hero alone makes 80 to 200 points an hour, two
+     220 to 720, three 700 to 1,165, four 915 to 1,640. Simulated clans of 4 and 10 whose members play 1 to 4 hours, half with Counters set, win 58 and 63%
+     with full parties, 53 and 60% with one hero each, 54 and 60% mixed; at 2 to 8 hours nearly always, whatever they bring */
+  partyWeight: freeze([400, 1300, 2700, 4000]),
   /* ...and builds up over that member's first so many minutes of fighting, so a party that enters and leaves adds next to nothing */
   weighMinutes: 60,
   /* the most one member may fight; the time that earns a claim on the Spoils, and one sealed cache each time it passes again (with claimFalls more falls) */
@@ -38,10 +41,10 @@ export const CLAN_BOSS = freeze({
   /* the times each attack must be countered to be Broken, for each full party in the fight: a little over an hour each if every party counters it */
   breakEach: freeze({ drain_ambush: 150, sewer_fever: 150, crushing_lash: 250 }),
   /* THE SPOILS: `of` pieces for every `per` full parties among the members who earned a claim, rounded down (a member alone takes caches), on the table claimHours.
-     A member's first hero counts heroFirst and each further one heroNext, so a full party is 5, two heroes 3 and one hero 2. Simulated clans of 4 whose members play 2
-     to 8 hours leave 2.0 pieces with full parties, 1.8 mixed and 1.1 with mostly one hero each, clans of 10 leave 6.0, 5.1 and 3.1. A hero counts for the Health it put in before he fell; one that
-     came later counts once the clan's points after the fall reach that Health */
-  spoils: freeze({ of: 2, per: 3, heroFirst: 2, heroNext: 1, claimHours: 24 }),
+     A member's first hero counts heroFirst and each further one heroNext: every hero counts the same, so six heroes among the claimers are a piece, however they are split.
+     Simulated clans of 4 whose members play 2 to 8 hours leave 2.0 pieces with full parties and 1.2 mixed, clans of 10 leave 6.0, 3.8, and 1.0 with one hero each. A hero
+     counts for the Health it put in before he fell; one that came later counts once the clan's points after the fall reach that Health */
+  spoils: freeze({ of: 2, per: 3, heroFirst: 1, heroNext: 1, claimHours: 24 }),
   /* a roll is 1 to rollMax; each lost one adds luckEach to the next, until a win */
   rollMax: 100, luckEach: 20,
   /* the pieces are Very Rare, two Traits each (a weapon or shield: one). One in this many is a Signature instead, off a ground open to that fighter */

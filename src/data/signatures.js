@@ -418,13 +418,13 @@ export const SIGNATURES = Object.freeze({
   /* THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S, two each (Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction is
      src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas.
      STRENGTHS, seven real parties, Bold at Depth 25, one hero on the weapon, kills against the same hero with none (four one-hour hunts each,
-     on the balance update and the rune moves): Come-Along up to +4% (with the swing's own Bleed it was +5 to 17%), Answer +2.5 to 4% when its hero leads
-     and nothing behind another tank, Next of Kin +2 to 6%, Old Splinter +2 to 4%, Long List +3 to 7%. A Reap made ready read nothing: the burst is Sower's Regret's worth
-     (at 30% it was +5 to 15%). */
+     on v0.3.52's joined set): Come-Along +2 to 8% (at its full strength it was +4 to 13%), Sower's Regret +3 to 8%, Answer +2.5 to 4% when its hero leads
+     and nothing behind another tank, Old Splinter 0 to 5%, Next of Kin 0 to 7%, Long List 0 to 7%. A Reap made ready read nothing: the burst is
+     Sower's Regret's worth (at 30% it was +5 to 15%). */
   hobbs_come_along: sig({ id: 'hobbs_come_along', n: 56, name: 'Hobb\'s Come-Along', slot: 'weapon', weapon: 'axe', move: 'reap',
     home: { kind: 'monster', id: 'foreman_hobb' }, best: { seat: 'melee_dps', ground: 'hobbs_fell' },
-    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. This extra swing only deals damage, uses no rune and starts no cooldown',
-    follows: { of: 'reap', move: 'full_circle', ms: 400 }, reacts: [] }),
+    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. This extra swing deals 60% of its normal damage, uses no rune and starts no cooldown',
+    follows: { of: 'reap', move: 'full_circle', ms: 400, pm: 600 }, reacts: [] }),
   gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
     home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
     tip: 'During Shield Brace or Hold Ground: every hit you take throws a free javelin at the attacker for 70% of a basic attack',

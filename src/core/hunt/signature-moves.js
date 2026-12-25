@@ -25,13 +25,13 @@ export function sendAfter(u, row, atMs) {
   const f = (sigOf(u) || {}).follows;
   if (f && isMove(row.id, f.of)) u.cds = Object.assign({}, u.cds || {}, { [clockKey(u)]: atMs + f.ms });
 }
-/** The move that follows on hero `u` at `atMs`, taken off its clock, or null. */
+/** What follows on hero `u` at `atMs` ({ move, pm: its share of the move's own strength }), taken off its clock, or null. */
 export function followDue(u, atMs) {
   const f = (sigOf(u) || {}).follows, at = f && u.cds ? u.cds[clockKey(u)] : undefined;
   if (!Number.isInteger(at) || at > atMs) return null;
   u.cds = Object.assign({}, u.cds);
   delete u.cds[clockKey(u)];
-  return f.move;
+  return f;
 }
 
 const PLAIN = new WeakMap();

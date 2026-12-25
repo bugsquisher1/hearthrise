@@ -1018,15 +1018,15 @@ function castOrder(inst) {
 }
 
 /* THE MOVE A WORN SIGNATURE SENDS AFTER ANOTHER (signature-moves.js `follows`): `move`, or the row the bar holds in its place, as hero `u` casts it: at the
-   version and strength its next own cast would have (the basic one with no rune for it), its hit alone, nothing paid, nobody's turn or cooldown taken. */
-function castExtra(inst, u, move, sc) {
+   version and strength its next own cast would have (the basic one with no rune for it) times `share` (permille), its hit alone, nothing paid, nobody's turn or cooldown taken. */
+function castExtra(inst, u, move, share, sc) {
   const h = inst.heroes && inst.heroes[u.id], R = rowsFor(u);
   if (!h || !h.hs) return false;
   const slot = slotsFor(h, 'ability').map((r) => r.slot).find((s) => R[s.action.id] && isMove(s.action.id, move)), row = R[slot ? slot.action.id : move];
   const t = targetFor(inst, u, h, row, sc, null);
   if (!t) return false;
   const s = slot ? suppliesFor(h, row, slot.action, null) : { why: 'no_slot' }, version = s.why ? 1 : s.version;
-  const pm = Math.floor((versionOf(row, version).outPm * (s.why ? (row.rune ? BASIC_PM : 1000) : s.pm)) / 1000);
+  const pm = Math.floor((versionOf(row, version).outPm * (s.why ? (row.rune ? BASIC_PM : 1000) : s.pm) * share) / 1000 / 1000);
   return fire(inst, u, { row: plainOf(row), target: t, lines: [], version, mana: 0, train: 0, pm, free: true, extra: true }, sc);
 }
 
@@ -1036,7 +1036,7 @@ export function castAbilities(inst, sc) {
     if (!isHero(u) || !u.alive) continue;
     regenMana(u, sc.dtMs, sc.atMs, inst);
     const after = typeof u.signature === 'string' ? followDue(u, sc.atMs) : null;
-    if (after) castExtra(inst, u, after, sc);
+    if (after) castExtra(inst, u, after.move, after.pm, sc);
     const pick = firstUsable(inst, u, sc, engaged(inst, u).length ? null : mends);
     if (pick) fire(inst, u, pick, sc);
   }

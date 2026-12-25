@@ -13241,14 +13241,14 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`; how long a Fireball that gathers holds what it lifts `holdMs`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`; the new weapons' six: the wait before a move sent after another `follows.ms`, the line a javelin goes through `skewers.len` and its flight `skewers.ms`, a curse's reach to a second enemy `also.r`, how long a pull is remembered `keeps.ms`)",
+    "what": "the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`; how long a Fireball that gathers holds what it lifts `holdMs`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`; the new weapons' six: the wait before a move sent after another `follows.ms` and its share of the move's strength `follows.pm`, the line a javelin goes through `skewers.len` and its flight `skewers.ms`, a curse's reach to a second enemy `also.r`, how long a pull is remembered `keeps.ms`)",
     "homes": [
      "src/data/signatures.js#SIGNATURES"
     ]
    },
    "flags": [],
    "evidence": "STATED (15-signature-candidates.md starting values; the Lab sizes them)",
-   "authored": "8218ca8d377699a6"
+   "authored": "e84a57e79d276b2c"
   },
   {
    "id": "gear.rarity-hours",

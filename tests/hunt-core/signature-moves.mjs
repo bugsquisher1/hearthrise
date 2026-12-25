@@ -59,6 +59,9 @@ const cases = {
     const ev = x.run(100), c = casts(ev, 'full_circle');
     if (c.length !== 1) return c.length + ' Full Circles 0.4 s after the Reap';
     if (x.mons.some((m, i) => lost(m) <= was[i])) return 'the swing missed one it had pulled in';
+    const own = await worn(M, null, pack, SCYTHE); own.cast('reap'); own.run(400); const had = own.mons.map(lost); own.cast('full_circle');
+    const part = x.mons.map((m, i) => (lost(m) - was[i]) / (lost(own.mons[i]) - had[i]));
+    if (part.some((n) => Math.abs(n - 0.6) > 0.02)) return 'the swing hits for ' + part + ' of a Full Circle, want 0.6';
     if (c[0].mana !== 0 || c[0].gold !== 0 || x.h.mana < 40) return 'the swing cost ' + c[0].mana + ' mana and ' + c[0].gold + ' gold';
     if (x.h.cds.full_circle !== undefined || JSON.stringify(x.h.lanes) !== lanes) return 'the swing started a cooldown';
     if (casts(x.run(2000)).length) return 'it swings again';
@@ -203,8 +206,9 @@ const cases = {
 
 const SM = 'src/core/hunt/signature-moves.js', AB = 'src/core/hunt/abilities.js', RQ = 'src/core/hunt/react-queue.js', RX = 'src/core/hunt/reactions.js';
 const mutants = [
-  { name: 'the swing never comes', case: 'swing-follows', edits: [[AB, '    if (after) castExtra(inst, u, after, sc);\n', '']] },
+  { name: 'the swing never comes', case: 'swing-follows', edits: [[AB, '    if (after) castExtra(inst, u, after.move, after.pm, sc);\n', '']] },
   { name: 'the swing starts its own cooldown', case: 'swing-follows', edits: [[AB, "  if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]", "  u.cds = Object.assign({}, u.cds || {}, { [row.id]"]] },
+  { name: 'the swing hits at full strength', case: 'swing-follows', edits: [[AB, ' * share) / 1000 / 1000)', ' * 1000) / 1000 / 1000)']] },
   { name: 'every move sends the swing', case: 'swing-follows', edits: [[SM, 'if (f && isMove(row.id, f.of))', 'if (f)']] },
   { name: 'the free swing cuts Reap\'s cooldown', case: 'swing-follows', edits: [[AB, 'row: plainOf(row)', 'row']] },
   { name: 'a pull is forgotten after six seconds', case: 'sower-readies', edits: [['src/core/hunt/status.js', 'keptFor(by, row.id, lastsFor(by, row, row.durationMs))', 'lastsFor(by, row, row.durationMs)']] },

@@ -433,6 +433,12 @@ const SIGS = Object.freeze({
   sergeants_sash: { kit: 'healer', hp: 1, mana: 0.3, windowMs: 6000, ends: (x) => [...x.A.values()].filter((u) => x.hero(u.id) && !x.b.some((e) => e.u === u.id && ['cast', 'drink'].includes(e.type))).map((u) => [(u.mana - Math.round(u.maxMana * 0.3)) * (1 + x.p[0] / 100), x.B.get(u.id).mana - Math.round(u.maxMana * 0.3)]) },
   bellowsmouth_wand: { kit: 'mage', bar: ['fireball'], does: (e, p, x) => e.type === 'cast' && e.ability === 'fireball' && x.b.some((o) => o.atMs === e.atMs && lays('stunned', 'foe')(o, p, x)) },
   klappas_club: { kit: 'melee_dps', bar: ['turning_cut', 'crack_plate'], held: true, windowMs: 6000, does: lays('grand_slam', 'me'), then: ['dealt', () => 2, 'crack_plate'] },
+  hobbs_come_along: { kit: 'scythe', bar: ['reap'], does: again(['full_circle', 'harvest_ring']) },
+  sowers_regret: { kit: 'scythe', bar: ['reap', 'long_cut'], ...DYING, half: true, windowMs: 6000, does: (e, p, x) => e.type === 'dmg' && e.ability === 'burst' && !x.hero(e.t) },
+  gatekeepers_answer: { kit: 'skirmisher', bar: ['shield_brace'], ...HALF, held: true, does: (e, p, x) => e.type === 'dmg' && e.u === x.me && e.ability === 'gatekeepers_answer' && !x.hero(e.t) },
+  old_splinter: { kit: 'skirmisher', bar: ['impale'], does: (e, p, x) => e.type === 'cast' && e.u === x.me && e.how === 'spit' },
+  next_of_kin: { kit: 'grimoire', bar: ['slow_rot'], does: (e, p, x) => e.type === 'dmg' && e.u === x.me && e.ability === 'slow_rot' && x.b.some((o) => o.type === 'dmg' && o.u === x.me && o.ability === 'slow_rot' && o.atMs === e.atMs && o.t !== e.t) },
+  hags_long_list: { kit: 'grimoire', bar: ['slow_rot', 'last_page'], windowMs: 8000, does: (e, p, x) => e.u === x.me && !x.hero(e.t) && (e.ability === 'last_page' || lays('last_page', 'foe')(e, p, x)) },
 });
 /* the scene one of them is read in, the same for both sides */
 const sceneFor = (r, seat) => (r.free ? null : (w) => {

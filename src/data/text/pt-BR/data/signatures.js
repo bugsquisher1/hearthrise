@@ -113,7 +113,7 @@ export const SIGNATURES = {
   'Sower\'s Regret': 'Remorso do Semeador',
   'The Old Splinter': 'A Velha Farpa',
   'The Hag\'s Long List': 'A Longa Lista da Bruxa',
-  'Reap: a free Full Circle or Harvest Ring follows at once. This extra swing only deals damage, uses no rune and starts no cooldown': 'Ceifar: um Círculo Completo ou Anel da Colheita grátis vem logo em seguida. Esse golpe extra causa apenas dano, não gasta runa e não inicia recarga',
+  'Reap: a free Full Circle or Harvest Ring follows at once. This extra swing deals #% of its normal damage, uses no rune and starts no cooldown': 'Ceifar: um Círculo Completo ou Anel da Colheita grátis vem logo em seguida. Esse golpe extra causa #% do dano normal, não gasta runa e não inicia recarga',
   'During Shield Brace or Hold Ground: every hit you take throws a free javelin at the attacker for #% of a basic attack': 'Durante Escudo Firme ou Manter Posição: cada golpe recebido lança um dardo grátis no atacante, com #% de um ataque básico',
   'Slow Rot or Kindling Page: also hits the nearest other enemy within # tiles': 'Podridão Lenta ou Página em Chamas: também atinge o outro inimigo mais próximo a até # quadrados',
   'When an enemy dies within #s of being pulled by you: its body bursts, dealing #% of its max health to enemies next to it, and Reap is ready again': 'Quando um inimigo morre em até # s após ser puxado por você: o corpo explode, causando #% da vida máxima dele aos inimigos ao lado, e Ceifar fica pronto de novo',

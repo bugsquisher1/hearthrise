@@ -118,15 +118,16 @@ function depthSplit(heroes, sc, ground, step, company, boss) {
   const whole = wholePullPay(ground, step, company) * killWeight(ground, boss);
   return shareSplit(heroes, sc, (h) => levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));
 }
-/* THE TOWER'S SPLIT: the same, at the floor the kill fell on (tower.js towerShareXp), with no party pay (its edge is the floors it reaches). */
+/* THE TOWER'S SPLIT: the same, at the floor the kill fell on (tower.js towerShareXp), with no party pay (its edge is the floors it reaches).
+   Its rooms weigh the same for one hero as for four, so a kill is split by run.pay.splitMin heroes at least. */
 function towerSplit(heroes, sc, run, floor) {
-  return shareSplit(heroes, sc, (h) => towerShareXp(h.heroLv, floor, run), 1);
+  return shareSplit(heroes, sc, (h) => towerShareXp(h.heroLv, floor, run), 1, run.pay.splitMin);
 }
 /* `raw` the even share, before the party's pay and the multiplier both; `ev` the multiplier's part alone, as on the tier path */
-function shareSplit(heroes, sc, shareOf, party) {
-  const out = {};
+function shareSplit(heroes, sc, shareOf, party, atLeast = 1) {
+  const out = {}, by = Math.max(heroes.length, atLeast);
   for (const h of heroes) {
-    const even = shareOf(h) / heroes.length, plain = party === 1 ? even : even * party;
+    const even = shareOf(h) / by, plain = party === 1 ? even : even * party;
     const paid = plain * multOf(sc, h);
     const amount = Math.floor(paid + 1e-9), base = Math.floor(plain + 1e-9);
     out[h.id] = { xp: amount, raw: Math.floor(even + 1e-9), ev: paid === plain ? 0 : Math.max(0, amount - base) };

@@ -21252,9 +21252,10 @@
     "payPm",
     "refKillsHead",
     "roomSize",
+    "splitMin",
     "stairMs"
    ],
-   "typed": 12
+   "typed": 13
   },
   "src/data/tower.js#CATACOMB_RULES": {
    "pin": "count",

@@ -32,7 +32,7 @@
 // THE PAY (04 section 7, one rule): a kill in the Tower pays each hero the hours table's share of its OWN Level, over pay.refKillsHead kills
 //   a head an hour, times the depth ratio at the gap (the floor's Level - the hero's, PAY.payStepXp a step, held to PAY.gapMax above and
 //   PAY.floor below: src/core/hunt/danger.js gapPayRatio), times pay.payPm / 1000 and the room's share (roomSize / size), shared evenly by
-//   the heroes at the kill. No party table (04 section 7: "a good four earns more a head because it holds deeper"). The Tower is not a
+//   the heroes at the kill, by pay.splitMin at least: a room is the same for one hero as for four, so a kill is worth the same to a hero alone. No party table (04 section 7: "a good four earns more a head because it holds deeper"). The Tower is not a
 //   farm: payPm says what a Tower hour pays against a hunting hour on the hours table. refKillsHead is MEASURED (the header's evidence) and
 //   never under PAY.refKillsHead, so the server's one Level XP ceiling a kill (hr_danger_level_xp_max) bounds every Tower kill.
 //
@@ -48,7 +48,7 @@
 //   fit             the stat formula's fit for every room (balance-sheet.js STAT_FORMULA.fit): one difficulty for one hero or four
 //   minLevel        the Level every seat needs to start a climb (Tyler 2026-11-18; hr_tower_start, the envelope's entry_gates.tower)
 //   steps           levelPm, depthPm: the two floor formulas above
-//   pay             payPm, refKillsHead: the pay rule above
+//   pay             payPm, refKillsHead, splitMin: the pay rule above
 //
 // MEASURED (lane/tower-boss-formula, 2026-11-22; tools/balance-sim/tower-curve.mjs, a PLAYED tank + bow + mage + healer at Level 74 on the
 //   real settle, from floor 1, 70 minutes at most): see the lane's report and tests/tower-climb.mjs TC-CURVE for the band table.
@@ -82,7 +82,7 @@ export const TOWER_RULES = Object.freeze({
   /* STARTING VALUES, MEASURED (the header): one Level a floor, and 2.3 Danger steps a floor (`depthPm`) */
   steps: Object.freeze({ levelPm: 1000, depthPm: 2300 }),
   /* a Tower hour pays about half a hunting hour of Level XP at the reference rate (Tyler 2026-11-14: "the level xp isn't all that great") */
-  pay: Object.freeze({ payPm: 500, refKillsHead: 300 }),
+  pay: Object.freeze({ payPm: 500, refKillsHead: 300, splitMin: 4 }),
 });
 
 /* THE FIRST CLIMBS PAY (playtest loop 3, 2026-12-20: a Level 10 party fell on floor 20 with nothing to show; the first key is Floor 40's): the gold
@@ -171,6 +171,7 @@ export function validateTower(rules, swingMs) {
     if (!Number.isInteger(p.payPm) || p.payPm < 1 || p.payPm > 1000) out.push('pay.payPm is not a whole permille 1..1000 (a Tower kill never out-pays the scale\'s ceiling)');
     /* never under the scale's reference rate: hr_danger_level_xp_max (PAY.refKillsHead at the gap ceiling) then bounds every Tower kill */
     if (!Number.isInteger(p.refKillsHead) || p.refKillsHead < PAY.refKillsHead) out.push('pay.refKillsHead is not a whole number of at least PAY.refKillsHead (' + PAY.refKillsHead + ')');
+    if (!Number.isInteger(p.splitMin) || p.splitMin < 1 || p.splitMin > 4) out.push('pay.splitMin is not 1 to 4 heroes');
   }
   if (rules.mixes !== null && rules.mixes !== undefined) {
     if (!Array.isArray(rules.mixes) || !rules.mixes.length) out.push('mixes is not null or a list');

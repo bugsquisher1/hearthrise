@@ -177,13 +177,14 @@ async function engineArm(db, M) {
     if ((h.death_xp || []).some((x) => Object.keys(x).length)) { bad.push('TC-ENGINE a death in the Tower was priced ' + JSON.stringify(h.death_xp)); break; }
   }
   /* THE PAY RULE (04 section 7): a kill pays each hero the hours table's share of its OWN Level over the Tower's reference rate, x the depth ratio
-     at the gap (the floor's Level - the hero's, held to PAY.gapMax above, PAY.floor below), x payPm, x the room's share, split evenly; the
+     at the gap (the floor's Level - the hero's, held to PAY.gapMax above, PAY.floor below), x payPm, x the room's share, split evenly,
+     among splitMin at the least (fewer heroes are paid as if the party were that many); the
      row's XP does not move it. The oracle walks the ratio by hand from the data rows. A skill route keeps the mode's share. */
   const pm = M.SMD.SESSION_MODES.tower.xpPm;
   const R = M.TD.RUN_GROUNDS[M.TD.TOWER_RULES.hunt], P = M.DD.PAY;
   const gapRatio = (g) => { const n = Math.min(P.gapMax, g); let r = 1; for (let i = 0; i < Math.abs(n); i++) r *= 1 + P.payStepXp; return n >= 0 ? r : Math.max(P.floor, 1 / r); };
   const want = (L, F, n) => Math.floor((M.DZ.levelShareAt(L, R.pay.refKillsHead) * gapRatio(M.T.towerLevelOf(F) - L) * (R.pay.payPm / 1000) * (R.roomSize
-    / R.mixes[Math.floor((F - 1) / R.landingEvery) % R.mixes.length].size)) / n + 1e-9);
+    / R.mixes[Math.floor((F - 1) / R.landingEvery) % R.mixes.length].size)) / Math.max(n, R.pay.splitMin) + 1e-9);
   const kill = (heroes, F, rowXp) => {
     const evs = [];
     M.XS.shareKillXp({ world: { units: heroes, xpGroup: null, towerFloor: F }, ground: M.G.TOWER_GROUNDS[M.TD.TOWER_RULES.hunt], xpPm: pm }, { t: 9, u: 1, xp: rowXp },
@@ -200,6 +201,8 @@ async function engineArm(db, M) {
   const four = [1, 2, 3, 4].map((id) => ({ ...hero, id, heroLv: 74, role: ['tank', 'healer', 'ranger', 'mage'][id - 1] }));
   const paid4 = kill(four, 99, 1000);
   if (paid4.length !== 4 || !paid4.every((a) => a === want(74, 99, 4))) bad.push(`TC-ENGINE a four paid ${paid4} a head on floor 99, not the even split ${want(74, 99, 4)}`);
+  /* FEWER THAN SPLITMIN (Tyler's half of a hunting hour): one hero, two or three are each paid a four's share, never a four's pay between them */
+  for (const n of [1, 2, 3]) { const got = kill(four.slice(0, n), 99, 1000); if (R.pay.splitMin !== 4 || got.length !== n || !got.every((a) => a === paid4[0])) bad.push(`TC-ENGINE a party of ${n} paid ${got} a head on floor 99, not a four's ${paid4[0]}`); }
   const gained = {};
   M.HR.rewardSwing(new Map([[1, { state: { skills: {} }, hs: { tally: { kills: 0 } }, family: 'sword', armoured: false,
     fx: { addXp: (k, n) => { gained[k] = (gained[k] || 0) + n; } } }]]), [{ type: 'dmg', u: 1, t: 2, amount: 100, atMs: 0 }],
@@ -731,6 +734,7 @@ const MUTANTS = [
     from: "  const row = !pay || (pay.coin && pay.drops) ? row0 : { ...row0, ...(pay.coin ? {} : { gp: null }), ...(pay.drops ? {} : { drops: [] }) };",
     to: "  const row = !pay || (pay.coin && pay.drops) ? row0 : { ...row0, gp: [5, 9], ...(pay.drops ? {} : { drops: [] }) };" },
   { name: 'the Tower counts the Bestiary', arm: 'engine', want: /^TC-ENGINE/, file: 'src/core/hunt-rewards.js', from: '  if (!bestiary) return;\n', to: '' },
+  { name: 'one hero alone is paid the whole room', arm: 'engine', want: /^TC-ENGINE a (Level|party of)/, file: 'src/core/hunt/xp-share.js', from: 'Math.max(heroes.length, atLeast)', to: 'heroes.length' },
   { name: 'the Tower pays the hunting table, not the Level share', arm: 'engine', want: /^TC-ENGINE/, file: 'src/core/hunt/xp-share.js',
     from: '  if (run && world && Number.isInteger(world.towerFloor)) return towerSplit(heroes, sc, run, world.towerFloor);', to: '' },
   { name: 'depth does not pay in the Tower', arm: 'engine', want: /^TC-ENGINE/, file: 'src/core/hunt/tower.js',

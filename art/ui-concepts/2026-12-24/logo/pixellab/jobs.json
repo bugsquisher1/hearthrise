@@ -1,0 +1,170 @@
+[
+ {
+  "key": "flux-m1-s300",
+  "path": "/create-image-pixflux",
+  "body": {
+   "description": "A stone fireplace shaped exactly like a capital letter H, seen flat from the front: two tall straight stone chimney pillars the same height, open empty space between them at the top, one thick stone mantel joining them across the middle, and an arched hearth with a wood fire burning below the mantel. Pillars of rough hand-cut warm grey-tan stone blocks with chipped corners and dark mortar. A lively orange and gold fire with a bright yellow heart over glowing logs. Warm firelight on the inner stones. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background.",
+   "image_size": {
+    "width": 96,
+    "height": 96
+   },
+   "init_image": {
+    "$file": "ref/h96-dark.png"
+   },
+   "init_image_strength": 300,
+   "no_background": true,
+   "view": "side",
+   "seed": 700
+  }
+ },
+ {
+  "key": "flux-m1-s500",
+  "path": "/create-image-pixflux",
+  "body": {
+   "description": "A stone fireplace shaped exactly like a capital letter H, seen flat from the front: two tall straight stone chimney pillars the same height, open empty space between them at the top, one thick stone mantel joining them across the middle, and an arched hearth with a wood fire burning below the mantel. Pillars of rough hand-cut warm grey-tan stone blocks with chipped corners and dark mortar. A lively orange and gold fire with a bright yellow heart over glowing logs. Warm firelight on the inner stones. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background.",
+   "image_size": {
+    "width": 96,
+    "height": 96
+   },
+   "init_image": {
+    "$file": "ref/h96-dark.png"
+   },
+   "init_image_strength": 500,
+   "no_background": true,
+   "view": "side",
+   "seed": 700
+  }
+ },
+ {
+  "key": "flux-m2-s300",
+  "path": "/create-image-pixflux",
+  "body": {
+   "description": "A stone fireplace shaped exactly like a capital letter H, seen flat from the front: two tall straight stone chimney pillars the same height, open empty space between them at the top, one thick stone mantel joining them across the middle, and an arched hearth with a wood fire burning below the mantel. Pillars of old weathered fieldstone, uneven blocks, worn edges, a little soot above the hearth. A tall orange fire with curling tongues and red embers. Warm light spills onto the inner edges of the stone. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background.",
+   "image_size": {
+    "width": 96,
+    "height": 96
+   },
+   "init_image": {
+    "$file": "ref/h96-dark.png"
+   },
+   "init_image_strength": 300,
+   "no_background": true,
+   "view": "side",
+   "seed": 701
+  }
+ },
+ {
+  "key": "flux-m2-s500",
+  "path": "/create-image-pixflux",
+  "body": {
+   "description": "A stone fireplace shaped exactly like a capital letter H, seen flat from the front: two tall straight stone chimney pillars the same height, open empty space between them at the top, one thick stone mantel joining them across the middle, and an arched hearth with a wood fire burning below the mantel. Pillars of old weathered fieldstone, uneven blocks, worn edges, a little soot above the hearth. A tall orange fire with curling tongues and red embers. Warm light spills onto the inner edges of the stone. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background.",
+   "image_size": {
+    "width": 96,
+    "height": 96
+   },
+   "init_image": {
+    "$file": "ref/h96-dark.png"
+   },
+   "init_image_strength": 500,
+   "no_background": true,
+   "view": "side",
+   "seed": 701
+  }
+ },
+ {
+  "key": "flux-m3-s300",
+  "path": "/create-image-pixflux",
+  "body": {
+   "description": "A stone fireplace shaped exactly like a capital letter H, seen flat from the front: two tall straight stone chimney pillars the same height, open empty space between them at the top, one thick stone mantel joining them across the middle, and an arched hearth with a wood fire burning below the mantel. Pillars of heavy dark granite blocks with pale worn edges, an iron band under the mantel. A deep orange fire with a golden heart on a bed of coals. Strong warm glow on the inner stone, cool shade on the outer edges. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background.",
+   "image_size": {
+    "width": 96,
+    "height": 96
+   },
+   "init_image": {
+    "$file": "ref/h96-dark.png"
+   },
+   "init_image_strength": 300,
+   "no_background": true,
+   "view": "side",
+   "seed": 702
+  }
+ },
+ {
+  "key": "flux-m3-s500",
+  "path": "/create-image-pixflux",
+  "body": {
+   "description": "A stone fireplace shaped exactly like a capital letter H, seen flat from the front: two tall straight stone chimney pillars the same height, open empty space between them at the top, one thick stone mantel joining them across the middle, and an arched hearth with a wood fire burning below the mantel. Pillars of heavy dark granite blocks with pale worn edges, an iron band under the mantel. A deep orange fire with a golden heart on a bed of coals. Strong warm glow on the inner stone, cool shade on the outer edges. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background.",
+   "image_size": {
+    "width": 96,
+    "height": 96
+   },
+   "init_image": {
+    "$file": "ref/h96-dark.png"
+   },
+   "init_image_strength": 500,
+   "no_background": true,
+   "view": "side",
+   "seed": 702
+  }
+ },
+ {
+  "key": "edit96-m1",
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "ref/h96.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "description": "Keep the same H shape, the same size and position. Redraw only the materials in finer detail. Pillars of rough hand-cut warm grey-tan stone blocks with chipped corners and dark mortar. A lively orange and gold fire with a bright yellow heart over glowing logs. Warm firelight on the inner stones. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background."
+  }
+ },
+ {
+  "key": "edit96-m2",
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "ref/h96.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "description": "Keep the same H shape, the same size and position. Redraw only the materials in finer detail. Pillars of old weathered fieldstone, uneven blocks, worn edges, a little soot above the hearth. A tall orange fire with curling tongues and red embers. Warm light spills onto the inner edges of the stone. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background."
+  }
+ },
+ {
+  "key": "edit96-m3",
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "ref/h96.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "description": "Keep the same H shape, the same size and position. Redraw only the materials in finer detail. Pillars of heavy dark granite blocks with pale worn edges, an iron band under the mantel. A deep orange fire with a golden heart on a bed of coals. Strong warm glow on the inner stone, cool shade on the outer edges. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background."
+  }
+ },
+ {
+  "key": "edit192-m1",
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "ref/h192.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "description": "Keep the same H shape, the same size and position. Redraw only the materials in much finer detail. Pillars of rough hand-cut warm grey-tan stone blocks with chipped corners and dark mortar. A lively orange and gold fire with a bright yellow heart over glowing logs. Warm firelight on the inner stones. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background."
+  }
+ },
+ {
+  "key": "edit192-m2",
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "ref/h192.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "description": "Keep the same H shape, the same size and position. Redraw only the materials in much finer detail. Pillars of old weathered fieldstone, uneven blocks, worn edges, a little soot above the hearth. A tall orange fire with curling tongues and red embers. Warm light spills onto the inner edges of the stone. Handcrafted 16-bit pixel art for a dark fantasy game, crisp hard pixels, dark one pixel outline, few clear shapes, light from the fire, no text, no other objects, no background."
+  }
+ }
+]

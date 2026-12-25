@@ -41,7 +41,7 @@ const BK = 'ogre_bucker', PP = 'pitch_pine', FH = 'camp_boar', HU = 'ogre_hurler
 export default definePack({
   id: 'hobbs_fell',
   status: "open",
-  sql: "2814-pack-hobbs_fell-2.generated.sql",
+  sql: "2803-pack-hobbs_fell.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Buckers, 5 Boars, 4 Hurlers, 2 Pines, Hobb */
   hunt: {
     region: 'barrow_march',

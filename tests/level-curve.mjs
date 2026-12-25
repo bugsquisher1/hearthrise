@@ -229,7 +229,7 @@ function judge(w) {
   for (const { ground: g, L } of cellsOf(w.scaleGrounds, w.shard)) {
     const m = w.held && w.held[g] && w.held[g][L];
     if (!m || !Number.isFinite(m.ratio)) { out.push(`C7: ${g} at Level ${L} was not measured`); continue; }
-    const ruled = C7_RULED[g] || 1, want = ruled * C7_AT_DEPTH;
+    const ruled = C7_RULED[g] || 1, want = (ruled * C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / 1000;   // a ground that leans teaches its lean more or less (ground-rates.js)
     if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND} of ${want.toFixed(2)}x${ruled === 1 ? '' : ', its ruled ' + ruled.toFixed(2) + 'x at depth'})`);
   }
   /* C8: the hours formula's promises (w.hours: the engine's hours a Level, src/core/hunt/danger.js hoursForLevel) */

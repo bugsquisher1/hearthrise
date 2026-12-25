@@ -69,7 +69,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('pitch_pine', 0, true)
 on conflict (hunt_id) do update set travel_s = excluded.travel_s, training = excluded.training;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, kill_xp_pm, boss_xp_pm, top_step, deep_steps) values
-  ('hobbs_fell', 700, 650, 1426, 13544, 1000, 1000, 775, 8)
+  ('hobbs_fell', 700, 650, 1426, 15587, 1000, 1000, 775, 8)
 on conflict (hunt_id) do update set ref_step = excluded.ref_step, floor_step = excluded.floor_step, share_pm_max = excluded.share_pm_max, coin_pm_max = excluded.coin_pm_max, kill_xp_pm = excluded.kill_xp_pm, boss_xp_pm = excluded.boss_xp_pm, top_step = excluded.top_step, deep_steps = excluded.deep_steps;
 insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('buckers_wedge', 16),
@@ -140,7 +140,7 @@ begin
     or (hunt_id = 'ogre_hurler' and travel_s = 0 and training = true)
     or (hunt_id = 'pitch_pine' and travel_s = 0 and training = true);
   if v_n <> 6 then raise exception 'pack hobbs_fell: hr_hunt_travel holds % of its 6 rows as written', v_n; end if;
-  select count(*) into v_n from public.hr_danger_grounds where (hunt_id = 'hobbs_fell' and ref_step = 700 and floor_step = 650 and share_pm_max = 1426 and coin_pm_max = 13544 and kill_xp_pm = 1000 and boss_xp_pm = 1000 and top_step = 775 and deep_steps = 8);
+  select count(*) into v_n from public.hr_danger_grounds where (hunt_id = 'hobbs_fell' and ref_step = 700 and floor_step = 650 and share_pm_max = 1426 and coin_pm_max = 15587 and kill_xp_pm = 1000 and boss_xp_pm = 1000 and top_step = 775 and deep_steps = 8);
   if v_n <> 1 then raise exception 'pack hobbs_fell: hr_danger_grounds holds % of its 1 rows as written', v_n; end if;
   select count(*) into v_n from public.hr_hunt_vendor_value where (item_id = 'buckers_wedge' and unit = 16)
     or (item_id = 'camp_boar_tusk' and unit = 18)

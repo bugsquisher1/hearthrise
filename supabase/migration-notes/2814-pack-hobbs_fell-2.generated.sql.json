@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (ground pack hobbs_fell, tools/pack.mjs ship): the pack's own rows, 49 in 14 tables, upserted on their keys; additive and commuting (tests/ground-pack.mjs). Apply after the hr-accrue deploy that carries the ground, and before the client. EDGE-ORDER: after. To close it again: delete from public.hr_hunts where hunt_id = 'hobbs_fell'. Never apply an older list again: it drops the new goods from players' bags."
-}

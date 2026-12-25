@@ -85,7 +85,7 @@ function measuredClock(ctx, snap) {
   return { ...ctx, ...byXp.get(key) };
 }
 /* the main skill each way trains (the one the Level clock puts at its Level) */
-const MAIN_OF = Object.freeze({ tank: 'melee', sword: 'melee', hammer: 'melee', axes: 'melee', bow: 'ranged', crossbow: 'ranged', mage: 'magic', healer: 'magic' });
+const MAIN_OF = Object.freeze({ tank: 'melee', sword: 'melee', hammer: 'melee', axes: 'melee', bow: 'ranged', crossbow: 'ranged', javelin: 'ranged', scythe: 'melee', mage: 'magic', grimoire: 'magic', healer: 'magic' });
 
 /** A recorded hero's combat skill XP (`skills` { skill: xp }, recorded on `curve`) restated on this tree's curve at the level it read when it
     was recorded, its share into that level kept: a replay plays the hero as it was. Skills off the clock (Inner Flame, the capped ones) and a
@@ -112,6 +112,8 @@ const LONE_WAYS = Object.freeze(['tank', 'sword', 'hammer', 'axes', 'bow', 'cros
 /* the fours a party line is read from, and which of their seats stands for a way no four holds (by its role) */
 const FOURS = Object.freeze({ four: ['tank', 'healer', 'bow', 'mage'], four_dps: ['tank', 'hammer', 'bow', 'mage'] });
 const PARTY_STAND_IN = Object.freeze({ sword: 'hammer', axes: 'hammer', crossbow: 'bow' });
+/* THE THREE WEAPONS OF 2026-12-23 have no career of their own: each reads the line of the way nearest it, on either line, until the careers are played again */
+const NO_CAREER = Object.freeze({ javelin: 'crossbow', scythe: 'hammer', grimoire: 'mage' });
 const TOP = 100, PARTY_TIER = 'deadly';
 
 /** The careers the lines are read from (pool jobs, career.mjs). */
@@ -186,7 +188,7 @@ export function skillsAt(snap, line, style, level, ctx = CTX) {
      --write) to retire it. */
   const meas = onGeometric(ctx), at = Math.min(L, rowOf(snap, line, style).to), old = measuredAt(snap, line, style, at, meas);
   const main = MAIN_OF[style] || 'melee', geo = (s) => GEO.xpFor(s), oldMain = Math.max(1, geo(old[main]));
-  const party = line === 'party' || !(snap.lines.party && (snap.lines.party[style] || snap.lines.party[(snap.standIn || {})[style]])) ? null
+  const party = line === 'party' || !(snap.lines.party && rowIn(snap, 'party', style)) ? null
     : measuredAt(snap, 'party', style, Math.min(at, rowOf(snap, 'party', style).to), meas);
   const share = party ? oldMain / Math.max(1, geo(party[main])) : 1;
   const mainXp = Math.floor((ctx.XP.skillXpForLevel(main, L) * 1000 * share) / SKILL_CURVE.pacePm);
@@ -203,16 +205,17 @@ export function skillsAt(snap, line, style, level, ctx = CTX) {
    what the engine compares them with: its skill parts are 0), and the career's own number stands where it is higher (a hero alone takes every
    blow, so its Defense is). Its other skills are the career's. AS_MEASURED keeps the careers as they were played: REF_HERO is written on them. */
 function asLived(read, line, style, L) {
-  const main = MAIN_OF[style] || 'melee', shield = style === 'tank';
+  const main = MAIN_OF[style] || 'melee', shield = style === 'tank' || style === 'javelin';
   const usual = (kind) => Math.max(1, Math.round(usualSkillPm(kind, L, shield) / 1000));
   return { ...read, [main]: usual('weapon'), defense: line === 'alone' ? Math.max(read.defense, usual('defense')) : usual('defense') };
 }
 
+const rowIn = (snap, line, style) => { const as = NO_CAREER[style] || style, lines = snap.lines[line]; return lines[as] || lines[(snap.standIn || {})[as]] || null; };
 /* a line's row for `style` (its stand-in's when the line has none), or a harness error */
 function rowOf(snap, line, style) {
   if (!snap || !snap.lines || !snap.lines[line]) throw new Error('skill-lines: no ' + line + ' line (node tools/balance-sim/skill-lines.mjs --run, then --write)');
   const lines = snap.lines[line];
-  const row = lines[style] || lines[(snap.standIn || {})[style]];
+  const row = rowIn(snap, line, style);
   if (!row) throw new Error('skill-lines: the ' + line + ' line has no ' + style);
   return row;
 }

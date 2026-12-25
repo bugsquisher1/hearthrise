@@ -119,9 +119,10 @@ export const ROLE_RULES = Object.freeze({
   /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds). Each weapon type casts
      its own moves (owner 2026-12-23, "No weapons should share skills"): a strike at one target and one at the whole fight, so a sword alone
      holds Lunge and Cross Cut, a club or hammer Sunder Armor and Sweeping Blow, two axes Harrow and Rend (its one strike at one target, on its
-     Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Endure, Red Harvest, Stagger, Gash), each
-     starting on its own condition (abilities.js `trigger`, or the area rule). */
-  melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend'), slot('parry'),
+     Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Endure, Red Harvest, Stagger), each
+     starting on its own condition (abilities.js `trigger`, or the area rule).
+     Gash is on the axes' since 2026-12-25 (weapon-seats.mjs: -9.6% party XP to -1.4%, no number moved). */
+  melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend'), slot('gash'), slot('parry'),
     slot('long_cut'), slot('full_circle'), slot('shackle'), slot('gather_in'), slot('reap')]),   // the chain scythe's own five
   /* (the bow's four, then the crossbow's three: its own list since 2026-12-23) */
   ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley'),

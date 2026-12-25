@@ -17,9 +17,10 @@ import { DIMS, EPS, judgePiece, loadoutNeeds, perkOf, perksIn } from '../core/up
 import { offWeightFor } from '../core/prize-fit.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
+import { disciplineOf, roleKeyOf } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
-import { KIT_SPARE_LEVEL, aboveWorn, spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
+import { KIT_SPARE_LEVEL, aboveWorn, isStartKit, spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
@@ -154,6 +155,12 @@ function worse(a, b) {
     && Object.keys({ ...a.resist, ...b.resist }).every((k) => least(a.resist[k] || 0, b.resist[k] || 0)) && less;
 }
 
+/* What a weapon is to change to: { is: its discipline ("scythe"), skill: melee, ranged or magic }, or null for anything else. */
+function weaponKind(id) {
+  const it = ITEMS[id], is = it && it.type === 'weapon' ? disciplineOf(roleKeyOf(it, null)) : null;
+  return is ? { is, skill: it.weaponType === 'ranged' || it.weaponType === 'magic' ? it.weaponType : 'melee' } : null;
+}
+
 /**
  * HOW MANY OF EACH STACK THE COMPANY HAS A USE FOR: { item: copies }, all that Sell spare gear leaves of the plain gear a hero's tier has reached.
  * It kept the whole stack of every piece any hero could trade for, so a live four with 60 kinds of gear was offered none to sell (Tyler
@@ -163,6 +170,7 @@ function worse(a, b) {
  *                     better pieces beat on every number and fill its places (a plain Iron Helm beside a True one). A sidegrade counts for the hero that
  *                     holds it alone: two tanks each kept the other's too, in both bags
  *   another weight    armor of the hero's item Level or over (offWeightKept): the best one of a slot and weight
+ *   another weapon    the best of each other kind the hero's own skill swings, of any Level
  */
 export function keepsOf(cs, bag, heroes) {
   const keeps = new Map(), left = new Map(bag.map((r) => [r.id, r.qty]));
@@ -184,6 +192,13 @@ export function keepsOf(cs, bag, heroes) {
     if (!offWeightKept(equipmentOf(cs) || {}, id)) continue;
     const key = ITEMS[id].slot + ':' + ITEMS[id].armourClass, had = best.get(key);
     if (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had])) best.set(key, id);
+  }
+  /* ...and the best weapon of each other kind the hero's own skill swings (a hammer hero's scythe): the sale offered one just bought for 21,000 gp at 46 (played
+     2026-12-25). Another skill's weapon and the practice ones still go */
+  const now = weaponKind((equipmentOf(cs) || {}).weapon);
+  for (const { id } of bag) {
+    const k = isStartKit(id) ? null : weaponKind(id), key = k && now && k.skill === now.skill && k.is !== now.is ? 'weapon:' + k.is : null, had = best.get(key);
+    if (key && (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had]))) best.set(key, id);
   }
   for (const id of best.values()) if (!keeps.has(id)) claim(id, 1);
   return keeps;

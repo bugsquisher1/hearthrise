@@ -224,6 +224,8 @@ export const ROADS = {
   expertise: 'Specjalizacja w pancerzu',
   expertise_dealt: 'Zadaje o {p} więcej obrażeń.',
   expertise_taken: 'Otrzymuje o {p} mniej obrażeń.',
+  expertise_dodge: '{p} szansy na unik ataku.',
+  expertise_crit: '+{p} szansy na trafienie krytyczne.',
   expertise_all: 'Działa na cały noszony pancerz.',
   expertise_default: 'Domyślna dla: {weapon}',
   set_expertise: 'Wybierz: {name}',

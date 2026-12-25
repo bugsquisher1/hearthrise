@@ -279,9 +279,10 @@ export const roadsOf = (weapon) => BY_WEAPON.get(weapon) || Object.freeze([]);
 export const attributeOf = (id) => HEARTH.find((h) => h.id === id) || null;
 /* ARMOR EXPERTISE (prototype, not for release: Tyler's proposal of 2026-12-25): one free choice a hero, for all its armor. `for`: the weapon types it is the default of */
 export const EXPERTISE = Object.freeze([
-  Object.freeze({ id: 'fitted', n: 'Fitted', k: 'dealt', bp: 500, icon: 'iron_platebody_fitted' }),
-  Object.freeze({ id: 'reinforced', n: 'Reinforced', k: 'taken', bp: -500, icon: 'iron_platebody_reinforced', for: Object.freeze(['shield']) }),
+  Object.freeze({ id: 'defense', n: 'Defense', k: 'taken', bp: -800, icon: 'iron_platebody', for: Object.freeze(['shield']) }),
+  Object.freeze({ id: 'dodge', n: 'Dodge', k: 'dodge', bp: 800, icon: 'iron_boots', for: Object.freeze([]) }),
+  Object.freeze({ id: 'crit', n: 'Critical Chance', k: 'crit', bp: 500, icon: 'iron_gauntlets' }),
 ]);
 export const expertiseOf = (id) => EXPERTISE.find((x) => x.id === id) || null;
-export const expertiseFor = (weapon) => (EXPERTISE.find((x) => x.for && x.for.includes(weapon)) || EXPERTISE[0]).id;
+export const expertiseFor = (weapon) => (EXPERTISE.find((x) => x.for && x.for.includes(weapon)) || EXPERTISE[2]).id;
 export const favoredOf = (id) => FAVORED.find((f) => f.id === id) || null;

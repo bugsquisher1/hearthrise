@@ -224,6 +224,8 @@ export const ROADS = {
   expertise: 'Especialidade em Armadura',
   expertise_dealt: 'Causa {p} a mais de dano.',
   expertise_taken: 'Recebe {p} a menos de dano.',
+  expertise_dodge: '{p} de chance de esquivar de um ataque.',
+  expertise_crit: '+{p} de Chance de Crítico.',
   expertise_all: 'Vale para toda a armadura equipada.',
   expertise_default: 'Padrão para {weapon}',
   set_expertise: 'Escolher {name}',

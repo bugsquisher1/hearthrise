@@ -27,7 +27,7 @@ import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, 
 import { costWords, onBoard, pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
 
 const FIRE = Object.freeze({ w: 72, h: 60 });
-const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 456, 586]), FAVORED_W = Object.freeze([54, 82, 86]), FAVORED_Y = 38, EXPERT_Y = 96, EXPERT_X = Object.freeze([352, 500]);
+const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 456, 586]), FAVORED_W = Object.freeze([54, 82, 86]), FAVORED_Y = 38, EXPERT_Y = 96, EXPERT_X = Object.freeze([352, 470, 586]);
 
 export const mapHtml = () => '<div class="itl-map" role="group" aria-label="' + esc(t('roads.map_label')) + '"><canvas class="itl-stone" width="' + PLACE.w / 2 + '" height="' + PLACE.h / 2 + '" aria-hidden="true"></canvas>'
   + '<canvas class="itl-hearth" width="' + FIRE.w + '" height="' + FIRE.h + '" aria-hidden="true"></canvas><div class="itl-points"><b></b><span></span></div><div class="itl-sum"></div><div class="itl-over"></div></div>';
@@ -103,7 +103,7 @@ function attributesHtml(ctx, sc, v, book) {
   EXPERTISE.forEach((x, i) => {
     const on = expert === x.id, X = EXPERT_X[i], says = t('roads.expertise_' + x.k, { p: share(Math.abs(x.bp)) });
     html += press(ctx, sc, { kind: 'favored', tone: on ? 'learned' : 'open', at: [X, EXPERT_Y, PLACE.pick], sel: 'e|' + x.id, icon: ['item', x.icon], name: x.n, state: t(on ? 'roads.active' : 'roads.expertise'), tip: book.add('e|' + x.id, { name: x.n, sub: t('roads.expertise'), lines: [says] })['data-ic-tip'] })
-      + '<span class="itl-label is-pick' + (on ? ' is-mine' : '') + '"' + put({ left: X + 28, top: EXPERT_Y - 22, width: i ? 140 : 100 }) + '><i>' + esc(x.n) + '<small>' + esc(x.k === 'dealt' ? '+5% Damage' : '−5% Damage Taken') + '</small></i></span>';
+      + '<span class="itl-label is-pick' + (on ? ' is-mine' : '') + '"' + put({ left: X + 28, top: EXPERT_Y - 22, width: [80, 80, 100][i] }) + '><i>' + esc(x.n) + '<small>' + esc('+' + share(Math.abs(x.bp))) + '</small></i></span>';
   });
   html += label('is-road is-favored', { left: 220, top: 18, width: 108 }, t('roads.favored'), esc(early ? t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) : t('roads.free_town')));
   FAVORED.forEach((f, i) => {

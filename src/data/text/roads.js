@@ -234,6 +234,8 @@ export const ROADS_TEXT = Object.freeze({
   expertise: 'Armor Expertise',
   expertise_dealt: 'Deals {p} more damage.',
   expertise_taken: 'Takes {p} less damage.',
+  expertise_dodge: '{p} chance to dodge an attack.',
+  expertise_crit: '+{p} Critical Chance.',
   expertise_all: 'Counts for all armor worn.',
   expertise_default: 'Default for {weapon}',
   set_expertise: 'Choose {name}',

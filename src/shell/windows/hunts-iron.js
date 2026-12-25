@@ -10,7 +10,7 @@ import { rows, text, cls, prop, attr, element, markup } from '../../render/paint
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold, withSeps } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { fitWords, adviceOf } from '../hunt-list.js';
+import { fitWords, tagOf, adviceOf } from '../hunt-list.js';
 import { heldOn, tallyLine } from '../../session/tally-sections.js';
 import { rowLines } from '../live-events-view.js';
 import { patchParts } from '../goto.js';
@@ -127,7 +127,9 @@ export function patchGrounds(root, ctx, sc, v) {
       text(pay.lastElementChild, xp ? ' ' + t('depth.per_hour') : '');
       prop(pay, 'hidden', !xp);
       const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
-      text(tag, said ? t(TAGS[said]) : '');
+      const line = tagOf(said ? t(TAGS[said]) : '', r.hunt);
+      text(tag, line.words);
+      attr(tag, 'title', line.tip);
       attr(tag, 'data-tag', said);
       patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(v.tally, r.hunt).map(tallyLine)));
       rows(li.querySelector('.hw-hunt-events'), rowLines(cs, r.hunt), {

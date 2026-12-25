@@ -24,6 +24,7 @@ import { HUNT_GROUNDS, underFloorSharePm, groundOfHunt } from '../data/hunt-grou
 import { PARTY } from '../data/party.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';
+import { DANGER_GROUNDS } from '../data/danger.js';
 import { SUPPLIES, healerWanted } from '../data/supplies.js';
 import { SESSION_LIMITS } from '../data/hunt-sessions.js';
 import { levelOf } from '../session/character-sections.js';
@@ -60,6 +61,20 @@ export function shownBand(huntId) {
   if (!h || !Array.isArray(h.band)) return null;
   const g = groundOfHunt(huntId);
   return g && Number.isInteger(g.endsAtLevel) ? [h.band[0], Math.min(h.band[1], g.endsAtLevel - 1)] : h.band.slice();
+}
+
+/** WHAT A GROUND PAYS MORE OF: { words, tip } on one that leans (src/data/ground-rates.js xpPm: more Level XP and less gold, or the reverse), or
+    null on an even one. Read off the row the engine pays by, never typed. */
+export function leanOf(huntId) {
+  const pm = (DANGER_GROUNDS[huntId] || {}).xpPm;
+  if (!Number.isInteger(pm) || pm === 1000) return null;
+  const v = { pct: Math.abs(pm - 1000) / 10 };
+  return pm > 1000 ? { words: t('hunts.lean_xp'), tip: t('hunts.lean_xp_tip', v) } : { words: t('hunts.lean_gold'), tip: t('hunts.lean_gold_tip', v) };
+}
+/** The word a ground's line carries (`said`, or '') with what the ground pays more of after it: { words, tip (null on an even ground) }. */
+export function tagOf(said, huntId) {
+  const lean = leanOf(huntId);
+  return { words: [said, lean && lean.words].filter(Boolean).join(' · '), tip: lean ? lean.tip : null };
 }
 
 /** One line per hunt ground, lowest band first (ties by name). */

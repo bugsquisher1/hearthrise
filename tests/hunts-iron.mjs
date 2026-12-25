@@ -42,6 +42,7 @@
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
 //   HU-25 a member home while another player's heroes hunt on: the Risk the server tells of that hunt is lit with its Death Risk, and on Bold the press asks once
 //         before it goes, in both interfaces; with none told, no Risk is lit and no Death Risk said (2026-12-23)
+//   HU-45 a ground that leans says More XP or More Gold on its line, with its share in the tooltip, and an even one says neither (played with HU-22)
 //   HU-40 at 1440x900 the whole map stands in its box with no ground's name cut in the list, in three languages (played through 2026-12-24); on a window
 //         narrower than that, a ground picked is brought whole into view (2026-12-23: Mill Cellar and Quickthorn Maze stood half behind the frame)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
@@ -693,7 +694,7 @@ async function checks(overrides, shots, opts) {
       if (sent.join() !== 'hr_hunt_party_leave 1,hr_hunt_party_leave 2,hr_hunt_party_start 0 mosslight_glade') fails.push(at + 'the press sent ' + JSON.stringify(sent));
       await done('HU-30', it);
     }));
-    if (runs('HU-22')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
+    if (runs('HU-22', 'HU-45')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 108, paid: 600864 }), { page } = it;
       const read = () => page.evaluate((w) => { const all = (s) => [...document.querySelectorAll(w + '.hw-hunt-list ' + s)], go = document.querySelector(w + '.hw-fold-go'), box = (e) => e.getBoundingClientRect();
         return { heads: all('.hw-hunt-head').map((e) => e.textContent), past: all('.hw-hunt[data-group="past"]').length, says: go ? go.textContent : '',
@@ -703,9 +704,15 @@ async function checks(overrides, shots, opts) {
       else {
         await page.click(W + '.hmap-tab[data-region="greenhaven"]');
         await page.waitForTimeout(500);
-        const shut = await read(), open = await press('.hw-fold-go'), again = await press('.hw-fold-go'), outgrown = (r) => r.heads.filter((x) => x === 'Outgrown').length;
+        const shut = await read(), open = await press('.hw-fold-go');
+        /* what a ground pays more of, off the row the engine pays by (src/data/ground-rates.js xpPm), with its share in the tooltip */
+        const leans = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hunt-list .hw-hunt[data-hunt]')].map((li) => { const e = li.querySelector('.hw-hunt-tag'); return [li.dataset.hunt, e.textContent, e.title, e.scrollWidth > e.clientWidth + 1]; }), W);
+        const again = await press('.hw-fold-go'), outgrown = (r) => r.heads.filter((x) => x === 'Outgrown').length;
         await shot(page, 'hunts-iron-outgrown-' + viewport.width);
         if (!/^Show Outgrown Grounds \(\d\)$/.test(shut.says) || outgrown(open) !== 1 || !(open.past > 1) || open.says !== 'Hide Outgrown Grounds' || again.says !== shut.says || again.past !== shut.past) fails.push('HU-22 the outgrown grounds' + size + ' ' + JSON.stringify([shut, open, again]));
+        const badLean = leans.filter(([hunt, words, tip, cut]) => { const pm = (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000, more = pm > 1000 ? 'More XP' : pm < 1000 ? 'More Gold' : '';
+          return cut || (more ? !words.endsWith(more) || !tip.startsWith('+' + Math.abs(pm - 1000) / 10 + '% ' + (pm > 1000 ? 'Level XP' : 'Gold')) : /More/.test(words) || tip); });
+        if (badLean.length || !leans.some((x) => /More XP$/.test(x[1])) || !leans.some((x) => /More Gold$/.test(x[1]))) fails.push('HU-45 what a ground pays more of' + size + ' ' + JSON.stringify(badLean.length ? badLean : leans));
         if (shut.heads[0] !== 'Recommended' || shut.over.length) fails.push('HU-22 a ground\'s region lies over its pay' + size + ' ' + JSON.stringify(shut));
       }
       await done('HU-22', it);
@@ -1159,6 +1166,7 @@ const MUTANTS = [
   ['HU-24 the press puts nothing on the bar', 'src/shell/windows/hunts.js', ': addWeaponMoves(to))', ': Promise.resolve({ ok: true }))'],
   ['HU-20 the food that is out is not named', 'src/shell/windows/hunt-iron-prep.js', "COLS.filter(([k]) => UNIT[k] && cells[k]", "COLS.filter(([k]) => false && cells[k]"],
   ['HU-22 the Outgrown heading and the fold share a key', 'src/shell/windows/hunt-fold.js', "hunt: '~pastfold'", "hunt: '~past'"],
+  ['HU-45 a leaning ground says nothing of it', 'src/shell/windows/hunts-iron.js', 'text(tag, line.words);', "text(tag, said ? t(TAGS[said]) : '');"],
   ['HU-22 a region runs into its pay', 'src/shell/windows/hunts-iron.js', "cls(li, 'is-afar', !!own && own !== region);", ''],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],
   ['HU-11 a food says its flat number, not the ground\'s', 'src/shell/windows/hunt-iron-prep.js', 'return n > 0 && lv ? restoresOn(', 'return false ? restoresOn('],

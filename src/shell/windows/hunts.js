@@ -48,7 +48,7 @@ import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../arm
 import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, stakesOf, yardWords } from '../go-ask.js';
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
-import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, diedOnPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, diedOnPick, adviceTag, tagOf, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hunt-detail.js';
@@ -321,10 +321,10 @@ renderHunts.patch = function patchHunts(body, shown) {
         text(band, fit ? fit.words : '');
         attr(band, 'data-tone', fit ? fit.tone : null);
         prop(band.previousElementSibling, 'hidden', !fit || !fit.words);
-        const tag = adviceTag(r, rec, step), best = bestLine(bests, r.hunt);
-        text(li.querySelector('.hw-hunt-fits'), tag);
+        const tag = tagOf(adviceTag(r, rec, step), r.hunt), best = bestLine(bests, r.hunt);
+        text(li.querySelector('.hw-hunt-fits'), tag.words); attr(li.querySelector('.hw-hunt-fits'), 'title', tag.tip);
         text(li.querySelector('.hw-hunt-bestline'), best);
-        prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);
+        prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag.words || !best);
         /* Tamsin's tallies held on this ground, the server's count ("Gray Wolves 112/200"). */
         patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(tally, r.hunt).map(tallyLine)));
         /* A live event on this ground or its boss, the server's (live-events-view.js rowLines): Open Halls frees its call out. */

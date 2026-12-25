@@ -70,6 +70,22 @@ const breath = (im) => { const w = foot(im) - 17; return place(im, (x, y) => (y 
 const AWAY = { s: 1, se: -1, e: -1, ne: -1, n: 1, nw: 1, w: 1, sw: 1 };
 const lean = (im, f, k) => { const b = foot(im) - 6, dx = (y) => (y >= b ? 0 : Math.min(k, Math.ceil(((b - y) * k) / 30))); return place(k > 1 ? breath(im) : im, (x, y) => [x + AWAY[f] * dx(y), y]); };
 
+/* the Grimoire's turns came back up to six rows taller than the hero they turn: the same whole rows of coat, fur or snow go from every frame of such a facing */
+const TALL = { santa: 45, krampus: 46, snowman: 45 };
+const top = (im) => { for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) if (im.data[(y * F + x) * 4 + 3]) return y; return 0; };
+const turned = new Map();
+function rowsOut(who, v, g) {
+  const key = [who, v, g].join();
+  if (!turned.has(key)) {
+    const im = decodePNG(readFileSync(join(ROOT, SRC, 'turn', `${who}-${v}`, NAME[g] + '.png'))), b = foot(im), n = v === 'grimoire' ? Math.max(0, b - top(im) + 1 - TALL[who]) : 0;
+    turned.set(key, Array.from({ length: n }, (_, i) => b - 8 - Math.round((i * 22) / Math.max(1, n - 1))));
+  }
+  return turned.get(key);
+}
+const without = (im, rows) => (rows.length ? place(im, (x, y) => (rows.includes(y) ? null : [x, y + rows.filter((r) => r > y).length])) : im);
+/* a pole's tip under the boots is not the hero's foot: a lowest row that thin goes, so the boots stand on the ground line */
+const footed = (im) => { for (;;) { const y = foot(im); let n = 0; for (let x = 0; x < F; x++) n += im.data[(y * F + x) * 4 + 3] ? 1 : 0; if (n >= 5) return im; im.data.fill(0, y * F * 4, (y + 1) * F * 4); } };
+
 const cache = new Map();
 /* one frame: 'attack/3' (this version's own clip), '@se/attack/3' another facing's, '~e/attack/3' another facing's flipped, 'still' the standing picture */
 function frame(who, v, f, ref) {
@@ -79,13 +95,14 @@ function frame(who, v, f, ref) {
   const key = [who, v, g, r, mirror].join();
   if (cache.has(key)) return cache.get(key);
   let im;
-  if (r === 'still') im = decodePNG(readFileSync(join(ROOT, SRC, 'turn', `${who}-${v}`, NAME[g] + '.png')));
+  if (r === 'still') im = footed(decodePNG(readFileSync(join(ROOT, SRC, 'turn', `${who}-${v}`, NAME[g] + '.png'))));
   else {
     const [clip, n] = r.split('/'), seed = /-\d+$/.test(clip) ? clip : `${clip}-${v}-51`;
     im = clean(decodePNG(readFileSync(join(ROOT, SRC, 'raw', who, seed, g, n + '.png'))), who, 12);
     const roof = ((PICKS[who] || {})[v] || {}).roof?.[`${clip}/${g}`]; // a glow the generator set over the hood, in the look's own colors: nothing over that row is the hero's
     if (roof) im = place(im, (x, y) => (y < roof ? null : [x, y]));
   }
+  im = without(im, rowsOut(who, v, g));
   if (mirror) im = flip(im);
   cache.set(key, im);
   return im;

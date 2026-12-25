@@ -9573,6 +9573,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/hunt-core/run-all.mjs
+      # tests/real-parties.mjs
+      - name: Real parties — the balance test plays, repeats itself and names nobody
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/real-parties.mjs
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-60: Return load's mutants, out of in-page-15 (lane/inpage-timeouts2, 2026-12-04). They registered themselves beside Hunt screen

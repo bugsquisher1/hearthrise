@@ -1162,6 +1162,13 @@ async function setupArm(db, M) {
     const I = await imp('src/session/carry-on-intents.js'), { list, account } = await clientOf(db, A, [0]), read = await I.carryOnPlan(account, list[0], null);
     const mine = await I.carryOn(account, list[0], read.ok ? read.plan.gold : 0, null, [], null, read.plan), now = await openOf(db, A), use = Number(await one(db, 'select public.hr_hunt_active_set($1::uuid, 0)', [A]));
     if (!mine.ok || !now[0] || now[0].preset !== 0 || use !== 0) bad.push('CO-SETUP the page\'s press took off what the hero wore: ' + (mine.error || 'ok') + ', session Setup ' + (now[0] || {}).preset + ', in use ' + use);
+    /* A LONE HERO'S HUNT AGAIN TOO (2980-hunt-again-worn-bar.sql): the last hunt was on 0, 1 is in use since */
+    await homeAll(db, A);
+    r = await as(db, A, 'select public.hr_hunt_preset_apply(0, 1, $1::uuid)', [idem()]);
+    if (!r || r.ok !== true) return bad.concat('CO-SETUP HARNESS: Setup 1 answered ' + JSON.stringify(r));
+    r = await as(db, A, 'select public.hr_hunt_restart(0, $1::uuid, $2::uuid)', [await one(db, 'select id::text from public.hunt_sessions where user_id = $1 order by entered_at desc, id limit 1', [A]), idem()]);
+    const again = await openOf(db, A);
+    if (!r || r.ok !== true || !again[0] || again[0].preset !== 1) bad.push('CO-SETUP Hunt Again goes on the last hunt\'s bar: ' + JSON.stringify(r && r.error) + ', session Setup ' + (again[0] || {}).preset);
     /* a ground with no pointer goes on the first Setup */
     await homeAll(db, A);
     await db.query('delete from public.hunt_density where user_id = $1 and hunt_id = $2', [A, THICKET]);
@@ -2534,6 +2541,8 @@ const MUTANTS = [
     find: '    v_preset := coalesce(public.hr_ground_setup_of(p_uid, v_st.slot, v_hunt), 0);', replace: '    v_preset := 0;' },
   { name: 'Hunt Again puts the last hunt\'s loadout back on', arm: 'setup', want: /^CO-SETUP the page's press took off/, src: ['src/session/carry-on-intents.js',
     '  await goAsWorn(account, shown);\n', ''] },
+  { name: 'a lone hero\'s Hunt Again takes the last hunt\'s bar', arm: 'setup', want: /^CO-SETUP Hunt Again goes on/, fn: 'public.hr_hunt_restart(integer,uuid,uuid,text)',
+    find: 'public.hr_hunt_active_set(v_uid, p_slot), v_s.hours_limit', replace: 'v_s.preset, v_s.hours_limit' },
   { name: 'the Start hands over what a saved loadout wears', arm: 'dress', want: /^CO-DRESS a partner's loadout/, src: ['src/core/upgrade-pick.js',
     "(left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);", '(left.get(slot).get(id) || 0);'] },
   { name: 'the server puts nothing on', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, fn: FN.wear,

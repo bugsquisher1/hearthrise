@@ -16,7 +16,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG } from './png.mjs';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'icons-bundle', 'pixel', 'items');
-// the Stoker's Ring as it was before it got a picture no other ring shares (2026-12-25)
+// the Stoker's Ring and Riverstone Earrings as they were before they got pictures no other jewel shares (2026-12-25)
 const FIRST = join(DIR, '..', '..', '..', '..', 'art', 'world-src', 'gen-2026-12-25-icons', 'refs');
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const put = (img, x, y, h) => { const i = (y * img.width + x) * 4; [img.data[i], img.data[i + 1], img.data[i + 2]] = hex(h); img.data[i + 3] = 255; };
@@ -41,7 +41,7 @@ const brown = (x, y, [r, , b]) => r > b + 14;
 const ANVIL = ['KKKKKKKKKK', 'KLLLLLLMLK', 'KKMMMMMMKK', '.KKMMMDKK.', '...KMDK...', '..KKMDKK..', '.KLMMMDDK.', '.KKKKKKKK.'];
 const INK = { K: '#0b0a0c', D: '#2c2e33', M: '#4a4d54', L: '#969aa1' };
 function anvils() {
-  const img = decodePNG(readFileSync(join(DIR, 'riverstone_earrings.png')));
+  const img = decodePNG(readFileSync(join(FIRST, 'riverstone_earrings_first.png')));
   /* the hooks stay (rows to 10), the stones under them leave */
   for (let y = 11; y < img.height; y++) for (let x = 0; x < img.width; x++) img.data[(y * img.width + x) * 4 + 3] = 0;
   for (const x0 of [5, 16]) {

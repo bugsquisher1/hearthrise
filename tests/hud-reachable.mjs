@@ -1101,7 +1101,7 @@ async function main() {
   if (shard.line) console.log(shard.line);
   const MINE = scopedMutants('tests/hud-reachable.mjs', shard.list, { tag: shard.tag });
   if (!MINE.length) process.exit(0);
-  const clean = await cleanControl(() => checks(null, null));
+  const clean = await cleanControl(() => checks(null, null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   const counts = { caught: 0, harness: 0, escaped: 0 };

@@ -175,6 +175,8 @@ const HS23_HARNESS = !(HS23_PCT >= 5 && HS23_HP / 2 >= SEWER_BLOW.hit)
 const xpInto = (L, share) => charXpForLevel(L) + Math.ceil(share * (charXpForLevel(L + 1) - charXpForLevel(L)));
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
+/* Power Strike hits one, so its saved count of targets hit is sent back as the count in range (src/session/played-slot.js) */
+const sentOf = (conds) => conds.map((c) => ({ ...c, metric: c.metric === 'enemies_in_aoe' ? 'enemies_in_range' : c.metric }));
 /* The scene and its log play huntPlaybackDelayMs behind the server (src/session/config.js): the fixture's
    window is stated that far in the past, so its events are due the moment it lands. */
 FIXTURE.hunt_server_now_ms += (await import(pathToFileURL(join(ROOT, 'src/session/config.js')).href)).SESSION_CONFIG.huntPlaybackDelayMs;
@@ -1427,7 +1429,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             const shown = Array.from(document.querySelectorAll('.ca-cond[data-cond="0"] [data-f="metric"] option')).map((o) => o.value);
             const win = document.querySelector('[data-hs-win="configure-action"]').getBoundingClientRect();
             const mid = Math.abs((win.left + win.width / 2) - window.innerWidth / 2);
-            return { ok: JSON.stringify(shown) === JSON.stringify(reg.offeredMetrics().map((m) => m.id)), shown, title: document.querySelector('.ca-rank').textContent,
+            return { ok: JSON.stringify(shown) === JSON.stringify(reg.offeredMetrics().map((m) => m.id).filter((id) => !['enemies_in_aoe', 'target_weak', 'target_resists', 'target_resists_party'].includes(id))), shown, title: document.querySelector('.ca-rank').textContent,
               picked: (document.querySelector('.ca-runs .ca-row.is-on .ca-name') || {}).textContent, tab: (document.querySelector('.ca-tab[aria-selected="true"]') || {}).textContent, mid };
           });
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));
@@ -1464,7 +1466,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const sent = s.calls.filter((c) => c.name === 'hr_action_set_options').map((c) => c.body.p_opts);
           const sl = sent[0] && sent[0].slots;
           if (sent.length !== 1 || !Array.isArray(sl) || sl.length !== 20 || JSON.stringify(sl[2].conditions) !== '[{"metric":"self_hp_pct","op":"lt","value":40}]'
-            || JSON.stringify(sl[0]) !== JSON.stringify({ action: FIXTURE.hunt_settings.slots[0].action, conditions: FIXTURE.hunt_settings.slots[0].conditions, join: 'and' })) {
+            || JSON.stringify(sl[0]) !== JSON.stringify({ action: FIXTURE.hunt_settings.slots[0].action, conditions: sentOf(FIXTURE.hunt_settings.slots[0].conditions), join: 'and' })) {
             fails.push('HS-7 the save sent ' + JSON.stringify(sent).slice(0, 300));
           }
           const done = await wait(page, () => !document.querySelector('[data-hs-win="configure-action"]'), null);
@@ -1542,7 +1544,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     if (run('HS-19', 'HS-22')) { // HS-19 drag on the bar: onto an empty slot it moves; onto an action a menu (Swap / Insert / cancel); one intent per choice; the status line clears
       const { ctx, page, s, up } = await open({ clock: true });
       if (up) {
-        const wire = (x) => (x ? { action: x.action, conditions: x.conditions, join: x.join || 'and' } : null);
+        const wire = (x) => (x ? { action: x.action, conditions: sentOf(x.conditions), join: x.join || 'and' } : null);
         const base = Array.from({ length: 20 }, (_, i) => wire(FIXTURE.hunt_settings.slots[i]));
         const drag = (from, to) => page.evaluate(([f, t]) => {
           const dt = new DataTransfer();
@@ -2328,7 +2330,7 @@ const MUTANTS = [
   ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
   ['a free character gets no basic analyzer', 'src/shell/widgets/analyzer.js', 'const a = analyzerOf(ctx.character);', 'const a = premium ? analyzerOf(ctx.character) : null;'],
   ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
-  ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "options(offeredMetrics().map((m) => [m.id, m.say]))", "options([['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']])"],
+  ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "fill(test, testsFor(a, m.id).map((x) => [x.id, x.say]));", "fill(test, [['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']]);"],
   ['the controls stay on while a bar intent is in flight', 'src/shell/windows/configure-action.js', '  const off = s.pending;', '  const off = false;'],
   ['the bar hides in town', 'src/data/hud-widgets.js', "removable: true, when: 'always',\n    phone: Object.freeze({ dy: 2 }),", "removable: true, when: 'hunt',\n    phone: Object.freeze({ dy: 2 }),"],
   ['the comparison never shows', 'src/shell/windows/configure-action.js', '  const cmp = hover && picked && hover !== picked ? compareLines(hover, picked) : [];', '  const cmp = [];'],
@@ -2456,7 +2458,7 @@ async function main() {
       : 'hunt-screen: panels mount; patch in place; intents only; the analyzer is the server’s; badge defaults; each log line once' + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
-  /* --shard=K/N: the mutants split over N CI jobs (in-page-3 … in-page-9, in-page-14 … 16), BALANCED BY MEASURED TIME
+  /* --shard=K/N: the mutants split over N CI jobs (in-page-3 to in-page-5), BALANCED BY MEASURED TIME
      (2026-10-22: round-robin by count let shard 1/3 hit its 46-min limit on run 39765799475 — a mutant
      costs 2-155 s). planShards (tools/lib/mutant-scope.mjs) books each mutant at its seconds in
      tests/hunt-screen.mutant-times.json; checkShards proves the plan is a partition (every mutant in
@@ -2489,7 +2491,7 @@ async function main() {
     for (const [name] of mine) console.log('    ' + name + ' — ' + scope.why.get(name));
     if (!mine.length) { console.log('hunt-screen --mutate' + tag + ': no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
   } else if (process.env.HR_MUTANT_SCOPE) console.log('  scope: every mutant — ' + scope.why);
-  const clean = await cleanControl(() => checks(null, null));
+  const clean = await cleanControl(() => checks(null, null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   const caughtBy = await caughtRules();

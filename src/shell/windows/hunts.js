@@ -66,7 +66,7 @@ import { patchAfter, actAfter } from './hunt-after-pane.js';
 import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
 import { patchHolds, yardHold, actStopJobs, HOLD_ACTS } from '../stop-jobs.js';
-import { patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance, sayFoot } from './company-pane.js';
+import { patchPlan, actPlan, PLAN_ACTS, stanceHtml, patchStance, sayFoot } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
@@ -76,7 +76,7 @@ import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
-import { scratchSlot, leadCtx, coachedTab } from './hunt-scratch.js';
+import { scratchSlot, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
@@ -155,11 +155,11 @@ export function leadWords(o) {
   return o.follower ? t('hunts.lead_follower') : o.party ? t('hunts.lead_party') : t('hunts.lead_solo');
 }
 
-/* The setup Enter goes as: the one picked under Go as while the server still lists it, else the ground's own (the server's pointer,
-   company-pane.js), else the one in use. */
-export function chosenOf(sc, setups, pointer) {
+/* The setup Enter goes as: the one picked under Go as in this opening while the server still lists it, else the one in use, so what the player wears
+   goes in. The loadout a ground was last hunted with never goes back on by itself (Tyler 2026-12-25: a hammer put back over a scythe at every Start). */
+export function chosenOf(sc, setups) {
   if (!setups || !setups.length) return null;
-  const p = setups.find((x) => x.preset === sc.goAs) || setups.find((x) => x.preset === pointer) || setups.find((x) => x.inUse) || setups[0];
+  const p = setups.find((x) => x.preset === sc.goAs) || setups.find((x) => x.inUse) || setups[0];
   return p.preset;
 }
 
@@ -173,7 +173,7 @@ async function asChosen(cs, sc, ctx, go, party = true) {
   if (pressJobBlock(cs, ctx.peers(), party)) return { ok: false, error: 'trade_job_open' };
   await settleTownActivity(cs);
   const s = settingsOf(cs);
-  const want = chosenOf(sc, setupsOf(cs), goAsOf(cs, sc.pick));
+  const want = chosenOf(sc, setupsOf(cs));
   if (s && Number.isInteger(want) && want !== s.preset) {
     const a = await cs.applyPreset(want);
     if (!a || !a.ok) return heldBy(a, ctx) || { ok: false, error: 'network' };
@@ -192,7 +192,7 @@ function carriedWords(lines) {
  *  forgets an Enter the player pressed in an earlier one (its close is spent or moot), and a confirm asked in one (QA pass 9 F1). */
 export function renderHunts(shown) {
   const ctx = leadCtx(shown);
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.linked = sc.pick; dropAsk(sc); }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.linked = sc.pick; sc.goAs = null; dropAsk(sc); }
   /* the new interface builds its own window into this shell (hunts-iron.js), or says it is on its way */
   if (ctx && uiIron(ctx.doc)) return '<div class="hw-hunts is-iron"></div>';
   return '<div class="hw-hunts">'
@@ -275,7 +275,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level).hunt; sc.auto = true; }
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
@@ -371,7 +371,7 @@ export function patchPage(det, ctx, sc, v) {
   if (!page) text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried ? carriedWords(carried) : '');
   /* GO AS, BEFORE YOU GO, WITH A PARTY: the server's setups, bar, stamina and gold, and this account's open heroes. */
   const setups = setupsOf(cs);
-  const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
+  const chosen = chosenOf(sc, setups);
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
   const going = goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt);
   const before = now || page ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null, going });

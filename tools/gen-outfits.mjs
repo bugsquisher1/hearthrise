@@ -44,14 +44,15 @@ import { isMain } from '../tests/_is-main.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* THE FORWARD FILE (hero creation 2026-12-23): 1675 carries every row again with the Grove Robe's hood, robe and boots and the Hooded Leathers' boots in their regions; 1269 stays as applied history.
+/* THE FORWARD FILE (Christmas outfits 2026-12-25): 2971 carries every row again with the gift looks and the instant each is given until (hr_outfits.gift_before, 2970-gift-looks.sql); 2625 stays as applied history.
+   (hero creation 2026-12-23): 1675 carries every row again with the Grove Robe's hood, robe and boots and the Hooded Leathers' boots in their regions; 1269 stays as applied history.
    (art thread 2026-12-15): 1269 carried every row again with the five all-weapon looks (a version for every role); 1266 stays as applied history.
    (lane/wardrobe-dyes 2026-12-15): 1266 carried every row again with the nine dyed looks' regions; 1264 (the roles) stays as staged history.
    (lane/wardrobe-shop 2026-12-14): 1262-wardrobe-looks-outfits-catalogue.generated.sql (the sixteen wardrobe looks) stays as
    staged history; this one carries every row again WITH ITS ROLES (hr_outfits.roles: the weapon roles a look has a version for, null = every
    role's; src/data/hunt-outfits.js OUTFIT_VERSIONS) and applies after it (its §0 still refuses before 2027-05-19-faction-outfit-path.sql:
    under the reader before that file, every hero would own every faction look). hr_outfit_set reads the roles (1265-outfit-versions.sql). */
-export const OUT_FILE = '2625-javelin-outfits-catalogue.generated.sql';
+export const OUT_FILE = '2971-gift-outfits-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /** The dye colours from the token sheet, index by index. */
@@ -83,7 +84,7 @@ export function lookPieceProblems(looks, factionPieces) {
 /** The rows the catalogue writes, in order: the listed outfits, then the staged faction looks (no sheet yet, so no regions). */
 export function lookRows(O) {
   return [...O.OUTFIT_IDS.map((id) => [id, O.OUTFIT_ROWS[id]]),
-    ...Object.entries(O.STAGED_OUTFITS || {}).map(([id, pieces]) => [id, { premium: false, regions: [], bundle: null, pieces, versions: null }])];
+    ...Object.entries(O.STAGED_OUTFITS || {}).map(([id, pieces]) => [id, { premium: false, regions: [], bundle: null, pieces, versions: null, gift: null }])];
 }
 
 /** The generated SQL for these rows. Throws on anything the server would have to guess about. */
@@ -117,7 +118,8 @@ function buildSqlRaw(O, dyes, palette, factionPieces) {
   }
   const rows = ids.map((id, i) => "  ('" + id + "', " + rowOf[id].premium + ", '{" + rowOf[id].regions.join(',') + "}', " + (i + 1)
     + ', ' + (bundleOf(id) ? "'" + bundleOf(id) + "'" : 'null') + ', ' + (piecesOf(id) ? "'{" + piecesOf(id).join(',') + "}'" : 'null')
-    + ', ' + (rolesOf(id) ? "'{" + rolesOf(id).join(',') + "}'" : 'null') + ')');
+    + ', ' + (rolesOf(id) ? "'{" + rolesOf(id).join(',') + "}'" : 'null') + ', ' + (rowOf[id].gift ? "'" + rowOf[id].gift + "'" : 'null') + ')');
+  const gifts = ids.filter((id) => rowOf[id].gift).sort().map((id) => id + ':' + Date.parse(rowOf[id].gift) / 1000).join('|');
   const bundles = ids.filter(bundleOf).map((id) => id + ':' + bundleOf(id)).sort().join('|');
   const pieced = ids.filter(piecesOf).sort().map((id) => id + ':' + piecesOf(id).join('+')).join('|');
   const versioned = ids.filter(rolesOf).sort().map((id) => id + ':' + rolesOf(id).join('+')).join('|');
@@ -153,6 +155,9 @@ begin
      or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'hr_faction_company_claims') = 0
      or to_regclass('public.hr_faction_outfits') is null then
     raise exception 'PRECONDITION: apply 1068-faction-company.sql first (hr_outfits.pieces, and hr_outfit_owned owning a faction look only for a company holding every piece: before it, every hero would own one)'; end if;
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_outfits' and column_name = 'gift_before')
+     or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'account_gift_look') = 0 then
+    raise exception 'PRECONDITION: apply 2970-gift-looks.sql first (hr_outfits.gift_before, and hr_outfit_owned owning a gift look only for the account that picked it: before it, every hero would own one)'; end if;
 end $mig$;
 
 create table if not exists public.hr_outfits (
@@ -182,10 +187,10 @@ alter table public.hr_outfits add constraint hr_outfits_roles_shape check (roles
 comment on column public.hr_outfits.roles is
   'tools/gen-outfits.mjs (src/data/hunt-outfits.js OUTFIT_VERSIONS): the weapon roles this look has a version for; null = every role. hr_outfit_set refuses no_version for any other.';
 
-insert into public.hr_outfits (outfit_id, premium, regions, sort, bundle, pieces, roles) values
+insert into public.hr_outfits (outfit_id, premium, regions, sort, bundle, pieces, roles, gift_before) values
 ${rows.join(',\n')}
   on conflict (outfit_id) do update set premium = excluded.premium, regions = excluded.regions, sort = excluded.sort, bundle = excluded.bundle,
-    pieces = excluded.pieces, roles = excluded.roles;
+    pieces = excluded.pieces, roles = excluded.roles, gift_before = excluded.gift_before;
 delete from public.hr_outfits where outfit_id <> all (array[${ids.map((id) => "'" + id + "'").join(', ')}]);
 
 insert into public.hr_outfit_dyes (idx, hex) values
@@ -224,6 +229,12 @@ begin
   if (select string_agg(outfit_id || ':' || array_to_string(roles, '+'), '|' order by outfit_id collate "C") from public.hr_outfits where roles is not null)
      is distinct from ${versioned ? "'" + versioned + "'" : 'null'} then
     raise exception 'outfits-catalogue: the weapon versions are not the data''s'; end if;
+  if (select string_agg(outfit_id || ':' || extract(epoch from gift_before)::bigint, '|' order by outfit_id collate "C") from public.hr_outfits where gift_before is not null)
+     is distinct from ${gifts ? "'" + gifts + "'" : 'null'} then
+    raise exception 'outfits-catalogue: the gift looks are not the data''s'; end if;
+  if exists (select 1 from public.hr_outfits o where o.gift_before is not null
+              and o.outfit_id = any (public.hr_outfit_owned('00000000-0000-4000-8000-0000005c0a70'::uuid, 0))) then
+    raise exception 'outfits-catalogue: an account that picked none owns a gift look'; end if;
   begin
     update public.hr_outfits set roles = '{wizard}' where outfit_id = (select min(outfit_id) from public.hr_outfits);
     raise exception 'outfits-catalogue: hr_outfits took a version for no role';
@@ -271,8 +282,8 @@ async function selftest() {
   /* a bundle outfit is written WITH its bundle, never as a free row, and the file refuses to land before hr_outfit_owned reads bundles */
   const bundled = Object.keys(O.OUTFIT_ROWS).filter((id) => O.OUTFIT_ROWS[id].bundle);
   const sql = buildSql(O, dyes, palette, F);
-  const freeRowIn = (text, id) => new RegExp("\\('" + id + "', (true|false), '\\{[a-z,]*\\}', \\d+, null, null, (null|'\\{[a-z_,]*\\}')\\)").test(text);
-  const withBundle = (id) => sql.includes(", '" + O.OUTFIT_ROWS[id].bundle + "', null, null)");
+  const freeRowIn = (text, id) => new RegExp("\\('" + id + "', (true|false), '\\{[a-z,]*\\}', \\d+, null, null, (null|'\\{[a-z_,]*\\}'), null\\)").test(text);
+  const withBundle = (id) => sql.includes(", '" + O.OUTFIT_ROWS[id].bundle + "', null, null, null)");
   if (!bundled.length || bundled.some((id) => freeRowIn(sql, id) || !withBundle(id)) || !sql.includes("'player_cosmetics') = 0 then")) {
     console.error('  MISSED  a bundle outfit reached hr_outfits as a free row, or the file lands before hr_outfit_owned reads bundles'); bad++;
   } else console.log('  caught  a bundle outfit carries its bundle, behind the owned-list precondition');
@@ -282,7 +293,7 @@ async function selftest() {
   else console.log('  caught  the free-row probe sees a bundle outfit written without its bundle');
   /* a faction look is written WITH its pieces, never as a free row, and the file refuses to land before hr_outfit_owned reads claims */
   const looks = lookRows(O).filter(([, r]) => r.pieces).map(([id, r]) => [id, r.pieces]);
-  const withPieces = (id, pieces) => sql.includes(", '{" + pieces.join(',') + "}', null)");
+  const withPieces = (id, pieces) => sql.includes(", '{" + pieces.join(',') + "}', null, null)");
   if (looks.length < 2 || looks.some(([id, pieces]) => freeRowIn(sql, id) || !withPieces(id, pieces)) || !sql.includes("'hr_faction_company_claims') = 0")) {
     console.error('  MISSED  a faction look reached hr_outfits as a free row, or the file lands before hr_outfit_owned reads the claims'); bad++;
   } else console.log('  caught  a faction look carries its pieces, behind the claims precondition');
@@ -295,13 +306,20 @@ async function selftest() {
   else console.log('  caught  the free-row probe sees a faction look written without its pieces');
   /* THE WEAPON VERSIONS: a look is written WITH its roles, a version for no role refuses, a row with none is every role's (null) */
   const vers = Object.keys(O.OUTFIT_ROWS).filter((id) => O.OUTFIT_ROWS[id].versions);
-  const rolesIn = (text, id) => { const m = text.match(new RegExp("\\('" + id + "', [^\\n]*, ('\\{[a-z_,]*\\}'|null)\\)")); return m ? m[1] : undefined; };
+  const rolesIn = (text, id) => { const m = text.match(new RegExp("\\('" + id + "', [^\\n]*, ('\\{[a-z_,]*\\}'|null), (?:null|'[0-9TZ:-]+')\\)")); return m ? m[1] : undefined; };
   if (!vers.length || vers.some((id) => rolesIn(sql, id) === 'null' || rolesIn(sql, id) === undefined) || rolesIn(sql, 'knight') !== 'null') {
     console.error('  MISSED  a versioned look reached hr_outfits without its roles, or a base outfit with roles'); bad++;
   } else console.log('  caught  a versioned look carries its roles, a base outfit none');
   const flat = { ...O, OUTFIT_ROWS: Object.fromEntries(Object.entries(O.OUTFIT_ROWS).map(([id, r]) => [id, { ...r, versions: null }])) };
   if (vers.some((id) => rolesIn(buildSql(flat, dyes, palette, F), id) !== 'null')) { console.error('  MISSED  the roles probe reads nothing'); bad++; }
   else console.log('  caught  the roles probe sees a look written without its versions');
+  /* a gift look is written WITH its day, never as a free row, and the file refuses to land before hr_outfit_owned reads it */
+  const given = Object.keys(O.OUTFIT_ROWS).filter((id) => O.OUTFIT_ROWS[id].gift);
+  const dated = (text, id) => text.includes(", '" + O.OUTFIT_ROWS[id].gift + "')") && !new RegExp("\\('" + id + "', [^\\n]*, null\\)").test(text);
+  const undated = { ...O, OUTFIT_ROWS: Object.fromEntries(Object.entries(O.OUTFIT_ROWS).map(([id, r]) => [id, { ...r, gift: null }])) };
+  if (!given.length || given.some((id) => !dated(sql, id) || dated(buildSql(undated, dyes, palette, F), id)) || !sql.includes("'account_gift_look') = 0 then")) {
+    console.error('  MISSED  a gift look reached hr_outfits as a free row, or the file lands before hr_outfit_owned reads the day'); bad++;
+  } else console.log('  caught  a gift look carries its day, behind its precondition');
   const wizard = { ...O, OUTFIT_ROWS: { ...O.OUTFIT_ROWS, [vers[0]]: { ...O.OUTFIT_ROWS[vers[0]], versions: { wizard: 'outfit_x' } } } };
   expectThrow('a version for no role', () => buildSql(wizard, dyes, palette, F), /has a version for no role/);
   if (bad) { console.error('gen-outfits --selftest: ' + bad + ' refusal(s) did not bite'); process.exit(1); }

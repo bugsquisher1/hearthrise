@@ -453,7 +453,7 @@ const MUTANTS = [
   { name: 'the key is not read again under the lock', fn: VERB, find: "  -- A SECOND PRESS OF ONE KEY that waited on that lock answers the first one's decision (2027-04-19-key-under-lock.sql).\n  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);", repl: "  -- (cut)\n  v_r := null;", want: /^CS-KEY / },
   { name: 'a short balance keeps the key claimed', fn: VERB, find: '    delete from public.player_intents where user_id = v_uid and intent_id = p_idem;\n', repl: '', want: /^CS-SHORT / },
   { name: 'the buy does not bump the version', fn: VERB, find: "  update public.player_state set version = version + 1, updated_at = now() where user_id = v_uid and slot = p_slot;\n  -- rule 11", repl: "  perform 1;\n  -- rule 11", want: /^CS-BUY / },
-  { name: 'the account door is shut', fn: OWNED, find: '           where o.outfit_id = any (v_kept)\n              or case', repl: '           where case', want: /^CS-ACCOUNT / },
+  { name: 'the account door is shut', fn: OWNED, find: '                      when o.outfit_id = any (v_kept)\n                      then true\n', repl: '', want: /^CS-ACCOUNT / },
   { name: 'every account\'s looks are kept', fn: OWNED, find: '    from public.account_looks a where a.user_id = p_user;', repl: '    from public.account_looks a;', want: /^CS-ACCOUNT / },
   { name: 'a free outfit row is on offer', fn: OFFERS, find: '     where o.premium\n', repl: '     where true\n', want: /^CS-MISSING / },
   { name: 'a bundle\'s look may be premium', ddl: 'alter table public.hr_outfits drop constraint hr_outfits_bundle_shape', want: /^CS-MISSING / },

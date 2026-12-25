@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/context-menu.js — THE ONE RIGHT-CLICK MENU FOR PLAYERS AND MONSTERS.
 //
-// A target is { kind: 'player', id?, name, slot? } or { kind: 'monster', id }.
+// A target is { kind: 'player', id?, name, slot? }, { kind: 'monster', id } or { kind: 'crier', title }.
 // The menu lists the rows of src/data/social-menu.js, in order, that the
 // target's kind allows and whose provider says `when(target)`; it knows no
 // system itself. Providers are handed in by the shell (src/shell/menu-providers.js

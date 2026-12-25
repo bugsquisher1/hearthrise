@@ -125,7 +125,7 @@ export const ANNEX = {
   ps_keeps: 'Trafi do zapisanych buildów',
   ps_copy: 'Kopiowanie nie powiodło się. Kod zaznaczony.',
   cr_game: 'Hearthrise',
-  cr_own: 'Grafika świata, dźwięki i pozostałe ikony powstały na potrzeby Hearthrise',
+  cr_own: 'Grafika świata i autorskie ikony stworzone na potrzeby Hearthrise',
   cr_source: 'Źródło',
   cr_license: 'Licencja',
   cr_changes: 'Zmiany',

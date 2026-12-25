@@ -10,9 +10,11 @@
 //   sellPiece(account, cs, piece)              hr_piece_sell at piece.sell
 //   breakPiece(account, cs, piece)             hr_piece_break: the piece gone, its home ground's parts in this hero's bag (what they are is the
 //                                              server's: core/break-down.js words the ask)
+//   upgradeSignature(account, cs, piece, to)   hr_signature_upgrade (2833-signature-upgrade.sql): weapon `to.base` used up, its item Level and stats the Signature's
 //   givePiece(account, cs, piece, to)          hr_piece_give (1267-piece-give.sql) to `to`, one of the heroes the section names under the
 //                                              piece's `give` ({ user, slot }); the server re-proves the seat, the friendship, the 48 h, once ever
 //                                              and the day's three, and the answer is the giver's envelope
+//   lockPieces(account, cs, pieces, locked)   hr_piece_lock (2950-rare-lock.sql): the account's pieces locked or unlocked, any time
 //   storePieces(account, cs, pieces, stored)   hr_piece_store (1512-rare-storage.sql): free pieces into Storage (true) or stored ones out of it, in town only
 //                                              (1627-rare-storage-town.sql)
 // ════════════════════════════════════════════════════════════════════════
@@ -21,6 +23,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const BASE = /^[a-z0-9_]{1,64}$/;
 const SLOT = /^[a-z0-9_]{1,32}$/;
 const newIdem = () => globalThis.crypto.randomUUID();
 
@@ -57,16 +60,32 @@ export function breakPiece(account, cs, piece) {
   return askVia(cs, 'piece_break', async () => settled(cs, await account.server.rpc('hr_piece_break', { p_slot: cs.slot, p_piece: piece.id, p_idem: newIdem() })));
 }
 
+/** Put weapon `to.base` into Signature weapon `piece` at the price shown (`to.fee`, core/signature-upgrade.js): the weapon is used up. */
+export function upgradeSignature(account, cs, piece, to) {
+  if (!piece || !ID.test(String(piece.id)) || !to || !BASE.test(String(to.base)) || !Number.isSafeInteger(to.fee) || to.fee < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return ask(account, cs, 'signature_upgrade', (server) => server.rpc('hr_signature_upgrade', { p_slot: cs.slot, p_piece: piece.id, p_base: to.base, p_fee: to.fee, p_idem: newIdem() }));
+}
+
 /** Give one free Rare to a friend's hero that sat in the hunt it dropped in (one the section's `give` names). */
 export function givePiece(account, cs, piece, to) {
   if (!piece || !ID.test(String(piece.id)) || !to || !ID.test(String(to.user)) || !Number.isInteger(to.slot) || to.slot < 0 || to.slot > 5) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return ask(account, cs, 'piece_give', (server) => server.rpc('hr_piece_give', { p_slot: cs.slot, p_piece: piece.id, p_to_user: to.user, p_to_slot: to.slot, p_idem: newIdem() }));
 }
 
+const idsOf = (pieces) => (Array.isArray(pieces) ? pieces.map((p) => String(p && p.id)) : []);
+const goodIds = (ids) => ids.length > 0 && ids.length <= 200 && ids.every((id) => ID.test(id)) && new Set(ids).size === ids.length;
+/** Lock pieces, or unlock them (2950-rare-lock.sql): all of them or none, and again is no change, so no key. */
+export function lockPieces(account, cs, pieces, locked) {
+  const ids = idsOf(pieces);
+  if (!goodIds(ids)) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return ask(account, cs, 'piece_lock', (server) => server.rpc('hr_piece_lock', { p_slot: cs.slot, p_pieces: ids, p_locked: locked === true }))
+    .then((r) => (r.ok ? r : Object.assign(r, { verb: 'piece_lock' })));
+}
+
 /** Put the account's free pieces in Storage, or take them out (1512-rare-storage.sql): all of them or none, and again is no change, so no key. */
 export function storePieces(account, cs, pieces, stored) {
-  const ids = Array.isArray(pieces) ? pieces.map((p) => String(p && p.id)) : [];
-  if (!ids.length || ids.length > 200 || !ids.every((id) => ID.test(id)) || new Set(ids).size !== ids.length) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  const ids = idsOf(pieces);
+  if (!goodIds(ids)) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return ask(account, cs, 'piece_store', (server) => server.rpc('hr_piece_store', { p_slot: cs.slot, p_pieces: ids, p_stored: stored === true }))
     .then((r) => (r.ok ? r : Object.assign(r, { verb: 'piece_store' })));
 }

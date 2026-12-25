@@ -257,7 +257,8 @@ async function dialCase(boot, o = {}) {
       const g = G.OPEN_GROUNDS[gid], homes = Object.keys(SR.homesOn(gid) || {});
       if (!homes.length) continue;
       const k = DR.killsHeadHour(g), sh = DR.killShares(g) || {};
-      const rate = homes.reduce((a, m) => a + (k || 0) * (sh[m] || 0) * (SR.killChance(g, m) || 0), 0);
+      /* a row with drop hours of its own (`often`, signature-chance.js homesOn) drops that many times as often */
+      const on = SR.homesOn(gid), rate = homes.reduce((a, m) => a + (k || 0) * (sh[m] || 0) * (SR.killChance(g, m) || 0) * Math.max(...on[m].map((h) => h.often || 1)), 0);
       if (rate > worst.rate) worst = { gid, rate };
     }
     if (!worst.gid) return ['SD-DB-3 CONTROL: no open ground rolls a Signature'];

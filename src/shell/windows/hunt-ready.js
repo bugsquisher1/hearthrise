@@ -22,7 +22,6 @@ import { huntOf, huntBestsOf } from '../../session/hunt-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { setHuntAfter } from '../../session/hunt-after-intents.js';
-import { setGroundSetup } from '../../session/company-intents.js';
 import { adviceOf, huntRows } from '../hunt-list.js';
 import { dropAsk, holdAsks } from '../armed-ask.js';
 import { runIntent } from '../intent-words.js';
@@ -33,13 +32,13 @@ import { splitHere } from '../own-party.js';
 import { sendOption } from '../widgets/settings-intent.js';
 import { loadoutName } from '../widgets/iron-slots.js';
 import { useSetup } from './hunt-prep/setups.js';
-import { goAsOf, sayFoot } from './company-pane.js';
+import { sayFoot } from './company-pane.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { footHtml, heroOf } from './hunt-detail.js';
 import { riskHtml } from './hunt-facts.js';
 import { stripSeats } from './hunt-strip.js';
 import { leadCtx } from './hunt-scratch.js';
-import { chosenOf, ironHere, patchPage, rejoinOf, renderHunts, scratchOf } from './hunts.js';
+import { ironHere, patchPage, rejoinOf, renderHunts, scratchOf } from './hunts.js';
 import { columnsHtml, patchColumns } from './hunt-ready-hero.js';
 import { openSupply, openUpgrades, upgradesFor } from './hunt-ready-pick.js';
 
@@ -104,7 +103,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   if (gone(ctx, sc, h, now)) return;
   const rejoin = rejoinOf(party, now), r = groundOf(cs, sc, now, rejoin), seats = stripSeats(cs, peers), own = seats.filter((s) => s.cs).map((s) => s.cs), lv = levelOf(cs), out = !!now || !!rejoin;
   cls(root, 'is-out', out);
-  patchColumns(root, ctx, { seats, own, hunt: r.hunt, now: out, off: sc.pending, chosen: chosenOf(sc, setupsOf(cs), goAsOf(cs, r.hunt)), ups: out ? new Map() : upgradesFor(own),
+  patchColumns(root, ctx, { seats, own, hunt: r.hunt, now: out, off: sc.pending, ups: out ? new Map() : upgradesFor(own),
     bring: freeHeroes(cs, peers), split: splitHere(ctx.account, cs, r.hunt), may: !out && (!party || (party.isLeader && !party.full)) });
   text(root.querySelector('.rdy-ground > h3'), r.name);
   text(root.querySelector('.rdy-ground > p'), t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }));
@@ -119,16 +118,12 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
 
 const as = (ctx, h) => (h === ctx.character ? ctx : Object.create(ctx, { character: { value: h } }));
 
-/* A LOADOUT PICKED IN A COLUMN IS WORN AT ONCE, for any of the four: one apply, the leader's ground remembering it when it named another (else Start would
-   put that one back on). */
-async function wear(ctx, sc, repaint, h, preset, hunt) {
+/* A LOADOUT PICKED IN A COLUMN IS WORN AT ONCE, for any of the four: one apply. */
+function wear(ctx, sc, repaint, h, preset) {
   const p = (setupsOf(h) || []).find((x) => x.preset === preset);
   if (!p || p.inUse) { repaint(); return; }
-  const name = loadoutName(p.name), r = await useSetup(as(ctx, h), sc, repaint, preset, t('annex.ld_equipping', { name }), t('annex.ld_equipped', { name }));
-  if (!r || !r.ok || h !== ctx.character) return;
-  sc.goAs = null;
-  const kept = goAsOf(h, hunt);
-  if (kept !== null && kept !== preset) await runIntent(sc, repaint, () => setGroundSetup(ctx.account, h, hunt, preset), t('annex.ld_equipping', { name }), () => t('annex.ld_equipped', { name }), h);
+  const name = loadoutName(p.name);
+  useSetup(as(ctx, h), sc, repaint, preset, t('annex.ld_equipping', { name }), t('annex.ld_equipped', { name }));
 }
 
 /* one intent a hero, one after another; the first refusal is the answer */
@@ -141,7 +136,7 @@ async function each(jobs, send) {
 }
 
 const MINE = Object.freeze({
-  'ready-loadout': (ctx, o) => { if (o.ev.type === 'change') wear(ctx, o.sc, o.repaint, o.h, Number(o.el.value), o.hunt); },
+  'ready-loadout': (ctx, o) => { if (o.ev.type === 'change') wear(ctx, o.sc, o.repaint, o.h, Number(o.el.value)); },
   'ready-after': (ctx, o) => {
     const p = o.ev.type === 'change' ? afterPick(o.el.value) : null;
     if (p) runIntent(o.sc, o.repaint, () => setHuntAfter(ctx.account, o.h, p.choice, p.skill), t('away.saving'), () => '', o.h);

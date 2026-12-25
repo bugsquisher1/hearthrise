@@ -18,6 +18,7 @@ import { PIECE_VALUE } from '../data/piece-price.js';
 import { DROP_HOURS } from '../data/drop-hours.js';
 import { wage } from '../data/wage.js';
 import { MOLD } from '../data/hearth-molds.js';
+import { SIGNATURE_DROPS } from '../data/signatures.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
@@ -50,16 +51,19 @@ export function topRankOf(traits) {
 
 /** V of a piece { rarity, il (item Level), traits }, whole gold; null where the rarity has no hours. */
 export function pieceValue(piece) {
-  const p = piece || {};
-  const hoursPm = rarityHoursPm(p.rarity);
-  if (hoursPm === null) return null;
+  const hoursPm = rarityHoursPm((piece || {}).rarity);
+  return hoursPm === null ? null : valueOver(hoursPm, piece);
+}
+function valueOver(hoursPm, p) {
   const rankPm = 1000 + PIECE_PM.rankValue * (topRankOf(p.traits) - 1);
   const il = Number.isInteger(p.il) ? p.il : 1;
   return Number((BigInt(PIECE_PM.share) * BigInt(hoursPm) * BigInt(rankPm) * BigInt(wage(il))) / 1000000000n);
 }
 
-/** What the store pays for a piece, whole gold; null where it does not buy one. */
+/** What the store pays for a piece, whole gold; null where it does not buy one. A Signature with drop hours of its own is priced on them
+    (hr_piece_bid, 2836-signature-own-price.sql), so finding it faster never pays more an hour. */
 export function pieceStoreBid(piece) {
-  const v = pieceValue(piece);
+  const d = piece && own(SIGNATURE_DROPS, piece.signature) ? SIGNATURE_DROPS[piece.signature] : null;
+  const v = d && d.hours ? valueOver(Math.round(d.hours * 1000), piece) : pieceValue(piece);
   return v === null ? null : Number((BigInt(PIECE_PM.floorShare) * BigInt(v)) / 1000n);
 }

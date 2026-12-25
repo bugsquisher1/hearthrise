@@ -20,6 +20,7 @@
 //   HR-9  a party with an open place offers the free hero by name there, and an Invite once none is free
 //   HR-10 food only Storage holds counts as the hero's: its cell says what the start packs, and no line says None or offers a Withdraw
 //   HR-11 each hero's imbuements stand under its own supplies with the hunted hours left, one that does nothing on this ground saying so
+//   HR-12 the upgrades shown before Start hold what Start hands over from another hero's bag, named, and no press offers what only Start can do
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-71 | Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
 // ci-run: node tests/hunt-ready.mjs
@@ -226,6 +227,19 @@ async function checks(overrides, shots, opts) {
       }
       await done('HR-11', it);
     }
+    if (runs('HR-12')) {
+      /* the second hero holds two helms: it wears one at Start, and the leader the other */
+      const it = await show('HR-12', { each: (e, slot) => { e.hunt_presets = []; e.inventory = slot === 1 ? { steel_helm: 2 } : {}; } }), { page, s } = it;
+      if (it.ok) {
+        const says = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy-ups')].map((b) => (b.hidden ? '' : b.textContent)), R);
+        await page.click(col('.rdy-loads', 0) + '.rdy-ups').catch(() => {});
+        await page.waitForTimeout(200);
+        const menu = await page.evaluate(MENU);
+        await shot(page, 'hunt-ready-handed');
+        if (says.join() !== '1 Upgrade,1 Upgrade,,' || !/^Steel Helm From Pellow \+/.test(menu.find((x) => /Steel Helm/.test(x)) || '') || menu.includes('Equip Upgrades')) fails.push('HR-12 what Start hands over reads ' + JSON.stringify([says, menu]));
+      }
+      await done('HR-12', it);
+    }
   });
 }
 
@@ -244,6 +258,7 @@ const MUTANTS = [
   ['HR-8 Party Settings has no way to it', 'src/shell/widgets/iron-party.js', 'if (action === READY) {', 'if (false) {'],
   ['HR-10 food in Storage is offered as a Withdraw', 'src/shell/windows/hunt-iron-prep.js', '(row.more && !(l.take && l.take.length))', 'row.more || (l.take && l.take.length)'],
   ['HR-11 an imbuement that does nothing here says nothing', HERO, 'const idle = idleOn(x.id, v.hunt),', 'const idle = false,'],
+  ['HR-12 a piece out of another hero\'s bag goes unsaid', PICK, 'if (!heroes.length || !startsDressed(heroes[0])) return out;', 'return out;'],
   ['HR-9 an open place offers nobody', HERO, 'if (bring[at]) does.push(', 'if (false) does.push('],
 ];
 

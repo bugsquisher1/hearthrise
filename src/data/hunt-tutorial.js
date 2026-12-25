@@ -412,12 +412,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),
   step('sewer_away', t('coach.sewer_away_title'), t('coach.sewer_away'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(720), hooks: ['[data-coach-hook="stamina"]'] }),
-  /* TOWN WORK IN THE FIRST HOUR (blind audit 2026-12-07: a party's Sewer day left no hero idle to work). Twenty minutes in, one hero comes
-     home to cook while the rest hunt on; Cook food, Job done and Back to your party walk it out and back in about 20 minutes. */
-  /* Its rings: the party's "The rest hunt on" while the rule reads All come home (party-leave.js; a company's party starts there), then Leave hunt */
+  /* TOWN WORK IN THE FIRST HOUR (blind audit 2026-12-07: a party's Sewer day left no hero idle to work). Twenty minutes in it is said, on the Town
+     menu that holds it. It never points at Leave Hunt: that press takes all four home (outside audit 2026-12-25). A hero who does come home is
+     walked through Cook Food, Job Done and back. */
   step('sewer_work', t('coach.sewer_work_title'), t('coach.sewer_work'),
     'world', { kind: 'any', asks: true, of: [READ, IN_TOWN] }, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(1200),
-      hooks: ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="rule-hunt-on"][aria-pressed="false"]:not([disabled])'] }),
+      hooks: ['[data-hs-group="town"]'] }),
   /* ...home while the party hunts on: cook first, Job done, then back down; only while another own hero hunts and this one is in the party */
   step('cook_party', t('coach.cook_food_title'), t('coach.cook_food'),
     'crafting', { kind: 'any', of: [{ kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' },
@@ -723,9 +723,9 @@ function struckSpell(f) {
   return f.slots.findIndex((s) => on(s) && s.type === 'ability' && s.usable === false && !!ABILITIES[s.id] && ABILITIES[s.id].active
     && !!ABILITIES[s.id].rune && (!f.discipline || ABILITIES[s.id].disciplines.includes(f.discipline)));
 }
-/* A TEST ON A COUNT A SLOT WAITS FOR: 2 or more monsters in its area, or 2 or more heroes hurt (what the bar marks, src/shell/slot-waits.js MARKS), or null. */
+/* A TEST ON A COUNT A SLOT WAITS FOR: 2 or more monsters in its area or in range, or 2 or more heroes hurt (what the bar marks, src/shell/slot-waits.js MARKS), or null. */
 const countWait = (s) => (s && Array.isArray(s.conditions)
-  && s.conditions.find((c) => c && ['enemies_in_aoe', 'allies_below'].includes(c.metric) && c.op === 'gte' && Number.isInteger(c.value) && c.value > 1)) || null;
+  && s.conditions.find((c) => c && ['enemies_in_aoe', 'enemies_in_range', 'allies_below'].includes(c.metric) && c.op === 'gte' && Number.isInteger(c.value) && c.value > 1)) || null;
 /* A move behind a skill level (abilities.js `unlock`, the area moves) the server's skills do not reach yet; unknown skills read as locked (fail safe).
    Such a slot waits for the LEVEL, not for its count (a new Ranger's Raking Shot waits for Ranged 10), so the count card is not its story. */
 const underUnlock = (f, row) => !!row.unlock && !(skillLevelFromXp(abilitySkill(row), xpIn(f, abilitySkill(row)) ?? -1) >= row.unlock);

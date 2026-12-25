@@ -81,6 +81,8 @@ const THE_DROPS = Object.freeze({
   the_tanyards: [49], lime_kilns: [50], sallow_moss: [51], cobalt_delvings: [52], gallowgate: [53],
   /* the first one under Level 40 (2026-12-22) */
   bellstone_cut: [54],
+  /* Klappa's Klub (Tyler, 2026-12-24), its own item and its own hours */
+  meadowbrook_thicket: [55],
 });
 const ALL_N = Object.values(THE_DROPS).flat().length, SETTLE_N = Object.entries(THE_DROPS).filter(([h]) => !h.startsWith('chest:')).flatMap(([, ns]) => ns).length;
 const OUT = Object.freeze([30, 39, 40]);
@@ -126,7 +128,7 @@ const cases = {
     const SD = M.SG.SIGNATURE_DROPS;
     const want = Object.values(THE_DROPS).flat().sort((a, b) => a - b);
     const have = Object.keys(SD).map((id) => (M.SG.SIGNATURES[id] || {}).n).sort((a, b) => a - b);
-    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five and Bellstone Cut\'s one';
+    if (JSON.stringify(have) !== JSON.stringify(want)) return 'the drop rows are #' + have.join(', #') + ', not the 23 of 20 1.3 and the last pool\'s five, Bellstone Cut\'s one and the Thicket\'s';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && own(SD, s.id)) return '#' + n + ' ' + s.id + ' has a drop row (out of v0.3.0)'; }
     for (const [home, ns] of Object.entries(THE_DROPS)) {
       for (const n of ns) {
@@ -193,6 +195,8 @@ const cases = {
       const seat = s.best.seat;
       const kind = s.weapon === 'magic' ? 'weapon:magic:' + (seat === 'healer' ? 'restoration' : 'destruction')
         : s.weapon ? 'weapon:' + s.weapon + ':' : s.slot === 'shield' ? 'offhand:shield:' : 'armor:' + weight[M.ROLES.WEIGHT_FOR_ROLE[seat]];
+      /* a Signature that is its own item (the Klub, whose look no plain weapon has) is that kind of weapon, at the item Level its ground names */
+      if (d.base === id) { if (M.DR.kindOf(it) !== kind || it.iL !== (M.D.DANGER_GROUNDS[gid].named || {})[id]) return id + ': its own item is ' + M.DR.kindOf(it) + ' at ' + it.iL + ', not a ' + kind + ' at the Level its ground names'; continue; }
       const fit = list.filter((x) => M.DR.kindOf(M.ITEMS[x]) === kind);
       if (fit.length !== 1 || fit[0] !== d.base) return id + ': the ' + seat + '\'s ' + kind + ' on ' + gid + ' at ' + gl + ' is ' + JSON.stringify(fit) + ', not ' + d.base;
     }
@@ -207,6 +211,11 @@ const cases = {
         const p = M.SR.killChance(g, mon);
         if (!(Math.abs(p * H * k * sh[mon] - 1) < 1e-9)) return gid + ' ' + mon + ': chance ' + p + ' x ' + H + ' h x ' + k + ' kills x share ' + sh[mon] + ' is not one';
       }
+    }
+    /* a row's own hours (the Klub's 10): `often` times the rarity's chance, which is that many hours at the ground's own kills; no other row has any */
+    for (const [id, d] of Object.entries(M.SG.SIGNATURE_DROPS).filter(([, x]) => own(x, 'ground'))) {
+      const h = Object.values(M.SR.homesOn(d.ground)).flat().find((x) => x.id === id), hours = d.hours || H;
+      if (own(d, 'hours') !== (id === 'klappas_club') || !h || Math.abs(h.often * hours / H - 1) > 1e-9 || (id === 'klappas_club' && hours !== 10)) return id + ' drops ' + (h && h.often) + ' times as often as its rarity, its row says every ' + hours + ' h';
     }
     /* the hall: the key's hours over the Signature's */
     const kh = M.SR.keyHoursOf('krells_hold_hall');
@@ -233,6 +242,17 @@ const cases = {
     if (Math.abs(alone / H - 1) > 0.12) return 'a hero alone found the Cairn Belt once in ' + alone.toFixed(1) + ' h, want about ' + H;
     const four = sampleHours(4, 150);
     if (Math.abs(four / (4 * H) - 1) > 0.2) return 'one of four at every kill found it once in ' + four.toFixed(1) + ' h, want about ' + 4 * H + ' (the split)';
+    /* the Klub on the real roller, at its ground's own kills */
+    { const kg = M.G.OPEN_GROUNDS.meadowbrook_thicket, kk = M.DR.killsHeadHour(kg), share = M.DR.killShares(kg)[M.SG.SIGNATURES.klappas_club.home.id];
+      const sg = M.SR.signatureSwing({ found: [] }, kg, 1, (u) => M.rng.createRng(M.rng.hashSeed('sd3-klub', u)));
+      let kills = 0, got = 0;
+      while (got < 400) {
+        kills += 1;
+        for (const f of M.SR.rollSignatures(M.SR.signatureSeats(sg, {}, [{ key: 'h0' }], [1], M.SG.SIGNATURES.klappas_club.home.id, { units: [] }, null), kills, kills)) if (f.signature === 'klappas_club') got += 1;
+        if (sg.found.length > 64) sg.found.length = 0;
+      }
+      const every = kills / share / kk / 400;
+      if (Math.abs(every / 10 - 1) > 0.12) return 'a hero alone found the Klub once in ' + every.toFixed(1) + ' h, want about 10'; }
     return null;
   },
   'SD-4': async (M) => {
@@ -402,6 +422,8 @@ const mutants = [
   { name: 'the Chest prices a Signature at its hours alone', case: 'SD-8', edits: [[CSF, 'return kh && hours > 0 ? Math.min(1, kh / hours) : null;', 'return kh && hours > 0 ? Math.min(1, 1 / hours) : null;']] },
   { name: 'the Blade homed on a knight no ground spawns', case: 'SD-1', edits: [[SGF, "home: { kind: 'monster', id: 'muster_knight' }", "home: { kind: 'monster', id: 'barrow_knight' }"]] },
   { name: 'a base of the wrong armor class', case: 'SD-2', edits: [[SGF, "  cairn_belt: drop('muster_barrows', 'mithril_belt'),", "  cairn_belt: drop('muster_barrows', 'snakeskin_belt'),"]] },
+  { name: 'the Klub drops at the rarity\'s own hours', case: 'SD-3', edits: [['src/core/signature-roll.js', 'chance * (h.often || 1)', 'chance']] },
+  { name: 'the Klub\'s row loses its hours', case: 'SD-3', edits: [[SGF, "drop('meadowbrook_thicket', 'klappas_club', 10)", "drop('meadowbrook_thicket', 'klappas_club')"]] },
   { name: 'a made slot a tier low', case: 'SD-2', edits: [[SGF, "  stokers_ring: drop('pyre_field', 'ruby_signet'),", "  stokers_ring: drop('pyre_field', 'seam_jasper_band'),"]] },
   { name: 'the chance ignores the monster\'s share', case: 'SD-3', edits: [[RC, '? chanceOf(hours, k * share) : null;', '? chanceOf(hours, k) : null;']] },
   { name: 'the roll is not split over the heroes', case: 'SD-3', edits: [[RL, 'const p = (sg.chance[kind] / seats.n) * ', 'const p = sg.chance[kind] * ']] },

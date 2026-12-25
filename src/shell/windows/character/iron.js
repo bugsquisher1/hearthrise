@@ -38,6 +38,7 @@ import { actDeaths } from './deaths.js';
 import { bookOf, cardHtml } from './iron-parts.js';
 import { formOverview, overviewHtml, patchOverview } from './iron-overview.js';
 import { statisticsHtml, patchStatistics } from './iron-statistics.js';
+import { hitsTabHtml, patchHitsTab } from './iron-hits.js';
 import { outfitTabHtml, patchOutfitTab, actOutfitTab } from './iron-outfit.js';
 import { titlesTabHtml, patchTitlesTab } from './iron-titles.js';
 import { factionTabHtml, patchFactionTab } from './iron-faction.js';
@@ -51,6 +52,7 @@ const FACE = 16;
 const TABS = Object.freeze([
   ['sheet', t('sheet.overview'), overviewHtml, patchOverview, null],
   ['stats', t('character.tab_stats'), statisticsHtml, patchStatistics, null],
+  ['hits', t('character.tab_hits'), hitsTabHtml, patchHitsTab, null],
   ['outfit', t('sheet.outfit'), outfitTabHtml, patchOutfitTab, actOutfitTab],
   ['titles', t('sheet.titles'), titlesTabHtml, patchTitlesTab, actTitles],
   ['faction', t('factions.tab'), factionTabHtml, patchFactionTab, actFaction],

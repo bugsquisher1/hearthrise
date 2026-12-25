@@ -176,7 +176,7 @@ export const COACH = {
   sewer_away_title: 'Polowanie offline',
   sewer_away: 'Drużyna poluje dalej przy zamkniętej grze, aż skończy się wigor albo zapasy.',
   sewer_work_title: 'Praca w mieście',
-  sewer_work: 'Kliknij Opuść polowanie u jednego bohatera. Reszta poluje dalej.',
+  sewer_work: 'Bohaterowie w mieście mogą gotować, wytwarzać i zbierać. Prace w mieście zużywają czas pracy, a nie wigor.',
   next_sewer_work: 'Gotuj jedzenie w mieście',
   cook_food_title: 'Ugotuj jedzenie',
   cook_food: 'Otwórz Pracę, kliknij Prace i wybierz Ugotuj Krewetki. Własne jedzenie oszczędza złoto.',

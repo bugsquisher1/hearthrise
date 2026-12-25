@@ -26,6 +26,10 @@
 //   CC-4  THE PAGE (docs/design/redesign/carry-and-traits-ui.md): the server's Traits after the move and the ranks gained reach the page; what may
 //         go stands first (the higher item Level, and so rank, then the cheaper), then what is short of parts or gold, and a piece that can
 //         never take it stands apart; a Trait that gains a rank says its new sentence and what it was, one that does not says what the next asks
+//   CC-5  THE WAY OUT (andyklappa, 2026-12-25: the page came back with a reopened Inventory and its Back did nothing): the Inventory closed, or its
+//         slot let go, ends the page in both interfaces, so the next opening shows the bag; Back shuts it with no slot open
+//   CC-6  NOTHING IS SAID DONE BEFORE IT IS: the old piece's tag speaks of what will happen, in each language; a purse short of the fee says so on the
+//         press itself, and the price stands with the other costs
 // ════════════════════════════════════════════════════════════════════════
 import { runPureGuard } from './_pure-guard.mjs';
 import { pathToFileURL } from 'node:url';
@@ -149,6 +153,44 @@ async function pure(base) {
   if ((up.match(/is-new/g) || []).length !== 2 || !/>Was \S*\d/.test(up) || /requires Item Level/.test(up)) out.push('CC-4 a Trait going from I to III reads ' + up);
   if (/is-new|>Was /.test(same) || !same.includes('Rank III requires Item Level 80+')) out.push('CC-4 a Trait that stays at II reads ' + same);
   if (/is-new|>Was |requires Item Level/.test(top)) out.push('CC-4 a Trait at its top rank reads ' + top);
+  /* CC-5: the Inventory's own scratch, its own close (armed-ask.js leaveAsks, as shell.js calls it) and its own press */
+  const ST = await u('src/shell/windows/inventory/state.js'), AK = await u('src/shell/armed-ask.js'), AC = await u('src/shell/windows/inventory/actions.js'), SD = await u('src/shell/windows/inventory/slot-doors.js'), PS = await u('src/session/piece-sections.js');
+  const wasDoc = globalThis.document;
+  for (const ui of ['iron', null]) {
+    globalThis.document = { documentElement: { dataset: ui ? { ui } : {}, getAttribute: (k) => (k === 'data-ui' ? ui : null) } };
+    const hero = { slot: 0, status: 'ready', record: { version: 1 }, now: () => 0, read: () => undefined }, sc = ST.scratchOf(hero);
+    const on = () => Object.assign(sc, { slot: 'helmet', carry: P, carryTo: 'rune_helm', carryHand: 'row' });
+    on(); AK.leaveAsks('inventory');
+    if (sc.carry || sc.carryTo || sc.carryHand) out.push('CC-5 (' + (ui || 'old') + ') a closed Inventory opens again on ' + JSON.stringify([sc.carry, sc.carryTo, sc.carryHand]));
+    on(); sc.slot = null;
+    const page = { firstElementChild: { textContent: '' }, hasAttribute: () => true }, root = { querySelector: () => page, classList: { toggle: () => {}, contains: () => false, add: () => {}, remove: () => {} } };
+    const held = { ...hero, read: (k) => (k === 'pieces' ? { pieces: [{ id: P, base: 'apprentice_helmet', slot: 'helmet', rarity: 'rare', traits: [{ id: 'first_rank', rank: 1 }] }] } : undefined) };
+    if (PS.freePiecesOf(held).length !== 1) out.push('CC-5 the made-up piece is not free, so the check below says nothing');
+    /* (a page still drawn throws on this bare stand-in: it stands, which the next line says) */
+    const draw = (ctx) => { try { SD.patchCarry(root, { sc, cs: held }, ctx, { pieces: [] }); } catch { /* the page was drawn */ } };
+    /* the page's own module comes with the first ask: Back is judged once it is here */
+    if (ui) await new Promise((r) => { setTimeout(r, 5000).unref(); draw({ refresh: r }); });
+    else draw({});
+    if (sc.carry) out.push('CC-5 (' + (ui || 'old') + ') the page stands with its slot let go');
+    on(); sc.slot = null;
+    const body = { querySelector: () => null }, el = { getAttribute: () => null, closest: () => null };
+    AC.actInventory({ character: hero, account: { characters: () => [hero] }, doc: globalThis.document }, body, 'carry-back', { type: 'click', target: el }, el, () => {});
+    await settle(); await settle();
+    if (sc.carry) out.push('CC-5 (' + (ui || 'old') + ') Back does nothing with no slot open');
+  }
+  /* opened from Item Details, Back leads to the bag, never to the slot's list over it */
+  for (const [from, slot] of [[true, null], [false, 'helmet']]) {
+    const sc = { slot: 'helmet', carry: P, carryItem: from };
+    CA.actCarry({ sc, cs: {} }, 'carry-back', null, () => {}, null);
+    if (sc.carry || sc.slot !== slot) out.push('CC-5 Back from ' + (from ? 'Item Details' : 'the slot line') + ' leaves the slot ' + sc.slot);
+  }
+  if (wasDoc === undefined) delete globalThis.document; else globalThis.document = wasDoc;
+  /* CC-6 */
+  const words = [(await u('src/data/text/carry.js')).CARRY_TEXT, (await u('src/data/text/pt-BR/carry.js')).CARRY, (await u('src/data/text/pl-PL/carry.js')).CARRY].map((x) => x.old);
+  if (!/^Will /.test(words[0]) || !/ Será /.test(words[1]) || !/ zostanie /.test(words[2])) out.push('CC-6 the old piece is said gone already: ' + words.join(' / '));
+  const press = CA.pressWords({ asking: false, done: false, row: { state: 'gold', quote: { fee: 91410 } } }), paid = CA.pressWords({ asking: false, done: false, row: { state: '', quote: { fee: 91410 } } });
+  if (press !== 'Not Enough Gold' || !paid.includes('91,410')) out.push('CC-6 the press reads ' + JSON.stringify([press, paid]));
+  if (!CA.costsHtml(fresh, good, true).includes(good.fee.toLocaleString('en-US')) || CA.costsHtml(fresh, good, false).includes(good.fee.toLocaleString('en-US'))) out.push('CC-6 the price is not with the costs exactly when the press gives it up');
   return out;
 }
 
@@ -175,6 +217,12 @@ const MUTANTS = [
   ['a short row stands first', 'src/shell/windows/inventory/carry.js', 'Number(!!a.state) - Number(!!b.state) ||', ''],
   ['a piece that can never take it is offered', 'src/shell/windows/inventory/carry.js', "q.ok || q.error === 'short_parts'", 'true'],
   ['a gained rank is not marked', 'src/shell/windows/inventory/carry.js', '{ from: was, label', '{ label'],
+  ['a closed Inventory keeps the page', 'src/shell/windows/inventory/state.js', 'worn: null, carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null, carryItem: false, ...', 'worn: null, ...'],
+  ['the page outlives its slot', 'src/shell/windows/inventory/slot-doors.js', '(!sc.slot || !freePiecesOf', '(!freePiecesOf'],
+  ['Back lands on the slot list', 'src/shell/windows/inventory/carry.js', 'if (sc.carryItem) sc.slot = null;', ''],
+  ['Back needs a slot open', 'src/shell/windows/inventory/actions.js', "action === 'carry-back' || ", ''],
+  ['the old piece reads as gone', 'src/data/text/carry.js', "old: 'Will Be Destroyed'", "old: 'Destroyed'"],
+  ['a short purse is not on the press', 'src/shell/windows/inventory/carry.js', "row && row.state === 'gold' ? t('carry.row_gold')\n  :", ''],
   ['the next rank is never said', 'src/shell/windows/inventory/carry.js', 'next <= RANKS ?', 'false ?'],
 ];
 

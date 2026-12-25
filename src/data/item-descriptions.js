@@ -420,7 +420,7 @@ export const ITEM_DESC = {
   'practice_scythe': 'Hold it in both hands to pull monsters off their feet and cut them down up close. It\'s a hay scythe tied to a well chain',
   'practice_grimoire': 'Hold it in both hands to curse monsters from the back row. It\'s a school copybook, and the handwriting is terrible',
   'practice_staff': 'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff',
-  'klappas_club': 'A Practice Club banded in bronze and set with rat teeth. Klappa broke every club in the drill yard finding this one',
+  'klappas_club': 'It went into the Hearth twice. It came back out twice',
   'oak_practice_blade': 'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing',
   'oak_staff': 'A sturdy oak staff that makes a newer healer\'s heals a bit stronger',
   'plague_ichor': 'Nasty fluid drained from a sick creature. It burns your skin if you touch it',

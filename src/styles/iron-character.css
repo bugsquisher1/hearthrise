@@ -100,6 +100,10 @@
 :root[data-ui="iron"]:not(:lang(en)) .ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(44 * var(--m-tp)) calc(12 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .ic-skill > span { font-size: var(--t-small); line-height: 1; }
 :root[data-ui="iron"] .ic-skill > b { text-align: right; color: var(--k-value); }
+:root[data-ui="iron"] .ic-skill.is-plus { grid-template-columns: calc(16 * var(--m-ap)) calc(29 * var(--m-tp)) calc(13 * var(--m-tp)) calc(11 * var(--m-tp)) minmax(0, 1fr); }
+:root[data-ui="iron"]:not(:lang(en)) .ic-skill.is-plus { grid-template-columns: calc(16 * var(--m-ap)) calc(44 * var(--m-tp)) calc(12 * var(--m-tp)) calc(10 * var(--m-tp)) minmax(0, 1fr); }
+:root[data-ui="iron"] .ic-skill > em { margin-left: calc(-2 * var(--m-ap)); font-style: normal; font-weight: 700; color: var(--k-gain); }
+:root[data-ui="iron"] .ic-from { margin-right: calc(4 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .ic-skill > i { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .ic-skill > [data-skill="melee"] { background-image: url('../../assets/ui/iron/character/skill-melee.png'); }
 :root[data-ui="iron"] .ic-skill > [data-skill="ranged"] { background-image: url('../../assets/ui/iron/character/skill-ranged.png'); }

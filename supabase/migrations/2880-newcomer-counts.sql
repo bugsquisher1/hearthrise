@@ -52,6 +52,8 @@ create table if not exists public.hr_newcomer_weeks (
   confirmed  integer not null default 0,
   made_hero  integer not null default 0,
   day_1      integer not null default 0,
+  day_2      integer not null default 0,
+  day_3      integer not null default 0,
   day_7      integer not null default 0,
   day_30     integer not null default 0,
   after_week integer not null default 0,
@@ -94,13 +96,15 @@ begin
      where u.id = r.user_id and p.id = r.user_id and p.created_at <= now() - interval '31 days'
     returning date_trunc('week', p.created_at at time zone 'UTC')::date as week, public.hr_came_from(to_jsonb(u) -> 'raw_user_meta_data') as came_from,
               to_jsonb(u) ->> 'email_confirmed_at' is not null as confirmed, exists (select 1 from public.player_state s where s.user_id = u.id) as made_hero, r.days)
-  insert into public.hr_newcomer_weeks as w (week, came_from, joined, confirmed, made_hero, day_1, day_7, day_30, after_week)
+  insert into public.hr_newcomer_weeks as w (week, came_from, joined, confirmed, made_hero, day_1, day_2, day_3, day_7, day_30, after_week)
     select g.week, g.came_from, count(*), count(*) filter (where g.confirmed), count(*) filter (where g.made_hero),
-           count(*) filter (where g.days & (1 << 1) <> 0), count(*) filter (where g.days & (1 << 7) <> 0), count(*) filter (where g.days & (1 << 30) <> 0),
+           count(*) filter (where g.days & (1 << 1) <> 0), count(*) filter (where g.days & (1 << 2) <> 0), count(*) filter (where g.days & (1 << 3) <> 0),
+           count(*) filter (where g.days & (1 << 7) <> 0), count(*) filter (where g.days & (1 << 30) <> 0),
            count(*) filter (where g.days >= (1 << 7))
       from gone g group by g.week, g.came_from
   on conflict (week, came_from) do update set joined = w.joined + excluded.joined, confirmed = w.confirmed + excluded.confirmed,
-    made_hero = w.made_hero + excluded.made_hero, day_1 = w.day_1 + excluded.day_1, day_7 = w.day_7 + excluded.day_7, day_30 = w.day_30 + excluded.day_30,
+    made_hero = w.made_hero + excluded.made_hero, day_1 = w.day_1 + excluded.day_1, day_2 = w.day_2 + excluded.day_2,
+    day_3 = w.day_3 + excluded.day_3, day_7 = w.day_7 + excluded.day_7, day_30 = w.day_30 + excluded.day_30,
     after_week = w.after_week + excluded.after_week;
   get diagnostics v_folded = row_count;
   return v_folded;
@@ -110,7 +114,8 @@ end $fn$;
 -- A day is in a share only once it is over for that account. after_week: how many opened the game on any day from the eighth on, so far.
 create or replace function public.hr_newcomers()
 returns table (week date, came_from text, joined bigint, confirmed bigint, made_hero bigint,
-               day_1 bigint, day_1_of bigint, day_7 bigint, day_7_of bigint, day_30 bigint, day_30_of bigint, after_week bigint)
+               day_1 bigint, day_1_of bigint, day_2 bigint, day_2_of bigint, day_3 bigint, day_3_of bigint,
+               day_7 bigint, day_7_of bigint, day_30 bigint, day_30_of bigint, after_week bigint)
 language sql stable security definer set search_path = public, pg_catalog as $fn$
   with live as (
     select date_trunc('week', p.created_at at time zone 'UTC')::date as week, public.hr_came_from(to_jsonb(u) -> 'raw_user_meta_data') as came_from, now() - p.created_at as age,
@@ -119,12 +124,15 @@ language sql stable security definer set search_path = public, pg_catalog as $fn
   parts as (
     select l.week, l.came_from, count(*) as joined, count(*) filter (where l.confirmed) as confirmed, count(*) filter (where l.made_hero) as made_hero,
            count(*) filter (where l.age >= interval '2 days' and l.days & (1 << 1) <> 0) as day_1, count(*) filter (where l.age >= interval '2 days') as day_1_of,
+           count(*) filter (where l.age >= interval '3 days' and l.days & (1 << 2) <> 0) as day_2, count(*) filter (where l.age >= interval '3 days') as day_2_of,
+           count(*) filter (where l.age >= interval '4 days' and l.days & (1 << 3) <> 0) as day_3, count(*) filter (where l.age >= interval '4 days') as day_3_of,
            count(*) filter (where l.age >= interval '8 days' and l.days & (1 << 7) <> 0) as day_7, count(*) filter (where l.age >= interval '8 days') as day_7_of,
            0::bigint as day_30, 0::bigint as day_30_of, count(*) filter (where l.days >= (1 << 7)) as after_week
       from live l group by l.week, l.came_from
     union all
-    select w.week, w.came_from, w.joined, w.confirmed, w.made_hero, w.day_1, w.joined, w.day_7, w.joined, w.day_30, w.joined, w.after_week from public.hr_newcomer_weeks w)
+    select w.week, w.came_from, w.joined, w.confirmed, w.made_hero, w.day_1, w.joined, w.day_2, w.joined, w.day_3, w.joined, w.day_7, w.joined, w.day_30, w.joined, w.after_week from public.hr_newcomer_weeks w)
   select p.week, p.came_from, sum(p.joined)::bigint, sum(p.confirmed)::bigint, sum(p.made_hero)::bigint, sum(p.day_1)::bigint, sum(p.day_1_of)::bigint,
+         sum(p.day_2)::bigint, sum(p.day_2_of)::bigint, sum(p.day_3)::bigint, sum(p.day_3_of)::bigint,
          sum(p.day_7)::bigint, sum(p.day_7_of)::bigint, sum(p.day_30)::bigint, sum(p.day_30_of)::bigint, sum(p.after_week)::bigint
     from parts p group by p.week, p.came_from order by p.week desc, sum(p.joined) desc, p.came_from
 $fn$;
@@ -153,14 +161,16 @@ begin
     perform public.hr_newcomers_count();
     if not exists (select 1 from public.account_return_days where user_id = c_a) or exists (select 1 from public.account_return_days where user_id = c_b) then
       raise exception 'VERIFY(a): only an account under a day old is taken in'; end if;
-    -- it comes back on its second day, and again on its eighth
+    -- it comes back a day, three days and seven days after it signed up
     update public.profiles set created_at = now() - interval '30 hours' where id = c_a;
     insert into public.character_presence (user_id, slot, seen_at, viewed_at) values (c_a, 0, now(), now());
+    perform public.hr_newcomers_count();
+    update public.profiles set created_at = now() - interval '75 hours' where id = c_a;
     perform public.hr_newcomers_count();
     update public.profiles set created_at = now() - interval '180 hours' where id = c_a;
     perform public.hr_newcomers_count();
     select days into v_days from public.account_return_days where user_id = c_a;
-    if v_days is distinct from (1 << 1) | (1 << 7) then raise exception 'VERIFY(b): days read % (want days 1 and 7)', v_days; end if;
+    if v_days is distinct from (1 << 1) | (1 << 3) | (1 << 7) then raise exception 'VERIFY(b): days read % (want days 1, 3 and 7)', v_days; end if;
     -- a hero the server plays with no page open is no visit
     update public.profiles set created_at = now() - interval '20 days' where id = c_a;
     update public.character_presence set seen_at = now(), viewed_at = null where user_id = c_a;
@@ -172,7 +182,7 @@ begin
     perform public.hr_newcomers_count();
     select * into r from public.hr_newcomers() n where n.week = date '2001-01-01';
     if exists (select 1 from public.account_return_days where user_id = c_a) or r.came_from is distinct from 'direct'
-       or (r.joined, r.day_1, r.day_7, r.day_30, r.after_week) is distinct from (1::bigint, 1::bigint, 1::bigint, 0::bigint, 1::bigint) then
+       or (r.joined, r.day_1, r.day_2, r.day_3, r.day_7, r.day_30, r.after_week) is distinct from (1::bigint, 1::bigint, 0::bigint, 1::bigint, 1::bigint, 0::bigint, 1::bigint) then
       raise exception 'VERIFY(d): the fold reads %', r; end if;
     if public.hr_came_from('{"came_from":"<b>x</b>"}') <> 'other' or public.hr_came_from('{"came_from":"itch"}') <> 'itch' or public.hr_came_from('{}') <> 'direct' or public.hr_came_from(null) <> 'direct' then
       raise exception 'VERIFY(e): a word off the list was kept'; end if;

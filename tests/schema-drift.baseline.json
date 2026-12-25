@@ -7418,6 +7418,8 @@
    "hr_newcomer_weeks.came_from text NOT NULL",
    "hr_newcomer_weeks.confirmed integer NOT NULL",
    "hr_newcomer_weeks.day_1 integer NOT NULL",
+   "hr_newcomer_weeks.day_2 integer NOT NULL",
+   "hr_newcomer_weeks.day_3 integer NOT NULL",
    "hr_newcomer_weeks.day_30 integer NOT NULL",
    "hr_newcomer_weeks.day_7 integer NOT NULL",
    "hr_newcomer_weeks.joined integer NOT NULL",

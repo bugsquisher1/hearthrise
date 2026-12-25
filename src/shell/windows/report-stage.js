@@ -288,7 +288,7 @@ export function sheetStats(list, room) {
 const SHEET_ROWS = 7;   // above the presses
 function patchInk(ink, ctx, p, fresh) {
   const item = ink.querySelector('.rr-item');
-  const find = p.plain ? findFacts(p, (levelOf(ctx.character) || { level: 1 }).level) : null;   // an ordinary find's own words (./report-find.js)
+  const find = p.plain ? findFacts(p) : null;   // an ordinary find's own words (./report-find.js)
   if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, find ? p.base : p); }
   attr(ink, 'data-r', p.rarity);
   cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)

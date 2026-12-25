@@ -526,7 +526,7 @@ const ARMS = {
     says(() => F.pickPiece(one, 'cloak'), 'seal cloak bones');
     says(() => F.pickPiece(one, 'cloak'), 'none cloak bones');
     says(() => { F.pickSeals(one, 'seal'); F.pickSeals(one, 'seal'); }, 'seal seal bones');
-    const loreOf = () => F.findFacts(F.findOf({ it: 'silk_thread', n: 5 }), 12).rules.map((r) => r.text).join(' ');   // its row in the data has no full stop (played 2026-12-23)
+    const loreOf = () => F.findFacts(F.findOf({ it: 'silk_thread', n: 5 })).rules.map((r) => r.text).join(' ');   // its row in the data has no full stop (played 2026-12-23)
     for (let k = 0; k < 100 && !loreOf(); k++) await new Promise((r) => setTimeout(r, 20));   // the lines load for the first card that asks (item-flavour-door.js)
     const lore = loreOf();
     if (!/ Lathe\.$/.test(lore)) out.push('a find\'s lore ends ' + JSON.stringify(lore.slice(-24)) + ', without its full stop');

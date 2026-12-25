@@ -3,7 +3,7 @@
 //
 // The one recruit press (./recruits-pane.js, 1053-recruits.sql) in a window of its own: each hero to come stands on the stone with the
 // weapon that sets its role and a name the player may leave empty. The server's `recruits` section says how many, at what Level and which
-// roles the party lacks, so those stand picked first; every one of the six starting weapons may be taken (1214-recruit-way-pick.sql). One
+// roles the party lacks, so those stand picked first; every one of the nine starting weapons may be taken (1214-recruit-way-pick.sql). One
 // press recruits them all. Closing it recruits nobody and keeps what was typed until a reload.
 //
 //   renderRecruit   the window; nameProblem(name, taken) a typed name's own fault, in words, before it is sent
@@ -24,11 +24,12 @@ import { offerOf, scratchOf, sendRecruits, sameTyped } from './recruits-pane.js'
 import '../../data/text/late/early.js';
 import '../../data/text/late/roster.js';
 
-/* the eight starting weapons in the order they stand, each with the role it sets (src/data/hunt-roles.js ids) and that role's word */
+/* the nine starting weapons in the order hero creation stands them (src/app/iron/create.js), each with the role it sets (src/data/hunt-roles.js ids) and that role's
+   word: the five held close on the first row, the bow and the three that cast on the second (early.css .rc-ways) */
 const WAYS = Object.freeze({
-  tank: Object.freeze({ role: 'tank', word: 'tank' }), healer: Object.freeze({ role: 'healer', word: 'healer' }), ranger: Object.freeze({ role: 'ranger', word: 'ranger' }),
-  javelin: Object.freeze({ role: 'skirmisher', word: 'offtank' }),
-  mage: Object.freeze({ role: 'mage', word: 'mage' }), grimoire: Object.freeze({ role: 'mage', word: 'mage' }), club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }), scythe: Object.freeze({ role: 'melee_dps', word: 'melee' }),
+  tank: Object.freeze({ role: 'tank', word: 'tank' }), javelin: Object.freeze({ role: 'skirmisher', word: 'offtank' }),
+  club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }), scythe: Object.freeze({ role: 'melee_dps', word: 'melee' }),
+  ranger: Object.freeze({ role: 'ranger', word: 'ranger' }), mage: Object.freeze({ role: 'mage', word: 'mage' }), grimoire: Object.freeze({ role: 'mage', word: 'mage' }), healer: Object.freeze({ role: 'healer', word: 'healer' }),
 });
 const SETS = Object.freeze(Object.keys(WAYS));
 /** The role's word a starting weapon sets, and the figure it is drawn with (the Hunt Report's outlines too: report-next.js). */

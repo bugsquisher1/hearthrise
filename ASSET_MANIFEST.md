@@ -67,8 +67,8 @@ smoke test — renaming folders would break references for zero visual gain.
 
 ```
 assets/
-├── brand/            hearthrise-{crest,icon,icon-16}.png: the logo (2026-12-24), an H that is a lit hearth, 90 art px, and its tab icons
-│                     drawn by art/ui-concepts/2026-12-24/logo (d1.py, icons.py), never hand-edited
+├── brand/            hearthrise-{crest,crest-90,icon,icon-16}.png: the logo (2026-12-24), an H that is a lit hearth: 180 px, its own 90 px drawing (crest-90), and its tab icons
+│                     made by art/ui-concepts/2026-12-24/logo (PixelLab takes cleaned by finish.py; icons.py for 16 px), never hand-edited
 ├── bg/               homestead-scene.svg              — brand scene art
 ├── ornaments/        corner-flourish.svg, wax-seal.svg — UI frame flourishes
 ├── icons/            24 SVG nav/topbar glyphs          — our own cocoa-line set

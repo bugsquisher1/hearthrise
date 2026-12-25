@@ -87,13 +87,14 @@ export const CARDS = Object.freeze(Object.fromEntries(['health', 'mana', 'stamin
   .map((k) => [k, { lines: ['', '_2'].filter((n) => hasText('character.tip_' + k + n)).map((n) => t('character.tip_' + k + n)) }])));
 
 /* A row whose total stands beside what it is made of ("780 + 78", then 858): the hero's own part and what is worn. `p` null, or nothing worn adds to it: the total alone. */
+/** @typedef {Partial<ReturnType<typeof import('../../stat-parts.js').statParts>>} Parts */
 const split = (label, total, say, p, card, book, o = {}) => fact(label, (p && p.items > 0 ? '<i class="ic-from">' + esc(say(p.base) + ' + ' + say(p.items)) + '</i>' : '') + esc(total), { sub: total, ...card }, book, { ...o, html: true });
 const armorRows = (level, p, key) => (p ? { rows: [[at(level), whole(p.base)], [t(key, { n: p.count }), added(whole(p.items))]] } : {});
 
 /** Health, Mana, Stamina, Item Level and Role, each only when the server sent it. `only`: the rows asked for. */
 export function heroRows(cs, book, only) {
   const v = heroVitalsOf(cs), st = staminaOf(cs), c = combatFacts(cs), role = (c && c.role) || roleIdOf(cs);
-  const p = partsOf(cs) || {}, il = wornItemLevel(equipmentOf(cs) || {}, wornPiecesOf(cs), temperStepsOf(cs) || {});
+  const p = /** @type {Parts} */ (partsOf(cs) || {}), il = wornItemLevel(equipmentOf(cs) || {}, wornPiecesOf(cs), temperStepsOf(cs) || {});
   const all = {
     health: () => (v.hpMax === null ? '' : split(t('character.health'), whole(v.hpMax), whole, p.health, { ...CARDS.health, ...armorRows(v.level, p.health, 'character.heavy_n') }, book)),
     mana: () => (v.manaMax === null ? '' : split(t('character.mana'), whole(v.manaMax), whole, p.mana, { ...CARDS.mana, ...armorRows(v.level, p.mana, 'character.light_n') }, book)),
@@ -108,7 +109,7 @@ const dealt = (r) => r.min + '–' + r.max;
 
 /** The engine's numbers; while its sheet is on the way, what the wait says (with Retry once an ask was lost). */
 export function combatRows(cs, book, sc, only) {
-  const sh = characterSheetOf(cs), c = combatFacts(cs), note = { lines: [t('character.same_level')] }, p = partsOf(cs) || {};
+  const sh = characterSheetOf(cs), c = combatFacts(cs), note = { lines: [t('character.same_level')] }, p = /** @type {Parts} */ (partsOf(cs) || {});
   if (!c) return !sh ? '' : '<p class="ic-wait" role="status">' + esc(t(sc.sheetFailed ? 'heroes.sheet_failed' : 'heroes.sheet_loading')) + '</p>' + (sc.sheetFailed ? IK.btn(t('controls.retry'), { act: 'cs-sheet-retry' }) : '');
   const all = {
     /* a server that prices the hunting grounds' blow sends a called boss's beside it, and the card says which is which */
@@ -129,13 +130,14 @@ export function combatRows(cs, book, sc, only) {
 function skillsHtml(cs, book) {
   const list = skillFacts(cs), plus = list.some((s) => s.parts.plus > 0);
   return list.map((s) => {
-    const n = s.parts.plus, rows = n ? [[t('character.level'), whole(s.level)], ...s.parts.items.map((x) => [pieceNameIn(cs, x), added(whole(x.n))]), [t('character.total'), whole(s.level + n)]]
-      : [[t('character.level'), whole(s.level)], [t('character.equipment'), added(whole(0))]];
-    if (s.left !== null) rows.push([t('character.progress'), Math.floor(s.frac * 100) + '%'], [t('character.skill_need', { level: whole(s.level + 1) }), whole(s.left)]);
-    if (s.unlock) rows.push([t('character.skill_unlock', { level: whole(s.unlock.level) }), s.unlock.name]);
-    /* on a hunt: the skill expected of this Level, and what being over or under it (with the +skill worn) does */
-    if (s.worth) rows.push([t('character.skill_expected', { level: whole(levelOf(cs).level) }), whole(s.worth.expected)], s.worth.taken === undefined ? [t('character.skill_dealt'), signedShare(s.worth.dealt)] : [t('character.skill_taken'), signedShare(s.worth.taken)], [t('character.skill_full'), whole(s.worth.fullTo)]);
-    return '<div class="ic-skill' + (plus ? ' is-plus' : '') + '" data-ic-tip="' + book.add('skill:' + s.id, { name: s.name, sub: t('character.skill_kind'), lines: n && s.unlock ? [t('character.tip_unlock')] : [], rows })['data-ic-tip'] + '"><i data-skill="' + s.id + '" aria-hidden="true"></i><span>' + esc(s.name) + '</span><b>' + whole(s.level) + '</b>' + (plus ? '<em>' + (n ? added(whole(n)) : '') + '</em>' : '')
+    /* the card (owner 2026-12-25: "I don't really understand what this is trying to tell me"): the total in its name, then only what a player acts on.
+       An unlock says "train", because worn +skill never counts toward one (stat-parts.js) */
+    const n = s.parts.plus, rows = n ? [[t('character.trained'), whole(s.level)], ...s.parts.items.map((x) => [pieceNameIn(cs, x), added(whole(x.n))])] : [];
+    if (s.left !== null) rows.push([t('character.skill_need', { skill: s.name, level: whole(s.level + 1) }), whole(s.left)]);
+    if (s.unlock) rows.push([t('character.skill_unlock', { level: whole(s.unlock.level) }), s.unlock.runeTier ? t('character.runes_' + s.unlock.runeTier) : s.unlock.name]);
+    /* on a hunt: what being over or under the skill expected of this Level (with the +skill worn) does */
+    if (s.worth) rows.push(s.worth.taken === undefined ? [t('character.skill_dealt'), signedShare(s.worth.dealt)] : [t('character.skill_taken'), signedShare(s.worth.taken)]);
+    return '<div class="ic-skill' + (plus ? ' is-plus' : '') + '" data-ic-tip="' + book.add('skill:' + s.id, { name: s.name + ' ' + whole(s.level + n), sub: t('character.skill_kind'), rows })['data-ic-tip'] + '"><i data-skill="' + s.id + '" aria-hidden="true"></i><span>' + esc(s.name) + '</span><b>' + whole(s.level) + '</b>' + (plus ? '<em>' + (n ? added(whole(n)) : '') + '</em>' : '')
       + IK.bar('xp', s.frac, '') + '</div>';
   }).join('');
 }

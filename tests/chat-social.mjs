@@ -1394,7 +1394,8 @@ async function pureRules(M) {
       return e; };
     const els = new Map();
     const body = { querySelector: (s) => (/hcl-list/.test(s) ? null : (els.get(s) || els.set(s, stub()).get(s))), querySelectorAll: () => [] };
-    const ctx = { account: acct, now: () => now, doc: null };
+    /* the hero in view holds no Clan Boss section (it is switched off), so a clan that moved asks nothing of them */
+    const ctx = { account: acct, now: () => now, doc: null, character: { read: () => undefined, load: async () => { fail('CN-3 a hero with no Clan Boss section was read again'); } } };
     const reads = () => calls.filter((c) => c.name === 'hr_clan_roster').length;
     const settle = async () => { W.renderClan.patch(body, ctx); for (let i = 0; i < 6; i++) await tick(); W.renderClan.patch(body, ctx); };
     W.renderClan.patch(body, ctx);

@@ -40,7 +40,7 @@ function opened(base, windows, widgets, errs) {
   let n = 0;
   for (const f of walk(join(base, 'src'))) {
     const rel = f.slice(base.length + 1).split(String.fromCharCode(92)).join('/');
-    if (rel.startsWith('src/data/world/')) continue;
+    if (rel.startsWith('src/data/world/') || rel.startsWith('src/data/text/')) continue;   // text rows hold words, never an id (forge.js `open`)
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(SHOW)) {
       const id = m[1] !== undefined ? m[1] : m[2];

@@ -1050,7 +1050,7 @@ async function planRules(base) {
   /* over a practice weapon a tie is broken for the player (played 2026-12-24: "Choose Upgrade" over a Practice Sword at Level 32); over any other it is theirs */
   const blades = (weapon) => { const p = UP.upgradePlan({ equipment: { weapon }, bag: bagOf(['palisade_sword', 'steel_sword', 'iron_sword']), skills: { ...lv1, defense: { level: 50 }, melee: { level: 50 } }, level: 50 });
     return JSON.stringify([p.ops, p.choices.map((c) => c.ids)]); };
-  if (blades('practice_sword') !== '[{"weapon":"steel_sword"},[]]' || blades('bronze_sword') !== '[{},[["palisade_sword","steel_sword"]]]') fails.push('Equip Upgrades over a Practice Sword puts on ' + blades('practice_sword') + ', over a Bronze Sword ' + blades('bronze_sword'));
+  if (blades('practice_sword') !== '[{"weapon":"steel_sword"},[]]' || blades('bronze_sword') !== '[{},[["palisade_sword","steel_sword"]]]') fails.push('AW-21 Equip Upgrades over a Practice Sword puts on ' + blades('practice_sword') + ', over a Bronze Sword ' + blades('bronze_sword'));
   const mage = UP.upgradePlan({ equipment: { weapon: 'practice_wand' }, bag: bagOf(['apprentice_helmet', 'leather_gloves', 'bronze_belt']), skills: lv1, level: 1, prefer: 'light', chosen: 'light' });
   if (ops2(mage) !== '{"gloves":"leather_gloves","helmet":"apprentice_helmet"}' || UP.upgradeWords(mage) !== 'Upgrade: Apprentice Hat (+2 Magic Accuracy) and Leather Gloves (+1 Medium Armor)')
     fails.push('AW-21 the Level 1 light Mage puts on ' + ops2(mage) + ': ' + UP.upgradeWords(mage) + ' (want the hat and the gloves, never the heavy belt)');
@@ -2073,7 +2073,7 @@ const MUTANTS = [
   ['item truth: panel: the line over her board goes', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');\n", "  return '';\n"],
   ['item truth: panel: the sale hides its rares', 'src/shell/item-lore.js', "rare.length ? t('item.sells_rares', { items: listWords(rare) }) : ''", "''"],
   ['item truth: panel: a coach card takes the window', 'src/shell/launcher-coach.js', "(line ? ' is-line' : '')", "''"],
-  ['a practice weapon waits on a tie', 'src/shell/upgrade-plan.js', 'pickUpgrades(pastPractice(o))', 'pickUpgrades(o)'],
+  ['plans: AW-21 a practice weapon waits on a tie', 'src/shell/upgrade-plan.js', 'pickUpgrades(pastPractice(o))', 'pickUpgrades(o)'],
   ['item truth: panel: a full bag says nothing', 'src/shell/windows/inventory/index.js', "  return used >= cap ? t('satchel.bag_full", "  return false ? t('satchel.bag_full"],
   ['item truth: panel: a request already answered still toasts (AW-61)', 'src/shell/social-watch.js', "(a.kind === 'friend' && !asked.has(a.id)) || ", ''],
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
@@ -2239,7 +2239,7 @@ const MUTANTS = [
   ['plans: AW-70 a sale past the engine\'s line cap', 'src/shell/bag-model.js', '    if (lines.length >= SELL_LINES_MAX) { more++; continue; }\n', ''],
   ['plans: AW-21 a better weapon stays in the bag', 'src/core/upgrade-pick.js', "const STYLE_SLOTS = new Set(['shield', 'ammo']);", "const STYLE_SLOTS = new Set(['weapon', 'shield', 'ammo']);"],
   ['plans: AW-21 Equip upgrades changes the style', 'src/core/upgrade-pick.js', "      && !(slot === 'weapon' && !sameHands(id, cur, worn)) && ", "      && "],
-  ['plans: AW-21 a bow turns into a crossbow', 'src/core/upgrade-pick.js', 'roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur])\n  && wornRoleKey(', 'ITEMS[id].weaponType === ITEMS[cur].weaponType\n  || wornRoleKey('],
+  ['plans: AW-21 a bow turns into a crossbow', 'src/core/upgrade-pick.js', 'roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur])\n  && wornRoleKey(', 'ITEMS[id].weaponType === (ITEMS[cur] || {}).weaponType\n  || wornRoleKey('],
   ['plans: AW-64 a slot switched Off is said as spending', 'src/shell/hunt-go.js', 'if (!sl || sl.empty || sl.enabled === false) return null;', 'if (!sl || sl.empty) return null;'],
   ['plans: Hunt prep says stamina with no amount', 'src/shell/readiness.js', "t('prep.ready_stamina', { left: hoursWords(st.shownMs) })", "'Stamina left'"],
   ['plans: Hunt prep calls the last hunt this hunt', 'src/shell/readiness.js', "t(h && !h.ended ? 'prep.gold_spend_now' : 'prep.gold_spend_last', vars)", "t('prep.gold_spend_now', vars)"],

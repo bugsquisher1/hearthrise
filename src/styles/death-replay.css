@@ -10,7 +10,6 @@ html:not([data-ui]) .dr-win > .ik-plate { margin: 0; font: 700 var(--t-body)/1.2
 html:not([data-ui]) .dr-win > .ik-cells { position: absolute; top: 0; right: 0; }
 html:not([data-ui]) .dr-win { position: relative; }
 html:not([data-ui]) .dr-win .ik-cell { width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--ink); font: 700 var(--t-h1)/1 var(--f-ui); cursor: pointer; }
-html:not([data-ui]) .dr-win .ik-cell::before { content: '\d7 '; }
 .dr-world { flex: 1; min-height: 0; display: flex; }
 .dr-world > .world-stage { position: relative; flex: 1; min-height: 0; overflow: clip; background: var(--world-void); }
 .dr-world .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }

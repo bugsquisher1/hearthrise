@@ -769,6 +769,9 @@ async function checks(overrides, shots, opts) {
         const bars = await amount();
         await click(page, '.wk-tool[data-trade="cooking"]', 600);
         if (bars !== '7' || (await amount()) !== whole(MAX) || sent() !== '2120') fails.push('WK-20 bars open on ' + bars + ', the food after Max on ' + (await amount()) + ', asked ' + sent());
+        /* the hero's record moves on while the food stands there (a hunt settles): the board opens the row afresh for each version, and Max must still stand */
+        await pushEnvelope(page, s); await page.waitForTimeout(700);
+        if ((await amount()) !== whole(MAX) || sent() !== '2120') fails.push('WK-20 Max after the record moved on reads ' + (await amount()) + ', asked ' + sent());
       }
       if (errors.length) fails.push('WK-20 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();

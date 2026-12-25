@@ -23,6 +23,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **See where a stat comes from.** Character shows the hero's own part of each stat and the part from worn items, and which ability, rune or ammo a skill unlocks next.
 
+**New logo.** The shield is gone. Hearthrise now has a big stone H with a fire burning in it.
+
 **Smaller fixes.**
 - A hero in training can do what a hero in town can.
 - The Great Hearth says which Remains Auto-Burn never burns.

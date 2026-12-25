@@ -32,7 +32,8 @@ export const FACING_NAMES = Object.freeze(Object.keys(SHORT));
    both grounds still stand on the Ford's painted floor; the lift is measured the day their own floors are painted. */
 export const ZONE_BODIES = Object.freeze([
   { set: 'fellfolk', id: 'ogre_bucker', cls: 'brute', ramps: 'shadow,stone,earth,bronze,iron', object: '6df98419-8a23-4ce9-85dc-831a46f1234e', name: 'HF Ogre Bucker' },
-  { set: 'fellfolk', id: 'ogre_hurler', cls: 'brute', ramps: 'shadow,earth,stone,bronze,bone', object: 'b659bd13-27d8-41bd-9c72-9045a70e8bda', name: 'HF Ogre Hurler' },
+  { set: 'fellfolk', id: 'ogre_hurler', cls: 'brute', ramps: 'shadow,earth,stone,bronze,bone', object: 'b659bd13-27d8-41bd-9c72-9045a70e8bda', name: 'HF Ogre Hurler',
+    torsoLift: { se: 44 } },   // its raw south-east breath lifts the head alone, two poses: the third lifts everything over the belt (row 44) one pixel
   { set: 'fellfolk', id: 'foreman_hobb', cls: 'brute', ramps: 'shadow,earth,stone,bronze,iron,mithril', object: '31abe797-7826-4823-a894-105f4c50600b', name: 'HF Hobb' },
   { set: 'fellfolk', id: 'pitch_pine', cls: 'brute', ramps: 'leaf,shadow,earth,stone', object: '2fad2097-6c58-43fe-8d5e-3d5d21f842ac', name: 'HF Pitch Pine' },
   { set: 'saltfolk', id: 'salt_boiler', cls: 'brute', ramps: 'shadow,earth,bronze,iron,stone,torch,steel,bone', object: 'fba6fb0f-be3b-4c0b-a351-d4402eba3041', name: 'TS Salt Boiler' },

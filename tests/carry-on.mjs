@@ -452,10 +452,11 @@ async function blessArm(db, M) {
 
 /* ── CO-LOOT ───────────────────────────────────────────────────────────── */
 /* CO-ROOM: neither a finished Tally owing two new kinds nor the hero's own food in Storage keeps it home (2341-carry-on-tally-room.sql). Each case: `free`
-   spaces in the bag, the food in the bag or only in Storage, a Tally owed or not, Storage full or not, the ground pointing at another Setup or not;
+   spaces in the bag, the food in the bag or only in Storage, a Tally owed or not, Storage full or not, the ground pointing at another Setup or not
+   (since 2580-hunt-loot-to-storage.sql a full bag keeps a hero home only with Storage full too, so the food's rule shows there);
    `stored` is how many of the pay's kinds go to Storage. Played as the press alone, the browser closed. */
 const ROOM = [{ free: 1, tally: true, stored: 2 }, { free: 2, tally: true, stored: 1 }, { free: 3, tally: true, stored: 0 }, { free: 1, tally: true, full: true, waits: true },
-  { free: 3, tally: true, food: 'storage', stored: 1 }, { free: 2, tally: true, food: 'storage', stored: 2 }, { free: 1, food: 'storage' }, { free: 4, tally: true, setup: true, stored: 2 }];
+  { free: 3, tally: true, food: 'storage', stored: 1 }, { free: 2, tally: true, food: 'storage', stored: 2 }, { free: 1, food: 'storage' }, { free: 1, food: 'storage', full: true }, { free: 4, tally: true, setup: true, stored: 2 }];
 async function roomArm(db, M) {
   const bad = [];
   for (const c of ROOM) {
@@ -486,7 +487,8 @@ async function roomArm(db, M) {
         await db.query('update public.hero_tally_tasks set kills = 1, done_at = now() where user_id = $1', [A]);
         if (c.full) await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.item_id <> (public.hr_tally_held_pick($1, 0, $3)->>'item')
           and i.item_id <> $4 order by i.item_id limit public.hr_storage_room_cap($1)`, [A, FOOD, t.task_id, t.cache_item]);
-      }
+      } else if (c.full) await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 order by i.item_id
+        limit public.hr_storage_room_cap($1)`, [A, FOOD]);
       const store0 = Number(await one(db, 'select count(*)::text from public.account_bank where user_id = $1 and item_id <> $2', [A, FOOD]));
       await db.query(`update public.player_state set bank_cap = $2 + (select count(*) from public.player_inventory where user_id = $1 and slot = 0) where user_id = $1 and slot = 0`, [A, c.free]);
       const p = await plan(db, A);
@@ -892,15 +894,27 @@ const NEEDS_FIRST = Object.freeze({ '2341-carry-on-tally-room.sql': '2340-tally-
    inside the rolled-back transaction, as those files' retries met the bodies before it; 2730, laid last, puts them back. Answers hr_hunt_enter_for as 2730 met it (1687's), which no replayed
    file writes after 1203's goes back for 1127. */
 const SPLICED = '2730-training-in-town.sql';
+/* The bodies 2730 leaves that 2755-imbue-nine.sql writes again whole, 2730's lines in them. Neither is watched here. */
+const WRITTEN_AGAIN = Object.freeze(['public.hr_imbue_apply(integer,text,text,bigint,uuid)', 'public.hr_flame_temper_settle()']);
 async function unsplice(db, f) {
   const rows = Array.from(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').matchAll(/\('(public\.[^']+)',\s+\$o\$([\s\S]*?)\$o\$,\s+\$n\$([\s\S]*?)\$n\$\)/g));
   if (!rows.length) throw new Error('CO-APPLY HARNESS: ' + f + ' holds no spliced lines');
+  /* a body a later file wrote again (WRITTEN_AGAIN) is no longer the one `f` leaves, by f's own pin: it stays, and f is laid without it */
+  const laid = layOf(f), pins = Array.from(laid.matchAll(/^ *\('(public\.[^']+)', '[0-9a-f]{32}', '([0-9a-f]{32})'\),?\n/gm)), kept = new Set();
+  let again = laid;
+  for (const [row, sig, post] of pins) {
+    const [{ m }] = (await db.query("select md5(replace(prosrc, chr(13), '')) as m from pg_proc where oid = $1::regprocedure", [sig])).rows;
+    if (m !== post) { kept.add(sig); again = again.replace(row, () => ''); }
+  }
+  const other = [...kept].filter((sig) => !WRITTEN_AGAIN.includes(sig));
+  if (pins.length < new Set(rows.map((r) => r[1])).size - 1 || other.length) throw new Error('CO-APPLY HARNESS: ' + f + ' leaves ' + pins.length + ' pinned bodies of ' + rows.length + '; written again since: ' + other.join(', '));
   for (const [, sig, was, now] of rows) {
+    if (kept.has(sig)) continue;
     const [{ d }] = (await db.query('select pg_get_functiondef($1::regprocedure) as d', [sig])).rows;
     if (d.split(now).length !== 2) throw new Error('CO-APPLY HARNESS: ' + sig + ' does not hold ' + f + "'s lines once");
     await db.exec(d.replace(now, () => was));
   }
-  return (await db.query("select pg_get_functiondef('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure) as d")).rows[0].d;
+  return { again, enter: (await db.query("select pg_get_functiondef('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure) as d")).rows[0].d };
 }
 const ROOM_LAST = '2580-hunt-loot-to-storage.sql';
 export async function applyReplay(owners = APPLY_OWNERS) {
@@ -926,18 +940,23 @@ async function applyArm(db) {
        1203's own body goes back first, inside the rolled-back transaction, as 1127's retry met it before 1654 */
     /* ...and 1912-party-told-before-bold.sql's two presses, which take one argument more, go, as 1051's and 1107's retries met them before 1912 (hr_hunt_restart is
        1107's own); 1912, laid last, makes both again */
-    try { const enter = await unsplice(db, SPLICED); await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
+    try { const { again, enter } = await unsplice(db, SPLICED); await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
       await db.exec(bodyOf('1107-start-packs-the-bag.sql', 'hr_hunt_restart'));
       await db.exec("grant execute on function public.hr_hunt_restart(integer,uuid,uuid) to authenticated; update public.hr_client_rpc_baseline set identity_args = 'p_slot integer, p_session uuid, p_idem uuid' where proname = 'hr_hunt_restart'");
       await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for'));
       /* 2580-hunt-loot-to-storage.sql spliced the door's room check after 2341, which pins it: its edits come off first and it is laid again last */
       let door = (await db.query("select replace(pg_get_functiondef('public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)'::regprocedure), chr(13), '') d")).rows[0].d;
-      const part = readFileSync(join(ROOT, 'supabase', 'migrations', ROOM_LAST), 'utf8').replace(/\r\n/g, '\n').split("v_sig constant text := 'public.hr_hunt_enter_check(")[1].split('end loop;')[0];
-      for (const [, was, now] of part.matchAll(/\$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$/g)) door = door.replace(now, () => was);
+      /* (that one block of 2580 alone: 2672, 2700 and 2785 edit hr_hunt_instance_read after it, so the whole file refuses a third time, as it should) */
+      const part = readFileSync(join(ROOT, 'supabase', 'migrations', ROOM_LAST), 'utf8').replace(/\r\n/g, '\n').split(/^(?=do \$mig\$$)/m)
+        .find((x) => x.includes("v_sig constant text := 'public.hr_hunt_enter_check("));
+      if (!part) throw new Error('CO-APPLY HARNESS: ' + ROOM_LAST + ' no longer splices hr_hunt_enter_check');
+      const door2580 = part.slice(0, part.indexOf('end $mig$;') + 'end $mig$;'.length);
+      for (const [, was, now] of door2580.matchAll(/\$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$/g)) door = door.replace(now, () => was);
       await db.exec(door);
       /* ...and 2730 after it, on hr_hunt_enter_for as it met it */
-      for (const f of files.filter((x) => x !== SPLICED).concat(ROOM_LAST)) await db.exec(layOf(f));
-      await db.exec(enter); await db.exec(layOf(SPLICED)); }
+      for (const f of files.filter((x) => x !== SPLICED && x !== ROOM_LAST)) await db.exec(layOf(f));
+      await db.exec(door2580);
+      await db.exec(enter); await db.exec(again); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];
@@ -2375,7 +2394,7 @@ const MUTANTS = [
     find: "(1 + (select count(*) from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) l", replace: "(1 + (select 0 * count(*) from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) l" },
   { name: 'the pay leaves no space for the gear a Setup takes off', arm: 'room', want: /^CO-ROOM with 4 free, a Tally owed, another Setup/, fn: FN.press,
     find: "then '100000'\n", replace: "then '1'\n" },
-  { name: "the hero's own food keeps it home", arm: 'room', want: /^CO-ROOM with 1 free, its food in Storage the press/, fn: FN.press,
+  { name: "the hero's own food keeps it home", arm: 'room', want: /^CO-ROOM with 1 free, its food in Storage, Storage full the press/, fn: FN.press,
     find: "jsonb_build_object(v_uid::text || ':' || v_slot::text, v_drew)", replace: "jsonb_build_object(v_uid::text || ':' || v_slot::text, '[]'::jsonb)" },
   { name: 'a refused hero stops the press for all', arm: 'refuse', want: /^(CO-REFUSE at the door|THREW)/, fn: FN.press,
     find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", replace: "    exception when sqlstate 'HRC79' or sqlstate 'HRJ01' then" },

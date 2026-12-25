@@ -339,3 +339,4 @@
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
 {"id":"5244afca","on":"2026-12-25","fn":"hr-accrue","bytes":909,"why":"Klappa's Klub: one Signature row and its drop, the hidden Grand Slam status, a row's own drop hours in the Signature roll, and an area move that counts the monsters it hit (1.1 KB)"}
 {"id":"1f5b1637","on":"2026-12-25","fn":"hr-accrue","bytes":7,"why":"the Signature roll's own-hours read, with a home that names none (8 bytes)"}
+{"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}

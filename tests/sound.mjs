@@ -26,11 +26,13 @@
 //   SND-11 the background sound: nothing is fetched before the first press or before the effects' files; then only the place's own loops, looped
 //          over whole laps; a new place fades the old one out; off, Sound off, volume 0, a hidden page: no source runs
 //   SND-8  a chime (boss, Level, rare, buy, sell) that played leaves one line in the chat's System tab, and nothing else does
+//   SND-12 every recording the sounds are cut from (art/audio-src) is a row of assets/audio/CREDITS.md with its source page, and no recipe has an
+//          oscillator in it (owner 2026-12-25: "too beepy", "TOO retro")
 //
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
 // ci-run: node tests/sound.mjs
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAlertCenter } from '../src/shell/alerts.js';
@@ -381,5 +383,15 @@ ok(SETTINGS.some((s) => s.id === 'sound.on' && s.category === 'sound') && SETTIN
 ok(/toggleAttribute\('data-night'/.test(readFileSync(join(ROOT, 'src/world/world-boot.js'), 'utf8')), 'SND-7 the World pane says when it is night in town');
 ok(statSync(join(ROOT, 'tools/audio/make-sfx.mjs')).size > 0, 'SND-7 the recipe ships beside the files');
 
+/* SND-12 */
+const ledger = credits.split('\n').filter((l) => /\| https:\/\/\S+/.test(l)), sourced = new Set(ledger.flatMap((l) => [...l.split('|')[1].matchAll(/`([^`]+)`/g)].map((m) => m[1])));
+const recordings = readdirSync(join(ROOT, 'art/audio-src')).map((f) => f.replace(/\.flac$/, ''));
+ok(recordings.length > 50, 'SND-12 the recordings are in art/audio-src');
+for (const r of recordings) ok(sourced.has(r), `SND-12 art/audio-src/${r}: no row with its source page in assets/audio/CREDITS.md`);
+for (const r of sourced) ok(recordings.includes(r), `SND-12 CREDITS.md names ${r}, which art/audio-src does not hold`);
+const voiced = (src) => /Math\.sin\([^)]*\b(TAU|Math\.PI) \* \w*(f|ph|hz|freq)\b/i.test(src);
+for (const t of ['make-sfx.mjs', 'make-ambience.mjs']) ok(!voiced(readFileSync(join(ROOT, 'tools/audio', t), 'utf8')), `SND-12 tools/audio/${t} synthesises a tone`);
+ok(voiced('Math.sin(TAU * f * t)') && voiced('Math.sin(TAU * ph)'), 'SND-12 the tone check sees a tone');
+
 if (fails) { console.log(`sound: ${fails} failed`); process.exit(1); }
-console.log('✓ sound: SND-1..11 green');
+console.log('✓ sound: SND-1..12 green');

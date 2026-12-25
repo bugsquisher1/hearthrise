@@ -10,7 +10,7 @@
 //                    Available on https://game-icons.net")
 //   FONTS            the self-hosted faces (assets/fonts) and their SIL OFL 1.1 files, published beside them
 //   LIBRARIES        the third-party code bundled under src/vendor/; their full licence texts are legal/THIRD_PARTY_NOTICES.txt
-// Hand-drawn glyphs (src/data/glyphs-extra.js), the sound effects (assets/audio/CREDITS.md, made in code) and the World's art are
+// Hand-drawn glyphs (src/data/glyphs-extra.js), the sounds (assets/audio/CREDITS.md: public-domain recordings, no credit asked) and the World's art are
 // Hearthrise's own and need no row. PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 

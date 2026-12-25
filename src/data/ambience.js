@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/ambience.js — WHAT EACH PLACE SOUNDS LIKE (owner 2026-12-25: quiet background sound for each place, with its own switch; no music).
 //
-// A place is a mix of LAYERS, each a loop made from code by tools/audio/make-ambience.mjs (no samples; assets/audio/CREDITS.md). The loops differ
+// A place is a mix of LAYERS, each a loop cut from public-domain recordings by tools/audio/make-ambience.mjs (assets/audio/CREDITS.md). The loops differ
 // in length, so a mix does not come round the same way for minutes, and one layer serves many places, so a place costs two or three small files.
 //
 //   LAYERS      id -> { file, sec, wide }
@@ -19,7 +19,7 @@ const mix = (o) => Object.freeze(o);
 
 export const AMBIENCE_DIR = 'assets/audio/ambience/';
 export const LOOP_LEAD_S = 0.5;
-export const AMBIENT_GAIN = 0.55;
+export const AMBIENT_GAIN = 0.4;
 /** Seconds one place's sound takes to give way to the next. */
 export const FADE_S = 2.5;
 
@@ -67,7 +67,7 @@ export const PLACES = Object.freeze({
   the_tanyards: mix({ brook: 0.5, bubbles: 0.6, timber: 0.4 }),
 });
 
-export const TOWN = mix({ fire: 0.6, birds: 0.5, wind: 0.3 });
+export const TOWN = mix({ birds: 0.8, fire: 0.45, wind: 0.25 });
 export const TOWN_NIGHT = mix({ fire: 0.6, crickets: 0.6, wind: 0.3 });
 export const HOME = mix({ fire: 0.8 });
 export const TOWER = mix({ furnace: 0.8, hollow: 0.4 });

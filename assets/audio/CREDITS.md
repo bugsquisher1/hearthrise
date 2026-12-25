@@ -1,12 +1,52 @@
 # Hearthrise audio: sources and licence
 
-Every sound in `assets/audio/` was made for Hearthrise from code, with no recorded samples and no third-party audio.
+Every sound in `assets/audio/` is cut and layered here from recordings their makers put in the public domain (CC0 1.0). No credit is owed; the makers are named because they deserve it. Each licence was read on the source's own page on 2026-12-25.
 
-| Files | Source | Licence |
-|---|---|---|
-| `sfx/*.mp3` (the effects: click, buy, sell, loot, rare, find, levelup, hit, crit, kill with its versions kill-2 and kill-3, death, boss, work, refuse; and three versions each of a blow taken and the weapons' blows: hurt, hurt-2, hurt-3, hit-blade, hit-blade-2, hit-blade-3, hit-axe, hit-axe-2, hit-axe-3, hit-blunt, hit-blunt-2, hit-blunt-3, hit-fist, hit-fist-2, hit-fist-3, hit-arrow, hit-arrow-2, hit-arrow-3, hit-magic, hit-magic-2, hit-magic-3, hit-fire, hit-fire-2, hit-fire-3, hit-frost, hit-frost-2, hit-frost-3, hit-poison, hit-poison-2, hit-poison-3) | Synthesised by `tools/audio/make-sfx.mjs` (square, triangle, sine and noise voices, envelopes, a low-pass and an echo), encoded by ffmpeg (LAME); crit, kill and work by Windows' own mp3 encoder from the same recipe's `--wav-only` | CC0 1.0, public domain dedication. Free for any use, commercial included, no credit needed |
-| `ambience/*.mp3` (15 loops: wind, wind-low, hollow, leaves, brook, drips, fire, furnace, birds, crickets, marsh, bubbles, picks, timber, ice) | Synthesised by `tools/audio/make-ambience.mjs` (filtered noise, short tones and echoes, laid on a circle so the loop has no seam), encoded by ffmpeg (LAME) | CC0 1.0, as above |
+| Files | Built by |
+|---|---|
+| `sfx/*.mp3` (the effects: click, buy, sell, loot, rare, find, levelup, hit, crit, kill with its versions kill-2 and kill-3, death, boss, work, refuse; and three versions each of a blow taken and the weapons' blows: hurt, hurt-2, hurt-3, hit-blade, hit-blade-2, hit-blade-3, hit-axe, hit-axe-2, hit-axe-3, hit-blunt, hit-blunt-2, hit-blunt-3, hit-fist, hit-fist-2, hit-fist-3, hit-arrow, hit-arrow-2, hit-arrow-3, hit-magic, hit-magic-2, hit-magic-3, hit-fire, hit-fire-2, hit-fire-3, hit-frost, hit-frost-2, hit-frost-3, hit-poison, hit-poison-2, hit-poison-3) | `tools/audio/make-sfx.mjs` |
+| `ambience/*.mp3` (15 loops: wind, wind-low, hollow, leaves, brook, drips, fire, furnace, birds, crickets, marsh, bubbles, picks, timber, ice) | `tools/audio/make-ambience.mjs` |
 
-To change a sound, edit its recipe in `tools/audio/make-sfx.mjs` and run `node tools/audio/make-sfx.mjs` (needs ffmpeg); a place's background sound is `tools/audio/make-ambience.mjs`, and which loops a place mixes is `src/data/ambience.js`. The build is byte-stable with one encoder: the same recipe makes the same file.
+A few layers are noise made in code under the recordings: the air of a spell and of a flame, a low thud, a stone room's air, a bellows. Nothing is a synthesised tone.
 
-A sound added later from another source gets its own row here: the file, the author, the source URL, the licence and the credit line it asks for. Only CC0 or CC-BY (credit added to the game's credits) is allowed, and nothing bought without the owner's approval.
+## The recordings (`art/audio-src/*.flac`), all CC0 1.0
+
+| Files | Recording | Author | Source |
+|---|---|---|---|
+| `axe-swing-1`, `axe-swing-2`, `axe-swing-3`, `bow-shoot-1`, `bow-shoot-2`, `bow-shoot-3`, `heavy-swing-1`, `heavy-swing-2`, `heavy-swing-3`, `sword-swing-1`, `sword-swing-2`, `sword-swing-3` | Medieval sound effects: weapon textures | Ben Jaszczak and Brian Nelson | https://opengameart.org/content/medieval-sound-effects-weapon-textures |
+| `buckle`, `chop`, `cloth-1`, `cloth-2`, `coins-1`, `coins-2`, `latch`, `leather`, `slice-1`, `slice-2` | RPG Sounds | Kenney (kenney.nl) | https://opengameart.org/content/50-rpg-sound-effects |
+| `blade-1`, `blade-2`, `blade-3`, `coins-3`, `coins-4`, `fire-2`, `fire-3`, `fire-4`, `lock`, `stones`, `wood-1`, `wood-2`, `wood-3` | 80 CC0 RPG SFX | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx |
+| `metal-fall`, `metal-hit`, `pick-hit`, `rock-hit`, `rubble` | 75 CC0 breaking, falling, hit SFX | rubberduck | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx |
+| `loop-bubbles`, `slime-1`, `slime-2`, `slime-3` | 40 CC0 water, splash, slime SFX | rubberduck | https://opengameart.org/content/40-cc0-water-splash-slime-sfx |
+| `loop-boil` | 30 CC0 SFX loops | rubberduck | https://opengameart.org/content/30-cc0-sfx-loops |
+| `slap-1`, `slap-2`, `slap-3`, `slap-4`, `slap-5`, `slap-6` | 40 wet towel club, pound, hit sounds | qubodup | https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds |
+| `punch-1`, `punch-2`, `punch-3` | Punch | qubodup | https://opengameart.org/content/punch |
+| `meat` | Impact | qubodup | https://opengameart.org/content/impact |
+| `body-hit-1`, `body-hit-2`, `body-hit-3`, `body-hit-4`, `body-hit-5`, `body-hit-6`, `body-hit-7`, `body-hit-8`, `body-hit-9`, `body-hit-10`, `body-hit-11`, `body-hit-12` | 37 hits/punches | Independent.nu | https://opengameart.org/content/37-hitspunches |
+| `shield-1`, `shield-2`, `shield-3` | 10 impact/shield blocks | StarNinjas | https://opengameart.org/content/10-impactshield-blocks |
+| `ice-1`, `ice-2`, `ice-3` | Ice breaking/shattering | IgnasD | https://opengameart.org/content/ice-breakingshattering |
+| `armor-light`, `mail-1`, `mail-2` | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack |
+| `arrow-target-1`, `arrow-target-2`, `arrow-target-3` | An arrow on a target | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/an-arrow-on-a-target-s0548.html |
+| `sword-cut` | Sword that cuts | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/sword-that-cuts-s0127.html |
+| `fall-2` | Body fall #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/body-fall-1-s2452.html |
+| `fall-1` | Body fall #4 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/body-fall-4-s2455.html |
+| `hammer-1`, `hammer-2` | Nail and hammer #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/nail-and-hammer-1-s0005.html |
+| `church-bell` | Bell 1 o'clock | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/bell-1-o-clock-s3446.html |
+| `fire-1` | Fire foley | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/fire-foley-s3322.html |
+| `ice-crack-1`, `ice-crack-2`, `ice-crack-3` | Cracking ice #1, #2, #4 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/cracking-ice-1-s2205.html, https://bigsoundbank.com/cracking-ice-2-s2206.html, https://bigsoundbank.com/cracking-ice-4-s2208.html |
+| `loop-wind` | Strong wind #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/strong-wind-1-s0146.html |
+| `loop-wind-low` | Whistling of the wind #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/whistling-of-the-wind-1-s0147.html |
+| `loop-leaves` | Wind in the trees | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html |
+| `loop-brook` | Forest and stream #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/forest-and-stream-1-s2713.html |
+| `loop-fire` | Fireplace #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/fireplace-1-s0030.html |
+| `loop-blaze` | Big branching fire #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/big-branching-fire-1-s0987.html |
+| `loop-birds` | Birds waking #4 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/birds-waking-4-s1906.html |
+| `loop-crickets` | Campaign at night #3 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/campaign-at-night-3-s1469.html |
+| `loop-frogs` | Frogs #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/frogs-1-s0997.html |
+| `drop-1`, `drop-2`, `drop-3`, `drop-4` | Drops of water #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/drops-of-water-1-s1384.html |
+| `creak-1`, `creak-2`, `creak-3`, `creak-4` | Creaking barn door | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/creaking-barn-door-s0539.html |
+| `branch` | Wind and tree squeaks | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/wind-and-tree-squeaks-s1051.html |
+
+To change a sound, edit its recipe and run its tool (needs ffmpeg). The build is byte-stable with one encoder: the same recipe makes the same file.
+
+A recording added later gets its row here before it ships: the file, the author, the source page and the licence (`tests/sound.mjs` SND-12). Only CC0 or CC-BY (credit added to the game's credits) is allowed, and nothing bought without the owner's approval.

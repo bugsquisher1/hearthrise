@@ -4173,18 +4173,28 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 3 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 1 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 4 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 2 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended

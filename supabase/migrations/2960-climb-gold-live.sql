@@ -68,7 +68,7 @@ $o$],
       || case when p_a->'hero' ? 'first_gold' then jsonb_build_object('first_gold', p_a->'hero'->'first_gold', 'first_gold_h', p_a->'hero'->'first_gold_h') else '{}'::jsonb end)
 $n$])) q(sig, pre, post, was, now) loop
     select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = f.sig::regprocedure;
-    continue when v_md5 = f.post;   -- a second apply changes nothing
+    continue when v_md5 in (f.post, '6f3648c62dd333d6382643a8eba06570');   -- a second apply changes nothing; the second is 2981-party-clock.sql's body
     if v_md5 is distinct from f.pre then raise exception 'CLIMB-GOLD: % is not the body this file edits (md5 %); re-derive', f.sig, v_md5; end if;
     for i in 1..array_length(f.was, 1) loop
       if (length(v_def) - length(replace(v_def, f.was[i], ''))) <> length(f.was[i]) then

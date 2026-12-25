@@ -12,7 +12,8 @@
 --   `heroes`            heroes, not hunts: one who came back is one hero
 --   `first_gold_h`      the party's Tower gold an hour (2960), over that same time; the hero's own stays over its own
 --   A party that began and stays together reads as before, and an ended hunt still counts only hunts that had ended by then (2127).
--- EXPLOIT SURFACE: none: a read. No signature, grant, lock, price or refusal moves, no client value is read, and nothing is paid by these figures
+-- EXPLOIT SURFACE (13-security-list.md S-388): a read. NEWLY READABLE, to a Premium hero of the party alone: hunts of the same party that ended before
+--   this hero came, if they ended after the longest overlapping hunt began, summed with the rest and never named. No signature, grant, lock, price or refusal moves, no client value is read, and nothing is paid by these figures
 --   (a best is the hero's own: hr_hunt_best_on_end). COST: the same one statement, on the index of the room.
 -- EDGE: either order (no engine change). REVERSIBLE: the same splice the other way round.
 -- ════════════════════════════════════════════════════════════════════════
@@ -62,10 +63,11 @@ end $splice$;
 -- Two heroes hunt one room for four hours. Hero 2's first hunt ended after two, and it came back an hour ago.
 -- (a) both read the same party: every hunt's coins, over four hours, two heroes; (b) hero 2's own figures are its own hour's; (c) with nobody gone and back
 -- the party reads its own time as before; (d) hero 2's first hunt, ended, counts itself over its own two hours; (e) no client role executes it;
--- (f) on a Tower climb the party's floor gold an hour is over the party's four hours, the hero's own over its hour.
+-- (f) on a Tower climb the party's floor gold an hour is over the party's four hours, the hero's own over its hour;
+-- (g) no hunt over before the party's longest began and no other room's is counted; (h) an ended hunt reaches back only through hunts that had ended.
 do $chk$
 declare
-  c_u constant uuid[] := array['000000c0-0000-4000-a000-000000298101', '000000c0-0000-4000-a000-000000298102']::uuid[];
+  c_u constant uuid[] := array['000000c0-0000-4000-a000-000000298101', '000000c0-0000-4000-a000-000000298102', '000000c0-0000-4000-a000-000000298103']::uuid[];
   v_t constant timestamptz := date_trunc('second', now()); v_s uuid[] := '{}'; v jsonb; v_two jsonb; v_id uuid; v_room uuid; v_hunt text; i int;
 begin
   if has_function_privilege('anon', 'public.hr_hunt_analyzer_of(uuid,integer,uuid)', 'execute')
@@ -118,6 +120,25 @@ begin
     -- (d)
     v := public.hr_hunt_analyzer_of(c_u[2], 0, v_s[2])->'party';
     if (v->>'coins')::int is distinct from 2000 or (v->'per_hour'->>'gold')::int is distinct from 1000 or (v->>'hunt_ms')::bigint is distinct from 7200000 then raise exception 'party-clock §4(d): the ended hunt reads %', v; end if;
+    -- (g) nothing older and no other room: hero 2's first hunt over before hero 1's began, and hero 3 alone elsewhere for ten hours: neither is in the party
+    insert into auth.users (id) values (c_u[3]) on conflict (id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u[3], 'party-clock probe') on conflict (user_id) do nothing;
+    perform set_config('request.jwt.claim.sub', c_u[3]::text, true);
+    v := public.hr_create_character(0);
+    v := public.hr_hunt_enter(0, v_hunt, '[]'::jsonb, 0, null, gen_random_uuid());
+    if coalesce(v->>'ok', '') <> 'true' then raise exception 'party-clock: enter refused: %', v - 'envelope'; end if;
+    update public.hunt_sessions set entered_at = v_t - interval '10 hours', hunt_from = v_t - interval '10 hours', settled_to = v_t where user_id = c_u[3];
+    update public.hunt_session_tally t set coins = 300 from public.hunt_sessions h where h.id = t.session_id and h.user_id = c_u[3];
+    update public.hunt_sessions set entered_at = v_t - interval '9 hours', hunt_from = v_t - interval '9 hours', settled_to = v_t - interval '5 hours', ended_at = v_t - interval '5 hours' where id = v_s[2];
+    v := public.hr_hunt_analyzer_of(c_u[2], 0, v_s[3])->'party';
+    if (v->>'coins')::int is distinct from 5000 or (v->>'hunt_ms')::bigint is distinct from 14400000 or (v->>'heroes')::int is distinct from 2 then
+      raise exception 'party-clock §4(g): a hunt over before this party''s longest began, or another room''s, is counted: %', v; end if;
+    -- (h) an ended hunt reaches back only through hunts that had ended: hero 2 home half an hour ago, hero 1 still hunting, reads its own half hour
+    update public.hunt_sessions set entered_at = v_t - interval '4 hours', hunt_from = v_t - interval '4 hours', settled_to = v_t - interval '2 hours', ended_at = v_t - interval '2 hours' where id = v_s[2];
+    perform public.hr_hunt_close(v_s[3], 'left', v_t, true);
+    update public.hunt_sessions set ended_at = v_t - interval '30 minutes', settled_to = v_t - interval '30 minutes' where id = v_s[3];
+    v := public.hr_hunt_analyzer_of(c_u[2], 0, v_s[3])->'party';
+    if (v->>'coins')::int is distinct from 1000 or (v->>'hunt_ms')::bigint is distinct from 1800000 then raise exception 'party-clock §4(h): an ended hunt reaches back through one still running: %', v; end if;
     raise exception using errcode = 'HR299', message = 'rollback';
   exception when sqlstate 'HR299' then null;
   end;

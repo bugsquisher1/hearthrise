@@ -7,7 +7,7 @@
 export const GEAR_TEXT = Object.freeze({
   upgrades: 'Upgrades',
   others: 'For Other Heroes',
-  compare: 'To Compare',
+  compare: 'Alternatives',
   spare: 'Spare Gear',
   supplies: 'Supplies',
   sell_all: 'Sell All',

@@ -139,8 +139,8 @@
 :root[data-ui="iron"] .ah.is-imbue .ah-left { grid-template-rows: auto minmax(0, 1fr); }
 :root[data-ui="iron"] .ah-imb > li { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 3px 8px; color: var(--k-count); }
 :root[data-ui="iron"] .ah-imb > li > div > * { display: block; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .ah-imb b { color: var(--k-value); }
-:root[data-ui="iron"] .ah-imb b.is-none { font-weight: 500; color: var(--k-count); }
+:root[data-ui="iron"] .ah-imb div b { color: var(--k-value); }
+:root[data-ui="iron"] .ah-imb div b.is-none { font-weight: 500; color: var(--k-count); }
 :root[data-ui="iron"] .ah-imb u { text-decoration: none; font-size: var(--t-micro); }
 :root[data-ui="iron"] .ah-ims { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; padding: 10px 12px; }
 :root[data-ui="iron"] .ah-imf { display: flex; align-items: center; gap: 12px; }

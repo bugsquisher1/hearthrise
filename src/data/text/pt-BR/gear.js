@@ -2,7 +2,7 @@
 export const GEAR = {
   upgrades: 'Melhorias',
   others: 'Para Outros Heróis',
-  compare: 'Para Comparar',
+  compare: 'Alternativas',
   spare: 'Equipamento de Sobra',
   supplies: 'Suprimentos',
   sell_all: 'Vender Tudo',

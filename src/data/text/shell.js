@@ -18,6 +18,13 @@ export const SHELL_TEXT = Object.freeze({
   s_ran_out: '{name}’s {item} ran out{next}',
   out_of_stamina: 'Out of stamina',
   to: '{skill} {from} to {to}',
+  /* what waits for a press, on the hover of its ! (src/shell/ready-marks.js) */
+  ready_keys: { one: '{count} Hearth Chest Key to Use', other: '{count} Hearth Chest Keys to Use' },
+  ready_boss: 'World Boss Rewards to Claim',
+  ready_clan: 'Clan Boss Reward to Collect',
+  ready_pieces: { one: '{count} Outfit Piece to Claim', other: '{count} Outfit Pieces to Claim' },
+  ready_titles: { one: '{count} Title to Claim', other: '{count} Titles to Claim' },
+  ready_friends: { one: '{count} Friend Request', other: '{count} Friend Requests' },
   hero: 'Hero',
   level_to: 'Level {from} to {level}',
   xp_of_level: 'Level XP',

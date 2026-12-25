@@ -22,6 +22,7 @@ import { goldOf } from '../session/item-sections.js';
 import { whole } from '../render/format.js';
 import { ironHud } from './widgets/iron-door.js';
 import { outHunting } from './training-words.js';
+import { marksFor, readyWords } from './ready-marks.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -57,49 +58,61 @@ export function launcherRows(ctx) {
 const pointsFor = (ctx, r) => { const tl = r.id === (uiIron(ctx.doc) ? 'talents' : 'character') ? talentsOf(ctx.character) : null; return tl ? leftOf(tl) : 0; };
 /* BETTER GEAR WAITING IN THE BAG, ON INVENTORY'S (audit 2026-12-18): what its Equip upgrades would put on, in town, where gear goes on. */
 const betterFor = (ctx, r) => { return r.id === 'inventory' && !outHunting(ctx.character) ? (coachFactsOf(ctx.character, ctx.account).upgrades || []).length : 0; };
+/* THE MARK (ready-marks.js): a thing ready to take behind this press. `rows` the marks it leads to. */
+const markHtml = (rows) => (rows.length ? '<span class="hs-launch-count is-ready" aria-hidden="true">!</span>' : '');
+const markWords = (rows) => rows.map(readyWords).join(', ');
+/* a menu's own line for a tab (`menuTabs`) carries that tab's mark, and its window's line the rest */
+const onLine = (r, m) => m.win === r.id && !(r.menuTabs || []).some((x) => x.tab === m.tab);
+
 /** What waits behind a row's icon: { n, words }, n 0 for nothing. */
-function waitingOf(ctx, r) {
+function waitingOf(ctx, r, marks) {
   const hud = r.id === 'wiki' ? ironHud(ctx.doc) : null, titles = hud ? hud.titlesWaiting(ctx) : null;   // ?ui=iron: a Slayer title to claim, on the Book's (widgets/iron-slayer.js)
   if (titles) return titles;
   const p = pointsFor(ctx, r), n = p || betterFor(ctx, r);
+  const ready = n ? [] : marks.filter((m) => m.win === r.id);
+  if (ready.length) return { n: '!', words: markWords(ready) };
   return { n, words: !n ? '' : p ? t('away.card_talent_left', { count: n, n: String(n) }) : t('summary.equip_n', { count: n }) };
 }
 
 /* The name under an icon (shell-windows.js `named`, and every group); a phone's row has no room for it (shell.css). */
 const wordHtml = (label) => '<span class="hs-launch-word">' + esc(label) + '</span>';
-const iconHtml = (ctx, r, on, ringed) => {
-  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r);
+const iconHtml = (ctx, r, on, ringed, marks) => {
+  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r, marks);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + (n ? ', ' + esc(words) : '') + '"'
     + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
     + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + (n ? '<span class="hs-launch-count" aria-hidden="true">' + n + '</span>' : '') + '</button>';
 };
+const readyAttrs = (label, ready) => (ready.length ? ' title="' + esc(markWords(ready)) + '" aria-label="' + esc(label + ', ' + markWords(ready)) + '"' : '');
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
-const itemHtml = (ctx, r, on, ringed) => {
-  const key = keyLabel(keyOf(r));
+const itemHtml = (ctx, r, on, ringed, marks) => {
+  const key = keyLabel(keyOf(r)), ready = marks.filter((m) => onLine(r, m));
   return '<button type="button" role="menuitem" class="hs-launch-item' + (on ? ' is-open' : '') + '" data-hs-act="launch-pick" data-hs-open="' + esc(r.id) + '"'
-    + (ringed ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, r.glyph) + '<span class="hs-launch-label">' + esc(r.label) + '</span>'
+    + readyAttrs(r.label, ready) + (ringed ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, r.glyph) + '<span class="hs-launch-label">' + esc(r.label) + markHtml(ready) + '</span>'
     + (key ? '<span class="hs-launch-key" aria-hidden="true">' + esc(key) + '</span>' : '') + '</button>';
 };
 /* A line of the row's `menuTabs` (src/data/shell-windows.js): its window opened on that tab (launcher-menu.js actMenu), under the window's own line. */
-const tabItemHtml = (ctx, r, m) => '<button type="button" role="menuitem" class="hs-launch-item" data-hs-act="launch-pick" data-hs-open="' + esc(r.id) + '" data-hs-tab="' + esc(m.tab) + '">'
-  + glyphSvg(ctx.glyphs, m.glyph) + '<span class="hs-launch-label">' + esc(m.label) + '</span></button>';
+const tabItemHtml = (ctx, r, m, marks) => {
+  const ready = marks.filter((x) => x.win === r.id && x.tab === m.tab);
+  return '<button type="button" role="menuitem" class="hs-launch-item" data-hs-act="launch-pick" data-hs-open="' + esc(r.id) + '" data-hs-tab="' + esc(m.tab) + '"' + readyAttrs(m.label, ready) + '>'
+    + glyphSvg(ctx.glyphs, m.glyph) + '<span class="hs-launch-label">' + esc(m.label) + markHtml(ready) + '</span></button>';
+};
 /* A group's account press (src/data/shell-windows.js MENU_ACCOUNT: Character list, Sign out): the app's own (data-app, src/app/boot.js), after its windows. */
 const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="' + esc(p.app) + '">'
   + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(uiIron(ctx.doc) ? p.iron : p.text)) + '</span></button>';
 /* `too`: rows of the icon row that the group's menu lists as well (src/data/shell-windows.js `menuToo`: Work in the Town menu) */
-function groupHtml(ctx, e, open, ring, menu, too = []) {
+function groupHtml(ctx, e, open, ring, menu, too, marks) {
   const g = e.group, shown = menu === g.id;
   const on = e.rows.some((r) => open.has(r.id));
-  const inside = e.rows.some((r) => r.id === ring);
+  const inside = e.rows.some((r) => r.id === ring), ready = marks.filter((m) => e.rows.some((r) => r.id === m.win)), says = ready.length ? markWords(ready) : '';
   return '<span class="hs-launch-group' + (shown ? ' is-menu' : '') + '" data-hs-group-box="' + esc(g.id) + '">'
     + '<button type="button" class="hs-launch is-group' + (on ? ' is-open' : '') + '" data-hs-group="' + esc(g.id) + '" data-hs-act="launch-group"'
-    + ' aria-haspopup="menu" aria-expanded="' + shown + '" aria-label="' + esc(g.label) + '" data-tip="' + esc(g.label) + '" data-key=""'
-    + (inside && !shown ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label) + '</button>'
+    + ' aria-haspopup="menu" aria-expanded="' + shown + '" aria-label="' + esc(says ? g.label + ', ' + says : g.label) + '" data-tip="' + esc(says ? g.label + ' · ' + says : g.label) + '" data-key=""'
+    + (inside && !shown ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label) + markHtml(ready) + '</button>'
     + (shown ? '<div class="hs-launch-menu" role="menu" aria-label="' + esc(g.label) + '"><p class="hs-launch-menu-h" aria-hidden="true">' + esc(g.label) + '</p>'
-      + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')).join('')
+      + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring, marks) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m, marks)).join('')).join('')
       /* a second door (data-hs-too, launcher-menu.js actMenu): the row's own icon stays the one each guard counts as the way to it */
-      + too.filter((r) => r.menuToo === g.id).map((r) => itemHtml(ctx, r, open.has(r.id), false).replace(' data-hs-open=', ' data-hs-too=')).join('')
+      + too.filter((r) => r.menuToo === g.id).map((r) => itemHtml(ctx, r, open.has(r.id), false, marks).replace(' data-hs-open=', ' data-hs-too=')).join('')
       + (g.account || []).map((p) => appItemHtml(ctx, p)).join('') + '</div>' : '')
     + '</span>';
 }
@@ -122,7 +135,7 @@ export function renderLaunchers(ctx) {
   const rung = rowRing(ctx, open), ring = rung === 'character' && uiIron(ctx.doc) && (heldCard(ctx) || {}).anchor === 'talents' && !open.has('talents') ? 'talents' : rung;
   const menu = menuOpenOf(ctx);
   const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
-  const plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id), group = (e) => groupHtml(ctx, e, open, ring, menu, too);
+  const marks = marksFor(ctx), plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id, marks), group = (e) => groupHtml(ctx, e, open, ring, menu, too, marks);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
   const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('');

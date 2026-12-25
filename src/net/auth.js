@@ -195,8 +195,8 @@ const mailWord = () => (pageLang() === 'en' ? null : pageLang());
 const SENT_BY = /^(steam|itch|reddit|discord|youtube|twitch|x|tiktok|facebook|search|friend|other)$/;
 /** Which site sent the player (platform/came-from.js's words), taken out of the address; or null. */
 export function takeFrom(win) {
-  const at = new URL(win.location.href), q = at.searchParams, word = q.get('from');
-  if (word !== null) { q.delete('from'); win.history.replaceState(null, '', at.href); }
+  const at = new URL(win.location.href), q = at.searchParams, word = q.get('from')?.toLowerCase();
+  if (q.has('from')) { q.delete('from'); win.history.replaceState(null, '', at.href); }
   if (q.get('noanalytics') === '1') return null;
   return word ? (SENT_BY.test(word) ? word : 'other') : q.has('friend') ? 'friend' : null;
 }

@@ -73,7 +73,7 @@ async function signUpArms(src = AUTH) {
   };
   try {
     for (const [args, exp] of [[['en', '?from=itch'], [{ came_from: 'itch' }, '#t=1']], [['pt-BR', '?from=discord&a=b'], [{ language: 'pt-BR', came_from: 'discord' }, '?a=b#t=1']],
-      [['en', '?friend=abcdefghij'], [{ came_from: 'friend' }, '?friend=abcdefghij#t=1']], [['en', '?from=bobsmith'], [{ came_from: 'other' }, '#t=1']], [['en', '?from=bob@example.org'], [{ came_from: 'other' }, '#t=1']],
+      [['en', '?friend=abcdefghij'], [{ came_from: 'friend' }, '?friend=abcdefghij#t=1']], [['en', '?from=Reddit'], [{ came_from: 'reddit' }, '#t=1']], [['en', '?from=bobsmith'], [{ came_from: 'other' }, '#t=1']], [['en', '?from=bob@example.org'], [{ came_from: 'other' }, '#t=1']],
       [['en', '?from=itch&noanalytics=1'], [{}, '?noanalytics=1#t=1']], [['en', ''], [{}, '#t=1']]]) {
       const got = await send(...args);
       if (js(got) !== js(exp)) bad.push('CF-SIGNUP ' + js(args) + ': ' + js(got));

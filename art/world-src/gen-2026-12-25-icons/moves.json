@@ -1,0 +1,907 @@
+{
+ "keep": "It keeps facing exactly the same direction the whole time and never turns. Same size, same colours, same dark outline in every frame. Only its own body moves; the background stays completely empty.",
+ "clips": {
+  "idle": {
+   "n": 4,
+   "action": "breathes slowly in place, the body rises and sinks one pixel, feet planted."
+  },
+  "walk": {
+   "n": 8,
+   "action": "walks steadily on the spot in a clean looping stride."
+  },
+  "attack": {
+   "n": 8,
+   "action": "draws back in a clear windup, then strikes hard at the target straight in front, then returns to its stance."
+  },
+  "hit": {
+   "n": 6,
+   "action": "flinches from a blow: the whole body jolts back and dips, then settles back into its stance. Feet stay planted."
+  },
+  "death": {
+   "n": 8,
+   "action": "staggers, collapses heavily and ends lying flat and completely still on the ground."
+  }
+ },
+ "who": {
+  "rat_king_clan": {
+   "still": "bosses/rat_king_clan-13.png",
+   "seed": 13,
+   "canvas": 128,
+   "words": "A giant monstrous Rat King boss: a hulking grey rat with a scarred snout, red eyes and long fangs, a tall crown of rusted iron drain grates, a torn dark red cloak hung with bones, a heavy iron sewer grate held as a shield in one claw and a long bone mace in the other, a thick knot of tangled rat tails behind him.",
+   "act": {
+    "idle": "breathes heavily in place, broad shoulders rising and sinking, the knot of tails behind him swaying a little, feet planted.",
+    "walk": "stomps forward on the spot with heavy slow steps, the cloak and the knot of tails swaying, looping stride.",
+    "attack": "lifts the long bone mace high over his head and holds it there for a moment, then swings it all the way down to the floor in front of him, then returns to his stance. The iron grate shield stays in the other claw.",
+    "hit": "is rocked by a blow: the shoulders jolt back and the head dips, then he settles back into his stance, still holding the mace and the grate shield.",
+    "death": "drops to his knees, then falls over heavily with his crown still on his head, and ends lying flat and completely still on the ground."
+   },
+   "turned": {
+    "attack": {
+     "east": "brings up his long white bone mace, a thick straight bone with a round knobbed end, high over his head and holds it there for a moment, then swings the bone mace all the way down to the floor in front of him, then returns to his stance. The iron grate shield stays in the other claw.",
+     "north-east": "brings up his long white bone mace, a thick straight bone with a round knobbed end, high over his head and holds it there for a moment, then swings the bone mace all the way down to the floor in front of him, then returns to his stance. The iron grate shield stays in the other claw."
+    }
+   }
+  },
+  "cellar_rat": {
+   "still": "cellar/small/c50.png",
+   "dir": "south-west",
+   "seed": 50,
+   "canvas": 48,
+   "words": "A small ordinary cellar rat, plain grey fur, round pink ears, low on all four legs, long thin pink tail.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "crouches back in a clear windup, then hops forward and bites with its front teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "giant_rat": {
+   "still": "cellar/cellar/c11.png",
+   "dir": "south-west",
+   "seed": 11,
+   "canvas": 64,
+   "words": "A giant rat on all four legs, arched bristling brown back, lighter tan face, big torn ears, long curved yellow front teeth, pink claws, bald pink tail held high.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "sinks back on its haunches in a clear windup with its mouth open, then lunges forward and bites with its long yellow teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "drain_rat": {
+   "still": "sewer/rats_bats/c09.png",
+   "dir": "south-west",
+   "seed": 9,
+   "canvas": 64,
+   "words": "A wet sewer rat on all four legs, dark blue-grey soaked fur standing in spikes, a rusted iron ring round its neck, red eyes, bared teeth, bald grey tail.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "grain_beetle": {
+   "still": "cellar/small/c41.png",
+   "dir": "south-west",
+   "seed": 41,
+   "canvas": 48,
+   "words": "A grain beetle, a cat sized armored beetle, bronze shell plates dusted with pale flour, two curved jaws, a row of black legs.",
+   "act": {
+    "idle": "stands low on its six legs, its jaws opening and closing a little and its feelers moving, legs planted.",
+    "walk": "crawls on the spot on six legs in a steady looping stride, the legs moving in turn, the armored shell steady.",
+    "attack": "rears its front end up with its jaws open wide in a clear windup, then slams down and snaps its jaws shut, then returns to its stance.",
+    "hit": "is knocked by a blow: the shell jolts back and dips to the floor, then rises back into its stance. Legs stay planted.",
+    "death": "is flipped over onto its back, its six legs kick once and fold in, and it ends lying on its back completely still."
+   }
+  },
+  "grain_beetle_b": {
+   "still": "cellar/small/c48.png",
+   "dir": "north",
+   "seed": 48,
+   "canvas": 48,
+   "words": "A grain beetle, a cat sized flat armored beetle, pale wheat gold shell with dark brown stripes, tan collar behind its head, two short curved jaws, six hooked black legs.",
+   "act": {
+    "idle": "stands low on its six legs, its jaws opening and closing a little and its feelers moving, legs planted.",
+    "walk": "crawls on the spot on six legs in a steady looping stride, the legs moving in turn, the armored shell steady.",
+    "attack": "rears its front end up with its jaws open wide in a clear windup, then slams down and snaps its jaws shut, then returns to its stance.",
+    "hit": "is knocked by a blow: the shell jolts back and dips to the floor, then rises back into its stance. Legs stay planted.",
+    "death": "is flipped over onto its back, its six legs kick once and fold in, and it ends lying on its back completely still."
+   }
+  },
+  "cellar_spider": {
+   "still": "cellar/cellar/c04.png",
+   "dir": "south",
+   "seed": 4,
+   "canvas": 64,
+   "words": "A giant brown wolf spider, light tan body with dark brown stripes along its back, thick hairy banded legs, a row of dark eyes, short fangs.",
+   "act": {
+    "idle": "stands with its eight legs spread, the body rising and sinking one pixel and its front legs twitching, feet planted.",
+    "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
+    "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
+   }
+  },
+  "cistern_spider": {
+   "still": "sewer/spiders_slimes/c01.png",
+   "dir": "south",
+   "seed": 1,
+   "canvas": 64,
+   "words": "A fat wet black spider low to the ground, a vivid green hourglass on its round belly, thick armored black legs with green bands, many small green eyes, big fangs dripping green venom.",
+   "act": {
+    "idle": "The black spider stands with all eight legs spread on the floor, its body rising and sinking one pixel and its two front legs lifting a little in turn, the other feet planted. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
+    "walk": "The black spider creeps on the spot, its eight legs stepping in turn in a quick even loop, its body level and steady. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
+    "attack": "The black spider lifts its two front legs high with its mouth closed, holds them there, then strikes them down and forward and bites, then stands as it stood. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
+    "hit": "The black spider is struck: its body drops low to the floor with its legs bending outward, then rises back to where it stood. Feet stay planted. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
+   }
+  },
+  "culvert_bat": {
+   "still": "sewer/rats_bats/c15.png",
+   "dir": "south",
+   "seed": 15,
+   "canvas": 64,
+   "words": "A large bat in flight, wide dark leathery wings with pale bone edges, shaggy tan chest, long ears, red eyes, needle teeth, long feet claws hanging down.",
+   "act": {
+    "idle": "hovers in place, its wings beating down and up in one slow even loop, the body bobbing with each beat.",
+    "walk": "flies on the spot with strong even wing beats in a clean loop, the body bobbing with each beat.",
+    "attack": "raises its wings high and pulls back in a clear windup, then swoops forward with claws out and bites, then returns to its hover.",
+    "hit": "is knocked back by a blow: the wings crumple and the body tilts, then it rights itself and hovers again.",
+    "death": "drops out of the air with its wings folding, lands on the ground and ends lying flat and completely still with its wings spread on the floor."
+   },
+   "clips": {
+    "idle": {
+     "n": 8
+    }
+   }
+  },
+  "sump_slime": {
+   "still": "sewer/spiders_slimes/c04.png",
+   "dir": "south",
+   "seed": 4,
+   "canvas": 64,
+   "words": "A heavy heap of murky dark olive ooze with a wet highlight, two pale sunken eyes, a drooling mouth, a rusted drain grate and bones stuck in it, spreading at the base.",
+   "act": {
+    "idle": "jiggles slowly in place, the ooze swelling and settling, its base spread on the floor.",
+    "walk": "oozes forward on the spot in a loop, the body stretching up and squashing down again, its base stuck to the floor.",
+    "attack": "swells up tall in a clear windup, then slumps forward and slaps down with its whole body, then settles back into its heap.",
+    "hit": "ripples from a blow: the whole body dents and wobbles back, then settles into its heap again.",
+    "death": "bursts and melts down into a wide flat puddle, its eyes sink away, and it ends as a still flat puddle with the grate and bones lying in it."
+   }
+  },
+  "kobold_tosher": {
+   "still": "sample2/monsters/c02.png",
+   "dir": "south-west",
+   "seed": 2,
+   "canvas": 96,
+   "words": "A hunched sewer kobold with a long rat-like snout and big ears, scaly rust-red skin, a dented iron pot tied on its back, a ragged brown hood and vest, a small lantern at its belt, holding a long iron hooked pole.",
+   "act": {
+    "idle": "stands hunched and breathing, leaning on its long hooked pole, tail swaying a little, feet planted.",
+    "walk": "trots on the spot in a looping stride, legs moving in turn, the long hooked pole held upright.",
+    "attack": "swings the long hooked pole back over its shoulder in a clear windup, then sweeps the hook down hard at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: it staggers half a step back and hunches, then straightens into its stance, still holding the pole.",
+    "death": "drops its pole, falls to its knees, topples over and ends lying flat and completely still on the ground."
+   }
+  },
+  "gnawler": {
+   "still": "bosses/gnawler-31.png",
+   "dir": "south",
+   "seed": 31,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown fur with white flour dust on its back, bald pink scarred patches, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_b": {
+   "still": "bosses/gnawler_b-43.png",
+   "dir": "south",
+   "seed": 43,
+   "canvas": 128,
+   "words": "A hulking scarred giant rat on all four legs, dark grey fur, splintered planks and rusted iron nails stuck in its back and shoulders, pale tan muzzle, two enormous orange front teeth, notched pink ears, small angry yellow eyes, heavy front paws with claws, a long thick bare tail curling beside it.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_c": {
+   "still": "bosses/gnawler-31.png",
+   "dir": "south",
+   "seed": 131,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown bristling fur with a thin streak of grey fur along its spine, a few bald pink scars on its shoulders, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_d": {
+   "still": "bosses/gnawler-34.png",
+   "dir": "south",
+   "seed": 134,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown bristling fur with a thin streak of grey fur along its spine, a few bald pink scars on its shoulders, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_e": {
+   "still": "bosses/gnawler-32.png",
+   "dir": "south",
+   "seed": 232,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown bristling fur with a thin streak of grey fur along its spine, a few bald pink scars on its shoulders, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_s": {
+   "still": "bosses/gnawler_s-51.png",
+   "dir": "south",
+   "seed": 51,
+   "canvas": 112,
+   "words": "A monstrous old cellar rat, low and very wide on all four legs, dark brown fur with one plain broad streak of grey fur running straight down the middle of its back from head to tail, bald pink scarred patches on its shoulders, a dark face, torn ears, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare pink ringed tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   },
+   "turned": {
+    "windup": {
+     "south": "The huge rat pushes up from the floor on his back legs, both front paws lifted high and spread, his head thrown up and his jaws opening wide around two long orange front teeth, and he stays reared up like that to the very end. He stays the same huge dark brown rat with the one grey streak down his back, dark furred chest, one tail, no armor and no plates."
+    },
+    "lunge": {
+     "south": "The reared rat drops down hard onto his front paws, his head driving forward and his jaws snapping shut, then he stands low on all four legs. No flash, no sparks. He stays the same huge dark brown rat with the one grey streak down his back, dark furred chest, one tail, no armor and no plates."
+    },
+    "stagger": {
+     "south": "The reared rat is knocked back: his head jerks aside, his jaws shut, and he sinks down onto all four legs with his head hanging low, dazed. No flash, no stars. He stays the same huge dark brown rat with the one grey streak down his back, dark furred chest, one tail, no armor and no plates."
+    }
+   }
+  },
+  "sewer_kobold": {
+   "still": "kobold/kobolds/c14.png",
+   "dir": "south-east",
+   "seed": 14,
+   "canvas": 80,
+   "words": "A small hunched sewer kobold with a long rat-like snout, scaly rust-red skin, a dented iron cooking pot worn upside down as a helmet, ragged brown trousers, bare clawed feet, a thin red tail, holding a long wooden hooked pole with a small lit lantern hung from its hook.",
+   "act": {
+    "idle": "stands hunched and breathing, leaning on its long hooked pole, the lantern swaying a little, tail swaying, feet planted.",
+    "walk": "trots on the spot in a looping stride, legs moving in turn, the long hooked pole held upright.",
+    "attack": "swings the long hooked pole back over its shoulder in a clear windup, then sweeps the hook down hard at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: it staggers half a step back and hunches, then straightens into its stance, still holding the pole.",
+    "death": "drops its pole, falls to its knees, topples over and ends lying flat and completely still on the ground."
+   }
+  },
+  "cistern_plain": {
+   "still": "sewer/spiders_slimes/c01.png",
+   "dir": "south",
+   "seed": 71,
+   "canvas": 64,
+   "words": "A fat plain black spider low to the ground, smooth black round belly, thick armored black legs with small green bands, small green eyes, short grey fangs.",
+   "act": {
+    "idle": "The black spider stands with all eight legs spread on the floor, its body rising and sinking one pixel and its two front legs lifting a little in turn, the other feet planted. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "walk": "The black spider creeps on the spot, its eight legs stepping in turn in a quick even loop, its body level and steady. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "attack": "The black spider lifts its two front legs high with its mouth closed, holds them there, then strikes them down and forward and bites, then stands as it stood. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "hit": "The black spider is struck: its body drops low to the floor with its legs bending outward, then rises back to where it stood. Feet stay planted. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
+   }
+  },
+  "gray_whelp": {
+   "still": "thicket/wolves/c00.png",
+   "dir": "south-east",
+   "seed": 100,
+   "canvas": 64,
+   "words": "A small scruffy gray wolf pup with soft pale gray fur, big paws and ears, bushy tail held up, small bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "crouches back in a clear windup with its tail up, then hops forward and nips with its teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "grayjaw": {"turned": {"idle":{"north":"stands still on all fours, only breathing: her chest and mane rise and fall slowly. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","north-east":"stands still on all fours, only breathing: her chest and mane rise and fall slowly. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","south-west":"stands still on all fours, only breathing: her chest and mane rise and fall slowly. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty."},"walk":{"south-east":"prowls slowly on the spot in a clean looping stride, legs stepping one after the other, head low. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","north-west":"prowls slowly on the spot in a clean looping stride, legs stepping one after the other, head low. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","south-west":"prowls slowly on the spot in a clean looping stride, legs stepping one after the other, head low. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty."},"attack":{"south":"crouches low on all fours and pulls her head back in a clear windup, then springs forward with her head and front paws low and snaps her jaws shut, then steps back to her stance. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","south-east":"crouches low on all fours and pulls her head back in a clear windup, then springs forward with her head and front paws low and snaps her jaws shut, then steps back to her stance. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","east":"crouches low on all fours and pulls her head back in a clear windup, then springs forward with her head and front paws low and snaps her jaws shut, then steps back to her stance. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","north":"crouches low on all fours and pulls her head back in a clear windup, then springs forward with her head and front paws low and snaps her jaws shut, then steps back to her stance. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","north-west":"crouches low on all fours and pulls her head back in a clear windup, then springs forward with her head and front paws low and snaps her jaws shut, then steps back to her stance. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","west":"crouches low on all fours and pulls her head back in a clear windup, then springs forward with her head and front paws low and snaps her jaws shut, then steps back to her stance. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","south-west":"crouches low on all fours and pulls her head back in a clear windup, then springs forward with her head and front paws low and snaps her jaws shut, then steps back to her stance. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty."},"hit":{"south":"flinches from a blow: her head drops low and turns aside, her front legs buckle a little, then she stands steady again. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","south-east":"flinches from a blow: her head drops low and turns aside, her front legs buckle a little, then she stands steady again. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","east":"flinches from a blow: her head drops low and turns aside, her front legs buckle a little, then she stands steady again. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","north":"flinches from a blow: her head drops low and turns aside, her front legs buckle a little, then she stands steady again. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","north-west":"flinches from a blow: her head drops low and turns aside, her front legs buckle a little, then she stands steady again. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","west":"flinches from a blow: her head drops low and turns aside, her front legs buckle a little, then she stands steady again. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty.","south-west":"flinches from a blow: her head drops low and turns aside, her front legs buckle a little, then she stands steady again. The big shaggy wolf keeps all four paws under her like a real animal. Her back, mane and shoulders keep exactly the same shape as in the first frame, and the air above her stays clear and empty."}}, "still":"bosses/grayjaw_s-67.png","dir":"south","seed":867,"canvas":112,"words":"Old Grayjaw, a giant old she-wolf on four legs, shaggy silver gray and white fur, a heavy matted mane with small bones in it, a scarred gray jaw with one very long yellow fang, one ear gone, pale yellow eyes, a broken hunter spear stuck in her shoulder, huge front paws with black claws. Her back, hips, hind legs and long bushy tail are covered in the same plain shaggy silver gray fur all over, nothing worn on her body.","act":{"idle":"stands on all fours breathing slowly and heavily, her mane rising and falling, the broken spear still in her shoulder, paws planted.","walk":"prowls slowly and heavily on the spot in a clean looping stride, legs stepping one after the other, head low, the broken spear still in her shoulder.","attack":"rears back on her haunches in a clear windup with her teeth bared, then lunges forward and bites, then returns to her stance, the broken spear still in her shoulder.","hit":"flinches from a blow: her head dips and her shoulders jolt back, then she settles back into her stance.","death":"is struck down: her legs give way, she falls heavily onto her side and ends lying flat on her side and completely still on the ground."}},
+"gray_whelp_b": {"still":"redo/wolves/c01.png","dir":"south-west","seed":901,"canvas":64,"words":"A lean wild wolf pup on four legs, thin ribs, big paws, long narrow muzzle, dusty gray back and dirty white belly, its thin tail hanging low and straight down behind its hind legs. Not a dog.","act":{"idle":"stands still on all fours, only breathing: its chest rises and falls slowly, its tail hanging low and still.","walk":"walks on the spot in a clean looping stride, legs stepping one after the other, head low, tail low and straight behind it.","attack":"crouches low on all fours and pulls its head back in a clear windup, then lunges forward with its head and front paws and snaps its jaws shut, then steps back to its stance.","hit":"flinches from a blow: its head drops and turns aside, its front legs buckle a little, then it stands steady again.","death":"is struck down: its legs give way, it falls onto its side and ends lying flat on its side and completely still on the ground."}},
+"dire_gray_b": {"still":"redo/wolves/c10.png","dir":"south-west","seed":902,"canvas":80,"words":"A big dark charcoal gray wolf on four legs, long wolf muzzle, upright pointed ears, yellow eyes, thick neck fur, a level straight back with its hips as high as its shoulders, long strong hind legs, a bushy tail hanging low.","act":{"idle":"stands still on all fours, only breathing: its chest rises and falls slowly, its tail hanging low and still.","walk":"walks on the spot in a clean looping stride, legs stepping one after the other, head low, tail low and straight behind it.","attack":"crouches low on all fours and pulls its head back in a clear windup, then lunges forward with its head and front paws and snaps its jaws shut, then steps back to its stance.","hit":"flinches from a blow: its head drops and turns aside, its front legs buckle a little, then it stands steady again.","death":"is struck down: its legs give way, it falls onto its side and ends lying flat on its side and completely still on the ground."}},
+"briarcoat_b": {"still":"redo/wolves/c04.png","dir":"south-west","seed":903,"canvas":80,"words":"A reddish brown wolf on four legs with a clean uncovered face and ears, a few pale thorns and thin brown briar stems snagged in the fur along its spine, ribs and hips, bushy tail hanging low.","act":{"idle":"stands still on all fours, only breathing: its chest rises and falls slowly, its tail hanging low and still.","walk":"walks on the spot in a clean looping stride, legs stepping one after the other, head low, tail low and straight behind it.","attack":"crouches low on all fours and pulls its head back in a clear windup, then lunges forward with its head and front paws and snaps its jaws shut, then steps back to its stance.","hit":"flinches from a blow: its head drops and turns aside, its front legs buckle a little, then it stands steady again.","death":"is struck down: its legs give way, it falls onto its side and ends lying flat on its side and completely still on the ground."}},
+"granary_rat_b": {"still":"redo/farm/c00.png","dir":"south-west","seed":904,"canvas":64,"words":"A very fat brown rat on four short legs, round body, a dusting of pale flour on its back and nose, small round ears, a long bare pink tail.","act":{"idle":"sits still on four short legs, only breathing: its round belly rises and falls, its nose twitching.","walk":"scurries on the spot in a clean looping stride on its four short legs, its fat body rocking a little, its tail trailing behind.","attack":"pulls back and crouches in a clear windup, then hops forward low and bites with its front teeth, then settles back into its stance.","hit":"flinches from a blow: its head ducks and its round body squashes down a little, then it settles again.","death":"is struck down: its legs give way, it falls onto its side and ends lying flat on its side and completely still on the ground."}},
+"orchard_boar_b": {"still":"redo/farm/c04.png","dir":"south-west","seed":905,"canvas":80,"words":"A big wild boar on four short strong legs, coarse brown fur, a bristling dark mane along its spine, two curved ivory tusks, a dark red juice stained muzzle, a small thin tail.","act":{"idle":"stands still on four legs, only breathing: its heavy sides rise and fall slowly.","walk":"walks heavily on the spot in a clean looping stride, legs stepping one after the other, head low.","attack":"lowers its head and shifts its weight back in a clear windup, then charges forward and tosses its head up with its tusks, then steps back to its stance.","hit":"flinches from a blow: its head drops and turns aside, its front legs buckle a little, then it stands steady again.","death":"is struck down: its legs give way, it falls onto its side and ends lying flat on its side and completely still on the ground."}},
+"gray_wolf": {
+   "still": "thicket/wolves/c03.png",
+   "dir": "south-west",
+   "seed": 103,
+   "canvas": 80,
+   "words": "A lean gray wolf on all four legs, dark gray back with a bristling neck, cream legs and belly, yellow eyes, bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "briarcoat_wolf": {
+   "still": "thicket/wolves/c06.png",
+   "dir": "south-east",
+   "seed": 106,
+   "canvas": 80,
+   "words": "A reddish brown wolf with a tangled mane of pale thorny briar vines grown round its neck and shoulders, long pale thorns, bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "dire_gray": {"turned": {"death": {"south": "its front legs give way and its whole body sinks slowly straight down onto its belly, all four paws stay on the ground, its head drops onto its front paws, its eyes close and it lies flat and completely still."}, "attack": {"north-east": "crouches back in a clear windup, then lunges forward and snaps its jaws shut once, then steps back into its stance. Only the wolf moves, the air around it stays empty."}}, 
+   "still": "thicket/wolves/c11.png",
+   "dir": "south-east",
+   "seed": 111,
+   "canvas": 80,
+   "words": "A huge dark gray dire wolf with pale bone spurs standing up from its shoulders, a heavy head held low, yellow eyes, thick front legs with claws.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "granary_rat": {"turned": {"attack":{"south":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","south-east":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","east":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","south-west":"crouches back in a clear windup, then its whole body springs forward and it bites once with small plain teeth, then it steps back into its stance. The rat keeps its own brown colors and the air around it stays empty.","north":"crouches low, then its whole body springs forward away from the viewer once, then it steps back into its stance. The back of its head stays plain brown fur the whole time."},"death":{"south":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","south-east":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","east":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","north-east":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","north":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","north-west":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","west":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground.","south-west":"is struck down: it tips over sideways, rolls onto its back with its pale belly up and all four paws curled in the air, its tail drops flat, and it ends lying completely still on the ground."}}, 
+   "still": "thicket/farm/c01.png",
+   "dir": "south-west",
+   "seed": 201,
+   "canvas": 64,
+   "words": "A big golden brown granary rat on all four legs, round belly, a tuft of wheat straw tied round the end of its long pink tail, bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "sinks back on its haunches in a clear windup with its mouth open, then lunges forward and bites with its long yellow teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "barn_wasp": {"turned": {"attack":{"south-east":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","north-east":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","north":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","west":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty.","south-west":"tilts back in the air in a clear windup, then swings its striped tail forward under its body and pushes the thin black stinger out in front, then swings the tail back and returns to its hover. The wasp keeps its own dark colors in every frame and the air around it stays empty."},"death":{"north-east":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still.","north":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still.","north-west":"its wings fold shut against its back and stop, its whole body falls straight down out of the air, lands on the ground at the bottom, tips over and ends lying flat and low on its side, legs curled up, wings limp, completely still."}}, 
+   "still": "thicket/farm/c03.png",
+   "dir": "south",
+   "seed": 203,
+   "canvas": 80,
+   "words": "A giant barn wasp hovering in the air, black and amber striped body, wide smoky wings, orange eyes, long hanging legs and a long stinger.",
+   "act": {
+    "idle": "hovers in place, its wings beating fast, its body bobbing a little.",
+    "walk": "flies forward on the spot, wings beating fast, legs trailing behind.",
+    "attack": "draws back in the air in a clear windup, curls its striped tail forward and stabs with the stinger, then returns to its hover.",
+    "hit": "is knocked back in the air by a blow, wings folding for a moment, then steadies itself and hovers again.",
+    "death": "its wings stop, it drops out of the air onto its back, its legs curl up and it ends lying completely still on the ground."
+   }
+  },
+  "barn_spider": {"turned": {"attack": {"north": "leans its round body back toward the viewer in a clear windup, then its legs push and the whole spider lunges away from the viewer and drops low, then steps back into its stance. Its round patterned back stays smooth and unchanged the whole time."}}, 
+   "still": "thicket/farm/c06.png",
+   "dir": "south",
+   "seed": 206,
+   "canvas": 80,
+   "words": "A giant barn spider with a round orange belly marked with a cream cross, striped tan and brown legs spread wide, dark shining eyes, curved fangs.",
+   "act": {
+    "idle": "stands with its eight legs spread, the body rising and sinking one pixel and its front legs twitching, feet planted.",
+    "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
+    "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
+   }
+  },
+  "orchard_boar": {"turned": {"attack":{"south":"lowers its head and sinks back in a clear windup, then charges forward once with its two tusks first, mouth closed, then steps back into its stance. The boar keeps its own brown colors and the air around it stays empty.","north-east":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are.","north":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are.","north-west":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are."},"walk":{"north":"walks steadily on the spot in a clean looping stride, legs stepping one after the other. Its brown back and the red apples on their branches stay the same the whole time and the air around it stays empty."}}, 
+   "still": "thicket/farm/c10.png",
+   "dir": "south-west",
+   "seed": 210,
+   "canvas": 80,
+   "words": "A heavy old wild boar, rust brown bristly coat, long curved white tusks, a few short apple tree twigs with red apples and green leaves tangled in the mane on its back.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its ears twitching, hooves planted.",
+    "walk": "trots on the spot on its short legs in a steady looping stride, legs moving in turn.",
+    "attack": "lowers its head and paws the ground in a clear windup, then drives forward and tosses its tusks upward, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, then rises back into its stance. Hooves stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "turncoat_b": {"turned": {"attack":{"east":"lifts the javelin to his shoulder with its steel point toward the target on the right, leans back in a clear windup, then steps forward and stabs his arm out straight to the right so the javelin points at the target, then brings it back upright to his side."}}, "still":"thicket/farm/turncoat_b.png","dir":"south","seed":712,"canvas":80,"words":"A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one javelin held upright in his left hand at his side.","act":{"idle":"stands ready, breathing slowly, the javelin held upright in his hand, feet planted.","walk":"walks steadily on the spot in a clean looping stride, legs stepping one after the other, the javelin held upright in his hand the whole time.","attack":"lifts the javelin and pulls it far back beside his head in a clear windup, then throws his arm forward hard so the javelin points straight at the target, then brings it back upright to his side.","hit":"flinches from a blow: his shoulders jolt back and his head dips, then he settles back into his stance, still holding the javelin upright.","death":"drops to his knees, falls over onto his side and ends lying flat and completely still on the ground."}},
+"turncoat": {
+   "still": "thicket/farm/c12.png",
+   "dir": "south",
+   "seed": 212,
+   "canvas": 80,
+   "words": "A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one rusty javelin held in his raised hand.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the javelin up beside his head, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the javelin up in his hand.",
+    "attack": "pulls the javelin far back behind his head in a clear windup, then throws his arm forward hard at the target straight in front, then takes another javelin from his back and returns to his stance.",
+    "hit": "flinches from a blow: his shoulders jolt back and his head dips, then he settles back into his stance, still holding the javelin.",
+    "death": "drops to his knees, falls over onto his side and ends lying flat and completely still on the ground."
+   }
+  },
+  "carrion_crow": {
+   "still": "mid/glade/c00.png",
+   "dir": "south",
+   "seed": 300,
+   "canvas": 80,
+   "words": "A huge carrion crow in the air with ragged wide black wings with a blue sheen, a bald pink neck, a long bone white beak, a strip of red meat held in its claws.",
+   "act": {
+    "idle": "hovers in place, its wide wings beating slowly, its body bobbing a little.",
+    "walk": "flies forward on the spot, wide wings beating in a looping stroke, claws hanging.",
+    "attack": "rises with its wings high in a clear windup, then dives forward and strikes with its beak and claws, then returns to its hover.",
+    "hit": "is knocked back in the air by a blow, wings folding for a moment, then steadies itself and hovers again.",
+    "death": "its wings fold, it drops out of the air onto its back with its feet curled up and ends lying completely still on the ground."
+   }
+  },
+  "glade_poacher": {"turned": {"attack":{"west":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty.","north-west":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty.","north":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty.","north-east":"raises the tall wooden bow in front of him, pulls the string back to his cheek in a clear windup, then lets go, his string hand snapping back, then lowers the bow to his side. He faces the same way the whole time, both hands stay on the bow and the air around him stays empty."},"walk":{"south-east":"walks steadily on the spot in a clean looping stride, the bow held upright in one hand and the wire snare hanging still from the other the whole time."}}, 
+   "still": "mid/glade/c03.png",
+   "dir": "south",
+   "seed": 303,
+   "canvas": 80,
+   "words": "A bearded poacher in a leather cap with deer antlers, a brown fur vest, a tall longbow in one hand and a coiled rope snare in the other.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the longbow at his side, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the longbow at his side.",
+    "attack": "raises the bow, draws the string all the way back in a clear windup, then lets the arrow fly at the target straight in front, then lowers the bow and returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the longbow at his side.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "walking_vine": {"turned": {"attack":{"south":"leans back with one long green vine drawn behind it in a clear windup, then whips that vine forward once at the target in front, then draws it back to its stance. Its flower keeps its blue petals and its round red mouth with white teeth, exactly the same in every frame, and the air around it stays empty.","south-east":"leans back with one long green vine drawn behind it in a clear windup, then whips that vine forward once at the target in front, then draws it back to its stance. Its flower keeps its blue petals and its round red mouth with white teeth, exactly the same in every frame, and the air around it stays empty.","south-west":"leans back with one long green vine drawn behind it in a clear windup, then whips that vine forward once at the target in front, then draws it back to its stance. Its flower keeps its blue petals and its round red mouth with white teeth, exactly the same in every frame, and the air around it stays empty."}}, 
+   "still": "mid/glade/c05.png",
+   "dir": "south",
+   "seed": 305,
+   "canvas": 80,
+   "words": "A walking plant monster of thick twisted green vines, a big open purple flower with a round mouth full of teeth for a head, root legs and long whip arms.",
+   "act": {
+    "idle": "sways slowly in place, its flower head bobbing and its vine arms curling, roots planted.",
+    "walk": "creeps forward on the spot, its root legs moving in turn in a looping stride, its flower head swaying.",
+    "attack": "draws its long vine arms far back in a clear windup, then whips both of them forward and down at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: the flower head jolts back and the vines shiver, then it settles back into its stance.",
+    "death": "its vines go limp, the flower head droops and falls, and it ends as a flat heap of vines lying completely still on the ground."
+   }
+  },
+  "goblin_sluicer": {"turned": {"attack":{"south":"swings the wide round wooden pan back over one shoulder in a clear windup, then swings it forward hard at the target, then holds it in front of his belly again. The wide round wooden pan stays the same flat round pan in both of his hands in every frame, and the air around him stays empty.","north-east":"swings the wide round wooden pan back over one shoulder in a clear windup, then swings it forward hard at the target, then holds it in front of his belly again. The wide round wooden pan stays the same flat round pan in both of his hands in every frame, and the air around him stays empty.","north":"leans his whole body back in a clear windup, then shoves forward away from the viewer with both arms, then steps back into his stance. The pan is hidden in front of his belly the whole time, only his green back, brown trousers and blue boots show, and his hands stay empty and close to his sides."},"walk":{"north":"walks steadily on the spot in a clean looping stride, legs stepping one after the other, elbows bent, both hands held in front of him. The pan is hidden in front of his belly the whole time, only his green back, brown trousers and blue boots show, and his hands stay empty and close to his sides."},"hit":{"north":"flinches from a blow: his shoulders jolt and his head dips, then he settles back into his stance. The pan is hidden in front of his belly the whole time, only his green back, brown trousers and blue boots show, and his hands stay empty and close to his sides."}}, 
+   "still": "mid/glade/c09.png",
+   "dir": "south",
+   "seed": 309,
+   "canvas": 72,
+   "words": "A stocky green goblin with long ears and an angry scowl, brown trousers and blue wading boots, holding a big round wooden sieve full of gravel in front of him with both hands.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the big sieve in front of him with both hands, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the big sieve in front of him with both hands.",
+    "attack": "heaves the big sieve up over his head in a clear windup, then slams it down hard at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the big sieve in front of him with both hands.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "brook_bear": {"turned": {"walk":{"south":"walks steadily on the spot in a heavy clean looping stride, legs stepping one after the other, the fish held still in its mouth. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."},"attack":{"south":"sinks back in a clear windup, then swings one heavy front paw forward and down at the target, then steps back into its stance, the fish still in its mouth. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."},"hit":{"south":"flinches from a blow: its head dips and its shoulders jolt back, then it settles back into its stance. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."}}, 
+   "still": "mid/glade/c10.png",
+   "dir": "south-east",
+   "seed": 310,
+   "canvas": 80,
+   "words": "A huge brown bear on all four legs, thick wet fur with green river weed hanging from its neck, a small silver fish held in its jaws, long pale claws.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its big head swaying a little, paws planted.",
+    "walk": "walks heavily on the spot on all four legs in a slow looping stride, legs moving in turn.",
+    "attack": "rises up a little on its back legs with one front paw lifted high in a clear windup, then swipes the paw down hard at the target straight in front, then returns to all four legs.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "lost_visitor": {"turned": {"attack":{"north":"leans back with one arm drawn back in a clear windup, then lunges forward away from the viewer and reaches out with that arm, then steps back into his stance. His dark coat, tall hat and bare thin hands stay the same in every frame and the air around him stays empty."}}, 
+   "still": "mid/maze/c00.png",
+   "dir": "south",
+   "seed": 400,
+   "canvas": 72,
+   "words": "A dead garden visitor with pale blue grey skin, a tall black top hat and an old black tail coat with bare twigs growing through it, a small white paper ticket held out in one hand.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding out the small white ticket, feet planted.",
+    "walk": "shuffles forward on the spot with stiff dragging steps in a looping stride, holding out the small white ticket.",
+    "attack": "draws both arms back in a clear windup, then lunges forward and claws at the target straight in front with both hands, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding out the small white ticket.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "quickthorn": {"turned": {"walk":{"north":"walks steadily on the spot in a clean looping stride on its short brown legs, its arms swinging a little. Its round green leafy back with the small white flowers keeps the same round shape in every frame and the air above it stays empty."}}, 
+   "still": "mid/maze/c03.png",
+   "dir": "south",
+   "seed": 403,
+   "canvas": 64,
+   "words": "A small fierce hedge creature, a round clipped green bush with a wide mouth of long white thorns, small white blossoms on its head, tiny eyes, short brown branch arms and legs.",
+   "act": {
+    "idle": "sways a little in place, breathing, its leaves rustling, feet planted.",
+    "walk": "scuttles forward on the spot on its root legs in a quick looping stride.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, then rises back into its stance.",
+    "death": "it topples over, its legs fold under it, the leaves droop, and it ends lying flat and completely still on the ground.",
+    "attack": "crouches down with its thorn mouth wide open in a clear windup, then jumps forward and bites, then returns to its stance."
+   }
+  },
+  "rosehip": {"turned": {"attack":{"south":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","south-east":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","east":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","west":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","south-west":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","north-east":"leans its big round head back in a clear windup, then swings its whole head hard forward away from the viewer like a hammer, then swings back upright into its stance. Its head stays one plain smooth round dark red berry with no face showing in every frame, nothing grows out of its sides or top, and the air around it stays empty.","north":"leans its big round head back in a clear windup, then swings its whole head hard forward away from the viewer like a hammer, then swings back upright into its stance. Its head stays one plain smooth round dark red berry with no face showing in every frame, nothing grows out of its sides or top, and the air around it stays empty.","north-west":"leans its big round head back in a clear windup, then swings its whole head hard forward away from the viewer like a hammer, then swings back upright into its stance. Its head stays one plain smooth round dark red berry with no face showing in every frame, nothing grows out of its sides or top, and the air around it stays empty."}}, 
+   "still": "mid/maze/c06.png",
+   "dir": "south",
+   "seed": 406,
+   "canvas": 80,
+   "words": "A walking rose plant with one big round red rosehip for a head, split in a wide grin full of yellow seeds, a thin green thorny stem body, leaf arms and root legs.",
+   "act": {
+    "idle": "sways a little in place, breathing, its leaves rustling, feet planted.",
+    "walk": "scuttles forward on the spot on its root legs in a quick looping stride.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, then rises back into its stance.",
+    "death": "it topples over, its legs fold under it, the leaves droop, and it ends lying flat and completely still on the ground.",
+    "attack": "leans its red head far back with its cheeks full in a clear windup, then snaps it forward and spits a seed at the target straight in front, then returns to its stance."
+   }
+  },
+  "topiary_bull": {
+   "still": "mid/maze/c09.png",
+   "dir": "south-east",
+   "seed": 409,
+   "canvas": 80,
+   "words": "A big bull clipped out of a boxwood hedge, dense green leaves cut into heavy muscles, long curved pale wooden horns, brown branch legs.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its ears twitching, hooves planted.",
+    "walk": "trots on the spot on its short legs in a steady looping stride, legs moving in turn.",
+    "attack": "lowers its head and paws the ground in a clear windup, then drives forward and hooks its long horns upward, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, then rises back into its stance. Hooves stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "banded_deserter": {
+   "still": "mid/quarry/c01.png",
+   "dir": "south",
+   "seed": 501,
+   "canvas": 80,
+   "words": "A burly deserter with a bandaged head, bare arms and a dirty red and white striped tabard, a brown loot sack on his back, a heavy wood axe held in both hands.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the heavy axe in both hands, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the heavy axe in both hands.",
+    "attack": "lifts the heavy axe high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the heavy axe in both hands.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "cut_jackdaw": {"turned": {"death":{"north-east":"is struck down: its legs fold, it topples over onto its side and drops to the ground, and ends lying flat and low on the ground with its wings limp and its feet out, completely still. In the last frames it is only a third as tall as at the start.","north":"is struck down: its legs fold, it topples over onto its side and drops to the ground, and ends lying flat and low on the ground with its wings limp and its feet out, completely still. In the last frames it is only a third as tall as at the start.","north-west":"is struck down: its legs fold, it topples over onto its side and drops to the ground, and ends lying flat and low on the ground with its wings limp and its feet out, completely still. In the last frames it is only a third as tall as at the start."}}, 
+   "still": "mid/quarry/c04.png",
+   "dir": "south-east",
+   "seed": 504,
+   "canvas": 64,
+   "words": "A giant thieving jackdaw standing on the ground on two legs, glossy black feathers, an ash grey hood, a pale eye, a shiny silver spoon held in one claw.",
+   "act": {
+    "idle": "stands on the ground on its two legs, its head tilting from side to side, wings folded, feet planted.",
+    "walk": "hops forward on the spot on its two legs in a quick looping hop, wings folded.",
+    "attack": "leans back and half opens its wings in a clear windup, then stabs forward with its beak, then folds its wings and returns to its stance.",
+    "hit": "flinches from a blow: it jolts back with its feathers ruffled and wings half open, then settles back into its stance.",
+    "death": "it falls over onto its back, its wings spread flat, its feet curl up and it ends lying completely still on the ground."
+   }
+  },
+  "turncoat_bowman": {
+   "still": "mid/quarry/c07.png",
+   "dir": "south",
+   "seed": 507,
+   "canvas": 80,
+   "words": "A bowman with a dark red scarf and hood over his face, dark brown leather armor, a tall bow held upright in one hand, a quiver of red feathered arrows on his back.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the tall bow upright at his side, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the tall bow upright at his side.",
+    "attack": "raises the bow, draws the string all the way back in a clear windup, then lets the arrow fly at the target straight in front, then lowers the bow and returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the tall bow upright at his side.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "pit_drowned": {
+   "still": "mid/quarry/c09.png",
+   "dir": "south-east",
+   "seed": 509,
+   "canvas": 80,
+   "words": "A drowned undead soldier with bright blue skin, a dripping weed beard, a dented helmet and a soaked gold and red tabard, his long arms reaching out in front of him.",
+   "act": {
+    "idle": "stands ready, breathing slowly, his long arms reaching out in front, feet planted.",
+    "walk": "shuffles forward on the spot with slow heavy dragging steps in a looping stride, long arms reaching out in front.",
+    "attack": "lifts both long arms high in a clear windup, then lunges forward and claws down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, his long arms reaching out in front.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "goblin_scavenger": {"turned": {"attack":{"north-east":"lifts the black frying pan high in a clear windup, then swings it down hard at the target in front of him, then holds it out in front. The pan stays a plain dark iron pan in every frame and the air around him stays empty.","north-west":"lifts the black frying pan high in a clear windup, then swings it down hard at the target in front of him, then holds it out in front. The pan stays a plain dark iron pan in every frame and the air around him stays empty."}}, 
+   "still": "mid/warrens/c00.png",
+   "dir": "south",
+   "seed": 600,
+   "canvas": 80,
+   "words": "A small green goblin with big ears wearing a metal colander as a helmet, a big brown sack of stolen spoons and pots on his back, a black frying pan raised in one hand.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the frying pan up in one hand, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the frying pan up in one hand.",
+    "attack": "lifts the frying pan high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the frying pan up in one hand.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "goblin_skulker": {"turned": {"attack":{"south":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty.","south-east":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty.","south-west":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty."},"walk":{"south":"sneaks forward on the spot in a clean looping stride, crouched low, feet stepping one after the other. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty."},"hit":{"east":"flinches from a blow: his shoulders jolt and his hooded head dips, then he settles back into his stance, the knife low at his side. He keeps his own dark green colors in every frame and the air around him stays empty.","west":"flinches from a blow: his shoulders jolt and his hooded head dips, then he settles back into his stance, the knife low at his side. He keeps his own dark green colors in every frame and the air around him stays empty."}}, 
+   "still": "mid/warrens/c03.png",
+   "dir": "south",
+   "seed": 603,
+   "canvas": 72,
+   "words": "A thin dark green goblin in a black hood, crouched low, a glowing lamp hanging from one hand and a curved throwing knife in the other, yellow eyes.",
+   "act": {
+    "idle": "stands ready, breathing slowly, crouched low with the lamp in one hand and the knife in the other, feet planted.",
+    "walk": "sneaks forward on the spot in a low crouch in a looping stride, the lamp in one hand and the knife in the other.",
+    "attack": "pulls the knife far back over his shoulder in a clear windup, then throws his arm forward hard at the target straight in front, then takes another knife from his belt and returns to his crouch.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, crouched low with the lamp in one hand and the knife in the other.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "goblin_digger": {
+   "still": "mid/warrens/c06.png",
+   "dir": "south",
+   "seed": 606,
+   "canvas": 80,
+   "words": "A muscled green goblin miner with a lit candle on his iron cap, a leather apron, dirty bandaged hands, a big iron pickaxe held over his shoulder.",
+   "act": {
+    "idle": "stands ready, breathing slowly, the big pickaxe resting on his shoulder, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, the big pickaxe resting on his shoulder.",
+    "attack": "lifts the big pickaxe high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, the big pickaxe resting on his shoulder.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "slagling": {
+   "still": "mid/smelter/c01.png",
+   "dir": "south",
+   "seed": 701,
+   "canvas": 64,
+   "words": "A crab like creature of black slag rock with bright orange molten metal glowing in its back, two hot yellow eyes, big jagged claws and stubby rock legs.",
+   "act": {
+    "idle": "crouches in place, its glowing back pulsing and its claws opening and closing slowly, feet planted.",
+    "walk": "scuttles on the spot on its short legs in a quick looping stride, claws held up.",
+    "attack": "lifts both big claws high in a clear windup, then smashes them down at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: the body jolts back and drops low, then rises back into its stance.",
+    "death": "its legs give way, it drops flat, the orange glow goes dark and it ends as a still heap of black rock on the ground."
+   }
+  },
+  "goblin_coaler": {
+   "still": "mid/smelter/c05.png",
+   "dir": "south",
+   "seed": 705,
+   "canvas": 80,
+   "words": "A grinning green goblin with singed ragged ears, a small iron bucket of glowing orange embers hanging from one hand and one hot coal held up in the other.",
+   "act": {
+    "idle": "stands ready, breathing slowly, the ember bucket hanging from one hand and a hot coal held up in the other, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, the ember bucket hanging from one hand and a hot coal held up in the other.",
+    "attack": "pulls the hot coal far back behind his head in a clear windup, then throws his arm forward hard at the target straight in front, then takes another coal out of the bucket and returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, the ember bucket hanging from one hand and a hot coal held up in the other.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "crucible": {
+   "still": "mid/smelter/c06.png",
+   "dir": "south",
+   "seed": 706,
+   "canvas": 80,
+   "words": "A big black iron melting pot walking on three short bent iron legs, bright molten copper bubbling and spilling over its rim, bright green flames burning underneath.",
+   "act": {
+    "idle": "stands in place, the molten metal bubbling at its rim and the green flames flickering under it, legs planted.",
+    "walk": "waddles heavily on the spot on its short iron legs in a looping stride, molten metal slopping at its rim.",
+    "attack": "rocks far back in a clear windup, then tips forward hard and slops molten copper at the target straight in front, then rocks upright and returns to its stance.",
+    "hit": "is rocked by a blow: the whole pot tilts back and wobbles, then settles upright.",
+    "death": "its legs buckle, the pot tips over onto its side, the flames go out, and it ends lying on its side completely still on the ground."
+   }
+  },
+  "turncoat_smelter": {
+   "still": "mid/smelter/c10.png",
+   "dir": "south",
+   "seed": 710,
+   "canvas": 80,
+   "words": "A big bald bearded smelter with soot on his face, a thick brown leather apron, an iron shoulder plate, a huge sledgehammer with a glowing orange head held in both hands.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the glowing sledgehammer in both hands, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the glowing sledgehammer in both hands.",
+    "attack": "lifts the glowing sledgehammer high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the glowing sledgehammer in both hands.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "rook_poacher": {"turned": {"hit":{"east":"flinches from a blow: his shoulders jolt back and his hat dips, then he settles back into his stance. The tall curved bow stays whole and upright in his hand in every frame.","west":"flinches from a blow: his shoulders jolt back and his hat dips, then he settles back into his stance. The tall curved bow stays whole and upright in his hand in every frame."}}, 
+   "still": "bosses/rook_poacher-71.png",
+   "dir": "south",
+   "seed": 71,
+   "canvas": 112,
+   "words": "A tall gaunt poacher boss in a long ragged coat sewn from black rook feathers, a wide brimmed black hat, a bone white rook skull mask with a long beak, a tall dark longbow in one hand and a live black rook sitting on his other shoulder.",
+   "act": {
+    "idle": "stands ready, breathing slowly, the feather coat stirring a little, the rook on his shoulder turning its head, the longbow held at his side, feet planted.",
+    "walk": "stalks forward on the spot with long slow steps in a looping stride, the feather coat swaying, the longbow held at his side, the rook staying on his shoulder.",
+    "attack": "raises the longbow, draws the string all the way back and holds it for a moment, then lets the arrow fly at the target straight in front, then lowers the bow and returns to the same stance.",
+    "hit": "is rocked by a blow: the shoulders jolt back, the coat flares and the rook lifts its wings, then he settles back into the same stance.",
+    "death": "staggers, drops to his knees, falls over heavily onto one side with his bow beside him and ends lying flat and completely still on the ground."
+   }
+  },
+  "sir_yew": {"turned": {"idle":{"north-east":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."},"walk":{"north-east":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."},"hit":{"north-east":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."}}, 
+   "still": "bosses/sir_yew-75.png",
+   "dir": "south",
+   "seed": 75,
+   "canvas": 128,
+   "words": "A huge armored knight grown out of a yew hedge: dark steel helmet with a black slit, a crown of bare twigs, shoulder plates and armor of dense clipped green leaves, a dark red cape, brown root legs and root hands, a giant two handed steel sword.",
+   "act": {
+    "idle": "stands tall with both root hands on the giant sword, breathing slowly, the leaves of his armor stirring and the cape swaying a little, feet planted.",
+    "walk": "strides forward on the spot with slow heavy steps on his root legs in a looping stride, both hands on the giant sword, the cape swaying.",
+    "attack": "lifts the giant sword high over his head with both hands and holds it there for a moment, then brings it all the way down to the ground in front of him, then returns to the same stance.",
+    "hit": "is rocked by a blow: the shoulders jolt back and a few leaves shake loose, then he settles back into the same stance with both hands on the sword.",
+    "death": "drops to his knees, the leaf armor sags and browns, he falls over heavily onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "sergeant_brill": {
+   "still": "bosses/sergeant_brill-77.png",
+   "dir": "south",
+   "seed": 77,
+   "canvas": 112,
+   "words": "A stocky veteran sergeant boss in heavy plate armor with a red and white striped tabard, a steel helmet with a tall red crest, a grey moustache, a bundle of captured swords on his back, a tall axe headed halberd in one hand.",
+   "act": {
+    "idle": "stands ready with the halberd upright beside him, breathing slowly, the red crest swaying a little, feet planted.",
+    "walk": "marches forward on the spot with heavy even steps in a looping stride, the halberd upright in one hand.",
+    "attack": "swings the halberd up high over his shoulder with both hands and holds it there for a moment, then chops it all the way down at the target straight in front, then returns to the same stance.",
+    "hit": "is rocked by a blow: the shoulders jolt back and the crested helmet dips, then he settles back into the same stance, still holding the halberd.",
+    "death": "staggers, drops to his knees, falls over heavily onto one side with his halberd beside him and ends lying flat and completely still on the ground."
+   }
+  },
+  "chief_coppercap": {
+   "still": "bosses/chief_coppercap-83.png",
+   "dir": "south",
+   "seed": 83,
+   "canvas": 128,
+   "words": "A huge fat goblin chief boss with an upturned copper cooking pot as a helmet, a grinning mouth of crooked teeth, a white fur collar, a necklace of copper lids, bare green belly, a long ladle full of molten copper in one hand and a big steel cleaver in the other.",
+   "act": {
+    "idle": "stands ready breathing heavily, his big belly rising and falling, the molten copper glowing in the ladle, feet planted.",
+    "walk": "waddles forward on the spot with heavy steps in a looping stride, belly swaying, the ladle in one hand and the cleaver in the other.",
+    "attack": "lifts the big cleaver high over his head and holds it there for a moment, then chops it hard down at the target straight in front, then returns to the same stance. The ladle stays in the other hand.",
+    "hit": "is rocked by a blow: the belly shakes, the shoulders jolt back and the copper pot slips over his eyes, then he settles back into the same stance.",
+    "death": "staggers, falls over heavily onto his back, the copper pot stays on his head, and he ends lying flat and completely still on the ground."
+   }
+  },
+  "the_old_furnace": {
+   "still": "bosses/the_old_furnace-85.png",
+   "dir": "south",
+   "seed": 85,
+   "canvas": 128,
+   "words": "A huge walking iron furnace boss: a round body of rusted riveted iron plates with a barred grate full of roaring orange fire, a bent iron chimney on top, thick stovepipe arms with big iron fists, heavy stone block feet.",
+   "act": {
+    "idle": "stands in place, the fire behind the grate flickering brighter and dimmer, a little smoke rising from the chimney, feet planted.",
+    "walk": "stomps forward on the spot with slow heavy steps in a looping stride, big iron fists swinging, the fire glowing behind the grate.",
+    "attack": "lifts both big iron fists high over its body and holds them there for a moment, then slams both down hard on the ground in front of it, then returns to the same stance.",
+    "hit": "is rocked by a blow: the whole iron body tilts back and sparks jump from the grate, then it settles upright.",
+    "death": "sinks down with a shudder, its arms fall off its sides, the fire goes dark, and it ends as a cold broken iron furnace lying completely still on the ground."
+   }
+  },
+  "hobgoblin_foreman": {"turned": {"idle":{"east":"stands still and heavy, only breathing: his chest and shoulders rise and fall slowly. His arms hang at his sides and his hands stay low in every frame. His big shoulders, bald head and iron collar keep the same shape in every frame and the air above his head stays clear and empty.","west":"stands still and heavy, only breathing: his chest and shoulders rise and fall slowly. His arms hang at his sides and his hands stay low in every frame. His big shoulders, bald head and iron collar keep the same shape in every frame and the air above his head stays clear and empty."},"walk":{"south-east":"walks heavily on the spot in a clean looping stride, feet stepping one after the other. Both arms hang low at his sides and swing only a little, hands never higher than his belt. His big shoulders, bald head and iron collar keep the same shape in every frame and the air above his head stays clear and empty."}}, 
+   "still": "bosses/hobgoblin_foreman-88.png",
+   "dir": "south",
+   "seed": 88,
+   "canvas": 112,
+   "words": "A tall broad orange skinned hobgoblin foreman boss with small tusks, an iron collar, black iron shoulder guards, a long brown leather apron, a coiled whip in one hand and a big square iron hammer in the other.",
+   "act": {
+    "idle": "stands ready breathing slowly, the big hammer hanging in one hand and the coiled whip in the other, feet planted.",
+    "walk": "strides forward on the spot with heavy steps in a looping stride, the big hammer in one hand and the coiled whip in the other.",
+    "attack": "lifts the big iron hammer high over his head and holds it there for a moment, then smashes it all the way down at the target straight in front, then returns to the same stance. The coiled whip stays in the other hand.",
+    "hit": "is rocked by a blow: the shoulders jolt back and the head snaps aside, then he settles back into the same stance, still holding the hammer.",
+    "death": "staggers, drops to his knees, falls over heavily onto one side with his hammer beside him and ends lying flat and completely still on the ground."
+   }
+  }
+ }
+}

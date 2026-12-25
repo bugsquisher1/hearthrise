@@ -127,7 +127,7 @@ export const REGION_KITS = Object.freeze({
       gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier
       hm_topiary hm_rose_arch hm_stone_bench hm_garden_urn hm_sundial hm_herb_beds hm_garden_lantern hm_picket_fence hm_guard_post
       gs_fire_grate lk_quench_barrel lk_burners_hut lk_coal_heap lk_broken_kiln_door tower_soot_sacks tower_ash_heap tower_cinders_pile gs_scorch_mark`),
-    units: ids(`rat slime hive_wasp drain_rat sump_slime cistern_spider culvert_bat kobold_tosher gray_whelp gray_wolf briarcoat_wolf
+    units: ids(`slime hive_wasp giant_rat cellar_rat grain_beetle cellar_spider gnawler sewer_rat sewer_bat sewer_slime sewer_spider sewer_kobold rat_king_clan gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
       shrouded_pauper keeper_dunn night_carter vault_leech bone_wall
@@ -144,7 +144,7 @@ export const REGION_KITS = Object.freeze({
        its painted floor; it stands the Lime Kilns' and the Burning Tower's coal pieces (kilns, tower). STAGED with the ground */
     /* gallowfolk, gallows: Gallowgate's five (the Gibbet Crow re-poured by gallowgate-gibbet-crow-2026-12-15.mjs) and its floor, props (gg_*) and
        pieces, staged with the ground */
-    sets: ids('mill sewer common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry gallowfolk gallows mazefolk maze homes smeltfolk smelter kilns tower'),
+    sets: ids('mill cellarfolk sewer sewerfolk clanboss common cottage forest warren glade stead hunt vaultdead vaultliving vault bellstone quarry gallowfolk gallows mazefolk maze homes smeltfolk smelter kilns tower'),
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),

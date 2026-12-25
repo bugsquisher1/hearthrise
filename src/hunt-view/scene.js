@@ -52,7 +52,7 @@
 import { showsOnGround } from './ground-loot.js';
 import { createLootFall, dropsOf, sealId } from './loot-fall.js';
 import { isAttack } from '../data/foe-attacks.js';
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, STATUS_FX, healFxOf } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, STATUS_FX, BROKEN_FX, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
@@ -71,7 +71,7 @@ import { createWardrobe } from './wardrobe.js';
 import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
-import { shellSeen, shellsAt } from './shells.js';
+import { shellSeen, shellsAt } from './shells.js'; import { windSeen, windAt } from './wind-clip.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
@@ -96,12 +96,12 @@ export function createHuntScene(o) {
   const { timeline: tl, read: readNow, falls: falling } = o, wardrobe = createWardrobe(o), { book, wearing } = wardrobe;   // S15; no closure below reads `o`: its `wear` reaches the pane that made it
   const keys = new Set();
   let fx = [], floats = [], kicks = [];   // kicks: heavy blows on or by the viewed hero (combat-juice.js kickOf)
-  const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map(), ringed = new Map(), shells = new Map();   // ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX); shells: shells.js
+  const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map(), ringed = new Map(), shells = new Map(), winds = new Map();   // ringed: the monsters the viewed hero's target ring has shown on (TARGET_FX); shells: shells.js; winds: wind-clip.js
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
   const aside = createStandAside();   // S12: the sideways shift each monster is drawn with (stand-aside.js)
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
   const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
-  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed, ringed, shells, wardrobe.worn];
+  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed, ringed, shells, winds, wardrobe.worn];
   const lootFall = createLootFall();
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
@@ -299,8 +299,8 @@ export function createHuntScene(o) {
       case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); shellSeen(shells, ev, start); break;
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
       /* (an attack with a Counter, src/data/foe-attacks.js, is named over its monster as it starts) */
-      case 'spell': marks.open(ev, start, read.huntId); if (isAttack(ev.spell)) addFloat(ev.u, 'counter', abilityName(ev.spell), 'ability', start); break;
-      case 'spell_end': marks.close(ev.u); if (ev.why === 'interrupted') addFloat(ev.u, 'counter', t('battle.interrupted'), 'xp', start, true); break;   // a wind-up a hero ended is said over the monster, as a Counter's is
+      case 'spell': marks.open(ev, start, read.huntId); windSeen(winds, ev, start); if (isAttack(ev.spell)) addFloat(ev.u, 'counter', abilityName(ev.spell), 'ability', start); break;
+      case 'spell_end': marks.close(ev.u); windSeen(winds, ev, start); if (BROKEN_FX.why.includes(ev.why)) addFx(BROKEN_FX.fx, start, at(ev.u), BROKEN_FX.lift, undefined, ev.u); if (ev.why === 'interrupted') addFloat(ev.u, 'counter', t('battle.interrupted'), 'xp', start, true); break;   // a wind-up a hero ended is said over the monster, as a Counter's is
       case 'counter': addFloat(ev.t, 'counter', t(ev.ok === true ? 'battle.countered' : 'battle.no_effect'), ev.ok === true ? 'xp' : 'ability', start, ev.ok === true); break;
       default: break;
     }
@@ -421,7 +421,7 @@ export function createHuntScene(o) {
     let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);
     let anim = corpse ? corpse.anim : moving ? 'walk' : clips.idle ? 'idle' : walk ? 'walk' : 'idle';
     /* A STANDING unit plays the one-shot its events give it (clip-hook.js): a swing, a flinch, or 1 art px of recoil. */
-    let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
+    let shot = !under && !p.moving ? windAt(winds, book, u, id, now, { dir, diag, hx, hy }) || hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
     if (!under && p.moving && act) {
       const swing = hook.onTheMove(act, now) ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;   // H9
       shot = swing && swing.anim && swing.anim !== 'hit' ? swing : null;

@@ -1,0 +1,56 @@
+{
+ "calls": {
+  "signatures": {
+   "slots_n": 64,
+   "job": "2078aabc-3e6f-445e-ad34-6cab542aa76c",
+   "object": "730fe8c1-d138-4e5b-9188-9f83942404c5",
+   "styles": [
+    "the_cold_candle",
+    "bannermans_pavise",
+    "grave_lantern",
+    "sallows_wreath"
+   ],
+   "ids": [
+    "barrow_knights_blade_a",
+    "barrow_knights_blade_b",
+    "charred_sabre_a",
+    "charred_sabre_b",
+    "floodwater_hatchets_a",
+    "floodwater_hatchets_b",
+    "coal_runners_bow_a",
+    "coal_runners_bow_b",
+    "provosts_longbow_a",
+    "provosts_longbow_b",
+    "wyvern_barb_crossbow_a",
+    "wyvern_barb_crossbow_b",
+    "hall_fire_wand_a",
+    "hall_fire_wand_b",
+    "stable_trolls_maul_a",
+    "stable_trolls_maul_b",
+    "grave_guards_mail_a",
+    "grave_guards_mail_b",
+    "drovers_hat_a",
+    "drovers_hat_b",
+    "slake_waders_a",
+    "slake_waders_b",
+    "teamsters_mitts_a",
+    "teamsters_mitts_b",
+    "lychgate_leggings_a",
+    "lychgate_leggings_b",
+    "hearth_masons_cloak_a",
+    "hearth_masons_cloak_b",
+    "throwers_ring_a",
+    "throwers_ring_b",
+    "lead_rein_a",
+    "lead_rein_b"
+   ],
+   "slots": "slot i = ids[i % 32] for i < 64, rest from the description",
+   "balance_before": 9900,
+   "balance_after_submit": 9900,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9870
+}

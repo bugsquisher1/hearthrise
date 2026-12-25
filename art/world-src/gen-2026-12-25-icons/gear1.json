@@ -1,0 +1,149 @@
+{
+ "description": "a single game item icon for an inventory bag, 32 px pixel art, one bold unmistakable silhouette that fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "scythes": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "practice_scythe_a": "a simple farm scythe, long bent wooden pole with a small wooden hand grip, thin plain blade, a knotted rope hanging from the end",
+    "practice_scythe_b": "a humble haymaking scythe, crooked wooden pole, narrow dull blade tied on with rope",
+    "iron_scythe_a": "a sturdy iron scythe, thick straight pole with two heavy iron bands, a wide plain blade bolted on, a short thick iron chain at the end",
+    "iron_scythe_b": "a reinforced iron scythe with a thick blade held by a big square iron socket and rivets, short heavy chain",
+    "thatchers_scythe_a": "a scythe with a fat bundle of golden reeds tied around the pole below a short wide hooked blade, a chain at the end",
+    "thatchers_scythe_b": "a roof thatcher's scythe, short wide hook blade, a big sheaf of straw strapped to the pole",
+    "steel_scythe_a": "an executioner's scythe with a huge saw-toothed blade of big triangular teeth, black leather wrapped pole, chain at the end",
+    "steel_scythe_b": "a serrated steel war scythe, the inner edge of the blade is a row of large jagged saw teeth, a spike on top",
+    "mithril_scythe_a": "a double-headed war scythe, two long curved blades sweeping out left and right from the top of one pole like a bird's wings, chain at the end",
+    "mithril_scythe_b": "a double-edged war scythe, one big curved blade up and one big curved blade down forming an S shape on one pole",
+    "weir_scythe_a": "a river scythe draped with long hanging green water weed, a barbed fish-hook tip on the blade, a long chain wrapped around the pole",
+    "weir_scythe_b": "a scythe with a blade shaped like a giant fish hook, dripping green weed hanging from it",
+    "rune_scythe_a": "a broad pale scythe blade with three large rune shapes cut right through the metal and glowing blue, a forked top, a chain at the end",
+    "rune_scythe_b": "a wide axe-like scythe blade with big glowing blue rune holes cut through it, a rune stone set where blade meets pole",
+    "ember_scythe_a": "a scythe with a blade made of living fire shaped like a claw, a cracked black pole glowing orange inside, burning chain",
+    "ember_scythe_b": "an ember-forged scythe, a thick black blade split by glowing orange cracks, tall flames rising along its back edge",
+    "churchyard_scythe_a": "a bone scythe, the blade is one giant curved white rib bone, a horned skull where the blade meets the pole, the pole is a long spine",
+    "churchyard_scythe_b": "an ornate bone scythe with a big white skull at the top, a jagged bone blade growing out of its mouth, small bones on a chain",
+    "dawn_scythe_a": "a golden scythe with a large sunburst disc where the blade meets the pole, the blade shaped like a long feathered wing",
+    "dawn_scythe_b": "a radiant gold scythe, big round sun with pointed rays at the head, elegant wide winged blade",
+    "first_harvest_scythe_a": "a legendary harvest scythe, the blade is a nearly closed golden ring like a great crescent moon, ears of wheat growing from the pole, an iron well hook on a chain",
+    "first_harvest_scythe_b": "a giant golden crescent scythe blade that curves almost into a full circle, a wheat crown at its centre",
+    "cobalt_scythe_a": "a scythe with a blade made of five long jagged blue crystal shards fanned out like a broken fan, rough stone pole",
+    "cobalt_scythe_b": "a crystal scythe, a cluster of huge pointed blue crystals growing into a curved blade, chain of blue stones",
+    "wolfram_scythe_a": "a corrupted black glass scythe, a huge jagged broken obsidian blade with bright white edges, one red eye staring from the head of the pole, thorns down the pole",
+    "wolfram_scythe_b": "a monstrous black obsidian scythe with a hooked spiked blade like a dragon's claw, a red eye where the blade begins, spiked chain"
+   }
+  },
+  "axes": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "practice_hatchets_a": "two small carved wooden toy axes tied together side by side with string",
+    "practice_hatchets_b": "a crossed pair of blunt wooden practice axes with round wooden heads",
+    "iron_hatchets_a": "a crossed pair of plain iron hatchets, small square heads with a straight edge, brown wood handles",
+    "iron_hatchets_b": "two simple iron hatchets side by side, one up and one down, thick square heads",
+    "westwood_hatchets_a": "two woodcutter's axes crossed behind a large green pine branch with a pine cone",
+    "westwood_hatchets_b": "a pair of woodsman's axes with bark still on the handles, a big pine sprig tied between them",
+    "banded_hatchets_a": "a crossed pair of heavy square cleaver axes, each handle ringed by three thick yellow brass bands",
+    "banded_hatchets_b": "two blocky cleaver-headed axes with thick brass bands and red leather grips, side by side",
+    "steel_hatchets_a": "a crossed pair of long bearded axes, each blade hangs far down like a hook, bright steel edge",
+    "steel_hatchets_b": "two viking bearded axes with long drooping hook blades, side by side",
+    "mithril_hatchets_a": "a crossed pair of double-bladed axes, each head a full butterfly shape with two crescent blades",
+    "mithril_hatchets_b": "two slim double-headed butterfly axes crossed, silver blue crescents on both sides",
+    "raftwright_hatchets_a": "two rough axes lashed together with a thick coil of rope and a big iron raft hook",
+    "raftwright_hatchets_b": "a boat builder's axe and an adze crossed, wrapped by a large coil of tan rope",
+    "rune_hatchets_a": "a crossed pair of wide fan-shaped axes with one big glowing blue rune cut through each blade, spikes on top",
+    "rune_hatchets_b": "two broad half-moon axes with large glowing holes in the shape of runes",
+    "ember_hatchets_a": "a crossed pair of axes whose blades are tall curling flames, black burnt handles",
+    "ember_hatchets_b": "two axes with cracked black blades glowing orange inside and flames streaming off the back",
+    "cordwood_hatchets_a": "two heavy wedge-shaped splitting mauls stuck in a split log with a burning ember core",
+    "cordwood_hatchets_b": "a pair of fat splitting axes buried in a round chopped log",
+    "dawn_hatchets_a": "a crossed pair of golden axes, each blade shaped like a spread eagle wing, a round sun disc where they cross",
+    "dawn_hatchets_b": "two golden sunburst axes with pointed rays around each blade",
+    "firstfell_hatchets_a": "two ancient stone axes with huge antler handles, the grey stone blades bound with leather, small white flames on them",
+    "firstfell_hatchets_b": "a primeval pair of flint axes, jagged chipped stone heads on branching antler handles",
+    "cobalt_hatchets_a": "a crossed pair of axes with blades of jagged blue crystal shards, rough stone sockets",
+    "cobalt_hatchets_b": "two axes with huge pointed blue crystals instead of blades, asymmetrical and jagged",
+    "wolfram_hatchets_a": "a monstrous pair of black obsidian axes with spiked bat-wing blades and white glinting edges, one red eye in each head",
+    "wolfram_hatchets_b": "two brutal black jagged hook axes crossed, broken glass edges shining white, thorned handles"
+   }
+  },
+  "boots": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "bronze_boots_a": "a pair of simple open bronze shin guards over leather sandals with bare toes",
+    "bronze_boots_b": "a pair of short plain bronze ankle boots with a rolled leather top",
+    "iron_boots_a": "a pair of short dull iron shoes with a round toe over brown leather boots",
+    "iron_boots_b": "a pair of plain low iron boots with two brown leather buckled straps",
+    "hodmans_boots_a": "a pair of worn brown work boots dusted with red brick, a red brick stuck beside them",
+    "hodmans_boots_b": "a pair of big clumsy leather builder's boots, red brick dust, thick laces",
+    "banded_boots_a": "a pair of boots made of stacked thick rings of dark iron with bright yellow brass edges, like a beehive",
+    "banded_boots_b": "a pair of tall armour boots built from five wide horizontal hoops with brass edges",
+    "steel_boots_a": "a pair of tall knightly steel boots with long pointed toes and a sharp knee spike",
+    "steel_boots_b": "a pair of bright steel armoured boots, high pointed knee plates, layered pointed toes",
+    "mithril_boots_a": "a pair of slim silver-blue boots with large fins like fish tails sweeping back from the ankles",
+    "mithril_boots_b": "a pair of light silver boots with a swept back metal wing on each heel",
+    "rune_boots_a": "a pair of wide heavy boots with one large glowing blue rune cut into each shin, square stone soles",
+    "rune_boots_b": "a pair of tall boots with floating glowing blue rune stones circling the ankles",
+    "watchknight_boots_a": "a pair of black and gold knight boots with a grim helmet visor face on each knee and weighted square heels",
+    "watchknight_boots_b": "a pair of heavy knight boots, a gold face mask on each shin, thick block heels",
+    "ember_boots_a": "a pair of black iron boots with glowing orange cracks and three clawed toes, fire rising from the open tops",
+    "ember_boots_b": "a pair of demon boots with big claws, burning inside, flames pouring out of the top",
+    "dawn_boots_a": "a pair of golden boots with a round sun disc on each knee and feathered wings at the heels",
+    "dawn_boots_b": "a pair of radiant gold boots, tall curved tops shaped like sun rays",
+    "cobalt_boots_a": "a pair of boots with jagged blue crystal spikes growing out of the shins and toes",
+    "cobalt_boots_b": "a pair of rough stone boots overgrown with large pointed blue crystals",
+    "wolfram_boots_a": "a pair of black obsidian boots shaped like dragon feet with long white-edged talons, spikes up the back, a red eye on each",
+    "wolfram_boots_b": "a pair of monstrous black spiked boots, long hooked toes, bright white glinting edges"
+   }
+  },
+  "grimoires": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "practice_grimoire_a": "a messy bundle of loose papers tied with string, a crooked drawing on the top page",
+    "practice_grimoire_b": "a thin torn notebook with a bent corner and a string bookmark",
+    "oak_grimoire_a": "a closed book with thick wooden plank covers, an acorn shaped clasp, rope binding",
+    "oak_grimoire_b": "a chunky closed book made from a slice of oak log with tree rings on the cover",
+    "ratcatchers_grimoire_a": "a chewed brown book held shut by an iron rat trap, a long pink rat tail as the bookmark",
+    "ratcatchers_grimoire_b": "a closed book with bitten corners and a big rat skull on the cover, a tail hanging out",
+    "willow_grimoire_a": "a closed green book with long hanging willow leaves draping over the cover, a curved leaf clasp",
+    "willow_grimoire_b": "a tall narrow green book wrapped by a braided willow branch",
+    "maple_grimoire_a": "a closed orange book with one giant red maple leaf across the whole cover, two leather buckles",
+    "maple_grimoire_b": "a book shaped like a maple leaf with a brass centre, red and orange",
+    "well_wardens_grimoire_a": "a heavy stone book chained shut with a hanging bucket, water dripping from its pages",
+    "well_wardens_grimoire_b": "a grey stone slab book with a round well hole in the cover showing blue water, iron chain around it",
+    "yew_grimoire_a": "a dark red book bound shut by thorny branches with bright berries, a wooden dagger through it",
+    "yew_grimoire_b": "a closed dark book pierced by a crossed pair of thorn stakes, red berries at the corners",
+    "runewood_grimoire_a": "an open book with a large glowing blue rune floating above its pages, light beams rising",
+    "runewood_grimoire_b": "a closed pale book with a huge glowing blue rune cut through the cover, silver corner plates",
+    "death_roll_grimoire_a": "a black book with a very long paper list unrolling out of it to the floor, a big skull seal at the top",
+    "death_roll_grimoire_b": "an open black book, a white skull rising out of the pages, a long scroll of names hanging down",
+    "duskwood_grimoire_a": "a black closed book with a large silver crescent moon clasp wrapping around the cover, stars",
+    "duskwood_grimoire_b": "a tall dark book shaped with two raven wings folded over the cover, a silver moon in the middle",
+    "sootbound_grimoire_a": "a burnt black book wrapped in heavy crossed chains with a padlock, bright embers glowing between the pages, smoke rising",
+    "sootbound_grimoire_b": "a charred closed book, glowing orange page edges, two thick iron chains crossing over it",
+    "juniper_grimoire_a": "a green dragon scale book with curved bronze horns on its top corners and one large gem in the cover",
+    "juniper_grimoire_b": "a book bound in green scales gripped by a big bronze claw from behind",
+    "rowan_grimoire_a": "a living red book with one huge open eye on the cover and sharp teeth along the page edges, gold claws at the corners",
+    "rowan_grimoire_b": "a monstrous open red book with fangs for page edges and a long tongue bookmark, a golden eye"
+   }
+  }
+ }
+}

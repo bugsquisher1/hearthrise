@@ -1,0 +1,65 @@
+{
+ "rot": {
+  "object": "4cb8b43b-c97b-49d8-947d-3fe0923624f0",
+  "job": "698b9f34-124c-4fb6-9c2b-01631e26c5f4",
+  "words": "A huge fat goblin chief boss with an upturned copper cooking pot as a helmet, a grinning mouth of crooked teeth, a white fur collar, a necklace of copper lids, bare green belly, a long ladle full of molten copper in one hand and a big steel cleaver in the other.",
+  "seed": 83,
+  "usage": 2
+ },
+ "idle south-east": {
+  "job": "e06cb060-9b7d-47bf-ab2e-a0d7eea0fb00",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "d2dba460-8e71-4dc3-b2d5-ef5ee6defc33",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "601e2d0a-f82b-4c7b-b5ef-b4a55efb3b1a",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "3f58fc3f-9e68-4be4-99c3-05ac382e0c60",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "f081c8fa-4a43-48cd-8e0e-5761a7ad2ba1",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "3c0b1595-5bc3-4853-9b1a-360a2b9c8cc3",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "10dfd405-241d-4129-a5a0-291a6bb7fe15",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "1fbe6549-df34-4824-a355-183b9cd2450d",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "8d8a97d0-d3b3-4b91-a4d0-06845b275de1",
+  "usage": 2
+ },
+ "idle south": {
+  "job": "fe7cb695-e0bd-4bc1-8f7d-669635c4e628",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "7daf31d2-990b-46f0-8dad-505d023d3538",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "94787569-bc78-46f0-a683-0bb21e568e71",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "d570ba10-e719-4164-b454-2c93866d71cb",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "fbd8a216-1644-4745-9a0a-d6f87b289820",
+  "usage": 2
+ }
+}

@@ -78,7 +78,7 @@ export const HUNT_WALK_ART = Object.freeze({
 });
 
 /* A CALLED BOSS WEARS HIS OWN ART (Call out, src/data/boss-calls.js): a row with no sprite of its own draws as the row it copies. The scene's one reader (hunt-view/scene.js spriteOf). */
-export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king', chief_coppercap_called: 'chief_coppercap', drain_rat_called: 'drain_rat', goblin_digger_called: 'goblin_digger',
+export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king_clan', chief_coppercap_called: 'chief_coppercap', drain_rat_called: 'sewer_rat', goblin_digger_called: 'goblin_digger',
   /* A PACK BODY WHOSE ID IS NOT ITS SPRITE'S: the Ford's Ledger Wight is drawn as the March kit's wight (art/world/march). */
   ledger_wight: 'wight',
   /* The Muster Barrows' Barrow Knight is the Muster set's (art/world/muster). Its Barrow Pikeman and Cairn Wight wear their own
@@ -88,6 +88,9 @@ export const HUNT_ART_ALIAS = Object.freeze({ rat_king_called: 'rat_king', chief
      drawing is the body everyone already met. Lord Krell wears his own. The two officers who stand up out of the hall floor are the Hold's
      Grave Guard (art/world/holdguard). */
   hall_hask: 'captain_hask', hall_grave_guard: 'grave_guard',
+  /* The Cellar's second room and every rat poured from it (art/world/cellarfolk). */
+  rat: 'giant_rat',
+  /* The Sewer's, drawn again at the new size (art/world/sewerfolk), and its king in the drawing the Clan Boss wears: he is the same rat. */
+  drain_rat: 'sewer_rat', culvert_bat: 'sewer_bat', sump_slime: 'sewer_slime', kobold_tosher: 'sewer_kobold', cistern_spider: 'sewer_spider', rat_king: 'rat_king_clan',
   /* The world boss wears the Brook Bear until his own art lands (src/data/world-boss.js), his poachers the Glade's. */
-  cellar_rat: 'rat', grain_beetle: 'cobalt_beetle', cellar_spider: 'barn_spider', gnawler: 'rat_king',   // stand-in art (The First Adventure)
-  mossback: 'brook_bear', mossback_poacher: 'glade_poacher', rat_king_clan: 'rat_king', drain_rat_clan: 'drain_rat' });
+  mossback: 'brook_bear', mossback_poacher: 'glade_poacher', drain_rat_clan: 'sewer_rat' });

@@ -1,0 +1,173 @@
+{
+ "rot": {
+  "object": "d3839486-950d-42a3-b82b-5bb2d0d6c56f",
+  "job": "c1cfb8f7-0f18-48da-a1c7-e7660aca452a",
+  "words": "A small fierce hedge creature, a round clipped green bush with a wide mouth of long white thorns, small white blossoms on its head, tiny eyes, short brown branch arms and legs.",
+  "seed": 403,
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "e70f309b-1892-4b7a-aeee-1a84f5fd4f1c",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "729db36a-f818-46a1-9268-d96cd861f5da",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "5804e602-bce2-4fe3-ae13-f356f4503476",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "b102f5c9-25a1-4385-97bd-bb782a136e99",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "b6cdd237-ae10-44a2-94f1-0de102214ae4",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "46468e60-63a5-407d-9031-ef4812c9706f",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "f93ac76f-ea71-4549-a435-5c4805214083",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "e7b94fef-afcd-4869-94d4-02215cb07ca7",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "186cc5e8-c1c0-4458-a29d-9defabf83efc",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "a9b155c5-233f-4e4e-bf49-27a9bb555fcd",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "4d20c7a3-ebf7-43ea-b6c9-6c864aa9aeab",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "dc480c52-3be9-4690-b2d1-3150360573f5",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "ffd2d3f3-be8c-4ef8-a4df-721b140c4fd9",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "b343cb09-75fa-48db-bdd8-f305b64c188e",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "1d84bc04-a8f1-4825-985a-9afab4658bb0",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "1651a106-780c-4bcf-970e-804cf1550a21",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "944998b1-1faa-4cfd-b05a-ea4aec8f473f",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "421cab85-96fe-49b1-b3e9-31f19d32a3b9",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "c435bac0-dab7-4db0-93ac-d68b0b9c7fd8",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "22b175c9-b073-4669-a9b6-e90d9158b345",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "4c7a9a23-5e38-4003-a510-db5df228cca8",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "a984773a-cd2c-474e-baeb-2b714ae0e239",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "3f7c35fa-2924-49f7-acbe-8e625cde7883",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "aa33537c-540d-438d-b7fc-ea30ad8b6f2b",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "498abd13-1332-4f5d-a4fa-bc87a2715e2f",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "2fa6e9ab-4695-423b-a8a4-5512c2c25159",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "e06e0c01-d641-4048-bce2-9a66387a04ff",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "5bbf38fd-b04c-4f6c-aa22-9b7aedbc28c8",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "cf6354d8-9dd8-4ac7-b1dd-84e6bc30aef7",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "2f32af6d-e27a-4d8f-b419-5b26e2e2ce1d",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "27e9dd7d-9894-4f3b-8c0e-a07ffa8ca07a",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "a25a1577-a3d7-45bc-bf08-29d2acade184",
+  "usage": 1
+ },
+ "death south": {
+  "job": "7d6870d1-7ca3-4bd3-970b-1bf46e160eb5",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "86fd88c4-da26-4a0e-ad0a-5ccc02b73aa9",
+  "usage": 1
+ },
+ "death east": {
+  "job": "9ead0d26-bd42-437d-9e0f-0a53c082973d",
+  "usage": 1
+ },
+ "death north": {
+  "job": "7ea68937-8d71-4fcd-a07a-0e0241c908c5",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "97684846-fdfa-4764-b87c-dd0deda89e46",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "53189d84-62d9-4478-a183-6f3c099c2388",
+  "usage": 1
+ },
+ "death west": {
+  "job": "f5c745a8-e84d-47a7-aca4-3b027543eca5",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "a3e46179-4172-41dc-ab4f-5c967df3666c",
+  "usage": 1
+ },
+ "walk.2 north": {
+  "job": "ce5210c7-1146-46ec-8f89-8a0855400b79",
+  "usage": 1
+ }
+}

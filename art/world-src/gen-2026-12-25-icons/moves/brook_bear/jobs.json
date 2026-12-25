@@ -1,0 +1,181 @@
+{
+ "rot": {
+  "job": "b208977d-178c-49aa-9181-fda9e82c1222",
+  "dir": "south-east",
+  "words": "A huge brown bear on all four legs, thick wet fur with green river weed hanging from its neck, a small silver fish held in its jaws, long pale claws.",
+  "seed": 310,
+  "usage": 1
+ },
+ "idle south": {
+  "job": "d7df2560-59dc-4f03-9e05-5e238934f2c9",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "859416d6-6269-4d81-b112-110eb3830d7e",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "5f7c4c69-309e-46f7-83bb-1adebc7c56d1",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "99e89509-137d-4409-be02-de21a2aa28fd",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "67f1a7bd-e15a-4e89-a2f6-f5db839a14cf",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "8c417e37-cd76-43d6-a87d-d0df03638c98",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "f9b5c62e-1ed1-4b16-b4d0-922d7a32f030",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "6eac4e89-159f-4a91-abeb-5d09eea89aa5",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "b054cd60-d8af-4028-8bfb-8d934737c541",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "5ecb396f-2fc1-4ac5-ad4f-43c10fc00b41",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "efe08f8d-f6ec-4737-aaf9-38c4abeaa5d9",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "94f56df2-d27c-4ad1-81f0-dde60894ed5f",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "18b1b189-1565-423f-b700-9ed4cb113849",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "5ba44bb6-270c-43cb-b8ba-835e4fb06dae",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "0b393e6b-23a1-4140-807b-ecca17afc22b",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "bdc23925-f15e-4496-a7cf-a59be180f1a3",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "ea0d324b-5386-42ff-9fd3-9ab40f97851d",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "aff717e4-1334-4e47-b3bf-a13631c144f4",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "3e1614ba-ad37-4760-a673-bd9538b68d82",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "5ef98d92-24f6-486b-abd7-a1ab89bdb5d7",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "bba16281-4e9f-4ace-a3dd-7b1e5dbc3970",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "6aab478c-fa85-406a-8760-ae24a9bc9d1e",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "de4a5bc0-613c-404b-ab32-654518170b42",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "ca152f09-5466-40a3-90e7-b6b7c2d8208b",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "470bcfd5-64f8-4113-b152-6c29f08cac35",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "14a37d60-99ea-4c9f-abc5-a97d88867a7f",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "62e78522-9e7d-42a5-af49-0731a69388e0",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "fb777fde-3181-4dc7-9013-e119c25a85f6",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "f98b3a2f-451f-432d-a144-4e602634726f",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "e99341e5-6915-478e-8975-93741f8e1345",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "6e0ae41d-1386-4ff0-95b0-47106b443f9e",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "9c1343f4-8020-4e89-9645-41024db9d229",
+  "usage": 1
+ },
+ "death south": {
+  "job": "82de8a40-7730-4b43-a95f-729dd7c08e0d",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "7b5220d0-e6cd-4943-a4b5-1120f9058ffc",
+  "usage": 1
+ },
+ "death east": {
+  "job": "811bccc2-b633-4462-b6f3-9c73b0823d8e",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "c66bc1e2-2725-4ce7-965f-ac508b0e5c3a",
+  "usage": 1
+ },
+ "death north": {
+  "job": "af5aa22b-e3f8-497d-8b43-add955003d39",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "cc3cfe7b-d7fc-437f-a084-f387714a0b2e",
+  "usage": 1
+ },
+ "death west": {
+  "job": "baf7bc4f-a27a-437e-adcb-e8c612c086c4",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "31ea38ae-408f-4f19-bd94-98f0df1ae849",
+  "usage": 1
+ },
+ "hit.2 south": {
+  "job": "196aeb71-afe9-4a93-b3b4-c5fa48a9f153",
+  "usage": 1
+ },
+ "attack.2 south": {
+  "job": "beead9b3-66aa-438a-9c64-612638df9bd9",
+  "usage": 1
+ },
+ "walk.2 south": {
+  "job": "52b2bf2a-4fc8-408e-8bb8-f52078e4640c",
+  "usage": 1
+ }
+}

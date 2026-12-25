@@ -2,29 +2,31 @@
   "id": "fx_hunters_mark",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
   "material": "light",
   "source": "fx_hunters_mark.png",
   "frame": [
-    22,
-    10
+    11,
+    31
   ],
   "anchor_px": [
-    11,
-    5
+    5,
+    30
   ],
   "footprint": [
     1,
     1
   ],
+  "blend": "over",
   "anims": [
     {
       "name": "play",
-      "fps": 5,
+      "fps": 6,
       "loop": true,
       "dirs": {
-        "s": 8
+        "s": 6
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/hunters_mark by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "Hunter's Mark: a red arrowhead over the marked one. PixelLab, art/world-src/gen-2026-12-25-icons/fx/hunters_mark-3, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

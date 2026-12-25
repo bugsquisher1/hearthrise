@@ -12,6 +12,8 @@
     1,
     1
   ],
+  "lift": 2,
+  "lift_into": { "shadow": "stone" },
   "anims": [
     {
       "name": "idle",

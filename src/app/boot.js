@@ -592,7 +592,9 @@ function startApp(win, site) {
    its own. A frame that can't be made leaves the size it has. */
 if (typeof window !== 'undefined' && window.document && window.document.getElementById('app')) {
   startWith(window, () => preloadGame(document), (site) => {
-    if (sizePicked(window)) import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.mountFrame(window, SIZE_PARTS)).catch(() => startApp(window, site));
-    else startApp(window, site);
+    const start = () => (!sizePicked(window) ? startApp(window, site)
+      : import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.mountFrame(window, SIZE_PARTS)).catch(() => startApp(window, site)));
+    if (window.parent === window || frameOf(window)) start();   // else a frame that is not the game's own: itch.io's plays, another site's says where to; a lost file plays
+    else import(new URL('./other-site.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.drawOtherSite(window, SESSION_CONFIG.playerHosts, pageLang())).catch(() => false).then((drawn) => { if (!drawn) start(); });
   });
 }

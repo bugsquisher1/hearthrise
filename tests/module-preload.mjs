@@ -160,11 +160,13 @@ const STATIC_RE = /^[ \t]*(?:import|export)\b[^;'"]*?\bfrom\s*['"](\.{1,2}\/[^'"
 const BARE_RE = /^[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
 const BUILT_RE = /\bimport\(\s*[^\s'"][^;\n]*/g;   // MP-8: an import() whose URL is not a literal
 const LATE = 'src/utils/late-import.js';
-/* The two built import()s that need no second ask. The zoomed frame of an Interface Size (src/render/size-frame.js): lost, the game starts at 100 %
+/* The three built import()s that need no second ask. The zoomed frame of an Interface Size (src/render/size-frame.js): lost, the game starts at 100 %
    (boot.js). And the tables in another language (src/app/in-language.js, in-polish.js), which the game half waits for. Lost,
    the game half is lost with it and the page itself reloads (boot.js gameFailed). Never in the list: an English page loads none of it. */
 const BOOT_LOADS = Object.freeze(['src/app/boot.js', "import((/^pl/.test(pageLang()) ? new URL('./in-polish.js', import.meta.url) : new URL('./in-language.js', import.meta.url)).href)",
-  "import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search)"]);
+  "import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search)",
+  /* the look at who holds a frame (src/app/other-site.js): lost, the game plays */
+  "import(new URL('./other-site.js', import.meta.url).href + new URL(import.meta.url).search)"]);
 /* the minifier's spellings of a static import (esbuild, build-site): no space before the quote */
 const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;

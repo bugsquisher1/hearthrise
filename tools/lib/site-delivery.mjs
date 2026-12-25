@@ -195,13 +195,14 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/app/in-language.js': 'src/app/boot.js imports the tables in another language by URL, before the game half, in that language only (lane/pt-br)',
   'src/app/in-polish.js': 'src/app/boot.js imports the tables in Polish by URL, before the game half, in that language only (lane/pl-pl)',
   'src/render/size-frame.js': 'src/app/boot.js imports the zoomed frame by URL in place of the game half, only on a device that holds an Interface Size',
+  'src/app/other-site.js': 'src/app/boot.js imports it by URL before the game half, only in a frame that is not the game\'s own (itch.io, or another site)',
   'src/data/item-descriptions.js':'src/shell/item-flavour-door.js imports the items\' flavour lines by URL once the town is idle, or for the first card that wants one (lane/boot-path-cut-2)',
 });
 /* What every runtime entry's importer runs inside: the game half, the entry's literal import() (src/app/boot.js). */
 export const RUNTIME_AFTER = 'src/app/game-half.js';
 /* But these run BEFORE the game half (src/data/lang.js: the tables are put in the language, then the game's modules read them), or in its place (the zoomed frame, which imports nothing). The tables reach the
    data modules alone, so those are one chunk of their own beside the game half's. */
-export const RUNTIME_BEFORE = Object.freeze(['src/app/in-language.js', 'src/app/in-polish.js', 'src/render/size-frame.js']);
+export const RUNTIME_BEFORE = Object.freeze(['src/app/in-language.js', 'src/app/in-polish.js', 'src/render/size-frame.js', 'src/app/other-site.js']);
 /* A .js file loaded by URL that is not a module of the graph. */
 export const RUNTIME_FILES = Object.freeze({
   'src/data/glyphs.js': 'a classic script src/app/glyphs-loader.js appends to the page',

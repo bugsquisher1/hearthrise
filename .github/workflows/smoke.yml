@@ -9657,6 +9657,12 @@ jobs:
         run: |
           node tests/fight-explains.mjs
           node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
+      # tests/other-site.mjs
+      - name: The game in a frame - plays on itch.io and its own site, says where to play on any other
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/other-site.mjs
+          node tools/mutant-gate.mjs node tests/other-site.mjs --mutate
       # tests/phone-first-day.mjs
       - name: A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
         if: ${{ !cancelled() }}

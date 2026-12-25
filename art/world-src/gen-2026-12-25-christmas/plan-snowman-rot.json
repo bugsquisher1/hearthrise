@@ -1,0 +1,296 @@
+{
+ "snowman/rot-twohand-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one two-handed axe with a brown wooden shaft upright at the side",
+   "name": "gift snowman twohand 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-sword-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-sword.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one steel longsword upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift snowman sword 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-bow-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-bow.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one tall wooden longbow upright at the side, a quiver of arrows behind the shoulder",
+   "name": "gift snowman bow 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-staff-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-staff.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one tall gnarled wooden staff with a pale blue crystal at its top upright at the side",
+   "name": "gift snowman staff 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-scythe-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-scythe.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding upright one tall harvest scythe with a brown wooden pole and a huge wide curved steel blade above the head, a pale chain hanging from the pole to the other hand",
+   "name": "gift snowman scythe 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-javelin-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-javelin.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one long javelin with a steel tip upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift snowman javelin 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-grimoire-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-grimoire.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding a very large open spell book with cream pages in both hands in front of the chest",
+   "name": "gift snowman grimoire 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ }
+}

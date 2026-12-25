@@ -1,0 +1,303 @@
+{
+ "santa/rot-twohand-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one two-handed axe with a brown wooden shaft upright at the side",
+   "name": "gift santa twohand 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-sword-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-sword.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one steel longsword upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift santa sword 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-bow-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-bow.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one tall wooden longbow upright at the side, a quiver of arrows behind the shoulder",
+   "name": "gift santa bow 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-staff-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-staff.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one tall gnarled wooden staff with a pale blue crystal at its top upright at the side",
+   "name": "gift santa staff 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-scythe-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-scythe.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding upright one tall harvest scythe with a brown wooden pole and a huge wide curved steel blade above the head, a pale chain hanging from the pole to the other hand",
+   "name": "gift santa scythe 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-javelin-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-javelin.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one long javelin with a steel tip upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift santa javelin 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-grimoire-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-grimoire.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding a very large open spell book with cream pages in both hands in front of the chest",
+   "name": "gift santa grimoire 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ }
+}

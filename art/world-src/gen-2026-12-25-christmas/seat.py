@@ -10,6 +10,7 @@ def near(c, pal):
     L = .3 * c[0] + .59 * c[1] + .11 * c[2]; W = c[0] - c[2]; G = c[1] - (c[0] + c[2]) / 2
     return min(pal, key=lambda p: (.3 * p[0] + .59 * p[1] + .11 * p[2] - L) ** 2 + 1.2 * (p[0] - p[2] - W) ** 2 + 1.5 * (p[1] - (p[0] + p[2]) / 2 - G) ** 2)
 pals = {}
+if __name__ != "__main__": PICK = {}
 for who, (pic, flip, tall, keep, n, also) in PICK.items():
     im = Image.open(os.path.join(H, 'raw', who, pic, '0.png')).convert('RGBA')
     if flip: im = im.transpose(Image.FLIP_LEFT_RIGHT)
@@ -30,4 +31,4 @@ for who, (pic, flip, tall, keep, n, also) in PICK.items():
         for x, p in enumerate(r):
             if p: q[ox + x, oy + y] = near(p, pal) + (255,)
     os.makedirs(os.path.join(H, 'south'), exist_ok=True); out.save(os.path.join(H, 'south', who + '.png')); print(who, h, '->', len(rows), 'rows gone', sorted(gone))
-json.dump(pals, open(os.path.join(H, 'palettes.json'), 'w'), indent=1)
+if PICK: json.dump(pals, open(os.path.join(H, 'palettes.json'), 'w'), indent=1)

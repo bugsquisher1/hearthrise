@@ -225,7 +225,7 @@ function restagedCut() {
 function scratchTree(from = ROOT) {
   const tmp = mkdtempSync(join(tmpdir(), 'hr-ship-'));
   for (const d of ['src', 'tools', 'tests', 'supabase/migrations', 'supabase/migration-notes', 'supabase/functions']) {
-    cpSync(join(from, d), join(tmp, d), { recursive: true, filter: (p) => !/[\\/](vendor|balance-program|node_modules)([\\/]|$)/.test(p.slice(from.length)) });
+    cpSync(join(from, d), join(tmp, d), { recursive: true, filter: (p) => !/[\\/](vendor|balance-program|node_modules|\.pglite-cache)([\\/]|$)/.test(p.slice(from.length)) });   // the replay cache changes under a copy: another test's snapshot goes as this one reads it
   }
   cpSync(join(from, 'package.json'), join(tmp, 'package.json'));
   return tmp;

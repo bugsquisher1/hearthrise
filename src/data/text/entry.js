@@ -36,6 +36,7 @@ export const ENTRY_TEXT = Object.freeze({
   reset_lead: 'Enter the account\'s email address to receive a reset link.',
   reset_go: 'Send Reset Link',
   reset_sent: 'If an account uses {email}, a reset link is on its way.',
+  reset_late: 'If the email does not arrive, check the spam folder, then try again in an hour.',
   check_spam: 'If the email does not arrive, check the spam folder.',
   resend: 'Resend Email',
   resend_in: 'Resend Email ({count}s)',
@@ -58,6 +59,7 @@ export const ENTRY_TEXT = Object.freeze({
   msg_sign_ups_closed: 'New accounts are currently closed.',
   msg_email_refused: 'This email address cannot be used.',
   msg_email_limit: 'The confirmation email could not be sent. Try again in an hour.',
+  msg_sign_up_limit: 'Too many accounts were created from this connection today. Try again tomorrow.',
   msg_sign_up_failed: 'The account could not be created. Try again.',
   msg_link_sent: 'A new link is on its way.',
 

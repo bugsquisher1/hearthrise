@@ -40,6 +40,17 @@ function run(tool, argv) {
 }
 const pngs = (dir) => readdirSync(abs(dir)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
 
+/** An idle row's third pose: the still (cell 0) with every row above `belt` one pixel higher, the belt's own row held. */
+function liftTorso(img, row, belt, fw, fh) {
+  for (let y = 0; y < fh; y++) {
+    const from = y < belt - 1 ? y + 1 : y;
+    for (let x = 0; x < fw; x++) {
+      const src = ((row * fh + from) * img.width + x) * 4, to = ((row * fh + y) * img.width + 2 * fw + x) * 4;
+      for (let k = 0; k < 4; k++) img.data[to + k] = img.data[src + k];
+    }
+  }
+}
+
 /** One body: staged as port-pixellab.mjs unit reads it (<facing>.png rotations, walk/<facing>/<i>.png), ported, then its idle. */
 function body(b) {
   const idle = sourcesOf(b, 'idle'), walk = sourcesOf(b, 'walk');
@@ -68,6 +79,13 @@ function body(b) {
     run('port-pixellab.mjs', ['unit', '--set', b.set, '--id', b.id, '--class', b.cls, '--dir', stage, '--object', b.object, '--name', b.name, '--hit', '3',
       ...(b.ramps ? ['--ramps', b.ramps] : []), ...(b.material ? ['--material', b.material] : []), ...(b.hover ? ['--hover', String(b.hover)] : [])]);
     run('port-pixellab.mjs', ['idle', '--set', b.set, '--id', b.id, ...(b.flight ? ['--flight'] : ['--clip', join(stage, 'idle')])]);
+    if (b.torsoLift) {
+      const sc = JSON.parse(readFileSync(join(ART_DIR, b.set, b.id + '.json'), 'utf8'));
+      const file = join(ART_DIR, b.set, sc.source), img = decodePNG(readFileSync(file));
+      const [fw, fh] = CLASSES[sc.class].frame;
+      for (const [d, belt] of Object.entries(b.torsoLift)) liftTorso(img, Object.keys(sc.anims.find((a) => a.name === 'idle').dirs).indexOf(d), belt, fw, fh);
+      writeFileSync(file, encodePNG(img));
+    }
     if (b.holdLegs) {
       /* idle-legs.mjs holdLegs, as idle-feet.mjs holds a stepping sheet: every idle frame takes the still's pixels from the knee down */
       const sc = JSON.parse(readFileSync(join(ART_DIR, b.set, b.id + '.json'), 'utf8'));

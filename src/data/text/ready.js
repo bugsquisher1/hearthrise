@@ -14,6 +14,7 @@ export const READY_TEXT = Object.freeze({
   upgrades_title: 'Available Upgrades',
   at_start: 'Equipped at Start',
   replaces: 'Replaces {item}',
+  from: 'From {name}',
   better: 'Better',
   better_ammo: 'Better Ammo Available',
   add: 'Add',

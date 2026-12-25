@@ -812,6 +812,15 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over eleven bodies; its four new functions are plain create or replace' },
   '1929-depth-limit.sql': { patches: ['hr_danger_freeze', 'hr_danger_prove', 'hr_danger_end_stamp', 'hr_danger_view', 'hr_hunt_instance_read', 'hr_hunt_report_ok', 'hr_hunt_report_add', 'hr_store_step'],
     why: 'the same loop as 1705, over the eight bodies its list names, each md5-pinned; its other functions are plain create or replace' },
+  '2672-hearth-molds.sql': { patches: ['hr_hunt_instance_read', 'hr_hunt_apply_instance', 'hr_trait_pieces_view', 'hr_reroll_refusal', 'hr_market_pieces', 'hr_market_mine',
+    'hr_piece_give', 'hr_piece_sell', 'hr_store_buyback', 'hr_world_notice_rare'],
+    why: 'the same loop as 1705, over the bodies its edit list names, each md5-pinned before; its other functions are plain create or replace' },
+  '2730-training-in-town.sql': { patches: ['hr_bank_move_many', 'hr_piece_store', 'hr_storage_chest_put', 'hr_imbue_apply', 'hr_loot_dispatch', 'hr_hunt_preset_save', 'hr_item_give',
+    'hr_item_give_many', 'hr_store_buyback', 'hr_piece_wear', 'hr_chest_open', 'hr_hunt_preset_delete', 'hr_hunt_preset_apply',
+    'hr_hunt_preset_project', 'hr_hero_rename_quote', 'hr_party_join_for', 'hr_party_join_bar', 'hr_party_invite_core', 'hr_party_seat_own',
+    'hr_flame_stoke_set', 'hr_hearth_burn', 'hr_company_wear_apply', 'hr_companion_equip', 'hr_carry_over', 'hr_town_sinks_view',
+    'hr_hunt_open_refusal', 'hr_setup_gear_follow', 'hr_flame_temper_settle', 'hr_hunt_enter_for', 'hr_town_show', 'hr_scroll_use'],
+    why: 'the same loop as 1705, over 31 bodies, md5-pinned before and after; its other functions are plain create or replace' },
   '2392-early-goods-orders.sql': { patches: ['hr_hunt_after_trade_start'],
     why: 'one body read by a signature constant (c_fn) and written back with one comment line and its lines added before c_was; hr_bench_buy_shown is a plain create or replace' },
 };
@@ -987,6 +996,12 @@ export async function sweep(sources, patches, plant = {}) {
         // not every to_regprocedure in the file — those are §-gate existence checks.
         for (const m of sql.matchAll(new RegExp(`\\b${r[1]}\\s*:=\\s*to_regprocedure\\(\\s*'(public\\.[a-z_][a-z0-9_]*\\([^']*\\))'\\s*\\)`, 'g'))) {
           if (SIGLIT.test(m[1])) { const n = m[1].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(m[1]), m.index); prosrcHits += 1; }
+        }
+        // …or a jsonb EDIT LIST (2672-hearth-molds.sql): `v := to_regprocedure('public.' || (e->>'f'))`, each body named in the list as 'f', 'name(args)'
+        for (const m of sql.matchAll(new RegExp(`\\b${r[1]}\\s*:=\\s*to_regprocedure\\(\\s*'public\\.'\\s*\\|\\|\\s*\\(\\s*[a-z_][a-z0-9_]*\\s*->>\\s*'([a-z_]+)'\\s*\\)\\s*\\)`, 'g'))) {
+          for (const e of sql.matchAll(new RegExp(`'${m[1]}'\\s*,\\s*'([a-z_][a-z0-9_]*\\([^']*\\))'`, 'g'))) {
+            const n = e[1].replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey('public.' + e[1]), e.index); prosrcHits += 1;
+          }
         }
       }
       if (oidReads.length > ownReads && !prosrcHits) shapeless.push(`${f}: reads prosrc from pg_proc by oid but no to_regprocedure assignment resolves the signature`);

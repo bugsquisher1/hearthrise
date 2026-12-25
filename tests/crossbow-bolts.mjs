@@ -421,8 +421,8 @@ async function mutate() {
   await again('a re-apply undoes a later file', 'if v_md5 is distinct from v_r.before and v_md5', 'if false and v_md5');
   const undo = await sqlSwap(db, 'public.hr_hunt_equip(integer,jsonb,uuid)', 'if public.hr_shot_arm(v_after', 'if false and public.hr_shot_arm(v_after');
   try { want('a bow becomes a crossbow in a hunt', equipRed(await equipReading(db, M)), 'CB-EQUIP'); } finally { await undo(); }
-  /* the rule 1956 ships, right only while a crossbow is one-handed */
-  const hands = await sqlSwap(db, 'public.hr_shot_arm(text)', "case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' end", "case when (select i.two_handed from public.hr_items i where i.item_id = w.item_id) then 'bow' else 'crossbow' end");
+  /* the rule 1956 shipped, right only while a crossbow is one-handed (2620 fills both hands and reads the weapon type) */
+  const hands = await sqlSwap(db, 'public.hr_shot_arm(text)', "case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' when 'bow' then 'bow' end", "case when (select i.two_handed from public.hr_items i where i.item_id = w.item_id) then 'bow' else 'crossbow' end");
   try { want('a crossbow told from a bow by its hands', armRed(await armReading(db)), 'CB-ARM'); } finally { await hands(); }
   if (misses.length) { console.error('crossbow-bolts --mutate: MISSED ' + misses.length); return 1; }
   console.log('✓ crossbow-bolts: every mutant caught');

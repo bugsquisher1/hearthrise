@@ -143,9 +143,16 @@
 .hs-launch:has(> .hs-launch-word) { width: auto; min-width: 40px; padding: 0 4px; grid-auto-flow: row; align-content: center; gap: 2px; }
 /* Talent points to spend, on Character's icon: at its left, the key's chip has the right corner */
 .hs-launch-count { position: absolute; top: 2px; right: calc(50% + 4px); min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 3px; background: var(--gold); color: var(--bg-0); font-size: var(--t-micro); font-weight: 700; line-height: 16px; text-align: center; pointer-events: none; }
+.hs-launch-item .hs-launch-count { position: static; display: inline-block; margin-left: 8px; }   /* a menu line's own ! */
 .hs-launch-word { font-size: var(--t-micro); line-height: 1; white-space: nowrap; }
 /* The first-minute pointer (launcher.js): one line hanging under the Hunts icon, the first in the row. */
 .hs-launchers { position: relative; }
+/* the speaker: every sound on or off. Drawn 8x7, shown three times that */
+.hs-sound { flex: none; display: grid; place-items: center; width: 44px; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.hs-sound:hover { background: var(--bg-2); }
+.hs-sound:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.hs-sound > i { width: 24px; height: 21px; image-rendering: pixelated; background: url('../../assets/ui/iron/door/sound-off.png') 0 0 / 24px 21px no-repeat; }
+.hs-sound[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/door/sound.png'); }
 /* A Forged Steel popup (the thin steel frame, solid), the gold bar at its left: the game is speaking to you. */
 .hs-pointer {
   position: absolute; top: calc(100% + 12px); left: 10px; z-index: 5; width: 260px; margin: 0; padding: 4px 8px 6px 14px;

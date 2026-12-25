@@ -222,7 +222,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   let barred = null;
   const withBars = async () => (barred = barred || await chromium.launch(launchOptions({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] })));
   const open = async (o = {}) => {
-    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
+    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 }, ...(o.scale ? { deviceScaleFactor: o.scale } : {}) });
     const page = await ctx.newPage();
     /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
     await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));

@@ -229,6 +229,7 @@ function fakeRealtime() {
   rt.chat = (uid, channels, onRow, onJoin) => { const sub = channels.slice(); rt.chatUid = uid; rt.chats.push(sub); rt.live.push(sub); rt.push = onRow; rt.joinChat = onJoin; return () => { rt.live = rt.live.filter((x) => x !== sub); }; };
   rt.listening = () => rt.live.flat().join(',');
   rt.whispers = (uid, onRow, onJoin) => { rt.whisperTo = uid; rt.pushW = onRow; rt.joinW = onJoin; return () => {}; };
+  rt.watch = (fn) => { rt.line = fn; return () => { rt.line = null; }; };
   rt.social = (uid, onNudge, onJoin) => { rt.socialUid = uid; rt.nudge = onNudge; rt.joinS = onJoin; return () => { rt.socialLeft = true; }; };
   rt.clan = (uid, onWord) => { rt.clanUid = uid; rt.clanWord = onWord; return () => { rt.clanLeft = true; }; };
   return rt;
@@ -278,6 +279,8 @@ async function rejoins(M, fail) {
       channel: (topic) => { const ch = { topic, events: {}, on: (k, f, cb) => { ch.events[f.event] = cb; return ch; }, subscribe: (cb) => { ch.status = cb; return ch; } }; chans.push(ch); return ch; } };
     const r = M.rt.createSocialRealtime(client, () => token, { fresh: async () => token, delay: (n) => { waits.push(n); return n; }, now: () => t,
       setTimer: (fn) => { timers.push(fn); return fn; }, clearTimer: (fn) => { if (timers.includes(fn)) timers.splice(timers.indexOf(fn), 1); } });
+    const line = [];
+    r.watch((off) => line.push(off));
     const due = async () => { for (const fn of timers.splice(0)) await fn(); };
     const got = [];
     const leave = r.chat(UID, ['global', 'system'], (x) => got.push(x && x.id), () => joins++);
@@ -285,6 +288,9 @@ async function rejoins(M, fail) {
     const first = last();
     first.status('SUBSCRIBED');
     first.status('CHANNEL_ERROR'); first.status('TIMED_OUT');
+    if (line.join() !== 'true') fail('RJ-1 a topic that dropped told its watcher ' + JSON.stringify(line) + ' (want one true: the Chat stood silent with no word of it, 2026-12-25)');
+    first.status('SUBSCRIBED');
+    if (line.join() !== 'true,false') fail('RJ-1 a topic back again told its watcher ' + JSON.stringify(line));
     if (timers.length) fail('RJ-1 a topic that only errored is joined a second time, over the library\'s own rejoin');
     t = 1000; auths.length = 0; first.status('CLOSED');
     if (chans.length !== 2 || timers.length !== 1) fail('RJ-1 a topic the server closed waits on ' + timers.length + ' timers (want 1) after ' + chans.length + ' joins (want 2)');
@@ -292,7 +298,7 @@ async function rejoins(M, fail) {
     if (last() === first || auths.at(-1) !== 'new') fail('RJ-1 a topic the server closed is never joined again on the token held now: chat is silent until a reload');
     if (r.bindings() !== 2) fail('RJ-1 the rejoined topic is counted twice: ' + r.bindings());
     last().status('SUBSCRIBED');
-    if (joins !== 2) fail('RJ-1 the rejoin asked ' + (joins - 1) + ' catch-ups (want 1): the lines sent meanwhile never show');
+    if (joins !== 3) fail('RJ-1 the rejoin asked ' + (joins - 2) + ' catch-ups (want 1): the lines sent meanwhile never show');
     if (last().events.lines) last().events.lines({ payload: { lines: [{ id: 'crier' }] } });
     if (got.join() !== 'crier') fail('RJ-1 a line on the rejoined topic reached ' + JSON.stringify(got));
     /* closed again at once, then no token for a while: the wait grows, nothing joins without one; a join that stood a minute starts over */
@@ -563,6 +569,14 @@ async function pureRules(M) {
     const chat = soc.chat;
     if (chat.lines('global').length !== 1) fail('CL-3 the history did not land in Global');
     if (rt.listening() !== 'global,system') fail('CL-3 listening to ' + JSON.stringify(rt.live));
+    /* the live lines gone: a blip is not said, a real drop is, and it goes when they are back (outside audit 2026-12-25) */
+    const realLater = globalThis.setTimeout; let due = null;
+    globalThis.setTimeout = /** @type {any} */ ((fn, ms) => { due = { fn, ms }; return 0; });
+    try { rt.line(true); } finally { globalThis.setTimeout = realLater; }
+    const early = chat.lost; if (due) due.fn();
+    if (early || !due || due.ms < 2000 || !chat.lost) fail('CL-3 a dropped chat reads lost=' + early + ' at once and ' + chat.lost + ' after ' + (due && due.ms) + ' ms (want false, then true)');
+    rt.line(false);
+    if (chat.lost) fail('CL-3 a chat back again still says it is lost');
     if (chat.shows('party') || chat.shows('clan') || chat.shows('local')) fail('CL-3 a Party, Clan or Local tab shows out of a party and a clan');
     chat.setDraft('hi '); chat.addLink('bronze_sword'); chat.setDraft('hi [Bronze Sword]');
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
@@ -1394,7 +1408,8 @@ async function pureRules(M) {
       return e; };
     const els = new Map();
     const body = { querySelector: (s) => (/hcl-list/.test(s) ? null : (els.get(s) || els.set(s, stub()).get(s))), querySelectorAll: () => [] };
-    const ctx = { account: acct, now: () => now, doc: null };
+    /* the hero in view holds no Clan Boss section (it is switched off), so a clan that moved asks nothing of them */
+    const ctx = { account: acct, now: () => now, doc: null, character: { read: () => undefined, load: async () => { fail('CN-3 a hero with no Clan Boss section was read again'); } } };
     const reads = () => calls.filter((c) => c.name === 'hr_clan_roster').length;
     const settle = async () => { W.renderClan.patch(body, ctx); for (let i = 0; i < 6; i++) await tick(); W.renderClan.patch(body, ctx); };
     W.renderClan.patch(body, ctx);
@@ -2647,6 +2662,8 @@ const PURE_MUTANTS = [
   ['[RJ-4] a new socket after sleep joins nothing', 'src/net/supabase-bootstrap.js', '  rejoinOnNewSocket(client);   //', '  //'],
   ['[RJ-4] a topic still joining is joined twice', 'src/net/supabase-bootstrap.js', 'if (ch.isJoined()) ch.trigger', 'ch.trigger'],
   ['[RJ-1] a topic the server closed stays closed', 'src/social/realtime.js', " else if (status === 'CLOSED') again();", ''],
+  ['[RJ-1] a dropped topic tells nobody', 'src/social/realtime.js', "        mark(leave, status !== 'SUBSCRIBED');\n", ''],
+  ['[CL-3] the Chat never says its lines dropped', 'src/social/chat-store.js', 'this.lost = true;', ''],
   ['[RJ-1] a topic that errored is joined twice', 'src/social/realtime.js', "else if (status === 'CLOSED') again();", 'else again();'],
   ['[RJ-1] a leave rejoins by its own CLOSED', 'src/social/realtime.js', 'if (ch !== mine) return;', ''],
   ['[RJ-1] a topic left while its token was out is joined', 'src/social/realtime.js', '        if (!live.has(leave)) return;\n', ''],

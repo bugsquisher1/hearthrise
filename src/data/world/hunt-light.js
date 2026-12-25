@@ -64,6 +64,7 @@ export const HUNT_LIGHT = Object.freeze({
   gallowgate: row({ ambient: 'gallowgate', haze: Object.freeze(['gallowgate', 0.06]) }),
   greenfire_smelter: row({ ambient: 'smelter' }),
   hasks_ford: row({ ambient: 'ford' }),
+  hobbs_fell: row({ ambient: 'fell' }),
   krells_hold: row({ ambient: 'hold' }),
   lime_kilns: row({ ambient: 'kilns' }),
   mosslight_glade: row({ ambient: 'mosslight' }),

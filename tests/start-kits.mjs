@@ -165,7 +165,7 @@ const MUTANTS = [
   /* PLANTED LIVE at the chain end, not in 1038's text: on a replayed chain 1053-recruits.sql's own VERIFY(b) refuses a hero that wears
      the default set over its pick (a Club first hero is offered the wrong recruits), so the patched replay died before this arm ran. */
   ['the pick is ignored, every hero wears the default set (K-PICK)', null, { fn: 'public.hr_create_character__as(integer,text)',
-    find: "     where l.kit = 'practice' and l.set_id = v_set and l.worn;", repl: "     where l.kit = 'practice' and l.default_set and l.worn;" }, 'K-PICK'],
+    find: "     where l.kit = 'practice' and l.worn and (l.set_id = v_set or v_set = any(coalesce(l.sets, '{}'::text[])));", repl: "     where l.kit = 'practice' and l.default_set and l.worn;" }, 'K-PICK'],
   ['every set is paid every hero kit line, whetstones for a wand (K-SPEND)', null, { fn: 'public.hr_create_character__as(integer,text)',
     find: "       where l.kit = 'hero' and (l.sets is null or v_set = any(l.sets));", repl: "       where l.kit = 'hero';" }, 'K-SPEND'],
   ['the live accounts are not marked paid (K-SEED)', KITS, [BLIND_KITS, [' group by ps.user_id\n', ' group by ps.user_id having false\n'],

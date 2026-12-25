@@ -1801,11 +1801,11 @@ const MUTANTS = [
      hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; hr_party_seat_ready is restated
      last by 1322-account-privacy.sql, where its mutants plant. hr_hunt_enter_check is spliced since
      (2027-04-16-combat-training.sql), so its mutants plant in the chain end's body. */
-  /* 1205-full-bag-stays-home.sql (fast-forward round 3 pass G) */
+  /* 1205-full-bag-stays-home.sql (fast-forward round 3 pass G), its line reworded by 2580-hunt-loot-to-storage.sql: full only when Storage is too */
   { arm: 'PF-BAGFULL', fn: 'hr_hunt_enter_check', why: 'a full bag walks in (the pass G repro)',
-    find: ') >= v_st.bank_cap\n     and not (v_ground', repl: ') >= v_st.bank_cap + 1000000\n     and not (v_ground' },
+    find: '>= v_st.bank_cap\n     and public.hr_storage_room_used', repl: '>= v_st.bank_cap + 1000000\n     and public.hr_storage_room_used' },
   { arm: 'PF-BAGFULL', fn: 'hr_hunt_enter_check', why: 'a bag at its cap less one is refused too',
-    find: ') >= v_st.bank_cap\n     and not (v_ground', repl: ') >= v_st.bank_cap - 1\n     and not (v_ground' },
+    find: '>= v_st.bank_cap\n     and public.hr_storage_room_used', repl: '>= v_st.bank_cap - 1\n     and public.hr_storage_room_used' },
   { arm: 'PF-OWN', fn: 'hr_hunt_enter_check', why: 'a ground-less party matches any hunt',
     find: '    if v_ph is distinct from p_hunt then\n      return jsonb_build_object(\'ok\', false, \'error\', \'party_hunt_mismatch\'',
     repl: '    if v_ph <> p_hunt then\n      return jsonb_build_object(\'ok\', false, \'error\', \'party_hunt_mismatch\'' },

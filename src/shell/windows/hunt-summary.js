@@ -377,7 +377,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(toGround, 'is-primary', !!way);
     /* a phone's stacked sheet puts the foot above the steps then (summary.css), so the press is in view as it opens */
     cls(root.querySelector('.hsum-card'), 'is-onward', !!way);
-    if (way) againWhy = '';
+    if (way && !town.beside) againWhy = '';
     /* ...and a seat its leader moves reads who picks the next ground, never a dead Hunt again beside the leader's live one (friends playthrough 2026-12-22) */
     const seat = partyMembershipOf(cs), follows = !way && !huntOpen && !trainAgain && cur === list[0] && cur.reason === 'outgrown' && !!seat && !seat.isLeader;
     if (follows) againWhy = seat.leaderName ? t('hunts.off_follower', { leader: seat.leaderName }) : t('hunts.lead_follower');
@@ -395,7 +395,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       prop(go, 'hidden', true);
       cls(toClimb, 'is-primary', town.primary === 'again');
       againWhy = '';
-    } else prop(go, 'hidden', !!cur.live || !!way || follows);
+    } else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows);
     /* the hunt on now has no Hunt again: it is the hunt */
     if (cur.live) againWhy = '';
     for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"], .rp-gear)')) prop(b, 'disabled', sc.pending);

@@ -47,6 +47,7 @@
 :root[data-ui="iron"] .is-iron .bf-slide > input::-webkit-slider-runnable-track { height: 100%; background: none; }
 :root[data-ui="iron"] .is-iron .bf-slide > input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(6 * var(--m-ap)); height: calc(11 * var(--m-ap)); margin-top: var(--m-ap); border: 0; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-bronze); }
 :root[data-ui="iron"] .is-iron .bf-slide > input::-moz-range-thumb { width: calc(6 * var(--m-ap)); height: calc(11 * var(--m-ap)); border: 0; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-bronze); }
+:root[data-ui="iron"] .is-iron .bf-slide > input::-moz-range-track { background: none; }
 :root[data-ui="iron"] .is-iron .bf-slide > input:is(:hover, :focus-visible):not(:disabled)::-webkit-slider-thumb { box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-title); }
 :root[data-ui="iron"] .is-iron .bf-slide > input:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
 :root[data-ui="iron"] .is-iron .bf-slide > input:disabled { cursor: default; opacity: .6; }

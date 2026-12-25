@@ -1,9 +1,11 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/inventory/store-row.js — THE INVENTORY'S ROW TO STORAGE (?ui=iron; the approved Storage, 2026-12-22):
-// Deposit Materials whenever the hero is in town (Tyler 2026-12-23: a faster way to deposit), and while Storage stands open beside it
-// Deposit Matching Items and Upgrade Bag too, with the upgrade's question in the row's own place.
+// Upgrade Bag wherever the hero is, a hunt too (Tyler 2026-12-25: "do i have to be in town to buy more bag space?"), with its question in the
+// row's own place; Deposit Materials whenever the hero is in town (Tyler 2026-12-23: a faster way to deposit), and Deposit Matching Items while
+// Storage stands open beside it.
 //
-// In town only (the server moves no stack during a hunt). Both deposits are ONE hr_bank_move_many into the chest that stands open (../../open-chest.js);
+// The deposits are town's only (the server moves no stack during a hunt); it sells the bag's space anywhere, and a running hunt has the room from
+// its next settle (tests/hunt-sessions-settle.mjs BAG-CAP-GROWS). Both deposits are ONE hr_bank_move_many into the chest that stands open (../../open-chest.js);
 // what does not fit there goes to the next with room, the server's rule. Upgrade Bag is ONE unlock_buy at the price shown; its question stands only
 // while that price does. Every count and price is the server's.
 // ════════════════════════════════════════════════════════════════════════
@@ -41,13 +43,13 @@ function askHtml(b) {
     + '<div class="hw-confirm-do">' + press(t('controls.cancel'), 'bag-no', false) + IK.btn(t('chests.bag_do'), { primary: true, act: 'bag-yes' }) + '</div></div>';
 }
 
-/** Shown while the hero is in town; more of it while the Storage window is open. */
+/** The deposits while the hero is in town, one more beside an open Storage; Upgrade Bag anywhere, until the bag is at its largest. */
 export function patchStoreRow(root, st, ctx) {
   const row = root.querySelector('.iv-store'), sc = st.sc, busy = !!sc.pending;
-  const on = st.loaded && !outHunting(st.cs), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage'), b = beside ? bagStep(st.cs) : null;
+  const town = st.loaded && !outHunting(st.cs), beside = town && !!ctx.wm && ctx.wm.openIds().includes('storage'), b = st.loaded ? bagStep(st.cs) : null;
   if (sc.bagAsk && !(b && b.offer === sc.bagAsk.offer && b.gold === sc.bagAsk.gold)) sc.bagAsk = null;
-  prop(row, 'hidden', !on);
-  markup(row, !on ? '' : sc.bagAsk && b ? askHtml(b) : press(t('chests.materials'), 'put-materials', busy || !materialsOf(st).length)
+  prop(row, 'hidden', !town && !b);
+  markup(row, sc.bagAsk && b ? askHtml(b) : (town ? press(t('chests.materials'), 'put-materials', busy || !materialsOf(st).length) : '')
     + (beside ? press(t('chests.matching'), 'put-matching', busy || !matchingOf(st).length) : '')
     + (b ? press(t('chests.bag_grow', { n: whole(b.n), price: gold(b.gold) }), 'bag-grow', busy || b.short) : ''));
 }

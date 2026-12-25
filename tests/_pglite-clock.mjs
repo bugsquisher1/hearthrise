@@ -33,11 +33,14 @@ export const REPLAY_US = 437;
 /** The wasm import PGlite's wall clock is read through (emscripten). A PGlite that renames it trips --verify's clock arm. */
 export const CLOCK_IMPORT = 'emscripten_date_now';
 
+/** The wasm import PostgreSQL sets its alarm through (setitimer). PGlite makes it a plain setTimeout. */
+export const ALARM_IMPORT = '_setitimer_js';
+
 /* One state a process: two copies of this module (a worktree's and the main checkout's) share the wrapper and its offset. */
 const STATE = (globalThis[Symbol.for('hearthrise.pglite-clock')] ||= { us: REPLAY_US, wrapped: 0, installed: false });
 
 /* HR_PGLITE_CLOCK_MUTANT, the planted defects for --verify's clock arm, read at each instantiate (never set otherwise):
-   'ms' truncates every reading to its whole millisecond; 'unbound' leaves the import as PGlite made it. */
+   'ms' truncates every reading to its whole millisecond; 'unbound' leaves the import as PGlite made it; 'held' leaves the alarm as PGlite made it. */
 const mutant = () => process.env.HR_PGLITE_CLOCK_MUTANT || '';
 
 /** The tag a snapshot key carries: two clocks never share a snapshot. */
@@ -57,6 +60,18 @@ export async function withReplayMicros(n, fn) {
   try { return await fn(); } finally { STATE.us = was; }
 }
 
+/* A DATABASE'S ALARM NEVER HOLDS THE PROCESS OPEN (2026-12-25). PostgreSQL sets a 10 s alarm as it starts. On a busy machine the start takes longer: the alarm
+   rings, sets itself again, and nothing ever takes it back, so a guard printed its last line and never ended (db-replay-11 ran out of time in three of six release
+   runs: company-trades, store-step). The alarm still rings while the guard works; it is only no reason to wait. A result a guard still awaits is not this
+   timer's: a statement runs to its end inside one call. */
+function quietAlarm(set) {
+  return (...a) => {
+    const timer = globalThis.setTimeout;
+    globalThis.setTimeout = (...b) => { const t = timer(...b); t?.unref?.(); return t; };
+    try { return set(...a); } finally { globalThis.setTimeout = timer; }
+  };
+}
+
 function withClock(imports) {
   const env = imports && imports.env;
   if (!env || typeof env[CLOCK_IMPORT] !== 'function' || mutant() === 'unbound') return imports;
@@ -66,7 +81,8 @@ function withClock(imports) {
     const t = read();
     return truncate ? Math.floor(t) : t + (STATE.us + 0.5) / 1000;
   };
-  const proxy = new Proxy(env, { get: (o, k) => (k === CLOCK_IMPORT ? clock : Reflect.get(o, k, o)) });
+  const alarm = typeof env[ALARM_IMPORT] === 'function' && mutant() !== 'held' ? quietAlarm(env[ALARM_IMPORT]) : env[ALARM_IMPORT];
+  const proxy = new Proxy(env, { get: (o, k) => (k === CLOCK_IMPORT ? clock : k === ALARM_IMPORT ? alarm : Reflect.get(o, k, o)) });
   STATE.wrapped++;
   return { ...imports, env: proxy };
 }

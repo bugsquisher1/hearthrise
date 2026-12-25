@@ -85,8 +85,9 @@ export function barOf(lv, row) {
 function partyRows(ctx, d, way) {
   const mate = way.mate || ctx.character, out = [], h = huntOf(mate);
   let plays = way.hunt ? leadPlays(ctx.account, mate.slot, way.hunt) : null;
-  /* until the party's hunt saves after the death (98 s played, review H147) its Risk still reads as before: the rule says what it is now. A hunt begun since keeps its own */
-  if (plays && plays.risk && (!plays.from || plays.from === plays.risk) && RISKS[plays.risk] && h && h.huntFromMs !== null && h.huntFromMs <= d.row.atMs) plays = { from: plays.risk, risk: RISKS[plays.risk].afterDeath };
+  /* until the party's hunt saves after the death (98 s played, review H147) its Risk still reads as before: the rule says what it is now. A hunt begun since keeps its own, and a Risk whose start the server
+     did not send (a member not in the hunt) is said as it stands: it was lowered a second time, "Steady → Careful" after a death on Bold (2026-12-25) */
+  if (plays && plays.risk && plays.from === plays.risk && RISKS[plays.risk] && h && h.huntFromMs !== null && h.huntFromMs <= d.row.atMs) plays = { from: plays.risk, risk: RISKS[plays.risk].afterDeath };
   const lowered = !!plays && !!plays.from && plays.from !== plays.risk;
   if (plays && plays.risk) out.push([t('early.dc_risk'), (lowered ? t('hunts.stance_' + plays.from) + ' \u2192 ' : '') + t('hunts.stance_' + plays.risk)]);
   const name = nameOf(d.cs), falls = [mate, d.cs, ctx.character].map((o) => ((huntReportOf(o) || {}).falls || []).filter((f) => f.pm === 0 && f.name === name)).find((l) => l.length) || [];

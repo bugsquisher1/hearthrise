@@ -37,6 +37,7 @@ export async function openReplay(ctx, answer, opener) {
   host.innerHTML = IK.win(bodyHtml(), { title: t('early.watch_title'), cls: 'dr-win', cells: [{ kind: 'close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('early.watch_title') } });
   const $ = (q) => host.querySelector(q);
   const world = $('.dr-world'), status = $('.world-status'), play = $('.dr-play'), slow = $('.dr-slow'), line = $('input'), left = $('.dr-left'), close = $('.ik-cell');
+  if (!doc.documentElement.hasAttribute('data-ui')) close.textContent = '×';   // the kit's cell is a picture; without the new interface its X is text
   let runtime = null, tick = 0, film = null, gone = false;
 
   function shut() {

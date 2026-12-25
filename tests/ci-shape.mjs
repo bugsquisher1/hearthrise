@@ -43,7 +43,10 @@
 //               fetch (nightly 49672520214: its 403 failed apt-get update; nothing here needs it)
 //   CI-SHAPE-12 jobs are listed by timeout-minutes (each job's full sweep x2), never rising, so GitHub,
 //               which starts queued jobs in file order, starts the long ones first; a job others
-//               `needs` stands first (lane/ci-speed, 2026-11-18)
+//               `needs` stands first (lane/ci-speed, 2026-11-18). tests/ci-first.json may name jobs that go before
+//               the rest, with the reason: a corrected release waits only for the jobs that were red. The list moves
+//               jobs, never drops one; they stand right after the needed ones, longest first among themselves, and
+//               every other job keeps the rule. Empty by default; --write puts the jobs where the list says
 //   CI-SHAPE-13 the workflow is what the guards' headers write (tools/lib/ci-register.mjs): a guard
 //               registers itself with `// ci-step: <job> | <name>` and `// ci-run: <cmd>` lines, and
 //               --write generates its step into its job's SELF-REGISTERED region. Red on a header naming
@@ -184,6 +187,32 @@ export function gateProblems(lfText, jobs) {
   return out;
 }
 
+/** tests/ci-first.json: the jobs that go before the rest, and why (CI-SHAPE-12). */
+const FIRST_PATH = join(ROOT, 'tests', 'ci-first.json');
+const NO_FIRST = Object.freeze({ why: '', jobs: [] });
+
+/** The jobs in the order CI-SHAPE-12 asks: the needed ones, the list's, the rest (each longest first), the gate last. Pure. */
+function jobOrder(jobs, first) {
+  const needed = new Set(jobs.filter((j) => j.name !== GATE_JOB).flatMap((j) => j.needs || []));
+  const rank = (j) => (j.name === GATE_JOB ? 3 : needed.has(j.name) ? 0 : first.jobs.includes(j.name) ? 1 : 2);
+  const long = (j) => (rank(j) === 1 || rank(j) === 2 ? j.timeoutMinutes || 0 : 0);
+  return [...jobs].sort((a, b) => rank(a) - rank(b) || long(b) - long(a));
+}
+
+/** smoke.yml with its jobs moved to that order, each with the comment lines right above it (LF text in and out). Pure. */
+export function placeJobs(lfText, first) {
+  const jobs = parseWorkflow(lfText), names = jobs.map((j) => j.name), ls = lfText.split('\n'), from = ls.indexOf('jobs:');
+  if (from < 0 || new Set(names).size !== names.length) return lfText;
+  const starts = names.map((n) => {
+    let at = ls.findIndex((l, i) => i > from && l === `  ${n}:`);
+    while (at > from + 1 && /^ {2}#/.test(ls[at - 1])) at--;
+    return at;
+  });
+  if (starts.some((at, i) => at < 0 || (i && at <= starts[i - 1]))) return lfText;
+  const block = new Map(names.map((n, i) => [n, ls.slice(starts[i], starts[i + 1])]));
+  return [...ls.slice(0, starts[0]), ...jobOrder(jobs, first).flatMap((j) => block.get(j.name))].join('\n');
+}
+
 const BASELINE_PATH = join(ROOT, 'tests', 'ci-shape.baseline.json');
 /** A mutant shard on a command line (` --shard=K/N`, CI-SHAPE-14). */
 const SHARD_FLAG = /\s--shard=(\d+)\/(\d+)(?=\s|$)/;
@@ -280,10 +309,11 @@ export function actionRunLines(text) {
  * @param {string} o.listText      the output of `run-ci-local --list`
  * @param {{path: string, text: string}[]} [o.actions]  the composite actions (.github/actions/*\/action.yml)
  * @param {{steps: object[], errors: object[]}} [o.headers]  the guards' ci-step headers (tools/lib/ci-register.mjs); none = CI-SHAPE-13 not judged
+ * @param {{why: string, jobs: string[]}} [o.first]  tests/ci-first.json; none = no job goes before the rest
  * @param {number} [o.maxBytes]  CI-SHAPE-15's cap (WORKFLOW_MAX_BYTES), injectable for the selftest
  * @returns {{problems: {check:string, message:string}[], jobs: any[]}}
  */
-export function analyse({ workflowText, baseline, listText, actions = [], headers = null, maxBytes = WORKFLOW_MAX_BYTES }) {
+export function analyse({ workflowText, baseline, listText, actions = [], headers = null, first = NO_FIRST, maxBytes = WORKFLOW_MAX_BYTES }) {
   const problems = [];
   const fail = (check, message) => problems.push({ check, message });
 
@@ -325,9 +355,18 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
   // sweep x2, so the file lists jobs by it, never rising; a job other jobs `needs` stands first, whatever its budget.
   /* the gate needs every job and stands last (CI-SHAPE-18): its needs make no job "needed", and it is no part of the order */
   const needed = new Set(jobs.filter((j) => j.name !== GATE_JOB).flatMap((j) => j.needs || []));
+  /* the list's jobs before all others: a reason, real jobs, each once, and none below a job that isn't on it */
+  const goes = new Set(first.jobs);
+  if (first.jobs.length && !String(first.why || '').trim()) fail('CI-SHAPE-12', 'tests/ci-first.json lists jobs that go first and gives no reason ("why")');
+  const odd = first.jobs.filter((n, i) => n === GATE_JOB || needed.has(n) || !jobs.some((j) => j.name === n) || first.jobs.indexOf(n) !== i);
+  if (odd.length) fail('CI-SHAPE-12', `tests/ci-first.json lists ${odd.join(', ')}: not a job of the workflow the list can move, or named twice`);
+  const rest = jobs.findIndex((j) => j.name !== GATE_JOB && !needed.has(j.name) && !goes.has(j.name));
+  const late = rest < 0 ? [] : jobs.slice(rest).filter((j) => goes.has(j.name)).map((j) => j.name);
+  if (late.length) fail('CI-SHAPE-12', `${late.join(', ')} go first (tests/ci-first.json) and stand below "${jobs[rest].name}", which doesn't. Run --write`);
   let prev = null;
   for (const j of jobs) {
     if (j.name === GATE_JOB || needed.has(j.name) || !Number.isFinite(j.timeoutMinutes)) continue;
+    if (prev && goes.has(prev.name) && !goes.has(j.name)) prev = null;   // the rest starts its own order
     if (prev && j.timeoutMinutes > prev.timeoutMinutes) {
       fail('CI-SHAPE-12', `job "${j.name}" (timeout-minutes ${j.timeoutMinutes}) is listed after "${prev.name}" `
         + `(${prev.timeoutMinutes}). Jobs go longest first: GitHub starts them in file order, and a long job in the last `
@@ -488,6 +527,12 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
 }
 
 // ── the runners ───────────────────────────────────────────────────────────
+async function readFirst() {
+  const f = JSON.parse(await readFile(FIRST_PATH, 'utf8'));
+  if (!Array.isArray(f.jobs)) throw Object.assign(new Error('tests/ci-first.json has no "jobs" list'), { harness: true });
+  return f;
+}
+
 async function readBaseline() {
   try { return JSON.parse(await readFile(BASELINE_PATH, 'utf8')); }
   catch { return { commands: {} }; }
@@ -519,14 +564,15 @@ function localList() {
 async function runReport({ write }) {
   let workflowText = await readFile(WORKFLOW, 'utf8');
   const headers = readHeaders(ROOT);
+  const first = await readFirst();
 
   if (write) {
     /* the guards' headers first (CI-SHAPE-13), in the file's own line ends; a header that cannot be written stops here */
     const gen = generate(workflowText, headers.steps);
     const bad = [...headers.errors.map((e) => `${e.file}:${e.line} ${e.message}`), ...gen.problems.map((p) => p.message)];
     if (bad.length) { for (const m of bad) console.error(`ci-shape --write: ${m}`); return 1; }
-    /* then the gate's needs: every other job, in file order (CI-SHAPE-18) */
-    const lf = writeGateNeeds(gen.text.split('\r\n').join('\n'));
+    /* then the jobs' order (CI-SHAPE-12) and the gate's needs: every other job, in file order (CI-SHAPE-18) */
+    const lf = writeGateNeeds(placeJobs(writeGateNeeds(gen.text.split('\r\n').join('\n')), first));
     const text = workflowText.includes('\r\n') ? lf.split('\n').join('\r\n') : lf;
     if (text !== workflowText) { await writeFile(WORKFLOW, text); workflowText = text; }
     console.log(`ci-shape: ${headers.steps.length} self-registered step(s) written from guard headers -> .github/workflows/smoke.yml`);
@@ -555,7 +601,7 @@ async function runReport({ write }) {
   const baseline = await readBaseline();
   const listText = localList();
   const actions = await readActions();
-  const { problems } = analyse({ workflowText, baseline, listText, actions, headers });
+  const { problems } = analyse({ workflowText, baseline, listText, actions, headers, first });
 
   const cmds = guardCommands(jobs);
   console.log('CI SHAPE — .github/workflows/smoke.yml\n');
@@ -596,7 +642,8 @@ async function selftest() {
 
   const headers = readHeaders(ROOT);
   if (!headers.steps.length) { console.error('SELFTEST HARNESS: no guard carries a "// ci-step:" header, so CI-SHAPE-13 has nothing to plant against'); process.exit(2); }
-  const clean = analyse({ workflowText, baseline, listText, actions, headers });
+  const first = await readFirst();
+  const clean = analyse({ workflowText, baseline, listText, actions, headers, first });
   if (clean.problems.length) {
     console.error('SELFTEST HARNESS: the UNMUTATED workflow already reports problems, so every');
     console.error('  "caught" below would be meaningless. Fix the real shape first:');
@@ -767,6 +814,21 @@ async function selftest() {
       ls[to] = '    timeout-minutes: 999';
       return { workflowText: ls.join('\n'), baseline, listText };
     }],
+    ['a job on the goes-first list left at the end of the file', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, NO_FIRST), baseline, listText, first: { why: 'planted', jobs: ['edge'] } })],
+    ['a short job moved to the top with no entry on the list', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, { why: 'planted', jobs: ['edge'] }), baseline, listText, first: NO_FIRST })],
+    ['the rest no longer longest first under a list', 'CI-SHAPE-12', () => {
+      const ls = placeJobs(workflowText, { why: 'planted', jobs: ['edge'] }).split('\n');
+      const at = ls.findLastIndex((l, i) => /^ {4}timeout-minutes:/.test(l) && i < ls.indexOf(`  ${GATE_JOB}:`));
+      ls[at] = '    timeout-minutes: 998';
+      return { workflowText: ls.join('\n'), baseline, listText, first: { why: 'planted', jobs: ['edge'] } };
+    }],
+    ['the listed jobs themselves out of order', 'CI-SHAPE-12', () => {
+      const ls = placeJobs(workflowText, { why: 'planted', jobs: ['edge', 'client-guards'] }).split('\n'), at = ls.indexOf('  edge:');
+      ls[ls.findIndex((l, i) => i > at && /^ {4}timeout-minutes:/.test(l))] = '    timeout-minutes: 999';
+      return { workflowText: ls.join('\n'), baseline, listText, first: { why: 'planted', jobs: ['edge', 'client-guards'] } };
+    }],
+    ['a goes-first list with no reason', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, { why: '', jobs: ['edge'] }), baseline, listText, first: { why: ' ', jobs: ['edge'] } })],
+    ['a goes-first list naming a job the workflow lacks', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, NO_FIRST), baseline, listText, first: { why: 'planted', jobs: ['no-such-job'] } })],
     ['an upload above the guards whose files it saves (nothing is saved)', 'CI-SHAPE-19', () => {
       const ls = [...lines];
       const up = ls.findIndex((l, i) => /^ {8}uses: actions\/upload-artifact@/.test(l) && ls.slice(0, i).findLastIndex((x) => /END SELF-REGISTERED/.test(x)) > ls.slice(0, i).findLastIndex((x) => /^ {2}[\w-]+:$/.test(x)));
@@ -866,6 +928,11 @@ async function selftest() {
   }
 
   const controls = [
+    ['NEGATIVE CONTROL: two short jobs on the list and at the top, the rest longest first', () => {
+      const f = { why: 'planted', jobs: ['edge', 'client-guards'] };
+      return { workflowText: placeJobs(workflowText, f), baseline, listText, first: f };
+    }],
+    ['NEGATIVE CONTROL: the list emptied and the jobs put back', () => ({ workflowText: placeJobs(workflowText, NO_FIRST), baseline, listText, first: NO_FIRST })],
     ['NEGATIVE CONTROL: a comment added inside a job', () => ({
       workflowText: insertInJob('edge', ['      # a harmless note']), baseline, listText,
     })],
@@ -892,7 +959,7 @@ async function selftest() {
   let bad = 0;
   for (const [label, check, mutate] of arms) {
     let got;
-    try { got = analyse({ actions, ...mutate() }); } catch (e) {
+    try { got = analyse({ actions, first, ...mutate() }); } catch (e) {
       console.error(`  HARNESS  ${label} — ${e.message}`);
       process.exit(2);
     }
@@ -910,7 +977,7 @@ async function selftest() {
     }
   }
   for (const [label, mutate] of controls) {
-    const got = analyse({ actions, ...mutate() });
+    const got = analyse({ actions, first, ...mutate() });
     if (got.problems.length) {
       bad++;
       console.log(`  FALSE +  ${label} — reported `
@@ -918,6 +985,14 @@ async function selftest() {
     } else {
       console.log(`  silent   ${label}`);
     }
+  }
+
+  /* the list only moves jobs: the same jobs, each line kept, and an emptied list gives the old order back */
+  {
+    const sorted = (t) => t.split('\n').sort().join('\n'), plain = placeJobs(workflowText, NO_FIRST), moved = placeJobs(plain, { why: 'planted', jobs: ['edge'] });
+    const ok = moved !== plain && sorted(moved) === sorted(plain) && placeJobs(moved, NO_FIRST) === plain && parseWorkflow(moved).length === jobs.length;
+    console.log(`  ${ok ? 'ok      ' : 'FAILED  '} a list moves its jobs whole, and emptied puts every job back`);
+    if (!ok) bad++;
   }
 
   /* --write repairs what a merge does to the gate: a job two lanes appended lands below it, and its needs miss that job */

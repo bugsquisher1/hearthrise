@@ -146,7 +146,8 @@ Then the database's compute size, if its own alarm says so ("Capacity: ..." in t
 
 | What fails | Who says so | How soon |
 |---|---|---|
-| Hunts stall, a job keeps failing, a limit fills | The database's own watch, to Discord | 3 to 35 minutes, by kind |
+| Hunts stall, a job of every 5 minutes or less keeps failing, a limit fills | The database's own watch, to Discord | 3 to 35 minutes, by kind |
+| An hourly or daily job fails or stops (`2841-slow-job-alarm.sql`) | The same watch, at minute 52 of each hour | an hour after a daily job's failure or an hourly job's third; 4 to 5 hours after an hourly job stops, about 50 after a daily one |
 | The whole server or the site is down | An outside uptime monitor, once one is set up | 5 to 15 minutes |
 | The same, as a backstop | `keep-supabase-warm`, hourly, to Discord | an hour, and GitHub can start it hours late |
 | A player's page crashes | Sentry | at once, by email if its alert is on |

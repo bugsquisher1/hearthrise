@@ -2,13 +2,10 @@
 // src/data/abilities.js — THE ACTION BAR'S ABILITIES (HUNT_SCREEN_SPEC §1.2;
 // architecture contracts §1.1; parity AB-01..AB-17)
 //
-// A discipline is the WEAPON's, never a vocation (Tyler 2026-10-16): the
-// worn set's ROLE KEY names it (src/data/hunt-roles.js ROLE_KEYS): sword and
-// shield = the tank's Melee, a sword alone and the club each their own Melee
-// damage, dual axes the bleed, bow/crossbow = Ranger, wand = Mage
-// (destruction), staff = Healer (restoration). DISCIPLINES below is the one
-// list. Hunts are idle: the bar is configuration, the first usable ability in
-// bar order fires (AB-10, AB-17).
+// A discipline is the WEAPON's, never a vocation (Tyler 2026-10-16): the worn set's ROLE KEY names it (src/data/hunt-roles.js ROLE_KEYS):
+// sword and shield = the tank's Melee, a sword alone and the club each their own Melee damage, dual axes the bleed, bow/crossbow = Ranger,
+// wand = Mage (destruction), staff = Healer (restoration). DISCIPLINES below is the one list. Hunts are idle: the bar is configuration, the
+// first usable ability in bar order fires (AB-10, AB-17).
 //
 // THE ROW. { id, n, disciplines[], lane, cdMs, mana, magicXpMult (permille of
 // the mana spent, x1000), rune | null, ammo (shots of the hero's loaded ammo),
@@ -26,15 +23,10 @@
 //       shieldPm  a shell: permille of the blow, whole
 //       healHpPm  a heal as permille of the caster's OWN max HP (the self-heals, Tyler 32-4's exception for Mend, kept by the moves that
 //                 took over from it: as a share of the blow the hardest hitter would be the best self-healer)
-//     times the version's step (versions, runes.js RUNE_TIERS stepPm) and the store's share when a store rune pays. Each share was
-//     fitted so the cast lands today's Level 60 worth (tools/balance-sim/staged/spell-audit.mjs), the rows with no versions on
-//     21-combat B5's openings (Power Strike and Precision Shot 1.2 average swings), Sweeping Blow and Raking Shot on their built shares.
-//   base: THE FIRST HOURS, the beginner's floor (Tyler 2026-11-21, call 32-8: "the Level 10 one-shot goes, heals and first strikes are
-//     not cut in half", the first ten Levels not slower): the row's old version-I numbers, a hit's [lo, hi] or a heal's or shell's
-//     whole number, under which its share never lands. A Level 1 hero's blow is 3 or 4, so a share alone cut every first-hour cast in
-//     half or more (MEASURED, lane/c-spell-rule: the start-kit tank reached Level 10 at 7.2 h against the ruled 6, every first ground's
-//     kills 21-36% slower). The floor never grows and the version's step multiplies it as it does the share, so past about Level 15
-//     (a blow of 19 for Power Strike) every cast is its share alone and nothing decays (castAmount, hitRange).
+//     times the version's step (versions, runes.js RUNE_TIERS stepPm) and the store's share when a store rune pays.
+//   base: THE FIRST HOURS, the beginner's floor (Tyler 2026-11-21, call 32-8: "heals and first strikes are not cut in half"): a hit's
+//     [lo, hi] or a heal's or shell's whole number, under which its share never lands (a Level 1 hero's blow is 3 or 4). It never grows and the
+//     version's step multiplies it as it does the share, so past about Level 15 every cast is its share alone (castAmount, hitRange).
 //   target: taunt | mark | enemy | area | line | ring | self | ally | party
 //     area   the 3x3 round its best aim (`side`: 2 makes it 5x5); line: `len` tiles from the hero through its best aim;
 //     ring   every monster within `r` (default 1) of the hero, up to `maxHits` (AREA_TARGETS, areaSpec:
@@ -48,17 +40,14 @@
 //     radius, never both; a party shield never lowers a bigger shell already standing.
 //   aloneHitPm: THE ALONE RULE (23-spell-audit.md section 4): permille its hits land while no other living hero shares
 //     the caster's world (src/core/hunt/abilities.js aloneIn, read each cast). It never gates the slot.
-//   party: true = cast only while another living hero shares the caster's world (the tank's rune spells, Tyler 2026-11-19:
-//     "Tank spells should be party only I think"); the bar and Configure action say "Party only".
-//     Or a LIST of hunt roles (hunt-roles.js HUNT_ROLES): party only for a caster playing one of them, any
-//     other caster's at any time (Brand and Reave: ['tank'], the designer 2026-11-20, whole-game audit §6:
-//     "with a shield worn they are party only, the same rule as Frost Slam and Shelter"; a sword alone casts
-//     them alone). partyOnly() below is the one reading, the engine's and the bar's.
-//   replaces: the rows a cast of it STANDS IN FOR (the whole-game audit's change 3: a new ability is a sidegrade
-//     to a slot, never an addition to the bar). It fires only while one of their cooldowns is up, and its cast
-//     starts the first of them that is up, as that row's own cast would (its own cdMs too), so a bar holding it
-//     casts no more of them than a bar without it: a cast REPLACES one. Each is a row of its own lane that every
-//     discipline it names holds, and replaces nothing itself (src/core/hunt/abilities.js clockOf).
+//   party: true = cast only while another living hero shares the caster's world (the tank's rune spells, Tyler 2026-11-19); the bar and
+//     Configure action say "Party only". Or a LIST of hunt roles (hunt-roles.js HUNT_ROLES): party only for a caster playing one of them, any
+//     other caster's at any time (Brand and Reave: ['tank'], so a sword alone casts them alone). partyOnly() below is the one reading, the
+//     engine's and the bar's.
+//   replaces: the rows a cast of it STANDS IN FOR (a new ability is a sidegrade to a slot, never an addition to the bar). It fires only while
+//     one of their cooldowns is up, and its cast starts the first of them that is up, as that row's own cast would (its own cdMs too): a cast
+//     REPLACES one. Each is a row of its own lane that every discipline it names holds, and replaces nothing itself (src/core/hunt/abilities.js
+//     clockOf).
 //   skill: THE ROW'S OWN SKILL, when it is not its discipline's (itemization plan §7: the fist line's strikes level on
 //     Magic while its blows read Melee). Its unlock, rune versions and numbers read that skill (abilitySkill), and its
 //     hits train it: a weapon skill by damage, Magic by none (Magic is paid per mana spent, magicXpMult; ownHitSkill,
@@ -101,9 +90,9 @@
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
 //     opens: pm more of everything the hero lands on this row's target, until the row lands on another first (Lunge; damage.js openPmOn)
 //   selfStatus: a status a `self` row lays on its caster (Stand Fast); patch: a ground status a shape leaves on its middle (Firepot)
-//   pair: THE EARLY ROW THIS LATE ONE STANDS IN A PAIR WITH (owner 2026-12-23: "give all classes more spells and some of them are the same
-//     "type" so they can only choose one at a time"): both of its weapon type and its `type`. A bar plays ONE of a pair, the first that stands
-//     on it (src/core/hunt/conditions.js placeBar, the server's rule), and picking one in Configure Action takes the other's slot. pairOf below. (A later row needs no `base`: no hero that has it is in its first hours)
+//   pair: THE EARLY ROW THIS LATE ONE STANDS IN A PAIR WITH (owner 2026-12-23): both of its weapon type and its `type`. A bar plays ONE of a
+//     pair, the first that stands on it (src/core/hunt/conditions.js placeBar, the server's rule), and picking one in Configure Action takes the
+//     other's slot. pairOf below. (A later row needs no `base`: no hero that has it is in its first hours)
 //   again: true = once the monster it struck falls, by any hand, it is ready again (Press On). selfStacks: how many stacks its selfStatus lands with (Measured Guard).
 //   costHpPm: permille of the caster's max Health a cast costs, taken as it fires and never while the caster holds under twice it (Red Wager)
 //   sheds: true = the cast turns every monster on the caster that no Challenge holds onto the rest of the party (Slip Away; targeting.js shedFrom)
@@ -119,12 +108,8 @@
 //     `versions` casts every version at its own mana and share. `whenBelowPct`, `minHurt` and ABILITY_RULES.areaMin are the
 //     conditions a NEW slot of the ability starts with (conditions.js suggestedConditions):
 //     shown on the slot, never applied behind it.
-// `active: false` holds a row whose rune is not a carried supply yet: no
-// ability may name an item a hunt bag cannot hold (spec §1.2). None is held
-// since the rune families landed (Rend on Rupture, Frost Lance on Ice, 2026-10-23).
-//
-// Numbers: the spell rule's shares (above, lane/c-spell-rule 2026-11-21); names and every number are the
-// Game Designer's to retune here. Integer ms and permille only.
+// `active: false` holds a row back (none today): no ability may name an item a hunt bag cannot hold (spec §1.2).
+// Names and every number are the Game Designer's to retune here. Integer ms and permille only.
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════

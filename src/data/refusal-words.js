@@ -494,6 +494,11 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The factions (2027-04-22-faction-standing.sql, 2027-04-23-faction-section.sql). The ones with the server's numbers are
      src/shell/faction-words.js's. feature_off is every switched-off feature's line (the training items' too), written once. */
   feature_off: 'Not open yet',
+  /* The Hearth Mold and the forging (2672-hearth-molds.sql), and a boss's piece on an imbuement of another Tier (2755-imbue-nine.sql) */
+  wrong_part: 'A Part Did Not Fit',
+  mold_empty: 'The mold is empty.',
+  mold_not_full: 'Mold Not Full',
+  piece_far: 'This item adds hours to imbuements of another Tier',
   /* The Talents' switch (1946-talent-roads.sql hr_talent_config); their other codes are further down */
   talents_closed: 'Not open yet',
   /* The Trait pieces (1072-piece-verbs.sql: hr_piece_wear, hr_piece_sell, hr_apply's piece op; 1267-piece-give.sql: a give to a friend). quote_changed is the sale's own line. */

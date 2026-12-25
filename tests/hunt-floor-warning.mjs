@@ -353,24 +353,25 @@ async function run(base) {
     const hero = (held, hunt = null) => ({ read: (k) => ({ level: { xp: 9e5, level: 21, into: 0, need: 9e9 }, gold_estimate: est, danger: held && { risk: null, held, deepest: {}, playing: null },
       hunt: hunt && { session_id: 's1', hunt_id: hunt, ended: true, session: { end_reason: 'left' } } })[k] });
     const a = HL.adviceOf(hero({ [first.hunt]: 40 })), seen = HL.adviceOf(hero({ [first.hunt]: 40 }, a.fresh && a.fresh.hunt));
-    ok('G11', !!a.fresh && a.row.hunt === first.hunt && HL.advisedHunt(hero({ [first.hunt]: 40 })) === a.fresh.hunt, 'the hero is advised ' + JSON.stringify([a.row.hunt, a.fresh && a.fresh.hunt]));
-    ok('G11', !seen.fresh || seen.fresh.hunt !== a.fresh.hunt, 'the ground its latest hunt was on still reads as never hunted');
+    ok('G11', !!a.fresh && a.row.hunt === first.hunt && HL.advisedHunt(hero({ [first.hunt]: 40 })) === a.fresh?.hunt, 'the hero is advised ' + JSON.stringify([a.row.hunt, a.fresh?.hunt]));
+    ok('G11', !seen.fresh || seen.fresh.hunt !== a.fresh?.hunt, 'the ground its latest hunt was on still reads as never hunted');
     ok('G11', HL.adviceOf(hero(null)).fresh === null && HL.advisedHunt(hero(null)) === first.hunt, 'with no danger section a new ground is named');
     const at = (endReason) => HL.openingPick(a, rows, { huntId: first.hunt, endReason }, null, 21).hunt;
-    ok('G11', at('left') === a.fresh.hunt && at(null) === first.hunt, 'Hunts opens on ' + at('left') + ' after a hunt, ' + at(null) + ' in one');
+    ok('G11', at('left') === a.fresh?.hunt && at(null) === first.hunt, 'Hunts opens on ' + at('left') + ' after a hunt, ' + at(null) + ' in one');
     /* a death on the ground picked by hand gives the pick back to the recommendation, once: the same ground picked again stays (played 2026-12-24) */
     const sc = { pick: 'gallowgate' }, died = { ended: true, endReason: 'died', sessionId: 's9', huntId: 'gallowgate' };
     const fell = [HL.diedOnPick(sc, { ...died, endReason: 'stamina' }), HL.diedOnPick(sc, died), HL.diedOnPick(sc, died), HL.diedOnPick({ pick: first.hunt }, died)];
     ok('G11', at('died') === first.hunt && fell.join() === 'false,true,false,false' && read('src/shell/windows/hunts.js').includes('if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;'), 'after a death Hunts opens on ' + at('died') + ', the pick given back ' + fell);
-    ok('G11', HL.adviceTag(a.fresh, a, null) === 'Not Yet Hunted' && HL.adviceTag(a.row, a, null) === 'Recommended', 'the tags read ' + [HL.adviceTag(a.fresh, a, null), HL.adviceTag(a.row, a, null)]);
+    const tag = (r) => r && HL.adviceTag(r, a, null);   // a planted fault that names no new ground is red by its rule, never a crash
+    ok('G11', tag(a.fresh) === 'Not Yet Hunted' && tag(a.row) === 'Recommended', 'the tags read ' + [tag(a.fresh), tag(a.row)]);
     ok('G11', JSON.stringify(HL.nextGroundFrom(first.hunt, a, rows)) === JSON.stringify(HL.nextGroundFrom(first.hunt, { ...a, fresh: null }, rows)), 'the road\'s next ground moved, which the server\'s Keep going walks');
     /* the end card's Next Hunting Ground names it, never off an outgrown ground (Keep going walks the road), and a hero with no hunt draws its card */
     const BT = await import(pathToFileURL(join(base, 'src/shell/back-in-town.js')).href);
     const card = (h, end) => { const cs = hero({ [first.hunt]: 40 }, h), was = cs.read; cs.slot = 0; cs.read = (k) => (k === 'hunt' && h ? { ...was(k), session: { end_reason: end } } : was(k));
       const g = BT.townStepsOf(cs).steps.find((s) => s.id === 'ground'); return g ? g.place.hunt : null; };
-    ok('G11', card(first.hunt, 'left') === a.fresh.hunt && card(first.hunt, 'outgrown') === null && card(null) === null, 'the end card points at ' + JSON.stringify([card(first.hunt, 'left'), card(first.hunt, 'outgrown'), card(null)]));
+    ok('G11', card(first.hunt, 'left') === a.fresh?.hunt && card(first.hunt, 'outgrown') === null && card(null) === null, 'the end card points at ' + JSON.stringify([card(first.hunt, 'left'), card(first.hunt, 'outgrown'), card(null)]));
     const IR = await import(pathToFileURL(join(base, 'src/shell/windows/hunts-iron.js')).href), lines = IR.ledgerLines(rows, 21, a), marks = lines.filter((l) => !l.head);
-    ok('G11', marks.filter((l) => l.rec).map((l) => l.hunt).sort().join() === [a.fresh.hunt, a.row.hunt].sort().join() && marks.map((l) => l.hunt).join() === rows.map((r) => r.hunt).join(), 'the list, in Level order, marks ' + JSON.stringify(lines.map((l) => [l.hunt, l.rec])));
+    ok('G11', marks.filter((l) => l.rec).map((l) => l.hunt).sort().join() === [a.fresh?.hunt, a.row.hunt].sort().join() && marks.map((l) => l.hunt).join() === rows.map((r) => r.hunt).join(), 'the list, in Level order, marks ' + JSON.stringify(lines.map((l) => [l.hunt, l.rec])));
   }
   /* the party's Levels: each seat's, this hero's own at the server's Level (hunt-list.js adviceLevels, which the summary's Next ground reads too) */
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,

@@ -452,10 +452,11 @@ async function blessArm(db, M) {
 
 /* ── CO-LOOT ───────────────────────────────────────────────────────────── */
 /* CO-ROOM: neither a finished Tally owing two new kinds nor the hero's own food in Storage keeps it home (2341-carry-on-tally-room.sql). Each case: `free`
-   spaces in the bag, the food in the bag or only in Storage, a Tally owed or not, Storage full or not, the ground pointing at another Setup or not;
+   spaces in the bag, the food in the bag or only in Storage, a Tally owed or not, Storage full or not, the ground pointing at another Setup or not
+   (since 2580-hunt-loot-to-storage.sql a full bag keeps a hero home only with Storage full too, so the food's rule shows there);
    `stored` is how many of the pay's kinds go to Storage. Played as the press alone, the browser closed. */
 const ROOM = [{ free: 1, tally: true, stored: 2 }, { free: 2, tally: true, stored: 1 }, { free: 3, tally: true, stored: 0 }, { free: 1, tally: true, full: true, waits: true },
-  { free: 3, tally: true, food: 'storage', stored: 1 }, { free: 2, tally: true, food: 'storage', stored: 2 }, { free: 1, food: 'storage' }, { free: 4, tally: true, setup: true, stored: 2 }];
+  { free: 3, tally: true, food: 'storage', stored: 1 }, { free: 2, tally: true, food: 'storage', stored: 2 }, { free: 1, food: 'storage' }, { free: 1, food: 'storage', full: true }, { free: 4, tally: true, setup: true, stored: 2 }];
 async function roomArm(db, M) {
   const bad = [];
   for (const c of ROOM) {
@@ -486,7 +487,8 @@ async function roomArm(db, M) {
         await db.query('update public.hero_tally_tasks set kills = 1, done_at = now() where user_id = $1', [A]);
         if (c.full) await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.item_id <> (public.hr_tally_held_pick($1, 0, $3)->>'item')
           and i.item_id <> $4 order by i.item_id limit public.hr_storage_room_cap($1)`, [A, FOOD, t.task_id, t.cache_item]);
-      }
+      } else if (c.full) await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 order by i.item_id
+        limit public.hr_storage_room_cap($1)`, [A, FOOD]);
       const store0 = Number(await one(db, 'select count(*)::text from public.account_bank where user_id = $1 and item_id <> $2', [A, FOOD]));
       await db.query(`update public.player_state set bank_cap = $2 + (select count(*) from public.player_inventory where user_id = $1 and slot = 0) where user_id = $1 and slot = 0`, [A, c.free]);
       const p = await plan(db, A);
@@ -892,15 +894,27 @@ const NEEDS_FIRST = Object.freeze({ '2341-carry-on-tally-room.sql': '2340-tally-
    inside the rolled-back transaction, as those files' retries met the bodies before it; 2730, laid last, puts them back. Answers hr_hunt_enter_for as 2730 met it (1687's), which no replayed
    file writes after 1203's goes back for 1127. */
 const SPLICED = '2730-training-in-town.sql';
+/* The bodies 2730 leaves that 2755-imbue-nine.sql writes again whole, 2730's lines in them. Neither is watched here. */
+const WRITTEN_AGAIN = Object.freeze(['public.hr_imbue_apply(integer,text,text,bigint,uuid)', 'public.hr_flame_temper_settle()']);
 async function unsplice(db, f) {
   const rows = Array.from(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').matchAll(/\('(public\.[^']+)',\s+\$o\$([\s\S]*?)\$o\$,\s+\$n\$([\s\S]*?)\$n\$\)/g));
   if (!rows.length) throw new Error('CO-APPLY HARNESS: ' + f + ' holds no spliced lines');
+  /* a body a later file wrote again (WRITTEN_AGAIN) is no longer the one `f` leaves, by f's own pin: it stays, and f is laid without it */
+  const laid = layOf(f), pins = Array.from(laid.matchAll(/^ *\('(public\.[^']+)', '[0-9a-f]{32}', '([0-9a-f]{32})'\),?\n/gm)), kept = new Set();
+  let again = laid;
+  for (const [row, sig, post] of pins) {
+    const [{ m }] = (await db.query("select md5(replace(prosrc, chr(13), '')) as m from pg_proc where oid = $1::regprocedure", [sig])).rows;
+    if (m !== post) { kept.add(sig); again = again.replace(row, () => ''); }
+  }
+  const other = [...kept].filter((sig) => !WRITTEN_AGAIN.includes(sig));
+  if (pins.length < new Set(rows.map((r) => r[1])).size - 1 || other.length) throw new Error('CO-APPLY HARNESS: ' + f + ' leaves ' + pins.length + ' pinned bodies of ' + rows.length + '; written again since: ' + other.join(', '));
   for (const [, sig, was, now] of rows) {
+    if (kept.has(sig)) continue;
     const [{ d }] = (await db.query('select pg_get_functiondef($1::regprocedure) as d', [sig])).rows;
     if (d.split(now).length !== 2) throw new Error('CO-APPLY HARNESS: ' + sig + ' does not hold ' + f + "'s lines once");
     await db.exec(d.replace(now, () => was));
   }
-  return (await db.query("select pg_get_functiondef('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure) as d")).rows[0].d;
+  return { again, enter: (await db.query("select pg_get_functiondef('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure) as d")).rows[0].d };
 }
 const ROOM_LAST = '2580-hunt-loot-to-storage.sql';
 export async function applyReplay(owners = APPLY_OWNERS) {
@@ -926,18 +940,23 @@ async function applyArm(db) {
        1203's own body goes back first, inside the rolled-back transaction, as 1127's retry met it before 1654 */
     /* ...and 1912-party-told-before-bold.sql's two presses, which take one argument more, go, as 1051's and 1107's retries met them before 1912 (hr_hunt_restart is
        1107's own); 1912, laid last, makes both again */
-    try { const enter = await unsplice(db, SPLICED); await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
+    try { const { again, enter } = await unsplice(db, SPLICED); await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
       await db.exec(bodyOf('1107-start-packs-the-bag.sql', 'hr_hunt_restart'));
       await db.exec("grant execute on function public.hr_hunt_restart(integer,uuid,uuid) to authenticated; update public.hr_client_rpc_baseline set identity_args = 'p_slot integer, p_session uuid, p_idem uuid' where proname = 'hr_hunt_restart'");
       await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for'));
       /* 2580-hunt-loot-to-storage.sql spliced the door's room check after 2341, which pins it: its edits come off first and it is laid again last */
       let door = (await db.query("select replace(pg_get_functiondef('public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)'::regprocedure), chr(13), '') d")).rows[0].d;
-      const part = readFileSync(join(ROOT, 'supabase', 'migrations', ROOM_LAST), 'utf8').replace(/\r\n/g, '\n').split("v_sig constant text := 'public.hr_hunt_enter_check(")[1].split('end loop;')[0];
-      for (const [, was, now] of part.matchAll(/\$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$/g)) door = door.replace(now, () => was);
+      /* (that one block of 2580 alone: 2672, 2700 and 2785 edit hr_hunt_instance_read after it, so the whole file refuses a third time, as it should) */
+      const part = readFileSync(join(ROOT, 'supabase', 'migrations', ROOM_LAST), 'utf8').replace(/\r\n/g, '\n').split(/^(?=do \$mig\$$)/m)
+        .find((x) => x.includes("v_sig constant text := 'public.hr_hunt_enter_check("));
+      if (!part) throw new Error('CO-APPLY HARNESS: ' + ROOM_LAST + ' no longer splices hr_hunt_enter_check');
+      const door2580 = part.slice(0, part.indexOf('end $mig$;') + 'end $mig$;'.length);
+      for (const [, was, now] of door2580.matchAll(/\$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$/g)) door = door.replace(now, () => was);
       await db.exec(door);
       /* ...and 2730 after it, on hr_hunt_enter_for as it met it */
-      for (const f of files.filter((x) => x !== SPLICED).concat(ROOM_LAST)) await db.exec(layOf(f));
-      await db.exec(enter); await db.exec(layOf(SPLICED)); }
+      for (const f of files.filter((x) => x !== SPLICED && x !== ROOM_LAST)) await db.exec(layOf(f));
+      await db.exec(door2580);
+      await db.exec(enter); await db.exec(again); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];
@@ -1135,6 +1154,14 @@ async function setupArm(db, M) {
     if (!v || v.went !== 1 || !open[0] || open[0].preset !== 1 || inUse !== 1) bad.push('CO-SETUP the press answered ' + JSON.stringify(v && v.heroes) + ', session Setup ' + (open[0] || {}).preset + ', in use ' + inUse);
     r = await as(db, A, 'select public.hr_ground_setup_set(0, $1, 4, $2::uuid)', [CELLAR, idem()]);
     if (!r || r.error !== 'unknown_preset') bad.push('CO-SETUP a pointer to no Setup answered ' + JSON.stringify(r));
+    /* THE HERO GOES AS IT STANDS (Tyler 2026-12-25: every Start put the last hunt's hammer back over a scythe): the ground still names Setup 1 and the
+       player has gone back to 0 since, so the page's press goes on 0 */
+    await homeAll(db, A);
+    r = await as(db, A, 'select public.hr_hunt_preset_apply(0, 0, $1::uuid)', [idem()]);
+    if (!r || r.ok !== true) return bad.concat('CO-SETUP HARNESS: Setup 0 again answered ' + JSON.stringify(r));
+    const I = await imp('src/session/carry-on-intents.js'), { list, account } = await clientOf(db, A, [0]), read = await I.carryOnPlan(account, list[0], null);
+    const mine = await I.carryOn(account, list[0], read.ok ? read.plan.gold : 0, null, [], null, read.plan), now = await openOf(db, A), use = Number(await one(db, 'select public.hr_hunt_active_set($1::uuid, 0)', [A]));
+    if (!mine.ok || !now[0] || now[0].preset !== 0 || use !== 0) bad.push('CO-SETUP the page\'s press took off what the hero wore: ' + (mine.error || 'ok') + ', session Setup ' + (now[0] || {}).preset + ', in use ' + use);
     /* a ground with no pointer goes on the first Setup */
     await homeAll(db, A);
     await db.query('delete from public.hunt_density where user_id = $1 and hunt_id = $2', [A, THICKET]);
@@ -1462,7 +1489,6 @@ async function controlsArm(db, M) {
     const bad = [];
     const C = await imp('src/session/company-intents.js');
     const CS = await imp('src/session/company-sections.js');
-    const P = await imp('src/shell/windows/company-pane.js');
     await heroes(db, M, A, 2);
     let r = await as(db, A, `select public.hr_hunt_preset_save(0, 1, 'Cellar kit', $1::uuid)`, [idem()]);
     if (!r || r.ok !== true) return ['CO-CONTROLS HARNESS: the Setup answered ' + JSON.stringify(r)];
@@ -1497,7 +1523,7 @@ async function controlsArm(db, M) {
     /* THE GROUND'S SETUP: Go as starts on it; a Setup the hero never saved is refused and nothing moves */
     l0 = loads();
     r = await C.setGroundSetup(account, list[0], CELLAR, 1);
-    if (!r.ok || CS.groundSetupOf(list[0], CELLAR) !== 1 || P.goAsOf(list[0], CELLAR) !== 1 || loads() !== l0) bad.push('CO-CONTROLS the ground\'s Setup: ' + JSON.stringify([r, CS.groundSetupOf(list[0], CELLAR)]));
+    if (!r.ok || CS.groundSetupOf(list[0], CELLAR) !== 1 || loads() !== l0) bad.push('CO-CONTROLS the ground\'s Setup: ' + JSON.stringify([r, CS.groundSetupOf(list[0], CELLAR)]));
     r = await C.setGroundSetup(account, list[0], CELLAR, 4);
     if (r.ok || r.error !== 'unknown_preset' || CS.groundSetupOf(list[0], CELLAR) !== 1) bad.push('CO-CONTROLS a pointer to no Setup answered ' + JSON.stringify(r));
     /* THE LEADER: hero 0 a blade alone, hero 1 the shield; pinned, unpinned; a forged slot never goes out */
@@ -2375,7 +2401,7 @@ const MUTANTS = [
     find: "(1 + (select count(*) from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) l", replace: "(1 + (select 0 * count(*) from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) l" },
   { name: 'the pay leaves no space for the gear a Setup takes off', arm: 'room', want: /^CO-ROOM with 4 free, a Tally owed, another Setup/, fn: FN.press,
     find: "then '100000'\n", replace: "then '1'\n" },
-  { name: "the hero's own food keeps it home", arm: 'room', want: /^CO-ROOM with 1 free, its food in Storage the press/, fn: FN.press,
+  { name: "the hero's own food keeps it home", arm: 'room', want: /^CO-ROOM with 1 free, its food in Storage, Storage full the press/, fn: FN.press,
     find: "jsonb_build_object(v_uid::text || ':' || v_slot::text, v_drew)", replace: "jsonb_build_object(v_uid::text || ':' || v_slot::text, '[]'::jsonb)" },
   { name: 'a refused hero stops the press for all', arm: 'refuse', want: /^(CO-REFUSE at the door|THREW)/, fn: FN.press,
     find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", replace: "    exception when sqlstate 'HRC79' or sqlstate 'HRJ01' then" },
@@ -2448,7 +2474,9 @@ const MUTANTS = [
     fn: 'public.hr_hero_ground_of(uuid,integer)',
     find: '        and not exists (select 1 from public.hr_training_grounds g where g.hunt_id = h.hunt_id)', replace: '        and true' },
   /* CO-APPLY: the replay a hand-kept list again (main 7489b59756's red: 1051 laid back, 1152 not) */
-  { name: 'the replay stops at the named owners (a later restater not laid again)', arm: 'apply', want: /^CO-APPLY the second apply moved a body.*hr_hero_ground_of/,
+  { name: 'the replay stops at the named owners (a later restater not laid again)', arm: 'apply',
+    /* (a later splicer that finds the older body under it refuses, before any body is compared: 2730-training-in-town.sql) */
+    want: /^CO-APPLY the second apply (moved a body.*hr_hero_ground_of|RAISED: .* is not the body this file edits)/,
     src: ['tests/carry-on.mjs', '\n  return [...owners, ...later.flatMap((f) => (Object.hasOwn(NEEDS_FIRST, f) ? [NEEDS_FIRST[f], f] : [f]))];\n}', '\n  void later; return [...owners];\n}'] },
   { name: 'the end card sends no slots (the whole account)', arm: 'viewed', want: /^CO-VIEWED the press sent/, src: ['src/shell/carry-on.js',
     'await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan), plan)', 'await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, null, jobs, wearFor(ctx, plan), plan)'] },
@@ -2500,16 +2528,18 @@ const MUTANTS = [
   { name: 'the plan\'s ground is never read', arm: 'one', want: /^CO-ONE/, fn: FN.plan,
     find: '    v_hunt := case when v_planned then v_st.plan_hunt else v_s.hunt_id end;', replace: '    v_hunt := v_s.hunt_id;' },
   { name: 'the door refuses a hunting hero again', arm: 'door', want: /^CO-DOOR the door/, fn: 'public.hr_party_seat_own(uuid,integer,integer)',
-    find: '  if v_them.id is not null or (v_pid is null and v_self.id is not null) then',
+    find: '  if public.hr_hunt_away(v_them.hunt_id) or (v_pid is null and public.hr_hunt_away(v_self.hunt_id)) then',
     replace: "  if v_them.id is not null then return jsonb_build_object('ok', false, 'error', 'member_hunting'); end if;\n  if false then" },
   { name: 'the planned seat is never taken', arm: 'door', want: /^CO-DOOR the next press/, fn: 'public.hr_company_seat_pending(uuid,integer)',
     find: '  perform public.hr_party_seat_into(v_target, p_uid, p_slot);', replace: "  return 'waits';" },
   { name: 'the ground\'s Setup is not read', arm: 'setup', want: /^CO-SETUP the (plan|press)/, fn: FN.plan,
     find: '    v_preset := coalesce(public.hr_ground_setup_of(p_uid, v_st.slot, v_hunt), 0);', replace: '    v_preset := 0;' },
+  { name: 'Hunt Again puts the last hunt\'s loadout back on', arm: 'setup', want: /^CO-SETUP the page's press took off/, src: ['src/session/carry-on-intents.js',
+    '  await goAsWorn(account, shown);\n', ''] },
   { name: 'the Start hands over what a saved loadout wears', arm: 'dress', want: /^CO-DRESS a partner's loadout/, src: ['src/core/upgrade-pick.js',
     "(left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);", '(left.get(slot).get(id) || 0);'] },
   { name: 'the server puts nothing on', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, fn: FN.wear,
-    find: "    if v_kind = 'idle' and v_s.id is null then v_free := v_free || v_slot; end if;", replace: '    null;' },
+    find: "    if (v_kind = 'idle' and v_s.id is null) or (v_s.id is not null and not public.hr_hunt_away(v_s.hunt_id)) then v_free := v_free || v_slot; end if;", replace: '    null;' },
   { name: 'the press dresses with the line off', arm: 'dress', want: /^CO-DRESS with the line off/, src: ['src/shell/carry-on.js',
     "const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot) : null);",
     "const wearFor = (ctx, plan) => plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot);"] },

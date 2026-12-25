@@ -675,14 +675,14 @@ function effect(inst, u, row, t, sc, v) {
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
-      /* (a shape that lands only its status strikes nothing: Hush) */
       for (const m of reached) {
         if (landsBlow(row)) strike(m);
         afflict(m);
       }
       for (const m of reached) answer(m);
-      /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast */
-      const wide = reached.length && !(row.fx && row.fx.pick === 'target') ? actOf(u, 'wide') : null;
+      /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast
+         (a shape that lands only its status, Hush, strikes nothing and has no hit to share) */
+      const wide = landsBlow(row) && reached.length && !(row.fx && row.fx.pick === 'target') ? actOf(u, 'wide') : null;
       if (wide && wide.n) for (const m of engaged(inst, u).filter((o) => justPast(s, o.x, o.y)).sort((a, b) => a.id - b.id)) {
         const share = Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * situationPm(inst, u, row, m) * wide.n) / 100000);
         if (m.alive === true) landHit(inst, sc, u, m, dmg(), el, Object.assign({}, hitTag, { mult: share, act: wide.id }), sg);

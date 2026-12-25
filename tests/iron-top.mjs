@@ -284,6 +284,13 @@ async function huntRule({ fails, open, shot, runs }) {
       hero.textContent = 'Bartholomew Ashgrove'; const cut = party.scrollWidth - party.clientWidth, off = text(party).right - e.querySelector('.ha-clocks').getBoundingClientRect().left; hero.textContent = was;
       return { least: Math.round(Math.min(...t.slice(1).map((r, i) => r.left - t[i].right))), cut, off: Math.round(off) }; });
     if (gaps.least < 7 || gaps.cut > 0 || gaps.off > 0) fails.push('IT-4 the tabs stand ' + gaps.least + ' px apart; beside a long name Party is cut by ' + gaps.cut + ' or runs ' + gaps.off + ' px into the session');
+    /* the party's Level XP an hour stands under the hero's with no press, the figure its own page leads with, and is gone there (Tyler 2026-12-25) */
+    const partyLine = () => o.page.$eval('.hi-analyzer', (e) => { const l = e.querySelector('.hi-an-party'), n = (x) => Number((x.textContent.match(/[\d,.]+/) || ['0'])[0].replace(/\D/g, '')); return { line: l.offsetHeight > 0 ? n(l.querySelector('b')) : null, big: e.querySelector('[data-hero="xp"]').textContent, cut: l.scrollWidth - l.clientWidth }; });
+    const alone = await partyLine();
+    await o.page.click('.hi-an-scope[data-scope="party"]'); await o.page.waitForTimeout(600);
+    const all = await partyLine();
+    await o.page.click('.hi-an-scope[data-scope="hero"]'); await o.page.waitForTimeout(600);
+    if (!(alone.line > 0) || alone.cut > 0 || all.line !== null) fails.push('IT-4 the party\'s Level XP an hour under the hero\'s reads ' + JSON.stringify({ alone, all }));
     const tabsShown = () => o.page.$eval('.hi-analyzer .ha-tabs', (e) => e.offsetHeight > 0);
     await o.page.click('.hk-tasks-go');
     await o.page.waitForTimeout(500);
@@ -442,11 +449,12 @@ async function partySettingsRule({ fails, open, shot }) {
       const cut = await p.$eval('.hp-party > .hh-panel-head', (e) => [...e.children].filter((x) => x.offsetWidth).some((x, i, l) => i && x.getBoundingClientRect().left < l[i - 1].getBoundingClientRect().right - 1) || e.scrollWidth > e.clientWidth);
       if (cut) fails.push('IT-26 the head of the cards does not hold its presses' + as);
       await p.click('.hp-set-go');
-      const b = await boxes(p, { panel: '.hp-manage', cards: '.hp-members', rule: '.hp-manage .hp-rule', out: '.hp-out', leave: '.hp-out [data-hs-act="leave"]', disband: '.hp-out [data-hs-act="disband"]', supplies: '.hp-manage > .hp-foot', plate: '.ht-bar' });
+      const b = await boxes(p, { panel: '.hp-manage', cards: '.hp-members', rule: '.hp-manage .hp-rule', out: '.hp-out', leave: '.hp-out [data-hs-act="leave"]', disband: '.hp-out [data-hs-act="disband"]', supplies: '.hp-manage > .hp-foot', ready: '.hp-manage > .hp-ready', plate: '.ht-bar' });
       if (!b.panel || !b.rule || !b.leave || !b.disband || !b.supplies) fails.push('IT-26 the panel lacks a part' + as + ': ' + JSON.stringify(b));
       else {
         if (over(b.panel, b.cards) || over(b.panel, b.plate) || b.panel.l < 0 || b.panel.t < 0 || b.panel.r > w || b.panel.b > h) fails.push('IT-26 the panel is not beside the cards, clear of the plate and on the screen' + as + ': ' + JSON.stringify(b));
-        if (!(b.rule.b <= b.supplies.t && b.supplies.b < b.out.t && b.leave.t - b.supplies.b >= 16)) fails.push('IT-26 the ways out are not apart from the choices' + as + ': ' + JSON.stringify(b));
+        const last = Math.max(b.supplies.b, b.ready ? b.ready.b : 0);   // the Loadouts press stands under the supplies line: the ways out keep their gap from the lower of the two
+        if (!(b.rule.b <= b.supplies.t && last < b.out.t && b.leave.t - last >= 16)) fails.push('IT-26 the ways out are not apart from the choices' + as + ': ' + JSON.stringify(b));
         const top = await p.evaluate((q) => { const e = document.elementFromPoint((q.l + q.r) / 2, (q.t + q.b) / 2); return !!e && !!e.closest('.hp-manage'); }, b.leave);
         if (!top) fails.push('IT-26 something lies on Leave Party' + as);
       }
@@ -1470,6 +1478,7 @@ const MUTANTS = [
   ['IT-3 the strip stays in a hunt', 'src/styles/iron-top.css', '> .char-strip { display: none; }', '> .char-strip { opacity: 1; }'],
   ['IT-3 the small bar lies on the Analyzer', 'src/styles/iron-top.css', '{ right: 298px; }', '{ right: 14px; }'],
   ['IT-4 the charcoal comes back', 'src/styles/iron-hud.css', '.hi-analyzer.hh-panel::before { display: none; }', '.hi-analyzer.hh-panel::before { opacity: 1; }'],
+  ['IT-4 the party\'s figure needs a press', 'src/shell/widgets/iron-analyzer.js', "prop(line, 'hidden', !all || !all.rated);", "prop(line, 'hidden', true);"],
   ['IT-4 the tabs read as one line', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro);', '.hi-analyzer .ha-tab { padding-inline: 1px;'],
   ['IT-4 a long name squeezes Party', 'src/styles/iron-hud.css', '.hi-an-scope[data-scope="party"] { flex: none; }', '.hi-an-scope[data-scope="party"] { flex: 0 1 auto; }'],
   ['IT-3 the leader\'s rule is two dead presses', 'src/styles/iron-hud.css', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { display: none; }', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { opacity: 1; }'],
@@ -1533,9 +1542,15 @@ const MUTANTS = [
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];
 
+/* Two layers keep the longest name off the gold on a laptop: its own row's start (hunt-topbar.js is-long) and the slide clear of Tasks (iron-place.js
+   slideBar, proven alone by tests/iron-centre.mjs IC-13). Either alone holds it, so the planted fault takes both. */
+const COMPANION = {
+  'IT-29 the longest name runs under the gold on a laptop (T169)': ['src/styles/iron-hud.css', ' translate: var(--ht-px, 0);', ''],
+};
+
 async function main() {
   const g = { guard: 'tests/iron-top.mjs', green: 'heroes, place, Tasks, Heroes and gold in three pieces over a World that fills the screen; small beside the Analyzer in a hunt; the Analyzer see-through with its five tabs; the switch off as it was',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+    pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

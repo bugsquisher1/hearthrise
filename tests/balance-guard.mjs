@@ -518,6 +518,18 @@ function inBandNightly(J) {
   return calibrate(J);
 }
 
+/* the bow's bar as if it were in its budget: its offense rows past the cap leave it (since v0.3.48's six rows every discipline is over G23's line, which
+   only reports, so no clean row is left to plant on) */
+function inBudgetBow(J) {
+  const B = J.data.bar, cap = B.budget.ranged ?? B.budget['*'];
+  let fill = 0;
+  for (const r of B.rows.filter((x) => x.lane === 'offense' && !x.replaces && x.disciplines.includes('ranged'))) {
+    const share = B.lanes.offense / r.cdMs;
+    if (fill + share <= cap) fill += share; else r.disciplines = r.disciplines.filter((d) => d !== 'ranged');
+  }
+  return J;
+}
+
 async function selftest(workers) {
   const I = await measure({ workers, quiet: true });
   I.baseline = readBaseline();
@@ -525,8 +537,8 @@ async function selftest(workers) {
   const clean0 = judge(I);
   if (exitOf(clean0, false) !== 0) { console.log('HARNESS: the clean tree is red in plain mode (' + [...redSet(clean0)].join(', ') + '): fix that before proving the plants'); return 2; }
   /* the clean judge each pre-step plants on */
-  const CLEAN = { none: clean0, cal: judge(calibrate(clone(I))), nightly: judge(inBandNightly(clone(I))), uncal: judge(uncalibrate(clone(I))) };
-  const PRE = { none: (J) => J, cal: calibrate, nightly: inBandNightly, uncal: uncalibrate };
+  const CLEAN = { none: clean0, cal: judge(calibrate(clone(I))), nightly: judge(inBandNightly(clone(I))), uncal: judge(uncalibrate(clone(I))), bow: judge(inBudgetBow(clone(I))) };
+  const PRE = { none: (J) => J, cal: calibrate, nightly: inBandNightly, uncal: uncalibrate, bow: inBudgetBow };
   /* the scan plants: a module's copy with one more row */
   const plantScan = async (file, edit) => SCAN.scanLevers(ROOT, async (f) => { const m = await SCAN.loadData(ROOT)(f); return f === file ? edit(m) : m; });
   const withItem = (row) => (m) => ({ ...m, ITEMS: { ...m.ITEMS, planted_meal: row } });
@@ -570,7 +582,7 @@ async function selftest(workers) {
   plant('a four ten under the floor never dies', (c) => firstClean(c, 'D2'), (J, r) => { J.rows['twin-under:' + r.at.replace(/-10$/, '')].deaths = 0; }, { pre: 'nightly' });
   plant('refills twenty times their price: the second never pays', (c) => firstClean(c, 'G22', (r) => /2nd$/.test(r.at)), (J) => { J.data.refill.base *= 20; J.data.refill.perLevel *= 20; },
     { also: (c) => c.find((l) => l.id === 'G22').rows.filter((r) => (/2nd$/.test(r.at) && r.status !== 'RED') || (/^pyre all /.test(r.at) && !['RED', 'ERR', 'uncal'].includes(r.status))).map((r) => 'G22 ' + r.at) });   /* the six-refill row is the plant's own too, once K1's gold gate judges it */
-  plant('a new offense row on the bow at a 4 s cooldown: the lane over its budget', (c) => firstClean(c, 'G23', (r) => r.at === 'ranged'), (J) => { J.data.bar.rows.push({ id: 'planted_shot', lane: 'offense', cdMs: 4000, disciplines: ['ranged'], replaces: null }); });
+  plant('a new offense row on the bow at a 4 s cooldown: the lane over its budget', (c) => firstClean(c, 'G23', (r) => r.at === 'ranged'), (J) => { J.data.bar.rows.push({ id: 'planted_shot', lane: 'offense', cdMs: 4000, disciplines: ['ranged'], replaces: null }); }, { pre: 'bow' });
   plant('NEGATIVE CONTROL: the Glade\'s lone hammer +1% Level XP', () => ({ at: 'none' }), (J) => { J.rows['ref:glade:lone'].levelXpPerH *= 1.01; }, { control: true });
   plant('NEGATIVE CONTROL: a meal that only heals (no buff)', () => ({ at: 'none' }), async (J) => { J.scan = await plantScan('items.js', withItem({ n: 'Planted Bread', heals: 10 })); }, { control: true });
   plant('NEGATIVE CONTROL: a new bow row that replaces Precision Shot (shares its cooldown)', () => ({ at: 'none' }), (J) => { J.data.bar.rows.push({ id: 'planted_shot', lane: 'offense', cdMs: 4000, disciplines: ['ranged'], replaces: 'precision_shot' }); }, { control: true });

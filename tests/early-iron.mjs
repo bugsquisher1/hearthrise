@@ -58,6 +58,7 @@ import { bootAnswer } from './_boot-answer.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { UID } from './_client-harness.mjs';
 import { ITEMS } from '../src/data/items.js';
+import { STARTER_SETS } from '../src/data/start-kit.js';
 
 const TWO = JSON.parse(await readFile(new URL('./fixtures/party-envelope.json', import.meta.url), 'utf8')).characters;
 
@@ -80,6 +81,20 @@ const died = (e) => {
   e.death_log = [{ id: 777, at: e.now, hunt: 'millrace_sewer', session, monster: 'rat_king', xp: 1240, xp_lost: { melee: 40, level: 1200 }, saved: { level: 300 }, blessings: 1, level_from: 7, level_to: 7 }];
 };
 
+/* every weapon a hero can be recruited with, whole inside its own hero's card and under no other press, at 1366x768 and on a large screen (played 2026-12-25: nine
+   stood in the row of six, the last three under the next hero's or off the window) */
+async function allWeapons(page, R, fails, lang) {
+  const all = Object.keys(STARTER_SETS).sort().join();
+  for (const size of [{ width: 1920, height: 1080 }, VIEW.viewport]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(400);
+    const cards = await page.$$eval(R + '.rc-hero', (l) => l.map((li) => { const c = li.getBoundingClientRect(); return [...li.querySelectorAll('.rc-ways > button')].map((b) => {
+      const q = b.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      return b.dataset.set + (q.left >= c.left && q.right <= c.right && q.bottom <= Math.min(c.bottom, innerHeight) && b.contains(hit) ? '' : ' hidden'); }).sort().join(); }));
+    if (cards.length !== 3 || cards.some((w) => w !== all)) fails.push('EI-1 the weapons a recruit can be given at ' + size.width + 'x' + size.height + ' in ' + lang + ': ' + JSON.stringify(cards));
+  }
+}
+
 async function recruitRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } }), R = '[data-hs-win="recruit"] ';
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('.char-tool.is-recruit'), null, 6000))) fails.push('EI-1 no Recruit Heroes press on the top bar');
@@ -96,6 +111,7 @@ async function recruitRule({ fails, open, shot }) {
       await shot(o.page, 'early-recruit');
       const roles = await o.page.$$eval(R + '.rc-role', (l) => l.map((x) => x.textContent));
       if (roles.join() !== 'Tank,Healer,Ranger') fails.push('EI-1 the offered weapons read ' + roles.join());
+      await allWeapons(o.page, R, fails, 'en');
       await o.page.click(R + '.rc-hero >> nth=2 >> [data-set=mage]');
       await o.page.waitForTimeout(200);
       if ((await o.page.$$eval(R + '.rc-role', (l) => l.map((x) => x.textContent)))[2] !== 'Mage') fails.push('EI-1 a Wand does not make the third hero a Mage');
@@ -117,6 +133,17 @@ async function recruitRule({ fails, open, shot }) {
   }
   if (o.errors.length) fails.push('EI-1 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
+  for (const lang of ['pt-BR', 'pl-PL']) {
+    const p = await open({ ...VIEW, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
+    if (!p.up || !(await wait(p.page, () => !!document.querySelector('.char-tool.is-recruit'), null, 6000))) fails.push('EI-1 no Recruit Heroes press in ' + lang);
+    else {
+      await p.page.click('.char-tool.is-recruit');
+      await wait(p.page, (r) => document.querySelectorAll(r + '.rc-hero').length === 3, R, 6000);
+      await allWeapons(p.page, R, fails, lang);
+      await shot(p.page, 'early-recruit-' + lang);
+    }
+    await p.ctx.close();
+  }
 }
 
 async function cacheRule({ fails, open, shot }) {
@@ -256,6 +283,12 @@ async function slainRule({ fails, open, shot }) {
       await push(0); await o.page.waitForTimeout(500);
       risks.push((await text(o.page, W + '.dc-party')).replace(/ A death.*/, ''));
     }
+    /* no start sent with the Risk (the party's row, when no hero of the account holds the hunt's record): it is said as it stands, never lowered again ("Steady → Careful" after a death on Bold, 2026-12-25) */
+    env[0].danger.playing = null; for (const e of env) e.party.hunt_risk = 'steady'; env[0].hunt.session.hunt_from = began;
+    await push(0); await o.page.waitForTimeout(500);
+    risks.push(await text(o.page, W + '.dc-party'));
+    if (!/Risk Steady(?! →)/.test(risks.at(-1))) fails.push('EI-7 a Risk with no start is lowered a second time: ' + risks.pop());
+    for (const e of env) delete e.party.hunt_risk;
     env[0].danger.playing = party; env[0].hunt.session.hunt_from = began;
     await push(0); await o.page.waitForTimeout(500);
     if (!/Risk Bold → Steady/.test(risks[0]) || !/Risk Bold(?! →)/.test(risks[1])) fails.push('EI-7 before the party\'s hunt has saved, and in a hunt begun since, the card reads ' + JSON.stringify(risks));
@@ -981,6 +1014,11 @@ async function oneBarRule({ fails, open, shot }) {
           const over = body.scrollHeight - body.clientHeight;
           if (over > 1) out.push(more + ' px: ' + over + ' in ' + box.offsetHeight);
         }
+        /* a piece whose columns stand 30 px past the room: the report takes that room and scrolls the 30, it never cuts the whole row of columns off (played 2026-12-25) */
+        const facts = box.querySelector('.rr-facts'), most = px('--hs-most');
+        row.remove(); facts.style.minHeight = facts.offsetHeight + most - box.offsetHeight + (body.scrollHeight - body.clientHeight) + 30 + 'px';
+        for (let i = 0; i < 3; i++) { window.dispatchEvent(new Event('resize')); await new Promise((k) => setTimeout(k, 420)); }
+        if (box.offsetHeight < most - 4) out.push('columns 30 px too tall: ' + box.offsetHeight + ' px of the ' + most + ' it may take');
         return { lines: Math.round(name.offsetHeight / parseFloat(getComputedStyle(name).lineHeight)), above: px('--hs-above'), out };
       }, [HS, rare ? 1 : 5]);
       if (seen.lines !== 2 || !(seen.above > 300)) fails.push('EI-17 CONTROL: the name stands on ' + seen.lines + ' lines, ' + seen.above + ' px above the action bar' + at);
@@ -1223,6 +1261,7 @@ const MUTANTS = [
   ['EI-21 Select Ammo only shows the hero', 'src/shell/widgets/alerts.js', "if (a.action === 'ammo') {", 'if (false) {'],
   ['EI-21 Select Ammo opens another tab', 'src/shell/widgets/action-bar.js', "if (i !== null) readySlot(cs, i, 'ammo');", 'if (i !== null) readySlot(cs, i);'],
   ['EI-17 the report asks for room past the action bar it is held above (H146)', 'src/shell/windows/hunt-summary-iron.js', "roomFor(rest + rows, px('--hs-above') || whole, whole, least)", 'whole'],
+  ['EI-17 a report too tall cuts the columns off', 'src/shell/windows/hunt-summary-iron.js', "attr(page, 'data-hs-ends', on ? '' : null)", "attr(page, 'data-hs-ends', null)"],
   ['EI-17 a second line of a name makes the window taller', 'src/styles/report.css', '.rr-facts { flex: 1 0 auto; }', '.rr-facts { flex: 1 0 auto; min-height: var(--rr-floor); }'],
   ['EI-22 the Seals take a small laptop\'s report', 'src/shell/windows/report-stage.js', "!!el.closest('.is-squat')", 'false'],
   ['EI-22 every running report folds its Seals', 'src/shell/windows/report-stage.js', "!!el.closest('.is-squat')", 'true'],
@@ -1259,6 +1298,7 @@ const MUTANTS = [
   ['EI-10 every Cache is opened for the hero on screen', 'src/shell/windows/cache.js', '? { ...ctx, character: o } : ctx;', '? ctx : ctx;'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],
   ['EI-1 two names on each other', 'src/shell/shell.js', "for (const w of wins) w.classList.toggle('is-plate-under'", "for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under'"],
+  ['EI-1 the weapons stand in one row and the last are hidden', 'src/styles/early.css', 'display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px;', 'display: flex; gap: 2px;'],
   ['EI-1 a bad name is sent', 'src/shell/windows/recruit.js', 'if (bad >= 0 || sameTyped(p.names) >= 0) {', 'if (false) {'],
   ['EI-2 Keep is on with nothing chosen', 'src/shell/windows/cache.js', "press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')", "sc.pick ??= 0; press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')"],
   ['EI-3 the Bless press breaks inside the name', 'src/shell/windows/death-iron.js', "{ name: held(name), price: held(gold(cost)) }", '{ name, price: gold(cost) }'],
@@ -1269,6 +1309,7 @@ const MUTANTS = [
   ['EI-7 a slain hero\'s name of twenty letters keeps the wide type (A8)', 'src/shell/widgets/iron-fallen.js', 'sizeName(name, x.name);', ''],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],
+  ['EI-7 a Risk with no start is lowered twice', 'src/shell/windows/death-iron.js', 'plays.risk && plays.from === plays.risk', 'plays.risk && (!plays.from || plays.from === plays.risk)'],
   ['EI-7 the card says Bold until the hunt saves', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "false) plays"],
   ['EI-7 a new hunt\'s Risk is taken for the old one\'s', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "true) plays"],
   ['EI-7 Chat lies over the card', 'src/shell/shell.js', "keep.has('death') && uiIron(doc) ? 9 : p.z", "false ? 9 : p.z"],

@@ -809,7 +809,7 @@ async function rules(M) {
     }
     const swung = drew.filter((d) => d[1] === 'attack'), rest = drew.filter((d) => d[1] !== 'attack');
     ok('SC-42', swung.length > 0 && swung.every(([, , f]) => f >= 2 && f <= 4) && swung.some(([, , f]) => f === 3), 'a blow struck on the move must show its strike (frames 2 to 4), drew ' + JSON.stringify(swung.map((d) => d[2])));
-    ok('SC-42', swung[0][0] >= -130 && swung[swung.length - 1][0] <= 260 && rest.some(([t]) => t < -130) && rest.some(([t]) => t > 260) && rest.every((d) => d[1] === 'walk'),
+    ok('SC-42', swung.length > 0 && swung[0][0] >= -130 && swung[swung.length - 1][0] <= 260 && rest.some(([t]) => t < -130) && rest.some(([t]) => t > 260) && rest.every((d) => d[1] === 'walk'),
       'before and after its strike it walks, drew the swing from ' + JSON.stringify([swung[0], swung[swung.length - 1]]) + ' ms of the blow');
   }
   { // SC-28 (QA 12-06 #7): a monster WALKING past a hero to no blow of his is not drawn aside (S12 is for one standing or fighting him)
@@ -1436,7 +1436,7 @@ const MUTANTS = [
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
-  ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
+  ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!walks', 'const act = swing && !p.moving && (!walks'],
   ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;', 'const ox = stood ? stood.x : p.x, oy = stood ? stood.y : p.y;'],
   ['a walking hero slides through its whole swing (SC-42)', 'src/hunt-view/scene.js', 'const swing = hook.onTheMove(act, now) ? ', 'const swing = act ? '],
   ['a one-shot turns with a foe that walks (SC-35)', 'src/hunt-view/scene.js', 'look = held === null ? now : held;', 'look = now;'],

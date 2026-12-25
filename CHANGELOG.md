@@ -38,6 +38,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Learn either Talent.** When you choose between two Talents, each one now has its own Learn Talent button.
 
+**A way out of Carry Over.** The back arrow and closing the window always lead back to your Inventory, and the button says when you don't have enough gold.
+
+**Item cards in Work.** Hover over any item in the Work window to see what it does.
+
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 
 **Free Christmas skins.** Pick Santa, Krampus or Snowman in Character under Outfit. With a Level 10 hero, the game also asks in town. One skin per account, and the pick is permanent. Every hero on your account can wear it, with every weapon type. For accounts made by the end of January 6.

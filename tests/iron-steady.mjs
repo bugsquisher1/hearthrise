@@ -697,7 +697,7 @@ const MUTANTS = [
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 a second try is not answered', 'src/shell/windows/action-iron/page.js', "if (s.ask) { s.ask = false; answerShut(say, foot('save')); }", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
-  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', 'ironOn() ? { piece: null, worn: null, slot: null }', 'ironOn() ? { piece: null, worn: null }'],
+  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', '...(ironOn() ? { slot: null } : {})', '...(ironOn() ? {} : {})'],
   ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
   ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],

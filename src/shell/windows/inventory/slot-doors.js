@@ -77,11 +77,11 @@ let owed = null;
 const carryCame = (ctx) => () => { const o = owed; owed = null; if (o) o(); else if (ctx) repaintOf(ctx)(); };
 
 /** The Carry over page (carry.js patchCarry) in `root`'s own place for it: its module asked for once the line shows a free piece; while a press holds it
-    open the window shows it and nothing else (windows.css .hw-inv.is-carry). The piece gone (sold, worn, another slot opened), the page goes with it. */
+    open the window shows it and nothing else (windows.css .hw-inv.is-carry). The piece gone (sold, worn) or its slot let go (a Rare opened in Storage beside it), the page goes with it. */
 export function patchCarry(root, st, ctx, o) {
   const sc = st.sc, page = root.querySelector('.hw-co');
   if ((o.pieces.length > 0 || !!sc.carry) && !carry.body) carry.load(carryCame(ctx));
-  if (sc.carry && !freePiecesOf(st.cs).some((p) => p.id === sc.carry)) Object.assign(sc, { carry: null, carryTo: null, carryDone: null });
+  if (sc.carry && (!sc.slot || !freePiecesOf(st.cs).some((p) => p.id === sc.carry))) Object.assign(sc, { carry: null, carryTo: null, carryDone: null, carryItem: false });
   const on = !!sc.carry || owed !== null;
   cls(root, 'is-carry', on);
   if (!on) return;

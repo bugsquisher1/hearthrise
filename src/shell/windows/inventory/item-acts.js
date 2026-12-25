@@ -107,7 +107,7 @@ export function actItem(ctx, action, ev, el, repaint) {
       actReroll(st, 'reroll-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
       if (sc.reroll) sc.reroll.item = true;
       return true;
-    case 'it-carry': sc.slot = pieceSlotOf(sub.piece); return actCarry(st, 'carry-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
+    case 'it-carry': sc.slot = pieceSlotOf(sub.piece); sc.carryItem = true; return actCarry(st, 'carry-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
     case 'it-store': depositRare(st, sub, send); return true;
     case 'it-sell': sell(st, sub, repaint); return true;
     case 'it-ask': ask(st, sub, el); repaint(); return true;

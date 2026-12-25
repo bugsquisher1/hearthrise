@@ -7,7 +7,7 @@
 //   printf 'press Start Hunt\nwatch 30\nshot hunt\n' | curl -s --data-binary @- http://127.0.0.1:8900/
 //
 // One verb a line: press <words> | css, rcss, hcss <selector> | click, rclick, hover <x y> | key | type | scroll <x y d> | wait <s> | watch <minutes hunted
-// with the page open> | away <minutes with it closed> | reload | eval <js> | shot <name>. The answer says what words are new on the screen since the last line,
+// with the page open> | away <minutes with it closed> | reload | size <1920x1080> | eval <js> | shot <name>. The answer says what words are new on the screen since the last line,
 // and any page error. `press` takes the first match: with "(1 of 2)" in the answer, look at a picture and use click.
 // mutant-anchors: none — a manual QA tool, no guard
 // ════════════════════════════════════════════════════════════════════════
@@ -19,7 +19,7 @@ import { session } from './player.mjs';
 const port = +(process.argv[2] || 8787), me = +(process.argv[3] || 8900), [w, h] = (process.argv[4] || '1440x900').split('x').map(Number), dir = process.argv[5] || join(tmpdir(), 'hearthrise-play', 'shots');
 mkdirSync(dir, { recursive: true });
 const s = await session({ port, account: process.argv[6] || 'ready', profile: join(tmpdir(), 'hearthrise-play', 'profile-' + me), viewport: { width: w, height: h } });
-const { page } = s; page.setDefaultTimeout(8000);
+const { page } = s;
 await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 let ahead = 0;
 await page.context().exposeFunction('__ahead', () => ahead);
@@ -65,10 +65,12 @@ const V = {
   async away(a) { await page.goto('about:blank'); for (let left = +a; left > 0; left -= 120) { const m = Math.min(120, left); await s.door('days', { n: m / 1440 }); ahead += m * 60000; } await addClock(); await page.goto(s.base + '/play.html'); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]', { timeout: 40000 }); await s.enter(); await sleep(5000); seen = new Set(); return 'away ' + a; },
   async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]', { timeout: 40000 }); await s.enter(); await sleep(4000); return 'reloaded'; },
   async eval(a) { return JSON.stringify(await page.evaluate(a)); },
+  async size(a) { const [width, height] = a.split('x').map(Number); await page.setViewportSize({ width, height }); await sleep(1200); return 'size ' + a; },
   async forget() { seen = new Set(); return ''; },
   async shot(a) { const f = `${dir}/${a || String(++n).padStart(3, '0')}.png`; await page.screenshot({ path: f }); return 'SHOT ' + f; },
 };
 await s.ensureSignedIn(); await s.enter(); await sleep(4000);
+page.setDefaultTimeout(8000);   // a press that finds nothing answers soon; the first sign-in on a busy machine may take longer
 let q = Promise.resolve();
 createServer((req, res) => { let b = ''; req.on('data', (c) => b += c); req.on('end', () => { q = q.then(async () => {
   const out = [];

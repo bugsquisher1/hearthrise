@@ -116,11 +116,11 @@ export const PROPOSALS = [
 
 ✅ if you want it, ❌ if you don't. Reply if there's more to say, especially if you voted ❌.
 
-I'll put my own ideas in here too, before I build them. Lots of ✅ isn't a promise, but I do look.
+I'll put my own ideas in here too, before they go in the game. Lots of ✅ isn't a promise, but I do look.
 
 Broken stuff goes in {#bug-reports}. Any language is fine, I use a translator.` },
   { title: 'Simpler gear, and one armor bonus you pick', pictures: ['gear-1-bag.png', 'gear-2-armor.png', 'gear-3-rare.png'], text:
-`some of you said early gear is a lot to sort through. here's an idea, nothing is built yet so tell me if it sucks
+`early gear is a lot to sort through. here's an idea, nothing is built yet so tell me if it sucks
 
 1. Fine, Fitted, Reinforced, Heavy and True stop dropping. an Iron Platebody is just an Iron Platebody, so they stack. first pic is the same bag before and after, 84 slots down to 59
 
@@ -128,11 +128,11 @@ Broken stuff goes in {#bug-reports}. Any language is fine, I use a translator.` 
 
 3. every Rare gets the Fine bonus built in, so you don't have to choose between better stats and a Trait anymore. third pic
 
-in my tests at Depth 25 on Bold, crit was about 2-3% more kills. defense and dodge were about 3-10% less spent on supplies
+in my tests at Depth 25 on Bold (with the next balance update in), crit was about 2-3% more kills. defense and dodge were about 3-10% less spent on supplies
 
 ✅ or ❌, and tell me: would you actually swap between those three, or pick one and forget it? would you miss finding Fitted or Reinforced stuff?` },
   { title: 'Open all your caches in one go', pictures: ['caches-1-before.png', 'caches-2-after.png'], text:
-`caches land on every hero and take way too many clicks. I counted, 8 caches on four heroes is 52 clicks. this gets it down to 11
+`caches land on every hero and take way too many clicks. I counted, 8 caches on four heroes is 52 clicks. this gets it down to 11. it's built but not in the game yet
 
 - one window with the whole party's caches, no switching heroes
 - Open All opens one, you pick your reward, then the next one opens
@@ -141,7 +141,7 @@ in my tests at Depth 25 on Bold, crit was about 2-3% more kills. defense and dod
 
 what's inside, the prices and the odds stay the same. you'd still have to be in town to open them, and phones keep the old screen for now
 
-one thing I'm not sure about: Open wouldn't ask you to confirm anymore, the price is just on the button. good or bad?
+one more change: Open wouldn't ask you to confirm anymore, the price is just on the button. good or bad?
 
 ✅ or ❌` },
 ];

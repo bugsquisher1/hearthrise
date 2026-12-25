@@ -1,10 +1,14 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/hit-numbers.js — WHAT THIS HERO'S ATTACKS LAND, in health (owner 2026-12-25: "showing min/max hits and stuff so people can truly theorycraft").
-//   hitHeroOf(cs)             what the server holds of hero `cs` that a blow reads: Level, skills, worn set, food and drink running, Temper, rarity,
-//                             Traits, imbuements, Talents, Fighting Style and the sheet's own hit and critical chance; null before its sections have loaded
+//   hitHeroOf(cs, swap)       what the server holds of hero `cs` that a blow reads: Level, skills, worn set, food and drink running, Temper, rarity,
+//                             Traits, imbuements, Talents, Fighting Style and the sheet's own hit and critical chance; null before its sections have loaded.
+//                             `swap` { eq, slot, piece }: the same hero with the worn set `eq`, the Rare `piece` (or none) in `slot`: Temper stays only on a tier
+//                             it is seated on, an imbuement stays with its slot, and the sheet's two chances move by what the engine makes of the two sets
 //   heroUnit(hero)            the engine's own unit for it (core/member.js heroSnapshot, then trait-rules.js, imbue.js and road-rows.js as a hunt writes them)
 //   hitTable(hero, skillUp)   [{ id, kind: 'hit' | 'heal' | 'shield', min, max, avg, everyMs, perSec, tier, hits }], the basic attack ('basic') first, then
 //                             every ability the worn weapon has at its skill level; `skillUp` adds that many levels to the weapon's skill
+//   hitChange(now, then)      what a swap does: { basic: [least, most], basicPm, abilitiesPm, healsPm, hitPm }, each a change in thousandths, null where the two
+//                             weapons share no ability of that kind; `basicPm` is a blow that lands, `hitPm` the change in Hit Chance
 //   castAt(hero, id, ...)     what one cast lands with no hunt running, for the ability's card
 // THE TARGET is one creature of the hero's own Level with no armor, weakness or resistance: what the sheet's Damage row is read against. Both stand at
 // full Health with no status and no other hero, so a Trait or a Talent that waits on anything else is not counted.
@@ -15,6 +19,7 @@
 import { ITEMS } from '../data/items.js';
 import { ABILITIES, AREA_TARGETS, abilitySkill, castAmount, landsBlow, versionOf } from '../data/abilities.js';
 import { RUNE_TIERS, versionLevel } from '../data/runes.js';
+import { fixedTraitsOf, GEAR_STEPS } from '../data/gear-steps.js';
 import { STAT_FORMULA } from '../data/balance-sheet.js';
 import { evasionFor } from '../data/to-hit.js';
 import { disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
@@ -23,6 +28,7 @@ import { COMBAT_BALANCE, playerCombatRolls } from '../core/combat.js';
 import { combatWorn, heroSnapshot, loadoutOf } from '../core/member.js';
 import { vitalsOf } from '../core/vitals.js';
 import { blowAmount, healAmount, manaOn } from '../core/hunt/amount.js';
+import { itemLevelOf } from '../core/hunt/danger.js';
 import { SIDE } from '../core/hunt/sides.js';
 import { rowFor } from '../core/hunt/talent-rows.js';
 import { syncTraits, wornTraitsOf } from '../core/hunt/trait-rules.js';
@@ -35,7 +41,7 @@ import { characterSheetOf, levelOf } from '../session/character-sections.js';
 import { serverNowOf, settingsOf } from '../session/hunt-sections.js';
 import { worldBossOf } from '../session/world-boss.js';
 import { equipmentOf, imbuesOf, skillLevelsOf, temperStepsOf } from '../session/item-sections.js';
-import { wornPiecesOf, wornRarityOf } from '../session/piece-sections.js';
+import { wornPiecesOf } from '../session/piece-sections.js';
 import { buildOf, talentsOf } from '../session/talent-sections.js';
 
 
@@ -44,17 +50,31 @@ const TOP = 1000;   // a hero's top blow on the scale, in thousandths (core/hunt
 const LEAST = Object.freeze({ int: (lo) => lo }), MOST = Object.freeze({ int: (lo, hi) => hi });
 const mapped = (o, f) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, f(v)]));
 
-export function hitHeroOf(cs) {
-  const me = levelOf(cs), skills = skillLevelsOf(cs), equipment = equipmentOf(cs);
+/* Slot `k`'s Temper counts with item `id` on: seated now where the piece stays, else by its tier (data/temper.js SEATED ON A TIER) */
+const seats = (x, id, stays) => (stays ? x.seated : !!id && x.seatedTier !== null && Math.floor(itemLevelOf(ITEMS[id]) / GEAR_STEPS.tierSteps) <= x.seatedTier);
+
+export function hitHeroOf(cs, swap = null) {
+  const me = levelOf(cs), skills = skillLevelsOf(cs), worn = equipmentOf(cs), equipment = swap ? swap.eq : worn;
   if (!me || !skills || !equipment) return null;
   const sheet = characterSheetOf(cs), clock = serverNowOf(cs), at = Number.isFinite(clock) ? clock : Date.now(), boss = worldBossOf(cs), tl = talentsOf(cs), set = settingsOf(cs);
-  const pieces = wornPiecesOf(cs), rarity = wornRarityOf(cs), seated = Object.fromEntries(Object.entries(temperStepsOf(cs) || {}).filter(([, x]) => x.seated && x.rank > 0).map(([slot, x]) => [slot, x.rank]));
+  const pieces = Object.fromEntries(Object.entries(wornPiecesOf(cs)).filter(([k, p]) => equipment[k] === p.base && !(swap && swap.slot === k)));
+  if (swap && swap.piece) pieces[swap.slot] = swap.piece;
+  const stays = (k) => !swap || (!!worn && worn[k] === equipment[k]), sits = ([k, x]) => x.rank > 0 && seats(x, equipment[k], stays(k));
+  const seated = Object.fromEntries(Object.entries(temperStepsOf(cs) || {}).filter(sits).map(([k, x]) => [k, x.rank]));
   return {
-    level: me.level, levelXp: me.xp, xp: mapped(skills, (s) => s.xp), levels: mapped(skills, (s) => s.level), equipment, temperSteps: seated, wornRarity: rarity,
-    buffs: buffQueueFromServer(cs.read('buffs'), at), bossBuff: !!boss && boss.buffMs !== null && boss.buffMs > at, traits: Object.values(pieces).flatMap((p) => p.traits),
-    imbues: Object.values(imbuesOf(cs) || {}), roads: tl ? buildOf(tl, disciplineOf(wornRoleKey(equipment, ITEMS))) : null,
+    level: me.level, levelXp: me.xp, xp: mapped(skills, (s) => s.xp), levels: mapped(skills, (s) => s.level), equipment, temperSteps: seated, wornRarity: mapped(pieces, (p) => p.rarity),
+    buffs: buffQueueFromServer(cs.read('buffs'), at), bossBuff: !!boss && boss.buffMs !== null && boss.buffMs > at, 
+    traits: Object.values(pieces).flatMap((p) => p.traits).concat(Object.values(equipment).flatMap(fixedTraitsOf)),
+    imbues: Object.entries(imbuesOf(cs) || {}).filter(([k]) => equipment[k]).map(([, x]) => x), roads: tl ? buildOf(tl, disciplineOf(wornRoleKey(equipment, ITEMS))) : null,
     dealtPm: (HUNT_STANCES[set && set.stance] || HUNT_STANCES[DEFAULT_STANCE]).dealt, sheet: sheet && sheet.combat ? { hit: sheet.combat.accuracyPct, crit: sheet.combat.critPct } : null,
   };
+}
+
+/** `now` and the same hero after a swap (`then`): the server said its two chances of the worn set alone, so the other's are those and the engine's step. */
+export function swapped(now, then) {
+  if (!now.sheet) return then;
+  const [a, b] = [now, then].map((h) => heroUnit({ ...h, sheet: null }));
+  return { ...then, sheet: { hit: Math.min(100, Math.max(0, now.sheet.hit + (b.accuracy - a.accuracy) * 100)), crit: Math.max(0, now.sheet.crit + (b.critPm - a.critPm) / 10) } };
 }
 
 export function heroUnit(hero) {
@@ -81,15 +101,16 @@ function faceOff(hero, skillUp = 0) {
   const foe = { id: 2, side: SIDE.ground, alive: true, heroLv: hero.level, hp: 1e6, maxHp: 1e6, target: 1, statuses: [] };
   const inst = { ground: { id: '', hall: 'own_level' }, world: { units: [u, foe], risk: 'steady' }, monsters: {}, atMs: 0 };
   const style = Number.isInteger(hero.dealtPm) ? hero.dealtPm : 1000;   // (hits alone, as damage.js pipedBlow takes it: no heal and no shield)
-  const blow = (mean, pm, tag) => [LEAST, MOST].map((rng) => blowAmount(inst, { source: u, target: foe, mean, mult: (pm * style) / 1000, el: 1000, critMult: COMBAT_BALANCE.critMult, rng, tag }));
-  const cast = (r, pm) => {
+  /* `k`: the same blow or heal `k` times as large, for a change too small to move a whole number (hitChange) */
+  const blow = (mean, pm, tag, k = 1) => [LEAST, MOST].map((rng) => blowAmount(inst, { source: u, target: foe, mean: mean * k, mult: (pm * style) / 1000, el: 1000, critMult: COMBAT_BALANCE.critMult, rng, tag }));
+  const cast = (r, pm, k = 1) => {
     const a = castAmount(r, TOP, u.maxHp, pm);
     if (!a) return null;
-    if (landsBlow(r)) return { kind: 'hit', span: blow((a.hit[0] + a.hit[1]) / 2, pm, { id: r.id, ...(AREA_TARGETS.includes(r.target) ? { area: 1 } : {}) }) };
+    if (landsBlow(r)) return { kind: 'hit', span: blow((a.hit[0] + a.hit[1]) / 2, pm, { id: r.id, ...(AREA_TARGETS.includes(r.target) ? { area: 1 } : {}) }, k) };
     const hp = !!a.heal && !Number.isInteger(r.healPm) && Number.isInteger(r.healHpPm);
-    return { kind: a.heal ? 'heal' : 'shield', span: [LEAST, MOST].map((rng) => healAmount(inst, u, a.heal || a.shield, { hp, rng, to: u, shell: !a.heal, recovery: r.type === 'recovery' })) };
+    return { kind: a.heal ? 'heal' : 'shield', span: [LEAST, MOST].map((rng) => healAmount(inst, u, (a.heal || a.shield) * k, { hp, rng, to: u, shell: !a.heal, recovery: r.type === 'recovery' })) };
   };
-  return { u, level, inst, cast, basic: () => blow((TOP + 1) / 2, 1000, null) };
+  return { u, level, inst, cast, basic: (k) => blow((TOP + 1) / 2, 1000, null, k) };
 }
 
 export function hitTable(hero, skillUp = 0) {
@@ -103,6 +124,22 @@ export function hitTable(hero, skillUp = 0) {
     if (lands) out.push(row(r.id, lands.kind, lands.span, r.cdMs, hits, { tier, hits }));
   }
   return out;
+}
+
+const FINE = 1000, mid = ([a, b]) => a + b;
+/* every ability of `hero` as its one unrounded size, by kind: { basic, hit: Map, heal: Map } */
+function sizes(hero) {
+  const { u, cast, basic } = faceOff(hero), out = { basic: mid(basic(FINE)), hit: new Map(), heal: new Map() };
+  for (const x of hitTable(hero).slice(1)) {
+    const r = rowFor(u, x.id);
+    out[x.kind === 'hit' ? 'hit' : 'heal'].set(x.id, mid(cast(r, versionOf(r, x.tier || 1).outPm, FINE).span));
+  }
+  return out;
+}
+export function hitChange(now, then) {
+  const a = sizes(now), b = sizes(then), pm = (x, y) => Math.round((y / x - 1) * 1000);
+  const mean = (kind) => { const l = [...a[kind]].filter(([id]) => b[kind].has(id)).map(([id, x]) => b[kind].get(id) / x); return l.length ? Math.round((l.reduce((n, x) => n + x, 0) / l.length - 1) * 1000) : null; };
+  return { basic: faceOff(then).basic(), basicPm: pm(a.basic, b.basic), abilitiesPm: mean('hit'), healsPm: mean('heal'), hitPm: Math.round((heroUnit(then).accuracy - heroUnit(now).accuracy) * 1000) };
 }
 
 /** What one cast of `id` lands for `hero` with no hunt running, in the shape of a hunt's own reading (src/hunt-view/cast-view.js castView), `version` and

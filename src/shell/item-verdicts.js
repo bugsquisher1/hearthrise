@@ -93,8 +93,8 @@ export function ringsOf(item, hero) {
   return list.filter((x, i) => plain(x) === null || ((item.piece || plain(x) !== item.id) && list.findIndex((y) => plain(y) === plain(x)) === i));
 }
 
-/* the worn set once `item` is on in `slot`, two hands and all (bag-model.js equipOps) */
-function setAfter(item, hero, slot) {
+/** The worn set once `item` is on in `slot`, two hands and all (bag-model.js equipOps). */
+export function setAfter(item, hero, slot) {
   const ops = equipOps(slot, item.id, hero.eq), eq = Object.assign({}, hero.eq);
   for (const [k, v] of Object.entries(ops)) { if (v === null) delete eq[k]; else eq[k] = v; }
   return { eq, off: Object.keys(ops).filter((k) => k !== slot && ops[k] === null && hero.eq[k]) };

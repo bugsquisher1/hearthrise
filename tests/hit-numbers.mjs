@@ -12,10 +12,12 @@
 //             weakness, low Health or an ally moves nothing
 //   HN-SHEET  with no Trait, Talent or imbuement the basic attack is the server sheet's Damage row
 //   HN-ALL    every Trait at every rank and every weapon type's whole Talent board answers whole numbers, least never over most
+//   HN-SWAP   a piece compared in Item Details (src/shell/hit-swap.js) gives the hits of the same hero with it really on, as the server would then hold
+//             that hero: a tier up leaves Temper off, a tier down keeps it, a Rare brings its rarity and Trait, a Tower weapon its own; a worn piece says nothing
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-// mutant-anchors: src/shell/hit-numbers.js
+// mutant-anchors: src/shell/hit-numbers.js src/shell/hit-swap.js
 // ci-step: client-guards | The Damage tab's least and most hits are what a real fight lands
 // ci-run: node tests/hit-numbers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hit-numbers.mjs --mutate
@@ -27,25 +29,29 @@ const LEVEL = 51, HOUR = 3600000, EDGE = 'supabase/functions/hr-accrue';
 /* the armor each hero wears, and what else a blow reads: ranks, a Very Rare weapon, a damage meal, a Trait that holds at full Health and one that waits, Might */
 const HEROES = {
   shield: { worn: { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'steel_helm', body: 'steel_platebody' }, skills: { melee: 44, defense: 50 }, traits: { boots: 'unhurt', cape: 'boss' } },
-  dual_axe: { worn: { weapon: 'mithril_battleaxe', helmet: 'boarhide_helmet', body: 'boarhide_body' }, skills: { melee: 52, defense: 20 }, traits: { necklace: 'fresh', gloves: 'desperate' } },
+  dual_axe: { worn: { weapon: 'mithril_hatchets', helmet: 'boarhide_helmet', body: 'boarhide_body' }, skills: { melee: 52, defense: 20 }, traits: { necklace: 'fresh', gloves: 'desperate' } },
   ranged: { worn: { weapon: 'maple_bow', helmet: 'boarhide_helmet', body: 'boarhide_body', ammo: 'steel_arrows' }, skills: { ranged: 47, defense: 20 }, traits: { weapon: 'fresh', gloves: 'desperate' } },
   destruction: { worn: { weapon: 'willow_wand', shield: 'willow_spellbook', helmet: 'scholar_helmet', body: 'scholar_body' }, skills: { magic: 41, defense: 10 }, traits: { helmet: 'fresh', gloves: 'desperate' } },
   restoration: { worn: { weapon: 'willow_staff', helmet: 'scholar_helmet', body: 'scholar_body' }, skills: { magic: 55, defense: 10 }, traits: { helmet: 'fresh', gloves: 'desperate' } },
 };
+/* [hero, slot, the piece put on, its Trait for a Rare]: a tier up, a tier down, the plain twin of the Rare worn, a Rare, a Tower weapon with its own Trait */
+const SWAPS = [['shield', 'body', 'mithril_platebody'], ['shield', 'weapon', 'iron_sword'], ['dual_axe', 'weapon', 'steel_hatchets'], ['dual_axe', 'weapon', HEROES.dual_axe.worn.weapon], ['dual_axe', 'weapon', 'raftwright_hatchets'], ['ranged', 'weapon', 'longbow', 'long_draw'], ['restoration', 'weapon', 'bonesetters_staff'], ['destruction', 'weapon', 'oak_wand']];
 const PLAIN = { style: false, temper: false, rarity: false, food: false, traits: false, imbue: false, talents: false }, ALL = Object.fromEntries(Object.keys(PLAIN).map((k) => [k, true]));
 
 async function load(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { HN: await imp('src/shell/hit-numbers.js'), XP: await imp('src/core/xp.js'), AB: await imp('src/data/abilities.js'), TR: await imp('src/data/traits.js'), R: await imp('src/core/roads.js'),
+  return { HN: await imp('src/shell/hit-numbers.js'), HS: await imp('src/shell/hit-swap.js'), PS: await imp('src/session/piece-sections.js'), V: await imp('src/shell/item-verdicts.js'), D: await imp('src/core/hunt/danger.js'), GS: await imp('src/data/gear-steps.js'), XP: await imp('src/core/xp.js'), AB: await imp('src/data/abilities.js'), TR: await imp('src/data/traits.js'), R: await imp('src/core/roads.js'),
     PR: await imp('src/core/practice-run.js'), HG: await imp('src/core/hunt-ground.js'), I: await imp('src/data/items.js'), M: await imp('src/data/monsters.js'), SR: await imp('src/data/rule-subjects.js'),
     TT: await imp(EDGE + '/talent-test.js'), SHEET: await imp(EDGE + '/character-sheet.js'), SEED: await imp(EDGE + '/hunt-seed.js') };
 }
 
-/* HERO `d` AS THE SERVER HOLDS IT with parts `on`: `env` the envelope, `perks` hr_perks_of's answer, and the character session the window reads. */
+/* HERO `d` AS THE SERVER HOLDS IT with parts `on`: `env` the envelope, `perks` hr_perks_of's answer, and the character session the window reads.
+   `on.put` { slot, id, piece }: with that on instead, `piece` its Rare; `on.bag`: that Rare, not worn. */
 function heroOf(L, d, on, nowMs) {
   const h = HEROES[d], xpOf = (k) => L.XP.skillXpForLevel(k, h.skills[k] || 1), skills = Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, { xp: xpOf(k), level: h.skills[k] || 1 }]));
   const traits = Object.entries(h.traits).map(([slot, key]) => ({ slot, id: Object.keys(L.TR.TRAITS).find((id) => L.TR.TRAITS[id].slot === slot && L.TR.TRAITS[id].key === key), rank: 3 }));
   const worn = { ...h.worn }, armor = { boots: 'steel_boots', gloves: 'leather_gloves', cape: 'mossback_cloak', necklace: 'bone_necklace' };
+  if (on.put) worn[on.put.slot] = on.put.id;
   for (const x of traits) if (!worn[x.slot]) worn[x.slot] = Object.keys(L.I.ITEMS).find((id) => id === armor[x.slot]) || Object.keys(L.I.ITEMS).find((id) => L.I.ITEMS[id].slot === x.slot && !L.I.ITEMS[id].signature);
   const b = L.R.standingBuild(L.R.buildOn({ auto: true }, d), LEVEL), build = { road: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus }, hearth: b.hearth };
   const stance = on.style ? (d === 'shield' ? 'defensive' : 'offensive') : 'balanced', until = new Date(nowMs + HOUR).toISOString(), from = new Date(nowMs - 1000).toISOString();
@@ -57,7 +63,12 @@ function heroOf(L, d, on, nowMs) {
     pieces: { sell_left: 9, pieces: Object.keys(worn).filter((s) => s !== 'ammo').map((slot, i) => ({ id: '00000000-0000-4000-8000-0000000000' + (10 + i), base: worn[slot], slot, rarity: on.rarity ? 'very_rare' : 'rare',
       traits: on.traits ? traits.filter((t) => t.slot === slot).map(({ id, rank }) => ({ id, rank })) : [], signature: null, il: 40, worn: { slot: 0, equip_slot: slot }, stored: false })) },
     imbues: on.imbue ? { worn: { weapon: { imbue: 'might_3', band: 40, quality: 'plain', ms_left: HOUR } } } : null };
-  const perks = { ok: true, temperSteps: on.temper ? { weapon: 4, body: 3 } : {}, wornRarity: Object.fromEntries(env.pieces.pieces.map((p) => [p.slot, p.rarity])) };
+  /* the server's own words for a set changed after the rest was made: hr_temper_steps_view's seat, the piece's row */
+  for (const [slot, x] of Object.entries(env.temper_steps)) { x.seated_tier = Math.floor(L.D.itemLevelOf(L.I.ITEMS[h.worn[slot] || worn[slot]]) / L.GS.GEAR_STEPS.tierSteps) - (on.temper ? 0 : 1); x.seated = Math.floor(L.D.itemLevelOf(L.I.ITEMS[worn[slot]]) / L.GS.GEAR_STEPS.tierSteps) <= x.seated_tier; }
+  if (on.put) env.pieces.pieces = env.pieces.pieces.filter((p) => p.slot !== on.put.slot).concat(on.put.piece ? [{ ...on.put.piece, worn: { slot: 0, equip_slot: on.put.slot } }] : []);
+  if (on.bag) env.pieces.pieces.push(on.bag);
+  const seated = Object.fromEntries(Object.entries(env.temper_steps).filter(([, x]) => x.seated).map(([slot, x]) => [slot, x.rank]));
+  const perks = { ok: true, temperSteps: seated, wornRarity: Object.fromEntries(env.pieces.pieces.map((p) => [p.slot, p.rarity])) };
   env.character_sheet = { fresh: true, combat: L.SHEET.characterSheetOf(env, perks, nowMs) };
   const cs = { slot: 0, read: (k) => env[k], serverNow: () => nowMs };
   const member = { user: 'u', slot: 0, seat: 0, leads: true, unit_id: null, state: env, perks, session: { id: 's', instance_id: 'i', basics: {}, options: { stance }, bar: barOf(L, d, h) },
@@ -101,7 +112,7 @@ export async function pure(base) {
   const L = await load(base), bad = [], say = (r, x) => bad.push(r + ' ' + x), all = Object.keys(HEROES);
   for (const d of all) for (const on of [PLAIN, ALL]) {
     const tab = tabOf(L, d, on), hits = {}, what = d + (on === ALL ? ' with everything' : ' plain');
-    for (let seed = 1; seed <= 3; seed++) for (const [k, list] of Object.entries(clean(L, fight(L, d, on, seed)))) (hits[k] = hits[k] || []).push(...list);
+    for (let seed = 1; seed <= 5; seed++) for (const [k, list] of Object.entries(clean(L, fight(L, d, on, seed)))) (hits[k] = hits[k] || []).push(...list);
     for (const [k, list] of Object.entries(hits)) {
       const r = tab.find((x) => x.id === k), row = L.AB.ABILITIES[k];
       if (!r) { say('HN-FIGHT', what + ' lands ' + k + ', which the tab leaves out'); continue; }
@@ -129,12 +140,30 @@ export async function pure(base) {
     const { cs, env } = heroOf(L, d, { ...ALL, style: false, traits: false, talents: false, imbue: false }, L.PR.PRACTICE.startMs), r = L.HN.hitTable(L.HN.hitHeroOf(cs))[0], s = env.character_sheet.combat.damage;
     if (r.min !== s.min || r.max !== s.max) say('HN-SHEET', d + ' reads ' + r.min + ' to ' + r.max + ', the sheet ' + s.min + ' to ' + s.max);
   }
+  /* THE SWAP: what Item Details says against the hero who has it on */
+  const NOW = L.PR.PRACTICE.startMs, rare = (id, slot, trait) => ({ id: '00000000-0000-4000-8000-000000000099', base: id, slot, rarity: 'very_rare', traits: trait ? [{ id: trait, rank: 2 }] : [], signature: null, il: L.D.itemLevelOf(L.I.ITEMS[id]), worn: null, stored: false });
+  for (const [d, slot, id, piece] of SWAPS) for (const on of [PLAIN, ALL]) {
+    const bag = piece ? rare(id, slot, piece) : null, { cs } = heroOf(L, d, { ...on, bag }, NOW), item = L.V.itemOf(bag ? L.PS.pieceById(cs, bag.id) : id), row = L.V.verdictFor(item, L.V.heroFacts(cs), slot);
+    const got = L.HS.hitsAfter(row, item), a = L.HN.hitHeroOf(cs), b = L.HN.hitHeroOf(heroOf(L, d, { ...on, put: { slot, id, piece: bag } }, NOW).cs), [x] = L.HN.hitTable(b);
+    const hit = Math.round((L.HN.heroUnit(b).accuracy - L.HN.heroUnit(a).accuracy) * 1000), what = d + ' with ' + id + (piece ? ' (' + piece + ')' : '') + (on === ALL ? ' and everything' : '');
+    if (row.need) { say('HN-SWAP', 'CONTROL: ' + what + ' needs ' + JSON.stringify(row.need)); continue; }
+    if (!L.GS.fixedTraitsOf(id).every((t) => b.traits.some((x) => x.id === t.id && x.rank === t.rank))) say('HN-SWAP', what + ' leaves out the Trait the item always carries');
+    if (!got || got.basic.join() !== [x.min, x.max].join() || Math.abs(got.hitPm - hit) > 1) say('HN-SWAP', what + ' reads ' + JSON.stringify(got) + ', worn it is ' + [x.min, x.max] + ', Hit Chance by ' + hit);
+    else if (Math.abs(got.basicPm - L.HN.hitChange(a, b).basicPm) > 1 || !(got.basicPm !== 0)) say('HN-SWAP', what + ' moves a hit by ' + got.basicPm + ', worn by ' + L.HN.hitChange(a, b).basicPm);
+  }
+  const own = heroOf(L, 'shield', ALL, NOW).cs, idleRow = L.V.verdictFor(L.V.itemOf('steel_sword', { hero: 0, slot: 'weapon' }), L.V.heroFacts(own));
+  if (L.HS.hitsAfter(idleRow, L.V.itemOf('steel_sword')) !== null) say('HN-SWAP', 'the piece already worn says a change');
   if (L.HN.hitHeroOf({ slot: 0, read: () => undefined }) !== null) say('HN-ALL', 'a hero not loaded yet is no null');
   return bad;
 }
 
 const F = 'src/shell/hit-numbers.js';
 const MUTANTS = [
+  ['HN-SWAP Temper rides up a tier', F, 'stays ? x.seated :', 'true ? x.seated :'],
+  ['HN-SWAP the old piece leaves its rarity behind', F, '&& !(swap && swap.slot === k)', ''],
+  ['HN-SWAP a Rare is read as its plain base', 'src/shell/hit-swap.js', 'piece: item.piece ? pieceById(cs, item.piece) : null', 'piece: null'],
+  ['HN-SWAP a Tower weapon has no Trait', F, '.concat(Object.values(equipment).flatMap(fixedTraitsOf))', ''],
+  ['HN-SWAP the Hit Chance stands still', F, 'now.sheet.hit + (b.accuracy - a.accuracy) * 100', 'now.sheet.hit'],
   ['HN-FIGHT the Fighting Style is left out', F, 'mult: (pm * style) / 1000', 'mult: pm'],
   ['HN-FIGHT a rune tier too many', F, 'versionOf(r, tier || 1)', 'versionOf(r, 5)'],
   ['HN-FIGHT the Talents of another weapon type', F, 'buildOf(tl, disciplineOf(wornRoleKey(equipment, ITEMS)))', 'buildOf(tl, null)'],

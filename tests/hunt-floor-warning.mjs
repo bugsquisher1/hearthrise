@@ -117,6 +117,8 @@ async function run(base) {
   for (const size of [1, 2, 3, 4]) for (const role of size === 1 ? ['tank', 'melee_dps', 'ranger', 'mage', 'healer'] : [null]) for (const lv of [...Array(23).keys()].map((i) => i + 2).concat([31, 38, 41, 44, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108])) {
     for (const held of [{}, Object.fromEntries(Object.entries(DANGER_GROUNDS).map(([h, g]) => [h, g.topStep]))]) {
       const a = await advice(lv, size, { role, held }), who = (size === 1 ? role : size) + ' at ' + lv;
+      /* under Level 5 only the tutorial's own ground stands open, and that one is never recommended (Tyler 2026-12-25): shown, not said */
+      if (lv < 5) { if (a.said || a.row.hunt !== 'mill_cellar') sent.push(who + ' is ' + (a.said ? 'recommended ' : 'shown ') + a.row.hunt); continue; }
       if (!a.said) { sent.push(who + ' is sent nowhere'); continue; }
       said++;
       const may = rows.filter((r) => r.band[0] <= lv && !(Number.isInteger(r.endsAt) && lv >= r.endsAt));
@@ -164,7 +166,7 @@ async function run(base) {
   ok('G8', ladder.join() === 'millrace_sewer,millrace_sewer,meadowbrook_thicket,meadowbrook_thicket,meadowbrook_thicket,wickstead,wickstead', 'a four at 5, 7, 8, 9, 11, 12 and 13 is sent to ' + ladder.join());
   /* ...nothing measured, nothing said: no tag, no better gear, no Next ground but off a ground the door closed */
   const mute = { ...HL.recommendation([20, 20], rows, null), levels: [20, 20], pays: null };
-  ok('G8', mute.said === false && rows.every((r) => HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)
+  ok('G8', mute.said === false && rows.every((r) => r.tutorial || HL.adviceTag(r, mute, stepOf(mute, 20)) === '') && rows.every((r) => Number.isInteger(r.endsAt) || HL.nextGroundFrom(r.hunt, mute, rows) === null)
     && (HL.nextGroundFrom('mill_cellar', mute, rows) || {}).hunt === mute.row.hunt && HL.recommendation(400, rows, await paysFor(base, { level: 400 })).said === false, 'with no number it says ' + JSON.stringify(mute));
   /* the road's own line (12-targets 22.9): past a band, the next that pays NEXT_BAND_PM of the best, and never one that pays less */
   const road = (glade) => HL.recommendation([20, 20], rows, { wickstead: 1000, meadowbrook_thicket: 900, mosslight_glade: glade }).row.hunt;
@@ -213,12 +215,12 @@ async function run(base) {
   const baseRows = rows.filter((r) => !packIds.has(r.hunt));
   const tagged = async (lv, size = 1) => { const pays = await paysFor(base, { level: lv, size }), rec = HL.recommendation(Array(size).fill(lv), baseRows, pays), step = STEP.gearStep(baseRows, lv, rec.row.hunt);
     return baseRows.filter((r) => HL.adviceTag(r, rec, step)).map((r) => r.hunt + ':' + HL.adviceTag(r, rec, step)).join(); };
-  ok('G6', await tagged(1) === 'mill_cellar:Recommended', 'Level 1 reads ' + await tagged(1));
-  ok('G6', await tagged(12) === 'wickstead:Recommended,mosslight_glade:Better Gear', 'Level 12 reads ' + await tagged(12));
-  ok('G6', await tagged(17) === 'wickstead:Recommended,mosslight_glade:Better Gear', 'Level 17 reads ' + await tagged(17));
+  ok('G6', await tagged(1) === 'mill_cellar:Tutorial', 'Level 1 reads ' + await tagged(1));
+  ok('G6', await tagged(12) === 'mill_cellar:Tutorial,wickstead:Recommended,mosslight_glade:Better Gear', 'Level 12 reads ' + await tagged(12));
+  ok('G6', await tagged(17) === 'mill_cellar:Tutorial,wickstead:Recommended,mosslight_glade:Better Gear', 'Level 17 reads ' + await tagged(17));
   /* G6 A PARTY READS THE LEVEL TAG, NEVER A PARTY CLAIM (lane/d-party-pace, the full-game sweep's A1: "Recommended for the party" sat on the Mill Cellar) */
   const parties = [await tagged(1, 4), await tagged(11, 4), await tagged(17, 4)];
-  ok('G6', parties[0] === 'mill_cellar:Recommended' && !/party/i.test(parties.join()), 'four friends read ' + parties.join(' | '));
+  ok('G6', parties[0] === 'mill_cellar:Tutorial' && !/party/i.test(parties.join()), 'four friends read ' + parties.join(' | '));
   const war = rows.find((r) => r.hunt === 'coppercap_warrens');
   ok('G2', !!war && HL.heroWords(war) === 'Heroes: 1–4', 'the Warrens card reads ' + JSON.stringify(war && HL.heroWords(war)));
   ok('G2', rows.every((r) => !/party|one hero|solo/i.test(HL.heroWords(r))), 'a ground is labelled solo or party: ' + rows.map((r) => HL.heroWords(r)).join(' | '));
@@ -291,19 +293,21 @@ async function run(base) {
      as outgrown, naming the hero and the ground. A floor is still only a warning (W2): this is the door's exit, not the floor. */
   {
     const cellar = rows.find((r) => r.hunt === 'mill_cellar');
-    const duo = { me: 0, seats: [{ seat: 0, name: 'Wren', level: 5 }, { seat: 1, name: 'Pip', level: 1 }] };
-    const rec = HL.recommendation(HL.adviceLevels(5, duo), rows);
-    ok('G9', !!rec.row && rec.row.hunt !== 'mill_cellar' && rec.row.band[0] <= 5, 'a Level 5 and a Level 1 are advised ' + (rec.row && rec.row.hunt) + ', the ground the leader has outgrown');
+    /* (a party's exit is 8: two or more go back down for the Gnawler, 2026-12-25) */
+    const duo = { me: 0, seats: [{ seat: 0, name: 'Wren', level: 8 }, { seat: 1, name: 'Pip', level: 1 }] };
+    const rec = HL.recommendation(HL.adviceLevels(8, duo), rows);
+    ok('G9', !!rec.row && rec.row.hunt !== 'mill_cellar' && rec.row.band[0] <= 8, 'a Level 8 and a Level 1 are advised ' + (rec.row && rec.row.hunt) + ', the ground the leader has outgrown');
     ok('G9', HL.recommendation([4, 1], rows).row.hunt === 'mill_cellar', 'CONTROL: a party under the exit is still advised the Cellar: ' + HL.recommendation([4, 1], rows).row.hunt);
     const has = typeof HL.seatsOutgrown === 'function' && typeof HL.outgrownWords === 'function';
     ok('G9', has, 'hunt-list.js reads no seat that has outgrown a ground (seatsOutgrown, outgrownWords)');
-    const grown = has ? HL.seatsOutgrown(cellar, duo, 5) : [];
-    if (has) ok('G9', grown.map((s) => s.name).join() === 'Wren' && HL.outgrownWords(cellar, grown, duo) === 'Wren (5) outgrew this hunting ground. Maximum Level: 5.',
+    const grown = has ? HL.seatsOutgrown(cellar, duo, 8) : [];
+    if (has) ok('G9', grown.map((s) => s.name).join() === 'Wren' && HL.outgrownWords(cellar, grown, duo) === 'Wren (8) outgrew this hunting ground. Maximum Level: 8.',
       'Enter\'s off line reads ' + JSON.stringify(HL.outgrownWords(cellar, grown, duo)));
+    if (has) ok('G9', HL.seatsOutgrown(cellar, { me: 0, seats: duo.seats.map((x) => ({ ...x, level: 7 })) }, 7).length === 0, 'a party of 7s is kept from the Gnawler');
     if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You\'ve outgrown this hunting ground. Maximum Level: 5.' && HL.seatsOutgrown(cellar, null, 4).length === 0
       && HL.seatsOutgrown(rows.find((r) => r.hunt === 'meadowbrook_thicket'), duo, 5).length === 0, 'alone, or a ground with no exit, reads wrong');
     /* ...the leader's Move party here too (party-move.js, newcomer audit 2026-12-11 #3): its line holds the outgrown seat as Enter's does */
-    ok('G9', win.includes('const only = first || (hunts && !move ? \'\' : outgrownWords(r, grown, party));') && win.includes('if (only || trains || job) prop(enter, \'disabled\', true);'),
+    ok('G9', win.includes('only = first || ((hunts && !move) || again ? \'\' : outgrownWords(r, grown, party));') && win.includes('if (only || trains || job) prop(enter, \'disabled\', true);'),
       'the Hunts window does not turn Enter off for an outgrown seat');
     const IW = await import(pathToFileURL(join(base, 'src/shell/intent-words.js')).href + '?t=' + Math.random());
     const said = IW.refusalText({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Wren', error: 'outgrown', hunt: 'mill_cellar' }] });
@@ -313,17 +317,19 @@ async function run(base) {
      whose hunt ends at 5, and was in it 15 s). adviceOf reads the server's `level` block and `gold_estimate` section: within NEAR_LEVEL_S of the
      next Level at the Level XP an hour the server says the advised ground pays, the hero is advised as at that Level */
   {
-    const est = await sectionFor(base, { level: 4 });
-    const heroAt = (into, need) => ({ read: (k) => ({ level: { xp: 1000 + into, level: 4, into, need }, gold_estimate: est })[k] });
-    const cellarXp = est.grounds.mill_cellar && est.grounds.mill_cellar.xp;
-    ok('G10', Number.isInteger(cellarXp) && cellarXp > 0, 'CONTROL: the Level 4 estimate pays no Level XP in the Mill Cellar: ' + JSON.stringify(est.grounds.mill_cellar));
-    const need = cellarXp * 100;   // a Level whose rest is far more than ten minutes away
-    const far = HL.adviceOf(heroAt(0, need)), near = HL.adviceOf(heroAt(need - Math.floor(cellarXp / 12), need));
-    ok('G10', !!far && far.said && far.row.hunt === 'mill_cellar', 'CONTROL: a Level 4 hero hours from Level 5 is advised ' + JSON.stringify(far && far.row && far.row.hunt));
-    /* the server measures a Level 4 hero on the Cellar alone, so at 5 nothing is said by number: the window opens on the road's ground for 5, and no
-       line, tag or coach names the Cellar (advisedHunt reads `said`) */
-    ok('G10', !!near && !!near.row && near.row.hunt !== 'mill_cellar' && near.row.band[0] <= 5 && !(near.said && near.row.hunt === 'mill_cellar'),
-      'a Level 4 hero five minutes from Level 5 is advised ' + JSON.stringify(near && near.row && near.row.hunt) + ', the ground that ends its hunt at 5');
+    /* the first Level past the tutorial whose next one is advised another ground (the tutorial's own is never said, whatever is left: 2026-12-25) */
+    const roadAt = async (lv) => HL.recommendation(lv, rows, (await advice(lv, 1)).pays);
+    let at = 5; while (at < 30 && (await roadAt(at)).row.hunt === (await roadAt(at + 1)).row.hunt) at++;
+    const here = (await roadAt(at)).row.hunt, est = await sectionFor(base, { level: at });
+    const heroAt = (into, need) => ({ read: (k) => ({ level: { xp: 1000 + into, level: at, into, need }, gold_estimate: est })[k] });
+    const xp = est.grounds[here] && est.grounds[here].xp;
+    ok('G10', at < 30 && Number.isInteger(xp) && xp > 0, 'CONTROL: no Level under 30 moves the advice: ' + JSON.stringify([at, here]));
+    const need = xp * 100;   // a Level whose rest is far more than ten minutes away
+    const far = HL.adviceOf(heroAt(0, need)), near = HL.adviceOf(heroAt(need - Math.floor(xp / 12), need));
+    ok('G10', !!far && far.said && far.levels.join() === String(at), 'CONTROL: a Level ' + at + ' hero hours from the next is advised at ' + (far && far.levels));
+    ok('G10', !!near && near.levels.join() === String(at + 1), 'a Level ' + at + ' hero five minutes from the next is advised at ' + (near && near.levels));
+    const four = await sectionFor(base, { level: 4 }), low = HL.adviceOf({ read: (k) => ({ level: { xp: 1000, level: 4, into: 0, need: 1e9 }, gold_estimate: four })[k] });
+    ok('G10', !!low && !low.said, 'the tutorial\'s ground is recommended to a Level 4 hero');
     ok('G10', HL.adviceLevel({ level: 4, into: 90, need: 100 }, { xp: 60 }) === 5 && HL.adviceLevel({ level: 4, into: 0, need: 100 }, { xp: 60 }) === 4
       && HL.adviceLevel({ level: 4, into: 99, need: 100 }, null) === 4, 'adviceLevel reads the ten minutes wrong');
   }

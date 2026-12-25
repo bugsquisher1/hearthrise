@@ -2414,8 +2414,8 @@ async function pureRules(M, base) {
     const shown = tab([seat(0, 'shield'), seat(1, 'ranged')], 'mill_cellar');
     if (shown !== 'Higher Depth in ' + M.PS.huntName('mill_cellar')) return 'in town the tab reads ' + JSON.stringify(shown);
     if (tab([seat(0, 'shield', true), seat(1, 'ranged', true)], 'mill_cellar') !== '') return 'the line stayed once the party hunts';
-    /* QA pass 15 B: a party past the Cellar's exit Level was told to hold deeper in the Cellar */
-    const past = tab([seat(0, 'shield', false, 6), seat(1, 'ranged', false, 6)], 'mill_cellar');
+    /* QA pass 15 B: a party past the Cellar's exit Level was told to hold deeper in the Cellar (a party's is 8 since the Gnawler waits for the recruits, 2026-12-25) */
+    const past = tab([seat(0, 'shield', false, 8), seat(1, 'ranged', false, 8)], 'mill_cellar');
     if (!/^Higher Depth in /.test(past) || past.includes(M.PS.huntName('mill_cellar'))) return 'a party that outgrew its last ground reads ' + JSON.stringify(past);
     if (tab([seat(0, 'shield')], 'mill_cellar') !== '') return 'a party of one reads a party line';
     const fresh = tab([seat(0, 'shield'), seat(1, 'wand')], null);

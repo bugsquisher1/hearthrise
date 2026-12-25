@@ -113,7 +113,8 @@ const BOARD = { ok: true, hunting: false, tally: TALLY, board: [
   { task: 'wickstead_turncoats', hunt: 'wickstead', monster: 'turncoat', target: 50, gold: 780, party: false, band_min: 8, held: false, pick: { pick: 'piece', item: 'adept_helmet', qty: 1 } }] };
 /* TW-13 a first visit (fresh-account play 11-13): with no weight asked her answer falls back to the ground's material ("4 Slime Gel"),
    though the first Take paid a helmet; asked in medium (the fixture's Leather Boots) she answers in its helmet. */
-const FIRST_ROW = { task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', target: 25, gold: 25, party: false, band_min: 1, held: false };
+/* (the first task her board offers: the Mill Cellar's is held from the start and never offered, Tyler 2026-12-25) */
+const FIRST_ROW = { task: 'thicket_gray_whelps', hunt: 'meadowbrook_thicket', monster: 'gray_whelp', target: 10, gold: 25, party: false, band_min: 8, held: false };
 const FIRST_BOARD = { ok: true, hunting: false, tally: null, board: [Object.assign({ pick: { pick: 'material', item: 'slime_gel', qty: 4 } }, FIRST_ROW)] };
 const FIRST_WEIGHTED = { ok: true, hunting: false, tally: null, board: [Object.assign({ pick: { pick: 'piece', item: 'leather_helmet', qty: 1 } }, FIRST_ROW)] };
 const TOWN = { hunt: null, state: Object.assign(clone(BASE_ENV.state), { active_kind: 'idle', active_id: null }), tally: TALLY };
@@ -644,7 +645,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       if (!(up && await show(page))) fails.push('TW-13 her window did not open');
       else {
         const READ = () => {
-          const w = document.querySelector('[data-hs-win="tally"]'), why = w.querySelector('.ht-board-why'), r = w.querySelector('.ht-row[data-task="cellar_giant_rats"]');
+          const w = document.querySelector('[data-hs-win="tally"]'), why = w.querySelector('.ht-board-why'), r = w.querySelector('.ht-row[data-task="thicket_gray_whelps"]');
           return { first: !!(w.querySelector('.ht-list').compareDocumentPosition(w.querySelector('.ht-weights')) & Node.DOCUMENT_POSITION_FOLLOWING),
             why: why.classList.contains('is-on') ? why.querySelector('span').textContent : '', toPicker: !w.querySelector('[data-hs-act="to-weight"]').hidden,
             pay: r ? r.querySelector('.ht-pay-name').textContent : null, icon: r ? !!r.querySelector('.ht-pocket .hh-icon') : null,
@@ -655,11 +656,11 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const before = await page.evaluate(READ);
         if (/Slime Gel/.test(before.pay || '') || before.icon) fails.push('TW-13 before the weight lands her board names what she would not pay: ' + JSON.stringify(before));
         if (before.why && before.pick && before.why === before.pick) fails.push('TW-13 the weight line is said twice: ' + JSON.stringify(before));
-        const landed = await wait(page, () => /Leather Hood/.test(document.querySelector('[data-hs-win="tally"] .ht-row[data-task="cellar_giant_rats"] .ht-pay-name')?.textContent || ''), null, 5000);
+        const landed = await wait(page, () => /Leather Hood/.test(document.querySelector('[data-hs-win="tally"] .ht-row[data-task="thicket_gray_whelps"] .ht-pay-name')?.textContent || ''), null, 5000);
         const seen = await page.evaluate(READ);
         const asks = sent(s, 'hr_tally_set');
         if (asks.length !== 1 || asks[0].body.p_weight !== 'medium' || asks[0].body.p_task !== null || asks[0].body.p_order !== null) fails.push('TW-13 a first visit asked ' + JSON.stringify(asks.map((c) => c.body)));
-        if (!landed || !seen.icon) fails.push('TW-13 once the weight landed the rat row reads ' + JSON.stringify(seen));
+        if (!landed || !seen.icon) fails.push('TW-13 once the weight landed the first row reads ' + JSON.stringify(seen));
         if (!seen.first) fails.push('TW-13 the weight picker stands over her board');
         if (seen.why || seen.toPicker || seen.msg || seen.pick !== 'Reward: medium armor') fails.push('TW-13 a first visit reads ' + JSON.stringify(seen));
         /* TW-14 FIRST VISIT: her story (it outlives the weight's answer), no Your tallies section, the picker folded to one line */
@@ -667,10 +668,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (seen.mine || !seen.folded) fails.push('TW-14 a first visit shows ' + JSON.stringify({ mine: seen.mine, folded: seen.folded }));
         if (sent(s, 'hr_tally_accept').length) fails.push('TW-13 a task was taken before a press');
         await idle(page);
-        await page.click('[data-hs-win="tally"] [data-hs-act="take"][data-task="cellar_giant_rats"]', { timeout: 3000 }).catch(() => fails.push('TW-13 the first Take is not pressable'));
+        await page.click('[data-hs-win="tally"] [data-hs-act="take"][data-task="thicket_gray_whelps"]', { timeout: 3000 }).catch(() => fails.push('TW-13 the first Take is not pressable'));
         await page.waitForTimeout(200);
         const tk = sent(s, 'hr_tally_accept');
-        if (tk.length !== 1 || tk[0].body.p_weight !== null || tk[0].body.p_task !== 'cellar_giant_rats') fails.push('TW-13 a first Take sent ' + JSON.stringify(tk.map((c) => c.body)));
+        if (tk.length !== 1 || tk[0].body.p_weight !== null || tk[0].body.p_task !== 'thicket_gray_whelps') fails.push('TW-13 a first Take sent ' + JSON.stringify(tk.map((c) => c.body)));
         if (sent(s, 'hr_tally_set').length !== 1) fails.push('TW-13 the weight was asked ' + sent(s, 'hr_tally_set').length + ' times');
         /* TW-13b HER ANSWER LIES ON NO ROW (QA pass 9: "Taken: Giant Rats" stuck to the window's foot over her board's rows): on a World
            short enough that her window scrolls, the line the press left stands clear of every tally and board row */
@@ -699,7 +700,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await idle(page);
         const msg = await txt(page, W + '.hh-intent-msg');
         if (sent(s, 'hr_tally_set').length !== 1 || msg) fails.push('TW-13 a refused weight ask was sent ' + sent(s, 'hr_tally_set').length + ' times and reads ' + JSON.stringify(msg));
-        await page.click(W + '[data-hs-act="take"][data-task="cellar_giant_rats"]', { timeout: 3000 }).catch(() => fails.push('TW-13 after a refused ask the first Take is not pressable'));
+        await page.click(W + '[data-hs-act="take"][data-task="thicket_gray_whelps"]', { timeout: 3000 }).catch(() => fails.push('TW-13 after a refused ask the first Take is not pressable'));
         await page.waitForTimeout(200);
         const tk = sent(s, 'hr_tally_accept');
         if (tk.length !== 1 || tk[0].body.p_weight !== 'medium') fails.push('TW-13 after a refused ask the first Take sent ' + JSON.stringify(tk.map((c) => c.body)));
@@ -948,17 +949,18 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       const boardHeld = (...tasks) => Object.assign(clone(BOARD), { board: BOARD.board.map((r) => Object.assign({}, r, { held: tasks.includes(r.task) })) });
       const cases = [
         ['taken', clone(TOWN), { held: [wolves(0)], paid_today: 0 }, boardHeld('thicket_gray_wolves'), (st) => st.voice === '200 Gray Wolves in Meadowbrook Thicket. Every kill counts, even while you\'re away, so off you go.'
-          && st.entries === 1 && st.first.cut === 0 && st.rows === 3 && st.takes.every((d) => !d) && st.why === ''],
+          && st.entries === 1 && st.first.cut === 0 && st.rows === 2 && st.takes.every((d) => !d) && st.why === ''],
         ['hunting', { tally: null }, { held: [wolves(112)], paid_today: 0 }, Object.assign(boardHeld('thicket_gray_wolves'), { hunting: true }), (st) => st.voice === '112 down, 88 to go. Every one counts, even while you\'re away.'
           && st.first.cut === 5 && st.first.where.replace(/\u00a0/g, ' ') === 'Meadowbrook Thicket · Not counting here' && st.why === 'Tasks can only be taken in town.' && st.takes.every((d) => d)],
         /* hunting the Cellar with the rats held: the entry says it counts here */
+        /* (a board counts no Mill Cellar row: the tutorial's task is never offered) */
         ['here', { tally: null }, { held: [held(9, 25, 'cellar_giant_rats', 'mill_cellar', 'rat')], paid_today: 0 }, Object.assign(boardHeld('cellar_giant_rats'), { hunting: true }),
           (st) => st.voice === '9 down, 16 to go. Every one counts, even while you\'re away.' && st.first.cut === 3 && st.first.where === 'Counting in Mill Cellar'],
         ['paid', clone(TOWN), { held: [], paid_today: 1, recent: [{ claim: 'c9', at: '2025-10-17T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] }, boardHeld(),
-          (st) => st.voice === 'There you go, 100 gp and 4 Slime Gel. Want another?' && st.entries === 0 && st.rows === 4],
+          (st) => st.voice === 'There you go, 100 gp and 4 Slime Gel. Want another?' && st.entries === 0 && st.rows === 3],
         /* a pay from an older day is not "just paid": her board line */
         ['none', clone(TOWN), { held: [], paid_today: 0, recent: [{ claim: 'c8', at: '2025-10-16T11:40:00.000Z', task: 'cellar_giant_rats', gold: 100, item: 'slime_gel', qty: 4, pick: 'material' }] }, boardHeld(),
-          (st) => st.voice === 'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.' && st.rows === 4],
+          (st) => st.voice === 'Board\'s full of work. Take one and go hunt, and I\'ll pay you when you\'re back.' && st.rows === 3],
         ['capped', clone(TOWN), { held: [held(50, 50, 'wickstead_turncoats', 'wickstead', 'turncoat', true), wolves(140)], paid_today: 3 }, boardHeld('wickstead_turncoats', 'thicket_gray_wolves'),
           (st) => st.voice === 'That\'s three today, and three\'s all I pay for. Bring the Turncoats back tomorrow.' && st.day === 'Paid Today: 3 / 3' && st.read === 'Paid Today: 3 / 3 · Resets in 6h' && st.full && st.first.done
             && st.first.get === 'Complete. Paid after the daily reset. Reward: 780 gp and an Adept Hat' && st.first.cut === 10],

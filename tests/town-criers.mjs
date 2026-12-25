@@ -446,9 +446,14 @@ async function pureRules(M) {
       if (!L.heldCard(ctxOf(fresh, [fresh, peer]))) fail('TC-7 a second fresh hero holds no card');
       L.actCoach(ctxOf(fresh, [fresh, peer]), {}, 'coach-off', { type: 'click', target: on });
       if (!(fresh.record.residue.tips && fresh.record.residue.tips.on === false) || !(peer.record.residue.tips && peer.record.residue.tips.on === false)) fail('TC-7 Don\'t show tips did not turn the switch off for every open hero: ' + JSON.stringify([fresh.record.residue.tips, peer.record.residue.tips]));
-      if (L.heldCard(ctxOf(fresh, [fresh, peer])) !== null) fail('TC-7 a card is held with tips off');
+      /* (the tutorial's own way on stays: a door the hunt waits at, the page and button that start it. A hero past it holds nothing, 2026-12-25) */
+      const quiet = (c) => c === null || !!(c.door || c.start || c.page), old = geared(hero(M, { residue: { coach: {} }, lv: 26 }));
+      if (!L.heldCard(ctxOf(old))) fail('TC-7 CONTROL: the hero past the tutorial holds no card with tips on');
+      L.actCoach(ctxOf(old), {}, 'coach-off', { type: 'click', target: on });
+      if (L.heldCard(ctxOf(old)) !== null) fail('TC-7 a hero past the tutorial holds a card with tips off');
+      if (!quiet(L.heldCard(ctxOf(fresh, [fresh, peer])))) fail('TC-7 a card is held with tips off');
       const r1 = reloaded(M, fresh), r2 = reloaded(M, peer, { slot: 1 });
-      if (L.heldCard(ctxOf(r1, [r1, r2])) !== null) fail('TC-7 tips came back after a reload');
+      if (!quiet(L.heldCard(ctxOf(r1, [r1, r2])))) fail('TC-7 tips came back after a reload');
       const row = M.settings.SETTINGS.find((r) => r.id === 'ui.tips');
       M.model.write({ character: r1, peers: () => [r1, r2], hud: {} }, row, true);
       if (!L.heldCard(ctxOf(r1, [r1, r2]))) fail('TC-7 the setting on did not bring the card back');

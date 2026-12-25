@@ -1241,7 +1241,7 @@ const cases = {
     /* the card speaks of the drink the hero HAD (QA pass 14: the untouched bar holds its own Turnip Juice before the store's): its own juice drunk */
     const ownDrink = T.slots.findIndex((s) => s.id === 'turnip_juice');
     const brewed = say(R({ ...inThicket, supplies: [{ item: 'turnip_juice', source: 'own', count: 1, gold: 0 }] }));
-    if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'Abilities spend Mana, the blue bar. The hero drinks Turnip Juice when Mana is low. Brew more in Work before it runs out.' || brewed.barSlot !== ownDrink) {
+    if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'Abilities spend Mana, the blue bar. The hero drinks Turnip Juice when Mana is low.' || brewed.barSlot !== ownDrink) {
       return 'with its own juice drunk the drink card reads ' + JSON.stringify(brewed && brewed.text) + ' on slot ' + (brewed && brewed.barSlot) + ' (own juice on slot ' + ownDrink + ')'; }
     /* a damage hero on its own default, Offensive (a tank's own is Defensive since 1621-party-styles-role-defaults, so the lesson is a ranger's) */
     const dps = { ...inThicket, supplies: own(3), role: 'ranger', stance: 'offensive' };
@@ -1838,7 +1838,7 @@ const cases = {
     const folded = (html) => html.includes('is-min') && html.includes('data-hs-act="coach-open"') && !html.includes(FULL);
     if (!folded(draw(cs))) return 'minimized, the coach still shows its text: ' + draw(cs);
     if (!folded(draw(cs))) return 'a re-render opened the folded coach';
-    if (!draw(cs).includes('>Mill Cellar</button>')) return 'the folded tab does not show the title: ' + draw(cs);
+    if (!draw(cs).includes('>Welcome to Hearthrise</button>')) return 'the folded tab does not show the title: ' + draw(cs);
     if (draw(cs).includes('hs-coach-new')) return 'a fresh fold already carries the new mark';
     /* a reload: the server's residue bag read into a fresh session (JSON, through the allowlist) */
     cs = hero(env(), JSON.parse(JSON.stringify(cs.record.residue)));
@@ -1849,7 +1849,7 @@ const cases = {
     const later = { ...env('meadowbrook_thicket'), state: { level_xp: deepXp }, level: srvLevel(M, deepXp), skills: { defense: { xp: 0, level: 1 } } };
     cs = hero(later, cs.record.residue);
     const marked = draw(cs);
-    if (!folded(marked) || !marked.includes('hs-coach-new') || marked.includes('>Mill Cellar</button>')) return 'a new card while folded: no mark, or it opened: ' + marked;
+    if (!folded(marked) || !marked.includes('hs-coach-new') || marked.includes('>Welcome to Hearthrise</button>')) return 'a new card while folded: no mark, or it opened: ' + marked;
     /* the hunt bar (built once) redraws the coach when the fold or the card changes, and only then */
     let node = null, inserts = 0;
     const attrOf = (h, a) => (new RegExp(a + '="([^"]+)"').exec(h) || [])[1] || null;

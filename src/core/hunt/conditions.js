@@ -30,6 +30,9 @@
 // (Tyler 2026-10-21: the game never picks a supply): a new hero, whose stored bar
 // holds nothing, runs the start kit's bar (src/data/start-kit.js START_BAR).
 //
+// TARGETS IN RANGE (enemies_in_range) counts what the slot could be aimed at; a
+// slot saved with enemies_in_aoe on an action that hits one reads as it.
+//
 // THE AREA FOOTPRINT (enemies_in_aoe; the area a shot or a cast hits). A
 // footprint is an n x n square of tiles placed on a candidate AIM: every
 // engaged monster the hero can reach (range + line of sight). An odd n is
@@ -67,6 +70,7 @@ import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
 import { castsCovering, hiding } from './marks.js';
 import { elementPermille } from '../elements.js';
+import { typePmOf } from '../combat.js';
 import { bared } from './targeting.js';
 import { STATUSES } from '../../data/statuses.js';
 import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
@@ -477,6 +481,8 @@ const shapedRow = (slot) => {
 export function areaTopOf(slot, h) {
   const sh = shapedRow(slot);
   if (sh) return Math.min(tilesMax(areaSpec(sh)), Number.isInteger(sh.maxHits) ? sh.maxHits : Infinity);
+  const own = slot.action.type === 'ability' ? ABILITIES[slot.action.id] : null;
+  if (own && own.spreads) return (2 * own.spreads + 1) ** 2;
   const n = footprintOf(slot, h);
   return n * n;
 }
@@ -593,17 +599,40 @@ function slotStock(cx) {
   return row && row.rune ? leftOf(hs, row.rune) : 0;
 }
 
-/* THE SLOT'S ELEMENT AGAINST ITS AIM, permille (core/elements.js elementPermille, never 0), or null when the slot strikes
-   with no element or has no monster to judge. An ability strikes with its row's element; an attack slot's shot with the
-   hero's own (damage.js: every shot lands as the unit's element). Its aim: the one an earlier condition of the slot found
-   (enemies_in_aoe), else the hero's own target. */
-function elementVs(cx) {
+/* What monster `t` takes of a blow of `element` from a weapon of `type`, permille: both answers, as damage.js lands them (a resistance gone while bare). */
+const answerPm = (t, element, type) => (bared(t, element ? elementPermille(MONSTERS[t.kind], element) : 1000) * (type ? bared(t, typePmOf(MONSTERS[t.kind], type)) : 1000)) / 1000;
+
+/* THE SLOT'S ATTACK AGAINST ITS AIM, permille (answerPm), or null when the slot strikes nothing or has no monster to judge. An
+   ability strikes with its row's element; an attack slot's shot with the hero's own (damage.js: every shot lands as the unit's
+   element); both with the worn weapon's type. Its aim: the one an earlier condition of the slot found (enemies_in_aoe), else
+   the hero's own target. */
+function attackVs(cx) {
   const a = cx.slot && cx.slot.action;
-  const el = !a ? null : a.type === 'ability' ? (ABILITIES[a.id] && ABILITIES[a.id].element) || null
-    : a.type === 'attack_with_item' ? cx.u.element || null : null;
+  if (!strikes(a)) return null;
+  const el = a.type === 'ability' ? ABILITIES[a.id].element : cx.u.element;
   const t = cx.aim && cx.aim.alive ? cx.aim : Number.isInteger(cx.u.target) ? cx.inst.world.units.find((x) => x.id === cx.u.target) : null;
-  if (!el || !isMonster(t) || !MONSTERS[t.kind]) return null;
-  return bared(t, elementPermille(MONSTERS[t.kind], el));
+  return isMonster(t) && MONSTERS[t.kind] ? answerPm(t, el, cx.u.weaponType) : null;
+}
+/** Does action `a` land a blow, so a target can be weak to it or resist it? */
+export function strikes(a) {
+  const row = a && a.type === 'ability' ? ABILITIES[a.id] : null;
+  return !!a && (a.type === 'attack_with_item' || !!row && (Number.isInteger(row.hitPm) || !!row.element));
+}
+
+/* Does the hero's target resist what any living hero of the party strikes with: its basic attack, or an ability on its bar? */
+function resistsParty(cx) {
+  const t = foeTarget(cx);
+  if (!isMonster(t) || !MONSTERS[t.kind]) return false;
+  return alliesOf(cx.inst, cx.u).some((a) => {
+    const h = (cx.inst.heroes && cx.inst.heroes[a.id]) || (a === cx.u ? cx.h : null), under = (el) => answerPm(t, el, a.weaponType) < 1000;
+    return under(a.element) || slotsFor(h, 'ability').some((r) => strikes(r.slot.action) && under(ABILITIES[r.slot.action.id].element));
+  });
+}
+
+/* THE ENEMIES THE HERO COULD AIM THIS SLOT AT: in the ability's own reach, else the weapon's; never one the slot ignores. */
+function inRangeOf(cx) {
+  const a = cx.slot && cx.slot.action, row = a && a.type === 'ability' ? ABILITIES[a.id] : null, range = (row && row.reach) || (cx.h && cx.h.range), aims = aimsAtMonsters(cx.slot);
+  return engagedFoes(cx.inst, cx.u).filter((m) => reaches(cx.inst, cx.u, range, m) && !(aims && ignores(cx.slot, m))).length;
 }
 
 /* The hero's own target, while it stands and is a foe (sides.js), else null. */
@@ -636,7 +665,9 @@ const EVAL = Object.freeze({
   self_mana_pct: (cx) => share(cx.u.mana, cx.u.maxMana),
   ally_hp_pct: (cx, c) => { const a = allyOf(cx, c.subject, 'hp'); if (a) cx.ally = cx.ally || a; return a ? share(a.hp, a.maxHp) : null; },
   ally_mana_pct: (cx, c) => { const a = allyOf(cx, c.subject, 'mana'); return a ? share(a.mana, a.maxMana) : null; },
+  enemies_in_range: inRangeOf,
   enemies_in_aoe: (cx) => {
+    if (areaTopOf(cx.slot, cx.h) === 1) return inRangeOf(cx);
     const own = cx.slot && cx.slot.action.type === 'ability' ? ABILITIES[cx.slot.action.id] : null;
     if (own && own.spreads) { const s = spreadAim(cx.inst, cx.u, cx.h && cx.h.range, own, cx.slot); if (s) cx.aim = s.aim; return s ? s.count : 0; }
     const base = shapedRow(cx.slot), sh = base && shapeNow(cx.u, rowFor(cx.u, base.id), cx.atMs);   // (as this hero casts it: thrown axes reach farther, talent-rows.js)
@@ -661,10 +692,11 @@ const EVAL = Object.freeze({
   enemy_casting: (cx, c) => castsCovering(cx.inst, c.subject === 'any' ? alliesOf(cx.inst, cx.u) : [cx.u]).length,
   /* The fight is on: the hunt is in its fight phase and a monster holds one of the party. */
   in_fight: (cx) => cx.inst.world.phase === 'fight' && engagedFoes(cx.inst, cx.u).length > 0,
-  /* What the slot's own element does to its aim (an earlier condition's, else the hero's target): weak = it takes more
-     from it, resists = it takes less (core/elements.js: never 0). A slot with no element is neither. */
-  target_weak: (cx) => { const pm = elementVs(cx); return pm !== null && pm > 1000; },
-  target_resists: (cx) => { const pm = elementVs(cx); return pm !== null && pm < 1000; },
+  /* What the slot's own attack does to its aim (an earlier condition's, else the hero's target): weak = it takes more
+     from it, resists = it takes less (never 0). A slot that strikes nothing is neither. */
+  target_weak: (cx) => { const pm = attackVs(cx); return pm !== null && pm > 1000; },
+  target_resists: (cx) => { const pm = attackVs(cx); return pm !== null && pm < 1000; },
+  target_resists_party: resistsParty,
   item_qty: (cx, c) => {
     const s = c.subject || 'item';
     const hs = cx.h && cx.h.hs;

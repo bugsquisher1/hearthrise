@@ -89,7 +89,7 @@ function pieceRows(cs, id, piece = null) {
   const slot = equipSlotFor(id, equipmentOf(cs) || {}), worn = slot ? (equipmentOf(cs) || {})[slot] || null : null, lv = levelOf(cs);
   const swap = new Map(compare(id, worn, lv ? { level: lv.level, equipment: equipmentOf(cs) || {} } : undefined, { piece, worn: slot ? wornPieceOf(cs, slot) : null }).map((d) => [d.label, d]));
   const il = t('item.item_level'), level = swap.has(il) ? [{ label: il, text: whole(pieceLevel(piece || { base: id })) }] : [];
-  return level.concat(statLines(id)).slice(0, LINES).map((l) => { const d = swap.get(l.label); return { label: l.label, value: l.text, change: d && d.text !== l.text ? d.text : '', tone: d ? (d.delta > 0 ? 'gain' : 'loss') : '' }; });
+  return level.concat(statLines(id, piece)).slice(0, LINES).map((l) => { const d = swap.get(l.label); return { label: l.label, value: l.text, change: d && d.text !== l.text ? d.text : '', tone: d ? (d.delta > 0 ? 'gain' : 'loss') : '' }; });
 }
 
 /** One reward as it stands on the stone: { kind, name, use, line, rare, facts: [{ label, value, change, tone }], icon }. */

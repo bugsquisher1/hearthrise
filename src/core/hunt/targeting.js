@@ -31,7 +31,7 @@ import { makeEvent } from './events.js';
 import { engagedFoesOf, engagedMonstersOf, livingMonstersOf, livingHeroesOf, heroUnitsOf, staleIndex } from './unit-index.js';
 import { sideOf, isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
-import { reaimOf } from './monster-roles.js';
+import { reaimOf, wanders } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
 import { hasEffect, isBare } from './status-effects.js';
 import { guardPmOf } from './boss-guard.js';
@@ -258,6 +258,12 @@ export function holderTank(inst) {
 export function challengeable(inst, k) {
   return inReachOf(inst, k);
 }
+/** THE CHALLENGE HOLDS ON: the monsters tank `k` already holds in its reach whose hold ends before its next Challenge could land, and that would turn
+    away then (monster-roles.js wanders: a Shooter, a Caster). The Challenge renews them, so what it holds never leaves for a moment and comes back.
+    The Talents of v0.3.44 dropped the old Hold Fast, and one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway,
+    and only the holding tank renews: what a second tank picked up goes to the holder when its hold ends. */
+export const renewable = (inst, k) => (!isTank(k) || !k.alive || holderTank(inst) !== k ? []
+  : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && CHALLENGE.radius >= cheb(m, k) && wanders(inst, m)));
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {
   if (!isTank(k) || !k.alive) return [];
@@ -277,6 +283,7 @@ export function challengeFrom(inst, sc, k) {
   const took = challengeable(inst, k);
   const hold = CHALLENGE.holdMs;
   for (const m of took) { retarget(inst, m, k.id, sc); m.queued = false; m.holdMs = hold; }
+  for (const m of renewable(inst, k)) m.holdMs = hold;
   if (took.length) sc.emit(makeEvent('challenge', sc.atMs, { u: k.id }));
   if (took.length) queueOn(inst, k, 'taunt', { n: took.length, list: took });
   return took.length;

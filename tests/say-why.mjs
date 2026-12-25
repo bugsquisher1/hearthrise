@@ -385,7 +385,7 @@ export const REASONS = Object.freeze({
   /* Single pieces on the Weighhouse (1271-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */
   'src/shell/windows/market/sell-pieces.js': [
     { cond: 'v.off || !!g', words: "mw('shop.offer_lost')", where: 'a Rare\'s price and chips: while a lost answer is out they hold the price that was sent, and the window\'s line says to press again' },
-    { cond: 'v.off || (!g && !!s.why)', words: "text(foot.querySelector('.hw-mk-why'), s.why || f.msg);", where: 'List a Rare: its own line says the reason (set a price, under the store\'s price, over the highest price the server said, short of the fee), and data-off-why says it on a press' },
+    { cond: 'v.off || (!g && !shut && (!!s.why || !ask))', words: "text(foot.querySelector('.hw-mk-why'), s.why || f.msg);", where: 'List a Rare: its own line says the reason (set a price, under the store\'s price, over the highest price the server said, short of the fee), and data-off-why says it on a press' },
   ],
   /* Wanted orders (market release 1, lane/market-wanted-client): Browse's Post a Wanted and the piece Wanted under Rares */
   'src/shell/windows/market/wanted.js': [
@@ -449,13 +449,16 @@ export const REASONS = Object.freeze({
     { cond: '!!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
     { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: rule })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level or the hunt\'s rule for it (huntWearWhy); where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
-    { cond: 'sc.pending || !bw || !!bw.off', words: 'bw.text + (bw.off ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says' },
+    { cond: 'sc.pending || !!held || !bw || !!bw.off', words: 'bw.text + (bw.off ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says' },
     { cond: 'sc.pending || !!storeWhy', words: "(storeWhy ? ' · ' + storeWhy : '')", where: 'a Trait piece\'s Deposit (1627-rare-storage-town.sql): off in a hunt, which the button says' },
-    { cond: 'sc.pending || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
+    /* a locked Rare (2950-rare-lock.sql): the row's own Unlock says "Item locked" beside every press the lock holds off */
+    ...['sc.pending || !!held || !!why', 'sc.pending || !!held || !bw || !!bw.off', 'sc.pending || !!shut || !!held', 'sc.pending || !!held'].map((cond) => (
+      { cond, words: "held ? held + ' · ' + t('controls.unlock')", where: 'a locked Rare\'s presses: its Unlock, in the same row, reads "Item locked · Unlock", and data-off-why says it on a press' })),
+    { cond: 'sc.pending || !!held || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
     { cond: 'sc.pending || !!sw.off', words: 'text(onB, sw.off || sw.press)', where: 'a Trait piece\'s Equip on another hero: the press itself reads "Wenna is hunting" while she is out' },
     /* a Rare's List on market (lane/market-pieces-client): off while the server's last market answer says trading is off */
-    { cond: 'sc.pending || shut', words: "text(mkB, shut ? t('bag.trading_later')", where: 'a Rare\'s List on Market: the press itself reads "Trading opens with the Market" while trading is off, and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!shut || !!held', words: "text(mkB, shut || tw('controls.list_on_market'))", where: 'a Rare\'s List on Market: the press itself reads "Trading opens with the Market" while trading is off, and data-off-why says it on a press' },
   ],
   /* lane/imbue-live: an imbuement row's Imbue (hr_imbue_apply): off mid-hunt, on a bare slot, under its band (the server's `wearable`) or short of
      the fee, and the need line under its name says which */
@@ -495,7 +498,7 @@ export const REASONS = Object.freeze({
     { cond: 'press.off', words: 'if (!take) return { words: day, off: true', where: 'the store\'s day for town goods has not one unit left (1288-store-day-budget.sql): the button reads what is left of it (storeWords), and data-off-why says it on a press' },
     { cond: '!plan.lines.length', words: "t('shop.sell_junk')", where: 'the label carries the total only when there is junk' },
     /* a Rare's Sell in the Shop (lane/drop-notice-phone, hr_piece_sell): off when the store pays nothing for it or today's piece sales are spent */
-    { cond: 'sc.pending || !!s.why', words: "text(b, s.why || t('shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
+    { cond: 'sc.pending || (!!s.why && !s.piece.locked)', words: "s.why || t('shop.piece_sell_for'", where: 'a Rare\'s Sell: the button itself reads why (the store does not buy it, today\'s piece sales are spent), and data-off-why says it on a press' },
   ],
   'src/shell/windows/kind-row.js': [
     /* the phone picker's held-only kind (Junk, v0.3.36): an option the bag holds none of is hidden as well as off, so nothing shows off */
@@ -786,7 +789,7 @@ export const REASONS = Object.freeze({
     { cond: '!b.work', words: "if (!b.work && !out.length) out.push(['', t('farm.tend_none')]);", where: 'Tend Field: Pending Work above it reads "None", and every plot it leaves empty says why on its row' },
   ],
   'src/shell/windows/configure-action.js': [
-    { cond: 'm.range[', words: "prop(num, 'value', String(c.value))", where: 'a step with nowhere to go: the number beside it is at its end' },
+    { cond: 'range[', words: "prop(num, 'value', String(c.value))", where: 'a step with nowhere to go: the number beside it is at its end' },
     { cond: 'off', words: "text(el.querySelector('.ca-need-t'), r.locked ? r.need || '' : '')", where: 'a locked row names what it needs under its name, whole in its title (rowNeed; UI audit 2026-11-18, phone-touch PH-1)' },
     { cond: 'MAX_CONDITIONS', words: 'MAX_CONDITIONS', where: 'the conditions list (OPEN: no words at the cap)' },
     { cond: 'd.action.id', words: 'd.action.id', where: 'Save needs an action picked' },

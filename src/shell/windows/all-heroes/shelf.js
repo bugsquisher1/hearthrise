@@ -13,6 +13,8 @@ import { unopenedOf } from '../../../session/piece-sections.js';
 import { shortName } from '../storage-iron/model.js';
 import { cellHtml } from './cells.js';
 import { raresView, storeView } from './state.js';
+import { bySlot, gearRead, isGear, useOfSquare } from '../../gear-use.js';
+import { paintFaces } from '../../widgets/gear-marks.js';
 import '../../../data/text/late/allheroes.js';
 
 export function shelfHtml() {
@@ -22,19 +24,27 @@ export function shelfHtml() {
     + '<div class="ah-well">' + IK.btn('', { act: 'ah-seals', cls: 'ah-seals' }) + '<div class="ik-grid"></div><p class="ah-none"></p></div><p class="ah-say" aria-hidden="true"></p></section></div>';
 }
 
+/* Storage's gear in the order it is worth looking at: an upgrade for a hero, one to compare, then spare; each slot by slot */
+const USE_AT = Object.freeze({ who: 0, keep: 1, spare: 2 });
+function byUse(ctx, list) {
+  const read = gearRead(ctx), at = (r) => (isGear(r.id) ? USE_AT[useOfSquare(read, null, r).use] : 3);
+  return bySlot(list).map((r) => [at(r), r]).sort((a, b) => a[0] - b[0]).map(([, r]) => r);
+}
+
 export function patchShelf(el, ctx, sc) {
-  const s = storeView(ctx, sc), rules = rulesOf(ctx.character), store = el.querySelector('.ah-store'), used = store.querySelector('.ah-used');
+  const s = storeView(ctx, sc), stacks = sc.tab === 'gear' && sc.sort === 'type' ? byUse(ctx, s.list) : s.list, rules = rulesOf(ctx.character), store = el.querySelector('.ah-store'), used = store.querySelector('.ah-used');
   text(used, s.cap ? t(s.used >= s.cap ? 'allheroes.full' : 'allheroes.used', { used: whole(s.used), cap: whole(s.cap) }) : '');
   cls(used, 'is-full', !!s.cap && s.used >= s.cap);
   /* one chest needs no tabs */
   markup(store.querySelector('.ah-chests'), s.chests.length < 2 ? '' : IK.tabs(IK.tab(t('allheroes.all_chests'), { on: !s.at, act: 'ah-chest', attrs: { 'data-chest': '' } })
     + s.chests.map((c) => IK.tab(shortName(c), { on: s.at === c.id, act: 'ah-chest', attrs: { 'data-chest': c.id, 'data-drop': 'store' } })).join('')));
-  markup(store.querySelector('.ik-grid'), s.rares.map((p) => cellHtml(ctx.glyphs, { key: 'p:' + p.id, id: p.base, piece: p })).join('')
-    + s.list.map((r) => cellHtml(ctx.glyphs, { key: 's:' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id) })).join(''));
+  markup(store.querySelector('.ik-grid'), s.rares.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p, locked: p.locked })).join('')
+    + stacks.map((r) => cellHtml(ctx, null, { key: 's:' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id) })).join(''));
   text(store.querySelector('.ah-none'), s.list.length || s.rares.length ? '' : t(s.used ? 'allheroes.no_match' : 'allheroes.storage_none'));
   const rares = el.querySelector('.ah-rares'), list = raresView(ctx, sc), seals = unopenedOf(ctx.character).length, b = rares.querySelector('.ah-seals');
   prop(b, 'hidden', !seals);
   text(b, seals ? t('allheroes.sealed', { count: seals }) : '');
-  markup(rares.querySelector('.ik-grid'), list.map((p) => cellHtml(ctx.glyphs, { key: 'p:' + p.id, id: p.base, piece: p })).join(''));
+  markup(rares.querySelector('.ik-grid'), list.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p, locked: p.locked })).join(''));
   text(rares.querySelector('.ah-none'), list.length || seals ? '' : t(sc.query || sc.tab !== 'all' ? 'allheroes.no_match' : 'allheroes.rares_none'));
+  paintFaces(el, ctx);
 }

@@ -5,6 +5,25 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.52 — 2026-12-27 (Gear Made Clear)
+
+**Gear sorted by use.** The Gear tab in All Heroes has groups for Upgrades, For Other Heroes, Alternatives, Spare Gear and Supplies. View Upgrades in the Inventory opens it.
+
+**Marks on every piece of gear.** Each square shows the Item Level, a green arrow for an upgrade and a hero's face when it is an upgrade for someone else. Spare gear is dimmed. The Gear tab explains every mark.
+
+**Compare two items side by side.** Compare replaces Trade-off in Item Details, the Shop, All Heroes and the Hunt Report. It shows both items in full, with the change in hits.
+
+**Lock your Rares.** Lock Item works on Rares and better. A locked item can't be sold, given away, broken down or changed until you unlock it. You can still equip and store it.
+
+**Targets in Range counts what is in range.** The old rule counted how many monsters one use would hit, so some abilities were never used. Area abilities have a separate Targets Hit rule.
+
+**Smaller fixes.**
+- In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.
+- The Hunt Analyzer counts gold earned in the Burning Tower.
+- Party XP/h is right for a hero who joins or rejoins a hunt already running.
+- Clan chat names the Signature a hero won.
+- Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
+
 ## v0.3.51 — 2026-12-26 (Every Weapon Drops)
 
 **Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
@@ -25,7 +44,11 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Mute the Town Crier.** Press Crier in Chat, or turn it off in the Chat settings.
 
+**Recommended follows your own hunts.** Once your party has hunted more than one ground, the Hunts list recommends the one that paid it best. An icon in the corner of a ground shows if it is great for XP or for gold.
+
 **Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
+
+**The town holds still.** Opening or closing a window in town no longer moves the camera.
 
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 

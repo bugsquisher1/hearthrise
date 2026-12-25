@@ -15720,7 +15720,7 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
+     "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, renewMs: 2000, holderMinHpPm: 900 });",
      "binding": "CHALLENGE"
     },
     {
@@ -15729,7 +15729,7 @@
      "binding": "HUNT_ROLES"
     }
    ],
-   "definition": "Challenge takes every monster within 6 tiles not on a tank and holds it 8 s (not under 90% HP holder); a Healer's basic draws a free monster 18% of the time",
+   "definition": "Challenge takes every monster within 6 tiles not on a tank and holds it 10 s (not under 90% HP holder), and renews a shooter or caster it holds with 2 s or less left (renewMs); a Healer's basic draws a free monster 18% of the time",
    "range": "tiles, ms, permille",
    "touches": "who takes damage in a party (the front hero takes 92 to 100% on nine of 14 grounds)",
    "outcomes": [
@@ -15769,7 +15769,7 @@
    "perturb": {
     "kind": "patch",
     "from": [
-     "src/data/hunt-roles.js: export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
+     "src/data/hunt-roles.js: export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, renewMs: 2000, holderMinHpPm: 900 });",
      "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,"
     ],
     "existingPatches": []
@@ -15782,7 +15782,7 @@
     }
    ],
    "evidence": "CONFIRMED (read)",
-   "authored": "cad7a729561ab32c"
+   "authored": "05bb4bd6168c3e97"
   },
   {
    "id": "party.positioning",
@@ -22687,9 +22687,10 @@
    "keys": [
     "holdMs",
     "holderMinHpPm",
-    "radius"
+    "radius",
+    "renewMs"
    ],
-   "typed": 3
+   "typed": 4
   },
   "src/data/rule-subjects.js#HERO_DISTANCE": {
    "pin": "count",

@@ -71,7 +71,12 @@
 :root[data-ui="iron"] .rp-shelf > li > .ik-sock.is-sel { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); box-shadow: inset 0 0 0 var(--m-ap) var(--k-btn-sel); }
 :root[data-ui="iron"] .rp-shelf > li > .ik-sock[data-hs-act]:hover { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
 :root[data-ui="iron"] .rp-shelf .ik-sock[data-hs-act] { padding: 0; border: 0; cursor: pointer; }
-:root[data-ui="iron"] .ik-sock.is-dep > :not(.ik-q) { opacity: .4; }
+:root[data-ui="iron"] .ik-sock.is-dep > :not(.ik-q, .rp-went) { opacity: .4; }
+/* sold, equipped, stored or given: its mark stands on the dimmed square */
+:root[data-ui="iron"] .rp-went { position: absolute; left: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); color: var(--k-value); pointer-events: none; }
+:root[data-ui="iron"] .rp-went:empty { display: none; }
+:root[data-ui="iron"] .ik-sock[data-went] .gm-cut { display: none; }   /* where it went has the corner */
+:root[data-ui="iron"] .rp-went > svg { display: block; width: 100%; height: 100%; }
 /* a Rare's icon in a kit socket: the gem says its rarity, so the icon drops its own frame */
 :root[data-ui="iron"] :is(.rr, .rp-shelf) .ik-sock > .hh-std { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.rr, .rp-shelf) .ik-sock > .hh-std img { width: 100%; height: 100%; image-rendering: pixelated; }
@@ -84,6 +89,7 @@
 :root[data-ui="iron"] .rr-auto > i { width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); background: url('../../assets/ui/iron/report/check.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
 :root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-ups { justify-self: start; margin-top: 6px; }
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
 :root[data-ui="iron"] .rp-act.is-away { visibility: hidden; }   /* the sheet is on a Rare, or on nothing */
 :root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
@@ -287,6 +293,10 @@
 :root[data-ui="iron"] .rr-verdict:is([data-mark="soon"], [data-mark="none"]) > i { display: none; }
 :root[data-ui="iron"] .rr-worn > .ik-sock.is-coming > * { opacity: .6; }   /* on its way: put on in a hunt, on the hero at the next save */
 :root[data-ui="iron"] .rr-verdict b { font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
+:root[data-ui="iron"] .rr-verdict.is-long b { letter-spacing: 0; }
+:root[data-ui="iron"] .rr-verdict.is-bare > :is(i, b), :root[data-ui="iron"] .rr-verdict.is-long > i { display: none; }   /* a Trade-off is the press alone (owner 2026-12-25) */
+:root[data-ui="iron"] .rr-verdict > button { flex: none; margin-left: auto; padding: 0; min-height: 0; font-size: var(--t-micro); line-height: 1.15; }
+:root[data-ui="iron"] .rr-verdict.is-bare > button { margin-left: 0; }
 :root[data-ui="iron"] .rr-facts .is-gain, :root[data-ui="iron"] .rr-facts .is-gain > b { color: var(--k-gain); }
 :root[data-ui="iron"] .rr-facts .is-loss, :root[data-ui="iron"] .rr-facts .is-loss > b { color: var(--k-loss); }
 :root[data-ui="iron"] .rr-more { font: 700 var(--t-micro)/1.25 var(--f-ui); color: var(--k-head); cursor: help; }

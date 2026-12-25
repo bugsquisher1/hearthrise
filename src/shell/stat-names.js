@@ -6,6 +6,7 @@
 // Pure.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
+import { JEWEL_PERKS } from '../data/jewelry.js';
 import { dec } from '../data/lang.js';
 import { whole, MINUS } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -20,6 +21,7 @@ export function statName(key) {
   const [k, kind] = key.split('.');
   if (k === 'resistPm') return t('bag.iv_resist', { element: t('monster.el_' + kind) });
   if (k === 'bane') return t('item.stat_bane', { kind: baneKindName(kind) });
+  if (k === 'perk') return JEWEL_PERKS[kind].name;
   return t(NAMES[k]);
 }
 /** Strength of each kind counts only under its own kind of weapon (src/core/strength-part.js), so its row's tip says which. A +skill's says
@@ -29,7 +31,7 @@ const plusTip = (key) => { const w = plusWorth(key, 1); return !w ? '' : w.taken
 /** "+4", "−1.5%"; a resistance is damage not taken, so more of it reads as less. */
 export function statText(key, v) {
   const k = key.split('.')[0], up = k === 'resistPm' ? v < 0 : v > 0, n = Math.abs(v);
-  return (up ? '+' : MINUS) + (k === 'critB' || k === 'bane' || k === 'damage' ? dec(Math.round(n * 1000) / 10) + '%' : k === 'steadyPm' || k === 'mightPm' || k === 'resistPm' ? dec(n / 10) + '%' : whole(n));
+  return (up ? '+' : MINUS) + (k === 'critB' || k === 'bane' || k === 'damage' || k === 'perk' ? dec(Math.round(n * 1000) / 10) + '%' : k === 'steadyPm' || k === 'mightPm' || k === 'resistPm' ? dec(n / 10) + '%' : whole(n));
 }
 
 /** The first `room` of `list`, and one each way when it holds both: three losses under "Trade-off" read as a mistake. `up(x)`: is it a gain? Pure. */

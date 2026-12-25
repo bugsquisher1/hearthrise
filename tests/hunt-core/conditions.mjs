@@ -69,7 +69,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/2775-boss-attack-conditions.sql';
+const METRICS_MIGRATION = 'supabase/migrations/2940-targets-in-range.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -316,6 +316,9 @@ const cases = {
     /* every test the picker can offer has its name there (action-iron/when.js `configure.test_<id>`), the ones behind a switch too */
     const names = readFileSync(join(M.root, 'src/data/text/configure.js'), 'utf8'), unnamed = M.CM.METRICS.filter((m) => !names.includes('\n  test_' + m.id + ': ')).map((m) => m.id);
     if (unnamed.length) return 'tests with no name in the picker: ' + unnamed;
+    /* one that only picks the aim says so, and one that holds a slot back never does: a name is what the rule does (owner 2026-12-25) */
+    const misnamed = M.CM.METRICS.filter((m) => names.includes('\n  test_' + m.id + ": 'Prioritize ") !== (m.aims === true)).map((m) => m.id);
+    if (misnamed.length) return 'tests whose name says a wait for an aim, or an aim for a wait: ' + misnamed;
     const g = M.cond.evaluatorGaps();
     return g.missing.length || g.extra.length ? 'metric rows with no evaluator ' + g.missing + ' / evaluators with no row ' + g.extra : null;
   },
@@ -387,7 +390,12 @@ const cases = {
     if (count(3) !== 5 || count(1) !== 1) return 'best aim counts ' + count(3) + ' (3x3) / ' + count(1) + ' (1x1), want 5 / 1';
     const t = (size, v) => M.cond.testSlot(inst, h, Object.assign(row, { items: Object.assign({}, M.ITEMS, { iron_arrows: { ...M.ITEMS.iron_arrows, area: size } }) }),
       slot('attack_with_item', 'iron_arrows', [c('enemies_in_aoe', 'gte', v)])).pass;
-    if (!t(3, 5) || t(3, 6) || t(1, 2)) return 'enemies_in_aoe did not read the slot item\'s footprint';
+    if (!t(3, 5) || t(3, 6)) return 'enemies_in_aoe did not read the slot item\'s footprint';
+    /* a shape that is neither one tile nor 3x3: five rats two tiles apart, all under a 5x5 on the middle one and never two under a 3x3 */
+    const wide = instOf(M, world(M, [h, ...[[15, 3], [13, 3], [17, 3], [15, 1], [15, 5]].map(([x, y], i) => mon(M, 10 + i, 0, x, y, { target: 1 }))]));
+    wide.grid = openGrid(M); wide.heroes = { 1: row };
+    const under = (size) => [1, 2, 3, 4, 5].filter((v) => M.cond.testSlot(wide, h, Object.assign(row, { items: { ...M.ITEMS, iron_arrows: { ...M.ITEMS.iron_arrows, area: size } } }), slot('attack_with_item', 'iron_arrows', [c('enemies_in_aoe', 'gte', v)])).pass).length;
+    if (under(5) !== 5 || under(3) !== 1) return 'five rats two tiles apart read ' + under(5) + ' under a 5x5 and ' + under(3) + ' under a 3x3, want 5 and 1';
     /* TURNING CUT (Cleave merged into it, Tyler 2026-11-21, 32-2) reads its ring round the hero (abilities.js: every monster beside, up to
        maxHits 8), not a footprint of 1. */
     const cleaveCount = (spots, ignore) => {
@@ -407,6 +415,44 @@ const cases = {
     if (cleaveCount([[7, 6]], ['rat']) !== 0) return 'a Sweeping Blow with nothing it may swing at read a crowd';
     /* An aim out of sight does not count: wall the plus off. */
     return null;
+  },
+  /* TARGETS IN RANGE AND TARGETS HIT (owner 2026-12-25, Unwrite at "Targets in Range, At Least 3" read Never Used: "it's just saying in range"):
+     one counts what the slot could be aimed at, the other what one cast would hit, and a saved count of hits on what hits one reads as the first. */
+  'targets-in-range': (M) => {
+    const h = hero(M, 1, 6, 5, { role: 'mage', weaponType: 'magic' }), mate = hero(M, 2, 6, 6, { role: 'mage', weaponType: 'neutral' });
+    /* three in a grimoire's range and apart, one of them a Slime (half from ember), and one out of range */
+    const ms = [[9, 3], [9, 5], [9, 8]].map(([x, y], i) => mon(M, 10 + i, 0, x, y, { target: 1, kind: i ? 'rat' : 'slime' })).concat(mon(M, 13, 0, 21, 5, { target: 1, kind: 'rat' }));
+    const inst = instOf(M, world(M, [h, mate, ...ms])), row = heroRow(M, { range: 6, slots: rows([ab('unwrite')]) });
+    inst.grid = openGrid(M);
+    inst.heroes = { 1: row, 2: heroRow(M, { range: 6, slots: rows([ab('ink_lash')]) }) };
+    const most = (id, metric, x) => { let n = 0; while (M.cond.testSlot(inst, h, row, Object.assign(ab(id, [c(metric, 'gte', n + 1)]), x || {})).pass) n++; return n; };
+    if (most('unwrite', 'enemies_in_range') !== 3) return 'Unwrite with three in range reads ' + most('unwrite', 'enemies_in_range');
+    if (most('unwrite', 'enemies_in_aoe') !== 3) return 'a saved count on Unwrite does not read as the ones in range: ' + most('unwrite', 'enemies_in_aoe');
+    if (most('fireball', 'enemies_in_aoe') !== 1 || most('fireball', 'enemies_in_range') !== 3) return 'Fireball at three apart would hit ' + most('fireball', 'enemies_in_aoe') + ' with ' + most('fireball', 'enemies_in_range') + ' in range, want 1 and 3';
+    if (most('unwrite', 'enemies_in_range', { ignore: ['rat'] }) !== 1) return 'an ignored monster counts as a target in range';
+    /* an ability's own reach, not the weapon's: Long Cut's three tiles on a scythe that swings at one */
+    const swing = { ...row, range: 1 }, cut = (n) => M.cond.testSlot(inst, h, swing, ab('long_cut', [c('enemies_in_range', 'gte', n)])).pass;
+    if (!cut(1) || cut(2) || M.cond.testSlot(inst, h, swing, ab('ink_lash', [c('enemies_in_range', 'gte', 1)])).pass) return 'a long arm does not count what it reaches';
+    if (M.cond.areaTopOf(ab('unwrite'), null) !== 1 || M.cond.areaTopOf(ab('turn_the_page'), null) !== 25) return 'Turn the Page reads as hitting one';
+    /* both of them cast by the fight: at least 3 in range is a rule Unwrite keeps */
+    const cast = (n) => { inst.heroes[1] = { ...row, slots: rows([ab('unwrite', [c('enemies_in_range', 'gte', n)])]) }; h.mana = h.maxMana = 100; h.cds = {}; const sc = subStep(0); sc.rng = M.rng.createRng(7); M.abilities.castAbilities(inst, sc); return sc.events.some((e) => e.type === 'cast' && e.ability === 'unwrite'); };
+    if (cast(4) || !cast(3)) return 'Unwrite at 3 in range is not cast, or at 4 it is';
+    /* TARGET RESISTS PARTY: a Slime halves ember, which only the other hero's Fireball strikes with; never while its resistances are gone */
+    for (const m of ms) m.statuses = [];
+    h.target = 10; inst.heroes[1] = row;
+    const resists = () => M.cond.testSlot(inst, h, row, ab('unwrite', [c('target_resists_party', 'eq', true)])).pass;
+    h.weaponType = 'neutral';
+    if (resists()) return 'a Slime resists a party with nothing it resists';
+    inst.heroes[2] = heroRow(M, { range: 6, slots: rows([ab('fireball')]) });
+    if (!resists()) return 'a Slime does not resist a party whose Fireball it halves';
+    ms[0].statuses = [{ s: 'unwritten', left: 5000, ms: 8000, src: 1, tier: 1 }];
+    if (resists()) return 'a target whose resistances are gone still resists';
+    /* THIS ATTACK: the weapon type counts, as it does in the damage: magic at a monster that resists magic, whatever the spell's element */
+    const stone = Object.keys(M.MONSTERS).find((k) => (M.MONSTERS[k].weaponResist || []).includes('magic'));
+    ms[0].statuses = []; ms[0].kind = stone; h.weaponType = 'magic';
+    const vs = (id, metric) => M.cond.testSlot(inst, h, row, ab(id, [c(metric, 'eq', true)])).pass;
+    if (!vs('ink_lash', 'target_resists') || vs('ink_lash', 'target_weak')) return 'Ink Lash at ' + stone + ', which resists magic, does not read as resisted';
+    return vs('blood_ledger', 'target_resists') ? 'an ability that strikes nothing reads as resisted' : null;
   },
   'priority-fallback': (M) => {
     const run = (hp) => {
@@ -1327,9 +1373,10 @@ const cases = {
       const got = tag === 'action-ids' ? insertRows(acts, 'hr_hunt_action_ids') : between(from[tag] || sql, tag);
       if (got !== want) return 'the migration\'s ' + tag + ' block is stale (node tests/hunt-core/conditions.mjs --print)';
     }
-    /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another */
+    /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another
+       (never one that `spreads`: no saved move is ever played as Turn the Page) */
     let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql or 2635-late-area-counts.sql is missing'; }
-    const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([, n]) => n > 1).sort(([a], [b]) => (a < b ? -1 : 1)));
+    const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([id, n]) => n > 1 && !M.AD.ABILITIES[id].spreads).sort(([a], [b]) => (a < b ? -1 : 1)));
     const sizes = ([...fit.matchAll(/'(\{"[a-z_]+": \d[^']*)'::jsonb/g)].pop() || [])[1];   // the last list written is the one that runs
     if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
@@ -1370,6 +1417,7 @@ const mutants = [
   { name: 'a party with no pick draws a bigger pull again', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'const p = Number.isInteger(pick) && pick > 0 ? pick : 0;', 'const p = Number.isInteger(pick) && pick > 0 ? pick : (n > 1 ? 4 : 0);']] },
   { name: 'a pick ignores the ground\'s clamp', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'return Math.max(0, Math.min(max, p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK', 'return Math.max(0, Math.min(p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK']] },
   { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/checks/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
+  { name: '[in range] an aim is named as a wait again', case: 'registry', edits: [['src/data/text/configure.js', "test_enemy_hiding: 'Prioritize Hiding Enemies'", "test_enemy_hiding: 'Enemy Is Hiding'"]] },
   { name: 'a test the picker cannot name', case: 'registry', edits: [['src/data/text/configure.js', '  test_enemy_hiding: ', '  test_enemy_hidden: ']] },
   { name: 'a metric row with no evaluator', case: 'registry', edits: [['src/core/hunt/conditions.js', '  target_is_boss: (cx) => {', '  target_is_boss_x: (cx) => {']] },
   /* (Tyler 2026-11-08, "at or above 2 what?": a count reads its noun after the number, the picker and the summary alike) */
@@ -1385,10 +1433,15 @@ const mutants = [
   { name: '[area-engine] the fight is on whatever the phase', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', "  in_fight: (cx) => cx.inst.world.phase === 'fight' && engagedFoes(cx.inst, cx.u).length > 0,", '  in_fight: (cx) => engagedFoes(cx.inst, cx.u).length > 0,']] },
   { name: '[area-engine] the fight is on with nobody engaged', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', "  in_fight: (cx) => cx.inst.world.phase === 'fight' && engagedFoes(cx.inst, cx.u).length > 0,", "  in_fight: (cx) => cx.inst.world.phase === 'fight',"]] },
   { name: '[area-engine] casting at anyone reads only me', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', "castsCovering(cx.inst, c.subject === 'any' ? alliesOf(cx.inst, cx.u) : [cx.u])", 'castsCovering(cx.inst, [cx.u])']] },
-  { name: '[area-engine] a neutral element reads as weak', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', '  target_weak: (cx) => { const pm = elementVs(cx); return pm !== null && pm > 1000; },', '  target_weak: (cx) => { const pm = elementVs(cx); return pm !== null && pm >= 1000; },']] },
+  { name: '[area-engine] a neutral element reads as weak', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', '  target_weak: (cx) => { const pm = attackVs(cx); return pm !== null && pm > 1000; },', '  target_weak: (cx) => { const pm = attackVs(cx); return pm !== null && pm >= 1000; },']] },
   { name: '[area-engine] the element test ignores the slot\'s aim', case: 'area-spell-metrics', edits: [['src/core/hunt/conditions.js', '  const t = cx.aim && cx.aim.alive ? cx.aim : Number.isInteger(cx.u.target)', '  const t = Number.isInteger(cx.u.target)']] },
   { name: '[area-engine] a line aims past its own reach', case: 'line-and-ring-aims', edits: [['src/core/hunt/conditions.js', '    if (!covers(s, c.x, c.y)) continue;\n', '']] },
   { name: '[area-engine] a ring past its maxHits', case: 'line-and-ring-aims', edits: [['src/core/hunt/conditions.js', 'count: Math.min(hits, Number.isInteger(row.maxHits) ? row.maxHits : hits) }', 'count: hits }']] },  { name: 'enemies_in_aoe counts the 1x1 always', case: 'enemies-in-aoe', edits: [['src/core/hunt/conditions.js', '    const b = bestAim(cx.inst, cx.u, cx.h && cx.h.range, footprintOf(cx.slot, cx.h), cx.slot);', '    const b = bestAim(cx.inst, cx.u, cx.h && cx.h.range, 3, cx.slot);']] },
+  { name: '[in range] a saved count on what hits one reads one again (Never Used)', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', '    if (areaTopOf(cx.slot, cx.h) === 1) return inRangeOf(cx);\n', '']] },
+  { name: '[in range] the weapon\'s range stands for a long arm\'s', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', 'range = (row && row.reach) || (cx.h && cx.h.range), aims', 'range = cx.h && cx.h.range, aims']] },
+  { name: '[in range] Turn the Page hits one', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', '  if (own && own.spreads) return (2 * own.spreads + 1) ** 2;\n', '']] },
+  { name: '[resists] only the hero\'s own attacks are asked', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', '  return alliesOf(cx.inst, cx.u).some((a) => {', '  return [cx.u].some((a) => {']] },
+  { name: '[resists] the weapon type is left out', case: 'targets-in-range', edits: [['src/core/hunt/conditions.js', 'answerPm(t, el, cx.u.weaponType) : null', 'answerPm(t, el, null) : null']] },
   { name: 'slots fire in reverse order', case: 'priority-fallback', edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot']] },
   { name: 'or is read as and', case: 'join', edits: [['src/core/hunt/conditions.js', "(slot.join === 'or' ? mask !== 0 : mask === all)", '(mask === all)']] },
   { name: 'the ally subject is ignored (lowest is healed)', case: 'ally-subject', edits: [['src/core/hunt/abilities.js', '      if (cx && cx.ally) return ok(cx.ally) ? cx.ally : null;\n', '']] },

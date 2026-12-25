@@ -467,7 +467,13 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(500);
         const want = (got, w, what) => { for (const k of Object.keys(w)) if (w[k] instanceof RegExp ? !w[k].test(got[k]) : got[k] !== w[k]) fails.push('IY-11 ' + what + ': ' + k + ' is ' + JSON.stringify(got[k])); };
         await go(page, cell(3), ctrl); await go(page, cell(4), ctrl);
-        want(await see(), { rares: 2, bar: /^2 selected, worth 500 gp$/, lock: false, item: false }, 'two Rares picked with Ctrl');
+        want(await see(), { rares: 2, bar: /^2 selected, worth 500 gp$/, lock: true, item: false }, 'two Rares picked with Ctrl');
+        /* Lock on the bar locks the Rares themselves (2950-rare-lock.sql); this server answers without locking, so the picks below go on as before */
+        s.answer = { hr_piece_lock: () => Object.assign({ ok: true }, s.next()) };
+        await go(page, B + '[data-hs-act="lock-sel"]'); await page.waitForTimeout(600);
+        const locks = sent(s, 'hr_piece_lock').map((x) => x.body);
+        if (locks.length !== 1 || locks[0].p_locked !== true || locks[0].p_pieces.slice().sort().join() !== [id(3), id(4)].join()) fails.push('IY-11 Lock sent ' + JSON.stringify(locks));
+        await go(page, cell(3), ctrl); await go(page, cell(4), ctrl);   // a Lock lets the picks go
         if (shots) await shot(page, 'steady-rares-picked');
         await go(page, cell(4), ctrl); await go(page, cell(1), ctrl);
         want(await see(), { rares: 2, bar: /^2 selected, worth 2,200 gp$/ }, 'one let go, and a square of two alike picked');
@@ -711,6 +717,7 @@ const MUTANTS = [
   ['IY-10 the board stands one abreast', 'src/styles/iron.css', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: minmax(0, 1fr);'],
   ['IY-10 nothing says the board goes on', 'src/shell/windows/tally.js', 'if (uiIron(ctx.doc)) cueMore(body, root);', ''],
   ['IY-11 a Ctrl+click on a Rare opens it', 'src/shell/windows/inventory/item-acts.js', "action === 'piece-open' && pickRare(st, ev, el)", 'false'],
+  ['IY-11 Lock on the bar leaves the Rares out', 'src/shell/windows/inventory/actions.js', 'const on = !allLocked(st, ids, pieces);', 'const on = !allLocked(st, ids, pieces); if (pieces.length) return;'],
   ['IY-11 Ctrl+A leaves the Rares out', 'src/shell/windows/inventory/actions.js', 'selectKey(sc, k, mods, orderOf(st))', 'selectKey(sc, k, mods, st.shown)'],
   ['IY-11 Deposit leaves the Rares in the bag', 'src/shell/windows/inventory/rare-picks.js', 'if (!r.ok || !pieces.length) return r;', 'return r;'],
   ['IY-11 a Deposit stopped half way says nothing of what went in', 'src/shell/windows/inventory/rare-picks.js', 'return count || put.length ? { ok: true, count, pieces: put, stopped: r } : r;', 'return r;'],

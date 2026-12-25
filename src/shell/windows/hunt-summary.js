@@ -71,7 +71,8 @@ import { watchHtml, patchWatch, openWatch } from '../death-replay.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
+import { sinceOf } from './report-live.js';
+import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, hoverIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
@@ -256,10 +257,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   cls(root, 'is-empty', !cur && !bare);
   if (cur) {
     const title = root.querySelector('.hsum-title'), ground = groundTitle(cur); text(title, ground); cls(title, 'is-long', ground.length > 22);
-    text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(cur.since) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
+    text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(sinceOf(ctx, cur)) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
-    /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
-    /* ...or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
+    /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js), or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
     /* (the new interface keeps what the hero did after, and leaves the stamina's refill to the Hunt Summary's Next Hunt and the HUD: no standing instruction on a report) */
     const after = cur.live ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen && !ironOn(ctx) ? endCardAfter(cs, cur.id) : '');
     /* A CLIMB (the Burning Tower) is drawn on the tower with its label rows and keys (./climb-card-door.js, ../tower-words.js climbEnd):
@@ -507,9 +507,9 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
 
 /* the window's name under the new interface ("Hunt Report", the prototype's); null keeps the row's */
 renderHuntSummary.title = (ctx) => ironReportTitle(ctx, () => { const { pick } = scratchOf(ctx.character), list = sanitizeSummaries(summariesOf(ctx.character)); return list.find((s) => s.id === pick) || liveSummaryOf(ctx.character) || list[0]; });
-
+renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);   // over what a hero wears: ../pair-view.js
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
-  if (ev.type !== 'click') return false;
+  if (hoverIronReport(ctx, action, ev, el) || ev.type !== 'click') return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);

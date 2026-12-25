@@ -106,6 +106,9 @@ export const METRICS = Object.freeze([
   Object.freeze({ id: 'ally_mana_pct', say: 'the mana of', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]), subject: ALLY }),
   Object.freeze({ id: 'allies_below', say: 'the party has', unit: noun('hero under', 'heroes under'), subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 5]),
     subject: Object.freeze({ under_50: 'half health', under_60: '60% health', under_70: '70% health', under_80: '80% health', under_90: '90% health' }) }),
+  /* HOW MANY: `enemies_in_aoe` ("Targets Hit") is what one cast would hit, offered only where that can be more than one; `enemies_in_range`
+     ("Targets in Range") the enemies the hero could aim this slot at, whatever it hits (owner 2026-12-25: "it's just saying in range") */
+  Object.freeze({ id: 'enemies_in_range', say: 'the pack has', unit: noun('monster in range', 'monsters in range'), value: 'count', ops: NUM, range: Object.freeze([0, 25]), slotOnly: true }),
   Object.freeze({ id: 'enemies_in_aoe', say: 'it would hit', unit: noun('monster', 'monsters'), value: 'count', ops: NUM, range: Object.freeze([0, 25]), slotOnly: true }),
   /* THE AREA SPELLS' CONDITIONS (Tyler 2026-11-08: "make sure the conditions are available that make sense"; the board's
      "2026-11-08 Area spells" §2b). Every true/false `say` holds " is ": the slot's words deny it by " is not " (bar-draft.js conditionWords). */
@@ -115,9 +118,11 @@ export const METRICS = Object.freeze([
   Object.freeze({ id: 'enemy_casting', say: 'the pack has', unit: noun('monster casting at', 'monsters casting at'), subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 8]),
     subject: loc(Object.freeze({ self: 'you', any: 'anyone' })) }),
   Object.freeze({ id: 'in_fight', say: 'the fight is on', value: 'bool', ops: Object.freeze(['eq']) }),
-  /* the slot's own element against its aim (else my target): it takes more from it, or less */
+  /* the slot's own attack, its element and its weapon type, against its aim (else my target): it takes more from it, or less */
   Object.freeze({ id: 'target_weak', say: 'your target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
   Object.freeze({ id: 'target_resists', say: 'your target is resistant to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
+  /* the same of any living hero's attacks, for what takes a target's resistances away (Unwrite) */
+  Object.freeze({ id: 'target_resists_party', say: 'your target is resistant to your party’s attacks', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
   Object.freeze({ id: 'target_is_boss', say: 'your target is a boss', value: 'bool', ops: Object.freeze(['eq']) }),
   /* (its subject is its unit: "you have at most 5 of your food left") */
   Object.freeze({ id: 'item_qty', say: 'you have', subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 100000]),

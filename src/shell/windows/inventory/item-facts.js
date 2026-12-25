@@ -4,7 +4,7 @@
 //   subjectOf(st)            { key, id, piece, slot, qty, same } | null: a free Rare (sc.piece; `same`: it and its copies, the cell's own last), a worn piece (sc.worn, its slot) or the picked stack
 //   settleNext(st)           the item left the bag: its slot, the one after it, or none is picked (afterIt says which)
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
-//   statsOf(id)              Map stat key -> number, every number a piece gives
+//   statsOf(id, piece)       Map stat key -> number, every number a piece gives, as the Rare `piece` or plain
 //   statName(key)            its name, never shortened                            statText(key, v, signed)   its number
 //   effectsOf(id)            [[label, value]] of a stack that is no gear          heroRows(st, item)          item-verdicts.js rows, viewed hero's marked
 //   huntHold(row, id, piece) why this hero may not change into it now, as { why, town } or null (gear-gate.js huntSwapRefusal's rule, in two words)
@@ -107,7 +107,7 @@ export function typeWords(id, piece) {
 
 /* ── its numbers ── */
 export { statName, statText };
-export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
+export const statsOf = (id, piece = null) => new Map(id ? statLines(id, piece).map((s) => [s.key, s.value]) : []);
 /** A meal's bonus as a hunt really lands it (amount.js mealPct): a damage or defense meal moves less than the number on its row. */
 const buffText = (b) => { const real = mealPct(b.type, b.magnitude); return (b.type === 'defense' ? MINUS : '+') + dec(real === null ? b.magnitude : Math.round(real * 10) / 10) + '%'; };
 export function effectsOf(id) {

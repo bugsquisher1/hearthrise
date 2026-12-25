@@ -233,6 +233,7 @@ export const BAR = {
   cond_who_self: 'você',
   cond_i_have: 'tem',
   cond_i_lack: 'não tem',
+  cond_n_enemies_in_range: { one: '{count} monstro ao alcance', other: '{count} monstros ao alcance' },
   cond_n_enemies_in_aoe: { one: '{count} monstro', other: '{count} monstros' },
   cond_n_allies_below: { one: '{count} herói com menos de {who}', other: '{count} heróis com menos de {who}' },
   cond_n_enemy_casting: { one: '{count} monstro conjurando contra {who}', other: '{count} monstros conjurando contra {who}' },

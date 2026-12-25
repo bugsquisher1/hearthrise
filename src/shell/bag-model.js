@@ -48,7 +48,7 @@ import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js'; import { ironStat, levelSwap } from './iron-stats.js';
+import { t } from '../render/player-text.js'; import { ironStat, defenseOf, levelSwap } from './iron-stats.js';
 import { weightOf, banePctOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { isRareRow, isRareItem } from '../core/rare-items.js';
@@ -440,12 +440,12 @@ export function baneKindName(cls) {
 const baneValue = (it, cls) => (it ? banePctOf(baneMultFor(cls, baneIndex({ piece: 'it' }, { it }))) / 100 : 0);
 const baneLabel = (cls) => t('item.stat_bane', { kind: baneKindName(cls) });
 
-/** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). */
-export function statLines(id) {
+/** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). `piece`: the Rare it is, or null. */
+export function statLines(id, piece = null) {
   const it = ITEMS[id];
   const out = [];
   for (const [k, label, kind] of STATS) {
-    const v = statValue(it, k);
+    const v = k === 'defB' ? defenseOf(id, piece) : statValue(it, k);
     if (!v) continue;
     out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : kind === 'more' ? cutWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
@@ -464,19 +464,19 @@ export function statLines(id) {
     a whole gain or a whole loss (Kingstooth against the Iron Sword: "+7% Damage to Vermin monsters").
     `p` { piece, worn }: the Rare `id` is and the Rare worn there, each its row or null: what a rarity, or a Tower weapon's own row, adds stands in
     no stat, so where the two differ the step in item Level is said first (./iron-stats.js levelSwap). */
-export function compare(id, worn, hero, p = {}) {
+export function compare(id, worn, hero, p = /** @type {any} */ ({})) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = /** @type {any[]} */ (levelSwap(id, worn, p));
   for (const [k, label, kind] of STATS) {
     /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */
     if (k === 'defB' && a && b && statLabel(a, k, label) !== statLabel(b, k, label)) {
-      const va = statValue(a, k), vb = statValue(b, k);
+      const va = defenseOf(id, p.piece), vb = defenseOf(worn, p.worn);
       if (va) out.push({ label: statLabel(a, k, label), delta: va, text: '+' + va });
       if (vb) out.push({ label: statLabel(b, k, label), delta: -vb, text: '−' + vb });
       continue;
     }
-    const d = statValue(a, k) - statValue(b, k);
+    const d = k === 'defB' ? defenseOf(id, p.piece) - (b ? defenseOf(worn, p.worn) : 0) : statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
     out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : kind === 'more' ? cutWords(Math.abs(d)) : Math.abs(d)) });
   }

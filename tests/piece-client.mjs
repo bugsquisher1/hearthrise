@@ -207,6 +207,17 @@ async function pure(base) {
     heroEnv({ mithril_sword: 1 }, [['weapon', { traits: [{ id: 'file_breaker', rank: 3 }] }]]), 'weapon', null);
   both('a Signature steel body against a plain body two tiers up', heroEnv({ rune_platebody: 1 }, [['body', { rarity: 'signature', traits: [], signature: 'cairn_belt' }]]), 'body', null);
   both('a piece another hero wears (not this one\'s)', heroEnv({ mithril_platebody: 1 }, [['body', { traits: R1 }]], { slot: 1 }), 'body', 'mithril_platebody');
+  /* A START TAKES NO RARE OFF BECAUSE ITS TRAITS ARE IDLE (security 2026-12-25): the tank in Rare robe legs is offered the platelegs, marked as a press's own, and
+     hunts in what it wears until it is pressed; no hero, slot or Rare below loses one at a Start, from its own bag or another hero's */
+  const idle = [{ id: 'empty_wagon', rank: 1 }], legs = { equipment: { pants: 'apprentice_pants' } }, robed = heroEnv({ iron_platelegs_fitted: 1 }, [['pants', { base: 'apprentice_pants', traits: idle }]], legs);
+  const offered = UL.upgradeOf(Object.assign(csOf(robed), { slot: 0 })).picks.find((p) => p.slot === 'pants') || {};
+  if (offered.id !== 'iron_platelegs_fitted' || offered.byHand !== true) out.push('PC-5 a tank in Rare robe legs is offered ' + JSON.stringify(offered.id || null) + ', marked for a press: ' + offered.byHand);
+  if (closed(robed).pants) out.push('PC-5 a Start took a tank\'s Rare robe legs off for ' + closed(robed).pants);
+  const lent = CW.wearLinesFor([{ slot: 0, env: heroEnv({}, [['pants', { base: 'apprentice_pants', traits: idle }]], legs) }, { slot: 1, env: heroEnv({ iron_platelegs_fitted: 1 }, [], { slot: 1 }) }]).filter((l) => l.slot === 0 && l.equip_slot === 'pants');
+  if (lent.length) out.push('PC-5 a Start took a tank\'s Rare robe legs off for another hero\'s piece: ' + JSON.stringify(lent));
+  /* ...a helm of its own weight, and a sword of exactly as many steps (a tie keeps the Rare) */
+  const kept = [['helmet', 'iron_helm', 'steel_helm'], ['weapon', 'steel_sword', 'mithril_sword']].map(([k, base, plain]) => closed(heroEnv({ [plain]: 1 }, [[k, { base, traits: idle }]], { equipment: { [k]: base } }))[k]).filter(Boolean);
+  if (kept.length) out.push('PC-5 a Start took a worn Rare off for ' + kept.join(' and '));
   /* a Rare taken off for a better plain piece is freed by the server, never a bag copy: the Start never hands its base to another hero */
   const two = CW.wearLinesFor([{ slot: 0, env: heroEnv({ rune_platebody: 1 }, [['body', { traits: R1 }]]) },
     { slot: 1, env: Object.assign(heroEnv({}, [], { slot: 1 }), { equipment: Object.assign({}, KIT, { body: 'bronze_platebody' }) }) }]);
@@ -569,20 +580,25 @@ const MUTANTS = [
   ['the return card drops the pieces', 'src/shell/windows/away.js', 'pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],', 'pieces: [],'],
   ['the whole hunt\'s pieces are the absence\'s', 'src/session/piece-sections.js', ' && (since === undefined || p.atMs > since)', ''],
   ['the share card stands the base', 'src/shell/share-card.js', "standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item)", 'standing: standingOf(a.item)'],
-  ['Equip upgrades weighs a worn piece as its base', 'src/core/upgrade-pick.js', 'if (its === null || ((traited || carries(id)) && !(its > wornAt))) continue;', 'if (its === null) continue;'],
+  ['Equip upgrades weighs a worn piece as its base', 'src/core/upgrade-pick.js', 'if (its === null || ((traited || (!idle && carries(id, o.role))) && !enough(its))) continue;', 'if (its === null) continue;'],
   ['a Trait is worth no steps', 'src/core/upgrade-pick.js', 'steps += (row.trade === true ? GEAR_STEPS.tradeSteps : GEAR_STEPS.traitSteps)[x.rank - 1];', 'steps += 0;'],
-  ['a tie strips the Rare', 'src/core/upgrade-pick.js', '!(its > wornAt)', '!(its >= wornAt)'],
+  ['a tie strips the Rare', 'src/core/upgrade-pick.js', 'n > wornAt || (dull && n === wornAt)', 'n >= wornAt'],
   /* (lane/tower-weapon-keep) an item that always carries a Trait, worn or in the bag (PC-12) */
-  ['a worn Tower weapon is weighed as plain', 'src/core/upgrade-pick.js', 'const traited = !!piece || carries(cur);', 'const traited = !!piece;'],
-  ['a worn Tower weapon is priced without its Trait', 'src/core/upgrade-pick.js', ': itemStepsPm(slot, cur);', ': plainStepsPm(slot, cur);'],
-  ['a Tower weapon in the bag is priced without its Trait', 'src/core/upgrade-pick.js', 'const its = itemStepsPm(slot, id);', 'const its = plainStepsPm(slot, id);'],
-  ['a Trait at the worn numbers is no gain', 'src/core/upgrade-pick.js', ' || (carries(id) && same(after, now))', ''],
+  ['a worn Tower weapon is weighed as plain', 'src/core/upgrade-pick.js', 'const traited = !idle && (!!piece || carries(cur, on))', 'const traited = !idle && !!piece'],
+  ['a worn Tower weapon is priced without its Trait', 'src/core/upgrade-pick.js', ': itemStepsPm(slot, cur, on);', ': plainStepsPm(slot, cur);'],
+  ['a Tower weapon in the bag is priced without its Trait', 'src/core/upgrade-pick.js', 'const its = itemStepsPm(slot, id, o.role);', 'const its = plainStepsPm(slot, id);'],
+  ['a Trait at the worn numbers is no gain', 'src/core/upgrade-pick.js', ' || (carries(id, o.role) && same(after, now))', ''],
   ['two bag pieces at the same numbers go by id', 'src/core/upgrade-pick.js', ' || (x.at > c.at && same(x.after, c.after))', ''],
   ['better numbers drop a Trait of more steps', 'src/core/upgrade-pick.js', '(dominates(x.after, c.after) && x.at >= c.at)', 'dominates(x.after, c.after)'],
   ['a piece forgets its base\'s Trait', 'src/core/upgrade-pick.js', ', ...fixedTraitsOf(piece.base)]', ']'],
   ['the line says nothing of a Tower weapon\'s Trait', 'src/shell/upgrade-plan.js', '.concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces),', '.concat(pc ? pieceGains(pc) : [],'],
   ['a Signature is priced as its base', 'src/core/upgrade-pick.js', "if (!piece || piece.rarity === 'signature' || piece.signature || !ITEMS[piece.base]) return null;", 'if (!piece || !ITEMS[piece.base]) return null;'],
   ['a piece reads as worn by every hero', 'src/core/upgrade-pick.js', 'if (!w || w.slot !== slot ||', 'if (!w ||'],
+  ['a Start reads a worn Rare\'s Traits by the role, as a press does', 'src/core/upgrade-pick.js', 'const on = o.start ? null : o.role;', 'const on = o.role;'],
+  ['a Start gives a Rare with idle Traits away on a tie', 'src/core/upgrade-pick.js', '(o.start || piece.traits.some(', '(piece.traits.some('],
+  ['the Start\'s own bag pass is a press', 'src/core/upgrade-pick.js', 'pickUpgrades({ ...input, start: true })', 'pickUpgrades(input)'],
+  ['the Start\'s pass over the other heroes is a press', 'src/core/upgrade-pick.js', '{ start: true, bag: [...pool]', '{ bag: [...pool]'],
+  ['a pick only a press makes is not marked', 'src/core/upgrade-pick.js', '...(byHand ? { byHand } : {}),', ''],
   ['the Start reads no pieces', 'supabase/functions/hr-accrue/company-wear.js', 'wearInputOf((k) => h.env[k], h.slot)', 'wearInputOf((k) => h.env[k])'],
   ['the window reads no pieces', 'src/shell/widgets/upgrade-line.js', 'pieces: wornPiecesOf(cs),', 'pieces: null,'],
   ['another hero reads its own old list', 'src/session/piece-sections.js', "accountSection(cs, 'pieces')", "cs.read('pieces')"],

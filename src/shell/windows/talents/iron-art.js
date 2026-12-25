@@ -37,7 +37,7 @@ const LOOK = Object.freeze({
   crosswind: ['cross_cut', 'area', 'area+guard', 'weak+echo', 'two'],
   blood_debt: ['reprisal', 'blood', 'heart+guard', 'blood+hand', 'blood'],
   bloodletting: ['rend', 'blood', 'blood+fireland', 'weak+time', 'blood'],
-  thresher: ['harrow', 'area', 'area+echo', 'people+skull', 'power'],
+  thresher: ['harrow', 'area', 'area+echo', 'people+skull+two', 'power'],
   old_scars: ['red_harvest', 'guard', 'heart+guard', 'heal+blood', 'guard'],
   breach: ['siege_bolt', 'crack', 'single+crack', 'skull+time', 'power'],
   firing_line: ['skewer', 'area', 'range+fireland', 'calm+weak', 'fireland'],

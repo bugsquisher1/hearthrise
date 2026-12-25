@@ -85,7 +85,7 @@ import { offerShield, castShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
-import { gather, gatherOf, leapTo, mayLeap, nearLanding, stunFrom, tookTurn, waitsTurn } from './big-moves.js';
+import { gather, gatherOf, leapTo, mayLeap, nearLanding, inThrow, stunFrom, tookTurn, waitsTurn } from './big-moves.js';
 import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
@@ -577,8 +577,8 @@ function effect(inst, u, row, t, sc, v) {
   const back = v && v.back ? v.back : null;
   /* (the cast's tally, fire's: kept only for a hero that reacts to its own cast, the HP its hits took and the monsters its status landed on, or, with no status, the monsters it hit) */
   const tally = v && v.tally ? v.tally : null;
-  const strike = (m) => {
-    const here = situationPm(inst, u, row, m);
+  const strike = (m, sharePm = 1000) => {
+    const here = Math.floor((situationPm(inst, u, row, m) * sharePm) / 1000);
     const tag = here === 1000 ? hitTag : Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * here) / 1000) });
     /* A MONSTER OPENED UP (`opens`, Lunge): the row's own target, from this hit on, until the row lands on another (damage.js openPmOn) */
     if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }
@@ -694,7 +694,7 @@ function effect(inst, u, row, t, sc, v) {
       /* A GATHER (a worn Signature's, big-moves.js): what stands near is inside the area before it lands */
       const pulls = gatherOf(u, row, sc.atMs);
       if (pulls) gather(inst, u, s, pulls, sc);
-      const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
+      const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y) && (!row.loop || inThrow(inst, u, o))).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
@@ -702,6 +702,8 @@ function effect(inst, u, row, t, sc, v) {
         if (landsBlow(row)) strike(m);
         afflict(m);
       }
+      /* (THROWN AXES come back through what still stands, for their share: big-moves.js) */
+      if (row.loop) { tookTurn(u, sc.atMs); for (const m of reached) if (m.alive === true) strike(m, row.loop.sharePm); }
       for (const m of reached) answer(m);
       /* A WORN `wide` (trait-acts.js): the monsters one tile past the shape take its share of the hit, and nothing else of the cast
          (a shape that lands only its status, Hush, strikes nothing and has no hit to share) */
@@ -889,7 +891,7 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : row.loop ? { loop: row.loop.ms } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);

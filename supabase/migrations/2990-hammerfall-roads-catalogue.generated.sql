@@ -103,7 +103,7 @@ insert into public.hr_talent_roads (id, weapon, ord, c1, c2, picks, hearth, firs
   ('landslide', 'club', 8, array['loose_stone', 'falling_rock']::text[], array['in_the_thick', 'ready_swing', 'hammerfall']::text[], array[1, 1], array['crit', 'guard', 'mana']::text[], false),
   ('anvil', 'club', 9, array['gritted_teeth', 'deep_breath']::text[], array['thick_oak', 'answering_blow']::text[], array[0, 0], array['guard', 'health', 'crit']::text[], false),
   ('bloodletting', 'dual_axe', 10, array['deep_cut', 'salted_wounds']::text[], array['weak_grip', 'ready_axes']::text[], array[0, 0], array['crit', 'health', 'guard']::text[], true),
-  ('thresher', 'dual_axe', 11, array['wide_swing', 'quick_haft']::text[], array['in_the_thick', 'clean_stroke']::text[], array[0, 0], array['crit', 'guard', 'health']::text[], false),
+  ('thresher', 'dual_axe', 11, array['wide_swing', 'quick_haft']::text[], array['in_the_thick', 'clean_stroke', 'let_fly']::text[], array[0, 0], array['crit', 'guard', 'health']::text[], false),
   ('old_scars', 'dual_axe', 12, array['red_meal', 'scar_tissue']::text[], array['thick_skull', 'answering_blow']::text[], array[0, 0], array['guard', 'health', 'healing']::text[], false),
   ('long_shot', 'ranged', 13, array['drawn_breath', 'clean_kill']::text[], array['quick_hands', 'broadhead']::text[], array[1, 0], array['crit', 'provisions', 'health']::text[], false),
   ('arrow_storm', 'ranged', 14, array['twin_quiver', 'long_furrow']::text[], array['light_quiver', 'keen_eye']::text[], array[0, 0], array['crit', 'mana', 'health']::text[], false),

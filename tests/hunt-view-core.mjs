@@ -182,6 +182,18 @@ async function rules(M) {
       const calm = [{ id: 'c', type: 'cast', atMs: 0, u: 1, t: 2, ability: 'fireball', gather: by }, { id: 'p', type: 'status_on', atMs: 0, u: 1, t: 2, status: 'pulled' }, { id: 'd', type: 'dmg', atMs: 0, u: 1, t: 2, amount: 9, ability: 'fireball' }]; M.P.markPulls([], calm); M.P.markPulls([], casts); M.P.markPulls([], casts);
       ok('TL-18', calm[2].atMs === 0 && !calm[2].burst && M.BM.bigSteps(calm).size === 0 && M.BM.bigFx(calm[0], 0, () => by).length === 0 && !casts[0].plain, 'a gather that lifts nobody is the ordinary Fireball, at once, got ' + JSON.stringify(calm));
     }
+    { // HM-4: both axes strike each foe as they pass it, going out and coming back, on the spot it stands on; the dead are passed once, and nothing else waits
+      const at = 5000, ms = 1300, feet = { 1: { x: 0, y: 0 }, 2: { x: 2, y: -1 }, 3: { x: 2, y: 1 }, 4: { x: 3, y: 0 } }, hit = (t) => ({ type: 'dmg', atMs: at, u: 1, t, amount: 9, ability: 'harrow' });
+      const evs = [{ type: 'cast', atMs: at, u: 1, t: 2, ability: 'harrow', loop: ms }, hit(2), hit(3), { type: 'kill', atMs: at, u: 1, t: 3 }, hit(4), hit(2), hit(4), { type: 'dmg', atMs: at, u: 9, t: 2, amount: 4, ability: 'basic' }].map((e, i) => ({ id: 'l' + i, ...e }));
+      M.P.markPulls([], evs, new Map(Object.entries(feet).map(([k, v]) => [Number(k), v])));
+      const of = (t) => evs.filter((e) => e.type === 'dmg' && e.t === t && e.u === 1).map((e) => e.atMs - at), pass = evs[0].passes || [];
+      ok('TL-18', [2, 4].every((t) => of(t).length === 2 && of(t)[0] > 0 && of(t)[1] > of(t)[0] && of(t)[1] < ms) && of(3).length === 1 && evs[3].atMs - at === of(3)[0] && evs[7].atMs === at && evs[1].burst === true, 'each foe is struck going out and coming back, got ' + JSON.stringify(evs.map((e) => e.atMs - at)));
+      const near = pass.every((p) => [p.out, p.back].every((t) => { const a = M.BM.axeAt(evs[0], p.side, t, feet[1], (u) => feet[u]); return a && Math.hypot(a.x - feet[p.t].x, a.y - feet[p.t].y) < 0.05; }));
+      ok('TL-18', pass.length === 3 && new Set(pass.map((p) => p.side)).size === 2 && near, 'an axe is on each foe as it strikes it, one axe a side, got ' + JSON.stringify(pass));
+      const fly = (t) => (pass.length && M.BM.axeAt(evs[0], 0, t, feet[1], (u) => feet[u])) || { x: 99, y: 99 }, home = fly(ms), steps = Array.from({ length: 80 }, (_, i) => fly(i * 16));
+      ok('TL-18', Math.hypot(home.x, home.y) < 0.01 && steps.every((p, i) => !i || Math.hypot(p.x - steps[i - 1].x, p.y - steps[i - 1].y) < 0.6), 'the axe comes back to the hand and never jumps');
+      const was = JSON.stringify(evs); M.P.markPulls([], evs, new Map()); ok('TL-18', JSON.stringify(evs) === was, 'a throw already timed is timed once');
+    }
     let played = []; tl.subscribe((e) => played.push(e.type)); tl.advance(c + boom - 1); const early = played.join(); tl.advance(c + boom + 1);
     ok('TL-18', early === 'dmg,cast,dmg' && played.join() === 'dmg,cast,dmg,status_on,dmg,kill,status_on', 'the blow plays at the blast, once: ' + early + ' then ' + played);
     const back = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
@@ -687,11 +699,13 @@ async function rules(M) {
 }
 
 const MUTANTS = [
-  ['a leap\'s and a gather\'s blow lands as it is cast (TL-18)', 'src/hunt-view/pulls.js', '  holdBlows(events);\n', ''],
+  ['a leap\'s and a gather\'s blow lands as it is cast (TL-18)', 'src/hunt-view/pulls.js', '  holdBlows(events, at0);\n', ''],
   ['another hero\'s blow waits for the fire too (TL-18)', 'src/hunt-view/big-moves.js', "&& e.u !== c.u)) break;", '&& false)) break;'],
   ['the bar drops before the blast (TL-18)', 'src/hunt-view/timeline.js', 'for (const h of held) hp += h[2];', ''],
   ['a save with the monster dead lays it down before the blast (TL-18)', 'src/hunt-view/timeline.js', 'held.length > 0 || (', '('],
   ['a correction loses a blow already settled (TL-18)', 'src/hunt-view/timeline.js', '(queue[i].hitMs ?? queue[i].atMs) > atMs', 'queue[i].atMs > atMs'],
+  ['the axes strike everything as they leave the hand (TL-18)', 'src/hunt-view/big-moves.js', 'atMs: e.atMs + wait, hitMs: e.atMs, burst: true });\n  }\n  events[i]', 'hitMs: e.atMs, burst: true });\n  }\n  events[i]'],
+  ['the axe is drawn off its foe (TL-18)', 'src/hunt-view/big-moves.js', '[p.out, p.p.x, p.p.y]', '[p.out, p.p.x + 1, p.p.y]'],
   ['a held monster stays on its own tile (TL-18)', 'src/hunt-view/big-moves.js', 'if (!k) return { x, y };', 'if (k < 9) return { x, y };'],
   ['a gathered monster slides before the fire is there (TL-18)', 'src/hunt-view/timeline.js', '- s.atMs - s.wait) / s.dur', '- s.atMs) / s.dur'],
   ['two heroes\' one burst is drawn twice (TL-18)', 'src/hunt-view/scene-fx.js', 'const SAME_MS = 120', 'const SAME_MS = 0'],

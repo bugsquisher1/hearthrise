@@ -11,7 +11,9 @@
 // five or six of seven monsters already stand in the fire, so the pull alone was seldom seen (Tyler, 2026-12-25). It takes what a pull may (drag.js):
 // never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line. ITS OWN CLOCK (`clockMs`, Tyler, 2026-12-25:
 // "cooldowns that match the power"): '~r:<id>' on the wearer's cooldowns, from a cast that moved or lifted somebody. Until it ends the spell is an ordinary one.
-// HEROES TAKE TURNS: a leap or a ready lift waits BIG_APART_MS after a party mate's ('~big' on the mate's cooldowns), so two never land on top of each other.
+// A THROW (src/data/roads.js LOOP, the Axes' Let Fly): Harrow, or the Windrow in its place, strikes everything in sight within LOOP.r tiles, then what still
+// stands again for a share as the axes come back.
+// HEROES TAKE TURNS: a leap, a throw or a ready lift waits BIG_APART_MS after a party mate's ('~big' on the mate's cooldowns), so two never land on top of each other.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random: nothing here draws a die.
 // ════════════════════════════════════════════════════════════════════════
@@ -52,6 +54,9 @@ export function leapTo(inst, u, m, sc) {
 /** The other monsters a leap on `m` strikes, from where `u` landed, in id order. */
 export const nearLanding = (inst, u, m, r) => engaged(inst, u).filter((o) => o !== m && o.alive && cheb(o, u) <= r && los(inst.grid, u, o)).sort((a, b) => a.id - b.id);
 
+/** Does a thrown axe reach monster `o` from hero `u`: nothing stands between them (its ring asks only how far). */
+export const inThrow = (inst, u, o) => los(inst.grid, u, o);
+
 /** A landed leap's Stun on `m`, or a lift's: it runs from the landing, so the move's own time is on top. FOUR HEROES CAN'T HOLD ONE MONSTER FOREVER
     (2026-12-25): none lands on a monster still Stunned, nor for four seconds after one of these (`steady`). Far Hook's own Stun asks nothing. True when it landed. */
 export function stunFrom(inst, sc, u, m, landMs) {
@@ -76,7 +81,7 @@ export function gatherOf(u, row, atMs) {
 const BIG_APART_MS = 1200;
 
 /** Must hero `u`'s cast of `row` wait for the big move a party mate has just made? */
-export const waitsTurn = (inst, u, row, atMs) => (!!row.leap || gatherOf(u, row, atMs) !== null) && livingOf(inst, sideOf(u)).some((o) => o !== u && readyAt(o, '~big') > atMs);
+export const waitsTurn = (inst, u, row, atMs) => (!!row.leap || !!row.loop || gatherOf(u, row, atMs) !== null) && livingOf(inst, sideOf(u)).some((o) => o !== u && readyAt(o, '~big') > atMs);
 export const tookTurn = (u, atMs) => clock(u, '~big', atMs + BIG_APART_MS);
 
 /** GATHER into the placed area `s` every monster of the fight within `r` tiles of its middle that stands outside it, the nearest first, each onto the free

@@ -8,6 +8,8 @@
 //                    never a boss, a Brute, a Warder, one past its reach; no other spell and no other hero gathers. Every one inside is Stunned until
 //                    the blast lands on screen, the bunched pack with nobody left to pull too, and no longer than that
 //   lift-clock       the wand lifts once in 15 seconds, the Fireballs between are ordinary ones; one that lifts nobody (a boss alone) starts no clock
+//   axes-out-and-back Let Fly (LOOP): Harrow, or the Windrow in its place, strikes everything in sight within three tiles, then what still stands again at
+//                    half; never through a wall, never a fourth tile, and the bar's own count of enemies reads the same three tiles
 //   take-turns       a leap or a ready lift waits 1.2 seconds after a party mate's; an ordinary Fireball and a mate's ordinary cast hold nobody
 //   no-endless-stun  however many heroes take turns, a monster is Stunned by lifts and leaps about a quarter of the time; Far Hook's Stun always lands
 //   both-paths       the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both, and both happen
@@ -19,7 +21,7 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
 const of = (M, p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
 const BIG = Object.freeze({ hp: 50000, maxHp: 50000 });
-const KINDS = Object.freeze({ swarm: { role: 'swarm' }, brute: { role: 'brute' }, warder: { role: 'warder' }, boss: { role: 'swarm', boss: true } });
+const KINDS = Object.freeze({ swarm: { role: 'swarm', xp: 10 }, brute: { role: 'brute' }, warder: { role: 'warder' }, boss: { role: 'swarm', boss: true } });
 const holds = (u, id) => (u.statuses || []).some((st) => st.s === id && st.left > 0);
 const at = (u) => u.x + ',' + u.y;
 const lost = (m) => BIG.hp - m.hp;
@@ -126,6 +128,31 @@ const cases = {
     const b = await wand(M, [{ x: 17, y: 4, kind: 'boss' }]); b.cast('fireball');
     return Object.keys(b.h.cds).some((k) => k === '~r:bellowsmouth_wand' || k === '~big') ? 'a Fireball that lifts nobody started the clock' : null;
   },
+  'axes-out-and-back': async (M) => {
+    const { LOOP } = await of(M, 'src/data/roads.js'), RR = await of(M, 'src/core/hunt/road-rows.js'), R = await of(M, 'src/core/roads.js'), TR = await of(M, 'src/core/hunt/talent-rows.js');
+    const axes = (mons, pick, id = 'harrow') => {
+      const x = facing(M, mons, { role: 'melee_dps', maxHit: 1000 }, 1), b = R.cleanBuild({ weapon: 'dual_axe', steps: { thresher: 8 }, picks: { 'thresher.c1': 'wide_swing', 'thresher.c2': pick } });
+      RR.syncRoads(x.h, RR.partyRoads([R.grantsOf(b)])[0], x.h.maxHp); x.row = TR.rowFor(x.h, id); x.h.target = x.mons[0].id; x.h.mana = x.h.maxMana;
+      x.cast = () => M.abilities.fire(x.inst, x.h, { row: x.row, target: x.mons[0], lines: [] }, x.sc);
+      return x;
+    };
+    const round = [{ x: 13, y: 3 }, { x: 15, y: 4 }, { x: 14, y: 5 }, { x: 16, y: 3 }];
+    const x = axes(round, 'let_fly'), n = x.sc.events.length; x.cast();
+    const ev = x.sc.events.slice(n), hits = (m) => ev.filter((e) => e.type === 'dmg' && e.t === m.id).map((e) => e.amount), cast = ev.find((e) => e.type === 'cast');
+    if (x.mons.map((m) => hits(m).length).join() !== '2,2,2,0') return 'the blows on each: ' + x.mons.map((m) => hits(m).length).join() + ', want two within three tiles';
+    for (const m of x.mons.slice(0, 3)) { const [out, back] = hits(m); if (Math.abs(back - out / 2) > 1) return 'out ' + out + ' and back ' + back + ', want half'; }
+    if (!cast || cast.loop !== LOOP.ms) return 'the cast does not say it throws';
+    if (x.h.cds.harrow !== x.sc.atMs + 12000 || !(x.h.cds['~big'] > x.sc.atMs)) return 'its cooldown is ' + (x.h.cds.harrow - x.sc.atMs) + ', and it takes a turn: ' + x.h.cds['~big'];
+    const weak = axes([{ x: 13, y: 3, hp: 1 }, { x: 14, y: 3 }], 'let_fly'); weak.cast();
+    if (weak.sc.events.filter((e) => e.type === 'dmg' && e.t === weak.mons[0].id).length !== 1) return 'it strikes the dead on the way back';
+    const w = axes(round, 'let_fly', 'windrow'); w.cast();
+    if (!(lost(w.mons[2]) > 0) || !holds(w.mons[1], 'bleed')) return 'Windrow in its place is not thrown, or no longer bleeds';
+    const plain = axes(round, 'clean_stroke'); plain.cast();
+    if (plain.row !== M.AD.ABILITIES.harrow || lost(plain.mons[1]) !== 0) return 'without the Talent Harrow reaches past the next tile';
+    /* what the bar counts: three in reach of the throw, one beside the plain swing */
+    const count = (y) => M.conditions.evalSlot ? null : (y.inst.heroes[1].slots = M.conditions.heroSlots([{ action: { type: 'ability', id: 'harrow' }, conditions: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }], join: 'and' }], null), y.w.phase = 'fight', !!M.abilities.firstUsable(y.inst, y.h, y.sc));
+    return count(axes(round, 'let_fly')) === true && count(axes(round, 'clean_stroke')) === false ? null : 'the bar counts the enemies of the plain Harrow';
+  },
   'take-turns': async (M) => {
     const x = await slide(M, [{ x: 16, y: 3 }], 'hammerfall'), mate = hero(M, 2, 11, 3, { ...BIG, role: 'mage' });
     x.w.units.push(mate);
@@ -189,6 +216,10 @@ const mutants = [
   { name: 'the fire lifts nobody', case: 'gather-pulls', edits: [[BM, '  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m) && stunFrom(inst, sc, u, m, holdMs)) took = true;\n', '']] },
   { name: 'the wand lifts on every Fireball', case: 'lift-clock', edits: [[BM, "clock(u, '~r:' + u.signature, sc.atMs + clockMs); ", '']] },
   { name: 'a boss alone starts the clock', case: 'lift-clock', edits: [[BM, '  if (took) { clock', '  { clock']] },
+  { name: 'the axes never come back', case: 'axes-out-and-back', edits: [['src/core/hunt/abilities.js', 'if (m.alive === true) strike(m, row.loop.sharePm);', ';']] },
+  { name: 'the way back hits as hard', case: 'axes-out-and-back', edits: [['src/core/hunt/abilities.js', 'strike(m, row.loop.sharePm)', 'strike(m)']] },
+  { name: 'the bar counts the plain swing', case: 'axes-out-and-back', edits: [['src/core/hunt/conditions.js', 'base && rowFor(cx.u, base.id)', 'base']] },
+  { name: 'the throw keeps the plain cooldown', case: 'axes-out-and-back', edits: [['src/core/hunt/talent-rows.js', ", cdMs: mod.loop.cdMs });", ' });']] },
   { name: 'a leap waits for nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '    if (!react && waitsTurn(', '    if (false && waitsTurn(']] },
   { name: 'a leap holds nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '        tookTurn(u, sc.atMs);\n', '']] },
   { name: 'the lift ends before the blast', case: 'gather-pulls', edits: [['src/data/signatures.js', 'holdMs: 200', 'holdMs: 0']] },

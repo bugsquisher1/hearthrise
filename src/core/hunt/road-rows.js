@@ -19,8 +19,8 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { LEAP, LIMITS, LINES, EFFECTS, LASTING_TYPE, ARMORED_ROLES } from '../../data/roads.js';
-import { ABILITIES } from '../../data/abilities.js';
+import { LEAP, LOOP, LIMITS, LINES, EFFECTS, LASTING_TYPE, ARMORED_ROLES } from '../../data/roads.js';
+import { ABILITIES, isMove } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { grantsOf, standingBuild } from '../roads.js';
@@ -33,7 +33,7 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const n = (v) => (Number.isInteger(v) ? v : 0);
 
 /* the plain shares a unit carries by name, and those that hold on a condition */
-const PLAIN = ['heal', 'healLow', 'healIn', 'shield', 'recov', 'food', 'hp', 'control', 'guard', 'cover', 'spread', 'leap'];
+const PLAIN = ['heal', 'healLow', 'healIn', 'shield', 'recov', 'food', 'hp', 'control', 'guard', 'cover', 'spread', 'leap', 'loop'];
 const ON_BLOW = Object.keys(EFFECTS).filter((k) => EFFECTS[k].to === 'self' && EFFECTS[k].good > 0 && (EFFECTS[k].when || k === 'basic' || k === 'bleed') && k !== 'healLow');
 
 /** The grants of member hero `hero` at `level`, or null for one that was handed no build (hunt-spawn.js heroSetup `roads`). */
@@ -161,15 +161,15 @@ export function syncParty(world, members) {
 const MODS = new Map();
 /** WHAT THE TALENTS CHANGE ON THE ABILITIES THEMSELVES, a modifier an id (talent-rows.js moddedRow), or null: every Counter's cooldown (`cdPm`),
     how much longer a Control ability holds (`statusMs`, `turnsMs`), and a Protection ability's guard (`guardPm`, its strength; `coverPm`, the
-    strength the ally with the lowest Health gets it at), and how strong a copied Affliction lands (`spreadPm`), and Anvil Drop's leap (`leap`). */
+    strength the ally with the lowest Health gets it at), and how strong a copied Affliction lands (`spreadPm`), and Anvil Drop's leap (`leap`) and the thrown axes (`loop`). */
 function moveModsOf(r) {
-  if (!r || !(r.counter || r.control || r.guard || r.cover || r.spread || r.leap)) return null;
-  const key = [r.counter, r.control, r.guard, r.cover, r.spread, r.leap].join();
+  if (!r || !(r.counter || r.control || r.guard || r.cover || r.spread || r.leap || r.loop)) return null;
+  const key = [r.counter, r.control, r.guard, r.cover, r.spread, r.leap, r.loop].join();
   let m = MODS.get(key);
   if (m) return m;
   m = {};
   for (const a of Object.values(ABILITIES)) {
-    /** @type {{ cdPm?: number, statusMs?: number, turnsMs?: number, spreadPm?: number, guardPm?: number, coverPm?: number, leap?: object }} */
+    /** @type {{ cdPm?: number, statusMs?: number, turnsMs?: number, spreadPm?: number, guardPm?: number, coverPm?: number, leap?: object, loop?: object }} */
     const o = {};
     if (r.counter && a.counter) o.cdPm = Math.round(r.counter / 10);
     if (r.control && a.type === 'control') {
@@ -177,6 +177,7 @@ function moveModsOf(r) {
       if (a.turnsMs) o.turnsMs = Math.round((a.turnsMs * r.control) / BP);
     }
     if (r.leap && a.id === LEAP.of) o.leap = Object.freeze({ reach: LEAP.reach, r: LEAP.r, landMs: LEAP.landMs, sharePm: Math.round(r.leap / 10) });
+    if (r.loop && isMove(a.id, LOOP.of) && a.disciplines.includes('dual_axe')) o.loop = Object.freeze({ r: LOOP.r, cdMs: LOOP.cdMs, ms: LOOP.ms, sharePm: Math.round(r.loop / 10) });
     if (r.spread && a.spreads) o.spreadPm = 1000 + Math.round(r.spread / 10);
     if (a.type === 'protection' && a.selfStatus) {
       const pm = Math.max(0, 1000 + Math.round(r.guard / 10));

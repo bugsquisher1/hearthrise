@@ -4,6 +4,7 @@
 //   shade   the shadow a leaping hero leaves on the ground under it
 //   slam    where the hammer comes down: a ring of dust running out, cracks in the floor, chips of stone thrown up and falling
 //   orb     the Fireball on its way, then hanging: its arms turn slowly inward while the monsters slide in
+//   axe     a thrown axe, turning, with the streak it leaves
 //   blast   the Fireball going off: puffs thrown out and thinning, one ring
 // EASY ON THE EYES (Tyler, 2026-12-25: "would give me a headache"): nothing here fills the screen, blinks or shakes; each starts small and thins out.
 // A pixel is { x, y, tone, n }: art px, a --world-chip-* tone (tokens.css), n of 16 of the 4 x 4 order set (the owner's Effects slider and the fade).
@@ -54,6 +55,19 @@ export const slamPixels = (x, y, age, alpha) => sheet(alpha, (put) => {
     if (q >= 1) continue;
     for (let u = 0; u < big; u++) for (let v = 0; v < big; v++) put(x + Math.cos(a) * far * q + u, y + Math.sin(a) * far * q * flat - up * 4 * q * (1 - q) + v, v ? 'dust-dark' : 'dust');
   }
+});
+
+/* an axe, its haft along x: from, to, the row, its tone */
+const AXE = [[-6, 5, 0, 'dust'], [3, 5, -1, 'steel'], [2, 6, -2, 'steel'], [2, 6, -3, 'steel'], [1, 7, -4, 'steel'], [1, 6, -5, 'steel-lit']].flatMap(([a, b, y, tone]) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, y, y === -4 && (i === 0 || a + i === b) ? 'steel-lit' : tone]));
+const AXE_SIZE = 2.6;
+
+/** A thrown axe: `trail` its spots, the newest first, `age` ms in the air; the two spin opposite ways (`side`). The turn is by eighths, so its pixels stay hard. */
+export const axePixels = (trail, age, side, alpha) => sheet(alpha, (put) => {
+  for (let i = trail.length - 1; i > 0; i--) { const k = 1 - i / trail.length, [x, y] = trail[i]; disc(put, x, y, 2 + 7 * k, (d) => (d > 0.75 ? 'flame-deep' : d > 0.4 ? 'flame' : 'ember'), Math.round(12 * k)); }
+  const [px, py] = trail[0], a = (Math.round(age / 70) * Math.PI / 4) * (side ? 1 : -1), c = Math.cos(a), s = Math.sin(a), body = new Map();
+  for (const [x, y, tone] of AXE) for (let u = 0; u < 1; u += 0.25) for (let v = 0; v < 1; v += 0.25) { const X = (x + u) * AXE_SIZE, Y = (y + v + 2) * AXE_SIZE, gx = Math.round(px + X * c - Y * s), gy = Math.round(py + X * s + Y * c); body.set(gx + ',' + gy, [gx, gy, tone]); }
+  for (const [x, y] of body.values()) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!body.has((x + u) + ',' + (y + v))) put(x + u, y + v, 'steel-edge');
+  for (const [x, y, tone] of body.values()) put(x, y, tone);
 });
 
 /** The Fireball at `age` ms: `flyMs` from the caster (hx, hy) to its middle (x, y), then `hangMs` over it while it draws the monsters in. */

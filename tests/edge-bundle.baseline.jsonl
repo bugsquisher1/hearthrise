@@ -353,3 +353,4 @@
 {"id":"f9396fb7","on":"2026-12-25","fn":"hr-accrue","bytes":357,"why":"a cleared pack stays down until its lap ends (pull-cycle.js doneThisLap)"}
 {"id":"54e93b7d","on":"2026-12-25","fn":"hr-accrue","bytes":960,"why":"the Bellowsmouth lift's own clock and the turn-taking of big moves (src/core/hunt/big-moves.js), 960 bytes"}
 {"id":"79324ac2","on":"2026-12-25","fn":"hr-accrue","bytes":18,"why":"the Bellowsmouth lift's clearer card line, 18 bytes"}
+{"id":"b480ebf0","on":"2026-12-25","fn":"hr-accrue","bytes":898,"why":"Let Fly: Harrow thrown out and back (roads.js LOOP, abilities.js, big-moves.js)"}

@@ -82,11 +82,17 @@ export const EFFECTS = Object.freeze({
   foeDealt: eff('foes', -1),
   /* a leap (LEAP below): the share of Anvil Drop's hit that the other monsters round the landing take */
   leap: eff('self', 1),
+  /* both axes thrown (LOOP below): the share of the first hit that each lands again on its way back */
+  loop: eff('self', 1),
 });
 
 /* THE LEAP (src/core/hunt/big-moves.js): the ability that leaps, how far, how wide the landing strikes, and how long the hero is in the air on screen
    (src/hunt-view reads it; its Stun runs that much longer, so the player sees all of it) */
 export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520 });
+
+/* THE THROW (Tyler, 2026-12-25; the Axes' Let Fly): the ability whose axes leave the hand (Windrow in its place too), how far they reach round the hero,
+   its cooldown, and how long they are gone on screen */
+export const LOOP = Object.freeze({ of: 'harrow', r: 3, cdMs: 12000, ms: 1300 });
 
 /* WHICH ABILITY TYPES AN EFFECT'S `type` READS, and the lasting damage that counts as its caster's type: a burn (the Sword's Kindled
    Edge) and a pot's fire (the Crossbow's Firepot) are the Rune Attack that lit them. */
@@ -154,7 +160,7 @@ export const ROADS = Object.freeze([
     vow('let_it_run', 'Let It Run', [fx('bleed', 2200)], [fx('basic', -1000)]), [0, 0], ['crit', 'health', 'guard']),
   road('thresher', 'dual_axe', 'Thresher', 'Area Damage', [fx('type', 200, 'area')],
     [opt('wide_swing', 'Wide Swing', [fx('type', 1800, 'area')]), opt('quick_haft', 'Quick Haft', [fx('basic', 1000)])],
-    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('clean_stroke', 'Clean Stroke', [fx('exec', 1200)])],
+    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('clean_stroke', 'Clean Stroke', [fx('exec', 1200)]), opt('let_fly', 'Let Fly', [fx('loop', 5000)])],
     vow('bare_arms', 'Bare Arms', [fx('crowd', 1000)], [fx('taken', 2000)]), [0, 0], ['crit', 'guard', 'health']),
   road('old_scars', 'dual_axe', 'Old Scars', 'Staying Power', [fx('taken', -100), fx('recov', 150)],
     [opt('red_meal', 'Red Meal', [fx('recov', 2500)]), opt('scar_tissue', 'Scar Tissue', [fx('lowTaken', -1500)])],

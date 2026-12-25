@@ -29,5 +29,6 @@ export function markPulls(track, events, stood) {
     if (track.some((o, j) => j > i && o.pull && o.u === s.u && o.atMs === s.atMs)) track.splice(i, 1);
     else { s.pull = true; s.dur = PULL_SLIDE_MS; Object.assign(s, big.get(k)); }
   }
-  holdBlows(events);
+  const at0 = (u) => { let j = track.length - 1; while (j >= 0 && track[j].u !== u) j--; return j >= 0 ? track[j] : stood && stood.get(u); };
+  holdBlows(events, at0);
 }

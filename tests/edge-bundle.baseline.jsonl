@@ -480,3 +480,4 @@
 {"id":"dc735860","on":"2026-12-30","fn":"hr-accrue","bytes":6,"why":"The Depth Limit goes to 500 (Tyler 2026-12-30): the hunt's own last step (DANGER.deepMax) beside the wage's, and depthStep held to it as the server's hr_store_step is"}
 {"id":"092142a6","on":"2026-12-28","fn":"hr-accrue","bytes":941,"why":"Equip Upgrades takes a free Rare of more steps though one plain number falls, and counts one Trait of a key once (upgrade-pick.js keepsRest, counted): the server's Start shares that file"}
 {"id":"fe77ef9f","on":"2026-12-31","fn":"hr-accrue","bytes":5242,"why":"the Arena: each Talent Tree's own damage in three modes, what an Ultimate Ability waits for against heroes, three more house parties and the tree of every hero (S-480)"}
+{"id":"7518d30b","on":"2026-12-25","fn":"hr-accrue","bytes":244,"why":"the Tower's split by four heroes at least (TOWER_RULES.pay.splitMin) and the Clan Boss's partyWeight row"}

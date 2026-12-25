@@ -39,6 +39,8 @@ export const CATEGORIES = [
     { key: 'bug-reports', name: 'bug-reports', mark: '🐛', topic: 'Say what you did, what happened, and add a screenshot if you can. Reports sent from inside the game land here too. Exploits go to Tyler by private message, not here.' },
     // A forum: every idea is its own post, with its votes and replies. The topic shows as "Post Guidelines" while somebody writes one.
     { key: 'proposals', name: 'proposals', mark: '💡', type: 15, topic: 'One idea per post. Tell me what bugs you now and what you\'d do instead.\n\n✅ if you want it, ❌ if you don\'t. Broken stuff goes in bug-reports.' },
+    // Stays open beside it until the server grows (Tyler, Dec 25). To retire it: move it to the Archive below and take it out of ONBOARDING.defaults.
+    { key: 'suggestions', name: 'suggestions', mark: '💡', soon: false, topic: 'One idea per message. React to the ones you want.' },
   ] },
   { key: 'languages', name: 'Languages', channels: [
     { key: 'portugues', name: 'português', mark: '🇧🇷', topic: 'Hearthrise em português.' },
@@ -57,7 +59,6 @@ export const CATEGORIES = [
     { key: 'clan-leaders', name: 'clan-leaders', optional: true },
     { key: 'clan-recruitment', name: 'clan-recruitment', optional: true },
     { key: 'hall-of-fame', name: 'hall-of-fame', optional: true },
-    { key: 'suggestions', name: 'suggestions', optional: true },   // ideas go in #proposals now
     { key: 'rules-spare', name: 'rules-spare', optional: true },   // the second #rules Discord's Community setup made
   ] },
 ];
@@ -178,7 +179,7 @@ export const EMOJI = {
 };
 
 export const ONBOARDING = {
-  defaults: ['welcome', 'rules', 'announcements', 'patch-notes', 'general', 'find-a-party', 'screenshots', 'bot-commands', 'help', 'bug-reports', 'proposals'],
+  defaults: ['welcome', 'rules', 'announcements', 'patch-notes', 'general', 'find-a-party', 'screenshots', 'bot-commands', 'help', 'bug-reports', 'proposals', 'suggestions'],
   prompts: [
     { title: 'What should I ping you about?', options: [
       { title: 'Patch Notes', description: 'Every new version', emoji: '📜', role: 'patch' },

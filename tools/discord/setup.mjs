@@ -158,7 +158,11 @@ function overwrites(x, old, w, roles) {
   if (x.readOnly) deny |= bits('SEND', 'PUBLIC_THREADS', 'SEND_IN_THREADS');
   if (x.staff || x.soon) deny |= bits('VIEW');
   add(w.guild.id, 0n, deny);
-  if (x.soon === false) { const all = set.get(w.guild.id); all.deny &= ~bits('VIEW'); }   // it was hidden and opens now
+  if (x.soon === false) {   // it was hidden and opens now: what hiding it added goes too
+    set.get(w.guild.id).deny &= ~bits('VIEW');
+    for (const [id, had] of [[roles.mod, bits('VIEW')], ...(x.readOnly ? [] : [[w.mine.id, bits('VIEW', 'SEND')]])]) if (set.has(id)) set.get(id).allow &= ~had;
+    if (!x.readOnly && set.get(w.mine.id)?.allow === 0n && set.get(w.mine.id).deny === 0n) set.delete(w.mine.id);
+  }
   if (x.staff || x.soon) add(roles.mod, bits('VIEW'), 0n);
   add(roles.mod, bits('MANAGE_MESSAGES', 'MANAGE_THREADS', 'PIN'), 0n);
   if (x.staff || x.readOnly) add(w.mine.id, bits('VIEW', 'SEND'), 0n);
@@ -221,9 +225,10 @@ async function plan() {
       for (const l of will.filter((y) => !was.includes(y))) console.log(`change: ${key} post + ${l}`);
     }
   }
-  const join = w.community ? await get(`/guilds/${w.guild.id}/onboarding`) : null, old = at.get('suggestions')?.id;
-  if (join?.enabled && !(at.has('proposals') && join.default_channel_ids.includes(at.get('proposals').id) && !join.default_channel_ids.includes(old))) {
-    console.log(`change: channels for new members: ${join.default_channel_ids.includes(old) ? '- #suggestions ' : ''}+ #proposals, the other ${join.default_channel_ids.filter((c) => c !== old).length} and the join questions stay`);
+  const join = w.community ? await get(`/guilds/${w.guild.id}/onboarding`) : null;
+  if (join?.enabled) {
+    const { add, drop } = joining(join, (k) => at.get(k)?.id), line = [...drop.map((x) => `- #${x.k}`), ...add.map((x) => `+ #${x.k}`)].join(' ');
+    if (line) console.log(`change: channels for new members: ${line}, the other ${join.default_channel_ids.length - drop.length} and the join questions stay`);
   }
   const emoji = (await get(`/guilds/${w.guild.id}/emojis`)).map((e) => e.name), rules = await get(`/guilds/${w.guild.id}/auto-moderation/rules`);
   for (const n of Object.keys(EMOJI)) if (!emoji.includes(n)) console.log(`change: new emoji ${n}`);
@@ -239,13 +244,19 @@ async function plan() {
   }
 }
 
-// The channels everybody gets on joining: #proposals in for #suggestions and nothing else. The questions and their answers go back exactly as they are, so nobody is asked again.
-async function defaults(w, ids, old) {
+// The channels everybody gets on joining: only these two are put in or taken out, as ONBOARDING.defaults says. The rest of the list,
+// the questions and their answers go back exactly as they are, so nobody is asked again.
+const IDEAS = ['proposals', 'suggestions'];
+function joining(have, id) {
+  const swap = IDEAS.map((k) => ({ k, id: id(k), wanted: ONBOARDING.defaults.includes(k) })).filter((x) => have.default_channel_ids.includes(x.id) !== x.wanted);
+  return { add: swap.filter((x) => x.wanted), drop: swap.filter((x) => !x.wanted) };
+}
+async function defaults(w, ids, at) {
   if (!w.community) return;
   try {
-    const have = await get(`/guilds/${w.guild.id}/onboarding`), was = have.default_channel_ids;
-    if (!have.enabled || !ids.proposals || (was.includes(ids.proposals) && !was.includes(old))) return;
-    const now = [...new Set([...was.filter((c) => c !== old), ids.proposals])];
+    const have = await get(`/guilds/${w.guild.id}/onboarding`), { add, drop } = joining(have, (k) => ids[k] || at.get(k)?.id);
+    if (!have.enabled || !(add.length + drop.length) || add.some((x) => !x.id)) return;
+    const now = [...have.default_channel_ids.filter((c) => !drop.some((x) => x.id === c)), ...add.map((x) => x.id)];
     const prompts = have.prompts.map((p) => ({ ...p, options: p.options.map(({ emoji, ...o }) => ({ ...o, emoji_id: emoji?.id ?? null, emoji_name: emoji?.name ?? null, emoji_animated: !!emoji?.animated })) }));
     await send('PUT', `/guilds/${w.guild.id}/onboarding`, { enabled: true, mode: have.mode, default_channel_ids: now, prompts });
     console.log('channels for new members updated');
@@ -287,7 +298,7 @@ async function apply() {
   const news = g.features.includes('NEWS'), ids = {};
   let asked = false;
   for (const [key, x] of want) {
-    if (key === 'archive' && !asked) { asked = true; await defaults(w, ids, at.get('suggestions')?.id); }
+    if (key === 'archive' && !asked) { asked = true; await defaults(w, ids, at); }
     const c = at.get(key);
     if (c && c.id === held && x.staff) { console.log(`left ${c.name} (${c.id}): Community still uses it`); continue; }
     if (!c && x.optional && ![...want].some(([k, y]) => y.cat === key && at.has(k))) continue;

@@ -104,21 +104,24 @@ S.admin = true; r = await run('apply', '--map', mapFile, '--onboarding', '--icon
 assert.equal(byName('patch-notes').type, 5); assert.equal(S.guild.rules_channel_id, byName('rules').id); assert.equal(S.guild.public_updates_channel_id, byName('staff-chat').id); assert(!seen('rules-spare') && seen('rules')); assert.equal(S.messages[byName('welcome').id].length, 1);
 assert(fs.readFileSync(path.join(home, '.hearthrise', 'discord-feed-webhook'), 'utf8').endsWith('hook-secret'));
 assert(S.onboarding.default_channel_ids.every(Boolean)); assert(S.rules.length === 4 && S.rules.every((x) => x.enabled && x.exempt_channels[0] === '103'));
-// #proposals: a forum with the pinned guide, the first ideas with both votes, and #suggestions hidden with nothing lost.
+// #proposals: a forum with the pinned guide, the first ideas with both votes, and #suggestions open beside it.
 const forum = byName('proposals'), votesOn = (t) => t.reactions.map((x) => x.emoji.name).join(' ');
-assert.equal(forum.type, 15); assert.equal(forum.default_reaction_emoji.emoji_name, '✅'); assert(seen('proposals') && !seen('suggestions') && byName('suggestions').id === '110');
+assert.equal(forum.type, 15); assert.equal(forum.default_reaction_emoji.emoji_name, '✅'); assert(seen('proposals') && seen('suggestions') && byName('suggestions').id === '110');
 assert.deepEqual(S.threads.map((t) => [votesOn(t), t.flags, t.thread_metadata.locked]), [['', 2, true], ['✅ ❌', 0, false], ['✅ ❌', 0, false]]);
-// Join questions that are already on keep their questions and answers when the channels change, and the hiding comes after.
-{ const q = S.onboarding, old = copy(S.channels.find((c) => c.id === '110')); q.default_channel_ids = q.default_channel_ids.map((c) => (c === forum.id ? '110' : c));
-  q.prompts[0].options[0] = { ...q.prompts[0].options[0], emoji: { id: null, name: '📜', animated: false } }; const ids = q.prompts.map((x) => x.id);
-  S.channels.find((c) => c.id === '110').permission_overwrites = []; const at = wrote.length;
+// #suggestions comes back out of the Archive as it was: its place, its permissions, and new members get it. The join questions keep their answers.
+{ const q = S.onboarding, c = S.channels.find((x) => x.id === '110'), was = copy(c), mod = S.guild.roles.find((x) => x.name === 'Moderator').id, v = 1024n;
+  c.name = 'suggestions'; c.parent_id = byName('Archive').id;
+  for (const o of c.permission_overwrites) { if (o.id === '1') o.deny = String(BigInt(o.deny) | v); if (o.id === mod) o.allow = String(BigInt(o.allow) | v); }
+  c.permission_overwrites.push({ id: '50', type: 0, allow: String(v | 2048n), deny: '0' }); assert(!seen('suggestions'));
+  q.default_channel_ids = q.default_channel_ids.filter((x) => x !== '110'); const n = q.default_channel_ids.length;
+  q.prompts[0].options[0] = { ...q.prompts[0].options[0], emoji: { id: null, name: '📜', animated: false } }; const ids = q.prompts.map((x) => x.id), at = wrote.length;
   const card = S.messages[byName('welcome').id][0], good = copy(card.components); card.components = JSON.parse(JSON.stringify(good).replaceAll(`<#${forum.id}> when`, '<#110> when'));
   r = await run('plan', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.equal(wrote.length, at, 'plan wrote something');
-  assert.deepEqual(r.out.split('\n').filter((l) => /^change: (welcome post|channels|new|proposals)/.test(l)), ["change: welcome post - :mend: #suggestions when you've got an idea", "change: welcome post + :mend: #proposals when you've got an idea", `change: channels for new members: - #suggestions + #proposals, the other ${q.default_channel_ids.length - 1} and the join questions stay`]);
-  r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.deepEqual(card.components, good);
-  assert(S.onboarding.default_channel_ids.includes(forum.id) && !S.onboarding.default_channel_ids.includes('110')); assert.deepEqual(S.onboarding.prompts.map((x) => x.id), ids);
+  assert.deepEqual(r.out.split('\n').filter((l) => /^change: (suggestions|welcome post|channels|new|proposals)/.test(l)), ['change: suggestions moves to Help and Feedback', 'change: suggestions permissions', "change: welcome post - :mend: #suggestions when you've got an idea", "change: welcome post + :mend: #proposals when you've got an idea", `change: channels for new members: + #suggestions, the other ${n} and the join questions stay`]);
+  r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.deepEqual(card.components, good); assert.deepEqual({ ...c, position: 0 }, { ...was, position: 0 });
+  assert(S.onboarding.default_channel_ids.includes(forum.id) && S.onboarding.default_channel_ids.includes('110') && S.onboarding.default_channel_ids.length === n + 1); assert.deepEqual(S.onboarding.prompts.map((x) => x.id), ids);
   assert(!S.onboarding.prompts[0].options[0].emoji && S.onboarding.prompts[0].options[0].emoji_name === '📜');
-  const ks = wrote.slice(at).map((x) => x.k); assert(ks.indexOf('PUT /guilds/1/onboarding') >= 0 && ks.indexOf('PUT /guilds/1/onboarding') < ks.indexOf('PATCH /channels/110')); assert(old.parent_id === byName('Archive').id); }
+  const ks = wrote.slice(at).map((x) => x.k); assert(ks.indexOf('PATCH /channels/110') >= 0 && ks.indexOf('PATCH /channels/110') < ks.indexOf('PUT /guilds/1/onboarding')); }
 // A player's post gets both votes once; one that fails holds nobody up and is tried again; a deleted one and another channel's thread are left.
 { const mk = (more) => { const t = { id: id(), parent_id: forum.id, name: 'idea', flags: 0, thread_metadata: { archived: false, locked: false }, reactions: [], ...more }; S.threads.push(t); return t; };
   const bad = mk({ broken: true }), gone = mk({ gone: true }), own = mk({ reactions: [{ me: false, emoji: { name: '✅' } }] }), other = mk({ parent_id: '102' }), at = wrote.length;

@@ -8,7 +8,7 @@ import { decodePNG, encodePNG, crop, createImage } from '../../../tools/world-ar
 const API = 'https://api.pixellab.ai/v2';
 const KEY = process.env.PIXELLAB_API_KEY_2;
 if (!KEY) throw new Error('PIXELLAB_API_KEY_2 is not set');
-const FLOOR = 9400;   // Dec 25: the first sample, plus the two test scenes the owner asked for (the first ground's creatures and the Clan Boss, with all their moves)
+const FLOOR = 60;   // Dec 25, 3:03 PM Central, the owner: "check how many generations we have left and start using them up". Never credits.
 const H = () => ({ Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' });
 
 export async function get(path) {
@@ -33,8 +33,13 @@ export async function call(path, body, maxGens) {
   if (before.usd !== 0) throw new Error(`STOP: paid credits are ${before.usd}, not 0`);
   if (before.gens < FLOOR) throw new Error(`STOP: ${before.gens} drawings left, under the sample's floor of ${FLOOR}`);
   if (maxGens && before.gens < maxGens) throw new Error(`STOP: ${before.gens} gens left, the call may bill ${maxGens}`);
-  const r = await fetch(API + path, { method: 'POST', headers: H(), body: JSON.stringify(body) });
-  const t = await r.text();
+  // The plan runs 20 jobs at a time and answers 429 past that, free of charge: wait for a free slot (up to 30 minutes), never skip the picture.
+  let r, t;
+  for (const t0 = Date.now(); ; await new Promise((ok) => setTimeout(ok, 8000 + Math.random() * 6000))) {
+    r = await fetch(API + path, { method: 'POST', headers: H(), body: JSON.stringify(body) });
+    t = await r.text();
+    if (r.status !== 429 || Date.now() - t0 > 1800000) break;
+  }
   let j; try { j = JSON.parse(t); } catch { j = t; }
   if (!r.ok) { const after = await balance(); return { ok: false, status: r.status, error: t.slice(0, 800), before, after }; }
   return { ok: true, res: j, before };

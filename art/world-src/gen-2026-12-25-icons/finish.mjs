@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { decodePNG, encodePNG, createImage } from '../../../tools/world-art/png.mjs';
 import { snapTo, liftBody, rimLight } from '../../../tools/world-art/lock.mjs';
+import { metalDepth, metalOf } from '../../../tools/world-art/metal-depth.mjs';
 import { PALETTE, RAMPS } from '../../../tools/world-art/palette.mjs';
 const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync('picks.json', 'utf8'));
 const INTO = { shadow: 'stone', cloth: 'blood', water: 'frost' };
@@ -33,6 +34,7 @@ for (const [id, file] of Object.entries(picks)) {
   let own = snapTo(img, PALETTE);
   if (id === 'bronze_gauntlets') own = toBronze(own);
   if (LIFT[id]) own = rimLight(liftBody(own, LIFT[id], INTO), { steps: 1, into: INTO });
+  if (metalOf(id)) own = metalDepth(own, metalOf(id));
   writeFileSync(`${out}/${id}.png`, encodePNG(own));
 }
 console.log(Object.keys(picks).length, 'icons finished');

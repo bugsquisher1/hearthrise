@@ -1,0 +1,161 @@
+{
+ "description": "a single physical piece of fantasy equipment for an inventory bag, 32 px pixel art, one real object someone could hold or wear, instantly recognizable, solid volume with rich metallic depth: deep dark shadows on the lower right, narrow bright highlights only on the upper left edges, continuous dark outline, fills the icon corner to corner, no glow, no sparks, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "hands": {
+   "styles": [
+    "refs/steel_gauntlets.png",
+    "refs/snakeskin_gloves.png",
+    "refs/archmage_gloves.png",
+    "refs/mithril_gauntlets.png"
+   ],
+   "items": {
+    "bronze_gauntlets": "one bronze gauntlet, a hand with five plain rounded cast bronze fingers and a smooth wide open cuff",
+    "banded_gauntlets": "one dark iron gauntlet, a hand with five fingers, the open cuff made of three hoops edged in bright brass with rivets",
+    "rune_gauntlets": "one pale stone white armored gauntlet, a hand with five squared plate fingers and an open squared cuff, one small blue rune inlaid on the cuff",
+    "ember_gauntlets": "one black iron armored gauntlet with five clawed fingers and an open cuff, thin glowing orange seams only between the plates",
+    "dawn_gauntlets": "one ornate golden armored gauntlet with five layered plate fingers, a sun engraved on the back of the hand, a flared open cuff with a feather edge",
+    "cobalt_gauntlets": "one dark blue steel armored gauntlet with five plate fingers and an open cuff, a row of three small cut blue crystals set along the knuckles",
+    "eelskin_gloves": "one slick dark blue eel leather glove with five fingers, bright yellow stripes along the fingers and a fin shaped open cuff",
+    "sorcerer_gloves": "one deep blue velvet glove with five fingers, gold swirl embroidery and one round blue gem set on the back of the hand, wide gold rimmed open cuff",
+    "chitin_gloves": "one glove of overlapping orange brown beetle shell plates with five jointed fingers and an open cuff with small spines",
+    "warlock_gloves": "one dark crimson leather glove with five fingers, black lacing on the wrist, a pointed flared open cuff with a small gold eye clasp",
+    "boarhide_gloves": "one thick brown boar hide glove with five stubby fingers, a bushy fur open cuff and one white tusk tied on the wrist",
+    "adept_gloves": "one light blue cloth glove with five fingers, darker blue folds and shading, a white folded open cuff with one silver star button",
+    "teamsters_mitts": "a pair of heavy worn leather driving gloves with rope burned palms and thick iron rings on the wrists, wrapped with a brown rein strap",
+    "wolfram_gauntlets": "one black spiked armored gauntlet with five clawed fingers tipped in bone and an open cuff with one red gem",
+    "watchknight_gloves": "one dark steel armored gauntlet with five fingers, gold trim, a small round lantern glass set on the back of the hand, open cuff",
+    "dragonhide_gloves": "one dark red scaled leather glove with five fingers ending in ivory claws and an open scaled cuff"
+   }
+  },
+  "belts2": {
+   "styles": [
+    "refs/watchknight_belt.png",
+    "refs/dawn_belt.png",
+    "refs/ember_belt.png",
+    "refs/steel_gauntlets.png"
+   ],
+   "items": {
+    "iron_belt": "a thick worn waist belt seen as a closed oval loop with its inner side visible, wide dark iron plates riveted on brown leather, a heavy square iron buckle in front",
+    "studded_belt": "a wide brown leather waist belt seen as a closed oval loop with its inner side visible, two rows of round steel studs, a steel buckle in front",
+    "snakeskin_belt": "a waist belt of green diamond snake scales seen as a closed oval loop with its inner side visible, a small silver snake head buckle in front",
+    "drakehide_belt": "a waist belt of thick bright green scales seen as a closed oval loop with its inner side visible, a row of short spikes on the upper edge, a yellow gem buckle",
+    "eelskin_belt": "a slick dark blue leather waist belt seen as a closed oval loop with its inner side visible, yellow stripes, a bronze fish hook clasp in front",
+    "sorcerer_belt": "a wide deep blue cloth waist belt seen as a closed oval loop with its inner side visible, gold embroidery, a round blue gem in a gold buckle in front",
+    "watchknight_belt": "a waist belt of dark steel plates seen as a closed oval loop with its inner side visible, gold trim, a gold square buckle with a small amber lantern glass",
+    "dawn_belt": "a golden plated waist belt seen as a closed oval loop with its inner side visible, engraved feather plates, a round golden sun buckle in front",
+    "cobalt_belt": "a dark blue steel plated waist belt seen as a closed oval loop with its inner side visible, small cut blue crystals set along the band, a square steel buckle",
+    "wolfram_belt": "a black spiked metal waist belt seen as a closed oval loop with its inner side visible, bone plates, a small horned skull buckle with red eyes in front",
+    "adept_belt": "a light blue cloth sash belt with deep folds seen as a closed oval loop with its inner side visible, knotted in front with a short hanging end and a silver star pin",
+    "dawnhide_belt": "a golden fur waist belt seen as a closed oval loop with its inner side visible, a small bronze lion face buckle in front",
+    "dragonhide_belt": "a dark red scaled leather waist belt seen as a closed oval loop with its inner side visible, black iron buckle shaped like two curved horns, ivory teeth along the edge",
+    "duskweave_belt": "a violet gray woven waist sash seen as a closed oval loop with its inner side visible, short fringe, a silver crescent buckle in front",
+    "ember_belt": "a black iron plated waist belt seen as a closed oval loop with its inner side visible, a square grille buckle with orange coals behind it in front",
+    "mithril_belt": "a slim teal silver plated waist belt seen as a closed oval loop with its inner side visible, ridged plates, a crescent buckle in front"
+   }
+  },
+  "javelins2": {
+   "styles": [
+    "refs/mithril_javelin.png",
+    "refs/steel_sword.png",
+    "refs/iron_hatchets.png",
+    "refs/oak_staff.png"
+   ],
+   "items": {
+    "iron_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, plain wood, a small leaf shaped dull iron head bound with leather",
+    "steel_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, dark wood, a polished steel head with two flared barbs",
+    "mithril_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, dark blue wood, a slim ridged teal silver leaf head with a small crescent collar under it",
+    "rune_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, pale wood with gold rings, a squared pale stone head with one inlaid blue rune",
+    "ember_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, black iron, a black barbed head with an orange hot edge",
+    "dawn_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, white and gold, a long golden blade head with a small round engraved sun collar under it",
+    "cobalt_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, dark blue steel, a head cut from one long blue crystal held by steel prongs",
+    "wolfram_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, black metal wrapped in red leather, a jagged black head with bone barbs and one red gem",
+    "practice_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, rough pale wood, a sharpened wooden point and a cloth strip tied near the tip",
+    "eelwater_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, dark wet wood, a three pronged iron eel spear head with a strip of green eel skin wound around the shaft",
+    "last_bearer_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, black wood with silver bands, a white steel head, a tiny brass lantern hanging right behind the head",
+    "plumb_line_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, pale wood with a white cord wound around the middle, a heavy brass cone shaped plumb weight as its pointed head",
+    "fordmark_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, oak, a broad steel head and a small red and white cloth flag tied behind it",
+    "mithril_javelin_b": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, teal silver metal, a very long slender ridged blade head with two small swept wings",
+    "dawn_javelin_b": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, gold, a broad golden spear head with a sun engraved on the blade and two small feather shaped side blades",
+    "wolfram_javelin_b": "a long throwing spear lying diagonal from corner to corner, a thin straight shaft, black spiked metal, a head like a long black thorn with pale edges, one red gem in its collar"
+   }
+  },
+  "staves2": {
+   "styles": [
+    "refs/oak_staff.png",
+    "refs/juniper_staff.png",
+    "refs/practice_grimoire.png",
+    "refs/steel_platebody.png"
+   ],
+   "items": {
+    "practice_staff": "a tall walking staff lying diagonal from corner to corner, a long thick pole, plain pale wood with a leather grip in the middle and a simple knob on top",
+    "banded_staff": "a tall walking staff lying diagonal from corner to corner, a long thick pole, dark wood with four bright brass hoops and a brass capped top with a small ring hanging from it",
+    "maple_staff": "a tall walking staff lying diagonal from corner to corner, a long thick pole, red brown wood, its top split in three short branches gripping an amber gem",
+    "runewood_staff": "a tall walking staff lying diagonal from corner to corner, a long thick pole, pale white wood with gold bands, its top a squared block with an inlaid blue rune",
+    "duskwood_staff": "a tall walking staff lying diagonal from corner to corner, a long thick pole, near black violet wood with silver bands, a small silver crescent moon fixed on top",
+    "juniper_staff": "a tall walking staff lying diagonal from corner to corner, a long thick pole, twisted green gray wood, a gold collar and a cut green gem on top, small berries",
+    "rowan_staff": "a tall walking staff lying diagonal from corner to corner, a long thick pole, dark red wood with gold bands, its top five short curved branches closed around a red gem",
+    "maple_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, red leather cover with one gold maple leaf in the middle and gold corners",
+    "duskwood_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, dark blue leather cover with a silver crescent and three stars, silver corners and a clasp",
+    "practice_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, plain worn tan cloth cover tied shut with string, loose pages sticking out",
+    "well_wardens_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, gray slate cover with a round blue water glass set in the middle, a rope and a small bucket handle clasp",
+    "yew_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, dark red cover pierced by two crossed wooden arrows as its clasp, iron corners",
+    "hall_fire_wand": "a short slim wand lying diagonal, black iron handle with twisted wire grip, a small iron cage at the tip holding one glowing orange coal",
+    "hearth_masons_cloak": "a heavy charcoal gray cloak seen from behind, broad shoulders with a brass clasp at the neck, cloth widening to the hem, brick pattern embroidered in orange along the hem",
+    "lychgate_leggings": "plate leg armour with a waist and two clearly separate legs, dark gothic pointed plates shaped like a church gate, bone colored edges",
+    "warlock_pants": "dark crimson cloth trousers with a black belt and two clearly separate legs, gold trim down the sides, folds and shadows"
+   }
+  },
+  "blades2": {
+   "styles": [
+    "refs/rune_scythe.png",
+    "refs/iron_hatchets.png",
+    "refs/rune_sword.png",
+    "refs/mithril_warhammer.png"
+   ],
+   "items": {
+    "practice_hatchets": "two axes with their long handles crossed in an x, plain pale wood handles with simple blunt wooden axe heads",
+    "dawn_hatchets": "two axes with their long handles crossed in an x, white handles, golden axe heads with sharp edges and feather engraving, a small sun boss where they cross",
+    "ember_hatchets": "two axes with their long handles crossed in an x, charred handles, black iron axe heads with orange hot cutting edges",
+    "firstfell_hatchets": "two axes with their long handles crossed in an x, antler handles, broad old steel axe heads with a leaf engraved on each",
+    "cordwood_hatchets": "two axes with their long handles crossed in an x, thick bark covered handles, heavy steel splitting axe heads tied with rope",
+    "floodwater_hatchets": "two axes with their long handles crossed in an x, dark wet wood handles, sea green bronze axe heads shaped like waves",
+    "wolfram_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, black pole, a jagged black blade with a pale edge and bone spikes, one red gem",
+    "cobalt_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, dark blue steel pole, a smooth blue steel blade with three cut crystals set along its back",
+    "dawn_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, white and gold pole, a golden blade engraved like a feather, a small round sun at the joint",
+    "first_harvest_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, golden wood pole with one tied bundle of wheat at the joint, a broad golden blade",
+    "weir_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, mossy wood pole, a wet teal steel blade with three strands of river weed",
+    "churchyard_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, bone pole, a dark iron blade, a small skull at the joint",
+    "ember_sword": "one long black iron sword with a grip, a guard and a straight narrow blade, a thin glowing orange groove down the middle of the blade",
+    "banded_sword": "one long iron sword with a brown grip, a brass guard and a straight dark blade with two brass bands near the guard",
+    "charred_sabre": "one long curved saber with a brass hand guard and a red grip, a soot black blade with an orange hot edge",
+    "barrow_knights_blade": "one long old knightly sword with a gold cross guard and a blue gem pommel, a chipped steel blade with faint engraved letters"
+   }
+  },
+  "mixed": {
+   "styles": [
+    "refs/roast_wolf.png",
+    "refs/steel_platebody.png",
+    "refs/dawn_platelegs.png",
+    "refs/snakeskin_gloves.png"
+   ],
+   "items": {
+    "cooked_shark": "a thick grilled shark steak with dark grill marks and a round bone on a wooden plate with a lemon slice",
+    "cooked_swordfish": "two chunky golden swordfish steaks with dark grill marks on a pewter plate with herbs",
+    "cooked_moonfish": "a whole round silver fish baked golden on a blue plate with butter and a slice of lemon",
+    "cooked_pikeperch": "a whole crisp golden brown fish with scored skin and green herbs on a wooden board",
+    "salted_shark": "three strips of dried dark red shark meat with white salt, tied with string",
+    "salted_swordfish": "a thick pale salted fish fillet half wrapped in brown paper and string, coarse white salt on it",
+    "thin_turnip_juice": "a plain wooden cup full of cloudy white juice, a small whole purple and white turnip beside it",
+    "carrot_juice": "a tall glass jug full of bright orange juice with a carrot stick and green leaves in it",
+    "tomato_juice": "a round glass bottle of thick bright red tomato juice with a cork and a red ribbon, half a cut tomato beside it",
+    "wolfram_platebody": "a closed black breastplate with neck hole and two spiked shoulder plates, rib shaped bone plates riveted over the dark metal, one red gem in the middle",
+    "cobalt_boots": "a pair of tall dark blue steel armored boots with thick soles and open tops, small cut blue crystals set on the shins and toes",
+    "wolfram_boots": "a pair of black armored boots with thick soles and open tops, bone claws on the toes, spikes on the heels, a red gem on each ankle",
+    "banded_leather_helmet": "a round brown leather cap helmet with cheek flaps and a face opening, three brass bands over the top with rivets",
+    "wyvernhide_body": "a teal scaled leather jerkin with neck hole and two short sleeves, folded leathery wing shoulders, a laced front",
+    "wyvern_barb_crossbow": "a crossbow seen from above lying diagonal, wooden stock with a trigger, two bent bone limbs with a string, a green wyvern stinger loaded as its bolt",
+    "cobalt_boots_b": "a pair of heavy blue steel boots with fluted plates, thick soles, open tops and one large cut blue crystal as each knee guard"
+   }
+  }
+ }
+}

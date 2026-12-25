@@ -35,6 +35,24 @@
     44
    ],
    "description": "The Gnawler, a hulking scarred giant rat, facing the viewer, seen slightly from above, full body on all four legs, wide shoulders, belly close to the floor. Grizzled grey-brown fur with a ridge of stiff spikes down its back, splinters and rusted iron nails stuck in its hide, pale tan muzzle covered in wood chips, enormous curved orange gnawing teeth bared to the roots, both ears notched and ragged, small angry yellow eyes, heavy front paws with black claws, a long scarred pink tail curling behind. No crown, no clothes, no weapon."
+  },
+  "gnawler_s": {
+   "size": 72,
+   "seeds": [
+    51,
+    52,
+    53
+   ],
+   "description": "The Gnawler, a monstrous old cellar rat, facing the viewer, seen slightly from above, full body, low and very wide on all four legs, twice as wide as it is tall. A massive head with two gigantic chisel shaped orange front teeth, one ear torn away, one blind white eye and one small burning amber eye, hunched muscular shoulders with bristling dark brown fur and a streak of grey down its spine, bald pink scars, long hooked front claws spread wide, a thick bare ringed tail. No crown, no clothes, no weapon."
+  },
+  "gnawler_t": {
+   "size": 72,
+   "seeds": [
+    61,
+    62,
+    63
+   ],
+   "description": "The Gnawler, a hulking scarred giant rat, facing the viewer, seen slightly from above, full body on all four legs, belly close to the floor, much wider than it is tall. Grizzled grey-brown fur with a ridge of stiff spikes down its back, splintered wood and rusted iron nails stuck in its hide, pale tan muzzle, enormous curved orange gnawing teeth bared to the roots, both ears notched and ragged, small angry yellow eyes, heavy front paws with black claws, a long scarred pink tail curling behind. No crown, no clothes, no weapon."
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

@@ -71,6 +71,7 @@
 /* sold, equipped, stored or given: its mark stands on the dimmed square */
 :root[data-ui="iron"] .rp-went { position: absolute; left: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); color: var(--k-value); pointer-events: none; }
 :root[data-ui="iron"] .rp-went:empty { display: none; }
+:root[data-ui="iron"] .ik-sock[data-went] .gm-cut { display: none; }   /* where it went has the corner */
 :root[data-ui="iron"] .rp-went > svg { display: block; width: 100%; height: 100%; }
 /* a Rare's icon in a kit socket: the gem says its rarity, so the icon drops its own frame */
 :root[data-ui="iron"] :is(.rr, .rp-shelf) .ik-sock > .hh-std { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }

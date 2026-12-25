@@ -94,6 +94,9 @@
   .hw-co-card { column-gap: 8px; min-height: 0; }
   .hw-co-card > .hw-ico { width: max(36px, calc(var(--icon-1) + 4px)); height: max(36px, calc(var(--icon-1) + 4px)); }
   .hw-co-card > .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
+  /* what happens to the old piece takes the card's whole width: beside the icon it broke in two and pushed a target under the foot */
+  .hw-co-card.is-old > .hw-ico { grid-row: 1 / span 2; }
+  .hw-co-card.is-old > .hw-co-tag { grid-column: 1 / -1; letter-spacing: 0; }
   .hw-co-arrow { border-width: 5px 0 5px 7px; }
   .hw-co-trait { padding-top: 6px; }
   /* the pieces to choose from show under the stage before a scroll */

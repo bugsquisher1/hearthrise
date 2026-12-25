@@ -5,6 +5,56 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.51 — 2026-12-26 (Every Weapon Drops)
+
+**Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
+
+**Klappa's Klub is a Signature weapon.** Gray Wolf Pups in Meadowbrook Thicket carry it. When Sweeping Blow hits 3 or more, the next Sunder Armor or Anvil Drop deals double damage. A Klub you already own becomes the Signature.
+
+**Upgrade your Signature weapons.** Upgrade Signature in the Inventory uses up a plain weapon of the same kind with a higher Item Level. The Signature takes its Level and stats and keeps its own name, look and effect. It costs gold, from 362,700 gp at Item Level 20.
+
+**More weapons in the Shop.** Banded Scythe, Banded Javelin and Banded Grimoire are at Level 20 for 22,000 gp. Iron Hatchets, Oak Wand, Ironbound Shield and Oakboard Spellbook are at Level 10.
+
+**No more walking past a full pack.** A group of monsters you have beaten stays gone until your party starts its next lap, so in Hask's Ford, The Icehouse and other grounds the party goes to the group that is there.
+
+**Learn either Talent.** When you choose between two Talents, each one now has its own Learn Talent button.
+
+**A way out of Carry Over.** The back arrow and closing the window always lead back to your Inventory, and the button says when you don't have enough gold.
+
+**Item cards in Work.** Hover over any item in the Work window to see what it does.
+
+**Mute the Town Crier.** Press Crier in Chat, or turn it off in the Chat settings.
+
+**Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
+
+## v0.3.50 — 2026-12-26 (Christmas and Sound)
+
+**Free Christmas skins.** Pick Santa, Krampus or Snowman in Character under Outfit. With a Level 10 hero, the game also asks in town. One skin per account, and the pick is permanent. Every hero on your account can wear it, with every weapon type. For accounts made by the end of January 6.
+
+**New sound, off until you want it.** Hits, coins and menus use real recordings, every place has its own background sound, and a calm song plays now and then. Press the speaker button at the top of the screen to turn it on. If you had set a volume before, your sound stays on.
+
+**A ! marks what is ready.** Ripe crops, Hearth Chest keys, boss rewards, outfit pieces, free titles, offers and friend requests show a ! until you take care of them. The Tasks list starts with Ready Now.
+
+**See how hard a hero hits.** Character has a new Damage tab with the lowest and highest hit of every attack and heal. Item Details shows how a piece of gear changes them.
+
+**Status Effects are on for everyone.** A hero's effects show beside the action bar. If you turned them off yourself, they stay off.
+
+**Buy bag space anywhere.** Upgrade Bag is always on the Inventory window, during a hunt too.
+
+**Crafted runes show their worth.** Configure Action says how much more damage a crafted rune does than the Shop's rune, and Party Supplies lists runes first.
+
+**The Chain Scythe pulls smoothly.** Pulled monsters slide in without jumping.
+
+**Smaller fixes.**
+- Sell Spare Gear also sells extra copies of gear that is better than what is worn. It keeps one of each, or two of a ring.
+- Hunt Preparation lists every upgrade the heroes will equip and whose bag it comes from.
+- The Hunt Report leads to the next hunting ground when every hero is above this one's Levels.
+- With one hero on a hunt, Hunt Again uses the action bar that fits the weapon the hero is wearing now.
+- The Hunt Analyzer shows the party's XP per hour.
+- Inventory fits the screen when the browser is zoomed out.
+- Chat says when its connection is lost.
+- Sliders and number boxes look right in Firefox and Safari.
+
 ## v0.3.49 — 2026-12-25 (Hobb's Fell)
 
 **Hobb's Fell is open.** A new hunting ground for Levels 62 to 69, between the Muster Barrows and the Pyre Field, with its own monsters, goods and cache.

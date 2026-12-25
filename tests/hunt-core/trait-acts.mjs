@@ -246,7 +246,7 @@ const cases = {
     const KIT = [w('haul_in'), w('spare_bolt', 'crust_of_ice', 'lingering_wounds'), w('wide_embers'), w('reciprocity')], SLAKE = [w('brimful'), w('brimful'), w('brimful'), w('brimful')];
     const go = (kit, windowMs, ground = 'hasks_ford', L = 50) => {   /* (Hask's Ford at 50: every one acts there, the Healer hurt often enough to be given back to; at Muster, with wind-ups interrupted, it never was) */
       const seen = {};
-      const r = P.run(ground, L, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 630 }),
+      const r = P.run(ground, L, four, { spanMs: 900000, windowMs, secret: '31', options: () => ({ risk: 'steady', danger: 630 }),
         ...(kit ? { traits: (role, i) => kit[i] } : {}),
         onWindow: (out) => { for (const e of out.events || []) if (e) for (const id of [...(typeof e.tr === 'string' ? e.tr.split(',') : []), ...(e.type === 'heal' ? [e.ability] : [])]) seen[id] = (seen[id] || 0) + 1; } });
       return { sig: JSON.stringify({ t: r.totals, x: r.heroXp, seen }), seen };

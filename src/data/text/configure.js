@@ -125,6 +125,7 @@ export const CONFIGURE_TEXT = Object.freeze({
   available: 'Available',
   /* A SPELL'S RUNES */
   runes_own: 'Carried Runes',
+  over_shop: '+{pct}% {stat}',
   runes_out: 'Out of Runes',
   leave: 'Leave Hunt',
   lv: 'Lv {n}',

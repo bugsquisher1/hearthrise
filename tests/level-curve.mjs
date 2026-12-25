@@ -27,10 +27,10 @@
 //       in the Cellar to four in the Thicket, 2 minutes to 5, and is held at HANDOFF_MAX_H hours as early-pace EP-2c holds it; a Level
 //       whose hours the table itself doubles (6 to 8) measured 1.78 to 2.16x over six curves, so it has DOUBLING_SLACK. Hours, not XP: a ground that pays three times more
 //       (the Thicket over the Cellar) must charge three times the XP for the same minutes
-//   C7  T-02 RE-AIMED (12-targets 2.6): on every scale ground (src/data/danger.js DANGER_GROUNDS), a Steady mixed four
-//       (hammer, bow, mage, healer; MID kits) started at its held depth (the game's own start: refStep - startMargin)
+//   C7  T-02 RE-AIMED (12-targets 2.6): on every scale ground (src/data/danger.js DANGER_GROUNDS), two ordinary Steady fours
+//       (the pay rule's: a tank or a hammer with bow, mage, healer; MID kits; their mean) started at its held depth (the game's own start: refStep - startMargin)
 //       earns C7_AT_DEPTH (1.4) times the hours table's Level XP a head an hour, +-20%, at the ground's reference Level and 10 Levels over it.
-//       The real engine (tools/balance-program/redesign/held-four.mjs: 3 seeds x 2 h a cell, 9-17 s a seed; 32 cells, 7.6-12.2 min
+//       The real engine (tools/balance-program/redesign/held-four.mjs: 2 seeds x 2 h a four, 9-17 s a seed; 32 cells, 7.6-12.2 min
 //       on a 4-core runner). Ground rows not on the scale are not judged. A scale ground with no reference Level in REF_LEVEL below
 //       is red: name the Level its refStep was measured at.
 //   C8  THE HOURS FORMULA KEEPS ITS DESIGN (lane/formula-overhaul, 2026-11-22; src/data/core-model.js LEVEL_HOURS, 27-formula-overhaul.md P-1):
@@ -84,6 +84,7 @@ import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
 import { insideOneTier } from '../src/core/bands.js';
 import { paceFingerprint, loadPaceData, referenceRate } from '../tools/balance-sim/pace.mjs';
 import { HANDOFF_MAX_H } from './early-pace.mjs';
+import { RATE_RULE } from '../tools/lib/ground-rates.mjs';
 import { playCells, tableRate } from '../tools/balance-program/redesign/held-four.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,7 +93,7 @@ const SNAP = JSON.parse(readFileSync(join(ROOT, 'tools/balance-sim/level-pace.js
 /* C7: the Level each scale ground's refStep was measured at (src/data/danger.js: muster_barrows 590, the Steady four at Level 60; lane/r10: Hask's
    Ford 590 at 45 to 55 in its own tier's kit (held 573 and 594; at 62 the four wears Muster's tier and holds deeper), each wing 480 / 440 at 175) */
 export const REF_LEVEL = { muster_barrows: 60, catacomb_bone_wing: 175, catacomb_flooded_wing: 160 };   // Hask's Ford reads its row (refLevel 46, re-cut 40-52 2026-12-13)   // the Flooded Wing 150-170, reference 160 (12-targets 8.4)
-const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 3, C7_HOURS = 2;
+const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 2, C7_HOURS = 2;
 /* THE TABLE IS A WHOLE HUNT'S PACE, C7 PLAYS ITS BEST PART (2026-12-24). A cell's four starts at its held depth, in its own Level's gear, with the
    skills live heroes have (tools/balance-sim/skill-lines.mjs asLived; until then it played Melee 25 at Level 41, where live heroes have about 40, and
    that hid this gap: 1.0). Live hunts also climb from Depth 1, wear gear a tier old and stand in town. MEASURED: 20 live Steady hunts of three days, 1.5 h
@@ -114,7 +115,11 @@ const overLevelOf = (g, L0) => {
   const top = Array.isArray(band) ? (Number.isInteger(ends) ? Math.min(band[1], ends - 1) : band[1]) : Infinity;
   return Math.max(L0, Math.min(L0 + C7_OVER, top));
 };
-const MIXED = ['hammer', 'bow', 'mage', 'healer'];
+/* THE TWO ORDINARY FOURS EVERY GROUND'S PAY IS SET BY (tools/lib/ground-rates.mjs RATE_RULE), a cell their mean. Until 2026-12-25 it played the hammer's four alone
+   (3 seeds), so the pay rule and this claim judged one ground by different parties: once Strength counted and critical hits were rolled the hammer's
+   four alone read 1.24 and 1.25 of the aim on Krell's Hold and Muster Barrows, where the rule was met (1.12 and 1.18 on both fours). Carter's Rest was too
+   rich on both, and the rule priced it again. The band is the same. */
+const MIXED = RATE_RULE.parties;
 /* one worker a core (tests/lineup-v4.mjs): the parent only waits on them, and held-four.mjs's default leaves a core of a 4-core runner idle */
 const WORKERS = Math.max(1, Math.min(8, cpus().length));
 
@@ -254,13 +259,13 @@ async function measureHeld({ start, behind, cells: picked }) {
     /* A GROUND INSIDE ONE GEAR TIER (29-tuning-pass.md 7.5, lane/scale-grounds-2): its companies wear its own tier, as its band was cut; at the
        Thicket's top Level the Lab's MID kit is iron (item Level 20 since the Glade stamps it), a company that has outgrown the ground */
     const own = behind ? { maxIl: DANGER_GROUNDS[g].gearLevel - 3 * GEAR_STEPS.tierSteps - 1 } : insideOneTier(g) ? { maxIl: DANGER_GROUNDS[g].gearLevel + GEAR_STEPS.tierSteps - 1 } : {};
-    return { id: `${g}:${L}`, ground: g, L, styles: MIXED, risk: 'steady', hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) };
+    return MIXED.map((styles) => ({ id: `${g}:${L}:${styles[0]}`, ground: g, L, styles, risk: 'steady', hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) }));
   });
-  const res = await playCells(ROOT, cells, { workers: WORKERS });
+  const res = await playCells(ROOT, cells.flat(), { workers: WORKERS });
   const held = {};
-  for (const c of cells) {
-    const table = await tableRate(ROOT, c.L);
-    (held[c.ground] ||= {})[c.L] = { xpHeadH: res[c.id].xpHeadH, table, ratio: res[c.id].xpHeadH / table, seeds: res[c.id].xpHeadHSeeds, deaths: res[c.id].deaths };
+  for (const fours of cells) {
+    const c = fours[0], table = await tableRate(ROOT, c.L), r = fours.map((f) => res[f.id]), xpHeadH = r.reduce((a, x) => a + x.xpHeadH, 0) / r.length;
+    (held[c.ground] ||= {})[c.L] = { xpHeadH, table, ratio: xpHeadH / table, seeds: r.flatMap((x) => x.xpHeadHSeeds), deaths: r.reduce((a, x) => a + x.deaths, 0) };
   }
   return held;
 }

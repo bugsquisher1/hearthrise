@@ -211,6 +211,9 @@ function replayAt(offsetSeconds, migDir = MIGDIR, extraEnv = {}) {
       // A restored snapshot never replays the chain, so a cached arm would
       // be green at every hour of the day and this guard would assert nothing.
       HR_PGLITE_CACHE: '0',
+      // Asked at every hour here: the rebuild, and the staged files run again over its end. An older whole list run twice at its own
+      // place is asked by schema-drift's own step (it would be one more rebuild from zero a list).
+      HR_OWN_PLACE_ELSEWHERE: '1',
       ...extraEnv,
     },
   });

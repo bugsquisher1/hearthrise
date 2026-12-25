@@ -51,7 +51,7 @@ export const SHEET_TEXT = Object.freeze({
   damage: 'Damage',
   hit_chance: 'Hit Chance',
   critical_chance: 'Critical Chance',
-  damage_tip: 'Damage of one basic attack against a monster of the same Level on hunting grounds, before armor. Monster armor can reduce it by up to 50%. Based on weapon type, Level, Item Level and combat skill, with critical hits averaged in. Bonuses from Talents and Traits are not included.',
+  damage_tip: 'Damage of one basic attack that is not a critical hit, against a monster of the same Level on hunting grounds, before its armor. Bonuses from Talents and Traits are not included.',
   damage_halls: 'Damage (Summoned Bosses)',
   damage_halls_tip: 'The damage of one basic attack against a summoned boss. Monster armor lowers it, and a critical hit deals 50% more.',
   defense: 'Defense Rating',

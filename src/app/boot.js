@@ -37,7 +37,7 @@
 // crosses between accounts (Andy 2026-11-06).
 // ════════════════════════════════════════════════════════════════════════
 
-import { SUPABASE_CONFIG, createSupabaseClient, authLockFor } from '../net/supabase-bootstrap.js';
+import { SUPABASE_CONFIG, createSupabaseClient, authLockFor, captchaFor } from '../net/supabase-bootstrap.js';
 import { createBootTiming } from '../net/boot-timing.js';
 import { createAuth, AUTH_COPY } from '../net/auth.js';
 import { SESSION_CONFIG } from '../session/config.js';
@@ -135,7 +135,7 @@ function startApp(win, site) {
   const client = createSupabaseClient(win.supabase, store, SESSION_CONFIG.authKey, authLock.lock);
   /* A page opened by a friend's link keeps its code through the sign-up email (GR-72, src/social/friend-link.js). */
   const friendBack = /[?&]friend=[a-z0-9]{10}(?:&|$)/i.test(win.location.search) ? win.location.search : '';
-  const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc });
+  const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc, captcha: captchaFor(win) });
   const timing = createBootTiming(win, { lockStats: authLock.stats, perf: diag.perf });
   const gameHalf = loadGameHalf(doc);
   /* a failure is answered where the half is awaited (startAccount) */

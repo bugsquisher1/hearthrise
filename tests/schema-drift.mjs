@@ -1093,7 +1093,13 @@ async function secondApplyOfTail(db, tail) {
   const files = new Map(await chainFiles());
   const steps = [];
   for (const f of tail) steps.push({ file: f, sql: (await readFile(files.get(f), 'utf8')).replace(/\r\n/g, '\n') });
-  return secondApply(db, steps, { at: async (f) => (await bootReplay({ upTo: f, raw: true })).db });
+  /* HR_OWN_PLACE_ELSEWHERE=1 is tests/utc-midnight-replay.mjs's alone: its replays may not restore a saved database, so every excused file cost
+     a whole rebuild from zero (2026-12-25: 4 replays went from 19 min to over 45). This guard's own step runs that part, and there it is never left out. */
+  const elsewhere = process.env.HR_OWN_PLACE_ELSEWHERE === '1';
+  return secondApply(db, steps, {
+    at: elsewhere ? null : async (f) => (await bootReplay({ upTo: f, raw: true })).db,
+    onExcused: (names) => console.log(`second apply: ${names.length} older whole list(s) ${elsewhere ? "left to schema-drift's own step to run" : 'run'} twice at their own place`),
+  });
 }
 
 /**

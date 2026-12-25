@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/widgets/iron-effects.js — WHAT STANDS ON THE VIEWED HERO, BESIDE THE LEVEL (?ui=iron; owner 2026-12-23: "an optional way to turn on status
 // effects on the character we're viewing", "by the action bar", "buff on the left, negative effect on the right", "hover should tell what the buff /
-// negative effect is and source"). Off until the player ticks Status Effects in Settings, HUD Panels; one hero's own, as the panels are.
+// negative effect is and source"). On until the player turns Status Effects off (Combat Rules, or Settings, HUD Panels); one hero's own, as the panels are.
 //
 //   effectCells(fx, o)    the cells of one hero, { good, bad }: each { key, id, kind, state, icon, left, share, n, x }
 //                         state  'on' (at work, its time or its shield left), 'wait' (a Signature on its cooldown), 'ready' (one that can work now)
@@ -117,7 +117,7 @@ const moreTipHtml = (list, side) => IK.tip({ name: t(side === 'bad' ? 'ironhud.f
 export const effectsHtml = () => ['good', 'bad'].map((s) => '<div class="hi-fx is-' + s + '" role="group" data-side="' + s + '" aria-label="' + t(s === 'bad' ? 'ironhud.fx_all_bad' : 'ironhud.fx_all_good') + '" hidden></div>').join('');
 export const effectsRowHtml = () => '<button type="button" role="switch" aria-checked="false" class="hb-pl-row hi-fx-sw" data-hs-act="hi-fx-switch"><span class="hb-label">' + t('ironhud.fx_switch') + '</span><i aria-hidden="true"></i></button>';
 
-const shownOn = (cs) => ((cs.record && cs.record.residue) || {})[STATUS_FX.field] === true;
+const shownOn = (cs) => { const v = ((cs.record && cs.record.residue) || {})[STATUS_FX.field]; return typeof v === 'boolean' ? v : STATUS_FX.defaultOn; };
 export const flipEffects = (cs) => cs.setResidue(STATUS_FX.field, !shownOn(cs));
 
 const cellHtml = (c) => '<span class="hi-fx-c" tabindex="0" role="img" data-hs-act="hi-fx" data-x="' + esc(c.key) + '"><i class="hi-fx-i"></i><u aria-hidden="true"><i></i></u><b aria-hidden="true"></b></span>';

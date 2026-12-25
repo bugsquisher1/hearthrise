@@ -1,127 +1,171 @@
 #!/usr/bin/env node
-// Hearthrise sound effects, synthesised from scratch (no samples, no third-party audio).
-// Every sound is defined below as code, so the output is ours outright (released CC0, see
-// assets/audio/CREDITS.md). Re-run to rebuild: node tools/audio/make-sfx.mjs [--out dir] [--wav | --wav-only] [name...]
-// Needs ffmpeg on PATH for the .mp3 encode (--wav-only writes the .wav files and encodes nothing).
+// Hearthrise sound effects: real recordings, cut and layered here, with a little noise made in code under them where no recording fits.
+// The recordings are art/audio-src/*.flac, every one public domain (CC0); assets/audio/CREDITS.md says where each came from.
+// Re-run to rebuild: node tools/audio/make-sfx.mjs [--out dir] [--src dir] [--wav] [name...]   (needs ffmpeg; --wav keeps the .wav beside the .mp3)
+//
+// NO BEEPS (Tyler 2026-12-25: "too beepy", "TOO retro"). There is no oscillator in this file: no square, triangle or sine voice.
+//   take     a recording laid so its loudest moment lands at `at`
+//   grit     a burst of noise in a band: air, a rasp, the breath of a flame
+//   weight   noise knocked into low, very short resonances: a body, a hammer head, the ground
+//   space    the small stone room it happens in
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { noiseOf, wav } from './wav.mjs';
 
 const SR = 44100;
 const args = process.argv.slice(2);
 const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : 'assets/audio/sfx';
-const WAV_ONLY = args.includes('--wav-only');
-const KEEP_WAV = WAV_ONLY || args.includes('--wav');
+const SRC = args.includes('--src') ? args[args.indexOf('--src') + 1] : 'art/audio-src';
+const KEEP_WAV = args.includes('--wav');
 
-// Deterministic noise so a rebuild is byte-stable.
-let seed = 0x9e3779b9;
-const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) / 4294967296) * 2 - 1; };
+let rnd = noiseOf(1);   // seeded again for each sound (below), so one sound's change never moves another
+const from = (a, b) => a + (b - a) * (rnd() + 1) / 2;
+const buf = (sec) => new Float32Array(Math.ceil(sec * SR));
 
-const note = (n) => 440 * 2 ** ((n - 69) / 12); // midi -> Hz
+/* a two-pole filter over `x` in place: lp, hp or bp at `hz` */
+function filter(x, kind, hz, q = 0.7) {
+  const w = 2 * Math.PI * Math.min(hz, SR * 0.45) / SR, al = Math.sin(w) / (2 * q), c = Math.cos(w), a0 = 1 + al;
+  const b = kind === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : kind === 'hp' ? [(1 + c) / 2, -1 - c, (1 + c) / 2] : [al, 0, -al];
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) { const v = (b[0] * x[i] + b[1] * x1 + b[2] * x2 + 2 * c * y1 - (1 - al) * y2) / a0; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; x[i] = v; }
+  return x;
+}
+const peak = (x) => { let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v)); return m; };
+const lay = (o, at, x, v) => { const s = Math.floor(at * SR), g = v / peak(x); for (let i = 0; i < x.length && s + i < o.length; i++) o[s + i] += x[i] * g; };
 
-function buf(sec) { return new Float32Array(Math.ceil(sec * SR)); }
-
-// One voice: wave, pitch from f0 to f1 (exp slide), envelope a/d/s/r, duty for square.
-function voice(out, { at = 0, dur, f0, f1 = f0, wave = 'square', vol = 0.3, a = 0.002, d = 0.05, s = 0.6, r = 0.05, duty = 0.5, vib = 0, vibHz = 6, crush = 0 }) {
-  const start = Math.floor(at * SR), len = Math.floor((dur + r) * SR);
-  let ph = 0, nz = 0, nzPh = 0;
-  for (let i = 0; i < len && start + i < out.length; i++) {
-    const t = i / SR, k = Math.min(1, t / dur);
-    let f = f0 * (f1 / f0) ** k;
-    if (vib) f *= 1 + vib * Math.sin(2 * Math.PI * vibHz * t);
-    ph = (ph + f / SR) % 1;
-    let v;
-    if (wave === 'square') v = ph < duty ? 1 : -1;
-    else if (wave === 'tri') v = 4 * Math.abs(ph - 0.5) - 1;
-    else if (wave === 'saw') v = 2 * ph - 1;
-    else if (wave === 'sine') v = Math.sin(2 * Math.PI * ph);
-    else { nzPh += f / SR; if (nzPh >= 1) { nzPh %= 1; nz = rnd(); } v = nz; } // noise, f = clock
-    if (crush) v = Math.round(v * crush) / crush;
-    let env;
-    if (t < a) env = t / a;
-    else if (t < a + d) env = 1 - (1 - s) * ((t - a) / d);
-    else if (t < dur) env = s;
-    else env = s * Math.max(0, 1 - (t - dur) / r);
-    out[start + i] += v * env * vol;
+/* noise between lo and hi Hz: up in `a` seconds, dying by a third every `d`; `rough` breaks it into grains, as cloth and flesh do */
+function grit(o, at, { lo, hi, v, a = 0.001, d = 0.02, rough = 0 }) {
+  const x = buf(a + d * 7); let g = 1, left = 0;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / SR; if (rough && left-- <= 0) { g = 1 - rough * (rnd() + 1) / 2; left = from(0.0008, 0.005) * SR; }
+    x[i] = rnd() * g * (t < a ? (t / a) ** 2 : Math.exp(-(t - a) / d));
   }
+  lay(o, at, filter(filter(x, 'hp', lo), 'lp', hi), v);
+}
+/* resonances [Hz, loudness, seconds to die by a third] knocked by `hit` seconds of noise; `p` scales the thing's size */
+function ring(o, at, modes, { v = 1, hit = 0.003, p = 1 } = {}) {
+  const longest = Math.max(...modes.map((m) => m[2])), out = buf(hit + longest * 7), knock = buf(hit);
+  for (let i = 0; i < knock.length; i++) knock[i] = rnd() * (1 - i / knock.length);
+  for (const [f, loud, d] of modes) {
+    const r = Math.exp(-1 / (d * SR)), c = 2 * r * Math.cos(2 * Math.PI * f * p * (1 + 0.012 * rnd()) / SR), y = new Float32Array(out.length); let y1 = 0, y2 = 0;
+    for (let i = 0; i < y.length; i++) { const z = (i < knock.length ? knock[i] : 0) + c * y1 - r * r * y2; y2 = y1; y1 = z; y[i] = z; }
+    const g = loud / peak(y); for (let i = 0; i < y.length; i++) out[i] += y[i] * g;
+  }
+  lay(o, at, out, v);
+}
+const weight = (o, at, v, p = 1, d = 0.024) => { ring(o, at, [[62, 0.8, d * 1.3], [94, 1, d], [141, 0.75, d * 0.7], [212, 0.5, d * 0.5], [330, 0.25, d * 0.35]], { v, hit: 0.008, p }); grit(o, at, { lo: 40, hi: 420, v: v * 0.55, a: 0.002, d: d * 0.9 }); };
+/* the room: a wash of small echoes, `sec` long, `mix` loud */
+function space(o, sec, mix, dull = 3200) {
+  const wet = buf(o.length / SR), n = 220;
+  for (let k = 0; k < n; k++) { const t = 0.004 + sec * (k / n) ** 1.3, d = Math.floor((t + 0.002 * rnd()) * SR), g = (rnd() < 0 ? -1 : 1) * Math.exp(-3 * t / sec) / Math.sqrt(n / 8); if (d > 0) for (let i = d; i < o.length; i++) wet[i] += o[i - d] * g; }
+  filter(wet, 'lp', dull); for (let i = 0; i < o.length; i++) o[i] += wet[i] * mix;
+  return o;
+}
+/* pressed a little against its own loudness, the way a heavy thing sounds close by */
+const press = (o, k = 1.6) => { const g = k / peak(o); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * g); return o; };
+
+/* a recording: read once, kept from `pre` seconds before its loudest moment to `len` after, played at `p` times its speed, its loudest hundredth of a
+   second brought to `v`, and laid so that moment is at `at` */
+const reads = new Map();
+const recording = (name) => {
+  if (!reads.has(name)) { const b = execFileSync('ffmpeg', ['-loglevel', 'error', '-i', join(SRC, `${name}.flac`), '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-'], { maxBuffer: 1 << 28 }); reads.set(name, new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))); }
+  return reads.get(name);
+};
+function take(o, at, name, { v = 1, p = 1, pre = 0.04, len = 0.5, hp = 0, lp = 0 } = {}) {
+  const src = recording(name), y = new Float32Array(Math.floor((src.length - 1) / p));
+  for (let i = 0; i < y.length; i++) { const f = i * p, k = Math.floor(f); y[i] = src[k] + (src[Math.min(k + 1, src.length - 1)] - src[k]) * (f - k); }
+  if (hp) filter(y, 'hp', hp); if (lp) filter(y, 'lp', lp);
+  const w = Math.floor(0.01 * SR); let top = 0, where = 0;
+  for (let s = 0; s + w <= y.length; s += w >> 1) { let e = 0; for (let i = s; i < s + w; i++) e += y[i] ** 2; if (e > top) { top = e; where = s; } }
+  const a = Math.max(0, where - Math.floor(Math.min(pre, at) * SR)), b = Math.min(y.length, where + Math.floor(len * SR)), g = 0.4 * v / Math.sqrt(top / w), up = Math.min(where - a, Math.floor(0.006 * SR)), down = Math.floor(Math.min(0.12, len * 0.5) * SR), s0 = Math.floor(at * SR) - (where - a);
+  for (let i = a; i < b && s0 + i - a < o.length; i++) if (s0 + i - a >= 0) o[s0 + i - a] += y[i] * g * (up ? Math.min(1, (i - a) / up) : 1) * Math.min(1, (b - i) / down);
 }
 
-function lowpass(x, hz) { const c = 1 - Math.exp(-2 * Math.PI * hz / SR); let y = 0; for (let i = 0; i < x.length; i++) { y += c * (x[i] - y); x[i] = y; } return x; }
-function echo(x, delay, fb, mix) { const d = Math.floor(delay * SR); const y = Float32Array.from(x); for (let i = d; i < y.length; i++) y[i] += y[i - d] * fb; for (let i = 0; i < x.length; i++) x[i] = x[i] * (1 - mix) + y[i] * mix; return x; }
-// Level by loudness, not peak, so square-wave sounds don't jump out: RMS over the loud part
-// meets a target (dB below full scale, per sound), never past a 0.89 peak.
-function level(x, db) {
-  let m = 0; for (const v of x) m = Math.max(m, Math.abs(v));
-  let sum = 0, n = 0; for (const v of x) if (Math.abs(v) > m * 0.1) { sum += v * v; n++; }
-  const rms = Math.sqrt(sum / Math.max(1, n)); if (!rms) return x;
-  const g = Math.min(10 ** (db / 20) / rms, 0.89 / m);
-  for (let i = 0; i < x.length; i++) x[i] *= g; return x;
-}
-// Per-sound loudness: frequent sounds sit low, rare big moments sit high.
-const LEVEL = { click: -20, hit: -16, crit: -15, loot: -16, kill: -21, 'kill-2': -21, 'kill-3': -21, buy: -16, sell: -16, refuse: -18, work: -19, rare: -12, find: -12, levelup: -12, boss: -11, death: -16 };
-function trim(x) { let e = x.length; while (e > 1 && Math.abs(x[e - 1]) < 1e-4) e--; const y = x.slice(0, e); const f = Math.min(y.length, Math.floor(0.004 * SR)); for (let i = 0; i < f; i++) y[y.length - 1 - i] *= i / f; return y; }
+/* THE WEAPONS' BLOWS. The blow is a twenty-fifth of a second in (LAND), behind the air the weapon moves; each comes in three turns, and each turn (k) is
+   another recording, never one played faster. */
+const LAND = 0.04, PITCH = [1, 0.96, 1.05];
+const BLOWS = {
+  /* a sword: the swing, the edge through hide, the body behind it */
+  blade: (k, p) => { const o = buf(0.42); take(o, 0.012, `sword-swing-${k}`, { v: 0.4, hp: 300 }); take(o, LAND, `slap-${k}`, { v: 0.75, len: 0.2, p }); take(o, LAND, k === 2 ? 'slice-1' : k === 3 ? 'slice-2' : 'sword-cut', { v: 0.55, hp: 700, pre: 0.03, len: 0.2 }); take(o, LAND + 0.004, `body-hit-${k}`, { v: 0.6, len: 0.22, lp: 1800 }); take(o, LAND, `blade-${k}`, { v: 0.2, len: 0.12 }); return space(o, 0.12, 0.2); },
+  /* an axe: a heavier swing and a chop that splits */
+  axe: (k, p) => { const o = buf(0.46); take(o, 0.012, `axe-swing-${k}`, { v: 0.45, hp: 200 }); take(o, LAND, 'chop', { v: 0.6, p: p * 0.85 }); take(o, LAND, `body-hit-${k + 3}`, { v: 0.9, len: 0.28 }); take(o, LAND + 0.006, `wood-${k}`, { v: 0.35, p: p * 0.9, len: 0.2 }); return space(o, 0.12, 0.2, 2800); },
+  /* a hammer: all weight, with the plate it lands on */
+  blunt: (k, p) => { const o = buf(0.5); take(o, 0.012, `heavy-swing-${k}`, { v: 0.35, hp: 200 }); take(o, LAND, `body-hit-${k + 3}`, { v: 1, p: 0.86, len: 0.34 }); take(o, LAND, `shield-${k}`, { v: 0.5, p: p * 0.8, len: 0.24, lp: 3200 }); weight(o, LAND, 0.4, p * 0.85, 0.034); return space(press(o, 1.3), 0.16, 0.22, 2000); },
+  fist: (k, p) => { const o = buf(0.36); take(o, LAND, `punch-${k}`, { v: 0.9, p, len: 0.24 }); take(o, LAND, `slap-${k + 3}`, { v: 0.35, len: 0.12, lp: 3000 }); return space(o, 0.09, 0.18, 2200); },
+  /* an arrow, a bolt, a javelin: the string, then the shaft going in */
+  arrow: (k, p) => { const o = buf(0.42); take(o, 0.01, `bow-shoot-${k}`, { v: 0.45, len: 0.06 }); take(o, 0.055, `arrow-target-${k}`, { v: 1, p, len: 0.3 }); take(o, 0.055, 'meat', { v: 0.35, p, len: 0.12 }); return space(o, 0.1, 0.18, 3200); },
+  /* magic with no element has no recording: the air itself struck, over a real thump */
+  magic: (k, p) => { const o = buf(0.55); grit(o, 0.012, { lo: 150 * p, hi: 1900 * p, v: 0.5, a: 0.02, d: 0.055, rough: 0.25 }); grit(o, 0.03, { lo: 1800, hi: 6000, v: 0.12, a: 0.03, d: 0.05, rough: 0.5 }); take(o, LAND, `body-hit-${k + 6}`, { v: 0.9, p: p * 0.8, len: 0.34, lp: 1500 }); return space(o, 0.26, 0.5, 2600); },
+  fire: (k, p) => { const o = buf(0.75); take(o, 0.05, `fire-${k + 1}`, { v: 0.8, len: 0.6, pre: 0.05 }); take(o, 0.06, 'fire-1', { v: 0.35, p, len: 0.5 }); grit(o, 0.01, { lo: 90, hi: 900 * p, v: 0.4, a: 0.03, d: 0.07, rough: 0.5 }); take(o, LAND, `body-hit-${k + 6}`, { v: 0.6, len: 0.26, lp: 1500 }); return space(o, 0.16, 0.2, 2600); },
+  frost: (k, p) => { const o = buf(0.6); take(o, LAND, `ice-${k}`, { v: 0.75, p, len: 0.5, lp: 9000 }); take(o, LAND, `body-hit-${k}`, { v: 0.6, len: 0.22, lp: 1800 }); return space(o, 0.16, 0.25, 5000); },
+  poison: (k, p) => { const o = buf(0.5); take(o, LAND, `slime-${k}`, { v: 0.8, p, len: 0.4, lp: 6000 }); take(o, LAND, `slap-${k + 3}`, { v: 0.5, len: 0.2, lp: 2500 }); take(o, LAND, `body-hit-${k + 6}`, { v: 0.5, len: 0.22, lp: 1500 }); return space(o, 0.1, 0.18, 2400); },
+  /* a blow taken: dull and close, a chest under leather and mail */
+  hurt: (k, p) => { const o = buf(0.44); take(o, 0.02, `body-hit-${k + 9}`, { v: 1, p: p * 0.95, len: 0.3, lp: 1600 }); take(o, 0.03, k === 1 ? 'armor-light' : `mail-${k - 1}`, { v: 0.2, len: 0.24, lp: 5000 }); return space(o, 0.1, 0.16, 1600); },
+};
+const blows = Object.fromEntries(Object.entries(BLOWS).flatMap(([id, make]) => PITCH.map((p, k) => [(id === 'hurt' ? id : 'hit-' + id) + (k ? '-' + (k + 1) : ''), () => make(k + 1, p)])));
 
-// A body dropping: a low knock, a short scuff, a smaller second knock. `p` scales its pitch.
-function thud(p) {
-  const o = buf(0.34);
-  voice(o, { dur: 0.11, f0: 230 * p, f1: 88 * p, wave: 'tri', vol: 0.5, a: 0.004, d: 0.11, s: 0, r: 0.05 });
-  voice(o, { at: 0.002, dur: 0.06, f0: 4200, f1: 1200, wave: 'noise', vol: 0.5, a: 0.003, d: 0.06, s: 0, r: 0.02 });
-  voice(o, { at: 0.09, dur: 0.06, f0: 165 * p, f1: 85 * p, wave: 'tri', vol: 0.2, a: 0.004, d: 0.06, s: 0, r: 0.05 });
-  return lowpass(lowpass(o, 1100), 1800);
-}
+/* a creature falls: the body on the floor, and what it wore or was covered in */
+const fall = (k, p) => { const o = buf(0.8); take(o, 0.02, k === 2 ? 'fall-2' : 'fall-1', { v: 1, p, len: 0.6 }); take(o, 0.05, k === 3 ? 'cloth-1' : 'leather', { v: 0.35, p, len: 0.3 }); return space(o, 0.12, 0.2, 2000); };
 
 const SOUNDS = {
-  // Soft wooden tick for buttons and tabs.
-  click: () => { const o = buf(0.06); voice(o, { dur: 0.012, f0: 1400, f1: 900, wave: 'tri', vol: 0.5, d: 0.01, s: 0.2, r: 0.02 }); voice(o, { dur: 0.008, f0: 6000, wave: 'noise', vol: 0.12, d: 0.006, s: 0, r: 0.004 }); return lowpass(o, 5000); },
-  // Two bright coin notes.
-  buy: () => { const o = buf(0.35); voice(o, { dur: 0.06, f0: note(83), duty: 0.25, vol: 0.25, s: 0.5, r: 0.02 }); voice(o, { at: 0.06, dur: 0.12, f0: note(88), duty: 0.25, vol: 0.25, d: 0.12, s: 0.0, r: 0.12 }); return lowpass(o, 7000); },
-  // Coins dropping into a purse.
-  sell: () => { const o = buf(0.45); [88, 84, 91, 86].forEach((n, i) => voice(o, { at: i * 0.055, dur: 0.05, f0: note(n), duty: 0.125, vol: 0.18, d: 0.05, s: 0, r: 0.05 })); return echo(lowpass(o, 6500), 0.07, 0.3, 0.3); },
-  // Picking an item up: a quick soft pluck up.
-  loot: () => { const o = buf(0.25); voice(o, { dur: 0.05, f0: note(72), f1: note(79), wave: 'tri', vol: 0.4, d: 0.05, s: 0.3, r: 0.08 }); voice(o, { at: 0.04, dur: 0.05, f0: note(84), wave: 'square', duty: 0.25, vol: 0.1, d: 0.05, s: 0, r: 0.06 }); return lowpass(o, 5000); },
-  // Rare drop: sparkling major-7 run with a shimmer tail.
-  rare: () => { const o = buf(1.3); [76, 80, 83, 87, 88, 92, 95].forEach((n, i) => voice(o, { at: i * 0.05, dur: 0.08, f0: note(n), duty: 0.25, vol: 0.16, d: 0.08, s: 0.2, r: 0.25, vib: 0.006, vibHz: 9 })); voice(o, { at: 0.35, dur: 0.5, f0: note(100), wave: 'tri', vol: 0.08, a: 0.05, d: 0.4, s: 0.2, r: 0.3, vib: 0.01, vibHz: 7 }); return echo(lowpass(o, 7000), 0.11, 0.35, 0.4); },
-  // A Very Rare or Signature found: a low bell, a slow rise in fifths over it, and the chord held at the top.
-  find: () => { const o = buf(2); for (const [n, vol] of [[52, 0.3], [59, 0.16], [64, 0.1]]) voice(o, { dur: 0.9, f0: note(n), wave: 'tri', vol, d: 0.7, s: 0.25, r: 0.5 }); [64, 71, 76, 83].forEach((n, i) => voice(o, { at: 0.12 + i * 0.13, dur: 0.12, f0: note(n), duty: 0.25, vol: 0.12, d: 0.1, s: 0.35, r: 0.2 })); [83, 88, 92].forEach((n) => voice(o, { at: 0.66, dur: 0.6, f0: note(n), wave: 'tri', vol: 0.12, a: 0.02, d: 0.5, s: 0.3, r: 0.5, vib: 0.005, vibHz: 5 })); return echo(lowpass(o, 6000), 0.15, 0.3, 0.35); },
-  // Level up: short fanfare, square lead over triangle bass.
-  levelup: () => { const o = buf(1.4); const lead = [[72, 0, 0.1], [76, 0.1, 0.1], [79, 0.2, 0.1], [84, 0.3, 0.45]]; lead.forEach(([n, at, dur]) => voice(o, { at, dur, f0: note(n), duty: 0.5, vol: 0.18, d: 0.1, s: 0.6, r: 0.2, vib: at > 0.25 ? 0.008 : 0 })); lead.forEach(([n, at, dur]) => voice(o, { at, dur, f0: note(n - 5), duty: 0.25, vol: 0.08, d: 0.1, s: 0.5, r: 0.2 })); voice(o, { dur: 0.3, f0: note(48), wave: 'tri', vol: 0.3, s: 0.8, r: 0.1 }); voice(o, { at: 0.3, dur: 0.45, f0: note(48), wave: 'tri', vol: 0.3, s: 0.8, r: 0.25 }); return echo(lowpass(o, 6000), 0.14, 0.25, 0.25); },
-  // A hit landing: low thump plus noise crack.
-  hit: () => { const o = buf(0.18); voice(o, { dur: 0.06, f0: 180, f1: 60, wave: 'sine', vol: 0.6, d: 0.06, s: 0, r: 0.04 }); voice(o, { dur: 0.03, f0: 9000, f1: 2000, wave: 'noise', vol: 0.35, d: 0.03, s: 0, r: 0.03 }); return lowpass(o, 3500); },
-  // A heavy blow: a deeper, harder hit. No ring: a chime is for a moment the chat names (owner 2026-12-19).
-  crit: () => { const o = buf(0.3); voice(o, { dur: 0.12, f0: 240, f1: 60, wave: 'tri', vol: 0.6, d: 0.12, s: 0, r: 0.06 }); voice(o, { dur: 0.05, f0: 9000, f1: 2000, wave: 'noise', vol: 0.4, d: 0.05, s: 0, r: 0.03 }); return lowpass(o, 2800); },
-  // A creature falls: a soft body drop, low and short, under the fight's blows. Three versions, so a pack never repeats itself.
-  kill: () => thud(1), 'kill-2': () => thud(0.9), 'kill-3': () => thud(1.1),
-  // A hero dies: a heavier drop with one low tone that fades (owner 2026-12-19: the old two-second tune grated).
-  death: () => { const o = buf(1.3); voice(o, { dur: 0.22, f0: 190, f1: 75, wave: 'tri', vol: 0.6, a: 0.004, d: 0.22, s: 0, r: 0.1 }); voice(o, { dur: 0.08, f0: 2000, f1: 500, wave: 'noise', vol: 0.2, d: 0.08, s: 0, r: 0.04 }); voice(o, { at: 0.1, dur: 0.2, f0: note(50), wave: 'tri', vol: 0.26, a: 0.03, d: 0.2, s: 0.5, r: 0.8 }); voice(o, { at: 0.1, dur: 0.2, f0: note(57), wave: 'sine', vol: 0.14, a: 0.03, d: 0.2, s: 0.5, r: 0.7 }); return lowpass(o, 1400); },
-  // A boss falls: drum roll into a big chord.
-  boss: () => { const o = buf(2.2); for (let i = 0; i < 6; i++) voice(o, { at: i * 0.06, dur: 0.04, f0: 4000, wave: 'noise', vol: 0.12 + i * 0.03, d: 0.04, s: 0, r: 0.03 }); voice(o, { at: 0.36, dur: 0.15, f0: 120, f1: 45, wave: 'sine', vol: 0.7, d: 0.15, s: 0, r: 0.1 }); [[67, 0.36], [72, 0.48], [76, 0.6], [79, 0.72]].forEach(([n, at]) => voice(o, { at, dur: 0.9 - (at - 0.36), f0: note(n), duty: 0.5, vol: 0.14, d: 0.3, s: 0.5, r: 0.5, vib: 0.008 })); voice(o, { at: 0.72, dur: 0.6, f0: note(84), duty: 0.25, vol: 0.1, d: 0.3, s: 0.5, r: 0.5, vib: 0.01 }); voice(o, { at: 0.36, dur: 0.9, f0: note(43), wave: 'tri', vol: 0.35, s: 0.8, r: 0.4 }); return echo(lowpass(o, 6000), 0.16, 0.3, 0.3); },
-  // Town work starts: two dull hammer knocks on wood.
-  work: () => { const o = buf(0.5); [[0, 1], [0.17, 0.85]].forEach(([at, v]) => { voice(o, { at, dur: 0.05, f0: 330, f1: 210, wave: 'tri', vol: 0.5 * v, a: 0.002, d: 0.05, s: 0, r: 0.04 }); voice(o, { at, dur: 0.02, f0: 5000, f1: 2000, wave: 'noise', vol: 0.25 * v, d: 0.02, s: 0, r: 0.01 }); }); return lowpass(o, 1800); },
-  // Server said no: low double buzz.
-  refuse: () => { const o = buf(0.3); voice(o, { dur: 0.07, f0: 160, duty: 0.5, vol: 0.18, s: 0.8, r: 0.02 }); voice(o, { at: 0.1, dur: 0.1, f0: 120, duty: 0.5, vol: 0.18, s: 0.8, r: 0.04 }); return lowpass(o, 1800); },
+  /* a fingertip on a wooden box */
+  click: () => { const o = buf(0.12); take(o, 0.008, 'wood-2', { v: 0.8, p: 1.25, len: 0.07 }); return o; },
+  /* coins put down on a counter */
+  buy: () => { const o = buf(0.55); take(o, 0.02, 'coins-3', { v: 0.8 }); take(o, 0.03, 'wood-2', { v: 0.3 }); return space(o, 0.12, 0.15, 5000); },
+  /* a handful of coins into a purse */
+  sell: () => { const o = buf(0.9); take(o, 0.1, 'coins-1', { v: 0.8, len: 0.6, pre: 0.1 }); take(o, 0.34, 'coins-2', { v: 0.6 }); take(o, 0.42, 'leather', { v: 0.4, len: 0.3 }); return space(o, 0.12, 0.15, 4500); },
+  /* something lifted off the floor: cloth, and a buckle */
+  loot: () => { const o = buf(0.55); take(o, 0.13, 'cloth-2', { v: 0.8, pre: 0.13, len: 0.3 }); take(o, 0.2, 'buckle', { v: 0.4, len: 0.12 }); return space(o, 0.1, 0.15, 4000); },
+  /* a Rare on the ground: metal set down among coins, and a small bell far off */
+  rare: () => { const o = buf(2.2); take(o, 0.02, 'metal-hit', { v: 0.45, len: 0.4 }); take(o, 0.06, 'coins-4', { v: 0.4, len: 0.7 }); take(o, 0.1, 'church-bell', { v: 0.5, p: 1.5, pre: 0.02, len: 2, lp: 3500 }); return space(o, 0.6, 0.35, 4200); },
+  /* a Very Rare or a Signature: the great bell, low, twice */
+  find: () => { const o = buf(3.4); take(o, 0.03, 'church-bell', { v: 0.8, p: 0.75, pre: 0.03, len: 3.2, lp: 4000 }); take(o, 0.62, 'church-bell', { v: 0.6, p: 1, pre: 0.02, len: 2.6, lp: 4000 }); weight(o, 0.03, 0.3, 0.9, 0.05); return space(o, 0.9, 0.35, 3200); },
+  /* a Level: the bell once, and the hearth catching */
+  levelup: () => { const o = buf(2.8); take(o, 0.03, 'church-bell', { v: 0.8, p: 1, pre: 0.03, len: 2.6, lp: 3000 }); take(o, 0.25, 'fire-4', { v: 0.35, pre: 0.25, len: 1.2 }); return space(o, 0.6, 0.35, 3000); },
+  hit: () => BLOWS.blunt(1, 1.1),
+  /* a heavy blow: it goes through, and the ground feels it */
+  crit: () => { const o = buf(0.65); take(o, 0.012, 'heavy-swing-1', { v: 0.4, hp: 200 }); take(o, LAND, 'body-hit-10', { v: 1, p: 0.85, len: 0.4 }); take(o, LAND, 'body-hit-4', { v: 0.7, len: 0.3 }); take(o, LAND, 'shield-2', { v: 0.45, p: 0.75, len: 0.25 }); take(o, LAND + 0.004, 'slap-6', { v: 0.45, len: 0.2 }); weight(o, LAND, 0.5, 0.8, 0.05); return space(press(o, 1.6), 0.2, 0.28, 2400); },
+  kill: () => fall(1, 1), 'kill-2': () => fall(2, 1.1), 'kill-3': () => fall(3, 0.88),
+  /* a hero dies: the blow, the knees, then the whole armored weight, the shield settling, and the room after it (owner 2026-12-25: stronger; 2026-12-19: no tune) */
+  death: () => {
+    const o = buf(2.8);
+    take(o, 0.03, 'body-hit-10', { v: 0.6, p: 0.9 }); take(o, 0.06, 'mail-1', { v: 0.3 });
+    take(o, 0.4, 'fall-2', { v: 1, p: 0.82, pre: 0.2, len: 1 }); take(o, 0.4, 'body-hit-12', { v: 0.7, p: 0.75, len: 0.5 }); weight(o, 0.4, 0.6, 0.75, 0.085);
+    take(o, 0.43, 'mail-2', { v: 0.5, p: 0.85, len: 0.6 }); take(o, 0.5, 'metal-fall', { v: 0.5, p: 0.85, pre: 0.1, len: 1 }); take(o, 0.52, 'cloth-1', { v: 0.3, len: 0.5 });
+    return space(press(o, 1.5), 0.9, 0.5, 1800);
+  },
+  /* a boss falls: the biggest body in the game, stones after it, and the bell of the town */
+  boss: () => { const o = buf(3.6); take(o, 0.04, 'fall-1', { v: 1, p: 0.6, len: 1 }); take(o, 0.05, 'body-hit-10', { v: 0.8, p: 0.6, len: 0.8 }); weight(o, 0.04, 0.7, 0.65, 0.12); take(o, 0.3, 'rubble', { v: 0.5, p: 0.7, pre: 0.25, len: 1 }); take(o, 0.5, 'stones', { v: 0.4, p: 0.75, pre: 0.2, len: 1.2 }); take(o, 0.8, 'church-bell', { v: 0.4, p: 0.6, pre: 0.03, len: 2.7, lp: 3000 }); return space(press(o, 1.5), 0.9, 0.4, 2600); },
+  /* town work starts: a hammer on a nail, twice */
+  work: () => { const o = buf(0.7); take(o, 0.02, 'hammer-1', { v: 1, len: 0.25 }); take(o, 0.3, 'hammer-2', { v: 0.8, len: 0.3 }); return space(o, 0.14, 0.2, 3000); },
+  /* the server said no: a latch that will not lift */
+  refuse: () => { const o = buf(0.45); take(o, 0.03, 'lock', { v: 0.8, len: 0.12 }); take(o, 0.13, 'latch', { v: 0.6, p: 0.8, len: 0.15 }); take(o, 0.03, 'wood-1', { v: 0.4, p: 0.8, len: 0.15 }); return space(o, 0.07, 0.15, 2600); },
+  ...blows,
 };
 
-function wav(x) {
-  const b = Buffer.alloc(44 + x.length * 2);
-  b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12);
-  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
-  b.write('data', 36); b.writeUInt32LE(x.length * 2, 40);
-  for (let i = 0; i < x.length; i++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))), 44 + i * 2);
-  return b;
+/* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
+   past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20 };
+const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
+function level(x, db) {
+  const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;
+  for (let s = 0; s < x.length; s += w) { let sum = 0; for (let i = s; i < s + 2 * w && i < x.length; i++) sum += high[i] ** 2; top = Math.max(top, sum / (2 * w)); }
+  const g = Math.min(10 ** (db / 20) / Math.sqrt(top), 0.84 / peak(x));
+  return x.map((v) => v * g);
 }
+function trim(x) { const m = peak(x) * 0.002; let e = x.length; while (e > 1 && Math.abs(x[e - 1]) < m) e--; const y = x.slice(0, e), f = Math.min(y.length, Math.floor(0.01 * SR)); for (let i = 0; i < f; i++) y[y.length - 1 - i] *= i / f; return y; }
 
 mkdirSync(OUT, { recursive: true });
-const tmp = join(tmpdir(), 'hr-sfx'); mkdirSync(tmp, { recursive: true });
-const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--out');
+const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--out' && args[i - 1] !== '--src');
+let seed = 77;
 for (const [name, make] of Object.entries(SOUNDS)) {
+  seed += 7919;
   if (only.length && !only.includes(name)) continue;
-  const x = trim(level(make(), LEVEL[name] ?? -20));
-  const w = wav(WAV_ONLY ? Float32Array.from([...x, ...buf(0.1)]) : x);   // a quiet tail: Windows' encoder drops the last frames
-  const wp = join(KEEP_WAV ? OUT : tmp, `${name}.wav`);
-  writeFileSync(wp, w);
-  if (WAV_ONLY) { console.log(`${name}.wav`); continue; }
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', '44100', '-b:a', '96k', '-map_metadata', '-1', '-fflags', '+bitexact', join(OUT, `${name}.mp3`)]);
+  rnd = noiseOf(seed);
+  const wp = join(OUT, `${name}.wav`);
+  writeFileSync(wp, wav(trim(level(make(), levelOf(name))), SR));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wp, '-ac', '1', '-ar', String(SR), '-b:a', '96k', '-map_metadata', '-1', '-fflags', '+bitexact', join(OUT, `${name}.mp3`)]);
+  if (!KEEP_WAV) rmSync(wp);
   console.log(`${name}.mp3`);
 }
-if (!KEEP_WAV) rmSync(tmp, { recursive: true, force: true });

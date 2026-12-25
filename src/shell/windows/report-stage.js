@@ -182,7 +182,7 @@ function drawRole(canvas, set) {
 /* a bonus every fighting style shares is one row ("All accuracy +1"), so a necklace's six say themselves in two */
 /** @type {[string, [string, string][]][]} */
 const STYLES = [['summary.rr_all_accuracy', [['atkB', 'shell.melee_accuracy'], ['rangeAtkB', 'shell.ranged_accuracy'], ['magicAtkB', 'shell.magic_accuracy']]],
-  ['summary.rr_all_damage', [['strB', 'shell.melee_damage'], ['rangeStrB', 'shell.ranged_damage'], ['magicStrB', 'shell.magic_damage']]]];
+  ['summary.rr_all_damage', [['strB', 'bag.iv_strength'], ['rangeStrB', 'bag.iv_ranged_str'], ['magicStrB', 'bag.iv_magic_str']]]];
 export function foldStyles(list) {
   let out = list;
   for (const [all, each] of STYLES) {
@@ -273,7 +273,7 @@ export function sheetStats(list, room) {
 const SHEET_ROWS = 7;   // above the presses
 function patchInk(ink, ctx, p, fresh) {
   const item = ink.querySelector('.rr-item');
-  const find = p.plain ? findFacts(p, (levelOf(ctx.character) || { level: 1 }).level) : null;   // an ordinary find's own words (./report-find.js)
+  const find = p.plain ? findFacts(p) : null;   // an ordinary find's own words (./report-find.js)
   if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, find ? p.base : p); }
   attr(ink, 'data-r', p.rarity);
   cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)

@@ -3,7 +3,7 @@
 --   Security's read of 2833, S-375: the same gap, live since 1144).
 --
 -- STATUS: supabase/migration-notes/2835-carry-item-lock.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in its name; it needs nothing of 2830-2834. EDGE: none, either side of the deploy. No begin/commit (CLAUDE.md §2).
+-- ORDER: the sequence in its name; it needs nothing of 2830-2833. EDGE: none, either side of the deploy. No begin/commit (CLAUDE.md §2).
 -- WHAT. hr_carry_target, the one rule the read and the press both state, refuses an item the hero has locked: item_locked { item }. So the
 --   Carry Over page lists it with the pieces that can't take the Traits, "Item locked", and hr_carry_over moves nothing. One line spliced into
 --   the body 1379 left, pinned by md5; a second apply finds the mark and changes nothing.

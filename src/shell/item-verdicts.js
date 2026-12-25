@@ -93,8 +93,8 @@ export function ringsOf(item, hero) {
   return list.filter((x, i) => plain(x) === null || ((item.piece || plain(x) !== item.id) && list.findIndex((y) => plain(y) === plain(x)) === i));
 }
 
-/* the worn set once `item` is on in `slot`, two hands and all (bag-model.js equipOps) */
-function setAfter(item, hero, slot) {
+/** The worn set once `item` is on in `slot`, two hands and all (bag-model.js equipOps). */
+export function setAfter(item, hero, slot) {
   const ops = equipOps(slot, item.id, hero.eq), eq = Object.assign({}, hero.eq);
   for (const [k, v] of Object.entries(ops)) { if (v === null) delete eq[k]; else eq[k] = v; }
   return { eq, off: Object.keys(ops).filter((k) => k !== slot && ops[k] === null && hero.eq[k]) };
@@ -229,7 +229,8 @@ function judge(row) {
 export function verdictsFor(item, heroes) {
   const out = (heroes || []).filter(Boolean).map((h) => verdictFor(item, h));
   if (out.length && out[0].slot === 'ammo') return out;
-  const best = out.filter((r) => r.verdict === 'upgrade').sort((a, b) => b.score - a.score)[0];
+  /* a Signature is Recommended only to a hero whose weapon plays it; for the rest its numbers stay a plain Upgrade (Riverstone Earrings, a Water heal's, for a hammer hero: played 2026-12-25) */
+  const best = out.filter((r) => r.verdict === 'upgrade' && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
   if (best) best.verdict = 'best';
   return out;
 }

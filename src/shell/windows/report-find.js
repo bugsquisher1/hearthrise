@@ -9,7 +9,7 @@
 //   findOf(row)                  a find of Loot Kept as the sheet reads a piece: { id, base, plain: true, … }
 //   sideOf(st, piece)            which row's pick is ringed: 'seal', 'loot' or 'none'
 //   pickFind(st, item) · pickPiece(st, id) · pickSeals(st, seal)   the presses; the first two true when the pick was put away
-//   findFacts(p, level)          its kind, what it does, and the sheet's rows
+//   findFacts(p)                 its kind, what it does, and the sheet's rows
 // Display only.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/details.js';
@@ -43,10 +43,10 @@ export function pickPiece(st, id) {
 /** A press on the Seals, whose sheet is the one that breaks: never put away. `seal`: the stage's word for them. */
 export function pickSeals(st, seal) { st.side = null; st.pick = seal; }
 
-/** { kind, rules: [{ head, text }], rows: [[label, value]] }: a plain piece's own Traits, else what a stack is and does. `level`: the hero's on screen. */
-export function findFacts(p, level) {
+/** { kind, rules: [{ head, text }], rows: [[label, value]] }: a plain piece's own Traits, else what a stack is and does. */
+export function findFacts(p) {
   const it = ITEMS[p.base] || {}, own = traitRules(p.base), words = p.gear ? '' : flavourOf(p.base).replace(/([^.!?])$/, '$1.');   // the lore rows end without a stop (item-tip.js adds it too)
   const il = p.gear ? pieceLevel(p) : null, need = p.gear && it.reqLv > 1 ? (!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) })) : '';
   return { kind: typeWords(p.base, null), rules: own.length || !words ? own : [{ head: '', text: words }],
-    rows: [...(p.gear ? [] : effectsOf(p.base, level)), ...(il ? [[t('item.item_level'), whole(il)]] : []), ...(need ? [[need, whole(it.reqLv)]] : []), ...(p.n > 1 ? [[t('details.quantity'), whole(p.n)]] : [])] };
+    rows: [...(p.gear ? [] : effectsOf(p.base)), ...(il ? [[t('item.item_level'), whole(il)]] : []), ...(need ? [[need, whole(it.reqLv)]] : []), ...(p.n > 1 ? [[t('details.quantity'), whole(p.n)]] : [])] };
 }

@@ -345,6 +345,7 @@ const ARMS = {
     await wear(db, 0, t.title_id);
     /* THE CATALOGUE'S WORDS, in every place the seam reaches */
     if ((await one(db, `select public.hr_title_of($1::uuid, 0)`, [A])) !== t.words) out.push('the seam reads ' + await one(db, `select public.hr_title_of($1::uuid, 0)`, [A]));
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A]]);   // public chat opens at Level 5 (3010)
     const sent = await as(db, A, 'select public.hr_chat_send(0, $1, $2)', ['global', 'look at me']);
     if (!sent || sent.ok !== true || sent.line.from_title !== t.words) out.push('the chat row reads ' + JSON.stringify(sent));
     const forged = await q(db, `insert into public.chat_messages (channel, from_id, from_slot, from_name, from_title, body) values ('global', $1, 0, 'x', 'the Forged', 'zz') returning from_title`, [A]);

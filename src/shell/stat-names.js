@@ -22,9 +22,9 @@ export function statName(key) {
   if (k === 'bane') return t('item.stat_bane', { kind: baneKindName(kind) });
   return t(NAMES[k]);
 }
-/** Strength of each kind is read by the old maximum hit alone (core/combat.js), so a hunting ground's fight never sees it: its row's tip says where it counts. A +skill's says
+/** Strength of each kind counts only under its own kind of weapon (src/core/strength-part.js), so its row's tip says which. A +skill's says
     what each of its levels does there (skill-worth.js, the engine's rule). Else ''. */
-export const statTip = (key) => (key === 'strB' || key === 'rangeStrB' || key === 'magicStrB' ? t('details.strength_tip') : plusTip(key));
+export const statTip = (key) => (key === 'strB' ? t('details.strength_tip') : key === 'rangeStrB' ? t('details.ranged_strength_tip') : key === 'magicStrB' ? t('details.magic_strength_tip') : plusTip(key));
 const plusTip = (key) => { const w = plusWorth(key, 1); return !w ? '' : w.taken === undefined ? t('details.plus_dealt', { pct: signedShare(w.dealt) }) : t('details.plus_taken', { pct: signedShare(w.taken) }); };
 /** "+4", "−1.5%"; a resistance is damage not taken, so more of it reads as less. */
 export function statText(key, v) {

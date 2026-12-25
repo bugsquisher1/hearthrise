@@ -64,7 +64,7 @@ import { partyMembershipOf, assignmentOf } from '../session/party-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
 import { rested } from './away-party.js';
 import { recruitsOf } from '../session/recruit-sections.js';
-import { nextGroundFrom, adviceOf } from './hunt-list.js';
+import { nextGroundFrom, adviceOf, huntRows } from './hunt-list.js';
 import { itemName } from './widgets/bits.js';
 import { gold, listWords } from '../render/format.js';
 import { EQUIP_SLOT_META } from '../data/gathering.js';
@@ -127,7 +127,7 @@ function crewOf(cs) {
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {kind?:string, title:string, what?:string|null, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
- *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[]}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
+ *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[], past?:boolean}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           near?: {used:number,cap:number,near:boolean}|null, bank?: {id:string}[]|null, depot?: {used:number, cap:number, reserved?:number}|null, grow?: {next:{offer:string,gold:number,adds:number}|null}|null,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
@@ -256,7 +256,7 @@ export function townSteps(o) {
        is this ground's Enter (windows/hunt-summary.js aloneThroughTown); `place` stays the ground, its way when the coach has nothing to say */
     /* "Next Hunting Ground" over "The Sewer · Levels 5–19" (owner 2026-12-22): a ground's Levels are advice, so its row names the band, never
        "recommended for" the heroes' own Levels; a lone hero offered recruits reads the same row, its press "Go" the way on alone */
-    out.push({ id: 'ground', count: 1, done: false, title: t('summary.ground_up'), name: g.row.name, band: g.row.band,
+    out.push({ id: 'ground', count: 1, done: false, title: t('summary.ground_up'), name: g.row.name, band: g.row.band, past: g.past === true && !(o && o.led),
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { ground: g.row.name, band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }) }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
@@ -352,7 +352,10 @@ function groundOf(cs, h) {
   const advice = h && h.ended ? adviceOf(cs) : null;
   /* a huntRows() row (recommendation types it a bare object) */
   const row = /** @type {{hunt: string, name: string, band: number[]}|null} */ (advice && (nextGroundFrom(h.huntId, advice) || (h.endReason === 'outgrown' ? null : advice.fresh)));
-  return row && advice ? { row, levels: advice.levels } : null;
+  if (!row || !advice) return null;
+  /* `past`: every hero is above the hunted ground's Levels, so the way on leads the new interface's report (hunt-summary-iron.js ironTown) */
+  const was = huntRows().find((r) => r.hunt === h.huntId);
+  return { row, levels: advice.levels, past: !!was && !!advice.said && row.band[0] > was.band[0] && Math.min(...advice.levels) > was.band[1] };
 }
 
 /**

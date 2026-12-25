@@ -1,13 +1,10 @@
 // src/app/new-version.js — "A NEW VERSION IS OUT": ONE RELOAD, OR ONE BANNER.
 //
-// An old client's asks are refused once the server has moved on, so every tab asks which build the site serves: src/build-info.js itself, fresh
-// (readServed, src/session/server.js), at page start, every checkEveryMs, on focus, when shown again, and on check(true), which the server link calls
-// when an answer looks like a stale client's (at most once a forcedGapMs). A failed check shows nothing.
-// A PAGE NOBODY HAS TOUCHED RELOADS ITSELF (2026-12-22: a phone player came back twice to a build three days old). A phone's browser drops the tab and
-// draws its stored page on the return without asking the site, and the old worker (sw.js) still holds the old files. Untouched: since the page opened, or
-// since a return after awayMs with nothing half written, no hero being made and no window open. Once a version a tab, so a site still answering the old
-// page gets the banner, never a loop. The hunt is the server's: a reload stops none.
-// Otherwise one banner in flow above the game: the line, Reload, and Later (until the next check). A reload first clears the caches and workers.
+// An old client is refused once the server has moved on, so every tab asks which build the site serves (src/build-info.js, never a cached copy) at page
+// start, every checkEveryMs, on focus, when shown again, when back online, and on check(true): an answer that looks like a stale client's.
+// A PAGE NOBODY IS USING RELOADS ITSELF, once a version a tab: just opened, shown again after awayMs hidden, or not pressed for awayMs with no hunt on
+// screen. Never with words half typed, a hero being made or a window open (Chat always stands open: not counted). The hunt is the server's: none stops.
+// Otherwise one banner above the game: the line, Reload, and Later (until the next check). A reload first clears the caches and workers.
 
 import { BUILD } from '../build-info.js';
 import { readServed } from '../session/server.js';
@@ -20,9 +17,9 @@ export const NEW_VERSION_COPY = Object.freeze({
 });
 
 export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000, awayMs: 10 * 60 * 1000 });
-const RELOADED_FOR = 'hr-new-version';   // the tab store's note: the version this tab last reloaded itself for
+const RELOADED_FOR = 'hr-new-version';   // the version this tab last reloaded itself for
 
-const TOUCHES = ['pointerdown', 'keydown', 'input'];
+const TOUCHES = ['pointerdown', 'keydown', 'input', 'wheel'];
 const SERVED = /\bversion:\s*'(\d+\.\d+\.\d+)'/;
 
 export function servedVersionOf(text) {
@@ -30,11 +27,12 @@ export function servedVersionOf(text) {
   return m ? m[1] : null;
 }
 
-/** Something a reload would lose: words in a field, a hero being made, a window open. */
-function busy(doc) {
-  if (doc.querySelector('.auth-card.is-create, .hs-win:not([hidden])')) return true;
-  return Array.from(doc.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea')).some((f) => f.value !== f.defaultValue);
+/** Something a reload would lose. `typed`: the fields the player wrote in; one the page filled is not. */
+function busy(doc, typed) {
+  if (doc.querySelector('.auth-card.is-create, .hs-win:not([hidden], .is-leaving, [data-hs-win="chat"])')) return true;
+  return Array.from(doc.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="number"]), textarea')).some((f) => typed.has(f) && f.value !== f.defaultValue);
 }
+const huntShown = (doc) => !!doc.querySelector('#panel-world[data-scene="hunt"]');
 
 async function purge(win) {
   try {
@@ -61,13 +59,16 @@ export function mountNewVersion(win, o = {}) {
   let lastForced = -Infinity;
   let inFlight = null;
   let dead = false;
-  let touched = false;
+  let fresh = true;            // just opened or just back, not pressed since
+  let lastTouch = -Infinity;
   let hiddenAt = null;
+  const typed = new WeakSet();
 
-  /* the one reload this tab may make by itself for `served`; false: the banner says it instead (a link's hash is read once, so it is never reloaded away) */
+  /* may this tab reload itself for `served`? (a link's hash is read once: never reloaded away) */
   function mayReload(served) {
     try {
-      if (touched || win.location.hash) return false;
+      if (win.location.hash) return false;
+      if (!fresh && (now() - lastTouch < NEW_VERSION_TIMING.awayMs || busy(doc, typed) || huntShown(doc))) return false;
       const tab = win.HearthriseStorage.session;
       return tab.get(RELOADED_FOR) !== served && tab.set(RELOADED_FOR, served, { durable: true });
     } catch (e) { return false; }
@@ -107,10 +108,12 @@ export function mountNewVersion(win, o = {}) {
 
   async function ask() {
     const served = servedVersionOf(await readServed(url + '?n=' + now(), o.fetch));
-    if (dead || !served || served === running) return false;
-    if (mayReload(served)) await api.reload();
-    else show();
-    return true;
+    if (dead || !served) return false;
+    const old = served !== running;
+    if (old && mayReload(served)) await api.reload();
+    else if (old) show();
+    fresh = false;   // with no answer (a computer just awake) the next check is still the return's
+    return old;
   }
 
   const api = {
@@ -132,22 +135,28 @@ export function mountNewVersion(win, o = {}) {
       dead = true;
       if (timer !== null) win.clearInterval(timer);
       win.removeEventListener('focus', onWake);
+      win.removeEventListener('online', onWake);
       doc.removeEventListener('visibilitychange', onSight);
       for (const ev of TOUCHES) win.removeEventListener(ev, onTouch, true);
       hide();
     },
   };
 
-  function onTouch() { touched = true; }
+  function onTouch(e) {
+    fresh = false;
+    lastTouch = now();
+    if (e.type === 'input' && e.target) typed.add(e.target);
+  }
   function onSight() {
-    if (doc.visibilityState === 'hidden') { hiddenAt = now(); return; }
-    if (hiddenAt !== null && now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && !busy(doc)) touched = false;
+    if (doc.visibilityState === 'hidden') { hiddenAt = now(); fresh = false; return; }
+    if (hiddenAt !== null && now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && !busy(doc, typed)) fresh = true;
     hiddenAt = null;
     api.check();
   }
   function onWake() { if (doc.visibilityState !== 'hidden') api.check(); }
   const timer = o.timers === false ? null : win.setInterval(() => { if (doc.visibilityState !== 'hidden') api.check(); }, NEW_VERSION_TIMING.checkEveryMs);
   win.addEventListener('focus', onWake);
+  win.addEventListener('online', onWake);
   doc.addEventListener('visibilitychange', onSight);
   for (const ev of TOUCHES) win.addEventListener(ev, onTouch, true);
   if (o.timers !== false) api.check();

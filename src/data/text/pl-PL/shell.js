@@ -1,5 +1,11 @@
 // src/data/text/pl-PL/shell.js — src/data/text/shell.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const SHELL = {
+  ready_keys: '{count} [klucz|klucze|kluczy] do Skrzyni Paleniska',
+  ready_boss: 'Nagrody za bossa świata do odebrania',
+  ready_clan: 'Nagroda za bossa klanu do odebrania',
+  ready_pieces: '{count} [część|części|części] stroju do odebrania',
+  ready_titles: '{count} [tytuł|tytuły|tytułów] do odebrania',
+  ready_friends: '{count} [zaproszenie|zaproszenia|zaproszeń] do znajomych',
   hero: 'Bohater',
   level: 'Poziom',
   saving: 'Zapisywanie…',

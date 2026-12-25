@@ -119,6 +119,8 @@
 :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { display: block; width: calc(26 * var(--m-ap)); height: calc(26 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.wk-in, .wk-out) > b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
 :root[data-ui="iron"] :is(.wk-in, .wk-out) > :is(small, span:not(.ik-sock)) { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+:root[data-ui="iron"] :is(.wk-in, .wk-out, .wk-prog-next b)[data-wk-item] { cursor: help; }
+:root[data-ui="iron"] :is(.wk-in, .wk-out, .wk-prog-next b)[data-wk-item]:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
 :root[data-ui="iron"] .wk-in.is-short > :is(b, small) { color: var(--k-loss); }
 :root[data-ui="iron"] .wk-in.is-short > small > span { white-space: nowrap; }
 :root[data-ui="iron"] .wk-mid { position: relative; z-index: 1; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--m-ap); }
@@ -322,6 +324,10 @@
 @container wk-board (max-height: 340px) or ((max-width: 640px) and (max-height: 380px)) {
   :root[data-ui="iron"] .wk-conv { flex-wrap: nowrap; align-items: center; gap: calc(4 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-conv :is(.wk-st-name, .wk-out-name) { display: none; }
+  /* four materials (an imbuement) in the one line: closer, so neither the first nor what comes out is cut */
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) { gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) .wk-ins { gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) :is(.wk-in, .wk-out) { min-width: 0; width: 86px; }
   :root[data-ui="iron"] .wk-name { margin-bottom: 0; }
 }
 /* A LOWER WINDOW STILL (1366x641; in a hunt at 1366x768): the jobs showed one row, and the Level and the workstation under them were cut with no bar.

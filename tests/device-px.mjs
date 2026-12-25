@@ -273,7 +273,7 @@ async function main() {
       : 'device-px: at 100, 110, 125, 150 and 175 % every pixel frame is whole device px an art px on every side, every item icon a whole scale (a bag icon x1 at 125 %, x2 at 150 %, inside its pocket), and a changed scale is written again');
     process.exit(fails.length ? 1 : 0);
   }
-  const clean = await cleanControl(() => checks(null));
+  const clean = await cleanControl(() => checks(null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (DP-n); a plant that does not parse, a run that throws, or a line with no rule id is

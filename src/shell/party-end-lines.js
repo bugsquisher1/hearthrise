@@ -10,7 +10,7 @@ import { levelOf } from '../session/character-sections.js';
 import { cameHomeWords, staminaLowWords, andWords, noticeWords } from '../data/party-words.js';
 import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
-import { slainBy } from './widgets/bits.js';
+import { itemNameFor, slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { refusalWords } from './intent-words.js';
 import { uiIron } from '../render/ui-skin.js';
@@ -112,9 +112,9 @@ export function boldPickLine(account, cs, who) {
     line for every own hero the server put something on, or null. `heroes`: companyWear's answer. The new interface only. Pure. */
 export function dressedLine(account, heroes, iron = uiIron(globalThis.document)) {
   const on = (Array.isArray(heroes) ? heroes : []).filter((h) => h.wore.length && account.character(h.slot));
-  const count = on.reduce((n, h) => n + h.wore.length, 0);
+  const count = on.reduce((n, h) => n + h.wore.length, 0), few = on.length === 1 && count < 3 ? andWords(on[0].wore.map((id) => itemNameFor(id, 1))) : '';   // one hero's piece or two, by name
   return iron && count ? { id: 'dressed:' + Date.now(), kind: 'party', session: null, transient: true, action: 'bag', button: t('controls.open_bag'),
-    text: t('summary.crew_one', { name: andWords(on.map((h) => nameOf(account.character(h.slot)) || t('away.your_hero'))), words: t('summary.equipped', { count }) }) } : null;
+    text: t('summary.crew_one', { name: andWords(on.map((h) => nameOf(account.character(h.slot)) || t('away.your_hero'))), words: few ? t('summary.equipped_named', { items: few }) : t('summary.equipped', { count }) }) } : null;
 }
 
 /** The other seats' ends, the newest alone.

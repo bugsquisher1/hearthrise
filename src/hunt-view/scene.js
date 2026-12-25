@@ -71,7 +71,7 @@ import { createWardrobe } from './wardrobe.js';
 import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
-import { shellSeen, shellsAt } from './shells.js'; import { windSeen, windAt } from './wind-clip.js';
+import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { windSeen, windAt } from './wind-clip.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
@@ -542,9 +542,9 @@ export function createHuntScene(o) {
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
     const aims = aimsOf((hero ? [hero] : []).concat(units), (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, read.viewed);   // combat-juice.js
     for (const d of units) if (aims.has(d.unit)) d.aim = aims.get(d.unit);
-    /* VW-06: the viewed hero's shield bubble while the server says it holds one. */
+    /* VW-06: a shield's ring round each hero that holds one now. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's
-    const shields = (read.play?.[read.viewed] ? read.play[read.viewed].shield : read.viewedShield) > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
+    const shields = shieldsOn((hero ? [hero] : []).concat(units.filter((d) => isHero(d.unit))), (u) => (read.play?.[u] ? read.play[u].shield : u === read.viewed ? read.viewedShield : 0), now, alphaOf);
     fx = fx.filter((e) => now - e.start < e.life);
     floats = floats.filter((e) => now - e.start < e.life);
     kicks = kicks.filter((k) => now - k.at < SCREEN_KICK.lifeMs);

@@ -2,30 +2,31 @@
   "id": "fx_cast_knight_shield_bash",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/house-fx.mjs",
   "material": "light",
   "source": "fx_cast_knight_shield_bash.png",
   "frame": [
-    25,
-    20
+    14,
+    19
   ],
   "anchor_px": [
-    12,
-    11
+    7,
+    9
   ],
   "footprint": [
     1,
     1
   ],
-  "blend": "add",
+  "blend": "over",
   "anims": [
     {
       "name": "play",
       "fps": 16,
       "loop": false,
       "dirs": {
-        "s": 8
+        "s": 6
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/cast_knight_shield_bash by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "The tank who bashes raises the shield of the ability's icon. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

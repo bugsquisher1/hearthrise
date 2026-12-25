@@ -22,7 +22,6 @@ const TABLE = [
   ['roostfolk', 'ledge_wyvern', 'hit', { e: '04561', nw: '01231', s: '02341', se: '02458', w: '01231', n: [3, '02457'], ne: [2, '02457'], sw: [2, '02457'] }],
   ['roostfolk', 'wyvern_fledgling', 'hit', { e: '02457', n: '02346', ne: '02457', nw: '02457', s: '02457', se: '02347', sw: '02347', w: '02347' }],
   ['tanfolk', 'pit_rat', 'hit', { e: '02457', n: '04568', ne: '02347', nw: '05678', s: '02457', se: '01221', sw: '02457', w: '02457' }],
-  ['hunt', 'rat', 'hit', { n: '05678', ne: '02347', nw: '04568' }],
   ['forest', 'grayjaw', 'attack', { e: '012468', n: '013468', ne: '013468', nw: '013468', s: '011567', se: '012468', sw: '012468', w: '013468' }],
   ['fellfolk', 'foreman_hobb', 'attack', { sw: '034678', w: '017881' }],
   ['gallowfolk', 'hangman_crale', 'attack', { n: '012321' }],
@@ -40,7 +39,6 @@ const TABLE = [
   ['saltfolk', 'salt_boiler', 'attack', { se: '013568', sw: [3, '012478'] }],
   ['holdguard', 'grave_guard', 'attack', { nw: '014670', w: [3, '012458'] }],
   ['oxroadfolk', 'drover', 'attack', { n: '016348', ne: '011568' }],
-  ['hunt', 'kobold_tosher', 'attack', { nw: '012780' }],
   ['delvefolk', 'kobold_delver', 'attack', { nw: '011568' }],
   ['warren', 'hobgoblin_foreman', 'attack', { n: '023780' }],
   ['bellstone', 'pit_drowned', 'attack', { w: '023678' }],
@@ -52,7 +50,6 @@ const TABLE = [
   ['wardrobe8', BOW, 'death', { s: '024568', e: '024568', n: '024568', w: '024568' }],
   ['glade', 'glade_poacher', 'attack', { s: '023568' }],
   ['kilnfolk', 'the_burnmaster', 'attack', { nw: [3, '023578'] }],
-  ['hunt', 'rat_king', 'attack', { nw: [3, '012678'] }],
   ['holdkeep', 'lord_krell', 'attack', { e: [3, '012458'], n: [3, '012458'] }],
   ['pyrefolk', 'charred_pikeman', 'attack', { nw: [3, '012458'] }],
 ];

@@ -54,6 +54,7 @@ insert into public.hr_signature_names (signature_id, name) values
   ('greened_bracers', 'Greened Bracers'),
   ('hall_fire_wand', 'Hall Fire Wand'),
   ('hearth_masons_cloak', 'Hearth Mason''s Cloak'),
+  ('klappas_club', 'Klappa''s Klub'),
   ('kobold_idol', 'Kobold Idol'),
   ('lamplighters_robe', 'Lamplighter''s Robe'),
   ('lead_rein', 'Lead Rein'),
@@ -101,13 +102,13 @@ begin
 end $mig$;
 
 -- ── §3 SELF-CHECK (CLAUDE.md §4), EXECUTED ──
--- Every Signature the Clan Boss can lay out has a name that is not its base item's; no client role reads the table or executes the resolve.
+-- Every Signature the Clan Boss can lay out has a name that is not its base item's, unless that item is the Signature's own (Klappa's Klub); no client role reads the table or executes the resolve.
 do $chk$
 declare v_role text; v_n int; v_id text;
 begin
   select count(*), min(d.signature_id) into v_n, v_id from public.hr_signature_drops d
     left join public.hr_signature_names g on g.signature_id = d.signature_id
-   where g.name is null or exists (select 1 from public.hr_items i where i.item_id = d.base and i.name = g.name);
+   where g.name is null or exists (select 1 from public.hr_items i where i.item_id = d.base and i.item_id <> d.signature_id and i.name = g.name);
   if v_n > 0 then raise exception 'signature-names §3: % Signature(s) without a name of their own, % first', v_n, v_id; end if;
   foreach v_role in array array['anon', 'authenticated'] loop
     if has_table_privilege(v_role, 'public.hr_signature_names', 'select') or has_table_privilege(v_role, 'public.hr_signature_names', 'insert')

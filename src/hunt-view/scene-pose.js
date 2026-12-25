@@ -29,6 +29,11 @@ export function facingOf(dx, dy) {
   return { dir, diag };
 }
 
+/* S15 A BOSS KEEPS ITS FACE IN THE FIGHT: its body is as wide as three tiles, so a foe up and to one side stands beside it, not behind. Standing or striking
+   it turns side on to that foe (`big`), where its back would show for a whole fight. Straight up, or walking, it turns its back as anyone does. */
+export const BIG_BODIES = new Set(['boss', 'miniboss']);
+export const sideOn = (f, big) => (big && f.diag && f.diag[0] === 'n' ? { dir: f.diag[1], diag: null } : f);
+
 /* S13 HOW A HERO STANDS IN A FIGHT (src/data/hunt-motion.js STANCE): an aim-only shooter looses only on the facings its clip raises
    the bow on, turned to the side its foe is on (hx, hy toward it); `was` the side it last shot to (a foe straight above or below keeps it). */
 export function aimSide(aim, hx, hy, was) {

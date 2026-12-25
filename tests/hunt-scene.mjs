@@ -76,6 +76,7 @@
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
 //   SC-43 A SHIELD THAT IS UP SHOWS ON EVERY HERO: its wards circle each one who holds a shield now, a party mate as well as the viewed one
+//   SC-44 A BOSS KEEPS ITS FACE IN THE FIGHT: a foe up and to one side of a boss's wide body is met side on, never with its back to the camera
 //   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
@@ -1131,6 +1132,23 @@ async function rules(M) {
       'a shell with no end seen stops by its own length, and a corpse wears none');
   }
 
+  { // SC-44 A BOSS KEEPS ITS FACE IN THE FIGHT (scene-pose.js sideOn): the Rat King fighting a hero up and to his left stands side on to it, never with his
+    // back to the camera; a rat in the same place turns north-west, and with the hero straight above him he turns away as anyone does
+    const facing = async (kind, x, y) => {
+      const body = envelope(7, S0), foe = { u: 109, side: 'monster', kind, x: 14, y: 10, hp: 900, hp_max: 900 };
+      body.hunt.pose.units = body.hunt.pose.units.filter((q) => q.side !== 'monster').map((q) => (q.u === 1 ? Object.assign({}, q, { x, y }) : q)).concat([foe]);
+      body.hunt_track = [{ u: 1, x, y, atMs: S0 - 1000 }, { u: 109, x: 14, y: 10, atMs: S0 - 1000 }];
+      body.hunt_events = [{ id: 'f:1', type: 'dmg', atMs: S0 + 1000, u: 109, t: 1, amount: 4, ability: 'basic', element: null }];
+      const cs = session(M, { t: C0 }, [body]);
+      await cs.load();
+      const v = viewer(M, cs), seen = new Set();
+      for (let s = S0 + 100; s < S0 + 2000; s += 50) { const d = unitOf(v.at(at(s)), 109); if (d) seen.add(d.diag || d.dir); }
+      return Array.from(seen).join();
+    };
+    const got = [await facing('rat_king', 13, 9), await facing('rat_king', 15, 9), await facing('rat_king', 14, 9), await facing('rat', 13, 9)];
+    ok('SC-44', JSON.stringify(got) === '["w","e","n","nw"]', 'the Rat King must show his side to a hero up and beside him (w, then e), his back only to one straight above (n), and a rat turns as before (nw): ' + JSON.stringify(got));
+  }
+
   { // SC-43: a shield's wards stand on every hero that holds one, for as long as it holds, never on the viewed hero alone
     const clock = { t: C0 }, cs = session(M, clock, [envelope(7, S0)]);
     await cs.load();
@@ -1520,6 +1538,7 @@ const MUTANTS = [
   ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
   ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
   ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "case 'spell_end': marks.close(ev.u); if", "case 'spell_end': if"],
+  ['a boss turns its back on a hero beside it (SC-44)', 'src/hunt-view/scene.js', '!walks && BIG_BODIES.has(sp.class)', 'false'],
   ['a mate under a barrier looks bare (SC-43)', 'src/hunt-view/scene.js', ".concat(units.filter((d) => isHero(d.unit))), (u) => (read.play", ", (u) => (read.play"],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
   ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],

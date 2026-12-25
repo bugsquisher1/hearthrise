@@ -57,7 +57,7 @@ import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
-import { idleFrame, facingOf, aimSide, guardPose, fightOf } from './scene-pose.js';
+import { BIG_BODIES, idleFrame, facingOf, sideOn, aimSide, guardPose, fightOf } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
@@ -378,7 +378,7 @@ export function createHuntScene(o) {
       const q = s && tl.positionAt(s.t, look);
       if (q && (q.x !== ox || q.y !== oy)) { hx = q.x - ox; hy = q.y - oy; }
     }
-    let { dir, diag } = facingOf(hx, hy);
+    let { dir, diag } = sideOn(facingOf(hx, hy), !walks && BIG_BODIES.has(sp.class));   // S15
     /* S13 HOW A HERO STANDS IN A FIGHT (scene-pose.js aimSide, guardPose): an aim-only shooter turns to its foe's side */
     const stance = hero ? STANCE[id] || null : null;
     if (stance && stance.aim && (act || (!walks && hook.next(u)))) {

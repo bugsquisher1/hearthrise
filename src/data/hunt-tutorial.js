@@ -426,10 +426,11 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },
       { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards. It speaks in a hunt only
-     past the Cellar: the first fight is watched, not left for a window. Passed by while the switch is off (no `talents` section). Got it hides it: Character's
+     past the Cellar: the first fight is watched, not left for a window. THE RECRUITS COME BEFORE IT (Tyler's order, 2026-12-19 and 12-23): while the
+     server offers them and their card is unread it waits, or a player who shut the first Hunt Report is told of Talents and never of recruiting. Passed by while the switch is off (no `talents` section). Got it hides it: Character's
      icon keeps the count. */
   step('talent_point', t('coach.talent_point_title'), t('coach.talent_point'),
-    'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }],
+    'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }, { kind: 'recruits_asked' }],
       inWindow: t('coach.talent_point_in'),
       hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]'] }),
   /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
@@ -976,6 +977,8 @@ const FACTS = Object.freeze({
   at_free: (p, f) => known(f.blessings, (b) => Number.isInteger(b.freeUntil) && f.charLevel >= b.freeUntil),
   /* the server's recruit press is ready (the `recruits` section, tutorial-sections.js recruitFact): no section reads as no press, never a guess */
   recruits_ready: (p, f) => (f.recruits === undefined ? null : !!f.recruits && f.recruits.ready === true),
+  /* ...and no card about them is still to come: none offered (or no word of it), or the town's or the hunt's own card answered with Got it */
+  recruits_asked: (p, f) => !(f.recruits && f.recruits.ready === true) || ['recruit_town', 'more_heroes'].some((id) => [f.read, f.hid].some((s) => s instanceof Set && s.has(id))),
   /* more than one hero (the account's roster, from the shell) */
   heroes: (p, f) => known(heroesOn(f), (h) => h.length >= p.atLeast),
   own_hero_in_town: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.open === true && x.hunting === false)),

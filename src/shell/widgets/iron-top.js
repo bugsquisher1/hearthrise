@@ -27,6 +27,8 @@ const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61, LONG_NAME = 12;   // FACE_PX:
 const BARE_PX = 18, ALLY_MIN = 76;
 /* the row's own frame, and what the place and the two gaps keep beside it (iron-top.css .char-strip's first column) */
 const FRAME_PX = 12, PLACE_PX = 380;
+/* round the word on the open seats: its gap and its own air (iron-top.css .char-tool-short) */
+const SEAT_WORD_PX = 12;
 /* the place as pictures alone (iron-top.css .is-icons), and what Heroes' press gives up beside its word there */
 const PLACE_ICONS_PX = 150, GO_AIR_PX = 10;
 /* ...and what the hourglass and the crest keep, which go last (.is-bare) */
@@ -87,7 +89,8 @@ function fitStrip(host, box) {
   const doc = host.ownerDocument, rb = box.querySelector('.char-tool.is-recruit'), invite = box.querySelector('.char-invite');
   const put = (name, px) => { if (host.style.getPropertyValue(name) !== px + 'px') host.style.setProperty(name, px + 'px'); };
   const right = doc.querySelector('.hs-launchers');
-  const air = getComputedStyle(host), rest = FRAME_PX + (rb.hidden ? 0 : rb.querySelectorAll('.it-seat').length * 50 + 4) + (invite.hidden ? 0 : invite.offsetWidth + 12);
+  const air = getComputedStyle(host), says = rb.hidden ? 0 : wide(doc, rb.querySelector('.char-tool-short')) + SEAT_WORD_PX;   // hidden or not: iron-top.css keeps its box
+  const rest = FRAME_PX + (rb.hidden ? 0 : rb.querySelectorAll('.it-seat').length * 50 + 4 + says) + (invite.hidden ? 0 : invite.offsetWidth + 12);
   /* the right piece with its word, whether or not it shows it now */
   const word = wide(doc, right && right.querySelector('.it-go > span')) + GO_AIR_PX, wordless = host.classList.contains('is-icons');
   const tools = right && right.offsetWidth ? right.offsetWidth + (wordless ? word : 0) : 290;
@@ -110,7 +113,7 @@ function fitStrip(host, box) {
   put('--it-r', said.over ? tools - word : tools);
   lis.forEach((li, i) => { if (li.style.width !== px[i] + 'px') li.style.width = px[i] + 'px'; });
   cls(host, 'is-close', close);
-  put('--it-w', px.reduce((n, x) => n + x, 0) + rest);
+  put('--it-w', px.reduce((n, x) => n + x, 0) + rest - (said.over ? says : 0));
 }
 
 /** The strip's box dressed: `heroes` [{ cs, x: summaryOf }] the open heroes, `recruits` how many wait to be recruited. */
@@ -160,7 +163,7 @@ export function dressStrip(host, heroes, recruits) {
     text(main.querySelector('.it-level'), level ? t('heroes.strip_level', { level }) : doing);
     attr(main, 'title', li.querySelector('.char-ally').title + '\n' + doing);
   }
-  /* one open seat a recruit: the whole row of them is the press */
+  /* one open seat a recruit, and the word for what they are: the whole row of them is the press */
   const rb = box.querySelector('.char-tool.is-recruit');
   while (rb.querySelectorAll('.it-seat').length > recruits) rb.querySelector('.it-seat').remove();
   while (rb.querySelectorAll('.it-seat').length < recruits) rb.append(element(doc, '<i class="it-seat" aria-hidden="true"></i>'));

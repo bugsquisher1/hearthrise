@@ -186,6 +186,7 @@ export const EARLY_TEXT = Object.freeze({
   re_title_climb: 'Climb Report',
   re_title_descent: 'Descent Report',
   /* THE FIRST STEPS AFTER RECRUITING (src/shell/iron-steps.js; owner 2026-12-23): close the report, Talents, Tasks, The Sewer */
+  gs_recruit: 'Press Recruit at the top of the screen.',
   gs_title: 'Talents',
   gs_next_talents: 'Next: Talents',
   gs_next_tasks: 'Next: Tasks',

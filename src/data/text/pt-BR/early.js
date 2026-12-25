@@ -172,6 +172,7 @@ export const EARLY = {
   re_title_train: 'Relatório de Treino',
   re_title_climb: 'Relatório da Subida',
   re_title_descent: 'Relatório da Descida',
+  gs_recruit: 'Pressione Recrutar no topo da tela.',
   gs_title: 'Talentos',
   gs_next_talents: 'A seguir: Talentos',
   gs_next_tasks: 'A seguir: Tarefas',

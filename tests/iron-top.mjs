@@ -154,6 +154,9 @@ async function townRule({ fails, open, shot, runs }) {
     if (inv.w > 70 || !inv.whole || inv.says !== 'Invite All') fails.push('IT-1 Invite All stands at ' + JSON.stringify(inv));
     const seats = await o.page.$$eval('.char-tool.is-recruit .it-seat', (l) => l.length);
     if (seats !== 3) fails.push('IT-1 three recruits wait and ' + seats + ' seats are open');
+    /* the seats say what they are (a tester, 2026-12-24: three bare plus signs), whole and beside the place */
+    const word = await o.page.$eval('.char-tool.is-recruit > .char-tool-short', (e) => { const q = e.getBoundingClientRect(), box = e.closest('.it-heroes').getBoundingClientRect(); return (q.width && getComputedStyle(e).visibility === 'visible' ? e.textContent : 'hidden') + (q.right <= box.right && q.left >= box.left ? '' : ' cut'); });
+    if (word !== 'Recruit') fails.push('IT-1 the open seats say ' + word);
     await o.page.click('.char-tool.is-recruit', { timeout: 3000 }).catch(() => {});
     if (!(await wait(o.page, () => !!document.querySelector('[data-hs-win="recruit"]'), null, 4000))) fails.push('IT-1 an open seat does not open Recruit Heroes');
     await o.page.keyboard.press('Escape');
@@ -1492,6 +1495,7 @@ const MUTANTS = [
   ['IT-3 the crown stands off a short name', 'src/styles/iron-hud.css', '.hp-name { min-width: 0; ', '.hp-name { '],
   ['IT-17 the row never narrows', 'src/shell/widgets/iron-top.js', 'if (sum(full) <= room) return', 'if (sum(full) >= 0) return'],
   ['IT-17 a friend\'s line stays long', 'src/shell/widgets/iron-top.js', "cls(host, 'is-close', close);", "cls(host, 'is-close', false);"],
+  ['IT-1 the open seats say nothing', 'src/styles/iron-top.css', '.char-tool.is-recruit > .char-tool-short { display: block;', '.char-tool.is-recruit > .char-tool-short { display: none;'],
   ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 272', 'HERO_MAX = 100'],
   ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],

@@ -58,6 +58,7 @@ import { bootAnswer } from './_boot-answer.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { UID } from './_client-harness.mjs';
 import { ITEMS } from '../src/data/items.js';
+import { STARTER_SETS } from '../src/data/start-kit.js';
 
 const TWO = JSON.parse(await readFile(new URL('./fixtures/party-envelope.json', import.meta.url), 'utf8')).characters;
 
@@ -96,6 +97,13 @@ async function recruitRule({ fails, open, shot }) {
       await shot(o.page, 'early-recruit');
       const roles = await o.page.$$eval(R + '.rc-role', (l) => l.map((x) => x.textContent));
       if (roles.join() !== 'Tank,Healer,Ranger') fails.push('EI-1 the offered weapons read ' + roles.join());
+      /* every weapon a hero can be recruited with, whole inside its own hero's card and under no other press (played 2026-12-25: nine stood in the row of six,
+         the last three under the next hero's or off the window) */
+      const weapons = await o.page.$$eval(R + '.rc-hero', (l) => l.map((li) => { const c = li.getBoundingClientRect(); return [...li.querySelectorAll('.rc-ways > button')].map((b) => {
+        const q = b.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+        return b.dataset.set + (q.left >= c.left && q.right <= c.right && b.contains(hit) ? '' : ' hidden'); }).sort().join(); }));
+      const all = Object.keys(STARTER_SETS).sort().join();
+      if (weapons.length !== 3 || weapons.some((w) => w !== all)) fails.push('EI-1 the weapons a recruit can be given: ' + JSON.stringify(weapons));
       await o.page.click(R + '.rc-hero >> nth=2 >> [data-set=mage]');
       await o.page.waitForTimeout(200);
       if ((await o.page.$$eval(R + '.rc-role', (l) => l.map((x) => x.textContent)))[2] !== 'Mage') fails.push('EI-1 a Wand does not make the third hero a Mage');
@@ -1176,6 +1184,7 @@ const MUTANTS = [
   ['EI-10 every Cache is opened for the hero on screen', 'src/shell/windows/cache.js', '? { ...ctx, character: o } : ctx;', '? ctx : ctx;'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],
   ['EI-1 two names on each other', 'src/shell/shell.js', "for (const w of wins) w.classList.toggle('is-plate-under'", "for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under'"],
+  ['EI-1 the weapons stand in one row and the last are hidden', 'src/styles/early.css', 'display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px;', 'display: flex; gap: 2px;'],
   ['EI-1 a bad name is sent', 'src/shell/windows/recruit.js', 'if (bad >= 0 || sameTyped(p.names) >= 0) {', 'if (false) {'],
   ['EI-2 Keep is on with nothing chosen', 'src/shell/windows/cache.js', "press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')", "sc.pick ??= 0; press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')"],
   ['EI-3 the Bless press breaks inside the name', 'src/shell/windows/death-iron.js', "{ name: held(name), price: held(gold(cost)) }", '{ name, price: gold(cost) }'],

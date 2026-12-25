@@ -41,6 +41,7 @@ import { askSheet, retrySheet } from './sheet-ask.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 import { leftOf, talentsOf } from '../../../session/talent-sections.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
+import { heroTitle } from '../../hero-title.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';
 import { bodyLoader } from '../../body-loader.js';
@@ -185,6 +186,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   else patchDeaths(body, ctx, sc);
 };
 
+renderCharacter.title = (ctx) => (ctx && uiIron(ctx.doc) ? heroTitle(ctx, t('sheet.character')) : null);
 renderCharacter.events = Object.freeze(['input', 'mouseover', 'mouseout', 'focusin', 'focusout']);
 
 renderCharacter.act = function actCharacter(ctx, body, action, ev, el) {

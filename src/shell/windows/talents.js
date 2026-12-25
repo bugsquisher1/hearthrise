@@ -9,7 +9,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text } from '../../render/paint.js';
+import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
+import { heroTitle } from '../hero-title.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 
@@ -68,6 +70,7 @@ renderTalents.patch = function patchTalents(el, ctx) {
 };
 
 /* the new interface's, fetched behind the town (../renderers.js warmWindows) */
+renderTalents.title = (ctx) => (ctx && uiIron(ctx.doc) ? heroTitle(ctx, t('talents.tab')) : null);
 renderTalents.warm = () => ironDoor.load();
 renderTalents.owed = ironDoor.owed;
 /* the map's keys and Find talent's typing (talents/find.js), and the new interface's cards over a row (the map answers a pointer itself) */

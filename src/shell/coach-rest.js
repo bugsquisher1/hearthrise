@@ -2,6 +2,7 @@
 // launcher-coach.js re-exports both, so its readers and tests keep one door. Display scratch per character: gates, spends and stores nothing.
 import { huntOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { recruitsOf } from '../session/recruit-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { bossFought } from './widgets/boss-bar.js';
 
@@ -21,9 +22,11 @@ const OPEN_SINCE = new WeakMap();
    Cellar for like 5 minutes"): every card folded to a bare title after 20 s and a Got it kept the next one quiet to the next Level, so the
    whole Cellar read as empty. Under the Sewer's floor (the Cellar, Levels 1-4) a card stays open and a Got it quiets nothing. */
 const FIRST_HOUR_BELOW = HUNT_INDEX.millrace_sewer.band[0];
-/** Is `cs` a hero in its first hour (under the Sewer's floor)? Display only. */
+/** Is `cs` a hero in its first hour: under the Sewer's floor, or home from the Cellar with its recruits still to call (played 2026-12-25: one
+    Got it on "Leveling" kept every tip after it quiet, the one about recruiting with them)? Display only. */
 export function firstHourOf(cs) {
-  const lv = cs ? levelOf(cs) : null;
+  const lv = cs ? levelOf(cs) : null, offer = cs ? recruitsOf(cs) : null, h = offer && offer.ready ? huntOf(cs) : null;
+  if (offer && offer.ready && !(h && h.huntId && !h.ended)) return true;
   return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
 }
 /* A TIP LEFT ALONE GIVES WAY TO THE NEXT LESSON (played 2026-12-23: "Party Roles" folded unread, and Challenge, Distance and Equipment waited behind it for

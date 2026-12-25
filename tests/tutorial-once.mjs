@@ -405,6 +405,17 @@ export async function rules(base) {
     if (!add || add.id !== 'add_skill' || !/Click slot 2 on the Action Bar and add Endure/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
     const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'dig_in', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
     if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Endure on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
+    /* THE RECRUITS BEFORE THE TALENTS (played 2026-12-25: the first Hunt Report shut, the coach said Talents and never recruiting): with a point to spend the walk is the
+       bar, the recruits, then the Talents; once the party is made, or the recruits are passed with Got it, the Talents are next */
+    const spend = Object.assign({}, town, { read: new Set(), hid: new Set(), talents: { points: 4, left: 4 } }), order = [];
+    for (let i = 0; i < 3; i++) { const c = T.currentCard(spend); if (!c) break; order.push(c.id); spend.read.add(c.id); }
+    if (order.join() !== 'add_skill,recruit_town,talent_point') fails.push('TO-15 home at Level 5 with Talent Points the coach walks ' + JSON.stringify(order) + ', want the bar, the recruits, the Talents');
+    const made = T.currentCard(Object.assign({}, spend, { read: new Set(), hid: new Set(), recruits: null, inParty: true }));
+    if (!made || made.id !== 'talent_point') fails.push('TO-15 with the party made the card is ' + JSON.stringify(made && made.id) + ', want the Talents');
+    /* ...AND A GOT IT ON THE WAY NEVER QUIETS THE RECRUITS: home with recruits to call is still the first hour, in a hunt or without them it is not */
+    const R = await imp('src/shell/coach-rest.js'), at5 = (over) => { const cs = hero(0, null); Object.assign(cs.record.data, { level: levelBlock(charXpForLevel(5)), recruits: { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] } }, over); return cs; };
+    const home5 = { hunt: null }, talks = [R.firstHourOf(at5(home5)), R.firstHourOf(at5({ ...home5, recruits: null })), R.firstHourOf(at5({ hunt: Object.assign({}, JSON.parse(JSON.stringify(env0)).hunt, { ended: false }) }))];
+    if (talks.join() !== 'true,false,false') fails.push('TO-15 home with recruits, without, and hunting, the first hour reads ' + talks.join());
     /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): its own recovery is offered
        in the hunt, and the order of the food slots once store food is eaten ahead of its own */
     const slot = (id, pct, count) => ({ type: 'consume', id, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }], enabled: true, usable: true, count });
@@ -537,6 +548,8 @@ export async function rules(base) {
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
     is('a report that still offers recruits', I.reportStep(cx('hunt-summary'), card('talent_point')), null);
     delete env.recruits;
+    const call = I.stepCard(cx(), card('recruit_town'));
+    is('the recruits', [call.text, call.win, call.rings.at(-1)], ['Press Recruit at the top of the screen.', null, '.it-heroes > .char-tool.is-recruit']);
     is('Talents', say('talent_point').slice(0, 2), ['Talents', 'Open Talents. The number on the button shows the Talent Points ready to spend.']);
     const tree = I.stepCard(cx('talents'), card('talent_point'));
     is('the Talents window', [tree.got, /^Each Level from Level 2 to Level 53 grants a Talent Point\./.test(tree.text), I.stepOn(cx('talents'), tree)], ['Next', true, true]);
@@ -628,6 +641,7 @@ export async function rules(base) {
       const ctxW = (c, t) => Object.assign(ctxAt(c, t), { wm });
       const move = (c, ids) => { open = ids; return L.noteCoachWindows(ctxW(c, 0)); };
       const home = solo(false);
+      delete home.record.data.recruits;   // its recruits called: until then it is the first hour, where a Got it quiets nothing (TO-15)
       move(home, []);
       const firstTown = L.heldCard(ctxW(home, 1000));
       if (!firstTown) fails.push('TO-13 CONTROL: home from the Cellar\'s end the coach shows no card');
@@ -749,6 +763,8 @@ const MUTANTS = [
   ['a Got it keeps its card quiet the whole visit, whatever the Level (TO-11)', 'src/shell/launcher-coach.js', "return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64);", 'return visitOf(cs);', 'TO-11'],
   ['a Got it raises the next card at once (TO-11)', 'src/shell/launcher-coach.js', 'next ? Object.assign(r, { quiet: next.id, quietIn: quietKey(cs) }) : r', 'r', 'TO-11'],
   ['Slot Rules names a rule page the new bar has not (TO-15)', 'src/data/hunt-tutorial.js', 'return f.grouped ? { text: f.grouped.rule(pct), barSlot: i }', "return f.grouped ? { text: f.grouped.rule(pct), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i }", 'TO-15'],
+  ['the Talents card comes before the recruits (TO-15)', 'src/data/hunt-tutorial.js', "{ kind: 'not_in', hunt: CELLAR }, { kind: 'recruits_asked' }]", "{ kind: 'not_in', hunt: CELLAR }]", 'TO-15'],
+  ['one Got it quiets the recruits (TO-15)', 'src/shell/coach-rest.js', '  if (offer && offer.ready && !(h && h.huntId && !h.ended)) return true;\n', '', 'TO-15'],
   ['the recruits card stands over the town walk (TO-11)', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'recruits_ready' }]", "when: [{ kind: 'recruits_ready' }]", 'TO-11'],
   /* the away card's outgrown Go to straight to Hunts over a town card, or never to Hunts */
   ['the away card\'s Go to skips town (TO-12)', 'src/shell/windows/away.js', "if (go === 'ground' && groundWay(ctx, slot, own) === 'town')", 'if (false)', 'TO-12'],

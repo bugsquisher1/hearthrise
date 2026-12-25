@@ -506,6 +506,10 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   /* whose settings */
   const cs = { slot: 0, read: (k) => (k === 'name' ? 'Aldric' : null), sections: { name: 'Aldric' } }, ctx = (n) => ({ character: cs, peers: () => Array(n).fill(cs) });
   check('RC-22', heroTitle(ctx(4), 'Training') === 'Training · Aldric' && heroTitle(ctx(1), 'Training') === 'Training', 'a hero\'s own window names it, unless it is the only one (' + JSON.stringify([heroTitle(ctx(4), 'Training'), heroTitle(ctx(1), 'Training')]) + ')');
+  /* ...and the two windows a player opens hero after hero (played 2026-12-25: neither said whose it was) */
+  const { renderTalents } = await import('../src/shell/windows/talents.js'), { renderCharacter } = await import('../src/shell/windows/character/index.js');
+  const iron = (n) => Object.assign(ctx(n), { doc: { documentElement: { getAttribute: () => 'iron' } } }), heads = [renderTalents, renderCharacter].map((r) => (r.title ? [r.title(iron(4)), r.title(iron(1))].join() : 'none'));
+  check('RC-22', heads.join('|') === 'Talents · Aldric,Talents|Character · Aldric,Character', 'Talents and Character name their hero (' + heads.join('|') + ')');
   const piece = { id: 'p1', base: 'iron_platelegs', rarity: 'rare', traits: [] }, far = { slot: 1, read: () => null }, row = { slot: 'legs', worn: { id: 'bronze_platelegs', piece: null } };
   check('RC-22', wornFor(far, piece, { row }) === 'bronze_platelegs' && wornFor(far, piece, { row: { slot: 'legs', worn: null } }) === null, 'a hero hunting off screen: the Hunt Report shows the legs its verdict read, and Empty only when bare');
   /* the same ten hours made 20,878 shrimp for one hero and 149 logs for another: the count says its worth at the Shop, nothing where the Shop does not buy */

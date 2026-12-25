@@ -58,7 +58,11 @@
 /* a seat that waits for a recruit: the row of them is one press */
 :root[data-ui="iron"] .it-heroes > .char-tool.is-recruit { display: flex; flex: none; margin: -4px 0; padding: 0 4px; border: 0; background: none; box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); cursor: pointer; gap: 6px; }
 :root[data-ui="iron"] .it-heroes > .char-tool.is-recruit[hidden] { display: none; }
-:root[data-ui="iron"] .it-heroes > .char-tool.is-recruit > span { display: none; }
+:root[data-ui="iron"] .it-heroes > .char-tool.is-recruit > .char-tool-wide { display: none; }
+/* three bare plus signs said nothing (a tester, 2026-12-24): the word stands after them, and goes first where the row is short of room */
+:root[data-ui="iron"] .it-heroes > .char-tool.is-recruit > .char-tool-short { display: block; order: 1; align-self: center; padding-right: 6px; font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .05em; color: var(--k-head); white-space: nowrap; }
+:root[data-ui="iron"] .char-strip.is-icons .char-tool.is-recruit > .char-tool-short { position: absolute; visibility: hidden; }
+:root[data-ui="iron"] .char-tool.is-recruit:is(:hover, :focus-visible) > .char-tool-short { color: var(--k-count-ink); }
 :root[data-ui="iron"] .it-seat::after { content: ''; position: absolute; inset: 15px; background: linear-gradient(var(--k-gold), var(--k-gold)) center / 14px 2px no-repeat, linear-gradient(var(--k-gold), var(--k-gold)) center / 2px 14px no-repeat; }
 :root[data-ui="iron"] .char-tool.is-recruit:is(:hover, :focus-visible) > .it-seat { background-image: url('../../assets/ui/iron/kit/sock-hover.png'); }
 :root[data-ui="iron"] .it-heroes > .char-invite { flex: none; width: min-content; align-self: stretch; min-height: 0; margin: -4px 0; padding: 0 6px; border: 0; background: none; box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); font: 700 var(--t-micro)/1.25 var(--f-label); letter-spacing: .05em; text-transform: capitalize; white-space: normal; color: var(--k-head); }

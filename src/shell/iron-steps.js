@@ -36,6 +36,8 @@ const SETTING = Object.freeze({ move: 'widgets.distance', target: 'widgets.targe
 const HEROES = Object.freeze({ sewer_challenge: 'early.gs_tank', sewer_bars: 'early.gs_bars' });
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
+/* the open seats beside the heroes, where Recruit Heroes opens (widgets/iron-top.js) */
+const SEATS = '.it-heroes > .char-tool.is-recruit';
 /* the heroes who pressed the explanation's Next, for this page: a reload explains it again */
 const READ = new WeakSet();
 
@@ -64,6 +66,8 @@ export function stepCard(ctx, card) {
   if (HEROES[card.id] && card.who) {
     return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
+  /* the recruits, before all of them: the press in the Heroes window while that is open, else the seats at the top */
+  if (card.id === 'recruit_town') return { ...card, win: null, text: t('early.gs_recruit'), rings: [inWin('characters', '[data-hs-act="recruit-go"]'), SEATS] };
   if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {

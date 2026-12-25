@@ -141,7 +141,7 @@ export const ROADS = {
   do_resisting_up: 'Causa {p} mais dano a inimigos que resistem ao ataque.',
   do_spread_up: 'Maldições copiadas causam {p} mais dano.',
   do_spread_up_of: 'Maldições copiadas por {move} causam {p} mais dano.',
-  do_leap_up: '{move} (Martelo {level}) salta até um alvo a até {reach} quadrados de distância. Inimigos a até {r} quadrados da queda sofrem Atordoamento por 1s e {p} do dano dela.',
+  do_leap_up: '{move} (Martelo {level}) salta até um alvo a até {reach} quadrados de distância. Inimigos a até {r} quadrados do ponto de queda sofrem Atordoamento por 1s e recebem {p} do dano da habilidade. Um alvo que ataca um aliado que não é tanque passa a atacar você por {hold}s.',
   do_loop_up: 'Uma vez a cada {s} s, {a} e {b} arremessam os dois machados contra todos os inimigos a até {r} quadrados. Na volta, os machados acertam de novo com {p} do dano.',
   do_rip_up: '{move}: os dardos ficam cravados nos alvos, depois se soltam e voltam, acertando cada alvo de novo com {p} do dano. Recarga: {s} s.',
   do_wave_up: '{move} também lança uma onda a cada {s} s. Inimigos num raio de {r} quadrados sofrem {p} do dano de um Ataque e ficam Atordoados por 1 s.',

@@ -96,7 +96,7 @@ export const EFFECTS = Object.freeze({
 
 /* THE LEAP (src/core/hunt/big-moves.js): the ability that leaps, how far, how wide the landing strikes, and how long the hero is in the air on screen
    (src/hunt-view reads it; its Stun runs that much longer, so the player sees all of it) */
-export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520 });
+export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520, holdMs: 2000 });
 
 /* THE THROW (Tyler, 2026-12-25; the Axes' Let Fly): the ability whose axes leave the hand (Windrow in its place too), how far they reach round the hero,
    how often, and how long they are gone on screen. `clockMs`, here and below, is the move's own clock: the ability keeps its cooldown and its shape, and

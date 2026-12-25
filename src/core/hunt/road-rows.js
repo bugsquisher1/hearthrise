@@ -177,7 +177,7 @@ function moveModsOf(r) {
       if (a.status) o.statusMs = Math.round((STATUSES[a.status].durationMs * r.control) / BP);
       if (a.turnsMs) o.turnsMs = Math.round((a.turnsMs * r.control) / BP);
     }
-    if (r.leap && a.id === LEAP.of) o.leap = Object.freeze({ reach: LEAP.reach, r: LEAP.r, landMs: LEAP.landMs, sharePm: Math.round(r.leap / 10) });
+    if (r.leap && a.id === LEAP.of) o.leap = Object.freeze({ reach: LEAP.reach, r: LEAP.r, landMs: LEAP.landMs, holdMs: LEAP.holdMs, sharePm: Math.round(r.leap / 10) });
     /* (the axes are thrown with Windrow in Harrow's place too) */
     for (const [how, t] of Object.entries(TWICE)) if (r[how] && (how === 'loop' ? isMove(a.id, t.of) && a.disciplines.includes('dual_axe') : a.id === t.of)) o.loop = Object.freeze({ how, r: t.r || 0, ...(t.near ? { near: t.near, restPm: t.restPm } : {}), ...(t.clockMs ? { clockMs: t.clockMs } : { cdMs: t.cdMs }), ms: t.ms, sharePm: Math.round(r[how] / 10) });
     if (r.wave && a.id === WAVE.of) o.wave = Object.freeze({ r: WAVE.r, clockMs: WAVE.clockMs, ms: WAVE.ms, sharePm: Math.round(r.wave / 10) });

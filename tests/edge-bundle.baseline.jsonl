@@ -361,3 +361,4 @@
 {"id":"42b6eeee","on":"2026-12-25","fn":"hr-accrue","bytes":90,"why":"Bowled Over's burst gives the enemies round its target a share of the hit (roads.js FLING restPm)"}
 {"id":"a2cffc99","on":"2026-12-25","fn":"hr-accrue","bytes":666,"why":"a boss's wind-ups are interrupted at most twice in a row: the count, the firm cast and why it is kept beside the waits (S-395)"}
 {"id":"53d5de39","on":"2026-12-25","fn":"hr-accrue","bytes":234,"why":"a Parry no longer clears a boss's interrupt count, and a hurt boss without a target keeps it"}
+{"id":"052e79ae","on":"2026-12-25","fn":"hr-accrue","bytes":136,"why":"Hammerfall turns the enemy it lands on, when it is on an ally who is no tank"}

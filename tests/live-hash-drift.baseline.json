@@ -11034,14 +11034,18 @@
    "touched_by": [
     "2970-gift-looks.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "e60936a5d6cb40b052e2f92680dffda6",
+    "norm_len": 2240,
+    "measured": "2026-12-25",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "e60936a5d6cb40b052e2f92680dffda6",
     "norm_len": 2240,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Not on production yet: made by 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_gift_looks_open(p_user uuid)",
@@ -11052,14 +11056,18 @@
    "touched_by": [
     "2970-gift-looks.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "6b529247ddb5048a2b396e3f7f1abad7",
+    "norm_len": 791,
+    "measured": "2026-12-25",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "6b529247ddb5048a2b396e3f7f1abad7",
     "norm_len": 791,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Not on production yet: made by 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_gm_account(p_target uuid)",
@@ -17787,8 +17795,8 @@
     "2980-hunt-again-worn-bar.sql"
    ],
    "live": {
-    "md5": "e6b067c879b7e8ddc5c68a1f76d360e5",
-    "norm_len": 3727,
+    "md5": "628fa4b82edc6a72ec291c9b33beb62f",
+    "norm_len": 3824,
     "measured": "2026-12-25",
     "source": "measured-live"
    },
@@ -17797,8 +17805,7 @@
     "norm_len": 3824,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED: 2980-hunt-again-worn-bar.sql (v0.3.50) splices one argument, the loadout in use, and one comment line into the body production carries (1912); it goes on with v0.3.50."
+   "agree": true
   },
   {
    "sig": "hr_hunt_restock(p_slot integer, p_item text, p_qty bigint, p_idem uuid)",
@@ -23377,8 +23384,8 @@
     "2970-gift-looks.sql"
    ],
    "live": {
-    "md5": "34141b4e7f99b82878c50c443f9adc66",
-    "norm_len": 1745,
+    "md5": "1c1b694c643245ece75ac36409e4d138",
+    "norm_len": 2109,
     "measured": "2026-12-25",
     "source": "measured-live"
    },
@@ -23387,8 +23394,7 @@
     "norm_len": 2109,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Live is the current body, replay is 1263's body plus the account's one Christmas look, from 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_outfit_set(p_slot integer, p_outfit text, p_colors jsonb, p_idem uuid)",
@@ -23430,8 +23436,8 @@
     "2970-gift-looks.sql"
    ],
    "live": {
-    "md5": "d35c8ca069025477d6a29f3aaf50cb21",
-    "norm_len": 804,
+    "md5": "705971f483f45a87036a0563a4a23799",
+    "norm_len": 956,
     "measured": "2026-12-25",
     "source": "measured-live"
    },
@@ -23440,8 +23446,7 @@
     "norm_len": 956,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Live is the current body, replay is 2026-11-02's body plus `gifts` (the looks still open to pick), from 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_own_press_due(p_user uuid, p_slot integer, p_seated timestamp with time zone)",

@@ -221,7 +221,7 @@ export const COACH = {
   first_roast: 'Dodaj Pieczonego Szczura do miejsca na jedzenie.',
   cook_first_title: 'Ugotuj posiłek',
   cook_first: 'Upiecz szczurze mięso na następne polowanie.',
-  cook_first_in: 'Pieczony Szczur leczy lepiej niż jedzenie ze Sklepu. Gotowanie zużywa czas pracy.',
+  cook_first_in: 'Leczy lepiej niż jedzenie ze Sklepu. Zużywa czas pracy.',
   meal_stored_title: 'Posiłki w Magazynie',
   meal_stored: 'Gotowe rzeczy trafiają do Magazynu. Otwórz Magazyn i wyjmij gotowane krewetki, aby zabrać je na polowanie.',
   meal_stored_in: 'Wybierz gotowane krewetki i wyjmij je.',

@@ -343,8 +343,9 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   /** @type {{ ground: any, offer: any, lead: boolean, room?: any }} */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
-  /* a boss's room left for the party (../last-room.js) stands there instead, and no step leads home before his fight */
-  const step = newest && cur && !cur.live && !end && !p && !room ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
+  /* a boss's room left for the party (../last-room.js) stands there instead, and no step leads home before his fight; a boss called out, a climb or a training
+     session leads nowhere (tests/tower-iron.mjs TI-10) */
+  const step = newest && cur && !cur.live && !end && !p && !room && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
   if (step) { way.lead = false; way.ground = null; }
   if (room) { way.lead = false; way.ground = null; way.room = room; }
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));

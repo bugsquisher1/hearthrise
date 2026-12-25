@@ -1031,7 +1031,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           await page.waitForTimeout(1500);
           if (!coach.read.includes(card)) fails.push('B-18 Got it on "' + card + '" never reached the server: ' + JSON.stringify(puts.slice(before)));
           const quiet = residue.coach && typeof residue.coach.quiet === 'string' ? residue.coach.quiet : null;
-          if (!quiet || quiet === card) fails.push('B-18 the card Got it keeps quiet never reached the server before the reload: ' + JSON.stringify(puts.slice(before)));
+          /* past the first days the town holds the goal alone, and its Got it hides it for the visit (coach.hid): that write waits in the same debounce */
+          const hides = !!residue.coach && Array.isArray(residue.coach.hid) && residue.coach.hid.length > 0;
+          if (quiet === card || !(quiet || hides)) fails.push('B-18 what Got it hides or keeps quiet never reached the server before the reload: ' + JSON.stringify(puts.slice(before)));
           const again = await page.evaluate((ids) => ids.filter((id) => !!id && !!document.querySelector('[data-tutorial="' + id + '"]')), [card, quiet]);
           if (again.length) fails.push('B-18 the card ' + JSON.stringify(again) + ' came back after the reload');
         }

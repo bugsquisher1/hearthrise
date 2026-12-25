@@ -64,7 +64,7 @@ export const COACH_TEXT = Object.freeze({
   first_roast: 'Add Roast Rat to the food slot.',
   cook_first_title: 'Cook a Meal',
   cook_first: 'Cook the rat meat for the next hunt.',
-  cook_first_in: 'Roast Rat heals more than Shop food. Cooking uses Work Time.',
+  cook_first_in: 'Heals more than Shop food. Cooking uses Work Time.',
   meal_stored_title: 'Meals in Storage',
   meal_stored: 'Finished jobs go to Storage. Open Storage and withdraw the Cooked Shrimp to take it on a hunt.',
   meal_stored_in: 'Pick Cooked Shrimp and withdraw it.',

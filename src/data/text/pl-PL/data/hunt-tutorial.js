@@ -199,7 +199,7 @@ export const HUNT_TUTORIAL = {
   'Abilities spend Mana, the blue bar. The hero drinks when Mana is low.': 'Zdolności zużywają manę, czyli niebieski pasek. Gdy many jest mało, bohater pije.',
   'Cook a Meal': 'Ugotuj posiłek',
   'Cook the rat meat for the next hunt.': 'Upiecz szczurze mięso na następne polowanie.',
-  'Roast Rat heals more than Shop food. Cooking uses Work Time.': 'Pieczony Szczur leczy lepiej niż jedzenie ze Sklepu. Gotowanie zużywa czas pracy.',
+  'Heals more than Shop food. Cooking uses Work Time.': 'Leczy lepiej niż jedzenie ze Sklepu. Zużywa czas pracy.',
   'The meal is ready in under a minute.': 'Posiłek będzie gotowy za niecałą minutę.',
   'Add the Meal': 'Dodaj posiłek',
   'Add Roast Rat to the food slot.': 'Dodaj Pieczonego Szczura do miejsca na jedzenie.',

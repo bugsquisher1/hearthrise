@@ -165,5 +165,9 @@
  "death south-west": {
   "job": "d65cd930-0dbd-47bf-b779-e37c7580b952",
   "usage": 1
+ },
+ "attack.2 north": {
+  "job": "8dd2ba0b-9d3e-44f9-b61f-eb923eb64d31",
+  "usage": 1
  }
 }

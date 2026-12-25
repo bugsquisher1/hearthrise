@@ -25,7 +25,7 @@
 // ci-run: node tests/first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-day.mjs --mutate
 // mutant-anchors: src/shell/iron-steps.js src/shell/windows/report-stage.js src/data/cellar-lessons.js src/data/hunt-tutorial.js src/session/tally-sections.js
-// mutant-anchors: src/core/hunt/pull-cycle.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js
+// mutant-anchors: src/core/hunt/pull-cycle.js src/core/hunt-spawn.js src/shell/coach-pages.js src/shell/coach-replay.js src/shell/hunt-list.js src/shell/next-unlock.js src/shell/windows/report-side.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -176,6 +176,9 @@ export async function rules(base) {
         onWindow: (x) => { const w = typeof x.world === 'string' ? JSON.parse(x.world) : x.world; if (w && w.w[7] === 'regroup' && w.w[8] === last + 1 && w.w[10]) fell++; } });
       is('FD-LONE', 'a party\'s hunt with a save each ' + windowMs / 1000 + ' s: Gnawlers killed, saves with him down before the way home', [r.killsBy.gnawler, fell <= 1, r.totals.ended.length], [1, true, 4]);
     }
+    /* two friends who team up before either is done with the Cellar are taught it from the first room; a party at its exit Level goes to the Gnawler */
+    const startsAt = (L) => { let at = null; play.run('mill_cellar', L, ['tank', 'ranger'], { spanMs: 1000, windowMs: 1000, plan: { risk: 'steady', danger: 0 }, onWindow: (x) => { if (at === null) at = (typeof x.world === 'string' ? JSON.parse(x.world) : x.world).w[8]; } }); return at; };
+    is('FD-LONE', 'the room two heroes start in at Levels 1 and 1, 5 and 4, 5 and 5', [[1, 1], [5, 4], [5, 5]].map(startsAt), [0, 0, last + 1]);
   }
 
   /* FD-TASK */
@@ -248,6 +251,7 @@ const MUTANTS = [
   ['the scythe is asked for the club\'s Sweeping Blow', 'src/data/cellar-lessons.js', "scythe: row('reap', 'full_circle', 'long_cut')", "scythe: row('reap', 'turning_cut', 'long_cut')", 'FD-ROOMS'],
   ['the bow is told a shot interrupts that does not', 'src/data/cellar-lessons.js', "'flame_volley', 'precision_shot')", "'flame_volley', 'hunters_mark')", 'FD-ROOMS'],
   ['a room\'s card shows away from its door', 'src/data/hunt-tutorial.js', 'at_door: (p, f) => f.door === p.lesson,', 'at_door: () => true,', 'FD-ROOMS'],
+  ['two new friends are set down on the Gnawler', 'src/core/hunt-spawn.js', ' && !(o && o.lowest < ground.endsAtLevel) ?', ' ?', 'FD-LONE'],
   ['a cleared last room is no finished hunt', 'src/core/hunt/pull-cycle.js', 'if (lastCleared(inst)) w.runs += 1;', '', 'FD-LONE'],
   ['the spiders come back as the hunt ends', 'src/core/hunt/pull-cycle.js', '(lastCleared(inst) ? END_REST_MS : inst', '(false ? END_REST_MS : inst', 'FD-LONE'],
   ['a door leaves the hero its empty mana bar', 'src/core/hunt/pull-cycle.js', 'if (h.alive && h.maxMana > 0) h.mana = h.maxMana;', ';', 'FD-REST'],

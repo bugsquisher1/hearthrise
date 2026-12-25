@@ -163,7 +163,7 @@ function heroUnit(id, h, partyRoles, tile) {
  * each a server-read hero: `role` a src/data/hunt-roles.js id, `acc` permille,
  * `settings` the character's own { dist, chase, tmode, stance } (an absent key
  * takes the role's default for this party). Heroes are units 1..n. `o.density`, when given,
- * is the density the packs spawn at (the settle's whole entering party), else the party's own; `o.entering` how many heroes that party is.
+ * is the density the packs spawn at (the settle's whole entering party), else the party's own; `o.entering` how many heroes that party is, `o.lowest` its lowest Level.
  * `o.tier` (the swing's dial, src/core/hunt/dial.js: the Danger scale step's, null = the rows as written) is the dial the first packs
  * spawn on, as every respawn does; `o.monsters` the rows they spawn from (combat-sim.js huntPlayOf; the catalogue when absent). `o.tower` ({ floor, atMs }: the
  * Burning Tower, src/core/hunt/tower.js) is the floor whose room stands first and the instant it stands (its time starts there).
@@ -174,8 +174,9 @@ export function newHuntWorld(ground, grid, party, o) {
   }
   const roles = party.map((h) => h.role);
   const units = party.map((h, i) => heroUnit(i + 1, h, roles, ground.start[i]));
-  /* ROOMS IN ORDER (hunt-grounds.js `rooms`): a party starts at its own room, resting at the door while the leader's bar answers that room's lesson */
-  const first = ground.rooms === true && Number.isInteger(ground.partyRoom) && (o && o.entering || party.length) > 1 ? ground.partyRoom : 0;
+  /* ROOMS IN ORDER (hunt-grounds.js `rooms`): a party starts at its own room, resting at the door while the leader's bar answers that room's lesson; one
+     with a hero under the ground's exit Level (two new friends) walks the rooms from the first, as a lone hero does */
+  const first = ground.rooms === true && Number.isInteger(ground.partyRoom) && (o && o.entering || party.length) > 1 && !(o && o.lowest < ground.endsAtLevel) ? ground.partyRoom : 0;
   const world = makeWorld({ ground: ground.id, swing: 0, leader: pickLeader(units), phase: first ? PHASE.REGROUP : PHASE.TRAVEL,
     routeIdx: first, nextId: units.length + 1, packs: ground.pockets.map(() => ({ aggro: false, holder: null })),
     /* MONSTER DENSITY: the leader's pick (partyPick: the hero flagged `lead`, else the first), clamped to the ground

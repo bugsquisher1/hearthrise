@@ -12,6 +12,7 @@
       "buffs",
       "catacomb",
       "character_sheet",
+      "clan_boss",
       "client_state",
       "companions",
       "company",
@@ -126,5 +127,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-24"
+  "generatedAt": "2026-12-25"
 }

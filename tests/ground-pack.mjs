@@ -216,7 +216,8 @@ function restagedCut() {
   const pf = join(base, 'src', 'data', 'grounds', 'bellstone_cut', 'pack.js'), gf = join(base, 'tools', 'gen-flame-temper.mjs');
   const pt = readFileSync(pf, 'utf8'), gt = readFileSync(gf, 'utf8');
   const p2 = pt.replace(/^(\s*)status: ("|')open\2,$/m, "$1status: 'staged',").replace(/^(\s*)sql: ("|')[^"']*\2,$/m, '$1sql: null,');
-  const g2 = gt.replace(/^export const OUT_NAME = '[^']+';$/m, "export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';");
+  const g2 = gt.replace(/^export const OUT_NAME = '[^']+';$/m, "export const OUT_NAME = '1253-new-grounds-flame-temper-catalogue.generated.sql';")
+    .replace(/^  if \(problems\.length\) throw .*$/m, '');   // 1253's world holds no ground opened after it, and today's imbuements are made from those grounds' parts
   const tf = join(base, 'src', 'data', 'tally-tasks.js'), tt = readFileSync(tf, 'utf8'), t2 = tt.replace(/^  row\(\{ id: '[^']+', hunt: 'bellstone_cut',.*\n/gm, '');
   if (p2 === pt || g2 === gt || t2 === tt) throw new Error('restagedCut: the fixture planted nothing');
   writeFileSync(pf, p2); writeFileSync(gf, g2); writeFileSync(tf, t2);

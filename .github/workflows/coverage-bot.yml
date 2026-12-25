@@ -6,12 +6,12 @@
 # leaves the runner), for HOURS in-game hours each, and reports coverage, stalls, refusals and pace.
 # Every account hunts as a four (Tyler 2026-12-12). Its 3 units (each four, the crafter) run one per job; the merge job writes one report.
 # Four open pages on one world play about 3x slower than one hero, so --wall-min ends a four's job with its report before the limit.
-# Not a gate: it never blocks a push. It runs on every release branch and by hand (workflow_dispatch).
+# Not a gate: it never blocks a push. It runs once a release, when its run is green, and by hand (workflow_dispatch).
 #
 # A RELEASE RUN GOES FIRST (lane/release-safety, 2026-12-17, audit finding 9). It started on the push of release/**, beside the
 # release's own smoke run, and its three shards took three of the account's runners for five hours while the release's jobs
 # queued for them. It now starts when that smoke run has FINISHED (workflow_run), on the commit the run judged, so it never
-# stands in front of its own release and still runs for every release (a red one too: the coverage report is no gate).
+# stands in front of its own release. Since 2026-12-25 only a green one starts it: once a release.
 # workflow_run reads this file from main, so the change counts from the release that carries it to main.
 # Read the result: the job summary, the merge job's log (between the COVERAGE REPORT lines), or the `coverage-report` artifact.
 # ============================================================
@@ -22,8 +22,6 @@ on:
     workflows: [smoke]
     types: [completed]
     branches: ['release/**']
-  push:
-    branches: ['claude/project-thread-77n3p5']
   workflow_dispatch:
     inputs:
       hours:
@@ -42,8 +40,8 @@ env:
 
 jobs:
   shard:
-    # a finished release run of this repository's own push (never a fork's code, never a run that was skipped before it began)
-    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion != 'skipped') }}
+    # a GREEN release run of this repository's own push (never a fork's code): once a release, not once for each red run (2026-12-25)
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:

@@ -1,15 +1,15 @@
-// tools/lane-watch.local.mjs — a token-free summary of the lane branches, for Tyler's PC.
+// tools/lane-watch.local.mjs — a summary of the lane branches, for Tyler's PC.
 //
 //   node tools/lane-watch.local.mjs              one summary
 //   node tools/lane-watch.local.mjs --every 10   refresh every 10 minutes (Ctrl+C stops)
 //   node tools/lane-watch.local.mjs --all        lanes active in the last 24 h (default: 3 h)
 //   node tools/lane-watch.local.mjs lane/a-x …   only these branches
 //
-// Reads only: `git fetch` of the lane branches, GitHub's public Actions list (one call per
-// refresh, no token), and the live BUILD version. Writes nothing. Local tool, not in CI.
+// Reads only: `git fetch` of the lane branches, GitHub's Actions list (one call per
+// refresh, through the PC's own gh sign-in, which a private repository needs), and the live BUILD version. Writes nothing. Local tool, not in CI.
 import { execFileSync } from 'node:child_process';
+import { githubGet } from './lib/nightly-health.mjs';
 
-const REPO = 'bugsquisher1/hearthrise';
 const LIVE = 'https://hearthrise.net/src/build-info.js';
 const QUIET_MIN = 45;
 
@@ -43,10 +43,8 @@ function verdict(subjects, ageMs) {
 
 async function runsByBranch() {
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=60`, { headers: { 'User-Agent': 'lane-watch' } });
-    if (!r.ok) return { err: 'GitHub ' + r.status };
     const map = new Map();
-    for (const w of (await r.json()).workflow_runs || []) {
+    for (const w of githubGet('/actions/runs?per_page=60').workflow_runs || []) {
       if (w.name !== 'smoke' || map.has(w.head_branch)) continue;
       map.set(w.head_branch, w.status === 'completed' ? (w.conclusion === 'success' ? 'green' : w.conclusion) : w.status);
     }

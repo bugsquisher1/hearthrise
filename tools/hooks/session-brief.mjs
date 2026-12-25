@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { nightlyHealth, scheduledHealth } from '../lib/nightly-health.mjs';
+import { githubGet, nightlyHealth, scheduledHealth } from '../lib/nightly-health.mjs';
 
 const git = (...a) => { try { return execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 8000 }).trim(); } catch (e) { return ''; } };
 const get = async (url, ms = 4000) => { try { const r = await fetch(url, { headers: { 'User-Agent': 'session-brief' }, signal: AbortSignal.timeout(ms) }); return r.ok ? r : null; } catch (e) { return null; } };
@@ -21,12 +21,9 @@ const lanes = git('for-each-ref', '--sort=-committerdate', '--format=%(refname:s
   .split('\n').filter(Boolean).map((l) => l.split('|')).filter(([, t]) => now - Number(t) < 3 * 3600).slice(0, 8)
   .map(([r, t, s]) => `  ${r.replace('origin/lane/', '')} ${Math.round((now - Number(t)) / 60)}m: ${s.slice(0, 70)}`);
 
-const [runs, build] = await Promise.all([
-  get('https://api.github.com/repos/bugsquisher1/hearthrise/actions/runs?branch=main&per_page=5'),
-  get('https://hearthrise.net/src/build-info.js?n=' + Date.now()),
-]);
+const build = await get('https://hearthrise.net/src/build-info.js?n=' + Date.now());
 let ci = '?';
-try { const w = ((await runs.json()).workflow_runs || []).find((x) => x.name === 'smoke'); if (w) ci = w.status === 'completed' ? (w.conclusion === 'success' ? 'GREEN' : 'RED ' + w.html_url) : w.status; } catch (e) { /* ? */ }
+try { const w = (githubGet('/actions/runs?branch=main&per_page=5').workflow_runs || []).find((x) => x.name === 'smoke'); if (w) ci = w.status === 'completed' ? (w.conclusion === 'success' ? 'GREEN' : 'RED ' + w.html_url) : w.status; } catch (e) { /* ? */ }
 let live = '?';
 try { live = ((await build.text()).match(/version:\s*'([^']+)'/) || [])[1] || '?'; } catch (e) { /* ? */ }
 

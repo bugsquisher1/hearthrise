@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/2960-climb-gold-live.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name: after 1591 (hr_tower_first_pay, whose ledger rows it reads) and 2127 (hr_hunt_analyzer_of's last splice).
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-377.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-386.
 --
 -- ── WHY ─────────────────────────────────────────────────────────────────────
 -- A landing the account clears for the first time pays gold (1375, 1591): the purse moves and the ledger row (`tower_first`) names the climb, but the climb's

@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/2961-signature-names.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name: after 2785 (hr_clan_boss_resolve, the body it splices).
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-378.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-387.
 --
 -- ── WHY ─────────────────────────────────────────────────────────────────────
 -- The clan's line named every piece by its base item, so Bannerman's Pavise was announced as a Coppercap Shield. The server held no Signature's name.

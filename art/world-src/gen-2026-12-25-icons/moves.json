@@ -37,11 +37,11 @@
    }
   },
   "cellar_rat": {
-   "still": "cellar/small/c56.png",
+   "still": "cellar/small/c50.png",
    "dir": "south-west",
-   "seed": 56,
+   "seed": 50,
    "canvas": 48,
-   "words": "A small ordinary cellar rat, light grey fur, round pink ears, low on all four legs, long thin pink tail.",
+   "words": "A small ordinary cellar rat, plain grey fur, round pink ears, low on all four legs, long thin pink tail.",
    "act": {
     "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
     "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
@@ -179,6 +179,66 @@
     "attack": "swings the long hooked pole back over its shoulder in a clear windup, then sweeps the hook down hard at the target straight in front, then returns to its stance.",
     "hit": "flinches from a blow: it staggers half a step back and hunches, then straightens into its stance, still holding the pole.",
     "death": "drops its pole, falls to its knees, topples over and ends lying flat and completely still on the ground."
+   }
+  },
+  "gnawler": {
+   "still": "bosses/gnawler-31.png",
+   "dir": "south",
+   "seed": 31,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown fur with white flour dust on its back, bald pink scarred patches, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites hard with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_b": {
+   "still": "bosses/gnawler_b-43.png",
+   "dir": "south",
+   "seed": 43,
+   "canvas": 128,
+   "words": "A hulking scarred giant rat on all four legs, dark grey fur, splintered planks and rusted iron nails stuck in its back and shoulders, pale tan muzzle, two enormous orange front teeth, notched pink ears, small angry yellow eyes, heavy front paws with claws, a long thick bare tail curling beside it.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites hard with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
    }
   }
  }

@@ -1,7 +1,7 @@
 // node moves.mjs <who> <rot|clips> [clip,clip] : the moves of one creature from moves.json. rot turns its picked standing picture to eight facings; clips draws one
 // short clip a facing from those stills. A job already paid for is fetched again, never posted twice (moves/<who>/jobs.json). Reads the balance before every post.
 import { call, poll, get, balance, bytes, palette, save, b64png, decodePNG, encodePNG, createImage } from './plx.mjs';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 const [who, step, only, take] = process.argv.slice(2), T = take ? '.' + take : '', M = JSON.parse(readFileSync('moves.json', 'utf8')), W = M.who[who], pal = palette();
 const FACE = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'], D = `moves/${who}`, NOTE = `${D}/jobs.json`;
 mkdirSync(D, { recursive: true });
@@ -13,6 +13,12 @@ const roomy = (file) => {
   const a = decodePNG(readFileSync(file)), out = createImage(W.canvas, W.canvas), dx = (W.canvas - a.width) >> 1, dy = Math.round((W.canvas - a.height) * 0.75);
   for (let y = 0; y < a.height; y++) out.data.set(a.data.subarray(y * a.width * 4, (y + 1) * a.width * 4), ((y + dy) * W.canvas + dx) * 4);
   return { type: 'base64', base64: encodePNG(out).toString('base64'), format: 'png' };
+};
+/** A clip's first picture: the facing's still, or (`from`) the last frame of a clip drawn before it, so a strike starts where the wind-up ended. */
+const start = (c, f) => {
+  if (!c.from) return roomy(`${D}/rot/${f}.png`);
+  const dir = `${D}/${c.from}/${f}`, last = readdirSync(dir).filter((x) => /^\d+\.png$/.test(x)).map((x) => parseInt(x, 10)).sort((a, b) => b - a)[0];
+  return img(`${dir}/${last}.png`);
 };
 const over = (j) => /completed|failed|error/i.test(j.status);
 const before = await balance();
@@ -28,13 +34,13 @@ if (step === 'rot') {
   keep();
 } else {
   const jobs = [];
-  for (const [clip, c] of Object.entries({ ...M.clips, ...W.clips })) if (!only || only.split(',').includes(clip)) for (const f of FACE) if (!existsSync(`${D}/${clip}${T}/${f}/0.png`)) jobs.push([clip, c, f]);
+  for (const [clip, c] of Object.entries({ ...M.clips, ...W.clips })) if (only ? only.split(',').includes(clip) : !c.from) for (const f of FACE) if (!existsSync(`${D}/${clip}${T}/${f}/0.png`)) jobs.push([clip, c, f]);
   await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) {
     const [clip, c, f] = jobs.shift(), key = `${clip}${T} ${f}`;
     try {
       if (!note[key]) {
         const turn = /north/.test(f) ? ' Seen from behind the whole time, its face never shows.' : f === 'east' || f === 'west' ? ' Side-on in profile the whole time.' : '';
-        const r = await call('/animate-with-text-v3', { first_frame: roomy(`${D}/rot/${f}.png`), action: (W.act?.[clip] || c.action) + turn + ' ' + M.keep, frame_count: c.n, no_background: true, seed: W.seed + 100 * (Number(take) || 0) }, 12);
+        const r = await call('/animate-with-text-v3', { first_frame: start(c, f), action: (W.act?.[clip] || c.action) + turn + ' ' + M.keep, frame_count: c.n, no_background: true, seed: W.seed + 100 * (Number(take) || 0) }, 12);
         if (!r.ok) throw new Error(r.status + ' ' + r.error);
         note[key] = { job: r.res.background_job_id }; keep();
       }

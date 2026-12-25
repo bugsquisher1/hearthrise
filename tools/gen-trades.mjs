@@ -61,8 +61,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Tempering Salts and Tool Hafts take a share of their material as the first band's good. */
 /* 2753-imbuements-trade-formulas-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): the 25 recipes; the ten retired leave the list (a job
    already running lands from its own row). ORDER: after 2750. */
-/* 3023-rat-meat-trade-formulas-catalogue (The First Adventure, Tyler 2026-12-25): 2753 is history; Cook Rat Meat joins the list. */
-export const OUT_NAME = '3023-rat-meat-trade-formulas-catalogue.generated.sql';
+/* 3121-rat-meat-trade-formulas-catalogue (The First Adventure, Tyler 2026-12-25): 2753 is history; Cook Rat Meat joins the list. */
+export const OUT_NAME = '3121-rat-meat-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed

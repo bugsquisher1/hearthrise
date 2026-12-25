@@ -1,0 +1,9 @@
+{
+  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole ground caches catalogue; the Mill Cellar's cache offers what its new monsters drop. After 3120. EDGE-ORDER: either. Never apply an older list again: it drops the new goods from players' bags.",
+  "cuts": {
+    "hr_cache_rows": [
+      "cache_mill_cellar/hive_wasp_stinger",
+      "cache_mill_cellar/sticky_core"
+    ]
+  }
+}

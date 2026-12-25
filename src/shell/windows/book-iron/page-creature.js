@@ -142,7 +142,9 @@ function drops(k, R, c, { rec, short }) {
   const low = rare.length % 2 === 0 && stuff.length % 3 > 0;
   (low ? stuff : rare).push(...cache);
   let first = true;
-  const part = (words, list, cls, kids) => { if (!list.length) return; R.append(k.head(words, first && t('book.chance_per_kill')), k.el('div', cls, ...kids(list))); first = false; };
+  /* a list of rows is a <section>, so the page's end is looked for among them (window-fit.js PART): as a box beside a like box the whole list was taken
+     for one row, and the page then ended on half a row */
+  const part = (words, list, cls, kids) => { if (!list.length) return; const rows = kids(list); R.append(k.head(words, first && t('book.chance_per_kill')), k.el(rows.length > 1 ? 'section' : 'div', cls, ...rows)); first = false; };
   const mark = (d) => { const on = rec.obtained(d.id); return on === null ? null : { on, words: t(on ? 'book.found' : 'book.not_found') }; };
   part(t('book.rare_drops'), rare, 'bk-two is-rare', (list) => list.map((d) => k.loot(d.id, d.chance, { found: mark(d) })));
   const shelves = gear.length >= SHELF_FROM, small = shelves && [...groupBy(gear, (d) => oddsWords(d.chance)).values()].every((l) => l.length < 5);

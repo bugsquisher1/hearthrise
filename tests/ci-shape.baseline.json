@@ -370,6 +370,7 @@
     "node tests/needs-you.mjs": "client-guards",
     "node tests/new-ground.mjs": "in-page-2",
     "node tests/new-version-banner.mjs": "client-guards-5",
+    "node tests/new-version-world.mjs": "in-page-63",
     "node tests/night-proofs.mjs": "client-guards",
     "node tests/no-client-copy-of-projection.mjs": "client-guards",
     "node tests/no-client-copy-of-projection.mjs --execute": "db-replay-3",

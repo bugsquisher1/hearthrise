@@ -2073,7 +2073,7 @@ const MUTANTS = [
   ['item truth: panel: the line over her board goes', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');\n", "  return '';\n"],
   ['item truth: panel: the sale hides its rares', 'src/shell/item-lore.js', "rare.length ? t('item.sells_rares', { items: listWords(rare) }) : ''", "''"],
   ['item truth: panel: a coach card takes the window', 'src/shell/launcher-coach.js', "(line ? ' is-line' : '')", "''"],
-  ['plans: AW-21 a practice weapon waits on a tie', 'src/shell/upgrade-plan.js', 'pickUpgrades(pastPractice(o))', 'pickUpgrades(o)'],
+  ['plans: AW-21 a practice weapon waits on a tie', 'src/shell/upgrade-plan.js', '...pastPractice(o), asRare', '...o, asRare'],
   ['item truth: panel: a full bag says nothing', 'src/shell/windows/inventory/index.js', "  return used >= cap ? t('satchel.bag_full", "  return false ? t('satchel.bag_full"],
   ['item truth: panel: a request already answered still toasts (AW-61)', 'src/shell/social-watch.js', "(a.kind === 'friend' && !asked.has(a.id)) || ", ''],
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],

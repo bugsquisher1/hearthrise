@@ -288,7 +288,7 @@ export function sheetStats(list, room) {
 const SHEET_ROWS = 7;   // above the presses
 function patchInk(ink, ctx, p, fresh) {
   const item = ink.querySelector('.rr-item');
-  const find = p.plain ? findFacts(p, (levelOf(ctx.character) || { level: 1 }).level) : null;   // an ordinary find's own words (./report-find.js)
+  const find = p.plain ? findFacts(p) : null;   // an ordinary find's own words (./report-find.js)
   if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, find ? p.base : p); }
   attr(ink, 'data-r', p.rarity);
   cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)
@@ -300,7 +300,7 @@ function patchInk(ink, ctx, p, fresh) {
   const need = ITEMS[p.base], found = heroesOf(ctx).find((o) => o.slot === p.foundBy);
   const about = find ? find.rows.map(([label, value]) => fact(label, value)) : [pieceLevel(p) ? fact(t('summary.rr_item_level'), whole(pieceLevel(p))) : null, need && need.reqLv > 1 ? fact(t('summary.rr_req'), whole(need.reqLv)) : null,
     p.ground ? fact(t('summary.rr_ground'), huntName(p.ground)) : null, found ? fact(t('summary.ir_found_by'), nameOf(found)) : null].filter(Boolean);
-  factRows(ink.querySelector('.rr-stats'), ctx.doc, sheetStats(foldStyles(statLines(p.base)), SHEET_ROWS - about.length).map((s) => fact(s.label, s.text)).concat(about));
+  factRows(ink.querySelector('.rr-stats'), ctx.doc, sheetStats(foldStyles(statLines(p.base, p)), SHEET_ROWS - about.length).map((s) => fact(s.label, s.text)).concat(about));
 }
 
 /* the stacks waiting: a rarity, how many, how many of them this hunt found (`now`: its sessions, ./report-cards.js sessionsOf) */

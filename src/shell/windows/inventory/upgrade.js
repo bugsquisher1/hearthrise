@@ -42,7 +42,7 @@ export function upgradeRows(cs, p) {
 const after = (p, base, il) => Object.assign({}, p, { base, il });
 
 export function upgradeStats(p, base) {
-  const was = statsOf(p.base), now = statsOf(base), from = ITEMS[p.base], to = ITEMS[base], out = [];
+  const was = statsOf(p.base, p), now = statsOf(base, p), from = ITEMS[p.base], to = ITEMS[base], out = [];
   const add = (label, a, b, d) => out.push({ label, was: a, now: b, tone: d > 0 ? 'gain' : d < 0 ? 'loss' : '' });
   add(t('item.item_level'), whole(pieceLevel(p) || 1), whole(pieceLevel(after(p, base, to.iL))), 1);
   for (const k of new Set([...now.keys(), ...was.keys()])) { const a = was.get(k) || 0, b = now.get(k) || 0; if (a !== b) add(statName(k), a ? statText(k, a) : '0', b ? statText(k, b) : '0', b - a); }

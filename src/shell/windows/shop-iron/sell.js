@@ -12,7 +12,6 @@ import { ITEMS } from '../../../data/items.js';
 import { gold, whole } from '../../../render/format.js';
 import { cls, markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { levelOf } from '../../../session/character-sections.js';
 import { heroTitle } from '../../hero-title.js';
 import { bagOf } from '../../../session/item-sections.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
@@ -85,7 +84,7 @@ function restHtml(ctx, st, sc, sales) {
 function stackHtml(ctx, st, sc, view, r) {
   const id = r.id, bids = st.shop ? st.shop.bids : new Map(), locked = isLocked(st, id), pays = bids.has(id), n = Math.max(1, Math.min(view.amt || r.qty, r.qty));
   const plan = locked || !pays ? null : stackPlan(st, id, n), take = plan && plan.lines.length ? plan.lines[0].qty : 0, lv = levelOfItem(id), gear = !!(ITEMS[id] || {}).slot;
-  const pan = headHtml(itemName(id), typeLine(id, lv), t('stall.sec_spare')) + statsHtml(id) + (gear ? '' : pairsHtml(effectsOf(id, (levelOf(ctx.cs) || {}).level)))
+  const pan = headHtml(itemName(id), typeLine(id, lv), t('stall.sec_spare')) + statsHtml(id) + (gear ? '' : pairsHtml(effectsOf(id)))
     + (gear ? IK.sec(t('stall.sec_compare')) + fitsHtml(fitsOf(heroesOf(ctx), id), null) : '');
   const amounts = amountsOf(r.qty);
   const why = locked ? t('stall.unlock_first') : !pays ? t('stall.nothing') : !take ? storeWords(st.shop && st.shop.store) : '';

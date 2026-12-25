@@ -57,7 +57,7 @@ const SHOW = LOOKS.find((id) => hasVersion(id, 'melee_dps') && OUTFIT_ROWS[id].s
 const crowns = (open, balance, owned = []) => ({ open, balance, version: 1, owned, per_day: 10, today: 0,
   store: CROWN_STORE.map((r) => ({ item: r.item, kind: r.kind, look: r.look, crowns: r.crowns })) });
 
-function pure() {
+function pure(look = lookOf) {
   const fails = [];
   for (const id of LOOKS) if (!versionRoles(id) || !versionRoles(id).length) fails.push('WS-D ' + id + ' names no weapon roles');
   for (const [id, vs] of Object.entries(OUTFIT_VERSIONS)) {
@@ -74,10 +74,10 @@ function pure() {
   const want = [OUTFITS.witch, 'pole', OUTFITS.witch, OUTFITS.knight, 'two', OUTFITS.berserker];
   if (String(seen) !== String(want)) fails.push('WS-D a weapon with a look of its own draws ' + seen + ', want ' + want);
   /* a special outfit never drawn with a new weapon (18 of them, 2026-12-25): the hero shows that weapon's own look, in a boss's room too, never another's weapon */
-  for (const [w, role, look] of [['javelin', 'skirmisher', 'javelin'], ['scythe', 'melee_dps', 'reaper'], ['grimoire', 'mage', 'grimoire']]) {
+  for (const [w, role, base] of [['javelin', 'skirmisher', 'javelin'], ['scythe', 'melee_dps', 'reaper'], ['grimoire', 'mage', 'grimoire']]) {
     for (const [id, vs] of Object.entries(OUTFIT_VERSIONS)) {
-      const own = vs[w === 'javelin' ? role : w], got = [outfitSprite(id, role, w), lookOf({ look: { outfit: id, role, weapon: w } }).sprite];
-      if (got.some((g) => g !== (own || OUTFITS[look]))) fails.push(`WS-D a ${w} hero in ${id} draws ${got}, want ${own || OUTFITS[look]}`);
+      const own = vs[w === 'javelin' ? role : w], got = [outfitSprite(id, role, w), look({ look: { outfit: id, role, weapon: w } }).sprite];
+      if (got.some((g) => g !== (own || OUTFITS[base]))) fails.push(`WS-D a ${w} hero in ${id} draws ${got}, want ${own || OUTFITS[base]}`);
     }
   }
   for (const [w, look] of Object.entries(WEAPON_OUTFIT)) {
@@ -279,11 +279,20 @@ async function main() {
     if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
     const planted = text.replace(from, () => to);
     /* a data module the pure rules read in this process is judged on its own text too */
-    const v = await judge(async () => (file === 'src/data/hunt-outfits.js' ? await pureOnAsync(planted) : []).concat(await checks({ [file]: planted })));
+    const v = await judge(async () => (file === 'src/data/hunt-outfits.js' ? await pureOnAsync(planted) : file === 'src/shell/windows/boss-room.js' ? await roomOn(planted) : []).concat(await checks({ [file]: planted })));
     console.log(report(name, v, counts));
   }
   console.log('wardrobe-shop --mutate: ' + counts.caught + ' caught, ' + counts.escaped + ' escaped, ' + counts.harness + ' harness');
   process.exit(exitOf(counts));
+}
+
+/* WS-D against a planted boss-room.js: loaded from its planted text, its own imports read where they stand */
+async function roomOn(text) {
+  const { writeFile, mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const dir = await mkdtemp(join(tmpdir(), 'ws-')), f = join(dir, 'boss-room.mjs'), home = pathToFileURL(join(ROOT, 'src/shell/windows/boss-room.js'));
+  await writeFile(f, text.replace(/ from '(\.[^']+)'/g, (_, at) => " from '" + new URL(at, home).href + "'"));
+  try { return pure((await import(pathToFileURL(f).href)).lookOf); } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
 /* WS-D against a planted hunt-outfits.js: the module loaded from its planted text */

@@ -8,7 +8,8 @@
 // what only this drawing keeps: the category, the thing picked, how many, for whom. Every number is the server's; nothing here prices or gates.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/stall.js';
-import { goldOf, bagOf, shopOf, rulesOf } from '../../session/item-sections.js';
+import { goldOf, bagOf, shopOf, rulesOf, skillLevelsOf } from '../../session/item-sections.js';
+import { levelOf } from '../../session/character-sections.js';
 import { attr, cls, markup, text } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -142,7 +143,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     const id = el.getAttribute('data-item'), key = el.getAttribute('data-good') || '';
     if (!id || !['ware', 'good'].includes(action)) return false;
     const st = readOf(cs), piece = key.startsWith('piece:') ? pieceSales(cs).pieces.find((s) => 'piece:' + s.piece.id === key) : null, have = st.items.find((r) => r.id === id);
-    showTip(ctx.doc, el, id, Object.assign({ offers: st.shop ? st.shop.offers : null, ground: heroGroundOf(cs) }, piece ? { piece: piece.piece }
+    showTip(ctx.doc, el, id, Object.assign({ offers: st.shop ? st.shop.offers : null, ground: heroGroundOf(cs), skills: skillLevelsOf(cs), level: (levelOf(cs) || {}).level }, piece ? { piece: piece.piece }
       : { qty: have ? have.qty : 0, bid: st.shop ? (st.shop.bids.has(id) ? st.shop.bids.get(id) : null) : undefined }));
     return false;
   }

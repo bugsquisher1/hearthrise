@@ -107,10 +107,10 @@ const HALF_ROW = 24, HOLE = '\u0001';
 function factsHtml(st, sub, mine, rowsOf = []) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
-    const type = partTypeOf(id), rows = effectsOf(id, st.level).concat(type ? [[t('item.part_type'), type]] : []), words = flavourOf(id);
-    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1])).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(/[.!?]$/.test(words) ? words : words + '.') + '</p>' : '');
+    const type = partTypeOf(id), rows = effectsOf(id).concat(type ? [[t('item.part_type'), type]] : []), words = flavourOf(id);
+    return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1], { cls: r[1].length > HALF_ROW ? 'is-wide' : '' })).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(/[.!?]$/.test(words) ? words : words + '.') + '</p>' : '');
   }
-  const own = statsOf(id), worn = !slot && mine ? mine.worn : null, was = worn ? statsOf(worn.id) : new Map(), ammo = it.slot === 'ammo';
+  const own = statsOf(id, piece), worn = !slot && mine ? mine.worn : null, was = worn ? statsOf(worn.id, worn.rare) : new Map(), ammo = it.slot === 'ammo';
   const keys = [...new Set([...own.keys(), ...(ammo ? [] : was.keys())])];
   /* a name too long for half the window has a line of its own, after the rest ("Dano contra monstros do tipo Extradimensional" stood on three) */
   const long = (k) => statName(k).length > HALF_ROW;

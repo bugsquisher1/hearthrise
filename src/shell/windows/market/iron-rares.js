@@ -84,7 +84,7 @@ export function patchRareList(v) {
 const traitHtml = (head, body) => '<div class="mk-trait">' + (head ? '<b>' + esc(head) + '</b>' : '') + '<span>' + esc(body) + '</span></div>';
 export function pieceLeftHtml(p) {
   if (p.mold) return IK.sec(t('market.mi_statistics')) + rowsHtml([[t('forge.fits'), fitsWords(p.mold)]]);
-  const stats = statLines(p.base).map((s) => [s.label, s.text]), il = pieceLevel(p), need = needLevel(p);
+  const stats = statLines(p.base, p).map((s) => [s.label, s.text]), il = pieceLevel(p), need = needLevel(p);
   return IK.sec(t('market.mi_statistics')) + rowsHtml(stats.concat([il ? [t('market.mi_item_level'), whole(il)] : null, need ? [t('market.mi_req_level'), whole(need)] : null].filter(Boolean)));
 }
 /* what the piece does: beside the facts, so a Trait is never under the fold of a long statistics list */

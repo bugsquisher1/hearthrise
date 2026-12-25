@@ -26,7 +26,30 @@
    "usd": 0,
    "status": "completed",
    "usage": 10
+  },
+  "heads2": {
+   "slots_n": 64,
+   "job": "4f39c108-d87f-4225-81a7-edf800172762",
+   "object": "266f952c-adc2-4fbf-b8c8-7cf653be9c31",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "sewer_kobold",
+    "culvert_bat",
+    "sump_slime",
+    "cistern_spider"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 8705,
+   "balance_after_submit": 8705,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
   }
  },
- "balance_after_all": 8705
+ "balance_after_all": 8676
 }

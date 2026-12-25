@@ -1,11 +1,16 @@
-## v0.3.51 — 2026-12-27 (Toda Arma Cai)
+## v0.3.52 — 2026-12-28 (Equipamento Mais Claro)
 
-**Toda arma pode cair para todo herói.** As caçadas agora dão armas comuns, escudos e grimórios de todos os tipos, não só do tipo que seus heróis usam. Os outros tipos são mais raros, com cerca de um quinto da chance normal. O Matagal de Meadowbrook e Wickstead dão todas as dez armas de Ferro.
+**Equipamento separado por uso.** A aba Equipamento, em Todos os Heróis, tem os grupos Melhorias, Para Outros Heróis, Alternativas, Equipamento de Sobra e Suprimentos. Ver Melhorias, no Inventário, abre essa aba.
 
-**A Klava do Klappa é uma arma Exclusiva.** Os Filhotes de Lobo Cinzento do Matagal de Meadowbrook carregam a arma. Quando Golpe Varredor acerta 3 ou mais, o próximo Romper Armadura ou Queda da Bigorna causa o dobro de dano. Uma Klava que você já tem vira a Exclusiva.
+**Marcas em cada equipamento.** Cada espaço mostra o Nível de Item, uma seta verde se for uma melhoria e o rosto de um herói se for uma melhoria para outro. Equipamento de sobra fica apagado. A aba Equipamento explica cada marca.
 
-**Melhore suas armas Exclusivas.** Melhorar Arma Exclusiva, no Inventário, consome uma arma comum do mesmo tipo com Nível de Item maior. A Exclusiva recebe o nível e os atributos dela e mantém o próprio nome, visual e efeito. Custa ouro, a partir de 362.700 gp no Nível de Item 20.
+**Compare dois itens lado a lado.** Comparar substitui Troca em Detalhes do Item, na Loja, em Todos os Heróis e no Relatório da Caçada. Mostra os dois itens completos e a diferença nos golpes.
 
-**Mais armas na Loja.** Foice Reforçada, Dardo Reforçado e Tomo Reforçado estão no nível 20 por 22.000 gp. Machadinhas de Ferro, Varinha de Carvalho, Escudo Reforçado com Ferro e Grimório de Capa de Carvalho estão no nível 10.
+**Bloqueie seus itens Raros.** Bloquear Item funciona em itens Raros e superiores. Um item bloqueado não pode ser vendido, dado, desmontado nem alterado até você desbloquear. Você ainda pode equipar e guardar o item.
 
-**Chega de passar reto por um grupo cheio.** Um grupo de monstros que você venceu só volta quando seu grupo começa a próxima volta. Assim, no Vau do Hask, na Casa do Gelo e em outras áreas, o grupo vai até os monstros que estão lá.
+**Alvos ao Alcance conta quem está ao alcance.** A regra antiga contava quantos monstros um uso atingiria, e por isso algumas habilidades nunca eram usadas. Habilidades de área têm uma regra separada, Alvos Atingidos.
+
+**Correções menores.**
+- No Relatório da Caçada, um item Raro sai da linha Lacres quando você equipa, vende, guarda ou dá o item. Itens Guardados diz para onde foi cada peça.
+- O Analisador de Caçada conta o ouro ganho na Torre Ardente.
+- O chat do clã diz o nome da arma ou peça Exclusiva que um herói ganhou.

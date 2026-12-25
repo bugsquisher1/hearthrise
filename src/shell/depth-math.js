@@ -27,7 +27,7 @@ import { depthAt } from '../core/bands.js';
 import * as BANDS from '../core/bands.js';   // read by name below: an older engine has no entryReadyPm
 import { depthOf } from '../session/danger-sections.js';
 import { depthRarePm } from '../core/drop-rate.js';
-import { dangerDial, wholePullPay, levelShareXp, levelShareAt, coinLevelRatio, refKillsOf } from '../core/hunt/danger.js';
+import { dangerDial, wholePullPay, levelShareXp, levelShareAt, coinLevelRatio, refKillsOf, xpLeanOf } from '../core/hunt/danger.js';
 
 /* @type any: the two halves of the low-Level rule are the engine's from v0.3.38 on */
 const readyPm = /** @type {any} */ (BANDS).entryReadyPm, KIT = /** @type {any} */ (POWER);
@@ -91,7 +91,7 @@ export const readingAt = (f, sel) => { const own = f.live && f.last !== null ? f
 
 export function entryBonus(hunt, short) {
   const row = DANGER_GROUNDS[hunt], g = HUNT_GROUNDS[hunt], at = payRefOf(row), L = row.entryLevel - short, pct = (r) => Math.max(0, Math.round((r - 1) * 100));
-  return L < 1 ? null : { level: L, xp: pct(levelShareXp(L, at, g) / levelShareAt(L, refKillsOf(g))), gold: pct(coinLevelRatio(g, at, L)) };
+  return L < 1 ? null : { level: L, xp: pct(levelShareXp(L, at, g) / (levelShareAt(L, refKillsOf(g)) * xpLeanOf(g))), gold: pct(coinLevelRatio(g, at, L)) };
 }
 
 /** Does this engine judge a hero under a ground's Level by gear and skill (owner 2026-12-22)? Before it, the guide says nothing on it. */

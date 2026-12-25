@@ -13,7 +13,7 @@
 //   MEASURED  the hour: first-weeks.mjs hourOf (src/data/ground-pay.js through src/core/gold-estimate.js payPm: the given bar, Steady,
 //             from its hold, on the ground that pays the shape most at its Level), gross, the store's bill and net, each over the wage
 //   PRICED    every sink a policy buys at the server's own rule on the shipped rows: the House (first-weeks.mjs houseRows: deeds, Garden and
-//             Cellar rungs, depot chests, the house dummy), the bag's ten rungs and the Key Ring a hero (gold-ladders.js), the Level 15 rings and earrings (shops.js), bought hunting blocks
+//             Cellar rungs, depot chests, the house dummy), the bag's ten rungs and the Key Ring a hero (gold-ladders.js), the Level 15 rings and earrings (shops.js), the Workstations' tiers (trades.js WORK_BENCHES), bought hunting blocks
 //             (src/core/wage.js blockPriceOf), Temper rank 1 on a whole kit (src/core/temper-steps.js rankQuote, the gold fee). --inventory
 //             adds what no policy buys (the glow, training, plots, looks, the 45+ gear fees) from their own rows
 //   ASSUMED   how a company spends (POLICIES below, each printed): a row is bought the day it is open and the purse keeps its reserve
@@ -23,7 +23,7 @@
 //             reaches TEMPER_STEPS.rankEvery
 //
 // THE BAND (12-targets 26, held by tests/econ-levers.mjs EL-STAGE): every shape, buying what its stage offers and taking the block card at
-// [Up to 1 a day], holds at most STAGE_IDLE_MAX days of its net pay with no goal open to it (no House row, rung, ring or Temper rank it can buy,
+// [Up to 1 a day], holds at most STAGE_IDLE_MAX days of its net pay with no goal open to it (no House row, rung, Workstation, ring or Temper rank it can buy,
 // the block card's daily blocks bought) on every day from Level STAGE_FROM to STAGE_TO. READ-ONLY: prints, writes nothing. Exit 0 when it
 // ran, 2 on a bad argument.
 // ═════════════════════════════════════════════════════════════════════════
@@ -49,7 +49,10 @@ const { PROPERTY_TIERS } = await imp('src/data/homestead-tiers.js');
 const { JOURNEYMAN, JOURNEYMAN_PIECES, JOURNEYMAN_ITEMS } = await imp('src/data/journeyman-pieces.js');
 const { SLOT_EXPANSION } = await imp('src/data/gathering.js');
 const FW = await imp('tools/balance-program/redesign/sinks/first-weeks.mjs');
-const { hourOf, houseRows, goodsNights, SHAPES, DAY_H, HOUSE_RESERVE_H, GOODS_FROM_DAY } = FW;
+const { WORK_BENCHES } = await imp('src/data/trades.js');
+const { WORK_BENCH_GOODS } = await imp('src/data/bench-goods.js');
+const { wageListPrice } = await imp('src/data/wage.js');
+const { hourOf, houseRows, tradesFor, goodsNights, SHAPES, DAY_H, HOUSE_RESERVE_H, GOODS_FROM_DAY } = FW;
 
 /* the stages the band reads (the brief: Level 10 to 40, the first two weeks of a four and the first month alone) */
 export const STAGE_FROM = 10, STAGE_TO = 40;
@@ -84,6 +87,20 @@ export function jewelryRows(offers = SHOP_OFFERS) {
   return Object.entries(slots).map(([slot, gold]) => ({ what: 'jewelry ' + slot, step: JOURNEYMAN.level, gold, needs: [] }));
 }
 
+/** The Workstations (trades.js WORK_BENCHES, on sale since 2370): a company's tiers past the first, at the server's price. A tier is sold once its
+    trade stands at the Level it opens recipes from, and takes its goods (bench-goods.js), so it waits for both trades' nights, never a hero's Level. */
+export function benchRows() {
+  const out = [];
+  for (const [trade, name] of Object.entries(WORK_BENCHES.trades)) {
+    WORK_BENCH_GOODS[trade].forEach((goods, k) => {
+      const need = { [trade]: 1 + (k + 1) * WORK_BENCHES.levelSpan };
+      for (const id of Object.keys(goods)) tradesFor(id, need);
+      out.push({ what: 'bench ' + name + ' ' + (k + 2), step: 1, gold: wageListPrice(WORK_BENCHES.hours[k + 1] * 1000, 2 * WORK_BENCHES.levelSpan * (k + 1)), needs: k ? ['bench ' + name + ' ' + (k + 1)] : [], goods: true, need });
+    });
+  }
+  return out;
+}
+
 /** The Shop's dearest row (tools, gear and seeds: the tabs a player opens first). */
 export function shopTop() {
   return Math.max(...SHOP_OFFERS.filter((o) => o.table === 'supply' || o.table === 'equip').map((o) => (o.cost.find((c) => c.id === 'gold') || { amount: 0 }).amount));
@@ -94,11 +111,12 @@ export function shopTop() {
      dummy   buys the house dummy's rungs (a row of the House, gold alone, from Level 10)
      bag     buys each hero's ten bag rungs and the Key Ring
      jewelry buys each hero the Level 15 rings and earrings (jewelryRows)
+     bench   buys the Workstations' tiers (benchRows)
      blocks  the block card's answer: 0 Not now, 1 or 2 a day (from the morning after the card is offered)
      temper  buys Temper rank 1 on every slot the day a hero reaches rankEvery */
 export const POLICIES = Object.freeze({
-  'takes every goal, 1 block a day': { house: true, dummy: true, bag: true, jewelry: true, blocks: 1, temper: true },
-  'takes every goal, 2 blocks a day': { house: true, dummy: true, bag: true, jewelry: true, blocks: 2, temper: true },
+  'takes every goal, 1 block a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, blocks: 1, temper: true },
+  'takes every goal, 2 blocks a day': { house: true, dummy: true, bag: true, jewelry: true, bench: true, blocks: 2, temper: true },
   'the House and the dummy, Not now': { house: true, dummy: true, bag: true, jewelry: true, blocks: 0, temper: true },
   'the House, no dummy, 1 block a day': { house: true, dummy: false, bag: true, jewelry: true, blocks: 1, temper: true },
   'gold alone (runs no town job), 1 block a day': { house: true, goldOnly: true, dummy: true, bag: true, jewelry: true, blocks: 1, temper: true },
@@ -106,9 +124,9 @@ export const POLICIES = Object.freeze({
 });
 
 /** One account of `shape` under `policy` until its heroes pass Level `to`: a row a day. `prices` plants a defect (tests). */
-export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = houseRows(), jewelry = jewelryRows(), offerDays = STANDING.offerDays, blockRow = TIME_BLOCKS.hunt, rankEvery = TEMPER_STEPS.rankEvery } = {}) {
+export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = houseRows(), jewelry = jewelryRows(), benches = benchRows(), offerDays = STANDING.offerDays, blockRow = TIME_BLOCKS.hunt, rankEvery = TEMPER_STEPS.rankEvery } = {}) {
   const heroes = SHAPES[shape].size;
-  const house = rows.filter((r) => (policy.house || /^dummy /.test(r.what)) && (policy.dummy || !/^dummy /.test(r.what)) && (policy.house || policy.dummy) && !(policy.goldOnly && r.goods))
+  const house = [...rows.filter((r) => (policy.house || /^dummy /.test(r.what)) && (policy.dummy || !/^dummy /.test(r.what)) && (policy.house || policy.dummy) && !(policy.goldOnly && r.goods)), ...(policy.bench ? benches : [])]
     .map((r) => ({ ...r, goodsDay: GOODS_FROM_DAY + goodsNights(r.need, heroes === 1) }));
   const hero = [...(policy.bag ? heroRows() : []), ...(policy.jewelry ? jewelry : [])];
   const bought = new Set();
@@ -119,7 +137,7 @@ export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = h
   const out = [];
   for (let day = 1; day <= maxDays && L <= to; day++) {
     const startL = L;
-    const spent = { house: 0, dummy: 0, bag: 0, jewelry: 0, blocks: 0, temper: 0 };
+    const spent = { house: 0, dummy: 0, bag: 0, jewelry: 0, bench: 0, blocks: 0, temper: 0 };
     /* the morning: the plan's block rule buys this day's blocks a hero while the purse keeps the sweep's reserve (from the day after the card) */
     let blocks = 0;
     if (policy.blocks && offeredOn !== null && day > offeredOn) {
@@ -153,7 +171,7 @@ export function runStages(shape, policy, { to = STAGE_TO, maxDays = 60, rows = h
     const heroOpen = (r) => (r.step || 1) <= L && r.needs.every((n) => heroBought.has(n));
     for (;;) {
       const cands = [
-        ...house.filter((r) => !bought.has(r.what) && open(r)).map((r) => ({ r, g: r.gold, k: /^dummy /.test(r.what) ? 'dummy' : 'house' })),
+        ...house.filter((r) => !bought.has(r.what) && open(r)).map((r) => ({ r, g: r.gold, k: /^dummy /.test(r.what) ? 'dummy' : /^bench /.test(r.what) ? 'bench' : 'house' })),
         ...hero.filter((r) => !heroBought.has(r.what) && heroOpen(r)).map((r) => ({ r, g: r.gold * heroes, k: /^jewelry /.test(r.what) ? 'jewelry' : 'bag' })),
       ].sort((a, b) => a.g - b.g);
       const next = cands[0];
@@ -195,7 +213,7 @@ export function stageTable(shape, policy, opts = {}) {
     const sum = (f) => days.reduce((s, r) => s + f(r), 0);
     const last = days[days.length - 1];
     return { lo, hi, days: days.length, gross: sum((r) => r.gross), kit: sum((r) => r.kit), net: sum((r) => r.net),
-      house: sum((r) => r.spent.house), dummy: sum((r) => r.spent.dummy), bag: sum((r) => r.spent.bag), jewelry: sum((r) => r.spent.jewelry), blocks: sum((r) => r.spent.blocks),
+      house: sum((r) => r.spent.house), dummy: sum((r) => r.spent.dummy), bag: sum((r) => r.spent.bag), jewelry: sum((r) => r.spent.jewelry), bench: sum((r) => r.spent.bench), blocks: sum((r) => r.spent.blocks),
       temper: sum((r) => r.spent.temper), purseDays: last ? last.purseDays : 0, purse: last ? last.purse : 0, idle: Math.max(0, ...days.map((r) => r.idleDays)) };
   });
 }
@@ -220,8 +238,8 @@ if (isMain(import.meta.url)) {
   console.log('\nTHE STAGES (net minted, spent by sink, the purse at the stage\'s end in days of net, the most idle day):');
   for (const [name, p] of Object.entries(POLICIES)) {
     for (const shape of ['four', 'melee_dps', 'mage']) {
-      console.log(`  ${(shape + ', ' + name).padEnd(56)} ` + stageTable(shape, p, { to }).map((s) => `L${s.lo}-${s.hi}: ${s.days} d net ${k(s.net)} spent ${k(s.house + s.dummy + s.bag + s.jewelry + s.blocks + s.temper)}`
-        + ` (House ${k(s.house)} dummy ${k(s.dummy)} bag ${k(s.bag)} jewelry ${k(s.jewelry)} blocks ${k(s.blocks)} Temper ${k(s.temper)}) purse ${s.purseDays.toFixed(1)} d idle ${s.idle.toFixed(1)}`).join(' | '));
+      console.log(`  ${(shape + ', ' + name).padEnd(56)} ` + stageTable(shape, p, { to }).map((s) => `L${s.lo}-${s.hi}: ${s.days} d net ${k(s.net)} spent ${k(s.house + s.dummy + s.bag + s.jewelry + s.bench + s.blocks + s.temper)}`
+        + ` (House ${k(s.house)} dummy ${k(s.dummy)} bag ${k(s.bag)} jewelry ${k(s.jewelry)} Workstations ${k(s.bench)} blocks ${k(s.blocks)} Temper ${k(s.temper)}) purse ${s.purseDays.toFixed(1)} d idle ${s.idle.toFixed(1)}`).join(' | '));
     }
   }
   if (argv.includes('--days')) for (const [name, p] of Object.entries(POLICIES)) {
@@ -231,7 +249,7 @@ if (isMain(import.meta.url)) {
       for (const r of runStages(shape, p, { to })) {
         const s = r.spent;
         console.log(`  day ${String(r.day).padStart(2)} L${String(r.fromL).padStart(2)}-${String(r.L).padStart(2)}  gross ${k(r.gross).padStart(6)}  kit ${k(r.kit).padStart(5)}  net ${k(r.net).padStart(6)}`
-          + `  spent ${k(r.spend).padStart(6)} (House ${k(s.house)}, dummy ${k(s.dummy)}, bag ${k(s.bag)}, jewelry ${k(s.jewelry)}, blocks ${r.blocks}=${k(s.blocks)}, Temper ${k(s.temper)})`
+          + `  spent ${k(r.spend).padStart(6)} (House ${k(s.house)}, dummy ${k(s.dummy)}, bag ${k(s.bag)}, jewelry ${k(s.jewelry)}, Workstations ${k(s.bench)}, blocks ${r.blocks}=${k(s.blocks)}, Temper ${k(s.temper)})`
           + `  purse ${k(r.purse).padStart(6)} = ${r.purseDays.toFixed(1)} d  open ${k(r.openLeft)}  idle ${r.idleDays.toFixed(2)} d${r.offered ? '  card' : ''}`);
       }
     }

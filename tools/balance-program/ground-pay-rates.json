@@ -7,6 +7,14 @@
   "xpBand": 0.2,
   "hours": 2,
   "seeds": 4,
+  "lean": 0.15,
+  "purse": [
+   "Human",
+   "Humanoid",
+   "Troll",
+   "Dragon"
+  ],
+  "purseShare": 0.4,
   "parties": [
    [
     "tank",

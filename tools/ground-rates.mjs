@@ -20,10 +20,11 @@ import { isMain } from '../tests/_is-main.mjs';
 import { DANGER_GROUNDS, PAY } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
 import { HUNT_GROUNDS, monstersOn } from '../src/data/hunt-grounds.js';
+import { HUNT_INDEX, OPEN_HUNTS } from '../src/data/hunts.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { wage } from '../src/data/wage.js';
 import { packPrint } from './lib/danger-band.mjs';
-import { RATE_RULE, againstRule, solveRates } from './lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, leansOf, solveRates } from './lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'src', 'data', 'ground-rates.js'), READINGS = join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json');
@@ -32,7 +33,10 @@ export const PLAY_BAND = 0.2;
 
 export const readings = () => JSON.parse(readFileSync(READINGS, 'utf8')).grounds;
 export const printOf = (g) => packPrint(HUNT_GROUNDS[g], MONSTERS, monstersOn, DANGER_GROUNDS[g].monsters, DANGER_GROUNDS[g].formulaStep);
-const solved = (g, reading) => solveRates(reading, DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel), PAY.refKillsHead);
+/** Which way every ground leans, read off who lives there and which grounds are open. */
+export const LEANS = Object.freeze(leansOf(DANGER_GROUNDS, HUNT_INDEX, OPEN_HUNTS.map((h) => h.id), MONSTERS));
+const solved = (g, reading) => solveRates(reading, DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel), PAY.refKillsHead, LEANS[g]);
+const against = (g, reading) => againstRule(reading, DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel), LEANS[g]);
 const round = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
 
 /** What is wrong with the numbers as they stand: each ground's against its kept reading (tests/ground-rates.mjs plants the faults). */
@@ -57,7 +61,8 @@ export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE
     const L = DANGER_GROUNDS[g].refLevel, table = await tableRate(ROOT, L), each = RATE_RULE.parties.map((s) => got[g + ':' + s[0]]);
     const mean = (f) => each.reduce((a, x) => a + f(x), 0) / each.length;
     out[g] = { xp: round(mean((x) => x.xpHeadH) / table, 4), coinH: Math.round(mean((x) => x.coinHeadH)), lootH: Math.round(mean((x) => x.incomeHeadH - x.coinHeadH)),
-      played: { refKillsHead: DANGER_GROUNDS[g].refKillsHead ?? PAY.refKillsHead, coinPm: DANGER_GROUNDS[g].coinPm ?? PAY.coinPm },
+      played: { refKillsHead: DANGER_GROUNDS[g].refKillsHead ?? PAY.refKillsHead, coinPm: DANGER_GROUNDS[g].coinPm ?? PAY.coinPm,
+        ...(DANGER_GROUNDS[g].xpPm ? { xpPm: DANGER_GROUNDS[g].xpPm } : {}) },
       killsHead: Math.round(mean((x) => x.killsH / 4)), deaths: each.reduce((a, x) => a + x.deaths, 0), byParty: Object.fromEntries(RATE_RULE.parties.map((s, i) => [s[0], { xp: round(each[i].xpHeadH / table, 3), goldH: Math.round(each[i].incomeHeadH) }])),
       print: printOf(g) };
   }
@@ -65,7 +70,7 @@ export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE
 }
 
 const dataFile = (rates) => readFileSync(DATA, 'utf8').replace(/(export const GROUND_RATES = Object\.freeze\(\{\n)[\s\S]*?(\n\}\);)/, (_, a, z) => a
-  + Object.entries(rates).map(([g, r]) => `  ${g}: Object.freeze({ refKillsHead: ${r.refKillsHead}, coinPm: ${r.coinPm} }),`).join('\n') + z);
+  + Object.entries(rates).map(([g, r]) => `  ${g}: Object.freeze({ refKillsHead: ${r.refKillsHead}, coinPm: ${r.coinPm}${r.xpPm ? `, xpPm: ${r.xpPm}` : ''} }),`).join('\n') + z);
 function write(kept) {
   const all = Object.keys(DANGER_GROUNDS).filter((g) => kept[g]);
   writeFileSync(READINGS, JSON.stringify({ _why: 'What two parties made on each ground, and the numbers they were paid by while they played (tools/ground-rates.mjs --write). Never edited by hand.', rule: RATE_RULE,
@@ -80,14 +85,14 @@ async function main() {
   const only = arg('grounds') ? arg('grounds').split(',') : Object.keys(DANGER_GROUNDS), workers = arg('workers') ? Number(arg('workers')) : undefined;
   const lost = only.filter((g) => !DANGER_GROUNDS[g]);
   if (lost.length) { console.error('ground-rates: no such ground: ' + lost.join(', ')); process.exit(2); }
-  const line = (g, r) => { const a = againstRule(r, DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel)); return `${g.padEnd(22)} gold ${a.gold.toFixed(2)}  xp ${a.xp.toFixed(2)}  of the rule`; };
+  const line = (g, r) => { const a = against(g, r); return `${g.padEnd(22)} gold ${a.gold.toFixed(2)}  xp ${a.xp.toFixed(2)}  of the rule`; };
   if (has('solve')) { write(readings()); console.log('ground-rates: written from the kept readings'); return; }
   if (has('write')) {
     let kept = {}; try { kept = readings(); } catch { /* the first run has none */ }
     const got = await play(only, { ...(workers ? { workers } : {}) }), moved = [];
     if (arg('json')) writeFileSync(arg('json'), JSON.stringify(got, null, 1) + '\n');
     for (const g of only) {
-      const a = againstRule(got[g], DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel));
+      const a = against(g, got[g]);
       const out = has('all') || !kept[g] || Math.abs(a.gold - 1) > RATE_RULE.goldBand || Math.abs(a.xp - 1) > RATE_RULE.xpBand;
       if (out) { kept[g] = got[g]; moved.push(g); } else if (kept[g].print !== got[g].print) kept[g] = { ...kept[g], print: got[g].print };
       console.log(line(g, got[g]) + (out ? `  -> kills ${solved(g, got[g]).refKillsHead}, coin ${solved(g, got[g]).coinPm} (was ${got[g].played.refKillsHead}, ${got[g].played.coinPm})` : ''));
@@ -103,7 +108,7 @@ async function main() {
     const got = await play(mine, { seeds: 1, hours: 1, ...(workers ? { workers } : {}) });
     if (arg('json')) writeFileSync(arg('json'), JSON.stringify(got, null, 1) + '\n');
     for (const g of mine) {
-      const a = againstRule(got[g], DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel));
+      const a = against(g, got[g]);
       console.log('  ' + line(g, got[g]));
       if (Math.abs(a.gold - 1) > PLAY_BAND) red.push(`${g} pays ${a.gold.toFixed(2)} of the gold every ground pays: node tools/ground-rates.mjs --write`);
     }

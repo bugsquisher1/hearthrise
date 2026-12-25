@@ -29,7 +29,7 @@
 //             the pick is never the earlier ground, and the later one's Level XP at the hold is never under it by more than a row's own reading (ROW_OFF)
 //   GA-SOLO   A LONE HERO OR A PAIR DOES NOT FARM A GROUND (Security S-126 C-1, lane/levels-19-31 2026-12-17: at Level 24 on Bellstone Cut a lone
 //             hammer was told 1776 permille net of the wage, a four 701 a head): on SOLO_HELD, at every Level of its band, on both bars, from the hold, each
-//             lone role and the pair is told at most SOLO_MAX_PM net and at most SOLO_X_PM of the four's head at the same Level and bar. Only the Cut is
+//             lone role and the pair is told at most SOLO_MAX_PM net (a ground that leans to gold pays everyone its lean more, 2026-12-24, S-363) and at most SOLO_X_PM of the four's head at the same Level and bar. Only the Cut is
 //             held to it at first; since S-125 (lane/small-company-pay 2026-12-18: a small company's kill pays its share of the four's pull) the Icehouse
 //             (1.7x to 2.0x before, 1.13x now) and the grounds over it whose pulls were trimmed are too (the Sewer and the Cellar read up to 1.6x: the first Levels)
 //   GA-ONE    one table, one reader: nothing under src/ but src/core/gold-estimate.js reads ground-pay.js (the client is sent its own numbers), and every screen
@@ -128,9 +128,10 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
         const e = at(g, L);
         if (!e || !first) { red.push(`GA-OUT ${shape} at ${L} in ${g} is told nothing`); continue; }
         told.out++;
-        if (e.xp >= 1000) red.push(`GA-OUT ${shape} at ${L}, ${L - top} Levels past ${g}, is told ${e.xp} of the hours table`);
+        /* a ground that leans to Level XP (ground-rates.js xpPm) fades like any other, from its own share */
+        if (e.xp >= (DANGER_GROUNDS[g].xpPm ?? 1000)) red.push(`GA-OUT ${shape} at ${L}, ${L - top} Levels past ${g}, is told ${e.xp} of the hours table`);
         /* (Muster Barrows holds a company on the given bar under its floor at its own Levels, paid the floor, and it climbs to 0.6 of the table past them) */
-        else if (e.xp > Math.max(600, first.xp) + 45) red.push(`GA-OUT ${shape} at ${L} in ${g} is told ${e.xp}, at its band's top ${first.xp}`);
+        else if (e.xp > Math.max(600 * (DANGER_GROUNDS[g].xpPm ?? 1000) / 1000, first.xp) + 45) red.push(`GA-OUT ${shape} at ${L} in ${g} is told ${e.xp}, at its band's top ${first.xp}`);
       }
     }
     for (let L = 5; L <= 110; L += 3) {
@@ -179,14 +180,14 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
   /* GA-SOLO: every lone role and the pair against the four, at its hold, on both bars, Level by Level through the band */
   let lone = 0;
   for (const g of SOLO_HELD) {
-    const [lo, hi] = HUNT_INDEX[g].band;
+    const [lo, hi] = HUNT_INDEX[g].band, xpPm = DANGER_GROUNDS[g].xpPm ?? 1000, most = SOLO_MAX_PM * (xpPm < 1000 ? 2 - xpPm / 1000 : 1);
     for (let L = lo; L <= hi; L++) for (const own of [false, true]) {
       const four = pay(g, { level: L, size: 4, role: null, own: own ? 4 : 0, open: 4000 });
       for (const [shape, size] of [['pair', 2], ['melee_dps', 1], ['ranger', 1], ['mage', 1], ['healer', 1], ['tank', 1]]) {
         const e = pay(g, { level: L, size, role: size > 1 ? null : shape, own: own ? size : 0, open: 4000 }), bar = own ? 'own' : 'given';
         if (!e || !four) { red.push(`GA-SOLO ${shape} at ${L} in ${g} (${bar} bar) is told nothing`); continue; }
         lone++;
-        if (e.net > SOLO_MAX_PM) red.push(`GA-SOLO ${shape} at ${L} in ${g} (${bar} bar) is told ${e.net} net, over ${SOLO_MAX_PM}`);
+        if (e.net > most) red.push(`GA-SOLO ${shape} at ${L} in ${g} (${bar} bar) is told ${e.net} net, over ${most}`);
         else if (e.net * 1000 > SOLO_X_PM * four.net) red.push(`GA-SOLO ${shape} at ${L} in ${g} (${bar} bar) is told ${e.net} net, a four ${four.net} a head`);
       }
     }

@@ -602,7 +602,8 @@ const CASES = {
       if (kills < PAY.refKillsHead) return id + ' splits the table over ' + kills + ' kills a head, under the scale\'s ' + PAY.refKillsHead;
       const toNext = M.xp.charXpForLevel(L + 1) - M.xp.charXpForLevel(L);
       const rate = M.danger.levelShareXp(L, row.refStep, { id }) * kills * M.danger.hoursForLevel(L) / toNext;
-      if (Math.abs(rate - 1) > 1e-9) return id + ' at its reference pays ' + rate + 'x the table at its own kill rate';
+      /* a leaning ground's Level XP (tools/lib/ground-rates.mjs lean) is its row's xpPm of the table */
+      if (Math.abs(rate - (row.xpPm ?? 1000) / 1000) > 1e-9) return id + ' at its reference pays ' + rate + 'x the table at its own kill rate';
     }
     /* lane/econ-levers + lane/ledger-l10 (19 L10, V13): an HOUR a step deeper pays the wage's one coin ratio more coin. A pull's coin over
        the pull's whole health (what clearing it takes) is the coin an hour of clearing pays; a step deeper that is (1 + payStepCoin), so
@@ -733,19 +734,21 @@ const CASES = {
         for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 5, row.topStep + 60]) {
           if (s < 0) continue;
           const gap = Math.min(cap + Math.max(0, Math.min(s - row.topStep, M.dangerData.DEEP.stepsPerDepth * (M.dangerData.DEPTH_LIMIT.max - M.dangerData.DEPTHS))), s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
-          const xp = D.levelShareXp(L, s, gid) / share(L);
+          const xp = D.levelShareXp(L, s, gid) / share(L) / ((row.xpPm ?? 1000) / 1000);
           if (Math.abs(xp / xpOf(gap) - 1) > 1e-9) return what + ' pays x' + xp + ' of its Level share, the gap ' + gap + ' says ' + xpOf(gap);
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
           if (Math.abs(coin / coinOf(gap) - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + coinOf(gap);
           if (Math.abs(D.coinLevelRatio(gid, s, L) - coin / plain) > 1e-12) return what + ': a hero\'s coin is x' + D.coinLevelRatio(gid, s, L) + ' of its share';
           if (L <= row.entryLevel - PAY.entryFadeLevels && D.coinLevelRatio(gid, s, L) !== 1) return what + ', far under the entry, moves a kill\'s coin';
-          /* NO KILL PASSES A SERVER BOUND: hr_danger_level_xp_max (the gap ceiling over PAY.refKillsHead) and hr_danger_grounds.coin_pm_max */
-          if (D.levelShareXp(L, s, gid) > D.mostKillXp(L) * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
+          /* NO KILL PASSES A SERVER BOUND: hr_danger_level_xp_max (the gap ceiling over PAY.refKillsHead) x the ground's kill_xp_pm (tools/gen-danger.mjs: a
+             ground that leans to Level XP carries its lean there), and hr_danger_grounds.coin_pm_max */
+          const over = Math.max(1000, Math.ceil(((row.xpPm ?? 1000) * PAY.refKillsHead) / (row.refKillsHead ?? PAY.refKillsHead))) / 1000;
+          if (D.levelShareXp(L, s, gid) > D.mostKillXp(L) * over * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
         }
       }
       /* F-1: past its band's top every Level is paid less at Depth 20, to the floors, and two tiers past it under the table whoever is pinned there (played, a
          company is under it one tier past: tests/ground-advice.mjs GA-OUT) */
-      const top = M.hunts.HUNT_INDEX[id].band[1], two = top + 2 * GEAR_STEPS.tierSteps, at = (L) => D.levelShareXp(L, row.topStep, gid) / share(L);
+      const top = M.hunts.HUNT_INDEX[id].band[1], two = top + 2 * GEAR_STEPS.tierSteps, at = (L) => D.levelShareXp(L, row.topStep, gid) / share(L) / ((row.xpPm ?? 1000) / 1000);
       if (!(at(two) < 1)) return id + ' at Depth 20 pays a Level ' + two + ' x' + at(two) + ' of the table, two tiers past its band';
       for (let L = top; L < top + 60; L++) {
         if (!(at(L + 1) < at(L) || Math.abs(at(L) - PAY.floor) < 1e-9)) return id + ' at Depth 20 pays a Level ' + (L + 1) + ' no less than a Level ' + L; /* 1e-9 as the arms above: at() divides the floor back out of the Level share (owner's yes, 2026-12-14) */
@@ -1364,7 +1367,8 @@ const MUTANTS = [
   { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay', 'levelSteps: 1, entryFadeLevels: 10, partyPay']] },
   { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1 });']] },
   { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
-  { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step);', '  return levelShareAt(level, refKillsOf(ground));']] },
+  { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground);', '  return levelShareAt(level, refKillsOf(ground)) * xpLeanOf(ground);']] },
+  { name: 'a leaning ground teaches what an even one does', case: 'pay', edits: [['src/core/hunt/danger.js', ' * deepRate(ground, step) * xpLeanOf(ground);', ' * deepRate(ground, step);']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */
   { name: 'a ground\'s own coin level is never read', case: 'coinlevel', edits: [['src/core/hunt/danger.js', 'if (lvl !== PAY.coinPm) dial', 'if (lvl === PAY.coinPm) dial']] },

@@ -345,14 +345,22 @@ const coinLevelOf = (ground) => {
   return row && Number.isInteger(row.coinPm) ? row.coinPm : PAY.coinPm;
 };
 
+/* A LEANING GROUND'S LEVEL XP (src/data/ground-rates.js xpPm, from tools/lib/ground-rates.mjs `lean`): over 1000 where a kill teaches more and pays
+   less coin, under it the reverse, 1 on every other ground. It stands beside the kill rate and not in it, so no drop chance reads it. The server's
+   ceiling a kill carries it (hr_danger_grounds.kill_xp_pm). */
+export const xpLeanOf = (ground) => {
+  const row = groundRow(ground);
+  return row && Number.isInteger(row.xpPm) ? row.xpPm / 1000 : 1;
+};
+
 /**
  * ONE HERO'S LEVEL XP FOR ONE KILL, ALONE (xp-share.js divides it by the heroes at the kill): the share of its own Level the hours
  * table gives one kill at the reference rate, times the depth ratio. 04 section 5: "a kill pays a share of the killer's own Level".
  */
 export function levelShareXp(level, step, ground) {
-  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step);
+  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground);
 }
-/** THE MOST ONE KILL PAYS a hero of `level` alone, on any ground at any step: the share at the scale's kill rate and the gap's ceiling, and every
+/** THE MOST ONE KILL PAYS a hero of `level` alone at any step, on a ground that leans to no side: the share at the scale's kill rate and the gap's ceiling, and every
     deep row whole past it. The server's ceiling a kill (tools/gen-danger.mjs hr_danger_level_xp_max) is this number. */
 export const mostKillXp = (level) => levelShareAt(level, PAY.refKillsHead) * powStep(1 + PAY.payStepXp, PAY.gapMax) * DEEP_MOST;
 const DEEP_MOST = DEEP.rows.reduce((r, row, i) => r * powSquare(1 + row.payStepXp, (row.to - (i ? DEEP.rows[i - 1].to : DEPTHS)) * DEEP.stepsPerDepth), 1);

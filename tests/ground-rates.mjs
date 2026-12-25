@@ -10,6 +10,8 @@
 //   GR-3  a ground whose monsters changed since it was measured is refused until it is played again
 //   GR-4  the rule itself: what it solves pays the rule when the same hunt is paid by it, no kill rate goes under the server's one ceiling a kill, a
 //         kill rate stands while its Level XP is in band, and the start ground pays the most a kill may, its gold with its Level XP
+//   GR-6  a ground leans to gold or to Level XP by who lives there and only beside an open ground of the other kind it shares Levels with; both move by the one
+//         dial, its kill rate stands, and played on a lean it is solved back to the same numbers
 //   GR-5  (--play) each ground is played for an hour by each party and pays within 20% of the rule's gold: a change to combat, gear or monsters that
 //         moved a ground's pay is refused here, and one command sets it right
 //   node tests/ground-rates.mjs             GR-1 to GR-4
@@ -31,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { DANGER_GROUNDS, PAY } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
 import { problems, readings } from '../tools/ground-rates.mjs';
-import { RATE_RULE, againstRule, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, leansOf, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = readFileSync(join(ROOT, 'src', 'data', 'danger.js'), 'utf8');
@@ -65,7 +67,27 @@ function ruleHolds(solve = solveRates) {
   return out;
 }
 
-const judge = ({ src = SRC, solve, ...w } = {}) => [...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve)];
+/* GR-6: four grounds of the test's own */
+function leanHolds(leans = leansOf, solve = solveRates) {
+  const out = [], M = { thief: { family: 'Human' }, wolf: { family: 'Mammal' }, ghoul: { family: 'Undead' } }, pack = (band, thief, wolf) => ({ band, spawns: [{ monster: 'thief', w: thief }, { monster: 'wolf', w: wolf }] });
+  const hunts = { camp: pack([20, 30], 9, 1), wood: pack([25, 35], 1, 9), far: pack([35, 45], 0, 10), shut: pack([36, 44], 10, 0), first: pack([1, 26], 0, 10) };
+  const rows = Object.fromEntries(Object.keys(hunts).map((g) => [g, { refLevel: 25, ...(g === 'first' ? { openStep: 0 } : {}) }])), want = { camp: 1, wood: -1, far: 0, shut: 0, first: 0 };
+  const got = leans(rows, hunts, ['camp', 'wood', 'far', 'first'], M);
+  for (const g of Object.keys(want)) if (got[g] !== want[g]) out.push('GR-6 ' + g + ' leans ' + got[g] + ', not ' + want[g]);
+  const opened = leans(rows, hunts, Object.keys(hunts), M);
+  if (opened.far !== -1 || opened.shut !== 1) out.push('GR-6 a ground that opens beside one of the other kind gives neither a lean');
+  const W = 20000, row = { refLevel: 40 }, r = { xp: RATE_RULE.xp, coinH: 24000, lootH: 1500, played: { refKillsHead: 130, coinPm: 4000 } }, even = solve(r, row, W, PAY.refKillsHead, 0);
+  for (const side of [1, -1]) {
+    const s = solve(r, row, W, PAY.refKillsHead, side), x = 1 - RATE_RULE.lean * side, hour = (r.coinH * s.coinPm) / 4000 + r.lootH;
+    if (s.refKillsHead !== even.refKillsHead) out.push('GR-6 a lean moved the kill rate, and every drop chance with it');
+    if (Math.abs((s.xpPm ?? 1000) / 1000 - x) > 1e-9 || Math.abs(hour / (W * RATE_RULE.gold) - (2 - x)) > 0.005) out.push('GR-6 a lean of ' + side + ' pays ' + (hour / (W * RATE_RULE.gold)).toFixed(3) + ' gold and ' + (s.xpPm ?? 1000) + ' Level XP');
+    const again = solve({ ...r, xp: (r.xp * (s.xpPm ?? 1000)) / 1000, coinH: (r.coinH * s.coinPm) / 4000, played: s }, row, W, PAY.refKillsHead, side);
+    if (again.refKillsHead !== s.refKillsHead || again.xpPm !== s.xpPm || Math.abs(again.coinPm - s.coinPm) > 10) out.push('GR-6 a leaning ground played again is solved to other numbers: ' + JSON.stringify([s, again]));
+  }
+  return out;
+}
+
+const judge = ({ src = SRC, solve, leans, leanSolve, ...w } = {}) => [...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve), ...leanHolds(leans, leanSolve)];
 
 const argv = process.argv.slice(2);
 if (argv.includes('--play')) {
@@ -92,7 +114,13 @@ if (argv.includes('--mutate')) {
     ['a ground\'s monsters changed since it was played', { kept: { ...kept, [one]: { ...kept[one], print: '0' } } }, 'GR-2'],
     ['the loot left out of the hour', { solve: (r, w, g, f) => solveRates({ ...r, lootH: 0 }, w, g, f) }, 'GR-4'],
     ['a kill rate under the server\'s ceiling', { solve: (r, w, g) => solveRates(r, w, g, 10) }, 'GR-4'],
-    ['a kill rate that moves inside its band', { solve: (r, w, g, f) => solveRates(r, w, g, f, { ...RATE_RULE, xpBand: 0 }) }, 'GR-4'],
+    ['a kill rate that moves inside its band', { solve: (r, w, g, f) => solveRates(r, w, g, f, 0, { ...RATE_RULE, xpBand: 0 }) }, 'GR-4'],
+    ['a lean typed on a row', { src: SRC.replace(row, row + 'xpPm: 1150, ') }, 'GR-1'],
+    ['a ground that leans with no other kind in reach', { leans: (rows, h, o, m) => Object.fromEntries(Object.entries(leansOf(rows, h, o, m)).map(([g, x]) => [g, x || (g === 'far' ? -1 : 0)])) }, 'GR-6'],
+    ['a closed ground that counts', { leans: (rows, h, o, m) => leansOf(rows, h, Object.keys(h), m) }, 'GR-6'],
+    ['nobody carries money', { leans: (rows, h, o, m) => leansOf(rows, h, o, m, { ...RATE_RULE, purse: [] }) }, 'GR-6'],
+    ['a lean that moves gold alone', { leanSolve: (r, w, g, f, l) => { const { xpPm: _, ...s } = solveRates(r, w, g, f, l); return s; } }, 'GR-6'],
+    ['a lean read into the kill rate', { leanSolve: (r, w, g, f, l) => { const s = solveRates(r, w, g, f, l); return { ...s, refKillsHead: s.refKillsHead - 10 * l }; } }, 'GR-6'],
   ];
   let missed = 0;
   for (const [name, w, id] of planted) { const hit = judge(w).some((x) => x.startsWith(id)); if (!hit) missed++; console.log((hit ? '  ok   ' : '  MISS ') + id + ' ' + name); }

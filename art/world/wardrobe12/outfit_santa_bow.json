@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "97da44ed-5da5-4c0b-a2a9-376fa869f502",
   "n_directions": 8,
   "name": "Santa, bow",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",

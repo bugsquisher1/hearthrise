@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "f9b9be5a-1b87-4c13-af39-6978a66f2591",
   "n_directions": 8,
   "name": "Krampus, grimoire",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",
@@ -118,7 +119,7 @@
     "e": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
     "n": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
     "w": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
-    "se": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
+    "se": "walk-grimoire-52/1 walk-grimoire-52/2 walk-grimoire-52/4 walk-grimoire-52/5 walk-grimoire-52/7 walk-grimoire-52/8",
     "sw": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
     "ne": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
     "nw": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8"

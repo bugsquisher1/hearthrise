@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "cca72169-b757-4731-91fa-3cf16d962ed9",
   "n_directions": 8,
   "name": "Krampus, staff",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",

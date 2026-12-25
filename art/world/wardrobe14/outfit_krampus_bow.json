@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "932ace08-47ac-4ecb-888a-8c57748a0840",
   "n_directions": 8,
   "name": "Krampus, bow",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",

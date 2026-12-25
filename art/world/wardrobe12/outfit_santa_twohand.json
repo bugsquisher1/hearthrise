@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "9a46c1bc-e07e-4c7f-b765-5f363563d472",
   "n_directions": 8,
   "name": "Santa, twohand",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",

@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "d6065a04-0729-4458-9bfc-eaa539afb51b",
   "n_directions": 8,
   "name": "Krampus, javelin",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",
@@ -134,26 +135,26 @@
     "nw": "still lean2 lean3 lean2 lean1"
    },
    "attack": {
-    "s": "attack/2 attack/4 attack/6 attack/8 attack/8 attack/0",
+    "s": "attack-javelin-52/1 attack-javelin-52/2 attack-javelin-52/3 attack-javelin-52/7 attack-javelin-52/8 attack-javelin-52/0",
     "e": "attack/2 attack/4 attack/6 attack/7 attack/8 attack/0",
     "n": "attack/2 attack/3 attack/4 attack/7 attack/7 attack/0",
-    "w": "attack/2 attack/4 attack/6 attack/8 attack/8 attack/0",
+    "w": "attack-javelin-52/1 attack-javelin-52/6 attack-javelin-52/7 attack-javelin-52/8 attack-javelin-52/6 attack-javelin-52/0",
     "se": "attack/2 attack/4 attack/5 attack/7 attack/8 attack/0",
     "sw": "attack/2 attack/3 attack/5 attack/8 attack/8 attack/0",
     "ne": "attack/2 attack/3 attack/4 attack/8 attack/8 attack/0",
-    "nw": "attack/2 attack/4 attack/6 attack/8 attack/8 attack/0"
+    "nw": "attack-javelin-52/3 attack-javelin-52/4 attack-javelin-52/5 attack-javelin-52/8 attack-javelin-52/8 attack-javelin-52/0"
    },
    "death": {
     "s": "death/0 death/2 death/3 death/4 death/6 death/8",
-    "e": "death/0 death/2 death/3 death/4 death/6 death/8",
+    "e": "death/0 @s/death/2 @s/death/3 @s/death/4 @s/death/6 @s/death/8",
     "n": "death/0 death/2 death/3 death/4 death/6 death/8",
-    "w": "~e/death/0 ~e/death/2 ~e/death/3 ~e/death/4 ~e/death/6 ~e/death/8"
+    "w": "~e/death/0 ~s/death/2 ~s/death/3 ~s/death/4 ~s/death/6 ~s/death/8"
    },
    "corpse": {
     "s": "death/8",
-    "e": "death/8",
+    "e": "@s/death/8",
     "n": "death/8",
-    "w": "~e/death/8"
+    "w": "~s/death/8"
    }
   }
  },

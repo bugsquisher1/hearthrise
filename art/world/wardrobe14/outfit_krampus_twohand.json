@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "f033eb50-a4d4-407b-bf91-eb5fef87517b",
   "n_directions": 8,
   "name": "Krampus, twohand",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",
@@ -115,7 +116,7 @@
    },
    "walk": {
     "s": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
-    "e": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
+    "e": "walk-twohand-52/1 walk-twohand-52/2 walk-twohand-52/4 walk-twohand-52/5 walk-twohand-52/7 walk-twohand-52/8",
     "n": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
     "w": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
     "se": "walk/1 walk/2 walk/4 walk/5 walk/7 walk/8",
@@ -145,15 +146,15 @@
    },
    "death": {
     "s": "death/0 death/0 death/3 death/4 death/6 death/8",
-    "e": "death/0 death/2 death/3 death/4 death/6 death/8",
+    "e": "death-twohand-52/0 death-twohand-52/2 death-twohand-52/3 death-twohand-52/4 death-twohand-52/6 death-twohand-52/8",
     "n": "death/0 death/2 death/3 death/4 death/6 death/8",
-    "w": "~e/death/0 ~e/death/2 ~e/death/3 ~e/death/4 ~e/death/6 ~e/death/8"
+    "w": "~e/death-twohand-52/0 ~e/death-twohand-52/2 ~e/death-twohand-52/3 ~e/death-twohand-52/4 ~e/death-twohand-52/6 ~e/death-twohand-52/8"
    },
    "corpse": {
     "s": "death/8",
-    "e": "death/8",
+    "e": "death-twohand-52/8",
     "n": "death/8",
-    "w": "~e/death/8"
+    "w": "~e/death-twohand-52/8"
    }
   }
  },

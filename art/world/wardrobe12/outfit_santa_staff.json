@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "d9b3ead5-1818-4699-930d-64d87a44f347",
   "n_directions": 8,
   "name": "Santa, staff",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",

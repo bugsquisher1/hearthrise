@@ -86,6 +86,11 @@ const without = (im, rows) => (rows.length ? place(im, (x, y) => (rows.includes(
 /* a pole's tip under the boots is not the hero's foot: a lowest row that thin goes, so the boots stand on the ground line */
 const footed = (im) => { for (;;) { const y = foot(im); let n = 0; for (let x = 0; x < F; x++) n += im.data[(y * F + x) * 4 + 3] ? 1 : 0; if (n >= 5) return im; im.data.fill(0, y * F * 4, (y + 1) * F * 4); } };
 
+/* the PixelLab object a version's eight sides came from (jobs.jsonl), the chosen roll */
+const ROLL = { 'santa-sword': 43, 'snowman-grimoire': 42 };
+const JOBS = readFileSync(join(ROOT, SRC, 'jobs.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const turnObject = (who, v) => { const key = `${who}/rot-${v}-${ROLL[who + '-' + v] || 41}`, j = JOBS.find((x) => x.key === key && x.object); if (!j) throw new Error('no turn object for ' + key); return j.object; };
+
 const cache = new Map();
 /* one frame: 'attack/3' (this version's own clip), '@se/attack/3' another facing's, '~e/attack/3' another facing's flipped, 'still' the standing picture */
 function frame(who, v, f, ref) {
@@ -154,7 +159,7 @@ export function laySheet(who, v) {
   const W = Math.max(...rows.map((r) => r.length)), sheet = createImage(W * F, rows.length * F);
   rows.forEach((r, j) => r.forEach(([im, dy], i) => { for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) { const s = (y * F + x) * 4, Y = y + dy; if (im.data[s + 3] && Y >= 0 && Y < F) sheet.data.set(im.data.subarray(s, s + 4), ((j * F + Y) * W * F + i * F + x) * 4); } }));
   const side = { id, class: 'character', style: 's1', material: 'native', source: id + '.png', anchor_px: [32, 58], footprint: [1, 1], anims,
-    pixellab: { tool: 'create_object_pro_flash, animate_with_text_v3', n_directions: 8, name: `${LABEL[who]}, ${v}`, source: SRC + ' (usage.jsonl has the spend, the plans the prompts)', picked },
+    pixellab: { tool: 'create_object_pro_flash, animate_with_text_v3', object: turnObject(who, v), n_directions: 8, name: `${LABEL[who]}, ${v}`, source: SRC + ' (usage.jsonl has the spend, the plans the prompts)', picked },
     notes: 'Laid by tools/world-art/import-christmas-heroes.mjs.' };
   holdLegs(sheet, side);
   return { id, set: setOf(who, v), sheet, side };

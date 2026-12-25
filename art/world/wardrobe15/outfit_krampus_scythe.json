@@ -131,6 +131,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "b88dbad8-747c-4c9c-9c33-42ff90518ec4",
   "n_directions": 8,
   "name": "Krampus, scythe",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",
@@ -167,11 +168,11 @@
    },
    "attack": {
     "s": "attack/1 attack/2 attack/2 attack/6 attack/7 attack/8",
-    "e": "attack/0 attack/2 attack/3 attack/6 attack/7 attack/8",
+    "e": "attack-scythe-52/1 attack-scythe-52/2 attack-scythe-52/2 attack-scythe-52/5 attack-scythe-52/6 attack-scythe-52/8",
     "n": "attack/1 attack/2 attack/7 attack/6 attack/7 attack/8",
-    "w": "~e/attack/0 ~e/attack/2 ~e/attack/3 ~e/attack/6 ~e/attack/7 ~e/attack/8",
+    "w": "~e/attack-scythe-52/1 ~e/attack-scythe-52/2 ~e/attack-scythe-52/2 ~e/attack-scythe-52/5 ~e/attack-scythe-52/6 ~e/attack-scythe-52/8",
     "se": "attack/1 attack/2 attack/2 attack/6 attack/7 attack/8",
-    "sw": "attack/1 attack/2 attack/2 attack/7 attack/7 attack/8",
+    "sw": "still ~se/attack/2 ~se/attack/2 ~se/attack/6 ~se/attack/7 still",
     "ne": "attack/1 attack/2 attack/2 attack/7 attack/7 attack/8",
     "nw": "attack/1 attack/2 attack/2 attack/7 attack/6 attack/0"
    },
@@ -189,23 +190,23 @@
    },
    "reap": {
     "s": "attack/1 attack/2 attack/2 haul/4 haul/5 haul/6",
-    "e": "attack/0 attack/2 attack/3 haul/5 haul/6 haul/7",
-    "n": "attack/1 attack/2 attack/7 haul/3 haul/5 haul/7",
-    "w": "~e/attack/0 ~e/attack/2 ~e/attack/3 ~e/haul/5 ~e/haul/6 ~e/haul/7",
+    "e": "attack-scythe-52/1 attack-scythe-52/2 attack-scythe-52/2 haul/5 haul/6 haul/7",
+    "n": "attack/1 attack/2 attack/7 haul-scythe-52/4 haul-scythe-52/5 haul-scythe-52/6",
+    "w": "~e/attack-scythe-52/1 ~e/attack-scythe-52/2 ~e/attack-scythe-52/2 ~e/haul/5 ~e/haul/6 ~e/haul/7",
     "se": "attack/1 attack/2 attack/2 haul/6 haul/7 haul/8",
-    "sw": "attack/1 attack/2 attack/2 haul/5 haul/6 haul/7",
+    "sw": "still ~se/attack/2 ~se/attack/2 haul/5 haul/6 haul/7",
     "ne": "attack/1 attack/2 attack/2 haul/5 haul/6 haul/7",
     "nw": "attack/1 attack/2 attack/2 haul/4 haul/5 haul/6"
    },
    "circle": {
-    "s": "@s/attack/6 @sw/attack/7 ~e/attack/6 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack/6 @se/attack/6",
-    "e": "@e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/7 ~e/attack/6 @nw/attack/7 @n/attack/6 @ne/attack/7",
-    "n": "@n/attack/6 @ne/attack/7 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/7 ~e/attack/6 @nw/attack/7",
-    "w": "~e/attack/6 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/7",
-    "se": "@se/attack/6 @s/attack/6 @sw/attack/7 ~e/attack/6 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack/6",
-    "sw": "@sw/attack/7 ~e/attack/6 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack/6 @se/attack/6 @s/attack/6",
-    "ne": "@ne/attack/7 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/7 ~e/attack/6 @nw/attack/7 @n/attack/6",
-    "nw": "@nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/7 ~e/attack/6"
+    "s": "@s/attack/6 ~se/attack/6 ~e/attack-scythe-52/5 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack-scythe-52/5 @se/attack/6",
+    "e": "@e/attack-scythe-52/5 @se/attack/6 @s/attack/6 ~se/attack/6 ~e/attack-scythe-52/5 @nw/attack/7 @n/attack/6 @ne/attack/7",
+    "n": "@n/attack/6 @ne/attack/7 @e/attack-scythe-52/5 @se/attack/6 @s/attack/6 ~se/attack/6 ~e/attack-scythe-52/5 @nw/attack/7",
+    "w": "~e/attack-scythe-52/5 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack-scythe-52/5 @se/attack/6 @s/attack/6 ~se/attack/6",
+    "se": "@se/attack/6 @s/attack/6 ~se/attack/6 ~e/attack-scythe-52/5 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack-scythe-52/5",
+    "sw": "~se/attack/6 ~e/attack-scythe-52/5 @nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack-scythe-52/5 @se/attack/6 @s/attack/6",
+    "ne": "@ne/attack/7 @e/attack-scythe-52/5 @se/attack/6 @s/attack/6 ~se/attack/6 ~e/attack-scythe-52/5 @nw/attack/7 @n/attack/6",
+    "nw": "@nw/attack/7 @n/attack/6 @ne/attack/7 @e/attack-scythe-52/5 @se/attack/6 @s/attack/6 ~se/attack/6 ~e/attack-scythe-52/5"
    }
   }
  },

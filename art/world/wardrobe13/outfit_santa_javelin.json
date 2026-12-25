@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "c922ad36-01c4-4754-ac28-d625fe3a13fa",
   "n_directions": 8,
   "name": "Santa, javelin",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",
@@ -140,7 +141,7 @@
     "w": "attack/2 attack/4 attack/5 attack/8 attack/8 attack/0",
     "se": "attack/2 attack/4 attack/5 attack/7 attack/8 attack/0",
     "sw": "attack/2 attack/3 attack/4 attack/8 attack/8 attack/0",
-    "ne": "attack/2 attack/4 attack/6 attack/8 attack/8 attack/0",
+    "ne": "attack-javelin-52/2 attack-javelin-52/3 attack-javelin-52/5 attack-javelin-52/6 attack-javelin-52/8 attack-javelin-52/0",
     "nw": "attack/2 attack/4 attack/5 attack/8 attack/8 attack/0"
    },
    "death": {

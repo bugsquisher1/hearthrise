@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "f9414647-864f-411f-9b39-3dec9b807aaf",
   "n_directions": 8,
   "name": "Santa, grimoire",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",

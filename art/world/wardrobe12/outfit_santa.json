@@ -99,6 +99,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "ca48cd4c-9c41-46bd-8dda-bc5c629f64c2",
   "n_directions": 8,
   "name": "Santa, sword",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",
@@ -141,7 +142,7 @@
     "se": "attack/1 attack/2 attack/2 attack/4 attack/6 attack/8",
     "sw": "attack/1 attack/3 attack/4 attack/6 attack/7 attack/0",
     "ne": "attack/1 attack/2 attack/3 attack/5 attack/6 attack/8",
-    "nw": "attack/0 attack/2 attack/3 attack/5 attack/7 attack/8"
+    "nw": "attack-sword-52/1 attack-sword-52/2 attack-sword-52/3 attack-sword-52/4 attack-sword-52/6 attack-sword-52/0"
    },
    "death": {
     "s": "death/0 death/2 death/3 death/4 death/6 death/8",

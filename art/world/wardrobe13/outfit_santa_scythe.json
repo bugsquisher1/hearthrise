@@ -131,6 +131,7 @@
  ],
  "pixellab": {
   "tool": "create_object_pro_flash, animate_with_text_v3",
+  "object": "7102f070-657a-49f3-9954-ccf06967906b",
   "n_directions": 8,
   "name": "Santa, scythe",
   "source": "art/world-src/gen-2026-12-25-christmas (usage.jsonl has the spend, the plans the prompts)",
@@ -190,7 +191,7 @@
    "reap": {
     "s": "attack/1 attack/2 attack/3 haul/5 haul/6 haul/7",
     "e": "attack/1 attack/2 attack/2 haul/5 haul/6 haul/7",
-    "n": "attack/1 attack/2 attack/2 haul/3 haul/5 haul/7",
+    "n": "attack/1 attack/2 attack/2 haul-scythe-52/3 haul-scythe-52/5 haul-scythe-52/7",
     "w": "~e/attack/1 ~e/attack/2 ~e/attack/2 ~e/haul/5 ~e/haul/6 ~e/haul/7",
     "se": "attack/1 attack/2 attack/2 haul/5 haul/6 haul/8",
     "sw": "attack/1 attack/2 attack/3 haul/5 haul/6 haul/7",

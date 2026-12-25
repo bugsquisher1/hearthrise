@@ -504,7 +504,7 @@
     "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
    }
   },
-  "orchard_boar": {
+  "orchard_boar": {"turned": {"attack":{"south":"lowers its head and sinks back in a clear windup, then charges forward once with its two tusks first, mouth closed, then steps back into its stance. The boar keeps its own brown colors and the air around it stays empty.","north-east":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are.","north":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are.","north-west":"sinks back on its hind legs in a clear windup, then its whole body charges forward away from the viewer once, back legs kicking off the ground, then it steps back into its stance. Its head stays hidden behind its brown back, its tusks keep their size and the apple branches stay as they are."},"walk":{"north":"walks steadily on the spot in a clean looping stride, legs stepping one after the other. Its brown back and the red apples on their branches stay the same the whole time and the air around it stays empty."}}, 
    "still": "thicket/farm/c10.png",
    "dir": "south-west",
    "seed": 210,

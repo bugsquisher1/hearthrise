@@ -442,11 +442,12 @@ async function partySettingsRule({ fails, open, shot }) {
       const cut = await p.$eval('.hp-party > .hh-panel-head', (e) => [...e.children].filter((x) => x.offsetWidth).some((x, i, l) => i && x.getBoundingClientRect().left < l[i - 1].getBoundingClientRect().right - 1) || e.scrollWidth > e.clientWidth);
       if (cut) fails.push('IT-26 the head of the cards does not hold its presses' + as);
       await p.click('.hp-set-go');
-      const b = await boxes(p, { panel: '.hp-manage', cards: '.hp-members', rule: '.hp-manage .hp-rule', out: '.hp-out', leave: '.hp-out [data-hs-act="leave"]', disband: '.hp-out [data-hs-act="disband"]', supplies: '.hp-manage > .hp-foot', plate: '.ht-bar' });
+      const b = await boxes(p, { panel: '.hp-manage', cards: '.hp-members', rule: '.hp-manage .hp-rule', out: '.hp-out', leave: '.hp-out [data-hs-act="leave"]', disband: '.hp-out [data-hs-act="disband"]', supplies: '.hp-manage > .hp-foot', ready: '.hp-manage > .hp-ready', plate: '.ht-bar' });
       if (!b.panel || !b.rule || !b.leave || !b.disband || !b.supplies) fails.push('IT-26 the panel lacks a part' + as + ': ' + JSON.stringify(b));
       else {
         if (over(b.panel, b.cards) || over(b.panel, b.plate) || b.panel.l < 0 || b.panel.t < 0 || b.panel.r > w || b.panel.b > h) fails.push('IT-26 the panel is not beside the cards, clear of the plate and on the screen' + as + ': ' + JSON.stringify(b));
-        if (!(b.rule.b <= b.supplies.t && b.supplies.b < b.out.t && b.leave.t - b.supplies.b >= 16)) fails.push('IT-26 the ways out are not apart from the choices' + as + ': ' + JSON.stringify(b));
+        const last = Math.max(b.supplies.b, b.ready ? b.ready.b : 0);   // the Loadouts press stands under the supplies line: the ways out keep their gap from the lower of the two
+        if (!(b.rule.b <= b.supplies.t && last < b.out.t && b.leave.t - last >= 16)) fails.push('IT-26 the ways out are not apart from the choices' + as + ': ' + JSON.stringify(b));
         const top = await p.evaluate((q) => { const e = document.elementFromPoint((q.l + q.r) / 2, (q.t + q.b) / 2); return !!e && !!e.closest('.hp-manage'); }, b.leave);
         if (!top) fails.push('IT-26 something lies on Leave Party' + as);
       }

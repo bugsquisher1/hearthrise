@@ -452,10 +452,11 @@ async function blessArm(db, M) {
 
 /* ── CO-LOOT ───────────────────────────────────────────────────────────── */
 /* CO-ROOM: neither a finished Tally owing two new kinds nor the hero's own food in Storage keeps it home (2341-carry-on-tally-room.sql). Each case: `free`
-   spaces in the bag, the food in the bag or only in Storage, a Tally owed or not, Storage full or not, the ground pointing at another Setup or not;
+   spaces in the bag, the food in the bag or only in Storage, a Tally owed or not, Storage full or not, the ground pointing at another Setup or not
+   (since 2580-hunt-loot-to-storage.sql a full bag keeps a hero home only with Storage full too, so the food's rule shows there);
    `stored` is how many of the pay's kinds go to Storage. Played as the press alone, the browser closed. */
 const ROOM = [{ free: 1, tally: true, stored: 2 }, { free: 2, tally: true, stored: 1 }, { free: 3, tally: true, stored: 0 }, { free: 1, tally: true, full: true, waits: true },
-  { free: 3, tally: true, food: 'storage', stored: 1 }, { free: 2, tally: true, food: 'storage', stored: 2 }, { free: 1, food: 'storage' }, { free: 4, tally: true, setup: true, stored: 2 }];
+  { free: 3, tally: true, food: 'storage', stored: 1 }, { free: 2, tally: true, food: 'storage', stored: 2 }, { free: 1, food: 'storage' }, { free: 1, food: 'storage', full: true }, { free: 4, tally: true, setup: true, stored: 2 }];
 async function roomArm(db, M) {
   const bad = [];
   for (const c of ROOM) {
@@ -486,7 +487,8 @@ async function roomArm(db, M) {
         await db.query('update public.hero_tally_tasks set kills = 1, done_at = now() where user_id = $1', [A]);
         if (c.full) await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.item_id <> (public.hr_tally_held_pick($1, 0, $3)->>'item')
           and i.item_id <> $4 order by i.item_id limit public.hr_storage_room_cap($1)`, [A, FOOD, t.task_id, t.cache_item]);
-      }
+      } else if (c.full) await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 order by i.item_id
+        limit public.hr_storage_room_cap($1)`, [A, FOOD]);
       const store0 = Number(await one(db, 'select count(*)::text from public.account_bank where user_id = $1 and item_id <> $2', [A, FOOD]));
       await db.query(`update public.player_state set bank_cap = $2 + (select count(*) from public.player_inventory where user_id = $1 and slot = 0) where user_id = $1 and slot = 0`, [A, c.free]);
       const p = await plan(db, A);
@@ -2392,7 +2394,7 @@ const MUTANTS = [
     find: "(1 + (select count(*) from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) l", replace: "(1 + (select 0 * count(*) from jsonb_array_elements(coalesce(v_h->'storage', '[]'::jsonb)) l" },
   { name: 'the pay leaves no space for the gear a Setup takes off', arm: 'room', want: /^CO-ROOM with 4 free, a Tally owed, another Setup/, fn: FN.press,
     find: "then '100000'\n", replace: "then '1'\n" },
-  { name: "the hero's own food keeps it home", arm: 'room', want: /^CO-ROOM with 1 free, its food in Storage the press/, fn: FN.press,
+  { name: "the hero's own food keeps it home", arm: 'room', want: /^CO-ROOM with 1 free, its food in Storage, Storage full the press/, fn: FN.press,
     find: "jsonb_build_object(v_uid::text || ':' || v_slot::text, v_drew)", replace: "jsonb_build_object(v_uid::text || ':' || v_slot::text, '[]'::jsonb)" },
   { name: 'a refused hero stops the press for all', arm: 'refuse', want: /^(CO-REFUSE at the door|THREW)/, fn: FN.press,
     find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", replace: "    exception when sqlstate 'HRC79' or sqlstate 'HRJ01' then" },

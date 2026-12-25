@@ -270,8 +270,9 @@ const ARMS = {
     const was = await picture();
     await pre.query('begin');
     try {
-    /* THE FARM'S FILE ON THE FARM IT KNOWS: 2342 edited hr_farm_harvest since, so at the chain end 1017 can only refuse; it is retried on the body from before it as well */
-    const farmed = list.filter(([name]) => name === FARM_FILE).map(([name, src]) => [name, src, true]);
+    /* EACH PROOF'S FILE ON THE BODIES IT KNOWS: 2342 edited hr_farm_harvest since and 2346 and 2580 hr_apply, so at the chain end 1017, 1059 and 1075 can
+       only refuse by their pins; each is retried on the bodies from before those edits as well, where it lands and must keep what it found */
+    const farmed = list.filter(([name]) => name !== RETRY_BEFORE_BATCH && proofFiles.includes(name)).map(([name, src]) => [name, src, true]);
     for (const [name, src, old] of [...list, ...farmed]) {
       if (old) { await db.query('savepoint old_farm'); await db.exec(await farmBefore(db)); }
       try {
@@ -289,7 +290,7 @@ const ARMS = {
       await d.query('savepoint retry');
       let refused = null;
       try { await d.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
-      const at = d === pre ? ' (before 1183)' : old ? ' (before 2342)' : '';
+      const at = d === pre ? ' (before 1183)' : old ? ' (before 2342, 2346 and 2580)' : '';
       if (refused) { await d.query('rollback to savepoint retry'); t.note(name + at + ': refused (' + refused.slice(0, 120) + ')'); continue; }
       const is = await picture(d);
       await d.query('rollback to savepoint retry');
@@ -535,7 +536,7 @@ const MUTANTS = [
     ['only a window journalled craft is refused (the old tax\'s own test)', "if v_n <> 0 and (p_delta ? 'accrued_to' or", "if v_n <> 0 and p_delta #>> '{journal,kind}' = 'craft' and (p_delta ? 'accrued_to' or"],
     ['only an artisan pointer is refused', "and (coalesce(current_setting('hr.hunt_session', true), '') = '' or coalesce(v_st.active_kind, 'idle') in ('artisan', 'gather')) then", "and coalesce(v_st.active_kind, 'idle') = 'artisan' then"],
     ['a work pointer under a session may pay', " or coalesce(v_st.active_kind, 'idle') in ('artisan', 'gather')) then", ') then'],
-    ['the hunt settle is refused too', "and (coalesce(current_setting('hr.hunt_session', true), '') = '' or", "and (true or"],
+    ['the hunt settle is refused too', "and (coalesce(current_setting('hr.hunt_session', true), '') = '' or coalesce(v_st.active_kind", "and (true or coalesce(v_st.active_kind"],
     ['every gold move is refused', "and (p_delta ? 'accrued_to' or p_delta ? 'workers_accrued_to')\n         and (coalesce", 'and (coalesce'],
     ['the refusal keeps its key', "    'town_window_gold',\n", "    'x_town_window_gold',\n"],
   ].map(([name, find, repl]) => ({ arm: 'OTW-GOLD', name, fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)', find, repl })),
@@ -594,7 +595,7 @@ const SELF = [
 ];
 
 /* The chain to the file before 1183-presence-batch.sql, replayed once and kept (OTW-RETRY's 1040, each retry rolled back). */
-const FARM_FILE = '1017-tend-the-field.sql', RETRY_BEFORE_BATCH = '1040-rested-bank-cut.sql', BATCH = '1183-presence-batch.sql';
+const RETRY_BEFORE_BATCH = '1040-rested-bank-cut.sql', BATCH = '1183-presence-batch.sql';
 let PRE_BATCH = null;
 async function beforeTheBatch() {
   if (!PRE_BATCH) { const order = (await chainFiles()).map(([name]) => name); PRE_BATCH = (await bootReplay({ upTo: order[order.indexOf(BATCH) - 1] })).db; }

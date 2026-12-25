@@ -26,8 +26,9 @@
 //           answer ENDS one the same way (interrupt: the hammer's Stagger, why 'interrupted'), and a PARRIED caster's landing
 //           lands nothing on anyone it covers (statuses.js `parry`, the sword's Parry: why 'parried', a `miss` on each).
 //   A BOSS (a row with `boss`) is interrupted at most ABILITY_RULES.bossInterrupts times in a row: its next cast is `firm` from its start
-//           (the `spell` event says so, so the screen can), no interrupt ends it, and its end starts the count again. A Parry still turns
-//           its blow. An attack with a Counter is never firm and never counts.
+//           (the `spell` event says so, so the screen can), no interrupt ends it, and its landing starts the count again. A Parry still turns
+//           its blow, and the count stands: the next cast is firm too, until one goes through. A boss that loses its target while hurt keeps
+//           its count (its waits are forgotten); one that healed whole starts at none. An attack with a Counter is never firm and never counts.
 //   an ATTACK WITH A COUNTER (src/data/foe-attacks.js; its rules are foe-attacks.js's) takes the same path: its one ability stops it, and
 //           neither an interrupt nor a Parry does.
 //   a MEND  (data/monster-spells.js mends; the Krell's Hold design's engine piece 3, the Pyre Priest "mends the dead in his pull")
@@ -112,8 +113,9 @@ function closeBooks(inst) {
   }
 }
 
-/* HOW OFTEN IN A ROW A BOSS WAS INTERRUPTED, kept in its spellCds: it lives exactly as long as they do (one fight), and a field of its own would
-   move the stored world's shape, which restarts every running hunt (world-state.js decodeStored). No spell's id; a count, never a wait. */
+/* HOW OFTEN IN A ROW A BOSS WAS INTERRUPTED, kept in its spellCds: a field of its own would move the stored world's shape, which
+   restarts every running hunt (world-state.js decodeStored). No spell's id; a count, never a wait. Below zero while a hurt boss has no
+   target: the same count, with its first casts still to draw (outWaits). */
 const STOPPED = '*stopped';
 const stoppedOf = (u) => (u.spellCds && u.spellCds[STOPPED]) || 0;
 function setStopped(u, n) {
@@ -121,6 +123,9 @@ function setStopped(u, n) {
   const { [STOPPED]: _, ...cds } = u.spellCds;
   u.spellCds = n ? { ...cds, [STOPPED]: n } : cds;
 }
+
+/* What a monster out of the fight keeps of its spellCds: nothing, or a hurt boss's count alone. */
+const outWaits = (u) => (stoppedOf(u) && u.hp < u.maxHp ? { [STOPPED]: -Math.abs(stoppedOf(u)) } : null);
 
 /* Why a live cast can no longer land, or null: its caster fell, or left the fight (a pack reset clears its target). */
 const outOf = (u) => (!u.alive ? 'killed' : !Number.isInteger(u.target) ? 'reset' : null);
@@ -235,7 +240,7 @@ function land(inst, sc, u, sp) {
   if (hiding(u)) staleIndex(inst);
   u.cast = null;
   restart(u, inst);
-  if (!hasCounter(sp)) setStopped(u, 0);
+  if (!hasCounter(sp) && !parried) setStopped(u, 0);
   sc.emit(makeEvent('spell_end', sc.atMs, { u: u.id, spell: id, why: parried ? 'parried' : 'landed', hits: mends(sp) ? (mended ? 1 : 0) : parried ? 0 : struck.length }));
   if (parried) { for (const h of struck) sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: h.id, parried: true })); return; }
   if (mended) {
@@ -297,10 +302,11 @@ export function castSpells(inst, sc) {
     if (!u.alive) continue;
     if (!list.length && !u.cast && !u.spellCds) continue;
     /* out of the fight with nothing winding up: its waits are forgotten, and it draws its first casts again when it joins one */
-    if (!u.cast && !Number.isInteger(u.target)) { u.spellCds = null; continue; }
+    if (!u.cast && !Number.isInteger(u.target)) { u.spellCds = outWaits(u); continue; }
     /* (THE MEND'S CAP: a mender in the fight opens its pack's book) */
     if (mendsIn(list, mrow)) openBook(inst, u);
     if (!u.spellCds) u.spellCds = firstCasts(sc, list, mrow);
+    else if (stoppedOf(u) < 0) u.spellCds = { ...firstCasts(sc, list, mrow), [STOPPED]: -stoppedOf(u) };
     else {
       const next = {};
       for (const [k, ms] of Object.entries(u.spellCds)) { const left = k === STOPPED ? ms : ms - sc.dtMs; if (left > 0) next[k] = left; }

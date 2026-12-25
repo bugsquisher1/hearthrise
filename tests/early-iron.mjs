@@ -283,11 +283,12 @@ async function slainRule({ fails, open, shot }) {
       await push(0); await o.page.waitForTimeout(500);
       risks.push((await text(o.page, W + '.dc-party')).replace(/ A death.*/, ''));
     }
-    /* no start sent with the Risk (a member's own record): it is said as it stands, never lowered again ("Steady → Careful" after a death on Bold, 2026-12-25) */
-    env[0].danger.playing = Object.assign({}, party, { risk: 'steady' }); delete env[0].danger.playing.from; env[0].hunt.session.hunt_from = began;
+    /* no start sent with the Risk (the party's row, when no hero of the account holds the hunt's record): it is said as it stands, never lowered again ("Steady → Careful" after a death on Bold, 2026-12-25) */
+    env[0].danger.playing = null; for (const e of env) e.party.hunt_risk = 'steady'; env[0].hunt.session.hunt_from = began;
     await push(0); await o.page.waitForTimeout(500);
     risks.push(await text(o.page, W + '.dc-party'));
     if (!/Risk Steady(?! →)/.test(risks.at(-1))) fails.push('EI-7 a Risk with no start is lowered a second time: ' + risks.pop());
+    for (const e of env) delete e.party.hunt_risk;
     env[0].danger.playing = party; env[0].hunt.session.hunt_from = began;
     await push(0); await o.page.waitForTimeout(500);
     if (!/Risk Bold → Steady/.test(risks[0]) || !/Risk Bold(?! →)/.test(risks[1])) fails.push('EI-7 before the party\'s hunt has saved, and in a hunt begun since, the card reads ' + JSON.stringify(risks));

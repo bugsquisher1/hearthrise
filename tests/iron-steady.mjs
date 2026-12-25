@@ -581,10 +581,10 @@ async function checks(overrides, shots, opts) {
         if (shots) await shot(page, 'steady-zoom-' + Math.round(scale * 100));
         const bad = await page.evaluate((b) => {
           const col = document.querySelector(b + '.iv-col'), box = col.getBoundingClientRect(), foot = document.querySelector(b + '.iv-foot').getBoundingClientRect(), out = [];
-          const kids = [...col.children].filter((e) => e.getClientRects().length).map((e) => ({ c: e.className, r: e.getBoundingClientRect(), over: e.scrollHeight - e.clientHeight }));
+          const kids = [...col.querySelectorAll('.iv-sums > *, .iv-col > :not(.iv-sums)')].filter((e) => e.getClientRects().length).map((e) => ({ c: e.className, r: e.getBoundingClientRect(), over: e.scrollHeight - e.clientHeight }));
           kids.forEach((k, i) => { if (k.over > 1) out.push(k.c + ' is ' + k.over + ' px short'); if (k.r.bottom > box.bottom + 1) out.push(k.c + ' ends ' + Math.round(k.r.bottom - box.bottom) + ' px under the column');
             if (i && kids[i - 1].r.bottom > k.r.top + 1) out.push(k.c + ' lies on ' + kids[i - 1].c); });
-          if (box.bottom > foot.top + 1) out.push('the column lies on the foot'); if (kids.length < 2) out.push('CONTROL: ' + kids.length + ' parts'); return out; }, B);
+          if (box.bottom > foot.top + 1) out.push('the column lies on the foot'); if (kids.length < 6) out.push('CONTROL: ' + kids.length + ' parts'); return out; }, B);
         if (bad.length) fails.push('IY-14 at ' + Math.round(scale * 100) + ' %: ' + bad.join('; '));
       }
       await ctx.close();

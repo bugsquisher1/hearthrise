@@ -332,7 +332,7 @@
 :root[data-ui="iron"] .iv.is-folded .iv-left { display: none; }
 :root[data-ui="iron"] .iv.is-folded .iv-left > .ik-sec, :root[data-ui="iron"] .iv.is-folded .hw-doll { display: none; }
 :root[data-ui="iron"] .iv.is-folded .iv-set { margin: 0; }
-:root[data-ui="iron"] .iv.is-folded .iv-col { flex: 1; width: auto; height: auto; }
+:root[data-ui="iron"] .iv.is-folded .iv-col { flex: 1; width: auto; min-height: 0; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot { flex-wrap: wrap; row-gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .iv-more { margin-left: auto; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .hw-bulk { flex-wrap: wrap; align-content: space-between; }

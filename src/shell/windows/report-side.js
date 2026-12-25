@@ -22,6 +22,7 @@ import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
 import { worldBossOf } from '../../session/world-boss.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
+import { markSquare, patchView } from '../widgets/gear-marks.js';
 import { dressFoot, patchFoot } from './report-foot.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
@@ -68,7 +69,7 @@ export function dressReport(root, ctx) {
   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'), left.querySelector('.hsum-why'));
   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
   loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-give" hidden>' + t('details.give_yes') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
-  loot.append(make('<div class="rp-rows rp-stored"></div>'));
+  loot.append(make('<div class="rp-rows rp-stored"></div>'), make('<button type="button" class="hh-tool rp-ups" hidden></button>'));
   const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
   net.append(make('<div class="rp-rows"></div>'));
   const facts = sec('rp-facts', t('early.nx_stats'));
@@ -259,6 +260,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
       cls(b, 'is-sel', on); cls(b, 'is-dep', gone); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
       attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, holderOf(r), away ? leftWords(r) : ''].filter(Boolean).join('\n'));
       text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
+      markSquare(b, ctx, here && holds(r)[0] || null, { id: r.it });
     } });
   text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : ''); cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? (pick.sent ? pick.n : count(pick)) : 0, sent = kept.filter((r) => r.sent);
@@ -277,6 +279,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   const give = act.querySelector('[data-hs-act="rare-give"]');
   prop(give, 'hidden', !st.give); prop(give, 'disabled', st.pending || sc.pending); attr(give, 'aria-label', st.give ? t('bag.piece_give_to', { name: pick.to }) : null);
+  patchView(sec2.querySelector('.rp-ups'), ctx, here && !!cur && !cur.live);
   prop(stow, 'hidden', !here || !!on || !!st.give || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
   st.stow = mine;
   factRow(sec2.querySelector('.rp-stored'), doc, sent.length ? [[t('farm.harvested_stored'), whole(sent.reduce((n, r) => n + r.sent, 0)), '', sent.map((r) => itemName(r.it) + ' ×' + whole(r.sent)).join('\n')]] : []);

@@ -13,15 +13,19 @@ import { t } from '../../../render/player-text.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { gemOf, pieceGem } from '../inventory/iron-item.js';
+import { iconOf, marksHtml, useWords } from '../../widgets/gear-marks.js';
+import { gearRead, useOfSquare } from '../../gear-use.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 
-/** A filled square. x: { key, id, qty?, piece?, locked?, eq?, need? (the Level its hero is short of) } */
-export function cellHtml(glyphs, x) {
+/** A filled square with its gear marks (widgets/gear-marks.js). x: { key, id, qty?, piece?, locked?, eq?, spare? (these copies are spare, or not, whatever
+    the rest of the stack is) }, `cs` the hero whose bag or worn set it stands in, null for Storage and the Rares. */
+export function cellHtml(ctx, cs, x) {
+  const glyphs = ctx.glyphs, read = useOfSquare(gearRead(ctx), cs, x), use = x.spare === false && read.use === 'spare' ? { use: 'keep', hero: null } : read, marks = marksHtml(ctx, cs, x, use);
   const name = x.piece ? pieceName(x.piece) : itemName(x.id), n = x.qty > 1 ? short(x.qty) : '';
-  return '<button type="button" draggable="true" class="ik-sock' + (x.eq ? ' is-eq' : '') + (x.piece ? ' ' + pieceGem(x.piece) : gemOf(x.id)) + '" data-hs-act="ah-cell" data-key="' + esc(x.key) + '" aria-pressed="false" aria-label="'
-    + esc(name + (x.qty > 1 ? ' ×' + x.qty : '') + (x.locked ? ', ' + t('details.why_locked') : '')) + '">' + itemIconHtml(glyphs, x.piece || x.id) + (n ? '<span class="ik-q">' + esc(n) + '</span>' : '')
-    + (x.need ? '<small class="hw-need">' + esc(x.need) + '</small>' : '') + (x.locked ? '<i class="ah-lock" aria-hidden="true"></i>' : '') + '</button>';
+  return '<button type="button" draggable="true" class="ik-sock' + (x.eq ? ' is-eq' : '') + (marks ? ' has-gm' : '') + (use.use === 'spare' ? ' is-spare' : '') + (x.piece ? ' ' + pieceGem(x.piece) : gemOf(x.id)) + '" data-hs-act="ah-cell" data-key="' + esc(x.key) + '" aria-pressed="false" aria-label="'
+    + esc(name + (x.qty > 1 ? ' ×' + x.qty : '') + useWords(use) + (x.locked ? ', ' + t('details.why_locked') : '')) + '">' + itemIconHtml(glyphs, iconOf(x)) + marks + (n ? '<span class="ik-q">' + esc(n) + '</span>' : '')
+    + (x.locked ? '<i class="ah-lock" aria-hidden="true"></i>' : '') + '</button>';
 }
 const spaceHtml = '<span class="ik-sock is-empty" aria-hidden="true"></span>';
 /** `n` empty spaces. */

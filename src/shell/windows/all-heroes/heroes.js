@@ -6,10 +6,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, cls, attr, prop, markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { shortTime, whole } from '../../../render/format.js';
+import { gold, shortTime, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
-import { ITEMS } from '../../../data/items.js';
 import { IMBUE_SLOTS } from '../../../data/imbue-rules.js';
 import { equipmentOf, imbueSectionOf, roleOf, rulesOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -17,12 +16,14 @@ import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { summaryOf } from '../../command-model.js';
 import { roleName } from '../../role-name.js';
 import { paintHead } from '../../hero-face.js';
-import { rowNeed } from '../../gear-gate.js';
-import { upgradeOf } from '../../widgets/upgrade-line.js';
+import { bySlot, gearGroups, gearRead } from '../../gear-use.js';
+import { paintFaces } from '../../widgets/gear-marks.js';
 import { cellHtml, emptySlotHtml, spaces, slotLabel } from './cells.js';
 import { WORN_ORDER, bagView, heroName } from './state.js';
 import { outHunting } from '../../training-words.js';
+import { spareAsk, spareSaleOf } from './sell.js';
 import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/gear.js';
 
 const FACE = 22;   // the head's square, in art px (drawn at x2)
 const IMBUED = Object.freeze([...new Set(Object.values(IMBUE_SLOTS))]);
@@ -37,30 +38,34 @@ export function heroHtml() {
 
 const doing = (sum) => (sum.doing.kind === 'idle' ? t('allheroes.town') : sum.doing.text);
 
-/* the plan is read only when the hero's sections changed: it weighs every stack of the bag */
-const PLANS = new WeakMap();
-export function upgradesFor(cs) {
-  const eq = equipmentOf(cs), had = PLANS.get(cs), at = cs.record;
-  if (had && had.at === at && had.eq === eq) return had.plan;
-  const plan = eq ? upgradeOf(cs) : null;
-  PLANS.set(cs, { at, eq, plan });
-  return plan;
-}
+/** Equip Upgrades' plan for a hero, as the marks read it (../../gear-use.js). */
+export const upgradesFor = (ctx, cs) => gearRead(ctx).plans.get(cs) || null;
 
 const wornHtml = (ctx, sc, cs) => {
   const eq = equipmentOf(cs) || {}, rares = wornPiecesOf(cs);
-  return WORN_ORDER.map((k) => (eq[k] ? cellHtml(ctx.glyphs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k))).join('') + upHtml(sc, cs);
+  return WORN_ORDER.map((k) => (eq[k] ? cellHtml(ctx, cs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k))).join('') + upHtml(ctx, sc, cs);
 };
 /* Equip Upgrades stands at the end of the worn set, in the places left over there */
-function upHtml(sc, cs) {
-  const plan = upgradesFor(cs), n = plan ? plan.picks.length : 0;
+function upHtml(ctx, sc, cs) {
+  const plan = upgradesFor(ctx, cs), n = plan ? plan.picks.length : 0;
   return !n ? '' : IK.btn(t(sc.narrow ? 'allheroes.equip_all_short' : 'allheroes.equip_all_n', { n: whole(n) }), { act: 'ah-upgrades', cls: 'ah-up', off: !!sc.pending, attrs: { 'data-slot': cs.slot } });
 }
 /* the Imbuements tab shows, in place of the worn set, what each slot that takes one holds: its item, the imbuement in words and the hunting left */
 function imbHtml(ctx, cs) {
   const s = imbueSectionOf(cs), worn = (s && s.worn) || {}, eq = equipmentOf(cs) || {}, rares = wornPiecesOf(cs);
-  return IMBUED.map((k) => '<li>' + (eq[k] ? cellHtml(ctx.glyphs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k)) + '<div><span>' + esc(slotLabel(k)) + '</span><b' + (worn[k] ? '>' + esc(worn[k].name) : ' class="is-none">' + esc(t('allheroes.imbue_none'))) + '</b></div>'
+  return IMBUED.map((k) => '<li>' + (eq[k] ? cellHtml(ctx, cs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k)) + '<div><span>' + esc(slotLabel(k)) + '</span><b' + (worn[k] ? '>' + esc(worn[k].name) : ' class="is-none">' + esc(t('allheroes.imbue_none'))) + '</b></div>'
     + (worn[k] ? '<u>' + esc(t('allheroes.imbue_left', { left: shortTime(worn[k].msLeft) })) + '</u>' : '') + '</li>').join('');
+}
+
+/* THE GEAR TAB SORTS A BAG BY WHAT TO DO WITH IT (Tyler 2026-12-25): what this hero can put on, what another hero can, what is a choice, what can go. Sell All sells
+   exactly the squares under it, and asks first */
+function groupsHtml(ctx, sc, cs, list, cell) {
+  const g = gearGroups(ctx, cs, sc.sort === 'type' ? bySlot(list) : list), sale = spareSaleOf(cs, g.spare), asks = sc.ask === spareAsk(cs, sale);
+  const head = (word, n, press = '') => '<p class="ah-gh"><b>' + esc(t(word)) + '</b><span>' + whole(n) + '</span>' + press + '</p>', part = (word, rows) => (rows.length ? head(word, rows.length) + rows.map(cell).join('') : '');
+  const n = g.spare.reduce((sum, r) => sum + r.qty, 0), off = !!sc.pending || outHunting(cs) || !sale.lines.length;
+  const sell = IK.btn(asks ? t('allheroes.sell_ask', { count: n, gold: gold(sale.total) }) : t('gear.sell_all'), { act: 'ah-spare', cls: 'ah-gsell', off, attrs: { 'data-slot': cs.slot, title: sale.lines.length ? gold(sale.total) : null } });
+  return part('gear.upgrades', g.up) + part('gear.others', g.who) + part('gear.compare', g.keep.map((r) => ({ ...r, spare: false })))
+    + (g.spare.length ? (asks ? '<p class="ah-gh is-ask">' + sell + '</p>' : head('gear.spare', n, sell)) + g.spare.map(cell).join('') : '') + part('gear.supplies', g.rest);
 }
 
 export function patchHero(el, ctx, sc, cs) {
@@ -85,7 +90,9 @@ export function patchHero(el, ctx, sc, cs) {
   text(used, bag.cap ? t(free <= 0 ? 'allheroes.full' : 'allheroes.used', { used: whole(bag.used), cap: whole(bag.cap) }) : '');
   cls(used, 'is-full', tight);
   text(el.querySelector('.ah-held'), out ? t('allheroes.held_hunt') : '');
-  const all = sc.tab === 'all' && !sc.query;
-  markup(el.querySelector('.ah-bag > .ik-grid'), bag.list.map((r) => cellHtml(ctx.glyphs, { key: 'b:' + slot + ':' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id), need: rowNeed(cs, r.id) ? ITEMS[r.id].reqLv : '' })).join('') + (all ? spaces(free || 0) : ''));
+  const all = sc.tab === 'all' && !sc.query, box = el.querySelector('.ah-bag > .ik-grid');
+  const cell = (r) => cellHtml(ctx, cs, Object.assign({ key: r.piece ? 'p:' + r.piece.id : 'b:' + slot + ':' + r.id, locked: !!rules && !r.piece && rules.locked.has(r.id) }, r));
+  markup(box, (sc.tab === 'gear' ? groupsHtml(ctx, sc, cs, bag.list, cell) : bag.list.map(cell).join('')) + (all ? spaces(free || 0) : ''));
+  paintFaces(box, ctx);
   text(el.querySelector('.ah-none'), bag.list.length ? '' : t(bag.used ? 'allheroes.no_match' : 'allheroes.bag_empty'));
 }

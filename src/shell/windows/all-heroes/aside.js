@@ -30,6 +30,7 @@ import { holdWhy } from './moves.js';
 import { fitsHtml, imbueAside, imbueRows } from './imbue.js';
 import { carryAside } from './carry.js';
 import { salesHtml } from './buyback.js';
+import { keyHtml, paintFaces } from '../../widgets/gear-marks.js';
 import { marketOff, priceOf, salePlan, sellOff } from './sell.js';
 import '../../../data/text/late/allheroes.js';
 
@@ -139,7 +140,8 @@ const hintHtml = (sc) => '<h3 class="ah-h">' + esc(t(sc.tab === 'imbue' ? 'allhe
 export function patchAside(el, ctx, sc, picked) {
   const x = sc.pick ? resolve(ctx, sc.pick) : null;
   if (sc.pick && !x && !sc.pending) { sc.pick = null; sc.view = null; }
-  markup(el, sc.tab === 'imbue' ? (sc.imPick ? imbueAside(ctx, sc, sc.imPick) : hintHtml(sc)) : sc.many || sc.sel.size > 1 ? manyHtml(ctx, sc, picked) : x ? oneHtml(ctx, sc, x) : hintHtml(sc) + salesHtml(ctx, sc));
+  markup(el, sc.tab === 'imbue' ? (sc.imPick ? imbueAside(ctx, sc, sc.imPick) : hintHtml(sc)) : sc.many || sc.sel.size > 1 ? manyHtml(ctx, sc, picked) : x ? oneHtml(ctx, sc, x) : hintHtml(sc) + (sc.tab === 'gear' ? keyHtml(ctx, (id) => itemIconHtml(ctx.glyphs, id)) : '') + salesHtml(ctx, sc));
+  paintFaces(el, ctx);
   /* the count is set apart from the markup, so typing one never writes the panel again under the hand */
   const n = el.querySelector('.ah-amt input');
   if (n && x) prop(n, 'value', sc.typed !== null && ctx.doc.activeElement === n ? sc.typed : String(amountOf(sc, x)));

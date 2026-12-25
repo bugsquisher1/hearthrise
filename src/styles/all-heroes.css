@@ -28,7 +28,6 @@
 :root[data-ui="iron"] .ah .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; pointer-events: none; }
 :root[data-ui="iron"] .ah .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: -2px; }
 :root[data-ui="iron"] .ah :is(.ah-worn, .ah-bag > .ik-grid, .ah-well > .ik-grid, .ah-picked) { grid-template-columns: repeat(auto-fill, calc(22 * var(--m-ap))); justify-content: center; }
-:root[data-ui="iron"] .ah .hw-need { position: absolute; left: calc(2 * var(--m-ap)); top: auto; bottom: var(--m-ap); font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--k-loss); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); pointer-events: none; }
 :root[data-ui="iron"] .ah-lock { position: absolute; left: 5px; bottom: 6px; width: 8px; height: 7px; background: var(--k-gold); box-shadow: 0 0 0 1px var(--k-void); pointer-events: none; }
 :root[data-ui="iron"] .ah-lock::before { content: ''; position: absolute; left: 1px; bottom: 7px; width: 6px; height: 4px; box-sizing: border-box; border: 2px solid var(--k-gold); border-bottom: 0; }
 
@@ -56,6 +55,12 @@
 :root[data-ui="iron"] .ah-hero.is-out .ah-bag { opacity: .5; }
 :root[data-ui="iron"] .ah-none { padding: 6px; text-align: center; color: var(--k-count); }
 :root[data-ui="iron"] .ah-none:empty { display: none; }
+
+:root[data-ui="iron"] .ah-gh { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 28px; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ah-gh > b { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
+:root[data-ui="iron"] .ah-gh > span { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .hs-win .ah .ah-gh > .ah-gsell.hh-tool { margin-left: auto; min-width: 0; min-height: 24px; height: 24px; padding: 0 8px; font-size: var(--t-micro); line-height: 8px; }
+:root[data-ui="iron"] .hs-win .ah .ah-gh.is-ask > .ah-gsell.hh-tool { flex: 1; margin: 0; }
 
 /* ── Storage and the Rares ── */
 :root[data-ui="iron"] .ah-shelf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 28%); gap: 8px; }

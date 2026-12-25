@@ -92,6 +92,7 @@ import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { CREW } from './crew.js';
 import { READY } from './ready.js';
+import { GEAR } from './gear.js';
 import { BOSSFIGHT } from './bossfight.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
@@ -219,6 +220,7 @@ const SURFACES = {
   jewel: JEWEL,
   crew: CREW,
   ready: READY,
+  gear: GEAR,
   bossfight: BOSSFIGHT,
 };
 /** @type {Record<string, string | { one: string, other: string }>} */

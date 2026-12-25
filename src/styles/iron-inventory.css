@@ -76,7 +76,10 @@
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-row { line-height: 1.25; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-sec { margin-top: calc(2 * var(--m-ap)); margin-bottom: 0; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-sec:first-child { display: none; }
-:root[data-ui="iron"] .iv .hw-upgrade { margin: auto 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+:root[data-ui="iron"] .iv-ups { margin: auto 0 0; display: grid; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .iv-ups > .iv-view-up { width: 100%; margin: 0; }
+:root[data-ui="iron"]:not(:lang(en)) .iv-ups > .iv-view-up { padding-inline: 0; letter-spacing: 0; }
+:root[data-ui="iron"] .iv .hw-upgrade { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .iv .hw-upgrade :is(.hw-upgrade-q, .hs-glyph) { display: none; }
 :root[data-ui="iron"] .iv .hw-upgrade > :is(.hh-tool, .hw-primary) { width: 100%; margin: 0; }
 :root[data-ui="iron"]:not(:lang(en)) .iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }   /* "Equipar Melhorias" ran out of its press */

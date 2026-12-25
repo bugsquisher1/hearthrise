@@ -134,7 +134,7 @@ async function lt3(make) {
     want('a Portuguese sign-up says so', (await run('pt-BR', null)).up, { language: 'pt-BR' });
     want('a Polish sign-up says so', (await run('pl-PL', null)).up, { language: 'pl-PL' });
     want('an account moves from Portuguese letters to Polish', (await run('pl-PL', { language: 'pt-BR' })).told, [{ data: { language: 'pl-PL' } }]);
-    want('an English sign-up says nothing', (await run('en', null)).up, undefined);
+    want('an English sign-up says nothing', (await run('en', null)).up, {});   // what supabase-js sends for no data at all
     want('signed out, nobody is told', (await run('pt-BR', null)).told, []);
     want('an account whose letters are English is told', (await run('pt-BR', {})).told, [{ data: { language: 'pt-BR' } }]);
     want('an account told already is not told again', (await run('pt-BR', { language: 'pt-BR' })).told, []);
@@ -237,7 +237,7 @@ async function selftest() {
     ['LT-2', 'the older pick wins', all(edit('pick', 'if (held && held.at > page.at)', 'if (held && held.at < page.at)'))],
     ['LT-2', 'every open reloads', all(edit('pick', 'reload: held.v !== page.code', 'reload: true'))],
     ['LT-2', 'a pick made signed out is not told', all(edit('pick', 'if (page.at > 1 && read.some((cs) => lacks(cs, page.at)))', 'if (false)'))],
-    ['LT-3', 'the sign-up says nothing', authWith(", ...(mailWord() && { data: { language: mailWord() } })", '').then((m) => all(SOURCES, m))],
+    ['LT-3', 'the sign-up says nothing', authWith("...(mailWord() && { language: mailWord() }), ...(from", '...(from').then((m) => all(SOURCES, m))],
     ['LT-3', 'the account is told on every sign-in', authWith("this.mailLanguage() === want", "this.mailLanguage() === 'x'").then((m) => all(SOURCES, m))],
     ['LT-4', 'the English is dropped', all(edit('mail', 'OPEN + POLISH + pl + MID + pt + END + MID + english + END', 'OPEN + POLISH + pl + MID + pt + END + MID + END'))],
     ['LT-4', 'Polish accounts are sent Portuguese', all(edit('mail', "pl = inLanguage('pl-PL'", "pl = inLanguage('pt-BR'"))],

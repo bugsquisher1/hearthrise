@@ -12,12 +12,13 @@
 //   CF-KEEPS   nothing is kept on the device: the module names no storage and no cookie
 //   CF-DAYS    a player's return on day 1 and day 7 is counted, a hunt with the page closed is not, a day not over yet is in no share
 //   CF-FOLD    at 31 days the account's row is gone and the week's total holds it once; the report reads the same before and after
+//   CF-EXPORT  Download My Data gives a player their own word, their language and their return days, and no other account's
 //   CF-GONE    a deleted account takes its row with it; no client role reads a table or runs a function
 //
 // ci-step: db-replay-4 | Where new players come from and who comes back - one word from a list, nothing on the device, counts only after 31 days
 // ci-run: node tests/came-from.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/came-from.mjs --mutate
-// mutant-anchors: src/platform/came-from.js supabase/migrations/2880-newcomer-counts.sql
+// mutant-anchors: src/platform/came-from.js supabase/migrations/2880-newcomer-counts.sql supabase/migrations/2881-export-came-from.sql
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,8 +26,8 @@ import { bootReplay, ROOT } from './schema-replay.mjs';
 import { createAuth } from '../src/net/auth.js';
 import { setLang } from '../src/data/lang.js';
 
-const MIG = '2880-newcomer-counts.sql', read = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-const PAGE = read('src/platform/came-from.js'), SQL = read('supabase/migrations/' + MIG);
+const MIG = '2880-newcomer-counts.sql', EXPORT = '2881-export-came-from.sql', read = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+const PAGE = read('src/platform/came-from.js'), SQL = read('supabase/migrations/' + MIG), EXPORT_SQL = read('supabase/migrations/' + EXPORT);
 const js = JSON.stringify, load = (src) => import('data:text/javascript,' + encodeURIComponent(src));
 
 async function pageArms(src) {
@@ -74,7 +75,7 @@ async function signUpArms() {
 
 async function dbArms(edits) {
   const bad = [], want = (id, why, got, exp) => { if (js(got) !== js(exp)) bad.push(id + ' ' + why + ': ' + js(got)); };
-  const { db } = await bootReplay(edits ? { patches: new Map([[MIG, edits]]), upTo: MIG } : {});
+  const { db } = await bootReplay(edits ? { patches: new Map([[edits.file, edits.list]]), upTo: EXPORT } : {});
   const id = (n) => '00000000-0000-4000-8000-00000000cf0' + n, count = () => db.query('select public.hr_newcomers_count()');
   const report = async () => (await db.query(`select came_from, joined::int, made_hero::int, day_1::int, day_1_of::int, day_7::int, day_7_of::int, day_30::int, day_30_of::int, after_week::int from public.hr_newcomers()
     where came_from in ('reddit', 'other', 'direct') order by came_from`)).rows.map((r) => Object.values(r).join(' '));
@@ -99,6 +100,15 @@ async function dbArms(edits) {
     await count();
     const nine = ['direct 1 0 0 1 0 1 0 0 0', 'other 1 0 1 1 0 1 0 0 0', 'reddit 2 0 1 2 1 2 0 0 1'];
     want('CF-DAYS', 'after nine days', await report(), nine);
+    const mine = async (n) => {
+      await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [id(n), js({ sub: id(n), role: 'authenticated' })]);
+      const d = (await db.query('select public.hr_account_export() as d')).rows[0].d;
+      await db.query("select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false)");
+      return [d.account.came_from, d.account.language, (d.tables.account_return_days || []).map((r) => r.days)];
+    };
+    await db.query("update auth.users set raw_user_meta_data = raw_user_meta_data || '{\"language\":\"pt-BR\"}' where id = $1", [id(1)]);
+    want('CF-EXPORT', 'the first player\'s download', await mine(1), ['reddit', 'pt-BR', [(1 << 1) | (1 << 7)]]);
+    want('CF-EXPORT', 'a player who typed the address', await mine(4), [null, null, [0]]);
     const rows = async () => Number((await db.query('select count(*) as n from public.account_return_days where user_id = any($1)', [[1, 2, 3, 4].map(id)])).rows[0].n);
     await db.query('delete from auth.users where id = $1', [id(4)]);
     want('CF-GONE', 'a deleted account\'s row', await rows(), 3);
@@ -122,6 +132,7 @@ const MUTANTS = [
   ['CF-LIST', 'a place the server has not heard of', PAGE, '  friend: [],', '  friend: [], mastodon: [],'],
   ['CF-DAYS', 'a day not over yet counts against the share', SQL, "count(*) filter (where l.age >= interval '2 days') as day_1_of", 'count(*) as day_1_of'],
   ['CF-FOLD', 'the week starts over at each fold', SQL, "p.created_at <= now() - interval '31 days'", "p.created_at <= now() - interval '40 days'"],
+  ['CF-EXPORT', 'the download leaves the word out', EXPORT_SQL, "'came_from', v_u->'raw_user_meta_data'->'came_from', ", "'came_from', null::jsonb, "],
 ];
 
 async function main() {
@@ -135,7 +146,7 @@ async function main() {
   for (const [arm, why, src, a, b] of MUTANTS) {
     if (src.split(a).length !== 2) { console.error('came-from: HARNESS, anchor not found once: ' + a); process.exit(2); }
     let bad;
-    try { bad = src === PAGE ? await pageArms(process.env.HR_MUTANT_CONTROL ? src : src.replace(a, b)) : await dbArms(process.env.HR_MUTANT_CONTROL ? null : [[a, b]]); } catch (e) {
+    try { bad = src === PAGE ? await pageArms(process.env.HR_MUTANT_CONTROL ? src : src.replace(a, b)) : await dbArms(process.env.HR_MUTANT_CONTROL ? null : { file: src === SQL ? MIG : EXPORT, list: [[a, b]] }); } catch (e) {
       if (!/VERIFY\(/.test(String(e.message))) { console.error('came-from: HARNESS, ' + why + ': ' + e.message); process.exit(2); }
       bad = [arm + ' refused by the file\'s own self-check'];
     }

@@ -19,12 +19,12 @@ import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 
 /** A filled square with its gear marks (widgets/gear-marks.js). x: { key, id, qty?, piece?, locked?, eq?, spare? (these copies are spare, or not, whatever
-    the rest of the stack is) }, `cs` the hero whose bag or worn set it stands in, null for Storage and the Rares. */
+    the rest of the stack is), plain? (no marks: the Imbuements tab) }, `cs` the hero whose bag or worn set it stands in, null for Storage and the Rares. */
 export function cellHtml(ctx, cs, x) {
-  const glyphs = ctx.glyphs, read = useOfSquare(gearRead(ctx), cs, x), use = x.spare === false && read.use === 'spare' ? { use: 'keep', hero: null } : read, marks = marksHtml(ctx, cs, x, use);
+  const glyphs = ctx.glyphs, read = useOfSquare(gearRead(ctx), cs, x), use = x.spare === false && read.use === 'spare' ? { use: 'keep', hero: null } : read, marks = x.plain ? '' : marksHtml(ctx, cs, x, use);
   const name = x.piece ? pieceName(x.piece) : itemName(x.id), n = x.qty > 1 ? short(x.qty) : '';
   return '<button type="button" draggable="true" class="ik-sock' + (x.eq ? ' is-eq' : '') + (marks ? ' has-gm' : '') + (use.use === 'spare' ? ' is-spare' : '') + (x.piece ? ' ' + pieceGem(x.piece) : gemOf(x.id)) + '" data-hs-act="ah-cell" data-key="' + esc(x.key) + '" aria-pressed="false" aria-label="'
-    + esc(name + (x.qty > 1 ? ' ×' + x.qty : '') + useWords(use) + (x.locked ? ', ' + t('details.why_locked') : '')) + '">' + itemIconHtml(glyphs, iconOf(x)) + marks + (n ? '<span class="ik-q">' + esc(n) + '</span>' : '')
+    + esc(name + (x.qty > 1 ? ' ×' + x.qty : '') + useWords(use) + (x.locked ? ', ' + t('details.why_locked') : '')) + '">' + itemIconHtml(glyphs, x.plain ? x.piece || x.id : iconOf(x)) + marks + (n ? '<span class="ik-q">' + esc(n) + '</span>' : '')
     + (x.locked ? '<i class="ah-lock" aria-hidden="true"></i>' : '') + '</button>';
 }
 const spaceHtml = '<span class="ik-sock is-empty" aria-hidden="true"></span>';

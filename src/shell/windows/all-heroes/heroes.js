@@ -53,7 +53,7 @@ function upHtml(ctx, sc, cs) {
 /* the Imbuements tab shows, in place of the worn set, what each slot that takes one holds: its item, the imbuement in words and the hunting left */
 function imbHtml(ctx, cs) {
   const s = imbueSectionOf(cs), worn = (s && s.worn) || {}, eq = equipmentOf(cs) || {}, rares = wornPiecesOf(cs);
-  return IMBUED.map((k) => '<li>' + (eq[k] ? cellHtml(ctx, cs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true }) : emptySlotHtml(k)) + '<div><span>' + esc(slotLabel(k)) + '</span><b' + (worn[k] ? '>' + esc(worn[k].name) : ' class="is-none">' + esc(t('allheroes.imbue_none'))) + '</b></div>'
+  return IMBUED.map((k) => '<li>' + (eq[k] ? cellHtml(ctx, cs, { key: 'w:' + cs.slot + ':' + k, id: eq[k], piece: rares[k] || null, eq: true, plain: true }) : emptySlotHtml(k)) + '<div><span>' + esc(slotLabel(k)) + '</span><b' + (worn[k] ? '>' + esc(worn[k].name) : ' class="is-none">' + esc(t('allheroes.imbue_none'))) + '</b></div>'
     + (worn[k] ? '<u>' + esc(t('allheroes.imbue_left', { left: shortTime(worn[k].msLeft) })) + '</u>' : '') + '</li>').join('');
 }
 

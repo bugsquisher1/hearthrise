@@ -84,8 +84,8 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   text(many, t(sc.many ? 'allheroes.done' : 'allheroes.select'));
   attr(many, 'aria-pressed', String(sc.many));
   cls(many, 'is-sel', sc.many);
-  /* every tab but the Gear tab itself leads there while something in a bag, in Storage or among the Rares is an upgrade */
-  const ups = sc.tab === 'gear' ? 0 : upgradesWaiting(ctx), view = root.querySelector('.ah-view-up');
+  /* the bag tabs lead there while something in a bag, in Storage or among the Rares is an upgrade */
+  const ups = sc.tab === 'gear' || im ? 0 : upgradesWaiting(ctx), view = root.querySelector('.ah-view-up');
   prop(view, 'hidden', !ups);
   text(view, t('gear.view'));
   text(root.querySelector('.ah-msg'), sc.msg || '');

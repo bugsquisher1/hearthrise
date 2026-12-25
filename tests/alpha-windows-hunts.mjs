@@ -1040,7 +1040,11 @@ async function checks(overrides, shots, opts) {
            asks the engine to dress the hero first (company_wear, the One Start's own verb), then enters; with the line unsaid it asks nothing */
         const wearOrEnter = (from) => s.calls.slice(from).filter((c) => c.name === 'hr_hunt_enter' || (c.name === 'hr-accrue' && c.body.verb === 'company_wear')).map((c) => (c.name === 'hr_hunt_enter' ? 'enter' : 'wear'));
         s.env.company = { wear_upgrades: true, if_one_falls: 'all_home', heroes: 1 };
+        /* ...and the loadout this ground was last hunted with (Bow) stays off: what the hero wears goes in (Tyler 2026-12-25: "i keep changing my weapon
+           over to scythe and when i enter hasks hunt it switches me back to hammer") */
+        s.env.hunt_setup = { mill_cellar: 1 };
         await pushEnvelope(page, s);
+        if ((await goAs())[0].split(':')[1] !== 'true') fails.push('AW-26 the ground\'s last loadout stands picked over the one worn: ' + JSON.stringify(await goAs()));
         let e0 = enters(), a0 = applies();
         const worn0 = s.calls.length;
         await page.click(W + '.hw-hunt-detail .hw-hunt-enter');
@@ -1048,6 +1052,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(300);
         if (wearOrEnter(worn0).join() !== 'wear,enter') fails.push('AW-26b Enter with Wear upgrades on sent ' + JSON.stringify(wearOrEnter(worn0)) + ' (want the dress, then the enter)');
         delete s.env.company;
+        delete s.env.hunt_setup;
         await pushEnvelope(page, s);
         const asIs = sent(s, 'hr_hunt_enter').slice(e0);
         if (asIs.length !== 1 || asIs[0].body.p_preset !== 0 || asIs[0].body.p_hunt !== 'mill_cellar' || applies() !== a0) fails.push('AW-26 Enter as the setup on now sent ' + JSON.stringify(s.calls.slice(-3).map((c) => c.name + ':' + JSON.stringify(c.body.p_preset))));
@@ -1334,6 +1339,7 @@ const MUTANTS = [
   /* 'hunts:' is judged by the pure Hunts rules (huntsPure) on a planted copy of src: the page runs at a 1x screen, so only the pure 125/150 % arm sees it */
   ['hunts: AW-25 a creature is drawn x2 in CSS px and stretched 2.5x on a 125 % screen', 'src/render/creature-sprite.js', '  const k = Math.max(1, Math.floor(scale * dpr + 1e-9));', '  const k = scale;'],
   ['AW-25 the phone shows the list and the page at once', 'src/styles/windows.css', '  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n', '  .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n'],
+  ['AW-26 the ground\'s last loadout goes back on over the one worn', 'src/shell/windows/hunts.js', '|| setups.find((x) => x.inUse)', '|| setups.find((x) => x.preset === 1) || setups.find((x) => x.inUse)'],
   ['AW-26 the chosen setup is never put on', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (false) {'],
   ['AW-26 the setup on now is put on again', 'src/shell/windows/hunts.js', '  if (s && Number.isInteger(want) && want !== s.preset) {', '  if (s && Number.isInteger(want)) {'],
   ['AW-26 a refused apply still enters', 'src/shell/windows/hunts.js', "    if (!a || !a.ok) return heldBy(a, ctx) || { ok: false, error: 'network' };\n", ''],

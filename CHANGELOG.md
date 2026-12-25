@@ -19,6 +19,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **The Tower, the Catacombs and Krell's Hall use the same combat rules as hunts.** Better gear counts for more in the Tower and the Catacombs.
 
+**Hunts start with the gear you're wearing.** A ground no longer puts back the loadout you used there last time.
+
 **Watch Replay.** After a hero dies on a hunt, the Hunt Report can play back up to the last 30 seconds before the death. A replay is kept for 7 days.
 
 **See where a stat comes from.** Character shows the hero's own part of each stat and the part from worn items, and which ability, rune or ammo a skill unlocks next.

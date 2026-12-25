@@ -494,7 +494,7 @@ const MUTANTS = [
   { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'the sale pays twice the catalogue bid',
     find: '      v_gold   := v_gold + v_q * v_row.unit;', repl: '      v_gold   := v_gold + 2 * v_q * v_row.unit;' },
   { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a hunting hero is dispatched',
-    find: '  if v_s.id is not null then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'',
+    find: '  if public.hr_hunt_away(v_s.hunt_id) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'',
     repl: '  if false then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object(\'ok\', false, \'error\', \'hunting\'' },
   { arm: 'LD-PLAY', file: DISPATCH_FILE, why: 'a locked stack is dispatched',
     find: '    if v_row.locked then v_locked := v_locked + 1; continue; end if;', repl: '    if false then v_locked := v_locked + 1; continue; end if;' },

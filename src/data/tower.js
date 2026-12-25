@@ -32,7 +32,7 @@
 // THE PAY (04 section 7, one rule): a kill in the Tower pays each hero the hours table's share of its OWN Level, over pay.refKillsHead kills
 //   a head an hour, times the depth ratio at the gap (the floor's Level - the hero's, PAY.payStepXp a step, held to PAY.gapMax above and
 //   PAY.floor below: src/core/hunt/danger.js gapPayRatio), times pay.payPm / 1000 and the room's share (roomSize / size), shared evenly by
-//   the heroes at the kill, by pay.splitMin at least: a room is the same for one hero as for four, so a hero alone, paid whole, would earn more than hunting. No party table (04 section 7: "a good four earns more a head because it holds deeper"). The Tower is not a
+//   the heroes at the kill, by pay.splitMin at least: a room is the same for one hero as for four, so one paid whole would earn more than hunting. No party table (04 section 7: "a good four earns more a head because it holds deeper"). The Tower is not a
 //   farm: payPm says what a Tower hour pays against a hunting hour on the hours table. refKillsHead is MEASURED (the header's evidence) and
 //   never under PAY.refKillsHead, so the server's one Level XP ceiling a kill (hr_danger_level_xp_max) bounds every Tower kill.
 //

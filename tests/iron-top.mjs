@@ -700,7 +700,7 @@ async function heroKeyRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, mutateEnv: (e) => { inTown(e); e.hero_slots = [0, 1]; e.account = { ...e.account, max_concurrent: 4 }; }, each: (e, slot) => { e.name = ['Aldric', 'Dinah'][slot] || e.name; delete e.party; } }), p = o.page;
   if (!o.up || !(await wait(p, () => document.querySelectorAll('.it-heroes .char-tab .it-face').length === 2, null, 9000))) { fails.push('IT-32 no two heroes in the row'); await o.ctx.close(); return; }
   const on = () => p.evaluate(() => document.querySelector('.char-tab.is-shown .char-tab-name').textContent + ' ' + !!document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)'));
-  const to = async (keys, want) => { await p.keyboard.press(keys); await wait(p, (n) => document.querySelector('.char-tab.is-shown .char-tab-name').textContent === n, want, want ? 5000 : 500); await p.waitForTimeout(500); return on(); };
+  const to = async (keys, want) => { await p.keyboard.press(keys); await wait(p, (n) => document.querySelector('.char-tab.is-shown .char-tab-name').textContent === n, want, want ? 5000 : 500); await wait(p, () => !!document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)'), null, 3000); await p.waitForTimeout(500); return on(); };   // the open window comes back about a second after the hero
   await openWin(p, 'b', 'inventory');
   const tips = await p.$$eval('.it-heroes .it-face', (l) => l.map((e) => e.title.split('\n')[0]));
   const read = [await to('Shift+Digit2', 'Dinah'), await to('Digit1', ''), await to('Shift+Digit1', 'Aldric')];

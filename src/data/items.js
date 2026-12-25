@@ -291,7 +291,6 @@ export const ITEMS={
        the counter the emergency one. */
   cooked_shrimp: {
     n:'Cooked Shrimp', icon:'🍤', v:2, heals:96, foodTier:1, foodClass:'healing',
-    buff:{type:'gather_speed', magnitude:1,  durationMs:120000},
   },
   cooked_trout: {
     n:'Cooked Trout', icon:'🐠', v:5, heals:168, foodTier:2, foodClass:'healing',
@@ -411,8 +410,7 @@ export const ITEMS={
      auto-eat pool gains rungs rather than a cliff. `river_chowder` heals 30
      and `fishers_pie` is the one Feast of the batch (foodClass 'buff'). */
   pikeperch:             {n:'Raw Pikeperch', icon:'🐟', v:15, heals:96},
-  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing',
-    buff:{type:'gather_speed', magnitude:2, durationMs:180000}},
+  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing'},
   /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): what Cooking makes of the two hunted meats. Each heals a quarter more than its band's fish
      (Cooked Shrimp 96, Cooked Trout 168), so a wolf hunt feeds the next one */
   roast_wolf:            {n:'Roast Wolf', icon:'🍖', v:2, heals:120, foodTier:1, foodClass:'healing'},

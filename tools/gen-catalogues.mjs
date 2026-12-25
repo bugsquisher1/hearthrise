@@ -265,7 +265,8 @@ const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
   /* THE COOKBOOK CUT (lane/d-kingsgrate-rivets, 2026-11-18): 2026-09-13 is APPLIED history; the three cut feasts' buff rows leave, ONE forward file, the same wholesale replace. */
   /* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09 4.17): 2027-05-22 is APPLIED history; the cut's cooked foods, pies and feasts' buff rows
      leave, ONE forward file, the same wholesale replace, BEFORE their items leave hr_items (1085, OUT) so no buff row ever names a missing item. */
-  '1082-bench-cut-item-buffs-catalogue.generated.sql');
+  /* 2900: 1082 is APPLIED history; the two gather_speed rows leave (no town job reads a meal, 2026-12-25), ONE forward file, the same wholesale replace. */
+  '2900-item-buffs-catalogue.generated.sql');
 /* THE THIRD GENERATED FILE (2026-09-13, buffs step 3). hr_room_perks is the
    ROOM RUNG -> PERK payload, the same table src/data/perks.js holds for the two
    JS runtimes, so hr_apply can price the Cellar's buffDuration under the

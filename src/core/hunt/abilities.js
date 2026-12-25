@@ -476,6 +476,14 @@ export function firstUsable(inst, hero, sc, only) {
   return got ? Object.assign(got.pick, { rule: got.rule, mask: got.mask, label: got.label }) : null;
 }
 
+/* What a throw or a leap turned stays for all `ms` of its hold, a Stalker too (statuses.js `kept`). */
+function keepOn(inst, sc, u, turned, ms) {
+  for (const m of turned) {
+    applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+    stretchStatus(m, 'kept', u.id, Math.max(0, ms - statusRow('kept').durationMs));
+  }
+}
+
 /**
  * A REACTION'S CAST (src/core/hunt/reactions.js: "casts when ...", Guarding Challenge, Ready Shelter, Lifeline): hero `u` casts `move`
  * (an ability id, or '*heal': its first heal on the bar that can take the target) NOW, out of turn, from the slot on its bar that holds
@@ -675,7 +683,7 @@ function effect(inst, u, row, t, sc, v) {
         strike(t);
         for (const m of near) landHit(inst, sc, u, m, dmg(), el, share, sg);
         /* (one that was on an ally who is no tank turns on the hero for a moment, so the tank's next Challenge can take it) */
-        if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(inst, sc, u, t, row.leap.turnsMs, 1);
+        if (t.alive === true && looseOnAlly(inst, u, t)) keepOn(inst, sc, u, turnFrom(inst, sc, u, t, row.leap.turnsMs, 1), row.leap.turnsMs);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
         break;
       }
@@ -685,10 +693,7 @@ function effect(inst, u, row, t, sc, v) {
         if (row.hooks && t.alive === true) hookTo(inst, u, t, sc);
         afflict(t);
       }
-      if (row.turnsMs) for (const m of turnFrom(inst, sc, u, t, row.turnsMs, row.turns)) {
-        applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
-        stretchStatus(m, 'kept', u.id, Math.max(0, row.turnsMs - statusRow('kept').durationMs));
-      }
+      if (row.turnsMs) keepOn(inst, sc, u, turnFrom(inst, sc, u, t, row.turnsMs, row.turns), row.turnsMs);
       /* (KNOCKED DOWN, Shield Throw: a Stun of `stunMs` on what may be moved, never a boss, a Brute or a Warder) */
       if (row.stunMs && movable(inst, t)) stunFrom(inst, sc, u, t, row.stunMs - statusRow('stunned').durationMs);
       if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }

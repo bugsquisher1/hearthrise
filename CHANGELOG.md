@@ -5,6 +5,29 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.49 — 2026-12-26 (Hobb's Fell)
+
+**Hobb's Fell is open.** A new hunting ground for Levels 62 to 69, between the Muster Barrows and the Pyre Field, with its own monsters, goods and cache.
+
+**Hunting pay follows one rule.** Every hunting ground's gold and XP is now worked out the same way, so some grounds pay more than before and some pay less. Where two open grounds share Levels, one can pay about 15% more gold and less XP, and the other the reverse. Hunts marks them More Gold and More XP, and lists every open ground in Level order.
+
+**Nine new imbuements.** Slayers for Humans, Undead and Elementals, Might, Iron Ward, Fire Ward, Life Leech, Full Belly and Thrift, most of them in three strengths. They last 20 to 30 hours of hunting, and taking one off keeps its unused hours. The old imbuements still work, but can no longer be made.
+
+**26 new Traits on Rares.** Eighteen are on the grounds from the Muster Barrows up. Eight more, at the Coppercap Warrens, Hask's Ford and the Icehouse, are strong with the right weapon or ability.
+
+**Combat skills matter more.** Ten levels in your combat skills are worth about as much as a tier of better gear. Weapon skills raise damage and healing, and Defense lowers damage taken.
+
+**The Tower, the Catacombs and Krell's Hall use the same combat rules as hunts.** Better gear counts for more in the Tower and the Catacombs.
+
+**Watch Replay.** After a hero dies on a hunt, the Hunt Report can play back up to the last 30 seconds before the death. A replay is kept for 7 days.
+
+**See where a stat comes from.** Character shows the hero's own part of each stat and the part from worn items, and which ability, rune or ammo a skill unlocks next.
+
+**Smaller fixes.**
+- A hero in training can do what a hero in town can.
+- The Great Hearth says which Remains Auto-Burn never burns.
+- A hunt no longer ends early when the tank leaves and then comes back into it.
+
 ## v0.3.48 — 2026-12-25 (New Weapons)
 
 **Three new weapons.** Each has its own abilities, Talents, look and starting gear, and a new hero can begin with any of them. Monsters drop them too.

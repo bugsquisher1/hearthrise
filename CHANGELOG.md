@@ -5,6 +5,18 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.51 — 2026-12-27 (Every Weapon Drops)
+
+**Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
+
+**Klappa's Klub is a Signature weapon.** Gray Wolf Pups in Meadowbrook Thicket carry it. When Sweeping Blow hits 3 or more, the next Sunder Armor or Anvil Drop deals double damage. A Klub you already own becomes the Signature.
+
+**Upgrade your Signature weapons.** Upgrade Signature in the Inventory uses up a plain weapon of the same kind with a higher Item Level. The Signature takes its Level and stats and keeps its own name, look and effect. It costs gold, from 362,700 gp at Item Level 20.
+
+**More weapons in the Shop.** Banded Scythe, Banded Javelin and Banded Grimoire are at Level 20 for 22,000 gp. Iron Hatchets, Oak Wand, Ironbound Shield and Oakboard Spellbook are at Level 10.
+
+**No more walking past a full pack.** A group of monsters you have beaten stays gone until your party starts its next lap, so in Hask's Ford, The Icehouse and other grounds the party goes to the group that is there.
+
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 
 **Free Christmas skins.** Pick Santa, Krampus or Snowman in town, or in Character under Outfit. One skin per account, and the pick is permanent. Every hero on your account can wear it, with every weapon type. For accounts made by the end of January 6.

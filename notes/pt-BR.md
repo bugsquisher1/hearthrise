@@ -1,27 +1,11 @@
-## v0.3.50 — 2026-12-26 (Natal e Som)
+## v0.3.51 — 2026-12-27 (Toda Arma Cai)
 
-**Visuais de Natal grátis.** Escolha Papai Noel, Krampus ou Boneco de Neve na cidade, ou em Personagem, na aba Traje. É um visual por conta, e a escolha é permanente. Todos os heróis da sua conta podem usar, com todos os tipos de arma. Para contas criadas até o fim do dia 6 de janeiro.
+**Toda arma pode cair para todo herói.** As caçadas agora dão armas comuns, escudos e grimórios de todos os tipos, não só do tipo que seus heróis usam. Os outros tipos são mais raros, com cerca de um quinto da chance normal. O Matagal de Meadowbrook e Wickstead dão todas as dez armas de Ferro.
 
-**Som novo, desligado até você querer.** Golpes, moedas e menus usam gravações reais, cada lugar tem seu próprio som de fundo, e de vez em quando toca uma música calma. Clique no botão de alto-falante no topo da tela para ligar. Se você já tinha ajustado um volume, seu som continua ligado.
+**A Klava do Klappa é uma arma Exclusiva.** Os Filhotes de Lobo Cinzento do Matagal de Meadowbrook carregam a arma. Quando Golpe Varredor acerta 3 ou mais, o próximo Romper Armadura ou Queda da Bigorna causa o dobro de dano. Uma Klava que você já tem vira a Exclusiva.
 
-**Um ! marca o que está pronto.** Plantações maduras, chaves do Baú da Fogueira, recompensas de chefes, peças de traje, títulos grátis, ofertas e pedidos de amizade mostram um ! até você cuidar deles. A lista de Tarefas começa pela seção Disponível.
+**Melhore suas armas Exclusivas.** Melhorar Arma Exclusiva, no Inventário, consome uma arma comum do mesmo tipo com Nível de Item maior. A Exclusiva recebe o nível e os atributos dela e mantém o próprio nome, visual e efeito. Custa ouro, a partir de 362.700 gp no Nível de Item 20.
 
-**Veja a força dos golpes de um herói.** A janela do personagem tem uma nova aba Dano, com o menor e o maior valor de cada ataque e cura. Detalhes do Item mostra como cada peça de equipamento muda esses valores.
+**Mais armas na Loja.** Foice Reforçada, Dardo Reforçado e Tomo Reforçado estão no nível 20 por 22.000 gp. Machadinhas de Ferro, Varinha de Carvalho, Escudo Reforçado com Ferro e Grimório de Capa de Carvalho estão no nível 10.
 
-**Efeitos Ativos ligados para todos.** Os efeitos do herói aparecem ao lado da barra de ações. Se você desligou essa opção, ela continua desligada.
-
-**Compre espaço na bolsa em qualquer lugar.** Ampliar Bolsa está sempre na janela do Inventário, até durante uma caçada.
-
-**Runas criadas mostram quanto valem.** Configurar Ação diz quanto dano a mais uma runa criada causa em relação à runa da Loja, e Suprimentos do Grupo mostra as runas primeiro.
-
-**A Foice de Corrente puxa com suavidade.** Os monstros puxados deslizam sem dar saltos.
-
-**Correções menores.**
-- Vender Equipamento de Sobra também vende cópias extras de equipamentos melhores que os equipados. Guarda uma de cada, ou duas se for um anel.
-- A Preparação da Caçada lista todas as melhorias que os heróis vão equipar e de qual bolsa cada uma vem.
-- O Relatório da Caçada leva à próxima área quando todos os heróis passaram dos níveis da atual.
-- Com um só herói na caçada, Caçar de Novo usa a barra de ações que combina com a arma equipada agora.
-- O Analisador de Caçada mostra o XP por hora do grupo.
-- O Inventário cabe na tela com o zoom do navegador reduzido.
-- O chat avisa quando perde a conexão.
-- Os controles deslizantes e as caixas de número aparecem certos no Firefox e no Safari.
+**Chega de passar reto por um grupo cheio.** Um grupo de monstros que você venceu só volta quando seu grupo começa a próxima volta. Assim, no Vau do Hask, na Casa do Gelo e em outras áreas, o grupo vai até os monstros que estão lá.

@@ -1,27 +1,11 @@
-## v0.3.50 — 2026-12-26 (Święta i dźwięk)
+## v0.3.51 — 2026-12-27 (Wypada każda broń)
 
-**Darmowe świąteczne skórki.** Wybierz Świętego Mikołaja, Krampusa albo Bałwana w mieście lub w oknie Postać, w zakładce Strój. Jedna skórka na konto, a wybór jest ostateczny. Mogą ją nosić wszyscy bohaterowie na koncie, z każdym rodzajem broni. Dla kont założonych do końca 6 stycznia.
+**Każda broń może wypaść każdemu bohaterowi.** Na polowaniach wypadają teraz zwykłe bronie, tarcze i księgi zaklęć każdego rodzaju, nie tylko tego, którego używają bohaterowie. Inne rodzaje są rzadsze, mają około jednej piątej zwykłej szansy. W Gąszczu Meadowbrook i w Wickstead wypada wszystkie dziesięć żelaznych broni.
 
-**Nowy dźwięk, domyślnie wyłączony.** Ciosy, monety i menu korzystają z prawdziwych nagrań, każde miejsce ma własny dźwięk w tle, a od czasu do czasu gra spokojna muzyka. Aby włączyć dźwięk, naciśnij przycisk głośnika u góry ekranu. Jeśli głośność była już kiedyś ustawiona, dźwięk pozostaje włączony.
+**Maczuga Klappy to unikatowa broń.** Noszą ją Szczenięta Szarego Wilka w Gąszczu Meadowbrook. Gdy Zamaszysty Cios trafi co najmniej 3 cele, następne Rozbicie Pancerza lub Upadek Kowadła zadaje podwójne obrażenia. Maczuga Klappy, którą już masz, staje się unikatowa.
 
-**Znak ! pokazuje, co jest gotowe.** Dojrzałe plony, klucze do Skrzyni Paleniska, nagrody za bossów, części strojów, darmowe tytuły, oferty i zaproszenia do znajomych mają znak !, dopóki się nimi nie zajmiesz. Lista zadań zaczyna się od tego, co jest gotowe.
+**Ulepszaj unikatową broń.** Przycisk Ulepsz unikat w Ekwipunku zużywa zwykłą broń tego samego typu o wyższym Poziomie przedmiotu. Unikat przejmuje jej poziom i statystyki, a zachowuje własną nazwę, wygląd i efekt. Kosztuje to złoto, od 362 700 gp przy Poziomie przedmiotu 20.
 
-**Zobacz, jak mocno uderza bohater.** Okno postaci ma nową kartę Obrażenia z najniższą i najwyższą wartością każdego ataku i leczenia. Opis przedmiotu pokazuje, jak zmienia je dana część sprzętu.
+**Więcej broni w Sklepie.** Okuta Kosa, Okuty Oszczep i Okuty Grymuar są dostępne na poziomie 20 za 22 000 gp. Żelazne Toporki, Dębowa Różdżka, Tarcza Okuta Żelazem i Dębowa Księga Zaklęć są na poziomie 10.
 
-**Aktywne efekty są włączone u wszystkich.** Efekty bohatera widać obok paska akcji. U graczy, którzy sami je wyłączyli, pozostają wyłączone.
-
-**Miejsce w torbie kupisz wszędzie.** Przycisk Powiększ torbę jest zawsze w oknie Ekwipunku, także podczas polowania.
-
-**Wytworzone runy pokazują swoją wartość.** Okno Ustaw akcję podaje, o ile więcej obrażeń zadaje wytworzona runa niż runa ze Sklepu, a Zapasy drużyny pokazują runy na początku.
-
-**Kosa na Łańcuchu przyciąga płynnie.** Przyciągane potwory suną bez przeskoków.
-
-**Mniejsze poprawki.**
-- „Sprzedaj zbędny sprzęt” sprzedaje też nadmiarowe sztuki sprzętu lepszego od założonego. Zostawia po jednej sztuce, a pierścienie po dwie.
-- Przygotowanie do polowania pokazuje każde ulepszenie, które bohaterowie założą, i podaje, z czyjej torby pochodzi.
-- Raport z polowania prowadzi do następnego łowiska, gdy wszyscy bohaterowie przekroczyli poziomy obecnego.
-- Gdy poluje jeden bohater, „Poluj znowu” używa paska akcji pasującego do broni, którą bohater ma teraz założoną.
-- Analiza polowania pokazuje XP drużyny na godzinę.
-- Ekwipunek mieści się na ekranie przy pomniejszonym widoku przeglądarki.
-- Czat informuje o utracie połączenia.
-- Suwaki i pola liczbowe wyglądają dobrze w Firefoksie i Safari.
+**Koniec z mijaniem pełnej grupy.** Pokonana grupa potworów wraca dopiero wtedy, gdy drużyna zaczyna następne okrążenie. Dzięki temu w Brodzie Haska, Lodowni i na innych terenach drużyna idzie do grupy, która tam jest.

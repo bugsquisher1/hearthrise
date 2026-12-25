@@ -1,0 +1,11 @@
+{"key":"flux-m2-s300","id":null,"usage":{"type":"usd","usd":0.005681577258639866}}
+{"key":"flux-m1-s300","id":null,"usage":{"type":"usd","usd":0.00582938739988539}}
+{"key":"flux-m1-s500","id":null,"usage":{"type":"usd","usd":0.005946510871251425}}
+{"key":"flux-m2-s500","id":null,"usage":{"type":"usd","usd":0.00589553517765469}}
+{"key":"flux-m3-s300","id":null,"usage":{"type":"usd","usd":0.005811609109242758}}
+{"key":"flux-m3-s500","id":null,"usage":{"type":"usd","usd":0.0058836054537031385}}
+{"key":"edit96-m1","id":"5f9ea336-c1ed-48d9-bb2f-0a97f54716dc","usage":{"type":"usd","usd":0.022883570398118763}}
+{"key":"edit96-m2","id":"3f2f83e0-beef-4de8-a718-18a4a834b46f","usage":{"type":"usd","usd":0.02291121728515625}}
+{"key":"edit96-m3","id":"e68f1636-3544-45ff-8b7f-c9daba70cd02","usage":{"type":"usd","usd":0.02329636437246535}}
+{"key":"edit192-m1","id":"8dad65e3-c3e8-46ad-8e42-603461441282","usage":{"type":"usd","usd":0.03115371790419685}}
+{"key":"edit192-m2","id":"51b8fb1c-245d-4cd9-af14-4e9ecf146f4f","usage":{"type":"usd","usd":0.03138894837760925}}

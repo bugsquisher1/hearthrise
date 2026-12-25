@@ -12,5 +12,165 @@
   "words": "A giant monstrous beast king boss standing on two thick legs: hulking gray fur, a scarred snout, red eyes and long fangs, a tall crown of rusted iron drain grates, a huge heavy dark red cloak hung with small bones that covers his shoulders and falls closed down his whole back in plain smooth unbroken folds to a ragged hem at his ankles, nothing but red cloth on his back, a heavy iron sewer grate held as a shield in one claw and a long bone mace in the other.",
   "seed": 113,
   "usage": 2
+ },
+ "idle north-west": {
+  "job": "99cddbec-776c-43ce-b479-77ab4d5aba0a",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "8e2708da-834c-4dd2-84ee-214beb5fbe40",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "36785005-6f13-4df4-8c96-5bad404eabb1",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "3e2d8b9c-0256-4ec5-81fa-62e880e48f20",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "cd9e3b84-23ee-43f9-81df-e71d48f4b445",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "23a5a184-db89-402e-b2b8-5bfb4c3cf7d3",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "767e807e-a0f5-4667-a400-d69994a821a9",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "a6f14afd-aea5-46a7-9b8b-8d0e0b983f9a",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "dfa65bee-8a84-46d3-b505-a7ff16f9c41a",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "518f1e64-3a45-45d9-ad7a-dc064d68f79a",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "7759dc81-ef8d-471f-93c7-e0897c606108",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "ece81274-c5ea-46d1-8c1b-587fe1cb05c3",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "a7d57221-3a4a-43af-af5d-ece4b19c3045",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "b35e684b-f82e-46eb-879c-f6f282518bea",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "06715843-e009-415e-833d-b77d8e8918d3",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "6705134a-bca0-4c60-8070-9769b3180051",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "e313bb5a-0312-4951-b187-a1e38502c9cf",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "f0f35ec0-9e7f-40f7-8c7e-61695034ac51",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "bd98bfa6-c1b0-4e30-b46f-fdead770feb5",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "5c9a1232-aa07-4cd5-b34b-edd2133268e0",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "2ee955b1-69ea-4f26-8106-5cd760f015a3",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "3888a257-f396-4a44-8274-0714bcf6f5e4",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "7124b07c-7515-4295-8498-dd4c65b7308a",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "90c75a3a-ddb9-4a54-b99e-5906d03611c9",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "eb5565e4-e897-4df7-8c5c-4b05e8419ce9",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "21ad6871-f740-4033-bad2-def5b3ba6433",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "48945371-1d0f-42ea-91bf-374cf3a17a67",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "022bc508-0b87-4640-a524-25c918926431",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "c0fdc7a4-6ef9-4be0-92b2-be0bd0f6dfab",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "b102c7d9-cd9b-4a9d-960f-cc0ac439f2e2",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "1705553f-ec4d-4069-a8d7-2fc60b3f4f31",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "ad9cc7d1-d334-4d96-a6df-431b6f04fa6f",
+  "usage": 2
+ },
+ "death south": {
+  "job": "7e619389-9999-4b37-b5b3-76132303495d",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "8b87b84d-0dfd-4713-a60e-b8b9087bd88e",
+  "usage": 2
+ },
+ "death east": {
+  "job": "63769d71-df0a-4616-bf61-f032e2b4f57a",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "cfac4fd3-ed7d-4adb-aecd-d22e55c3dfe2",
+  "usage": 2
+ },
+ "death north": {
+  "job": "f857ab62-bd25-4529-a685-266b8a128eea",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "dfe02d8d-bf54-4086-8ea3-c09ce45b8088",
+  "usage": 2
+ },
+ "death west": {
+  "job": "06ce2ca6-7d4f-44ce-9cc2-090d590383d5",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "ca024cb6-fdb5-42c0-bff7-9559ddc8ef35",
+  "usage": 2
  }
 }

@@ -22,5 +22,6 @@ export const barSays = Object.freeze({
   tab: () => t('ironhud.abilities'),
   juice: (item) => t('ironhud.coach_juice', { item }),
   /** What the ring stands on for `card`: the slot's socket in Supplies (it opens every rule of it), or for a free slot its group's Add Ability cell. */
-  ring: (card) => [BAR + '.hi-sup[data-slots~="' + card.barSlot + '"]', BAR + '.hi-gp.is-' + (card.id === 'add_skill' || (ABILITIES[card.spell] && ABILITIES[card.spell].lane !== 'offense') ? 'r' : 'l') + ' .hb-slot.is-plus'],
+  ring: (card) => [BAR + '.hi-sup[data-slots~="' + card.barSlot + '"]',
+    BAR + '.hi-gp[data-lanes~="' + (card.id === 'add_skill' ? 'support' : ABILITIES[card.spell] ? ABILITIES[card.spell].lane : 'offense') + '"] .hb-slot.is-plus'],
 });

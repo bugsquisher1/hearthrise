@@ -306,6 +306,12 @@ export async function rules(base) {
     const own = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
     const DOORS = [['food', food, /^Add Cooked Shrimp to heal in a fight\.$/, null], ['crowd', own('turning_cut'), /^Add Sweeping Blow for fights with several enemies\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /^Add Stagger to stop his heavy bite\.$/, 'stagger']];
     const { barSays } = await imp('src/shell/widgets/iron-coach.js');
+    /* the free slot it rings stands in the group that will hold the ability: a healer's damage ability goes on the right, a fighter's on the left (played with a Staff, 2026-12-25) */
+    const { barGroups } = await imp('src/shell/bar-groups.js');
+    for (const [role, spell, side] of [['healer', 'green_sickness', 1], ['melee', 'flame_strike', 0]]) {
+      const plus = barSays.ring({ id: 'cellar_crowd', barSlot: 3, spell }).pop(), at = barGroups([], role).groups.findIndex((g) => g.lanes.some((l) => plus.includes('[data-lanes~="' + l + '"]')));
+      if (at !== side) fails.push('TO-15 a ' + role + "'s " + spell + ' rings ' + plus);
+    }
     let bar = [strike, null];
     for (const [door, answer, words, spell] of DOORS) for (const inParty of [false, true]) {
       const c = lesson(200, { door, slots: bar, inParty, grouped: barSays });

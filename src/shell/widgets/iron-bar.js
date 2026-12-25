@@ -150,6 +150,7 @@ function patchGroups(el, n, two) {
   n.plan.groups.forEach((g, k) => {
     const gp = el.querySelector('.hi-gp.is-' + 'lr'[k]), rows = gp.querySelector('.hi-rows'), label = t('ironhud.group_' + g.id);
     text(gp.querySelector('.hi-gh'), label);
+    gp.setAttribute('data-lanes', g.lanes.join(' '));   // where a tip's free slot is: a healer's damage abilities stand on the right (iron-coach.js ring)
     const cells = groupCells(g.at, n.plan.next, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
     if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
   });

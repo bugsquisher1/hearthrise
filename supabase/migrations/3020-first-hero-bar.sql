@@ -8,6 +8,8 @@
 --   hr_first_hero_bar()     AFTER INSERT on character_names, slot 0 only, a hero with no Level XP and no stored bar.
 --   hr_first_hero_supplies()  AFTER INSERT on account_kits 'recruits': each of the start bar's food and drink rules the first hero's bar has
 --     not got is added before its first party hunt (a hero taught food in the Cellar has the food, never the Shop's food or a drink).
+--     A healer's Mend starts at half health, under the food: alone at 70% it spent all its mana on itself in a minute and the Cellar's crowd
+--     ability was never cast once (played 2026-12-25). With a party to heal it goes to the usual 70%, unless the player has changed it.
 -- Internal functions, no client grant; they write only the row's own player_action_sets. No gold, item or XP moves.
 -- REVERSIBLE: drop both triggers and both functions. Bars already stored are ordinary bars.
 -- ═════════════════════════════════════════════════════════════════════════
@@ -23,7 +25,7 @@ begin
     when 'practice_hatchets' then '{"id":"s1","action":{"type":"ability","id":"rend","store":"plain_rupture_rune"},"conditions":[],"join":"and"}'
     when 'practice_bow' then '{"id":"s1","action":{"type":"ability","id":"hunters_mark"},"conditions":[],"join":"and"}'
     when 'practice_wand' then '{"id":"s1","action":{"type":"ability","id":"arcane_barrier","store":"plain_earth_rune"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":85}],"join":"and"}'
-    when 'practice_staff' then '{"id":"s1","action":{"type":"ability","id":"greater_mend","store":"plain_water_rune"},"conditions":[{"metric":"ally_hp_pct","op":"lt","value":70,"subject":"lowest"}],"join":"and"}'
+    when 'practice_staff' then '{"id":"s1","action":{"type":"ability","id":"greater_mend","store":"plain_water_rune"},"conditions":[{"metric":"ally_hp_pct","op":"lt","value":50,"subject":"lowest"}],"join":"and"}'
     when 'practice_javelin' then '{"id":"s1","action":{"type":"ability","id":"impale"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'
     when 'practice_scythe' then '{"id":"s1","action":{"type":"ability","id":"reap"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'
     when 'practice_grimoire' then '{"id":"s1","action":{"type":"ability","id":"slow_rot","store":"plain_poison_rune"},"conditions":[],"join":"and"}'
@@ -40,7 +42,10 @@ returns trigger language plpgsql security definer set search_path = public, pg_c
 begin
   if new.grant_key <> 'recruits' then return null; end if;
   /* a bar the player saved is padded to its twenty places with nulls: the rules it holds are what is kept and counted */
-  update public.player_action_sets a set updated_at = now(), slots = jsonb_path_query_array(a.slots, '$[*] ? (@ != null)') || coalesce((
+  update public.player_action_sets a set updated_at = now(), slots = (
+      select coalesce(jsonb_agg(case when m.s->'action'->>'id' = 'greater_mend' and jsonb_array_length(m.s->'conditions') = 1 and m.s->'conditions'->0->>'metric' = 'ally_hp_pct'
+          and m.s->'conditions'->0->'value' = '50'::jsonb then jsonb_set(m.s, '{conditions,0,value}', '70') else m.s end order by m.n), '[]'::jsonb)
+        from jsonb_array_elements(jsonb_path_query_array(a.slots, '$[*] ? (@ != null)')) with ordinality m(s, n)) || coalesce((
       select jsonb_agg(r.v order by r.n) from jsonb_array_elements('[
     {"id":"s_food","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"},
     {"id":"s_food_store","action":{"type":"consume","id":"salted_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"},
@@ -83,6 +88,8 @@ begin
         where a.user_id = v_u and a.slot = 0 and a.preset = 0; end if;   -- the hero who added its own food in the Cellar, saved as the client saves it
       insert into public.account_kits (user_id, grant_key, slot, set_id) values (v_u, 'recruits', 1, null);
       select a.slots into v from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = 0;
+      if v_set = 'healer' and coalesce((select s->'conditions'->0->>'value' from jsonb_array_elements(v) s where s->'action'->>'id' = 'greater_mend'), '') <> '70' then
+        raise exception 'VERIFY: a healer with a party still waits for half health: %', v; end if;
       if jsonb_array_length(v) <> 4 or coalesce((public.hr_hunt_bar_check(v)->>'ok')::boolean, false) is not true then
         raise exception 'VERIFY: the recruits left the % hero without food: %', v_set, v; end if;
     end loop;

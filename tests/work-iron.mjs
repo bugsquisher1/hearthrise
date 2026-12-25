@@ -501,9 +501,10 @@ async function checks(overrides, shots, opts) {
       await click(page, '.wk-busy-ask [data-hs-act="confirm-yes"]', 700).catch(() => {});
       const after = await row();
       if (ends().length !== 1 || ends()[0].p_early !== true || after.job !== 'ore_b0' || after.busy !== null || after.ask !== null || !after.start) fails.push('WK-14 the yes' + at + ' sent ' + JSON.stringify(ends()) + ' and left ' + JSON.stringify(after));
-      job(s.env, true); await pushEnvelope(page, s); await page.waitForTimeout(400);
+      /* A FINISHED JOB IS COLLECTED BY ITSELF (town-poll.js settleDoneJob, 2026-12-25): no Collect to find, the goods land and the order is free */
+      job(s.env, true); await pushEnvelope(page, s); await page.waitForTimeout(700);
       const due = await row();
-      if (!lang && due.busy !== 'Finished|Cooked Shrimp||Collect') fails.push('WK-14 a finished job' + at + ' reads ' + JSON.stringify(due));
+      if (ends().length !== 2 || ends()[1].p_early !== false || due.busy !== null || !due.start) fails.push('WK-14 a finished job' + at + ' sent ' + JSON.stringify(ends()) + ' and reads ' + JSON.stringify(due));
       if (errors.length) fails.push('WK-14 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }

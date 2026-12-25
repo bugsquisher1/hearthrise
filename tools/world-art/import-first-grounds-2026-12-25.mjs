@@ -67,15 +67,15 @@ const turned = (img) => { const f = flipX(img), out = createImage(img.width, img
 
 const coloursOf = (img, into) => { for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] >= ALPHA_CUT) into.add('#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('')); };
 
-/** How far a frame must move, whole, to stand on contact row `ay`: up when a pixel is under it, down when its feet are more than HOP over it. */
-function toFloor(img, ay) {
-  const m = measureFrame(img), under = Math.max(countBelow(m.mask, img.width, img.height, ay) ? m.box.y1 - ay : 0, m.foot - ay);
-  return under > 0 ? -under : m.foot < ay - HOP ? Math.min(ay - HOP - m.foot, ay - m.box.y1) : 0;
+/** How far a frame must move, whole, to stand on contact row `ay`: up when a pixel is more than `tips` under it, down when its feet are more than `hop` over it. */
+function toFloor(img, ay, tips = 0, hop = HOP) {
+  const m = measureFrame(img), low = ay + tips, under = Math.max(countBelow(m.mask, img.width, img.height, low) ? m.box.y1 - low : 0, m.foot - low);
+  return under > 0 ? -under : m.foot < ay - hop ? Math.min(ay - hop - m.foot, low - m.box.y1) : 0;
 }
 
 /** One creature: its sheet, its sidecar, and what the reader should know about it. */
 export function importOne(id, row) {
-  const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03;
+  const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03, tips = row.spindly || 0;
   const dirOf = (clip, d) => { const take = ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all; return join(ROOT, MOVES, row.from, clip + (take ? '.' + take : ''), NAME[d]); };
   /* `swap` { clip: { facing: other clip } }: a facing whose own drawing went wrong takes another clip's */
   const raw = (clip, d) => read(((row.swap || {})[clip] || {})[d] || clip, d);
@@ -93,7 +93,7 @@ export function importOne(id, row) {
     const put = (dy, h) => { const o = createImage(fw, h); blit(o, clean, 0, 0, clean.width, clean.height, seat[d][0], seat[d][1] + dy, true); return o; };
     let dy = 0;
     if (!row.hover || label.startsWith('death') || label.startsWith('corpse')) {
-      dy = toFloor(put(0, fh + ROOM), ay);
+      dy = toFloor(put(0, fh + ROOM), ay, tips);
       if (dy) moved.push(`${label} ${dy}`);
     }
     const out = put(dy, fh);
@@ -112,7 +112,7 @@ export function importOne(id, row) {
       if (name === 'idle') {
         const still = laid(src[0], d, `idle ${d}`);
         clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir).frames;
-        if (row.spindly) clips.idle.frames[d] = clips.idle.frames[d].map((im) => { const dy = toFloor(im, ay), o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
+        if (row.spindly) clips.idle.frames[d] = clips.idle.frames[d].map((im, i) => { const dy = toFloor(im, ay, tips, i ? HOP : 1), o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
         continue;
       }
       const lay = (def.by || {})[d] || def.lay;
@@ -126,7 +126,7 @@ export function importOne(id, row) {
   const sheet = createImage(cols * fw, order.length * FACINGS.length * fh);
   order.forEach((n, a) => FACINGS.forEach((d, r) => clips[n].frames[d].forEach((im, c) => blit(sheet, im, 0, 0, fw, fh, c * fw, (a * FACINGS.length + r) * fh, true))));
   const sidecar = {
-    id, class: row.cls, style: 's1', material: 'native', source: id + '.png', anchor_px: [ax, ay], footprint: [1, 1], ...(row.hover ? { hover_px: row.hover } : {}),
+    id, class: row.cls, style: 's1', material: 'native', source: id + '.png', anchor_px: [ax, ay], footprint: [1, 1], ...(row.hover ? { hover_px: row.hover } : {}), ...(tips ? { overhang_px: [0, 0, tips, 0] } : {}),
     anims: order.map((n) => ({ name: n, fps: clips[n].fps, loop: clips[n].loop, ...(clips[n].hit !== undefined ? { hit: clips[n].hit } : {}), dirs: Object.fromEntries(FACINGS.map((d) => [d, clips[n].frames[d].length])) })),
     notes: `Drawn 2026-12-25 for the first hunting grounds (${MOVES}/${row.from}); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn.`,
   };

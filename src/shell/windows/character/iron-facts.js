@@ -61,8 +61,8 @@ export function skillFacts(cs) {
 export function partsOf(cs) {
   const me = levelOf(cs), lv = skillLevelsOf(cs), equipment = equipmentOf(cs), v = heroVitalsOf(cs), c = combatFacts(cs);
   if (!me || !lv || !equipment) return null;
-  return statParts({ level: me.level, levelXp: me.xp, xp: Object.fromEntries(Object.entries(lv).map(([k, s]) => [k, s.xp])), defense: lv.defense ? lv.defense.level : 1, equipment, critFood: foodLeft(cs, 'damage_crit') !== null },
-    { hpMax: v.hpMax, manaMax: v.manaMax, defence: c && c.defence, accuracyPct: c && c.accuracyPct, critPct: c && c.critPct, damage: c && c.damage });
+  return statParts({ level: me.level, xp: Object.fromEntries(Object.entries(lv).map(([k, s]) => [k, s.xp])), defense: lv.defense ? lv.defense.level : 1, equipment, critFood: foodLeft(cs, 'damage_crit') !== null },
+    { hpMax: v.hpMax, manaMax: v.manaMax, defence: c && c.defence, accuracyPct: c && c.accuracyPct, critPct: c && c.critPct });
 }
 
 /* the soonest a food of this kind runs out, in ms, or null */

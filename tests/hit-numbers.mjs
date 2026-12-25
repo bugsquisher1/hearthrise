@@ -12,13 +12,15 @@
 //   HN-PARTS  each of those parts moves the basic attack or an ability on its own, so none is left out, and Defense Traits or a Trait that waits on a
 //             weakness, low Health or an ally moves nothing
 //   HN-SHEET  with no Trait, Talent or imbuement the basic attack is the server sheet's Damage row
+//   HN-VIEW   the Overview's Damage is the Damage tab's Basic Attack, with every part on and with none (13-19 against 15-22, 2026-12-25), and its card's row
+//             with nothing worn is below it
 //   HN-ALL    every Trait at every rank and every weapon type's whole Talent board answers whole numbers, least never over most
 //   HN-SWAP   a piece compared in Item Details (src/shell/hit-swap.js) gives the hits of the same hero with it really on, as the server would then hold
 //             that hero: a tier up leaves Temper off, a tier down keeps it, a Rare brings its rarity and Trait, a Tower weapon its own; a worn piece says nothing
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-// mutant-anchors: src/shell/hit-numbers.js src/shell/hit-swap.js
+// mutant-anchors: src/shell/hit-numbers.js src/shell/hit-swap.js src/shell/windows/character/iron-overview.js
 // ci-step: client-guards | The Damage tab's least and most hits are what a real fight lands
 // ci-run: node tests/hit-numbers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hit-numbers.mjs --mutate
@@ -41,7 +43,7 @@ const PLAIN = { style: false, temper: false, rarity: false, food: false, traits:
 
 async function load(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { HN: await imp('src/shell/hit-numbers.js'), HS: await imp('src/shell/hit-swap.js'), PS: await imp('src/session/piece-sections.js'), V: await imp('src/shell/item-verdicts.js'), D: await imp('src/core/hunt/danger.js'), GS: await imp('src/data/gear-steps.js'), XP: await imp('src/core/xp.js'), AB: await imp('src/data/abilities.js'), TR: await imp('src/data/traits.js'), R: await imp('src/core/roads.js'),
+  return { OV: await imp('src/shell/windows/character/iron-overview.js'), HN: await imp('src/shell/hit-numbers.js'), HS: await imp('src/shell/hit-swap.js'), PS: await imp('src/session/piece-sections.js'), V: await imp('src/shell/item-verdicts.js'), D: await imp('src/core/hunt/danger.js'), GS: await imp('src/data/gear-steps.js'), XP: await imp('src/core/xp.js'), AB: await imp('src/data/abilities.js'), TR: await imp('src/data/traits.js'), R: await imp('src/core/roads.js'),
     PR: await imp('src/core/practice-run.js'), HG: await imp('src/core/hunt-ground.js'), I: await imp('src/data/items.js'), M: await imp('src/data/monsters.js'), SR: await imp('src/data/rule-subjects.js'),
     TT: await imp(EDGE + '/talent-test.js'), SHEET: await imp(EDGE + '/character-sheet.js'), SEED: await imp(EDGE + '/hunt-seed.js') };
 }
@@ -148,6 +150,13 @@ export async function pure(base) {
     const { cs, env } = heroOf(L, d, { ...ALL, style: false, traits: false, talents: false, imbue: false }, L.PR.PRACTICE.startMs), r = L.HN.hitTable(L.HN.hitHeroOf(cs))[0], s = env.character_sheet.combat.damage;
     if (r.min !== s.min || r.max !== s.max) say('HN-SHEET', d + ' reads ' + r.min + ' to ' + r.max + ', the sheet ' + s.min + ' to ' + s.max);
   }
+  /* THE OVERVIEW beside the tab */
+  for (const d of all) for (const on of [PLAIN, ALL]) {
+    const { cs } = heroOf(L, d, on, L.PR.PRACTICE.startMs), [r] = tabOf(L, d, on), cards = [], html = L.OV.combatRows(cs, { add: (k, c) => (cards.push(c), '') }, {}, ['damage']);
+    const says = (html.match(/\d+–\d+/g) || []).join(), bare = cards.length === 1 && cards[0].rows.length ? /** @type {string} */ (cards[0].rows[0][1]).split('–').map(Number) : [];
+    if (says !== r.min + '–' + r.max) say('HN-VIEW', d + (on === ALL ? ' with everything' : ' plain') + ': the Overview says ' + says + ', the Damage tab ' + r.min + '–' + r.max);
+    if (!(bare[0] > 0 && bare[1] < r.max)) say('HN-VIEW', d + ': with nothing worn it says ' + bare.join('–'));
+  }
   /* THE SWAP: what Item Details says against the hero who has it on */
   const NOW = L.PR.PRACTICE.startMs, rare = (id, slot, trait) => ({ id: '00000000-0000-4000-8000-000000000099', base: id, slot, rarity: 'very_rare', traits: trait ? [{ id: trait, rank: 2 }] : [], signature: null, il: L.D.itemLevelOf(L.I.ITEMS[id]), worn: null, stored: false });
   for (const [d, slot, id, piece] of SWAPS) for (const on of [PLAIN, ALL]) {
@@ -169,6 +178,8 @@ const F = 'src/shell/hit-numbers.js';
 const MUTANTS = [
   ['HN-CRIT the average leaves critical hits out', F, '(critChancePm(u) / 1000) * (COMBAT_BALANCE.critMult - 1)', '0'],
   ['HN-FIGHT gear counts once', F, ", gearLevel: hero.level }", ' }'],
+  ['HN-VIEW the Overview says the server row, Talents and Traits left out', 'src/shell/windows/character/iron-overview.js', 'dealt(hero ? basicHit(hero) : c.damage)', 'dealt(c.damage)'],
+  ['HN-VIEW nothing worn still counts the gear', F, 'equipment = bare ? {} : worn', 'equipment = worn'],
   ['HN-SWAP Temper rides up a tier', F, 'stays ? x.seated :', 'true ? x.seated :'],
   ['HN-SWAP the old piece leaves its rarity behind', F, '&& !(swap && swap.slot === k)', ''],
   ['HN-SWAP a Rare is read as its plain base', 'src/shell/hit-swap.js', 'piece: item.piece ? pieceById(cs, item.piece) : null', 'piece: null'],

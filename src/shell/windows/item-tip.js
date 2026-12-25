@@ -86,7 +86,7 @@ export function tipHtml(id, o) {
   if (opt.imbue) h += tl('item.imbued', t('item.imbue_left', { name: opt.imbue.name, left: hoursWords(opt.imbue.msLeft) }));
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:
      the Bramble Blade's tip said only +2/+2; its bane was a line of its own until lane/a-compare-lines put it with the stats and the compare). */
-  const stats = statLines(id), adds = iron ? pieceVital(id) : null;   // the new interface: what its weight gives is one more number
+  const stats = statLines(id, opt.piece), adds = iron ? pieceVital(id) : null;   // the new interface: what its weight gives is one more number
   const given = stats.map((s) => ({ label: s.label, text: s.text })).concat(adds ? [{ label: t(adds.pool === 'hp' ? 'sheet.max_health' : 'sheet.max_mana'), text: adds.pct }] : []);
   if (given.length) h += '<dl class="hw-tip-stats">' + given.map((s) => '<dt>' + esc(s.label) + '</dt><dd>' + esc(s.text) + '</dd>').join('') + '</dl>';
   /* A piece's perks (src/data/jewelry.js): the name, then a label and value row a fact (../perk-rows.js); each counts once on a hero, however many pieces carry it. */

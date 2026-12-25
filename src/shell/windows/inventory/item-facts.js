@@ -4,7 +4,7 @@
 //   subjectOf(st)            { key, id, piece, slot, qty, same } | null: a free Rare (sc.piece; `same`: it and its copies, the cell's own last), a worn piece (sc.worn, its slot) or the picked stack
 //   settleNext(st)           the item left the bag: its slot, the one after it, or none is picked (afterIt says which)
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
-//   statsOf(id)              Map stat key -> number, every number a piece gives
+//   statsOf(id, piece)       Map stat key -> number, every number a piece gives, as the Rare `piece` or plain
 //   statName(key)            its name, never shortened                            statText(key, v, signed)   its number
 //   effectsOf(id, level)     [[label, value]] of a stack that is no gear          heroRows(st, item)          item-verdicts.js rows, viewed hero's marked
 //   huntHold(row, id, piece) why this hero may not change into it now, as { why, town } or null (gear-gate.js huntSwapRefusal's rule, in two words)
@@ -107,7 +107,7 @@ export function typeWords(id, piece) {
 
 /* ── its numbers ── */
 export { statName, statText };
-export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
+export const statsOf = (id, piece = null) => new Map(id ? statLines(id, piece).map((s) => [s.key, s.value]) : []);
 export function effectsOf(id, level) {
   const it = ITEMS[id] || {}, out = [], dr = DRINK_ITEMS[id], imb = imbueOfItem(id);
   if (it.heals > 0) out.push([t('details.restores_health'), whole(it.heals)]);

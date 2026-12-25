@@ -87,10 +87,9 @@ function piecesInput(raw) {
 }
 /* the piece worn in `slot` now: one the input names whose base the slot still holds (the server's own join, hr_worn_traits_of) */
 const pieceIn = (o, slot, cur) => (o.pieces && o.pieces[slot] && cur && o.pieces[slot].base === cur ? o.pieces[slot] : null);
-/* THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a Trait,
-   was never offered): [{ id, base, rarity, traits }] the caller chose (the shell: the ones whose Trait's seat is this hero's). A Rare or a
-   Very Rare only (a Signature is the player's call). Each weighs as its base's numbers and its steps, as a worn piece does (pieceStepsPm),
-   so a same-base Rare beats its plain twin by its Traits and a plain piece of more steps still beats it. */
+/* THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON: [{ id, base, rarity, traits }] the caller chose (the shell: the ones whose Trait's seat is this hero's). A Rare or a
+   Very Rare only (a Signature is the player's call). Each weighs as its base's numbers and its steps, as a worn piece does
+   (pieceStepsPm): a plain piece of more steps still beats it. */
 const FREE_RARITIES = new Set(['rare', 'very_rare', 'hearthforged']);
 function freeInput(raw) {
   const out = [];
@@ -364,10 +363,11 @@ function bestFor(slot, worn, left, o, wasBare = false) {
        numbers, its Trait the gain */
     if (move ? !resistsLost(now, after).length : dominates(after, now) || (carries(id, o.role) && same(after, now))) better.push({ id, after, at: at.get(id), carries: carries(id, o.role) });
   }
-  /* ...and a free Rare the same way: at its base's numbers its Traits are the gain, so a same-base Rare beats the worn plain twin */
+  /* ...and a free Rare the same way, its Traits a gain. `asRare`: its rarity's Defense */
+  const held = piece ? o.asRare(now, cur, piece) : now;
   for (const p of free) {
-    const after = numbersOf(Object.assign({}, worn, { [slot]: p.base }), o.level, set, o.skills);
-    if (move ? !resistsLost(now, after).length : dominates(after, now) || same(after, now)) better.push({ id: p.base, piece: p, after, at: pieceStepsPm(slot, p, o.role), carries: true });
+    const after = o.asRare(numbersOf(Object.assign({}, worn, { [slot]: p.base }), o.level, set, o.skills), p.base, p);
+    if (move ? !resistsLost(held, after).length : dominates(after, held) || same(after, held)) better.push({ id: p.base, piece: p, after, at: pieceStepsPm(slot, p, o.role), carries: true });
   }
   let front = better.filter((c) => !better.some((x) => x !== c && beats(x, c, o.role)));
   if (!front.length) return tradeOf(slot, cur, now, fits, worn, o, set);
@@ -414,11 +414,11 @@ export function preferredWeight(chosen, equipment, role) {
 /**
  * WHAT "WEAR UPGRADES" PUTS ON: the pick, no words (the shell's upgrade-plan.js upgradePlan words it; the Start's server half,
  * supabase/functions/hr-accrue/company-wear.js, wears its `ops`).
- * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
+ * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null, start?: boolean, asRare?: Function }} o
  *        all from the server's state (the bag, the worn set, the skills with their xp, the Level, `chosen`: dressWeight's, the only weight a worn piece is moved to, `prefer`: preferredWeight's, which settles a tie, and `pieces`: the Trait
  *        pieces this hero wears, { equip slot: { base, rarity, traits, signature } }, weighed in steps: the header above bestFor's helpers;
  *        `free`: the account's free Rares this hero may put on, freeInput's)
- * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, replaces:string|null, before:any, after:any, moved?:boolean, ends?:number}[],
+ * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, replaces:string|null, before:any, after:any, moved?:boolean, ends?:number, byHand?:boolean}[],
  *             choices: {slot:string, ids:string[], keeps?:string, lost?:any[], gainFrom?:any, gainTo?:any}[] }}  `ops` is the ONE `equip` delta;
  *             a pick with `piece` (a free Rare's id, `id` its base) is no part of it: it goes on by its own verb (hr_piece_wear)
  */
@@ -432,7 +432,7 @@ export function pickUpgrades(o) {
     /* the Trait pieces this hero wears, weighed in steps (the header above slotWeightPm) */
     pieces: piecesInput(o && o.pieces),
     /* the free Rares it may put on, each at most once (`used`) */
-    free: freeInput(o && o.free), used: new Set(),
+    free: freeInput(o && o.free), used: new Set(), asRare: (o && o.asRare) || ((n) => n),
     chosen, prefer: chosen || (o && PREFER.has(o.prefer) ? o.prefer : null) };
   const ops = {}, picks = [], choices = [];
   /* the pick never changes the role (sameHands, sameOffhand), so one read serves it */

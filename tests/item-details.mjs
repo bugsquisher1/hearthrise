@@ -23,6 +23,8 @@
 //   ID-9  a hero is led to its own role's armor in every role and slot: Equip Upgrades never puts another role's piece over it, a Rare whose Trait
 //         does nothing for the hero never keeps it off, and Item Details and the Hunt Report light no Equip for such a piece
 //   ID-10 a jewelry perk a swap would cost is named first, in red, and never read as an Upgrade: every ring, necklace and pair of earrings, every role
+//   ID-11 a Rare's Defense is said as the fight counts it, its rarity's item Levels in it, on its card, in every comparison and in the worn set's sum: never under a Fine piece
+//         of its tier it beats (2026-12-25: a Rare Iron Platebody read "−2 Defense" beside one). What a rarity does not move in a fight reads as its base's
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Item Details - its verdicts, its place and its words
 // ci-run: node tests/item-details.mjs
@@ -33,7 +35,10 @@ import * as Verdicts from '../src/shell/item-verdicts.js';
 import * as Names from '../src/shell/stat-names.js';
 import * as Place from '../src/shell/windows/inventory/item-place.js';
 import * as Facts from '../src/shell/windows/inventory/item-facts.js';
-import { roleOfSet, statLines } from '../src/shell/bag-model.js';
+import { compare, roleOfSet, statLines } from '../src/shell/bag-model.js';
+import { wornSum } from '../src/shell/windows/inventory/iron-sums.js';
+import { upgradePlan } from '../src/shell/upgrade-plan.js';
+import { heroSnapshot, loadoutOf } from '../src/core/member.js';
 import { ITEMS } from '../src/data/items.js';
 import { TRAITS } from '../src/data/traits.js';
 import { baseOfCut } from '../src/data/gear-cuts.js';
@@ -165,6 +170,7 @@ export function checks(o = {}) {
   /* the sweep is played for the tree itself and for the mutants that touch it */
   if (o.gear || !Object.keys(o).length) rightGear(V, must);
   if (o.perks || !Object.keys(o).length) perksKept(V, must);
+  if (o.rares || !Object.keys(o).length) rareChecks(V, o, must);
   return bad;
 }
 
@@ -228,6 +234,33 @@ function perksKept(V, must) {
   must('ID-10', say('perk.surge') + ' ' + words('perk.surge', -0.067) === 'Surge −6.7%', 'a lost Surge is said as ' + say('perk.surge') + ' ' + words('perk.surge', -0.067));
 }
 
+/* ID-11 */
+function rareChecks(V, o, must) {
+  const lines = o.statLines || statLines, stat = (id, p) => Object.fromEntries(lines(id, p).map((s) => [s.key, s.value])), rare = (base, rarity = 'rare') => ({ id: 'r1', base, rarity, traits: [], signature: null });
+  /* what the engine makes of one piece, plain or a Rare: its protection, its aim and its critical chance */
+  const fight = (slot, id, rarity) => { const equipment = { [slot]: id }, s = heroSnapshot({ skills: { melee: 5e4, defense: 5e4 }, levelXp: 2e5 }, { ...loadoutOf(equipment, ITEMS), equipment, items: ITEMS, bonus: () => 0, wornRarity: rarity ? { [slot]: rarity } : null }); return s; };
+  let n = 0;
+  for (const id of Object.keys(ITEMS)) {
+    const it = ITEMS[id], fine = ITEMS[id + '_fine'];
+    if (!fine || !it.slot) continue;
+    n++;
+    const slot = it.slot === 'ring' ? 'ring1' : it.slot, own = stat(id), as = stat(id, rare(id)), up = stat(id, rare(id, 'very_rare')), a = fight(slot, id), b = fight(slot, id, 'rare');
+    must('ID-11', a.acc === b.acc && a.critPm === b.critPm && a.def === b.def && b.armorGearPm > a.armorGearPm, id + ': the fight counts a rarity in another way than its card says');
+    for (const k of Object.keys(own)) if (k !== 'defB' || !it.armourClass) must('ID-11', as[k] === own[k], id + ': a Rare\'s ' + k + ' reads ' + as[k] + ', which no fight counts');
+    if (it.armourClass) must('ID-11', as.defB >= (stat(id + '_fine').defB || 0) && as.defB > (own.defB || 0) && up.defB >= as.defB, id + ': Defense reads ' + own.defB + ' plain, ' + as.defB + ' Rare, ' + up.defB + ' Very Rare');
+  }
+  must('ID-11', n > 100, 'only ' + n + ' pieces were read');
+  /* the same number in every place that says it */
+  const body = 'iron_platebody', p = rare(body), was = ITEMS.iron_platebody_fine.defB, now = stat(body, p).defB, h = hero(0, { ...WAYS.tank, body: 'iron_platebody_fine' }, 30), row = V.verdictFor(V.itemOf(p), h), change = (r) => (r.changes.find((c) => c.key === 'defB') || { delta: 0 }).delta;
+  must('ID-11', change(row) === now - was && now > was && row.verdict === 'upgrade', 'a Rare Iron Platebody over a Fine one reads Defense ' + change(row) + ', ' + row.verdict);
+  const back = V.verdictFor(V.itemOf('iron_platebody_fine'), { ...h, eq: { ...h.eq, body }, pieces: { body: p } });
+  must('ID-11', change(back) === was - now && back.verdict === 'downgrade', 'a Fine one over the Rare reads Defense ' + change(back) + ', ' + back.verdict);
+  must('ID-11', compare(body, 'iron_platebody_fine', null, { piece: p }).find((d) => d.key === 'defB').delta === now - was, 'the hover card says another Defense than Item Details');
+  must('ID-11', wornSum({ body }, 'defB', { body: p }) === now && wornSum({ body }, 'defB') === ITEMS[body].defB, 'the worn set\'s Defense is not its cards\'');
+  const pick = upgradePlan({ equipment: { ...WAYS.tank, body: 'iron_platebody_fine' }, bag: [], skills: {}, level: 30, pieces: {}, free: [p] }).picks.find((x) => x.slot === 'body');
+  must('ID-11', !!pick && pick.piece === 'r1' && pick.gains.some((g) => g.text.startsWith('+' + (now - was) + ' ')), 'Equip Upgrades says the Rare gives ' + (pick ? pick.gains.map((g) => g.text).join(', ') : 'nothing'));
+}
+
 const over = (fn) => (item, h) => fn(Verdicts.verdictFor(item, h));
 const MUTANTS = [
   ['ID-1', 'any ammo that fits is an Upgrade', { verdictFor: over((r) => (r.slot === 'ammo' && r.verdict === 'downgrade' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
@@ -260,6 +293,8 @@ const MUTANTS = [
   ['ID-10', 'a perk in permille', { perks: 1, statText: (k, v) => Names.statText('steadyPm', v) }],
   ['ID-9', 'a Start picks as a press does', { gear: 1, pickUpgrades: (o) => pickUpgrades({ ...o, start: false }) }],
   ['ID-9', 'a plan with no role\'s weight', { gear: 1, pickUpgrades: (o) => pickUpgrades({ ...o, chosen: null, prefer: null }) }],
+  ['ID-11', 'a Rare\'s card prints its plain base', { rares: 1, statLines: (id) => statLines(id) }],
+  ['ID-11', 'a comparison reads the plain base', { rares: 1, verdictFor: (item, h, at) => Verdicts.verdictFor({ ...item, rare: null }, h, at) }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],
 ];
 

@@ -36,7 +36,7 @@ import { ratioAt, ammoStepsOf } from '../core/hunt/amount.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { bagOf, equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { plusOf } from './iron-stats.js';
+import { defenseOf, plusOf } from './iron-stats.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
 import { traitUse, traitSeat, itemTraits, traitSlots, slotTraits } from '../render/source-names.js';
 import { equipOps, roleOfSet } from './bag-model.js';
@@ -66,7 +66,7 @@ const round = (v) => Math.round(v * 1e4) / 1e4;
 /** An item as this file reads one: a catalogue id, or one of the account's Rares (piece-sections.js). `worn`: where it is worn, or null. */
 export function itemOf(x, worn = null) {
   const p = x && typeof x === 'object' ? x : null, id = p ? p.base : x;
-  return { id, piece: p ? p.id : null, plus: plusOf(id, p), traits: p ? p.traits : itemTraits(id), signature: p ? p.signature : null, il: (p && p.il > 0 ? p.il : itemLevelOf(ITEMS[id]) || 0) + plusOf(id, p), worn };
+  return { id, piece: p ? p.id : null, rare: p, plus: plusOf(id, p), traits: p ? p.traits : itemTraits(id), signature: p ? p.signature : null, il: (p && p.il > 0 ? p.il : itemLevelOf(ITEMS[id]) || 0) + plusOf(id, p), worn };
 }
 
 /** The hero as this file reads one, over the server's sections (in a hunt: the worn set with the pieces already on their way), or null. */
@@ -104,6 +104,8 @@ export function setAfter(item, hero, slot) {
 }
 
 const sumOf = (eq, k) => Object.values(eq).reduce((n, id) => n + num(ITEMS[id], k), 0);
+/* Defense as each piece wears it, its rarity's part and all; `item` is the one going into `slot` */
+const defenseIn = (eq, hero, slot = '', item = null) => Object.keys(eq).reduce((n, k) => { const x = k === slot && item ? item : wornIn(hero, k); return n + (x ? defenseOf(x.id, x.rare) : 0); }, 0);
 const resistOf = (eq, k) => Object.values(eq).reduce((n, id) => n + num((ITEMS[id] || {}).resistPm, k), 0);
 
 export function changesOf(item, hero, slot) {
@@ -111,7 +113,7 @@ export function changesOf(item, hero, slot) {
   const add = (key, delta, main) => { const d = round(delta); if (d) out.push({ key, delta: d, main }); };
   /* five pieces of one tier and weight give Critical Chance (core/combat.js armorSetBonus): the piece that breaks a set gives it up (gear check G5) */
   const setCrit = (eq) => (armorSetBonus(eq, ITEMS) || { critB: 0 }).critB;
-  for (const k of STAT_KEYS) add(k, sumOf(then, k) - sumOf(now, k) + (k === 'critB' ? setCrit(then) - setCrit(now) : 0), own.includes(k));
+  for (const k of STAT_KEYS) add(k, (k === 'defB' ? defenseIn(then, hero, slot, item) - defenseIn(now, hero) : sumOf(then, k) - sumOf(now, k)) + (k === 'critB' ? setCrit(then) - setCrit(now) : 0), own.includes(k));
   const w0 = armourWeights(now, ITEMS), w1 = armourWeights(then, ITEMS);
   add('hp', maxHpFor(hero.level, w1.heavy) - maxHpFor(hero.level, w0.heavy), own.includes('hp'));
   add('mana', maxManaFor(hero.level, w1.light) - maxManaFor(hero.level, w0.light), own.includes('mana'));
@@ -221,7 +223,7 @@ export function verdictFor(item, hero, at = null) {
   /* a two-handed weapon counts for both hands (gear check G13: an iron sword over a maul read as an Upgrade) */
   row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
   row.changes = changesOf(item, hero, slot);
-  /* a rarity's item Levels stand in no attribute: where the two pieces' differ, the whole step in item Level is said and weighed beside them */
+  /* a rarity's item Levels stand in no attribute but armor's Defense: where the two pieces' differ, the whole step in item Level is said and weighed beside them */
   if (item.plus !== (worn ? worn.plus : 0)) row.levels = item.il - (worn ? worn.il : 0);
   const stays = Object.keys(after.eq).filter((k) => k !== slot).flatMap((k) => traitsOf(wornIn(hero, k)));
   const mine = traitsOf(item), theirs = traitsOf(worn).concat(traitsOf(row.off));

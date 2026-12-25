@@ -409,15 +409,16 @@ const cases = {
     return R.readyNow && A.movesNamed('hoarfrost').some((m) => R.readyNow(x.h, m, 100)) && x.h.cds.ember_bed === 100 ? null : 'a reaction that readies Hoarfrost leaves Ember Bed cooling: ' + JSON.stringify(x.h.cds);
   },
   'a-signature-holds-both': async (M) => {
-    const SG = (await of(M, 'src/data/signatures.js')).SIGNATURES, SR = await of(M, 'src/core/hunt/signature-rules.js'), RX = await of(M, 'src/core/hunt/reactions.js'), L = await of(M, 'src/shell/item-lore.js'), A = M.AD.ABILITIES;
-    /* one cast in a fight where every rule could start: a Chilled monster (`hp` 3: one blow from falling) with two beside it, a hero at 30% of its Health,
+    const TR = await of(M, 'src/core/hunt/talent-rows.js'), SG = (await of(M, 'src/data/signatures.js')).SIGNATURES, SR = await of(M, 'src/core/hunt/signature-rules.js'), RX = await of(M, 'src/core/hunt/reactions.js'), L = await of(M, 'src/shell/item-lore.js'), A = M.AD.ABILITIES;
+    /* one cast in a fight where every rule could start: a Chilled monster (`hp` 3: one blow from falling) with two beside it and one behind it, a hero at 30% of its Health,
        and after it a blow that breaks any shield */
     const after = (hp, id, sig) => {
-      const row = A[id], x = beset(M, [{ x: 13, y: 3, hp }, { x: 13, y: 4 }, { x: 13, y: 2 }]), late = { ...x.b.cds };
+      const x = beset(M, [{ x: 13, y: 3, hp }, { x: 13, y: 4 }, { x: 13, y: 2 }, { x: 15, y: 3 }]), late = { ...x.b.cds };
       Object.assign(x.b, { hp: 3000, maxHp: 10000, mana: 500, maxMana: 500, maxHit: 1000 }); Object.assign(x.k, { hp: 3000, maxHp: 10000, x: 12, y: 5 }); x.inst.heroes[1].hs = runes(M);
       for (const m of A[id].disciplines.flatMap((d) => Object.values(A).filter((r) => r.disciplines && r.disciplines.includes(d)))) late[m.id] = 60000;
       x.b.cds = late; x.sc.rng = { int: (lo, hi) => hi, chance: () => false };
       if (sig) SR.syncSignature(x.b, { wornSignature: sig });
+      const row = TR.shapeNow(x.b, A[id], x.sc.atMs);   // the move as this hero casts it, its Signature worn
       for (const m of x.ms) M.status.applyStatus(x.inst, m, M.status.statusRow('chill'), { u: 1, maxHit: 1, runeTier: 1 }, x.sc);
       M.abilities.fire(x.inst, x.b, { row, target: row.target === 'self' ? x.b : row.target === 'ally' ? x.k : x.ms[0], lines: [] }, x.sc);
       RX.drainReactions(x.inst, x.sc); M.damage.landHit(x.inst, x.sc, x.ms[1], x.b, 2900, null, { id: 't', exact: true });

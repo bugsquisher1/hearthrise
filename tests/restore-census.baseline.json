@@ -2587,7 +2587,7 @@
   },
   "hr_piece_signatures": {
    "class": "seeded",
-   "replay": 54,
+   "replay": 60,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): every Signature's equip slot. Rebuilt from repo, never restored."
   },
   "hr_piece_traits": {
@@ -2728,12 +2728,12 @@
   },
   "hr_signature_drops": {
    "class": "seeded",
-   "replay": 28,
+   "replay": 34,
    "note": "Generated catalogue (1156-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
   },
   "hr_signature_names": {
    "class": "seeded",
-   "replay": 54,
+   "replay": 60,
    "note": "Catalogue (2961-signature-names.sql, src/data/signatures.js SIGNATURES): each Signature's name, for the lines the server writes. Empty, the clan's chat names a won Signature by its base item. Rebuilt from repo, never restored."
   },
   "hr_signature_rules": {

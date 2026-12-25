@@ -1,7 +1,7 @@
 // node moves.mjs <who> <rot|clips> [clip,clip] [take] [facing,facing] : the moves of one creature from moves.json. rot turns its picked standing picture to eight facings; clips draws one
 // short clip a facing from those stills. A job already paid for is fetched again, never posted twice (moves/<who>/jobs.json). Reads the balance before every post.
 import { call, poll, get, balance, bytes, palette, save, b64png, decodePNG, encodePNG, createImage } from './plx.mjs';
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, renameSync } from 'node:fs';
 const [who, step, only, take, facing] = process.argv.slice(2), T = take ? '.' + take : '', M = JSON.parse(readFileSync('moves.json', 'utf8')), W = M.who[who], pal = palette();
 const FACE = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'], D = `moves/${who}`, NOTE = `${D}/jobs.json`;
 mkdirSync(D, { recursive: true });
@@ -20,15 +20,18 @@ const start = (c, f) => {
   const dir = existsSync(`${D}/${c.from}${T}/${f}/0.png`) ? `${D}/${c.from}${T}/${f}` : `${D}/${c.from}/${f}`, last = readdirSync(dir).filter((x) => /^\d+\.png$/.test(x)).map((x) => parseInt(x, 10)).sort((a, b) => b - a)[0];
   return img(`${dir}/${last}.png`);
 };
+// rot with a take: a new turn on a new seed; the turn before it is kept as rot.old<take>.
+const SEED = W.seed + (step === 'rot' ? 100 * (Number(take) || 0) : 0);
+if (step === 'rot' && take && note.rot && note.rot.seed !== SEED) { renameSync(`${D}/rot`, `${D}/rot.old${take}`); note['rot.old' + take] = note.rot; delete note.rot; keep(); }
 const over = (j) => /completed|failed|error/i.test(j.status);
 const before = await balance();
 if (step === 'rot' && W.dir && W.dir !== 'south') {
   // create-object-pro-flash takes only a picture that faces south (422 otherwise). A picture drawn at an angle goes to generate-8-rotations-v3, whose eight frames start
   // at `dir` and run on in FACE's order.
   if (!note.rot) {
-    const r = await call('/generate-8-rotations-v3', { first_frame: img(W.still), first_frame_direction: W.dir, description: W.words, no_background: true, seed: W.seed }, 20);
+    const r = await call('/generate-8-rotations-v3', { first_frame: img(W.still), first_frame_direction: W.dir, description: W.words, no_background: true, seed: SEED }, 20);
     if (!r.ok) throw new Error(r.status + ' ' + r.error);
-    note.rot = { job: r.res.background_job_id, dir: W.dir, words: W.words, seed: W.seed }; keep();
+    note.rot = { job: r.res.background_job_id, dir: W.dir, words: W.words, seed: SEED }; keep();
   }
   const j = await poll('/background-jobs/' + note.rot.job, over), ims = j.last_response?.images || [];
   note.rot.usage = j.usage?.generations; keep();
@@ -36,9 +39,9 @@ if (step === 'rot' && W.dir && W.dir !== 'south') {
   ims.forEach((im, i) => save(`${D}/rot/${FACE[(FACE.indexOf(W.dir) + i) % 8]}.png`, Buffer.from(im.base64.replace(/^data:[^,]*,/, ''), 'base64')));
 } else if (step === 'rot') {
   if (!note.rot) {
-    const r = await call('/create-object-pro-flash', { first_frame: img(W.still), description: W.words, name: `${who} dec25`, view: 'high top-down', first_frame_direction: W.dir || 'south', seed: W.seed, target_palette: { colors: pal.colors, name: pal.id }, n_directions: 8 }, 20);
+    const r = await call('/create-object-pro-flash', { first_frame: img(W.still), description: W.words, name: `${who} dec25`, view: 'high top-down', first_frame_direction: W.dir || 'south', seed: SEED, target_palette: { colors: pal.colors, name: pal.id }, n_directions: 8 }, 20);
     if (!r.ok) throw new Error(r.status + ' ' + r.error);
-    note.rot = { object: r.res.object_id || r.res.id, job: r.res.background_job_id, words: W.words, seed: W.seed }; keep();
+    note.rot = { object: r.res.object_id || r.res.id, job: r.res.background_job_id, words: W.words, seed: SEED }; keep();
   }
   if (note.rot.job) note.rot.usage = (await poll('/background-jobs/' + note.rot.job, over)).usage?.generations;
   const o = await poll('/objects/' + note.rot.object, (x) => Object.values(x.rotation_urls || {}).filter((u) => typeof u === 'string').length === 8);

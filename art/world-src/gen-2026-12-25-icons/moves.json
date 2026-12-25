@@ -478,7 +478,7 @@
   },
   "barn_wasp": {
    "still": "thicket/farm/c03.png",
-   "dir": "south-west",
+   "dir": "south",
    "seed": 203,
    "canvas": 80,
    "words": "A giant barn wasp hovering in the air, black and amber striped body, wide smoky wings, orange eyes, long hanging legs and a long stinger.",

@@ -1,0 +1,23 @@
+{
+ "size": 96,
+ "style": "styles/rat_king.png",
+ "jobs": {
+  "rat_king_clan": {
+   "seeds": [
+    11,
+    12,
+    13
+   ],
+   "description": "A giant monstrous Rat King boss, facing the viewer, seen slightly from above, full body. A huge hulking grey rat with a scarred snout, burning red eyes and long yellow fangs, hunched broad shoulders. A tall crown hammered from rusted iron drain grates. A torn dark red cloak hung with bones and stolen keys. He holds a heavy iron sewer grate like a shield in one claw and a long bone mace in the other. A thick knot of many tangled rat tails spreads behind him."
+  },
+  "mossback": {
+   "seeds": [
+    21,
+    22,
+    23
+   ],
+   "description": "A gigantic ancient bear boss named Mossback, facing the viewer, seen slightly from above, full body on four legs with one huge paw raised. Dark brown wet fur, a high humped back overgrown with thick green moss, ferns, small white mushrooms and a broken wooden mill plank, pond weed dripping from his jaws, one scarred blind white eye and one amber eye, long black claws."
+  }
+ },
+ "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."
+}

@@ -1,0 +1,60 @@
+{
+ "description": "a single game item icon for an inventory bag, 32 px pixel art, one big simple shape that fills the icon, bold dark outline, few flat colours with strong light and dark, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "food-2": {
+   "styles": [
+    "lobster",
+    "pumpkin",
+    "tomato",
+    "goldenroot_tea"
+   ],
+   "items": {
+    "cooked_shark_a": "a thick round shark steak on a wooden board seen from above, pale golden meat, dark grey skin around the edge, two black grill stripes",
+    "cooked_shark_b": "a roasted whole small shark lying on its side, golden brown body, big pointed dorsal fin on top, forked tail at the right, open toothy mouth at the left",
+    "cooked_shark_c": "a cooked shark head with an open mouth full of white teeth, golden brown crust, grey fin behind it",
+    "cooked_shark_d": "a big triangular grey shark fin standing up out of a brown bowl of soup",
+    "cooked_trout_a": "a big golden fried trout lying on a light wooden board, whole fish with head and tail, a green leaf beside it",
+    "cooked_trout_b": "a curved golden brown fried trout, whole fish bent in a C shape, crisp orange tail, one green herb sprig on it",
+    "cooked_trout_c": "two golden smoked trout hanging side by side by their tails from a short brown string",
+    "cooked_trout_d": "a big golden fried trout on an oval blue tin plate, whole fish with head and tail"
+   }
+  },
+  "iron-2": {
+   "styles": [
+    "dawn_helm",
+    "coppercap_shield",
+    "watchknight_body",
+    "coffer_guards_helm"
+   ],
+   "items": {
+    "iron_platebody_a": "a plain dull grey iron breastplate, one smooth rounded chest plate with bare arm holes, two wide brown leather shoulder straps, a brown leather belt",
+    "iron_platebody_b": "a simple dull grey iron chest plate worn over a brown padded cloth shirt with short brown sleeves",
+    "iron_reinforced_a": "a very wide heavy iron armour, two giant round dome shoulder plates bigger than the chest, a tall square neck guard, big pale rivets",
+    "iron_reinforced_b": "a heavy blocky iron armour, square slab chest plate crossed by two thick riveted iron bars in an X, huge square shoulder plates",
+    "iron_reinforced_c": "a bulky iron armour with short thick spikes on two giant shoulder plates and a tall neck guard",
+    "iron_fitted_a": "a slim iron half breastplate over a long silver chainmail shirt with chainmail sleeves, the ring mesh clearly visible, a green cloth sash at the waist",
+    "iron_fitted_b": "a light sleeveless chainmail vest with one small iron plate on the chest, a deep V neck, a narrow green waist sash, a pointed mail skirt",
+    "iron_fine_a": "a polished light grey iron chest armour with round shoulder plates, thick bright gold trim along every edge, a gold star on the chest, a red cloth collar",
+    "steel_platebody_a": "a gleaming blue-grey steel full plate chest armour, layered pointed shoulder plates, a sharp vertical ridge, steel skirt plates at the bottom, strong white highlights and dark blue shadows",
+    "steel_platebody_b": "a knightly blue steel cuirass with muscled chest lines, two big round layered shoulder plates, a high steel collar, dark blue cloth showing under the arms"
+   }
+  },
+  "monsters": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/rat_king.png",
+    "styles/chief_coppercap.png",
+    "styles/cistern_spider.png",
+    "styles/glade_poacher.png"
+   ],
+   "items": {
+    "slime": "a wet green cellar slime, a heavy glossy heap of ooze spreading at the base, two pale sunken eyes, a wide drooling mouth, a half melted leather boot and a small bone stuck inside its clear body",
+    "carrion_crow": "a huge mangy black carrion crow with wings spread wide and ragged torn feathers, a bare pale grey skull-like head, a big hooked bone coloured beak, a red scrap of meat in its claws, blue-black sheen on the feathers",
+    "kobold_tosher": "a hunched sewer kobold with a long rat-like snout and big ears, scaly rust-red skin, a dented iron pot tied on its back, a ragged brown hood, holding a long hooked iron pole taller than itself, a small yellow lantern on its belt",
+    "pit_drowned": "a drowned quarryman corpse, bloated pale blue-green skin, hollow glowing white eyes, long wet weed hanging from its arms, a rusted miner's helmet, torn brown clothes, a broken chain with an iron weight dragging from one wrist",
+    "turncoat": "a scarred deserter soldier in a torn dark red coat with a pale patch where a badge was cut off, an iron half helm, a grey steel shoulder plate, a notched long sword held in one hand, a rope of stolen purses at the belt"
+   }
+  }
+ }
+}

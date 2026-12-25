@@ -1,0 +1,18 @@
+{
+ "description": "the most desirable trophy in a dark fantasy game, one real physical object someone could hold or wear, 32 px pixel art, a bold chunky silhouette that fills the whole icon corner to corner, big simple shapes readable at tiny size, one large striking feature, two strong saturated colors against dark metal, polished highlights on the upper left, deep shadows on the lower right, continuous dark outline, no glow, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "newthree": {
+   "styles": [
+    "refs/churchyard_scythe.png",
+    "refs/mithril_javelin.png",
+    "refs/dawn_sword.png",
+    "refs/first_harvest_scythe.png"
+   ],
+   "items": {
+    "hobbs_come_along": "a legendary war scythe, a long brown wooden pole, a long thin silver crescent blade curving far out from the top, a chain hanging from the pole with an iron logging hook on its end",
+    "gatekeepers_answer": "a legendary throwing javelin lying diagonal corner to corner, a long slim dark shaft with gold rings, a long narrow steel spear head at the upper right with a keyhole cut through it",
+    "old_splinter": "a legendary throwing javelin lying diagonal corner to corner, one long slim split of pale broken splintered wood held by two black iron bands, a single curved ivory bull horn as its point at the upper right"
+   }
+  }
+ }
+}

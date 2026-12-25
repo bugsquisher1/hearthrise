@@ -705,7 +705,7 @@ const MUTANTS = [
   ['a Rare on the report hides the recruit press (TO-20)', 'src/shell/iron-steps.js', 'return doc.querySelector(panel) ?', 'return true ?', 'TO-20'],
   ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && isFirst(ctx.character)) {', 'if (false) {', 'TO-20'],
   ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
-  ['on a phone the task taken, the meal is never asked for (TO-20)', 'src/shell/launcher-coach.js', "'roast_wait', 'first_roast', ", '', 'TO-20'],
+  ['on a phone the task taken, the meal is never asked for (TO-20)', 'src/shell/phone-steps.js', "'roast_wait', 'first_roast', ", '', 'TO-20'],
   ['past the first days a Got it raises the next card at once (TO-13)', 'src/shell/launcher-coach.js', '(!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', '(!live || live.id === card.id)) void 0;', 'TO-13'],
   ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', "return top === 'talents' ? talentsCard(card) :", "return top === 'talents' ? card :", 'TO-20'],
   ['the report leads away from its recruits (TO-20)', 'src/shell/iron-steps.js', 'return !(offer && offer.ready); };', 'return true; };', 'TO-20'],

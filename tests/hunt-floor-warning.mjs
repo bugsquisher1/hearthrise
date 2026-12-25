@@ -676,7 +676,7 @@ const MUTANTS = [
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
   ['past a band the road sends a four down to a ground it has outgrown too (C-11, lane/ladder-10-30)', 'src/shell/hunt-list.js', 'r.band[1] > best.band[1] && (r.band[0] >= best.band[0] || r.band[1] >= lo) && pays', 'r.band[1] > best.band[1] && pays'],
   ['the advice keeps a ground the leader has outgrown','src/shell/hunt-list.js', 'const open = rows.filter(', 'const open = true ? rows : rows.filter('],
-  ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', "(hunts && !move ? '' : outgrownWords(r, grown, party));", "'';"],
+  ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', "((hunts && !move) || again ? '' : outgrownWords(r, grown, party));", "'';"],
   ['an outgrown seat reads "is not ready"', 'src/shell/intent-words.js', ": x.error === 'outgrown'\n", ": x.error === 'never'\n"],
   ['the leader is left out of who outgrew it', 'src/shell/hunt-list.js', 'level: s.seat === party.me ? level : s.level, me:', 'level: s.seat === party.me ? null : s.level, me:'],
   /* G1 / G4 ONE KIND OF HUNT (Tyler 2026-12-12): the road keeps a ground from a hero alone again (the Warrens under 45, the Sewer's hall) */
@@ -729,8 +729,8 @@ const MUTANTS = [
   ['the enter answer loses its flag', 'supabase/migrations/2026-10-25-party-invites.sql', "'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt)", "'below_range', false"],
   /* G8 (12-targets 21): one measure, read by the list, the summary's Next ground, Needs you and the Next step up */
   ['the advice is the highest floor again (the Glade at 20)', 'src/shell/hunt-list.js', '  if (best) {', '  if (best && lo < 1) {'],
-  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'can = on.filter((r) => pays && ', 'can = on.filter((r) => lo <= r.band[1] && pays && '],
-  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'can = on.filter((r) => pays && ', 'can = on.filter((r) => r.band[0] < 20 && pays && '],
+  ['only the bands that hold the Level are compared (QA pass 12)', 'src/shell/hunt-list.js', 'can = on.filter((r) => !r.tutorial && pays && ', 'can = on.filter((r) => lo <= r.band[1] && pays && '],
+  ['a Level 60 four is sent to Wickstead', 'src/shell/hunt-list.js', 'can = on.filter((r) => !r.tutorial && pays && ', 'can = on.filter((r) => r.band[0] < 20 && pays && '],
   ['an outgrown ground is paid its hold for good (27 F-1)', 'src/core/gold-estimate.js', 'const v = lerp(at(1 + k), at(4 + k), deep, span)', 'const v = (c.level > HUNT_INDEX[hunt].band[1] ? 1000 : 1) + lerp(at(1 + k), at(4 + k), deep, span)'],
   ['a road with no number is said', 'src/shell/hunt-list.js', "|| on[0] || null, said: false };", "|| on[0] || null, said: true };"],
   ['a company is moved on to less pay', 'src/shell/hunt-list.js', 'pays[advice.row.hunt] * 1000 < pays[hunt] * MOVE_ON_PM', 'false'],
@@ -752,7 +752,7 @@ const MUTANTS = [
   ['the list marks the estimate over its own hunts (G12)', 'src/shell/windows/hunts-iron.js', '[rec.fresh, pickOf(rec)].filter', '[rec.fresh, rec.row].filter'],
   ['a new ground is named for any pay', 'src/shell/hunt-list.js', 'export const FRESH_PM = 850;', 'export const FRESH_PM = 0;'],
   ['a new ground is named over a Level', 'src/shell/hunt-list.js', 'r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt)', 'Object.hasOwn(pays, r.hunt)'],
-  ['a ground hunted before is named again', 'src/shell/hunt-list.js', 'rows.filter((r) => !hunted.has(r.hunt) && r.band[0]', 'rows.filter((r) => r.hunt !== usual.hunt && r.band[0]'],
+  ['a ground hunted before is named again', 'src/shell/hunt-list.js', 'rows.filter((r) => !r.tutorial && !hunted.has(r.hunt) && r.band[0]', 'rows.filter((r) => r.hunt !== usual.hunt && r.band[0]'],
   ['the ground just hunted still reads as new', 'src/shell/hunt-list.js', ', ...(h ? [h.huntId] : [])]) : null;', ']) : null;'],
   ['the new ground moves the road itself', 'src/shell/hunt-list.js', 'return { ...rec, levels, pays, proven, fresh:', 'return { ...rec, row: freshGround(levels, rows, pays, rec.row, hunted) || rec.row, levels, pays, proven, fresh:'],
   ['Hunts opens past the new ground', 'src/shell/hunt-list.js', '  if (rec && rec.fresh && !(last && (last.endReason === null || last.endReason === \'died\'))) return rec.fresh;\n', ''],
@@ -760,8 +760,8 @@ const MUTANTS = [
   ['an outgrown ground\'s next is not the server\'s', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'advice.fresh'],
   ['the list leaves the new ground unmarked', 'src/shell/windows/hunts-iron.js', '[rec.fresh, pickOf(rec)].filter(Boolean).map', '[pickOf(rec)].map'],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
-  ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && pickOf(rec).hunt === r.hunt) return t('hunts.tag_right_level');",
-    "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && pickOf(rec).hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],
+  ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "  if (r.tutorial) return t('hunts.tag_tutorial');\n  if (rec && rec.said && pickOf(rec).hunt === r.hunt) return t('hunts.tag_right_level');",
+    "  if (r.tutorial) return t('hunts.tag_tutorial');\n  if (rec && rec.said && pickOf(rec).hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],
 ];
 
 /* Each planted tree is a fresh module graph this process keeps, and together they outgrew Node 20's 2 GB heap (release run 50476154124, 2026-12-19:

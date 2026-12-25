@@ -8,6 +8,10 @@
     "hr_hunt_roster": [
       "hive_wasp",
       "slime"
+    ],
+    "hr_hunt_kill_bounds.drops": [
+      "hive_wasp/cache_mill_cellar",
+      "slime/cache_mill_cellar"
     ]
   }
 }

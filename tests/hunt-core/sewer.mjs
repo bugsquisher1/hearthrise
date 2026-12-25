@@ -2442,7 +2442,7 @@ const mutants = [
   { name: 'Back down rings the Thicket', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_FIRST,", "'hunt_picker', { kind: 'in_hunt', hunt: THICKET }, { when: [IN_TOWN, UNDER_FIRST,"]] },
   { name: 'Back down sends a Level 5 hero to the Cellar', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, UNDER_FIRST, { kind: 'tally_paid_for', task: RATS.id },", "when: [IN_TOWN, { kind: 'tally_paid_for', task: RATS.id },"]] },
+    edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, UNDER_FIRST, { kind: 'party_under', below:", "when: [IN_TOWN, { kind: 'party_under', below:"]] },
   { name: 'her rats count as her wolves (the Thicket\'s task is never asked for)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', 'mine.some((id) => taskFloor(id) >= taskFloor(p.task))', 'mine.length > 0']] },
   { name: 'a paid Thicket rung ends the ladder before the next one is asked', case: 'tutorial-town-chain',

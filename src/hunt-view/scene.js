@@ -78,7 +78,6 @@ import { createStandAside } from './stand-aside.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 import { SCENE_TIMING } from './scene-timing.js';
 export { SCENE_TIMING };   // the scene's clocks, on its public surface as before
-
 const MAX_FX = 96, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: a target's numbers cycle through four offsets so a burst never stacks into one;
    an ability's name sits above them (FX-03) and the big numbers higher still (FX-02). */

@@ -1,5 +1,6 @@
 // src/data/text/pl-PL/data/hunt-tutorial.js — sentences the game's data holds (src/data/hunt-tutorial.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const HUNT_TUTORIAL = {
+  'Heroes in town can cook, craft and gather. Town jobs use work time, not stamina.': 'Bohaterowie w mieście mogą gotować, wytwarzać i zbierać. Prace w mieście zużywają czas pracy, a nie wigor.',
   'Tamsin\'s Rats': 'Szczury Tamsin',
   'Task Progress': 'Postęp zlecenia',
   'The Burning Tower': 'Płonąca Wieża',
@@ -174,7 +175,6 @@ export const HUNT_TUTORIAL = {
   'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.': 'Gdy walki idą dobrze, drużyna schodzi na większą Głębię. Tam potwory są silniejsze i dają więcej XP i łupów.',
   'Hunt here until Level #, then recruit a party.': 'Poluj tu do Poziomu #, potem zrekrutuj drużynę.',
   'Open Work and start Mine Rune Essence to make runes.': 'Otwórz Pracę i wybierz Wydobądź Esencję Runiczną, aby robić runy.',
-  'Press Leave Hunt on one hero. The party hunts on.': 'Kliknij Opuść polowanie u jednego bohatera. Drużyna poluje dalej.',
   'Hunt as a Party': 'Poluj w drużynie',
   'Set Food Timing': 'Ustaw, kiedy jeść',
   'Set Food Priority': 'Ustaw priorytet jedzenia',

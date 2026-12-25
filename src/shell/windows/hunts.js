@@ -48,7 +48,7 @@ import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskH
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { canReplay, replayEnter, startReplay } from '../coach-replay.js';
-import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, pickOf, recommendation, openingPick, diedOnPick, adviceTag, tagOf, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
+import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, pickOf, recommendation, openingPick, diedOnPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hunt-detail.js';
@@ -79,7 +79,6 @@ import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
 import { withPays } from './ground-pays.js';
 import { scratchSlot, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
-
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
 const IRON = bodyLoader(new URL('./hunts-iron.js', import.meta.url).href + stamp, 'controls.loading',
@@ -420,7 +419,7 @@ export function patchPage(det, ctx, sc, v) {
   const seat = trains && follower ? rejoinOf({ ...party, seats: party.seats.map((s) => (s.seat === party.me ? { ...s, hunting: false } : s)) }, null) : rejoin;
   const hunts = !!now && !trains, first = move ? move.off : hunts ? (!page || now.huntId === r.hunt ? '' : follower ? enterOffWords(party) : typeof cs.leaveAt === 'function' && cs.leaveAt() !== null ? t('hunts.lead_leaving', { ground: huntName(now.huntId) }) : t('work.block_hunt')) : enterOffWords(party, seat, r.hunt);
   const again = !now && !sc.pending && canReplay(ctx, r, grown), only = first || ((hunts && !move) || again ? '' : outgrownWords(r, grown, party));
-  if (only || trains || job) prop(enter, 'disabled', true); replayEnter(enter, again);   // the tutorial's pages, no hunt
+  if (only || trains || job) prop(enter, 'disabled', true); replayEnter(enter, again);
   patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending });
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));

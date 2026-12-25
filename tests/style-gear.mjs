@@ -33,6 +33,9 @@
 //   SG-10 EVERY weapon in the catalogue fills as many hands as its kind's practice weapon, named finds and staged rows too (SG-2 reads the
 //         ladder's rungs only; a crossbow is told from a bow by its `discipline`, and tests/hunt-core/roles.mjs holds the two by name). Lazlo's Maul, the Heartgarnet Maul, the Rat Stick and the Banishing Censer were one-handed until 2026-12-23,
 //         so the two-handed rule (hr_apply, hr_hunt_equip, gear-gate.js) let a shield on beside a hammer or a staff
+//   SG-11 THE SHOP'S STEP BETWEEN IRON AND STEEL IS FOR EVERY KIND (Tyler 2026-12-25: "i bet you didn't add them to the shop"): each kind with
+//         a practice weapon has one the Shop sells, worn at Level 20 and stronger than its Iron one, and a word of its own on the Skills
+//         page (item-uses.js). The Scythe, the Javelin and the Grimoire came after the Banded seven and had neither.
 //
 //   node tests/style-gear.mjs            the shipped data
 //   node tests/style-gear.mjs --mutate   each arm driven red by a planted defect on the live objects
@@ -42,7 +45,7 @@
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Style gear - every way to fight climbs"):
 //  THE STYLE LADDER (designer 2026-10-22, src/data/style-gear.js): every style's practice weapon has a
 //  rung a player can reach by skill 15 that beats it, the cloth line is made at tiers 1 and 2, and no
-//  made piece sells above its inputs' book. --mutate plants nine defects, each CAUGHT by its arm.
+//  made piece sells above its inputs' book. --mutate plants its defects, each CAUGHT by its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { fileURLToPath } from 'node:url';
 import { isMain as isEntryModule } from './_is-main.mjs';
@@ -51,6 +54,9 @@ import { START_EQUIPMENT, START_INVENTORY } from '../src/data/start-kit.js';
 /* ITEMS and MONSTERS are the SAME identities reachableSources reads (its re-export), so a plant reaches it. */
 import { reachableSources, ITEMS, MONSTERS } from '../src/data/catalogue-coherence.js';
 import { roleWeaponOf } from '../src/data/hunt-roles.js';
+import { BANDED, bandedFrom } from '../src/data/banded-weapons.js';
+import { SUPPLY_SHOP_OFFERS } from '../src/data/supply-basics.js';
+import { itemUse } from '../src/data/item-uses.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { playerCombatRolls } from '../src/core/combat.js';
@@ -71,9 +77,9 @@ const power = (it) => {
 /* The style key a piece plays: a spellbook is the off-hand of the wand style, every weapon its role key. */
 const styleOf = (it) => (it && it.offhand === 'spellbook' ? 'spellbook' : roleWeaponOf(it));
 
-export function check() {
+export function check({ offers = SUPPLY_SHOP_OFFERS, use = itemUse, grounds = null } = {}) {
   const fails = [];
-  const reach = reachableSources();
+  const reach = reachableSources(grounds ? { grounds } : {});
   const kit = new Set(Object.keys(START_INVENTORY).concat(Object.values(START_EQUIPMENT)));
 
   for (const [style, row] of Object.entries(STYLE_LADDER)) {
@@ -124,6 +130,14 @@ export function check() {
     const kind = profileKeyOf(it), practice = practiceOf.get(kind);
     if (!practice) { fails.push(`SG-10 ${id} is a ${kind}, a kind with no practice weapon to read its hands from`); continue; }
     if ((it.twoHanded === true) !== (ITEMS[practice].twoHanded === true)) fails.push(`SG-10 ${id} is ${it.twoHanded === true ? 'two' : 'one'}-handed, ${practice} (${kind}) is not`);
+  }
+  /* SG-11: every kind has its step at the Shop, and its own word (the header) */
+  const sold = offers.map((o) => o.item).filter((id) => ITEMS[id].slot === 'weapon' && ITEMS[id].reqLv === BANDED.level);
+  for (const [kind, practice] of practiceOf) {
+    const step = sold.find((id) => profileKeyOf(ITEMS[id]) === kind);
+    if (!step) fails.push(`SG-11 the Shop sells no ${kind} worn at Level ${BANDED.level}`);
+    else if (!(power(ITEMS[step]) > power(ITEMS[bandedFrom(step)]))) fails.push(`SG-11 ${step} is no stronger than ${bandedFrom(step)}`);
+    if (use(practice) === 'weapon') fails.push(`SG-11 a ${kind} reads "${use(practice)}", not its own word`);
   }
   /* SG-8: cloth's damage is a premium on the wand and book, not the hit (the header). A zero-defence foe: the gear and the skill only. */
   const lad = Object.fromEntries(GEAR_LADDERS.map((l) => [l.key, l.ids]));
@@ -188,9 +202,9 @@ async function hunted() {
 /* ── THE MUTATION PROOF: each arm red on a planted defect, the plant removed after. */
 function mutate() {
   const results = [];
-  const run = (name, arm, plant) => {
+  const run = (name, arm, plant, o) => {
     const undo = plant();
-    try { results.push([name, check().some((f) => f.startsWith(arm))]); } finally { undo(); }
+    try { results.push([name, check(o).some((f) => f.startsWith(arm))]); } finally { undo(); }
   };
   const control = check();
   if (control.length) { console.error('MUTATE CONTROL: the tree is not clean:\n  ' + control.join('\n  ')); process.exit(2); }
@@ -203,7 +217,9 @@ function mutate() {
     if (!undo.length) throw new Error('style-gear --mutate: no monster drops ' + item + ', so its plant removes nothing');
     return () => undo.reverse().forEach((u) => u());
   };
-  run('the wand rung loses its drop (a style with no reachable upgrade)', 'SG-1', () => undropAll('oak_wand'));
+  /* and off the grounds' own rows: the Thicket and Wickstead drop every Iron weapon (base-drops.js FIRST_WEAPONS, 2026-12-25) */
+  const without = (item) => Object.fromEntries(Object.entries(OPEN_GROUNDS).map(([id, g]) => [id, { ...g, drops: (g.drops || []).filter((d) => d.id !== item) }]));
+  run('the wand rung loses its drop (a style with no reachable upgrade)', 'SG-1', () => undropAll('oak_wand'), { grounds: without('oak_wand') });
   /* every body that drops it, read from the rows (the Chief and his called copy, and now the Warlock and the Color
      Sergeant too): a named list of two stopped biting once a second home dropped it (2026-11-23) */
   run('the wand\'s tier-3 rung loses every drop', 'SG-1', () => {
@@ -232,6 +248,10 @@ function mutate() {
   run('Lazlo\'s Maul one-handed again (a hammer beside a shield)', 'SG-10', () => setField('lazlos_maul', 'twoHanded', undefined));
   run('the Banishing Censer one-handed again (a staff beside a shield)', 'SG-10', () => setField('void_censer', 'twoHanded', false));
   run('the Bramble Blade two-handed (a sword that takes the shield off)', 'SG-10', () => setField('bramble_blade', 'twoHanded', true));
+  /* SG-11: a kind off the Shop's shelf, one no better than its Iron, one with no word */
+  for (const id of ['banded_scythe', 'banded_javelin', 'banded_grimoire']) run(id + ' off the shelf', 'SG-11', () => () => {}, { offers: SUPPLY_SHOP_OFFERS.filter((o) => o.item !== id) });
+  run('the Banded Scythe as weak as the Iron one', 'SG-11', () => setField('banded_scythe', 'strB', 5));
+  run('a grimoire called a weapon', 'SG-11', () => () => {}, { use: (id) => (id === 'practice_grimoire' ? 'weapon' : itemUse(id)) });
   run('Klappa\'s Club worn from Level 1', 'SG-7', () => setField('klappas_club', 'reqLv', 1));
   run('Klappa\'s Club as true as the Iron Warhammer', 'SG-7', () => setField('klappas_club', 'atkB', ITEMS.iron_warhammer.atkB));
   run('Klappa\'s Club no harder than the Practice Club', 'SG-7', () => setField('klappas_club', 'strB', 6));

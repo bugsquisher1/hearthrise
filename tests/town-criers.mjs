@@ -422,18 +422,6 @@ async function pureRules(M) {
       const r3 = reloaded(M, r1), r4 = reloaded(M, r2, { slot: 1 });
       if (!L.heldCard(ctxOf(r3, [r3, r4]))) fail('TC-7 the setting on did not survive a reload');
     }
-    /* NOTHING SPENT COMES UP AFTER A LESSON (played 2026-12-19: "Level up" stood at Level 4, after the Cellar's seventh lesson) */
-    {
-      const run = M.tutorial.HUNT_TUTORIAL.filter((r) => /^cellar_/.test(r.id)).map((r) => r.id), ac = new M.accountCoach.AccountCoach(null, { read: run.slice(0, -1) });
-      const solo = hero(M, { done: true, lv: 4, hunt: { session_id: 's-9', hunt_id: 'mill_cellar', ended: false, session: {}, hero: {}, pose: { units: [] } } });
-      solo.accountCoach = ac;
-      const last = L.heldCard(ctxOf(solo));
-      if (!last || last.id !== run[run.length - 1]) fail('TC-7 CONTROL: every lesson but the last read and the card is ' + JSON.stringify(last && last.id));
-      ac.mark('read', [run[run.length - 1]]);
-      const then = L.heldCard(ctxOf(solo));
-      console.log('   (after the last lesson: ' + (then && then.id) + ')');
-      if (then && then.id === 'first_level') fail('TC-7 "Level up" comes up after the last lesson');
-    }
   }
 
   // TC-8 THE BAG LINE WAITS FOR A FILLING BAG (QA pass 16 B, 12-targets 24.3: "Bag getting full?" at 19 of 100 spaces). With an empty

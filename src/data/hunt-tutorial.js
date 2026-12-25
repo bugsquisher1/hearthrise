@@ -432,7 +432,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      past the Cellar: the first fight is watched, not left for a window. Passed by while the switch is off (no `talents` section). Got it hides it: Character's
      icon keeps the count. */
   step('talent_point', t('coach.talent_point_title'), t('coach.talent_point'),
-    'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }, { kind: 'not_in', hunt: CELLAR }],
+    'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }],
       inWindow: t('coach.talent_point_in'),
       hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]'] }),
   /* THE RECRUITS (Tyler RD-Q6 a, 2026-11-22; 1053-recruits.sql): one hero first; when the server says its recruit press is ready (Level 5, the
@@ -720,10 +720,6 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', READ, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: BOLD_LEVEL }, { kind: 'floored' }] }),
 ]);
 
-/* The kinds the SERVER finishes on its own (no press of the player's): the shell keeps such a card up long enough
-   to read before the next one replaces it (src/shell/launcher.js heldCard). Only the first-minute cards: a card the
-   shell held for its reading time would otherwise replay when a reactive card interrupts the chain. */
-export const AUTO_KINDS = Object.freeze(['kills', 'level', 'pull']);
 const SLOT_TOKEN = /\{slot:([a-z0-9_]+)\}/g;
 const START_FOOD_PCT = (START_BAR.find((s) => s.id === 'd_food') || { conditions: [{ value: null }] }).conditions[0].value;
 
@@ -1105,7 +1101,6 @@ export function validate(rows = HUNT_TUTORIAL) {
       else if (!(Number.isInteger(d.pocket) && gr.route.includes(d.pocket))) bad('pocket ' + d.pocket + ' is not on ' + d.ground + "'s route");
     }
   };
-  const firstReactive = rows.findIndex((x) => x.reactive);
   for (const r of rows) {
     const bad = (why) => out.push(String(r && r.id) + ': ' + why);
     if (!/^[a-z0-9_]{1,40}$/.test(String(r.id)) || seen.has(r.id)) bad('id must be unique [a-z0-9_]');
@@ -1126,7 +1121,6 @@ export function validate(rows = HUNT_TUTORIAL) {
     if (r.gotIt && !mentionsRead(r.done)) bad('a Got it card must finish on its read');
     if (r.party && r.done.kind !== 'enter') bad('a party card is finished by entering its party hunt');
     if (r.party && r.reactive) bad('a party card is part of the chain');
-    if (AUTO_KINDS.includes(r.done.kind) && firstReactive >= 0 && rows.indexOf(r) > firstReactive) bad('a card the server finishes on its own must come before the reactive cards (the shell would replay it)');
   }
   return out;
 }
@@ -1246,11 +1240,6 @@ const SAY = Object.freeze({
     return free < 0 ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct }), barSlot: free };
   },
   recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }), textIn: t('coach.recruit_town_in') } : null),
-  bar_intro: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.bar_intro'), barSlot: 0 } : null),
-  why_it_waits: (f) => {
-    const i = waitingSlot(f);
-    return i < 0 ? null : { text: t('coach.why_waits', { slot: spot(f, i) }), barSlot: i };
-  },
   spell_runes: (f) => {
     const i = struckSpell(f);
     const a = i >= 0 ? ABILITIES[f.slots[i].id] : null;

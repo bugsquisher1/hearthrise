@@ -164,8 +164,6 @@ export const COACH_TEXT = Object.freeze({
   styles_in: 'Press a weapon, then Equip.',
   load_shot: 'Open Inventory, press {shot}, then Add to Action Bar.',
   load_shot_in: 'Press {shot}, then Add to Action Bar.',
-  bar_intro: 'Press a slot to change what it does.',
-  why_waits: 'Press {slot} to change when it fires.',
   spell_runes: 'Press {slot}, pick {rune}, then Save.',
   food_when: 'Press {slot} and use − or + to set the HP at which the hero eats.',
   food_when_to: 'Press {slot} and set it to {pct}% HP.',

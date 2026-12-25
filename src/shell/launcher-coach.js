@@ -9,7 +9,7 @@
 import { escapeHtml as esc } from '../utils/dom.js';
 import { drawnHud, ironHud } from './widgets/iron-door.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
-import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
+import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
@@ -83,20 +83,9 @@ export function coachCovered(wm) {
    here, one door for the coach) */
 export { restsNow, readMs, COACH_HUNT_OPEN_MS, noteCoachWindows } from './coach-rest.js';
 
-/* ── LONG ENOUGH TO READ (designer playtest 2026-10-24: "Your hero fights alone" and "That's a level" were never on
-   screen; the first kill lands 3 s in) ── A card the SERVER finishes on its own (AUTO_KINDS: the first kill, a level)
-   stays up for its reading time before the next replaces it, and a card of that kind the server passed while an
-   earlier one was being read gets its turn too, in order. A card the PLAYER finishes (Enter, Save, Plant) gives way at
-   once: they did what it asked. Display scratch per CharacterSession (a reload shows the server's card at once);
-   it gates and spends nothing. No clock in the context (a test, a pure render): the server's card as it is. */
+/* The card up and since when, per CharacterSession: display scratch (its reading time under the hunt bar, coach-rest.js). It gates and spends nothing. */
 const HELD = new WeakMap();
 const ORDER = new Map(HUNT_TUTORIAL.map((r, i) => [r.id, i]));
-const auto = (r) => !!r && !!r.done && AUTO_KINDS.includes(r.done.kind);
-
-/* A card held on after the server finished it (its reading time, or a passed one): its words stay, its ring goes (ringPlan, rowRing), since
-   the control it named has nothing left to do. A frozen copy per card, so the box sees the same card each paint. */
-const SPENT = new Map();
-const spent = (c) => { if (!SPENT.has(c.id) || SPENT.get(c.id).src !== c) SPENT.set(c.id, { src: c, card: Object.freeze({ ...c, spent: true }) }); return SPENT.get(c.id).card; };
 
 /* ── THE SHELL'S FACTS (the lane 1 / lane 2 interface, src/session/tutorial-sections.js header) ──
    What only the shell knows, computed with the SAME function its control uses, so a card and its button never
@@ -258,7 +247,7 @@ function serverCard(ctx) {
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
+  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
   if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
@@ -266,13 +255,7 @@ function serverCard(ctx) {
   const show = (c, since) => { if (!had || had.card.id !== c.id) noteCard(cs, had ? had.card : null, c); HELD.set(cs, { card: c, since }); return c; };
   if (!card) { HELD.delete(cs); return null; }
   if (!had || had.card.id === card.id) return show(card, had ? had.since : now);
-  const from = rankOf(had.card), to = rankOf(card);
-  /* back, or a goal line after a goal line: the server's at once */
-  if (to <= from) return show(card, now);
-  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);
-  /* A CARD SHOWN AFTER ITS FACT IS SPENT (audit 2026-11-29 R-13: "Level up" rang the Level after it had landed): its words, no ring. */
-  const passed = HUNT_TUTORIAL.slice(from + 1, to).find((r) => auto(r) && !gone(r));
-  return passed ? spent(show(passed, now)) : show(card, now);
+  return show(card, now);
 }
 
 /* GOT IT GIVES THE SHEET BACK (panel 2026-11-01: the Shop's next card landed at once, 40 px of list left): the card a Got it would raise
@@ -459,13 +442,13 @@ export function rowRing(ctx, open) {
   const wm = ctx.wm;
   if (!ctx.character || offerOwnsCoach(ctx) || coachCovered(wm)) return null;
   const card = heldCard(ctx);
-  return card && !card.spent && !card.rings ? coachIcon(card, (id) => open.has(id)) : null;
+  return card && !card.rings ? coachIcon(card, (id) => open.has(id)) : null;
 }
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
 const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && 'group' in r && r.group ? r.group : null; };
 
 /** The ground a Hunts card names: the one it enters, or the one its words name (ring.hunt: the first Risk pick); null for another card. */
-export const coachGround = (card) => (card && !card.spent && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
+export const coachGround = (card) => (card && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
 
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
@@ -480,7 +463,7 @@ const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q, TALENTS_DOOR = '.hs-
  * armor weight Tamsin pays in is chosen (the server's), or null when unknown }. Pure. [] = nothing to ring.
  */
 export function ringPlan(card, at) {
-  if (!card || card.spent || card.rings) return (card && !card.spent && card.rings) || [];
+  if (!card || card.rings) return (card && card.rings) || [];
   const g = card.ring || {};
   const open = (id) => !!at && typeof at.open === 'function' && at.open(id);
   const icon = coachIcon(card, open);

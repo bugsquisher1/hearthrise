@@ -6,7 +6,7 @@
 //   FD-HOME    the Hunt Report after the Cellar leads home (cooking, Talents and the first task stand there), never straight to The Sewer; not with
 //              the tips off, not while it still offers recruits, not once the Sewer was hunted; the report then hides its own way to a ground
 //   FD-ROOMS   every weapon a hero can start with is asked, in the Cellar's fourth and fifth rooms, for an ability that weapon has at Level 1; the
-//              interrupt interrupts; the card names it, rings a slot, and goes once the bar answers. A lesson waits for the first tip and for a lone hero
+//              interrupt interrupts; the card names it, rings a slot, stands at its own door only, and goes once the bar answers
 //   FD-TASK    Hunts opens on the ground of a task that is held and unfinished, inside its Levels; the player's coach and a death come before it
 //   FD-UNLOCK  the next ground or the Tower, and the next ability, are the nearest ones ahead, and what opened is what the hunt's Levels opened
 //   FD-CARDS   Mana, party gear, the Rat King's call, Bold and what a Seal is: each at its own moment and not a moment before
@@ -79,15 +79,16 @@ export async function rules(base) {
       }
       if (ABILITIES[row.stop] && !(ABILITIES[row.stop].interrupts === true)) fails.push('FD-ROOMS ' + who + ' is told ' + ABILITIES[row.stop].n + ' can interrupt the Gnawler, and it cannot');
       const at = (more) => ({ charLevel: 2, levelXp: 50, huntId: 'mill_cellar', sessionId: 'fd', inParty: false, name: 'Wren', self: 0, discipline: d, skillXp: {}, huntMs: 40000, upgrades: [],
-        read: new Set(['cellar_bar', 'cellar_rule']), slots: [slot(row.start), food, null], ...more });
+        door: 'crowd', read: new Set(), slots: [slot(row.start), food, null], ...more });
       const crowd = only('cellar_crowd', at()), n = (id) => ABILITIES[id].n;
       if (!crowd || !crowd.text.includes(n(row.crowd)) || crowd.barSlot !== 2) fails.push('FD-ROOMS ' + who + ': the crowd room\'s card reads ' + JSON.stringify(crowd && [crowd.text, crowd.barSlot]));
       if (only('cellar_crowd', at({ slots: [slot(row.start), food, slot(row.crowd)] }))) fails.push('FD-ROOMS ' + who + ': the crowd room\'s card stands over a bar that answers it');
-      const full = [slot(row.start), food, slot(row.crowd), ...(row.stop === row.crowd ? [] : [null])], stop = only('cellar_interrupt', at({ slots: full }));
-      if (!stop || !stop.text.includes(n(row.stop)) || !Number.isInteger(stop.barSlot) || !/Target Is Winding Up/.test(stop.textIn) && !(ABILITIES[row.stop].trigger || []).some((c) => c.metric === 'target_winding_up') && !/wind-up/.test(stop.textIn))
+      const full = [slot(row.start), food, slot(row.crowd), ...(row.stop === row.crowd ? [] : [null])], boss = (more) => at({ door: 'interrupt', inParty: true, ...more }), stop = only('cellar_interrupt', boss({ slots: full }));
+      if (!stop || !stop.text.includes(n(row.stop)) || !Number.isInteger(stop.barSlot) || stop.needs !== 'target_winding_up')
         fails.push('FD-ROOMS ' + who + ': the Gnawler\'s card reads ' + JSON.stringify(stop && [stop.text, stop.textIn, stop.barSlot]));
-      if (only('cellar_interrupt', at({ slots: [slot(row.start), food, slot(row.crowd), slot(row.stop, [wind])] }))) fails.push('FD-ROOMS ' + who + ': the Gnawler\'s card stands over an interrupt that waits for the wind-up');
-      if (only('cellar_crowd', at({ inParty: true })) || only('cellar_crowd', at({ read: new Set() }))) fails.push('FD-ROOMS ' + who + ': a room\'s card shows to a party, or before the first tip was read');
+      if (only('cellar_interrupt', boss({ slots: [slot(row.start), food, slot(row.crowd), slot(row.stop, [wind])] }))) fails.push('FD-ROOMS ' + who + ': the Gnawler\'s card stands over an interrupt that waits for the wind-up');
+      /* said at its own door and nowhere else (Tyler 2026-12-25): not in the fight, not at another door */
+      if (only('cellar_crowd', at({ door: null })) || only('cellar_crowd', at({ door: 'interrupt' })) || only('cellar_interrupt', boss({ door: null, slots: full }))) fails.push('FD-ROOMS ' + who + ': a room\'s card shows away from its door');
     }
   }
 
@@ -127,7 +128,7 @@ export async function rules(base) {
   /* FD-CARDS */
   {
     const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
-    const hunt = { charLevel: 3, huntId: 'mill_cellar', sessionId: 'fd', inParty: false, discipline: 'destruction', slots: [drink, null], store: [{ id: 'thin_turnip_juice', price: 3 }] };
+    const hunt = { charLevel: 5, huntId: 'millrace_sewer', sessionId: 'fd', inParty: false, discipline: 'destruction', slots: [drink, null], store: [{ id: 'thin_turnip_juice', price: 3 }] };
     const drank = (n) => ({ ...hunt, supplies: n ? [{ item: 'thin_turnip_juice', source: 'store', count: n }] : [] });
     const mana = only('first_drink', drank(1));
     if (!mana || !/Mana/.test(mana.text)) fails.push('FD-CARDS Mana, with a drink just drunk, reads ' + JSON.stringify(mana && mana.text));
@@ -151,11 +152,11 @@ export async function rules(base) {
 
 const MUTANTS = [
   ['the report sends a new party on to The Sewer', 'src/shell/iron-steps.js', ": { title: t('early.gs_next_home'), text: t('early.gs_report_home') };", ': null;', 'FD-HOME'],
-  ['the report leads home over the recruits it offers', 'src/shell/iron-steps.js', '|| !reportWaits(ctx)) return null;', ') return null;', 'FD-HOME'],
+  ['the report leads home over the recruits it offers', 'src/shell/iron-steps.js', '|| !reportWaits(ctx) || (card', '|| (card', 'FD-HOME'],
   ['the report that leads home keeps its way to a ground', 'src/shell/windows/report-stage.js', 'if (step) { way.lead = false; way.ground = null; }', '', 'FD-HOME'],
   ['the scythe is asked for the club\'s Sweeping Blow', 'src/data/cellar-lessons.js', "scythe: row('reap', 'full_circle', 'long_cut')", "scythe: row('reap', 'turning_cut', 'long_cut')", 'FD-ROOMS'],
   ['the bow is told a shot interrupts that does not', 'src/data/cellar-lessons.js', "'flame_volley', 'precision_shot')", "'flame_volley', 'hunters_mark')", 'FD-ROOMS'],
-  ['a room\'s card shows before the first tip, and to a party', 'src/data/hunt-tutorial.js', "f.huntId === p.hunt && f.inParty !== true && (p.after ?", 'f.huntId === p.hunt && (true ? true : p.after ?', 'FD-ROOMS'],
+  ['a room\'s card shows away from its door', 'src/data/hunt-tutorial.js', 'at_door: (p, f) => f.door === p.lesson,', 'at_door: () => true,', 'FD-ROOMS'],
   ['Hunts opens on a finished task\'s ground', 'src/session/tally-sections.js', 'heldOn(tally, r.hunt).some((x) => !x.done)', 'heldOn(tally, r.hunt).length > 0', 'FD-TASK'],
   ['a task sends a hero over its Level', 'src/session/tally-sections.js', 'r.band[0] <= level && level <= r.band[1] && heldOn', 'heldOn', 'FD-TASK'],
   ['a task sends the party back where it died', 'src/shell/hunt-list.js', "const paid = tasked && !(last && last.endReason === 'died') ?", 'const paid = tasked ?', 'FD-TASK'],

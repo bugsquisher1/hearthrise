@@ -59,8 +59,6 @@ export const COACH = {
   styles: 'Equipe outra arma na cidade para trocar de estilo.',
   styles_in: 'Pressione uma arma, depois Equipar.',
   load_shot_in: 'Pressione {shot}, depois Adicionar à Barra de Ação.',
-  bar_intro: 'Pressione um espaço para mudar o que ele faz.',
-  why_waits: 'Pressione {slot} para mudar quando dispara.',
   spell_runes: 'Pressione {slot}, escolha {rune}, depois Salvar.',
   food_when: 'Pressione {slot} e use − ou + para definir com quantos PV o herói come.',
   food_when_to: 'Pressione {slot} e ajuste para {pct}% dos PV.',

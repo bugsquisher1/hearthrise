@@ -51,7 +51,7 @@ const talentsCard = (card) => ({ ...card, said: true, part: 'auto', win: 'talent
   rings: [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])')] });
 
 export function stepCard(ctx, card) {
-  if (!card || card.spent) return card;
+  if (!card) return card;
   const id = RULES[card.id], step = STEPS[card.id];
   if (id) {
     const pop = '.hi-pop.is-' + id;

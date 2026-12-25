@@ -35,6 +35,5 @@ const MET = Object.freeze({
   interrupt: (slots) => slots.some((s) => isOn(s) && s.action.type === 'ability' && STOP.has(s.action.id)
     && (s.conditions || []).some((c) => c.metric === 'target_winding_up')),
 });
-export const LESSON_IDS = Object.freeze(Object.keys(MET));
 /** Does the bar `slots` answer `lesson`? `heals(id)`: is that supply a food. */
 export const lessonMet = (lesson, slots, heals) => (MET[lesson] ? MET[lesson](slots || [], heals) : true);

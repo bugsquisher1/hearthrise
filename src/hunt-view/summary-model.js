@@ -182,11 +182,18 @@ export function fellWords([name, pm, monster]) {
   return t('summary.end_fell_at', { name: name || t('report.fell_hero'), pct: pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0, monster: (MONSTERS[monster] || {}).name || t('report.fell_monster') });
 }
 
+/** The boss a ground ended on, killed for the first time on this hunt (the Mill Cellar ends with the Gnawler): its name, or ''. */
+const bossDown = (s) => {
+  const id = s.reason === 'outgrown' && s.forfeit !== true && s.tally && Array.isArray(s.tally.first_kills) ? s.tally.first_kills.find((m) => MONSTERS[m] && MONSTERS[m].boss === true) : null;
+  return id ? MONSTERS[id].name : '';
+};
+
 /** The end card's reason line. `msLeft`: the stamina the server says the hero has now, given only for the newest hunt with none running:
     out of stamina, the card says what it has rested back, so Hunt again is a decision and not a guess (panel 2026-11-01). */
 export function reasonWords(s, hero, msLeft, floor) {
   const why = s.reason === 'gold_out' && s.forfeit !== true ? goldOutWords(s, floor)
     : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)
+    : bossDown(s) ? t('summary.end_boss_down', { boss: bossDown(s) })
     : s.reason ? endWords(s.reason, s.forfeit, s.by, hero, s.why, s.hunt) : t('summary.end_plain');
   if (s.reason !== 'stamina' || !Number.isFinite(msLeft)) return why;
   return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: hoursWords(msLeft) });

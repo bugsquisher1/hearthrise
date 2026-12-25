@@ -64,8 +64,6 @@ export const COACH = {
   styles_in: 'Kliknij broń, potem Załóż.',
   load_shot: 'Otwórz Ekwipunek, kliknij przedmiot {shot}, potem opcję Dodaj do Paska akcji.',
   load_shot_in: 'Kliknij przedmiot {shot}, potem opcję Dodaj do Paska akcji.',
-  bar_intro: 'Kliknij miejsce, aby zmienić jego działanie.',
-  why_waits: 'Kliknij {slot}, aby zmienić, kiedy działa.',
   spell_runes: 'Kliknij {slot}, wybierz runę {rune}, potem Zapisz.',
   food_when: 'Kliknij {slot} i przyciskami − lub + ustaw, przy ilu HP bohater je.',
   food_when_to: 'Kliknij {slot} i ustaw {pct}% HP.',

@@ -272,17 +272,23 @@ async function nameClear({ fails, open, shot }) {
     const r = await at();
     if (!r) fails.push('IC-13 CONTROL: the name, Tasks or the analyzer is not drawn');
     else if (r.plate[1] > r.tasks) fails.push('IC-13 Tasks lies over the hunting ground\'s name: ' + JSON.stringify(r));
-    /* a name over twenty letters starts at the slat's left, and slides only from there: it lay on Party Settings in Portuguese (play session 2026-12-25) */
-    await page.evaluate(() => { const n = document.querySelector('.ht-bar.is-iron .ht-name'), g = n.closest('.ht-ground'), hold = () => { if (n.textContent !== 'Tocas do Testa-de-Cobre') n.textContent = 'Tocas do Testa-de-Cobre'; if (!g.classList.contains('is-long')) g.classList.add('is-long'); };
-      new MutationObserver(hold).observe(g, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] }); hold(); });
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const l = await page.waitForFunction(() => new Promise((res) => setTimeout(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), e = document.querySelector('.ht-bar.is-iron > .ht-ground');
-      res({ long: e.classList.contains('is-long'), plate: [b('.ht-bar.is-iron > .ht-ground').left, b('.ht-bar.is-iron > .ht-ground').right], party: b('[data-hs-widget="party"]').right, tasks: b('.hs-widget.is-launchers').left }); }, 600))).then((h) => h.jsonValue());
-    if (!l.long || !(l.party > 0)) fails.push('IC-13 CONTROL: no long name beside the party ' + JSON.stringify(l));
-    else if (l.plate[0] < l.party || l.plate[1] > l.tasks) fails.push('IC-13 a long name lies on the party or under Tasks: ' + JSON.stringify(l));
   }
   if (errors.length) fails.push('IC-13 console errors: ' + errors.slice(0, 2).join(' | '));
   await ctx.close();
+  /* a name over twenty letters ("Tocas do Testa-de-Cobre") starts at the bar's left and slides only from there: it lay on Party Settings in Portuguese (play session
+     2026-12-25). The bar is given the width it has with every reading on, so its left and its middle are two places. */
+  const L = await open({ viewport: { width: 1441, height: 900 }, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pt-BR@1')); }, mutateEnv: (e) => { e.hunt.hunt_id = e.state.active_id = 'coppercap_warrens'; } });
+  if (!L.up || !(await L.page.waitForFunction(() => document.querySelector('.ht-bar.is-iron > .ht-ground.is-long'), null, { timeout: 6000 }).catch(() => null))) fails.push('IC-13 CONTROL: no long name in Portuguese');
+  else {
+    await L.page.addStyleTag({ content: '.ht-bar.is-iron { min-width: 440px; }' });
+    await L.page.setViewportSize({ width: 1440, height: 900 }); await L.page.waitForTimeout(600);
+    const l = await L.page.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), p = b('.ht-bar.is-iron > .ht-ground');
+      return { plate: [p.left, p.right], slid: parseFloat(document.querySelector('.ht-bar.is-iron').style.getPropertyValue('--ht-px')), party: b('[data-hs-widget="party"]').right, tasks: b('.hs-widget.is-launchers').left }; });
+    if (!(l.party > 0)) fails.push('IC-13 CONTROL: a long name with no party beside it ' + JSON.stringify(l));
+    else if (l.plate[0] < l.party || l.plate[1] > l.tasks) fails.push('IC-13 a long name lies on the party or under Tasks: ' + JSON.stringify(l));
+    else if (l.slid < 0 && l.tasks - l.plate[1] > 12) fails.push('IC-13 a long name slides further than Tasks asks: ' + JSON.stringify(l));
+  }
+  await L.ctx.close();
 }
 
 /* IC-14 A POPUP STANDS STILL. Rows are added to its page, then the alerts' widget changes size as it does when one comes and goes. */

@@ -395,6 +395,9 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-24 (v0.3.44's set), RULES AND DATA MEANT TO MOVE THEM, every kill count held: muster-steps-4 (601cf116f2: heavy armor keeps
    more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
    rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
+/* RE-PINNED 2026-12-25 (the first adventure), DATA MEANT TO MOVE IT: every starting weapon's own ability interrupts a wind-up (src/data/abilities.js `interrupts`,
+   Tyler 2026-12-25: the boss teaches the interrupt with the weapon the hero was made with), so warrens-4's world moves, kills held at 281; and sewer-2's TALLY alone,
+   the Sticky Core now dropping from Sump Slimes. Proof: main's abilities.js and monsters.js laid under this engine hold every pin, one of them alone does not. */
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
@@ -498,6 +501,7 @@ if (!process.argv.includes('--no-audit')) {
 /* THE WRITERS (unit-index.js header). [file, the line as written, why the index stays true]. */
 const WRITERS = [
   ['src/core/hunt-spawn.js', 'world.units = units;', 'a new world, between swings'],
+  ['src/core/hunt-spawn.js', 'for (let p = 0; p < ground.pockets.length; p++) if (ground.rooms !== true || p === ground.route[first]) spawnPack(inst, p, null); else world.packs[p].alive = false;', 'a new world, between swings (a pack is no unit)'],
   ['src/core/hunt-spawn.js', 'world.units.push(heroUnit(id, hero, roles, ground.start[Math.max(0, seat) % ground.start.length]));', 'a hero joins between swings'],
   ['src/core/hunt-spawn.js', 'world.units = world.units.filter((u) => u.id !== unitId);', 'a hero leaves between swings'],
   ['src/core/hunt-spawn.js', 'for (const u of world.units) if (u.target === unitId) u.target = null;', 'a hero leaves between swings'],

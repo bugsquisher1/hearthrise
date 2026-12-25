@@ -19,7 +19,7 @@ export const PAGES = Object.freeze({
   /* the first screen after Create Hero: what kind of game this is */
   to_the_cellar: [page('welcome'), page('your_part')],
   /* the doors of the Mill Cellar (src/data/cellar-lessons.js): the hunt waits */
-  cellar_talents: [page('levels', BAR + '[data-coach-hook="level"]'), page('talents'), page('roads', IN('talents', '.itl-map, .rd-map'), 'talents')],
+  cellar_talents: [page('levels', BAR + '[data-coach-hook="level"]'), page('talents'), page('roads', IN('talents', ':is(.itl-map, .rw-roads)'), 'talents')],
   cellar_food: [page('health', BAR + ':is(.hi-vital.is-hp, .hh-vital.is-hp, .hh-hp)'), page('food')],
   cellar_crowd: [page('abilities', BAR + ':is(.hi-gp.is-l, .hb-grid)'), page('spiders')],
   cellar_interrupt: [page('gnawler'), page('interrupt')],

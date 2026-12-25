@@ -38,6 +38,7 @@ import { pathShows } from '../session/path-sections.js';
 import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
 import { backToFight, inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
+import { talentsCard } from './iron-steps.js';
 import { startTutorial } from './coach-start.js';
 import { roomWaiting } from './last-room.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
@@ -250,6 +251,7 @@ export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud
 const FIRST_STEPS = new Set(['last_room', 'talent_point', 'cook_first', 'sewer_task', 'roast_wait', 'first_roast', 'go_below']), LEFT_OPEN = ['hunt-summary', 'characters', 'talents', 'skills-trade', 'tally'];
 const FOLLOW = ['[data-hs-act="tl-auto-on"]', '[data-pop="auto"][aria-expanded="false"]'].map((q) => '[data-hs-win="talents"] ' + q);
 export function phoneCard(ctx, c) {
+  if (c && ctx.wm && c.id === 'cellar_talents' && ctx.wm.isOpen('talents')) return { ...talentsCard(c), rings: FOLLOW, textIn: null };
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
   if (c.id === 'talent_point' && ctx.wm.isOpen('talents')) return { ...c, rings: FOLLOW };
   const over = LEFT_OPEN.find((id) => ctx.wm.isOpen(id));

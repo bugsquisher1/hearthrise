@@ -310,9 +310,13 @@ export function shedFrom(inst, sc, u) {
   return n;
 }
 
-/** Is monster `m` loose on an ally of hero `u` that is no tank, held by nothing (abilities.js `turnsMs`: what Pinning Throw takes first)? */
+/** Is monster `m` held where it is: its hold runs, and `on`, the hero it is after, is the one who holds it. A Stalker that broke off a Challenge halfway
+    (monster-roles.js heldPm) is after somebody else with that hold still running, so it is loose. */
+export const heldThere = (m, on) => m.holdMs > 0 && !!on && (isTank(on) || on.role === 'skirmisher');
+
+/** Is monster `m` loose on an ally of hero `u` that is no tank (abilities.js `turnsMs`: what Pinning Throw takes first)? */
 export function looseOnAlly(inst, u, m) {
-  const on = m.holdMs > 0 || m.target === u.id ? null : unitById(inst, m.target);
+  const to = m.target === u.id ? null : unitById(inst, m.target), on = heldThere(m, to) ? null : to;
   return !!on && on.alive === true && isAlly(u, on) && !isTank(on);
 }
 

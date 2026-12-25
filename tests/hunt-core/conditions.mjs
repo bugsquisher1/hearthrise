@@ -69,7 +69,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/2940-targets-in-range.sql';
+const METRICS_MIGRATION = 'supabase/migrations/3080-enemy-attacking.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -453,6 +453,29 @@ const cases = {
     const vs = (id, metric) => M.cond.testSlot(inst, h, row, ab(id, [c(metric, 'eq', true)])).pass;
     if (!vs('ink_lash', 'target_resists') || vs('ink_lash', 'target_weak')) return 'Ink Lash at ' + stone + ', which resists magic, does not read as resisted';
     return vs('blood_ledger', 'target_resists') ? 'an ability that strikes nothing reads as resisted' : null;
+  },
+  /* ENEMY ATTACKING (owner 2026-12-25: "if enemy is attacking x character"): who the enemy is after, in the ability's reach; the attack goes to that enemy */
+  'whom-an-enemy-is-after': (M) => {
+    const h = hero(M, 1, 12, 3, { role: 'melee_dps', target: 10 }), tank = hero(M, 2, 13, 3, { role: 'tank' }), healer = hero(M, 3, 8, 3, { role: 'healer' });
+    const near = mon(M, 10, 0, 13, 4, { target: 2 }), on = mon(M, 11, 0, 9, 3, { target: 3 });
+    const inst = instOf(M, world(M, [h, tank, healer, near, on])), row = heroRow(M, { range: 1 });
+    inst.grid = openGrid(M); inst.heroes = { 1: row };
+    const is = (who, id = 'precision_shot', u = h) => M.cond.testSlot(inst, u, row, ab(id, [c('enemy_attacking', 'eq', true, who)])).pass;
+    if (!is('ranged') || !is('healer') || !is()) return 'an enemy after the Healer does not read as one after a ranged hero';
+    if (is('self') || is('mage') || is('melee_dps')) return 'it reads as after a hero it is not after';
+    if (is('ranged', 'power_strike')) return 'a blow that reaches one tile answers for an enemy three away';
+    if (!is('ranged', 'iron_wall')) return 'an ability that strikes nothing asks for its reach';
+    on.target = 1; if (!is('self') || is('melee_dps')) return 'an enemy after the hero itself does not read as so';
+    on.target = 2; if (is('ranged')) return 'an enemy after the tank reads as after a ranged hero';
+    /* an off-tank holds what it pinned; a Stalker that broke off the tank's Challenge is after the Healer with that hold still running */
+    const off = hero(M, 4, 8, 4, { role: 'skirmisher' }); inst.world.units.push(off);
+    on.target = 4; if (!is('ranged')) return 'an enemy loose on the off-tank does not read';
+    on.holdMs = 4000; if (is('ranged')) return 'what the off-tank holds reads as loose';
+    on.target = 3; if (!is('ranged')) return 'one that broke off a hold does not read';
+    /* the cast goes to it, not to the one the hero fights */
+    const cx = { inst, u: h, h: row, slot: ab('precision_shot'), aim: null, ally: null };
+    M.cond.holds(cx, c('enemy_attacking', 'eq', true, 'ranged'));
+    return cx.foe === on ? null : 'the attack is not aimed at the enemy after the Healer';
   },
   'priority-fallback': (M) => {
     const run = (hp) => {
@@ -1576,6 +1599,9 @@ const mutants = [
   { name: 'any monster\'s wind-up reads as my target\'s', case: 'winding-up-metric', edits: [['src/core/hunt/conditions.js', 'target_winding_up: (cx) => { const t = foeTarget(cx);', "target_winding_up: (cx) => { const t = cx.inst.world.units.find((x) => x.alive && x.cast && sideOf(x) !== sideOf(cx.u));"]] },
   { name: 'a cast never writes the last move (no rotation)', case: 'roads-rotation-span', edits: [['src/core/hunt/abilities.js', '{ [row.lane]: row.id, any: row.id });', '{});']] },
   { name: 'the last move is not persisted (a settle cut forgets it)', case: 'roads-rotation-span', edits: [['src/core/hunt/abilities.js', ", ['lastMove', 'json'], ['openOn'", ", ['openOn'"]] },
+  { name: 'what an off-tank holds counts as loose', case: 'whom-an-enemy-is-after', edits: [['src/core/hunt/conditions.js', ' && !heldThere(m, t); };', '; };']] },
+  { name: 'the rule reads any hero', case: 'whom-an-enemy-is-after', edits: [['src/core/hunt/conditions.js', 'return !!t && named(t) &&', 'return !!t &&']] },
+  { name: 'the attack keeps the hero\'s own target', case: 'whom-an-enemy-is-after', edits: [['src/core/hunt/conditions.js', '!!foeWhere(cx, after)', 'engagedFoes(cx.inst, cx.u).some(after)']] },
   { name: 'a migration row drifts from the registry', case: 'sql-rows', edits: [['src/data/condition-metrics.js', "say: 'your target is a boss', value: 'bool', ops: Object.freeze(['eq'])", "say: 'your target is a boss', value: 'bool', ops: Object.freeze(['eq', 'ne'])"]] },
   { name: 'the start kit bar drifts from the server one', case: 'sql-rows', edits: [['src/data/start-kit.js', "startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 30)", "startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 35)"]] },
   { name: 'a store food is no slot item', case: 'sql-rows', edits: [['src/data/consumables.js', "    .map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price, b.partner)),", "    .filter(() => false).map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price, b.partner)),"]] },

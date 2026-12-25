@@ -24,7 +24,7 @@ const start = (c, f) => {
 const SEED = W.seed + (step === 'rot' ? 100 * (Number(take) || 0) : 0);
 if (step === 'rot' && take && note.rot && note.rot.seed !== SEED) { renameSync(`${D}/rot`, `${D}/rot.old${take}`); note['rot.old' + take] = note.rot; delete note.rot; keep(); }
 // Learned on the first ten: a strike likes to flash or spit light, and a death seen from behind likes to stay on its feet.
-const ALSO = { attack: ' It keeps its own colors in every frame and the air around it stays empty.', death: ' By the end its whole body has sunk to the ground and lies low and flat.' };
+const ALSO = { attack: ' It keeps its own colors in every frame.', death: ' By the end its whole body has sunk to the ground and lies low and flat.' };
 const over = (j) => /completed|failed|error/i.test(j.status);
 const before = await balance();
 if (step === 'rot' && W.dir && (W.dir !== 'south' || process.env.TURN === 'v3')) {

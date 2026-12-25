@@ -167,9 +167,35 @@
   "usage": 1
  },
  "death.2 south": {
-  "job": "2764224c-e39a-45b8-bd2f-af8542c6bee9"
+  "job": "2764224c-e39a-45b8-bd2f-af8542c6bee9",
+  "usage": 1
  },
  "death.2 north-east": {
-  "job": "ba8c1a0e-7933-473b-abfe-0c6c6d8aeb6b"
+  "job": "ba8c1a0e-7933-473b-abfe-0c6c6d8aeb6b",
+  "usage": 1
+ },
+ "death.2 south-east": {
+  "job": "e976cb9d-cdf9-498d-9950-9aeff77ff919",
+  "usage": 1
+ },
+ "death.2 north": {
+  "job": "911fe954-6b33-4c25-82dc-c46375d0868e",
+  "usage": 1
+ },
+ "death.2 east": {
+  "job": "964c2ac3-4eee-45bb-af22-2e0145fc2719",
+  "usage": 1
+ },
+ "death.2 north-west": {
+  "job": "81c036dc-c8cb-49f1-8442-01d7922705f1",
+  "usage": 1
+ },
+ "death.2 west": {
+  "job": "dbcd29a7-f9d2-40bb-abcb-6f4bb3a85d1e",
+  "usage": 1
+ },
+ "death.2 south-west": {
+  "job": "539d8a87-5e32-4e2e-8325-22758dd3b4aa",
+  "usage": 1
  }
 }

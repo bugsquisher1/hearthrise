@@ -133,10 +133,10 @@
    "canvas": 64,
    "words": "A fat wet black spider low to the ground, a vivid green hourglass on its round belly, thick armored black legs with green bands, many small green eyes, big fangs dripping green venom.",
    "act": {
-    "idle": "stands with its eight legs spread, the body rising and sinking one pixel and its front legs twitching, feet planted.",
-    "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
-    "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
-    "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
+    "idle": "The black spider stands with all eight legs spread on the floor, its body rising and sinking one pixel and its two front legs lifting a little in turn, the other feet planted. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
+    "walk": "The black spider creeps on the spot, its eight legs stepping in turn in a quick even loop, its body level and steady. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
+    "attack": "The black spider lifts its two front legs high with its mouth closed, holds them there, then strikes them down and forward and bites, then stands as it stood. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
+    "hit": "The black spider is struck: its body drops low to the floor with its legs bending outward, then rises back to where it stood. Feet stay planted. Only the spider's own legs and body move: nothing drips, nothing glows, nothing rises off its back, and its round body keeps the same shape and marking.",
     "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
    }
   },

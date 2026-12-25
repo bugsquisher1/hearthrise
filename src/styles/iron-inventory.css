@@ -114,6 +114,7 @@
 :root[data-ui="iron"] .it-small.is-lit > .hs-glyph { fill: var(--k-gold); }
 :root[data-ui="iron"] .it-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(10 * var(--m-ap)); }
 :root[data-ui="iron"] .it-two > .is-wide { grid-column: 1 / -1; }
+:root[data-ui="iron"] .it-two > .is-wide > :last-child { min-width: 0; white-space: normal; text-align: right; }   /* an imbuement's effect is a sentence */
 :root[data-ui="iron"] .it-sec { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 var(--m-ap); }
 :root[data-ui="iron"] .it-sec > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .it-side { flex: none; max-width: 70%; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }

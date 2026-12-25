@@ -25,6 +25,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Mute the Town Crier.** Press Crier in Chat, or turn it off in the Chat settings.
 
+**Recommended follows your own hunts.** Once your party has hunted more than one ground, the Hunts list recommends the one that paid it best. An icon in the corner of a ground shows if it is great for XP or for gold.
+
 **Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
 
 **The town holds still.** Opening or closing a window in town no longer moves the camera.

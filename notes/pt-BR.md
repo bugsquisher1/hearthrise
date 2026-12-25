@@ -18,6 +18,8 @@
 
 **Silencie o Pregoeiro.** Clique em Pregoeiro no chat ou desative nas Configurações do chat.
 
+**A recomendação segue as suas caçadas.** Quando seu grupo já caçou em mais de uma área, a lista de Caçadas recomenda a que rendeu mais. Um ícone no canto da área mostra se ela é ótima para XP ou para ouro.
+
 **As atualizações carregam sozinhas.** Deixe o jogo aberto durante uma atualização e a nova versão carrega quando você voltar. Suas caçadas continuam. Se você deixou uma janela aberta, aperte Recarregar no topo da tela.
 
 **A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.

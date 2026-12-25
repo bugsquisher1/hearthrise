@@ -15,7 +15,9 @@
 // XP bar) have no line at all.
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
-import { characterSheetOf, heroVitalsOf, wornTitleOf } from '../../../session/character-sections.js';
+import { COMBAT_BALANCE } from '../../../core/combat.js';
+import { talentCritPct } from '../../../session/talent-sections.js';
+import { characterSheetOf, heroVitalsOf, levelOf, wornTitleOf } from '../../../session/character-sections.js';
 import { nameOf, bagCapOf } from '../../../session/item-sections.js';
 import { staminaOf } from '../../../session/hunt-sections.js';
 import { roleIdOf } from '../../../session/party-sections.js';
@@ -122,7 +124,7 @@ export function patchSheet(body, ctx, drawPortrait, failed) {
   line(root, '[data-combat="damage"]', c && c.damage ? c.damage.min + '–' + c.damage.max : null);
   line(root, '[data-combat="damage_halls"]', c && c.damageHalls ? c.damageHalls.min + '–' + c.damageHalls.max : null);
   line(root, '[data-combat="accuracy"]', c && c.accuracyPct !== null ? dec(c.accuracyPct) + '%' : null);
-  line(root, '[data-combat="crit"]', c && c.critPct !== null ? dec(c.critPct) + '%' : null);
+  line(root, '[data-combat="crit"]', c && c.critPct !== null ? dec(Math.min(COMBAT_BALANCE.critCap * 100, Math.round((c.critPct + talentCritPct(cs, (levelOf(cs) || {}).level || 1)) * 10) / 10)) + '%' : null);
   line(root, '[data-combat="defence"]', c && c.defence !== null ? whole(c.defence) : null);
   line(root, '[data-combat="physical"]', c && c.physicalPct !== null ? dec(c.physicalPct) + '%' : null);
   line(root, '[data-combat="elemental"]', c && c.elementalPct !== null ? dec(c.elementalPct) + '%' : null);

@@ -899,8 +899,8 @@ const CASES = {
     if (snapAt(line[1]).skillGapPm !== 0) return 'a hero on its career line carries a skill gap of ' + snapAt(line[1]).skillGapPm;
     const behind = snapAt(line[1] - 6), want = B.skillLevelPm('melee', line[1] - 6) - 1000 * L;
     if (!(want < 0) || behind.skillGapPm !== want) return 'a hero 6 skill under its line carries ' + behind.skillGapPm + ', the line says ' + want;
-    /* THE SKILL PARTS (owner 2026-12-24, "as strong as a gear tier"), by hand from the snapshot: 2 steps a level for the first ten either way of the
-       usual skill, a quarter step past them, worn +skill whole on top. The usual one: all of the Level for a weapon and 35% of it for Defense, 75%
+    /* THE SKILL PARTS (owner 2026-12-24, "as strong as a gear tier"), by hand from the snapshot: 2 steps a level over the usual skill,
+       with no end (owner 2026-12-25), and under it for the first ten, a quarter step past them; worn +skill whole on top. The usual one: all of the Level for a weapon and 35% of it for Defense, 75%
        and all of it behind a shield; a spellbook is no shield */
     const heroWith = (worn, skills) => {
       const o = M.member.loadoutOf(worn, M.ITEMS);
@@ -915,14 +915,15 @@ const CASES = {
       ['a sword 10 up, Defense 10 up', IRON, { melee: 70, defense: 31 }, 20000, 20000],
       ['a sword 4 down', IRON, { melee: 56, defense: 21 }, -8000, 0],
       ['a tank 5 up, Defense 5 down', TANK, { melee: 50, defense: 55 }, 10000, -10000],
-      ['a sword 30 up', IRON, { melee: 90, defense: 21 }, 25000, 0],
+      ['a sword 30 up', IRON, { melee: 90, defense: 21 }, 60000, 0],
+      ['a sword, Defense 30 up', IRON, { melee: 60, defense: 51 }, 0, 60000],
       ['a style switcher, Melee 1', IRON, { melee: 1, defense: 21 }, -32250, 0]]) {
       const s = heroWith(worn, skills);
       if (s.skillOffPm !== off || s.skillDefPm !== def) return who + ' carries skill parts ' + s.skillOffPm + ' and ' + s.skillDefPm + ', want ' + off + ' and ' + def;
     }
     const towerId = Object.keys(M.ITEMS).find((k) => M.ITEMS[k].towerKey && M.ITEMS[k].magicPlus === 4);
     if (!towerId) return 'CONTROL: no Tower weapon gives + 4 Magic';
-    if (heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm !== 21250 + 8000) return 'a worn + 4 Magic past the ten is not whole: ' + heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm;
+    if (heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm !== 30000 + 8000) return 'a worn + 4 Magic on 15 levels over is not whole: ' + heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm;
     /* the blow, through hurt, at the ground's gear Level so only the skill parts move it: the weapon's on what the hero lands, Defense on what it takes */
     const gl = DANGER_GROUNDS.muster_barrows.gearLevel, gap = -20000, ratio = Math.pow(1 + DANGER.powerStep, gap / 1000);
     const rng = { chance: () => false, int: (a) => a };
@@ -1285,7 +1286,8 @@ const MUTANTS = [
   { name: 'a hero behind a shield is held to the whole Level', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded)', 'usualSkillPm(kind, level, false)']] },
   { name: 'a spellbook counts as a shield', case: 'skill', edits: [['src/core/member.js', 'const shielded = holdsShield(c.equipment, c.items);', 'const shielded = !!(c.equipment && c.equipment.shield);']] },
   { name: 'worn +skill never reaches the rating', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded), skillPlusOf(c.eq, skill))', 'usualSkillPm(kind, level, shielded), 0)']] },
-  { name: 'training past ten levels counts whole', case: 'skill', edits: [['src/core/bands.js', '(far - full) * POWER.weightSkillPastPm', '(far - full) * POWER.weightSkillPm']] },
+  { name: 'training past ten levels over the usual counts a quarter', case: 'skill', edits: [['src/core/bands.js', 'far = Math.max(0, -gap - 1000 * POWER.skillFullLevels);', 'far = Math.sign(-gap) * Math.max(0, Math.abs(gap) - 1000 * POWER.skillFullLevels);']] },
+  { name: 'a skill far under the usual counts whole', case: 'skill', edits: [['src/core/bands.js', 'far * POWER.weightSkillPastPm', 'far * POWER.weightSkillPm']] },
   { name: 'the unit never carries the skill parts', case: 'skill', edits: [['src/core/combat-sim.js', " u.skillOffPm = pipeOf(snap, 'skillOffPm'); u.skillDefPm = pipeOf(snap, 'skillDefPm');", '']] },
   { name: 'the browser\'s peer fights with no skill part', case: 'skill', edits: [['src/core/member.js', ' skillOffPm: snap.skillOffPm || 0, skillDefPm: snap.skillDefPm || 0,\n', '\n']] },
   { name: 'loot does not follow depth', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP);', 'const dropPmAt = (ground) => 1000;']] },

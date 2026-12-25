@@ -111,7 +111,9 @@ export const DETAILS_TEXT = Object.freeze({
   crit_chance: 'Critical Chance',
   damage_healing: 'Damage and Healing',
   damage_reduction: 'Damage Reduction',
-  strength_tip: 'Raises damage only against summoned bosses.',
+  strength_tip: 'Raises damage with melee weapons.',
+  ranged_strength_tip: 'Raises damage with ranged weapons.',
+  magic_strength_tip: 'Raises damage and healing with magic weapons.',
   plus_dealt: '{pct} damage and healing per skill level.',
   plus_taken: '{pct} damage taken per skill level.',
   /* its presses, and what holds one off */

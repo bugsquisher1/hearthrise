@@ -59,12 +59,12 @@ export function skillLevelPm(skill, value, pacePm = SKILL_CURVE.pacePm) {
 /** The usual skill (thousandths) of a hero of `level`: `kind` 'weapon' (the skill its weapon uses) or 'defense', `shield` whether it holds one. */
 export const usualSkillPm = (kind, level, shield) => level * USUAL_SKILL[kind][shield ? 'shield' : 'none'];
 
-/** A SKILL'S PART OF A RATING, thousandths of a Level: skill `value` against the usual `usualPm`, the first POWER.skillFullLevels either way at
-    weightSkillPm and the rest at weightSkillPastPm, plus the worn +skill `plus`, always whole. 0 at the usual skill with none worn. */
+/** A SKILL'S PART OF A RATING, thousandths of a Level: skill `value` against the usual `usualPm`. Every level over it counts weightSkillPm, with no
+    end (owner 2026-12-25: training far ahead is never held back). Under it the first POWER.skillFullLevels count the same and the rest
+    weightSkillPastPm, so a hero new to a weapon is not crushed. The worn +skill `plus` is always whole. 0 at the usual skill with none worn. */
 export function skillPartPm(value, usualPm, plus = 0) {
-  const gap = 1000 * value - usualPm, far = Math.abs(gap), full = Math.min(far, 1000 * POWER.skillFullLevels);
-  const part = div(full * POWER.weightSkillPm + (far - full) * POWER.weightSkillPastPm, 1000);
-  return (gap < 0 ? -part : part) + plus * POWER.weightSkillPm;
+  const gap = 1000 * value - usualPm, far = Math.max(0, -gap - 1000 * POWER.skillFullLevels);
+  return div((gap + far) * POWER.weightSkillPm - far * POWER.weightSkillPastPm, 1000) + plus * POWER.weightSkillPm;
 }
 
 /** 04 section 1's rating in thousandths of a Level: the Level, plus the gear part's gap to it at the one-sided gear weight (src/data/danger.js

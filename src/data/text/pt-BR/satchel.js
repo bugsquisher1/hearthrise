@@ -22,7 +22,6 @@ export const SATCHEL = {
   body: 'Corpo',
   legs: 'Pernas',
   melee_accuracy: 'Precisão corpo a corpo',
-  melee_damage: 'Dano Corpo a Corpo (Chefes Invocados)',
   stacks: '{n} pilhas',
   dispatching_loot: 'Aplicando as regras de espólios…',
   confirm_the_sale: 'Confirmar a venda',

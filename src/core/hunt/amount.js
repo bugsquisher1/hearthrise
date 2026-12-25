@@ -117,8 +117,9 @@ export const defensePm = (u, ward) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm
 export function gearAgainSteps(ground, u, gearPm) {
   const run = runRulesOf(ground.id), L = 1000 * lvOf(u);
   if (run) return ((run.gearPm - 1000) / 1000) * (ratingPm({ levelPm: L, gearPm: int(gearPm) }) - L) / 1000;
-  const row = own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null;
-  return row && Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) : 0;
+  /* (a room that is no ground names its own kit: the Damage tab's, src/shell/hit-numbers.js) */
+  const row = own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : ground;
+  return Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) : 0;
 }
 const gearTwice = (gearPm, L) => ((POWER.groundGearPm - 1000) * (int(gearPm) - 1000 * L)) / 1000 / 1000;
 

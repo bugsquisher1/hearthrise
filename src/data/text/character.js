@@ -67,7 +67,7 @@ export const CHARACTER_TEXT = Object.freeze({
   damage: 'Damage',
   fight_style: 'Fighting Style',
   counted_note: 'Includes active Talents, Traits, item upgrades, imbuements and food.',
-  crit_note: 'Critical chance is averaged into every hit. Abilities never miss.',
+  crit_note: 'Ranges do not include critical hits. Averages do. Abilities never miss.',
   trained: 'Trained',
   skill_need: 'XP to {skill} {level}',
   skill_dealt: 'Damage and Healing',

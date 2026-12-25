@@ -8,6 +8,7 @@
 //
 //   HN-FIGHT  five heroes with Temper, Very Rare pieces, food, Traits, an imbuement and Talents: every blow of a basic attack and of every ability they
 //             use on a plain creature lands inside the tab's least and most, and a long fight comes close to both ends
+//   HN-CRIT   a hero with a chance of a critical hit: the tab's average is what its basic attacks land on average, critical ones counted, within 5%
 //   HN-PARTS  each of those parts moves the basic attack or an ability on its own, so none is left out, and Defense Traits or a Trait that waits on a
 //             weakness, low Health or an ally moves nothing
 //   HN-SHEET  with no Trait, Talent or imbuement the basic attack is the server sheet's Damage row
@@ -83,7 +84,7 @@ function fight(L, d, on, seed) {
   const at = L.PR.PRACTICE.startMs, { member } = heroOf(L, d, on, at), out = [];
   const where = L.HG.huntGroundOf('bellstone_cut'), cut = L.PR.practiceGround(where.ground, 'steady', L.M.MONSTERS), pocket = cut.pockets[cut.route[0]];
   /* (one creature: a pack is what the crowd Talents wait on) */
-  const ground = { ...cut, id: 'plain_room', hall: 'plain_room', pockets: cut.pockets.map((p) => (p === pocket ? { ...p, spawns: [{ ...p.spawns[0], count: 1 }] } : p)) };
+  const ground = { ...cut, id: 'plain_room', hall: 'plain_room', gearLevel: LEVEL, pockets: cut.pockets.map((p) => (p === pocket ? { ...p, spawns: [{ ...p.spawns[0], count: 1 }] } : p)) };
   for (const m of Object.values(L.M.MONSTERS)) Object.assign(m, { hp: 1e8, elements: {}, weaponWeak: null, weaponResist: [], def: 0, atk: 1 });   // this test's own copy of the rows
   const [mi] = L.TT.practiceLineup({ hunt: 'bellstone_cut', risk: 'steady', step: 0, level: LEVEL, members: [member] }, 0, null);
   mi.buffs = member.state.buffs;
@@ -123,6 +124,13 @@ export async function pure(base) {
     }
     if (Object.keys(hits).length < 2) say('HN-FIGHT', what + ' used no ability');
   }
+  /* CRITICAL HITS, on the two heroes whose Talents bring 10% and more */
+  for (const d of ['dual_axe', 'ranged']) {
+    const all_ = [1, 2, 3, 4, 5].flatMap((seed) => fight(L, d, ALL, seed)).filter((e) => e.type === 'dmg' && e.max === undefined && !e.dot && !e.follow && e.ability === 'basic'), [r] = tabOf(L, d, ALL);
+    const mean = all_.reduce((n, e) => n + e.amount, 0) / all_.length, crits = all_.filter((e) => e.crit).length;
+    if (crits < 10) say('HN-CRIT', 'CONTROL: ' + d + ' landed ' + crits + ' critical hits');
+    if (Math.abs(mean / r.avg - 1) > 0.05) say('HN-CRIT', d + ' lands ' + mean.toFixed(1) + ' on average, the tab says ' + r.avg.toFixed(1));
+  }
   /* THE PARTS */
   const total = (rows) => rows.reduce((n, r) => n + r.avg, 0);
   for (const d of all) for (const part of Object.keys(PLAIN)) {
@@ -159,6 +167,8 @@ export async function pure(base) {
 
 const F = 'src/shell/hit-numbers.js';
 const MUTANTS = [
+  ['HN-CRIT the average leaves critical hits out', F, '(critChancePm(u) / 1000) * (COMBAT_BALANCE.critMult - 1)', '0'],
+  ['HN-FIGHT gear counts once', F, ", gearLevel: hero.level }", ' }'],
   ['HN-SWAP Temper rides up a tier', F, 'stays ? x.seated :', 'true ? x.seated :'],
   ['HN-SWAP the old piece leaves its rarity behind', F, '&& !(swap && swap.slot === k)', ''],
   ['HN-SWAP a Rare is read as its plain base', 'src/shell/hit-swap.js', 'piece: item.piece ? pieceById(cs, item.piece) : null', 'piece: null'],

@@ -65,7 +65,7 @@ export const CHARACTER = {
   damage: 'Dano',
   fight_style: 'Estilo de Luta',
   counted_note: 'Inclui os efeitos ativos de Talentos, Traços, melhorias de itens, imbuições e comida.',
-  crit_note: 'A chance de crítico já está na média de cada golpe. Habilidades nunca erram.',
+  crit_note: 'As faixas não incluem acertos críticos. As médias incluem. Habilidades nunca erram.',
   trained: 'Treinado',
   skill_need: 'XP até {skill} {level}',
   skill_dealt: 'Dano e Cura',

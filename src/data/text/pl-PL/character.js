@@ -65,7 +65,7 @@ export const CHARACTER = {
   damage: 'Obrażenia',
   fight_style: 'Styl walki',
   counted_note: 'Uwzględnia aktywne Talenty i Cechy, ulepszenia i nasycenia przedmiotów oraz jedzenie.',
-  crit_note: 'Każdy cios uwzględnia średni wpływ trafień krytycznych. Zdolności nigdy nie chybiają.',
+  crit_note: 'Zakresy nie uwzględniają trafień krytycznych. Średnie je uwzględniają. Zdolności nigdy nie chybiają.',
   trained: 'Z treningu',
   skill_need: 'XP do: {skill} {level}',
   skill_dealt: 'Obrażenia i leczenie',

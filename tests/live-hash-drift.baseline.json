@@ -2508,11 +2508,13 @@
    "sig": "hr_beta_gate_on_auth_user()",
    "name": "hr_beta_gate_on_auth_user",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
     "2026-08-23-beta-invite-gate.sql",
-    "2026-08-23-open-beta.sql"
+    "2026-08-23-open-beta.sql",
+    "3070-signup-spots.sql"
    ],
    "live": {
     "md5": "81a8da72f7ac97ee05aaf830d61eaeab",
@@ -2521,11 +2523,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "81a8da72f7ac97ee05aaf830d61eaeab",
-    "norm_len": 2838,
+    "md5": "c1f3a147c31c077dc51d8c3c494dd428",
+    "norm_len": 3273,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql: spots for new accounts, one spliced block. Live is the body before it."
   },
   {
    "sig": "hr_beta_gate_reason(p_code text)",
@@ -5394,6 +5397,25 @@
    "agree": true
   },
   {
+   "sig": "hr_chat_level(p_user uuid)",
+   "name": "hr_chat_level",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3010-chat-from-level-5.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d78af822edad6ae0dc796bd48e96cc01",
+    "norm_len": 309,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_chat_mask(p_body text)",
    "name": "hr_chat_mask",
    "tracked_by": [
@@ -5464,6 +5486,25 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_chat_open_level()",
+   "name": "hr_chat_open_level",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3010-chat-from-level-5.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "6046c4cc5355364ae4367960223cc075",
+    "norm_len": 170,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql. Not on production yet: made by that file."
   },
   {
    "sig": "hr_chat_recent(p_slot integer)",
@@ -5553,7 +5594,8 @@
     "1639-trade-chat.sql",
     "2026-10-25-chat-channels.sql",
     "2026-10-27-core-bodies.sql",
-    "2027-03-13-gm-tools.sql"
+    "2027-03-13-gm-tools.sql",
+    "3010-chat-from-level-5.sql"
    ],
    "live": {
     "md5": "d5ef9c3df171a1946bbb980c4d2c1487",
@@ -5562,11 +5604,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d5ef9c3df171a1946bbb980c4d2c1487",
-    "norm_len": 4695,
+    "md5": "825c72abc601318907c11f2f3fe31554",
+    "norm_len": 5025,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql: Global and Trade need a Level 5 hero, one spliced block. Live is the body 1639 left."
   },
   {
    "sig": "hr_chat_topic(p_channel text)",
@@ -23207,6 +23250,42 @@
    "agree": true
   },
   {
+   "sig": "hr_newcomer_funnel(p_from timestamp with time zone)",
+   "name": "hr_newcomer_funnel",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "3071-newcomer-steps.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "7ed8dbed898aa589189cd71496bcc973",
+    "norm_len": 882,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3071-newcomer-steps.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_newcomer_steps(p_from timestamp with time zone)",
+   "name": "hr_newcomer_steps",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "3071-newcomer-steps.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "ff7cbc2395046970539e9a1d7f1e6bcc",
+    "norm_len": 3080,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3071-newcomer-steps.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_note_rejection(p_verb text, p_slot integer, p_result jsonb)",
    "name": "hr_note_rejection",
    "tracked_by": [
@@ -28178,7 +28257,8 @@
    "touched_by": [
     "1321-signup-log-net.sql",
     "2026-08-23-beta-invite-gate.sql",
-    "2026-08-23-open-beta.sql"
+    "2026-08-23-open-beta.sql",
+    "3070-signup-spots.sql"
    ],
    "live": {
     "md5": "cb1a09d542170cd7ff1af5e3011c2bd0",
@@ -28187,11 +28267,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cb1a09d542170cd7ff1af5e3011c2bd0",
-    "norm_len": 5406,
+    "md5": "b153651781e5c78b6889a7f10d0651ff",
+    "norm_len": 5950,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql: spots for new accounts, one spliced block. Live is the body before it."
   },
   {
    "sig": "hr_signup_log_keep()",
@@ -28260,6 +28341,44 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_signup_spots()",
+   "name": "hr_signup_spots",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3070-signup-spots.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "8bbdb9d904fd63f5c1f8c2a241408ac5",
+    "norm_len": 1667,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_signup_spots_set(p_spots integer)",
+   "name": "hr_signup_spots_set",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3070-signup-spots.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "56820d6033505aa1939faadf1a98c538",
+    "norm_len": 500,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql. Not on production yet: made by that file."
   },
   {
    "sig": "hr_sink_bought_today(p_user uuid, p_verb text, p_offers text[])",
@@ -36798,6 +36917,25 @@
    "agree": true
   },
   {
+   "sig": "hr_whisper_known(p_from uuid, p_to uuid, p_slot integer, p_named boolean)",
+   "name": "hr_whisper_known",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3010-chat-from-level-5.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "60039e9731817d9a8bc55a362d08af8f",
+    "norm_len": 955,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_whisper_row(w chat_whispers)",
    "name": "hr_whisper_row",
    "tracked_by": [
@@ -36858,7 +36996,8 @@
     "2026-10-27-core-bodies.sql",
     "2027-01-17-social-pass.sql",
     "2027-03-13-gm-tools.sql",
-    "2124-who-is-shown.sql"
+    "2124-who-is-shown.sql",
+    "3010-chat-from-level-5.sql"
    ],
    "live": {
     "md5": "b85a578a5d77d05e47880554a4aab3f9",
@@ -36867,11 +37006,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b85a578a5d77d05e47880554a4aab3f9",
-    "norm_len": 4266,
+    "md5": "db542af52d56536f0313124d871621a9",
+    "norm_len": 4705,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql: a whisper to a stranger needs a Level 5 hero, one spliced block. Live is the body 2124 left."
   },
   {
    "sig": "hr_whisper_zgm_gate()",

@@ -5,7 +5,19 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.52 — 2026-12-27 (Gear Made Clear)
+## v0.3.52 — 2026-12-26 (Every Weapon Drops)
+
+**Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
+
+**Klappa's Klub is a Signature weapon.** Gray Wolf Pups in Meadowbrook Thicket carry it. When Sweeping Blow hits 3 or more, the next Sunder Armor or Anvil Drop deals double damage. A Klub you already own becomes the Signature.
+
+**Upgrade your Signature weapons.** Upgrade Signature in the Inventory uses up a plain weapon of the same kind with a higher Item Level. The Signature takes its Level and stats and keeps its own name, look and effect. It costs gold, from 362,700 gp at Item Level 20.
+
+**More weapons in the Shop.** Banded Scythe, Banded Javelin and Banded Grimoire are at Level 20 for 22,000 gp. Iron Hatchets, Oak Wand, Ironbound Shield and Oakboard Spellbook are at Level 10.
+
+**Monsters stay on the tank.** Challenge now renews its hold on Shooters and Casters before it ends, so they no longer turn to the rest of the party every few seconds. Stalkers can still break away.
+
+**No more walking past a full pack.** A group of monsters you have beaten stays gone until your party starts its next lap, so in Hask's Ford, The Icehouse and other grounds the party goes to the group that is there.
 
 **Gear sorted by use.** The Gear tab in All Heroes has groups for Upgrades, For Other Heroes, Alternatives, Spare Gear and Supplies. View Upgrades in the Inventory opens it.
 
@@ -17,38 +29,30 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Targets in Range counts what is in range.** The old rule counted how many monsters one use would hit, so some abilities were never used. Area abilities have a separate Targets Hit rule.
 
+**Recommended follows your own hunts.** Once your party has hunted more than one ground, the Hunts list recommends the one that paid it best. An icon in the corner of a ground shows if it is great for XP or for gold.
+
+**Learn either Talent.** When you choose between two Talents, each one now has its own Learn Talent button.
+
+**Item cards in Work.** Hover over any item in the Work window to see what it does.
+
+**Public chat opens at Level 5.** Global, Trade and whispers to players outside your friends, clan and party need one hero at Level 5. Friends, clan and party chat are open from the start.
+
+**Mute the Town Crier.** Press Crier in Chat, or turn it off in the Chat settings.
+
+**A way out of Carry Over.** The back arrow and closing the window always lead back to your Inventory, and the button says when you don't have enough gold.
+
+**Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
+
+**The town holds still.** Opening or closing a window in town no longer moves the camera.
+
 **Smaller fixes.**
 - In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.
 - The Hunt Analyzer counts gold earned in the Burning Tower.
 - Party XP/h is right for a hero who joins or rejoins a hunt already running.
 - Clan chat names the Signature a hero won.
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
-
-## v0.3.51 — 2026-12-26 (Every Weapon Drops)
-
-**Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
-
-**Klappa's Klub is a Signature weapon.** Gray Wolf Pups in Meadowbrook Thicket carry it. When Sweeping Blow hits 3 or more, the next Sunder Armor or Anvil Drop deals double damage. A Klub you already own becomes the Signature.
-
-**Upgrade your Signature weapons.** Upgrade Signature in the Inventory uses up a plain weapon of the same kind with a higher Item Level. The Signature takes its Level and stats and keeps its own name, look and effect. It costs gold, from 362,700 gp at Item Level 20.
-
-**More weapons in the Shop.** Banded Scythe, Banded Javelin and Banded Grimoire are at Level 20 for 22,000 gp. Iron Hatchets, Oak Wand, Ironbound Shield and Oakboard Spellbook are at Level 10.
-
-**No more walking past a full pack.** A group of monsters you have beaten stays gone until your party starts its next lap, so in Hask's Ford, The Icehouse and other grounds the party goes to the group that is there.
-
-**Learn either Talent.** When you choose between two Talents, each one now has its own Learn Talent button.
-
-**A way out of Carry Over.** The back arrow and closing the window always lead back to your Inventory, and the button says when you don't have enough gold.
-
-**Item cards in Work.** Hover over any item in the Work window to see what it does.
-
-**Mute the Town Crier.** Press Crier in Chat, or turn it off in the Chat settings.
-
-**Recommended follows your own hunts.** Once your party has hunted more than one ground, the Hunts list recommends the one that paid it best. An icon in the corner of a ground shows if it is great for XP or for gold.
-
-**Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
-
-**The town holds still.** Opening or closing a window in town no longer moves the camera.
+- A Rare's card and every comparison count the extra Defense its rarity adds.
+- Damage in Overview shows the same Basic Attack as the Damage tab.
 
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 

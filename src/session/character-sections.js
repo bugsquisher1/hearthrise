@@ -146,14 +146,15 @@ export function heroVitalsOf(cs) {
 
 /* The section as read, per section the server sent: a hero's look asks every frame, and a new envelope is a new object. */
 const OUTFIT_READ = new WeakMap();
-/** `outfit`: { worn, base (the hero's four colors, dye indices, or null), owned: Set }, or null. */
+const ids = (v) => (Array.isArray(v) ? v.map(id).filter(Boolean) : []);
+/** `outfit`: { worn, base (the hero's four colors, dye indices, or null), owned: Set, gifts: the looks the account may still pick one of }, or null. */
 export function outfitOf(cs) {
   const o = read(cs, 'outfit');
   if (!isObj(o)) return null;
   let r = OUTFIT_READ.get(o);
   if (!r) {
     const base = dyeKeyOf(o.base) ? { head: o.base.head, body: o.base.body, legs: o.base.legs, feet: o.base.feet } : null;
-    r = { worn: id(o.worn), base, owned: new Set(Array.isArray(o.owned) ? o.owned.map(id).filter(Boolean) : []) };
+    r = { worn: id(o.worn), base, owned: new Set(ids(o.owned)), gifts: ids(o.gifts) };
     OUTFIT_READ.set(o, r);
   }
   return r;

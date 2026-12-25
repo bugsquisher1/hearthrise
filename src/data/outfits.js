@@ -29,8 +29,9 @@
 //             hr_outfits carries the bundle (tools/gen-outfits.mjs), hr_outfit_owned owns such a row only for a hero with its
 //             player_cosmetics 'outfit' row, written once by hr_outfit_bundle_use (2027-04-30-sweeps-coat.sql), and the Character
 //             window lists it only once the server says the hero owns it.
-//   gift      the instant (ISO, UTC) a gift look is given until: owned for good by every hero of an account made before it and by no other
-//             (hr_outfits.gift_before, 2970-gift-looks.sql), with nothing to claim; listed, like a bundle row, only once owned. null: no gift.
+//   gift      the instant (ISO, UTC) a gift look is for: an account made before it picks ONE of them (hr_gift_look_pick, 2970-gift-looks.sql;
+//             src/shell/windows/gift.js), every hero's for good. PROMISED TO PLAYERS (owner 2026-12-25): never sold, bundled or given again
+//             (tests/gift-looks-db.mjs GL-SOLD). Listed, like a bundle row, only once owned. null: no gift.
 //   pieces    the faction pieces (src/data/factions.js FACTION_OUTFITS) a hero must hold, EVERY one, to own this look: claimed with
 //             standing (hr_faction_claims), never taken back, kept across a swap. hr_outfit_owned reads the claims for such a row
 //             (2027-05-19-faction-outfit-path.sql); never premium, never a bundle; listed, like a bundle row, only once owned.
@@ -134,7 +135,7 @@ export const STAGED_OUTFITS = Object.freeze({
   emberkeeper_coal: Object.freeze(['emberkeeper', 'emberkeeper_coal']),
 });
 
-/** Is this row a find, an earning or a gift (a bundle, faction pieces, a day it was given until): listed only once the server says the hero owns it? Pure. */
+/** Is this row a find, an earning or a gift (a bundle, faction pieces, the day it is for): listed only once the server says the hero owns it? Pure. */
 export const earnedOnly = (r) => !!r && (!!r.bundle || !!r.pieces || !!r.gift);
 
 /** The outfit a look is worn on: for an add-on's look, the listed look owned by its first piece alone; else the look itself. Pure. */

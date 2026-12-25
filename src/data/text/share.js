@@ -70,10 +70,10 @@ export const SHARE_TEXT = Object.freeze({
   news_beta_lead: 'Everyone starts at Level 1 with a cellar full of rats. Nobody wiped the rats.',
   news_beta_languages: 'Languages: English, Português and Polski',
   news_beta_bugs: 'Bugs: report one in Settings, under Help',
-  /* the Christmas gift's card (Tyler 2026-12-25: a free outfit set for everyone) */
-  news_xmas_lead: 'Santa, Krampus and the Snowman came to Hearthrise. All three outfits are free.',
+  /* the Christmas gift's card (Tyler 2026-12-25: every account picks one of three free skins) */
+  news_xmas_lead: 'Merry Christmas! Choose Santa, Krampus or Snowman as a free skin for your account.',
   news_xmas_who: 'Unlocked for: every hero on your account, permanently',
-  news_xmas_weapons: 'Weapons: all three outfits work with every weapon type',
-  news_xmas_where: 'Equip: in Character, under Outfit',
+  news_xmas_weapons: 'Weapons: each skin works with every weapon type',
+  news_xmas_where: 'Choose: in town, or in Character under Outfit',
   months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
 });

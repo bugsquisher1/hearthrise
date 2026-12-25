@@ -41,7 +41,7 @@ export const WHATS_NEW = Object.freeze([
     lines: Object.freeze(['share.news_030_recruits', 'share.news_beta_languages', 'share.news_beta_bugs']),
     since: '2026-12-19', forNew: false,
   }),
-  /* the Christmas gift (Tyler 2026-12-25): santa, krampus and snowman, owned by every account made through January 6 (outfits.js `gift`) */
+  /* the Christmas gift (Tyler 2026-12-25): every account made through January 6 picks one of three (windows/gift.js) */
   Object.freeze({
     version: '0.3.50', card: 'whats_new_0_3_50',
     fresh: null, lead: 'share.news_xmas_lead',

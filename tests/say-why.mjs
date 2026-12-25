@@ -675,6 +675,11 @@ export const REASONS = Object.freeze({
     { cond: 'short > 0', words: "text(root.querySelector('.hw-of-why'), short ? t('sheet.need_more', { short: gold(short) }) : '')", where: 'Save colors over the envelope\'s purse: the line under it says how much more, and data-off-why on a press' },
     { cond: '!c.owned', words: "text(b.querySelector('small'), c.need)", where: 'a faction add-on not owned (the designer 2026-11-18) carries its requirement on the button itself, "Requires First Flame standing: 100 h", the server\'s number' },
   ],
+  /* the Christmas popup */
+  'src/shell/windows/gift.js': [
+    { cond: 'sc.pending || !!sc.kept', words: "t('gift.unlocked'", where: 'a skin once one is kept: the foot says which is unlocked, and the others are gone' },
+    { cond: 'worn || !(sc.kept || sc.look)', words: "t('gift.choose_one')", where: 'the press itself: Choose a Skin until one is picked, and Equipped once the hero wears it' },
+  ],
   'src/shell/windows/wardrobe.js': [
     { cond: '!f.canEquip', words: "text(root.querySelector('.hw-wd-state')", where: 'the Wardrobe\'s Equip: the line under the look\'s name says why ("No Sword version", "Needs Premium"; the tile says it too), and data-off-why on a press' },
     { cond: '!f.keep.shown || f.keep.off', words: "(f.keep.why ? ' · ' + f.keep.why : '')", where: 'Keep shows only while the store is open; off, the Crowns line under it says how many more or that the day\'s buys are spent, and data-off-why on a press' },

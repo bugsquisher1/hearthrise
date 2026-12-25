@@ -1,6 +1,6 @@
 ## v0.3.50 — 2026-12-26 (Natal e Som)
 
-**Trajes de Natal grátis.** Papai Noel, Krampus e o Boneco de Neve estão em Personagem, na aba Traje, para todos os heróis da sua conta. Funcionam com todos os tipos de arma. Toda conta criada até o fim do dia 6 de janeiro fica com eles para sempre.
+**Visuais de Natal grátis.** Escolha Papai Noel, Krampus ou Boneco de Neve na cidade, ou em Personagem, na aba Traje. É um visual por conta, e a escolha é permanente. Todos os heróis da sua conta podem usar, com todos os tipos de arma. Para contas criadas até o fim do dia 6 de janeiro.
 
 **Som novo, desligado até você querer.** Golpes, moedas e menus usam gravações reais, cada lugar tem seu próprio som de fundo, e de vez em quando toca uma música calma. Clique no botão de alto-falante no topo da tela para ligar. Se você já tinha ajustado um volume, seu som continua ligado.
 

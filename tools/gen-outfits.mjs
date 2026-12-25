@@ -156,8 +156,8 @@ begin
      or to_regclass('public.hr_faction_outfits') is null then
     raise exception 'PRECONDITION: apply 1068-faction-company.sql first (hr_outfits.pieces, and hr_outfit_owned owning a faction look only for a company holding every piece: before it, every hero would own one)'; end if;
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_outfits' and column_name = 'gift_before')
-     or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'gift_before') = 0 then
-    raise exception 'PRECONDITION: apply 2970-gift-looks.sql first (hr_outfits.gift_before, and hr_outfit_owned owning a gift look only for an account made in time: before it, every hero would own one)'; end if;
+     or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'account_gift_look') = 0 then
+    raise exception 'PRECONDITION: apply 2970-gift-looks.sql first (hr_outfits.gift_before, and hr_outfit_owned owning a gift look only for the account that picked it: before it, every hero would own one)'; end if;
 end $mig$;
 
 create table if not exists public.hr_outfits (
@@ -234,7 +234,7 @@ begin
     raise exception 'outfits-catalogue: the gift looks are not the data''s'; end if;
   if exists (select 1 from public.hr_outfits o where o.gift_before is not null
               and o.outfit_id = any (public.hr_outfit_owned('00000000-0000-4000-8000-0000005c0a70'::uuid, 0))) then
-    raise exception 'outfits-catalogue: an account with no date owns a gift look'; end if;
+    raise exception 'outfits-catalogue: an account that picked none owns a gift look'; end if;
   begin
     update public.hr_outfits set roles = '{wizard}' where outfit_id = (select min(outfit_id) from public.hr_outfits);
     raise exception 'outfits-catalogue: hr_outfits took a version for no role';
@@ -317,7 +317,7 @@ async function selftest() {
   const given = Object.keys(O.OUTFIT_ROWS).filter((id) => O.OUTFIT_ROWS[id].gift);
   const dated = (text, id) => text.includes(", '" + O.OUTFIT_ROWS[id].gift + "')") && !new RegExp("\\('" + id + "', [^\\n]*, null\\)").test(text);
   const undated = { ...O, OUTFIT_ROWS: Object.fromEntries(Object.entries(O.OUTFIT_ROWS).map(([id, r]) => [id, { ...r, gift: null }])) };
-  if (!given.length || given.some((id) => !dated(sql, id) || dated(buildSql(undated, dyes, palette, F), id)) || !sql.includes("'gift_before') = 0 then")) {
+  if (!given.length || given.some((id) => !dated(sql, id) || dated(buildSql(undated, dyes, palette, F), id)) || !sql.includes("'account_gift_look') = 0 then")) {
     console.error('  MISSED  a gift look reached hr_outfits as a free row, or the file lands before hr_outfit_owned reads the day'); bad++;
   } else console.log('  caught  a gift look carries its day, behind its precondition');
   const wizard = { ...O, OUTFIT_ROWS: { ...O.OUTFIT_ROWS, [vers[0]]: { ...O.OUTFIT_ROWS[vers[0]], versions: { wizard: 'outfit_x' } } } };

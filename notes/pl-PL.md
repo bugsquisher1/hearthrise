@@ -1,6 +1,6 @@
 ## v0.3.50 — 2026-12-26 (Święta i dźwięk)
 
-**Darmowe stroje świąteczne.** Święty Mikołaj, Krampus i Bałwan czekają w oknie Postać, w zakładce Strój, na wszystkich bohaterów na koncie. Pasują do każdego rodzaju broni. Każde konto założone do końca 6 stycznia zachowa je na zawsze.
+**Darmowe świąteczne skórki.** Wybierz Świętego Mikołaja, Krampusa albo Bałwana w mieście lub w oknie Postać, w zakładce Strój. Jedna skórka na konto, a wybór jest ostateczny. Mogą ją nosić wszyscy bohaterowie na koncie, z każdym rodzajem broni. Dla kont założonych do końca 6 stycznia.
 
 **Nowy dźwięk, domyślnie wyłączony.** Ciosy, monety i menu korzystają z prawdziwych nagrań, każde miejsce ma własny dźwięk w tle, a od czasu do czasu gra spokojna muzyka. Aby włączyć dźwięk, naciśnij przycisk głośnika u góry ekranu. Jeśli głośność była już kiedyś ustawiona, dźwięk pozostaje włączony.
 

@@ -699,6 +699,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/christmas-gift.mjs
+      - name: The Christmas gift - opens once in town, one pick asked about first, never on a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/christmas-gift.mjs
+          node tools/mutant-gate.mjs node tests/christmas-gift.mjs --mutate
       # tests/leftovers-iron.mjs
       - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
         if: ${{ !cancelled() }}
@@ -4446,7 +4452,7 @@ jobs:
           node tests/crowns-store.mjs
           node tools/mutant-gate.mjs node tests/crowns-store.mjs --mutate
       # tests/gift-looks-db.mjs
-      - name: Gift looks - every hero of an account made in time owns the Christmas looks for good, a later account none (2970, 2971)
+      - name: Gift looks - an account picks one Christmas look for good, no second one, and none is ever sold (2970, 2971)
         if: ${{ !cancelled() }}
         background: true
         run: |

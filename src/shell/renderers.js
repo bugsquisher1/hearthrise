@@ -57,6 +57,7 @@ import { factionOf } from '../session/faction-sections.js';
 import '../data/world/motion.js';
 import '../data/world/monster-names.js';
 import '../data/gold-sinks.js';
+import { giftDue } from './gift-due.js';
 /* the Tower's rules the World draws a climb by (src/hunt-view/tower-look.js) and Configure action's warning reads (pull-cycle.js) */
 import '../core/hunt/tower.js';
 /* the grounds' walked grids and the hunting grounds' door, which the World, the prediction's engine and the hunt maps behind the town share */
@@ -97,6 +98,11 @@ const renderFactionJoin = windowDoor('faction-join', new URL('./windows/faction-
 renderFactionJoin.follow = renderFactionJoin.followWhen((ctx, fn) => (ctx.character && typeof ctx.character.subscribe === 'function' ? ctx.character.subscribe(fn) : () => {}),
   (ctx) => { const f = factionOf(ctx.character); return !!f && f.canJoin; });
 
+/* the Christmas gift, opened once in town while the account may still pick (./gift-due.js) */
+const giftSheet = lazySheet(new URL('../styles/gift.css', import.meta.url).href + stamp, 'gift');
+const renderGift = windowDoor('gift', new URL('./windows/gift.js', import.meta.url).href + stamp, (m) => m.renderGift, giftSheet);
+renderGift.follow = renderGift.followWhen((ctx, fn) => { const offs = [ctx.wm.subscribe(fn), ctx.character ? ctx.character.subscribe(fn) : () => {}]; return () => { for (const off of offs) off(); }; }, giftDue);
+
 export const WINDOW_RENDERERS = Object.freeze({
   hunts: renderHunts,
   inventory: renderInventory,
@@ -128,6 +134,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   death: renderDeath,
   'play-cap': renderPlayCap,
   'faction-join': renderFactionJoin,
+  gift: renderGift,
   chat: renderChat,
   friends: renderFriends,
   clan: renderClan,

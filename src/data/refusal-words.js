@@ -697,6 +697,8 @@ export const REFUSAL_WORDS = Object.freeze({
   not_owned: 'Not owned',
   /* a look drawn with another weapon (1265-outfit-versions.sql): the Wardrobe says which weapon before the press */
   no_version: 'No version for this weapon',
+  gift_taken: 'Skin already chosen on this account',
+  gift_closed: 'Christmas gift ended',
   /* the Crowns store (1263-crowns-book.sql): closed until Crowns can be bought; a balance short of the price */
   crowns_closed: 'Crowns store not open yet',
   short_crowns: 'Not enough Crowns',

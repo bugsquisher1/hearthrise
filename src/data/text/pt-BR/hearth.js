@@ -25,4 +25,7 @@ export const HEARTH = {
   sell_rest: 'Vender o Resto',
   sell_rest_on: 'Vender o resto: Ligado',
   sell_rest_off: 'Vender o resto: Desligado',
+  stock: 'Queimar Estoque Acima de',
+  stock_on: 'Queima de estoque acima de {n} ativada.',
+  stock_off: 'Queima de estoque desativada.',
 };

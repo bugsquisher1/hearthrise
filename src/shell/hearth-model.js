@@ -12,6 +12,7 @@
 // PURE. No DOM, no clock: src/shell/windows/hearth.js paints it, tests/flame-client.mjs FC-3 holds it.
 // ════════════════════════════════════════════════════════════════════════
 import { STOKE_KEEPS } from '../session/flame-sections.js';
+import { FLAME } from '../data/inner-flame.js';
 import { jobRecipes } from '../core/trades.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -36,6 +37,12 @@ export function autoFuelOf(flame) {
   return { drops: ids.filter((id) => !tradeInputs().has(id)), hand: ids.filter((id) => tradeInputs().has(id)) };
 }
 
+/** The number typed in the kept field, held to the server's range, or null when it holds none. */
+export function typedKeep(value) {
+  const d = String(value).replace(/\D/g, '');
+  return d ? Math.min(FLAME.stokeStockMax, Number(d.slice(0, 12))) : null;
+}
+
 export function hearthModel(flame, bag, pending) {
   if (!flame) return null;
   const full = flame.room !== null && flame.height >= flame.room;
@@ -57,6 +64,8 @@ export function hearthModel(flame, bag, pending) {
     remains: Object.freeze(remains),
     keeps: Object.freeze(STOKE_KEEPS.map((k) => Object.freeze({ keep: k, label: t('hearth.keep_' + k), on: k === flame.keep, can: !pending && k !== flame.keep }))),
     /* the stoke rule's "Sell the rest" as the server holds it (1250-flame-sell-rest.sql); a press sends the other state */
+    /* burning what the account holds, down to a number of each (2821-hearth-stock-burn.sql): off until the player sets it; the field offers 500 */
+    stock: Object.freeze({ on: flame.stockKeep !== null, keep: flame.stockKeep === null ? 500 : flame.stockKeep, label: t('hearth.stock'), can: !pending && !!flame.keep }),
     sellRest: Object.freeze({ on: flame.sellRest === true, label: t('hearth.sell_rest'), can: !pending && !!flame.keep }),
   });
 }

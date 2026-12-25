@@ -359,7 +359,7 @@ const ARMS = {
     await named('who writes a hunt tally\'s loot', '(update\\s+(public\\.)?hunt_session_tally\\M[^;]*\\mloot\\s*=|insert\\s+into\\s+(public\\.)?hunt_session_tally\\M[^)]*\\mloot\\M)', ['hr_hunt_settle_session']);
     await named('who writes what Dispatch sold of it', '\\mset\\s+dispatched\\s*=', ['hr_hunt_loot_book']);
     await named('who opens a hunt\'s journal scope', "set_config\\('hr\\.hunt_session'", ['hr_hunt_apply_instance', 'hr_hunt_apply_member']);
-    await named('who reads the store\'s bid', 'hr_hunt_vendor_value', ['hr_flame_settle', 'hr_hunt_analyzer_of', 'hr_hunt_stats_of', 'hr_loot_dispatch', 'hr_loot_plan_refusal', 'hr_shop_view']);
+    await named('who reads the store\'s bid', 'hr_hunt_vendor_value', ['hr_flame_settle', 'hr_flame_stock_burn' /* 2821: the cheapest burns first, no gold */, 'hr_hunt_analyzer_of', 'hr_hunt_stats_of', 'hr_loot_dispatch', 'hr_loot_plan_refusal', 'hr_shop_view']);
     /* the hourly fold keeps every sale to the store as its own row, so the day is whole until midnight */
     for (const i of ['vendor_sell:coal:5', 'vendor_sell_many:2:0123456789abcdef']) if (await one(db, "select public.hr_ledger_fold_model('shop', $1)", [i]) !== null) p.push(`the hourly fold folds ${i}`);
     return p;

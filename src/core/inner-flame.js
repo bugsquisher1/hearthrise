@@ -171,7 +171,8 @@ export function burstMpts(fl) {
 
 /**
  * THE STOKE RULE, clamped (hr_flame_stoke_set's twin): { keep: 'full' | 'two_thirds' | 'off', own_first, buy_per_day, cap_hours_pm,
- * sell_rest }. An unknown keep is null (the verb refuses it, never guesses); the limits are held to the catalogue's.
+ * sell_rest, stock_keep }. `stock_keep` (2821-hearth-stock-burn.sql): how many of each trade material stay when Auto-Burn burns held stock; no key is
+ * off. An unknown keep is null (the verb refuses it, never guesses); the limits are held to the catalogue's.
  */
 export function clampStoke(rule) {
   const r = rule && typeof rule === 'object' ? rule : {};
@@ -183,5 +184,6 @@ export function clampStoke(rule) {
     buy_per_day: lim(r.buy_per_day, FLAME.stokeBuyMax),
     cap_hours_pm: lim(r.cap_hours_pm, FLAME.stokeCapHoursPm),
     sell_rest: r.sell_rest === true,
+    ...(typeof r.stock_keep === 'number' && Number.isFinite(r.stock_keep) ? { stock_keep: lim(Math.min(FLAME.stokeStockMax, r.stock_keep), FLAME.stokeStockMax) } : {}),
   };
 }

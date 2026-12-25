@@ -40,4 +40,7 @@ export const HEARTH_TEXT = Object.freeze({
   sell_rest: 'Sell the Rest',
   sell_rest_on: 'Sell the rest: On',
   sell_rest_off: 'Sell the rest: Off',
+  stock: 'Burn Stock Above',
+  stock_on: 'Burn Stock Above set to {n}.',
+  stock_off: 'Burn Stock Above turned off.',
 });

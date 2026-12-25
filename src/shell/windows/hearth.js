@@ -12,8 +12,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { flameOf, STOKE_KEEPS } from '../../session/flame-sections.js';
 import { bagOf, bankOf } from '../../session/item-sections.js';
-import { burnRemainsOfAll, setStoke, setSellRest } from '../../session/flame-intents.js';
-import { hearthModel } from '../hearth-model.js';
+import { burnRemainsOfAll, setStoke, setSellRest, setStockKeep } from '../../session/flame-intents.js';
+import { hearthModel, typedKeep } from '../hearth-model.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -72,6 +72,8 @@ export function renderHearth(ctx) {
     + moreHtml('<p class="hs-note hfl-height"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-title"></p>'
     + '<p class="hs-note hfl-stoke">' + glossHtml('stoke', t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
     + segs + '</span></p><p class="hs-note hfl-sell"><button type="button" class="hh-seg" data-hs-act="flame-sell-rest">' + esc(t('hearth.sell_rest')) + '</button></p>'
+    + '<p class="hs-note hfl-stock"><button type="button" class="hh-seg" data-hs-act="flame-stock">' + esc(t('hearth.stock')) + '</button> '
+    + '<input type="text" inputmode="numeric" maxlength="7" autocomplete="off" class="hh-num hfl-stock-n" data-hs-act="flame-stock-n" aria-label="' + esc(t('hearth.stock')) + '"></p>'
     + '<p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>')
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -124,6 +126,11 @@ renderHearth.patch = function patchHearth(body, ctx) {
   attr(sell, 'aria-pressed', String(m.sellRest.on));
   /* off only while a press is in flight, as the stoke targets (act reads sellRest.can) */
   prop(sell, 'disabled', sc.pending);
+  const stock = root.querySelector('[data-hs-act="flame-stock"]'), field = root.querySelector('.hfl-stock-n');
+  attr(stock, 'aria-pressed', String(m.stock.on));
+  prop(stock, 'disabled', sc.pending);
+  prop(field, 'disabled', sc.pending);
+  if (field !== field.ownerDocument.activeElement) prop(field, 'value', String(sc.kept ?? m.stock.keep));
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };
 
@@ -133,7 +140,7 @@ Object.defineProperty(renderHearth, 'events', { get: () => (IRON.body ? ['mouseo
 renderHearth.act = function actHearth(ctx, body, action, ev, el) {
   const cs = ctx.character;
   if (cs && body.querySelector('.hw-hearth.is-iron') && (!IRON.body || IRON.body.actIron(ctx, body, scratchOf(cs), action, ev, el, () => ctx.refresh('hearth')))) return true;
-  if (!cs || (action !== 'flame-burn' && action !== 'flame-keep' && action !== 'flame-sell-rest')) return false;
+  if (!cs || (action !== 'flame-burn' && action !== 'flame-keep' && action !== 'flame-sell-rest' && action !== 'flame-stock' && action !== 'flame-stock-n')) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('hearth');
   const m = hearthModel(flameOf(cs), allRemains(heroesOf(ctx, cs)), sc.pending);
@@ -150,6 +157,20 @@ renderHearth.act = function actHearth(ctx, body, action, ev, el) {
     if (!m.sellRest.can) return true;
     const on = !m.sellRest.on;
     runIntent(sc, repaint, () => setSellRest(ctx.account, cs, on), t('hearth.stoke_setting'), () => (quiet ? '' : t(on ? 'hearth.sell_rest_on' : 'hearth.sell_rest_off')), cs);
+    return true;
+  }
+  if (action === 'flame-stock' || action === 'flame-stock-n') {
+    const typed = action === 'flame-stock-n';
+    if (typed && ev.type !== 'change') return true;
+    const field = body.querySelector('.hfl-stock-n'), n = typedKeep(field.value);
+    if (typed && field === field.ownerDocument.activeElement) field.blur();
+    if (n === null && !m.stock.on) return true;
+    /* what is typed waits for the press while the rule is off; while it is on, a new number is the new rule */
+    sc.kept = n === null ? null : n;
+    if (typed && (!m.stock.on || n === null || n === m.stock.keep)) { prop(field, 'value', String(sc.kept ?? m.stock.keep)); return true; }
+    if (!m.stock.can) return true;
+    const next = typed || !m.stock.on ? n : null;
+    runIntent(sc, repaint, () => setStockKeep(ctx.account, cs, next), t('hearth.stoke_setting'), () => { if (next !== null) sc.kept = null; return quiet ? '' : next === null ? t('hearth.stock_off') : t('hearth.stock_on', { n: whole(next) }); }, cs);
     return true;
   }
   const k = m.keeps.find((x) => x.keep === el.getAttribute('data-keep'));

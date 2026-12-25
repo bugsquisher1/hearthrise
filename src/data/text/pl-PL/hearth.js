@@ -25,4 +25,7 @@ export const HEARTH = {
   sell_rest: 'Sprzedawaj resztę',
   sell_rest_on: 'Sprzedawaj resztę: Wł.',
   sell_rest_off: 'Sprzedawaj resztę: Wył.',
+  stock: 'Spalaj zapas powyżej',
+  stock_on: 'Włączono spalanie zapasu powyżej {n}.',
+  stock_off: 'Wyłączono spalanie zapasu.',
 };

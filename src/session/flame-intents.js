@@ -8,6 +8,7 @@
 //       the player asked to burn and a fresh key, never a height, a worth or a luck. Refusals: not_open, bad_item, bad_count, none_held,
 //       flame_full, rate_limited, no_character.
 //   setSellRest(account, cs, on)           ONE hr_flame_stoke_set: the rule whole with sell_rest on or off (1250-flame-sell-rest.sql)
+//   setStockKeep(account, cs, n)           ONE hr_flame_stoke_set: the rule whole with stock_keep a number, or without it (2821-hearth-stock-burn.sql)
 //   setStoke(account, cs, keep)            ONE hr_flame_stoke_set(p_rule, p_slot, p_idem): the stoke rule's target, Keep full, Keep 2/3 or
 //       Off (`keep`: 'full' | 'two_thirds' | 'off'), the rest of the rule sent back as the server holds it. Refused hunt_open while any
 //       hero of the account hunts (every commit of the account's hunts reads the rule: Security C-2), bad_rule, rate_limited.
@@ -21,6 +22,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { STOKE_KEEPS, flameOf } from './flame-sections.js';
+import { FLAME } from '../data/inner-flame.js';
 
 export const BURN_VERB = 'flame_burn';
 export const STOKE_VERB = 'flame_stoke';
@@ -105,4 +107,13 @@ export function setSellRest(account, cs, on) {
   const f = flameOf(cs);
   if (!usable(account, cs) || typeof on !== 'boolean' || !f || !f.keep) return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
   return sendRule(account, cs, { ...(f.stoke || {}), keep: f.keep, sell_rest: on }, { sellRest: on });
+}
+
+/** Let Auto-Burn burn Bones, Big Bones and Grave Dust the account holds, down to `n` of each (2821-hearth-stock-burn.sql), or null: never. The rule goes
+    back whole with that one part changed. Resolves { ok: true, stockKeep } or the refusal. */
+export function setStockKeep(account, cs, n) {
+  const f = flameOf(cs);
+  if (!usable(account, cs) || !(n === null || (Number.isSafeInteger(n) && n >= 0 && n <= FLAME.stokeStockMax)) || !f || !f.keep) return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
+  const { stock_keep: _was, ...rest } = f.stoke || {};
+  return sendRule(account, cs, { ...rest, keep: f.keep, ...(n === null ? {} : { stock_keep: n }) }, { stockKeep: n });
 }

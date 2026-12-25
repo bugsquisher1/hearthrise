@@ -57,6 +57,8 @@ export const FLAME = Object.freeze({
   fuelRef: 65,
   stokeBuyMax: 200,
   stokeCapHoursPm: 100,
+  /* the most of each trade material a player may keep out of the fire (2821-hearth-stock-burn.sql hr_flame_stoke_clamp) */
+  stokeStockMax: 1000000,
   /* the stoke rule's targets, as a share of the room in permille: Keep full, Keep 2/3, Off (21 section 1.5) */
   stokeKeeps: Object.freeze({ full: 1000, two_thirds: 667, off: 0 }),
 });

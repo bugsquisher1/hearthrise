@@ -380,6 +380,19 @@ async function hearthRules(open, shot, fails) {
       await page.waitForTimeout(900);
       const rule = sent(s, 'hr_flame_stoke_set'), now = await words(page, w('hearth') + '.ti-counter');
       if (rule.length !== 1 || rule[0].body.p_rule.sell_rest !== true || was || !(await lit()) || /Sell the Rest: O/i.test(now)) fails.push('LO-2 Sell the Rest sent ' + JSON.stringify(rule.map((x) => x.body)) + ' and reads ' + JSON.stringify(now));
+      /* held stock (2821-hearth-stock-burn.sql): off, the typed number waits for the press; on, the row says it; a new number is sent when the field is left */
+      const box = w('hearth') + '[data-hs-act="flame-stock"]', field = w('hearth') + '.hfl-stock-n', rules = () => sent(s, 'hr_flame_stoke_set').slice(1).map((x) => x.body.p_rule.stock_keep);
+      const off = await page.$eval(box, (e) => e.getAttribute('aria-checked'));
+      await page.fill(field, '1200'); await page.press(field, 'Enter'); await page.waitForTimeout(300);
+      const idle = rules().length;
+      await page.click(box); await page.waitForTimeout(900);
+      const above = await words(page, w('hearth') + '.ti-counter');
+      await shot(page, 'leftovers-hearth-stock');
+      await page.fill(field, '300'); await page.press(field, 'Enter'); await page.waitForTimeout(900);
+      const shown = await page.$eval(field, (e) => e.value);
+      await page.click(box); await page.waitForTimeout(900);
+      const end = await page.$eval(box, (e) => e.getAttribute('aria-checked'));
+      if (off !== 'false' || idle || JSON.stringify(rules()) !== '[1200,300,null]' || shown !== '300' || end !== 'false' || !/Burned Above 1,200 Big Bones, Bones, Grave Dust/i.test(above)) fails.push('LO-2 the kept number: ' + JSON.stringify([off, idle, rules(), shown, end, above]));
     }
     if (errors.length) fails.push('LO-2 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -514,7 +527,8 @@ const MUTANTS = [
   ['LO-2 the promise forgets the stack before it', 'src/shell/windows/hearth-iron.js', 'units += b.units; height = b.height;', 'units += b.units;'],
   ['LO-2 a setting says itself twice', 'src/shell/windows/hearth.js', 'const quiet = uiIron(ctx.doc);', 'const quiet = false;'],
   ['LO-2 a full fire can be fed', 'src/shell/windows/hearth-iron.js', 'const off = !pick || full || !!s.busy;', 'const off = !pick || !!s.busy;'],
-  ['LO-2 Auto-Burn does not say it leaves the Bones', 'src/shell/windows/hearth-iron.js', "[t('annex.auto_hand'), f.hand]", "[t('annex.auto_hand'), []]"],
+  ['LO-2 Auto-Burn does not say it leaves the Bones', 'src/shell/windows/hearth-iron.js', "t('annex.auto_above', { n: whole(flame.stockKeep) }), f.hand]", "t('annex.auto_above', { n: whole(flame.stockKeep) }), []]"],
+  ['LO-2 a typed number burns before the press', 'src/shell/windows/hearth.js', 'if (typed && (!m.stock.on || n === null', 'if (typed && (n === null'],
   ['LO-2 Auto-burn is offered to a hunting hero', 'src/shell/windows/hearth-iron.js', "(s.out || s.busy ? ' disabled' : '') + '><b>'", "(s.busy ? ' disabled' : '') + '><b>'"],
   ['LO-3 the new Hearth is drawn for everyone', 'src/shell/windows/hearth.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
   ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: clamp(120px, 100vh - 516px, 252px); }', '.ti-join > .ti-scene { height: 340px; }'],

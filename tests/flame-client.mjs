@@ -142,6 +142,15 @@ async function pure(base) {
   calls.length = 0;
   if ((await FI.setSellRest(acct({}), h0, 'yes')).error !== 'bad_intent' || calls.length) out.push('FC-4 a malformed Sell the Rest press reached the server');
   calls.length = 0;
+  /* HELD STOCK (2821-hearth-stock-burn.sql): the rule goes back whole with stock_keep set, changed or taken out; the clamp is the server's; the panel reads it */
+  const kept = async (stoke, n) => { calls.length = 0; const a = await FI.setStockKeep(acct({ ok: true, body: { ok: true, envelope: ENV } }), hero(0, { flame: { ...SECTION, stoke } }), n); return [a.ok, a.error || null, calls.map((x) => x[1].p_rule)]; };
+  const said = JSON.stringify([await kept({ keep: 'full', sell_rest: true }, 250), await kept({ keep: 'full', stock_keep: 250 }, 0), await kept({ keep: 'full', stock_keep: 0 }, null), await kept({ keep: 'full' }, -1), await kept({ keep: 'full' }, 1000001)]);
+  if (said !== JSON.stringify([[true, null, [{ keep: 'full', sell_rest: true, stock_keep: 250 }]], [true, null, [{ keep: 'full', stock_keep: 0 }]], [true, null, [{ keep: 'full' }]], [false, 'bad_intent', []], [false, 'bad_intent', []]])) out.push('FC-4 the kept number sent ' + said);
+  const clamp = (await u('src/core/inner-flame.js')).clampStoke, ks = [undefined, null, '5', -4, 12.9, 1e30].map((v) => clamp({ keep: 'full', stock_keep: v }).stock_keep);
+  if (JSON.stringify(ks) !== JSON.stringify([undefined, undefined, undefined, 0, 12, 1000000])) out.push('FC-4 the kept number clamps to ' + JSON.stringify(ks));
+  const st = (stoke) => { const x = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, stoke } })), bag, false).stock; return [x.on, x.keep]; };
+  if (JSON.stringify([st({ keep: 'full' }), st({ keep: 'full', stock_keep: 0 }), HM.typedKeep('1,250'), HM.typedKeep(''), HM.typedKeep('99999999')]) !== '[[false,500],[true,0],1250,null,1000000]') out.push('FC-3 the kept number reads ' + JSON.stringify([st({ keep: 'full' }), st({ keep: 'full', stock_keep: 0 })]));
+  calls.length = 0;
   /* EVERY HERO'S REMAINS IN ONE PRESS (playtest loop 12): one burn a hero, the others read again once, and a full fire half way keeps the rest */
   const turns = [];
   const turn = (answers) => ({ characters: () => [h0, hB], server: { rpc: async (fn, args) => { turns.push([fn, args]); return answers.shift(); } } });

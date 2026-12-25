@@ -47,7 +47,12 @@
 // mutant-anchors: supabase/migrations/1074-inner-flame-luck.sql supabase/functions/hr-accrue/hunt-settle.js src/core/hunt-rewards.js
 // mutant-anchors: supabase/migrations/1130-lever-sweep.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
 // mutant-anchors: supabase/migrations/1160-arm-inner-flame.sql src/session/flame-intents.js src/shell/hearth-model.js
-// mutant-anchors: supabase/migrations/1250-flame-sell-rest.sql
+//   FS-9 THE HELD STOCK, BOTH PATHS (2821-hearth-stock-burn.sql): a stoke rule with `stock_keep` 500, 3,000 Bones in Storage and 400 in the
+//        bag: the closed and the viewed hunt store the same fires, bags, Storage and rows; no window is refused; every fire ends within a
+//        twentieth of its room of full; each account still holds 500 Bones or more, and what left is what the rows say, folded, and what the
+//        hunt says it burned. The same hunt without the key (the default) burns none of it. CONTROL: something burned from Storage.
+//
+// mutant-anchors: supabase/migrations/1250-flame-sell-rest.sql supabase/migrations/2821-hearth-stock-burn.sql
 // ci-step: in-page-6 | Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
 // ci-run: node tests/flame-settle-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
@@ -87,11 +92,14 @@ const exec = (db) => async (text, params) => { await db.exec('set role hr_engine
 /* the plan and held step (trait-pieces-db's), the switches, each account's fire and stoke rule, set before anyone enters */
 /* CHAIN: the chain's own switches, untouched (as production holds them once 1136 and 1160 are applied); false: both turned off */
 const CHAIN = null;
-const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [], sellRest = false }) => async ({ db, uids, asUser, one: q, idem: id }) => {
+const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [], sellRest = false, stockKeep = null, storage = 0, bag = 0 }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {
     await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, HELD]);
     await db.query(`insert into public.company_flame (user_id, height_mpts, stoke) values ($1, $2, jsonb_build_object('keep', $3::text, 'own_first', true, 'buy_per_day', 0, 'cap_hours_pm', 0, 'sell_rest', $4::boolean))
                     on conflict (user_id) do update set height_mpts = excluded.height_mpts, stoke = excluded.stoke`, [uid, start, keep, sellRest]);
+    if (stockKeep !== null) await db.query("update public.company_flame set stoke = public.hr_flame_stoke_clamp(stoke || jsonb_build_object('stock_keep', $2::int)) where user_id = $1", [uid, stockKeep]);
+    if (storage) await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'bones', $2)", [uid, storage]);
+    if (bag) await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', $2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty", [uid, bag]);
   }
   await asUser(uids[0]);
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady', id()]);
@@ -241,6 +249,47 @@ async function sellRest(boot) {
   const unfold = (await closed.db.query(`select l.id from public.player_ledger l where l.intent = 'loot_sell'
       and coalesce((public.hr_ledger_meta_plan(public.hr_ledger_fold_model(l.kind, l.intent), l.meta)->>'ok')::boolean, false) is not true`)).rows;
   if (unfold.length) problems.push('FS-7 ' + unfold.length + ' sale rows cannot fold into their hour');
+  return problems;
+}
+
+/* FS-9 THE HELD STOCK, BOTH PATHS (2821-hearth-stock-burn.sql) */
+async function heldStock(boot) {
+  const problems = [], KEEP = 500, HAD = 3400;
+  const o = { lit: CHAIN, storage: 3000, bag: 400 };
+  const read = async (r) => ({ ...(await stored(r.db)),
+    storage: (await r.db.query(`select s.seat, a.item_id, a.qty::text as qty from public.account_bank a join public.hunt_sessions s on s.user_id = a.user_id and s.hunt_id = $1
+      where a.item_id = any ($2::text[]) order by s.seat, a.item_id`, [MUSTER, FUEL])).rows,
+    rows: (await r.db.query(`select s.seat, l.qty::text as qty, l.meta from public.player_ledger l join public.hunt_sessions s on s.id = l.session_id and s.hunt_id = $1
+      where l.kind = 'shop' and l.intent = 'flame_burn:stock' order by s.seat, l.id`, [MUSTER])).rows });
+  const closed = await door((await boot()).db, 'fire', { ...o, stockKeep: KEEP });
+  const viewed = await door((await boot()).db, 'viewed', { ...o, stockKeep: KEEP });
+  /* the kept number binding: 3,300 of 3,400 leaves the fire far under full */
+  const bound = await door((await boot()).db, 'fire', { ...o, stockKeep: 3300 }), bb = await read(bound);
+  for (const f of bb.fires) {
+    const has = (bagOf(bb.bags, f.seat).bones || 0) + Number((bb.storage.find((x) => x.seat === f.seat && x.item_id === 'bones') || { qty: 0 }).qty);
+    if (has < 3300 || !bb.rows.some((x) => x.seat === f.seat)) problems.push('FS-9 seat ' + f.seat + ' keeps ' + has + ' Bones, not 3300, after ' + bb.rows.length + ' burn(s)');
+  }
+  const off = await door((await boot()).db, 'fire', o);
+  for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed], ['without the key', off]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-9 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
+  const a = await read(closed), b = await read(viewed), z = await read(off);
+  if (canon(a) !== canon(b)) problems.push('FS-9 the doors stored different fires:\n      closed ' + canon(a).slice(0, 500) + '\n      viewed ' + canon(b).slice(0, 500));
+  if (z.rows.length || z.storage.length !== 4 || z.storage.some((x) => Number(x.qty) !== 3000)) problems.push('FS-9 without the key the stock moved: ' + canon([z.rows, z.storage]).slice(0, 300));
+  const room = Number(await one(closed.db, 'select public.hr_flame_room_mpts(1)'));
+  EVIDENCE.push('FS-9 keep ' + KEEP + ' of ' + HAD + ' Bones: fires ' + a.fires.map((f) => f.h).join('/') + ' of ' + room + ' (without it ' + z.fires.map((f) => f.h).join('/') + '), ' + a.rows.map((x) => -x.qty).join('/') + ' burned; doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER'));
+  if (!a.rows.length || !a.rows.some((x) => Number(x.meta.stored.bones) > 0)) problems.push('FS-9 CONTROL: nothing burned from Storage');
+  for (const f of a.fires) {
+    if (Number(f.h) > room || Number(f.h) < room - room / 20 - 100) problems.push('FS-9 seat ' + f.seat + "'s fire ends at " + f.h + ' of ' + room);
+    const rows = a.rows.filter((x) => x.seat === f.seat), burned = (item) => rows.reduce((n, x) => n + Number(x.meta.items[item] || 0), 0);
+    const h = a.hunts.find((x) => x.seat === f.seat), hz = z.hunts.find((x) => x.seat === f.seat), stock = Object.fromEntries(a.storage.filter((x) => x.seat === f.seat).map((x) => [x.item_id, Number(x.qty)]));
+    for (const item of FUEL.filter((x) => TRADE_INPUTS.has(x))) {
+      const has = (bagOf(a.bags, f.seat)[item] || 0) + (stock[item] || 0), had = (bagOf(z.bags, f.seat)[item] || 0) + (item === 'bones' ? 3000 : 0);
+      if (has + burned(item) !== had) problems.push('FS-9 seat ' + f.seat + ' ' + item + ': ' + had + ' without the key, ' + has + ' held and ' + burned(item) + ' burned with it');
+      if (has < Math.min(had, KEEP)) problems.push('FS-9 seat ' + f.seat + ' keeps ' + has + ' ' + item + ', not ' + KEEP);
+      if (Number((h.burned || {})[item] || 0) !== burned(item)) problems.push('FS-9 seat ' + f.seat + ': the hunt says it burned ' + canon(h.burned) + ', its rows ' + burned(item) + ' ' + item);
+    }
+    if (rows.some((x) => -Number(x.qty) !== x.meta.units || Object.values(x.meta.items).reduce((n, v) => n + v, 0) !== x.meta.units)) problems.push('FS-9 seat ' + f.seat + ': a row does not add up: ' + canon(rows).slice(0, 200));
+    if (!hz || Object.keys(hz.burned || {}).some((k) => TRADE_INPUTS.has(k))) problems.push('FS-9 without the key a trade material burned: ' + canon(hz));
+  }
   return problems;
 }
 
@@ -524,6 +573,10 @@ const MUTANTS = [
   /* (1250, S-112 C-1) the gold_out proof reads the purse with the sale in it: an honest gold_out window is refused end_not_proven */
   { name: 'the gold_out proof forgets the sale', fn: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
     find: "\n                           - coalesce((nullif(current_setting('hr.flame_sold_gold', true), '')::jsonb ->> p_user::text)::bigint, 0)", repl: '', want: /^FS-8 (browser closed|hunt viewed): an honest/, test: sellGoldOut },
+  /* (2821) held stock never burns, burns with no rule asking for it, or below the kept number */
+  { name: 'the settle never burns held stock', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', find: 'perform public.hr_flame_stock_burn(v_u, p_members);', repl: 'null;', want: /^FS-9/, test: heldStock },
+  { name: 'the kept number is ignored', fn: 'public.hr_flame_stock_burn(uuid,jsonb)', find: 'a.item_id = v_r.item_id), 0) - v_keep;', repl: 'a.item_id = v_r.item_id), 0);', want: /^FS-9 seat \d keeps/, test: heldStock },
+  { name: 'a burn leaves Storage as it was', fn: 'public.hr_flame_stock_burn(uuid,jsonb)', find: 'else update public.account_bank set qty = qty - v_take', repl: 'else update public.account_bank set qty = qty', want: /^FS-9 seat/, test: heldStock },
   { name: 'the roller reads no luck', fn: 'public.hr_trait_drops_of(uuid,integer)', find: "'luck_pm', coalesce(v_l, 0),", repl: "'luck_pm', 0,", want: /^FS-5/, test: luckRolls },
 ];
 
@@ -561,7 +614,7 @@ async function main() {
   const problems = [];
   /* --only=<case>[,<case>]: those cases alone (a local re-run of one; the guard is every case) */
   const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-  for (const c of [dark, bothPaths, luckRolls, cut, bounds, hearthPlayed, sellRest, sellGoldOut]) {
+  for (const c of [dark, bothPaths, luckRolls, cut, bounds, hearthPlayed, sellRest, sellGoldOut, heldStock]) {
     if (only.length && !only.includes(c.name)) continue;
     problems.push(...await c(boot)); await closeReplays();
   }

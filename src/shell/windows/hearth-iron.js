@@ -65,7 +65,7 @@ function readOf(ctx, sc) {
   /* the one picked, else the one that would feed the fire most */
   const pick = m.remains.find((r) => r.id === sc.pick) || m.remains.reduce((a, r) => (!a || worth(r) > worth(a) ? r : a), null), holds = pick ? holdersOf(heroes, pick.id) : [];
   const plan = pick && top !== null && flame.room === roomMpts(flame.level) ? burnOf(flame, holds.map((h) => h.qty), flame.fuel[pick.id], top) : null;
-  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(isOut), busy: sc.pending ? sc.doing || 'set' : '', counting: false,
+  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(isOut), busy: sc.pending ? sc.doing || 'set' : '', counting: false, kept: sc.kept,
     said: { burn: sc.pending || sc.doing === 'set' ? '' : sc.msg, set: sc.pending || sc.doing !== 'set' ? '' : sc.msg } };
 }
 
@@ -111,13 +111,15 @@ function pickHtml(ctx, s) {
 const keepWords = (k) => t(k === 'full' ? 'annex.keep_full' : 'hearth.keep_' + k);
 const namesOf = (ids) => ids.map((id) => itemName(id)).join(', ');
 /* what Auto-Burn takes and what it never does: a hunt that drops only the second kind lets the fire burn down on any setting */
-const fuelRows = (flame) => { const f = autoFuelOf(flame); return [[t('annex.auto_drops'), f.drops], [t('annex.auto_hand'), f.hand]].filter(([, ids]) => ids.length).map(([k, ids]) => [k, namesOf(ids)]); };
+const fuelRows = (flame) => { const f = autoFuelOf(flame); return [[t('annex.auto_drops'), f.drops], [flame.stockKeep === null ? t('annex.auto_hand') : t('annex.auto_above', { n: whole(flame.stockKeep) }), f.hand]].filter(([, ids]) => ids.length).map(([k, ids]) => [k, namesOf(ids)]); };
 function autoHtml(s) {
   return headHtml(t('hearth.stoke_label'), { tip: 'auto', why: s.out ? t('annex.auto_locked') : '', said: s.said.set })
     + '<div class="ti-keeps" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">' + s.m.keeps.map((k) => '<button type="button" class="ti-keep" data-hs-act="flame-keep" data-keep="' + k.keep + '" aria-pressed="' + k.on + '"' + (s.out || s.busy ? ' disabled' : '') + '><b>'
       + esc(keepWords(k.keep)) + '</b><span>' + esc(k.keep === 'off' ? t('annex.burns_out') : s.flame.room === null ? '' : t('annex.luck_at', { pct: pctOf(luckPm(Math.floor((s.flame.room * FLAME.stokeKeeps[k.keep]) / 1000))) })) + '</span></button>').join('') + '</div>'
     + '<div class="ti-fuel">' + fuelRows(s.flame).map(([k, v]) => IK.row(k, v, k === t('annex.auto_drops') ? { cls: 'ti-drops' } : {})).join('') + '</div>'
-    + '<button type="button" class="ti-check" role="checkbox" data-hs-act="flame-sell-rest" aria-checked="' + s.m.sellRest.on + '"' + (s.out || s.busy || !s.flame.keep ? ' disabled' : '') + '><i></i>' + esc(t('annex.sell')) + '</button>';
+    + '<div class="ti-checks"><button type="button" class="ti-check" role="checkbox" data-hs-act="flame-sell-rest" aria-checked="' + s.m.sellRest.on + '"' + (s.out || s.busy || !s.flame.keep ? ' disabled' : '') + '><i></i>' + esc(t('annex.sell')) + '</button>'
+    + '<div class="ti-stock"><button type="button" class="ti-check" role="checkbox" data-hs-act="flame-stock" aria-checked="' + s.m.stock.on + '"' + (s.out || s.busy || !s.flame.keep ? ' disabled' : '') + '><i></i>' + esc(s.m.stock.label) + '</button>'
+    + '<input type="text" inputmode="numeric" maxlength="7" autocomplete="off" class="hfl-stock-n" data-hs-act="flame-stock-n" aria-label="' + esc(s.m.stock.label) + '" value="' + (s.kept ?? s.m.stock.keep) + '"' + (s.out || s.busy || !s.flame.keep ? ' disabled' : '') + '></div></div>';
 }
 /* the same Remains feed the town's Hearthrise: its numbers, as Havora says them */
 function hearthriseHtml({ cs, counting }) {
@@ -161,7 +163,9 @@ export function patchIron(root, ctx, sc, repaint) {
   }
   cls(root, 'is-pending', sc.pending);
   keepingFocus(root, () => {
-    markup(root.querySelector('.ti-pan'), panHtml(ctx, s));
+    /* a number being typed is never drawn over: the panel is drawn again once the field is left */
+    const at = root.ownerDocument.activeElement;
+    if (!at || !root.contains(at) || !at.matches('.hfl-stock-n')) markup(root.querySelector('.ti-pan'), panHtml(ctx, s));
     markup(root.querySelector('.ti-foot'), pressHtml(s));
   });
   fit(root);
@@ -184,13 +188,14 @@ function tipOf(ctx, s, what) {
   if (what === 'rate') return tip(t('annex.burn_rate'), place, [], t('annex.burn_rate_tip'));
   if (what === 'level') return tip(t('annex.hearth_level') + ' ' + whole(flame.level), place, [[t('annex.capacity'), tenth(flame.room)], [t('annex.level_most'), whole(FLAME.levelMax)]], t('annex.level_tip'));
   if (what === 'auto') return tip(t('hearth.stoke_label'), t('annex.while_hunting'), fuelRows(flame), t('annex.auto_tip'), out);
+  if (what === 'stock') return tip(s.m.stock.label, t('annex.while_hunting'), [[t('estate.applies_to'), namesOf(autoFuelOf(flame).hand)]], t('annex.stock_tip'), out);
   if (what === 'sell') return tip(t('annex.sell'), t('annex.while_hunting'), [], t('annex.sell_tip'), out);
   if (what === 'fuel') { const f = fireOf(s.cs), F = HEARTHRISE_FIRE; return tip(t('estate.fuel_for', { pct: whole(Math.round((f.pm + F.stepPm - 1000) / 10)) }), t('estate.hearthrise'), [[t('annex.fuel_each'), t('annex.fuel_one')], [t('annex.fuel_day'), t('annex.fuel_day_v', { n: whole(F.fireDayCapShares * fuelPerActiveDay) })], [t('annex.shared_by'), t('annex.all_players')], [t('annex.fuel_updated'), t('annex.fuel_updated_v')]]); }
   const r = s.m.remains.find((x) => x.id === what);
   if (!r) return '';
   return IK.tip({ name: itemName(r.id), sub: t('annex.remains') }, holdersOf(heroesOf(ctx, s.cs), r.id).map((h) => IK.row(h.stored ? t('estate.in_storage') : nameOf(h.cs) || '', whole(h.qty))).join(''), IK.row(t('annex.burned_at'), t('estate.great_hearth')));
 }
-const TIPS = Object.freeze({ 'flame-keep': 'auto', 'flame-sell-rest': 'sell' });
+const TIPS = Object.freeze({ 'flame-keep': 'auto', 'flame-sell-rest': 'sell', 'flame-stock': 'stock', 'flame-stock-n': 'stock' });
 
 /** A press or a pointer this drawing answers itself: true when it did, else ./hearth.js's own act has it. */
 export function actIron(ctx, body, sc, action, ev, el, repaint) {
@@ -200,7 +205,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     return true;
   }
   if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return true; }
-  if (ev.type !== 'click') return true;
+  if (ev.type !== (action === 'flame-stock-n' ? 'change' : 'click')) return true;
   if (action === 'flame-tip') return true;
   if (action === 'flame-pick') { if (!sc.pending) { sc.pick = el.getAttribute('data-item'); sc.msg = ''; repaint(); } return true; }
   const s = readOf(ctx, sc);

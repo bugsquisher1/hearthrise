@@ -922,6 +922,7 @@
    "hr_flame_room_mpts(p_fl integer)",
    "hr_flame_session_freeze()",
    "hr_flame_settle(p_instance uuid, p_hunt text, p_members jsonb)",
+   "hr_flame_stock_burn(p_user uuid, p_members jsonb)",
    "hr_flame_stoke_clamp(p_rule jsonb)",
    "hr_flame_stoke_set(p_rule jsonb, p_slot integer, p_idem uuid)",
    "hr_flame_temper_settle()",

@@ -1588,7 +1588,7 @@ const mutants = [
   { name: 'fractional mana is dropped every sub-step', case: 'mana-regen',
     edits: [['src/core/hunt/abilities.js', '  u.manaMilli -= whole * 1000;', '  u.manaMilli = 0;']] },
   { name: '[area-engine] a line strikes only its aim', case: 'hero-area-shapes',
-    edits: [['src/core/hunt/abilities.js', "      if (pulls) gather(inst, u, s, pulls.r, sc);\n      const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y))", "      if (pulls) gather(inst, u, s, pulls.r, sc);\n      const hit = engaged(inst, u).filter((o) => o === t)"]] },
+    edits: [['src/core/hunt/abilities.js', "      if (pulls) gather(inst, u, s, pulls, sc);\n      const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y))", "      if (pulls) gather(inst, u, s, pulls, sc);\n      const hit = engaged(inst, u).filter((o) => o === t)"]] },
   { name: '[area-engine] a ring past its maxHits', case: 'hero-area-shapes',
     edits: [['src/core/hunt/abilities.js', '      const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;', '      const reached = hit;']] },
   { name: '[area-engine] a hitPm row rolls nothing of the blow', case: 'hero-area-shapes',

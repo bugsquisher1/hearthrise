@@ -71,7 +71,7 @@ import { createWardrobe } from './wardrobe.js';
 import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
-import { shellSeen, shellsAt } from './shells.js'; import { bigFx, hopOf } from './big-moves.js';
+import { shellSeen, shellsAt } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf } from './big-moves.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
@@ -244,7 +244,7 @@ export function createHuntScene(o) {
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
     };
-    hook.played(ev, start); reapFx(ev, start).concat(bigFx(ev, start, fixed)).forEach(push); if (ev.leap) hops.set(ev.u, { at: start, ms: ev.leap });   // ...and a Chain Scythe's chain or sweep
+    hook.played(ev, start); reapFx(ev, start).concat(bigFx(ev, start, fixed)).forEach(push); for (const [u, h] of hopsOf(ev, start, fixed)) hops.set(u, h);   // ...and a Chain Scythe's chain or sweep
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
@@ -416,7 +416,7 @@ export function createHuntScene(o) {
         }
       }
     }
-    const walk = clips.walk;
+    const walk = clips.walk, air = hops.get(u); ({ x, y } = heldAt(air, now, x, y));   // drawn in by a fire (big-moves.js)
     const moving = walks && !under && !!walk;
     /* VW-11: the walk frame advances with distance walked, at the clip's fps when moving at the playback speed. */
     let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);
@@ -427,7 +427,7 @@ export function createHuntScene(o) {
       shot = swing && swing.anim && swing.anim !== 'hit' ? swing : null;
       if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing, or not its strike yet: it keeps walking its own way
     }
-    const up = under ? 0 : hopOf(hops.get(u), now); if (up) shot = airPose(clips.attack, shot, { dir, diag, hx, hy });   // off the ground in a leap (big-moves.js)
+    const up = under && !(air && air.by) ? 0 : hopOf(air, now); if (up && !air.by) shot = airPose(clips.attack, shot, { dir, diag, hx, hy });   // off the ground in a leap (big-moves.js)
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     else if (!shot && !under && !walks && stance && stance.guard) {
       const pose = guardPose(stance.guard, { dir, diag, clips, frames: (a, d) => book.frames(id, a, d), next: hook.next(u), was: hook.last(u), now });   // a guard holder's frame while engaged and not swinging

@@ -347,3 +347,5 @@
 {"id":"fe8cfb21","on":"2026-12-25","fn":"hr-accrue","bytes":4702,"why":"Hammerfall and the Bellowsmouth Wand: src/core/hunt/big-moves.js (the leap and the gather, server-run), their rows and words of rule"}
 {"id":"0f2a5150","on":"2026-12-25","fn":"hr-accrue","bytes":11,"why":"the leap's cast carries its time in the air"}
 {"id":"89391fc5","on":"2026-12-25","fn":"hr-accrue","bytes":425,"why":"every weapon type's interrupt (owner 2026-12-25): a flag on twelve abilities and whose wind-up a cast ends"}
+{"id":"4b1fe98a","on":"2026-12-25","fn":"hr-accrue","bytes":164,"why":"the Bellowsmouth Wand's Fireball lifts whom it catches (src/core/hunt/big-moves.js gather, signatures.js holdMs and tip), about +0.2 KB"}
+{"id":"dc2269fe","on":"2026-12-25","fn":"hr-accrue","bytes":316,"why":"a leap's or a lift's Stun rests four seconds before the next (statuses.js steady, big-moves.js stunFrom)"}

@@ -7,7 +7,9 @@
 // As a hook (drag.js hookTo): a hero with Chase off holds its position, and one whose leader is still walking its pull in leaves nobody
 // behind, so either takes only what its weapon reaches.
 // A GATHER (src/data/signatures.js `gathers`, the Bellowsmouth Wand): the monsters near the middle of the wearer's Fireball are set down inside it before
-// it lands. It takes what a pull may (drag.js): never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line.
+// it lands, and every monster inside is LIFTED off the ground, Stunned until the blast drops it (`holdMs` past the Stun's own second). On real parties
+// five or six of seven monsters already stand in the fire, so the pull alone was seldom seen (Tyler, 2026-12-25). It takes what a pull may (drag.js):
+// never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random: nothing here draws a die.
 // ════════════════════════════════════════════════════════════════════════
@@ -46,22 +48,25 @@ export function leapTo(inst, u, m, sc) {
 /** The other monsters a leap on `m` strikes, from where `u` landed, in id order. */
 export const nearLanding = (inst, u, m, r) => engaged(inst, u).filter((o) => o !== m && o.alive && cheb(o, u) <= r && los(inst.grid, u, o)).sort((a, b) => a.id - b.id);
 
-/** A landed leap's Stun on `m`: it runs from the landing, so the leap's own time is on top. */
+/** A landed leap's Stun on `m`, or a lift's: it runs from the landing, so the move's own time is on top. FOUR HEROES CAN'T HOLD ONE MONSTER FOREVER
+    (2026-12-25): none lands on a monster still Stunned, nor for four seconds after one of these (`steady`). Far Hook's own Stun asks nothing. */
 export function stunFrom(inst, sc, u, m, landMs) {
-  if (m.alive !== true) return;
-  applyStatus(inst, m, statusRow('stunned'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
-  stretchStatus(m, 'stunned', u.id, landMs);
+  if (m.alive !== true || (m.statuses || []).some((st) => (st.s === 'steady' || st.s === 'stunned') && st.left > 0)) return;
+  for (const id of ['stunned', 'steady']) {
+    applyStatus(inst, m, statusRow(id), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+    stretchStatus(m, id, u.id, landMs);
+  }
 }
 
-/** What hero `u`'s worn Signature gathers on its cast of `row`: { of, r }, or null. */
+/** What hero `u`'s worn Signature gathers on its cast of `row`: { of, r, holdMs }, or null. */
 export function gatherOf(u, row) {
   const s = typeof u.signature === 'string' && Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature].gathers : null;
   return s && isMove(row.id, s.of) ? s : null;
 }
 
 /** GATHER into the placed area `s` every monster of the fight within `r` tiles of its middle that stands outside it, the nearest first, each onto the free
-    tile inside the area nearest to it. One with no free tile stays. */
-export function gather(inst, u, s, r, sc) {
+    tile inside the area nearest to it (one with no free tile stays), then lift every one inside. */
+export function gather(inst, u, s, { r, holdMs }, sc) {
   const c = { x: s.ox, y: s.oy };
   const far = engaged(inst, u).filter((m) => m.alive && !covers(s, m.x, m.y) && dist2(m, c) <= r * r && movable(inst, m) && los(inst.grid, c, m))
     .sort((a, b) => (dist2(a, c) - dist2(b, c)) || (a.id - b.id));
@@ -80,4 +85,5 @@ export function gather(inst, u, s, r, sc) {
     applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
     sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
   }
+  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m)) stunFrom(inst, sc, u, m, holdMs);
 }

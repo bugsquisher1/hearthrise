@@ -70,6 +70,7 @@ async function load(base) {
     BM: await u('src/hunt-view/big-moves.js'),
     BR: await u('src/render/big-move-marks.js'),
     MO: await u('src/data/world/motion.js'),
+    BM: await u('src/hunt-view/big-moves.js'),
     FX: await u('src/hunt-view/scene-fx.js'),
     C: await u('src/session/character-session.js'),
     H: await u('src/session/hunt-sections.js'),
@@ -171,6 +172,15 @@ async function rules(M) {
     const hp = (ms) => tl.hpAt(2, c + ms).hp, x = (ms) => tl.positionAt(2, c + ms).x;
     ok('TL-18', hp(-1) === 100 && hp(100) >= 90 && hp(boom - 1) >= 90 && hp(boom + 1) === 0 && tl.heldAt(2, c + 100) && !tl.heldAt(2, c + boom + 1), 'the bar must hold until the blast, got ' + [hp(-1), hp(100), hp(boom - 1), hp(boom + 1)]);
     ok('TL-18', x(M.MO.GATHER_MOTION.flyMs) === 0 && x(M.MO.GATHER_MOTION.flyMs + 260) > 1 && x(boom - 1) === 4, 'a gathered monster waits for the fire, then slides in before it goes off, got ' + [x(M.MO.GATHER_MOTION.flyMs), x(710), x(boom - 1)]);
+    { // HM-2: a held monster is drawn up and round the fire wherever it stood, two never on one spot, and is back on its own tile once thrown out
+      const G = M.MO.GATHER_MOTION, by = { x: 4, y: 0 }, ev = { type: 'cast', atMs: 0, u: 1, ability: 'fireball', gather: by, lifts: [2, 3] }, foes = { 2: { x: 4, y: 0 }, 3: { x: 4, y: 1 } };
+      const hop = new Map(M.BM.hopsOf(ev, 0, (u) => foes[u])), pose = (u, ms) => ({ ...M.BM.heldAt(hop.get(u), ms, foes[u].x, foes[u].y), up: M.BM.hopOf(hop.get(u), ms) }), mid = G.flyMs + G.riseMs + 50, past = G.boomMs + G.outMs;
+      const a = pose(2, mid), b = pose(3, mid);
+      ok('TL-18', a.up === G.up && b.up === G.up && Math.hypot(a.x - 4, a.y) > 0.5 && Math.hypot(a.x - b.x, a.y - b.y) > 0.9, 'the fire must carry both round it off the ground, got ' + JSON.stringify([a, b]));
+      ok('TL-18', [G.flyMs, past].every((ms) => pose(3, ms).up === 0 && pose(3, ms).x === 4 && pose(3, ms).y === 1), 'before the fire is there and once thrown out it stands on its tile, got ' + JSON.stringify([pose(3, G.flyMs), pose(3, past)]));
+      const casts = [{ id: 'c', type: 'cast', atMs: 0, u: 1, t: 2, ability: 'fireball', gather: by }, { id: 's', type: 'status_on', atMs: 0, u: 1, t: 2, status: 'stunned' }]; M.P.markPulls([], casts);
+      ok('TL-18', String(casts[0].lifts) === '2', 'the cast names whom it lifts, got ' + casts[0].lifts);
+    }
     let played = []; tl.subscribe((e) => played.push(e.type)); tl.advance(c + boom - 1); const early = played.join(); tl.advance(c + boom + 1);
     ok('TL-18', early === 'dmg,cast,dmg' && played.join() === 'dmg,cast,dmg,status_on,dmg,kill', 'the blow plays at the blast, once: ' + early + ' then ' + played);
     const back = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
@@ -665,6 +675,7 @@ const MUTANTS = [
   ['the bar drops before the blast (TL-18)', 'src/hunt-view/timeline.js', 'for (const h of held) hp += h[2];', ''],
   ['a save with the monster dead lays it down before the blast (TL-18)', 'src/hunt-view/timeline.js', 'held.length > 0 || (', '('],
   ['a correction loses a blow already settled (TL-18)', 'src/hunt-view/timeline.js', '(queue[i].hitMs ?? queue[i].atMs) > atMs', 'queue[i].atMs > atMs'],
+  ['a held monster stays on its own tile (TL-18)', 'src/hunt-view/big-moves.js', 'if (!k) return { x, y };', 'if (k < 9) return { x, y };'],
   ['a gathered monster slides before the fire is there (TL-18)', 'src/hunt-view/timeline.js', '- s.atMs - s.wait) / s.dur', '- s.atMs) / s.dur'],
   ['a leap is over in a pull\'s time (TL-18)', 'src/hunt-view/pulls.js', ' Object.assign(s, big.get(k));', ''],
   ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = PULL_SLIDE_MS;', ''],

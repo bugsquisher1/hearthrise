@@ -268,7 +268,7 @@ const cases = {
       if (s.save && !(Object.keys(s.save).join() === 'clockMs' && Number.isInteger(s.save.clockMs) && s.save.clockMs >= 60000 && s.save.clockMs % 100 === 0)) return id + ': save ' + JSON.stringify(s.save);
       /* (2026-12-25) a gather (big-moves.js gatherOf; what it does is tests/hunt-core/big-moves.mjs) */
       const g = s.gathers;
-      if (g && !(Object.keys(g).sort().join() === 'of,r' && M.AD.ABILITIES[g.of] && M.AD.ABILITIES[g.of].target === 'area' && Number.isInteger(g.r) && g.r >= 1 && g.r <= 6)) return id + ': gathers ' + JSON.stringify(g);
+      if (g && !(Object.keys(g).sort().join() === 'holdMs,of,r' && Number.isInteger(g.holdMs) && g.holdMs >= 0 && g.holdMs <= 500 && M.AD.ABILITIES[g.of] && M.AD.ABILITIES[g.of].target === 'area' && Number.isInteger(g.r) && g.r >= 1 && g.r <= 6)) return id + ': gathers ' + JSON.stringify(g);
       if (!s.reacts.length && !s.saves && !c && !a && !s.save && !rz && !g) return id + ': a Signature with no rule';
     }
     const slots = new Set(Object.values(M.ITEMS).map((it) => it.slot).filter(Boolean)), kinds = new Set(Object.values(M.ITEMS).map((it) => it.weaponType).filter(Boolean));

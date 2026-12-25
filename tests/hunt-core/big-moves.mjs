@@ -5,7 +5,9 @@
 //   leap-stays       with Chase off, or the leader still walking its pull in, it takes only what the weapon reaches; beside its target nothing moves;
 //                    without the Talent Anvil Drop is as it was
 //   gather-pulls     the wand (src/data/signatures.js `gathers`): the monsters within four tiles are inside the Fireball when it lands, each on its own tile;
-//                    never a boss, a Brute, a Warder, one past its reach; no other spell and no other hero gathers
+//                    never a boss, a Brute, a Warder, one past its reach; no other spell and no other hero gathers. Every one inside is Stunned until
+//                    the blast lands on screen, the bunched pack with nobody left to pull too, and no longer than that
+//   no-endless-stun  however many heroes take turns, a monster is Stunned by lifts and leaps about a quarter of the time; Far Hook's Stun always lands
 //   both-paths       the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both, and both happen
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -90,18 +92,35 @@ const cases = {
     if (new Set(x.w.units.map(at)).size !== x.w.units.length) return 'two units share a tile';
     if (x.mons.some((m) => !(lost(m) > 0))) return 'the blast missed one it pulled in';
     if (x.sc.trackSteps.length !== 3) return x.sc.trackSteps.length + ' steps on the track, want one for each it moved';
+    if (x.mons.some((m) => !holds(m, 'stunned'))) return 'one inside the fire is not lifted (Stunned)';
+    const { GATHER_MOTION: G } = await of(M, 'src/data/world/motion.js');
+    x.run(G.boomMs - 100); if (!holds(x.mons[0], 'stunned')) return 'it may act before the blast lands';
+    x.run(100); if (holds(x.mons[0], 'stunned')) return 'it is Stunned past the blast';
+    const pack = await wand(M, [{ x: 17, y: 4 }, { x: 18, y: 4 }, { x: 18, y: 5, kind: 'boss' }, { x: 16, y: 4, kind: 'brute' }]); pack.cast('fireball');
+    if (pack.mons.map((m) => +holds(m, 'stunned')).join('') !== '1100') return 'of a bunched pack, a boss and a Brute it lifts ' + pack.mons.map((m) => +holds(m, 'stunned')).join('');
     const cast = x.sc.events.slice(ev).find((e) => e.type === 'cast');
     if (!cast || !cast.gather || cast.gather.x !== 17 || cast.gather.y !== 4) return 'the cast does not say where it gathers';
     for (const [why, m] of [['a boss', { x: 14, y: 4, kind: 'boss' }], ['a Brute', { x: 14, y: 4, kind: 'brute' }], ['a Warder', { x: 14, y: 4, kind: 'warder' }], ['one six tiles off', { x: 11, y: 4 }]]) {
       const y = await wand(M, [round[0], m]), was = at(y.mons[1]); y.cast('fireball'); if (at(y.mons[1]) !== was) return 'it moved ' + why;
     }
     for (const [why, worn, id] of [['another Signature', 'hall_fire_wand', 'fireball'], ['no Signature', null, 'fireball'], ['Hoarfrost', 'bellowsmouth_wand', 'hoarfrost']]) {
-      const y = await wand(M, round, worn); y.cast(id); if (y.sc.trackSteps.length) return why + ' gathers';
+      const y = await wand(M, round, worn); y.cast(id); if (y.sc.trackSteps.length || y.mons.some((m) => holds(m, 'stunned'))) return why + ' gathers';
     }
     const q = await wand(M, [round[0], { x: 14, y: 4 }, { x: 13, y: 4 }]); q.cast('fireball');
     if (at(q.mons[1]) === at(q.mons[2]) || q.mons.some((m) => Math.abs(m.x - 17) > 1)) return 'two in a row ended on ' + q.mons.map(at).join(' ');
     const h = await wand(M, [{ x: 17, y: 4 }, { x: 13, y: 4 }]); h.cast('hailfall');
     return Math.max(Math.abs(h.mons[1].x - 17), Math.abs(h.mons[1].y - 4)) <= 2 && lost(h.mons[1]) > 0 ? null : 'Hailfall leaves one on ' + at(h.mons[1]);
+  },
+  'no-endless-stun': async (M) => {
+    const x = await wand(M, [{ x: 17, y: 4 }, { x: 17, y: 4 + 1 }]), m = x.mons[0]; let held = 0, first = 0;
+    /* a Fireball every half second: four mages and more, taking turns */
+    for (let t = 0; t < 20000; t += 100) { if (t % 500 === 0) x.cast('fireball'); x.run(100); if (holds(m, 'stunned')) held += 100; else if (!first) first = t; }
+    if (held > 6000 || held < 3600) return 'in 20 s under a Fireball every half second it is Stunned ' + held + ' ms, want about a quarter';
+    const boss = await wand(M, [{ x: 17, y: 4, kind: 'boss' }]); boss.cast('fireball');
+    if ((boss.mons[0].statuses || []).some((st) => st.s === 'stunned')) return 'a boss is Stunned';
+    const h = await wand(M, [{ x: 13, y: 3 }]); h.cast('fireball'); h.run(1400);
+    M.abilities.fire(h.inst, h.h, { row: M.AD.ABILITIES.far_hook, target: h.mons[0], lines: [] }, h.sc);
+    return holds(h.mons[0], 'stunned') ? null : 'Far Hook no longer Stuns right after a lift';
   },
   'both-paths': async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -125,14 +144,18 @@ const BM = 'src/core/hunt/big-moves.js';
 const mutants = [
   { name: 'the leap never lands beside its target', case: 'leap-lands', edits: [[BM, '  setDown(inst, u, best.x, best.y);\n', '']] },
   { name: 'the landing deals the whole hit to all', case: 'leap-lands', edits: [['src/core/hunt/abilities.js', '* row.leap.sharePm) / 1000)', '* 1000) / 1000)']] },
-  { name: 'the Stun runs out in the air', case: 'leap-lands', edits: [[BM, "  stretchStatus(m, 'stunned', u.id, landMs);\n", '']] },
+  { name: 'the Stun runs out in the air', case: 'leap-lands', edits: [[BM, '    stretchStatus(m, id, u.id, landMs);\n', '']] },
   { name: 'a hero with Chase off leaps', case: 'leap-stays', edits: [[BM, 'u.chase === true && !(lead', '!(lead']] },
   { name: 'it leaps ahead of the pull', case: 'leap-stays', edits: [[BM, 'lead.path.length > 0);', 'false);']] },
-  { name: 'the wand takes a boss or a Brute', case: 'gather-pulls', edits: [[BM, ' && movable(inst, m)', '']] },
+  { name: 'the wand takes a boss or a Brute', case: 'gather-pulls', edits: [[BM, ' && movable(inst, m) && los', ' && los']] },
+  { name: 'the wand lifts a boss or a Brute', case: 'gather-pulls', edits: [[BM, 'covers(s, m.x, m.y) && movable(inst, m)', 'covers(s, m.x, m.y)']] },
+  { name: 'four heroes hold a monster forever', case: 'no-endless-stun', edits: [[BM, "(st.s === 'steady' || st.s === 'stunned')", 'false']] },
+  { name: 'the fire lifts nobody', case: 'gather-pulls', edits: [[BM, '  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m)) stunFrom(inst, sc, u, m, holdMs);\n', '']] },
+  { name: 'the lift ends before the blast', case: 'gather-pulls', edits: [['src/data/signatures.js', 'holdMs: 200', 'holdMs: 0']] },
   { name: 'the wand takes the whole field', case: 'gather-pulls', edits: [[BM, 'dist2(m, c) <= r * r && ', '']] },
   { name: 'gathered monsters pile on one tile', case: 'gather-pulls', edits: [[BM, '(mon.get(k) && mon.get(k) !== m) || ', '']] },
   { name: 'every spell gathers', case: 'gather-pulls', edits: [[BM, 's && isMove(row.id, s.of) ? s : null', 's || null']] },
-  { name: 'the blast lands before the pull', case: 'gather-pulls', edits: [['src/core/hunt/abilities.js', '      if (pulls) gather(inst, u, s, pulls.r, sc);\n', '']] },
+  { name: 'the blast lands before the pull', case: 'gather-pulls', edits: [['src/core/hunt/abilities.js', '      if (pulls) gather(inst, u, s, pulls, sc);\n', '']] },
 ];
 
 await suiteH4('hunt-core/big-moves', cases, mutants);

@@ -690,7 +690,7 @@ function effect(inst, u, row, t, sc, v) {
       const s = place(areaSpec(row), u, t);
       /* A GATHER (a worn Signature's, big-moves.js): what stands near is inside the area before it lands */
       const pulls = gatherOf(u, row);
-      if (pulls) gather(inst, u, s, pulls.r, sc);
+      if (pulls) gather(inst, u, s, pulls, sc);
       const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */

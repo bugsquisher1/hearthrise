@@ -22,11 +22,12 @@ export const CLAN_BOSS = freeze({
   /* how long he stays, and how long before he goes no new member may join the fight (it would add health they can't help remove). Once he has fallen his room stays
      open to the last hour and anyone may still join: the time earns caches and a claim, and the Spoils are laid at the end, so who plays late misses nothing */
   hours: 72, joinCloseHours: 24,
-  /* a party hour is 1,000 points: what a four with nothing set for him makes. With each Counter set for its sign it makes about 1,600 (tools/balance-program/clan-boss.mjs) */
-  pointsPartyHour: 1000, fallPoints: 22,
+  /* a party hour is 1,050 points: what a four with nothing set for him makes (1,065 and 1,050 measured, tank or bow, Levels 12, 40 and 80, once combat skills counted for more).
+     With each Counter set for its sign it makes 1,600 to 1,800 (tools/balance-program/clan-boss.mjs) */
+  pointsPartyHour: 1050, fallPoints: 22,
   /* his health grows by this many party hours for each member's full party as it first joins, a smaller party by its share of four.
-     3 (was 4 for a day, 2026-12-24): simulated clans of 2, 4, 10 and 30 whose members play 1 to 4 hours, half of them with their Counters set, win 51, 67, 83 and
-     94% (at 4: 26, 36, 40 and 32%); at 2 to 8 hours 88, 98, 100 and 100%. */
+     Simulated clans of 2, 4, 10 and 30 whose members play 1 to 4 hours, half of them with their Counters set, win 54, 70, 83 and 92% (at 1,000 points a party hour: 59,
+     76, 88 and 97%); at 2 to 8 hours 90, 98, 100 and 100%. */
   hoursEach: 3, partyFull: 4,
   /* ...and builds up over that member's first so many minutes of fighting, so a party that enters and leaves adds next to nothing */
   weighMinutes: 60,

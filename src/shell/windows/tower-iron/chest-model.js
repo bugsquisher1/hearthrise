@@ -10,7 +10,6 @@ import '../../../data/text/late/catacomb.js';
 import '../../../data/text/late/hearthchest.js';
 import '../../../data/text/late/tower.js';
 import { towerOf, familyRow } from '../../../session/tower-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { equipmentOf, nameOf } from '../../../session/item-sections.js';
 import { CINDERS, HEARTH_CHEST_KEYS, TOWER_KEY_FAMILY, warmthPm } from '../../../data/chests.js';
 import { ARMOUR_WEIGHT } from '../../../data/core-model.js';
@@ -20,7 +19,7 @@ import { hasText, t } from '../../../render/player-text.js';
 import { dec } from '../../../data/lang.js';
 import { shortTime, whole, listWords } from '../../../render/format.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { keyFamilyWord } from '../../tower-words.js';
 import { useAllCount } from '../tower-chest.js';
 
@@ -105,8 +104,8 @@ function holders(m) {
 
 /** Why Open is off: { id, words, fewer, lower } (`fewer` chests the Cinders cover, 0 for none; `lower` the boost they cover for this many), or null. */
 function whyOff(m) {
-  const h = huntOf(m.cs), short = m.sum.upfront - m.cinders;
-  if (h && !h.ended) return { id: 'out', words: busyWords(m.cs, t('hearthchest.off_hunting', { name: nameOf(m.cs) || t('away.your_hero') })) };
+  const short = m.sum.upfront - m.cinders;
+  if (outHunting(m.cs)) return { id: 'out', words: t('hearthchest.off_hunting', { name: nameOf(m.cs) || t('away.your_hero') }) };
   if (m.k.heldAll < 1) return { id: 'none', words: [t('hearthchest.off_none', { keys: itemMany(m.k.item) }), ...holders(m)].join(' ') };
   if (!m.k.ready) return { id: 'soon', words: t(m.armor ? 'catacomb.not_ready' : 'tower.not_ready') };
   if (m.left === 0) return { id: 'week', words: m.resetsIn === null ? t('tower.off_week', { max: m.fam.maxWeek }) : t('hearthchest.off_week', { time: spanWords(m.resetsIn) }) };

@@ -331,6 +331,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/carry-over.js': { rule: 1 },
   /* lane/trait-reroll (1368-trait-reroll.sql, 1369-party-guide.sql): the paid reroll and its pick through one press, and a guide's share */
   'src/session/trait-reroll.js': { rule: 1 }, 'src/session/party-guide.js': { rule: 1 },
+  /* 2672-hearth-molds.sql: parts in and out of a mold, the forging and its pick, one askVia on the one rule; all four RPCs are driven */
+  'src/session/hearth-forge.js': { rule: 1, rpcs: 4 },
   /* lane B1 (1071-work-blocks.sql): the standing block rule and its offer, one askVia each on the one rule */
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
@@ -378,6 +380,10 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/carry-on-intents.js', 'carryOn', 'hr_carry_on', [0, null, []]],
   ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
   /* each presses only at a held quote, so its own read is answered first */
+  ['src/session/hearth-forge.js', 'fillMold', 'hr_mold_fill', [{ id: '22222222-2222-4222-8222-222222222222' }, { rat_tail: 5 }]],
+  ['src/session/hearth-forge.js', 'emptyMold', 'hr_mold_empty', [{ id: '22222222-2222-4222-8222-222222222222' }]],
+  ['src/session/hearth-forge.js', 'forgePiece', 'hr_forge', [{ id: '22222222-2222-4222-8222-222222222222' }, { id: '11111111-1111-4111-8111-111111111111', forgeFee: 80000 }]],
+  ['src/session/hearth-forge.js', 'pickForged', 'hr_forge_pick', [{ id: '11111111-1111-4111-8111-111111111111', forge: { offer: ['first_rank', 'last_file'] } }, 'last_file']],
   ['src/session/trait-reroll.js', 'rerollTrait', 'hr_trait_reroll', async (cs, mod) => {
     mod.askReroll(quoting({ ok: true, why: null, traits: [{ trait: 'first_rank', rank: 1, fee: 5, shows: 2 }], offer: null, offer_for: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
     await new Promise((r) => setTimeout(r, 0));

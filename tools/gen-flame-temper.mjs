@@ -87,7 +87,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
   const [flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC] = await Promise.all([
     imp('src/data/inner-flame.js'), imp('src/core/inner-flame.js'), imp('src/data/temper.js'), imp('src/core/temper-steps.js'),
-    (async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/data/party.js'), imp('src/core/personal-loot.js'),
+    (async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/imbue-extend.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/data/party.js'), imp('src/core/personal-loot.js'),
     imp('src/data/danger.js'), imp('src/core/carry-over.js'), imp('src/data/items.js'), imp('src/data/power-ledger.js'), imp('src/core/trades.js')]);
   return { flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC };
 }
@@ -97,7 +97,7 @@ const jlit = (o) => (o === null ? 'null::jsonb' : `'${JSON.stringify(o).replace(
 
 /** The resolved rows and pins, refused on a defect. */
 export function rowsOf(d) {
-  const problems = [...d.flameD.validateFlame(), ...d.imbueD.validateImbues()];
+  const problems = [...d.flameD.validateFlame(), ...d.imbueD.validateImbues(), ...d.imbueD.validateExtend()];
   const F = d.flameD.FLAME, T = d.temperD.TEMPER_STEPS, I = d.imbueD.IMBUE, P = d.party.PERSONAL_LOOT, C = d.danger.CARRY, G = d.danger.GEAR_STEPS;
   const whole = (v) => Number.isInteger(v) && v >= 0;
   for (const k of ['ranks', 'ilPerRank', 'rankEvery', 'firstAt', 'hoursPm', 'kitSharePm', 'carryPm', 'kitHoursPm']) if (!(whole(T[k]) && T[k] > 0)) problems.push('TEMPER_STEPS.' + k + ' is not a whole number above 0');
@@ -177,7 +177,7 @@ export function rowsOf(d) {
     pins.carry.push([G.traitSteps[rank - 1], il, d.carry.carryFee(G.traitSteps[rank - 1], il)]);
   }
   return {
-    F, T, I, P, C, G, slots, itemLevels, imbues, pieces: [...d.imbueD.EXTEND_PIECES].sort(), kits: kitRows, levels: d.flameD.FLAME_LEVELS, fuel: d.flameD.FLAME_FUEL, powerStep: d.danger.DANGER.powerStep,
+    F, T, I, P, C, G, slots, itemLevels, imbues, pieces: d.imbueD.EXTEND_TIERS.flatMap((l, i) => l.map((id) => ({ id, bands: d.imbueD.extendBands(i) }))).sort((a, b) => (a.id < b.id ? -1 : 1)), kits: kitRows, levels: d.flameD.FLAME_LEVELS, fuel: d.flameD.FLAME_FUEL, powerStep: d.danger.DANGER.powerStep,
     rampLevel: d.ledger.POWER_LEDGER.rampLevel, pins, unit: d.party.PITY_UNIT,
   };
 }
@@ -268,7 +268,8 @@ alter table public.hr_imbue_rules add constraint hr_imbue_rules_raises_check che
 alter table public.hr_imbue_levers add column if not exists ahead_hours int check (ahead_hours > 0);
 alter table public.hr_imbue_levers add column if not exists extend_pieces int check (extend_pieces > 0);
 alter table public.hr_imbue_levers add column if not exists extend_hours int check (extend_hours > 0);
-create table if not exists public.hr_imbue_pieces (item_id text primary key);
+-- a boss's piece works on an imbuement of these bands, both ends counted
+create table if not exists public.hr_imbue_pieces (item_id text primary key, band_from int not null check (band_from > 0), band_to int not null, check (band_to >= band_from));
 alter table public.hr_imbue_levers drop constraint if exists hr_imbue_levers_fee_hours_pm_check;
 alter table public.hr_imbue_levers add constraint hr_imbue_levers_fee_hours_pm_check check (fee_hours_pm >= 0);
 create table if not exists public.hr_loot_rules (id int primary key check (id = 1), pity_grow_pm int not null check (pity_grow_pm >= 0), pity_base_pm int not null check (pity_base_pm between 1 and 1000));
@@ -317,8 +318,8 @@ delete from public.hr_imbue_levers;
 insert into public.hr_imbue_levers (id, hours, life_rung_pm, fee_hours_pm, ramp_level, qualities, ahead_hours, extend_pieces, extend_hours) values
   (1, ${I.hours}, ${I.lifeRungPm}, ${I.feeHoursPm}, ${r.rampLevel}, array[${I.qualities.map((q) => `'${q}'`).join(', ')}]::text[], ${I.aheadHours}, ${I.extendPieces}, ${I.extendHours});
 delete from public.hr_imbue_pieces;
-insert into public.hr_imbue_pieces (item_id) values
-${values(r.pieces, (x) => `  ('${x}')`)};
+insert into public.hr_imbue_pieces (item_id, band_from, band_to) values
+${values(r.pieces, (x) => `  ('${x.id}', ${x.bands[0]}, ${x.bands[1]})`)};
 delete from public.hr_loot_rules;
 insert into public.hr_loot_rules (id, pity_grow_pm, pity_base_pm) values (1, ${P.pityGrowPm}, ${P.pityBasePm});
 delete from public.hr_carry_rules;

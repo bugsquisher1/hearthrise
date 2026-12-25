@@ -440,7 +440,7 @@ const MUTANTS = [
   { name: 'the projection ignores the switch', fn: 'public.hr_worn_imbues_of(uuid,integer)',
     find: "if not public.hr_flag_on('imbuements') then return null; end if;", repl: 'if false then return null; end if;', want: /^WI-1/, test: dark },
   { name: 'an apply mid-hunt is let through', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)',
-    find: '  if v_s.id is not null then\n', repl: '  if false then\n', want: /^WI-4/, test: dark },
+    find: '  if public.hr_hunt_away(v_s.hunt_id) then\n', repl: '  if false then\n', want: /^WI-4/, test: dark },
   { name: 'a row on a bare slot plays', fn: 'public.hr_worn_imbues_of(uuid,integer)',
     find: '            join public.player_equipment e on e.user_id = w.user_id and e.slot = w.slot and e.equip_slot = w.equip_slot\n', repl: '', want: /^WI-3/, test: projection },
   { name: 'a row in another kind\'s slot plays', fn: 'public.hr_worn_imbues_of(uuid,integer)',

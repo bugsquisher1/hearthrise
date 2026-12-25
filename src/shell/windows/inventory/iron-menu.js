@@ -10,9 +10,8 @@ import '../../../data/text/late/details.js';
 import { gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { cacheGroundOf } from '../../../data/ground-caches.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { kindOf, equipSlotFor, namedFuelOf, cookOf, storeSpent } from '../../bag-model.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
@@ -26,7 +25,6 @@ import { giveTargets, MENU } from './menu.js';
 import { heroRows, huntHold, skillWord, wornName } from './item-facts.js';
 import { heroFacts, itemOf, ringsOf } from '../../item-verdicts.js';
 
-const out = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
 
 /* why Equip is off, short: the Level or skill it asks, else the hunt's rule; `block` is the server's rule in full (gear-gate.js) */
 function wearWhy(st, id, block) {
@@ -42,7 +40,7 @@ const isCopy = (st, id) => heroRows(st, { id }).some((r) => r.copy && r.hero.slo
 
 /** The menu for the stack `id`. */
 export function ironMenuHtml(ctx, st, id) {
-  const { sc, shop, rules } = st, k = kindOf(id), town = t('details.why_town'), away = out(st.cs), locked = !!(rules && rules.locked.has(id));
+  const { sc, shop, rules } = st, k = kindOf(id), town = t('details.why_town'), away = outHunting(st.cs), locked = !!(rules && rules.locked.has(id));
   const item = (act, label, why = '', extra = '', on = true) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"' + extra + (on && !why && !sc.pending ? '' : ' disabled') + '>' + esc(label) + '</button>'
     + (why && why !== label ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(why) + '</small>' : '');
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
@@ -64,7 +62,7 @@ export function ironMenuHtml(ctx, st, id) {
     sealed || (!shop ? t('bag.shop_loading') : bid === null ? t('details.why_no_sale') : storeSpent(shop, id) ? t('details.why_day') : ''));
   const shut = tradingShut(st.cs) ? t('details.why_market') : '';
   h += item('m-market', shut || t('bag.iv_market'), shut || sealed, shut ? ' data-off-why="' + esc(shut) + '"' : '');
-  for (const g of giveTargets(st)) h += item('m-give', t('details.give_to', { hero: g.name }), away ? town : out(g.cs) ? busyWords(g.cs, t('details.why_hunting', { hero: g.name }), 'details.why_hero_training', { hero: g.name }) : '', ' data-to="' + g.cs.slot + '"');
+  for (const g of giveTargets(st)) h += item('m-give', t('details.give_to', { hero: g.name }), away ? town : outHunting(g.cs) ? t('details.why_hunting', { hero: g.name }) : '', ' data-to="' + g.cs.slot + '"');
   h += item('m-lock', t(locked ? 'details.unlock' : 'details.lock'), '', '', !!rules) + (st.door ? '' : item('m-select', t(sc.sel.has(id) ? 'controls.deselect' : 'controls.select')));
   if (ctx.account && ctx.account.social) h += item('m-link', t('details.link'));
   const now = rules ? rules.loot[id] || 'keep' : null, bids = shop ? shop.bids : null, held = [];

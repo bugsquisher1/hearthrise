@@ -308,6 +308,8 @@
 :root[data-ui="iron"] .ti-keep[aria-pressed="true"] > b { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .ti .ti-keep:disabled { cursor: default; }
 :root[data-ui="iron"] .ti-keep:disabled:not([aria-pressed="true"]) > :is(b, span) { color: var(--k-count); }
+:root[data-ui="iron"] .ti-fuel { margin: 0 0 6px; }
+:root[data-ui="iron"] .ti-fuel > .ik-row > b { min-width: 0; white-space: normal; text-align: right; }
 :root[data-ui="iron"] .ti .ti-check { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 0; margin: 0; padding: 2px 0; border: 0; background: none; box-shadow: none; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); cursor: pointer; }
 :root[data-ui="iron"] .ti-check > i { width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-groove); }
 :root[data-ui="iron"] .ti-check[aria-checked="true"] > i { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
@@ -324,6 +326,7 @@
 :root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-luck > b { font-size: var(--t-h2); }
 :root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-luck i { display: inline; margin-right: 8px; }
 :root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-line { padding: 2px 0; }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-drops { display: none; }
 :root[data-ui="iron"] .ti-hearth:is([data-low="2"], [data-low="3"]) .ti-next, :root[data-ui="iron"] .ti-hearth[data-low="3"] .ti-more, :root[data-ui="iron"] .ti-hearth[data-low="4"] .ti-rise { display: none; }
 
 /* ── CHOOSE A SIDE: the road to Morrow across the top (town-iron/camp.js), a side under each camp, what joining costs between them ── */

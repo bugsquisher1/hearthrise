@@ -12,6 +12,7 @@
 // PURE. No DOM, no clock: src/shell/windows/hearth.js paints it, tests/flame-client.mjs FC-3 holds it.
 // ════════════════════════════════════════════════════════════════════════
 import { STOKE_KEEPS } from '../session/flame-sections.js';
+import { jobRecipes } from '../core/trades.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import '../data/text/late/hearth.js';
@@ -22,6 +23,17 @@ import { dec } from '../data/lang.js';
 export function tenth(mpts) {
   const d = Math.floor(Math.max(0, Number(mpts) || 0) / 100);
   return d % 10 ? whole(Math.floor(d / 10)) + dec((d % 10) / 10).slice(1) : whole(d / 10);
+}
+
+/* what a trade makes things from: a hunt never puts it on the fire (supabase 1157-signature-drops.sql hr_hunt_instance_read `flame`) */
+let inputs = null;
+const tradeInputs = () => inputs || (inputs = new Set(jobRecipes().flatMap((j) => Object.keys(j.inputs || {}))));
+
+/** The server's fuel in two lists of ids, lowest band first: `drops`, what Auto-Burn takes as a hunt drops it, and `hand`, what only the Burn press takes
+    (a player on Keep Full asked why the fire stayed low, 2026-12-24: the hunt dropped nothing but Bones). */
+export function autoFuelOf(flame) {
+  const ids = Object.keys(flame.fuel).sort((a, b) => flame.fuel[a] - flame.fuel[b] || (a < b ? -1 : 1));
+  return { drops: ids.filter((id) => !tradeInputs().has(id)), hand: ids.filter((id) => tradeInputs().has(id)) };
 }
 
 export function hearthModel(flame, bag, pending) {

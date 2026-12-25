@@ -70,7 +70,7 @@ export function createScreen(win, stage, o) {
     + messageHtml()
     + '<section class="id-rule">' + IK.sec(t('entry.no_classes')) + [t('entry.rule_1'), t('entry.rule_2'), t('entry.rule_3')].map((s) => '<p>' + esc(s) + '</p>').join(' ') + '</section>'
     + IK.sec(t('entry.choose_weapon')) + '<div class="id-weapons" role="radiogroup" aria-label="' + esc(t('entry.starting_weapon')) + '">'
-    + SETS.map((s) => '<button type="button" class="id-weapon" role="radio" data-id-set="' + s + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.weapon_' + s)) + '</span></button>').join('') + '</div>'
+    + SETS.map((s) => '<button type="button" class="id-weapon" role="radio" data-id-set="' + s + '" aria-label="' + esc(t('entry.weapon_' + s)) + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.weapon_' + s)) + '</span></button>').join('') + '</div>'
     + '<div class="id-way"></div>'
     + IK.sec(t('entry.colors')) + '<div class="id-colors"></div>'
     + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(itemName('cooked_shrimp'))
@@ -213,11 +213,13 @@ export function createScreen(win, stage, o) {
     all[to].focus();
   });
   input.addEventListener('input', () => { name = input.value; says(''); ready(); pose(); });
+  /* a short window stands the nine weapons in one row without names (iron-door.css): the card says which is which */
+  for (const b of body.querySelectorAll('[data-id-set]')) { const s = b.getAttribute('data-id-set'); stage.tip(b, () => IK.tip({ icon: itemIcon(STARTER_SETS[s][0]), name: t('early.way_' + s), sub: t('early.rc_' + (ROLE[s] || FIGHTERS[fighterOf(s)].role)) }, '<p class="id-says">' + esc(DOES(s)) + '</p>'), q('.id-weapons')); }
   paintWay();
   paintColors();
   ready();
 
-  return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 752 : 736), cls: 'id-tall', body,
+  return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 804 : 736), cls: 'id-tall', body,
     figures: () => { figs = scene.stand(FIGHTERS.map((f) => ({ id: spriteOf(f), x: f.at[0], y: f.at[1] }))); return figs; },
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark

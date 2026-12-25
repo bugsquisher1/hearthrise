@@ -7192,8 +7192,8 @@
      "binding": "TOWER_MIXES"
     }
    ],
-   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1030 net of its role's armor and its blow x monsterBlowPm 1050, fought on the hunting grounds' damage at each hero's own Level (amount.js atOwnLevel); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
-   "range": "roomSize 2..8, levelPm 100..10000, depthPm 0..10000, hpPm and monsterBlowPm over 0, payPm 1..1000, refKillsHead >= PAY.refKillsHead, a mix 2..8 (validateTower); the pay under the mode's cut (tower.js at load)",
+   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1250 net of its role's armor and its blow x monsterBlowPm 1125, fought on the hunting grounds' damage at each hero's own Level (amount.js atOwnLevel), its gear part counted x gearPm 2000 (amount.js runGearSteps); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
+   "range": "roomSize 2..8, levelPm 100..10000, depthPm 0..10000, hpPm and monsterBlowPm over 0, gearPm 1000 or more, payPm 1..1000, refKillsHead >= PAY.refKillsHead, a mix 2..8 (validateTower); the pay under the mode's cut (tower.js at load)",
    "touches": "the run grounds",
    "outcomes": [],
    "formulas": [
@@ -7232,7 +7232,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)",
-   "authored": "b48ae50b183da918"
+   "authored": "ed566319e395dfb7"
   },
   {
    "id": "reward.tower-first-gold",
@@ -18491,6 +18491,14 @@
    "why": "a unit: a percent with one decimal in thousandths; the lever is traits.js amounts"
   },
   {
+   "at": "src/core/hunt/death-clip.js#*",
+   "why": "what a death replay keeps of the fight already played (30 s before, 2 s after, at most 4 clips, how a frame is packed): a recording, read by no fight, pay or gate"
+  },
+  {
+   "at": "src/data/checks/imbue-rules.js#extendBands",
+   "why": "the open end of the last tier's Levels (999 = no higher tier); the tiers themselves are IMBUE.bands"
+  },
+  {
    "at": "src/core/imbue.js#leechPay",
    "why": "the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm"
   },
@@ -19777,6 +19785,7 @@
     "minLevel",
     "partyFull",
     "per",
+    "pointsPartyHour",
     "sewer_fever",
     "signatureOneIn",
     "weighMinutes"
@@ -21234,6 +21243,7 @@
    "keys": [
     "depthPm",
     "floorLimitMs",
+    "gearPm",
     "hpPm",
     "landingEvery",
     "landingLimitMs",
@@ -21244,7 +21254,7 @@
     "roomSize",
     "stairMs"
    ],
-   "typed": 11
+   "typed": 12
   },
   "src/data/tower.js#CATACOMB_RULES": {
    "pin": "count",

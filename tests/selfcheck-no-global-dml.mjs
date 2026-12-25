@@ -902,6 +902,23 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '2785-clan-boss.sql :: call :: hr_clan_boss_tick': {
+    verdict: 'scoped-by-proof',
+    sites: 8,
+    why: 'The tick walks every clan\'s fight, so the self-check calls it only behind a fence: it locks the fights table and returns before its first probe row when any clan has a '
+       + 'fight or any hunt stands in his room. The one fight the eight calls can reach is the probe clan\'s, and the block rolls back.',
+    proof: [
+      'lock table public.hr_clan_boss_fights in share row exclusive mode;',
+      'if exists (select 1 from public.hr_clan_boss_fights) or exists (select 1 from public.hunt_sessions where hunt_id = r.hunt_id and ended_at is null) then',
+      "so (b) to (h) were not played'; return; end if;",
+    ],
+  },
+  '2785-clan-boss.sql :: call :: hr_clan_boss_resolve': {
+    verdict: 'scoped-by-proof',
+    sites: 1,
+    why: 'The site is inside the tick\'s own body, not the file\'s: it hands over the one fight whose claims are over, and every write in the function names that fight.',
+    proof: ['perform public.hr_clan_boss_resolve(f.id);', 'where c.fight_id = p_fight and c.n is not null and c.roll is null;'],
+  },
   '2380-death-scrolls.sql :: call :: hr_gm_scroll_give': {
     verdict: 'scoped-by-proof',
     sites: 4,

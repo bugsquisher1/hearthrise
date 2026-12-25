@@ -81,7 +81,7 @@ const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-c
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
   '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql',
-  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql', '2124-who-is-shown.sql', '2633-weapon-looks.sql'];
+  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql', '2124-who-is-shown.sql', '2633-weapon-looks.sql', '2730-training-in-town.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
@@ -98,6 +98,7 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
 /* and 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql: hr_town_look carries the glow a hero shows and the mount it rides, over the seams file's image */
 /* and 1651-party-people-names.sql: hr_social_party_view names a seat's player, over 1104-weapon-glow-seen.sql's image */
 /* and 1653-hidden-hero-doors.sql, 2124-who-is-shown.sql: hr_town_view and the heroes that hide, each over the image before it */
+/* and 2730-training-in-town.sql, last: the show, the fire and their page let a training hero in, over each file's own image */
 const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
 /* a body from its head to its own closing $fn$; (a PL/pgSQL body's `end $fn$;`, a LANGUAGE sql body's bare one), whatever its dollar tag and the case of its head */
@@ -249,7 +250,7 @@ export const MUTANTS = {
   show_every_frame: { arm: 'TS-SHOW', why: 'a shell moves on every frame, so a show repaints the town at the screen\'s rate', js: ['src/world/town-shows.js', [['const t = Math.floor((now - round.startedAt) / beatMs) * beatMs;', 'const t = now - round.startedAt;']]] },
   hearth_claims_the_square: { arm: 'TS-WINDOW', why: 'the Hearth tab promises a color the square never shows', js: ['src/data/text/town-windows.js', [["'Effect: Colored Flames on the Great Hearth\\n", "'Effect: Colored Flames on Hearth Square\\n"]]] },
   powder_over_purse_on: { arm: 'TS-WINDOW', why: 'a powder the purse can\'t pay stays live and is refused after the press', js: ['src/shell/windows/havora/index.js', [["prop(buyPowder, 'disabled', sc.pending || pPrice === null || !!pWhy);", "prop(buyPowder, 'disabled', sc.pending || pPrice === null);"]]] },
-  show_on_while_hunting: { arm: 'TS-WINDOW', why: 'a hero out can press Throw and Stand a round and is refused after it (QA pass 11 B)', js: ['src/shell/windows/havora/index.js', [["  if (h && !h.ended) return busyWords(cs, refusalWords('hunting', verb));\n", '']]] },
+  show_on_while_hunting: { arm: 'TS-WINDOW', why: 'a hero out can press Throw and Stand a round and is refused after it (QA pass 11 B)', js: ['src/shell/windows/havora/index.js', [["  if (outHunting(cs)) return refusalWords('hunting', verb);\n", '']]] },
   visit_job_write_moves: { arm: 'TS-VISIT', why: 'a gather tick\'s pointer write takes the woodcutter off the fire mid-walk',
     db: ['public.hr_town_moves_settle(text,integer,uuid,integer)', "and b.why = 'visit' and b.visit_until > now()) then", 'and false) then'] },
   visit_never_ends: { arm: 'TS-VISIT', why: 'a woodcutter stays at the fire for good once he threw a powder',
@@ -1000,13 +1001,13 @@ const ARMS = {
     if (flush.powder.off || flush.round.off || flush.powder.line || flush.round.line || flush.powder.why !== null) out.push('with 29,000 gp the buys read ' + JSON.stringify(flush));
     if (unsaid.powder.off || unsaid.round.off) out.push('with no purse stated a buy is off: ' + JSON.stringify(unsaid));
     /* A HERO OUT BUYS NO SHOW (QA pass 11 B: Throw and Stand a round stayed on while hunting, then refused): off before the press with the server's own
-       refusal words (hr_town_show `hunting`), at the yard the training row's; home again, on */
+       refusal words (hr_town_show `hunting`); at the yard, which is in town (2730), and home again, on */
     const openHunt = (hunt_id, ended) => ({ session_id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt_id, ended, hero: {}, session: { id: '5d1c0f2e-0000-4000-8000-0000000000f1', hunt: hunt_id, phase: ended ? 'ended' : 'hunt' } });
     const out9 = await buysOf(X, view, 29000, openHunt('mill_cellar', false)), yard = await buysOf(X, view, 29000, openHunt('training_yard_melee', false)), home = await buysOf(X, view, 29000, openHunt('mill_cellar', true));
     if (!out9.powder.off || out9.powder.why !== 'Great Hearth is in town' || out9.powder.line !== 'Great Hearth is in town') out.push('with the hero hunting the powder reads ' + JSON.stringify(out9.powder));
     if (!out9.round.off || out9.round.why !== 'Tavern is in town' || out9.round.line !== 'Tavern is in town') out.push('with the hero hunting the round reads ' + JSON.stringify(out9.round));
     if (home.powder.off || home.round.off || home.powder.line || home.round.line) out.push('with the hunt over the buys read ' + JSON.stringify(home));
-    if (!yard.powder.off || !/raining/.test(yard.powder.why || '')) out.push('at the yard the powder reads ' + JSON.stringify(yard.powder));
+    if (yard.powder.off || yard.round.off || yard.powder.line || yard.round.line) out.push('at the yard, which is in town, the buys read ' + JSON.stringify(yard));
     /* THE TAVERN OPENS ITS ROUND TAB */
     const row = X.ST.SINK_TAPS.havora_tavern;
     const act = row ? X.SL.tapAction({ id: 'town', exits: [] }, { tile: [62, 20], hits: [{ id: 'havora_tavern', tx: 62, ty: 20, ref: null }] }, { opens: X.ST.SINK_TAPS, maps: {} }) : null;

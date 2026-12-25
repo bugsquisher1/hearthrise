@@ -11,7 +11,6 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
 import { streamerOn } from '../render/streamer.js';
 import { pathShows } from '../session/path-sections.js';
-import { huntOf } from '../session/hunt-sections.js';
 import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
@@ -22,6 +21,7 @@ import { keyOf } from './key-map.js';
 import { goldOf } from '../session/item-sections.js';
 import { whole } from '../render/format.js';
 import { ironHud } from './widgets/iron-door.js';
+import { outHunting } from './training-words.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -56,7 +56,7 @@ export function launcherRows(ctx) {
    less the spent (talent-sections.js), for the hero on screen. The coach's card says it once, and only with tips on. */
 const pointsFor = (ctx, r) => { const tl = r.id === (uiIron(ctx.doc) ? 'talents' : 'character') ? talentsOf(ctx.character) : null; return tl ? leftOf(tl) : 0; };
 /* BETTER GEAR WAITING IN THE BAG, ON INVENTORY'S (audit 2026-12-18): what its Equip upgrades would put on, in town, where gear goes on. */
-const betterFor = (ctx, r) => { const h = r.id === 'inventory' ? huntOf(ctx.character) : null; return r.id === 'inventory' && !(h && !h.ended) ? (coachFactsOf(ctx.character, ctx.account).upgrades || []).length : 0; };
+const betterFor = (ctx, r) => { return r.id === 'inventory' && !outHunting(ctx.character) ? (coachFactsOf(ctx.character, ctx.account).upgrades || []).length : 0; };
 /** What waits behind a row's icon: { n, words }, n 0 for nothing. */
 function waitingOf(ctx, r) {
   const hud = r.id === 'wiki' ? ironHud(ctx.doc) : null, titles = hud ? hud.titlesWaiting(ctx) : null;   // ?ui=iron: a Slayer title to claim, on the Book's (widgets/iron-slayer.js)

@@ -23,15 +23,22 @@
 //   CI-8  Rename Hero: the quill opens the panel with the server's price (the first is Free, with what the next costs) and nothing is sent by
 //         opening it; a bad or unchanged name sends nothing; one press sends ONE hr_hero_rename at the price shown; the new name is the
 //         envelope's; in a hunt the panel says when and has no field; the panel stands whole in the window at every size
+//   CI-9  WHERE A NUMBER COMES FROM (a player, 2026-12-24: "base + items"): on the engine's own sheet (hr-accrue characterSheetOf) the parts add up to
+//         the server's total for every way to fight; the rows and cards name them and the next unlock, read off the skill's own level; a total the
+//         parts do not add up to stands alone
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-72 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/shell/skill-worth.js src/styles/iron-character.css
+// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/shell/skill-worth.js src/shell/stat-parts.js src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
 import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
 import { MONSTERS } from '../src/data/monsters.js';
+import { ITEMS } from '../src/data/items.js';
+import { vitalsOf } from '../src/core/vitals.js';
+import { nextSkillUnlock, skillParts, statParts } from '../src/shell/stat-parts.js';
+import { characterSheetOf } from '../supabase/functions/hr-accrue/character-sheet.js';
 import { isMet } from '../src/shell/monster-facts.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
@@ -95,6 +102,22 @@ const young = (e) => {
   e.titles = { worn: null, rows: [] };
   e.outfit = Object.assign({}, e.outfit, { worn: null });
   e.talents = talentsAt(1, 'sword');
+};
+/* a whole set of one armor, then the ways to fight, each at Level 51 */
+const suit = (p) => Object.fromEntries(Object.entries(ITEMS).filter(([k, i]) => i.type === 'armor' && k.startsWith(p) && ['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].includes(i.slot)).map(([k, i]) => [i.slot, k]));
+const TANK = { weapon: 'tollkeepers_sword', shield: 'mithril_faced_shield', cape: 'mossback_cloak_defense_2', ...suit('mithril_') };
+const FIGHTERS = { tank: [TANK, { melee: 40, defense: 50 }], bow: [{ weapon: 'ferrymans_bow', ammo: 'steel_arrows', ...suit('boarhide_') }, { ranged: 44, defense: 20 }],
+  javelin: [{ weapon: 'fordmark_javelin', shield: 'mithril_faced_shield' }, { ranged: 31 }], mage: [{ weapon: 'old_ash_rake', ammo: 'scored_fire_rune' }, { magic: 38 }], bare: [{}, {}] };
+/** An envelope whose numbers are the engine's own for what the hero wears. */
+const priced = (equipment, levels) => (e) => {
+  hero(true)(e);
+  e.state.level_xp = charXpForLevel(51);
+  for (const k of ['melee', 'ranged', 'magic', 'defense']) e.skills[k] = { xp: skillXpForLevel(k, levels[k] || 1), level: levels[k] || 1 };
+  Object.assign(e, { equipment, buffs: [], pieces: { pieces: [], sell_left: 10 } });
+  const v = vitalsOf({ levelXp: e.state.level_xp, equipment, items: ITEMS });
+  e.vitals = { max_hp: v.maxHp, max_mana: v.maxMana };
+  e.state.max_hp = v.maxHp;
+  e.character_sheet = { level: 51, max_hp: v.maxHp, fresh: true, combat: characterSheetOf(e, null, Date.now()) };
 };
 const MOUNT_ROWS = [['bellstone_ram', 4000], ['mosslight_elk', 6000], ['hold_charger', 8000], ['war_bull', 10000]].map(([mount, price]) => ({ mount, price }));
 const mounted = (owned, riding) => ({ mounts: { owned, riding, mounts: MOUNT_ROWS } });
@@ -203,6 +226,47 @@ async function checks(overrides, shots, opts) {
         const made = ['Hunts', 'Total Hunting Time', 'Rare Drops', 'Damage', 'Hit Chance', 'Critical Chance', 'Stamina', 'Skill XP Bonus', 'Highest XP/h', 'Bestiary'].filter((k) => k in got);
         if (made.length) fails.push('CI-2 rows the server never sent: ' + JSON.stringify(made.map((k) => [k, got[k]])));
       }
+      await b.ctx.close();
+    }
+    if (runs('CI-9')) {
+      for (const [who, [equipment, levels]] of Object.entries(FIGHTERS)) {
+        const e = { state: {}, skills: {}, account: {} };
+        priced(equipment, levels)(e);
+        const c = e.character_sheet.combat, p = statParts({ level: 51, levelXp: e.state.level_xp, xp: Object.fromEntries(Object.entries(e.skills).map(([k, x]) => [k, x.xp])), defense: e.skills.defense.level, equipment, critFood: false },
+          { hpMax: e.vitals.max_hp, manaMax: e.vitals.max_mana, defence: c.defence, accuracyPct: c.accuracy_pct, critPct: c.crit_pct, damage: c.damage });
+        const sums = { health: e.vitals.max_hp, mana: e.vitals.max_mana, defense: c.defence, hit: c.accuracy_pct };
+        for (const [k, total] of Object.entries(sums)) if (!p[k] || Math.abs(p[k].base + p[k].items - total) > 0.01) fails.push('CI-9 ' + who + ': the parts of ' + k + ' read ' + JSON.stringify(p[k]) + ', the engine says ' + total);
+        if (!p.crit || Math.abs(p.crit.gear + p.crit.set - c.crit_pct) > 0.01) fails.push('CI-9 ' + who + ': the parts of crit read ' + JSON.stringify(p.crit) + ', the engine says ' + c.crit_pct);
+        if (!p.damage || p.damage.base.max > c.damage.max) fails.push('CI-9 ' + who + ': damage with nothing on reads ' + JSON.stringify(p.damage));
+      }
+      /* the unlocks, off the catalogues: an ability, a rune tier, the bow's own arrows; none for a skill the weapon does not use, and +2 worn opens nothing */
+      const next = (k, l, w) => { const u = nextSkillUnlock(k, l, w); return u && u.level + ' ' + u.name; }, bow = FIGHTERS.bow[0];
+      const got = [next('ranged', 44, bow), next('ranged', 60, bow), next('melee', 44, TANK), next('magic', 38, FIGHTERS.mage[0]), next('magic', 5, bow), next('defense', 5, TANK), skillParts('melee', TANK).plus].join();
+      if (got !== '50 Rime Volley,66 Graven Fire Rune,45 Carved Ice Rune,39 Carved Water Rune,,,2') fails.push('CI-9 the next unlocks read ' + got);
+      const { ctx, page, up } = await start({ mutateEnv: priced(...FIGHTERS.tank), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('CI-9 CONTROL: the window did not open');
+      else {
+        const rows = await page.evaluate(FACTS, W), want = { Health: '650 + 182832', Mana: '600', 'Defense Rating': '50 + 1262', 'Hit Chance': '79.6% + 6.6%86.2%' };
+        if (Object.keys(want).some((k) => rows[k] !== want[k])) fails.push('CI-9 the rows read ' + JSON.stringify(Object.keys(want).map((k) => rows[k])));
+        const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join());
+        if (skills !== 'Melee 40 +2,Ranged 1,Magic 1,Defense 50 +1') fails.push('CI-9 the combat skills read ' + skills);
+        for (const [what, at, says] of [['Melee', '.ic-skill:has([data-skill="melee"])', /do not count toward unlocks.* Level 40 Toll-Keeper's Sword \+2 Total 42 .*Unlocks at Level 45 Carved Ice Rune Expected at Level 51 38 .*Reduced Effect Above Level 48/],
+          ['Health', '.ik-row:has-text("Health")', /Level 51 650 Heavy Armor \(6\/6\) \+182/], ['Damage', '.ik-row:has-text("Damage")', /Without Equipment or Food 12–18/], ['Hit Chance', '.ik-row:has-text("Hit Chance")', /Without Equipment 79\.6% Equipment \+6\.6% Maximum 97%/],
+          ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
+          await page.hover(W + at);
+          await page.waitForTimeout(350);
+          const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' '));
+          await shot(page, 'character-iron-parts-' + what.replace(' ', ''));
+          if (!says.test(card)) fails.push('CI-9 the ' + what + ' card reads ' + JSON.stringify(card));
+        }
+        const look = await page.evaluate(LOOK, W);
+        if (look.wide > 1 || look.cut.length) fails.push('CI-9 the parts run off sideways: ' + JSON.stringify([look.wide, look.cut]));
+      }
+      await ctx.close();
+      /* a server whose rule this page does not have: its total stands, with no parts beside it */
+      const b = await start({ mutateEnv: (e) => { priced(...FIGHTERS.tank)(e); e.vitals.max_hp += 5; e.state.max_hp += 5; e.character_sheet.combat.defence += 5; } });
+      if (!b.up || !(await opened(b.page))) fails.push('CI-9 CONTROL: the second window did not open');
+      else { const r = await b.page.evaluate(FACTS, W); if (r.Health !== '837' || r['Defense Rating'] !== '67') fails.push('CI-9 parts that do not add up are shown: ' + JSON.stringify([r.Health, r['Defense Rating']])); }
       await b.ctx.close();
     }
     if (runs('CI-3')) {
@@ -436,7 +500,10 @@ const MUTANTS = [
   ['CI-2 a skill the weapon does not use says it raises damage', 'src/shell/skill-worth.js', '.damageSkill !== skill)', '.damageSkill === null)'],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
-  ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "rows: [[t('character.damage_halls'), dealt(c.damageHalls)]] ", ""],
+  ['CI-9 worn +skill counts toward an unlock', DIR + 'iron-facts.js', 'nextSkillUnlock(id, s.level, equipment)', 'nextSkillUnlock(id, s.level + 5, equipment)'],
+  ['CI-9 parts are shown that the server does not back', 'src/shell/stat-parts.js', 'maxHpFor(hero.level, weights.heavy) === sheet.hpMax', 'true'],
+  ['CI-9 the skill row leaves the items out', DIR + 'iron-overview.js', "(n ? added(whole(n)) : '')", "''"],
+  ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "[[t('character.damage_halls'), dealt(c.damageHalls)]]", '[]'],
   ['CI-3 the cards never open', DIR + 'iron.js', "if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }", "if (POINTS.includes(ev.type)) return false;"],
   ['CI-3 the keyboard opens no card', DIR + 'iron.js', "['mouseover', 'mouseout', 'focusin', 'focusout']", "['mouseover', 'mouseout']"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],

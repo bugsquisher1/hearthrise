@@ -19,14 +19,13 @@ import { IK } from '../../render/iron-kit.js';
 import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { huntOf } from '../../session/hunt-sections.js';
 import { forgeOpen, freePiecesOf, moldsOf, pieceById, piecesOf } from '../../session/piece-sections.js';
 import { forgePiece, pickForged } from '../../session/hearth-forge.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { pieceName, standingWord, traitRules, traitWords } from '../piece-words.js';
 import { needGoldWords, purseShort, runIntent } from '../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../armed-ask.js';
-import { busyWords } from '../training-words.js';
+import { outHunting } from '../training-words.js';
 import { MOLD_ART } from './inventory/mold-door.js';
 import { fitsWords, ownWords } from '../mold-words.js';
 
@@ -41,12 +40,12 @@ function readOf(ctx, sc) {
   const cs = ctx.character, sec = piecesOf(cs), held = sec ? sec.pieces.find((p) => p.forge) || null : null;
   const molds = moldsOf(cs).filter((m) => !m.unopened && !m.escrow).sort((a, b) => Number(isFull(b)) - Number(isFull(a)) || sumOf(b, 'have') / sumOf(b, 'need') - sumOf(a, 'have') / sumOf(a, 'need'));
   const mold = molds.find((m) => m.id === sc.fMold) || molds.find(isFull) || null;
-  const items = mold ? freePiecesOf(cs).filter((p) => p.forgeFee && fits(mold, p)) : [], item = items.find((p) => p.id === sc.fItem) || null, h = huntOf(cs);
-  return { cs, held, molds, mold, items, item, done: held ? null : pieceById(cs, sc.fDone), out: !!h && !h.ended };
+  const items = mold ? freePiecesOf(cs).filter((p) => p.forgeFee && fits(mold, p)) : [], item = items.find((p) => p.id === sc.fItem) || null;
+  return { cs, held, molds, mold, items, item, done: held ? null : pieceById(cs, sc.fDone), out: outHunting(cs) };
 }
 const askKey = (s) => 'forge:' + s.mold.id + ':' + s.item.id + ':' + s.item.forgeFee;
 /* why the paid press is off, or '' */
-const offWhy = (s) => (s.out ? busyWords(s.cs, t('forge.forge')) : !s.mold ? t('forge.pick_mold') : !isFull(s.mold) ? t('forge.not_full') : !s.item ? t('forge.pick_item') : purseShort(s.cs, s.item.forgeFee) ? needGoldWords(s.item.forgeFee) : '');
+const offWhy = (s) => (s.out ? t('forge.forge') : !s.mold ? t('forge.pick_mold') : !isFull(s.mold) ? t('forge.not_full') : !s.item ? t('forge.pick_item') : purseShort(s.cs, s.item.forgeFee) ? needGoldWords(s.item.forgeFee) : '');
 
 /* an item waiting for its Trait opens the window on the Forge */
 const onForge = (cs, sc) => sc.forge ?? (piecesOf(cs)?.pieces || []).some((p) => p.forge);
@@ -87,7 +86,7 @@ export function panHtml(ctx, sc) {
 
 export function pressHtml(ctx, sc) {
   const s = readOf(ctx, sc), said = sc.msg && sc.fSaid ? '<p class="hg-said" role="status" aria-live="polite">' + esc(sc.msg) + '</p>' : '';
-  if (s.held) return said || (s.out ? '<p class="hg-said">' + esc(busyWords(s.cs, t('forge.forge'))) + '</p>' : '');
+  if (s.held) return said || (s.out ? '<p class="hg-said">' + esc(t('forge.forge')) + '</p>' : '');
   const why = offWhy(s), asking = !why && askStands(sc, askKey(s));
   return said + IK.btn(why || (sc.pending ? t('forge.forging') : t(asking ? 'forge.sure' : 'forge.press', { gold: gold(s.item.forgeFee) })), { act: 'forge-pay', primary: !why, off: !!why || sc.pending, cls: 'is-wide' });
 }

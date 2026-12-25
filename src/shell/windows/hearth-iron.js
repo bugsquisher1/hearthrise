@@ -16,7 +16,7 @@ import { flameOf } from '../../session/flame-sections.js';
 import { fireOf } from '../../session/live-event-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { IK } from '../../render/iron-kit.js';
 import { cls, markup } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -24,12 +24,13 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { itemName, itemNameFor } from '../widgets/bits.js';
-import { hearthModel, tenth } from '../hearth-model.js';
+import { autoFuelOf, hearthModel, tenth } from '../hearth-model.js';
 import { heroesOf, holdersOf, allRemains } from './hearth.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, actsHtml, iconHtml } from './town-iron/frame.js';
 import * as FORGE from './hearth-forge.js';
 import { drawFirebox, gaugeAt, throwIn, sparks } from './town-iron/firebox.js';
+import { outHunting } from '../training-words.js';
 
 const AP = 4;
 /* permille to a percent at the tenth, in the language's own decimal mark (../hearth-model.js tenth) */
@@ -38,7 +39,6 @@ const plus = (pm) => t('annex.pct', { pct: pctOf(pm) });
 const under = () => t('annex.under', { n: dec(0.1) });
 const HOUR_MS = 3600000;
 const span = (ms) => { const h = Math.floor(ms / HOUR_MS); return h >= 24 ? t('estate.span_dh', { d: Math.floor(h / 24), h: h % 24 }) : t('estate.span_hm', { h, m: Math.floor(ms / 60000) % 60 }); };
-const isOut = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
 
 /** What pressing Burn would do: the stacks one after another, as the press sends them, by the server's own arithmetic. { units, height } in milli-points. Pure. */
 export function burnOf(flame, stacks, band, top) {
@@ -66,7 +66,7 @@ function readOf(ctx, sc) {
   /* the one picked, else the one that would feed the fire most */
   const pick = m.remains.find((r) => r.id === sc.pick) || m.remains.reduce((a, r) => (!a || worth(r) > worth(a) ? r : a), null), holds = pick ? holdersOf(heroes, pick.id) : [];
   const plan = pick && top !== null && flame.room === roomMpts(flame.level) ? burnOf(flame, holds.map((h) => h.qty), flame.fuel[pick.id], top) : null;
-  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(isOut), busy: sc.pending ? sc.doing || 'set' : '', counting: false,
+  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(outHunting), busy: sc.pending ? sc.doing || 'set' : '', counting: false,
     said: { burn: sc.pending || sc.doing === 'set' ? '' : sc.msg, set: sc.pending || sc.doing !== 'set' ? '' : sc.msg } };
 }
 
@@ -110,10 +110,14 @@ function pickHtml(ctx, s) {
       + IK.row(t('annex.luck_after'), plus(luckPm(plan.height)), { tone: 'gain' })) + (plan.units < pick.qty ? IK.row(t('annex.kept'), whole(pick.qty - plan.units)) : ''));
 }
 const keepWords = (k) => t(k === 'full' ? 'annex.keep_full' : 'hearth.keep_' + k);
+const namesOf = (ids) => ids.map((id) => itemName(id)).join(', ');
+/* what Auto-Burn takes and what it never does: a hunt that drops only the second kind lets the fire burn down on any setting */
+const fuelRows = (flame) => { const f = autoFuelOf(flame); return [[t('annex.auto_drops'), f.drops], [t('annex.auto_hand'), f.hand]].filter(([, ids]) => ids.length).map(([k, ids]) => [k, namesOf(ids)]); };
 function autoHtml(s) {
   return headHtml(t('hearth.stoke_label'), { tip: 'auto', why: s.out ? t('annex.auto_locked') : '', said: s.said.set })
     + '<div class="ti-keeps" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">' + s.m.keeps.map((k) => '<button type="button" class="ti-keep" data-hs-act="flame-keep" data-keep="' + k.keep + '" aria-pressed="' + k.on + '"' + (s.out || s.busy ? ' disabled' : '') + '><b>'
       + esc(keepWords(k.keep)) + '</b><span>' + esc(k.keep === 'off' ? t('annex.burns_out') : s.flame.room === null ? '' : t('annex.luck_at', { pct: pctOf(luckPm(Math.floor((s.flame.room * FLAME.stokeKeeps[k.keep]) / 1000))) })) + '</span></button>').join('') + '</div>'
+    + '<div class="ti-fuel">' + fuelRows(s.flame).map(([k, v]) => IK.row(k, v, k === t('annex.auto_drops') ? { cls: 'ti-drops' } : {})).join('') + '</div>'
     + '<button type="button" class="ti-check" role="checkbox" data-hs-act="flame-sell-rest" aria-checked="' + s.m.sellRest.on + '"' + (s.out || s.busy || !s.flame.keep ? ' disabled' : '') + '><i></i>' + esc(t('annex.sell')) + '</button>';
 }
 /* the same Remains feed the town's Hearthrise: its numbers, as Havora says them */
@@ -168,7 +172,7 @@ export function patchIron(root, ctx, sc, repaint) {
   if (forge) root.removeAttribute('data-low'); else fit(root);
 }
 /* NO ROW OF THE PANEL IS CUT (town review T51). Where its rows need more than the window has (a low screen, a hunt's lower window, longer words), it gives up room in
-   steps until they fit (src/styles/iron-town.css [data-low]): the Luck on one line, the Hearthrise's date, its bonus, then the Hearthrise, which Havora shows whole.
+   steps until they fit (src/styles/iron-town.css [data-low]): the Luck on one line and what Auto-Burn takes (its tooltip has it), the Hearthrise's date, its bonus, then the Hearthrise, which Havora shows whole.
    In town the window takes the World's room before a row goes: it is told the height that holds every row (window-fit.js, [data-hs-whole]). */
 function fit(root) {
   const pan = root.querySelector('.ti-pan'), room = pan.parentElement.clientHeight - root.querySelector('.ti-foot').offsetHeight;
@@ -184,7 +188,7 @@ function tipOf(ctx, s, what) {
   if (what === 'fire') return tip(t('hearth.fire_meter'), place, [[t('hearth.fire_meter'), tenth(flame.height) + ' / ' + tenth(flame.room)], [t('annex.rare_chance'), plus(flame.luckPm)]].concat(flame.keep ? [[t('hearth.stoke_label'), keepWords(flame.keep)]] : []));
   if (what === 'rate') return tip(t('annex.burn_rate'), place, [], t('annex.burn_rate_tip'));
   if (what === 'level') return tip(t('annex.hearth_level') + ' ' + whole(flame.level), place, [[t('annex.capacity'), tenth(flame.room)], [t('annex.level_most'), whole(FLAME.levelMax)]], t('annex.level_tip'));
-  if (what === 'auto') return tip(t('hearth.stoke_label'), t('annex.while_hunting'), [], t('annex.auto_tip'), out);
+  if (what === 'auto') return tip(t('hearth.stoke_label'), t('annex.while_hunting'), fuelRows(flame), t('annex.auto_tip'), out);
   if (what === 'sell') return tip(t('annex.sell'), t('annex.while_hunting'), [], t('annex.sell_tip'), out);
   if (what === 'fuel') { const f = fireOf(s.cs), F = HEARTHRISE_FIRE; return tip(t('estate.fuel_for', { pct: whole(Math.round((f.pm + F.stepPm - 1000) / 10)) }), t('estate.hearthrise'), [[t('annex.fuel_each'), t('annex.fuel_one')], [t('annex.fuel_day'), t('annex.fuel_day_v', { n: whole(F.fireDayCapShares * fuelPerActiveDay) })], [t('annex.shared_by'), t('annex.all_players')], [t('annex.fuel_updated'), t('annex.fuel_updated_v')]]); }
   const r = s.m.remains.find((x) => x.id === what);

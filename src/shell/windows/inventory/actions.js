@@ -42,12 +42,12 @@ import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-as
 import { runIntent, refusalText } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
-import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
+import { barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
 import { orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { lockItems, giveItem } from '../../../session/storage-intents.js';
-import { storeAwayWords } from '../../storage-model.js';
+import { storeOffWhy } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { demandOf } from '../../market-demand.js';
@@ -297,8 +297,8 @@ function bulk(st, repaint, ask, busy, said) {
 function doDeposit(st, repaint, only) {
   const ids = only ? [only] : selectedIds(st.sc, st.items), { pieces } = only ? { pieces: [] } : pickedRares(st);
   if (!ids.length && !pieces.length) return;
-  const h = huntOf(st.cs);
-  if (h && !h.ended) { say(st, repaint, storeAwayWords(st.cs)); return; }
+  const why = storeOffWhy(st.cs);
+  if (why) { say(st, repaint, why); return; }
   bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),
     pieces.length ? (r) => putWords(r, st.cs) : 'bag.put_away');
 }

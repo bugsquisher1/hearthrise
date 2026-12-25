@@ -246,7 +246,7 @@ async function wardrobeRules(open, shot, fails) {
     const all = await words(page, S + '.sp'), counts = [LOOKS.length, LOOKS.filter((id) => OUTFIT_ROWS[id].shop === 'show').length, LOOKS.filter((id) => OUTFIT_ROWS[id].shop === 'place').length];
     if (!new RegExp('All ?' + counts[0] + ' Showpieces ?' + counts[1] + ' Regional Looks ?' + counts[2] + ' Showpieces Available With Premium', 'i').test(all) || !/Other Weapons: Staff Staff Heroes Only/i.test(all)) fails.push('LO-8 the shelves read ' + JSON.stringify(all.slice(0, 400)));
     if (/Crowns|Kept/i.test(all)) fails.push('LO-8 the store is closed and a price shows: ' + JSON.stringify(all));
-    if (!/Frost Reaver Cosmetic Only Weapon Every weapon Dyeable Armor, Fur Available While Premium is active Replaces .+ Unequip$/i.test(await read())) fails.push('LO-8 the worn look reads ' + JSON.stringify(await read()));
+    if (!/Frost Reaver Cosmetic Only Weapon Every weapon except Javelin, Scythe, Grimoire Dyeable Armor, Fur Available While Premium is active Replaces .+ Unequip$/i.test(await read())) fails.push('LO-8 the worn look reads ' + JSON.stringify(await read()));
     await pick(STAFF);
     if (!/Weapon Staff heroes only/i.test(await read()) || !(await page.$(S + '[data-hs-act="wd-equip"]:disabled'))) fails.push('LO-8 a staff look on a sword hero reads ' + JSON.stringify(await read()));
     await pick(PLACE);
@@ -361,6 +361,8 @@ async function hearthRules(open, shot, fails) {
       if (b.length !== 1 || b[0].body.p_item !== 'grave_dust' || b[0].body.p_count !== 96) fails.push('LO-2 one press sent ' + JSON.stringify(b.map((x) => x.body)));
       const after = await words(page, w('hearth') + '.ti-counter');
       if (!/Burned 96/.test(after) || !after.includes('+' + pct(luckPm(plan.height)) + '%')) fails.push('LO-2 after the burn the counter reads ' + JSON.stringify(after));
+      /* what Auto-Burn never takes is said beside its settings (a player's question, 2026-12-24: Keep Full, a bag of Bones and a low fire) */
+      if (!/Keep Full Luck up to \+.*Burned by Hand Only Big Bones, Bones, Grave Dust/i.test(said)) fails.push('LO-2 what Auto-Burn never takes is not said: ' + JSON.stringify(said));
       /* the answer stands on the Remains' own heading, over nothing, and the panel still holds every row */
       const line = await page.evaluate((q) => { const r = document.querySelector(q), p = r.querySelector('.ti-pan'), m = r.querySelector('.ik-sec > .ti-said'); return { on: m ? m.parentElement.innerText.replace(/\s+/g, ' ') : '', scrolls: p.scrollHeight - p.clientHeight }; }, w('hearth') + '.is-iron');
       if (!/^Remains Burned 96$/i.test(line.on) || line.scrolls > 1) fails.push('LO-2 the burn\'s answer reads ' + JSON.stringify(line));
@@ -512,6 +514,7 @@ const MUTANTS = [
   ['LO-2 the promise forgets the stack before it', 'src/shell/windows/hearth-iron.js', 'units += b.units; height = b.height;', 'units += b.units;'],
   ['LO-2 a setting says itself twice', 'src/shell/windows/hearth.js', 'const quiet = uiIron(ctx.doc);', 'const quiet = false;'],
   ['LO-2 a full fire can be fed', 'src/shell/windows/hearth-iron.js', 'const off = !pick || full || !!s.busy;', 'const off = !pick || !!s.busy;'],
+  ['LO-2 Auto-Burn does not say it leaves the Bones', 'src/shell/windows/hearth-iron.js', "[t('annex.auto_hand'), f.hand]", "[t('annex.auto_hand'), []]"],
   ['LO-2 Auto-burn is offered to a hunting hero', 'src/shell/windows/hearth-iron.js', "(s.out || s.busy ? ' disabled' : '') + '><b>'", "(s.busy ? ' disabled' : '') + '><b>'"],
   ['LO-3 the new Hearth is drawn for everyone', 'src/shell/windows/hearth.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
   ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: clamp(120px, 100vh - 516px, 252px); }', '.ti-join > .ti-scene { height: 340px; }'],

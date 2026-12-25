@@ -21,7 +21,6 @@ export const ROSTER_TEXT = Object.freeze({
   row_cost: 'Cost',
   row_available: 'Available',
   after_hunt: 'After the Hunt',
-  after_training: 'After Training',
   price_free: 'Free',
   row_limit: 'Rename Limit',
   row_limit_v: '1 per day',

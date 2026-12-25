@@ -11,9 +11,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { bagOf, bagCapOf, bagTakes, bankOf, equipmentOf, nameOf, rulesOf, shopOf } from '../../../session/item-sections.js';
 import { freePiecesOf, storedPiecesOf, wornPieceOf, piecesOf } from '../../../session/piece-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { chestStoreOf, STARTER } from '../../../session/storage-chests.js';
-import { gearLocked, huntGear } from '../../gear-gate.js';
 import { kindOf } from '../../bag-model.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, traitWords } from '../../piece-words.js';
@@ -30,7 +28,7 @@ export function scratchOf(ctx) {
   const at = ctx.account || ctx.character;
   let s = SCRATCH.get(at);
   if (!s) {
-    s = holdAsks('all-heroes', { tab: 'all', query: '', sort: 'type', chest: null, pick: null, amount: null, typed: null, sel: new Set(), many: false, anchor: null, drag: null, imSlot: 'all', imOwned: false, imSort: 'slot', imPick: null,
+    s = holdAsks('all-heroes', { tab: 'all', query: '', sort: 'type', chest: null, pick: null, amount: null, typed: null, sel: new Set(), many: false, anchor: null, drag: null, imSlot: 'all', imOwned: false, imAll: false, imSort: 'slot', imPick: null,
       carry: null, carryTo: null, pending: false, msg: '', undo: null, view: null, ask: null }, { ask: null });
     SCRATCH.set(at, s);
   }
@@ -42,9 +40,6 @@ export const heroesOf = (ctx) => (typeof ctx.peers === 'function' ? ctx.peers() 
 export const heroAt = (ctx, slot) => heroesOf(ctx).find((c) => c.slot === Number(slot)) || null;
 export const heroName = (cs) => nameOf(cs) || '';
 
-/** Is this hero out (a hunt or the Training Yard)? Nothing moves in or out of its bag then. */
-export const isOut = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
-export const atYard = (cs) => gearLocked(cs) && !huntGear(cs);
 
 const own = (list, id) => (list || []).find((r) => r.id === id) || null;
 

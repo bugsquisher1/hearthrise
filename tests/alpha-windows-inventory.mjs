@@ -399,9 +399,9 @@ async function checks(overrides, shots, opts) {
         if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]')) {
           const d = await read(), over = await page.evaluate(() => { const i = document.querySelector('.iv-item.is-on'), w = document.querySelector('[data-hs-win="inventory"]'); if (!i) return 'shut'; const a = i.getBoundingClientRect(), b = w.getBoundingClientRect(); return a.right > b.left && a.left < b.right ? 'over it' : ''; });
           if (over) fails.push('AW-141 a worn piece pressed: Item Details is ' + over + at);
-          /* Strength counts only in Halls and the climbs, and its row's tip says so (gear check G9) */
+          /* Strength counts only against summoned bosses, and its row's tip says so (gear check G9) */
           const tip = await page.evaluate(() => [...document.querySelectorAll('.iv-item.is-on .ik-row, .iv-sums .ik-row')].filter((r) => /^Strength/.test(r.textContent)).map((r) => r.title));
-          if (tip.length !== 2 || tip.some((x) => !/only in Halls/.test(x))) fails.push('AW-141 Strength does not say where it counts' + at + ': ' + JSON.stringify(tip));
+          if (tip.length !== 2 || tip.some((x) => !/only against summoned bosses/.test(x))) fails.push('AW-141 Strength does not say where it counts' + at + ': ' + JSON.stringify(tip));
           still(d, 'a worn piece');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
@@ -1235,7 +1235,7 @@ const MUTANTS = [
   ['AW-141 the keys are lost with the press that closed a list', 'src/shell/windows/inventory/iron.js', "if (held && (!root.contains(at)", "if (false && (!root.contains(at)"],
   ['AW-141 a list\'s X shuts Item Details too', 'src/shell/windows/inventory/item-acts.js', "if (sc.slot && el.matches('.is-close')) return false;", ''],
   ['AW-141 a covering Item Details hides the list it opened', 'src/styles/iron-inventory.css', '.iv-item.is-under { visibility: hidden; }', '.iv-item.is-under { visibility: visible; }'],
-  ['AW-141 Apply Loot Rules is offered in a hunt (P2-15)', 'src/shell/windows/inventory/grid.js', 'gone = iron ? !!(h && !h.ended) : unplanned;', 'gone = unplanned;'],
+  ['AW-141 Apply Loot Rules is offered in a hunt (P2-15)', 'src/shell/windows/inventory/grid.js', 'gone = iron ? outHunting(st.cs) : unplanned;', 'gone = unplanned;'],
   ['AW-32b the item menu says Sell twice', 'src/shell/windows/inventory/menu.js', "h += item('m-sell', tw('controls.sell_now'),", "h += item('m-sell', t('controls.sell'),"],
   /* UI audit 2026-11-18 #4: Storage's two containers side by side */
   ['AW-33 Storage stacks its two grids again', 'src/styles/windows.css', '.hw-store { flex: 1 1 auto; min-height: 0; display: grid;', '.hw-store { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;'],
@@ -1285,7 +1285,7 @@ const MUTANTS = [
   ['plan copy: a hero with no loot plan is offered', 'src/shell/windows/inventory/plan-copy.js', '\n    .filter((s) => s.plans !== 0)', ''],
   ['Equip upgrades marks nothing in flight', 'src/shell/widgets/upgrade-line.js', '  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]).filter((v) => typeof v === \'string\') };\n', ''],
   /* AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunt locks every piece again; the bag offers a weapon of another type */
-  ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', '  return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);', '  return false;'],
+  ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', "  return outHunting(cs) && !!st && st.active_kind === 'combat';", '  return false;'],
   ['AW-21 the bag offers a bow for the worn sword in a hunt', 'src/shell/gear-gate.js', "  if (wk1 !== wk0) return { error: 'hunt_weapon_type'", "  if (false) return { error: 'hunt_weapon_type'"],
   ['AW-21 a piece put on in a hunt goes to the town equip', 'src/shell/windows/inventory/actions.js', '  if (huntGear(st.cs)) {\n    const ops = huntOps(', '  if (false) {\n    const ops = huntOps('],
   ['Equip upgrades sends one intent per piece', 'src/shell/widgets/upgrade-line.js', "    const a = await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });", "    let a; for (const s of Object.keys(ops)) a = await cs.edgeIntent('equip', { equip: { [s]: ops[s] } });"],

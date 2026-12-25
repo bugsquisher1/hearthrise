@@ -21,10 +21,10 @@ import { applyImbue } from '../../../session/imbue-intents.js';
 import { giveItem } from '../../../session/storage-intents.js';
 
 import { imbueEffect, imbueHours, imbuePct, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { purseShort, needGoldWords, runIntent } from '../../intent-words.js';
 import { itemIconHtml } from '../../widgets/bits.js';
-import { hasRoom, heroesOf, heroName, isOut } from './state.js';
+import { hasRoom, heroesOf, heroName } from './state.js';
 import { emptySlotHtml, slotLabel } from './cells.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
@@ -59,6 +59,12 @@ export function imbuesHtml() {
   return '<section class="ah-ims ik-panel"><div class="ah-imf"><div class="ah-imslots"></div>' + IK.btn(t('allheroes.owned_only'), { act: 'ah-im-owned', attrs: { 'aria-pressed': 'false' } })
     + '<span class="ah-sp"></span><span class="ah-imn"></span></div><div class="ah-iml"></div></section>';
 }
+/* THE SIZES WORTH A LOOK, of a list of every tier (owner's declutter rule): the best one a hero of the account can wear, the first where none can yet, and any it has. The rest wait behind Show All */
+function worthALook(rows) {
+  const best = new Map();
+  for (const r of rows) { const k = IMBUE_RULES[r.id].key, was = best.get(k); if (!was || !r.asks) best.set(k, r); }
+  return rows.filter((r) => r.own || r.saved || best.get(IMBUE_RULES[r.id].key) === r);
+}
 const fold = (s) => String(s).toLowerCase();
 /** The imbuements shown, in order: [{ id, effect, own }]. */
 function listOf(ctx, sc) {
@@ -66,23 +72,24 @@ function listOf(ctx, sc) {
   /* (one no bench makes any more stands here only while the account has some of it) */
   const rows = Object.keys(IMBUE_RULES).map((id) => { const has = ownedOf(ctx, id); return { id, slot: imbueSlotOf(id), effect: effectWords(ctx, id), own: has.total, saved: has.hours, asks: asksOf(ctx, id) }; }).filter((r) => imbueMade(r.id) || r.own || r.saved);
   const by = (a, b) => nameOfIt(a.id).localeCompare(nameOfIt(b.id));
-  return { all: rows, list: rows.filter((r) => (sc.imSlot === 'all' || r.slot === sc.imSlot) && (!sc.imOwned || r.own || r.saved) && (!q || fold(nameOfIt(r.id) + ' ' + r.effect + ' ' + effectGroup(r.id) + ' ' + slotLabel(r.slot)).includes(q))).sort(by) };
+  const few = sc.imAll || sc.imOwned || q ? rows : worthALook(rows);
+  return { all: rows, more: few.length < rows.length, list: few.filter((r) => (sc.imSlot === 'all' || r.slot === sc.imSlot) && (!sc.imOwned || r.own || r.saved) && (!q || fold(nameOfIt(r.id) + ' ' + r.effect + ' ' + effectGroup(r.id) + ' ' + slotLabel(r.slot)).includes(q))).sort(by) };
 }
 const cardHtml = (ctx, r, bySlot) => '<button type="button" class="ah-im' + (r.own || r.saved ? '' : ' is-none') + '" data-hs-act="ah-im" data-im="' + esc(r.id) + '" aria-pressed="false"><span class="ik-sock v0">' + itemIconHtml(ctx.glyphs, imbueItemOf(r.id))
   + (r.own > 1 ? '<span class="ik-q">' + esc(whole(r.own)) + '</span>' : '') + '</span><span class="ah-imw"><b>' + esc(nameOfIt(r.id)) + '</b><i>' + esc(r.effect) + '</i><u>'
-  + [bySlot ? '' : slotLabel(r.slot), r.own ? t('allheroes.imbue_owned', { n: whole(r.own) }) : r.saved ? '' : t('allheroes.imbue_not_owned'), r.saved ? t('bag.imbue_saved', { left: hoursWords(r.saved) }) : '', r.asks].filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</u></span></button>';
+  + [bySlot ? '' : slotLabel(r.slot), r.own ? t('allheroes.imbue_owned', { n: whole(r.own) }) : '', r.saved ? t('bag.imbue_saved', { left: hoursWords(r.saved) }) : '', r.asks].filter(Boolean).map((x) => '<span>' + esc(x) + '</span>').join('') + '</u></span></button>';
 
 export function patchImbues(el, ctx, sc) {
-  const { all, list } = listOf(ctx, sc), n = (slot) => all.filter((r) => r.slot === slot).length;
+  const { all, list, more } = listOf(ctx, sc), n = (slot) => all.filter((r) => r.slot === slot).length;
   markup(el.querySelector('.ah-imslots'), IK.tabs(IK.tab(t('allheroes.all_slots'), { on: sc.imSlot === 'all', n: whole(all.length), act: 'ah-im-slot', attrs: { 'data-slot': 'all' } })
     + SLOTS.map((k) => IK.tab(slotLabel(k), { on: sc.imSlot === k, n: whole(n(k)), act: 'ah-im-slot', attrs: { 'data-slot': k } })).join('')));
   const own = el.querySelector('[data-hs-act="ah-im-owned"]');
   attr(own, 'aria-pressed', String(sc.imOwned));
   cls(own, 'is-sel', sc.imOwned);
-  text(el.querySelector('.ah-imn'), list.length === all.length ? t('allheroes.imbue_count', { count: all.length, owned: whole(all.filter((r) => r.own || r.saved).length) }) : t('allheroes.imbue_found', { count: whole(list.length) }));
+  text(el.querySelector('.ah-imn'), more && sc.imSlot === 'all' ? '' : list.length === all.length ? t('allheroes.imbue_count', { count: all.length, owned: whole(all.filter((r) => r.own || r.saved).length) }) : t('allheroes.imbue_found', { count: whole(list.length) }));
   const groups = sc.imSort === 'name' ? [['', list]] : sc.imSort === 'effect' ? [...new Set(KINDS.map((k) => effectGroup(Object.keys(IMBUE_RULES).find((id) => IMBUE_RULES[id].kind === k))))].map((g) => [g, list.filter((r) => effectGroup(r.id) === g)])
     : SLOTS.map((k) => [slotLabel(k), list.filter((r) => r.slot === k)]);
-  markup(el.querySelector('.ah-iml'), list.length ? groups.filter(([, l]) => l.length).map(([g, l]) => (g ? IK.sec(g) : '') + '<div class="ah-img">' + l.map((r) => cardHtml(ctx, r, sc.imSort === 'slot')).join('') + '</div>').join('')
+  markup(el.querySelector('.ah-iml'), list.length ? groups.filter(([, l]) => l.length).map(([g, l]) => (g ? IK.sec(g) : '') + '<div class="ah-img">' + l.map((r) => cardHtml(ctx, r, sc.imSort === 'slot')).join('') + '</div>').join('') + (more ? IK.btn(t('bar.show_all', { n: whole(all.length) }), { act: 'ah-im-all', link: true }) : '')
     : '<p class="ah-none">' + esc(t('allheroes.no_match')) + '</p>');
   for (const b of el.querySelectorAll('.ah-im')) { const is = b.getAttribute('data-im') === sc.imPick; cls(b, 'is-on', is); attr(b, 'aria-pressed', String(is)); }
 }
@@ -94,11 +101,11 @@ export function imbueOff(ctx, cs, id) {
   if (lv && imbuePct(id, band, lv.level) === null) return imbueEffect(id, band, lv.level);
   if (!own.total && !own.hours) return t('allheroes.imbue_not_owned');
   if (!(equipmentOf(cs) || {})[slot]) return t('allheroes.imbue_equip');
-  if (isOut(cs)) return t('details.why_town');
+  if (outHunting(cs)) return t('details.why_town');
   if (!s || s.wearable[id] !== true || fee === undefined) return t('allheroes.imbue_not_owned');
   if (purseShort(cs, fee)) return needGoldWords(fee);
-  const mine = own.stored || own.hours || own.bags.some((x) => x.cs === cs), from = own.bags.find((x) => !isOut(x.cs));
-  if (!mine && !from) return busyWords(own.bags[0].cs, t('details.why_hunting', { hero: heroName(own.bags[0].cs) }), 'details.why_hero_training', { hero: heroName(own.bags[0].cs) });
+  const mine = own.stored || own.hours || own.bags.some((x) => x.cs === cs), from = own.bags.find((x) => !outHunting(x.cs));
+  if (!mine && !from) return t('details.why_hunting', { hero: heroName(own.bags[0].cs) });
   return mine || hasRoom(cs, imbueItemOf(id)) ? '' : t('allheroes.why_full');
 }
 /** Its button. One that takes another's place asks nothing: the hours left on the old one are kept (2755-imbue-nine.sql); the same one again adds its hours. */
@@ -113,7 +120,7 @@ export function imbueNow(ctx, sc, cs, id, repaint) {
   const s = imbueSectionOf(cs), slot = imbueSlotOf(id);
   if (sc.pending || imbueOff(ctx, cs, id)) return;
   sc.ask = null; sc.undo = null;
-  const own = ownedOf(ctx, id), item = imbueItemOf(id), from = own.stored || own.hours || own.bags.some((x) => x.cs === cs) ? null : own.bags.find((x) => !isOut(x.cs)).cs, fee = s.fees[id];
+  const own = ownedOf(ctx, id), item = imbueItemOf(id), from = own.stored || own.hours || own.bags.some((x) => x.cs === cs) ? null : own.bags.find((x) => !outHunting(x.cs)).cs, fee = s.fees[id];
   runIntent(sc, repaint, async () => {
     const a = from ? await giveItem(ctx.account, from, item, 1, cs) : { ok: true };
     return a.ok ? applyImbue(ctx.account, cs, id, slot, fee) : a;

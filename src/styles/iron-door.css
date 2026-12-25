@@ -156,6 +156,13 @@
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) i { filter: brightness(1.5); }
 :root[data-ui="iron"] .id-weapon[aria-checked="true"] { color: var(--k-btn-sel); font-weight: 700; }
 :root[data-ui="iron"] .id-weapon[aria-checked="true"] i { border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); box-shadow: 0 0 0 1px var(--k-new); }
+/* nine weapons are two named rows on a tall window; a short one stands them in one row, and the picked one is named below */
+:root[data-ui="iron"] .id-tall > .id-create > .id-fill { container: id-fill / size; }
+@container id-fill (max-height: 660px) {
+  :root[data-ui="iron"] .id-weapons { grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: 1px; }
+  :root[data-ui="iron"] .id-weapons i { border-width: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .id-weapon > span { display: none; }
+}
 :root[data-ui="iron"] .id-way > .id-head { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: 0 0 1px; min-height: 24px; }
 :root[data-ui="iron"] .id-way > .id-head > small { font: 500 var(--t-small)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-gold); }
 :root[data-ui="iron"] .id-way > .id-head > .id-best { margin-left: auto; }

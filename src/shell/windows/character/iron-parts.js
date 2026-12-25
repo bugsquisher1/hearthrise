@@ -21,6 +21,9 @@ export const time = hoursTime;
 export const percent = (n) => dec(Math.round(n * 10) / 10) + '%';
 export const bonus = (f) => (f > 0 ? '+' : '') + percent(f * 100);
 
+/** What a part adds to a total: "+78", and a plain "0" for nothing. */
+export const added = (words) => (/[1-9]/.test(words) ? '+' : '') + words;
+
 /** A socket's rarity class for what is in it: the Rare `piece`'s own standing, else the item's (' r-rare'); '' for common. */
 export const gem = (piece, item) => (piece ? ' r-' + (piece.rarity === 'signature' ? 'unique' : piece.rarity === 'hearthforged' ? 'legendary' : piece.rarity === 'very_rare' ? 'epic' : 'rare') : gemOf(item));
 

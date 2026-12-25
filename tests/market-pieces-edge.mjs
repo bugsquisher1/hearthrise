@@ -34,6 +34,7 @@ import { plantEdgeDir } from './_fuel-runs.mjs';
 import { UID, fixture, jsBand, cutOf } from './market-pieces-db.mjs';
 
 const MIG = 'supabase/migrations/1271-market-pieces.sql';
+const RARITY_MIG = 'supabase/migrations/2672-hearth-molds.sql';   // the listing's rarity CHECK as it stands
 const idem = () => crypto.randomUUID();
 const short = (v) => JSON.stringify(v).slice(0, 220);
 
@@ -78,7 +79,8 @@ async function edgeCase(patches) {
   if (reg('market_pieces') !== JSON.stringify({ bucket: 'market_read', needsKey: false, collectsFirst: false })) bad(`PE-0 the market_pieces row is ${reg('market_pieces')}`);
   for (const k of ['piece', 'ask', 'max', 'slot', 'rarity']) if (!req.MARKET_KEYS.includes(k)) bad(`PE-0 MARKET_KEYS has no ${k}`);
   const sql = (await readFile(join(ROOT, MIG), 'utf8')).replace(/\r\n/g, '\n');
-  if (!sql.includes(`rarity      text not null check (rarity in (${req.PIECE_RARITIES.map((r) => `'${r}'`).join(', ')}))`)) bad('PE-0 PIECE_RARITIES is not market_piece_listings.rarity\'s CHECK');
+  const rarities = await readFile(join(ROOT, RARITY_MIG), 'utf8');
+  if (!rarities.includes(`add constraint market_piece_listings_rarity_check check (rarity in (${req.PIECE_RARITIES.map((r) => `'${r}'`).join(', ')}));`)) bad('PE-0 PIECE_RARITIES is not market_piece_listings.rarity\'s CHECK');
   if (!sql.includes('ask         bigint not null check (ask > 0 and ask <= 1000000000)') || req.MAX_MARKET_PRICE !== 1e9) bad('PE-0 MAX_MARKET_PRICE is not market_piece_listings.ask\'s CHECK');
   if (!sql.includes("piece_slot  text not null check (piece_slot ~ '" + req.PIECE_SLOT_RE.source + "')")) bad('PE-0 PIECE_SLOT_RE is not market_piece_listings.piece_slot\'s CHECK');
   const P = (verb, market) => req.parseIntent({ verb, intentId: idem(), market }).market;

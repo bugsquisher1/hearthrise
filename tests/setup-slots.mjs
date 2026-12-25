@@ -46,7 +46,7 @@
 //              the setup in use puts its gear back on; another setup's Use leaves the upgrades with the one it replaces, never a set of
 //              another weapon type; no unit is made or lost on the way
 //   SS-KEEPS-DOORS  every way into a hunt starts in what the hero wears, and hands the engine that weapon: Enter, Hunt Again, the company's
-//              Start, a party a friend starts, and the training that follows a job. An upgrade goes to the setup in use, a bow never to Tank
+//              Start, a party a friend starts, and the training that follows a job. An upgrade goes to the setup in use (training: at the next hunt), a bow never to Tank
 //   SS-KEEPS-DEATH-CLOSED / SS-KEEPS-DEATH-VIEWED  boots put on mid-hunt, then the hero dies: the boots stay on and are Tank's; a helm still on
 //              its way at the death comes home to the bag and is nobody's; no unit is made or lost
 //   SS-KEEPS-RINGS  a loadout's rings fit either hand (1813-setup-ring-hands.sql): two loadouts of one pair, saved with the hands turned, are no
@@ -788,6 +788,8 @@ const ARMS = {
       for (const [what, delta, worn, tank, type] of [['the boots on', { boots: BOOTS }, GUARD_GEAR, GUARD_GEAR, 'shield'], ['a bow on', { weapon: BOW, shield: null }, BOW_GEAR, TANK_GEAR, 'ranged']]) {
         await db.exec('savepoint door');
         const tag = door + ' with ' + what + ': ';
+        /* training is not a hunt (2730): like an equip in town it writes no setup, and the next hunt takes the boots in */
+        const trains = door === 'the training after a job', want = trains ? TANK_GEAR : tank;
         await clearRate(db, uid); await clearRate(db, friend);
         const e = await equip(db, uid, delta);
         if (!e || e.ok !== true) throw harnessError(tag + 'the equip answered ' + JSON.stringify(e));
@@ -798,7 +800,7 @@ const ARMS = {
         if (!r || r.ok !== true || !s.session) out.push(tag + 'no hunt opened: ' + JSON.stringify(r).slice(0, 300));
         else {
           if (!sameJson(s.worn, worn)) out.push(tag + 'the hunt opened wearing ' + JSON.stringify(s.worn));
-          if (!sameJson(s.gear, { Tank: tank })) out.push(tag + 'Tank reads ' + JSON.stringify(s.gear.Tank) + ', wanted ' + JSON.stringify(tank));
+          if (!sameJson(s.gear, { Tank: want })) out.push(tag + 'Tank reads ' + JSON.stringify(s.gear.Tank) + ', wanted ' + JSON.stringify(want));
           /* supplies are packed and cooked on the way: every other item is counted */
           const now = await unitsOf(db, uid);
           for (const k of SUPPLIES) { delete now[k]; delete units[k]; }
@@ -808,6 +810,13 @@ const ARMS = {
           if (!me || !sameJson(me.state.equipment, worn)) out.push(tag + 'the engine is handed ' + JSON.stringify(me && me && me.state.equipment));
           const type0 = await one(db, 'select public.hr_hunt_weapon_of($1::uuid, 0)', [uid]);
           if (type0 !== type) out.push(tag + 'the hero fights as ' + type0 + ', wanted ' + type);
+          if (trains) {
+            await closeHunt(db, uid, await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [uid]));
+            await clearRate(db, uid);
+            const next = await ways.Enter();
+            const after = (await swapState(db, uid)).gear;
+            if (!next || next.ok !== true || !sameJson(after, { Tank: tank })) out.push(tag + 'the hunt after it left Tank at ' + JSON.stringify(after.Tank) + ', wanted ' + JSON.stringify(tank) + ': ' + JSON.stringify(next).slice(0, 200));
+          }
         }
         await db.exec('rollback to savepoint door');
       }

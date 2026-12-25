@@ -352,7 +352,7 @@ async function pure(base) {
   const K = await imp('src/shell/windows/shop-iron/kinds.js'), kinds = ['iron_warhammer', 'banded_platebody', 'bronze_rimmed_shield', 'copper_ring'].map((id) => K.typeWords(id) + ' ' + K.levelOfItem(id));
   if (kinds.join() !== 'Two-Handed Hammer 20,Heavy Body Armor 30,Shield 1,Ring 1' || K.levelOfItem('bronze_arrow') !== null) fails.push('SH-10 the counter names pieces ' + JSON.stringify(kinds));
   const { statsHtml } = await imp('src/shell/windows/shop-iron/counter.js');
-  if (!/title="[^"]*only in Halls/.test(statsHtml('banded_sword'))) fails.push('SH-10 the counter\'s Strength does not say where it counts (G9): ' + statsHtml('banded_sword'));
+  if (!/title="[^"]*only against summoned bosses/.test(statsHtml('banded_sword'))) fails.push('SH-10 the counter\'s Strength does not say where it counts (G9): ' + statsHtml('banded_sword'));
   const robe = fitOf(dressed(SETS[0]), 'banded_robe_body');
   if (robe.verdict !== 'down' || !robe.diffs.some((d) => /^Max Health \u2212\d/.test(d.text))) fails.push('SH-10 a robe over plate reads ' + JSON.stringify([robe.verdict, robe.diffs]));
 

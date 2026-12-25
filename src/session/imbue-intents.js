@@ -20,7 +20,8 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { imbueSlotOf } from '../core/imbue.js';
-import { IMBUE_SLOTS, EXTEND_PIECES } from '../data/imbue-rules.js';
+import { IMBUE_SLOTS } from '../data/imbue-rules.js';
+import { EXTEND_PIECES } from '../data/imbue-extend.js';
 
 const VERB = 'imbue_apply', EXTEND = 'imbue_extend';
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);

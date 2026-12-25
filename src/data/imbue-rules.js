@@ -53,10 +53,6 @@ export const IMBUE = Object.freeze({
   extendPieces: 2,
   extendHours: 10,
 });
-/* the bosses' own pieces, any of which adds hours (hr_imbue_extend) */
-export const EXTEND_PIECES = Object.freeze(['knotted_tails', 'grayjaw_whisker', 'orchard_boar_tusk', 'rooks_moss_charm', 'sluice_crust', 'yew_plume', 'brills_tally',
-  'coppercaps_tallow', 'furnace_hinge', 'coldwell_key', 'hasks_coin', 'marls_thorn_crown', 'brannocks_tallow', 'kiln_door_hinge', 'sallows_cotton', 'smolder_coal',
-  'nibbs_ore', 'crales_noose']);
 export const ESSENCE = 'magic_essence';
 
 /* the equip slot each kind sits in: one of each a hero, a new one takes the old one's place and its unused hours come back */

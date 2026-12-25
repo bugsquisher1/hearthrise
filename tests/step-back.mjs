@@ -31,6 +31,8 @@ comment on table public.hr_sb_map is 'the old map';
 insert into public.hr_sb_map values ('a', 1), ('b', 2);
 create table public.hr_sb_row (id text primary key, was int, kind text not null default 'x' check (kind in ('x', 'y')));
 insert into public.hr_sb_row values ('one', 7, 'x'), ('two', 8, 'y');
+alter table public.hr_sb_row add column must text not null default 'm';
+drop table public.company_imbue_hours;
 create index sb_was on public.hr_sb_row (was);
 create function public.hr_sb_read(p text) returns int language sql stable set search_path = public, pg_catalog as $f$ select n from public.hr_sb_map where id = p $f$;
 revoke all on function public.hr_sb_read(text) from public, anon;
@@ -42,6 +44,10 @@ insert into public.hr_trade_recipes select (jsonb_populate_record(r, '{"recipe":
 insert into auth.users (id) values ('${U}') on conflict do nothing;
 insert into public.player_state (user_id, slot) values ('${U}', 0) on conflict do nothing;
 insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'iron_arrows', 40), ('${U}', 0, 'planted_arrows', 3);`;
+/* an imbuement the old game has no rule for, and the saved hours, a table it does not have */
+const IMBUES = `insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"imbue_planted","name":"Planted Edge"}')).* from public.hr_items i where i.item_id = 'imbue_might_1';
+insert into public.hr_imbue_rules select (jsonb_populate_record(r, '{"imbue_id":"planted_edge","key":"planted","item_id":"imbue_planted"}')).* from public.hr_imbue_rules r where r.imbue_id = 'might_1';
+create table public.company_imbue_hours (user_id uuid not null, imbue_id text not null, ms_left bigint not null, updated_at timestamptz not null default now(), primary key (user_id, imbue_id));`;
 export const RELEASE = `
 drop trigger sb_old on public.hr_sb_row;
 drop function public.hr_sb_gone();
@@ -55,7 +61,9 @@ drop index public.sb_was;
 alter table public.hr_sb_row drop constraint hr_sb_row_kind_check;
 alter table public.hr_sb_row drop column was, add column takes text;
 update public.hr_sb_row set kind = 'z', takes = 'q';
-insert into public.hr_sb_row (id, kind) values ('three', 'z');
+alter table public.hr_sb_row alter column must drop not null;
+insert into public.hr_sb_row (id, kind, must) values ('three', 'z', null);
+${IMBUES}
 insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_bolts","name":"Planted Bolts"}')).* from public.hr_items i where i.item_id = 'planted_arrows';
 insert into public.hr_trade_recipes select (jsonb_populate_record(r, '{"recipe":"bolt_b9","kind":"bolt","face":"planted_bolts","name":"Fletch Planted Bolts"}')).* from public.hr_trade_recipes r where r.recipe = 'arrow_b9';
 insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_scythe","name":"Planted Scythe"}')).* from public.hr_items i where i.item_id = 'iron_sword';
@@ -83,7 +91,9 @@ insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, ra
 insert into public.account_wallet (user_id, gold) values ('${U}', 50) on conflict do nothing;
 insert into public.cache_offers (user_id, slot, id, item_id, offers) values ('${U}', 0, gen_random_uuid(), 'cache_mosslight_glade', '[{"kind":"gear","item":"planted_scythe","qty":1},{"kind":"coin","qty":5}]');
 insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
-  select '${U}', 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 40, 1, 0, r.inputs, '{}', 7, now() - interval '9 hours', now() - interval '1 hour' from public.hr_trade_recipes r where r.recipe = 'bolt_b9';`;
+  select '${U}', 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 40, 1, 0, r.inputs, '{}', 7, now() - interval '9 hours', now() - interval '1 hour' from public.hr_trade_recipes r where r.recipe = 'bolt_b9';
+insert into public.hero_worn_imbue (user_id, slot, equip_slot, imbue_id, band, quality, ms_left) values ('${U}', 0, 'weapon', 'planted_edge', 25, 'plain', 3600000), ('${U}', 0, 'body', 'iron_ward_1', 25, 'plain', 3600000);
+insert into public.company_imbue_hours (user_id, imbue_id, ms_left) values ('${U}', 'planted_edge', 7200000), ('${U}', 'might_1', 1800000);`;
 
 const SHAPE = `select string_agg(x, E'\\n' order by x) as shape from (
   select 'col ' || table_name || '.' || column_name || ' ' || data_type || ' ' || is_nullable || ' ' || coalesce(column_default, '') as x from information_schema.columns where table_schema = 'public'
@@ -137,6 +147,9 @@ export async function rehearse(db, k = {}) {
       || coalesce((select sum(qty) from public.account_bank where user_id = '${U}' and item_id = 'planted_scythe'), 0) || ' ' || (select count(*) from public.trait_pieces where user_id = '${U}' and base = 'planted_scythe') as h`)).h;
     const found = async () => JSON.stringify(await one(`select (select value from public.player_progress where user_id = '${U}' and key = 'life:rares') as life, (select n from public.rare_rounds where user_id = '${U}') as round`));
     const without = await has(), finds = await found();
+    /* an imbuement's hours go by its name: the unknown one leaves the hero, the known one stays on, and no hour is lost */
+    const worn = async () => (await one(`select string_agg(imbue_id || ' ' || ms_left, ', ' order by imbue_id) as w from public.hero_worn_imbue where user_id = '${U}'`)).w;
+    if (await worn() !== 'iron_ward_1 3600000') bad.push(`the hero wears ${await worn()} in the old game`);
     const cache = await one(`select (select count(*) from public.cache_offers where user_id = '${U}')::int as open, (select qty from public.account_bank where user_id = '${U}' and item_id = 'cache_mosslight_glade')::int as kept,
       (select gold from public.player_ledger where user_id = '${U}' and intent = 'step_back' and item_id = 'cache_mosslight_glade')::int as paid, (select fee from public.hr_cache_grounds where item_id = 'cache_mosslight_glade')::int as fee`);
     if (cache.open !== 0 || cache.kept !== 1 || cache.paid !== cache.fee || !cache.fee) bad.push(`an opened cache with a new item in it: ${JSON.stringify(cache)}`);
@@ -145,12 +158,14 @@ export async function rehearse(db, k = {}) {
     if (without !== 'practice_club 0 0 0') bad.push(`a new item the old game has no row for: ${without}`);
     const early = await db.exec('savepoint g').then(() => db.exec(giveBackSql())).then(() => 'ran', () => 'refused');
     if (early !== 'refused') bad.push('items were given back into a game that has no row for them');
-    await db.exec(`rollback to savepoint g; insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_scythe","name":"Planted Scythe"}')).* from public.hr_items i where i.item_id = 'iron_sword'`);
+    await db.exec(`rollback to savepoint g; insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_scythe","name":"Planted Scythe"}')).* from public.hr_items i where i.item_id = 'iron_sword'; ${IMBUES}`);
     for (const turn of ['first', 'second']) {
       await db.exec(giveBackSql());
       await db.exec('drop table pg_temp.sb_back');
       const back = await has();
       if (back !== 'practice_club 0 8 2') bad.push(`the ${turn} give back: ${back}, not the eight and the two Rares in Storage`);
+      const hours = (await one(`select string_agg(imbue_id || ' ' || ms_left, ', ' order by imbue_id) as h from public.company_imbue_hours where user_id = '${U}'`)).h;
+      if (hours !== 'might_1 1800000, planted_edge 10800000' || await worn() !== 'iron_ward_1 3600000') bad.push(`the ${turn} give back of an imbuement's hours: saved ${hours}, worn ${await worn()}`);
     }
     if (await found() !== finds || !/"round":1/.test(finds)) bad.push(`a Rare given back counts as found again: ${finds}, then ${await found()}`);
     const again = await db.exec(`savepoint s`).then(() => db.exec(backSql(k))).then(() => 'ran', () => 'refused');

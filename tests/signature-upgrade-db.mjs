@@ -12,7 +12,7 @@
 //   SU-3 THE PRESS: the piece keeps its id, Signature and name and takes the weapon's item and item Level; the weapon goes (the bag's first, then
 //        Storage's), the gold goes once, one ledger row says both; the same key again moves nothing; the same weapon again is no better.
 //   SU-4 REFUSED, AND NOTHING MOVES: a Rare, a worn, stored or listed Signature, another account's, a price that is not the server's, too little gold, a
-//        weapon nobody holds, one the hero has locked (in the bag or in Storage), another kind, a Tower weapon, another Signature's own item, a hero out hunting, the switch off.
+//        weapon nobody holds, one the hero has locked (in the bag or in Storage), a locked Signature (2950), another kind, a Tower weapon, another Signature's own item, a hero out hunting, the switch off.
 //   SU-5 THE UPGRADED ONE STILL PLAYS: worn, it is the hero's Signature, on the stats of its new weapon.
 //   SU-7 THE STORE'S PRICE (2836-signature-own-price.sql): for every Signature, the price shown and paid is the core's (piece-value.js pieceStoreBid),
 //        and none pays more an hour of hunting than the rarity's hours do.
@@ -147,6 +147,11 @@ async function guard({ sql, core = upgradeTo } = {}) {
   await set("stored = false, escrow = 'market'");
   await refused('a listed Signature', 'piece_escrowed', q, UP);
   await set('escrow = null');
+  /* 2950-rare-lock.sql's mark on the piece; this chain may end before that file */
+  await db.query('alter table public.trait_pieces add column if not exists locked boolean not null default false');
+  await set('locked = true');
+  await refused('a locked Signature', 'item_locked', q, UP);
+  await set('locked = false');
   await refused('another account\'s Signature', 'unknown_piece', q, UP, {}, b);
   await refused('a price of the player\'s own', 'quote_changed', q, UP, { fee: 1 });
   await refused('a weapon nobody holds', 'no_base', q, 'mithril_warhammer');
@@ -240,6 +245,7 @@ const MUTANTS = [
   ['SU-4', 'a locked weapon goes in', { sql: { fn: VERB, find: 'if public.hr_item_locked(v_uid, p_slot, p_base) then', repl: 'if false then' } }],
   ['SU-7', 'the Klub sells at a Signature\'s 45 hours', { sql: { fn: 'public.hr_signature_hours_pm(text)', find: 'then 10000::bigint', repl: 'then 45000::bigint' } }],
   ['SU-8', 'the Market holds the Klub to a Signature\'s 45 hours', { sql: { fn: 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)', find: 'v_floor := public.hr_piece_bid(v_p);', repl: 'v_floor := v_floor;' } }],
+  ['SU-4', 'a locked Signature changes', { sql: { fn: REFUSAL, find: "if (to_jsonb(p_piece)->>'locked')::boolean then", repl: 'if false then' } }],
   ['SU-4', 'the player names the price', { sql: { fn: VERB, find: 'if v_fee is distinct from p_fee then', repl: 'v_fee := p_fee; if false then' } }],
   ['SU-4', 'a hunting hero upgrades', { sql: { fn: VERB, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;' } }],
 ];

@@ -33,8 +33,8 @@ import { cardHtml, factHtml, handTo, levelWords } from './carry-bits.js';
 
 export function upgradeRows(cs, p) {
   const bag = new Set((bagOf(cs) || []).map((r) => r.id)), ids = [...bag, ...(bankOf(cs) || []).map((r) => r.id)];
-  const rules = rulesOf(cs), shut = (id) => !!rules && rules.locked.has(id);   // the server refuses a locked weapon: it stands in the list, its press off
-  return upgradesAmong(p, ids).map((x) => ({ ...x, bag: bag.has(x.base), state: shut(x.base) ? 'locked' : purseShort(cs, x.fee) ? 'gold' : '' }))
+  const rules = rulesOf(cs), shut = (id) => !!rules && rules.locked.has(id);   // the server refuses a locked weapon, and a locked Signature ('sig'): the row stands, its press off
+  return upgradesAmong(p, ids).map((x) => ({ ...x, bag: bag.has(x.base), state: p.locked ? 'sig' : shut(x.base) ? 'locked' : purseShort(cs, x.fee) ? 'gold' : '' }))
     .sort((a, b) => Number(!!a.state) - Number(!!b.state) || b.il - a.il);
 }
 
@@ -51,12 +51,12 @@ export function upgradeStats(p, base) {
 }
 
 /** What stands in a weapon's way, as its row says it. */
-export const upgradeStateWords = (x) => (x.state === 'locked' ? t('details.why_locked') : x.state ? t('carry.row_gold') : '');
+export const upgradeStateWords = (x) => (x.state === 'locked' ? t('details.why_locked') : x.state === 'gold' ? t('carry.row_gold') : '');
 
 /** What the press did, with the item Level the item windows show. Pure. */
 export const upgradedWords = (p, row) => t('carry.sig_done', { name: pieceName(p), level: whole(pieceLevel(after(p, row.base, row.il))) });
 
-export const upgradeOffWhy = (cs, row) => (row.state === 'locked' ? t('bag.locked_first') : purseShort(cs, row.fee) ? t('carry.short_gold', { gold: gold(row.fee - (goldOf(cs) || 0)) }) : '');
+export const upgradeOffWhy = (cs, row) => (row.state === 'locked' || row.state === 'sig' ? t('bag.locked_first') : purseShort(cs, row.fee) ? t('carry.short_gold', { gold: gold(row.fee - (goldOf(cs) || 0)) }) : '');
 
 const askKey = (p, base) => 'upgrade:' + p.id + ':' + base;
 const rowText = (r) => (r.was ? esc(r.was) + ' <i aria-hidden="true">→</i> ' : '') + '<b' + (r.tone ? ' class="is-' + r.tone + '"' : '') + '>' + esc(r.now) + '</b>';

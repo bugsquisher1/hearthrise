@@ -73,7 +73,7 @@ import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
-import { rowFor } from './talent-rows.js';
+import { rowFor, shapeNow } from './talent-rows.js';
 
 /* ruleHold: ms each stop rule has held, by its stable rule id (null = none held).
    ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once; '#' + a rule id: its last `rule_passed`.
@@ -639,7 +639,7 @@ const EVAL = Object.freeze({
   enemies_in_aoe: (cx) => {
     const own = cx.slot && cx.slot.action.type === 'ability' ? ABILITIES[cx.slot.action.id] : null;
     if (own && own.spreads) { const s = spreadAim(cx.inst, cx.u, cx.h && cx.h.range, own, cx.slot); if (s) cx.aim = s.aim; return s ? s.count : 0; }
-    const base = shapedRow(cx.slot), sh = base && rowFor(cx.u, base.id);   // (as this hero casts it: thrown axes reach farther, talent-rows.js)
+    const base = shapedRow(cx.slot), sh = base && shapeNow(cx.u, rowFor(cx.u, base.id), cx.atMs);   // (as this hero casts it: thrown axes reach farther, talent-rows.js)
     if (sh) {
       const s = shapedAim(cx.inst, cx.u, cx.h && cx.h.range, sh, cx.slot);
       if (s) cx.aim = s.aim;

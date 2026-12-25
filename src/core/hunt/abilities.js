@@ -62,7 +62,7 @@ import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAff
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
 import { answers, counterLands, counterLifts } from './foe-attacks.js';
-import { rowsFor } from './talent-rows.js';
+import { rowsFor, shapeNow } from './talent-rows.js';
 import { reachOf, allyOrder, allyTargets, partyOf, onlyOne, tuneAfflict } from './cast-targets.js';
 import { levelOf } from '../xp.js';
 import { ammoPerShot } from '../ammo.js';
@@ -411,7 +411,8 @@ const mends = (row) => !!row && MEND_TARGETS.includes(row.target);
 /* ONE SLOT'S PICK for `hero` (firstUsable's test of a slot, and castNow's): `row` as the hero casts it, its gates, its target, its
    supplies, its version and mana. Answers { row, target, lines, version, mana, pm }, a wait ({ why }) or null (not tested). `react`, a
    reaction's cast (castNow): its lane is never waited on, and a FREE one ({ free: true }, Lifeline) costs no mana. */
-function tryCast(inst, hero, h, row, slot, cx, sc, react) {
+function tryCast(inst, hero, h, own, slot, cx, sc, react) {
+    const row = shapeNow(hero, own, sc.atMs);   // (a throw, run or burst is up, or it is the ordinary one: talent-rows.js)
     const gate = gateOf(hero, h, row, sc.atMs, inst);
     /* (a Counter is always ready for the attack it stops: foe-attacks.js answers) */
     const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : gate === 'cooldown' && answers(inst, hero, row, cx);

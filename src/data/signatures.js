@@ -418,8 +418,8 @@ export const SIGNATURES = Object.freeze({
      The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */
   bellowsmouth_wand: sig({ id: 'bellowsmouth_wand', n: 59, name: 'Bellowsmouth Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
     home: { kind: 'monster', id: 'the_old_furnace' }, best: { seat: 'mage', ground: 'greenfire_smelter' },
-    tip: 'Fireball or Hailfall: lifts enemies within 4 tiles, pulls them into the blast and Stuns them until it lands (once every 15s). Bosses, Brutes and Warders are not lifted',
-    gathers: { of: 'fireball', r: 4, holdMs: 200, clockMs: 15000 }, reacts: [] }),
+    tip: 'Fireball or Hailfall: lifts enemies within 4 tiles, pulls them into the blast and Stuns them until the spell lands (once every 30s). Bosses, Brutes and Warders are not lifted',
+    gathers: { of: 'fireball', r: 4, holdMs: 200, clockMs: 30000 }, reacts: [] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`

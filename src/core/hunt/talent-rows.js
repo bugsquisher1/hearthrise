@@ -36,8 +36,8 @@ const CACHE = new WeakMap();
 
 /** Ability row `row` with modifier `mod` applied, frozen; the row itself for no modifier. `cdPm`: its cooldown, permille more or less; `statusMs`, `turnsMs`: how
     much longer its status and its hold run; `guardPm`, `coverPm`: its own status's strength, and the strength an ally gets it at; `spreadPm`: how strong an
-    Affliction it copies lands; `leap`: how far it leaps and what its landing strikes; `loop`: thrown, struck twice on its own
-    cooldown, in a ring round the hero when it names how wide (`r`), or round its target (`near`); `wave`: what a heal sends out besides (road-rows.js). */
+    Affliction it copies lands; `leap`: how far it leaps and what its landing strikes; `loop`: thrown, struck twice, on its own
+    cooldown or on a clock beside it (`clockMs`: shapeNow); `wave`: what a heal sends out besides (road-rows.js). */
 export function moddedRow(row, mod) {
   if (!row || !mod) return row;
   let byRow = CACHE.get(mod);
@@ -52,11 +52,22 @@ export function moddedRow(row, mod) {
   if (mod.coverPm) o.coverPm = mod.coverPm;
   if (mod.spreadPm) o.spreadPm = mod.spreadPm;
   if (mod.leap) o.leap = mod.leap;
-  if (mod.loop) Object.assign(o, { loop: mod.loop }, mod.loop.cdMs ? { cdMs: mod.loop.cdMs } : {}, mod.loop.r ? { target: 'ring', r: mod.loop.r } : mod.loop.near ? { target: 'area', side: 2 * mod.loop.near + 1 - ABILITY_RULES.areaSide } : {});
+  if (mod.loop) Object.assign(o, { loop: mod.loop }, mod.loop.cdMs ? { cdMs: mod.loop.cdMs } : {});
   if (mod.wave) o.wave = mod.wave;
   const out = Object.freeze(o);
   byRow.set(row, out);
   return out;
+}
+
+const WIDE = new WeakMap();
+/** ROW `row` AS HERO UNIT `u` WOULD CAST IT AT `atMs`: a throw or a run (`loop.r`, roads.js LOOP, DASH) is a ring round the hero and a burst (`loop.near`, FLING) a
+    square on its target while its own clock is up; the ordinary row until then. The bar's counts and the cast both ask here, so they never disagree. */
+export function shapeNow(u, row, atMs) {
+  const loop = row ? row.loop : null;
+  if (!loop || !(loop.r || loop.near) || (u.cds && u.cds['~r:' + loop.how] > atMs)) return row;
+  let wide = WIDE.get(row);
+  if (!wide) WIDE.set(row, (wide = Object.freeze({ ...row, ...(loop.near ? { target: 'area', side: 2 * loop.near + 1 - ABILITY_RULES.areaSide } : { target: 'ring', r: loop.r }) })));
+  return wide;
 }
 
 /** THE MOVE `id` AS HERO UNIT `u` CASTS IT (the header). */

@@ -99,18 +99,19 @@ export const EFFECTS = Object.freeze({
 export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520 });
 
 /* THE THROW (Tyler, 2026-12-25; the Axes' Let Fly): the ability whose axes leave the hand (Windrow in its place too), how far they reach round the hero,
-   its cooldown, and how long they are gone on screen */
-export const LOOP = Object.freeze({ of: 'harrow', r: 3, cdMs: 12000, ms: 1300 });
+   how often, and how long they are gone on screen. `clockMs`, here and below, is the move's own clock: the ability keeps its cooldown and its shape, and
+   is the ordinary one between, so the pick never costs a blow at a lone enemy or a boss */
+export const LOOP = Object.freeze({ of: 'harrow', r: 3, clockMs: 20000, ms: 1300 });
 /* THE JAVELINS TORN BACK (Tear Loose): the ability whose javelins stay in what they hit, then fly home; its cooldown, and its time on screen */
 export const RIP = Object.freeze({ of: 'spear_volley', cdMs: 12000, ms: 1400 });
 /* THE LAUNCH (Bowled Over): the bolt bursts on its target and throws everything within `near` tiles of it off its feet, and the landing hits again; `ms` the
-   time in the air. (2026-12-25: thrown down the bolt's own line it took one or two, and nobody could see it) */
-export const FLING = Object.freeze({ of: 'skewer', near: 2, cdMs: 20000, ms: 800 });
+   time in the air. (2026-12-25: thrown down the bolt's own line it took one or two, and nobody could see it.) */
+export const FLING = Object.freeze({ of: 'skewer', near: 2, clockMs: 20000, ms: 800 });
 /* THE FUSES (Short Fuse): the arrows stand in what they struck, then go off one after another */
 export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 });
 /* THE RUN (Through the Ranks): the swordsman runs past each foe in reach and back to its own spot; slow enough to follow (Tyler: "way to fast would give me
    a headache") */
-export const DASH = Object.freeze({ of: 'cross_cut', r: 3, cdMs: 8000, ms: 1500 });
+export const DASH = Object.freeze({ of: 'cross_cut', r: 3, clockMs: 12000, ms: 1500 });
 /* THE PAGES (Loose Binding): a foe that falls under the hero's curses gives them to the nearest other foe within `r` tiles, at most every `clockMs` */
 export const PAGES = Object.freeze({ r: 5, clockMs: 6000 });
 /* the ones that strike twice, by the effect that turns each on (road-rows.js writes the ability's row, big-moves.js plays it) */

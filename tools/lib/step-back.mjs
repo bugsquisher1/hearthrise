@@ -396,6 +396,15 @@ ${on('rows', `
       exception when foreign_key_violation then v_soft := v_soft || r.tbl; end;   -- a new row players point at stays; nothing old names it
     end if;
     v_said := v_said || jsonb_build_object('rows ' || r.tbl, v_n);
+  end loop;
+  -- a new row was still held by its own new children: they are gone now, so it goes too (children first). What stays, players point at. One left
+  -- behind would make the release's own lists refuse when it goes out again (rehearsed on v0.3.49, 2026-12-25)
+  for r in with recursive deep as (select to_regclass('public.' || x) as oid, x as tbl, 0 as lvl from unnest(v_soft) x union all select c.conrelid, deep.tbl, deep.lvl + 1 from deep join pg_constraint c on c.confrelid = deep.oid and c.contype = 'f' and c.conrelid <> c.confrelid where deep.lvl < 8)
+           select tbl, max(lvl) as lvl from deep group by 1 order by 2, 1 loop
+    select string_agg(quote_ident(a.attname), ', ') into v_pk from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey) where i.indrelid = to_regclass('public.' || r.tbl) and i.indisprimary;
+    begin execute format('delete from public.%1$I where (%3$s) not in (select %3$s from ${KEEP_SCHEMA}.%2$I)', r.tbl, 'k:' || r.tbl, v_pk);
+      v_soft := array_remove(v_soft, r.tbl);
+    exception when foreign_key_violation then null; end;
   end loop;`)}
 ${on('play', RELEASE_STEPS.rows)}
 ${on('columns', `

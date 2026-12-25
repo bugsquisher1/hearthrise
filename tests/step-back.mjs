@@ -32,6 +32,10 @@ insert into public.hr_sb_map values ('a', 1), ('b', 2);
 create table public.hr_sb_row (id text primary key, was int, kind text not null default 'x' check (kind in ('x', 'y')));
 insert into public.hr_sb_row values ('one', 7, 'x'), ('two', 8, 'y');
 alter table public.hr_sb_row add column must text not null default 'm';
+create table public.hr_sb_ground (id text primary key);
+create table public.hr_sb_ground_row (id text references public.hr_sb_ground (id), n int, primary key (id, n));
+insert into public.hr_sb_ground values ('old');
+insert into public.hr_sb_ground_row values ('old', 1);
 drop table public.company_imbue_hours;
 create index sb_was on public.hr_sb_row (was);
 create function public.hr_sb_read(p text) returns int language sql stable set search_path = public, pg_catalog as $f$ select n from public.hr_sb_map where id = p $f$;
@@ -54,6 +58,8 @@ drop function public.hr_sb_gone();
 drop function public.hr_sb_read(text);
 create function public.hr_sb_read(p text) returns text language sql stable as $f$ select 'new' $f$;
 drop table public.hr_sb_map;
+insert into public.hr_sb_ground values ('new');
+insert into public.hr_sb_ground_row values ('new', 1);
 create table public.hr_sb_roads (id text primary key);
 insert into public.hr_sb_roads values ('r');
 create function public.hr_sb_new() returns int language sql as $f$ select 1 $f$;
@@ -104,6 +110,7 @@ const SHAPE = `select string_agg(x, E'\\n' order by x) as shape from (
   union all select 'tab ' || oid::regclass || relrowsecurity || coalesce(relacl::text, '') || coalesce(obj_description(oid), '') from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p')
   union all select 'fn ' || oid::regprocedure || md5(prosrc) || pg_get_function_result(oid) || (select string_agg(a.grantee::text, ',' order by a.grantee) from aclexplode(coalesce(proacl, acldefault('f', proowner))) a) from pg_proc where pronamespace = 'public'::regnamespace
   union all select 'row ' || to_jsonb(m)::text from public.hr_sb_map m union all select 'row ' || to_jsonb(m)::text from public.hr_sb_row m
+  union all select 'ground ' || id from public.hr_sb_ground
   union all select 'item ' || item_id from public.hr_items) s`;
 
 /** One rehearsal in a transaction that is rolled back: the problems it met. */

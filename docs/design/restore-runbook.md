@@ -92,6 +92,11 @@ no row for an item. An opened cache that offers a new item goes back to Storage 
 Storage as an item the old game does not know; it is right again once the release is back, so nothing is deleted. Run `give-back --go` only then, never
 while the old game is live.
 
+*Rehearsed on v0.3.49's 39 real files* (2026-12-25, a local copy of the replayed chain, the database half only): Hobb's Fell's goods, cache and a hunt there,
+a worn and a saved new imbuement, then the step back, the 39 files again and `give-back`. Every definition and list came back as kept, and every item came
+back. A hero hunting on Hobb's Fell at that moment is on a ground the old game does not have: its settles are refused, and the server ends the hunt by its
+own refusal rule, so it loses its last few minutes there. That last part is read from the code, not played.
+
 *Rehearsed on the real files* (2026-12-24, local copies only: PostgreSQL 17, the replayed chain of `2ead1fb0e6`, 40 heroes in the database, 24 of them
 hunting on the old engine, then every server file of the big update but the character wipe, then play on the new engine and planted new-game rows: Talents,
 saved builds, bolts in every place a hero holds them, then the step back and the old engine again):

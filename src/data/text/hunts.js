@@ -95,9 +95,6 @@ export const HUNTS_TEXT = Object.freeze({
   /* the line the far grounds wait behind (hunts.js foldRows): {level} the lowest first Level among them */
   far_more: { one: '{count} more ground from Level {level}', other: '{count} more grounds from Level {level}' },
   far_hide: { one: 'Hide {count} ground from Level {level}', other: 'Hide {count} grounds from Level {level}' },
-  /* ...and the outgrown, behind their own line (?ui=iron, hunt-fold.js pastWords) */
-  past_more: 'Show Outgrown Grounds ({count})',
-  past_hide: 'Hide Outgrown Grounds',
 
   /* Where the hero stands, and who may come. */
   /* the three the map's legend says too (hunt-list.js fitWords): far above keeps its own tone, and every ground under the hero is Outgrown, a

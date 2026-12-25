@@ -21,9 +21,8 @@
 // IN A PARTY (PARTY_SPEC.md §1.5, Tyler 10-19) the ground is chosen HERE, at
 // Start: the leader's Enter reads "Enter with party" and is ONE
 // hr_hunt_party_start naming the picked hunt; everyone walks in together, each
-// with their own saved setup, or nobody, and the answer names who was not
-// ready. A member's Enter stays off ("the leader starts the hunt"). The party
-// size is the server's seat count.
+// with their own saved setup, or nobody, and the answer names who was not ready.
+// A member's Enter stays off ("the leader starts the hunt"). The party size is the server's seat count.
 //
 // THE RISK is chosen with the hunt, before Enter (company-pane.js: Careful, Steady or Bold on the picked ground's page, ONE
 // hr_hunt_risk_set each, the page changing only from the envelope the answer carries). IN A PARTY THE LEADER CHOOSES (Tyler
@@ -40,7 +39,7 @@ import { leaveOrDisband, leaveWord, LEAVE_ASK } from '../widgets/party-panel.js'
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { itemNameFor, revealInWindow } from '../widgets/bits.js';
+import { itemNameFor } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy, ownPressWords } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';
@@ -76,7 +75,7 @@ import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { pickByKey } from './hunt-keys.js';
-import { foldRows, foldWords, FOLD } from './hunt-fold.js';
+import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
 import { scratchSlot, leadCtx, coachedTab } from './hunt-scratch.js';
 
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
@@ -193,7 +192,7 @@ function carriedWords(lines) {
  *  forgets an Enter the player pressed in an earlier one (its close is spent or moot), and a confirm asked in one (QA pass 9 F1). */
 export function renderHunts(shown) {
   const ctx = leadCtx(shown);
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.pastOpen = false; sc.linked = sc.pick; dropAsk(sc); }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.linked = sc.pick; dropAsk(sc); }
   /* the new interface builds its own window into this shell (hunts-iron.js), or says it is on its way */
   if (ctx && uiIron(ctx.doc)) return '<div class="hw-hunts is-iron"></div>';
   return '<div class="hw-hunts">'
@@ -300,11 +299,10 @@ renderHunts.patch = function patchHunts(body, shown) {
   const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
     ...Object.keys(bests ? bests.grounds : {}), ...list.filter((r) => heldOn(tally, r.hunt).length).map((r) => r.hunt)]);
   if (iron) {
-    IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead: trains ? '' : rejoin && !rejoinOff(rejoin) ? t('hunts.party_at', { ground: huntName(rejoin) }) : lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt,
-      stay: new Set([sc.pick, sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt]) });
+    IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead: trains ? '' : rejoin && !rejoinOff(rejoin) ? t('hunts.party_at', { ground: huntName(rejoin) }) : lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt });
   } else {
-    const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
-    rows(root.querySelector('.hw-hunt-list'), [...near, ...past, ...(far.length ? [FOLD, ...far] : [])], {
+    const { near, far } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
+    rows(root.querySelector('.hw-hunt-list'), [...near, ...(far.length ? [FOLD, ...far] : [])], {
       key: (r) => r.hunt,
       build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
       patch: (li, r) => {
@@ -337,7 +335,7 @@ renderHunts.patch = function patchHunts(body, shown) {
     });
   }
   /* The line the window opens on stands in view: it can be the last on the list (openingPick). */
-  if (sc.shown !== sc.pick) { sc.shown = sc.pick; revealInWindow(root.querySelector('.hw-hunt[data-hunt="' + sc.pick + '"]')); }
+  if (sc.shown !== sc.pick) { sc.shown = sc.pick; showLine(root, sc.pick, iron); }
   const r = list.find((x) => x.hunt === sc.pick) || null;
   cls(root, 'is-paged', sc.paged && !!r);
   const det = root.querySelector('.hw-hunt-detail');
@@ -457,6 +455,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     /* Another ground's page opens at its top, not where the last one was scrolled to. */
     const page = body.querySelector('.hw-hd-page');
     if (sc.pick !== hunt && page && page.scrollTop) page.scrollTop = 0;
+    if (uiIron(ctx.doc) && el.classList.contains('hw-hunt')) sc.shown = hunt;
     sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();
     return true;
   }
@@ -464,11 +463,11 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   if (action === 'chart-region') {
     sc.chartRegion = el.getAttribute('data-region');
     const to = IRON.body && IRON.body.regionPick(cs, huntRows(), sc.chartRegion);
-    if (to) { sc.pick = to; sc.auto = false; sc.msg = ''; sc.pastOpen = false; }
+    if (to) { sc.pick = to; sc.auto = false; sc.msg = ''; }
     repage();
     return true;
   }
-  if (action === 'far' || action === 'past') { const k = action === 'far' ? 'farOpen' : 'pastOpen'; sc[k] = !sc[k]; repaint(); return true; }
+  if (action === 'far') { sc.farOpen = !sc.farOpen; repaint(); return true; }
   if (action === 'hd-tab') { sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action.startsWith('depth-')) return IRON.body.actDepth(body.querySelector('.hw-hunts'), ctx, sc, action, el, repage);
   if (action === 'back') { sc.paged = false; repage(); return true; }

@@ -181,8 +181,6 @@ export const HUNTS = {
   hall_party_tip: 'Drużyna: ',
   far_more: 'Jeszcze {count} [łowisko|łowiska|łowisk] od Poziomu {level}',
   far_hide: 'Ukryj {count} [łowisko|łowiska|łowisk] od Poziomu {level}',
-  past_more: 'Pokaż za łatwe łowiska ({count})',
-  past_hide: 'Ukryj za łatwe łowiska',
   plan_is: '✓ Następne polowanie',
   plan_tip: 'Ustawia następne polowanie. Kliknij Dalej, aby je rozpocząć.',
   ir_plan_tip: 'Ustawia następne polowanie. Rozpoczniesz je przyciskiem „Dalej” w Raporcie z polowania.',

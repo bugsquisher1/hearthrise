@@ -27,14 +27,18 @@
 :root[data-ui="iron"] .is-iron :is(.hw-hunt-lv, .hw-hunt-pay) { display: block; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hw-hunt-lv { grid-column: 1; }
 :root[data-ui="iron"] .is-iron .hw-hunt-pay { grid-column: 2; }
-:root[data-ui="iron"] .is-iron .hw-hunt.is-afar :is(.hw-hunt-lv, .hw-hunt-pay) { grid-column: 1 / -1; }
+/* the longest name is whole beside the scrollbar */
+:root[data-ui="iron"] .is-iron .hw-hunt-list .hw-hunt-name { margin-right: calc(-2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hunt-pay > b { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tag { grid-column: 1 / -1; font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
-:root[data-ui="iron"] .is-iron .hw-hunt-tag[data-tag="now"] { color: var(--k-ember-3); }
-:root[data-ui="iron"] .is-iron .hw-hunt-tag:empty { display: none; }
-:root[data-ui="iron"] .is-iron .hw-hunt[data-group="rec"] .hw-hunt-name { color: var(--k-title); }
+:root[data-ui="iron"] .is-iron .hw-hunt-tag > b:not(:empty) { margin-right: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-hunt-tag[data-tag="now"] > span { color: var(--k-ember-3); }
+:root[data-ui="iron"] .is-iron .hw-hunt-tag > span:not(:empty) { margin-right: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-hunt-lean { font: inherit; letter-spacing: inherit; color: var(--k-ink); }
+:root[data-ui="iron"] .is-iron .hw-hunt-tag[hidden] { display: none; }
+:root[data-ui="iron"] .is-iron .hw-hunt.is-rec .hw-hunt-name { color: var(--k-title); }
 :root[data-ui="iron"] .is-iron .hw-hunt[data-group="above"] :is(.hw-hunt-name, .hw-hunt-pay > b) { color: var(--k-count); }
-:root[data-ui="iron"] .is-iron .hw-hunt[data-group="past"] :is(.hw-hunt-name, .hw-hunt-lv, .hw-hunt-pay, .hw-hunt-pay > b) { color: var(--m-stone-3); }
+:root[data-ui="iron"] .is-iron .hw-hunt[data-group="past"] :is(.hw-hunt-name, .hw-hunt-pay > b) { color: var(--k-tab-n); }
 /* the Depth 20 seal after words (hunt-crown.js), a whole art px a px of the kit: it stands over the line, so no line grows */
 :root[data-ui="iron"] .is-iron .hi-crown:not([hidden]) { display: inline-block; vertical-align: middle; width: calc(11 * var(--m-ap)); height: calc(13 * var(--m-ap)); margin: calc(-4 * var(--m-ap)) 0 calc(-3 * var(--m-ap)) calc(4 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .hw-hunt:hover { filter: brightness(1.12); }
@@ -43,9 +47,6 @@
 :root[data-ui="iron"] .is-iron :is(.hw-hunt-tally, .hw-hunt-events) { grid-column: 1 / -1; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hw-hunt-tally:empty { display: none; }
 :root[data-ui="iron"] .is-iron .hw-hunt-event { font: 700 var(--t-micro)/1.3 var(--f-ui); }
-:root[data-ui="iron"] .is-iron .hw-hunt-fold { position: static; border: 0; margin: 0; background: none; }
-:root[data-ui="iron"] .is-iron .hw-fold-go { min-height: 0; padding: calc(2 * var(--m-ap)) 0; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-meta); text-align: center; }
-:root[data-ui="iron"] .is-iron .hw-fold-go:hover { background: none; color: var(--k-label); }
 
 /* ── THE WORLD BOSS (world-boss-pane.js), over the grounds while his event is open to the account: his name, label and value rows, the three rewards, the presses ── */
 :root[data-ui="iron"] .is-iron .hw-boss { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 calc(4 * var(--m-ap)); align-items: baseline; margin: 0 0 calc(4 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)) calc(2 * var(--m-ap));
@@ -462,6 +463,8 @@
 /* A COMMON LAPTOP (1440 x 900; played through 2026-12-24: Quickthorn Maze and Mill Cellar were cut at the map's edge): the grounds as narrow as in the short
    World, so the whole map stands in its box */
 @media (max-width: 1500px) and (min-height: 900px) {
+  :root[data-ui="iron"] .is-iron .hw-hunt-name { letter-spacing: 0; }
+  :root[data-ui="iron"] .is-iron .hw-hunt { padding-inline: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 460px; }
   :root[data-ui="iron"]:not(:lang(en)) .is-iron > .hw-hunts-cols { grid-template-columns: 236px minmax(0, 1fr) 460px; }
 }

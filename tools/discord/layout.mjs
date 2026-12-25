@@ -65,7 +65,7 @@ const RULES_AND_LINKS = { game: 'https://hearthrise.net/play.html', invite: 'htt
 // {#key} becomes a link to that channel, {:name} one of the emojis below. A card is a list of texts, 'line' and buttons.
 export const POSTS = {
   welcome: [{ color: 0xc8662a, picture: 'welcome.gif', card: [
-`Hey, welcome in. I'm Tyler. I make this game by myself, so when something breaks, that was me.
+`Hey, welcome in. I'm Tyler. When something breaks, that was me.
 
 Hearthrise is an idle MMORPG that runs in your browser. You put together a party of heroes, send them hunting, and they keep fighting after you close the tab. Then you come back and find out how it went.
 

@@ -168,9 +168,9 @@
    },
    "attack": {
     "s": "attack/1 attack/1 attack/2 attack/6 attack/7 attack/0",
-    "e": "attack/0 attack/2 attack/3 attack/6 attack/7 attack/8",
+    "e": "attack/1 attack/2 attack/3 @se/attack/6 @se/attack/7 attack/8",
     "n": "attack/1 attack/2 attack/2 attack/7 attack/6 attack/0",
-    "w": "~e/attack/0 ~e/attack/2 ~e/attack/3 ~e/attack/6 ~e/attack/7 ~e/attack/8",
+    "w": "~e/attack/1 ~e/attack/2 ~e/attack/3 ~se/attack/6 ~se/attack/7 ~e/attack/8",
     "se": "attack/1 attack/2 attack/3 attack/6 attack/7 attack/0",
     "sw": "attack/1 attack/2 attack/3 attack/6 attack/7 attack/0",
     "ne": "attack/1 attack/2 attack/3 attack/5 attack/6 attack/0",
@@ -190,23 +190,23 @@
    },
    "reap": {
     "s": "attack/1 attack/1 attack/2 haul/3 haul/5 haul/6",
-    "e": "attack/0 attack/2 attack/3 haul/2 haul/5 haul/6",
+    "e": "attack/1 attack/2 attack/3 haul/2 haul/5 haul/6",
     "n": "attack/1 attack/2 attack/2 haul/3 haul/4 haul/5",
-    "w": "~e/attack/0 ~e/attack/2 ~e/attack/3 ~e/haul/2 ~e/haul/5 ~e/haul/6",
+    "w": "~e/attack/1 ~e/attack/2 ~e/attack/3 ~e/haul/2 ~e/haul/5 ~e/haul/6",
     "se": "attack/1 attack/2 attack/3 haul/3 haul/5 haul/6",
     "sw": "attack/1 attack/2 attack/3 haul/5 haul/6 haul/7",
     "ne": "attack/1 attack/2 attack/3 haul/4 haul/6 haul/7",
     "nw": "attack/1 attack/2 attack/2 haul/3 haul/5 haul/6"
    },
    "circle": {
-    "s": "@s/attack/6 @sw/attack/6 ~e/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @e/attack/6 @se/attack/6",
-    "e": "@e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~e/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5",
-    "n": "@n/attack/7 @ne/attack/5 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~e/attack/6 @nw/attack/6",
-    "w": "~e/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6",
-    "se": "@se/attack/6 @s/attack/6 @sw/attack/6 ~e/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @e/attack/6",
-    "sw": "@sw/attack/6 ~e/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @e/attack/6 @se/attack/6 @s/attack/6",
-    "ne": "@ne/attack/5 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~e/attack/6 @nw/attack/6 @n/attack/7",
-    "nw": "@nw/attack/6 @n/attack/7 @ne/attack/5 @e/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~e/attack/6"
+    "s": "@s/attack/6 @sw/attack/6 ~se/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @se/attack/6 @se/attack/6",
+    "e": "@se/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~se/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5",
+    "n": "@n/attack/7 @ne/attack/5 @se/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~se/attack/6 @nw/attack/6",
+    "w": "~se/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @se/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6",
+    "se": "@se/attack/6 @s/attack/6 @sw/attack/6 ~se/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @se/attack/6",
+    "sw": "@sw/attack/6 ~se/attack/6 @nw/attack/6 @n/attack/7 @ne/attack/5 @se/attack/6 @se/attack/6 @s/attack/6",
+    "ne": "@ne/attack/5 @se/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~se/attack/6 @nw/attack/6 @n/attack/7",
+    "nw": "@nw/attack/6 @n/attack/7 @ne/attack/5 @se/attack/6 @se/attack/6 @s/attack/6 @sw/attack/6 ~se/attack/6"
    }
   }
  },

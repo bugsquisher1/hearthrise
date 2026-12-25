@@ -194,8 +194,10 @@ export const LEFT_OUT = Object.freeze({
    189 KB of modules, 47 KB of stylesheets, 63 KB of words in three languages, 120 KB of art after a lossless recompression that saved 15 KB);
    v0.3.36's deploy step took 15 s at 30.84 MB served (run 50972688406).
    Raised 2026-12-24 to 37 MB: v0.3.48 is 36.12 MB as copied (three weapons' heroes and icons, 53 abilities in three languages, 168 redrawn
-   combat clips) after every atlas was recompressed without loss; v0.3.45's deploy step took 7 s (run 51651230652). */
-export const SITE_BUDGET_BYTES = 37 * 1024 * 1024;
+   combat clips) after every atlas was recompressed without loss; v0.3.45's deploy step took 7 s (run 51651230652).
+   Raised 2026-12-25 to 39 MB: with the three Christmas outfits the site is 38.08 MB (six sheets, 1.06 MB: each look drawn with all seven weapons,
+   a sheet fetched only when a hero wearing it is on screen). */
+export const SITE_BUDGET_BYTES = 39 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

@@ -202,7 +202,8 @@ export function peel(inst, sc, hero) {
    (challengeFrom). The tank's default bar holds it (rule-subjects.js ROLE_RULES).
    It takes every engaged monster within CHALLENGE.radius that is not on the tank
    and not HELD by another tank's Challenge; each one it takes is held
-   CHALLENGE.holdMs.
+   CHALLENGE.holdMs. A hold on a hero that is NO tank (Pinning Throw, Hammerfall)
+   does not keep the holding tank off it (security, 2026-12-25).
    ONE HOLDER A LAP (designer 2026-10-21, Option A; live v0.2.24: "monsters are
    retargeting onto the secondary member often, until the primary uses Challenge",
    the two tanks traded the pack every 8 s): the lap's HOLDING tank (holderTank)
@@ -270,7 +271,8 @@ function inReachOf(inst, k) {
   const holds = holderTank(inst) === k;
   /* a non-holder takes only what is on a hero that is not a tank */
   const onNonTank = (m) => { const t = unitById(inst, m.target); return !!t && isAlly(k, t) && !isTank(t); };
-  return engaged(inst, k).filter((m) => m.target !== k.id && !(m.holdMs > 0) && cheb(m, k) <= CHALLENGE.radius && (holds || onNonTank(m)));
+  /* the holding tank also takes one whose hold runs on a hero that is no tank: what a leap or a throw pulled off a shooter is waiting for it */
+  return engaged(inst, k).filter((m) => m.target !== k.id && (!(m.holdMs > 0) || (holds && onNonTank(m))) && cheb(m, k) <= CHALLENGE.radius && (holds || onNonTank(m)));
 }
 
 /**

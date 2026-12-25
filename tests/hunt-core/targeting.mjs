@@ -337,6 +337,22 @@ const cases = {
     M.targeting.chooseTargets(inst, sc2(M, 1));
     return d.target === 4 ? null : 'beside its mark it switched to ' + d.target + ' (as strong, only nearer)';
   },
+  /* A HOLD ON A HERO THAT IS NO TANK ends at the holding tank's next Challenge (security, 2026-12-25): what the hammer leapt on or the
+     javelin pinned waited out its hold before the tank could have it. A second tank still leaves it alone. */
+  'takes-what-a-non-tank-holds': (M) => {
+    for (const role of ['melee_dps', 'skirmisher']) {
+      const k = H(M, 1, 11, 3, 'tank'); const o = H(M, 5, 13, 4, role); const m = E(M, 3, 0, 12, 3, 5); m.holdMs = 9000;
+      const inst = fight(M, [k, m, o], { leader: 1 });
+      tick(M, inst, sc2(M, 1, 0));
+      if (m.target !== 1) return 'the tank left a monster on the ' + role + ' for the rest of its hold';
+      if (m.holdMs !== M.roleData.CHALLENGE.holdMs) return 'the taken monster is held ' + m.holdMs + ' ms, not the Challenge\'s own hold';
+      const k2 = H(M, 1, 11, 3, 'tank'); const k3 = H(M, 2, 13, 5, 'tank'); const o2 = H(M, 5, 14, 6, role); const m2 = E(M, 3, 0, 12, 4, 5); m2.holdMs = 9000;
+      k2.cds = { challenge: 999999 };
+      tick(M, fight(M, [k2, k3, m2, o2], { leader: 1, runs: 0 }), sc2(M, 1, 0));
+      if (m2.target !== 5) return 'a second tank took a monster the ' + role + ' was holding';
+    }
+    return null;
+  },
   /* A SHIELDED BOSS STANDS BEHIND HIS ADDS: a tank beside both takes the add, on whichever tile it stopped, and so does whoever follows
      it. Krell's Hall, 2026-12-24: Hask one tile round the tank tied with Krell and was never hit, and those fights were the ones lost. */
   'adds-before-the-boss-they-shield': (M) => {
@@ -392,6 +408,8 @@ const mutants = [
       "    if (challengeable(inst, u).length && !(u.cds && u.cds.challenge > sc.atMs)) { challengeFrom(inst, sc, u); u.cds = Object.assign({}, u.cds, { challenge: sc.atMs + 8000 }); }\n    const pick = firstUsable(inst, u, sc, engaged(inst, u).length ? null : mends);\n"]] },
   { name: 'any role Challenges', case: 'challenge-when-monster-off-tank', edits: [[T, 'if (!isTank(k) || !k.alive) return [];', 'if (!roleOf(k) || !k.alive) return [];']] },
   { name: 'a Challenge holds nothing', case: 'one-holder-a-lap', edits: [[T, 'm.queued = false; m.holdMs = hold; }', 'm.queued = false; }']] },
+  { name: 'the Challenge waits out a hold on a hero that is no tank', case: 'takes-what-a-non-tank-holds', edits: [[T, '(!(m.holdMs > 0) || (holds && onNonTank(m)))', '!(m.holdMs > 0)']] },
+  { name: 'a second tank takes what a non-tank holds', case: 'takes-what-a-non-tank-holds', edits: [[T, '(holds && onNonTank(m)))', 'onNonTank(m))']] },
   { name: 'a non-holder steals from the holder (live v0.2.24)', case: 'one-holder-a-lap', edits: [[T, ' && (holds || onNonTank(m)));', ');']] },
   { name: 'a much weaker tank holds its turn (live v0.2.25 lane: L9 + L19 died)', case: 'weak-tank-never-holds',
     edits: [[T, 'living.filter((u) => !underHoldFloor(u, living))', 'living.slice()']] },

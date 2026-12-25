@@ -20,7 +20,7 @@
 //              and moves nothing; at the exit the same window ends the session `outgrown`, an automatic end
 //   CO-ENGINE  the one engine, browser closed (the settle the world tick runs): a tank twenty rats under the exit ends `outgrown` at the exit,
 //              at the same instant on ten-minute and 90-second windows; a hero already at the exit (a hunt the door would have refused) ends
-//              at its first boundary, never a kill; a ground without an exit never ends that way
+//              with its one trip through the five rooms, never a second; a ground without an exit never ends that way
 //   CO-FRIENDS a party hunts on until its LAST hero reaches the exit, then every hero ends `outgrown` at one instant, however the windows are cut
 //   CO-IDEM    a second apply of the two files moves no body, catalogue row or end reason (on the chain up to them: catacombs.mjs's rule)
 //
@@ -186,7 +186,10 @@ async function engineArm(_db, M, root = ROOT) {
   if (!long.end || !short.end || long.end.at !== short.end.at || long.end.reason !== short.end.reason) bad.push('CO-ENGINE the end moved with the cut: ' + JSON.stringify(long.end) + ' on 10 min windows, ' + JSON.stringify(short.end) + ' on 90 s');
   if (Number.isInteger(long.lv) && long.lv < EXIT) bad.push('CO-ENGINE the hunt ended at Level ' + long.lv + ', under the exit ' + EXIT);
   const at = ends(600000, M.XP.charXpForLevel(EXIT));
-  if (!at.end || at.end.reason !== 'outgrown' || at.kills !== 0) bad.push('CO-ENGINE a hero already at Level ' + EXIT + ' ran on: ended ' + JSON.stringify(at.end) + ' after ' + at.kills + ' kills, want outgrown at its first boundary');
+  /* THE FIVE ROOMS ARE WALKED ONCE (The First Adventure, 2026-12-25: hunt-grounds.js `rooms`): the exit waits for the last room, the Gnawler's, so nobody is sent home
+     a room short of him. One trip and never a second: exactly the monsters the ground holds. */
+  const { HUNT_GROUNDS } = await imp(root, 'src/data/hunt-grounds.js'), g = HUNT_GROUNDS[CELLAR], held = g.pockets.reduce((n, p) => n + p.spawns.length + (p.adds || []).length, 0);
+  if (g.rooms !== true || !at.end || at.end.reason !== 'outgrown' || at.kills !== held) bad.push('CO-ENGINE a hero already at Level ' + EXIT + ' ran on: ended ' + JSON.stringify(at.end) + ' after ' + at.kills + ' kills, want outgrown once its one trip of ' + held + ' is down');
   /* TWO FRIENDS (blind friends 2026-12-22): one twenty rats under the exit, one two Levels under it, the party's rule "All come home" */
   const pair = (windowMs) => {
     const end = {}, xp = {};
@@ -248,6 +251,8 @@ const MUTANTS = [
     'hs.levelNow >= hs.endsAtLevel,', 'hs.levelNow >= hs.endsAtLevel - 1,']] },
   { name: 'the first friend to the exit ends the hunt for both', arm: 'engine', want: /^CO-FRIENDS two friends/, src: [['src/core/combat-sim.js',
     'levelNow: lowest });', 'levelNow: lowest === null ? null : charLevelFromXp(m.state.levelXp) });']] },
+  { name: 'the Cellar walks its rooms again past the exit', arm: 'engine', want: /^CO-ENGINE (a hero already|the end moved|a tank)/, src: [['src/core/combat-sim.js',
+    'ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt', 'ctx.ground.rooms === true ? null : endsAt']] },
   { name: 'the engine reads the Level only once a window (a cut moves the end)', arm: 'engine', want: /^CO-ENGINE (the end moved with the cut|a tank)/, src: [['src/core/combat-sim.js',
     '    readLevels(members, ctx.ground && ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs', '    if (atMs === startMs) readLevels(members, ctx.ground && ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt);\n    if (tw) for (const m of members) m.hs.floorEndsAtMs']] },
 ];

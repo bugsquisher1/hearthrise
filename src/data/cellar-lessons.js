@@ -25,7 +25,6 @@ export const WEAPON_LESSONS = Object.freeze({
   grimoire: row('slow_rot', 'turn_the_page', 'unwrite'),
   restoration: row('greater_mend', 'green_sickness', 'green_sickness'),
 });
-export const CELLAR_CROWD = 3;
 
 const isOn = (s) => !!s && s.enabled !== false && !!s.action;
 const CROWD = new Set(Object.values(WEAPON_LESSONS).map((r) => r.crowd)), STOP = new Set(Object.values(WEAPON_LESSONS).map((r) => r.stop));

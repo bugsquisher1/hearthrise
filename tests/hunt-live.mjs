@@ -100,7 +100,7 @@
 //         slime that mends its pull, and two Melee heroes that name a kind first. Browser closed: the server's commits show each (most wasp
 //         blows from range, mends landed, the wasp-first hero on a wasp). Viewed: every commit matches, every mend and wasp blow is the
 //         browser's, and a peer's kind first reaches the browser in its frozen row. Each rule's mutants: tests/hunt-core/monster-kinds.mjs.
-//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a hammer with Sweeping Blow beside a tank, watched by
+//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a sword with Cross Cut beside a tank, watched by
 //         the TANK, so the caster is the browser's frozen peer. Browser closed: the server's commits cast it and it strikes for a share of
 //         the caster's own blow; a hero under its unlock level never casts it. Viewed: every commit matches the prediction both ways (the
 //         peer's level and its largest blow reach the browser in its frozen row). The hammer's alone (owner
@@ -2388,35 +2388,36 @@ function rules(M) {
     // with Sweeping Blow on its bar (a ring round the hero: each monster struck for a share of the hero's own largest blow, unlocked at a
     // level in its skill) beside a tank, WATCHED BY THE TANK: the caster is the browser's frozen peer, so its level (the unlock) and its
     // largest blow (the share) reach the prediction only through its frozen row (member.js frozenOf: lv, snap.maxHit).
-    const row = M.ENGINE_ABILITIES.turning_cut;
-    const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and' };
+    // (the club's Sweeping Blow opens at Level 1 since the Mill Cellar teaches it, 2026-12-25, so the unlock is proven on the sword's own ring, Cross Cut)
+    const row = M.ENGINE_ABILITIES.cross_cut;
+    const slot = { action: { type: 'ability', id: 'cross_cut' }, conditions: [], join: 'and' };
     const pair = (level) => {
       const a = memberOf(M, 'a', 0, 'tank', level), b = memberOf(M, 'b', 1, 'melee_dps', level);
-      b.equipment = { weapon: 'practice_club' };
-      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_club), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
+      b.equipment = { weapon: 'practice_sword' };
+      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_sword), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       return [a, b];
     };
-    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Sweeping Blow is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
+    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Cross Cut is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
     for (const [name, level, casts] of [['at its unlock', row.unlock, true], ['under its unlock', row.unlock - 1, false]]) {
       const mis = pair(level);
       const r = withoutSpells(M, () => run(M, mis, 96000, { viewer: { user: 'a', slot: 0 } }));
       const server = r.verdicts.flatMap((x) => x.tl.hunt_events);
       const caster = mis[1].unitId;
-      const cast = server.filter((e) => e.type === 'cast' && e.ability === 'turning_cut' && e.u === caster);
-      const hits = server.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut' && e.u === caster);
+      const cast = server.filter((e) => e.type === 'cast' && e.ability === 'cross_cut' && e.u === caster);
+      const hits = server.filter((e) => e.type === 'dmg' && e.ability === 'cross_cut' && e.u === caster);
       const off = r.verdicts.filter((x) => x.v !== 'match');
-      console.log(`  LV-AREA ${name} (Melee ${level}): ${cast.length} Sweeping Blows on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
+      console.log(`  LV-AREA ${name} (Melee ${level}): ${cast.length} Cross Cuts on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
       if (casts) ok('LV-AREA', cast.length >= 3 && hits.length >= cast.length, `${name}: browser closed: ${cast.length} casts struck ${hits.length} monsters in 96 s (the rule needs some)`);
-      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Sweeping Blow ${cast.length} time(s) under its unlock ${row.unlock}`);
+      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Cross Cut ${cast.length} time(s) under its unlock ${row.unlock}`);
       ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `${name}: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
     }
-    // THE CLUB AND THE TANK (Sweeping Blow is the hammer's alone, owner 2026-12-23): a Practice Club at Melee 10,
-    // its unlock, with Sweeping Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
+    // THE CLUB AND THE TANK (Sweeping Blow is the hammer's alone, owner 2026-12-23): a Practice Club at Melee 5, with Sweeping Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
     // slot, in the Thicket's full box (8 a pull), watched by the TANK (the club is the browser's frozen peer). Browser closed: the club casts
     // it and every cast strikes 2 or more; the tank never casts it. Viewed: every commit matches the prediction.
+    const CLUB_LV = 5;
     const rule = { action: { type: 'ability', id: 'turning_cut' }, conditions: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and' };
     const box = () => {
-      const a = memberOf(M, 'a', 0, 'tank', 40), b = memberOf(M, 'b', 1, 'melee_dps', row.unlock);
+      const a = memberOf(M, 'a', 0, 'tank', 40), b = memberOf(M, 'b', 1, 'melee_dps', CLUB_LV);
       b.equipment = { weapon: 'practice_club' };
       a.hero = M.SPAWN.heroSetup({ weaponType: 'shield', options: {}, bar: [rule], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_club), options: {}, bar: [rule], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
@@ -2429,8 +2430,8 @@ function rules(M) {
     const castBy = (u) => server.filter((e) => e.type === 'cast' && e.ability === 'turning_cut' && e.u === u);
     const struck = castBy(mis[1].unitId).map((c) => server.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut' && e.u === c.u && e.atMs === c.atMs).length);
     const off = r.verdicts.filter((x) => x.v !== 'match');
-    console.log(`  LV-AREA a club (Melee ${row.unlock}) beside a sword and shield: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)}, the tank ${castBy(mis[0].unitId).length}; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
-    ok('LV-AREA', struck.length >= 2 && struck.every((n) => n >= 2), `a club at Melee ${row.unlock}: browser closed: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)} (want some, each on 2 or more)`);
+    console.log(`  LV-AREA a club (Melee ${CLUB_LV}) beside a sword and shield: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)}, the tank ${castBy(mis[0].unitId).length}; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
+    ok('LV-AREA', struck.length >= 2 && struck.every((n) => n >= 2), `a club at Melee ${CLUB_LV}: browser closed: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)} (want some, each on 2 or more)`);
     ok('LV-AREA', castBy(mis[0].unitId).length === 0, `a sword and shield: browser closed: cast Sweeping Blow ${castBy(mis[0].unitId).length} time(s)`);
     ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `a club beside a sword and shield: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
   }

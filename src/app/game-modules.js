@@ -129,7 +129,7 @@ export const GAME_MODULES = Object.freeze([
   'src/session/hunt-after-intents.js', 'src/session/hunt-after-sections.js', 'src/session/hunt-ask.js',
   'src/session/hunt-clock.js', 'src/session/hunt-equip-intents.js', 'src/session/hunt-equip-sections.js',
   'src/session/hunt-leave.js', 'src/session/hunt-poll.js', 'src/session/hunt-sections.js',
-  'src/session/hunt-summaries.js', 'src/session/item-sections.js', 'src/session/job-quotes.js',
+  'src/session/hunt-summaries.js', 'src/session/item-fates.js', 'src/session/item-sections.js', 'src/session/job-quotes.js',
   'src/session/join-read.js', 'src/session/language-pick.js', 'src/session/leave-then-sections.js',
   'src/session/live-event-sections.js', 'src/session/live-link.js', 'src/session/loot-intents.js',
   'src/session/market-gesture.js', 'src/session/market-intents.js', 'src/session/offer-intents.js',

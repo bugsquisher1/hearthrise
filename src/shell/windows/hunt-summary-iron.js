@@ -150,6 +150,15 @@ export function growLeft(cols) {
   if (room === whole && frame.style.maxHeight) frame.style.maxHeight = px('--hs-most') ? whole + 'px' : '';
 }
 
+/** The px of the World left under the report once the window is as tall as its stage needs, under 0 for what stands below the fold: how many more
+ *  lines the heroes' columns have, or how many too many (owner 2026-12-25: "Cracked Ore I" lay under the foot). Null before it is measured. */
+export function roomUnder(stage) {
+  const cols = stage.parentElement, frame = stage.closest('.hs-win'), world = frame && frame.parentElement, body = stage.closest('.hs-win-body');
+  if (!cols || !world || !body || !cols.clientHeight) return null;
+  const rest = frame.offsetHeight - (cols.clientHeight - Math.max(0, body.scrollHeight - body.clientHeight));
+  return (parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16) - rest - rowsTall(stage, cols.ownerDocument.defaultView);
+}
+
 /** OPENED AFRESH THE REPORT STARTS ON THE NEWEST HUNT (review 2026-12-23 H92: an older hunt read once was the report of every hunt that ended after it).
  *  The older one read (`sc.pick`) stands while the window does, and as it comes back from the window that took its place. @returns {Element} `root` */
 export function openedAfresh(ctx, sc, root) {
@@ -159,6 +168,9 @@ export function openedAfresh(ctx, sc, root) {
   }
   return root;
 }
+
+/** The two items of a hero's column side by side; true when the event was theirs. */
+export const hoverIronReport = (ctx, action, ev, el) => ironOn(ctx) && !!STAGE.body && STAGE.body.pairIn(ctx, action, ev, el);
 
 /** A press on the stage; true when it was the stage's. */
 export const actIronReport = (ctx, root, action, el, repaint, ev, sc) => ironOn(ctx) && !!STAGE.body && STAGE.body.actStage(ctx, root.querySelector('.rr'), action, el, repaint, ev && ev.clientX, sc);

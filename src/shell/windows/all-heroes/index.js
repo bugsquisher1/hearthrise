@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/chests.js';
+import '../../../data/text/late/gear.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
@@ -24,18 +25,20 @@ import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { pressRareSquare } from '../../rare-square.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
-import { SORTS, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
+import { SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
 import { heroHtml, patchHero, upgradesFor } from './heroes.js';
+import { gearGroups, takeUpgradesAsked, upgradesWaiting } from '../../gear-use.js';
 import { patchShelf, shelfHtml } from './shelf.js';
 import { amountOf, patchAside } from './aside.js';
 import { markCells } from './cells.js';
+import { actPair } from '../../pair-view.js';
 import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
 import { askAll, carryNow } from './carry.js';
 import { upgradeNow } from './upgrade.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
-import { listIt, sellAll, sellOne } from './sell.js';
+import { listIt, sellAll, sellOne, sellSpare, spareSaleOf } from './sell.js';
 import { buyNow, readSales } from './buyback.js';
 
 const TABS = Object.freeze([...IRON_CATS, ['imbue', null]]);
@@ -44,10 +47,14 @@ const SORT_WORD = Object.freeze({ type: 'allheroes.sort_type', value: 'allheroes
 export function renderAllHeroes() {
   return '<div class="ah" data-hs-act="ah-root"><header class="ah-top">' + IK.tabs(TABS.map(([id, label]) => IK.tab(label || t('allheroes.imbuements'), { act: 'ah-tab', attrs: { 'data-tab': id } })).join(''))
     + IK.search({ placeholder: t('allheroes.search'), label: t('allheroes.search'), attrs: { 'data-hs-act': 'ah-search' } }) + IK.btn('', { act: 'ah-sort', cls: 'ah-sort' }) + IK.btn(t('allheroes.select'), { act: 'ah-many', attrs: { 'aria-pressed': 'false' } })
+    + IK.btn('', { act: 'ah-view-up', cls: 'ah-view-up', primary: true })
     + '<p class="ah-msg" role="status" aria-live="polite"></p>' + IK.btn(t('allheroes.undo'), { act: 'ah-undo', cls: 'ah-undo' }) + '<b class="ah-gold"></b></header>'
     + '<div class="ah-main"><div class="ah-left"><div class="ah-cols"></div>' + shelfHtml() + imbuesHtml() + '</div><aside class="ah-aside ik-panel"></aside></div></div>';
 }
 renderAllHeroes.title = () => t('allheroes.title');
+
+/* the Gear tab as View Upgrades opens it: nothing searched, picked or asked */
+const toGear = (sc) => Object.assign(sc, { tab: 'gear', query: '', view: null, ask: null, pick: null, many: false, sel: new Set() });
 
 /* a hero this page has not opened yet (a new tab opens only what stood before) is opened with the screen, once a slot */
 const ASKED = new WeakMap();
@@ -63,7 +70,9 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   if (!root) return;
   openAll(ctx);
   if (!root.hasAttribute('data-sales')) { root.setAttribute('data-sales', ''); readSales(ctx, scratchOf(ctx), () => ctx.refresh('all-heroes')); }
-  const sc = scratchOf(ctx), im = sc.tab === 'imbue', heroes = heroesOf(ctx);
+  const sc = scratchOf(ctx);
+  if (takeUpgradesAsked()) toGear(sc);
+  const im = sc.tab === 'imbue', heroes = heroesOf(ctx);
   cls(root, 'is-imbue', im);
   attr(root, 'data-heroes', String(heroes.length));
   for (const b of root.querySelectorAll('.ah-top .ik-tab')) { const on = b.getAttribute('data-tab') === sc.tab; cls(b, 'is-on', on); attr(b, 'aria-selected', String(on)); }
@@ -77,6 +86,10 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   text(many, t(sc.many ? 'allheroes.done' : 'allheroes.select'));
   attr(many, 'aria-pressed', String(sc.many));
   cls(many, 'is-sel', sc.many);
+  /* the bag tabs lead there while something in a bag, in Storage or among the Rares is an upgrade */
+  const ups = sc.tab === 'gear' || im ? 0 : upgradesWaiting(ctx), view = root.querySelector('.ah-view-up');
+  prop(view, 'hidden', !ups);
+  text(view, t('gear.view'));
   text(root.querySelector('.ah-msg'), sc.msg || '');
   attr(root.querySelector('.ah-msg'), 'title', sc.msg || null);
   prop(root.querySelector('.ah-undo'), 'hidden', !sc.undo || sc.pending);
@@ -174,6 +187,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
   if (type === 'dragover') return overDrag(ctx, root, sc, ev);
   if (type === 'dragend') { endDrag(root, sc); repaint(); return false; }
   if (type === 'drop') { if (!sc.drag) return false; const d = dropAt(ctx, root, sc, ev); if (d) move(ctx, sc, d.xs, d.place, repaint); else repaint(); return true; }
+  if (!sc.drag && actPair(ctx, action, ev, el)) return false;   // both items side by side
   if (type === 'mouseover' || type === 'mouseout') {
     if (action !== 'ah-cell' || sc.drag) return false;
     const x = type === 'mouseover' ? resolve(ctx, el.getAttribute('data-key')) : null;
@@ -197,6 +211,8 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-root': return false;
     case 'ah-cell': hideTip(ctx.doc); pressCell(root, sc, ev, el); repaint(); return true;
     case 'ah-tab': Object.assign(sc, { tab: el.getAttribute('data-tab'), query: '', view: null, ask: null }); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
+    case 'ah-view-up': toGear(sc); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
+    case 'ah-spare': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) sellSpare(ctx, sc, cs, spareSaleOf(cs, gearGroups(ctx, cs, bagView(cs, sc).list).spare), repaint); return true; }
     case 'ah-search': case 'ah-amount': return false;
     case 'ah-sort': { const im = sc.tab === 'imbue', list = im ? SORTS_IM : SORTS, k = im ? 'imSort' : 'sort'; sc[k] = list[(list.indexOf(sc[k]) + 1) % list.length]; repaint(); return true; }
     case 'ah-many': sc.many = !sc.many; sc.sel.clear(); sc.view = null; if (sc.many && sc.pick) sc.sel.add(sc.pick); repaint(); return true;
@@ -209,7 +225,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-im-owned': sc.imOwned = !sc.imOwned; repaint(); return true;
     case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
     case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }
-    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
+    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(ctx, cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
     default: pressAside(ctx, sc, action, el, repaint); return true;
   }
 };

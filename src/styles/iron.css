@@ -490,6 +490,31 @@
 :root[data-ui="iron"] .ik-sock > .ik-q { position: absolute; right: calc(2 * var(--m-ap)); bottom: var(--m-ap); pointer-events: none;
   font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
+/* ── the marks on a square of gear (src/shell/widgets/gear-marks.js) ── */
+:root[data-ui="iron"] .gm { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+:root[data-ui="iron"] .ik-sock.has-gm .hw-need { display: none; }   /* the Item Level turned red says it */
+:root[data-ui="iron"] .gm-il { position: absolute; left: calc(2 * var(--m-ap)); bottom: var(--m-ap); font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-head);
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .gm-il.is-fine { color: var(--k-lamp-1); }
+:root[data-ui="iron"] .gm-il.is-short { color: var(--k-loss); }
+:root[data-ui="iron"] :is(.gm-cut, .gm-up, .gm-who) { image-rendering: pixelated; }
+:root[data-ui="iron"] .gm > :is(.gm-cut, .gm-up, .gm-who) { position: absolute; top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .gm-cut { left: calc(2 * var(--m-ap)); width: 14px; height: 14px; background: 0 0 / 64px 64px no-repeat; background-position: -50px -50px; }   /* the cut's own mark, off its icon's corner */
+:root[data-ui="iron"] .gm-cut.is-reinforced { background-image: url('../../assets/icons-bundle/pixel/items/steel_boots_reinforced.png'); }
+:root[data-ui="iron"] .gm-cut.is-fitted { background-image: url('../../assets/icons-bundle/pixel/items/steel_boots_fitted.png'); }
+:root[data-ui="iron"] .gm-cut.is-true { background-image: url('../../assets/icons-bundle/pixel/items/steel_sword_true.png'); }
+:root[data-ui="iron"] .gm-cut.is-heavy { background-image: url('../../assets/icons-bundle/pixel/items/steel_sword_heavy.png'); }
+:root[data-ui="iron"] .gm-up { right: calc(1.5 * var(--m-ap)); width: 14px; height: 14px; background: url('../../assets/ui/iron/shop/v-up.png') 0 0 / 100% 100%; }
+:root[data-ui="iron"] .gm-who { right: calc(1.5 * var(--m-ap)); width: 16px; height: 16px; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-gain); }
+:root[data-ui="iron"] .hs-shell .has-gm :is(.ah-lock, .hw-lock, .sp-lk) { bottom: auto; top: calc(9 * var(--m-ap)); }   /* the Item Level has its corner */
+:root[data-ui="iron"] .hs-shell .ik-sock:not(.has-gm) > .hw-need { bottom: auto; top: calc(2 * var(--m-ap)); }   /* ammunition: its count fills the row below */
+:root[data-ui="iron"] .hs-shell .has-gm .hw-new { top: calc(9 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-sock.is-spare :is(.hh-icon, .gm-cut) { opacity: .42; }
+:root[data-ui="iron"] .ik-sock.is-spare .gm-il { opacity: .75; }
+:root[data-ui="iron"] .ik-sock.has-gm > :is(.ik-q, .hw-count):not(:empty)::before { content: '\d7 '; }   /* ×: a count beside a Level says it is one */
+:root[data-ui="iron"] .gm-key { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .gm-key > li { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); gap: 12px; align-items: center; }
+:root[data-ui="iron"] .gm-key > .is-cut { grid-template-columns: 14px minmax(0, 1fr); }
 :root[data-ui="iron"] .ik-sock > .ik-key { position: absolute; left: calc(1.5 * var(--m-ap)); top: 0; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .ik-sock[class*=" r-"]::before { content: ''; position: absolute; z-index: 1; left: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap));

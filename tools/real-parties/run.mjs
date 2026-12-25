@@ -5,6 +5,7 @@
 //   node tools/real-parties/run.mjs --change my.mjs --against base.json  the same with one change, beside the kept reading
 //   node tools/real-parties/run.mjs --root /path/to/other/copy --against base.json      another copy of the code
 //   node tools/real-parties/run.mjs --quick                              one hour, four seeds, about a minute a stance on four cores
+//   node tools/real-parties/run.mjs --hold                               Levels and skills stay as copied, for long hunts
 //   options: --only P3,P7  --stance bold|steady  --start deep|one  --hours 4  --seeds 6  --jobs 4
 //
 // THE PARTIES (parties.json) are the server's own reads of hunts real players had open (hr_hunt_instance_read and hr_perks_of, SELECT only): what each
@@ -48,7 +49,7 @@ export function depthOf(row, s) {
 
 /** ONE HUNT: `party` (a parties.json row) for `hours` from a fresh walk in. `exact` { from }: the world, secret and supplies of the read itself, for the
     check against the live journal (copy.mjs --check). Answers totals an hour and the journal of its windows. */
-export async function play(G, party, { stance = 'bold', start = 'deep', hours = 4, seed = 1, change = null, exact = false } = {}) {
+export async function play(G, party, { stance = 'bold', start = 'deep', hours = 4, seed = 1, change = null, exact = false, hold = false } = {}) {
   const { S, AC, XP, D, ITEMS, MONSTERS } = G;
   const read = structuredClone(party.read), inst = read.instance, row = D.DANGER_GROUNDS[inst.hunt];
   const deepest = stance === 'bold' ? row.topStep + (25 - D.DEPTHS) * D.DEEP.stepsPerDepth : row.topStep;
@@ -99,9 +100,9 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
       m.huntSession = { ...m.huntSession, swingIndex: h.swing_to, nextSwingAtMs: Date.parse(h.next_swing_at), staminaMs: h.stamina, carry: h.carry || {},
         bag: Object.fromEntries(Object.entries(m.huntSession.bag).map(([id, l]) => [id, { ...l, left: Math.max(0, (l.left ?? l.loaded) - ((h.uses || {})[id] || 0)) }])) };
       m.unitId = h.unit_id; m.hp = d.hp; m.gold += (d.gold || 0) - bill;
-      const skills = { ...m.skills }; for (const [k, v] of Object.entries(d.xp || {})) skills[k] = (skills[k] || 0) + v; m.skills = skills;
+      const skills = { ...m.skills }; for (const [k, v] of Object.entries(d.xp || {})) skills[k] = (skills[k] || 0) + v; if (!hold) m.skills = skills;
       if (d.xp_frac) m.xpFrac = { ...m.xpFrac, ...d.xp_frac };
-      m.levelXp = Math.max(0, m.levelXp + (d.level_xp || 0));
+      if (!hold) m.levelXp = Math.max(0, m.levelXp + (d.level_xp || 0));
       if (h.ended) { m.gone = true; m.why = h.ended.reason; }
     }
     if (drops) { T.rares += drops.found.length; for (const m of playing) m._drops = { ...m._drops, pity: drops.pity[m.key] }; }
@@ -173,7 +174,7 @@ async function main() {
   for (const stance of stances) for (const p of parties) {
     const key = p.id + ' ' + p.hunt + ' (Levels ' + p.levels.join(', ') + ') ' + stance;
     all[key] = [];
-    for (let seed = 1; seed <= seeds; seed++) jobs.push({ id: p.id, stance, start, hours, seed, key });
+    for (let seed = 1; seed <= seeds; seed++) jobs.push({ hold: process.argv.includes('--hold'), id: p.id, stance, start, hours, seed, key });
   }
   await new Promise((done, fail) => {
     let left = jobs.length;

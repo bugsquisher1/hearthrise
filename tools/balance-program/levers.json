@@ -10259,7 +10259,7 @@
    "name": "An outgrown ground fades past its band",
    "sites": [],
    "definition": "each Level of a hero over a ground's topLevel (its band's top Level) takes the row's fadeSteps (PAY.levelSteps where unset) own steps, instead of PAY.levelSteps, off the gap its Level XP and its coin are paid by (src/core/hunt/danger.js fadeGap, inside levelGap), bounded below by PAY.floor and PAY.coinFloor; inside the band nothing moves; drops read no Level",
-   "range": "whole steps, never under RATE_RULE.fadeLeast (6): the fewest that leave the next open ground RATE_RULE.stepUp (1.1) of staying at the first Level it takes a party past this one (12-targets C-11)",
+   "range": "whole steps, never under RATE_RULE.fadeLeast (6) and never over what the ground took before the rule (FADE_MOST): the fewest that leave the next open ground RATE_RULE.stepUp (1.1) of staying at the first Level it takes a party past this one (12-targets C-11)",
    "touches": "which ground pays a company most once it is past a band, so the road's pick and the advice; nothing inside a band, no fight, no drop, no server ceiling (the coin's is read at the entry Level)",
    "outcomes": [
     "levelXpPerH",
@@ -10315,7 +10315,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (2026-12-25, tools/ground-rates.mjs --past: the rule's two parties past every open ground's last Level and on the grounds that follow, 4 seeds x 2 h)",
-   "authored": "a3f762b195c002c9"
+   "authored": "65df09c5a1982bbf"
   },
   {
    "id": "danger.boss-pay",

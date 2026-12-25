@@ -26,7 +26,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { wage } from '../src/data/wage.js';
 import { payPm } from '../src/core/gold-estimate.js';
 import { packPrint } from './lib/danger-band.mjs';
-import { RATE_RULE, againstRule, barePast, bareEntry, isStart, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates } from './lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, barePast, bareEntry, isStart, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates, FADE_MOST } from './lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'src', 'data', 'ground-rates.js'), READINGS = join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json');
@@ -43,7 +43,7 @@ const OPEN_IDS = OPEN_HUNTS.map((h) => h.id);
 /** Where a ground's drop past its last Level is judged, off which grounds are open. */
 export const pastOf = (g) => nextPast(g, DANGER_GROUNDS, HUNT_INDEX, OPEN_IDS);
 const solved = (g, reading) => {
-  const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY), fadeSteps = solveFadeSteps(reading.past ?? [], row, PAY);
+  const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY), fadeSteps = solveFadeSteps(reading.past ?? [], row, PAY, RATE_RULE, FADE_MOST[g]);
   return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...(entrySteps === null ? {} : { entrySteps }), ...(fadeSteps === null ? {} : { fadeSteps }) };
 };
 /** A ground whose first Levels are played too: any with Levels under its reference. */
@@ -129,8 +129,8 @@ async function main() {
     for (const g of only) {
       const { past: old = [], print, ...rest } = kept[g], past = pastReading(g), row = DANGER_GROUNDS[g], was = row.fadeSteps;
       /* what the best next ground pays of staying as the list tells it now: inside the band over the step up nothing moves (a number in its band is done) */
-      const up = Math.min(...past.map((x) => x.best / barePast(x.stay, 2 * PAY.levelSteps - was, x.level, row, PAY)));
-      if (JSON.stringify(old.map((x) => [x.level, x.next])) === JSON.stringify(past.map((x) => [x.level, x.next])) && up >= RATE_RULE.stepUp && was >= RATE_RULE.fadeLeast && (was === RATE_RULE.fadeLeast || up <= RATE_RULE.stepUp * (1 + RATE_RULE.goldBand))) continue;
+      const least = Math.min(RATE_RULE.fadeLeast, FADE_MOST[g] ?? Infinity), up = Math.min(...past.map((x) => x.best / barePast(x.stay, 2 * PAY.levelSteps - was, x.level, row, PAY)));
+      if (JSON.stringify(old.map((x) => [x.level, x.next])) === JSON.stringify(past.map((x) => [x.level, x.next])) && up >= RATE_RULE.stepUp && was >= least && was <= (FADE_MOST[g] ?? was) && (was === least || up <= RATE_RULE.stepUp * (1 + RATE_RULE.goldBand))) continue;
       kept[g] = { ...rest, ...(past.length ? { past } : {}), print };
       const now = solved(g, kept[g]).fadeSteps;
       if (now !== was) console.log(`${g.padEnd(22)} ${was} -> ${now} steps a Level past ${DANGER_GROUNDS[g].topLevel}`);

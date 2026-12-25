@@ -15,6 +15,7 @@
 //   GR-7  a ground pays its entry Level what it pays its reference Level: raised by the fewest whole steps where it reads under it by more than the band, by none elsewhere
 //   GR-8  past its last Level a ground pays less by the fewest whole steps that leave the next open ground worth the rule's step up, spread over the Levels
 //         before that ground opens; every open ground is measured against the ones that follow it now, and none keeps its pay for ever
+//   GR-9  no ground drops faster past its last Level than it did before the rule
 //   GR-5  (--play) each ground is played for an hour by each party and pays within 20% of the rule's gold: a change to combat, gear or monsters that
 //         moved a ground's pay is refused here, and one command sets it right
 //   node tests/ground-rates.mjs             GR-1 to GR-4
@@ -36,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { DANGER_GROUNDS, PAY } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
 import { pastOf, problems, readings } from '../tools/ground-rates.mjs';
-import { RATE_RULE, againstRule, barePast, bareEntry, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, barePast, bareEntry, leansOf, nextPast, solveEntrySteps, solveFadeSteps, FADE_MOST, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = readFileSync(join(ROOT, 'src', 'data', 'danger.js'), 'utf8');
@@ -108,6 +109,7 @@ function pastHolds(solve = solveFadeSteps, follows = nextPast) {
     if (!(Number.isInteger(steps) && least(steps) >= RATE_RULE.stepUp - 1e-9 && (least(steps - 1) < RATE_RULE.stepUp || steps === RATE_RULE.fadeLeast))) out.push('GR-8 the next ground pays ' + least(steps).toFixed(3) + ' of staying from Level ' + past[0].level + ', by ' + steps + ' steps a Level');
   }
   if (solve([{ level: 21, stay: 500, best: 1000 }], row, PAY) !== RATE_RULE.fadeLeast || solve([], row, PAY) !== RATE_RULE.fadeLeast) out.push('GR-8 a ground well under the next, or with none, does not drop by the least');
+  if (solve([{ level: 21, stay: 1000, best: 1000 }], row, PAY, RATE_RULE, 4) !== 4 || solve([], row, PAY, RATE_RULE, 3) !== 3) out.push('GR-8 a ground drops faster than it did before the rule');
   if (solve([], {}, PAY) !== null) out.push('GR-8 a ground with no last Level drops');
   if (Math.abs(barePast(1000 * (1 + PAY.payStepXp) ** (-(9 - PAY.levelSteps) * 3), 9, 23, row, PAY) - 1000) > 1e-9) out.push('GR-8 a ground played on its own steps reads another number');
   const rows = { low: { topLevel: 20, gearLevel: 10 }, twin: { topLevel: 25, gearLevel: 10 }, far: { topLevel: 40, gearLevel: 20 }, shut: { topLevel: 30, gearLevel: 20 } }, hunts = { low: { band: [10, 20] }, twin: { band: [15, 25] }, far: { band: [27, 40] }, shut: { band: [18, 30] } };
@@ -116,7 +118,9 @@ function pastHolds(solve = solveFadeSteps, follows = nextPast) {
   return out;
 }
 
-const judge = ({ src = SRC, solve, leans, leanSolve, entrySolve, pastSolve, follows, ...w } = {}) => [...pastHolds(pastSolve, follows), ...entryHolds(entrySolve), ...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve), ...leanHolds(leans, leanSolve)];
+const slower = (rates = GROUND_RATES) => Object.entries(FADE_MOST).filter(([g, most]) => rates[g]?.fadeSteps > most).map(([g, most]) => `GR-9 ${g} takes ${rates[g].fadeSteps} steps a Level past its last, over the ${most} it took before the rule`);
+
+const judge = ({ src = SRC, solve, leans, leanSolve, entrySolve, pastSolve, follows, ...w } = {}) => [...pastHolds(pastSolve, follows), ...slower(w.rates), ...entryHolds(entrySolve), ...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve), ...leanHolds(leans, leanSolve)];
 
 const argv = process.argv.slice(2);
 if (argv.includes('--play')) {
@@ -139,11 +143,13 @@ if (argv.includes('--mutate')) {
     ['the whole drop taken at the first Level past', { pastSolve: (p, r, pay) => solveFadeSteps(p.map((x) => ({ ...x, level: r.topLevel + 1 })), r, pay) }, 'GR-8'],
     ['only the first Level past is judged', { pastSolve: (p, r, pay) => solveFadeSteps(p.slice(0, 1), r, pay) }, 'GR-8'],
     ['a ground that keeps its pay past its last Level', { pastSolve: () => PAY.levelSteps }, 'GR-8'],
+    ['a ground that drops faster than it did', { pastSolve: (p, r, pay) => solveFadeSteps(p, r, pay) }, 'GR-8'],
     ['twenty steps a Level for every ground', { pastSolve: (p, r) => (Number.isInteger(r.topLevel) ? 20 : null) }, 'GR-8'],
     ['a closed ground counted as the next one', { follows: (g, r, h) => nextPast(g, r, h, Object.keys(r)) }, 'GR-8'],
     ['another ground opened since it was measured', { past: (g) => (g === one ? [{ level: 76, next: ['the_saltings'] }] : pastOf(g)) }, 'GR-2'],
     ['an open ground with no last Level', { grounds: { ...DANGER_GROUNDS, [one]: without(DANGER_GROUNDS[one], 'topLevel') } }, 'GR-2'],
     ['a ground never measured at its entry Level', { kept: { ...kept, muster_barrows: without(kept.muster_barrows, 'entry') } }, 'GR-2'],
+    ['a shipped drop faster than before the rule', rates({ fadeSteps: FADE_MOST[one] + 1 }), 'GR-9'],
     ['a kill rate typed on a row', { src: SRC.replace(row, row + 'refKillsHead: 130, ') }, 'GR-1'],
     ['the old rows rate typed on a row', { src: SRC.replace(row, row + 'rowsKillsHead: 130, ') }, 'GR-1'],
     ['a solved coin level nudged by hand', rates({ coinPm: GROUND_RATES[one].coinPm + 10 }), 'GR-2'],

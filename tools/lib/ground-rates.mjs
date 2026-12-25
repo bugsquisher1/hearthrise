@@ -29,7 +29,8 @@
 // ground of a higher gear tier takes the party past this one's last, that ground pays `stepUp` of staying. Pay is what the Hunts list tells the four back at its
 // hold (src/data/ground-pay.js, played by ground-pay.mjs): half Level XP, half gold after supplies. So where the next ground opens Levels later the pay falls over all of them, and a party between two grounds is not cut to
 // half with nowhere to go. `fadeLeast` is the least a Level takes, everywhere (about 4%): at 3 a lone hero at 15 to 18 was told more by the Sewer, eight Levels
-// outgrown, than by Wickstead. Never typed: 21 grounds carried a hand's number, 3 to 75, until 2026-12-25.
+// outgrown, than by Wickstead. But no ground drops faster than it did before the rule (FADE_MOST; the owner: a player is never punished for
+// staying with something). Never typed: 21 grounds carried a hand's number, 3 to 75, until 2026-12-25.
 // THE START GROUND (a row with openStep) is hunted in minutes and has its own clock (Tyler 2026-12-19, "3-5 minutes ish"): a kill there pays the most a
 // kill may (PAY.refKillsHead) and its gold keeps pace with its Level XP.
 // PARTIES ARE PLAYED WITH NO LEARNED TALENTS, as the hours table and the wage were cut: Talents lift every ground of a Level alike (2026-12-24: x1.2
@@ -107,17 +108,22 @@ export function nextPast(g, rows, hunts, open) {
 }
 const PAST_LEVELS = 40;
 
+/** The steps each ground took on the day the rule came (2026-12-25; the Pyre Field none of its own). No ground drops faster than it did, so nobody is paid less for
+ *  staying than before: the solved number stops here. A ground opened later has no line. */
+export const FADE_MOST = Object.freeze({ muster_barrows: 30, hasks_ford: 3, meadowbrook_thicket: 75, wickstead: 52, millrace_sewer: 6, mosslight_glade: 22, quickthorn_maze: 18, bellstone_cut: 60, hobbs_fell: 32, coppercap_warrens: 3,
+  greenfire_smelter: 3, the_slake: 3, the_saltings: 3, pyre_field: 2, the_icehouse: 20, krells_hold: 14, ash_gardens: 20, the_tanyards: 20, lime_kilns: 20, ox_road: 3, wyvern_roost: 5, sallow_moss: 20, cobalt_delvings: 20, charwood: 20, gallowgate: 20 });
+
 /** `stay`, an hour past the last Level, as it would read with no steps of the ground's own (`played`: the fadeSteps it was played on). */
 export const barePast = (stay, played, level, row, pay) => stay * (1 + pay.payStepXp) ** (((played ?? pay.levelSteps) - pay.levelSteps) * (level - row.topLevel));
 
 /**
  * The steps each Level past `row.topLevel` takes, or null on a ground with no last Level: the fewest whole steps, never under rule.fadeLeast, that leave the best
- * next ground paying rule.stepUp of staying at every Level. `past`: [{ level, stay (a barePast reading), best (what the best next ground pays) }].
+ * next ground paying rule.stepUp of staying at every Level, and never over `most` (FADE_MOST). `past`: [{ level, stay (a barePast reading), best (what the best next ground pays) }].
  */
-export function solveFadeSteps(past, row, pay, rule = RATE_RULE) {
+export function solveFadeSteps(past, row, pay, rule = RATE_RULE, most = Infinity) {
   if (!Number.isInteger(row.topLevel)) return null;
-  return Math.max(rule.fadeLeast, ...past.map(({ level, stay, best }) => {
+  return Math.min(most, Math.max(rule.fadeLeast, ...past.map(({ level, stay, best }) => {
     if (!(stay > 0 && best > 0 && level > row.topLevel)) throw new Error('ground-rates: not a reading past the last Level: ' + JSON.stringify({ level, stay, best }));
     return pay.levelSteps + Math.ceil(Math.log((stay * rule.stepUp) / best) / Math.log(1 + pay.payStepXp) / (level - row.topLevel) - 1e-9);
-  }));
+  })));
 }

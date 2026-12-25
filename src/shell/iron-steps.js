@@ -16,6 +16,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { t } from '../render/player-text.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
+import { gotoKey, targetOf } from './goto.js';
 
 const SEWER = 'millrace_sewer', REPORT = 'hunt-summary';
 const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q;
@@ -52,6 +53,13 @@ const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof
 export const talentsCard = (card) => ({ ...card, said: true, part: 'auto', win: 'talents', whole: true, near: true, title: t('early.gs_title'), text: t('early.gs_auto'),
   rings: [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])')] });
 
+/* A Rare on the stage hides the report's recruit panel; its foot then holds the press, under its own name. */
+const recruitPress = (doc) => {
+  const panel = inWin(REPORT, '.rn-party:not([hidden]) .hh-tool');
+  return doc.querySelector(panel) ? { text: t('coach.recruit_report'), rings: [panel] }
+    : { text: t('coach.recruit_summary'), rings: [inWin(REPORT, '[data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]')] };
+};
+
 export function stepCard(ctx, card) {
   if (!card) return card;
   const id = RULES[card.id], step = STEPS[card.id];
@@ -66,7 +74,7 @@ export function stepCard(ctx, card) {
   if (card.id === 'cellar_talents') return topOf(ctx.wm) === 'talents' ? { ...talentsCard(card), textIn: null } : card;
   if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,
     rings: [inWin('recruit', '[data-hs-act="recruit-send"]:not([disabled])')] };
-  if (card.id === 'recruit_town' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, text: t('coach.recruit_report'), textIn: null, rings: [inWin(REPORT, '.rn-party .hh-tool')] };
+  if (card.id === 'recruit_town' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, textIn: null, ...recruitPress(ctx.doc) };
   if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {

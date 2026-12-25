@@ -508,6 +508,8 @@ export async function rules(base) {
     const say = (id, ...open) => { const c = I.stepCard(cx(...open), card(id)); return [c.title, c.text, c.shuts || null, (c.rings || []).length > 0]; };
     is('the open Hunt Report', [I.stepCard(cx('hunt-summary'), card('talent_point')).rings, I.reportStep(cx('hunt-summary'), card('talent_point'), true)],
       [['[data-hs-win="hunt-summary"] .rp-home:not([hidden])', '[data-hs-win="hunt-summary"] .rp-close'], { title: 'Next: Talents', text: 'Close this report to spend Talent Points.' }]);
+    { const press = (panel) => { const c = I.stepCard({ ...cx('hunt-summary'), doc: { querySelector: (q) => (panel && q.includes('.rn-party:not([hidden])') ? {} : null) } }, card('recruit_town')); return [c.text.split('Press ')[1], c.rings.length, c.rings[0].includes('.rn-party') ? 'panel' : /data-hs-act="next-ground"/.test(c.rings[0]) ? 'foot' : c.rings[0]]; };
+      is('the recruits on the report, and with a Rare over their panel', [press(true), press(false)], [['Recruit Heroes.', 1, 'panel'], ['Recruit Party.', 1, 'foot']]); }
     is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Close this report. Cook a meal, spend Talent Points and take a task before the next hunt.' });
     is('the report with the tips off', I.reportStep(cx('hunt-summary'), card('talent_point'), false), null);
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
@@ -700,6 +702,7 @@ const MUTANTS = [
   ['a deed short of its materials is a step (TO-18)', 'src/data/hunt-tutorial.js', ' || deed.items.some((x) => !(f.bag && f.bag[x.id] >= x.qty))', '', 'TO-18'],
   ['Next Steps rings nothing (TO-18)', 'src/data/hunt-tutorial.js', '...goals[0].way, ', '', 'TO-18'],
   ['Challenge is taught with no tank (TO-10)', 'src/data/hunt-tutorial.js', '    if (!tank) return null;\n', "    if (!tank) return { text: t('coach.sewer_challenge_any') };\n", 'TO-10'],
+  ['a Rare on the report hides the recruit press (TO-20)', 'src/shell/iron-steps.js', 'return doc.querySelector(panel) ?', 'return true ?', 'TO-20'],
   ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && isFirst(ctx.character)) {', 'if (false) {', 'TO-20'],
   ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
   ['on a phone the task taken, the meal is never asked for (TO-20)', 'src/shell/launcher-coach.js', "'roast_wait', 'first_roast', ", '', 'TO-20'],

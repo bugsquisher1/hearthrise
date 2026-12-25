@@ -127,7 +127,7 @@ function headCount(M, g) {
   });
   return n;
 }
-const BOSSES = new Set(['rat_king', 'grayjaw', 'chief_coppercap', 'rook_poacher']);
+const BOSSES = new Set(['gnawler', 'rat_king', 'grayjaw', 'chief_coppercap', 'rook_poacher']);
 
 const cases = {
   'packs-on-the-map': (M) => {

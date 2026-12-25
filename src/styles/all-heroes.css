@@ -111,6 +111,7 @@
 :root[data-ui="iron"] :is(.ah-mv, .ah-foot) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .ah-mv.is-rule { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :root[data-ui="iron"] .hs-win .ah :is(.ah-mv, .ah-foot) > .hh-tool.hh-tool { min-width: 0; padding-inline: 4px; }
+:root[data-ui="iron"] .hs-win .ah .ah-mv > .hh-tool.hh-tool { overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; }   /* "Happy Gilmore" ran out of its press */
 :root[data-ui="iron"] .ah-col { display: grid; gap: 6px; }
 :root[data-ui="iron"] .ah-back { display: flex; align-items: center; gap: 10px; }
 :root[data-ui="iron"] .ah-back > b { color: var(--k-title); }

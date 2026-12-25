@@ -136,7 +136,8 @@ export const wanders = (inst, m) => { const r = roleOf(inst, m); return !!r && r
  */
 export function reaimOf(inst, m) {
   const role = roleOf(inst, m);
-  if (!role || role.reach === 'spread' || held(role, m, inst) || keptOn(m)) return null;
+  if (!role || role.reach === 'spread' || held(role, m, inst)) return null;
+  if (keptOn(m)) return null;
   const cur = inst.world.units.find((u) => u.id === m.target && u.alive && isHero(u));
   if (cur && keepsTarget(inst, m)) return null;
   const keep = ROW_OF_REACH[role.reach];

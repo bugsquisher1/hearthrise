@@ -258,18 +258,11 @@ export function holderTank(inst) {
 export function challengeable(inst, k) {
   return inReachOf(inst, k);
 }
-<<<<<<< ours
-/** THE CHALLENGE HOLDS ON: the monsters already held on tank `k` in its reach whose hold runs out before its next Challenge could land, and that would
-    turn away then (monster-roles.js wanders: a Shooter, a Caster). The tank's Challenge renews them, so what it holds never leaves it for a moment
-    and comes back. Until 2026-12-25 each hold ran out first: one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway. */
-export const renewable = (inst, k) => (!isTank(k) || !k.alive ? []
-=======
 /** THE CHALLENGE HOLDS ON: the monsters tank `k` already holds in its reach whose hold ends before its next Challenge could land, and that would turn
     away then (monster-roles.js wanders: a Shooter, a Caster). The Challenge renews them, so what it holds never leaves for a moment and comes back.
     The Talents of v0.3.44 dropped the old Hold Fast, and one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway,
     and only the holding tank renews: what a second tank picked up goes to the holder when its hold ends. */
 export const renewable = (inst, k) => (!isTank(k) || !k.alive || holderTank(inst) !== k ? []
->>>>>>> theirs
   : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && CHALLENGE.radius >= cheb(m, k) && wanders(inst, m)));
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {

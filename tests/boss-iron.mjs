@@ -134,10 +134,11 @@ async function checks(overrides, shots, opts) {
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2 && (document.querySelectorAll(w + '.hmap-pin').length > 2 || !document.querySelector(w + '.hmap-tab')), W, 15000);
       if (ok && !o.today && !(await page.$(pick))) { await press(page, '.hmap-tab[data-region="' + (HUNT_CHART.find((c) => c.pins.some((x) => x.hunt === o.hunt)) || HUNT_CHART[0]).region + '"]'); await wait(page, (s) => !!document.querySelector(s), pick, 8000); }
       ok = ok && !!(await page.$(pick)) && await page.evaluate((s) => { document.querySelector(s).click(); return true; }, pick);
+      /* the waits are ceilings: with the first pages of a run open together his room took 10 s to draw (2026-12-25), and one that never comes is red all the same */
       if (ok && !o.today) {
         await page.waitForTimeout(200);
-        ok = await wait(page, (w) => { const b = document.querySelector(w + '.hw-hd-tab[data-tab="boss"]'); return !!b && b.getClientRects().length > 0; }, W, 8000);
-        if (ok && side === 'boss') { await press(page, '.hw-hd-tab[data-tab="boss"]'); ok = await wait(page, (w) => { const c = document.querySelector(w + '.bf-room > canvas'); return !!c && c.width > 0; }, W, 10000); }
+        ok = await wait(page, (w) => { const b = document.querySelector(w + '.hw-hd-tab[data-tab="boss"]'); return !!b && b.getClientRects().length > 0; }, W, 20000);
+        if (ok && side === 'boss') { await press(page, '.hw-hd-tab[data-tab="boss"]'); ok = await wait(page, (w) => { const c = document.querySelector(w + '.bf-room > canvas'); return !!c && c.width > 0; }, W, 30000); }
         await page.waitForTimeout(500);
       }
       if (!ok) fails.push(id + ' CONTROL: the boss\'s page did not open for ' + o.hunt + ' at ' + viewport.width);

@@ -203,7 +203,7 @@ export const HERO_CUT_CAP_PM = 500;
 const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);
 /* a monster casts no rune: its status has one tier */
 const ONE_TIER = Object.freeze([1000]);
-/* a crafted meal's or drink's effect on the hero (src/data/supply-perks.js): a drink's 10 s, a meal's a minute */
+/* a crafted meal's or drink's effect on the hero (src/data/supply-perks.js): a drink's 20 s, a meal's a minute */
 const supply = (id, name, key, kind, fx) => Object.freeze({ id, name, key, hidden: true, supply: kind, durationMs: kind === 'drink' ? 20000 : 60000, maxStacks: 1, ...fx });
 
 /* The five rune tiers (src/data/runes.js): Rend's bleed lands +10% a tier above Chalked, the step every rune spell takes

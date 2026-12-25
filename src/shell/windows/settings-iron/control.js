@@ -24,7 +24,7 @@ export const pressOf = (r) => (r.type === 'action' ? IK.btn(t('setwin.row_' + r.
 function controlHtml(r) {
   const at = 'data-hs-act="set" data-sid="' + esc(r.id) + '" aria-label="' + esc(labelOf(r)) + '"';
   if (r.type === 'toggle') return switchHtml(r);
-  if (r.type === 'choice') return '<select class="si-pick" ' + at + '>' + r.options.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.k ? t('setwin.row_' + o.k) : o.label) + '</option>').join('') + '</select>';
+  if (r.type === 'choice') return '<select class="si-pick" ' + at + '>' + r.options.map((o) => '<option value="' + esc(o.value) + '"' + (o.off ? ' disabled' : '') + '>' + esc(o.k ? t('setwin.row_' + o.k) : o.label) + '</option>').join('') + '</select>';
   if (r.type === 'slider') return '<span class="si-slide"><input type="range" min="' + r.options.min + '" max="' + r.options.max + '" step="' + r.options.step + '" ' + at + '><output></output></span>';
   return '';
 }

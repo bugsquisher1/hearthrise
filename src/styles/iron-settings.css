@@ -122,6 +122,12 @@
 
 /* ── KEYS, THE GUIDE, THE FORMS ── */
 :root[data-ui="iron"] .si-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+/* Effects: two settings a line, so all eight stand under the small fight with no scrolling at 1366 by 768 (owner 2026-12-25) */
+:root[data-ui="iron"] .si[data-cat="effects"] .si-page { display: grid; grid-template-columns: minmax(0, 12fr) minmax(0, 14fr); column-gap: 16px; align-content: start; }
+:root[data-ui="iron"] .si[data-cat="effects"] .si-page > :is(.si-preview, .si-sec) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .si[data-cat="effects"] .si-row { gap: 8px; min-height: 38px; }
+:root[data-ui="iron"] .si[data-cat="effects"] .si-slide { gap: 8px; }
+:root[data-ui="iron"] .si[data-cat="effects"] .si-slide > input { width: 78px; }
 :root[data-ui="iron"] .si-keys > .si-row { min-height: 32px; }
 :root[data-ui="iron"] .si-code { flex: none; font: 700 var(--t-lead)/1 var(--f-ui); letter-spacing: .12em; color: var(--k-value); user-select: all; }
 :root[data-ui="iron"] .si .si-key { flex: none; display: inline-block; box-sizing: border-box; min-width: 30px; min-height: 0; margin: 0; padding: 0 6px; border: 0; border-radius: 0; text-align: center; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 20px; color: var(--k-value); background: linear-gradient(var(--k-groove), var(--k-rule-dark)); box-shadow: 0 0 0 1px var(--k-void), 0 2px 0 1px var(--k-void); }

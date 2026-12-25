@@ -3135,6 +3135,13 @@ jobs:
         run: |
           node tests/boot-path-merge.mjs
           node tools/mutant-gate.mjs node tests/boot-path-merge.mjs --selftest
+      # tests/fx-settings.mjs
+      - name: Combat effect settings - small effects go first, danger marks and numbers never do
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/fx-settings.mjs
+          node tools/mutant-gate.mjs node tests/fx-settings.mjs --mutate
       # tests/item-truth.mjs
       - name: Item truth - cards and pages against played hunts
         if: ${{ !cancelled() }}

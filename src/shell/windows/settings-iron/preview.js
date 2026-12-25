@@ -10,8 +10,8 @@ import '../../../data/text/late/setwin.js';
 import { ROWS } from '../../../data/settings-iron.js';
 import { loadAtlasSet } from '../../../world/atlas.js';
 import { markShapes } from '../../../world/core/mark-shapes.js';
-import { floatShown } from '../../../hunt-view/float-prefs.js';
-import { read } from '../../settings-model.js';
+import { CHIPS_AT, FX_TIER, floatShown, fxShowOf, hiddenFx } from '../../../hunt-view/float-prefs.js';
+import { peersOf, read } from '../../settings-model.js';
 import { gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
@@ -90,7 +90,7 @@ export function mountPreview(box, ctx) {
     const step = () => {
       if (!c.isConnected) { win.clearInterval(timer); return; }
       if (doc.hidden || !ctx.character) return;
-      const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion') || win.document.documentElement.getAttribute('data-motion') === 'on', soft = !val('fx.flash');
+      const val = (id) => read(ctx, ROWS[id]), now = win.performance.now() - start, T = now % ROUND, still = !val('ui.idleMotion') || win.document.documentElement.getAttribute('data-motion') === 'on', soft = !val('fx.flash'), shown = fxShowOf(peersOf(ctx));
       const idle = (set, id) => (still ? 0 : Math.floor((now * 5) / 1000)), at = (a, n) => T >= a && T < a + n;
       g.globalAlpha = 1; g.drawImage(back, 0, 0);
       const texts = [];
@@ -101,7 +101,8 @@ export function mountPreview(box, ctx) {
         const shade = (x, r) => { g.globalAlpha = 0.38; g.fillStyle = tone('--world-shadow'); g.fillRect(Math.round(x - r), foot - 1, r * 2, 3); g.fillRect(Math.round(x - r + 3), foot - 2, r * 2 - 6, 5); g.globalAlpha = 1; };
         shade(hx, 12); shade(fx, i ? 20 : 12);
         if (show !== 'effects') { shade(ax, 12); draw(g, heroes, 'outfit_dawnward', at(850, 600) ? 'attack' : 'idle', 'e', at(850, 600) ? Math.floor((T - 850) / 100) : idle(), ax, foot - 7); }
-        const swing = at(200, 600) ? T - 200 : at(3100, 600) ? T - 3100 : -1, struck = at(1500, 400);
+        /* Effects only: a plain blow between the abilities, for Basic Attack Effects and Particles to show on */
+        const plain = show === 'effects' ? 2000 : Infinity, swing = at(200, 600) ? T - 200 : at(plain, 600) ? T - plain : at(3100, 600) ? T - 3100 : -1, struck = at(1500, 400);
         draw(g, heroes, hero, swing >= 0 ? 'attack' : struck ? 'hit' : 'idle', 'e', swing >= 0 ? Math.floor(swing / 100) : struck ? Math.floor((T - 1500) / 90) : idle(), hx, foot);
         if (T < 4900) {
           const dead = T > 3500, hits = at(1200, 600), hurt = at(420, 400), n = frameOf(hunt, foe, 'death', 'w').list.length;
@@ -111,10 +112,18 @@ export function mountPreview(box, ctx) {
         }
         const body = foot - (i ? 20 : 12);
         if (show !== 'effects' && floatShown(ctx.character, 'miss', target)) fxAt('fx_glance_spark', 2050, fx - 8, body, own);
-        fxAt(i ? 'fx_frost_lance_shatter' : 'fx_power_strike', 420, fx, body, own);
-        fxAt('fx_fire_rune_burst', 3300, fx, foot - 4, own, true);
+        const whose = show === 'effects' && i ? 'peer' : 'self', sees = (tier, by = whose, more = {}) => !hiddenFx({ tier, ...more }, by, shown);   // what the hunt would keep (fx-queue.js)
+        if (sees(FX_TIER.frequent)) fxAt(i ? 'fx_frost_lance_shatter' : 'fx_power_strike', 420, fx, body, own);
+        if (sees(FX_TIER.strong)) fxAt('fx_fire_rune_burst', 3300, fx, foot - 4, own, true);
         fxAt('fx_boss_impact', 1500, hx, foot - 14, val('fx.monster') / 100, true);
-        fxAt('fx_heal_rise', 2450, hx, foot - 20, own);
+        if (sees(FX_TIER.frequent)) fxAt('fx_heal_rise', 2450, hx, foot - 20, own);
+        if (sees(FX_TIER.basic, whose, { plain: true })) {
+          fxAt('fx_melee_slash', plain + 220, fx, body, own);
+          const k = (T - plain - 220) / 240, n = k >= 0 && k < 1 && own > 0 ? CHIPS_AT[shown.bits] : 0;
+          g.globalAlpha = own; g.fillStyle = tone('--world-chip-blood');
+          for (let j = 0; j < n; j++) { const a = ((j * 5 + 3) % 16) * 0.39; g.fillRect(Math.round(fx + Math.cos(a) * 9 * k), Math.round(body + Math.sin(a) * 6 * k + 3 * k * k), 1, 1); }
+          g.globalAlpha = 1;
+        }
         fxAt('fx_level_up', 4150, hx, foot, 1, true);
         if (show === 'effects') return;
         const mine = val('text.from') === 'me';

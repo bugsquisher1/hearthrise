@@ -18607,6 +18607,26 @@
    "why": "the pace TARGET (contract 1385 x L^1.274, the benchmark Levels, the new player's steps): read by judges and tools, never by the engine (planned knob paceContract, R12)"
   },
   {
+   "at": "src/data/fx-sets.js#FX_SETS",
+   "why": "the opacities the Combat Effects choices set, in percent: a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/fx-tier.js#FX_TIER",
+   "why": "the order the hunt's effects are let go in: drawing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/fx-tier.js#FX_COOLDOWNS",
+   "why": "the ability cooldowns an effect counts as strong from, in ms: which effects are drawn, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/fx-tier.js#FX_ROOM",
+   "why": "the most effects drawn at once in a hunt and on one body: drawing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/fx-tier.js#CHIPS_AT",
+   "why": "how many small pieces a blow throws at each Particles setting: drawing only, display, never a gameplay number"
+  },
+  {
    "at": "src/data/sound-switches.js#SOUND_VOLUME",
    "why": "the sound volume slider (0-100 in steps of 10, starts at 60): a client display preference, never read by the server or any gate"
   },

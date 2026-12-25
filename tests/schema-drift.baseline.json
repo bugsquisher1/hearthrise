@@ -1660,6 +1660,7 @@
    "hr_return_seen(p_slot integer, p_id bigint)",
    "hr_road_next(p_hunt text, p_pick jsonb, p_levels integer[], p_pays jsonb)",
    "hr_road_pick(p_levels integer[], p_pays jsonb)",
+   "hr_road_proven(p_levels integer[], p_usual text, p_est jsonb, p_bests jsonb, p_party boolean)",
    "hr_role_rank(p_role text)",
    "hr_role_view(p_user uuid, p_slot integer)",
    "hr_room_risk_of(p_user uuid, p_slot integer, p_hunt text)",

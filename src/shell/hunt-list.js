@@ -357,7 +357,7 @@ export function huntedOf(cs) {
 }
 
 /** The advice for this hero, or its party: the recommendation with what it was read from ({ row, said, levels, pays, proven, fresh }), all the server's. Null before its Level comes.
-    `row` is the usual pick, the road's (the server's Keep going walks it, 1186-keep-going.sql hr_keep_going_ground); `proven` the ground its own hunts say pays most (provenGround), or null; `fresh` the ground never hunted that goes before it, or null.
+    `row` is the usual pick, the road's (the server's Keep going walks it, 1186-keep-going.sql hr_keep_going_ground); `proven` the ground its own hunts say pays most (provenGround; the server's hr_road_proven, 3100), or null; `fresh` the ground never hunted that goes before it, or null.
     This hero's own Level is adviceLevel's: a Level it is minutes from counts as reached. */
 export function adviceOf(cs, rows = huntRows()) {
   const lv = levelOf(cs), p = partyMembershipOf(cs);

@@ -13,7 +13,7 @@
 // ci-run: node tests/keep-going.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
 // ci-run: node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
-// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/1219-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
+// mutant-anchors: supabase/migrations/1186-keep-going.sql supabase/migrations/3100-keep-going-own-records.sql supabase/migrations/1219-one-hunt-road-pick.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
 //
 //   KG-DATA    the server's copy is the data's: tools/gen-keep-going.mjs --check (the ends, the floor, the road and the pick's constants from
 //              src/data/keep-going.js and src/shell/hunt-list.js), every refusal of the generator bites, the list never names an end it may not
@@ -22,6 +22,8 @@
 //   KG-PICK    THE TWIN: hr_road_pick / hr_road_next against hunt-list.js recommendation / nextGroundFrom on 600 drawn companies (Levels,
 //              pays, the ground left), and hr_keep_going_ground against nextGroundFrom(hunt, adviceOf(cs)) on real heroes read from their
 //              own envelopes (alone and in parties, a Level about to come included)
+//   KG-OWN     THE PARTY'S OWN HUNTS (3100-keep-going-own-records.sql): hr_road_proven against hunt-list.js provenGround on 600 drawn companies, and real heroes
+//              with records of their own: Keep Going names the very ground the list recommends off the one they left, or stays (Tyler 2026-12-25)
 //   KG-CLOSED  BOTH PATHS, THE BROWSER CLOSED: the world tick's engine ends a Mill Cellar hunt `outgrown`. Switch off: nothing starts (GR-81).
 //              Switch on: the hero waits (keep, its job untouched), the after-hunt sweep sends it to the end card's next ground (the twin's
 //              answer, the client's too), once; that hunt runs on the server with nobody watching and ends on stamina, and nothing
@@ -223,6 +225,28 @@ async function pickArm(db) {
   }
   if (off > 3) bad.push(`KG-PICK ${off} of ${cases.length} drawn companies read apart`);
   if (!cases.some((c, i) => got[i] && got[i].next) || !cases.some((c, i) => got[i] && got[i].pick && got[i].pick.said === false)) bad.push('KG-PICK CONTROL: the draw never moved on or never read the road by Level');
+  /* KG-OWN: its own hunts, drawn near a tie as often as far from one */
+  const L4 = [45, 46, 44, 44], own = [];
+  for (let i = 0; i < 600; i++) {
+    const n = int(1, 4), base = int(1, 60), levels = i % 6 ? Array.from({ length: n }, () => (rnd() < 0.05 ? null : base + int(0, 3))) : L4;
+    const near = rows.filter((r) => r.band[0] <= base + 4 && r.band[1] >= base - 6), usual = near.length ? near[int(0, near.length - 1)].hunt : rows[int(0, rows.length - 1)].hunt;
+    const grounds = {};
+    for (const r of rows) if (rnd() < 0.7) grounds[r.hunt] = Object.fromEntries(['solo', 'party'].filter(() => rnd() < 0.8).map((k) => [k, { xp_h: rnd() < 0.1 ? 0 : int(90, 110) * 1000, balance_h: int(-3, 3) * 1000, supply_h: 5 }]));
+    own.push({ levels, usual, grounds, est: rnd() < 0.7 ? { open: 200, xp: int(80, 112) * 1000, gold: 9000 } : null, party: rnd() < 0.6 });
+  }
+  const { huntBestsOf } = await imp('src/session/hunt-sections.js');
+  const said = await q(db, `select (c->>'i')::int as i, public.hr_road_proven(array(select (x #>> '{}')::int from jsonb_array_elements(c->'levels') x), c->>'usual', c->'est', c->'grounds', (c->>'party')::boolean) as hunt
+    from jsonb_array_elements($1::jsonb) c order by 1`, [JSON.stringify(own.map((c, i) => ({ i, ...c })))]);
+  const kinds = { none: 0, usual: 0, other: 0 };
+  let apart = 0;
+  for (const g of said) {
+    const c = own[g.i], bests = huntBestsOf({ read: (k) => (k === 'hunt_bests' ? { min_ms: 600000, grounds: c.grounds } : undefined) });
+    const p = L.provenGround(c.levels.filter(Number.isInteger), rows, rows.find((r) => r.hunt === c.usual), c.est, bests, c.party), want = p ? p.hunt : null;
+    kinds[!want ? 'none' : want === c.usual ? 'usual' : 'other']++;
+    if (want !== (g.hunt || null) && apart++ < 3) bad.push('KG-OWN the server names ' + g.hunt + ', hunt-list.js ' + want + ' for ' + JSON.stringify(c));
+  }
+  if (apart > 3) bad.push(`KG-OWN ${apart} of ${own.length} drawn companies read apart`);
+  if (Object.values(kinds).some((n) => n < 30)) bad.push('KG-OWN CONTROL: the draw is one-sided ' + JSON.stringify(kinds));
   /* REAL HEROES, read from their own envelopes: alone at several Levels (one a few XP under its next, so the advice reads it there), and a party */
   await H.inTx(db, async () => {
     await heroes(db, A, 4);
@@ -243,6 +267,25 @@ async function pickArm(db) {
     r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 3, $1::uuid)', [idem()]);
     if (!r || r.ok !== true) throw new Error('own invite: ' + JSON.stringify(r));
     for (const s of [0, 1, 3]) for (const h of [CELLAR, THICKET, 'wickstead']) await read('party', s, h);
+    /* ...and with records of their own: Tyler's numbers, then the estimate's pick paying best */
+    const best = (s, hunt, mode, xp, gold) => db.query(`insert into public.hunt_bests (user_id, slot, hunt_id, mode, xp_h, balance_h, xp_session, balance_session) values ($1, $2, $3, $4, $5, $6, gen_random_uuid(), gen_random_uuid())
+      on conflict (user_id, slot, hunt_id, mode) do update set xp_h = excluded.xp_h, balance_h = excluded.balance_h`, [A, s, hunt, mode, xp, gold]);
+    for (const s of [0, 1, 3]) await levelTo(db, A, s, 44, 0);
+    const before = await read('own', 0, 'coppercap_warrens');
+    if (before === 'hasks_ford') bad.push('KG-OWN CONTROL: with no records of their own three of 44 already leave Coppercap for Hask\'s Ford');
+    for (const [h, xp, gold] of [['coppercap_warrens', 257139, 9969], ['greenfire_smelter', 285634, 16200], ['hasks_ford', 338349, 19607]]) await best(0, h, 'party', xp, gold);
+    const at = {};
+    for (const h of ['coppercap_warrens', 'greenfire_smelter', 'hasks_ford', 'the_icehouse', CELLAR]) at[h] = await read('own', 0, h);
+    if (at.coppercap_warrens !== 'hasks_ford' || at.greenfire_smelter !== 'hasks_ford' || at.hasks_ford !== null) bad.push('KG-OWN his party is not sent to the ground it earned most on: ' + JSON.stringify(at));
+    /* a ground closed since (its hr_hunts row gone, its records kept) is never named: the door would refuse it and nobody would hunt */
+    await db.query('savepoint closed');
+    await db.query(`delete from public.hr_hunts where hunt_id = 'hasks_ford'`);
+    const shut = [];
+    for (const h of ['coppercap_warrens', 'greenfire_smelter']) shut.push(await serverNext(db, A, 0, h));
+    if (shut.includes('hasks_ford')) bad.push('KG-OWN a closed ground is still named: ' + JSON.stringify(shut));
+    await db.query('rollback to savepoint closed');
+    await best(0, 'greenfire_smelter', 'party', 400000, 30000);
+    if ((await read('own', 0, 'coppercap_warrens')) !== 'greenfire_smelter' || (await read('own', 0, 'greenfire_smelter')) !== null) bad.push('KG-OWN the ground that paid most is not kept to');
   });
   return bad;
 }
@@ -521,6 +564,16 @@ const MUTANTS = [
     find: '>= v_max - r.tie_pm\n     order by g.band_lo desc,', replace: '>= v_max - r.tie_pm\n     order by g.band_lo asc,' },
   { name: 'the near-Level bump is lost', arm: 'pick', want: /KG-PICK (near|alone|party)/, fn: 'public.hr_keep_going_ground(uuid,integer,text)',
     find: '      v_soon := v_level + 1;', replace: '      v_soon := v_level;' },
+  { name: 'Keep Going never reads its own hunts', arm: 'pick', want: /KG-(PICK|OWN)/, fn: 'public.hr_keep_going_ground(uuid,integer,text)',
+    find: '    if v_proven is not null and found', replace: '    if false and found' },
+  { name: 'its own hunts send it down the road', arm: 'pick', want: /KG-(PICK|OWN)/, fn: 'public.hr_keep_going_ground(uuid,integer,text)',
+    find: 'where g.hunt_id = v_proven and g.band_lo > v_was.band_lo', replace: 'where g.hunt_id = v_proven' },
+  { name: 'a ground past a hero\'s Levels counts by its record', arm: 'pick', want: /KG-OWN/, fn: 'public.hr_road_proven(integer[],text,jsonb,jsonb,boolean)',
+    find: 'or (g.band_lo <= lv.lo and lv.top <= g.band_hi))),', replace: 'or true)),' },
+  { name: 'a ground closed since is named by its record', arm: 'pick', want: /KG-OWN a closed/, fn: 'public.hr_road_proven(integer[],text,jsonb,jsonb,boolean)',
+    find: 'exists (select 1 from public.hr_hunts h where h.hunt_id = g.hunt_id) and', replace: 'true and' },
+  { name: 'a lone hero\'s record counts for a party', arm: 'pick', want: /KG-OWN/, fn: 'public.hr_road_proven(integer[],text,jsonb,jsonb,boolean)',
+    find: "case when p_party then 'party' else 'solo' end", replace: "'solo'" },
   { name: 'no move: the press goes back to the ground outgrown', arm: 'closed', want: /KG-CLOSED the (sweep sent|ended hunt)/, fn: 'public.hr_keep_going_press(uuid)',
     find: "continue when v_g->>'next' is null or", replace: 'continue when true or' },
   { name: 'a party end goes out alone', arm: 'party', want: /KG-PARTY a member went out alone|KG-PARTY the member reads/, fn: 'public.hr_keep_going_press(uuid)',

@@ -66,8 +66,8 @@ export function serve(overrides, api) {
         if (info && info.isDirectory()) f = join(f, 'index.html');
         const rel = f.slice(ROOT.length + 1).split('\\').join('/');
         let raw = overrides && overrides[rel] !== undefined ? overrides[rel] : rel === 'status.json' ? testStatus() : await readFile(f);
-        /* the suite played in the new interface starts every page in it, however busy the machine (the page's own wait: tests/site-status.mjs SS-6) */
-        if (testStatus() !== '{}' && rel === 'src/app/site-notice.js') raw = String(raw).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
+        /* a page waits for this file however busy the machine, so a run is played in the one interface it asked for (the page's own wait: tests/site-status.mjs SS-6) */
+        if (rel === 'src/app/site-notice.js') raw = String(raw).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
         /* as the site build writes it (tools/lib/version-stamp.mjs): every module and page at the release's ?v=, planted mutants too */
         const body = stampKind(rel) ? stampFile(rel, String(raw), release()) : raw;
         res.writeHead(200, { 'Content-Type': MIME[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(body);

@@ -471,7 +471,7 @@ const CASES = {
     if (M.danger.levelShareXp(60, row.topStep, g) !== M.danger.levelShareXp(60, payRef + ceiling, g)) return 'a kill at the top pays past the gap ceiling';
     if (M.danger.levelShareXp(60, last + 40, g) !== M.danger.levelShareXp(60, last, g)) return 'a kill past the deepest Depth pays more than at it';
     /* the engine opens a start held from past the top AT the top (combat-sim.js: the plan's step through the dial) */
-    const r = play(M, { risk: 'steady', danger: DANGER.stepMax }, 3 * 60000, [], g);
+    const r = play(M, { risk: 'steady', danger: DANGER.stepMax }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
     if (!r.danger.length) return 'CONTROL: no pull ended on the scale from a start past the top';
     if (r.danger[0].step !== row.topStep) return 'a start held past the top made its first pull at step ' + r.danger[0].step + ', not the top ' + row.topStep;
     return null;
@@ -503,7 +503,7 @@ const CASES = {
     for (const [gid, r] of Object.entries(EVENT_GROUNDS)) if (D.deepestStep({ id: gid }, 'bold', 25) !== r.topStep) return gid + ' has Depths past its top';
     /* a start held from past the top opens there on Bold and at the top on Steady, and a played hunt keeps the plan's limit */
     for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 21, at(21)], ['steady', 25, row.topStep]]) {
-      const run = play(M, { risk, danger: at(25), depthLimit: limit }, 3 * 60000, [], g);
+      const run = play(M, { risk, danger: at(25), depthLimit: limit }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
       if (!run.danger.length) return 'CONTROL: no pull ended on ' + risk + ' from past the top';
       if (run.danger[0].step !== want || run.danger.some((e) => e.to > want)) return 'a played ' + risk + ' hunt limited to ' + limit + ' stood at ' + run.danger.map((e) => e.step + '>' + e.to).slice(0, 4) + ', its deepest is ' + want;
     }
@@ -845,7 +845,8 @@ const CASES = {
     if (M.danger.gearPartPm({ weapon: two }, M.ITEMS) !== carried) return 'a two-handed weapon carries ' + M.danger.gearPartPm({ weapon: two }, M.ITEMS) + ', not the off-hand\'s weight too (' + carried + ')';
     /* the blow, through hurt: on the scale THE AMOUNT PIPELINE (src/core/hunt/amount.js, lane/stage3-pipeline) reads the gear part in the
        hero's rating, the reference company's (the ground's gear Level at its refLevel) a gap of 0; off the scale the old chain never reads it */
-    const tier = GEAR_STEPS.tierSteps, steps = Math.round((tier * POWER.weightGearPm) / 1000), ratio = Math.pow(1 + DANGER.powerStep, steps);
+    const tier = GEAR_STEPS.tierSteps, again = (POWER.groundGearPm - 1000) / 1000, steps = Math.round(tier * (POWER.weightGearPm / 1000 + again)), ratio = Math.pow(1 + DANGER.powerStep, steps);
+    /* (a hunting ground counts the gear part once more, against its own kit: amount.js gearAgainSteps) */
     if (steps < 10) return 'CONTROL: a tier is ' + steps + ' power steps';
     const ref = 1000 * gl, up1 = 1000 * (gl + tier), dn1 = 1000 * (gl - tier), L0 = DANGER_GROUNDS.muster_barrows.refLevel;
     const rng = { chance: () => false, int: (a) => a };
@@ -863,7 +864,7 @@ const CASES = {
     if (Math.abs(up - ratio) > 6e-4) return 'a tier of gear on the scale moved the blow x' + up + ', not x' + ratio;
     const back = blow(instOn('steady', 'muster_barrows'), heroAt(dn1), rat, N) / base;
     /* ONE-SIDED (lane/econ-levers): under the hero's Level a gear step counts weightGearBelowPm (src/core/bands.js ratingPm) */
-    const below = Math.pow(1 + DANGER.powerStep, Math.round((tier * POWER.weightGearBelowPm) / 1000));
+    const below = Math.pow(1 + DANGER.powerStep, Math.round(tier * (POWER.weightGearBelowPm / 1000 + again)));
     if (!(POWER.weightGearBelowPm > 0 && POWER.weightGearBelowPm < POWER.weightGearPm)) return 'CONTROL: the weight under the base is ' + POWER.weightGearBelowPm + ', not under the weight over it';
     if (Math.abs(back - 1 / below) > 6e-4) return 'a tier back moved the blow x' + back + ', not x' + 1 / below + ' (weightGearBelowPm)';
     /* at the hero, with no cap: a Tempering cut on the hero and a tier of armor, each its own steps */
@@ -1460,7 +1461,7 @@ casesDone(R);
 /* a batch of mutants a process (fixtures/h1.js judgeMutants): one process held every planted copy, 1,035 MB at exit */
 const whys = await judgeMutants(MUTANTS, async (mu) => {
   const p = plant(mu.edits);
-  try { return CASES[mu.case](await load(p.root)); } finally { p.done(); }
+  try { return await CASES[mu.case](await load(p.root)); } finally { p.done(); }
 });
 MUTANTS.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(CASES).length + ' cases, ' + MUTANTS.length + ' mutants caught');

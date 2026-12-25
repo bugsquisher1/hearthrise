@@ -231,7 +231,7 @@ export async function suite(name, cases, mutants) {
   const named = (mutants || []).filter((mu) => cases[mu.case]);
   const whys = await judgeMutants(named, async (mu) => {
     const p = plant(mu.edits);
-    try { return cases[mu.case](await loadCore(p.root)); } finally { p.done(); }
+    try { return await cases[mu.case](await loadCore(p.root)); } finally { p.done(); }
   });
   named.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
   if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + (mutants || []).length + ' mutants caught');

@@ -944,6 +944,7 @@ const ARMS = {
   'SL-TRADE': async (db) => {
     const bad = [];
     await players(db, [[A, 'Probe Seller', 24 * 30], [B, 'Probe Buyer', 24 * 30], [C, 'Probe Crowd', 24 * 30]]);
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A, B, C]]);   // public chat opens at Level 5 (3010)
     await pushTransport(db);
     const fresh = () => db.query('delete from public.hr_rate_counters where user_id = any ($1::uuid[])', [[A, B, C]]);
     const say = (uid, kind, body, key) => as(db, uid, 'select public.hr_chat_send(0, $1, $2, $3::uuid)', [kind, body, key || crypto.randomUUID()]);
@@ -1066,6 +1067,7 @@ const ARMS = {
   'SL-NAMED': async (db) => {
     const bad = [], HID = { id: null, name: 'Quiet Second', slot: null };
     await players(db, [[A, 'Probe Asker', 24 * 30], [B, 'Quiet First', 24 * 30], [C, 'Open First', 24 * 30]]);
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A, B, C]]);   // public chat opens at Level 5 (3010)
     await db.query('insert into public.player_state (user_id, slot) values ($1, 1), ($2, 1)', [B, C]);
     await db.query(`insert into public.character_names (user_id, slot, name, canonical) values ($1, 1, 'Quiet Second', 'quiet second'), ($2, 1, 'Open Second', 'open second')`, [B, C]);
     await db.query('update public.player_state set presence_quiet = true where user_id = $1', [B]);

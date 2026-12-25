@@ -12,13 +12,13 @@
 //   IT-1  ammo        an arrow and a whetstone add the steps their row says, the last about 7%, each better than the one before
 //   IT-2  bane        a bane weapon lands its card's percent more on its kind than the plain weapon of its numbers
 //   IT-3  weakness    the right weapon lands the monster page's percent more than the wrong one of the same item Level
-//   IT-4  old chain   in Krell's Hall a damage Trait and a Tempered weapon each raise the hits
+//   IT-4  the Hall    in Krell's Hall a damage Trait and a Tempered weapon each raise the hits
 //   IT-5  page        a monster page's Health, Level XP and Max Hit are the ones a hunt at that depth plays
 //   IT-6  strength    Strength adds its worth to every hit under its own kind of weapon and nothing under another, and its row says Strength
 //   IT-7  critical    the hits a hunt calls critical come at the hero's chance and land half again as hard, in a hunt, the Tower's rooms alike
 // A basic attack's roll is ±20%, so a mean over a thousand hits is within about half a percent; each rule allows 1.5.
 //
-// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/core/upgrade-pick.js src/shell/ground-fight.js src/shell/monster-facts.js
+// mutant-anchors: src/core/hunt/amount.js src/core/member.js src/core/upgrade-pick.js src/shell/ground-fight.js src/shell/monster-facts.js
 // ci-step: client-guards-5 | Item truth - cards and pages against played hunts
 // ci-run: node tests/item-truth.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/item-truth.mjs --mutate
@@ -42,7 +42,7 @@ async function loadAll(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   return { P: await loadPlay(root), ...(await imp('src/data/items.js')), ...(await imp('src/data/amount.js')), ...(await imp('src/data/monsters.js')), ...(await imp('src/data/hunt-grounds.js')),
-    AM: await imp('src/core/hunt/amount.js'), CB: (await imp('src/core/combat.js')).COMBAT_BALANCE, strength: await imp('src/core/strength-part.js'), GS: await imp('src/core/gear-stats.js'), MB: await imp('src/core/member.js'), WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), MF: await imp('src/shell/monster-facts.js') };
+    AM: await imp('src/core/hunt/amount.js'), CB: (await imp('src/core/combat.js')).COMBAT_BALANCE, strength: await imp('src/core/strength-part.js'), DG: await imp('src/core/hunt/danger.js'), POWER: (await imp('src/data/danger.js')).POWER, GS: await imp('src/core/gear-stats.js'), MB: await imp('src/core/member.js'), WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), XP: await imp('src/core/xp.js'), MF: await imp('src/shell/monster-facts.js') };
 }
 
 const FOUR = Object.freeze(['tank', 'melee_dps', 'ranger', 'healer']);
@@ -88,7 +88,10 @@ const RULES = {
     for (const [id, label] of rows) if (!/Strength$/.test(label)) bad.push(id + ' says "' + label + '"');
     if (rows.length < 20) bad.push('CONTROL: only ' + rows.length + ' damage rows');
     const L = 100, S = M.strength, at = (key) => hits(M, 'muster_barrows', L, 1, kit(M, 1, L, key ? { charm: 'test_' + key } : {}));
-    const bare = at(null), want = M.AM.ratioOf((100 * S.strengthPointPm(L)) / 1000) - 1, got = more(bare, at('strB')), other = more(bare, at('magicStrB'));
+    /* (the hero's own Level counts gear under it for POWER.weightGearBelowPm; the ground counts all of it once more, groundGearPm) */
+    const add = 100 * S.strengthPointPm(L), short = Math.max(0, 1000 * L - M.DG.gearPartPm(M.P.kitFor(L, 'melee_dps', true), M.ITEMS)), under = Math.min(add, short);
+    const steps = (under * M.POWER.weightGearBelowPm + (add - under) * M.POWER.weightGearPm + add * (M.POWER.groundGearPm - 1000)) / 1e6;
+    const bare = at(null), want = M.AM.ratioOf(steps) - 1, got = more(bare, at('strB')), other = more(bare, at('magicStrB'));
     if (!(want > 0.04)) bad.push('CONTROL: 100 Strength is worth ' + pct(want));
     if (got === null || Math.abs(got - want) > NEAR) bad.push('100 Strength adds ' + pct(got) + ' a hit, its worth is ' + pct(want));
     if (other === null || Math.abs(other) > NEAR) bad.push('100 Magic Strength moves a sword by ' + pct(other));
@@ -173,14 +176,16 @@ const RULES = {
   },
   'IT-5': (M) => {
     const bad = [];
-    for (const [hunt, level, danger] of [['meadowbrook_thicket', 10, 0], ['muster_barrows', 90, 200]]) {
+    /* `lag`: how far under its Level the four's Defense skill stands (the last hunt: 40, so a page that forgets the skill says too little) */
+    for (const [hunt, level, danger, lag = 0] of [['meadowbrook_thicket', 10, 0], ['muster_barrows', 90, 200], ['muster_barrows', 90, 200, 40]]) {
       const seen = { hp: 0, xp: 0 }, top = {}, kinds = new Set();
       let low = danger, high = danger;
       const kitOf = (role) => M.P.kitFor(level, role, true);
       const pages = {};
-      const page = (k, step, role = 'melee_dps') => pages[k + step + role] || (pages[k + step + role] = M.MF.monsterFactsOf(k, hunt, kitOf(role), () => ({ step, level, size: 4, defense: level })));   // (the played heroes carry every combat skill at their Level)
+      const page = (k, step, role = 'melee_dps') => pages[k + step + role] || (pages[k + step + role] = M.MF.monsterFactsOf(k, hunt, kitOf(role), () => ({ step, level, size: 4, defense: level - lag })));   // (the played heroes carry every other combat skill at their Level)
       const steps = () => { const out = []; for (let s = low; s <= high; s++) out.push(s); return out; };
-      M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 1200000, plan: { risk: 'steady', danger }, equipment: kitOf,
+      const start = (role, seat, L) => ({ skills: Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, M.XP.skillXpForLevel(k, k === 'defense' ? L - lag : L)])) });
+      M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 1200000, plan: { risk: 'steady', danger }, equipment: kitOf, start,
         onWindow: (out) => {
           const w = M.WS.decodeStored(typeof out.world === 'string' ? JSON.parse(out.world) : out.world);
           low = Math.min(low, w.danger); high = Math.max(high, w.danger);
@@ -210,7 +215,7 @@ const RULES = {
   },
 };
 
-const A = 'src/core/hunt/amount.js', D = 'src/core/hunt/damage.js';
+const A = 'src/core/hunt/amount.js';
 const MUTANTS = [
   { name: 'the damage row names no place', rule: 'IT-6', edits: [['src/data/text/bag.js', "iv_strength: 'Strength'", "iv_strength: 'Melee Damage'"]] },
   { name: 'no hit is critical', rule: 'IT-7', edits: [[A, '  c.crit = chance > 0 && c.rng.chance(chance / 1000);', '  c.crit = false;']] },
@@ -219,7 +224,9 @@ const MUTANTS = [
   { name: 'the card says the old bane', rule: 'IT-2', edits: [['src/core/upgrade-pick.js', 'export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));', 'export const banePctOf = (mult) => Math.round((mult - 1) * 100);']] },
   { name: 'bane adds nothing', rule: 'IT-2', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
   { name: 'the page says three times the weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage)', 'damagePct: 3 * pctOf(WEAKNESS_BONUS.damage)']] },
-  { name: 'the Hall reads no Trait or Temper again', rule: 'IT-4', edits: [[D, '  if (by) { const at', '  if (false) { const at']] },
+  /* (the Hall's hits are on the grounds' scale since v0.3.49: blowAmount reads a Trait, and the gear part a Temper) */
+  { name: 'the Hall reads no Trait', rule: 'IT-4', edits: [[A, "withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)", "heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source))"]] },
+  { name: 'the Hall reads no Temper', rule: 'IT-4', edits: [['src/core/member.js', 'const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const itemsPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);']] },
   { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
   { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(level) / refHealth(scaleRow(g).refLevel))', '1']] },
   { name: 'Max Hit forgets the hero\'s Defense skill', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'const defensePart = (a) => (a.defense === null', 'const defensePart = (a) => (true']] },

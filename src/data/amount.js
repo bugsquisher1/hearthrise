@@ -59,8 +59,8 @@
 //                  what plate's moves (MEASURED at the reference monsters), so its protection moves a third as far
 //   strengthSteps  WHAT STRENGTH IS WORTH ON THE SCALE (Tyler 2026-12-25; it added nothing there, so the number on every weapon was a dead
 //                  one): the steps a whole kit's offense points (gear-profiles.js GEAR_CURVES) would add, spread evenly over them, for each point
-//                  a piece has over or under the usual (src/core/strength-part.js). 50 keeps a Heavy or True weapon where its 15 item Levels
-//                  had it (3 to 4 steps): a point is about 0.9% of damage at Level 1, 0.4% at 15, 0.13% at 60, all of a kit's Strength about 6%
+//                  a piece has over or under the usual (src/core/strength-part.js). 70 keeps a Heavy or True weapon at its 15 item Levels
+//                  times the weapon's share (about 5.5 steps)
 //   ammoSteps      ARROWS, BOLTS AND WHETSTONES ON THE SCALE (systems audit item 1, 2026-12-22: the scale read no ammo, so a Dawnpoint arrow
 //                  hit like the free one). Steps each adds to the attacks and abilities of the hero that carries it: about 1.4% a rung, the
 //                  last at conditionalStepsMax (one tier). The free rungs add 0. A store shot adds BASIC_EFFECT_SHARE of its steps
@@ -77,7 +77,7 @@ export const AMOUNT = Object.freeze({
   rollSpreadPm: 200,
   fitLevel: 60,
   blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, neutral: 580 }),
-  bareBp: Object.freeze({ helmet: 300, pants: 350, boots: 250 }),
+  bareBp: Object.freeze({ helmet: 150, pants: 200, boots: 100 }),
   pressurePm: 450,
   defenseSplit: Object.freeze({
     heavy: Object.freeze({ armorSteps: 15, wardSteps: -15, shieldArmorSteps: 52 }),
@@ -87,7 +87,7 @@ export const AMOUNT = Object.freeze({
   cutSteps: Object.freeze({
     armor: Object.freeze({ heavy: 15, medium: 15, light: 5 }),
   }),
-  strengthSteps: 50,
+  strengthSteps: 70,
   ammoSteps: Object.freeze({
     iron_arrows: 4, steel_arrows: 8, mithril_arrows: 12, rune_arrows: 15, emberhead_arrows: 18, dawnpoint_arrows: 20,
     iron_bolts: 4, steel_bolts: 8, mithril_bolts: 12, rune_bolts: 15, emberhead_bolts: 18, dawnpoint_bolts: 20,

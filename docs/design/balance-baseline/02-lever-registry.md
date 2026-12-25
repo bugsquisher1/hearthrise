@@ -20,7 +20,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:COUNTS (tools/balance-program/levers.mjs --write) -->
 | Category | Levers | Global | Archetype | Content | Exception | On a knob | Not playable | A test asserts it |
 |---|---|---|---|---|---|---|---|---|
-| Base damage coefficients | 17 | 16 | 1 | 0 | 0 | 4 | 11 | 8 |
+| Base damage coefficients | 18 | 17 | 1 | 0 | 0 | 4 | 12 | 9 |
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
 | Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 40 | 16 | 9 | 6 | 9 | 5 | 25 | 29 |
+| Monster HP, damage, armor, resistances and behavior | 41 | 17 | 9 | 6 | 9 | 5 | 26 | 30 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
 | Equipment stats and progression | 34 | 13 | 5 | 13 | 3 | 0 | 21 | 25 |
@@ -40,7 +40,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
-| **All** | **292** | 161 | 30 | 73 | 28 | 25 | 163 | 183 |
+| **All** | **294** | 163 | 30 | 73 | 28 | 25 | 165 | 185 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -279,6 +279,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.pay-floor` Pay floor under the reference step | Monster XP and loot values | played by the V1 probe from a held start (lane/r9 tools/balance-program/redesign/r9). The server bounds only the most a kill pays (hr_danger_level_xp_max), which the floor never raises |
 | not-in-runs | `danger.pay-level` The pay gap reads the hero's Level | Monster XP and loot values | no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs |
 | not-in-runs | `danger.power-gear` The power step on gear | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / -ahead / -offense-back / -defense-back / -tier-back-under-cap). No matrix run plans a stance |
+| not-in-runs | `danger.power-gear-again` The gear part counted again on a hunting ground | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
 | not-in-runs | `danger.power-gear-below` The power step under the ground's gear Level | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / power-tier-ahead) |
 | not-in-runs | `danger.power-skill` What a combat skill is worth | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (the skill cell, --skill-delta) |
 | not-in-runs | `danger.power-step` Danger power step | Monster HP, damage, armor, resistances and behavior | the V1 probe plays it (a patch of this line moves its held step). No matrix run plans a stance |

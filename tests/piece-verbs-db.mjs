@@ -32,7 +32,7 @@
 //        itself, and a Rare found after the save must not come off without a word); the copies of the base never change. The company's own pick never names the base of a piece it wears (src/core/upgrade-pick.js).
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
-// mutant-anchors: supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql supabase/migrations/1716-plain-over-rare.sql supabase/migrations/1794-setup-keeps-gear.sql
+// mutant-anchors: supabase/migrations/2730-training-in-town.sql supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql supabase/migrations/1716-plain-over-rare.sql supabase/migrations/1794-setup-keeps-gear.sql
 // ci-step: in-page-6 | Trait piece verbs - the wear, the equip doors that never copy a piece, the store sale, both paths (1072)
 // ci-run: node tools/gen-piece-value.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-piece-value.mjs --selftest
@@ -527,8 +527,7 @@ const MUTANTS = [
   { name: 'the wear never marks the piece worn', fn: APPLY,
     find: 'update public.trait_pieces set worn_slot = v_slot, worn_equip_slot = k, worn_at = now() where id = v_put.id;', repl: 'perform 1;', want: /^PV-4/, test: bothPaths },
   { name: 'a wear mid-hunt is let through to the equip path', fn: WEAR,
-    find: "  if v_s.id is not null then\n    return public.hr_note_rejection('piece_wear', p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open'",
-    repl: "  if false then\n    return public.hr_note_rejection('piece_wear', p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open'", want: /^PV-4/, test: bothPaths },
+    find: '  if public.hr_hunt_away(v_s.hunt_id) then', repl: '  if false then', want: /^PV-4/, test: bothPaths },
   { name: 'the sale skips the quote', fn: SELL, find: 'if v_bid <> p_gold then', repl: 'if false then', want: /^PV-3/, test: sale },
   { name: 'the sale keeps the row', fn: SELL, find: '    delete from public.trait_pieces where id = v_p.id;', repl: '    perform 1;', want: /^PV-3/, test: sale },
   { name: 'the sale has no day fuse', fn: SELL, find: 'if v_max is null or v_n >= v_max then', repl: 'if false then', want: /^PV-3/, test: sale },

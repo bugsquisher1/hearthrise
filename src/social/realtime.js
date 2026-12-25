@@ -77,6 +77,12 @@ const STEADY_MS = 60000;
  */
 export function createSocialRealtime(client, token, { delay, fresh, setTimer = setTimeout, clearTimer = clearTimeout, now = Date.now }) {
   const live = new Set();   // the leave() of every topic this client holds, joined or waiting to be again
+  const down = new Set(), watchers = new Set();   // the topics that dropped and are not back yet; who hears the first go and the last return
+  function mark(topic, off) {
+    const was = down.size > 0;
+    if (off) down.add(topic); else down.delete(topic);
+    if (was !== down.size > 0) for (const fn of Array.from(watchers)) fn(!was);
+  }
   let inbox = null;         // { uid, leave, line: Set, whisper: Set, social: Set, clan: Set, sale: Set, join: Set }
   function auth() { try { client.realtime.setAuth(token()); } catch (e) { /* the join reports it */ } }
   /* Hold one topic: joined now, and again after the server closes it. Answers its leave(). */
@@ -88,6 +94,7 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
       for (const [event, fn] of Object.entries(events)) mine.on('broadcast', { event }, fn);
       mine.subscribe((status) => {
         if (ch !== mine) return;   // our own leave reports CLOSED too
+        mark(leave, status !== 'SUBSCRIBED');
         if (status === 'SUBSCRIBED') { upAt = now(); onJoin(); } else if (status === 'CLOSED') again();
       });
     }
@@ -102,7 +109,7 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
       }, delay(++tries));
     }
     function leave() {
-      live.delete(leave);
+      live.delete(leave); mark(leave, false);
       clearTimer(timer);
       const was = ch;
       ch = null;
@@ -175,6 +182,8 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
       if (typeof uid !== 'string' || !UUID.test(uid)) return () => {};
       return onInbox(uid, 'clan', onWord, null);
     },
+    /** fn(true) as a topic drops, fn(false) once every one is back. Answers its stop(). */
+    watch(fn) { watchers.add(fn); return () => watchers.delete(fn); },
     /** The line's round trip now: onMs(ms) once the socket answers one empty message of its own; false when the line is down. No join, no topic. */
     ping(onMs) {
       const socket = client.realtime && client.realtime.socketAdapter && client.realtime.socketAdapter.socket;

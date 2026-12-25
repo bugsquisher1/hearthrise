@@ -17,7 +17,7 @@
 // WL-6 a refusal is excused on a second pass only when a later file writes, or adds rows to, every list it names
 // WL-7 every generated file numbered FROM or later that empties a table carries the wrapper for that table
 // WL-8 the second pass (tests/_second-apply.mjs) runs a file it excused twice at its own place: one that loses its own row, or adds a row to
-//      another table on every run, is still named; a sound older list is not
+//      another table on every run, is still named; a sound older list is not, nor one whose own self-check refuses before the guard's end can
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -40,6 +40,18 @@ insert into public.zz_once values (1) on conflict do nothing;
 const ADDS = `create table if not exists public.zz_log (n int generated always as identity primary key);
 insert into public.zz_log default values;
 ${one([['a', 1], ['b', 2]])}`;
+/* A list whose own self-check speaks before the guard's end does: one asks that every row another table names is there (a later file names more),
+   one refuses every second run, whatever the lists hold */
+const NAMED = `create table if not exists public.zz_named (item_id text primary key);
+`;
+const ASKS = `${NAMED}${one([['a', 1], ['b', 2]])}
+do $$ begin if exists (select 1 from public.zz_named n where not exists (select 1 from public.zz_items i where i.item_id = n.item_id)) then raise exception 'a named item is missing'; end if; end $$;
+`;
+const ONCE = `create table if not exists public.zz_ran (id int primary key);
+${one([['a', 1], ['b', 2]])}
+do $$ begin if exists (select 1 from public.zz_ran) then raise exception 'ran before'; end if; end $$;
+insert into public.zz_ran values (1);
+`;
 const two = (rows) => `create table if not exists public.zz_bases (hunt text, slot text, primary key (hunt, slot));
 delete from public.zz_bases;
 insert into public.zz_bases values ${rows.map(([a, b]) => `('${a}', '${b}')`).join(', ')};
@@ -86,8 +98,8 @@ export async function check(patch = (s) => s, holds = newerListHolds, pass = sec
   ok(!holds('some other fault in zz_items: 1 row(s)', [later]), 'WL-6 another fault was excused');
 
   /** The older list, then a newer one that holds more, then both again: what the second pass says. */
-  const pass2 = async (older) => {
-    const steps = [{ file: '9001-older', sql: guardLists(older, FILE) }, { file: '9002-newer', sql: guardLists(one([['a', 1], ['b', 2], ['c', 3]]), FILE) }];
+  const pass2 = async (older, newer = one([['a', 1], ['b', 2], ['c', 3]])) => {
+    const steps = [{ file: '9001-older', sql: guardLists(older, FILE) }, { file: '9002-newer', sql: guardLists(newer, FILE) }];
     const upTo = async (file) => { const d = new PGlite(); for (const s of steps) { await d.exec(s.sql); if (s.file === file) break; } return d; };
     const d = await upTo('9002-newer');
     try { return (await pass(d, steps, { at: upTo })).join(' | '); } finally { await d.close(); }
@@ -97,6 +109,12 @@ export async function check(patch = (s) => s, holds = newerListHolds, pass = sec
   const loses = await pass2(LOSES), adds = await pass2(ADDS);
   ok(/^9001-older, twice in a row at its own place: .*zz_items: 1 row\(s\) \(b\)/.test(loses), `WL-8 a file that loses its own row was excused (${loses || 'nothing said'})`);
   ok(/^9001-older, twice in a row at its own place: table zz_log moved/.test(adds), `WL-8 a file that adds a row on every run was excused (${adds || 'nothing said'})`);
+  const asks = await pass2(ASKS, `${one([['a', 1], ['b', 2], ['c', 3]])}insert into public.zz_named values ('c') on conflict do nothing;\n`);
+  ok(asks === '', `WL-8 an older list whose own check speaks first is red on the second pass (${asks})`);
+  const unheld = await pass2(ASKS, `insert into public.zz_named values ('c') on conflict do nothing;\n`);
+  ok(/^9001-older: the second apply RAISED: a named item is missing/.test(unheld), `WL-8 a file's own refusal was excused with no newer list behind it (${unheld || 'nothing said'})`);
+  const once = await pass2(ONCE);
+  ok(/^9001-older, twice in a row at its own place: the second apply RAISED: ran before/.test(once), `WL-8 a file that refuses every second run was excused (${once || 'nothing said'})`);
 
   let seen = 0;
   for (const f of readdirSync(join(ROOT, MIG_DIR)).filter((n) => n.endsWith('.generated.sql') && (seqOfName(n) || 0) >= FROM)) {
@@ -140,8 +158,8 @@ if (isMain(import.meta.url)) {
     /* the pass as it stood before WL-8: an excused file, and nothing said of it at its own place */
     const blind = async (...a) => (await secondApply(...a)).filter((x) => !x.includes('at its own place'));
     const alone = (await check((s) => s, newerListHolds, blind)).bad.filter((b) => b.startsWith('WL-8'));
-    console.log(`${alone.length === 2 ? '✓' : '✗'} an excused file is not run at its own place${alone.length === 2 ? `: ${alone[0].slice(0, 90)}` : `: ${alone.length} of 2 faults seen`}`);
-    process.exit(missed || !excuse.length || !other.length || alone.length !== 2 ? 1 : 0);
+    console.log(`${alone.length === 3 ? '✓' : '✗'} an excused file is not run at its own place${alone.length === 3 ? `: ${alone[0].slice(0, 90)}` : `: ${alone.length} of 3 faults seen`}`);
+    process.exit(missed || !excuse.length || !other.length || alone.length !== 3 ? 1 : 0);
   }
   const { bad, seen } = await check();
   for (const b of bad) console.error(`✗ ${b}`);

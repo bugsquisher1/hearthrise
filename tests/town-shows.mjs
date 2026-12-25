@@ -101,8 +101,9 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
 /* and 2730-training-in-town.sql, last: the show, the fire and their page let a training hero in, over each file's own image */
 const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
-/* and 2672-hearth-molds.sql wrote again a body 2124 pins, hr_market_mine, which is none of this arm's: 2124 goes back without its row for it */
-const WRITTEN_SINCE = Object.freeze({ '2124-who-is-shown.sql': [/,\n    \('public\.hr_market_mine\(uuid,integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\)(?=\) q\()/] });
+/* and 2672-hearth-molds.sql wrote again a body 2124 pins, hr_market_mine, which is none of this arm's: 2124 goes back without its row for it;
+   so with 3010-chat-from-level-5.sql and hr_whisper_send */
+const WRITTEN_SINCE = Object.freeze({ '2124-who-is-shown.sql': [/,\n    \('public\.hr_market_mine\(uuid,integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\)(?=\) q\()/, /\n    \('public\.hr_whisper_send\(integer,text,text,uuid\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/] });
 function stillIts(f, text) {
   return (WRITTEN_SINCE[f] || []).reduce((t, row) => { if (!row.test(t)) throw new Error('harness: ' + f + ' no longer pins ' + row); return t.replace(row, ''); }, text);
 }
@@ -201,7 +202,7 @@ export const MUTANTS = {
       "  -- A SECOND PRESS OF ONE KEY that waited on that lock answers the first one's decision\n  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);\n  if v_r is not null then return public.hr_note_rejection('town_show', p_slot, v_r); end if;\n", ''] },
   /* HUNTING */
   hunting_allowed: { arm: 'TS-HUNT', why: 'a hero out hunting throws a powder',
-    db: [SHOW, "  if v_hunt is not null then\n", "  if false then\n"] },
+    db: [SHOW, "  if public.hr_hunt_away(v_hunt) then\n", "  if false then\n"] },
   /* QUIET */
   quiet_named: { arm: 'TS-QUIET', why: 'a quiet hero is named in the square', db: [FLAME, "'by', case when coalesce(ps.presence_quiet, false) then null else left(public.hr_character_name(s.user_id, s.slot), 24) end,\n              'from_ms', floor(extract(epoch from s.starts_at) * 1000)::bigint,\n              'until_ms', floor(extract(epoch from s.ends_at) * 1000)::bigint,\n              'now_ms', floor(extract(epoch from now()) * 1000)::bigint,\n              'queued', 0)", "'by', left(public.hr_character_name(s.user_id, s.slot), 24),\n              'from_ms', floor(extract(epoch from s.starts_at) * 1000)::bigint,\n              'until_ms', floor(extract(epoch from s.ends_at) * 1000)::bigint,\n              'now_ms', floor(extract(epoch from now()) * 1000)::bigint,\n              'queued', 0)"] },
   quiet_posts_line: { arm: 'TS-QUIET', why: 'a quiet hero posts a line', db: [SHOW, "    if not v_quiet then\n", "    if true then\n"] },
@@ -379,6 +380,7 @@ const ARMS = {
     await hero(db, A, 0, 'Marlow');
     await hero(db, B, 0, 'Tamsel');
     /* THE STUB: nothing worn reads null everywhere. */
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A]]);   // public chat opens at Level 5 (3010)
     let sent = await as(db, A, 'select public.hr_chat_send(0, $1, $2)', ['global', 'plain words first']);
     if (!sent || sent.ok !== true) return ['hr_chat_send refused the first line: ' + JSON.stringify(sent)];
     if (!('from_title' in sent.line) || sent.line.from_title !== null || sent.line.crier !== false) out.push('a line with the stub reads ' + JSON.stringify(sent.line));
@@ -457,6 +459,8 @@ const ARMS = {
     try {
       /* gold-given's own self-check makes a second hero unpaid: re-applied on the ladder it was written against (tests/_slots.mjs) */
       await sqlHelpers(db);
+      /* 2124's own self-check whispers to a stranger at Level 1, as it could before 3010 */
+      await db.exec('create or replace function public.hr_chat_open_level() returns integer language sql immutable set search_path = public, pg_catalog as $fn$ select 1 $fn$');
       for (const [file, fn] of PINNED_LATER) await db.exec(ownBody(MIG(file), fn));
       await asOldLadder((sql) => db.exec(sql), async () => { for (const f of CHAIN) await db.exec(PARTS[f] ? PARTS[f].map((fn) => ownBody(plantIn(f), fn)).join(String.fromCharCode(10)) : plantIn(f)); });
       await plannedHelpers(db);
@@ -854,6 +858,7 @@ const ARMS = {
     if (powder.channel !== 'system' || !powder.line.system) out.push('the powder is not a System line: ' + powder.channel);
     if (round.channel !== 'system' || !round.line.system) out.push('the round is not a System line: ' + round.channel);
     /* a player can't write the notice's shape: a player's line is never System, and Local takes no line at all */
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(5) where user_id = any($1::uuid[])', [[A]]);   // public chat opens at Level 5 (3010)
     const sent = await as(db, A, 'select public.hr_chat_send(0, $1, $2)', ['global', 'threw Cinnabar on the Great Hearth.']);
     const spoof = said({ ...sent.line, from_role: 'notice' });
     if (!sent.ok || spoof.system) out.push('a player\'s line with the notice\'s role reads as a notice: ' + JSON.stringify(spoof));

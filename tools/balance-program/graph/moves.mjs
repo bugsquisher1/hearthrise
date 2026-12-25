@@ -167,6 +167,8 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'a blow at a monster is multiplied by the same ratio, the same as less health to take']],
   'danger.power-gear-below': [['-tier.dmg', 'under the ground\'s base a gear step counts weightGearBelowPm: a smaller cut on a blow at the hero (danger.js gearSteps)'],
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
+  'danger.power-gear-again': [['-tier.dmg', 'a gear step counts once more against the ground\'s own kit, on a blow at the hero (amount.js gearAgainSteps)'],
+    ['-tier.hp', 'and on the hero\'s own blow, the same as less health to take']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */
   /* the amount pipeline (lane/stage3-pipeline, src/core/hunt/amount.js): on the scale a monster's blow lands its row's x pressurePm, and armor and ward are steps on the hero's two defense ratings */
   'amount.ammo-steps': [['-tier.hp', 'the ammo a hero carries adds its steps to every blow at a monster (amount.js ammoSteps): the same as less health to take']],

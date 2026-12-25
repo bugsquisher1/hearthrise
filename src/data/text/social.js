@@ -25,6 +25,8 @@ export const SOCIAL_TEXT = Object.freeze({
   no_clan_messages: 'No clan messages yet.',
   whispers: 'Whispers',
   whispers_hidden: 'Whispers are hidden in Streamer Mode.',
+  chat_level: 'Global and Trade require Level {need}. Highest hero: Level {level}.',
+  whisper_level: 'Whispers outside friends, clan and party require Level {need}. Highest hero: Level {level}.',
   s_player: '{name}’s player',
   hunting_in: 'hunting in {hunt}',
   doing_by: '{doing} ({name})',

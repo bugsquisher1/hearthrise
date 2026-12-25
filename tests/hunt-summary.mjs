@@ -1321,6 +1321,12 @@ async function runTests(M) {
     eq(ground(await home('wickstead', 7)), null, 'a ground above the advice names nothing');
     eq(ground(await home('millrace_sewer', 7)), null, 'on the recommended ground already, nothing');
     eq(ground(await home('the_burning_tower', 30)), null, 'the Tower is no ground of the list');
+    /* EVERY HERO ABOVE THE GROUND'S LEVELS: under the new interface the next ground leads the foot, Hunt Again beside it (outside audit 2026-12-25: a party back at
+       Level 16 was led into the Sewer again). Inside its Levels Hunt Again leads as ever, and a chore never does */
+    const { ironTown } = await import(pathToFileURL(join(M.ROOT, 'src/shell/windows/hunt-summary-iron.js')).href);
+    const drawn = { doc: { documentElement: { getAttribute: () => 'iron' } } }, foot = (r) => { const x = ironTown(drawn, r); return [x.primary, !!x.beside]; };
+    const top = HUNT_INDEX.millrace_sewer.band[1];
+    eq([foot(await home('millrace_sewer', top + 1)), foot(await home('millrace_sewer', top))], [['ground', true], ['again', false]], 'back from the Sewer above its Levels, the next ground leads with Hunt Again beside it; at its top Level Hunt Again leads');
     /* a party: every seat's Level, as the Hunts window reads them (one kind of hunt: no tie goes to a party ground; the Thicket and the Sewer pay a four
        within TIE_PM on one floor, so the higher pay decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,
@@ -1998,7 +2004,8 @@ const MUTANTS = [
   { test: 'T5', file: TOWN, from: "  if (buy) out.push(", to: "  if (false) out.push(" },
   { test: 'T6', file: TOWN, from: 'free, ground: groundOf(cs, h),', to: 'free, ground: null,' },
   { test: 'T6', file: TOWN, from: "const first = out.find((s) => !s.done && !s.later && s.id !== 'buy' && s.id !== 'room' && s.id !== 'ground' && s.id !== 'choose');", to: "const first = out.find((s) => !s.done && !s.later && s.id !== 'buy' && s.id !== 'room' && s.id !== 'choose');" },
-  { test: 'T6', file: TOWN, from: 'levels: advice.levels }', to: 'levels: [] }' },
+  { test: 'T6', file: TOWN, from: 'levels: advice.levels, past', to: 'levels: [], past' },
+  { test: 'T6', file: TOWN, from: 'Math.min(...advice.levels) > was.band[1]', to: 'false' },
   /* T6 the outgrown card (lane/d-first-day-path): its press, its Hunt again, its reason */
   { test: 'T6', file: TOWN, from: "  if (o && o.outgrown && out.some((s) => s.id === 'ground')) return { steps: out, primary: 'ground' };\n", to: '' },
   /* audit 2026-11-19 L2: the chores went back ahead of the next ground on an outgrown card (its gold row under the sticky foot) */

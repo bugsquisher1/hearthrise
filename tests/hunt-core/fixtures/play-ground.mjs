@@ -190,6 +190,8 @@ export async function loadPlay(root) {
     if (Number.isFinite(opts.levelXpPm) && opts.levelXpPm > 0) for (const m of members) m.perks = { ...(m.perks || {}), levelXpPm: opts.levelXpPm };
     /* opts.xpFrac: the server's carry (player_skills.xp_frac): an empty map at the start, each window's xp_frac written back below */
     if (opts.xpFrac === true) for (const m of members) m.xpFrac = {};
+    /* opts.membersOnly: the heroes as the first window would be handed them, and nothing played (fixtures/effect-lab.mjs: the same hero with one thing changed) */
+    if (opts.membersOnly === true) return members;
     /* common vs rare by the hunt's own drop rows: a loot-band row (src/data/loot-bands.js) is a common in the common and
        uncommon bands; an old-model drop at 5% or more anywhere here is a common, unless it is a trophy worth 100 g or more
        (a boss's chase item: the Crown Shard, the Alpha Fang), which is upside */
@@ -216,8 +218,7 @@ export async function loadPlay(root) {
         if (lv !== m.heroLevel) { m.heroLevel = lv; m.hero = Object.assign({}, m.heroAt(lv), m.heroOver); }
       }
       /* the settle's engine time, measured as hunt-settle.js proposeHuntSettle measures it (accrueHunt is synchronous) */
-      const t0 = performance.now();
-      const out = AC.accrueHunt({ instance: { id: IID, nextSwingAtMs: next, world }, window: { fromMs: t, toMs: Math.min(T0 + span, t + WIN) },
+      const ask = { instance: { id: IID, nextSwingAtMs: next, world }, window: { fromMs: t, toMs: Math.min(T0 + span, t + WIN) },
         secret, ground, grid, items: ITEMS, monsters, members: playing, ...(opts.sessionMode ? { sessionMode: opts.sessionMode } : {}),
         ...(opts.tower ? { towerFloor: towerTop === null ? opts.tower.floor : towerTop + 1 } : {}),
         /* opts.broken: the clan boss's Broken attacks, as the server's read hands them (hunt-settle.js brokenOf) */
@@ -228,8 +229,13 @@ export async function loadPlay(root) {
            beside it); one object over every window, so `found` holds the whole run's pieces (src/core/signature-roll.js) */
         ...(opts.signatureDrops ? { signatureDrops: opts.signatureDrops } : {}),
         /* opts.traitDrops: the Trait roll the same way (hunt-settle.js traitDropsOf: { luckPm, pity, found }, the Lab's dials beside it) */
-        ...(opts.traitDrops ? { traitDrops: opts.traitDrops } : {}) });
-      const engineMs = performance.now() - t0;
+        ...(opts.traitDrops ? { traitDrops: opts.traitDrops } : {}) };
+      /* opts.beforeWindow(ask, accrue): what this window is about to be settled with, and the settle itself, so a caller can play the same instant
+         again with one thing changed (fixtures/effect-lab.mjs, on a copy: it must leave `ask` as it is) */
+      if (typeof opts.beforeWindow === 'function') opts.beforeWindow(ask, AC.accrueHunt);
+      const t1 = performance.now();
+      const out = AC.accrueHunt(ask);
+      const engineMs = performance.now() - t1;
       if (!out.accrued) continue;
       /* opts.onWindow(out, members, engineMs): an observer of each settled window's events and members (party-defense.mjs),
          and its engine time (tools/qa/engine-profile.local.mjs) */

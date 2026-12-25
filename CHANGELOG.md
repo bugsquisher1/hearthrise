@@ -5,7 +5,7 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.49 — 2026-12-26 (Hobb's Fell)
+## v0.3.49 — 2026-12-25 (Hobb's Fell)
 
 **Hobb's Fell is open.** A new hunting ground for Levels 62 to 69, between the Muster Barrows and the Pyre Field, with its own monsters, goods and cache.
 
@@ -18,6 +18,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Combat skills matter more.** Ten levels in your combat skills are worth about as much as a tier of better gear. Weapon skills raise damage and healing, and Defense lowers damage taken.
 
 **The Tower, the Catacombs and Krell's Hall use the same combat rules as hunts.** Better gear counts for more in the Tower and the Catacombs.
+
+**Hunts start with the gear you're wearing.** A ground no longer puts back the loadout you used there last time.
 
 **Watch Replay.** After a hero dies on a hunt, the Hunt Report can play back up to the last 30 seconds before the death. A replay is kept for 7 days.
 
@@ -41,7 +43,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Hunt loot goes to Storage when a bag is full.** A hunt ends for a full bag only when Storage is full too. After a party is wiped out on Bold, its heroes go back to Steady.
 
-**Crossbows need both hands.** A shield worn with a crossbow goes back to the hero's bag.
+**Crossbows need both hands.** A shield worn with a crossbow goes back to the hero's bag. Two crossbow abilities hit for less: Skewer deals 135% of a basic attack, down from 165%, and Firepot's Burning Ground deals 15% a second at the first rune strength, down from 19%.
 
 **Smoother fights.** 168 attacks, falls and walks are redrawn, and swings land when their damage does.
 

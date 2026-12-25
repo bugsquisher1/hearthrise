@@ -29,7 +29,7 @@
 // tab of this login is told one went out, and a conversation brought on screen re-reads after REREAD_MS without one.
 // ════════════════════════════════════════════════════════════════════════
 import { WHISPER, CHAT_LIMITS } from '../data/chat-channels.js';
-import { lineOf, bodyOf } from './chat-lines.js';
+import { lineOf, bodyOf, levelsOf } from './chat-lines.js';
 import { askVia } from '../session/intent-ledger.js';
 import { t } from '../data/player-text.js';
 
@@ -369,7 +369,7 @@ export class WhisperStore {
     if (body.length > CHAT_LIMITS.bodyMax) return { ok: false, error: 'too_long' };
     const ans = await askVia(a, 'whisper_send', () => a.server.rpc('hr_whisper_send', { p_slot: cs.slot, p_target: target, p_body: body, p_idem: globalThis.crypto.randomUUID() }));
     const b = ans.body;
-    if (!ans.ok || !b || b.ok !== true) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused' };
+    if (!ans.ok || !b || b.ok !== true) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused', ...levelsOf(b) };
     const line = lineOf(b.line);
     if (this._take(b.line, false)) this._changed();
     if (line && a.tellTabs) a.tellTabs({ read: { said: line.id } });

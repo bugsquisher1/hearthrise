@@ -33,7 +33,7 @@ export const ROAD_RULES = Object.freeze({
      hands gives back `firstStepBp` of its damage beside its own row, hundredths of a percent (road-rows.js firstStepsShort). All of them are in by
      Level 6, so no later hero's numbers move */
   firstSteps: 3,
-  firstStepBp: 280,
+  firstStepBp: 140,
   half: 7,                // steps every Road may be walked; past them is a hero's main Road
   /* the points of the first sixty Levels: a Road Point every even one, a Hearth Point every odd one from 3 */
   roadPoints: 26,

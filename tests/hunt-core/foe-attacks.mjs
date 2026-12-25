@@ -668,7 +668,7 @@ casesDone(R);   // by day a file stops here; its mutants are the night's
 const picked = (process.argv.includes('--no-mutate') ? [] : mutants).filter((mu) => ran(mu.case));
 const whys = await judgeMutants(picked, async (mu) => {
   const p = plant(mu.edits, mu.case === 'page' ? [...PLAY_TREES, ...['shell', 'render', 'utils', 'session', 'net', 'hunt-view', 'social', 'world', 'app'].map((d) => 'src/' + d)] : PLAY_TREES);
-  try { return cases[mu.case] ? cases[mu.case](await load(p.root)) : await playCase(p.root); } finally { p.done(); }
+  try { return cases[mu.case] ? await cases[mu.case](await load(p.root)) : await playCase(p.root); } finally { p.done(); }
 });
 picked.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(cases).filter(ran).length + ' cases + play, ' + picked.length + ' mutants caught');

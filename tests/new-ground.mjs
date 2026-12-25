@@ -129,7 +129,7 @@ const src = readFileSync(join(ROOT, 'src', 'data', 'danger.js'), 'utf8');
 const lineOf = (text, g) => text.split('\n').find((l) => new RegExp('^  ' + g + ': [\\w.]+\\(\\{ refStep').test(l));
 ok(lineOf(src, 'muster_barrows') && lineOf(src, 'hasks_ford'), 'NG-4 the DANGER_GROUNDS rows are not one line each in the refStep, floorStep, topStep order (tools/lib/danger-band.mjs rewriteRow)');
 const a = rewriteRow(src, 'muster_barrows', { refStep: 600, floorStep: 490, topStep: 720 });
-ok(a && /refStep: 600, floorStep: 490, topStep: 720, (?:fadeSteps: \d+, topLevel: \d+, )?(?:formulaStep: \d+, )?gearLevel: tierLevel\(3\)/.test(lineOf(a, 'muster_barrows')), 'NG-4 muster row not rewritten: ' + (a && lineOf(a, 'muster_barrows')));
+ok(a && /refStep: 600, floorStep: 490, topStep: 720, (?:topLevel: \d+, )?(?:formulaStep: \d+, )?gearLevel: tierLevel\(3\)/.test(lineOf(a, 'muster_barrows')), 'NG-4 muster row not rewritten: ' + (a && lineOf(a, 'muster_barrows')));
 ok(a && lineOf(a, 'hasks_ford') === lineOf(src, 'hasks_ford'), 'NG-4 another row moved');
 const b = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710 });
 ok(b && /topStep: 710, /.test(lineOf(b, 'hasks_ford')) && !/refHeld/.test(lineOf(b, 'hasks_ford')) && /gearLevel: tierLevel\(2\)/.test(lineOf(b, 'hasks_ford')), 'NG-4 refHeld not dropped: ' + (b && lineOf(b, 'hasks_ford')));
@@ -155,9 +155,9 @@ ok(applyOpening(src, DANGER_GROUNDS, { nowhere_field: { topStep: 1 } }) === null
 ok(applyOpening(src, DANGER_GROUNDS, { pyre_field: { gearLevel: 1 } }) === null, 'NG-10 a move of a field that is not a band field was written');
 /* refHeld (lane/depth-reading-fix): added after the steps when the band carries it, dropped when it does not, nothing else moved */
 const h = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refHeld: 600 });
-ok(h && /topStep: 710, refHeld: 600, (?:fadeSteps: \d+, topLevel: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));
+ok(h && /topStep: 710, refHeld: 600, (?:topLevel: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));
 const h2 = h && rewriteRow(h, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710 });
-ok(h2 && /topStep: 710, (?:fadeSteps: \d+, topLevel: \d+, )?gearLevel/.test(lineOf(h2, 'hasks_ford')) && lineOf(h2, 'muster_barrows') === lineOf(src, 'muster_barrows'), 'NG-4 refHeld not dropped, or another row moved: ' + (h2 && lineOf(h2, 'hasks_ford')));
+ok(h2 && /topStep: 710, (?:topLevel: \d+, )?gearLevel/.test(lineOf(h2, 'hasks_ford')) && lineOf(h2, 'muster_barrows') === lineOf(src, 'muster_barrows'), 'NG-4 refHeld not dropped, or another row moved: ' + (h2 && lineOf(h2, 'hasks_ford')));
 /* a band field past the row's own fields (it was written a second time, and the old one, the later key, won): every band field is written once, at the
    head, and the row's own fields stay */
 const split = '  split_field: ground({ refStep: 60, floorStep: 0, topStep: 125, hpPm: 400, refHeld: 70, gearLevel: tierLevel(0) }),\n';

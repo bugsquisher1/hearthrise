@@ -96,6 +96,8 @@ export const SIGN_IN = { src: {
   'Your hero didn\'t load. Try again soon.': 'Seu herói não carregou. Tente de novo em breve.',
   'Send the email again': 'Enviar o e-mail de novo',
   'Confirm your email using the link in your inbox, then sign in.': 'Confirme seu e-mail pelo link na sua caixa de entrada e depois entre.',
+  'Too many accounts were created from this connection today. Try again tomorrow.': 'Contas demais foram criadas nesta conexão hoje. Tente de novo amanhã.',
+  'The security check did not finish. Reload the page and try again.': 'A verificação de segurança não foi concluída. Recarregue a página e tente de novo.',
   'Too many email requests right now. Try again in an hour.': 'Há pedidos de e-mail demais agora. Tente de novo em uma hora.',
   'It\'s too soon to send another email. Try again in {wait}.': 'Ainda é cedo para enviar outro e-mail. Tente de novo em {wait}.',
   'This link has expired or was already used. Sign in to request a new link, or select “Forgot password?” to reset your password.': 'Este link expirou ou já foi usado. Entre para pedir um novo link ou selecione “Esqueceu a senha?” para redefinir a senha.',

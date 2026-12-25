@@ -49,6 +49,8 @@
 
 import { readFile, writeFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
@@ -1019,6 +1021,10 @@ async function loadMutant(m) {
   }
 }
 
+/* A closed database's memory goes back only when the collector next runs, so it is collected before it is measured (as tests/danger-db.mjs) */
+setFlagsFromString('--expose-gc');
+const collect = runInNewContext('gc');
+
 async function mutate() {
   const escapes = [];
   const realEngine = computeAccrualFn;
@@ -1033,6 +1039,7 @@ async function mutate() {
     try { await run(null); }
     catch (e) { problems.push(`threw: ${String(e?.message || e).split('\n')[0]}`); }
     finally { computeAccrualFn = realEngine; engineMod = null; goalsMod = realGoals; }
+    collect();
     const rssMb = process.memoryUsage().rss / 1048576;
     if (rssMb > RUN_RSS_CEILING_MB) {
       escapes.push(`RSS ${rssMb.toFixed(0)} MB after ${m.name.split(' ')[0]} exceeds ${RUN_RSS_CEILING_MB} MB — an arm is leaking its database`);

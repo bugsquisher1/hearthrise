@@ -3272,6 +3272,7 @@ async function rules(M) {
       ['over_email_send_rate_limit', { code: 'over_email_send_rate_limit', status: 400, message: 'refused' }, 'emailLimit'],
       ['no code, the email limit message', { status: 429, message: 'email rate limit exceeded' }, 'emailLimit'],
       ['over_request_rate_limit', { code: 'over_request_rate_limit', status: 400, message: 'refused' }, 'rateLimited'],
+      ['the hook\'s daily limit for a connection', { status: 429, message: 'Too many accounts have been created from this connection today. Try again tomorrow, or ask for an invite.' }, 'signUpLimit'],
       ['signup_disabled', { code: 'signup_disabled', status: 422, message: 'refused' }, 'signUpsClosed'],
       ['429 with no code', { status: 429, message: 'Too Many Requests' }, 'rateLimited'],
       ['no code, the length message', { status: 422, message: 'Password should be at least ' + N + ' characters.' }, 'shortPassword'],
@@ -3289,6 +3290,13 @@ async function rules(M) {
     }
     if (generic.join() !== 'an unknown code,no code, an unknown message') return 'the generic line answers a known refusal: ' + generic.join(', ');
     if (minute.join() !== 'over_request_rate_limit,429 with no code') return '"in a minute" answers something else: ' + minute.join(', ');
+    /* A RESET NOBODY ANSWERED IS SAID; ONE THE SERVER WOULD NOT MAIL IS NOT (outside audit 2026-12-25): only an address with an account is mailed, so that
+       refusal reads like any other address */
+    for (const [name, err, key] of [['with no network', { status: 0, message: 'Failed to fetch' }, 'network'], ['with the auth server down', { name: 'AuthRetryableFetchError', status: 503, message: '{}' }, 'network'],
+      ['asked too often', { code: 'over_request_rate_limit', status: 429, message: 'refused' }, 'rateLimited'], ['over the email limit', { code: 'over_email_send_rate_limit', status: 429, message: 'email rate limit exceeded' }, 'resetSent']]) {
+      const r = await AU.createAuth({ client: { auth: { ...mk(null).auth, resetPasswordForEmail: async () => ({ error: err }) } }, device: memStore(), tab: memStore(), redirectTo: 'https://x/' }).requestReset('a@b.co');
+      if (r.message !== C[key] || r.ok !== (key === 'resetSent')) return 'a reset ' + name + ' answers ' + JSON.stringify(r) + ', not ' + key;
+    }
     /* THE HOURLY EMAIL LIMIT SAYS AN HOUR, THE WAIT BETWEEN TWO EMAILS ITS OWN SECONDS (2026-12-18: one code for both, and both read "in a minute") */
     const SOON = 'For security purposes, you can only request this after 42 seconds.';
     if (!/Try again in an hour\.$/.test(C.emailLimit) || /minute|\bwe\b|[;—–]/i.test(C.emailLimit + C.emailSoon)) return 'the email limit words read ' + JSON.stringify([C.emailLimit, C.emailSoon]);
@@ -3958,8 +3966,11 @@ const MUTANTS = [
   ["a new link is offered on any refusal","src/net/auth.js","unconfirmed: key === 'notConfirmed' };","unconfirmed: true };"],
   ["email limit: the hour reads as a wait of seconds","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailSoon';"],
   ["email limit: the short wait reads as an hour","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailLimit';"],
-  ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);",""],
-  ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
+  ["a day's sign-up limit reads as a minute's","src/net/auth.js","  if (/too many accounts/i.test(msg)) return 'signUpLimit';",""],
+  ["a refused reset reads as sent","src/net/auth.js","        if (key === 'network' || key === 'rateLimited' || key === 'captcha') return fail(AUTH_COPY[key]);\n",""],
+  ["a reset tells which emails exist","src/net/auth.js","        if (key === 'network' || key === 'rateLimited' || key === 'captcha') return fail(AUTH_COPY[key]);","        if (key) return fail(AUTH_COPY[key]);"],
+  ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'captcha' || key === 'emailLimit') return fail(AUTH_COPY[key]);",""],
+  ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'captcha' || key === 'emailLimit') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
   ["a sign-in server in trouble reads as an expired link","src/net/auth.js","NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed'","NEW_PASSWORD_SAYS, 'passwordFailed'"],
   ["a new password refusal reads as an expired link","src/net/auth.js","if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed')]);","if (error) return fail(AUTH_COPY.passwordFailed);"],
   ["a short password goes to the auth server","src/net/auth.js","      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);\n      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp(","      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp("],

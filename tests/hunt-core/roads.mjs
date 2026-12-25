@@ -240,7 +240,7 @@ const cases = {
      from the third on nothing is missing, and a hero handed no build or with no Roads to walk lacks nothing */
   'the-first-steps': (M) => {
     const { firstSteps: N, firstStepBp: B } = M.D.ROAD_RULES, [r, r2] = M.D.roadsOf('sword'), of = (steps) => { const b = build(M, 'sword', steps), g = M.R.grantsOf(b); return rows(M, [b])[0].dealt - ((g.self.dealt || 0) + Math.round((g.self.crit || 0) * 0.5)); };
-    if (N * B < 700 || N * B > 1200) return 'the first Talents are worth ' + (N * B) / 100 + '%, not about a tenth';
+    if (N * B < 350 || N * B > 600) return 'the first Talents are worth ' + (N * B) / 100 + '%, not about a twentieth';
     for (let n = 0; n <= N + 2; n++) if (of({ [r.id]: n }) !== -B * Math.max(0, N - n)) return n + ' steps lack ' + of({ [r.id]: n });
     if (of({ [r.id]: 1, [r2.id]: 2 }) !== 0) return 'three steps over two Roads still lack ' + of({ [r.id]: 1, [r2.id]: 2 });
     const none = rows(M, [M.R.cleanBuild({ weapon: 'neutral' }), build(M, 'sword', { [r.id]: 3 })])[0].dealt;

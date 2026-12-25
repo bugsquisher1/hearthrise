@@ -2884,6 +2884,13 @@ jobs:
         run: |
           node tests/button-system.mjs
           node tools/mutant-gate.mjs node tests/button-system.mjs --selftest
+      # tests/captcha.mjs
+      - name: Security check at sign-in - one pass a press, off without a key, never a locked door
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/captcha.mjs
+          node tools/mutant-gate.mjs node tests/captcha.mjs --mutate
       # tests/carry-over-client.mjs
       - name: Carry-over in the browser - the read, the press, every Carry over off until the server confirms
         if: ${{ !cancelled() }}
@@ -3162,6 +3169,13 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/lang-toggle.mjs --selftest
           node tests/lang-toggle.mjs
+      # tests/live-login.mjs
+      - name: Live tools sign in with a kept login - renewed once a run, never lost, never printed
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/live-login.mjs
+          node tools/mutant-gate.mjs node tests/live-login.mjs --mutate
       # tests/lost-answers.mjs
       - name: Lost answers - one press is one key until the server says what it did, one charge, never "nothing changed" over a press that landed
         if: ${{ !cancelled() }}
@@ -4167,18 +4181,28 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 3 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 1 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
       # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+      - name: UTC midnight replay, the night's clock times 4 of 4 - the chain applies at every second of the day
         if: ${{ !cancelled() }}
         background: true
         run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the proof 2 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
           node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
@@ -9178,6 +9202,13 @@ jobs:
         uses: ./.github/actions/db-cache
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chat-level.mjs
+      - name: Chat Level - Global, Trade and whispers to strangers open at Level 5 (3010)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/chat-level.mjs
+          node tools/mutant-gate.mjs node tests/chat-level.mjs --mutate
       # tests/contact-picks-db.mjs
       - name: Contact picks - who may whisper to a player and invite them, asked at every door (1682, 1683, 1684)
         if: ${{ !cancelled() }}
@@ -9573,6 +9604,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/hunt-core/run-all.mjs
+      # tests/real-parties.mjs
+      - name: Real parties — the balance test plays, repeats itself and names nobody
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/real-parties.mjs
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-60: Return load's mutants, out of in-page-15 (lane/inpage-timeouts2, 2026-12-04). They registered themselves beside Hunt screen

@@ -537,6 +537,7 @@ export const REFUSAL_WORDS = {
   'Player away': 'Gracz z dala od gry',
   'Not in a party': 'Bez drużyny',
   'Global chat is busy. Wait a moment.': 'Czat Globalny jest zajęty. Poczekaj chwilę.',
+  'Requires a higher Level': 'Wymaga wyższego Poziomu',
   'Already used': 'Już użyte',
   'That didn\'t go through. Try again.': 'Nie udało się. Spróbuj ponownie.',
   'Type a message first': 'Najpierw wpisz wiadomość',

@@ -110,7 +110,7 @@ export const LEVER_KEYS = Object.freeze({
   'monster:dropBonus': 'monster-drop-bonus',
   'companion:bonus': 'companions', 'companion:proc': 'companions',
   'tier:dangerous': 'tier-party', 'tier:deadly': 'tier-party', 'party:class-xp': 'tier-party', 'party:solo': 'solo-boost',
-  'session-mode:tower': 'session-share', 'session-mode:catacomb': 'session-share',
+  'session-mode:tower': 'session-share', 'session-mode:catacomb': 'session-share', 'session-mode:clan_boss': 'session-share',
   'scaled-hunt': 'scaled-hunts',
   'event:xp_bonus': 'bonus-weekend', 'event:open_halls': 'event-fee', 'event:ground_finds': 'ground-weekend',
   'skill-xp:ability': 'way', 'skill-xp:basic': 'way',

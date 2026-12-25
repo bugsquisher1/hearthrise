@@ -104,7 +104,8 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
   /* the Danger scale's coin level (lane/econ-levers): one global dial on the scale's own pay, registered as lever danger.coin-level and read
      only by src/core/hunt/danger.js dangerDial beside the depth ratio, which the classed carriers of a ground's or a tier's coin never reach */
   /* a ground's own coin level (2026-12-24): solved from played hunts by one rule, lever danger.ground-rates, read only by danger.js coinLevelOf */
-  'danger.js': [[/^RISKS\.bold\.findPm$/, 'Bold\'s Rare bonus (lever danger.stances), read by hunt-rewards.js riskFinds on every hero of the party alike'],
+  'ground-rates.js': [[/^GROUND_RATES\.\*\.(coinPm|xpPm)$/, 'a ground\'s own pay, solved by one rule (tools/lib/ground-rates.mjs RATE_RULE, whose dials are the levers) and never typed']],
+  'danger.js': [[/^DANGER_GROUNDS\.\*\.xpPm$/, 'which way a ground leans, joined from ground-rates.js'], [/^RISKS\.bold\.findPm$/, 'Bold\'s Rare bonus (lever danger.stances), read by hunt-rewards.js riskFinds on every hero of the party alike'],
     [/^PAY\.coinPm$/, 'the scale\'s coin level (lever danger.coin-level, levers.mjs), read by danger.js dangerDial, not a ground or tier coin dial'],
     [/^DANGER_GROUNDS\.\*\.coinPm$/, 'a scale ground\'s own coin level in PAY.coinPm\'s place (lever danger.ground-rates), solved by tools/ground-rates.mjs, read by danger.js coinLevelOf'],
     [/^DANGER_GROUNDS\.\*\.(boss|rest)XpPm$/, 'which kill of a ground pays its Level XP, an hour the same (lever danger.boss-pay, levers.mjs; tests/hunt-core/danger.mjs bosspay), read by danger.js killWeight'],

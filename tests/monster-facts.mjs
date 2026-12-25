@@ -69,7 +69,7 @@ const { atTier } = await src('src/core/hunt/dial.js');
 const { huntPlayOf, swingRows } = await src('src/core/hunt/play-rows.js');
 const { MONSTER_ROLES } = await src('src/data/monster-roles.js');
 const { AMOUNT } = await src('src/data/amount.js');
-const { refHealth, refRatingPm, defensePm, defenseGearPm, ratioAt } = await src('src/core/hunt/amount.js');
+const { refHealth, refRatingPm, gearAgainSteps, defensePm, defenseGearPm, ratioAt } = await src('src/core/hunt/amount.js');
 const { nameOf } = await src('src/render/source-names.js');
 /* the hero's own way: under personal loot the server pays it only the gear its worn set wears (src/core/prize-fit.js lootFitOf, the roller's filter) */
 const { lootFitOf } = await src('src/core/prize-fit.js');
@@ -94,7 +94,7 @@ function expected(id, hunt) {
   const blow = role && role.maxHitPm ? Math.max(1, Math.floor((most * role.maxHitPm) / 1000)) : most;
   /* the Defense skill's part: against 35% of the Level (this hero holds no shield), 2 a level over it */
   const over = 1000 * BASE_ENV.skill_levels.defense.level - 350 * level, skillDefPm = 2 * over;
-  const gap = (refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm, skillDefPm }, false)) / 1000;
+  const gap = (refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm, skillDefPm }, false)) / 1000 - gearAgainSteps(ground, { heroLv: level }, defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm);
   const top = ((blow + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(level) / refHealth(scale.refLevel)) * ratioAt(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000);
   const gp = row.gp.map((n) => Math.floor(((n * dial.coinPm) / 1000) * coinLevelRatio(ground, step, level)));
   const els = ELEMENTS.filter((e) => row.elements && row.elements[e]).map((e) => t(row.elements[e] > 0 ? 'monster.el_less' : 'monster.el_more',

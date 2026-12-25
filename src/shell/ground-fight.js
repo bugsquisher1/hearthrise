@@ -28,7 +28,7 @@ import { monsterMaxHit, weaknessInfo, equipmentStats, skillPlusOf } from '../cor
 import { atTier } from '../core/hunt/dial.js';
 import { huntPlayOf, swingRows } from '../core/hunt/play-rows.js';
 import { dangerDial, levelShareXp, partyPayOf, coinLevelRatio, wholePullPay, killWeight, REF_HEROES } from '../core/hunt/danger.js';
-import { refHealth, refRatingPm, offensePm, defensePm, defenseGearPm, topBpOf, ratioAt } from '../core/hunt/amount.js';
+import { refHealth, refRatingPm, gearAgainSteps, offensePm, defensePm, defenseGearPm, topBpOf, ratioAt } from '../core/hunt/amount.js';
 import { homesOn, killChance } from '../core/signature-chance.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { usualSkillPm, skillPartPm } from '../core/bands.js';
@@ -85,10 +85,12 @@ export function damageTypesOn(g, ids) {
 
 /** A PLAIN HIT'S MEAN is half its top (damage.js roll: (maxHit + 1) / 2 on a top of 1000). */
 const MEAN = 1001 / 2000;
+/* a hero's Rating against a plain blow on ground `g`, its gear's second count there with it (amount.js gearAgainSteps) */
+const guardOn = (g, hero) => defensePm(hero, false) / 1000 + gearAgainSteps(g, hero, hero.armorGearPm);
 /** The average plain hit of a hero { heroLv, gearPm, skillOffPm } with a `type` weapon on scale ground `g` (amount.js blowAmount with nothing
     else on it), and both Ratings it reads. */
 export function heroHitOf(g, type, hero) {
-  const rating = offensePm(hero) / 1000, ground = refRatingPm(g) / 1000;
+  const rating = offensePm(hero) / 1000 + gearAgainSteps(g, hero, hero.gearPm), ground = refRatingPm(g) / 1000;
   return { rating, ground, share: (MEAN * topBpOf({ blowBp: AMOUNT.blowTopBp[type] })) / 10000,
     hit: refHealth(scaleRow(g).refLevel) * ((MEAN * topBpOf({ blowBp: AMOUNT.blowTopBp[type] })) / 10000) * ratioAt(rating - ground) };
 }
@@ -96,8 +98,8 @@ export function heroHitOf(g, type, hero) {
     own top on that ground) and both Ratings. */
 export function monsterHitOf(g, id, hero) {
   const row = atTier(fightersOn(g)[id] || MONSTERS[id], dangerDial(g, openStepOf(scaleRow(g)), REF_HEROES));
-  return { base: baseHit(row), rating: defensePm(hero, false) / 1000, ground: refRatingPm(g) / 1000, share: HIT_SHARE,
-    hit: Math.max(1, Math.round(landed(g, row, hero.heroLv, (refRatingPm(g) - defensePm(hero, false)) / 1000))) };
+  return { base: baseHit(row), rating: guardOn(g, hero), ground: refRatingPm(g) / 1000, share: HIT_SHARE,
+    hit: Math.max(1, Math.round(landed(g, row, hero.heroLv, refRatingPm(g) / 1000 - guardOn(g, hero)))) };
 }
 
 /* the most `row` swings for on the ground, its role's own share counted, plus the 1 a mean carries (damage.js roll) */
@@ -114,7 +116,7 @@ const landed = (g, row, level, gap) => baseHit(row) * HIT_SHARE * (refHealth(lev
 const defensePart = (a) => (a.defense === null ? 0 : skillPartPm(a.defense, usualSkillPm('defense', a.level, holdsShield(a.equipment, ITEMS)), skillPlusOf(equipmentStats(a.equipment, ITEMS), 'defense')));
 function topHit(g, row, a) {
   const worn = a.equipment ? { heroLv: a.level, armorGearPm: defenseGearPm(a.equipment, ITEMS, null, a.wornRarity || null).armorPm, skillDefPm: defensePart(a) } : null;
-  const gap = worn ? (refRatingPm(g) - defensePm(worn, false)) / 1000 : 0;
+  const gap = worn ? refRatingPm(g) / 1000 - guardOn(g, worn) : 0;
   return Math.max(1, Math.round(landed(g, row, a.level, gap)));
 }
 

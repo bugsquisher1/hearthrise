@@ -6066,7 +6066,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "text": "strengthSteps: 50,",
+     "text": "strengthSteps: 70,",
      "binding": "AMOUNT"
     }
    ],
@@ -7239,7 +7239,7 @@
      "binding": "TOWER_MIXES"
     }
    ],
-   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1250 net of its role's armor and its blow x monsterBlowPm 1125, fought on the hunting grounds' damage at each hero's own Level (amount.js atOwnLevel), its gear part counted x gearPm 2000 (amount.js runGearSteps); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
+   "definition": "the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1250 net of its role's armor and its blow x monsterBlowPm 1125, fought on the hunting grounds' damage at each hero's own Level (amount.js atOwnLevel), its gear part counted x gearPm 2000 (amount.js gearAgainSteps); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale's own (floor 1730); a kill pays the Level share at the floor's gap x payPm 500 over refKillsHead 300",
    "range": "roomSize 2..8, levelPm 100..10000, depthPm 0..10000, hpPm and monsterBlowPm over 0, gearPm 1000 or more, payPm 1..1000, refKillsHead >= PAY.refKillsHead, a mix 2..8 (validateTower); the pay under the mode's cut (tower.js at load)",
    "touches": "the run grounds",
    "outcomes": [],
@@ -7279,7 +7279,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/balance-sim/tower-curve.mjs, played fours at 30 / 74 / 110 top out at 59-68 / 101-104 / 126-129, lane/tower-boss-formula)",
-   "authored": "ed566319e395dfb7"
+   "authored": "4863507f905d6184"
   },
   {
    "id": "reward.tower-first-gold",
@@ -8324,7 +8324,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 25, payStepXp: 0.007 })]) });",
+     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 })]) });",
      "binding": "DEEP"
     }
    ],
@@ -9115,7 +9115,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
@@ -9848,7 +9848,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
@@ -9908,23 +9908,96 @@
    "authored": "f07b943e6d4bcbcb"
   },
   {
+   "id": "danger.power-gear-again",
+   "category": "monster-stats",
+   "name": "The gear part counted again on a hunting ground",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "binding": "POWER"
+    }
+   ],
+   "definition": "on a DANGER_GROUNDS ground a gear part counts (groundGearPm - 1000) / 1000 steps a gear step more, over or under the kit that ground is built for (its gearLevel), in a blow, a blow taken and a heal (src/core/hunt/amount.js gearAgainSteps); a Level gained in the same gear never costs a hero anything",
+   "range": "1000 (once) to 2000. A tier of item Levels is x1.072 a blow at 1000 and x1.150 at 2000",
+   "touches": "what a tier of gear is worth on every hunting ground, and how far an under-geared company holds",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "ground-gear: the second count, and a Level gained in the same gear",
+      "reads": [
+       "POWER"
+      ]
+     },
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "power: a tier moves the blow by both counts",
+      "reads": [
+       "POWER"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/real-parties 2026-12-25, seven parties, Bold at Depth 25, an hour x 4 seeds): a tier up +11.6% Level XP (5 to 13), +5.5% before; a tier down -8.2%",
+   "authored": "2f91467cacdd0167"
+  },
+  {
    "id": "danger.power-skill",
    "category": "monster-stats",
    "name": "What a combat skill is worth",
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     },
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     },
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
@@ -10068,7 +10141,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });",
      "binding": "POWER"
     }
    ],
@@ -12587,7 +12660,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "text": "weapon: 200, shield: 80, body: 120, pants: 90, helmet: 70, boots: 60, gloves: 60, belt: 50, cape: 60,",
+     "text": "weapon: 360, shield: 64, body: 96, pants: 72, helmet: 56, boots: 48, gloves: 48, belt: 40, cape: 48,",
      "binding": "GEAR_STEPS"
     }
    ],
@@ -21460,6 +21533,7 @@
   "src/data/danger.js#POWER": {
    "pin": "count",
    "keys": [
+    "groundGearPm",
     "skillFullLevels",
     "underEntrySteps",
     "underKitFree",
@@ -21468,7 +21542,7 @@
     "weightSkillPastPm",
     "weightSkillPm"
    ],
-   "typed": 7
+   "typed": 8
   },
   "src/data/monster-roles.js#MONSTER_ROLES": {
    "pin": "count",

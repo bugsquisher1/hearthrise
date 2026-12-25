@@ -28,6 +28,7 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 /* a sum may miss its claim by this much: a tenth of the claim, or 0.4 of a point where that is more */
 const MARGIN = Object.freeze({ share: 0.1, points: 0.004 });
 const ENOUGH = 3; // blows that moved by the claim
+const CRIT = 1.5; // a critical hit (src/core/combat.js critMult), typed here: a changed one is a changed claim
 const LEVEL = 157, GROUND = 'gallowgate'; // the highest open ground: a blow is large enough to read a percent on
 
 /* WHAT DOES NOT SHOW, AND WHY. `held`: the test that does hold it. */
@@ -45,8 +46,6 @@ const EXCEPTIONS = Object.freeze({
   'meal gather_speed': 'does nothing: no town job reads a meal',
   /* two monsters by the same two heroes, the second of them winding up: seen in no quarter hour of hunting */
   'signature ledgehide_breeches parry': 'too rare to wait for; held: signature-rules.mjs guard-parry',
-  /* off a summoned boss Strength moves no hit; Tyler said on 2026-12-25 to make it count (branch claude/project-thread-ul8esz). When that joins, these three come off */
-  'stat Strength': 'does nothing on a hunting ground yet', 'stat Ranged Strength': 'does nothing on a hunting ground yet', 'stat Magic Strength': 'does nothing on a hunting ground yet',
 });
 
 const near = (a, b) => Math.abs(a - b);
@@ -86,12 +85,12 @@ async function load(root) {
   const { COMBAT_BALANCE } = await imp('src/core/combat.js'), { IMBUE_RULES } = await imp('src/data/imbue-rules.js'), { mealPct } = await imp('src/core/hunt/amount.js');
   const M = { P, ROADS, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE, buildOn, effectsOf, TRAITS, traitRule, ABILITIES, STATUSES, COMBAT_BALANCE, IMBUE_RULES, mealPct, SIGNATURES, ammoDamage, AMOUNT, CONSUMABLES, scaleRowOf };
   /* (the charms NUMBERS wears, before the first hunt: the engine reads the item list once) */
-  for (const [, , over] of NUMBERS) { const id = 'lab_' + Object.keys(over)[0]; P.ITEMS[id] = { id, n: id, slot: 'charm', type: 'charm', ...over }; }
+  for (const [, , over] of NUMBERS.filter((n) => !n[2].reinforced)) { const id = 'lab_' + Object.keys(over)[0]; P.ITEMS[id] = { id, n: id, slot: 'charm', type: 'charm', ...over }; }
   M.lab = (o) => P.paired({ hunt: GROUND, L: LEVEL, ...o }).S;
   return M;
 }
 /* PLAY A SHORT HUNT, THEN A LONG ONE FOR WHAT IT COULD NOT READ. `play(names, spanMs)` answers { name: why or null }; most claims read in 25 seconds */
-function readAll(names, play, spanMs = 90000) {
+function readAll(names, play, spanMs = 300000) {
   const first = play(names, 25000), left = names.filter((n) => first[n]);
   return left.length ? { ...first, ...play(left, spanMs) } : first;
 }
@@ -155,7 +154,7 @@ function traits(M) {
         const claims = traitClaims(M, id), why = claims.map(([sum, f]) => { const w = judge((j.need.sums || [sum]).flatMap((k) => S[id].pairs[k] || []), f); return w && sum + ': ' + w; }).filter(Boolean);
         return [id, !claims.length ? 'its card names no percent' : why.length ? why.join('; ') : null];
       }));
-    }, j.need.spanMs || (boss ? 300000 : 90000));
+    }, j.need.spanMs || 300000);
     for (const id of j.ids) out.push(['trait ' + id, read[id]]);
   }
   return out;
@@ -173,7 +172,7 @@ const WHOLE = ['dealt', 'crit', 'type', 'basic', 'bleed', 'affliction', 'heal', 
 const HURT = ['healLow', 'heal', 'healIn', 'allyLowTaken', 'allyHealIn', 'food', 'allyFood'], WORN = ['mid', 'lowTaken', 'shielded', 'shield', 'recov'], AT_ME = ['taken', 'lowTaken', 'guard'];
 /* a Talent that waits on something rare is read for longer, and a guard over windows that hold it from its cast to its end */
 const GUARDED = { spanMs: 180000, windowMs: 12000 };
-const PLAY = { plate_piercer: { spanMs: 300000 }, close_ranks: { spanMs: 300000 }, old_scars: { spanMs: 180000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' } };
+const PLAY = { broken_seals: { spanMs: 900000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' } };
 /* a bar that holds the ability a Talent is about, where the hero's own does not, and on what ground */
 const BARS = { raised_shield: ['iron_wall'], hot_iron: ['flame_strike'], ready_guard: ['stand_fast'], hot_edge: ['kindled_edge'], ready_blade: ['parry'], second_breath: ['reprisal'], blood_debt: ['reprisal'], ready_swing: ['crack_plate'], ready_axes: ['rend'],
   red_meal: ['red_harvest'], old_scars: ['red_harvest'], last_one_up: ['red_harvest'], keen_eye: ['hunters_mark'], quick_crank: ['siege_bolt'], pavise: ['take_cover'], from_cover: ['take_cover'], long_barb: ['pinning_throw'], quick_throw: ['pinning_throw'],
@@ -198,7 +197,7 @@ function talentClaims(M, was, now, bar) {
       const cut = -M.STATUSES[M.ABILITIES[bar[0]].selfStatus].takenPm / 1000, g = (l) => 1 + add(l, (x) => x.k === 'guard'), through = (l) => 1 - cut * g(l) * (e.k === 'cover' ? add(l, (x) => x.k === 'cover') : 1);
       f = [through(now) / through(was), through(now) / through(was)];
     }
-    out.push({ k: e.k, type: e.type, sum: at ? at[0] : 'dealt', f, always: ALWAYS.includes(e.k), mine: kindTest(M, e) });
+    out.push({ k: e.k, type: e.type, sum: at ? at[0] : 'dealt', f, share: now.concat(was.map((x) => ({ ...x, bp: -x.bp }))).filter(same).reduce((a, x) => a + x.bp, 0) / 10000, always: ALWAYS.includes(e.k), mine: kindTest(M, e) });
   }
   return out;
 }
@@ -212,8 +211,13 @@ function kindTest(M, e) {
   if (e.k === 'counter') return (ab) => (M.ABILITIES[ab] || {}).counter === true;
   return () => true;
 }
+/* MORE CHANCE OF A CRITICAL HIT turns some of the same blows critical, and those alone: each by what a critical hit is worth, as many of them as the chance says */
+function judgeCrit(pairs, share) {
+  const n = pairs.length, turned = pairs.filter(([x, y]) => near(y, x) > 0.5), whole = turned.filter(([x, y]) => near(y / x, CRIT) <= 0.02 + 1 / x).length, spread = Math.sqrt(n * share * (1 - share));
+  return n * share >= 5 && whole === turned.length && near(turned.length, n * share) <= 2 * spread ? null : turned.length + ' of ' + n + ' blows turned critical (' + whole + ' by all of it) where the card says ' + pct(1 + share);
+}
 /* one sum of a pair of hunts against one claim */
-const judgeTalent = (pairs, c) => judge((pairs[c.sum] || []).filter((p) => c.mine(p[2])), c.f,
+const judgeTalent = (pairs, c) => c.k === 'crit' ? judgeCrit((pairs[c.sum] || []).filter((p) => c.mine(p[2])), c.share) : judge((pairs[c.sum] || []).filter((p) => c.mine(p[2])), c.f,
   { always: c.always, whole: WHOLE.includes(c.k), ...(['mana', 'rest', 'hp', 'allyHp', 'lasts'].includes(c.sum) ? { exact: true, ...(['rest', 'lasts'].includes(c.sum) ? { slack: 100 } : {}) } : {}) });
 
 /* EVERY ASK [name, the build before, the build after] on weapon type `weapon`, worn by `kit`: { name: why or null } */
@@ -269,12 +273,12 @@ function hearth(M) {
 /* ── GEAR, MEALS AND IMBUEMENTS ── */
 /* the numbers an item card shows, each on a charm of its own: [what, the item's field, what it must do]. A factor is the card's own percent;
    'more' and 'less' are for a number that names no percent: the sum must move that way; 'lands' one that decides which blows land at all (Attack taken
-   away, since these heroes seldom miss) */
+   away, since these heroes seldom miss). Defense comes with the item Level, and past that on Reinforced armor alone, so those pieces are worn in the plain ones' place */
 const NUMBERS = [
   ['Might', 'melee_dps', { mightPm: 10 }, 'dealt', 1.01], ['Damage Taken', 'melee_dps', { steadyPm: 100 }, 'taken', 0.9],
   ['Resistance', 'melee_dps', { resistPm: { physical: 65 } }, 'taken', 'less'], ['Critical Chance', 'melee_dps', { critB: 0.1 }, 'dealt', 'more'],
   ['Melee', 'melee_dps', { meleePlus: 6 }, 'dealt', 'more'], ['Ranged', 'ranger', { rangedPlus: 6 }, 'dealt', 'more'], ['Magic', 'mage', { magicPlus: 6 }, 'dealt', 'more'], ['Defense skill', 'melee_dps', { defensePlus: 6 }, 'taken', 'less'],
-  ['Attack', 'melee_dps', { atkB: -200 }, 'dealt', 'lands'], ['Ranged Attack', 'ranger', { rangeAtkB: -200 }, 'dealt', 'lands'], ['Magic Attack', 'mage', { magicAtkB: -200 }, 'dealt', 'lands'], ['Defense', 'melee_dps', { defB: 100, armourClass: 'plate' }, 'taken', 'lands'],
+  ['Attack', 'melee_dps', { atkB: -200 }, 'dealt', 'lands'], ['Ranged Attack', 'ranger', { rangeAtkB: -200 }, 'dealt', 'lands'], ['Magic Attack', 'mage', { magicAtkB: -200 }, 'dealt', 'lands'], ['Defense', 'melee_dps', { reinforced: ['helmet', 'body', 'pants'] }, 'taken', 'less'],
   ['Strength', 'melee_dps', { strB: 200 }, 'dealt', 'more'], ['Ranged Strength', 'ranger', { rangeStrB: 200 }, 'dealt', 'more'], ['Magic Strength', 'mage', { magicStrB: 200 }, 'dealt', 'more'],
 ];
 /* where a family of monsters stands, for its Slayer, and Fire, for its ward */
@@ -284,7 +288,7 @@ function gear(M) {
   for (const [what, kit, over, sum, f] of NUMBERS) {
     const at = partyFor(M, kit, sum === 'taken' ? { party: [kit] } : {}), id = 'lab_' + Object.keys(over)[0], worn = at.base.equipment(at.roles[at.seat], at.seat);
     out.push(['stat ' + what, readAll([id], (ids, spanMs) => {
-      const s = M.lab({ ...at, spanMs, force: SCENES.full, changes: { [id]: { equipment: () => ({ ...worn, charm: id }) } } })[id], p = s.pairs[sum] || [];
+      const s = M.lab({ ...at, spanMs, force: SCENES.full, changes: { [id]: { equipment: () => ({ ...worn, ...(over.reinforced ? Object.fromEntries(over.reinforced.map((k) => [k, worn[k] + '_reinforced'])) : { charm: id }) }) } } })[id], p = s.pairs[sum] || [];
       if (typeof f === 'number') return { [id]: judge(p, f, { whole: true }) };
       const [x, y] = p.reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]), by = y / x - 1;
       return { [id]: f === 'lands' ? (s.parted >= 2 ? null : 'the same blows land with it and without it') : (f === 'more' ? by : -by) >= 0.01 ? null : 'moves ' + sum + ' by ' + pct(1 + by) + ' over ' + p.length + ' blows' };
@@ -359,13 +363,13 @@ const SIGS = Object.freeze({
   the_cellar_key: { kit: 'healer', bar: ['green_sickness'], hp: 0.28, does: mends(1) },
   slake_waders: { kit: 'hatchets', hp: 0.6, does: mends(0) },
   sallows_wreath: { kit: 'healer', bar: ['green_sickness'], hp: 0.6, does: mends(0) },
-  vault_leech_ring: { kit: 'healer', ...HALF, does: (e, p, x) => e.type === 'heal' && e.ability === 'vault_leech_ring' && near(e.amount, (p[0] / 100) * x.b.filter((o) => o.type === 'dmg' && o.u === x.me && o.atMs === e.atMs && o.ability === 'green_sickness').reduce((n, o) => n + o.amount, 0)) <= 2 },
+  vault_leech_ring: { kit: 'healer', hp: 0.2, mana: 1, does: (e, p, x) => e.type === 'heal' && e.ability === 'vault_leech_ring' && near(e.amount, (p[0] / 100) * x.b.filter((o) => o.type === 'dmg' && o.u === x.me && o.atMs === e.atMs && o.ability === 'green_sickness').reduce((n, o) => n + o.amount, 0)) <= 2 },
   ledgehide_breeches: { kit: 'skirmisher', bar: ['shield_brace'], ...HALF, does: mends(0) },
   'ledgehide_breeches parry': { kit: 'swordsman', bar: ['parry'], hunt: 'ox_road', quick: true, spanMs: 200000, does: again(['parry']) },
   bargemans_pole: { kit: 'healer', bar: ['greater_mend'], ...LOW, worst: 0, does: lays('guarded', 'hero'), then: ['allyTaken', less(1)] },
   bannermans_pavise: { kit: 'tank', does: lays('guarded', 'hero'), then: ['taken', less(0)] },
   quarry_chain: { kit: 'tank', held: true, does: lays('guarded', 'me'), then: ['taken', less(0)] },
-  grave_guards_mail: { kit: 'mage', bar: ['arcane_barrier', 'fireball'], hp: 0.9, held: true, windowMs: 6000, does: lays('guarded', 'hero'), then: ['taken', less(0)] },
+  grave_guards_mail: { spanMs: 1800000, kit: 'mage', bar: ['arcane_barrier', 'fireball'], hp: 0.9, held: true, windowMs: 6000, does: lays('guarded', 'hero'), then: ['taken', less(0)] },
   teamsters_mitts: { kit: 'swordsman', bar: ['power_strike', 'lunge'], held: true, does: lays('braced', 'me'), then: ['taken', () => 0.5] },
   drowned_signet: { kit: 'ranger', foes: 0.4, does: lays('emboldened', 'hero'), then: ['allyDealt', more(1)] },
   kobold_idol: { kit: 'swordsman', bar: ['flame_strike'], does: lays('emboldened', 'hero'), then: ['allyDealt', more(0)] },
@@ -429,7 +433,7 @@ function signatures(M, ids) {
       const [sum, f, only] = r.then;
       const w = judge((play({ spanMs })[id].pairs[sum] || []).filter((q) => !only || q[2] === only), f(p));
       return { [id]: w && sum + ': ' + w };
-    }, r.spanMs || 200000)[id]];
+    }, r.spanMs || 600000)[id]];
   });
 }
 /* ── AMMO, FOOD AND DRINK ── */
@@ -453,7 +457,7 @@ function supplies(M) {
     const got = [], at = partyFor(M, kit, { L }), stat = kit === 'mage' ? 'hp' : 'mana';
     const when = [{ metric: stat === 'hp' ? 'self_hp_pct' : 'self_mana_pct', op: 'lt', value: none ? 1 : 11 }]; // one use a window
     Object.assign(at.base, { bar: (q, i) => (i === at.seat ? [{ id: 's_x', action: { type: 'consume', id: row.id }, conditions: when, join: 'and' }] : null), bag: (q, i) => (i === at.seat && row.source === 'own' ? { [row.id]: { loaded: 9000 } } : {}) });
-    M.lab({ ...at, L, spanMs: 70000, windowMs: 8000, force: heroes(0.1, 0.1), changes: { x: {} }, each: (_n, w) => {
+    M.lab({ ...at, L, spanMs: 140000, windowMs: 8000, force: heroes(0.1, 0.1), changes: { x: {} }, each: (_n, w) => {
       const me = w.A.get(w.me), mine = w.a.filter((e) => e.u === w.me), use = mine.filter((e) => e.item === row.id && ['eat', 'drink'].includes(e.type));
       if (use.length !== (none ? 0 : 1)) return;
       const sum = (type, of) => mine.filter((e) => e.type === type && (!of || e.item === of)).reduce((n, e) => n + (type === 'cast' ? e.mana || 0 : e.amount), 0);

@@ -42,7 +42,7 @@ async function loadAll(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   return { P: await loadPlay(root), ...(await imp('src/data/items.js')), ...(await imp('src/data/amount.js')), ...(await imp('src/data/monsters.js')), ...(await imp('src/data/hunt-grounds.js')),
-    AM: await imp('src/core/hunt/amount.js'), CB: (await imp('src/core/combat.js')).COMBAT_BALANCE, strength: await imp('src/core/strength-part.js'), GS: await imp('src/core/gear-stats.js'), MB: await imp('src/core/member.js'), WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), XP: await imp('src/core/xp.js'), MF: await imp('src/shell/monster-facts.js') };
+    AM: await imp('src/core/hunt/amount.js'), CB: (await imp('src/core/combat.js')).COMBAT_BALANCE, strength: await imp('src/core/strength-part.js'), DG: await imp('src/core/hunt/danger.js'), POWER: (await imp('src/data/danger.js')).POWER, GS: await imp('src/core/gear-stats.js'), MB: await imp('src/core/member.js'), WS: await imp('src/core/hunt/world-state.js'), BM: await imp('src/shell/bag-model.js'), XP: await imp('src/core/xp.js'), MF: await imp('src/shell/monster-facts.js') };
 }
 
 const FOUR = Object.freeze(['tank', 'melee_dps', 'ranger', 'healer']);
@@ -88,7 +88,10 @@ const RULES = {
     for (const [id, label] of rows) if (!/Strength$/.test(label)) bad.push(id + ' says "' + label + '"');
     if (rows.length < 20) bad.push('CONTROL: only ' + rows.length + ' damage rows');
     const L = 100, S = M.strength, at = (key) => hits(M, 'muster_barrows', L, 1, kit(M, 1, L, key ? { charm: 'test_' + key } : {}));
-    const bare = at(null), want = M.AM.ratioOf((100 * S.strengthPointPm(L)) / 1000) - 1, got = more(bare, at('strB')), other = more(bare, at('magicStrB'));
+    /* (the hero's own Level counts gear under it for POWER.weightGearBelowPm; the ground counts all of it once more, groundGearPm) */
+    const add = 100 * S.strengthPointPm(L), short = Math.max(0, 1000 * L - M.DG.gearPartPm(M.P.kitFor(L, 'melee_dps', true), M.ITEMS)), under = Math.min(add, short);
+    const steps = (under * M.POWER.weightGearBelowPm + (add - under) * M.POWER.weightGearPm + add * (M.POWER.groundGearPm - 1000)) / 1e6;
+    const bare = at(null), want = M.AM.ratioOf(steps) - 1, got = more(bare, at('strB')), other = more(bare, at('magicStrB'));
     if (!(want > 0.04)) bad.push('CONTROL: 100 Strength is worth ' + pct(want));
     if (got === null || Math.abs(got - want) > NEAR) bad.push('100 Strength adds ' + pct(got) + ' a hit, its worth is ' + pct(want));
     if (other === null || Math.abs(other) > NEAR) bad.push('100 Magic Strength moves a sword by ' + pct(other));
@@ -223,7 +226,7 @@ const MUTANTS = [
   { name: 'the page says three times the weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage)', 'damagePct: 3 * pctOf(WEAKNESS_BONUS.damage)']] },
   /* (the Hall's hits are on the grounds' scale since v0.3.49: blowAmount reads a Trait, and the gear part a Temper) */
   { name: 'the Hall reads no Trait', rule: 'IT-4', edits: [[A, "withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)", "heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source))"]] },
-  { name: 'the Hall reads no Temper', rule: 'IT-4', edits: [['src/core/member.js', 'const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const gearPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);']] },
+  { name: 'the Hall reads no Temper', rule: 'IT-4', edits: [['src/core/member.js', 'const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const itemsPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);']] },
   { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
   { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(level) / refHealth(scaleRow(g).refLevel))', '1']] },
   { name: 'Max Hit forgets the hero\'s Defense skill', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'const defensePart = (a) => (a.defense === null', 'const defensePart = (a) => (true']] },

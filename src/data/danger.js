@@ -161,6 +161,10 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       rating step (the old chain's stat cliff is gone: a tier back read -7 own steps at 500, a tier ahead +15 at 1000), so at 500
 //                       a tier back moved Hask's Ford 0.8 of a depth. At 750 a tier each way moves 1.1 to 1.7 depths on both open grounds (r2-750,
 //                       6 seeds x 10 h, paired); at 1000 a tier back read -26 on Muster (2.8 depths, the band's edge)
+//   groundGearPm 2000   GEAR COUNTS TWICE ON A HUNTING GROUND (owner 2026-12-25, "Deeper limit, stronger gear"), as it does in the Tower's rooms
+//                       (tower.js gearPm). The second count is the gear part against the ground's own kit (gearLevel), never the hero's Level: at twice
+//                       the two weights above, a Level gained in the same gear made a hero weaker (rating 2 x gear - Level). So the ground's
+//                       reference and every Depth reading stand where they stood (src/core/hunt/amount.js gearAgainSteps)
 //   underKitSteps 46, underKitFree 5  UNDER THE GROUND'S ENTRY LEVEL A HERO IS MEASURED BY ITS GEAR AND SKILL (owner 2026-12-22: "we shouldn't be giving
 //                       people DR because their level is lower"; 12-targets 38). A company starting on a ground brings its fresh kit's item Level and its
 //                       entry Level's skill (src/core/bands.js entryReadyPm: the middle of the two). A hero under the entry whose own middle is up to
@@ -172,7 +176,7 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       2026-12-22), so no hero is weaker than it was. ONE-SIDED: at or over the entry both are 0, so every band cut on a fresh,
 //                       reference or strong company is unchanged to the bit. Why there is a rule at all: a Level is one 0.35% step and a monster's blow
 //                       is a share of the hero's own health, so with none a Level 44 took twice its own ground's gold from Krell's Hold (12-targets 11)
-export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });
+export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, groundGearPm: 2000, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits, a tier's item Level (chests.js reads it), an item's fixed Traits */
 export { GEAR_STEPS, CARRY, TRAITS, tierLevel, fixedTraitsOf, traitSizeOf } from './gear-steps.js';
 
@@ -471,8 +475,10 @@ export const DEPTHS = 20;
      start          the limit a player who set none plays; only the player moves it
      rows           how deep a limit may be set, and what a step pays there (XP; coin and loot keep their own step). `to`: the last Depth of the row, in
                     order. The server's ceiling a kill reads the same rows (tools/gen-danger.mjs), so a deeper row is a row here and a new catalogue file
-   MEASURED (the decision audit's combined run, 12-23): the best-geared four holds past 25 with a death every 26 h at 30 and every 6 h at 35. */
-export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 25, payStepXp: 0.007 })]) });
+   THE LAST DEPTH IS 35 (owner 2026-12-25, "Deeper limit, stronger gear"): every real party sat at 25, so better gear bought no Depth. MEASURED (five
+   real parties, two 10 h hunts each, gear counting double): a hero died in 2 hunts of 10 at 30 and 6 of 10 at 35; a tier better, 0 at 30. The start
+   stays 25, so no party goes deeper than it does until its player says so. */
+export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 })]) });
 /** The Depth Limits a player may set: DEPTHS (none past the ground's own) to the last row's. */
 export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;

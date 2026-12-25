@@ -168,7 +168,7 @@ export const WORLD = [
   L('mon.run-rooms', 'monster-stats', 'exception-intentional', 'Tower and Catacomb rooms', {
     at: [at('src/data/tower.js', 'export const TOWER_RULES'), at('src/data/tower.js', 'export const CATACOMB_RULES'), at('src/data/tower.js', 'export const TOWER_MIXES')],
     rows: rows('the run grounds\' rooms and hunts', [home('src/data/hunt-grounds.js#TOWER_GROUNDS', 'open'), home('src/data/hunts.js#TOWER_HUNTS', 'keys')]),
-    def: 'the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1250 net of its role\'s armor and its blow x monsterBlowPm 1125, fought on the hunting grounds\' damage at each hero\'s own Level (amount.js atOwnLevel), its gear part counted x gearPm 2000 (amount.js runGearSteps); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale\'s own (floor 1730); a kill pays the Level share at the floor\'s gap x payPm 500 over refKillsHead 300',
+    def: 'the Danger scale with no top (lane/tower-boss-formula): floor F at Level F (levelPm 1000) and depth 2.3 F steps (depthPm 2300, x(1 + powerStep) a step on HP and blow), its health x hpPm 1250 net of its role\'s armor and its blow x monsterBlowPm 1125, fought on the hunting grounds\' damage at each hero\'s own Level (amount.js atOwnLevel), its gear part counted x gearPm 2000 (amount.js gearAgainSteps); a band of 10 plays one of six role mixes in turn (4 to 8 monsters, each roomSize / size of a reference monster); a Keeper every 10th on the keeper boss kind; floor 3 min, landing 10 min; minLevel 10; the top is the scale\'s own (floor 1730); a kill pays the Level share at the floor\'s gap x payPm 500 over refKillsHead 300',
     range: 'roomSize 2..8, levelPm 100..10000, depthPm 0..10000, hpPm and monsterBlowPm over 0, gearPm 1000 or more, payPm 1..1000, refKillsHead >= PAY.refKillsHead, a mix 2..8 (validateTower); the pay under the mode\'s cut (tower.js at load)',
     touches: 'the run grounds', out: [], f: ['C-RUN-ROOM'],
     tests: [['tests/tower-climb.mjs', 'a climb']], testReads: ['TOWER_RULES'],
@@ -512,6 +512,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'power: a tier back moves the blow by the weight under the base, one-sided']], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played by the V1 probe (candidates power-tier-back / power-tier-ahead)'),
     ev: 'MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows, Steady at Level 60 from a held start, 6 seeds x 12 h, held read from hour 6, paired against the tree: tools/balance-program/redesign/econ/gear-*-L60.json): a tier back -13.2 (se 3.5), a tier ahead +20.3 (se 5.3); at 1000 R9 read -65.2 / +20.8' }),
+  L('danger.power-gear-again', 'monster-stats', 'global', 'The gear part counted again on a hunting ground', {
+    at: [at(DZ, 'groundGearPm: 2000,')],
+    def: 'on a DANGER_GROUNDS ground a gear part counts (groundGearPm - 1000) / 1000 steps a gear step more, over or under the kit that ground is built for (its gearLevel), in a blow, a blow taken and a heal (src/core/hunt/amount.js gearAgainSteps); a Level gained in the same gear never costs a hero anything',
+    range: '1000 (once) to 2000. A tier of item Levels is x1.072 a blow at 1000 and x1.150 at 2000',
+    touches: 'what a tier of gear is worth on every hunting ground, and how far an under-geared company holds', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [['tests/hunt-core/amount.mjs', 'ground-gear: the second count, and a Level gained in the same gear'], ['tests/hunt-core/danger.mjs', 'power: a tier moves the blow by both counts']], testReads: ['POWER'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
+    ev: 'MEASURED (tools/real-parties 2026-12-25, seven parties, Bold at Depth 25, an hour x 4 seeds): a tier up +11.6% Level XP (5 to 13), +5.5% before; a tier down -8.2%' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {

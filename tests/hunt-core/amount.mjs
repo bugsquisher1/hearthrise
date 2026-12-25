@@ -69,7 +69,12 @@ const gearL = (M) => M.dangerData.DANGER_GROUNDS[G].gearLevel;
 
 /* the gear part (thousandths) that puts a hero of Level Lpm at rating R under Lpm: the gap read at POWER.weightGearBelowPm (lane/tuning-pass:
    the weight is a lever, so the fixture reads it instead of assuming a half) */
-const gearRating = (M, R, Lpm) => Lpm + Math.round(((R - Lpm) * 1000) / M.dangerData.POWER.weightGearBelowPm);
+const gearRating = (M, R, Lpm) => {
+  const under = M.dangerData.POWER.weightGearBelowPm / 1000, again = M.dangerData.POWER.groundGearPm / 1000 - 1;
+  return Math.round((R - Lpm * (1 - under) + again * 1000 * gearL(M)) / (under + again));
+};
+/* what the second count of its gear adds to a hero on G, by hand: the gear part against the ground's own kit, never its Level */
+const againOf = (M, h) => ((M.dangerData.POWER.groundGearPm / 1000 - 1) * (h.gearPm - 1000 * gearL(M))) / 1000;
 const cases = {
   /* A WORN BANE IS IN A MOVE'S BLOW as it is in a swing's (2026-12-22, Wasp Sting): 7% more on its own kind of monster, nothing on another, and a
      swing keeps the answer it was priced with */
@@ -98,7 +103,7 @@ const cases = {
     if (n !== want) return 'the reference blow lands ' + n + ', want ' + want + ' (half the top of a ' + A.refHealth(L0) + ' reference health)';
     /* a hero 40 Levels up whose rating is the reference's (its kit under its Level) lands the same blow: a monster's reference health is its ground's */
     const R = A.refRatingPm({ id: G }), up = heroAt(L0 + 40, gearRating(M, R, 1000 * (L0 + 40)));
-    if (A.offensePm(up) !== R) return 'CONTROL: the Level ' + (L0 + 40) + ' hero rates ' + A.offensePm(up);
+    if (Math.abs(A.offensePm(up) / 1000 + againOf(M, up) - R / 1000) > 0.005) return 'CONTROL: the Level ' + (L0 + 40) + ' hero rates ' + (A.offensePm(up) / 1000 + againOf(M, up));
     if (A.blowAmount(inst, { source: up, target: rat, mean: 500, el: 1000, rng: LOW }) !== want) return 'a hero at the reference rating 40 Levels up lands a different blow (its own Level read)';
     const t2 = {};
     const m = A.blowAmount(inst, { source: rat, target: ref, mean: 100, el: 1000, rng: LOW, trace: t2 });
@@ -111,7 +116,7 @@ const cases = {
     const A = M.amount, inst = instOn('steady', M), { GEAR_STEPS, POWER } = M.dangerData;
     const L0 = refL(M), g0 = 1000 * gearL(M), T = GEAR_STEPS.tierSteps;
     const steps = (from, to) => { const t = {}; A.blowAmount(inst, { source: from, target: to, mean: 1000, el: 1000, rng: LOW, trace: t }); return t.steps; };
-    const up = Math.round((T * POWER.weightGearPm) / 1000), dn = Math.round((T * POWER.weightGearBelowPm) / 1000);
+    const again = POWER.groundGearPm - 1000, up = Math.round((T * (POWER.weightGearPm + again)) / 1000), dn = Math.round((T * (POWER.weightGearBelowPm + again)) / 1000);
     if (steps(heroAt(L0, g0 + 1000 * T), rat) !== up) return 'a tier of gear over the base is ' + steps(heroAt(L0, g0 + 1000 * T), rat) + ' steps at a monster, not ' + up;
     if (steps(heroAt(L0, g0 - 1000 * T), rat) !== -dn) return 'a tier of gear under the base is ' + steps(heroAt(L0, g0 - 1000 * T), rat) + ' steps, not ' + -dn;
     if (steps(rat, heroAt(L0, g0 + 1000 * T)) !== -up) return 'a tier of armor is ' + steps(rat, heroAt(L0, g0 + 1000 * T)) + ' steps at the hero, not ' + -up;
@@ -147,14 +152,15 @@ const cases = {
     /* (60, not 30: a hero under the ground's entry Level reads POWER.underEntrySteps, case `under`; Muster's entry is 55) */
     for (const L of [60, 300, 3000]) {
       /* a hero at Level L, its kit and skill at its Level (a gap of 0 on its own heal) */
-      const healer = heroAt(L, 1000 * L);
-      const heal = A.healAmount(inst, healer, 1000, { rng: LOW }) / A.refHealth(L);
+      const healer = heroAt(L, 1000 * L), th = {};
+      const mean = A.healAmount(inst, healer, 1000, { rng: LOW, trace: th }), heal = mean / A.ratioAt(againOf(M, healer)) / A.refHealth(L);
+      if (Math.abs(th.steps - againOf(M, healer)) > 1e-6) return 'a heal in the kit of Level ' + L + ' reads ' + th.steps + ' steps, not its second count of ' + againOf(M, healer);
       /* a monster's blow at a hero whose armor rating is the ground's reference (a gap of 0): its share of that hero's reference health */
       const g = L * 1000 >= R ? gearRating(M, R, 1000 * L) : R;
       const target = heroAt(L, g, { armorGearPm: g });
       const tr = {};
       const hit = A.blowAmount(inst, { source: rat, target, mean: 1000, el: 1000, rng: LOW, trace: tr }) / A.refHealth(L);
-      if (tr.steps !== 0) return 'CONTROL: the blow at the Level ' + L + ' hero reads ' + tr.steps + ' steps';
+      if (Math.abs(tr.steps) > 0.005) return 'CONTROL: the blow at the Level ' + L + ' hero reads ' + tr.steps + ' steps';
       shares.push([L, heal, hit, 1 / A.refHealth(L)]);
     }
     for (const [L, heal, hit, pt] of shares) {
@@ -187,7 +193,7 @@ const cases = {
     ];
     if (!(1.5 * RATE < 8 * CAP)) return 'CONTROL: the middle hero sits at the ceiling';
     for (const [who, h, k] of whole) {
-      const deals = (A.offensePm(h) - R) / 1000 - k, takes = (R - A.defensePm(h)) / 1000, heals = (A.offensePm(h) - 1000 * h.heroLv) / 1000 - k, off = (a, b) => Math.abs(a - b) > 1e-6;
+      const more = againOf(M, h), deals = (A.offensePm(h) - R) / 1000 + more - k, takes = (R - A.defensePm(h)) / 1000 - more, heals = (A.offensePm(h) - 1000 * h.heroLv) / 1000 + more - k, off = (a, b) => Math.abs(a - b) > 1e-6;
       for (const risk of ['careful', 'steady', 'bold']) {
         const on = instOn(risk, M), td = {}, tt = {}, th = {};
         A.blowAmount(on, { source: h, target: rat, mean: 1000, el: 1000, rng: LOW, trace: td });
@@ -330,6 +336,26 @@ cases['own-level-rooms'] = (M) => {
 };
 /* GEAR COUNTS AGAIN IN A RUN'S ROOMS (Tyler 2026-12-24; src/data/tower.js gearPm): counted once, two tiers low moved a climb by about five floors. The
    gear part's gap is gearPm / 1000 times a keyed hall's, on a blow, a heal and the armor or ward a blow reads; a skill's part is not moved. */
+/* GEAR COUNTS TWICE ON A HUNTING GROUND (owner 2026-12-25), and a Level gained in the same gear never makes a hero weaker: at twice the rating's own gear weight
+   it did (rating 2 x gear - Level), so a party that hunted on in one set lost strength with every Level */
+cases['ground-gear'] = (M) => {
+  const A = M.amount, inst = instOn('steady', M), { POWER, GEAR_STEPS } = M.dangerData, L0 = refL(M), kit = 1000 * gearL(M), T = GEAR_STEPS.tierSteps;
+  if (POWER.groundGearPm !== 2000) return 'gear counts ' + POWER.groundGearPm / 1000 + ' times on a hunting ground, not twice';
+  const reads = (u) => { const d = {}, t = {}, h = {}; A.blowAmount(inst, { source: u, target: rat, mean: 1000, el: 1000, rng: LOW, trace: d }); A.blowAmount(inst, { source: rat, target: u, mean: 1000, el: 1000, rng: LOW, trace: t });
+    A.healAmount(inst, u, 1000, { rng: LOW, trace: h }); return [d.steps, -t.steps, h.steps]; };
+  for (const g of [kit - 1000 * T, kit, kit + 1000 * T, kit + 2000 * T]) {
+    let last = null;
+    for (let L = L0 - 4; L <= L0 + 60; L++) {
+      const now = reads(heroAt(L, g));
+      /* (its blow at a monster and the blow it takes; a heal is a share of its own Level's health, so it is read against that Level) */
+      if (last && (now[0] < last[0] - 1e-9 || now[1] < last[1] - 1e-9)) return 'in gear of ' + g / 1000 + ' Level ' + L + ' reads ' + now + ' steps, Level ' + (L - 1) + ' read ' + last;
+      last = now;
+    }
+  }
+  /* a tier more is the same steps on a hit, a heal and what it takes */
+  const at = reads(heroAt(L0 - 4, kit)), up = reads(heroAt(L0 - 4, kit + 1000 * T));
+  return up.some((x, i) => Math.abs(x - at[i] - 2 * T) > 1e-6) ? 'a tier of gear moves ' + up.map((x, i) => x - at[i]) + ' steps, not ' + 2 * T : null;
+};
 cases['run-gear'] = (M) => {
   const A = M.amount, room = (id) => ({ world: { risk: '', units: [] }, ground: M.grounds.groundOfHunt(id), monsters: M.MONSTERS, tier: null });
   const gapOf = (fn) => { const trace = {}; fn(trace); return trace.gap; };
@@ -667,15 +693,17 @@ const mutants = [
   { name: 'the pipeline reference takes the armor chain\'s share', case: 'refco', edits: [['src/core/reference-company.js', '      takePm: AMOUNT.pressurePm,', '      takePm: R.takePm + 1,']] },
   { name: 'the Tower and the Catacombs back on the old chain', case: 'own-level-rooms', edits: [[A, 'ground.tower === true || typeof ground.hall', 'typeof ground.hall']] },
   { name: 'a keyed hall back on the old chain', case: 'own-level-rooms', edits: [[A, "ground.tower === true || typeof ground.hall === 'string'", 'ground.tower === true']] },
+  { name: 'gear counts once on a ground again', case: 'ground-gear', edits: [['src/data/danger.js', 'groundGearPm: 2000,', 'groundGearPm: 1000,']] },
+  { name: 'the second count is against the hero\'s own Level', case: 'ground-gear', edits: [[A, '(int(gearPm) - 1000 * row.gearLevel) / 1000 : 0;', '(int(gearPm) - L) / 1000 : 0;']] },
   { name: 'gear counts once in a run again', case: 'run-gear', edits: [['src/data/tower.js', '  gearPm: 2000,', '  gearPm: 1000,']] },
-  { name: 'a run counts gear once on a blow', case: 'run-gear', edits: [[A, '      gap += runGearSteps(inst, source, source.gearPm);\n', '']] },
-  { name: 'a run counts gear once on a heal', case: 'run-gear', edits: [[A, 'runGearSteps(inst, u, u.gearPm) + ', '']] },
-  { name: 'a run counts armor once', case: 'run-gear', edits: [[A, '    gap -= runGearSteps(inst, target, c.ward ? target.wardPm : target.armorGearPm);\n', '']] },
+  { name: 'a run counts gear once on a blow', case: 'run-gear', edits: [[A, '      gap += gearAgainSteps(inst.ground, source, source.gearPm);\n', '']] },
+  { name: 'a run counts gear once on a heal', case: 'run-gear', edits: [[A, 'gearAgainSteps(inst.ground, u, u.gearPm) + ', '']] },
+  { name: 'a run counts armor once', case: 'run-gear', edits: [[A, '    gap -= gearAgainSteps(inst.ground, target, c.ward ? target.wardPm : target.armorGearPm);\n', '']] },
   { name: 'a run reads armor for ward', case: 'run-gear', edits: [[A, 'c.ward ? target.wardPm : target.armorGearPm)', 'target.armorGearPm)']] },
   { name: 'the gap never reaches the blow', case: 'slope', edits: [[A, '  const steps = gap + cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(', '  const steps = cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(']] },
   { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
   { name: 'the Critical Chance on gear never reaches the fight', case: 'crit', edits: [['src/core/member.js', 'const critPm = Math.round((Number(roll.critChance) || 0) * 1000);', 'const critPm = 0;']] },
-  { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/data/amount.js', '  strengthSteps: 50,', '  strengthSteps: 0,']] },
+  { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/data/amount.js', '  strengthSteps: 70,', '  strengthSteps: 0,']] },
   { name: 'Strength never reaches the snapshot', case: 'strength', edits: [['src/core/member.js', 'const gearPm = itemsPm + strengthPartPm(c.equipment, c.items, level);', 'const gearPm = itemsPm;']] },
   { name: 'any Strength counts under any weapon', case: 'strength', edits: [['src/core/strength-part.js', "weapon.weaponType === 'magic' ? 'magicStrB' :", "weapon.weaponType === 'magic' ? 'strB' :"]] },
   { name: 'a mage gives up nothing for plate', case: 'strength', edits: [['src/core/strength-part.js', "own(ARMOUR_WEIGHT, it.armourClass) ? 'cloth' : profile", 'profile']] },

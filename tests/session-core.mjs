@@ -301,6 +301,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/faction-intents.js': { rule: 1 },
   'src/session/hero-color-intents.js': { read: 1, rule: 1 },
   'src/session/outfit-intents.js': { rule: 1 },
+  /* 2970-gift-looks.sql: the Christmas pick, one askVia on the one rule */
+  'src/session/gift-look.js': { rule: 1 },
   /* 1263-crowns-book.sql: keeping a store look for Crowns, one askVia on the one rule */
   'src/session/crown-intents.js': { rule: 1 },
   'src/session/weapon-glow-intents.js': { rule: 2 },
@@ -437,6 +439,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/training-intents.js', 'useGear', 'hr_training_gear_switch', ['melee', true]],
   ['src/session/faction-intents.js', 'joinFaction', 'hr_faction_join', ['wardens']],
   ['src/session/hero-color-intents.js', 'saveHeroColors', 'hr_hero_colors_set', [{ head: 1, body: 2, legs: 1, feet: 2 }, 2400]],
+  ['src/session/gift-look.js', 'pickGiftLook', 'hr_gift_look_pick', ['santa']],
   ['src/session/outfit-intents.js', 'useOutfitBundle', 'hr_outfit_bundle_use', ['sweeps_coat_bundle']],
   ['src/session/weapon-glow-intents.js', 'buyWeaponGlow', 'hr_weapon_glow_buy', ['ember', 1000]],
   ['src/session/weapon-glow-intents.js', 'pickWeaponGlow', 'hr_weapon_glow_pick', ['ember']],

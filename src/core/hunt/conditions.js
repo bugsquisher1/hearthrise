@@ -74,7 +74,6 @@ import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
 import { rowFor, shapeNow } from './talent-rows.js';
-import { mayLeap } from './big-moves.js';
 
 /* ruleHold: ms each stop rule has held, by its stable rule id (null = none held).
    ruleWait: the last `rule_wait` reported, per lane ('ruleId:why'), so it is reported once; '#' + a rule id: its last `rule_passed`.
@@ -617,7 +616,7 @@ function foeTarget(cx) {
    the nearest, then the lowest id, or null. The slot's action takes it (`cx.foe`: abilities.js targetFor), so a Counter lands on the
    monster that needs it and never on the one the hero happens to fight. A hiding monster is one of them. Never one the slot ignores. */
 function foeWhere(cx, test) {
-  const { inst, u, h } = cx, a = cx.slot && cx.slot.action, row = a && ABILITIES[a.id] ? rowFor(u, a.id) : null, long = row && (row.leap && mayLeap(inst, u) ? row.leap.reach : row.reach), range = Math.max(h && h.range || 0, long || 0);
+  const { inst, u, h } = cx, a = cx.slot && cx.slot.action, row = a && ABILITIES[a.id] ? rowFor(u, a.id) : null, long = row && (row.leap ? row.leap.reach : row.reach), range = Math.max(h && h.range || 0, long || 0);
   let best = null;
   for (const m of inst.world.units) {
     if (!m.alive || !Number.isInteger(m.target) || sideOf(m) === sideOf(u) || !test(m) || ignores(cx.slot, m) || !reaches(inst, u, range, m)) continue;

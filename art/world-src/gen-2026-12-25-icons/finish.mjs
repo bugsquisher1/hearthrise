@@ -9,7 +9,7 @@ import { PALETTE, RAMPS } from '../../../tools/world-art/palette.mjs';
 const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync(process.argv[3] || 'picks.json', 'utf8'));
 const INTO = { shadow: 'stone', cloth: 'blood', water: 'frost' };
 // drawn too dark for a bag slot: lifted this many steps along their own ramps, with a rim light inside the outline
-const LIFT = { vault_leech_ring: 2, last_bearer_javelin: 1, night_carters_boots: 2, bierguard_sword: 2, brannocks_hornbow: 1, flue_watch_crossbow: 1, vigil_bow: 1, colliers_hood: 1, smolders_poker: 2, wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1 };
+const LIFT = { vault_leech_ring: 2, last_bearer_javelin: 1, night_carters_boots: 2, bierguard_sword: 2, brannocks_hornbow: 1, vigil_bow: 1, colliers_hood: 1, smolders_poker: 2, wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1 };
 // the bronze bracer was drawn with red shadows: they move to the bronze ramp, dark to light
 const REDS = new Set(['blood', 'cloth'].flatMap((r) => RAMPS[r] || []));
 function toBronze(img) {
@@ -27,6 +27,16 @@ function halfTurn(img) {
   for (let i = 0; i < 1024; i++) to.data.set(img.data.subarray(i * 4, i * 4 + 4), (1023 - i) * 4);
   return to;
 }
+// drawn pulled back, the arrow across it like a crossbow's stock: the arrow and the bent string go, one straight string joins the tips
+function unloose(img) {
+  const put = (x, y, c) => img.data.set(c, (y * 32 + x) * 4), string = [...img.data.subarray((14 * 32 + 16) * 4, (14 * 32 + 17) * 4)];
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const bent = y > 11 && x < 20 && y - x > 5, arrow = Math.abs(x + y - 30) < 3 && y - x > -3;
+    if (bent || arrow) put(x, y, [0, 0, 0, 0]);
+  }
+  for (let x = 5; x < 20; x++) put(x, x + 7, string);
+  return img;
+}
 mkdirSync(out, { recursive: true });
 for (const [id, file] of Object.entries(picks)) {
   const src = decodePNG(readFileSync(file)), img = createImage(32, 32);
@@ -41,6 +51,7 @@ for (const [id, file] of Object.entries(picks)) {
   let own = snapTo(img, PALETTE);
   if (id === 'bronze_gauntlets') own = toBronze(own);
   if (LIFT[id]) own = rimLight(liftBody(own, LIFT[id], INTO), { steps: 1, into: INTO });
+  if (id === 'coal_runners_bow') own = unloose(own);
   if (TURN.has(id)) own = halfTurn(own);
   if (metalOf(id)) own = metalDepth(own, metalOf(id));
   writeFileSync(`${out}/${id}.png`, encodePNG(own));

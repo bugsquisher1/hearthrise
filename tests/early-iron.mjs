@@ -322,7 +322,8 @@ async function slainRule({ fails, open, shot }) {
     await o.page.click(W + '[data-hs-act="death-more"]');
     env[1].blessings = { permille: 500, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 0, held: true }] };
     await push(1);
-    if (!(await wait(o.page, (w) => /Blessing\s*Active/.test(document.querySelector(w + '.dc-sum').innerText), W, 3000))) fails.push('EI-7 a hero Blessed again still reads ' + (await text(o.page, W + '.dc-sum')).slice(0, 200));
+    if (!(await wait(o.page, (w) => document.querySelector(w + '[data-hs-act="death-bless"]').innerText.toLowerCase() === 'blessed', W, 3000))) fails.push('EI-7 a hero Blessed again: the press reads ' + (await text(o.page, W + '[data-hs-act="death-bless"]')));
+    if (!/Blessing (None|Consumed)/.test(await text(o.page, W + '.dc-sum'))) fails.push('EI-7 the death\'s own Blessing changed with one bought after it: ' + (await text(o.page, W + '.dc-sum')).slice(0, 200));
     await o.page.click('[data-hs-close="death"]');
     if (!(await wait(o.page, (c) => { const b = document.querySelector(c + '[data-hs-act="fallen-back"]'); return !!b && b.getClientRects().length > 0 && b.textContent === 'Rejoin Party'; }, CARD, 3000))) fails.push('EI-7 with the card closed the hero has no way back');
     else {
@@ -1147,6 +1148,15 @@ async function dryRule({ fails, open, shot }) {
     /* ...and that hunt's end is the setting's name on its card and in Hunt History, never "the 300 gp you wanted to keep" (awkward moments A10) */
     const ends = [await text(o.page, HS + '.hsum-reason'), await text(o.page, HS + '.hsum-past small')];
     if (ends[0] !== 'Gold Reserve reached' || !/\. Gold Reserve reached$/.test(ends[1])) fails.push('EI-18 a hunt that stopped at the Gold Reserve reads ' + JSON.stringify(ends));
+    /* the dot divides the end from the Depth on one line, and is cut off past the edge once the Depth takes the next one (played 2026-12-25: "· Depth 25") */
+    const dot = await o.page.evaluate((q) => {
+      const p = document.querySelector(q + '.rp-place'), at = (s) => p.querySelector(s).getBoundingClientRect(), words = p.querySelector('.rp-depth-words'), was = words.textContent;
+      if (!was) words.textContent = 'Depth 25';
+      const read = () => { const d = at('.rp-dot'), r = at('.hsum-reason'), w = at('.rp-depth-words'), e = p.getBoundingClientRect(); return { below: w.top >= r.bottom - 2, between: d.width > 0 && d.left >= r.right && d.right <= w.left, cut: d.width === 0 || (d.right <= e.left + 1 && getComputedStyle(p).clipPath !== 'none') }; };
+      const one = read(); p.style.width = at('.hsum-reason').width + 20 + 'px'; const two = read(); p.style.width = ''; words.textContent = was;
+      return { one, two };
+    }, HS);
+    if (dot.one.below || !dot.one.between || !dot.two.below || !dot.two.cut) fails.push('EI-18 the dot before the Depth: ' + JSON.stringify(dot));
     const past = await o.page.$$eval(HS + '.hsum-past li', (l) => l.map((x) => x.querySelector('small').textContent));
     if (past.length !== 1) fails.push('EI-18 Hunt History lists one older hunt as ' + JSON.stringify(past));
     await o.page.click(again);
@@ -1235,7 +1245,7 @@ const MUTANTS = [
   ['EI-7 Chat lies over the card', 'src/shell/shell.js', "keep.has('death') && uiIron(doc) ? 9 : p.z", "false ? 9 : p.z"],
   ['EI-7 a long press never takes a second line', 'src/styles/early.css', 'white-space: normal; text-wrap: balance; }', '}'],
   ['EI-7 Details lengthen the card again', 'src/styles/early.css', '.dc-swap > * { grid-area: 1 / 1; min-width: 0; }', '.dc-swap > * { min-width: 0; }'],
-  ['EI-7 the row says None once Blessed', 'src/shell/windows/death-iron.js', "missing === false ? ['hunts.f_blessing_on', 'gain'] : ", ''],
+  ['EI-7 a Blessing bought after the death reads as one it had', 'src/shell/windows/death-iron.js', "t(used ? 'early.dc_used' : 'early.dc_none')", "t(missing === false ? 'hunts.f_blessing_on' : used ? 'early.dc_used' : 'early.dc_none')"],
   ['EI-7 Rejoin asks in the old words', 'src/shell/windows/death-iron.js', 'const ask = rejoinIronAsk(ctx.account, cs, way);', 'const ask = { key: \'back\', words: t(\'hunts.enter_anyway_hint\') };'],
   ['EI-7 the open card asks again whose death it is', 'src/shell/death-popup.js', "return told && ctx.wm.isOpen('death') ? told : untold(ctx);", 'return untold(ctx);'],
   ['EI-7 a slain leader is offered a restart', 'src/shell/go-ask.js', 'rejoin === hunt && (uiIron(ctx.doc) || !partyMembershipOf(cs)?.isLeader) && ', 'false && '],
@@ -1259,6 +1269,7 @@ const MUTANTS = [
   ['EI-6 the live report loses its Town Tasks', 'src/shell/windows/hunt-summary-iron.js', 'Object.assign({ list: town.steps }, town)', 'Object.assign({ list: [] }, town)'],
   ['EI-13 an opened Very Rare is drawn twice', 'src/styles/report.css', '.hsum-h-loot, .hsum-finds, .hsum-rares,', '.hsum-h-loot, .hsum-rares,'],
   ['EI-8 a sale asks nothing', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(sc, ask.key, ask.words); repaint(); return; }', ''],
+  ['EI-18 a Depth on its own line begins with the dot', 'src/styles/report.css', '{ position: absolute; right: 100%; width: 24px; text-align: center; }', '{ margin-right: 10px; }'],
   ['EI-18 the Gold Reserve is told in the old words', 'src/shell/windows/hunt-summary.js', '(ironOn(ctx) ? reserveEnd(s, floorOf(cs, s)) : s)', '(ironOn(ctx) ? s : s)'],
   ['EI-18 Hunt Again sends four heroes with nothing to eat', 'src/shell/go-ask.js', ".filter((h) => h.cs);", ".filter((h) => !ironPage() && h.cs);"],
   ['EI-8 Hunt Again forgets the party on its way', 'src/shell/windows/hunt-summary-iron.js', "if (!own && partyComing(ctx, cs, cur, route)) return t('summary.rp_coming');", ''],

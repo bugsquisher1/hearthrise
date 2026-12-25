@@ -3,7 +3,7 @@
 // tools/qa/fastforward/play.mjs — ONE PLAYER HELD OPEN, PRESSED A LINE AT A TIME: the play session before a release (docs/QUALITY_CHECKLIST.md §4).
 //
 //   node tools/qa/fastforward/ready.mjs --port 8787 --level 42 &       the world (READY)
-//   node tools/qa/fastforward/play.mjs 8787 8900 1440x900 &            the player ("player ready"); a fourth argument is where the pictures go
+//   node tools/qa/fastforward/play.mjs 8787 8900 1440x900 &            the player ("player ready"); then where the pictures go, the account, and `new` to stop at a new account's first screen
 //   printf 'press Start Hunt\nwatch 30\nshot hunt\n' | curl -s --data-binary @- http://127.0.0.1:8900/
 //
 // One verb a line: press <words> | css, rcss, hcss <selector> | click, rclick, hover <x y> | key | type | scroll <x y d> | wait <s> | watch <minutes hunted
@@ -69,7 +69,7 @@ const V = {
   async forget() { seen = new Set(); return ''; },
   async shot(a) { const f = `${dir}/${a || String(++n).padStart(3, '0')}.png`; await page.screenshot({ path: f }); return 'SHOT ' + f; },
 };
-await s.ensureSignedIn(); await s.enter(); await sleep(4000);
+await s.ensureSignedIn(); if (process.argv[7] !== 'new') await s.enter(); await sleep(4000);
 page.setDefaultTimeout(8000);   // a press that finds nothing answers soon; the first sign-in on a busy machine may take longer
 let q = Promise.resolve();
 createServer((req, res) => { let b = ''; req.on('data', (c) => b += c); req.on('end', () => { q = q.then(async () => {

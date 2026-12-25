@@ -23,7 +23,11 @@
 :root[data-ui="iron"] .rp-place .hsum-reason[hidden] { display: none; }
 :root[data-ui="iron"] .rp-depth { order: 4; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rp-depth:has(> .rp-depth-words:empty) { display: none; }
-:root[data-ui="iron"] .rp-dot { margin-right: 10px; }
+/* the dot stands in the room between the two, so a Depth that takes the next line leaves it past the edge, cut off (the end line began "· Depth 25", played 2026-12-25) */
+:root[data-ui="iron"] .rp-place { clip-path: inset(-100vh -100vw -100vh -2px); }
+:root[data-ui="iron"] .rp-place .hsum-reason { margin-right: 14px; }
+:root[data-ui="iron"] .rp-depth { position: relative; }
+:root[data-ui="iron"] .rp-dot { position: absolute; right: 100%; width: 24px; text-align: center; }
 :root[data-ui="iron"] .hsum-reason[hidden] + .rp-depth > .rp-dot { display: none; }
 :root[data-ui="iron"] .rp-figs { display: flex; margin: 0; }
 :root[data-ui="iron"] .rp-figs > div { min-width: calc(50 * var(--m-ap)); padding-left: calc(10 * var(--m-ap)); }

@@ -73,6 +73,10 @@ export function checks(o = {}) {
   const four = [hero(0, Object.assign({}, melee, { helmet: 'mithril_helm' })), hero(1, melee), hero(2, Object.assign({}, melee, { helmet: null })), hero(3, melee, 10)];
   const rows = V.verdictsFor(V.itemOf('mithril_helm'), four), best = rows.filter((r) => r.verdict === 'best');
   must('ID-2', best.length === 1 && best[0].hero.slot === 2, 'Recommended is ' + JSON.stringify(rows.map((r) => r.verdict)));
+  /* a Signature the hero's weapon cannot play is never Recommended: its numbers read as an Upgrade, and the healer who plays it is the one (played 2026-12-25) */
+  const sigRows = (...eqs) => (o.verdictsFor || Verdicts.verdictsFor)(V.itemOf({ id: 's', base: 'spidereye_studs', il: 70, signature: 'riverstone_earrings', traits: [] }), eqs.map((eq, i) => hero(i, eq, 99))).map((r) => r.verdict).join();
+  const hammer = { weapon: 'steel_warhammer' }, alone = sigRows(hammer), pair = sigRows(hammer, { weapon: 'maple_staff' });
+  must('ID-2', alone === 'upgrade' && pair === 'upgrade,best', 'Riverstone Earrings read ' + alone + ' for a hammer hero, ' + pair + ' beside a healer');
   /* ID-3 */
   const rare = (use) => ({ id: 'p', base: 'mithril_helm', il: 60, signature: null, traits: [{ id: use, rank: 2 }] });
   const worn = four[0], arc = V.verdictFor(V.itemOf(rare('goaded')), worn), heal = V.verdictFor(V.itemOf(rare('long_rite')), worn);
@@ -165,6 +169,7 @@ const MUTANTS = [
   ['ID-6', 'a number with no name', { statName: (k) => (k === 'mightPm' ? '' : Names.statName(k)) }],
   ['ID-6', 'a number no verdict reads', { STAT_KEYS: Verdicts.STAT_KEYS.filter((k) => k !== 'mightPm') }],
   ['ID-2', 'the first hero is Recommended', { verdictsFor: (item, hs) => hs.map((h, i) => Object.assign(Verdicts.verdictFor(item, h), i ? {} : { verdict: 'best' })) }],
+  ['ID-2', 'a Signature the weapon cannot play is Recommended', { verdictsFor: (item, hs) => { const out = Verdicts.verdictsFor(item, hs), top = out.find((r) => r.verdict === 'best') || out.find((r) => r.verdict === 'upgrade'); if (top) top.verdict = 'best'; return out; } }],
   ['ID-3', 'a plain piece is no press over its own Rare', { verdictFor: (item, h) => { const r = Verdicts.verdictFor(item, h); return Object.assign(r, { copy: r.copy || (!item.piece && h.eq[r.slot] === item.id) }); } }],
   ['ID-3', 'any Trait counts for any hero', { verdictFor: over((r) => (r.gain.length && r.verdict === 'same' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],
   ['ID-3', 'a Signature helps everyone', { verdictFor: over((r) => Object.assign(r, { gain: r.gain.map((x) => (x.signature ? { ...x, used: true } : x)) })) }],

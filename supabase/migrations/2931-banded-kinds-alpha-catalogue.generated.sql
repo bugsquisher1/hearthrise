@@ -4,7 +4,7 @@
 --
 --   hr_shop_supply_offers   src/data/supply-basics.js SUPPLY_SHOP_OFFERS
 --   hr_stamina_refill_rule  src/data/stamina-refill.js STAMINA_REFILL
---   digest 0451445d437ae67319f0564cf9891bf1253d2d5006f8979bf7f96fd733edd5ae
+--   digest 301f63ccb25d7b7cb580db5a371ed883c283b6aa30b706d978a10a267ce5f493
 --
 -- Server-only: RLS on, NO policy, no client grant (the client reads src/data and
 -- the envelope's quotes). Idempotent: delete + insert; nothing references these
@@ -153,6 +153,10 @@ insert into public.hr_shop_supply_offers (offer_id, item_id, kind, price) values
   ('supply.iron_javelin', 'iron_javelin', 'gear', 21000),
   ('supply.iron_scythe', 'iron_scythe', 'gear', 21000),
   ('supply.oak_grimoire', 'oak_grimoire', 'gear', 21000),
+  ('supply.iron_hatchets', 'iron_hatchets', 'gear', 21000),
+  ('supply.oak_wand', 'oak_wand', 'gear', 21000),
+  ('supply.ironbound_shield', 'ironbound_shield', 'gear', 14000),
+  ('supply.oak_spellbook', 'oak_spellbook', 'gear', 14000),
   ('supply.flint_ring', 'flint_ring', 'gear', 14000),
   ('supply.sickle_ring', 'sickle_ring', 'gear', 14000),
   ('supply.bellows_ring', 'bellows_ring', 'gear', 14000),
@@ -216,11 +220,11 @@ insert into public.hr_stamina_refill_rule (id, base, per_level, max_min, per_day
 do $chk$
 declare v_role text;
 begin
-  if (select count(*) from public.hr_shop_supply_offers) <> 113
+  if (select count(*) from public.hr_shop_supply_offers) <> 117
      or (select count(*) from public.hr_stamina_refill_rule) <> 1 then
     raise exception 'VERIFY: the alpha catalogue row counts are not the data''s'; end if;
   if (select md5(string_agg(offer_id || ':' || item_id || ':' || kind || ':' || price, ',' order by offer_id collate "C"))
-        from public.hr_shop_supply_offers) is distinct from '65776f6da57ecd504639222be7df8b56' then
+        from public.hr_shop_supply_offers) is distinct from '8b20895df7ed8392e27dddddcaa01fb9' then
     raise exception 'VERIFY: the supply offers are not the data''s rows and prices'; end if;
   if exists (select 1 from public.hr_shop_supply_offers o
               where not exists (select 1 from public.hr_items i where i.item_id = o.item_id)
@@ -241,7 +245,7 @@ begin
   if (select base || ':' || per_level || ':' || max_min || ':' || per_day || ':' || step_num || ':' || step_den from public.hr_stamina_refill_rule)
        is distinct from '1000:250:240:6:1:2' then
     raise exception 'VERIFY: the refill rule is not the data''s row (src/data/stamina-refill.js)'; end if;
-  raise notice 'alpha catalogue: % supply offers and the refill rule; all green', 113;
+  raise notice 'alpha catalogue: % supply offers and the refill rule; all green', 117;
 end $chk$;
 
 -- §4 SELF-CHECK, THE REFILL AS A BUYER MEETS IT (EXECUTED, rolled back): a probe hero on an empty pool buys all 6 of the day through the

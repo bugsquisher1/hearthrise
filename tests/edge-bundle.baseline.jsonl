@@ -344,3 +344,4 @@
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
 {"id":"15beffdf","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"hr-accrue +15: off-kind weapon share on the merged tree"}
 {"id":"a1d5d9bc","on":"2026-12-25","fn":"hr-accrue","bytes":673,"why":"the Banded Scythe, Javelin and Grimoire: three rows, their stats and lines, and four weapon words"}
+{"id":"d92c249f","on":"2026-12-25","fn":"hr-accrue","bytes":78,"why":"The Shop's Level 10 shelf lists the Iron Hatchets, Oak Wand, Ironbound Shield and Oak Spellbook (four ids in supply-basics.js)."}

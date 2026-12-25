@@ -60,7 +60,8 @@ const killsOf = (ground) => (own(DANGER_GROUNDS, ground) && Number(DANGER_GROUND
     spellbook and the shield, one in this many hunted hours a hero, in the Rare band's hours: the Shop sells the same rung from Level 10, so a find is a
     saving and a moment, never the pace. The Mill Cellar and the Sewer end before Level 10 and have none */
 export const FIRST_WEAPONS = Object.freeze({ meadowbrook_thicket: 16, wickstead: 10 });
-const FIRST_WEAPON_IDS = Object.freeze([...GEAR_LADDERS.filter((l) => l.key.startsWith('weapon:') || l.key === 'spellbook').map((l) => l.ids[1]), SHIELD_LADDER[1]]);
+/** The Level 10 rungs those grounds drop, each on the Shop's shelf too (supply-basics.js SHOP_ARMORY). */
+export const FIRST_WEAPON_IDS = Object.freeze([...GEAR_LADDERS.filter((l) => l.key.startsWith('weapon:') || l.key === 'spellbook').map((l) => l.ids[1]), SHIELD_LADDER[1]]);
 
 /** ground id -> its base drop rows (frozen), for every step tier that names it a home, and the first weapons' two grounds. */
 export const BASE_DROPS = Object.freeze((() => {

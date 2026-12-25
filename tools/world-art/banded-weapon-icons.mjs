@@ -53,7 +53,7 @@ function band(id) {
     const c = on ? metal[l < 85 ? 0 : l < 150 ? 1 : 2] : wood ? STAINED.find(([top]) => l < top)[1] : ore ? BLACKED.find(([top]) => l < top)[1] : null;
     if (c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
   }
-  return ['banded_longbow', 'banded_javelin'].includes(id) ? flipX(img) : img;   // a bow and a javelin are mostly air: turned round too, so the shelf shows two
+  return ['banded_longbow', 'banded_javelin', 'banded_wand'].includes(id) ? flipX(img) : img;   // a bow, a javelin and a wand are mostly air: turned round too, so the shelf shows two
 }
 /** id -> () => the icon. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.keys(ROWS).map((id) => [id, () => band(id)])));

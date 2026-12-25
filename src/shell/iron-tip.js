@@ -31,6 +31,8 @@ export function besideSpot(ring, panel, h, width, height, gap, lo = gap, w = DOO
     return { x: side === 'left' ? Math.round(right) : inside(panel.left - DOOR_GAP - w, gap, width), y, side, tip: inside(mid - y, 14, h - 14) };
   }
   const mid = ring.left + ring.width / 2, x = inside(mid - w / 2, lo, width - w - gap), y = Math.round(ring.top - DOOR_GAP - h);
+  /* as tall as its window (the Hunts list): no room over it or under it, so at its side, never off the foot with Next on it (played 2026-12-25) */
+  if (y < gap && ring.top + ring.height + DOOR_GAP + h + gap > height) return besideSpot(ring, ring, h, width, height, gap, lo, w);
   /* what the player named is at the top of the screen: under it */
   return y >= gap ? { x, y, side: 'bottom', tip: inside(mid - x, 14, w - 14) }
     : { x, y: Math.round(ring.top + ring.height + DOOR_GAP), side: 'top', tip: inside(mid - x, 14, w - 14) };

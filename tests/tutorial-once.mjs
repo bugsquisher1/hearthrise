@@ -337,6 +337,9 @@ export async function rules(base) {
     const over = besideSpot({ left: 250, top: 705, width: 50, height: 50 }, null, 90, 1440, 810, 8, 236), press = besideSpot({ left: 370, top: 450, width: 130, height: 46 }, { left: 332, top: 270, width: 776, height: 256 }, 90, 1440, 810, 8);
     if (over.x !== 236 || over.side !== 'bottom' || over.y + 90 > 705 || over.x + over.tip < 250 || over.x + over.tip > 300) fails.push('TO-15 the food card stands at ' + JSON.stringify(over));
     if (press.side !== 'right' || press.x + 250 > 332 || press.y > 473 || press.y + 90 < 473) fails.push('TO-15 the card beside Add Supply stands at ' + JSON.stringify(press));
+    /* the Hunts list is as tall as its window: the card stands at its side with Next on screen (it ran off the foot, played 2026-12-25) */
+    const list = besideSpot({ left: 40, top: 20, width: 245, height: 610 }, null, 169, 1390, 720, 8);
+    if (list.x < 285 || list.y < 8 || list.y + 169 > 720) fails.push('TO-15 the card beside the whole Hunts list stands at ' + JSON.stringify(list));
     /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the food door's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */
     const doorHooks = (id) => T.HUNT_TUTORIAL.find((x) => x.id === id).hooks.join(' > ');
     if (!/hb-slot\.is-next.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="cooked_shrimp"\].*data-x="save"/.test(doorHooks('cellar_food'))) fails.push('TO-15 on a phone the food door rings ' + doorHooks('cellar_food'));

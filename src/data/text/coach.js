@@ -54,6 +54,7 @@ export const COACH_TEXT = Object.freeze({
   cellar_talents_title: 'Spend a Talent Point',
   cellar_talents: 'Open Talents. The hunt waits until the point is spent.',
   press_add_supply: 'Everything the hero eats and drinks is listed here. Press Add Supply.',
+  press_pick_meal: '{press} heals more than Cooked Shrimp, so the hero eats it first. Press it.',
   press_pick_food: '{press} restores Health. The hero already carries some. Press it.',
   press_save_food: 'The hero eats one each time Health drops below this percent. Press Save.',
   press_save_ability: 'The hero will use it automatically. Press Save.',

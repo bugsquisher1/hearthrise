@@ -209,6 +209,7 @@ export const COACH = {
   cellar_talents_title: 'Wydaj punkt talentów',
   cellar_talents: 'Otwórz Talenty. Polowanie czeka, aż punkt zostanie wydany.',
   press_add_supply: 'Tu widać wszystko, co bohater je i pije. Kliknij Dodaj zapas.',
+  press_pick_meal: '{press} leczy więcej niż Gotowana Krewetka, więc bohater zjada to najpierw. Kliknij, aby wybrać.',
   press_pick_food: '{press} przywraca Zdrowie. Bohater ma już zapas. Kliknij, aby wybrać.',
   press_save_food: 'Bohater zjada jedną porcję, gdy Zdrowie spadnie poniżej tego progu. Kliknij Zapisz.',
   press_save_ability: 'Bohater będzie używać tego automatycznie. Kliknij Zapisz.',

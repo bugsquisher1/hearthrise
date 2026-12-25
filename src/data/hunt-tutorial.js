@@ -244,7 +244,7 @@ const slotFood = (id) => ['.hb-grid .hb-slot.is-next', CFG_WIN + ' [data-x="tab"
   CFG_WIN + ':has(.ca-row[data-id="' + id + '"][aria-selected="true"]) [data-x="save"]:not([disabled], [data-idle])'];
 const SUPPLY_HOOKS = Object.freeze([...slotFood('cooked_shrimp'), '.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
 /* ...and the first meal cooked, on a bar that has a food already */
-const ROAST = 'roast_rat', ROAST_RULE = '.hi-rule img[src*="/' + ROAST + '."]';
+const ROAST = 'roast_rat', ROAST_RULE = '.hi-rule[data-id="' + ROAST + '"]';
 const ROAST_HOOKS = Object.freeze([...slotFood(ROAST), '.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(' + ROAST_RULE + ')) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="' + ROAST + '"]', '.hi-supwin.is-open:has(' + ROAST_RULE + ') [data-hs-act="hi-sup-save"]']);
 /* ...the window opens on the tab used last, the food lesson's on a phone: Abilities first, then the row */
 const ABILITY_HOOKS = Object.freeze([CFG_WIN + ' [data-x="pick"][data-id="{spell}"]', CFG_WIN + ' [data-x="tab"][data-tab="spells"][aria-selected="false"]']);

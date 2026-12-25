@@ -209,6 +209,7 @@ export const COACH = {
   cellar_talents_title: 'Gaste um Ponto de Talento',
   cellar_talents: 'Abra Talentos. A caçada espera até o ponto ser gasto.',
   press_add_supply: 'Tudo o que o herói come e bebe aparece aqui. Pressione Adicionar Suprimento.',
+  press_pick_meal: '{press} cura mais que Camarão Cozido, então o herói come primeiro. Pressione para escolher.',
   press_pick_food: '{press} recupera Vida. O herói já carrega alguns. Pressione para escolher.',
   press_save_food: 'O herói come um sempre que a Vida cai abaixo desta porcentagem. Pressione Salvar.',
   press_save_ability: 'O herói vai usar isto automaticamente. Pressione Salvar.',

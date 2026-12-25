@@ -5,5 +5,165 @@
   "words": "A wet sewer rat on all four legs, dark blue-grey soaked fur standing in spikes, a rusted iron ring round its neck, red eyes, bared teeth, bald grey tail.",
   "seed": 9,
   "usage": 1
+ },
+ "idle north-west": {
+  "job": "bd3af231-783e-4fbf-ab2c-5e5399c82bd2",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "5f821f09-37c4-4d6a-ac21-320dd24d1202",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "2ee389b3-ec37-44bc-9658-87e761df3153",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "2aeb12c2-1aac-43c1-a379-d81c161e39b9",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "50cb4c7f-3e63-4c0b-b319-5cf38dd4b287",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "504404b9-a3e9-4a42-9d9f-9d243bc00dbc",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "cf8bfada-982a-4c59-a320-6591982f1821",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "852f859d-9ac5-4911-b0c2-73915eb26893",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "0b6f17df-7d30-49f2-aa78-e16f187d478c",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "29207f44-1b75-44b7-81f6-ae195e3857fb",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "3d16f0d6-4b1a-45da-9e1c-a5fd8d9973bb",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "82b27b60-3e49-4f6f-9769-e2dfd916e217",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "02c5ab0e-49bc-4a97-904c-3edddcb47baf",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "164bed8d-72fb-4b4e-853d-9d2510d1b866",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "f3292b6f-eb16-46d7-a3be-c30708c53cdd",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "c1cf322c-6341-4a36-b909-873906fb3d90",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "16c1d45a-0a7e-4b18-a6e8-4da8b44fc533",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "7c4ad679-f1ce-466c-b278-2f1658fa7ad9",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "2c199111-9211-4c85-bfe8-fa88d74499a5",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "8a764df6-353c-40ec-b4d7-e568cfbb21d4",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "e239a41c-e12e-4ba7-8ffd-0014c9f6bc80",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "3d8158c3-8916-4d51-80db-9b95415ff81f",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "2ca80d54-e15c-4c1d-a4e4-71d72f7cb7ad",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "0eb09134-af63-4030-90cf-095ea2087ea9",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "16c2f3a3-0a70-4f53-825d-84e479069ef7",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "d9fc3204-8dff-4620-99e0-bcb5984c343e",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "672b0adc-03c3-4974-a167-d95b3abbe7c9",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "355a29b2-1827-4661-b5b3-77f922c6a882",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "17a749be-c8cb-457e-8942-d420ccba81da",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "674ef9d2-3241-4025-98dc-ed27abdf0b5d",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "bf507252-5259-4018-a1a6-c2e2296a0c65",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "63ea6f38-2e94-4df7-ba37-4521ef8d07e5",
+  "usage": 1
+ },
+ "death south": {
+  "job": "8bdf61e0-1feb-4464-b60d-00b4c2b3b325",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "1707d983-8815-44c0-90f0-b850d103aa9c",
+  "usage": 1
+ },
+ "death east": {
+  "job": "a236da28-f85e-4d62-8b01-b0bb93a8a405",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "004200d6-dea1-4691-91e2-6c6d3d7785e1",
+  "usage": 1
+ },
+ "death north": {
+  "job": "44b8cd43-d928-437a-a599-e467c88dab3a",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "52718f67-8e0a-49df-ab95-0117bd945b14",
+  "usage": 1
+ },
+ "death west": {
+  "job": "abc9c191-af3e-4ed4-a64b-f269411eb721",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "ba639fa7-80c9-4099-9d0f-c4e7c1a16ad2",
+  "usage": 1
  }
 }

@@ -127,7 +127,7 @@ export function lootKept(cards, order = [], told = null) {
 }
 
 /* the mark on the square of an item no hero carries any more */
-const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift' });
+const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift', listed: 'uiClock' });
 
 /* a find's name or use of more letters than these takes two lines beside its press ("Trade-off for Jory: +1 Medium armor") */
 const NAME_CHARS = 26, USE_CHARS = 30;
@@ -175,7 +175,7 @@ export const uncounted = (sums) => Object.assign(sums, { net: null, loot: null, 
  * hunt), `found` the Rares this hunt found, opened or not, `finds` the opened Rares on the shelf, `sealed` whether the seal is picked,
  * `folded` whether the Seals stand on one line (./report-stage.js stagePick), `sec` the pieces section.
  */
-export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = false, side, newest, first, end = null, way, step = null, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, folded = false, sec }) {
+export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kept, told, coming = false, side, newest, first, end = null, way, step = null, town, sc, risk, recruiting, st, stacks, found = 0, finds, sealed, folded = false, sec }) {
   const doc = ctx.doc, cs = ctx.character, q = (s) => root.querySelector(s), left = q('.rr-left');
   /* ── the header ── */
   const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), sums = cur ? figures(list, lost, told.list) : null;
@@ -253,14 +253,18 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
   const holderOf = (r) => { const l = here && r.to ? holds(r).map((o) => nameOf(o) || '') : []; return l.length && !l.includes(r.to) ? t('summary.rp_held', { name: l.join(', ') }) : ''; };
   /* NO HERO CARRIES IT: the hunt's record keeps the find and says what became of it, { how, words }, or null. A running hunt's can still be on its way to
      a bag, so there only what is known of it is said. */
+  /* over the whole account: the hero it went to need not have been in this hunt (played 2026-12-25: loot of a hero alone, given to a recruit) */
   const wentTo = (r) => {
     if (!here || holds(r).length) return null;
-    const f = fateOf(heroes, r.it), given = !!f && f.how === 'given', on = f && !given ? null : wornBy(heroes, r.it), to = given ? heroes.find((o) => o.slot === f.to) : null;
-    if (on) return { how: 'worn', words: [t('summary.rr_worn'), heroes.length > 1 ? nameOf(on) : ''].filter(Boolean).join(' · ') };
+    const f = fateOf(account, r.it), given = !!f && f.how === 'given', on = f && !given ? null : wornBy(account, r.it), to = given ? account.find((o) => o.slot === f.to) : null;
+    if (on) return { how: 'worn', words: [t('summary.rr_worn'), account.length > 1 ? nameOf(on) : ''].filter(Boolean).join(' · ') };
     if (to) return { how: 'given', words: t('bag.iv_given_to', { name: nameOf(to) || '' }) };
     if (f && f.how === 'sold') return { how: 'sold', words: t('summary.sold_plain') };
+    if (f && f.how === 'listed') return { how: 'listed', words: t('summary.rp_listed') };
     if (r.sent || (f && f.how === 'stored')) return { how: 'stored', words: t('farm.harvested_stored') };
-    return cur.live ? null : { how: '', words: t('summary.rp_gone') };
+    if (cur.live) return null;
+    const by = account.find((o) => (bagOf(o) || []).some((b) => b.id === r.it));   // a reload forgets it was given
+    return { how: '', words: by ? t('summary.rp_held', { name: nameOf(by) || '' }) : t('summary.rp_gone') };
   };
   /* a cache opened is one fewer (H84); an older hunt's with none left keeps the count it found */
   const count = (r) => (cur.live ? r.n : cachesLeft(r, holds(r)) || (here ? 0 : r.n));
@@ -274,7 +278,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
       if (!r.it) return;
       const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, gone = wentTo(r), n = r.sent ? r.n : count(r);
       cls(b, 'is-sel', on); cls(b, 'is-dep', !!gone); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
-      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, holderOf(r), gone ? gone.words : ''].filter(Boolean).join('\n'));
+      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
       if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
       text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
     } });

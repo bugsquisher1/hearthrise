@@ -223,6 +223,7 @@ export const SUMMARY = {
   rp_blessing_used: 'Użyte, ocalono {xp} XP',
   rp_loot: 'Zachowany łup',
   rp_gone: 'Nie ma już w ekwipunku',
+  rp_listed: 'Wystawiono na Targu',
   rp_held: 'W torbie postaci {name}',
   rp_highlights: 'Najważniejsze z polowania',
   rp_first: 'Pierwsze zabójstwo',

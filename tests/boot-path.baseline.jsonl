@@ -505,3 +505,4 @@
 {"id":"d7ae831f","on":"2026-12-25","move":{"town":{"gzipBytes":540}},"why":"the Christmas pick's town-side check and its window door (+0.5 KB); the popup itself loads on need"}
 {"id":"310241b5","on":"2026-12-25","move":{"town":{"gzipBytes":746}},"why":"Klappa's Klub and three weapons' rows, and the loot lists' other kinds (+0.7 KB)"}
 {"id":"373ac27b","on":"2026-12-25","move":{"sign-in":{"gzipBytes":70},"town":{"gzipBytes":265}},"why":"the Town Crier mute: its switch, the chat store's filter, the menu entry and its two words; the base stood at its ceiling"}
+{"id":"4ef14018","on":"2026-12-25","move":{"sign-in":{"gzipBytes":140},"town":{"gzipBytes":179}},"why":"a tab left open across a release updates itself when nobody is using it (src/app/new-version.js, on the first screen by need)"}

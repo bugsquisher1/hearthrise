@@ -78,5 +78,5 @@ export const ITEM_ART_AHEAD = Object.freeze([
   'quarry_chain',
   /* the Greenfire Smelter's (tools/world-art/bellowsmouth-icon.mjs) */
   'bellowsmouth_wand',
-  /* the Chain Scythe's, the Javelin's and the Grimoire's Signatures (tools/world-art/new-weapon-signature-icons.mjs) */
+  /* the Chain Scythe's, the Javelin's and the Grimoire's Signatures (tools/world-art/import-signature-icons-2026-12-05.mjs PICKS_NEW_WEAPONS) */
   'hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'old_splinter', 'next_of_kin', 'hags_long_list']);

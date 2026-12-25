@@ -48,6 +48,7 @@ import { fileURLToPath } from 'node:url';
 import { isMain } from '../tests/_is-main.mjs';
 import { parseWorkflow } from '../tests/run-ci-local.mjs';
 import { REAL, decide as decideCommand, decideMode, ownSweep, planOf } from './mutant-gate.mjs';
+import { signInGit } from './lib/git-auth.mjs';
 import { idleJobs, makePin, pinnedIo, readPin } from './lib/idle-jobs.mjs';
 import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader, currentRuns, readNightly, previousRelease, FRESH_RUNS } from './lib/ci-history.mjs';
 import {
@@ -441,7 +442,7 @@ function touchedTests(env) {
   const go = (cmd, args, o = {}) => spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit', ...o }).status ?? 1;
   if (go('git', ['fetch', '-q', '--unshallow', 'origin', '+refs/heads/*:refs/remotes/origin/*'])) return 1;
   const base = /^([0-9a-f]{40})\.\.[0-9a-f]{40}$/.exec(env.HR_MUTANT_GATE_RANGE || '')?.[1];
-  const clean = Object.fromEntries(Object.entries(env).filter(([k]) => !/^HR_(GATE_TOKEN|MUTANT_GATE_RANGE|RELEASE_PROOFS|SITE_UI|OWN_SWEEP)$/.test(k)));
+  const clean = Object.fromEntries(Object.entries(env).filter(([k]) => !/^(HR_(GATE_TOKEN|MUTANT_GATE_RANGE|RELEASE_PROOFS|SITE_UI|OWN_SWEEP)|GIT_CONFIG_.*)$/.test(k)));
   return go(process.execPath, ['tools/guards-for.local.mjs', '--run', '--jobs', '3', ...(base ? ['--base', base] : [])], { env: clean });
 }
 
@@ -511,6 +512,7 @@ async function deploy(env) {
 async function main(argv) {
   if (argv.includes('--selftest')) return selftest();
   const env = process.env;
+  signInGit(env);
   if (argv.includes('--gate')) return gate(env);
   if (argv.includes('--deploy')) return deploy(env);
   if (argv.includes('--records')) return records();

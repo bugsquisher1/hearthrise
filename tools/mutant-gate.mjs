@@ -136,6 +136,7 @@ import { readHistory, readNightly, readProved, historyPolicy, lastGreenRun, last
 import { pushVerdict, mergeVerdicts, reproveOf, registeredIn, runKey, sweptRed, workflowShape, lostSteps, SELF } from './lib/workflow-delta.mjs';
 import { JOB_IFS, jobIfs } from './lib/release-proof.mjs';
 import { pinnedIo } from './lib/idle-jobs.mjs';
+import { signInGit } from './lib/git-auth.mjs';
 import { editedGuards, nightDecide, redRuns, sweepJudged, sweepLeft } from './lib/night-proofs.mjs';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
@@ -222,7 +223,7 @@ const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
 /** Deepen a shallow checkout enough to diff (trees only when the server allows it). */
 /* actions/checkout leaves a depth-1 clone. History is fetched as commits and trees only
    (the remote becomes a promisor, so the few blobs the diff reads — the changed files'
-   base side — come lazily; the repository is public, no credential is needed), 50 deep
+   base side — come lazily; git signs in with the job's token, lib/git-auth.mjs), 50 deep
    first, deepened once to DEPTH if the merge base is further back. A failure throws, and
    the caller fails safe to the full sweep.
    ONLY A RUNNER'S CHECKOUT IS FETCHED BY DEPTH (2026-12-24). A rehearsal on a PC whose repository had one shallow edge fetched
@@ -1954,6 +1955,7 @@ async function selftest() {
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   let code;
+  signInGit();
   try {
     if (argv[0] === 'node' || argv[0] === 'bash') code = gate(argv);
     else if (argv.includes('--selftest')) code = await selftest();

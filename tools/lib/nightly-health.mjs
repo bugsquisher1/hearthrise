@@ -40,10 +40,11 @@ const hours = (ms) => (ms < 3600e3 ? `${Math.max(1, Math.round(ms / 60e3))} min`
 
 /**
  * The verdict. Pure. nightly: readNightly's answer ({ at, id, jobs: { name: conclusion } }) or null; error: why it could not be
- * read; jobNames: smoke.yml's jobs now (a job the sweep never ran also runs in full). full: the job names a release push runs
+ * read; off: smoke.yml has no schedule, so no sweep is late; jobNames: smoke.yml's jobs now (a job the sweep never ran also runs in full). full: the job names a release push runs
  * in full because of the sweep, or 'all'.
  */
-export function nightlyVerdict({ nightly, error = null, now, jobNames = [] }) {
+export function nightlyVerdict({ nightly, error = null, now, jobNames = [], off = false }) {
+  if (off) return { state: 'off', loud: false, full: [], line: 'nightly: off (smoke.yml has no schedule); a release whose base no sweep has seen is its own full sweep' };
   const tail = 'until a nightly is green';
   if (error) return { state: 'unreadable', loud: true, full: 'all', line: `NIGHTLY UNREADABLE (${String(error).slice(0, 80)}): every release runs FULL proofs on every job ${tail}` };
   if (!nightly) return { state: 'none', loud: true, full: 'all', line: `NIGHTLY NONE on record: every release runs FULL proofs on every job ${tail}` };
@@ -87,8 +88,14 @@ export function workflowJobs(root) {
   } catch { return []; }
 }
 
+/** Has smoke.yml no nightly? Unread is no: the sweep is then looked for, and said to be missing. */
+export function nightlyOff(root) {
+  try { return !/^ {2}schedule:/m.test(readFileSync(join(root, '.github', 'workflows', 'smoke.yml'), 'utf8')); } catch { return false; }
+}
+
 /** The line, read through the 30-minute cache. get: GitHub (injectable); fresh: skip the cache. Never throws. */
-export function nightlyHealth({ root = process.cwd(), get = githubGet, now = Date.now(), fresh = false, cache = CACHE } = {}) {
+export function nightlyHealth({ root = process.cwd(), get = githubGet, now = Date.now(), fresh = false, cache = CACHE, off = nightlyOff(root) } = {}) {
+  if (off) return nightlyVerdict({ off, now });
   let nightly = null, error = null;
   let cached = null;
   try { cached = fresh ? null : JSON.parse(readFileSync(cache, 'utf8')); } catch { /* none */ }
@@ -238,6 +245,7 @@ async function selftest() {
     [v({ nightly: null, now, jobNames: names }), (r) => r.state === 'none' && r.loud && r.full === 'all', 'no sweep on record: NONE, every job full'],
     [v({ nightly: sweep(ok), error: 'HTTP 502', now, jobNames: names }), (r) => r.state === 'unreadable' && r.loud && /HTTP 502/.test(r.line) && r.full === 'all', 'a failed read: UNREADABLE, says why, every job full'],
     [v({ nightly: sweep({ 'in-page': 'success' }), now, jobNames: names }), (r) => r.state === 'green' && r.full.join() === 'db-replay,client-guards' && /2 job\(s\) new/.test(r.line), 'jobs the sweep never ran are named and full'],
+    [v({ nightly: sweep(ok, 400), now, jobNames: names, off: true }), (r) => r.state === 'off' && !r.loud && r.full.length === 0, 'no schedule in smoke.yml: OFF, quiet, whatever the last sweep\'s age'],
     [v({ nightly: sweep(ok), now, jobNames: names }), (r) => !r.full.includes('release-proven'), 'the release-proven gate (skipped on a sweep, no proofs) is not a problem'],
   ];
   const fails = [];
@@ -248,6 +256,7 @@ async function selftest() {
     ['staleness is never checked', (o) => nightlyVerdict({ ...o, now: Date.parse(o.nightly?.at || o.now) + 3600e3 })],
     ['a failed read falls back to the cached sweep', (o) => nightlyVerdict({ ...o, error: null })],
     ['a loud state prints quietly', (o) => ({ ...nightlyVerdict(o), loud: false })],
+    ['a nightly that is off is called late', (o) => nightlyVerdict({ ...o, off: false })],
     ['new jobs are not counted', (o) => nightlyVerdict({ ...o, jobNames: [] })],
     ['the gate job counts as cut', (o) => { const r = nightlyVerdict(o); return { ...r, full: r.full === 'all' ? r.full : [...r.full, 'release-proven'] }; }],
   ];
@@ -260,9 +269,9 @@ async function selftest() {
   const file = join(tmpdir(), `hr-nightly-selftest-${process.pid}.json`);
   let calls = 0;
   const get = (p) => { calls++; return p.includes('/jobs') ? { jobs: [{ name: 'in-page', conclusion: 'success' }] } : { workflow_runs: [{ id: 5, event: 'schedule', conclusion: 'success', updated_at: at(2) }] }; };
-  const a = nightlyHealth({ get, now, cache: file, fresh: true });
-  const b = nightlyHealth({ get: () => { throw new Error('no network'); }, now: now + 60e3, cache: file });
-  const c = nightlyHealth({ get: () => { throw new Error('no network'); }, now: now + TTL_MS + 60e3, cache: file });
+  const a = nightlyHealth({ get, now, cache: file, fresh: true, off: false });
+  const b = nightlyHealth({ get: () => { throw new Error('no network'); }, now: now + 60e3, cache: file, off: false });
+  const c = nightlyHealth({ get: () => { throw new Error('no network'); }, now: now + TTL_MS + 60e3, cache: file, off: false });
   const cacheOk = a.state === 'green' && calls === 2 && b.state === 'green' && c.state === 'unreadable';
   console.log(`  ${cacheOk ? 'ok      ' : 'FAILED  '} two calls read a sweep; inside 30 min the cache answers; past it a failed read says UNREADABLE`);
   if (!cacheOk) fails.push('cache');

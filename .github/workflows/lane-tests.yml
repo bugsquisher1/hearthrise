@@ -43,7 +43,7 @@ jobs:
           GIT_HTTP_LOW_SPEED_TIME: '60'
         with:
           persist-credentials: false
-          fetch-depth: 0
+          fetch-depth: 0   # every branch, so origin/<base> is here: a private repository refuses a download after this step, which keeps no sign-in
 
       - uses: actions/setup-node@v4
         with:
@@ -59,8 +59,7 @@ jobs:
       - name: The tests
         run: |
           if [ -z "${TESTS//[[:space:],]/}" ]; then
-            git fetch -q origin "refs/heads/${BASE:-main}"
-            exec node tools/guards-for.local.mjs --run --jobs 3 --base "$(git merge-base FETCH_HEAD HEAD)"
+            exec node tools/guards-for.local.mjs --run --jobs 3 --base "$(git merge-base "origin/${BASE:-main}" HEAD)"
           fi
           work=$(mktemp -d); pids=(); names=()
           while IFS= read -r t; do
@@ -124,7 +123,6 @@ jobs:
 
       - name: What this branch touches, quickest first
         run: |
-          git fetch -q origin "refs/heads/${BASE:-main}"
           rc=0
-          node tools/before-release.local.mjs --shard=${{ matrix.machine }}/12 --jobs 3 --base "$(git merge-base FETCH_HEAD HEAD)" || rc=$?
+          node tools/before-release.local.mjs --shard=${{ matrix.machine }}/12 --jobs 3 --base "$(git merge-base "origin/${BASE:-main}" HEAD)" || rc=$?
           [ "$rc" = 3 ] || exit "$rc"

@@ -4,7 +4,8 @@
 //                             Traits, imbuements, Talents, Fighting Style and the sheet's own hit and critical chance; null before its sections have loaded.
 //                             `swap` { eq, slot, piece }: the same hero with the worn set `eq`, the Rare `piece` (or none) in `slot`: Temper stays only on a tier
 //                             it is seated on, an imbuement stays with its slot, and the sheet's two chances move by what the engine makes of the two sets
-//   heroUnit(hero)            the engine's own unit for it (core/member.js heroSnapshot, then trait-rules.js, imbue.js and road-rows.js as a hunt writes them)
+//   basicHit(hero, bare)      { min, max } of one basic attack, hitTable's first row; `bare`: with nothing worn and no food, its weapon type and Talents kept
+//   heroUnit(hero, bare)      the engine's own unit for it (core/member.js heroSnapshot, then trait-rules.js, imbue.js and road-rows.js as a hunt writes them)
 //   hitTable(hero, skillUp)   [{ id, kind: 'hit' | 'heal' | 'shield', min, max, avg, everyMs, perSec, tier, hits }], the basic attack ('basic') first, then
 //                             every ability the worn weapon has at its skill level; `skillUp` adds that many levels to the weapon's skill
 //   hitChange(now, then)      what a swap does: { basic: [least, most], basicPm, abilitiesPm, healsPm, hitPm }, each a change in thousandths, null where the two
@@ -24,7 +25,7 @@ import { STAT_FORMULA } from '../data/balance-sheet.js';
 import { evasionFor } from '../data/to-hit.js';
 import { disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
 import { skillXpForLevel } from '../core/xp.js';
-import { COMBAT_BALANCE, playerCombatRolls } from '../core/combat.js';
+import { COMBAT_BALANCE, equipmentStats, playerCombatRolls } from '../core/combat.js';
 import { combatWorn, heroSnapshot, loadoutOf } from '../core/member.js';
 import { vitalsOf } from '../core/vitals.js';
 import { blowAmount, healAmount, manaOn } from '../core/hunt/amount.js';
@@ -77,8 +78,9 @@ export function swapped(now, then) {
   return { ...then, sheet: { hit: Math.min(100, Math.max(0, now.sheet.hit + (b.accuracy - a.accuracy) * 100)), crit: Math.max(0, now.sheet.crit + (b.critPm - a.critPm) / 10) } };
 }
 
-export function heroUnit(hero) {
-  const equipment = combatWorn(hero.equipment, ITEMS), { eq, setBonus, profile } = loadoutOf(equipment, ITEMS);
+export function heroUnit(hero, bare = false) {
+  const worn = combatWorn(hero.equipment, ITEMS), kit = loadoutOf(worn, ITEMS), profile = kit.profile, equipment = bare ? {} : worn;
+  const eq = bare ? { ...equipmentStats(null, ITEMS), weaponType: kit.eq.weaponType } : kit.eq, setBonus = bare ? null : kit.setBonus;
   const bonus = (key) => buffBonusFor(hero.buffs || [], key, { away: true }) + (key === 'damage' && hero.bossBuff ? WORLD_BOSS_BUFF.damagePm / 1000 : 0);
   const c = { eq, equipment, items: ITEMS, bonus, setBonus, profile, temperSteps: hero.temperSteps || null, wornRarity: hero.wornRarity || null };
   const foe = { evasion: evasionFor(STAT_FORMULA.heroHit, hero.level) }, { maxHp, maxMana } = vitalsOf({ levelXp: hero.levelXp, equipment, items: ITEMS }), own = hero.sheet || {};
@@ -98,9 +100,9 @@ const ends = (size) => [size(LEAST), size(MOST)];
 
 /* HERO `hero` AND ITS TARGET FACE TO FACE, `skillUp` levels on: { u, level, basic, cast }. `cast(row, pm)` is what one cast of an ability lands,
    { kind, span: [least, most] }, or null for one that lands no number. */
-function faceOff(hero, skillUp = 0) {
-  const bare = heroUnit(hero), level = { ...hero.levels, [bare.skill]: (hero.levels[bare.skill] || 1) + skillUp };
-  const u = skillUp ? heroUnit({ ...hero, xp: { ...hero.xp, [bare.skill]: skillXpForLevel(bare.skill, level[bare.skill]) } }) : bare;
+function faceOff(hero, skillUp = 0, bare = false) {
+  const now = heroUnit(hero, bare), level = { ...hero.levels, [now.skill]: (hero.levels[now.skill] || 1) + skillUp };
+  const u = skillUp ? heroUnit({ ...hero, xp: { ...hero.xp, [now.skill]: skillXpForLevel(now.skill, level[now.skill]) } }) : now;
   const foe = { id: 2, side: SIDE.ground, alive: true, heroLv: hero.level, hp: 1e6, maxHp: 1e6, target: 1, statuses: [] };
   const inst = { ground: { id: '', hall: 'own_level' }, world: { units: [u, foe], risk: 'steady' }, monsters: {}, atMs: 0 };
   const style = Number.isInteger(hero.dealtPm) ? hero.dealtPm : 1000;   // (hits alone, as damage.js pipedBlow takes it: no heal and no shield)
@@ -114,6 +116,12 @@ function faceOff(hero, skillUp = 0) {
     return { kind: a.heal ? 'heal' : 'shield', span: ends((rng) => healAmount(inst, u, (a.heal || a.shield) * k, { hp, rng, to: u, shell: !a.heal, recovery: r.type === 'recovery' })) };
   };
   return { u, level, inst, cast, basic: (k) => blow((TOP + 1) / 2, 1000, null, k) };
+}
+
+const NOTHING = Object.freeze({ temperSteps: null, wornRarity: null, buffs: [], bossBuff: false, traits: [], imbues: [], sheet: null });
+export function basicHit(hero, bare = false) {
+  const [min, max] = faceOff(bare ? { ...hero, ...NOTHING } : hero, 0, bare).basic();
+  return { min, max };
 }
 
 export function hitTable(hero, skillUp = 0) {

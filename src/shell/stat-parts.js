@@ -3,10 +3,10 @@
 // on stats so we can see if we are close to some breakpoint"). Read by the Character window (windows/character/iron-overview.js).
 //   skillParts(skill, equipment)     { plus, items: [{ slot, item, n }] }: the +skill worn, piece by piece
 //   nextSkillUnlock(skill, level, equipment)   { level, name }: the next ability, rune tier ({ level, runeTier }: every family's at once) or ammunition this skill level opens for the worn weapon, or null
-//   statParts(hero, sheet)           { health, mana, defense, hit, crit, damage }, each { base, items, ... } or null
-// `hero` is { level, levelXp, xp, defense, equipment, critFood } (xp: every skill's, by id; critFood: a food's critical chance runs), `sheet` the server's own totals (iron-facts.js combatFacts, with hpMax and manaMax).
+//   statParts(hero, sheet)           { health, mana, defense, hit, crit }, each { base, items, ... } or null
+// `hero` is { level, xp, defense, equipment, critFood } (xp: every skill's, by id; critFood: a food's critical chance runs), `sheet` the server's own totals (iron-facts.js combatFacts, with hpMax and manaMax).
 //
-// THE TOTAL IS ALWAYS THE SERVER'S. The parts are the engine's own functions run without the worn set (vitals.js, combat.js, member.js, amount.js), never
+// THE TOTAL IS ALWAYS THE SERVER'S. The parts are the engine's own functions run without the worn set (vitals.js, combat.js, member.js), never
 // a second copy of a rule, and a stat whose parts do not add up to the server's total has none: its row then shows the total alone.
 // PURE: no DOM. Display only, nothing here is a gate.
 // ════════════════════════════════════════════════════════════════════════
@@ -21,8 +21,7 @@ import { nextUnlocks } from '../data/skill-unlocks.js';
 import { ammoStrength } from '../core/ammo.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { COMBAT_BALANCE, equipmentStats, playerCombatRolls, skillPlusOf } from '../core/combat.js';
-import { combatWorn, heroSnapshot, loadoutOf } from '../core/member.js';
-import { damageRange } from '../core/hunt/amount.js';
+import { combatWorn, loadoutOf } from '../core/member.js';
 
 const tenth = (n) => Math.round(n * 10) / 10;
 /* each worn item `of` reads a number above 0 from */
@@ -65,6 +64,5 @@ export function statParts(hero, sheet) {
     defense: hero.defense === own ? whole(own, sheet.defence, { list: guards }) : null,
     hit: hitOf({ eq, equipment: worn, items: ITEMS, setBonus, profile, bonus: none }) === sheet.accuracyPct && sheet.accuracyPct >= hit ? { base: hit, items: tenth(sheet.accuracyPct - hit), max: jewel && jewel.steady ? null : TO_HIT.max * 100 } : null,
     crit: food === 0 || (food > 0 && hero.critFood) ? { ...crit, gear: tenth(crit.gear + crit.ring), food, max: COMBAT_BALANCE.critCap * 100 } : null,
-    damage: sheet.damage && Number.isInteger(hero.levelXp) ? { base: damageRange(heroSnapshot({ skills: hero.xp, levelXp: hero.levelXp }, bare)).ground } : null,
   };
 }

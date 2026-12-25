@@ -1973,7 +1973,9 @@ async function settleSlice(db, M, toMs, o) {
   const exec = makeExec(db);
   const plan = await M.HS.readHuntSettle({ exec, user: o.user || UID, slot: 0, grounds: groundsOf(M), atMs: toMs }, 'tick');
   if (plan.answer) return { skipped: plan.answer.reason };
-  const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
+  /* Every slice is played whole: the engine's wall-clock cut (HUNT_RUN_CUT_MS) would leave the last one short on a slow
+     machine, and the same hunt would read as two (live-events LE-FINDSDB, 2026-12-25). */
+  const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0, undefined, undefined, undefined, Infinity);
   if (!p.out.accrued) return { skipped: p.out.reason };
   if (o.tamper) o.tamper(p.commit, p.out);
   const res = await M.HS.commitHuntSettle(exec, { ...p.commit, project: null });

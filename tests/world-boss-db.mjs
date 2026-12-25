@@ -99,7 +99,8 @@ async function doorArm(boot) {
   const ahead = (twin) => !gettable.some((id) => (ITEMS[id].reqLv || 1) <= ITEMS[twin].reqLv && NUMBERS.every((k) => (ITEMS[id][k] || 0) >= (ITEMS[twin][k] || 0)));
   const over = [...new Set(WORLD_BOSS_CLOAKS.map((c) => c.twin))].filter(ahead);
   if (over.length) bad.push('WB-DATA his cloaks outrank every cloak a player can get: ' + over.join(', '));
-  if (!ahead('archmage_cloak')) bad.push('WB-DATA (control) the Archmage Cloak, which has no source, reads as one a player can get: give his cloaks its rung, and this control another');
+  /* The control is a cloak with no source yet (the Archmage Cloak, until it became a Rare on the Tanyards, 2026-12-24) */
+  if (!ahead('cerecloth_cloak')) bad.push('WB-DATA (control) the Cerecloth Cloak, which has no source, reads as one a player can get: give this control another');
   for (const lv of [13, 41, 90, 180]) for (const d of [-400, -30, 0, 45, 5000]) {
     const step = calledStep(lv) + d, got = await num(db, 'select public.hr_world_boss_points($1, $2)', [step, lv]);
     if (got !== pointsOfFall(step, lv)) bad.push('WB-DATA a fall at step ' + step + ', Level ' + lv + ' is ' + got + ' points, the data\'s rule ' + pointsOfFall(step, lv));

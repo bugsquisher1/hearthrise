@@ -27,6 +27,21 @@ function halfTurn(img) {
   for (let i = 0; i < 1024; i++) to.data.set(img.data.subarray(i * 4, i * 4 + 4), (1023 - i) * 4);
   return to;
 }
+// one earring was drawn: it hangs twice, side by side, as earrings do everywhere else
+const PAIR = new Set(['copper_studs', 'dawn_earrings', 'dragon_gem_earrings', 'fang_studs', 'lantern_drops', 'mirewort_drops', 'rubyfire_studs', 'wolfram_earrings', 'wraithglass_drops']);
+function pair(img) {
+  const to = createImage(32, 32), d = img.data;
+  const own = (n) => { for (let y = 0; y < 32; y++) if (d[(y * 32 + n) * 4 + 3]) return true; return false; };
+  let x0 = 0, x1 = 31;
+  while (!own(x0)) x0++;
+  while (!own(x1)) x1--;
+  const w = x1 - x0 + 1, gap = Math.min(2, 32 - 2 * w), left = Math.floor((32 - 2 * w - gap) / 2);
+  for (const at of [left, left + w + gap]) for (let y = 0; y < 32; y++) for (let x = 0; x < w; x++) {
+    const i = (y * 32 + x0 + x) * 4;
+    if (d[i + 3]) to.data.set(d.subarray(i, i + 4), (y * 32 + at + x) * 4);
+  }
+  return to;
+}
 // drawn pulled back, the arrow across it like a crossbow's stock: the arrow and the bent string go, one straight string joins the tips
 function unloose(img) {
   const put = (x, y, c) => img.data.set(c, (y * 32 + x) * 4), string = [...img.data.subarray((14 * 32 + 16) * 4, (14 * 32 + 17) * 4)];
@@ -52,6 +67,7 @@ for (const [id, file] of Object.entries(picks)) {
   if (id === 'bronze_gauntlets') own = toBronze(own);
   if (LIFT[id]) own = rimLight(liftBody(own, LIFT[id], INTO), { steps: 1, into: INTO });
   if (id === 'coal_runners_bow') own = unloose(own);
+  if (PAIR.has(id)) own = pair(own);
   if (TURN.has(id)) own = halfTurn(own);
   if (metalOf(id)) own = metalDepth(own, metalOf(id));
   writeFileSync(`${out}/${id}.png`, encodePNG(own));

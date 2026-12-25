@@ -337,5 +337,14 @@
  "grave_lantern": "relics12/boldarmor/c63.png",
  "the_cold_candle": "relics14/last16/c36.png",
  "the_wood_book": "relics12/boldweapons/c30.png",
- "gatekeepers_plate": "relics13/lastround/c25.png"
+ "gatekeepers_plate": "relics13/lastround/c25.png",
+ "copper_studs": "earrings/copper_studs.png",
+ "dawn_earrings": "earrings/dawn_earrings.png",
+ "dragon_gem_earrings": "earrings/dragon_gem_earrings.png",
+ "fang_studs": "earrings/fang_studs.png",
+ "lantern_drops": "earrings/lantern_drops.png",
+ "mirewort_drops": "earrings/mirewort_drops.png",
+ "rubyfire_studs": "earrings/rubyfire_studs.png",
+ "wolfram_earrings": "earrings/wolfram_earrings.png",
+ "wraithglass_drops": "earrings/wraithglass_drops.png"
 }

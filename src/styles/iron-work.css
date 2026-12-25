@@ -322,6 +322,10 @@
 @container wk-board (max-height: 340px) or ((max-width: 640px) and (max-height: 380px)) {
   :root[data-ui="iron"] .wk-conv { flex-wrap: nowrap; align-items: center; gap: calc(4 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-conv :is(.wk-st-name, .wk-out-name) { display: none; }
+  /* four materials (an imbuement) in the one line: closer, so neither the first nor what comes out is cut */
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) { gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) .wk-ins { gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) :is(.wk-in, .wk-out) { min-width: 0; width: 86px; }
   :root[data-ui="iron"] .wk-name { margin-bottom: 0; }
 }
 /* A LOWER WINDOW STILL (1366x641; in a hunt at 1366x768): the jobs showed one row, and the Level and the workstation under them were cut with no bar.

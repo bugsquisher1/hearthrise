@@ -246,8 +246,8 @@ async function pure(base = ROOT) {
   if (!one || one.text !== 'Hero 1: Equipped Iron Sword') bad('HU-22', 'the one piece is not named', one);
   /* a party mate's Seal opens the report on the hero on screen; another party's switches (played 2026-12-25) */
   const { opensHere } = await imp('src/shell/alert-goes.js'), seated = (id, me) => ({ read: (k) => (k === 'party' && id ? { id, self_seat: me, leader_seat: 0, members: [{ seat: 0, name: 'A' }, { seat: 1, name: 'B' }] } : null) }), P = '00000000-0000-4000-a000-0000000000aa', Q = P.replace('aa', 'bb');
-  const here = [['seal', P, P], ['party', P, P], ['seal', P, Q], ['seal', null, null], ['bag', P, P]].map(([action, x, y]) => opensHere({ action }, seated(x, 0), seated(y, 1)));
-  if (here.join() !== 'true,true,false,false,false') bad('HU-22', 'whose hero an alert opens on', here);
+  const here = [['seal', P, P], ['party', P, P], ['seal', P, Q], ['seal', null, null], ['bag', P, P], ['farm', null, null]].map(([action, x, y]) => opensHere({ action }, seated(x, 0), seated(y, 1)));
+  if (here.join() !== 'true,true,false,false,false,true') bad('HU-22', 'whose hero an alert opens on', here);
   return fails;
 }
 
@@ -1181,6 +1181,7 @@ const MUTANTS = [
   ['HU-23 a loadout has the server\'s name in Preparation', 'src/shell/windows/hunt-ready-hero.js', 'text(o, loadoutName(p.name) +', 'text(o, p.name +'],
   ['HU-22 the pieces a Start puts on go unsaid', 'src/session/carry-on-intents.js', "account._emit('dressed', worn);", ''],
   ['pure: HU-22 one piece is counted, not named', 'src/shell/party-end-lines.js', 'count < 3 ?', 'count < 0 ?'],
+  ['pure: HU-22 the farm takes the player to another hero', 'src/shell/alert-goes.js', "  if (a.action === 'farm') return !!cs;\n", ''],
   ['pure: HU-22 a mate\'s Seal takes the player to another hero', 'src/shell/alert-goes.js', " || a.action === 'seal')", ')'],
   ['pure: HU-22 a hero with nothing new is named too', 'src/shell/party-end-lines.js', '.filter((h) => h.wore.length && account.character(h.slot));', '.filter((h) => account.character(h.slot));'],
   ['HU-24 the line has no press', 'src/shell/windows/hunt-ready-hero.js', 'bar: l.bar, moves: l.moves, slot', 'bar: l.bar, slot'],

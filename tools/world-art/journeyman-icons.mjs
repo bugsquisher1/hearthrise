@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG } from './png.mjs';
 
@@ -53,7 +54,7 @@ const STEEL = [[45, '#3a4652'], [90, '#5c6c7a'], [150, '#8a9aa8'], [256, '#c4ccd
 const IRON = [[45, '#2c2e33'], [80, '#4a4d54'], [125, '#6e727a'], [256, '#969aa1']];
 const BRASS = [[28, '#4a2e18'], [50, '#7a4f26'], [80, '#a8743a'], [120, '#cfa25c'], [256, '#e8c547']];
 /** id -> () => the icon. */
-export const DRAW = Object.freeze({
+export const DRAW = withoutPicks({
   /* a dark chip of flint in steel, one spark on it */
   flint_ring: () => recolour({ from: 'cobalt_ring', metal: STEEL, stone: crown, gem: [[120, '#2a1c14'], [170, '#3d2a1d'], [225, '#6e4c30'], [256, '#a88457']],
     touch: [[15, 7, '#ffd36a'], [14, 7, '#f2a03a'], [16, 7, '#f2a03a'], [15, 6, '#f2a03a'], [15, 8, '#f2a03a']] }),

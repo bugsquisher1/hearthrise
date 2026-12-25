@@ -28,6 +28,7 @@ import { inPalette } from './lock.mjs';
 import { CLASSES } from '../../src/data/world/art-budget.js';
 import { ZONE_BODIES, ZONE_SHEETS, G14, FACING_NAMES, SHORT, sourcesOf } from './zone-picks-2026-12-14.mjs';
 import { holdLegs } from './idle-legs.mjs';
+import { PICKED } from './import-item-icons-2026-12-05.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const abs = (p) => join(ROOT, p);
@@ -172,7 +173,7 @@ export const ICONS = Object.freeze([
   ...['briar_hook', 'spitter_seed', 'sowers_bag', 'carrier_strap', 'marls_thorn_crown', 'marls_billhooks', 'sowers_apron'].map((id) => [id, `${G14}/ash_gardens/picks/icons/${id}.png`]),
   /* the early gaps' three (lane art-gen-2026-12-14, items-gaps/icon-picks.json): Wickstead's Wasp Sting and Farmhouse Crook, Bellstone Cut's Quarry Chain */
   ...['wasp_sting', 'farmhouse_crook'].map((id) => [id, `${G14}/items-gaps/picks/${id}.png`]),
-]);
+].filter(([id]) => !PICKED.has(id)));
 function icon32(id, rel) {
   const img = decodePNG(readFileSync(abs(rel)));
   if (img.width !== 32 || img.height !== 32) throw new Error(id + ' is ' + img.width + 'x' + img.height);

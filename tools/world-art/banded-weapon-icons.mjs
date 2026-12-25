@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG, flipX } from './png.mjs';
 import { bandedFrom } from '../../src/data/banded-weapons.js';
@@ -53,7 +54,7 @@ function band(id) {
   return id === 'banded_longbow' ? flipX(img) : img;   // a bow is mostly air: turned round too, so the shelf shows two bows
 }
 /** id -> () => the icon. */
-export const DRAW = Object.freeze(Object.fromEntries(Object.keys(ROWS).map((id) => [id, () => band(id)])));
+export const DRAW = withoutPicks(Object.fromEntries(Object.keys(ROWS).map((id) => [id, () => band(id)])));
 
 if (isMain(import.meta.url)) {
   for (const [id, fn] of Object.entries(DRAW)) writeFileSync(join(DIR, id + '.png'), encodePNG(fn()));

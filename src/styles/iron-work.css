@@ -108,6 +108,9 @@
 :root[data-ui="iron"] .wk-board > * { flex-shrink: 0; }   /* the board scrolls; its parts keep their height, so the sticky Start stays at the board's foot */
 :root[data-ui="iron"] .wk-board > .ik-sec { flex: none; margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-name { font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-title); }
+/* the goods' own effect in a hunt, on the name's line, so the order under it never moves */
+:root[data-ui="iron"] .wk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-perk { margin: 0; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-gain); }
 :root[data-ui="iron"] .wk-empty { padding: calc(8 * var(--m-ap)) 0; text-align: center; color: var(--k-label); }
 /* the conversion on the trade's work surface: the ingredients, the station (with the hero at it while it works) and the arrow, the goods */
 :root[data-ui="iron"] .wk-conv { position: relative; flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: calc(6 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); padding: calc(6 * var(--m-ap)) calc(8 * var(--m-ap)) calc(5 * var(--m-ap));

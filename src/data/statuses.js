@@ -418,7 +418,7 @@ export const STATUSES = Object.freeze({
   well_fed: supply('well_fed', 'Well Fed', 'supply_gains', 'meal', { gainPm: 100 }),
   wolfish: supply('wolfish', 'Wolfish', 'supply_hits', 'meal', { onHit: 'wolf_bite' }),
   light_supper: supply('light_supper', 'Light Supper', 'supply_quick', 'meal', { quickPm: 112 }),
-  thick_set: supply('thick_set', 'Thick Set', 'supply_takes', 'meal', { takenPm: -40 }),
+  thick_set: supply('thick_set', 'Thickset', 'supply_takes', 'meal', { takenPm: -40 }),
   bristle_bones: supply('bristle_bones', 'Fish Bones', 'supply_thorns', 'meal', { thorns: true, blowPm: 200, tierPermille: ONE_TIER, damageType: 'physical' }),
   clear_broth: supply('clear_broth', 'Clear Broth', 'supply_costs', 'meal', { costPm: -100 }),
   hard_shelled: supply('hard_shelled', 'Hard-Shelled', 'supply_takes', 'meal', { takenPm: -70 }),

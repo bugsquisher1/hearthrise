@@ -31,5 +31,6 @@ export const PERK_TEXT = Object.freeze({
   burn: 'Burning on Hit',
   bleed: 'Bleeding on Hit',
   tick_v: '{pct}% of Basic Attack over {secs}s',
-  chill: 'Enemy Damage on Hit',
+  chill: 'Weaken on Hit',
+  chill_v: '{pct} Enemy Damage',
 });

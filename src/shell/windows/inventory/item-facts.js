@@ -109,12 +109,13 @@ export function typeWords(id, piece) {
 /* ── its numbers ── */
 export { statName, statText };
 export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
-export function effectsOf(id, level) {
+/** `bare`: without a crafted supply's own effect, for a window that gives it a section (./iron-item.js). */
+export function effectsOf(id, level, bare = false) {
   const it = ITEMS[id] || {}, out = [], dr = DRINK_ITEMS[id], imb = imbueOfItem(id);
   if (it.heals > 0) out.push([t('details.restores_health'), whole(it.heals)]);
   if (dr) out.push([t('details.restores_mana'), whole(dr.mana)]);
   if (it.buff && it.buff.magnitude) out.push([t('details.buff_' + it.buff.type), '+' + dec(it.buff.magnitude) + '%'], [t('details.buff_time'), shortTime(it.buff.durationMs)]);
-  out.push(...perkFacts(id));   // a crafted supply's own effect in a hunt (../../supply-says.js)
+  if (!bare) out.push(...perkFacts(id));   // a crafted supply's own effect in a hunt (../../supply-says.js)
   if (imb) out.push([t('details.effect'), imbueEffect(imb, imbueBandOf(imb), level)], [t('details.imbue_slot'), EQUIP_SLOT_META[imbueSlotOf(imb)].label], [t('details.imbue_hours'), t('details.imbue_hours_v', { hours: imbueHours() })]);
   if (cacheGroundOf(id)) out.push([t('details.cache_shown'), whole(CACHE.offers)], [t('details.cache_kept'), '1']);
   return out.filter((r) => r[1]);

@@ -132,7 +132,7 @@ export function orderXp(st, r, ms = null) {
 /* THE BOARD: its heading (Work Order, At Work, Finished), the job's goods, the conversion on its trade's work surface, then the order or the job */
 function boardHtml(cs) {
   const row = (k, label, o) => IK.row(t(label), '', Object.assign({ attrs: { 'data-f': k } }, o));
-  return kitHead('', 'wk-state') + '<h3 class="wk-name"></h3>'
+  return kitHead('', 'wk-state') + '<div class="wk-head"><h3 class="wk-name"></h3><p class="wk-perk"></p></div>'
     + '<div class="wk-conv"><div class="wk-ins"></div>'
     + '<div class="wk-mid"><div class="wk-station"><i class="wk-glow" aria-hidden="true"></i>' + '<i class="wk-ember"></i>'.repeat(4)
     + '<span class="wk-who">' + faceHtml(cs, 16) + '<b class="wk-who-n"></b></span></div>'
@@ -311,6 +311,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   attr(board, 'data-state', done ? 'done' : running ? 'run' : 'order');
   text(board.querySelector('.wk-state'), t(done ? 'bench.state_done' : running ? 'bench.state_run' : 'bench.state_order'));
   text(board.querySelector('.wk-name'), v.goods);
+  text(board.querySelector('.wk-perk'), v.perk);   // the goods' own effect in a hunt, which the Shop's version has none of (../../supply-says.js)
   /* the conversion on its surface: what goes in (the tool for a gathering trade), the workstation with this hero at it while it works, the goods */
   const conv = board.querySelector('.wk-conv');
   style(conv, 'background-image', 'url(' + art('surface-' + (SURFACE[r.trade] || 'wood')) + ')');

@@ -15,7 +15,7 @@ export const PERK = {
   cools: 'Czas Odnowienia',
   costs: 'Koszty Many',
   wards: 'Otrzymywane Obrażenia od Żywiołów',
-  thorns: 'Obrażenia dla Atakujących',
+  thorns: 'Obrażenia Zadawane Atakującym',
   thorns_v: '{pct}% Ataku Podstawowego',
   leech: 'Przywracane Zdrowie',
   leech_v: '{pct}% Zadanych Obrażeń',
@@ -26,5 +26,6 @@ export const PERK = {
   burn: 'Podpalenie przy Trafieniu',
   bleed: 'Krwawienie przy Trafieniu',
   tick_v: '{pct}% Ataku Podstawowego w {secs}s',
-  chill: 'Obrażenia Wroga po Trafieniu',
+  chill: 'Osłabienie przy Trafieniu',
+  chill_v: '{pct} Obrażeń Wroga',
 };

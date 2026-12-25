@@ -1,6 +1,6 @@
 // src/data/text/pt-BR/perk.js — src/data/text/perk.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const PERK = {
-  effect: 'Efeito de Fabricação',
+  effect: 'Efeito do Item Fabricado',
   applies: 'Afeta',
   applies_party: 'Todo o Grupo',
   trigger: 'Ativação',
@@ -26,5 +26,6 @@ export const PERK = {
   burn: 'Queimadura por Acerto',
   bleed: 'Sangramento por Acerto',
   tick_v: '{pct}% do Ataque Básico em {secs}s',
-  chill: 'Dano do Inimigo por Acerto',
+  chill: 'Enfraquecer ao Acertar',
+  chill_v: '{pct} de Dano do Inimigo',
 };

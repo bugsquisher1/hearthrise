@@ -26,6 +26,7 @@ import { IK } from '../../../render/iron-kit.js';
 import { TRADES, WORK_BENCHES } from '../../../data/trades.js';
 import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
+import { perkLine } from '../../supply-says.js';
 import { workCategoryOf } from '../../../data/work-categories.js';
 import { tradeJobsOf, workDayOf, workDayLeftAt, daySpent, openJobOf } from '../../../session/trade-sections.js';
 import { serverNowOf, huntOf } from '../../../session/hunt-sections.js';
@@ -272,7 +273,7 @@ export function patchIron(root, ctx, st0) {
   inSight(root.querySelector('.wk-jobs'), trade + '|' + pick);
   /* THE BOARD: the picked job as a conversion and its order (./order.js) */
   const r = shown.find((x) => x.id === pick) || null, running = !!job && !!r && job.recipe === r.id;
-  patchBoard(root.querySelector('.wk-board'), ctx, st, view, r, { job, trade, block: startJobBlock(cs), goods: r ? goodsName(r.face, r.name) : '', what: r ? whatOf(r.face) : '' });
+  patchBoard(root.querySelector('.wk-board'), ctx, st, view, r, { job, trade, block: startJobBlock(cs), goods: r ? goodsName(r.face, r.name) : '', what: r ? whatOf(r.face) : '', perk: r ? perkLine(r.face) : '' });
   patchProg(root, ctx, st, trade, r && !running ? orderXp(st, r) : null);
   patchBench(root, ctx, st, view, trade);
   paintFaces(root, ctx);

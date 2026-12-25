@@ -1429,6 +1429,15 @@ About 1,400 Turnips a day for an account that presses the mana the median active
 
 **Rejected.** Opening Carrots earlier makes Turnips useless sooner. Server: `2390`, `2391`, `2392`, S-350. Proven by KR-EARLY, C21, SW-LOTS, WB-FORGE and WK-20.
 
+### 4.24 A crafted supply does one thing more (2026-12-25; the owner: "lets make crafted drinks more unique", "food too", "arrows and shit too", "make it all worth crafting")
+
+- **The rule.** A crafted drink, meal, arrow, bolt or whetstone does everything the Shop's does and carries one effect of its own. The Shop's has none. A slot that names the Shop's supply already spends the hero's own first, so no action bar changes.
+- **Three kinds, three uses.** A drink's effect is short and about the pace of a fight. A meal's lasts a minute and is about staying in it. A charge's comes with each basic attack that hits, by metal. One drink effect and one meal effect a hero at a time: the newest takes the older one's place.
+- **A real choice.** No two drinks or meals share an effect, and a higher tier restores more without being the better effect for every party: a healer wants Pumpkin Cider at any Level, a slow party Turnip Juice.
+- **Runes have none.** A crafted rune already hits a third harder than the Shop's (`BASIC_EFFECT_SHARE`).
+- **Where the numbers are.** `src/data/supply-perks.js` says which item leaves which effect, `src/data/statuses.js` how strong and how long. Every card, the Work order and Configure Action read those rows, so a strength changes in one place. **Provisional** until measured on real parties, on Bold at Depth 25 beside Steady, and picked by the owner.
+- **Guards.** `tests/hunt-core/supply-perks.mjs`, `tests/hunt-live.mjs` LV-PERK (the server and the browser agree), `tests/perk-rows.mjs` PR-6.
+
 ## 5. The supply and demand lifecycle
 
 **What this model is.** Arithmetic on stated inputs. Nothing in this section was run on the engine. The inputs that only the engine or live play can give are named in section 5.8.

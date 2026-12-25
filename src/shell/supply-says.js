@@ -2,6 +2,7 @@
 // src/shell/supply-says.js — WHAT A CRAFTED DRINK, MEAL OR CHARGE DOES, AS LABEL AND VALUE ROWS (Tyler 2026-12-25; src/data/supply-perks.js).
 //
 //   perkFacts(itemId)      [[label, value]]: its name, what it does, on whom, how long; [] for a Shop supply, a rune and the free rung
+//   perkLine(itemId)       the same on one line, numbers only
 //   supplyTells(statusId)  what one of those effects does, [[label, value]]; [] for a status that is none
 //
 // Every number is read off the effect's own row (src/data/statuses.js) as the hunt lands it (core/hunt/amount.js heldMorePct, heldLessPct), so a
@@ -37,7 +38,7 @@ const FIELDS = Object.freeze({
 
 /* a burn, a bleed or a slow each hit leaves */
 function hitRow(s) {
-  if (s.slowPm) return [t('perk.chill'), signed(-heldLessPct(s.slowPm))];
+  if (s.slowPm) return [t('perk.chill'), t('perk.chill_v', { pct: signed(-heldLessPct(s.slowPm)) })];
   return [t(s.damageType === 'ember' ? 'perk.burn' : 'perk.bleed'), t('perk.tick_v', { pct: Math.round((tickPct(s, 1) * s.durationMs) / 1000), secs: secs(s.durationMs) })];
 }
 
@@ -52,6 +53,9 @@ export function supplyTells(id) {
   if (s.onHit) out.push(hitRow(STATUSES[s.onHit]));
   return out;
 }
+
+/** What item `id`'s effect does, on one line ("Damage +5%"), '' for one with none: the Work board, before the job is paid for. */
+export const perkLine = (id) => (perkOf(id) ? supplyTells(perkOf(id).status).map((r) => r.join(' ')).join(', ') : '');
 
 export function perkFacts(id) {
   const p = perkOf(id);

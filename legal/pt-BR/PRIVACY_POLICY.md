@@ -1,6 +1,6 @@
 # Política de Privacidade — Hearthrise
 
-**Última atualização:** 24 de dezembro de 2026
+**Última atualização:** 25 de dezembro de 2026
 
 **Em vigor:** desde 4 de novembro de 2026, para o teste aberto de Hearthrise na web. Uma nova data entra aqui quando o lançamento na Steam abrir.
 
@@ -36,7 +36,9 @@ Se você está no Espaço Econômico Europeu, nós somos o controlador dos dados
 
 **O que o nosso bot do Discord mostra.** Nada com o nome de um personagem, até você ligar **Mostrar no Discord** nas Configurações, em Chat e Social. Com a opção ligada, o bot do nosso servidor do Discord pode mostrar a qualquer pessoa de lá o nome, o título, o nível, a função, as habilidades, o traje, o equipamento em uso, a caçada mais profunda e a posição nas classificações do seu personagem. Ele também publica grandes momentos com o nome do personagem: achados muito raros e onde caíram, chefes mortos, recordes de profundidade e marcos de nível. Ele nunca mostra seu e-mail nem o ID da sua conta. Você pode desligar quando quiser. Uma mensagem já publicada continua no Discord.
 
-**Vincular sua conta do Discord.** É opcional. Se você vincular uma, guardamos o ID dela no Discord junto com a sua conta e o usamos só para dar a você cargos no nosso servidor. Os cargos mostram o que seus personagens fizeram: o nível alcançado, chefes derrotados, uma Assinatura encontrada ou um recorde. Qualquer pessoa do servidor pode vê-los, mesmo com **Mostrar no Discord** desligado. Os outros jogadores não veem o vínculo no jogo. Desvincule no mesmo lugar ou com /unlink no Discord.
+**Seu tempo de jogo.** Contamos por quanto tempo você ficou com o jogo aberto, de cinco em cinco minutos, em um único total para a sua conta. O total também inclui o tempo de antes de começarmos a contar, calculado pela frequência com que sua sessão foi renovada. Se você vincular uma conta do Discord, o total define seu cargo de tempo de jogo lá. Só o cargo aparece, nunca o número.
+
+**Vincular sua conta do Discord.** É opcional. Se você vincular uma, guardamos o ID dela no Discord junto com a sua conta e o usamos só para dar a você cargos no nosso servidor. Os cargos mostram o que seus personagens fizeram (o nível alcançado, chefes derrotados, uma Assinatura encontrada ou um recorde), um posto pelas horas em que você ficou com o jogo aberto e que você jogou no beta. Qualquer pessoa do servidor pode vê-los, mesmo com **Mostrar no Discord** desligado. Os outros jogadores não veem o vínculo no jogo. Desvincule no mesmo lugar ou com /unlink no Discord.
 
 **Seu endereço de rede, em forma embaralhada.** Hearthrise limita quantos heróis podem jogar ao mesmo tempo, por conta e por rede. Para contar isso, o servidor guarda um hash SHA-256 com sal do seu endereço IP (do prefixo da rede, no caso de IPv6), nunca o endereço em si. Um valor é guardado para a sua conta e um para cada herói, e um novo substitui o antigo quando você se conecta de outro lugar. O mesmo valor serve para deixar trocas entre duas contas da mesma rede fora do histórico de preços do Mercado. Antes de você entrar, o servidor também usa uma forma embaralhada do seu endereço de rede, por pouco tempo, para frear abuso automatizado.
 
@@ -105,6 +107,7 @@ Nossos fornecedores podem tratar informações nos Estados Unidos e em outros pa
 * **Um registro dos pedidos que o servidor recusou:** 180 dias.
 * **Relatos de problemas:** pelo tempo necessário para corrigir o problema.
 * **Gravações de sessão:** apagadas depois de 30 dias.
+* **Tempo de jogo:** o total, até a conta ser apagada.
 * **Vínculo com o Discord:** até você desvincular ou apagar a conta. Se o bot ainda tiver cargos para retirar, o ID do Discord fica guardado até isso ser feito, por no máximo 30 dias.
 * **Relatos de erro e eventos de uso:** guardados pelo Sentry e pelo PostHog dentro dos limites que definimos com eles.
 * **Seu endereço de rede em forma embaralhada:** enquanto sua conta existir.

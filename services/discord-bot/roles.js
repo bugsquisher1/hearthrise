@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// services/discord-bot/roles.js — SERVER ROLES EARNED IN THE GAME, kept as the database says (2242-discord-link.sql).
+// services/discord-bot/roles.js — SERVER ROLES EARNED IN THE GAME, kept as the database says (2242-discord-link.sql, 2921-beta-players.sql).
 //
 // On the database's own call (./feed.js) the bot asks who is owed a change, gives or takes the roles, and says what each member wears now. It only ever
 // touches the roles in config.roles: made by tools/discord-bot.local.mjs with no permissions of any kind, so an earned role opens nothing in the server.
@@ -15,6 +15,14 @@ export const ROLES = [
   { key: 'level_50', name: 'Level 50+', color: 0x4fa8e8 },
   { key: 'level_25', name: 'Level 25+', color: 0x73944c },
   { key: 'level_10', name: 'Level 10+', color: 0xaaa49a },
+  /* hours with the game open, twelve a day at most: 500, 200, 75, 25 and 5 (2921-beta-players.sql hr_play_rank). One at a time, the highest */
+  { key: 'play_5', name: 'Old Guard', color: 0xc9a24b },
+  { key: 'play_4', name: 'Townsfolk', color: 0x5b8fa8 },
+  { key: 'play_3', name: 'Regular', color: 0x7a9a4e },
+  { key: 'play_2', name: 'Lodger', color: 0xa67c52 },
+  { key: 'play_1', name: 'Passerby', color: 0x8f8a80 },
+  /* an account made before the beta ended (hr_beta_player) */
+  { key: 'beta_tester', name: 'Beta Tester', color: 0xd9a441 },
 ];
 const MOVES = 20, REFUSALS = 3;   // changes a call: Discord allows about this many in a few seconds
 

@@ -1,6 +1,6 @@
 # Privacy Policy — Hearthrise
 
-**Last updated:** December 24, 2026
+**Last updated:** December 25, 2026
 
 **In effect:** from November 4, 2026, for the open test of Hearthrise on the web. A new date goes here when the Steam release opens.
 
@@ -38,7 +38,9 @@ If you are in the European Economic Area, we are the data controller for the inf
 
 **What our Discord bot shows.** Nothing about a character by name, until you turn on **Show in Discord** in Settings, under Chat & Social. Once it is on, the bot in our Discord server can show anyone there your character's name, title, level, role, skills, outfit, worn equipment, deepest hunt and place on the leaderboards. It also posts big moments with the character's name: very rare finds and where they dropped, boss kills, depth records and level milestones. It never shows your email address or account ID. You can turn it off again at any time. A message already posted stays in Discord.
 
-**Linking your Discord account.** This is optional. If you link one, we store its Discord ID with your account and use it only to give you roles in our server. The roles show what your characters have done: the Level they reached, bosses beaten, a Signature found, or a record held. Anyone in the server can see them, even with **Show in Discord** off. Other players in the game do not see the link. Unlink it in the same place, or with /unlink in Discord.
+**Your play time.** We count how long you have had the game open, in five-minute steps, as one total for your account. The total also covers time from before we started counting, worked out from how often your sign-in was renewed. If you link a Discord account, the total picks your play time role there. Everyone there sees the role, never the number.
+
+**Linking your Discord account.** This is optional. If you link one, we store its Discord ID with your account and use it only to give you roles in our server. The roles show what your characters have done (the Level they reached, bosses beaten, a Signature found, or a record held), a rank for the hours you have had the game open, and that you played in the beta. Anyone in the server can see them, even with **Show in Discord** off. Other players in the game do not see the link. Unlink it in the same place, or with /unlink in Discord.
 
 **Your network address, in scrambled form.** Hearthrise limits how many heroes can play at once, per account and per network. To count that, the server keeps a salted SHA-256 hash of your IP address (of the network prefix, for IPv6), never the address itself. One value is kept for your account and one for each hero, and a new one replaces the old when you connect from somewhere else. The same value is used to keep trades between two accounts on one network out of the Market's price history. Before you sign in, the server also uses a scrambled form of your network address, briefly, to slow down automated abuse.
 
@@ -118,6 +120,7 @@ Our providers may process information in the United States and other countries. 
 * **A log of requests the server refused:** 180 days.
 * **Problem reports:** as long as needed to fix the problem.
 * **Session recordings:** deleted after 30 days.
+* **Play time:** the total, until the account is deleted.
 * **Discord link:** until you unlink it or delete the account. If the bot still has roles to take off, the Discord ID is kept until that is done, 30 days at most.
 * **Error reports and analytics events:** kept by Sentry and PostHog under the limits we set with them.
 * **Your network address in scrambled form:** as long as your account exists.

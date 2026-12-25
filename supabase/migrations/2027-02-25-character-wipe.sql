@@ -223,6 +223,8 @@ declare
     'account_contact',
     /* the Discord account a player linked, its one-time code and the server roles still to be taken off (2240, 2242-discord-link.sql): the account's, not progress */
     'hr_discord_link', 'hr_discord_code', 'hr_discord_strip',
+    /* hours with the game open and who counts as a beta player (2920-online-hours.sql, 2921-beta-players.sql): the person's, not a hero's progress */
+    'hr_online_time', 'hr_beta_rule',
     /* the Discord bot's key, its switch and its list of bosses (2240, 2241-discord-feed.sql): config naming nobody */
     'hr_bot_key', 'hr_bot_feed_state', 'hr_bot_boss',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */

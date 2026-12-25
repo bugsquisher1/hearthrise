@@ -1,6 +1,6 @@
 # Polityka prywatności — Hearthrise
 
-**Ostatnia aktualizacja:** 24 grudnia 2026
+**Ostatnia aktualizacja:** 25 grudnia 2026
 
 **Obowiązuje:** od 4 listopada 2026, dla otwartych testów Hearthrise w przeglądarce. Nowa data pojawi się tutaj, gdy gra trafi na Steam.
 
@@ -36,7 +36,9 @@ Jeśli mieszkasz w Europejskim Obszarze Gospodarczym, jesteśmy administratorem 
 
 **Co pokazuje nasz bot na Discordzie.** Nic z imieniem postaci, dopóki nie włączysz opcji **Pokazuj na Discordzie** w Ustawieniach, w części Czat i społeczność. Gdy jest włączona, bot na naszym serwerze Discord może pokazać każdemu, kto tam jest, imię, tytuł, poziom, rolę, umiejętności, strój, założony sprzęt, najgłębsze polowanie i miejsce w rankingach twojej postaci. Publikuje też ważne chwile z imieniem postaci: bardzo rzadkie łupy i miejsce ich zdobycia, zabitych bossów, rekordy głębokości i kolejne progi poziomu. Nigdy nie pokazuje twojego adresu e-mail ani identyfikatora konta. Możesz ją wyłączyć w każdej chwili. Opublikowana wiadomość zostaje na Discordzie.
 
-**Łączenie konta Discord.** Jest dobrowolne. Jeśli połączysz konto, przechowujemy jego identyfikator Discord razem z twoim kontem i używamy go tylko do nadawania ci ról na naszym serwerze. Role pokazują, czego dokonały twoje postacie: osiągnięty poziom, pokonanych bossów, znalezioną Sygnaturę albo rekord. Widzi je każdy na serwerze, nawet gdy opcja **Pokazuj na Discordzie** jest wyłączona. Inni gracze nie widzą w grze tego połączenia. Odłączysz je w tym samym miejscu albo poleceniem /unlink na Discordzie.
+**Twój czas gry.** Liczymy, jak długo masz otwartą grę, co pięć minut, jako jedną sumę dla twojego konta. Suma obejmuje też czas sprzed rozpoczęcia liczenia, obliczony na podstawie tego, jak często odnawiało się twoje logowanie. Jeśli połączysz konto Discord, suma decyduje o twojej roli za czas gry. Widać tylko rolę, nigdy liczbę.
+
+**Łączenie konta Discord.** Jest dobrowolne. Jeśli połączysz konto, przechowujemy jego identyfikator Discord razem z twoim kontem i używamy go tylko do nadawania ci ról na naszym serwerze. Role pokazują, czego dokonały twoje postacie (osiągnięty poziom, pokonanych bossów, znalezioną Sygnaturę albo rekord), rangę za godziny z otwartą grą oraz to, że grasz od czasu bety. Widzi je każdy na serwerze, nawet gdy opcja **Pokazuj na Discordzie** jest wyłączona. Inni gracze nie widzą w grze tego połączenia. Odłączysz je w tym samym miejscu albo poleceniem /unlink na Discordzie.
 
 **Twój adres sieciowy, w zaszyfrowanej postaci.** Hearthrise ogranicza liczbę bohaterów grających jednocześnie, na konto i na sieć. Aby to policzyć, serwer przechowuje solony skrót SHA-256 twojego adresu IP (w przypadku IPv6: prefiksu sieci), nigdy samego adresu. Przechowujemy jedną wartość dla konta i po jednej dla każdego bohatera, a nowa zastępuje starą, gdy łączysz się z innego miejsca. Ta sama wartość służy do tego, by handel między dwoma kontami w jednej sieci nie wpływał na historię cen na Targu. Zanim się zalogujesz, serwer przez krótki czas używa też zaszyfrowanej postaci adresu sieciowego, aby spowolnić automatyczne nadużycia.
 
@@ -104,6 +106,7 @@ Nasi dostawcy mogą przetwarzać dane w Stanach Zjednoczonych i innych krajach. 
 * **Dziennik próśb odrzuconych przez serwer:** 180 dni.
 * **Zgłoszenia problemów:** tak długo, jak trzeba, aby naprawić problem.
 * **Nagrania sesji:** usuwane po 30 dniach.
+* **Czas gry:** suma, do usunięcia konta.
 * **Połączenie z Discordem:** do odłączenia lub usunięcia konta. Jeśli bot ma jeszcze odebrać role, identyfikator Discord zostaje do tego czasu, najwyżej 30 dni.
 * **Zgłoszenia błędów i zdarzenia analityczne:** przechowywane przez Sentry i PostHog według limitów, które u nich ustawiliśmy.
 * **Twój adres sieciowy w zaszyfrowanej postaci:** tak długo, jak istnieje konto.

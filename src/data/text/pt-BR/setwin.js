@@ -188,7 +188,7 @@ export const SETWIN = {
   row_dshow: 'Mostrar no Discord',
   row_dshow_h: 'Permite que o bot do Discord mostre seus heróis e publique seus maiores achados, abates e recordes.',
   row_dlink: 'Conta do Discord',
-  row_dlink_h: 'Ganhe cargos no Discord do Hearthrise jogando.',
+  row_dlink_h: 'Ganhe cargos no Discord por horas jogadas e progresso. Todos no servidor podem vê-los.',
   row_dlink_go: 'Gerar Código',
   row_dlink_end: 'Desvincular',
   row_dcode: 'Código de Vínculo',

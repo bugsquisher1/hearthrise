@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-nud6fm, 2026-12-25): hours with the game open. NEW table hr_online_time (one row an account, no grant), filled once from auth.refresh_tokens; NEW hr_online_count and job hr-online-count, every five minutes. No value moves and no body is restated. EDGE-ORDER: either. After apply: live-hash-drift --live --write and restore-census re-pin (one table, one job)."
+}

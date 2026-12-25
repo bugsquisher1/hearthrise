@@ -144,7 +144,7 @@ export const SETTINGS = {
   'Show in Discord': 'Mostrar no Discord',
   'Lets the Discord bot show your heroes and post their biggest finds, kills and records.': 'Permite que o bot do Discord mostre seus heróis e publique seus maiores achados, abates e recordes.',
   'Discord Account': 'Conta do Discord',
-  'Earn roles on the Hearthrise Discord by playing.': 'Ganhe cargos no Discord do Hearthrise jogando.',
+  'Earn Discord roles for hours played and progress. Everyone on the server can see them.': 'Ganhe cargos no Discord por horas jogadas e progresso. Todos no servidor podem vê-los.',
   'Shows coach cards under the icons and the criers\' calls in Local chat.': 'Mostra os cartões de ajuda sob os ícones e os chamados dos pregoeiros no chat Local.',
   'Heroes, townsfolk and monsters breathe while they stand still.': 'Heróis, moradores e monstros respiram enquanto estão parados.',
   'Shows monster names in hunts. Boss names always show.': 'Mostra os nomes dos monstros nas caçadas. Os nomes dos chefes sempre aparecem.',

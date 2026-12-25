@@ -40,7 +40,7 @@ export const SOCIAL_SETTINGS = Object.freeze([
     id: 'social.link',
     category: 'chat_social',
     label: 'Discord Account',
-    help: 'Earn roles on the Hearthrise Discord by playing.',
+    help: 'Earn Discord roles for hours played and progress. Everyone on the server can see them.',
     type: 'action', run: 'discord', scope: 'server', intent: 'discord_code',
     shown: discordLinked, visibleWhen: (ctx) => discordLinked(ctx) !== null,
   }),

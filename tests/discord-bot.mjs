@@ -27,9 +27,13 @@
 //               its account's own; one game account to one Discord account; no Discord id is ever sent to a player
 //   DB-ROLES    a linked player gets what the account earned and nothing after unlinking, hiding or deletion; only the listed roles move; the deploy
 //               tool refuses a bot that can do more than its job
+//   DB-HOURS    an account online counts five minutes a run, once however often it runs; twelve hours of a day count toward a rank; the renewals of a
+//               sign-in from before become hours, a closed night does not; a second apply adds nothing; the five marks each earn their one role
+//   DB-BETA     a beta player is an account with a confirmed email from before the day set: no banned one, no maker's, however many hours or none;
+//               one person with two tagged addresses is one row of the list; no request role reads any of it
 //   DB-EVENTS   an event that is only for testers is never listed; one for everyone is
 //
-// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js services/discord-bot/feed.js services/discord-bot/picture.js services/discord-bot/roles.js supabase/migrations/2240-discord-bot.sql supabase/migrations/2241-discord-feed.sql supabase/migrations/2242-discord-link.sql
+// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js services/discord-bot/feed.js services/discord-bot/picture.js services/discord-bot/roles.js supabase/migrations/2240-discord-bot.sql supabase/migrations/2241-discord-feed.sql supabase/migrations/2242-discord-link.sql supabase/migrations/2920-online-hours.sql supabase/migrations/2921-beta-players.sql
 // ci-step: db-replay-11 | The Discord bot - only Discord gets in, quiet channels stay quiet, no private data in an answer
 // ci-run: node tests/discord-bot.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
@@ -40,12 +44,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { discordArt } from '../tools/lib/discord-art.mjs';
 import { bossIds, discordBook } from '../tools/lib/discord-book.mjs';
 import { OUTFITS, OUTFIT_VERSIONS, outfitSprite } from '../src/data/hunt-outfits.js';
+import { ROLES as BOT_ROLES } from '../services/discord-bot/roles.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { beyondJob, bossSql, clean, feedOff, strongUnder, unpin } from '../tools/discord-bot.local.mjs';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), BOT = join(ROOT, 'services', 'discord-bot');
-const MIG = '2240-discord-bot.sql', FEED = '2241-discord-feed.sql', LINK = '2242-discord-link.sql';
+const MIG = '2240-discord-bot.sql', FEED = '2241-discord-feed.sql', LINK = '2242-discord-link.sql', HOURS = '2920-online-hours.sql', BETA = '2921-beta-players.sql';
 const js = JSON.stringify, hex = (b) => Buffer.from(b).toString('hex');
 const GUILD = '100000000000000001', QUIET = '100000000000000002', OPEN = '100000000000000003', NOW = Date.parse('2026-12-27T12:00:00Z');
 const book = discordBook(), art = discordArt(bossIds());
@@ -311,6 +316,7 @@ async function chainRules(patches, last) {
   if ((await ask('gold', 'Firstbot')).error !== 'bad_ask') fail('DB-FIELDS an ask that is not on the list was answered');
   if (last !== MIG) await feedRules(db, { one, as, fail });
   if (!last || last === LINK) await linkRules(db, { one, as, fail });
+  if (!last || last === BETA) await betaRules(db, { one, as, fail, hoursText: (patches && patches.get(HOURS)) || [] });
   return out;
 }
 
@@ -487,6 +493,70 @@ async function linkRules(db, { one, as, fail }) {
   if (!((await take()).members || []).some((m) => m.id === E && m.drop.includes('level_10'))) fail('DB-ROLES a deleted account keeps its role');
 }
 
+async function betaRules(db, { one, as, fail, hoursText }) {
+  const id = (n) => `000000${n}-0000-4000-a000-000000002921`, [P, TWO, GM, MINE, LATE, RAW, BAD] = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].map(id);
+  await db.exec(`alter table auth.users add column if not exists email_confirmed_at timestamptz; alter table auth.users add column if not exists created_at timestamptz;
+    create table if not exists auth.refresh_tokens (id bigserial primary key, user_id varchar, session_id uuid, created_at timestamptz)`);
+  for (const [u, email, made, confirmed] of [[P, 'ann@example.test', '2026-12-01', true], [TWO, 'Ann+two@example.test', '2026-12-02', true], [GM, 'maker+gm@example.test', '2026-12-01', true],
+    [MINE, 'maker+qa@example.test', '2026-12-01', true], [LATE, 'late@example.test', '2027-02-10', true], [RAW, 'raw@example.test', '2026-12-01', false], [BAD, 'bad@example.test', '2026-12-01', true]])
+    await db.query('insert into auth.users (id, email, created_at, email_confirmed_at) values ($1, $2, $3, $4)', [u, email, made, confirmed ? made : null]);
+  await db.query("insert into public.hr_gm_accounts (user_id, note) values ($1, 'probe')", [GM]);
+  await db.query('insert into public.hr_bans (user_id) values ($1)', [BAD]);
+
+  /* ── the hours ── */
+  const row = async (u) => (await db.query('select open_min::int as open, ranked_min::int as ranked, day_min as day from public.hr_online_time where user_id = $1', [u])).rows[0] || null;
+  const count = async () => { await db.exec("update public.hr_online_time set counted_at = now() - interval '5 minutes'"); return one('select public.hr_online_count()'); };
+  await db.exec('delete from public.social_presence; delete from public.hr_online_time');
+  await db.query("insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now() - interval '55 seconds'), ($2, 0, now() - interval '3 minutes')", [P, LATE]);
+  await count(); await one('select public.hr_online_count()');
+  if (js(await row(P)) !== js({ open: 5, ranked: 5, day: 5 }) || await row(LATE)) fail('DB-HOURS five minutes read ' + js(await row(P)) + ', a closed page ' + js(await row(LATE)));
+  await db.query("update public.hr_online_time set open_min = 720, ranked_min = 720, day_min = 720, day = (now() at time zone 'UTC')::date where user_id = $1", [P]); await count();
+  if (js(await row(P)) !== js({ open: 725, ranked: 720, day: 725 })) fail('DB-HOURS past twelve hours the day reads ' + js(await row(P)));
+  await db.query('update public.hr_online_time set day = day - 1 where user_id = $1', [P]); await count();
+  if (js(await row(P)) !== js({ open: 730, ranked: 725, day: 5 })) fail('DB-HOURS the next day reads ' + js(await row(P)));
+  for (const role of ['anon', 'authenticated', 'service_role']) if (!(await as(role, 'select public.hr_online_count()')).raised || !(await as(role, 'select count(*)::int from public.hr_online_time')).raised) fail('DB-HOURS ' + role + ' reaches the hours');
+
+  /* before the file: 20 hours without a break on two devices at once, a night away, half an hour */
+  let past = readFileSync(join(ROOT, 'supabase/migrations', HOURS), 'utf8').replace(/\r\n/g, '\n').split('-- ── the hours from before this file ──\n')[1].split('$mig$;')[0] + '$mig$;';
+  for (const [from, to] of hoursText) past = past.replace(from, () => to);
+  for (const s of ['0000000a-0000-4000-a000-00000000000a', '0000000a-0000-4000-a000-00000000000b'])
+    await db.query("insert into auth.refresh_tokens (user_id, session_id, created_at) select $1, $2::uuid, '2026-12-03 00:00+00'::timestamptz + n * interval '1 hour' from generate_series(0, 20) n union all select $1, $2::uuid, '2026-12-04 12:00+00'", [P, s]);
+  await db.exec('delete from public.hr_online_time'); await db.exec(past);
+  const then = await row(P);
+  if (js(then) !== js({ open: 1260, ranked: 750, day: 30 })) fail('DB-HOURS twenty hours, a night away and one visit read ' + js(then));
+  await db.query('update public.hr_online_time set open_min = 9999 where user_id = $1', [P]); await db.exec(past);
+  if ((await row(P)).open !== 9999) fail('DB-HOURS a second apply wrote over the hours');
+
+  /* ── who is a beta player ── */
+  const beta = async () => { const out = []; for (const [n, u] of Object.entries({ P, TWO, GM, MINE, LATE, RAW, BAD })) if (await one('select public.hr_beta_player($1)', [u])) out.push(n); return out.join(); };
+  if (await beta() !== 'P,TWO,LATE') fail('DB-BETA while the beta is on: ' + await beta());
+  await db.exec("update public.hr_beta_rule set before = '2027-01-28'");
+  if (await beta() !== 'P,TWO') fail('DB-BETA once it is over: ' + await beta());
+  await db.exec('delete from public.hr_online_time');
+  if (await beta() !== 'P,TWO') fail('DB-BETA the hours decide it: ' + await beta());
+  await db.query("insert into public.hr_online_time (user_id, open_min, ranked_min, day, day_min, counted_at) values ($1, 6000, 4500, current_date, 0, now()), ($2, 60, 60, current_date, 0, now())", [TWO, P]);
+  const list = (await db.query('select * from public.hr_beta_list()')).rows.filter((r) => [P, TWO].includes(r.account));
+  if (list.length !== 1 || list[0].account !== TWO || list[0].accounts !== 2 || Number(list[0].hours) !== 101 || list[0].rank !== 3 || js(list).includes('@')) fail('DB-BETA one person with two accounts reads ' + js(list));
+  for (const role of ['anon', 'authenticated', 'service_role']) for (const sql of ['select count(*)::int from public.hr_beta_list()', `select public.hr_beta_player('${P}')`, 'select count(*)::int from public.hr_beta_rule'])
+    if (!(await as(role, sql)).raised) fail(`DB-BETA ${role} may run ${sql}`);
+
+  /* ── what a linked account wears ── */
+  const wears = () => one('select to_jsonb(public.hr_discord_roles_of($1))', [P]);
+  if (js(await wears()) !== js(['beta_tester'])) fail('DB-BETA with no hero the account wears ' + js(await wears()));
+  await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'probe') on conflict (user_id) do nothing", [P]);
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [P]);
+  const made = await as('authenticated', 'select public.hr_create_character(0)');
+  await db.query("select set_config('request.jwt.claim.sub', '', false)");
+  if (made.ok !== true) throw new Error('HARNESS: hr_create_character answered ' + js(made));
+  for (const [min, want] of [[299, []], [300, ['play_1']], [1500, ['play_2']], [4500, ['play_3']], [12000, ['play_4']], [29999, ['play_4']], [30000, ['play_5']]]) {
+    await db.query('update public.hr_online_time set open_min = 99999, ranked_min = $2 where user_id = $1', [P, min]);
+    if (js(await wears()) !== js(['beta_tester', ...want])) fail(`DB-HOURS ${min} minutes earn ${js(await wears())}`);
+  }
+  for (const key of ['play_1', 'play_2', 'play_3', 'play_4', 'play_5', 'beta_tester']) if (!BOT_ROLES.some((r) => r.key === key)) fail('DB-HOURS the bot has no role for ' + key);
+  await db.query('update public.player_state set presence_quiet = true where user_id = $1', [P]);
+  if (js(await wears()) !== js(['beta_tester'])) fail('DB-HOURS a player who hides wears ' + js(await wears()));
+}
+
 const HANDLER = [
   ['DB-SIGNED', 'handler.js', "if (!(await signed(publicKey, signature, timestamp, body)))", 'if (false)'],
   ['DB-SIGNED', 'handler.js', '> MAX_SKEW_S', '> 1e9'],
@@ -553,6 +623,25 @@ const LINKS = [
   ['DB-ROLES', "if cardinality(r.roles) = 0 then delete", 'if false then delete'],
 ];
 
+/* 2920's defects are judged with 2921 on top of it: what the hours are for */
+const HOURLY = [
+  ['DB-HOURS', "where t.counted_at < now() - interval '4 minutes'", 'where true'],
+  ['DB-HOURS', "sp.seen_at > now() - interval '2 minutes'", 'true'],
+  ['DB-HOURS', 'greatest(0, c_day - case', 'greatest(0, 99999 - case'],
+  ['DB-HOURS', "      day_min = case when t.day = excluded.day then t.day_min else 0 end + c_step", '      day_min = t.day_min + c_step'],
+  ['DB-HOURS', "case when x.next - x.at <= interval '66 minutes' then x.next else", 'case when x.next is not null then x.next else'],
+  ['DB-HOURS', 'sum(least(d.mins, 720))', 'sum(d.mins)'],
+];
+const BETAS = [
+  ['DB-BETA', "or v_u->>'email_confirmed_at' is null", ''],
+  ['DB-BETA', '>= v_before, true)', '>= v_before, true) and false'],
+  ['DB-BETA', 'where b.user_id = p_user)', 'where false)'],
+  ['DB-BETA', "g.user_id = p_user or public.hr_beta_person(gu.email) = public.hr_beta_person(v_u->>'email')", 'g.user_id = p_user'],
+  ['DB-BETA', 'coalesce(public.hr_beta_person(u.email), u.id::text)', 'u.id::text'],
+  ['DB-HOURS', 'array[5, 25, 75, 200, 500]::bigint[]);', 'array[5, 25, 75, 200, 499]::bigint[]);'],
+  ['DB-HOURS', 'public.hr_play_rank((select t.ranked_min', 'public.hr_play_rank((select t.open_min'],
+];
+
 const BOT_FILES = readdirSync(BOT);
 const rulesOf = async (dir) => handlerRules(Object.assign({}, ...await Promise.all(['handler.js', 'commands.js', 'picture.js', 'roles.js', 'board.js'].map((f) => import(pathToFileURL(join(dir, f)).href)))));
 
@@ -571,17 +660,17 @@ async function handlerWith(file, from, to) {
 let red = [];
 if (process.argv.includes('--mutate')) {
   for (const [rule, file, from, to] of HANDLER) { const got = await handlerWith(file, from, to); if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}`); }
-  for (const [mig, rows] of [[MIG, CHAIN], [FEED, FEEDS], [LINK, LINKS]]) {
+  for (const [mig, rows] of [[MIG, CHAIN], [FEED, FEEDS], [LINK, LINKS], [HOURS, HOURLY], [BETA, BETAS]]) {
     const text = readFileSync(join(ROOT, 'supabase/migrations', mig), 'utf8').replace(/\r\n/g, '\n'), check = text.indexOf('do $chk$');
     for (const [rule, from, to] of rows) {
       if (text.slice(0, check).split(from).length !== 2) { red.push('the anchor is not in ' + mig + ' once: ' + from); continue; }
       /* the file's own self-check would refuse the mutant: it is cut, so this guard is what is proven */
       let got;
-      try { got = await chainRules(new Map([[mig, [[from, to], [text.slice(check), '']]]]), mig); } catch (e) { got = [`the replay stopped: ${e.message}`]; }
+      try { got = await chainRules(new Map([[mig, [[from, to], [text.slice(check), '']]]]), mig === HOURS ? BETA : mig); } catch (e) { got = [`the replay stopped: ${e.message}`]; }
       if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}${got.length ? ' (it read: ' + got[0].slice(0, 200) + ')' : ''}`);
     }
   }
-  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length + FEEDS.length + LINKS.length} planted defects, every one caught`);
+  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length + FEEDS.length + LINKS.length + HOURLY.length + BETAS.length} planted defects, every one caught`);
 } else {
   red = await rulesOf(BOT);
   if (!process.argv.includes('--static')) red.push(...await chainRules());

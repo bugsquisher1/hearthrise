@@ -188,7 +188,7 @@ export const SETWIN = {
   row_dshow: 'Pokazuj na Discordzie',
   row_dshow_h: 'Bot na Discordzie może pokazywać twoich bohaterów oraz ich najlepsze łupy, zabójstwa i rekordy.',
   row_dlink: 'Konto Discord',
-  row_dlink_h: 'Grając, zdobywasz role na Discordzie Hearthrise.',
+  row_dlink_h: 'Zdobywaj role na Discordzie za godziny gry i postępy. Widzą je wszyscy na serwerze.',
   row_dlink_go: 'Pobierz kod',
   row_dlink_end: 'Odłącz',
   row_dcode: 'Kod połączenia',

@@ -126,7 +126,8 @@ export const PUBLISH = Object.freeze([
   'CNAME',                                                   // the custom domain (a branch deploy reads it; kept for the rollback)
   'sw.js',                                                   // the worker that keeps the ?v= files (src/platform/sw-killswitch.js registers it)
   'src/**/*.js', 'src/**/*.css',                             // every module and stylesheet
-  'assets/brand/hearthrise-crest.png',                       // the loading shell, the sign-in screens, the notice
+  'assets/brand/hearthrise-crest.png',                       // the loading shell, the sign-in screens, the front page
+  'assets/brand/hearthrise-crest-90.png',                    // the same drawn for 90 px: phones and the missing-page screen
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
   'assets/brand/hearthrise-icon.png',                        // the tab icon (64 px; SITE-13)
   'assets/brand/hearthrise-icon-16.png',                     // the same at 16 px, drawn for that size

@@ -53,3 +53,15 @@ if __name__=='__main__':
         SAVE,SPARKS[:]=list(SPARKS),[]; i=small(finish(b,'r2-f2'),64,32); SPARKS[:]=SAVE
         for x,y,w,c in ((26,23,2,'#ffb43a'),(31,15,2,'#ffcf5a'),(35,20,1,'#f07a22'),(34,8,1,'#c8461e')): i.paste((*map(int,rgb(c)),255),(x,y,x+w,y+w))
         i.save(f'out/px-{n}-64.png')
+    # the picked look (2026-12-25) goes to the site: 180 and, for the places that show 90, one drawn down from it with the bold flame
+    from pathlib import Path
+    B=Path(__file__).resolve().parents[4]/'assets/brand'
+    finish('r2-d4','r2-a2').save(B/'hearthrise-crest.png',optimize=True)
+    SAVE,SPARKS[:]=list(SPARKS),[]; f=finish('r2-d4','r2-f2'); SPARKS[:]=SAVE
+    c=Image.new('RGBA',(180,180)); c.paste(f,(0,0)); a=np.asarray(c)
+    pm=np.asarray(c.convert('RGBa').resize((90,90),Image.BOX)).astype(float); A=pm[...,3:]/255; q=np.where(A>.02,pm[...,:3]/np.maximum(A,.02),0)
+    q=np.clip(q+.6*(q-np.stack([nd.gaussian_filter(q[...,i],.9) for i in range(3)],-1)),0,255)
+    q=np.asarray(Image.fromarray(np.uint8(q)).quantize(36,dither=0).convert('RGB')); half=Image.fromarray(np.dstack([q,np.uint8(np.where(A[...,0]>.4,255,0))]))
+    for x,y,w,h in SPARKS: half.paste((*map(int,rgb(h)),255),((x-6)//2,(y-6)//2,(x-6)//2+max(1,w//2),(y-6)//2+max(1,w//2)))
+    half.save(B/'hearthrise-crest-90.png',optimize=True)
+    Image.open('out/px-arch-64.png').save(B/'hearthrise-icon.png',optimize=True); Image.open('out/px-arch-16.png').save(B/'hearthrise-icon-16.png',optimize=True)

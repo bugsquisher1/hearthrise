@@ -11,6 +11,10 @@
 //   --past (with either): only the Levels past each ground's last one are played, and only those rows are written (a new fadeSteps moves nothing inside a band)
 //   --recoin <old ground-rates.js>     only what a kill pays moved: every open ground's gold and net x its new coin level over the old, on the coin's
 //                   share of its hour (ground-pay-rates.json), and its Level XP x its new lean (xpPm) over the old, and under its reference Level both x its new first Levels' steps (entrySteps). Seconds, where the whole grid is hours. tests/ground-advice.mjs plays cells of the result
+//   --refade <old checkout>     once, after --lift and --write --past: the played rows past each last Level held to that checkout's table wherever a kill in this engine pays no less
+//                   than in that one (refaded), so no estimate falls while pay rises. --played <ground-rates.js>: the steps the rows were played on, where they moved since. Repeat with
+//                   ground-rates.mjs --past from the same played table until no steps move
+//   --lift <cells.json>,... --grounds a,b   combat or gear moved: each of those grounds times what its cells played over what the table tells (lifted), the four and the smaller parties apart, where that is over RATE_RULE.goldBand
 //
 // THE GRID: every open ground (and the Levels past its band, since a company may stay), seven shapes (the starter four and pair, and each role alone), two
 // bars (`given`: start-kit.js START_BAR and the role's own moves; `own`: a recorded player's, tools/balance-sim/played.mjs), two openings (`floor`: Depth 1, a
@@ -29,6 +33,7 @@ import { DANGER_GROUNDS, DANGER, PAY } from '../../../src/data/danger.js';
 import { HUNT_INDEX } from '../../../src/data/hunts.js';
 import { storeUsePrice } from '../../../src/data/supply-basics.js';
 import { GROUND_PAY, GROUND_PAY_OWN } from '../../../src/data/ground-pay.js';
+import { RATE_RULE } from '../../lib/ground-rates.mjs';
 import { depthStep, wage, levelStep } from '../../../src/core/wage.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -126,6 +131,64 @@ export function recoined(before, after, share, pay = GROUND_PAY, own = GROUND_PA
   return { pay: move(pay), own: move(own) };
 }
 
+const tens = (v) => Math.round(v / 10) * 10;
+/** What `rows` say at Level L, read straight between its neighbors. */
+export function rowAt(rows, L) {
+  const k = rows.findIndex((r) => r[0] >= L);
+  if (k < 0) return [L, ...rows[rows.length - 1].slice(1)];
+  if (!k || rows[k][0] === L) return [L, ...rows[k].slice(1)];
+  const [a, b] = [rows[k - 1], rows[k]];
+  return a.map((v, i) => (i ? v + ((b[i] - v) * (L - a[0])) / (b[0] - a[0]) : L));
+}
+
+/**
+ * THE LEVELS PAST A GROUND'S LAST ONE after its drop moved: `now`, the rows played on the new steps, never under `was`, the table before, where a kill pays no less than
+ * it did (`paid(ground, level, step)`: { xp, coin }, the new over the old). One hour a cell is a tenth out by itself, and an estimate must not fall while pay rises.
+ * `since`: the same for the played rows, where the drop moved again after they were played. Both tables keep a row at every Level either turns at, and run straight
+ * between. `share`: the coin's part of the ground's gold. Rows at or under the last Level stand.
+ */
+export function refaded(was, now, paid, share, since = () => ({ xp: 1, coin: 1 }), grounds = DANGER_GROUNDS) {
+  const out = { pay: {}, own: {} };
+  for (const g of Object.keys(now.pay)) {
+    const top = grounds[g].topLevel; out.pay[g] = {}; out.own[g] = {};
+    for (const s of Object.keys(now.pay[g])) {
+      const tables = [was.pay[g][s], was.own[g][s], now.pay[g][s], now.own[g][s]], past = [...new Set(tables.flat().map((r) => r[0]))].filter((L) => L > top).sort((a, b) => a - b);
+      if (!past.length || JSON.stringify(tables.slice(0, 2)) === JSON.stringify(tables.slice(2))) { out.pay[g][s] = tables[2]; out.own[g][s] = tables[3]; continue; }
+      const rows = past.map((L) => {
+        const [wp, wo, np, no] = tables.map((r) => rowAt(r, L)), held = wp[7] + DANGER.startMargin, steps = [(grounds[g].floorStep + held) / 2, held].map(Math.round), at = steps.map((step) => paid(g, L, step)), then = steps.map((step) => since(g, L, step));
+        const both = [0, 1].map((bar) => [1, 4].flatMap((k, i) => {
+          const [xp, gold] = [0, 1].map((j) => wp[k + j] + bar * wo[k + j]), [xp1, gold1, net1] = [0, 1, 2].map((j) => np[k + j] + bar * no[k + j]), xp2 = xp1 * then[i].xp, gold2 = gold1 * (1 + (then[i].coin - 1) * share(g, L, at[i].step)), kept = (old, played, same) => Math.ceil((same ? Math.max(old, played) : played) / 10 - 1e-9) * 10;
+          const more = kept(gold, gold2, at[i].coin >= 1);
+          return [kept(xp, xp2, at[i].xp >= 1), more, more - tens(gold1 - net1)];
+        }));
+        return { pay: [L, ...both[0], Math.round(np[7])], own: [L, ...both[1].map((v, k) => v - both[0][k])] };
+      });
+      const straight = (list) => list.filter((r, i) => !i || i === list.length - 1 || JSON.stringify(rowAt([list[i - 1], list[i + 1]], r[0])) !== JSON.stringify(r));
+      out.pay[g][s] = pastRows(tables[2], straight(rows.map((r) => r.pay)), top);
+      out.own[g][s] = pastRows(tables[3], straight(rows.map((r) => r.own)), top);
+    }
+  }
+  return out;
+}
+
+/** Both tables with each ground's Level XP and gold times `by[ground].four` or `.few` ({ xp, gold }): cells played on a new combat or gear, the four apart from the smaller parties, which move further. */
+export function lifted(by, pay = GROUND_PAY, own = GROUND_PAY_OWN) {
+  const move = (table) => Object.fromEntries(Object.entries(table).map(([g, shapes]) => [g, !by[g] ? shapes : Object.fromEntries(Object.entries(shapes).map(([s, rows]) => [s,
+    rows.map((r) => r.map((v, k) => { const up = by[g][sizeOf(s)] ?? { xp: 1, gold: 1 }; return k === 1 || k === 4 ? tens(v * up.xp) : k === 2 || k === 5 ? tens(v * up.gold) : k === 3 || k === 6 ? tens(v + r[k - 1] * (up.gold - 1)) : v; }))]))]));
+  return { pay: move(pay), own: move(own) };
+}
+const sizeOf = (s) => (s === 'four' ? 'four' : 'few');
+/** What `cells` (readings of --measure) paid over what the tables tell, a ground: { ground: { four, few: { xp, gold } } }, the mean of the logs over its cells. */
+export function liftOf(cells, pay = GROUND_PAY, own = GROUND_PAY_OWN) {
+  const by = {};
+  for (const read of cells) for (const [id, c] of Object.entries(read)) {
+    const [g, L, s, bar, tag] = id.split(' '), at = tag === 'hold' ? 4 : 1, p = rowAt(pay[g][s], Number(L)), o = bar === 'own' ? rowAt(own[g][s], Number(L)) : p.map(() => 0);
+    const told = [p[at] + o[at], p[at + 1] + o[at + 1]];
+    if (Math.min(...told, c.xpPm, c.grPm) > 30) ((by[g] ??= {})[sizeOf(s)] ??= []).push([Math.log(c.xpPm / told[0]), Math.log(c.grPm / told[1])]);
+  }
+  return Object.fromEntries(Object.entries(by).map(([g, sizes]) => [g, Object.fromEntries(Object.entries(sizes).map(([z, v]) => { const [xp, gold] = [0, 1].map((k) => Math.exp(v.reduce((a, x) => a + x[k], 0) / v.length)); return [z, { xp, gold }]; }))]));
+}
+
 /** `rows` with every Level past `top` replaced by `more`, and one at `top` itself, where the line turns. */
 export const pastRows = (rows, more, top) => [...withRow(rows, top).filter((r) => r[0] <= top), ...more];
 
@@ -170,6 +233,24 @@ if (isMain(import.meta.url)) {
     const { pay, own } = recoined(before, after, share);
     console.log('wrote ' + save(pay, own) + ': gold and net moved by the coin level, Level XP by the lean, the first Levels by their steps');
   }
+  else if (opt('--refade')) {
+    const imp = (...f) => import(pathToFileURL(join(...f)).href), old = resolve(opt('--refade')), was = await imp(old, 'src', 'core', 'hunt', 'danger.js'), now = await imp(ROOT, 'src', 'core', 'hunt', 'danger.js'), told = await imp(old, 'src', 'data', 'ground-pay.js');
+    const read = JSON.parse(readFileSync(join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json'), 'utf8')).grounds;
+    const paid = (id, L, step) => ({ step, xp: now.levelShareXp(L, step, { id }) / was.levelShareXp(L, step, { id }), coin: now.coinDepthRatio({ id }, step, L) / was.coinDepthRatio({ id }, step, L) });
+    /* a drop of n steps where the rows were played on p is the pay n - p steps a Level deeper, on today's steps */
+    const on = opt('--played') ? (await imp(resolve(opt('--played')))).GROUND_RATES : {};
+    const since = (id, L, step) => { const row = DANGER_GROUNDS[id], more = on[id] && Number.isInteger(on[id].fadeSteps) ? (row.fadeSteps - on[id].fadeSteps) * (L - row.topLevel) : 0;
+      return { xp: now.levelShareXp(L, step, { id }) / now.levelShareXp(L, step + more, { id }), coin: now.coinDepthRatio({ id }, step, L) / now.coinDepthRatio({ id }, step + more, L) }; };
+    const share = (id, L, step) => { const coin = read[id].coinH * (was.coinDepthRatio({ id }, step, L) / was.coinDepthRatio({ id }, step, DANGER_GROUNDS[id].refLevel)); return coin / (coin + read[id].lootH); };
+    const { pay, own } = refaded({ pay: told.GROUND_PAY, own: told.GROUND_PAY_OWN }, { pay: GROUND_PAY, own: GROUND_PAY_OWN }, paid, share, since);
+    console.log('wrote ' + save(pay, own) + ': the Levels past each last one moved by what a kill pays');
+  }
+  else if (opt('--lift')) {
+    const by = liftOf(opt('--lift').split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')))), off = (u) => (Math.max(Math.abs(u.xp - 1), Math.abs(u.gold - 1)) > RATE_RULE.goldBand ? u : { xp: 1, gold: 1 });
+    /* a reading inside the rule's own band is done: it stands */
+    const mine = Object.fromEntries(Object.entries(by).filter(([g]) => only.includes(g)).map(([g, x]) => [g, Object.fromEntries(Object.entries(x).map(([z, u]) => [z, off(u)]))]).filter(([, x]) => Object.values(x).some((u) => u.gold !== 1))), { pay, own } = lifted(mine);
+    console.log('wrote ' + save(pay, own) + ': ' + Object.entries(mine).map(([g, x]) => `${g} ` + Object.entries(x).map(([z, u]) => `${z} Level XP x${u.xp.toFixed(3)}, gold x${u.gold.toFixed(3)}`).join(', ')).join('; '));
+  }
   else if (opt('--write')) write(opt('--write').split(','), only, shapes, argv.includes('--past'));
-  else { console.error('ground-pay: --measure <out.json> --write <in.json>,... or --recoin <old ground-rates.js>'); process.exit(2); }
+  else { console.error('ground-pay: --measure <out.json> --write <in.json>,... or --recoin <old ground-rates.js> or --refade <old checkout> or --lift <cells.json>,...'); process.exit(2); }
 }

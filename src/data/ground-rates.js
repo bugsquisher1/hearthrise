@@ -6,16 +6,16 @@
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 export const GROUND_RATES = Object.freeze({
-  muster_barrows: Object.freeze({ refKillsHead: 120, coinPm: 6070, xpPm: 1150, fadeSteps: 16 }),
+  muster_barrows: Object.freeze({ refKillsHead: 120, coinPm: 6070, xpPm: 1150, fadeSteps: 29 }),
   hasks_ford: Object.freeze({ refKillsHead: 150, coinPm: 10530, xpPm: 1150, fadeSteps: 3 }),
   catacomb_bone_wing: Object.freeze({ refKillsHead: 180, coinPm: 4080 }),
-  meadowbrook_thicket: Object.freeze({ refKillsHead: 125, coinPm: 31340, entrySteps: 14, fadeSteps: 9 }),
+  meadowbrook_thicket: Object.freeze({ refKillsHead: 125, coinPm: 31340, entrySteps: 14, fadeSteps: 16 }),
   wickstead: Object.freeze({ refKillsHead: 155, coinPm: 11930, fadeSteps: 16 }),
   millrace_sewer: Object.freeze({ refKillsHead: 120, coinPm: 7040, fadeSteps: 6 }),
   mill_cellar: Object.freeze({ refKillsHead: 120, coinPm: 131900 }),
   mosslight_glade: Object.freeze({ refKillsHead: 151, coinPm: 7480, xpPm: 1150, fadeSteps: 22 }),
   quickthorn_maze: Object.freeze({ refKillsHead: 120, coinPm: 15820, xpPm: 1150, fadeSteps: 9 }),
-  bellstone_cut: Object.freeze({ refKillsHead: 126, coinPm: 14700, xpPm: 850, fadeSteps: 8 }),
+  bellstone_cut: Object.freeze({ refKillsHead: 126, coinPm: 14700, xpPm: 850, fadeSteps: 18 }),
   hobbs_fell: Object.freeze({ refKillsHead: 120, coinPm: 21290, xpPm: 850, fadeSteps: 12 }),
   coppercap_warrens: Object.freeze({ refKillsHead: 125, coinPm: 5160, xpPm: 850, fadeSteps: 3 }),
   greenfire_smelter: Object.freeze({ refKillsHead: 129, coinPm: 7380, xpPm: 1150, fadeSteps: 3 }),

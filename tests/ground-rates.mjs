@@ -16,6 +16,7 @@
 //   GR-8  past its last Level a ground pays less by the fewest whole steps that leave the next open ground worth the rule's step up, spread over the Levels
 //         before that ground opens; every open ground is measured against the ones that follow it now, and none keeps its pay for ever
 //   GR-9  no ground drops faster past its last Level than it did before the rule
+//   GR-10 a gentler drop never lowers an estimate past a ground's last Level where a kill pays no less (ground-pay.mjs refaded), and one lower play still shows where it pays less
 //   GR-5  (--play) each ground is played for an hour by each party and pays within 20% of the rule's gold: a change to combat, gear or monsters that
 //         moved a ground's pay is refused here, and one command sets it right
 //   node tests/ground-rates.mjs             GR-1 to GR-4
@@ -37,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { DANGER_GROUNDS, PAY } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
 import { pastOf, problems, readings } from '../tools/ground-rates.mjs';
+import { refaded } from '../tools/balance-program/redesign/ground-pay.mjs';
 import { RATE_RULE, againstRule, barePast, bareEntry, leansOf, nextPast, solveEntrySteps, solveFadeSteps, FADE_MOST, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -118,9 +120,15 @@ function pastHolds(solve = solveFadeSteps, follows = nextPast) {
   return out;
 }
 
+/* GR-10: one ground of the test's own, told 400 before and played low, at 300, by one unlucky hour */
+function estimates(settle = refaded) {
+  const rows = (v) => ({ pay: { a: { four: [[10, 900, 900, 800, 900, 900, 800, 50], [21, v, v, v - 100, v, v, v - 100, 50], [40, v, v, v - 100, v, v, v - 100, 50]] } }, own: { a: { four: [[10, 0, 0, 0, 0, 0, 0], [40, 0, 0, 0, 0, 0, 0]] } } });
+  const at = (x) => settle(rows(400), rows(300), () => ({ xp: x, coin: x }), () => 1, undefined, { a: { topLevel: 20, floorStep: 0 } }).pay.a.four.find((r) => r[0] === 21).slice(1, 4).join(' ');
+  return [...(at(1.2) === '400 400 300' ? [] : ['GR-10 a kill pays more and the estimate went to ' + at(1.2) + ' from 400']), ...(at(0.7) === '300 300 200' ? [] : ['GR-10 a kill pays less and the estimate stayed at ' + at(0.7)])];
+}
 const slower = (rates = GROUND_RATES) => Object.entries(FADE_MOST).filter(([g, most]) => rates[g]?.fadeSteps > most).map(([g, most]) => `GR-9 ${g} takes ${rates[g].fadeSteps} steps a Level past its last, over the ${most} it took before the rule`);
 
-const judge = ({ src = SRC, solve, leans, leanSolve, entrySolve, pastSolve, follows, ...w } = {}) => [...pastHolds(pastSolve, follows), ...slower(w.rates), ...entryHolds(entrySolve), ...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve), ...leanHolds(leans, leanSolve)];
+const judge = ({ src = SRC, solve, leans, leanSolve, entrySolve, pastSolve, follows, settle, ...w } = {}) => [...pastHolds(pastSolve, follows), ...slower(w.rates), ...estimates(settle), ...entryHolds(entrySolve), ...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve), ...leanHolds(leans, leanSolve)];
 
 const argv = process.argv.slice(2);
 if (argv.includes('--play')) {
@@ -150,6 +158,8 @@ if (argv.includes('--mutate')) {
     ['an open ground with no last Level', { grounds: { ...DANGER_GROUNDS, [one]: without(DANGER_GROUNDS[one], 'topLevel') } }, 'GR-2'],
     ['a ground never measured at its entry Level', { kept: { ...kept, muster_barrows: without(kept.muster_barrows, 'entry') } }, 'GR-2'],
     ['a shipped drop faster than before the rule', rates({ fadeSteps: FADE_MOST[one] + 1 }), 'GR-9'],
+    ['one low play told as it came', { settle: (was, now) => now }, 'GR-10'],
+    ['the old estimate kept where a kill pays less', { settle: (was, now, paid, ...z) => refaded(was, now, () => ({ xp: 1, coin: 1 }), ...z) }, 'GR-10'],
     ['a kill rate typed on a row', { src: SRC.replace(row, row + 'refKillsHead: 130, ') }, 'GR-1'],
     ['the old rows rate typed on a row', { src: SRC.replace(row, row + 'rowsKillsHead: 130, ') }, 'GR-1'],
     ['a solved coin level nudged by hand', rates({ coinPm: GROUND_RATES[one].coinPm + 10 }), 'GR-2'],

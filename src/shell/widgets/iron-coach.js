@@ -14,8 +14,6 @@ const BAR = '[data-hs-widget="action-bar"] ';
 export const barSays = Object.freeze({
   /** Where slot `s` (null: a free one) stands. */
   spot: (s) => (!s ? t('ironhud.coach_spot_empty') : s.type === 'ability' && ABILITIES[s.id] ? ABILITIES[s.id].n : t('ironhud.supplies')),
-  /** The food's own rule. */
-  rule: (pct) => t('ironhud.coach_cellar_rule', { pct }),
   /** Lower the percent `item` (and `other`) is used at. */
   foodWhen: (v) => t(v.other ? 'ironhud.coach_food_when_both' : 'ironhud.coach_food_when', v),
   /** Own food before the shop's: the shop's percent is `higher`, or stands `first`. */
@@ -24,5 +22,5 @@ export const barSays = Object.freeze({
   tab: () => t('ironhud.abilities'),
   juice: (item) => t('ironhud.coach_juice', { item }),
   /** What the ring stands on for `card`: the slot's socket in Supplies (it opens every rule of it), or for a free slot its group's Add Ability cell. */
-  ring: (card) => [BAR + '.hi-sup[data-slots~="' + card.barSlot + '"]', BAR + '.hi-gp.is-' + (card.id === 'add_skill' ? 'r' : 'l') + ' .hb-slot.is-plus'],
+  ring: (card) => [BAR + '.hi-sup[data-slots~="' + card.barSlot + '"]', BAR + '.hi-gp.is-' + (card.id === 'add_skill' || (ABILITIES[card.spell] && ABILITIES[card.spell].lane !== 'offense') ? 'r' : 'l') + ' .hb-slot.is-plus'],
 });

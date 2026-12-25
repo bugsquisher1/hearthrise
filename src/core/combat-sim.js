@@ -445,7 +445,7 @@ export function simulateHuntInstance(inst, ctx) {
           const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
-            { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
+            { entering: standing.length, density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
           if (plan) openDanger(world, plan.risk, tier.step);
           fresh = true;
           /* A restarted instance's fresh world counts on from its stored swing (the seed index never repeats). */
@@ -495,7 +495,7 @@ export function simulateHuntInstance(inst, ctx) {
         if (m.left || m.unitId === null) continue;
         byUnit.set(m.unitId, m);
         /* A TRAINING GROUND SHUTS THE BAR (src/core/hunt/training.js): the plain basic alone, no stop rule: the yard spends no supply. */
-        heroes[m.unitId] = { hs: m.hs, slots: train ? TRAINING_SLOTS : m.hero.slots, stopRules: train ? [] : m.hero.stopRules, actionSet: m.hero.actionSet,
+        heroes[m.unitId] = { hs: m.hs, slots: train ? TRAINING_SLOTS : m.hero.slots, lead: m.hero.lead === true, stopRules: train ? [] : m.hero.stopRules, actionSet: m.hero.actionSet,
           range: m.hero.range, rollsVs: m.rollsVs, shotRolls: m.shotRolls, ammo: m.hero.ammo, arm: m.hero.arm || null, items: ctx.items || null, skills: m.state.skills };
       }
       /* MONSTER DENSITY for the packs that spawn from here: the party leader's pick (Tyler 2026-10-20),

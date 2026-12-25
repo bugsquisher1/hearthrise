@@ -300,7 +300,8 @@ export function createHuntScene(o) {
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
       /* (an attack with a Counter, src/data/foe-attacks.js, is named over its monster as it starts) */
       case 'spell': marks.open(ev, start, read.huntId); if (isAttack(ev.spell)) addFloat(ev.u, 'counter', abilityName(ev.spell), 'ability', start); break;
-      case 'spell_end': marks.close(ev.u); break;
+      /* A WIND-UP A HERO ENDED is said over the monster, as a Counter's is: the interrupt a player set has done its work */
+      case 'spell_end': marks.close(ev.u); if (ev.why === 'interrupted') addFloat(ev.u, 'counter', t('battle.interrupted'), 'xp', start, true); break;
       case 'counter': addFloat(ev.t, 'counter', t(ev.ok === true ? 'battle.countered' : 'battle.no_effect'), ev.ok === true ? 'xp' : 'ability', start, ev.ok === true); break;
       default: break;
     }

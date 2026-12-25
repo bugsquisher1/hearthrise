@@ -264,7 +264,6 @@ export const IRONHUD = {
   rejoin_anyway: 'Voltar Mesmo Assim',
   rejoin_gap: { one: '{name} está {count} Nível abaixo do mínimo recomendado.', other: '{name} está {count} Níveis abaixo do mínimo recomendado.' },
   coach_spot_empty: 'um espaço vazio',
-  coach_cellar_rule: 'Abra Suprimentos para mudar quando o herói come. Ajuste atual: vida abaixo de {pct}%.',
   coach_food_when: 'Abra Suprimentos e ajuste {item} para {pct}% da vida.',
   coach_food_when_both: 'Abra Suprimentos e ajuste {item} e {other} para {pct}% da vida.',
   coach_food_order: 'Abra Suprimentos e mova {item} para baixo de {own}.',

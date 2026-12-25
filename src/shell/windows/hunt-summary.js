@@ -39,6 +39,8 @@ import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/
 import { nameOf, bagOf, bagExpandOf, blessingsOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
+import { lastRoomOf } from '../last-room.js';
+import { MONSTERS } from '../../data/monsters.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, partyTimes, mateCardsOf } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
@@ -271,7 +273,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
     const wall = ironOn(ctx) ? '' : wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
-    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(toldEnd(ctx, cs, cur), nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, floorOf(cs, cur)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const why = cur.live ? '' : cur === list[0] && ironOn(ctx) && lastRoomOf(ctx, cs, cur) ? t('early.lr_left') : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(toldEnd(ctx, cs, cur), nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, floorOf(cs, cur)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -325,7 +327,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     patchWhy(root, cur, parts);
     patchWatch(ctx, root, cur, parts);
     /* a climb or a descent starts only at its own door, the Tower window: Hunt again has nothing to send for one */
-    const again = runRulesOf(cur.hunt) ? null : huntAgainOf(cur);
+    /* ...and a trip that ended before the party's room leads back to it (../last-room.js) */
+    const room = cur === list[0] && !huntOpen && ironOn(ctx) ? lastRoomOf(ctx, cs, cur) : null;
+    const again = runRulesOf(cur.hunt) ? null : againOf(cur, room);
     const route = again ? againRoute(partyMembershipOf(cs), again.hunt) : null;
     const go = root.querySelector('[data-hs-act="again"]');
     /* a training card's press opens the Training window on its Start (its own door, hr_training_start) */
@@ -344,7 +348,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     text(root.querySelector('[data-hs-act="again-alone"]'), t(aloneUp ? 'controls.enter_anyway' : 'summary.again_alone'));
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) && !aloneUp ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));
+    text(go, room && room.ready && !askUp(sc) ? t('early.lr_fight', { boss: MONSTERS[room.boss].name }) : trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) && !aloneUp ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));
     prop(root.querySelector('[data-hs-act="ask-wait"]'), 'hidden', trainAgain || !(armed && armed.without));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
@@ -358,10 +362,11 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
     const town = ironTown(ctx, cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' });
     if (blessAsked(sc) && !/^(leave$|regear:)/.test(sc.asked.key) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);   // the question stands at the price it asked
+    if (room && room.ready) town.primary = 'again';
     patchTown(root, ctx, sc, town);
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off. Its shelf holds the big finds too,
        first (playtest 2026-12-24: a hunt that found 3 Signatures and 8 Rares read "Found This Hunt 11", then 8 once it ended) */
-    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares: all.filter((x) => isBigFind(x.p)).concat(rares), mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
+    patchIronReport(root, ctx, { cur, climb, room, name: nameOf(cs) || '', rares: all.filter((x) => isBigFind(x.p)).concat(rares), mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (root.classList.contains('is-full') || (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job))) cls(go, 'is-primary', false);
@@ -552,7 +557,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     const list = summariesOf(cs);
     const cur = list.find((s) => s.id === sc.pick) || list[0];
     if (cur && cur.train) { ctx.show('training'); return true; }
-    const args = huntAgainOf(cur);
+    const args = againOf(cur, cur === list[0] && ironOn(ctx) ? lastRoomOf(ctx, cs, cur) : null);
     const route = args ? againRoute(partyMembershipOf(cs), args.hunt) : null;
     const how = route ? route.how : null;
     const own = route && (how === 'party' || route.led) ? ownPartyOf(ctx, cs) : null;
@@ -564,6 +569,9 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   }
   return false;
 };
+
+/* Hunt again's own settings, for the party's room too: the ground that sent the lone hero home lets the party in */
+const againOf = (cur, room) => huntAgainOf(room && room.ready ? { ...cur, reason: null } : cur);
 
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */

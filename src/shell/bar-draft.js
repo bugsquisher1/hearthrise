@@ -18,6 +18,7 @@ import { BASIC_INDEX, CHARGE_SHEAF } from '../data/supply-basics.js';
 import { isRune } from '../data/supplies.js';
 import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
+import { WEAPON_LESSONS } from '../data/cellar-lessons.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
 import { huntOf, settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
@@ -143,6 +144,12 @@ export function startConditions(a) {
 export function conditionsAfterPick(conds, was, next) {
   const untouched = JSON.stringify(conds || []) === JSON.stringify(startConditions(was));
   return !conds || !conds.length || untouched ? startConditions(next) : conds;
+}
+
+/** The rule a pick takes while the heroes wait at the Gnawler's door (cellar-lessons.js `interrupt`): the weapon's interrupt waits for a wind-up and
+    nothing else. Null anywhere else, or for any other action. `door`: the live view's lessonDoor. */
+export function doorRule(door, a) {
+  return door === 'interrupt' && !!a && a.type === 'ability' && Object.values(WEAPON_LESSONS).some((r) => r.stop === a.id) ? [{ metric: 'target_winding_up', op: 'eq', value: true }] : null;
 }
 
 /** A fresh condition on the registry's first test. */

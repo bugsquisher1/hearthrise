@@ -504,6 +504,8 @@
 :root[data-ui="iron"] .hs-boss-add, :root[data-ui="iron"] .hs-boss-flare { margin-top: 3px; font: 500 var(--t-micro)/1.3 var(--f-ui); line-height: 16px; color: var(--k-ink); }
 :root[data-ui="iron"] .hs-boss-add-name { font-weight: 500; }
 :root[data-ui="iron"] .hs-boss-flare-track { background: var(--k-void); }
+:root[data-ui="iron"] .hs-boss-flare.is-casting { font-weight: 700; }
+:root[data-ui="iron"] .hs-boss-flare.is-casting > .hs-boss-flare-track { height: 8px; }
 /* he fell: his face goes gray, Defeated stands where the Level was, the win and the drop where the bar was */
 :root[data-ui="iron"] .hs-boss.is-fell .hi-target-face > img { filter: grayscale(1) brightness(.7); }
 :root[data-ui="iron"] .hs-boss.is-fell .hi-target-lv { font-weight: 700; color: var(--k-ember-3); }
@@ -756,7 +758,7 @@
 :root[data-ui="iron"][data-hud-slim] #panel-world .world-zoom { right: calc(14px + 332px + 8 * var(--m-ap)); bottom: 256px; }
 :root[data-ui="iron"][data-hud-slim] .hi-town { right: calc(50% - 50cqi + 5px); bottom: calc(100% + 164px); }
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch-menu { max-height: calc(100vh - 330px); }
-:root[data-ui="iron"]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip, at 1366x768 too (played 2026-12-24: the tip lay over Shop) */
+:root[data-ui="iron"]:has(.hi-dock-g .is-menu) :not(.is-coach-beside) > .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip, at 1366x768 too (played 2026-12-24: the tip lay over Shop) */
 :root[data-ui="iron"][data-hud-slim] .hi-feed { width: 290px; }
 :root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > .hi-feed-i:nth-last-child(n+4) { display: none; }
 :root[data-ui="iron"][data-hud-slim="low"] .hi-feed-l.is-combat { height: 102px; }
@@ -797,6 +799,21 @@
 /* a hunt's tip is as wide as the column it stands in (../shell/iron-tip.js); only its title leaves room for the fold */
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { margin-right: -22px; }
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) { width: var(--coach-cw, 260px); }
+/* THE FIRST FIGHT (the Mill Cellar, shell.js data-first-fight; Tyler 2026-12-25): the fight, the bar and the way out. Rates, Depth, Risk and what comes later wait for the first party hunt. */
+:root[data-ui="iron"][data-first-fight] :is(.hs-widget.is-analyzer, .hp-recruit, .hs-widget.is-online, .ht-fact.is-depth, .ht-fact.is-risk, .ht-fact.is-clock, .ht-fact.is-fell, .ht-tools [data-hs-act="summary"]) { display: none; }
+/* A DOOR'S CARD (hunt-tutorial.js `door`): two lines beside the press it names, with a point at it. No fold, no foot: it goes by itself. */
+:root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer.is-door { max-height: none; padding-right: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-pointer.is-door > .hs-coach-min { display: none; }
+:root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer.is-door > .hs-coach-text { margin-right: 0; overflow: visible; }
+:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer)::before { content: ''; display: block; position: absolute; width: 10px; height: 10px; border: 0; background: var(--k-ember-3); transform: rotate(45deg); }
+:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="bottom"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: auto; bottom: -9px; }
+:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="left"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: -9px; bottom: auto; }
+:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="right"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: auto; right: -9px; bottom: auto; }
+:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="top"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: -9px; bottom: auto; }
+/* ...and any other card whose control is on the World or its frame stands beside it the same way (hud-room.js tipBeside) */
+:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer) { box-sizing: border-box; max-height: none; width: var(--coach-cw, 250px); }
+:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { overflow: visible; }
+:root[data-ui="iron"] .hs-widget.is-launchers.is-coach-beside > .hs-launchers > .hs-pointer:not(.is-min, .is-offer) { left: var(--coach-x); right: auto; top: var(--coach-y); }
 
 /* ── Settings, Show FPS and Ping (src/shell/play-stats.js) ── */
 :root[data-ui="iron"] .si-stats { position: fixed; z-index: 5; left: 288px; top: 66px; display: flex; gap: 10px; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }

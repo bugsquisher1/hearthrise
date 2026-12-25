@@ -264,7 +264,6 @@ export const IRONHUD = {
   rejoin_anyway: 'Wróć mimo to',
   rejoin_gap: '{name}: {count} [Poziom|Poziomy|Poziomów] poniżej zalecanego minimum.',
   coach_spot_empty: 'puste miejsce',
-  coach_cellar_rule: 'Otwórz Zapasy, aby zmienić, kiedy bohater je. Teraz: gdy zdrowie jest poniżej {pct}%.',
   coach_food_when: 'Otwórz Zapasy i ustaw {pct}% zdrowia dla: {item}.',
   coach_food_when_both: 'Otwórz Zapasy i ustaw {pct}% zdrowia dla: {item} i {other}.',
   coach_food_order: 'Otwórz Zapasy i przesuń {item} pod {own}.',

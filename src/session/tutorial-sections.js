@@ -94,8 +94,8 @@ function shellFacts(sh) {
     outfit: isObj(o.outfit) && Number.isInteger(o.outfit.pieces) && Number.isSafeInteger(o.outfit.total) ? { pieces: o.outfit.pieces, total: o.outfit.total } : null,
     back: typeof o.back === 'string' ? o.back : null,
     /* the lesson the player stepped Back to (launcher-coach.js PIN, display scratch), or null */
-    pin: typeof o.pin === 'string' && ID.test(o.pin) ? o.pin : null,
     /* the ground the Hunts window recommends this hero or its party (src/shell/hunt-list.js advisedHunt), or null */
+    roomWaits: o.roomWaits === true,
     advised: typeof o.advised === 'string' && ID.test(o.advised) ? o.advised : null,
     /* which windows the Path shows the account now (path-sections.js pathShows), or null: a card whose window is hidden is passed by */
     shown: typeof o.shown === 'function' ? o.shown : null,
@@ -235,6 +235,8 @@ export function tutorialFactsOf(cs, sh) {
     /* THE BAR: what the server SHOWS (the start kit's until one is stored; v0.2.42 put the role's spells first) and
        what the player STORED. Any Save restates the whole bar, so a stored fact is about what a slot now says. */
     slots: st ? st.slots.map(shownSlot) : null,
+    /* the lesson the heroes stand at a Mill Cellar door for, in the live view's own world, or null */
+    door: open && cs.live && typeof cs.live.lessonDoor === 'function' ? cs.live.lessonDoor() : null,
     stored: st ? st.storedBar.map(storedSlot) : null,
     discipline: st ? st.discipline : null, role: st ? st.role : null, stance: st ? st.stance : null,
     /* the Target and Distance the server holds (the first Sewer hunt's lessons name them, lane/teach-first-hunt) */
@@ -300,7 +302,7 @@ export function pointerCardOf(cs, sh) {
   if (card) return cardFor(card, f);
   /* GOT IT ON WHAT NEXT HOLDS FOR THE VISIT (QA pass 16 B: pressed three times, it came back open): its id names every goal, so it moves with a
      Level or a skill; the hide is the line's own (goalHideOf), whatever goal it names */
-  if (f.hid && f.hid.has(GOAL_HIDE)) return null;
+  if ((f.hid && f.hid.has(GOAL_HIDE)) || f.huntId === 'mill_cellar') return null;
   const sk = skillsOf(cs), training = trainingOf(cs);
   return nextGoal({ ...f, defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), refill: huntBlockOf(cs), works: hallWorksOf(cs), busy: !!(training && training.run) || !!f.job });
 }

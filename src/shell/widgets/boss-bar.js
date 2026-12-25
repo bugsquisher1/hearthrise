@@ -61,7 +61,7 @@ function shownUnits(cs, h) {
   const tl = cs.timeline;
   return Array.from(new Set([...(tl?.units?.() || []), ...Array.from(h.units.keys()).filter((u) => !clearedAway(cs, h, u))]), (u) => {
     const x = h.units.get(u), kind = x?.kind || tl?.kindOf?.(u);
-    return { kind, x, row: MONSTERS[kind], ...hpOf(cs, u, x) };
+    return { u, kind, x, row: MONSTERS[kind], ...hpOf(cs, u, x) };
   });
 }
 
@@ -166,6 +166,14 @@ function flareOf(cs, monster, ph, raging) {
   return { name: sp.n, s: Math.ceil(left / 1000), casting: false, fill: Math.round(((cd - left) * 1000) / cd) };
 }
 
+/* A BOSS'S WIND-UP AS IT PLAYS (the first day rework, 2026-12-25: a new player set the interrupt and nothing on screen said the bite was coming, or
+   that it was stopped): the attack's name over a bar that fills to its landing, then Interrupted. { name, casting, broken, fill } or null. */
+function windupOf(cs, h, monster) {
+  const u = shownUnits(cs, h).find((e) => e.kind === monster && e.pm > 0), c = u ? cs.timeline?.castOf?.(u.u, cs.now()) : null;
+  const sp = c ? spellRow(c.spell) : null;
+  return sp ? { name: c.broken ? t('battle.interrupted') : sp.n, s: 0, casting: true, broken: c.broken, fill: c.broken ? 1000 : c.pm, said: true } : null;
+}
+
 renderBossBar.patch = function patchBossBar(el, ctx) {
   const cs = ctx.character;
   const h = huntOf(cs);
@@ -214,12 +222,13 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
     cls(addBox, 'is-raging', addRaging);
   }
   /* the hasted spell's countdown */
-  const flare = flareOf(cs, boss.monster, ph, raging);
+  const flare = flareOf(cs, boss.monster, ph, raging) || windupOf(cs, h, boss.monster);
   const flareBox = el.querySelector('.hs-boss-flare');
   prop(flareBox, 'hidden', !flare);
   if (flare) {
-    text(flareBox.querySelector('.hs-boss-flare-words'), (flare.casting ? BOSS_HALL_WORDS.bar.casting : BOSS_HALL_WORDS.bar.soon).replace('{spell}', flare.name).replace('{s}', String(flare.s)));
+    text(flareBox.querySelector('.hs-boss-flare-words'), flare.said ? flare.name : (flare.casting ? BOSS_HALL_WORDS.bar.casting : BOSS_HALL_WORDS.bar.soon).replace('{spell}', flare.name).replace('{s}', String(flare.s)));
     cls(flareBox, 'is-casting', flare.casting);
+    cls(flareBox, 'is-broken', flare.broken === true);
     style(flareBox.querySelector('.hs-boss-flare-fill'), 'width', (flare.fill / 10) + '%');
   }
 };

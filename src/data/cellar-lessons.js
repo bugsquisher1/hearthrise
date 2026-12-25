@@ -10,7 +10,7 @@
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
-export const LESSON_WAIT_MS = 75000;
+export const LESSON_WAIT_MS = 45000;
 const row = (start, crowd, stop) => Object.freeze({ start, crowd, stop });
 export const WEAPON_LESSONS = Object.freeze({
   shield: row('flame_strike', 'stand_fast', 'power_strike'),

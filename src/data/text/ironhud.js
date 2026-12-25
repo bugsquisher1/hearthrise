@@ -276,7 +276,6 @@ export const IRONHUD_TEXT = Object.freeze({
   rejoin_anyway: 'Rejoin Anyway',
   rejoin_gap: { one: '{name} is {count} Level below the recommended minimum.', other: '{name} is {count} Levels below the recommended minimum.' },
   coach_spot_empty: 'an empty slot',
-  coach_cellar_rule: 'Open Supplies to change when the hero eats. Current setting: health is below {pct}%.',
   coach_food_when: 'Open Supplies and set {item} to {pct}% health.',
   coach_food_when_both: 'Open Supplies and set {item} and {other} to {pct}% health.',
   coach_food_order: 'Open Supplies and move {item} below {own}.',

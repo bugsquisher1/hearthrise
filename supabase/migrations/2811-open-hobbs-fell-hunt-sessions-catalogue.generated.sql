@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: d5285a398efd81013dd0c64b4eec9d24617b531fe97d8c26affde7565a28a96f
+--   digest: f851a75b2f55d23887f47f9bb79f9229fa59e7f619f4bd25dff707e0c35f01b9
 --   68 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1569 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 39 hunt grounds
@@ -1065,7 +1065,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('giant_spider', 98, 429, '{"silk_thread":1,"spider_eye":1,"shadow_thread":1,"wraithglass_drops":1}'::jsonb),
   ('gibbet_crow', 100, 2829, '{"bone_chips":1,"grave_dust":1,"gibbet_feather":1,"wolfram_helm":1,"wolfram_platebody":1,"wolfram_platelegs":1,"wolfram_boots":1,"wolfram_gauntlets":1,"wolfram_belt":1,"eelskin_helmet":1,"eelskin_body":1,"eelskin_pants":1,"eelskin_boots":1,"eelskin_gloves":1,"eelskin_belt":1,"cerecloth_helmet":1,"cerecloth_body":1,"cerecloth_pants":1,"cerecloth_boots":1,"cerecloth_gloves":1,"cerecloth_belt":1,"wolfram_sword":1,"wolfram_warhammer":1,"rowan_bow":1,"rowan_staff":1,"rowan_wand":1,"wolfram_hatchets":1,"rowan_crossbow":1,"wolfram_javelin":1,"wolfram_scythe":1,"rowan_grimoire":1,"rowan_codex":1,"wolfram_shield":1,"cache_gallowgate":1}'::jsonb),
   ('glade_poacher', 13, 158, '{"wolf_pelt":1,"bones":1,"snare_wire":1,"iron_platelegs":1,"studded_pants":1,"adept_pants":1,"longbow":1,"iron_hatchets":1,"houndskin_cloak":1,"cache_mosslight_glade":1}'::jsonb),
-  ('gnawler', 20, 210, '{"bones":1}'::jsonb),
+  ('gnawler', 20, 210, '{"bones":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1}'::jsonb),
   ('gnoll', 17, 83, '{"wolf_pelt":1,"iron_ore":1,"willow_longbow":1}'::jsonb),
   ('gnoll_packlord', 40, 185, '{"bones":1,"wolf_pelt":1,"iron_ore":1,"packlord_band":1}'::jsonb),
   ('goblin', 8, 36, '{"bones":1,"bronze_sword":1}'::jsonb),
@@ -1334,7 +1334,7 @@ insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn
   ('krells_hold_hall', 'krells_hold_hall', 1, 4, 600000, 4, '{8,8,8,8}'::int[], null),
   ('lime_kilns', 'lime_kilns', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
   ('meadowbrook_thicket', 'meadowbrook_thicket', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
-  ('mill_cellar', 'mill_cellar', 5, 19, 32000, 4, '{8,8,8,8}'::int[], 5),
+  ('mill_cellar', 'mill_cellar', 5, 22, 32000, 4, '{8,8,8,8}'::int[], 5),
   ('mill_pond', 'mill_pond', 1, 3, 15000, 4, '{8,8,8,8}'::int[], null),
   ('millrace_sewer', 'millrace_sewer', 6, 19, 90000, 4, '{8,8,10,12}'::int[], null),
   ('millrace_sewer_called', 'millrace_sewer_called', 1, 4, 600000, 4, '{8,8,8,8}'::int[], null),
@@ -1427,9 +1427,9 @@ insert into public.hr_hunt_ground_spawns (hunt_id, monster_id, n) values
   ('meadowbrook_thicket', 'gray_wolf', 17),
   ('meadowbrook_thicket', 'grayjaw', 1),
   ('mill_cellar', 'cellar_rat', 6),
-  ('mill_cellar', 'cellar_spider', 6),
+  ('mill_cellar', 'cellar_spider', 8),
   ('mill_cellar', 'gnawler', 1),
-  ('mill_cellar', 'grain_beetle', 3),
+  ('mill_cellar', 'grain_beetle', 4),
   ('mill_cellar', 'rat', 3),
   ('mill_pond', 'mossback', 1),
   ('mill_pond', 'mossback_poacher', 2),
@@ -1562,7 +1562,6 @@ insert into public.hr_hunt_roster (monster_id) values
   ('hangman_crale'),
   ('hasks_lookout'),
   ('hide_slinger'),
-  ('hive_wasp'),
   ('hobgoblin_foreman'),
   ('ice_block'),
   ('ice_cutter'),
@@ -1608,7 +1607,6 @@ insert into public.hr_hunt_roster (monster_id) values
   ('sister_marl'),
   ('slagling'),
   ('sleet_sprite'),
-  ('slime'),
   ('smolder'),
   ('soot_devil'),
   ('stoker'),
@@ -4070,7 +4068,7 @@ begin
      or (select count(*) from public.hr_hunt_grounds) <> 39
      or (select count(*) from public.hr_hunt_grounds where density_max is null) <> 0
      or (select count(*) from public.hr_hunt_ground_spawns) <> 138
-     or (select count(*) from public.hr_hunt_roster) <> 125
+     or (select count(*) from public.hr_hunt_roster) <> 123
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
      or (select count(*) from public.hr_hunt_weapons) <> 405
@@ -4098,7 +4096,7 @@ begin
     raise exception 'a hunt ground''s respawn_ms is not hunt-grounds.js respawnMs'; end if;
   -- THE KILL BOUND'S BASE is the room as built for every group (Tyler 2026-11-11): every ground's spawns, as generated.
   if exists (select 1 from public.hr_hunt_grounds g where (g.ground_id, g.pockets, g.spawns) not in
-               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('great_drain', 1, 3), ('greenfire_smelter', 6, 12), ('hasks_ford', 6, 12), ('hobbs_fell', 6, 13), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 5, 19), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('quickthorn_maze', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
+               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('great_drain', 1, 3), ('greenfire_smelter', 6, 12), ('hasks_ford', 6, 12), ('hobbs_fell', 6, 13), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 5, 22), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('quickthorn_maze', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
     raise exception 'a hunt ground''s spawns is not its rows as built (no party pull on Normal)'; end if;
   -- The world fields the party section reads by name are all there, at the generator's positions.
   if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"openOn":49,"openPm":50,"statuses":51,"laneAt":52,"otHp":53,"otMana":54,"ruleHold":55,"ruleWait":56,"fightMs":57,"took":58,"leechMilli":59},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb
@@ -6388,7 +6386,7 @@ begin
   for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_hunt_ground_spawns', 'mill_cellar/hive_wasp'), ('hr_hunt_ground_spawns', 'mill_cellar/slime')$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_hunt_ground_spawns', 'mill_cellar/hive_wasp'), ('hr_hunt_ground_spawns', 'mill_cellar/slime'), ('hr_hunt_roster', 'hive_wasp'), ('hr_hunt_roster', 'slime')$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;

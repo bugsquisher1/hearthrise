@@ -5,7 +5,7 @@
 --   Any hand edit FAILS `node tools/gen-ground-caches.mjs --check`.
 --
 -- WHAT (lane/hunt-drops-3, 2026-12-20): what 1438-ground-caches.sql rolls on, so nothing is typed twice: hr_cache_terms, hr_cache_grounds
--- (23), hr_cache_rows (733), hr_cache_traits (115), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
+-- (23), hr_cache_rows (731), hr_cache_traits (115), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
 -- ground's entry step (checked against hr_wage in §3).
 -- NEW IN THIS FILE (2026-12-23, over 1437-ground-caches-catalogue, APPLIED): a crossbow's gear row names the crossbow's own key, a weapon type since
 --   1931-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
@@ -318,8 +318,7 @@ insert into public.hr_cache_rows (cache, kind, item_id, qty, keys) values
   ('cache_meadowbrook_thicket', 'parts', 'gray_dewclaw', 6, null), ('cache_meadowbrook_thicket', 'parts', 'whelp_milk_tooth', 6, null),
   ('cache_meadowbrook_thicket', 'bench', 'bones', 100, null), ('cache_mill_cellar', 'gear', 'apprentice_helmet_fine', 1, '{staff,wand,grimoire}'),
   ('cache_mill_cellar', 'gear', 'bronze_helm_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral,scythe}'), ('cache_mill_cellar', 'gear', 'leather_helmet_fine', 1, '{bow,crossbow,ranged,javelin}'),
-  ('cache_mill_cellar', 'parts', 'giant_rat_hide', 6, null), ('cache_mill_cellar', 'parts', 'hive_wasp_stinger', 6, null),
-  ('cache_mill_cellar', 'parts', 'sticky_core', 6, null), ('cache_mill_cellar', 'bench', 'bones', 100, null),
+  ('cache_mill_cellar', 'parts', 'giant_rat_hide', 6, null), ('cache_mill_cellar', 'bench', 'bones', 100, null),
   ('cache_millrace_sewer', 'gear', 'apprentice_body_fine', 1, '{staff,wand,grimoire}'), ('cache_millrace_sewer', 'gear', 'apprentice_boots_fine', 1, '{staff,wand,grimoire}'),
   ('cache_millrace_sewer', 'gear', 'apprentice_helmet_fine', 1, '{staff,wand,grimoire}'), ('cache_millrace_sewer', 'gear', 'apprentice_pants_fine', 1, '{staff,wand,grimoire}'),
   ('cache_millrace_sewer', 'gear', 'bronze_boots_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral,scythe}'), ('cache_millrace_sewer', 'gear', 'bronze_helm_fine', 1, '{shield,sword,dual_axe,axe,club,hammer,neutral,scythe}'),
@@ -529,7 +528,7 @@ insert into public.hr_cache_plans (plan, n, kind) values
 do $mig$
 declare v text;
 begin
-  if (select count(*) from public.hr_cache_terms) <> 1 or (select count(*) from public.hr_cache_grounds) <> 23 or (select count(*) from public.hr_cache_rows) <> 733
+  if (select count(*) from public.hr_cache_terms) <> 1 or (select count(*) from public.hr_cache_grounds) <> 23 or (select count(*) from public.hr_cache_rows) <> 731
      or (select count(*) from public.hr_cache_traits) <> 115 or (select count(*) from public.hr_cache_plans) <> 12 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   select string_agg(x.id, ', ') into v from (select g.item_id from public.hr_cache_grounds g union select c.item_id from public.hr_cache_rows c union select t.base from public.hr_cache_traits t) x(id)
@@ -548,7 +547,7 @@ begin
     raise exception 'VERIFY(f): a gear row names a role key the server does not know'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['hr_cache_terms', 'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans']) t(n) where has_table_privilege(g.r, 'public.' || t.n, 'select')) then
     raise exception 'VERIFY(g): a client role reads the catalogue'; end if;
-  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 23, 733, 115;
+  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 23, 731, 115;
 end $mig$;
 
 -- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
@@ -559,7 +558,7 @@ begin
   for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_cache_traits', 'cache_krells_hold/bailey_stand/runebound_shield'), ('hr_cache_traits', 'cache_the_slake/early_start/spidersilk_choker')$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_cache_traits', 'cache_krells_hold/bailey_stand/runebound_shield'), ('hr_cache_traits', 'cache_the_slake/early_start/spidersilk_choker'), ('hr_cache_rows', 'cache_mill_cellar/hive_wasp_stinger'), ('hr_cache_rows', 'cache_mill_cellar/sticky_core')$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;

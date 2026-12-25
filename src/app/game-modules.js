@@ -152,7 +152,7 @@ export const GAME_MODULES = Object.freeze([
   'src/shell/back-in-town.js', 'src/shell/bag-model.js', 'src/shell/bag-relief.js', 'src/shell/bar-assign.js',
   'src/shell/bar-draft.js', 'src/shell/bar-groups.js', 'src/shell/basic-setup.js', 'src/shell/body-loader.js',
   'src/shell/carry-in.js', 'src/shell/cast-facts.js', 'src/shell/click-shield.js', 'src/shell/coach-card.js',
-  'src/shell/coach-lessons.js', 'src/shell/coach-outfit.js', 'src/shell/coach-rest.js', 'src/shell/command-model.js',
+  'src/shell/coach-outfit.js', 'src/shell/coach-rest.js', 'src/shell/command-model.js',
   'src/shell/company-chores.js', 'src/shell/context-menu.js', 'src/shell/cook-next.js', 'src/shell/death-popup.js',
   'src/shell/drag-types.js', 'src/shell/faction-words.js', 'src/shell/fallen.js', 'src/shell/farm-news.js',
   'src/shell/gear-gate.js', 'src/shell/go-ask.js', 'src/shell/goto.js', 'src/shell/ground-fight.js',

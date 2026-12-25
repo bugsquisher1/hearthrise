@@ -284,10 +284,9 @@ export async function rules(base) {
     const tops = [S.tutorialFactsOf(csP, {}).partyTop, S.tutorialFactsOf(hero(0, null), {}).partyTop];
     if (tops[0] !== 5 || tops[1] !== null) fails.push('TO-PARTY the facts read the party\'s top Level as ' + JSON.stringify(tops));
   }
-  /* TO-15 (Tyler 2026-12-19: "no teaching of the game during the first sewer hunt ... it forces me to click got it"): alone in the Mill Cellar the
-     lessons play in order on the hunt's own clock with no press at all, each stated from the bar the server shows (a bar with no drink is
-     told of none); Next moves on at once, Back (the shell's pin) brings a lesson back, a party is not taught them, the card's foot is
-     "n of N" with Back and Next and no Got it, and the finished rat count says to stay, with nothing rung on Leave hunt */
+  /* TO-15 (Tyler 2026-12-25, played: "the timing sucks", "the placement of the explanations suck"): the Mill Cellar speaks only at its doors. A card stands while
+     the heroes wait for the bar to answer it, names the press on the bar the server shows, goes with the answer, and nothing else shows on the ground,
+     however long the hunt runs; on the bar it asks for one press at a time */
   {
     const food = { type: 'consume', id: 'cooked_shrimp', conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], enabled: true, usable: true, count: 150 };
     const drink = { type: 'consume', id: 'thin_turnip_juice', store: null, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: 30 }], enabled: true, usable: true, count: null };
@@ -295,133 +294,45 @@ export async function rules(base) {
     const read = new Set();
     const at = (sec, more) => ({ charLevel: 2, levelXp: 50, huntId: 'mill_cellar', sessionId: 's15', inParty: false, name: 'Wren', self: 0, role: 'melee_dps', discipline: 'club',
       skillXp: {}, slots: [strike, null, food, drink], read, huntMs: sec * 1000, tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 3, target: 18, done: false } }, paidTasks: [] }, ...more });
-    /* THE CELLAR'S SEVEN (The First Adventure, 2026-12-25): the three tips read by themselves (`lesson`), and between them the four a room asks for, done on the bar */
-    const cellar = T.HUNT_TUTORIAL.filter((r) => /^cellar_/.test(r.id)).map((r) => r.id), run = T.HUNT_TUTORIAL.filter((r) => r.lesson === 'cellar').map((r) => r.id);
-    const lesson = (sec, more) => { const f = at(sec, more), c = T.currentCard(f); return c && cellar.includes(c.id) ? T.cardFor(c, f) : null; };
-    if (cellar.join() !== 'cellar_bar,cellar_food,cellar_rule,cellar_crowd,cellar_interrupt,cellar_gear,cellar_end') fails.push('TO-15 CONTROL: the Cellar holds ' + cellar.join());
-    if (run.join() !== 'cellar_bar,cellar_rule,cellar_end') fails.push('TO-15 CONTROL: the tips read by themselves are ' + run.join());
-    /* the first waits for the hunt's clock; each later one for the one before, never the clock alone (the clock reaches the
-       client in coarse steps: a run timed on it skipped lessons unseen, played 2026-12-19) */
-    if (lesson(2)) fails.push('TO-15 a lesson stands before its moment on the hunt\'s clock');
-    const late = lesson(900);
-    if (!late || late.id !== run[0]) fails.push('TO-15 fifteen minutes in with nothing read the card is ' + JSON.stringify(late && late.id) + ': a lesson was passed unseen');
-    /* a hero who starts with one ability and does what each room asks: the food, the crowd ability, the interrupt with its wind-up */
+    const cellar = T.HUNT_TUTORIAL.filter((r) => /^cellar_/.test(r.id)).map((r) => r.id);
+    if (cellar.join() !== 'cellar_food,cellar_crowd,cellar_interrupt') fails.push('TO-15 CONTROL: the Cellar holds ' + cellar.join());
+    const lesson = (sec, more) => { const f = at(sec, more), c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
+    /* silent on the way, at every Level and with the task's count full; What next too (tutorial-sections.js) */
+    const full = { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 18, target: 18, done: true } }, paidTasks: [] };
+    for (const [what, more] of [['a first minute', {}], ['a finished count', { tally: full }], ['Level 4', { charLevel: 4, levelXp: 2000 }], ['a party', { inParty: true, charLevel: 5 }], ['a found upgrade', { upgrades: [{ id: 'bronze_helm' }] }]])
+      for (const sec of [5, 60, 900]) { const c = lesson(sec, { door: null, slots: [strike, null], ...more }); if (c) fails.push('TO-15 between the doors the Cellar says ' + c.id + ' (' + what + ', ' + sec + ' s)'); }
+    if (!/f\.huntId === 'mill_cellar'\) return null;/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next speaks in the Mill Cellar');
     const wind = { metric: 'target_winding_up', op: 'eq', value: true };
     const own = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
-    const ANSWER = { cellar_food: food, cellar_crowd: own('turning_cut'), cellar_interrupt: own('stagger', [wind]) };
-    const walked = [], cards = {};
+    const DOORS = [['food', food, /^Press the food slot and add Cooked Shrimp\./, null], ['crowd', own('turning_cut'), /add Sweeping Blow, made for several enemies\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /add Stagger to interrupt it\.$/, 'stagger']];
+    const { barSays } = await imp('src/shell/widgets/iron-coach.js');
     let bar = [strike, null];
-    for (const id of cellar) {
-      const f = { slots: bar, upgrades: id === 'cellar_gear' ? [{ id: 'bronze_helm' }] : [] }, c = lesson(31, f);
-      walked.push(c ? c.id + (c.place ? ':' + c.place.n + '/' + c.place.of : '') : null);
-      if (c) cards[c.id] = c;
-      if (ANSWER[id]) bar = [...bar.filter(Boolean), ANSWER[id], null]; else read.add(id);   // a room's card goes with the bar's answer, never a press on the card
+    for (const [door, answer, words, spell] of DOORS) for (const inParty of [false, true]) {
+      const c = lesson(200, { door, slots: bar, inParty, grouped: barSays });
+      if (!c || c.id !== 'cellar_' + door || !words.test(c.text) || (spell && !(c.hooks || []).some((q) => q.includes('data-id="' + spell + '"')))) fails.push('TO-15 the ' + door + ' door says ' + JSON.stringify(c && [c.id, c.text, c.hooks]));
+      else {
+        if (/slot \d/.test(c.text + c.textIn)) fails.push('TO-15 the ' + door + ' door counts slots: ' + c.text);
+        const html = L.coachHtml({ read: () => null, record: { residue: { coach: {} } }, accountCoach: new AccountCoach(null) }, c, false, false, false);
+        if (!/is-door/.test(html) || /coach-got|coach-off/.test(html)) fails.push('TO-15 a door\'s card has a press of its own: ' + html.replace(/<[^>]*>/g, '|').slice(-80));
+      }
+      if (lesson(200, { door, slots: [...bar.filter(Boolean), answer, null], inParty })) fails.push('TO-15 the ' + door + ' door\'s card stands after its answer');
+      if (inParty) bar = [...bar.filter(Boolean), answer, null];
     }
-    const want = cellar.map((id) => id + (run.includes(id) ? ':' + (run.indexOf(id) + 1) + '/' + run.length : ''));
-    if (walked.join() !== want.join()) fails.push('TO-15 the Cellar teaches ' + JSON.stringify(walked) + ', want ' + JSON.stringify(want));
-    if (lesson(31, { slots: bar }) || lesson(900, { slots: bar })) fails.push('TO-15 with every lesson read or answered one still stands');
-    read.clear();
-    const first = cards.cellar_bar, eats = cards.cellar_food, rule = cards.cellar_rule, crowd = cards.cellar_crowd, stop = cards.cellar_interrupt;
-    if (!first || !/^Sunder Armor is used by itself/.test(first.text) || first.barSlot !== 0) fails.push('TO-15 Action Bar reads ' + JSON.stringify(first && [first.text, first.barSlot]));
-    if (!eats || !/^Food heals, but only when it is on the Action Bar\./.test(eats.text) || !/Pick Cooked Shrimp and press Save\.$/.test(eats.text)) fails.push('TO-15 Add Food reads ' + JSON.stringify(eats && eats.text));
-    if (!rule || !/^Press slot 2 to see its rule/.test(rule.text) || !/HP under 60%/.test(rule.textIn || '') || rule.barSlot !== 1) fails.push('TO-15 Every slot has a rule reads ' + JSON.stringify(rule && [rule.text, rule.textIn]));
-    if (!crowd || !/pick Sweeping Blow and press Save/.test(crowd.text) || crowd.barSlot !== 2 || !(crowd.hooks || []).some((q) => q.includes('data-id="turning_cut"'))) fails.push('TO-15 Several Enemies reads ' + JSON.stringify(crowd && [crowd.text, crowd.barSlot, crowd.hooks]));
-    if (!stop || !/Stagger can interrupt it/.test(stop.text) || stop.barSlot !== 3 || stop.needs !== 'target_winding_up') fails.push('TO-15 Interrupt the Gnawler reads ' + JSON.stringify(stop && [stop.text, stop.barSlot, stop.needs]));
-    /* the interrupt on the bar with no wind-up is not the answer: the card stays, and says what is missing */
-    read.add('cellar_bar').add('cellar_rule');
-    const half = lesson(200, { slots: [strike, food, ANSWER.cellar_crowd, own('stagger')] });
+    /* an interrupt that waits for nothing is no answer; picked at the door it takes the wind-up rule by itself, and nowhere else */
+    const half = lesson(200, { door: 'interrupt', slots: [strike, food, own('turning_cut'), own('stagger')], inParty: true });
     if (!half || half.id !== 'cellar_interrupt' || !/Target Is Winding Up/.test(half.textIn || '')) fails.push('TO-15 an interrupt that waits for nothing is taken as the answer: ' + JSON.stringify(half && [half.id, half.textIn]));
-    read.clear();
-    /* THE NEW ACTION BAR NUMBERS NO SLOT (?ui=iron, owner 2026-12-22): the same lessons name Supplies or the ability, never "slot 3" */
-    {
-      const { barSays } = await imp('src/shell/widgets/iron-coach.js');
-      const said = [];
-      bar = [strike, null];
-      for (const id of cellar) {
-        const k = lesson(31, { grouped: barSays, slots: bar, upgrades: id === 'cellar_gear' ? [{ id: 'bronze_helm' }] : [] });
-        said.push(k ? [k.text, k.textIn || ''].join(' ') : '');
-        /* food has no rule page in the new UI's Configure Action: inside a window the card says the same as outside (hunting review H98) */
-        if (id === 'cellar_rule' && (!k || k.id !== id || !/^Open Supplies/.test(k.text) || k.textIn)) fails.push('TO-15 on the new bar Slot Rules reads ' + JSON.stringify(k && [k.text, k.textIn]));
-        if (ANSWER[id]) bar = [...bar.filter(Boolean), ANSWER[id], null]; else read.add(id);
-      }
-      read.clear();
-      const numbered = said.filter((x) => /slot \d/i.test(x));
-      if (numbered.length || !said.some((x) => /under Supplies/.test(x)) || !said.some((x) => /^Open Supplies/.test(x))) fails.push('TO-15 on the new bar a lesson names a slot number, or never names Supplies: ' + JSON.stringify(numbered.length ? numbered : said));
-    }
-    /* NOTHING TO PRESS: on screen its time, the shell reads a lesson for the player (coach-lessons.js); off screen the time starts again */
-    {
-      const marks = [], cs = { accountCoach: { mark: (k, ids) => { marks.push(k + ':' + ids.join()); return true; }, read: new Set(), taught: new Set() } };
-      let now = 0; const ctx = { character: cs, now: () => now };
-      const tick = (t, on) => { now = t; return L.noteCoachSight(ctx, first, on); };
-      const SHOW = (await imp('src/shell/coach-lessons.js')).LESSON_SHOW_MS;
-      if (!(SHOW >= 20000 && SHOW <= 45000)) fails.push('TO-15 a lesson stands ' + SHOW + ' ms, want 20 to 45 s to read');
-      if (tick(0, true) || tick(SHOW - 1000, true) || marks.length) fails.push('TO-15 a lesson is read for the player before its time: ' + JSON.stringify(marks));
-      else if (!tick(SHOW + 1, true) || marks.join() !== 'read:cellar_bar') fails.push('TO-15 a lesson on screen its whole time is not read for the player: ' + JSON.stringify(marks));
-      marks.length = 0; tick(SHOW + 2, true); tick(SHOW + 10000, false);
-      if (tick(2 * SHOW + 5000, true) || marks.length) fails.push('TO-15 a lesson that left the screen is read on its old clock: ' + JSON.stringify(marks));
-      /* a room's card is never read for the player: it asks for the bar, and stands until the bar answers or its Got It */
-      marks.length = 0; now = 0; L.noteCoachSight(ctx, crowd, true); now = 10 * SHOW;
-      if (L.noteCoachSight(ctx, crowd, true) || marks.length) fails.push('TO-15 a room\'s lesson is read for the player: ' + JSON.stringify(marks));
-    }
-    /* THE WHOLE CELLAR SECOND BY SECOND (the coordinator's play 2026-12-19: lesson 4 never showed for the club, 2, 5 and 6 never for the
-       mage; "Level up" stood twice), with the hunt's clock arriving in steps of 15 to 20 s and the shell's own sight clock doing the reading:
-       a hero who does what each room asks 15 s after its card meets the whole run in order, no card twice, before the quickest such Cellar's end (2.5 min);
-       one who presses nothing meets the tips, then the first room's card it has not answered, which stands and hides nothing it was told */
-    {
-      const ball = own('arcane_barrier');
-      const PLAY = { club: [strike, 'club', 'melee_dps', ANSWER.cellar_crowd, ANSWER.cellar_interrupt], mage: [ball, 'destruction', 'caster_dps', own('fireball'), own('frost_lance', [wind])] };
-      for (const [set, who, step, acts] of [['club', 'club', 20, true], ['mage', 'mage', 15, true], ['club, a steady clock', 'club', 1, true], ['club, no press', 'club', 20, false], ['mage, no press', 'mage', 15, false]]) {
-        const [start, discipline, role, group, halt] = PLAY[who], does = { cellar_food: food, cellar_crowd: group, cellar_interrupt: halt };
-        const seenRead = new Set(), order = [];
-        const cs = { accountCoach: { mark: (k, ids) => { if (k !== 'read') return false; ids.forEach((id) => seenRead.add(id)); return true; }, read: seenRead, taught: new Set() } };
-        let now = 0, last = null, since = 0, opened = null, slots = [start, null]; const ctx = { character: cs, now: () => now };
-        for (let sec = 0; sec <= 420; sec++) {
-          now = sec * 1000;
-          /* Level 2 lands at 18 s, as played; the clock the client holds is the last coarse step */
-          const f = at(Math.floor(sec / step) * step, { read: seenRead, slots, charLevel: sec < 18 ? 1 : sec < 200 ? 2 : 4, levelXp: sec < 3 ? 0 : 50, discipline, role, upgrades: [] });
-          const c = T.currentCard(f), id = c ? c.id : null;
-          if (id !== last) { if (id) order.push(id); if (cellar.includes(id)) opened = sec; last = id; since = sec; }
-          if (acts && does[id] && sec - since >= 15) slots = [...slots.filter(Boolean), does[id], null];
-          if (c) L.noteCoachSight(ctx, T.cardFor(c, f), true);
-        }
-        const met = order.filter((id) => cellar.includes(id)), full = acts ? cellar.filter((id) => id !== 'cellar_gear') : ['cellar_bar', 'cellar_food', 'cellar_rule'];
-        if (acts ? met.join() !== full.join() : met.some((id, i) => cellar.indexOf(id) !== i)) fails.push('TO-15 ' + set + ': the lessons shown are ' + JSON.stringify(met) + ', want ' + JSON.stringify(full) + ' in order');
-        if (!acts && met[met.length - 1] !== last) fails.push('TO-15 ' + set + ': the room\'s card gave way unanswered to ' + JSON.stringify(last));
-        const twice = order.filter((id, i) => order.indexOf(id) !== i);
-        if (twice.length) fails.push('TO-15 ' + set + ': shown twice: ' + JSON.stringify(twice) + ' in ' + JSON.stringify(order));
-        if (order.indexOf('first_level') > order.indexOf(cellar[0])) fails.push('TO-15 ' + set + ': Level up stands after the lessons began: ' + JSON.stringify(order));
-        if (acts && !(opened !== null && opened <= 150)) fails.push('TO-15 ' + set + ': the last lesson opens at ' + opened + ' s, too late for a Cellar played in 2.5 minutes');
-        if (!acts) console.log('   (' + set + ': ' + order.join(' > ') + ')');
-      }
-    }
-    /* a bar the server shows no food on (struck, or none): never "the hero eats", and no slot is named for it */
-    read.add('cellar_bar').add('cellar_food');
-    for (const [what, slots] of [['a struck food', [strike, null, Object.assign({}, food, { usable: false })]], ['no food', [strike]]]) {
-      const dry = lesson(61, { slots });
-      if (!dry || dry.id !== 'cellar_rule' || /eats|slot \d/.test(dry.text)) fails.push('TO-15 a bar with ' + what + ' is told ' + JSON.stringify(dry && [dry.id, dry.text]));
-    }
-    read.clear();
-    /* Next (a read) brings the next lesson now; Back (the pin) brings one back however far the clock ran, read or not */
-    read.add('cellar_bar');
-    const early = lesson(32);
-    if (!early || early.id !== 'cellar_rule') fails.push('TO-15 Next on the first lesson shows ' + JSON.stringify(early && early.id) + ', want the second at once');
-    const back = lesson(250, { pin: 'cellar_bar' });
-    if (!back || back.id !== 'cellar_bar' || back.place.prev !== null) fails.push('TO-15 Back to the first lesson shows ' + JSON.stringify(back && back.id));
-    const pinnedTown = T.currentCard(at(250, { pin: 'cellar_rule', huntId: null }));
-    if (pinnedTown && pinnedTown.id === 'cellar_rule') fails.push('TO-15 a lesson stepped back to stands in town');
-    read.clear();
-    if (lesson(100, { inParty: true })) fails.push('TO-15 a party in the Cellar is taught the lone hero\'s lessons');
-    /* the foot: where it stands, Back and Next, never a Got it */
-    const reader = { read: () => null, record: { residue: { coach: {} } }, accountCoach: new AccountCoach(null) };
-    const html = L.coachHtml(reader, rule, false, false, false);
-    if (!/data-hs-act="coach-next"/.test(html) || !/data-hs-act="coach-back"/.test(html) || />2 of 3</.test(html) === false || /data-hs-act="coach-got"/.test(html)) fails.push('TO-15 a lesson\'s foot reads ' + html.replace(/<[^>]*>/g, '|').slice(-80));
-    if (/data-hs-act="coach-back"/.test(L.coachHtml(reader, first, false, false, false))) fails.push('TO-15 the first lesson offers a Back');
-    /* the count done: stay to the Cellar's own end, and Leave hunt is not rung */
-    for (const id of cellar) read.add(id);   // (the run is over minutes before the count is: 4 against 5 to 9, measured)
-    const doneF = at(400, { tally: { held: 1, paid: 0, weight: true, tasks: { cellar_giant_rats: { kills: 18, target: 18, done: true } }, paidTasks: [] } });
-    const owes = T.cardFor(T.currentCard(doneF), doneF);
-    if (!owes || owes.id !== 'tamsin_owes' || !/^Keep hunting until Level 5\. Tamsin pays in town\.$/.test(owes.text) || /Leave/.test(owes.text) || L.ringPlan(owes, { open: () => false }).some((q) => /leave/.test(q)))
-      fails.push('TO-15 the finished rat count reads ' + JSON.stringify(owes && [owes.id, owes.text, L.ringPlan(owes, { open: () => false })]));
+    const { doorRule } = await imp('src/shell/bar-draft.js');
+    if (JSON.stringify(doorRule('interrupt', { type: 'ability', id: 'parry' })) !== JSON.stringify([wind]) || doorRule(null, { type: 'ability', id: 'parry' }) || doorRule('interrupt', { type: 'ability', id: 'cross_cut' })) fails.push('TO-15 a pick at the Gnawler\'s door does not take the wind-up rule, or one elsewhere does');
+    /* beside its press: over a bar slot and clear of the loot list, level with a press inside a panel on the nearer side */
+    const { besideSpot } = await imp('src/shell/iron-tip.js');
+    const over = besideSpot({ left: 250, top: 705, width: 50, height: 50 }, null, 90, 1440, 810, 8, 236), press = besideSpot({ left: 370, top: 450, width: 130, height: 46 }, { left: 332, top: 270, width: 776, height: 256 }, 90, 1440, 810, 8);
+    if (over.x !== 236 || over.side !== 'bottom' || over.y + 90 > 705 || over.x + over.tip < 250 || over.x + over.tip > 300) fails.push('TO-15 the food card stands at ' + JSON.stringify(over));
+    if (press.side !== 'right' || press.x + 250 > 332 || press.y > 473 || press.y + 90 < 473) fails.push('TO-15 the card beside Add Supply stands at ' + JSON.stringify(press));
+    /* THE GNAWLER WAITS: home with the recruits in the party, his room comes before every step in town, and goes once it is done */
+    const waits = { charLevel: 5, levelXp: 3000, discipline: 'club', huntId: null, inParty: true, self: 0, read: new Set(), hid: new Set(), slots: [strike, food], visited: new Set(['mill_cellar']), talents: { left: 4 }, sellable: 3 };
+    const go = T.currentCard({ ...waits, roomWaits: true }), after = T.currentCard({ ...waits, roomWaits: false });
+    if (!go || go.id !== 'last_room' || L.coachGround(go) !== 'mill_cellar') fails.push('TO-15 with the Gnawler waiting the coach leads to ' + JSON.stringify(go && go.id));
+    if (after && after.id === 'last_room') fails.push('TO-15 the coach leads back to a Gnawler already fought');
     /* home at Level 5: the recruits card explains itself in town, once the junk is sold: the press outside Heroes, the roles once inside it, and no
        standing instruction (iron play-test 2026-12-21: "Party Roles" printed on both lines, with "Choose a weapon for each recruit") */
     const town = { charLevel: 5, levelXp: 3000, discipline: 'club', huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
@@ -795,7 +706,9 @@ const MUTANTS = [
   /* the designer's 2026-12-10 re-read: a Got it held the recruits card (and every town step) for the visit; the recruits card stood over the town walk */
   ['a Got it keeps its card quiet the whole visit, whatever the Level (TO-11)', 'src/shell/coach-rest.js', "return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64);", 'return visitOf(cs);', 'TO-11'],
   ['a Got it raises the next card at once (TO-11)', 'src/shell/launcher-coach.js', 'next ? Object.assign(r, { quiet: next.id, quietIn: quietKey(cs) }) : r', 'r', 'TO-11'],
-  ['Slot Rules names a rule page the new bar has not (TO-15)', 'src/data/hunt-tutorial.js', 'return f.grouped ? { text: f.grouped.rule(pct), barSlot: i }', "return f.grouped ? { text: f.grouped.rule(pct), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i }", 'TO-15'],
+  ['the Cellar speaks between its doors (TO-15)', 'src/data/hunt-tutorial.js', 'if (facts.huntId === CELLAR && !r.door) continue;', '', 'TO-15'],
+  ['a door\'s card stands with nobody waiting (TO-15)', 'src/data/hunt-tutorial.js', 'at_door: (p, f) => f.door === p.lesson', 'at_door: () => true', 'TO-15'],
+  ['the way to the Gnawler is not said (TO-15)', 'src/data/hunt-tutorial.js', 'room_waits: (p, f) => f.roomWaits === true', 'room_waits: () => false', 'TO-15'],
   ['the recruits card stands over the town walk (TO-11)', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'recruits_ready' }]", "when: [{ kind: 'recruits_ready' }]", 'TO-11'],
   /* the away card's outgrown Go to straight to Hunts over a town card, or never to Hunts */
   ['the away card\'s Go to skips town (TO-12)', 'src/shell/windows/away.js', "if (go === 'ground' && groundWay(ctx, slot, own) === 'town')", 'if (false)', 'TO-12'],

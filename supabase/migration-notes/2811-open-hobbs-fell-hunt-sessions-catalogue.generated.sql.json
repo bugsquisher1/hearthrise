@@ -4,6 +4,10 @@
     "hr_hunt_ground_spawns": [
       "mill_cellar/hive_wasp",
       "mill_cellar/slime"
+    ],
+    "hr_hunt_roster": [
+      "hive_wasp",
+      "slime"
     ]
   }
 }

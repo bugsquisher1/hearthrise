@@ -35,6 +35,9 @@ const RULES = Object.freeze({ sewer_distance: 'move', sewer_aggro: 'move', sewer
 const SETTING = Object.freeze({ move: 'widgets.distance', target: 'widgets.target', stance: 'prep.stance' });
 /* Tips that send the player to another hero (`who`): in a hunt the new UI's heroes stand in the Party list, where today's stand in tabs up top. */
 const HEROES = Object.freeze({ sewer_challenge: 'early.gs_tank', sewer_bars: 'early.gs_bars' });
+/* THE FIRST PRIZE IS PUT ON BEFORE THE REPORT IS SHUT (Tyler 2026-12-25; the Gnawler always drops helmets): the find's own Give or Equip, while one shows */
+const PRIZE = [':is([data-hs-act="rare-give"], [data-hs-act="rare-don"]):not([hidden]):not([disabled])'].map((q) => inWin(REPORT, q));
+const prizeWaits = (ctx) => !!(ctx.doc && PRIZE.some((q) => ctx.doc.querySelector(q)));
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
 /* the heroes who pressed the explanation's Next, for this page: a reload explains it again */
@@ -65,10 +68,11 @@ export function stepCard(ctx, card) {
   if (HEROES[card.id] && card.who) {
     return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
+  if (card.id === 'last_room' && topOf(ctx.wm) === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '[data-hs-act="again"]:not([disabled])')] };
   if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {
-    if (top === REPORT) return reportWaits(ctx) ? { ...card, win: null, rings: [inWin(REPORT, '.rp-close')] } : card;
+    if (top === REPORT) return reportWaits(ctx) ? { ...card, win: null, rings: [...PRIZE, inWin(REPORT, '.rp-close')] } : card;
     return { ...card, said: true, part: 'close_' + top, win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, rings: [inWin(top, '.hs-win-coach [data-hs-close]')] };
   }
   if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card, ctx.character) : { ...card, said: true, title: t('early.gs_title'), text: t('early.gs_talents') };
@@ -88,6 +92,7 @@ const reportWaits = (ctx) => { const offer = recruitsOf(ctx.character); return !
     home before The Sewer: cooking, Talents and the first task all stand in Havora (blind newcomers, 2026-12-25: both pressed Travel and learned none of them). */
 export function reportStep(ctx, card, tips = false) {
   const step = card && STEPS[card.id];
-  if (!tips || !isFirst(ctx.character) || !reportWaits(ctx)) return null;
+  if (!tips || !isFirst(ctx.character) || !reportWaits(ctx) || (card && card.id === 'last_room')) return null;
+  if (prizeWaits(ctx)) return { title: t('early.gs_next_gear'), text: t('early.gs_report_gear') };
   return step && step.report ? { title: t(step.next), text: t(step.report) } : { title: t('early.gs_next_home'), text: t('early.gs_report_home') };
 }

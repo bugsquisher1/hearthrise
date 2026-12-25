@@ -37,8 +37,8 @@ import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
+import { roomWaiting } from './last-room.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
-import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -119,7 +119,7 @@ export function coachFactsOf(cs, account) {
   if (!cs) return {};
   const open = account && typeof account.characters === 'function' ? account.characters() : [];
   const memo = FACTS.get(cs);
-  if (memo && cs.record && memo.record === cs.record && memo.pin === (lessonPinOf(cs)) && memo.account === account && memo.coach === coachKey(cs) && memo.open.length === open.length
+  if (memo && cs.record && memo.record === cs.record && memo.account === account && memo.coach === coachKey(cs) && memo.open.length === open.length
     && memo.open.every((x, i) => x.cs === open[i] && x.record === open[i].record)) return memo.sh;
   const rows = account && typeof account.lastRoster === 'function' ? account.lastRoster() : null;
   let roster = null;
@@ -137,7 +137,6 @@ export function coachFactsOf(cs, account) {
   const bag = bagOf(cs), shop = shopOf(cs), eq = equipmentOf(cs);
   const sh = {
     read: coachReadOf(cs),
-    pin: lessonPinOf(cs),
     /* the cards hidden with Got it are passed by in the chain, so the next card shows (hunt-tutorial.js currentCard) */
     hid: coachHidOf(cs),
     /* the cards another hero of this account was taught: passed by too (an account lesson is taught once, chapter 08 section 2.6) */
@@ -149,12 +148,13 @@ export function coachFactsOf(cs, account) {
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     outfit: outfitFact(cs, open, () => FACTS.delete(cs)),
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
+    roomWaits: !!roomWaiting({ account }, cs),   // the Gnawler, for a party that has not fought him (last-room.js)
     advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
     grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
     shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
-  if (cs.record) FACTS.set(cs, { record: cs.record, pin: lessonPinOf(cs), account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
+  if (cs.record) FACTS.set(cs, { record: cs.record, account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
   return sh;
 }
 
@@ -220,7 +220,6 @@ export function coachOnScreen(roots, card) {
 export function noteCoachSight(ctx, card, onScreen) {
   const cs = ctx.character;
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
-  if (cs && now !== null && card && card.lesson) return noteLessonSight(cs, card, onScreen, now, markCoachRead);
   if (!cs || now === null || !readOnSight(card) || !onScreen) { if (cs) SIGHT.delete(cs); return false; }
   const s = SIGHT.get(cs);
   if (!s || s.id !== card.id) { SIGHT.set(cs, { id: card.id, since: now }); return false; }
@@ -271,9 +270,8 @@ function serverCard(ctx) {
   /* back, or a goal line after a goal line: the server's at once */
   if (to <= from) return show(card, now);
   if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);
-  /* A CARD SHOWN AFTER ITS FACT IS SPENT (audit 2026-11-29 R-13: "Level up" rang the Level after it had landed): its words, no ring. A LESSON keeps none
-     waiting ("Level up" came up after the Cellar's last lesson, three Levels late, played 2026-12-19) */
-  const passed = had.card.lesson ? null : HUNT_TUTORIAL.slice(from + 1, to).find((r) => auto(r) && !gone(r));
+  /* A CARD SHOWN AFTER ITS FACT IS SPENT (audit 2026-11-29 R-13: "Level up" rang the Level after it had landed): its words, no ring. */
+  const passed = HUNT_TUTORIAL.slice(from + 1, to).find((r) => auto(r) && !gone(r));
   return passed ? spent(show(passed, now)) : show(card, now);
 }
 
@@ -296,7 +294,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* ONE LINE INSIDE A WINDOW (newcomer panel 2026-11-01: at 1366x768 a window under its card showed 1 to 3 rows): the ring shows the
      control, the words run to the line's end, and More (fitCoachLine: only when they don't fit) opens the whole card for that window's stay. */
   const line = !!inWin && !min && !card.whole;
-  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
+  const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (card.door && !min ? ' is-door' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
     + esc(card.id + (card.part ? ':' + card.part : '') + (min ? (fresh ? ':new' : ':min') : '')) + '"' + (card.anchor ? ' data-anchor="' + esc(card.anchor) + '"' : '') + '>';
   if (min) {
     return head + '<button type="button" class="hs-coach-tab" data-hs-act="coach-open" aria-expanded="false" aria-label="'
@@ -307,8 +305,8 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      teaches (residue `coach.read`, markCoachRead) and hides one a server fact finishes (residue `coach.hid`, markCoachHid:
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
-  /* a lesson's foot is its place in its run with Back and Next, never a forced press (coach-lessons.js) */
-  const foot = card.place && coachReadOf(cs) ? lessonFootHtml(card)
+  /* a door's card (hunt-tutorial.js `door`) has no foot: it goes when its press is made or the room begins */
+  const foot = card.door ? ''
     : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
     + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
@@ -405,7 +403,7 @@ function sameCardWords(have, html) {
  *  Close records the read of a card a read finishes; any other card it only folds. True when handled. */
 export function actCoach(ctx, el, action, ev) {
   if (actTimeOffer(ctx, el, action, ev)) return true;
-  if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off' && action !== 'coach-next' && action !== 'coach-back') return false;
+  if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off') return false;
   if (ev.type !== 'click') return true;
   /* the whole card, or its one line again: this box only (a new card or a new opening starts as one line) */
   if (action === 'coach-more') {
@@ -423,7 +421,6 @@ export function actCoach(ctx, el, action, ev) {
   const card = cs && heldCard(ctx);
   if (!card || typeof cs.setResidue !== 'function') return true;
   if (action === 'coach-open' && el.ownerDocument) revealInWindow(el.ownerDocument.querySelector('[data-coach-ring]'));   // the player's press on the coach is what scrolls a report
-  if (action === 'coach-next' || action === 'coach-back') return actLesson(cs, card, action, ev, markCoachRead);
   if (action === 'coach-got') {
     /* THE PRESS ANSWERS THE CARD IT WAS DRAWN ON: the box redraws on a paint or the display tick, so the next card may already be the held one
        under a box still showing the last, and its Got it would finish a card nobody read (a skipped step, QA 2026-11-04). */
@@ -581,7 +578,7 @@ export function ringCoach(ctx, card, roots) {
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
   const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
-  const plan = !all.length || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
+  const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
     for (const r of roots) { const el = r.querySelector(q); if (el && shown(el)) { target = el; break; } }
@@ -592,6 +589,15 @@ export function ringCoach(ctx, card, roots) {
      into view inside its window, once, as it lands: only the window's own scroll box moves, never the page or the World */
   if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); if (!onReport(target)) revealInWindow(target); }
   return target;
+}
+
+/* A DOOR'S CARD NAMES ONE PRESS AT A TIME: over the bar its own words, and inside the panel that opened, the ringed control's name ("Press Add Supply."). */
+export function doorWords(roots, card, ring) {
+  for (const r of roots) for (const el of r.querySelectorAll('.hs-pointer.is-door > .hs-coach-text')) {
+    const b = ring && ring.closest('.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.trim() : '';
+    const words = press ? t('coach.cellar_press', { press }) : card.text;
+    if (el.textContent !== words) el.textContent = words;
+  }
 }
 
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:

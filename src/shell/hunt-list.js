@@ -63,6 +63,12 @@ export function shownBand(huntId) {
   return g && Number.isInteger(g.endsAtLevel) ? [h.band[0], Math.min(h.band[1], g.endsAtLevel - 1)] : h.band.slice();
 }
 
+/** The Level a ground shuts its door at for a hero alone, or with a party of two or more (hunt-grounds.js partyEndsAtLevel), or null for none. */
+export function exitLevel(ground, party) {
+  if (!ground || !Number.isInteger(ground.endsAtLevel)) return null;
+  return party && Number.isInteger(ground.partyEndsAtLevel) ? ground.partyEndsAtLevel : ground.endsAtLevel;
+}
+
 /** WHAT A GROUND PAYS MORE OF: { words, tip } on one that leans (src/data/ground-rates.js xpPm: more Level XP and less gold, or the reverse), or
     null on an even one. Read off the row the engine pays by, never typed. */
 export function leanOf(huntId) {
@@ -90,7 +96,7 @@ export function huntRows() {
          exit, so the list, the advice and the summary's next ground never hold a Level the server would refuse it at. */
       hunt: g.hunt, name: h.name, theme: h.theme || '',
       band: shownBand(g.hunt),
-      endsAt: Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null,
+      endsAt: exitLevel(g, false), partyEndsAt: exitLevel(g, true),
       /* WHO MAY COME is the server's party size on every ground, never the ground's start tiles: two tiles read "up to 1 more"
          on the Thicket while the server walked in four (panel 2026-11-01; heroes past the tiles stand beside them). */
       heroes: PARTY.maxSize,
@@ -229,14 +235,15 @@ export function seatsOutgrown(r, party, level) {
   if (!r || !Number.isInteger(r.endsAt)) return [];
   const seats = party ? party.seats.map((s) => ({ name: s.name, level: s.seat === party.me ? level : s.level, me: s.seat === party.me }))
     : [{ name: '', level, me: true }];
-  return seats.filter((s) => Number.isInteger(s.level) && s.level >= r.endsAt);
+  const at = seats.length > 1 ? r.partyEndsAt : r.endsAt;
+  return seats.filter((s) => Number.isInteger(s.level) && s.level >= at);
 }
 
 /** Enter's off line for seatsOutgrown's heroes: "Ground outgrown at Level 5: Wren, Level 5", alone "Ground outgrown at Level 5, pick a harder one"; '' for nobody. Pure. */
 export function outgrownWords(r, seats, party) {
   if (!seats.length) return '';
   if (!party) return t('hunts.off_outgrown', { level: r.endsAt });
-  return t('hunts.off_outgrown_party', { level: r.endsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
+  return t('hunts.off_outgrown_party', { level: r.partyEndsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
 }
 
 /** "Under Level 16 (death risk): Sorrel (9), Oren (12)" or '' for nobody; on Careful and Steady, which fall back before a death, no death is

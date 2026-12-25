@@ -78,7 +78,7 @@ const BASE_HUNTS = Object.freeze([
     id: 'mill_cellar', region: 'greenhaven', name: 'Mill Cellar', theme: 'Rats, beetles and spiders fill the grain cellar under the mill. The Gnawler rules them.',
     band: [1, 8],
     spawns: [{ monster: 'cellar_rat', w: 3, rarity: 'common' }, { monster: 'rat', w: 3, rarity: 'common' }, { monster: 'grain_beetle', w: 3, rarity: 'common' },
-      { monster: 'cellar_spider', w: 3, rarity: 'common' }, { monster: 'gnawler', w: 1, rarity: 'rare' }],
+      { monster: 'cellar_spider', w: 3, rarity: 'common' }],
     family: 'Vermin', art: 'rat', travelS: 0, pull: 1, respawnMs: 60000,
   },
   {

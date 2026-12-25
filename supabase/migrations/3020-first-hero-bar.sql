@@ -39,13 +39,14 @@ create or replace function public.hr_first_hero_supplies()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   if new.grant_key <> 'recruits' then return null; end if;
-  update public.player_action_sets a set updated_at = now(), slots = a.slots || coalesce((
+  /* a bar the player saved is padded to its twenty places with nulls: the rules it holds are what is kept and counted */
+  update public.player_action_sets a set updated_at = now(), slots = jsonb_path_query_array(a.slots, '$[*] ? (@ != null)') || coalesce((
       select jsonb_agg(r.v order by r.n) from jsonb_array_elements('[
     {"id":"s_food","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"},
     {"id":"s_food_store","action":{"type":"consume","id":"salted_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"},
     {"id":"s_drink","action":{"type":"consume","id":"thin_turnip_juice"},"conditions":[{"metric":"self_mana_pct","op":"lt","value":30}],"join":"and"}]'::jsonb) with ordinality r(v, n)
        where not exists (select 1 from jsonb_array_elements(a.slots) x(s) where jsonb_typeof(x.s) = 'object' and x.s->'action'->>'id' = r.v->'action'->>'id')), '[]'::jsonb)
-   where a.user_id = new.user_id and a.slot = 0 and a.preset = 0 and jsonb_array_length(a.slots) <= 12;
+   where a.user_id = new.user_id and a.slot = 0 and a.preset = 0 and jsonb_array_length(jsonb_path_query_array(a.slots, '$[*] ? (@ != null)')) <= 12;
   return null;
 end $fn$;
 
@@ -78,8 +79,8 @@ begin
       if jsonb_array_length(coalesce(v, '[]'::jsonb)) <> 1 then raise exception 'VERIFY: the % hero starts with %', v_set, v; end if;
       if coalesce((public.hr_hunt_bar_check(v)->>'ok')::boolean, false) is not true then
         raise exception 'VERIFY: the % hero''s first bar is not one the server takes: %', v_set, public.hr_hunt_bar_check(v); end if;
-      if v_n % 2 = 0 then update public.player_action_sets a set slots = a.slots || '[{"id":"mine","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}]'::jsonb
-        where a.user_id = v_u and a.slot = 0 and a.preset = 0; end if;   -- the hero who added its own food in the Cellar
+      if v_n % 2 = 0 then update public.player_action_sets a set slots = a.slots || '[{"id":"mine","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"},null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]'::jsonb
+        where a.user_id = v_u and a.slot = 0 and a.preset = 0; end if;   -- the hero who added its own food in the Cellar, saved as the client saves it
       insert into public.account_kits (user_id, grant_key, slot, set_id) values (v_u, 'recruits', 1, null);
       select a.slots into v from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = 0;
       if jsonb_array_length(v) <> 4 or coalesce((public.hr_hunt_bar_check(v)->>'ok')::boolean, false) is not true then

@@ -187,8 +187,9 @@ async function engineArm(_db, M, root = ROOT) {
   if (Number.isInteger(long.lv) && long.lv < EXIT) bad.push('CO-ENGINE the hunt ended at Level ' + long.lv + ', under the exit ' + EXIT);
   const at = ends(600000, M.XP.charXpForLevel(EXIT));
   /* THE FIVE ROOMS ARE WALKED ONCE (The First Adventure, 2026-12-25: hunt-grounds.js `rooms`): the exit waits for the last room, the Gnawler's, so nobody is sent home
-     a room short of him. One trip and never a second: exactly the monsters the ground holds. */
-  const { HUNT_GROUNDS } = await imp(root, 'src/data/hunt-grounds.js'), g = HUNT_GROUNDS[CELLAR], held = g.pockets.reduce((n, p) => n + p.spawns.length + (p.adds || []).length, 0);
+     a room short of him. One trip and never a second: exactly the monsters the ground holds but the last room's, which is a
+     party's (`partyRoom`, 2026-12-25). */
+  const { HUNT_GROUNDS } = await imp(root, 'src/data/hunt-grounds.js'), g = HUNT_GROUNDS[CELLAR], held = g.pockets.filter((p) => !g.partyRoom || p.lesson !== 'interrupt').reduce((n, p) => n + p.spawns.length + (p.adds || []).length, 0);
   if (g.rooms !== true || !at.end || at.end.reason !== 'outgrown' || at.kills !== held) bad.push('CO-ENGINE a hero already at Level ' + EXIT + ' ran on: ended ' + JSON.stringify(at.end) + ' after ' + at.kills + ' kills, want outgrown once its one trip of ' + held + ' is down');
   /* TWO FRIENDS (blind friends 2026-12-22): one twenty rats under the exit, one two Levels under it, the party's rule "All come home" */
   const pair = (windowMs) => {

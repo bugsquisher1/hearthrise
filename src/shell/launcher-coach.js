@@ -590,15 +590,6 @@ export function ringCoach(ctx, card, roots) {
   return target;
 }
 
-/* A DOOR'S CARD NAMES ONE PRESS AT A TIME: over the bar its own words, and inside the panel that opened, the ringed control's name ("Press Add Supply."). */
-export function doorWords(roots, card, ring) {
-  for (const r of roots) for (const el of r.querySelectorAll('.hs-pointer.is-door > .hs-coach-text')) {
-    const b = ring && ring.closest('.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.trim() : '';
-    const words = press ? t('coach.cellar_press', { press }) : card.text;
-    if (el.textContent !== words) el.textContent = words;
-  }
-}
-
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
    its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
 const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);

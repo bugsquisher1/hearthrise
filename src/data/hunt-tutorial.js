@@ -239,7 +239,7 @@ const roomStep = (lesson, anchor, more) => step('cellar_' + lesson, t('coach.cel
 const SUPPLY_WIN = '.hi-supwin.is-open ';
 const SUPPLY_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
 /* ...and the first meal cooked, on a bar that has a food already */
-const ROAST = 'roast_rat', ROAST_RULE = '.hi-rule:has([data-id="' + ROAST + '"])';
+const ROAST = 'roast_rat', ROAST_RULE = '.hi-rule img[src*="/' + ROAST + '."]';
 const ROAST_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(' + ROAST_RULE + ')) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="' + ROAST + '"]', '.hi-supwin.is-open:has(' + ROAST_RULE + ') [data-hs-act="hi-sup-save"]']);
 const ABILITY_HOOKS = Object.freeze(['[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]']);
 /* the Work window's amount, then its Start once that amount is chosen */
@@ -303,6 +303,7 @@ const NEXT_ACTION = Object.freeze({
   sewer_work: t('coach.next_sewer_work'),
   cook_first: t('coach.cook_first_title'),
   roast_wait: t('coach.cook_first_title'),
+  last_room: t('coach.last_room_title'),
   first_roast: t('coach.first_roast_title'),
   meal_stored: t('coach.next_meal_stored'),
   party_outfit: t('coach.next_party_outfit'),
@@ -510,7 +511,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     { gotIt: true, paced: true, hooks: ROAST_HOOKS, when: [IN_TOWN, { kind: 'unvisited', hunt: SEWER }, { kind: 'any', of: [{ kind: 'stored_item', item: ROAST }, { kind: 'carries', item: ROAST }] }] }),
   step('sewer_task', 'Task: The Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
-    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
+    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in'),
       when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
   step('go_below', 'Enter The Sewer as a Party',
     t('coach.go_below'),

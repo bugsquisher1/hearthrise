@@ -348,6 +348,8 @@ function walkChain(M, T, extra) {
   };
   for (let n = 0; n < 60; n++) {
     const c = M.tut.currentCard(f);
+    /* THE MILL CELLAR IS SILENT BETWEEN ITS DOORS (Tyler 2026-12-25; tutorial-once TO-15, first-day FD-ROOMS hold its three doors): the hero walks it once and is sent home at its exit */
+    if (!c && f.huntId === 'mill_cellar') { L(5); set({ huntId: null, endReason: 'outgrown', sellable: 5 }); continue; }
     if (!c && below()) continue;
     out.push({ id: c ? c.id : null, card: c ? M.tut.cardFor(c, f) : null, facts: f });
     if (!c || !press[c.id]) break;

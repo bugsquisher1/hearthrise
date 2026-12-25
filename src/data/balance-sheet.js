@@ -317,7 +317,12 @@ export const GROUND_XP_FIT = Object.freeze(foldRows('xp fit', { mill_cellar: 1.2
 export const GROUND_GP_FIT = Object.freeze(foldRows('gp fit', { mosslight_glade: 0.7, coppercap_warrens: 0.7 }, GROUND_PACKS, (p) => (p.gpFit ? { [p.id]: p.gpFit.k } : {})));
 
 /* NAMED EXCEPTIONS: { monster: { field: 'the reason' } }, a field a row keeps by hand. Empty: none has earned one. */
+const ROOM_LESSON = 'The Mill Cellar\'s five rooms are a lesson each, played and set by hand (The First Adventure, 2026-12-25)';
 export const FORMULA_EXCEPTIONS = Object.freeze({
+  cellar_rat: Object.freeze({ atk: ROOM_LESSON, aim: ROOM_LESSON, evasion: ROOM_LESSON }),
+  grain_beetle: Object.freeze({ hp: ROOM_LESSON, aim: ROOM_LESSON, evasion: ROOM_LESSON, xp: ROOM_LESSON, gp: ROOM_LESSON }),
+  cellar_spider: Object.freeze({ hp: ROOM_LESSON, aim: ROOM_LESSON, evasion: ROOM_LESSON, xp: ROOM_LESSON, gp: ROOM_LESSON }),
+  gnawler: Object.freeze({ hp: ROOM_LESSON, aim: ROOM_LESSON, evasion: ROOM_LESSON, def: ROOM_LESSON, xp: ROOM_LESSON, gp: ROOM_LESSON }),
   /* (the Brook Bear's [13, 40] purse, kept by hand to clear the Glade's +10% floor, went back to the formula's [11, 32] when that floor was
      retired: NO PROFIT MOLDS, Tyler 2026-11-13) */
   /* KRELL'S LOOKOUT, A DANGER EXCEPTION (lane/b-barrow-packs 2026-11-13, after NO PROFIT MOLDS): on the glass role's 0.22 blow a lone hero at the

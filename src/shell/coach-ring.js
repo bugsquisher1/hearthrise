@@ -1,0 +1,38 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/coach-ring.js — WHERE THE COACH'S CARD AND ITS RING STAND, read once a pass (shell.js coach).
+//
+//   placeInWindows(ctx, card, layer)            the card's words in the window it speaks for, and out of every other
+//   ringAndStand(ctx, card, roots, layer, near) the ring on its control, a door's words, and a `near` card beside that control inside its window
+//   doorWords(roots, card, ring)                a Mill Cellar door's card, one press at a time
+// Markup and geometry are launcher-coach.js's and iron-tip.js's. Nothing here is read as state.
+// ════════════════════════════════════════════════════════════════════════
+import { t } from '../render/player-text.js';
+import { coachWindow } from '../data/hunt-tutorial.js';
+import { fitCoachLine, placeCoach, ringCoach, windowCoachHtml } from './launcher-coach.js';
+import { standInWindow } from './iron-tip.js';
+
+const slotsOf = (layer) => layer.querySelectorAll('[data-hs-win] > .hs-win-coach');
+
+export function placeInWindows(ctx, card, layer) {
+  const win = coachWindow(card);
+  for (const slot of slotsOf(layer)) {
+    placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');
+    fitCoachLine(slot);
+  }
+}
+
+/* A DOOR'S CARD NAMES ONE PRESS AT A TIME: over the bar its own words, and inside the panel that opened, the ringed control's name ("Press Add Supply."). */
+export function doorWords(roots, card, ring) {
+  for (const r of roots) for (const el of r.querySelectorAll('.hs-pointer.is-door > .hs-coach-text')) {
+    const b = ring && ring.closest('.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.trim() : '';
+    const words = press ? t('coach.cellar_press', { press }) : card.text;
+    if (el.textContent !== words) el.textContent = words;
+  }
+}
+
+export function ringAndStand(ctx, card, roots, layer, near) {
+  const ring = ringCoach(ctx, card, roots);
+  if (card && card.door) doorWords(roots, card, ring);
+  for (const slot of slotsOf(layer)) standInWindow(slot, near && slot.firstElementChild ? ring : null);
+  return ring;
+}

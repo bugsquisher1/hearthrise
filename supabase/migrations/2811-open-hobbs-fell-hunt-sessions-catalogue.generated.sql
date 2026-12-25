@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 1ecaa325d734ff0fa798e897645bcc46a40b6428a063026835d9d48c3671bb59
+--   digest: f9d9f9f310f3394dc749284e51c56e09db14bcf8c347dd08097d8b02a96e54c0
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1571 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 39 hunt grounds
@@ -993,7 +993,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('bannerman', 74, 1648, '{"big_bones":1,"grave_dust":1,"toll_token":1,"coppercap_shield":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"cache_hasks_ford":1}'::jsonb),
   ('bargeman', 53, 1049, '{"bones":1,"coal":1,"barge_nail":1,"steel_platelegs":1,"boarhide_pants":1,"scholar_pants":1,"steel_warhammer":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"cache_the_slake":1}'::jsonb),
   ('barn_spider', 17, 156, '{"silk_thread":1,"loft_web":1,"bronze_platelegs":1,"leather_pants":1,"apprentice_pants":1,"bronze_gauntlets":1,"apprentice_gloves":1,"cache_wickstead":1}'::jsonb),
-  ('barn_wasp', 10, 92, '{"barn_wasp_sting":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1,"wasp_sting":1,"cache_wickstead":1}'::jsonb),
+  ('barn_wasp', 10, 92, '{"barn_wasp_sting":1,"hive_wasp_stinger":1,"queens_comb":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1,"wasp_sting":1,"cache_wickstead":1}'::jsonb),
   ('barrow_king', 200, 828, '{"big_bones":1,"steel_bar":1,"barrowking_mantle":1}'::jsonb),
   ('barrow_knight', 104, 504, '{"big_bones":1,"steel_bar":1,"mithril_gauntlets":1}'::jsonb),
   ('barrow_pikeman', 50, 1306, '{"bones":1,"bone_chips":1,"coffin_nail":1,"mithril_boots":1,"snakeskin_boots":1,"warlock_boots":1,"mithril_helm":1,"snakeskin_helmet":1,"warlock_helmet":1,"mithril_sword":1,"mithril_faced_shield":1,"cache_muster_barrows":1}'::jsonb),
@@ -1182,7 +1182,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('stone_golem', 15, 87, '{"copper_ore":1,"iron_ore":1,"coal":1,"iron_gauntlets":1}'::jsonb),
   ('stonejaw', 586, 1857, '{"war_crown":1,"captain_medal":1,"death_steel":1,"warlord_badge":1}'::jsonb),
   ('storm_elemental', 548, 1673, '{"magic_essence":1,"ancient_rune":1,"dawnstone_ore":1,"rune_bar":1,"runewood_staff":1}'::jsonb),
-  ('sump_slime', 22, 191, '{"sump_membrane":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"cache_millrace_sewer":1}'::jsonb),
+  ('sump_slime', 22, 191, '{"sump_membrane":1,"sticky_core":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"cache_millrace_sewer":1}'::jsonb),
   ('tanyard_flesher', 62, 1474, '{"bones":1,"flesher_blade":1,"ember_platelegs":1,"dragonhide_pants":1,"archmage_pants":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_the_tanyards":1}'::jsonb),
   ('the_burnmaster', 146, 4156, '{"bones":1,"coal":1,"kiln_door_hinge":1,"burnmasters_maul":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_lime_kilns":1}'::jsonb),
   ('the_old_furnace', 61, 1288, '{"magic_essence":1,"coal":1,"furnace_hinge":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"greenfire_wand":1,"cache_greenfire_smelter":1}'::jsonb),
@@ -4798,6 +4798,7 @@ begin
     ('millrace_sewer', 'rat_kings_crown', 1),
     ('millrace_sewer', 'rat_kings_knot', 1),
     ('millrace_sewer', 'silk_thread', 1),
+    ('millrace_sewer', 'sticky_core', 1),
     ('millrace_sewer', 'sump_membrane', 1),
     ('millrace_sewer_called', 'bones', 1),
     ('millrace_sewer_called', 'crown_shard', 1),
@@ -5142,6 +5143,7 @@ begin
     ('wickstead', 'cache_wickstead', 1),
     ('wickstead', 'farmhouse_crook', 1),
     ('wickstead', 'granary_whisker', 1),
+    ('wickstead', 'hive_wasp_stinger', 1),
     ('wickstead', 'leather_belt', 1),
     ('wickstead', 'leather_body', 1),
     ('wickstead', 'leather_boots', 1),
@@ -5149,6 +5151,7 @@ begin
     ('wickstead', 'leather_pants', 1),
     ('wickstead', 'loft_web', 1),
     ('wickstead', 'orchard_boar_tusk', 1),
+    ('wickstead', 'queens_comb', 1),
     ('wickstead', 'road_carnelian', 1),
     ('wickstead', 'silk_thread', 1),
     ('wickstead', 'torn_company_badge', 1),
@@ -6199,6 +6202,7 @@ begin
     ('rat_incisor'),
     ('rat_kings_crown'),
     ('rat_kings_knot'),
+    ('sticky_core'),
     ('sump_membrane'),
     ('kingstooth'),
     ('bear_claw'),
@@ -6350,8 +6354,10 @@ begin
     ('cache_wickstead'),
     ('farmhouse_crook'),
     ('granary_whisker'),
+    ('hive_wasp_stinger'),
     ('loft_web'),
     ('orchard_boar_tusk'),
+    ('queens_comb'),
     ('road_carnelian'),
     ('torn_company_badge'),
     ('wasp_sting')

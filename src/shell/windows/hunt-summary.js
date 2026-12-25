@@ -17,8 +17,8 @@
 // when the session ends. Numbers come from the server's sections only. Built once, patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element as li } from '../../render/paint.js';
-import { whole, gold, listWords } from '../../render/format.js';
-import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
+import { whole, gold } from '../../render/format.js';
+import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
 import { isBigFind } from '../piece-words.js';
@@ -40,6 +40,9 @@ import { nameOf, bagOf, bagExpandOf, blessingsOf } from '../../session/item-sect
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { lastRoomOf } from '../last-room.js';
+import { roomFinds } from '../room-finds.js';
+export { roomFinds };
+import '../../data/text/late/early.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, partyTimes, mateCardsOf } from '../party-result.js';
@@ -156,20 +159,6 @@ export function resultOf(cur) {
     out of view): under the table only what it does not hold, the kills and their time. Pure. */
 export function climbResult(r, crew) {
   return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f && (f.key === 'kills' || f.key === 'ms')) }) : r;
-}
-
-/**
- * A BOSS DOWN: WHO GOT WHAT (QA pass 13: a winner's card with no loot while the Rat Tail went to a mate's bag). Under this hero's own finds, what each
- * other hero of the account took from the same fight (its own card: the same room, ended at the same moment), and that this one took none. Lines; []
- * for a fight not won and any hunt but a boss room's. `told`: the heroes whose finds Top loot already lists (the party's, mateCardsOf).
- */
-export function roomFinds(ctx, cs, cur, told = []) {
-  if (cur.reason !== 'boss_felled' || !roomOfHunt(cur.hunt)) return [];
-  const mates = ctx.peers().filter((p) => p !== cs && !told.includes(p)).flatMap((p) => {
-    const won = sanitizeSummaries(summariesOf(p)).find((s) => s.hunt === cur.hunt && s.reason === cur.reason && Math.abs(s.at - cur.at) < 60000);
-    return won && won.loot.length ? [t('summary.mate_loot', { name: nameOf(p), items: listWords(won.loot.map(([it, n]) => t('item.qty_item', { qty: whole(n), item: itemNameFor(it, n) })), Infinity) })] : [];
-  });
-  return cur.loot.length ? mates : [t('summary.no_find', { name: nameOf(cs) }), ...mates];
 }
 
 /** The bag is at the server's cap and the server sells a next rung. */

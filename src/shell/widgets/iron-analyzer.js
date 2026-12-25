@@ -10,6 +10,7 @@
 //
 // Its rail cell makes it small: scope, headline and Stamina stay (the HUD layout's own fold, ../widget-move.js, kept per character).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
 import { text, attr, cls, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';

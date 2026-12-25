@@ -2,7 +2,7 @@
 -- supabase/migrations/3024-no-cellar-task-at-the-door.sql — THE GNAWLER'S DOOR HANDS OUT NO GIANT RATS TASK (The First Adventure).
 --
 -- STATUS: supabase/migration-notes/3024-no-cellar-task-at-the-door.sql.json (STAGED).
--- A ground's first task is taken as a hero carries on into it (1051-company-start.sql). The Mill Cellar's is 9 Giant Rats, and the Cellar now
+-- A ground's first task is taken as a hero carries on into it (1051-company-start.sql). The Mill Cellar's is Giant Rats, and the Cellar now
 -- holds three, once, before the party walks in to fight the Gnawler: every hero left with a task that can never be finished, and Tamsin
 -- pointed back at a shut door.
 --   hr_tally_take_on_entry  spliced: the Mill Cellar gives none. Every other ground is as it was.
@@ -19,7 +19,7 @@ begin
   if (length(v_def) - length(replace(v_def, c_was, ''))) / length(c_was) <> 1 then
     raise exception 'no-cellar-task: hr_tally_take_on_entry does not hold its anchor once'; end if;
   execute replace(v_def, c_was, 'where t.hunt_id = p_hunt and not t.party
-     and t.hunt_id <> ''mill_cellar''  -- NO-CELLAR-TASK (3024): three Giant Rats a hero, once, so its nine are never finished
+     and t.hunt_id <> ''mill_cellar''  -- NO-CELLAR-TASK (3024): the first walk teaches one thing at a time; Tamsin is met in town
    order by t.ord, t.task_id limit 1;');
 end $splice$;
 

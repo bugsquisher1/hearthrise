@@ -48,7 +48,7 @@ export function replayCard(ctx) {
   const at = ctx.character ? AT.get(ctx.character) : undefined;
   if (at === undefined || !ctx.wm || topOf(ctx.wm)) return null;
   const id = REPLAY[at], last = at === REPLAY.length - 1;
-  return { id: 'tutorial_again', anchor: 'world', done: { kind: 'none' }, page: id, replay: true, part: 'pg_' + id, said: true, whole: true, holdOpen: true, door: true, win: null, textIn: null, rings: [],
+  return { id: 'again_' + id, anchor: 'world', done: { kind: 'none' }, page: id, replay: true, part: 'pg_' + id, said: true, whole: true, holdOpen: true, door: true, win: null, textIn: null, rings: [],
     title: t('coach.pg_' + id + '_t'), text: t(OWN[id] || 'coach.pg_' + id), got: t(last ? 'coach.got_it' : 'coach.next_page') };
 }
 

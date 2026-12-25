@@ -213,6 +213,8 @@ function rightGear(V, must) {
         n++;
         const say = role + ', ' + slot + ': ' + mine + ' and ' + other + ', ', bare = { ...hands }, wearing = { ...hands, [slot]: mine }, free = used ? [rareOf(other, used)] : [];
         must('ID-9', on(plan(wearing, [other], {}, free), slot) === null, say + 'the other role\'s piece goes on over its own');
+        /* ...and a Start (no press) never moves a hero out of its own weight, plain or a Rare with an idle Trait, however much better the other piece (gear counts twice, 2026-12-25) */
+        for (const pcs of [{}, ...(idle ? [{ [slot]: rareOf(mine, idle) }] : [])]) must('ID-9', on(plan(wearing, [other], pcs, [], 200, true), slot) === null, say + 'a Start puts the other role\'s piece on');
         must('ID-9', on(plan(bare, [mine, other]), slot) === mine, say + 'a bare slot takes ' + on(plan(bare, [mine, other]), slot));
         const r = V.verdictFor(V.itemOf(used ? rareOf(other, used) : other), hero(0, wearing, 200));
         must('ID-9', r.verdict !== 'upgrade' && !V.ledTo(r), say + 'the other role\'s piece reads ' + r.verdict + ' and is led to');

@@ -93,7 +93,7 @@ function gp3(unfold = {}) {
     const tab = (stmts) => { const m = new Map(); for (const t of stmts) m.set(t.table, [...(m.get(t.table) || []), ...t.rows.map((r) => r.join(','))]); return m; };
     const mine = tab(rowsOf(have)), now = tab(ship.added.map((t) => ({ table: t.table, rows: t.rows })));
     /* THE DANGER ROW a pack brings (tools/pack/ship.mjs DANGER_ROW_FROM) is the danger catalogue's from the first one after it: gen-danger writes every open ground
-       whole and folds nothing, so it is no COVERED file (2803's row met 3040, a kill's ceiling at Depth 35, 2026-12-25) */
+       whole and folds nothing, so it is no COVERED file (2803's row met 2865, a kill's ceiling at Depth 35, 2026-12-25) */
     const danger = outOf('gen-danger.mjs'), order = applyOrder();
     const wholes = folded.concat(order.indexOf(danger) > order.indexOf(f) ? [danger] : []).map((o) => tab(rowsOf(readFileSync(join(MIG, o), 'utf8'))));
     /* (lane/d-drop-homes, 2026-11-18: this read every table row for row, the folded whole files' own too, so a world move that re-issues a partly

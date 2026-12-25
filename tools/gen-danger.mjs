@@ -65,9 +65,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the Great Drain's row, whole after 1937, which is before it. */
 /* ONE PAY RULE (claude/project-thread-66k4qs, 2026-12-24): every ground's coin and Level XP by one rule (src/data/ground-rates.js). 2790 lifted the ceilings before
    that engine; both are APPLIED history. */
-/* 3040-deeper-bold-danger-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2804 is APPLIED and this forward file carries it whole. The deepest Depth Limit
+/* 2865-deeper-bold-danger-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2804 is APPLIED and this forward file carries it whole. The deepest Depth Limit
    a player may set on Bold goes from 25 to 35, so what a kill there pays at most rises; nothing falls, so it goes BEFORE the engine. */
-export const OUT_NAME = '3040-deeper-bold-danger-catalogue.generated.sql';
+export const OUT_NAME = '2865-deeper-bold-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

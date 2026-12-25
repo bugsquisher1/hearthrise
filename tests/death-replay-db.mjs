@@ -71,12 +71,14 @@ const holdings = async (db, sids) => ({
   deaths: await deathsOf(db, sids),
 });
 
-/** The party's hunt, `open` (a page polls, the look-ahead on) or closed (the tick saves). `each(at)`: after every step. */
-async function hunt(db, M, { open, exec = makeExec(db), each = async () => {} }) {
+/** The party's hunt, `open` (a page polls, the look-ahead on) or closed (the tick saves). `each(at)`: after every step. `late`: the page opens this
+    long after the hunt began, the tick having saved up to then, so every later save falls that much later too. */
+async function hunt(db, M, { open, late = 0, exec = makeExec(db), each = async () => {} }) {
   const { slots, sids } = await party(db, M);
   const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [sids[0]]));
   const kinds = [];
-  for (let now = start + (open ? POLL_MS + 37 : FLUSH_MS); now <= start + SPAN_MS; now += open ? POLL_MS : FLUSH_MS) {
+  if (late) kinds.push((await M.HS.settleHunt({ exec, user: UID, slot: slots[0], bucket: null, grounds: groundsOf(M), atMs: start + late, mode: 'tick', minWindowMs: 0 })).outcome);
+  for (let now = start + late + (open ? POLL_MS + 37 : FLUSH_MS); now <= start + SPAN_MS; now += open ? POLL_MS : FLUSH_MS) {
     const alive = await q(db, 'select slot from public.hunt_sessions where id = any ($1::uuid[]) and ended_at is null order by slot', [sids]);
     if (!alive.length) break;
     const o = { exec, user: UID, slot: alive[0].slot, bucket: null, grounds: groundsOf(M), atMs: now };
@@ -87,7 +89,7 @@ async function hunt(db, M, { open, exec = makeExec(db), each = async () => {} })
   return { slots, sids, kinds };
 }
 
-export async function suite(M, db, { quick = false } = {}) {
+export async function suite(M, db) {
   const fails = [];
   const arm = (label, bad, detail = '') => { console.log(`  ${bad ? 'RED' : 'ok '}  ${label}  ${bad || detail}`); if (bad) fails.push(label + ': ' + bad); };
   const inPlace = async (sp, fn) => { await db.query(`savepoint ${sp}`); try { return await fn(); } finally { await db.query(`rollback to savepoint ${sp}`); } };
@@ -99,16 +101,16 @@ export async function suite(M, db, { quick = false } = {}) {
     const held = {};
     for (const open of [false, true]) {
       const tag = open ? 'open' : 'closed';
+      let early = 0, leak = null;
+      const each = async (sids) => {
+        if (!open || leak) return;
+        const known = await replaysOf(db), told = new Set((await deathsOf(db, sids)).map((d) => d.ms));
+        const ahead = known.filter((r) => !told.has(r.ms));
+        if (!ahead.length) return;
+        early += 1;
+        for (const sid of sids) { const r = await ask(db, UID, sid); if (r.ok && r.clips.some((c) => ahead.some((a) => a.ms === String(c.at)))) leak = `the replay of ${ahead[0].ms} was answered before its death was`; }
+      };
       await fresh(async () => {
-        let early = 0, leak = null;
-        const each = async (sids) => {
-          if (!open || leak) return;
-          const known = await replaysOf(db), told = new Set((await deathsOf(db, sids)).map((d) => d.ms));
-          const ahead = known.filter((r) => !told.has(r.ms));
-          if (!ahead.length) return;
-          early += 1;
-          for (const sid of sids) { const r = await ask(db, UID, sid); if (r.ok && r.clips.some((c) => ahead.some((a) => a.ms === String(c.at)))) leak = `the replay of ${ahead[0].ms} was answered before its death was`; }
-        };
         const h = await hunt(db, M, { open, each });
         const deaths = await deathsOf(db, h.sids), kept = await replaysOf(db);
         let bad = deaths.length ? null : 'nobody died: ' + h.kinds.join(' ');
@@ -130,7 +132,6 @@ export async function suite(M, db, { quick = false } = {}) {
           if (!bad && spare) bad = `a replay of ${spare.bytes} bytes`;
         }
         arm('DR-KEPT ' + tag, bad, `${deaths.length} deaths, ${kept.length} replays, ${kept.map((k) => k.bytes + ' B').join(', ')}`);
-        if (open) arm('DR-EARLY', leak || (early || quick ? null : 'no save was ever stored ahead of its death'), `${early} polls stood on a death not told yet`);
         held[tag] = { ...await holdings(db, h.sids), answers: h.kinds };
         if (open || !deaths.length) return;
 
@@ -176,6 +177,11 @@ export async function suite(M, db, { quick = false } = {}) {
           arm('DR-GONE', old.error !== 'no_replay' ? 'a replay eight days old is told: ' + JSON.stringify(old).slice(0, 80) : left.length ? 'left: ' + JSON.stringify(left) : null, 'the daily prune took them');
         });
       });
+      if (!open) continue;
+      /* A death only seconds past a save is saved before any page looks ahead: the saves are moved 30 and 60 s, so one of the three has it deep in a span. */
+      const late = [];
+      for (const ms of [30000, 60000]) if (!early && !leak) { late.push(ms / 1000); await fresh(() => hunt(db, M, { open, late: ms, each })); }
+      arm('DR-EARLY', leak || (early ? null : 'no save was ever stored ahead of its death'), `${early} polls stood on a death not told yet${late.length ? `, the saves ${late.pop()} s later` : ''}`);
     }
     for (const [what, open] of [['the door fails', false], ['the door fails', true]]) {
       await fresh(async () => {
@@ -220,7 +226,7 @@ async function mutate(db, only = '') {
       writeFileSync(join(tmp, path), src.replace(find, repl));
     }
     let r;
-    try { r = await suite(await loadEdge(root), db, { quick: true }); } catch (e) { r = { fails: ['threw: ' + e.message] }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (path === 'sql') await db.exec(body); }
+    try { r = await suite(await loadEdge(root), db); } catch (e) { r = { fails: ['threw: ' + e.message] }; } finally { if (tmp) rmSync(tmp, { recursive: true, force: true }); if (path === 'sql') await db.exec(body); }
     console.log(`  ${r.fails.length ? 'KILLED  ' : 'SURVIVED'}  ${what}  ${(r.fails[0] || '').slice(0, 160)}`);
     if (!r.fails.length) survived += 1;
   }

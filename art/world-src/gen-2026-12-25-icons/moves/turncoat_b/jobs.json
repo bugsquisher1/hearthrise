@@ -5,5 +5,165 @@
   "words": "A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one javelin held upright in his left hand at his side.",
   "seed": 712,
   "usage": 1
+ },
+ "idle north-west": {
+  "job": "ec461e6d-265b-43a8-a616-5421f98e30f7",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "783620a3-08fd-4296-88b6-732a3f49f44f",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "4812ff6f-0e5d-4138-ab3d-c0a247bdf6d6",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "237d644d-284c-442d-8023-99139d83e1f8",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "62abbeef-9911-4b17-8d6d-1743a4f554a9",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "adb3bf7d-36d5-49e5-aa24-ad3d10d6569b",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "61cfc4e3-19ea-4668-8adb-f7924c3a6550",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "995859f1-694e-4d5b-97cf-a0618c749215",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "848da657-09ba-4f9d-935e-8dc8a3b9bcf2",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "05ba26e8-cf84-4004-bc6b-5cd6aa9ad184",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "d98d1dc1-8ba9-48c6-85eb-c033cf10fca0",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "3859407a-5640-4c1e-9e59-5ae0911caa4d",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "062d90c4-2c02-43c6-8812-e21a15f084e1",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "4f07a6bb-7b64-40af-8dfe-3ba20f7c47e1",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "42123048-ee5c-4b6c-9187-c577515c899a",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "a15472dd-abee-4329-b66f-be3a57873b6a",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "3e401809-dfe0-42ec-92ed-8a16479b5982",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "84714e96-c425-4d89-abec-697bb450ea1a",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "d5af12d3-48f3-41b7-a1eb-c4ac30c06113",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "a4a7251c-ca50-4b14-9df5-2a6b27a0a598",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "ab191f5c-557c-466d-81cb-ec682b4e86bf",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "b9ef3264-7c59-413a-a0a7-ffb0094187b6",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "6d91afbd-de31-4d6d-aad8-3f0e71370312",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "a0a66e7e-db9a-4565-a54f-46e8753429be",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "80eb81e5-654c-4052-86f2-6b915fa959dd",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "21d12faa-2a9a-41bc-b151-83bdb91ae485",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "35328bc6-7c82-4084-a6f9-87c7051f40c4",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "5ffd287d-38a6-4174-9303-373aeacaf414",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "340db3bd-3fe3-48e3-a66b-a300cae4d755",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "5797c9ae-003c-4ec2-a526-3bb942aad3ce",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "e21f5866-f746-4585-a5fc-bf29961e8aa1",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "f1f5b3be-4d77-4e3d-a51a-3f449aa14073",
+  "usage": 1
+ },
+ "death south": {
+  "job": "4f91b228-70c0-4882-9ec3-189ec57d5e7a",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "6214415b-41fd-402b-9591-529ee7783654",
+  "usage": 1
+ },
+ "death east": {
+  "job": "a83e350b-55f2-4912-b521-6d73b2ecc58d",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "f38bbf14-2112-4dea-b930-f1390d927d95",
+  "usage": 1
+ },
+ "death north": {
+  "job": "c71cf907-22bb-4483-a888-a111bf4cab98",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "641c6a52-360a-4bef-a374-705b495bec09",
+  "usage": 1
+ },
+ "death west": {
+  "job": "b1e761ed-c4bf-4e07-81b5-c8296eba3286",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "dd610bb8-0ce5-4d94-9720-d8b4f25b739f",
+  "usage": 1
  }
 }

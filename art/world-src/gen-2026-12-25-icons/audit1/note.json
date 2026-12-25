@@ -1,0 +1,110 @@
+{
+ "calls": {
+  "clothes": {
+   "slots_n": 64,
+   "job": "ba9cad41-2e49-421a-a9a4-bdbd5ddeefe0",
+   "object": "665b425d-5022-4a09-bf92-fe98882ff2ef",
+   "styles": [
+    "refs/samite_body.png",
+    "refs/warlock_boots.png",
+    "refs/cerecloth_pants.png",
+    "refs/woolen_cloak.png"
+   ],
+   "ids": [
+    "adept_body",
+    "archmage_body",
+    "scholar_body",
+    "sorcerer_body",
+    "adept_boots",
+    "apprentice_boots",
+    "scholar_boots",
+    "sorcerer_boots",
+    "adept_pants",
+    "apprentice_pants",
+    "archmage_pants",
+    "scholar_pants",
+    "sorcerer_pants",
+    "graypelt_cloak",
+    "houndskin_cloak",
+    "traveler_cape"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 6270,
+   "balance_after_submit": 6270,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "materials": {
+   "slots_n": 64,
+   "job": "37f22b3b-03da-4537-84cc-bb0232f122d8",
+   "object": "d2a7c764-3a2d-4226-8474-6a39cbbc1d31",
+   "styles": [
+    "refs/iron_ore.png",
+    "refs/wolf_pelt.png",
+    "refs/tomato.png",
+    "refs/rooks_whistle.png"
+   ],
+   "ids": [
+    "carrot",
+    "turnip_juice",
+    "shrimp",
+    "bear_pelt",
+    "troll_hide",
+    "swarm_heart",
+    "goblin_ear",
+    "demon_shard",
+    "gold_ore",
+    "mithril_ore",
+    "dawnstone_ore",
+    "hawthorn_sprig",
+    "split_rosehip",
+    "road_carnelian",
+    "camp_boar_tusk",
+    "boxwood_horn"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 6270,
+   "balance_after_submit": 6270,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "odds": {
+   "slots_n": 64,
+   "job": "6544e6f4-a954-41d9-9469-32ca0f6183ef",
+   "object": "c49897f8-8de9-4c5e-9f8b-7f5c74b856c4",
+   "styles": [
+    "refs/rooks_whistle.png",
+    "refs/iron_ore.png",
+    "refs/woolen_cloak.png",
+    "refs/big_bones.png"
+   ],
+   "ids": [
+    "smelters_tongs",
+    "furnace_hinge",
+    "nose_ring",
+    "maze_ticket",
+    "oilskin_scarf",
+    "yew_plume",
+    "pit_silt",
+    "pike_ferrule",
+    "void_censer",
+    "iron_whetstone",
+    "mithril_whetstone",
+    "coarse_whetstone",
+    "drakehide_helmet",
+    "wasp_sting",
+    "hunter_necklace",
+    "warlords_torc"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 6270,
+   "balance_after_submit": 6270,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 6240
+}

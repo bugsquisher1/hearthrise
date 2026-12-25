@@ -119,7 +119,7 @@ try {
   await page.waitForSelector('.id-create');
 
   const hidden = [];
-  for (const set of ['tank', 'dual_axes', 'ranger', 'mage', 'healer', 'club', 'ranger']) {
+  for (const set of ['tank', 'javelin', 'dual_axes', 'scythe', 'ranger', 'mage', 'grimoire', 'healer', 'club', 'ranger']) {
     await page.click('[data-id-set="' + set + '"]');
     const lost = await page.evaluate((lines) => lines.filter((line) => {
       const p = [...document.querySelectorAll('.id-create p')].find((e) => e.textContent === line), r = p && p.getBoundingClientRect();
@@ -150,7 +150,7 @@ try {
     await page.fill('[name=hero]', 'x!');
     await page.click('[data-id-enter]');
     await says();
-    for (const set of ['tank', 'club', 'dual_axes', 'mage', 'healer', 'ranger']) {
+    for (const set of ['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'mage', 'grimoire', 'healer', 'ranger']) {
       await page.click('[data-id-set="' + set + '"]');
       for (const c of await cut()) lost8.push(lang + ' ' + set + ': ' + c);
     }

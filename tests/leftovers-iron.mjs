@@ -246,7 +246,7 @@ async function wardrobeRules(open, shot, fails) {
     const all = await words(page, S + '.sp'), counts = [LOOKS.length, LOOKS.filter((id) => OUTFIT_ROWS[id].shop === 'show').length, LOOKS.filter((id) => OUTFIT_ROWS[id].shop === 'place').length];
     if (!new RegExp('All ?' + counts[0] + ' Showpieces ?' + counts[1] + ' Regional Looks ?' + counts[2] + ' Showpieces Available With Premium', 'i').test(all) || !/Other Weapons: Staff Staff Heroes Only/i.test(all)) fails.push('LO-8 the shelves read ' + JSON.stringify(all.slice(0, 400)));
     if (/Crowns|Kept/i.test(all)) fails.push('LO-8 the store is closed and a price shows: ' + JSON.stringify(all));
-    if (!/Frost Reaver Cosmetic Only Weapon Every weapon Dyeable Armor, Fur Available While Premium is active Replaces .+ Unequip$/i.test(await read())) fails.push('LO-8 the worn look reads ' + JSON.stringify(await read()));
+    if (!/Frost Reaver Cosmetic Only Weapon Every weapon except Javelin, Scythe, Grimoire Dyeable Armor, Fur Available While Premium is active Replaces .+ Unequip$/i.test(await read())) fails.push('LO-8 the worn look reads ' + JSON.stringify(await read()));
     await pick(STAFF);
     if (!/Weapon Staff heroes only/i.test(await read()) || !(await page.$(S + '[data-hs-act="wd-equip"]:disabled'))) fails.push('LO-8 a staff look on a sword hero reads ' + JSON.stringify(await read()));
     await pick(PLACE);

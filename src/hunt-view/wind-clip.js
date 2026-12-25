@@ -9,7 +9,7 @@
 //   W4 the whole of it faces the way the attack was aimed when it began (dx, dy), as its mark does; an attack aimed nowhere keeps the unit's facing.
 //   W5 a sprite with no `windup` clip answers null and plays what it always did.
 
-import { clipFacing, asDirDiag } from '../world/core/facing.js';
+import { clipFacing, asDirDiag } from './clip-hook.js';
 import { facingOf } from './scene-pose.js';
 
 export const WIND = Object.freeze({ windup: 'windup', strike: 'lunge', broken: 'stagger', holdMs: 240, graceMs: 1000 });

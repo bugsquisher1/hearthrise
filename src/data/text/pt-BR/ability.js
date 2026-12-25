@@ -111,6 +111,7 @@ export const ABILITY = {
   next_attack: 'Próximo Ataque, {secs} s',
   interrupts: 'Interrompe',
   wind_up: 'Preparação de Golpe',
+  boss_limit: 'Chefes não podem ser interrompidos mais de {n} vezes seguidas.',
   delays: 'Atrasa o Próximo Ataque',
   alone: 'Dano ao Caçar Só',
   does_shield_bash: 'Atinge um único inimigo, interrompe o ataque ou feitiço atual dele e reduz o dano que ele causa em {weaker}% por {secs} segundos.',

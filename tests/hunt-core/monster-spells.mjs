@@ -7,6 +7,9 @@
 //   telegraph-then-land  the mark is fixed at the start, the caster neither swings nor walks, the hit lands at the windup's end on
 //                        the marked hero, the swing clock restarts, the cooldown runs from the start
 //   dropped              a caster killed or reset in its windup lands nothing, closed in the very sub-step
+//   boss-two-in-a-row    every boss that casts, Lord Krell and Hall Hask included, its every wind-up interrupted by Stagger: two end, the third is
+//                        `firm` from its start and lands, and so on; an ordinary monster's all end; the count outlives a saved world and a fight's
+//                        end clears it; a Parry still turns a firm blow
 //   chill-slows          a Chill on the caster stretches its next windup and its next swing interval by slowPm
 //   ranged-off-melee-holds  the one engine (world-step): a holding ranger steps off a blast, the tank holds and takes a ring
 //   spots-avoid-marks    a ranged hero's spot and a kiter's retreat never land on a mark; with no mark, nothing moves
@@ -227,6 +230,43 @@ const cases = {
       if (of(sc, 'dmg').some((x) => x.ability === 't_ring')) return why + ': a dropped cast still landed';
     }
     return null;
+  }),
+  'boss-two-in-a-row': (M) => withSpells(M, [RING], { rat: 't_ring' }, () => {
+    const bosses = Object.keys(M.MONSTERS).filter((k) => M.MONSTERS[k].boss === true && M.MS.castsOf(M.MONSTERS[k]).some((id) => !M.MS.hasCounter(M.MS.spellOn(M.MONSTERS[k], id))));
+    for (const k of ['lord_krell', 'hall_hask', 'rat_king', 'chief_coppercap']) if (!bosses.includes(k)) return k + ' casts nothing: ' + bosses;
+    const play = (kind, o = {}) => {
+      const t = H(M, 1, 13, 3, 'tank', { hp: 9e6, maxHp: 9e6 }), m = mon(M, 10, 0, 14, 3, { kind, target: 1, hp: 9e6, maxHp: 9e6, swingLeftMs: 9e6 });
+      let inst = fightOf(M, [t, m]);
+      const sc = recorder(M, 6), stops = [];
+      for (let i = 0; i <= (o.ms || 200000) / 100; i++) {
+        sc.atMs = i * 100;
+        if (o.save) inst = fightOf(M, M.worldstate.decode(JSON.parse(M.worldstate.encodeText(inst.world))).units);
+        const u = inst.world.units.find((x) => x.id === 10);
+        M.movement.occupancy(inst);
+        M.spells.castSpells(inst, sc);
+        if (o.parry && u.cast && u.cast.firm) M.status.applyStatus(inst, u, M.ST.STATUSES.parried, { u: 1 }, sc);
+        if (u.cast && u.cast.left <= u.cast.ms / 2) stops.push(M.spells.interrupt(inst, u, sc, inst.world.units[0], 'stagger'));
+        M.spells.dropCasts(inst, sc);
+      }
+      const firm = of(sc, 'spell').map((e) => (e.firm === true ? 'F' : '-')).join(''), ends = of(sc, 'spell_end').map((e) => e.why[0]).join('');
+      return { firm: firm.slice(0, ends.length), ends };
+    };
+    const n = M.AD.ABILITY_RULES.bossInterrupts, want = (len, end) => ('i'.repeat(n) + end).repeat(len).slice(0, len);
+    if (n !== 2) return 'a boss is interrupted ' + n + ' times in a row, not 2';
+    for (const kind of bosses) {
+      const r = play(kind);
+      if (r.ends.length < 6 || r.ends !== want(r.ends.length, 'l') || r.firm !== want(r.ends.length, 'l').replace(/i/g, '-').replace(/l/g, 'F')) return kind + ' ended ' + JSON.stringify(r);
+    }
+    const saved = play('rat_king', { save: true }), plain = play('rat_king'), rat = play('rat');
+    if (JSON.stringify(saved) !== JSON.stringify(plain)) return 'a saved world forgets the count: ' + JSON.stringify([saved, plain]);
+    if (!/^i{6,}$/.test(rat.ends) || rat.firm.includes('F')) return 'an ordinary monster is firm: ' + JSON.stringify(rat);
+    const turned = play('rat_king', { parry: true });
+    if (turned.ends !== want(turned.ends.length, 'p')) return 'a Parry no longer turns a firm blow: ' + JSON.stringify(turned);
+    /* two ended, then the boss leaves the fight and comes back: it starts at none */
+    const k = H(M, 1, 13, 3, 'tank'), b = mon(M, 10, 0, 14, 3, { kind: 'rat_king', target: null, spellCds: { '*stopped': 2 } }), inst = fightOf(M, [k, b]), sc = recorder(M, 7);
+    M.movement.occupancy(inst); M.spells.castSpells(inst, sc); b.target = 1;
+    for (let i = 1; i < 300 && !of(sc, 'spell').length; i++) { sc.atMs = i * 100; M.spells.castSpells(inst, sc); }
+    return of(sc, 'spell').length && !of(sc, 'spell')[0].firm ? null : 'a boss that left the fight kept the count: ' + JSON.stringify(of(sc, 'spell'));
   }),
   'chill-slows': (M) => withSpells(M, [{ ...RING, windupMs: 1600 }], { rat: 't_ring' }, () => {
     const chill = M.ST.STATUSES.chill;
@@ -652,6 +692,11 @@ const mutants = [
   { name: 'a spell hit on a shield-holder pays the block rate', case: 'spell-trains-defense-plain', edits: [['src/core/hunt-rewards.js', 'const d = hit ? defenseXp(hit, unitOf(ev.u), false, ctx) : 0;', "const d = hit ? defenseXp(hit, unitOf(ev.u), !!ev.ability && ev.ability !== 'basic', ctx) : 0;"]] },
   { name: 'a casting monster swings through its windup (its blows outrun the Defense bound)', case: 'spell-trains-defense-plain', edits: [['src/core/hunt/damage.js', '    if (u.cast) continue;\n    if (u.swingLeftMs > 0 || !Number.isInteger(u.target)) continue;', '    if (u.swingLeftMs > 0 || !Number.isInteger(u.target)) continue;']] },
   { name: 'the least windup falls under the swing interval over the block multiple', case: 'spell-trains-defense-plain', edits: [['src/data/monster-spells.js', 'export const FAIR_WARNING = Object.freeze({ baseMs: 1200, perRadiusMs: 400 });', 'export const FAIR_WARNING = Object.freeze({ baseMs: 800, perRadiusMs: 400 });']] },
+  { name: 'a boss can be interrupted without end', case: 'boss-two-in-a-row', edits: [[S, '  if (u.cast.firm === true) return false;\n', '']] },
+  { name: 'every monster is firm', case: 'boss-two-in-a-row', edits: [[S, "if ((rowOf(inst, u.kind) || {}).boss === true) setStopped", 'setStopped']] },
+  { name: 'a boss is firm for good', case: 'boss-two-in-a-row', edits: [[S, '  if (!hasCounter(sp)) setStopped(u, 0);\n', '']] },
+  { name: 'the count runs out as a wait does', case: 'boss-two-in-a-row', edits: [[S, 'k === STOPPED ? ms : ms - sc.dtMs', 'ms - sc.dtMs']] },
+  { name: 'the screen is not told', case: 'boss-two-in-a-row', edits: [[S, "...(sp.hides ? { hide: true } : {}), ...firm }));", "...(sp.hides ? { hide: true } : {}) }));"]] },
   { name: 'one cooldown for every spell', case: 'two-spells-own-cooldowns', edits: [[S, '      if (u.spellCds && u.spellCds[id] > 0) continue;', '      if (u.spellCds) continue;']] },
   { name: 'a monster casts only its first spell', case: 'two-spells-own-cooldowns', edits: [[S, '    for (const id of list) {', '    for (const id of list.slice(0, 1)) {']] },
   { name: 'no brace', case: 'shield-braces-marked', edits: [[S, 'marked(sp) && h.shieldWorn === true ? braced : plain', 'plain']] },

@@ -85,6 +85,7 @@ async function pure(base) {
       if (/[{}]|undefined|NaN/.test(says)) fails.push('IE-SAYS ' + a.id + ' names a number its row has not: ' + says);
       if (/this hero|a few|several|Best /i.test(says)) fails.push('IE-SAYS ' + a.id + ' is in the old voice (language guide, section 10): ' + says);
       for (const [word, fact] of HOLDS) if (word.test(says) !== !!fact(a)) fails.push('IE-SAYS ' + a.id + ' ' + (fact(a) ? 'leaves out ' : 'claims ') + word.source + ': ' + says);
+      if (says.endsWith(" Bosses can't be interrupted more than 2 times in a row.") !== (a.interrupts === true)) fails.push('IE-SAYS ' + a.id + ': the limit on a boss: ' + says);
       for (const id of a.prefers || []) if (!says.includes(MONSTER_ROLES[id].name)) fails.push('IE-SAYS ' + a.id + ' does not name ' + MONSTER_ROLES[id].name);
     }
   }
@@ -143,6 +144,7 @@ const MUTANTS = [
   ['IE-KIT a Wand is promised whetstones', 'src/app/iron/create.js', "['tank', 'club', 'dual_axes', 'scythe'].includes(set)", 'true'],
   ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : []", '[]'],
   ['IE-SAYS an ability with no line', 'src/data/text/ability.js', "  does_harrow: '", "  does_harow: '"],
+  ['IE-SAYS no interrupt names the limit on a boss', 'src/shell/ability-says.js', 'ABILITIES[id].interrupts === true ?', 'false ?'],
   ['IE-SAYS a line that claims a Chill', 'src/data/text/ability.js', 'powerful burst of fire.', 'powerful burst of fire and applies Chill.'],
   ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
   ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],

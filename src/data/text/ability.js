@@ -131,6 +131,7 @@ export const ABILITY_TEXT = Object.freeze({
   next_attack: 'Next Attack, {secs}s',
   interrupts: 'Interrupts',
   wind_up: 'Wind-Up',
+  boss_limit: 'Bosses can\'t be interrupted more than {n} times in a row.',
   delays: 'Delays Next Attack',
   alone: 'Damage While Alone',
   does_shield_bash: 'Strikes a single enemy, interrupts its current attack or spell and reduces the damage it deals by {weaker}% for {secs} seconds.',

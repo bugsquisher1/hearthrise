@@ -3315,7 +3315,7 @@
   {
    "id": "spell.answers",
    "category": "spells",
-   "name": "The answers to a wind-up: Parried's window and the push bound",
+   "name": "The answers to a wind-up: Parried's window, the push bound and a boss's limit",
    "sites": [
     {
      "file": "src/data/statuses.js",
@@ -3326,10 +3326,15 @@
      "file": "src/data/abilities.js",
      "text": "pushMaxMs: 4000,",
      "binding": "ABILITY_RULES"
+    },
+    {
+     "file": "src/data/abilities.js",
+     "text": "bossInterrupts: 2,",
+     "binding": "ABILITY_RULES"
     }
    ],
-   "definition": "Parry (the sword's) lays Parried on its target: that monster's next blow inside durationMs, a swing or a wind-up's landing, lands nothing and spends the stack; Stagger (the hammer's) ends its target's wind-up and holds its next swing back the row's pushMs, never past ABILITY_RULES.pushMaxMs (docs/design/redesign/23-spell-audit.md section 4, wave 3)",
-   "range": "durationMs whole sub-steps (validate); pushMaxMs whole sub-steps, a bound (two swings), not a balance value",
+   "definition": "Parry (the sword's) lays Parried on its target: that monster's next blow inside durationMs, a swing or a wind-up's landing, lands nothing and spends the stack; Stagger (the hammer's) ends its target's wind-up and holds its next swing back the row's pushMs, never past ABILITY_RULES.pushMaxMs; a boss's wind-ups end at most ABILITY_RULES.bossInterrupts times in a row, its next one goes through (docs/design/redesign/23-spell-audit.md section 4, wave 3)",
+   "range": "durationMs whole sub-steps (validate); pushMaxMs whole sub-steps, a bound (two swings), not a balance value; bossInterrupts whole, 0 or more",
    "touches": "blows taken from the monsters a sword or a hammer answers, so damage taken, supplies and deaths of a party that slots them",
    "outcomes": [
     "takenPerH",
@@ -3355,6 +3360,14 @@
        "STATUSES",
        "ABILITY_RULES"
       ]
+     },
+     {
+      "file": "tests/hunt-core/monster-spells.mjs",
+      "what": "boss-two-in-a-row",
+      "reads": [
+       "STATUSES",
+       "ABILITY_RULES"
+      ]
      }
     ],
     "verdict": "asserted"
@@ -3367,7 +3380,109 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/abilities.mjs)",
-   "authored": "696e2719281ddd6e"
+   "authored": "e5225ad3c748214f"
+  },
+  {
+   "id": "spell.big-moves",
+   "category": "spells",
+   "name": "The moves that leap, throw, tear loose and run",
+   "sites": [
+    {
+     "file": "src/data/roads.js",
+     "text": "export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520 });",
+     "binding": "LEAP"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const LOOP = Object.freeze({ of: 'harrow', r: 3, clockMs: 26000, ms: 1300 });",
+     "binding": "LOOP"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const RIP = Object.freeze({ of: 'spear_volley', cdMs: 12000, ms: 1400 });",
+     "binding": "RIP"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const FLING = Object.freeze({ of: 'skewer', near: 2, restPm: 250, clockMs: 30000, ms: 800 });",
+     "binding": "FLING"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 });",
+     "binding": "FUSE"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const DASH = Object.freeze({ of: 'cross_cut', r: 3, clockMs: 16000, ms: 1500 });",
+     "binding": "DASH"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const PAGES = Object.freeze({ r: 5, clockMs: 6000 });",
+     "binding": "PAGES"
+    },
+    {
+     "file": "src/data/roads.js",
+     "text": "export const WAVE = Object.freeze({ of: 'circle_of_renewal', r: 6, clockMs: 20000, ms: 700 });",
+     "binding": "WAVE"
+    },
+    {
+     "file": "src/core/hunt/big-moves.js",
+     "text": "const BIG_APART_MS = 1200;",
+     "binding": "BIG_APART_MS"
+    },
+    {
+     "file": "src/core/hunt/big-moves.js",
+     "text": "try { copyAfflictions(inst, dead, [to], u.id, sc, 1000 + Math.round(u.roads.pages / 10)); } finally { sc.emit = emit; }",
+     "binding": "turnPages"
+    }
+   ],
+   "definition": "eight Talents, one a weapon: how far each reaches (tiles), its own clock beside the ability's (clockMs), the share round a Skewer's target (restPm), its time on screen (ms), how long one keeps a party mate's waiting, and Steady, which keeps an enemy just stunned from being stunned again (statuses.js)",
+   "range": "clocks and times whole sub-steps; restPm 0..1000; tiles 1..8",
+   "touches": "hits on a pack, so kills and pay of a party that picks one; settled on real parties 2026-12-25",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-AREA"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "mixed: data and code",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/big-moves.mjs",
+      "what": "every move, watched and with the browser closed",
+      "reads": [
+       "LEAP",
+       "FLING",
+       "WAVE"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-built",
+    "note": "no played bar picks one yet",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "CONFIRMED (read; tests/hunt-core/big-moves.mjs)",
+   "authored": "3c5acdb62a2bddac"
   },
   {
    "id": "spell.default-bar",
@@ -12946,14 +13061,14 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`)",
+    "what": "the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`; how long a Fireball that gathers holds what it lifts `holdMs`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`)",
     "homes": [
      "src/data/signatures.js#SIGNATURES"
     ]
    },
    "flags": [],
    "evidence": "STATED (15-signature-candidates.md starting values; the Lab sizes them)",
-   "authored": "8f44c70e6a04328b"
+   "authored": "f102d6c36d0dd6a5"
   },
   {
    "id": "gear.rarity-hours",
@@ -20194,6 +20309,7 @@
     "clockMs",
     "every",
     "healPm",
+    "holdMs",
     "min",
     "ms",
     "n",
@@ -21002,7 +21118,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 148
+   "typed": 149
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21017,6 +21133,88 @@
     "capPm"
    ],
    "typed": 2
+  },
+  "src/data/roads.js#LEAP": {
+   "pin": "count",
+   "keys": [
+    "landMs",
+    "reach"
+   ],
+   "typed": 2
+  },
+  "src/data/roads.js#LOOP": {
+   "pin": "count",
+   "keys": [
+    "clockMs",
+    "ms",
+    "r"
+   ],
+   "typed": 3
+  },
+  "src/data/roads.js#RIP": {
+   "pin": "count",
+   "keys": [
+    "cdMs",
+    "ms"
+   ],
+   "typed": 2
+  },
+  "src/data/roads.js#FLING": {
+   "pin": "count",
+   "keys": [
+    "clockMs",
+    "ms",
+    "restPm"
+   ],
+   "typed": 3
+  },
+  "src/data/roads.js#FUSE": {
+   "pin": "count",
+   "keys": [
+    "clockMs",
+    "ms"
+   ],
+   "typed": 2
+  },
+  "src/data/roads.js#DASH": {
+   "pin": "count",
+   "keys": [
+    "clockMs",
+    "ms",
+    "r"
+   ],
+   "typed": 3
+  },
+  "src/data/roads.js#PAGES": {
+   "pin": "count",
+   "keys": [
+    "clockMs",
+    "r"
+   ],
+   "typed": 2
+  },
+  "src/data/roads.js#WAVE": {
+   "pin": "count",
+   "keys": [
+    "clockMs",
+    "ms",
+    "r"
+   ],
+   "typed": 3
+  },
+  "src/core/hunt/big-moves.js#BIG_APART_MS": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
+  },
+  "src/core/hunt/big-moves.js#turnPages": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/data/rule-subjects.js#SICKNESS_WHEN": {
    "pin": "count",
@@ -22011,7 +22209,7 @@
    "keys": [
     "·"
    ],
-   "typed": 217
+   "typed": 225
   },
   "src/data/roads.js#HEARTH": {
    "pin": "count",

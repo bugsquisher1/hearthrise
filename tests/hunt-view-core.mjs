@@ -539,6 +539,8 @@ async function rules(M) {
     const group = M.L.lineOf({ key: 's2', type: 'spell', atMs: 1, u: 102, t: 1, spell: 'smoke_pot', shape: 'group', x: 4, y: 4, ms: 2000 }, n);
     const hit = M.L.lineOf({ key: 's3', type: 'dmg', atMs: 1, u: 101, t: 1, amount: 30, ability: 'venom_spray' }, n);
     ok('LOG-6', marked && marked.type === 'status' && marked.text === 'Barn Spider is casting Venom Spray.', 'a marked spell reads ' + JSON.stringify(marked));
+    const firm = M.L.lineOf({ key: 's4', type: 'spell', atMs: 1, u: 101, t: 1, spell: 'venom_spray', shape: 'ring', x: 4, y: 4, ms: 1600, firm: true }, n);
+    ok('LOG-6', firm && firm.text === "Barn Spider is casting Venom Spray. It can't be interrupted.", 'a wind-up no interrupt ends reads ' + JSON.stringify(firm));
     ok('LOG-6', group && group.text === 'Turncoat is casting Smoke Pot on the whole party.', 'a group spell reads ' + JSON.stringify(group));
     ok('LOG-6', hit && hit.text === 'Barn Spider hits Tyler for 30 with Venom Spray.', 'a spell\'s hit reads ' + JSON.stringify(hit));
     ok('LOG-6', M.CT.LOG_TYPES.find((r) => r.id === 'status').events.includes('spell'), 'the Effects filter must read a spell');

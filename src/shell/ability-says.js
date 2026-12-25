@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/ability.js';
 import '../data/text/late/ironhud.js';
-import { ABILITIES, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, alonePmOf } from '../data/abilities.js';
 import { dec } from '../data/lang.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
 import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
@@ -62,7 +62,8 @@ function selfNumbers(s, out) {
   if (s.feedsPm || s.shellsPm) { out.each = dec((s.feedsPm || s.shellsPm) / 10); out.swing = SWING_MAX; }
   if (s.stallsMs) out.delay = secs(s.stallsMs);
 }
-export const abilitySays = (id) => t('ability.does_' + id, abilityNumbers(id));
+/* (every interrupt says the boss's limit: monster-spells.js interrupt) */
+export const abilitySays = (id) => t('ability.does_' + id, abilityNumbers(id)) + (ABILITIES[id].interrupts === true ? ' ' + t('ability.boss_limit', { n: ABILITY_RULES.bossInterrupts }) : '');
 export const abilityHint = (id) => (hasText('ability.hint_' + id) ? t('ability.hint_' + id) : '');
 export const abilitySub = (id) => t('ability.type_' + ABILITIES[id].type) + ' · ' + ABILITIES[id].disciplines.map((d) => t('ability.arm_' + d)).join(', ');
 

@@ -166,6 +166,9 @@ export const ABILITY_RULES = Object.freeze({
   hitLowPm: 500,
   /* The longest a row's `pushMs` may hold back a monster's next swing (a bound, not a balance value: two swings' worth). */
   pushMaxMs: 4000,
+  /* A BOSS'S WIND-UPS are ended at most this many times in a row; its next one goes through (monster-spells.js interrupt). Measured on seven real
+     parties, owner's test 2026-12-25: without it a party that times its interrupts stopped 84 to 100% of a boss's attacks, with it about half. */
+  bossInterrupts: 2,
 });
 
 /* Which abilities an action set skips (AB-11; presets ASSUMED, spec §3.7). */

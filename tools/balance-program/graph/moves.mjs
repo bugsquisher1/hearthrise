@@ -141,6 +141,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.blessing-price': ['+blessing.price'],
   'econ.house': ['+sink.house', '~perk.permanent'],
   'gear.hearth-molds': [['+sink.other', 'a dearer forging takes more gold and parts for each Trait added (hearth-molds.js MOLD.rerolls)']],
+  'signature.upgrade': [['+sink.other', 'more steps a Signature weapon\'s upgrade is charged for take more gold (gear-steps.js SIGNATURE_UPGRADE)']],
   'econ.training': ['+hero.skillXp', '+sink.other'],
   'econ.town-work': ['~town.skill', '~hero.skillXp'],
   'econ.jewelry-crafting': ['+sink.other', '~gear.perk'],

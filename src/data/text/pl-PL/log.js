@@ -3,6 +3,7 @@ export const LOG = {
   party_member: 'Sojusznik',
   spell: '{who} rzuca: {spell}.',
   spell_group: '{who} rzuca na całą drużynę: {spell}.',
+  spell_firm: '{who} rzuca: {spell}. Nie można tego przerwać.',
   attack: '{who} używa: {spell}.',
   countered: '{who} kontruje: {spell} ({ability}).',
   no_effect: '{ability} ({who}) nie działa na: {spell}.',

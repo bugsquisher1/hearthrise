@@ -47,6 +47,8 @@ const SEED = '-4611686018427387904';
    Power Strike, Precision Shot, Frost Lance or Pestilence at a monster winding up, which now lands nothing (src/data/abilities.js `interrupts`).
    Proof: an archive of 3b08b83d8d, the commit before the change, holds every pin here (red on index-writers alone, the leap's line below).
    Written again on the join with 9788230f02 (Hask's Ford, below): every kill count is the interrupts' own, worlds and timelines hold both rules. */
+/* RE-PINNED 2026-12-25 (the same branch, A BOSS IS INTERRUPTED AT MOST TWICE IN A ROW): warrens-4's timeline from the Chief's third wind-up on, kills
+   288 as before. Proof: ABILITY_RULES.bossInterrupts at 99 holds every pin. */
 /* RE-PINNED 2026-11-12 (lane/d-solo-fifteen), DATA ONLY, THE ENGINE UNCHANGED. The pins were stamped on d86e0ac4f (lane/r-engine-profile, 2026-11-10). Proof, by
    laying files into an archive of that commit and running this test there: the CURRENT src/core and supabase/functions/hr-accrue over the pin's data hold
    every pin (the engine profile lane's byte-identity, played); the current src/data moves them. One current data file at a time into the pin's tree:

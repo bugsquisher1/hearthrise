@@ -359,3 +359,4 @@
 {"id":"7e8b02ba","on":"2026-12-25","fn":"hr-accrue","bytes":149,"why":"Bowled Over bursts on its target and takes everything round it: the shape a Talent gives a move (near)"}
 {"id":"fd945c8a","on":"2026-12-25","fn":"hr-accrue","bytes":399,"why":"Let Fly, Bowled Over and Through the Ranks keep their ability's own cooldown and shape between moves (talent-rows.js shapeNow)"}
 {"id":"42b6eeee","on":"2026-12-25","fn":"hr-accrue","bytes":90,"why":"Bowled Over's burst gives the enemies round its target a share of the hit (roads.js FLING restPm)"}
+{"id":"a2cffc99","on":"2026-12-25","fn":"hr-accrue","bytes":666,"why":"a boss's wind-ups are interrupted at most twice in a row: the count, the firm cast and why it is kept beside the waits (S-395)"}

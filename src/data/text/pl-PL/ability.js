@@ -111,6 +111,7 @@ export const ABILITY = {
   next_attack: 'Następny atak, {secs} s',
   interrupts: 'Przerywa',
   wind_up: 'Szykowany cios',
+  boss_limit: 'Bossom nie można przerwać więcej niż {n} razy z rzędu.',
   delays: 'Opóźnia następny atak',
   alone: 'Obrażenia w pojedynkę',
   does_shield_bash: 'Trafia jednego wroga, przerywa jego bieżący atak lub zaklęcie i na {secs} s zmniejsza zadawane przez niego obrażenia o {weaker}%.',

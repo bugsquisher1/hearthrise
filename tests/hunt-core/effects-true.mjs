@@ -4,17 +4,20 @@
 // critical hit was never one, a meal said 5% and gave 3.5%. Each rule had its own unit test, and no test held the number a PLAYER reads to
 // a hunt. This one plays the real settle (fixtures/effect-lab.mjs): one hero's hunt, and the same instants again with one thing changed, so
 // the two blows compared are the same blow. Every Trait, every rank, pick and Vow of every Road, every Hearth attribute and Favored Enemy,
-// every meal and imbuement kind, and every number an item can carry is worn once, and the blows it touches must move by what it says.
+// every meal and imbuement kind, every number an item can carry, every Signature, arrow, bolt and whetstone is worn once, and the blows it touches
+// must move by what it says. (No Clan perk is in the game: the last left with the 2026-10-14 cut, src/core/perks.js. A new one is read here too.)
 //
 //   traits    the percent on its card (render/source-names.js traitRule, rank III; a trade's two)
 //   talents   its row of src/data/roads.js, beside what the same hero already had
 //   gear      the numbers an item carries, meals and imbuements
+//   signatures  the first thing a hunt with one does that the same hunt without it does not, and the numbers in its line (SIGS)
+//   supplies  each ammo's percent in a compare, and what each food and drink restores
 //
 // A blow counts for a claim when it moved by that claim, to the point a whole number allows (`judge`). Not enough such blows, too many that
 // moved by something else, or a sum off by more than MARGIN is red. EXCEPTIONS is the list of claims that do NOT show, each with its reason.
 // IT ONLY SHRINKS: an exception that shows is red too, so a stat that starts to count comes off the list the day it does.
 //
-// mutant-anchors: src/core/hunt/road-rows.js src/core/hunt/amount.js src/data/gear-steps.js
+// mutant-anchors: src/core/hunt/road-rows.js src/core/hunt/amount.js src/core/hunt/consumables.js src/data/gear-steps.js src/data/signatures.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { suiteH4 } from './fixtures/h4.js';
@@ -37,6 +40,11 @@ const EXCEPTIONS = Object.freeze({
   'trait reciprocity': 'no percent on a blow; held: trait-acts.mjs give_back',
   'imbuement life_leech': 'a share of the damage back, no percent on a blow; held: amount.mjs leech',
   'imbuement thrift': 'uses fewer supplies, no percent on a blow; held: amount.mjs supply',
+  /* Gathering Speed (Cooked Shrimp, Cooked Pikeperch): town work is priced in the database (hr_trade_*), and no job there reads a meal, found 2026-12-25. Told to the
+     crafted supplies thread, whose meals each get an effect of their own (claude/project-thread-mnnutn) */
+  'meal gather_speed': 'does nothing: no town job reads a meal',
+  /* two monsters by the same two heroes, the second of them winding up: seen in no quarter hour of hunting */
+  'signature ledgehide_breeches parry': 'too rare to wait for; held: signature-rules.mjs guard-parry',
   /* off a summoned boss Strength moves no hit; Tyler said on 2026-12-25 to make it count (branch claude/project-thread-ul8esz). When that joins, these three come off */
   'stat Strength': 'does nothing on a hunting ground yet', 'stat Ranged Strength': 'does nothing on a hunting ground yet', 'stat Magic Strength': 'does nothing on a hunting ground yet',
 });
@@ -74,8 +82,9 @@ async function load(root) {
   const P = await loadLab(root);
   const { ROADS, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE } = await imp('src/data/roads.js'), { buildOn, effectsOf } = await imp('src/core/roads.js');
   const { TRAITS } = await imp('src/data/traits.js'), { traitRule } = await imp('src/render/source-names.js'), { ABILITIES } = await imp('src/data/abilities.js'), { STATUSES } = await imp('src/data/statuses.js');
+  const { SIGNATURES } = await imp('src/data/signatures.js'), { ammoDamage } = await imp('src/shell/item-verdicts.js'), { AMOUNT } = await imp('src/data/amount.js'), { CONSUMABLES } = await imp('src/data/consumables.js'), { scaleRowOf } = await imp('src/data/danger.js');
   const { COMBAT_BALANCE } = await imp('src/core/combat.js'), { IMBUE_RULES } = await imp('src/data/imbue-rules.js'), { mealPct } = await imp('src/core/hunt/amount.js');
-  const M = { P, ROADS, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE, buildOn, effectsOf, TRAITS, traitRule, ABILITIES, STATUSES, COMBAT_BALANCE, IMBUE_RULES, mealPct };
+  const M = { P, ROADS, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE, buildOn, effectsOf, TRAITS, traitRule, ABILITIES, STATUSES, COMBAT_BALANCE, IMBUE_RULES, mealPct, SIGNATURES, ammoDamage, AMOUNT, CONSUMABLES, scaleRowOf };
   /* (the charms NUMBERS wears, before the first hunt: the engine reads the item list once) */
   for (const [, , over] of NUMBERS) { const id = 'lab_' + Object.keys(over)[0]; P.ITEMS[id] = { id, n: id, slot: 'charm', type: 'charm', ...over }; }
   M.lab = (o) => P.paired({ hunt: GROUND, L: LEVEL, ...o }).S;
@@ -287,6 +296,16 @@ function gear(M) {
     const at = partyFor(M, 'melee_dps', sum === 'taken' ? { party: ['melee_dps'] } : {});
     out.push(['meal ' + type, readAll([type], (ids, spanMs) => ({ [type]: judge(M.lab({ ...at, spanMs, force: SCENES.full, changes: { [type]: buff(type, n) } })[type].pairs[sum], 1 + (sum === 'taken' ? -1 : 1) * M.mealPct(type, n) / 100, { whole: true }) }))[type]]);
   }
+  /* what a meal adds to pay: skill XP by its own percent, and finds by theirs, read at a fifth and at twice as many, since a few percent of a chance is all luck */
+  const kinds = new Set(Object.values(M.P.ITEMS).filter((it) => it.heals && it.buff).map((it) => it.buff.type)), sure = new Set(Object.values(M.P.MONSTERS).flatMap((m) => (m.drops || []).filter((d) => d.ch >= 1).map((d) => d.id)));
+  const PAY = { all_xp: [20, (o) => Object.values(o.delta.xp || {})], drop_rate: [100, (o) => Object.entries(o.delta.items || {}).filter(([id]) => !sure.has(id)).map(([, k]) => k)] };
+  for (const type of kinds) {
+    if (['damage', 'defense'].includes(type)) continue;
+    if (!PAY[type]) { out.push(['meal ' + type, 'no hunt reads it']); continue; }
+    const [n, of] = PAY[type], sum = [0, 0], add = (o) => of(o).reduce((a, x) => a + (Number(x) || 0), 0);
+    M.lab({ ...partyFor(M, 'melee_dps', { party: ['melee_dps'] }), spanMs: type === 'all_xp' ? 180000 : 5400000, windowMs: 60000, changes: { [type]: buff(type, n) }, each: (_n, w) => { sum[0] += add(w.outA); sum[1] += add(w.outB); } });
+    out.push(['meal ' + type, sum[0] > 0 && near(sum[1] / sum[0], 1 + n / 100) <= (n / 100) * (type === 'all_xp' ? 0.02 : 0.25) ? null : sum.join(' and ') + ' where the card says ' + pct(1 + n / 100)]);
+  }
   /* an imbuement's card says its `pm`; the highest tier of each */
   const top = {};
   for (const [id, row] of Object.entries(M.IMBUE_RULES)) if (row.tier && row.pm && !(top[row.key || id] && M.IMBUE_RULES[top[row.key || id]].tier > row.tier)) top[row.key || id] = id;
@@ -296,6 +315,156 @@ function gear(M) {
     const at = partyFor(M, 'melee_dps', sum === 'taken' ? { party: ['melee_dps'] } : {}), hunt = (row.when && HOME[row.when.eq]) || GROUND;
     out.push(['imbuement ' + id.replace(/_\d$/, ''), readAll([id], (ids, spanMs) => ({ [id]: judge(M.lab({ ...at, hunt, spanMs, force: SCENES[sum === 'food' ? 'hurt' : 'full'], changes: { [id]: { wornImbues: () => [{ id, band: 100, msLeft: 7.2e7 }] } } })[id].pairs[sum],
       1 + (sum === 'taken' ? -1 : 1) * row.pm / 1000) }), 400000)[id]]);
+  }
+  return out;
+}
+
+/* ── SIGNATURES ── */
+/* WHAT EACH ONE DOES FIRST, AND THE NUMBER ON ITS CARD. A window is played with it and without it, and the first event the two do not share is its own work:
+   `does(e, p, x)` says whether that is what the card says. `p`: the card's own percents, in order; `x`: { me, ally(id), of(e) the event's share of its target's
+   most Health in percent, was: the event the plain hunt has there, a: its events, b: the changed hunt's, B: the units it ends in }.
+   `then` [sum, factor(p)]: what blows after it must move by, where the first event is only a status laid.
+   The rest of a row is the hunt it is read in: the kit, its bar, the scene, `held` (three monsters on the hero), `foes` (their share of Health) */
+const lays = (status, who) => (e, p, x) => e.type === 'status_on' && e.status === status && (who === 'foe' ? !x.hero(e.t) : who === 'me' ? e.t === x.me : x.hero(e.t));
+const shell = (at) => (e, p, x) => e.type === 'shield' && e.t === x.me && near(x.of(e), p[at]) < 0.1;
+const mends = (at) => (e, p, x) => e.type === 'heal' && !!e.ability && x.hero(e.t) && near(x.of(e), p[at]) < 0.1;
+const again = (of) => (e, p, x) => e.type === 'cast' && e.u === x.me && of.includes(e.ability);
+const costs = (what) => (e, p, x) => e.type === 'cast' && e.u === x.me && !!x.was && x.was.ability === e.ability && what(e, x.was);
+const blow = (who, at, sign = -1) => (e, p, x) => e.type === 'dmg' && !!x.was && x.was.type === 'dmg' && x.was.t === e.t && who(e, x) && near(e.amount, x.was.amount * (1 + (sign * p[at]) / 100)) <= 1.5 + 0.005 * e.amount;
+const less = (at) => (p) => 1 - p[at] / 100, more = (at) => (p) => 1 + p[at] / 100;
+const LOW = { hp: 0.4, mana: 1 }, HALF = { hp: 0.5, mana: 1 }, DYING = { foes: 0.04 };
+const SIGS = Object.freeze({
+  cairn_belt: { kit: 'tank', hp: 0.32, held: true, does: shell(1) },
+  barrow_knights_blade: { kit: 'swordsman', bar: ['cross_cut', 'power_strike', 'lunge'], does: shell(0) },
+  ossuary_helm: { kit: 'tank', bar: ['frost_slam'], does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },
+  grave_lantern: { kit: 'tank', free: true, spanMs: 400000, windowMs: 6000, does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },
+  stable_trolls_maul: { kit: 'melee_dps', bar: ['stagger'], hunt: 'carters_rest', quick: true, spanMs: 400000, does: shell(0) },
+  lurchers_collar: { kit: 'ranger', does: lays('bleed', 'foe') },
+  fledgling_claw: { kit: 'hatchets', does: (e, p, x) => { const last = x.b.slice(0, x.b.indexOf(e)).filter((o) => o.type === 'status_on' && o.t === e.t && o.status === 'bleed').at(-1); return e.type === 'status_on' && e.status === 'bleed' && !!last && last.atMs === e.atMs && e.stacks === last.stacks + 1; } },
+  wyvern_barb_crossbow: { kit: 'crossbow', bar: ['skewer', 'caltrops'], does: lays('poison', 'foe') },
+  floodwater_hatchets: { kit: 'hatchets', does: lays('poison', 'foe') },
+  catacomb_shroud: { kit: 'mage', does: lays('silenced', 'foe') },
+  charred_sabre: { kit: 'swordsman', bar: ['flame_strike'], does: lays('blunted', 'foe'), then: ['allyTaken', () => 0.5] },
+  ferry_pennies: { kit: 'tank', bar: ['mend'], hp: 0.5, held: true, does: lays('blunted', 'foe'), then: ['taken', () => 0.5] },
+  night_carters_boots: { kit: 'healer', hp: 0.45, hunt: 'carters_rest', quick: true, spanMs: 400000, does: lays('blunted', 'foe'), then: ['allyTaken', () => 0.5] },
+  bulls_tooth: { kit: 'ranger', foes: 0.4, does: lays('echo', 'foe') },
+  fleshers_strop: { kit: 'ranger', does: lays('echo', 'foe') },
+  burnmasters_tally: { kit: 'mage', does: (e, p, x) => lays('echo', 'foe')(e, p, x) || lays('guarded', 'hero')(e, p, x), then: ['allyTaken', less(1)] },
+  the_wood_book: { kit: 'mage', windowMs: 6000, does: again(['hoarfrost', 'ember_bed']) },
+  pikemans_gauntlets: { kit: 'swordsman', bar: ['power_strike', 'lunge', 'flame_strike'], windowMs: 6000, does: again(['power_strike', 'lunge']) },
+  coal_runners_bow: { kit: 'ranger', bar: ['flame_volley'], ...DYING, half: true, windowMs: 8000, does: again(['flame_volley']) },
+  provosts_longbow: { kit: 'ranger', windowMs: 8000, does: again(['flame_volley', 'raking_shot']) },
+  hall_fire_wand: { kit: 'mage', bar: ['fireball'], ...DYING, does: (e, p, x) => e.type === 'dmg' && !x.hero(e.t) },
+  brewers_apron: { kit: 'healer', bar: ['circle_of_renewal'], ...HALF, does: (e) => e.type === 'heal' && e.ability === 'brewers_apron' },
+  the_cellar_key: { kit: 'healer', bar: ['green_sickness'], hp: 0.28, does: mends(1) },
+  slake_waders: { kit: 'hatchets', hp: 0.6, does: mends(0) },
+  sallows_wreath: { kit: 'healer', bar: ['green_sickness'], hp: 0.6, does: mends(0) },
+  vault_leech_ring: { kit: 'healer', ...HALF, does: (e, p, x) => e.type === 'heal' && e.ability === 'vault_leech_ring' && near(e.amount, (p[0] / 100) * x.b.filter((o) => o.type === 'dmg' && o.u === x.me && o.atMs === e.atMs && o.ability === 'green_sickness').reduce((n, o) => n + o.amount, 0)) <= 2 },
+  ledgehide_breeches: { kit: 'skirmisher', bar: ['shield_brace'], ...HALF, does: mends(0) },
+  'ledgehide_breeches parry': { kit: 'swordsman', bar: ['parry'], hunt: 'ox_road', quick: true, spanMs: 200000, does: again(['parry']) },
+  bargemans_pole: { kit: 'healer', bar: ['greater_mend'], ...LOW, worst: 0, does: lays('guarded', 'hero'), then: ['allyTaken', less(1)] },
+  bannermans_pavise: { kit: 'tank', does: lays('guarded', 'hero'), then: ['taken', less(0)] },
+  quarry_chain: { kit: 'tank', held: true, does: lays('guarded', 'me'), then: ['taken', less(0)] },
+  grave_guards_mail: { kit: 'mage', bar: ['arcane_barrier', 'fireball'], hp: 0.9, held: true, windowMs: 6000, does: lays('guarded', 'hero'), then: ['taken', less(0)] },
+  teamsters_mitts: { kit: 'swordsman', bar: ['power_strike', 'lunge'], held: true, does: lays('braced', 'me'), then: ['taken', () => 0.5] },
+  drowned_signet: { kit: 'ranger', foes: 0.4, does: lays('emboldened', 'hero'), then: ['allyDealt', more(1)] },
+  kobold_idol: { kit: 'swordsman', bar: ['flame_strike'], does: lays('emboldened', 'hero'), then: ['allyDealt', more(0)] },
+  stokers_ring: { kit: 'mage', does: lays('stoked', 'me'), then: ['dealt', more(0), 'fireball'], windowMs: 6000 },
+  greened_bracers: { kit: 'healer', bar: ['green_sickness', 'greater_mend'], ...LOW, does: lays('steeped', 'me'), then: ['healed', more(0), 'greater_mend'], windowMs: 6000 },
+  troll_pickers_hooks: { kit: 'hatchets', bar: ['gash', 'rend'], does: lays('whetted', 'me'), then: ['dealt', more(0), 'rend'], windowMs: 6000 },
+  lamplighters_robe: { kit: 'mage', bar: ['arcane_barrier', 'fireball', 'frost_lance'], hp: 0.9, held: true, windowMs: 6000, does: lays('kindled', 'me'), then: ['dealt', more(0), 'fireball'] },
+  lock_keepers_chain: { kit: 'healer', bar: ['spring_tide'], ...LOW, does: blow((e, x) => x.hero(e.t), 0) },
+  gatekeepers_plate: { kit: 'tank', does: blow((e, x) => x.hero(e.t), 0) },
+  lead_rein: { kit: 'tank', hp: 0.45, with: { 3: 'convoy_bell' }, does: (e, p, x) => e.type === 'heal' || blow((o) => o.t === x.me, 0)(e, p, x) },
+  convoy_bell: { kit: 'healer', hp: 0.4, with: { 0: 'lead_rein' }, does: (e, p, x) => e.type === 'dmg' || (e.type === 'heal' && !!x.was && x.was.type === 'heal' && x.was.t === e.t && near(e.amount, x.was.amount * (1 + p[0] / 100)) <= 2) },
+  throwers_ring: { kit: 'healer', bar: ['protective_ward'], ...LOW, does: (e, p, x) => { const at = (list) => (list.find((o) => o.type === 'shield' && o.u === x.me && o.atMs === e.atMs) || {}).amount; return near(at(x.b), 2 * at(x.a)) <= 1; } },
+  drovers_hat: { kit: 'healer', bar: ['protective_ward'], ...LOW, does: (e, p, x) => e.type === 'dmg' && e.ability === 'reflect' },
+  the_cold_candle: { kit: 'mage', does: costs((e, was) => e.ability === 'frost_lance' && !!e.saved && !was.saved) },
+  ledger_ring: { kit: 'mage', windowMs: 20000, spanMs: 300000, does: costs((e, was) => e.mana === 0 && was.mana > 0) },
+  lychgate_leggings: { kit: 'healer', hp: 0.5, mana: 0.45, does: costs((e, was) => e.mana === 0 && was.mana > 0) },
+  pyre_priests_hood: { kit: 'mage', does: costs((e, was) => e.mana === 0 && was.mana > 0) },
+  brood_bracers: { kit: 'ranger', windowMs: 12000, arrows: 'steel_arrows', ends: (x) => {
+    let n = 0, free = 0;
+    for (const e of x.b) if (e.u === x.me && (e.type === 'miss' || (e.type === 'dmg' && e.ability === 'basic'))) { if (n === 3) { free++; n = 0; } if (e.type === 'dmg') n++; }
+    return [[(x.outA.hunt.uses.steel_arrows || 0) - free, x.outB.hunt.uses.steel_arrows || 0]]; } },
+  hearth_masons_cloak: { kit: 'healer', hp: 0.01, held: true, plan: { risk: 'bold', danger: 1 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
+  riverstone_earrings: { kit: 'healer', hp: 0.4, mana: 0.3, ends: (x) => [[x.b.filter((e) => e.type === 'heal' && e.u === x.me && ((x.M.ABILITIES[e.ability] || {}).rune || '').includes('water')).length * (x.p[0] / 100) * x.A.get(x.me).maxMana, x.B.get(x.me).mana - x.A.get(x.me).mana]] },
+  sergeants_sash: { kit: 'healer', hp: 1, mana: 0.3, windowMs: 6000, ends: (x) => [...x.A.values()].filter((u) => x.hero(u.id) && !x.b.some((e) => e.u === u.id && ['cast', 'drink'].includes(e.type))).map((u) => [(u.mana - Math.round(u.maxMana * 0.3)) * (1 + x.p[0] / 100), x.B.get(u.id).mana - Math.round(u.maxMana * 0.3)]) },
+});
+/* the scene one of them is read in, the same for both sides */
+const sceneFor = (r, seat) => (r.free ? null : (w) => {
+  for (const u of w.units) {
+    if (u.side === 'hero' && u.alive) { u.hp = Math.max(1, Math.round(u.maxHp * (r.hp ?? 1))); if (u.maxMana) u.mana = Math.round(u.maxMana * (r.mana ?? 1)); }
+    if (u.side === 'mon' && u.alive && r.foes && !(r.half && u.id % 2)) u.hp = Math.max(1, Math.round(u.maxHp * r.foes));
+    if (u.side === 'mon' && r.quick) u.spellCds = {}; // its casts are ready
+  }
+  const me = w.units.filter((u) => u.side === 'hero')[seat];
+  if (r.worst !== undefined) w.units.filter((u) => u.side === 'hero')[r.worst].hp = Math.ceil(w.units.filter((u) => u.side === 'hero')[r.worst].hp / 2);
+  if (r.held && me && me.alive) w.units.filter((u) => u.side === 'mon' && u.alive).slice(0, 3).forEach((m) => { m.target = me.id; });
+});
+/* what a slot decided and what a kill paid are no work of a Signature's */
+const ASIDE = new Set(['rule_passed', 'rule_wait', 'xp', 'xp_group', 'mark']);
+function signatures(M, ids) {
+  return ids.map((name) => {
+    const id = name.split(' ')[0], r = SIGS[name], at = partyFor(M, r.kit, { base: r.plan ? { plan: r.plan } : {} }), p = [...M.SIGNATURES[id].tip.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
+    const { equipment } = at.base;
+    if (r.bar) at.base.bar = (q, i) => (i === at.seat ? r.bar.map(slot) : null);
+    if (r.with) at.base.signature = (q, i) => r.with[i] || null;
+    if (r.arrows) Object.assign(at.base, { equipment: (q, i) => ({ ...equipment(q, i), ...(i === at.seat ? { ammo: r.arrows } : {}) }), bag: (q, i) => (i === at.seat ? { [r.arrows]: { loaded: 9000 } } : {}) });
+    const play = (o) => M.lab({ ...at, hunt: r.hunt || GROUND, force: sceneFor(r, at.seat), windowMs: r.windowMs || 3000, changes: { [id]: { signature: () => id } }, ...o });
+    return ['signature ' + name, readAll([id], (_, spanMs) => {
+      let own = 0, other = 0, odd = '';
+      const ends = [0, 0];
+      play({ spanMs, each: (_n, w) => {
+        const a = w.a.filter((e) => !ASIDE.has(e.type)), b = w.b.filter((e) => !ASIDE.has(e.type));
+        let i = 0;
+        while (i < a.length && i < b.length && JSON.stringify(a[i]) === JSON.stringify(b[i])) i++;
+        const x = { ...w, M, p, a, b, was: a[i], hero: (u) => w.ids.includes(u), of: (e) => (100 * e.amount) / (w.B.get(e.t) || w.A.get(e.t)).maxHp };
+        if (r.ends) { if (i === a.length && i === b.length) for (const [want, got] of r.ends(x)) { ends[0] += want; ends[1] += got; own += got > 0 ? 1 : 0; } return; }
+        if (i === a.length && i === b.length) return;
+        if (b[i] && r.does(b[i], p, x)) own++; else { other++; odd = JSON.stringify(b[i] || null).slice(0, 160); }
+      } });
+      const why = r.ends ? (own >= ENOUGH && near(ends[1] / ends[0], 1) <= 0.05 ? null : ends[1] + ' where the card says ' + ends[0].toFixed(0)) : own >= ENOUGH && other * 5 <= own ? null : own + ' windows start as the card says, ' + other + ' another way' + (odd && ' (' + odd + ')');
+      if (why || !r.then) return { [id]: why };
+      const [sum, f, only] = r.then;
+      const w = judge((play({ spanMs })[id].pairs[sum] || []).filter((q) => !only || q[2] === only), f(p));
+      return { [id]: w && sum + ': ' + w };
+    }, r.spanMs || 200000)[id]];
+  });
+}
+/* ── AMMO, FOOD AND DRINK ── */
+const SHOOTS = { arrows: 'ranger', bolts: 'crossbow', whetstone: 'melee_dps' };
+function supplies(M) {
+  const out = [];
+  /* a compare says ammoDamage (item-verdicts.js) of each */
+  for (const [kind, kit] of Object.entries(SHOOTS)) {
+    const at = partyFor(M, kit), worn = at.base.equipment(at.roles[at.seat], at.seat), ids = Object.keys(M.AMOUNT.ammoSteps).filter((id) => id.endsWith(kind));
+    at.base.bag = (q, i) => (i === at.seat ? Object.fromEntries([worn.ammo, ...ids].filter(Boolean).map((id) => [id, { loaded: 9000 }])) : {});
+    const read = readAll(ids, (names, spanMs) => {
+      const S = M.lab({ ...at, spanMs, force: SCENES.full, changes: Object.fromEntries(names.map((id) => [id, { equipment: () => ({ ...worn, ammo: id }) }])) });
+      return Object.fromEntries(names.map((id) => [id, judge(S[id].pairs.dealt, 1 + M.ammoDamage(id), { whole: true })]));
+    });
+    out.push(...ids.map((id) => ['ammo ' + id, read[id]]));
+  }
+  /* a food's and a drink's card says what it restores, to a hero of the ground's own Level; half at once and half over six seconds. The rest a window's mana
+     moved by is what it moved by with none drunk */
+  const L = M.scaleRowOf(GROUND).refLevel;
+  const gains = (row, kit, none = false) => {
+    const got = [], at = partyFor(M, kit, { L }), stat = kit === 'mage' ? 'hp' : 'mana';
+    const when = [{ metric: stat === 'hp' ? 'self_hp_pct' : 'self_mana_pct', op: 'lt', value: none ? 1 : 11 }]; // one use a window
+    Object.assign(at.base, { bar: (q, i) => (i === at.seat ? [{ id: 's_x', action: { type: 'consume', id: row.id }, conditions: when, join: 'and' }] : null), bag: (q, i) => (i === at.seat && row.source === 'own' ? { [row.id]: { loaded: 9000 } } : {}) });
+    M.lab({ ...at, L, spanMs: 70000, windowMs: 8000, force: heroes(0.1, 0.1), changes: { x: {} }, each: (_n, w) => {
+      const me = w.A.get(w.me), mine = w.a.filter((e) => e.u === w.me), use = mine.filter((e) => e.item === row.id && ['eat', 'drink'].includes(e.type));
+      if (use.length !== (none ? 0 : 1)) return;
+      const sum = (type, of) => mine.filter((e) => e.type === type && (!of || e.item === of)).reduce((n, e) => n + (type === 'cast' ? e.mana || 0 : e.amount), 0);
+      got.push([none ? 0 : use[0].amount, stat === 'hp' ? sum('heal', row.id) : me.mana - Math.round(me.maxMana * 0.1) + sum('cast')]);
+    } });
+    return got;
+  };
+  const idle = gains(M.CONSUMABLES.turnip_juice, 'melee_dps', true).map((g) => g[1]).sort((a, b) => a - b), still = idle[idle.length >> 1];
+  for (const row of Object.values(M.CONSUMABLES)) {
+    const got = gains(row, row.kind === 'drink' ? 'melee_dps' : 'mage').map(([said, gave]) => [said, row.kind === 'drink' ? gave - still : gave]), right = got.filter(([said, gave]) => said === row.amount && near(gave, row.amount) <= 2).length;
+    out.push([row.kind + ' ' + row.id, right >= ENOUGH ? null : 'restores ' + JSON.stringify(got.slice(0, 4)) + ' where its card says ' + row.amount]);
   }
   return out;
 }
@@ -323,10 +492,13 @@ const cases = {
   traits: async (M) => verdict(traits(await lab(M))),
   ...Object.fromEntries(Object.keys(KIT_OF).map((w) => ['talents-' + w, async (M) => verdict(talents(await lab(M), w))])),
   hearth: async (M) => verdict(hearth(await lab(M))),
+  ...Object.fromEntries([0, 1, 2].map((n) => ['signatures-' + (n + 1), async (M) => verdict(signatures(await lab(M), Object.keys(SIGS).filter((_, i) => i % 3 === n)))])),
+  supplies: async (M) => verdict(supplies(await lab(M))),
   gear: async (M) => verdict(gear(await lab(M))),
   /* every exception is one the cases read, so none outlives its row */
-  exceptions: async (M) => { const L = await lab(M), known = (n) => (n.startsWith('trait ') ? !!L.TRAITS[n.slice(6)] : n.startsWith('stat ') ? NUMBERS.some(([w]) => 'stat ' + w === n) : n.startsWith('imbuement ') && !!L.IMBUE_RULES[n.slice(10) + '_1']);
-    const gone = Object.keys(EXCEPTIONS).filter((n) => !known(n)); return gone.length ? 'exceptions of nothing: ' + gone.join(', ') : null; },
+  exceptions: async (M) => { const L = await lab(M), known = (n) => (n.startsWith('trait ') ? !!L.TRAITS[n.slice(6)] : n.startsWith('signature ') ? !!SIGS[n.slice(10)] : n.startsWith('meal ') ? Object.values(L.P.ITEMS).some((it) => it.buff && it.buff.type === n.slice(5)) : n.startsWith('stat ') ? NUMBERS.some(([w]) => 'stat ' + w === n) : n.startsWith('imbuement ') && !!L.IMBUE_RULES[n.slice(10) + '_1']);
+    const gone = Object.keys(EXCEPTIONS).filter((n) => !known(n)); const bare = Object.keys(L.SIGNATURES).filter((id) => !SIGS[id]);
+    return gone.length ? 'exceptions of nothing: ' + gone.join(', ') : bare.length ? 'no hunt reads the Signature ' + bare.join(', ') + ': give it a row of SIGS' : null; },
 };
 
 const RR = 'src/core/hunt/road-rows.js', AM = 'src/core/hunt/amount.js';
@@ -336,5 +508,8 @@ const mutants = [
   { name: 'the Favored Enemy is worth half', case: 'hearth', edits: [[RR, 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;', 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp / 2;']] },
   { name: 'a Trait card promises more than its rank gives', case: 'traits', edits: [['src/data/gear-steps.js', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5])', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 5])']] },
   { name: 'a meal card says more than the meal gives', case: 'gear', edits: [[AM, '(ratioOf(steps) - 1) * 100;', '(ratioOf(steps) - 1) * 150;']] },
+  { name: 'a Signature gives half the shield its card says', case: 'signatures-2', edits: [['src/data/signatures.js', "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }", "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 30 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 30 }"]] },
+  { name: 'better ammo hits no harder than its half', case: 'supplies', edits: [[AM, ': source.ammoSt || 0) + mightSteps(source);', ': (source.ammoSt || 0) / 2) + mightSteps(source);']] },
+  { name: 'the second half of a drink never lands', case: 'supplies', edits: [['src/core/hunt/consumables.js', 'u[OT_KEY[stat]] = later > 0 ?', "u[OT_KEY[stat]] = later > 0 && stat === 'hp' ?"]] },
 ].map((m) => ({ ...m, also: ['src', 'tests/hunt-core/fixtures', ...PLAY_TREES] }));
 await suiteH4('hunt-core/effects-true', cases, mutants);

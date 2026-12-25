@@ -6,6 +6,7 @@
    pairs     beside the sums, every pair of blows itself: S[name].pairs[sum] = [[as it is, changed, ability], ...]. With `state`, what no blow says too,
              read off the two worlds a window ends in: how long an ability of the hero's rests ('rest'), how long a status it laid runs ('lasts'),
              and the most Health it and its allies have ('hp', 'allyHp').
+             With `each(name, { a, b, A, B, me, ids, outA, outB })` a window's two event lists, the units it ends in and what the settle hands the hero are handed over instead, and nothing is summed.
    rates(): the whole hunt played with the change, for what a single blow can't show (time, mana, casts, uses, kills).
 
    A change is a set of play-ground.mjs opts laid over the base for the hero in `seat` (equipment, learned, traits, signature, wornImbues...). */
@@ -36,7 +37,7 @@ export async function loadLab(root) {
   const pct = (r) => (r[0] > 0 ? (r[1] / r[0] - 1) * 100 : null);
   /** `changes` { name: change }; a change with `against: name` is read beside that change in place of the hunt as it is. Answers { run, table }: a row a change,
       the percent each sum moved and how many blows it counts, `moved` the same over the blows the change touched alone, `by` my damage by ability. */
-  function paired({ hunt, L, roles, seat = 0, base = {}, changes, spanMs = 600000, windowMs = 2000, force = null, state = false }) {
+  function paired({ hunt, L, roles, seat = 0, base = {}, changes, spanMs = 600000, windowMs = 2000, force = null, state = false, each = null }) {
     const opts = { holdLevel: true, plan: { risk: 'steady', danger: 1 }, ...base, spanMs, windowMs };
     const names = Object.keys(changes);
     const alt = Object.fromEntries(names.map((n) => { const { against, ...c } = changes[n]; return [n, P.run(hunt, L, roles, { ...seatOpts(opts, c, seat), membersOnly: true })[seat]]; }));
@@ -69,6 +70,7 @@ export async function loadLab(root) {
       for (const n of names) {
         const s = S[n], a0 = changes[n].against ? seen[changes[n].against] : real, b0 = seen[n];
         if (!a0.accrued || !b0.accrued) continue;
+        if (each) { each(n, { a: a0.events, b: b0.events, A: unitsOf(a0), B: unitsOf(b0), me, ids, outA: a0.members[seat], outB: b0.members[seat] }); continue; }
         const A = a0.events.filter((e) => BLOWS.has(e.type)), B = b0.events.filter((e) => BLOWS.has(e.type));
         const pair = (k, x, y, what) => { (s.pairs[k] ||= []).push([x, y, what]); };
         let whole = A.length === B.length;

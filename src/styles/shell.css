@@ -282,7 +282,7 @@
 /* ON THE TOP BAR (UI-10): an icon, a hero's tab or a press of the strip rings inside its own edge, so the ring is whole (an outer ring ran
    off the screen's top edge and read as the open icon's box) and never laps the bar's steel rule. */
 :is(.hs-launchers, .char-strip) [data-coach-ring] { outline-offset: -4px; }
-.hw-hunt[data-coach-ring] { outline-offset: -6px; }
+:is(.hw-hunt, .ca-row, .ca-tab)[data-coach-ring] { outline-offset: -6px; }
 @keyframes hs-coach-ring { 50% { outline-color: var(--world-shadow); } }
 /* the new UI is busier, so the control to press next keeps its ring and beats until it is pressed (owner 2026-12-23) */
 :root[data-ui="iron"] [data-coach-ring] { outline: 3px solid var(--k-ember-3); animation: hs-coach-beat 1.2s steps(1) infinite; }

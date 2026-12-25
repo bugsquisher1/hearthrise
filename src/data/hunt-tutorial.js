@@ -237,11 +237,17 @@ const DOOR_LESSONS = Object.freeze(['food', 'crowd', 'interrupt']);
 const roomStep = (lesson, anchor, more) => step('cellar_' + lesson, t('coach.cellar_' + lesson + '_title'), t('coach.cellar_' + lesson + '_title'), anchor,
   { kind: 'bar_answers', lesson }, { door: true, paced: true, holdOpen: true, when: [{ kind: 'at_door', lesson }], ...more });
 const SUPPLY_WIN = '.hi-supwin.is-open ';
-const SUPPLY_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
+/* A PHONE'S BAR HAS NO SUPPLIES (played on a phone, 2026-12-25: the food card rang nothing): its first empty slot, Configure Action's Food & Drink tab,
+   the meal's row, then Save once that row is the one picked */
+const CFG_WIN = '[data-hs-win="configure-action"]';
+const slotFood = (id) => ['.hb-grid .hb-slot.is-empty', CFG_WIN + ' [data-x="tab"][data-tab="food"][aria-selected="false"]', CFG_WIN + ' .ca-row[data-id="' + id + '"]',
+  CFG_WIN + ':has(.ca-row[data-id="' + id + '"][aria-selected="true"]) [data-x="save"]:not([disabled], [data-idle])'];
+const SUPPLY_HOOKS = Object.freeze([...slotFood('cooked_shrimp'), '.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
 /* ...and the first meal cooked, on a bar that has a food already */
 const ROAST = 'roast_rat', ROAST_RULE = '.hi-rule img[src*="/' + ROAST + '."]';
-const ROAST_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(' + ROAST_RULE + ')) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="' + ROAST + '"]', '.hi-supwin.is-open:has(' + ROAST_RULE + ') [data-hs-act="hi-sup-save"]']);
-const ABILITY_HOOKS = Object.freeze(['[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]']);
+const ROAST_HOOKS = Object.freeze([...slotFood(ROAST), '.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(' + ROAST_RULE + ')) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="' + ROAST + '"]', '.hi-supwin.is-open:has(' + ROAST_RULE + ') [data-hs-act="hi-sup-save"]']);
+/* ...the window opens on the tab used last, the food lesson's on a phone: Abilities first, then the row */
+const ABILITY_HOOKS = Object.freeze([CFG_WIN + ' [data-x="pick"][data-id="{spell}"]', CFG_WIN + ' [data-x="tab"][data-tab="spells"][aria-selected="false"]']);
 /* the Work window's amount, then its Start once that amount is chosen */
 /* the Shop's Buy tab, then the one press that outfits the party */
 const OUTFIT_HOOKS = Object.freeze(['[data-hs-win="shop"] .hw-tab[data-tab="buy"][aria-selected="false"]', '[data-hs-win="shop"] [data-hs-act="outfit"]:not([disabled])']);
@@ -339,6 +345,10 @@ const NEXT_ACTION = Object.freeze({
 });
 
 export const HUNT_TUTORIAL = Object.freeze([
+  /* THE RECRUITS, AHEAD OF EVERY STEP IN TOWN: the Gnawler is fought with them (Tyler 2026-12-25; on a phone the weapon's card stood before them) */
+  step('recruit_town', t('coach.recruit_town_title'), t('coach.recruit_town', { count: RECRUITS.count }),
+    'characters', orGotIt({ atLeast: 2, kind: 'heroes' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'recruits_ready' }],
+      hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
   /* ── THE WEAPON IS THE STYLE, ONCE HOME FROM THE FIRST HUNT (designer 2026-11-12, first-30 play: before any hunt it sent a new
      hero into the bag instead of to the Cellar; the kit's sword needs nothing loaded, and load_shot still catches a bow). ── */
   step('styles', 'Weapons and Fighting Style',
@@ -632,9 +642,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('add_skill', t('coach.add_skill_title'), t('coach.add_skill_any'),
     'action_bar', READ, { reactive: true, gotIt: true,
       when: [{ kind: 'been', hunt: CELLAR }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'any', of: [{ kind: 'unvisited', hunt: FIRST }, { kind: 'in_hunt', hunt: FIRST }] }] }),
-  step('recruit_town', t('coach.recruit_town_title'), t('coach.recruit_town', { count: RECRUITS.count }),
-    'characters', orGotIt({ atLeast: 2, kind: 'heroes' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'recruits_ready' }],
-      hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
   /* One decision, not a form (panel 2026-11-01: a 14-dropdown list at hour one, "I don't know what I don't need yet"): after the
      Thicket the bag knows what piles up, and a plan once set is kept for every hunt after (the first principle). */
   step('loot_rules', 'Loot Rules',

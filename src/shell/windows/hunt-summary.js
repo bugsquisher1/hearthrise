@@ -40,6 +40,7 @@ import { nameOf, bagOf, bagExpandOf, blessingsOf } from '../../session/item-sect
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { lastRoomOf } from '../last-room.js';
+import { recruitsOf } from '../../session/recruit-sections.js';
 import { roomFinds } from '../room-finds.js';
 export { roomFinds };
 import '../../data/text/late/early.js';
@@ -48,7 +49,7 @@ import { resultHtml, patchResult, goldFig } from '../result-block.js';
 import { partyResultHtml, partyResultRows, patchPartyResult, partySpotHead, partyTimes, mateCardsOf } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
-import { heldCard, heldStep, nextPressWords } from '../launcher-coach.js';
+import { heldCard, heldStep, homeFirst, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { townStepsOf, depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
 import { RELIEF, bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
@@ -252,7 +253,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
     /* ...or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
     /* (the new interface keeps what the hero did after, and leaves the stamina's refill to the Hunt Summary's Next Hunt and the HUD: no standing instruction on a report) */
-    const after = cur.live ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen && !ironOn(ctx) ? endCardAfter(cs, cur.id) : '');
+    const last = cur === list[0] && !cur.live ? lastRoomOf(ctx, cs, cur) : null, offer = last && !last.ready && !ironOn(ctx) ? recruitsOf(cs) : null;   // the room left for the party: the phone's card led past the Gnawler (played 2026-12-25)
+    const after = cur.live || (last && !ironOn(ctx)) || homeFirst(ctx) ? '' : afterDoneWords(cs, cur.id, nameOf(cs)) || (cur === list[0] && !huntOpen && !ironOn(ctx) ? endCardAfter(cs, cur.id) : '');
     /* A CLIMB (the Burning Tower) is drawn on the tower with its label rows and keys (./climb-card-door.js, ../tower-words.js climbEnd):
        spat out, never died; the reason line keeps only what the hero did after */
     const tw = towerOf(cs);
@@ -262,7 +264,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
     const wall = ironOn(ctx) ? '' : wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
-    const why = cur.live ? '' : cur === list[0] && ironOn(ctx) && lastRoomOf(ctx, cs, cur) ? t('early.lr_left') : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(toldEnd(ctx, cs, cur), nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, floorOf(cs, cur)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const why = cur.live ? '' : last ? (offer ? t('early.lr_awaits', { boss: MONSTERS[last.boss].name, count: offer.slots.length }) : t('early.lr_left')) : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(toldEnd(ctx, cs, cur), nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, floorOf(cs, cur)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);
@@ -317,7 +319,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     patchWatch(ctx, root, cur, parts);
     /* a climb or a descent starts only at its own door, the Tower window: Hunt again has nothing to send for one */
     /* ...and a trip that ended before the party's room leads back to it (../last-room.js) */
-    const room = cur === list[0] && !huntOpen && ironOn(ctx) ? lastRoomOf(ctx, cs, cur) : null;
+    const room = cur === list[0] && !huntOpen ? lastRoomOf(ctx, cs, cur) : null;
     const again = runRulesOf(cur.hunt) ? null : againOf(cur, room);
     const route = again ? againRoute(partyMembershipOf(cs), again.hunt) : null;
     const go = root.querySelector('[data-hs-act="again"]');
@@ -363,7 +365,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        outgrown", the Next ground row under the sticky foot): the foot's gold press is that ground, Show's own link, and Hunt again goes */
     /* ...and so is Recruit your party (FB-5, art review 2026-11-21 #2; Tyler RD-Q6 a): its press is the foot's, a link to All characters, where
        the one recruit press is (../goto.js `recruits`) */
-    const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;
+    const home = cur === list[0] && !huntOpen && !(room && !room.ready) && homeFirst(ctx);   // a phone's new party cooks, spends its Talent Points and takes its task first: the tip beside the sheet says so
+    const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;
     const toGround = root.querySelector('[data-hs-act="next-ground"]');
     text(toGround, way ? (way.id === 'party' ? way.verb : t('summary.go_ground', { ground: way.name })) : '');
     attr(toGround, 'data-hs-goto', way ? gotoKey(targetOf(way.place)) : null);
@@ -371,13 +374,13 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(toGround, 'is-primary', !!way);
     /* a phone's stacked sheet puts the foot above the steps then (summary.css), so the press is in view as it opens */
     cls(root.querySelector('.hsum-card'), 'is-onward', !!way);
-    if (way) againWhy = '';
+    if (way || home) againWhy = '';
     /* ...and a seat its leader moves reads who picks the next ground, never a dead Hunt again beside the leader's live one (friends playthrough 2026-12-22) */
     const seat = partyMembershipOf(cs), follows = !way && !huntOpen && !trainAgain && cur === list[0] && cur.reason === 'outgrown' && !!seat && !seat.isLeader;
     if (follows) againWhy = seat.leaderName ? t('hunts.off_follower', { leader: seat.leaderName }) : t('hunts.lead_follower');
     /* the Next line never argues with a gold way or a Rejoin ("Next: Sell junk" beside Recruit your party, audit v0.3.10) */
     const back = !trainAgain && !own && !!route && againWord(partyMembershipOf(cs), route) !== 'controls.hunt_again';
-    const card = huntOpen || way || back ? null : heldStep(ctx), next = root.querySelector('[data-hs-act="coach-next"]');
+    const card = huntOpen || way || back || home ? null : heldStep(ctx), next = root.querySelector('[data-hs-act="coach-next"]');
     prop(next, 'hidden', !card); text(next, nextPressWords(card));
     /* A CLIMB'S CARD: its next move is the Tower window (the chest when it gave keys), so that is the card's press; no Hunt again */
     if (climb) {
@@ -389,7 +392,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       prop(go, 'hidden', true);
       cls(toClimb, 'is-primary', town.primary === 'again');
       againWhy = '';
-    } else prop(go, 'hidden', !!cur.live || !!way || follows);
+    } else prop(go, 'hidden', !!cur.live || !!way || follows || home);
     /* the hunt on now has no Hunt again: it is the hunt */
     if (cur.live) againWhy = '';
     for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"], .rp-gear)')) prop(b, 'disabled', sc.pending);
@@ -546,7 +549,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     const list = summariesOf(cs);
     const cur = list.find((s) => s.id === sc.pick) || list[0];
     if (cur && cur.train) { ctx.show('training'); return true; }
-    const args = againOf(cur, cur === list[0] && ironOn(ctx) ? lastRoomOf(ctx, cs, cur) : null);
+    const args = againOf(cur, cur === list[0] ? lastRoomOf(ctx, cs, cur) : null);
     const route = args ? againRoute(partyMembershipOf(cs), args.hunt) : null;
     const how = route ? route.how : null;
     const own = route && (how === 'party' || route.led) ? ownPartyOf(ctx, cs) : null;

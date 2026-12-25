@@ -337,12 +337,16 @@ export async function rules(base) {
     const over = besideSpot({ left: 250, top: 705, width: 50, height: 50 }, null, 90, 1440, 810, 8, 236), press = besideSpot({ left: 370, top: 450, width: 130, height: 46 }, { left: 332, top: 270, width: 776, height: 256 }, 90, 1440, 810, 8);
     if (over.x !== 236 || over.side !== 'bottom' || over.y + 90 > 705 || over.x + over.tip < 250 || over.x + over.tip > 300) fails.push('TO-15 the food card stands at ' + JSON.stringify(over));
     if (press.side !== 'right' || press.x + 250 > 332 || press.y > 473 || press.y + 90 < 473) fails.push('TO-15 the card beside Add Supply stands at ' + JSON.stringify(press));
+    /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the food door's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */
+    const doorHooks = (id) => T.HUNT_TUTORIAL.find((x) => x.id === id).hooks.join(' > ');
+    if (!/hb-slot\.is-empty.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="cooked_shrimp"\].*data-x="save"/.test(doorHooks('cellar_food'))) fails.push('TO-15 on a phone the food door rings ' + doorHooks('cellar_food'));
+    if (!['cellar_crowd', 'cellar_interrupt'].every((id) => /data-tab="spells"\]\[aria-selected="false"/.test(doorHooks(id)))) fails.push('TO-15 an ability door never rings the tab its ability is on');
     /* THE GNAWLER WAITS: home with the recruits in the party, his room comes before every step in town, and goes once it is done */
     const waits = { charLevel: 5, levelXp: 3000, discipline: 'club', huntId: null, inParty: true, self: 0, read: new Set(), hid: new Set(), slots: [strike, food], visited: new Set(['mill_cellar']), talents: { left: 4 }, sellable: 3 };
     const go = T.currentCard({ ...waits, roomWaits: true }), after = T.currentCard({ ...waits, roomWaits: false });
     if (!go || go.id !== 'last_room' || L.coachGround(go) !== 'mill_cellar') fails.push('TO-15 with the Gnawler waiting the coach leads to ' + JSON.stringify(go && go.id));
     if (after && after.id === 'last_room') fails.push('TO-15 the coach leads back to a Gnawler already fought');
-    /* home at Level 5: the recruits card explains itself in town, once the junk is sold: the press outside Heroes, the roles once inside it, and no
+    /* home at Level 5: the recruits card stands first in town, ahead of the junk and the bar (the Gnawler is fought with them, Tyler 2026-12-25), and explains itself: the press outside Heroes, the roles once inside it, and no
        standing instruction (iron play-test 2026-12-21: "Party Roles" printed on both lines, with "Choose a weapon for each recruit") */
     const town = { charLevel: 5, levelXp: 3000, discipline: 'club', huntId: null, inParty: false, self: 0, read: new Set(), hid: new Set(), slots: [strike, null, food, drink], visited: new Set(['mill_cellar']), sellable: 0, upgrades: [],
       recruits: { ready: true, count: 3 }, roster: [{ slot: 0, level: 5, name: 'Wren', open: true, hunting: false }], tally: { held: 0, paid: 1, weight: true, tasks: {}, paidTasks: ['cellar_giant_rats'] } };
@@ -350,12 +354,12 @@ export async function rules(base) {
     let said = null;
     for (let i = 0; i < 3; i++) { const c = T.currentCard(town); if (!c) break; seen.push(c.id); if (c.id === 'recruit_town') { const r = T.cardFor(c, town); said = r.text + ' / ' + r.textIn; } town.read.add(c.id); town.hid.add(c.id); }
     if (!/recruit 3 heroes/.test(said || '') || (said.match(/Party Roles/g) || []).length !== 1 || !/^Party Roles: /.test(said.split(' / ')[1] || '') || /Choose a weapon/.test(said)) fails.push('TO-15 the recruits card reads ' + JSON.stringify(said));
-    const junk = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), sellable: 4 }));
-    if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
+    const junk = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), sellable: 4, kills: 18 }));
+    if (!junk || junk.id !== 'recruit_town') fails.push('TO-15 home with a kill, junk and the recruits ready, the coach leads to ' + JSON.stringify(junk && junk.id) + ', want the recruits');
     /* the bar card names the weapon's own recovery and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
-    const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
+    const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set(['recruit_town']) }), add = T.cardFor(T.currentCard(bare5), bare5);
     if (!add || add.id !== 'add_skill' || !/Click slot 2 on the Action Bar and add Endure/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
-    const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'dig_in', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
+    const mended = T.currentCard(Object.assign({}, bare5, { hid: new Set(), slots: [strike, { type: 'ability', id: 'dig_in', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
     if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Endure on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
     /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): its own recovery is offered
        in the hunt, and the order of the food slots once store food is eaten ahead of its own */
@@ -392,7 +396,7 @@ export async function rules(base) {
     if (fires.join() !== 'true,false,false,false,false,false') fails.push('TO-15 the Great Hearth\'s card shows as ' + fires.join());
     const later = T.currentCard(Object.assign({}, town, { read: new Set(), hid: new Set(), recruits: null, visited: new Set(['mill_cellar', 'meadowbrook_thicket']) }));
     if (later && later.id === 'add_skill') fails.push('TO-15 home from the Thicket the coach still asks for a first skill on the bar');
-    if (seen.indexOf('add_skill') < 0 || seen.indexOf('recruit_town') !== seen.indexOf('add_skill') + 1) fails.push('TO-15 home from the Cellar at Level 5 the coach walks ' + JSON.stringify(seen) + ', want the bar then the recruits');
+    if (seen[0] !== 'recruit_town' || seen[1] !== 'add_skill') fails.push('TO-15 home from the Cellar at Level 5 the coach walks ' + JSON.stringify(seen) + ', want the recruits then the bar');
   }
   /* TO-10 (Tyler 2026-12-06: the first Sewer hunt was stand-and-watch; lane/teach-first-hunt): a party's first Sewer hunt plays its lessons in
      order on the hunt's own clock, each Got it once, naming the party's real heroes, and the one press the next card rings (a healer's tab);

@@ -13,7 +13,7 @@ import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hun
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { huntOf, serverNowOf } from '../session/hunt-sections.js';
+import { groundsSeenOf, huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
 import { TIPS } from '../data/tips.js';
@@ -241,7 +241,22 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return hud ? hud.stepCard(ctx, c) : c; };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+/* ON A PHONE A SHEET HIDES THE TIP FOR THE NEXT STEP (played on one, 2026-12-25): after the recruits joined the Heroes sheet said nothing, and the Gnawler's
+   report offered The Sewer past the meal, the Talents and the task. A new party's next step stands beside the sheet the last one left open, its ring on the
+   next icon (a phone's sheets take each other's place), and Talents open rings Follow Road. */
+const FIRST_STEPS = new Set(['last_room', 'talent_point', 'cook_first', 'sewer_task', 'go_below']), LEFT_OPEN = ['hunt-summary', 'characters', 'talents', 'skills-trade', 'tally'];
+const FOLLOW = ['[data-hs-act="tl-auto-on"]', '[data-pop="auto"][aria-expanded="false"]'].map((q) => '[data-hs-win="talents"] ' + q);
+function phoneCard(ctx, c) {
+  if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
+  if (c.id === 'talent_point' && ctx.wm.isOpen('talents')) return { ...c, rings: FOLLOW };
+  const over = LEFT_OPEN.find((id) => ctx.wm.isOpen(id));
+  return over && coachWindow(c) !== over && !ctx.wm.isOpen(coachWindow(c)) ? { ...c, win: over, textIn: c.text } : c;
+}
+/* a new party, its first ground for four still ahead */
+const sewerAhead = (cs) => { const seen = groundsSeenOf(cs), p = partyMembershipOf(cs); return seen instanceof Set && !seen.has('millrace_sewer') && !!p && p.seats.length > 1; };
+/** Does the phone's report leave the next step to that tip? */
+export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'last_room' && c.id !== 'go_below'; };
 function serverCard(ctx) {
   const cs = ctx.character;
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */

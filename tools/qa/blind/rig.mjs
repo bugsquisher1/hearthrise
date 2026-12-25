@@ -11,7 +11,7 @@ const t0 = Date.now(); let gameMin = 0, page = null, ctx = null, n = 0, errors =
 const log = (o) => appendFileSync(DIR + '/log.jsonl', JSON.stringify({ real: Math.round((Date.now() - t0) / 1000), game: clock(), ...o }) + '\n');
 let skipped = 0; const played = () => (Date.now() - t0) / 60000;
 const clock = () => { const m = Math.round(played() + skipped); return 'day ' + (Math.floor(m / 1440) + 1) + ', ' + String(Math.floor((m % 1440) / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ' since start'; };
-const p = await world.play({ account: 'newplayer', viewport: { width: 1440, height: 810 } });
+const p = await world.play({ account: 'newplayer', viewport: process.env.PHONE ? { width: 844, height: 390 } : { width: 1440, height: 810 } });
 page = p.page; page.setDefaultTimeout(8000); ctx = page.context();
 const wire = (pg) => { pg.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); log({ error: m.text().slice(0, 300) }); } }); pg.on('pageerror', (e) => log({ error: 'pageerror ' + e.message })); };
 wire(page); world.url += '?ui=iron';
@@ -48,6 +48,7 @@ const cmds = {
   /* the player closes the game and comes back later */
   leave: async (a) => { const h = Math.min(24, Math.max(0.1, Number(a.hours))); await shot('before-leaving'); await page.goto('about:blank'); for (let left = h * 60; left > 0.5; left -= 240) { const m = Math.min(240, left); await world.wait(m, { away: true }); skipped += m; } if (world.turnDay) await world.turnDay(); await page.goto(world.url, { waitUntil: 'load' }); await page.waitForTimeout(5000); return `You closed the game and came back ${h} hours later.\n` + await look(); },
   reload: async () => { await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(4000); return look(); },
+  eval: async (a) => JSON.stringify(await page.evaluate(a.js), null, 1),   // dev only, never a blind player's
   state: async (a) => JSON.stringify((await world.db.query(a.q)).rows, null, 1),
 };
 let chain = Promise.resolve();

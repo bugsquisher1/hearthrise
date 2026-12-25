@@ -257,7 +257,10 @@ async function boss(db, M, { arm, rewind, inPlace }) {
       /* a mate's save four polls before his death: the flush is then due after it, so nothing but the kill saves poll k */
       const mate = async (j) => {
         if (j !== k - 4) return;
-        const v = await M.HS.settleHunt({ exec: makeExec(db), user: fx.heroes[1][0], slot: fx.heroes[1][1], mode: 'tick', grounds: groundsOf(M), atMs: start + j * POLL_MS + OFF_MS - 20000 });
+        const atMs = start + j * POLL_MS + OFF_MS - 20000;
+        /* (the poll before this one may be the party's own flush, a save as late as the mate's: the next flush is after the death either way) */
+        if (Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]])) >= atMs) return;
+        const v = await M.HS.settleHunt({ exec: makeExec(db), user: fx.heroes[1][0], slot: fx.heroes[1][1], mode: 'tick', grounds: groundsOf(M), atMs });
         if (v.outcome !== 'paid') throw new Error('the mate did not save: ' + v.outcome + '/' + v.reason);
       };
       if (way === false || way === true) { out[way] = await play(db, M, fx, { polls: POLLS, look: way, at: mate }); return; }

@@ -339,7 +339,7 @@ function nextPocket(inst, k, sc) {
   w.routeIdx += 1;
   /* THE LAP BOUNDARY: the laps run move on, the leader's pending hold pick (targeting.js `holdNext`) takes force,
      and the lap's holder takes the pull (pullLeader) */
-  if (w.routeIdx >= routeOf(inst).length || w.routeIdx - 1 === last) { w.routeIdx = 0; w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }
+  if (w.routeIdx >= routeOf(inst).length || w.routeIdx - 1 === last) { w.routeIdx = 0; if (last < 0) w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }
   /* (a lap done with the ground's exit Level not reached: its last room again) */
   if (inst.ground.rooms === true) { if (w.routeIdx === 0) w.routeIdx = last; if (!w.packs[pocketNow(inst)].alive) spawnPack(inst, pocketNow(inst), sc); }
   w.phase = PHASE.TRAVEL;

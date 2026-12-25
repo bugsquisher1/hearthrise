@@ -399,7 +399,10 @@ const SEED = '-4611686018427387904';
    timelines held: the Warrens' rare weapon rows moved, and a piece another way uses lands at its new share (loot-bands.js OFF_WEIGHT_PM, OFF_WEAPON_PM). */
 /* RE-PINNED 2026-12-25 (the first adventure), DATA MEANT TO MOVE IT: every starting weapon's own ability interrupts a wind-up (src/data/abilities.js `interrupts`,
    Tyler 2026-12-25: the boss teaches the interrupt with the weapon the hero was made with), so warrens-4's world moves, kills held at 281; and sewer-2's TALLY alone,
-   the Sticky Core now dropping from Sump Slimes. Proof: main's abilities.js and monsters.js laid under this engine hold every pin, one of them alone does not. */
+   the Sticky Core now dropping from Sump Slimes. Proof: main's abilities.js and monsters.js laid under this engine hold every pin, one of them alone does not.
+   Joined with v0.3.52's set the same day: every scenario but sewer-2 now has a wind-up a hero stops, so four worlds move for that one
+   reason (kills glade-4 582 to 576, glade-1-kite 151 to 152, muster-steps-4 196 to 197). Proof: this abilities.js alone laid on that set's tree writes these kills, and
+   combat-sim.js, pull-cycle.js and monsters.js alone each keep the old ones. */
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every

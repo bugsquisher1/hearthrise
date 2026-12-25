@@ -14,7 +14,7 @@ declare
   v_def text;
   c_was constant text := 'where t.hunt_id = p_hunt and not t.party order by t.ord, t.task_id limit 1;';
 begin
-  select pg_get_functiondef(p.oid) into strict v_def from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'hr_tally_take_on_entry';
+  v_def := pg_get_functiondef('public.hr_tally_take_on_entry(uuid,integer,text)'::regprocedure);
   if position('NO-CELLAR-TASK' in v_def) > 0 then return; end if;
   if (length(v_def) - length(replace(v_def, c_was, ''))) / length(c_was) <> 1 then
     raise exception 'no-cellar-task: hr_tally_take_on_entry does not hold its anchor once'; end if;

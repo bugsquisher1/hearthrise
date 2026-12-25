@@ -340,6 +340,16 @@ export async function rules(base) {
     /* ON A PHONE THE BAR HAS NO SUPPLIES (played on one, 2026-12-25): the food door's ring goes slot, Food & Drink tab, meal, Save, and an ability's tab comes first when another is up */
     const doorHooks = (id) => T.HUNT_TUTORIAL.find((x) => x.id === id).hooks.join(' > ');
     if (!/hb-slot\.is-empty.*data-tab="food"\]\[aria-selected="false"\].*ca-row\[data-id="cooked_shrimp"\].*data-x="save"/.test(doorHooks('cellar_food'))) fails.push('TO-15 on a phone the food door rings ' + doorHooks('cellar_food'));
+    /* the meal saved in a slot (a phone has no Supplies): on an empty one it goes ahead of the weaker shrimp, on a filled one it stays where it was put */
+    const { saveOpen, openSlot, draftOf } = await imp('src/shell/bar-draft.js'), eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }], join: 'and' });
+    const eaten = async (slots, open) => {
+      let sent = null; const cs = { setHuntOptions: async (_, o) => { sent = o.slots; return { ok: true }; }, read: (k) => (k === 'hunt_settings' ? { preset: 1, slots: slots.map((w, i) => ({ slot: i + 1, ...(w || { empty: true }) })) } : undefined) };
+      openSlot(cs, open); draftOf(cs).draft = eat('roast_rat'); saveOpen(cs, () => {}); await new Promise((r) => setTimeout(r, 0));
+      return sent && sent.map((w) => (w ? w.action.id : null)).filter(Boolean).join();
+    };
+    const first = await eaten([eat('cooked_shrimp'), null], 1), put = await eaten([eat('cooked_shrimp'), eat('salted_shrimp')], 1);
+    if (first !== 'roast_rat,cooked_shrimp') fails.push('TO-15 the Roast Rat saved in an empty slot is eaten in the order ' + first);
+    if (put !== 'cooked_shrimp,roast_rat') fails.push('TO-15 the Roast Rat picked over a filled slot moves: ' + put);
     if (!['cellar_crowd', 'cellar_interrupt'].every((id) => /data-tab="spells"\]\[aria-selected="false"/.test(doorHooks(id)))) fails.push('TO-15 an ability door never rings the tab its ability is on');
     /* THE GNAWLER WAITS: home with the recruits in the party, his room comes before every step in town, and goes once it is done */
     const waits = { charLevel: 5, levelXp: 3000, discipline: 'club', huntId: null, inParty: true, self: 0, read: new Set(), hid: new Set(), slots: [strike, food], visited: new Set(['mill_cellar']), talents: { left: 4 }, sellable: 3 };
@@ -503,7 +513,7 @@ export async function rules(base) {
     is('Talents', say('talent_point').slice(0, 2), ['Talents', 'Open Talents to spend the first points.']);
     /* ONE TIP, BESIDE FOLLOW ROAD (Tyler 2026-12-25: "the placement of the explanations suck"): how points are earned is no card of its own any more */
     const auto = I.stepCard(cx('talents'), card('talent_point'));
-    is('the Talents window', [auto.text, auto.near, auto.got || null, auto.rings.some((q) => /\[data-hs-act="tl-auto-on"\]/.test(q)), auto.rings.some((q) => /\.itl-auto\[data-on="false"\]/.test(q))],
+    is('the Talents window', [auto.text, auto.near, auto.got || null, (auto.rings || []).some((q) => /\[data-hs-act="tl-auto-on"\]/.test(q)), (auto.rings || []).some((q) => /\.itl-auto\[data-on="false"\]/.test(q))],
       ['Pick a Road, then press Follow Road. Each new point is spent automatically.', true, null, true, true]);
     is('a tip that closes a window stands beside its close button', [I.stepCard(cx('talents'), card('sewer_task')), I.stepCard(cx('skills-trade'), card('sewer_task'))].map((c) => [c.near, /\[data-hs-close\]/.test((c.rings || []).join())]), [[true, true], [true, true]]);
     is('Talents left open', say('sewer_task', 'talents'), ['Next: Tasks', 'Close Talents to continue.', 'talents', true]);
@@ -720,10 +730,11 @@ const MUTANTS = [
   /* the designer's 2026-12-10 re-read: a Got it held the recruits card (and every town step) for the visit; the recruits card stood over the town walk */
   ['a Got it keeps its card quiet the whole visit, whatever the Level (TO-11)', 'src/shell/coach-rest.js', "return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64);", 'return visitOf(cs);', 'TO-11'],
   ['a Got it raises the next card at once (TO-11)', 'src/shell/launcher-coach.js', 'next ? Object.assign(r, { quiet: next.id, quietIn: quietKey(cs) }) : r', 'r', 'TO-11'],
+  ['a meal saved in an empty slot waits behind the shrimp (TO-15)', 'src/shell/bar-draft.js', '? strongFirst(next, a.id) : next', '? next : next', 'TO-15'],
   ['the Cellar speaks between its doors (TO-15)', 'src/data/hunt-tutorial.js', 'if (facts.huntId === CELLAR && !r.door) continue;', '', 'TO-15'],
   ['a door\'s card stands with nobody waiting (TO-15)', 'src/data/hunt-tutorial.js', 'at_door: (p, f) => f.door === p.lesson', 'at_door: () => true', 'TO-15'],
   ['the way to the Gnawler is not said (TO-15)', 'src/data/hunt-tutorial.js', 'room_waits: (p, f) => f.roomWaits === true', 'room_waits: () => false', 'TO-15'],
-  ['the recruits card stands over the town walk (TO-11)', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'recruits_ready' }]", "when: [{ kind: 'recruits_ready' }]", 'TO-11'],
+  ['the recruits card stands over the town walk (TO-15)', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'recruits_ready' }]", "when: [{ kind: 'recruits_ready' }]", 'TO-15'],
   /* the away card's outgrown Go to straight to Hunts over a town card, or never to Hunts */
   ['the away card\'s Go to skips town (TO-12)', 'src/shell/windows/away.js', "if (go === 'ground' && groundWay(ctx, slot, own) === 'town')", 'if (false)', 'TO-12'],
   ['the away card\'s Go to never opens Hunts (TO-12)', 'src/shell/windows/away.js', "return cs ? aloneWay(heldCard(own ? ctx : Object.assign({}, ctx, { character: cs }))) : 'hunts';", "return 'town';", 'TO-12'],

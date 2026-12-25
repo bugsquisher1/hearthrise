@@ -445,6 +445,13 @@ export class CharacterSession {
     return this._ask('outfit_set', () => this._server.rpc('hr_outfit_set', { p_slot: this.slot, p_outfit: outfit, p_colors: {}, p_idem: newIdem() }));
   }
 
+  /** Pick the account's one Christmas look, for good (hr_gift_look_pick, 2970-gift-looks.sql): the server holds one an account, and its answer
+      is this hero with it. */
+  async pickGift(look) {
+    if (this._closed || !HUNT_ID.test(String(look))) return { ok: false, error: 'bad_intent' };
+    return this._ask('gift_look_pick', () => this._server.rpc('hr_gift_look_pick', { p_slot: this.slot, p_look: look }), true);
+  }
+
   /* ONE ASK, tracked (intent-ledger.js) from the send to the re-read envelope: the press shows it in flight (press-ack.js). */
   _ask(verb, send, carries) { return this.intents.track(verb, async () => this._settled(await send(), carries === true), this.slot); }
 

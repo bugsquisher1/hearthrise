@@ -107,6 +107,7 @@ export const MORE_WORDS = {
   'Player not found · Right-click a name, then Message': 'Nie znaleziono gracza · Kliknij imię prawym przyciskiem, potem Wiadomość',
   'Unknown command · Whisper: /w Name message': 'Nieznane polecenie · Prywatna wiadomość: /w Imię treść',
   'Town Crier': 'Herold Miejski',
+  'Mute Town Crier': 'Wycisz Herolda',
   Crier: 'Herold',
   'Cry it': 'Ogłoś',
   'No more lines today': 'Na dziś koniec ogłoszeń',

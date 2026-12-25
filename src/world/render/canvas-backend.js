@@ -15,7 +15,7 @@
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced } from '../../render/motion.js';
-import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
+import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam, INSET_EASE_MS, WALK_EASE_MS } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { sizeNow } from '../../render/device-px.js';
@@ -113,6 +113,17 @@ export function createCanvasBackend(o) {
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
   let lastCam = null, camFrom = null, camSide = 0, camLead = null, leadOf = null, insetSince = -Infinity, insetHeard = false;
+  /* THE TOWN STANDS STILL (Tyler 2026-12-25: no window opened or closed in town moves the camera): `framed` is the inset the camera frames by. A hunt takes each new one at once;
+     a walked map only as the hero takes a step, or its view starts afresh (a new map, zoom or window size). `stood`: where the hero stood and how big the view was last frame. */
+  let framed = inset, stood = '', insetFresh = false;
+  function frameBy(hunt, hero) {
+    const now = [hero ? hero.x : '', hero ? hero.y : '', W, H, z].join(), go = hunt || !lastCam || insetFresh || now !== stood;
+    stood = now;
+    if (!go || framed === inset) return;
+    camFrom = reduceMotion() || insetFresh ? null : lastCam;
+    insetSince = win.performance.now();
+    framed = inset; insetFresh = false;
+  }
   const reduceMotion = () => motionReduced(win);
   let frames = 0, msAvg = 0, msLast = 0, last = null, lastView = null;
   /* The names drawn last frame that belong to someone, in canvas px: a press on a name picks its owner. */
@@ -575,14 +586,15 @@ export function createCanvasBackend(o) {
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
     const hunt = map.kind === 'hunt' && !state.qaFrame;
-    const ins = Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}, inset.medal ? { medal: art(inset.medal) } : {});
+    frameBy(hunt, state.hero);
+    const ins = Object.assign(art(framed), framed.keep ? { keep: art(framed.keep) } : {}, framed.medal ? { medal: art(framed.medal) } : {});
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
     const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
     /* the lean toward the fight glides (camera.js steadyLead), from a fresh frame or another hero taken whole */
     const unit = state.hero ? state.hero.unit : null, lead = lastCam && unit === leadOf ? camLead : null;
     const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
-        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: t0 - insetSince });
+        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: (t0 - insetSince) * (hunt ? 1 : INSET_EASE_MS / WALK_EASE_MS) });
     camSide = fv.side; camLead = fv.lead; leadOf = unit;
     if (hunt) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
@@ -938,10 +950,8 @@ export function createCanvasBackend(o) {
       insetHeard = true;
       /* the medallion's height is first heard after a hunt's first frame: the ground's opening zoom is settled again, never faded to later */
       if (next.medal) { if (!rise) { zoomSettled = false; hold = true; } rise = next.medal.bottom; }
-      if (sameInset(next, inset)) return;   // the keep-only cover too: Chat opening at its home eases the camera like any inset change
-      camFrom = reduceMotion() || first ? null : lastCam;
-      insetSince = win.performance.now();
-      inset = next;
+      if (sameInset(next, inset)) return;   // the keep-only cover too
+      inset = next; insetFresh = insetFresh || first;   // the camera takes it on its next frame, or the hero's next step (frameBy)
     },
     /** Under a client point in the last frame: { tile: [x, y], hits }, top-most first; a showing roof hides what is below it. */
     pick(clientX, clientY) {

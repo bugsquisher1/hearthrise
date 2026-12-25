@@ -423,7 +423,7 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
     const page = win.querySelector('.hi-add'), was = page.classList.contains('is-open');
     closePop(el);
     if (was) return;
-    fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).castCtx.bag, restores(NOW.get(el)));
+    fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).castCtx.bag, restores(NOW.get(el)), bankOf(cs));
     style(page, '--hi-was', win.querySelector('.hi-rules').offsetHeight + 'px');   // never shorter than the rules it takes the place of
     openLayer(el, 'pop', page, { doc: ctx.doc, go: hit, keeps: (n) => win.contains(n), onClose: repaint });
     repaint();

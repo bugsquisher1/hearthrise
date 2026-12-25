@@ -805,14 +805,16 @@
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer.is-door { max-height: none; padding-right: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-pointer.is-door > .hs-coach-min { display: none; }
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer.is-door > .hs-coach-text { margin-right: 0; overflow: visible; }
-:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer)::before { content: ''; display: block; position: absolute; width: 10px; height: 10px; border: 0; background: var(--k-ember-3); transform: rotate(45deg); }
-:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="bottom"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: auto; bottom: -9px; }
-:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="left"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: -9px; bottom: auto; }
-:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="right"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: auto; right: -9px; bottom: auto; }
-:root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer[data-side="top"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: -9px; bottom: auto; }
+:root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer:not(.is-min, .is-offer)::before { content: ''; display: block; position: absolute; width: 10px; height: 10px; border: 0; background: var(--k-ember-3); transform: rotate(45deg); }
+:root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="bottom"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: auto; bottom: -9px; }
+:root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="left"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: -9px; bottom: auto; }
+:root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="right"]::before { top: calc(var(--coach-tip, 50%) - 5px); left: auto; right: -9px; bottom: auto; }
+:root[data-ui="iron"] :is(.hs-widget.is-coach-beside, .hs-win-coach.is-near) .hs-pointer[data-side="top"]::before { left: calc(var(--coach-tip, 50%) - 5px); top: -9px; bottom: auto; }
 /* ...and any other card whose control is on the World or its frame stands beside it the same way (hud-room.js tipBeside) */
 :root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer) { box-sizing: border-box; max-height: none; width: var(--coach-cw, 250px); }
 :root[data-ui="iron"] .hs-widget.is-coach-beside .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { overflow: visible; }
+:root[data-ui="iron"] .hs-win-coach.is-near > .hs-pointer:not(.is-min) { position: absolute; z-index: 8; left: var(--coach-x); top: var(--coach-y); box-sizing: border-box; width: 250px; max-height: none; margin: 0; }
+:root[data-ui="iron"] .hs-win-coach.is-near > .hs-pointer:not(.is-min) > .hs-coach-text { overflow: visible; }
 :root[data-ui="iron"] .hs-widget.is-launchers.is-coach-beside > .hs-launchers > .hs-pointer:not(.is-min, .is-offer) { left: var(--coach-x); right: auto; top: var(--coach-y); }
 
 /* ── Settings, Show FPS and Ping (src/shell/play-stats.js) ── */

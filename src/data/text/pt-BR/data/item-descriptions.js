@@ -552,6 +552,8 @@ export const ITEM_DESCRIPTIONS = {
   'A sliver of the Rat King\'s crown, hammered from drain-grate iron. A trader pays well for it': 'Uma lasca da coroa do Rei dos Ratos, batida no ferro da grade de um ralo. Um comerciante paga bem por ela',
   'A scrawny rat tail. It\'s junk, but the shop will give you a coin for it': 'Um rabo de rato magrelo. É tralha, mas a loja dá uma moeda por ele',
   'A thick, fatty slab of raw bear. Cooking turns it into a Bear Steak': 'Um naco grosso e gordo de carne de urso crua. Cozinhando, vira Bife de Urso',
+  'A cut of raw rat with the tail still on. Cooking turns it into Roast Rat': 'Um corte de rato cru, ainda com o rabo. Cozinhando, vira Rato Assado',
+  'A whole rat on a stick, roasted until the tail curls. It heals more than shrimp': 'Um rato inteiro no espeto, assado até o rabo enrolar. Cura mais que camarão',
   'A tough cut of raw wolf meat. Cooking turns it into Roast Wolf': 'Um corte duro de carne de lobo crua. Cozinhando, vira Lobo Assado',
   'A claw sharp enough to shave with. It burns well in the Great Hearth': 'Uma garra tão afiada que dá para fazer a barba. Queima bem na Grande Fogueira',
   'The empty shell the Riftmaw left behind when it died. Keep it to prove you were there': 'A casca vazia que a Boca da Fenda deixou ao morrer. Guarde para provar que você esteve lá',

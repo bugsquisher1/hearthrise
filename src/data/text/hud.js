@@ -240,6 +240,7 @@ export const HUD_TEXT = Object.freeze({
   ir_online: { one: '{n} Player Online', other: '{n} Players Online' },
   ir_retreats: 'Retreats',
   ir_carried: 'Carried',
+  ir_stored: 'In Storage',
   ir_left: 'About {time} left',
   ir_next: 'Next Level: {time}',
   ir_duration: 'Session Duration',

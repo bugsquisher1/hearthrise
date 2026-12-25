@@ -77,6 +77,7 @@ import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
 import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
+import { standInWindow } from './iron-tip.js';
 import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
@@ -455,6 +456,8 @@ export function mountShell(root, o) {
     if (card && card.door) doorWords(ringRoots, card, ring);
     if (card && ring !== doorRing) placeWidgets();   // the card stands beside its ring (hud-room.js tipBeside)
     doorRing = ring;
+    const beside = !!card && card.near === true && uiIron(doc) && !phoneMq.matches;
+    for (const slot of layer.querySelectorAll('[data-hs-win] > .hs-win-coach')) standInWindow(slot, beside && slot.firstElementChild ? ring : null);
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
     if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card));
   }
@@ -488,7 +491,7 @@ export function mountShell(root, o) {
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; a server day that ended; then the party's away seat (town-poll.js). */
-    for (const p of ctx.peers()) { settleDoneJob(p); settleNewDay(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }
+    for (const p of ctx.peers()) { settleDoneJob(p, ctx.account); settleNewDay(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }
     if (ctx.character && (uiIron(doc) || !ironSeen(doc))) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];

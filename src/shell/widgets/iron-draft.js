@@ -43,10 +43,22 @@ export function draftSet(cs, set) {
   return { ...set, slots: d.bar.map((w) => (w ? { ...w, count: counts.get(w.action.id) } : { empty: true })) };
 }
 
-/** Put `id` where its kind's rules read it: own stock before the shop's (bar-assign.js), a shop food or drink after the kind's last rule. The new bar, or null when it is full. Pure. */
+/* own stock that restores more is used before own stock that restores less: the Roast Rat a player just cooked, not the last of the shrimp */
+function strongFirst(bar, id) {
+  const c = CONSUMABLES[id], own = (w) => !!w && w.action.type === 'consume' && !!CONSUMABLES[w.action.id] && CONSUMABLES[w.action.id].kind === c.kind && CONSUMABLES[w.action.id].source !== 'store';
+  const at = bar.map((w, i) => (own(w) ? i : -1)).filter((i) => i >= 0), mine = at.findIndex((i) => bar[i].action.id === id), to = at.findIndex((i) => CONSUMABLES[bar[i].action.id].amount < c.amount);
+  if (mine < 0 || to < 0 || to >= mine) return bar;
+  const order = at.map((i) => bar[i]), out = bar.slice();
+  order.splice(to, 0, order.splice(mine, 1)[0]);
+  at.forEach((i, k) => { out[i] = order[k]; });
+  return out;
+}
+
+/** Put `id` where its kind's rules read it: own stock before the shop's (bar-assign.js), the stronger first, a shop food or drink after the kind's last rule. The new bar, or null when it is full. Pure. */
 export function withSupply(bar, id, rules) {
   const c = CONSUMABLES[id];
-  if (!c || c.source !== 'store') return putOnBar(bar, id);
+  if (!c) return putOnBar(bar, id);
+  if (c.source !== 'store') { const on = putOnBar(bar, id); return on && strongFirst(on, id); }
   const action = { type: 'consume', id }, last = rules.length ? rules[rules.length - 1] : -1;
   const after = bar.findIndex((w, i) => !w && i > last), free = after >= 0 ? after : bar.findIndex((w) => !w);
   if (free < 0) return null;

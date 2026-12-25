@@ -238,6 +238,9 @@ const roomStep = (lesson, anchor, more) => step('cellar_' + lesson, t('coach.cel
   { kind: 'bar_answers', lesson }, { door: true, paced: true, holdOpen: true, when: [{ kind: 'at_door', lesson }], ...more });
 const SUPPLY_WIN = '.hi-supwin.is-open ';
 const SUPPLY_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
+/* ...and the first meal cooked, on a bar that has a food already */
+const ROAST = 'roast_rat', ROAST_RULE = '.hi-rule:has([data-id="' + ROAST + '"])';
+const ROAST_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(' + ROAST_RULE + ')) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="' + ROAST + '"]', '.hi-supwin.is-open:has(' + ROAST_RULE + ') [data-hs-act="hi-sup-save"]']);
 const ABILITY_HOOKS = Object.freeze(['[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]']);
 /* the Work window's amount, then its Start once that amount is chosen */
 /* the Shop's Buy tab, then the one press that outfits the party */
@@ -299,6 +302,8 @@ const NEXT_ACTION = Object.freeze({
   job_due: t('coach.next_job_due'),
   sewer_work: t('coach.next_sewer_work'),
   cook_first: t('coach.cook_first_title'),
+  roast_wait: t('coach.cook_first_title'),
+  first_roast: t('coach.first_roast_title'),
   meal_stored: t('coach.next_meal_stored'),
   party_outfit: t('coach.next_party_outfit'),
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
@@ -490,11 +495,19 @@ export const HUNT_TUTORIAL = Object.freeze([
       inWindow: 'Press Bring all.', hooksFirst: true, hooks: ['[data-hs-win="hunts"] [data-hs-act="bring-all"]', '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="{other}"]'] }),
   /* A PARTY GOES BELOW BEFORE THE WOLVES, right after it is made (Tyler 2026-11-18 "Yes, open at 5"; 02-architecture 8b.1): a four there earns about 1.6x the same
      heroes alone in the Thicket. HER TASK BEFORE THE DOOR (playtest loop 4: a four went straight down and took nothing from her board mid-hunt) */
-  /* CHAPTER 2, THE FIRST MEAL (The First Adventure): Work Time shown on 20 Raw Shrimp, about a minute, while the player takes the Rat King's task */
+  /* CHAPTER 2, THE FIRST MEAL (The First Adventure, Tyler: "you can buy these shitty foods off the shop automatically OR you can cook this food and get x bonus"):
+     Work Time shown on the Cellar's own rat meat, under a minute, while the player takes the Rat King's task */
   step('cook_first', t('coach.cook_first_title'), t('coach.cook_first'), 'crafting',
     { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, paced: true, inWindow: t('coach.cook_first_in'),
-      when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }, { kind: 'carries', item: 'shrimp', n: 20 }],
-      hooks: COOK_HOOKS(20) }),
+      when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }, { kind: 'carries', item: 'raw_rat_meat' }],
+      hooks: ['[data-hs-win="skills-trade"] .wk-job[data-id="rat_roast_b0"][aria-selected="false"]', '[data-hs-win="skills-trade"]:has(.wk-job[data-id="rat_roast_b0"][aria-selected="true"]) .wk-start:not([disabled])'] }),
+  /* ...waited for beside the Work Time it uses, once the Rat King's task is taken: under a minute, and a hero at a job cannot hunt */
+  step('roast_wait', t('coach.cook_first_title'), t('coach.roast_wait'), 'hud_vitals', orGotIt({ kind: 'job_idle' }),
+    { gotIt: true, paced: true, hooks: ['.hi-stam.is-work:not([hidden])'],
+      when: [IN_TOWN, { kind: 'in_party' }, { kind: 'unvisited', hunt: SEWER }, { kind: 'tally_taken', task: KING.id }, { kind: 'job_open' }] }),
+  /* ...and eaten: the meal goes on the bar, ahead of the shrimp (iron-draft.js strongFirst) */
+  step('first_roast', t('coach.first_roast_title'), t('coach.first_roast'), 'world', orGotIt({ kind: 'on_bar', item: ROAST }),
+    { gotIt: true, paced: true, hooks: ROAST_HOOKS, when: [IN_TOWN, { kind: 'unvisited', hunt: SEWER }, { kind: 'any', of: [{ kind: 'stored_item', item: ROAST }, { kind: 'carries', item: ROAST }] }] }),
   step('sewer_task', 'Task: The Rat King',
     t('coach.tamsins_task_party', { label: KING.label }),
     'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in', { label: KING.label }),
@@ -942,6 +955,7 @@ const FACTS = Object.freeze({
     return st >= 0 && ownVersionOf(f.slots[st].id) === p.item && !f.slots.some((s) => s && s.id === p.item && !on(s)) ? true : own >= 0 && (st < 0 || own < st);
   },
   carries: (p, f) => known(f.carried, (c) => c[p.item] >= (p.n || 1)),
+  on_bar: (p, f) => (Array.isArray(f.slots) ? f.slots.some((s) => on(s) && s.type === 'consume' && s.id === p.item) : null),
   stored_item: (p, f) => known(f.bank, (b) => b[p.item] >= (p.n || 1)), // in Storage, where a job's goods land (playtest loop 12)
   rune_unowned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) !== null : null),
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),
@@ -1047,7 +1061,7 @@ const FACTS = Object.freeze({
 });
 const PARAMS = Object.freeze({ monster_up: ['monster'], outfit_ready: ['n'], task_kills: ['task', 'n'], task_kills_under: ['task', 'n'], food_short: ['n'], bar_answers: ['lesson'], at_door: ['lesson'], unvisited: ['hunt'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
-  carries: ['item'], stored_item: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
+  carries: ['item'], stored_item: ['item'], on_bar: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
 /* One fact as true / false / null; `any` is true once one is, null when none is and one is unknown. */
 function judge(d, f, c) {

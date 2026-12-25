@@ -180,6 +180,7 @@ export const HUD = {
   ir_online: '{n} [gracz|gracze|graczy] online',
   ir_retreats: 'Odwroty',
   ir_carried: 'W torbie',
+  ir_stored: 'W Magazynie',
   ir_left: 'Wystarczy na około {time}',
   ir_next: 'Następny Poziom: {time}',
   ir_duration: 'Czas trwania sesji',

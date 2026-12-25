@@ -6,16 +6,13 @@
 // the server says which is next and one the player has done, hid or read is passed by. This says where the card stands and what is pressed next: a
 // window left open over it says to close it, so no step waits unseen behind one. Nothing is stored: every answer is the card's and the open windows'.
 //
-//   stepCard(ctx, card)   the held card as it stands now: its words, its place (`win`), its controls (`rings`, deepest first) and its press (`got`, `shuts`)
-//   stepOn(ctx, card)     the explanation's Next: on to its second half
+//   stepCard(ctx, card)   the held card as it stands now: its words, its place (`win`), its controls (`rings`, deepest first), its press (`shuts`), and `near`: inside its window it stands beside that control (iron-tip.js)
 //   reportStep(ctx, card) { title, text } while the Hunt Report should be closed for a step, else null (windows/report-foot.js, report-next.js)
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/early.js';
 import '../data/text/late/roads.js';
 import '../data/text/late/ironhud.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { ROAD_RULES } from '../data/roads.js';
-import { TALENT_RESET } from '../data/talent-reset.js';
 import { t } from '../render/player-text.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
@@ -40,8 +37,6 @@ const PRIZE = [':is([data-hs-act="rare-give"], [data-hs-act="rare-don"]):not([hi
 const prizeWaits = (ctx) => !!(ctx.doc && PRIZE.some((q) => ctx.doc.querySelector(q)));
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
-/* the heroes who pressed the explanation's Next, for this page: a reload explains it again */
-const READ = new WeakSet();
 
 /* The window on top, Chat and its like left out. */
 function topOf(wm) {
@@ -51,12 +46,9 @@ function topOf(wm) {
 /* The first steps are a new party's: the first ground for four is still ahead. */
 const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof Set && !seen.has(SEWER); };
 
-/* The talents, explained once and in two parts: what a point is, then the switch that spends them. */
-function talentsCard(card, cs) {
-  if (!READ.has(cs)) return { ...card, said: true, part: 'tree', win: 'talents', whole: true, title: t('early.gs_title'), text: t('early.gs_tree', { level: ROAD_RULES.opensAt, to: ROAD_RULES.steadyTo }), got: t('early.gs_on'), rings: [] };
-  return { ...card, said: true, part: 'auto', win: 'talents', whole: true, title: t('roads.auto'), text: t('early.gs_auto', { level: TALENT_RESET.freeUntilLevel }),
-    rings: [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])')] };
-}
+/* The talents, on the choice itself: the Auto-Allocate panel says what each Road is for, so the card only says what the press does. */
+const talentsCard = (card) => ({ ...card, said: true, part: 'auto', win: 'talents', whole: true, near: true, title: t('early.gs_title'), text: t('early.gs_auto'),
+  rings: [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])')] });
 
 export function stepCard(ctx, card) {
   if (!card || card.spent) return card;
@@ -73,16 +65,11 @@ export function stepCard(ctx, card) {
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {
     if (top === REPORT) return reportWaits(ctx) ? { ...card, win: null, rings: [...PRIZE, inWin(REPORT, '.rp-close')] } : card;
-    return { ...card, said: true, part: 'close_' + top, win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, rings: [inWin(top, '.hs-win-coach [data-hs-close]')] };
+    return { ...card, said: true, part: 'close_' + top.replace(/-/g, '_'), win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, near: true, rings: [inWin(top, '.hs-win-head [data-hs-close]')] };
   }
-  if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card, ctx.character) : { ...card, said: true, title: t('early.gs_title'), text: t('early.gs_talents') };
-  return card.id !== 'sewer_task' || top === 'tally' ? card : { ...card, said: true, text: t('early.gs_tasks'), rings: BOARD };
-}
-
-export function stepOn(ctx, card) {
-  if (!card || card.part !== 'tree') return false;
-  READ.add(ctx.character);
-  return true;
+  if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card) : { ...card, said: true, title: t('early.gs_title'), text: t('early.gs_talents') };
+  if (top === step.win) return { ...card, near: true, whole: true };
+  return card.id !== 'sewer_task' ? card : { ...card, said: true, text: t('early.gs_tasks'), rings: BOARD };
 }
 
 /* The report leads to a step only once the recruits it offers are in the party. */

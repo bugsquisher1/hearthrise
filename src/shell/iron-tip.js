@@ -77,3 +77,15 @@ export function standTip(host, card, from, cols, way, height, gap) {
   host.classList.toggle('is-coach-waiting', !at);
   return at;
 }
+
+/** Stand the coach's card in a window's own `slot` (shell.js .hs-win-coach) beside `ring`, a control of that window; with none on screen it keeps its band under the title.
+    A control in a panel over the window (`.itl-pop`) gets it beside the panel. */
+export function standInWindow(slot, ring, gap = 8) {
+  const card = slot.querySelector(':scope > .hs-pointer:not(.is-min)'), win = slot.parentElement, near = !!card && !!ring && win.contains(ring);
+  slot.classList.toggle('is-near', near);
+  if (!near) return;
+  const from = win.getBoundingClientRect(), rel = (el) => { const q = el.getBoundingClientRect(); return { left: q.left - from.left - win.clientLeft, top: q.top - from.top - win.clientTop, width: q.width, height: q.height }; };
+  const panel = ring.closest('.itl-pop'), at = besideSpot(rel(ring), panel && rel(panel), card.offsetHeight, win.clientWidth, win.clientHeight, gap);
+  for (const [k, v] of [['--coach-x', at.x + 'px'], ['--coach-y', at.y + 'px'], ['--coach-tip', at.tip + 'px']]) if (slot.style.getPropertyValue(k) !== v) slot.style.setProperty(k, v);
+  if (card.getAttribute('data-side') !== at.side) card.setAttribute('data-side', at.side);
+}

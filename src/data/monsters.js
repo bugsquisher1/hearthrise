@@ -130,14 +130,14 @@ export const MONSTERS = {
   rat: { name: 'Giant Rat', icon: '🐀', tier: 1, level: 2, cls: 'vermin', family: 'Vermin',
     role: 'swarm', roomPm: { hp: 1000, atk: 750 },
     hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,
-    drops: [{ id: 'wheat', everyHours: 0.06, ch: 0.741, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 0.866, band: 'common' },
+    drops: [{ id: 'raw_rat_meat', ch: 1, band: 'common' }, { id: 'wheat', everyHours: 0.06, ch: 0.741, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 0.866, band: 'common' },
       { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.33, band: 'uncommon' }] },
   /* THE MILL CELLAR'S ROOMS (The First Adventure, Tyler 2026-12-25): the small Rat, the armored beetle, the spiders that swarm and the
      miniboss. `roomPm`: this row's own share of its role's health and blow on a formula ground (monster-formula.js derivedRow) */
   cellar_rat: { name: 'Rat', icon: '🐀', tier: 1, level: 1, cls: 'vermin', family: 'Vermin',
     role: 'swarm', roomPm: { hp: 600, atk: 500 },
     hp: 5, atk: 2, aim: 13, evasion: 6, def: 0, xp: 10, gp: [1, 1], formula: true, speed: 3600,
-    drops: [{ id: 'bones', everyHours: 0.0513, ch: 0.866, band: 'common' }] },
+    drops: [{ id: 'bones', everyHours: 0.0513, ch: 0.866, band: 'common' }, { id: 'raw_rat_meat', ch: 1, band: 'common' }] },
   grain_beetle: { name: 'Grain Beetle', icon: '🪲', tier: 1, level: 3, cls: 'vermin', family: 'Vermin',
     role: 'swarm', roomPm: { hp: 900, atk: 800 },
     hp: 8, atk: 3, aim: 14, evasion: 6, def: 1, xp: 18, gp: [1, 1], formula: true, speed: 2400,
@@ -153,7 +153,7 @@ export const MONSTERS = {
     hp: 60, atk: 5, aim: 18, evasion: 8, def: 1, xp: 120, gp: [10, 20], formula: true, speed: 3000,
     spells: ['gnawing_lunge'], phases: { addsPm: 500, enragePm: 100, enrageAtkPm: 1050 },
     /* a new party's first prize (OSRS and AFK Arena both hand an early boss's killer something to wear): a helmet of each weight, every time */
-    drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'bronze_helm', ch: 1, band: 'common' }, { id: 'leather_helmet', ch: 1, band: 'common' }, { id: 'apprentice_helmet', ch: 1, band: 'common' }] },
+    drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'raw_rat_meat', ch: 1, band: 'common' }, { id: 'bronze_helm', ch: 1, band: 'common' }, { id: 'leather_helmet', ch: 1, band: 'common' }, { id: 'apprentice_helmet', ch: 1, band: 'common' }] },
   hive_wasp: { name: 'Hive Wasp', icon: '🐝', tier: 1, level: 4, cls: 'vermin', family: 'Vermin',
     /* one override (weapon): it flies, so the T1 bow finally has a target. */
     weaponWeak: 'ranged', weaponResist: [],

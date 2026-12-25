@@ -282,21 +282,24 @@ export function patchBody(pane, ctx, html, msg) {
 
 /**
  * What Add Supply offers of `kind`: every food or drink carried or sold that has no rule yet, what the hero carries first, each run from the
- * least it restores to the most: [{ kind, id, name, n, price, amount }]. `price` is null for one carried. Pure over the server's sections.
+ * least it restores to the most: [{ kind, id, name, n, price, amount, stored }]. `price` is null for one the player has. One that lies in Storage (`bank`) is offered
+ * too, `stored` true: the server feeds a hunt from there once a rule names it (1176-hunt-restock-storage.sql). Pure over the server's sections.
  */
-export function offersOf(kind, set, bag) {
+export function offersOf(kind, set, bag, bank = []) {
+  const inBank = new Map((bank || []).map((b) => [b.id, b.qty])), carries = new Set((bag || []).filter((b) => b.qty > 0).map((b) => b.id));
+  bag = (bag || []).concat((bank || []).filter((b) => b.qty > 0 && !carries.has(b.id)));
   const have = new Set(set.slots.filter((s) => !s.empty).map((s) => s.action.id));
   const run = tableOf('food', { discipline: set.discipline, role: set.role, bag, store: set.store, set }).runs.find((x) => x.kind === kind);
-  return (run ? run.rows : []).map((r) => ({ kind, id: r.action.id, name: r.name, n: Number.isInteger(r.carry) ? r.carry : 0, price: r.store ? r.price : null, amount: r.amount, store: r.store }))
+  return (run ? run.rows : []).map((r) => ({ kind, id: r.action.id, name: r.name, n: Number.isInteger(r.carry) ? r.carry : 0, price: r.store ? r.price : null, amount: r.amount, store: r.store, stored: !r.store && !carries.has(r.action.id) && inBank.has(r.action.id) }))
     .filter((r) => !have.has(r.id) && (r.n > 0 || (r.store && r.price !== null)))
     .sort((a, b) => Number(a.store) - Number(b.store) || a.amount - b.amount);
 }
 
 /** Fill the Add Supply page: food and drink side by side, each with what it restores and what it costs. `set`: the settings with the window's unsaved slots. */
-export function fillOffers(pane, ctx, set, bag, restores) {
-  const all = WINDOW_KINDS.map((k) => [k, offersOf(k, set, bag)]).filter(([, l]) => l.length);
+export function fillOffers(pane, ctx, set, bag, restores, bank) {
+  const all = WINDOW_KINDS.map((k) => [k, offersOf(k, set, bag, bank)]).filter(([, l]) => l.length);
   const offer = (r) => '<button type="button" class="hh-seg" data-hs-act="hi-rule" data-x="pick" data-id="' + esc(r.id) + '" data-kind="' + r.kind + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, r.id) + '</span><b>' + esc(r.name) + '</b>'
-    + givesHtml(r.kind, restores(r.kind, r.amount)) + '<span class="hi-stock"><b>' + (r.price === null ? whole(r.n) : gold(r.price)) + '</b><small>' + t(r.price === null ? 'hud.ir_carried' : 'ironhud.shop_each') + '</small></span></button>';
+    + givesHtml(r.kind, restores(r.kind, r.amount)) + '<span class="hi-stock"><b>' + (r.price === null ? whole(r.n) : gold(r.price)) + '</b><small>' + t(r.stored ? 'hud.ir_stored' : r.price === null ? 'hud.ir_carried' : 'ironhud.shop_each') + '</small></span></button>';
   pane.querySelector('.hi-add').innerHTML = (all.length ? all.map(([k, l]) => '<div class="hi-offers">' + IK.sec(KIND_NAME[k]) + l.map(offer).join('') + '</div>').join('')
     : '<p class="hi-rule-none">' + t('ironhud.no_other') + '</p>');
 }

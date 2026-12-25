@@ -426,7 +426,6 @@ export function actCoach(ctx, el, action, ev) {
        under a box still showing the last, and its Got it would finish a card nobody read (a skipped step, QA 2026-11-04). */
     const on = ev.target && ev.target.closest ? ev.target.closest('.hs-pointer') : null;
     if (on && on.getAttribute('data-tutorial') !== card.id) return true;
-    if (card.part && drawnHud()?.stepOn(ctx, card)) { placeCoach(el, windowCoachHtml(ctx, heldCard(ctx))); return true; }
     /* ONE GOT IT RULE (12-targets 24.7): a card HELD past its own fact for its reading time gives way at once to the card the chain is already
        on (a press always acts, 2026-11-20); a LIVE card's Got it keeps the tip it would raise quiet for the visit (QA pass 16 A) */
     const live = pointerCardOf(cs, coachFactsOf(cs, ctx.account || null));

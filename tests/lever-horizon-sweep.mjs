@@ -62,6 +62,8 @@ import { isMain } from './_is-main.mjs';
 /* THE ACCEPTED COLUMNS: settle-read columns client verbs write mid-hunt, neither refused nor held, each with the reason it is not a dodge
    of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. */
 export const ACCEPTED = Object.freeze([
+  { col: 'hr_clan_boss_fights.*', verbs: ['hr_clan_boss_call'],
+    why: 'the Call only makes a new fight (2785-clan-boss.sql: one insert, on conflict do nothing, never an update): a settle reads a fight through the account\'s own fighter row of it, which only Enter writes, and Enter refuses an open hunt. No running window reads the new row, and an older fight\'s week and end never move' },
   { col: 'hr_gm_events.*', verbs: ['hr_gm_event_make', 'hr_gm_event_end'],
     why: 'a live event the Game Master schedules (2060-gm-events.sql): a start or an end is only ever set to an instant that has not come (hr_gm_event_lead, past every kill a settle has paid), and hr_gm_event_lock holds it by trigger, so a paid kill never moves (tests/gm-events.mjs GE-VIEWED, GE-CLOSED). A bonus of XP or drops: it moves no fight and no end' },
   { col: 'trait_pieces.*', verbs: ['hr_gm_return', 'hr_gm_return_undo'],

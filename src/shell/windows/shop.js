@@ -55,7 +55,7 @@ import { toolEffect, perkNames, rareSaleWords } from '../item-lore.js';
 import { runIntent, offerNeedWords, storeWords, sayOff } from '../intent-words.js';
 import { showTip, hideTip } from './item-tip.js';
 import { upgradeOf, upgradeLineHtml, patchUpgradeLine, equipUpgrades } from '../widgets/upgrade-line.js';
-import { gearLockWhy, rowNeed, withNeed } from '../gear-gate.js';
+import { rowNeed, withNeed } from '../gear-gate.js';
 import { revealInWindow } from '../widgets/bits.js';
 import { servicesPaneHtml, patchServicesPane, actServicesPane } from './services.js';
 import { t } from '../../render/player-text.js';
@@ -386,7 +386,7 @@ renderShop.patch = function patchShop(body, ctx) {
   /* Right after a gear purchase: put on what is now better, without four menus (designer, gold-sinks 2026-10-22), on the Buy tab alone. */
   const wear = st.sc.wear && st.sc.tab === 'buy';
   patchUpgradeLine(root, wear ? upgradeOf(cs) : { picks: [] }, wear, st.sc.pending,
-    { locked: gearLockWhy(cs, 'upgrades'), msg: st.sc.msgAt === 'upgrade' ? st.sc.msg : '' });
+    { msg: st.sc.msgAt === 'upgrade' ? st.sc.msg : '' });
   cls(root, 'is-pending', st.sc.pending);
 };
 

@@ -6,6 +6,7 @@
 // The start step is the deepest of a short ladder where the plain four has no fall in half an hour.
 //
 //   node tools/balance-program/trait-hunts.mjs --ground krells_hold [--parties axes,scythe] [--seeds 4] [--hours 1] [--out FILE]
+//   ... --one PARTY --out FILE --stack a,b [--under N] [--only4 1]    a Trait on 2 and 4 heroes on Bold, at Depth, the party N Levels short; --imbues 1    each imbuement on all four
 //   node tools/balance-program/trait-hunts.mjs --read DIR        every FILE of a run as one table
 //
 // A MEASUREMENT, never a gate. Runs the real settle (tests/hunt-core/fixtures/play-ground.mjs).
@@ -52,12 +53,14 @@ async function play(ground, party) {
     return out;
   };
   const worn = roles.map((r, i) => equip(r, i));
+  const { imbueBandOf: bandOf } = await import('../../src/data/imbue-rules.js');
   const hours = Number(arg('hours', 1)), seeds = Number(arg('seeds', 4));
-  const one = (danger, seed, trait, seat, spanMs) => {
+  const one = (danger, seed, trait, seat, spanMs, wear = null) => {
     const acts = {}; let shield2 = 0, dealt = 0, taken = 0;
     const r = P.run(ground, L, roles, { spanMs, secret: String(-4611686018427387904n + BigInt(seed) * 7919n), equipment: (role, i) => worn[i], gold: 100000000,
       bag: (role, i) => (worn[i].ammo ? { [worn[i].ammo]: { loaded: 200000 } } : {}), options: (role) => ({ risk: 'steady', danger, ...(role === 'skirmisher' ? { row: 'front' } : {}) }),
       ...(trait ? { traits: (role, i) => (i === seat ? [{ id: trait, rank: 3 }] : null) } : {}),
+      ...(wear ? { wornImbues: () => wear.map((id) => ({ id, band: bandOf(id), msLeft: 72000000 })) } : {}),
       onWindow: (o) => { for (const e of o.events || []) { if (!e) continue; if (e.type === 'dmg' && e.amount > 0) { if (e.t >= 1 && e.t <= roles.length) taken += e.amount; else dealt += e.amount; } const ids = (typeof e.tr === 'string' ? e.tr.split(',') : []).concat(e.type === 'heal' ? [e.ability] : []); for (const id of ids) if (id === trait) { acts[e.type] = (acts[e.type] || 0) + 1; if (e.type === 'shield') shield2 += Number(e.amount) || 0; } } } });
     return { xp: r.totals.levelXp, kills: r.totals.kills, falls: r.totals.falls, store: r.totals.store, ended: r.totals.ended.length, acts, shield: shield2, dealt, taken };
   };
@@ -84,6 +87,13 @@ async function play(ground, party) {
   const all = (trait, seat) => Array.from({ length: seeds }, (_, k) => one(start, k + 1, trait, seat, hours * 3600000));
   const sum = (rs) => { const o = { xp: 0, kills: 0, falls: 0, store: 0, ended: 0, shield: 0, dealt: 0, taken: 0, acts: {} }; for (const r of rs) { for (const k of ['xp', 'kills', 'falls', 'store', 'ended', 'shield', 'dealt', 'taken']) o[k] += r[k]; for (const k in r.acts) o.acts[k] = (o.acts[k] || 0) + r.acts[k]; } return { ...o, xpBySeed: rs.map((r) => r.xp) }; };
   const rows = [{ trait: null, ...sum(all(null, 0)) }];
+  /* --imbues: the four all wearing one imbuement at its best size, then a full set of three */
+  if (arg('imbues')) {
+    for (const wear of [['human_slayer_3'], ['undead_slayer_3'], ['elemental_slayer_3'], ['might_3'], ['iron_ward_3'], ['fire_ward_2'], ['life_leech_3'], ['full_belly_3'], ['thrift_3'], ['might_3', 'iron_ward_3', 'life_leech_3']]) {
+      rows.push({ trait: wear.join('+'), seat: 'all four', ...sum(Array.from({ length: seeds }, (_, k) => one(start, k + 1, null, 0, hours * 3600000, wear))) });
+    }
+    return { ground, party, L, start, seeds, hours, worn, rows };
+  }
   for (const [trait, seats] of [...Object.entries(TRIES), ...Object.entries(BENCH)].filter(([t]) => !arg('traits') || arg('traits').split(',').includes(t))) {
     if (!TRAITS[trait]) throw new Error('no Trait ' + trait);
     roles.forEach((r, seat) => { if (seats.includes(r)) rows.push({ trait, seat: four[seat][1], ...sum(all(trait, seat)) }); });

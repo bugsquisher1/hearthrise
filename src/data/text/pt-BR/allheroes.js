@@ -22,7 +22,6 @@ export const ALLHEROES = {
   full: 'Cheio: {used} de {cap}',
   town: 'Na Cidade',
   held_hunt: 'Os itens não podem ser movidos até o fim da caçada.',
-  held_yard: 'Os itens não podem ser movidos até o fim do treino.',
   bag_empty: 'Inventário Vazio',
   no_match: 'Nenhum Item Encontrado',
   equip_all_n: 'Equipar Melhorias ({n})',

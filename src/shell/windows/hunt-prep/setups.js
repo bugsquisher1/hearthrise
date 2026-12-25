@@ -14,7 +14,7 @@
 // stay town-only (they take the worn gear). The server refuses the same (2027-05-04-setup-swap-mid-hunt.sql).
 // ════════════════════════════════════════════════════════════════════════
 import { presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
-import { settingsOf, huntOf } from '../../../session/hunt-sections.js';
+import { settingsOf } from '../../../session/hunt-sections.js';
 import { rows, text, cls, prop, attr, element } from '../../../render/paint.js';
 import { runIntent } from '../../intent-words.js';
 import { ACTION_SET_LIMITS } from '../../../data/rule-subjects.js';
@@ -24,6 +24,7 @@ import { nameEditorHtml, openNameEditor, nameKey } from '../../inline-name.js';
 import { settleTownActivity } from '../../../session/party-intents.js';
 import { t, hasText } from '../../../render/player-text.js';
 import { dropDraft, pickSetup, draftDirty } from './builder.js';
+import { outHunting } from '../../training-words.js';
 
 const MAX_PRESETS = ACTION_SET_LIMITS.presets;
 
@@ -209,7 +210,7 @@ export function actSetups(ctx, body, sc, repaint, action, ev, el) {
 /** USE: ONE hr_hunt_preset_apply. In a hunt the server swaps the bar only (the gear stays on), and the words say so; `busy` and `done`: the town's own
     words (the new interface names the loadout, ./loadouts.js). */
 export function useSetup(ctx, sc, repaint, preset, busy = '', done = '') {
-  const cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended;
+  const cs = ctx.character, hunting = outHunting(cs);
   return runIntent(sc, repaint, () => settleTownActivity(cs).then(() => cs.applyPreset(preset)).then((r) => heldBy(r, ctx)), hunting ? t('prep.swapping') : busy || t('prep.putting_on'),
     () => { dropDraft(sc); return hunting ? t('prep.bar_swapped') : done || t('prep.put_on'); }, cs);
 }

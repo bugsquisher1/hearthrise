@@ -58,6 +58,8 @@ import { castsOf, spellRow, mends } from '../data/monster-spells.js';
 import { huntName } from '../session/party-sections.js';
 import { OUTFIT_ROWS } from '../data/outfits.js';
 import { imbueOfItem, imbueSlotOf, imbueHours } from './imbue-words.js';
+import { IMBUE, imbueItemOf } from '../data/imbue-rules.js';
+import { EXTEND_TIERS } from '../data/imbue-extend.js';
 import { dec } from '../data/lang.js';
 
 /* an equip slot's label, lower case ("weapon", "body", "helmet") */
@@ -409,6 +411,9 @@ export function usesOf(id) {
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
   if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));
+  /* a boss's piece adds hours to an imbuement of its own tier (hr_imbue_extend) */
+  const tier = EXTEND_TIERS.findIndex((l) => l.includes(id));
+  if (tier >= 0) out.push(t('item.imbue_more', { n: IMBUE.extendPieces, hours: IMBUE.extendHours, tier: 'I'.repeat(tier + 1), name: itemName(imbueItemOf('might_' + (tier + 1))) }));
   /* a drop kept for a recipe not built yet: never told to sell it */
   if (!out.length && KEPT_PARTS.includes(id)) out.push(t('item.kept_part'));
   /* The last word only where it is true: the shop bids on what has a book value (catalogue.js vendorPriceOf). */

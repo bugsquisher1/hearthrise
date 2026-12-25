@@ -1,0 +1,42 @@
+/* ═══════════════════════════════════════════════════════════
+   death-replay.css — THE WINDOW A DEATH'S REPLAY PLAYS IN (src/shell/death-replay-view.js, which links it on the first press). The World fills it;
+   under it one line of controls: Play, the half minute with the death marked on it, the time to the death, Half Speed. The frame, plate and
+   presses are the kit's (iron.css, shell.css); without the new interface (phones) the window is plain steel.
+   ═══════════════════════════════════════════════════════════ */
+.dr-over { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: color-mix(in srgb, var(--bg-0) 72%, transparent); }
+.dr-win { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; width: min(1180px, 100vw - 48px); height: min(780px, 100vh - 72px); color: var(--ink); }
+html:not([data-ui]) .dr-win { padding: 10px; border: 2px solid var(--steel-btn); background: var(--bg-1); }
+html:not([data-ui]) .dr-win > .ik-plate { margin: 0; font: 700 var(--t-body)/1.2 var(--f-display); color: var(--gold-2); }
+html:not([data-ui]) .dr-win > .ik-cells { position: absolute; top: 0; right: 0; }
+html:not([data-ui]) .dr-win { position: relative; }
+html:not([data-ui]) .dr-win .ik-cell { width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--ink); font: 700 var(--t-h1)/1 var(--f-ui); cursor: pointer; }
+html:not([data-ui]) .dr-win .ik-cell::before { content: '\d7 '; }
+.dr-world { flex: 1; min-height: 0; display: flex; }
+.dr-world > .world-stage { position: relative; flex: 1; min-height: 0; overflow: clip; background: var(--world-void); }
+.dr-world .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.dr-world .world-status { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font-size: var(--t-small); color: var(--ink-2); }
+.dr-world > .world-status { position: static; flex: 1; }
+.dr-world :is(.world-zoom, .world-idle) { display: none; }   /* the picture frames the party itself */
+
+.dr-bar { flex: none; display: flex; align-items: center; gap: 14px; }
+.dr-bar > .hh-tool { flex: none; min-width: 104px; }
+.dr-line { position: relative; flex: 1; display: flex; align-items: center; min-width: 0; }
+.dr-line > input { color: var(--gold); -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+:root[data-ui="iron"] .dr-line > input { color: var(--k-ember-2); }
+.dr-line > input::-webkit-slider-runnable-track { height: 8px; background: linear-gradient(currentColor 0 0) 2px 50% / calc(var(--dr-at, 0%) - 2px) 4px no-repeat, var(--bg-0); box-shadow: 0 0 0 1px var(--steel-sep); }
+.dr-line > input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 20px; margin-top: -6px; border: 0; border-radius: 0; background: var(--steel-btn); box-shadow: 0 0 0 2px var(--bg-0); }
+:root[data-ui="iron"] .dr-line > input::-webkit-slider-thumb { background: linear-gradient(var(--k-gold) 0 2px, var(--k-bronze) 2px 16px, var(--k-bronze-dd) 16px); }
+.dr-line > input::-moz-range-track { height: 8px; background: var(--bg-0); box-shadow: 0 0 0 1px var(--steel-sep); }
+.dr-line > input::-moz-range-progress { height: 4px; background: currentColor; }
+.dr-line > input::-moz-range-thumb { width: 12px; height: 20px; border: 0; border-radius: 0; background: var(--steel-btn); box-shadow: 0 0 0 2px var(--bg-0); }
+.dr-line > input:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+.dr-line > input:disabled { opacity: .4; cursor: default; }
+/* the death, on the line: the thumb's middle runs from 6 px in to 6 px short of the ends */
+.dr-mark { position: absolute; left: calc(6px + (100% - 12px) * var(--dr-died-n, 1)); top: 50%; width: 4px; height: 16px; transform: translate(-50%, -50%); background: var(--red); pointer-events: none; }
+.dr-left { flex: none; min-width: 124px; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .dr-win { width: 100vw; height: 100vh; height: 100dvh; padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); gap: 6px; }
+  .dr-bar > .hh-tool { min-height: var(--tap); }
+  .dr-line > input { height: var(--tap); }
+}

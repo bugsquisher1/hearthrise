@@ -47,10 +47,16 @@ const WAS = { fire_edge: 15, brute_edge: 20, small_brute_edge: 10, swarm_edge: 1
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Date.now());
-  const [D, C, PL, IT] = await Promise.all([(async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/core/power-ledger.js'), imp('src/data/imbuements.js')]);
+  const [D, C, PL, IT] = await Promise.all([(async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/imbue-extend.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/core/power-ledger.js'), imp('src/data/imbuements.js')]);
   const out = [], R = D.IMBUE_RULES;
   /* IM-1 */
   for (const p of D.validateImbues()) out.push('IM-1 ' + p);
+  /* a boss's piece adds hours only near its own Level: the rows hold, a cheap early piece among the late ones is refused, each band finds its own tier */
+  for (const p of D.validateExtend()) out.push('IM-1 ' + p);
+  const [t1, t2, t3] = D.EXTEND_TIERS;
+  if (!D.validateExtend([t1.slice(1), t2, t3.concat(t1[0])]).length) out.push('IM-1 the validator passes an early boss\'s piece on a late imbuement');
+  const at = [15, 25, 40, 50, 55, 100].map((b) => D.extendTierOf(b)).join();
+  if (at !== '0,0,0,1,1,2' || [0, 1, 2].some((i) => { const [a, z] = D.extendBands(i); return D.extendTierOf(a) !== i || D.extendTierOf(z) !== i; })) out.push('IM-1 the bands take pieces of the tiers ' + at);
   const made = Object.keys(R).filter(D.imbueMade), want = [];
   for (const [f, by] of Object.entries(SIZES)) by.forEach((pm, i) => { if (pm !== null) want.push(f + '_' + (i + 1) + ':' + pm); });
   if (made.map((id) => id + ':' + R[id].pm).sort().join() !== want.sort().join()) out.push('IM-1 the made rows are ' + made.map((id) => id + ':' + R[id].pm).join());

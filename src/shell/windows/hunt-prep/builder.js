@@ -14,7 +14,7 @@
 // waits until the draft is loaded again.
 // A clean draft always follows the server. Nothing here spends or gates anything (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { settingsOf, huntOf, huntBagOf } from '../../../session/hunt-sections.js';
+import { settingsOf, huntBagOf } from '../../../session/hunt-sections.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
 import { presetsOf, equipmentOf, skillsOf, carriedOf, bankOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { text, cls, prop, attr } from '../../../render/paint.js';
@@ -36,6 +36,7 @@ import { t } from '../../../render/player-text.js';
 import { gold } from '../../../render/format.js';
 import { gridHtml, patchGrid, actGrid } from './grid.js';
 import { moreHtml } from '../../more.js';
+import { outHunting } from '../../training-words.js';
 
 /** Throw the draft away: the next patch builds it again from the server's row. */
 export function dropDraft(sc) {
@@ -265,10 +266,8 @@ export async function saveDraft(ctx, sc, repaint, andUse) {
     await settleTownActivity(cs);
     return cs.applyPreset(preset);
   };
-  return runIntent(sc, repaint, () => send().then((r) => heldBy(r, ctx)), t('prep.saving'), () => { dropDraft(sc); return savedWords(name, andUse, hunting(cs)); }, cs);
+  return runIntent(sc, repaint, () => send().then((r) => heldBy(r, ctx)), t('prep.saving'), () => { dropDraft(sc); return savedWords(name, andUse, outHunting(cs)); }, cs);
 }
-
-const hunting = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
 
 /** The Save answer. Mid-hunt it says when the hunt takes the change (designer 2026-12-02, QA pass 6): the server plays a setup saved
     mid-hunt from the first window past its hold (about 34 s, against the death dodge), so "Saved" alone said one thing while the hunt
@@ -282,8 +281,8 @@ export function savedWords(name, andUse, isHunting) {
     hunt_settings.preset, named by its own row there), only with no saved row (hunt_presets), only in town (the server refuses hunt_open), and
     only on a number under this hero's count (setup_slots; unknown is no, §6 fail safe): past it the column's full line says why. Pure. */
 export function keepAsSetup(cs, preset) {
-  const live = settingsOf(cs), saved = presetsOf(cs), slots = setupSlotsOf(cs), h = huntOf(cs);
-  if (!live || live.preset !== preset || !saved || saved.some((p) => p.preset === preset) || (h && !h.ended) || !slots || preset >= slots.count) return null;
+  const live = settingsOf(cs), saved = presetsOf(cs), slots = setupSlotsOf(cs);
+  if (!live || live.preset !== preset || !saved || saved.some((p) => p.preset === preset) || outHunting(cs) || !slots || preset >= slots.count) return null;
   const row = live.presets.find((p) => p.preset === preset);
   return { name: row ? row.name : t('prep.setup_n', { n: preset + 1 }) };
 }

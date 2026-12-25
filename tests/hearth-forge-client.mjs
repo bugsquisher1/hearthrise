@@ -101,6 +101,9 @@ async function pure(base) {
   const { huntOf } = await u('src/session/hunt-sections.js');
   if (!huntOf(cs) || huntOf(cs).ended) out.push('FC-4 CONTROL: the planted hunt does not read as open');
   else if (offFor({ fMold: MOLD, fItem: SWORD }) === 'on') out.push('FC-4 a hero hunting can press');
+  hunt = { session_id: id(9), hunt_id: 'training_yard_melee', ended: false };
+  if (!huntOf(cs) || huntOf(cs).ended) out.push('FC-4 CONTROL: the planted training does not read as open');
+  else if (offFor({ fMold: MOLD, fItem: SWORD }) !== 'on') out.push('FC-4 a hero in training, which is in town, cannot press: ' + offFor({ fMold: MOLD, fItem: SWORD }));
   hunt = null;
   act('forge-item', { 'data-id': SWORD });
   if (!press(sc).includes('80,000')) out.push('FC-4 the press does not name the server\'s fee: ' + press(sc));
@@ -129,6 +132,6 @@ const S = 'src/session/', MUTANTS = [
   ['the paid press never asks', 'src/shell/windows/hearth-forge.js', 'if (!askStands(sc, key)) {', 'if (false) {'],
   ['a mold takes any Item Level', 'src/shell/windows/hearth-forge.js', 'm.mold.top === null || (p.il || 0) <= m.mold.top', 'true'],
   ['a short purse can press', 'src/shell/windows/hearth-forge.js', 'purseShort(s.cs, s.item.forgeFee)', 'false'],
-  ['a hunting hero can press', 'src/shell/windows/hearth-forge.js', "s.out ? busyWords(s.cs, t('forge.forge')) : !s.mold", '!s.mold'],
+  ['a hunting hero can press', 'src/shell/windows/hearth-forge.js', "s.out ? t('forge.forge') : !s.mold", '!s.mold'],
 ];
 process.exit(await runPureGuard({ guard: 'tests/hearth-forge-client.mjs', green: 'green (the read, the parts, the four presses and the forging)', pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') }));

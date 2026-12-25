@@ -270,7 +270,11 @@ const ARMS = {
     const was = await picture();
     await pre.query('begin');
     try {
-    for (const [name, src] of list) {
+    /* THE FARM'S FILE ON THE FARM IT KNOWS: 2342 edited hr_farm_harvest since, so at the chain end 1017 can only refuse; it is retried on the body from before it as well */
+    const farmed = list.filter(([name]) => name === FARM_FILE).map(([name, src]) => [name, src, true]);
+    for (const [name, src, old] of [...list, ...farmed]) {
+      if (old) { await db.query('savepoint old_farm'); await db.exec(await farmBefore(db)); }
+      try {
       const d = name === RETRY_BEFORE_BATCH ? pre : db;
       if (d === pre) {
         await db.query('savepoint full_chain');
@@ -281,11 +285,11 @@ const ARMS = {
         if (!threw) p.push(name + ' retried alone on the full chain landed (want a refusal: 1183 drops the body it reads)' + (after !== was ? ', and moved something' : ''));
         else t.note(name + ': full chain refused (' + threw.slice(0, 120) + ')');
       }
-      const before = d === db ? was : await picture(d);
+      const before = d === db && !old ? was : await picture(d);
       await d.query('savepoint retry');
       let refused = null;
       try { await d.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
-      const at = d === pre ? ' (before 1183)' : '';
+      const at = d === pre ? ' (before 1183)' : old ? ' (before 2342)' : '';
       if (refused) { await d.query('rollback to savepoint retry'); t.note(name + at + ': refused (' + refused.slice(0, 120) + ')'); continue; }
       const is = await picture(d);
       await d.query('rollback to savepoint retry');
@@ -295,6 +299,7 @@ const ARMS = {
         const moved = b.bodies.filter((x) => !a.bodies.some((y) => js2(y) === js2(x))).map((x) => x.s);
         p.push(name + at + ' retried alone after 1079 is neither refused nor harmless: moved ' + js(moved) + ', names what left ' + js(b.gone.filter((x) => !a.gone.includes(x))) + ', sections ' + b.section + ', lit ' + b.lit);
       }
+      } finally { if (old) await db.query('rollback to savepoint old_farm'); }
     }
     } finally { await pre.query('rollback'); }
     return p;
@@ -326,7 +331,7 @@ const ARMS = {
     if (!b.threw || !/^PRECONDITION: trade_jobs is lit before the cut/.test(b.threw)) p.push('a first apply with the switch lit answered ' + js(b.threw) + ', cut ' + b.is.cut);
     else if (!b.same || b.is.cut) p.push('a refused first apply left something behind');
     const farm = await farmBefore(db), end = await apply(db);
-    if (!/^PIN: hr_farm_harvest /.test(end.threw || '') || !end.same) p.push('a retry over 2342 answered ' + js(end.threw) + (end.same ? '' : ', and moved something') + ' (want 1079\'s pin to refuse it, nothing moved)');
+    if (!/^PIN: hr_(apply|farm_harvest) /.test(end.threw || '') || !end.same) p.push('a retry over 2342 and 2346 answered ' + js(end.threw) + (end.same ? '' : ', and moved something') + ' (want 1079\'s pin to refuse it, nothing moved)');
     const c = await apply(db, farm);
     if (c.was.lit !== true || !c.was.cut) p.push('CONTROL: the chain end is ' + js({ cut: c.was.cut, lit: c.was.lit }));
     if (c.threw || !c.same) p.push('a retry after its own success answered ' + js(c.threw) + (c.same ? '' : ', and moved something'));
@@ -571,7 +576,7 @@ const MUTANTS = [
     ['      if v_n - (v_led0->>v_t)::bigint <> (v_held->>v_t)::bigint then', '      if false then'],
     ["      if v_n <> 0 then raise exception 'VERIFY: % row(s) of public.% still hold an item this catalogue removes (%)'", "      if false then raise exception 'VERIFY: % row(s) of public.% still hold an item this catalogue removes (%)'"]] },
   { arm: 'OTW-IN-ORDER-STRANDED', name: 'a retry journals again (the block\'s own §4 off)', patch: [F85,
-    ["  -- every touched account's heroes move a version", "  if v_all = 0 then insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta) select l.user_id, l.slot, l.kind, l.intent, l.item_id, l.qty, l.meta from public.player_ledger l where l.kind = 'admin' and l.intent = 'bench_cut_removed'; end if;\n  -- every touched account's heroes move a version"],
+    ["  -- every touched account's heroes move a version", "  if v_all = 0 then insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta) select distinct l.user_id, l.slot, l.kind, l.intent, l.item_id, l.qty, l.meta from public.player_ledger l where l.kind = 'admin' and l.intent = 'bench_cut_removed'; end if;\n  -- every touched account's heroes move a version"],
     ['      if v_n - (v_led0->>v_t)::bigint <> (v_held->>v_t)::bigint then', '      if false then']] },
   { arm: 'OTW-IN-ORDER-SKILLS', name: '§6 keys on "hr_skills no longer has it" again (the review\'s P2)', patch: [FILE, "'smithing', 'runecrafting') loop", "'smithing', 'runecrafting')\n              and not exists (select 1 from public.hr_skills k where k.skill_id = s.skill_id) loop"] },
 ];
@@ -589,31 +594,37 @@ const SELF = [
 ];
 
 /* The chain to the file before 1183-presence-batch.sql, replayed once and kept (OTW-RETRY's 1040, each retry rolled back). */
-const RETRY_BEFORE_BATCH = '1040-rested-bank-cut.sql', BATCH = '1183-presence-batch.sql';
+const FARM_FILE = '1017-tend-the-field.sql', RETRY_BEFORE_BATCH = '1040-rested-bank-cut.sql', BATCH = '1183-presence-batch.sql';
 let PRE_BATCH = null;
 async function beforeTheBatch() {
   if (!PRE_BATCH) { const order = (await chainFiles()).map(([name]) => name); PRE_BATCH = (await bootReplay({ upTo: order[order.indexOf(BATCH) - 1] })).db; }
   return PRE_BATCH;
 }
 
-/* THE FARM BEFORE 2342: 2342-farm-to-storage.sql edits hr_farm_harvest after 1079 pinned it, so on the full chain a retry of 1079 can only
-   refuse by that pin (OTW-DARK judges the refusal). What a retry does where it can land is judged on the body 1079 knows: 2342's own edits
-   taken back, and the result held to the md5 2342 itself expects to find. */
-const FARM = '2342-farm-to-storage.sql', FARM_SIG = 'public.hr_farm_harvest(integer,integer,uuid)';
+/* THE BODIES BEFORE 2342, 2346 AND 2580: 2342-farm-to-storage.sql edits hr_farm_harvest, and 2346-shop-to-storage.sql and 2580-hunt-loot-to-storage.sql
+   edit hr_apply, after 1079 pinned them, so on the full chain a retry of 1079 can only refuse by that pin (OTW-DARK judges the refusal). What a retry
+   does where it can land is judged on the bodies 1079 knows: each file's own edits taken back, the newest first, and each result held to the md5 that
+   file itself expects to find. */
+const FARM_SIG = 'public.hr_farm_harvest(integer,integer,uuid)', APPLY_SIG = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)';
+const EDITED_SINCE = [['2342-farm-to-storage.sql', FARM_SIG], ['2580-hunt-loot-to-storage.sql', APPLY_SIG], ['2346-shop-to-storage.sql', APPLY_SIG]];
 async function farmBefore(db) {
-  const src = readFileSync(join(ROOT, 'supabase', 'migrations', FARM), 'utf8').replace(/\r/g, '');
-  const s = src.indexOf("v_sig constant text := '" + FARM_SIG + "'"), block = src.slice(s, src.indexOf('end $mig$;', s));
-  const edits = [...block.matchAll(/\(\d+, \$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$\)/g)], want = /v_md5 is distinct from '([0-9a-f]{32})'/.exec(block);
-  const bad = (why) => { throw Object.assign(new Error(FARM + ': ' + why), { harness: true }); };
-  if (s < 0 || !edits.length || !want) bad('no edits of hr_farm_harvest to take back');
-  let def = (await db.query('select pg_get_functiondef($1::regprocedure) d', [FARM_SIG])).rows[0].d;
-  for (const [, was, now] of edits.reverse()) { if (def.split(now).length !== 2) bad('an edit is not in the live body once'); def = def.replace(now, () => was); }
+  const defs = new Map();
   await db.query('savepoint farm');
-  await db.exec(def);
-  const got = (await db.query("select md5(replace(prosrc, chr(13), '')) m from pg_proc where oid = $1::regprocedure", [FARM_SIG])).rows[0].m;
+  for (const [file, sig] of EDITED_SINCE) {
+    const src = readFileSync(join(ROOT, 'supabase', 'migrations', file), 'utf8').replace(/\r/g, '');
+    const s = src.indexOf("v_sig constant text := '" + sig + "'"), block = src.slice(s, src.indexOf('end $mig$;', s));
+    const edits = [...block.matchAll(/\(\d+, \$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$\)/g)], want = /v_md5 is distinct from '([0-9a-f]{32})'/.exec(block);
+    const bad = (why) => { throw Object.assign(new Error(file + ': ' + why), { harness: true }); };
+    if (s < 0 || !edits.length || !want) bad('no edits of ' + sig + ' to take back');
+    let def = (await db.query('select pg_get_functiondef($1::regprocedure) d', [sig])).rows[0].d;
+    for (const [, was, now] of edits.reverse()) { if (def.split(now).length !== 2) bad('an edit is not in the live body once'); def = def.replace(now, () => was); }
+    await db.exec(def);
+    const got = (await db.query("select md5(replace(prosrc, chr(13), '')) m from pg_proc where oid = $1::regprocedure", [sig])).rows[0].m;
+    if (got !== want[1]) bad('its edits taken back give ' + got + ', not the ' + want[1] + ' it was written on');
+    defs.set(sig, def);
+  }
   await db.query('rollback to savepoint farm');
-  if (got !== want[1]) bad('its edits taken back give ' + got + ', not the ' + want[1] + ' it was written on');
-  return def + ';';
+  return [...defs.values()].map((d) => d + ';').join('\n');
 }
 
 /* The chain to the file before the cut, replayed once and kept (OTW-DARK's first applies, each rolled back). */

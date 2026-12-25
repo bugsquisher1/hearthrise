@@ -69,6 +69,7 @@ import { sessionModeOf } from '../../../src/data/session-modes.js';
 import { towerOf, towerMonsters, towerRoom } from '../../../src/core/hunt/tower.js';
 import { SERVER_ONLY_EVENTS } from '../../../src/core/hunt/events.js';
 import { looks, askLook, lookNotes, lightOf, checkFrom, storeOnce, withStore, HUNT_LOOK_PUT_SQL } from './hunt-look.js';
+import { keepDeaths } from './death-replay.js';
 import { dbCodeOf, dbRetryCode, dbSkewCode, dbDataCode, scrubText } from './edge-faults.js';
 
 /* A DEPLOY IN FLIGHT (2026-12-11-hunt-deploy-no-forfeit.sql). The read carries the server catalogue's
@@ -499,6 +500,10 @@ export async function huntOpenOf(exec, user, slot) {
   }
 }
 
+/** Does this envelope's hero train? A training session is a hunt session, and its hero stands in town (Tyler 2026-12-24; 2730-training-in-town.sql):
+    the town verbs (equip, eat) ask huntOpenOf only of a hero this answers false for. An envelope with no `training` section: false, refused as before. */
+export const trainsIn = (env) => !!(env && env.training && env.training.run);
+
 const num = (v) => (v === null || v === undefined || v === '') ? null : Number(v);
 
 /**
@@ -833,6 +838,7 @@ async function settlePlan(o, mode, budget, plan) {
     }
     if (res && res.ok === true) {
       if (res.stage !== 'replayed' && p.out.faults) noteFaults(plan.inst, p.out.faults);
+      if (res.stage !== 'replayed') await keepDeaths(o.exec, plan, p.out);
       return paidAnswer(o, res, { projected, degraded, behindMs: Math.max(0, plan.endMs - p.out.settledTo), nowMs: plan.nowMs, fromMs, toMs: p.out.settledTo,
         ...shownOf(o, p.out), check: o.live === true ? huntCheckOf(plan.inst, p.out, peers, plan.endMs) : null });
     }
@@ -932,6 +938,7 @@ async function lookAhead(o, plan, budget, peers) {
   if (keep) try {
     await o.exec(HUNT_LOOK_PUT_SQL, [plan.inst.id, p.commit.worldSwingFrom, plan.sig, plan.digest, last[0], JSON.stringify(light),
       JSON.stringify({ settle: p.commit.settle, members: p.commit.members }), answer]);
+    await keepDeaths(o.exec, plan, p.out);   // that save lands with no engine run: a death in it is kept now, shown once it is on record
   } catch (e) {
     console.warn('[hr-accrue] look_put ' + String(dbCodeOf(e) || 'error'));   // the next check looks ahead again
   }

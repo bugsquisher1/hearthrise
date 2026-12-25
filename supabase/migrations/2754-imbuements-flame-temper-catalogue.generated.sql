@@ -79,7 +79,8 @@ alter table public.hr_imbue_rules add constraint hr_imbue_rules_raises_check che
 alter table public.hr_imbue_levers add column if not exists ahead_hours int check (ahead_hours > 0);
 alter table public.hr_imbue_levers add column if not exists extend_pieces int check (extend_pieces > 0);
 alter table public.hr_imbue_levers add column if not exists extend_hours int check (extend_hours > 0);
-create table if not exists public.hr_imbue_pieces (item_id text primary key);
+-- a boss's piece works on an imbuement of these bands, both ends counted
+create table if not exists public.hr_imbue_pieces (item_id text primary key, band_from int not null check (band_from > 0), band_to int not null, check (band_to >= band_from));
 alter table public.hr_imbue_levers drop constraint if exists hr_imbue_levers_fee_hours_pm_check;
 alter table public.hr_imbue_levers add constraint hr_imbue_levers_fee_hours_pm_check check (fee_hours_pm >= 0);
 create table if not exists public.hr_loot_rules (id int primary key check (id = 1), pity_grow_pm int not null check (pity_grow_pm >= 0), pity_base_pm int not null check (pity_base_pm between 1 and 1000));
@@ -1507,25 +1508,25 @@ delete from public.hr_imbue_levers;
 insert into public.hr_imbue_levers (id, hours, life_rung_pm, fee_hours_pm, ramp_level, qualities, ahead_hours, extend_pieces, extend_hours) values
   (1, 20, 250, 0, 200, array['plain', 'fine', 'master']::text[], 6, 2, 10);
 delete from public.hr_imbue_pieces;
-insert into public.hr_imbue_pieces (item_id) values
-  ('brannocks_tallow'),
-  ('brills_tally'),
-  ('coldwell_key'),
-  ('coppercaps_tallow'),
-  ('crales_noose'),
-  ('furnace_hinge'),
-  ('grayjaw_whisker'),
-  ('hasks_coin'),
-  ('kiln_door_hinge'),
-  ('knotted_tails'),
-  ('marls_thorn_crown'),
-  ('nibbs_ore'),
-  ('orchard_boar_tusk'),
-  ('rooks_moss_charm'),
-  ('sallows_cotton'),
-  ('sluice_crust'),
-  ('smolder_coal'),
-  ('yew_plume');
+insert into public.hr_imbue_pieces (item_id, band_from, band_to) values
+  ('brannocks_tallow', 100, 999),
+  ('brills_tally', 1, 49),
+  ('coldwell_key', 50, 99),
+  ('coppercaps_tallow', 50, 99),
+  ('crales_noose', 100, 999),
+  ('furnace_hinge', 50, 99),
+  ('grayjaw_whisker', 1, 49),
+  ('hasks_coin', 50, 99),
+  ('kiln_door_hinge', 100, 999),
+  ('knotted_tails', 1, 49),
+  ('marls_thorn_crown', 100, 999),
+  ('nibbs_ore', 100, 999),
+  ('orchard_boar_tusk', 1, 49),
+  ('rooks_moss_charm', 1, 49),
+  ('sallows_cotton', 100, 999),
+  ('sluice_crust', 1, 49),
+  ('smolder_coal', 100, 999),
+  ('yew_plume', 1, 49);
 delete from public.hr_loot_rules;
 insert into public.hr_loot_rules (id, pity_grow_pm, pity_base_pm) values (1, 8000, 341);
 delete from public.hr_carry_rules;

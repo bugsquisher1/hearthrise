@@ -4,8 +4,8 @@
 // PURE. The screen never offers what the server refuses (CLAUDE.md §6; Tyler
 // 2026-10-24, "Gear swapping isn't working": an Equip the engine refused said
 // nothing). The facts the client already holds from the server decide it:
-//   the hero's session open in the server's `hunt` section. At the Training Yard every equip waits for town (equip.js `hunt_open`,
-//                     hr_hunt_equip `training_open`). In a HUNT (Tyler 2026-12-06) a piece from the bag goes on by the hunt's rules
+//   the hero's session open in the server's `hunt` section. At the Training Yard gear goes on as in town
+//                     (2730-training-in-town.sql, equip.js). In a HUNT (Tyler 2026-12-06) a piece from the bag goes on by the hunt's rules
 //                     (1175-hunt-equip.sql hr_hunt_equip; a Rare too, Tyler 2026-12-21): armor freely, the weapon only for one of its type, and nothing that changes
 //                     the role, the ammo slot or lowers max health or mana (huntSwapRefusal, the server's checks in its order, read
 //                     over the worn set and the pieces already on their way: the `hunt_equip` section)
@@ -18,9 +18,7 @@ import { ITEMS } from '../data/items.js';
 import { roleWeaponOf, roleKeyOf, shotArmOf } from '../data/hunt-roles.js';
 import { WEAPON_WORDS } from '../data/hunt-hud.js';
 import { expandItemSlot } from '../data/gathering.js';
-import { trainingOf } from '../data/training.js';
 import { armourWeights } from '../core/vitals.js';
-import { huntOf } from '../session/hunt-sections.js';
 import { skillsOf, equipmentOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
@@ -28,33 +26,14 @@ import { huntEquipOf } from '../session/hunt-equip-sections.js';
 import { REFUSAL_VERB_WORDS, REFUSAL_WORDS } from '../data/refusal-words.js';
 import { t, hasText } from '../render/player-text.js';
 import { needOf } from './item-lore.js';
-import { busyWords } from './training-words.js';
+import { outHunting } from './training-words.js';
 import { equipOps, equipSlotFor } from './bag-model.js';
 
-/** The words beside a gear control the Training Yard turns off (one piece: the engine's own refusal line). */
-export const GEAR_HUNT_WORDS = Object.freeze({
-  one: REFUSAL_VERB_WORDS.equip.hunt_open,
-  upgrades: t('shell.leave_the_hunt_to_equip'),
-});
-
-/** True while the server holds this hero in an open session: its `hunt` section open and its state in combat, the two
- *  facts the engine's own check reads (equip.js), each replaced by every envelope. */
-export function gearLocked(cs) {
-  const h = huntOf(cs);
-  const st = cs && typeof cs.read === 'function' ? cs.read('state') : null;
-  return !!h && !h.ended && !!st && st.active_kind === 'combat';
-}
-
-/** True while that session is a HUNT (not the Training Yard): gear goes on by the hunt's rules then (hr_hunt_equip, session/hunt-equip-intents.js huntEquip). */
+/** True while the server holds this hero out on a HUNT (its `hunt` section open and its state in combat, the two facts the engine's own check reads,
+    equip.js): gear goes on by the hunt's rules then (hr_hunt_equip, session/hunt-equip-intents.js huntEquip). At the Training Yard it goes on as in town. */
 export function huntGear(cs) {
-  return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);
-}
-
-/** Why the open session turns gear off whole, in words ('' when it does not): the yard's while the hero trains (training-words.js busyWords,
-    post-140 audit C7). A hunt turns nothing off whole: each piece says its own rule (wearBlock). `which`: 'one' a piece, 'upgrades' Equip upgrades. */
-export function gearLockWhy(cs, which = 'one') {
-  if (!gearLocked(cs) || huntGear(cs)) return '';
-  return which === 'upgrades' ? busyWords(cs, GEAR_HUNT_WORDS.upgrades, 'training.busy_upgrades') : busyWords(cs, GEAR_HUNT_WORDS.one, 'training.busy_gear');
+  const st = cs && typeof cs.read === 'function' ? cs.read('state') : null;
+  return outHunting(cs) && !!st && st.active_kind === 'combat';
 }
 
 /** The worn set once every piece already on its way is on (the `hunt_equip` section over `equipment`): what the hunt's rules judge a press
@@ -182,8 +161,7 @@ export const withNeed = (cs, id, words = '') => { const need = rowNeed(cs, id); 
  * sections say nothing against it (or do not know yet). `slot`: the slot the press names (none: the one `id` goes in). `piece`: huntOps's.
  */
 export function wearBlock(cs, id, slot, piece) {
-  if (gearLocked(cs) && !huntGear(cs)) return gearLockWhy(cs);
-  const hunt = gearLocked(cs) ? huntWearWhy(cs, slot || null, id || null, piece) : '';
+  const hunt = huntWearWhy(cs, slot || null, id || null, piece);
   if (hunt) return hunt;
   const need = id ? gearNeed(cs, id) : null;
   return need && need.short ? need.text + '.' : '';

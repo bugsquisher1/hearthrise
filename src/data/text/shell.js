@@ -74,7 +74,6 @@ export const SHELL_TEXT = Object.freeze({
   sending: 'Sending…',
   failed_try_again: 'Action not completed. Try again.',
   level: 'Level',
-  leave_the_hunt_to_equip: 'Leave the hunt to equip',
   new_name: 'New name',
   requires: 'Requires {name} {need}{have}',
   now: ', now {have}',

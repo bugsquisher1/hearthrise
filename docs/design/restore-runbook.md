@@ -85,7 +85,12 @@ leaves its slot empty; a Rare keeps a new Trait that does nothing in the old gam
 *A new item with no old twin* (v0.3.48's Javelins, Chain Scythes and Grimoires, and Rares on them) leaves the old game whole and waits under its owner's
 name in `hr_aside.rows`; a hero left with no weapon holds a practice one. `status` lists what waits. Once the release is on again,
 `node tools/step-back.local.mjs give-back --go` puts each into its owner's Storage, one time: a second run gives nothing. It refuses while the live game has
-no row for an item. **Never drop `hr_aside` before that**, and apply the release's own files first. Rehearsed on v0.3.48's 27 real files, 2026-12-24.
+no row for an item. An opened cache that offers a new item goes back to Storage unopened, with its opening fee, so its hero can open the next one. **Never drop `hr_aside` before that**, and apply the release's own files first. Rehearsed on v0.3.48's 27 real files, 2026-12-24.
+
+*Undoing v0.3.49 (its 25 imbuements):* before step 3, list the imbuements still being made:
+`select user_id, slot, recipe, ends_at from public.trade_jobs where settled_at is null and kind = 'imbuement';`. One that finishes after the undo lands in
+Storage as an item the old game does not know; it is right again once the release is back, so nothing is deleted. Run `give-back --go` only then, never
+while the old game is live.
 
 *Rehearsed on the real files* (2026-12-24, local copies only: PostgreSQL 17, the replayed chain of `2ead1fb0e6`, 40 heroes in the database, 24 of them
 hunting on the old engine, then every server file of the big update but the character wipe, then play on the new engine and planted new-game rows: Talents,

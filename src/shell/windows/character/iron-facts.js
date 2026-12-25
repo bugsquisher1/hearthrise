@@ -17,7 +17,7 @@ import { ROAD_RULES } from '../../../data/roads.js';
 import { signatureRuleOf } from '../../item-lore.js';
 import { huntRows } from '../../hunt-list.js';
 import { nextTalent, talentsOf } from '../../../session/talent-sections.js';
-import { characterSheetOf, levelOf, runFallsOf } from '../../../session/character-sections.js';
+import { characterSheetOf, heroVitalsOf, levelOf, runFallsOf } from '../../../session/character-sections.js';
 import { buffsOf, skillLevelsOf, equipmentOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { huntBestsOf } from '../../../session/hunt-sections.js';
@@ -28,6 +28,7 @@ import { itemTraits, nameOf } from '../../../render/source-names.js';
 import { traitSentence } from '../../../render/trait-lines.js';
 import { pieceName } from '../../piece-words.js';
 import { skillWorth } from '../../skill-worth.js';
+import { nextSkillUnlock, skillParts, statParts } from '../../stat-parts.js';
 import { itemName } from '../../widgets/bits.js';
 import { t } from '../../../render/player-text.js';
 import { EQUIP_SLOTS } from '../../../data/gathering.js';
@@ -43,14 +44,24 @@ export function combatFacts(cs) {
   return { ...s.combat, physicalPct: pct(sent.physical_pct), elementalPct: pct(sent.elemental_pct) };
 }
 
-/** The four combat skills in the sheet's order: [{ id, name, level, frac, left, worth }]; `left` null once mastered, `worth` what it does for this
+/** The four combat skills in the sheet's order: [{ id, name, level, frac, left, parts, unlock, worth }]; `left` null once mastered, `parts` the +skill
+    worn and `unlock` what its next levels open (stat-parts.js), `worth` what it does for this
     hero on a hunt (skill-worth.js), null for a skill its weapon does not use. */
 export function skillFacts(cs) {
   const lv = skillLevelsOf(cs) || {}, me = levelOf(cs), equipment = equipmentOf(cs);
   return ['melee', 'ranged', 'magic', 'defense'].filter((id) => lv[id]).map((id) => {
     const s = lv[id];
-    return { id, name: SKILLS_DEF[id].name, level: s.level, frac: s.need > 0 ? s.into / s.need : 1, left: s.need > 0 ? s.need - s.into : null, worth: me && equipment ? skillWorth(id, s.level, { level: me.level, equipment }) : null };
+    return { id, name: SKILLS_DEF[id].name, level: s.level, frac: s.need > 0 ? s.into / s.need : 1, left: s.need > 0 ? s.need - s.into : null, parts: skillParts(id, equipment), unlock: equipment ? nextSkillUnlock(id, s.level, equipment) : null,
+      worth: me && equipment ? skillWorth(id, s.level, { level: me.level, equipment }) : null };
   });
+}
+
+/** Where Health, Mana and the combat numbers come from (stat-parts.js statParts), or null before the server's Level, skills and worn set have come. */
+export function partsOf(cs) {
+  const me = levelOf(cs), lv = skillLevelsOf(cs), equipment = equipmentOf(cs), v = heroVitalsOf(cs), c = combatFacts(cs);
+  if (!me || !lv || !equipment) return null;
+  return statParts({ level: me.level, levelXp: me.xp, xp: Object.fromEntries(Object.entries(lv).map(([k, s]) => [k, s.xp])), defense: lv.defense ? lv.defense.level : 1, equipment, critFood: foodLeft(cs, 'damage_crit') !== null },
+    { hpMax: v.hpMax, manaMax: v.manaMax, defence: c && c.defence, accuracyPct: c && c.accuracyPct, critPct: c && c.critPct, damage: c && c.damage });
 }
 
 /* the soonest a food of this kind runs out, in ms, or null */
@@ -92,6 +103,9 @@ export function milestones(cs) {
   list.sort((a, b) => a.level - b.level);
   return { talent: tl ? nextTalent(tl) : null, list };
 }
+
+/** A worn item's name, by its slot: its Rare's own, else the item's. */
+export const pieceNameIn = (cs, { slot, item }) => { const p = wornPiecesOf(cs)[slot]; return p ? pieceName(p) : itemName(item); };
 
 /** The worn Traits in slot order: [{ slot, item, piece, id, name, text, tone, from }]. A Signature is its one rule and has no Trait name. */
 export function wornTraitLines(cs) {

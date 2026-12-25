@@ -85,7 +85,7 @@ import { refusalBody } from './envelope.js';
 import { decidedFirst } from './press-decided.js';
 import { EQUIP_SLOT_INDEX, ITEM_EQUIP_SLOTS } from './catalogue.js';
 import { READ_SQL, APPLY_SQL, collectCurrentWindow } from './set-activity.js';
-import { huntOpenOf } from './hunt-settle.js';
+import { huntOpenOf, trainsIn } from './hunt-settle.js';
 
 /** The verb's own name, used to build `journal.intent`. */
 export const VERB = 'equip';
@@ -216,8 +216,9 @@ async function equipOnce(o, press) {
          weapon gave it at the join (hunt-spawn.js heroUnit), and the bar reads that role off the instance's world
          (hr_hunt_settings_view). An equip mid-hunt was taken anyway: the weapon changed, the bar kept the old
          weapon's spells until the hunt ended (Andy a23, v0.2.33). Refused here, after the read and BEFORE the
-         collect, the same way set_activity refuses a hunter, so nothing is settled for a swap that cannot happen. */
-  if (st && st.active_kind === 'combat' && await huntOpenOf(exec, user, slot)) {
+         collect, the same way set_activity refuses a hunter, so nothing is settled for a swap that cannot happen.
+         A hero IN TRAINING is in town (Tyler 2026-12-24; trainsIn): its pay is the time, whatever it wears. */
+  if (st && st.active_kind === 'combat' && !trainsIn(env) && await huntOpenOf(exec, user, slot)) {
     return {
       status: 409,
       body: await refusalBody({

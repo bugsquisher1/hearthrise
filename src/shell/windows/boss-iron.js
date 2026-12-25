@@ -233,7 +233,7 @@ const callTip = (cs, d, n) => itemTip(cs, d.id, tipRow(t('bossfight.per_win'), o
   + (d.p < 1 && n > 1 ? tipRow(t('bossfight.in_wins', { n }), odds(1 - Math.pow(1 - d.p, n))) : ''));
 
 /* the hall's pieces, weapons first: a few letters under each socket, the whole name in its tooltip */
-const PRIZE_ORDER = Object.freeze(['dawn_warhammer', 'dawn_sword', 'dawn_hatchets', 'duskwood_bow', 'duskwood_crossbow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet', 'banded_legguards', 'krells_tollgate']);
+const PRIZE_ORDER = Object.freeze(['dawn_warhammer', 'dawn_sword', 'dawn_javelin', 'dawn_hatchets', 'dawn_scythe', 'duskwood_bow', 'duskwood_crossbow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'duskwood_grimoire', 'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet', 'banded_legguards', 'krells_tollgate']);
 /** [{ id, p (one roll's share), first (the first win's, for this hero) }] in the page's order; a piece the order does not name stands last. Pure. */
 export function prizesOf(F, hero) {
   const all = prizeSlices(F.drops, false), sure = prizeSlices(F.drops, true, hero ? prizeFitOf(F.drops, hero) : null), place = (id) => { const i = PRIZE_ORDER.indexOf(id); return i < 0 ? PRIZE_ORDER.length : i; };

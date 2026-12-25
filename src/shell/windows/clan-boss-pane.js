@@ -25,6 +25,7 @@ import { serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { callClanBoss, claimSpoil, clanBossOf, collectCaches, enterClanBoss, followFight } from '../../session/clan-boss.js';
 import { settleBossEdge } from '../../session/world-boss.js';
+import { rowNeed, withNeed } from '../gear-gate.js';
 import { refusalWords } from '../intent-words.js';
 import { levelWords, pieceName, standingWord, traitWords } from '../piece-words.js';
 import { abilityName, itemIconHtml, itemName, monsterName } from '../widgets/bits.js';
@@ -124,7 +125,7 @@ const attackHtml = (a) => '<div class="so-at">' + IK.sock({ icon: a.counter ? AB
   + '<div>' + IK.bar(a.broken ? 'job' : 'xp', a.frac, a.words) + '</div></div>';
 const fighterHtml = (m) => '<div class="so-fi' + (m.me ? ' is-me' : '') + '"><b>' + esc(m.name) + '</b><span>' + esc(m.level) + '</span><span>' + esc(m.time) + '</span><span>' + esc(m.part) + '</span></div>';
 function spoilHtml(ctx, s, off) {
-  const p = s.piece, sub = [standingWord(p), levelWords(p)].filter(Boolean).join(' · '), says = s.won ? s.won.filter(Boolean).join(' · ') : s.claims.length ? s.claims.join(', ') : t('clanboss.no_claims');
+  const p = s.piece, sub = withNeed(ctx.character, p.base, [standingWord(p), levelWords(p)].filter(Boolean).join(' · ')), says = s.won ? s.won.filter(Boolean).join(' · ') : s.claims.length ? s.claims.join(', ') : t('clanboss.no_claims');
   return '<div class="so-sp' + (s.mine ? ' is-mine' : '') + '" data-hs-act="cb-piece" data-n="' + s.n + '">' + IK.sock({ icon: srcOf(ctx, p.base), rarity: TIER[p.rarity], v: 0 }) + '<div><b class="is-' + p.rarity + '">' + esc(pieceName(p)) + '</b><small>' + esc(sub) + '</small></div>'
     + '<span title="' + esc(s.won ? '' : t('clanboss.claimed_by')) + '">' + esc(says) + '</span><span class="so-sp-a">'
     + (s.press ? IK.btn(pressWords(s), { act: 'cb-claim', off, attrs: s.press === 'claim' ? { 'data-n': s.n } : { 'data-n': 'none', title: t('clanboss.auto_tip') } }) : '') + '</span></div>';
@@ -165,7 +166,7 @@ export function patchBoss(host, ctx, st, callWords) {
   if (!m) { draw(host, ''); return; }
   const off = st.pending;
   draw(host, head(monsterName(CLAN_BOSS.of)) + dl([...(m.health ? [[t('clanboss.health'), m.health.words]] : []), ...m.facts, ...m.rewards])
-    + (m.spoils ? head(t('clanboss.spoils')) + listOf(m.spoils.map((s) => line(pieceName(s.piece), [standingWord(s.piece), traitWords(s.piece), s.won ? s.won.filter(Boolean).join(' · ') : s.claims.join(', ') || t('clanboss.no_claims')].filter(Boolean).join(' · '),
+    + (m.spoils ? head(t('clanboss.spoils')) + listOf(m.spoils.map((s) => line(pieceName(s.piece), [standingWord(s.piece), traitWords(s.piece), rowNeed(ctx.character, s.piece.base), s.won ? s.won.filter(Boolean).join(' · ') : s.claims.join(', ') || t('clanboss.no_claims')].filter(Boolean).join(' · '),
       s.press ? tool(pressWords(s), 'cb-claim', off, ' data-n="' + (s.press === 'claim' ? s.n : 'none" title="' + esc(t('clanboss.auto_tip'))) + '"') : ''))) + (m.claims.length ? dl(m.claims) : '')
       : m.attacks.length ? head(t('clanboss.attacks')) + listOf(m.attacks.map((a) => line(a.name, a.says + ' · ' + a.words))) : '')
     + (m.members.length ? head(t('clanboss.damage')) + listOf(m.members.map((x) => line(x.name, x.level + ' · ' + x.time + ' · ' + x.part))) : '')

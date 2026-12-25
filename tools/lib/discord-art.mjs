@@ -10,13 +10,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crop, decodePNG } from '../world-art/png.mjs';
 import { ATLAS_SETS, MASK_SETS } from '../../src/data/world/atlas-sets.js';
-import { sheetOf } from '../../src/data/world/art-budget.js';
+import { openManifest, sheetOf } from '../../src/data/world/art-budget.js';
 import { HUNT_ART_ALIAS, HUNT_WALK_ART } from '../../src/data/monster-art.js';
 import { OUTFITS, OUTFIT_VERSIONS } from '../../src/data/hunt-outfits.js';
 import { DYE_COUNT } from '../../src/data/outfits.js';
 import { FIGURE } from '../../src/render/outfit-sprite.js';
 import { ITEMS } from '../../src/data/items.js';
-import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), WORLD = join(ROOT, 'assets', 'world');
 const HEARTH = [412, 424, 200, 120];   // of assets/brand/hearth-square.png: the fire and the steps before it

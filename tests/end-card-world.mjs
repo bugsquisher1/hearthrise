@@ -15,7 +15,7 @@
 //   EC-3  "Always sell these" then sets the existing per-item plan Sell on every junk stack just sold (player_item_rules), and the row is Done
 //   EC-4  Next buy is the server projection's answer, a price the purse covers or a "Need N more" equal to the price less the purse
 //   EC-5  RELOAD: the purse, the bag and the plans come back from the server (the residue holds none of them)
-//   EC-6  the next hunt (Meadowbrook Thicket, the card's Next ground), left with the page open, home with Rat Tail again: the card's sale is the
+//   EC-6  the next hunt (the Sewer, the card's Next ground), left with the page open, home with Rat Tail again: the card's sale is the
 //         server projection's, the planned junk in it as the plan's and never offered again, and (no ground outgrown) a chore is the gold press
 //   EC-7  no console error, nothing left the machine
 // mutant-anchors: none — a manual walk of the real game; the rules are mutation-proven in tests/hunt-summary.mjs
@@ -52,6 +52,8 @@ try {
   const plans = async () => Object.fromEntries((await sql("select item_id, loot_rule from public.player_item_rules where user_id = $1 and slot = 0 and loot_rule <> 'keep' order by item_id", [uid])).map((r) => [r.item_id, r.loot_rule]));
 
   /* THE CELLAR TO ITS OWN END AT LEVEL 5 (src/data/hunt-grounds.js endsAtLevel), the page open */
+  /* The Cellar's own drops are materials since the early goods (2390-2392), so the junk this card sells is put in the bag (this world's own rows, as in EC-6) */
+  for (const [id, n] of [['rat_tail', 7], ['bat_wing', 3]]) await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uid, id, n]);
   await p.enterHunt('mill_cellar');
   await world.skip(5);
   await world.skip(10);
@@ -104,7 +106,7 @@ try {
 
   // EC-3 Always sell these: the plan Sell on each, then Done
   const always = await rowOf('always');
-  step('EC-3 "Always Sell These" is offered for what was just sold', !!always && always.title === 'Always Sell These' && always.press && always.verb === 'Always sell'
+  step('EC-3 "Always Sell These" is offered for what was just sold', !!always && always.title === 'Always Sell These' && always.press && always.verb === 'Always Sell'
     && always.words === 'Set Sell on ' + (sale ? sale.words : ''), JSON.stringify(always));
   await toTown();
   await p.shot('end-card-sold');
@@ -149,14 +151,14 @@ try {
   await p.shot('after-reload');
   await p.page.click('[data-hs-open="inventory"]');
 
-  // EC-6 the next hunt: the Thicket, left with the page open; its junk the plan holds is the plan's
-  await p.enterHunt('meadowbrook_thicket');
+  // EC-6 the next hunt: the Sewer, left with the page open; its junk the plan holds is the plan's
+  await p.enterHunt('millrace_sewer');
   await world.skip(20);
-  /* The Thicket drops no Rat Tail: the bag a Cellar trip would bring home holds some (this world's own row, the harness's one setup, as
+  /* The Sewer drops no Rat Tail: the bag a Cellar trip would bring home holds some (this world's own row, the harness's one setup, as
      away-recap-world's levelTo), so the plan the first card set is read back on the second */
   await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 7) on conflict (user_id, slot, item_id) do update set qty = public.player_inventory.qty + 7', [uid, sold[0]]);
   for (let ask = 0; ask < 2; ask++) await p.page.click('[data-hs-act="leave"]');
-  await p.page.waitForFunction(() => /Meadowbrook Thicket/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
+  await p.page.waitForFunction(() => /The Sewer/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
   await p.page.waitForTimeout(800);
   const s2 = await state();
   const second = TN.townStepsOf(projected(s2), new Map(), []).steps.find((x) => x.id === 'sell') || null;

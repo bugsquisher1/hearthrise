@@ -192,7 +192,7 @@ comment on table public.hr_clan_boss_luck is '2785-clan-boss.sql: what an accoun
 
 insert into public.hr_clan_boss_rule (id, switch_id, hunt_id, mode_id, monster_id, of_monster, min_level, hours, join_close_hours, hour_points, fall_points, hours_each, weigh_minutes, party_full,
     cap_hours, reward_hours, claim_falls, spoils_of, spoils_per, hero_first, hero_next, claim_hours, roll_max, luck_each, signature_one_in, ref_step, ref_level, level_steps) values
-  (true, 'clan_boss', 'great_drain', 'clan_boss', 'rat_king_clan', 'rat_king', 10, 72, 24, 1000, 22, 3, 60, 4, 8, 2, 6, 2, 3, 2, 1, 24, 100, 20, 4, 160, 41, 1)
+  (true, 'clan_boss', 'great_drain', 'clan_boss', 'rat_king_clan', 'rat_king', 10, 72, 24, 1050, 22, 3, 60, 4, 8, 2, 6, 2, 3, 2, 1, 24, 100, 20, 4, 160, 41, 1)
   on conflict (id) do update set switch_id = excluded.switch_id, hunt_id = excluded.hunt_id, mode_id = excluded.mode_id, monster_id = excluded.monster_id,
     of_monster = excluded.of_monster, min_level = excluded.min_level, hours = excluded.hours, join_close_hours = excluded.join_close_hours,
     hour_points = excluded.hour_points, fall_points = excluded.fall_points, hours_each = excluded.hours_each, weigh_minutes = excluded.weigh_minutes, claim_falls = excluded.claim_falls, party_full = excluded.party_full,
@@ -835,6 +835,11 @@ begin
   if public.hr_clan_boss_points(public.hr_clan_boss_called(60), 60) <> r.fall_points or public.hr_clan_boss_points(public.hr_clan_boss_called(60) + 40, 60) <= r.fall_points then
     raise exception 'clan-boss §6(a): the points of a fall do not follow the step'; end if;
 
+  -- THE TICK WALKS EVERY FIGHT, so (b) to (h) play only where no clan has one and nobody is in his room (always so on the first apply); the lock holds it so
+  lock table public.hr_clan_boss_fights in share row exclusive mode;
+  if exists (select 1 from public.hr_clan_boss_fights) or exists (select 1 from public.hunt_sessions where hunt_id = r.hunt_id and ended_at is null) then
+    raise notice 'clan-boss §6: a clan has fought him here, so (b) to (h) were not played'; return; end if;
+
   begin
     update public.hr_feature_switches set scope = 'off', accounts = '{}' where switch_id = r.switch_id;
     for v_i in 1..4 loop
@@ -918,7 +923,7 @@ begin
     update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '16 minutes' where id = f.id;
     perform public.hr_clan_boss_tick();
     if (select claims_end from public.hr_clan_boss_fights where id = f.id) is not null then raise exception 'clan-boss §6(f): the claims opened under a hunt still open in his room'; end if;
-    update public.hr_clan_boss_fighters set heroes = 4 where fight_id = f.id;   -- three full parties, their Health long dealt: 2 pieces
+    update public.hr_clan_boss_fighters set heroes = 4 where user_id = any (c_u);   -- three full parties, their Health long dealt: 2 pieces
     update public.hr_clan_boss_fights set ends = now() - interval '61 minutes' where id = f.id;
     perform public.hr_clan_boss_tick(); perform public.hr_clan_boss_tick();
     select * into f from public.hr_clan_boss_fights where id = f.id;

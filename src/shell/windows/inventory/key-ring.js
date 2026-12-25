@@ -16,12 +16,11 @@ import { keyRingOf } from '../../../session/item-sections.js';
 import { runIntent, paysFirst, payWord, purseShort } from '../../intent-words.js';
 import { pocketHtml, patchCount } from './pockets.js';
 import { storeRingKey } from '../../../session/storage-intents.js';
-import { huntOf } from '../../../session/hunt-sections.js';
-import { storeAwayWords } from '../../storage-model.js';
+import { storeOffWhy } from '../../storage-model.js';
 
 /* The key Deposit sends: the one pressed while the ring still holds it, else the first. */
 const picked = (st, ring) => ring.keys.find((k) => k.id === st.sc.ringKey) || ring.keys[0];
-const away = (st) => { const h = huntOf(st.cs); return h && !h.ended ? storeAwayWords(st.cs) : ''; };
+const away = (st) => storeOffWhy(st.cs);
 
 /** The tab (hidden until the server sends the section). */
 export const ringTabHtml = () => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="ring" aria-selected="false" hidden>'

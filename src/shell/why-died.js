@@ -22,7 +22,8 @@ const ASKED = new Map();
 const keyOf = (session) => session + ':' + LANG();
 let absent = false;
 
-export const whyHtml = () => '<div class="hsum-why" hidden><button type="button" class="hh-tool" data-hs-act="why">' + t('early.why_ask') + '</button>'
+/** `watch`: a press that stands beside it (./death-replay.js). */
+export const whyHtml = (watch = '') => '<div class="hsum-why" hidden><button type="button" class="hh-tool" data-hs-act="why">' + t('early.why_ask') + '</button>' + watch
   + '<p role="status" aria-live="polite" hidden></p></div>';
 
 /* The sentences a cause has: [what went wrong, what to change], by its own text keys. */
@@ -46,7 +47,7 @@ export function whyLines(facts, name) {
 }
 
 /* the session the report's death is read by: the card's own death, else (a mate's) any part of it */
-function deathIn(cur, cards) {
+export function deathIn(cur, cards) {
   for (const card of cards) for (const part of card.parts || [card]) if (part.report && Array.isArray(part.report.deaths) && part.report.deaths.length) return part.id;
   return cur.report && Array.isArray(cur.report.died) && cur.report.died.length ? cur.id : null;
 }
@@ -58,7 +59,7 @@ export function patchWhy(root, cur, cards) {
   const session = cur && onScale(cur.hunt) && !absent ? deathIn(cur, cards) : null, st = session ? ASKED.get(keyOf(session)) : null, button = el.firstElementChild, said = el.lastElementChild;
   prop(el, 'hidden', !session);
   el.dataset.session = session || '';
-  prop(button, 'hidden', !!st && st.state === 'done');
+  prop(button, 'hidden', !session || (!!st && st.state === 'done'));
   prop(button, 'disabled', !!st && st.state === 'busy');
   prop(said, 'hidden', !st);
   cls(el, 'is-told', !!st && st.state === 'done');

@@ -99,6 +99,9 @@ export function patchIronReport(root, ctx, { cur, climb, name, rares, mates, loo
   prop(stage, 'hidden', !on);
   cls(root, 'is-loading', on && !STAGE.body);   // today's card and its presses never show for the moment the stage takes to come (report.css)
   cls(cols, 'is-staged', on);
+  /* the four hero columns are one row 140 px tall: ended on a whole row, a report 30 px too tall for a hunt's screen hid every verdict (played 2026-12-25) */
+  const page = cols.closest('.hs-win-body');
+  if (page) attr(page, 'data-hs-ends', on ? '' : null);
   prop(head, 'hidden', !told);
   /* the result's owner and period: the hero on screen, the hunt's length */
   text(head.querySelector('span'), t('summary.ir_result'));

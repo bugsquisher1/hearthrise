@@ -505,3 +505,4 @@
 {"id":"d7ae831f","on":"2026-12-25","move":{"town":{"gzipBytes":540}},"why":"the Christmas pick's town-side check and its window door (+0.5 KB); the popup itself loads on need"}
 {"id":"310241b5","on":"2026-12-25","move":{"town":{"gzipBytes":746}},"why":"Klappa's Klub and three weapons' rows, and the loot lists' other kinds (+0.7 KB)"}
 {"id":"932a4272","on":"2026-12-25","move":{"town":{"gzipBytes":91}},"why":"the Hunt Analyzer adds the gold a running Tower climb has been paid (hud-predict.js climbed)"}
+{"id":"42ab2eb4","on":"2026-12-25","move":{"town":{"gzipBytes":711}},"why":"the action bar names two target rules (Targets in Range, Targets Hit) and drops a rule that doesn't fit the next ability: action-tests.js, the engine's strikes and range counts, and their labels"}

@@ -5,7 +5,7 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.52 — 2026-12-28 (Gear Made Clear)
+## v0.3.52 — 2026-12-27 (Gear Made Clear)
 
 **Gear sorted by use.** The Gear tab in All Heroes has groups for Upgrades, For Other Heroes, Alternatives, Spare Gear and Supplies. View Upgrades in the Inventory opens it.
 
@@ -23,7 +23,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Party XP/h is right for a hero who joins or rejoins a hunt already running.
 - Clan chat names the Signature a hero won.
 
-## v0.3.51 — 2026-12-27 (Every Weapon Drops)
+## v0.3.51 — 2026-12-26 (Every Weapon Drops)
 
 **Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
 
@@ -34,6 +34,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **More weapons in the Shop.** Banded Scythe, Banded Javelin and Banded Grimoire are at Level 20 for 22,000 gp. Iron Hatchets, Oak Wand, Ironbound Shield and Oakboard Spellbook are at Level 10.
 
 **No more walking past a full pack.** A group of monsters you have beaten stays gone until your party starts its next lap, so in Hask's Ford, The Icehouse and other grounds the party goes to the group that is there.
+
+**Learn either Talent.** When you choose between two Talents, each one now has its own Learn Talent button.
 
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 

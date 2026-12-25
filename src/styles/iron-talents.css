@@ -138,6 +138,10 @@
 :root[data-ui="iron"] .itl-fx.is-cost { color: var(--k-count); }
 :root[data-ui="iron"] .itl-fx.is-cost b { color: var(--k-label); }
 :root[data-ui="iron"] .itl .itl-option { display: block; box-sizing: border-box; width: 100%; margin: 0 0 3px; padding: 0 2px; border-style: solid; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+:root[data-ui="iron"] .itl-pick { display: grid; }
+:root[data-ui="iron"] .itl .itl-pick > * { grid-area: 1 / 1; }
+:root[data-ui="iron"] .itl .itl-pick > .itl-option { padding-bottom: 36px; }
+:root[data-ui="iron"] .itl .itl-pick > .itl-option ~ button { place-self: end; margin: 0 8px 10px 0; }
 :root[data-ui="iron"] .itl .itl-option:is(.is-still, :disabled) { cursor: default; }
 :root[data-ui="iron"] .itl-option-head { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 1px; font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .itl-option-head > img { width: 24px; height: 24px; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--k-void); }

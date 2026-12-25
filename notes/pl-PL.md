@@ -1,4 +1,4 @@
-## v0.3.52 — 2026-12-28 (Przejrzysty sprzęt)
+## v0.3.52 — 2026-12-27 (Przejrzysty sprzęt)
 
 **Sprzęt podzielony według użycia.** Karta Sprzęt w oknie Wszyscy bohaterowie ma grupy: Ulepszenia, Dla innych bohaterów, Alternatywy, Zbędny sprzęt i Zapasy. Otwiera ją przycisk Zobacz ulepszenia w Ekwipunku.
 

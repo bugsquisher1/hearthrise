@@ -1,4 +1,4 @@
-## v0.3.52 — 2026-12-28 (Equipamento Mais Claro)
+## v0.3.52 — 2026-12-27 (Equipamento Mais Claro)
 
 **Equipamento separado por uso.** A aba Equipamento, em Todos os Heróis, tem os grupos Melhorias, Para Outros Heróis, Alternativas, Equipamento de Sobra e Suprimentos. Ver Melhorias, no Inventário, abre essa aba.
 

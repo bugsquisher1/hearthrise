@@ -401,6 +401,9 @@ const SEED = '-4611686018427387904';
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
    combat skill at their Level, so those with no shield stand over the usual Defense and the tank over the usual Melee (src/core/bands.js skillPartPm). */
+/* RE-PINNED 2026-12-25 (Tyler, Hask's Ford: "this just gets skipped over"), A RULE CHANGE MEANT TO MOVE THEM, every kill count held: a cleared pack
+   stays down until its lap ends (pull-cycle.js doneThisLap), so every stored world and timeline holds fewer standing monsters. The tallies of
+   warrens-4, glade-4 and glade-1-kite did not move at all; sewer-2's and muster-steps-4's did. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

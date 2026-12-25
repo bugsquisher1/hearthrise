@@ -41,6 +41,8 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/farm-body.js': 'a crop and its seed (the seed\'s needs are its own line)',
   'src/shell/windows/inspect.js': 'what another player wears',
   'src/shell/windows/tally.js': 'Tamsin\'s reward',
+  'src/shell/windows/hearth-forge.js': 'an item the account owns already, forged for whichever hero wears it: the forging changes no Level it asks, and Item Details says it',
+  'src/shell/windows/inventory/mold.js': 'the monster parts a Hearth Mold takes: a part asks nothing of the hero',
   'src/shell/windows/wiki-body.js': 'the Book: no hero\'s',
   'src/shell/windows/work-bench.js': 'the fitting on a tool: a fitting asks no Level (1692 holds none), and the line under it says how many are owned',
   'src/shell/windows/inventory/doll.js': 'the fits line (needOf), its Equip off with it',

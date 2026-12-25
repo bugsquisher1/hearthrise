@@ -35,6 +35,9 @@ function offerOf(o) {
   return null;
 }
 
+/* the item ids an answer says went to Storage (2345-caches-to-storage.sql), [] with none */
+const storedOf = (b) => (isObj(b.stored) ? Object.keys(b.stored).filter(id) : []);
+
 /* The quote as the server sent it, or null for a body that is not one. */
 function parse(b) {
   if (b.ok !== true || !isObj(b.caches)) return null;
@@ -65,7 +68,7 @@ function press(cs, name, send) {
          2026-12-20: the last barrel paid and vanished with no pick). The bag the load brings then asks once more, a moved count. */
       HOLD.take(cs, KEY, b.cache, heldWords(cs));
       if (cs.status !== 'closed') await cs.load(b);
-      return { ok: true, took: offerOf(b.took), opened: isObj(b.opened) ? b.opened : null };
+      return { ok: true, took: offerOf(b.took), opened: isObj(b.opened) ? b.opened : null, stored: storedOf(b) };
     }
     HOLD.take(cs, KEY, b.quote, heldWords(cs));
     const r = { ...refusalOf(ans || {}), verb: name };
@@ -93,10 +96,10 @@ export function pickOffer(account, cs, n) {
 /* the caches the bag holds under an open plan (./cache-plans.js, apart so the boot path stays light) */
 export { plannedCaches };
 
-/** ONE hr_cache_open_many for each planned cache, one after the other, at the fee a fresh hr_cache_quote says; the answers' `opened`, and the first
-    refusal, if any. */
+/** ONE hr_cache_open_many for each planned cache, one after the other, at the fee a fresh hr_cache_quote says; the answers' `opened`,
+    the item ids that went to Storage, and the first refusal, if any. */
 export async function openPlanned(account, cs) {
-  const out = { ok: true, opened: [], refused: null }, items = plannedCaches(cs);
+  const out = { ok: true, opened: [], stored: [], refused: null }, items = plannedCaches(cs);
   if (!items.length || !usable(account, cs)) return out;
   /* the fee is the server's, read fresh: the panel may never have asked */
   const ans = await account.server.rpc('hr_cache_quote', { p_slot: cs.slot }).catch(() => null);
@@ -107,6 +110,7 @@ export async function openPlanned(account, cs) {
     const r = await press(cs, 'cache_open_many', (key) => account.server.rpc('hr_cache_open_many', { p_slot: cs.slot, p_item: item, p_fee: c.fee, p_idem: key }));
     if (!r.ok) { out.refused = r; break; }
     if (r.opened) out.opened.push(r.opened);
+    out.stored.push(...r.stored);
   }
   return out;
 }

@@ -1435,6 +1435,8 @@
     "node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest": "pg17",
     "node tests/bag-room-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate": "pg17",
+    "node tests/cache-room-race.mjs": "pg17",
+    "node tools/mutant-gate.mjs node tests/cache-room-race.mjs --mutate": "pg17",
     "node tests/carry-on-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/carry-on-race.mjs --mutate": "pg17",
     "node tests/hunt-equip-race.mjs": "pg17",

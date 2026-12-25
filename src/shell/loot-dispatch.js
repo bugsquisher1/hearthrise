@@ -18,6 +18,7 @@
 // The Inventory (its item menu, its This hunt tab, its tools row) and the Storage
 // window read this; the bag and Storage change only from the re-read envelope.
 // ════════════════════════════════════════════════════════════════════════
+import { itemName } from './widgets/bits.js';
 import { isStartKit } from './bag-model.js';
 import { bagOf, rulesOf, shopOf } from '../session/item-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
@@ -113,7 +114,7 @@ export function dispatchWords(a, bids) {
 export function runDispatch(account, cs, sc, repaint) {
   /* the shop's bids as the press sees them: the bag they priced is gone after the answer */
   const shop = shopOf(cs), bids = shop ? new Map(shop.bids) : null;
-  return runIntent(sc, repaint, () => dispatchAll(account, cs), t('shell.dispatching_loot'), (r) => [r.dispatch ? dispatchWords(r.dispatch, bids) : '', openedWords(r.opened)].filter(Boolean).join(' '), cs);
+  return runIntent(sc, repaint, () => dispatchAll(account, cs), t('shell.dispatching_loot'), (r) => [r.dispatch ? dispatchWords(r.dispatch, bids) : '', openedWords(r.opened), storedWords(r.stored)].filter(Boolean).join(' '), cs);
 }
 
 /* the moves (hr_loot_dispatch) when any stack is planned to move, then the planned caches opened (src/session/ground-caches.js openPlanned) */
@@ -128,8 +129,11 @@ async function dispatchAll(account, cs) {
 async function openAll(account, cs, dispatch) {
   const o = await (await cacheVerbs()).openPlanned(account, cs);
   if (o.refused && !o.opened.length && !dispatch) return o.refused;
-  return { ok: true, dispatch, opened: o.opened };
+  return { ok: true, dispatch, opened: o.opened, stored: o.stored };
 }
+
+/** What a full bag sent to Storage, by name, or '' (`ids` the server's answer, src/session/ground-caches.js). */
+export const storedWords = (ids) => (Array.isArray(ids) && ids.length ? t('shell.tamsin_stored', { items: [...new Set(ids)].map(itemName).join(', ') }) : '');
 
 /** The planned caches' line: "Opened 4 caches by their plan. 3,120 gp came out of them." Every number is the server's. */
 export function openedWords(opened) {

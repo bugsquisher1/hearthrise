@@ -81,6 +81,20 @@ async function pure(base) {
   answers.push(ok({ ok: true, version: 10, cache: QUOTE, took: OFFERS[1] }));
   const k = await GC.pickOffer(account, cs, 1), a2 = (sent[0] || [])[1] || {};
   if (!k.ok || sent[0][0] !== 'hr_cache_pick' || a2.p_offer !== OID || a2.p_n !== 1 || !same(Object.keys(a2).sort(), ['p_idem', 'p_n', 'p_offer', 'p_slot'])) out.push('CC-1 Keep sent ' + JSON.stringify(sent[0]));
+  /* CC-7 a bag with no room (2345): the thing kept is said to be in Storage, by name, and only when the server says so */
+  if (!same(k.stored, [])) out.push('CC-7 a pick the bag took says Storage: ' + JSON.stringify(k.stored));
+  {
+    answers.push(ok(env));
+    await GC.openCache(account, cs, C);
+    answers.push(ok({ ok: true, version: 10, cache: QUOTE, took: OFFERS[0], stored: { [OFFERS[0].item]: 1 } }));
+    let line = null;
+    const sc7 = { cache: { id: C }, pending: false };
+    const el = { disabled: false, getAttribute: () => '0' };
+    let done7 = null;
+    CW.actCache({ cs, account, sc: sc7 }, 'cache-keep', el, () => {}, (fn, busy, done) => { done7 = fn().then((x) => { line = done(x); }); });
+    await done7;
+    if (!/^You kept .+\. Sent to Storage: .+\.$/.test(String(line))) out.push('CC-7 a pick sent to Storage reads ' + JSON.stringify(line));
+  }
   sent.length = 0;
   answers.push(ok({ ok: false, error: 'quote_changed', fee: 2100, quote: { ...QUOTE, caches: { [C]: { fee: 2100, coin: 7000 } } } }));
   const no = await GC.openCache(account, cs, C);
@@ -113,13 +127,14 @@ async function pure(base) {
   if (BM.kindOf(C) !== 'rare') out.push('CC-3 a cache files as ' + BM.kindOf(C));
   rules = { loot: { [C]: 'open_coin' }, locked: [] };
   sent.length = 0;
-  answers.push(ok(QUOTE), ok({ ok: true, version: 11, cache: QUOTE, opened: { item: C, n: 4, fee: 8240, coin: 6864, items: {}, pieces: [], left: 0 } }));
+  answers.push(ok(QUOTE), ok({ ok: true, version: 11, cache: QUOTE, opened: { item: C, n: 4, fee: 8240, coin: 6864, items: {}, pieces: [], left: 0 }, stored: { [OFFERS[0].item]: 2 } }));
   const sc = { msg: '' };
   await LD.runDispatch(account, cs, sc, () => {});
   await settle();
   const many = sent.find((x) => x[0] === 'hr_cache_open_many');
   if ((sent[0] || [])[0] !== 'hr_cache_quote' || !many || many[1].p_item !== C || many[1].p_fee !== 2060 || sent.some((x) => x[0] === 'hr_loot_dispatch'))
     out.push('CC-3 Dispatch loot with a planned cache alone sent ' + JSON.stringify(sent.map((x) => x[0])));
+  if (!/4.*Sent to Storage: /.test(sc.msg)) out.push('CC-7 a planned stack sent to Storage reads ' + JSON.stringify(sc.msg));
   if (!/4/.test(LD.openedWords([{ n: 4, coin: 6864 }]))) out.push('CC-3 the planned line reads ' + LD.openedWords([{ n: 4, coin: 6864 }]));
   /* CC-4 WHO A PIECE IS FOR (lane/cache-picks): a gear offer reads who it is an upgrade for, in the end card's words; coin and the Trait piece
      say none; with no company the rule is the offer's own */
@@ -178,6 +193,9 @@ const MUTANTS = [
   ['on during a hunt', CW, 'if (h && !h.ended) return busyWords(st.cs, refusalWords(\'hunt_open\', VERB));', ''],
   ['the panel closes under its own words', SD, " || (sc.msgAt === 'cache' && (sc.pending || !!sc.msg))", ''],
   ['a cache\'s tooltip never names opening', IL, "  if (cacheGroundOf(id)) out.push(t('item.cache_open', { count: CACHE.offers }));\n", ''],
+  ['a pick in Storage is not said', CW, ', storedWords(r.stored)].filter', '].filter'],
+  ['a planned stack in Storage is not said', LD, ', storedWords(r.stored)].filter', '].filter'],
+  ['the answer\'s Storage part is dropped', SG, 'stored: storedOf(b) }', 'stored: [] }'],
   ['Dispatch never opens', LD, 'const o = await (await cacheVerbs()).openPlanned(account, cs);', 'const o = { refused: null, opened: [] };'],
 ];
 

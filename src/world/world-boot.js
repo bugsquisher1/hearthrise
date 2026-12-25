@@ -80,7 +80,7 @@ import { trainingOf } from '../session/training-sections.js';
 import { hallWorksOf } from '../session/hall-works-sections.js';
 import { createHearthView } from './hearth-burn.js';
 import { townWorksSwap } from './town-works.js';
-import { farmCropProps } from './town-farm.js';
+import { farmCropProps, farmRipe, FARM_MARK } from './town-farm.js';
 import { farmFieldOf } from '../session/farm-sections.js';
 import { createTownShows } from './town-shows.js';
 import { monsterPourOf } from './monster-pour.js';
@@ -395,7 +395,8 @@ export async function bootWorld(panel, opts) {
       /* THE TOWN WORKS (town-works.js): a lot's art by the stage the server said */
       f.objectSwap = townWorksSwap(map, town.extras());
       /* THE FARM (town-farm.js): every planted plot's crop at the stage the server's plot data names */
-      const crops = farmCropProps(farmFieldOf(character));
+      const field = farmFieldOf(character), crops = farmCropProps(field);
+      if (farmRipe(field)) f.bubbles = [FARM_MARK];   // ...and a ! over the farm's crate while one is ready to harvest
       if (crops.length) f.props = (f.props || []).concat(crops);
       /* THE SEASON'S DECORATION (town-season.js): the Christmas tree by the Hearth and the snow, between its dates or while a live event has them */
       const decor = opened ? decorOf(character) : null, tree = opened ? season.frame(map, f.hero, now, decor) : [];

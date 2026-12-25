@@ -3384,6 +3384,12 @@ jobs:
         run: |
           node tests/read-receipts.mjs
           node tools/mutant-gate.mjs node tests/read-receipts.mjs --selftest
+      # tests/ready-marks.mjs
+      - name: Ready marks - a crop, a key or a reward that waits carries a mark until it is taken
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ready-marks.mjs
       # tests/return-card.mjs
       - name: Return card - one results screen, one press, the party's lines once
         if: ${{ !cancelled() }}

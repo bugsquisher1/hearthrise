@@ -1331,7 +1331,7 @@ const MUTANTS = [
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
   ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-side.js', 'cur.live && pick ? giverOf(mine, heroes, pick.to) : null', 'cur.live && pick ? null : null'],
   ['EI-15 an upgrade given over is lost from the shelf', 'src/shell/windows/report-side.js', '[...r.slots, ...(st.given.get(r.it) || [])]', 'r.slots'],
-  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || !!st.give || (", "'hidden', !here || !!st.give || ("],
+  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || !!st.give || !!gone", "'hidden', !here || !!st.give || !!gone"],
   ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async () => { let r', 'runIntent(st, repaint, async () => { let r'],
   ['EI-18 Hunt History says a hunt twice (H162)', 'src/shell/windows/hunt-summary-iron.js', 'STAGE.body.historyOf(ctx, list, cur)', 'list.filter((s) => s !== cur)'],
   ['EI-15 a trade-off in its own words (H173)', 'src/shell/upgrade-plan.js', "own = ironStat('defB');", "own = null;"],

@@ -54,10 +54,11 @@ const SQL_MUTANTS = {
   bag_only: { why: 'the hearth run\'s fuel comes from the bag only', fn: APPLY,
     find: 'v_skill_take := public.hr_materials_take(v_uid, v_slot, v_skill_cost, true);', repl: 'v_skill_take := public.hr_materials_take(v_uid, v_slot, v_skill_cost, false);' },
   double_debit: { why: 'the item loop debits the fuel the take already paid', fn: APPLY, find: '        if v_skill_cost ? k then continue; end if;\n', repl: '' },
+  /* the cap's line as 2580-hunt-loot-to-storage.sql left it: a hunt settle alone may pass it, up to Storage's room */
   no_bag_cap: { why: 'a full bag takes a new stack', fn: APPLY,
-    find: "v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then", repl: 'false then' },
+    find: 'v_stacks > v_st.bank_cap and v_stacks > v_stacks_before\n         and (coalesce(', repl: 'false\n         and (coalesce(' },
   over_cap_stuck: { why: 'a bag over its cap can do nothing, not even burn', fn: APPLY,
-    find: 'v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then', repl: 'v_stacks > v_st.bank_cap then' },
+    find: 'v_stacks > v_st.bank_cap and v_stacks > v_stacks_before\n         and (coalesce(', repl: 'v_stacks > v_st.bank_cap\n         and (coalesce(' },
   cap_counted_late: { why: 'the bag is counted after the take: a window that empties a stack and opens one is refused as growth', fn: APPLY,
     find: "    if (p_delta ? 'items') or (p_delta ? 'equip') then\n      select count(*) into v_stacks from", repl: "    select count(*) into v_stacks_before from public.player_inventory where user_id = v_uid and slot = v_slot and not (coalesce(p_delta->'items', '{}'::jsonb) ? item_id);\n    if (p_delta ? 'items') or (p_delta ? 'equip') then\n      select count(*) into v_stacks from" },
   after_purse: { why: 'hr_apply takes the fuel AFTER the purse (the depot key locked after the purse)', plant: plantAfterPurse },

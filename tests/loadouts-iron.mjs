@@ -343,6 +343,12 @@ async function names(open, shot, fails) {
   if (await over()) fails.push('LD-9 the notices stay under the bar with its panel shut');
   if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');
   await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+  /* ...with a window open too, one that stands clear of the bar: the bar's layer then drops under the notices' own, so only the panel's rule keeps them off it */
+  await openWin(page, 'b', 'inventory');
+  const pick = '.hi-pop.is-preset > .hi-pop-go';
+  await page.click(pick); await page.waitForTimeout(250);
+  if (!(await pop('preset')).open || !(await over())) fails.push('LD-9 a notice lies over the bar\'s open panel while Inventory is open');
+  await page.click(pick); await page.waitForTimeout(250);
   await openWin(page, 'h', 'hunts');
   const go = '.rdy [data-hs-act="go-prep"]', ready = '[data-hs-win="hunts"] [data-hs-act="to-ready"]';
   await wait(page, (q) => !!document.querySelector(q), ready);

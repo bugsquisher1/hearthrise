@@ -4083,6 +4083,62 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # ── utc-midnight-replay-2 ── the ten clock times of the night, and the proof, three steps at a time (see utc-midnight-replay).
+  utc-midnight-replay-2:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-2|') }}
+    timeout-minutes: 66
+    defaults:
+      run:
+        shell: bash tools/ci-slot.sh {0}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install node modules (no browser)
+        shell: bash
+        run: npm install --no-audit --no-fund
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 1 of 4 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
+      # tests/utc-midnight-replay.mjs
+      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
+      # ── END SELF-REGISTERED GUARDS ──
+      - name: Every guard above has ended
+        wait-all:
+
   # db-replay-12 (its leaderboard half is db-replay-18 since 2026-12-17): the two proofs that PLANT INTO THE WORKING TREE (tests/mutation-safety.mjs restores and hash-verifies),
   # so they share a job with nothing else that reads those files (2026-11-13, lane/a-audit-guards). Measured locally:
   # leaderboard-server-source --mutate 852 s (14 mutants, each a cold full-chain replay) + live-settlement --mutate 263 s
@@ -5071,62 +5127,6 @@ jobs:
         run: |
           node tools/gen-skill-curve.mjs --check
           node tools/mutant-gate.mjs node tools/gen-skill-curve.mjs --selftest
-      # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
-
-  # ── utc-midnight-replay-2 ── the ten clock times of the night, and the proof, three steps at a time (see utc-midnight-replay).
-  utc-midnight-replay-2:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|utc-midnight-replay-2|') }}
-    timeout-minutes: 62
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0}
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install node modules (no browser)
-        shell: bash
-        run: npm install --no-audit --no-fund
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 1 of 4 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
-      # tests/utc-midnight-replay.mjs
-      - name: UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
-          node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -9877,7 +9877,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, in-page-13, in-page-19, in-page-22, in-page-73, db-replay-2, in-page-41, in-page-10, in-page-24, in-page-2, client-guards-7, client-guards-2, in-page-40, in-page-44, db-replay-18, in-page-43, db-replay-10, db-replay-14, in-page-42, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, in-page-25, db-replay-12, artisan-selftest, db-replay-16, in-page-75, db-replay-8, economy-selftests, utc-midnight-replay-2, in-page-70, in-page-74, in-page-71, in-page-76, in-page-77, in-page-72, in-page-64, in-page-57, in-page-3, in-page-53, in-page-51, perf, db-replay-15, db-replay-11, in-page-21, in-page-56, in-page-55, in-page-59, in-page-12, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-58, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-52, in-page-4, in-page-5, in-page-26, in-page-50, db-replay, in-page-68, in-page-54, pg17-lt, in-page-67, in-page-69, db-replay-3, in-page-61, in-page, artisan-selftest-2, settle-properties, in-page-17, in-page-62, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, in-page-13, in-page-19, in-page-22, in-page-73, db-replay-2, in-page-41, in-page-10, in-page-24, in-page-2, client-guards-7, client-guards-2, in-page-40, in-page-44, db-replay-18, in-page-43, db-replay-10, db-replay-14, in-page-42, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, in-page-25, utc-midnight-replay-2, db-replay-12, artisan-selftest, db-replay-16, in-page-75, db-replay-8, economy-selftests, in-page-70, in-page-74, in-page-71, in-page-76, in-page-77, in-page-72, in-page-64, in-page-57, in-page-3, in-page-53, in-page-51, perf, db-replay-15, db-replay-11, in-page-21, in-page-56, in-page-55, in-page-59, in-page-12, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-58, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-52, in-page-4, in-page-5, in-page-26, in-page-50, db-replay, in-page-68, in-page-54, pg17-lt, in-page-67, in-page-69, db-replay-3, in-page-61, in-page, artisan-selftest-2, settle-properties, in-page-17, in-page-62, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

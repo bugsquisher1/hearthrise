@@ -430,7 +430,8 @@ update public.hr_items set value = 99999 where item_id in ('${item}') and value 
   const PLOT_MUTANTS = [
     ['M14 the plot cap removed (a Carrot sells at its Pull job\'s work: B-3 as found)', 'carrot', /^sold raw$/,
       ['  return plotCapped(id, jobCapped(items, id, bookSaleOf(items, id), path));', '  return jobCapped(items, id, bookSaleOf(items, id), path);']],
-    ['M15 a press counts its crop at the Pull job\'s work, not the seed\'s cap', 'carrot', /^pressed by .* into carrot_juice$/,
+    /* Emberfruit Cordial, not Carrot Juice: since the drink batches changed size (2392) a carrot's 1 gp is lost in the juice's rounding, so no price moves there */
+    ['M15 a press counts its crop at the Pull job\'s work, not the seed\'s cap', 'emberfruit', /^pressed by .* into emberfruit_cordial$/,
       ['    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : saleOf(items, input, below));',
         '    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : jobCapped(items, input, bookSaleOf(items, input), below));']],
     ['M16 a vine grows one harvest a seed (its regrows forgotten)', 'emberfruit', /^sold raw$/, [FARM_IMPORT, FARM_MUTANT],

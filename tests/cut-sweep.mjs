@@ -455,7 +455,7 @@ const MUTANTS = [
   ['CS-PIECE', 'P6 takes only a free piece', [sub('pending', 'with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep)',
     'with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep) and t.worn_slot is null'), ...off]],
   ['CS-MOLD', 'P6 takes a Hearth Mold as a cut base', [
-    sub('pending', "      'trait_pieces', 'h.base <> all ($1) and h.base <> all (" + REG.OWN_BASES_SQL.replace(/'/g, "''") + ")'", "      'trait_pieces', 'h.base <> all ($1)'"),
+    sub('pending', "'trait_pieces', 'h.base <> all ($1) and h.base <> all (" + REG.OWN_BASES_SQL.replace(/'/g, "''") + ")'", "'trait_pieces', 'h.base <> all ($1)'"),
     sub('pending', 'from public.trait_pieces t where t.base <> all (c_keep) and t.base <> all (' + REG.OWN_BASES_SQL + ') loop', 'from public.trait_pieces t where t.base <> all (c_keep) loop'),
     sub('pending', 't.user_id = r.user_id and t.base <> all (c_keep) and t.base <> all (' + REG.OWN_BASES_SQL + ')', 't.user_id = r.user_id and t.base <> all (c_keep)')]],
   ['CS-QUIET', 'the block bumps every hero it can see', [sub('pending', 'where s.user_id = any (v_users);', 'where s.user_id = any (v_users) or true;')]],

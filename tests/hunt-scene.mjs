@@ -808,7 +808,7 @@ async function rules(M) {
     }
     const swung = drew.filter((d) => d[1] === 'attack'), rest = drew.filter((d) => d[1] !== 'attack');
     ok('SC-42', swung.length > 0 && swung.every(([, , f]) => f >= 2 && f <= 4) && swung.some(([, , f]) => f === 3), 'a blow struck on the move must show its strike (frames 2 to 4), drew ' + JSON.stringify(swung.map((d) => d[2])));
-    ok('SC-42', swung[0][0] >= -130 && swung[swung.length - 1][0] <= 260 && rest.some(([t]) => t < -130) && rest.some(([t]) => t > 260) && rest.every((d) => d[1] === 'walk'),
+    ok('SC-42', swung.length > 0 && swung[0][0] >= -130 && swung[swung.length - 1][0] <= 260 && rest.some(([t]) => t < -130) && rest.some(([t]) => t > 260) && rest.every((d) => d[1] === 'walk'),
       'before and after its strike it walks, drew the swing from ' + JSON.stringify([swung[0], swung[swung.length - 1]]) + ' ms of the blow');
   }
   { // SC-28 (QA 12-06 #7): a monster WALKING past a hero to no blow of his is not drawn aside (S12 is for one standing or fighting him)

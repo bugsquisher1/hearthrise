@@ -81,10 +81,18 @@ function frame(who, v, f, ref) {
   else {
     const [clip, n] = r.split('/'), seed = /-\d+$/.test(clip) ? clip : `${clip}-${v}-51`;
     im = clean(decodePNG(readFileSync(join(ROOT, SRC, 'raw', who, seed, g, n + '.png'))), who, 12);
+    const roof = ((PICKS[who] || {})[v] || {}).roof?.[`${clip}/${g}`]; // a glow the generator set over the hood, in the look's own colors: nothing over that row is the hero's
+    if (roof) im = place(im, (x, y) => (y < roof ? null : [x, y]));
   }
   if (mirror) im = flip(im);
   cache.set(key, im);
   return im;
+}
+
+/** One laid frame of a facing: a drawn one, or the breath or lean of its standing picture. */
+export function frameOf(who, v, f, ref) {
+  const base = () => frame(who, v, f, 'still');
+  return ref === 'breath' ? breath(base()) : /^lean/.test(ref) ? lean(base(), f, +ref.slice(4)) : frame(who, v, f, ref);
 }
 
 /** Every clip of one version: name -> facing -> frame names in play order. */
@@ -119,8 +127,8 @@ export function laySheet(who, v) {
     anims.push({ name, fps: t[0], loop: t[1], ...(t[2] === undefined ? {} : { hit: t[2] }), dirs: Object.fromEntries(fs.map((f) => [f, dirs[f].length])) });
     picked[name] = Object.fromEntries(fs.map((f) => [f, dirs[f].join(' ')]));
     for (const f of fs) rows.push(dirs[f].map((ref) => {
-      const base = frame(who, v, f, 'still'), g = /^[@~]/.test(ref) ? ref.slice(1, ref.indexOf('/')) : f;
-      const im = ref === 'breath' ? breath(base) : /^lean/.test(ref) ? lean(base, f, +ref.slice(4)) : frame(who, v, f, ref);
+      const g = /^[@~]/.test(ref) ? ref.slice(1, ref.indexOf('/')) : f;
+      const im = frameOf(who, v, f, ref);
       return [im, Math.min(57 - foot(frame(who, v, g, 'still')), 58 - foot(im))];
     }));
   }

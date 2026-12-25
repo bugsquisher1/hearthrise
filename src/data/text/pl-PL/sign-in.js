@@ -90,6 +90,7 @@ export const SIGN_IN = { src: {
   'Hearthrise is temporarily unavailable. Please try again later.': 'Hearthrise jest chwilowo niedostępne. Spróbuj ponownie później.',
   'Connection lost. Reconnecting…': 'Utracono połączenie. Ponowne łączenie…',
   'Too many accounts were created from this connection today. Try again tomorrow.': 'Z tego połączenia założono dziś zbyt wiele kont. Spróbuj ponownie jutro.',
+  'All spots for new players are taken. New spots are announced on Discord.': 'Wszystkie miejsca dla nowych graczy są zajęte. Nowe miejsca są ogłaszane na Discordzie.',
   'The security check did not finish. Reload the page and try again.': 'Weryfikacja bezpieczeństwa nie została ukończona. Odśwież stronę i spróbuj ponownie.',
   'Too many email requests right now. Try again in an hour.': 'Zbyt wiele próśb o e-mail w tej chwili. Spróbuj ponownie za godzinę.',
   'It\'s too soon to send another email. Try again in {wait}.': 'Jest za wcześnie na kolejny e-mail. Spróbuj za {wait}.',

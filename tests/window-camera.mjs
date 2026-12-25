@@ -70,6 +70,9 @@
 //         hero still, Inventory, Hunts and Character opened and closed never move a drawn frame of the World, beside the Great Hearth with a tip up
 //         and the party out hunting (1911x936) and in a hunt on a low screen (1366x768); another hero picked with a window open, in plain sight,
 //         finds the World where it stood, and takes the camera once it walks; one picked out of sight is framed on its own
+//   WC-15 NO WINDOW MOVES THE TOWN (Tyler 2026-12-25, "I really fucking hate this camera shift when i open and close windows in town"), ?ui=iron: every
+//         window there is, opened, switched and closed at the Hearth with the party out hunting at 2560x1271, 1911x936 and 1366x768, on the shore at
+//         1911x936 and in the Westwood's corner (Chat's own) at 1366x768, never moves a drawn frame; the hero's next step still takes the room a closed Chat gave back
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Windows, camera and right-click (play.html)"):
 //  WINDOWS, CAMERA AND RIGHT-CLICK (Tyler's playtest, 2026-10-18): the X
@@ -105,6 +108,8 @@ const HEARTH_STAND = STATION_BY_ID.hearth_square.stands[0];
 const HEARTH_ART = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-hearth.json'), 'utf8'))).sprites.great_hearth;
 const HEARTH_ROW = SHOWPIECES.find((r) => r.id === 'great_hearth');
 const HEARTH_TOP = (planAt(HEARTH_ROW.x, HEARTH_ROW.y)[1] + HEARTH_ART.footprint[1]) * 32 - 1 - HEARTH_ART.height;
+/* WC-15: stands where the map's own edge stops the view, so the bar, its medallion and Chat reach the hero: the shore, and the Westwood's south-west corner */
+const SHORE = STATION_BY_ID.shore.stands[20], WESTWOOD = STATION_BY_ID.westwood.stands.find((q) => q[0] === 1);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ANDY = 'aaaaaaaa-0000-4000-8000-0000000000a1';
 const PEER = 'Bartholomew Underhill';   // a long name: its ends lie beyond the figure's box
@@ -116,7 +121,7 @@ const STAND = { map: 'town_common', inst: 1, station: 'arrival', stand: 1, x: 11
 const PANE = 'src/app/world-pane.js';
 const paneSrc = await readFile(join(ROOT, PANE), 'utf8');
 if (!paneSrc.includes('    runtime.sync();\n')) throw new Error('window-camera: the hook anchor moved');
-const HOOKS = { [PANE]: paneSrc.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') };
+const HOOKS = { [PANE]: paneSrc.replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n    window.__wm = () => shell && shell.wm;\n') };
 
 function townEnv() {
   const e = clone(FIXTURE);
@@ -649,12 +654,66 @@ async function stillInMenus(browser, base) {
   return fails;
 }
 
+/* ── WC-15: NO WINDOW MOVES THE TOWN (see the header) ── every window there is, opened, switched and closed, at the sizes and on the stands where a
+   strip of the World's edge could pull the view: under the medallion, beside Chat's corner, at the Hearth. Every drawn frame is read. */
+const STILL_AT = [[[2560, 1271, 0], [1911, 936, 1]], [[1911, 936, 0]], [[1366, 768, 0], [1366, 768, 2]]];   // width, height, which stand; a row is one page after another
+const PLAIN_TOWN = () => townEnv();
+async function townStandsStill(browser, base) {
+  const fails = [], [hx, hy] = HEARTH_STAND;
+  const at = (x, y, more) => Object.assign({}, STAND, { x, y, gx: x, gy: y, at: [x, y] }, more);
+  const spots = [['the Hearth', at(hx, hy, { station: 'hearth_square' }), partyOutEnv(0)], ['the shore', at(SHORE[0], SHORE[1], { station: 'shore' }), PLAIN_TOWN()], ['the Westwood', at(WESTWOOD[0], WESTWOOD[1], { station: 'westwood' }), PLAIN_TOWN()]];
+  await Promise.all(STILL_AT.map(async (row) => {
+    for (const [width, height, spot] of row) {
+      const [where, stand, env] = spots[spot];
+      const tag = 'WC-15 [' + width + 'x' + height + ', ' + where + ']';
+      const { ctx, page, errors, up } = await playOne(browser, base, { width, height }, env, stand, true);
+      try {
+        if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && window.__wm(), null, 20000))) { fails.push('HARNESS ' + tag + ' the town did not mount'); continue; }
+        await page.evaluate(() => { const wm = window.__wm(); for (const id of wm.openIds()) wm.close(id); });
+        await page.waitForTimeout(1500);
+        const seen = await page.evaluate(async () => {
+          const wm = window.__wm(), out = [], opened = [], frame = () => new Promise((r) => requestAnimationFrame(r));
+          const watch = async (what, act) => {
+            const xs = [], ys = [], read = () => { const p = window.__world.screenOf(0, 0); xs.push(p.x); ys.push(p.y); }, end = performance.now() + 130;   // a slide shows from its first frames
+            read(); act();
+            while (performance.now() < end || xs.length < 6) { await frame(); read(); }
+            const far = (v) => Math.round((Math.max(...v) - Math.min(...v)) * 10) / 10;
+            out.push([what, far(xs), far(ys), xs.length]);
+          };
+          const ids = wm.rows().map((r) => r.id);
+          for (const id of ids) {
+            await watch(id + ' opened', () => wm.open(id));
+            if (wm.isOpen(id)) opened.push(id);
+            await watch(id + ' closed', () => { for (const x of wm.openIds()) wm.close(x); });
+          }
+          await watch('chat opened', () => wm.open('chat'));
+          for (const id of ['inventory', 'character', 'hunts', 'shop', 'chat', 'inventory']) await watch('switching to ' + id, () => wm.open(id));
+          await watch('everything closed', () => { for (const x of wm.openIds()) wm.close(x); });
+          return { out, opened };
+        });
+        if (seen.opened.length < 20) fails.push('HARNESS ' + tag + ' only these windows opened: ' + seen.opened);
+        for (const [what, x, y, n] of seen.out) {
+          if (n < 5) fails.push('HARNESS ' + tag + ' drew ' + n + ' frames: ' + what);
+          if (x || y) fails.push(tag + ' the town moved ' + x + ', ' + y + ' px: ' + what);
+        }
+        /* the step after: Chat stood open as the town came up, and the room it gave back is taken as the hero walks */
+        if (where === 'the Westwood') {
+          const walk = await moved(page, async () => { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.down('ArrowRight'); await page.waitForTimeout(300); await page.keyboard.up('ArrowRight'); }, 1200);
+          if (!walk.x) fails.push(tag + ' the hero walked with Chat closed and the view still stood clear of it');
+        }
+        if (errors.length) fails.push(tag + ' console errors: ' + errors.slice(0, 3).join(' | '));
+      } finally { await ctx.close().catch(() => {}); }
+    }
+  }));
+  return fails;
+}
+
 /* THE PAGES, AND THE RULES EACH READS. A mutant runs the pages of the rules its name tags (pagesOf), the plain run and the clean control
    all of them: every mutant ran every page, about 37 s each on CI, 17 of in-page-2's 28 minutes (run 42096671527), so the job's full
    sweep never finished and the next run swept in full again. */
 const PAGES_OF = { 'WC-1': ['wide'], 'WC-2': ['wide'], 'WC-5': ['wide'], 'WC-5b': ['wide'], 'WC-3': ['desk'], 'WC-4': ['desk'], 'WC-6': ['desk', 'bar'],
-  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'] };
-const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus'];
+  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'], 'WC-15': ['still'] };
+const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus', 'still'];
 /** The pages a mutant's tagged rules read; null when a name tags none, or one no page reads (main refuses those as HARNESS). */
 function pagesOf(name) {
   const tags = String(name).match(/\bWC-\d+b?\b/g) || [];
@@ -872,6 +931,7 @@ async function checks(overrides, pages = null) {
     if (on('hearth')) fails.push(...(await hearthFrame(browser, base)));  // WC-12
     if (on('fight')) fails.push(...(await fightInView(browser, base)));   // WC-13
     if (on('menus')) fails.push(...(await stillInMenus(browser, base)));  // WC-14
+    if (on('still')) fails.push(...(await townStandsStill(browser, base)));  // WC-15
   } catch (e) {
     /* a step that threw is HARNESS, never a rule (2026-10-22, tests/_mutant-verdict.mjs) */
     fails.push(harnessFail('a page step', e));
@@ -1158,12 +1218,16 @@ const MUTANTS = [
   ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
   ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],
+  ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
+  ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', '(hunt || fresh || was !== stood)', '(hunt || fresh)'],
   ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
 
 async function main() {
   if (!process.argv.includes('--mutate')) {
-    const fails = await checks(null);
+    /* --page NAME: that page's rules alone (a lane reading its own) */
+    const one = process.argv.includes('--page') ? new Set([process.argv[process.argv.indexOf('--page') + 1]]) : null;
+    const fails = await checks(null, one);
     for (const f of fails) console.log('  ✗ ' + f);
     console.log(fails.length ? 'window-camera: ' + fails.length + ' rule(s) RED'
       : 'window-camera: the X closes; the dock never moves under the pointer; clicks in windows leave the World and the hero alone; windows float over the World; right-click on a player works; the hunt camera is on the viewed hero');

@@ -102,6 +102,8 @@ const KEYLESS = Object.freeze({
   hr_piece_auto_open: 'sets on or off (on also opens what waits): the same again is the same',
   /* 1512-rare-storage.sql: the named free pieces set stored or not (`stored is distinct from p_stored`), all or none; nothing is charged */
   hr_piece_store: 'sets the named pieces in or out of Storage: the same again moves nothing',
+  /* 2950-rare-lock.sql: the named pieces locked or not (`locked is distinct from p_locked`), all or none; nothing is charged */
+  hr_piece_lock: 'locks or unlocks the named pieces: the same again changes nothing',
   /* 1540-storage-chests-apart.sql: put sets the named stacks' and Rares' chest_id to the one chest (`chest_id is distinct from v_to`), name
      upserts one chest's name (`where n.name is distinct from excluded.name`); no gold, item, count or owner moves in either */
   hr_storage_chest_put: 'sets the named stacks and Rares in one chest: the same again finds them there and moves nothing',

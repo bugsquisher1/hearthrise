@@ -7,6 +7,7 @@
 // perks.json  { "user:slot": hr_perks_of(user, slot) } for every open member
 // live.json   { iid: { to, kills, levelXp } }: player_ledger `combat` rows from the read's settled_to to `to`, kills of one member, Level XP of all
 // All three are read in a READ ONLY transaction (CLAUDE.md section 2).
+import { isMain } from '../../tests/_is-main.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,4 +53,4 @@ async function main() {
   }
   process.exitCode = bad ? 1 : 0;
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+if (isMain(import.meta.url)) await main();

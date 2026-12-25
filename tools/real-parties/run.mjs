@@ -22,6 +22,7 @@
 // m._wornSignature, m._roads, m._bar, m.huntSession.bag...). A change in the code itself is another --root.
 //
 // THE MARGIN is a 95% interval over the seeds, the same seeds on both sides. A difference inside it is printed as "no difference".
+import { isMain } from '../../tests/_is-main.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve, join, dirname } from 'node:path';
@@ -201,4 +202,4 @@ async function main() {
   print(all, arg('against', null) ? JSON.parse(readFileSync(arg('against'), 'utf8')) : null);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await (process.argv.includes('--worker') ? worker() : main());
+if (isMain(import.meta.url)) await (process.argv.includes('--worker') ? worker() : main());

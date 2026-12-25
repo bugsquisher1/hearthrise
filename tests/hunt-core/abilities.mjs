@@ -1240,9 +1240,28 @@ const cases = {
        the player's own edits */
     const { conditionsAfterPick, startConditions } = M.shell.draft;
     const cutA = { type: 'ability', id: 'turning_cut' }, fish = { type: 'consume', id: 'cooked_shrimp' };
-    const after = conditionsAfterPick(startConditions(cutA), cutA, fish), mine = [{ metric: 'enemies_in_aoe', op: 'gte', value: 4 }];
+    const after = conditionsAfterPick(startConditions(cutA), cutA, fish), mine = [{ metric: 'self_mana_pct', op: 'gte', value: 40 }], unwrite = { type: 'ability', id: 'unwrite' };
     if (JSON.stringify(after) !== JSON.stringify(startConditions(fish)) || startConditions(fish)[0].metric !== 'self_hp_pct') return 'a food picked after Sweeping Blow keeps ' + JSON.stringify(after);
-    if (conditionsAfterPick(mine, cutA, fish) !== mine) return 'a pick threw away the player’s own conditions';
+    if (JSON.stringify(conditionsAfterPick(mine, cutA, fish)) !== JSON.stringify(mine)) return 'a pick threw away the player’s own conditions';
+    /* what the game wrote never follows the pick (owner 2026-12-25: a bow's own Raking Shot at 3 left Unwrite never used), and of the player's own a
+       count of targets hit stays only where it can be met */
+    const hits = (n) => [{ metric: 'enemies_in_aoe', op: 'gte', value: n }], after3 = (was, n, next) => JSON.stringify(conditionsAfterPick(hits(n), { type: 'ability', id: was }, next));
+    if (after3('raking_shot', 3, unwrite) !== '[]' || after3('turning_cut', 4, unwrite) !== '[]') return 'Unwrite picked over an area ability keeps its count: ' + after3('raking_shot', 3, unwrite) + ' ' + after3('turning_cut', 4, unwrite);
+    /* the default bar's own Raking Shot at 3, which an area ability could keep: the next pick still starts on its own rule */
+    const fresh = JSON.stringify(startConditions({ type: 'ability', id: 'fireball' }));
+    if (fresh === JSON.stringify(hits(3)) || after3('raking_shot', 3, { type: 'ability', id: 'fireball' }) !== fresh) return 'Fireball picked over the default Raking Shot starts on ' + after3('raking_shot', 3, { type: 'ability', id: 'fireball' }) + ', want ' + fresh;
+    if (after3('turning_cut', 6, { type: 'ability', id: 'skewer' }) !== JSON.stringify(hits(3))) return 'a count above what Skewer hits stands: ' + after3('turning_cut', 6, { type: 'ability', id: 'skewer' });
+    if (after3('turning_cut', 4, { type: 'ability', id: 'fireball' }) !== JSON.stringify(hits(4))) return 'a count the next area ability can meet was dropped';
+    /* THE WINDOW OFFERS WHAT CAN HAPPEN (src/shell/action-tests.js) */
+    const T = M.shell.tests, offered = (id, a) => T.testsFor(a).some((m) => m.id === id), act = (id) => ({ type: 'ability', id }), qty = M.CM.METRICS.find((m) => m.id === 'item_qty');
+    const offers = [['enemies_in_aoe', 'unwrite', false], ['enemies_in_range', 'unwrite', true], ['target_resists_party', 'unwrite', true], ['enemies_in_aoe', 'fireball', true], ['enemies_in_aoe', 'turn_the_page', true], ['target_resists_party', 'fireball', false],
+      ['target_weak', 'fireball', true], ['target_weak', 'greater_mend', false], ['target_resists', 'blood_ledger', false]].filter(([id, a, want]) => offered(id, act(a)) !== want);
+    if (offers.length) return 'the window offers the wrong conditions: ' + JSON.stringify(offers);
+    if (!T.testsFor(act('unwrite'), 'enemies_in_aoe').some((m) => m.id === 'enemies_in_aoe')) return 'a condition the slot holds is missing from its own list';
+    if (T.subjectsFor(qty, act('unwrite')).includes('item') || !T.subjectsFor(qty, act('fireball')).includes('item') || conditionFor('item_qty', null, act('unwrite')).subject !== 'food') return '"This Item" is offered where the slot spends none';
+    if (T.rangeFor(M.CM.METRICS.find((m) => m.id === 'enemies_in_aoe'), act('skewer'))[1] !== 3) return 'Skewer may be set to wait for more than it hits';
+    const last = M.shell.draft.valueIds(M.CM.METRICS.find((m) => m.id === 'last_move'), 'grimoire', undefined, act('unwrite'));
+    if (!last.includes('ink_lash') || last.includes('blood_ledger')) return 'Unwrite may wait on an ability of another lane, which it never reads: ' + last.join();
     /* the area conditions, picked: each starts on a test that can hold, in plain words */
     const said = ['party_hp_pct', 'enemy_casting', 'in_fight', 'target_weak', 'target_resists'].map((id) => conditionWords(conditionFor(id)));
     const want = ['the party’s HP is below 50%', 'the pack has at least 1 monster casting at you', 'the fight is on', 'your target is weak to it', 'your target is resistant to it'];
@@ -1626,7 +1645,7 @@ const mutants = [
   { name: '[area-client] Chill says nothing of what it does', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', "const does = st.slowPm ? ['_slow',", "const does = false ? ['_slow',"]] },
   { name: '[area-client] a new pick keeps the last pick’s rule', case: 'configure-words', also: ['src'],
-    edits: [['src/shell/bar-draft.js', "  return !conds || !conds.length || untouched ? startConditions(next) : conds;", '  return !conds || !conds.length ? startConditions(next) : conds;']] },
+    edits: [['src/shell/bar-draft.js', "|| same(startConditions(was)) || DEFAULT_SLOTS.some((s) => was && s.action.id === was.id && same(s.conditions))) return startConditions(next);", ') return startConditions(next);']] },
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte'), ids", '  const any = false, ids']] },
   { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',

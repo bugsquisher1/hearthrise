@@ -14,7 +14,7 @@ import { huntOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { dangerOf } from '../../session/danger-sections.js';
-import { huntRows, adviceOf, FAR_UNDER_LEVELS } from '../hunt-list.js';
+import { huntRows, adviceOf, pickOf, FAR_UNDER_LEVELS } from '../hunt-list.js';
 
 export default Object.freeze({
   kind: 'under_level',
@@ -31,7 +31,7 @@ export default Object.freeze({
     if (!under.length) return null;
     under.sort((a, b) => b.gap - a.gap || a.cs.slot - b.cs.slot);
     const { cs, r, gap } = under[0];
-    const a = adviceOf(cs, rows), go = a && a.said && a.row && a.row.band[0] < r.band[0] ? a.row : null;
+    const a = adviceOf(cs, rows), to = pickOf(a), go = a && a.said && to && to.band[0] < r.band[0] ? to : null;
     return { text: t('away.needs_under', { count: gap, name: nameOf(cs) || t('away.your_hero'), ground: huntName(r.hunt) }),
       label: go ? t('summary.go_ground', { ground: go.name }) : '', go: 'ground', slot: cs.slot, hunt: go ? go.hunt : null };
   },

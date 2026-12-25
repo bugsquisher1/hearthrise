@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Fix \"Targets in Range\" rule, claude/project-thread-nedjn4, 2026-12-25): two action-bar conditions, Targets in Range (what the hero could aim at) and Target Resists Party Attacks (for Unwrite). Data rows only, after 2775. EDGE-ORDER: either (the rows only judge a Save, which the page asks for, and nothing in the engine writes or reads them), and before the client, whose saved bars use the two."
+}

@@ -55,7 +55,7 @@ import { makeEvent } from './events.js';
 import { landHit, PIPE_TOP, AGAIN } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
 import { roadHeal } from './road-rows.js';
-import { challengeable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
+import { challengeable, renewable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
@@ -135,7 +135,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
   const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
   switch (row.target) {
     /* The Challenge (targeting.js challengeable): a target only while a monster in its reach is off the tank. */
-    case 'taunt': return challengeable(inst, hero).length ? hero : null;
+    case 'taunt': return challengeable(inst, hero).length || renewable(inst, hero).length ? hero : null;
     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
        healthiest in reach (a pull just begun), never one already marked */
     case 'mark': {

@@ -236,6 +236,16 @@ const cases = {
   },
 
   /* HEALS, SHIELDS, MANA, FOOD AND DRINK, on the scale and off it */
+  /* THE FIRST ROAD STEPS (owner 2026-12-25; roads.js firstSteps): each adds firstStepBp on a starting ground, spread over the Roads or not, none past the
+     third, and never moves the Talents' own damage */
+  'the-first-steps': (M) => {
+    const { firstSteps: N, firstStepBp: B } = M.D.ROAD_RULES, [r, r2] = M.D.roadsOf('sword'), of = (steps) => rows(M, [build(M, 'sword', steps)])[0];
+    if (N * B < 350 || N * B > 600) return 'the first Talents are worth ' + (N * B) / 100 + '%, not about a twentieth';
+    for (let n = 0; n <= N + 2; n++) if (of({ [r.id]: n }).first !== B * Math.min(N, n)) return n + ' steps add ' + of({ [r.id]: n }).first;
+    if (of({ [r.id]: 1, [r2.id]: 2 }).first !== N * B) return 'three steps over two Roads add ' + of({ [r.id]: 1, [r2.id]: 2 }).first;
+    if (of({}).dealt !== 0) return 'a hero with no Talents hits ' + of({}).dealt + ' off its own damage';
+    return rows(M, [M.R.cleanBuild({ weapon: 'neutral' }), build(M, 'sword', { [r.id]: 3 })])[0].first === 0 ? null : 'a hero with no Roads to walk gains from them';
+  },
   'heals-and-costs': (M) => {
     const rec = (self) => M.RR.partyRoads([{ self, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }])[0];
     for (const scale of [true, false]) {
@@ -315,6 +325,7 @@ const cases = {
 
 const D = 'src/data/roads.js', C = 'src/core/roads.js', RR = 'src/core/hunt/road-rows.js', AM = 'src/core/hunt/amount.js', DM = 'src/core/hunt/damage.js', SIM = 'src/core/combat-sim.js';
 const mutants = [
+  { name: 'the first steps add nothing', case: 'the-first-steps', edits: [[RR, 'first: g ? firstOf(g) : 0', 'first: 0']] },
   { name: 'a Vow with no cost', case: 'the-rows-are-whole', edits: [[D, "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', -500)])", "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', 500)])"]] },
   { name: 'a Hearth Point every Level', case: 'the-points', edits: [[C, 'Math.ceil(L / 2) - 1)', 'L - 1)']] },
   { name: 'the guides promise a point every Level to 61', case: 'the-points', edits: [[D, '  steadyTo: 53,', '  steadyTo: 61,']] },

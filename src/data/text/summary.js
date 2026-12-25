@@ -305,6 +305,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_blessing_used: 'Used, {xp} XP Saved',
   rp_loot: 'Loot Kept',
   rp_gone: 'No longer in the inventory',
+  rp_listed: 'Listed on the Market',
   rp_held: 'Held by {name}',
   rp_highlights: 'Hunt Highlights',
   /* Hunt Highlights: a creature this hero had never killed before, and the hunt that beat the hero's best (the hero named where the party has several) */

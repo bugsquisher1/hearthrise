@@ -70,7 +70,7 @@ export default Object.freeze({
     for (const cs of ctx.peers()) {
       if (outOf(cs)) continue;
       const plan = upgradeOf(cs);
-      if ((!ctx.wearOn && plan.picks.some(plain)) || plan.picks.some((p) => p.piece) || plan.choices.length) waiting.push(cs);
+      if ((!ctx.wearOn && plan.picks.some(plain)) || plan.picks.some((p) => p.piece || p.byHand) || plan.choices.length) waiting.push(cs);
     }
     return waiting.length ? choose(waiting) : huntRow(ctx.peers());
   },

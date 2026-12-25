@@ -20,7 +20,12 @@
 //   ID-6  every line is written in three languages, and Strength of each kind says where it counts (G9)
 //   ID-7  a piece put on is never swapped for its neighbor in the bag: the window follows it to its slot once it is there, and shuts while it is
 //         on its way in a hunt or on another hero; a piece sold still hands over to the next one
-//   ID-9  a damage or defense meal says what a hunt really gives for it (amount.js mealPct), a defense meal as less Damage Taken
+//   ID-9  a hero is led to its own role's armor in every role and slot: Equip Upgrades never puts another role's piece over it, a Rare whose Trait
+//         does nothing for the hero never keeps it off, and Item Details and the Hunt Report light no Equip for such a piece
+//   ID-10 a jewelry perk a swap would cost is named first, in red, and never read as an Upgrade: every ring, necklace and pair of earrings, every role
+//   ID-11 a Rare's Defense is said as the fight counts it, its rarity's item Levels in it, on its card, in every comparison and in the worn set's sum: never under a Fine piece
+//         of its tier it beats (2026-12-25: a Rare Iron Platebody read "−2 Defense" beside one). What a rarity does not move in a fight reads as its base's
+//   ID-12  a damage or defense meal says what a hunt really gives for it (amount.js mealPct), a defense meal as less Damage Taken
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Item Details - its verdicts, its place and its words
 // ci-run: node tests/item-details.mjs
@@ -31,10 +36,18 @@ import * as Verdicts from '../src/shell/item-verdicts.js';
 import * as Names from '../src/shell/stat-names.js';
 import * as Place from '../src/shell/windows/inventory/item-place.js';
 import * as Facts from '../src/shell/windows/inventory/item-facts.js';
-import { roleOfSet, statLines } from '../src/shell/bag-model.js';
+import { compare, roleOfSet, statLines } from '../src/shell/bag-model.js';
+import { wornSum } from '../src/shell/windows/inventory/iron-sums.js';
+import { upgradePlan } from '../src/shell/upgrade-plan.js';
+import { heroSnapshot, loadoutOf } from '../src/core/member.js';
 import { ITEMS } from '../src/data/items.js';
 import { mealPct } from '../src/core/hunt/amount.js';
 import { TRAITS } from '../src/data/traits.js';
+import { baseOfCut } from '../src/data/gear-cuts.js';
+import { fixedTraitsOf } from '../src/data/danger.js';
+import { ARMOUR_SLOTS, ARMOUR_WEIGHT } from '../src/data/core-model.js';
+import { WEIGHT_FOR_ROLE } from '../src/data/hunt-roles.js';
+import { dressWeight, pickUpgrades, pieceStepsPm, plainStepsPm, traitHelps } from '../src/core/upgrade-pick.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { DETAILS_TEXT } from '../src/data/text/details.js';
 import { DETAILS as PT } from '../src/data/text/pt-BR/details.js';
@@ -156,15 +169,111 @@ export function checks(o = {}) {
   const mates = V.stackMates('stand_between'), fresh = V.stackMates('full_wick');
   must('ID-8', mates.includes('banded_oath') && !mates.includes('stand_between') && mates.every((id) => TRAITS[id].key === TRAITS.stand_between.key), 'Stand Between names ' + mates);
   must('ID-8', fresh.includes('low_lamp') && Object.keys(TRAITS).some((id) => TRAITS[id].key === TRAITS.full_wick.key && !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)) && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Full Wick (which needs a Trait of its key on a ground not open yet) names ' + fresh.join());
-  /* ID-9 */
+  /* the sweep is played for the tree itself and for the mutants that touch it */
+  if (o.gear || !Object.keys(o).length) rightGear(V, must);
+  if (o.perks || !Object.keys(o).length) perksKept(V, must);
+  if (o.rares || !Object.keys(o).length) rareChecks(V, o, must);
+  /* ID-12 */
   const meals = Object.keys(ITEMS).filter((id) => ITEMS[id].buff && ['damage', 'defense'].includes(ITEMS[id].buff.type));
-  must('ID-9', meals.length >= 3, 'only ' + meals.length + ' damage and defense meals to read');
+  must('ID-12', meals.length >= 3, 'only ' + meals.length + ' damage and defense meals to read');
   for (const id of meals) {
     const b = ITEMS[id].buff, cut = b.type === 'defense', row = (o.effectsOf || Facts.effectsOf)(id, 40).find((x) => x[0] === DETAILS_TEXT['buff_' + b.type]);
     const shown = row ? row[1] : 'nothing', real = mealPct(b.type, b.magnitude), n = Number(shown.replace(/[^\d.]/g, ''));
-    must('ID-9', Math.abs(n - real) <= 0.051 && /^\+/.test(shown) !== cut, id + ' says ' + shown + ', a hunt gives ' + (cut ? '-' : '+') + real.toFixed(2) + '%');
+    must('ID-12', Math.abs(n - real) <= 0.051 && /^\+/.test(shown) !== cut, id + ' says ' + shown + ', a hunt gives ' + (cut ? '-' : '+') + real.toFixed(2) + '%');
   }
   return bad;
+}
+
+/* ID-9, one way of fighting a role */
+const WAYS = Object.freeze({ tank: { weapon: 'practice_sword', shield: 'practice_shield' }, melee_dps: { weapon: 'practice_hatchets' }, ranger: { weapon: 'practice_bow' }, skirmisher: { weapon: 'practice_javelin', shield: 'practice_shield' }, mage: { weapon: 'practice_wand' }, healer: { weapon: 'practice_staff' } });
+/* the plain armor of a slot, by weight, a piece a tier */
+const SUITS = ARMOUR_SLOTS.map((slot) => [slot, Object.keys(ITEMS).filter((id) => ITEMS[id].slot === slot && ARMOUR_WEIGHT[ITEMS[id].armourClass] && baseOfCut(id) === id && Number.isInteger(ITEMS[id].tier) && !fixedTraitsOf(id).length && !ITEMS[id].resistPm && !ITEMS[id].effects && !ITEMS[id].awayEffect && !ITEMS[id].mightPm)]);
+function rightGear(V, must) {
+  const pick = V.pickUpgrades || pickUpgrades, helps = V.traitHelps || traitHelps, rareOf = (base, id, n = 'r') => ({ id: n, base, rarity: 'rare', il: 0, signature: null, traits: [{ id, rank: 1 }] });
+  const plan = (eq, bag, pieces = {}, free = [], level = 200, start = false) => pick({ start, equipment: eq, bag: bag.map((id) => ({ id, qty: 1 })), skills: {}, level, pieces, free, chosen: dressWeight(eq), prefer: dressWeight(eq) });
+  const on = (p, slot) => { const x = p.picks.find((k) => k.slot === slot); return x ? x.id : null; };
+  /* the tank of 2026-12-25, as the server held it: Rare robe legs with a healing Trait on, the platelegs in the bag */
+  const apollo = { weapon: 'iron_sword_fine', shield: 'ironbound_shield', helmet: 'bronze_helm_fitted', body: 'iron_platebody_fitted', gloves: 'bronze_gauntlets', boots: 'iron_boots', belt: 'bronze_belt' }, robe = rareOf('apprentice_pants', 'empty_wagon');
+  const got = on(plan({ ...apollo, pants: 'apprentice_pants' }, ['iron_platelegs_fitted'], { pants: robe }, [], 21), 'pants');
+  must('ID-9', got === 'iron_platelegs_fitted', 'a tank in a Rare robe with a healing Trait is offered ' + got + ', not the Fitted Iron Platelegs in its bag');
+  const lead = (eq, bag = []) => { const h = Object.assign(hero(0, eq, 21), { bag: bag.map((id) => ({ id, qty: 1 })) }); const r = V.verdictFor(V.itemOf(robe), h); return V.ledTo(r) || r.verdict === 'upgrade'; };
+  must('ID-9', !lead({ ...apollo, pants: 'bronze_platelegs_fine' }), 'a tank is led to a Rare robe over Fine Bronze Platelegs');
+  must('ID-9', !lead(apollo, ['iron_platelegs_fitted']), 'a tank with bare legs is led to a Rare robe with platelegs in the bag');
+  /* the +Skill a role fights with is never given away at one item Level; a Rare whose Trait is idle gives way to better numbers at as many steps */
+  const cloak = on(plan({ ...apollo, cape: 'mossback_cloak_defense_1' }, ['mossback_cloak_focus_1']), 'cape'), helm = on(plan({ ...apollo, helmet: 'iron_helm' }, ['banded_helm'], { helmet: rareOf('iron_helm', 'keepers_carry') }), 'helmet');
+  must('ID-9', cloak === null && helm === 'banded_helm', 'a tank\'s Defense Cloak goes off for ' + cloak + ', and a Rare Iron Helm with a healing Trait gives way to ' + helm);
+  /* every role, every armor slot, every piece of its own weight against every piece of another */
+  let n = 0, outgrown = 0;
+  for (const [role, hands] of Object.entries(WAYS)) {
+    must('ID-9', roleOfSet(hands) === role, 'the ' + role + ' of this test plays as ' + roleOfSet(hands));
+    const own = WEIGHT_FOR_ROLE[role], weigh = (id) => ARMOUR_WEIGHT[ITEMS[id].armourClass];
+    for (const [slot, all] of SUITS) {
+      const traits = Object.keys(TRAITS).filter((id) => TRAITS[id].slot === slot), idle = traits.find((id) => !helps(id, role)), used = traits.find((id) => helps(id, role));
+      for (const mine of all.filter((id) => weigh(id) === own)) for (const other of all.filter((id) => weigh(id) !== own && Math.abs(ITEMS[id].tier - ITEMS[mine].tier) < 2)) {
+        n++;
+        const say = role + ', ' + slot + ': ' + mine + ' and ' + other + ', ', bare = { ...hands }, wearing = { ...hands, [slot]: mine }, free = used ? [rareOf(other, used)] : [];
+        must('ID-9', on(plan(wearing, [other], {}, free), slot) === null, say + 'the other role\'s piece goes on over its own');
+        /* ...and a Start (no press) never moves a hero out of its own weight, plain or a Rare with an idle Trait, however much better the other piece (gear counts twice, 2026-12-25) */
+        for (const pcs of [{}, ...(idle ? [{ [slot]: rareOf(mine, idle) }] : [])]) must('ID-9', on(plan(wearing, [other], pcs, [], 200, true), slot) === null, say + 'a Start puts the other role\'s piece on');
+        must('ID-9', on(plan(bare, [mine, other]), slot) === mine, say + 'a bare slot takes ' + on(plan(bare, [mine, other]), slot));
+        const r = V.verdictFor(V.itemOf(used ? rareOf(other, used) : other), hero(0, wearing, 200));
+        must('ID-9', r.verdict !== 'upgrade' && !V.ledTo(r), say + 'the other role\'s piece reads ' + r.verdict + ' and is led to');
+        if (idle && ITEMS[mine].tier >= ITEMS[other].tier) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }), slot) === mine, say + 'a Rare whose Trait (' + idle + ') does nothing for it stays on');
+        /* a Start counts every Trait worn, so the Rare gives way only to a plain piece of more steps than all of it (gear counts twice since 2026-12-25: Item Level 80 over 38 does) */
+        const beaten = idle && plainStepsPm(slot, mine) > pieceStepsPm(slot, rareOf(other, idle));
+        if (beaten) outgrown++;
+        if (idle) must('ID-9', on(plan({ ...hands, [slot]: other }, [mine], { [slot]: rareOf(other, idle) }, [], 200, true), slot) === (beaten ? mine : null), say + 'a Start, with no press, ' + (beaten ? 'leaves a Rare on that the plain piece outgrew' : 'takes the Rare off'));
+      }
+    }
+  }
+  must('ID-9', n > 500 && outgrown <= 8, n + ' pairs were read, and ' + outgrown + ' Rares gave way at a Start: only the biggest gear step may do it');
+}
+
+/* ID-10 (2026-12-25: a ring that cost a hero Surge read as an Upgrade, with no word of Surge) */
+function perksKept(V, must) {
+  const say = V.statName || Names.statName, words = V.statText || Names.statText, perksOf = (id) => ITEMS[id].jewelPerks || {};
+  let n = 0;
+  for (const [role, hands] of Object.entries(WAYS)) for (const slot of ['ring', 'necklace', 'earrings']) {
+    const at = slot === 'ring' ? 'ring1' : slot, all = Object.keys(ITEMS).filter((id) => ITEMS[id].slot === slot);
+    for (const mine of all) for (const other of all.filter((id) => id !== mine)) {
+      const eq = { ...hands, [at]: mine }, r = V.verdictFor(V.itemOf(other), hero(0, eq, 200), at), lost = Object.keys(perksOf(mine)).filter((p) => !(perksOf(other)[p] >= perksOf(mine)[p])), pair = role + ': ' + other + ' over ' + mine + ' ';
+      if (slot !== 'ring') must('ID-10', (pickUpgrades({ equipment: eq, bag: [{ id: other, qty: 1 }], skills: {}, level: 200, pieces: {}, free: [] }).picks.length > 0) === (r.verdict === 'upgrade'), pair + 'reads ' + r.verdict + ', and Equip Upgrades says otherwise');
+      if (!lost.length) continue;
+      n++;
+      must('ID-10', r.verdict !== 'upgrade' && lost.every((p) => r.changes.some((c) => c.key === 'perk.' + p && c.main && c.delta < 0)) && r.changes[0].key.startsWith('perk.'), pair + 'reads ' + r.verdict + ', its changes ' + r.changes.map((c) => c.key + c.delta).join());
+    }
+  }
+  must('ID-10', n > 300, 'only ' + n + ' pairs that cost a perk were read');
+  const two = V.verdictFor(V.itemOf('banded_signet'), hero(0, { ...WAYS.tank, ring1: 'bellows_ring', ring2: 'bellows_ring' }, 200), 'ring1');
+  must('ID-10', !two.changes.some((c) => c.key.startsWith('perk.')), 'a perk the other ring still gives reads as lost');
+  must('ID-10', say('perk.surge') + ' ' + words('perk.surge', -0.067) === 'Surge −6.7%', 'a lost Surge is said as ' + say('perk.surge') + ' ' + words('perk.surge', -0.067));
+}
+
+/* ID-11 */
+function rareChecks(V, o, must) {
+  const lines = o.statLines || statLines, stat = (id, p) => Object.fromEntries(lines(id, p).map((s) => [s.key, s.value])), rare = (base, rarity = 'rare') => ({ id: 'r1', base, rarity, traits: [], signature: null });
+  /* what the engine makes of one piece, plain or a Rare: its protection, its aim and its critical chance */
+  const fight = (slot, id, rarity) => { const equipment = { [slot]: id }, s = heroSnapshot({ skills: { melee: 5e4, defense: 5e4 }, levelXp: 2e5 }, { ...loadoutOf(equipment, ITEMS), equipment, items: ITEMS, bonus: () => 0, wornRarity: rarity ? { [slot]: rarity } : null }); return s; };
+  let n = 0;
+  for (const id of Object.keys(ITEMS)) {
+    const it = ITEMS[id], fine = ITEMS[id + '_fine'];
+    if (!fine || !it.slot) continue;
+    n++;
+    const slot = it.slot === 'ring' ? 'ring1' : it.slot, own = stat(id), as = stat(id, rare(id)), up = stat(id, rare(id, 'very_rare')), a = fight(slot, id), b = fight(slot, id, 'rare');
+    must('ID-11', a.acc === b.acc && a.critPm === b.critPm && a.def === b.def && b.armorGearPm > a.armorGearPm, id + ': the fight counts a rarity in another way than its card says');
+    for (const k of Object.keys(own)) if (k !== 'defB' || !it.armourClass) must('ID-11', as[k] === own[k], id + ': a Rare\'s ' + k + ' reads ' + as[k] + ', which no fight counts');
+    if (it.armourClass) must('ID-11', as.defB >= (stat(id + '_fine').defB || 0) && as.defB > (own.defB || 0) && up.defB >= as.defB, id + ': Defense reads ' + own.defB + ' plain, ' + as.defB + ' Rare, ' + up.defB + ' Very Rare');
+  }
+  must('ID-11', n > 100, 'only ' + n + ' pieces were read');
+  /* the same number in every place that says it */
+  const body = 'iron_platebody', p = rare(body), was = ITEMS.iron_platebody_fine.defB, now = stat(body, p).defB, h = hero(0, { ...WAYS.tank, body: 'iron_platebody_fine' }, 30), row = V.verdictFor(V.itemOf(p), h), change = (r) => (r.changes.find((c) => c.key === 'defB') || { delta: 0 }).delta;
+  must('ID-11', change(row) === now - was && now > was && row.verdict === 'upgrade', 'a Rare Iron Platebody over a Fine one reads Defense ' + change(row) + ', ' + row.verdict);
+  const back = V.verdictFor(V.itemOf('iron_platebody_fine'), { ...h, eq: { ...h.eq, body }, pieces: { body: p } });
+  must('ID-11', change(back) === was - now && back.verdict === 'downgrade', 'a Fine one over the Rare reads Defense ' + change(back) + ', ' + back.verdict);
+  must('ID-11', compare(body, 'iron_platebody_fine', null, { piece: p }).find((d) => d.key === 'defB').delta === now - was, 'the hover card says another Defense than Item Details');
+  must('ID-11', wornSum({ body }, 'defB', { body: p }) === now && wornSum({ body }, 'defB') === ITEMS[body].defB, 'the worn set\'s Defense is not its cards\'');
+  const pick = upgradePlan({ equipment: { ...WAYS.tank, body: 'iron_platebody_fine' }, bag: [], skills: {}, level: 30, pieces: {}, free: [p] }).picks.find((x) => x.slot === 'body');
+  must('ID-11', !!pick && pick.piece === 'r1' && pick.gains.some((g) => g.text.startsWith('+' + (now - was) + ' ')), 'Equip Upgrades says the Rare gives ' + (pick ? pick.gains.map((g) => g.text).join(', ') : 'nothing'));
 }
 
 const over = (fn) => (item, h) => fn(Verdicts.verdictFor(item, h));
@@ -192,7 +301,16 @@ const MUTANTS = [
   ['ID-8', 'Traits nobody can find are named', { stackMates: (id) => Object.keys(TRAITS).filter((x) => x !== id && TRAITS[x].key === TRAITS[id].key) }],
   ['ID-7', 'the neighbor takes the place of a piece put on (H79)', { afterIt: (st, sub) => Facts.afterIt(st, sub) }],
   ['ID-7', 'the piece still worn is read as the new one', { settleNext: (st) => { const n = st.sc.itNext; Facts.settleNext(st); if (n.worn && st.eq[n.worn]) st.sc.worn = n.worn; } }],
-  ['ID-9', 'a meal says the number on its row', { effectsOf: (id, lv) => Facts.effectsOf(id, lv).map(([k, v]) => [k, [DETAILS_TEXT.buff_damage, DETAILS_TEXT.buff_defense].includes(k) ? '+' + ITEMS[id].buff.magnitude + '%' : v]) }],
+  ['ID-9', 'every Trait holds a slot, whoever wears it', { gear: 1, pickUpgrades: (o) => pickUpgrades({ ...o, pieces: Object.fromEntries(Object.entries(o.pieces || {}).map(([k, p]) => [k, { ...p, traits: [{ id: 'still_lantern', rank: 1 }, { id: 'den_watch', rank: 1 }] }])) }) }],
+  ['ID-9', 'another role\'s armor is led to', { gear: 1, ledTo: (r) => !(r.score < 0) }],
+  ['ID-10', 'a perk is no number of the verdict', { perks: 1, verdictFor: (item, h, at) => { const r = Verdicts.verdictFor(item, h, at), gone = r.changes.filter((c) => c.key.startsWith('perk.')); return gone.length && r.verdict === 'tradeoff' ? Object.assign(r, { verdict: 'upgrade' }) : r; } }],
+  ['ID-10', 'the perk is not said', { perks: 1, verdictFor: (item, h, at) => { const r = Verdicts.verdictFor(item, h, at); return Object.assign(r, { changes: r.changes.filter((c) => !c.key.startsWith('perk.')) }); } }],
+  ['ID-10', 'a perk in permille', { perks: 1, statText: (k, v) => Names.statText('steadyPm', v) }],
+  ['ID-9', 'a Start picks as a press does', { gear: 1, pickUpgrades: (o) => pickUpgrades({ ...o, start: false }) }],
+  ['ID-9', 'a plan with no role\'s weight', { gear: 1, pickUpgrades: (o) => pickUpgrades({ ...o, chosen: null, prefer: null }) }],
+  ['ID-11', 'a Rare\'s card prints its plain base', { rares: 1, statLines: (id) => statLines(id) }],
+  ['ID-11', 'a comparison reads the plain base', { rares: 1, verdictFor: (item, h, at) => Verdicts.verdictFor({ ...item, rare: null }, h, at) }],
+  ['ID-12', 'a meal says the number on its row', { effectsOf: (id, lv) => Facts.effectsOf(id, lv).map(([k, v]) => [k, [DETAILS_TEXT.buff_damage, DETAILS_TEXT.buff_defense].includes(k) ? '+' + ITEMS[id].buff.magnitude + '%' : v]) }],
   ['ID-6', 'a Polish line is missing', { pl: Object.assign({}, PL, { title: '' }) }],
 ];
 

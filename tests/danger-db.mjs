@@ -388,7 +388,7 @@ async function openAtTheApply(boot) {
   await prepare({ heroes: 1, windows: 1, hunt: MUSTER, door: 'fire', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: planWith('bold', [HELD]) });
   const limit = () => one(db, 'select depth_limit from public.hunt_instances where hunt_id = $1', [MUSTER]);
   const apply = async (sql) => { if (sql) await db.query(sql); 
-    /* (its own check was written when the deepest limit was the one a hero starts with, 25; 3040 lets a hero set 35, so the file is read on that day's bounds) */
+    /* (its own check was written when the deepest limit was the one a hero starts with, 25; 2865 lets a hero set 35, so the file is read on that day's bounds) */
     const max = await one(db, 'select depth_limit_max from public.hr_danger_rules where id');
     await db.exec('update public.hr_danger_rules set depth_limit_max = depth_limit_start where id');
     await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', LIMIT_FILE), 'utf8'));

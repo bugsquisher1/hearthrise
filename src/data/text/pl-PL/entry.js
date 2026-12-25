@@ -52,6 +52,8 @@ export const ENTRY = {
   msg_email_refused: 'Tego adresu e-mail nie można użyć.',
   msg_email_limit: 'Nie udało się wysłać e-maila potwierdzającego. Spróbuj ponownie za godzinę.',
   msg_sign_up_limit: 'Z tego połączenia założono dziś zbyt wiele kont. Spróbuj ponownie jutro.',
+  msg_sign_up_full: 'Wszystkie miejsca dla nowych graczy są zajęte. Nowe miejsca są ogłaszane na Discordzie.',
+  join_discord: 'Dołącz do Discorda',
   msg_sign_up_failed: 'Nie udało się założyć konta. Spróbuj ponownie.',
   msg_link_sent: 'Nowy link jest w drodze.',
   msg_captcha: 'Weryfikacja bezpieczeństwa nie została ukończona. Odśwież stronę i spróbuj ponownie.',

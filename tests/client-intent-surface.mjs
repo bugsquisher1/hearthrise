@@ -244,6 +244,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',
   hr_piece_auto_open: 'the account\'s Auto Open on or off; on also opens what waits; no gold, item or owner moves (rare-open.js setAutoOpen)',
   hr_piece_store: 'the account\'s own free, opened pieces into Storage or out, all or none, in town only; the server re-proves each, no gold moves (piece-intents.js storePieces; 1512-rare-storage.sql)',
+  hr_piece_lock: 'the account\'s own Rares locked or unlocked, all or none; ids and a flag, no gold, item or owner moves (piece-intents.js lockPieces; 2950-rare-lock.sql)',
   /* CARRY-OVER (1144-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
   hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
   hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',

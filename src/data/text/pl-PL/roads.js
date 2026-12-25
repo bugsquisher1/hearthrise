@@ -218,6 +218,7 @@ export const ROADS = {
   second_road: 'Druga Droga',
   rank_of: '{name}: Ranga {n}',
   each_rank: 'Każda ranga',
+  first_steps: 'Każdy z pierwszych {n} talentów Drogi (tylko w Piwnicy Młyna i Kanałach)',
   talents: 'Talenty',
   vow: 'Przysięga',
   both: 'Oba talenty',

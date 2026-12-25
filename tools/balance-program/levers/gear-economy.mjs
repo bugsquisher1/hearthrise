@@ -243,9 +243,9 @@ export const GEAR_ECONOMY = [
   /* THE TALENTS (owner approved 2026-12-23): the Roads, The Hearth and the Favored Enemy, src/data/roads.js. They multiply a hero's own
      numbers and never enter the build slice. Off behind hr_talent_config.live */
   L('roads.rules', 'equipment', 'global', 'The Talents: points a Level, the second Road and Vow, Bonus Ranks, both Talents at a choice', {
-    at: [at('src/data/roads.js', 'hearthMax: 10,'), at('src/data/roads.js', 'secondRoadLevel: 100,'), at('src/data/roads.js', 'roadPoints: 26,'), at('src/data/roads.js', 'bonusTop: 5,'), at('src/data/roads.js', 'bothFrom: 300,'),
+    at: [at('src/data/roads.js', 'hearthMax: 10,'), at('src/data/roads.js', 'secondRoadLevel: 100,'), at('src/data/roads.js', 'roadPoints: 26,'), at('src/data/roads.js', 'bonusTop: 5,'), at('src/data/roads.js', 'bothFrom: 300,'), at('src/data/roads.js', 'firstStepBp: 150,'),
       at('src/core/roads.js', 'road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),')],
-    def: 'one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; an unspent point costs nothing but itself',
+    def: 'one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; each of the first firstSteps Road steps on the weapon in hand also adds firstStepBp of damage on the two starting grounds; an unspent point costs nothing but itself',
     range: 'Level 61: 26 Road and 30 Hearth Points; Level 1000: 57 and 60. Bonus Ranks never past 5 ranks a line (endless ones broke 8 of 24 Roads). First Vow 30, second Vow 200, both Talents from 300, at most 5',
     touches: 'how many Talents a hero holds at a Level and what the late Levels still add', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/roads.mjs', 'points, steps, the second Road, Bonus Ranks'], ['tests/talent-roads.mjs', 'TR-TWINS: the server gives the same points at every Level']], testReads: ['ROAD_RULES'],
@@ -491,7 +491,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('party.tank-rules', 'party', 'archetype', 'Challenge and the healer\'s peel', {
     at: [at('src/data/hunt-roles.js', 'export const CHALLENGE = '), at('src/data/hunt-roles.js', "healer: Object.freeze({ label: 'Healer'")],
-    def: 'Challenge takes every monster within 6 tiles not on a tank and holds it 8 s (not under 90% HP holder); a Healer\'s basic draws a free monster 18% of the time',
+    def: 'Challenge takes every monster within 6 tiles not on a tank and holds it 10 s (not under 90% HP holder), and renews a shooter or caster it holds with 2 s or less left (renewMs); a Healer\'s basic draws a free monster 18% of the time',
     range: 'tiles, ms, permille',
     touches: 'who takes damage in a party (the front hero takes 92 to 100% on nine of 14 grounds)', out: SURVIVE, f: ['C-TARGET'],
     tests: [['tests/hunt-core/party-defense.mjs', 'the tank holds']], testReads: ['CHALLENGE'],

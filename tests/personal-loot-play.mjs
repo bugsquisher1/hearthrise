@@ -35,8 +35,9 @@
 //          dealt Trophy earns its moment, a roller's stream draws only for its rows under 1, a guarantee goes only to the kill's rollers,
 //          and a table of guarantees alone seeds no stream
 //   PLP-6  THE WAY (12-targets 33; lane/loot-way): a roller lands only the gear its own worn way wears (src/core/prize-fit.js lootFitOf:
-//          the worn weapon's discipline, the worn shield, the weight it wears most), never another way's weapon, off-hand or named piece;
-//          another weight's plain armor at a quarter of its chance (lane/hunt-drops, 2026-12-20: OFF_WEIGHT, typed here); nothing else is
+//          the worn weapon's discipline, the worn shield, the weight it wears most), never another way's named piece;
+//          another weight's plain armor at OFF_WEIGHT of its chance and another kind of plain weapon or off-hand at OFF_WEAPON (typed here;
+//          Tyler 2026-12-24, every weapon is lootable), never a practice one; nothing else is
 //          filtered (a material, a cape, a row the catalogue does not hold); a hero with no weapon (no way) lands every row. ONE DIE A ROW,
 //          FIT OR NOT: every roller draws exactly the dice it drew before the rule (one a row under 1 at 1 / the rollers), so what lands on
 //          the rows it fits is draw for draw what its stream says, and a refused piece passes to no other seat. No gear row is a guarantee
@@ -44,7 +45,7 @@
 //   PLP-7  BOTH PATHS (the real settle, accrual.js accrueHunt): the starter four in their start kits (sword and shield in plate, bow in
 //          leather, wand and codex in cloth, staff in cloth) on the Thicket at Level 5 for an hour, and a lone mage on the Sewer, settled as the
 //          closed tick cuts it (ten-minute windows) and as a watched hunt does (thirty-second windows): the same bags and world on both
-//          doors, and no seat holds a weapon, off-hand or named piece of another way. CONTROL: the lone mage still finds its own way's pieces
+//          doors, and no seat holds a named or practice piece of another way. CONTROL: the lone mage still finds its own way's pieces
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -62,7 +63,7 @@ const KITS = Object.freeze({
   mage: { weapon: 'practice_wand', shield: 'practice_spellbook', body: 'apprentice_body' },
   healer: { weapon: 'practice_staff', body: 'apprentice_body' },
 });
-const OFF_WEIGHT = 0.25;
+const OFF_WEIGHT = 0.15, OFF_WEAPON = 0.2;
 const WAYS = Object.freeze({ tank: { weight: 'heavy', weapon: 'sword', shield: true }, ranger: { weight: 'medium', weapon: 'ranged', shield: false },
   mage: { weight: 'light', weapon: 'destruction', shield: false }, healer: { weight: 'light', weapon: 'restoration', shield: false } });
 
@@ -268,9 +269,9 @@ async function pure(base) {
     if (it.slot === 'shield') return isShield(it) ? w.shield : it.discipline === w.weapon;
     return !ARMOUR_WEIGHT[it.armourClass] || ARMOUR_WEIGHT[it.armourClass] === w.weight;
   };
-  /* the share of a row's chance a way lands: whole, a quarter for another weight's plain armor (a piece with cuts), or nothing */
-  const { CUT_IDS, baseOfCut } = await imp('src/data/gear-cuts.js');
-  const shareOf = (w, id) => (!w || mayLand(w, id) ? 1 : ITEMS[id].type === 'armor' && CUT_IDS[baseOfCut(id)] ? OFF_WEIGHT : 0);
+  /* the share of a row's chance a way lands: whole, a part for another weight's plain armor or another kind of plain weapon (a ladder's), or nothing */
+  const { CUT_IDS, baseOfCut } = await imp('src/data/gear-cuts.js'), { PLAIN_PIECES } = await imp('src/data/base-drops.js');
+  const shareOf = (w, id) => (!w || mayLand(w, id) ? 1 : ITEMS[id].type === 'armor' ? (CUT_IDS[baseOfCut(id)] ? OFF_WEIGHT : 0) : PLAIN_PIECES.includes(baseOfCut(id)) ? OFF_WEAPON : 0);
 
   /* PLP-6 */
   {
@@ -286,7 +287,7 @@ async function pure(base) {
     const seats = [['mage', KITS.mage], ['tank', KITS.tank], ['bare', { body: 'bronze_platebody', pants: 'bronze_platelegs' }], ['ranger', KITS.ranger]];
     const party = seats.map(([, worn]) => mk(worn));
     const held = seats.map(() => ({})), refused = seats.map(() => 0);
-    const off = [0, 0];   // another weight's plain armor: the rolls that would have landed whole, and the ones that did
+    const off = { [OFF_WEIGHT]: [0, 0], [OFF_WEAPON]: [0, 0] };   // another weight's armor, another kind of weapon: the rolls that would have landed whole, and the ones that did
     let drawsOff = 0, notStream = 0, wrong = 0;
     const under = rows.filter((d) => d.ch < 1);
     for (let k = 0; k < 400; k++) {
@@ -304,7 +305,7 @@ async function pure(base) {
         const s = spy('x', [], 13 * k + id), way = WAYS[seats[i][0]], want = [];
         for (const d of under) {
           const u = s.next() / D.effectiveDropChance(d, { dropMult: 1, share: 4 });
-          if (u < 1) { if (u < shareOf(way, d.id)) want.push(d.id); else refused[i]++; if (shareOf(way, d.id) === OFF_WEIGHT) { off[0]++; if (u < OFF_WEIGHT) off[1]++; } }
+          if (u < 1) { if (u < shareOf(way, d.id)) want.push(d.id); else refused[i]++; const part = off[shareOf(way, d.id)]; if (part) { part[0]++; if (u < shareOf(way, d.id)) part[1]++; } }
         }
         if (want.join() !== got.join()) notStream++;
         for (const x of got) { held[i][x] = (held[i][x] || 0) + 1; if (!shareOf(way, x)) wrong++; }
@@ -313,7 +314,7 @@ async function pure(base) {
     if (wrong) out.push('PLP-6 ' + wrong + ' pieces of another way landed over 400 kills of a four: ' + seats.map(([n], i) => n + ' ' + Object.keys(held[i]).sort().join(' ')).join(' | '));
     if (drawsOff) out.push('PLP-6 a roller\'s draws moved with its way in ' + drawsOff + ' of 1,600 rolls (want one die a row under 1, at 1 / 4, fit or not)');
     if (notStream) out.push('PLP-6 a roller\'s finds were not its own stream\'s verdict on the rows its way wears in ' + notStream + ' of 1,600 rolls');
-    if (off[0] < 200 || Math.abs(off[1] / off[0] - OFF_WEIGHT) > 0.06) out.push('PLP-6 CONTROL: another weight\'s armor landed ' + off[1] + ' of ' + off[0] + ' rolls, want about a quarter');
+    for (const [share, [rolls, landed]] of Object.entries(off)) if (rolls < 200 || Math.abs(landed / rolls - share) > 0.06) out.push('PLP-6 CONTROL: a piece another way uses landed ' + landed + ' of ' + rolls + ' rolls, want about ' + share);
     const own = { mage: ['apprentice_pants', 'oak_wand', 'oak_spellbook'], tank: ['bronze_platelegs', 'bronze_sword', 'bronze_rimmed_shield'], ranger: ['leather_pants', 'practice_bow'] };
     seats.forEach(([n], i) => {
       const lack = [...(own[n] || rows.filter((d) => d.ch < 1).map((d) => d.id)), 'slime_gel', 'p_gel', 'shadowsilk_cape'].filter((x) => !held[i][x]);
@@ -417,8 +418,10 @@ const MUTANTS = [
   ['the roll never reads the roller\'s way (the bug)', 'src/core/hunt-rewards.js', 'rollDropTable(rolled, own, ctx.lootRngOf(id), lootShareOf(m.worn))', 'rollDropTable(rolled, own, ctx.lootRngOf(id))'],
   ['every roller reads the first seat\'s way', 'src/core/hunt-rewards.js', 'ctx.lootRngOf(id), lootShareOf(m.worn))', 'ctx.lootRngOf(id), lootShareOf(present[0].worn))'],
   ['a refused row draws no die (the stream moves with the gear)', 'src/core/drops.js', '    const u = landed(p, rng);\n    const share = fit ? Number(fit(d)) || 0 : 1;', '    const share = fit ? Number(fit(d)) || 0 : 1;\n    const u = share ? landed(p, rng) : null;'],
-  ['another weight lands whole', 'src/core/prize-fit.js', 'isOffWeight(d.id, items[d.id], way) ? OFF_WEIGHT_PM / 1000 : 0', 'isOffWeight(d.id, items[d.id], way) ? 1 : 0'],
-  ['another weight never lands', 'src/core/prize-fit.js', 'isOffWeight(d.id, items[d.id], way) ? OFF_WEIGHT_PM / 1000 : 0', 'false ? 1 : 0'],
+  ['another weight lands whole', 'src/core/prize-fit.js', 'own(CUT_IDS, id) ? OFF_WEIGHT_PM : 0', 'own(CUT_IDS, id) ? 1000 : 0'],
+  ['another weight never lands', 'src/core/prize-fit.js', 'own(CUT_IDS, id) ? OFF_WEIGHT_PM : 0', '0'],
+  ['another kind of weapon never lands (Tyler 2026-12-24)', 'src/core/prize-fit.js', 'PLAIN.has(id) ? OFF_WEAPON_PM : 0', '0'],
+  ['another way\'s named weapon lands too', 'src/core/prize-fit.js', 'PLAIN.has(id) ? OFF_WEAPON_PM : 0', 'OFF_WEAPON_PM'],
   ['armor of any weight fits', 'src/core/prize-fit.js', '  return w ? w === way.weight : true;\n}', '  return true;\n}'],
   ['a weapon of any way fits', 'src/core/prize-fit.js', "if (it.type === 'weapon' || it.slot === 'weapon') return weaponDiscipline(it) === way.discipline;", "if (it.type === 'weapon' || it.slot === 'weapon') return true;"],
   ['a shield fits a hero who wears none', 'src/core/prize-fit.js', 'return isShield(it) ? way.shield === true :', 'return isShield(it) ? true :'],

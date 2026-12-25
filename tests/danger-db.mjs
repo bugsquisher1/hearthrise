@@ -479,9 +479,9 @@ const MUTANTS = [
   { name: 'the fold keeps every fall', fn: 'public.hr_hunt_report_add(jsonb,jsonb)', find: 'order by d.at desc limit v_max) k;', repl: 'order by d.at desc) k;', want: /^DZ-6/, falls: true },
   { name: 'the shape refuses every fall', fn: 'public.hr_hunt_report_ok(jsonb)', find: "        if jsonb_typeof(v_v) <> 'array' then return false; end if;\n        if jsonb_array_length(v_v) < 1", repl: "        return false;\n        if jsonb_array_length(v_v) < 1", want: /^(DZ-6|THREW)/, falls: true },
   /* THE LEDGER (19-power-ledger L7) */
-  { name: 'the fold forgets the supplies', fn: 'public.hr_hunt_report_add(jsonb,jsonb)', find: "'heal', v_heal, 'took', v_took, 'sup', v_sup));", repl: "'heal', v_heal, 'took', v_took));", want: /^DZ-6/, falls: true },
+  { name: 'the fold forgets the supplies', fn: 'public.hr_hunt_report_add(jsonb,jsonb)', find: "'heal', v_heal, 'took', v_took, 'sup', v_sup,", repl: "'heal', v_heal, 'took', v_took,", want: /^DZ-6/, falls: true },
   { name: 'the section names no seat', fn: 'public.hr_hunt_view(uuid)', find: "jsonb_build_object('seats', (", repl: "jsonb_build_object('seatz', (", want: /^DZ-6/, falls: true },
-  { name: 'the shape refuses the healing', fn: 'public.hr_hunt_report_ok(jsonb)', find: "      when 'heal', 'took' then", repl: "      when 'heal', 'took' then\n        return false;", want: /^(DZ-6|THREW)/, falls: true },
+  { name: 'the shape refuses the healing', fn: 'public.hr_hunt_report_ok(jsonb)', find: "      when 'heal', 'took', 'attacks', 'countered' then", repl: "      when 'heal', 'took', 'attacks', 'countered' then\n        return false;", want: /^(DZ-6|THREW)/, falls: true },
   { name: 'the section names nobody', fn: 'public.hr_hunt_view(uuid)', find: 'select public.hr_character_name(o.user_id, o.slot) from public.hunt_sessions o\n                                           where o.instance_id = s.instance_id and o.seat', repl: 'select null::text from public.hunt_sessions o\n                                           where o.instance_id = s.instance_id and o.seat', want: /^DZ-6/, falls: true },
 ];
 

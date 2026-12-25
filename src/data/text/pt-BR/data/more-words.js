@@ -641,6 +641,7 @@ export const MORE_WORDS = {
   'Steeped': 'Imerso',
   'Stoked': 'Atiçado',
   'Whetted': 'Afiado',
+  'Grand Slam': 'Grand Slam',
   'Braced': 'Firme',
   'Hauled': 'Arrastado',
   'Salted Shrimp': 'Camarão Salgado',

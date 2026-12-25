@@ -51,6 +51,7 @@ export const SUMMARY_TEXT = Object.freeze({
   for_side_trade: 'Trade-off for {name}: {trade}',
   for_later: 'Future upgrade for {name}',
   for_weight: 'Wrong Armor Weight',
+  for_weapon: 'Wrong Weapon Type',
   for_spare: 'Spare',
   /* ...a use another hero has for a find the viewed hero holds: Equip upgrades puts on only a hero's own bag (loot-for.js topLoot) */
   for_held: '{use}, held by {holder}',

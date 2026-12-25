@@ -267,7 +267,7 @@ function payDrops(present, ids, lead, row, ctx, world, atMs, monId) {
    swing (payKill's coin remainder starts there), so the turns move kill by kill, two guarantees land on two seats, and any cut of the
    windows deals the same. Each roller takes its dealt units first, then rolls its other rows; its stream draws only for those.
    ITS OWN WAY (prize-fit.js lootShareOf; 12-targets 33): a roller lands the gear its worn weapon, shield and armor weight wear at the row's whole
-   pace, and another weight's plain armor at a share of it (loot-bands.js OFF_WEIGHT_PM). Any other piece of
+   pace, and another weight's plain armor and another kind of plain weapon at a share of it (loot-bands.js OFF_WEIGHT_PM, OFF_WEAPON_PM). Any other piece of
    another way draws its die like any row and lands nothing, for this hero and no other, so every roller draws what it always drew and its
    pace on each piece of its way is unchanged. No gear row is a guarantee (tests/personal-loot-play.mjs PLP-6), so a dealt row is never filtered. */
 function payPersonal(present, ids, row, ctx, world, atMs, monId) {

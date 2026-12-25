@@ -29,4 +29,13 @@ export const CARRY = {
   short_go: 'Origem: {ground}',
   short_gold: 'Faltam {gold}.',
   no_work: 'Limite diário de Trabalho atingido.',
+  sig_none: 'Nenhuma Arma para Usar',
+  sig_none_help: 'Tipo de Arma: {kind}. Requer uma arma sem Traço e com Nível de Item acima de {level}, na bolsa ou no Depósito.',
+  sig_onto: 'Arma a Consumir',
+  sig_effect: 'Efeito Exclusivo',
+  sig_same: 'Sem Alteração',
+  sig_cost: 'Custo',
+  sig_have: '(você tem {have})',
+  sig_pay: 'Melhorar — {gold}',
+  sig_done: '{name} agora tem Nível de Item {level}.',
 };

@@ -30,7 +30,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 /* style -> the practice weapon, the rungs that ship (each item's door is a drop row, src/data/monsters.js and the ground packs, the
-   loot bands 2026-10-23; Klappa's Klub a Gray Whelp's), and what comes next. A style is a ROLE weapon key (hunt-roles.js WEAPON_ROLES). */
+   loot bands 2026-10-23; Klappa's Klub its Signature row, src/data/signatures.js), and what comes next. A style is a ROLE weapon key (hunt-roles.js WEAPON_ROLES). */
 export const STYLE_LADDER = Object.freeze({
   sword:     Object.freeze({ practice: 'practice_sword',     rungs: Object.freeze(['iron_sword', 'steel_sword']), next: '' }),
   dual_axe:  Object.freeze({ practice: 'practice_hatchets',  rungs: Object.freeze(['iron_hatchets', 'steel_hatchets', 'mithril_hatchets']),  next: '' }),

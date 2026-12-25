@@ -35,6 +35,7 @@ import { giveTargets } from './menu.js';
 import { cookTarget } from './bury.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { carriesOver, rerolls } from './doll.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
 import { friendsOf } from './piece-give.js';
 import { huntHold, skillWord, wornName } from './item-facts.js';
 import { itemOf, ringsOf } from '../../item-verdicts.js';
@@ -146,7 +147,7 @@ function stackPresses(st, sub, o, k) {
 
 function rarePresses(st, sub, o, k) {
   const p = sub.piece, sec = piecesOf(st.cs), left = sec ? sec.giveLeft : 0;
-  if (st.away) k.off([t('controls.deposit'), breaks(p) && t('bag.iv_break'), rerolls(p) && t('bag.reroll'), carriesOver(p) && t('details.carry')].filter(Boolean).join(', '), k.town);
+  if (st.away) k.off([t('controls.deposit'), breaks(p) && t('bag.iv_break'), rerolls(p) && t('bag.reroll'), carriesOver(p) && t('details.carry'), upgrades(p) && t('bag.sig_upgrade')].filter(Boolean).join(', '), k.town);
   const away = st.away ? k.town : '';
   sellPress(st, sub, o, k, false);
   market(st, k, { 'data-piece': p.id }, false);
@@ -154,7 +155,7 @@ function rarePresses(st, sub, o, k) {
   k.btn(k.rest, sub.same.length > 1 ? t('details.deposit_all', { n: sub.same.length }) : t('controls.deposit'), 'it-store', away);
   for (const x of friendSeats(st, p)) k.btn(k.rest, t('details.give_to', { hero: x.name }), 'it-ask', left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives')), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
   if (rerolls(p)) k.btn(k.rest, t('bag.reroll'), 'it-reroll', away);
-  if (carriesOver(p)) k.btn(k.rest, t('details.carry'), 'it-carry', away);
+  if (carriesOver(p) || upgrades(p)) k.btn(k.rest, t(upgrades(p) ? 'bag.sig_upgrade' : 'details.carry'), 'it-carry', away);
 }
 const breaks = (p) => carriesOver(p) && !!breakParts(p);
 

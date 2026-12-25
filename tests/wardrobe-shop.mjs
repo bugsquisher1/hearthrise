@@ -44,6 +44,7 @@ const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envel
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const { OUTFIT_ROWS, versionRoles, versionLacks } = await imp('src/data/outfits.js');
 const { OUTFITS, ROLE_OUTFIT, OUTFIT_VERSIONS, outfitSprite, hasVersion, WEAPON_OUTFIT, WEAPON_ROLE } = await imp('src/data/hunt-outfits.js');
+const { lookOf } = await imp('src/shell/windows/boss-room.js');
 const { ROLE_KEYS } = await imp('src/data/hunt-roles.js');
 const { CROWN_STORE } = await imp('src/data/crown-store.js');
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -72,6 +73,13 @@ function pure() {
   const seen = [[null, 'scythe'], ['barrow_king', 'scythe'], ['hold_captain', 'scythe'], ['knight', 'scythe'], ['barrow_king', 'club'], [null, 'club']].map(([o, w]) => outfitSprite(o, 'melee_dps', w, own, vs));
   const want = [OUTFITS.witch, 'pole', OUTFITS.witch, OUTFITS.knight, 'two', OUTFITS.berserker];
   if (String(seen) !== String(want)) fails.push('WS-D a weapon with a look of its own draws ' + seen + ', want ' + want);
+  /* a special outfit never drawn with a new weapon (18 of them, 2026-12-25): the hero shows that weapon's own look, in a boss's room too, never another's weapon */
+  for (const [w, role, look] of [['javelin', 'skirmisher', 'javelin'], ['scythe', 'melee_dps', 'reaper'], ['grimoire', 'mage', 'grimoire']]) {
+    for (const [id, vs] of Object.entries(OUTFIT_VERSIONS)) {
+      const own = vs[w === 'javelin' ? role : w], got = [outfitSprite(id, role, w), lookOf({ look: { outfit: id, role, weapon: w } }).sprite];
+      if (got.some((g) => g !== (own || OUTFITS[look]))) fails.push(`WS-D a ${w} hero in ${id} draws ${got}, want ${own || OUTFITS[look]}`);
+    }
+  }
   for (const [w, look] of Object.entries(WEAPON_OUTFIT)) {
     const role = ROLE_KEYS[w] && ROLE_KEYS[w].roles[0];
     if (WEAPON_ROLE[w] !== role) fails.push(`WS-D the ${w} plays ${role}, its look says ${WEAPON_ROLE[w]}`);
@@ -240,6 +248,7 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
+  ['a boss\'s room forgets a member\'s weapon (WS-D)', 'src/shell/windows/boss-room.js', 'h.look && h.look.role, h.look && h.look.weapon)', 'h.look && h.look.role)'],
   ['the World draws a look\'s own weapon for every role (WS-D)', 'src/data/hunt-outfits.js', '  if (vs && Object.hasOwn(ROLE_OUTFIT, role)) return vs[role] || OUTFITS[ROLE_OUTFIT[role]];', '  if (vs && Object.hasOwn(ROLE_OUTFIT, role)) return vs[role] || OUTFITS[outfit];'],
   ['a scythe hero is told a look without a scythe is its own (WS-D)', 'src/data/hunt-outfits.js', "Object.hasOwn(WEAPON_OUTFIT, weapon) ? weapon : role;", 'Object.hasOwn(WEAPON_OUTFIT, weapon) ? role : role;'],
   ['a look with no version is equippable (WS-2)', 'src/shell/windows/wardrobe.js', "    canEquip: state === 'premium' || state === 'kept',", "    canEquip: state !== 'worn' && state !== 'unknown',"],

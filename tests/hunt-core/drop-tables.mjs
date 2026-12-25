@@ -180,6 +180,7 @@ async function load(root) {
     junk: await (async () => { const c = await imp(root, 'src/data/catalogue-coherence.js'); return new Set([...c.VENDOR_TRASH, ...c.RETIRED_DROPS]); })(),
     hfSources: new Set((await imp(root, 'src/data/hearthfind.js')).HEARTHFIND_TABLE.filter((r) => r.kind === 'monster').map((r) => r.id)),
     /* what a listed Shop row sells (catalogue-coherence: only a listed row is a door) */
+    rungs: new Set((await imp(root, 'src/data/base-drops.js')).FIRST_WEAPON_IDS),
     shopSold: new Set(SB.SUPPLY_SHOP_OFFERS.filter((o) => SB.SHOP_SOLD_KINDS.includes(o.kind)).map((o) => o.item)),
     /* the pixel icon on disk, always read from the repo (a planted tree copies no images) */
     hasIcon: (id) => existsSync(join(ROOT, art.PIXEL_DIR + art.fileFor(id))),
@@ -207,7 +208,8 @@ function revealWhy(M, tag, mid, d, gid) {
      standard tier, and the Roost's own base, lane/named-piece-drops) */
   if (it.rarity === 'unique') return tag + ' reveals ' + d.id + ', a unique (its sink is the forge, not a drop)';
   if (!M.hasIcon(d.id)) return tag + ' reveals ' + d.id + ', which has no pixel icon (the reveal shows it)';
-  if (M.shopSold.has(d.id)) return tag + ' reveals ' + d.id + ', which a listed Shop row sells (a drop it shortcuts)';
+  /* (a plain Level 10 rung is the Shop's on purpose since 2026-12-25, at its hours of wage, so a find is a saving, base-drops.js FIRST_WEAPONS) */
+  if (M.shopSold.has(d.id) && !M.rungs.has(d.id)) return tag + ' reveals ' + d.id + ', which a listed Shop row sells (a drop it shortcuts)';
   if (M.hfSources.has(mid)) return tag + ' is a Hearthfind source and reveals ' + d.id + ' (two chase rolls on one kill)';
   /* ONE BASE A GROUND (12-targets 3.3 and 8.3 b; lane/scale-grounds-2): a revealed piece is its ground's base item Level, never the next
      tier's. The base is the GROUND'S, never its body's: a monster's `tier` is the old ladder's (tier 6 on Krell's Hold, the Roost and the
@@ -515,7 +517,8 @@ function freshWeights(M, R, gid, x, rerun) {
 function revealSets(M, monsters, gid) {
   const reveal = new Set(), plain = new Set(), scarce = new Set();
   /* a plain piece's row lands as the piece or one of its cuts (src/data/gear-cuts.js landsAs, 30-gear-cuts.md): each is the row's */
-  for (const id of rosterOf(M.G.HUNT_GROUNDS[gid])) for (const d of monsters[id].drops || []) for (const x of M.GC.landsAs(d.id)) {
+  const g = M.G.HUNT_GROUNDS[gid];   // with the ground's own rows, which every creature on it carries (base-drops.js)
+  for (const d of rosterOf(g).flatMap((id) => monsters[id].drops || []).concat(g.drops || [])) for (const x of M.GC.landsAs(d.id)) {
     (M.LB.REVEAL_BANDS.includes(d.band) ? reveal : plain).add(x);
     if (d.band === 'scarce') scarce.add(x);
   }

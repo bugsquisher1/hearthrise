@@ -4,6 +4,10 @@
   "style": "s1",
   "material": "native",
   "source": "gnawler.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/gnawler_s"
+  },
   "anchor_px": [
     56,
     90

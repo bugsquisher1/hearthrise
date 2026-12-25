@@ -4,6 +4,10 @@
   "style": "s1",
   "material": "native",
   "source": "grain_beetle.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/grain_beetle"
+  },
   "anchor_px": [
     24,
     40

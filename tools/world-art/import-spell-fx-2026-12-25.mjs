@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tools/world-art/import-spell-fx-2026-12-25.mjs - TEN HITS AND BOLTS DRAWN AGAIN (art cleanup, Tyler 2026-12-25).
+// tools/world-art/import-spell-fx-2026-12-25.mjs - HITS, BOLTS AND MARKS DRAWN AGAIN (art cleanup, Tyler 2026-12-25).
 //
 // They were flat shapes beside the newer spells: a boss's blow was a plain yellow disc over the hero it struck, a wand's bolt a six-pixel dot.
 // Same ids, so src/data/hunt-vfx.js picks them as before, and one new: fx_shield_blow, on what a Shield Bash strikes. Sources in art/world-src/gen-2026-12-25-icons/fx/<take>: a still and nine frames each
@@ -18,7 +18,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = join(ROOT, 'art', 'world-src', 'gen-2026-12-25-icons', 'fx'), DIR = join(ROOT, 'art', 'world', 'vfx');
-const row = (take, frames, out, fps, note, loop = false) => ({ take, frames, out, fps, note, loop });
+const row = (take, frames, out, fps, note, o = {}) => ({ take, frames, out, fps, note, loop: false, sits: 'mid', ...o });
 
 export const SPELL_FX = Object.freeze({
   fx_boss_impact: row('boss_blow-2', [0, 2, 3, 4, 5, 6, 7], 0, 14, "A boss's blow: three claw rips in a burst of splinters and stone."),
@@ -29,12 +29,18 @@ export const SPELL_FX = Object.freeze({
   fx_wand_bolt_impact: row('wand_hit-1', [0, 1, 2, 3, 4, 5], 0, 16, "A wand's bolt breaks into blue lightning."),
   fx_staff_bolt_impact: row('staff_hit-3', [0, 1, 3, 4, 5, 6], 0, 16, "A staff's bolt breaks into thorns and leaves."),
   fx_hit_physical: row('claw_rake-3', [0, 1, 2, 3, 4], 2, 16, "A monster's blow: three claw marks."),
-  fx_wand_bolt: row('wand_bolt-3', [0, 1, 8], 0, 12, 'A bolt of blue lightning, in flight.', true),
-  fx_staff_bolt: row('staff_bolt-3', [0, 1, 2], 0, 12, 'A thorn with its leaves, in flight.', true),
+  fx_wand_bolt: row('wand_bolt-3', [0, 1, 8], 0, 12, 'A bolt of blue lightning, in flight.', { loop: true }),
+  /* over the health bar and the target's caret, its tip pointing down at the head: the old one was a flat ring drawn across the bar */
+  fx_hunters_mark: row('hunters_mark-3', [0, 1, 4, 5, 6, 7], 0, 6, "Hunter's Mark: a red arrowhead over the marked one.", { loop: true, sits: 'foot', gap: 9 }),
+  fx_arcane_barrier: row('arcane_barrier-1', [0, 1, 2, 3, 4, 5, 6, 7, 8], 0, 8, 'A shield up: shards of blue glass round the hero.', { loop: true }),
+  fx_hit_arcane: row('arcane_hit-1', [0, 1, 2, 3, 4, 5, 6], 0, 16, 'An arcane blow: a rune crack splits open.'),
+  fx_cast_druid_motes: row('healer_cast-2', [0, 1, 2, 3, 4, 5, 6], 0, 10, "A healer's cast: leaves and blossoms rise.", { sits: 'foot' }),
+  fx_loot_sparkle: row('loot_glint-1', [0, 1, 2, 3, 4, 5, 6], 0, 12, 'A find: a gold star and two glints.'),
+  fx_staff_bolt: row('staff_bolt-3', [0, 1, 2], 0, 12, 'A thorn with its leaves, in flight.', { loop: true }),
 });
 
 const made = (id, r) => packed(id, thinned(r.frames.map((k) => decodePNG(readFileSync(join(SRC, r.take, k + '.png')))), r.out), {
-  sits: 'mid', fps: r.fps, loop: r.loop, drawn: 'tools/world-art/import-spell-fx-2026-12-25.mjs',
+  sits: r.sits, gap: r.gap, fps: r.fps, loop: r.loop, drawn: 'tools/world-art/import-spell-fx-2026-12-25.mjs',
   notes: r.note + ' PixelLab, art/world-src/gen-2026-12-25-icons/fx/' + r.take + ', imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled.',
 });
 

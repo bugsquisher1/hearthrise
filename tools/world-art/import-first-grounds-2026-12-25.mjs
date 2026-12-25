@@ -175,7 +175,7 @@ export function importOne(id, row) {
   const sheet = createImage(cols * fw, order.length * FACINGS.length * fh);
   order.forEach((n, a) => FACINGS.forEach((d, r) => clips[n].frames[d].forEach((im, c) => blit(sheet, im, 0, 0, fw, fh, c * fw, (a * FACINGS.length + r) * fh, true))));
   const sidecar = {
-    id, class: row.cls, style: 's1', material: 'native', source: id + '.png', anchor_px: [ax, ay], footprint: [1, 1], ...(row.hover ? { hover_px: row.hover } : {}), ...(tips ? { overhang_px: [0, 0, tips, 0] } : {}), ...(row.lift ? { lift: row.lift } : {}),
+    id, class: row.cls, style: 's1', material: 'native', source: id + '.png', pixellab: { tool: 'generate_8_rotations_v3, animate_with_text_v3', image: `gen-2026-12-25-icons/moves/${row.from}` }, anchor_px: [ax, ay], footprint: [1, 1], ...(row.hover ? { hover_px: row.hover } : {}), ...(tips ? { overhang_px: [0, 0, tips, 0] } : {}), ...(row.lift ? { lift: row.lift } : {}),
     anims: order.map((n) => ({ name: n, fps: clips[n].fps, loop: clips[n].loop, ...(clips[n].hit !== undefined ? { hit: clips[n].hit } : {}), dirs: Object.fromEntries(FACINGS.map((d) => [d, clips[n].frames[d].length])) })),
     notes: `Drawn 2026-12-25 for the first hunting grounds (${MOVES}/${row.from}); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn.`,
   };

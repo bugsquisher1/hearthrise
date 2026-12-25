@@ -4,6 +4,10 @@
   "style": "s1",
   "material": "native",
   "source": "rat_king_clan.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/rat_king_clan"
+  },
   "anchor_px": [
     64,
     117

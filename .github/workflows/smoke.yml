@@ -9733,6 +9733,12 @@ jobs:
         run: |
           node tests/bag-room-race.mjs
           node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate
+      # tests/cache-room-race.mjs
+      - name: Sealed caches - the gold spent and Storage filled while a stack waits to open (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/cache-room-race.mjs
+          node tools/mutant-gate.mjs node tests/cache-room-race.mjs --mutate
       # tests/carry-on-race.mjs
       - name: Carry on with a friend races - two players' presses meet on one hero (PostgreSQL 17)
         if: ${{ !cancelled() }}

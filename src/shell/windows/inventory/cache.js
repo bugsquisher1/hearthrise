@@ -33,6 +33,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/ground-caches.js';
 import { lootFor, lootForWords } from '../../loot-for.js';
+import { storedWords } from '../../loot-dispatch.js';
 
 const VERB = 'cache_open';
 const SEATS = new Set(['tank', 'healer', 'mage', 'melee_dps', 'ranger', 'skirmisher']);
@@ -145,7 +146,7 @@ export function actCache(st, action, el, repaint, send) {
     const n = Number(el.getAttribute('data-n')), row = offerRows(q.offer).find((x) => x.n === n);
     if (!row) return true;
     dropAsk(sc);
-    send(() => pickOffer(st.account, st.cs, n), t('sinks.cache_keeping'), () => t('sinks.cache_kept', { thing: row.head }), 'cache');
+    send(() => pickOffer(st.account, st.cs, n), t('sinks.cache_keeping'), (r) => [t('sinks.cache_kept', { thing: row.head }), storedWords(r.stored)].filter(Boolean).join(' '), 'cache');
     return true;
   }
   const c = q.caches[item];

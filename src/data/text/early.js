@@ -186,6 +186,11 @@ export const EARLY_TEXT = Object.freeze({
   re_title_climb: 'Climb Report',
   re_title_descent: 'Descent Report',
   /* THE FIRST STEPS AFTER RECRUITING (src/shell/iron-steps.js; owner 2026-12-23): close the report, Talents, Tasks, The Sewer */
+  nu_place: 'Next Unlock',
+  nu_ability: 'Next Ability',
+  nu_place_at: '{name}, Level {level}',
+  nu_ability_at: '{name}, {skill} {level}',
+  nu_opened: 'Unlocked',
   gs_title: 'Talents',
   gs_next_talents: 'Next: Talents',
   gs_next_tasks: 'Next: Tasks',

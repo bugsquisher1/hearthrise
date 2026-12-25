@@ -37,6 +37,8 @@ import { partyMembershipOf } from './party-sections.js';
 import { trainingOf } from './training-sections.js';
 import { hallWorksOf } from './hall-works-sections.js';
 import { wearsArmour } from '../core/vitals.js';
+import { HUNT_INDEX } from '../data/hunts.js';
+import { DEPTHS } from '../data/danger.js';
 import { ITEMS } from '../data/items.js';
 import { shotArmOf } from '../data/hunt-roles.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
@@ -46,7 +48,8 @@ import { recruitsOf } from './recruit-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { TRADES } from '../data/trades.js';
 import { leftOf, talentsOf } from './talent-sections.js';
-import { dangerOf, depthNow, onScale } from './danger-sections.js';
+import { callGateOf } from './gate-sections.js';
+import { dangerOf, depthNow, depthOf, onScale } from './danger-sections.js';
 import { huntReportOf } from './report-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -146,6 +149,14 @@ function depthFact(cs, open) {
   const d = dangerOf(cs);
   const p = d && d.playing;
   return p && open && p.hunt === open.huntId ? depthNow(p) : null;
+}
+
+/* WHAT DAYS TWO AND THREE BRING: `kingCall` whether the Rat King may be called out (the server's gate, by the wins on the ground), `floored` the highest ground
+   this hero has held at Depth 20, the most Steady allows. Each null until the server says. */
+function ahead(cs) {
+  const gate = callGateOf(cs, 'rat_king'), d = dangerOf(cs);
+  const full = d ? Object.keys(d.deepest).filter((h) => HUNT_INDEX[h] && (depthOf(h, d.deepest[h]) || { depth: 0 }).depth >= DEPTHS).sort((a, b) => HUNT_INDEX[b].band[0] - HUNT_INDEX[a].band[0]) : null;
+  return { kingCall: gate ? { ok: gate.ok, need: gate.need } : null, floored: full ? full[0] || '' : null };
 }
 
 /* The newest hunt's fall backs, 0 once anybody died in it (a death is the Blessing card's lesson: QA pass 11 A12, "Backed off a depth to stay alive"
@@ -270,7 +281,7 @@ export function tutorialFactsOf(cs, sh) {
     /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite): the Roads' points (null while the switch is off), the Danger scale's section
        (null while the server sends none), the running hunt's depth as the HUD says it, and the newest hunt's fall backs a hero lived through */
     talents: talentFacts(cs),
-    danger: dangerOf(cs),
+    danger: dangerOf(cs), ...ahead(cs),
     depth: depthFact(cs, open),
     falls: fallsOf(cs),
     partied: !!bests && Object.values(bests.grounds).some((g) => !!g.party),

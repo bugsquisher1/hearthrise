@@ -273,6 +273,8 @@ export const ROLL_LEVEL = 16;
 /* THE BURNING TOWER, once (the design's walk-through, origin/lane/d-burning-tower §9 steps 2-6: a hero hunts to Level 10, about 6 hours, then
    climbs; a Level 10 party holds floor 16 and the first key is Floor 40's). Only while the server sends the Tower's section. */
 export const TOWER_LEVEL = 10;
+/* The second evening's new thing and the third day's (Levels 18 to 19 and 20 to 21 in the blind runs of 2026-12-25). */
+const KING_CALL_LEVEL = 18, BOLD_LEVEL = 21;
 /* The Remains in the bag that make the Great Hearth worth the walk: about a full fire of the first hunts' Bones */
 const HEARTH_HELD = 20;
 /* A hero past the guide's last ground has found them. */
@@ -317,6 +319,8 @@ const NEXT_ACTION = Object.freeze({
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
   great_hearth: t('coach.next_hearth'),
+  king_call: t('coach.king_call_title'),
+  bold_choice: t('coach.bold_choice_title'),
   burning_tower: t('coach.next_enter', { ground: t('coach.tower_title') }),
   storage: t('coach.next_storage'),
   no_defense: t('coach.next_no_defense'),
@@ -738,6 +742,13 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('burning_tower', t('coach.tower_title'), t('coach.tower'),
     'tower', orGotIt({ kind: 'tower_climbed' }), { reactive: true, gotIt: true,
       when: [IN_TOWN, { kind: 'level_at', at: TOWER_LEVEL }, { kind: 'tower_open' }] }),
+  /* ONE NEW THING A DAY PAST THE FIRST (blind newcomers, 2026-12-25: the third day told four of four nothing new). THE RAT KING CALLED OUT, the first boss a player
+     picks a fight with: once his wins on the ground open it, from KING_CALL_LEVEL. */
+  step('king_call', t('coach.king_call_title'), t('coach.king_call_title'),
+    'hunt_picker', READ, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: KING_CALL_LEVEL, below: 32 }, { kind: 'king_call' }] }),
+  /* BOLD, A CHOICE WITH ITS PRICE: only a party that has held Depth 20, all that Steady allows, from BOLD_LEVEL */
+  step('bold_choice', t('coach.bold_choice_title'), t('coach.bold_choice_title'),
+    'hunt_picker', READ, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: BOLD_LEVEL }, { kind: 'floored' }] }),
 ]);
 
 /* The kinds the SERVER finishes on its own (no press of the player's): the shell keeps such a card up long enough
@@ -1025,6 +1036,8 @@ const FACTS = Object.freeze({
   hearth_cold: (p, f) => known(f.hearth, (h) => h.height === 0 && h.held >= p.held),
   hearth_lit: (p, f) => known(f.hearth, (h) => h.height > 0),
   tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,
+  king_call: (p, f) => !!f.kingCall && f.kingCall.ok === true,
+  floored: (p, f) => (typeof f.floored === 'string' ? f.floored !== '' && !!f.danger && f.danger.risk !== 'bold' : null),
   tower_climbed: (p, f) => known(f.towerBest, (b) => b > 0),
   blessed: (p, f) => known(f.blessings, (b) => b.held >= b.of),
   unblessed: (p, f) => known(f.blessings, (b) => b.held < b.of),
@@ -1384,6 +1397,8 @@ const SAY = Object.freeze({
     const d = scaleHunt(f) && f.depth && Number.isInteger(f.depth.depth) ? f.depth : null;
     return d ? { title: t('coach.depth_title', { depth: d.depth, of: d.of || DEPTHS }), text: t('coach.depth') } : null;
   },
+  king_call: (f) => (f.kingCall ? { text: t('coach.king_call', { count: f.kingCall.need }), textIn: t('coach.king_call_in'), ring: { hunt: SEWER } } : null),
+  bold_choice: (f) => (f.floored && HUNT_INDEX[f.floored] ? { text: t('coach.bold_choice', { ground: HUNT_INDEX[f.floored].name }), textIn: t('coach.bold_choice_in') } : null),
   risk_pick: (f) => {
     const g = riskGround(f);
     return g ? { text: t('coach.risk_pick', { ground: g.name }), textIn: t('coach.risk_pick_in'), ring: { hunt: g.id } } : null;

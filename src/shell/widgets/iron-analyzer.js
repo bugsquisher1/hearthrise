@@ -11,13 +11,16 @@
 // Its rail cell makes it small: scope, headline and Stamina stay (the HUD layout's own fold, ../widget-move.js, kept per character).
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import { text, attr, cls } from '../../render/paint.js';
+import { text, attr, cls, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { staminaRowHtml, patchStaminaRow } from './iron-stamina.js';
+import { levelOf } from '../../session/character-sections.js';
+import { nextAbility, nextPlace } from '../next-unlock.js';
+import { skillWord } from '../training-words.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 const FOLDS = Object.freeze(['an.page', 'an.stock']);
@@ -45,7 +48,8 @@ export function ironAnalyzerHtml(ctx, p) {
     + '<div class="ha-tabs ik-tabs" role="tablist">' + foldHtml('an.page', '', 'is-page') + p.tabs.concat([['loot', t('hud.an_sec_loot')]]).map(tab).join('') + '</div>'
     + '<div class="ha-scroll">' + p.train + p.sections.filter((s) => s.id !== 'supplies').map(sec).join('') + '</div>'
     + '<div class="hi-an-stock">' + foldHtml('an.stock', t('hud.an_stock'), 'is-stock') + staminaRowHtml()
-    + '<div class="hi-an-more">' + p.sections.filter((s) => s.id === 'supplies').map(sec).join('') + '<p class="ha-then" hidden><small>' + t('hud.an_after') + '</small><b></b></p></div></div>'
+    + '<div class="hi-an-more">' + p.sections.filter((s) => s.id === 'supplies').map(sec).join('') + '<p class="ha-then" hidden><small>' + t('hud.an_after') + '</small><b></b></p></div>'
+    + ['place', 'ability'].map((k) => '<p class="ha-then hi-an-next" data-next="' + k + '" hidden><small>' + t('early.nu_' + k) + '</small><b></b></p>').join('') + '</div>'
     + '<p class="hs-note ha-more" hidden>' + t('hud.an_more') + '</p></div></div></section>';
 }
 
@@ -60,6 +64,11 @@ export function patchIronAnalyzer(el, ctx) {
     const open = foldOpen(cs, key);
     attr(panel.querySelector('.hi-an-fold[data-x="' + key + '"]'), 'aria-expanded', String(open));
     cls(panel, 'no-' + key.slice(3), !open);
+  }
+  const lv = levelOf(cs), place = nextPlace(lv ? lv.level : null), skill = nextAbility(cs);
+  for (const [k, row] of [['place', place && t('early.nu_place_at', place)], ['ability', skill && t('early.nu_ability_at', { name: skill.name, skill: skillWord(skill.skill), level: skill.level })]]) {
+    const p = panel.querySelector('.hi-an-next[data-next="' + k + '"]');
+    prop(p, 'hidden', !row); text(p.lastElementChild, row || '');
   }
   patchStaminaRow(el, ctx);
 }

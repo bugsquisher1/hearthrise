@@ -153,6 +153,12 @@ export const COACH_TEXT = Object.freeze({
   depth_title: 'Depth {depth} of {of}',
   depth: 'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
+  king_call_title: 'Call Out the Rat King',
+  king_call: 'The party has beaten the Rat King {count} times, so he can be called out for a fight of his own. Only then can he drop Kingstooth. Open Hunts and pick The Sewer.',
+  king_call_in: 'Pick The Sewer, then Call Out the Rat King. He hits harder than on the ground.',
+  bold_choice_title: 'Past Depth 20',
+  bold_choice: 'The party reached Depth 20 in {ground}, the most Steady allows. Bold goes deeper and finds more Rares, but heroes can die and lose XP. A Blessing cuts the loss.',
+  bold_choice_in: 'Choose Bold to go past Depth 20, or stay on Steady. The Risk can be changed before any hunt.',
   fell_back_title: 'Party Retreated',
   fell_back: 'The party retreated to a lower Depth to avoid a death. Better gear, Talents and food take it deeper. The Risk setting decides when a retreat happens.',
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */

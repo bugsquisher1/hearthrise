@@ -365,6 +365,17 @@
      "n": 8,
      "from": "windup"
     }
+   },
+   "turned": {
+    "windup": {
+     "south": "The huge rat pushes up from the floor on his back legs, both front paws lifted high and spread, his head thrown up and his jaws opening wide around two long orange front teeth, and he stays reared up like that to the very end. He stays the same huge dark brown rat with the one grey streak down his back, dark furred chest, one tail, no armor and no plates."
+    },
+    "lunge": {
+     "south": "The reared rat drops down hard onto his front paws, his head driving forward and his jaws snapping shut, then he stands low on all four legs. No flash, no sparks. He stays the same huge dark brown rat with the one grey streak down his back, dark furred chest, one tail, no armor and no plates."
+    },
+    "stagger": {
+     "south": "The reared rat is knocked back: his head jerks aside, his jaws shut, and he sinks down onto all four legs with his head hanging low, dazed. No flash, no stars. He stays the same huge dark brown rat with the one grey streak down his back, dark furred chest, one tail, no armor and no plates."
+    }
    }
   },
   "sewer_kobold": {

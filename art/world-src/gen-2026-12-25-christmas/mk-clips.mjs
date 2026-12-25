@@ -2,7 +2,7 @@
 //   node mk-clips.mjs <plan.json> <who>:<version>:<clip>:<facings|all|fall>:<seed> ...      facings: s,se,e,ne,n,nw,w,sw (fall = s,e,n). Several versions, clips: a+b
 import { writeFileSync } from 'node:fs';
 const NAME = { s: 'south', se: 'south-east', e: 'east', ne: 'north-east', n: 'north', nw: 'north-west', w: 'west', sw: 'south-west' };
-const WHO = { santa: 'The red hood, the long red coat with its white fur, the white beard and the brown sack', krampus: 'The long pale horns, the shaggy dark fur, the crossed chains and the hooves', snowman: 'The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness' };
+const WHO = { santa: 'The red hood, the long red coat with its white fur, the white beard and the brown sack', krampus: 'The pale horns, always the same curved shape and length, the shaggy dark fur, the crossed chains and the hooves', snowman: 'The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness' };
 const HELD = { twohand: 'the two-handed axe', sword: 'the sword and the round shield', bow: 'the longbow', staff: 'the staff with its pale crystal', scythe: 'the scythe', javelin: 'the javelin and the round shield', grimoire: 'the open book' };
 const WALK = { twohand: 'the axe carried upright in the same hand', sword: 'the sword carried upright in the same hand and the shield at its side', bow: 'the bow carried upright in the same hand', staff: 'the staff carried upright in the same hand', scythe: 'the scythe carried upright in the same hand', javelin: 'the javelin carried upright in the same hand and the shield at its side', grimoire: 'the open book held steady in front of the chest' };
 const ATTACK = {

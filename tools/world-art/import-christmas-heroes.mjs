@@ -45,11 +45,13 @@ function snapper(who) {
   };
 }
 const SNAP = Object.fromEntries(Object.keys(LABEL).map((w) => [w, snapper(w)]));
-/* a swing the generator lit: a warm near-white or a pure yellow no look holds, seen as a glow, an arc or a spark. It is cut; the steel under it stays. */
-const lit = (r, g, b) => (r > 236 && g > 226 && r - b > 8) || (r > 225 && g > 190 && b < 70 && r - g < 60);
+/* a swing the generator lit: a near-white or a pure yellow no look holds (the brightest fur, horn and steel stay under it; the snow is paler), seen as a glow, an
+   arc or a spark. It is cut; the steel under it stays. */
+const WHITE = { santa: 205, krampus: 205, snowman: 238 };
+const lit = (who, r, g, b) => Math.min(r, g, b) > WHITE[who] || (r > 236 && g > 226 && r - b > 8) || (r > 225 && g > 190 && b < 70 && r - g < 60);
 function clean(im, who, speck) {
   const D = im.data, snap = SNAP[who];
-  for (let k = 0; k < D.length; k += 4) { if (D[k + 3] < 128 || lit(D[k], D[k + 1], D[k + 2])) D.fill(0, k, k + 4); else { D.set(snap(D[k], D[k + 1], D[k + 2]), k); D[k + 3] = 255; } }
+  for (let k = 0; k < D.length; k += 4) { if (D[k + 3] < 128 || lit(who, D[k], D[k + 1], D[k + 2])) D.fill(0, k, k + 4); else { D.set(snap(D[k], D[k + 1], D[k + 2]), k); D[k + 3] = 255; } }
   const seen = new Uint8Array(F * F);
   for (let i = 0; i < F * F; i++) {
     if (seen[i] || !D[i * 4 + 3]) continue;

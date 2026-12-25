@@ -4,17 +4,36 @@
 // LAY is the order most facings play; PICKS overrides one: who -> version -> clip -> facing -> frames. `from` names another roll of a clip for a facing;
 // `roof` cuts everything over a row of a clip's facing.
 export const LAY = Object.freeze({
-  walk: [1, 2, 4, 5, 7, 8], death: [0, 2, 4, 5, 6, 8], haul: [3, 5, 7],
+  walk: [1, 2, 4, 5, 7, 8], death: [0, 2, 3, 4, 6, 8], haul: [3, 5, 7],
   attack: { sword: [0, 2, 3, 5, 7, 8], twohand: [0, 2, 4, 6, 7, 0], bow: [0, 2, 5, 7, 8, 0], staff: [0, 2, 3, 4, 6, 8], javelin: [2, 4, 6, 8, 8, 0], grimoire: [1, 2, 4, 6, 7, 8], scythe: [0, 2, 3, 6, 7, 8] },
 });
 export const PICKS = {
   santa: {
-    twohand: { attack: { e: [0, 1, 2, 6, 7, 8], n: [0, 1, 1, 6, 7, 0], ne: [0, 2, 3, 7, 6, 0] } },
-    bow: { attack: { s: [2, 5, 6, 7, 8, 0], e: [1, 3, 6, 7, 8, 0], n: [0, 2, 5, 6, 7, 0], ne: [1, 2, 5, 7, 8, 0] } },
-    staff: { attack: { ne: [0, 2, 3, 4, 7, 8] } },
-    grimoire: { roof: { 'walk/s': 14, 'walk/n': 14 } },
-    javelin: { attack: { s: [1, 3, 5, 8, 8, 0], e: [2, 4, 6, 7, 8, 0] } },
+    twohand: { attack: { e: [0, 1, 2, 6, 7, 8], n: [0, 1, 1, 6, 7, 0], ne: [0, 2, 3, 7, 6, 0], se: [0, 1, 2, 5, 6, 0], nw: [1, 2, 3, 5, 7, 0], w: [1, 2, 4, 5, 6, 8], sw: [1, 2, 4, 6, 7, 0] } },
+    sword: { attack: { s: [0, 1, 3, 5, 6, 0], se: [1, 2, 2, 4, 6, 8], e: [0, 2, 3, 5, 6, 8], ne: [1, 2, 3, 5, 6, 8], n: [1, 2, 3, 6, 7, 8], w: [1, 2, 4, 5, 5, 8], sw: [1, 3, 4, 6, 7, 0] }, death: { n: [0, 2, 3, '@e/death/4', '@e/death/6', '@e/death/8'] } },
+    bow: { attack: { s: [2, 5, 6, 7, 8, 0], e: [1, 3, 6, 7, 8, 0], n: [0, 2, 5, 6, 7, 0], ne: [1, 2, 5, 7, 8, 0], se: [1, 3, 5, 2, 8, 0], nw: [2, 3, 5, 7, 8, 0], w: [1, 3, 5, 7, 8, 0], sw: [1, 3, 5, 7, 8, 0] } },
+    staff: { attack: { ne: [0, 2, 3, 4, 7, 8], se: [1, 2, 3, 5, 6, 8], nw: [1, 2, 3, 7, 7, 0], w: ['still', '~e/attack/2', '~e/attack/3', '~e/attack/4', '~e/attack/6', 'still'], sw: ['still', '~se/attack/2', '~se/attack/3', '~se/attack/5', '~se/attack/6', 'still'] } },
+    grimoire: { roof: { 'walk/s': 14, 'walk/n': 14 }, attack: { w: [1, 2, 5, 6, 7, 0] }, death: { n: [0, '@e/death/2', '@e/death/3', '@e/death/4', '@e/death/6', '@e/death/8'] } },
+    javelin: { attack: { s: [1, 3, 5, 8, 8, 0], e: [2, 4, 6, 7, 8, 0], se: [2, 4, 5, 7, 8, 0], nw: [2, 4, 5, 8, 8, 0], w: [2, 4, 5, 8, 8, 0], sw: [2, 3, 4, 8, 8, 0] }, death: { n: [0, 2, 3, '@e/death/4', '@e/death/6', '@e/death/8'] } },
+    scythe: {
+      attack: { s: [1, 2, 3, 7, 6, 8], se: [1, 2, 2, 7, 6, 0], e: [1, 2, 2, 6, 7, 8], ne: [1, 2, 3, 6, 7, 8], n: [1, 2, 2, 7, 6, 8], nw: [1, 2, 3, 6, 7, 0], sw: [1, 2, 3, 7, 7, 8] },
+      haul: { s: [5, 6, 7], se: [5, 6, 8], e: [5, 6, 7], ne: [4, 6, 7], nw: [5, 6, 7], sw: [5, 6, 7] },
+    },
   },
-  krampus: {},
+  krampus: {
+    twohand: { attack: { s: [1, 2, 4, 7, 8, 0], se: [1, 2, 3, 5, 7, 8], e: [1, 2, 3, 6, 7, 8], ne: [1, 2, 2, 6, 7, 8], n: [1, 2, 2, 7, 7, 0], nw: [1, 2, 3, 5, 7, 0], w: [2, 3, 4, 7, 6, 8], sw: [1, 2, 5, 6, 7, 8] }, death: { s: [0, 0, 3, 4, 6, 8] } },
+    sword: { attack: { s: [1, 2, 3, 5, 6, 8], se: [1, 2, 3, 5, 6, 0], e: [1, 2, 3, 5, 6, 0], ne: [1, 2, 3, 5, 6, 8], n: [1, 2, 4, 5, 7, 8], nw: [1, 2, 4, 5, 6, 8], w: [1, 3, 4, 5, 7, 8], sw: [1, 2, 3, 6, 7, 8] }, death: { n: [0, 2, 4, '@e/death/4', '@e/death/6', '@e/death/8'] } },
+    bow: {
+      attack: { s: [2, 5, 6, 7, 8, 0], e: [1, 2, 4, 7, 8, 0], ne: [1, 2, 3, 7, 8, 0], n: [1, 2, 2, 7, 8, 0], w: [1, 3, 4, 7, 8, 0], sw: [1, 3, 5, 7, 8, 0], se: ['still', '~sw/attack/3', '~sw/attack/5', '~sw/attack/7', '~sw/attack/8', 'still'], nw: ['still', '~ne/attack/2', '~ne/attack/3', '~ne/attack/7', '~ne/attack/8', 'still'] },
+      death: { e: [0, 1, 3, '@s/death/4', '@s/death/6', '@s/death/8'] },
+    },
+    staff: { attack: { s: [1, 2, 3, 4, 6, 0], se: [1, 2, 3, 4, 7, 8], e: [1, 2, 3, 4, 7, 8], ne: [1, 2, 8, 7, 7, 0], n: [1, 2, 3, 4, 6, 8], nw: [1, 2, 3, 4, 4, 0], w: [1, 2, 2, 3, 3, 8], sw: ['still', '~se/attack/2', '~se/attack/3', '~se/attack/4', '~se/attack/7', 'still'] } },
+    javelin: { attack: { se: [2, 4, 5, 7, 8, 0], e: [2, 4, 6, 7, 8, 0], ne: [2, 3, 4, 8, 8, 0], n: [2, 3, 4, 7, 7, 0], sw: [2, 3, 5, 8, 8, 0] } },
+    grimoire: { attack: { s: [1, 2, 5, 7, 7, 8], se: [1, 2, 3, 5, 7, 8] }, death: { e: [0, 2, 4, '@s/death/5', '@s/death/6', '@s/death/8'], n: [0, 2, 4, '@s/death/5', '@s/death/6', '@s/death/8'] } },
+    scythe: {
+      attack: { s: [1, 2, 2, 6, 7, 8], se: [1, 2, 2, 6, 7, 8], ne: [1, 2, 2, 7, 7, 8], n: [1, 2, 7, 6, 7, 8], nw: [1, 2, 2, 7, 6, 0], sw: [1, 2, 2, 7, 7, 8] },
+      haul: { s: [4, 5, 6], se: [6, 7, 8], e: [5, 6, 7], ne: [5, 6, 7], nw: [4, 5, 6], sw: [5, 6, 7] },
+    },
+  },
   snowman: {},
 };

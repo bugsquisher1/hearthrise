@@ -130,6 +130,32 @@
     "heartgarnet_maul": "a legendary hammer lying diagonal, the head is one huge rough cut dark red garnet held in a gold claw, black iron handle",
     "first_keepers_staff_b": "a legendary staff, a long pole lying diagonal corner to corner, white birch, the top a carved hand of wood holding a small amber hearth stone, gold thread wound down one side"
    }
+  },
+  "newrelics": {
+   "styles": [
+    "refs/klappas_club.png",
+    "refs/wolfram_sword.png",
+    "refs/the_wood_book.png",
+    "refs/ossuary_helm.png"
+   ],
+   "items": {
+    "hobbs_come_along": "a legendary war scythe, a rough log pole, an uneven notched steel felling blade at the top, a heavy chain hanging from the pole with a big rusty logging hook at its end",
+    "sowers_regret": "a legendary war scythe, a charred black wooden pole with one living green sprout with leaves growing out of it, a dark blade with an ember orange edge, a short chain",
+    "gatekeepers_answer": "a legendary long throwing spear lying diagonal corner to corner, black iron shaft, the head is a broad engraved steel gate bar plate cut to a point with a keyhole cut through it, gold rivets",
+    "old_splinter": "a legendary long throwing spear lying diagonal corner to corner, not made by a smith, a long rough split of old gray fence post held by three rusty iron bands, a curved white bull horn as its point",
+    "next_of_kin": "a legendary thick closed book seen at an angle, spine on the left and page edges visible, dark cover with two small ivory skulls joined by one bright red thread that wraps the book",
+    "hags_long_list": "a legendary thick closed book seen at an angle, spine on the left and page edges visible, mossy green bark binding, one very long torn page hanging far out of the bottom with names crossed out in red",
+    "tollkeepers_sword": "a rare sword lying diagonal corner to corner, the guard is a brass coin scale, old coins hammered into the blade, blue cord grip",
+    "ferrymans_bow": "a rare bow lying diagonal with a taut string, limbs made from a curved boat oar and a boat rib, a silver pike fish head on one tip, rope grip",
+    "chandlers_wand": "a rare short wand lying diagonal, a stick of layered cream and honey wax with a bent brass candle snuffer at its tip and drips down one side",
+    "raftwright_hatchets": "two mismatched rare axes with their handles crossed in an x, one broad flat adze head and one hooked timber axe head, handles wound in tarred blue rope",
+    "weir_scythe": "a rare war scythe, a pole of green stained river wood, a teal bronze blade shaped like a leaping fish fin, a very long wet chain looped around it",
+    "fordmark_javelin": "a legendary long throwing spear lying diagonal corner to corner, a river marker pole painted in red and white rings, a barnacled steel head, a small bronze bell under it",
+    "kindling_wand": "a legendary short wand lying diagonal, a bundle of twisted birch twigs bound with gold wire around one amber gem, one twig tip charred",
+    "shadowsilk_cape": "a legendary black silk cape seen from behind, shoulders with a silver spider clasp, web pattern in violet thread, one side longer than the other",
+    "cranemans_helm": "a rare round steel dock helmet with a face opening, a small bronze crane hook and pulley mounted on top, a yellow painted stripe",
+    "tinkers_kettle": "a rare dented copper kettle worn as a helmet with a face opening, the spout sticking out on one side, tin patches and a green gem lid knob"
+   }
   }
  }
 }

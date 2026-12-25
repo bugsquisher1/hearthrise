@@ -11,3 +11,7 @@
 **Chega de passar reto por um grupo cheio.** Um grupo de monstros que você venceu só volta quando seu grupo começa a próxima volta. Assim, no Vau do Hask, na Casa do Gelo e em outras áreas, o grupo vai até os monstros que estão lá.
 
 **Aprenda qualquer um dos dois Talentos.** Ao escolher entre dois Talentos, cada um agora tem o próprio botão Aprender Talento.
+
+**Saia de Transferir quando quiser.** A seta de voltar e o botão de fechar a janela sempre levam de volta ao Inventário, e o botão avisa quando falta ouro.
+
+**Detalhes dos itens no Trabalho.** Passe o mouse sobre qualquer item da janela Trabalho para ver o que ele faz.

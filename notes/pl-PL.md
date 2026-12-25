@@ -11,3 +11,7 @@
 **Koniec z mijaniem pełnej grupy.** Pokonana grupa potworów wraca dopiero wtedy, gdy drużyna zaczyna następne okrążenie. Dzięki temu w Brodzie Haska, Lodowni i na innych terenach drużyna idzie do grupy, która tam jest.
 
 **Poznaj dowolny z dwóch talentów.** Przy wyborze między dwoma talentami każdy ma teraz własny przycisk Poznaj talent.
+
+**Wyjście z okna Przenieś Cechy.** Strzałka wstecz i zamknięcie okna zawsze prowadzą z powrotem do Ekwipunku, a przycisk mówi, kiedy brakuje złota.
+
+**Opisy przedmiotów w Pracy.** Najedź na dowolny przedmiot w oknie Praca, aby zobaczyć, co robi.

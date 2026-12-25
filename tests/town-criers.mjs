@@ -473,7 +473,7 @@ const MUTANTS = [
   ['the coach ignores its quiet card', 'src/shell/launcher-coach.js', 'if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }', ''],
   ['the coach ignores a hidden card','src/shell/launcher-coach.js', '    hid: coachHidOf(cs),\n', ''],
   ['the bag line comes at any bag (QA pass 16 B: 19 of 100)', 'src/session/crier-facts.js', '&& bag.length * 1000 >= cap * CRIER_BAG_FULL_PM,', '&& bag.length >= 0,'],
-  ['the coach ignores Show tips', 'src/shell/launcher-coach.js', 'if (cs && !tipsOn(ctx)) { HELD.delete(cs); return pacedBehind(cs, card, without); }', ''],
+  ['the coach ignores Show tips', 'src/shell/launcher-coach.js', 'if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }', ''],
   ['Got it records nothing on a server-fact card', 'src/shell/launcher-coach.js', 'if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);', 'if (card.gotIt || readable(card)) markCoachRead(cs, card);'],
   ['Don\'t show tips presses nothing', 'src/shell/launcher-coach.js', "if (action === 'coach-off') { setSwitch(heroesOf(ctx), TIPS, false, serverNowOf(cs)); return true; }", "if (action === 'coach-off') return true;"],
 ];

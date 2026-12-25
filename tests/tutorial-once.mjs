@@ -674,7 +674,7 @@ const MUTANTS = [
   ['Challenge is taught with no tank (TO-10)', 'src/data/hunt-tutorial.js', '    if (!tank) return null;\n', "    if (!tank) return { text: t('coach.sewer_challenge_any') };\n", 'TO-10'],
   ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && isFirst(ctx.character)) {', 'if (false) {', 'TO-20'],
   ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
-  ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', 'if (!READ.has(cs)) return', 'if (false) return', 'TO-20'],
+  ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', "return top === 'talents' ? talentsCard(card) :", "return top === 'talents' ? card :", 'TO-20'],
   ['the report leads away from its recruits (TO-20)', 'src/shell/iron-steps.js', 'return !(offer && offer.ready); };', 'return true; };', 'TO-20'],
   ['Distance never names Combat Rules (TO-20)', 'src/shell/iron-steps.js', "text: card.text + ' ' + t('early.gs_rules', { setting: t(SETTING[id]) })", 'text: card.text', 'TO-20'],
   ['an older party is led by the first steps (TO-20)', 'src/shell/iron-steps.js', 'return seen instanceof Set && !seen.has(SEWER); };', 'return true; };', 'TO-20'],
@@ -696,7 +696,7 @@ const MUTANTS = [
   ['the food card comes at the first meal (TO-7)', 'src/data/hunt-tutorial.js', "{ kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }", "{ kind: 'eaten_at_least', n: 1 }", 'TO-7'],
   ['the food card reads no rate, only what is left (TO-7)', 'src/data/hunt-tutorial.js', 'r.some((x) => x.count >= p.n && ', 'r.some((x) => ', 'TO-7'],
   /* QA pass 16 B: Got it on What next never held, or held only until its goal moved */
-  ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
+  ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '(f.hid && f.hid.has(GOAL_HIDE)) || ', '', 'TO-8'],
   ['Got it on What next is forgotten at the next visit (TO-21)', 'src/shell/launcher-coach.js', 'if (card.readKey) markCoachRead(cs, { id: card.readKey });', '', 'TO-21'],
   ['a read goal is named again (TO-21)', 'src/data/hunt-tutorial.js', 'if (OWN_GOAL.has(id) || !facts.read?.has(key)) goals.push(', 'goals.push(', 'TO-21'],
   ['the hall work leads (TO-21)', 'src/data/hunt-tutorial.js', '  const topUp = topUpLine(facts);\n', "  if (work) add('work', 'house', work);\n  const topUp = topUpLine(facts);\n", 'TO-21'],

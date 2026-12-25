@@ -2597,7 +2597,7 @@ const MUTANTS = [
   /* LV-43 (QA pass 11 B): the HUD before the first save */
   ['the hero\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null),', 'unit: int(hero.unit),', /^LV-43: the HP orb/],
   ['a mate\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;', 'unit ?? null;', /^LV-43: a mate's row/],
-  ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'liveHeroOf(cs, hero.unit)?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
+  ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'now?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
   ['a mate\'s mana waits for the save (LV-43)', 'src/shell/widgets/party-panel.js', '{ ...was, unit, ...liveHeroOf(cs, unit) };', '{ ...was, unit };', /^LV-43: (mana read|the mateMana moved)/],
   ['the prediction keeps no hero between swings (LV-43)', 'src/hunt-view/hud-ledger.js', 'heroes: heroesAt(s.world), moves', 'heroes: undefined, moves', /^LV-43/],
   ['food counts the save\'s stock, not the uses played since (LV-43)', 'src/shell/hud-predict.js', '({ ...l, qty: stockNow(l.qty, since.used, l.id) })', '({ ...l })', /^LV-43: the (food|HUD)/],
@@ -2614,7 +2614,7 @@ const MUTANTS = [
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */
-  ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', '    const live = liveHpOf(cs, hero.unit, hero.hpMax);', '    const live = null;', /^LV-15/],
+  ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', 'const live = liveHpOf(cs, hero.unit, hero.hpMax),', 'const live = null,', /^LV-15/],
   ['a new hunt reads no mana before its first settle (LV-15c, Fingerguns 10-25)', 'src/session/character-sections.js', '?? hero.mana ?? hero.manaMax, manaMax', '?? hero.mana, manaMax', /^LV-15c/],
   /* r09: the panel's own row reads heroVitalsOf; the commit's HP is the roster row's m.hp. */
   ["the party panel reads the last commit's HP (LV-15, live v0.2.22)", 'src/shell/widgets/party-panel.js', 'level: v.level, hp: v.hp, hpMax: v.hpMax', 'level: v.level, hp: m.hp, hpMax: m.hpMax', /^LV-15/],

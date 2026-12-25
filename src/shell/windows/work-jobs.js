@@ -192,7 +192,7 @@ export function pickWords(cs, r, v) {
   if (!q.ok) return shutWords(cs, r);
   if (poorOf(q, v.purse)) return feeShort(cs, startGold(q));
   /* one short phrase, never two values on a dot: "8 m for 226 gp", "8 m, free" */
-  const time = q.lenMs !== null && Number.isFinite(q.lenMs) ? keep(hoursWords(q.lenMs)) : '';
+  const time = q.lenMs !== null && Number.isFinite(q.lenMs) ? keep(leftWords(q.lenMs)) : '';
   const cost = startGold(q), fee = keep(gold(cost));
   if (!time) return cost > 0 ? fee : t('work.jobs_free');
   return cost > 0 ? t('work.pick_time_fee', { time, fee }) : t('work.pick_time_free', { time });
@@ -346,7 +346,7 @@ export function inputWords(r) {
 export function quoteLine(cs, r, v) {
   if (v.job) return null;
   const q = r.quote;
-  const hours = q && q.ok && q.lenMs !== null ? hoursWords(q.lenMs) : '';
+  const hours = q && q.ok && q.lenMs !== null ? leftWords(q.lenMs) : '';
   /* a kit's hours are its goods over what a hunted hour burns of them (hourGoodsOf), never over a try's goods */
   const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;
   return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) : quoteWords(q, hours, perHour, r.face);

@@ -52,6 +52,7 @@ const KEYLESS = Object.freeze({
   hr_friend_heroes: READ, hr_talent_builds: READ,
   hr_buyback_view: READ,   // the last hour's sales (1992-store-buyback.sql): nothing but its rate counter is written, and the purchase itself takes a key
   hr_gm_deaths: READ,
+  hr_hunt_check: READ,     // a stored check read back (2571-hunt-check-door.sql): only the look-ahead's own seeds and the rate counter are written
   hr_scroll_use: 'one scroll, once (2380-death-scrolls.sql): used again it answers the hero as it stands and gives nothing (gm-scrolls DS-USE)',
   hr_scroll_seen: 'closes the caller\'s own line about new scrolls (2380-death-scrolls.sql): the same again is the same',
   hr_return_seen: 'closes the caller\'s own line about a returned item (2073-gm-return.sql): the same again is the same',

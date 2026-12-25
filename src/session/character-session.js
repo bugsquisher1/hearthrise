@@ -53,7 +53,7 @@ import { catchUpLink, newIdem } from './catch-up.js';
 import { envelopeOf } from './time-intents.js';
 import { pageAway, backHello } from './page-away.js';
 import { heldGlance, takeGlance, whenCurrent } from './glance.js';
-import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
+import { askBody, askHunt, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js'; import { holdFinds } from './find-hold.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
@@ -104,7 +104,7 @@ export class CharacterSession {
     this._status = 'idle';
     this._listeners = new Set();
     this._leave = null; this._attempt = 0; this._retry = null; this._lost = false;
-    this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
+    this._leaveAsk = null; this._asking = null; this._confirming = false; this._checked = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); did the last answer hold a check (hunt-ask.js); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
     this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity; this._seededV = null; this._glance = null;   // the push's last whole envelope (a delta's base), the last whole-frame ask, the seeded read's version (join-read.js), the newest glance
@@ -493,7 +493,7 @@ export class CharacterSession {
   }
 
   async _helloOnce(confirm) {
-    const ans = await this._server.accrue(askBody(this.slot, this._huntOpen(), this._wholeAt, confirm));
+    const ans = await askHunt(this, confirm, () => this._server.accrue(askBody(this.slot, this._huntOpen(), this._wholeAt, confirm)));
     if (this._closed) return false;
     if (ans.status > 0 && ans.status !== 429) this._answeredAt = this._now();   // the server's word (a 429 or a lost network is not)
     /* the account's budget is spent: hold a look-ahead margin, then ONE catch-up (a hunt's own re-read retries it) */

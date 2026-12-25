@@ -12,6 +12,10 @@
 // a Level, an end, a pending leave, a rare drop or a boss killed (hunt-settle.js flushDue). Every other ask (a start point, the catch-up a
 // settle_first refusal runs, a view switch) leaves `confirm` off, so it saves now. A confirm's answer carries the SAVED
 // character (whole when its version moved, else slim): nothing of the unsaved window reaches a number on screen.
+// A CHECK THE DATABASE ALREADY HOLDS (2571-hunt-check-door.sql, 2026-12-24) is asked of the database itself: after a check, the
+// next one is mostly cut from the same stored run (hr-accrue hunt-look.js), so it needs no engine, whose every call is paid for. The answer
+// is the engine's own to the key. Anything not stored (a save due, a setting changed, another version) answers `ask: 'engine'`, and
+// the engine is asked as before. The first ask after a save goes straight to the engine: nothing is stored yet.
 // The browser never says one thing while the server says another (CLAUDE.md §6): a slim answer changes no number on
 // screen, it only confirms the record's version and restarts the look-ahead or judges the prediction.
 // ════════════════════════════════════════════════════════════════════════
@@ -21,6 +25,22 @@
 export function askBody(slot, huntOpen, wholeAt, confirm) {
   const b = huntOpen && Number.isSafeInteger(wholeAt) && wholeAt >= 0 ? { slot, have: wholeAt } : { slot };
   return huntOpen && (confirm === true || confirm === 'end') ? { ...b, confirm } : b;
+}
+
+/** One ask of a hunter's, its answer in the link's shape: the database's stored check when the last answer was a check too, else (or when it
+    has none) the engine's.
+    @param {object} cs  the CharacterSession @param {() => Promise<any>} engine  the engine's ask (the session's own, its body from askBody) */
+export async function askHunt(cs, confirm, engine) {
+  const body = askBody(cs.slot, cs._huntOpen(), cs._wholeAt, confirm), server = cs._server;
+  if (body.confirm === true && cs._checked && Number.isSafeInteger(body.have)) {
+    const ans = await server.rpc('hr_hunt_check', { p_slot: body.slot, p_have: body.have });
+    if (cs._closed || ans.closed || ans.status === 0) return ans;
+    if (ans.ok && ans.body && ans.body.error === 'rate_limited') return { ...ans, ok: false, status: 429 };   // the engine's own budget: it would refuse too
+    if (ans.ok && confirmedAnswer(ans.body, body.have)) return ans;
+  }
+  const ans = await engine();
+  cs._checked = !!(ans.ok && ans.body && ans.body.reason === 'confirmed');
+  return ans;
 }
 
 /** Is this answer the floor's, without the character, at exactly the version held whole? */

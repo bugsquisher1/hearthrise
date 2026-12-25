@@ -198,6 +198,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hunt_party_invite_player: 'invite the player a menu targets by the server account id it carries (+ slot); same checks as the named invite (party-intents.js invitePlayer)',
   /* Call out (2027-03-12-boss-call.sql): a slot, a catalogue id and the price shown; the fee, the count and the party are the server’s. */
   hr_boss_call: 'a series of called fights (the count bounded by the server, bad_fights): every seat pays the first fight, its own stamina and the server\'s fee, and enters the room, every member or none; a stale price is quote_changed (boss-intents.js callOut)',
+  hr_hunt_check: 'a hunt on screen asks for the check the database already holds of its own next moments, by slot and the version held (hunt-ask.js askHunt); it saves nothing and costs no engine call',
   hr_boss_call_view: 'the call as the server prices it (one fight\'s stamina and fee, the slider\'s top, each count\'s total), read while the ground\'s page is open (boss-quote.js readCall)',
   hr_boss_hall_enter: 'a hero alone, or a party\'s leader with every member, spends one of the hall\'s keys and enters its room; the server names the key (boss-intents.js openHall)',
   hr_hunt_party_warn: 'the leader, before Start, tells the seats under a ground, or takes it back (no ground: the pick dropped); a catalogue ground or null only, display notices, no value (party-intents.js warnPartyGround, dropPartyPick; 1115-far-pick-taken-back.sql)',

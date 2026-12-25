@@ -1850,6 +1850,13 @@ jobs:
         run: |
           node tests/engine-db-bounds.mjs
           node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
+      # tests/hunt-check-door.mjs
+      - name: Hunt check door - the check the database answers an open page is the engine's own, to the key
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hunt-check-door.mjs
+          node tools/mutant-gate.mjs node tests/hunt-check-door.mjs --mutate
       # tests/hunt-engine-fault.mjs
       - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
         if: ${{ !cancelled() }}
@@ -3430,6 +3437,13 @@ jobs:
         run: |
           node tests/strike-lays.mjs
           node tools/mutant-gate.mjs node tests/strike-lays.mjs --selftest
+      # tests/tab-left.mjs
+      - name: The window left and come back to - a glance away reads no hero again, a real absence reads each one before its card
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/tab-left.mjs
+          node tools/mutant-gate.mjs node tests/tab-left.mjs --mutate
       # tests/tally-first-task-fits.mjs
       - name: A tally task fits the kills its ground gives before it ends itself
         if: ${{ !cancelled() }}

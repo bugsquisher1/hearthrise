@@ -1240,7 +1240,7 @@ async function main() {
   if (untagged.length) { console.log('  ✗ HARNESS: no page for ' + untagged.join('; ') + ' (tag each with its WC rule, PAGES_OF)'); process.exit(2); }
   const unread = PAGES.filter((p) => !Object.values(PAGES_OF).some((ps) => ps.includes(p)));
   if (unread.length) { console.log('  ✗ HARNESS: no rule reads ' + unread.join()); process.exit(2); }
-  const clean = await cleanControl(() => checks(null));
+  const clean = await cleanControl(() => checks(null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   const counts = { caught: 0, harness: 0, escaped: 0 };

@@ -329,7 +329,7 @@ export async function mutate(g, argv = process.argv) {
   if (!mine.length) return 0;
   const judgeOf = (n) => Object.keys(g.judges).find((p) => n.startsWith(p));
   const pureOnly = mine.every(([n]) => judgeOf(n));
-  const clean = await cleanControl(() => (pureOnly ? g.pure() : g.checks(null, null)));
+  const clean = await cleanControl(() => (pureOnly ? g.pure() : g.checks(null, null)), { samePlain: !pureOnly && !!g.checks });
   console.log(clean.line);
   if (clean.code) return clean.code;
   const counts = { caught: 0, harness: 0, escaped: 0 };

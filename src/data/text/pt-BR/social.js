@@ -77,4 +77,5 @@ export const SOCIAL = {
   declining: 'Recusando…',
   invite_declined: 'Convite recusado',
   crier_again: 'De novo: {line}',
+  crier_muted: 'Pregoeiro silenciado. Reative nas Configurações.',
 };

@@ -5,13 +5,10 @@
 // A mouse over, the keyboard on or a tap on a `data-wk-item` (a job in the list, a material, the finished item, the next unlock, a Party Supplies row) or
 // a workstation's material shows the item card every window shows (../item-tip.js), read for the hero picked in the hero row. Display only.
 // ════════════════════════════════════════════════════════════════════════
-import '../../../data/text/late/details.js';
-import { t } from '../../../render/player-text.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { shopOf, skillLevelsOf, heldOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { imbueOfItem, imbueWornFrom } from '../../imbue-words.js';
 
 /* a workstation's materials are the shared table's rows (../work-bench.js goodsHtml), its gold row no item */
 const ITEM = '[data-wk-item], .wk-goods tr[data-item]:not([data-item="gold"])';
@@ -19,12 +16,11 @@ const ITEM = '[data-wk-item], .wk-goods tr[data-item]:not([data-item="gold"])';
 /** The attributes of an item that is no button of its own: the card's id, and a stop for the keyboard. */
 export const tipAttrs = (id) => ' data-wk-item="' + id + '" tabindex="0"';
 
-/** The card's facts for `id`, the server's: what the Shop pays for one held, who sells it, what it asks of this hero. An imbuement over the hero's Level
-    still says what it does (its card is read at the Level it is worn from), with that Level as its last row. */
+/** The card's facts for `id`, the server's: what the Shop pays for one held, who sells it, what it asks of this hero. */
 export function tipFacts(cs, id) {
-  const shop = shopOf(cs), lv = levelOf(cs), held = (heldOf(cs) || {})[id] || 0, imb = imbueOfItem(id), from = imb && lv ? imbueWornFrom(imb) : null, early = from !== null && lv.level < from;
+  const shop = shopOf(cs), lv = levelOf(cs), held = (heldOf(cs) || {})[id] || 0;
   return { qty: held, bid: shop && held && shop.bids.has(id) ? shop.bids.get(id) : undefined, offers: shop ? shop.offers : null, ground: heroGroundOf(cs), skills: skillLevelsOf(cs),
-    level: early ? from : lv ? lv.level : null, rows: early ? [[t('details.need_level'), String(from)]] : [] };
+    level: lv ? lv.level : null };
 }
 
 /* the hero each window shows, as its last drawing had it */

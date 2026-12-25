@@ -278,6 +278,16 @@
         "runner": "by hand: node tests/gm-notices-world.mjs --shots DIR"
       }
     },
+    "signature-upgrade-world.mjs": {
+      "reason": "A MANUAL WALK, like tests/hearth-forge-world.mjs, and its own header says so: Klappa's Klub upgraded in the Inventory with a weapon the player picks, paid once and hunted with, in the real play.html over the replayed chain. The rules are proven in CI by tests/signature-upgrade-db.mjs.",
+      "owner": "backend-architect",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/signature-upgrade-world.mjs --shots DIR"
+      }
+    },
     "hearth-forge-world.mjs": {
       "reason": "A MANUAL WALK, like tests/gm-scrolls-world.mjs: a Hearth Mold opened, filled and emptied, and two items forged at the Great Hearth, in the real play.html of both looks over the replayed chain. The rules are mutation-proven in CI by tests/hearth-molds-db.mjs and tests/hearth-forge-client.mjs.",
       "owner": "backend-architect",

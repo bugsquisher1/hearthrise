@@ -15,3 +15,7 @@
 **Wyjście z okna Przenieś Cechy.** Strzałka wstecz i zamknięcie okna zawsze prowadzą z powrotem do Ekwipunku, a przycisk mówi, kiedy brakuje złota.
 
 **Opisy przedmiotów w Pracy.** Najedź na dowolny przedmiot w oknie Praca, aby zobaczyć, co robi.
+
+**Wycisz Herolda.** Naciśnij Herold na czacie albo wyłącz go w ustawieniach czatu.
+
+**Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.

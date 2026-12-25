@@ -375,9 +375,11 @@ async function pureRules(M) {
     const taught = new M.accountCoach.AccountCoach(null, { read: ['styles', 'tamsins_rats'] });
     const ctxOf = (cs, peers) => { if (!cs.accountCoach) cs.accountCoach = taught; for (const x of peers || []) if (!x.accountCoach) x.accountCoach = taught;
       return { character: cs, account: { characters: () => peers || [cs] }, wm: { openIds: () => [], rows: () => [], isOpen: () => false }, now: () => 1000 }; };
-    /* past the first hour (src/shell/coach-rest.js firstHourOf: under the Thicket's floor a Got it quiets nothing, Tyler 2026-12-18): the
-       quiet below is the rule from there on, so the hero's Level reads as the Thicket's floor */
-    const cs = hero(M, { residue: { coach }, lv: 5 });
+    /* past the first three days (src/shell/coach-rest.js firstTownOf: under Level 25 a Got it in town quiets nothing, 2026-12-25): the quiet
+       below is the rule from there on */
+    /* (a helmet in the bag: its first card is Equip Upgrades, which a server fact finishes) */
+    const geared = (h) => { h.set('inventory', { bronze_helm: 1 }); h.set('equipment', { weapon: 'practice_sword' }); return h; };
+    const cs = geared(hero(M, { residue: { coach }, lv: 26 }));
     const card = L.heldCard(ctxOf(cs));
     if (!card || card.gotIt) { fail('TC-7 the fresh hero past the two Got it cards holds no card a server fact finishes: ' + JSON.stringify(card && card.id)); }
     else {
@@ -394,16 +396,16 @@ async function pureRules(M) {
       /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute): the card the press would
          raise waits for this visit (it is there: the same hides without the quiet mark show it), and shows on the next visit (below) */
       const c0 = cs.record.residue.coach || {};
-      const loud = hero(M, { residue: { coach: { hid: c0.hid, hidIn: c0.hidIn } }, lv: 5 });
+      const loud = geared(hero(M, { residue: { coach: { hid: c0.hid, hidIn: c0.hidIn } }, lv: 26 }));
       const raised = L.heldCard(ctxOf(loud));
       if (!raised || raised.id === card.id || c0.quiet !== raised.id) fail('TC-7 Got it kept no card quiet: ' + JSON.stringify([c0, raised && raised.id]));
       if (after) fail('TC-7 Got it raised the next tip at once: ' + JSON.stringify(after.id));
-      if (L.heldCard(ctxOf(reloaded(M, cs)))) fail('TC-7 the quiet card shows after a reload on the same visit');
-      const again = reloaded(M, cs);
+      if (L.heldCard(ctxOf(geared(reloaded(M, cs))))) fail('TC-7 the quiet card shows after a reload on the same visit');
+      const again = geared(reloaded(M, cs));
       const back = L.heldCard(ctxOf(again));
       if (back && back.id === card.id) fail('TC-7 the card came back after a reload');
       /* the server's chain moved on: the next card shows */
-      const next = reloaded(M, cs, { hunt: { session_id: 's-1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left' }, hero: {}, pose: { units: [] } } });
+      const next = reloaded(M, cs, { lv: 5, hunt: { session_id: 's-1', hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left' }, hero: {}, pose: { units: [] } } });
       const nc = L.heldCard(ctxOf(next));
       if (!nc || nc.id === card.id) fail('TC-7 after the server\'s fact the next card does not show: ' + JSON.stringify(nc && nc.id));
       /* Don't show tips: the switch off for every open hero, now and after a reload; the setting brings the card back, now and after a reload */
@@ -422,11 +424,11 @@ async function pureRules(M) {
     }
     /* NOTHING SPENT COMES UP AFTER A LESSON (played 2026-12-19: "Level up" stood at Level 4, after the Cellar's seventh lesson) */
     {
-      const run = M.tutorial.HUNT_TUTORIAL.filter((r) => r.lesson === 'cellar').map((r) => r.id), ac = new M.accountCoach.AccountCoach(null, { read: run.slice(0, -1) });
+      const run = M.tutorial.HUNT_TUTORIAL.filter((r) => /^cellar_/.test(r.id)).map((r) => r.id), ac = new M.accountCoach.AccountCoach(null, { read: run.slice(0, -1) });
       const solo = hero(M, { done: true, lv: 4, hunt: { session_id: 's-9', hunt_id: 'mill_cellar', ended: false, session: {}, hero: {}, pose: { units: [] } } });
       solo.accountCoach = ac;
       const last = L.heldCard(ctxOf(solo));
-      if (!last || last.id !== run[run.length - 1]) fail('TC-7 CONTROL: six lessons read and the card is ' + JSON.stringify(last && last.id));
+      if (!last || last.id !== run[run.length - 1]) fail('TC-7 CONTROL: every lesson but the last read and the card is ' + JSON.stringify(last && last.id));
       ac.mark('read', [run[run.length - 1]]);
       const then = L.heldCard(ctxOf(solo));
       console.log('   (after the last lesson: ' + (then && then.id) + ')');

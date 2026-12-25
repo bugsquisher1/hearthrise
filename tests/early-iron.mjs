@@ -528,6 +528,8 @@ const homeReport = (hunting, stamina) => {
   return { ...VIEW, before: iron, residue: f.residue, mutateEnv: (e) => {
     f.mutateEnv(e); delete e.recruits;
     e.level = Object.assign({}, e.level, { level: 20 });
+    /* a party that knows The Sewer: a new one's report leads home and hides these facts (iron-steps.js reportStep; tests/first-day.mjs FD-HOME) */
+    e.hunt_bests = { min_ms: 600000, grounds: { millrace_sewer: { solo: { xp_h: 1, balance_h: 1 } } } };
     e.inventory = Object.assign({}, e.inventory, { bronze_helm: 1, bronze_platelegs: 1 });
     f.residue.huntSummaries[0].at = Date.parse(e.now) - 4000;
     e.party = homeParty(hunting); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });

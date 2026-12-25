@@ -982,7 +982,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           return true;
         }
         const hero = name === 'hr_load' || name === 'hr-accrue' || name === 'hr_boot';
-        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: LEVEL_26_XP, active_kind: null, active_id: null }),
+        /* (an empty bag: its first card TEACHES, where Equip Upgrades is only hidden for the visit) */
+        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, inventory: {}, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: LEVEL_26_XP, active_kind: null, active_id: null }),
           equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } }));
         /* the start read (hr_boot, 1183-boot-one-read.sql): the same hero, in one */
         const answer = name === 'hr_boot' ? bootAnswer(body, () => heroBody()) : hero ? heroBody() : { ok: true };

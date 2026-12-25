@@ -14437,7 +14437,7 @@
    "name": "A Signature weapon's upgrade: its price",
    "sites": [
     {
-     "file": "src/data/gear-steps.js",
+     "file": "src/data/carry-ranks.js",
      "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });",
      "binding": "SIGNATURE_UPGRADE"
     }
@@ -14476,7 +14476,7 @@
    },
    "flags": [],
    "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)",
-   "authored": "bee81211d52bf8e0"
+   "authored": "1937140b3794ff15"
   },
   {
    "id": "reroll.price",
@@ -22142,7 +22142,7 @@
    ],
    "typed": 1
   },
-  "src/data/gear-steps.js#SIGNATURE_UPGRADE": {
+  "src/data/carry-ranks.js#SIGNATURE_UPGRADE": {
    "pin": "count",
    "keys": [
     "steps"

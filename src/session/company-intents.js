@@ -6,8 +6,8 @@
 // the screen changes only from that envelope.
 //   setHeroPlan(account, cs, hunt)            hr_hero_plan_set: the hero's plan ground (null clears it). The next Start sends it there; a
 //                                             hero in a party of the account's own edits the party's ground while it is in town.
-//   setGroundSetup(account, cs, hunt, preset) hr_ground_setup_set: this ground points at one of the hero's saved Setups; the next Start (and
-//                                             Enter's Go as) use it.
+//   setGroundSetup(account, cs, hunt, preset) hr_ground_setup_set: this ground points at one of the hero's saved Setups; the next Carry On
+//                                             uses it.
 //   setPartyLead(account, cs, slot)           hr_party_lead_set: pin the leader of a party of the account's own heroes (`slot`: an own hero
 //                                             in it), or null to let the front hero (ROLE_ORDER) lead again. Every own hero in the party is
 //                                             read again: the leader is every seat's news.

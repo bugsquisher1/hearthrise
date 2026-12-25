@@ -11,7 +11,6 @@
 //   patchPlan(det, ctx, o)            { hunt, pending, armed }: its words and whether it is on; `armed` its ask stands (a ground above the hero
 //                                     asks here as Enter does: go-ask.js planAskOf, QA pass 10 F3)
 //   actPlan(ctx, sc, repaint, action, el)  the page's presses (PLAN_ACTS: both lines and the Risk); true when the action was this pane's
-//   goAsOf(cs, hunt)                  the ground's own Setup (null: none), Go as's starting row
 //   THE STANCE  on a ground of the Danger scale (danger-sections.js onScale; Muster Barrows for now) the stance pick and the depth this hero
 //               last held there stand where the tier row stands elsewhere: Careful / Steady / Bold, ONE hr_hunt_risk_set each
 //               (danger-intents.js setRisk), sent before Start, marked only from the server's `danger` section. Never the raw step.
@@ -25,8 +24,8 @@ import { uiIron } from '../../render/ui-skin.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
-import { companyPlanOf, groundSetupOf } from '../../session/company-sections.js';
-import { setHeroPlan, setGroundSetup } from '../../session/company-intents.js';
+import { companyPlanOf } from '../../session/company-sections.js';
+import { setHeroPlan } from '../../session/company-intents.js';
 import { dangerOf, onScale, depthOf, depthNow, STANCE_IDS } from '../../session/danger-sections.js';
 import { setRisk, setDepthLimit } from '../../session/danger-intents.js';
 import { partyOutOf } from '../../session/party-home.js';
@@ -118,9 +117,6 @@ export function sayFoot(line, sc) {
   attr(line, 'data-of', !sc.msg ? null : sc.risked === sc.msg ? 'risk' : sc.msg === t('hunts.enter_anyway_hint') ? 'ask' : null);
 }
 
-/** The ground's own Setup for Go as (the server's pointer), or null. */
-export const goAsOf = (cs, hunt) => groundSetupOf(cs, hunt);
-
 /** The press (built once). */
 export function planHtml() {
   return '<button type="button" class="hh-tool hw-plan-here" data-hs-act="plan-here" aria-pressed="false"><span></span><small></small></button>';
@@ -205,14 +201,11 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
     return true;
   }
   if (action === 'go-as') {
-    const preset = Number(el.getAttribute('data-preset')), hunt = sc.pick;
+    const preset = Number(el.getAttribute('data-preset'));
     if (sc.pending || !Number.isInteger(preset)) return true;
-    sc.goAs = preset;
-    /* the ground remembers it: ONE intent, the row off until the server answers */
-    if (hunt && goAsOf(cs, hunt) !== preset) {
-      runIntent(sc, repaint, () => setGroundSetup(ctx.account, cs, hunt, preset), t('heroes.sending'),
-        () => t('hunts.setup_saved', { ground: huntName(hunt) }), cs);
-    } else { sc.msg = ''; repaint(); }
+    sc.goAs = preset;   // for this Enter alone: the hunt after it goes as the hero stands then
+    sc.msg = '';
+    repaint();
     return true;
   }
   return false;

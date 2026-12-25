@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // tests/signature-upgrade-db.mjs — A SIGNATURE WEAPON TAKES A BETTER WEAPON'S LEVEL AND STATS, FOR THAT WEAPON AND THE GOLD, ONCE
-// (2833-signature-upgrade.sql, src/core/signature-upgrade.js; Tyler, 2026-12-24; docs/design/redesign/13-security-list.md S-374).
+// (2833-signature-upgrade.sql, src/core/signature-upgrade.js; Tyler, 2026-12-24; docs/design/redesign/13-security-list.md S-375).
 //
 //   node tests/signature-upgrade-db.mjs            the guard
 //   node tests/signature-upgrade-db.mjs --mutate   the proof: each planted defect turns its case red

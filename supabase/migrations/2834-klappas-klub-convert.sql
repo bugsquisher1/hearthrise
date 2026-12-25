@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- supabase/migrations/2834-klappas-klub-convert.sql — EVERY PLAIN KLAPPA'S KLUB BECOMES THE SIGNATURE (claude/project-thread-j8kh6k, 2026-12-24;
---   Tyler the same day; 13-security-list.md S-374).
+--   Tyler the same day; 13-security-list.md S-375).
 --
 -- STATUS: supabase/migration-notes/2834-klappas-klub-convert.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 2832 and after the hr-accrue deploy that stops dropping the plain one, so none is left behind. Applied as ONE transaction by the

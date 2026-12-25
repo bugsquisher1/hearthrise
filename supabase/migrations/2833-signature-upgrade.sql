@@ -1,6 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════════
 -- supabase/migrations/2833-signature-upgrade.sql — A SIGNATURE WEAPON TAKES A BETTER WEAPON'S LEVEL AND STATS (claude/project-thread-j8kh6k,
---   2026-12-24; Tyler the same day: yes to upgrading every Signature weapon for gold; 13-security-list.md S-374; the rule is
+--   2026-12-24; Tyler the same day: yes to upgrading every Signature weapon for gold; 13-security-list.md S-375; the rule is
 --   src/core/signature-upgrade.js).
 --
 -- STATUS: supabase/migration-notes/2833-signature-upgrade.sql.json (STAGED until the Coordinator applies it).
@@ -42,7 +42,7 @@
 --   and Storage (auth.uid()). The fee sent is compared and never used. Every upgrade raises the item Level, so a piece takes a bounded number of
 --   them. It RAISES A TRADEABLE PIECE'S VALUE: the Store's bid reads item Level, and every rise of that bid is under the gold burned alone
 --   (§4 b, and tests/signature-upgrade-db.mjs over every pair). A worn, stored or listed piece never changes, so no Market listing changes under
---   its buyer. ON THE PRE-EA SECURITY LIST (S-374).
+--   its buyer. ON THE PRE-EA SECURITY LIST (S-375).
 -- COST: off the settle path. A press is one hero lock, one Storage key, one piece row and one hr_apply.
 -- EDGE: none: the engine already plays a piece on the stats of its `base`. REVERSIBLE: flip `signature_upgrade` false; an upgraded piece stays.
 -- ════════════════════════════════════════════════════════════════════════

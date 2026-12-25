@@ -5,5 +5,165 @@
   "words": "A stocky green goblin with long ears and an angry scowl, brown trousers and blue wading boots, holding a big round wooden sieve full of gravel in front of him with both hands.",
   "seed": 309,
   "usage": 1
+ },
+ "idle north-west": {
+  "job": "92f8f2ef-f31c-4c61-a6d4-c5aca867c2cb",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "37c8f790-d84f-426f-93eb-e8a4b6e0f0da",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "412f2928-d6bd-4ebd-984a-b71d50c0d3f3",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "21396744-bdd7-44cd-bcb4-d8923958b6e1",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "a52e5f87-c59d-40e6-b342-9c53eb9fbf59",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "cdae0d73-719f-4a40-b337-8959faef2c67",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "e6ec1cd5-f76e-425c-a71f-a414ac5ce9ef",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "c48d8ee7-0777-4332-88bf-237f6171abc4",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "f6d1f905-cd8b-45e0-966d-b7cb8ce139aa",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "4773be42-81b3-4843-af1f-748340ed29b0",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "27b87990-75bc-48d1-b20c-bfa46f972873",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "a91a60ef-7b31-4790-ac36-fca7ee4df7a7",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "4fbc40e3-bd23-464d-b6ac-acaeaeb21042",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "ec23aa66-9ddf-47b0-9139-f04aaade316f",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "a94496b6-628e-460a-a1c1-b60cdc957c8a",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "74636711-2902-431d-8e27-1c4a8a9ed3b6",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "fd8fd709-65a1-4eac-8a47-3ed8e7e60972",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "6d6fe66b-2510-4d65-9331-d21f23dbf1cc",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "3b1e1ef1-17af-4da4-bc57-a4048d005131",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "da384a97-f9ca-4664-aeac-cbc9faade9b5",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "9cb8a196-f1ca-4767-8b42-2130abf3dacf",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "738b73db-cdc5-446d-b358-00235e34363c",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "8fb7c25d-f802-4de9-b8d4-d7a8fcf2ae8f",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "6965df25-82a5-4701-bc08-438418e6d4cd",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "abcb6d30-9a21-45bf-bcd4-7559cd3765ad",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "5eeee204-8e58-40c6-8f49-99751da95bd3",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "f62c1935-ef08-47d2-bbc2-36736d39c1f3",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "35649bfb-b4c6-4c5a-953b-0a0fa5b1ead2",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "6959d94b-0450-4cfd-802f-564d0930966f",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "042e47a3-4d9b-4703-8d6f-56d5bf84fa39",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "6ff4bf38-a147-4845-bbbf-d7edb1abc046",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "df0c9860-1ddd-40cd-b405-1256179e22c4",
+  "usage": 1
+ },
+ "death south": {
+  "job": "ba235730-d3e7-49bf-a3c4-26ae0018a54f",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "34c3a3bc-2450-445d-87b8-a88948673ee5",
+  "usage": 1
+ },
+ "death east": {
+  "job": "62c5f7f5-7b0c-486e-a48e-118b914e0d81",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "a50dbb0b-5a84-47af-a93e-b4f54d48cdce",
+  "usage": 1
+ },
+ "death north": {
+  "job": "172039a4-bea5-4a25-a728-0fdffd592e64",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "52edf209-ed11-43f3-abd1-47978d82797e",
+  "usage": 1
+ },
+ "death west": {
+  "job": "3f593740-2b84-4db9-913f-371d3625e5a5",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "613198a3-abdf-43f5-bf83-1a617658805a",
+  "usage": 1
  }
 }

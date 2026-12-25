@@ -261,5 +261,17 @@
  "stagger south-west": {
   "job": "19cfcbae-8b51-4c8e-9bf4-09725688e178",
   "usage": 2
+ },
+ "windup.2 south": {
+  "job": "857ca5d8-2631-41d1-9afd-f6850ef51828",
+  "usage": 2
+ },
+ "stagger.2 south": {
+  "job": "aedf9295-fcef-46db-8d7b-26f773791d33",
+  "usage": 2
+ },
+ "lunge.2 south": {
+  "job": "22232f16-daa3-4c20-9ae8-6a6797bb9362",
+  "usage": 2
  }
 }

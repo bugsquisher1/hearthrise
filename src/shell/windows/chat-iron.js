@@ -12,14 +12,14 @@
 //
 // Trade is the server's room (hr_chat_recent `trade`): no tab before it says so. Fetched by ../widgets/iron-door.js with the rest of the new HUD.
 // ════════════════════════════════════════════════════════════════════════
-import { CHAT_TABS } from '../../data/chat-channels.js';
+import { CHAT_TABS, CRIER } from '../../data/chat-channels.js';
 import { CHAT_ALPHA, CHAT_TIMES } from '../../data/panel-alpha.js';
 import { ALL_TAB } from '../../social/chat-store.js';
 import { findsOnce } from '../../social/chat-lines.js';
 import { isWhisperTab } from '../../social/whispers.js';
 import { HIDDEN_TAB, roomLines, shownTab, talksOf } from '../private-chat.js';
 import { streamerOn } from '../../render/streamer.js';
-import { CHAT_FILTER, CHAT_SIZE } from '../../data/play-switches.js';
+import { CHAT_FILTER, CHAT_SIZE, CRIER_SHOWN } from '../../data/play-switches.js';
 import { cleaned } from '../../render/clean-words.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord } from '../../session/player-switch.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
@@ -27,6 +27,7 @@ import { peersOf } from '../settings-model.js';
 import { sizeStore, placeStore } from '../window-sizes.js';
 import { hudSheet } from '../widgets/iron-hud-sheet.js';
 import { text, cls, attr, prop, element } from '../../render/paint.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/chatbox.js';
 
@@ -59,7 +60,8 @@ export function ironChatHtml(combat, crier, bar) {
     + '<p class="hc-msg" role="status" aria-live="polite"></p>'
     + '<div class="hk-set" role="group" aria-label="' + t('chatbox.settings') + '" hidden><p class="hk-set-h">' + t('chatbox.settings') + '</p>'
     + '<label><span>' + t('chatbox.opacity') + '</span><b class="hk-alpha"></b><input type="range" data-hs-act="chat-alpha" min="' + CHAT_ALPHA.min + '" max="' + CHAT_ALPHA.max + '" step="' + CHAT_ALPHA.step + '"></label>'
-    + '<button type="button" class="hk-times" role="switch" data-hs-act="chat-times"><span>' + t('chatbox.times') + '</span><i></i></button></div>'
+    + '<button type="button" class="hk-times" role="switch" data-hs-act="chat-times"><span>' + t('chatbox.times') + '</span><i></i></button>'
+    + '<button type="button" class="hk-times" role="switch" data-hs-act="chat-crier"><span>' + esc(CRIER.label) + '</span><i></i></button></div>'
     + EDGES.map((e) => '<i class="hk-edge is-' + e + '" data-hs-grip="chat" data-edge="' + e + '" aria-hidden="true"></i>').join('') + '</div>';
 }
 
@@ -156,7 +158,8 @@ export function patchIronChat(body, ctx, social, st) {
   if (st.set) {
     text(set.querySelector('.hk-alpha'), alpha + '%');
     prop(set.querySelector('input'), 'value', String(alpha));
-    attr(set.querySelector('.hk-times'), 'aria-checked', String(times));
+    attr(set.querySelector('[data-hs-act="chat-times"]'), 'aria-checked', String(times));
+    attr(set.querySelector('[data-hs-act="chat-crier"]'), 'aria-checked', String(switchOn(heroes, CRIER_SHOWN)));
   }
   /* on All a private line said now is on screen too, so it is read; one that waited since before the sign-in stands days up the log, and keeps its mark until its tab is opened */
   if (st.tab === ALL_TAB && !streamerOn()) for (const c of social.whispers.conversations()) if (c.unread && !c.waited) social.whispers.read(c.tab);
@@ -198,6 +201,7 @@ export function actIronChat(ctx, body, action, ev, el, st, repaint) {
   if (ev.type !== 'click' || !social) return false;
   if (action === 'chat-set') openSet(ctx, body, st, repaint);
   else if (action === 'chat-times') { setSwitch(peersOf(ctx), CHAT_TIMES, !switchOn(peersOf(ctx), CHAT_TIMES), now); repaint(); }
+  else if (action === 'chat-crier') { setSwitch(peersOf(ctx), CRIER_SHOWN, !switchOn(peersOf(ctx), CRIER_SHOWN), now); repaint(); }
   else if (action === 'chat-room') {
     const open = SAYS.filter((id) => social.chat.shows(id));
     st.say = open[(open.indexOf(st.say) + 1) % open.length];

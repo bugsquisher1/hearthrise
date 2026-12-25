@@ -38,6 +38,9 @@ jobs:
       BASE: ${{ inputs.base }}
     steps:
       - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -98,6 +101,9 @@ jobs:
       BASE: ${{ inputs.base }}
     steps:
       - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
         with:
           persist-credentials: false
           fetch-depth: 0

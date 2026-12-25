@@ -2628,7 +2628,7 @@ const PURE_MUTANTS = [
   ['a line takes no key (CL-2)', 'src/social/chat-store.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
   ['a whisper takes no key (WH-1)', 'src/social/whispers.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
   ['a line shows before the server answers', 'src/social/chat-store.js', "    const ans = await askVia(this._account, 'chat_send',", "    this._push(tab, Object.assign({}, this.lines(tab)[0], { id: 'optimistic' }), false);\n    const ans = await askVia(this._account, 'chat_send',"],
-  ['an off-screen line never counts unread', 'src/social/chat-store.js', "    if (live && !this._onScreen(tab)) this._unread.set(tab, this.unread(tab) + 1);", ''],
+  ['an off-screen line never counts unread', 'src/social/chat-store.js', "    if (live && !this._onScreen(tab) && !this._muted(l)) this._unread.set(tab, this.unread(tab) + 1);", ''],
   ['a closed window still counts as on screen', 'src/social/chat-store.js', " && this._now() - s.at < 1000; }", "; }"],
   ['the party channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.clan]"],
   ['the clan channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.party]"],
@@ -2727,7 +2727,7 @@ const PURE_MUTANTS = [
   ['a friend\'s other hero is not named (FR-1)', 'src/shell/windows/friends.js', "at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at", 'at'],
   ['a person drops its slot (FR-1)', 'src/social/friends.js', 'slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };', 'slot: null };'],
   ['a held whisper keeps its old name (WH-2)', 'src/social/whispers.js', 'if (this._ids.has(l.id)) return this._rename(l) || joined;', 'if (this._ids.has(l.id)) return false;'],
-  ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
+  ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this._held(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
   ['[WH-7] All on screen reads what waited for days', 'src/shell/windows/chat-iron.js', 'if (c.unread && !c.waited)', 'if (c.unread)'],

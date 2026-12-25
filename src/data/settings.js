@@ -121,7 +121,7 @@ const LOOK_ROWS = [row({
   id: 'ui.tips',
   category: 'interface',
   label: TIPS.label,
-  help: 'Shows coach cards under the icons and the criers\' calls in Local chat.',
+  help: 'Shows guide cards under the menu icons, and tips from townsfolk in Global chat.',
   type: 'toggle',
   default: TIPS.defaultOn,
   bind: Object.freeze({ store: 'switch', field: TIPS.field, sw: TIPS }),

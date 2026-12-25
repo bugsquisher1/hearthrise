@@ -29,7 +29,7 @@ const LIVE = new Map(SETTINGS.map((r) => [r.id, r]));
 const WORDS = Object.freeze({
   'ui.language': 'lang', 'ui.style': 'style', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
   'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'sound.ambient': 'amb', 'sound.music': 'vmus', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
-  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
+  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'chat.crier': 'crier', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
   'panel.alerts': 'hud_alerts', 'panel.online': 'hud_online', 'panel.chat-peek': 'hud_chat', 'panel.events': 'hud_events', 'panel.hunt-topbar': 'hud_bar',
   'panel.party': 'hud_party', 'panel.analyzer': 'hud_an', 'panel.tally': 'hud_tally', 'panel.boss-bar': 'hud_boss', 'panel.action-bar': 'hud_act',
   'ui.hudWindow': 'hud_open', 'help.report': 'report', 'help.wiki': 'book', 'help.credits': 'credits',
@@ -114,7 +114,7 @@ export const PAGES = Object.freeze([
   page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.ambient', 'sound.place', 'sound.music', 'sound.back'])),
   page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
   page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
-  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy'),
+  page('social', sec('chat', 'all', ['chat.times', 'chat.size', 'chat.filter', 'chat.crier']), sec('privacy', 'account', ['social.online', 'social.whispers', 'social.invites', 'social.blocked'], 'privacy'),
     sec('discord', 'account', ['social.discord', 'social.link'], 'discord')),
   page('controls', sec('keys', 'all', [], 'keys')),
   page('account',

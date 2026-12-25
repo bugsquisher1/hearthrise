@@ -14,6 +14,7 @@
 --       outage that delayed every job does not file them all.
 --   It clears, and says so, at the next success. A job with no run in the history (pg_cron's is pruned after 3 days) is left as it was: a new job
 --   is not late, and a stopped one does not clear because its last run was pruned. A job unscheduled or switched off clears.
+--   SILENT FOR: a job stuck "running" with no finished run in the history. Only failed and succeeded runs are read, so it reads as a new one.
 -- hr_ops.cron_every(schedule): how often a schedule runs, from its text. One it cannot read counts as daily.
 -- hr_ops.alert_run (the minute job) RESTATED: one step more, at minute 52 of the hour, in its own handler like the two it had, so a broken step
 --   is told and holds the dead-man's ping.
@@ -96,8 +97,6 @@ declare v_ok boolean := true; v_state text;
 begin
   begin
     perform hr_ops.alert_watch();
-    -- SLOW JOBS (2841-slow-job-alarm.sql): once an hour, before the relay below tells what it filed.
-    if extract(minute from now())::int = 52 then perform hr_ops.alert_jobs(); end if;
   exception when others then
     v_ok := false;
     get stacked diagnostics v_state = returned_sqlstate;
@@ -107,6 +106,20 @@ begin
               jsonb_build_object('sqlstate', v_state))
       on conflict (ref) do nothing;
   end;
+  -- SLOW JOBS (2841-slow-job-alarm.sql): once an hour, before the relay below tells what it filed. Its own handler: a fault here undoes nothing above.
+  if extract(minute from now())::int = 52 then
+    begin
+      perform hr_ops.alert_jobs();
+    exception when others then
+      v_ok := false;
+      get stacked diagnostics v_state = returned_sqlstate;
+      insert into public.maintenance_alerts (source, ref, severity, message, detail)
+        values ('watch', 'watch-jobs-broken:' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24'), 'critical',
+                'The slow-job watch failed (sqlstate ' || v_state || '): hourly and daily jobs are not being read.',
+                jsonb_build_object('sqlstate', v_state))
+        on conflict (ref) do nothing;
+    end;
+  end if;
   begin
     perform hr_ops.alert_relay(false);
   exception when others then

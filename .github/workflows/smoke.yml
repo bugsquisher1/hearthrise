@@ -3044,6 +3044,13 @@ jobs:
         run: |
           node tests/hearth-forge-client.mjs
           node tools/mutant-gate.mjs node tests/hearth-forge-client.mjs --mutate
+      # tests/hit-numbers.mjs
+      - name: The Damage tab's least and most hits are what a real fight lands
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hit-numbers.mjs
+          node tools/mutant-gate.mjs node tests/hit-numbers.mjs --mutate
       # tests/home-tiers.mjs
       - name: Home tiers - each property rung its own bigger home
         if: ${{ !cancelled() }}

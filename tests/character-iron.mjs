@@ -26,12 +26,14 @@
 //   CI-9  WHERE A NUMBER COMES FROM (a player, 2026-12-24: "base + items"): on the engine's own sheet (hr-accrue characterSheetOf) the parts add up to
 //         the server's total for every way to fight; the rows and cards name them and the next unlock, read off the skill's own level; a total the
 //         parts do not add up to stands alone
+//   CI-10 THE DAMAGE TAB (owner 2026-12-25: "min/max hits"): the basic attack reads the server's Damage at Balanced and 10% more, with its row, on
+//         Offensive; every line is least to most; more of the skill never hits for less; the bar's ability cards name health in town too
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-72 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/shell/skill-worth.js src/shell/stat-parts.js src/styles/iron-character.css
+// mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-hits.js src/shell/hit-numbers.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/shell/skill-worth.js src/shell/stat-parts.js src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
 import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
 import { MONSTERS } from '../src/data/monsters.js';
@@ -128,7 +130,7 @@ const STALLS = (w) => {
   return { says: box.innerText.replace(/\s+/g, ' ').trim(), on: [...box.querySelectorAll('.ic-stall.is-sel')].map((b) => b.dataset.mount).join(),
     cards: [...box.querySelectorAll('.ic-stall')].map((b) => { const c = b.querySelector('canvas'); return b.dataset.mount + (c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) ? '' : ' blank'); }).join() };
 };
-const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
+const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, hits: /Fighting Style|Critical Damage/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
 const LONG_TITLE = 'the Resurrection Woman Slayer';   // the longest there is (src/data/slayer-titles.js)
 const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]].filter(([n]) => !process.env.CI_ONE || n === process.env.CI_ONE);
 
@@ -368,7 +370,7 @@ async function checks(overrides, shots, opts) {
       else {
         const r = await page.evaluate((w) => ({ faces: document.querySelectorAll(w + '.ic-face').length, tabs: [...document.querySelectorAll(w + '.ik-tab')].filter((b) => b.getClientRects().length).map((b) => b.dataset.tab).join() }), W);
         await shot(page, 'character-iron-new-hero');
-        if (r.faces || r.tabs !== 'sheet,stats,outfit,titles,deaths') fails.push('CI-6 a new hero alone shows ' + JSON.stringify(r));
+        if (r.faces || r.tabs !== 'sheet,stats,hits,outfit,titles,deaths') fails.push('CI-6 a new hero alone shows ' + JSON.stringify(r));
         for (const id of ['stats', 'outfit', 'titles', 'deaths', 'sheet']) {
           await tab(page, id);
           const l = await page.evaluate(LOOK, W);
@@ -378,6 +380,39 @@ async function checks(overrides, shots, opts) {
         }
       }
       if (errors.length) fails.push('CI-6 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('CI-10')) for (const [style, pm] of [['balanced', 1000], ['offensive', 1100]]) {
+      const [worn, levels] = FIGHTERS.tank;
+      let sheet = null;
+      const { ctx, page, errors, up } = await start({ viewport: { width: 1920, height: 1080 }, shippedFonts: true,
+        mutateEnv: (e) => { priced(worn, levels)(e); sheet = e.character_sheet.combat.damage; e.hunt_settings = Object.assign({}, e.hunt_settings, { stance: style, discipline: 'shield', role: 'tank', slots: ['power_strike', 'iron_wall'].map((id, i) => ({ slot: i, empty: false, action: { type: 'ability', id }, conditions: [], join: 'and', enabled: true })) }); } });
+      if (!up || !(await opened(page))) { fails.push('CI-10 CONTROL: the window did not open'); await ctx.close(); continue; }
+      await tab(page, 'hits');
+      await shot(page, 'character-iron-damage-' + style);
+      const r = await page.evaluate((w) => ({ lines: [...document.querySelectorAll(w + '.ic-hit-table > b')].filter((b) => b.textContent.includes('–')).map((b) => [b.previousElementSibling.textContent, b.textContent]),
+        more: [...document.querySelectorAll(w + '.ic-hits .ic-b .ik-row')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()) }), W);
+      const span = (x) => (x.match(/[\d,]+/g) || []).slice(0, 2).map((n) => Number(n.replace(/,/g, '')));
+      const near = (a, b) => Math.abs(a - b) <= Math.max(1, b * 0.01), [lo, hi] = span((r.lines[0] || ['', ''])[1]);
+      if (!r.lines.length || r.lines[0][0] !== 'Basic Attack' || !near(lo, sheet.min * pm / 1000) || !near(hi, sheet.max * pm / 1000)) fails.push('CI-10 the basic attack on ' + style + ' reads ' + JSON.stringify(r.lines[0]) + ' against ' + JSON.stringify(sheet));
+      if (r.lines.length < 4 || r.lines.some(([, x]) => { const [a, b] = span(x); return !(a > 0 && b >= a); })) fails.push('CI-10 a line is not least to most: ' + JSON.stringify(r.lines));
+      if (r.more.some((x) => x.startsWith('Fighting Style')) !== (pm !== 1000)) fails.push('CI-10 the Fighting Style row on ' + style + ': ' + JSON.stringify(r.more));
+      const steps = r.more.filter((x) => /^\+\d+ Melee/.test(x)).map((x) => parseFloat(x.split('Melee ')[1].replace('+', '')));
+      if (steps.length < 2 || steps.some((n, i) => !(n >= (i ? steps[i - 1] : 0)))) fails.push('CI-10 more Melee reads ' + JSON.stringify(r.more));
+      await page.keyboard.press('Escape');
+      const cards = [];
+      for (const el of await page.$$('.hb-slot')) {
+        if (!(await el.isVisible())) continue;
+        await el.hover({ timeout: 2000 }).catch(() => {});
+        await page.waitForTimeout(250);
+        const says = await page.evaluate(() => [...document.querySelectorAll('.hb-tip, .hi-tip')].filter((x) => x.getClientRects().length).map((x) => x.innerText.replace(/\s+/g, ' ')).join(' '));
+        if (process.env.CI_SAY) console.log('card', says);
+        if (/ (Damage|Healing|Shield) [\d%]/.test(says)) cards.push(says);
+        if (says.startsWith('Power Strike')) await shot(page, 'character-iron-hover-' + style);
+      }
+      if (process.env.CI_SAY) console.log(JSON.stringify({ ...r, cards }, null, 1));
+      if (!cards.some((x) => /Damage [\d,]+–[\d,]+/.test(x))) fails.push('CI-10 no ability card on the bar names its hit in town: ' + JSON.stringify(cards));
+      if (errors.length) fails.push('CI-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     /* CI-1 a Level 200 hero: XP has eight digits a side, and its label is cut at 1366 unless the numbers take a line of their own (GitHub 51186251943 read "XP" cut at Level 64 already) */
@@ -503,6 +538,9 @@ const MUTANTS = [
   ['CI-9 worn +skill counts toward an unlock', DIR + 'iron-facts.js', 'nextSkillUnlock(id, s.level, equipment)', 'nextSkillUnlock(id, s.level + 5, equipment)'],
   ['CI-9 parts are shown that the server does not back', 'src/shell/stat-parts.js', 'maxHpFor(hero.level, weights.heavy) === sheet.hpMax', 'true'],
   ['CI-9 the skill row leaves the items out', DIR + 'iron-overview.js', "(n ? added(whole(n)) : '')", "''"],
+  ['CI-10 the Fighting Style moves nothing', 'src/shell/hit-numbers.js', 'mult: (pm * style) / 1000', 'mult: pm'],
+  ['CI-10 the ability cards say a share in town', 'src/shell/hit-numbers.js', 'if (!hero || !base ||', 'if (true || !base ||'],
+  ['CI-10 more of the skill hits for less', DIR + 'iron-hits.js', 'hero.levels[u.skill] + n, hero)', 'hero.levels[u.skill] - n, hero)'],
   ['CI-3 the Damage card leaves the halls out', DIR + 'iron-overview.js', "[[t('character.damage_halls'), dealt(c.damageHalls)]]", '[]'],
   ['CI-3 the cards never open', DIR + 'iron.js', "if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }", "if (POINTS.includes(ev.type)) return false;"],
   ['CI-3 the keyboard opens no card', DIR + 'iron.js', "['mouseover', 'mouseout', 'focusin', 'focusout']", "['mouseover', 'mouseout']"],

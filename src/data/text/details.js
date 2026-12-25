@@ -56,6 +56,9 @@ export const DETAILS_TEXT = Object.freeze({
   /* what it gives, and what it is read against */
   attributes: 'Attributes',
   effect: 'Effect',
+  hits_basic: 'Basic Attack',
+  hits_abilities: 'Ability Damage',
+  hits_heals: 'Healing and Shields',
   versus: 'Compared to {item}',
   versus_empty: 'Compared to Empty Slot',
   worn_by: 'Equipped on {hero}',

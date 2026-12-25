@@ -36,6 +36,8 @@
 //   IL-22 an item given to another hero shuts the window: the next item's Equip never stands where Give was (new-player review 2026-12-23)
 //   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list, its press free to use and naming no price (0 since 2026-12-23); with none held there is no Imbue.
 //         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
+//   IL-23 a helm for an empty head says the basic attack it comes to, least to most with its change, under Attributes, and Compare All Stats says it for
+//         every hero (owner 2026-12-25: "min/max hits")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
@@ -65,14 +67,16 @@ const CARD = () => { const c = document.querySelector('.hw-tip.is-on'); return c
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
-      if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5')) break;
+      if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5', 'IL-23')) break;
       const at = ' at ' + viewport.width + 'x' + viewport.height, tag = 'item-' + viewport.width + '-';
       const { ctx, page, errors, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: town });
       if (!up || !(await openBag(page))) { fails.push('IL-1 CONTROL: the Inventory did not open' + at); await ctx.close(); continue; }
       await page.waitForTimeout(700);
-      if (runs('IL-1', 'IL-2')) for (const id of ['iron_helm', 'apprentice_staff']) {
+      if (runs('IL-1', 'IL-2', 'IL-23')) for (const id of ['iron_helm', 'apprentice_staff']) {
         await go(page, B + '.hw-pocket[data-item="' + id + '"]');
         await shot(page, tag + id);
+        const basic = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-facts .ik-row')].map((x) => x.textContent).filter((x) => x.startsWith('Basic Attack')), B);
+        if (basic.length !== 1 || !/^Basic Attack\d+–\d+ \([+−][\d.]+%\)$/.test(basic[0])) fails.push('IL-23 ' + id + ' says of the basic attack ' + JSON.stringify(basic) + at);
         await go(page, B + '[data-hs-act="it-wide"]');
         const t = await page.evaluate((b) => {
           const trs = [...document.querySelectorAll(b + '.it-table tr')], bad = [];
@@ -82,6 +86,8 @@ async function checks(overrides, shots, opts) {
         await shot(page, tag + id + '-all');
         if (t.cols !== 4) fails.push('IL-1 CONTROL: the comparison has ' + t.cols + ' heroes, not four' + at);
         if (t.bad.length) fails.push('IL-1 words run out of their column' + at + ': ' + t.bad.slice(0, 4).join(', '));
+        const hits = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-table tr')].filter((x) => x.firstElementChild.textContent === 'Basic Attack').flatMap((x) => [...x.children].slice(1).map((c) => c.innerText.trim().replace(/\s+/g, ' '))), B);
+        if (hits.length !== 4 || hits.some((x) => !/^\d+–\d+ \([+−][\d.]+%\)$/.test(x))) fails.push('IL-23 Compare All Stats says of the basic attack ' + JSON.stringify(hits) + at);
         const wide = await page.evaluate(SEAT, B);
         await go(page, B + '[data-hs-act="it-wide"]');
         const back = await page.evaluate(SEAT, B);
@@ -530,6 +536,8 @@ async function checks(overrides, shots, opts) {
 
 const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
+  ['IL-23 the change in hits is left out', 'src/shell/windows/inventory/iron-item.js', "else if (hits && (hits.basicPm || hits.hitPm))", 'else if (false)'],
+  ['IL-23 the comparison leaves the hits out', 'src/shell/windows/inventory/iron-item.js', "(moved('basicPm') ?", '(false ?'],
   ['IL-22 Give picks the next item', INV + 'item-acts.js', "action === 'm-give' ? HANDED : null", 'null'],
   ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
   ['IL-21 Imbue shows with none held', INV + 'item-presses.js', '  return !!sec && (held.some((x) => imbueSlotOf(', '  return !!sec && (true || held.some((x) => imbueSlotOf('],

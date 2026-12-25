@@ -246,6 +246,96 @@
      "from": "windup"
     }
    }
+  },
+  "gnawler_c": {
+   "still": "bosses/gnawler-31.png",
+   "dir": "south",
+   "seed": 131,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown bristling fur with a thin streak of grey fur along its spine, a few bald pink scars on its shoulders, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_d": {
+   "still": "bosses/gnawler-34.png",
+   "dir": "south",
+   "seed": 134,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown bristling fur with a thin streak of grey fur along its spine, a few bald pink scars on its shoulders, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "gnawler_e": {
+   "still": "bosses/gnawler-32.png",
+   "dir": "south",
+   "seed": 232,
+   "canvas": 128,
+   "words": "A monstrous old cellar rat the size of a cart, low and very wide on all four legs, dark brown bristling fur with a thin streak of grey fur along its spine, a few bald pink scars on its shoulders, a grey scarred face, one torn ear, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
   }
  }
 }

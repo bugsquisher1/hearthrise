@@ -5,6 +5,31 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.50 — 2026-12-26 (Sound and Ready Marks)
+
+**New sound, off until you want it.** Hits, coins and menus use real recordings, every place has its own background sound, and a calm song plays now and then. Press the speaker button at the top of the screen to turn it on. If you had set a volume before, your sound stays on.
+
+**A ! marks what is ready.** Ripe crops, Hearth Chest keys, boss rewards, outfit pieces, free titles, offers and friend requests show a ! until you take care of them. The Tasks list starts with Ready Now.
+
+**See how hard a hero hits.** Character has a new Damage tab with the lowest and highest hit of every attack and heal. Item Details shows how a piece of gear changes them.
+
+**Status Effects are on for everyone.** A hero's effects show beside the action bar. If you turned them off yourself, they stay off.
+
+**Buy bag space anywhere.** Upgrade Bag is always on the Inventory window, during a hunt too.
+
+**Crafted runes show their worth.** Configure Action says how much more damage a crafted rune does than the Shop's rune, and Party Supplies lists runes first.
+
+**The Chain Scythe pulls smoothly.** Pulled monsters slide in without jumping.
+
+**Smaller fixes.**
+- Sell Spare Gear also sells extra copies of a piece that is better than the one worn, and keeps the ones a hero can use.
+- Hunt Preparation counts every upgrade the heroes will equip, and says whose bag it comes from.
+- The Hunt Report leads to the next hunting ground when every hero is above this one's Levels.
+- The Hunt Analyzer shows the party's XP per hour.
+- Inventory fits the screen when the browser is zoomed out.
+- Chat says when its connection is lost.
+- Sliders and number boxes look right in Firefox and Safari.
+
 ## v0.3.49 — 2026-12-26 (Hobb's Fell)
 
 **Hobb's Fell is open.** A new hunting ground for Levels 62 to 69, between the Muster Barrows and the Pyre Field, with its own monsters, goods and cache.

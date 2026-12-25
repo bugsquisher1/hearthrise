@@ -1,12 +1,19 @@
 // node moves.mjs <who> <rot|clips> [clip,clip] : the moves of one creature from moves.json. rot turns its picked standing picture to eight facings; clips draws one
 // short clip a facing from those stills. A job already paid for is fetched again, never posted twice (moves/<who>/jobs.json). Reads the balance before every post.
-import { call, poll, get, balance, bytes, palette, save, b64png } from './plx.mjs';
+import { call, poll, get, balance, bytes, palette, save, b64png, decodePNG, encodePNG, createImage } from './plx.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const [who, step, only] = process.argv.slice(2), M = JSON.parse(readFileSync('moves.json', 'utf8')), W = M.who[who], pal = palette();
 const FACE = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'], D = `moves/${who}`, NOTE = `${D}/jobs.json`;
 mkdirSync(D, { recursive: true });
 const note = existsSync(NOTE) ? JSON.parse(readFileSync(NOTE, 'utf8')) : {}, keep = () => writeFileSync(NOTE, JSON.stringify(note, null, 1) + '\n');
 const img = (file) => ({ type: 'base64', base64: b64png(file), format: 'png' });
+/** A still on a bigger canvas (`canvas` in moves.json), so a raised weapon, a rear-up or a fall is never cut at the picture's edge: a quarter of the added rows under the feet. */
+const roomy = (file) => {
+  if (!W.canvas) return img(file);
+  const a = decodePNG(readFileSync(file)), out = createImage(W.canvas, W.canvas), dx = (W.canvas - a.width) >> 1, dy = Math.round((W.canvas - a.height) * 0.75);
+  for (let y = 0; y < a.height; y++) out.data.set(a.data.subarray(y * a.width * 4, (y + 1) * a.width * 4), ((y + dy) * W.canvas + dx) * 4);
+  return { type: 'base64', base64: encodePNG(out).toString('base64'), format: 'png' };
+};
 const over = (j) => /completed|failed|error/i.test(j.status);
 const before = await balance();
 if (step === 'rot') {
@@ -27,7 +34,7 @@ if (step === 'rot') {
     try {
       if (!note[key]) {
         const turn = /north/.test(f) ? ' Seen from behind the whole time, its face never shows.' : f === 'east' || f === 'west' ? ' Side-on in profile the whole time.' : '';
-        const r = await call('/animate-with-text-v3', { first_frame: img(`${D}/rot/${f}.png`), action: (W.act?.[clip] || c.action) + turn + ' ' + M.keep, frame_count: c.n, no_background: true, seed: W.seed }, 6);
+        const r = await call('/animate-with-text-v3', { first_frame: roomy(`${D}/rot/${f}.png`), action: (W.act?.[clip] || c.action) + turn + ' ' + M.keep, frame_count: c.n, no_background: true, seed: W.seed }, 12);
         if (!r.ok) throw new Error(r.status + ' ' + r.error);
         note[key] = { job: r.res.background_job_id }; keep();
       }

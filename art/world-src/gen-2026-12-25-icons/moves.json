@@ -9,7 +9,7 @@
  },
  "who": {
   "rat_king_clan": {
-   "still": "bosses/rat_king_clan-13.png", "seed": 13,
+   "still": "bosses/rat_king_clan-13.png", "seed": 13, "canvas": 128,
    "words": "A giant monstrous Rat King boss: a hulking grey rat with a scarred snout, red eyes and long fangs, a tall crown of rusted iron drain grates, a torn dark red cloak hung with bones, a heavy iron sewer grate held as a shield in one claw and a long bone mace in the other, a thick knot of tangled rat tails behind him.",
    "act": {
     "idle": "breathes heavily in place, broad shoulders rising and sinking, the knot of tails behind him swaying a little, feet planted.",

@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-vfx.png",
 "size":[1024,500],
-"pixels":"0d98c8f6a4ccbcb559431084c108eda43a2726b30d6162f6ccb5b2f2b4169cd9",
+"pixels":"2517b61aed723608803f7286423fe136c258ac2ef070583fd5d39728216fa112",
 "sprites":{
 "fx_arcane_barrier":{"class":"vfx","layer":"fx","frame":[47,18],"anchor":[23,9],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":12,"contact":[0,46],"shadow":null,"anims":{"play":{"fps":8,"loop":true,"dirs":{"s":[[203,431,2,48],[395,431,8,48],[299,431,2,48]]}}}},
 "fx_arrow_bronze":{"class":"vfx","layer":"fx","frame":[22,8],"anchor":[11,4],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":8,"contact":[0,21],"shadow":null,"anims":{"play":{"fps":12,"loop":true,"dirs":{"s":[[254,488]]}}}},
@@ -19,7 +19,7 @@
 "fx_blood_ledger":{"class":"vfx","layer":"fx","frame":[28,34],"anchor":[14,33],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":19,"contact":[8,18],"shadow":null,"anims":{"play":{"fps":12,"loop":false,"dirs":{"s":[[374,219,8,29]]}}}},
 "fx_bone_dart":{"class":"vfx","layer":"fx","frame":[26,27],"anchor":[13,13],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":27,"contact":[16,18],"shadow":null,"anims":{"play":{"fps":12,"loop":true,"dirs":{"s":[[145,354]]}}}},
 "fx_bone_spear":{"class":"vfx","layer":"fx","frame":[30,30],"anchor":[15,15],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":29,"contact":[16,23],"shadow":null,"anims":{"play":{"fps":12,"loop":true,"dirs":{"s":[[0,323]]}}}},
-"fx_boss_impact":{"class":"vfx","layer":"fx","frame":[55,57],"anchor":[27,28],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":50,"contact":[0,3],"shadow":null,"anims":{"play":{"fps":14,"loop":false,"dirs":{"s":[[318,66,7,56]]}}}},
+"fx_boss_impact":{"class":"vfx","layer":"fx","frame":[55,57],"anchor":[27,28],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":50,"contact":[0,38],"shadow":null,"anims":{"play":{"fps":14,"loop":false,"dirs":{"s":[[318,66,7,56]]}}}},
 "fx_cast_druid_motes":{"class":"vfx","layer":"fx","frame":[19,33],"anchor":[9,32],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":24,"contact":[3,8],"shadow":null,"anims":{"play":{"fps":10,"loop":false,"dirs":{"s":[[93,256,7,20]]}}}},
 "fx_cast_knight_shield_bash":{"class":"vfx","layer":"fx","frame":[14,19],"anchor":[7,9],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":14,"contact":[0,13],"shadow":null,"anims":{"play":{"fps":16,"loop":false,"dirs":{"s":[[113,431,6,15]]}}}},
 "fx_cast_ranger_aim_glint":{"class":"vfx","layer":"fx","frame":[12,10],"anchor":[5,7],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":4,"contact":[2,7],"shadow":null,"blend":"add","anims":{"play":{"fps":9,"loop":false,"dirs":{"s":[[63,488,6,13]]}}}},

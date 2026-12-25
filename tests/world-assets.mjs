@@ -866,7 +866,7 @@ function selftest(atlases) {
   };
   const dropClip = (clip) => (sp) => ({ anims: Object.fromEntries(Object.entries(sp.anims).filter(([n]) => n !== clip)) });
   liveCase('a Mill Cellar rat with no corpse', 'rat (', monsters, without('giant_rat', dropClip('corpse')));
-  liveCase('a Sewer bat with no death clip', 'culvert_bat (', monsters, without('culvert_bat', dropClip('death')));
+  liveCase('a Sewer bat with no death clip', 'culvert_bat (', monsters, without('sewer_bat', dropClip('death')));
   liveCase('a Warrens goblin with no attack', 'goblin_digger (', monsters, without('goblin_digger', dropClip('attack')));
   liveCase('a slime with no swing north or one step round it', 'slime (mill_cellar) has no attack facing n or within', monsters,
     without('slime', (sp) => ({ anims: { ...sp.anims, attack: { ...sp.anims.attack, dirs: Object.fromEntries(Object.entries(sp.anims.attack.dirs).filter(([d]) => d !== 'ne' && d !== 'nw' && d !== 'n')) } } })));
@@ -884,7 +884,7 @@ function selftest(atlases) {
   /* an alias is no way round the rules: an alias to a sprite no set carries is the stub, a second wearer of a drawing is a twin */
   { const probe = new Map([['alias_probe', new Set(['mill_cellar'])]]);
     const stub = liveFindings(probe, sprites, atlasOf, wornBy({ alias_probe: 'no_such_sprite' })).some((f) => f.includes('"no_such_sprite"') && f.includes('brown stub'));
-    const twin = twinFindings(new Map([...monsters, ...probe]), sprites, atlasOf, wornBy({ alias_probe: 'giant_rat' })).some((f) => f.includes('alias_probe'));
+    const twin = twinFindings(new Map([...monsters, ...probe]), sprites, atlasOf, wornBy({ ...HUNT_ART_ALIAS, alias_probe: 'giant_rat' })).some((f) => f.includes('alias_probe'));
     const clean = !liveFindings(probe, sprites, atlasOf, wornBy({ alias_probe: 'giant_rat' })).length;
     if (stub) console.log('  ✓ a body whose alias names a sprite no set carries: caught by [live]'); else { escaped++; console.log('  ✗ a body whose alias names a sprite no set carries: NOT caught by [live]'); }
     if (twin && clean) console.log('  ✓ a second body aliased onto the Giant Rat: caught by [twin] (and clean under [live], it wears real art)');

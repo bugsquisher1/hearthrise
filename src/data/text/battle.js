@@ -22,6 +22,7 @@ export const BATTLE_TEXT = Object.freeze({
   dies: '{b} dies.',
   defeats: '{a} defeats {b}.',
   boss_falls: '{name} defeated.',
+  interrupted: 'Interrupted',
   countered: 'Countered',
   no_effect: 'No Effect',
   dropped: '{b} dropped {x}.',

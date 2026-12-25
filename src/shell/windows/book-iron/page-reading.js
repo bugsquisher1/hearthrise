@@ -45,7 +45,7 @@ export function storyPage(k, L, R, o) {
 /* ── SKILLS ── */
 /* the arms a skill's plate shows: one of each kind it uses */
 const ARMS = Object.freeze({ melee: ['bronze_sword', 'iron_hatchets', 'stone_maul'], ranged: ['shortbow'], magic: ['apprentice_staff', 'apprentice_primer'], defense: ['bronze_rimmed_shield'] });
-const LADDER = Object.freeze(['slime', 'gray_wolf', 'chief_coppercap']);
+const LADDER = Object.freeze(['rat', 'gray_wolf', 'chief_coppercap']);
 export const armsOf = (id) => (ARMS[id] || []).filter((x) => ITEMS[x]);
 export const ladderOf = (id) => (id === 'level' ? LADDER : []);
 export const skillWord = (id) => (id === 'level' ? t('book.level') : skillName(id));

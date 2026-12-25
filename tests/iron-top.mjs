@@ -169,7 +169,8 @@ async function townRule({ fails, open, shot, runs }) {
   await o.ctx.close();
 }
 
-const FOUR = (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
+const FOUR = (e) => { e.tally = TALLY; e.hunt.hunt_id = 'millrace_sewer';   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
+  const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
 async function huntRule({ fails, open, shot, runs }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: FOUR });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
@@ -1438,7 +1439,7 @@ const MUTANTS = [
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],
-  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer'],
+  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer'],
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],

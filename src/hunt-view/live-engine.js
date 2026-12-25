@@ -49,6 +49,7 @@ import { engaged } from '../core/hunt/targeting.js';
 import { testSlot, aimsAtMonsters, ignores } from '../core/hunt/conditions.js';
 import { aloneIn } from '../core/hunt/abilities.js';
 import { xpMultFor, partyDmgFor } from '../core/live-events.js';
+import { lessonDoor } from '../core/hunt/pull-cycle.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
@@ -148,7 +149,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
 }
 
 /** THE ENGINE AS ITS LINK DRIVES IT: this engine and the link's stand-in before it loads (live-link.js IDLE) share it. The rest
- * (heroUnits, tower, spellWait, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
+ * (heroUnits, tower, spellWait, lessonDoor, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
  * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null), end: () => ({ at: number, shown: number } | null), bossFell: () => (number | null),
  *   seededUntil: () => (number | null), seed: (live: any) => boolean, stop: () => void, catchingUp: () => boolean,
  *   behindMs: (serverNowMs: number) => number, openCasts: () => object[], sameSetup: (live: any) => boolean, peersStale: (hc: any) => boolean,
@@ -438,6 +439,8 @@ export function createLiveEngine(o) {
       if (!u || !u.spellCds) return null;
       return { leftMs: Math.max(0, Number(u.spellCds[spell]) || 0), casting: u.cast && u.cast.s === spell ? Math.max(0, u.cast.left) : null, atMs: st.next };
     },
+    /** The lesson this prediction's heroes wait at a door for (pull-cycle.js lessonDoor), or null. Display only. */
+    lessonDoor: () => (st && st.world && !st.ended ? lessonDoor(st.where.ground, st.world) : null),
     /**
      * Run every swing whose boundary the server clock has reached; each one's playback batch goes to
      * `feed` (timeline.ingest's shape). Answers how many swings ran.

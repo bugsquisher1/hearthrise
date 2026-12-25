@@ -244,7 +244,7 @@ async function selftest() {
   plant('a price past a safe integer at the last step', ({ terms }) => { terms.salted_shark.terms.coef = 1e9; });
   plant('a store row that is no id', ({ rows }) => { rows[0].id = 'Salted Shrimp'; });
   const sql = buildSql(rowsOf(base));
-  if (!/g\.hunt_id <> all \(array\['mill_pond'\]/.test(sql)) bites.push('an event room is asked for a wage step');
+  if (!/g\.hunt_id <> all \(array\[[^\]]*'mill_pond'/.test(sql)) bites.push('an event room is asked for a wage step');
   if (!/VERIFY\(d\)/.test(sql) || !/hr_store_price/.test(sql) || !/VERIFY\(b\)/.test(sql)) bites.push('the twin or the grounds are not checked');
   if (bites.length) { console.error('gen-store-prices --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-store-prices --selftest: 11 refusals bite, the twin and the grounds are checked');

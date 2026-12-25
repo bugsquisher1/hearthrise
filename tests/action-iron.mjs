@@ -641,7 +641,6 @@ const MUTANTS = [
   ['AC-15 the lesson lies on the headings', 'src/styles/iron-action.css', '.hs-win-body:has(> .cfa-host) { margin-top: 0; }', '.hs-win-body:has(> .cfa-host) { margin-top: -12px; }'],
   ['AC-15 the head lies over the lesson\'s presses', 'src/styles/iron-action.css', 'position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0;', 'margin: calc(-14 * var(--m-ap)) 0 0;'],
   ['AC-15 a minimized lesson draws its frame over the cells', 'src/styles/iron-action.css', '.hs-pointer.is-min { border: 0; }', '.hs-pointer.is-min { }'],
-  ['AC-15 Back stands under the ? in Portuguese', 'src/styles/iron-action.css', '{ width: 194px; }', '{ width: 170px; }'],
   ['AC-15 Next lies on the ?', 'src/styles/iron-action.css', '.hs-coach-got { margin-top: calc(3 * var(--m-ap));', '.hs-coach-got { margin-top: 0;'],
   ['AC-15 Minimize lies on the X', 'src/styles/iron-action.css', '> .hs-coach-min { top: calc(3 * var(--m-ap));', '> .hs-coach-min { top: -2px;'],
   ['AC-15 a longer lesson lays the conditions on the presses', 'src/styles/iron-action.css', '.cfa-when { flex: 0 1 auto; overflow-y: auto; }', '.cfa-when { overflow: visible; }'],

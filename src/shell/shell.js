@@ -45,6 +45,7 @@ import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, tabShown, pressDetails, createPressHold, createQuickPress } from './top-press.js';
 import { pathKeys } from './key-locked.js';
+import { inCellar } from '../session/hunt-sections.js';
 import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
@@ -53,8 +54,7 @@ import { createHudRoom, dockBars, feedFloor, homeKeep, sheetKeep, createPlateTal
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
-import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
-import { coachWindow } from '../data/hunt-tutorial.js';
+import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
 import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
@@ -76,6 +76,7 @@ import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
 import { startShut, createHomeAside, shutAsk } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
+import { placeInWindows, ringAndStand } from './coach-ring.js';
 import { settledObserver } from './settled-observer.js';
 
 /* The display clock: session timers, the timeline (SH-05, 4 Hz). TR-9: countdowns read its tick's instant (ctx.passNow), one second for all; past 8 ticks (hidden), the clock. */
@@ -219,6 +220,7 @@ export function mountShell(root, o) {
   function paintWidgets() {
     /* The window opacity follows the character's residue on every repaint (a Settings drag included). */
     applyPlayPrefs(ctx);
+    doc.documentElement.toggleAttribute('data-first-fight', inCellar(ctx.character));   // the Mill Cellar shows the fight and the bar (iron-hud.css)
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       let el = box.querySelector('[data-hs-widget="' + row.id + '"]');
@@ -435,23 +437,20 @@ export function mountShell(root, o) {
     for (const id of wm.openIds()) if (wm.wantsTab(id) || wm.wantsFind(id) || wm.wantsCaret(id)) refresh(id);   // ...and Enter on an open Chat takes the caret now, not a tick later
     paintWidgets(); coach(); focus.took();
   }
-  /* The coach (launcher-coach.js heldCard) inside the window it points into, and its gold ring (launcher-coach.js ringCoach), after every
+  /* The coach (launcher-coach.js heldCard) inside the window it points into, and its gold ring (coach-ring.js), after every
      paint and on the display tick; a card that gives way on the tick (a held card read) redraws the icon row too. */
-  let coachShown = null;
+  let coachShown = null, doorRing = null;
   function coach(tick) {
     const cs = ctx.character;
     const card = cs ? heldCard(ctx) : null;
-    const win = coachWindow(card);
-    for (const slot of layer.querySelectorAll('[data-hs-win] > .hs-win-coach')) {
-      placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');
-      fitCoachLine(slot);
-    }
+    placeInWindows(ctx, card, layer);
     const id = card ? card.id : null;
-    if (tick && id !== coachShown) paintWidgets();
-    coachShown = id;
-    ringCoach(ctx, card, ringRoots);
+    if (tick && id !== coachShown) paintWidgets(); coachShown = id;
+    const ring = ringAndStand(ctx, card, ringRoots, layer, !!card && card.near === true && uiIron(doc) && !phoneMq.matches);
+    if (card && ring !== doorRing) placeWidgets();   // the card stands beside its ring (hud-room.js tipBeside)
+    doorRing = ring;
     /* a card the player only has to read is marked read once it has been on screen, open or folded, its reading time */
-    if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card) && !(card.lesson && layer.querySelector('.hs-win-coach > .hs-pointer')));   // a lesson read inside its window is off the clock: the player is at work there
+    if (tick) noteCoachSight(ctx, card, coachOnScreen([shell, screen], card));
   }
   /* The ring's boxes: the World shell, the screen layer, then the whole screen around them (the character strip's
      Characters button and hero tabs, src/app/character-strip.js). */
@@ -483,7 +482,7 @@ export function mountShell(root, o) {
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
     /* EVERY open character's job, watched or not: past its end it is read again, before it its finished tries land; a server day that ended; then the party's away seat (town-poll.js). */
-    for (const p of ctx.peers()) { settleDoneJob(p); settleNewDay(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }
+    for (const p of ctx.peers()) { settleDoneJob(p, ctx.account); settleNewDay(p); landDoneTries(ctx.account, p); if (p === ctx.character || ironNow) settleAwaySeat(p, p !== ctx.character); }
     if (ctx.character && (uiIron(doc) || !ironSeen(doc))) (uiIron(doc) ? chooseByHand : openWaiting)(ctx.account, ctx.character);   // Rares open by hand where a seal is drawn (1510)
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];

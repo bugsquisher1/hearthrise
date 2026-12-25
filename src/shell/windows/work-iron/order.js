@@ -50,7 +50,7 @@ import { TRAINING_RULES, TRAINING_SKILLS } from '../../../data/training.js';
 import { skillWord, trainingRefusal } from '../../training-words.js';
 import { showHtml, hideTip } from '../item-tip.js';
 
-const PRESETS = Object.freeze([100, 500, 1000]);
+const PRESETS = Object.freeze([20, 100, 500]);
 const TYPING_MS = 400;
 const art = (file) => new URL('../../../../assets/ui/iron/work/' + file + '.png', import.meta.url).href;
 const GATHER = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming']);

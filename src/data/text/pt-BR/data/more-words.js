@@ -405,7 +405,7 @@ export const MORE_WORDS = {
   'The green crust that dries on a Goblin Sluicer\'s pan where the copper water runs off': 'A crosta verde que seca na bateia de um Goblin da Comporta onde a água de cobre escorre',
   'A pouch of glowing moss Rook wears round his neck against the spring water\'s green sickness': 'Um saquinho de musgo brilhante que o Rook usa no pescoço contra o mal verde da água da nascente',
   'A scrap of tough hide off a Giant Rat from under the mill': 'Um pedaço de couro duro de um Rato Gigante de debaixo do moinho',
-  'The barbed stinger of a Hive Wasp from the mill cellar, still sharp enough to draw blood': 'O ferrão farpado de uma Vespa da Colmeia do porão do moinho, ainda afiado o bastante para tirar sangue',
+  'The barbed stinger of a Hive Wasp, still sharp enough to draw blood': 'O ferrão farpado de uma Vespa da Colmeia, ainda afiado o bastante para tirar sangue',
   'A fleck of copper from the Warrens that still glows from the spring water, picked out by a scavenger': 'Uma lasca de cobre das Tocas que ainda brilha por causa da água da nascente, catada por um goblin',
   'The thin blade a Goblin Skulker carries for the back of a party, sharpened on the gallery walls': 'A lâmina fina que um Goblin Espreitador guarda para quem fica atrás do grupo, afiada nas paredes das galerias',
   'A stiff whisker off a Granary Rat. They got fat on the grain Wickstead left behind': 'Um bigode duro de um Rato do Celeiro. Eles engordaram com os grãos que Wickstead deixou para trás',
@@ -1089,4 +1089,5 @@ export const MORE_WORDS = {
   'Pulls monsters in and cuts them down up close': 'Puxa os monstros e os corta de perto',
   'Damage with swords, hatchets, hammers, clubs and scythes': 'Dano com espadas, machadinhas, martelos, clavas e foices',
   'the Keen-Eyed': 'Olhos de Águia',
+  'Gnawing Lunge': 'Bote Roedor',
 };

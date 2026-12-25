@@ -507,6 +507,11 @@ async function jobWordRules(base) {
   await step(1000); await step(1500); await step(5000); await step(16000); await step(16000); await step(20000);
   ended.sections.trade_jobs = { trades: {}, job: null }; await step(90000);
   if (asked.join() !== 'false,true,false,true,false,true,false' || loads !== 3) fails.push('AW-J2 a job past its end was read ' + loads + ' times: ' + asked.join());
+  /* ...and with the account the first ask collects it, once; what follows only reads */
+  let reads = 0; const collects = [], over = hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 4 * 3600000 + 5000); over.status = 'live'; over.slot = 1; over.load = async () => { reads++; return true; };
+  const till = { server: { rpc: async (n, a) => { collects.push(n + ':' + a.p_early); return { ok: false, body: { ok: false, error: 'offline' } }; } } };
+  for (const ms of [0, 16000, 32000]) { over.clock += ms; TP.settleDoneJob(over, till); for (let k = 0; k < 8; k++) await new Promise((r) => setTimeout(r, 0)); }
+  if (collects.join() !== 'hr_trade_job_end:false' || reads !== 2) fails.push('AW-J2 a finished job on an open page asked ' + collects.join() + ' and read ' + reads + ' times');
   /* A RUNNING JOB'S FINISHED TRIES LAND (1365-job-landing.sql): one ask a try done past what the section says landed, none between tries, none
      past the end, none on a server that sends no `landed`; an ask that brought nothing waits; the line says what is in Storage */
   const lj = (o) => job({ attempt_ms: 240000, count: 60, ends_at: new Date(t0 + 4 * 3600000).toISOString(), started_at: new Date(t0).toISOString(), ...o });
@@ -688,7 +693,7 @@ async function checks(overrides, shots, opts) {
         const tj = s.env.trade_jobs;
         if (name === 'hr_trade_job_start') tj.job = { id: '11111111-1111-4111-8111-111111111111', recipe: b.p_recipe, name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0,
           count: b.p_count, fee: b.p_fee, started_at: s.env.now, ends_at: new Date(Date.parse(s.env.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
-        if (name === 'hr_trade_job_end') { tj.last = { id: tj.job.id, recipe: tj.job.recipe, name: tj.job.name, face: tj.job.face, settled_at: s.env.now, result: { end: 'early', attempts: 2, plain: 2, fine: 0, master: 0, xp: 1440 } }; tj.job = null; }
+        if (name === 'hr_trade_job_end' && tj.job) { tj.last = { id: tj.job.id, recipe: tj.job.recipe, name: tj.job.name, face: tj.job.face, settled_at: s.env.now, result: { end: 'early', attempts: 2, plain: 2, fine: 0, master: 0, xp: 1440 } }; tj.job = null; }
         if (name === 'hr-accrue' && b.verb === 'set_activity' && b.activity && b.activity.kind === 'idle') Object.assign(s.env.state, { active_kind: 'idle', active_id: null });
       };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
@@ -896,14 +901,17 @@ async function checks(overrides, shots, opts) {
           const working = await jobLine();
           if (!working || !working.on || !working.collect || working.stop) fails.push('AW-22 before its end the job reads ' + JSON.stringify(working));
           /* ...Collect waits for the SERVER's done (audit 2026-12-07): the page's own re-read past the end brings `due` */
+          /* the page's own collect is refused here, so the player's press is still owed */
+          const takes = s.onCall; s.onCall = () => {}; s.answer = Object.assign({}, s.answer, { hr_trade_job_end: () => ({ ok: false, error: 'busy' }) });
           s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { due: true });
           const ended = await wait(page, (w) => !document.querySelector(w + ' [data-hs-act="tjob-collect"]').disabled, W, 9000);
           const doneLine = await jobLine();
           if (!ended || !doneLine || doneLine.text !== 'Cook Shrimp: done' || !doneLine.stop) fails.push('AW-22 past its end the job reads ' + JSON.stringify(doneLine));
-          else await page.click(W + ' [data-hs-act="tjob-collect"]');
+          s.onCall = takes; delete s.answer.hr_trade_job_end;
+          if (ended) await page.click(W + ' [data-hs-act="tjob-collect"]');
           await page.waitForTimeout(900);
           const coll = sent(s, 'hr_trade_job_end');
-          if (coll.length !== 2 || coll[1].body.p_early !== false) fails.push('AW-22 Collect sent ' + JSON.stringify(coll.slice(1).map((c) => c.body)));
+          if (coll.length !== 3 || coll[1].body.p_early !== false || coll[2].body.p_early !== false) fails.push('AW-22 Collect sent ' + JSON.stringify(coll.slice(1).map((c) => c.body)));
           s.env.trade_jobs.job = { id: '66666666-6666-4666-8666-666666666666', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0, started_at: s.clock(-60000), ends_at: s.clock(1500), attempt_ms: 1000, due: false };
           await pushEnvelope(page, s);
           s.env.trade_jobs.job = null;   // the sweep: no frame tells the page
@@ -1310,13 +1318,13 @@ const MUTANTS = [
   ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) : ', ' : '],
   ['jobs: a job names a hero out hunting (AW-J2c)', 'src/shell/job-words.js', 'o !== cs && !outHunting(o)', 'o !== cs'],
   ['jobs: a job names the first holder, not the fullest (AW-J2c)', 'src/shell/job-words.js', 'b.qty - a.qty || a.slot - b.slot', 'a.slot - b.slot'],
-  ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
+  ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job || (q && q.part) ? null : shortOf(r, v.held);', '  const short = null;'],
   ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'purse, job, off: list.off, why: startJobBlock(cs),', "purse, job, off: list.off, why: '',"],
   ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "list.off && !list.loading ? offWords(list.why) : ''", "''"],
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
   ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
-  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleDoneJob(p); ', ''],
+  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleDoneJob(p, ctx.account); ', ''],
   ['AW-22 a running job\'s tries never land', 'src/shell/shell.js', ' landDoneTries(ctx.account, p);', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],

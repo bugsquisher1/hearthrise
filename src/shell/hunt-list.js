@@ -63,6 +63,12 @@ export function shownBand(huntId) {
   return g && Number.isInteger(g.endsAtLevel) ? [h.band[0], Math.min(h.band[1], g.endsAtLevel - 1)] : h.band.slice();
 }
 
+/** The Level a ground shuts its door at for a hero alone, or with a party of two or more (hunt-grounds.js partyEndsAtLevel), or null for none. */
+export function exitLevel(ground, party) {
+  if (!ground || !Number.isInteger(ground.endsAtLevel)) return null;
+  return party && Number.isInteger(ground.partyEndsAtLevel) ? ground.partyEndsAtLevel : ground.endsAtLevel;
+}
+
 /** WHAT A GROUND PAYS MORE OF: { words, tip } on one that leans (src/data/ground-rates.js xpPm: more Level XP and less gold, or the reverse), or
     null on an even one. Read off the row the engine pays by, never typed. */
 export function leanOf(huntId) {
@@ -90,7 +96,7 @@ export function huntRows() {
          exit, so the list, the advice and the summary's next ground never hold a Level the server would refuse it at. */
       hunt: g.hunt, name: h.name, theme: h.theme || '',
       band: shownBand(g.hunt),
-      endsAt: Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null,
+      endsAt: exitLevel(g, false), partyEndsAt: exitLevel(g, true),
       /* WHO MAY COME is the server's party size on every ground, never the ground's start tiles: two tiles read "up to 1 more"
          on the Thicket while the server walked in four (panel 2026-11-01; heroes past the tiles stand beside them). */
       heroes: PARTY.maxSize,
@@ -229,14 +235,15 @@ export function seatsOutgrown(r, party, level) {
   if (!r || !Number.isInteger(r.endsAt)) return [];
   const seats = party ? party.seats.map((s) => ({ name: s.name, level: s.seat === party.me ? level : s.level, me: s.seat === party.me }))
     : [{ name: '', level, me: true }];
-  return seats.filter((s) => Number.isInteger(s.level) && s.level >= r.endsAt);
+  const at = seats.length > 1 ? r.partyEndsAt : r.endsAt;
+  return seats.filter((s) => Number.isInteger(s.level) && s.level >= at);
 }
 
 /** Enter's off line for seatsOutgrown's heroes: "Ground outgrown at Level 5: Wren, Level 5", alone "Ground outgrown at Level 5, pick a harder one"; '' for nobody. Pure. */
 export function outgrownWords(r, seats, party) {
   if (!seats.length) return '';
   if (!party) return t('hunts.off_outgrown', { level: r.endsAt });
-  return t('hunts.off_outgrown_party', { level: r.endsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
+  return t('hunts.off_outgrown_party', { level: r.partyEndsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
 }
 
 /** "Under Level 16 (death risk): Sorrel (9), Oren (12)" or '' for nobody; on Careful and Steady, which fall back before a death, no death is
@@ -388,15 +395,18 @@ export function nextGroundFrom(hunt, advice, rows = huntRows()) {
  * then Enter" over the Thicket, picked for a Level 4 hero minutes from Level 5). `level`: the hero's own Level, the server's: the advice counts a Level
  * minutes away as reached (adviceLevel), and the Cellar is open until it IS reached. After a death the window opens on the recommendation itself.
  * A ground never hunted (`rec.fresh`) goes before both: the window opens on it until the hero has hunted there once, but never over a hunt still open.
+ * `tasked`: a ground with an unfinished held task the hero's Level fits, or null: before the advice, which sent newcomers past the task they had just taken (2026-12-25).
  * `last`: { huntId, endReason } of the hero's latest hunt, or null. Null when there is no row at all.
  */
-export function openingPick(rec, list, last, coach = null, level = null) {
+export function openingPick(rec, list, last, coach = null, level = null, tasked = null) {
   const advised = rec && rec.row ? rec.row : list[0] || null;
   /* ...and only one the company can still enter (QA pass 15: Hunts opened on the outgrown Mill Cellar, its Enter off) */
   const top = rec && Array.isArray(rec.levels) && rec.levels.length ? Math.max(...rec.levels) : null;
   const open = (hunt, at = top) => list.find((r) => r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt));
   const named = coach ? open(coach, level) : null;
   if (named) return named;
+  const paid = tasked && !(last && last.endReason === 'died') ? open(tasked) : null;
+  if (paid) return paid;
   if (rec && rec.fresh && !(last && (last.endReason === null || last.endReason === 'died'))) return rec.fresh;
   const was = last && last.endReason !== 'died' ? open(last.huntId) : null;
   return was && advised && was.band[0] > advised.band[0] ? was : advised;

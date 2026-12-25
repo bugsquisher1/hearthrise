@@ -10,8 +10,9 @@ const word = (field, values, initial = values[0]) => Object.freeze({ field, valu
 
 /** Whose combat text shows: every hero in the party's, or the viewed hero's alone. ONE HERO'S OWN, beside its `combatText` rows. */
 export const TEXT_FROM = word('textFrom', ['all', 'me']);
-/** The effects on the viewed hero, beside the action bar's Level (src/shell/widgets/iron-effects.js). ONE HERO'S OWN, as the HUD's panels are. */
-export const STATUS_FX = Object.freeze({ field: 'statusFx', defaultOn: false });
+/** The effects on the viewed hero, beside the action bar's Level (src/shell/widgets/iron-effects.js). ONE HERO'S OWN, as the HUD's panels are;
+    on until that hero's player turns it off (owner 2026-12-25: "default turn it on for everyone moving forward"). */
+export const STATUS_FX = Object.freeze({ field: 'statusFx', defaultOn: true });
 /** The size of combat text. */
 export const TEXT_SIZE = word('textSize', ['normal', 'large']);
 /** The danger marks' colors (src/styles/tokens.css, [data-marks]). */

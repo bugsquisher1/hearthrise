@@ -8,6 +8,7 @@ export const READY = {
   upgrades_title: 'Dostępne ulepszenia',
   at_start: 'Zakładane na starcie',
   replaces: 'Zastępuje: {item}',
+  from: 'Od: {name}',
   better: 'Lepsze',
   better_ammo: 'Dostępna lepsza amunicja',
   add: 'Dodaj',

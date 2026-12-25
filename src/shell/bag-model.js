@@ -309,7 +309,7 @@ export const storeSpent = (shop, id) => !!(shop && shop.store && shop.store.good
 /** The lines one sale may carry (edge-intents.js EDGE_LIMITS.sellLines, the engine's MAX_SELL_LINES); the summary's Sell step takes one sale's worth. */
 export const SELL_LINES_MAX = 64;
 /* Worth keeping against what is worn: an empty slot it could fill, or a higher tier than the piece there (an item with no tier: the safe side). */
-function aboveWorn(id, worn) {
+export function aboveWorn(id, worn) {
   const it = ITEMS[id];
   if (!Number.isInteger(it.tier)) return true;
   return expandItemSlot(it.slot).some((s) => { const w = worn && worn[s] ? ITEMS[worn[s]] : null; return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });
@@ -323,13 +323,14 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter
  * piece, a higher tier than the piece worn in that slot, the start kit, a chest's find (soldByHand), or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
- * bag (the server's inventory). `o.kit`: the start kit's gear goes too (Sell spare gear, from KIT_SPARE_LEVEL on). `worn`: equipmentOf. Ids, in the bag's order. Pure.
+ * bag (the server's inventory). `o.kit`: the start kit's gear goes too (Sell spare gear, from KIT_SPARE_LEVEL on). `o.over`: `items` are the copies over what is kept
+ * (loot-for.js spareOf), so an upgrade's or a higher tier's extra copies go. `worn`: equipmentOf. Ids, in the bag's order. Pure.
  */
 export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !rare(r.id) && ((!!o && !!o.over) || (!wanted.has(r.id) && !aboveWorn(r.id, worn)))
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 

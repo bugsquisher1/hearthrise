@@ -932,6 +932,11 @@ async function oneBarRule({ fails, open, shot }) {
           const over = body.scrollHeight - body.clientHeight;
           if (over > 1) out.push(more + ' px: ' + over + ' in ' + box.offsetHeight);
         }
+        /* a piece whose columns stand 30 px past the room: the report takes that room and scrolls the 30, it never cuts the whole row of columns off (played 2026-12-25) */
+        const facts = box.querySelector('.rr-facts'), most = px('--hs-most');
+        row.remove(); facts.style.minHeight = facts.offsetHeight + most - box.offsetHeight + (body.scrollHeight - body.clientHeight) + 30 + 'px';
+        for (let i = 0; i < 3; i++) { window.dispatchEvent(new Event('resize')); await new Promise((k) => setTimeout(k, 420)); }
+        if (box.offsetHeight < most - 4) out.push('columns 30 px too tall: ' + box.offsetHeight + ' px of the ' + most + ' it may take');
         return { lines: Math.round(name.offsetHeight / parseFloat(getComputedStyle(name).lineHeight)), above: px('--hs-above'), out };
       }, [HS, rare ? 1 : 5]);
       if (seen.lines !== 2 || !(seen.above > 300)) fails.push('EI-17 CONTROL: the name stands on ' + seen.lines + ' lines, ' + seen.above + ' px above the action bar' + at);
@@ -1167,6 +1172,7 @@ const MUTANTS = [
   ['EI-21 Select Ammo only shows the hero', 'src/shell/widgets/alerts.js', "if (a.action === 'ammo') {", 'if (false) {'],
   ['EI-21 Select Ammo opens another tab', 'src/shell/widgets/action-bar.js', "if (i !== null) readySlot(cs, i, 'ammo');", 'if (i !== null) readySlot(cs, i);'],
   ['EI-17 the report asks for room past the action bar it is held above (H146)', 'src/shell/windows/hunt-summary-iron.js', "roomFor(rest + rows, px('--hs-above') || whole, whole, least)", 'whole'],
+  ['EI-17 a report too tall cuts the columns off', 'src/shell/windows/hunt-summary-iron.js', "attr(page, 'data-hs-ends', on ? '' : null)", "attr(page, 'data-hs-ends', null)"],
   ['EI-17 a second line of a name makes the window taller', 'src/styles/report.css', '.rr-facts { flex: 1 0 auto; }', '.rr-facts { flex: 1 0 auto; min-height: var(--rr-floor); }'],
   ['EI-22 the Seals take a small laptop\'s report', 'src/shell/windows/report-stage.js', "!!el.closest('.is-squat')", 'false'],
   ['EI-22 every running report folds its Seals', 'src/shell/windows/report-stage.js', "!!el.closest('.is-squat')", 'true'],

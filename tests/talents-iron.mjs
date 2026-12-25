@@ -206,6 +206,14 @@ async function checks(overrides, shots, opts) {
         if (await page.$(W + '.itl-pop')) fails.push('TI-2 a hero that has chosen is asked again: ' + await said(page, '.itl-pop'));
       }
       await ctx.close();
+      /* only Hearth Points wait (every other Level): it opens on the Hearth, and the tab and the hero's face are lit (played 2026-12-25: "Road Points Available 0") */
+      const h = await start({ mutateEnv: hero(22, talentsAt(22, 'sword', [{ ...autoBuild('sword', 22), hearth: MID.hearth }])) });
+      if (!h.up || !(await opened(h.page))) fails.push('TI-2 CONTROL: the window did not open for a hero with Hearth Points');
+      else {
+        const r = await h.page.evaluate((w) => ({ left: document.querySelector(w + '.itl-left').textContent, lit: [...document.querySelectorAll(w + '.itl-tabs .has-left')].map((e) => e.getAttribute('data-view') + e.getAttribute('aria-selected')).join() }), W);
+        if (r.left !== 'Hearth Points Available ' + LEFT.hearth || r.lit !== 'hearthtrue') fails.push('TI-2 with only Hearth Points left it opens on ' + JSON.stringify(r));
+      }
+      await h.ctx.close();
       /* never asked: the question opens with the window, once an opening */
       const q = await start({ mutateEnv: hero(22, { ...AT22, weapons: {}, hearth: {}, asks: true, refunded: 21 }) });
       q.s.answer = { hr_talent_auto_set: says(q.s, (_, b) => ({ asks: false, auto: b.p_road !== null })) };
@@ -619,6 +627,7 @@ const MUTANTS = [
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],
   ['TI-1 the map is never drawn', DIR + 'iron-map.js', '  stonePaint(run);\n  hearthPaint(run);\n  start(run);', '  hearthPaint(run);'],
   ['TI-2 the points are counted here', DIR + 'iron.js', "' <b>' + whole(v.left[left]) + '</b>'", "' <b>' + whole(v.left[left] + 1) + '</b>'"],
+  ['TI-2 it opens on a weapon with no points', DIR + 'iron.js', "if (v && !v.left.road && v.left.hearth) sc.view = 'hearth';", ''],
   ['TI-2 the points given back are not said', DIR + 'pops.js', 'back = v.tl.refunded > 0 && v.tl.asks', 'back = false'],
   ['TI-2 Escape shuts the window under the question', DIR + 'iron.js', "if (asked) over.querySelector", "if (false) over.querySelector"],
   ['TI-10 the next price forgets the reset being bought', DIR + 'pops.js', 'q.paid + (q.price ? 1 : 0)', 'q.paid'],

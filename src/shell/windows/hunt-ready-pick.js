@@ -5,7 +5,7 @@
 //   openSupply     what a pressed Food, Drink or Ammo can be changed to. A pick takes the slot's place and keeps its rule and its order (owner
 //                  2026-12-24: "why can't i just click the one i want to change"); Ammo that hits harder is marked. A rune's ability and a Blessing
 //                  open where they are set (./hunt-iron-prep.js pressCell), as does Configure Action, the last line
-//   upgradesFor    what Equip Upgrades would put on a hero, a free Rare counted once over the heroes
+//   upgradesFor    what Equip Upgrades would put on a hero, a free Rare counted once over the heroes, and what Start hands it from another hero's bag
 //   openUpgrades   that list: each piece, what it replaces and what it adds, then the press that equips it
 // Every pick is the bar's, the Ammo window's or the Inventory's own intent; the server judges each.
 // ════════════════════════════════════════════════════════════════════════
@@ -16,6 +16,7 @@ import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { bagOf, bankOf, carriedOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
+import { companyWearLines, wearInputOf } from '../../core/upgrade-pick.js';
 import { huntOf, settingsOf } from '../../session/hunt-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { outHunting } from '../training-words.js';
@@ -85,16 +86,28 @@ export function upgradesFor(heroes) {
     for (const p of plan.picks) if (p.piece) taken.add(p.piece);
     out.set(h, plan);
   }
+  /* A START ALSO HANDS OVER WHAT ANOTHER HERO OF THE PARTY HOLDS SPARE, by the server's own pick (company_wear). Unlisted, "5 Upgrades" became
+     "Equipped 10 pieces", a javelin hero out of plate and into leather (played 2026-12-25). Only Start gives these: `ops` stays the hero's own bag */
+  if (!heroes.length || !startsDressed(heroes[0])) return out;
+  const at = new Map(heroes.map((h) => [h.slot, h])), lines = companyWearLines([...heroes].sort((a, b) => a.slot - b.slot).map((h) => ({ slot: h.slot, input: wearInputOf((k) => h.read(k), h.slot) })));
+  for (const h of heroes) {
+    const got = lines.filter((l) => l.slot === h.slot && l.from !== undefined), plan = out.get(h);
+    if (!got.length) continue;
+    const all = upgradePlan(wearInput(h, { bag: (bagOf(h) || []).concat(got.map((l) => ({ id: l.item, qty: 1 }))) }));
+    const passed = got.flatMap((l) => all.picks.filter((p) => p.slot === l.equip_slot && p.id === l.item).map((p) => ({ ...p, from: nameOf(at.get(l.from)) || '' })));
+    out.set(h, { ...plan, picks: plan.picks.filter((p) => !passed.some((q) => q.slot === p.slot)).concat(passed) });
+  }
   return out;
 }
+const startsDressed = (h) => { const co = companyPlanOf(h), said = huntOf(h); return !!co && co.wearOn && !(said && !said.ended); };
 
 /** A press on "3 Upgrades". */
 export function openUpgrades(ctx, h, plan, el, sc, repaint) {
-  const co = companyPlanOf(h), said = huntOf(h), word = t('ready.upgrades_title');
+  const word = t('ready.upgrades_title');
   /* the company's Start wears the bag's pieces while Equip Upgrades is on, a free Rare never (upgrade-line.js wearInput) */
-  const start = !!co && co.wearOn && !(said && !said.ended) && plan.picks.every((p) => !p.piece);
-  const line = (p) => '<div class="rdy-up"><span class="rdy-pick-ico">' + itemIconHtml(ctx.glyphs, p.id) + '</span><b>' + esc(p.name || itemName(p.id)) + '</b>' + (p.replaces ? '<small>' + esc(t('ready.replaces', { item: itemName(p.replaces) })) + '</small>' : '')
+  const start = startsDressed(h) && plan.picks.every((p) => !p.piece);
+  const line = (p) => '<div class="rdy-up"><span class="rdy-pick-ico">' + itemIconHtml(ctx.glyphs, p.id) + '</span><b>' + esc(p.name || itemName(p.id)) + '</b>' + (p.replaces ? '<small>' + esc(t('ready.replaces', { item: itemName(p.replaces) })) + '</small>' : '') + (p.from ? '<small>' + esc(t('ready.from', { name: p.from })) + '</small>' : '')
     + '<span class="rdy-up-gains">' + p.gains.map((g) => '<i>' + esc(g.text) + '</i>').join('') + '</span></div>';
   menuAt(ctx, el, title(h, word) + (start ? '<p class="rdy-up-start">' + esc(t('ready.at_start')) + '</p>' : '') + plan.picks.map(line).join('')
-    + '<button type="button" role="menuitem" class="hw-mi rdy-up-go" data-hs-act="equip">' + esc(t('widgets.equip_upgrades')) + '</button>', word, () => { equipUpgrades(h, sc, repaint, plan, ctx.account); });
+    + (plan.picks.some((p) => !p.from) ? '<button type="button" role="menuitem" class="hw-mi rdy-up-go" data-hs-act="equip">' + esc(t('widgets.equip_upgrades')) + '</button>' : ''), word, () => { equipUpgrades(h, sc, repaint, plan, ctx.account); });
 }

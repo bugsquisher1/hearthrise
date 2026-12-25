@@ -1,0 +1,19 @@
+{
+ "groups": {
+  "heads": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, strong readable silhouette, bold dark outline, clear light and dark shapes, no body, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": ["../../../assets/icons-bundle/pixel/heads/rat.png", "../../../assets/icons-bundle/pixel/heads/rat_king.png", "../../../assets/icons-bundle/pixel/heads/cobalt_beetle.png", "../../../assets/icons-bundle/pixel/heads/drain_rat.png"],
+   "items": {
+    "cellar_rat": "head of a small ordinary cellar rat, plain grey fur, round pink ears, tiny black eyes, pink nose, whiskers",
+    "giant_rat": "head of a giant rat, bristling brown fur, lighter tan face, big torn ears, long curved yellow front teeth, wide open eyes",
+    "grain_beetle": "head and front shell of a big brown grain beetle seen from the front, glossy bronze brown plates, two large curved jaws, short feelers",
+    "cellar_spider": "head of a big pale cellar spider seen from the front, cluster of small black shining eyes, two thick fangs, front legs raised at the sides",
+    "gnawler": "head of a monstrous old scarred rat, dark brown bristling fur with a grey streak, one torn ear, one blind white eye, one burning amber eye, two gigantic orange chisel shaped front teeth filling the lower half of the picture",
+    "drain_rat": "head of a wet sewer rat, dark blue-grey soaked fur standing in spikes, red eyes, bared teeth, a rusted iron ring round its neck",
+    "kobold_tosher": "head of a sewer kobold, long rust-red scaly snout, big ears poking out of a ragged brown hood, small white eyes, bared teeth",
+    "rat_king_clan": "head of a monstrous Rat King, scarred grey snout, burning red eyes, long yellow fangs, a tall crown hammered from rusted iron drain grates"
+   }
+  }
+ }
+}

@@ -31,7 +31,7 @@ import { huntBlockOf, goldOf } from '../../session/item-sections.js';
 import { text, cls, attr, prop } from '../../render/paint.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
-import { adviceOf } from '../hunt-list.js';
+import { adviceOf, pickOf } from '../hunt-list.js';
 import { refusalWords } from '../intent-words.js';
 import { answerWithin } from '../bar-draft.js';
 import { holdAsks } from '../armed-ask.js';
@@ -79,8 +79,8 @@ function skipWords(q) {
 /* "Price: About 6 h of hunting pay in Wickstead": the price over this company's own gold an hour on the ground the advice sends it to, both the server's; '' with
    no estimate to say it by. */
 function costWords(cs, q) {
-  const n = !q || !q.available ? 0 : q.party ? covers(q).length : 1, a = n ? adviceOf(cs) : null, est = a && a.said ? estimateOf(cs, a.row.hunt) : null;
-  return a && est && est.gold > 0 ? t('hud.stam_cost', { hours: hoursWords(Math.max(1, Math.round(q.price / (est.gold * n))) * 3600000), ground: a.row.name }) : '';
+  const n = !q || !q.available ? 0 : q.party ? covers(q).length : 1, a = n ? adviceOf(cs) : null, est = a && a.said ? estimateOf(cs, pickOf(a).hunt) : null;
+  return a && est && est.gold > 0 ? t('hud.stam_cost', { hours: hoursWords(Math.max(1, Math.round(q.price / (est.gold * n))) * 3600000), ground: pickOf(a).name }) : '';
 }
 
 /** The "+" after the stamina timer (inside the hub's stamina line). */

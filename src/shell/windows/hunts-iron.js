@@ -10,7 +10,7 @@ import { rows, text, cls, prop, attr, element, markup } from '../../render/paint
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold, withSeps } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { fitWords, leanOf, adviceOf } from '../hunt-list.js';
+import { fitWords, adviceOf, pickOf } from '../hunt-list.js';
 import { heldOn, tallyLine } from '../../session/tally-sections.js';
 import { rowLines } from '../live-events-view.js';
 import { patchParts } from '../goto.js';
@@ -21,6 +21,7 @@ import { ironPageHtml } from './hunt-iron-page.js';
 import { modeBest, depthFacts, ofDepths, hover, tipCard, tipLine, tipRow } from './depth-bits.js';
 import { fitSay } from './hunt-iron-face.js';
 import { patchCrown } from './hunt-crown.js';
+import { withPays, paysTip } from './ground-pays.js';
 import { patchParty } from './hunt-strip.js';
 
 export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-page.js';
@@ -41,7 +42,7 @@ export function ironWindowHtml(v) {
 }
 
 const plaqueHtml = (r) => '<li class="hw-hunt ik-panel" role="option" data-hs-act="pick" data-hunt="' + esc(r.hunt) + '" tabindex="-1">'
-  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><b></b><span></span></span><span class="hw-hunt-tag"><b></b><span></span><small class="hw-hunt-lean"></small></span>'
+  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><b></b><span></span></span><span class="hw-hunt-tag"><b></b><span></span></span>'
   + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></li>';
 
 /* the one heading, over the first ground above the party: { hunt: its key among the lines, head } */
@@ -56,7 +57,7 @@ export function regionPick(cs, list, region) {
   const here = inRegion(list, region), rec = adviceOf(cs, list), lv = levelOf(cs), low = partyLevel(cs, lv ? lv.level : null);
   if (!here.length) return null;
   if (rec && rec.fresh && here.some((r) => r.hunt === rec.fresh.hunt)) return rec.fresh.hunt;
-  if (rec && rec.row && here.some((r) => r.hunt === rec.row.hunt)) return rec.row.hunt;
+  if (rec && rec.row && here.some((r) => r.hunt === pickOf(rec).hunt)) return pickOf(rec).hunt;
   const at = (tone) => here.find((r) => { const f = fitWords(r, low); return !f || tone.includes(f.tone); });
   return (at(['in']) || at(['above', 'far']) || here[here.length - 1]).hunt;
 }
@@ -73,7 +74,7 @@ export function partyLevel(cs, level) {
  * it, `rec` the recommendation, marked in its place; one heading parts the grounds above the party. `list` is in Level order (hunt-list.js huntRows). Pure.
  */
 export function ledgerLines(list, level, rec) {
-  const best = new Set(rec.said ? [rec.fresh, rec.row].filter(Boolean).map((r) => r.hunt) : []);
+  const best = new Set(rec.said ? [rec.fresh, pickOf(rec)].filter(Boolean).map((r) => r.hunt) : []);
   const group = (r) => { const f = fitWords(r, level); return !f || f.tone === 'in' ? 'in' : f.tone === 'below' ? 'past' : 'above'; };
   const lines = list.map((r) => ({ ...r, group: group(r), rec: best.has(r.hunt) })), at = lines.findIndex((r) => r.group === 'above');
   return at < 0 ? lines : [...lines.slice(0, at), ABOVE, ...lines.slice(at)];
@@ -83,8 +84,10 @@ export function ledgerLines(list, level, rec) {
 function groundTip(ctx, r, v) {
   const f = depthFacts(ctx.character, r.hunt, { level: v.level, party: v.party, bests: v.bests }), fit = fitWords(r, v.low), own = regionOf(r.hunt);
   const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && ofDepths(f.last)], ['depth.deep', f.deep && ofDepths(f.deep)]].filter((x) => x[1]) : [];
+  /* what the ground is great for, and what the pick was read from: this company's own records, or the server's estimate */
+  const by = paysTip(r.hunt) + (r.rec ? tipRow(t('hunts.tag_right_level'), t(v.rec.proven && v.rec.proven.hunt === r.hunt ? 'depth.rec_own' : 'depth.rec_guess')) : '');
   return tipCard(r.name, [t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), fitSay(fit), own && t('hunts.region_' + own)].filter(Boolean).join(' · '),
-    facts.length ? facts.map(([k, x]) => tipRow(t(k), x)).join('') : tipLine(t('depth.no_records')));
+    by + (facts.length ? facts.map(([k, x]) => tipRow(t(k), x)).join('') : tipLine(t('depth.no_records'))));
 }
 const TIPS = new WeakMap();   // a ground's line -> what its tooltip reads
 
@@ -101,7 +104,7 @@ export function patchGrounds(root, ctx, sc, v) {
   const at = { ...v, low, party: partyMembershipOf(cs) };
   rows(root.querySelector('.hw-hunt-list'), ledgerLines(list, low, rec), {
     key: (r) => r.hunt,
-    build: (r) => element(ctx.doc, r.head ? '<li class="hw-hunt-head ik-sec" role="presentation">' + esc(t(r.head)) + '</li>' : plaqueHtml(r)),
+    build: (r) => (r.head ? element(ctx.doc, '<li class="hw-hunt-head ik-sec" role="presentation">' + esc(t(r.head)) + '</li>') : withPays(element(ctx.doc, plaqueHtml(r)), r.hunt, false)),
     patch: (li, r) => {
       if (r.head) return;
       const on = sc.pick === r.hunt, lv = li.querySelector('.hw-hunt-lv'), best = modeBest(v.bests && v.bests.grounds[r.hunt], v.size > 1).best;
@@ -124,10 +127,7 @@ export function patchGrounds(root, ctx, sc, v) {
       const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
       text(tag.firstElementChild, r.rec ? t('hunts.tag_right_level') : '');
       text(tag.children[1], said ? t(TAGS[said]) : '');
-      const lean = leanOf(r.hunt), more = tag.querySelector('.hw-hunt-lean');
-      text(more, lean ? lean.words : '');
-      attr(more, 'title', lean ? lean.tip : null);
-      prop(tag, 'hidden', !r.rec && !said && !lean);
+      prop(tag, 'hidden', !r.rec && !said);
       attr(tag, 'data-tag', said);
       patchParts(li.querySelector('.hw-hunt-tally'), withSeps(heldOn(v.tally, r.hunt).map(tallyLine)));
       rows(li.querySelector('.hw-hunt-events'), rowLines(cs, r.hunt), {

@@ -11,7 +11,8 @@ export const PICKS = Object.freeze({
   /* a standing rat seen from behind threw its head back, and its bite turned it round (attack.2 is drawn again for that facing) */
   giant_rat: { from: 'giant_rat', set: 'cellarfolk', cls: 'hound', swap: { idle: { n: 'walk' } }, mirror: { death: { e: 'w' } } },
   grain_beetle: { from: 'grain_beetle', set: 'cellarfolk', cls: 'small_vermin' },
-  cellar_spider: { from: 'cellar_spider', set: 'cellarfolk', cls: 'hound' },
+  /* seen from behind its bite put a mouth on the wrong end, so it rears there instead; its south-east walk grew a hat */
+  cellar_spider: { from: 'cellar_spider', set: 'cellarfolk', cls: 'hound', swap: { attack: { n: 'hit', ne: 'hit', nw: 'hit' } }, mirror: { walk: { se: 'sw' } } },
   gnawler: { from: 'gnawler_s', set: 'cellarfolk', cls: 'miniboss', extra: ['windup', 'lunge', 'stagger'] },
   rat_king_clan: { from: 'rat_king_clan', set: 'clanboss', cls: 'boss', crumb: 0.004, holdLegs: true,
     takes: { attack: { all: 3, e: 2, ne: 2 }, death: { all: 3, n: 2 }, walk: { all: 2 } } },

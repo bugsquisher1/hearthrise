@@ -123,7 +123,7 @@
     "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
     "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
     "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
-    "death": "collapses and rolls onto its back, its eight legs curl in tight over its belly, and it ends completely still."
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
    }
   },
   "cistern_spider": {
@@ -137,7 +137,7 @@
     "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
     "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
     "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
-    "death": "collapses and rolls onto its back, its eight legs curl in tight over its belly, and it ends completely still."
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
    }
   },
   "culvert_bat": {

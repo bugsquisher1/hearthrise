@@ -101,6 +101,11 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
 /* and 2730-training-in-town.sql, last: the show, the fire and their page let a training hero in, over each file's own image */
 const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
+/* and 2672-hearth-molds.sql wrote again a body 2124 pins, hr_market_mine, which is none of this arm's: 2124 goes back without its row for it */
+const WRITTEN_SINCE = Object.freeze({ '2124-who-is-shown.sql': [/,\n    \('public\.hr_market_mine\(uuid,integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\)(?=\) q\()/] });
+function stillIts(f, text) {
+  return (WRITTEN_SINCE[f] || []).reduce((t, row) => { if (!row.test(t)) throw new Error('harness: ' + f + ' no longer pins ' + row); return t.replace(row, ''); }, text);
+}
 /* a body from its head to its own closing $fn$; (a PL/pgSQL body's `end $fn$;`, a LANGUAGE sql body's bare one), whatever its dollar tag and the case of its head */
 const ownBody = (text, fn) => {
   const head = 'create or replace function public.' + fn + '(', low = text.toLowerCase();
@@ -438,7 +443,7 @@ const ARMS = {
 
   'TS-AGAIN': async (db, X, mutant) => {
     const out = [];
-    const plantIn = (f) => (mutant && mutant.sql && mutant.sql[0] === f ? plantSql(MIG(f), mutant.sql) : MIG(f));
+    const plantIn = (f) => stillIts(f, mutant && mutant.sql && mutant.sql[0] === f ? plantSql(MIG(f), mutant.sql) : MIG(f));
     const inventory = async () => (await q(db, `select p.oid::regprocedure::text fn, md5(pg_get_functiondef(p.oid)) m from pg_proc p
       where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname in ('hr_sink_price', 'hr_sink_lock', 'hr_sink_bought_today', 'hr_title_of', 'hr_town_extras', 'hr_town_shows_of', 'hr_town_look', 'hr_town_view', 'hr_chat_row', 'hr_chat_name_authority',
         'hr_gold_given_add', 'hr_lb_boards', 'hr_lb_row', 'hr_crier_send', 'hr_crier_has_link', 'hr_town_crier_quote', 'hr_town_show', 'hr_town_show_free_at', 'hr_town_show_push', 'hr_town_sink_quote', 'hr_town_sinks_view', 'hr_hearth_flame_of', 'hr_hearth_burn', 'hr_social_party_view') order by 1`))

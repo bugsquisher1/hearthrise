@@ -603,7 +603,7 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "lost_visitor": {
+  "lost_visitor": {"turned": {"attack":{"north":"leans back with one arm drawn back in a clear windup, then lunges forward away from the viewer and reaches out with that arm, then steps back into his stance. His dark coat, tall hat and bare thin hands stay the same in every frame and the air around him stays empty."}}, 
    "still": "mid/maze/c00.png",
    "dir": "south",
    "seed": 400,
@@ -617,7 +617,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "quickthorn": {
+  "quickthorn": {"turned": {"walk":{"north":"walks steadily on the spot in a clean looping stride on its short brown legs, its arms swinging a little. Its round green leafy back with the small white flowers keeps the same round shape in every frame and the air above it stays empty."}}, 
    "still": "mid/maze/c03.png",
    "dir": "south",
    "seed": 403,
@@ -715,7 +715,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "goblin_scavenger": {
+  "goblin_scavenger": {"turned": {"attack":{"north-east":"lifts the black frying pan high in a clear windup, then swings it down hard at the target in front of him, then holds it out in front. The pan stays a plain dark iron pan in every frame and the air around him stays empty.","north-west":"lifts the black frying pan high in a clear windup, then swings it down hard at the target in front of him, then holds it out in front. The pan stays a plain dark iron pan in every frame and the air around him stays empty."}}, 
    "still": "mid/warrens/c00.png",
    "dir": "south",
    "seed": 600,
@@ -827,7 +827,7 @@
     "death": "staggers, drops to his knees, falls over heavily onto one side with his bow beside him and ends lying flat and completely still on the ground."
    }
   },
-  "sir_yew": {
+  "sir_yew": {"turned": {"idle":{"north-east":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."},"walk":{"north-east":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."},"hit":{"north-east":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."}}, 
    "still": "bosses/sir_yew-75.png",
    "dir": "south",
    "seed": 75,

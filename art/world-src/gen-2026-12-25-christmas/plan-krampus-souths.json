@@ -1,0 +1,74 @@
+{
+ "krampus/south-sword-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one straight steel longsword with a plain iron guard held upright in the hand on the left of the picture, and a round wooden shield with an iron rim and an iron boss on the arm on the right of the picture, held in front of that side of the body. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-bow-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one tall wooden longbow with a pale string, as tall as the body, held upright in the hand on the left of the picture, and a leather quiver with a few arrows showing over the shoulder. The other hand is empty. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-staff-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one tall gnarled wooden wizard staff, a little taller than the body, held upright in the hand on the left of the picture, its top holding one pale blue crystal in a twist of wood. The other hand is empty. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-scythe-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one great harvest scythe, as tall as one and a quarter bodies, held upright in the hand on the left of the picture: a straight brown wooden pole standing beside the body from the ground to above the head, and a huge wide curved steel blade at its top arching over the head to the RIGHT. A pale iron chain hangs in a loop from the pole to the other hand. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-javelin-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one long slim javelin with a bright leaf-shaped steel tip held upright in the hand on the left of the picture, its tip above the head, and a round wooden shield with an iron rim and an iron boss on the arm on the right of the picture, held in front of that side of the body. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-grimoire-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one very large open spell book held open in front of the chest in both hands, as wide as the shoulders: two bright cream pages with a dark line down the middle and small lines of writing, dark red leather covers with brass corners. No other weapon. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ }
+}

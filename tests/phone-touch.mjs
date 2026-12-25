@@ -1728,6 +1728,16 @@ async function menuAccount(page, tall) {
     const r = window.__r(e);
     return [app, window.__onScreen(r) && window.__hits(e) && r.height >= min ? 'ok' : JSON.stringify(r)];
   })), tall);
+  /* the one way to turn sound on: the row's speaker, or the Menu's line where the row has no room for it; its press answers at once */
+  out.sound = await page.evaluate(async (min) => {
+    const row = document.querySelector('.hs-launchers > .hs-sound'), line = () => document.querySelector('.hs-launch-menu .hs-sound-line'), seen = (e) => !!e && e.getClientRects().length > 0;
+    if (seen(row) === seen(line())) return 'row ' + seen(row) + ', Menu ' + seen(line());
+    if (seen(row)) return window.__hits(row) ? 'ok' : 'covered';
+    const h = window.__r(line()), was = line().getAttribute('aria-checked');
+    if (!window.__onScreen(h) || !window.__hits(line()) || h.height < min) return JSON.stringify(h);
+    line().click(); await new Promise((res) => setTimeout(res, 400));
+    return seen(line()) && line().getAttribute('aria-checked') !== was ? 'ok' : 'a press changes nothing, or shuts the Menu';
+  }, tall);
   await page.keyboard.press('Escape');
   return out;
 }
@@ -2015,6 +2025,7 @@ async function fourTabs(o, tag, fails, phone) {
   if (order !== '0,1,2,3') fails.push('PH-36 [' + tag + '] with the third hero on screen the heroes stand ' + order);
   const menu = await menuAccount(page, phone ? 44 : 1);
   if (menu.characters !== 'ok') fails.push('PH-36 [' + tag + '] the Menu holds no Character list in reach: ' + menu.characters);
+  if (menu.sound !== 'ok') fails.push('PH-36 [' + tag + '] sound has no one way to turn it on: ' + menu.sound);
 }
 
 /* PH-36 WHERE EACH HERO IS (QA phone pass 2026-12-11: a phone's tabs are glyphs, its doing line hidden, so no tab said whether its hero
@@ -3403,6 +3414,7 @@ async function moreShots(open, shot) {
 const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'], 'PH-49': ['details'], 'PH-50': ['offer'], 'PH-51': ['details'], 'PH-52': ['thumbs'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
+  ['PH-36 the Menu has no line for sound', 'src/styles/shell.css', '  html:not([data-ui]) .hs-launch-item.hs-sound-line { display: grid; }\n', '', ['four']],
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
   ['PH-36 the place\'s name keeps its room on a tight strip', 'src/app/character-strip.js', "    for (const tight of [false, true]) {", "    for (const tight of [false]) {"],
   ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', "      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(", "      if (false) for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match("],
@@ -3692,7 +3704,7 @@ async function main() {
   const MINE = scopedMutants('tests/phone-touch.mjs', shard.list, { tag: shard.tag });
   if (!MINE.length) process.exit(0);
   const planted = oi > 0 ? MINE.filter(([name]) => name.split(' ')[0] === process.argv[oi + 1]) : MINE;
-  const clean = await cleanControl(() => rules(null, null, { blocks }), { argv: controlArgv() });
+  const clean = await cleanControl(() => rules(null, null, { blocks }), { argv: controlArgv(), samePlain: !blocks });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (PH-n); a plant that does not parse, a page step that throws, or a line with no rule id

@@ -77,4 +77,5 @@ export const SOCIAL = {
   declining: 'Odrzucanie…',
   invite_declined: 'Zaproszenie odrzucone',
   crier_again: 'Jeszcze raz: {line}',
+  crier_muted: 'Herold wyciszony. Włączysz go ponownie w Ustawieniach.',
 };

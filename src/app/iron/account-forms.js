@@ -26,7 +26,7 @@ export const rememberHere = (win) => win.HearthriseStorage.set(EYE_KEY, '1');
 
 /* auth.js answers in its own words; the same answer here is said in this screen's */
 const SAID = Object.freeze(['badEmail', 'signInFailed', 'notConfirmed', 'rateLimited', 'network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'mismatch',
-  'signUpsClosed', 'emailRefused', 'emailLimit', 'signUpFailed', 'linkSent']);
+  'signUpsClosed', 'emailRefused', 'emailLimit', 'signUpLimit', 'signUpFailed', 'linkSent']);
 /** auth.js's answer as this screen says it; one it has no line for stays as it came. Pure. */
 export function wordsFor(message) {
   if (!message) return '';
@@ -74,7 +74,7 @@ const FORMS = {
 function mailScreen(S, mode) {
   const sent = mode === 'sent', email = '<b>' + esc(shownEmail(S.typed.email)) + '</b>';
   return { title: t(sent ? 'entry.confirm_email' : 'entry.reset'),
-    html: '<p class="id-para">' + t(sent ? 'entry.confirm_sent' : 'entry.reset_sent', { email }) + '</p>' + '<p class="id-para">' + t('entry.check_spam') + '</p>' + '<div class="id-gap"></div>'
+    html: '<p class="id-para">' + t(sent ? 'entry.confirm_sent' : 'entry.reset_sent', { email }) + '</p>' + '<p class="id-para">' + t(sent ? 'entry.check_spam' : 'entry.reset_late') + '</p>' + '<div class="id-gap"></div>'
       + (sent ? messageHtml() + wide(t('entry.resend'), { 'data-id-resend': '' }) + or(t('entry.have_account')) + wide(t('entry.sign_in'), { 'data-id-go': 'sign-in' }) : back()) };
 }
 

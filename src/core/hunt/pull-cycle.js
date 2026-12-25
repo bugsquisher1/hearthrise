@@ -14,7 +14,8 @@
 // living heroes regroup at the entrance under the next leader.
 //
 // Packs: a cleared pack is back ground.respawnMs after it was cleared, never
-// while its pocket is mid-fight (PC-09) or round a party passing through. A new monster takes its spawn tile, or
+// before the lap that cleared it ends (doneThisLap), while its pocket is
+// mid-fight (PC-09) or round a party passing through. A new monster takes its spawn tile, or
 // the first free one within 3 inside its area (PC-02). Units are made by
 // inst.makeUnit (world-state.makeUnit, handed in by world-step), so every
 // persisted field is present.
@@ -204,7 +205,18 @@ function heroAtPack(inst, p) {
   return rows.some((s) => standing.some((h) => cheb(s, h) <= 1));
 }
 
-/** Respawn hook: a cleared pack whose timer ran out comes back, never mid-fight (PC-09). */
+/* A POCKET THIS LAP IS DONE WITH (Tyler 2026-12-25, Hask's Ford: "this just gets skipped over"): its turn is behind the party and won't come
+   round before the next lap. Its pack was back 15 s after it fell, so where the way on crosses a cleared room (Hask's Ford to the High Barrows
+   through the Company Stores, and twelve more grounds) the party walked through a full pack nobody fights. It stays down until the lap ends:
+   a cleared room is empty when the party comes back through it. Nothing earned moves, for no lap ever pulled one (packOnTheWay). The pocket
+   just cleared is done with from its last kill. (Never in the Burning Tower, whose floors are one room each.) */
+function doneThisLap(inst, p) {
+  if (towerOf(inst.ground)) return false;
+  const w = inst.world, route = routeOf(inst), at = w.routeIdx % route.length;
+  return route.includes(p) && route.lastIndexOf(p) < (w.phase === PHASE.REGROUP && w.regroupNext ? at + 1 : at);
+}
+
+/** Respawn hook: a cleared pack whose timer ran out comes back, never mid-fight (PC-09), nor before the lap that cleared it ends. */
 export function respawnPacks(inst, sc) {
   if (!cycling(inst)) return;
   const w = inst.world;
@@ -213,7 +225,7 @@ export function respawnPacks(inst, sc) {
     /* A FALL BACK'S WOUNDS RUN OUT (breakOff): a pack nobody pulled again inside the window heals whole, as a reset does (a pull takes
        the wounds as its own: startPull ends the window) */
     if (pack.woundsUntil > 0 && sc.atMs >= pack.woundsUntil) healPack(inst, p);
-    if (pack.alive || sc.atMs < pack.respawnAtMs) continue;
+    if (pack.alive || sc.atMs < pack.respawnAtMs || doneThisLap(inst, p)) continue;
     if (w.phase === PHASE.FIGHT && fightPocket(inst) === p) continue;
     /* Not the route's next pull: it waits for a hero on or beside its tiles, else it can ring him with nothing to pull it (a no-fight
        stall). The route's own pocket never waits: a ring on its leader is pulled where it stands (travel's walled rule). */
@@ -330,7 +342,8 @@ function travel(inst, sc, k) {
     /* A PACK EMPTIED OUTSIDE A PULL (a hurt monster walking home after a fall back dies of a bleed, NK-1; a wave leaves with a heal and none
        of its pack stands): the route clears it here, as a pull's last kill does, so it stands up again (else the route passed it forever) */
     if (w.packs[p].alive && !w.packs[p].aggro) { w.packs[p].alive = false; w.packs[p].woundsUntil = 0; w.packs[p].respawnAtMs = sc.atMs + respawnMsOf(inst); }
-    if (w.packs.some((pk) => pk.alive)) nextPocket(inst, k);
+    /* (a pack only the lap holds down counts as standing: the route goes on to the lap's end, where it stands up) */
+    if (w.packs.some((pk, i) => pk.alive || (sc.atMs >= pk.respawnAtMs && doneThisLap(inst, i)))) nextPocket(inst, k);
     else awaitPack(inst, k, p);
     return;
   }

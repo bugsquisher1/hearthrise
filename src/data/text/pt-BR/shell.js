@@ -1,5 +1,11 @@
 // src/data/text/pt-BR/shell.js — src/data/text/shell.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const SHELL = {
+  ready_keys: { one: '{count} Chave do Baú da Fogueira para Usar', other: '{count} Chaves do Baú da Fogueira para Usar' },
+  ready_boss: 'Recompensas do Chefe Mundial a Receber',
+  ready_clan: 'Recompensa do Chefe do Clã a Receber',
+  ready_pieces: { one: '{count} Peça de Traje a Receber', other: '{count} Peças de Traje a Receber' },
+  ready_titles: { one: '{count} Título a Receber', other: '{count} Títulos a Receber' },
+  ready_friends: { one: '{count} Pedido de Amizade', other: '{count} Pedidos de Amizade' },
   hero: 'Herói',
   level: 'Nível',
   saving: 'Salvando…',
@@ -152,6 +158,7 @@ export const SHELL = {
   a_hero: 'um herói',
   or_more_heroes: '{n} ou mais heróis',
   in_its_area: '{n} na área',
+  in_range: '{n} ao alcance',
   a_monster: 'um monstro',
   or_more_monsters: '{n} ou mais monstros',
   waiting_needs: 'Este espaço espera por {c}{party}.',
@@ -166,6 +173,7 @@ export const SHELL = {
   waiting_until: 'Esperando até {c}.',
   waits_on_a_lone_monster: 'Este espaço espera quando o monstro está sozinho.',
   waits_under_monsters_in_its_area: 'Este espaço espera quando há menos de {need} monstros na área.',
+  waits_under_monsters_in_range: 'Este espaço espera quando há menos de {need} monstros ao alcance.',
   whisper_from: 'Sussurro de {name}',
   whisper_new: 'Novo sussurro',
   sent_a_friend_request: '{name} enviou um pedido de amizade',

@@ -19,7 +19,7 @@
 //   AC-4  the facts follow the pointer and go back to the pick, which stands there whichever tab is on show; a food is compared with the pick
 //   AC-5  the conditions: a pick starts with its own, each part changes, a typed number is kept in range, the gauge is dragged, three at most, one removed;
 //         Save sends exactly what stands there
-//   AC-6  a spell's runes: a tier ticked, the Shop's tier when they run out, or Leave Hunt, each saved as chosen
+//   AC-6  a spell's runes: how much more a carried one lands than the Shop's, by the engine's numbers; a tier ticked, the Shop's tier when they run out, or Leave Hunt, each saved as chosen
 //   AC-7  in a hunt a supply can be carried in with one intent, and in town the line is not there
 //   AC-8  Use Earlier and Use Later move the action in the unsaved bar, the window stays on it, and Save sends the order
 //   AC-9  from Loadouts nothing is sent until Save, Back keeps the change, and Save saves that loadout once; its narrower page stands whole on a low screen
@@ -50,6 +50,8 @@ import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_al
 import * as L from './_loadout-scenes.mjs';
 import { readFileSync } from 'node:fs';
 import { CONSUMABLES } from '../src/data/consumables.js';
+import { versionStep } from '../src/data/runes.js';
+import { BASIC_EFFECT_SHARE } from '../src/data/supply-basics.js';
 import { IRONHUD as PT } from '../src/data/text/pt-BR/ironhud.js';
 import { IRONHUD as PL } from '../src/data/text/pl-PL/ironhud.js';
 
@@ -148,7 +150,7 @@ async function looks(open, shot, fails) {
     await look('an empty slot');
     await page.click(pick('gash')); await look('an ability with runes');
     await page.click(x('add')); await page.click(x('add')); if (await page.locator(x('add')).count()) await page.click(x('add'));
-    await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'effect_missing'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemies_in_aoe');
+    await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'effect_missing'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemies_in_range');
     await look('three conditions');
     /* five parts on a line: whole in English; a longer language reads the rest under the pointer (AC-12) */
     if (!lang) { await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'allies_below'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemy_casting'); await look('conditions of five parts'); }
@@ -302,6 +304,13 @@ const runes = scene('AC-6', () => withRunes(L.kits()), async (page, s, must) => 
   await press(page, slot(0));
   const was = await on();
   must(/^rune:/.test(was) && /store:/.test(was), 'Rend does not show the runes it casts on', was);
+  /* what a rune of one's own lands over the Shop's: the engine's numbers, never typed twice (runes.js versionStep, supply-basics.js BASIC_EFFECT_SHARE) */
+  const same = Math.round(100 / BASIC_EFFECT_SHARE - 100), over = await one(page, C + '.cfa-gain');
+  must(over === '+' + same + '% Damage', 'the gain over the Shop\'s runes', over);
+  await press(page, x('store', '[data-store="plain_scored_rupture_rune"]'));
+  await page.hover(x('rune', '[data-rune="chalked_rupture_rune"]')); await settle(page, 500);
+  const tip = await one(page, '.hw-tip') || '', step = Math.round((versionStep(1) * 100) / (versionStep(2) * BASIC_EFFECT_SHARE) - 100);
+  must(tip.includes('Scored Rupture Rune') && tip.includes('+' + step + '%'), 'a carried rune is not compared to the Shop\'s it stands before', tip);
   const last = await page.evaluate(() => [...document.querySelectorAll('.cfa-rune[data-x="rune"].is-on')].pop().getAttribute('data-rune'));
   await press(page, x('rune', '[data-rune="' + last + '"]'));
   must(!(await on()).includes('rune:' + last) && (await on()).includes('store:'), 'a tier pressed is not taken off', await on());
@@ -467,7 +476,7 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
   await supply(page, 2);
   await page.fill(C + '[data-f="value"][data-i="0"]', '1'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   await says(C + '[data-tip="risk"]', /^Below Max Hit Taken/);
-  await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemies_in_aoe'); await settle(page);
+  await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemies_in_range'); await settle(page);
   await page.selectOption(C + '[data-f="op"][data-i="0"]', 'gte'); await page.fill(C + '[data-f="value"][data-i="0"]', '3'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   await says(C + '[data-tip="note"]', /\d/);
   await says(C + '[data-f="metric"][data-i="0"]', /^$/);
@@ -606,6 +615,7 @@ const MUTANTS = [
   ['AC-5 the gauge can\'t be dragged', DIR + 'page.js', "dragGauge(ctx, cs, s, Number(hit.getAttribute('data-i')), ev, hit, repaint); return true; }", 'return true; }'],
   ['AC-5 the gauge is never let go', DIR + 'page.js', 'doc.removeEventListener(type, fn);', 'void fn;'],
   ['AC-5 a fourth condition is offered', DIR + 'when.js', 'c.length < MAX_CONDITIONS ?', 'c.length <= MAX_CONDITIONS ?'],
+  ['AC-6 the Shop\'s share is left out of the gain', 'src/shell/windows/action-iron/facts.js', '.outPm * BASIC_EFFECT_SHARE) - 100', '.outPm) - 100'],
   ['AC-6 a tier pressed stays', DIR + 'page.js', 'on: !runeSupplyOf(d.action).own.includes(id)', 'on: true'],
   ['AC-6 Leave Hunt still buys', DIR + 'page.js', ".onEmpty === 'leave' ? 'store' : 'leave' }", ".onEmpty === 'leave' ? 'store' : 'store' }"],
   ['AC-7 a hunt\'s supplies are not there', DIR + 'page.js', 'const c = pick || !row ? q.carry : null;', 'const c = null;'],

@@ -4,6 +4,16 @@ export const TASKS_TEXT = Object.freeze({
   tasks: 'Tasks',
   count_new: 'Tasks ({count} new)',
   close: 'Minimize Tasks',
+  /* what is ready to take (src/shell/ready-marks.js): the action, and how much of it */
+  ready: 'Ready Now',
+  ready_crops: 'Harvest Crops',
+  ready_plots: { one: '1 Plot', other: '{count} Plots' },
+  ready_keys: 'Open Hearth Chest',
+  ready_held: { one: '1 Key', other: '{count} Keys' },
+  ready_boss: 'Claim World Boss Rewards',
+  ready_clan: 'Collect Clan Boss Reward',
+  ready_pieces: 'Claim Outfit Piece',
+  ready_titles: 'Claim Title',
   /* the three groups; {n} paid today of {max} a day */
   completed: 'Completed',
   suggested: 'Suggested Actions',

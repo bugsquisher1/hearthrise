@@ -1,0 +1,37 @@
+/* ═══════════════════════════════════════════════════════════
+   pair-view.css — TWO ITEMS SIDE BY SIDE (src/shell/pair-view.js, which links it with the first one asked for): the card under the pointer, and the
+   same in its own window when Compare is pressed. What is worn at the left, what is picked at the right, in one table so every number of both stands
+   on one line; what the swap changes is the last column, and a number it leaves alone is dimmed.
+   ═══════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] .hw-tip:has(> .pv) { width: calc(236 * var(--m-ap)); }
+.pv { font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
+.pv p, .pv h4 { margin: 0; }
+.pv-who { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-title); }
+.pv-heads, .pv-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(8 * var(--m-ap)); }
+.pv-heads { margin-top: calc(2 * var(--m-ap)); }
+.pv-head > h4, .pv-sec, .pv-table .pv-sec > * { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .07em; color: var(--k-head); }
+.pv-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(4 * var(--m-ap)); align-items: center; margin-top: calc(2 * var(--m-ap)); }
+.pv .ik-sock > .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+.pv .ik-sock > .hh-std::before { display: none; }   /* the socket wears the rarity's frame */
+.pv-item b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
+.pv :is(b, .pv-item b).r-rare { color: var(--rar-rare); }
+.pv :is(b, .pv-item b).r-epic { color: var(--rar-epic); }
+.pv :is(b, .pv-item b).r-legendary { color: var(--rar-legendary); }
+.pv :is(b, .pv-item b).r-unique { color: var(--rar-unique); }
+.pv-item small { display: block; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-count); }
+
+.pv-table { width: 100%; margin-top: calc(3 * var(--m-ap)); border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+.pv-table th { padding: 1px 0; text-align: left; font-weight: 500; }
+.pv-table td { width: 21%; padding: 1px 0 1px calc(3 * var(--m-ap)); text-align: right; font-weight: 700; color: var(--k-value); white-space: nowrap; }
+.pv-table .is-same :is(th, td) { color: var(--k-count); }
+.pv-table td.is-gain { color: var(--k-gain); }
+.pv-table td.is-loss { color: var(--k-loss); }
+.pv-table .pv-sec > *, .pv-sec.is-rules { padding-top: calc(3 * var(--m-ap)); border-bottom: var(--m-ap) solid var(--k-rule-dark); }
+.pv-rules { margin-top: calc(2 * var(--m-ap)); }
+.pv-rules p + p { margin-top: calc(2 * var(--m-ap)); }
+.pv-rules b { display: block; color: var(--k-gold); }
+.pv-rules .is-none { color: var(--k-count); }
+
+.pv-over { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: color-mix(in srgb, var(--k-void) 62%, transparent); }
+.pv-win { box-sizing: border-box; width: min(calc(300 * var(--m-ap)), 100vw - 48px); }
+.pv-scroll { max-height: calc(100vh - 100 * var(--m-ap)); overflow-y: auto; }

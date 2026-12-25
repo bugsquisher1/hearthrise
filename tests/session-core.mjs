@@ -301,6 +301,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/faction-intents.js': { rule: 1 },
   'src/session/hero-color-intents.js': { read: 1, rule: 1 },
   'src/session/outfit-intents.js': { rule: 1 },
+  /* 2970-gift-looks.sql: the Christmas pick, one askVia on the one rule */
+  'src/session/gift-look.js': { rule: 1 },
   /* 1263-crowns-book.sql: keeping a store look for Crowns, one askVia on the one rule */
   'src/session/crown-intents.js': { rule: 1 },
   'src/session/weapon-glow-intents.js': { rule: 2 },
@@ -314,8 +316,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/title-intents.js': { rule: 1 },
   /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
-  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
-  'src/session/piece-intents.js': { rule: 2 },
+  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) goes through the first */
+  'src/session/piece-intents.js': { rule: 2, rpcs: 3 },
   'src/session/storage-chests.js': { rule: 1 },
   /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
@@ -437,6 +439,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/training-intents.js', 'useGear', 'hr_training_gear_switch', ['melee', true]],
   ['src/session/faction-intents.js', 'joinFaction', 'hr_faction_join', ['wardens']],
   ['src/session/hero-color-intents.js', 'saveHeroColors', 'hr_hero_colors_set', [{ head: 1, body: 2, legs: 1, feet: 2 }, 2400]],
+  ['src/session/gift-look.js', 'pickGiftLook', 'hr_gift_look_pick', ['santa']],
   ['src/session/outfit-intents.js', 'useOutfitBundle', 'hr_outfit_bundle_use', ['sweeps_coat_bundle']],
   ['src/session/weapon-glow-intents.js', 'buyWeaponGlow', 'hr_weapon_glow_buy', ['ember', 1000]],
   ['src/session/weapon-glow-intents.js', 'pickWeaponGlow', 'hr_weapon_glow_pick', ['ember']],
@@ -449,6 +452,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
   ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
+  ['src/session/piece-intents.js', 'upgradeSignature', 'hr_signature_upgrade', [{ id: '11111111-1111-4111-8111-111111111111' }, { base: 'steel_warhammer', fee: 100 }]],
   ['src/session/piece-intents.js', 'sellPiece', 'hr_piece_sell', [{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]],
   ['src/session/hunt-equip-intents.js', 'huntEquip', 'hr_hunt_equip', [{ helmet: 'iron_helm' }]],
   ['src/session/imbue-intents.js', 'applyImbue', 'hr_imbue_apply', ['brute_edge', 'weapon', 6813]],
@@ -3272,6 +3276,7 @@ async function rules(M) {
       ['over_email_send_rate_limit', { code: 'over_email_send_rate_limit', status: 400, message: 'refused' }, 'emailLimit'],
       ['no code, the email limit message', { status: 429, message: 'email rate limit exceeded' }, 'emailLimit'],
       ['over_request_rate_limit', { code: 'over_request_rate_limit', status: 400, message: 'refused' }, 'rateLimited'],
+      ['the hook\'s daily limit for a connection', { status: 429, message: 'Too many accounts have been created from this connection today. Try again tomorrow, or ask for an invite.' }, 'signUpLimit'],
       ['signup_disabled', { code: 'signup_disabled', status: 422, message: 'refused' }, 'signUpsClosed'],
       ['429 with no code', { status: 429, message: 'Too Many Requests' }, 'rateLimited'],
       ['no code, the length message', { status: 422, message: 'Password should be at least ' + N + ' characters.' }, 'shortPassword'],
@@ -3289,6 +3294,13 @@ async function rules(M) {
     }
     if (generic.join() !== 'an unknown code,no code, an unknown message') return 'the generic line answers a known refusal: ' + generic.join(', ');
     if (minute.join() !== 'over_request_rate_limit,429 with no code') return '"in a minute" answers something else: ' + minute.join(', ');
+    /* A RESET NOBODY ANSWERED IS SAID; ONE THE SERVER WOULD NOT MAIL IS NOT (outside audit 2026-12-25): only an address with an account is mailed, so that
+       refusal reads like any other address */
+    for (const [name, err, key] of [['with no network', { status: 0, message: 'Failed to fetch' }, 'network'], ['with the auth server down', { name: 'AuthRetryableFetchError', status: 503, message: '{}' }, 'network'],
+      ['asked too often', { code: 'over_request_rate_limit', status: 429, message: 'refused' }, 'rateLimited'], ['over the email limit', { code: 'over_email_send_rate_limit', status: 429, message: 'email rate limit exceeded' }, 'resetSent']]) {
+      const r = await AU.createAuth({ client: { auth: { ...mk(null).auth, resetPasswordForEmail: async () => ({ error: err }) } }, device: memStore(), tab: memStore(), redirectTo: 'https://x/' }).requestReset('a@b.co');
+      if (r.message !== C[key] || r.ok !== (key === 'resetSent')) return 'a reset ' + name + ' answers ' + JSON.stringify(r) + ', not ' + key;
+    }
     /* THE HOURLY EMAIL LIMIT SAYS AN HOUR, THE WAIT BETWEEN TWO EMAILS ITS OWN SECONDS (2026-12-18: one code for both, and both read "in a minute") */
     const SOON = 'For security purposes, you can only request this after 42 seconds.';
     if (!/Try again in an hour\.$/.test(C.emailLimit) || /minute|\bwe\b|[;—–]/i.test(C.emailLimit + C.emailSoon)) return 'the email limit words read ' + JSON.stringify([C.emailLimit, C.emailSoon]);
@@ -3754,6 +3766,9 @@ const CURVE_USE = Object.freeze({
   /* The Level a Scroll of Wrongful Death brings a hero to (2380-death-scrolls.sql), beside its Use Scroll: the server's own XP count with the scroll's, a
      forecast that gates nothing and is never sent. The server adds the XP, and the next envelope says the Level. */
   'src/shell/windows/inventory/scroll.js': ['charLevelFromXp'],
+  /* What the next skill Levels would add to a hit (Character's Damage tab, 2026-12-25): the engine's own hero built again with that skill's XP at
+     the next Level. It names no Level the server has not said, gates nothing and is never sent. */
+  'src/shell/hit-numbers.js': ['skillXpForLevel'],
   /* The wiki's public formulas (lane/b-wiki): it prints the curves themselves (XP to reach Level 10, 25, 50...) and works their example
      with the engine's own function, so the page cannot drift from it. It never reads a hero's XP or draws a hero's Level or bar. */
   'src/shell/wiki-model.js': ['MAX_LEVEL', 'charXpForLevel', 'isCapped', 'skillXpForLevel'],
@@ -3958,6 +3973,9 @@ const MUTANTS = [
   ["a new link is offered on any refusal","src/net/auth.js","unconfirmed: key === 'notConfirmed' };","unconfirmed: true };"],
   ["email limit: the hour reads as a wait of seconds","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailSoon';"],
   ["email limit: the short wait reads as an hour","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailLimit';"],
+  ["a day's sign-up limit reads as a minute's","src/net/auth.js","  if (/too many accounts/i.test(msg)) return 'signUpLimit';",""],
+  ["a refused reset reads as sent","src/net/auth.js","        if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);\n",""],
+  ["a reset tells which emails exist","src/net/auth.js","        if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);","        if (key) return fail(AUTH_COPY[key]);"],
   ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);",""],
   ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
   ["a sign-in server in trouble reads as an expired link","src/net/auth.js","NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed'","NEW_PASSWORD_SAYS, 'passwordFailed'"],

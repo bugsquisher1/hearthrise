@@ -11,11 +11,11 @@
 import { t } from '../../../render/player-text.js';
 import { gold } from '../../../render/format.js';
 import { itemName } from '../../widgets/bits.js';
-import { pieceSlotOf, suitOf } from './doll.js';
+import { pieceSlotOf, stackPieces, suitOf } from './doll.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { freePiecesOf, storedPiecesOf } from '../../../session/piece-sections.js';
-import { wearPiece, sellPiece, breakPiece, storePieces } from '../../../session/piece-intents.js';
+import { wearPiece, sellPiece, breakPiece, storePieces, lockPieces } from '../../../session/piece-intents.js';
 import { depositChest } from '../../open-chest.js';
 import { lateImport } from '../../../utils/late-import.js';
 import { pieceName } from '../../piece-words.js';
@@ -27,7 +27,7 @@ import { breakParts } from '../../../core/break-down.js';
 export const chestVerbs = () => lateImport(new URL('../../../session/storage-chests.js', import.meta.url).href + new URL(import.meta.url).search);
 
 /** The slot line's piece presses (data-hs-act). */
-export const PIECE_ACTS = new Set(['wear-piece', 'wear-piece-on', 'sell-piece', 'break-piece', 'store-piece']);
+export const PIECE_ACTS = new Set(['wear-piece', 'wear-piece-on', 'sell-piece', 'break-piece', 'store-piece', 'lock-piece']);
 
 /* A TRAIT PIECE (1072-piece-verbs.sql): one of the account's free pieces, as the server's `pieces` section holds it now. */
 export const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || null;
@@ -107,6 +107,16 @@ function storePieceAt(st, id, send, say) {
     t(p.stored ? 'bag.store_taking' : 'bag.store_putting'), () => t(p.stored ? 'bag.store_took_rare' : 'bag.store_put_rare', { item: pieceName(p) }), 'slot');
 }
 
+/** Lock a piece of the slot line, or unlock it (2950-rare-lock.sql): ONE hr_piece_lock over the Rares its row stands for.
+    @returns {undefined} */
+function lockPieceAt(st, id, send) {
+  const sc = st.sc, p = heldPiece(st, id);
+  if (sc.pending || !p) return;
+  const row = Array.from(stackPieces(freePiecesOf(st.cs).concat(storedPiecesOf(st.cs)).filter((x) => x.stored === p.stored)).of.values()).find((l) => l.some((x) => x.id === id)) || [p];
+  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;
+  send(() => lockPieces(st.account, st.cs, row, !p.locked), t(p.locked ? 'satchel.unlocking' : 'satchel.locking'), null, 'slot');
+}
+
 /** One piece press: the piece the button names (data-piece), on the slot the line is open on; true when it was one (each answer is the
     caller's `send`, handed up). */
 export function actPiece(st, action, el, repaint, send, say) {
@@ -114,6 +124,7 @@ export function actPiece(st, action, el, repaint, send, say) {
   if (action === 'wear-piece') return wearPieceIn(st, st.sc.slot, id, send, say) || true;
   if (action === 'wear-piece-on') return wearPieceOn(st, id, send, say) || true;
   if (action === 'sell-piece') return sellPieceAt(st, repaint, id, send) || true;
+  if (action === 'lock-piece') return lockPieceAt(st, id, send) || true;
   if (action === 'store-piece') return storePieceAt(st, id, send, say) || true;
   if (action === 'break-piece') return breakPieceAt(st, repaint, id, send) || true;
   return false;

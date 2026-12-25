@@ -76,7 +76,7 @@ export function check(o = {}) {
   const each = Array.from({ length: 1201 }, (_, i) => hour(1.8e12 - (1.8e12 % TOWN_ROUND_MS) + (i * TOWN_ROUND_MS) / 1200));
   ok(each.every((h, i) => h >= 0 && h <= 2 && Number.isInteger(h * 16) && (!i || Math.abs(h - each[i - 1]) <= 1 / 16)) && each[0] === each[1200], 'WL-HOUR the sky jumps, or slides between its steps');
   ok(each.filter((h) => h === 0).length >= 590 && each.filter((h) => h === 2).length >= 290 && hour(NaN) === 0 && hour(null) === 0, 'WL-HOUR the round has lost its day or its night, or an unread clock is not day');
-  ok(/if \(map\.kind === 'town'\) f\.hour = townHour\(serverNowOf\(character\)\);/.test(boot), 'WL-HOUR the town reads another clock than the server\'s');
+  ok(/if \(map\.kind === 'town'\) [^;]*\bf\.hour = townHour\(serverNowOf\(character\)\)/.test(boot), 'WL-HOUR the town reads another clock than the server\'s');
   const T = 32, all = { ox: 0, oy: 0, w: town.w * T, h: town.h * T }, points = town.lights.map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint }));
   const knight = { id: 'outfit_knight', x: 100, y: 60 }, inTown = (dusk) => pools({ map: town, state: { t: 0, hero: knight }, sprites: [{ id: 'square_bank', x: 900, y: 900 }], points, view: all, T, dusk, dim: dusk > 0 });
   ok(inTown(0).length === 0 && inTown(0.5).length > 4 && inTown(0.5).every((p) => p.k === 0.5 && p.tint !== 'hero'), 'WL-HOUR a lamp or window burns by day, or a hero glows in town');

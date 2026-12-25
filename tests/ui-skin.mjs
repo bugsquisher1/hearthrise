@@ -28,6 +28,7 @@
 //   US-9  today's interface names its own controls (the check of 2026-12-23: "Hunt Report" stood on the press that opens Hunt summary): with
 //         the switch off no part it draws holds a word only the new interface has, with it on those parts do; a line that sends the player to a
 //         press or a tab says its name as it is drawn, in English, Portuguese and Polish; a Talent never lists a figure of 0
+//   US-11 one of its stylesheets lost on the way is asked for again until it comes: one dropped answer cost the visit its action bar and dock
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | UI skin - the new interface stays behind its switch, and its windows fit
 // ci-run: node tests/ui-skin.mjs
@@ -37,7 +38,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COMPUTER_QUERY, heardTeam, mountUiSkin, pickUiSkin, skinFor, uiIron, waitsForTeam, UI_SKIN_EVENT, UI_SKIN_KEY, UI_TEAM_KEY } from '../src/render/ui-skin.js';
+import { COMPUTER_QUERY, heardTeam, mountUiSkin, pickUiSkin, sheetLink, skinFor, uiIron, waitsForTeam, UI_SKIN_EVENT, UI_SKIN_KEY, UI_TEAM_KEY } from '../src/render/ui-skin.js';
 import { setStyle, styleOffered } from '../src/render/ui-style.js';
 import { MOBILE_QUERY } from '../src/render/mobile-query.js';
 import { ironWidth, IRON_L_MAX } from '../src/shell/iron-sizes.js';
@@ -285,6 +286,18 @@ function checks(o = {}) {
   const off = fakePage({ stored: null, phone: false });
   mount(off.win); off.phone(true); off.phone(false);
   if (!drawsNothing(off.state()) || off.told.length) fail('US-7', 'with the switch off a size change must draw nothing and tell nobody, drew ' + JSON.stringify([off.state(), off.told]));
+  /* US-11 */
+  const pauses = [], links = [], real = globalThis.setTimeout, home = {};
+  const page = { createElement: () => { const l = { parentNode: home, setAttribute() {}, replaceWith(x) { l.parentNode = null; links.push(x); } }; return l; } };
+  try {
+    globalThis.setTimeout = /** @type {any} */ ((f, ms) => { pauses.push(ms); f(); });
+    links.push((o.sheetLink || sheetLink)(page, 'iron', 'iron.css?v=1'));
+    for (let i = 0; i < 4; i++) { const l = links.at(-1); if (l.onerror) l.onerror(); }
+    const last = links.at(-1);
+    if (pauses.join() !== '1000,3000,8000,8000' || links.length !== 5 || last.href !== 'iron.css?v=1' || last.rel !== 'stylesheet') fail('US-11', 'a stylesheet lost four times must be asked for again after 1, 3, 8 and 8 s, was after ' + pauses.join() + ' (' + links.length + ' asks)');
+    last.parentNode = null; if (last.onerror) last.onerror();
+    if (links.length !== 5) fail('US-11', 'a stylesheet taken out of the page (today\'s game again) must not be asked for again');
+  } finally { globalThis.setTimeout = real; }
   return bad;
 }
 
@@ -293,6 +306,7 @@ function selftest() {
   const say = (ok, what) => { console.log((ok ? '  ok    ' : '  FAILED ') + what); if (!ok) n++; };
   const has = (bad, id) => bad.some((b) => b.startsWith(id + ' '));
   say(!checks().length, 'the tree is green');
+  say(has(checks({ sheetLink: (d, n, href) => Object.assign(d.createElement('link'), { rel: 'stylesheet', href }) }), 'US-11'), 'US-11: a lost stylesheet nobody asks for again is red');
   say(has(checks({ pick: () => ({ pick: 'iron', store: null }) }), 'US-1'), 'US-1: a switch that is always on is red');
   say(has(checks({ pick: (s) => (/ui=off/.test(s) ? { pick: 'iron', store: 'iron' } : pickUiSkin(s, null)) }), 'US-1'), 'US-1: ?ui=off that leaves it on is red');
   say(has(checks({ skinFor: (a, b, c) => skinFor(a, b === 'off' ? '' : b, c) }), 'US-1'), 'US-1: a pick that beats the team\'s "off" is red');

@@ -40,7 +40,7 @@ export function giverOf(holders, heroes, to) {
 export function itemSays(heroes, item) {
   const it = ITEMS[item];
   if (!it || !it.slot || it.slot === 'ammo') return '';
-  const rows = rowsFor(item, heroes), row = ['best', 'tradeoff'].map((v) => rows.find((r) => r.verdict === v)).find(Boolean);
+  const rows = rowsFor(item, heroes), row = ['best', 'tradeoff'].map((v) => rows.find((r) => r.verdict === v && !r.offRole)).find(Boolean);
   return row ? t(row.verdict === 'best' ? 'summary.for_upgrade' : 'summary.for_side', { name: row.hero.name }) : '';
 }
 

@@ -1436,7 +1436,7 @@ const MUTANTS = [
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
-  ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
+  ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!walks', 'const act = swing && !p.moving && (!walks'],
   ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;', 'const ox = stood ? stood.x : p.x, oy = stood ? stood.y : p.y;'],
   ['a walking hero slides through its whole swing (SC-42)', 'src/hunt-view/scene.js', 'const swing = hook.onTheMove(act, now) ? ', 'const swing = act ? '],
   ['a one-shot turns with a foe that walks (SC-35)', 'src/hunt-view/scene.js', 'look = held === null ? now : held;', 'look = now;'],

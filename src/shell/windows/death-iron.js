@@ -85,8 +85,9 @@ export function barOf(lv, row) {
 function partyRows(ctx, d, way) {
   const mate = way.mate || ctx.character, out = [], h = huntOf(mate);
   let plays = way.hunt ? leadPlays(ctx.account, mate.slot, way.hunt) : null;
-  /* until the party's hunt saves after the death (98 s played, review H147) its Risk still reads as before: the rule says what it is now. A hunt begun since keeps its own */
-  if (plays && plays.risk && (!plays.from || plays.from === plays.risk) && RISKS[plays.risk] && h && h.huntFromMs !== null && h.huntFromMs <= d.row.atMs) plays = { from: plays.risk, risk: RISKS[plays.risk].afterDeath };
+  /* until the party's hunt saves after the death (98 s played, review H147) its Risk still reads as before: the rule says what it is now. A hunt begun since keeps its own, and a Risk whose start the server
+     did not send (a member not in the hunt) is said as it stands: it was lowered a second time, "Steady → Careful" after a death on Bold (2026-12-25) */
+  if (plays && plays.risk && plays.from === plays.risk && RISKS[plays.risk] && h && h.huntFromMs !== null && h.huntFromMs <= d.row.atMs) plays = { from: plays.risk, risk: RISKS[plays.risk].afterDeath };
   const lowered = !!plays && !!plays.from && plays.from !== plays.risk;
   if (plays && plays.risk) out.push([t('early.dc_risk'), (lowered ? t('hunts.stance_' + plays.from) + ' \u2192 ' : '') + t('hunts.stance_' + plays.risk)]);
   const name = nameOf(d.cs), falls = [mate, d.cs, ctx.character].map((o) => ((huntReportOf(o) || {}).falls || []).filter((f) => f.pm === 0 && f.name === name)).find((l) => l.length) || [];
@@ -115,12 +116,12 @@ export function patchDeathCard(body, ctx) {
     if (host.getAttribute('data-at') !== key) { host.innerHTML = IK.bar('xp', bar.left, '', 'thin'); const u = ctx.doc.createElement('u'); u.style.left = bar.left * 100 + '%'; u.style.width = bar.lost * 100 + '%'; host.firstElementChild.append(u); attr(host, 'data-at', key); }
     attr(host, 'title', t('early.dc_bar', { level: bar.level, pct: Math.floor(bar.left * 100) }));
   }
-  /* ...and once the hero holds every Blessing again, the row says so: Bless under it was pressed (next-copy review H15) */
-  const used = row.blessings > 0 || !!row.saved, missing = blessingsMissing(cs), blessed = missing === false ? ['hunts.f_blessing_on', 'gain'] : [used ? 'early.dc_used' : 'early.dc_none', ''];
+  /* what THIS death had, as the Hunt Report says it: a Blessing bought since reads on the press under it, Blessed (played on v0.3.49, 2026-12-25: "Active" stood under an XP loss it never cut) */
+  const used = row.blessings > 0 || !!row.saved, missing = blessingsMissing(cs);
   paintRows(q('.dc-sum > .dc-rows'), ctx.doc, [
     row.levelFrom !== null && row.levelTo < row.levelFrom ? [t('early.dc_level'), row.levelFrom + ' \u2192 ' + row.levelTo, 'loss'] : null,
     ...Object.keys(lost).filter((k) => k !== 'level' && lost[k] > 0).sort().map((k) => [t('early.dc_skill_lost', { skill: skillWord(k) }), MINUS + whole(lost[k]), 'loss']),
-    row.saved === undefined && missing !== false ? null : [t('early.dc_blessing'), t(blessed[0]), blessed[1]],
+    row.saved === undefined ? null : [t('early.dc_blessing'), t(used ? 'early.dc_used' : 'early.dc_none'), ''],
     row.saved && row.saved.level > 0 ? [t('early.dc_saved'), whole(row.saved.level), 'gain'] : null,
   ]);
   /* ── the party that hunts on ── */

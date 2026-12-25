@@ -27,6 +27,7 @@
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off; why a piece cannot be given stands once (H174)
 //   IL-16 at 1366 x 641, in the three languages: Equip and Sell stand beside More, which holds every other press; the heroes under the presses are
 //         counted on the line over them and a press on it brings them up; Escape shuts More before the window. At 768 every press is out, with no More
+//   IL-24 a Trade-off reads Compare; a verdict's press and the pointer over the worn piece show both items side by side; Escape shuts only that
 //   IL-17 a Signature names the ability its rule starts from, plain with it on the action bar, in red without it or with a weapon that has none;
 //         a rule that starts from no ability has no such row
 //   IL-18 at 1366 x 641 in Portuguese the longest hover card stands whole on the page, its last row too
@@ -36,11 +37,14 @@
 //   IL-22 an item given to another hero shuts the window: the next item's Equip never stands where Give was (new-player review 2026-12-23)
 //   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list, its press free to use and naming no price (0 since 2026-12-23); with none held there is no Imbue.
 //         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
+//   IL-25 a locked Rare's padlock stands on its Item Level, never behind it (v0.3.52's play session, 2026-12-25: only the shackle showed)
+//   IL-23 a helm for an empty head says the basic attack it comes to, least to most with its change, under Attributes, and Compare All Stats says it for
+//         every hero (owner 2026-12-25: "min/max hits")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
-// mutant-anchors: src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js
+// mutant-anchors: src/shell/pair-view.js src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
 
@@ -65,14 +69,16 @@ const CARD = () => { const c = document.querySelector('.hw-tip.is-on'); return c
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
-      if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5')) break;
+      if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5', 'IL-23')) break;
       const at = ' at ' + viewport.width + 'x' + viewport.height, tag = 'item-' + viewport.width + '-';
       const { ctx, page, errors, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: town });
       if (!up || !(await openBag(page))) { fails.push('IL-1 CONTROL: the Inventory did not open' + at); await ctx.close(); continue; }
       await page.waitForTimeout(700);
-      if (runs('IL-1', 'IL-2')) for (const id of ['iron_helm', 'apprentice_staff']) {
+      if (runs('IL-1', 'IL-2', 'IL-23')) for (const id of ['iron_helm', 'apprentice_staff']) {
         await go(page, B + '.hw-pocket[data-item="' + id + '"]');
         await shot(page, tag + id);
+        const basic = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-facts .ik-row')].map((x) => x.textContent).filter((x) => x.startsWith('Basic Attack')), B);
+        if (basic.length !== 1 || !/^Basic Attack\d+–\d+ \([+−][\d.]+%\)$/.test(basic[0])) fails.push('IL-23 ' + id + ' says of the basic attack ' + JSON.stringify(basic) + at);
         await go(page, B + '[data-hs-act="it-wide"]');
         const t = await page.evaluate((b) => {
           const trs = [...document.querySelectorAll(b + '.it-table tr')], bad = [];
@@ -82,6 +88,8 @@ async function checks(overrides, shots, opts) {
         await shot(page, tag + id + '-all');
         if (t.cols !== 4) fails.push('IL-1 CONTROL: the comparison has ' + t.cols + ' heroes, not four' + at);
         if (t.bad.length) fails.push('IL-1 words run out of their column' + at + ': ' + t.bad.slice(0, 4).join(', '));
+        const hits = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-table tr')].filter((x) => x.firstElementChild.textContent === 'Basic Attack').flatMap((x) => [...x.children].slice(1).map((c) => c.innerText.trim().replace(/\s+/g, ' '))), B);
+        if (hits.length !== 4 || hits.some((x) => !/^\d+–\d+ \([+−][\d.]+%\)$/.test(x))) fails.push('IL-23 Compare All Stats says of the basic attack ' + JSON.stringify(hits) + at);
         const wide = await page.evaluate(SEAT, B);
         await go(page, B + '[data-hs-act="it-wide"]');
         const back = await page.evaluate(SEAT, B);
@@ -152,6 +160,15 @@ async function checks(overrides, shots, opts) {
         if (!lore) fails.push('IL-5 CONTROL: no description on the stack ' + stack + at); else if (!/[^.][.!?]$/.test(lore)) fails.push('IL-5 the description ends without its period' + at + ': ' + lore);
       }
       if (errors.length) fails.push('IL-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('IL-25')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.pieces.pieces[0].locked = true; } });
+      const at = up && await openBag(page) ? await page.evaluate((b) => { const c = document.querySelector(b + '.hw-pocket[data-piece].is-locked'), k = c && c.querySelector('.hw-lock svg, .hw-lock .hs-glyph'), l = c && c.querySelector('.gm-il');
+        return k && l && k.getClientRects().length ? { lock: k.getBoundingClientRect().bottom, level: l.getBoundingClientRect().top } : null; }, B) : null;
+      if (!at) fails.push('IL-25 CONTROL: no locked Rare with its padlock and Item Level in the bag');
+      /* the number's own ink starts 3 px down its line */
+      else if (at.lock > at.level + 3) fails.push('IL-25 the padlock is ' + Math.round(at.lock - at.level) + ' px into its Item Level');
       await ctx.close();
     }
     if (runs('IL-7')) {
@@ -308,6 +325,32 @@ async function checks(overrides, shots, opts) {
           if (r.on || !/staff/i.test(next) || /within a minute/.test(next)) fails.push('IL-12 the next item opened reads ' + next.replace(/\n/g, ' · '));
         }
       }
+      await ctx.close();
+    }
+    /* IL-24 BOTH ITEMS SIDE BY SIDE (owner 2026-12-25: "instead of Trade-off, hit "compare""): a Trade-off reads Compare; every verdict opens the two items; the
+       worn slot it is read against shows the same under the pointer, and its plain card with nothing open */
+    if (runs('IL-24')) {
+      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.equipment = { weapon: 'oak_staff', body: 'banded_robe_body' }; e.inventory = Object.assign({}, e.inventory, { banded_platebody: 1 }); } });
+      const READ = (b) => ({ ends: [...document.querySelectorAll(b + '.it-rows .it-v')].map((e) => e.textContent.trim()), heads: [...document.querySelectorAll('.pv-over .pv-head b')].map((e) => e.textContent), tip: [...document.querySelectorAll('.hw-tip.is-on .pv-head b')].map((e) => e.textContent) });
+      if (!up || !(await openBag(page))) fails.push('IL-24 CONTROL: the Inventory did not open');
+      else {
+        await page.hover(B + '.hw-doll [data-slot="body"]'); await page.waitForTimeout(400);
+        const bare = await page.evaluate(READ, B);
+        await go(page, B + '.hw-pocket[data-item="banded_platebody"]');
+        const side = await page.evaluate(READ, B);
+        await page.hover(B + '.hw-doll [data-slot="body"]'); await page.waitForTimeout(900);
+        const over = await page.evaluate(READ, B);
+        await go(page, B + '.it-rows > li:nth-child(2) .it-v'); await page.waitForTimeout(500);
+        const both = await page.evaluate(READ, B);
+        await shot(page, 'item-side-by-side');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+        const shut = await page.evaluate(READ, B), open24 = await page.$(B + '.iv-item.is-on');
+        if (bare.tip.length) fails.push('IL-24 a worn slot compares with nothing open: ' + bare.tip);
+        if (side.ends.length !== 4 || side.ends.some((x) => /Trade-off/i.test(x)) || !side.ends.includes('Compare')) fails.push('IL-24 a Trade-off reads ' + side.ends);
+        for (const [what, got] of [['the pointer over the worn body', over.tip], ['a verdict pressed', both.heads]]) if (got.join() !== 'Banded Robe Top,Banded Platebody') fails.push('IL-24 ' + what + ' shows ' + JSON.stringify(got));
+        if (shut.heads.length || !open24) fails.push('IL-24 Escape closes more than the comparison');
+      }
+      if (errors.length) fails.push('IL-24 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     if (runs('IL-13')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
@@ -530,13 +573,19 @@ async function checks(overrides, shots, opts) {
 
 const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
+  ['IL-25 the padlock sits a text line lower', 'src/styles/iron.css', 'top: calc(9 * var(--m-ap)); line-height: 0; }', 'top: calc(9 * var(--m-ap)); }'],
+  ['IL-24 the word Trade-off comes back', INV + 'iron-item.js', "const v = r.verdict, side = v === 'tradeoff'", 'const v = r.verdict, side = false'],
+  ['IL-24 the worn slot shows only itself', INV + 'iron-item.js', 'attr(s, k, on ? v : null)', 'attr(s, k, null)'],
+  ['IL-24 Escape reaches the window under it', 'src/shell/pair-view.js', "if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } e.stopPropagation();", "if (e.key === 'Escape') shut();"],
+  ['IL-23 the change in hits is left out', 'src/shell/windows/inventory/iron-item.js', "else if (hits && (hits.basicPm || hits.hitPm))", 'else if (false)'],
+  ['IL-23 the comparison leaves the hits out', 'src/shell/windows/inventory/iron-item.js', "(moved('basicPm') ?", '(false ?'],
   ['IL-22 Give picks the next item', INV + 'item-acts.js', "action === 'm-give' ? HANDED : null", 'null'],
   ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
   ['IL-21 Imbue shows with none held', INV + 'item-presses.js', '  return !!sec && (held.some((x) => imbueSlotOf(', '  return !!sec && (true || held.some((x) => imbueSlotOf('],
   ['IL-21 Work\'s sheet takes the names of every list', 'src/styles/work.css', '.hw-job-fit-name { display: block;', '.hw-fit-name { display: block;'],
   ['IL-11 the two rows are read off squares a page hides', INV + 'iron.js', "root.querySelector('.iv-view').offsetHeight * 24", "((root.querySelector('.iv-cells .hw-pocket') || root).offsetHeight ? root.querySelector('.iv-view').offsetHeight : 0) * 24"],
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],
-  ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, null); tellHud(pane, ctx); return;', 'versus(root, null); return;'],
+  ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, st, null); tellHud(pane, ctx); return;', 'versus(root, st, null); return;'],
   ['IL-1 four columns of one width', SHEET, '.it-table { width: 100%; ', '.it-table { width: 100%; table-layout: fixed; '],
   ['IL-2 the window shrinks to a question', INV + 'item-place.js', 'Math.max(own, held)', 'own'],
   ['IL-3 the effect runs on after the name', SHEET, '.it-trait.is-named > b { display: block; ', '.it-trait.is-named > b { '],

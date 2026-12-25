@@ -2143,7 +2143,7 @@ Steady's band is 0.95 to 1.05 (EL-PAY): every open ground now reads 0.976 to 1.0
 
 **Known.** The plain Level 30 Seam Jasper Band costs 1,500 gp, so a perk ring is a sidegrade past Level 30, not a rung. A healer holding the Farmhouse Crook (Surge 20%) gains nothing from the Bellows Ring, because a perk counts once a hero, and takes one of the other two.
 
-**Not done.** Necklaces and a Level 20 off-hand step. The Ironbound Shield and Oakboard Spellbook stay out of the Shop: both are Rare reveals at the Glade (about 31 hours each), and the Shop never sells what a Rare reveals (`drop-tables` loot-structure). So a tank keeps its Bronze-Rimmed Shield until one drops or Level 20's shelf. Moving both rows to `scarce`, then one id each in SHOP_ARMORY, opens it.
+**Not done.** Necklaces and a Level 20 off-hand step. The Ironbound Shield and Oakboard Spellbook are sold from Level 10 since 2026-12-25 (S-377), at 1 hour of wage: they drop plain from the first ground on.
 
 ## 37. A larger house makes hunting blocks cheaper (2026-12-22, designer; systems audit item 11)
 

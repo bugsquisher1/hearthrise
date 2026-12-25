@@ -12,7 +12,7 @@ import { ITEMS } from '../../../data/items.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { nameOf } from '../../../session/item-sections.js';
-import { sellPiece, breakPiece, givePiece } from '../../../session/piece-intents.js';
+import { sellPiece, breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lateImport } from '../../../utils/late-import.js';
 import { breakParts } from '../../../core/break-down.js';
 import { runIntent, refusalText } from '../../intent-words.js';
@@ -21,6 +21,7 @@ import { isRareOnly } from '../../hunt-ground-facts.js';
 import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
 import { huntGear } from '../../gear-gate.js';
 import { isWorn } from './item-facts.js';
+import { actPair } from '../../pair-view.js';
 import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection, pressSelect } from './selection.js';
@@ -65,6 +66,7 @@ function pickRare(st, ev, el) {
 
 export function actItem(ctx, action, ev, el, repaint) {
   const st = stateOf(ctx), { sc } = st, type = ev.type;
+  if (actPair(ctx, action, ev, el)) return true;   // both items side by side: Compare, or the pointer over the worn one
   /* the tooltip says less than the window open on the same thing: it stays down there */
   if (type === 'mouseover' && el.matches('.is-cur, .is-picked') && !st.sc.slot && subjectOf(st)) { hideTip(ctx.doc); return true; }
   if (st.door && actAtStore(ctx, st, action, ev, el, repaint)) return true;
@@ -87,6 +89,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   if (action === 'it-close') { open(sc, {}); repaint(); return true; }
   const sub = subjectOf(st);
   if (!sub || el.disabled) return false;
+  if (action === 'm-lock' && sub.piece) { lockRare(st, sub, repaint); return true; }
   if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub, action === 'm-give' ? HANDED : null); sc.ask = null; } return false; }
   if (sc.pending) return true;
   const D = itemDoors, send = (fn, busy, done, at) => speak(st, repaint, fn, busy, done, at);
@@ -104,7 +107,7 @@ export function actItem(ctx, action, ev, el, repaint) {
       actReroll(st, 'reroll-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
       if (sc.reroll) sc.reroll.item = true;
       return true;
-    case 'it-carry': sc.slot = pieceSlotOf(sub.piece); return actCarry(st, 'carry-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
+    case 'it-carry': sc.slot = pieceSlotOf(sub.piece); sc.carryItem = true; return actCarry(st, 'carry-piece', asEl({ 'data-piece': sub.piece.id }), repaint, send);
     case 'it-store': depositRare(st, sub, send); return true;
     case 'it-sell': sell(st, sub, repaint); return true;
     case 'it-ask': ask(st, sub, el); repaint(); return true;
@@ -113,6 +116,14 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-rule': sc.ask = null; D.doRule(st, sub.id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }
+}
+
+/* a cell of identical Rares locks whole, as a stack does (2950-rare-lock.sql); the lock on the cell and the lit press are the answer */
+function lockRare(st, sub, repaint) {
+  if (st.sc.pending) return;
+  const on = !sub.piece.locked;
+  st.sc.ask = null;
+  speak(st, repaint, () => lockPieces(st.account, st.cs, sub.same || [sub.piece], on), t(on ? 'satchel.locking' : 'satchel.unlocking'), null, 'item');
 }
 
 /* one subject at a time; the slot's list and an old answer leave with the last one */

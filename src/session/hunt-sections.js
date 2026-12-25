@@ -416,6 +416,9 @@ function viewOf(v, price) {
     /* the Level XP a live event added: the session's (analyzerFrom sets the hero's), 0 for a view that has none */
     eventXp: 0,
     waste: num(v.waste), balance: num(v.balance),
+    /* A RUNNING CLIMB'S FIRST FLOORS (2960-climb-gold-live.sql): the gold they paid and that an hour, beside `coins`, never in it. The server sends them
+       only while the climb runs; the live figures add them (../shell/hud-predict.js climbed), the end report adds its own. */
+    climbGold: num(v.first_gold), climbGoldH: num(v.first_gold_h),
     trainingXp: isObj(v.xp) ? total(Object.fromEntries(train)) : null,
     /* Each combat skill trained this session, most first: its XP and (the hero's, rated) its XP an hour and the
        time to its next level (the server's eta_h, hours; 0 = maxed and absent = unrated or the party's: null). */
@@ -498,10 +501,10 @@ export function huntTargetKindOf(cs) {
 
 /* THE PARTY'S VIEW. The server's figure sums its members' sessions, and every hero present is credited every kill
    (hunt-rewards.js payKill), so its `kills` counts each monster once per hero (blind playtest 2026-10-31: 1,710 for 855
-   kills; the sum is right for XP and gold, which each hero really earns). A monster dies once: this hero's own count. */
+   kills; the sum is right for XP and gold, which each hero really earns). A monster dies once: the server's `room_kills`, the most any one hero counted. `ms`: the party's own time. */
 function partyViewOf(v, hero, price) {
   const party = viewOf(v, price);
-  return party ? Object.assign(party, { kills: hero.kills }) : null;
+  return party ? Object.assign(party, { kills: num(v.room_kills) ?? hero.kills, ms: num(v.hunt_ms) }) : null;
 }
 
 /** `hunt_analyzer`: the server's session stats, hero and party. Null for a free character or no hunt. */

@@ -32,7 +32,9 @@ import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-wor
 import { traitName, traitUse } from '../../../render/source-names.js';
 import { signatureRuleOf, signatureNeedOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
+import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { itemOf, ammoDamage, stackClash, stackMates } from '../../item-verdicts.js';
+import { hitsAfter, changePct } from '../../hit-swap.js';
 import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
@@ -57,8 +59,8 @@ export function itemHtml() {
 const sec = (title, side = '') => '<div class="it-sec">' + IK.sec(title) + (side ? '<span class="it-side">' + side + '</span>' : '') + '</div>';
 
 /* ── the head: the picture, the name, what it is, and the numbers asked for first ── */
-function headHtml(st, ctx, sub, price, sold) {
-  const { id, piece } = sub, it = ITEMS[id] || {}, locked = !!(st.rules && st.rules.locked.has(id)), out = [];
+export function headHtml(st, ctx, sub, price, sold) {
+  const { id, piece } = sub, it = ITEMS[id] || {}, locked = piece ? piece.locked : !!(st.rules && st.rules.locked.has(id)), out = [];
   const small = (act, glyph, label, on, off) => '<button type="button" class="hh-tool is-link it-small' + (on ? ' is-lit' : '') + '" data-hs-act="' + act + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (off ? ' disabled' : '') + '>'
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
   const il = piece ? pieceLevel(piece) : sub.itemLevel;
@@ -74,7 +76,7 @@ function headHtml(st, ctx, sub, price, sold) {
   else if (price === null && !sub.slot && st.shop) out.push(IK.row(t('details.shop_value'), t('details.no_value')));
   if (price !== null && sub.qty > 1 && !sold) out.push(IK.row(t('details.stack_value'), gold(price * sub.qty), { tone: 'gold' }));
   const link = ctx.account && ctx.account.social && !piece ? small('m-link', 'uiChat', t('details.link'), false) : '';
-  const lock = piece || sub.slot ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, !st.rules || st.sc.pending);
+  const lock = sub.slot && !piece ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, (!piece && !st.rules) || st.sc.pending);   // a Rare's is its own row's, worn or not (2950)
   return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'
     + '<div class="it-name"><b class="it-title ' + (piece ? pieceGem(piece) : '') + '">' + esc(piece ? pieceName(piece) : itemName(id)) + '</b>'
     + '<small>' + (piece ? '<i class="' + pieceGem(piece) + '">' + esc(standingWord(piece)) + '</i> ' : '') + esc(typeWords(id, piece)) + '</small>'
@@ -100,6 +102,7 @@ function traitsHtml(st, id, piece, mine, rows) {
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
+const hitWords = (h, gap = ' ') => esc(whole(h.basic[0]) + '–' + whole(h.basic[1])) + gap + '<i class="it-dx ' + tone(h.basicPm) + '">(' + changePct(h.basicPm) + ')</i>';
 const HALF_ROW = 24, HOLE = '\u0001';
 function factsHtml(st, sub, mine, rowsOf = []) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
@@ -116,6 +119,10 @@ function factsHtml(st, sub, mine, rowsOf = []) {
     return IK.row(statName(k), esc(v ? statText(k, v) : '0') + (slot || ammo ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? statText(k, d) : '0') + ')</i>'), { html: true, cls: long(k) ? 'is-wide' : '', attrs: statTip(k) ? { title: statTip(k) } : undefined });
   });
   if (ammo) rows.push(IK.row(statName('damage'), ammoDamage(id) ? statText('damage', ammoDamage(id)) : '0%'));
+  /* what the viewed hero's hits become with it on: the least and most of a basic attack, or what a Healer's heals gain */
+  const hits = slot || !mine ? null : hitsAfter(mine, itemOf(piece || id));
+  if (hits && mine.role === 'healer' && hits.healsPm) rows.push(IK.row(t('details.hits_heals'), changePct(hits.healsPm), { tone: hits.healsPm > 0 ? 'gain' : 'loss' }));
+  else if (hits && (hits.basicPm || hits.hitPm)) rows.push(IK.row(t('details.hits_basic'), hitWords(hits), { html: true }));
   /* what an armor's weight gives its hero, as the hover card says it: a share of the hero's own Health or Mana */
   const gives = pieceVital(id), had = worn ? pieceVital(worn.id) : null;
   for (const pool of ['hp', 'mana']) {
@@ -136,7 +143,11 @@ function factsHtml(st, sub, mine, rowsOf = []) {
 
 /* ── the heroes: one row each, or the whole table ── */
 const VERDICT = Object.freeze({ best: 'up', upgrade: 'up', tradeoff: 'side', build: 'side', downgrade: 'down', cannot: 'no', worn: 'no', same: 'no' });
-const chip = (v) => '<span class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '"><i aria-hidden="true"></i>' + esc(t('details.verdict_' + v)) + '</span>';
+/* a row's verdict, and the press that opens both items side by side (../../pair-view.js): a Trade-off says Compare in its place (owner 2026-12-25), and any
+   other verdict opens the same. Two presses don't fit a row: the changes took a second line, and the window grew under Chat at 1366 */
+const chip = (r, x) => { const v = r.verdict, side = v === 'tradeoff', worn = v === 'worn', words = t(side ? 'details.pair_open' : 'details.verdict_' + v), tag = worn ? 'span' : 'button';
+  return '<' + tag + (worn ? '' : ' type="button" data-hs-act="pair" title="' + esc(t('details.compare')) + '" ' + Object.entries(pairAttrs({ slot: r.hero.slot, eq: r.slot, x })).map(([k, w]) => k + '="' + esc(w) + '"').join(' '))
+    + ' class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '">' + (side ? '' : '<i aria-hidden="true"></i>') + esc(words) + '</' + tag + '>'; };
 const reqWords = (n) => (n.req === 'level' ? t('item.need_level', { level: n.level }) : t('item.need_skill', { skill: skillWord(n.req), level: n.level }));
 
 /* how many lines the chips `words` take in a row's middle column (about ROW_CHARS letters at 1366), each chip whole on its line where it fits */
@@ -167,7 +178,8 @@ export function rowHtml(r, most, lines = 2) {
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }
 
-function tableHtml(rows, me) {
+function tableHtml(rows, me, item, x) {
+  const hits = new Map(rows.map((r) => [r, hitsAfter(r, item)])), moved = (k) => rows.some((r) => hits.get(r) && hits.get(r)[k]);
   const keys = [], traits = [];
   for (const r of rows) {
     for (const c of r.changes) if (!keys.includes(c.key)) keys.push(c.key);
@@ -180,17 +192,19 @@ function tableHtml(rows, me) {
     + line(t('details.replaces'), (r) => td(over(r), r.verdict === 'worn' ? 'is-whole' : ''), 'it-over')
     + (rows.some((r) => r.levels) ? line(t('item.item_level'), (r) => (none(r) ? td('–', 'is-dim') : r.levels ? td(levelStep(r.levels), tone(r.levels)) : td('0', 'is-dim'))) : '')
     + keys.map((k) => line(statName(k), (r) => { const c = r.changes.find((x) => x.key === k); return none(r) ? td('–', 'is-dim') : c ? td(statText(k, c.delta), tone(c.delta) + (c.main ? '' : ' is-dim')) : td('0', 'is-dim'); })).join('')
+    + (moved('basicPm') ? line(t('details.hits_basic'), (r) => (hits.get(r) ? '<td>' + hitWords(hits.get(r), '<br>') + '</td>' : td('–', 'is-dim'))) : '')
+    + [['hitPm', 'sheet.hit_chance'], ['abilitiesPm', 'details.hits_abilities'], ['healsPm', 'details.hits_heals']].filter(([k]) => moved(k)).map(([k, label]) => line(t(label), (r) => { const v = hits.get(r) && hits.get(r)[k]; return Number.isInteger(v) ? td(changePct(v), v ? tone(v) : 'is-dim') : td('–', 'is-dim'); })).join('')
     + (rows.some((r) => r.freed) ? line(t('satchel.offhand'), (r) => (r.freed ? td(t('details.empty_slot'), 'is-loss') : td('–', 'is-dim'))) : '')
     + traits.map((x) => line(x.signature ? t('item.rarity_signature') : traitRules({ base: '', traits: [x] })[0].head, (r) => (r.gain.some((y) => same(x, y)) ? td(t('details.new'), 'is-gain') : r.lost.some((y) => same(x, y)) ? td(t('details.lost'), 'is-loss') : td('–', 'is-dim')))).join('')
-    + line(t('details.result'), (r) => '<td class="is-' + VERDICT[r.verdict] + '">' + esc(t('details.verdict_' + r.verdict)) + '</td>', 'it-end') + '</table>';
+    + line(t('details.result'), (r) => '<td class="is-' + VERDICT[r.verdict] + '">' + (r.verdict === 'tradeoff' ? pairBtn({ slot: r.hero.slot, eq: r.slot, x }, 'is-link') : esc(t('details.verdict_' + r.verdict))) + '</td>', 'it-end') + '</table>';
 }
 const same = (a, b) => (a.signature || null) === (b.signature || null) && a.id === b.id && a.rank === b.rank;
 
-function heroesHtml(st, rows, wide, slim, short) {
+function heroesHtml(st, rows, wide, slim, short, item, x) {
   const can = rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
   const more = can ? '<button type="button" class="hh-tool is-link it-more" data-hs-act="it-wide" aria-pressed="' + wide + '">' + esc(t(wide ? 'details.compare_less' : 'details.compare_all')) + '</button>' : '';
-  return sec(t('details.compare'), more) + (wide && can ? tableHtml(rows, st.cs.slot)
-    : '<ul class="it-rows">' + rows.map((r) => '<li' + (r.hero.slot === st.cs.slot ? ' class="is-me"' : '') + '><b class="it-hero">' + esc(r.hero.name) + '</b><span class="it-chg">' + rowHtml(r, slim ? 2 : 3, short ? 1 : 2) + '</span>' + chip(r.verdict) + '</li>').join('') + '</ul>');
+  return sec(t('details.compare'), more) + (wide && can ? tableHtml(rows, st.cs.slot, item, x)
+    : '<ul class="it-rows">' + rows.map((r) => '<li' + (r.hero.slot === st.cs.slot ? ' class="is-me"' : '') + '><b class="it-hero">' + esc(r.hero.name) + '</b><span class="it-chg">' + rowHtml(r, slim ? 2 : 3, short ? 1 : 2) + '</span>' + chip(r, x) + '</li>').join('') + '</ul>');
 }
 
 /* ── the window ── */
@@ -201,7 +215,7 @@ export function patchItem(root, st, ctx) {
   attr(pane, 'data-item', sub ? sub.id : '');
   for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-picked', !!sub && sub.slot === s.getAttribute('data-slot'));
   if (!sub || (sc.ask && sc.ask.key !== sub.key)) sc.ask = null;
-  if (!sub) { placeItem(root, pane, ctx, false); versus(root, null); tellHud(pane, ctx); return; }
+  if (!sub) { placeItem(root, pane, ctx, false); versus(root, st, null); tellHud(pane, ctx); return; }
   const gear = isWorn(sub.id), rows = gear ? heroRows(st, sub) : [], mine = rows.find((r) => r.hero.slot === st.cs.slot) || null;
   const lv = levelOf(st.cs), at = placeItem(root, pane, ctx, true);
   const s = Object.assign({}, st, { level: lv ? lv.level : null, away: outHunting(st.cs) });
@@ -214,17 +228,19 @@ export function patchItem(root, st, ctx) {
   /* the whole table takes the place of the attributes and Traits it repeats */
   markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine, rows));
   /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
-  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short) : '');
+  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short, itemOf(sub.piece || sub.id), sub.piece ? sub.piece.id : sub.id) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');
   patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
-  versus(root, !sub.slot && mine && mine.worn ? mine.slot : null);
+  versus(root, st, !sub.slot && mine && mine.worn ? { slot: mine.hero.slot, eq: mine.slot, x: sub.piece ? sub.piece.id : sub.id } : null);
   seatItem(root, pane, sub.key);
   tellHud(pane, ctx);
 }
 
 const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? shownLevel(tp.itemLevel) + plusOf(sub.id, sub.piece) : shownLevel(itemOf(sub.piece || sub.id).il); };
-/* the worn piece it is read against, marked on the doll */
-function versus(root, slot) { for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-versus', s.getAttribute('data-slot') === slot); }
+/* the worn piece it is read against, marked on the doll: the pointer over it shows the two side by side (../../pair-view.js) */
+function versus(root, st, pair) {
+  for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) { const on = !!pair && s.getAttribute('data-slot') === pair.eq; cls(s, 'is-versus', on); for (const [k, v] of Object.entries(pairAttrs(pair || { slot: st.cs.slot, x: '' }))) attr(s, k, on ? v : null); }
+}
 

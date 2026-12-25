@@ -81,7 +81,7 @@ export const SETWIN_TEXT = Object.freeze({
   row_lang: 'Language',
   row_lang_h: 'Reloads the game in the selected language.',
   row_tips: 'Show Tips',
-  row_tips_h: 'Shows guide cards under the menu icons, and Town Crier lines in Local chat.',
+  row_tips_h: 'Shows guide cards under the menu icons, and tips from townsfolk in Global chat.',
   row_idle: 'Idle Animations',
   row_idle_h: 'Animates heroes, townsfolk and monsters while they stand still.',
   row_names: 'Monster Names',
@@ -195,10 +195,10 @@ export const SETWIN_TEXT = Object.freeze({
   row_fx_marks_h: 'Opacity of ground markers for incoming monster spells. Minimum 50%.',
 
   /* Sound */
-  row_sfx: 'Sound Effects',
-  row_sfx_h: 'Plays sounds for hits, loot, level-ups and trading.',
+  row_sfx: 'Sound',
+  row_sfx_h: 'Turns all sound on or off.',
   row_vol: 'Sound Volume',
-  row_vol_h: 'Volume of all sound effects.',
+  row_vol_h: 'Volume of all sound.',
 
   /* Chat & Social */
   row_blocked: 'Blocked Players',
@@ -327,6 +327,12 @@ export const SETWIN_TEXT = Object.freeze({
   row_vloot_h: 'Loot, Rares and level-ups. Scales with Sound Volume.',
   row_vui: 'Interface Sounds',
   row_vui_h: 'Clicks, buying, selling and Work. Scales with Sound Volume.',
+  row_amb: 'Background Sound',
+  row_amb_h: 'Wind, fire, water and other sounds of each place.',
+  row_vamb: 'Background Sound Volume',
+  row_vamb_h: 'Scales with Sound Volume.',
+  row_vmus: 'Music Volume',
+  row_vmus_h: 'Calm music, played now and then. Scales with Sound Volume.',
   row_bg: 'Play Sound in Background',
   row_bg_h: 'Keeps playing sound while another window is in use.',
 
@@ -375,6 +381,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_csize_large: 'Large',
   row_filter: 'Profanity Filter',
   row_filter_h: 'Hides offensive words in chat.',
+  row_crier: 'Town Crier',
+  row_crier_h: 'Shows Town Crier messages in chat. When off, tips from townsfolk are hidden too.',
 
   /* Reduced Motion */
   row_motion: 'Reduced Motion',

@@ -30,6 +30,10 @@ export const leadCtx = (ctx) => {
   return !lead || lead === ctx.character ? ctx : Object.create(ctx, { character: { value: lead } });
 };
 
+/** Does the pick follow the advice: until a hand picks a line, and never while the party is on its way to the pick (played 2026-12-25: Switch Hunting Ground to
+ *  Hask's Ford, and the page turned to Greenfire Smelter over "Heading to Hask's Ford"). */
+export const followsAdvice = (sc) => !sc.pick || (!!sc.auto && !sc.pending && !sc.closeOnHunt);
+
 /** A FRESH OPENING THE COACH SENT (Choose a Risk, Enter) stands on the Overview, where its Risk and Enter are, never the tab left open last
  *  (final walkthrough 2026-12-22 #7). `coached`: the ground the held coach card names, or null. */
 export function coachedTab(sc, coached) {

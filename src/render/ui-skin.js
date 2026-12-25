@@ -116,9 +116,17 @@ function ironSheet(doc, on) {
   const had = doc.querySelector('link[data-ui-sheet="iron"]');
   if (!on) { if (had) { next = had.nextSibling; had.remove(); } return; }
   if (had || !doc.head) return;
+  doc.head.insertBefore(sheetLink(doc, 'iron', IRON_SHEET), next && next.parentNode === doc.head ? next : null);
+}
+
+/* A stylesheet lost on the way is asked for again after these waits, then every last one: without it there is no action bar or dock. */
+const SHEET_AGAIN_MS = [1000, 3000, 8000];
+/** The <link> of one of the new interface's sheets. */
+export function sheetLink(doc, name, href, lost = 0) {
   const link = doc.createElement('link');
-  link.rel = 'stylesheet'; link.href = IRON_SHEET; link.setAttribute('data-ui-sheet', 'iron');
-  doc.head.insertBefore(link, next && next.parentNode === doc.head ? next : null);
+  link.rel = 'stylesheet'; link.href = href; link.setAttribute('data-ui-sheet', name);
+  link.onerror = () => setTimeout(() => { if (link.parentNode) link.replaceWith(sheetLink(doc, name, href, lost + 1)); }, SHEET_AGAIN_MS[Math.min(lost, 2)]);
+  return link;
 }
 
 /* the pages that have drawn it since they loaded */

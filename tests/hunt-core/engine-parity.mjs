@@ -395,10 +395,15 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-24 (v0.3.44's set), RULES AND DATA MEANT TO MOVE THEM, every kill count held: muster-steps-4 (601cf116f2: heavy armor keeps
    more off a hit beside a shield, amount.js shieldArmorSteps, the owner's 10 to 12%) and warrens-4's TALLY only (c7198d60ec: the Warrens' drop
    rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
+/* RE-PINNED 2026-12-25 (claude/project-thread-pff25g, Tyler: every weapon lootable), DATA MEANT TO MOVE IT: warrens-4's TALLY only, kills, worlds and
+   timelines held: the Warrens' rare weapon rows moved, and a piece another way uses lands at its new share (loot-bands.js OFF_WEIGHT_PM, OFF_WEAPON_PM). */
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
    combat skill at their Level, so those with no shield stand over the usual Defense and the tank over the usual Melee (src/core/bands.js skillPartPm). */
+/* RE-PINNED 2026-12-25 (Tyler, Hask's Ford: "this just gets skipped over"), A RULE CHANGE MEANT TO MOVE THEM, every kill count held: a cleared pack
+   stays down until its lap ends (pull-cycle.js doneThisLap), so every stored world and timeline holds fewer standing monsters. The tallies of
+   warrens-4, glade-4 and glade-1-kite did not move at all; sewer-2's and muster-steps-4's did. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

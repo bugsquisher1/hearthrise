@@ -1,0 +1,16 @@
+{
+ "rot.old1": {
+  "object": "b6d21ad4-dd82-4f88-91c7-3518798de1be",
+  "job": "ff8e11ec-2041-4b8f-be77-10faef2b9d5e",
+  "words": "A giant monstrous Rat King boss: a hulking grey rat with a scarred snout, red eyes and long fangs, a tall crown of rusted iron drain grates, a heavy torn dark red cloak hung with small bones that covers his shoulders and falls closed down his whole back in plain smooth folds to a ragged hem, a heavy iron sewer grate held as a shield in one claw and a long bone mace in the other.",
+  "seed": 13,
+  "usage": 2
+ },
+ "rot": {
+  "object": "bf12b34a-e369-4efb-9d82-2e310d90ae53",
+  "job": "29dd71eb-9f26-45ed-b88d-e22e5222363f",
+  "words": "A giant monstrous beast king boss standing on two thick legs: hulking gray fur, a scarred snout, red eyes and long fangs, a tall crown of rusted iron drain grates, a huge heavy dark red cloak hung with small bones that covers his shoulders and falls closed down his whole back in plain smooth unbroken folds to a ragged hem at his ankles, nothing but red cloth on his back, a heavy iron sewer grate held as a shield in one claw and a long bone mace in the other.",
+  "seed": 113,
+  "usage": 2
+ }
+}

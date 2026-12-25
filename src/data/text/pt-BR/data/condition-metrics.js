@@ -32,7 +32,7 @@ export const CONDITION_METRICS = {
   'monsters casting at': 'monstros conjurando contra',
   'an enemy is attacking': 'um inimigo está atacando',
   'An enemy is attacking': 'Um inimigo está atacando',
-  'any ranged hero': 'qualquer herói à distância',
+  'any ranged hero': 'qualquer herói de ataque à distância',
   'the fight is on': 'a luta está em andamento',
   'your target is weak to it': 'seu alvo é fraco contra isto',
   'your target is resistant to it': 'seu alvo é resistente a isto',

@@ -50,7 +50,7 @@ export const CONFIGURE = {
   val_ne: 'To nie',
   who_lowest: 'Najniższy stan',
   who_self: 'Ten bohater',
-  who_ranged: 'Dowolnego dystansowego',
+  who_ranged: 'Dowolnego bohatera dystansowego',
   under: '{pct}% zdrowia',
   at_self: 'na tego bohatera',
   at_any: 'na dowolnego bohatera',

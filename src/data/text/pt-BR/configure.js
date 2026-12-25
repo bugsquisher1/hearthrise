@@ -50,7 +50,7 @@ export const CONFIGURE = {
   val_ne: 'Não É',
   who_lowest: 'Menor',
   who_self: 'Este Herói',
-  who_ranged: 'Qualquer Herói à Distância',
+  who_ranged: 'Qualquer Herói de Ataque à Distância',
   under: '{pct}% de Vida',
   at_self: 'neste Herói',
   at_any: 'em Qualquer Herói',

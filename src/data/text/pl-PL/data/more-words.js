@@ -1024,7 +1024,7 @@ export const MORE_WORDS = {
   'Tangle': 'Splątanie',
   'Last Sheaf': 'Ostatni Snop',
   'Pulled': 'Przyciągnięty',
-  'Kept': 'Przytrzymany',
+  'Kept': 'Zachowany',
   'Shackled': 'Skuty',
   'Scythe': 'Kosa',
   'Practice Scythe': 'Kosa Ćwiczebna',

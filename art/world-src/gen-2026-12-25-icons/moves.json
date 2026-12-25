@@ -490,7 +490,7 @@
     "death": "its wings stop, it drops out of the air onto its back, its legs curl up and it ends lying completely still on the ground."
    }
   },
-  "barn_spider": {
+  "barn_spider": {"turned": {"attack": {"north": "leans its round body back toward the viewer in a clear windup, then its legs push and the whole spider lunges away from the viewer and drops low, then steps back into its stance. Its round patterned back stays smooth and unchanged the whole time."}}, 
    "still": "thicket/farm/c06.png",
    "dir": "south",
    "seed": 206,

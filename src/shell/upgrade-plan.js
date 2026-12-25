@@ -176,7 +176,7 @@ function pastPractice(o) {
  * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
  *        `pieces`: the Trait pieces the hero wears (piece-sections.js wornPiecesOf), weighed in steps by the core's pick; `free`: the
  *        account's free Rares this hero may put on (upgrade-line.js freeFor)
- * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string}[], costs?:{label:string,text:string}[], ends?:number}[],
+ * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string}[], costs?:{label:string,text:string}[], ends?:number, byHand?:boolean}[],
  *             wear: {slot:string, piece:string}[], choices: {slot:string, ids:string[], keeps?:string}[] }}  `ops` is the ONE `equip` delta (empty: nothing to do);
  *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
@@ -192,6 +192,7 @@ export function upgradePlan(o) {
       const pc = k.piece ? freeOf(k.piece) : null;
       return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(k.before, k.after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces), plusGain(k.id, pc, k.slot, k.replaces)),
         ...(k.piece ? { piece: k.piece, name: pc ? (standingWord(pc) + ' ' + pieceName(pc)).trim() : itemName(k.id) } : {}),
+        ...(k.byHand ? { byHand: true } : {}),
         ...(k.moved ? { costs: gainsOf(k.before, k.after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
     }),
     /* the free Rares it puts on, each its own hr_piece_wear (upgrade-line.js wearPlan): never part of `ops` */

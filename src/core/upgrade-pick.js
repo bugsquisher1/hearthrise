@@ -325,15 +325,18 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   if (curIt && unpriced(curIt)) return null;
   /* a worn Trait piece or Tower weapon: only a piece of more steps may take its slot (the header); one the steps do not price stays on */
   const piece = pieceIn(o, slot, cur);
+  /* A START TAKES NO RARE OFF FOR ITS IDLE TRAITS (`o.start`, security 2026-12-25): with no press, every Trait of what is worn counts, whoever wears it, so a Rare
+     gives way only to a plain piece of more steps than all of it. A press reads the Traits by the role. */
+  const on = o.start ? null : o.role;
   /* (a Hearthforged piece is taken off by its owner alone: docs/design/hearthforged.md) */
-  const wornAt = piece ? (piece.rarity === 'hearthforged' ? null : pieceStepsPm(slot, piece, o.role)) : itemStepsPm(slot, cur, o.role);
+  const wornAt = piece ? (piece.rarity === 'hearthforged' ? null : pieceStepsPm(slot, piece, on)) : itemStepsPm(slot, cur, on);
   if (wornAt === null) return null;
   /* a worn piece off the chosen weight moves to it (weightFits) without beating the worn one on every number */
   const move = offWeight(curIt, o.chosen);
   /* ...and one whose Traits do nothing for this hero moves as a plain one does: its rarity's item Levels never hold a tank in a robe. Of its own weight, it
      gives way to a piece of as many steps and better numbers */
-  const dull = !carries(cur, o.role) && !(piece && piece.traits.some((x) => traitHelps(x && x.id, o.role))), idle = move && dull;
-  const traited = !idle && (!!piece || carries(cur, o.role)), enough = (n) => n > wornAt || (dull && n === wornAt);
+  const dull = !carries(cur, on) && !(piece && (o.start || piece.traits.some((x) => traitHelps(x && x.id, o.role)))), idle = move && dull;
+  const traited = !idle && (!!piece || carries(cur, on)), enough = (n) => n > wornAt || (dull && n === wornAt);
   /* may an item of the catalogue go in this slot for this hero: its slot, its Level, the weight rule, the hands, the off-hand's kind */
   const goes = (id) => {
     const it = ITEMS[id];
@@ -425,7 +428,7 @@ export function pickUpgrades(o) {
   for (const r of (o && o.bag) || []) if (r && Number.isInteger(r.qty) && r.qty > 0) left.set(r.id, r.qty);
   /* a weight picked at Tamsin's is the one a tie goes to as well (preferredWeight puts it first) */
   const chosen = o && PREFER.has(o.chosen) ? o.chosen : null;
-  const ctx = { role: null, skills: (o && o.skills) || null, level: Math.max(1, Math.floor(num(o && o.level)) || 1),
+  const ctx = { role: null, start: !!(o && o.start), skills: (o && o.skills) || null, level: Math.max(1, Math.floor(num(o && o.level)) || 1),
     /* the Trait pieces this hero wears, weighed in steps (the header above slotWeightPm) */
     pieces: piecesInput(o && o.pieces),
     /* the free Rares it may put on, each at most once (`used`) */
@@ -448,10 +451,12 @@ export function pickUpgrades(o) {
       if (!pass(slot)) continue;
       const b = bestFor(slot, worn, left, ctx);
       if (!b) continue;
+      /* a worn Rare the company's Start would leave on: this pick waits for a press */
+      const byHand = !ctx.start && !!b.id && !b.piece && !!pieceIn(ctx, slot, worn[slot]) && (bestFor(slot, worn, left, { ...ctx, start: true }) || {}).id !== b.id;
       if (b.choice) { choices.push({ slot, ids: b.choice, ...(b.keeps ? { keeps: b.keeps, lost: b.lost } : {}), ...(b.gainFrom ? { gainFrom: b.gainFrom, gainTo: b.gainTo } : {}) }); continue; }
       /* the set bonus this pick ends, if it ends one (the set's own critical chance, so a piece's own that a move gives up is a cost, not a set) */
       const lost = setCritOf(worn) - setCritOf(Object.assign({}, worn, { [slot]: b.id }));
-      picks.push({ slot, id: b.id, ...(b.piece ? { piece: b.piece.id } : {}), replaces: worn[slot] || null, before: b.before, after: b.after, ...(b.moved ? { moved: true } : {}),
+      picks.push({ slot, id: b.id, ...(b.piece ? { piece: b.piece.id } : {}), replaces: worn[slot] || null, before: b.before, after: b.after, ...(b.moved ? { moved: true } : {}), ...(byHand ? { byHand } : {}),
         ...(lost > EPS ? { ends: lost } : {}) });
       took.add(slot);
       worn[slot] = b.id;
@@ -543,7 +548,7 @@ export function companyWearLines(heroes) {
   const keeps = new Map(heroes.map(({ slot, input }) => [slot, input.keeps || {}]));
   const spare = (slot, id) => (left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);
   for (const { slot, input } of heroes) {
-    for (const [eq, id] of Object.entries(pickUpgrades(input).ops)) {
+    for (const [eq, id] of Object.entries(pickUpgrades({ ...input, start: true }).ops)) {
       if (typeof id !== 'string') continue;
       lines.push({ slot, equip_slot: eq, item: id });
       take(slot, id);
@@ -553,7 +558,7 @@ export function companyWearLines(heroes) {
   for (const { slot, input } of heroes) {
     const pool = new Map();
     for (const [s2, m] of left) for (const id of m.keys()) { const n = s2 === slot ? m.get(id) : spare(s2, id); if (n > 0) pool.set(id, (pool.get(id) || 0) + n); }
-    const plan = pickUpgrades(Object.assign({}, input, { bag: [...pool].map(([id, qty]) => ({ id, qty })), equipment: worn.get(slot) }));
+    const plan = pickUpgrades(Object.assign({}, input, { start: true, bag: [...pool].map(([id, qty]) => ({ id, qty })), equipment: worn.get(slot) }));
     for (const [eq, id] of Object.entries(plan.ops)) {
       /* ammo from the hero's own stack only */
       if (typeof id !== 'string' || worn.get(slot)[eq] === id || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;

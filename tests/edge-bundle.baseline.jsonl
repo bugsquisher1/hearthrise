@@ -353,3 +353,4 @@
 {"id":"5c96852a","on":"2026-12-25","fn":"hr-accrue","bytes":320,"why":"the engine leaves out a saved status it has no row for, so a hunt survives going back a release (under 400 bytes)"}
 {"id":"4eab0692","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release with the saved-status fix: one byte where the parts meet"}
 {"id":"d0a82eef","on":"2026-12-25","fn":"hr-accrue","bytes":1396,"why":"Equip Upgrades (upgrade-pick.js) counts a Trait only for a hero who can use it, so a tank in a healing robe takes its platelegs at a Start too"}
+{"id":"490eac05","on":"2026-12-25","fn":"hr-accrue","bytes":292,"why":"a Start (company_wear) weighs a worn Rare's Traits whole, whoever wears it; only a press reads them by role: 0.3 KB in upgrade-pick.js"}

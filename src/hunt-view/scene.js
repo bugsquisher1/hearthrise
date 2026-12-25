@@ -52,7 +52,7 @@
 import { showsOnGround } from './ground-loot.js';
 import { createLootFall, dropsOf, sealId } from './loot-fall.js';
 import { isAttack } from '../data/foe-attacks.js';
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, STATUS_FX, healFxOf } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, STATUS_FX, BROKEN_FX, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
@@ -300,7 +300,7 @@ export function createHuntScene(o) {
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
       /* (an attack with a Counter, src/data/foe-attacks.js, is named over its monster as it starts) */
       case 'spell': marks.open(ev, start, read.huntId); if (isAttack(ev.spell)) addFloat(ev.u, 'counter', abilityName(ev.spell), 'ability', start); break;
-      case 'spell_end': marks.close(ev.u); break;
+      case 'spell_end': marks.close(ev.u); if (BROKEN_FX.why.includes(ev.why)) addFx(BROKEN_FX.fx, start, at(ev.u), BROKEN_FX.lift, undefined, ev.u); break;
       case 'counter': addFloat(ev.t, 'counter', t(ev.ok === true ? 'battle.countered' : 'battle.no_effect'), ev.ok === true ? 'xp' : 'ability', start, ev.ok === true); break;
       default: break;
     }

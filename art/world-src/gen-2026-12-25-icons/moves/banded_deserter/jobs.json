@@ -1,0 +1,16 @@
+{
+ "rot.old2": {
+  "object": "aa549573-c5d9-4f2f-9db4-3810ede88165",
+  "job": "e54c4d94-da2b-4317-9007-2290596a39fa",
+  "words": "A burly deserter with a bandaged head, bare arms and a dirty red and white striped tabard, a brown loot sack on his back, a heavy wood axe held in both hands.",
+  "seed": 501,
+  "usage": 1
+ },
+ "rot": {
+  "object": "36bbb238-b2bf-4fa9-ac9f-379b2996582e",
+  "job": "badd795d-0d4e-4014-a501-a53ce8c13b76",
+  "words": "A burly deserter with a bandaged head, bare arms and a dirty red and white striped tabard, a brown loot sack on his back, a heavy wood axe held in both hands.",
+  "seed": 701,
+  "usage": 1
+ }
+}

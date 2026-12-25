@@ -12,5 +12,83 @@
   "words": "A giant barn wasp hovering in the air, black and amber striped body, wide smoky wings, orange eyes, long hanging legs and a long stinger.",
   "seed": 403,
   "usage": 1
+ },
+ "idle north-east": {
+  "job": "a03ae6a9-7d34-4df7-a091-9da719b4af00",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "8110eb5a-1e1d-4939-805d-905cb37719da",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "5d6a4d3b-23e6-4e0a-ae0a-9ee8150d4f93",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "9b684cab-26c1-467b-904a-3a0bc38360f3",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "b28dc984-d4a6-4b1f-aac8-e61f4ec92808",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "fd3c79a9-c1c5-46a6-8113-b5ed8c318880",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "4c64addc-aaae-42ac-b284-cf4866146868",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "cd157f48-90dd-4790-97f9-c9fbd7830167",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "d30fcf4e-1e86-4af9-8933-415856429142",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "8f06b14b-e538-41a7-ad3e-1758820b9252",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "b18f1d3f-f004-4b93-8770-a47075f0b669",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "c19ae7b4-7c3b-4b8c-b903-ae88da332909",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "307fe58e-0f0d-42f5-b5db-b64cf7517c29",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "bb601e09-f6a0-4f40-9af2-ceaef22338f2",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "4882c26f-e9c5-434f-aa1c-e22a39530f63"
+ },
+ "walk south-west": {
+  "job": "7b67ef4f-c8e7-4e54-a7a5-18d0e68a56da",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "d18f7894-6a24-453a-be04-ce14d348f1e0"
+ },
+ "attack south-east": {
+  "job": "e36c921f-cd21-47db-b172-04cceecd9536"
+ },
+ "attack east": {
+  "job": "9c9fe96c-52ed-49a3-a3cd-5e90ddaf4b9e"
+ },
+ "attack north-east": {
+  "job": "467c57c4-ff80-4c7c-b01d-bae8b2cb264b"
+ },
+ "attack north": {
+  "job": "a8f9bc03-7458-4078-b90c-5c4709809446"
  }
 }

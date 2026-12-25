@@ -14,14 +14,17 @@ import { MASTERY } from '../../../data/mastery.js';
 import { ITEMS } from '../../../data/items.js';
 import { traitRule } from '../../../render/source-names.js';
 import { slotWord, span, oddsWords } from './bits.js';
-import { LISTS, HOW_TO, DEPTH_PAGES, isDepthPage, library, groupBy, wordOf, tipOf } from './model.js';
+import { LISTS, HOW_TO, DEPTH_PAGES, TARGETS, isGuidePage, library, groupBy, wordOf, tipOf } from './model.js';
 import { headOf, itemPicture } from './pictures.js';
 import { formulaName } from './page-formula.js';
 import { armsOf, skillWord, howWord } from './page-reading.js';
 import { depthName } from './page-depth.js';
+import { targetsName, targetsWords } from './page-targets.js';
+
+const guideName = (id) => (id === TARGETS ? targetsName() : depthName(id));
 
 const nameIn = (kind) => (id) => library()[kind].get(id).name;
-export const PAGE_NAME = Object.freeze({ bestiary: nameIn('creatures'), grounds: (id) => (isDepthPage(id) ? depthName(id) : nameIn('grounds')(id)), items: nameIn('items'), traits: (id) => (HOW_TO.includes(id) ? howWord(id) : slotWord(id)), skills: skillWord, glossary: wordOf, formulas: formulaName });
+export const PAGE_NAME = Object.freeze({ bestiary: nameIn('creatures'), grounds: (id) => (isGuidePage(id) ? guideName(id) : nameIn('grounds')(id)), items: nameIn('items'), traits: (id) => (HOW_TO.includes(id) ? howWord(id) : slotWord(id)), skills: skillWord, glossary: wordOf, formulas: formulaName });
 
 /* a slot's picture: the first plain piece worn there */
 const PIECE = new Map();
@@ -53,7 +56,7 @@ export function contents(k, box, o) {
     const matches = (words, rows) => { if (rows.length) out.push(head(words, whole(rows.length)), ...rows); };
     matches(t('book.sec_bestiary'), LISTS.bestiary().filter((id) => has(lib.creatures.get(id).name) || has(lib.creatures.get(id).family)).map(creature));
     matches(t('book.items'), LISTS.items().filter((id) => has(lib.items.get(id).name)).map((id) => { const s = lib.sources.get(id); return item(id, { under: t('book.creatures_n', { count: s.length }), count: s.length === 1 ? oddsWords(s[0].chance) : '' }); }));
-    matches(t('book.sec_grounds'), LISTS.grounds().filter((id) => { if (isDepthPage(id)) return has(depthName(id)) || has(t('depth.guide')); const g = lib.grounds.get(id); return has(g.name) || has(g.theme) || (g.region && has(t('hunts.region_' + g.region))); }).map((id) => (isDepthPage(id) ? plainIn('grounds', id) : ground(id))));
+    matches(t('book.sec_grounds'), LISTS.grounds().filter((id) => { if (id === TARGETS) return targetsWords().some(has); if (isGuidePage(id)) return has(depthName(id)) || has(t('depth.guide')); const g = lib.grounds.get(id); return has(g.name) || has(g.theme) || (g.region && has(t('hunts.region_' + g.region))); }).map((id) => (isGuidePage(id) ? plainIn('grounds', id) : ground(id))));
     matches(t('book.sec_chronicle'), rec.story.pages.filter((p) => has(p.title) || p.paras.some(has)).map((p) => row(['chronicle', p.id], p.title, { faint: !p.open })));
     matches(t('book.sec_traits'), [...lib.traits.filter((x) => has(x.name) || has(traitRule(x.id, 1)) || has(slotWord(x.slot))).map((x) => row(['traits', x.slot], x.name, { under: slotWord(x.slot), hl: x.id })), ...HOW_TO.filter((id) => has(howWord(id))).map((id) => row(['traits', id], howWord(id)))]);
     matches(t('book.sec_skills'), LISTS.skills().filter((id) => has(skillWord(id))).map((id) => row(['skills', id], skillWord(id))));
@@ -71,7 +74,7 @@ export function contents(k, box, o) {
         box.append(h, ...(shut ? [] : g.creatures.map(creature)));
       }
     },
-    grounds() { box.append(head(t('depth.guide')), ...DEPTH_PAGES.map(plain)); for (const [region, list] of groupBy(lib.grounds.values(), (g) => g.region)) box.append(head(region ? t('hunts.region_' + region) : t('book.sec_grounds'), t('book.level')), ...list.map((g) => ground(g.id))); },
+    grounds() { box.append(head(t('depth.guide')), ...DEPTH_PAGES.map(plain), head(t('book.combat')), plain(TARGETS)); for (const [region, list] of groupBy(lib.grounds.values(), (g) => g.region)) box.append(head(region ? t('hunts.region_' + region) : t('book.sec_grounds'), t('book.level')), ...list.map((g) => ground(g.id))); },
     items() { box.append(head(t('book.items'), whole(LISTS.items().length)), ...LISTS.items().map((id) => item(id, { count: whole(lib.sources.get(id).length) }))); },
     traits() {
       for (const id of LISTS.traits()) box.append(HOW_TO.includes(id) ? plain(id) : row(['traits', id], slotWord(id), { pic: pieceFor(id) && itemPicture(k.doc, pieceFor(id)), count: whole(lib.traits.filter((x) => x.slot === id).length) }));

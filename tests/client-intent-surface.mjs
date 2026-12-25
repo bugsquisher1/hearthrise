@@ -382,6 +382,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_town_here: 'the account\'s heroes nothing reads are present in town, no tile, one call for all of them: the server stands each on its stand (src/session/town-here.js; TownPresence.here)',
   hr_town_go: 'send this character’s body to a counter or back to its work: a station id only (TownPresence.go)',
   hr_outfit_set: 'wear an owned outfit; free and it carries no color, the server checks ownership (CharacterSession.saveOutfit)',
+  hr_gift_look_pick: 'pick the account\'s one Christmas skin, free and for good: the slot and the look\'s id; the server reads the account\'s age and its catalogue, one row an account (2970-gift-looks.sql, src/session/gift-look.js)',
 });
 
 /* The Edge Functions the one link may call, each with what it is for. */

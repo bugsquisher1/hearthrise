@@ -5,5 +5,165 @@
   "words": "A heavy heap of murky dark olive ooze with a wet highlight, two pale sunken eyes, a drooling mouth, a rusted drain grate and bones stuck in it, spreading at the base.",
   "seed": 4,
   "usage": 1
+ },
+ "idle north-east": {
+  "job": "ca8acb83-2f88-499f-b949-6cd300d043bd",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "c66f6c5a-20a8-42d0-93fa-c125a5fa1235",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "39c4a412-a0b2-4ac5-a418-42b2e26fc18e",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "10b2d177-aa70-4562-97a0-625d27228b3e",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "807f8478-17f1-4b50-8037-52c6827606fb",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "c27da03c-76ec-461d-8783-b24c66bc70e4",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "29e4c145-9be5-43f4-9ac4-725c01746a4d",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "38b0d754-4c65-4c5b-8986-199f7519c8a7",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "7d1b027a-2f07-46e1-b757-a4ed9ca62eae",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "f2157063-f7ff-4e31-99cb-05613ae182f8",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "a6940b9f-7c23-4fd4-be8f-cead1a5d2681",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "b1c3f6fc-4613-4a53-8660-6edb4c232968",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "63fc9586-63d4-4e18-8072-79cd3a2414a7",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "ad1514b8-6eea-4dfb-9ecf-afce17f3f17d",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "8c389d10-70df-434f-850e-fac86c88a31b",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "bd3ca478-e0fd-4691-98c7-196912edca1a",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "80f88aed-cb2b-4565-a77d-d415596712b6",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "a2343260-62f3-4de5-b523-6a9c0e25571a",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "8831f053-ad27-4a7f-8f4f-d77f1ddaf725",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "00d9ad84-1efe-40bd-91db-d5384b04912b",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "f45bab33-354a-4930-8fb0-18a1b0f0682a",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "e87efb32-b177-4bc2-a618-1203aa3257ad",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "a36810aa-9370-4b89-830c-693dc3b212b3",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "d485836e-7c5e-48fc-bb25-2ed4bd008762",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "48c6bf23-1634-43b7-b61e-51d041fc52a7",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "cff23b03-3355-41be-b7ee-4a6cf5782fd9",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "97082688-76ce-44aa-ab45-93584d5899f9",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "38b6104e-2518-4ef9-86c1-77c3cf3ea2c0",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "f0afa708-0668-4fe4-b23f-69fca145df6d",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "688b9ffa-270d-46ed-b94a-9d451109a121",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "c18ca462-a2b2-49a0-8a82-3ba7c507cca2",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "a8e89bad-2e89-4f28-a453-950eceaf003c",
+  "usage": 1
+ },
+ "death south": {
+  "job": "c7267a2d-fcb2-482e-bc6e-edb6ec5ce480",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "2e96fe1c-b263-4f21-b872-7de57c02b6ca",
+  "usage": 1
+ },
+ "death east": {
+  "job": "34c834bf-8c2b-4059-9d50-4bebe6f550d9",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "e25ef2f0-cada-4420-8927-253d714b48cd",
+  "usage": 1
+ },
+ "death north": {
+  "job": "7b5b4304-f1e5-4841-af3c-9f54934c4665",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "8ee7492e-39f0-4fa0-9dbf-d72bb731efd7",
+  "usage": 1
+ },
+ "death west": {
+  "job": "9da03ffd-d306-4d65-b4b3-5f30ee56441f",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "e697a635-5b19-47f4-b525-d1856e026050",
+  "usage": 1
  }
 }

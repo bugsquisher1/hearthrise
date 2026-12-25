@@ -76,7 +76,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
   });
   const T = Object.fromEntries(MEASURES.map((k) => [k, 0])), log = [];
   const fresh = () => { for (const m of members) { m.unitId = null; m.gone = false; m.why = null; m.hp = m.packedHp; } return null; };
-  let world = exact ? inst.world : null, worldSwing = exact ? Number(inst.world_swing) || 0 : 0, next = Number(inst.next_swing_at_ms), step = null, weighed = 0;
+  let world = exact ? inst.world : null, worldSwing = exact ? Number(inst.world_swing) || 0 : 0, next = Number(inst.next_swing_at_ms), step = null, weighed = 0, watched = 0;
   for (let at = t0; at < t0 + hours * H;) {
     const playing = members.filter((m) => !m.gone);
     for (const m of playing) { m._readAtMs = at; m.hero = S.heroOf(m); if (!exact) for (const [id, l] of Object.entries(packed.get(m.key))) if (m.huntSession.bag[id]) m.huntSession.bag[id].left = l.left; }
@@ -87,7 +87,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
     const kills = out.members[0].delta.journal.meta.kills;
     T.kills += kills; let lx = 0;
     for (const e of out.events) if (e.type === 'danger') {
-      const d = depthOf(row, e.step), ms = Math.max(0, e.atMs - (weighed || at)); T.depth += d * ms; if (e.step >= deepest) T.atLimit += ms; weighed = e.atMs; step = e.to;
+      const d = depthOf(row, e.step), ms = Math.max(0, e.atMs - (weighed || at)); T.depth += d * ms; watched += ms; if (e.step >= deepest) T.atLimit += ms; weighed = e.atMs; step = e.to;
       if (e.why === 'fall') T.falls++;
     }
     for (const p of out.members) {
@@ -115,7 +115,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
       for (const m of members) m.huntSession = { ...m.huntSession, carry: {}, huntFromMs: at, swingIndex: 0 };
     }
   }
-  const span = T.depth ? Math.max(1, weighed - t0) : 1;
+  const span = Math.max(1, watched);
   T.depth = T.depth / span; T.atLimit = T.atLimit / span;
   for (const k of ['kills', 'levelXp', 'skillXp', 'gold', 'supplies', 'rares', 'deaths', 'falls']) T[k] /= hours;
   return { ...T, end: step === null ? null : depthOf(row, step), log };

@@ -36,6 +36,9 @@ async function cases() {
   const one = await play(G, P, o);
   if (bare(one) !== bare(await play(G, P, o))) bad.push('the same hunt twice is two hunts');
   if (bare(one) === bare(await play(G, P, { ...o, change: weaponOnly }))) bad.push('a party with its armor off fights as it did');
+  /* a party that keeps dying is counted and starts again, and its Depth stays a Depth */
+  const frail = await play(G, P, { ...o, hold: true, change: { member(m) { m.levelXp = 0; m.equipment = { weapon: m.equipment.weapon }; } } });
+  if (!(frail.deaths > 0 && frail.depth >= 1 && frail.depth <= 25 && frail.atLimit <= 1)) bad.push('a party that dies reads ' + JSON.stringify({ ...frail, log: undefined }));
   if (beside([10, 11, 12], [10.5, 10.4, 12.3]).clear) bad.push('a difference inside its margin reads as one');
   if (!beside([10, 11, 12], [12, 13.1, 13.9]).clear) bad.push('a plain difference reads as none');
   return bad;

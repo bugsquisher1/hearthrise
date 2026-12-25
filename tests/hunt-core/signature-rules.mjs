@@ -2214,7 +2214,7 @@ const mutants = [
   /* (the Plate at the 8% that read 22.0 pace steps, over the band) */
   { name: 'the Plate at 8%', case: 'aura-guard', edits: [[SG, 'aura: { takenPm: -40, r: 2 }', 'aura: { takenPm: -80, r: 2 }']] },
   { name: 'an aura reaches past its r', case: 'aura-guard', edits: [[SA, 'w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r)', 'w === unit || Number.isInteger(a.r)']] },
-  { name: 'a blow reads no aura', case: 'aura-guard', edits: [[DM, "effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'))", "effectPm(u, 'takenPm', null)"]] },
+  { name: 'a blow reads no aura', case: 'aura-guard', edits: [[DM, "effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'), undefined, mostOn(inst))", "effectPm(u, 'takenPm', null, undefined, mostOn(inst))"]] },
   { name: 'a standing effect is never folded into its key', case: 'aura-guard', edits: [[SE, '  for (const e of held) keys = foldStanding(keys, e);\n', '']] },
   { name: 'regen reads no aura', case: 'aura-regen', edits: [[AB, '  if (aura) pm = Math.floor((pm * (1000 + aura)) / 1000);\n', '']] },
   /* (the Rein at the 15% whose own half read 19.0 pace steps, over the band) */

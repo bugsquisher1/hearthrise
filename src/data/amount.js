@@ -62,7 +62,7 @@
 //                  last at conditionalStepsMax (one tier). The free rungs add 0. A store shot adds BASIC_EFFECT_SHARE of its steps
 //   (crit)         A CRITICAL HIT IS ROLLED (Tyler 2026-12-25, over 27 D-8's mean in steps): a hero's chance (gear, set, ring, food, Talents, at
 //                  most COMBAT_BALANCE.critCap) on every blow, ability and tick, worth COMBAT_BALANCE.critMult (amount.js critChancePm)
-// Every other D-8 multiplier (the weapon weakness, bane, an element's bonus, a mark, a slow, the hero's resistances, Tempering) is turned
+// Every other D-8 multiplier (the weapon weakness, bane, an element's bonus, a mark, a slow, the hero's resistances) is turned
 // into conditional steps the same way, by src/core/hunt/amount.js stepsOf (exact, no logarithm: the browser and the edge agree to the bit).
 //
 // PURE ESM. Data only.

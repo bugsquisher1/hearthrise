@@ -97,6 +97,7 @@ export const IRONHUD = {
   shield: 'Escudo',
   healing: 'Cura',
   times: '{span} × {n}',
+  span_over: '{span} ao longo de {secs} s',
   of_basic: '{pct}% do Ataque Básico',
   of_basic_over: '{pct}% do Ataque Básico ao longo de {secs} s',
   of_health: '{pct}% da Vida Máxima',

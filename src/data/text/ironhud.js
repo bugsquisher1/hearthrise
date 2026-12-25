@@ -103,6 +103,7 @@ export const IRONHUD_TEXT = Object.freeze({
   shield: 'Shield',
   healing: 'Healing',
   times: '{span} × {n}',
+  span_over: '{span} over {secs}s',
   of_basic: '{pct}% of Basic Attack',
   of_basic_over: '{pct}% of Basic Attack over {secs}s',
   of_health: '{pct}% of Max Health',

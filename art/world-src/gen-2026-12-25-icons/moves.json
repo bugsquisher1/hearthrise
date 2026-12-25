@@ -1,15 +1,32 @@
 {
  "keep": "It keeps facing exactly the same direction the whole time and never turns. Same size, same colours, same outline in every frame. A plain body animation: no impact flash, no sparks, no glow, no motion lines, nothing new appears in the frame.",
  "clips": {
-  "idle": { "n": 4, "action": "breathes slowly in place, the body rises and sinks one pixel, feet planted." },
-  "walk": { "n": 8, "action": "walks steadily on the spot in a clean looping stride." },
-  "attack": { "n": 8, "action": "draws back in a clear windup, then strikes hard at the target straight in front, then returns to its stance." },
-  "hit": { "n": 6, "action": "flinches from a blow: the whole body jolts back and dips, then settles back into its stance. Feet stay planted." },
-  "death": { "n": 8, "action": "staggers, collapses heavily and ends lying flat and completely still on the ground." }
+  "idle": {
+   "n": 4,
+   "action": "breathes slowly in place, the body rises and sinks one pixel, feet planted."
+  },
+  "walk": {
+   "n": 8,
+   "action": "walks steadily on the spot in a clean looping stride."
+  },
+  "attack": {
+   "n": 8,
+   "action": "draws back in a clear windup, then strikes hard at the target straight in front, then returns to its stance."
+  },
+  "hit": {
+   "n": 6,
+   "action": "flinches from a blow: the whole body jolts back and dips, then settles back into its stance. Feet stay planted."
+  },
+  "death": {
+   "n": 8,
+   "action": "staggers, collapses heavily and ends lying flat and completely still on the ground."
+  }
  },
  "who": {
   "rat_king_clan": {
-   "still": "bosses/rat_king_clan-13.png", "seed": 13, "canvas": 128,
+   "still": "bosses/rat_king_clan-13.png",
+   "seed": 13,
+   "canvas": 128,
    "words": "A giant monstrous Rat King boss: a hulking grey rat with a scarred snout, red eyes and long fangs, a tall crown of rusted iron drain grates, a torn dark red cloak hung with bones, a heavy iron sewer grate held as a shield in one claw and a long bone mace in the other, a thick knot of tangled rat tails behind him.",
    "act": {
     "idle": "breathes heavily in place, broad shoulders rising and sinking, the knot of tails behind him swaying a little, feet planted.",
@@ -17,6 +34,151 @@
     "attack": "raises the long bone mace high over his head in a clear windup, then smashes it down hard on the target straight in front, then returns to his stance. The iron grate shield stays in the other claw.",
     "hit": "is rocked by a blow: the shoulders jolt back and the head dips, then he settles back into his stance, still holding the mace and the grate shield.",
     "death": "drops to his knees, the crown slips, then he falls over heavily and ends lying flat and completely still on the ground."
+   }
+  },
+  "cellar_rat": {
+   "still": "cellar/small/c56.png",
+   "dir": "south-west",
+   "seed": 56,
+   "canvas": 48,
+   "words": "A small ordinary cellar rat, light grey fur, round pink ears, low on all four legs, long thin pink tail.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "crouches back in a clear windup, then hops forward and bites with its front teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "giant_rat": {
+   "still": "cellar/cellar/c11.png",
+   "dir": "south-west",
+   "seed": 11,
+   "canvas": 64,
+   "words": "A giant rat on all four legs, arched bristling brown back, lighter tan face, big torn ears, long curved yellow front teeth, pink claws, bald pink tail held high.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "sinks back on its haunches in a clear windup with its mouth open, then lunges forward and bites hard with its long yellow teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "drain_rat": {
+   "still": "sewer/rats_bats/c09.png",
+   "dir": "south-west",
+   "seed": 9,
+   "canvas": 64,
+   "words": "A wet sewer rat on all four legs, dark blue-grey soaked fur standing in spikes, a rusted iron ring round its neck, red eyes, bared teeth, bald grey tail.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites hard, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "grain_beetle": {
+   "still": "cellar/small/c41.png",
+   "dir": "south-west",
+   "seed": 41,
+   "canvas": 48,
+   "words": "A grain beetle, a cat sized armored beetle, bronze shell plates dusted with pale flour, two curved jaws, a row of black legs.",
+   "act": {
+    "idle": "stands low on its six legs, its jaws opening and closing a little and its feelers moving, legs planted.",
+    "walk": "crawls on the spot on six legs in a steady looping stride, the legs moving in turn, the armored shell steady.",
+    "attack": "rears its front end up with its jaws open wide in a clear windup, then slams down and snaps its jaws shut, then returns to its stance.",
+    "hit": "is knocked by a blow: the shell jolts back and dips to the floor, then rises back into its stance. Legs stay planted.",
+    "death": "is flipped over onto its back, its six legs kick once and fold in, and it ends lying on its back completely still."
+   }
+  },
+  "grain_beetle_b": {
+   "still": "cellar/small/c48.png",
+   "dir": "north",
+   "seed": 48,
+   "canvas": 48,
+   "words": "A grain beetle, a cat sized flat armored beetle, pale wheat gold shell with dark brown stripes, tan collar behind its head, two short curved jaws, six hooked black legs.",
+   "act": {
+    "idle": "stands low on its six legs, its jaws opening and closing a little and its feelers moving, legs planted.",
+    "walk": "crawls on the spot on six legs in a steady looping stride, the legs moving in turn, the armored shell steady.",
+    "attack": "rears its front end up with its jaws open wide in a clear windup, then slams down and snaps its jaws shut, then returns to its stance.",
+    "hit": "is knocked by a blow: the shell jolts back and dips to the floor, then rises back into its stance. Legs stay planted.",
+    "death": "is flipped over onto its back, its six legs kick once and fold in, and it ends lying on its back completely still."
+   }
+  },
+  "cellar_spider": {
+   "still": "cellar/cellar/c04.png",
+   "dir": "south",
+   "seed": 4,
+   "canvas": 64,
+   "words": "A giant brown wolf spider, light tan body with dark brown stripes along its back, thick hairy banded legs, a row of dark eyes, short fangs.",
+   "act": {
+    "idle": "stands with its eight legs spread, the body rising and sinking one pixel and its front legs twitching, feet planted.",
+    "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
+    "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
+    "death": "collapses and rolls onto its back, its eight legs curl in tight over its belly, and it ends completely still."
+   }
+  },
+  "cistern_spider": {
+   "still": "sewer/spiders_slimes/c01.png",
+   "dir": "south",
+   "seed": 1,
+   "canvas": 64,
+   "words": "A fat wet black spider low to the ground, a vivid green hourglass on its round belly, thick armored black legs with green bands, many small green eyes, big fangs dripping green venom.",
+   "act": {
+    "idle": "stands with its eight legs spread, the body rising and sinking one pixel and its front legs twitching, feet planted.",
+    "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
+    "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
+    "death": "collapses and rolls onto its back, its eight legs curl in tight over its belly, and it ends completely still."
+   }
+  },
+  "culvert_bat": {
+   "still": "sewer/rats_bats/c15.png",
+   "dir": "south",
+   "seed": 15,
+   "canvas": 64,
+   "words": "A large bat in flight, wide dark leathery wings with pale bone edges, shaggy tan chest, long ears, red eyes, needle teeth, long feet claws hanging down.",
+   "act": {
+    "idle": "hovers in place, its wings beating down and up in one slow even loop, the body bobbing with each beat.",
+    "walk": "flies on the spot with strong even wing beats in a clean loop, the body bobbing with each beat.",
+    "attack": "raises its wings high and pulls back in a clear windup, then swoops forward with claws out and bites, then returns to its hover.",
+    "hit": "is knocked back by a blow: the wings crumple and the body tilts, then it rights itself and hovers again.",
+    "death": "drops out of the air with its wings folding, lands on the ground and ends lying flat and completely still with its wings spread on the floor."
+   },
+   "clips": {
+    "idle": {
+     "n": 8
+    }
+   }
+  },
+  "sump_slime": {
+   "still": "sewer/spiders_slimes/c04.png",
+   "dir": "south",
+   "seed": 4,
+   "canvas": 64,
+   "words": "A heavy heap of murky dark olive ooze with a wet highlight, two pale sunken eyes, a drooling mouth, a rusted drain grate and bones stuck in it, spreading at the base.",
+   "act": {
+    "idle": "jiggles slowly in place, the ooze swelling and settling, its base spread on the floor.",
+    "walk": "oozes forward on the spot in a loop, the body stretching up and squashing down again, its base stuck to the floor.",
+    "attack": "swells up tall in a clear windup, then slumps forward and slaps down hard with its whole body, then settles back into its heap.",
+    "hit": "ripples from a blow: the whole body dents and wobbles back, then settles into its heap again.",
+    "death": "bursts and melts down into a wide flat puddle, its eyes sink away, and it ends as a still flat puddle with the grate and bones lying in it."
+   }
+  },
+  "kobold_tosher": {
+   "still": "sample2/monsters/c02.png",
+   "dir": "south-west",
+   "seed": 2,
+   "canvas": 96,
+   "words": "A hunched sewer kobold with a long rat-like snout and big ears, scaly rust-red skin, a dented iron pot tied on its back, a ragged brown hood and vest, a small lantern at its belt, holding a long iron hooked pole.",
+   "act": {
+    "idle": "stands hunched and breathing, leaning on its long hooked pole, tail swaying a little, feet planted.",
+    "walk": "trots on the spot in a looping stride, legs moving in turn, the long hooked pole held upright.",
+    "attack": "swings the long hooked pole back over its shoulder in a clear windup, then sweeps the hook down hard at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: it staggers half a step back and hunches, then straightens into its stance, still holding the pole.",
+    "death": "drops its pole, falls to its knees, topples over and ends lying flat and completely still on the ground."
    }
   }
  }

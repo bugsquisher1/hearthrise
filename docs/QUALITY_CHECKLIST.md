@@ -51,3 +51,23 @@ Generated reports never substitute for real players. When Tyler brings new playe
 6. What's the next thing you're trying to do?
 
 Log each answer as understood / confused / wrong on the priority board. A confused answer is a clarity bug.
+
+## 4. The play session (one before every release goes live, Tyler 2026-12-25)
+Tests answer "does it work". This answers "is it annoying". One person or agent plays the exact release build for a few hours of hunting, as someone who has played for weeks, and fixes what gets in the way. Set it up with `tools/qa/fastforward/ready.mjs` (the world), `midgame.mjs` (a lived-in party) and `play.mjs` (the player); each file's header says how. Never on a real account.
+
+**After every action, ask five things.** What am I deciding now? Is what I need for that on this screen? What is still showing that I already dealt with? What did the game not tell me? What took more clicks than it should?
+
+**Do each of these, and do it twice.** Most faults show the second time, when the game remembers something the player has since changed.
+1. Hunt on Bold at the deepest Depth for two hours with the page open. Read the Hunt Report to the end.
+2. Open every Seal. Compare each piece on all four heroes, then equip one, sell one, store one and give one away. Go back to the report: what you dealt with is gone.
+3. Change a weapon by hand, save it as a second loadout, and start the same hunt again. Every hero goes in wearing what it wore in town.
+4. Count what Hunt Preparation says will be equipped. Count what Start equipped.
+5. Press Sell Spare Gear, then look for what it left.
+6. Spend Talent Points on every hero that has them, coming from the notice and from the menu.
+7. Start a job, take a harvest, buy food, craft something, and use it in the next hunt.
+8. Change hunting ground. Let one hero run out of supplies. Let one die.
+9. Close the page during a hunt, come back eight hours later, and say in one sentence what happened. Reload in the middle of something.
+10. Play whatever this release adds from the Shop or the first drop to the report, not only on its own screen.
+11. Look at every window you opened at 1366x768 and 1920x1080 too, and once with the window short.
+
+**Then.** Rank what you found by how often a player meets it. Fix the clear ones, each with a test that fails without the fix. Bring Tyler only what changes how the game plays. Write down what was played, what was not, and the build's commit.

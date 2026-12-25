@@ -88,8 +88,13 @@ export function mountSiteNotice(win, site, o = {}) {
 const TEAM_WAIT_MS = 700, FIRST_WAIT_MS = 2500;
 /** Call start(site) once the interface to draw is known. `meanwhile`: what need not wait for it. */
 export function startWith(win, meanwhile, start) {
-  const site = createSiteStatus(win, { heard: (text) => heardTeam(win, uiOf(text)) });
+  let heard = false;
+  const site = createSiteStatus(win, { heard: (text) => { heard = true; heardTeam(win, uiOf(text)); } });
   if (!waitsForTeam(win)) { start(site); return; }
   meanwhile();
-  Promise.race([site.get(false), new Promise((ok) => { win.setTimeout(ok, heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS); })]).then(() => start(site));
+  Promise.race([site.get(false), new Promise((ok) => { win.setTimeout(ok, heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS); })]).then(() => {
+    /* the wait ran out on a first visit: a computer starts in the new interface, where nearly all of them are, and an "off" that comes later still takes it down */
+    if (!heard && !heardBefore(win)) heardTeam(win, 'iron');
+    start(site);
+  });
 }

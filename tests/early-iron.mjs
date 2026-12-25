@@ -283,6 +283,11 @@ async function slainRule({ fails, open, shot }) {
       await push(0); await o.page.waitForTimeout(500);
       risks.push((await text(o.page, W + '.dc-party')).replace(/ A death.*/, ''));
     }
+    /* no start sent with the Risk (a member's own record): it is said as it stands, never lowered again ("Steady → Careful" after a death on Bold, 2026-12-25) */
+    env[0].danger.playing = Object.assign({}, party, { risk: 'steady' }); delete env[0].danger.playing.from; env[0].hunt.session.hunt_from = began;
+    await push(0); await o.page.waitForTimeout(500);
+    risks.push(await text(o.page, W + '.dc-party'));
+    if (!/Risk Steady(?! →)/.test(risks.at(-1))) fails.push('EI-7 a Risk with no start is lowered a second time: ' + risks.pop());
     env[0].danger.playing = party; env[0].hunt.session.hunt_from = began;
     await push(0); await o.page.waitForTimeout(500);
     if (!/Risk Bold → Steady/.test(risks[0]) || !/Risk Bold(?! →)/.test(risks[1])) fails.push('EI-7 before the party\'s hunt has saved, and in a hunt begun since, the card reads ' + JSON.stringify(risks));
@@ -1214,6 +1219,7 @@ const MUTANTS = [
   ['EI-7 a slain hero\'s name of twenty letters keeps the wide type (A8)', 'src/shell/widgets/iron-fallen.js', 'sizeName(name, x.name);', ''],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],
+  ['EI-7 a Risk with no start is lowered twice', 'src/shell/windows/death-iron.js', 'plays.risk && plays.from === plays.risk', 'plays.risk && (!plays.from || plays.from === plays.risk)'],
   ['EI-7 the card says Bold until the hunt saves', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "false) plays"],
   ['EI-7 a new hunt\'s Risk is taken for the old one\'s', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "true) plays"],
   ['EI-7 Chat lies over the card', 'src/shell/shell.js', "keep.has('death') && uiIron(doc) ? 9 : p.z", "false ? 9 : p.z"],

@@ -71,7 +71,8 @@
 :root[data-ui="iron"] .iv .hw-slot.is-choice::after { content: ''; position: absolute; left: auto; right: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--k-ember-2); box-shadow: 0 0 0 1px var(--k-void); }
 
 /* ── THE FACTS BESIDE THE HERO ── */
-:root[data-ui="iron"] .iv-col { width: calc(75 * var(--m-tp)); height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display: flex; flex-direction: column; }
+/* as tall as the bag beside it, or its own words when the browser is zoomed out: an art px is rounded down there and the text is not (2026-12-25) */
+:root[data-ui="iron"] .iv-col { width: calc(75 * var(--m-tp)); min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display: flex; flex-direction: column; }
 :root[data-ui="iron"] .iv-sums > .ik-row { gap: calc(3 * var(--m-ap)); line-height: 1.45; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-row { line-height: 1.25; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-sec { margin-top: calc(2 * var(--m-ap)); margin-bottom: 0; }

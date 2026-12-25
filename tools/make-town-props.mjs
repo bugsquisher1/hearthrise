@@ -8,9 +8,11 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { decodePNG, createImage, encodeSheetPNG, blit, pixelHash } from './world-art/png.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
-const PNG = 'assets/ui/iron/town/props.png', MAP = 'src/data/world/town-props.js', WIDTH = 256;
+const PNG = 'assets/ui/iron/town/props.png', MAP = 'src/data/world/town-props.js', WIDTH = 640;
 /* [key, art/world source, [x, y, w, h] of it (the whole picture when left out)] */
 const PIECES = [
+  /* the Ox Road under Choose a Side and the Faction page (town-iron/camp.js ROAD): that ground is closed, so its own sheet is not on the site */
+  ['oxroad', 'oxroad-floor/ox_road_ground', [420, 540, 624, 176]],
   ['setts', 'common/havora_square_plaza', [32, 32, 192, 96]],
   ['till', 'havora/havora_grass_tilled', [0, 0, 128, 128]],
   ['reeve', 'wardrobe/outfit_harvest_reeve', [0, 0, 256, 64]],

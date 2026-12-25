@@ -412,12 +412,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),
   step('sewer_away', t('coach.sewer_away_title'), t('coach.sewer_away'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(720), hooks: ['[data-coach-hook="stamina"]'] }),
-  /* TOWN WORK IN THE FIRST HOUR (blind audit 2026-12-07: a party's Sewer day left no hero idle to work). Twenty minutes in, one hero comes
-     home to cook while the rest hunt on; Cook food, Job done and Back to your party walk it out and back in about 20 minutes. */
-  /* Its rings: the party's "The rest hunt on" while the rule reads All come home (party-leave.js; a company's party starts there), then Leave hunt */
+  /* TOWN WORK IN THE FIRST HOUR (blind audit 2026-12-07: a party's Sewer day left no hero idle to work). Twenty minutes in it is said, on the Town
+     menu that holds it. It never points at Leave Hunt: that press takes all four home (outside audit 2026-12-25). A hero who does come home is
+     walked through Cook Food, Job Done and back. */
   step('sewer_work', t('coach.sewer_work_title'), t('coach.sewer_work'),
     'world', { kind: 'any', asks: true, of: [READ, IN_TOWN] }, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(1200),
-      hooks: ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="rule-hunt-on"][aria-pressed="false"]:not([disabled])'] }),
+      hooks: ['[data-hs-group="town"]'] }),
   /* ...home while the party hunts on: cook first, Job done, then back down; only while another own hero hunts and this one is in the party */
   step('cook_party', t('coach.cook_food_title'), t('coach.cook_food'),
     'crafting', { kind: 'any', of: [{ kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' },

@@ -284,6 +284,13 @@ async function huntRule({ fails, open, shot, runs }) {
       hero.textContent = 'Bartholomew Ashgrove'; const cut = party.scrollWidth - party.clientWidth, off = text(party).right - e.querySelector('.ha-clocks').getBoundingClientRect().left; hero.textContent = was;
       return { least: Math.round(Math.min(...t.slice(1).map((r, i) => r.left - t[i].right))), cut, off: Math.round(off) }; });
     if (gaps.least < 7 || gaps.cut > 0 || gaps.off > 0) fails.push('IT-4 the tabs stand ' + gaps.least + ' px apart; beside a long name Party is cut by ' + gaps.cut + ' or runs ' + gaps.off + ' px into the session');
+    /* the party's Level XP an hour stands under the hero's with no press, the figure its own page leads with, and is gone there (Tyler 2026-12-25) */
+    const partyLine = () => o.page.$eval('.hi-analyzer', (e) => { const l = e.querySelector('.hi-an-party'), n = (x) => Number((x.textContent.match(/[\d,.]+/) || ['0'])[0].replace(/\D/g, '')); return { line: l.offsetHeight > 0 ? n(l.querySelector('b')) : null, big: e.querySelector('[data-hero="xp"]').textContent, cut: l.scrollWidth - l.clientWidth }; });
+    const alone = await partyLine();
+    await o.page.click('.hi-an-scope[data-scope="party"]'); await o.page.waitForTimeout(600);
+    const all = await partyLine();
+    await o.page.click('.hi-an-scope[data-scope="hero"]'); await o.page.waitForTimeout(600);
+    if (!(alone.line > 0) || alone.cut > 0 || all.line !== null) fails.push('IT-4 the party\'s Level XP an hour under the hero\'s reads ' + JSON.stringify({ alone, all }));
     const tabsShown = () => o.page.$eval('.hi-analyzer .ha-tabs', (e) => e.offsetHeight > 0);
     await o.page.click('.hk-tasks-go');
     await o.page.waitForTimeout(500);
@@ -1471,6 +1478,7 @@ const MUTANTS = [
   ['IT-3 the strip stays in a hunt', 'src/styles/iron-top.css', '> .char-strip { display: none; }', '> .char-strip { opacity: 1; }'],
   ['IT-3 the small bar lies on the Analyzer', 'src/styles/iron-top.css', '{ right: 298px; }', '{ right: 14px; }'],
   ['IT-4 the charcoal comes back', 'src/styles/iron-hud.css', '.hi-analyzer.hh-panel::before { display: none; }', '.hi-analyzer.hh-panel::before { opacity: 1; }'],
+  ['IT-4 the party\'s figure needs a press', 'src/shell/widgets/iron-analyzer.js', "prop(line, 'hidden', !all || !all.rated);", "prop(line, 'hidden', true);"],
   ['IT-4 the tabs read as one line', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro);', '.hi-analyzer .ha-tab { padding-inline: 1px;'],
   ['IT-4 a long name squeezes Party', 'src/styles/iron-hud.css', '.hi-an-scope[data-scope="party"] { flex: none; }', '.hi-an-scope[data-scope="party"] { flex: 0 1 auto; }'],
   ['IT-3 the leader\'s rule is two dead presses', 'src/styles/iron-hud.css', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { display: none; }', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { opacity: 1; }'],

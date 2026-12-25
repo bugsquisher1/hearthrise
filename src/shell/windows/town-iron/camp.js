@@ -8,7 +8,7 @@
 import { FACTION_DIR, FACTION_ART } from '../../../data/item-art.js';
 import { heldImage } from '../../../render/images.js';
 import { heroSprite } from '../../../session/hero-look.js';
-import { IMG, LOADED, el, lit, pxCanvas, std, trim } from './brush.js';
+import { IMG, el, lit, pxCanvas, std, trim } from './brush.js';
 import { actor, beat, folk, still, strip } from './strip.js';
 
 const GOLD = '255,196,104', RED = '235,84,46';
@@ -27,20 +27,13 @@ export const campParty = (ctx) => (ctx.peers ? ctx.peers() : [ctx.character]).fi
 /** What of them the picture depends on, for its signature. */
 export const partyLook = (heroes) => heroes.map(heroSprite);
 
-function ground(b, w, h, row) {
-  const floor = LOADED.get('oxroad-floor'), art = floor && floor.manifest.terrain.ox_road_ground;
-  if (!art) return;
-  /* the road is one painted picture kept as its 32 px squares, row after row: this window onto it starts 13 squares in */
-  const [across] = art.cycle, tiles = art.tiles['1111'], up = row & 31, top = row >> 5;
-  for (let y = 0; y * 32 - up < h; y++) for (let x = 0; x * 32 - 4 < w; x++) {
-    const at = tiles[(top + y) * across + 13 + x];
-    if (at) b.drawImage(floor.image, at[0], at[1], 32, 32, x * 32 - 4, y * 32 - up, 32, 32);
-  }
-}
+/* the painted road's first row in its cut (tools/make-town-props.mjs) */
+const ROAD_TOP = 540;
+const ground = (b, row) => { if (IMG.oxroad) b.drawImage(IMG.oxroad, 0, ROAD_TOP - row); };
 function backdrop(w, h, o, line) {
   const mid = w >> 1, seen = (Y) => (o.low ? Math.max(Y, 38) : Y);   // the lowest picture still shows the tall ones, not only their feet
   return pxCanvas(w, h, (r, b) => {
-    ground(b, w, h, o.row);
+    ground(b, o.row);
     r(0, 0, w, h, 'rgba(6,8,16,.42)');
     const dusk = b.createLinearGradient(0, 0, 0, h);
     dusk.addColorStop(0, 'rgba(5,6,12,.55)'); dusk.addColorStop(0.5, 'rgba(5,6,12,0)');

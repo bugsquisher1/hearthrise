@@ -41,7 +41,7 @@ export const SHEETS = Object.freeze({
   house: Object.freeze(['common', 'cottage', 'homes', 'mill', 'havora', 'townlife', 'yard', 'props']),
   havora: Object.freeze(['common', 'cottage', 'hearth', 'havora', 'townsfolk', 'heroes', 'props']),
   hearth: Object.freeze(['hearth']),
-  camp: Object.freeze(['common', 'morrow', 'factionwear', 'oxroad-floor']),
+  camp: Object.freeze(['common', 'morrow', 'factionwear', 'props']),
 });
 
 /** Every prop that has loaded, a canvas each: its frames side by side. */

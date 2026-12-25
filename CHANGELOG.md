@@ -5,9 +5,7 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.50 — 2026-12-26 (Christmas and Sound)
-
-**Free Christmas outfits.** Santa, Krampus and the Snowman are in Character, under Outfit, for every hero on your account. They work with every weapon type. Any account made by the end of January 6 keeps them for good.
+## v0.3.50 — 2026-12-26 (Sound and Ready Marks)
 
 **New sound, off until you want it.** Hits, coins and menus use real recordings, every place has its own background sound, and a calm song plays now and then. Press the speaker button at the top of the screen to turn it on. If you had set a volume before, your sound stays on.
 

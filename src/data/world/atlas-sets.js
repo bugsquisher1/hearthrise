@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'wardrobe10', 'wardrobe11', 'wardrobe12', 'wardrobe13', 'wardrobe14', 'wardrobe15', 'wardrobe16', 'wardrobe17', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens', 'mazefolk', 'maze', 'smeltfolk', 'smelter', 'mounts', 'season']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'wardrobe10', 'wardrobe11', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens', 'mazefolk', 'maze', 'smeltfolk', 'smelter', 'mounts', 'season']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
@@ -25,9 +25,6 @@ export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common
 
 /* `wardrobe10` and `wardrobe11` (art/chain-scythe-hero 2026-12-24, tools/world-art/import-scythe-heroes.mjs): the Reaper, the Javelin and the Grimoire heroes; and the
    Chain Scythe versions of three all-weapon looks. Worn sets with a mask set each (the Reaper keeps its drawn colors). */
-
-/* `wardrobe12`..`wardrobe17` (the Christmas gift 2026-12-25, tools/world-art/import-christmas-heroes.mjs): Santa, Krampus and the Snowman with every
-   weapon, two sets a look so a hero fetches only the half it wears. Worn sets; the looks keep their drawn colors, so no mask set. */
 
 /* `farheroes` (2026-12-05, brief 40): the four outfits that fight from range (outfit_ranger, outfit_sorcerer, outfit_witch, outfit_druid), a
    hero set of their own since every outfit took a drawn swing and fall and nine no longer fit ATLAS_MAX. Not a worn set: a starting hero
@@ -78,12 +75,6 @@ export const WORN_SETS = Object.freeze({
   wardrobe9: Object.freeze(['outfit_frost_reaver', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_frost_reaver_staff']),
   wardrobe10: Object.freeze(['outfit_reaper', 'outfit_javelin', 'outfit_grimoire']),
   wardrobe11: Object.freeze(['outfit_barrow_king_scythe', 'outfit_pyre_sworn_scythe', 'outfit_mosslight_stalker_scythe']),
-  wardrobe12: Object.freeze(['outfit_santa', 'outfit_santa_twohand', 'outfit_santa_bow', 'outfit_santa_staff']),
-  wardrobe13: Object.freeze(['outfit_santa_javelin', 'outfit_santa_scythe', 'outfit_santa_grimoire']),
-  wardrobe14: Object.freeze(['outfit_krampus', 'outfit_krampus_twohand', 'outfit_krampus_bow', 'outfit_krampus_staff']),
-  wardrobe15: Object.freeze(['outfit_krampus_javelin', 'outfit_krampus_scythe', 'outfit_krampus_grimoire']),
-  wardrobe16: Object.freeze(['outfit_snowman', 'outfit_snowman_twohand', 'outfit_snowman_bow', 'outfit_snowman_staff']),
-  wardrobe17: Object.freeze(['outfit_snowman_javelin', 'outfit_snowman_scythe', 'outfit_snowman_grimoire']),
 });
 
 /* THE MOUNT SET (2026-12-22, tools/world-art/import-mounts-2026-12-22.mjs): the four town mounts and the neck-and-head of each drawn over its
@@ -153,9 +144,9 @@ export const KEY_SETS = Object.freeze({ ...MASK_SETS, ...WEAPON_SETS });
 /* THE HERO SETS: every set a worn outfit's sheet (src/data/hunt-outfits.js OUTFITS) may be in, in the order the Character window, the
    roster and creation load them (src/render/outfit-sprite.js outfitArt). `heroes` is full at ATLAS_MAX (law, never raised), so the
    faction looks are in `factionwear` (lane/c-faction-outfit-path 2026-11-18), a worn set: loaded only for a sprite drawn from it
-   (heroSetsFor). Each has its mask set above (the dyes), but a set of looks that keep their drawn colors; the World finds a hero's set from its sprite id (src/world/scene-sets.js).
+   (heroSetsFor). Each has its mask set above (the dyes); the World finds a hero's set from its sprite id (src/world/scene-sets.js).
    tests/world-assets.mjs holds every OUTFITS sprite to one of these. */
-export const HERO_SETS = Object.freeze(['heroes', 'farheroes', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'wardrobe10', 'wardrobe11', 'wardrobe12', 'wardrobe13', 'wardrobe14', 'wardrobe15', 'wardrobe16', 'wardrobe17']);
+export const HERO_SETS = Object.freeze(['heroes', 'farheroes', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'wardrobe10', 'wardrobe11']);
 /* The sprites of a hero set that is neither `heroes` nor worn, held to its built manifest by tests/world-assets.mjs (hero-set). */
 export const FAR_HEROES = Object.freeze(['outfit_ranger', 'outfit_sorcerer', 'outfit_witch', 'outfit_druid']);
 

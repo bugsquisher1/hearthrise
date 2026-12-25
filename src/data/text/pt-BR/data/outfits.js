@@ -65,7 +65,4 @@ export const OUTFITS = {
   'Wolf Pelt': 'Pele de Lobo',
   'Skirt': 'Saia',
   'Crimson Robe': 'Manto Carmesim',
-  'Santa': 'Papai Noel',
-  'Krampus': 'Krampus',
-  'Snowman': 'Boneco de Neve',
 };

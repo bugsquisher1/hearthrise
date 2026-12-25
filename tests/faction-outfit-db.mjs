@@ -232,11 +232,10 @@ const ARMS = {
     if (!pre) throw harness(`no hr_outfit_owned body in ${PRE_FILE}`);
     await db.query('savepoint fo_pre');
     await db.exec(pre[0].replace('public.hr_outfit_owned(', 'public.hrfo_owned_pre('));
-    /* a gift row (2970) is no hero's here: the replay's accounts carry no making date (its own arms: tests/gift-looks-db.mjs) */
-    const rows = await q(db, 'select outfit_id, pieces, gift_before from public.hr_outfits order by sort');
+    const rows = await q(db, 'select outfit_id, pieces from public.hr_outfits order by sort');
     for (const u of [A, B, C]) {
       const before = (await one(db, 'select public.hrfo_owned_pre($1::uuid, 0)', [u])) || [];
-      const want = rows.filter((r) => !r.gift_before && (r.pieces ? r.pieces.every((p) => held[u].includes(p)) : before.includes(r.outfit_id))).map((r) => r.outfit_id);
+      const want = rows.filter((r) => (r.pieces ? r.pieces.every((p) => held[u].includes(p)) : before.includes(r.outfit_id))).map((r) => r.outfit_id);
       const got = await owned(db, u);
       if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`FO-DOORS ${u.slice(-1)} owns ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
     }
@@ -404,7 +403,7 @@ export const MUTANTS = {
   catalogue_unguarded: { arm: 'FO-AGAIN', why: 'the catalogue lands before the reader reads the claims',
     sql: [CATALOGUE, "     or strpos((select prosrc from pg_proc where oid = 'public.hr_outfit_owned(uuid,integer)'::regprocedure), 'hr_faction_claims') = 0\n", ''] },
   look_written_free: { arm: 'FO-AGAIN', why: 'the catalogue writes a faction look with no pieces', sql: [CATALOGUE, "  ('flamebearer', false, '{body}', 10, null, '{flamebearer}'),", "  ('flamebearer', false, '{body}', 10, null, null),"] },
-  earned_drops_pieces: { arm: 'FO-DATA', why: 'a faction look would list for a hero who does not own it', js: ['outfits.js', 'export const earnedOnly = (r) => !!r && (!!r.bundle || !!r.pieces || !!r.gift);', 'export const earnedOnly = (r) => !!r && !!r.bundle;'] },
+  earned_drops_pieces: { arm: 'FO-DATA', why: 'a faction look would list for a hero who does not own it', js: ['outfits.js', 'export const earnedOnly = (r) => !!r && (!!r.bundle || !!r.pieces);', 'export const earnedOnly = (r) => !!r && !!r.bundle;'] },
   staged_sheet_unchecked: { arm: 'FO-DATA', why: 'a landed sheet leaves its look hidden', js: ['outfits.js', "    if (OUTFITS[id]) out.push(id + ': its sheet has landed, so its row moves into OUTFIT_ROWS with its label, regions and parts');\n", ''] },
   two_addons_one_look: { arm: 'FO-DATA', why: 'a look may show both add-ons', js: ['outfits.js', "    if (Array.isArray(pieces) && pieces.length > 2) out.push(id + ': it shows ' + (pieces.length - 1) + ' add-ons, and a look shows one');\n", ''] },
   addon_off_outfit: { arm: 'FO-DATA', why: 'an add-on look need not start with its outfit', js: ['outfits.js', "    if (Array.isArray(pieces) && pieces.length > 1 && !single.has(pieces[0])) out.push(id + ': its first piece ' + pieces[0] + ' owns no outfit of its own');\n", ''] },

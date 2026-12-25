@@ -129,8 +129,7 @@ import { readSidecars, listSets, setGrid, framesOf } from '../tools/world-art/bu
 import { LOADED_SETS as ATLAS_SETS, MASK_SETS, KEY_SETS, HERO_SETS, WORN_SETS } from '../src/data/world/atlas-sets.js';
 import { WORLD_MAPS, STAGED_MAPS } from '../src/data/world/maps/index.js';
 import { ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../src/data/world/house-layouts.js';
-import { OUTFITS, OUTFIT_VERSIONS } from '../src/data/hunt-outfits.js';
-import { HELD } from '../tools/world-art/outfit-masks.mjs';
+import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { HUNT_ART_ALIAS } from '../src/data/monster-art.js';
 import { effectIds, DEATH_FX, PROJECTILE } from '../src/data/hunt-vfx.js';
@@ -378,18 +377,16 @@ function loadAtlases(root = ROOT) {
   });
 }
 
-/* the sprites of the looks that keep their drawn colors (outfit-masks.mjs HELD): a worn set of these alone masks nothing */
-const HELD_SPRITES = new Set(Object.keys(HELD).flatMap((k) => [OUTFITS[k], ...Object.values(OUTFIT_VERSIONS[k] || {})]));
-/** [hero-set]: every OUTFITS sprite is a sprite of a hero set, and every hero set but one of HELD_SPRITES alone has a mask set; every worn set (WORN_SETS, fetched on
+/** [hero-set]: every OUTFITS sprite is a sprite of a hero set, and every hero set has a mask set; every worn set (WORN_SETS, fetched on
     need by its sprite ids, the manifest unread until then) is a hero set listing exactly its built manifest's sprites. Strings. */
-function heroSetLinks(atlases, outfits = Object.values(OUTFITS), heroSets = HERO_SETS, maskSets = MASK_SETS, wornSets = WORN_SETS, plain = HELD_SPRITES) {
+function heroSetLinks(atlases, outfits = Object.values(OUTFITS), heroSets = HERO_SETS, maskSets = MASK_SETS, wornSets = WORN_SETS) {
   const out = [];
   for (const id of outfits) {
     const a = atlases.find((x) => !maskSets[x.manifest.set] && x.manifest.sprites[id]);
     if (!a) out.push(`hero-set: ${id} (an OUTFITS sprite) is in no shipped set`);
     else if (!heroSets.includes(a.manifest.set)) out.push(`hero-set: ${id} is in set ${a.manifest.set}, not a hero set (atlas-sets.js HERO_SETS): the Character window would draw it blank`);
   }
-  for (const h of heroSets) if (!Object.values(maskSets).includes(h) && !(wornSets[h] && wornSets[h].every((id) => plain.has(id)))) out.push(`hero-set: hero set ${h} has no mask set (atlas-sets.js MASK_SETS)`);
+  for (const h of heroSets) if (!Object.values(maskSets).includes(h)) out.push(`hero-set: hero set ${h} has no mask set (atlas-sets.js MASK_SETS)`);
   for (const [set, ids] of Object.entries(wornSets)) {
     if (!heroSets.includes(set)) out.push(`hero-set: worn set ${set} is not a hero set (atlas-sets.js HERO_SETS)`);
     const a = atlases.find((x) => x.manifest.set === set);

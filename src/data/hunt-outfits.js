@@ -52,10 +52,6 @@ export const OUTFITS = Object.freeze({
   reaper: 'outfit_reaper',
   javelin: 'outfit_javelin',
   grimoire: 'outfit_grimoire',
-  /* the Christmas gift (owner 2026-12-25): the sword-and-shield version; the other six are OUTFIT_VERSIONS'; hero sets `wardrobe12`..`wardrobe17` */
-  santa: 'outfit_santa',
-  krampus: 'outfit_krampus',
-  snowman: 'outfit_snowman',
 });
 
 /* role (src/data/hunt-roles.js) → the outfit it wears when the server names none. */
@@ -80,8 +76,6 @@ const drawn = (id, ...roles) => Object.freeze(Object.fromEntries(roles.map((r) =
 /* a look drawn in four weapon types (tools/world-art/skin-looks.mjs): sword and shield, two-hander, bow, staff; `more`: its versions for a weapon with a look
    of its own (WEAPON_OUTFIT). A javelin hero wears none of them yet: no version holds a javelin. */
 const allWeapons = (id, more) => Object.freeze({ tank: OUTFITS[id], melee_dps: OUTFITS[id] + '_twohand', ranger: OUTFITS[id] + '_bow', mage: OUTFITS[id] + '_staff', healer: OUTFITS[id] + '_staff', ...more });
-/* the Christmas looks: a version for every weapon drawing there is */
-const everyWeapon = (id) => allWeapons(id, { skirmisher: OUTFITS[id] + '_javelin', scythe: OUTFITS[id] + '_scythe', grimoire: OUTFITS[id] + '_grimoire' });
 const scythed = (id) => allWeapons(id, { scythe: OUTFITS[id] + '_scythe' });
 export const OUTFIT_VERSIONS = Object.freeze({
   grave_warden: drawn('grave_warden', 'mage', 'healer'),
@@ -109,9 +103,6 @@ export const OUTFIT_VERSIONS = Object.freeze({
   reaper: drawn('reaper', 'scythe'),
   javelin: drawn('javelin', 'skirmisher'),
   grimoire: drawn('grimoire', 'grimoire'),
-  santa: everyWeapon('santa'),
-  krampus: everyWeapon('krampus'),
-  snowman: everyWeapon('snowman'),
 });
 
 /* A WEAPON WITH A LOOK OF ITS OWN: role key (src/data/hunt-roles.js ROLE_KEYS) -> the outfit its hero wears when it chose none, or chose a look with no

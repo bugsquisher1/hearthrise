@@ -20,6 +20,7 @@
 //                    three tiles, in sight, twice, and leaves the hero on its tile; once in 16 seconds, a plain Cross Cut between
 //   pages            Loose Binding (PAGES): a fallen foe's curses move, stronger, to the nearest other one within five tiles, at most every 6 seconds; only the
 //                    curses of the hero that holds the Talent, and only on a death
+//   saved-halfway    the real settle, its world stored and read back every seven seconds: each move with its own clock comes when it came in one settle
 //   take-turns       a leap or a ready lift waits 1.2 seconds after a party mate's; an ordinary Fireball and a mate's ordinary cast hold nobody
 //   no-endless-stun  however many heroes take turns, a monster is Stunned by lifts and leaps about a quarter of the time; Far Hook's Stun always lands
 //   both-paths       the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both, and both happen
@@ -290,6 +291,41 @@ const cases = {
     const n = (k) => shut.filter((e) => e.type === 'cast' && e[k]).length;
     return n('leap') && n('gather') && shut.some((e) => e.type === 'status_on' && e.status === 'pulled') ? null : 'ten minutes held ' + n('leap') + ' leaps and ' + n('gather') + ' gathers';
   },
+  'saved-halfway': async (M) => {
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href), R = await of(M, 'src/data/roads.js');
+    const { SIGNATURES } = await of(M, 'src/data/signatures.js'), P = await loadPlay(M.root), ground = 'muster_barrows', SPAN = 300000;
+    /* seat: weapon, Road, its choices, the ability it rides, how its cast says so, its clock */
+    const seats = {
+      sword: ['melee_dps', 'mithril_sword', 'sword', 'crosswind', 'through_the_ranks', 'cross_cut', 'how', 'dash', R.DASH.clockMs],
+      axes: ['melee_dps', 'mithril_hatchets', 'dual_axe', 'thresher', 'let_fly', 'harrow', 'how', 'loop', R.LOOP.clockMs],
+      crossbow: ['ranger', 'maple_crossbow', 'crossbow', 'firing_line', 'bowled_over', 'skewer', 'how', 'fling', R.FLING.clockMs],
+      bow: ['ranger', null, 'ranged', 'arrow_storm', 'short_fuse', 'raking_shot', 'how', 'fuse', R.FUSE.clockMs],
+      wand: ['mage', null, null, null, null, 'fireball', 'gather', true, SIGNATURES.bellowsmouth_wand.gathers.clockMs],
+      staff: ['healer', null, 'restoration', 'hearthkeeper', 'breaking_wave', 'circle_of_renewal', 'wave', true, R.WAVE.clockMs],
+    };
+    for (const names of [['sword', 'axes', 'crossbow'], ['bow', 'wand', 'staff']]) {
+      const at = (i) => seats[names[i - 1]], play = (windowMs) => {
+        const ev = [];
+        P.run(ground, 62, ['tank', ...names.map((n) => seats[n][0])], { spanMs: SPAN, windowMs, secret: '-4611686018427387904',
+          bag: () => Object.fromEntries([...['fire', 'ice', 'water', 'rupture', 'earth', 'poison'].map((r) => 'chalked_' + r + '_rune'), 'bronze_bolts', 'bronze_arrows'].map((id) => [id, { loaded: 900 }])),
+          equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(i && at(i)[1] ? { weapon: at(i)[1], ...(role === 'ranger' ? { ammo: 'bronze_bolts' } : { shield: null }) } : {}) }),
+          learned: (role, i) => (i && at(i)[2] ? { weapons: { [at(i)[2]]: { steps: { [at(i)[3]]: 8 }, picks: { [at(i)[3] + '.c2']: at(i)[4] } } }, hearth: {} } : null), signature: (role, i) => (i && names[i - 1] === 'wand' ? 'bellowsmouth_wand' : null),
+          bar: (role, i) => [...P.refBar(ground), ...(i ? [{ action: { type: 'ability', id: at(i)[5] }, conditions: [], join: 'and' }] : [])], onWindow: (out) => { ev.push(...(out.events || [])); } });
+        return ev;
+      };
+      /* one settle, and one that stores the world and reads it back every seven seconds: inside every clock here */
+      const whole = play(SPAN), cut = play(7000);
+      for (const n of names) {
+        const [, , , , , id, key, is, clockMs] = seats[n], lifted = (ev, c) => ev.some((e) => e.type === 'status_on' && e.status === 'steady' && e.atMs === c.atMs);
+        /* (a Fireball that lifts nobody starts no clock: lift-clock) */
+        const times = (ev) => ev.filter((e) => e.type === 'cast' && e.ability === id && (is === true ? e[key] : e[key] === is) && (n !== 'wand' || lifted(ev, e))).map((e) => e.atMs), a = times(whole), b = times(cut);
+        if (b.length < 2) return n + ': its move came ' + b.length + ' times in five minutes';
+        if (b.some((t, i) => i && t - b[i - 1] < clockMs)) return n + ': read back halfway, its move came again inside its ' + clockMs / 1000 + ' seconds';
+        if (a.join() !== b.join()) return n + ': saved every seven seconds it moved at ' + b + ', in one settle at ' + a;
+      }
+    }
+    return null;
+  },
 };
 
 const BM = 'src/core/hunt/big-moves.js';
@@ -322,6 +358,8 @@ const mutants = [
   { name: 'a launch throws a Brute', case: 'launched', edits: [['src/core/hunt/abilities.js', "loop.how === 'fling' && movable(inst, m)", "loop.how === 'fling'"]] },
   { name: 'the fuses burn on the Skewer\'s clock', case: 'fuses', edits: [['src/data/roads.js', "of: 'raking_shot', clockMs: 12000", "of: 'raking_shot', clockMs: 15000"]] },
   { name: 'the run stays beside the hero', case: 'dash', edits: [['src/core/hunt/talent-rows.js', "{ target: 'ring', r: loop.r }", '{}']] },
+  { name: 'a save forgets the big moves\' clocks', case: 'saved-halfway', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
+    edits: [['src/core/hunt/world-state.js', "FIELDS[part].map(([name]) => obj[name]);", "FIELDS[part].map(([name]) => (name === 'cds' && obj.cds ? Object.fromEntries(Object.entries(obj.cds).filter(([k]) => k[0] !== '~')) : obj[name]));"]] },
   { name: 'the pages turn on every death', case: 'pages', edits: [[BM, 'clock(u, PAGES_KEY, sc.atMs + PAGES.clockMs);', '']] },
   { name: 'the pages carry anybody\'s curses', case: 'pages', edits: [[BM, 's.src === u.id && s.left > 0', 's.left > 0']] },
   { name: 'a curse dies with its foe', case: 'pages', edits: [['src/core/hunt/damage.js', ' turnPages(inst, sc, target);', '']] },

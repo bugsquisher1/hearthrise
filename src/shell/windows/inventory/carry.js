@@ -199,7 +199,7 @@ export function actCarry(st, action, el, repaint, send) {
     return true;
   }
   if (action !== 'carry-to') return false;
-  if (upgrades(p)) return pressUpgrade(st, p, el, repaint, send);
+  if (upgrades(p)) return pressUpgrade(st, p, el, repaint);
   const target = p ? carryOf(st.cs, p.id).targets.find((x) => x.base === sc.carryTo) : null;
   if (sc.pending || !p || !target || !target.quote.ok || el.disabled) return true;
   /* the old base is destroyed: the first press says so and asks, the second carries */

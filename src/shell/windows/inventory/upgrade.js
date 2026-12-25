@@ -18,7 +18,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
-import { purseShort } from '../../intent-words.js';
+import { purseShort, runIntent } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { bagOf, bankOf, goldOf } from '../../../session/item-sections.js';
 import { upgradeSignature } from '../../../session/piece-intents.js';
@@ -96,7 +96,7 @@ export function patchUpgrade(page, st, ctx, o, p) {
   const asking = !done && !!row && !off && askStands(sc, askKey(p, row.base)), said = sc.msgAt === 'carry' && sc.msg ? sc.msg : '';
   const why = page.querySelector('.hw-co-foot > .hw-why');
   cls(why, 'is-ask', asking);
-  text(why, said || off);
+  text(why, done ? off : said || off);   // done: the line at the top has said it, so this one is only what keeps the new Level off this hero
   prop(page.querySelector('.hw-co-foot'), 'hidden', empty);
   markup(page.querySelector('.hw-co-costs'), row ? factHtml(t('carry.sig_cost'), gold(row.fee), t('carry.sig_have', { have: gold(goldOf(st.cs) || 0) }), !!row.state) : '');
   const b = page.querySelector('.hw-co-foot > button');
@@ -109,7 +109,7 @@ export function patchUpgrade(page, st, ctx, o, p) {
   handTo(page, sc, { waits: sc.pending });
 }
 
-export function pressUpgrade(st, p, el, repaint, send) {
+export function pressUpgrade(st, p, el, repaint) {
   const sc = st.sc, row = upgradeRows(st.cs, p).find((x) => x.base === sc.carryTo);
   if (sc.pending || !row || row.state || el.disabled) return true;
   if (!askStands(sc, askKey(p, row.base))) {
@@ -119,6 +119,7 @@ export function pressUpgrade(st, p, el, repaint, send) {
   }
   dropAsk(sc);
   const said = upgradedWords(p, row);
-  send(() => upgradeSignature(st.account, st.cs, p, row), t('bag.sig_upgrading'), () => { Object.assign(sc, { carryDone: { id: p.id, was: p.traits, said }, carryHand: 'press' }); return said; }, 'carry');
+  Object.assign(sc, { menu: null, msgAt: 'carry' });
+  runIntent(sc, repaint, () => upgradeSignature(st.account, st.cs, p, row), t('bag.sig_upgrading'), () => { Object.assign(sc, { carryDone: { id: p.id, was: p.traits, said }, carryHand: 'press' }); return said; }, st.cs);
   return true;
 }

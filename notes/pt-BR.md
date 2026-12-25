@@ -19,3 +19,5 @@
 **Silencie o Pregoeiro.** Clique em Pregoeiro no chat ou desative nas Configurações do chat.
 
 **As atualizações carregam sozinhas.** Deixe o jogo aberto durante uma atualização e a nova versão carrega quando você voltar. Suas caçadas continuam. Se você deixou uma janela aberta, aperte Recarregar no topo da tela.
+
+**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.

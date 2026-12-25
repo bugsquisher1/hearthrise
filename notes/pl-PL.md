@@ -19,3 +19,5 @@
 **Wycisz Herolda.** Naciśnij Herold na czacie albo wyłącz go w ustawieniach czatu.
 
 **Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.
+
+**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.

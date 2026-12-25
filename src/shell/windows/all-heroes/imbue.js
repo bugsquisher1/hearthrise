@@ -9,7 +9,7 @@
 // The rows are src/data/imbue-rules.js, so a new imbuement, or a new slot, stands here by itself. A fee and whether a hero can wear one are the
 // server's (`imbues`); an imbuement it names no fee for has no press.
 // ════════════════════════════════════════════════════════════════════════
-import { IMBUE_RULES, IMBUE_SLOTS, imbueBandOf, imbueItemOf, imbueMade } from '../../../data/imbue-rules.js';
+import { IMBUE_RULES, IMBUE_SLOTS, imbueItemOf, imbueMade } from '../../../data/imbue-rules.js';
 import { text, cls, attr, markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, hoursWords, shortTime, whole } from '../../../render/format.js';
@@ -20,7 +20,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { applyImbue } from '../../../session/imbue-intents.js';
 import { giveItem } from '../../../session/storage-intents.js';
 
-import { imbueEffect, imbueHours, imbuePct, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
+import { imbueEffect, imbueHours, imbueShort, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
 import { outHunting } from '../../training-words.js';
 import { purseShort, needGoldWords, runIntent } from '../../intent-words.js';
 import { itemIconHtml } from '../../widgets/bits.js';
@@ -42,15 +42,9 @@ export function ownedOf(ctx, id) {
     stored = count(bankOf(ctx.character), item) + fine + master, bags = heroesOf(ctx).map((cs) => ({ cs, n: count(bagOf(cs), item) })).filter((x) => x.n);
   return { total: stored + bags.reduce((n, x) => n + x.n, 0), stored, bags, hours: s.hours[id] || 0 };
 }
-/* what one does, at the best Level among the heroes who can wear it; with none, the Level it asks */
-function effectWords(ctx, id) {
-  const band = imbueBandOf(id), lv = heroesOf(ctx).map((cs) => (levelOf(cs) || {}).level).filter(Number.isInteger), can = lv.filter((l) => imbuePct(id, band, l) !== null);
-  return imbueEffect(id, band, can.length ? Math.max(...can) : imbueWornFrom(id, band) || Math.max(...lv, 1));
-}
-
 /* the Level it asks, while no hero has it */
 function asksOf(ctx, id) {
-  const from = imbueWornFrom(id, imbueBandOf(id));
+  const from = imbueWornFrom(id);
   return from !== null && heroesOf(ctx).every((cs) => ((levelOf(cs) || {}).level || 0) < from) ? t('bag.imbue_needs_level', { level: from }) : '';
 }
 
@@ -70,7 +64,7 @@ const fold = (s) => String(s).toLowerCase();
 function listOf(ctx, sc) {
   const q = fold(sc.query).trim();
   /* (one no bench makes any more stands here only while the account has some of it) */
-  const rows = Object.keys(IMBUE_RULES).map((id) => { const has = ownedOf(ctx, id); return { id, slot: imbueSlotOf(id), effect: effectWords(ctx, id), own: has.total, saved: has.hours, asks: asksOf(ctx, id) }; }).filter((r) => imbueMade(r.id) || r.own || r.saved);
+  const rows = Object.keys(IMBUE_RULES).map((id) => { const has = ownedOf(ctx, id); return { id, slot: imbueSlotOf(id), effect: imbueEffect(id), own: has.total, saved: has.hours, asks: asksOf(ctx, id) }; }).filter((r) => imbueMade(r.id) || r.own || r.saved);
   const by = (a, b) => nameOfIt(a.id).localeCompare(nameOfIt(b.id));
   const few = sc.imAll || sc.imOwned || q ? rows : worthALook(rows);
   return { all: rows, more: few.length < rows.length, list: few.filter((r) => (sc.imSlot === 'all' || r.slot === sc.imSlot) && (!sc.imOwned || r.own || r.saved) && (!q || fold(nameOfIt(r.id) + ' ' + r.effect + ' ' + effectGroup(r.id) + ' ' + slotLabel(r.slot)).includes(q))).sort(by) };
@@ -97,8 +91,8 @@ export function patchImbues(el, ctx, sc) {
 /* ── one hero's press ── */
 /** Why hero `cs` can't put imbuement `id` on now, in words, or ''. */
 export function imbueOff(ctx, cs, id) {
-  const s = imbueSectionOf(cs), slot = imbueSlotOf(id), own = ownedOf(ctx, id), band = imbueBandOf(id), lv = levelOf(cs), fee = s ? s.fees[id] : undefined;
-  if (lv && imbuePct(id, band, lv.level) === null) return imbueEffect(id, band, lv.level);
+  const s = imbueSectionOf(cs), slot = imbueSlotOf(id), own = ownedOf(ctx, id), lv = levelOf(cs), fee = s ? s.fees[id] : undefined;
+  if (lv && imbueShort(id, lv.level)) return imbueShort(id, lv.level);
   if (!own.total && !own.hours) return t('allheroes.imbue_not_owned');
   if (!(equipmentOf(cs) || {})[slot]) return t('allheroes.imbue_equip');
   if (outHunting(cs)) return t('details.why_town');
@@ -129,18 +123,18 @@ export function imbueNow(ctx, sc, cs, id, repaint) {
 
 /* ── one imbuement, hero by hero ── */
 export function imbueRows(ctx, sc, id) {
-  const slot = imbueSlotOf(id), band = imbueBandOf(id);
+  const slot = imbueSlotOf(id);
   return heroesOf(ctx).map((cs) => {
-    const lv = levelOf(cs), s = imbueSectionOf(cs), had = s && s.worn[slot], worn = (equipmentOf(cs) || {})[slot], fee = s ? s.fees[id] : null, does = lv ? imbueEffect(id, band, lv.level) : '', why = sc.pending ? '' : imbueOff(ctx, cs, id), off = why === does ? '' : why;
+    const s = imbueSectionOf(cs), had = s && s.worn[slot], worn = (equipmentOf(cs) || {})[slot], fee = s ? s.fees[id] : null, off = sc.pending ? '' : imbueOff(ctx, cs, id);
     return '<li class="ah-cr">' + (worn ? '<span class="ik-sock is-eq">' + itemIconHtml(ctx.glyphs, worn) + '</span>' : emptySlotHtml(slot)) + '<div class="ah-crw"><p class="ah-w">' + esc(heroName(cs)) + '</p><p class="ah-d"><b>'
-      + esc(does) + '</b><u>' + esc(had ? had.name + ', ' + leftWords(had) : slotLabel(slot) + ': ' + t('allheroes.imbue_none')) + '</u>'
+      + esc(imbueEffect(id)) + '</b><u>' + esc(had ? had.name + ', ' + leftWords(had) : slotLabel(slot) + ': ' + t('allheroes.imbue_none')) + '</u>'
       + (off ? '<u class="is-off">' + esc(off) + '</u>' : fee > 0 ? '<u>' + esc(t('allheroes.imbue_cost') + ': ' + gold(fee)) + '</u>' : '') + '</p></div>' + pressHtml(ctx, sc, cs, id, false) + '</li>';
   }).join('');
 }
 export function imbueAside(ctx, sc, id) {
   const own = ownedOf(ctx, id), slot = imbueSlotOf(id), where = own.bags.map((x) => t('allheroes.imbue_where', { n: whole(x.n), place: t('allheroes.carry_bag', { hero: heroName(x.cs) }) })).concat(own.stored ? [t('allheroes.imbue_where', { n: whole(own.stored), place: t('allheroes.storage') })] : []);
   return '<header class="ah-it"><span class="ik-sock">' + itemIconHtml(ctx.glyphs, imbueItemOf(id)) + '</span><div><h3>' + esc(nameOfIt(id)) + '</h3><p>' + esc(t('allheroes.imbue_kind', { slot: slotLabel(slot), hours: whole(imbueHours()) })) + '</p></div></header>'
-    + '<p class="ah-fx">' + esc(effectWords(ctx, id)) + '</p><p class="ah-where">' + esc(where.concat(own.hours ? [t('bag.imbue_saved', { left: hoursWords(own.hours) })] : []).join(', ') || t('allheroes.imbue_not_owned')) + '</p>'
+    + '<p class="ah-fx">' + esc(imbueEffect(id)) + '</p><p class="ah-where">' + esc(where.concat(own.hours ? [t('bag.imbue_saved', { left: hoursWords(own.hours) })] : []).join(', ') || t('allheroes.imbue_not_owned')) + '</p>'
     + IK.sec(t('allheroes.imbue_on')) + '<ul class="ah-crs">' + imbueRows(ctx, sc, id) + '</ul>';
 }
 
@@ -150,6 +144,6 @@ export function fitsHtml(ctx, sc, x) {
   const had = imbueSectionOf(x.cs).worn[x.slot], lv = levelOf(x.cs), list = Object.keys(IMBUE_RULES).filter((id) => { const has = ownedOf(ctx, id); return imbueSlotOf(id) === x.slot && (has.total || has.hours); });
   return IK.sec(t('allheroes.imbue_now')) + IK.row(had ? had.name : t('allheroes.imbue_none'), had ? leftWords(had) : '') + IK.sec(t('allheroes.imbue_fits'))
     + (list.length ? '<ul class="ah-crs">' + list.map((id) => '<li class="ah-cr"><span class="ik-sock">' + itemIconHtml(ctx.glyphs, imbueItemOf(id)) + '</span><div class="ah-crw"><p class="ah-w">' + esc(nameOfIt(id)) + '</p><p class="ah-d"><b>'
-      + esc(lv ? imbueEffect(id, imbueBandOf(id), lv.level) : '') + '</b></p></div>' + pressHtml(ctx, sc, x.cs, id, true) + '</li>').join('') + '</ul>' : '<p class="ah-hint">' + esc(t('allheroes.imbue_none_owned')) + '</p>');
+      + esc(imbueEffect(id)) + '</b>' + (lv && imbueShort(id, lv.level) ? '<u class="is-off">' + esc(imbueShort(id, lv.level)) + '</u>' : '') + '</p></div>' + pressHtml(ctx, sc, x.cs, id, true) + '</li>').join('') + '</ul>' : '<p class="ah-hint">' + esc(t('allheroes.imbue_none_owned')) + '</p>');
 }
 export const SORTS_IM = Object.freeze(['slot', 'effect', 'name']);

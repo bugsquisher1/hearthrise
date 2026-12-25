@@ -25,6 +25,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Mute the Town Crier.** Press Crier in Chat, or turn it off in the Chat settings.
 
+**Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
+
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 
 **Free Christmas skins.** Pick Santa, Krampus or Snowman in Character under Outfit. With a Level 10 hero, the game also asks in town. One skin per account, and the pick is permanent. Every hero on your account can wear it, with every weapon type. For accounts made by the end of January 6.

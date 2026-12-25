@@ -5,7 +5,7 @@
 // A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press turns the whole window to this page,
 // and the head's Back (index.js renderInventory.inner) turns it back. Top to bottom, one thing each:
 //     Move <its Trait> onto another piece.                                         How it works (the Book)
-//     the stage    old piece, Destroyed -> new piece; each Trait as it WILL be: its rank, what it does, what it was
+//     the stage    old piece, Will Be Destroyed -> new piece; each Trait as it WILL be: its rank, what it does, what it was
 //     Carry onto   one row a plain piece from the bag or Storage, a radio group: the pick repaints the stage and the foot
 //     the foot     the one sentence in the way · Parts · Work · [Carry over · 35,452 gp]
 // Once carried the page stays: the new piece with its Traits, and Equip.
@@ -121,8 +121,12 @@ const cantHtml = (ctx, p, x) => '<li class="hw-fit"><span class="hw-ico">' + ite
   + esc(x.quote.error === 'lower_tier' ? t('carry.cant_lower', { name: pieceName(p) }) : refusalWords(x.quote.error)) + '</small></span></li>';
 /* a price: what it takes, then what there is of it (a phone leaves that out until it falls short: carry.css) */
 const factHtml = (label, value, held, short) => '<div class="mf-fact' + (short ? ' is-short' : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + ' <span class="hw-co-held">' + esc(held) + '</span></dd></div>';
-const costsHtml = (c, q) => q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
+export const costsHtml = (c, q, poor) => (poor ? factHtml(t('carry.price'), gold(q.fee), '', true) : '') + q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
   + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), hoursWords(c.work.needMs), t('carry.work_left', { left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');
+
+/** What the press says: the gold is short, or its price; the question, then Equip once carried. Pure. */
+export const pressWords = ({ done, asking, row }) => (done ? t('controls.equip') : asking ? t('controls.sure') : row && row.state === 'gold' ? t('carry.row_gold')
+  : row && row.quote.fee !== null ? t('carry.pay', { gold: gold(row.quote.fee) }) : t('bag.carry'));
 
 /* where a press or the server's answer leaves the hand: the picked row, the button, or the slot line's own press once the page is shut */
 function handTo(page, sc, o) {
@@ -167,22 +171,24 @@ export function patchCarry(page, st, ctx, o) {
   const why = page.querySelector('.hw-co-foot > .hw-why'), short = !said && !!row && row.state === 'parts' && off === t('carry.short_parts', { count: row.quote.short ? row.quote.short.need - row.quote.short.have : 0 });
   cls(why, 'is-ask', asking);
   markup(why, esc(said || off) + (short ? ' ' + linkHtml(t('carry.short_go', { ground: huntName(row.quote.short.ground) }), targetOf({ kind: 'hunt', hunt: row.quote.short.ground })) : ''));
+  const poor = !!row && row.state === 'gold';   // the press says the gold is short, so the price stands with the other costs
   prop(page.querySelector('.hw-co-foot'), 'hidden', empty);
-  markup(page.querySelector('.hw-co-costs'), row ? costsHtml(c, row.quote) : '');
+  markup(page.querySelector('.hw-co-costs'), row ? costsHtml(c, row.quote, poor) : '');
   const b = page.querySelector('.hw-co-foot > button');
   attr(b, 'data-hs-act', done ? 'wear-piece' : 'carry-to');
   attr(b, 'data-piece', done ? p.id : null);
-  text(b, done ? t('controls.equip') : asking ? t('controls.sure') : row && row.quote.fee !== null ? t('carry.pay', { gold: gold(row.quote.fee) }) : t('bag.carry'));
+  text(b, pressWords({ done: !!done, asking, row }));
   prop(b, 'hidden', !!(need && need.short));   // a Level away: the line says it, and there is nothing to press
   prop(b, 'disabled', sc.pending || !!off || (!done && !row));
   attr(b, 'data-off-why', off || null);
   handTo(page, sc, { waits: c.loading || sc.pending });
 }
 
-/* The page shut: the slot line it was opened from takes over, its Carry over press with the hand. */
+/* The page shut: the slot line it was opened from takes over, its Carry over press with the hand; opened from Item Details, the bag and that window do. */
 function shut(sc) {
   dropAsk(sc);
-  Object.assign(sc, { carry: null, carryTo: null, carryDone: null, carryHand: null });
+  if (sc.carryItem) sc.slot = null;
+  Object.assign(sc, { carry: null, carryTo: null, carryDone: null, carryHand: null, carryItem: false });
 }
 
 /* the page opens or shuts: the shell's refresh paints the body AND the head (its Back and name follow at once, not on the next tick) */

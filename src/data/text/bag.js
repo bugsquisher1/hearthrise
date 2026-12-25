@@ -249,7 +249,7 @@ export const BAG_TEXT = Object.freeze({
   imbue_needs_piece: 'Equip an item in this slot first',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',
-  carry: 'Carry over',
+  carry: 'Carry Over',
   carrying: 'Carrying over…',
   carried: 'Carried over onto {name}',
   /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */

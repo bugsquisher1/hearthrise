@@ -59,6 +59,7 @@ jobs:
       - name: The tests
         run: |
           if [ -z "${TESTS//[[:space:],]/}" ]; then
+            git checkout -q -- package-lock.json   # this Node's npm install rewrote it, and the proofs refuse a changed tree
             exec node tools/guards-for.local.mjs --run --jobs 3 --base "$(git merge-base "origin/${BASE:-main}" HEAD)"
           fi
           work=$(mktemp -d); pids=(); names=()

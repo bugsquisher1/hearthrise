@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/3092-new-weapon-signature-names.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name: after 2961 (the names) and 3091 (the drops).
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-400.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-430.
 --
 -- WHAT: six rows in hr_signature_names, src/data/signatures.js's own names (tests/clan-boss-db.mjs CB-NAMES holds the two equal). Without them a won
 --   one is announced as the plain weapon it is won on.

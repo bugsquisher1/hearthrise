@@ -55,7 +55,7 @@ export const SIGNATURES = {
   'Fledgling Claw': 'Garra de Filhote',
   'Rupture rune spells apply # more Bleed stack': 'Feitiços com runa de Ruptura aplicam mais # carga de Sangramento',
   'Riverstone Earrings': 'Brincos de Pedra de Rio',
-  'Water rune heals: you get back #% of your max mana': 'Curas com runa de Água: você recupera #% da sua mana máxima',
+  'When your Water spells heal a hero, you recover #% of your max mana': 'Quando seus feitiços de Água curam um herói, você recupera #% da sua mana máxima',
   'Vault Leech Ring': 'Anel da Sanguessuga da Cripta',
   'Poison rune spells: the hurt ally lowest on health heals for #% of the damage they deal': 'Feitiços com runa de Veneno curam o aliado com menos vida em #% do dano causado',
   'The Cellar Key': 'A Chave do Porão',

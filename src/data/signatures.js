@@ -285,7 +285,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', family: 'rupture', do: 'status', status: 'bleed' }] }),
   riverstone_earrings: sig({ id: 'riverstone_earrings', n: 27, name: 'Riverstone Earrings', slot: 'earrings', family: 'water',
     home: { kind: 'monster', id: 'banded_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'Water rune heals: you get back 0.5% of your max mana',
+    tip: 'When your Water spells heal a hero, you recover 0.5% of your max mana',
     reacts: [{ on: 'heal', family: 'water', do: 'mana', pm: 5 }] }),
   vault_leech_ring: sig({ id: 'vault_leech_ring', n: 28, name: 'Vault Leech Ring', slot: 'ring', family: 'poison',
     home: { kind: 'monster', id: 'vault_leech' }, best: { seat: 'healer', ground: 'carters_rest' },

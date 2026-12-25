@@ -55,7 +55,7 @@ export const SIGNATURES = {
   'Fledgling Claw': 'Pazur Pisklęcia',
   'Rupture rune spells apply # more Bleed stack': 'Zaklęcia z runą Rozdarcia nakładają o # ładunek Krwawienia więcej',
   'Riverstone Earrings': 'Kolczyki z Rzecznych Kamieni',
-  'Water rune heals: you get back #% of your max mana': 'Leczenie z runą Wody: odzyskujesz #% maks. many',
+  'When your Water spells heal a hero, you recover #% of your max mana': 'Gdy twoje zaklęcia Wody leczą bohatera, odzyskujesz #% maks. many',
   'Vault Leech Ring': 'Pierścień Pijawki z Krypty',
   'Poison rune spells: the hurt ally lowest on health heals for #% of the damage they deal': 'Zaklęcia z runą Trucizny: ranny sojusznik z najmniejszym zdrowiem leczy się za #% zadanych obrażeń',
   'The Cellar Key': 'Klucz do Piwnicy',

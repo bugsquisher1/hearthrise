@@ -1,0 +1,122 @@
+{
+ "boss_blow-1": {
+  "still": "a8a5a94e-46ca-4107-8116-ca856b0bb83b",
+  "clip": "ad185991-2f20-4b4d-b8e6-64153e6d1611"
+ },
+ "boss_blow-2": {
+  "still": "c582b6d3-0e45-4daa-ae00-93b04d787cb6",
+  "clip": "ba0b22e6-280f-4ed8-8317-ec384f590d7d"
+ },
+ "boss_blow-3": {
+  "still": "4b3b504d-83b0-4a0f-94ca-ed8a2bc3f810",
+  "clip": "5a48ffc0-bff1-436e-a7e5-a65a77d9a0bd"
+ },
+ "power_strike-1": {
+  "still": "e9b2599c-301f-4ebb-96ee-4b9ffcd6cc5a",
+  "clip": "77971b28-da5a-4a43-a485-d13f76d5966f"
+ },
+ "power_strike-2": {
+  "still": "5bb6cbf7-84d9-4124-8a09-1e2688855a30",
+  "clip": "decc8a29-3031-4487-8e87-076968fb51d8"
+ },
+ "power_strike-3": {
+  "still": "cdb707d8-63b2-4de1-b149-e9466a4d32b6",
+  "clip": "500ce6b1-5538-4b75-84aa-931c70bce7e7"
+ },
+ "shield_blow-1": {
+  "still": "b09424de-f851-4200-b790-febad1514f73",
+  "clip": "9a6e50d6-3578-4422-a595-d8c6eaf490b1"
+ },
+ "shield_blow-2": {
+  "still": "8bceea20-78ca-4d0e-9c7a-715ea58ad92e",
+  "clip": "94cbfdd9-6c1a-4483-b362-08a92ac1a397"
+ },
+ "shield_blow-3": {
+  "still": "d93256bd-98a3-4fbe-867d-ab7ee54399bc",
+  "clip": "feb9e03b-982d-49c1-9838-7a749cf9524f"
+ },
+ "fire_burst-1": {
+  "still": "0fbccf13-45a1-4ec2-ad93-237c89273168",
+  "clip": "c689b29b-05af-4fcc-aac1-e0ffca4696d9"
+ },
+ "fire_burst-2": {
+  "still": "8aac0b1c-c913-4f53-9bce-aa897b11eac2",
+  "clip": "50eaf78e-097a-4c41-8945-2d9380bc57d9"
+ },
+ "fire_burst-3": {
+  "still": "684e9afd-9c74-47d5-86f5-75cc249781af",
+  "clip": "56a863b2-4d7f-4744-9e49-452eebecb4c7"
+ },
+ "frost_burst-1": {
+  "still": "88ef4df7-9a06-450e-913c-35e41e070f62",
+  "clip": "52a15e7f-5310-4f6e-8853-ce8a056a1226"
+ },
+ "frost_burst-2": {
+  "still": "0c4ae24e-f03a-4bb7-817a-be24ebe0b42e",
+  "clip": "77844e9e-2c3d-4714-8f36-e08c51ef643c"
+ },
+ "frost_burst-3": {
+  "still": "984bd094-aeac-43c8-b7a8-f5aefc10785d",
+  "clip": "a97d552a-28e5-4203-a917-2f8299258787"
+ },
+ "wand_hit-1": {
+  "still": "d8d62067-d536-4b6e-b4a1-17b1aa001acb",
+  "clip": "20ba8bde-7b88-4f32-837c-336093c2ba2c"
+ },
+ "wand_hit-2": {
+  "still": "a1a0460e-ade0-4b96-a72a-b87fbffdc6e5",
+  "clip": "880004c9-470e-4dd4-ac5a-2969e36d0103"
+ },
+ "wand_hit-3": {
+  "still": "7f1cc9e6-89c4-44ea-acd5-1ee6771de594",
+  "clip": "35956747-39dc-4322-a263-70ac45c92add"
+ },
+ "staff_hit-1": {
+  "still": "2814f638-b6cf-4e60-826b-560f5b607411",
+  "clip": "bfc4cf91-91e8-4b8c-ae33-d0c51e2ad149"
+ },
+ "staff_hit-2": {
+  "still": "ae2739b1-cd34-4fb8-8cf1-afac3ab44560",
+  "clip": "ca4a53de-3b70-44f1-8840-719f896f349e"
+ },
+ "staff_hit-3": {
+  "still": "8462563d-8d90-42df-881c-c37fa86bf4b1",
+  "clip": "e7493728-90f1-4211-8363-35cb88c48dab"
+ },
+ "claw_rake-1": {
+  "still": "97188467-5f52-45ef-9e50-183db0305358",
+  "clip": "bf612479-d86c-476c-8f3c-8dbb1b3036a3"
+ },
+ "claw_rake-2": {
+  "still": "daebdd68-55df-4790-9f1f-a00c6ad60785",
+  "clip": "63d8b06c-6d1a-422e-9a53-d9ba32cab330"
+ },
+ "claw_rake-3": {
+  "still": "c85c2bf2-9c49-43ba-a5f8-d58edc865c49",
+  "clip": "3f17a818-aeed-46b8-bdad-dc40cd765603"
+ },
+ "wand_bolt-1": {
+  "still": "c94f8166-626d-4637-a06a-fc6e48f325d4",
+  "clip": "9ce66752-9539-408b-b898-24ac58903a92"
+ },
+ "wand_bolt-2": {
+  "still": "baea3d18-1e9b-4e6b-9467-3e012f98d8b6",
+  "clip": "35974867-644a-4795-ad29-2cd90bb4cb8d"
+ },
+ "wand_bolt-3": {
+  "still": "0ffdef98-289d-4936-8d86-a8b2e70c0dd4",
+  "clip": "abbe3440-3f4e-4d77-a6ce-8fcb3596eaa6"
+ },
+ "staff_bolt-1": {
+  "still": "2d77f39d-5f62-4f3d-a31c-50395137fc7f",
+  "clip": "fb7e8cbb-ad7b-4c89-a065-25272267c775"
+ },
+ "staff_bolt-2": {
+  "still": "7e740f5e-6dd9-4abe-b061-6cacb47a5782",
+  "clip": "2ed26c42-8528-43aa-8336-859c0cae9f90"
+ },
+ "staff_bolt-3": {
+  "still": "4f3321a2-e91f-4a69-a532-3fe7d1fefa2a",
+  "clip": "92dfa775-e223-404e-ad60-ef699ee87308"
+ }
+}

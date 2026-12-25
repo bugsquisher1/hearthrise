@@ -20,6 +20,9 @@ export const HEROES_TEXT = Object.freeze({
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
   slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
+  inspect_found: 'Found the Game Master',
+  inspect_found_n: '{n}/3',
+  inspect_won: 'Title Earned',
   inspect_none: 'Press another hero in town, or a name on the Leaderboards',
   inspect_looking: 'Looking…',
   inspect_bare: 'Nothing worn',
@@ -59,6 +62,7 @@ export const HEROES_TEXT = Object.freeze({
   rename_quote: 'Rename at Level {level}: {price}',
   rename_quote_free: 'The first rename is free. Later renames cost {price} at Level {level}.',
   rename_hunting: '{name} is hunting. Rename after the hunt.',
+  rename_training: '{name} is training. Rename after training ends.',
   rename_today: '{name} was already renamed today. You get 1 rename a day.',
   rename_cant: '{name} can\'t be renamed right now.',
   rename_short: 'You have {gold}.',

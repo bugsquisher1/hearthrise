@@ -29,6 +29,7 @@
 //         work: no body is left on a stand it lacks, the released workers are noted and the
 //         next read sets each down on its activity's new station; a second apply moves nobody
 //   TS-7  A HERO THAT HIDES leaves the screens it was on once and is listed by no read after that (1653-hidden-hero-doors.sql)
+//   TS-9  A BLOCK (2124-who-is-shown.sql): each side leaves the other's screen once, when it is made, and no read after that lists it, until it is lifted
 //   TS-8  THE TOWN READ KEEPS ITS PLANS (2220-town-plan-cache.generated.sql, 2221-town-bodies-read.sql): no function a town read calls each
 //         time is a SQL body PostgreSQL 17 plans again on every call, and hr_town_bodies_at answers what 1358-job-walk.sql's body answered,
 //         over a town of standing, walking, steered, working, hidden, visiting and released bodies, whole, since a cursor, and hero by hero
@@ -524,6 +525,43 @@ async function plans(db) {
   return fails;
 }
 
+/* TS-9: A BLOCK (2124-who-is-shown.sql): the player on either side leaves the other's screen once, when the block is made; no later read says its id, not
+   when it moves and not when its page closes. Lifted, it is a player like any other. */
+async function blocked(db) {
+  const fails = [], fail = (m) => fails.push('TS-9 ' + m);
+  await people(db, 3);
+  const [V, H, O] = [U(1), U(2), U(3)];
+  for (const u of [H, O]) await as(db, u, "select public.hr_town_here(array[0], 'town_common')");
+  const at = (await view(db, V, 0, null, null)).me;
+  const look = (cursor) => view(db, V, 0, at.x, at.y, cursor, cursor ? at.x : null, cursor ? at.y : null);
+  const has = (ans, k, u) => (ans[k] || []).some((w) => w.id === u);
+  const step = async (u, dx = 0) => { const r = await as(db, u, "select public.hr_town_move(0, 'town_common', $1::int, $2::int, $1::int, $2::int, 's')", [at.x + dx, at.y]); if (!r || r.ok !== true) throw new Error('TS-9 HARNESS: the step answered ' + JSON.stringify(r)); };
+  await db.query("update public.town_bodies set changed_at = now() - interval '1 minute', since = now() - interval '1 minute' where user_id = $1", [H]);
+  const c1 = await look(null);
+  if (!has(c1, 'walkers', H) || !has(c1, 'walkers', O)) return ['TS-9 HARNESS: the watcher does not see both: ' + JSON.stringify(c1).slice(0, 300)];
+  const b = await as(db, H, 'select public.hr_block_set($1, true)', [V]);
+  if (!b || b.ok !== true) return ['TS-9 HARNESS: the block answered ' + JSON.stringify(b)];
+  const c2 = await look(c1.cursor);
+  if (c2.full !== false || !has(c2, 'gone', H) || has(c2, 'walkers', H)) fail('a player that blocked the watcher stays on its screen: ' + JSON.stringify(c2.gone));
+  await db.query("update public.chat_blocks set created_at = created_at - interval '1 minute' where blocker_id = $1", [H]);   // past the read's 5 s slack
+  const c3 = await look(c2.cursor);
+  await step(H); await step(O);
+  const c4 = await look(c3.cursor);
+  if (c4.full !== false || !has(c4, 'walkers', O)) fail('the hero beside it that walked is not told: ' + JSON.stringify(c4).slice(0, 200));
+  if (JSON.stringify([c3, c4]).includes(H)) fail('a blocked player that walks is listed: ' + JSON.stringify([c3.gone, c4.gone]));
+  for (const u of [H, O]) {
+    await db.query("update public.town_seen set seen_at = now() - interval '31 seconds', away_until = null where user_id = $1", [u]);
+    await db.query("update public.town_positions set at = now() - interval '31 seconds', moved_at = now() - interval '1 minute' where user_id = $1", [u]);
+  }
+  const c5 = await look(c4.cursor);
+  if (!has(c5, 'gone', O)) fail('a hero whose page closed is not told gone: ' + JSON.stringify(c5).slice(0, 200));
+  if (JSON.stringify(c5).includes(H)) fail('a blocked player whose page closed is listed: ' + JSON.stringify(c5.gone));
+  await as(db, H, 'select public.hr_block_set($1, false)', [V]);
+  await step(H, 1);
+  if (!has(await look(c5.cursor), 'walkers', H)) fail('the block lifted, the player that walks is not shown');
+  return fails;
+}
+
 /* ── THE MUTANTS: each plants one defect in the migration (the chain replays to it); a rule or its §6 must go red. ── */
 const MUTANTS = [
   ['a hunter keeps its stand', "      perform public.hr_town_release(r.user_id, r.slot);\n      delete from public.town_seen where user_id = r.user_id and slot = r.slot;", '      null;'],
@@ -575,7 +613,12 @@ const PLAN_MUTANTS = [
   ['every released body is read', BODIES, 't.station_id is null and t.changed_at > p_since', 't.station_id is null'],
   ['one hero reads as its account', BODIES, 't.user_id = p_user and t.slot = p_slot', 't.user_id = p_user and false'],
 ];
-const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]));
+/* ...and in 2124-who-is-shown.sql's (TS-9) */
+const BLOCK_MUTANTS = [
+  ['a blocked player that moves is listed', VIEW, 'and (s.user_id <> all (v_blocked) or exists', 'and (true or exists'],
+  ['a block leaves the player on the screens it was on', VIEW, 'or (t.user_id = any (v_blocked) and exists', 'or (false and exists'],
+];
+const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]), BLOCK_MUTANTS.map((m) => [...m, blocked]));
 /* every mutant as [name, migration file, from, to] */
 const ALL_MUTANTS = MUTANTS.map(([n, f, t]) => [n, FILE, f, t]).concat(NEXT_MUTANTS.map(([n, p, f, t]) => [n, p.split('/').pop(), f, t]));
 
@@ -615,7 +658,7 @@ async function main() {
     process.exit(fails.length ? 0 : 10);
   }
   if (process.argv.includes('--mutate')) {
-    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db)];
+    const clean = [...await rules((await bootReplay()).db), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db), ...await blocked((await bootReplay()).db)];
     if (clean.length) { console.log('  ✗ clean control RED: ' + clean.join('; ')); process.exit(1); }
     console.log('  ✓ clean control green');
     /* the chain up to the migration under test, on disk once, so every mutant's process restores it instead of replaying it */
@@ -635,7 +678,7 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   const { db } = await bootReplay();
-  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db)];
+  const fails = [...await rules(db), ...await liveTown(null), ...await nextCatalogue(), ...await jobs((await bootReplay()).db), ...await deaths((await bootReplay()).db), ...await hiders((await bootReplay()).db), ...await plans((await bootReplay()).db), ...await blocked((await bootReplay()).db)];
   for (const f of fails) console.log('  ✗ ' + f);
   if (process.argv.includes('--load')) {
     const { db: ldb } = await bootReplay();

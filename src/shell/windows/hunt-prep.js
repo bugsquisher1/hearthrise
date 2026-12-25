@@ -27,6 +27,7 @@
 // Built once per opening (a fresh opening starts from the server's row, never a stale draft), patched in
 // place; every control is off while an intent is in flight, and changes show only from the re-read envelope.
 // ════════════════════════════════════════════════════════════════════════
+import { heroTitle } from '../hero-title.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { carryRows, carryWords, askCarry } from '../carry-in.js';
@@ -190,7 +191,7 @@ renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
 /* the pointer's own events only once the new page is in: its tooltips are read from them */
 const EVENTS = Object.freeze(['keydown', 'pointerdown']), IRON_EVENTS = Object.freeze([...EVENTS, 'mouseover', 'mouseout']);
 Object.defineProperty(renderHuntPrep, 'events', { get: () => (IRON.body ? IRON_EVENTS : EVENTS) });
-renderHuntPrep.title = (ctx) => (IRON.on(ctx && ctx.doc) ? t('windows.loadouts') : null);
+renderHuntPrep.title = (ctx) => (IRON.on(ctx && ctx.doc) ? heroTitle(ctx, t('windows.loadouts')) : null);
 
 /** ?ui=iron: may the player's press shut the window now? With changes not saved the page asks (Cancel, Discard, Save) and it stays (../start-open.js shutAsk). */
 function mayShutPrep(cs) {

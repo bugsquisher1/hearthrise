@@ -89,7 +89,7 @@ export function createCanvasBackend(o) {
   /* THE FRAME AND THE GROUND ARE KEPT (frame-sig.js): what is on the canvas, and what the ground layer holds. */
   const frameSig = createFrameSig(), floorSig = createFrameSig();
   let floorGood = false, floorTurn = 0, paintedAt = -Infinity;
-  const kept = { painted: 0, held: 0, floorMade: 0, floorKept: 0 };
+  const kept = { painted: 0, read: 0, held: 0, floorMade: 0, floorKept: 0 };
   const repaint = () => { frameSig.forget(); };
   /* a canvas the browser lost and gave back is blank: draw its mask (and so the frame) again */
   shade.c.addEventListener('contextrestored', () => { shadeSig = null; repaint(); });
@@ -214,8 +214,7 @@ export function createCanvasBackend(o) {
     g.drawImage(alt, d.sx, d.sy, d.w, d.h, d.x - view.ox, d.y - view.oy, d.w, d.h);
   }
 
-  /* EFFECTS, after the light (a spell is its own light): at the anchor, rotated for a
-     projectile, additively when the manifest says so. Art resolution, no smoothing. */
+  /* EFFECTS, after the light (a spell is its own light): at the anchor, rotated for a projectile, additively when the manifest says so. Art resolution, no smoothing. */
   function effects(g, list, view) {
     for (const e of list.fx || []) {
       if (!e.set || !images[e.set]) continue;
@@ -374,8 +373,7 @@ export function createCanvasBackend(o) {
     if (sig !== litSig) { litSig = sig; masks.light++; paint.mask(L, view, map, T); } else masks.kept++;
     paint.light(g, L, view);
     if (map.kind !== 'hunt') return;
-    /* the edge shade rings the uncovered World where it sits on the SCREEN: the camera's walk moves it by under an art px here, so it is
-       held on a whole one and its mask outlives the walk */
+    /* the edge shade rings the uncovered World on the SCREEN: held on a whole art px, so its mask outlives the camera's walk */
     const vw = fv.open.w, vh = fv.open.h, own = lr && lr.rim;
     const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
     const edgeSig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + (own ? map.id : 'corners');
@@ -430,8 +428,7 @@ export function createCanvasBackend(o) {
     ctx.textBaseline = 'bottom';
   }
 
-  /* Screen-resolution marks: the target square, HP bars, damage floats, then
-     nameplates on top. Sizes scale with the zoom so they track the art. */
+  /* Screen-resolution marks: the target square, HP bars, damage floats, then nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
     drawDrops(ctx, list.drops || [], at);
@@ -634,6 +631,12 @@ export function createCanvasBackend(o) {
     if (map && !ground.bake(ring, win.performance.now() + AHEAD_MS, true)) aheadId = later(bakeAhead);
   }
 
+  /* A FIGHT IS NOT READ EVERY FRAME (2026-12-24: the walk below was a hunt's dearest script, and answered "changed" each time). After MOVING_FRAMES
+     changed in a row, UNREAD_FRAMES are painted unread, then two are read again: one to stand by, one to compare. A scene that comes to rest is
+     held a few frames later; what is shown is the same, since an unread frame is painted. */
+  const MOVING_FRAMES = 12, UNREAD_FRAMES = 6;
+  let moving = 0, unread = 0;
+
   function floorChanged(decals, view) {
     const s = floorSig;
     s.begin();
@@ -654,8 +657,10 @@ export function createCanvasBackend(o) {
      where it lands, and which of its sheets have arrived (a stub box gives way to its art). The ground's part is walked once, into the ground's own
      signature, and stands in this one as the count of its changes: the decals are most of a town's list, and were held twice. */
   function frameChanged(list, fv) {
+    if (floorChanged(list.decals, fv.view)) floorTurn++;   // every frame: a painted one draws the ground by it (groundLayer)
+    if (unread > 0) { if (!--unread) repaint(); return true; }
+    kept.read++;
     const s = frameSig;
-    if (floorChanged(list.decals, fv.view)) floorTurn++;
     s.begin();
     s.add(W); s.add(H); s.add(z); s.add(fv.view.ox); s.add(fv.view.oy); s.add(fv.view.w); s.add(fv.view.h);
     s.add(fv.plan.dx); s.add(fv.plan.dy); s.add(fv.open.w); s.add(fv.open.h);
@@ -665,7 +670,10 @@ export function createCanvasBackend(o) {
     if (dyes) for (const d of list.sprites) if (d.dye) s.add(dyes.has(d.id, d.dye));
     if (glow) for (const d of list.sprites) if (d.glow) s.add(glow.ready(d.id));
     if (pours) for (const l of [list.sprites, list.raised]) for (const d of l) if (d.pour) s.add(pours.has(d.id, d.pour));
-    return s.end();
+    const changed = s.end();
+    moving = changed ? moving + 1 : 0;
+    if (moving >= MOVING_FRAMES) { moving = MOVING_FRAMES - 2; unread = UNREAD_FRAMES; }
+    return changed;
   }
 
   /* THE FRAME'S COLORS (hero-dye.js, monster-pour.js): every dyed unit and every poured unit's sheet it draws, then at most one bake of each, before the paint decides: a held frame still bakes, and a look landing changes the picture. Not baked: drawn as the art is. */
@@ -952,6 +960,8 @@ export function createCanvasBackend(o) {
       const sx = r.width / W, sy = r.height / H, x = (clientX - r.left) / sx, y = (clientY - r.top) / sy, q = markHits.find((m) => x >= m.l && x <= m.r && y >= m.t && y <= m.b);
       return q ? { unit: q.unit, n: q.n, left: r.left + q.l * sx, top: r.top + q.t * sy, width: (q.r - q.l) * sx, height: (q.b - q.t) * sy } : null;
     },
+    /** The view the last frame stood on: { map, x, y, w, h } in its art px, or null (camera.js heldAt). */
+    viewNow: () => (map && lastCam ? { map: map.id, x: lastCam.x, y: lastCam.y, w: W / z, h: H / z } : null),
     /** The client point over the middle of tile (x, y) in the last frame, or null. */
     screenOf(tx, ty) {
       const r = canvas && lastView && canvas.getBoundingClientRect();

@@ -7,6 +7,8 @@
 // Temper. The server never sends a bag, a bank or gold. Hovering an item opens the shared item tooltip (./item-tip.js). Actions opens
 // the one player menu on this hero (Message, Add friend, Invite to party, Block). Nothing here can change anything.
 // ════════════════════════════════════════════════════════════════════════
+import { say } from '../../data/lang.js';
+import { FINDERS_TITLE } from '../../data/titles.js';
 import { refusalWords } from '../intent-words.js';
 import { EQUIP_SLOT_META } from '../../data/gathering.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
@@ -83,7 +85,7 @@ renderInspect.patch = function patchInspect(body, ctx) {
   const gear = ready ? v.gear.slice().sort((a, b) => placeOf(a) - placeOf(b)) : [];
   prop(body.querySelector('.hi-worn'), 'hidden', !gear.length);
   rows(body.querySelector('.hi-gear'), gear, { key: (g) => JSON.stringify(g), build: (g) => element(ctx.doc, gearHtml(ctx, g)), patch: () => {} });
-  const msg = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error, 'inspect') : !gear.length ? t('heroes.inspect_bare') : '';
+  const msg = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error, 'inspect') : v.found ? t('heroes.inspect_found') + ' ' + t('heroes.inspect_found_n', { n: v.found }) + ' · ' + t('heroes.inspect_won') + ': ' + say(FINDERS_TITLE) : !gear.length ? t('heroes.inspect_bare') : '';
   text(body.querySelector('.hi-msg'), msg);
   cls(body.querySelector('.hi-msg'), 'is-on', !!msg);
   const act = body.querySelector('.hi-act');

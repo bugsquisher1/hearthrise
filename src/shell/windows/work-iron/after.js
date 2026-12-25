@@ -17,11 +17,12 @@ import '../../../data/text/late/bench.js';
 import { TRADES } from '../../../data/trades.js';
 import { trainingOf } from '../../../data/training.js';
 import { huntOf } from '../../../session/hunt-sections.js';
+import { kitHead } from './supplies.js';
 import { shutWords } from '../../job-words.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 
 /** The panel and its press, once a window. */
-export const afterHtml = () => '<section class="wk-after" hidden>' + IK.sec(t('bench.after_hunt')) + '<ul class="wk-ready"></ul><p class="wk-ready-none"></p></section>';
+export const afterHtml = () => '<section class="wk-after" hidden>' + kitHead(t('bench.after_hunt')) + '<ul class="wk-ready"></ul><p class="wk-ready-none"></p></section>';
 export const afterPress = () => IK.btn('', { act: 'wafter', cls: 'wk-after-go' });
 
 /* a hunt that keeps the window above the action bar on the smallest laptop screen (../../window-fit.js is-squat); a training lets it rise as in town */

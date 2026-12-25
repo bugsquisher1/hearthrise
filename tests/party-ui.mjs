@@ -125,7 +125,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
 import { ROOT, UID, serve, SDK_STUB, waitWin, openFar } from './_client-harness.mjs';
-import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { harnessFail, judge, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { pressAccount } from './_bar.mjs';
@@ -2890,8 +2890,11 @@ async function fallenPage(browser, base, vp, shots) {
   return fails;
 }
 
-async function pageRules(overrides, shots) {
+/* `stopAtFirst`: a mutant's run ends at its first red line (tests/_mutant-verdict.mjs), where it used to play every block after it: 48 s a
+   mutant, 40 of in-page-13's 56 minutes (run 51508163379). */
+async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
   const fails = [];
+  if (stopAtFirst) stopAtFirstRed(fails);
   const { server, port } = await serve(overrides);
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
@@ -3383,10 +3386,12 @@ async function pageRules(overrides, shots) {
           if (!off || l.length !== 1 || l[0].body.p_slot !== 1) fails.push('UI-9 [' + tag + '] Leave party sent ' + JSON.stringify(l.map((c) => c.body)) + (off ? '' : ', on while in flight'));
         } else fails.push('UI-9 [' + tag + '] Y did not open the Party window for character 1 in town');
       } else fails.push('UI-3 [' + tag + '] the Party window did not open for character 1');
-      } catch (e) { fails.push(harnessFail('[' + tag + '] a page step', e)); }
+      } catch (e) { if (e === FIRST_RED) throw e; fails.push(harnessFail('[' + tag + '] a page step', e)); }
       if (errors.length) fails.push('UI-4 [' + tag + '] console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
+  } catch (e) {
+    if (e !== FIRST_RED) throw e;
   } finally {
     await browser.close();
     server.close();
@@ -3663,7 +3668,7 @@ const PURE_MUTANTS = [
   ['a hero sent home by a leave raises a plain end line', 'src/shell/alerts.js', "  else if (h.ended && h.endReason === 'party_member_left') out.push(", '  else if (false) out.push('],
   ['the summary says the hunt ended (no member, no hero)', 'src/hunt-view/summary-model.js', "  if (typeof by === 'string' && by && (reason === 'party_member_left'", "  if (false && (reason === 'party_member_left'"],
   ['the summary forgets who sent the hero home', 'src/hunt-view/summary-model.js', "    by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,", '    by: null,'],
-  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return t('shell.nobody_went_in', { waits });", "  if (waits) return 'Not everyone in the party is ready.';"],
+  ['not ready names nobody', 'src/shell/intent-words.js', "  if (waits) return [t('shell.nobody_went_in', { waits })", "  if (waits) return ['Not everyone in the party is ready.'"],
 ];
 const PAGE_MUTANTS = [
   /* iron play-test P1-4: the Party window marks the hero on screen, never "(you)" after its name (UI-9, on the page) */
@@ -3693,7 +3698,7 @@ const PAGE_MUTANTS = [
   ['the button reads Enter Anyway over a seat it leaves in town (UI-AWAY)', 'src/shell/go-ask.js', 'ask && Array.isArray(ask.without) && ask.without.length ?', 'false ?'],
   ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
   ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],
-  ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? t('hunts.party_left'", "false ? t('hunts.party_left'"],
+  ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? [t('hunts.party_left'", "false ? [t('hunts.party_left'"],
   ['the second press still sends one hero alone (UI-BRING)', 'src/shell/windows/hunts.js', 'if (ask && ask.bring && !alone) {', 'if (false) {'],
   ['Enter alone is never offered (UI-BRING)', 'src/shell/windows/hunts.js', "'hidden', !(armed && ask.bring));", "'hidden', true);"],
   ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go);", 'false) return;'],
@@ -3777,7 +3782,7 @@ async function main() {
   for (const [name, file, from, to] of onlyPure ? [] : picked(PAGE_MUTANTS)) {
     const text = await readFile(join(ROOT, file), 'utf8');
     if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => pageRules({ [file]: text.replace(from, to) }, null)), counts));
+    console.log(report(name, await judge(() => pageRules({ [file]: text.replace(from, to) }, null, { stopAtFirst: true })), counts));
   }
   const n = picked(PURE_MUTANTS).length + (onlyPure ? 0 : picked(PAGE_MUTANTS).length);
   console.log(exitOf(counts) ? 'party-ui --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'party-ui --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');

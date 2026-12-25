@@ -113,7 +113,7 @@ A Trait is a rule, written in the same words as the action bar.
 - **Traits answer roles.** The best Trait changes with the ground.
 - **No stacking.** Traits with the same key on one hero count the larger. A party-wide Trait counts once per party.
 - **Some Traits are trades,** a gain with a cost. Hask's Bargain hits harder above 90% health and takes more damage there.
-- **Rerolls cost gold.** A Rare's Trait can be rerolled in town. You see two other Traits of the same rank and take one or keep yours. Each reroll of the same piece costs half as much again.
+- **Rerolls cost gold.** A Trait on a Rare or Very Rare can be rerolled in town, one at a time. You see two other Traits of the same rank and take one or keep yours. The price depends on the Item Level and the Trait's rank, and it's the same every time.
 - **Where a Trait rolls is knowledge.** Each ground has a Trait pool, and the bestiary shows it once the page is far enough along.
 
 **Ranks by depth and by ground:**
@@ -240,7 +240,7 @@ Not final: four of the five sample parts come from grounds that aren't open yet,
 - Rings: Banded Signet (Smithing 15), Seam Jasper Band (Smithing 30).
 - Earrings: Fang Studs (Smithing 15).
 - Necklace: Wolfbone Necklace (Smithing 15).
-- Cape: Warband Bulwark (Crafting 30).
+- Cape: Warband Cloak (Crafting 30).
 - Cloaks: Graypelt Cloak (Level 8, 6 Wolf Pelts), Houndskin Cloak (Level 22).
 - Setting a gem (Road Carnelian or Seam Jasper) gives a piece a chance at a perk.
 

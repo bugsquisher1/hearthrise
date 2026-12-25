@@ -454,6 +454,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         else await page.keyboard.press('Enter');
         if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000))) fails.push('HR-17 CONTROL ' + tag + ': no Chat');
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+        /* a hunt folds the card after a while: the player's own press opens it for good, so an open one meets a row with no room */
+        if (tag.endsWith('at the left')) { await page.evaluate(() => { const b = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer.is-min [data-hs-act="coach-open"]'); if (b) b.click(); });
+          if (!(await wait(page, () => document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer:not(.is-min)'), null, 3000))) fails.push('HR-17 CONTROL ' + tag + ': the card does not open'); }
         /* 897x700 (live audit 2026-12-07): the strip under the hunt bar stood over the Party panel's header */
         for (const [w, h] of [[1280, 720], [1093, 614], [1024, 576], [897, 700]]) {
           await size(page, w, h);

@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (audit/sql, 2026-12-24): accepting a friend request on a full list (200) answers too_many and keeps the request (hr_friend_answer spliced, md5 pinned). No gold, item, XP or level moves. ORDER: any time after 1971. EDGE: none. CLIENT: either."
+  "note": "APPLIED 2026-12-24 by the Coordinator (v0.3.45, by tools/apply-migration.mjs about 19:15 UTC, no self-check raised; function snapshots saved before). Was: STAGED, NOT APPLIED (audit/sql, 2026-12-24): accepting a friend request on a full list (200) answers too_many and keeps the request (hr_friend_answer spliced, md5 pinned). No gold, item, XP or level moves. ORDER: any time after 1971. EDGE: none. CLIENT: either."
 }

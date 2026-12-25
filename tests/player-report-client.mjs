@@ -5,7 +5,7 @@
 //   node tests/player-report-client.mjs            the rules
 //   node tests/player-report-client.mjs --mutate   every planted defect must turn a rule RED
 //
-// mutant-anchors: src/social/player-report.js src/social/social-session.js src/shell/context-menu.js src/shell/windows/chat.js src/data/report-reasons.js src/session/gm-intents.js src/shell/windows/game-master-body.js
+// mutant-anchors: src/social/player-report.js src/social/social-session.js src/shell/context-menu.js src/shell/windows/chat.js src/data/report-reasons.js src/session/gm-intents.js src/shell/windows/game-master-reports.js
 //
 // Node, no browser: a fake server link records every RPC.
 //   PRC-1  the reasons the window lists are the server's own list, in both places 1326 names them
@@ -50,7 +50,7 @@ const MUTANTS = [
     "    p_line_kind: target.line ? target.line.kind : null, p_line: target.line ? target.line.id : null,",
     "    p_line_kind: null, p_line: null,"],
   ['report-self', 'src/social/social-session.js',
-    "      reports: { report: { when: (t) => other(t), run:",
+    "      reports: { report: { when: (t) => other(t) && !!t.id, run:",
     "      reports: { report: { when: (t) => t.kind === 'player', run:"],
   ['menu-line-lost', 'src/shell/context-menu.js',
     "  const line = lineId && UUID.test(lineId) && (lineKind === 'chat' || lineKind === 'whisper') ? { kind: lineKind, id: lineId } : null;",
@@ -64,7 +64,7 @@ const MUTANTS = [
   ['close-unkeyed', 'src/session/gm-intents.js',
     "{ p_report: id, p_note: note, p_idem: key() }",
     "{ p_report: id, p_note: note }"],
-  ['own-open', 'src/shell/windows/game-master-body.js',
+  ['own-open', 'src/shell/windows/game-master-reports.js',
     "'disabled', st.pending || r.own || r.status === 'closed');",
     "'disabled', st.pending || r.status === 'closed');"],
   ['form-kept', 'src/shell/windows/report-player.js',
@@ -73,12 +73,12 @@ const MUTANTS = [
   ['note-kept', 'src/shell/windows/report-player.js',
     "prop(noteIn(root), 'value', ''); prop(blockIn(root), 'checked', false);",
     ""],
-  ['shared-class', 'src/shell/windows/game-master-body.js',
-    '<ul class="gm-reports"></ul>',
-    '<ul class="gm-list gm-reports"></ul>'],
-  ['confirm-moves', 'src/shell/windows/game-master-body.js',
+  ['confirm-moves', 'src/shell/windows/game-master-players.js',
     "  st.confirm = null;   // a confirm waits on the hero it names: looking at any hero ends it\n",
     ""],
+  ['shared-class', 'src/shell/windows/game-master-reports.js',
+    '<ul class="gm-reports"></ul>',
+    '<ul class="gm-reports gm-lines"></ul>'],
 ];
 
 function fakeServer(answer) {
@@ -172,13 +172,13 @@ async function rules(base) {
     if (!l || l[0] !== 'hr_gm_reports' || l[1].p_open !== true) return 'the list asked ' + JSON.stringify(l);
     if (!c || c[0] !== 'hr_gm_report_close' || c[1].p_report !== 7 || c[1].p_note !== 'warned' || !UUID.test(c[1].p_idem || '')) return 'Close asked ' + JSON.stringify(c);
     if (!n || n[0] !== 'hr_gm_rename' || n[1].p_target !== THEM || n[1].p_slot !== 2 || n[1].p_reason !== 'offensive name' || !UUID.test(n[1].p_idem || '')) return 'the rename asked ' + JSON.stringify(n);
-    const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
-    if (!/data-hs-act="gm-rename">' \+ esc\(t\('moderation\.rename'\)\) \+ '<\/button>/.test(body) || !/'gm-rename': \(h, m\) => \(\{ ask:/.test(body)) return 'the window offers no Rename that asks first';
+    const page = (f) => readFileSync(join(base, 'src/shell/windows/' + f), 'utf8').replace(/\r/g, ''), body = page('game-master-reports.js'), players = page('game-master-players.js');
+    if (!/act\('gm-rename', 'gmtools\.pl_rename'\)/.test(players) || !/'gm-rename': \(n\) => \(\{ ask:/.test(players)) return 'the window offers no Rename that asks first';
     return /prop\(root\.querySelector\('\[data-hs-act="' \+ a \+ '"\]'\), 'disabled', st\.pending \|\| r\.own \|\| r\.status === 'closed'\);/.test(body)
       || 'a report the GM is part of is not held shut';
   });
   await t('PRC-6', () => {
-    const body = readFileSync(join(base, 'src/shell/windows/game-master-body.js'), 'utf8').replace(/\r/g, '');
+    const body = readFileSync(join(base, 'src/shell/windows/game-master-reports.js'), 'utf8').replace(/\r/g, '');
     const count = {};
     for (const m of body.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/).filter(Boolean)) count[c] = (count[c] || 0) + 1;
     const found = [...new Set([...body.matchAll(/root\.querySelector(?:All)?\('\.([a-z0-9-]+)'\)/g)].map((m) => m[1]))];
@@ -187,27 +187,29 @@ async function rules(base) {
     return !shared.length || 'the patch finds these by a class more than one element carries: ' + shared.join(', ');
   });
   await t('PRC-7', async () => {
-    const GM = await import(u('src/shell/windows/game-master-body.js'));
+    const GM = await import(u('src/shell/windows/game-master-players.js'));
     const HERO = { A: { id: 'A', slot: 0, name: 'Aldric', level: 5 }, B: { id: 'B', slot: 1, name: 'Brann', level: 9 } };
-    /* one stand-in element answers for every element of the window: only what is sent is judged */
+    /* one stand-in element answers for every element of the page: only what is sent is judged. '60' is the mute's length and the name typed */
     const node = { value: '60', checked: false, firstChild: {}, children: [], style: {}, isConnected: true, textContent: '',
       classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, getAttribute: () => null, setAttribute() {}, removeAttribute() {}, hasAttribute: () => false,
       append() {}, appendChild() {}, insertBefore() {}, remove() {}, querySelectorAll: () => [], querySelector: () => node };
+    for (const k of ['content', 'firstElementChild', 'lastChild']) node[k] = node;
     const press = async (ctx, act, id) => {
-      GM.actBody(ctx, node, act, { type: 'click' }, { getAttribute: (k) => (k === 'data-id' ? id : String(HERO[id].slot)) });
+      GM.actPlayers(ctx, node, act, { type: 'click' }, { getAttribute: (k) => (k === 'data-id' ? id : String(HERO[id].slot)) });
       await new Promise((r) => setTimeout(r, 5));
     };
     for (const [act, rpc] of [['gm-stop', 'hr_gm_stop'], ['gm-mute', 'hr_gm_mute'], ['gm-ban', 'hr_gm_ban'], ['gm-rename', 'hr_gm_rename']]) {
-      for (const moved of [false, true]) {
-        const srv = fakeServer((name, a) => (name === 'hr_gm_hero' ? { ok: true, hero: HERO[a.p_target] } : { ok: true, jobs: [] }));
-        const ctx = { account: { server: srv }, doc: { createElement: () => node },
+      for (const moved of ['', 'gm-pick', 'gm-look']) {
+        const srv = fakeServer((name, a) => (name === 'hr_gm_hero' ? { ok: true, hero: HERO[a.p_target] || HERO.B }
+          : name === 'hr_gm_account' ? { ok: true, account: { id: a.p_target, heroes: [HERO[a.p_target]] } } : { ok: true, jobs: [], heroes: [] }));
+        const ctx = { account: { server: srv, userId: 'me' }, doc: { createElement: () => node },
           character: { edgeIntent: async (verb, a) => { srv.calls.push(['hr_' + verb, { p_target: a.gm.target }]); return { ok: true, body: { ok: true } }; } } };
         await press(ctx, 'gm-pick', 'A');
         await press(ctx, act);
-        if (moved) await press(ctx, 'gm-pick', 'B');
+        if (moved) await press(ctx, moved, 'B');
         await press(ctx, 'gm-yes');
         const hit = srv.calls.filter(([n]) => n === rpc).map(([, a]) => a.p_target).join();
-        if (hit !== (moved ? '' : 'A')) return act + (moved ? ' asked on Aldric, then Brann looked at' : ' asked and answered on Aldric') + ': reached ' + JSON.stringify(hit);
+        if (hit !== (moved ? '' : 'A')) return act + (moved ? ' asked on Aldric, then Brann looked at by ' + moved : ' asked and answered on Aldric') + ': reached ' + JSON.stringify(hit);
       }
     }
     return true;

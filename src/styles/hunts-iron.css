@@ -137,6 +137,9 @@
 :root[data-ui="iron"] .is-iron .hi-face canvas { position: absolute; left: var(--m-ap); top: var(--m-ap); width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); image-rendering: pixelated; }
 /* the name has the seat's whole width and wraps before it is ever cut (walkthrough 2026-12-22: "Branno…"); Stamina and the fit word take the card's whole width: beside the face neither has room on a small screen */
 :root[data-ui="iron"] .is-iron .hi-seat { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "name name" "face lv" "st st" "fit fit"; gap: 0 calc(3 * var(--m-ap)); align-items: center; padding: 0 calc(2 * var(--m-ap)) var(--m-ap); min-width: 0; }
+:root[data-ui="iron"] .is-iron .hi-seat { text-align: left; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hi-seat:hover :is(.hi-seat-name, .hi-seat-open) { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .is-iron .hi-seat:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-face { grid-area: face; }
 :root[data-ui="iron"] .is-iron .hi-seat-name { grid-area: name; align-self: end; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-value); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .is-iron .hi-seat > .hi-fit { grid-area: fit; margin-top: var(--m-ap); overflow: hidden; text-overflow: ellipsis; }
@@ -238,7 +241,8 @@
 :root[data-ui="iron"] .hd-trip:not(.is-one) > div:not([hidden]) { display: grid; grid-template-rows: 1fr auto; }
 :root[data-ui="iron"] .hd-trip b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hd-trip [data-read="start"] b { color: var(--k-ember-3); }
-:root[data-ui="iron"] .dp-bar { width: max-content; cursor: pointer; }
+:root[data-ui="iron"] .dp-bar { width: max-content; }
+:root[data-ui="iron"] .dp-bar[role="slider"] { cursor: pointer; }
 :root[data-ui="iron"] .dp-bar:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 1px; }
 :root[data-ui="iron"] .dp-ends { position: relative; height: 15px; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .dp-ends > span { position: absolute; transform: translateX(-50%); }
@@ -262,7 +266,7 @@
 :root[data-ui="iron"] .is-iron .hf-risk-head > .ik-sec::after { display: none; }
 :root[data-ui="iron"] .is-iron .hf-risk-head::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--k-bronze-dd), transparent); }
 /* MORE BELOW (hunt-facts.js wholeRows): the page ends on a whole row, and this arrow, there only then, goes to the rest and back */
-:root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more { position: absolute; left: 0; top: 0; width: 100%; height: calc(5 * var(--m-ap)); border-top: 1px solid var(--k-bronze); background: color-mix(in srgb, var(--k-bronze) 22%, var(--k-body)); }
+:root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more { position: absolute; left: 0; top: 0; width: 100%; height: calc(4 * var(--m-ap)); border-top: 1px solid var(--k-bronze); background: color-mix(in srgb, var(--k-bronze) 22%, var(--k-body)); }
 :root[data-ui="iron"] .is-iron .hw-hd-more > .hf-more:hover { background: color-mix(in srgb, var(--k-bronze) 40%, var(--k-body)); }
 :root[data-ui="iron"] .is-iron .hf-more { display: none; flex: none; width: calc(10 * var(--m-ap)); height: calc(7 * var(--m-ap)); min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--k-head); cursor: pointer; }
 :root[data-ui="iron"] .is-iron .is-more .hf-more { display: grid; place-items: center; }
@@ -392,6 +396,9 @@
 :root[data-ui="iron"] .is-iron .hp-need > b:empty { display: none; }
 :root[data-ui="iron"] .is-iron .hp-need > :nth-child(2) { grid-column: 1; text-wrap: pretty; }
 :root[data-ui="iron"] .is-iron .hp-need > .hi-line-do { grid-area: 1 / 2 / span 2; }
+/* two presses or more take a line of their own under the words: beside them they took the row, and the words stood one letter wide under them */
+:root[data-ui="iron"] .is-iron .hp-need > .hi-line-do:has(> :nth-child(2)) { grid-area: 3 / 1 / auto / span 2; display: flex; flex-wrap: wrap; gap: 0 calc(6 * var(--m-ap)); margin-top: var(--m-ap); }
+:root[data-ui="iron"] .is-iron .hp-need > .hi-line-do:has(> :nth-child(2)) > .hw-before-take { margin: 0; }
 :root[data-ui="iron"] .is-iron :is(.hp-heads, .hp-row) { display: grid; grid-template-columns: minmax(0, 1fr) 62px 62px 100px 62px; column-gap: var(--m-ap); align-items: center; }
 :root[data-ui="iron"] .is-iron .hp-heads { align-items: baseline; margin-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hp-heads > span { text-align: center; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .04em; color: var(--k-meta); white-space: nowrap; }
@@ -401,7 +408,9 @@
 :root[data-ui="iron"] .is-iron .hp-who b { display: block; font: 700 var(--t-body)/1.15 var(--f-display); color: var(--k-value); text-wrap: balance; overflow-wrap: anywhere; }
 :root[data-ui="iron"] .is-iron .hp-who b.is-long { font: 700 var(--t-small)/1.15 var(--f-ui); }
 :root[data-ui="iron"] .is-iron .hp-who small { white-space: nowrap; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .is-iron .hp-cell { display: grid; align-self: start; justify-items: center; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .hp-cell { display: grid; align-self: start; justify-items: center; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-variant-numeric: lining-nums tabular-nums; cursor: pointer; }
+:root[data-ui="iron"] .is-iron .hp-cell.is-none { pointer-events: none; }
+:root[data-ui="iron"] .is-iron .hp-cell:hover .ik-sock { filter: brightness(1.25); }
 :root[data-ui="iron"] .is-iron .hp-cell.is-none > * { visibility: hidden; }
 :root[data-ui="iron"] .is-iron .hp-cell > small { font: 700 var(--t-micro)/1.2 var(--f-ui); color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .is-iron .hp-cell > .hp-gives { font-weight: 500; color: var(--k-label); }

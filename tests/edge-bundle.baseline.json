@@ -6,6 +6,13 @@
     "Written by the tool, never by hand. Two lanes that both moved a ceiling conflict here: take either side and run the tool again."
   ],
   "ceilings": {
+    "bug-digest": [
+      {
+        "bytes": 10740,
+        "on": "2026-12-24",
+        "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
+      }
+    ],
     "bug-report-bridge": [
       {
         "bytes": 19972,
@@ -21,6 +28,11 @@
         "bytes": 14101,
         "on": "2026-12-24",
         "why": "v0.3.45's join: the review's small faults, the code audit's fixes and Talent Health in the engine; the audit's longer bridge answers"
+      },
+      {
+        "bytes": 14491,
+        "on": "2026-12-24",
+        "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
       }
     ],
     "hr-accrue": [
@@ -1593,6 +1605,21 @@
         "bytes": 1801999,
         "on": "2026-12-24",
         "why": "v0.3.46's join: a full party's start, the Rare rounds and the Magic cost in the engine together"
+      },
+      {
+        "bytes": 1802523,
+        "on": "2026-12-24",
+        "why": "the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"
+      },
+      {
+        "bytes": 1797082,
+        "on": "2026-12-24",
+        "why": "cut locked in (5441 bytes)"
+      },
+      {
+        "bytes": 1794636,
+        "on": "2026-12-24",
+        "why": "cut locked in (2446 bytes)"
       }
     ]
   }

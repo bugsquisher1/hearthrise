@@ -21,6 +21,7 @@ import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
+import { busyWords } from '../../training-words.js';
 import { refusalWords, purseShort, needGoldWords } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
@@ -32,6 +33,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/ground-caches.js';
 import { lootFor, lootForWords } from '../../loot-for.js';
+import { storedWords } from '../../loot-dispatch.js';
 
 const VERB = 'cache_open';
 const SEATS = new Set(['tank', 'healer', 'mage', 'melee_dps', 'ranger']);
@@ -47,7 +49,7 @@ export function cacheLineHtml() {
 export function cacheOffWhy(st, c, item) {
   /* the server refuses an open while the hero's hunt is open (1438 hunt_open): the press is off from the first look, on the server's hunt section */
   const h = huntOf(st.cs);
-  if (h && !h.ended) return refusalWords('hunt_open', VERB);
+  if (h && !h.ended) return busyWords(st.cs, refusalWords('hunt_open', VERB));
   if (c.loading) return t('sinks.asking');
   if (c.off || !c.q) return refusalWords(c.why, VERB);
   if (!c.q.caches[item]) return refusalWords('no_cache', VERB);
@@ -144,7 +146,7 @@ export function actCache(st, action, el, repaint, send) {
     const n = Number(el.getAttribute('data-n')), row = offerRows(q.offer).find((x) => x.n === n);
     if (!row) return true;
     dropAsk(sc);
-    send(() => pickOffer(st.account, st.cs, n), t('sinks.cache_keeping'), () => t('sinks.cache_kept', { thing: row.head }), 'cache');
+    send(() => pickOffer(st.account, st.cs, n), t('sinks.cache_keeping'), (r) => [t('sinks.cache_kept', { thing: row.head }), storedWords(r.stored)].filter(Boolean).join(' '), 'cache');
     return true;
   }
   const c = q.caches[item];

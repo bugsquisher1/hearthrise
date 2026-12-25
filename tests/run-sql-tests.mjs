@@ -732,6 +732,9 @@ const ALSO_LINTED = [
   '1618-hunt-look-ahead.sql',
   /* WHY A HERO DIED (claude/why-did-we-die-179810266415807, 2026-12-24): one client read, its revokes. */
   '2200-death-why.sql',
+  /* WHAT A CLAUDE API CALL MAY COST (claude/project-thread-m03fem, 2026-12-24): link 32 of HR_GRANT_HYGIENE_CHAIN, four server-only tables and
+     the engine's two doors: their revokes. */
+  '2180-claude-spend.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1150,6 +1153,9 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // link 31 (claude/project-thread-m4q94d, 2026-12-22) — a watched hunt's look-ahead: two engine entries INSERTED at the head of c_engine_allow, so its
   // declared-removals list stays EMPTY. Its base is link 30's TARGET. It is the new last toucher.
   '1618-hunt-look-ahead.sql',
+  // link 32 (claude/project-thread-m03fem, 2026-12-24) — the Claude API's spending doors and the bug summary's two: four engine entries INSERTED at the
+  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 31's TARGET. It is the new last toucher.
+  '2180-claude-spend.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [
@@ -1398,6 +1404,17 @@ const CLIENT_CALLABLE = new Map([
   ['market_buy', ['authenticated']],
   ['hr_server_now', ['authenticated']],
   ['beta_invite_check', ['anon', 'authenticated']],
+  /* 2240-discord-bot.sql: the Discord bot has no player behind it, so its four reads (the online count, the live events, one hero's page, the leaderboard) are
+     anon's. Refused without the bot's own key, whose sha256 is hr_bot_key's one row, then rate-limited. It writes nothing but that counter. */
+  ['hr_bot_ask', ['anon']],
+  /* 2241 and 2242: the bot's other three doors, each behind the same key: the feed's next moments, a player's /link code, the server roles owed */
+  ['hr_bot_feed_take', ['anon']],
+  ['hr_bot_link', ['anon']],
+  ['hr_bot_roles_take', ['anon']],
+  /* the player's own: may Discord name my heroes, a linking code for my account, end my link */
+  ['hr_discord_show_set', ['authenticated']],
+  ['hr_discord_code_new', ['authenticated']],
+  ['hr_discord_unlink', ['authenticated']],
   // 2026-08-11-clan-membership-authority.sql — S-CAP-1 / S-KICK. These are the
   // server-side join/kick path that `clan-write-policy-pin.sql` recorded as
   // "QUEUED, NOT DONE". All eight are player actions, all eight are gated

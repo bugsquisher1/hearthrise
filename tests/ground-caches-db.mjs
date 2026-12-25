@@ -4,7 +4,7 @@
 //
 //   node tests/ground-caches-db.mjs            the guard
 //   node tests/ground-caches-db.mjs --mutate   the proof: each planted SQL defect turns its case red
-//   --case=<name> one case (played, refusals, planned, drops); --mutant=<part of a name> those mutants only
+//   --case=<name> one case (played, refusals, planned, room, waited, drops, upgrades, steered); --mutant=<part of a name> those mutants only
 //
 // THE MEASURE: the replayed chain (PGlite), every press as the CLIENT ROLE.
 //   GC-1 PLAYED: the quote's fee and coin are the core's (src/core/ground-caches.js cacheRowsOf); the paid press takes one cache and the fee,
@@ -20,11 +20,17 @@
 //        hero of the company (hr_cache_upgrade_for); a hero who outwears every row is not (gear then only as often as any kind), and no
 //        hero is offered a piece above its Level or over a plain piece of the same item Level.
 //
-//   GC-6 ONCE EACH (2321-cache-steer-once.sql; a player was offered one pair of gloves in 11 caches of 11): a hero with one slot behind is led to
+//   GC-7 ONCE EACH (2321-cache-steer-once.sql; a player was offered one pair of gloves in 11 caches of 11): a hero with one slot behind is led to
 //        its piece by the first cache and not by the ones after, a bare hero to each upgrade once, and a cache nobody paid for is not counted. With none
 //        left, the pieces of the opener's role take turns: none comes again before the others have.
+//   GC-6 THE ROOM (2120-cache-room.sql, 2345-caches-to-storage.sql): a planned press opens as many caches as the bag and Storage surely hold. Both at
+//        their cap: bag_and_storage_full, nothing moves. Two free spaces in either: two open, and what went to Storage is there and said. A find
+//        already held takes no space; one cache alone opens in its own. The day's inflow limit is asked for the most the caches could hold. A pick
+//        goes to Storage when the bag is full, and with no room there either the offer stays open.
+//   GC-8 THE WAIT (2345): gold spent by another hero while a planned press waits: it opens what the purse still pays for, or says insufficient_gold,
+//        and nothing moves.
 //
-// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2321-cache-steer-once.sql
+// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2120-cache-room.sql supabase/migrations/2321-cache-steer-once.sql supabase/migrations/2345-caches-to-storage.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
 // ci-run: node tools/gen-ground-caches.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
@@ -59,6 +65,7 @@ const ON = "update public.hr_flags set enabled = true where key in ('ground_cach
 
 const purse = async (db, uid) => Number(await one(db, 'select public.hr_purse_of($1)', [uid]));
 const held = async (db, uid, item) => Number(await one(db, 'select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [uid, item]));
+const stored = async (db, uid, items) => Number(await one(db, 'select coalesce(sum(qty), 0) from public.account_bank where user_id = $1 and item_id = any ($2::text[])', [uid, items]));
 const give = (db, uid, item, qty) => db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uid, item, qty]);
 const snapshot = async (db, uid) => JSON.stringify({ purse: await purse(db, uid),
   bag: (await db.query('select item_id, qty from public.player_inventory where user_id = $1 order by item_id', [uid])).rows,
@@ -223,6 +230,88 @@ async function planned(boot) {
   return problems;
 }
 
+async function room(boot) {
+  const problems = [], { db } = await boot(), { a } = await heroes(db), fee = cacheRowsOf(GROUND, () => 0).fee;
+  const set = await rule(db, a, CACHE_ID, 'open_gear');
+  if (!set || set.ok !== true) return ['GC-6 the cache refused its open plan: ' + brief(set)];
+  const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [a]));
+  const finds = (await db.query('select distinct item_id from public.hr_cache_rows where cache = $1 order by item_id', [CACHE_ID])).rows.map((r) => r.item_id);
+  const other = (await db.query("select item_id from public.hr_items where item_id !~ '^cache_' and item_id !~ 'key' and item_id <> all ($1::text[]) order by item_id limit $2", [finds, cap])).rows.map((r) => r.item_id);
+  /* the bag as it is: `caches` of the stack, `holds` of the finds and other goods up to the cap less `free` */
+  const bag = async (free, caches, holds = 0) => {
+    await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [a]);
+    await give(db, a, CACHE_ID, caches);
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, x, 1 from unnest($2::text[]) x', [a, [...finds.slice(0, holds), ...other].slice(0, cap - 1 - free)]);
+  };
+  /* Storage with `free` spaces left, holding none of the finds (2345-caches-to-storage.sql: what the bag has no space for goes there) */
+  const store = async (free) => { await db.query('delete from public.account_bank where user_id = $1', [a]);
+    await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id !~ '^cache_' and i.item_id <> all ($2::text[]) order by i.item_id
+      limit greatest(0, public.hr_storage_room_cap($1) - $3::int)`, [a, finds, free]); };
+  const opens = async (what, scene, want, left) => {
+    await bag(...scene);
+    const r = await many(db, a, fee);
+    if (!r || r.ok !== true || r.opened.n !== want || r.opened.left !== left || await held(db, a, CACHE_ID) !== left) problems.push('GC-6 ' + what + ': want ' + want + ' opened, got ' + brief(r && (r.opened || r)));
+  };
+  await store(0);
+  await bag(0, 13);
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, fee + 5]);
+  const before = await snapshot(db, a);
+  for (let i = 0; i < 6; i++) {
+    const r = await many(db, a, fee);
+    if (!r || r.error !== 'bag_and_storage_full' || await snapshot(db, a) !== before) { problems.push('GC-6 a bag at its cap answered ' + brief(r && (r.opened || r))); break; }
+  }
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, GOLD]);
+  await opens('two free spaces', [2, 5], 2, 3);
+  await opens('finds already held', [0, 5, finds.length], 5, 0);
+  await opens('one cache alone', [0, 1], 1, 0);
+  /* the bag at its cap and Storage not: as many as its spaces open, what they hold is there and the answer says so */
+  await store(2);
+  await bag(0, 5);
+  { const g = await purse(db, a), was = await stored(db, a, finds), r = await many(db, a, fee), now = await stored(db, a, finds), said = Object.values((r && r.opened && r.opened.stored) || {}).reduce((x, y) => x + Number(y), 0);
+    if (!r || r.ok !== true || r.opened.n !== 2 || r.opened.left !== 3 || now - was !== said || said !== Object.values(r.opened.items).reduce((x, y) => x + Number(y), 0) || await purse(db, a) !== g - 2 * fee + r.opened.coin)
+      problems.push('GC-6 a full bag with two spaces in Storage: want 2 opened into it, got ' + brief(r && (r.opened || r)) + ', Storage took ' + (now - was)); }
+  /* a pick with no space goes to Storage; with none there either the offer stays open */
+  { const part = (await rowsOf(db)).goods.find((x) => x.kind !== 'gear'), o = { kind: part.kind, item: part.item, qty: Number(part.qty) };
+    await store(0); await bag(0, 1);
+    const id = await plantOffer(db, a, [o]), before2 = await snapshot(db, a), no = await pick(db, a, id, 0);
+    if (!no || no.error !== 'bag_and_storage_full' || await snapshot(db, a) !== before2) problems.push('GC-6 a pick with no room anywhere answered ' + brief(no));
+    await store(1);
+    const yes = await pick(db, a, id, 0);
+    if (!yes || yes.ok !== true || Number((yes.stored || {})[o.item]) !== o.qty || await stored(db, a, [o.item]) !== o.qty || await held(db, a, o.item) !== 0) problems.push('GC-6 a pick for a full bag answered ' + brief(yes)); }
+  /* the day's inflow, one short of its limit: refused for the most three caches could hold, and nothing moves */
+  await bag(20, 3);
+  const limit = Number(await one(db, "select public.hr_day_budget_limits()->>'qty'")), most = 3 * Number(await one(db, 'select max(qty) from public.hr_cache_rows where cache = $1', [CACHE_ID]));
+  await db.query("insert into public.player_ledger (user_id, slot, kind, intent, qty_in) values ($1, 0, 'admin', 'probe', $2)", [a, limit - 1]);
+  const was = await snapshot(db, a), r = await many(db, a, fee);
+  if (!r || r.error !== 'daily_budget' || Number(r.add) !== most || await snapshot(db, a) !== was) problems.push('GC-6 the day\'s inflow: want daily_budget for ' + most + ', got ' + brief(r && (r.opened || r)));
+  return problems;
+}
+
+
+/* THE GOLD SPENT WHILE THE PRESS WAITS: one backend can't wait, so the day's row, the press's first wait, spends it as it is taken: another hero's
+   purchase landing in that instant. (Two real connections: tests/cache-room-race.mjs.) */
+async function waited(boot) {
+  const problems = [], { db } = await boot(), { a } = await heroes(db), fee = cacheRowsOf(GROUND, () => 0).fee, set = await rule(db, a, CACHE_ID, 'open_gear');
+  if (!set || set.ok !== true) return ['GC-8 the cache refused its open plan: ' + brief(set)];
+  await db.exec("create table public._spend (user_id uuid, left_gold bigint); revoke all on public._spend from public");
+  const DAY = 'public.hr_cache_day_left(uuid)', def = (await one(db, 'select pg_get_functiondef($1::regprocedure)', [DAY])).replace(/\r/g, '');
+  const at = '  return greatest(0, coalesce(v_max, 0) - v_done);';
+  if (!def.includes(at)) throw new Error('HARNESS: hr_cache_day_left has no ' + at);
+  await db.exec(def.replace(at, () => '  update public.account_wallet w set gold = s.left_gold from public._spend s where s.user_id = p_user and w.user_id = p_user;\n' + at));
+  const spend = async (from, to) => { await db.query('delete from public._spend'); await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, from]); await db.query('insert into public._spend values ($1, $2)', [a, to]); };
+  for (let i = 0; i < 6; i++) {
+    await give(db, a, CACHE_ID, 40);
+    await spend(20 * fee, 2 * fee + 1);
+    const r = await many(db, a, fee);
+    if (!r || r.ok !== true || r.opened.n !== 2 || r.opened.left !== 38) { problems.push('GC-8 gold for two after the wait: want 2 opened, got ' + brief(r && (r.opened || r))); break; }
+    await spend(20 * fee, fee - 1);
+    const b = await held(db, a, CACHE_ID), led = Number(await one(db, 'select count(*) from public.trait_pieces where user_id = $1', [a])), no = await many(db, a, fee);
+    if (!no || no.error !== 'insufficient_gold' || no.have !== undefined || await held(db, a, CACHE_ID) !== b || led !== Number(await one(db, 'select count(*) from public.trait_pieces where user_id = $1', [a])))
+      { problems.push('GC-8 the gold gone after the wait: want insufficient_gold and nothing moved, got ' + brief(no && (no.opened || no))); break; }
+  }
+  return problems;
+}
+
 async function drops(boot) {
   const problems = [], { db } = await boot();
   const rows = (await db.query("select b.monster_id as m, k.item as item from public.hr_hunt_kill_bounds b, jsonb_object_keys(b.drops) k(item) where k.item like 'cache\\_%'")).rows;
@@ -261,7 +350,7 @@ async function upgrades(boot) {
   /* the same hero with only its weapon on: every cache offers gear (or the Trait piece in its place), and it is an upgrade */
   await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot <> 'weapon'", [a]);
   for (let i = 0; i < 40; i++) {
-    await db.query('delete from public.cache_steered where user_id = $1', [a]);   // a first cache every time: GC-6 is what follows one
+    await db.query('delete from public.cache_steered where user_id = $1', [a]);   // a first cache every time: GC-7 is what follows one
     const offers = await draw();
     await db.query('delete from public.cache_steered where user_id = $1', [a]);
     const g = offers.find((o) => o.kind === 'gear');
@@ -290,26 +379,26 @@ async function steered(boot) {
   await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot <> 'weapon'", [a]);
   /* a bare hero: each upgrade once, then the plain dice */
   const all = await ups(), led = [];
-  if (all.length < 3) return ['GC-6 CONTROL: a bare hero has ' + all.length + ' upgrades'];
+  if (all.length < 3) return ['GC-7 CONTROL: a bare hero has ' + all.length + ' upgrades'];
   for (let i = 0; i < 200 && (await ups()).length; i++) { const was = await memory(); const o = await draw(); const now = await memory(); if (now.length > was.length) led.push(...now.filter((x) => !was.includes(x)));
-    const g = o.find((x) => x.kind === 'gear'); if (g && !now.includes(g.item)) problems.push('GC-6 ' + g.item + ' was shown as an upgrade and not remembered'); }
-  if (led.length !== all.length || new Set(led).size !== all.length || (await ups()).length) problems.push('GC-6 a bare hero with ' + all.length + ' upgrades was led to ' + led.length + ', ' + (await ups()).length + ' still lead');
+    const g = o.find((x) => x.kind === 'gear'); if (g && !now.includes(g.item)) problems.push('GC-7 ' + g.item + ' was shown as an upgrade and not remembered'); }
+  if (led.length !== all.length || new Set(led).size !== all.length || (await ups()).length) problems.push('GC-7 a bare hero with ' + all.length + ' upgrades was led to ' + led.length + ', ' + (await ups()).length + ' still lead');
   /* the report: one slot behind, everything else as good as the ground gives */
   const last = all.find((x) => x.slot !== 'weapon');
   await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) select distinct on (s.equip_slot) $1::uuid, 0, s.equip_slot, c.item_id from public.hr_cache_rows c join public.hr_item_slots s on s.item_id = c.item_id where c.cache = $2 and c.kind = 'gear' and s.equip_slot <> $3 order by s.equip_slot, (public.hr_hunt_weapon_of($1::uuid, 0) = any (c.keys)) desc, c.item_id on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [a, CACHE_ID, last.slot]);
   await db.query('delete from public.cache_steered where user_id = $1', [a]);
   const lone = await ups(), N = 40;
-  if (lone.length !== 1) return [...problems, 'GC-6 CONTROL: one slot behind leaves ' + brief(lone)];
+  if (lone.length !== 1) return [...problems, 'GC-7 CONTROL: one slot behind leaves ' + brief(lone)];
   let first = null, after = 0;
-  for (let i = 0; i < 30 && first === null; i++) { const o = await draw(); if (o.some((x) => x.item === lone[0].item_id)) first = i; else if (!o.some((x) => x.kind === 'trait')) { problems.push('GC-6 a cache led nowhere with ' + lone[0].item_id + ' due'); break; } }
+  for (let i = 0; i < 30 && first === null; i++) { const o = await draw(); if (o.some((x) => x.item === lone[0].item_id)) first = i; else if (!o.some((x) => x.kind === 'trait')) { problems.push('GC-7 a cache led nowhere with ' + lone[0].item_id + ' due'); break; } }
   for (let i = 0; i < N; i++) if ((await draw()).some((x) => x.item === lone[0].item_id)) after++;
-  if (after > N / 2) problems.push('GC-6 ' + lone[0].item_id + ' stood in ' + after + ' of the next ' + N + ' caches');
+  if (after > N / 2) problems.push('GC-7 ' + lone[0].item_id + ' stood in ' + after + ' of the next ' + N + ' caches');
   /* with nothing left to lead to, the role's pieces take turns: any run as long as the role has pieces holds each once, several caches of one press too */
   const mine = (await db.query("select item_id from public.hr_cache_rows c where c.cache = $1 and c.kind = 'gear' and public.hr_hunt_weapon_of($2::uuid, 0) = any (c.keys)", [CACHE_ID, a])).rows.length, run = [];
-  if (mine < 4 || (await ups()).length) return [...problems, 'GC-6 CONTROL: ' + mine + ' pieces of the role, ' + (await ups()).length + ' upgrades left'];
+  if (mine < 4 || (await ups()).length) return [...problems, 'GC-7 CONTROL: ' + mine + ' pieces of the role, ' + (await ups()).length + ' upgrades left'];
   for (let i = 0; i < 25; i++) for (const row of (await db.query('select public.hr_cache_draw($1, 0, $2) as o from generate_series(1, 4)', [a, CACHE_ID])).rows) run.push(...row.o.filter((x) => x.kind === 'gear').map((x) => x.item));
-  if (run.length < mine * 3) problems.push('GC-6 CONTROL: ' + run.length + ' gear offers in 100 caches');
-  for (let i = 0; i + mine <= run.length; i++) if (new Set(run.slice(i, i + mine)).size !== mine) { problems.push('GC-6 a piece came again before the role\'s ' + mine + ' had: ' + run.slice(i, i + mine).join()); break; }
+  if (run.length < mine * 3) problems.push('GC-7 CONTROL: ' + run.length + ' gear offers in 100 caches');
+  for (let i = 0; i + mine <= run.length; i++) if (new Set(run.slice(i, i + mine)).size !== mine) { problems.push('GC-7 a piece came again before the role\'s ' + mine + ' had: ' + run.slice(i, i + mine).join()); break; }
   return problems;
 }
 
@@ -317,12 +406,12 @@ const OPEN = 'public.hr_cache_open(integer,text,bigint,uuid)', PICK = 'public.hr
 const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)', UP = 'public.hr_cache_upgrade_for(uuid,integer,text,text[])';
 const MUTANTS = [
   { name: 'no upgrade is guaranteed', fn: DRAW, find: '  if v_up is not null then\n    select array', repl: '  if false then\n    select array', want: /^GC-5 a bare hero was offered no gear/, test: upgrades },
-  { name: 'gear always drawn', fn: DRAW, find: '   where u.hero is not null order by', repl: '   where true order by', want: /^GC-5 (a hero who outwears|a bare hero was offered \w+, no upgrade)/, test: upgrades },
+  { name: 'gear always drawn', fn: DRAW, find: 'public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys) as hero', repl: 'coalesce(public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys), p_slot) as hero', want: /^GC-5 (a hero who outwears|a bare hero was offered (\w+, no upgrade|no gear))/, test: upgrades },
   { name: 'the Level is not read', fn: UP, find: 'and public.hr_item_requirement_unmet(p_user, h.slot, p_item) is null', repl: 'and true', want: /^GC-5 \S+ \(above Level 60\)/, test: upgrades },
   { name: 'the same item Level is an upgrade', fn: UP, find: '), -1) < l.item_level)', repl: '), -1) <= l.item_level)', want: /^GC-5 (\S+ is an upgrade over itself|a level 60 kit)/, test: upgrades },
-  { name: 'the same upgrade every cache', fn: UP, find: 'and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item and cs.led)', repl: '', want: /^GC-6 .* (still lead|of the next)/, test: steered },
-  { name: 'nothing is remembered', fn: DRAW, find: "insert into public.cache_steered (user_id, slot, item_id, led) values (p_user, v_hero, v_up->>'item', true)\n        on conflict (user_id, slot, item_id) do update set led = true, at = excluded.at;", repl: '', want: /^GC-6 \S+ was shown as an upgrade/, test: steered },
-  { name: 'the role\'s pieces are drawn afresh', fn: DRAW, find: "case when c.kind = 'gear' then (select cs.at", repl: "case when false then (select cs.at", want: /^GC-6 a piece came again/, test: steered },
+  { name: 'the same upgrade every cache', fn: UP, find: 'and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item and cs.led)', repl: '', want: /^GC-7 .* (still lead|of the next)/, test: steered },
+  { name: 'nothing is remembered', fn: DRAW, find: "insert into public.cache_steered (user_id, slot, item_id, led) values (p_user, v_hero, v_up->>'item', true)\n        on conflict (user_id, slot, item_id) do update set led = true, at = excluded.at;", repl: '', want: /^GC-7 \S+ was shown as an upgrade/, test: steered },
+  { name: 'the role\'s pieces are drawn afresh', fn: DRAW, find: "case when c.kind = 'gear' then (select cs.at", repl: "case when false then (select cs.at", want: /^GC-7 a piece came again/, test: steered },
   { name: 'an unpaid cache is remembered', fn: OPEN, find: "    if public.hr_cache_day_left(v_uid) < 1 then raise", repl: "    null; exception when others then null; end;\n  perform public.hr_cache_draw(v_uid, p_slot, p_item);\n  begin\n    if public.hr_cache_day_left(v_uid) < 1 then raise", want: /^GC-2 a refused (cache_day_cap|insufficient_gold) moved/, test: refusals },
   { name: 'the fee is never compared', fn: OPEN, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^GC-2 want quote_changed/, test: refusals },
   { name: 'the day fuse is cut', fn: OPEN, find: 'if public.hr_cache_day_left(v_uid) < 1 then raise', repl: 'if false then raise', want: /^GC-2 want cache_day_cap/, test: refusals },
@@ -335,7 +424,14 @@ const MUTANTS = [
   { name: 'a piece past its switch', fn: PICK, find: "if v_one->>'kind' = 'trait' and not public.hr_flag_on('trait_pieces') then", repl: 'if false then', want: /^GC-2 want pieces_dark/, test: refusals },
   { name: 'an open plan on bones', fn: REFUSE, find: "then case when exists (select 1 from public.hr_cache_grounds g where g.item_id = p_item) then null else 'not_a_cache' end", repl: 'then null', want: /^GC-2 want not_a_cache/, test: refusals },
   { name: 'a stack with no plan opens', fn: MANY, find: 'or not exists (select 1 from public.hr_cache_plans p where p.plan = v_rule.loot_rule) then', repl: 'or false then', want: /^GC-3 want no_plan under Deposit/, test: planned },
-  { name: 'the plan pays past the purse', fn: MANY, find: 'public.hr_purse_of(v_uid) / v_fee', repl: '1000', want: /^GC-3 a purse of three fees/, test: planned },
+  { name: 'the plan pays past the purse', fn: MANY, find: 'public.hr_purse_of(v_uid) / v_fee', repl: '1000', also: ['public.hr_purse_lock(v_uid) / v_fee', '1000'], want: /^GC-3 a purse of three fees/, test: planned },
+  { name: 'the purse is not read again after the wait', fn: MANY, find: 'public.hr_purse_lock(v_uid) / v_fee', repl: '1000', want: /^GC-8 gold for two after the wait/, test: waited },
+  { name: 'the room is not read', fn: MANY, find: '> v_room then v_n := v_room; end if;', repl: '> v_room then null; end if;', want: /^GC-6 (a bag at its cap|two free spaces)/, test: room },
+  { name: 'a used-up stack keeps its space', fn: MANY, find: '(case when v_n = v_have then 1 else 0 end)', repl: '0', all: true, want: /^GC-6 one cache alone/, test: room },
+  { name: 'a find already held takes a space', fn: MANY, find: 'and i.slot = p_slot and i.item_id = c.item_id)', repl: 'and i.slot = p_slot and false)', all: true, want: /^GC-6 finds already held/, test: room },
+  { name: 'Storage\'s room is not counted', fn: MANY, find: 'v_room := v_room + greatest(', repl: 'v_room := v_room + 0 * greatest(', want: /^GC-6 a full bag with two spaces in Storage/, test: room },
+  { name: 'the day\'s inflow is not asked', fn: MANY, find: "if v_a is not null then raise exception using errcode = 'HRC06'", repl: "if false then raise exception using errcode = 'HRC06'", want: /^GC-6 the day's inflow/, test: room },
+  { name: 'a pick with no room closes the offer', fn: PICK, find: "if v_room is null then raise exception using errcode = 'HRC06', message = 'cache_pick: no room'; end if;", repl: "if v_room is null then v_room := '{\"bag\": {}, \"storage\": {}}'; end if;", want: /^GC-6 a pick with no room anywhere/, test: room },
 ];
 
 async function main() {
@@ -348,7 +444,9 @@ async function main() {
         const b = await bootReplay();
         const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
         if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
-        await b.db.exec(def.replace(m.find, () => m.repl));
+        if (m.also && !def.includes(m.also[0])) throw new Error('HARNESS: ' + m.fn + ' has no ' + m.also[0]);
+        const cut = m.all ? def.split(m.find).join(m.repl) : def.replace(m.find, () => m.repl);
+        await b.db.exec(m.also ? cut.replace(m.also[0], () => m.also[1]) : cut);
         return b;
       };
       let got = [];
@@ -364,7 +462,7 @@ async function main() {
     return;
   }
   const problems = [], only = arg('--case=');
-  for (const c of [played, refusals, planned, drops, upgrades, steered]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
+  for (const c of [played, refusals, planned, room, waited, drops, upgrades, steered]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'ground-caches-db: ' + problems.length + ' FAILED' : 'ground-caches-db: green (opened, every kind picked once, opened by plan, every refusal moves nothing, each ground drops its own)');
   process.exitCode = problems.length ? 1 : 0;

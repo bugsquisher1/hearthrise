@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/watch-doors.js — THE DOORS OF THREE WATCHES THAT CAN COME LATE (the town's boot path, SITE-10).
+// src/shell/watch-doors.js — THE DOORS OF THE WATCHES THAT CAN COME LATE (the town's boot path, SITE-10).
 //
 // The shell's watchers call these once an account is made (src/app/boot.js through the game half). Each asks for its body behind one
 // import(), so none of it is on the sign-in or the town stage. A sign-out before it lands mounts nothing.
@@ -10,6 +10,7 @@
 //                                   after the town stands, long before a line drops
 //   mountTownCriers(win, account)   ./town-criers.js: the townspeople's tips in Global chat. The first is CRIER_CLOCK.firstMs after the hero
 //                                   stands in town; a lost file is a quiet town
+//   mountNoticeWatch(win, account)  ./notice-watch.js: what the Game Master announced, a planned shutdown's countdown above all
 // ════════════════════════════════════════════════════════════════════════
 import { lateImport } from '../utils/late-import.js';
 
@@ -17,6 +18,7 @@ import { lateImport } from '../utils/late-import.js';
 const BODY_URL = new URL('./sound-watch.js', import.meta.url).href + new URL(import.meta.url).search;
 const PICTURES_URL = new URL('./pictures-back.js', import.meta.url).href + new URL(import.meta.url).search;
 const CRIERS_URL = new URL('./town-criers.js', import.meta.url).href + new URL(import.meta.url).search;
+const NOTICES_URL = new URL('./notice-watch.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /** @returns {{ destroy(): void }} */
 function behind(url, mount) {
@@ -28,3 +30,4 @@ function behind(url, mount) {
 export const mountSoundWatch = (win, account) => behind(BODY_URL, (m) => m.mountSoundWatch(win, account));
 export const mountPicturesBack = (doc) => behind(PICTURES_URL, (m) => m.mountPicturesBack(doc));
 export const mountTownCriers = (win, account) => behind(CRIERS_URL, (m) => m.mountTownCriers(win, account));
+export const mountNoticeWatch = (win, account) => behind(NOTICES_URL, (m) => m.mountNoticeWatch(win, account));

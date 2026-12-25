@@ -96,6 +96,7 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
     [/^STAT_FORMULA\./, 'the monster stat formula: what a ground is written to, not a player lever']],
   'core-model.js': [[/^(ARMOUR_MITIGATION|COMBAT_XP)\./, 'engine constants: the shape of a rule, the same for every hero']],
   'catalogue-coherence.js': [[/^(ITEMS|MONSTERS)\./, 'a re-export of items.js and monsters.js, read there']],
+  'gm-events.js': [[/^SAID\.xp_bonus$/, 'the sentences an event is announced with, keyed by its kind: words, no number (the size is the server\'s, classed as event:xp_bonus)']],
   'supplies.js': [[/^SUPPLIES\./, 'the supply view of items.js rows, read there']],
   /* "dominanceMaxPm" reads as xp to the sweep (Ma-xP-m): it is a Trait guard, the share of cells a Trait may be best on, checked by
      tests/gear-steps.mjs GS-3 and registered as lever gear.trait-budget; no fight, purse or clock reads it */

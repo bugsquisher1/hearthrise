@@ -5,6 +5,7 @@ import { barKind, barIndexOf, barKeyLabel } from '../../bar-assign.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
+import { busyWords } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { eatBlock, loadsAmmo } from './state.js';
 import { choicesFor, planBlock } from '../../loot-dispatch.js';
@@ -90,7 +91,7 @@ export function giveTargets(st) {
 function giveHtml(st, item) {
   const mine = away(st.cs);
   return giveTargets(st).map((g) => {
-    const why = mine ? t('bag.give_in_town') : away(g.cs) ? t('bag.piece_suit_hunting', { name: g.name }) : '';
+    const why = mine ? t('bag.give_in_town') : away(g.cs) ? busyWords(g.cs, t('bag.piece_suit_hunting', { name: g.name }), 'bag.piece_suit_training', { name: g.name }) : '';
     return item('m-give', t('bag.piece_give_to', { name: g.name }), !why, ' data-to="' + g.cs.slot + '"', why);
   }).join('');
 }

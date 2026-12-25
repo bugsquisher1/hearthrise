@@ -29,6 +29,8 @@ import { GATE_JOB, PROOF_JOB, jobIfs } from './release-proof.mjs';
 const USES = new Set(['actions/checkout@v4', 'actions/setup-node@v4', './.github/actions/playwright-chromium', './.github/actions/db-cache', 'actions/upload-artifact@v4', 'actions/download-artifact@v4']);
 const SETUP = new Set(['npm install --no-audit --no-fund']);
 const JOB_KEYS = { 'runs-on': /^ubuntu-latest$/, needs: /^(release-proven|\[release-proven(, [\w-]+)+\])$/, if: /./, 'timeout-minutes': /^\d+$/, steps: /^$/ };
+/* The one variable a job may set: release-proven's answer, handed to every job (mutant-gate.mjs handed). */
+const OWN_ENV = ['    env:', '      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}'];
 const STEP_KEYS = { name: /./, uses: /./, if: /./, run: /./, with: /^$/ };
 
 /** The gated commands of a job whose every line this reader knows: { cmds }, or { why } it must run. Pure. */
@@ -46,7 +48,7 @@ export function readJob(text, job) {
     return null;
   };
   for (const l of lines.slice(heads[0] + 1)) {
-    if (!l.trim() || /^ *#/.test(l)) continue;
+    if (!l.trim() || /^ *#/.test(l) || OWN_ENV.includes(l)) continue;
     const indent = l.length - l.trimStart().length;
     if (indent <= 2) break;
     if (block && indent > 8) { const no = block === 'run' && command(l.trim()); if (no) return { why: no }; continue; }

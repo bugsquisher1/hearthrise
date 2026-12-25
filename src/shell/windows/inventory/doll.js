@@ -31,7 +31,7 @@ import { needOf } from '../../item-lore.js';
 import { gearLocked, huntGear, huntWearWhy, wearBlock } from '../../gear-gate.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
-import { busyWords } from '../../training-words.js';
+import { busyWords, trainsNow } from '../../training-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -50,6 +50,8 @@ import { bestHero } from '../../item-verdicts.js';
 import { breakParts } from '../../../core/break-down.js';
 import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over page and a Rare's Give load when a line can show them (slot-doors.js) */
+import { linkHtml, targetOf } from '../../goto.js';
+import { SHELL_WINDOWS } from '../../../data/shell-windows.js';
 import { patchCarry, rerollLineHtml, patchReroll, imbueLineHtml, patchImbueLine, giveHtml, patchGive } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
@@ -140,7 +142,9 @@ export function slotLineHtml() {
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price. FIRST, over the
        bag's stacks (blind playthrough 2026-12-13, C2-F7: a Rare staff sat under seven Practice weapons) */
     + '<ul class="hw-fits hw-piece-fits"></ul>' + rerollLineHtml()
-    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p></div>';
+    + '<ul class="hw-fits hw-bag-fits"></ul><p class="hh-empty hw-nofit">' + t('satchel.nothing_in_bag_fits_here') + '</p>'
+    /* ...and where to get one (2026-12-24: the line was a dead end) */
+    + '<p class="hh-empty hw-nofit-go">' + ['shop', 'storage', 'market'].map((kind) => linkHtml(SHELL_WINDOWS.find((w) => w.id === kind).label, targetOf({ kind }))).join(' · ') + '</p></div>';
 }
 
 /** A FIT ROW'S CHANGE AGAINST THE WORN PIECE, as markup: each stat it moves (bag-model.js compare), a gain or a loss; with none, "Same as worn"
@@ -283,7 +287,7 @@ export function patchSlotLine(root, st, ctx) {
   const pieces = patchPieceFits(line, st, ctx, { locked, lockWhy: locked ? lockWhy : '', hunt, away: busyAll ? lockWhy : null, skills, level: lv ? lv.level : null, eq });
   patchCarry(root, st, ctx, { locked: busyAll, lockWhy, pieces, needOf: (id) => needOf(id, skills, lv ? lv.level : null) });
   patchReroll(line, st, ctx, { locked: busyAll, lockWhy });
-  cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
+  for (const p of line.querySelectorAll('.hw-nofit, .hw-nofit-go')) cls(p, 'is-on', !fits.length && !pieces.length);
   patchImbueLine(line, st, ctx);
 }
 
@@ -341,8 +345,8 @@ const timesOf = (n, p) => (n.get(p.id) > 1 ? ' ×' + n.get(p.id) : '');
     server refuses it (1144-carry-over.sql hr_carry_piece_refusal 'signature'), so the row offers no press it would refuse. Pure. */
 export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);
 
-/** Does piece `p` offer Reroll? A Rare with its one Trait (1368-trait-reroll.sql: the server refuses the rest, and judges the press). Pure. */
-export const rerolls = (p) => !!p && p.rarity === 'rare' && p.traits.length === 1;
+/** Does piece `p` offer Reroll? A Rare or a Very Rare with a Trait (2031-flat-rerolls.sql: the server judges the press). Pure. */
+export const rerolls = (p) => !!p && (p.rarity === 'rare' || p.rarity === 'very_rare') && p.traits.length > 0;
 
 /** Break down's press on piece `p` (1408-break-down.sql): what it says, the parts named once asked with whom the piece suits (`name`) or what the
     store pays, and why it is off (`away`: this hero is hunting, whose bag the hunt holds). null for a piece that never breaks (a Signature, a Trait with no home parts). Pure. */
@@ -395,10 +399,10 @@ export function pieceFitLines(p, need, o) {
 /** WHO A FREE RARE SUITS, ON ITS ROW (../../piece-suits.js; blind playthrough 2026-12-13: a healer's Rare was sold off the archer's screen): `line`
     "Suits Wenna" before where it was found; `press` "Equip on Wenna", only when that is another hero, off while her hunt's rules refuse it;
     `ask` the Sell press's second words, her name first. `suit`: pieceGoesOn's answer or null; `away`: that hero's hunt refuses it. Pure. */
-export function pieceSuitWords(suit, sellGold, away) {
+export function pieceSuitWords(suit, sellGold, away, trains = false) {
   if (!suit || !suit.name) return { line: '', press: '', off: null, ask: t('bag.piece_sell_ask', { gold: sellGold }) };
   return { line: t('bag.piece_suits', { name: suit.name }), press: suit.mine ? '' : t('bag.piece_wear_on', { name: suit.name }),
-    off: !suit.mine && away ? t('bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
+    off: !suit.mine && away ? t(trains ? 'bag.piece_suit_training' : 'bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
 }
 
 /** The hero a free Rare's row names and its "Equip on" press dresses, or null: under the new screens the one Item Details calls Recommended, so the two never
@@ -432,7 +436,7 @@ function patchPieceFits(line, st, ctx, o) {
       const suit = suitOf(st, p);
       /* in a hunt it goes on her by the hunt's rules: off only when they refuse it, the hover saying which */
       const onWhy = suit && !suit.mine && huntGear(suit.cs) ? wearBlock(suit.cs, p.base, suit.slot || pieceSlotOf(p), p.id) : '';
-      const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy);
+      const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy, !!suit && trainsNow(suit.cs));
       text(li.querySelector('.hw-fit-from'), [p.stored ? t('bag.store_in_storage') : '', sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
       prop(onB, 'hidden', !sw.press);

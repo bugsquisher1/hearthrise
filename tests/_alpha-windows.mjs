@@ -45,7 +45,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin, signIn } from './_client-harness.mjs';
-import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { harnessFail, ruleOf, batchesOf, unshown, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
@@ -316,6 +316,7 @@ export async function mutate(g, argv = process.argv) {
     console.log('VERDICT ' + JSON.stringify(v));
     return 0;
   }
+  if (argv.includes(STILL)) return stillShows(g);
   /* --only=<prefix>: just the mutants whose name starts with it (`--only=ticker:` re-proves the town ticker in seconds:
      its clean control is the pure rules, which are all that judge those mutants). */
   const only = (argv.find((x) => x.startsWith('--only=')) || '').slice(7);
@@ -348,6 +349,51 @@ export async function mutate(g, argv = process.argv) {
     console.log(report(n, v, counts));
   }
   console.log(exitOf(counts) ? name + ' --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : name + ' --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule' + (mine === g.mutants ? '' : ' (' + (only ? '--only=' + only + ', ' : '') + 'of ' + g.mutants.length + ')'));
+  return exitOf(counts);
+}
+
+/* DO THE SIZE FAULTS STILL SHOW? --mutate --still-shows (2026-12-24). v0.3.44 widened the windows, and planted layout faults in three suites no
+   longer showed at the sizes those suites open: every plain run stayed green and only the night's sweep said the rules had gone blind. A
+   layout fault is a stylesheet's, so this plants the stylesheet mutants MANY AT A TIME, no two of a batch sharing a rule or an anchor, and
+   asks that each one's own rule go red in its batch: a few page runs, not one a fault. A fault whose rule stayed green, or whose batch
+   threw, is planted alone and judged as --mutate judges it, so batching never fails a fault that shows. It can pass one that another
+   fault in its batch covered for: the sweep, one fault a run, stays the proof. A lane whose diff moves the layout runs it (tools/guards-for.local.mjs). */
+export const STILL = '--still-shows';
+export const isLayout = ([, file], companion) => /\.css$/.test(file) || !!(companion && /\.css$/.test(companion[0]));
+
+async function stillShows(g) {
+  const name = nameOf(g);
+  const caught = caughtRules(g.guard);
+  const mine = g.mutants.filter((m) => isLayout(m, g.companion[m[0]]) && !Object.keys(g.judges).some((p) => m[0].startsWith(p)));
+  if (!mine.length) { console.log(name + ' ' + STILL + ': no planted fault here is a stylesheet\'s'); return 0; }
+  const read = (f) => readFileSync(join(ROOT, f), 'utf8');
+  /* the rule on record alone when there is one: a name may tell of others in passing */
+  const own = (n) => { const r = caught[n] || ruleOf(n); return r ? [r] : rulesOf(n); };
+  const lost = [], counts = { caught: 0, harness: 0, escaped: 0 };
+  let runs = 0;
+  for (const batch of batchesOf(mine, own, g.companion)) {
+    let over = {}, whole = true;
+    for (const { m: [n, file, from, to] } of batch) {
+      const p = plantOf(g, n, file, from, to, (f) => over[f] ?? read(f));
+      if (p.missing) { whole = false; break; }
+      over = Object.assign({}, over, p.over);
+    }
+    let alone = batch;
+    if (whole && batch.length > 1) {
+      runs++;
+      try { alone = unshown(batch, (await g.checks(over, null, { rules: [...new Set(batch.flatMap(({ m }) => rulesOf(m[0], caught) || []))] })) || []); } catch { alone = batch; }
+    }
+    counts.caught += batch.length - alone.length;
+    for (const { m: [n, file, from, to] } of alone) {
+      const p = plantOf(g, n, file, from, to, read);
+      runs++;
+      const v = p.missing ? { kind: 'harness', why: 'anchor not found in ' + p.missing } : await judge(() => g.checks(p.over, null, { stopAtFirst: true, rules: rulesOf(n, caught) }));
+      const line = report(n, v, counts);
+      if (v.kind !== 'caught') { console.log(line); lost.push(n); }
+    }
+  }
+  console.log(lost.length ? name + ' ' + STILL + ': ' + lost.length + ' of ' + mine.length + ' planted layout faults NO LONGER SHOW. The rule is blind at the sizes and content this test opens: give it a size, a window or a line where the fault shows (a CONTROL line says that it does)'
+    : name + ' ' + STILL + ': all ' + mine.length + ' planted layout faults still show (' + runs + ' page runs)');
   return exitOf(counts);
 }
 

@@ -37,7 +37,7 @@ const lights = (s) => esc(s.replace(/(\p{L}+) \uE001(?=\d)/gu, '\uE001$1 ')).rep
 
 export const pageHtml = (down) => '<div class="bt-cols">' + shaftHtml() + '<div class="bt-side"><div class="bt-plates"></div><div class="bt-next"></div>'
   + '<div class="bt-unlock" hidden>' + IK.sec('') + '<p class="bt-need"></p><div class="bt-limits"></div></div><div class="bt-tiers"></div><div class="bt-facts"></div></div></div>'
-  + '<div class="bt-foot"><div class="bt-why" role="status"><ul class="bt-lines"></ul>' + IK.btn(t('controls.leave_party'), { act: 'leave-party', attrs: { hidden: true } }) + '</div>'
+  + '<div class="bt-foot"><div class="bt-why" role="status"><ul class="bt-lines"></ul>' + IK.btn('', { act: 'stop-jobs', attrs: { hidden: true } }) + IK.btn(t('controls.leave_party'), { act: 'leave-party', attrs: { hidden: true } }) + '</div>'
   + '<div class="bt-door">' + afterHtml() + '<label class="bt-start"><span></span><select class="hh-select" data-hs-act="' + (down ? 'cat-door' : 'floor') + '"></select></label>'
   + IK.btn('', { act: down ? 'cat-enter' : 'tower-enter', primary: true, cls: 'bt-go' }) + '</div>'
   + '<div class="bt-run" hidden></div></div>';
@@ -118,6 +118,11 @@ function patchFoot(foot, ctx, p, sc) {
   if (sc.msg && !lines.includes(sc.msg)) lines.push(sc.msg);
   rows(foot.querySelector('.bt-lines'), lines, { key: (l) => l, build: () => doc.createElement('li'), patch: (li, l) => { text(li, l); } });
   prop(foot.querySelector('[data-hs-act="leave-party"]'), 'hidden', on || !p.leaveParty);
+  /* a job holds the door: the press that ends it, beside the reason (it was said here and ended only in Work) */
+  const stop = foot.querySelector('[data-hs-act="stop-jobs"]');
+  prop(stop, 'hidden', on || !p.stopJob);
+  prop(stop, 'disabled', !!sc.pending);
+  text(stop, p.stopJob);
   prop(foot.querySelector('.bt-why'), 'hidden', !lines.length);
   if (on) {
     markup(foot.querySelector('.bt-run'), sc.leaveAsk

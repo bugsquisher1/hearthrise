@@ -2170,17 +2170,18 @@ async function huntsSheetFull(o, tag, fails) {
 /* ── PH-37 ── */
 /* The HUD places a widget from its last size (hud.js placeWidget, after its size settles): words a case plants on the bar are read once the
    bar stands inside its HUD box for them and holds still for 4 frames, each frame planting them again (the next patch puts the server's back;
+   it gives up after 120 frames, never after seconds: a slow machine draws 7 in 4 s, and the bar takes about 8;
    inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, task?, floor?, left?} */
-const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0]; }).then(() => page.waitForFunction((w) => {
+const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0, 0]; }).then(() => page.waitForFunction((w) => {
   const q = (s) => document.querySelector('.ht-bar ' + s);
   q('.ht-name').textContent = w.name; q('.ht-mark').textContent = w.mark;
   if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
   if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left; }
   const e = document.querySelector('[data-hs-widget="hunt-topbar"]'), b = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
   const sig = [b.left, b.right, b.top, b.bottom].map(Math.round).join(), s = window.__barStill;
-  window.__barStill = [sig, sig === s[0] ? s[1] + 1 : 0];
-  return b.left >= box.left - 0.5 && b.right <= box.right + 0.5 && window.__barStill[1] >= 4;
-}, p, { timeout: 4000, polling: 'raf' })).then(() => true, () => false);
+  window.__barStill = [sig, sig === s[0] ? s[1] + 1 : 0, s[2] + 1];
+  return b.left >= box.left - 0.5 && b.right <= box.right + 0.5 && window.__barStill[1] >= 4 ? 'still' : window.__barStill[2] >= 120 && 'never';
+}, p, { timeout: 60000, polling: 'raf' })).then(async (h) => (await h.jsonValue()) === 'still', () => false);
 async function huntBarWords(o, tag, fails) {
   const { page } = o;
   /* (with the first minute's task beside the clock, as a new hero's bar has it: local world 2026-12-11 at 667x375, "Giant Rats done" cut the
@@ -3408,7 +3409,7 @@ const MUTANTS = [
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', '.char-strip.is-tight .char-bars { width: auto; }', '.char-strip.is-tight .char-bars { width: 160px; max-width: none; }'],
   ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', iron: 'heroes.hero_list', glyph: 'uiPeople' }),\n", ''],
   ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { flex: 0 1 auto; }\n', ''],
-  ['PH-36 the hero on screen jumps to the front', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', ['four']],
+  ['PH-36 the hero on screen jumps to the front', 'src/styles/app.css', '  .char-unit:has(.is-shown) { flex: 0 1 auto; }', '  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }', ['four']],
   ['PH-36 the next tab lies over the viewed hero\'s name', 'src/styles/app.css', '  .is-names .char-unit:has(.is-shown) { flex: none; }', '  .is-names .char-unit:has(.is-shown) { flex: 0 1 auto; }', ['longfour']],
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
@@ -3421,7 +3422,7 @@ const MUTANTS = [
   ['PH-36 no word names the hero whose tab gave its name up', 'src/styles/app.css', '  .char-strip.is-glyphs .char-tool-now { display: block;', '  .char-strip.is-glyphs .char-tool-now { display: none;', ['four']],
   ['PH-36 a tab never says where its hero is', 'src/app/character-strip.js', "  patchWhere(li.querySelector('.char-where'), x.doing.kind, glyphs);\n", '', ['four']],
   ['PH-36 a phone draws no place mark', 'src/styles/app.css', '  .char-where:not([hidden]) { display: grid; }\n', '', ['four']],
-  ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', idle: 'uiCastle'", "{ hunting: 'uiCastle', idle: 'uiCastle'", ['four']],
+  ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', training", "{ hunting: 'uiCastle', training", ['four']],
   ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ }'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],

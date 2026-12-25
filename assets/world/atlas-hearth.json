@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-hearth.png",
 "size":[2048,876],
-"pixels":"4d4009b2ec83c6c7efbb129706de9476b62cd4c3d59be960cb669f1a69dcbfad",
+"pixels":"3b85db3aeec48a80f85f9967854e1d86e542c0085344d5d281bf1fea191eb5e3",
 "sprites":{
 "great_hearth":{"class":"landmark","layer":"unit","frame":[352,448],"anchor":[176,412],"footprint":[11,4],"overhang":[0,0,0,0],"hover":0,"height":390,"contact":[122,229],"shadow":null,"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[0,0]]}}}},
 "hearth_burn_sparks":{"class":"vfx","layer":"fx","frame":[75,65],"anchor":[40,30],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":11,"contact":[28,55],"shadow":null,"anims":{"play":{"fps":12,"loop":false,"dirs":{"s":[[353,0,8,76]]}}}},

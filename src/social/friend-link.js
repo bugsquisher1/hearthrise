@@ -14,6 +14,8 @@
 //                             answer carries the envelope of cs, the hero on screen
 //   setContact(account, cs, picks) hr_contact_set (1682-contact-picks.sql): who may whisper to the account and who may invite it, `whispers`
 //                             and `invites`, each everyone, friends or nobody; one left out stays as it is
+//   setDiscordShown, newDiscordCode, endDiscordLink (2240-discord-bot.sql, 2242-discord-link.sql): may the Discord bot name this account's heroes;
+//                             { ok, code } to type after /link in the Discord server, once, within ten minutes; and the end of that link
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from '../session/intent-ledger.js';
 
@@ -92,6 +94,30 @@ export async function setQuiet(account, cs, on) {
 export async function setContact(account, cs, picks) {
   if (!cs || !Number.isInteger(cs.slot)) return { ok: false, error: 'bad_intent', verb: 'presence' };
   const r = await ask(account, 'contact_set', (server) => server.rpc('hr_contact_set', { p_slot: cs.slot, p_whispers: picks.whispers || null, p_invites: picks.invites || null }), 'presence');
+  if (r.ok && typeof cs.load === 'function') await cs.load(obj(r.body.envelope));
+  return r.ok ? { ok: true } : r;
+}
+
+/** May the Discord bot name this account's heroes; read back from the server's `presence` section, as setQuiet's is. */
+export async function setDiscordShown(account, cs, on) {
+  if (!cs || !Number.isInteger(cs.slot)) return { ok: false, error: 'bad_intent', verb: 'presence' };
+  const r = await ask(account, 'discord_show', (server) => server.rpc('hr_discord_show_set', { p_slot: cs.slot, p_on: !!on }), 'presence');
+  if (r.ok && typeof cs.load === 'function') await cs.load(obj(r.body.envelope));
+  return r.ok ? { ok: true } : r;
+}
+
+const LINK_CODE = /^[A-HJ-NP-Z2-9]{8}$/;
+/** A one-time code that ties a Discord account to this one; asking again ends the last. */
+export async function newDiscordCode(account, cs) {
+  if (!cs || !Number.isInteger(cs.slot)) return { ok: false, error: 'bad_intent', verb: 'presence' };
+  const r = await ask(account, 'discord_code', (server) => server.rpc('hr_discord_code_new', { p_slot: cs.slot }), 'presence');
+  return r.ok && LINK_CODE.test(String(r.body.code)) ? { ok: true, code: r.body.code } : r.ok ? { ok: false, error: 'refused', verb: 'presence' } : r;
+}
+
+/** Unlink the Discord account; the section says so in the answer's envelope. */
+export async function endDiscordLink(account, cs) {
+  if (!cs || !Number.isInteger(cs.slot)) return { ok: false, error: 'bad_intent', verb: 'presence' };
+  const r = await ask(account, 'discord_unlink', (server) => server.rpc('hr_discord_unlink', { p_slot: cs.slot }), 'presence');
   if (r.ok && typeof cs.load === 'function') await cs.load(obj(r.body.envelope));
   return r.ok ? { ok: true } : r;
 }

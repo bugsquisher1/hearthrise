@@ -312,9 +312,13 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
+  /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
+  'src/session/buyback-intents.js': { rule: 1 },
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
   'src/session/piece-intents.js': { rule: 2 },
   'src/session/storage-chests.js': { rule: 1 },
+  /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
+  'src/session/buyback-intents.js': { rule: 1 },
   /* lane/hunt-equip (1175-hunt-equip.sql): an upgrade put on in a hunt, one askVia on the one rule */
   'src/session/hunt-equip-intents.js': { rule: 1 },
   /* lane/imbue-live (1136-imbue-live.sql lights hr_imbue_apply): an imbuement onto a slot at the shown fee, one askVia on the one rule */
@@ -346,7 +350,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/honor-roll.js': { read: 1 },
   /* 1325-mod-force-rename-heroes.sql: the free name of a hero on a moderator's placeholder, one askVia on the one rule */
   'src/session/name-intents.js': { rule: 1 },
-  'src/session/gm-intents.js': { account: 1 },
+  /* 2070-gm-lock.sql: every Game Master ask goes through the lock, and the lock's own calls: an account's asks, no hero to re-read */
+  'src/session/gm-lock.js': { account: 2 },
   'src/social/blocks.js': { account: 1 },
   'src/social/chat-store.js': { account: 2 },
   'src/social/friends.js': { account: 1 },
@@ -374,9 +379,9 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
   /* each presses only at a held quote, so its own read is answered first */
   ['src/session/trait-reroll.js', 'rerollTrait', 'hr_trait_reroll', async (cs, mod) => {
-    mod.askReroll(quoting({ ok: true, why: null, trait: 'first_rank', rank: 1, fee: 5, shows: 2, offer: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
+    mod.askReroll(quoting({ ok: true, why: null, traits: [{ trait: 'first_rank', rank: 1, fee: 5, shows: 2 }], offer: null, offer_for: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
     await new Promise((r) => setTimeout(r, 0));
-    return ['11111111-1111-4111-8111-111111111111'];
+    return ['11111111-1111-4111-8111-111111111111', 'first_rank'];
   }],
   ['src/session/ground-caches.js', 'openCache', 'hr_cache_open', async (cs, mod) => {
     mod.askCaches(quoting({ ok: true, caches: { cache_mill_cellar: { fee: 5, coin: 1 } }, offer: null, day: { done: 0, max: 3 }, press: 5 }), cs, true, null);
@@ -392,6 +397,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   }],
   ['src/session/carry-on-intents.js', 'setCompanyLine', 'hr_company_line_set', ['wear_upgrades', 'off']],
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
+  ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '41', item: 'rat_tail' }]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
   ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],
@@ -433,6 +439,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/hall-works-intents.js', 'buyHallWork', 'hr_hall_work_buy', [0, 1000]],
   ['src/session/preset-intents.js', 'renameSetup', 'hr_hunt_preset_rename', [0, 'Mill run']],
   ['src/session/title-intents.js', 'buyTitle', 'hr_title_buy', ['ratcatcher', 1500]],
+  ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '12', item: 'bones' }]],
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
   ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
@@ -3738,6 +3745,9 @@ const CURVE_USE = Object.freeze({
      skillXpForLevel (2026-12-22): the hunt bar's time left on a session with a target level, the same forecast to that level's XP; the
      server ends the session (1648-training-limits.sql), and tests/training-forecast.mjs TF-3 holds the two together. */
   'src/session/training-sections.js': ['skillLevelFromXp', 'skillXpForLevel'],
+  /* The Level a Scroll of Wrongful Death brings a hero to (2380-death-scrolls.sql), beside its Use Scroll: the server's own XP count with the scroll's, a
+     forecast that gates nothing and is never sent. The server adds the XP, and the next envelope says the Level. */
+  'src/shell/windows/inventory/scroll.js': ['charLevelFromXp'],
   /* The wiki's public formulas (lane/b-wiki): it prints the curves themselves (XP to reach Level 10, 25, 50...) and works their example
      with the engine's own function, so the page cannot drift from it. It never reads a hero's XP or draws a hero's Level or bar. */
   'src/shell/wiki-model.js': ['MAX_LEVEL', 'charXpForLevel', 'isCapped', 'skillXpForLevel'],

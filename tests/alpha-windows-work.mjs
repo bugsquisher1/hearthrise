@@ -208,6 +208,26 @@ async function jobsRules(base) {
     const long = { ...job, started_at: new Date(eve - H).toISOString(), ends_at: new Date(eve + 5 * H).toISOString() };
     const over = TS.workDayAt(at({ work_day: late, state: { active_kind: 'gather', active_id: 'chop_normal', accrued_to: long.started_at }, trade_jobs: { trades: {}, job: long } }), eve + 2 * H);
     if (JSON.stringify([rest, over]) !== JSON.stringify([{ capMs: 10 * H, leftMs: 10 * H }, { capMs: 10 * H, leftMs: 8 * H }])) fails.push('AW-J1 the work day past midnight reads ' + JSON.stringify([rest, over]));
+    /* THE HERO ON A JOB STANDS `idle` (Tyler 2026-12-24: Work Time stood still for a whole job): its job counts from the job's own start to its end, never
+       from an old watermark, and reads what the settle charges (hr_trade_job_close folds [started, ended] onto the hero's day). Noon, so no case leans on the hour */
+    const day0 = Math.floor(t0 / 86400000) * 86400000, noon = day0 + 12 * H, iso = (x) => new Date(x).toISOString(), M = 60000;
+    const idleAt = (day2, from, to, nowMs) => TS.workDayAt(at({ work_day: { ...wd, ...day2 }, state: { active_kind: 'idle', accrued_to: iso(day0 + H) }, trade_jobs: { trades: {}, job: from === null ? null : { ...job, started_at: iso(from), ends_at: iso(to) } } }), nowMs);
+    const got = {
+      running: idleAt({}, noon, noon + 6 * H, noon + 90 * M),
+      minuteOn: idleAt({}, noon, noon + 6 * H, noon + 91 * M),
+      second: idleAt({ today_ms: 3 * H, used_ms: 3 * H, left_ms: 7 * H }, noon, noon + 6 * H, noon + 2 * H),
+      premium: idleAt({ premium: true, base_ms: 12 * H, cap_ms: 12 * H, left_ms: 12 * H }, noon, noon + 6 * H, noon + H),
+      bought: idleAt({ extra_ms: 2 * H, cap_ms: 12 * H, today_ms: 9 * H, used_ms: 9 * H, left_ms: 3 * H }, noon, noon + 3 * H, noon + 2 * H),
+      ended: idleAt({}, noon, noon + 2 * H, noon + 5 * H),
+      settled: idleAt({ today_ms: 2 * H, used_ms: 2 * H, left_ms: 8 * H }, null, null, noon + 5 * H),
+      overReset: idleAt({ today_ms: 4 * H, used_ms: 4 * H, left_ms: 6 * H }, day0 + 23 * H, day0 + 29 * H, day0 + 26 * H),
+      /* the same job once an answer has come in the new day, the used hours still the old day's */
+      overResetRead: idleAt({ today: iso(day0 + 86400000).slice(0, 10), used_ms: 4 * H }, day0 + 23 * H, day0 + 29 * H, day0 + 26 * H),
+      /* ended before the reset and not settled yet: nothing of the new day is spent */
+      endedBefore: idleAt({ today: iso(day0 + 86400000).slice(0, 10), used_ms: 4 * H }, day0 + 21 * H, day0 + 23 * H, day0 + 24 * H + M),
+    };
+    const want = { running: [10, 8.5], minuteOn: [10, 8.5 - 1 / 60], second: [10, 5], premium: [12, 11], bought: [12, 1], ended: [10, 8], settled: [10, 8], overReset: [10, 8], overResetRead: [10, 8], endedBefore: [10, 10] };
+    for (const [name, [cap, left]] of Object.entries(want)) if (got[name].capMs !== cap * H || got[name].leftMs !== Math.round(left * H)) fails.push('AW-J1 an idle hero with a job, ' + name + ', reads ' + JSON.stringify(got[name]));
   }
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);
@@ -1055,7 +1075,7 @@ async function checks(overrides, shots, opts) {
         for (const x of s.env.trade_jobs.recipes) if (x.quote.work) x.quote.work = { tools: 0, made: 0, tool_gold: 0, gold: 0 };
         s.env.trade_jobs.work.tool.wears_from = 15;
         await pushEnvelope(page, s);
-        const fresh = await wait(page, (w) => { const e = document.querySelector(w + ' .hw-job-tool'); return !!e && e.textContent === 'Kitchen Knife, no wear until hero Level 15'; }, W, 8000);
+        const fresh = await wait(page, (w) => { const e = document.querySelector(w + ' .hw-job-tool'); return !!e && e.textContent === 'Kitchen Knife, unbreakable until hero Level 15'; }, W, 8000);
         if (!fresh) say('a new company\'s tool reads ' + JSON.stringify((await card()).tool));
         s.env.trade_jobs.work.tool.wears_from = null;
         /* dark, the server sends no `work`: the fee as before, and neither line */
@@ -1419,6 +1439,9 @@ const MUTANTS = [
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
   ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],
+  ['jobs: an idle hero on a job is not counted', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', "const from = job && isWorkKind(st.active_kind) ? job.startedAt :"],
+  ['jobs: a job counts from the old watermark', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', 'const from = job ? ms(st.accrued_to) :'],
+  ['jobs: a job ended before the reset spends the new day', 'src/session/trade-sections.js', 'spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : null', 'spent ? spent.leftMs : null'],
   ['jobs: the work day says what is used as left', 'src/session/trade-sections.js', 'leftMs: n(s.left_ms)', 'leftMs: n(s.today_ms)'],
   ['jobs: the unlock names the job the Level already opened', 'src/shell/windows/skills.js', '  const next = jobsOf(trade).filter((j) => j.R > level);', '  const next = jobsOf(trade).filter((j) => j.R >= level - 10);'],
   ['jobs: the trade bar is drawn outside the server\'s Level', 'src/shell/windows/skills.js', '  if (!Number.isSafeInteger(lo) || r.xp < lo || (hi !== null && r.xp >= hi)) return null;', '  if (!Number.isSafeInteger(lo)) return null;'],

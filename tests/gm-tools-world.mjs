@@ -16,6 +16,7 @@
 //   GW-9  The same window at 922x423 opens as a sheet and every part of it can be reached
 //   GW-10 no console errors beyond the refusals this walk asks for; nothing left the machine
 // ════════════════════════════════════════════════════════════════════════
+import { newCode, throughLock } from './_gm-window.mjs';
 import { join, resolve as resolvePath } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { openWorld } from '../tools/qa/local-world.mjs';
@@ -70,7 +71,7 @@ async function main() {
     await gm.page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('game-master') + '"]', { timeout: 30000 });
     for (let i = 0; i < 30 && !(await menuLines(gm.page, groupOf('game-master'))).includes('game-master'); i++) await gm.page.waitForTimeout(1000);
     await pressBar(gm.page, 'game-master');
-    await gm.page.waitForSelector(WIN + ' .gm-part');
+    await throughLock(world, { page: gm.page, id: gmId });
     await shot(gm.page, 'gm-window');
     const noIcon = !(await menuLines(p.page, groupOf('game-master'))).includes('game-master') && !(await p.page.$('[data-hs-open="game-master"]'));
     const preloaded = WINDOW_CODE.test(await p.page.evaluate(() => [...document.querySelectorAll('link[rel=modulepreload]')].map((l) => l.href).join(' ')));
@@ -90,28 +91,28 @@ async function main() {
     const listed = await gm.page.evaluate((w) => [...document.querySelectorAll(w + ' .gm-pick')].map((b) => b.textContent), WIN);
     await gm.page.fill(WIN + ' .gm-find', 'Marlow');
     await gm.page.click(WIN + ' [data-hs-act="gm-look"]');
-    await gm.page.waitForFunction((w) => /Marlow/.test((document.querySelector(w + ' .gm-facts') || {}).textContent || ''), WIN);
+    await gm.page.waitForFunction((w) => /Marlow/.test((document.querySelector(w + ' .gp-one') || {}).textContent || ''), WIN);
     await shot(gm.page, 'gm-hero');
-    const facts = await gm.page.evaluate((w) => document.querySelector(w + ' .gm-facts').textContent, WIN);
+    const facts = await gm.page.evaluate((w) => document.querySelector(w + ' .gp-one').textContent, WIN);
     step('GW-2 Who\'s playing names the player on its job; Look reads the hero', listed.some((t) => /Marlow/.test(t) && /Gathering|Crafting/.test(t)) && /Level 1/.test(facts) && /Gathering|Crafting/.test(facts), JSON.stringify({ listed, facts }));
 
     /* GW-3: time passes on the job, then the stop. */
     await world.wait(20);
-    const bagBefore = (await sql(`select coalesce(sum(qty), 0)::bigint q from public.player_inventory where user_id = $1 and slot = 0`, [pId])).q;
+    const bagBefore = (await sql(`select (select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0) + (select coalesce(sum(qty), 0) from public.account_bank where user_id = $1) as q`, [pId])).q;
     await gm.page.fill(WIN + ' .gm-why', 'a QA check is blocked');
     await gm.page.click(WIN + ' [data-hs-act="gm-stop"]');
     await gm.page.waitForSelector(WIN + ' .gm-confirm:not([hidden])');
-    const asks = await gm.page.evaluate((w) => document.querySelector(w + ' [data-hs-act="gm-yes"]').textContent, WIN);
+    const asks = await gm.page.evaluate((w) => document.querySelector(w + ' [data-hs-act="gm-yes"]').textContent, WIN), named = await gm.page.textContent(WIN + ' .gm-ask');
     await shot(gm.page, 'gm-confirm-stop');
     await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
     /* the answer, whatever it is: a refusal is this rule's red, not a wait that runs out */
-    const said = await saidIs(gm.page, /stopped/).then(() => 'stopped', () => gm.page.$eval(WIN + ' .gm-said', (e) => e.textContent));
-    const bagAfter = (await sql(`select coalesce(sum(qty), 0)::bigint q from public.player_inventory where user_id = $1 and slot = 0`, [pId])).q;
+    const said = await saidIs(gm.page, /job was ended/).then(() => 'stopped', () => gm.page.$eval(WIN + ' .gm-said', (e) => e.textContent));
+    const bagAfter = (await sql(`select (select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0) + (select coalesce(sum(qty), 0) from public.account_bank where user_id = $1) as q`, [pId])).q;
     const open = (await sql(`select count(*)::int n from public.trade_jobs where user_id = $1 and settled_at is null`, [pId])).n;
     const playerIdle = await p.page.waitForFunction((w) => document.querySelector(w) && !document.querySelector(w + ' .hw-jobs-now.is-on'), JOBS, { timeout: 30000 }).then(() => true, () => false);
     const logged = await sql(`select count(*)::int n from public.hr_gm_log where actor = $1 and verb = 'stop' and target_user = $2 and reason = 'a QA check is blocked' and outcome = 'ok'`, [gmId, pId]);
-    step('GW-3 Stop names the hero before it runs; the job stops, what it earned is in the bag, the player\'s page agrees, the log has it',
-      asks === 'Stop Marlow' && said === 'stopped' && open === 0 && Number(bagAfter) > Number(bagBefore) && playerIdle && logged.n === 1, JSON.stringify({ asks, said, open, bagBefore, bagAfter, playerIdle, logged }));
+    step('GW-3 Send to Town names the hero before it runs; the job stops, what it earned is the player\'s, the player\'s page agrees, the log has it',
+      asks === 'Send to Town' && /Marlow/.test(named) && said === 'stopped' && open === 0 && Number(bagAfter) > Number(bagBefore) && playerIdle && logged.n === 1, JSON.stringify({ asks, named, said, open, bagBefore, bagAfter, playerIdle, logged }));
 
     /* a job the stop left running keeps the player out of a hunt: the player ends it, so the rules below still read */
     if (!playerIdle) {
@@ -125,7 +126,7 @@ async function main() {
     const stopByWindow = async (name) => {
       await gm.page.fill(WIN + ' .gm-find', name);
       await gm.page.click(WIN + ' [data-hs-act="gm-look"]');
-      await gm.page.waitForFunction(([w, nm]) => new RegExp(nm + ', .*(Cellar|Sewer|Thicket)').test((document.querySelector(w + ' .gm-facts') || {}).textContent || ''), [WIN, name]);
+      await gm.page.waitForFunction(([w, nm]) => new RegExp('^' + nm + '[^]*Hunting Ground[^]*(Cellar|Sewer|Thicket)').test((document.querySelector(w + ' .gp-one') || {}).textContent || ''), [WIN, name]);
       await gm.page.fill(WIN + ' .gm-why', 'a hunt to stop');
       await gm.page.click(WIN + ' [data-hs-act="gm-stop"]');
       await gm.page.waitForSelector(WIN + ' .gm-confirm:not([hidden])');
@@ -154,9 +155,13 @@ async function main() {
     /* GW-4 */
     await pressBar(p.page, 'chat');
     await p.page.waitForSelector('[data-hs-win="chat"]');
-    await gm.page.fill(WIN + ' .gm-say', 'The world restarts in ten minutes.');
-    await gm.page.click(WIN + ' [data-hs-act="gm-say"]');
-    await saidIs(gm.page, /Said/);
+    const tab = (id) => gm.page.click(WIN + ' [data-hs-act="tab"][data-tab="' + id + '"]');
+    await tab('announce');
+    await gm.page.fill(WIN + ' .gn-line', 'The world restarts in ten minutes.');
+    await gm.page.click(WIN + ' [data-hs-act="gn-say"]');
+    await newCode(world, { page: gm.page, id: gmId });
+    await gm.page.waitForFunction((w) => /Sent to chat/.test(document.querySelector(w).textContent), WIN, { timeout: 30000 });
+    await tab('players');
     await p.page.click('[data-hs-win="chat"] [data-tab="system"]').catch(() => {});
     const heard = await p.page.waitForFunction(() => /Game Master: The world restarts in ten minutes\./.test(document.querySelector('[data-hs-win="chat"]').innerText), null, { timeout: 45000 }).then(() => true, () => false);
     await shot(p.page, 'player-hears-gm');
@@ -165,7 +170,7 @@ async function main() {
     /* GW-5 */
     await gm.page.fill(WIN + ' .gm-find', 'Marlow');
     await gm.page.click(WIN + ' [data-hs-act="gm-look"]');
-    await gm.page.waitForFunction((w) => /^Marlow/.test((document.querySelector(w + ' .gm-facts') || {}).textContent || ''), WIN);
+    await gm.page.waitForFunction((w) => /^Marlow/.test((document.querySelector(w + ' .gp-one') || {}).textContent || ''), WIN);
     await gm.page.fill(WIN + ' .gm-why', 'spam in global');
     await gm.page.click(WIN + ' [data-hs-act="gm-mute"]');
     await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
@@ -183,7 +188,11 @@ async function main() {
     await saidIs(gm.page, /can chat again/);
     step('GW-5 a muted player\'s chat says why, in words; Unmute lifts it', mutedWords.includes(MUTED) && !(await sql(`select public.hr_chat_muted_until($1) u`, [pId])).u, mutedWords.slice(0, 200));
 
-    /* GW-6 */
+    /* GW-6: the tools for a test hero stand on the Game Master's own account alone */
+    const ownOnly = !(await gm.page.isVisible(WIN + ' .gp-own'));
+    await gm.page.fill(WIN + ' .gm-find', 'Warden');
+    await gm.page.click(WIN + ' [data-hs-act="gm-look"]');
+    await gm.page.waitForSelector(WIN + ' .gp-own', { state: 'visible' });
     await gm.page.fill(WIN + ' .gm-grant-why', 'testing a price');
     await gm.page.fill(WIN + ' .gm-gold', '75000');
     await gm.page.click(WIN + ' [data-hs-act="gm-give-gold"]');
@@ -195,7 +204,7 @@ async function main() {
     const mine = await sql(`select public.hr_level_of($1, 0) lv, (select gold::bigint from public.account_wallet where user_id = $1) g`, [gmId]);
     const shows = await gm.page.waitForFunction(() => /Lv\s+30/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
     const realGold = await sql(`select gold::bigint g from public.account_wallet where user_id = $1`, [pId]);
-    step('GW-6 gold and a Level land on the GM\'s own hero and show on its page; the player\'s purse is untouched', mine.lv === 30 && Number(mine.g) >= 75000 && shows && Number(realGold.g) < 75000, JSON.stringify({ mine, shows, realGold }));
+    step('GW-6 gold and a Level land on the GM\'s own hero and show on its page; the player\'s purse is untouched', ownOnly && mine.lv === 30 && Number(mine.g) >= 75000 && shows && Number(realGold.g) < 75000, JSON.stringify({ ownOnly, mine, shows, realGold }));
 
     /* GW-7: both in town. The plate is a canvas mark, read from the cast the world draws. */
     await gm.page.click(WIN + ' [data-hs-close]').catch(() => {});
@@ -204,13 +213,17 @@ async function main() {
 
     /* GW-8 */
     await pressBar(gm.page, 'game-master').catch(() => {});
-    await gm.page.waitForSelector(WIN + ' .gm-part');
+    await gm.page.waitForSelector(WIN + ' .gp-home', { state: 'visible' });
+    await gm.page.fill(WIN + ' .gm-find', 'Marlow');
+    await gm.page.click(WIN + ' [data-hs-act="gm-look"]');
+    await gm.page.waitForFunction((w) => /^Marlow/.test((document.querySelector(w + ' .gp-one') || {}).textContent || ''), WIN);
     await gm.page.fill(WIN + ' .gm-why', 'rmt spam');
     await gm.page.waitForFunction((w) => !document.querySelector(w + ' [data-hs-act="gm-ban"]').disabled, WIN);
     await gm.page.click(WIN + ' [data-hs-act="gm-ban"]');
     await gm.page.waitForSelector(WIN + ' .gm-confirm:not([hidden])');
     await shot(gm.page, 'gm-confirm-ban');
     await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
+    await newCode(world, { page: gm.page, id: gmId });
     await saidIs(gm.page, /banned/);
     await p.reload().catch(() => {});
     const noticed = await p.page.waitForSelector('[data-banned-notice]', { timeout: 30000 }).then(() => true, () => false);
@@ -219,6 +232,7 @@ async function main() {
     await gm.page.fill(WIN + ' .gm-why', 'appeal heard');
     await gm.page.waitForFunction((w) => !document.querySelector(w + ' [data-hs-act="gm-unban"]').disabled, WIN);
     await gm.page.click(WIN + ' [data-hs-act="gm-unban"]');
+    await newCode(world, { page: gm.page, id: gmId });
     await saidIs(gm.page, /can play again/);
     await p.page.reload({ waitUntil: 'load' });
     const again = await p.page.waitForSelector('.char-row, .hs-launchers', { timeout: 30000 }).then(() => true, () => false);
@@ -232,13 +246,11 @@ async function main() {
     let opened = false;
     for (let i = 0; i < 15 && !opened; i++) opened = (await menuLines(ph.page, groupOf('game-master'), { tap: true }).catch(() => [])).includes('game-master') || (await ph.page.waitForTimeout(1000), false);
     if (opened) opened = await pressBar(ph.page, 'game-master', { tap: true }).then(() => true, () => false);
-    await ph.page.waitForSelector(WIN + ' .gm-part', { timeout: 15000 }).catch(() => { opened = false; });
+    await throughLock(world, { page: ph.page, id: gmId }).catch(() => { opened = false; });
     await ph.page.waitForTimeout(600);   // the sheet's slide
     await shot(ph.page, 'gm-sheet-922x423');
-    const reach = await ph.page.evaluate((w) => { const s = document.querySelector(w); if (!s) return null; const parts = [...s.querySelectorAll('.gm-part')]; return { parts: parts.length, wide: s.getBoundingClientRect().width <= innerWidth, heads: parts.map((x) => x.querySelector('.hs-sub').textContent) }; }, WIN);
-    await ph.page.evaluate((w) => { const l = document.querySelector(w + ' .gm-part:last-of-type'); if (l) l.scrollIntoView(); }, WIN);
-    await shot(ph.page, 'gm-sheet-922x423-foot');
-    step('GW-9 at 922x423 the window opens as a sheet and every part is there', opened && reach && reach.parts === 5 && reach.wide, JSON.stringify(reach));
+    const reach = await ph.page.evaluate((w) => { const s = document.querySelector(w); return s && { tabs: s.querySelectorAll('[data-hs-act="tab"]').length, wide: s.getBoundingClientRect().width <= innerWidth }; }, WIN);
+    step('GW-9 at 922x423 the window opens as a sheet and every tab is there', opened && reach && reach.tabs === 8 && reach.wide, JSON.stringify(reach));
 
     /* GW-10 */
     const benign = (e) => /401|403|400|409|429|Failed to load resource/.test(e);

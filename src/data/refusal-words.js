@@ -65,7 +65,8 @@ const REROLL_WORDS = Object.freeze({
   not_open: 'Trait rerolls aren\'t open yet.',
   hunt_open: 'Traits can\'t be rerolled during a hunt.',
   signature: 'Signature pieces keep their own Trait.',
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  no_trait: 'There\'s no Trait to reroll.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   piece_worn: 'Another hero is wearing this. Take it off first.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
@@ -305,7 +306,6 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* Bought back from the Shop at the price it paid (1992-store-buyback.sql). */
   store_buyback: Object.freeze({
     hunt_open: 'Items can\'t be bought back during a hunt.',
-    buyback_gone: 'This sale can no longer be bought back.',
     bag_full: 'Inventory Full',
   }),
   /* The First target on one ground (2027-04-22-target-kind.sql hr_hunt_target_kind_set). */
@@ -465,6 +465,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),
+  /* A Scroll of Wrongful Death (2380-death-scrolls.sql). */
+  scroll_use: Object.freeze({ hunt_open: 'Available in Town', hero_busy: 'Available in Town', no_scroll: 'That scroll is no longer in your bag' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
   friend_link: Object.freeze({
     bad_code: 'Friend link not found',
@@ -477,6 +479,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
 });
 
 export const REFUSAL_WORDS = Object.freeze({
+  buyback_gone: 'This sale can no longer be bought back.',
   /* The factions (2027-04-22-faction-standing.sql, 2027-04-23-faction-section.sql). The ones with the server's numbers are
      src/shell/faction-words.js's. feature_off is every switched-off feature's line (the training items' too), written once. */
   feature_off: 'Not open yet',
@@ -487,6 +490,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_worn: 'A hero is wearing it. Take it off first.',
   piece_escrowed: 'Listed for sale',
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
+  piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
   sell_day_cap: 'Daily Shop sales limit reached',
   store_budget: 'Daily limit on town goods reached',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
@@ -509,7 +513,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_parts: 'Not enough parts',
   carry_day_cap: 'Daily carry-over limit reached',
   /* The Trait reroll and the party guide (1368, 1369), for a reader with no verb to go by */
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
   reroll_day_cap: 'Daily reroll limit reached',
@@ -555,6 +559,24 @@ export const REFUSAL_WORDS = Object.freeze({
   not_member: 'No side yet',
   /* The Game Master's wall and his tools (2027-03-13-gm-tools.sql). */
   gm_walled: 'Not with a Game Master\'s account',
+  gm_locked: 'Game Master tools are locked',
+  gm_off: 'Game Master tools are off',
+  gm_code: 'Needs a new two-step code',
+  gm_device: 'This authenticator is not approved in the Supabase dashboard',
+  gm_code_wrong: 'Wrong code',
+  /* the Events page (2060-gm-events.sql) and Bug Reports (2181-bug-digest.sql); each page adds its own numbers */
+  event_off: 'This bonus is turned off for players',
+  event_start_past: 'Start time has passed',
+  event_start_far: 'Start date too far ahead',
+  event_too_short: 'Event too short',
+  event_too_long: 'Event too long',
+  event_clash: 'Overlaps another event',
+  words_short: 'Text too short',
+  words_long: 'Text too long',
+  blocked_words: 'Contains a blocked word',
+  off: 'Feature currently disabled',
+  digest_running: 'Summary in progress',
+  digest_nothing_new: 'No new reports',
   muted: 'Muted by the Game Master',
   needs_reason: 'Write a reason first',
   nothing_to_stop: 'Nothing to stop',

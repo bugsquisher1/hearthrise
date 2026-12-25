@@ -28,6 +28,9 @@
 //   IC-11 the connection's line stands under the hunt's bar and the creature's or the boss's frame, never on Report and Leave Hunt (connection sweep 2026-12-23)
 //   IC-12 in a hunt a window dragged to the top stands under Tasks, Heroes and the gold where it crosses them, which are drawn over it: its X is free (H155)
 //   IC-13 at 1440 x 900 beside the Hunt Analyzer the hunting ground's name stands clear of Tasks, Heroes and the gold (playtest 2026-12-24)
+//   IC-14 a popup longer than its room stands still while the widgets round it change size, at every length (owner 2026-12-24: Welcome Back "bounces up and
+//         down like crazy" on the way back into the browser): its box is read on every drawn frame
+//   IC-15 no half of a creature's frame stands out over a popup lying on it, and it is back once the popup closes (same report)
 //   IC-7  the Inventory let go low on the right stays there against the edge (H52); let go near the dock's top, or above it, it docks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
@@ -42,12 +45,14 @@ import { centreDocked } from '../src/shell/iron-sizes.js';
 import { dropTo, floatCap, liftOf } from '../src/shell/window-fit.js';
 import { createWindowManager } from '../src/shell/window-manager.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
-import { offDock, barSlide } from '../src/shell/iron-place.js';
+import { offDock } from '../src/shell/iron-place.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const VIEWS = [{ width: 1911, height: 936 }, { width: 1366, height: 768 }];   // the owner's screen, and the smallest drawn for
 /* key, window: a board, the approved sheets, and small lists */
 const WINDOWS = [['h', 'hunts'], ['g', 'skills-trade'], ['m', 'market'], ['c', 'character'], ['v', 'shop'], ['x', 'havora'], ['/', 'wiki'], ['o', 'characters'], ['n', 'friends'], ['z', 'honor']];
+/* the one docked window that needs more than the room over the bar and never rises over it: dragged, it could grow (IC-4). It opens beside the Inventory, so IC-1 does not hold it */
+const HELD = ['t', 'storage'];
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const town = (e) => { for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
@@ -95,6 +100,13 @@ async function turnRules(base = ROOT) {
   return bad;
 }
 
+/* IC-6, over the src at `base`: how far the hunt's bar slides, and that it keeps its own row where the party's cards leave it no room */
+async function slideRules(base = ROOT) {
+  const { barSlide } = await import(pathToFileURL(join(base, 'src/shell/iron-place.js')).href);
+  const bar = (left, width) => barSlide({ left, width }, { left: 880 }, { left: 14, width: 260 }, 8), slid = [bar(300, 500), bar(428, 510), bar(428, 582), bar(420, 640), barSlide({ left: 428, width: 510 }, null, null, 8)];
+  return slid.join() === '0,-66,-138,,0' ? [] : ['IC-6 how far the hunt\'s bar slides: ' + slid.join()];
+}
+
 async function pure() {
   const bad = [], W = 1900, d = (id, right, width, o) => Object.assign({ id, docked: true, right, width }, o);
   const run = (list, keeps = [], was = new Map()) => centreDocked(list, W, (id) => keeps.includes(id), was);
@@ -122,9 +134,7 @@ async function pure() {
   wm.open('inventory'); wm.close('inventory'); wm.close('character'); wm.open('character');
   if (wm.layout().find((x) => x.id === 'character').y < 12) bad.push('IC-0 a window left out of reach reopens there');
   if (!offDock(300, 100) || offDock(130, 100) || offDock(14, 100)) bad.push('IC-7 where a window let go on the right docks: ' + [offDock(300, 100), offDock(130, 100), offDock(14, 100)]);
-  const bar = (left, width) => barSlide({ left, width }, { left: 880 }, { left: 14, width: 260 }, 8), slid = [bar(300, 500), bar(428, 510), bar(428, 582), bar(420, 640), barSlide({ left: 428, width: 510 }, null, null, 8)];
-  if (slid.join() !== '0,-66,-138,,0') bad.push('IC-6 how far the hunt\'s bar slides: ' + slid.join());
-  return bad.concat(await turnRules(), await asideRules());
+  return bad.concat(await turnRules(), await asideRules(), await slideRules());
 }
 
 const LOOK = (id) => {
@@ -158,11 +168,13 @@ const LAID = (id) => {
     for (const f of [.1, .5, .9]) { const x = s.left + s.width * f, y = s.top + s.height / 2, at = x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : null; if (at && !w.contains(at)) { over.push((b.textContent || '').trim() || b.className); break; } } }
   return { across: r.right > q.left && r.bottom > q.top, at: [r.right, q.left, r.bottom, q.top].map(Math.round).join(), over };
 };
-async function popups({ fails, page, shot, shots, size, viewport, still }) {
-  for (const id of ['hunt-summary', 'configure-action', 'settings']) {
+/* the report's own sheet comes with its first opening */
+const reportDrawn = (page) => page.waitForFunction(() => [...document.styleSheets].some((x) => /report\.css/.test(x.href || '')), null, { timeout: 8000 }).catch(() => {});
+async function popups({ fails, page, shot, shots, size, viewport, still, runs }) {
+  for (const id of runs('IC-10') ? ['hunt-summary', 'configure-action', 'settings'] : ['hunt-summary']) {
     await shut(page);
     await goto(page, id);
-    if (id === 'hunt-summary') await page.waitForFunction(() => [...document.styleSheets].some((x) => /report\.css/.test(x.href || '')), null, { timeout: 8000 }).catch(() => {});   // its own sheet comes with the first opening
+    if (id === 'hunt-summary') await reportDrawn(page);
     if (id === 'configure-action') await page.waitForSelector('.hs-win[data-hs-win="configure-action"] .cfa-foot', { timeout: 8000 }).catch(() => {});   // so does its body
     const a = await still(id), b = await page.evaluate(POP, id);
     if (shots) await shot(page, 'popup-' + id + '-' + viewport.width);
@@ -175,9 +187,15 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
       await page.waitForFunction(() => document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving) [data-x="pick"]'), null, { timeout: 8000 }).catch(() => {});   // its list waits for the hero's bar
       const ca = await page.evaluate(() => { const w = document.querySelector('.hs-win[data-hs-win="configure-action"]:not(.is-leaving)'); return [w.querySelector('.hs-win-title').textContent, [...w.querySelectorAll('[data-x="pick"]')].filter((e) => e.getClientRects().length).length > 0, /choose what/i.test(w.innerText)]; });
       if (ca[0] !== 'Configure Action' || !ca[1] || ca[2]) fails.push('IC-10 an empty slot is not its list under the window\'s name' + size + ': ' + JSON.stringify(ca));
+      /* 552 px tall since v0.3.44, it all but fits the smallest screen; one 100 px taller than the room still ends above the bar */
+      const long = await page.addStyleTag({ content: '.hs-win[data-hs-win="configure-action"] { height: ' + Math.round(a.action.t - a.bar.b + 100) + 'px !important; }' }), c = await still(id);
+      if (c.w.b - c.w.t < a.action.t - a.bar.b - 40) fails.push('IC-10 CONTROL: Configure Action got no taller' + size + ': ' + JSON.stringify(c.w));
+      if (c.w.t < c.bar.b || c.w.b > c.action.t || !c.leave) fails.push('IC-10 a tall Configure Action passes the hunt\'s bar or the action bar' + size + ': ' + JSON.stringify(c));
+      await long.evaluate((e) => e.remove());
     }
     if (id === 'hunt-summary') {   // longer than the screen (its details open): it scrolls inside, from the hunt's bar to the World's foot
-      const long = await page.addStyleTag({ content: '[data-hs-win="hunt-summary"] .hsum { min-height: 1400px; }' }), c = await still(id);
+      const long = await page.addStyleTag({ content: '[data-hs-win="hunt-summary"] .hs-win-body::after { content: ""; display: block; height: 1400px; }' }), c = await still(id);
+      if (c.w.b - c.w.t < 300) fails.push('IC-10 CONTROL: the Hunt Report got no longer' + size + ': ' + JSON.stringify(c.w));
       if (c.w.t < c.bar.b || c.w.b > viewport.height - 8 || !c.leave) fails.push('IC-10 a long Hunt Report passes the hunt\'s bar or the screen\'s foot' + size + ': ' + JSON.stringify(c));
       await long.evaluate((e) => e.remove());
     }
@@ -217,6 +235,20 @@ const cornerRule = async (page, id, size, fails) => {
   if (!c.crosses) fails.push('IC-12 CONTROL: ' + id + ' does not stand across the gold' + size + ': ' + JSON.stringify(c));
   else if (!c.free || c.top < c.foot || c.top > c.foot + 30) fails.push('IC-12 ' + id + ' let go at the top lies under Tasks, Heroes and the gold' + size + ': ' + JSON.stringify(c));
 };
+/* IC-6 with the food's own window open the Analyzer stays, and the gold beside it: a bar as wide as a party's (Depth, Risk, the time, "Leave Hunt (All 4)": 504 px,
+   tests/iron-top.mjs IT-29; this page plays one hero, so it is made that wide) slides clear of them */
+async function slidRule({ fails, page, shot, shots, size, still }) {
+  await shut(page);
+  const wide = await page.addStyleTag({ content: '.ht-bar .hi-slat { box-sizing: border-box; min-width: 504px; justify-content: flex-end; }' });
+  await page.evaluate(() => document.querySelector('.hi-sup').click());
+  await page.waitForSelector('.hi-supwin.is-open', { timeout: 4000 }).catch(() => {});
+  const a = await still('hunts'), dx = await page.evaluate(() => (document.querySelector('.hi-supwin.is-open') ? parseFloat(document.querySelector('.ht-bar').style.getPropertyValue('--ht-dx')) : NaN));
+  if (shots) await shot(page, 'slid');
+  if (!(dx < 0)) fails.push('IC-6 CONTROL: with the food\'s window open the hunt\'s bar has nothing to slide clear of' + size + ': ' + dx);
+  if (a.under || !a.leave) fails.push('IC-6 with the food\'s window open the hunt\'s bar lies under Tasks, Heroes and the gold' + size + ': ' + JSON.stringify(a));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(250); await wide.evaluate((e) => e.remove());
+  await page.evaluate(() => dispatchEvent(new Event('resize'))); await page.waitForTimeout(300);
+}
 /* IC-11: the line's box against the bar's slat and the frame under it, the creature's and then a boss's with all three of its lines, shown for the measuring */
 const LINE = () => {
   const $ = (q) => document.querySelector(q), top = () => Math.round($('body > .conn-line').getBoundingClientRect().top), said = $('body > .conn-line'), bar = Math.round($('.ht-bar .hi-slat').getBoundingClientRect().bottom);
@@ -245,6 +277,52 @@ async function nameClear({ fails, open, shot }) {
   await ctx.close();
 }
 
+/* IC-14 A POPUP STANDS STILL. Rows are added to its page, then the alerts' widget changes size as it does when one comes and goes. */
+const STILL = async (id) => {
+  const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), list = document.createElement('ul'), by = document.querySelector('[data-hs-widget="alerts"]');
+  const frame = () => new Promise((ok) => requestAnimationFrame(ok)), at = () => { const r = w.getBoundingClientRect(); return Math.round(r.top) + ' to ' + Math.round(r.bottom); };
+  const moved = []; let cut = 0;
+  list.style.cssText = 'margin:0;padding:0;list-style:none'; w.querySelector('.hs-win-body').append(list);
+  for (let n = 1; n <= 8; n++) {
+    const row = document.createElement('li'), places = []; row.textContent = 'Row ' + n; row.style.height = '90px'; list.append(row);
+    for (let k = 0; k < 6; k++) await frame();   // the longer page is measured in the frame after it is drawn
+    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0; k < 4; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
+    if (w.querySelector('.hs-win-body').matches('[data-hs-trim]')) cut++;
+    if (new Set(places).size < places.length) moved.push(n + ' rows: ' + places.join(' / '));   // a longer page may take a new place; back where it was is a bounce
+  }
+  list.remove(); by.style.minHeight = '';
+  return { moved, cut };
+};
+/* IC-15: the creature's frame, shown for the measuring, with the popup `id` open and closed */
+const FRAME = (id) => {
+  const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), f = document.querySelector('.hi-target:not(.is-boss)'), hid = f.hidden; f.hidden = false;
+  const q = f.getBoundingClientRect(), r = w && w.getBoundingClientRect(), seen = getComputedStyle(f).visibility; f.hidden = hid;
+  return { seen, laps: !!r && r.top - 12 < q.bottom && q.top < r.bottom, at: [q.top, q.bottom, r && r.top].map(Math.round).join() };
+};
+async function frameWaits({ fails, page, size, still }) {
+  const id = 'hunt-summary'; await shut(page);
+  const show = (on) => page.evaluate((v) => { let s = document.getElementById('ic15'); if (!v) { s.remove(); return; } s = document.createElement('style'); s.id = 'ic15'; s.textContent = '.hi-target[hidden]:not(.is-boss) { display: grid !important; }'; document.head.append(s); }, on);
+  await show(true); await goto(page, id); await reportDrawn(page); await still(id); await page.waitForTimeout(300);
+  const a = await page.evaluate(FRAME, id); await shut(page); await page.waitForTimeout(300);
+  const b = await page.evaluate(FRAME, id); await show(false);
+  if (!a.laps) fails.push('IC-15 CONTROL: the report does not lie on the creature\'s frame' + size + ': ' + a.at);
+  if (a.laps && a.seen !== 'hidden') fails.push('IC-15 half of the creature\'s frame stands out over the report' + size + ': ' + a.at);
+  if (b.seen !== 'visible') fails.push('IC-15 the creature\'s frame does not come back as the report closes' + size);
+}
+async function standsStill({ fails, page, size, still }) {
+  let cut = 0;
+  for (const id of ['hunt-summary', 'settings']) {
+    await shut(page); await goto(page, id);
+    if (id === 'hunt-summary') await reportDrawn(page);
+    await page.waitForSelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving) .hs-win-body > *', { timeout: 8000 }).catch(() => {});
+    if (!(await still(id)).w) { fails.push('IC-14 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
+    const r = await page.evaluate(STILL, id); cut += r.cut;
+    if (r.moved.length) fails.push('IC-14 ' + id + ' jumps up and down' + size + ', from its top to its foot: ' + r.moved.join(' · '));
+  }
+  if (!cut) fails.push('IC-14 CONTROL: no popup was long enough to end on a whole row' + size);
+  await shut(page);
+}
+
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
   const still = async (id) => { let a = null, was = ''; for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); a = await look(id); const now = JSON.stringify(a); if (i && now === was) break; was = now; } return a; };
@@ -263,7 +341,10 @@ async function inHunt({ fails, open, shot, shots, runs, viewport }) {
     if (w[0] < w[1]) fails.push('IC-11 with a window open the line lies on the hunt\'s bar' + size + ': ' + w);
     await net(true); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   }
-  if (runs('IC-10')) await popups({ fails, page, shot, shots, size, viewport, still });
+  if (runs('IC-10', 'IC-12')) await popups({ fails, page, shot, shots, size, viewport, still, runs });
+  if (runs('IC-15')) await frameWaits({ fails, page, size, still });
+  if (runs('IC-14')) await standsStill({ fails, page, size, still });
+  if (low && runs('IC-6')) await slidRule({ fails, page, shot, shots, size, still });
   if (runs('IC-6', 'IC-7', 'IC-12')) for (const [key, id] of [['h', 'hunts'], ['v', 'shop'], ['b', 'inventory']]) {
     if (!(await openWin(page, key, id))) { fails.push('IC-6 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
     const a = await still(id);
@@ -300,14 +381,14 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: town }), size = ' at ' + viewport.width;
       const look = (id) => page.evaluate(LOOK, id);
       if (!up) { fails.push('IC-1 CONTROL: the game did not come up' + size); await ctx.close(); continue; }
-      for (const [key, id] of WINDOWS) {
+      for (const [key, id] of runs('IC-2', 'IC-4') ? WINDOWS.concat([HELD]) : WINDOWS) {
         if (!(await openWin(page, key, id))) { fails.push('IC-1 CONTROL: ' + id + ' did not open' + size); continue; }
         if (id === 'character') await page.waitForSelector('[data-hs-win="character"] [role="tab"]', { timeout: 8000 }).catch(() => {});
         /* measured once it stands still: a page still reading its data grows, and is placed again */
         let a = null, was = '';
         for (let i = 0; i < 20; i++) { await page.waitForTimeout(250); a = await look(id); const now = JSON.stringify(a.w); if (i && now === was) break; was = now; }
         if (shots) await shot(page, 'centre-' + id + '-' + viewport.width);
-        if (runs('IC-1')) {
+        if (id !== 'storage' && runs('IC-1')) {
           const off = Math.round((a.w.l + a.w.r - a.s.l - a.s.r) / 2);
           if (Math.abs(off) > 1) fails.push('IC-1 ' + id + ' opens ' + off + ' px off the middle' + size);
           if (a.w.l < a.s.l || a.w.r > a.s.r || a.w.t < a.s.t || a.w.b > a.s.b) fails.push('IC-1 ' + id + ' opens outside the World' + size + ': ' + JSON.stringify(a.w));
@@ -318,8 +399,15 @@ async function checks(overrides, shots, opts) {
           const tabs = await page.$$('[data-hs-win="character"] [role="tab"]');
           if (tabs.length < 2) fails.push('IC-3 CONTROL: Character has no tabs');
           for (const t of tabs) { if (!(await t.isVisible())) continue; await t.click(); await page.waitForTimeout(250); const b = await look(id); if (b.w.t > a.w.t || Math.abs(b.w.l - a.w.l) > 1) { fails.push('IC-3 a tab moved Character from ' + [a.w.l, a.w.t] + ' to ' + [b.w.l, b.w.t] + size); break; } }
+          /* every tab of it is as tall as the last since v0.3.44, so a page that gets shorter under the hand is made here */
+          const was = await look(id), less = await page.addStyleTag({ content: '[data-hs-win="character"] .ic { max-height: 360px; }' });
+          await page.evaluate(() => dispatchEvent(new Event('resize'))); await page.waitForTimeout(400);
+          const now = await look(id);
+          if (now.w.b - now.w.t > was.w.b - was.w.t - 40) fails.push('IC-3 CONTROL: Character got no shorter' + size);
+          if (now.w.t > was.w.t) fails.push('IC-3 a shorter page moved Character from ' + was.w.t + ' to ' + now.w.t + size);
+          await less.evaluate((e) => e.remove()); await page.evaluate(() => dispatchEvent(new Event('resize'))); await page.waitForTimeout(400);
         }
-        if ((id === 'hunts' || id === 'character' || id === 'shop') && runs('IC-2', 'IC-4')) for (const [to, x, y] of [['top', viewport.width / 2, -40], ['left', -200, 200], ['foot', viewport.width / 2, viewport.height + 40], ['right', viewport.width + 200, 0]]) {
+        if ((id === 'hunts' || id === 'character' || id === 'shop' || id === 'storage') && runs('IC-2', 'IC-4')) for (const [to, x, y] of [['top', viewport.width / 2, -40], ['left', -200, 200], ['foot', viewport.width / 2, viewport.height + 40], ['right', viewport.width + 200, 0]]) {
           const p = (await look(id)).plate;
           await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move((p.x + x) / 2, (p.y + y) / 2, { steps: 3 }); await page.mouse.move(x, y, { steps: 3 }); await page.mouse.up();
           await page.waitForTimeout(150);
@@ -347,7 +435,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IC-13')) await nameClear({ fails, open, shot });
-    if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
+    if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11', 'IC-12', 'IC-14', 'IC-15')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
   });
 }
 
@@ -386,9 +474,11 @@ const MUTANTS = [
   ['IC-11 the line lies on a boss\'s frame', 'src/styles/iron-hud.css', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { top: 208px; }', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { }'],
   ['IC-12 a dragged window\'s X lies under the gold', 'src/shell/window-fit.js', 'iron && hunt ? underCorner(w.offsetLeft, w.offsetWidth, hunt.corner, gap) : topEdge(iron)', 'topEdge(iron)'],
   ['IC-12 the dragged report\'s X lies under the gold', 'src/shell/window-fit.js', 'w.offsetTop - underCorner(w.offsetLeft, wide, corner, gap)', 'w.offsetTop - topEdge(true)'],
+  ['IC-14 a popup is measured with what its lists gave up', 'src/shell/window-fit.js', 'let h = wholeHeight(w), over', 'let h = w.offsetHeight, over'],
+  ['IC-15 half a creature\'s frame stands out over a popup', 'src/shell/shell.js', "framesUnder(worldHud.querySelectorAll('.hi-target'), modals);", ''],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],
 ];
 
-const g = { guard: 'tests/iron-centre.mjs', green: 'every window opens centred clear of the bar and the dock, and stays in reach wherever it is dragged', pure, checks, mutants: MUTANTS, companion: {}, judges: { 'IC-5': (over) => tickerMutant(over, turnRules), 'IC-8': (over) => tickerMutant(over, asideRules) } };
+const g = { guard: 'tests/iron-centre.mjs', green: 'every window opens centred clear of the bar and the dock, and stays in reach wherever it is dragged', pure, checks, mutants: MUTANTS, companion: {}, judges: { 'IC-5': (over) => tickerMutant(over, turnRules), 'IC-8': (over) => tickerMutant(over, asideRules), 'IC-6 the slid bar': (over) => tickerMutant(over, slideRules) } };
 process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));

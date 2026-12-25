@@ -74,7 +74,8 @@ async function sources(over) {
 }
 
 /* ── SW-1 ─────────────────────────────────────────────────────────────── */
-const SPEAK = ['runIntent', 'refusalText', 'refusalWords'];
+/* gmRefusal (game-master-parts.js) is refusalText with the Game Master's own refusals before it */
+const SPEAK = ['runIntent', 'refusalText', 'refusalWords', 'gmRefusal'];
 /* Calls that are not a player's action (nothing to refuse to a press), each with why. */
 const QUIET = Object.freeze({
   settleTownActivity: 'a best-effort collect before a start; the start itself is the intent that answers',
@@ -82,6 +83,7 @@ const QUIET = Object.freeze({
   'r = await marketMine(cs); } catch': 'the sale notices\' background read (market-watch.js); a refusal leaves nothing new to tell, and the next read tries again',
   'try { await readOffers(account, cs); } catch': 'the trade offers\' background read (offer-watch.js, on an inbox nudge or a hero opening); a refusal leaves the lines as they are, and the next nudge, (re)join or open reads again',
   'r = await carryOnPlan(ctx.account, cs, null); } catch': 'the return card\'s plan read (carry-on.js readPlan), never a press: a refused read offers no Carry on, each hero keeps its own press, and the next hunt start or end reads it again',
+  'Promise.resolve(c.noticeSeen(n))': 'a line about a returned item or new scrolls, put away: it is gone from the page at once, and a refused close brings it back with the next answer',
   'm.readRoster(account)': 'the clan invites\' background read (social-watch.js, once a page while the Clan door is shut); a refusal leaves the door as it is',
   'm.clanWaits(r)': 'no ask: the roster that read brought, turned into alerts (clan-intents.js clanWaits, pure); a refused read makes none',
   /* THE FIRST MINUTE (src/app/first-entry.js): sent once for a hero just made, not for a press of these verbs */
@@ -200,6 +202,13 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  /* the clicking pass (2026-12-24): the bar's Loadout menu, a hero's card and Preparation's press for everybody */
+  'src/shell/widgets/iron-loadouts.js': [
+    { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },
+  ],
+  'src/shell/windows/hunt-iron-acts.js': [
+    { cond: "id === 'remove' && sc.pending", words: "t('prep.putting_on_bar')", where: 'Remove from Party in a hero\'s menu while the Hunts window\'s own press is on its way: the window\'s line says which' },
+  ],
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
   ],
@@ -450,8 +459,8 @@ export const REASONS = Object.freeze({
   ],
   /* lane/trait-reroll: the reroll's paid press and its Take / Keep say why on the panel's one line; a guide's Hire on its own row */
   'src/shell/windows/inventory/reroll.js': [
-    { cond: 'sc.pending || o.locked', words: "off || says)", where: 'the panel\'s line: rerollOffWhy says the hunt\'s lock first, and data-off-why says it on a press' },
-    { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!why', words: "off || saysOf(c.q, own))", where: 'the panel\'s line says the hunt\'s lock and the piece\'s own refusal; a Trait\'s own reason (its price, no other Trait) is data-off-why on its press' },
+    { cond: 'sc.pending || !!off', words: "off || saysOf(c.q, own))", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
   ],
   /* lane/carry-rank: the Carry over page's one press; the line over it speaks for every rule */
   /* lane/hunt-drops-3: a cache's Open; the panel's line says the ask, the purse, the day, the open offer or the server's own refusal */
@@ -622,6 +631,12 @@ export const REASONS = Object.freeze({
   'src/shell/windows/settings-iron/privacy.js': [
     { cond: "v.busy === 'privacy' || waits", words: "waits ? t('clan.quiet_wait')", where: 'Show Online Status, Whispers From and Invitations From: "Connecting…" stands under them until the server has said how they stand; otherwise only while a pick is being answered' },
   ],
+  'src/shell/windows/settings-discord.js': [
+    { cond: "v.busy === 'discord'", words: "said.discord", where: 'the same two in the classic window: only while a press is being answered' },
+  ],
+  'src/shell/windows/settings-iron/discord.js': [
+    { cond: "v.busy === 'discord'", words: "said.discord", where: 'Show in Discord and the linked account: only while a press is being answered' },
+  ],
   'src/shell/windows/settings-iron/size.js': [
     { cond: '!sizeOffered(win, Number(o.value))', words: "[data-sid=\"screen.size\"]", where: "Interface Size's list: the row's help reads \"Sizes too large for the game window cannot be selected.\" (setwin.row_isize_h)" },
   ],
@@ -685,7 +700,29 @@ export const REASONS = Object.freeze({
     { cond: "!r || !f.reason", words: "t('moderation.pick_reason')", where: 'Send Report: the line beside it says Pick a reason until one is picked; with nobody named the window says how to pick one (Right-click a player)' },
     { cond: "f.state === 'sending' || f.state === 'sent'", words: "t('moderation.report_sent')", where: 'the reasons once sent: the line beside Send says Report sent (Sending… while the press is out)' },
   ],
-  'src/shell/windows/game-master-body.js': [
+  /* the Bug Reports page (2181-bug-digest.sql): what it runs on is said in the rows over its buttons */
+  'src/shell/windows/game-master-bugs.js': [
+    { cond: '!p.waiting', words: "text($('.gb-waiting'), p ? String(p.waiting)", where: 'Summarize Now: the rows over it read Daily Summary Off, or New Reports 0, and a run that is out reads "Summary in progress" under it' },
+    { cond: "b === 'gb-switch' && !p", words: "t('gmbugs.reading')", where: 'Turn On before the first answer: the page reads "Loading…", or the refusal' },
+    { cond: "x.state !== 'done'", words: "d.state === 'failed' ? whyNot(d.reason)", where: 'a summary that was not made: its own line in All Summaries says why' },
+  ],
+  'src/shell/windows/game-master-announce.js': [
+    { cond: '!toGame', words: "attr($('.gn-own'), 'hidden', own && toGame ? null : '')", where: 'the ready message is the game\'s: with Game unticked its box right under reads empty, and only Discord\'s own field is left' },
+    { cond: '!list.discord', words: "text($('.gn-no-hook')", where: 'Discord: the words beside its box read Not set up' },
+  ],
+  'src/shell/windows/game-master-find.js': [
+    { cond: 'st.pending || !!on', words: "attr($('.gf-now'), 'hidden', on ? null : '')", where: 'Start Now while a round is on: Active Round stands beside it with its time left and End Early' },
+  ],
+  'src/shell/windows/game-master-scrolls.js': [
+    { cond: '!may || st.pending', words: "STATES[d.state] ? t(STATES[d.state]) : ''", where: 'the tick of a death that can be given no scroll: its Scroll column says Given, Used or Own Account' },
+    { cond: '!can.length || st.pending', words: "t('gmtools.ds_none')", where: 'Select All with nothing to pick: each row says its state, and an empty list says No deaths' },
+    { cond: 'st.pending || !picked.length', words: "t(st.taking ? 'gmtools.ds_take_n' : 'gmtools.ds_give_n'", where: 'Give Scrolls with nothing ticked: the button itself reads Give 0 Scrolls, and the totals over it 0' },
+  ],
+  'src/shell/windows/game-master-items.js': [
+    { cond: '!may || st.pending', words: "t('gmtools.it_h_' + l.how)", where: 'a row that was neither sold nor broken down is no choice: its Action column says what it was, and the side says which rows can be picked' },
+    { cond: 'st.pending || !st.check', words: "text($('.gi-said'), st.said)", where: 'Return Item until the server says what it would do: a refused check is in the line under the button' },
+  ],
+  'src/shell/windows/game-master-reports.js': [
     { cond: "st.pending || r.own || r.status === 'closed'", words: "t('moderation.own')", where: 'Open hero and Close on a report: the line above them says the GM is part of it, or the report\'s note line reads Closed: with its note' },
   ],
   'src/shell/windows/friends-iron.js': [

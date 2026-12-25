@@ -1,5 +1,8 @@
 // src/data/text/pl-PL/heroes.js — src/data/text/heroes.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const HEROES = {
+  inspect_found: 'Znaleziono Mistrza Gry',
+  inspect_found_n: '{n}/3',
+  inspect_won: 'Zdobyty Tytuł',
   create_preview: 'Bohater',
   strip_ally_town: 'W mieście',
   inspect_hp: 'Maks. zdrowie',
@@ -38,6 +41,7 @@ export const HEROES = {
   rename_quote: 'Zmiana imienia na Poziomie {level}: {price}',
   rename_quote_free: 'Pierwsza zmiana imienia jest darmowa. Kolejna kosztuje {price} na Poziomie {level}.',
   rename_hunting: '{name} poluje. Zmień imię po polowaniu.',
+  rename_training: '{name} trenuje. Zmień imię po treningu.',
   rename_today: '{name}: imię było już dziś zmieniane. Możesz je zmienić 1 raz dziennie.',
   rename_cant: '{name}: teraz nie można zmienić imienia.',
   rename_price: 'Zmień imię — {price}',

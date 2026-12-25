@@ -101,8 +101,9 @@ function scratchOf(character) {
  * @param {object} [o.account]          the AccountSession
  * @param {object} [o.alerts]           the account's alert centre
  * @param {Function} [o.goTo]           (slot, window?) show another open character
- * @param {object[]|null} [o.standing]  a switch of the hero on screen: the windows the last one's screen had open (../shell/start-open.js); null as the game opens
- * @returns {Promise<{runtime: object|null, shell: object, standing(): object[]|null, destroy(): void}>}
+ * @param {{windows: object[], view: object|null}|null} [o.standing]  a switch of the hero on screen: the windows the last one's screen had open (../shell/start-open.js) and
+ *        the town view its World stood on (../world/world-boot.js viewNow), so picking a hero in sight never moves the World; null as the game opens
+ * @returns {Promise<{runtime: object|null, shell: object, standing(): {windows: object[], view: object|null}, destroy(): void}>}
  */
 export async function mountWorldPane(host, character, o) {
   const opts = o || {};
@@ -189,7 +190,7 @@ export async function mountWorldPane(host, character, o) {
     const onScene = uiIron(doc) ? () => { if (shell) { shell.paint(); place(); } } : undefined;
     /* ...and a pointer on a creature's Bleed mark says what it is (../shell/widgets/iron-bleed.js) */
     const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showBleed(doc, stage, m, m.n); else hud.hideBleed(doc); } } : undefined;
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf, onScene, onMark });
+    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);
@@ -207,8 +208,8 @@ export async function mountWorldPane(host, character, o) {
   shell = mountShell(stage, { character, screen: opts.screen || doc.body, inHunt, peers: opts.peers, account: opts.account,
     alerts: opts.alerts, goTo: opts.goTo, heroAt: () => runtime && runtime.heroAt() });
   if (opts.standing) {
-    const left = leavingFor(SHELL_WINDOWS, opts.standing.map((w) => w.id), scratch.choice === 'home' ? 'home' : 'town');
-    standAgain(shell.wm, opts.standing, (id) => rowOffered(ROW_OF.get(id), character) && !left.includes(id));
+    const left = leavingFor(SHELL_WINDOWS, opts.standing.windows.map((w) => w.id), scratch.choice === 'home' ? 'home' : 'town');
+    standAgain(shell.wm, opts.standing.windows, (id) => rowOffered(ROW_OF.get(id), character) && !left.includes(id));
   }
   doc.removeEventListener('keydown', holdKey, true);
   for (const k of held) doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, k)));
@@ -230,7 +231,7 @@ export async function mountWorldPane(host, character, o) {
   return {
     runtime,
     shell,
-    standing: () => standing(shell.wm, stage),
+    standing: () => ({ windows: standing(shell.wm, stage), view: runtime ? runtime.viewNow() : null }),
     destroy() {
       gone = true;
       offChar();

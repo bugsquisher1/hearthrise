@@ -107,20 +107,24 @@ export function patchLedger(v) {
   cls(none, 'is-on', !!(mine && !hist.length));
 }
 
+/** Browse opened on item `id`, whatever stood there: History's Buy Again, and a link from another window (goto.js). */
+export function browseOn(ctx, cs, sc, id) {
+  sc.tab = 'browse';
+  sc.pick = id;
+  sc.want = 1;
+  sc.paged = true;
+  sc.msg = '';
+  setView(cs, 'cat', 'all');
+  readItem(ctx, cs, sc, id);
+}
+
 /** The ledger's presses. True when one was handled. */
 export function actLedger(o, action, ev, el) {
   if (ev.type !== 'click') return false;
   const { ctx, cs, sc, repaint } = o;
   if (action === 'mk-buy-again') {
-    const id = el.getAttribute('data-item');
-    sc.tab = 'browse';
-    sc.pick = id;
-    sc.want = 1;
-    sc.paged = true;
-    sc.msg = '';
-    setView(cs, 'cat', 'all');
+    browseOn(ctx, cs, sc, el.getAttribute('data-item'));
     repaint();
-    readItem(ctx, cs, sc, id);
     return true;
   }
   if (action === 'mk-list-again' && el.getAttribute('data-piece')) {

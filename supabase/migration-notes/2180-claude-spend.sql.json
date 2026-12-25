@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-m03fem, 2026-12-24): caps, prices and a log for calls to the Claude API; every feature off. AFTER 1618 (detector link 32). No player data, no key. EDGE-ORDER: before any function that uses _shared/claude-call.js."
+}

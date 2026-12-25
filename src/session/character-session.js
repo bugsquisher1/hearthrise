@@ -57,7 +57,7 @@ import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js'; import { holdFinds } from './find-hold.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
-import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk, shownRisk } from './bag-asks.js';
+import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk, noticeSeenAsk, shownRisk } from './bag-asks.js';
 import { huntOpenIn } from './roster-read.js';
 
 export const FRAME_EVENT = 'frame';
@@ -344,9 +344,8 @@ export class CharacterSession {
       p_hours: Number.isInteger(a.hours) ? a.hours : null, p_idem: newIdem(), ...shownRisk(a.risk) }));
   }
 
-  /** An item intent through the engine (EDGE_INTENTS fields only); the screen changes only from the server's envelope, the
-      engine's answer applied as it stands, ONE round trip (r16). `read`: a market read (no envelope, nothing applied:
-      edgeRead hands back the server's answer). The server prices it. `intentId`: a gesture's own key, resent after a lost answer (market-intents.js). */
+  /** An item intent through the engine (EDGE_INTENTS fields only), priced there; the screen changes only from its envelope, ONE round trip (r16).
+      `read`: no envelope, edgeRead hands back the answer. `intentId`: a gesture's own key, resent after a lost answer (market-intents.js). */
   async edgeIntent(verb, fields, read, intentId) {
     if (this._closed) return { ok: false, error: 'closed' };
     const body = edgeBody(this.slot, verb, fields, intentId || newIdem());
@@ -359,11 +358,12 @@ export class CharacterSession {
   lockItem(item, locked) { const a = this._closed ? null : lockAsk(this.slot, item, locked); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   setLootRule(item, rule) { const a = this._closed ? null : lootRuleAsk(this.slot, item, rule); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   savePreset(preset, name) { const a = this._closed ? null : presetSaveAsk(this.slot, preset, name); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  useScroll(id) { return this._closed || !Number.isSafeInteger(id) ? badIntent() : this._ask('scroll_use', () => this._server.rpc('hr_scroll_use', { p_slot: this.slot, p_id: id })); }
+  noticeSeen(n) { const a = this._closed ? null : noticeSeenAsk(this.slot, n); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   applyPreset(preset) { const a = this._closed ? null : presetApplyAsk(this.slot, preset); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
 
-  /* ── The party (S1 hr_hunt_party_*; the invite, start and restart verbs are this lane's asks, CONFLICTS.md
-     2026-10-18 party UI). Each is one intent naming THIS character's slot and ids or a seat; no user id, no
-     number of the server's crosses. The party changes on screen only from the re-read envelope. ── */
+  /* ── The party (S1 hr_hunt_party_*; CONFLICTS.md 2026-10-18 party UI). Each is one intent naming THIS character's slot and ids or a seat; no user id,
+     no number of the server's crosses. The party changes on screen only from the re-read envelope. ── */
 
   /** Leave this character's party (the server hands the lead on, or closes the last seat). */
   async leaveParty() {

@@ -121,6 +121,7 @@ function readClientConfig() {
    different config.toml text, a different functions/ listing, or a different
    SECTION PARSER, so the mutation is applied to the real caller rather than to
    a re-implementation of it. Production callers pass nothing. */
+// A folder whose name starts with `_` is shared code, not a function: Supabase never deploys one.
 function functionsUnderTest(over = {}) {
   const toml = over.toml ?? fs.readFileSync(path.join(ROOT, 'supabase', 'config.toml'), 'utf8');
   const declared = new Map();
@@ -128,7 +129,7 @@ function functionsUnderTest(over = {}) {
     for (const [n, v] of over.parseSections(toml)) declared.set(n, v);
     const d0 = path.join(ROOT, 'supabase', 'functions');
     return { declared, onDisk: over.onDisk ?? (fs.existsSync(d0)
-      ? fs.readdirSync(d0, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+      ? fs.readdirSync(d0, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_')).map((e) => e.name)
       : []) };
   }
   // Split on section headers rather than a lookahead: JavaScript has no \Z, and
@@ -144,7 +145,7 @@ function functionsUnderTest(over = {}) {
   }
   const dir = path.join(ROOT, 'supabase', 'functions');
   const onDisk = over.onDisk ?? (fs.existsSync(dir)
-    ? fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+    ? fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_')).map((e) => e.name)
     : []);
   return { declared, onDisk };
 }
@@ -175,7 +176,11 @@ function gatewayRefused(r) {
    real regression (a body that answered, a 404, an undeclared directory) and
    require this exact code — the code CI runs — to go red. Nothing about the
    rules below is duplicated for the selftest. */
-function verdict({ declared, onDisk, probes }) {
+/* A function on its way: built, declared, and not on the server until its first release deploys it. Only a 404 is let by, and only for a name here;
+   any answer at all is judged as every function's is. TAKE THE NAME OUT in the commit that records its first deploy. */
+const FIRST_DEPLOY_TO_COME = Object.freeze({ 'bug-digest': 'the daily bug report summary (2181-bug-digest.sql), staged 2026-12-24' });
+
+function verdict({ declared, onDisk, probes, coming = FIRST_DEPLOY_TO_COME }) {
   const problems = [];
 
   // ── EVERY function directory must be DECLARED in config.toml ──────────────
@@ -199,6 +204,7 @@ function verdict({ declared, onDisk, probes }) {
         + 'so this is about this function, not the network');
       continue;
     }
+    if (r.status === 404 && wantsVerify && Object.hasOwn(coming, name)) continue;
     if (r.status === 404) {
       problems.push(`${name}: 404 — declared in config.toml but not deployed. A function that is described in `
         + 'the repo and absent from production is a posture nobody is actually running.');
@@ -348,6 +354,18 @@ const MUTATIONS = [
       probes: { 'hr-accrue': { status: 404, text: 'Function not found' } },
     }),
     expect: /hr-accrue: 404 — declared in config\.toml but not deployed/,
+  },
+  {
+    id: 'M4b-a-first-deploy-that-answers-is-judged',
+    why: 'the list of functions still to be deployed must never hide one that is up and open',
+    input: () => ({ declared: new Map([['new-one', true]]), onDisk: ['new-one'], coming: { 'new-one': 'x' }, probes: { 'new-one': { status: 400, text: '{"ok":false}' } } }),
+    expect: /new-one: A GARBAGE BEARER TOKEN/,
+  },
+  {
+    id: 'M4c-a-missing-function-off-the-list',
+    why: 'nor a missing one that is not on it',
+    input: () => ({ declared: new Map([['hr-accrue', true]]), onDisk: ['hr-accrue'], coming: { 'new-one': 'x' }, probes: { 'hr-accrue': { status: 404, text: 'Function not found' } } }),
+    expect: /hr-accrue: 404/,
   },
   {
     id: 'M5-our-own-401-is-not-the-gateway',

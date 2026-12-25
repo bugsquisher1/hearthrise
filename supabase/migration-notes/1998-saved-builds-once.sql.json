@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/review-small-faults, 2026-12-24; for the release after v0.3.44; one Security read, 1946 is on the list): switching between saved builds of two weapon types no longer saves a second copy of the build it goes back to. hr_talent_build_use spliced ahead of one line, pinned to 1946's body. After 1946. No table, no row. EDGE-ORDER: either. CLIENT: none."
+  "note": "APPLIED 2026-12-24 by the Coordinator (v0.3.45, by tools/apply-migration.mjs about 19:15 UTC, no self-check raised; function snapshots saved before). Was: STAGED, NOT APPLIED (claude/review-small-faults, 2026-12-24; for the release after v0.3.44; one Security read, 1946 is on the list): switching between saved builds of two weapon types no longer saves a second copy of the build it goes back to. hr_talent_build_use spliced ahead of one line, pinned to 1946's body. After 1946. No table, no row. EDGE-ORDER: either. CLIENT: none."
 }

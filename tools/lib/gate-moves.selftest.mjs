@@ -30,7 +30,7 @@ const SETUP = '      - uses: actions/checkout@v4\n\n      - uses: actions/setup-
   + '      - name: Heredoc\n        run: |\n          cat <<E\n            inner\n\n            # not a comment\n          E\n          echo \\\n            more\n\n';
 const JOB = (id, steps, { head = '', setup = SETUP } = {}) => `  ${id}:\n    runs-on: ubuntu-latest\n${head}    timeout-minutes: 30\n\n    steps:\n${setup}${steps.join('\n')}`;
 const PUSH = "    needs: release-proven\n    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}\n";
-const NIGHT = "    needs: release-proven\n    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}\n";
+const NIGHT = "    needs: release-proven\n    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}\n";
 const GATE = STEP('Nightly gate', ['node tools/mutant-gate.mjs --nightly-gate']);
 const HEAD = '# the gate\'s fixture\nname: smoke\non:\n  push:\n    branches: [main, \'release/**\', next]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n  HR_RELEASE_PROOFS: nightly-only\n  HR_NOTE: |\n    # one\n\n    two\n\njobs:\n\n';
 const WFT = (jobs, head = HEAD) => `${head}${jobs.join('\n')}`;
@@ -60,6 +60,7 @@ class Repo {
   paths(a, b) { const [p, q] = [this.c.get(this.rev(a)).files, this.c.get(this.rev(b)).files]; return [...new Set([...Object.keys(p), ...Object.keys(q)])].filter((k) => p[k] !== q[k]).sort(); }
   io() {
     return {
+      throwaway: !this.pc,
       git: (a) => {
         if (a[0] === 'rev-parse') return a[1] === '--is-shallow-repository' ? `${this.shallow}\n` : `${this.rev(a[a.length - 1])}\n`;
         if (a[0] === 'merge-base' && this.far > 0 && !this.deep) throw new Error('no merge base in 50 commits');
@@ -321,7 +322,7 @@ export function arms(M, { root, tmp }) {
 
   // ── the files beside smoke.yml ────────────────────────────────────────────
   const frame = (p, uses) => !!W.frameFile(p, uses);
-  for (const f of ['tools/mutant-gate.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/night-proofs.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs', 'tools/lib/harness-deps.mjs', 'tests/layering.mjs', 'tests/_js-strip.mjs']) arm(`OWN-${f}`, `an edit of ${f} is the full sweep (the gate itself)`, () => /^the gate itself/.test(W.frameFile(f) || ''));
+  for (const f of ['tools/mutant-gate.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/night-proofs.mjs', 'tools/lib/release-proof.mjs', 'tools/lib/idle-jobs.mjs', 'tools/lib/side-by-side.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs', 'tools/lib/harness-deps.mjs', 'tests/layering.mjs', 'tests/_js-strip.mjs']) arm(`OWN-${f}`, `an edit of ${f} is the full sweep (the gate itself)`, () => /^the gate itself/.test(W.frameFile(f) || ''));
   arm('OWN-all', 'GATE_OWN is every file the gate loads, by its real imports', () => {
     const seen = new Set(); const walk = (f) => { if (seen.has(f)) return; seen.add(f); for (const m of readFileSync(join(root, f), 'utf8').matchAll(/^(?:import|\}) .*?from '(\.{1,2}\/[^']+\.mjs)';?$|^import [^']*'(\.{1,2}\/[^']+\.mjs)';?$/gm)) walk(join(dirname(f), m[1] || m[2]).replace(/\\/g, '/')); };
     walk(G); return seen.size > 5 && [...seen].every((f) => W.GATE_OWN.includes(f));
@@ -523,6 +524,7 @@ export function arms(M, { root, tmp }) {
   arm('FE-2', 'a server that refuses the filter is asked again without it', () => { const r = shallow({ refuse: true }); const s = moved(r); const p = push(r, s, { runs: [green(1, r.p0)] }); return !p.full && r.fetched[3].join() === `fetch,--no-tags,--quiet,--depth=50,origin,+${s}:refs/hr-gate/head,+refs/heads/main:refs/remotes/origin/main`; });
   arm('FE-3', 'a fetch that fails, shallow or not, is the full sweep', () => [true, false].every((sh) => { const r = Object.assign(world(), { shallow: sh, offline: true }); return push(r, moved(r), { runs: [green(1, r.p0)] }).full === true; }));
   arm('FE-4', 'in a whole checkout a fetch asks for no depth', () => { const r = world(); const s = moved(r); push(r, s, { runs: [green(1, r.p0)] }); return r.fetched[0].join() === `fetch,--no-tags,--quiet,origin,+${s}:refs/hr-gate/head,+refs/heads/main:refs/remotes/origin/main`; });
+  arm('FE-11', 'on a PC a shallow repository is never fetched by depth, and its config is left alone', () => { const r = shallow({ pc: true }); const s = moved(r); const at = (b) => `${b}..${s}`; push(r, s, { runs: [green(1, r.p0)] }); push(r, s, { env: { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'lane/x', HR_MUTANT_GATE_RANGE: at(r.p0) } }); return r.fetched.length > 1 && r.fetched.every((f) => f[0] === 'fetch' && !f.some((q) => /^--(?:depth|filter)/.test(q))); });
   arm('FE-5', 'a merge base further back than 50 is fetched for 400 deep', () => { const r = shallow({ far: 1 }); const p = push(r, moved(r), { runs: [] }); return !p.full && p.base === r.root && r.fetched.some((f) => f.includes('--depth=400')); });
   arm('FE-6', 'a merge base within 50 asks for no more', () => { const r = shallow(); const p = push(r, moved(r), { runs: [] }); return !p.full && !r.fetched.some((f) => f.includes('--depth=400')); });
   arm('FE-7', 'main\'s push fetches its head and its before, two deep', () => { const r = shallow(); const ev = join(tmp, `event-${++turn}.json`); writeFileSync(ev, JSON.stringify({ before: r.p0 })); const s = moved(r); r.gone.add(r.p0); const p = push(r, s, { env: { GITHUB_REF_NAME: 'main', GITHUB_EVENT_PATH: ev } }); return !p.full && p.base === r.p0 && r.fetched.some((f) => f.join() === `fetch,--no-tags,--quiet,--filter=blob:none,--depth=2,origin,+${s}:refs/hr-gate/head,+${r.p0}:refs/hr-gate/before`); });
@@ -858,7 +860,7 @@ mut('OFF-6d', 'a `- run: |` step has no lines', D, R`['        run: ', '      - 
 mut('OFF-6', 'only a `- run:` step has lines', D, R`['        run: ', '      - run: '].find(`, R`['      - run: '].find(`);
 
 // the files beside smoke.yml
-for (const f of ['tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/night-proofs.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tools/lib/harness-deps.mjs', 'tests/layering.mjs']) mut(`OWN-${f}`, `${f} is not the gate's own`, D, `'${f}', `, '');
+for (const f of ['tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/mutant-scope.mjs', 'tools/lib/night-proofs.mjs', 'tools/lib/release-proof.mjs', 'tools/lib/idle-jobs.mjs', 'tools/lib/side-by-side.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tools/lib/harness-deps.mjs', 'tests/layering.mjs']) mut(`OWN-${f}`, `${f} is not the gate's own`, D, `'${f}', `, '');
 mut('OWN-tools/lib/guard-deps.mjs', 'tools/lib/guard-deps.mjs is not the gate\'s own', D, ", 'tools/lib/guard-deps.mjs',", ',');
 mut('OWN-tests/_is-main.mjs', 'tests/_is-main.mjs is not the gate\'s own', D, ", 'tests/_is-main.mjs',", ',');
 mut('OWN-tests/_js-strip.mjs', 'tests/_js-strip.mjs is not the gate\'s own', D, ", 'tests/_js-strip.mjs']", ']');
@@ -953,6 +955,8 @@ mut('P-anc', 'a green that is not an ancestor is a base', G, R`return io.ok(['me
   const { green`, R`return true;
   };
   const { green`);
+mut('FE-11', 'a PC\'s own repository is cut to the depth a runner fetches', G, R`if (!io.throwaway || gitOut(`, R`if (gitOut(`);
+mut('FE-1', 'no checkout is ever fetched by depth', G, R`if (!io.throwaway || gitOut(io, ['rev-parse', '--is-shallow-repository']) !== 'true') {`, 'if (true) {');
 mut('P-fetch', 'a green the checkout lacks is not fetched', G, 'if (!holds(io, sha)) fetchHistory(io, [`+${sha}:refs/hr-gate/green`], 50);', '');
 mut('P-own', 'this very run counts as a green run', G, R`own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get,
     isAncestor`, R`own: null, repo: env.GITHUB_REPOSITORY, get,
@@ -1071,7 +1075,7 @@ mut('CT-6', 'a full plan controls what it selects', C, R`if (!plan || plan.full 
 
 // ── the runner ──────────────────────────────────────────────────────────────
 /* the gate's files, as a mutated copy needs them beside each other */
-const FILES = ['tools/mutant-gate.mjs', 'tools/lib/night-proofs.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', D, 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs',
+const FILES = ['tools/mutant-gate.mjs', 'tools/lib/night-proofs.mjs', 'tools/lib/release-proof.mjs', 'tools/lib/idle-jobs.mjs', 'tools/lib/side-by-side.mjs', 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs', 'tools/lib/mutant-scope.mjs', D, 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs',
   'tools/lib/harness-deps.mjs', 'tests/layering.mjs', 'tests/_js-strip.mjs', C];
 
 /** The gate's modules from a copy of its files in `dir`, one file edited by `edit` (file, text) -> text. */

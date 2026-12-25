@@ -18,6 +18,7 @@
 //   HI-8  a hero with Talent Points to spend says so on its row, no other does, and a press opens that hero's Talents; its four icons open that hero's windows
 //   HI-7  on a short screen in a hunt no row is cut short: a hero who is not playing keeps its whole name and Level ("Tyl…", 2026-12-23), and a
 //         hunting hero's time is said whole or not at all ("Session 2h …")
+//   HI-9  a hero at the Training Yard is counted under Training, never under Hunting or Working, and the foot stays under the list
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, rename asks once
@@ -120,7 +121,7 @@ async function checks(overrides, shots, opts) {
           const before = await page.evaluate(shown), asks = s.calls.length;
           await row(2).click({ position: { x: 160, y: 20 } });
           await page.waitForTimeout(250);
-          const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
+          const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here|chat_recent$)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
           if (!r) { fails.push('HI-2 a press on a row closed the window'); await ctx.close(); return; }
           if (r.rows.map((x) => +x.on).join('') !== '0010' || r.tab !== 'hero' || r.panes !== 'hero') fails.push('HI-2 a press on the third row opened ' + JSON.stringify([r.rows.map((x) => x.on), r.tab, r.panes]));
           if (r.rows.some((x) => x.view !== 'View Hero') || r.rows.map((x) => +x.lit).join('') !== '1000') fails.push('HI-2 View Hero is not one button, lit for the hero on screen: ' + JSON.stringify(r.rows.map((x) => [x.view, x.lit])));
@@ -193,6 +194,32 @@ async function checks(overrides, shots, opts) {
       }
       await h.ctx.close();
     }
+    if (runs('HI-9')) {
+      /* a hunt, a training session and two heroes at rest: each counted once, by its own word, in the foot (Tyler 2026-12-24) */
+      const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account(false), each: (e, slot) => {
+        if (slot > 1) { inTown(e); return; }
+        if (slot === 1) e.hunt = Object.assign({}, e.hunt, { hunt_id: 'training_yard_melee' });
+      } });
+      if (!up || !(await openFour(page))) fails.push('HI-9 CONTROL: four heroes did not open');
+      else {
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => { const f = document.querySelector(w + '.hz-foot'), of = (k) => f.querySelector('[data-foot="' + k + '"]').textContent.trim();
+          return { says: ['hunting', 'training', 'working'].map(of).join(), row: document.querySelectorAll(w + '.hz-list .hz-doing')[1].textContent, over: f.scrollWidth - f.clientWidth }; }, W);
+        await shot(page, 'heroes-iron-training');
+        const FOOT = ['heroes', 'party', 'hunting', 'training', 'working'], lines = {};
+        for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+          const mod = (await import('../src/data/text/' + (lang === 'en' ? '' : lang + '/') + 'roster.js')); const words = Object.values(mod)[0];
+          lines[lang] = await page.evaluate(({ w, FOOT, words }) => { const f = document.querySelector(w + '.hz-foot'), dt = (k) => f.querySelector('[data-foot="' + k + '"] dt');
+            for (const k of FOOT) dt(k).textContent = words[k];
+            return new Set(FOOT.map((k) => Math.round(dt(k).getBoundingClientRect().top))).size + (f.scrollWidth > f.clientWidth + 1 ? 9 : 0); }, { w: W, FOOT, words: Object.fromEntries(FOOT.map((k) => [k, words['foot_' + k]])) });
+        }
+        if (Object.values(lines).some((n) => n !== 1)) fails.push('HI-9 in a hunt the counts do not stand on one line: ' + JSON.stringify(lines));
+        if (r.says !== 'Hunting1,Training1,Working0' || !/^Training Melee/.test(r.row)) fails.push('HI-9 the foot counts ' + JSON.stringify(r));
+        if (r.over > 1) fails.push('HI-9 the foot runs out from under the list: ' + JSON.stringify(r));
+      }
+      if (errors.length) fails.push('HI-9 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('HI-5')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account(true) });
       if (!up || !(await openWin(page, 'o', 'characters'))) fails.push('HI-5 the live window did not open');
@@ -207,6 +234,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['HI-1 the gold takes the foot a second line in a hunt', 'src/styles/heroes.css', '.hz.is-hunting .hz-foot > [data-foot="gold"] { display: none; }', '.hz.is-hunting .hz-foot > [data-foot="gold"] { }'],
+  ['HI-9 a hero that trains is counted at work', 'src/shell/windows/characters-iron.js', "foot('training', whole(of((s) => s.doing.kind === 'training')));", "foot('training', whole(0));"],
   ['HI-8 every hero\'s press opens the hero on screen', 'src/shell/windows/characters.js', "const slot = action === 'hero-open' ? Number(el.getAttribute('data-slot')) : sc.pick,", "const slot = action === 'hero-open' ? ctx.character.slot : sc.pick,"],
   ['HI-8 a hunt on a short screen folds the points away', 'src/styles/heroes.css', '{ position: absolute; right: 0; top: calc(2 * var(--m-ap)); }', '{ flex: none; }'],
   ['HI-8 no row says its Talent Points', 'src/shell/windows/characters-iron.js', "  prop(spend, 'hidden', !points);", "  prop(spend, 'hidden', true);"],

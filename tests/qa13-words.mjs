@@ -37,6 +37,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const NO_ROW = Object.freeze({
   'src/shell/widgets/bits.js': 'the icon itself',
   'src/shell/widgets/vitals-hub.js': 'the food in the bar',
+  'src/shell/windows/game-master-items.js': 'what a player sold or broke down, as the Game Master reads it: no hero of the viewer\'s',
   'src/shell/windows/farm-body.js': 'a crop and its seed (the seed\'s needs are its own line)',
   'src/shell/windows/inspect.js': 'what another player wears',
   'src/shell/windows/tally.js': 'Tamsin\'s reward',
@@ -48,6 +49,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
   'src/shell/windows/work-bench.js': 'the tool set fitted on a bench: fitted already, it asks nothing (work-jobs.js withNeed says what a job\'s set asks)',
   /* the new interface's (?ui=iron) */
+  'src/shell/windows/work-iron/supplies.js': 'what the party\'s heroes used on their last hunts, so one of them can use it already; the job opens on the board, whose goods line says what they ask (order.js withNeed)',
   'src/shell/widgets/iron-supplies.js': 'the food, drink and ammunition on the bar and in the Supplies window: used from the bag, it asks nothing here',
   'src/shell/windows/inventory/hunt-supplies.js': 'what the hunt carries and the hero is using already: no press, so it asks nothing here (Item Details says an item\'s Level)',
   'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
@@ -70,6 +72,11 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/market/iron-offers.js': 'a new offer\'s sockets: what this account gives away from Storage asks nothing of the hero; an offer received says it in its terms (iron-parts.js needRow)',
   'src/shell/windows/inventory/iron-item.js': 'Item Details: what the item asks is its own row, Required Level (headHtml details.need_level), red while short',
   'src/shell/windows/work-iron/body.js': 'the jobs in the rack: the picked one\'s board says what the made piece asks (work-iron/order.js withNeed)',
+  'src/shell/windows/all-heroes/cells.js': 'a square of the All Heroes window: a piece its hero is short of carries the Level on the square (`need`, hw-need)',
+  'src/shell/windows/all-heroes/aside.js': 'the item open in All Heroes: each hero short of it reads Cannot Equip in place of a verdict, its Equip off with that word (rowsFor, item-verdicts.js unmetOf)',
+  'src/shell/windows/all-heroes/buyback.js': 'what the account sold to the Shop: buying it back into a bag asks nothing of the hero',
+  'src/shell/windows/all-heroes/carry.js': 'the piece whose Traits move and the bases they can move to: no press here puts anything on',
+  'src/shell/windows/all-heroes/imbue.js': 'an imbuement card and each hero it can go on: one that can\'t use it reads the server\'s own no in place of the effect, its press off (imbueOff)',
   'src/shell/windows/work-iron/after.js': 'the jobs ready for after a hunt: a press opens the picked job\'s board, which says it (work-iron/order.js withNeed)',
   'src/shell/windows/farm-iron.js': 'a crop in the seed picker: its Farming Level is said on the row, with no Plant beside it (seedList)',
   'src/shell/windows/town-iron/frame.js': 'draws the socket the Farm and the House hand it: a seed, whose row says its Farming Level, or a material counted against its cost',

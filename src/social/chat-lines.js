@@ -29,7 +29,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
-import { say, whenLocale } from '../data/lang.js';
+import { LANG, say, whenLocale } from '../data/lang.js';
 import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, findBody, noticeLine } from '../data/server-words.js';
 import { inLang, timeLeft } from '../render/format.js';
 
@@ -141,6 +141,8 @@ export function bodyOf(text, links) {
   return out;
 }
 
+/* the server's line of what a Game Master announced (2071-gm-notices.sql): it tells the page to read the notice itself (notice-watch.js) */
+const ANNOUNCED = /^(?:server shutdown(?:: | moved: | canceled$)|server online$|announcement: )/;
 /* a town notice that names a time (server-words.js TOWN_LINES): what it says changes as that time comes nearer */
 const TIMED = / UTC$/;
 /** A line's parts at `now`, the server's clock: a notice with a time still to come says how long is left, so it is read again at each draw. */
@@ -184,9 +186,10 @@ export function findParts(name, p) {
  */
 export function lineOf(row, o = {}) {
   if (!isObj(row) || typeof row.id !== 'string' || !UUID.test(row.id)) return null;
-  const whisper = typeof row.to_id === 'string';
+  /* a line this account sent to a hero the server names with no id (2124) is a whisper by its name */
+  const whisper = typeof row.to_id === 'string' || (row.to_id == null && typeof row.channel !== 'string' && !!str(row.to_name, 24));
   if (!whisper && !(typeof row.channel === 'string' && CHANNEL.test(row.channel))) return null;
-  if (whisper && !UUID.test(row.to_id)) return null;
+  if (whisper && row.to_id != null && !UUID.test(row.to_id)) return null;
   const body = typeof row.body === 'string' ? row.body.slice(0, CHAT_LIMITS.bodyMax) : '';
   const at = Date.parse(row.created_at);
   if (!body || !Number.isFinite(at)) return null;
@@ -205,7 +208,7 @@ export function lineOf(row, o = {}) {
     const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
     return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null), find,
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
-      toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
+      toId: null, toName: null, system: true, ...(!fromId && ANNOUNCED.test(body) ? { announced: body.startsWith('server shutdown: ') ? 'shutdown' : 'change' } : null), ...(!fromId && (TIMED.test(body) || LANG() !== 'en') ? { reads } : null) };   // in another language an event's name may come after its line
   }
   /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
   if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {
@@ -227,7 +230,7 @@ export function lineOf(row, o = {}) {
     role: weapon ? roleForWeapon(weapon, str(row.from_role, 32)) : null,
     slot: int(row.from_slot, 0, 32),
     parts: partsOf(body),
-    toId: whisper ? row.to_id : null,
+    toId: whisper ? row.to_id || null : null,
     toName: whisper ? str(row.to_name, 24) || t('social.adventurer') : null,
   };
 }

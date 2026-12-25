@@ -138,6 +138,7 @@ async function checks(overrides, shots, opts) {
         for (const [k, c] of Object.entries(cards)) {
           if (!c) { fails.push('IL-5 CONTROL: no card on ' + k + at); continue; }
           if (/Loot Plan|On Pickup|It adds|This piece|Halls, Tower/.test(c.words)) fails.push('IL-5 the card says today\'s words on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
+          if (/Full Set of|Damage per Hit|Enemy Hit Chance/.test(c.words)) fails.push('IL-5 the card keeps today\'s lines on its weight on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
           if (c.heads.length || /^Equipped$/m.test(c.words)) fails.push('IL-5 a heading with nothing under it on ' + k + at + ': ' + c.heads.join());
         }
         if (cards.helm && !/Loot Rule\s*Deposit/.test(cards.helm.words)) fails.push('IL-5 the card names no Loot Rule' + at);
@@ -204,8 +205,10 @@ async function checks(overrides, shots, opts) {
         for (const tab of ['ring', 'hunt', 'bag']) {
           /* pressed in a task of its own, so a page that never comes back can't hold the test */
           await soon(page.evaluate(([b, k]) => { setTimeout(() => document.querySelector(b + '[data-hs-act="tab"][data-tab="' + k + '"]').click(), 0); }, [B, tab]));
-          await new Promise((r) => { setTimeout(r, 500); });
-          const now = await soon(page.evaluate(FORM, B));
+          await new Promise((r) => { setTimeout(r, 200); });
+          /* read for a second: a form that is measured wrong turns back and forth, and one look can fall between */
+          let now = '';
+          for (let i = 0; i < 20 && (!i || now === bagForm.replace(/bag$/, tab)); i++) { now = await soon(page.evaluate(FORM, B)); await new Promise((r) => { setTimeout(r, 50); }); }
           if (now !== bagForm.replace(/bag$/, tab)) { fails.push('IL-11 beside Storage the page "' + tab + '" reads ' + now + ', the bag ' + bagForm); break; }
         }
       }
@@ -318,7 +321,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-' + viewport.width + '-worn-body');
         if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
         await go(page, B + '[data-hs-act="it-wide"]');
-        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
+        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { c.style.fontSize = '125%';   /* room for a machine whose letters run wider: on GitHub's the word just fitted */ const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
         await shot(page, 'item-' + viewport.width + '-worn-body-all');
         if (!over.some((c) => c[0] === 'Equipped')) fails.push('IL-13 CONTROL: nobody reads Equipped' + at + JSON.stringify(over));
         if (over.some((c) => c[0] === 'Equipped' && c[1] !== 1)) fails.push('IL-13 "Equipped" breaks' + at + JSON.stringify(over));
@@ -415,14 +418,16 @@ async function checks(overrides, shots, opts) {
     if (runs('IL-16')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); Object.assign(e.pieces.pieces[0], { rarity: 'very_rare', traits: [{ id: 'last_file', rank: 2 }, { id: 'worrier', rank: 1 }] }); } });
-      const read = () => page.evaluate((b) => {
+      /* `foot`: scrolled to its foot and read as that scroll is told, before the next repaint writes the line anyway */
+      const read = (foot = false) => page.evaluate(async ([b, down]) => {
         const p = document.querySelector(b + '.iv-item.is-on'), body = p && p.querySelector('.it-body');
         if (!body) return null;
+        if (down) await new Promise((r) => { body.addEventListener('scroll', r, { once: true }); setTimeout(r, 1000); body.scrollTop = body.scrollHeight; });
         const says = p.querySelector('.it-below > *'), line = (says || p.querySelector('.it-acts')).getBoundingClientRect().top, words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
         const btns = [...p.querySelectorAll('.it-acts button')];
         return { says: says ? says.textContent : '', under: [...p.querySelectorAll('.it-rows > li')].filter((e) => e.getBoundingClientRect().bottom > line + 2).length, acts: btns.map((e) => e.getAttribute('data-hs-act')),
           cut: btns.concat(says || []).filter((e) => words(e).left < e.getBoundingClientRect().left || words(e).right > e.getBoundingClientRect().right).map((e) => e.textContent) };
-      }, B);
+      }, [B, foot]);
       if (!up || !(await openBag(page))) fails.push('IL-16 CONTROL: the Inventory did not open in ' + lang);
       else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]']]) {
         const at = ' for ' + what + ' in ' + lang;
@@ -434,9 +439,7 @@ async function checks(overrides, shots, opts) {
         if (shut.under ? !shut.says.includes(String(shut.under)) : shut.says) fails.push('IL-16 ' + shut.under + ' heroes are under the presses and the line says "' + shut.says + '"' + at);
         if (what === 'a Rare' && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
         if (shut.says) {
-          await page.evaluate((b) => { const e = document.querySelector(b + '.it-body'); e.scrollTop = e.scrollHeight; }, B);
-          await page.waitForTimeout(150);
-          const wheel = await read();
+          const wheel = await read(true);
           if (wheel.under || wheel.says) fails.push('IL-16 scrolled to its foot the line still says "' + wheel.says + '"' + at);
           await page.evaluate((b) => { document.querySelector(b + '.it-body').scrollTop = 0; }, B);
           await page.waitForTimeout(150);

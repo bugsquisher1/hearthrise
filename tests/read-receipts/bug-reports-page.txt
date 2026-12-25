@@ -1,0 +1,8 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-XCBq6vv -dHTT5MB -wV8AFrQ 0SRxP5xv 1XsfoT1z 2Jai17So 2PftG47L 3Y0eQ5DX 485tbMEb 4FdgEG_Z 4_R0D5_E 5_px8pCZ 5bIt3a7e 6r8eQwNt 7gDD4UnP 9KUDcjs7
+9rxQfeZc AttYQ8ZV BMYuou10 C5VpJDDm CClJVX39 DtaSb8di EqVaSSVB EsAaGb3b EszcFcLO F9vz_Mxt FAX4Nd2w Fv2m3wgF FwFxSH1E G0N5T2fW HaLLQb0j J6GS0t2a
+JKf5lf2I KApiq6JO KTNXm8Tr KoZt7wOC L11tpxD1 Lao577AI Lwbvav4y MihzXE0Y N3_Gc6mU NYmzZgCb Nwb5xGrZ Oczzu2f7 Oq3yBgtx OrZOuK5B PQjjf_jt Pq4Fo6S8
+QAYpJibS QdZWgdeV Qw6upaqn RveCp4NX SFR3Ka7x SSL_RiUS SkcHN2C9 TLd3QaPG Te8JZVrI TgEQT2hz UjRR9W82 VOEruQ3q Vmzmh6Xj WBQ-wuDE WEvA2-LA WYC8bHp6
+WwdJE7S9 XeEbWEAs Y9cxIyIp _GY_YWF1 ai7mtXWs bEHJgk-f cPPKem4D ds7SsGAO dwDFF2OQ dzn9DPFE eGQgGMhX fnSRWTcp h2pkVOmA iM9gOelp iblAKdHm imv4FUqX
+jBwiABFd jSLJOvaD k18KwpHL kO8V_PRR kueXEhxw kz_W7YBr mIt_Uq5F mOdensd5 nM6ijvWM nR0xwoex nj3Ox3Vm o_vfD2nf p-dln8CN pa-en8Bw q3gqMeFg qK_OTm8l
+qyC2uI6V rB5MsqrR rUQ9wWZR rd--5H51 sDHbXPE4 seVGHRjx sv1lnJbJ t6LZboh- uQn61whU utNYFPZh vAMV114m xOgGGl80 xtf1jsy0 y7TmLQP_ zA7QeuWe

@@ -259,8 +259,9 @@ async function sellGoldOut(boot) {
     const ex = H.makeExec(db);
     const commit = (p) => M.HS.commitHuntSettle(ex, { ...p.commit, project: null });
     let seen = null;
-    /* the pinned dice give one window that ends gold_out on a claim: 16 gold with wheat (14, 15, 17 run out before the wheat drops) */
-    for (const start of [14, 15, 16, 17, 20, 24, 30, 40, 60]) {
+    /* the pinned dice must give one window that ends gold_out on a claim. Which purse does moves with every change to the fights, so each
+       whole purse up to 60 is tried, 16 (v0.3.43's) first */
+    for (const start of [16, ...Array.from({ length: 58 }, (_, i) => i + 3)]) {
       seen = await H.inTx(db, async () => {
         await db.query('insert into public.hr_flame_fuel (item_id, band) values ($1, 70) on conflict (item_id) do nothing', [SALE_ITEM]);
         await db.query('update public.hr_hunt_vendor_value set unit = $2 where item_id = $1', [SALE_ITEM, SALE_BID]);
@@ -482,7 +483,7 @@ const MUTANTS = [
   { name: 'a member lands its gross', fn: 'public.hr_flame_net(jsonb)',
     find: "if p_m is null or not (p_m ? 'flame') then return p_m->'delta'; end if;", repl: "return p_m->'delta';", want: /^FS-2/, test: bothPaths },
   { name: 'the roller reads the fire as it is now', fn: 'public.hr_trait_drops_of(uuid,integer)',
-    find: "'luck_pm', coalesce(v_l, 0));", repl: "'luck_pm', public.hr_flame_luck_pm(coalesce((select f.height_mpts from public.company_flame f where f.user_id = p_user), 0)));", want: /^FS-2/, test: bothPaths },
+    find: "'luck_pm', coalesce(v_l, 0),", repl: "'luck_pm', public.hr_flame_luck_pm(coalesce((select f.height_mpts from public.company_flame f where f.user_id = p_user), 0)),", want: /^FS-2/, test: bothPaths },
   /* the luck no longer reads the height: frozen and now are one number, which only FS-2's control sees */
   { name: 'every height gives one luck', fn: 'public.hr_flame_luck_pm(bigint)',
     find: 'greatest(0, coalesce(p_height, 0)) + r.luck_half_mpts', repl: 'greatest(1, coalesce(p_height, 0)) * 30', want: /^FS-2 CONTROL: (browser closed|hunt viewed): the luck at the end/, test: bothPaths },
@@ -523,7 +524,7 @@ const MUTANTS = [
   /* (1250, S-112 C-1) the gold_out proof reads the purse with the sale in it: an honest gold_out window is refused end_not_proven */
   { name: 'the gold_out proof forgets the sale', fn: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
     find: "\n                           - coalesce((nullif(current_setting('hr.flame_sold_gold', true), '')::jsonb ->> p_user::text)::bigint, 0)", repl: '', want: /^FS-8 (browser closed|hunt viewed): an honest/, test: sellGoldOut },
-  { name: 'the roller reads no luck', fn: 'public.hr_trait_drops_of(uuid,integer)', find: "'luck_pm', coalesce(v_l, 0));", repl: "'luck_pm', 0);", want: /^FS-5/, test: luckRolls },
+  { name: 'the roller reads no luck', fn: 'public.hr_trait_drops_of(uuid,integer)', find: "'luck_pm', coalesce(v_l, 0),", repl: "'luck_pm', 0,", want: /^FS-5/, test: luckRolls },
 ];
 
 async function main() {

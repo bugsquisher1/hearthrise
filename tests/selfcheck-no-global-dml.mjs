@@ -902,6 +902,25 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '2380-death-scrolls.sql :: call :: hr_gm_scroll_give': {
+    verdict: 'scoped-by-proof',
+    sites: 4,
+    why: 'One site is a grant. The three calls are the self-check\'s, each handed only v_e, the death that block inserted for its own probe hero: the function writes a scroll for '
+       + 'the deaths it is named and no other (hr_death_cost, by id), and the block rolls back.',
+    proof: [
+      'cross join lateral public.hr_death_cost(i.id) c',
+      "'level_from', 9, 'level_to', 9)) returning id into v_e;",
+      "public.hr_gm_scroll_give(array[v_e], 'mine', gen_random_uuid())",
+      "v := public.hr_gm_scroll_give(array[v_e, v_e], 'a fault in the game', gen_random_uuid());",
+      "public.hr_gm_scroll_give(array[v_e], 'again', gen_random_uuid())",
+    ],
+  },
+  '2380-death-scrolls.sql :: call :: hr_gm_scroll_take': {
+    verdict: 'scoped-by-proof',
+    sites: 2,
+    why: 'One site is a grant. The other is a stranger\'s refused call, handed only v_e, the death the block inserted: the update names its events, and the block rolls back.',
+    proof: ['where s.event_id = any (v_ids) and s.used_at is null and s.taken_at is null', "public.hr_gm_scroll_take(array[v_e], 'mine', gen_random_uuid())"],
+  },
   '1956-crossbow-bolts-only.sql :: call :: hr_bolt_swap': {
     verdict: 'scoped-by-proof',
     sites: 4,

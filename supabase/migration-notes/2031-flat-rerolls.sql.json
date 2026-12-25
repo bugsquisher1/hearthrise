@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/flat-rerolls, 2026-12-24; Tyler approved the prices the same day): a reroll costs the same every time and a Very Rare's Traits reroll one at a time. MONEY: S-131. After 2030 and before the client push (the browser before it keeps working on Rares). EDGE: none. Undo: drop the six-argument hr_trait_reroll and the two-argument hr_reroll_pool first, then re-apply 1934, 1368 and 1512's hr_reroll_refusal."
+}

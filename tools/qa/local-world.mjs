@@ -78,7 +78,7 @@
 // share (QA pass 18 P2-9: a 10 h job started at 00:07, then `wait 540`, read "8 h 55 m of 10 h" left); check a work day with a day
 // skip, which runs the job on the server's clock as production does. Also not covered: the pg_cron jobs other than the tick, the
 // Hearth's and the trade jobs' minute and Global chat's batch (world.cron runs one by name), in a skip or a day skip alike; pushes authorize nobody (any joined
-// topic hears its frames); bug reports are kept in memory; emails (a new account is confirmed at once); Sentry
+// topic hears its frames); Discord (a bug report's post is kept in world.discord); emails (a new account is confirmed at once); Sentry
 // and PostHog; PostgREST table reads (the client makes none); true concurrency (PGlite is one backend).
 // mutant-anchors: none — --selftest plants its own values; a manual tool, not a CI guard
 // ════════════════════════════════════════════════════════════════════════
@@ -116,10 +116,11 @@ function refuseProduction() {
   process.exit(REFUSED);
 }
 /** No fetch leaves this process: the engine's only caller is its own auth check, at this server. */
-function fenceFetch(origin, offsite) {
+function fenceFetch(origin, offsite, discord) {
   const real = globalThis.fetch;
   globalThis.fetch = (input, init) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+    if (url.origin === 'https://discord.com') { discord.push({ url: String(url), body: init && init.body }); return Promise.resolve(new Response(null, { status: 204 })); }   // the bug bridge's post, kept here
     if (url.origin !== origin) { offsite.push(String(url)); return Promise.reject(new Error('local-world: refused an off-machine fetch to ' + url.origin)); }
     return real(input, init);
   };
@@ -372,6 +373,16 @@ async function loadEngine(db, env) {
     if (worker.cpuMs >= WORKER_RETIRES_MS) Object.assign(worker, workerMeter());
     return handler(req);
   };
+}
+
+/** The real bug-report-bridge beside the engine: its own Deno.serve handler, the engine's closed env. */
+async function loadBridge() {
+  let handler = null;
+  const { serve } = globalThis.Deno;
+  globalThis.Deno.serve = (h) => { handler = h; return {}; };
+  try { await import(pathToFileURL(join(ROOT, 'supabase/functions/bug-report-bridge/index.ts')).href); } finally { globalThis.Deno.serve = serve; }
+  if (!handler) throw new Error('local-world: bug-report-bridge registered no handler');
+  return handler;
 }
 
 // ── THE AUTH SHIM (GoTrue's /auth/v1, what supabase-js calls) ────────────
@@ -684,7 +695,7 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
  */
 export async function openWorld(o = {}) {
   refuseProduction();
-  const offsite = [], reports = [], held = o.liveFiles ? null : new Map();
+  const offsite = [], reports = [], discord = [], held = o.liveFiles ? null : new Map();
   const site = o.site ? resolvePath(o.site) : ROOT, asked = { served: new Set(), missed: [] };
   /* `boot`: another database for the same world (tools/qa/chaos/pg-world.mjs: PostgreSQL 17 behind a pool, for true concurrency);
      its clock is the machine's, so a day skip or a day turn is refused there */
@@ -692,7 +703,7 @@ export async function openWorld(o = {}) {
   if (o.boot && o.dayTurns) throw new Error('local-world: a booted database keeps the machine clock; day turns need the PGlite world');
   let origin = '';
   const auth = { shim: null, issuer: null };
-  let engine = null, rest = null, push = null, verifyJwtFn = null;
+  let engine = null, bridge = null, rest = null, push = null, verifyJwtFn = null;
 
   const server = createServer(async (req, res) => {
     if (process.env.HR_LOCAL_WORLD_TRACE) {   // every slow call, by path: the first look when a page feels stuck (monotonic: a day skip moves Date)
@@ -719,7 +730,14 @@ export async function openWorld(o = {}) {
         res.writeHead(answer.status, Object.fromEntries(answer.headers));
         return res.end(Buffer.from(await answer.arrayBuffer()));
       }
-      if (p === '/functions/v1/bug-report-bridge') { reports.push(JSON.parse(await readBody(req))); return send(res, 200, { ok: true }); }
+      if (p === '/functions/v1/bug-report-bridge') {   // the real function: it stores the row through bug_report_submit and posts to a Discord kept in memory
+        const body = req.method === 'POST' ? await readBody(req) : undefined;
+        const headers = Object.fromEntries(Object.entries(req.headers).filter(([, v]) => typeof v === 'string'));
+        const answer = await bridge(new Request(origin + req.url, { method: req.method, headers, body }));
+        if (answer.ok && body) reports.push(JSON.parse(body));
+        res.writeHead(answer.status, Object.fromEntries(answer.headers));
+        return res.end(Buffer.from(await answer.arrayBuffer()));
+      }
       if (p === '/__world/skip') return send(res, 200, await world.skip(Number(url.searchParams.get('minutes'))));
       if (p === '/__world/wait') return send(res, 200, await world.wait(Number(url.searchParams.get('minutes')), { away: url.searchParams.has('away') }));
       if (p === '/__world/days') return send(res, 200, await world.days(Number(url.searchParams.get('n'))));
@@ -766,7 +784,7 @@ export async function openWorld(o = {}) {
   await new Promise((r) => server.listen(o.port || 0, '127.0.0.1', r));
   origin = 'http://127.0.0.1:' + server.address().port;
   server.on('upgrade', (req, socket) => (req.url.startsWith('/realtime/v1/websocket') ? push.upgrade(req, socket) : socket.destroy()));
-  const unfence = fenceFetch(origin, offsite);
+  const unfence = fenceFetch(origin, offsite, discord);
 
   auth.issuer = await createIssuer(origin);
   auth.shim = createAuthShim({ db, issuer: auth.issuer, ttlS: Number.isFinite(o.tokenTtlS) ? o.tokenTtlS : 3600 });
@@ -774,7 +792,9 @@ export async function openWorld(o = {}) {
   verifyJwtFn = (token) => verifyJwt(token, { jwksUrl: origin + '/auth/v1/.well-known/jwks.json', issuer: auth.issuer.issuer });
   rest = createRest({ db, ipOf: auth.shim.ipOf, verify: verifyJwtFn });
   push = createPush(db, { watch: Number.isFinite(o.tokenTtlS) });
-  engine = await loadEngine(db, { HR_ENGINE_DB_URL: 'postgres://local-world@127.0.0.1:6543/local', HR_TICK_SHARED_SECRET: tickSecret, SUPABASE_URL: origin, SUPABASE_PUBLISHABLE_KEYS: '{"default":"sb_publishable_local_world"}' });
+  engine = await loadEngine(db, { HR_ENGINE_DB_URL: 'postgres://local-world@127.0.0.1:6543/local', HR_TICK_SHARED_SECRET: tickSecret, SUPABASE_URL: origin, SUPABASE_PUBLISHABLE_KEYS: '{"default":"sb_publishable_local_world"}',
+    DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/local-world' });
+  bridge = await loadBridge();
 
   /* THE WORLD TICK, the production path: the cron body queues signed POSTs (pg_net's shape), the handler verifies and settles them.
      The chain pins edge_url to production (Security M-5). Here pg_net is a queue this process drains into its own handler, so the URL
@@ -820,7 +840,7 @@ export async function openWorld(o = {}) {
   /* the ms the waits have moved the rows back since the last day turn (dayTurns only) */
   let waited = 0;
   const world = {
-    url: origin + '/play.html', origin, db, offsite, reports, tick, pushed: () => push.pushed(),
+    url: origin + '/play.html', origin, db, offsite, reports, discord, tick, pushed: () => push.pushed(),
     /** The client files this world was asked for: `served` (a Set of paths) and `missed` (every request answered 404). */
     asked,
     /** Skip `minutes` for every open hunt: move its clocks and world together, then settle the way the tick does. */

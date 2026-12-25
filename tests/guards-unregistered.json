@@ -307,6 +307,16 @@
         "selftest": false,
         "runner": "by hand: node tests/bug-digest-world.mjs --shots DIR"
       }
+    },
+    "report-world.mjs": {
+      "reason": "A MANUAL WALK, like tests/bug-digest-world.mjs: a player's bug report pressed, written and sent on the real play.html through the real bug-report-bridge over the replayed chain, on both interfaces, to the stored row and the Discord post (kept on this machine). The parts are proven in CI by tests/report-problem.mjs and tests/bug-report-bridge-bounds.mjs.",
+      "owner": "backend-architect",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/report-world.mjs --shots DIR"
+      }
     }
   },
   "$proof_baseline_comment": [

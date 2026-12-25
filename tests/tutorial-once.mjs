@@ -504,7 +504,7 @@ export async function rules(base) {
     const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('TO-20 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
     const say = (id, ...open) => { const c = I.stepCard(cx(...open), card(id)); return [c.title, c.text, c.shuts || null, (c.rings || []).length > 0]; };
     is('the open Hunt Report', [I.stepCard(cx('hunt-summary'), card('talent_point')).rings, I.reportStep(cx('hunt-summary'), card('talent_point'), true)],
-      [['[data-hs-win="hunt-summary"] :is([data-hs-act="rare-give"], [data-hs-act="rare-don"]):not([hidden]):not([disabled])', '[data-hs-win="hunt-summary"] .rp-close'], { title: 'Next: Talents', text: 'Close this report to spend Talent Points.' }]);
+      [['[data-hs-win="hunt-summary"] .rp-home:not([hidden])', '[data-hs-win="hunt-summary"] .rp-close'], { title: 'Next: Talents', text: 'Close this report to spend Talent Points.' }]);
     is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Close this report. Cook a meal, spend Talent Points and take a task before the next hunt.' });
     is('the report with the tips off', I.reportStep(cx('hunt-summary'), card('talent_point'), false), null);
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };

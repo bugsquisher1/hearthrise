@@ -2011,6 +2011,8 @@ const cases = {
       wm: { openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
     const town = row([]);
     if (/data-coach-ring/.test(town)) return 'a fresh hero\'s icon row rings ' + (town.match(/data-hs-open="[a-z-]+"[^>]*data-coach-ring/g) || []).join();
+    env.level = srvLevel(M, M.xp.charXpForLevel(8));   // sent to the Thicket: the Hunts icon carries the ring, once, last attribute
+    if ((row([]).match(/data-coach-ring/g) || []).length !== 1 || !/data-hs-open="hunts"[^>]*data-key="H" data-coach-ring="">/.test(row([]))) return 'a Level 8 hero\'s Hunts icon is not ringed: ' + row([]);
     if (/data-coach-ring/.test(row(['hunts']))) return 'with Hunts open an icon is still ringed';
     return null;
   },

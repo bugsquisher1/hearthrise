@@ -12,6 +12,7 @@
 //         kill rate stands while its Level XP is in band, and the start ground pays the most a kill may, its gold with its Level XP
 //   GR-6  a ground leans to gold or to Level XP by who lives there and only beside an open ground of the other kind it shares Levels with; both move by the one
 //         dial, its kill rate stands, and played on a lean it is solved back to the same numbers
+//   GR-7  a ground pays its entry Level what it pays its reference Level: raised by the fewest whole steps where it reads under it by more than the band, by none elsewhere
 //   GR-5  (--play) each ground is played for an hour by each party and pays within 20% of the rule's gold: a change to combat, gear or monsters that
 //         moved a ground's pay is refused here, and one command sets it right
 //   node tests/ground-rates.mjs             GR-1 to GR-4
@@ -33,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 import { DANGER_GROUNDS, PAY } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
 import { problems, readings } from '../tools/ground-rates.mjs';
-import { RATE_RULE, againstRule, leansOf, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, bareEntry, leansOf, solveEntrySteps, solveRates, isStart } from '../tools/lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = readFileSync(join(ROOT, 'src', 'data', 'danger.js'), 'utf8');
@@ -44,7 +45,7 @@ function typed(src) {
   if (a < 0 || b < 0) return ['GR-1 HARNESS: src/data/danger.js has no ROWS block'];
   const rows = src.slice(a, b).replace(/\/\*[\s\S]*?\*\//g, ''), ids = [...rows.matchAll(/^ {2}([a-z_]+): ground\(/gm)].map((m) => m[1]);
   const out = ids.length === Object.keys(DANGER_GROUNDS).length ? [] : ['GR-1 HARNESS: ' + ids.length + ' rows read of ' + Object.keys(DANGER_GROUNDS).length];
-  const keys = new Set(['refKillsHead', 'coinPm', 'rowsKillsHead', ...Object.values(GROUND_RATES).flatMap((r) => Object.keys(r))]);
+  const keys = new Set(['refKillsHead', 'coinPm', 'rowsKillsHead', 'entrySteps', ...Object.values(GROUND_RATES).flatMap((r) => Object.keys(r))]);
   for (const k of keys) for (const m of rows.matchAll(new RegExp('\\b' + k + '\\b', 'g'))) out.push('GR-1 ' + (rows.slice(0, m.index).match(/^ {2}([a-z_]+): ground\(/gm) || ['  a row']).pop().trim().split(':')[0] + ' types its own ' + k + ': node tools/ground-rates.mjs sets it');
   return out;
 }
@@ -87,7 +88,17 @@ function leanHolds(leans = leansOf, solve = solveRates) {
   return out;
 }
 
-const judge = ({ src = SRC, solve, leans, leanSolve, ...w } = {}) => [...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve), ...leanHolds(leans, leanSolve)];
+/* GR-7: a ground whose entry Level pays 0.7 of its reference, one inside the band, and the start ground */
+function entryHolds(solve = solveEntrySteps) {
+  const out = [], row = { entryLevel: 8, refLevel: 10 }, paid = (x, steps) => x * (1 + PAY.payStepXp) ** ((steps - PAY.levelSteps) * 2);
+  const steps = solve(0.7, row, PAY);
+  if (!(Number.isInteger(steps) && paid(0.7, steps) >= 1 && paid(0.7, steps - 1) < 1)) out.push('GR-7 an entry Level at 0.7 of the reference is raised to ' + paid(0.7, steps ?? PAY.levelSteps).toFixed(3));
+  if (Math.abs(bareEntry(paid(0.7, steps), { ...row, entrySteps: steps }, PAY) - 0.7) > 1e-9) out.push('GR-7 a raised entry Level measured again reads another number');
+  for (const [entry, who] of [[1 - RATE_RULE.goldBand + 0.001, row], [1.4, row], [0.5, { entryLevel: 1, refLevel: 3, openStep: 0 }], [0.5, { entryLevel: 9, refLevel: 9 }]]) if (solve(entry, who, PAY) !== null) out.push('GR-7 a ground was given steps of its own at ' + entry + ' on ' + JSON.stringify(who));
+  return out;
+}
+
+const judge = ({ src = SRC, solve, leans, leanSolve, entrySolve, ...w } = {}) => [...entryHolds(entrySolve), ...typed(src), ...problems(w).map((p) => 'GR-2 ' + p), ...ruleHolds(solve), ...leanHolds(leans, leanSolve)];
 
 const argv = process.argv.slice(2);
 if (argv.includes('--play')) {
@@ -103,6 +114,10 @@ if (argv.includes('--mutate')) {
   const without = (o, k) => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k));
   const planted = [
     ['a coin level typed on a row', { src: SRC.replace(row, row + 'coinPm: 9000, ') }, 'GR-1'],
+    ['first Levels typed on a row', { src: SRC.replace(row, row + 'entrySteps: 7, ') }, 'GR-1'],
+    ['an entry Level left under the reference', { entrySolve: () => null }, 'GR-7'],
+    ['steps of its own for every ground', { entrySolve: (e, r, p) => solveEntrySteps(e, r, p) ?? p.levelSteps + 5 }, 'GR-7'],
+    ['a ground never measured at its entry Level', { kept: { ...kept, muster_barrows: without(kept.muster_barrows, 'entry') } }, 'GR-2'],
     ['a kill rate typed on a row', { src: SRC.replace(row, row + 'refKillsHead: 130, ') }, 'GR-1'],
     ['the old rows rate typed on a row', { src: SRC.replace(row, row + 'rowsKillsHead: 130, ') }, 'GR-1'],
     ['a solved coin level nudged by hand', rates({ coinPm: GROUND_RATES[one].coinPm + 10 }), 'GR-2'],

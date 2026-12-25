@@ -580,18 +580,19 @@ const CASES = {
     }
     /* the pay's reference: refStep, where the reference company holds (a formula ground's monsters may stand at formulaStep) */
     const MR = DANGER_GROUNDS.muster_barrows, g = { id: 'muster_barrows' }, ref = MR.refStep;
+    const lean = (MR.xpPm ?? 1000) / 1000;
     /* (at the row's refLevel, 60, and at Levels under the entry: what the Level moves between and past them is the case level) */
     for (const L of [1, 9, 40, 60]) {
       const toNext = M.xp.charXpForLevel(L + 1) - M.xp.charXpForLevel(L);
-      const perHour = M.danger.levelShareXp(L, ref, g) * PAY.refKillsHead;
+      const perHour = (M.danger.levelShareXp(L, ref, g) * PAY.refKillsHead) / lean;   // less the ground's lean (src/data/ground-rates.js)
       if (Math.abs(perHour * M.danger.hoursForLevel(L) / toNext - 1) > 1e-9) return 'Level ' + L + ' at the reference step earns ' + perHour + ' an hour, the table ' + (toNext / M.danger.hoursForLevel(L));
       const deeper = M.danger.levelShareXp(L, ref + 1, g) / M.danger.levelShareXp(L, ref, g);
       if (Math.abs(deeper - (1 + PAY.payStepXp)) > 1e-9) return 'a step deeper pays x' + deeper;
       /* (the ceiling holds inside the band; past its top the case deep) */
       if (MR.topStep - ref > PAY.gapMax) return 'CONTROL: Muster reaches past the gap ceiling inside its band: read it here';
-      if (M.danger.levelShareXp(1, MR.topStep, g) / M.danger.levelShareAt(1, M.danger.refKillsOf(g)) > Math.pow(1 + PAY.payStepXp, PAY.gapMax) + 1e-9) return 'depth pays past the gap ceiling';
+      if (M.danger.levelShareXp(1, MR.topStep, g) / M.danger.levelShareAt(1, M.danger.refKillsOf(g)) / lean > Math.pow(1 + PAY.payStepXp, PAY.gapMax) + 1e-9) return 'depth pays past the gap ceiling';
       /* (Levels under the refLevel add their own steps, and the ceiling holds the sum: at the entry the top would pay past it) */
-      const E = MR.entryLevel, most = M.danger.levelShareAt(E, M.danger.refKillsOf(g)) * Math.pow(1 + PAY.payStepXp, Math.min(PAY.gapMax, MR.topStep - ref));
+      const E = MR.entryLevel, most = lean * M.danger.levelShareAt(E, M.danger.refKillsOf(g)) * Math.pow(1 + PAY.payStepXp, Math.min(PAY.gapMax, MR.topStep - ref));
       if (!(E < MR.refLevel)) return 'CONTROL: Muster\'s entry Level adds no steps';
       if (M.danger.levelShareXp(E, MR.topStep, g) > most * (1 + 1e-9)) return 'depth pays past the gap ceiling at Level ' + E;
       if (!(M.danger.levelShareXp(L, ref - 40, g) < M.danger.levelShareXp(L, ref, g))) return 'a shallower hold pays as much a kill';
@@ -1440,7 +1441,7 @@ const MUTANTS = [
   /* the designer's ruling (a), 2026-11-29: the real rows a release would move (a pack opened as `tools/pack.mjs ship` opens it: a named file).
      An open ground's gearLevel cannot be planted deeper (danger.js refuses a piece dropped at two item Levels at load), so the band reading
      past the real rows is the case's fixtures' */
-  { name: 'a piece the band 5 grounds were measured in loses its open drop', case: 'traitorder', edits: [['src/data/grounds/hasks_ford/pack.js', ", { id: 'warband_bulwark', everyHours: 15, ch: 0.000524, band: 'rare' }", '']] },
+  { name: 'a piece the band 5 grounds were measured in loses its open drop', case: 'traitorder', edits: [['src/data/grounds/hasks_ford/pack.js', ", { id: 'warband_bulwark', everyHours: 15, ch: 0.000821, band: 'rare' }", '']] },
   { name: 'a ground off the scale opens', case: 'traitorder', edits: [['src/data/grounds/unmarked_catacombs/pack.js', "  status: 'staged',\n  sql: null,", "  status: 'open',\n  sql: '2099-01-01-pack-unmarked_catacombs.generated.sql',"]] },
 ];
 

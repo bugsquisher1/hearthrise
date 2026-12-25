@@ -59,7 +59,9 @@ import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.m
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
 export const OFF = 0.17, PICK_OFF = 110, ROAD_OFF = 0.7;
-export const SOLO_HELD = Object.freeze(['bellstone_cut', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
+export const SOLO_HELD = Object.freeze(['millrace_sewer', 'bellstone_cut', 'coppercap_warrens', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
+/* the Sewer (Levels 5 to 9, an hour or two of a hero's life): a lone hammer is told 1580 there, 1.33 times a four's net a head, and no more is let past */
+export const SOLO_FIRST_PM = Object.freeze({ millrace_sewer: 1600 });
 /* what a four's hour at the Sewer keeps four Levels past its band: 918 of 1000 told at fadeSteps 6, 820 at 10, 400 at 55 */
 export const FIRST_NIGHT_PM = 870;
 /* GA-ON: the early road's grounds that share Levels, the earlier first */
@@ -180,7 +182,7 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
   /* GA-SOLO: every lone role and the pair against the four, at its hold, on both bars, Level by Level through the band */
   let lone = 0;
   for (const g of SOLO_HELD) {
-    const [lo, hi] = HUNT_INDEX[g].band, xpPm = DANGER_GROUNDS[g].xpPm ?? 1000, most = SOLO_MAX_PM * (xpPm < 1000 ? 2 - xpPm / 1000 : 1);
+    const [lo, hi] = HUNT_INDEX[g].band, xpPm = DANGER_GROUNDS[g].xpPm ?? 1000, most = (SOLO_FIRST_PM[g] ?? SOLO_MAX_PM) * (xpPm < 1000 ? 2 - xpPm / 1000 : 1);
     for (let L = lo; L <= hi; L++) for (const own of [false, true]) {
       const four = pay(g, { level: L, size: 4, role: null, own: own ? 4 : 0, open: 4000 });
       for (const [shape, size] of [['pair', 2], ['melee_dps', 1], ['ranger', 1], ['mage', 1], ['healer', 1], ['tank', 1]]) {
@@ -241,10 +243,10 @@ export function mutants(w, files) {
     /* THE FIRST NIGHT, PLANTED: the Sewer at fadeSteps 55 (400 of its top's hour at Level 13), and a Sewer that never fades */
     ['the Sewer drops to its floor four Levels past its band (fadeSteps 55)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp * 0.5), net: Math.round(p.net * 0.3) } : p)), advise, w, files]],
     ['the Sewer fades 10 steps a Level past its band, not 6 (a night from Level 7 at 0.86 to 0.94 of v0.3.38\'s Level XP)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp / 1.007 ** (4 * (c.level - 9))), net: Math.round(p.net / 1.007 ** (4 * (c.level - 9))) } : p)), advise, w, files]],
-    ['the Sewer keeps its pay through the Thicket\'s Levels', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 && c.level < 15 ? { ...p, xp: 1400, net: 1150 } : p)), advise, w, files]],
+    ['the Sewer keeps its pay through the Thicket\'s Levels', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 && c.level < 15 ? { ...p, xp: 1600, net: 1350 } : p)), advise, w, files]],
     /* THE THICKET'S FIRST LEVELS WITHOUT ITS entrySteps, PLANTED (the played hour of 2026-12-23 over 1.007 to the power of 28 at 8 and 14 at 9), and its XP alone */
     ['the Thicket pays Levels 8 and 9 no more than its Depth does', 'GA-ON', [moved((h, c, p) => (h === 'meadowbrook_thicket' && c.level < 10 ? { ...p, xp: Math.round(p.xp / 1.007 ** (14 * (10 - c.level))), net: Math.round(p.net / 1.007 ** (14 * (10 - c.level))) } : p)), advise, w, files]],
-    ['the Sewer out-levels the Thicket at 8 and 9 for the same hour', 'GA-ON', [moved((h, c, p) => (h === 'millrace_sewer' && (c.level === 8 || c.level === 9) ? { ...p, xp: p.xp + 200, net: p.net - 200 } : p)), advise, w, files]],
+    ['the Sewer out-levels the Thicket at 8 and 9 for the same hour', 'GA-ON', [moved((h, c, p) => (h === 'millrace_sewer' && (c.level === 8 || c.level === 9) ? { ...p, xp: p.xp + 300, net: p.net - 300 } : p)), advise, w, files]],
     /* S-126 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
     ['a lone hammer farms Bellstone Cut (S-126 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
     ['a pair on Bellstone Cut is paid 1.5 of the four\'s head', 'GA-SOLO', [(h, c) => { const p = payPm(h, c); if (!p || h !== 'bellstone_cut' || c.size !== 2) return p; const f = payPm(h, { ...c, size: 4, own: c.own ? 4 : 0 }); return { ...p, net: Math.round(f.net * 1.5) }; }, advise, w, files]],

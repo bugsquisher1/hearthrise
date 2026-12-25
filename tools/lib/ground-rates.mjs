@@ -6,6 +6,7 @@
 //   refKillsHead  the kills a head an hour the hours table is split over
 //   coinPm        the ground's coin level
 //   xpPm          a leaning ground's Level XP, permille of the rule's; absent, 1000
+//   entrySteps    the steps of pay each Level under the reference adds, on a ground that would pay its first Levels under the rule; absent, PAY.levelSteps
 // They live in src/data/ground-rates.js (tools/ground-rates.mjs writes it), beside the readings they came from (tools/balance-program/ground-pay-rates.json).
 // Coin a kill is linear in coinPm, a kill's Level XP and its drop chances in 1 / refKillsHead, and no fight reads either, so one play solves both.
 //
@@ -20,6 +21,9 @@
 //             who lives there (`purse`: the families that carry money; `purseShare`: how many of its spawns must), and a ground leans only while an open
 //             ground of the other kind shares some of its Levels, so a lean is always a choice between two grounds. Level XP leans by the row's
 //             `xpPm` (danger.js levelShareXp), never its kill rate, so no drop chance moves
+// THE FIRST LEVELS. A party at a ground's entry Level holds shallower than at its reference, so the ground can pay it under the rule and under the ground it
+// came from. The same two parties hunt it at its entry Level, and where their gold there is under the reference Level's by more than the band, the pay
+// of the Levels between rises to it, Level XP and gold alike. Never typed: three grounds carried a hand's number until 2026-12-25, and one paid 1.9 of the wage at its entry.
 // THE START GROUND (a row with openStep) is hunted in minutes and has its own clock (Tyler 2026-12-19, "3-5 minutes ish"): a kill there pays the most a
 // kill may (PAY.refKillsHead) and its gold keeps pace with its Level XP.
 // PARTIES ARE PLAYED WITH NO LEARNED TALENTS, as the hours table and the wage were cut: Talents lift every ground of a Level alike (2026-12-24: x1.2
@@ -65,4 +69,18 @@ export function solveRates(reading, row, wage, floor, lean = 0, rule = RATE_RULE
   const want = wage * rule.gold * (isStart(row) ? (off * played.refKillsHead) / refKillsHead : 1 + rule.lean * lean), loot = (lootH * played.refKillsHead) / refKillsHead;
   if (!(want > loot)) throw new Error('ground-rates: the loot alone is worth ' + Math.round(loot) + ' an hour, over the ' + Math.round(want) + ' the ground pays');
   return { refKillsHead, coinPm: Math.max(COIN_TO, Math.round((played.coinPm * (want - loot)) / coinH / COIN_TO) * COIN_TO), ...(xpPm === 1000 ? {} : { xpPm }) };
+}
+
+/** `ofRef`, what the entry Level's gold is of the reference Level's (each over its own Level's wage), as it would read with no steps of the ground's own. */
+export const bareEntry = (ofRef, row, pay) => ofRef / (1 + pay.payStepXp) ** (((row.entrySteps ?? pay.levelSteps) - pay.levelSteps) * (row.refLevel - row.entryLevel));
+
+/**
+ * The steps of pay each Level under `row.refLevel` adds, or null where the ground keeps `pay.levelSteps`: the fewest whole steps that bring the entry
+ * Level's gold to the reference Level's. `entry`: a bareEntry reading. `pay`: PAY (levelSteps, payStepXp).
+ */
+export function solveEntrySteps(entry, row, pay, rule = RATE_RULE) {
+  const under = row.refLevel - row.entryLevel;
+  if (isStart(row) || !(under > 0)) return null;
+  if (!(Number.isFinite(entry) && entry > 0)) throw new Error('ground-rates: not an entry reading: ' + JSON.stringify(entry));
+  return entry >= 1 - rule.goldBand ? null : pay.levelSteps + Math.ceil(-Math.log(entry) / Math.log(1 + pay.payStepXp) / under - 1e-9);
 }

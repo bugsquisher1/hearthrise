@@ -9,7 +9,7 @@ export const GROUND_RATES = Object.freeze({
   muster_barrows: Object.freeze({ refKillsHead: 120, coinPm: 6070, xpPm: 1150 }),
   hasks_ford: Object.freeze({ refKillsHead: 150, coinPm: 10530, xpPm: 1150 }),
   catacomb_bone_wing: Object.freeze({ refKillsHead: 180, coinPm: 4080 }),
-  meadowbrook_thicket: Object.freeze({ refKillsHead: 125, coinPm: 31340 }),
+  meadowbrook_thicket: Object.freeze({ refKillsHead: 125, coinPm: 31340, entrySteps: 14 }),
   wickstead: Object.freeze({ refKillsHead: 155, coinPm: 11930 }),
   millrace_sewer: Object.freeze({ refKillsHead: 120, coinPm: 7040 }),
   mill_cellar: Object.freeze({ refKillsHead: 120, coinPm: 131900 }),

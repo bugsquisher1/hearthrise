@@ -24,7 +24,7 @@ import { HUNT_INDEX, OPEN_HUNTS } from '../src/data/hunts.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { wage } from '../src/data/wage.js';
 import { packPrint } from './lib/danger-band.mjs';
-import { RATE_RULE, againstRule, leansOf, solveRates } from './lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, bareEntry, isStart, leansOf, solveEntrySteps, solveRates } from './lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'src', 'data', 'ground-rates.js'), READINGS = join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json');
@@ -35,7 +35,12 @@ export const readings = () => JSON.parse(readFileSync(READINGS, 'utf8')).grounds
 export const printOf = (g) => packPrint(HUNT_GROUNDS[g], MONSTERS, monstersOn, DANGER_GROUNDS[g].monsters, DANGER_GROUNDS[g].formulaStep);
 /** Which way every ground leans, read off who lives there and which grounds are open. */
 export const LEANS = Object.freeze(leansOf(DANGER_GROUNDS, HUNT_INDEX, OPEN_HUNTS.map((h) => h.id), MONSTERS));
-const solved = (g, reading) => solveRates(reading, DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel), PAY.refKillsHead, LEANS[g]);
+const solved = (g, reading) => {
+  const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY);
+  return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...(entrySteps === null ? {} : { entrySteps }) };
+};
+/** A ground whose first Levels are played too: any with Levels under its reference. */
+export const hasEntry = (g) => !isStart(DANGER_GROUNDS[g]) && DANGER_GROUNDS[g].entryLevel < DANGER_GROUNDS[g].refLevel;
 const against = (g, reading) => againstRule(reading, DANGER_GROUNDS[g], wage(DANGER_GROUNDS[g].refLevel), LEANS[g]);
 const round = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -44,6 +49,7 @@ export function problems({ grounds = DANGER_GROUNDS, rates = GROUND_RATES, kept 
   const out = [];
   for (const g of Object.keys(grounds)) {
     if (!kept[g] || !rates[g]) { out.push(`${g} was never measured: node tools/ground-rates.mjs --write --grounds ${g}`); continue; }
+    if (hasEntry(g) && !kept[g].entry) { out.push(`${g} was never measured at its entry Level: node tools/ground-rates.mjs --write --grounds ${g}`); continue; }
     const want = solve(g, kept[g]), have = rates[g];
     for (const k of new Set([...Object.keys(want), ...Object.keys(have)])) if (want[k] !== have[k]) out.push(`${g} ${k} is ${have[k]} and its played hunts give ${want[k]}: a typed number, or --solve is owed`);
     if (kept[g].print !== print(g)) out.push(`${g}'s monsters changed since it was measured: node tools/ground-rates.mjs --write --grounds ${g}`);
@@ -52,10 +58,17 @@ export function problems({ grounds = DANGER_GROUNDS, rates = GROUND_RATES, kept 
   return out;
 }
 
+/* the entry Level's gold a head an hour over its wage, of the reference Level's over its own */
+const entryOfRef = (g, got) => {
+  const row = DANGER_GROUNDS[g], sum = (tail) => RATE_RULE.parties.reduce((a, s) => a + got[g + ':' + s[0] + tail].incomeHeadH, 0);
+  return (sum(':entry') / wage(row.entryLevel)) / (sum('') / wage(row.refLevel));
+};
+
 /** Play `grounds` with the rule's parties and read each one: { ground: reading }. */
 export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE.hours, workers = Math.max(1, cpus().length) } = {}) {
   const { playCells, tableRate } = await import('./balance-program/redesign/held-four.mjs');
   const cells = grounds.flatMap((g) => RATE_RULE.parties.map((styles) => ({ id: g + ':' + styles[0], ground: g, L: DANGER_GROUNDS[g].refLevel, styles, risk: 'steady', hours, seeds, holdLevel: true, personalLoot: true })));
+  for (const g of grounds) if (hasEntry(g)) for (const styles of RATE_RULE.parties) cells.push({ id: g + ':' + styles[0] + ':entry', ground: g, L: DANGER_GROUNDS[g].entryLevel, styles, risk: 'steady', hours, seeds, holdLevel: true, personalLoot: true });
   const got = await playCells(ROOT, cells, { workers }), out = {};
   for (const g of grounds) {
     const L = DANGER_GROUNDS[g].refLevel, table = await tableRate(ROOT, L), each = RATE_RULE.parties.map((s) => got[g + ':' + s[0]]);
@@ -64,13 +77,13 @@ export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE
       played: { refKillsHead: DANGER_GROUNDS[g].refKillsHead ?? PAY.refKillsHead, coinPm: DANGER_GROUNDS[g].coinPm ?? PAY.coinPm,
         ...(DANGER_GROUNDS[g].xpPm ? { xpPm: DANGER_GROUNDS[g].xpPm } : {}) },
       killsHead: Math.round(mean((x) => x.killsH / 4)), deaths: each.reduce((a, x) => a + x.deaths, 0), byParty: Object.fromEntries(RATE_RULE.parties.map((s, i) => [s[0], { xp: round(each[i].xpHeadH / table, 3), goldH: Math.round(each[i].incomeHeadH) }])),
-      print: printOf(g) };
+      ...(hasEntry(g) ? { entry: round(bareEntry(entryOfRef(g, got), DANGER_GROUNDS[g], PAY), 3) } : {}), print: printOf(g) };
   }
   return out;
 }
 
 const dataFile = (rates) => readFileSync(DATA, 'utf8').replace(/(export const GROUND_RATES = Object\.freeze\(\{\n)[\s\S]*?(\n\}\);)/, (_, a, z) => a
-  + Object.entries(rates).map(([g, r]) => `  ${g}: Object.freeze({ refKillsHead: ${r.refKillsHead}, coinPm: ${r.coinPm}${r.xpPm ? `, xpPm: ${r.xpPm}` : ''} }),`).join('\n') + z);
+  + Object.entries(rates).map(([g, r]) => `  ${g}: Object.freeze({ refKillsHead: ${r.refKillsHead}, coinPm: ${r.coinPm}${r.xpPm ? `, xpPm: ${r.xpPm}` : ''}${r.entrySteps ? `, entrySteps: ${r.entrySteps}` : ''} }),`).join('\n') + z);
 function write(kept) {
   const all = Object.keys(DANGER_GROUNDS).filter((g) => kept[g]);
   writeFileSync(READINGS, JSON.stringify({ _why: 'What two parties made on each ground, and the numbers they were paid by while they played (tools/ground-rates.mjs --write). Never edited by hand.', rule: RATE_RULE,
@@ -94,8 +107,11 @@ async function main() {
     for (const g of only) {
       const a = against(g, got[g]);
       const out = has('all') || !kept[g] || Math.abs(a.gold - 1) > RATE_RULE.goldBand || Math.abs(a.xp - 1) > RATE_RULE.xpBand;
-      if (out) { kept[g] = got[g]; moved.push(g); } else if (kept[g].print !== got[g].print) kept[g] = { ...kept[g], print: got[g].print };
-      console.log(line(g, got[g]) + (out ? `  -> kills ${solved(g, got[g]).refKillsHead}, coin ${solved(g, got[g]).coinPm} (was ${got[g].played.refKillsHead}, ${got[g].played.coinPm})` : ''));
+      if (out) { kept[g] = got[g]; moved.push(g); } else {
+        const far = hasEntry(g) && !(Math.abs(got[g].entry / kept[g].entry - 1) <= RATE_RULE.goldBand);
+        kept[g] = { ...kept[g], ...(far ? { entry: got[g].entry } : {}), print: got[g].print };
+      }
+      console.log(line(g, got[g]) + (hasEntry(g) ? `  entry ${got[g].entry.toFixed(2)} of it` : '') + (out ? `  -> kills ${solved(g, got[g]).refKillsHead}, coin ${solved(g, got[g]).coinPm} (was ${got[g].played.refKillsHead}, ${got[g].played.coinPm})` : ''));
     }
     write(kept);
     console.log(`ground-rates: ${moved.length} of ${only.length} solved again. Owed when any moved: the whole-catalogue files and the pay rows (tools/balance-program/redesign/ground-pay.mjs)`);

@@ -61,12 +61,7 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [
-  {
-   "kind": "home",
-   "what": "src/data/danger.js#DANGER_GROUNDS (danger.formula-step) matches no binding that holds a typed number"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -8526,7 +8521,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, entrySteps: 16, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8546,7 +8541,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160, refHeld: 120, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
+     "text": "mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160, refHeld: 120, fadeSteps: 22, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8566,7 +8561,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),",
+     "text": "coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, fadeSteps: 3, topLevel: 50, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8606,7 +8601,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "the_tanyards: ground({ refStep: 150, floorStep: 95, topStep: 215, refHeld: 180, fadeSteps: 20, topLevel: 104, entrySteps: 3, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),",
+     "text": "the_tanyards: ground({ refStep: 150, floorStep: 95, topStep: 215, refHeld: 180, fadeSteps: 20, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {
@@ -8715,7 +8710,7 @@
    "rows": {
     "what": "the event room (EVENT_GROUNDS, the Mill Pond at 200) and the scale grounds whose measured reference company holds off the formula's anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, the Warrens, the Slake, the Pyre Field, Krell's Hold, Wickstead, the Sewer, Carter's Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep; the staged Bellstone Cut, Hobb's Fell and the Saltings, and the open Icehouse and Ash Gardens, cut by tools/new-ground.mjs, 2026-12-13/16)",
     "homes": [
-     "src/data/danger.js#DANGER_GROUNDS"
+     "src/data/danger.js#ROWS"
     ]
    },
    "flags": [
@@ -8726,7 +8721,7 @@
     }
    ],
    "evidence": "MEASURED (lane/monster-roles-ford-wings: the Bone Wing's Steady mixed four at Level 175 held 440 against the anchor 520, 8 seeds x 10 h, tools/balance-program/redesign/tuning/roles/after)",
-   "authored": "4d88f6b28584e1e4"
+   "authored": "c8dbeeb9a6b6aa35"
   },
   {
    "id": "event.world-boss-room",
@@ -10381,7 +10376,7 @@
    "name": "A ground pays its first Levels at its own rate",
    "sites": [],
    "definition": "from a ground's entryLevel up, each Level of a hero under the row's refLevel adds the row's entrySteps (PAY.levelSteps where unset) own steps to the gap its Level XP and its coin are paid by (src/core/hunt/danger.js entryGap, inside levelGap and gapOf's ceilings); at and over refLevel nothing moves; drops read no Level",
-   "range": "whole steps from PAY.levelSteps (tools/gen-danger.mjs refuses fewer). The Warrens' 7: at 36 the four's Level XP an hour is the Cut's at 35 or more; at 5 the hour fell 14%, at 2 a quarter",
+   "range": "whole steps from PAY.levelSteps (tools/gen-danger.mjs refuses fewer). Solved by tools/lib/ground-rates.mjs solveEntrySteps: the fewest that bring the entry Level's gold to the reference Level's, only where it reads more than goldBand under it",
    "touches": "which ground pays a company most as it arrives, so the road's pick; no fight, no drop, no server ceiling (the coin's is read at the entry Level, the XP's at PAY.gapMax)",
    "outcomes": [
     "levelXpPerH",
@@ -10423,14 +10418,14 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "a ground's first Levels (entrySteps, whole steps a Level under refLevel; PAY.levelSteps where unset; lane/small-company-pay)",
+    "what": "a ground's first Levels (entrySteps, whole steps a Level under refLevel; PAY.levelSteps where unset), solved",
     "homes": [
-     "src/data/danger.js#ROWS"
+     "src/data/ground-rates.js#GROUND_RATES"
     ]
    },
    "flags": [],
-   "evidence": "MEASURED (lane/small-company-pay 2026-12-18, held-four, the starter four held, 3 seeds x 1 h at 2, 5 and 7, then ground-pay.mjs on the Warrens, seeds 1 and 2)",
-   "authored": "37d414280196a5f2"
+   "evidence": "MEASURED (2026-12-25, tools/ground-rates.mjs: the rule's two parties at every ground's entry Level; three numbers typed since 2026-12-18 went)",
+   "authored": "2b0ff7724d75e613"
   },
   {
    "id": "danger.party-pay",
@@ -13326,7 +13321,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, entrySteps: 16, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
+     "text": "meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),",
      "binding": "ROWS"
     }
    ],
@@ -19681,7 +19676,6 @@
    "keys": [
     "bossXpPm",
     "entryLevel",
-    "entrySteps",
     "fadeSteps",
     "floorStep",
     "formulaStep",
@@ -19701,6 +19695,7 @@
    "pin": "keys",
    "keys": [
     "coinPm",
+    "entrySteps",
     "refKillsHead",
     "xpPm"
    ]

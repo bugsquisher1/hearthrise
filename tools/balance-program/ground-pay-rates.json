@@ -51,6 +51,7 @@
      "goldH": 21800
     }
    },
+   "entry": 0.989,
    "print": "06453719f7056c77"
   },
   "hasks_ford": {
@@ -73,6 +74,7 @@
      "goldH": 21006
     }
    },
+   "entry": 1.002,
    "print": "385e265606cb6549"
   },
   "catacomb_bone_wing": {
@@ -95,6 +97,7 @@
      "goldH": 38457
     }
    },
+   "entry": 0.945,
    "print": "add23be43d8ea656"
   },
   "meadowbrook_thicket": {
@@ -117,6 +120,7 @@
      "goldH": 14551
     }
    },
+   "entry": 0.848,
    "print": "31bf3e2c4298cc1c"
   },
   "wickstead": {
@@ -139,6 +143,7 @@
      "goldH": 15749
     }
    },
+   "entry": 0.937,
    "print": "170d8c1739b96546"
   },
   "millrace_sewer": {
@@ -161,6 +166,7 @@
      "goldH": 17116
     }
    },
+   "entry": 0.994,
    "print": "6e03b31c1d2e4dea"
   },
   "mill_cellar": {
@@ -205,6 +211,7 @@
      "goldH": 16827
     }
    },
+   "entry": 0.997,
    "print": "22c7c96340711dcf"
   },
   "quickthorn_maze": {
@@ -227,6 +234,7 @@
      "goldH": 16293
     }
    },
+   "entry": 0.979,
    "print": "ed1a07f392250ca4"
   },
   "bellstone_cut": {
@@ -249,6 +257,7 @@
      "goldH": 17716
     }
    },
+   "entry": 0.945,
    "print": "dd36421399087c38"
   },
   "hobbs_fell": {
@@ -271,6 +280,7 @@
      "goldH": 21840
     }
    },
+   "entry": 1.006,
    "print": "57e9015d6e0a034c"
   },
   "coppercap_warrens": {
@@ -293,6 +303,7 @@
      "goldH": 20420
     }
    },
+   "entry": 1.047,
    "print": "f1f434304c6ceaf6"
   },
   "greenfire_smelter": {
@@ -315,6 +326,7 @@
      "goldH": 20744
     }
    },
+   "entry": 1.007,
    "print": "c1c837451c1f1f8b"
   },
   "the_slake": {
@@ -337,6 +349,7 @@
      "goldH": 22049
     }
    },
+   "entry": 1.033,
    "print": "fd5f34ef46e65df6"
   },
   "the_saltings": {
@@ -359,6 +372,7 @@
      "goldH": 26038
     }
    },
+   "entry": 0.968,
    "print": "82b905e5ce11c12e"
   },
   "pyre_field": {
@@ -381,6 +395,7 @@
      "goldH": 23894
     }
    },
+   "entry": 1.042,
    "print": "13fb7306dd123d43"
   },
   "the_icehouse": {
@@ -403,6 +418,7 @@
      "goldH": 21042
     }
    },
+   "entry": 0.963,
    "print": "5116e6ee52452d03"
   },
   "krells_hold": {
@@ -425,6 +441,7 @@
      "goldH": 28824
     }
    },
+   "entry": 0.977,
    "print": "5328ed4a63d55163"
   },
   "ash_gardens": {
@@ -447,6 +464,7 @@
      "goldH": 24560
     }
    },
+   "entry": 1.014,
    "print": "a42f0ff9911cf6be"
   },
   "the_tanyards": {
@@ -469,6 +487,7 @@
      "goldH": 28013
     }
    },
+   "entry": 0.989,
    "print": "3435f10f31dea689"
   },
   "lime_kilns": {
@@ -491,6 +510,7 @@
      "goldH": 29284
     }
    },
+   "entry": 0.94,
    "print": "d1d20f2227be5763"
   },
   "carters_rest": {
@@ -513,6 +533,7 @@
      "goldH": 29008
     }
    },
+   "entry": 1.029,
    "print": "ddcaabb95b97356c"
   },
   "ox_road": {
@@ -535,6 +556,7 @@
      "goldH": 34741
     }
    },
+   "entry": 1.008,
    "print": "e0b1f3a4304c6432"
   },
   "wyvern_roost": {
@@ -557,6 +579,7 @@
      "goldH": 36749
     }
    },
+   "entry": 1.015,
    "print": "9f748da1481b6d3e"
   },
   "sallow_moss": {
@@ -579,6 +602,7 @@
      "goldH": 31430
     }
    },
+   "entry": 0.977,
    "print": "380986fc515b40c3"
   },
   "cobalt_delvings": {
@@ -601,6 +625,7 @@
      "goldH": 33240
     }
    },
+   "entry": 0.995,
    "print": "a81a74b0aaf50bc9"
   },
   "charwood": {
@@ -623,6 +648,7 @@
      "goldH": 34354
     }
    },
+   "entry": 1.009,
    "print": "343ac84687e56909"
   },
   "catacomb_flooded_wing": {
@@ -645,6 +671,7 @@
      "goldH": 34438
     }
    },
+   "entry": 1.08,
    "print": "d47fe2de68d076f9"
   },
   "gallowgate": {
@@ -667,6 +694,7 @@
      "goldH": 34856
     }
    },
+   "entry": 0.986,
    "print": "b1c405ee61a99505"
   }
  }

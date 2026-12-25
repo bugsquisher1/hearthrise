@@ -206,8 +206,8 @@ const ROWS = {
      refStep. THE DEPTH FOUR (lane/v0313-depth, 2026-12-15; DEPTH_FOUR below): refHeld and topStep are where the four every account hunts as
      holds (MID at refLevel, BIS at the top Level); refStep, the floor (its margin one depth of the mixed four's own band) and the pay stay on
      the mixed four the hours table is read on, so the depth four moved no opening step.
-     entrySteps (lane/small-company-pay, 2026-12-18; src/core/hunt/danger.js entryGap): the steps of pay each Level of a hero UNDER refLevel adds, in place of
-     PAY.levelSteps, where a ground's first Levels would pay under the ground before it; absent, PAY.levelSteps. The fade's mirror (fadeSteps).
+     entrySteps (src/core/hunt/danger.js entryGap): the steps of pay each Level of a hero UNDER refLevel adds, in place of PAY.levelSteps, so a ground pays
+     its entry Level what it pays its reference Level. Solved, never typed: ground-rates.js (tools/lib/ground-rates.mjs THE FIRST LEVELS). Absent, PAY.levelSteps.
      refStep is THE PAY'S REFERENCE, where the reference company holds (the pay's grain, refTo): its kills a head and its coin level
      were measured there, so a kill there pays the hours table and the wage (src/core/hunt/danger.js refOf and gapOf, the store's depth
      src/core/wage.js depthStep and the server's hr_danger_grounds.ref_step). A formula ground's monsters may stand elsewhere (formulaStep).
@@ -282,10 +282,7 @@ const ROWS = {
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
      coin sat at 0.08 of the wage); evidence tools/balance-program/redesign/grounds. The Thicket re-cut on 29 7.5's own kit once iron took
      item Level 20 (lane/scale-grounds-2): its strong four in tier 0 holds 170, where it held the old top 190 in iron. */
-  /* entrySteps 16 (the designer, 2026-12-23; 12-targets 41): the Sewer paid a four more than the Thicket at 8 and 9 (played: 6 to 17% more Level XP and
-     15 to 30% more gold at the hold), since its party holds deeper there after the party order fix. Each early ground pays more than the one before it
-     (owner 2026-12-22), so at 8 the Thicket pays 28 steps more and at 9 14; from 10 up nothing moves. Pay only, as the Warrens' below */
-  meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, entrySteps: 16, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),
+  meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refHeld: 155, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),
   /* THE LAST BRONZE GROUNDS (lane/scale-grounds-sweep step 2; 12-targets 8.3): Wickstead (8-18) and the Sewer (5-19) inside tier 0, so every
      cell wears bronze (29 7.5); formulaStep 70 as on the first grounds, the band, kill rate and coin level measured (new-ground.mjs --hold-level).
      WICKSTEAD FROM LEVEL 10 RE-MEASURED (lane/set-reds-v0310, 2026-12-13; CC-2): the Level 10 floor's formula rows paid the reference hour 1.16 of
@@ -314,12 +311,13 @@ const ROWS = {
      0.78 and Wyvern 0.81. A ground that fades owes the next ground's step up (tests/ground-advice.mjs GA-STEP, MOVE_ON_PM): at 3 the four back at its
      hold one Level past was told 975 on the Muster against the Pyre Field's 903, and 730 on the Glade against the Warrens' 750, so they fade as
      Hobb's Fell and Bellstone do: the Muster at 30 a Level, the Glade at 18 (estimated 1.18x and 1.16x one Level past; ground-pay.mjs re-measured
-     their rows past the band). Inside every band nothing moves */
+     their rows past the band). Inside every band nothing moves. The Glade at 22 since it pays more Level XP and the Warrens less (2026-12-25: 1.08x one
+     Level past at 18, 1.11x at 22) */
   /* THE JUNK CUT (lane/hunt-drops-2, 2026-12-20; the hunt-drops design, approved by Tyler): the fourteen Commons no trade, bench or flame took left
      every drop table, and what the shop paid for them went into the kill's coin: coinPm x (1 + their sale a kill / the coin a kill), to the nearest
      10, on the nine open grounds where that is 10 or more (the Cellar 1.0%, the Warrens 1.1%, Wickstead 0.9%, the Sewer 0.5%, the rest under it) */
   /* TWO STEPS IN A ROW (owner 2026-12-22): the Sewer 5 to 9, the Thicket 8 to 14, Wickstead 12 to 18, each step paying more Level XP than the one before it.
-     The Sewer has no entrySteps (its 10 broke level-curve C6); tests/danger-band-pins.json says what each hand-set number was measured at */
+     tests/danger-band-pins.json says what each hand-set number was measured at */
   /* refKillsHead 140 -> 155 (2026-12-23): each weapon type has its own abilities and its Counter on the starting bar, so the hammer four kills faster. Set
      on eleven grounds once the abilities sat on release 1's fights: C7 read 1.20x to 1.31x the hours table, 1.14x to 1.16x now; tests/danger-band-pins.json */
   wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refHeld: 120, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),
@@ -339,7 +337,7 @@ const ROWS = {
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,
      the C-target cells in grounds/c-targets). The Glade's fresh four holds step 8, so its floor is the scale's first step */
   /* coinPm 9300 by hand (the designer, lane/levels-19-31 2026-12-17): the reason is the pin's "hand" (tests/danger-band-pins.json) */
-  mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160, refHeld: 120, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),
+  mosslight_glade: ground({ refStep: 60, floorStep: 10, topStep: 160, refHeld: 120, fadeSteps: 22, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),
   /* QUICKTHORN MAZE (the designer, 2026-12-23): the second choice beside the Glade, 18-27, iron and ladder tier 2 as the Glade. STAGED. A pair with the
      Glade, not a step past it: its pay is the Glade's at the same Levels, by hand (the pack's header) */
   quickthorn_maze: ground({ refStep: 165, floorStep: 150, topStep: 285, refHeld: 255, fadeSteps: 18, topLevel: 27, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('quickthorn_maze'), entryLevel: 18, refLevel: 22, monsters: 'formula' }),
@@ -376,11 +374,7 @@ const ROWS = {
      1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even).
      topLevel 70 -> 69 (2026-12-24): at 70 a lone tank back at the hold still levelled 6% faster here than on the Pyre Field, which opens at 70 */
   hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, fadeSteps: 32, topLevel: 69, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
-  /* entrySteps 7 (the designer, lane/small-company-pay 2026-12-18): a four moving up from the Cut at 35 lost a quarter of its hour at 36 (XP 1,170 and gold
-     1,050 to 930 and 737), and the Cut paid more from 32. Under the Warrens' reference Level (41) each Level adds 7 steps of pay, not 2: at 36 the four's XP an
-     hour now rises over the Cut's at 35 and its gold falls 16%, not 29%; from 41 up nothing moves. At 5 the hour still fell 14%; coinPm would have paid the whole
-     band over the wage. Pay only: no fight, drop or server ceiling reads it */
-  coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),
+  coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, fadeSteps: 3, topLevel: 50, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),
   /* THE GREENFIRE SMELTER (the designer, 2026-12-23): the second choice beside the Warrens, 36-46, steel and ladder tier 3 as the Warrens. STAGED. A pair
      with the Warrens, not a step past them: its pay is the Warrens' at the same Levels, by hand (the pack's header) */
   greenfire_smelter: ground({ refStep: 145, floorStep: 130, topStep: 265, refHeld: 205, fadeSteps: 3, topLevel: 46, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('greenfire_smelter'), entryLevel: 36, refLevel: 41, monsters: 'formula' }),
@@ -408,9 +402,7 @@ const ROWS = {
      gear an open ground drops or the Shop sells (09-crafting 4.13 as re-ruled, tools/lib/open-gear.mjs) (tests/danger-band-pins.json says each) */
   /* THE TANYARDS (the designer, 2026-12-15): the first Emberforged ground, 95-104, between Krell's Hold and the Lime Kilns. Emberforged
      (item Level 100, ladder tier 6) as Carter's Rest: worn from 90. Band by tools/new-ground.mjs on the Steady four */
-  /* entrySteps 3 (lane/small-company-pay, 2026-12-18): a lone tank at 95 back at his hold earned 671 of the hours table here and 682 on the Ash Gardens (40 seeds),
-     so staying on the weaker ground levelled him faster. At 3 it is 687. Under Level 100 alone; from 100 up nothing moves. Pay only, as the Warrens' row */
-  the_tanyards: ground({ refStep: 150, floorStep: 95, topStep: 215, refHeld: 180, fadeSteps: 20, topLevel: 104, entrySteps: 3, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
+  the_tanyards: ground({ refStep: 150, floorStep: 95, topStep: 215, refHeld: 180, fadeSteps: 20, topLevel: 104, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
   /* THE LIME KILNS (the designer, 2026-12-15): the second Emberforged ground, 104-112, between the Tanyards and Carter's Rest. Band by tools/new-ground.mjs on the Steady four */
   lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refHeld: 145, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel

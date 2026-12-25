@@ -128,7 +128,7 @@
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-held.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-deep.json"
    ],
-   "hand": "the designer 2026-12-22 (the second step, 8 to 14): the band as measured but refKillsHead, which stays 125 (120 measured); coinPm 41100 -> 31500, since the monsters' coin rows rise with the floor (gen-ground-stats): the hour's gold 1.10x to 1.11x of before, under Wickstead's at 12 to 14. entrySteps 16 (2026-12-23): at 8 and 9 the Sewer paid a four 6 to 17% more Level XP and 15 to 30% more gold at the hold (4 seeds x 2 h, with and without a Mage), after the party order fix; now the Thicket's hold reads 1.32 and 1.28 of the hours table to the Sewer's 1.19 and 1.25. From 10 up nothing moves"
+   "hand": "the designer 2026-12-22 (the second step, 8 to 14): the band as measured but refKillsHead, which stays 125 (120 measured); coinPm 41100 -> 31500, since the monsters' coin rows rise with the floor (gen-ground-stats): the hour's gold 1.10x to 1.11x of before, under Wickstead's at 12 to 14. Its first Levels' steps are solved since 2026-12-25 (ground-rates.js entrySteps)."
   },
   "mosslight_glade": {
    "refStep": 60,

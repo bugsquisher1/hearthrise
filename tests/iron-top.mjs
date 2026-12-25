@@ -146,6 +146,9 @@ async function townRule({ fails, open, shot, runs }) {
     /* four heroes ask for 622 px: at 1366 the row gives it them, the place beside it */
     const four = await o.page.$eval('.char-strip', (e) => { const w = e.style.getPropertyValue('--it-w'); e.style.setProperty('--it-w', '622px'); const r = Math.round(parseFloat(getComputedStyle(e).gridTemplateColumns)); e.style.setProperty('--it-w', w); return r; });
     if (four < 620) fails.push('IT-1 four heroes get ' + four + ' px of the 622 they need');
+    /* the gold's piece has its own column, so the row keeps nothing more for it: kept twice, the row drops the place's words to make up for it, and `four` above still fits (run 51815862923) */
+    const kept = await o.page.$eval('.char-strip', (e) => { const c = getComputedStyle(e); return { left: c.paddingLeft, right: c.paddingRight, icons: e.classList.contains('is-icons') }; });
+    if (kept.right !== kept.left || kept.icons) fails.push('IT-1 the row keeps the gold\'s room twice: ' + JSON.stringify(kept));
     /* Invite All is two short lines in the row's own height: at 1366 it took the leader's name (town review, eleventh check) */
     const inv = await o.page.$eval('.it-heroes > .char-invite', (e) => { e.hidden = false; e.textContent = 'Invite All'; const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(), says = e.innerText; e.hidden = true;
       return { w: Math.round(r.width), whole: r.top >= h.top && r.bottom <= h.bottom && r.right <= h.right, says, face: getComputedStyle(document.querySelector('.char-tab.is-shown .char-tab-name')).fontFamily === getComputedStyle(document.querySelector('.char-tab-doing')).fontFamily }; });

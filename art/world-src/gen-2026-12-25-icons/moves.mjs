@@ -1,8 +1,8 @@
-// node moves.mjs <who> <rot|clips> [clip,clip] : the moves of one creature from moves.json. rot turns its picked standing picture to eight facings; clips draws one
+// node moves.mjs <who> <rot|clips> [clip,clip] [take] [facing,facing] : the moves of one creature from moves.json. rot turns its picked standing picture to eight facings; clips draws one
 // short clip a facing from those stills. A job already paid for is fetched again, never posted twice (moves/<who>/jobs.json). Reads the balance before every post.
 import { call, poll, get, balance, bytes, palette, save, b64png, decodePNG, encodePNG, createImage } from './plx.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
-const [who, step, only, take] = process.argv.slice(2), T = take ? '.' + take : '', M = JSON.parse(readFileSync('moves.json', 'utf8')), W = M.who[who], pal = palette();
+const [who, step, only, take, facing] = process.argv.slice(2), T = take ? '.' + take : '', M = JSON.parse(readFileSync('moves.json', 'utf8')), W = M.who[who], pal = palette();
 const FACE = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'], D = `moves/${who}`, NOTE = `${D}/jobs.json`;
 mkdirSync(D, { recursive: true });
 const note = existsSync(NOTE) ? JSON.parse(readFileSync(NOTE, 'utf8')) : {}, keep = () => writeFileSync(NOTE, JSON.stringify(note, null, 1) + '\n');
@@ -46,7 +46,7 @@ if (step === 'rot' && W.dir && W.dir !== 'south') {
   keep();
 } else {
   const jobs = [];
-  for (const [clip, c] of Object.entries({ ...M.clips, ...W.clips })) if (only ? only.split(',').includes(clip) : !c.from) for (const f of FACE) if (!existsSync(`${D}/${clip}${T}/${f}/0.png`)) jobs.push([clip, c, f]);
+  for (const [clip, c] of Object.entries({ ...M.clips, ...W.clips })) if (only ? only.split(',').includes(clip) : !c.from) for (const f of facing ? facing.split(',') : FACE) if (!existsSync(`${D}/${clip}${T}/${f}/0.png`)) jobs.push([clip, c, f]);
   await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) {
     const [clip, c, f] = jobs.shift(), key = `${clip}${T} ${f}`;
     try {

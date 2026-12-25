@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { decodePNG, encodePNG, createImage, blit, crop } from './png.mjs';
+import { decodePNG, encodePNG, createImage, blit, crop, flipX } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { lock, snapTo } from './lock.mjs';
 import { measureFrame, countBelow } from './measure.mjs';
@@ -62,13 +62,18 @@ function swept(img, share) {
   return out;
 }
 
+/** A frame turned left for right about its anchor's column (every class anchor is its frame's middle, so half a frame each way). */
+const turned = (img) => { const f = flipX(img), out = createImage(img.width, img.height); blit(out, f, 0, 0, f.width, f.height, 1, 0, true); return out; };
+
 const coloursOf = (img, into) => { for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] >= ALPHA_CUT) into.add('#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join('')); };
 
 /** One creature: its sheet, its sidecar, and what the reader should know about it. */
 export function importOne(id, row) {
   const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03;
   const dirOf = (clip, d) => { const take = ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all; return join(ROOT, MOVES, row.from, clip + (take ? '.' + take : ''), NAME[d]); };
-  const raw = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f))));
+  /* `swap` { clip: { facing: other clip } }: a facing whose own drawing went wrong takes another clip's */
+  const raw = (clip, d) => read(((row.swap || {})[clip] || {})[d] || clip, d);
+  const read = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f))));
   const stills = Object.fromEntries(FACINGS.map((d) => [d, lock(swept(raw('idle', d)[0], share), 'native')]));
   const worn = new Set(row.also || []);
   for (const d of FACINGS) coloursOf(stills[d], worn);
@@ -95,7 +100,9 @@ export function importOne(id, row) {
   for (const name of ['idle', 'walk', 'attack', 'death', 'hit', ...(row.extra || [])]) {
     const def = { ...CLIPS[name], ...((row.clips || {})[name] || {}) };
     clips[name] = { ...def, frames: {} };
-    for (const d of FACINGS) {
+    /* `mirror` { clip: { facing: facing } }: a creature the same on both sides may lay its other side's better drawing, turned over */
+    const twin = (row.mirror || {})[name] || {};
+    for (const d of FACINGS.filter((f) => !twin[f])) {
       const src = raw(name, d);
       if (name === 'idle') {
         const still = laid(src[0], d, `idle ${d}`);
@@ -106,6 +113,7 @@ export function importOne(id, row) {
       clips[name].frames[d] = lay.map((i) => laid(i ? src[Math.min(i, src.length - 1)] : raw('idle', d)[0], d, `${name} ${d} ${i}`));
       if (name === 'death') { clips.corpse ||= { ...CLIPS.corpse, frames: {} }; clips.corpse.frames[d] = [laid(src[src.length - 1], d, `corpse ${d}`)]; }
     }
+    for (const [d, of] of Object.entries(twin)) for (const c of name === 'death' ? ['death', 'corpse'] : [name]) clips[c].frames[d] = clips[c].frames[of].map(turned);
   }
   const order = ['idle', 'walk', 'attack', 'death', 'hit', 'corpse', ...(row.extra || [])];
   const cols = Math.max(...order.map((n) => Math.max(...FACINGS.map((d) => clips[n].frames[d].length))));

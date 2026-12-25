@@ -2,11 +2,14 @@
 //   from    the folder under moves/ · set, cls  its atlas set and size class (src/data/world/art-budget.js) · hover  a flier's height
 //   takes   { clip: { facing | all: take } }, the second or third drawing where the first went wrong
 //   clips   { clip: { lay, by: { facing: lay }, fps, hit } }, over the importer's own defaults · extra  clips past the five every creature has
+//   swap    { clip: { facing: other clip } } · mirror  { clip: { facing: facing } }, for a creature the same on both sides
 //   also    palette colours its stills don't wear and its clips may (the inside of a mouth) · crumb  the smallest loose piece kept, a share of the body
 
 export const PICKS = Object.freeze({
-  cellar_rat: { from: 'cellar_rat', set: 'cellarfolk', cls: 'small_vermin' },
-  giant_rat: { from: 'giant_rat', set: 'cellarfolk', cls: 'hound' },
+  /* its flinch grew ears like a hare's from the third drawing on */
+  cellar_rat: { from: 'cellar_rat', set: 'cellarfolk', cls: 'small_vermin', clips: { hit: { by: { s: [1, 2, 2, 1, 0], e: [1, 2, 3, 2, 1], ne: [1, 1, 0, 1, 0] } } } },
+  /* a standing rat seen from behind threw its head back, and its bite turned it round (attack.2 is drawn again for that facing) */
+  giant_rat: { from: 'giant_rat', set: 'cellarfolk', cls: 'hound', swap: { idle: { n: 'walk' } }, mirror: { death: { e: 'w' } } },
   grain_beetle: { from: 'grain_beetle', set: 'cellarfolk', cls: 'small_vermin' },
   cellar_spider: { from: 'cellar_spider', set: 'cellarfolk', cls: 'hound' },
   gnawler: { from: 'gnawler_s', set: 'cellarfolk', cls: 'miniboss', extra: ['windup', 'lunge', 'stagger'] },

@@ -1567,7 +1567,7 @@
   "hr_cache_rows": {
    "class": "seeded",
    "note": "Generated catalogue (1437-ground-caches-catalogue.generated.sql, tools/gen-ground-caches.mjs from src/data/ground-caches.js): every find a cache may offer (gear, parts, bench bundles) by ground, kind and seat. Empty, an opened cache draws nothing and hr_cache_open refuses; rebuilt from repo, never restored.",
-   "replay": 733
+   "replay": 753
   },
   "hr_cache_terms": {
    "class": "seeded",
@@ -2562,7 +2562,7 @@
   },
   "hr_piece_bases": {
    "class": "seeded",
-   "replay": 615,
+   "replay": 639,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): the bases a ground drops in each Trait slot at its base item Level. Empty, every found piece is refused (piece_base). Rebuilt from repo, never restored."
   },
   "hr_piece_depths": {

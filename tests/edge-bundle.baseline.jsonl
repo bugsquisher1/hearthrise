@@ -340,3 +340,4 @@
 {"id":"64d60847","on":"2026-12-25","fn":"hr-accrue","bytes":656,"why":"hr-accrue +656: the off-kind weapon share (prize-fit.js, loot-bands.js), the first weapons of the Thicket and Wickstead (base-drops.js)"}
 {"id":"743f9126","on":"2026-12-25","fn":"hr-accrue","bytes":36,"why":"hr-accrue +36: the rare weapon rows' hours, one decimal more each"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
+{"id":"15beffdf","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"hr-accrue +15: off-kind weapon share on the merged tree"}

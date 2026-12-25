@@ -338,3 +338,4 @@
 {"id":"5b4744d5","on":"2026-12-24","fn":"hr-accrue","bytes":649,"why":"the Tower and the Catacombs count a hero's gear twice"}
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
+{"id":"04a4f2b6","on":"2026-12-25","fn":"hr-accrue","bytes":9012,"why":"The First Adventure: the Mill Cellar's five rooms and their three lessons at the doors, four new creatures, Raw Rat Meat and Roast Rat with their recipe"}

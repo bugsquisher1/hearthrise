@@ -438,7 +438,8 @@ const firstHunt = (over = {}) => {
     inTown(e);
     e.hunt = Object.assign({}, h, { hunt_id: card.hunt, ended: true, session: { end_reason: card.reason, ended_at: new Date(ENDED).toISOString(), phase: 'ended' } });
     e.level = Object.assign({}, e.level, { level: 5 });
-    e.recruits = RECRUITS;
+    e.recruits = over.made ? null : RECRUITS;
+    if (over.made) e.hunt_bests = { min_ms: 600000, grounds: { millrace_sewer: { solo: { xp_h: 1, balance_h: 1 } } } };   /* past its first steps: the coach's own next step gives way to the ground */
     e.tally = Object.assign({}, e.tally, { held: [], paid_today: 1, per_day: 3, held_max: 3, recent: [{ claim: 'c1', at: new Date(ENDED).toISOString(), task: 'cellar_giant_rats', gold: 420, item: 'copper_ore', qty: 4 }] });
     if (over.rare) e.pieces = { pieces: [{ id: RARE, rarity: 'rare', unopened: true, found_by: 0, session: id, at_ms: ENDED }], sell_left: 60, give_left: 5, auto_open: false };
   } };
@@ -479,14 +480,12 @@ async function reportRule({ fails, open, shot }) {
   let o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt() });
   if (!o.up || !(await openReport(o))) fails.push('EI-6 the first Hunt Report did not open');
   else {
-    const painted = await wait(o.page, (w) => { const c = document.querySelector(w + '.rn-view'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n > d.length / 8; }, HS, 8000);
-    if (!painted) fails.push('EI-6 the Recommended Hunt has no picture');
     await o.page.waitForTimeout(500);
     await shot(o.page, 'early-report');
     const say = await text(o.page, HS);
     if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists tasks, Seals or stamina: ' + say.slice(0, 900));
-    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the next ground', /Recommended Hunt The Sewer Travel to The Sewer/], ['its Levels', /Recommended Level 5–9/], ['the party against it', /Recommended Party 1 \/ 4 Heroes/],
-      ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['the first task', /Giant Rats Defeated 9 \/ 9/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
+    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the boss they are for', /The Gnawler waits in the last room/],
+      ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
       if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
     const cut = await o.page.evaluate((w) => { const box = document.querySelector(w.trim()).getBoundingClientRect(); return [...document.querySelectorAll(w + ':is(.rn-next, .rn-party, .hsum-actions) *')].filter((e) => e.getClientRects().length && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().bottom > box.bottom)).map((e) => e.textContent.trim().slice(0, 40)); }, HS);
     if (cut.length) fails.push('EI-6 words cut or past the window: ' + cut.slice(0, 4).join(' | '));
@@ -494,16 +493,24 @@ async function reportRule({ fails, open, shot }) {
     if (!(await wait(o.page, () => document.querySelectorAll('[data-hs-win="recruit"] .rc-hero').length === 3, null, 6000))) fails.push('EI-6 Recruit Heroes on the report does not open the recruits');
     else await o.page.click('[data-hs-close="recruit"]');
     if (await openReport(o)) {
-      await o.page.click(HS + '.rn-go');
-      if (!(await wait(o.page, () => { const w = document.querySelector('[data-hs-win="hunts"]'); return !!w && /The Sewer/.test(w.innerText); }, null, 6000))) fails.push('EI-6 Travel does not open Hunts on the ground it names');
-      else { await o.page.click('[data-hs-close="hunts"]'); await o.page.waitForTimeout(400); }
-    } else fails.push('EI-6 the report did not open again after the recruits');
-    if (await openReport(o)) {
       await o.page.click(HS + '.rp-close');
       if (!(await wait(o.page, (w) => !document.querySelector(w.trim() + ':not(.is-leaving)'), HS, 3000))) fails.push('EI-6 Close leaves the report open');
     }
   }
   if (o.errors.length) fails.push('EI-6 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+  /* the recruits made and no party standing: the way on is the next ground */
+  o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt({ made: true }) });
+  if (!o.up || !(await openReport(o))) fails.push('EI-6 the report with the recruits made did not open');
+  else {
+    const painted = await wait(o.page, (w) => { const c = document.querySelector(w + '.rn-view'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n > d.length / 8; }, HS, 8000);
+    if (!painted) fails.push('EI-6 the Recommended Hunt has no picture');
+    const say = await text(o.page, HS);
+    for (const [what, re] of [['the next ground', /Recommended Hunt The Sewer Travel to The Sewer/], ['its Levels', /Recommended Level 5–9/], ['the party against it', /Recommended Party 1 \/ 4 Heroes/]])
+      if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
+    await o.page.click(HS + '.rn-go');
+    if (!(await wait(o.page, () => { const w = document.querySelector('[data-hs-win="hunts"]'); return !!w && /The Sewer/.test(w.innerText); }, null, 6000))) fails.push('EI-6 Travel does not open Hunts on the ground it names');
+  }
   await o.ctx.close();
   o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt({ rare: true, card: { lvFrom: 4 } }) });
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.rr-break'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) fails.push('EI-6 a report with an unopened Rare does not offer to open it');

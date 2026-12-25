@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: f9d9f9f310f3394dc749284e51c56e09db14bcf8c347dd08097d8b02a96e54c0
+--   digest: 8b7d6224d226e76cf804d42d1948a9a4d4864270bd59c5c5a40e80df515f000f
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1571 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 39 hunt grounds
@@ -1095,7 +1095,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('hasks_lookout', 53, 1395, '{"bones":1,"iron_bar":1,"lookouts_whistle":1,"rune_helm":1,"wyvernhide_helmet":1,"sorcerer_helmet":1,"yew_bow":1,"rune_gauntlets":1,"wyvernhide_gloves":1,"sorcerer_gloves":1,"yew_crossbow":1,"cache_krells_hold":1}'::jsonb),
   ('hellhound', 130, 513, '{"demon_shard":1,"hell_ember":1,"big_bones":1,"coal":1}'::jsonb),
   ('hide_slinger', 59, 1652, '{"bones":1,"coal":1,"lime_ball":1,"ember_helm":1,"dragonhide_helmet":1,"archmage_helmet":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_the_tanyards":1}'::jsonb),
-  ('hive_wasp', 2, 36, '{"silk_thread":1,"hive_wasp_stinger":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"queens_comb":1}'::jsonb),
+  ('hive_wasp', 3, 36, '{"silk_thread":1,"hive_wasp_stinger":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"queens_comb":1}'::jsonb),
   ('hobgoblin', 22, 89, '{"iron_ore":1,"iron_sword":1,"rat_stick":1}'::jsonb),
   ('hobgoblin_foreman', 80, 2113, '{"big_bones":1,"iron_ore":1,"coal":1,"foremans_lash":1,"steel_platebody":1,"boarhide_body":1,"scholar_body":1,"coppercap_shield":1,"steel_hatchets":1,"cache_coppercap_warrens":1}'::jsonb),
   ('ice_block', 29, 542, '{"magic_essence":1,"ice_shard":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"cache_the_icehouse":1}'::jsonb),
@@ -1172,7 +1172,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('skeleton', 20, 98, '{"bones":1,"bone_chips":1,"iron_ore":1,"iron_belt":1}'::jsonb),
   ('slagling', 24, 414, '{"magic_essence":1,"slag_glass":1,"willow_wand":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"cache_greenfire_smelter":1}'::jsonb),
   ('sleet_sprite', 30, 658, '{"magic_essence":1,"sleet_ball":1,"willow_wand":1,"willow_spellbook":1,"cache_the_icehouse":1}'::jsonb),
-  ('slime', 1, 30, '{"sticky_core":1}'::jsonb),
+  ('slime', 3, 30, '{"sticky_core":1}'::jsonb),
   ('small_wolf', 9, 38, '{"wolf_pelt":1,"bones":1,"raw_wolf_meat":1}'::jsonb),
   ('smolder', 581, 18695, '{"big_bones":1,"coal":1,"smolder_coal":1,"smolders_poker":1}'::jsonb),
   ('soot_devil', 86, 2291, '{"coal":1,"soot_knot":1,"cobalt_helm":1,"cobalt_platebody":1,"cobalt_platelegs":1,"cobalt_boots":1,"cobalt_gauntlets":1,"cobalt_belt":1,"drakehide_helmet":1,"drakehide_body":1,"drakehide_pants":1,"drakehide_boots":1,"drakehide_gloves":1,"drakehide_belt":1,"samite_helmet":1,"samite_body":1,"samite_pants":1,"samite_boots":1,"samite_gloves":1,"samite_belt":1,"cobalt_sword":1,"cobalt_warhammer":1,"juniper_bow":1,"juniper_staff":1,"juniper_wand":1,"cobalt_hatchets":1,"juniper_crossbow":1,"cobalt_javelin":1,"cobalt_scythe":1,"juniper_grimoire":1,"juniper_codex":1,"cobalt_shield":1,"cache_charwood":1}'::jsonb),

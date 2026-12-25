@@ -959,7 +959,7 @@ const cases = {
         && Object.values(M.abilities.ABILITIES).some((a) => a.active && a.rune && a.disciplines.includes(T.discipline));
       /* the spell offer and the Help page wait for the Thicket's time (panel 2026-11-01) */
       const inThicket = { ...fixedOrder, huntId: 'meadowbrook_thicket', visited: new Set([...fixedOrder.visited, 'meadowbrook_thicket']) };
-      if (['first_spell', 'help_page'].includes((say(fixedOrder) || {}).id)) return set + ': XX ' + (say(fixedOrder) || {}).id;
+      if (['first_spell', 'help_page'].includes((say({ ...fixedOrder, huntId: 'mill_cellar' }) || {}).id)) return set + ': in the first hunt the card is ' + (say({ ...fixedOrder, huntId: 'mill_cellar' }) || {}).id;
       if ((say(inThicket) || {}).id !== (offer ? 'first_spell' : 'help_page')) return set + ': in the Thicket, with the bar set, the card is ' + (say(inThicket) || {}).id;
       if (offer && (say({ ...inThicket, read: new Set([...inThicket.read, 'first_spell']) }) || {}).id !== 'help_page') return set + ': after Got it on the spell offer the card is ' + (say({ ...inThicket, read: new Set([...inThicket.read, 'first_spell']) }) || {}).id;
       /* the store slot moved BEFORE the own food at the same HP: the first slot whose conditions pass fires, so it eats
@@ -981,22 +981,19 @@ const cases = {
        put Rend on Carried runes only, with none, is the struck spell the rune card speaks of */
     const tank = tutKit(M, 'tank');
     const T = carriedOnly(tutKit(M, null, 'practice_hatchets'), ['rend']);
-    const env = (stored, usable, K = T, ground = 'mill_cellar') => ({ state: { level_xp: M.xp.charXpForLevel(3) }, level: srvLevel(M, M.xp.charXpForLevel(3)), skills: { farming: { xp: 28, level: 1 } },
+    const env = (stored, usable, K = T, ground = 'millrace_sewer') => ({ state: { level_xp: M.xp.charXpForLevel(5) }, level: srvLevel(M, M.xp.charXpForLevel(5)), skills: { farming: { xp: 28, level: 1 } },
       hunt: { session_id: 's', hunt_id: ground, ended: false, session: {}, hero: { hp_max: 170 }, pose: { units: [] } },
       hunt_settings: { preset: 0, role: K.role, discipline: K.discipline, stance: 'balanced', store: K.storeRows,
         slots: K.slots.map((s) => ({ action: { type: s.type, id: s.id }, conditions: s.conditions, join: 'and', usable: usable || s.usable, count: s.count })), bar: stored } });
     const cardOn = (e, sh) => { const c = tsb.pointerCardOf({ read: (k) => e[k], slot: 0 }, sh); return c && c.id; };
     if (tank.slots.some((s) => s.usable === false)) return 'the kit\'s sword-and-shield bar shows a struck slot: ' + tank.slots.filter((s) => s.usable === false).map((s) => s.id).join();
     if (cardOn(env([], false, tank, 'meadowbrook_thicket'), { read: ['bar_intro'] }) !== 'first_spell') return 'through the envelope a tank in the Thicket, the bar read, sees ' + cardOn(env([], false, tank, 'meadowbrook_thicket'), { read: ['bar_intro'] });
-    if (cardOn(env([], false, tank), { read: ['bar_intro'] }) === 'first_spell') return 'through the envelope a tank in the Cellar is offered a spell before the Thicket';
-    if (cardOn(env([])) !== 'spell_runes') return 'through the envelope (no Got it recorder) a hatchet hero at Level 3 sees ' + cardOn(env([]));
-    if (cardOn(env([]), { read: [] }) !== 'bar_intro') return 'through the envelope with a recorder the bar card is not up: ' + cardOn(env([]), { read: [] });
-    /* (in the Cellar its own lessons stand first, tests/tutorial-once.mjs TO-15: here they are read) */
-    const told = ['bar_intro', ...M.tut.HUNT_TUTORIAL.filter((r) => /^cellar_/.test(r.id)).map((r) => r.id)];
-    if (cardOn(env([]), { read: told }) !== 'spell_runes') return 'through the envelope, read, the rune card is not up';
+    if (cardOn(env([], false, tank, 'mill_cellar'), { read: [] })) return 'through the envelope a tank in the Cellar is on ' + cardOn(env([], false, tank, 'mill_cellar'), { read: [] });
+    if (cardOn(env([])) !== 'spell_runes') return 'through the envelope (no Got it recorder) a hatchet hero at Level 5 sees ' + cardOn(env([]));
+    if (cardOn(env([]), { read: [] }) !== 'spell_runes') return 'through the envelope with a recorder the rune card is not up';
     const kitWire = T.slots.map((s) => ({ action: { type: s.type, id: s.id }, conditions: s.conditions, join: 'and' }));
     const fedEnv = { ...env(kitWire, true), hunt_analyzer: { hero: { supplies: { own: { cooked_shrimp: 6 } } } } };
-    const fedRead = { read: [...told, 'why_it_waits', 'first_eat', 'fight_settings'] };
+    const fedRead = { read: ['first_eat', 'fight_settings'] };
     if (cardOn(fedEnv, fedRead) !== 'food_when') return 'through the envelope, the kit bar restated by a Save finishes "Eat on time": ' + cardOn(fedEnv, fedRead);
     return null;
   },
@@ -2410,8 +2407,6 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', 'x.disciplines.includes(f.discipline) && castsNow(x)) : null;', 'x.disciplines.includes(f.discipline)) : null;']] },
   /* GOT IT MEANS LATER, NOT NEVER (retention dive 2026-11-20, R5) */
   /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2) */
-  { name: 'Cash in speaks under the Thicket\'s floor (QA pass 16 d1-06)', case: 'tutorial-one-script',
-    edits: [['src/data/hunt-tutorial.js', "{ holdOpen: true, when: [FIRST_OPEN] }", '{ holdOpen: true }']] },
   { name: 'Into the Thicket speaks at Level 3 (QA pass 16 d1-10)', case: 'tutorial-one-script',
     edits: [['src/data/hunt-tutorial.js', "when: [THICKET_OPEN, { kind: 'not_climbing' }, { kind: 'level_at', at: 1, below: 12 }]", "when: [{ kind: 'level_at', at: 1, below: 12 }]"]] },
   { name: 'the harvest leads What next again (QA pass 16: seven mornings of turnips)', case: 'qa16-coach',
@@ -2441,22 +2436,10 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', ", { kind: 'below_met', hunt: SEWER }] }),", '] }),']] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, { kind: 'unhunted' }], ring: { task: RATS.id }", 'when: [IN_TOWN], ring: { task: RATS.id }']] },
-  { name: 'the count done says nothing (Tamsin owes you never shows)', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', '(ts) => !!ts[p.task] && ts[p.task].done === true),', '() => false),']] },
-  { name: 'After the Cellar is back on the first trip, over her running count', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', '(ts) => !ts[p.task] || ts[p.task].done === true),', '() => true),']] },
-  { name: 'Tamsin owes you follows this build\'s count, not the server\'s done', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', '(ts) => !ts[p.task] || ts[p.task].done === true),', '(ts) => !ts[p.task] || ts[p.task].kills >= RATS.count),']] },
   { name: 'Back down rings the Thicket', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'in_hunt', hunt: CELLAR },", "'hunt_picker', { kind: 'in_hunt', hunt: THICKET },"]] },
+    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_FIRST,", "'hunt_picker', { kind: 'in_hunt', hunt: THICKET }, { when: [IN_TOWN, UNDER_FIRST,"]] },
   { name: 'Back down sends a Level 5 hero to the Cellar', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, UNDER_FIRST, { kind: 'tally_paid_for', task: RATS.id },", "when: [IN_TOWN, { kind: 'tally_paid_for', task: RATS.id },"]] },
-  { name: 'the second trip reads the first trip\'s words (not the Cellar\'s end)', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', 'FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK', 'BROOK']] },
-  { name: 'the second trip names a Level the Cellar does not end at', case: 'tamsin-first',
-    edits: [['src/data/hunt-tutorial.js', "t('coach.keep_hunting', { end: CELLAR_END, next: HUNT_INDEX[FIRST].name })", "t('coach.keep_hunting', { end: CELLAR_END + 1, next: HUNT_INDEX[FIRST].name })"]] },
-  { name: 'the second trip says the night away is safe again', case: 'tamsin-first',
-    edits: [['src/data/text/coach.js', "keep_hunting: 'Hunt here until Level {end}.", "keep_hunting: 'Safe to close the game. Hunt here until Level {end}."]] },
   { name: 'her rats count as her wolves (the Thicket\'s task is never asked for)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', 'mine.some((id) => taskFloor(id) >= taskFloor(p.task))', 'mine.length > 0']] },
   { name: 'a paid Thicket rung ends the ladder before the next one is asked', case: 'tutorial-town-chain',
@@ -2665,8 +2648,6 @@ const mutants = [
   { name: 'out of a hunt, the pointer forgets it was there (#58: the Thicket card came back)', case: 'tutorial-never-backward',
     /* where the server has seen this hero hunt is hunt-sections.js groundsSeenOf since the Chronicle reads it too */
     edits: [['src/session/hunt-sections.js', '  if (h && h.huntId) seen.add(h.huntId);\n', '']] },
-  { name: 'back in the Cellar after the Thicket, the "Cash in" card returns (#58)', case: 'tutorial-never-backward',
-    edits: [['src/data/hunt-tutorial.js', ' || (!!c.openedIn && reached(f, c.openedIn, true))', '']] },
   { name: 'out of the Sewer with the wolves held, the Thicket card returns (#58, Andy)', case: 'tutorial-never-backward',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }", "{ kind: 'ladder_done' }"]] },
   { name: 'the pointer ignores the personal-best grounds (#58)', case: 'tutorial-never-backward',
@@ -2766,8 +2747,8 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', 'ring: { job: job.id, count: n } };', 'ring: { job: job.id } };']] },
   { name: 'a day-one card jumps the chain (placed before it)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "  /* ── F. Day one: each waits for the chain, then starts on its own fact ── */\n", ''],
-      ['src/data/hunt-tutorial.js', "  /* ── B. The first hunt, the bar while it fights ────────────────────── */\n",
-        "  step('home', 'First House', 'x', 'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }] }),\n"],
+      ['src/data/hunt-tutorial.js', "  /* ── B. THE MILL CELLAR'S DOORS (DO",
+        "  step('home', 'First House', 'x', 'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }] }),\n  /* ── B. THE MILL CELLAR'S DOORS (DO"],
       ['src/data/hunt-tutorial.js', "  step('home', 'First House',\n    'Gather logs and ore for the first house.',\n    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),\n", '']] },
   { name: 'Tamsin\'s payment card shows while the hero hunts another ground', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "{ when: [THICKET_OPEN, { kind: 'not_elsewhere', hunt: WOLVES.hunt }, { kind: 'level_at', at: 1, below: 12 }] }),", "{ when: [THICKET_OPEN, { kind: 'level_at', at: 1, below: 12 }] }),"]] },

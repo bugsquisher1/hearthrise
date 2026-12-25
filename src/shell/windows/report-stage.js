@@ -340,6 +340,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
   if (inked && weighs && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
+  /** @type {{ ground: any, offer: any, lead: boolean, room?: any }} */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
   /* a boss's room left for the party (../last-room.js) stands there instead, and no step leads home before his fight */

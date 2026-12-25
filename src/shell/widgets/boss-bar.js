@@ -222,6 +222,7 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
     cls(addBox, 'is-raging', addRaging);
   }
   /* the hasted spell's countdown */
+  /** @type {{ name: any, s: number, casting: boolean, fill: number, broken?: any, said?: boolean }|null} */
   const flare = flareOf(cs, boss.monster, ph, raging) || windupOf(cs, h, boss.monster);
   const flareBox = el.querySelector('.hs-boss-flare');
   prop(flareBox, 'hidden', !flare);

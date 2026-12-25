@@ -1,0 +1,3 @@
+#!/bin/bash
+# till LETTER REGEX [tries] : watch 2 s at a time until the words are on screen; prints the picture
+cd /home/user/blind; for i in $(seq 1 ${3:-40}); do o=$(./play $1 watch 2); if echo "$o" | grep -qE "$2"; then echo "$o" | grep -m1 Picture; echo "$o" | grep -E "$2" | head -3 | cut -c1-200; exit 0; fi; done; echo NEVER; echo "$o" | grep -m1 Picture; exit 1

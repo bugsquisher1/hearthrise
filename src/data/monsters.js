@@ -117,7 +117,7 @@ export const MONSTERS = {
     elements: { ember: 50, frost: 50, poison: 50 },
     dropBonus: 1.15,
     role: 'brute',
-    hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,
+    hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 3], speed: 2400,
     /* no skeleton, so no bones: its family's Hearth fuel (Tyler 2026-10-25, src/data/hearth.js) */
     drops: [{ id: 'sticky_core', everyHours: 0.494, ch: 0.09, band: 'uncommon' }] },
   /* FOLD-02 / FOLD-31 (combat-screen-rework.md §7): `barn_rat` merged INTO this
@@ -158,7 +158,7 @@ export const MONSTERS = {
     /* one override (weapon): it flies, so the T1 bow finally has a target. */
     weaponWeak: 'ranged', weaponResist: [],
     role: 'stalker',
-    hp: 9, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 2], formula: true,
+    hp: 9, atk: 3, aim: 19, evasion: 7, def: 0, xp: 22, gp: [1, 3],
     /* the loot bands (batch 1): the tutorial's first helmet in all three weights, each about hourly at the floor */
     /* the Hearth (Tyler 2026-10-25): the hive's heart holds the Queen's Comb, a named fuel (src/data/hearth.js). Its Dry
        Husk waits: its two Commons are full (the loot bands' 1-2), and its Silk Thread is Crafting 1-9's only early source */

@@ -70,18 +70,24 @@ const D15 = new Set(ITEM_PICK_IDS_D15);
     icons lifted off the dark slot. sickle_ring is unchanged: it was re-dyed from the Thrower's Ring, so its old picture is kept. picks.json there says which candidate each one is; its finish.mjs writes picks/. A later batch wins over an
     earlier one, here and in the other importers (withoutPicks, PICKED). */
 export const PICKS_D25 = join(ROOT, 'art', 'world-src', 'gen-2026-12-25-icons', 'picks');
-export const ITEM_PICK_IDS_D25 = Object.freeze(`archmage_boots archmage_cloak banded_boots banded_hatchets banded_leather_belt banded_leather_body banded_leather_helmet banded_leather_pants banded_platebody
-  barrow_knights_blade bear_steak boarhide_boots bog_oak_root bronze_boots burnmasters_maul char_oak_knot charred_sabre chitin_belt churchyard_scythe coal_runners_bow
-  cobalt_boots cobalt_hatchets cobalt_ore cobalt_scythe collier_rake_tine colliers_hood cooked_lobster cooked_pikeperch cooked_shark cooked_shrimp cooked_trout
-  cordwood_hatchets crales_drop dawn_boots dawn_hatchets dawn_scythe death_roll_grimoire dire_hackle dragonhide_body dragonhide_boots drakehide_boots drakehide_gloves
-  drovers_hat duskwood_grimoire ember_boots ember_hatchets ember_scythe first_harvest_scythe firstfell_hatchets floodwater_hatchets gibbet_feather grave_guards_mail
-  hall_fire_wand hearth_masons_cloak hodmans_boots imbue_life_leech iron_boots iron_hatchets iron_platebody iron_scythe juniper_grimoire kiln_door_hinge lead_rein
-  leather_boots lychgate_leggings maple_grimoire mithril_boots mithril_hatchets mithril_scythe oak_grimoire peat_brick pikemans_tabard practice_grimoire
-  practice_hatchets practice_scythe provosts_longbow raftwright_hatchets ratcatchers_grimoire raw_bear_meat raw_wolf_meat roast_wolf rowan_grimoire rune_boots
-  rune_hatchets rune_scythe runewood_grimoire sergeant_spur sewermans_boots sickle_ring slake_waders smolder_coal snakeskin_boots soot_knot sootbound_grimoire stable_trolls_maul
-  steel_boots steel_hatchets steel_platebody steel_scythe studded_boots teamsters_mitts thatchers_scythe throwers_ring vigil_bow void_chitin warlock_body warlock_boots
-  warlock_gloves warlock_helmet warlock_pants watchknight_boots weir_scythe well_wardens_grimoire westwood_hatchets willow_grimoire wolfram_boots wolfram_hatchets
-  wolfram_ore wolfram_scythe wyvern_barb_crossbow wyvernhide_body wyvernhide_boots yew_bow yew_grimoire`.split(/\s+/));
+export const ITEM_PICK_IDS_D25 = Object.freeze(`apprentice_staff archmage_boots archmage_cloak banded_boots banded_hatchets banded_helm banded_leather_belt banded_leather_body banded_leather_helmet
+  banded_leather_pants banded_platebody banded_staff banded_sword banded_warhammer barrow_knights_blade bear_steak boarhide_boots bog_oak_root bronze_boots bronze_helm
+  bronze_platebody bronze_platelegs bronze_sword burnmasters_maul char_oak_knot charred_sabre chitin_belt churchyard_scythe coal_runners_bow cobalt_boots
+  cobalt_hatchets cobalt_helm cobalt_javelin cobalt_ore cobalt_platebody cobalt_platelegs cobalt_scythe cobalt_sword cobalt_warhammer collier_rake_tine colliers_hood
+  cooked_lobster cooked_pikeperch cooked_shark cooked_shrimp cooked_trout cordwood_hatchets crales_drop dawn_boots dawn_hatchets dawn_helm dawn_javelin dawn_platebody
+  dawn_platelegs dawn_scythe dawn_sword dawn_warhammer death_roll_grimoire dire_hackle dragonhide_body dragonhide_boots drakehide_boots drakehide_gloves drovers_hat
+  duskwood_grimoire duskwood_staff eelwater_javelin ember_boots ember_hatchets ember_helm ember_javelin ember_platebody ember_platelegs ember_scythe ember_sword
+  ember_warhammer first_harvest_scythe firstfell_hatchets floodwater_hatchets fordmark_javelin gibbet_feather grave_guards_mail hall_fire_wand hearth_masons_cloak
+  hodmans_boots imbue_life_leech iron_boots iron_hatchets iron_helm iron_javelin iron_platebody iron_platelegs iron_scythe iron_sword iron_warhammer juniper_grimoire
+  juniper_staff kiln_door_hinge last_bearer_javelin lead_rein leather_boots lychgate_leggings maple_grimoire maple_staff mithril_boots mithril_hatchets mithril_helm
+  mithril_javelin mithril_platebody mithril_platelegs mithril_scythe mithril_sword mithril_warhammer oak_grimoire oak_staff peat_brick pikemans_tabard
+  plumb_line_javelin practice_grimoire practice_hatchets practice_javelin practice_scythe provosts_longbow raftwright_hatchets ratcatchers_grimoire raw_bear_meat
+  raw_wolf_meat roast_wolf rowan_grimoire rowan_staff rune_boots rune_hatchets rune_helm rune_javelin rune_platebody rune_platelegs rune_scythe rune_sword
+  rune_warhammer runewood_grimoire runewood_staff sergeant_spur sewermans_boots sickle_ring slake_waders smolder_coal snakeskin_boots soot_knot sootbound_grimoire
+  stable_trolls_maul steel_boots steel_hatchets steel_helm steel_javelin steel_platebody steel_platelegs steel_scythe steel_warhammer studded_boots teamsters_mitts
+  thatchers_scythe throwers_ring vigil_bow void_chitin warlock_body warlock_boots warlock_gloves warlock_helmet warlock_pants watchknight_boots weir_scythe
+  well_wardens_grimoire westwood_hatchets willow_grimoire willow_staff wolfram_boots wolfram_hatchets wolfram_helm wolfram_javelin wolfram_ore wolfram_platebody
+  wolfram_platelegs wolfram_scythe wolfram_sword wolfram_warhammer wyvern_barb_crossbow wyvernhide_body wyvernhide_boots yew_bow yew_grimoire yew_staff`.split(/\s+/));
 const D25 = new Set(ITEM_PICK_IDS_D25);
 export const PICKED = new Set([...ITEM_PICK_IDS_D25, ...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6, ...ITEM_PICK_IDS_D15]);
 /** A drawing tool's table without the ids a pick replaced (it no longer draws them, so its `drawn` rule holds nothing of them). Frozen. */

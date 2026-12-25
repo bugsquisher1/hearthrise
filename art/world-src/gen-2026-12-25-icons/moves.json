@@ -420,7 +420,8 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "gray_wolf": {
+  "grayjaw": {"still":"bosses/grayjaw_s-67.png","dir":"south","seed":867,"canvas":112,"words":"Old Grayjaw, a giant old she-wolf on four legs, shaggy silver gray and white fur, a heavy matted mane with small bones in it, a scarred gray jaw with one very long yellow fang, one ear gone, pale yellow eyes, a broken hunter spear stuck in her shoulder, huge front paws with black claws. Her back, hips, hind legs and long bushy tail are covered in the same plain shaggy silver gray fur all over, nothing worn on her body.","act":{"idle":"stands on all fours breathing slowly and heavily, her mane rising and falling, the broken spear still in her shoulder, paws planted.","walk":"prowls slowly and heavily on the spot in a clean looping stride, legs stepping one after the other, head low, the broken spear still in her shoulder.","attack":"rears back on her haunches in a clear windup with her teeth bared, then lunges forward and bites, then returns to her stance, the broken spear still in her shoulder.","hit":"flinches from a blow: her head dips and her shoulders jolt back, then she settles back into her stance.","death":"is struck down: her legs give way, she falls heavily onto her side and ends lying flat on her side and completely still on the ground."}},
+"gray_wolf": {
    "still": "thicket/wolves/c03.png",
    "dir": "south-west",
    "seed": 103,
@@ -603,7 +604,7 @@
     "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
    }
   },
-  "lost_visitor": {
+  "lost_visitor": {"turned": {"attack":{"north":"leans back with one arm drawn back in a clear windup, then lunges forward away from the viewer and reaches out with that arm, then steps back into his stance. His dark coat, tall hat and bare thin hands stay the same in every frame and the air around him stays empty."}}, 
    "still": "mid/maze/c00.png",
    "dir": "south",
    "seed": 400,
@@ -617,7 +618,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "quickthorn": {
+  "quickthorn": {"turned": {"walk":{"north":"walks steadily on the spot in a clean looping stride on its short brown legs, its arms swinging a little. Its round green leafy back with the small white flowers keeps the same round shape in every frame and the air above it stays empty."}}, 
    "still": "mid/maze/c03.png",
    "dir": "south",
    "seed": 403,
@@ -631,7 +632,7 @@
     "attack": "crouches down with its thorn mouth wide open in a clear windup, then jumps forward and bites, then returns to its stance."
    }
   },
-  "rosehip": {
+  "rosehip": {"turned": {"attack":{"south":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","south-east":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","east":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","west":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","south-west":"leans its big round head back in a clear windup, then snaps its whole head forward hard and bites, then swings back upright into its stance. Its head stays one plain smooth round dark red berry in every frame, nothing grows out of its sides or top, and the air around it stays empty.","north-east":"leans its big round head back in a clear windup, then swings its whole head hard forward away from the viewer like a hammer, then swings back upright into its stance. Its head stays one plain smooth round dark red berry with no face showing in every frame, nothing grows out of its sides or top, and the air around it stays empty.","north":"leans its big round head back in a clear windup, then swings its whole head hard forward away from the viewer like a hammer, then swings back upright into its stance. Its head stays one plain smooth round dark red berry with no face showing in every frame, nothing grows out of its sides or top, and the air around it stays empty.","north-west":"leans its big round head back in a clear windup, then swings its whole head hard forward away from the viewer like a hammer, then swings back upright into its stance. Its head stays one plain smooth round dark red berry with no face showing in every frame, nothing grows out of its sides or top, and the air around it stays empty."}}, 
    "still": "mid/maze/c06.png",
    "dir": "south",
    "seed": 406,
@@ -715,7 +716,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "goblin_scavenger": {
+  "goblin_scavenger": {"turned": {"attack":{"north-east":"lifts the black frying pan high in a clear windup, then swings it down hard at the target in front of him, then holds it out in front. The pan stays a plain dark iron pan in every frame and the air around him stays empty.","north-west":"lifts the black frying pan high in a clear windup, then swings it down hard at the target in front of him, then holds it out in front. The pan stays a plain dark iron pan in every frame and the air around him stays empty."}}, 
    "still": "mid/warrens/c00.png",
    "dir": "south",
    "seed": 600,
@@ -729,7 +730,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "goblin_skulker": {
+  "goblin_skulker": {"turned": {"attack":{"south":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty.","south-east":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty.","south-west":"draws his knife hand back in a clear windup, then lunges forward and stabs once with the knife, then draws it back to his stance. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty."},"walk":{"south":"sneaks forward on the spot in a clean looping stride, crouched low, feet stepping one after the other. The lit lantern stays in his other hand at the same height in every frame, and the air around him stays empty."},"hit":{"east":"flinches from a blow: his shoulders jolt and his hooded head dips, then he settles back into his stance, the knife low at his side. He keeps his own dark green colors in every frame and the air around him stays empty.","west":"flinches from a blow: his shoulders jolt and his hooded head dips, then he settles back into his stance, the knife low at his side. He keeps his own dark green colors in every frame and the air around him stays empty."}}, 
    "still": "mid/warrens/c03.png",
    "dir": "south",
    "seed": 603,
@@ -827,7 +828,7 @@
     "death": "staggers, drops to his knees, falls over heavily onto one side with his bow beside him and ends lying flat and completely still on the ground."
    }
   },
-  "sir_yew": {
+  "sir_yew": {"turned": {"idle":{"north-east":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"stands still and heavy, breathing slowly, the red cape swaying a little. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."},"walk":{"north-east":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"walks slowly and heavily on the spot in a clean looping stride, root feet stepping one after the other, the red cape swaying. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."},"hit":{"north-east":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet.","north-west":"flinches from a blow: his shoulders jolt and his helmet dips, then he settles back into his stance. Both of his hands stay low in front of him on the sword, its point down on the ground and hidden behind his long red cape, so from behind only his helmet, green armor, red cape and root feet show. Nothing rises above his helmet."}}, 
    "still": "bosses/sir_yew-75.png",
    "dir": "south",
    "seed": 75,

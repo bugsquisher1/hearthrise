@@ -165,5 +165,9 @@
  "death south-west": {
   "job": "a3e46179-4172-41dc-ab4f-5c967df3666c",
   "usage": 1
+ },
+ "walk.2 north": {
+  "job": "ce5210c7-1146-46ec-8f89-8a0855400b79",
+  "usage": 1
  }
 }

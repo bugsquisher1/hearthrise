@@ -491,3 +491,4 @@
 {"id":"9f492b33","on":"2026-12-24","move":{"town":{"gzipBytes":113}},"why":"the Shop's line for a purchase sent to Storage and the bag's room rule Party Upgrades asks (2346-shop-to-storage.sql)"}
 {"id":"3a278c0e","on":"2026-12-24","move":{"town":{"gzipBytes":614}},"why":"whispers, friend requests, blocks and clan invitations go by a name where the server gives no id (src/social, 0.5 KB)"}
 {"id":"d813cc85","on":"2026-12-24","move":{"town":{"gzipBytes":236}},"why":"v0.3.45's words for heroes who stay in town (the leader's start, the alert), joined under v0.3.46 (0.2 KB)"}
+{"id":"f61521e9","on":"2026-12-25","move":{"town":{"modules":1,"gzipBytes":9197,"files":1}},"why":"the fight engine a viewed hunt plays: the bosses' attacks and their Counters, the statuses and Traits they lay, the nine imbuements, Hearthforged Traits (v0.3.49, 8.9 KB; every byte is read by the hunt the town opens on)"}

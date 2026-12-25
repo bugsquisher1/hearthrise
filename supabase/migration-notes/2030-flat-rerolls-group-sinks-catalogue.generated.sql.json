@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/flat-rerolls, 2026-12-24): the flat reroll prices by item Level and Trait rank, and which two Traits no piece may hold together. Adds only: nothing reads the new rows until 2031. EDGE-ORDER: either."
+  "note": "APPLIED 2026-12-24 by the Coordinator (v0.3.47, 03:55 UTC on the 25th, by the release tool; landed bodies read back). Was: STAGED, NOT APPLIED (claude/flat-rerolls, 2026-12-24): the flat reroll prices by item Level and Trait rank, and which two Traits no piece may hold together. Adds only: nothing reads the new rows until 2031. EDGE-ORDER: either."
 }

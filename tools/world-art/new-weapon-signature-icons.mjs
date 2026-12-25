@@ -2,8 +2,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/new-weapon-signature-icons.mjs — THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S SIGNATURES (src/data/signatures.js #56 to #58, #60 to #62), 2026-12-25.
 //
-// STAND-INS until the art sweep's own drawings land. A scythe with a logger's hook on its chain; a scythe with a green shoot in its socket; a javelin across a shield;
-// a split fence stake; a ledger with a skull on each page and a thread between; a book whose last page runs off the bottom.
+// STAND-INS for the three whose drawing is still owed (the other three are picks: import-signature-icons-2026-12-05.mjs PICKS_NEW_WEAPONS).
+// A scythe with a logger's hook on its chain; a javelin across a shield; a split fence stake.
 // One letter a pixel, INK its color (the locked palette, art/world/palette.json); pixel-icons.mjs's `drawn` rule holds each file to it.
 //
 //   node tools/world-art/new-weapon-signature-icons.mjs     write the PNGs into assets/icons-bundle/pixel/items/
@@ -50,40 +50,6 @@ const HOBBS_COME_ALONG = Object.freeze([
   '...aaa............aCEaaaECCa....',
   '...................aCEEECCa.....',
   '....................aCCCCa......',
-]);
-const SOWERS_REGRET = Object.freeze([
-  '................................',
-  '........................aa.aa...',
-  '............aaaaaaa....aAqarAa..',
-  '.........aaahhhhhhhaaa.aqAaAqa..',
-  '........ahhhggggggghhha.aqqqa...',
-  '......aahgggzzgggggggga..aqa....',
-  '.....ahhgggggggggwwwwaaaaqa.....',
-  '....ahhggggggwwwwaaaaIFaqa......',
-  '....ahggzggwwwaaa...aFFJa.......',
-  '...ahggzggwwaa......aFJJa.......',
-  '..ahgggggwaa........aaaaaaa.....',
-  '..ahggggwa.........alkJahgga....',
-  '..ahgggwa.........alkiaahafa....',
-  '.ahgggwwa........alkia.ahafa....',
-  '.ahgggwa........alkia..agfha....',
-  '.ahggwwa.......alkia....aafa....',
-  '.afggwa.......alkia.....ahgga...',
-  '.afggwa......aIFia......ahafa...',
-  '.afggwa.....alkJa.......ahafa...',
-  '.afgwa.....alkia........aghfa...',
-  '..aaa.....alkia.........aafa....',
-  '.........alkia.........ahgga....',
-  '........alkia..........ahafa....',
-  '.......alkia...........ahafa....',
-  '......aIFia............ahffa....',
-  '.....alkJa.............afaa.....',
-  '...aalkia.............ahgga.....',
-  '..aIFaia.............ahaaafa....',
-  '..aFJaa..............aha.afa....',
-  '...aaa...............agaaafa....',
-  '......................afffa.....',
-  '.......................aaa......',
 ]);
 const GATEKEEPERS_ANSWER = Object.freeze([
   '................................',
@@ -153,82 +119,11 @@ const OLD_SPLINTER = Object.freeze([
   '....ka..........................',
   '................................',
 ]);
-const NEXT_OF_KIN = Object.freeze([
-  '................................',
-  '................................',
-  '................................',
-  '................................',
-  '................................',
-  '................................',
-  '................................',
-  '.......aaaa..........aaaa.......',
-  '.....aattttaa......aattttaa.....',
-  '...aatttttttt......ttttttttaa...',
-  '..attttttttttsa..astttttttttta..',
-  '..attttttttttssaasstttttttttta..',
-  '.aFktaaaaatttssaassttaaaaattkFa.',
-  '.aktahhhhgattssmmsstahhhhgattka.',
-  '.aztahahahaztssmvsszahahahattva.',
-  '.aztahhaggatzssmvsztahhaggattva.',
-  '.azttahhgatttzsmvzsttahhgatttva.',
-  '.aztttaaattttszzzsstttaaattttva.',
-  '.azttttttttttssmvssttttttttttva.',
-  '.azttttttttttssmvssttttttttttva.',
-  '.azttttttttttssmvssttttttttttva.',
-  '.azttttttttttssmvssttttttttttva.',
-  '.azttttssssttssmvssttssssttttva.',
-  '.azttssvvvyssssmvssssyvvvssttva.',
-  '.azssvvvvvvvyssmvssyvvvvvvvssva.',
-  '.akvvvaaaavvvysmvsyvvvaaaavvvka.',
-  '.aFkaa....aavvymvyvvaa....aakFa.',
-  '..aa......a.avymvyvaa.......aa..',
-  '.........aia.avyvvaaia..........',
-  '..........a..avyvvaaia..........',
-  '..............aaaa..a...........',
-  '................................',
-]);
-const HAGS_LONG_LIST = Object.freeze([
-  '................................',
-  '................................',
-  '................a...............',
-  '...............aAa..............',
-  '..............aAa...............',
-  '..............axAa..............',
-  '..............aAxAa.............',
-  '.......aaaa....aAa...aaaa.......',
-  '.....aattttaa...a..aattttaa.....',
-  '...aatttttttta..atyyyytttsaaa...',
-  '..attttttttttsa.attttttttsatta..',
-  '..attAtGGGtttssaattttttttsatta..',
-  '.aAHtAGttttGGssaatiiiiiiisatHAa.',
-  '.aHttttttttttsseattttttttsattHa.',
-  '.aettttGGtGttsseattttttttsattGa.',
-  '.aetttGttttGGsseatyyyyyytsattGa.',
-  '.aettttttttttsseattttttttsattGa.',
-  '.aettttGtGGttsseattttttttsattGa.',
-  '.aettGGttttGGsseatiiiiittsattGa.',
-  '.aettttttttttsseattttttttsattGa.',
-  '.aettttttGGttsseattttttttsattGa.',
-  '.aettttttttGtsseatyyyytttsattGa.',
-  '.aettttssssttsseattttttttsattGa.',
-  '.aettssGGGcssssattttttttsasttGa.',
-  '.aessGGGGGGGcssatiiiiiiisaGssGa.',
-  '.aHGGGaaaaGGGcseattttttttsaGGHa.',
-  '.aAHaa....aaGGceattttttttsaaHAa.',
-  '..aa........aGceGatyyyyyytsaaa..',
-  '.............aGcGattttttttsa....',
-  '.............aGcGaaaaaaaaaaa....',
-  '..............aaaa..............',
-  '................................',
-]);
 /** id -> () => the icon. */
 export const DRAW = Object.freeze({
   hobbs_come_along: () => drawRows(HOBBS_COME_ALONG, INK),
-  sowers_regret: () => drawRows(SOWERS_REGRET, INK),
   gatekeepers_answer: () => drawRows(GATEKEEPERS_ANSWER, INK),
   old_splinter: () => drawRows(OLD_SPLINTER, INK),
-  next_of_kin: () => drawRows(NEXT_OF_KIN, INK),
-  hags_long_list: () => drawRows(HAGS_LONG_LIST, INK),
 });
 
 if (isMain(import.meta.url)) {

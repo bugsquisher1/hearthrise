@@ -38,7 +38,7 @@ import { carriesOver, rerolls } from './doll.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { friendsOf } from './piece-give.js';
 import { huntHold, skillWord, wornName } from './item-facts.js';
-import { itemOf, ringsOf } from '../../item-verdicts.js';
+import { itemOf, ledTo, ringsOf } from '../../item-verdicts.js';
 
 /** The heroes of friends the server says a Rare may be given to. */
 export const friendSeats = (st, p) => { const is = friendsOf(st.account); return p && p.give ? p.give.to.filter((x) => is(x.user)) : []; };
@@ -76,7 +76,7 @@ export function actsHtml(st, ctx, sub, o) {
     if (other && sub.piece) equipPress(other, 'it-equip', true);
     else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : outHunting(other.hero.cs) ? off(t('details.give'), t('details.why_hunting', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
     /* no finger free: a press for each ring worn, named, so a third never takes off the one just put on */
-    const rings = mine && !mine.need ? ringsOf(itemOf(sub.piece || sub.id), mine.hero) : [], lead = mine === best || (!best && mine && mine.verdict !== 'downgrade' && mine.verdict !== 'same');
+    const rings = mine && !mine.need ? ringsOf(itemOf(sub.piece || sub.id), mine.hero) : [], lead = mine === best || (!best && mine && mine.verdict !== 'downgrade' && mine.verdict !== 'same' && ledTo(mine));
     if (rings.length) rings.forEach((x, i) => equipPress(Object.assign({}, mine, { slot: x.slot }), 'it-equip', lead && !i, x.worn));
     else if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', lead);
     else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', needOff(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),

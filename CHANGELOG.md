@@ -22,6 +22,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - The Hunt Analyzer counts gold earned in the Burning Tower.
 - Party XP/h is right for a hero who joins or rejoins a hunt already running.
 - Clan chat names the Signature a hero won.
+- Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 
 ## v0.3.51 — 2026-12-26 (Every Weapon Drops)
 

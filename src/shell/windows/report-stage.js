@@ -29,7 +29,7 @@ import { moveStorageMany, giveItem } from '../../session/storage-intents.js';
 import { expandItemSlot } from '../../data/gathering.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { statLines } from '../bag-model.js';
-import { rowsFor } from '../item-verdicts.js';
+import { ledTo, rowsFor } from '../item-verdicts.js';
 import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.js';
 import { putOn } from './inventory/piece-acts.js';
 import { statName, statText, roleWords, huntHold } from './inventory/item-facts.js';
@@ -162,7 +162,7 @@ export function verdictsOf(heroes, p, placed = !!p.worn) {
 /* a piece that changes a hero's role (item-verdicts.js `build`) is a Trade-off nobody is led to (review 2026-12-23 H139: a shield no hero gains from
    offered "Equip on Liss", the healer, "Removes Practice Staff"), and so is one that costs a hero more than it gives (playtest 2026-12-24: "Equip on
    Maela" lit under Item Level −10, Magic Attack −4) */
-const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build' && !((v.row || {}).score < 0);
+const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build' && ledTo(v.row || {});
 
 /**
  * THE HERO A NEWLY OPENED RARE STANDS ON, whose Equip the sheet offers: the one it is Recommended for, else one it is a Trade-off for (the hero on

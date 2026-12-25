@@ -291,7 +291,7 @@ const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.j
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
   ['RC-ROW a worn Rare comes back once it is off', RS, 'if (p.worn || p.stored) decided.add(p.id);', ''],
-  ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', " && !((v.row || {}).score < 0)", ''],
+  ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', ' && ledTo(v.row || {})', ''],
   ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],
   ['RC-10 the hero lit in an earlier report stays lit', RS, 'st.card = card; st.hero = null;', 'st.card = card;'],
   ['RC-10 a report opened again lights the last hero', RS, 'if (again) { st.hero = null; st.suited = null; }', ''],

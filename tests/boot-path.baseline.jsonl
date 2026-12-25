@@ -509,3 +509,4 @@
 {"id":"42ab2eb4","on":"2026-12-25","move":{"town":{"gzipBytes":711}},"why":"the action bar names two target rules (Targets in Range, Targets Hit) and drops a rule that doesn't fit the next ability: action-tests.js, the engine's strikes and range counts, and their labels"}
 {"id":"5d0dd331","on":"2026-12-25","move":{"town":{"gzipBytes":540}},"why":"gear marks and groups, the Rare lock, Targets in Range where they meet (+0.5 KB)"}
 {"id":"23ce9e0f","on":"2026-12-25","move":{"town":{"gzipBytes":75}},"why":"v0.3.52: the Christmas popup's two fixes from v0.3.50 meet the gear marks and Compare already counted"}
+{"id":"58757f04","on":"2026-12-25","move":{"town":{"gzipBytes":334}},"why":"gear suggestions now read a Trait and a +Skill by the hero's role: 0.3 KB in upgrade-pick.js, which the town page already loads"}

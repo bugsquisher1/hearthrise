@@ -15,3 +15,4 @@
 - O Analisador de Caçada conta o ouro ganho na Torre Ardente.
 - O XP/h do Grupo está certo para um herói que entra ou volta a uma caçada em andamento.
 - O chat do clã diz o nome da arma ou peça Exclusiva que um herói ganhou.
+- Equipar Melhorias e Detalhes do Item seguem a função do herói, então um tanque não recebe mais a sugestão de trocar grevas por uma túnica.

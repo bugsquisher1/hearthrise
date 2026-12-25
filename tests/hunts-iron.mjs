@@ -721,11 +721,13 @@ async function checks(overrides, shots, opts) {
         if (open.order.join() !== want.join() || next.order.join() !== want.join() || open.press) fails.push('HU-41 the list is not every open ground in Level order' + size + ' ' + JSON.stringify([open.order, next.order, open.press]));
         if (open.pick !== 'greenfire_smelter' || open.rec.join() !== 'greenfire_smelter' || open.near.includes(false)) fails.push('HU-41 the recommended ground is not marked in its place, an easier and a harder one beside it' + size + ' ' + JSON.stringify(open));
         if (chartPinOf(next.pick).chart.region !== 'barrow_march' || !next.near[1]) fails.push('HU-41 a region\'s tab leaves its ground out of view' + size + ' ' + JSON.stringify(next));
-        /* three tags at once wrap between tags, never inside one (played 2026-12-25: "Recommended Not Yet / Hunted") */
-        const broken = await page.evaluate((w) => { const tag = document.querySelector(w + '.hw-hunt.is-picked .hw-hunt-tag'), was = [...tag.children].map((e) => e.textContent);
+        /* two tags at once wrap between tags, never inside one (played 2026-12-25: "Recommended Not Yet / Hunted"): the line is held a little narrower than both, as a longer language's tags would make it */
+        const broken = await page.evaluate((w) => { const tag = document.querySelector(w + '.hw-hunt.is-picked .hw-hunt-tag'), was = [...tag.children].map((e) => e.textContent), off = tag.hidden;
+          tag.hidden = false;   // the ground picked by now may carry no tag
           ['Recommended', 'Not Yet Hunted'].forEach((s, i) => { tag.children[i].textContent = s; });
+          tag.style.width = Math.floor([...tag.children].reduce((n, e) => n + e.getBoundingClientRect().width, 0) - 10) + 'px';
           const bad = [...tag.children].filter((e) => e.getClientRects().length > 1).map((e) => e.textContent);
-          was.forEach((s, i) => { tag.children[i].textContent = s; }); return bad; }, W);
+          tag.style.width = ''; tag.hidden = off; was.forEach((s, i) => { tag.children[i].textContent = s; }); return bad; }, W);
         if (broken.length) fails.push('HU-41 a tag breaks across two lines' + size + ' ' + broken);
         if (open.over.length) fails.push('HU-41 a ground\'s Levels lie over its pay' + size + ' ' + JSON.stringify(open.over));
         /* what a ground pays more of, off the row the engine pays by (src/data/ground-rates.js xpPm), with its share in the tooltip */

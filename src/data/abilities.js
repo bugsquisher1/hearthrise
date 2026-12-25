@@ -66,9 +66,7 @@
 //   (one target or a shape), applied to every monster it reaches that still stands, after its hit:
 //     interrupts: true = ENDS its wind-up (a monster's spell, or the heavy blow a role winds up: one engine state, monster-spells.js
 //       `cast`): it lands nothing, `spell_end` says why ('interrupted'), and its cooldown runs on as if it had landed (Stagger)
-//       Every weapon type has one open from the start (owner 2026-12-25: a new hero interrupts as "whoever they created the character as"), on
-//       its own target alone whatever its shape. An attack with a Counter still ends for its Counter only. The Hammer's and the Crossbow's
-//       also push (pushMs), which keeps them the stronger answer
+//       Every weapon type has one open from the start (owner 2026-12-25), on its own target alone. The Hammer's and the Crossbow's also push.
 //     pushMs: its next swing waits this much longer (whole sub-steps, at most ABILITY_RULES.pushMaxMs): an interrupted monster does
 //       not swing at once instead (Stagger: 1 s)
 //   type: THE KIND OF WORK THE ROW DOES (ABILITY_TYPES), one a row. Talents and Signatures may name a type, so a swap inside it never wastes them
@@ -166,9 +164,7 @@ export const ABILITY_RULES = Object.freeze({
   hitLowPm: 500,
   /* The longest a row's `pushMs` may hold back a monster's next swing (a bound, not a balance value: two swings' worth). */
   pushMaxMs: 4000,
-  /* A BOSS'S WIND-UPS are ended at most this many times in a row; its next one goes through (monster-spells.js interrupt). Measured on seven real
-     parties, owner's test 2026-12-25: without it a party that times its interrupts stopped 84 to 100% of a boss's attacks, with it about half. */
-  bossInterrupts: 2,
+  bossInterrupts: 2,   // a boss's wind-ups end at most this many times in a row (monster-spells.js interrupt); measured on real parties 2026-12-25
 });
 
 /* Which abilities an action set skips (AB-11; presets ASSUMED, spec §3.7). */

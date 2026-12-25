@@ -443,11 +443,11 @@ const MUTANTS = [
   ['GSF-9', 'a slot ladder with no rung at a tier with homes', (o) => { const { wolfram_helm, ...r } = o.items; void wolfram_helm; o.items = r; }],
   ['GSF-9', 'a home that does not drop its base', (o) => { const S = stepCopy(o); S.grounds = { ...S.grounds, catacomb_flooded_wing: { ...S.grounds.catacomb_flooded_wing, drops: S.grounds.catacomb_flooded_wing.drops.filter((d) => d.id !== 'rowan_bow') } }; }],
   ['GSF-9', 'a ring with no door and no hold', (o) => { const S = stepCopy(o); delete S.holds.wolfram_ring; }, 'no door and no ruled hold'],
-  ['GSF-9', 'a cloak with no door and no hold', (o) => { const S = stepCopy(o); delete S.holds.archmage_cloak; }, 'no door and no ruled hold'],
+  ['GSF-9', 'a cloak with no door and no hold', (o) => { const S = stepCopy(o); delete S.holds.duskweave_cloak; }, 'no door and no ruled hold'],
   ['GSF-9', 'a hold that names no ruling', (o) => { const S = stepCopy(o); S.holds.wolfram_ring = ''; }, 'does not say it is held'],
   ['GSF-9', 'a hold naming a section that never ruled the piece', (o) => { const S = stepCopy(o); S.holds.wolfram_ring = '4.16'; }, 'does not say it is held'],
   ['GSF-9', 'the ruling moves a held cloak to another fate', (o) => { const S = stepCopy(o); S.rulings = S.rulings.replace('`cerecloth_cloak` | Held until', '`cerecloth_cloak` | Cut until'); }, 'does not say it is held'],
-  ['GSF-9', 'a held ring a monster drops now', (o) => { const S = stepCopy(o); S.doors.set('dawn_ring', 'dropped by planted'); }, 'delete the hold'],
+  ['GSF-9', 'a held ring a monster drops now', (o) => { const S = stepCopy(o); S.doors.set('wolfram_ring', 'dropped by planted'); }, 'delete the hold'],
   ['GSF-10', 'the curve held at its top', (o) => { const g = o.GS; o.GS = { ...g, budgetOf: (c, iL) => g.budgetOf(c, Math.min(GEAR_CURVE_TOP, iL)) }; }],
   /* the staged uniques past Dawnsteel, sorted (28-named-pieces.md 2.7) */
   ['GSF-11', 'a kept piece sized on the Dawnsteel line again (its Dawnsteel twin)', (o) => { const d = o.items.dawn_platelegs; lateRow(o, 'keepers_leg_plates', { statsAs: 'dawn_platelegs', iL: d.iL, reqLv: d.reqLv, tier: d.tier, v: d.v, defB: d.defB }); }],

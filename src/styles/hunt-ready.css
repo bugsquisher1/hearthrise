@@ -67,7 +67,6 @@
 :root[data-ui="iron"] .rdy-cost > b { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .rdy-loads > .rdy-at { display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .rdy-loads select { flex: 1 1 0; width: auto; }
-:root[data-ui="iron"] .rdy-loads .rdy-note { flex: 1 0 100%; }
 :root[data-ui="iron"] .rdy-ups { flex: none; margin: 0; }
 
 :root[data-ui="iron"] .rdy-party > .ik-sec { margin: calc(3 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }

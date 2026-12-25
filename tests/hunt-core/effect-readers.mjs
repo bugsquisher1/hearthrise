@@ -136,6 +136,8 @@ const cases = {
     /* The engine copy under test (a planted root has src/core + src/data; the edge is read from the repo). */
     const engine = textOf(M.root, ['src/core'], null) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
     const client = textOf(ROOT, CLIENT_DIRS, null);
+    /* A condition that asks whether a monster holds a boost (conditions.js enemy_raised) is no reader of the boost: something must apply it */
+    const applied = textOf(M.root, ['src/core'], /src\/core\/hunt\/conditions\.js$/) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
     const suggest = suggestText(M.root);
     const versioned = versionText(M.root);
     const calls = /\bversionOf\(/.test(engine) && /\babilitySkill\(/.test(engine) && /\bownHitSkill\(/.test(engine);
@@ -158,7 +160,7 @@ const cases = {
             : (PAIRS[kind] || []).includes(k) ? reads(paired, k) && /\bpairOf\(/.test(engine)
               : (SHAPED[kind] || []).includes(k) ? reads(shaped, k) && shapes
                 : (PARTIED[kind] || []).includes(k) ? reads(partied, k) && parties
-                  : (AMOUNTED[kind] || []).includes(k) ? reads(amounted, k) && amounts : reads(engine, k);
+                  : (AMOUNTED[kind] || []).includes(k) ? reads(amounted, k) && amounts : reads(kind === 'status' ? applied : engine, k);
         if (!ok) dead.push(kind + '.' + k);
       }
     };

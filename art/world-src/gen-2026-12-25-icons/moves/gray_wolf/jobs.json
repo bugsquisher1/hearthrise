@@ -5,5 +5,165 @@
   "words": "A lean gray wolf on all four legs, dark gray back with a bristling neck, cream legs and belly, yellow eyes, bared teeth.",
   "seed": 103,
   "usage": 1
+ },
+ "idle south": {
+  "job": "6823cb54-b599-428d-93d9-1ca1d69a1a2f",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "73017869-90cf-44e1-97cc-6864074da78f",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "01fe3208-9ae2-4fc1-b800-72b373a850a6",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "56e207a6-1ff2-437d-98e1-dfc117623b6e",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "1b68f5f3-184e-4088-97f8-58223c760fc6",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "08821833-9b49-499c-a4d7-466105ffd3db",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "a782bbea-ef88-4b36-ac80-fe5aa17e8093",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "2630c341-7411-46eb-9e67-9d34148819bd",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "72f7cfa4-e96b-48f0-bd8b-a4594a42f269",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "3f00a370-95a2-4dd6-8068-95432baf9997",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "7c7f1e61-aa2d-4a32-b296-1565bfb9348b",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "bcff569a-5fdc-4bf5-b485-ffe943da21dc",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "12c718ce-daff-4302-bee9-6d0371e84357",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "479090d5-3757-426d-8d80-383e70358793",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "37403ca5-8af0-4e7d-a775-8fec09127123",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "48c02b23-a75e-456d-ba8e-29d009bd318f",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "ac7494e4-ef0f-40ea-856b-6252d39e8462",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "e7f97d39-80f0-4a75-8669-949982492628",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "d4eeb081-b599-43d3-83b4-c8ff8c857e8e",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "17f11c6c-e7c8-4c3a-93ab-6ea8ffac4c02",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "172130c1-0635-485a-adaf-04634521336f",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "351618f8-cb2b-4aad-bfdb-b3a8ab2bf732",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "0191c5c9-fca4-499d-a8e3-388979df4aeb",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "67b323a3-50df-4527-a11e-909958b80d10",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "f080715d-748b-430b-a1d8-ba6274ccb059",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "c8ad0e6a-9691-473b-9dcd-63b158b90a13",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "6cbdf0cf-5851-41c2-990c-2367d60efed2",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "6917d21a-6433-4c40-ad04-7806e09a6992",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "30c04a05-7d8f-46e5-9e9f-6d7dbbdcefe6",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "26fe2dc6-348a-44ef-9504-ebabce1a0ee9",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "3fc2bf07-f3ef-4e06-9e72-476def280c63",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "4c3b129d-a455-4a82-b528-b6985c3ac9a2",
+  "usage": 1
+ },
+ "death south": {
+  "job": "78e6ac81-e9cf-4ef6-836d-ec2b2df15a7c",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "32c36b9f-47d0-4ede-9300-6cb917cda903",
+  "usage": 1
+ },
+ "death east": {
+  "job": "4d1e79e9-a047-469b-8f5f-d02bd4e69b19",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "17b1a4a7-68c7-4c00-a04e-eeae9ca3b5b2",
+  "usage": 1
+ },
+ "death north": {
+  "job": "64bc80b8-b1e4-430d-868d-60cd9317b984",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "7b2d040c-470b-46c5-8d7f-506f91ec414f",
+  "usage": 1
+ },
+ "death west": {
+  "job": "64ed1559-2c41-4382-aaf8-d7f7394048a0",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "543ac5a1-e723-4535-8e7a-cebee55d68e9",
+  "usage": 1
  }
 }

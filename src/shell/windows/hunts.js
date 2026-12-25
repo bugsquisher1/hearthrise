@@ -54,7 +54,7 @@ import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hu
 import { setupsOf, beforeLines, dryWords, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar, addWeaponMoves } from '../bar-assign.js';
-import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
+import { tallyOf, heldOn, tallyLine, taskGround } from '../../session/tally-sections.js';
 import { callHtml, patchBoss, actCall, callRefusal, hallHtml, actHall, hallRefusal, worldBossHtml, patchWorldBoss, actWorldBoss } from './boss-door.js';
 import { callFromGround } from '../../data/boss-calls.js';
 import { hallFromGround } from '../../data/boss-halls.js';
@@ -275,10 +275,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
-  if ((!sc.pick || sc.auto) && list.length) {
-    const held = tallyOf(cs), task = list.find((r) => Number.isInteger(level) && r.band[0] <= level && level <= r.band[1] && heldOn(held, r.hunt).some((x) => !x.done));
-    sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level, task ? task.hunt : null).hunt; sc.auto = true;
-  }
+  if ((!sc.pick || sc.auto) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;

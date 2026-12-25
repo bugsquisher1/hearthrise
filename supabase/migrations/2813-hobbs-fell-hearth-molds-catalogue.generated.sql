@@ -162,7 +162,7 @@ begin
   for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_mold_parts', 'hive_wasp_stinger'), ('hr_mold_parts', 'sticky_core')$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;

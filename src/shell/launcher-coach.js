@@ -524,6 +524,8 @@ export function ringPlan(card, at) {
       /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */
+      /* a rule the words ask for and the slot has not (the Gnawler's wind-up): Add Condition, then the condition's own list */
+      if (card.needs && at.edited && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '.ca-add')];
       const save = inWin('configure-action', '[data-x="save"]:not([disabled], [data-idle])');
       if (at.edited && !(Number.isFinite(card.goal) && Number.isFinite(at.cond0) && at.cond0 > card.goal)) return [save];
       const hooks = card.hooks || [];
@@ -559,12 +561,12 @@ const shown = (el) => el.getClientRects().length > 0 && !el.closest('[hidden]');
    server's slot (its action or conditions): { configuring, edited }. */
 function barEditOf(cs) {
   const d = cs ? draftOf(cs) : null;
-  if (!d || !Number.isInteger(d.open) || !d.draft) return { configuring: null, edited: false, cond0: null };
+  if (!d || !Number.isInteger(d.open) || !d.draft) return { configuring: null, edited: false, cond0: null, tests: [] };
   const bar = serverBar(cs);
   const cur = bar ? bar[d.open] : null;
   const say = (s) => JSON.stringify([s.action || null, s.conditions || [], s.store || null]);
   const c0 = Array.isArray(d.draft.conditions) && d.draft.conditions[0] ? d.draft.conditions[0].value : null;
-  return { configuring: d.open, edited: cur ? say(cur) !== say(d.draft) : !!(d.draft.action && d.draft.action.id), cond0: Number.isFinite(c0) ? c0 : null };
+  return { configuring: d.open, edited: cur ? say(cur) !== say(d.draft) : !!(d.draft.action && d.draft.action.id), cond0: Number.isFinite(c0) ? c0 : null, tests: (d.draft.conditions || []).map((c) => c.metric) };
 }
 
 /**
@@ -580,7 +582,7 @@ export function ringCoach(ctx, card, roots) {
   /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04: Leave hunt rang under an open Tally window that hid the card, so a new player left a
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
-  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, weight: tl ? !!tl.weight : null });
+  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
   const plan = !all.length || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {

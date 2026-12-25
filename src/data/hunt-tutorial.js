@@ -81,7 +81,8 @@ import { tallyTask } from './tally-tasks.js';
 import { ITEMS } from './items.js';
 import { BASIC_INDEX } from './supply-basics.js';
 import { shootsItem } from './hunt-roles.js';
-import { ABILITIES, abilitySkill, moveOf, partyOnly } from './abilities.js';
+import { ABILITIES, abilitySkill, moveOf, partyOnly, suggestedTrigger } from './abilities.js';
+import { WEAPON_LESSONS, lessonMet } from './cellar-lessons.js';
 import { skillLevelFromXp } from '../core/xp.js';
 import { CONSUMABLES, ownVersionOf } from './consumables.js';
 import { RUNE_FAMILIES } from './runes.js';
@@ -235,13 +236,20 @@ const AT_MOMENT = (fact) => [{ kind: 'in_party' }, HUNTING, fact];
    on screen its time (src/shell/coach-lessons.js LESSON_SHOW_MS, 22 seconds), Next moves on at once and Back steps to the one before
    (the shell's pin, facts.pin). Measured on the local world (Tyler 2026-12-19: "3-5 minutes ish",
    "enough to get through all of the steps"): the Cellar ends itself at Level 5 in 3.1 to 5.0 minutes, and seven lessons of 22 s from 10 s are over before it. */
-const CELLAR_LESSONS = Object.freeze(['cellar_hp', 'cellar_mana', 'cellar_bar', 'cellar_rule', 'cellar_waits', 'cellar_loot', 'cellar_end']);
-const CELLAR_LESSONS_FROM = 10;
+const CELLAR_LESSONS = Object.freeze(['cellar_bar', 'cellar_rule', 'cellar_end']);
+const CELLAR_LESSONS_FROM = 4;
 const cellarLesson = (id) => {
   const i = CELLAR_LESSONS.indexOf(id);
   return { done: READ, more: { lesson: 'cellar', gotIt: true, paced: true, holdOpen: true,
     when: [{ kind: 'lesson_open', hunt: CELLAR, min: CELLAR_LESSONS_FROM * 1000, ...(i ? { after: CELLAR_LESSONS[i - 1] } : {}) }] } };
 };
+/* a lesson a room of the Cellar asks for (`after`: the card before it) */
+const roomStep = (lesson, after, anchor, more) => step('cellar_' + lesson, t('coach.cellar_' + lesson + '_title'), t('coach.cellar_' + lesson + '_title'), anchor,
+  { kind: 'any', asks: true, of: [{ kind: 'read' }, { kind: 'bar_answers', lesson }] },
+  { gotIt: true, paced: true, holdOpen: true, when: [{ kind: 'in_hunt', hunt: CELLAR }, after === 'cellar_bar' ? { kind: 'card_read', card: after } : { kind: 'lesson_past', card: after, lesson: after.slice(7) }], ...more });
+const SUPPLY_WIN = '.hi-supwin.is-open ';
+const SUPPLY_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
+const ABILITY_HOOKS = Object.freeze(['[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]']);
 const lessonStep = (id, title, text, anchor, more) => { const l = cellarLesson(id); return step(id, title, text, anchor, l.done, { ...l.more, ...(more || {}) }); };
 /* WHAT THE FIRST TWO HUNTS DON'T NEED WAITS (panel 2026-11-01: eighteen cards before the second hunt, boredom peaking at "Decide
    once"): the first ground past the Cellar is where a hero has time to read, and the second return is when a bag has something to decide about. */
@@ -280,7 +288,7 @@ const SERVICES_TAB = '[data-hs-win="shop"] .hw-tab[data-tab="services"]';
    when the Shop is open, else the summary's row while that card shows, else the Shop's icon) */
 const TO_BLESS = ['[data-hs-win="hunt-summary"] [data-hs-act="town"][data-step="bless"]', SERVICES_TAB, '[data-hs-win="shop"] [data-hs-act="bless"]:not([disabled])'];
 
-const CELLAR_LESSON_IDS = CELLAR_LESSONS;
+const CELLAR_LESSON_IDS = Object.freeze([...CELLAR_LESSONS, 'cellar_food', 'cellar_crowd', 'cellar_interrupt', 'cellar_gear']);
 /* THE NEXT PRESS'S ACTION for each card whose title says what happened, not what to do (nextActionOf; QA pass 9: "Next: Better gear found"
    beside Hunt again). Every card the press can name opens on a verb (tests/tutorial-once.mjs TO-5). */
 const NEXT_ACTION = Object.freeze({
@@ -358,18 +366,21 @@ export const HUNT_TUTORIAL = Object.freeze([
     'world', { kind: 'kills', atLeast: 1 }, { knowledge: true }),
   /* THE CELLAR'S LESSONS, in order (CELLAR_LESSONS): the HP bar and food, mana and drinks, the bar's order, a slot's rule
      (hands-on: the slot is ringed and its words follow into Configure action), why a slot waits, the loot, and when and why the Cellar ends. */
-  lessonStep('cellar_hp', t('coach.cellar_hp_title'), t('coach.cellar_hp_any'), 'action_bar'),
-  lessonStep('cellar_mana', t('coach.cellar_mana_title'), t('coach.cellar_mana_any'), 'action_bar'),
-  lessonStep('cellar_bar', t('coach.cellar_bar_title'), t('coach.cellar_bar'), 'action_bar'),
+  lessonStep('cellar_bar', t('coach.cellar_bar_title'), t('coach.cellar_bar_title'), 'action_bar'),
+  /* THE THREE THE ROOMS ASK FOR (cellar-lessons.js, The First Adventure): each stands until the server's bar answers it, or Got It */
+  roomStep('food', 'cellar_bar', 'world', { hooks: SUPPLY_HOOKS }),
   lessonStep('cellar_rule', t('coach.cellar_rule_title'), t('coach.cellar_rule_any'), 'action_bar'),
-  lessonStep('cellar_waits', t('coach.cellar_waits_title'), t('coach.cellar_waits'), 'action_bar'),
-  lessonStep('cellar_loot', t('coach.cellar_loot_title'), t('coach.cellar_loot'), 'inventory', { inWindow: t('coach.cellar_loot_in') }),
-  lessonStep('cellar_end', t('coach.cellar_end_title'), t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }), 'hud_vitals'),
+  roomStep('crowd', 'cellar_food', 'action_bar', { hooks: ABILITY_HOOKS }),
+  roomStep('interrupt', 'cellar_crowd', 'action_bar', { hooks: ABILITY_HOOKS }),
+  step('cellar_gear', t('coach.cellar_gear_title'), t('coach.cellar_gear'), 'inventory', orGotIt({ kind: 'upgrades_none' }),
+    { gotIt: true, paced: true, inWindow: t('coach.cellar_gear_in'), when: [{ kind: 'in_hunt', hunt: CELLAR }, { kind: 'upgrades' }, { kind: 'lesson_past', card: 'cellar_interrupt', lesson: 'interrupt' }],
+      hooks: ['[data-hs-win="inventory"] [data-hs-act="equip-upgrades"]:not([disabled])'] }),
+  lessonStep('cellar_end', t('coach.cellar_end_title'), t('coach.cellar_end', { end: CELLAR_END, ...RATS_WORDS }), 'hud_vitals', { when: [{ kind: 'in_hunt', hunt: CELLAR }, { kind: 'lesson_past', card: 'cellar_interrupt', lesson: 'interrupt' }] }),
   /* Shown from the first kill until Level 2 lands, so it never names the Level (playtest 2026-10-29: "Level 2" sat
      over a bar that read Lv 1). */
   step('first_level', 'Leveling',
     'Kills grant XP. The ring around the Level shows progress. Each Level raises health and mana.',
-    'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true, when: [{ kind: 'untaught', card: 'cellar_hp' }] }),
+    'hud_vitals', { kind: 'level' }, { knowledge: true, holdOpen: true, when: [{ kind: 'untaught', card: 'cellar_bar' }] }),
   /* (at the first Level or not at all: once the Cellar's run has begun it is never brought back, in the hunt or in town. Played 2026-12-19:
      it stood again at minute 5, Level 4, after the last lesson) */
   /* THE COUNT IS DONE: ahead of every lesson of the first hunt, so a hero who pressed nothing still hears it. The hunt bar's Leave is ringed. */
@@ -829,6 +840,7 @@ const taskFloor = (id) => HUNT_INDEX[tallyTask(id).hunt].band[0];
 /* ── THE FACT KINDS: (params, facts, { openedIn, id }) -> true | false | null (the server has not said). In a card's
    `when` null is "not met" (a trigger the coach cannot see does not fire); in its `done` null is "done" (the coach
    never asks for something it cannot see happen). ── */
+const answered = (f, lesson) => lessonMet(lesson, f.slots.map((s) => s && { enabled: s.enabled, action: { type: s.type, id: s.id }, conditions: s.conditions }), (id) => !!CONSUMABLES[id] && CONSUMABLES[id].kind === 'food');
 const FACTS = Object.freeze({
   /* where the hero is and has been */
   lesson_time: (p, f) => f.charLevel < HUNT_INDEX[p.hunt].band[0] || reached(f, p.hunt),
@@ -990,6 +1002,10 @@ const FACTS = Object.freeze({
   in_party: (p, f) => f.inParty === true,
   /* A LESSON'S MOMENT (the Cellar's run): alone in `hunt`, and its own start on the hunt's clock has come or the lesson before it (`after`) is read */
   lesson_open: (p, f) => f.huntId === p.hunt && f.inParty !== true && (p.after ? f.read instanceof Set && f.read.has(p.after) : f.huntMs >= p.min),
+  /* THE CELLAR'S ROOMS (cellar-lessons.js): the server's bar answers the lesson */
+  bar_answers: (p, f) => (Array.isArray(f.slots) ? answered(f, p.lesson) : null),
+  /* the lesson's card is behind the player: answered, or its Got it pressed */
+  lesson_past: (p, f) => (Array.isArray(f.slots) && answered(f, p.lesson)) || (f.read instanceof Set && f.read.has(p.card)),
   /* the hero has not hunted `hunt` nor a ground past it */
   unvisited: (p, f) => !reached(f, p.hunt),
   /* the account was never shown `card` to its end: not read, and not moved past on any hero (the shell's taught list, in `hid`). The old bar
@@ -1021,7 +1037,7 @@ const FACTS = Object.freeze({
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
-const PARAMS = Object.freeze({ unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
+const PARAMS = Object.freeze({ bar_answers: ['lesson'], lesson_past: ['card', 'lesson'], unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
   carries: ['item'], stored_item: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
@@ -1187,22 +1203,13 @@ const SAY = Object.freeze({
     return { text: t('coach.load_shot', { shot: name(id) }), textIn: t('coach.load_shot_in', { shot: name(id) }), shot: id };
   },
   /* THE CELLAR'S LESSONS, each stated from the bar the server shows (a slot it struck is never named: QA pass 15) */
-  cellar_hp: (f) => {
-    const i = foodSlot(f);
-    if (i < 0) return { text: t('coach.cellar_hp_any') };
-    const s = f.slots[i];
-    return { text: t('coach.cellar_hp', { slot: spot(f, i), item: name(s.id), pct: hpBelow(s) }), barSlot: i };
+  cellar_bar: (f) => {
+    const i = slotOf(f, (s) => s.type === 'ability' && !!ABILITIES[s.id]);
+    return i < 0 ? null : { text: t('coach.cellar_bar', { skill: ABILITIES[f.slots[i].id].n }), barSlot: i };
   },
-  cellar_mana: (f) => {
-    const spends = (a) => !!a && a.mana > 0 && (!f.discipline || a.disciplines.includes(f.discipline)) && underUnlock(f, a) === false;
-    const k = slotOf(f, (s) => s.type === 'ability' && s.usable !== false && spends(ABILITIES[s.id]));
-    const j = slotOf(f, (s) => isDrink(s) && below(s, 'self_mana_pct') !== null && s.usable !== false);
-    const skill = k >= 0 ? t('coach.cellar_mana_skill', { skill: ABILITIES[f.slots[k].id].n, mana: ABILITIES[f.slots[k].id].mana }) : t('coach.cellar_mana_skills');
-    if (j < 0) return { text: skill + ' ' + t('coach.cellar_mana_none'), ...(k >= 0 ? { barSlot: k } : {}) };
-    const d = f.slots[j];
-    return { text: skill + ' ' + t('coach.cellar_mana_drink', { slot: spot(f, j), item: name(d.id), pct: below(d, 'self_mana_pct') }), barSlot: j };
-  },
-  cellar_bar: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_bar'), barSlot: f.slots.findIndex(on) } : null),
+  cellar_food: (f) => (Array.isArray(f.slots) ? { text: t('coach.cellar_food', { item: name('cooked_shrimp') }) } : null),
+  cellar_crowd: (f) => roomWords(f, 'crowd'),
+  cellar_interrupt: (f) => roomWords(f, 'stop'),
   cellar_rule: (f) => {
     const i = foodSlot(f);
     if (i < 0) return Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_rule_any'), textIn: t('coach.cellar_rule_in_any'), barSlot: f.slots.findIndex(on) } : null;
@@ -1210,7 +1217,6 @@ const SAY = Object.freeze({
     /* the new bar keeps food in Supplies, which has no such rule page: the same words inside a window too (hunting review 2026-12-23, H98) */
     return f.grouped ? { text: f.grouped.rule(pct), barSlot: i } : { text: t('coach.cellar_rule', { slot: spot(f, i), pct }), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i };
   },
-  cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {
     /* THE WEAPON'S OWN RECOVERY (Stand Fast, Reprisal, Endure…), cast with no rune from Level 1: one already on the bar (added now, or a
        healer's own heal) finishes the card, and a weapon with none (a wand) is never asked for one */
@@ -1401,6 +1407,17 @@ const SAY = Object.freeze({
   },
 });
 
+/* A ROOM'S ABILITY (cellar-lessons.js WEAPON_LESSONS): the weapon's own, on the first free slot; one already on the bar is opened for its rule. */
+function roomWords(f, what) {
+  const row = WEAPON_LESSONS[f.discipline], a = row && ABILITIES[row[what]];
+  if (!a || !Array.isArray(f.slots)) return null;
+  const held = f.slots.findIndex((s) => !!s && s.type === 'ability' && s.id === a.id), gap = f.slots.findIndex((x) => !x);
+  const at = held >= 0 ? held : gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
+  if (at < 0) return null;
+  const key = 'coach.cellar_' + (what === 'crowd' ? 'crowd' : 'interrupt'), v = { skill: a.n };
+  const asks = what === 'stop' && !suggestedTrigger(a).some((c) => c.metric === 'target_winding_up');
+  return { text: t(key + (held >= 0 ? '_held' : ''), v), textIn: t(key + (held >= 0 ? '_rule' : asks ? '_in_rule' : '_in'), v), barSlot: at, spell: a.id, ...(what === 'stop' ? { needs: 'target_winding_up' } : {}) };
+}
 /* The first own food slot that eats on an HP rule and can fire (the kit's Cooked Shrimp on a new hero's bar), or -1. */
 function foodSlot(f) { return slotOf(f, (s) => ownFood(s) && hpBelow(s) !== null && s.usable !== false && s.count !== 0); }
 /** A lesson's place in its run for these facts: { n, of, prev } over the run's lessons that can be stated (1-based; `prev` the lesson Back steps to, or null). */
@@ -1439,7 +1456,7 @@ export function cardFor(card, facts) {
   const textIn = said.textIn || card.inWindow || null;
   /* `said.anchor`: the words moved on to another surface (Klappa's Klub: from the bench to the bag), so the ring goes with them */
   const place = lessonPlace(card, f);
-  return Object.freeze({ ...card, ...(place ? { place: Object.freeze(place) } : {}), ...(said.title ? { title: said.title } : {}), ...(said.who ? { who: said.who } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });
+  return Object.freeze({ ...card, ...(place ? { place: Object.freeze(place) } : {}), ...(said.title ? { title: said.title } : {}), ...(said.who ? { who: said.who } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.needs ? { needs: said.needs } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });
 }
 
 /* ── AFTER THE GUIDE: NEXT STEPS ──────────────────────────────────────────

@@ -691,7 +691,7 @@ async function main() {
       : 'catacombs-window: no tab with the switch off; the server\'s wings, doors and checkpoints are the only picks and one Enter sends one wing and one door; off with why; the chest opens a Catacomb key on its own family and draws its armor; a fall costs nothing and says so; a sheet on the phone');
     process.exit(fails.length ? 1 : 0);
   }
-  const clean = await cleanControl(() => checks(null));
+  const clean = await cleanControl(() => checks(null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);

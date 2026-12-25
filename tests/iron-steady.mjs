@@ -39,7 +39,7 @@
 //         none on another, nothing on the foot (outside audit 2026-12-25: Equip Upgrades lay on the last rows);
 //         at 1440 × 900 the foot's line ends with the bag and the search shows its whole word, in all three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
+// ci-step: in-page-15 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
 // mutant-anchors: src/shell/widgets/iron-embers.js src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js src/shell/windows/inventory/rare-picks.js src/shell/windows/inventory/item-acts.js

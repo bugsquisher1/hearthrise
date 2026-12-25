@@ -1,4 +1,5 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
-0DCbTXON 1Gx_uv5f 1KMtzz0m 3EssdLyS 3RWAvAH0 6e_AkZ4r 6fgp76Rg 8ZtExGK9 9MJcSyp1 9NIqwwPs BFJ4dZPp DR9D_B5N DlapNojS HtuQlAqp KsIg5RDw OjX0lzYf
-POw88WpX U3JliEWd WD6kYCC- _MIKwy5C _dsGlnoo bFUf5Ob- cXQrJO_J d-ekMsrI dk4kybbt dqAF3sAQ goglKuRF jMrgSxTs jPezkTid jjxiDXU9 l5vJ3E94 nIFCR-p2
-nvnWdw-U sFS8L7KK
+0DCbTXON 0N2b8lWG 1Gx_uv5f 1KMtzz0m 3EssdLyS 3RWAvAH0 6e_AkZ4r 6fgp76Rg 8B5uQqnN 8ZtExGK9 9L7JzknY 9MJcSyp1 9NIqwwPs BFJ4dZPp DR9D_B5N DlapNojS
+HtuQlAqp JnIH0QlQ KcP38W2l KsIg5RDw OjX0lzYf Ojj4tgrq POw88WpX R9zT-jcu U3JliEWd UCDpwssE WD6kYCC- YULBwhAs ZHMF8mTc _MIKwy5C _dsGlnoo a0hyhYN9
+bFUf5Ob- cXQrJO_J ckWItdcP d-ekMsrI dk4kybbt dqAF3sAQ eNbP8MQk g-GN0dbc gGFgN0j7 gS_aYUfC goglKuRF irvaZPsX jMrgSxTs jPezkTid j_FC4iv2 jjxiDXU9
+l2KY0LR_ l5vJ3E94 m_bg8lXu nIFCR-p2 nvnWdw-U pfbBYdOM rOx4EPeV rgMomOUg sFS8L7KK sSagzxeI

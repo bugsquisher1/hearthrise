@@ -1206,6 +1206,9 @@ const cases = {
        count of targets hit stays only where it can be met */
     const hits = (n) => [{ metric: 'enemies_in_aoe', op: 'gte', value: n }], after3 = (was, n, next) => JSON.stringify(conditionsAfterPick(hits(n), { type: 'ability', id: was }, next));
     if (after3('raking_shot', 3, unwrite) !== '[]' || after3('turning_cut', 4, unwrite) !== '[]') return 'Unwrite picked over an area ability keeps its count: ' + after3('raking_shot', 3, unwrite) + ' ' + after3('turning_cut', 4, unwrite);
+    /* the default bar's own Raking Shot at 3, which an area ability could keep: the next pick still starts on its own rule */
+    const fresh = JSON.stringify(startConditions({ type: 'ability', id: 'fireball' }));
+    if (fresh === JSON.stringify(hits(3)) || after3('raking_shot', 3, { type: 'ability', id: 'fireball' }) !== fresh) return 'Fireball picked over the default Raking Shot starts on ' + after3('raking_shot', 3, { type: 'ability', id: 'fireball' }) + ', want ' + fresh;
     if (after3('turning_cut', 6, { type: 'ability', id: 'skewer' }) !== JSON.stringify(hits(3))) return 'a count above what Skewer hits stands: ' + after3('turning_cut', 6, { type: 'ability', id: 'skewer' });
     if (after3('turning_cut', 4, { type: 'ability', id: 'fireball' }) !== JSON.stringify(hits(4))) return 'a count the next area ability can meet was dropped';
     /* THE WINDOW OFFERS WHAT CAN HAPPEN (src/shell/action-tests.js) */

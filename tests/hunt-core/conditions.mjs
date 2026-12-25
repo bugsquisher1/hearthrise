@@ -319,6 +319,9 @@ const cases = {
     /* every test the picker can offer has its name there (action-iron/when.js `configure.test_<id>`), the ones behind a switch too */
     const names = readFileSync(join(M.root, 'src/data/text/configure.js'), 'utf8'), unnamed = M.CM.METRICS.filter((m) => !names.includes('\n  test_' + m.id + ': ')).map((m) => m.id);
     if (unnamed.length) return 'tests with no name in the picker: ' + unnamed;
+    /* one that only picks the aim says so, and one that holds a slot back never does: a name is what the rule does (owner 2026-12-25) */
+    const misnamed = M.CM.METRICS.filter((m) => names.includes('\n  test_' + m.id + ": 'Prioritize ") !== (m.aims === true)).map((m) => m.id);
+    if (misnamed.length) return 'tests whose name says a wait for an aim, or an aim for a wait: ' + misnamed;
     const g = M.cond.evaluatorGaps();
     return g.missing.length || g.extra.length ? 'metric rows with no evaluator ' + g.missing + ' / evaluators with no row ' + g.extra : null;
   },
@@ -391,6 +394,11 @@ const cases = {
     const t = (size, v) => M.cond.testSlot(inst, h, Object.assign(row, { items: Object.assign({}, M.ITEMS, { iron_arrows: { ...M.ITEMS.iron_arrows, area: size } }) }),
       slot('attack_with_item', 'iron_arrows', [c('enemies_in_aoe', 'gte', v)])).pass;
     if (!t(3, 5) || t(3, 6)) return 'enemies_in_aoe did not read the slot item\'s footprint';
+    /* a shape that is neither one tile nor 3x3: five rats two tiles apart, all under a 5x5 on the middle one and never two under a 3x3 */
+    const wide = instOf(M, world(M, [h, ...[[15, 3], [13, 3], [17, 3], [15, 1], [15, 5]].map(([x, y], i) => mon(M, 10 + i, 0, x, y, { target: 1 }))]));
+    wide.grid = openGrid(M); wide.heroes = { 1: row };
+    const under = (size) => [1, 2, 3, 4, 5].filter((v) => M.cond.testSlot(wide, h, Object.assign(row, { items: { ...M.ITEMS, iron_arrows: { ...M.ITEMS.iron_arrows, area: size } } }), slot('attack_with_item', 'iron_arrows', [c('enemies_in_aoe', 'gte', v)])).pass).length;
+    if (under(5) !== 5 || under(3) !== 1) return 'five rats two tiles apart read ' + under(5) + ' under a 5x5 and ' + under(3) + ' under a 3x3, want 5 and 1';
     /* TURNING CUT (Cleave merged into it, Tyler 2026-11-21, 32-2) reads its ring round the hero (abilities.js: every monster beside, up to
        maxHits 8), not a footprint of 1. */
     const cleaveCount = (spots, ignore) => {
@@ -1412,6 +1420,7 @@ const mutants = [
   { name: 'a party with no pick draws a bigger pull again', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'const p = Number.isInteger(pick) && pick > 0 ? pick : 0;', 'const p = Number.isInteger(pick) && pick > 0 ? pick : (n > 1 ? 4 : 0);']] },
   { name: 'a pick ignores the ground\'s clamp', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'return Math.max(0, Math.min(max, p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK', 'return Math.max(0, Math.min(p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK']] },
   { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/checks/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
+  { name: '[in range] an aim is named as a wait again', case: 'registry', edits: [['src/data/text/configure.js', "test_enemy_hiding: 'Prioritize Hiding Enemies'", "test_enemy_hiding: 'Enemy Is Hiding'"]] },
   { name: 'a test the picker cannot name', case: 'registry', edits: [['src/data/text/configure.js', '  test_enemy_hiding: ', '  test_enemy_hidden: ']] },
   { name: 'a metric row with no evaluator', case: 'registry', edits: [['src/core/hunt/conditions.js', '  target_is_boss: (cx) => {', '  target_is_boss_x: (cx) => {']] },
   /* (Tyler 2026-11-08, "at or above 2 what?": a count reads its noun after the number, the picker and the summary alike) */

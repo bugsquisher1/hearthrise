@@ -3232,6 +3232,13 @@ jobs:
         run: |
           node tests/open-ground-flinches.mjs
           node tools/mutant-gate.mjs node tests/open-ground-flinches.mjs --selftest
+      # tests/other-browsers.mjs
+      - name: Firefox and Safari's engine - sliders dressed for both, no arrows in number fields, no picture that needs a blend
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/other-browsers.mjs
+          node tools/mutant-gate.mjs node tests/other-browsers.mjs --mutate
       # tests/outage-watch.mjs
       - name: The hourly outside check pages when the site, the sign-in server or the database is shut
         if: ${{ !cancelled() }}

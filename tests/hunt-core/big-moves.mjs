@@ -7,6 +7,8 @@
 //   gather-pulls     the wand (src/data/signatures.js `gathers`): the monsters within four tiles are inside the Fireball when it lands, each on its own tile;
 //                    never a boss, a Brute, a Warder, one past its reach; no other spell and no other hero gathers. Every one inside is Stunned until
 //                    the blast lands on screen, the bunched pack with nobody left to pull too, and no longer than that
+//   lift-clock       the wand lifts once in 15 seconds, the Fireballs between are ordinary ones; one that lifts nobody (a boss alone) starts no clock
+//   take-turns       a leap or a ready lift waits 1.2 seconds after a party mate's; an ordinary Fireball and a mate's ordinary cast hold nobody
 //   no-endless-stun  however many heroes take turns, a monster is Stunned by lifts and leaps about a quarter of the time; Far Hook's Stun always lands
 //   both-paths       the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both, and both happen
 import { join } from 'node:path';
@@ -23,7 +25,7 @@ const at = (u) => u.x + ',' + u.y;
 const lost = (m) => BIG.hp - m.hp;
 /* a hero at (12, 3) facing `mons`, its rolls the highest they can be */
 const facing = (M, mons, over, range) => {
-  const x = oneHero(M, { maxHit: 100, ...over }, { range, hs: supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 } } }) }, mons.map((m) => ({ ...BIG, kind: 'swarm', ...m })));
+  const x = oneHero(M, { maxHit: 100, ...over }, { range, hs: supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_earth_rune: { loaded: 50 } } }) }, mons.map((m) => ({ ...BIG, kind: 'swarm', ...m })));
   x.inst.monsters = KINDS; x.inst.ground = { ...x.inst.ground, tower: true };
   x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
   x.mons = x.w.units.filter((u) => u.side === 'mon');
@@ -111,10 +113,44 @@ const cases = {
     const h = await wand(M, [{ x: 17, y: 4 }, { x: 13, y: 4 }]); h.cast('hailfall');
     return Math.max(Math.abs(h.mons[1].x - 17), Math.abs(h.mons[1].y - 4)) <= 2 && lost(h.mons[1]) > 0 ? null : 'Hailfall leaves one on ' + at(h.mons[1]);
   },
+  'lift-clock': async (M) => {
+    const { SIGNATURES } = await of(M, 'src/data/signatures.js'), ms = SIGNATURES.bellowsmouth_wand.gathers.clockMs;
+    if (ms !== 15000) return 'the clock is ' + ms;
+    const x = await wand(M, [{ x: 17, y: 4 }, { x: 17, y: 5 }]);
+    const lifts = () => { const n = x.sc.events.length; x.cast('fireball'); const ev = x.sc.events.slice(n); return [!!ev.find((e) => e.type === 'cast').gather, ev.some((e) => e.type === 'status_on' && e.status === 'stunned')].join(); };
+    if (lifts() !== 'true,true') return 'the first Fireball lifts nobody';
+    x.run(8000); const was = lost(x.mons[0]); if (lifts() !== 'false,false') return 'eight seconds later it lifts again';
+    if (!(lost(x.mons[0]) > was)) return 'the ordinary Fireball between hits nothing';
+    x.run(6900); if (lifts() !== 'false,false') return 'it lifts before its clock ends';
+    x.run(100); if (lifts() !== 'true,true') return 'its clock ended and it lifts nobody';
+    const b = await wand(M, [{ x: 17, y: 4, kind: 'boss' }]); b.cast('fireball');
+    return Object.keys(b.h.cds).some((k) => k === '~r:bellowsmouth_wand' || k === '~big') ? 'a Fireball that lifts nobody started the clock' : null;
+  },
+  'take-turns': async (M) => {
+    const x = await slide(M, [{ x: 16, y: 3 }], 'hammerfall'), mate = hero(M, 2, 11, 3, { ...BIG, role: 'mage' });
+    x.w.units.push(mate);
+    const { waitsTurn } = await of(M, BM), ice = M.AD.ABILITIES.hoarfrost, fire = M.AD.ABILITIES.fireball, now = () => x.sc.atMs;
+    if (waitsTurn(x.inst, x.h, x.row, now())) return 'a leap waits with nobody before it';
+    x.cast(0);
+    if (waitsTurn(x.inst, mate, fire, now())) return 'an ordinary Fireball waits for a leap';
+    mate.signature = 'bellowsmouth_wand';
+    if (!waitsTurn(x.inst, mate, fire, now())) return 'a lift does not wait for the leap';
+    if (waitsTurn(x.inst, mate, ice, now()) || waitsTurn(x.inst, x.h, x.row, now())) return 'another spell, or the leaper itself, waits';
+    x.run(1100); if (!waitsTurn(x.inst, mate, fire, now())) return 'it goes before 1.2 seconds are up';
+    x.run(100); if (waitsTurn(x.inst, mate, fire, now())) return 'it still waits after them';
+    /* and the bar itself holds the leap: the hero's own slot, a mate's lift just made */
+    const y = await slide(M, [{ x: 13, y: 3 }], 'hammerfall'), other = hero(M, 2, 11, 3, { ...BIG, role: 'mage', cds: { '~big': y.sc.atMs + 1200 } });
+    y.w.units.push(other); y.h.mana = y.h.maxMana;
+    y.w.phase = 'fight'; y.h.target = y.mons[0].id;
+    y.inst.heroes[1].slots = M.conditions.heroSlots([{ action: { type: 'ability', id: 'anvil_drop', own: ['chalked_earth_rune'] }, conditions: M.AD.suggestedTrigger(M.AD.ABILITIES.anvil_drop), join: 'and' }], null);
+    const picks = () => { const p = M.abilities.firstUsable(y.inst, y.h, y.sc); return p ? p.row.id : null; };
+    if (picks() !== null) return 'the bar casts ' + picks() + ' over a mate still in its move';
+    other.cds = {}; return picks() === 'anvil_drop' ? null : 'with nobody before it the bar casts ' + picks();
+  },
   'no-endless-stun': async (M) => {
     const x = await wand(M, [{ x: 17, y: 4 }, { x: 17, y: 4 + 1 }]), m = x.mons[0]; let held = 0, first = 0;
     /* a Fireball every half second: four mages and more, taking turns */
-    for (let t = 0; t < 20000; t += 100) { if (t % 500 === 0) x.cast('fireball'); x.run(100); if (holds(m, 'stunned')) held += 100; else if (!first) first = t; }
+    for (let t = 0; t < 20000; t += 100) { if (t % 500 === 0) { x.h.cds = {}; x.cast('fireball'); } x.run(100); if (holds(m, 'stunned')) held += 100; else if (!first) first = t; }
     if (held > 6000 || held < 3600) return 'in 20 s under a Fireball every half second it is Stunned ' + held + ' ms, want about a quarter';
     const boss = await wand(M, [{ x: 17, y: 4, kind: 'boss' }]); boss.cast('fireball');
     if ((boss.mons[0].statuses || []).some((st) => st.s === 'stunned')) return 'a boss is Stunned';
@@ -150,11 +186,15 @@ const mutants = [
   { name: 'the wand takes a boss or a Brute', case: 'gather-pulls', edits: [[BM, ' && movable(inst, m) && los', ' && los']] },
   { name: 'the wand lifts a boss or a Brute', case: 'gather-pulls', edits: [[BM, 'covers(s, m.x, m.y) && movable(inst, m)', 'covers(s, m.x, m.y)']] },
   { name: 'four heroes hold a monster forever', case: 'no-endless-stun', edits: [[BM, "(st.s === 'steady' || st.s === 'stunned')", 'false']] },
-  { name: 'the fire lifts nobody', case: 'gather-pulls', edits: [[BM, '  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m)) stunFrom(inst, sc, u, m, holdMs);\n', '']] },
+  { name: 'the fire lifts nobody', case: 'gather-pulls', edits: [[BM, '  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m) && stunFrom(inst, sc, u, m, holdMs)) took = true;\n', '']] },
+  { name: 'the wand lifts on every Fireball', case: 'lift-clock', edits: [[BM, "clock(u, '~r:' + u.signature, sc.atMs + clockMs); ", '']] },
+  { name: 'a boss alone starts the clock', case: 'lift-clock', edits: [[BM, '  if (took) { clock', '  { clock']] },
+  { name: 'a leap waits for nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '    if (!react && waitsTurn(', '    if (false && waitsTurn(']] },
+  { name: 'a leap holds nobody', case: 'take-turns', edits: [['src/core/hunt/abilities.js', '        tookTurn(u, sc.atMs);\n', '']] },
   { name: 'the lift ends before the blast', case: 'gather-pulls', edits: [['src/data/signatures.js', 'holdMs: 200', 'holdMs: 0']] },
   { name: 'the wand takes the whole field', case: 'gather-pulls', edits: [[BM, 'dist2(m, c) <= r * r && ', '']] },
   { name: 'gathered monsters pile on one tile', case: 'gather-pulls', edits: [[BM, '(mon.get(k) && mon.get(k) !== m) || ', '']] },
-  { name: 'every spell gathers', case: 'gather-pulls', edits: [[BM, 's && isMove(row.id, s.of) ? s : null', 's || null']] },
+  { name: 'every spell gathers', case: 'gather-pulls', edits: [[BM, 's && isMove(row.id, s.of) && ', 's && ']] },
   { name: 'the blast lands before the pull', case: 'gather-pulls', edits: [['src/core/hunt/abilities.js', '      if (pulls) gather(inst, u, s, pulls, sc);\n', '']] },
 ];
 

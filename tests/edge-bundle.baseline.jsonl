@@ -351,3 +351,5 @@
 {"id":"dc2269fe","on":"2026-12-25","fn":"hr-accrue","bytes":316,"why":"a leap's or a lift's Stun rests four seconds before the next (statuses.js steady, big-moves.js stunFrom)"}
 {"id":"d92c249f","on":"2026-12-25","fn":"hr-accrue","bytes":78,"why":"The Shop's Level 10 shelf lists the Iron Hatchets, Oak Wand, Ironbound Shield and Oak Spellbook (four ids in supply-basics.js)."}
 {"id":"f9396fb7","on":"2026-12-25","fn":"hr-accrue","bytes":357,"why":"a cleared pack stays down until its lap ends (pull-cycle.js doneThisLap)"}
+{"id":"54e93b7d","on":"2026-12-25","fn":"hr-accrue","bytes":960,"why":"the Bellowsmouth lift's own clock and the turn-taking of big moves (src/core/hunt/big-moves.js), 960 bytes"}
+{"id":"79324ac2","on":"2026-12-25","fn":"hr-accrue","bytes":18,"why":"the Bellowsmouth lift's clearer card line, 18 bytes"}

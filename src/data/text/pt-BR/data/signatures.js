@@ -106,5 +106,5 @@ export const SIGNATURES = {
   'When hit while # or more monsters attack you: take #% less damage for #s (once every #s). Casting Reap also does this': 'Ao ser atingido enquanto # ou mais monstros atacam o herói: recebe #% menos dano por # s (uma vez a cada # s). Usar Ceifar também faz isso',
   'Sweeping Blow hits # or more: your next Sunder Armor or Anvil Drop deals double damage': 'Golpe Varredor atinge # ou mais: seu próximo Romper Armadura ou Queda da Bigorna causa o dobro do dano',
   'Bellowsmouth Wand': 'Varinha Boca de Fole',
-  'Fireball or Hailfall: lifts enemies within # tiles into the blast, Stunned until it lands. Bosses, Brutes and Warders are not lifted': 'Bola de Fogo ou Granizo: ergue os inimigos em um raio de # quadrados e os puxa para a explosão, deixando-os atordoados até o impacto. Chefes, Brutamontes e Protetores não são erguidos',
+  'Fireball or Hailfall: lifts enemies within # tiles, pulls them into the blast and Stuns them until it lands (once every #s). Bosses, Brutes and Warders are not lifted': 'Bola de Fogo ou Granizo: ergue os inimigos em um raio de # quadrados e os puxa para a explosão, deixando-os atordoados até o impacto (uma vez a cada # s). Chefes, Brutamontes e Protetores não são erguidos',
 };

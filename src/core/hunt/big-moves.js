@@ -9,7 +9,9 @@
 // A GATHER (src/data/signatures.js `gathers`, the Bellowsmouth Wand): the monsters near the middle of the wearer's Fireball are set down inside it before
 // it lands, and every monster inside is LIFTED off the ground, Stunned until the blast drops it (`holdMs` past the Stun's own second). On real parties
 // five or six of seven monsters already stand in the fire, so the pull alone was seldom seen (Tyler, 2026-12-25). It takes what a pull may (drag.js):
-// never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line.
+// never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line. ITS OWN CLOCK (`clockMs`, Tyler, 2026-12-25:
+// "cooldowns that match the power"): '~r:<id>' on the wearer's cooldowns, from a cast that moved or lifted somebody. Until it ends the spell is an ordinary one.
+// HEROES TAKE TURNS: a leap or a ready lift waits BIG_APART_MS after a party mate's ('~big' on the mate's cooldowns), so two never land on top of each other.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random: nothing here draws a die.
 // ════════════════════════════════════════════════════════════════════════
@@ -22,6 +24,8 @@ import { landable, occupancy, setDown, standable, unitById } from './movement.js
 import { covers } from './shapes.js';
 import { applyStatus, statusRow, stretchStatus } from './status.js';
 import { engaged } from './targeting.js';
+import { sideOf } from './sides.js';
+import { livingOf } from './unit-index.js';
 
 /** May hero `u` leap away from where it stands (Chase on, and its leader not still walking a pull in)? */
 export function mayLeap(inst, u) {
@@ -49,27 +53,39 @@ export function leapTo(inst, u, m, sc) {
 export const nearLanding = (inst, u, m, r) => engaged(inst, u).filter((o) => o !== m && o.alive && cheb(o, u) <= r && los(inst.grid, u, o)).sort((a, b) => a.id - b.id);
 
 /** A landed leap's Stun on `m`, or a lift's: it runs from the landing, so the move's own time is on top. FOUR HEROES CAN'T HOLD ONE MONSTER FOREVER
-    (2026-12-25): none lands on a monster still Stunned, nor for four seconds after one of these (`steady`). Far Hook's own Stun asks nothing. */
+    (2026-12-25): none lands on a monster still Stunned, nor for four seconds after one of these (`steady`). Far Hook's own Stun asks nothing. True when it landed. */
 export function stunFrom(inst, sc, u, m, landMs) {
-  if (m.alive !== true || (m.statuses || []).some((st) => (st.s === 'steady' || st.s === 'stunned') && st.left > 0)) return;
+  if (m.alive !== true || (m.statuses || []).some((st) => (st.s === 'steady' || st.s === 'stunned') && st.left > 0)) return false;
   for (const id of ['stunned', 'steady']) {
     applyStatus(inst, m, statusRow(id), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
     stretchStatus(m, id, u.id, landMs);
   }
+  return true;
 }
 
-/** What hero `u`'s worn Signature gathers on its cast of `row`: { of, r, holdMs }, or null. */
-export function gatherOf(u, row) {
+const readyAt = (u, k) => (u.cds && Number.isInteger(u.cds[k]) ? u.cds[k] : 0);
+const clock = (u, k, to) => { u.cds = Object.assign({}, u.cds || {}, { [k]: to }); };
+
+/** What hero `u`'s worn Signature gathers on its cast of `row` at `atMs`: { of, r, holdMs, clockMs }, or null (its clock still running, too). */
+export function gatherOf(u, row, atMs) {
   const s = typeof u.signature === 'string' && Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature].gathers : null;
-  return s && isMove(row.id, s.of) ? s : null;
+  return s && isMove(row.id, s.of) && !(readyAt(u, '~r:' + u.signature) > atMs) ? s : null;
 }
+
+/** How long a big move keeps a party mate's waiting: its flight or its lift, and a breath. */
+const BIG_APART_MS = 1200;
+
+/** Must hero `u`'s cast of `row` wait for the big move a party mate has just made? */
+export const waitsTurn = (inst, u, row, atMs) => (!!row.leap || gatherOf(u, row, atMs) !== null) && livingOf(inst, sideOf(u)).some((o) => o !== u && readyAt(o, '~big') > atMs);
+export const tookTurn = (u, atMs) => clock(u, '~big', atMs + BIG_APART_MS);
 
 /** GATHER into the placed area `s` every monster of the fight within `r` tiles of its middle that stands outside it, the nearest first, each onto the free
     tile inside the area nearest to it (one with no free tile stays), then lift every one inside. */
-export function gather(inst, u, s, { r, holdMs }, sc) {
+export function gather(inst, u, s, { r, holdMs, clockMs }, sc) {
   const c = { x: s.ox, y: s.oy };
   const far = engaged(inst, u).filter((m) => m.alive && !covers(s, m.x, m.y) && dist2(m, c) <= r * r && movable(inst, m) && los(inst.grid, c, m))
     .sort((a, b) => (dist2(a, c) - dist2(b, c)) || (a.id - b.id));
+  let took = false;
   for (const m of far) {
     const { mon, hero } = occupancy(inst);
     let best = null;
@@ -81,9 +97,10 @@ export function gather(inst, u, s, { r, holdMs }, sc) {
       if (!best || d < best.d) best = { x, y, d };
     }
     if (!best) continue;
-    setDown(inst, m, best.x, best.y); m.queued = false;
+    setDown(inst, m, best.x, best.y); m.queued = false; took = true;
     applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
     sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
   }
-  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m)) stunFrom(inst, sc, u, m, holdMs);
+  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m) && stunFrom(inst, sc, u, m, holdMs)) took = true;
+  if (took) { clock(u, '~r:' + u.signature, sc.atMs + clockMs); tookTurn(u, sc.atMs); }
 }

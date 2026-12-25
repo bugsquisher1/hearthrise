@@ -85,7 +85,7 @@ import { offerShield, castShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-rules.js';
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
-import { gather, gatherOf, leapTo, mayLeap, nearLanding, stunFrom } from './big-moves.js';
+import { gather, gatherOf, leapTo, mayLeap, nearLanding, stunFrom, tookTurn, waitsTurn } from './big-moves.js';
 import { bringIn, dragTo, hookAim, hookTo, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
@@ -417,6 +417,8 @@ function tryCast(inst, hero, h, row, slot, cx, sc, react) {
     const lifted = gate === 'lane' ? !!react : gate === 'mana' ? !!(react && react.free) : gate === 'cooldown' && answers(inst, hero, row, cx);
     if (!lifted && (gate === 'cooldown' || gate === 'mana')) return { why: gate };
     if (gate && !lifted) return null;
+    /* (a leap or a lift waits its turn after a party mate's: big-moves.js) */
+    if (!react && waitsTurn(inst, hero, row, sc.atMs)) return { why: 'cooldown' };
     /* AN ABILITY ITS HERO HAS NOT UNLOCKED (`unlock`, a level in the row's own skill): the slot is kept and waits
        (`level`, the wait a locked rune version gives), never refused. A hero whose entry carries no skills is not gated
        here (a bare fixture, a peer the browser draws: the server's commit is the truth), as runeFor. */
@@ -666,6 +668,7 @@ function effect(inst, u, row, t, sc, v) {
       /* A LEAP (big-moves.js): the hero is there before the blow lands, everything round the landing takes its share, and what still stands is Stunned */
       if (row.leap) {
         leapTo(inst, u, t, sc);
+        tookTurn(u, sc.atMs);
         u.swingLeftMs = Math.max(int(u.swingLeftMs), row.leap.landMs);
         const near = nearLanding(inst, u, t, row.leap.r), share = Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * row.leap.sharePm) / 1000) });
         strike(t);
@@ -689,7 +692,7 @@ function effect(inst, u, row, t, sc, v) {
     case 'area': case 'line': case 'ring': {
       const s = place(areaSpec(row), u, t);
       /* A GATHER (a worn Signature's, big-moves.js): what stands near is inside the area before it lands */
-      const pulls = gatherOf(u, row);
+      const pulls = gatherOf(u, row, sc.atMs);
       if (pulls) gather(inst, u, s, pulls, sc);
       const hit = engaged(inst, u).filter((o) => covers(s, o.x, o.y)).sort((a, b) => a.id - b.id).filter(onlyOne(inst, u, t, row, s));
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
@@ -865,6 +868,7 @@ export function fire(inst, u, pick, sc) {
      refund), and the held events follow it in the order they happened, the order every other cast's take. Every other row: the cast,
      then its effect, as always. */
   const held = row.manaPerHit || row.manaPerKill ? [] : null;
+  const lifts = gatherOf(u, row, sc.atMs);   // (read before the effect starts its clock)
   let back = 0, xpMana = plain;
   if (held) {
     const count = { hits: 0, kills: 0 };
@@ -885,7 +889,7 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : gatherOf(u, row) ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);

@@ -495,7 +495,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    file carries it whole. The Banded Scythe, Javelin and Grimoire gain their resale values and kinds; and Klappa's Klub, a Signature now
    (2831), leaves the Gray Wolf Pup's kill bound (named as cut in the sidecar). ORDER: after 2930 (its rows name them). EDGE: after the engine, which
    lands the plain Klub until then. */
-export const OUT_NAME = '2934-banded-kinds-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '3081-shield-throw-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

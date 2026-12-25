@@ -1013,6 +1013,7 @@ export const MORE_WORDS = {
   'Tangle': 'Enroscar',
   'Last Sheaf': 'Último Feixe',
   'Pulled': 'Puxado',
+  'Kept': 'Mantido',
   'Shackled': 'Acorrentado',
   'Scythe': 'Foice',
   'Practice Scythe': 'Foice de Treino',

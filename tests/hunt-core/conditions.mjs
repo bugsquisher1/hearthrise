@@ -83,6 +83,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    and the Healer's Pestilence on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
 const BAR_MIGRATION = 'supabase/migrations/2860-axes-starting-bar.sql';   // Gash on the axes' (2026-12-25)
+const TANK_BAR_MIGRATION = 'supabase/migrations/3082-tank-starting-bar.sql';   // the tank's own rows, over them (Shield Throw, 2026-12-25)
 
 async function load(root) {
   const M = await loadCore(root);
@@ -1388,6 +1389,11 @@ const cases = {
     try { roles = readFileSync(join(M.root, VIEW_MIGRATION), 'utf8'); } catch { return VIEW_MIGRATION + ' is missing'; }
     let bars;
     try { bars = readFileSync(join(M.root, BAR_MIGRATION), 'utf8'); } catch { return BAR_MIGRATION + ' is missing'; }
+    let tank;
+    try { tank = readFileSync(join(M.root, TANK_BAR_MIGRATION), 'utf8'); } catch { return TANK_BAR_MIGRATION + ' is missing'; }
+    /* (the tank's rows are the last of the block: roles in order of their name) */
+    const others = between(bars, 'role-rules').split('\n').filter((l) => !l.startsWith("  ('tank',")).join('\n');
+    bars = '-- ⟦role-rules⟧\n' + others + (others.endsWith(',') ? '\n' : ',\n') + between(tank, 'tank-rules') + '\n-- ⟦/role-rules⟧';
     let acts;
     try { acts = readFileSync(join(M.root, 'supabase/migrations', ACTION_IDS_MIGRATION()), 'utf8'); } catch { return 'the hunt-sessions catalogue is missing'; }
     const from = { limits: truth, 'action-ids': acts, 'role-rules': bars, metrics: area };
@@ -1537,7 +1543,7 @@ const mutants = [
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Kindled Edge by default, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([slot('lunge'),", "  melee_dps: Object.freeze([NO_STORE('kindled_edge'), slot('lunge'),"], NO_STORE_ROW] },
   /* Rend stands on the axes' default set since the spell rule (lane/c-spell-rule 2026-11-21: the axes lost Power Strike and Cleave, Tyler 32-2 and 32-3) */
@@ -1565,7 +1571,7 @@ const mutants = [
   { name: 'Arcane Barrier can never fire (HP under 0%)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('arcane_barrier')", "slot('arcane_barrier', [{ metric: 'self_hp_pct', op: 'lt', value: 0 }])"]] },
   { name: 'a new style holds a slot that waits for nobody and never fires', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('power_strike', [{ metric: 'target_is_boss', op: 'eq', value: true }])]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('power_strike', [{ metric: 'target_is_boss', op: 'eq', value: true }])]),"]] },
   { name: 'monsters do not fill the diagonal tiles of the box', case: 'full-box', edits: [['src/core/hunt/roles.js', '  if (dx && dy && (!walkable(inst.grid, tx + dx, ty) || !walkable(inst.grid, tx, ty + dy))) return false;', '  if (dx && dy) return false;']] },
   { name: 'the smallest pick sets the pull (the rule before Tyler 10-20)', case: 'density-pull',
     edits: [['src/data/hunt-grounds.js', "  const lead = list.find((h) => h.lead === true)\n    || list", "  const lead = list.filter((h) => h.density > 0).sort((a, b) => a.density - b.density)[0]\n    || list"]] },
@@ -1583,7 +1589,7 @@ const mutants = [
     edits: [['src/core/elements.js', '  if (!monster || !isElement(element)) return 1000;', "  if (element === 'poison' && monster && monster.elements && monster.elements.poison === 50) return 0;\n  if (!monster || !isElement(element)) return 1000;"],
       ['src/core/hunt/damage.js', '  const el = elementOn(target, element);\n', '  const el = elementOn(target, element);\n  if (el === 0) return { dmg: 0, absorbed: 0, killed: false };\n']] },
   { name: '[tank runes] Frost Slam on the tank\'s default bar (Tyler 2026-11-19: not on it)', case: 'area-moves-default',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
   { name: 'the Healer\'s Counter falls off its default bar', case: 'counter-default', edits: [['src/data/rule-subjects.js', "slot('spring_tide'), slot('clear_spring')]),", "slot('spring_tide')]),"]] },
   { name: 'a weapon type with two Counters', case: 'counter-default', edits: [['src/data/abilities.js', "ab({ id: 'harrow', n: 'Harrow', type: 'area',", "ab({ id: 'harrow', n: 'Harrow', type: 'area', counter: true,"]] },
   { name: 'the area moves fall off the default bars (the v0.2.127 P1)', case: 'area-moves-default',
@@ -1591,7 +1597,7 @@ const mutants = [
   { name: 'Flame Volley falls off the bow\'s default set again', case: 'default-rune-spells',
     edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", "slot('raking_shot', RAKING_WHEN),\n"]] },
   { name: 'the tank\'s default set casts Flame Strike (a rune spell to speed a lone tank, ruled out 2026-11-19)', case: 'default-rune-spells',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('flame_strike'), slot('power_strike')]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('flame_strike'), slot('power_strike')]),"]] },
   { name: 'a Mark is read with no clock (a run-out Mark still holds)', case: 'roads-metrics', edits: [['src/core/hunt/conditions.js', 'int(t.markPm) > 0 && int(t.markUntil) > cx.atMs', 'int(t.markPm) > 0']] },
   { name: 'the last move is read off any lane for every slot', case: 'roads-metrics', edits: [['src/core/hunt/conditions.js', "cx.u.lastMove[row ? row.lane : 'any']", "cx.u.lastMove.any"]] },
   /* lane/moves-wave-3: my target's wind-up */

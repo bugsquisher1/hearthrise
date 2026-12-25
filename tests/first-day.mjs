@@ -135,8 +135,8 @@ export async function rules(base) {
   /* FD-REPLAY */
   {
     const R = await imp('src/shell/coach-replay.js'), { PAGES } = await imp('src/data/tutorial-pages.js'), said = Object.values(PAGES).flat().map((p) => p.id);
-    const cs = {}, open = ['hunts'], ctx = { character: cs, wm: { rows: () => [], openIds: () => open.slice(), close: (id) => open.splice(open.indexOf(id), 1) } };
-    is('FD-REPLAY', 'who is offered the tutorial again', [R.canReplay({ tutorial: true }, [{}]), R.canReplay({ tutorial: true }, []), R.canReplay({ tutorial: false }, [{}])], [true, false, false]);
+    const cs = { read: () => undefined, record: { data: {}, residue: {} } }, open = ['hunts'], ctx = { character: cs, wm: { rows: () => [], openIds: () => open.slice(), close: (id) => open.splice(open.indexOf(id), 1) } };
+    is('FD-REPLAY', 'who is offered the tutorial again', [R.canReplay(ctx, { tutorial: true }, [{}]), R.canReplay(ctx, { tutorial: true }, []), R.canReplay(ctx, { tutorial: false }, [{}])], [true, false, false]);
     is('FD-REPLAY', 'a page before the press', R.replayCard(ctx), null);
     R.startReplay(ctx);
     const read = [];

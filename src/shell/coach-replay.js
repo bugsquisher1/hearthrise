@@ -2,7 +2,7 @@
 // src/shell/coach-replay.js — THE TUTORIAL AGAIN (Tyler 2026-12-25: the Mill Cellar "can stay on the map, but if someone picks it they just go back
 // through the tutorial"). A party past the Cellar's Levels reads its pages again in order, one Next at a time; there is no hunt, so nothing is paid.
 //
-//   canReplay(row, grown)      does this Hunts row offer it: the tutorial's own ground, and a hero past its Levels
+//   canReplay(ctx, row, grown) does this Hunts row offer it: the tutorial's own ground, with a hero past its Levels or the Gnawler's room done
 //   replayEnter(btn, on)       Hunts' main press on that row
 //   startReplay(ctx)           Hunts' press: the pages from the first, Hunts closed
 //   replayCard(ctx)            the page to read now, dressed as a tip card, or null (none running, or a window stands over the World)
@@ -10,6 +10,10 @@
 // Kept by this page alone and per hero: a reload ends it. Display only.
 // ════════════════════════════════════════════════════════════════════════
 import { topOf } from './iron-steps.js';
+import { groundsSeenOf } from '../session/hunt-sections.js';
+import { partyMembershipOf } from '../session/party-sections.js';
+import { summariesOf } from '../hunt-view/summary-recorder.js';
+import { roomWaiting } from './last-room.js';
 import { t } from '../render/player-text.js';
 
 /** The pages that need no room, bar or recruit in front of the player (src/data/tutorial-pages.js), in the order they were first read. */
@@ -18,7 +22,15 @@ export const REPLAY = Object.freeze(['welcome', 'your_part', 'levels', 'talents'
 const OWN = Object.freeze({ interrupt: 'coach.replay_interrupt' });
 const AT = new WeakMap();
 
-export const canReplay = (row, grown) => !!row && row.tutorial === true && grown.length > 0;
+const SEWER = 'millrace_sewer';
+/* the Gnawler's room is behind this hero: The Sewer was hunted, or its last trip here was the party's own, played to its end (last-room.js) */
+function finished(ctx) {
+  const cs = ctx.character, seen = groundsSeenOf(cs);
+  if (seen instanceof Set && seen.has(SEWER)) return true;
+  const cur = summariesOf(cs)[0], party = partyMembershipOf(cs);
+  return !!cur && !cur.live && cur.hunt === 'mill_cellar' && cur.reason === 'outgrown' && !!party && party.seats.length > 1 && !roomWaiting(ctx, cs);
+}
+export const canReplay = (ctx, row, grown) => !!row && row.tutorial === true && (grown.length > 0 || finished(ctx));
 
 /** Hunts' main press on that row: its words, and never off. */
 export function replayEnter(btn, on) {

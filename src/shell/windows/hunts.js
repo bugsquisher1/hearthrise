@@ -418,7 +418,7 @@ export function patchPage(det, ctx, sc, v) {
   /* what no Stop would mend comes alone (another's lead, a party out, a ground outgrown); a hero that trains beside its party's hunt can go back in */
   const seat = trains && follower ? rejoinOf({ ...party, seats: party.seats.map((s) => (s.seat === party.me ? { ...s, hunting: false } : s)) }, null) : rejoin;
   const hunts = !!now && !trains, first = move ? move.off : hunts ? (!page || now.huntId === r.hunt ? '' : follower ? enterOffWords(party) : typeof cs.leaveAt === 'function' && cs.leaveAt() !== null ? t('hunts.lead_leaving', { ground: huntName(now.huntId) }) : t('work.block_hunt')) : enterOffWords(party, seat, r.hunt);
-  const again = !now && !sc.pending && canReplay(r, grown), only = first || ((hunts && !move) || again ? '' : outgrownWords(r, grown, party));
+  const again = !now && !sc.pending && canReplay(ctx, r, grown), only = first || ((hunts && !move) || again ? '' : outgrownWords(r, grown, party));
   if (only || trains || job) prop(enter, 'disabled', true); replayEnter(enter, again);   // the tutorial's pages, no hunt
   patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending });
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);

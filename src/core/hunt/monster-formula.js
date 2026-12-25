@@ -159,7 +159,7 @@ function derivedRow(row, groundId, kindId) {
   const bossBlowPm = Number.isInteger(g.bossBlowPm) && g.bossBlowPm > 0 && row.boss === true ? g.bossBlowPm : 1000;
   /* a row's own share of its role (monsters.js `roomPm`): the Mill Cellar's five rooms, each fight sized to its lesson */
   const own1 = row.roomPm || { hp: 1000, atk: 1000 };
-  const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm / 1000 * own1.hp / 1000)), atk: r3((s.maxHit / m / scaleOf(row)) * (bossBlowPm / 1000) * (own1.atk / 1000)), level: L,
+  const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm * own1.hp / 1e6)), atk: r3((s.maxHit / m / scaleOf(row)) * (bossBlowPm / 1000) * (own1.atk / 1000)), level: L,
     aim: Math.max(1, Math.round(aimFor(F.REF.hit, L))), evasion: Math.max(1, Math.round(evasionFor(F.REF.heroHit, L, 1))),
     def: Math.max(0, Math.round(F.REF.defPerLevel * L)), armorPm: s.armorPm, formula: 'role' };
   /* ITS ATTACKS WITH A COUNTER (src/data/foe-attacks.js), their numbers as written: a share of the blow derived here. A boss's three, and

@@ -141,6 +141,12 @@ const BAND_ALT = Object.freeze({
 const ONE_HOLDER = Object.freeze({
   wickstead: Object.freeze({ wasp_sting: 'barn_wasp', farmhouse_crook: 'turncoat' }),
 });
+/* A GROUND WHOSE REFERENCE HOUR KILLS AT ANOTHER RATE THAN PLAYERS DO (2026-12-25). A row's chance is written for the kills a head an hour of the Danger
+   scale, where every player hunts (danger.js refKillsHead; src/core/drop-rate.js). The lone tank below plays with no stance, off that scale, and on Hask's
+   Ford he kills 235 a head an hour, not 150. So his hour reads the rows at refKillsHead / 235. Until 2026-12-25 the engine did it the other way round
+   (rowsKillsHead: rows written for the 235, each kill on the scale paid 235 / 150 of them); a player's chance a kill is the same number, before and after. */
+const OFF_SCALE_KILLS = Object.freeze({ hasks_ford: 235 });
+const readChance = (M, gid, d) => (OFF_SCALE_KILLS[gid] && d.everyHours ? (d.ch * M.DG[gid].refKillsHead) / OFF_SCALE_KILLS[gid] : d.ch);
 /* The party grounds whose Rare units must go through the party's rare roll (a GEAR_HOURS hunt at the floor). */
 const PARTY_REVEAL = Object.freeze({
   millrace_sewer: Object.freeze({ roles: PARTY, full: true }),
@@ -238,7 +244,8 @@ const cases = {
           if (bi < last) return tag + ' lists ' + d.id + ' (' + d.band + ') after a ' + M.LB.LOOT_BANDS[last] + ' row: rows go in band order';
           last = bi;
           const T = M.LB.BAND_TARGETS[d.band];
-          if (T.odds ? !(d.ch > T.odds[0] && d.ch <= T.odds[1]) : !(d.ch > 0 && d.ch <= T.oddsMax)) return tag + ' ' + d.band + ' row ' + d.id + ' at ' + d.ch + ', outside the band\'s odds';
+          const ch = readChance(M, gid, d);
+          if (T.odds ? !(ch > T.odds[0] && ch <= T.odds[1]) : !(ch > 0 && ch <= T.oddsMax)) return tag + ' ' + d.band + ' row ' + d.id + ' at ' + d.ch + ', outside the band\'s odds';
           if (d.band === 'common') commons++;
           if (d.band === 'uncommon') uncommons++;
           if (d.band === 'scarce') {
@@ -375,7 +382,7 @@ function marginOf(x) {
    and stable under any drop-row change): coin as the settle rounds each kill's roll (hunt-rewards.js payKill), each
    row at the engine's own chance (drops.js effectiveDropChance, the whole kill for any party size since 2026-11-08) and the trader's price.
    `items` = band:id -> pieces per hero-hour; `gearBook` = the equipment at full book (the sell factor's evidence). */
-function expectedLoot(M, P, monsters, x, n, bossKills) {
+function expectedLoot(M, P, monsters, x, n, bossKills, gid) {
   const per = 1 / n / (x.playedMs / H || 1);
   const out = { coin: 0, commons: 0, gear: 0, gearBook: 0, other: 0, items: {} };
   for (const [id, k] of Object.entries(x.killsBy)) {
@@ -386,7 +393,7 @@ function expectedLoot(M, P, monsters, x, n, bossKills) {
       out.coin += k * t / (m.gp[1] - m.gp[0] + 1) * per;
     }
     for (const d of m.drops || []) {
-      const c = M.drops.effectiveDropChance(d, { dropMult: m.dropBonus || 1 }), it = M.ITEMS[d.id] || {};
+      const c = M.drops.effectiveDropChance({ ...d, ch: readChance(M, gid, d) }, { dropMult: m.dropBonus || 1 }), it = M.ITEMS[d.id] || {};
       const sold = k * c * P.vendorPriceOf(M.ITEMS, d.id) * per;
       if (!HOUR_BANDS.includes(d.band)) { out.commons += sold; continue; }
       const key = d.band + ':' + d.id;
@@ -427,7 +434,7 @@ const sharedBodies = (M) => {
   return new Set(Object.keys(seen).filter((id) => seen[id] > 1));
 };
 function bandRules(M, P, monsters, R, gid, x, n, today, label, bossKills, judge = true, shared = null) {
-  const E = expectedLoot(M, P, monsters, x, n, bossKills), list = Object.values(E.items), at = gid + (label ? ' (' + label + ')' : '');
+  const E = expectedLoot(M, P, monsters, x, n, bossKills, gid), list = Object.values(E.items), at = gid + (label ? ' (' + label + ')' : '');
   const bodies = shared ? sharedBodies(M) : null;
   const range = (band) => list.filter((p) => p.band === band && !p.pending).map((p) => 1 / p.perH);
   /* A parked row (PENDING_ROWS) is measured at the pace it will have on this run's kills. */

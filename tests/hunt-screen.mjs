@@ -1427,7 +1427,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             const shown = Array.from(document.querySelectorAll('.ca-cond[data-cond="0"] [data-f="metric"] option')).map((o) => o.value);
             const win = document.querySelector('[data-hs-win="configure-action"]').getBoundingClientRect();
             const mid = Math.abs((win.left + win.width / 2) - window.innerWidth / 2);
-            return { ok: JSON.stringify(shown) === JSON.stringify(reg.METRICS.map((m) => m.id)), shown, title: document.querySelector('.ca-rank').textContent,
+            return { ok: JSON.stringify(shown) === JSON.stringify(reg.offeredMetrics().map((m) => m.id)), shown, title: document.querySelector('.ca-rank').textContent,
               picked: (document.querySelector('.ca-runs .ca-row.is-on .ca-name') || {}).textContent, tab: (document.querySelector('.ca-tab[aria-selected="true"]') || {}).textContent, mid };
           });
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));

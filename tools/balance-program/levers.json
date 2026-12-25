@@ -14437,7 +14437,7 @@
    "name": "A Signature weapon's upgrade: its price",
    "sites": [
     {
-     "file": "src/data/gear-steps.js",
+     "file": "src/data/carry-ranks.js",
      "text": "export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });",
      "binding": "SIGNATURE_UPGRADE"
     }
@@ -14476,7 +14476,7 @@
    },
    "flags": [],
    "evidence": "STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)",
-   "authored": "bee81211d52bf8e0"
+   "authored": "1937140b3794ff15"
   },
   {
    "id": "reroll.price",
@@ -18675,6 +18675,22 @@
    "why": "the background sound's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
   },
   {
+   "at": "src/data/sounds.js#MUSIC_VOLUME",
+   "why": "the music's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/music.js#FIRST_S",
+   "why": "seconds before the first song of a visit: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#REST_S",
+   "why": "the least and most seconds of quiet between songs, by place: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#MUSIC_GAIN",
+   "why": "the music's level under the other sounds: audio mix only, display, never a gameplay number"
+  },
+  {
    "at": "src/data/loot-bands.js#BAND_TARGETS",
    "why": "drop band TARGETS (hours a piece); the rows' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)"
   },
@@ -22190,7 +22206,7 @@
    ],
    "typed": 1
   },
-  "src/data/gear-steps.js#SIGNATURE_UPGRADE": {
+  "src/data/carry-ranks.js#SIGNATURE_UPGRADE": {
    "pin": "count",
    "keys": [
     "steps"

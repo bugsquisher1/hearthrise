@@ -4,7 +4,7 @@
 --   src/core/signature-upgrade.js).
 --
 -- STATUS: supabase/migration-notes/2833-signature-upgrade.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 2830 and 2831, BEFORE the hr-accrue deploy; 2834 goes after that deploy, whatever its number says. It restates NO existing
+-- ORDER: after 2830 and 2831, BEFORE the hr-accrue deploy; 2935 goes after that deploy, whatever its number says. It restates NO existing
 --   body: every function here is new, so no pin of another file moves. The carry's own refusal (hr_carry_piece_refusal) is left alone on
 --   purpose: Break Down (1408) and the Hearth Mold (2672) read it to keep a Signature safe. Applied as ONE transaction by the apply tool;
 --   never begin/commit here. Ends with its §4 self-check.

@@ -5,5 +5,165 @@
   "words": "A walking plant monster of thick twisted green vines, a big open purple flower with a round mouth full of teeth for a head, root legs and long whip arms.",
   "seed": 305,
   "usage": 1
+ },
+ "idle east": {
+  "job": "d59d12aa-675f-4cec-a1f6-a760f66fe0db",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "d221f6d8-826e-4a65-be63-9992b95b2a39",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "e292e53f-eaaa-4cb3-91ad-23d73e9dc29f",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "2d6d47ae-e95c-47ff-b1b7-87bf09e54f36",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "7287e04b-271f-45b5-8217-ac21136daf74",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "b06006f8-8094-4320-bf5e-2ae266b79a54",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "48983485-3af8-4637-85c1-0ae81ff2ccc1",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "458e4688-237a-47c9-84f7-d06a1c1abbef",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "02551de1-3503-4be7-80ba-06c2e5e11888",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "87bd9d97-1f1f-4d0b-9c1d-4decbf13af26",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "7b667b1a-aca7-4701-8f67-056d736da943",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "843a524e-e290-4ecf-b83d-c13d308ca743",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "6847241c-cec2-49ef-b1dd-c0d29cfac3c4",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "f3e3b2d7-916f-4de3-9ac8-dddcb63bd120",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "3f022f28-31c5-4e75-b654-31c3e8f36d99",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "d1556666-04f9-4db0-9529-1b58895f04d4",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "674e4ba5-56f3-426b-b1f9-60ed08af07e1",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "e75400c4-de4c-4eb1-b071-c7231bbfded4",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "8794abcb-0b2f-4e8e-aff9-22cf7dc6c4f3",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "2b93bf71-d1b7-4333-b410-82b6d06245bc",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "dddf6bb5-d088-4b34-8fe2-1e10de92e29b",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "d04dcd0b-8a2e-46d1-ad83-774506448e01",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "7c38accf-c243-4f52-87db-8d2973253548",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "139f87de-1807-4983-b4e6-f8266068eb22",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "7900c11a-7226-4b87-ac8d-16aaaa78d49a",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "7287a3b8-be23-4b55-991d-c50ed2229b71",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "43b09111-bf07-412f-876e-a3a23e21b1b7",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "c292d4ea-89cc-48ee-b426-7f338273cc82",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "0a13eb0b-3b35-4fa7-ab98-ba55fac92652",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "2950a5dc-7bd2-4f51-802b-9ad9bc7d0df3",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "b0379425-df5b-493d-a9be-c69cf00ee620",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "30a27b74-a41f-49bc-a986-882d56a45be3",
+  "usage": 1
+ },
+ "death south": {
+  "job": "fbaf52df-59be-42a7-85f4-bda3ad5ea48f",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "597a9608-b6d4-4044-b20d-fa7c0b76ff97",
+  "usage": 1
+ },
+ "death east": {
+  "job": "759a3a91-b898-47e4-abdd-b6d4018015d1",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "096a0563-1dcb-4054-88cf-572e8a7346c3",
+  "usage": 1
+ },
+ "death north": {
+  "job": "b6c101d3-4794-43d3-84e8-c2d6efc646de",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "e73fa398-d478-4fc6-a25d-edf5c94fd4cf",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "56006413-a877-4805-a5ee-f300bd1071a5",
+  "usage": 1
+ },
+ "death west": {
+  "job": "36a28918-707f-431f-b3c1-ad157517a17f",
+  "usage": 1
  }
 }

@@ -4,6 +4,7 @@
 //   clips   { clip: { lay, by: { facing: lay }, fps, hit } }, over the importer's own defaults · extra  clips past the five every creature has
 //   swap    { clip: { facing: other clip } } · mirror  { clip: { facing: facing } }, for a creature the same on both sides
 //   turn    { clip: { facing: facing } }, another facing's drawing as it is · melt  a body of ooze that sinks in these steps in place of a drawn death
+//   lift    whole value steps up its ramps, for a body that sinks into its dark floor (build.mjs lockOf)
 //   stir    how few pixels of its idle may move (idle-clip.mjs MIN_MOTION asks 12) · spindly  legs too thin to be read as feet: how far their tips may reach under the contact row
 //   also    palette colours its stills don't wear and its clips may (the inside of a mouth) · crumb  the smallest loose piece kept, a share of the body
 
@@ -31,12 +32,12 @@ export const PICKS = Object.freeze({
   rat_king_clan: { from: 'rat_king_clan', set: 'clanboss', cls: 'boss', crumb: 0.004, holdLegs: true,
     takes: { attack: { all: 3, e: 2, ne: 2 }, death: { all: 3, n: 2 }, walk: { all: 2 } } },
   /* THE SEWER. Eyes opened on the Drain Rat's back when it walked away, and a moon rose over two of its deaths. */
-  sewer_rat: { from: 'drain_rat', set: 'sewerfolk', cls: 'hound', swap: { attack: { n: 'hit' } }, mirror: { idle: { ne: 'nw' } },
+  sewer_rat: { from: 'drain_rat', set: 'sewerfolk', cls: 'hound', lift: 1, swap: { attack: { n: 'hit' } }, mirror: { idle: { ne: 'nw' } },
     clips: { walk: { by: { n: [1, 0, 1, 0] } }, attack: { by: { se: [1, 2, 3, 5, 6, 0] } }, death: { by: { n: [1, 2, 3, 4, 5, 6], se: [1, 2, 3, 4, 5, 6], sw: [1, 2, 3, 4, 5, 6] } } } },
   /* its wings turned brown from the side, and it never fell seen from behind */
   sewer_bat: { from: 'culvert_bat', set: 'sewerfolk', cls: 'great_flier', hover: 8, swap: { attack: { e: 'walk' } }, mirror: { attack: { w: 'e' }, hit: { w: 'e' }, death: { se: 'sw', nw: 'sw' } }, turn: { death: { ne: 'e', n: 's' } } },
   /* its death flashed blue and grew horns: it sinks into its own puddle instead */
-  sewer_slime: { from: 'sump_slime', set: 'sewerfolk', cls: 'hound', melt: [0.94, 0.8, 0.64, 0.5, 0.38, 0.3, 0.24], swap: { idle: { ne: 'walk', nw: 'walk' } },
+  sewer_slime: { from: 'sump_slime', set: 'sewerfolk', cls: 'hound', lift: 1, melt: [0.94, 0.8, 0.64, 0.5, 0.38, 0.3, 0.24], swap: { idle: { ne: 'walk', nw: 'walk' } },
     mirror: { idle: { sw: 'se' }, walk: { sw: 'se' }, attack: { w: 'e' }, hit: { sw: 'se' } }, clips: { attack: { by: { nw: [1, 2, 2, 6, 7, 8] } }, hit: { by: { s: [4, 4, 5, 6, 0] } } } },
   /* three facings lost the lantern or the pole: each lays its other side's */
   sewer_kobold: { from: 'sewer_kobold', set: 'sewerfolk', cls: 'poled', mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { sw: 'se', e: 'w', ...(c === 'attack' ? {} : { ne: 'nw' }) }])),

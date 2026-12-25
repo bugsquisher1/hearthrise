@@ -113,7 +113,7 @@ Nasi dostawcy mogą przetwarzać dane w Stanach Zjednoczonych i innych krajach. 
 
 ## 8. Resety: twoje postępy mogą zostać usunięte
 
-Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, **mogą zostać zresetowane w dowolnej chwili podczas prac nad grą**. Nie zdecydowaliśmy jeszcze, czy bohaterowie z bety w przeglądarce przejdą do wersji na Steam. Przy resecie zapisane postępy tych postaci są kasowane i wszyscy zaczynają od nowa. Gdy to możliwe, najpierw ogłosimy to na naszym serwerze Discord. Nie licz na to, że zdobyte rzeczy zostaną na stałe, i nie wydawaj z tego powodu prawdziwych pieniędzy. W grze nie ma dziś zakupów za prawdziwe pieniądze.
+Hearthrise jest w fazie testów. Twoje postacie oraz wszystko, co mają i czego dokonały, **mogą zostać zresetowane w dowolnej chwili podczas prac nad grą**. Nie jest jeszcze ustalone, czy bohaterowie z bety w przeglądarce przejdą do wersji na Steam. Przy resecie zapisane postępy tych postaci są kasowane i wszyscy zaczynają od nowa. Gdy to możliwe, reset jest najpierw ogłaszany na serwerze Discord. Nie licz na to, że zdobyte rzeczy zostaną na stałe, i nie wydawaj z tego powodu prawdziwych pieniędzy. W grze nie ma dziś zakupów za prawdziwe pieniądze.
 
 ## 9. Twoje wybory i prawa
 

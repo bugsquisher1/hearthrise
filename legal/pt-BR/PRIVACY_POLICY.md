@@ -114,7 +114,7 @@ Nossos fornecedores podem tratar informações nos Estados Unidos e em outros pa
 
 ## 8. Reinícios: seu progresso pode ser apagado
 
-Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, **podem ser reiniciados a qualquer momento durante o desenvolvimento**. Ainda não decidimos se os heróis do beta na web passam para o lançamento na Steam. Quando acontece um reinício, o progresso guardado desses personagens é apagado e todos começam de novo. Avisaremos antes no nosso servidor do Discord quando pudermos. Não jogue esperando que dure o que você conquistar, e não gaste dinheiro de verdade com nada por causa disso. O jogo não tem compras com dinheiro real hoje.
+Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, **podem ser reiniciados a qualquer momento durante o desenvolvimento**. Ainda não está decidido se os heróis do beta na web passam para o lançamento na Steam. Quando acontece um reinício, o progresso guardado desses personagens é apagado e todos começam de novo. Quando possível, um reinício é anunciado antes no servidor do Discord. Não jogue esperando que dure o que você conquistar, e não gaste dinheiro de verdade com nada por causa disso. O jogo não tem compras com dinheiro real hoje.
 
 ## 9. Suas escolhas e seus direitos
 

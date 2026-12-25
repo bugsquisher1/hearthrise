@@ -129,7 +129,7 @@ Our providers may process information in the United States and other countries. 
 
 ## 8. Resets: your progress may be erased
 
-Hearthrise is in testing. Your characters, and everything they own and have done, **may be reset at any time during development**. Whether heroes from the web beta carry over to the release on Steam isn't decided yet. When a reset happens, the stored progress for those characters is deleted and everyone starts over. We will say so in our Discord server first when we can. Please do not play expecting what you earn to last, and do not spend real money on anything because of it. The game has no real-money purchases today.
+Hearthrise is in testing. Your characters, and everything they own and have done, **may be reset at any time during development**. Whether heroes from the web beta carry over to the release on Steam isn't decided yet. When a reset happens, the stored progress for those characters is deleted and everyone starts over. A reset is announced on the Discord server first when possible. Please do not play expecting what you earn to last, and do not spend real money on anything because of it. The game has no real-money purchases today.
 
 ## 9. Your choices and rights
 

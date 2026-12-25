@@ -91,6 +91,7 @@ const load = async (root) => {
   M.grounds = await imp('src/data/hunt-grounds.js');
   M.worldBoss = await imp('src/data/world-boss.js');
   M.items = await imp('src/data/items.js');
+  M.signatures = await imp('src/data/signatures.js');
   M.GEAR_W = M.dangerData.GEAR_STEPS.slotPm.weapon;
   M.bands = await imp('src/core/bands.js');
   M.bandsData = await imp('src/data/bands.js');
@@ -537,6 +538,13 @@ const CASES = {
         if (named === undefined && it.iL !== row.gearLevel) return id + ' drops ' + d.id + ' at item Level ' + it.iL + ', its ground\'s base is ' + row.gearLevel;
       }
       if (!gear) return 'CONTROL: ' + id + ' drops no gear';
+      /* ...and one that drops as a Signature of its own item (Klappa's Klub, 2026-12-24) is read at the item Level it is named at */
+      for (const [x, at] of typeof row.named === 'object' ? Object.entries(row.named) : []) {
+        if (rows.some((d) => d.id === x)) continue;
+        const d = M.signatures.SIGNATURE_DROPS[x];
+        if (!d || d.ground !== id || d.base !== x) return id + ' names ' + x + ', which nothing on it drops';
+        if (at !== M.items.ITEMS[x].iL || at <= row.gearLevel || at > row.gearLevel + 5) return id + ' names the Signature ' + x + ' at ' + at + ', it reads item Level ' + M.items.ITEMS[x].iL;
+      }
     }
     /* a one-handed weapon whose item Level is not its reqLv: the gear part is its slot's weight x its item Level */
     const piece = Object.entries(M.items.ITEMS).find(([, it]) => Number.isInteger(it.iL) && it.slot === 'weapon' && !it.twoHanded && it.reqLv !== it.iL);

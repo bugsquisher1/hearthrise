@@ -422,7 +422,7 @@ const mutants = [
   { name: 'the Chest prices a Signature at its hours alone', case: 'SD-8', edits: [[CSF, 'return kh && hours > 0 ? Math.min(1, kh / hours) : null;', 'return kh && hours > 0 ? Math.min(1, 1 / hours) : null;']] },
   { name: 'the Blade homed on a knight no ground spawns', case: 'SD-1', edits: [[SGF, "home: { kind: 'monster', id: 'muster_knight' }", "home: { kind: 'monster', id: 'barrow_knight' }"]] },
   { name: 'a base of the wrong armor class', case: 'SD-2', edits: [[SGF, "  cairn_belt: drop('muster_barrows', 'mithril_belt'),", "  cairn_belt: drop('muster_barrows', 'snakeskin_belt'),"]] },
-  { name: 'the Klub drops at the rarity\'s own hours', case: 'SD-3', edits: [['src/core/signature-roll.js', 'chance * h.often', 'chance']] },
+  { name: 'the Klub drops at the rarity\'s own hours', case: 'SD-3', edits: [['src/core/signature-roll.js', 'chance * (h.often || 1)', 'chance']] },
   { name: 'the Klub\'s row loses its hours', case: 'SD-3', edits: [[SGF, "drop('meadowbrook_thicket', 'klappas_club', 10)", "drop('meadowbrook_thicket', 'klappas_club')"]] },
   { name: 'a made slot a tier low', case: 'SD-2', edits: [[SGF, "  stokers_ring: drop('pyre_field', 'ruby_signet'),", "  stokers_ring: drop('pyre_field', 'seam_jasper_band'),"]] },
   { name: 'the chance ignores the monster\'s share', case: 'SD-3', edits: [[RC, '? chanceOf(hours, k * share) : null;', '? chanceOf(hours, k) : null;']] },

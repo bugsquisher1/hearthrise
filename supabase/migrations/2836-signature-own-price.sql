@@ -9,8 +9,10 @@
 --   Now a Signature with drop hours of its own is priced on them: the Klub 3,284 gp at item Level 5, not 14,781. Every other piece keeps its price.
 -- THE ONE PLACE: hr_signature_hours_pm(signature), null for a Signature that drops at the rarity's hours. ITS TWIN: src/core/piece-value.js
 --   pieceStoreBid, which reads SIGNATURE_DROPS (tests/signature-upgrade-db.mjs SU-7 holds the two equal over every Signature and item Level).
--- READERS: hr_trait_pieces_view (the `sell` a player sees) and hr_piece_sell (what it pays), one line each, pinned by md5; a second apply finds the
---   mark and changes nothing. NOT CHANGED: hr_piece_store_bid itself and the Market's price band (hr_market_piece_band takes no Signature's name).
+-- READERS: hr_trait_pieces_view (the `sell` a player sees), hr_piece_sell (what it pays), and the Market's lowest price for a Signature:
+--   hr_market_piece_list (the image 2672 leaves), which must take the price the screen suggests from `sell`. One line each, pinned by md5; a
+--   second apply finds the mark and changes nothing. NOT CHANGED: hr_piece_store_bid itself and hr_market_piece_band, so the Market's highest
+--   price stays; hr_market_piece_buy never reads the lowest; hr_market_piece_wants, since no Wanted meets a Signature (hr_market_piece_meets).
 -- EXPLOIT SURFACE: none added: two internal functions granted to nobody; a price only falls. REVERSIBLE: hr_signature_hours_pm answering null.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -55,7 +57,12 @@ $n$  v_bid := public.hr_piece_bid(v_p);   -- SIGNATURE-PRICE (2836-signature-own
                 (select coalesce(max((t.value->>'rank')::int), 1) from jsonb_array_elements(p.traits) t)),$o$,
 $n$      /* SIGNATURE-PRICE (2836-signature-own-price.sql) */
       'sell', case when p.signature is null then public.hr_piece_store_bid(p.rarity, p.item_level,
-                (select coalesce(max((t.value->>'rank')::int), 1) from jsonb_array_elements(p.traits) t)) else public.hr_piece_bid(p) end,$n$))));
+                (select coalesce(max((t.value->>'rank')::int), 1) from jsonb_array_elements(p.traits) t)) else public.hr_piece_bid(p) end,$n$))),
+    jsonb_build_object('f', 'hr_market_piece_list(uuid,integer,uuid,uuid,bigint)', 'md5', '9b9f1fd61238036050102effc1e041a6', 'e', jsonb_build_array(
+      jsonb_build_array($o$    if v_floor is null then perform public.hr_reject('not_tradeable', jsonb_build_object('why', 'no_price')); end if;$o$,
+$n$    -- SIGNATURE-PRICE (2836-signature-own-price.sql): a Signature's lowest price is what the store pays for that Signature
+    if v_floor is not null and v_p.signature is not null then v_floor := public.hr_piece_bid(v_p); end if;
+    if v_floor is null then perform public.hr_reject('not_tradeable', jsonb_build_object('why', 'no_price')); end if;$n$))));
   v_f jsonb; v_e jsonb; v_oid oid; v_src text; v_def text; v_n int;
 begin
   for v_f in select e.value from jsonb_array_elements(v_edits) e loop
@@ -85,7 +92,7 @@ begin
   end loop;
 end $mig$;
 
--- ── SELF-CHECK (CLAUDE.md §4): the Klub's price, every other Signature's unmoved, both readers on the one function, no grant ──
+-- ── SELF-CHECK (CLAUDE.md §4): the Klub's price, every other Signature's unmoved, every reader on the one function, no grant ──
 do $$
 declare v_p public.trait_pieces%rowtype; v_s text; v_il int; v_n int := 0;
 begin
@@ -101,6 +108,7 @@ begin
   if v_n < 50 then raise exception 'VERIFY: only % prices read', v_n; end if;
   if (select count(*) from pg_proc p where p.oid in ('public.hr_piece_sell(integer,uuid,bigint,uuid)'::regprocedure, 'public.hr_trait_pieces_view(uuid,integer)'::regprocedure)
         and p.prosrc like '%public.hr_piece_bid(%') <> 2 then raise exception 'VERIFY: the price shown and the price paid are not one'; end if;
+  if (select p.prosrc not like '%v_floor := public.hr_piece_bid(v_p)%' from pg_proc p where p.oid = 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)'::regprocedure) then raise exception 'VERIFY: the Market''s lowest price is not the store''s'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['public.hr_signature_hours_pm(text)', 'public.hr_piece_bid(public.trait_pieces)']) f(s)
               where has_function_privilege(g.r, f.s, 'execute')) then raise exception 'VERIFY: a client role reaches the price'; end if;
   raise notice 'signature-own-price: % prices read', v_n;

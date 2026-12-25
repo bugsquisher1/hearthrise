@@ -16,6 +16,9 @@
 //   SU-5 THE UPGRADED ONE STILL PLAYS: worn, it is the hero's Signature, on the stats of its new weapon.
 //   SU-7 THE STORE'S PRICE (2836-signature-own-price.sql): for every Signature, the price shown and paid is the core's (piece-value.js pieceStoreBid),
 //        and none pays more an hour of hunting than the rarity's hours do.
+//   SU-8 THE MARKET TAKES THE SUGGESTED PRICE: a Klub goes up at the price the Sell sheet fills in (market-pieces.js pieceChips over the server's rules
+//        and `sell`) and sells at it; a gold under the store's price is refused, for the Klub and for a Signature at the rarity's hours; no Wanted
+//        meets a Signature, whatever it offers.
 //   SU-6 TWO HEROES, ONE WEAPON: the second press of the account finds it gone and pays nothing.
 //
 // mutant-anchors: supabase/migrations/2833-signature-upgrade.sql supabase/migrations/2836-signature-own-price.sql src/core/signature-upgrade.js
@@ -29,6 +32,8 @@ import { upgradeTo, upgradeFee } from '../src/core/signature-upgrade.js';
 import { pieceStoreBid } from '../src/core/piece-value.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../src/data/signatures.js';
 import { ITEMS } from '../src/data/items.js';
+import { pieceChips } from '../src/shell/market-pieces.js';
+import { rulesOf } from '../src/shell/market-model.js';
 import { DROP_HOURS } from '../src/data/drop-hours.js';
 
 const idem = () => crypto.randomUUID();
@@ -43,6 +48,12 @@ async function asClient(db, uid, sql, params) {
     await db.exec('reset role');
     await db.query("select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false)");
   }
+}
+/* the Market's verbs answer the edge alone: its role, the verified account passed */
+async function asEdge(db, uid, sql, params) {
+  await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
+  await db.exec('set role hr_engine');
+  try { const r = (await db.query(sql, [uid, ...params])).rows[0]; return r ? Object.values(r)[0] : undefined; } finally { await db.exec('reset role'); }
 }
 const press = (db, uid, piece, base, o = {}) => asClient(db, uid, 'select public.hr_signature_upgrade($1, $2::uuid, $3, $4, $5::uuid)',
   [o.slot || 0, piece, base, o.fee === undefined ? upgradeFee(ITEMS[base].iL) : o.fee, o.key || idem()]);
@@ -184,6 +195,28 @@ async function guard({ sql, core = upgradeTo } = {}) {
   const g1 = await purse(a), sold = await asClient(db, a, 'select public.hr_piece_sell(0, $1::uuid, $2, $3::uuid)', [q3, want, idem()]);
   if (!sold || sold.ok !== true || await purse(a) !== g1 + want) out.push('SU-7 the sale answered ' + js(sold && (sold.error || sold.ok)) + ' and paid ' + (await purse(a) - g1));
 
+  /* SU-8: listed at the price the Sell sheet fills in, then bought by the other account */
+  await db.query('update public.hr_market_config set enabled = true');
+  await db.query('update public.player_state set level_xp = 100000000 where user_id = any($1::uuid[])', [[a, b]]);
+  const rules = rulesOf(await one(db, "select jsonb_build_object('enabled', enabled, 'fee_bp', list_fee_bp, 'fee_min', list_fee_min, 'cut_bp', house_tax_bp) from public.hr_market_config"));
+  const list = (id, ask) => asEdge(db, a, 'select public.hr_market_piece_list($1::uuid, 0, $2::uuid, $3::uuid, $4)', [idem(), id, ask]);
+  const klub = await plant(db, a), rarityFloor = pieceStoreBid({ rarity: 'signature', il: ITEMS.klappas_club.iL, traits: [] });
+  const ask = pieceChips(rules, (await one(db, 'select public.hr_trait_pieces_view($1, 0)', [a])).pieces.find((x) => x.id === klub), null)[0].ask;
+  if (!(ask > want && ask < rarityFloor)) out.push('SU-8 CONTROL: the sheet fills in ' + ask + ', not between ' + want + ' and ' + rarityFloor);
+  const wanted = await asEdge(db, b, "select public.hr_market_want_piece_place($1::uuid, 0, $2::uuid, 'weapon', '{}'::text[], 1, 'rare', $3)", [idem(), rarityFloor + 1000]);
+  const offers = await asEdge(db, a, 'select public.hr_market_piece_wants($1::uuid, 0, $2::uuid[])', [[klub]]);
+  if (!wanted || wanted.ok !== true || !offers || offers.ok !== true || js(offers.wants) !== '{}') out.push('SU-8 a Wanted answered ' + js(wanted && (wanted.error || wanted.ok)) + ' and offers the Klub ' + js(offers));
+  const under = await list(klub, want - 1), up = await list(klub, ask);
+  if (!under || under.error !== 'price_below_shop' || Number(under.floor) !== want) out.push('SU-8 a gold under the store answered ' + js(under));
+  if (!up || up.ok !== true || !up.listed || !up.listed.listing_id) out.push('SU-8 the suggested ' + ask + ' gp answered ' + js(up && (up.ok ? up.listed : up)));
+  else {
+    const buy = await asEdge(db, b, 'select public.hr_market_piece_buy($1::uuid, 0, $2::uuid, $3::uuid, $4)', [idem(), up.listed.listing_id, ask]);
+    if (!buy || buy.ok !== true || await one(db, 'select user_id from public.trait_pieces where id = $1', [klub]) !== b) out.push('SU-8 the buyer was answered ' + js(buy && (buy.error || buy.ok)));
+  }
+  const other = WEAPON_SIGNATURES.find((id) => !SIGNATURE_DROPS[id].hours), plain = await plant(db, a, { base: SIGNATURE_DROPS[other].base, signature: other });
+  const floor = pieceStoreBid({ rarity: 'signature', signature: other, il: ITEMS[SIGNATURE_DROPS[other].base].iL, traits: [] }), low = await list(plain, floor - 1), fair = await list(plain, floor);
+  if (!low || low.error !== 'price_below_shop' || Number(low.floor) !== floor || !fair || fair.ok !== true) out.push('SU-8 ' + other + ' answered ' + js(low) + ' under its price and ' + js(fair && (fair.error || fair.ok)) + ' at it');
+
   /* SU-5 */
   await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [a]);
   const wore = await asClient(db, a, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [q, idem()]);
@@ -206,6 +239,7 @@ const MUTANTS = [
   ['SU-4', 'another account\'s Signature', { sql: { fn: VERB, find: 'where id = p_piece and user_id = v_uid for update', repl: 'where id = p_piece for update' } }],
   ['SU-4', 'a locked weapon goes in', { sql: { fn: VERB, find: 'if public.hr_item_locked(v_uid, p_slot, p_base) then', repl: 'if false then' } }],
   ['SU-7', 'the Klub sells at a Signature\'s 45 hours', { sql: { fn: 'public.hr_signature_hours_pm(text)', find: 'then 10000::bigint', repl: 'then 45000::bigint' } }],
+  ['SU-8', 'the Market holds the Klub to a Signature\'s 45 hours', { sql: { fn: 'public.hr_market_piece_list(uuid,integer,uuid,uuid,bigint)', find: 'v_floor := public.hr_piece_bid(v_p);', repl: 'v_floor := v_floor;' } }],
   ['SU-4', 'the player names the price', { sql: { fn: VERB, find: 'if v_fee is distinct from p_fee then', repl: 'v_fee := p_fee; if false then' } }],
   ['SU-4', 'a hunting hero upgrades', { sql: { fn: VERB, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;' } }],
 ];

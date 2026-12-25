@@ -624,9 +624,9 @@ function effect(inst, u, row, t, sc, v) {
   /* a status on a hero (`selfStatus`, `allyStatus`), at the caster's own blow and the version's rune tier (what thorns land by) */
   const lay = (id, a) => applyStatus(inst, a, statusRow(id), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1 }, sc);
   switch (row.target) {
-    /* (a worn Trait on hauled monsters marks what the Challenge took: statuses.js hauled, trait-rules.js) */
+    /* (a worn Trait on hauled monsters marks what the Challenge took or held on: statuses.js hauled, trait-rules.js) */
     case 'taunt': {
-      const took = hauls(u) ? challengeable(inst, u) : [];
+      const took = hauls(u) ? [...challengeable(inst, u), ...renewable(inst, u)] : [];
       challengeFrom(inst, sc, u);
       for (const m of took) applyStatus(inst, m, statusRow('hauled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
       break;

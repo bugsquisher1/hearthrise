@@ -371,3 +371,4 @@
 {"id":"b83bda5f","on":"2026-12-25","fn":"hr-accrue","bytes":480,"why":"a tank's Challenge renews the shooters it holds (targeting.js renewable, monster-roles.js wanders): the old Hold Fast's place"}
 {"id":"802bdd45","on":"2026-12-25","fn":"hr-accrue","bytes":27,"why":"only the holding tank renews"}
 {"id":"1f906932","on":"2026-12-25","fn":"hr-accrue","bytes":676,"why":"the tank's Challenge renews a shooter it holds (Tyler's yes, 2026-12-25): one rule in targeting.js and its reader in monster-roles.js"}
+{"id":"58551c08","on":"2026-12-25","fn":"hr-accrue","bytes":28,"why":"Haul In pays on what a Challenge holds on (2026-12-25)"}

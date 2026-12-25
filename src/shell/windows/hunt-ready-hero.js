@@ -121,9 +121,6 @@ function patchLoad(el, ctx, v, h) {
   prop(ups, 'hidden', !n);
   prop(ups, 'disabled', v.off);
   text(ups, n ? t('ready.upgrades', { count: n }) : '');
-  /* the ground's own loadout, chosen in an earlier hunt, goes on with the leader's Start (hunts.js chosenOf) */
-  const next = h === ctx.character && !v.now ? list.find((p) => p.preset === v.chosen && !p.inUse) : null;
-  text(el.querySelector('p'), next ? t('hunts.go_puts_on', { setup: loadoutName(next.name) }) : '');
 }
 
 /* where a line with no press of its own is mended: a supply's menu, or the Inventory */
@@ -184,7 +181,7 @@ function patchAll(pick, ctx, v) {
 }
 
 /**
- * The four columns. `v`: { seats (hunt-strip.js stripSeats), own (its own heroes), hunt, now, off (a press is out), chosen (the leader's loadout for the ground),
+ * The four columns. `v`: { seats (hunt-strip.js stripSeats), own (its own heroes), hunt, now, off (a press is out),
  * ups (upgradesFor's), bring, split, may (this player leads: it fills open places) }.
  */
 export function patchColumns(root, ctx, v) {
@@ -195,7 +192,7 @@ export function patchColumns(root, ctx, v) {
   });
   paintFigures(root.querySelector('.rdy-stage'), ctx.doc);
   patchWho(root, ctx, v);
-  places(root, ctx, v, '.rdy-loads', '<select class="hh-select" data-hs-act="ready-loadout" aria-label="' + esc(t('hunts.ir_go_as')) + '"></select><button type="button" class="hh-tool is-link rdy-ups" data-hs-act="ready-upgrades"></button><p class="rdy-note"></p>', (el, h, s) => { attr(el.firstElementChild, 'aria-label', s.name + ': ' + t('hunts.ir_go_as')); patchLoad(el, ctx, v, h); });
+  places(root, ctx, v, '.rdy-loads', '<select class="hh-select" data-hs-act="ready-loadout" aria-label="' + esc(t('hunts.ir_go_as')) + '"></select><button type="button" class="hh-tool is-link rdy-ups" data-hs-act="ready-upgrades"></button>', (el, h, s) => { attr(el.firstElementChild, 'aria-label', s.name + ': ' + t('hunts.ir_go_as')); patchLoad(el, ctx, v, h); });
   let bars = 0;
   places(root, ctx, v, '.rdy-sups', supHtml, (el, h) => { bars += patchSupply(el, ctx, v, h); });
   const all = root.querySelector('.hp-all');

@@ -119,11 +119,13 @@
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
 // ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
-// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 3 of 4 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the proof 1 of 2 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
-// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 4 of 4 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the proof 2 of 2 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
 // ════════════════════════════════════════════════════════════════════════
 
@@ -209,6 +211,9 @@ function replayAt(offsetSeconds, migDir = MIGDIR, extraEnv = {}) {
       // A restored snapshot never replays the chain, so a cached arm would
       // be green at every hour of the day and this guard would assert nothing.
       HR_PGLITE_CACHE: '0',
+      // Asked at every hour here: the rebuild, and the staged files run again over its end. An older whole list run twice at its own
+      // place is asked by schema-drift's own step (it would be one more rebuild from zero a list).
+      HR_OWN_PLACE_ELSEWHERE: '1',
       ...extraEnv,
     },
   });

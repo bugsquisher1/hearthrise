@@ -228,8 +228,9 @@ function mutate(report) {
        stage: with the House's Level 30+ rows not yet built, the dummy in place holds 0 d idle, the dummy gone holds 2.16 d */
     ['EL-STAGE', 'the house dummy off sale while the House stops at its Level 25 rows (the four\'s gold-alone goal through the middle stage gone)', () => ({ stage: stageReading({ rows: houseRows().filter((r) => !/^dummy /.test(r.what) && r.step <= 25) }) })],
     /* the Level 15 rings and earrings (12-targets 36), read since the gold a Depth pays rose (12-targets 41): with them off sale the four, which owns
-       every House row by Level 39, holds over a day idle on the day it passes Level 40 */
-    ['EL-STAGE', 'the Level 15 rings and earrings off sale (12-targets 36: a stage step nobody can buy)', () => ({ stage: stageReading({ jewelry: [] }) })],
+       every House row by Level 39, holds over a day idle on the day it passes Level 40. The Workstations' tiers and the Keep fill that stage too now
+       (jewelry alone gone reads 0.32 days, the Workstations alone 0.54), so both are off sale here: 1.02 */
+    ['EL-STAGE', 'the Level 15 rings and earrings off sale beside the Workstations (12-targets 36: a stage step nobody can buy)', () => ({ stage: stageReading({ jewelry: [], benches: [] }) })],
     ['EL-STANCE', 'Careful measured with no pay floor (0.32x)', () => ({ report: { ...report, cells: { ...report.cells, 'base:careful': { ...report.cells['base:careful'], payX: { mean: 0.32 } } } } })],
   ];
   let missed = 0;

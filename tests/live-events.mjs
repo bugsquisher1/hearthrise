@@ -765,7 +765,7 @@ async function main() {
     for (const m of JS_MUTANTS.filter((x) => !pick || x.name.includes(pick))) {
       const dir = mkdtempSync(join(tmpdir(), 'hr-le-'));
       try {
-        for (const d of ['src/core', 'src/data', 'src/build-info.js', 'supabase/functions/hr-accrue', 'tools/gen-live-events.mjs', 'tests/_is-main.mjs']) {
+        for (const d of ['src/core', 'src/data', 'src/build-info.js', 'supabase/functions/hr-accrue', 'tools/gen-live-events.mjs', 'tools/lib/whole-list.mjs', 'tests/_is-main.mjs']) {
           mkdirSync(dirname(join(dir, d)), { recursive: true });
           cpSync(join(ROOT, d), join(dir, d), { recursive: true });
         }

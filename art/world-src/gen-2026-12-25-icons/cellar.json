@@ -21,10 +21,30 @@
     "cellar_spider_d": "a dusty grey-brown giant spider with thick hairy legs, a chevron pattern in pale tan on its round belly, a wisp of white web trailing from its back legs, pale eyes",
     "cellar_spider_e": "a crouched giant wolf spider, light brown with two dark stripes along its back, strong hairy banded legs, two large round front eyes shining white and six smaller ones, short fangs",
     "cellar_spider_f": "a rust brown hairy spider with long jointed legs held in a wide star shape, pale cream markings on the leg joints, small head with a row of white eyes, dark fangs",
-    "brood_spider_a": "a huge fat brood mother spider, enormous swollen pale brown belly covered in white web and clinging egg sacs, thick dark hairy legs, a row of cold white eyes, long curved fangs",
-    "brood_spider_b": "a massive hairy dark brown brood spider carrying a big round white egg sac on its back, thick bristling legs, many shining pale eyes, big open fangs dripping",
-    "brood_spider_c": "an old giant mother spider, wide heavy body, cracked dark brown shell with a pale skull shaped mark on the belly, tiny spiderlings riding on its back, thick spiked legs, white eyes",
-    "brood_spider_d": "a bloated giant spider with a pale cream belly streaked dark brown, strands of torn web and small wrapped bones hanging from its thick hairy legs, white eyes, heavy black fangs"
+    "cellar_spider_g": "a wide low brown cellar spider with a flat body, very long hairy legs reaching far out to both sides, pale leg joints, two bright white front eyes, small dark fangs",
+    "cellar_spider_h": "a tan hairy spider creeping forward with one front leg raised, dark brown legs with pale bands, a round fuzzy belly with a cream patch, a cluster of white eyes, open fangs",
+    "rat_g": "a giant brown rat charging forward low on all fours, mouth wide open with long yellow teeth, ears flat back, tan snout and belly, pink claws, pink tail whipping behind",
+    "rat_h": "a scruffy giant rat on all four legs seen from the front and slightly above, rounded brown back, light tan face, red eyes, long front teeth, bits of straw and grain in its fur, curled pink tail"
+   }
+  },
+  "gnawler": {
+   "slots": 16,
+   "description": "a single full body miniboss creature for a dark fantasy pixel art hunting game, facing the viewer, seen slightly from above, huge and heavy, strong readable silhouette that fills the frame, bold dark outline, clear light and dark shapes, bright enough to read on a dark stone floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "sample2/monsters/c02.png",
+    "sample2/monsters/c03.png",
+    "sample2/monsters/c04.png",
+    "styles/rat_king.png"
+   ],
+   "items": {
+    "gnawler_a": "the Gnawler, an enormous ancient scarred rat biting through a thick splintered wooden beam held sideways in its jaws, two gigantic orange front teeth, one ear torn away, patchy dark brown fur with pale scars, low and wide on all four legs, no crown, no clothes",
+    "gnawler_b": "the Gnawler, a monstrous old rat with two gigantic chisel shaped orange front teeth longer than its head, hunched shoulders, bristling dark fur, one blind white eye, a broken mill beam under its claws, low and wide on all four legs, no crown, no clothes",
+    "gnawler_c": "the Gnawler, a hulking mangy rat as big as a cart with splinters and iron nails stuck in its back, huge orange teeth bared, heavy front claws spread wide, bald scarred patches, thick ringed tail, low and wide on all four legs, no crown, no clothes",
+    "gnawler_d": "the Gnawler, a gigantic grey-brown rat with a massive head, jaws wide open around a chewed oak post, gigantic orange front teeth, torn ears, wood chips on its muzzle, thick muscular shoulders, low and wide on all four legs, no crown, no clothes",
+    "gnawler_e": "the Gnawler, a giant beast of a rat with a broken iron chain and collar grown into its neck, huge curved orange front teeth, a long scar across its face, matted black-brown fur with a pale chest, low and wide on all four legs, no crown, no clothes",
+    "gnawler_f": "the Gnawler, a swollen giant rat with a ridge of stiff spiky fur down its back, enormous orange gnawing teeth, small angry yellow eyes, flour white dust on its back, a splintered plank clenched in its mouth, low and wide on all four legs, no crown, no clothes",
+    "gnawler_g": "the Gnawler, a colossal old cellar rat lunging forward, mouth wide open showing two gigantic orange teeth, long hooked claws, one torn ear, ragged brown fur, naked pink scars, a coiled heavy tail, low and wide on all four legs, no crown, no clothes",
+    "gnawler_h": "the Gnawler, a huge broad rat crouched over a pile of chewed wood, gigantic orange front teeth, a wooden mill gear stuck round one shoulder, dark brown fur, pale snout, glowing amber eyes, low and wide on all four legs, no crown, no clothes"
    }
   }
  }

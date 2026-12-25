@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/world-art/import-heads-icons-2026-11-12.mjs — brief 15-18's picks into the shipped tree.
 //
-//   node tools/world-art/import-heads-icons-2026-11-12.mjs           write the 43 heads and 22 icons
+//   node tools/world-art/import-heads-icons-2026-11-12.mjs           write the heads and 22 icons
 //   node tools/world-art/import-heads-icons-2026-11-12.mjs --check   compare the tree with the picks; write nothing
 //
 // SOURCE: art/world-src/gen-2026-11-12/<batch>/picks/<id>.png, each already 32x32, hr-world-56-v2, binary alpha.
@@ -23,13 +23,13 @@ const SRC = 'art/world-src/gen-2026-11-12/';
 const HEADS_OUT = 'assets/icons-bundle/pixel/heads/';
 const ITEMS_OUT = 'assets/icons-bundle/pixel/items/';
 
-/** Heads, by batch folder: the 30 live monsters, the 7 March bodies and Krell's 6 faces. */
+/** Heads, by batch folder (the seven drawn again on 2026-12-25 are import-heads-2026-12-25.mjs's): the live monsters, the 7 March bodies and Krell's 6 faces. */
 export const HEAD_BATCHES = Object.freeze({
-  'heads-sample': ['rat', 'gray_wolf', 'brook_bear', 'kobold_tosher', 'culvert_bat'],
-  'heads-beasts': ['barn_spider', 'barn_wasp', 'briarcoat_wolf', 'carrion_crow', 'cistern_spider', 'dire_gray', 'drain_rat', 'granary_rat',
-    'gray_whelp', 'grayjaw', 'hive_wasp', 'orchard_boar', 'rat_king'],
+  'heads-sample': ['gray_wolf', 'brook_bear'],
+  'heads-beasts': ['barn_spider', 'barn_wasp', 'briarcoat_wolf', 'carrion_crow', 'dire_gray', 'granary_rat',
+    'gray_whelp', 'grayjaw', 'hive_wasp', 'orchard_boar'],
   'heads-folk': ['chief_coppercap', 'glade_poacher', 'goblin_digger', 'goblin_scavenger', 'goblin_skulker', 'goblin_sluicer', 'hobgoblin_foreman',
-    'rook_poacher', 'slime', 'sump_slime', 'turncoat', 'walking_vine'],
+    'rook_poacher', 'slime', 'turncoat', 'walking_vine'],
   'heads-krell-march-and-rerolls': ['farmhand', 'hasks_lookout', 'grave_guard', 'gatekeeper', 'lord_krell', 'pyre_priest',
     'mudlark', 'wight', 'banded_pikeman', 'bannerman', 'barrow_knight', 'captain_hask', 'fordsunk'],
 });

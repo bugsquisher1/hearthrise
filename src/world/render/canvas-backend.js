@@ -431,7 +431,10 @@ export function createCanvasBackend(o) {
   /* Screen-resolution marks: the target square, HP bars, damage floats, then nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
-    drawDrops(ctx, list.drops || [], at);
+    drawDrops(ctx, list.drops || [], at, (g, x, y) => {
+      g.setTransform(z, 0, 0, z, plan.dx - x, plan.dy - y);
+      for (const d of list.sprites) if (d.kind === 'unit' && !d.grey) { const s = source(d); drawCut(g, s.img, s.sx, s.sy, d, view); }
+    });
     const barBoxes = [];
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);

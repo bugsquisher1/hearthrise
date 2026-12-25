@@ -14,6 +14,9 @@ export const STYLES = Object.freeze({
   axes: Object.freeze({ role: 'melee_dps', weapon: 'weapon:hatchets', offhand: null, line: 'plate', label: 'Dual axes (Melee)' }),
   bow: Object.freeze({ role: 'ranger', weapon: 'weapon:bow', offhand: null, line: 'leather', label: 'Bow (Ranger)' }),
   crossbow: Object.freeze({ role: 'ranger', weapon: 'weapon:crossbow', offhand: null, line: 'leather', label: 'Crossbow (Ranger)' }),
+  javelin: Object.freeze({ role: 'skirmisher', weapon: 'weapon:javelin', offhand: 'shield', line: 'leather', label: 'Javelin + shield (Off-Tank)' }),
+  scythe: Object.freeze({ role: 'melee_dps', weapon: 'weapon:scythe', offhand: null, line: 'plate', label: 'Chain scythe (Melee)' }),
+  grimoire: Object.freeze({ role: 'mage', weapon: 'weapon:grimoire', offhand: null, line: 'cloth', label: 'Grimoire (Mage)' }),
   mage: Object.freeze({ role: 'mage', weapon: 'weapon:wand', offhand: 'spellbook', line: 'cloth', label: 'Wand + spellbook (Mage)' }),
   healer: Object.freeze({ role: 'healer', weapon: 'weapon:staff', offhand: null, line: 'cloth', label: 'Staff (Healer)' }),
 });

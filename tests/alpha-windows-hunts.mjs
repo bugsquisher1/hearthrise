@@ -339,6 +339,9 @@ async function huntsPure(imp) {
     const sc = { opened: true, tab: 'loot' }, later = { opened: false, tab: 'loot' }, free = { opened: true, tab: 'loot' };
     HS.coachedTab(sc, 'wickstead'); HS.coachedTab(later, 'wickstead'); HS.coachedTab(free, null);
     if (sc.tab !== 'overview' || later.tab !== 'loot' || free.tab !== 'loot') fails.push('AW-FIN3-7 a coached opening stands on ' + [sc.tab, later.tab, free.tab].join());
+    /* ...and the page stays on the ground the party is on its way to, never the advice's (played 2026-12-25) */
+    const moves = [{}, { pick: 'hasks_ford', auto: true }, { pick: 'hasks_ford', auto: false }, { pick: 'hasks_ford', auto: true, pending: true }, { pick: 'hasks_ford', auto: true, closeOnHunt: true }].map(HS.followsAdvice);
+    if (moves.join() !== 'true,true,false,false,false') fails.push('AW-FIN3-8 the pick follows the advice with none, its own, a hand\'s, one being sent and one on its way: ' + moves.join());
   }
   return fails;
 }
@@ -1356,7 +1359,8 @@ const MUTANTS = [
   ['AW-28 a hero alone is offered no party path', 'src/shell/windows/hunts.js', '    partyBlock: !follower && (!party || party.isLeader) ? {', '    partyBlock: !follower && !!party && party.isLeader ? {'],
   ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && bringable(o, cs) && inTown(o))', ' && inTown(o))'],
   ['hunts: AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && bringable(o, cs) && inTown(o))', ' && bringable(o, cs))'],
-  ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if ((!sc.pick || sc.auto) && list.length) {', '  if (!sc.pick && list.length) {'],
+  ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if (followsAdvice(sc) && list.length) {', '  if (!sc.pick && list.length) {'],
+  ['hunts: AW-FIN3-8 the page turns to the advice while the party is on its way', 'src/shell/windows/hunt-scratch.js', '(!!sc.auto && !sc.pending && !sc.closeOnHunt)', '!!sc.auto'],
 ];
 
 const COMPANION = {};

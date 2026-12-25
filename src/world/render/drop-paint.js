@@ -10,7 +10,23 @@ const SPARKS = 6;
 const BANDS = Object.freeze([[9, 0.16, 0.72], [5, 0.26, 0.88], [1, 0.9, 1]]);
 const MOTES = Object.freeze([[-7, 0.1, 1], [6, 0.45, 2], [-3, 0.7, 1], [8, 0.85, 1], [2, 0.3, 2]]);
 
-/** @param {{ doc: Document, tone: (name: string) => string, dpr: () => number, landed: () => void }} o  landed: an icon arrived, so draw again */
+let pad = null;
+/** What `paint(g)` draws in the w by h box at x, y, with whoever stands there in front of it: laid on a scratch, cut by `stand`, then on the world. */
+export function layUnder(ctx, [x, y, w, h], paint, stand, doc) {
+  pad = pad || doc.createElement('canvas');
+  pad.width = w; pad.height = h;   // cleared too
+  const g = pad.getContext('2d');
+  g.translate(-x, -y);
+  g.imageSmoothingEnabled = false;
+  paint(g);
+  g.globalCompositeOperation = 'destination-out';
+  stand(g, x, y);
+  ctx.drawImage(pad, x, y);
+}
+
+/** @param {{ doc: Document, tone: (name: string) => string, dpr: () => number, landed: () => void }} o  landed: an icon arrived, so draw again.
+    Everything but a Rare or a Seal lies under whoever stands on it (owner 2026-12-25: the gold hid the fight): `stand(g, x, y)` cuts those standing
+    out of `g`, the scratch the picture is laid on first, its corner at x, y. */
 export function createDropPaint(o) {
   const icons = new Map();   // item -> its outlined picture, or null while it loads (and for good when it has none)
   const outlined = (img, tone) => {
@@ -46,19 +62,27 @@ export function createDropPaint(o) {
     }
     return icons.get(id);
   };
-  return function drawDrops(ctx, drops, at) {
+  return function drawDrops(ctx, drops, at, stand) {
     for (const d of drops) {
       const img = iconOf(d.item, d.rare);
       if (!img) continue;
       const k = Math.max(1, Math.round(o.dpr())), w = img.width * k, h = img.height * k, [x, y] = at(d.x, d.y), foot = y - d.up * k;
-      ctx.globalAlpha = d.alpha * 0.5;
-      ctx.fillStyle = o.tone('shadow');
-      ctx.fillRect(x - w * 0.27 | 0, y - 2 * k, w * 0.54 | 0, 4 * k);
-      ctx.globalAlpha = d.alpha;
+      const left = Math.round(x - w / 2), top = Math.round(foot - h);
+      const lie = (g, alpha) => {
+        g.globalAlpha = alpha * 0.5;
+        g.fillStyle = o.tone('shadow');
+        g.fillRect(x - w * 0.27 | 0, y - 2 * k, w * 0.54 | 0, 4 * k);
+        g.globalAlpha = alpha;
+      };
+      if (!d.rare) {
+        ctx.globalAlpha = d.alpha;
+        layUnder(ctx, [left, Math.min(top, y - 2 * k), w, Math.max(foot, y + 2 * k) - Math.min(top, y - 2 * k)], (g) => { lie(g, 1); g.drawImage(img, left, top, w, h); }, stand, o.doc);
+        continue;
+      }
+      lie(ctx, d.alpha);
       if (d.beam) column(ctx, o.tone('drop-' + d.rare), Math.round(x), Math.round(y), k, d.beam, d.turn);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, Math.round(x - w / 2), foot - h, w, h);
-      if (!d.rare) continue;
+      ctx.drawImage(img, left, top, w, h);
       ctx.fillStyle = o.tone('drop-' + d.rare);
       for (let i = 0; i < SPARKS; i++) {
         const a = (i / SPARKS + d.turn) * Math.PI * 2, r = (d.item.startsWith('seal:') ? SEAL_FALL : LOOT_FALL).sparkPx * k;

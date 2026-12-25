@@ -31,7 +31,7 @@ import { makeEvent } from './events.js';
 import { engagedFoesOf, engagedMonstersOf, livingMonstersOf, livingHeroesOf, heroUnitsOf, staleIndex } from './unit-index.js';
 import { sideOf, isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
-import { reaimOf, wanders } from './monster-roles.js';
+import { reaimOf } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
 import { hasEffect, isBare } from './status-effects.js';
 import { guardPmOf } from './boss-guard.js';
@@ -258,12 +258,6 @@ export function holderTank(inst) {
 export function challengeable(inst, k) {
   return inReachOf(inst, k);
 }
-/** THE CHALLENGE HOLDS ON: the monsters tank `k` already holds in its reach whose hold ends before its next Challenge could land, and that would turn
-    away then (monster-roles.js wanders: a Shooter, a Caster). The Challenge renews them, so what it holds never leaves for a moment and comes back.
-    The Talents of v0.3.44 dropped the old Hold Fast, and one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway,
-    and only the holding tank renews: what a second tank picked up goes to the holder when its hold ends. */
-export const renewable = (inst, k) => (!isTank(k) || !k.alive || holderTank(inst) !== k ? []
-  : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && CHALLENGE.radius >= cheb(m, k) && wanders(inst, m)));
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {
   if (!isTank(k) || !k.alive) return [];
@@ -283,7 +277,6 @@ export function challengeFrom(inst, sc, k) {
   const took = challengeable(inst, k);
   const hold = CHALLENGE.holdMs;
   for (const m of took) { retarget(inst, m, k.id, sc); m.queued = false; m.holdMs = hold; }
-  for (const m of renewable(inst, k)) m.holdMs = hold;
   if (took.length) sc.emit(makeEvent('challenge', sc.atMs, { u: k.id }));
   if (took.length) queueOn(inst, k, 'taunt', { n: took.length, list: took });
   return took.length;
@@ -308,13 +301,9 @@ export function shedFrom(inst, sc, u) {
   return n;
 }
 
-/** Is monster `m` held where it is: its hold runs, and it is still on whoever holds it. A Stalker that broke off a Challenge halfway (monster-roles.js heldPm) is on
-    somebody else with that hold still running: it is loose, and the moment a throw or a leap is for. */
-export const heldThere = (m, on) => m.holdMs > 0 && !!on && (isTank(on) || on.role === 'skirmisher' || (m.statuses || []).some((st) => st.s === 'kept' && st.src === on.id && st.left > 0));
-
-/** Is monster `m` loose on an ally of hero `u` that is no tank (abilities.js `turnsMs`: what Pinning Throw and Shield Throw take first)? */
+/** Is monster `m` loose on an ally of hero `u` that is no tank, held by nothing (abilities.js `turnsMs`: what Pinning Throw takes first)? */
 export function looseOnAlly(inst, u, m) {
-  const to = m.target === u.id ? null : unitById(inst, m.target), on = heldThere(m, to) ? null : to;
+  const on = m.holdMs > 0 || m.target === u.id ? null : unitById(inst, m.target);
   return !!on && on.alive === true && isAlly(u, on) && !isTank(on);
 }
 
@@ -324,9 +313,7 @@ const TURN_TILES = 3;
 export function turnFrom(inst, sc, u, m, ms, n) {
   const loose = (o) => o.alive && looseOnAlly(inst, u, o);
   const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
-  const took = [...(loose(m) ? [m] : []), ...more].slice(0, n || 1);
-  for (const o of took) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
-  return took;
+  for (const o of [...(loose(m) ? [m] : []), ...more].slice(0, n || 1)) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
 }
 
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots

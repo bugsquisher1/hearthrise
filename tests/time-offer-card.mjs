@@ -50,6 +50,8 @@ async function as(db, uid, sql, params) {
 }
 const setPurse = (db, uid, g) => db.query(`insert into public.account_wallet as w (user_id, gold) values ($1, $2)
   on conflict (user_id) do update set gold = excluded.gold, version = w.version + 1, updated_at = now()`, [uid, g]);
+/* a hero has used its Stamina: the card sells hours to one with less than its block left (OC-FULL) */
+const spend = (db, uid, ms = 0) => db.query('update public.player_state set stamina_ms = $2, stamina_at = now() where user_id = $1', [uid, ms]);
 const rulesOf = async (db, uid) => (await db.query("select slot, up_to from public.hero_time_rules where user_id = $1 and kind = 'hunt' order by slot", [uid])).rows;
 
 async function makeHero(db, uid, n) {
@@ -57,6 +59,7 @@ async function makeHero(db, uid, n) {
   await db.query('insert into public.profiles (id, display_name) values ($1, $2) on conflict (id) do update set display_name = excluded.display_name', [uid, 'Offer ' + n]);
   const h = await as(db, uid, 'select public.hr_create_hero(0, $1, $2::jsonb, $3::uuid)', ['Offer' + String.fromCharCode(97 + n) + 'x', COLORS, crypto.randomUUID()]);
   if (!h || h.ok !== true) throw Object.assign(new Error('hr_create_hero refused: ' + js(h)), { harness: true });
+  await spend(db, uid);
 }
 
 /* The client as the page has it: a viewed CharacterSession whose every rpc is the real verb, the account, and a shell context with no
@@ -143,6 +146,12 @@ const ARMS = {
     await setPurse(db, Y, 10000000000);
     let c = await client(base, db, Y);
     if (!card.offerCardHtml(c.cs)) { p.push('a full purse shows no card'); return p; }
+    /* OC-FULL: at full Stamina there is nothing to sell (outside audit 2026-12-25: hours at 236,140 gp the first morning, every hero at 12h) */
+    await spend(db, Y, 36000000);
+    c = await client(base, db, Y);
+    if (card.offerCardHtml(c.cs)) p.push('a hero at full Stamina is offered more hours');
+    await spend(db, Y);
+    c = await client(base, db, Y);
     /* never in a hunt, where it lay on the fight; back once the hunt has ended */
     const inHunt = (ended) => { const o = Object.create(c.cs); o.read = (k) => (k === 'hunt' ? { session_id: 's', hunt_id: 'mill_cellar', ended } : c.cs.read(k)); return card.offerCardHtml(o); };
     if (inHunt(false)) p.push('the card lies on an open hunt');
@@ -256,7 +265,8 @@ const swap = (f, from, to) => { const s = src(f); if (s.split(from).length !== 2
 const CARD = 'src/shell/time-offer-card.js', COACH = 'src/shell/launcher-coach.js';
 const MUTANTS = [
   { arm: 'OC-PLAY', why: 'the buttons stay on while the answer is out', over: () => swap(CARD, "const off = sc.pending ? ' disabled' : '';", "const off = '';") },
-  { arm: 'OC-PLAY', why: 'a card with no offer from the server', over: () => swap(CARD, "return o && (o.kind === 'hunt' || o.kind === 'works') ? o : null;", "return o && (o.kind === 'hunt' || o.kind === 'works') ? o : { kind: 'hunt', choices: [1, 2], threshold: null };") },
+  { arm: 'OC-PLAY', why: 'a card with no offer from the server', over: () => swap(CARD, "  if (!o || (o.kind !== 'hunt' && o.kind !== 'works')) return null;", "  if (!o || (o.kind !== 'hunt' && o.kind !== 'works')) return { kind: 'hunt', choices: [1, 2], threshold: null };") },
+  { arm: 'OC-NOT-NOW', why: 'hours are sold to a hero at full Stamina (OC-FULL)', over: () => swap(CARD, 'left && block && left.shownMs >= block.blockMs ? null : o', 'o') },
   { arm: 'OC-PLAY', why: 'one press sets the daily buy for every hero', over: () => swap(CARD, 'answerTimeOffer(ctx.account, cs, 0, o.kind)', 'answerTimeOffer(ctx.account, cs, go ? 1 : 0, o.kind)') },
   { arm: 'OC-PLAY', why: 'the press opens nothing', over: () => swap(CARD, "  if (go) {\n", "  if (false) {\n") },
   { arm: 'OC-PLAY', why: 'a tip takes the offer\'s place', over: () => swap(COACH, '  if (offer) return offer;\n', '') },

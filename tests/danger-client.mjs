@@ -164,7 +164,7 @@ for (const [risk, limit] of [['bold', 25], ['bold', 22], ['bold', 20], ['steady'
   const deep = deepestStep(HUNT_GROUNDS[M], risk, limit), said = depthsOn(risk, limit);
   check('DC-10', depthOf(M, deep).depth === said && said === (risk === 'bold' ? limit : 20) && stepAt(M, said) === deep, risk + ' limited to ' + limit + ' reaches step ' + deep + ', said Depth ' + said + ', read at ' + stepAt(M, said));
 }
-check('DC-10', depthOf(M, topStep).of === 20 && depthOf(M, topStep + DEEP.stepsPerDepth).depth === 21 && depthOf(M, topStep + DEEP.stepsPerDepth).of === 25, 'the first Depth past the top');
+check('DC-10', depthOf(M, topStep).of === 20 && depthOf(M, topStep + DEEP.stepsPerDepth).depth === 21 && depthOf(M, topStep + DEEP.stepsPerDepth).of === DEPTH_LIMIT.max, 'the first Depth past the top');
 const out = { hunt: M, from: 'bold', risk: 'bold', start: topStep, step: topStep, cool: 0, limit: 23 };
 const said = pickOf({ risk: 'bold', limit: 25, held: {}, playing: out });
 check('DC-10', /Depth 20 of 23$/.test(said.depth) && /Depth Limit 23 this hunt/.test(said.note) && /Depth 20 of 20$/.test(pickOf({ risk: 'bold', held: {}, playing: { ...out, risk: 'steady' } }).depth), 'an open hunt reads ' + JSON.stringify(said));
@@ -182,8 +182,8 @@ sent.length = 0;
 const lim = await setDepthLimit(account, cs, 22);
 check('DC-18', lim.ok && sent.length === 1 && sent[0][0] === 'hr_hunt_depth_limit_set' && Object.keys(sent[0][1]).sort().join() === 'p_idem,p_limit,p_slot' && sent[0][1].p_limit === 22, 'one intent, slot and Depth only: ' + JSON.stringify(sent));
 sent.length = 0;
-for (const v of [19, 26, 22.5, '22', null]) { const x = await setDepthLimit(account, cs, v); check('DC-18', !x.ok && x.error === 'bad_intent' && !sent.length, 'a Depth Limit of ' + v + ' was sent'); }
-check('DC-18', limitStep({}, { limit: 25 }, 1) === null && limitStep({}, { limit: 20 }, -1) === null && limitStep({}, { limit: 25 }, -1) === 24 && limitStep({ saving: { limit: 23 } }, { limit: 25 }, -1) === 22, 'the presses stop at the ends and count from the one being saved');
+for (const v of [19, DEPTH_LIMIT.max + 1, 22.5, '22', null]) { const x = await setDepthLimit(account, cs, v); check('DC-18', !x.ok && x.error === 'bad_intent' && !sent.length, 'a Depth Limit of ' + v + ' was sent'); }
+check('DC-18', DEPTH_LIMIT.start === 25 && DEPTH_LIMIT.max === 35 && limitStep({}, { limit: 25 }, 1) === 26 && limitStep({}, { limit: 35 }, 1) === null && limitStep({}, { limit: 20 }, -1) === null && limitStep({}, { limit: 25 }, -1) === 24 && limitStep({ saving: { limit: 23 } }, { limit: 25 }, -1) === 22, 'the presses stop at the ends and count from the one being saved');
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the Risk pick's lines are short labels, never sentences or colon-joined clauses
 const pickLines = ['stance_line_careful', 'stance_line_steady', 'stance_line_bold', 'stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);

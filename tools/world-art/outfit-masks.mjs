@@ -220,6 +220,7 @@ const WARDROBE_HELD = 'a wardrobe look whose colour areas are not clean keeps it
 export const HELD = Object.freeze({
   ...Object.fromEntries(WARDROBE_LOOKS.map((l) => l.id.slice('outfit_'.length)).filter((k) => !OUTFIT_MASKS[k]).map((k) => [k, WARDROBE_HELD])),
   reaper: 'the shroud is the same dark cloth as the robe under it and the bone is not cloth: no color area is clean, so it keeps its drawn colors',
+  ...Object.fromEntries(['santa', 'krampus', 'snowman'].map((k) => [k, 'a Christmas gift look is known by its own red, horn and snow: it keeps its drawn colors'])),
 });
 
 /* ── 1. MATERIAL ─────────────────────────────────────────────────────────────────────────────────── */

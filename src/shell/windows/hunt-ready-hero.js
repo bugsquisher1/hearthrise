@@ -17,7 +17,6 @@ import { hoursWords, timeLeft, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { bagRoomOf, imbuesOf } from '../../session/item-sections.js';
-import { levelOf } from '../../session/character-sections.js';
 import { huntBestsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
 import { loadoutName } from '../widgets/iron-slots.js';
@@ -142,7 +141,7 @@ function patchSupply(el, ctx, v, h) {
       text(li.firstElementChild, x.name);
       text(li.lastElementChild, idle ? t('hunts.imbue_idle', { left }) : left);
       attr(li, 'data-tone', idle ? 'warn' : null);
-      attr(li, 'title', imbueEffect(x.id, x.band, (levelOf(h) || {}).level));
+      attr(li, 'title', imbueEffect(x.id));
     },
   });
   /* Storage and the bar are a town's: during a hunt its lines wait for the next one */

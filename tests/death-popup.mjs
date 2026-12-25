@@ -666,7 +666,7 @@ async function main() {
   }
   const MINE = scopedMutants('tests/death-popup.mjs', MUTANTS);
   if (!MINE.length) process.exit(0);
-  const clean = await cleanControl(async () => [...await pure(ROOT), ...await pageRules(null, null)]);
+  const clean = await cleanControl(async () => [...await pure(ROOT), ...await pageRules(null, null)], { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (DP-n); a plant that does not parse, a step that throws ("DP [tag] threw" was a catch), or

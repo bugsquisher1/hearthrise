@@ -71,7 +71,8 @@
 :root[data-ui="iron"] .iv .hw-slot.is-choice::after { content: ''; position: absolute; left: auto; right: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap)); width: calc(3 * var(--m-ap)); height: calc(3 * var(--m-ap)); background: var(--k-ember-2); box-shadow: 0 0 0 1px var(--k-void); }
 
 /* ── THE FACTS BESIDE THE HERO ── */
-:root[data-ui="iron"] .iv-col { width: calc(75 * var(--m-tp)); height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display: flex; flex-direction: column; }
+/* as tall as the bag beside it, or its own words when the browser is zoomed out: an art px is rounded down there and the text is not (2026-12-25) */
+:root[data-ui="iron"] .iv-col { width: calc(75 * var(--m-tp)); min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display: flex; flex-direction: column; }
 :root[data-ui="iron"] .iv-sums > .ik-row { gap: calc(3 * var(--m-ap)); line-height: 1.45; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-row { line-height: 1.25; }
 :root[data-ui="iron"] .iv[data-form="short"] .iv-sums > .ik-sec { margin-top: calc(2 * var(--m-ap)); margin-bottom: 0; }
@@ -113,6 +114,7 @@
 :root[data-ui="iron"] .it-small.is-lit > .hs-glyph { fill: var(--k-gold); }
 :root[data-ui="iron"] .it-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(10 * var(--m-ap)); }
 :root[data-ui="iron"] .it-two > .is-wide { grid-column: 1 / -1; }
+:root[data-ui="iron"] .it-two > .is-wide > :last-child { min-width: 0; white-space: normal; text-align: right; }   /* an imbuement's effect is a sentence */
 :root[data-ui="iron"] .it-sec { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 var(--m-ap); }
 :root[data-ui="iron"] .it-sec > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .it-side { flex: none; max-width: 70%; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
@@ -277,14 +279,17 @@
 :root[data-ui="iron"] .iv .hw-confirm-q { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-value); }
 
 /* ── THE FOOT: one line under both sides ── */
-:root[data-ui="iron"] .iv-foot { position: relative; display: flex; align-items: center; gap: calc(5 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .iv-foot { position: relative; display: flex; align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap; }
 :root[data-ui="iron"] .iv-coin { flex: none; width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); margin-right: calc(-3 * var(--m-ap)); background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
 :root[data-ui="iron"] .iv-foot > .hw-gold { margin: 0; font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .iv-foot > .hw-captext { font: 500 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-count); }
 :root[data-ui="iron"] .iv-foot > .hw-tab[hidden] { display: none; }
 :root[data-ui="iron"] .iv-foot > .hw-tab[aria-pressed="true"] { color: var(--k-ember-3); text-decoration-color: var(--k-ember-2); }
-:root[data-ui="iron"] .iv-foot > .ik-search { flex: 0 1 calc(76 * var(--m-tp)); width: auto; min-width: calc(46 * var(--m-tp)); margin-left: auto; }
+:root[data-ui="iron"] .iv-foot > .ik-search { flex: 0 1 calc(76 * var(--m-tp)); width: auto; gap: calc(2 * var(--m-ap)); min-width: calc(50 * var(--m-tp)); margin-left: auto; }
 :root[data-ui="iron"] .iv-foot > .hh-tool { flex: none; }
+/* Portuguese and Polish say more on each press: All Heroes takes a second line rather than run off the window (play session 2026-12-25) */
+:root[data-ui="iron"]:not(:lang(en)) .iv-foot { flex-wrap: wrap; row-gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .iv-foot > .iv-heroes { margin-left: auto; }
 /* All Heroes takes a whole computer screen: no press for it where it could not stand */
 :root[data-ui="iron"] .iv:not(.has-heroes) .iv-foot > .iv-heroes { display: none; }
 /* two or more picked: their line stands in the foot, over the foot's own presses, so no row of the bag is given up to it (owner 2026-12-23) */
@@ -331,7 +336,7 @@
 :root[data-ui="iron"] .iv.is-folded .iv-left { display: none; }
 :root[data-ui="iron"] .iv.is-folded .iv-left > .ik-sec, :root[data-ui="iron"] .iv.is-folded .hw-doll { display: none; }
 :root[data-ui="iron"] .iv.is-folded .iv-set { margin: 0; }
-:root[data-ui="iron"] .iv.is-folded .iv-col { flex: 1; width: auto; height: auto; }
+:root[data-ui="iron"] .iv.is-folded .iv-col { flex: 1; width: auto; min-height: 0; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot { flex-wrap: wrap; row-gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .iv-more { margin-left: auto; }
 :root[data-ui="iron"] .iv.is-folded .iv-foot > .hw-bulk { flex-wrap: wrap; align-content: space-between; }

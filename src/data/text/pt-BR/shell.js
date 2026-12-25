@@ -1,5 +1,11 @@
 // src/data/text/pt-BR/shell.js — src/data/text/shell.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const SHELL = {
+  ready_keys: { one: '{count} Chave do Baú da Fogueira para Usar', other: '{count} Chaves do Baú da Fogueira para Usar' },
+  ready_boss: 'Recompensas do Chefe Mundial a Receber',
+  ready_clan: 'Recompensa do Chefe do Clã a Receber',
+  ready_pieces: { one: '{count} Peça de Traje a Receber', other: '{count} Peças de Traje a Receber' },
+  ready_titles: { one: '{count} Título a Receber', other: '{count} Títulos a Receber' },
+  ready_friends: { one: '{count} Pedido de Amizade', other: '{count} Pedidos de Amizade' },
   hero: 'Herói',
   level: 'Nível',
   saving: 'Salvando…',

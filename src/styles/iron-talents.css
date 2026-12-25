@@ -32,6 +32,10 @@
 :root[data-ui="iron"] .itl .ic-face > canvas { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; }
 :root[data-ui="iron"] .itl .ic-face > b { position: absolute; right: 2px; bottom: 2px; padding: 0 2px; background: color-mix(in srgb, var(--k-void) 82%, transparent); font: 700 var(--t-micro)/.9 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-tab-on); }
 
+/* points waiting: a lit stop on the tab they go on and on each hero who has them, the map's own gold */
+:root[data-ui="iron"] .itl :is(.itl-tabs .ik-tab, .ic-face).has-left::before { content: ''; position: absolute; left: auto; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--k-tl-open); box-shadow: 0 0 0 2px var(--k-void), 0 0 8px 2px color-mix(in srgb, var(--k-tl-lit) 60%, transparent); pointer-events: none; }
+:root[data-ui="iron"] .itl .ic-face.has-left:not(.is-me) { filter: brightness(.9); }
+
 /* ── THE MAP ── */
 :root[data-ui="iron"] .itl-main { display: grid; grid-template: minmax(0, 1fr) / 700px minmax(0, 1fr); column-gap: 24px; flex: 0 1 456px; min-height: 180px; }
 :root[data-ui="iron"] .itl-view { height: 100%; min-height: 0; }
@@ -138,6 +142,10 @@
 :root[data-ui="iron"] .itl-fx.is-cost { color: var(--k-count); }
 :root[data-ui="iron"] .itl-fx.is-cost b { color: var(--k-label); }
 :root[data-ui="iron"] .itl .itl-option { display: block; box-sizing: border-box; width: 100%; margin: 0 0 3px; padding: 0 2px; border-style: solid; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+:root[data-ui="iron"] .itl-pick { display: grid; }
+:root[data-ui="iron"] .itl .itl-pick > * { grid-area: 1 / 1; }
+:root[data-ui="iron"] .itl .itl-pick > .itl-option { padding-bottom: 36px; }
+:root[data-ui="iron"] .itl .itl-pick > .itl-option ~ button { place-self: end; margin: 0 8px 10px 0; }
 :root[data-ui="iron"] .itl .itl-option:is(.is-still, :disabled) { cursor: default; }
 :root[data-ui="iron"] .itl-option-head { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 1px; font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .itl-option-head > img { width: 24px; height: 24px; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--k-void); }

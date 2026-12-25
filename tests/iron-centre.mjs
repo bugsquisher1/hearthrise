@@ -275,14 +275,29 @@ async function nameClear({ fails, open, shot }) {
   }
   if (errors.length) fails.push('IC-13 console errors: ' + errors.slice(0, 2).join(' | '));
   await ctx.close();
+  /* a name over twenty letters ("Tocas do Testa-de-Cobre") starts at the bar's left and slides only from there: it lay on Party Settings in Portuguese (play session
+     2026-12-25). The bar is given the width it has with every reading on, so its left and its middle are two places. */
+  const L = await open({ viewport: { width: 1441, height: 900 }, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pt-BR@1')); }, mutateEnv: (e) => { e.hunt.hunt_id = e.state.active_id = 'coppercap_warrens'; } });
+  if (!L.up || !(await L.page.waitForFunction(() => document.querySelector('.ht-bar.is-iron > .ht-ground.is-long'), null, { timeout: 6000 }).catch(() => null))) fails.push('IC-13 CONTROL: no long name in Portuguese');
+  else {
+    await L.page.addStyleTag({ content: '.ht-bar.is-iron { min-width: 440px; }' });
+    await L.page.setViewportSize({ width: 1440, height: 900 }); await L.page.waitForTimeout(600);
+    const l = await L.page.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), p = b('.ht-bar.is-iron > .ht-ground');
+      return { plate: [p.left, p.right], slid: parseFloat(document.querySelector('.ht-bar.is-iron').style.getPropertyValue('--ht-px')), party: b('[data-hs-widget="party"]').right, tasks: b('.hs-widget.is-launchers').left }; });
+    if (!(l.party > 0)) fails.push('IC-13 CONTROL: a long name with no party beside it ' + JSON.stringify(l));
+    else if (l.plate[0] < l.party || l.plate[1] > l.tasks) fails.push('IC-13 a long name lies on the party or under Tasks: ' + JSON.stringify(l));
+    else if (l.slid < 0 && l.tasks - l.plate[1] > 12) fails.push('IC-13 a long name slides further than Tasks asks: ' + JSON.stringify(l));
+  }
+  await L.ctx.close();
 }
 
 /* IC-14 A POPUP STANDS STILL. Rows are added to its page, then the alerts' widget changes size as it does when one comes and goes. */
-const STILL = async (id) => {
+const STILL = async ({ id, ends }) => {
   const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), list = document.createElement('ul'), by = document.querySelector('[data-hs-widget="alerts"]');
   const frame = () => new Promise((ok) => requestAnimationFrame(ok)), at = () => { const r = w.getBoundingClientRect(); return Math.round(r.top) + ' to ' + Math.round(r.bottom); };
-  const moved = []; let cut = 0;
-  list.style.cssText = 'margin:0;padding:0;list-style:none'; w.querySelector('.hs-win-body').append(list);
+  const moved = [], body = w.querySelector('.hs-win-body'); let cut = 0;
+  if (ends) body.hasAttribute = (n) => n !== 'data-hs-ends' && Element.prototype.hasAttribute.call(body, n);   // the report ends itself (its verdicts, EI-17): here the window ends it, as it does any other long page
+  list.style.cssText = 'margin:0;padding:0;list-style:none'; body.append(list);
   for (let n = 1; n <= 8; n++) {
     const row = document.createElement('li'), places = []; row.textContent = 'Row ' + n; row.style.height = '90px'; list.append(row);
     for (let k = 0; k < 6; k++) await frame();   // the longer page is measured in the frame after it is drawn
@@ -290,7 +305,7 @@ const STILL = async (id) => {
     if (w.querySelector('.hs-win-body').matches('[data-hs-trim]')) cut++;
     if (new Set(places).size < places.length) moved.push(n + ' rows: ' + places.join(' / '));   // a longer page may take a new place; back where it was is a bounce
   }
-  list.remove(); by.style.minHeight = '';
+  list.remove(); by.style.minHeight = ''; delete body.hasAttribute;
   return { moved, cut };
 };
 /* IC-15: the creature's frame, shown for the measuring, with the popup `id` open and closed */
@@ -316,8 +331,10 @@ async function standsStill({ fails, page, size, still }) {
     if (id === 'hunt-summary') await reportDrawn(page);
     await page.waitForSelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving) .hs-win-body > *', { timeout: 8000 }).catch(() => {});
     if (!(await still(id)).w) { fails.push('IC-14 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
-    const r = await page.evaluate(STILL, id); cut += r.cut;
-    if (r.moved.length) fails.push('IC-14 ' + id + ' jumps up and down' + size + ', from its top to its foot: ' + r.moved.join(' · '));
+    for (const ends of id === 'hunt-summary' ? [false, true] : [false]) {
+      const r = await page.evaluate(STILL, { id, ends }); cut += r.cut;
+      if (r.moved.length) fails.push('IC-14 ' + id + ' jumps up and down' + size + ', from its top to its foot: ' + r.moved.join(' · '));
+    }
   }
   if (!cut) fails.push('IC-14 CONTROL: no popup was long enough to end on a whole row' + size);
   await shut(page);
@@ -456,6 +473,7 @@ const MUTANTS = [
   ['IC-5 a raised report steps to the middle', 'src/shell/iron-sizes.js', "(m.size === 'r' ? placed : placed.slice(i + 1))", 'placed.slice(i + 1)'],
   ['IC-5 a popup goes behind the window it came from', 'src/shell/window-manager.js', 'const up = [id, ...popupsOf(id)]', 'const up = [id]'],
   ['IC-5 a popup outlives the window it came from', 'src/shell/window-manager.js', 'for (const x of popupsOf(id)) if', 'for (const x of []) if'],
+  ['IC-13 a long name slides twice', 'src/shell/iron-place.js', 'left: at.left + plate.offsetLeft, width', 'left: at.left + (at.width - plate.offsetWidth) / 2, width'],
   ['IC-13 the name stays under Tasks', 'src/styles/iron-hud.css', ' translate: var(--ht-px, 0);', ''],
   ['IC-6 half of Leave Hunt lies under the gold', 'src/styles/iron-hud.css', '{ translate: var(--ht-dx, 0); }', '{ }'],
   ['IC-6 the slid bar lies on the party\'s cards', 'src/shell/iron-place.js', 'party && bar.left + by < party.left + party.width + gap ? null : by', 'by'],

@@ -12,7 +12,8 @@
 //
 // PURE ESM. No DOM, no clock, no RNG.
 // ════════════════════════════════════════════════════════════════════════
-import { SIGNATURE_UPGRADE, fixedTraitsOf } from '../data/gear-steps.js';
+import { SIGNATURE_UPGRADE } from '../data/carry-ranks.js';
+import { fixedTraitsOf } from '../data/danger.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { roleWeaponOf } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';

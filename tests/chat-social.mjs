@@ -120,6 +120,7 @@
 //   RT-1  the realtime joins one client holds are capped by CHAT_LIMITS.realtimeBindingsMax (the inbox counts once)
 //   RT-3  GLOBAL IN BATCHES (31-1, 1041-social-clans.sql hr_chat_global_flush): one 'lines' message hands on each of its rows in order
 //   RB-2  ONE GLOBAL'S RULES (31-1): the slow mode's refusal reads the server's whole seconds, and a busy room tightens (the data's steps rise)
+//   RB-3  THE LEVEL CHAT OPENS AT: a refused line carries the server's two Levels, in Global and in a whisper (3010)
 //   RT-2  every chat join is a PRIVATE broadcast topic (2026-12-26-chat-broadcast.sql): chat:<channel> for a public
 //         channel, the account's own chat:inbox:<uid> for its party's lines and its whispers; no postgres_changes
 //   RJ-1  A TOPIC THE SERVER CLOSED IS JOINED AGAIN (2026-12-23: a paid Town Crier line never reached its own player's other screen):
@@ -229,6 +230,7 @@ function fakeRealtime() {
   rt.chat = (uid, channels, onRow, onJoin) => { const sub = channels.slice(); rt.chatUid = uid; rt.chats.push(sub); rt.live.push(sub); rt.push = onRow; rt.joinChat = onJoin; return () => { rt.live = rt.live.filter((x) => x !== sub); }; };
   rt.listening = () => rt.live.flat().join(',');
   rt.whispers = (uid, onRow, onJoin) => { rt.whisperTo = uid; rt.pushW = onRow; rt.joinW = onJoin; return () => {}; };
+  rt.watch = (fn) => { rt.line = fn; return () => { rt.line = null; }; };
   rt.social = (uid, onNudge, onJoin) => { rt.socialUid = uid; rt.nudge = onNudge; rt.joinS = onJoin; return () => { rt.socialLeft = true; }; };
   rt.clan = (uid, onWord) => { rt.clanUid = uid; rt.clanWord = onWord; return () => { rt.clanLeft = true; }; };
   return rt;
@@ -278,6 +280,8 @@ async function rejoins(M, fail) {
       channel: (topic) => { const ch = { topic, events: {}, on: (k, f, cb) => { ch.events[f.event] = cb; return ch; }, subscribe: (cb) => { ch.status = cb; return ch; } }; chans.push(ch); return ch; } };
     const r = M.rt.createSocialRealtime(client, () => token, { fresh: async () => token, delay: (n) => { waits.push(n); return n; }, now: () => t,
       setTimer: (fn) => { timers.push(fn); return fn; }, clearTimer: (fn) => { if (timers.includes(fn)) timers.splice(timers.indexOf(fn), 1); } });
+    const line = [];
+    r.watch((off) => line.push(off));
     const due = async () => { for (const fn of timers.splice(0)) await fn(); };
     const got = [];
     const leave = r.chat(UID, ['global', 'system'], (x) => got.push(x && x.id), () => joins++);
@@ -285,6 +289,9 @@ async function rejoins(M, fail) {
     const first = last();
     first.status('SUBSCRIBED');
     first.status('CHANNEL_ERROR'); first.status('TIMED_OUT');
+    if (line.join() !== 'true') fail('RJ-1 a topic that dropped told its watcher ' + JSON.stringify(line) + ' (want one true: the Chat stood silent with no word of it, 2026-12-25)');
+    first.status('SUBSCRIBED');
+    if (line.join() !== 'true,false') fail('RJ-1 a topic back again told its watcher ' + JSON.stringify(line));
     if (timers.length) fail('RJ-1 a topic that only errored is joined a second time, over the library\'s own rejoin');
     t = 1000; auths.length = 0; first.status('CLOSED');
     if (chans.length !== 2 || timers.length !== 1) fail('RJ-1 a topic the server closed waits on ' + timers.length + ' timers (want 1) after ' + chans.length + ' joins (want 2)');
@@ -292,7 +299,7 @@ async function rejoins(M, fail) {
     if (last() === first || auths.at(-1) !== 'new') fail('RJ-1 a topic the server closed is never joined again on the token held now: chat is silent until a reload');
     if (r.bindings() !== 2) fail('RJ-1 the rejoined topic is counted twice: ' + r.bindings());
     last().status('SUBSCRIBED');
-    if (joins !== 2) fail('RJ-1 the rejoin asked ' + (joins - 1) + ' catch-ups (want 1): the lines sent meanwhile never show');
+    if (joins !== 3) fail('RJ-1 the rejoin asked ' + (joins - 2) + ' catch-ups (want 1): the lines sent meanwhile never show');
     if (last().events.lines) last().events.lines({ payload: { lines: [{ id: 'crier' }] } });
     if (got.join() !== 'crier') fail('RJ-1 a line on the rejoined topic reached ' + JSON.stringify(got));
     /* closed again at once, then no token for a while: the wait grows, nothing joins without one; a join that stood a minute starts over */
@@ -563,6 +570,14 @@ async function pureRules(M) {
     const chat = soc.chat;
     if (chat.lines('global').length !== 1) fail('CL-3 the history did not land in Global');
     if (rt.listening() !== 'global,system') fail('CL-3 listening to ' + JSON.stringify(rt.live));
+    /* the live lines gone: a blip is not said, a real drop is, and it goes when they are back (outside audit 2026-12-25) */
+    const realLater = globalThis.setTimeout; let due = null;
+    globalThis.setTimeout = /** @type {any} */ ((fn, ms) => { due = { fn, ms }; return 0; });
+    try { rt.line(true); } finally { globalThis.setTimeout = realLater; }
+    const early = chat.lost; if (due) due.fn();
+    if (early || !due || due.ms < 2000 || !chat.lost) fail('CL-3 a dropped chat reads lost=' + early + ' at once and ' + chat.lost + ' after ' + (due && due.ms) + ' ms (want false, then true)');
+    rt.line(false);
+    if (chat.lost) fail('CL-3 a chat back again still says it is lost');
     if (chat.shows('party') || chat.shows('clan') || chat.shows('local')) fail('CL-3 a Party, Clan or Local tab shows out of a party and a clan');
     chat.setDraft('hi '); chat.addLink('bronze_sword'); chat.setDraft('hi [Bronze Sword]');
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
@@ -1296,6 +1311,10 @@ async function pureRules(M) {
       const sent = await soc.chat.send('clan', 'anyone here?', []);
       for (let i = 0; i < 5; i++) await tick();
       if (sent.ok !== false || sent.error !== 'not_in_clan' || reads() !== r1 + 1 || soc.chat.clan !== null) fail('CN-2 a not_in_clan answer left the Clan tab standing (reads ' + (reads() - r1) + ', clan ' + soc.chat.clan + ')');
+      /* RB-3: a line that waits for a Level brings the server's two numbers to the window (3010), in Global and in a whisper */
+      acct.server.rpc = async (name) => ({ ok: true, body: { ok: false, error: name === 'hr_chat_send' ? 'chat_level' : 'whisper_level', need: 5, level: 3 } });
+      const early = [await soc.chat.send('global', 'hello', []), await soc.whispers.sendName('Bram Holt', 'hello')].map((r) => [r.ok, r.error, r.need, r.level].join());
+      if (early.join(' ') !== 'false,chat_level,5,3 false,whisper_level,5,3') fail('RB-3 a line under the Level answered ' + early.join(' '));
     }
     watch.destroy();
     soc.destroy();
@@ -2614,7 +2633,7 @@ const PURE_MUTANTS = [
   ['a line takes no key (CL-2)', 'src/social/chat-store.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
   ['a whisper takes no key (WH-1)', 'src/social/whispers.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
   ['a line shows before the server answers', 'src/social/chat-store.js', "    const ans = await askVia(this._account, 'chat_send',", "    this._push(tab, Object.assign({}, this.lines(tab)[0], { id: 'optimistic' }), false);\n    const ans = await askVia(this._account, 'chat_send',"],
-  ['an off-screen line never counts unread', 'src/social/chat-store.js', "    if (live && !this._onScreen(tab)) this._unread.set(tab, this.unread(tab) + 1);", ''],
+  ['an off-screen line never counts unread', 'src/social/chat-store.js', "    if (live && !this._onScreen(tab) && !this._muted(l)) this._unread.set(tab, this.unread(tab) + 1);", ''],
   ['a closed window still counts as on screen', 'src/social/chat-store.js', " && this._now() - s.at < 1000; }", "; }"],
   ['the party channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.clan]"],
   ['the clan channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.party]"],
@@ -2648,6 +2667,8 @@ const PURE_MUTANTS = [
   ['[RJ-4] a new socket after sleep joins nothing', 'src/net/supabase-bootstrap.js', '  rejoinOnNewSocket(client);   //', '  //'],
   ['[RJ-4] a topic still joining is joined twice', 'src/net/supabase-bootstrap.js', 'if (ch.isJoined()) ch.trigger', 'ch.trigger'],
   ['[RJ-1] a topic the server closed stays closed', 'src/social/realtime.js', " else if (status === 'CLOSED') again();", ''],
+  ['[RJ-1] a dropped topic tells nobody', 'src/social/realtime.js', "        mark(leave, status !== 'SUBSCRIBED');\n", ''],
+  ['[CL-3] the Chat never says its lines dropped', 'src/social/chat-store.js', 'this.lost = true;', ''],
   ['[RJ-1] a topic that errored is joined twice', 'src/social/realtime.js', "else if (status === 'CLOSED') again();", 'else again();'],
   ['[RJ-1] a leave rejoins by its own CLOSED', 'src/social/realtime.js', 'if (ch !== mine) return;', ''],
   ['[RJ-1] a topic left while its token was out is joined', 'src/social/realtime.js', '        if (!live.has(leave)) return;\n', ''],
@@ -2702,6 +2723,7 @@ const PURE_MUTANTS = [
   ['a press\'s words outlive the clan they were about (CN-3)', 'src/shell/windows/clan.js', 'if (own && r.ok && st.roster', 'if (false && r.ok && st.roster'],
   ['two roster reads at once (CN-3)', 'src/shell/windows/clan.js', '  if (st.loading || st.pending) return false;\n', ''],
   ['a clan word is said by nobody (CN-2)','src/shell/social-watch.js', "const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};", 'const offClan = () => {};'],
+  ['a refused line loses the Level it waits for (RB-3)', 'src/social/chat-store.js', ', ...levelsOf(b) };', ' };'],
   ['a not_in_clan answer keeps the tab (CN-2)', 'src/social/chat-store.js', "      if (error === 'not_in_clan' || error === 'not_in_party') this.refresh();\n", ''],
   ['the inbox drops the social event (FR-NUDGE)', 'src/social/realtime.js', ', social: () => { for (const fn of Array.from(box.social)) fn(); } },', ' },'],
   ['a burst of nudges reads once each (FR-NUDGE)', 'src/social/social-session.js', '    if (this._nudgeDue || this._dead) return;\n', '    if (this._dead) return;\n'],
@@ -2711,7 +2733,7 @@ const PURE_MUTANTS = [
   ['a friend\'s other hero is not named (FR-1)', 'src/shell/windows/friends.js', "at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at", 'at'],
   ['a person drops its slot (FR-1)', 'src/social/friends.js', 'slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };', 'slot: null };'],
   ['a held whisper keeps its old name (WH-2)', 'src/social/whispers.js', 'if (this._ids.has(l.id)) return this._rename(l) || joined;', 'if (this._ids.has(l.id)) return false;'],
-  ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
+  ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this._held(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
   ['[WH-7] All on screen reads what waited for days', 'src/shell/windows/chat-iron.js', 'if (c.unread && !c.waited)', 'if (c.unread)'],

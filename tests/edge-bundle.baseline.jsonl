@@ -337,11 +337,18 @@
 {"id":"e8fc81f5","on":"2026-12-24","fn":"hr-accrue","bytes":6394,"why":"death replays (the last half minute before a death, kept for the Hunt Report) and training heroes counted as in town"}
 {"id":"5b4744d5","on":"2026-12-24","fn":"hr-accrue","bytes":649,"why":"the Tower and the Catacombs count a hero's gear twice"}
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
+{"id":"cdd0b6d4","on":"2026-12-25","fn":"hr-accrue","bytes":1554,"why":"Strength on worn gear moves the blow on hunting grounds (src/core/strength-part.js) and critical hits are rolled"}
+{"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
+{"id":"aace9a73","on":"2026-12-25","fn":"hr-accrue","bytes":641,"why":"the played pay table grew: a ground's pay past its last Level now falls over 40 Levels instead of a few, so more of its rows differ"}
+{"id":"8b4dd686","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"a few bytes more from the merge with the v0.3.49 set (f5e780636a)"}
+{"id":"e7666ba8","on":"2026-12-25","fn":"hr-accrue","bytes":232,"why":"gear counted again against a hunting ground's own kit, and Bold's deeper Depth rows (Tyler 2026-12-25)"}
+{"id":"78d2f03a","on":"2026-12-25","fn":"hr-accrue","bytes":3,"why":"the played pay table on stronger gear, 3 bytes"}
 {"id":"5244afca","on":"2026-12-25","fn":"hr-accrue","bytes":909,"why":"Klappa's Klub: one Signature row and its drop, the hidden Grand Slam status, a row's own drop hours in the Signature roll, and an area move that counts the monsters it hit (1.1 KB)"}
 {"id":"1f5b1637","on":"2026-12-25","fn":"hr-accrue","bytes":7,"why":"the Signature roll's own-hours read, with a home that names none (8 bytes)"}
 {"id":"64d60847","on":"2026-12-25","fn":"hr-accrue","bytes":656,"why":"hr-accrue +656: the off-kind weapon share (prize-fit.js, loot-bands.js), the first weapons of the Thicket and Wickstead (base-drops.js)"}
 {"id":"743f9126","on":"2026-12-25","fn":"hr-accrue","bytes":36,"why":"hr-accrue +36: the rare weapon rows' hours, one decimal more each"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
+{"id":"8dc9f312","on":"2026-12-25","fn":"hr-accrue","bytes":427,"why":"translated page lines the engine carries but never says: sign-up limit, Music and the sound credit (v0.3.50, 0.4 KB; no engine deploy needed for them)"}
 {"id":"15beffdf","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"hr-accrue +15: off-kind weapon share on the merged tree"}
 {"id":"a1d5d9bc","on":"2026-12-25","fn":"hr-accrue","bytes":673,"why":"the Banded Scythe, Javelin and Grimoire: three rows, their stats and lines, and four weapon words"}
 {"id":"fe8cfb21","on":"2026-12-25","fn":"hr-accrue","bytes":4702,"why":"Hammerfall and the Bellowsmouth Wand: src/core/hunt/big-moves.js (the leap and the gather, server-run), their rows and words of rule"}
@@ -363,3 +370,10 @@
 {"id":"53d5de39","on":"2026-12-25","fn":"hr-accrue","bytes":234,"why":"a Parry no longer clears a boss's interrupt count, and a hurt boss without a target keeps it"}
 {"id":"052e79ae","on":"2026-12-25","fn":"hr-accrue","bytes":136,"why":"Hammerfall turns the enemy it lands on, when it is on an ally who is no tank"}
 {"id":"eb4ef1f4","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"the leap's hold takes Pinning Throw's field name"}
+{"id":"6c307ed3","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"Gash on the axes' starting bar: one slot in ROLE_RULES (15 bytes)"}
+{"id":"e1397087","on":"2026-12-25","fn":"hr-accrue","bytes":112,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 112 bytes"}
+{"id":"1439f02e","on":"2026-12-25","fn":"hr-accrue","bytes":8,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 120 bytes in all"}
+{"id":"ae227927","on":"2026-12-25","fn":"hr-accrue","bytes":38,"why":"Equip Upgrades counts gear as often as a hunt does (upgrade-pick.js, PC-5, PC-12)"}
+{"id":"c3d4977e","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: the runes line and the new weapons' rows in one bundle (+1 byte)"}
+{"id":"5c96852a","on":"2026-12-25","fn":"hr-accrue","bytes":320,"why":"the engine leaves out a saved status it has no row for, so a hunt survives going back a release (under 400 bytes)"}
+{"id":"4eab0692","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release with the saved-status fix: one byte where the parts meet"}

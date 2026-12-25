@@ -68,8 +68,11 @@ const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
    2026-12-18 (lane/pt-br): 47 files, 498 KB with the language layer (language.js, lang.js, the sign-in words); the byte ceiling stands.
    2026-12-22 (merge7 of the iron UI): 48 files, 520.3 KB: the game-half list (game-modules.js) names the lanes' new modules, chat-channels.js
    gains the Trade room (engcjg), boot.js opens Recruit Heroes (ye81k9). +1 KB.
-   2026-12-24 (Streamer Mode): 48 files, 523 KB: streamer.js is written on <html> before the sign-in draws, whose email field is dots under it. +3 KB. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 524 * 1024 });
+   2026-12-24 (Streamer Mode): 48 files, 523 KB: streamer.js is written on <html> before the sign-in draws, whose email field is dots under it. +3 KB.
+   2026-12-25 (outside audit): 48 files, 524.9 KB: a lost stylesheet is asked for again (ui-skin.js), a slow first visit starts in the new interface
+   (site-notice.js), and the sign-up limit is said as a day's wait (auth.js). +2 KB.
+   2026-12-25 (the new moves): 48 files, 526.2 KB: the game-half list names their two modules. +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 527 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',

@@ -29,6 +29,9 @@
 //             hr_outfits carries the bundle (tools/gen-outfits.mjs), hr_outfit_owned owns such a row only for a hero with its
 //             player_cosmetics 'outfit' row, written once by hr_outfit_bundle_use (2027-04-30-sweeps-coat.sql), and the Character
 //             window lists it only once the server says the hero owns it.
+//   gift      the instant (ISO, UTC) a gift look is for: an account made before it picks ONE of them (hr_gift_look_pick, 2970-gift-looks.sql;
+//             src/shell/windows/gift.js), every hero's for good. PROMISED TO PLAYERS (owner 2026-12-25): never sold, bundled or given again
+//             (tests/gift-looks-db.mjs GL-SOLD). Listed, like a bundle row, only once owned. null: no gift.
 //   pieces    the faction pieces (src/data/factions.js FACTION_OUTFITS) a hero must hold, EVERY one, to own this look: claimed with
 //             standing (hr_faction_claims), never taken back, kept across a swap. hr_outfit_owned reads the claims for such a row
 //             (2027-05-19-faction-outfit-path.sql); never premium, never a bundle; listed, like a bundle row, only once owned.
@@ -45,12 +48,16 @@ import { OUTFITS, OUTFIT_VERSIONS, ROLE_OUTFIT, WEAPON_ROLE } from './hunt-outfi
 
 const row = (label, premium, parts, plain, bundle, pieces, shop, swing) => Object.freeze({
   label, premium, regions: Object.freeze(Object.keys(parts)), parts: Object.freeze(parts), plain: plain || null, bundle: bundle || null,
-  pieces: pieces ? Object.freeze([...pieces]) : null, shop: shop || null, swing: swing || null, own: null,
+  pieces: pieces ? Object.freeze([...pieces]) : null, shop: shop || null, swing: swing || null, own: null, gift: null,
 });
 const drawn = (r, own) => Object.freeze({ ...r, own: Object.freeze(own) });
 /* a wardrobe look (lane/wardrobe-art 2026-12-14): a shop look, premium; nine take the hero's dyes in the regions named (lane/wardrobe-dyes 2026-12-15), the rest keep their drawn colors (no regions); `shop` is its shelf ('place': the places' own
    clothes, 'show': a showpiece) and `swing` the weapon class its attack follows (the glossary word) */
 const look = (label, shop, swing, parts = {}) => row(label, true, parts, Object.keys(parts).length ? null : 'Drawn colors', null, null, shop, swing);
+
+/* THE CHRISTMAS GIFT (owner 2026-12-25: "give everyone a Free Christmas skin"): every account made through January 6, US Central */
+export const CHRISTMAS_GIFT_UNTIL = '2027-01-07T06:00:00Z';
+const gift = (label) => Object.freeze({ ...row(label, false, {}, 'Drawn colors'), gift: CHRISTMAS_GIFT_UNTIL });
 
 const ROWS = Object.freeze({
   knight: row('Plate Harness', false, { head: 'Plume', body: 'Waist Cloth' }),
@@ -94,6 +101,9 @@ const ROWS = Object.freeze({
   reaper: row('Reaper’s Shroud', false, {}, 'Drawn colors'),
   javelin: drawn(row('Wolf Pelt', false, { legs: 'Skirt' }), { legs: 12 }),
   grimoire: drawn(row('Crimson Robe', false, { body: 'Robe' }), { body: 5 }),
+  santa: gift('Santa'),
+  krampus: gift('Krampus'),
+  snowman: gift('Snowman'),
 });
 /* every row with its weapon versions (null: every role's) */
 export const OUTFIT_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, r]) =>
@@ -125,8 +135,8 @@ export const STAGED_OUTFITS = Object.freeze({
   emberkeeper_coal: Object.freeze(['emberkeeper', 'emberkeeper_coal']),
 });
 
-/** Is this row a find or an earning (a bundle, or faction pieces): listed only once the server says the hero owns it? Pure. */
-export const earnedOnly = (r) => !!r && (!!r.bundle || !!r.pieces);
+/** Is this row a find, an earning or a gift (a bundle, faction pieces, the day it is for): listed only once the server says the hero owns it? Pure. */
+export const earnedOnly = (r) => !!r && (!!r.bundle || !!r.pieces || !!r.gift);
 
 /** The outfit a look is worn on: for an add-on's look, the listed look owned by its first piece alone; else the look itself. Pure. */
 export function outfitOfLook(id, rows = OUTFIT_ROWS) {
@@ -257,6 +267,8 @@ export function validate() {
     if (r.regions.length && r.plain) out.push(id + ': it has regions, and words saying it has none');
     if (r.bundle !== null && (typeof r.bundle !== 'string' || !/^[a-z0-9_]{1,40}$/.test(r.bundle))) out.push(id + ': its bundle is not an item id');
     if (r.bundle && r.premium) out.push(id + ': owned through its bundle, so premium cannot own it too');
+    if (r.gift !== null && (typeof r.gift !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:00:00Z$/.test(r.gift) || Number.isNaN(Date.parse(r.gift)))) out.push(id + ': its gift day is not a whole UTC hour');
+    if (r.gift !== null && (r.premium || r.bundle || r.pieces || r.shop)) out.push(id + ': a gift, so neither premium, a bundle, faction pieces nor a shelf can own it too');
     if ((r.shop === null) !== (r.swing === null)) out.push(id + ': a wardrobe look has a shelf and a swing, or neither');
     if (r.shop !== null && !WARDROBE_SHOPS.includes(r.shop)) out.push(id + ': its shelf ' + r.shop + ' is not one of ' + WARDROBE_SHOPS.join(', '));
     if (r.swing !== null && !WARDROBE_SWINGS.includes(r.swing)) out.push(id + ': its swing ' + r.swing + ' is not one of ' + WARDROBE_SWINGS.join(', '));

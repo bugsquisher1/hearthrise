@@ -30,7 +30,7 @@
 //   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
 //         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
 //         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the Book (src/shell/wiki-model.js), the cache
-//         catalogue (src/core/ground-caches.js) and the Character screen's Trait sentence (src/render/trait-lines.js), the only one that
+//         catalogue (src/core/ground-caches.js) and the Character screen's Trait sentence (src/render/trait-lines.js) and its Damage tab (src/shell/hit-numbers.js), the only one that
 //         imports traits.js is gear-steps.js (the generated lists src/app/game-modules.js, what to preload, and src/app/word-tables.js, whose words a language replaces, may name both), and no other src
 //         file names a Trait's id or name (no drop table, item, text or screen). src/data/road-says.js lists three Traits beside each
 //         Road of the Talents window (owner approved 2026-12-23): by id only, never by name
@@ -97,8 +97,10 @@ const IMPORTERS = Object.freeze({
      cache catalogue (src/core/ground-caches.js, lane/hunt-drops-3) reads each home ground's Traits and seats for tools/gen-ground-caches.mjs,
      the server's catalogue: the server alone rolls on it (tests/ground-caches-db.mjs). The Character screen's Trait sentence
      (src/render/trait-lines.js, ?ui=iron) reads the rule of a Trait the server's worn piece names (iron-facts.js) and its rank's shown
-     percent; it names no Trait itself (the check below holds it to that) */
-  'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/shell/wiki-model.js',
+     percent; it names no Trait itself (the check below holds it to that). The Damage tab (src/shell/hit-numbers.js, 2026-12-25) builds the
+     engine's own hero again to show a hit: the fixed Traits of what is worn and the tier size, by rule and never by name.
+     A Signature's upgrade (src/core/signature-upgrade.js, 2026-12-24) reads its price dial there, and that a weapon with a fixed Trait is refused */
+  'gear-steps.js': new Set(['src/shell/hit-numbers.js', 'src/core/signature-upgrade.js', 'src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/shell/wiki-model.js',
     'src/core/ground-caches.js', 'src/render/trait-lines.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
   'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
 });

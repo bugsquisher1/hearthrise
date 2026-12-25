@@ -10,7 +10,7 @@
 //
 //   WD-1  the row's Work button reads "Work", and the Town menu lists Work
 //   WD-2  the Cellar, the recruits, the Sewer: four heroes hunt it (tests/next-step-world.mjs walks this part in detail)
-//   WD-3  twenty minutes into the Sewer the card is Send one to cook
+//   WD-3  twenty minutes into the Sewer the card is Town Work, on the Town menu
 //   WD-4  Leave hunt: this hero is in town and the other three hunt on
 //   WD-5  the card is Cook food; Work's Cook Shrimp Start runs a job on the server
 //   WD-6  the job ends inside 20 minutes (Job done and Collect if the player is there first, else the server collects it)
@@ -86,9 +86,9 @@ try {
   await settle(2000);
   await readUpTo('sewer_work');
   const c3 = await waitCard(/^sewer_work/, 20);
-  const ringed = await page.evaluate(() => document.querySelector('[data-coach-ring]')?.getAttribute('data-hs-act') || null);
+  const ringed = await page.evaluate(() => document.querySelector('[data-coach-ring]')?.getAttribute('data-hs-group') || null);
   await p.shot('send-one-to-cook');
-  step('WD-3 twenty minutes in the card is Send one to cook, ringing The rest hunt on', /Send one to cook/.test(c3) && ringed === 'rule-hunt-on', JSON.stringify({ c3, ringed }));
+  step('WD-3 twenty minutes in the card is Town Work, ringing the Town menu', /^sewer_work/.test(c3) && ringed === 'town', JSON.stringify({ c3, ringed }));
   at('Send one to cook');
 
   /* WD-1 here: the Path shows Work from Level 6 (src/data/the-path.js rest_plan), which the party reaches in the Sewer */

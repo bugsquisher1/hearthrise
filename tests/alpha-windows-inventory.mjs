@@ -399,9 +399,9 @@ async function checks(overrides, shots, opts) {
         if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]')) {
           const d = await read(), over = await page.evaluate(() => { const i = document.querySelector('.iv-item.is-on'), w = document.querySelector('[data-hs-win="inventory"]'); if (!i) return 'shut'; const a = i.getBoundingClientRect(), b = w.getBoundingClientRect(); return a.right > b.left && a.left < b.right ? 'over it' : ''; });
           if (over) fails.push('AW-141 a worn piece pressed: Item Details is ' + over + at);
-          /* Strength counts only against summoned bosses, and its row's tip says so (gear check G9) */
+          /* Strength's row tip says which weapons it counts with (gear check G9) */
           const tip = await page.evaluate(() => [...document.querySelectorAll('.iv-item.is-on .ik-row, .iv-sums .ik-row')].filter((r) => /^Strength/.test(r.textContent)).map((r) => r.title));
-          if (tip.length !== 2 || tip.some((x) => !/only against summoned bosses/.test(x))) fails.push('AW-141 Strength does not say where it counts' + at + ': ' + JSON.stringify(tip));
+          if (tip.length !== 2 || tip.some((x) => !/^Raises damage with melee weapons\.$/.test(x))) fails.push('AW-141 Strength does not say where it counts' + at + ': ' + JSON.stringify(tip));
           still(d, 'a worn piece');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);

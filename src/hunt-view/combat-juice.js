@@ -5,8 +5,8 @@
 //   aimsOf    a standing monster's AIM: the hero the ENGINE says it is attacking (its latest `target` event, else the
 //             server snapshot's unit `target`), drawn where that hero stands this frame. `self` when it is the viewed hero.
 //             Never a guess: a monster with no engine target, or whose target is not a standing hero, shows none.
-//   weightOf  a damage number's weight: `heavy` when the blow took at least HIT_WEIGHT.heavyShare of the target's max HP
-//             (the engine names no crit; a heavy blow is drawn the way ART_DIRECTION §11 draws a crit: gold, 1.35x, a pop)
+//   weightOf  a landed blow's weight: `heavy` (gold on a monster, 1.35x, a pop: ART_DIRECTION §11) when a hero's blow was a critical hit, the
+//             engine's word for it (`crit`), or when a blow took a hero at least HIT_WEIGHT.heavyShare of its max HP (monsters roll no crit)
 //   chipsOf   the chips a landed blow throws (IMPACT_CHIPS): their tone by the blow's element, else who was struck
 //   spin      a shot's turn on screen: its flight's angle less the way its art points (PROJECTILE.heading); a round shot is never turned
 //   deathFx   a monster's death burst (DEATH_FX) by its kind, else its family; null keeps EVENT_FX.kill's poof
@@ -35,9 +35,10 @@ export function aimsOf(drawn, targetOf, isHero, viewed) {
   return out;
 }
 
-/** Is a blow of `amount` on a body of `hpMax` heavy? */
-export function weightOf(amount, hpMax) {
-  return Number.isFinite(amount) && Number.isFinite(hpMax) && hpMax > 0 && amount >= HIT_WEIGHT.heavyShare * hpMax;
+/** Is the landed blow `ev` heavy, on a hero (`onHero`) of `hpMax` or on a monster? */
+export function weightOf(ev, onHero, hpMax) {
+  const amount = ev.amount;
+  return !onHero ? ev.crit === true : Number.isFinite(amount) && Number.isFinite(hpMax) && hpMax > 0 && amount >= HIT_WEIGHT.heavyShare * hpMax;
 }
 
 /**

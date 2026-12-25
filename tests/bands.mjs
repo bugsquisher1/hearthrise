@@ -17,7 +17,7 @@
 //   BD-2  skillLevelPm never falls as the skill rises, reads a skill under 1 as Level 1, and Inner Flame (its own curve), a capped skill
 //         or a value that is not a number read null
 //   BD-3  THE RATING (04 section 1): a hero with every part at its Level rates its Level; a gear part under it counts at weightGearBelowPm,
-//         over it at weightGearPm, a skill part as it is (skillPartPm: weightSkillPm a level, then weightSkillPastPm), the weights the engine's own (src/data/danger.js POWER)
+//         over it at weightGearPm, a skill part as it is (skillPartPm: weightSkillPm a level, and weightSkillPastPm past skillFullLevels under the usual skill), the weights the engine's own (src/data/danger.js POWER)
 //   BD-4  THE BAND IS A FORMULA of the row: every scale ground's bandAbs is the rating of its three companies (a fresh four one tier back at
 //         the entry Level, the reference at refLevel, a strong four one tier ahead at its hunt's top Level; a ground whose band sits inside
 //         its own base tier, both in its own kit: 29-tuning-pass.md 7.5, insideOneTier), recomputed here by hand, and ordered floor <
@@ -179,7 +179,8 @@ ok(B.ratingPm({ levelPm: 60000, gearPm: 80000 }) === 60000 + (20000 * POWER.weig
 ok(B.ratingPm({ levelPm: 60000, skillPm: 7000 }) === 67000, 'BD-3 a skill part of 7 does not add 7');
 const full = POWER.skillFullLevels;
 ok(B.skillPartPm(60, 60000) === 0 && B.skillPartPm(60 + full, 60000) === full * POWER.weightSkillPm && B.skillPartPm(60 - full, 60000) === -full * POWER.weightSkillPm, 'BD-3 the first ' + full + ' levels either way are not at the skill weight');
-ok(B.skillPartPm(65 + full, 60000) === full * POWER.weightSkillPm + 5 * POWER.weightSkillPastPm, 'BD-3 a level past the first ' + full + ' is not at the weight past them');
+ok([5, 20, 90].every((n) => B.skillPartPm(60 + full + n, 60000) === (full + n) * POWER.weightSkillPm), 'BD-3 a level over the usual skill does not count whole, however far ahead');
+ok(B.skillPartPm(55 - full, 60000) === -full * POWER.weightSkillPm - 5 * POWER.weightSkillPastPm, 'BD-3 a level under the first ' + full + ' below is not at the weight past them');
 ok(B.skillPartPm(65 + full, 60000, 4) - B.skillPartPm(65 + full, 60000) === 4 * POWER.weightSkillPm, 'BD-3 worn +skill past the first ' + full + ' is not whole');
 ok(['weapon', 'defense'].every((k) => B.usualSkillPm(k, 60, true) === 60 * USUAL_SKILL[k].shield && B.usualSkillPm(k, 60, false) === 60 * USUAL_SKILL[k].none), 'BD-3 the usual skill is not its share of the Level');
 ok(USUAL_SKILL.weapon.shield < USUAL_SKILL.weapon.none && USUAL_SKILL.defense.shield > USUAL_SKILL.defense.none, 'BD-3 a shield does not trade the usual weapon skill for Defense');

@@ -404,6 +404,10 @@ cases.crit = (M) => {
     const got = land(o, false).asked;
     if (Math.abs((got || 0) - want) > 1e-9) return what + ' rolls a chance of ' + got + ', not ' + want;
   }
+  /* and the chance its gear gives reaches the fight */
+  const kit = { weapon: 'iron_sword' }, lo = M.member.loadoutOf(kit, M.ITEMS);
+  const worn = M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { ...lo, eq: { ...lo.eq, critB: 0.2 }, equipment: kit, items: M.ITEMS, bonus: () => 0 }).critPm;
+  if (worn !== 200) return 'gear with 20% Critical Chance reaches the fight as ' + worn + ' permille';
   /* the event a client draws says so, and says the health the monster lost */
   const evs = [], mon = { side: 'mon', id: 2, kind: 'rat', alive: true, hp: 1e6, maxHp: 1e6, x: 1, y: 1, statuses: [] }, u = { ...ref, critPm: 200, x: 1, y: 2 };
   const fight = { ...inst, world: { ...inst.world, units: [u, mon] } }, sc = (yes) => ({ atMs: 1000, emit: (e) => evs.push(e), rng: { int: (a) => a, chance: () => yes } });
@@ -692,6 +696,7 @@ const mutants = [
   { name: 'a run reads armor for ward', case: 'run-gear', edits: [[A, 'c.ward ? target.wardPm : target.armorGearPm)', 'target.armorGearPm)']] },
   { name: 'the gap never reaches the blow', case: 'slope', edits: [[A, '  const steps = gap + cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(', '  const steps = cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(']] },
   { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
+  { name: 'the Critical Chance on gear never reaches the fight', case: 'crit', edits: [['src/core/member.js', 'const critPm = Math.round((Number(roll.critChance) || 0) * 1000);', 'const critPm = 0;']] },
   { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/data/amount.js', '  strengthSteps: 50,', '  strengthSteps: 0,']] },
   { name: 'Strength never reaches the snapshot', case: 'strength', edits: [['src/core/member.js', 'const gearPm = itemsPm + strengthPartPm(c.equipment, c.items, level);', 'const gearPm = itemsPm;']] },
   { name: 'any Strength counts under any weapon', case: 'strength', edits: [['src/core/strength-part.js', "weapon.weaponType === 'magic' ? 'magicStrB' :", "weapon.weaponType === 'magic' ? 'strB' :"]] },

@@ -75,6 +75,7 @@
 //         server's own tiles (marks.js markOfEvent on the ground's grid) and the mark fills in even steps over its windup, on the
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
+//   SC-43 A SHIELD THAT IS UP SHOWS ON EVERY HERO: its wards circle each one who holds a shield now, a party mate as well as the viewed one
 //   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
@@ -151,6 +152,8 @@ async function load(base) {
     MK: await u('src/core/hunt/marks.js'),
     AT: await u('src/world/core/hunt-atmos.js'),
     CJ: await u('src/hunt-view/combat-juice.js'),
+    /* the drawing the Rat wears (src/data/monster-art.js): its rows here name the kind, the draw list names the art */
+    RAT: (await u('src/data/monster-art.js')).HUNT_ART_ALIAS.rat || 'rat',
     MON: await u('src/data/monsters.js'),
     ATD: await u('src/data/world/hunt-atmos.js'),
     HG: await u('src/core/hunt-ground.js'),
@@ -585,14 +588,14 @@ async function rules(M) {
     const corpse = late.units.find((d) => d.unit === 101);
     const boss = late.units.find((d) => d.unit === 103);
     const list2 = compose(late, 0);
-    const ci = list2.sprites.findIndex((d) => d.id === 'rat');
-    const firstStanding = list2.sprites.findIndex((d) => d.kind === 'unit' && d.id !== 'rat');
+    const ci = list2.sprites.findIndex((d) => d.id === M.RAT);
+    const firstStanding = list2.sprites.findIndex((d) => d.kind === 'unit' && d.id !== M.RAT);
     /* VW-05: a corpse plays the rat's own death clip, then lies as its corpse frame (never a greyed idle), beneath the standing. */
-    const rat = M.manifests.hunt.sprites.rat.anims;
+    const set = Object.keys(M.manifests).find((s) => M.manifests[s].sprites[M.RAT]), rat = M.manifests[set].sprites[M.RAT].anims;
     const clipCells = (a) => Object.values((rat[a] && rat[a].dirs) || {}).flat();
     const drawn = ci >= 0 ? list2.sprites[ci] : null;
     ok('SC-6', corpse && (corpse.anim === 'death' || corpse.anim === 'corpse') && corpse.grey === 0 && ci >= 0 && ci < firstStanding
-      && drawn && drawn.set === 'hunt' && clipCells(corpse.anim).some(([x, y]) => x === drawn.sx && y === drawn.sy),
+      && drawn && drawn.set === set && clipCells(corpse.anim).some(([x, y]) => x === drawn.sx && y === drawn.sy),
       'the rat must lie as its death/corpse frame beneath the standing, got ' + JSON.stringify({ anim: corpse && corpse.anim, grey: corpse && corpse.grey, ci, firstStanding, at: drawn && [drawn.set, drawn.sx, drawn.sy] }));
     const tankBar = unitOf(late, 1);
     ok('SC-6', boss && Math.abs(boss.bar - 80 / 120) < 1e-9 && tankBar && Math.abs(tankBar.bar - 180 / 220) < 1e-9 && Math.abs(tankBar.mana - 40 / 60) < 1e-9 && unitOf(late, 2).bar === undefined,
@@ -911,7 +914,7 @@ async function rules(M) {
 
   { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH. Every shipped
     // combatant now has a flinch within one step of every facing, so the recoil is read on the rat with its north three taken out.
-    const N = withoutFlinch(M, 'rat', ['n', 'ne', 'nw']);
+    const N = withoutFlinch(M, M.RAT, ['n', 'ne', 'nw']);
     const clock = { t: C0 };
     const body = envelope(7, S0);
     body.hunt_track = body.hunt_track.filter((st) => st.u !== 101).concat([{ u: 101, x: 14, y: 10, atMs: S0 - 2000 }, { u: 101, x: 14, y: 9, atMs: S0 - 1000 }]);
@@ -920,7 +923,7 @@ async function rules(M) {
     const v = viewer(N, cs);
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };
     const list = (s) => M.K.composeFrame(M.map, N.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, N.tables, 32);
-    const rat = (l) => l.sprites.find((d) => d.id === 'rat' && d.tx === 14 && d.ty === 9);
+    const rat = (l) => l.sprites.find((d) => d.id === M.RAT && d.tx === 14 && d.ty === 9);
     const landed = S0 - 350 + M.X.PROJECTILE.flightMs;
     const struck = list(landed + 40), passed = list(landed + M.H.CLIP_RULES.recoilMs + 10);
     const a = rat(struck), b = rat(passed);
@@ -929,9 +932,9 @@ async function rules(M) {
     const still = (d) => JSON.stringify({ ...d, x: 0, sx: 0, sy: 0 });
     ok('SC-15', a && b && still(a) === still(b), 'a hit changes no tone or alpha of the sprite: ' + JSON.stringify([a, b]));
     const u = unitOf(v.at(at(landed + 40)), 101);
-    const named = u && N.book.frame('rat', 'idle', N.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite('rat').anims.idle.fps / 1000) + 101);
+    const named = u && N.book.frame(M.RAT, 'idle', N.book.facing(M.RAT, 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite(M.RAT).anims.idle.fps / 1000) + 101);
     ok('SC-15', a && named && a.sx === named.sx && a.sy === named.sy, 'a hit changes no frame: the struck rat draws its idle at that instant, got ' + JSON.stringify([a && [a.sx, a.sy], named && [named.sx, named.sy]]));
-    const cx = b && b.x + N.book.sprite('rat').anchor[0];
+    const cx = b && b.x + N.book.sprite(M.RAT).anchor[0];
     ok('SC-15', struck.bars.some((x) => x.x === cx) && passed.bars.some((x) => x.x === cx), 'a recoil leaves the bar where it stands: ' + JSON.stringify([cx, struck.bars, passed.bars]));
 
     /* ...and facing SOUTH (the fixture's own track), where its flinch is drawn, the rat plays it in place: the clip is the
@@ -942,7 +945,7 @@ async function rules(M) {
     const v2 = viewer(M, cs2);
     const list2 = (s) => M.K.composeFrame(M.map, M.book, Object.assign({ t: at(s), roofAlpha: {} }, v2.at(at(s))), view, M.tables, 32);
     const f0 = list2(landed + 40), u0 = unitOf(v2.at(at(landed + 40)), 101), after = list2(landed + M.H.CLIP_RULES.recoilMs + 10);
-    const c = rat(f0), d = rat(after), hit0 = M.book.frame('rat', 'hit', 's', 0);
+    const c = rat(f0), d = rat(after), hit0 = M.book.frame(M.RAT, 'hit', 's', 0);
     ok('SC-15', u0 && u0.anim === 'hit' && u0.frame === 0 && u0.dir === 's' && !u0.recoil, 'the struck rat facing south must play its hit clip from frame 0, no recoil: ' + JSON.stringify(u0 && [u0.anim, u0.frame, u0.dir, u0.recoil]));
     ok('SC-15', c && d && c.x === d.x && c.y === d.y && c.sx === hit0.sx && c.sy === hit0.sy && still(c) === still(d), 'a flinch draws the clip in place, no slide or tint: ' + JSON.stringify([c, d]));
     /* the tank's power strike lands at S0 + 100 inside the first flinch: the latest blow starts the flinch again */
@@ -1031,7 +1034,7 @@ async function rules(M) {
     const cs = session(M, clock, [e]);
     await cs.load();
     const v = viewer(M, cs);
-    const ms = 1000 / M.manifests.hunt.sprites.rat.anims.idle.fps;
+    const ms = 1000 / M.book.sprite(M.RAT).anims.idle.fps;
     const edge = Math.ceil(at(S0 - 500) / ms) * ms;
     clock.t = edge;
     const a = v.at(edge), mid = v.at(edge + ms / 2), next = v.at(edge + ms);
@@ -1042,7 +1045,7 @@ async function rules(M) {
     ok('SC-IDLE', rat.frame !== other.frame, 'two units stood on the same frame of the loop: a pack breathing in step (' + rat.frame + ')');
     const cells = new Set();
     for (let k = 0; k < 4; k++) { const d = unitOf(v.at(edge + ms * (1 + k)), 101); const f = M.book.frame(d.id, d.anim, d.dir, d.frame); cells.add(f.sx + ',' + f.sy); }
-    const loop = new Set(M.manifests.hunt.sprites.rat.anims.idle.dirs[rat.dir].map(String));
+    const loop = new Set(M.book.sprite(M.RAT).anims.idle.dirs[rat.dir].map(String));
     ok('SC-IDLE', cells.size === loop.size && loop.size >= 3, 'four turns must draw the whole loop, and a loop is at least three drawings: ' + cells.size + ' cells of ' + loop.size);
   }
 
@@ -1126,6 +1129,17 @@ async function rules(M) {
     const shows = (now) => M.SH.shellsAt(lone, [{ unit: 5, id: 'x', x: 1, y: 1 }], now, () => 1).length;
     ok('SC-16', shows(6900) === 1 && shows(7100) === 0 && M.SH.shellsAt(lone, [{ unit: 5, id: 'x', x: 1, y: 1, under: true }], 2000, () => 1).length === 0,
       'a shell with no end seen stops by its own length, and a corpse wears none');
+  }
+
+  { // SC-43: a shield's wards stand on every hero that holds one, for as long as it holds, never on the viewed hero alone
+    const clock = { t: C0 }, cs = session(M, clock, [envelope(7, S0)]);
+    await cs.load();
+    let held = {};
+    cs.live = { gainsSince: () => ({ playedAt: () => ({ heroes: held }) }) };
+    const v = viewer(M, cs), rings = (ms, h) => { held = h; const f = v.at(at(S0 + ms)); return [1, 2].filter((u) => f.fx.some((x) => x.id === 'fx_arcane_barrier' && x.x === unitOf(f, u).x && x.y === unitOf(f, u).y)).join(); };
+    const got = [rings(100, { 1: { shield: 0 }, 2: { shield: 40 } }), rings(700, { 1: { shield: 9 }, 2: { shield: 31 } }), rings(1300, { 1: { shield: 9 }, 2: { shield: 0 } })];
+    ok('SC-43', JSON.stringify(got) === '["2","1,2","1"]', 'the wards are on the heroes who hold a shield now: ' + JSON.stringify(got));
+    ok('SC-43', M.SH.shieldsOn([{ unit: 2, id: 'x', x: 1, y: 1, under: true }], () => 5, 0, () => 1).length === 0, 'a fallen hero wears none');
   }
 
   { // SC-30: COMBAT FEEDBACK (lane/hunt-atmosphere 12-06). The boss (103) targets the viewed tank (1), then the ranger (2): its aim
@@ -1505,7 +1519,8 @@ const MUTANTS = [
   ['a broken shell stays on the monster (SC-16)', 'src/hunt-view/shells.js', "  if (held) shells.set(ev.t, [held[0], Math.min(held[1], start)]);\n", ''],
   ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
   ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
-  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); break;\n", ''],
+  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "case 'spell_end': marks.close(ev.u); if", "case 'spell_end': if"],
+  ['a mate under a barrier looks bare (SC-43)', 'src/hunt-view/scene.js', ".concat(units.filter((d) => isHero(d.unit))), (u) => (read.play", ", (u) => (read.play"],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
   ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],
   ['a mark fills on a clock of its own (SC-16)', 'src/hunt-view/spell-marks.js', 'const f = Math.min(1, (now - m.start) / (m.lands - m.start));', 'const f = 1;'],

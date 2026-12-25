@@ -205,7 +205,7 @@ export const HUNT_TUTORIAL = {
   'Hunt here until Level #, then recruit a party.': 'Poluj tu do Poziomu #, potem zrekrutuj drużynę.',
   'Open Work and start Mine Rune Essence to make runes.': 'Otwórz Pracę i wybierz Wydobądź Esencję Runiczną, aby robić runy.',
   'Keep hunting until Level #. Tamsin pays in town.': 'Poluj dalej. To polowanie kończy się na Poziomie #, a Tamsin płaci w mieście.',
-  'Press Leave Hunt on one hero. The party hunts on.': 'Kliknij Opuść polowanie u jednego bohatera. Drużyna poluje dalej.',
+  'Heroes in town can cook, craft and gather. Town jobs use work time, not stamina.': 'Bohaterowie w mieście mogą gotować, wytwarzać i zbierać. Prace w mieście zużywają czas pracy, a nie wigor.',
   'Hunt as a Party': 'Poluj w drużynie',
   'Set Food Timing': 'Ustaw, kiedy jeść',
   'Set Food Priority': 'Ustaw priorytet jedzenia',

@@ -41,7 +41,11 @@ import { viewOf, weaponName } from './reading.js';
 const FACE = 16;
 
 export function renderBody(ctx) {
-  if (ctx.character) fresh(scratchOf(ctx.character));
+  if (ctx.character) {
+    const sc = fresh(scratchOf(ctx.character)), v = viewOf(ctx.character, sc);
+    /* the points wait on the Hearth alone (every other Level): it opens there, never on a weapon's Roads and "No Road Points" */
+    if (v && !v.left.road && v.left.hearth) sc.view = 'hearth';
+  }
   return '<div class="itl" data-hs-act="it"><div class="itl-top"><button type="button" class="itl-back" data-hs-act="itl-back"><i aria-hidden="true"></i>' + esc(t('roads.back')) + '</button><div class="itl-tabs"></div><p class="itl-left"></p>'
     + '<div class="itl-party" role="group" aria-label="' + esc(t('character.heroes')) + '"></div></div>'
     + '<div class="itl-main"><div class="itl-view">' + mapHtml() + '</div><div class="itl-side"></div></div><div class="itl-foot"></div><div class="itl-over-foot"></div></div>';
@@ -51,8 +55,8 @@ export function renderBody(ctx) {
 /* the hero's own weapon type, the one looked at, the Hearth, and the way to every other */
 function tabsHtml(v, sc) {
   const own = v.tl.hand, list = [own, v.weapon !== own ? v.weapon : null].filter(Boolean), n = (x) => (x ? whole(x) : null), on = (w) => (v.plan && w === v.weapon ? v.b : buildOf(v.tl, w));
-  return IK.tabs(list.map((w) => IK.tab(weaponName(w), { act: 'tl-view', on: !v.isHearth && w === v.weapon, n: n(spentRoad(on(w))), attrs: { 'data-view': w } })).join('')
-    + IK.tab(t('roads.hearth'), { act: 'tl-view', on: v.isHearth, n: n(spentHearth(v.b)), attrs: { 'data-view': 'hearth' } }))
+  return IK.tabs(list.map((w) => IK.tab(weaponName(w), { act: 'tl-view', on: !v.isHearth && w === v.weapon, n: n(spentRoad(on(w))), cls: w === v.weapon && v.left.road ? 'has-left' : '', attrs: { 'data-view': w } })).join('')
+    + IK.tab(t('roads.hearth'), { act: 'tl-view', on: v.isHearth, n: n(spentHearth(v.b)), cls: v.left.hearth ? 'has-left' : '', attrs: { 'data-view': 'hearth' } }))
     + '<button type="button" class="itl-more" data-hs-act="tl-pop" data-pop="weapons" aria-haspopup="dialog" aria-expanded="' + (sc.pop === 'weapons') + '">' + esc(t('roads.all_weapons')) + '</button>';
 }
 const waiting = (cs) => { const tl = talentsOf(cs); return tl ? leftOf(tl) : 0; };
@@ -65,6 +69,7 @@ function patchParty(root, ctx, book) {
       const on = cs.slot === ctx.character.slot, lv = levelOf(cs), name = heroName(cs) || '', left = waiting(cs), role = roleName(roleIdOf(cs));
       cls(b, 'is-me', on);
       cls(b, 'is-eq', on);
+      cls(b, 'has-left', left > 0);
       attr(b, 'aria-pressed', String(on));
       attr(b, 'aria-label', on ? name : t('character.switch_to', { name }));
       text(b.querySelector('b'), lv ? whole(lv.level) : '');

@@ -10,7 +10,7 @@
 // mutant-anchors: supabase/migrations/1192-job-took-from.sql src/session/job-quotes.js src/session/trade-sections.js src/shell/job-words.js src/shell/windows/work-jobs.js
 // mutant-writes-tree: no — a DB mutant is planted in the live body on the replayed chain and put back; a client mutant in a temp copy of src/
 //
-// ci-step: in-page-8 | Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
+// ci-step: in-page-6 | Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
 // ci-run: node tests/job-took-from.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
 //

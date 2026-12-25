@@ -79,6 +79,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/all-heroes/aside.js': 'the item open in All Heroes: each hero short of it reads Cannot Equip in place of a verdict, its Equip off with that word (rowsFor, item-verdicts.js unmetOf)',
   'src/shell/windows/all-heroes/buyback.js': 'what the account sold to the Shop: buying it back into a bag asks nothing of the hero',
   'src/shell/windows/all-heroes/carry.js': 'the piece whose Traits move and the bases they can move to: no press here puts anything on',
+  'src/shell/windows/all-heroes/upgrade.js': 'the Signature and the weapons that can go in: no press here puts anything on, and the page says the Required Level before and after',
   'src/shell/windows/all-heroes/imbue.js': 'an imbuement card and each hero it can go on: one that can\'t use it reads the server\'s own no in place of the effect, its press off (imbueOff)',
   'src/shell/windows/work-iron/after.js': 'the jobs ready for after a hunt: a press opens the picked job\'s board, which says it (work-iron/order.js withNeed)',
   'src/shell/windows/farm-iron.js': 'a crop in the seed picker: its Farming Level is said on the row, with no Plant beside it (seedList)',

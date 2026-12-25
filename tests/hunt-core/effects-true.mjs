@@ -394,6 +394,7 @@ const SIGS = Object.freeze({
   hearth_masons_cloak: { kit: 'healer', hp: 0.01, held: true, plan: { risk: 'bold', danger: 1 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
   riverstone_earrings: { kit: 'healer', hp: 0.4, mana: 0.3, ends: (x) => [[x.b.filter((e) => e.type === 'heal' && e.u === x.me && ((x.M.ABILITIES[e.ability] || {}).rune || '').includes('water')).length * (x.p[0] / 100) * x.A.get(x.me).maxMana, x.B.get(x.me).mana - x.A.get(x.me).mana]] },
   sergeants_sash: { kit: 'healer', hp: 1, mana: 0.3, windowMs: 6000, ends: (x) => [...x.A.values()].filter((u) => x.hero(u.id) && !x.b.some((e) => e.u === u.id && ['cast', 'drink'].includes(e.type))).map((u) => [(u.mana - Math.round(u.maxMana * 0.3)) * (1 + x.p[0] / 100), x.B.get(u.id).mana - Math.round(u.maxMana * 0.3)]) },
+  klappas_club: { kit: 'melee_dps', bar: ['turning_cut', 'crack_plate'], held: true, windowMs: 6000, does: lays('grand_slam', 'me'), then: ['dealt', () => 2, 'crack_plate'] },
 });
 /* the scene one of them is read in, the same for both sides */
 const sceneFor = (r, seat) => (r.free ? null : (w) => {

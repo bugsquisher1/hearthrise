@@ -88,7 +88,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. The armory also sells the five Level 15 rings and earrings; no other row moves. */
 /* 1609-potato-retired-alpha-catalogue (systems audit item 25, 2026-12-22): 1394 is APPLIED and this carries it whole. The Potato Seed leaves the
    Shop's list (kind 'retired'); its price row stays. */
-export const OUT_NAME = '2629-javelin-alpha-catalogue.generated.sql';
+/* 2931-banded-kinds-alpha-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2629 is staged before it and this forward file carries it
+   whole. The armory also sells the Banded Scythe, Javelin and Grimoire at its hours of wage; no other row moves. ORDER: after 2930. */
+export const OUT_NAME = '2931-banded-kinds-alpha-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 /* The shop's word for a supply kind (what the Shop window files it under). */

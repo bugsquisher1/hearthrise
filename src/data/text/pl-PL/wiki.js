@@ -7,7 +7,7 @@ export const WIKI = {
   level_curve_name: 'XP Poziomu',
   band: 'Poziomy {lo}–{hi}',
   ground_rating: 'Moc łowiska',
-  ground_item_level: 'Poziom przedmiotów łowiska',
+  ground_item_level: 'Poziom przedmiotu łowiska',
   ground_deals: 'Rodzaje obrażeń',
   blow_name: 'Obrażenia na cios',
   blow_words: 'Średni cios: procent bazowego Zdrowia na Poziomie łowiska.\nUdział: miecz {sword}%, topór {axe}%, młot {hammer}%, broń dystansowa {ranged}%, magia {magic}%.\nBazowe Zdrowie: {hp} + {per} × (Poziom − 1).\nPomnóż przez {step} za każdy punkt Mocy powyżej Mocy łowiska albo podziel przez {step} za każdy punkt poniżej.\nTrafienie w słabość potwora dodaje {weak}%.\nTrafienie w odporność odejmuje {resist}%.\nKażdy cios zadaje od {lo}% do {hi}% średniej.\nTrafienia krytyczne, amunicja, jedzenie, Cechy i talenty są doliczane na końcu.\nW Sali Krella, Płonącej Wieży i Katakumbach zamiast Poziomu łowiska liczy się twój własny Poziom.\nPrzeciw wyzwanym bossom zamiast tego obowiązuje Maksymalny Cios.',

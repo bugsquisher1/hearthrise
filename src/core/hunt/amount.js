@@ -117,9 +117,11 @@ export const defensePm = (u, ward) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm
 export function gearAgainSteps(ground, u, gearPm) {
   const run = runRulesOf(ground.id), L = 1000 * lvOf(u);
   if (run) return ((run.gearPm - 1000) / 1000) * (ratingPm({ levelPm: L, gearPm: int(gearPm) }) - L) / 1000;
-  const row = own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : null;
-  return row && Number.isInteger(row.gearLevel) ? ((POWER.groundGearPm - 1000) / 1000) * (int(gearPm) - 1000 * row.gearLevel) / 1000 : 0;
+  /* (a room that is no ground names its own kit: the Damage tab's, src/shell/hit-numbers.js) */
+  const row = own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : ground;
+  return Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) : 0;
 }
+const gearTwice = (gearPm, L) => ((POWER.groundGearPm - 1000) * (int(gearPm) - 1000 * L)) / 1000 / 1000;
 
 /* ── exact ratios ── */
 const RATIO = new Map();
@@ -171,7 +173,8 @@ const armorCutSteps = (it) => {
     cape's and a meal's cut, each as blowAmount counts it. Resistances to one element are their own lines on the piece. */
 export function protectionPct(snap, ward) {
   const u = { ...snap, heroLv: snap.level };
-  const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000;
+  const again = gearTwice(ward ? u.wardPm : u.armorGearPm, 0);
+  const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000 + again;
   const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
   return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
@@ -180,7 +183,9 @@ export function protectionPct(snap, ward) {
 export function damageRange(snap) {
   const u = { ...snap, heroLv: snap.level }, L = u.heroLv, might = mightSteps(u);
   const base = 0.5005 * (topBpOf(u) / 10000) * refHealth(L);
-  const steps = (offensePm(u) - 1000 * L) / 1000 + clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + (u.ammoSt || 0) + might;
+  /* (against its own Level, not that Level's tier of gear: the line never falls because a hero gained a Level) */
+  const again = gearTwice(u.gearPm, L);
+  const steps = (offensePm(u) - 1000 * L) / 1000 + again + clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + (u.ammoSt || 0) + might;
   const at = (pm) => Math.max(1, Math.round(base * (pm / 1000) * ratioAt(steps)));
   const top = Math.max(1, int(u.maxHit)) * ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might);
   return { ground: { min: at(1000 - AMOUNT.rollSpreadPm), max: at(1000 + AMOUNT.rollSpreadPm) }, hall: { min: 1, max: Math.ceil(top) } };

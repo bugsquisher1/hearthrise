@@ -19,7 +19,7 @@ import { hoursTime, pct, timeLeft, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { CLAN_BOSS } from '../../data/clan-boss.js';
-import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
+import { callAttacksOf, FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { ABILITY_DIR } from '../../data/item-art.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -80,7 +80,8 @@ export function bossModel(cs, peers, now) {
     /* what a claim asks for beside the time, while it can still be earned */
     const felled = b.mine && b.claimFalls && (stand === 'live' || waiting) ? [[t('clanboss.defeats'), t('clanboss.of_time', { time: whole(Math.min(b.mine.falls, b.claimFalls)), cap: whole(b.claimFalls) }), null, claimTip()]] : [];
     m.members = f.members.map((x) => ({ name: x.name, me: x.me, level: t('clan.level', { level: whole(x.level) }), time: t('clanboss.of_time', { time: hoursTime(x.ms), cap: hoursTime(b.capMs) }), part: share(x.points, f.size) }));
-    m.attacks = stand === 'fell' ? [] : f.attacks.map((a) => { const row = FOE_ATTACK_SPELLS[a.id]; return { id: a.id, name: row ? row.n : a.id, counter: a.counter, says: a.counter ? t('clanboss.counter', { ability: abilityName(a.counter) }) : t('clanboss.counter_unknown'),
+    /* his attacks have a switch of their own (foe-attacks.js ATTACK_SWITCH): while it is off he uses none, so none is shown as waiting for its Counter */
+    m.attacks = stand === 'fell' || !callAttacksOf(CLAN_BOSS.monster) ? [] : f.attacks.map((a) => { const row = FOE_ATTACK_SPELLS[a.id]; return { id: a.id, name: row ? row.n : a.id, counter: a.counter, says: a.counter ? t('clanboss.counter', { ability: abilityName(a.counter) }) : t('clanboss.counter_unknown'),
       broken: !!a.by, frac: a.by ? 1 : a.need ? a.n / a.need : 0, words: a.by ? t('clanboss.broken_by', { name: a.by }) : t('clanboss.of_time', { time: whole(Math.min(a.n, a.need)), cap: whole(a.need) }) }; });
     if (stand === 'live') {
       m.facts = [[t('clanboss.time_left'), f.endsMs === null ? '' : timeLeft(f.endsMs - now)], ...(!b.mine && f.joinMs !== null && f.joinMs > now ? [[t('clanboss.joining'), timeLeft(f.joinMs - now)]] : []),
@@ -102,8 +103,8 @@ export function bossModel(cs, peers, now) {
       }
     }
   }
-  /* what a fight pays, before it is called and while his room is open after the fall: [label, what, the picture's item, its rarity] */
-  m.rewards = stand === 'idle' || (f && f.claimsFromMs !== null) ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs), n: whole(b.claimFalls) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip() + ' ' + (f && f.claimsFromMs !== null ? t('clanboss.spoils_tip') : partyTip())]] : [];
+  /* what a fight pays, before it is called, while he has no attacks to show, and while his room is open after the fall: [label, what, the picture's item, its rarity] */
+  m.rewards = stand === 'idle' || (stand === 'live' && !m.attacks.length) || (f && f.claimsFromMs !== null) ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs), n: whole(b.claimFalls) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip() + ' ' + (f && f.claimsFromMs !== null ? t('clanboss.spoils_tip') : partyTip())]] : [];
   return m;
 }
 

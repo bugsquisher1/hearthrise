@@ -13,6 +13,7 @@
 // A switch is data: { field, defaultOn, reducedOn? }
 //   field      the residue field holding the pick (an allowlisted one, src/session/residue.js)
 //   defaultOn  what a player who never pressed it gets
+//   heldBy     optional: other switches' fields; a pick in any of them means on, for a player who never pressed this one (a volume set: they listen)
 //   reducedOn  optional: what they get instead when the device asks for reduced motion
 //              (prefers-reduced-motion: reduce). A press always wins over both.
 // A VALUE SWITCH (a slider: the effect opacities, src/data/fx-alpha.js) is the same with a number,
@@ -59,6 +60,7 @@ function press(heroes, field, kind, body, now) {
 export function switchOn(heroes, sw, reduced) {
   const p = newestPick(heroes, sw.field, isOn);
   if (p) return p.on;
+  if (Array.isArray(sw.heldBy) && sw.heldBy.some((f) => newestPick(heroes, f, isValue))) return true;
   return reduced === true && typeof sw.reducedOn === 'boolean' ? sw.reducedOn : sw.defaultOn === true;
 }
 

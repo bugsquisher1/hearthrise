@@ -71,11 +71,11 @@ const { MONSTER_ROLES } = await src('src/data/monster-roles.js');
 const { AMOUNT } = await src('src/data/amount.js');
 const { refHealth, refRatingPm, gearAgainSteps, defensePm, defenseGearPm, ratioAt } = await src('src/core/hunt/amount.js');
 const { nameOf } = await src('src/render/source-names.js');
-/* the hero's own way: under personal loot the server pays it only the gear its worn set wears (src/core/prize-fit.js lootFitOf, the roller's filter) */
-const { lootFitOf } = await src('src/core/prize-fit.js');
+/* the hero's own way: under personal loot the server pays it the gear its worn set wears whole, another kind's plain pieces in part (src/core/prize-fit.js lootShareOf, the roller's) */
+const { lootShareOf } = await src('src/core/prize-fit.js');
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
-const WAY = lootFitOf(BASE_ENV.equipment) || (() => true);
+const WAY = lootShareOf(BASE_ENV.equipment) || (() => 1);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const TOWN = { hunt: null, state: Object.assign(clone(BASE_ENV.state), { active_kind: 'idle', active_id: null }) };
 /* Generous ceilings: a green run never waits on them, and a loaded machine takes several seconds to load the page. */
@@ -118,7 +118,7 @@ function expected(id, hunt) {
     /* a walking boss pays by his Health on the four grounds whose row says so (danger.js bossXpPm, restXpPm), read off the row here */
     xp: whole(Math.floor(levelShareXp(level, step, ground) * wholePullPay(ground, step, 1) * ((row.boss ? scale.bossXpPm : scale.restXpPm) || 1000) / 1000 + 1e-9)),
     gold: gp[0] === gp[1] ? t('monster.gold_one', { lo: whole(gp[0]) }) : t('monster.gold_value', { lo: whole(gp[0]), hi: whole(gp[1]) }),
-    drops: pays.drops.filter((d) => WAY(d)).map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band), chance(d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1) * (dial.dropPm / 1000)))].join(' / ')),
+    drops: pays.drops.filter((d) => WAY(d) > 0).map((d) => [d.id, ITEMS[d.id].n, t('monster.band_' + d.band) + (ITEMS[d.id].reqLv > level && (!ITEMS[d.id].reqSkill || ITEMS[d.id].reqSkill === 'level') ? ' · Requires Level ' + ITEMS[d.id].reqLv : ''), chance(WAY(d) * (d.ch >= 1 ? 1 : Math.min(0.95, d.ch * (row.dropBonus || 1) * (dial.dropPm / 1000))))].join(' / ')),
     home: HUNT_INDEX[hunt].name,
   };
 }
@@ -373,7 +373,7 @@ const MUTANTS = [
   ['a weakness says a part of what a hit gains', 'src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct', 'damagePct: 7, accuracyPct'],
   ['the ground\'s own drops are left off the page', 'src/shell/monster-facts.js', '((rowsOn(g)[id] || row).drops || [])', '(row.drops || [])'],
   ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, defense, findMult: finds[hunt], wornRarity })', '({ step: depthAt(cs, hunt), size, defense, findMult: finds[hunt], wornRarity })'],
-  ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods),', '      chance: effectiveDropChance(d, mods) * 0.55,'],
+  ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods) * share(d),', '      chance: effectiveDropChance(d, mods) * 0.55,'],
   ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/ground-fight.js', 'dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share', 'share'],
   ['a boss says who should hunt him again', 'src/shell/windows/monster.js', '<small class="mf-home-how"></small></li>', '<small class="mf-home-how"></small><small class="mf-home-party">Recommended: 2+ players</small></li>'],
   ['the page writes Health where the Level XP goes', 'src/shell/windows/monster.js', "  set('xp', whole(f.xp));", "  set('xp', whole(f.hp));"],

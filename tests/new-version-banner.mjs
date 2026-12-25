@@ -26,7 +26,10 @@
 //   NV-9  boot mounts the watch on every screen and hands its check to the server link
 //   NV-10 a page nobody touched reloads itself, once a version a tab; a press, a key or a word typed first, a link's hash
 //         or a tab store that keeps nothing: the banner. (A phone player came back twice to a build three days old, 2026-12-22.)
-//   NV-11 back after awayMs the page may reload itself again, unless words are half written, a hero is being made or a window is open
+//   NV-11 back after awayMs the page may reload itself again, unless words are half written, a hero is being made or a window is open;
+//         Chat standing open and a number the page filled in are not that (Tyler 2026-12-25: they always were, so no tab ever updated on its return)
+//   NV-13 a page left on screen untouched for awayMs reloads itself in town, never with a hunt on screen or a window open; a return whose first
+//         check got no answer still updates on the next. tests/new-version-world.mjs asks the same of the real page.
 //   NV-12 the running version is the PAGE's own `?v=`: new bytes handed to an old page do not hide it
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
@@ -74,7 +77,7 @@ function fakeWin(o) {
   body.classList = { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) };
   body.appendChild(fakeEl('div'));   // #app
   let served = o.served;
-  const doc = { body, visibilityState: 'visible', createElement: fakeEl,
+  const doc = { body, visibilityState: 'visible', createElement: fakeEl, querySelector: () => null, querySelectorAll: () => [],
     addEventListener: (ev, fn) => { (docL[ev] = docL[ev] || []).push(fn); }, removeEventListener: () => {} };
   const intervals = [];
   const win = {
@@ -202,7 +205,7 @@ async function rules(m) {
   });
   const settle = async () => { for (let i = 0; i < 12; i++) await tick(); };
   const start = (p, clock) => N.mountNewVersion(p.win, { running: '0.2.28', url: 'https://x/b.js', now: clock || (() => 1), fetch: p.win.fetch });
-  const fire = (list) => { for (const fn of list || []) fn({}); };
+  const fire = (list, e) => { for (const fn of list || []) fn(e || {}); };
   const did = (p) => (p.order.includes('reload') ? 'reload' : banner(p) ? 'banner' : 'nothing');
   await t('NV-10', async () => {
     const kept = {};
@@ -232,18 +235,45 @@ async function rules(m) {
     const back = async (ms, page) => {
       let clock = 0;
       const p = fakeWin({ served: '0.2.28', store: 'keeps' });
-      p.doc.querySelector = () => (page.open ? {} : null);
-      p.doc.querySelectorAll = () => [{ value: page.words || '', defaultValue: '' }];
+      const field = { value: page.words || page.filled || '', defaultValue: '' };
+      p.doc.querySelector = (q) => (page.open && /hs-win/.test(q) ? {} : null);
+      p.doc.querySelectorAll = () => [field];
       start(p, () => clock); await settle();
       fire(p.winL.pointerdown);
+      if (page.words) fire(p.winL.input, { type: 'input', target: field });
       p.doc.visibilityState = 'hidden'; fire(p.docL.visibilitychange);
       p.serve('0.2.29'); clock = ms;
       p.doc.visibilityState = 'visible'; fire(p.docL.visibilitychange); await settle();
       return did(p);
     };
     const long = N.NEW_VERSION_TIMING.awayMs;
-    const got = [await back(long, {}), await back(long - 1, {}), await back(long, { words: 'selling 40 iron' }), await back(long, { open: true })].join();
-    return got === 'reload,banner,banner,banner' || 'a long return, a short one, half-written words, an open window did ' + got;
+    const got = [await back(long, {}), await back(long - 1, {}), await back(long, { words: 'selling 40 iron' }), await back(long, { open: true }), await back(long, { filled: '300' })].join();
+    return got === 'reload,banner,banner,banner,reload' || 'a long return, a short one, half-written words, an open window, a number the page filled in did ' + got;
+  });
+  await t('NV-13', async () => {
+    const left = async (ms, on) => {
+      let clock = 0;
+      const p = fakeWin({ served: '0.2.28', store: 'keeps' });
+      p.doc.querySelector = (q) => ((on === 'hunt' && /panel-world/.test(q)) || (on === 'window' && /hs-win/.test(q)) ? {} : null);
+      const w = start(p, () => clock); await settle();
+      fire(p.winL.pointerdown);
+      p.serve('0.2.29'); clock = ms;
+      await w.check(); await settle();
+      return did(p);
+    };
+    const long = N.NEW_VERSION_TIMING.awayMs;
+    const got = [await left(long), await left(long - 1), await left(long, 'hunt'), await left(long, 'window')].join();
+    if (got !== 'reload,banner,banner,banner') return 'left in town, not so long, with a hunt on screen, with a window open did ' + got;
+    let clock = 0;
+    const p = fakeWin({ served: '0.2.28', store: 'keeps' });
+    p.doc.querySelector = (q) => (/panel-world/.test(q) ? {} : null);
+    start(p, () => clock); await settle();
+    fire(p.winL.pointerdown);
+    p.doc.visibilityState = 'hidden'; fire(p.docL.visibilitychange);
+    p.serve('throw'); clock = long;
+    p.doc.visibilityState = 'visible'; fire(p.docL.visibilitychange); await settle();
+    p.serve('0.2.29'); fire(p.winL.online); await settle();
+    return did(p) === 'reload' || 'a return with no network yet did ' + did(p) + ' once it was back';
   });
   await t('NV-12', async () => {
     const old = await import(m.newVersionUrl + '?v=0.0.1&t=' + (++seq));
@@ -257,7 +287,7 @@ async function rules(m) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const MUTANTS = [
-  ['the running build counts as new', 'src/app/new-version.js', 'if (dead || !served || served === running) return false;', 'if (dead || !served) return false;'],
+  ['the running build counts as new', 'src/app/new-version.js', 'const old = served !== running;', 'const old = true;'],
   ['a cache may answer the check', 'src/session/server.js', "(url, { cache: 'no-store' })", '(url, {})'],
   ['Reload keeps the caches', 'src/app/new-version.js', '      await purge(win);\n      win.location.reload();', '      win.location.reload();'],
   ['Later hides it forever', 'src/app/new-version.js', '  function hide() {\n', '  function hide() {\n    dead = true;\n'],
@@ -266,13 +296,17 @@ const MUTANTS = [
   ['a stale answer tells nobody', 'src/session/server.js', 'return STALE_CODES.has(code) || /_mismatch$/.test(code);', 'return false;'],
   ['every refusal is a stale client', 'src/session/server.js', 'return STALE_CODES.has(code) || /_mismatch$/.test(code);', 'return true;'],
   ['nothing asks at page start', 'src/app/new-version.js', "  if (o.timers !== false) api.check();\n", ''],
-  ['an untouched old page only gets the banner', 'src/app/new-version.js', 'if (mayReload(served)) await api.reload();\n    else show();', 'show();'],
+  ['an untouched old page only gets the banner', 'src/app/new-version.js', 'if (old && mayReload(served)) await api.reload();\n    else if (old) show();', 'if (old) show();'],
   ['a page handed back old reloads for ever', 'src/app/new-version.js', 'tab.get(RELOADED_FOR) !== served && ', ''],
-  ['a page in use reloads itself', 'src/app/new-version.js', 'function onTouch() { touched = true; }', 'function onTouch() {}'],
-  ["a mailed link's page reloads itself", 'src/app/new-version.js', 'if (touched || win.location.hash) return false;', 'if (touched) return false;'],
-  ['a long return never updates itself', 'src/app/new-version.js', '&& !busy(doc)) touched = false;', '&& false) touched = false;'],
-  ['a long return loses what was half done', 'src/app/new-version.js', '&& !busy(doc)) touched = false;', ') touched = false;'],
+  ['a page in use reloads itself', 'src/app/new-version.js', '    fresh = false;\n    lastTouch = now();\n', ''],
+  ["a mailed link's page reloads itself", 'src/app/new-version.js', '      if (win.location.hash) return false;\n', ''],
+  ['a long return never updates itself', 'src/app/new-version.js', '&& !busy(doc, typed)) fresh = true;', '&& false) fresh = true;'],
+  ['a long return loses what was half done', 'src/app/new-version.js', '&& !busy(doc, typed)) fresh = true;', ') fresh = true;'],
   ['a glance away counts as a return', 'src/app/new-version.js', 'now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && ', ''],
+  ['a number the page filled in counts as typed', 'src/app/new-version.js', 'typed.has(f) && ', ''],
+  ['a hunt on screen is reloaded away', 'src/app/new-version.js', ' || huntShown(doc)', ''],
+  ['an idle page with a window open reloads', 'src/app/new-version.js', ' || busy(doc, typed) || huntShown', ' || huntShown'],
+  ['a return with no answer yet is forgotten', 'src/app/new-version.js', "if (dead || !served) return false;", "if (dead || !served) { fresh = false; return false; }"],
   ['new bytes hide an old page', 'src/app/new-version.js', "new URL(import.meta.url).searchParams.get('v') || ", ''],
   ['boot never hands the check to the link', 'src/app/boot.js', 'stale: () => fresh.check(true) });', '});'],
 ];
@@ -282,7 +316,7 @@ async function main() {
   if (!mutate) {
     const clean = await rules(await load(ROOT));
     for (const f of clean) console.log('  ✗ ' + f);
-    console.log(clean.length ? 'new-version-banner: ' + clean.length + ' rule(s) RED' : 'new-version-banner: every rule holds (12 rules)');
+    console.log(clean.length ? 'new-version-banner: ' + clean.length + ' rule(s) RED' : 'new-version-banner: every rule holds (13 rules)');
     process.exit(clean.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(await load(ROOT)));

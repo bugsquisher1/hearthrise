@@ -171,10 +171,10 @@ export const TALLY_TASKS = Object.freeze([
   row({ id: 'glade_walking_vines', hunt: 'mosslight_glade', monster: 'walking_vine', label: 'Walking Vines', count: 50, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'glade_brook_bears', hunt: 'mosslight_glade', monster: 'brook_bear', label: 'Brook Bears', count: 8, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'bellstone_deserters', hunt: 'bellstone_cut', monster: 'banded_deserter', label: 'Banded Deserters', count: 70, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
-  row({ id: 'bellstone_bowmen', hunt: 'bellstone_cut', monster: 'turncoat_bowman', label: 'Turncoat Bowmen', count: 35, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'bellstone_bowmen', hunt: 'bellstone_cut', monster: 'turncoat_bowman', label: 'Turncoat Bowmen', count: 35, party: false, turns: true, daily: true, soloPm: null, fourPm: 650, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'bellstone_pit_drowned', hunt: 'bellstone_cut', monster: 'pit_drowned', label: 'Pit Drowned', count: 26, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'warrens_goblin_skulkers', hunt: 'coppercap_warrens', monster: 'goblin_skulker', label: 'Goblin Skulkers', count: 50, party: false, turns: true, daily: true, soloPm: null }),
-  row({ id: 'warrens_foremen', hunt: 'coppercap_warrens', monster: 'hobgoblin_foreman', label: 'Hobgoblin Foremen', count: 8, party: false, turns: true, daily: true, soloPm: null }),
+  row({ id: 'warrens_foremen', hunt: 'coppercap_warrens', monster: 'hobgoblin_foreman', label: 'Hobgoblin Foremen', count: 8, party: false, turns: true, daily: true, soloPm: null, fourPm: 650 }),
 ]);
 
 /** What each task does on the daily board: { id: { turns, sits, groundOrd, cache } }. `turns` how many tasks of its ground take turns (null:

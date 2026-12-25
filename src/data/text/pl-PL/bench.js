@@ -151,5 +151,6 @@ export const BENCH = {
   kit_full: 'Uzupełnione',
   kit_order: 'Przygotuj zamówienie',
   kit_view: 'Pokaż pracę',
+  kit_for: 'Zastępuje: {name}',
   kit_none: 'W ostatnich 7 dniach nie zużyto żadnych zapasów.',
 };

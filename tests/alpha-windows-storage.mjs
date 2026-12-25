@@ -406,7 +406,7 @@ async function checks(overrides, shots, opts) {
             if (cp !== 'Cook Shrimp') fails.push('AW-20 the raw fish\'s menu offers ' + JSON.stringify(cp) + ', not Cook Shrimp');
             else {
               await page.click('.hw-menu.is-on [data-hs-act="m-cook"]');
-              await page.waitForTimeout(600);
+              await page.waitForSelector('[data-hs-win="skills-trade"] .hw-job[data-id="meal_b0"]', { timeout: 6000 }).catch(() => {});   // its code is asked for on the first open: a busy machine takes over 600 ms
               const at = { win: await page.evaluate(winDrawn, 'skills-trade'),
                 row: await page.evaluate(() => !!document.querySelector('[data-hs-win="skills-trade"] .hw-job[data-id="meal_b0"]')) };
               if (!at.win || !at.row) fails.push('AW-20 Cook did not open the Work window on its job: ' + JSON.stringify(at));

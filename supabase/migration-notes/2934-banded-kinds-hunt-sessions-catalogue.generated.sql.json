@@ -1,0 +1,8 @@
+{
+  "note": "STAGED, NOT APPLIED (2026-12-25, claude/project-thread-pff25g, for the release after v0.3.49; Tyler: \"i bet you didn't add them to the shop\"): the hunt sessions catalogue whole: resale value and kind of the three Banded weapons, and Klappa's Klub (a Signature since 2831) leaves the Gray Wolf Pup's kill bound, named below. After 2930. EDGE-ORDER: after. Never apply an older list again: it drops the new goods from players' bags.",
+  "cuts": {
+    "hr_hunt_kill_bounds.drops": [
+      "gray_whelp/klappas_club"
+    ]
+  }
+}

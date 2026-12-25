@@ -70,7 +70,7 @@ export function signaturesOn(g, monster, at) {
   const a = readAt(g, at), p = scaleRow(g) ? killChance(g, monster) : null;
   if (!p) return [];
   const part = at ? wholePullPay(g, a.step, a.size) / a.share : 1;
-  return (homesOn(g.id)[monster] || []).map((h) => ({ id: h.id, name: SIGNATURES[h.id].name, base: h.base, chance: p * part * a.findMult }));
+  return (homesOn(g.id)[monster] || []).map((h) => ({ id: h.id, name: SIGNATURES[h.id].name, base: h.base, chance: p * h.often * part * a.findMult }));
 }
 
 /** What the monsters `ids` hit with on ground `g`: a plain blow is physical, a spell is its own element's. In the elements' own order. */

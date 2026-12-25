@@ -301,6 +301,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/faction-intents.js': { rule: 1 },
   'src/session/hero-color-intents.js': { read: 1, rule: 1 },
   'src/session/outfit-intents.js': { rule: 1 },
+  /* 2970-gift-looks.sql: the Christmas pick, one askVia on the one rule */
+  'src/session/gift-look.js': { rule: 1 },
   /* 1263-crowns-book.sql: keeping a store look for Crowns, one askVia on the one rule */
   'src/session/crown-intents.js': { rule: 1 },
   'src/session/weapon-glow-intents.js': { rule: 2 },
@@ -314,8 +316,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/title-intents.js': { rule: 1 },
   /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
-  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
-  'src/session/piece-intents.js': { rule: 2 },
+  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) goes through the first */
+  'src/session/piece-intents.js': { rule: 2, rpcs: 3 },
   'src/session/storage-chests.js': { rule: 1 },
   /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
@@ -437,6 +439,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/training-intents.js', 'useGear', 'hr_training_gear_switch', ['melee', true]],
   ['src/session/faction-intents.js', 'joinFaction', 'hr_faction_join', ['wardens']],
   ['src/session/hero-color-intents.js', 'saveHeroColors', 'hr_hero_colors_set', [{ head: 1, body: 2, legs: 1, feet: 2 }, 2400]],
+  ['src/session/gift-look.js', 'pickGiftLook', 'hr_gift_look_pick', ['santa']],
   ['src/session/outfit-intents.js', 'useOutfitBundle', 'hr_outfit_bundle_use', ['sweeps_coat_bundle']],
   ['src/session/weapon-glow-intents.js', 'buyWeaponGlow', 'hr_weapon_glow_buy', ['ember', 1000]],
   ['src/session/weapon-glow-intents.js', 'pickWeaponGlow', 'hr_weapon_glow_pick', ['ember']],
@@ -449,6 +452,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
   ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
+  ['src/session/piece-intents.js', 'upgradeSignature', 'hr_signature_upgrade', [{ id: '11111111-1111-4111-8111-111111111111' }, { base: 'steel_warhammer', fee: 100 }]],
   ['src/session/piece-intents.js', 'sellPiece', 'hr_piece_sell', [{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]],
   ['src/session/hunt-equip-intents.js', 'huntEquip', 'hr_hunt_equip', [{ helmet: 'iron_helm' }]],
   ['src/session/imbue-intents.js', 'applyImbue', 'hr_imbue_apply', ['brute_edge', 'weapon', 6813]],
@@ -3762,6 +3766,9 @@ const CURVE_USE = Object.freeze({
   /* The Level a Scroll of Wrongful Death brings a hero to (2380-death-scrolls.sql), beside its Use Scroll: the server's own XP count with the scroll's, a
      forecast that gates nothing and is never sent. The server adds the XP, and the next envelope says the Level. */
   'src/shell/windows/inventory/scroll.js': ['charLevelFromXp'],
+  /* What the next skill Levels would add to a hit (Character's Damage tab, 2026-12-25): the engine's own hero built again with that skill's XP at
+     the next Level. It names no Level the server has not said, gates nothing and is never sent. */
+  'src/shell/hit-numbers.js': ['skillXpForLevel'],
   /* The wiki's public formulas (lane/b-wiki): it prints the curves themselves (XP to reach Level 10, 25, 50...) and works their example
      with the engine's own function, so the page cannot drift from it. It never reads a hero's XP or draws a hero's Level or bar. */
   'src/shell/wiki-model.js': ['MAX_LEVEL', 'charXpForLevel', 'isCapped', 'skillXpForLevel'],

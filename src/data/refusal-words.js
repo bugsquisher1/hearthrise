@@ -519,8 +519,11 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_twin: 'Already has a piece from that kill',
   give_day_cap: 'Daily gift limit reached',
   receive_day_cap: 'Recipient gift limit reached (3 a day)',
-  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
+  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes), and a Signature's upgrade (2833) */
   signature: 'A Signature cannot be carried over',
+  not_signature: 'Only a Signature weapon can be upgraded',
+  wrong_kind: 'Different weapon type',
+  not_higher: 'The weapon used must have a higher Item Level than the Signature',
   no_trait: 'No Trait to carry over',
   lower_tier: 'Lower tier than the piece',
   not_plain: 'Already carries a Trait',
@@ -697,6 +700,8 @@ export const REFUSAL_WORDS = Object.freeze({
   not_owned: 'Not owned',
   /* a look drawn with another weapon (1265-outfit-versions.sql): the Wardrobe says which weapon before the press */
   no_version: 'No version for this weapon',
+  gift_taken: 'Skin already chosen on this account',
+  gift_closed: 'Christmas gift ended',
   /* the Crowns store (1263-crowns-book.sql): closed until Crowns can be bought; a balance short of the price */
   crowns_closed: 'Crowns store not open yet',
   short_crowns: 'Not enough Crowns',
@@ -1008,8 +1013,7 @@ export const REFUSAL_WORDS = Object.freeze({
   not_in_party: 'Not in a party',
   /* One Global with a slow mode (1041-social-clans.sql, 31-1); the Clan tab. */
   slow_mode: 'Global chat is busy. Wait a moment.',
-  /* 3010-chat-from-level-5.sql: said with its two Levels by windows/chat.js */
-  chat_level: 'Requires a higher Level',
+  chat_level: 'Requires a higher Level',   // 3010: said with its two Levels by windows/chat.js
   whisper_level: 'Requires a higher Level',
   not_in_clan: 'Not in a clan',
   /* Clans and the friend link (1041-social-clans.sql, 1044-friend-link.sql): the codes no other verb answers. */

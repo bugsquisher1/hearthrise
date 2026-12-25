@@ -1227,7 +1227,7 @@ async function main() {
   const list = sm ? picked.filter((_, i) => i % +sm[2] === +sm[1] - 1) : picked;
   if (sm) console.log('  shard ' + sm[1] + '/' + sm[2] + ': ' + list.length + ' of ' + picked.length + ' mutants');
   if (!list.length) process.exit(0);
-  const clean = await cleanControl(() => checks(null));
+  const clean = await cleanControl(() => checks(null), { samePlain: true });
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (TW-n); a run that throws, or a fail line with no rule id, is HARNESS, never a catch

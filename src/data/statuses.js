@@ -350,6 +350,10 @@ export const STATUSES = Object.freeze({
      the axes' next Rend raised, spent on it; 30 s to use it */
   whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,
     castOf: Object.freeze(['rend']) }),
+  /* GRAND SLAM (Klappa's Klub, 2026-12-24: "Sweeping Blow hits 3 or more: your next Sunder Armor or Anvil Drop deals double damage"): Whetted's
+     shape on the hammer's two heavy blows, spent on the one it raises; 30 s to use it */
+  grand_slam: Object.freeze({ id: 'grand_slam', name: 'Grand Slam', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,
+    castOf: Object.freeze(['crack_plate', 'anvil_drop']) }),
   /* HAULED (a Trait's, src/data/traits.js `hauled`): the monsters its wearer Challenges or pulls, for 4 s. It does nothing of its own: the Trait's rule reads whose
      it is (`src`, src/core/hunt/trait-rules.js) and pays the party. Laid only by a hero that wears the Trait */
   hauled: Object.freeze({ id: 'hauled', name: 'Hauled', key: 'hauled', hidden: true, durationMs: 4000, maxStacks: 1, mark: true }),

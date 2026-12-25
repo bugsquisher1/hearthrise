@@ -204,7 +204,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_party_hold_set: 'the leader picks who holds the pack, a seat or null for take turns; the server checks leader, seat and tank (party-intents.js setHoldSeat; 2026-12-08-party-hold.sql)',
   hr_party_leave_together_set: 'this hero\'s own line "If one comes home", a yes/no, which is its party\'s one rule while it leads; no other hero is named (party-intents.js setLeaveTogether; 2026-12-18-party-leave-together.sql, 1093-party-rule.sql)',
   hr_party_fall_together_set: 'the second line, "When a Hero Dies or a Bag Fills": the same shape as the first, a yes/no of this hero\'s own, its party\'s while it leads (party-intents.js setFallTogether; 1913-party-fall-together.sql)',
-  hr_hunt_restart: 'go back to the hunt that just ended on that session’s own setup (CharacterSession.restartHunt)',
+  hr_hunt_restart: 'go back to the hunt that just ended, on the loadout in use (2980-hunt-again-worn-bar.sql) (CharacterSession.restartHunt)',
   /* Lane S2's Services window: each sends the server’s own QUOTE (refused quote_changed otherwise), never a price of its own. */
   hr_time_buy: 'buy the next 2 h block of bought time at the quoted price: `hunt` (stamina, two a day) or `work` (town work today, four a day, refused day_ending); the server counts the day\'s blocks and prices x1.5 each (CharacterSession.buyTime; 1058-hunting-blocks.sql, 1071-work-blocks.sql)',
   hr_time_auto_set: 'a SETTING: the hero\'s standing rule, buy up to N blocks of a kind a UTC day (0 = off, the default); the server\'s sweep buys them (time-intents.js setTimeRule; 1071-work-blocks.sql)',
@@ -239,6 +239,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
   hr_imbue_extend: 'so many of one boss\'s own piece add hours to the imbuement worn on this hero\'s slot, in town; the client names ids alone (imbue-intents.js extendImbue; 2755-imbue-nine.sql)',
   hr_piece_break: 'one free Trait piece destroyed for parts of its Trait\'s home ground; the server picks and counts them (piece-intents.js breakPiece)',
+  hr_signature_upgrade: 'a weapon the account holds used up in one free Signature weapon at the price shown; the server re-prices, refuses quote_changed (piece-intents.js upgradeSignature; 2833-signature-upgrade.sql)',
   /* UNOPENED RARES AND STORAGE FOR RARES (1510-rare-open.sql, 1512-rare-storage.sql; Security S-143, S-146): ids and a flag, never a value */
   hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',
   hr_piece_auto_open: 'the account\'s Auto Open on or off; on also opens what waits; no gold, item or owner moves (rare-open.js setAutoOpen)',
@@ -382,6 +383,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_town_here: 'the account\'s heroes nothing reads are present in town, no tile, one call for all of them: the server stands each on its stand (src/session/town-here.js; TownPresence.here)',
   hr_town_go: 'send this character’s body to a counter or back to its work: a station id only (TownPresence.go)',
   hr_outfit_set: 'wear an owned outfit; free and it carries no color, the server checks ownership (CharacterSession.saveOutfit)',
+  hr_gift_look_pick: 'pick the account\'s one Christmas skin, free and for good: the slot and the look\'s id; the server reads the account\'s age and its catalogue, one row an account (2970-gift-looks.sql, src/session/gift-look.js)',
 });
 
 /* The Edge Functions the one link may call, each with what it is for. */

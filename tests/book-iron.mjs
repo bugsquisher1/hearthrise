@@ -400,7 +400,7 @@ async function checks(overrides, shots, opts) {
       await done('BK-9', it);
     }));
     if (runs('BK-10')) await Promise.all(SIZES.map(async (viewport) => {
-      const kills = { rat: 10400, drain_rat: 9999 }, sale = { id: 'ratcatcher', words: 'the Ratcatcher', price: 1500, kills: 2500, have: 100, held: false, worn: false }, title = (held) => ({ worn: null, slayer: true, rows: held ? [sale, { id: 'slayer_rat', words: 'the Giant Rat Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false }] : [sale] });
+      const TURNS = ['gray_wolf', 'goblin_scavenger', 'brook_bear', 'smolder', 'char_oak'], kills = Object.assign({ rat: 10400, drain_rat: 9999 }, Object.fromEntries(TURNS.map((id) => [id, 900]))), sale = { id: 'ratcatcher', words: 'the Ratcatcher', price: 1500, kills: 2500, have: 100, held: false, worn: false }, title = (held) => ({ worn: null, slayer: true, rows: held ? [sale, { id: 'slayer_rat', words: 'the Giant Rat Slayer', price: 0, kills: 10000, have: 10000, held: true, worn: false }] : [sale] });
       let asks = 0;
       /* the log is answered from the first ask on: the page asks seconds after it loads */
       const log = (pg) => pg.route(/\/rpc\/hr_hunt_log/, (route) => { asks += 1; return route.fulfill({ json: { ok: true, kills: { 0: kills }, found: {} } }); });
@@ -431,6 +431,12 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => !document.querySelector(w + '.bk-claim'), W, 5000); await page.waitForTimeout(3600);
         const cut = await page.evaluate(CUT, [W]);
         if (cut.length) fails.push('BK-10 after the press the page ends on a cut row: ' + JSON.stringify(cut));
+        /* ...nor does any page turned to after it: five, since where one page's foot falls moves with its words (run 51815862923: the rat's alone fell between two rows) */
+        for (const id of TURNS) {
+          await go(page, 'bestiary', id); await page.waitForTimeout(400);
+          const torn = await page.evaluate(CUT, [W]);
+          if (torn.length) fails.push('BK-10 a page turned to after the press ends on a cut row: ' + JSON.stringify([id, torn]));
+        }
         if (await count() || await marked()) fails.push('BK-10 claimed, and still marked: ' + JSON.stringify([await count(), await marked()]));
         if (asks !== 1) fails.push('BK-10 the kills were asked for ' + asks + ' times');
       }

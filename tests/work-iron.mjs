@@ -47,12 +47,15 @@
 //         may cover it, and `depot` says how many, not which). Both whole in three languages at 1366x768 and on half a screen
 //   WK-20 FOOD OPENS ON ABOUT TWO HUNTING DAYS of the party's own use (played through 2026-12-24: 20,878 shrimp, enough for 1006 hours), its order the server's; Max is one press
 //         away and stays; the next visit to the job keeps the player's Max; a job that is no food opens on its max, and one the server will not price for two days opens on its max
+//   WK-21 EVERY ITEM WORK NAMES HAS ITS CARD (a player, 2026-12-25: "Why can't I hover over these to see what they do"): a job in the list, a material, the finished item, the next
+//         unlock, the trade's tool and a Party Supplies row show the item's card under the mouse, gone when it leaves; the keyboard opens it on a material; an imbuement
+//         says what it does, over the hero's Level too, with the Level it asks; on touch a tap on a material shows it and the next tap elsewhere puts it away
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { inHunt } from './_social-scenes.mjs';
@@ -277,6 +280,14 @@ async function checks(overrides, shots, opts) {
           await page.setViewportSize({ width: 1366, height: 768 });
           await page.waitForTimeout(1500);
           if (!(await page.$eval(W + '.wk', (e) => !e.classList.contains('is-after') && e.querySelector('.wk-board').getClientRects().length > 0 && !e.querySelector('.wk-after-go').getClientRects().length))) fails.push('WK-12 at 1366x768 in a hunt the order is gone');
+          /* four materials in the squeezed board (played 2026-12-25: an imbuement's first material and what it makes were cut) */
+          const four = await page.evaluate((w) => {
+            const ins = document.querySelector(w + '.wk-ins'), box = document.querySelector(w + '.wk-board').getBoundingClientRect();
+            while (ins.children.length < 4) ins.append(ins.lastElementChild.cloneNode(true));
+            const parts = [...ins.children, document.querySelector(w + '.wk-out')].map((e) => e.getBoundingClientRect());
+            return { n: ins.children.length, left: Math.round(parts[0].left - box.left), right: Math.round(box.right - parts[parts.length - 1].right) };
+          }, W);
+          if (four.left < 0 || four.right < 0) fails.push('WK-12 four materials are cut on the board ' + JSON.stringify(four));
         }
       }
       await ctx.close();
@@ -637,14 +648,16 @@ async function checks(overrides, shots, opts) {
           kit('drink_b1', 'Press Carrot Juice', 'cooking', 'drink', 1, 'carrot_juice', { quote: { ok: true, count: 4, fee: 0, ends_at: at }, order: order(800, 600, 1, 800, { turnip: 800 }, at, 30) }),
           /* a locked rune under the next unlock, with an open job in its trade: View Job must open it, never the open one */
           kit('rune_earth_b0', 'Cut Chalked Earth Runes', 'runecutting', 'rune', 0, 'chalked_earth_rune', { quote: { ok: true, count: 5, fee: 0, ends_at: at }, order: order(15000, 15000, 1, 15000, { turnip: 5 }, at, 2) }),
+          /* the Shop's Scored Ice Rune, whose own job is locked: a Chalked one of the company's lands more, so its use is counted there, and a rune leads a dearer drink */
+          kit('rune_ice_b0', 'Cut Chalked Ice Runes', 'runecutting', 'rune', 0, 'chalked_ice_rune', { quote: { ok: true, count: 5, fee: 0, ends_at: at }, order: order(15000, 15000, 1, 15000, { turnip: 5 }, at, 2) }),
           kit('rune_ice_b1', 'Cut Scored Ice Runes', 'runecutting', 'rune', 1, 'scored_ice_rune', { r_level: 11, quote: { ok: false, error: 'rung_locked', level: 1, need: 11 }, order: { ok: false, error: 'rung_locked', level: 1, need: 11, lot: 1, max: 0 } }),
           kit('rune_fire_b1', 'Cut Scored Fire Runes', 'runecutting', 'rune', 1, 'scored_fire_rune', { r_level: 21, quote: { ok: false, error: 'rung_locked', level: 1, need: 21 }, order: { ok: false, error: 'rung_locked', level: 1, need: 21, lot: 1, max: 0 } })]);
         /* turnip drinks: 200 bought at the store and 10 crafted; shrimp cooked; arrows stocked for the day; a rune whose job is locked; a good no job makes */
-        e.trade_jobs.use = { per_hour: { thin_turnip_juice: 200, turnip_juice: 10, cooked_shrimp: 106, carrot_juice: 45, steel_arrows: 300, chalked_earth_rune: 4000, plain_scored_fire_rune: 55.5, healing_moss: 9 } };
+        e.trade_jobs.use = { per_hour: { thin_turnip_juice: 200, turnip_juice: 10, cooked_shrimp: 106, carrot_juice: 45, steel_arrows: 300, chalked_earth_rune: 4000, plain_scored_fire_rune: 55.5, plain_scored_ice_rune: 90, healing_moss: 9 } };
       };
       const READ = (w) => { const p = document.querySelector(w + '.wk-kit'); return { open: !p.hidden, none: p.querySelector('.wk-kit-none').hidden ? null : p.querySelector('.wk-kit-none').textContent, note: p.querySelector('.wk-kit-note').textContent,
         rows: Array.from(p.querySelectorAll('.wk-kit-list > li')).map((li) => { const b = li.querySelector('button'); return [li.getAttribute('data-id'), ...['rate', 'owned', 'lasts', 'need'].map((c) => li.querySelector('[data-c="' + c + '"]').textContent), b.hidden ? '' : b.textContent, li.querySelector('.wk-job-line').textContent].join('|'); }) }; };
-      const WANT = ['rune_earth_b0|4,000|0|Out of Stock|40,000|Set Order|Work Time for 15,000', 'drink_b0|210|0|Out of Stock|2,100|Set Order|Cooking', 'drink_b1|45|0|Out of Stock|450|Set Order|Cooking', 'meal_b0|106|100|57m|960|Set Order|Materials for 438', 'rune_fire_b1|56|0|Out of Stock|555|View Job|Requires Runecutting 21, now 1', 'arrow_b2|300|9,000|30h|Stocked||Woodcrafting'];
+      const WANT = ['rune_earth_b0|4,000|0|Out of Stock|40,000|Set Order|Work Time for 15,000', 'rune_ice_b0|90|0|Out of Stock|900|Set Order|Replaces Scored Ice Rune', 'drink_b0|210|0|Out of Stock|2,100|Set Order|Cooking', 'drink_b1|45|0|Out of Stock|450|Set Order|Cooking', 'meal_b0|106|100|57m|960|Set Order|Materials for 438', 'rune_fire_b1|56|0|Out of Stock|555|View Job|Requires Runecutting 21, now 1', 'arrow_b2|300|9,000|30h|Stocked||Woodcrafting'];
       for (const [viewport, lang] of SIZES) {
         const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : ''), { ctx, page, s, up, errors } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: party });
         s.answer = { hr_trade_order_quote: (b) => ({ ok: true, at: s.env.now, recipe: b.p_recipe, order: order(b.p_amount, b.p_amount, 1, 5000, { turnip: b.p_amount }, s.env.now, 2, 25) }) };
@@ -654,7 +667,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'work-iron-supplies-' + viewport.width + 'x' + viewport.height + (lang ? '-' + lang : ''));
         const bad = await page.evaluate(WORDS_AT, W);
         if (bad.length) fails.push('WK-18 the panel' + at + ': ' + bad.slice(0, 4).join(' | '));
-        if (r.rows.length !== 6 || !r.open || r.none !== null || (!lang && (r.rows.join(' ') !== WANT.join(' ') || r.note !== 'Supplies for 10h of hunting, based on the last 7 days.'))) fails.push('WK-18 the panel' + at + ' reads ' + JSON.stringify(r));
+        if (r.rows.length !== 7 || !r.open || r.none !== null || (!lang && (r.rows.join(' ') !== WANT.join(' ') || r.note !== 'Supplies for 10h of hunting, based on the last 7 days.'))) fails.push('WK-18 the panel' + at + ' reads ' + JSON.stringify(r));
         await click(page, '.wk-kit-list [data-id="drink_b0"] button', 500);
         const b = await page.evaluate(LOOK, W), sent = asked(s, 'hr_trade_order_quote');
         await shot(page, 'work-iron-supplies-order-' + viewport.width + 'x' + viewport.height + (lang ? '-' + lang : ''));
@@ -776,6 +789,45 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-20 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('WK-21')) for (const touch of [false, true]) {
+      const at = touch ? ' on touch' : '';
+      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, touch, before: iron, shippedFonts: true, mutateEnv: (e) => {
+        account(e);
+        e.trade_jobs.recipes.push(...[1, 2].map((n) => ({ id: 'human_slayer_t' + n, name: 'Human Slayer', trade: 'artificing', kind: 'imbue', band: n, face: 'imbue_human_slayer_' + n, r_level: n === 1 ? 1 : 40, inputs: { bones: 24, magic_essence: 60 },
+          quote: n === 1 ? { ok: false, error: 'short_inputs', item_id: 'bones' } : { ok: false, error: 'rung_locked', level: 1, need: 40 } })));
+      } });
+      if (!up || !(await openWork(page))) { fails.push('WK-21 the Work window did not open' + at); await ctx.close(); continue; }
+      const card = () => page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e && e.getClientRects().length ? e.textContent : ''; });
+      const over = async (sel) => { if (touch) await page.tap(W + sel); else await page.hover(W + sel); await page.waitForTimeout(200); return card(); };
+      const want = async (sel, ...words) => { const r = await over(sel), lack = words.filter((x) => !r.includes(x)); if (lack.length) fails.push('WK-21 ' + sel + at + ' lacks ' + lack.join(', ') + ' in ' + JSON.stringify(r)); };
+      await click(page, '[data-hs-act="wtrade"][data-trade="artificing"]', 400);
+      const does = 'more damage to Humans.';
+      if (touch) {
+        await want('.wk-in[data-item="bones"] .ik-sock', 'Bones', 'Runecutting');
+        await shot(page, 'work-iron-card-touch');
+        if (await over('.wk-name')) fails.push('WK-21 a tap elsewhere leaves the card up');
+        await want('.wk-out .ik-sock', 'Human Slayer I', does);
+      } else {
+        await want('.wk-job[data-id="human_slayer_t1"]', 'Human Slayer I', does);
+        await shot(page, 'work-iron-card-job');
+        await want('.wk-in[data-item="magic_essence"]', 'Magic Essence');
+        await want('.wk-out', 'Human Slayer I', does);
+        await shot(page, 'work-iron-card-made');
+        /* the hero is Level 31: the next one asks 40 and still says what it does */
+        await want('.wk-prog-next b', 'Human Slayer II', does, 'Requires Level 40, now 31');
+        if (await over('.wk-name')) fails.push('WK-21 the card stays when the mouse has left the item');
+        await page.keyboard.press('Tab');
+        await page.focus(W + '.wk-in[data-item="bones"]');
+        await page.waitForTimeout(200);
+        if (!(await card()).includes('Bones')) fails.push('WK-21 the keyboard on a material opens ' + JSON.stringify(await card()));
+        await click(page, '[data-hs-act="wtrade"][data-trade="mining"]', 400);
+        await want('.wk-in.is-tool .ik-sock', 'Pickaxe');
+        await click(page, '.wk-board [data-hs-act="wkit"]', 400);
+        await want('.wk-kit-list .wk-kit-row', 'Cooked Shrimp', 'health');
+      }
+      if (errors.length) fails.push('WK-21 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -797,6 +849,7 @@ const MUTANTS = [
   ['WK-20 the box keeps the amount typed', 'src/shell/windows/work-iron/order.js', 'if (now.max > 0) el.value = whole(now.amount);', ''],
   ['WK-17 a job\'s link opens Work on whatever stood there', 'src/shell/windows/work-iron/body.js', 'view.trade = found.trade; view.pick = found.id;', ''],
     ['WK-12 a small laptop\'s hunt opens on an order nobody can start', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'false'],
+    ['WK-12 four materials run over the board', 'src/styles/iron-work.css', ' :is(.wk-in, .wk-out) { min-width: 0; width: 86px; }', ' .wk-none { width: 86px; }'],
     ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],
     ['WK-12 jobs the hero cannot start are listed', 'src/shell/windows/work-iron/after.js', 'r.quote && r.quote.ok)', 'r.quote)'],
     ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
@@ -854,6 +907,8 @@ const MUTANTS = [
     ['WK-19 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
+    ['WK-18 a drink leads the runes', 'src/shell/windows/work-iron/supplies.js', "Number(isRune(b.r)) - Number(isRune(a.r)) || ", ""],
+    ['WK-18 a Shop rune out of reach is left to the Shop', 'src/shell/windows/work-iron/supplies.js', "if (!(n > 0) || open(r)) continue;", "continue;"],
     ['WK-18 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],
     ['WK-17 a link opens under Party Supplies', 'src/shell/windows/work-iron/body.js', "view.tiers = false; view.kit = false; }\n  if (found || !find)", "view.tiers = false; }\n  if (found || !find)"],
     ['WK-18 View Job opens the trade\'s open job', 'src/shell/windows/work-iron/body.js', " || r.id === view.pick || (job", " || (job"],
@@ -862,6 +917,9 @@ const MUTANTS = [
     ['WK-18 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "  n /= y;\n", ""],
     ['WK-18 what is owned is asked for again', 'src/shell/windows/work-iron/supplies.js', "Math.ceil(per * hours) - owned)", "Math.ceil(per * hours))"],
     ['WK-18 Set Order opens the job at its max', 'src/shell/windows/work-iron/body.js', "pickFor(ctx, st, view, r, Number(el.getAttribute('data-n')), repaint);", ""],
+    ['WK-21 nothing in Work opens a card', 'src/shell/windows/work-iron/body.js', "  watchTips(root, cs);\n", ""],
+    ['WK-21 a material has no card', 'src/shell/windows/work-iron/tips.js', "' data-wk-item=\"' + id + '\" tabindex=\"0\"'", "''"],
+    ['WK-21 an imbuement over the hero\'s Level says only the Level', 'src/shell/windows/item-tip.js', 'const eff = imbueEffect(imb);', "const eff = (imbueNeed(imb, opt.level) || {}).short ? '' : imbueEffect(imb);"],
     ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],
 ];
 

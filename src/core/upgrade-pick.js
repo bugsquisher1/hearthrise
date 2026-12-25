@@ -24,14 +24,15 @@ import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { armourWeights, maxHpFor, maxManaFor } from './vitals.js';
 import { armourValues } from './mitigation.js';
 import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem, shotArmOf } from '../data/hunt-roles.js';
-import { GEAR_STEPS, TRAITS, fixedTraitsOf } from '../data/danger.js';
+import { GEAR_STEPS, POWER, TRAITS, fixedTraitsOf } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
 import { plusLevelsOf } from './gear-level.js';
 
 /* ── A WORN TRAIT PIECE IS WEIGHED IN THE ENGINE'S OWN STEPS (lane/piece-gear-fixes, 2026-11-27; gear-steps.js, 12-targets 8) ──
    The numbers below see only a piece's base (a plain piece a tier up stripped a Rare's Traits: 1072-piece-verbs.sql). A slot wearing a
    piece (the server's `pieces`) takes a plain one only when its GEAR PART beats the piece's gear part AND Traits, in thousandths of a step:
-   plain = item Level x the slot's weight (GEAR_STEPS.slotPm, twoHand's for a two-handed weapon: danger.js gearPartPm); piece = its base's
+   plain = item Level x the slot's weight (GEAR_STEPS.slotPm, twoHand's for a two-handed weapon: danger.js gearPartPm), as often as a hunt counts
+   gear (POWER.groundGearPm: twice since 2026-12-25, where a Trait counts once); piece = its base's
    + 1000 x each Trait's steps by rank (a trade: tradeSteps), capped at conditionalStepsMax (power-ledger.js). It must still beat the base
    on the numbers below; a Trait is counted whole, so the pick keeps the Rare. A Signature or an unknown Trait is the player's call.
    An item that always carries a Trait (a Tower weapon: fixedTraitsOf) is priced so, worn or in the bag, as hr_worn_traits_of (1071) plays
@@ -41,7 +42,7 @@ const slotWeightPm = (slot, it) => (slot === 'weapon' && it && it.twoHanded === 
 /** An item's gear part in equip slot `slot`, worn plain or as a piece of `rarity` (src/core/gear-level.js), thousandths of a step (0 for a row the catalogue does not hold). */
 export function plainStepsPm(slot, id, rarity = null) {
   const it = ITEMS[id];
-  return it ? (itemLevelOf(it) + plusLevelsOf(id, it, rarity)) * slotWeightPm(slot, it) : 0;
+  return it ? ((itemLevelOf(it) + plusLevelsOf(id, it, rarity)) * slotWeightPm(slot, it) * POWER.groundGearPm) / 1000 : 0;
 }
 /* Traits' steps, capped, x 1000; null for one the steps do not price */
 function traitsPm(list) {

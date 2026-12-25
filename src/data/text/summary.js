@@ -51,6 +51,7 @@ export const SUMMARY_TEXT = Object.freeze({
   for_side_trade: 'Trade-off for {name}: {trade}',
   for_later: 'Future upgrade for {name}',
   for_weight: 'Wrong Armor Weight',
+  for_weapon: 'Wrong Weapon Type',
   for_spare: 'Spare',
   /* ...a use another hero has for a find the viewed hero holds: Equip upgrades puts on only a hero's own bag (loot-for.js topLoot) */
   for_held: '{use}, held by {holder}',
@@ -169,6 +170,7 @@ export const SUMMARY_TEXT = Object.freeze({
   crew_one: '{name}: {words}',
   equipping: 'Equipping…',
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
+  equipped_named: 'Equipped {items}',
   /* A RARE FOUND (QA pass 18 P2-5: a Trait piece sat as one icon in the bag and nothing told it): its row under Top loot, the standing
      ("Rare") over its name and Traits, what each Trait does under it; a mate's find in the same party hunt names who found it. */
   rare_by: '{standing}, found by {name}',

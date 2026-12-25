@@ -151,6 +151,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/book/*.png',                               // the new interface's Book: the drawn creatures, their studies, each ground's props (src/shell/windows/book-iron/pictures.js)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: the land of each region at five sizes, the paper, the grounds' drawings (src/shell/windows/hunt-map-art.js)
   'assets/ui/iron/door/*.png',                               // the new interface's first screens: the Hearth at night, the forged name, smoke, banner (src/app/iron)
+  'notes/*.md',                                              // the same notes in Portuguese and Polish, the newest release alone
   'CHANGELOG.md',                                            // the newest release's notes on the first screens' notice board (src/app/iron/notices.js)
   'assets/ui/iron/depth/*.png',                              // Hunting Depth's pictures: each ground's own setting (tools/make-depth-scenes.mjs)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
@@ -163,6 +164,8 @@ export const PUBLISH = Object.freeze([
   'assets/icons-bundle/pixel/factions/*.png',                // each side's mark and each piece standing buys
   'assets/icons-bundle/pixel/titles/*.png',                  // one badge per title, on the Titles tab
   'assets/audio/sfx/*.mp3',                                  // the sound effects (src/data/sounds.js), fetched on the first gesture
+  'assets/audio/ambience/*.mp3',                             // the places' background sound (src/data/ambience.js), the two or three loops of the place on screen
+  'assets/audio/music/*.mp3',                                // the music (src/data/music.js), a track fetched as it is about to play
   'assets/fonts/*.woff2', 'assets/fonts/OFL-*.txt',         // the self-hosted faces tokens.css names, and their licence (SIL OFL 1.1)
   'legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md', 'legal/pt-BR/PRIVACY_POLICY.md', 'legal/pt-BR/TERMS_OF_SERVICE.md',
   'legal/pl-PL/PRIVACY_POLICY.md', 'legal/pl-PL/TERMS_OF_SERVICE.md',    // read by the sign-in screens
@@ -194,8 +197,14 @@ export const LEFT_OUT = Object.freeze({
    189 KB of modules, 47 KB of stylesheets, 63 KB of words in three languages, 120 KB of art after a lossless recompression that saved 15 KB);
    v0.3.36's deploy step took 15 s at 30.84 MB served (run 50972688406).
    Raised 2026-12-24 to 37 MB: v0.3.48 is 36.12 MB as copied (three weapons' heroes and icons, 53 abilities in three languages, 168 redrawn
-   combat clips) after every atlas was recompressed without loss; v0.3.45's deploy step took 7 s (run 51651230652). */
-export const SITE_BUDGET_BYTES = 37 * 1024 * 1024;
+   combat clips) after every atlas was recompressed without loss; v0.3.45's deploy step took 7 s (run 51651230652).
+   Raised 2026-12-25 to 39 MB: 38.25 MB as copied with the background sound (15 loops, 1.2 MB, of which a player fetches the two or three of the
+   place on screen, after the town stands) and the weapons' blows (90 KB); the last deploy step took 14 s (run 51720448948).
+   Raised 2026-12-25 to 43 MB: three music tracks, 4.0 MB. Sound starts muted, and a muted page fetches none of it; a player who turns it on
+   fetches a track (0.6 to 2.4 MB) only as it is about to play.
+   Raised 2026-12-25 to 45 MB: v0.3.50 joined is 43.45 MB as copied, with the three Christmas outfits (six sheets, 1.06 MB, a sheet fetched
+   only when a hero wearing it is on screen) beside the sound and music. */
+export const SITE_BUDGET_BYTES = 45 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

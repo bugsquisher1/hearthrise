@@ -85,6 +85,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/action-iron/page.js': 'src/shell/windows/configure-action.js imports Configure Action by URL the first time it opens under ?ui=iron',
   'src/shell/windows/depth-guide.js': 'src/shell/windows/hunts-depth.js imports the Depth Guide by URL the first time it opens under ?ui=iron',
   'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
+  'src/shell/windows/gift.js': 'src/shell/renderers.js imports the Christmas popup by URL the first time an account that may still pick stands in town, or on Choose under Outfit',
   'src/shell/windows/recruit.js': 'src/shell/renderers.js imports Recruit Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/all-heroes/index.js': 'src/shell/renderers.js imports All Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/cache.js': 'src/shell/renderers.js imports the Cache by URL on the window\'s first open (?ui=iron)',

@@ -440,7 +440,9 @@ export const COMBAT = [
       /* (lane/designer-sig-batch4) #24 Stoker's Ring: an Ice spell readies the next Fire spell +45% */
       at('src/data/statuses.js', "  stoked: Object.freeze({ id: 'stoked'"),
       /* (lane/signatures-batch-5) Troll Picker's Hooks' Whetted Rend +40%, #33 Teamster's Mitts' Braced: the next blow at the hero at half */
-      at('src/data/statuses.js', "  whetted: Object.freeze({ id: 'whetted'"), at('src/data/statuses.js', "  braced: Object.freeze({ id: 'braced'")],
+      at('src/data/statuses.js', "  whetted: Object.freeze({ id: 'whetted'"), at('src/data/statuses.js', "  braced: Object.freeze({ id: 'braced'"),
+      /* #55 Klappa's Klub: Sweeping Blow on three or more, and the next heavy blow deals twice its damage */
+      at('src/data/statuses.js', "  grand_slam: Object.freeze({ id: 'grand_slam'")],
     def: 'status rows no move lands yet: a tick (blowPm of the source\'s blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster\'s defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled\'s key, 15 #20, lane/signatures-batch-3), each for durationMs',
     range: 'permille: takenPm, dealtPm, armorPm non-zero -999..1000; blowPm 1..1000; durations whole sub-steps (validate). PROVISIONAL, 15, 22 and 23\'s numbers',
     touches: 'nothing while hidden; then the party\'s damage (Poison, Burning Ground, Armor Break, Emboldened), blows taken (Weakened, Guarded), monster spells (Silenced) and healing (Renewing)', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],

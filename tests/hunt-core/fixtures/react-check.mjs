@@ -35,7 +35,7 @@ const REACT_FIELDS = new Set(['kind', 'id', 'on', 'do', 'move', 'of', 'pm', 'ms'
 /* (lane/signatures-batch-5) a heal 'again': on a cast, the hurt hero lowest on health of those it healed, pm of its own heal's amount */
 const REACT_TO = Object.freeze({ heal: ['self', 'lowest', 'target', 'party', 'again'], mana: ['target'], boon: ['self', 'party'] });
 const FAMILIES = Object.freeze(Object.keys(RUNE_FAMILIES));
-/* the moments that carry a count `n` (react-queue.js callers): a cast's monsters its status landed on, the wind-ups a cast ended, a taunt's
+/* the moments that carry a count `n` (react-queue.js callers): a cast's monsters its status landed on (hit, for a move that lays none), the wind-ups a cast ended, a taunt's
    monsters, a pull's pack, the monsters attacking a hero as a hit lands on it (Quarry Chain) */
 const COUNTED = Object.freeze(['cast', 'interrupt', 'taunt', 'pull', 'hit_taken']);
 /** EVERY PROBLEM WITH ONE REACTION ROW (a Signature's rule: src/data/signatures.js), as strings. `moves`: the live

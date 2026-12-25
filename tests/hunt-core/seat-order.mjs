@@ -29,7 +29,9 @@ const CUTS = Object.freeze({ watched: 10000, closed: 600000 });
    from 3 the plants move neither floor; from 5 the orders play 953 and 896, and 840 and 491 when it never asks) */
 const FAR = Object.freeze({ healer: 5, mage: 6 });
 const HUNTS = Object.freeze([
-  { ground: 'mosslight_glade', level: 22, fromStep: 100, spanMs: 20 * 60000, xpFloorPm: 930, mendFloorPm: 850, orders: [
+  /* (three hunts an order, summed: one 20 minute hunt is a die. The slowest order over the fastest plays 868 to 969 by the hunt's secret, 954 over
+     eight of them before gear counted twice and 965 after, 2026-12-25) */
+  { ground: 'mosslight_glade', level: 22, fromStep: 100, spanMs: 20 * 60000, secrets: [null, '303', '505'], xpFloorPm: 930, mendFloorPm: 850, orders: [
     ['tank', 'melee_dps', 'healer', 'ranger'], ['tank', 'healer', 'melee_dps', 'ranger'], ['tank', 'ranger', 'healer', 'melee_dps'],
     ['tank', 'melee_dps', 'ranger', 'healer'], ['tank', 'healer', 'ranger', 'melee_dps'], ['tank', 'ranger', 'melee_dps', 'healer'],
   ] },
@@ -46,8 +48,12 @@ const HUNTS = Object.freeze([
 ]);
 
 function play(P, hunt, roles, windowMs) {
+  const all = (hunt.secrets || [null]).map((secret) => playOne(P, hunt, roles, windowMs, secret));
+  return { xp: all.reduce((n, x) => n + x.xp, 0), kills: all.reduce((n, x) => n + x.kills, 0), mends: all.reduce((n, x) => n + x.mends, 0) };
+}
+function playOne(P, hunt, roles, windowMs, secret) {
   let mends = 0;
-  const r = P.run(hunt.ground, hunt.level, roles, { spanMs: hunt.spanMs, windowMs, fullSet: true, xpFrac: true, dropEnded: true, gold: 5e6, plan: { risk: 'steady', danger: hunt.fromStep },
+  const r = P.run(hunt.ground, hunt.level, roles, { spanMs: hunt.spanMs, windowMs, fullSet: true, xpFrac: true, dropEnded: true, gold: 5e6, plan: { risk: 'steady', danger: hunt.fromStep }, ...(secret ? { secret } : {}),
     ...(hunt.far ? { options: (role) => (FAR[role] ? { distance: FAR[role] } : {}) } : {}),
     onWindow: (o) => { for (const e of o.events || []) if (e.type === 'cast' && e.ability === 'greater_mend') mends++; } });
   return { xp: r.levelXp, kills: r.kills, mends };

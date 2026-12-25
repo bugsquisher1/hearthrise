@@ -18,7 +18,7 @@
 //                 effectiveDropChance) with the monster's own drop bonus (combat.js weaknessInfo),
 //                 before any hero's bonus; and what the item is for (item-lore.js: the windows that spend
 //                 it, each a place a link opens, then its other uses in the item tip's words); only the rows the hero's
-//                 own way can land (prize-fit.js lootFitOf over its worn set, the server's personal-loot filter)
+//                 own way can land (prize-fit.js lootShareOf over its worn set, the server's personal-loot filter), at the share it lands
 //   where         the open grounds it stands on, or that a bigger pull brings it to (hunt-ground-facts.js)
 // A server-revealed surprise row (`lucky`, `salvage`) stays unlisted,
 // as on the ground's page.
@@ -39,7 +39,7 @@ import { ELEMENTS } from '../data/elements.js';
 import { elementPermille } from '../core/elements.js';
 import { COMBAT_BALANCE, WEAKNESS_BONUS, weaknessInfo } from '../core/combat.js';
 import { bandOf, effectiveDropChance } from '../core/drops.js';
-import { lootFitOf } from '../core/prize-fit.js';
+import { lootShareOf } from '../core/prize-fit.js';
 import { residentsOf, bigPullOf } from './hunt-ground-facts.js';
 import { nameOf } from '../render/source-names.js';
 import { worksOn } from './imbue-hints.js';
@@ -91,8 +91,8 @@ function usesFor(item) {
  * { id, name, family, level, boss, depth: { at, of } | null, hp, maxHit, swingMs, casts: [names], deals: [element ids], imbues: [names of the imbuements that work on it],
  *   weak: { weapon, damagePct, accuracyPct } | null, resists: [{ weapon, damagePct }] (LESS taken), elements: [{ element, pct }] (pct LESS taken, negative = more), xp (each hero's), gold: [lo, hi] (the
  *   party's), drops: [{ id, name, band, chance (this hero's), uses: [{ words, place }] }], homes (homesOf) },
- * on the ground hunt `from` names, else its first. `equipment` (the server's worn set): a gear row its way does not wear is left out, as
- * the server never pays it to this hero. `atOf(hunt)`: where this hero hunts that ground, { step, level, size } (ground-fight.js).
+ * on the ground hunt `from` names, else its first. `equipment` (the server's worn set): a gear row this hero never
+ * lands is left out, and another weight's armor or another kind of weapon reads at the share the server pays it. `atOf(hunt)`: where this hero hunts that ground, { step, level, size } (ground-fight.js).
  */
 export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
   if (!isMet(id)) return null;
@@ -102,8 +102,7 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
   const scale = onScale(g.hunt), at = Object.assign({ equipment }, atOf ? atOf(g.hunt) : null);
   const fight = fightOf(g, id, at);
   const weak = weaknessInfo(row, { weaponType: row.weaponWeak });
-  const fit = lootFitOf(equipment);
-  const lands = (d) => !fit || fit(d) === true;
+  const share = lootShareOf(equipment) || (() => 1);
   const mods = dropMods(g, id, at);
   const depth = scale && Number.isInteger(at.step) ? depthOf(g.id, at.step) : null;
   return {
@@ -120,11 +119,11 @@ export function monsterFactsOf(id, from = null, equipment = null, atOf = null) {
     elements: ELEMENTS.map((element) => ({ element, pct: (1000 - elementPermille(row, element)) / 10 })).filter((e) => e.pct !== 0),
     xp: fight.xp,
     gold: fight.gold,
-    drops: ((rowsOn(g)[id] || row).drops || []).filter((d) => d && d.id && d.lucky !== true && d.salvage !== true && lands(d)).map((d) => ({
+    drops: ((rowsOn(g)[id] || row).drops || []).filter((d) => d && d.id && d.lucky !== true && d.salvage !== true && share(d) > 0).map((d) => ({
       id: d.id, name: (ITEMS[d.id] && ITEMS[d.id].n) || d.id, band: bandOf(d),
-      chance: effectiveDropChance(d, mods),
+      chance: effectiveDropChance(d, mods) * share(d),
       uses: usesFor(d.id),
-    })).concat(signaturesOn(g, id, at).filter((s) => lands({ id: s.base })).map((s) => ({ id: s.id, name: s.name, band: 'signature', chance: s.chance, uses: usesFor(s.id) }))),
+    })).concat(signaturesOn(g, id, at).filter((s) => share({ id: s.base }) === 1).map((s) => ({ id: s.id, name: s.name, band: 'signature', chance: s.chance, uses: usesFor(s.id) }))),
     homes,
   };
 }

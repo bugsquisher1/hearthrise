@@ -476,6 +476,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/inventory/carry.js': [
     { cond: "sc.pending || !!off || (!done && !row)", words: 'esc(said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal, or that no piece fits; data-off-why says it on a press' },
   ],
+  'src/shell/windows/inventory/upgrade.js': [
+    { cond: 'sc.pending || !!off || (!done && !row)', words: 'text(why, done ? off : said || off)', where: 'the foot\'s line over the press: the hunt\'s lock, what is short, the server\'s own refusal; with no weapon that fits, the page says so and the foot is hidden; data-off-why says it on a press' },
+  ],
   'src/shell/windows/party-guide.js': [
     { cond: 'sc.pending || !!x.off', words: "q.state === 'out' ? '' : x.off)", where: 'the guide\'s row: its need line; while the guide is out the press is hidden' },
   ],
@@ -674,6 +677,11 @@ export const REASONS = Object.freeze({
     { cond: '!offer', words: "cls(save, 'is-on', offer)", where: 'with nothing to pay for the button isn\'t shown at all, and the line above the picker says what this outfit shows or why it has no colors' },
     { cond: 'short > 0', words: "text(root.querySelector('.hw-of-why'), short ? t('sheet.need_more', { short: gold(short) }) : '')", where: 'Save colors over the envelope\'s purse: the line under it says how much more, and data-off-why on a press' },
     { cond: '!c.owned', words: "text(b.querySelector('small'), c.need)", where: 'a faction add-on not owned (the designer 2026-11-18) carries its requirement on the button itself, "Requires First Flame standing: 100 h", the server\'s number' },
+  ],
+  /* the Christmas popup */
+  'src/shell/windows/gift.js': [
+    { cond: 'sc.pending || !!sc.kept', words: "t('gift.unlocked'", where: 'a skin once one is kept: the foot says which is unlocked, and the others are gone' },
+    { cond: 'worn || !(sc.kept || sc.look)', words: "t('gift.choose_one')", where: 'the press itself: Choose a Skin until one is picked, and Equipped once the hero wears it' },
   ],
   'src/shell/windows/wardrobe.js': [
     { cond: '!f.canEquip', words: "text(root.querySelector('.hw-wd-state')", where: 'the Wardrobe\'s Equip: the line under the look\'s name says why ("No Sword version", "Needs Premium"; the tile says it too), and data-off-why on a press' },

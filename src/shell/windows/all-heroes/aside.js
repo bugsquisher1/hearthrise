@@ -10,7 +10,6 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
-import { levelOf } from '../../../session/character-sections.js';
 import { rulesOf } from '../../../session/item-sections.js';
 import { chestStoreOf } from '../../../session/storage-chests.js';
 import { breakParts } from '../../../core/break-down.js';
@@ -24,6 +23,8 @@ import { gemOf, pieceGem, rowHtml } from '../inventory/iron-item.js';
 import { effectsOf, isWorn, typeWords } from '../inventory/item-facts.js';
 import { friendSeats } from '../inventory/item-presses.js';
 import { carriesOver } from '../inventory/doll.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
+import { upgradeAside } from './upgrade.js';
 import { emptySlotHtml } from './cells.js';
 import { heroesOf, heroName, nameIt, resolve } from './state.js';
 import { holdWhy } from './moves.js';
@@ -82,7 +83,7 @@ function placesHtml(ctx, sc, xs) {
 function pressesHtml(ctx, sc, x) {
   const p = x.piece, out = [], held = p && x.kind === 'p' ? p : null, busy = sc.pending ? t('allheroes.moving') : '', town = held && held.stored ? t('allheroes.to_rares') : '';
   if (x.kind === 'w') return btn(t('controls.unequip'), 'ah-unequip', busy || holdWhy(ctx, x, p ? { rares: true } : { cs: x.cs }));
-  if (held && carriesOver(held)) out.push(btn(t('bag.carry'), 'ah-view', busy || (town && t('details.why_town') && holdWhy(ctx, x, { rares: true })), { 'data-view': 'carry' }));
+  if (held && (carriesOver(held) || upgrades(held))) out.push(btn(t(upgrades(held) ? 'bag.sig_upgrade' : 'bag.carry'), 'ah-view', busy || (town && t('details.why_town') && holdWhy(ctx, x, { rares: true })), { 'data-view': 'carry' }));
   const sell = sellOff(ctx, x), market = marketOff(ctx, x);
   out.push(btn(t('controls.sell'), 'ah-view', busy || (sell && market ? sell : ''), { 'data-view': 'sell' }));
   if (held && breakParts(held)) out.push(btn(t('bag.break_down'), 'ah-view', busy, { 'data-view': 'break' }));
@@ -111,14 +112,14 @@ function ruleHtml(ctx, sc, x) {
 }
 
 function oneHtml(ctx, sc, x) {
-  if (sc.view === 'carry' && x.piece && x.kind === 'p') return backHtml(t('bag.carry')) + carryAside(ctx, sc, x);
+  if (sc.view === 'carry' && x.piece && x.kind === 'p') return upgrades(x.piece) ? backHtml(t('bag.sig_upgrade')) + upgradeAside(ctx, sc, x) : backHtml(t('bag.carry')) + carryAside(ctx, sc, x);
   if (sc.view === 'sell' && x.kind !== 'w') return sellHtml(ctx, sc, x);
   if (sc.view === 'break' && x.piece) return breakHtml(ctx, sc, x);
   if (sc.view === 'friend' && x.piece) return friendHtml(ctx, sc, x);
   if (sc.view === 'rule' && !x.piece) return ruleHtml(ctx, sc, x);
-  const im = imbueOfItem(x.id), at = levelOf(x.cs || ctx.character), price = priceOf(ctx, x);
+  const im = imbueOfItem(x.id), price = priceOf(ctx, x);
   const facts = x.piece ? traitRules(x.piece).map((r) => '<p class="ah-trait"><b>' + esc(r.head) + '</b> ' + esc(r.text) + '</p>').join('')
-    : im ? '' : effectsOf(x.id, at ? at.level : 1).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
+    : im ? '' : effectsOf(x.id).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
   return headHtml(ctx, x) + facts + (price !== null && x.kind !== 'w' ? IK.row(t('details.shop_value'), gold(price * x.qty), { sub: true }) : '')
     + (isWorn(x.id) ? compareHtml(ctx, sc, x) : im ? IK.sec(t('allheroes.imbue_on')) + '<ul class="ah-crs">' + imbueRows(ctx, sc, im) + '</ul>' : '') + fitsHtml(ctx, sc, x)
     + '<div class="ah-end">' + amountHtml(sc, x) + placesHtml(ctx, sc, [x]) + '<div class="ah-foot">' + pressesHtml(ctx, sc, x) + '</div></div>';

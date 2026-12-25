@@ -36,9 +36,10 @@
 //   IY-13 in Supplies and Ammo a rule's picture, name and effect are one press that lights up whole and opens Configure Action on that item (only the name was,
 //         and the picture did nothing: owner 2026-12-24); the arrows, the percent, the count, Automation and × keep their own ground
 //   IY-14 with the browser zoomed out (90, 80, 75 and 67 %) the hero's facts beside the bag keep their own room: every row and button inside the column,
-//         none on another, nothing on the foot (outside audit 2026-12-25: Equip Upgrades lay on the last rows)
+//         none on another, nothing on the foot (outside audit 2026-12-25: Equip Upgrades lay on the last rows);
+//         at 1440 × 900 the foot's line ends with the bag and the search shows its whole word, in all three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
+// ci-step: in-page-15 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
 // mutant-anchors: src/shell/widgets/iron-embers.js src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js src/shell/windows/inventory/rare-picks.js src/shell/windows/inventory/item-acts.js
@@ -589,6 +590,19 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IY-14')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      /* a rich hero in a hunt (Hunt Loot stands there too) at 1440 × 900: the foot's line ran 17 px past the bag and its search read "Searc"; in Polish All Heroes left the screen (play session 2026-12-25) */
+      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang), shippedFonts: true, mutateEnv: (e) => { Object.assign(e.state, { gold: 1215107, gold_v: 9 }); } });
+      if (!up || !(await openBag(page))) fails.push('IY-14 CONTROL: the Inventory did not open for the foot in ' + lang);
+      else {
+        const r = await page.evaluate((b) => { const f = document.querySelector(b + '.iv-foot'), q = f.querySelector('.ik-search > input'), last = f.querySelector('.iv-heroes'), c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(q).font;
+          return { gold: f.querySelector('.hw-gold').textContent.replace(/\D/g, ''), heroes: !!last.getClientRects().length, over: Math.round(last.getBoundingClientRect().right - f.getBoundingClientRect().right), short: Math.ceil(c.measureText(q.placeholder).width) - q.clientWidth }; }, B);
+        if (r.gold !== '1215107' || !r.heroes) fails.push('IY-14 CONTROL: in ' + lang + ' the foot shows ' + JSON.stringify(r));
+        if (r.over > 1) fails.push('IY-14 the foot runs ' + r.over + ' px past the bag in ' + lang);
+        if (r.short > 0) fails.push('IY-14 the search field cuts its own word by ' + r.short + ' px in ' + lang);
+      }
+      await ctx.close();
+    }
     if (runs('IY-13')) for (const [kind, item] of [['food', 'cooked_trout'], ['ammo', 'iron_arrows']]) {
       const { ctx, page, errors, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => {
         below(e);
@@ -655,6 +669,8 @@ const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { he
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
 const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
+  ['IY-14 the foot spreads past the bag', 'src/styles/iron-inventory.css', 'align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap;', 'align-items: center; gap: calc(20 * var(--m-ap)); white-space: nowrap;'],
+  ['IY-14 All Heroes leaves the screen in Polish', 'src/styles/iron-inventory.css', ':not(:lang(en)) .iv-foot { flex-wrap: wrap;', ':not(:lang(en)) .iv-foot { flex-wrap: nowrap;'],
   ['IY-14 the facts are held to the bag\'s height', 'src/styles/iron-inventory.css', 'min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display', 'height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display'],
   ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
   ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
@@ -681,7 +697,7 @@ const MUTANTS = [
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 a second try is not answered', 'src/shell/windows/action-iron/page.js', "if (s.ask) { s.ask = false; answerShut(say, foot('save')); }", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
-  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', 'ironOn() ? { piece: null, worn: null, slot: null }', 'ironOn() ? { piece: null, worn: null }'],
+  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', '...(ironOn() ? { slot: null } : {})', '...(ironOn() ? {} : {})'],
   ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
   ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],

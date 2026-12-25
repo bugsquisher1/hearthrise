@@ -1,0 +1,74 @@
+{
+ "snowman/attack-scythe-53/e": {
+  "path": "/animate-with-text-v3",
+  "body": {
+   "first_frame": {
+    "$file": "turn/snowman-scythe/east.png"
+   },
+   "action": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the one huge curved steel blade down and across in a wide reaping cut in front, then returns to its stance. The blade stays solid steel. It is seen from the side, facing right the whole time. The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness and the scythe stay the same. It keeps facing exactly the same direction and never turns. The feet stay on the same ground line. No glow, no sparks, no white arc, no motion lines, no trail, no blur, no effects, nothing new appears in the picture. The same colours and the same size throughout.",
+   "frame_count": 8,
+   "no_background": true,
+   "seed": 53
+  }
+ },
+ "snowman/attack-scythe-54/e": {
+  "path": "/animate-with-text-v3",
+  "body": {
+   "first_frame": {
+    "$file": "turn/snowman-scythe/east.png"
+   },
+   "action": "swings the great scythe with both hands: pulls it back over the shoulder, then sweeps the one huge curved steel blade down and across in a wide reaping cut in front, then returns to its stance. The blade stays solid steel. It is seen from the side, facing right the whole time. The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness and the scythe stay the same. It keeps facing exactly the same direction and never turns. The feet stay on the same ground line. No glow, no sparks, no white arc, no motion lines, no trail, no blur, no effects, nothing new appears in the picture. The same colours and the same size throughout.",
+   "frame_count": 8,
+   "no_background": true,
+   "seed": 54
+  }
+ },
+ "snowman/attack-twohand-53/w": {
+  "path": "/animate-with-text-v3",
+  "body": {
+   "first_frame": {
+    "$file": "turn/snowman-twohand/west.png"
+   },
+   "action": "swings the axe with both hands: lifts it back over the shoulder, then sweeps the axe head down and across in front of the body, the axe head always solid grey steel and fully in view, then returns to its stance. It is seen from the side, facing left the whole time. The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness and the two-handed axe stay the same. It keeps facing exactly the same direction and never turns. The feet stay on the same ground line. No glow, no sparks, no white arc, no motion lines, no trail, no blur, no effects, nothing new appears in the picture. The same colours and the same size throughout.",
+   "frame_count": 8,
+   "no_background": true,
+   "seed": 53
+  }
+ },
+ "snowman/attack-twohand-53/sw": {
+  "path": "/animate-with-text-v3",
+  "body": {
+   "first_frame": {
+    "$file": "turn/snowman-twohand/south-west.png"
+   },
+   "action": "swings the axe with both hands: lifts it back over the shoulder, then sweeps the axe head down and across in front of the body, the axe head always solid grey steel and fully in view, then returns to its stance. It faces down and to the left the whole time. The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness and the two-handed axe stay the same. It keeps facing exactly the same direction and never turns. The feet stay on the same ground line. No glow, no sparks, no white arc, no motion lines, no trail, no blur, no effects, nothing new appears in the picture. The same colours and the same size throughout.",
+   "frame_count": 8,
+   "no_background": true,
+   "seed": 53
+  }
+ },
+ "snowman/attack-staff-53/w": {
+  "path": "/animate-with-text-v3",
+  "body": {
+   "first_frame": {
+    "$file": "turn/snowman-staff/west.png"
+   },
+   "action": "casts with the staff: draws the staff back, then thrusts its crystal end forward toward the target with the arm stretched out, holds that pose, then returns to its stance. It is seen from the side, facing left the whole time. The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness and the staff with its pale crystal stay the same. It keeps facing exactly the same direction and never turns. The feet stay on the same ground line. No glow, no sparks, no white arc, no motion lines, no trail, no blur, no effects, nothing new appears in the picture. The same colours and the same size throughout.",
+   "frame_count": 8,
+   "no_background": true,
+   "seed": 53
+  }
+ },
+ "snowman/attack-staff-53/sw": {
+  "path": "/animate-with-text-v3",
+  "body": {
+   "first_frame": {
+    "$file": "turn/snowman-staff/south-west.png"
+   },
+   "action": "casts with the staff: draws the staff back, then thrusts its crystal end forward toward the target with the arm stretched out, holds that pose, then returns to its stance. It faces down and to the left the whole time. The round snow body, the iron helmet, the carrot nose, the red scarf and the leather harness and the staff with its pale crystal stay the same. It keeps facing exactly the same direction and never turns. The feet stay on the same ground line. No glow, no sparks, no white arc, no motion lines, no trail, no blur, no effects, nothing new appears in the picture. The same colours and the same size throughout.",
+   "frame_count": 8,
+   "no_background": true,
+   "seed": 53
+  }
+ }
+}

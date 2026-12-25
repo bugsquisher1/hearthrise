@@ -104,6 +104,8 @@
 //   interrupt-shield  #8 Stable Troll's Maul (`interrupt`): a Stagger that ends a wind-up shields 10% for each one it ended
 //   guard-parry       Ledgehide Breeches (a cast on `windup`, `within`, castNow's `foe`): a monster beside the wearer winding up at an ally
 //                     within 1 tile is Parried at once; not one at an ally 2 tiles off, nor by a monster out of reach
+//   klub-slam         #55 Klappa's Klub: a Sweeping Blow on 3 doubles the next Sunder Armor or Anvil Drop, once; viewed and closed play one hunt
+//   cast-hit-count    a planted row of that shape: a Sweeping Blow, which lays no status, counts the monsters it hit; 3 meet `min` 3, 2 don't
 //   gash-whetted      Troll Picker's Hooks (`min`, Whetted): a Gash that Bleeds 3 Whets the wearer's next Rend +40%; 2 nothing
 //   power-braced      #33 Teamster's Mitts (Braced, a hero's `once` on the taken side): Power Strike Braces, the next blow at half, spent
 //   earth-shell-raise #26 Thrower's Ring (`raise`): Earth rune shells twice as strong; a Water heal and an Earth strike as written
@@ -227,9 +229,9 @@ const cases = {
     /* BATCH 6 (the designer, 2026-12-15, 15 "Batch 6": one a last-pool ground, each on a piece already built) */
     const BATCH_6 = ['fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern'];
     /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
-    const BATCH_7 = ['quarry_chain'];
+    const BATCH_7 = ['quarry_chain'], KLUB = ['klappas_club'];   // (Tyler's own, 2026-12-24)
     const ids = Object.keys(M.SG.SIGNATURES);
-    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7).join()) return 'the Signatures are ' + ids + ', not the ruled sample and batches 2 to 7';
+    if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7, KLUB).join()) return 'the Signatures are ' + ids + ', not the ruled sample, batches 2 to 7 and the Klub';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
     if (BATCH_4.length + 5 > 20) return 'batch 4 is ' + (BATCH_4.length + 5) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
     if (BATCH_5.length + 7 > 20) return 'batch 5 is ' + (BATCH_5.length + 7) + ' rows, over the 20 a batch may hold (CLAUDE.md section 10)';
@@ -1570,6 +1572,66 @@ const cases = {
     if (w3.spent) return 'Whetted was not spent on the Rend';
     return null;
   },
+  'cast-hit-count': (M) => {
+    /* `min` on a move that lays no status reads the monsters it HIT (abilities.js tally): a planted row on Sweeping Blow */
+    const play = (n) => {
+      const u = H(M, 1, 12, 3, 'melee_dps', { hp: 1000, maxHp: 1000, mana: 900, maxMana: 900, maxHit: 40 });
+      const ring = [[13, 3], [11, 3], [12, 4], [12, 2]].slice(0, n).map(([x, y], i) => E(M, 10 + i, 0, x, y, 1, { hp: 90000, maxHp: 90000 }));
+      const inst = fight(M, [u, ...ring]);
+      inst.heroes = { 1: entry(M, ['turning_cut'], 1) };
+      u.target = 10;
+      u.reacts = [{ kind: 'react', id: 'slam_test', on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'whetted' }];
+      const sc = sc2(M, 103);
+      M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
+      return { cast: sc.events.some((e) => e.type === 'cast' && e.ability === 'turning_cut'), got: stacksOf(u, 'whetted').length };
+    };
+    const four = play(4), three = play(3), two = play(2);
+    if (!four.cast || !three.cast || !two.cast) return 'CONTROL: no Sweeping Blow was cast ' + JSON.stringify([four, three, two]);
+    if (four.got !== 1 || three.got !== 1 || two.got) return 'a Sweeping Blow on 4, 3 and 2 met `min` 3: ' + [four.got, three.got, two.got] + ' (want 1, 1, 0)';
+    return null;
+  },
+  'klub-slam': async (M) => {
+    /* #55 Klappa's Klub: a Sweeping Blow that hits 3 readies Grand Slam and the next Sunder Armor or Anvil Drop casts at double and spends it;
+       one that hits 2 readies nothing, a Stagger spends nothing, a plain hammer's is plain */
+    const play = (worn, n, next) => {
+      const u = H(M, 1, 12, 3, 'melee_dps', { hp: 1000, maxHp: 1000, mana: 900, maxMana: 900, maxHit: 40 });
+      const ring = [[13, 3], [11, 3], [12, 4], [12, 2]].slice(0, n).map(([x, y], i) => E(M, 10 + i, 0, x, y, 1, { hp: 90000, maxHp: 90000 }));
+      const inst = fight(M, [u, ...ring]);
+      inst.heroes = { 1: entry(M, ['turning_cut'], 1) };
+      u.target = 10;
+      if (worn) wear(M, u, 'klappas_club');
+      const sc = sc2(M, 103);
+      M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
+      const ready = stacksOf(u, 'grand_slam').length;
+      inst.heroes = { 1: entry(M, [next], 1) }; u.cds = {}; u.lanes = {};
+      M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
+      return { swept: sc.events.some((e) => e.type === 'cast' && e.ability === 'turning_cut'), ready, power: sc.events.filter((e) => e.type === 'dmg' && e.ability === next && e.t === 10).map((e) => e.amount), left: stacksOf(u, 'grand_slam').length };
+    };
+    for (const move of ['crack_plate', 'anvil_drop']) {
+      const w = play(true, 3, move), two = play(true, 2, move), p = play(false, 3, move), p2 = play(false, 2, move);
+      if (!w.swept || !two.swept || !p.swept || w.power.length !== 1 || two.power.length !== 1 || !(p.power[0] > 0)) return 'CONTROL: ' + move + ' ' + JSON.stringify([w, two, p]);
+      if (w.ready !== 1 || two.ready || p.ready) return 'Grand Slam after a Sweeping Blow on 3, on 2 and a plain hammer\'s on 3: ' + [w.ready, two.ready, p.ready] + ' (want 1, 0, 0)';
+      if (Math.abs(w.power[0] - 2 * p.power[0]) > 1 || two.power[0] !== p2.power[0]) return 'the next ' + move + ' landed ' + w.power[0] + ' on the Slam and ' + two.power[0] + ' without (want ' + 2 * p.power[0] + ' and ' + p2.power[0] + ')';
+      if (w.left) return 'Grand Slam was not spent on ' + move;
+    }
+    const st = play(true, 3, 'stagger');
+    if (st.power.length !== 1 || st.left !== 1) return 'a Stagger spent the Grand Slam: ' + JSON.stringify(st);
+    /* on the real settle, the Klub upgraded with a Mithril Warhammer: viewed and with the browser closed are one hunt, and the Slam plays in it */
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href), P = await loadPlay(M.root);
+    const go = (sig, windowMs) => {
+      const seen = { slam: 0 };
+      const r = P.run('muster_barrows', 60, ['tank', 'melee_dps', 'mage', 'healer'], { spanMs: 600000, windowMs, secret: '-4611686018427387904', options: () => ({ stance: 'balanced', risk: 'steady', danger: 570 }),
+        equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'melee_dps' ? { weapon: 'mithril_warhammer' } : {}) }), signature: (role) => (sig && role === 'melee_dps' ? 'klappas_club' : null),
+        bar: (role) => [...(role === 'melee_dps' ? ['turning_cut', 'crack_plate'].map((id) => ({ action: { type: 'ability', id }, conditions: [], join: 'and' })) : []), ...P.refBar('muster_barrows')],
+        onWindow: (out) => { for (const e of out.events || []) if (e.type === 'status_on' && e.status === 'grand_slam') seen.slam++; } });
+      return { seen, sig: JSON.stringify({ t: r.totals, x: r.heroXp }) };
+    };
+    const plain = go(false, 600000), closed = go(true, 600000), viewed = go(true, 20000);
+    if (plain.seen.slam || !closed.seen.slam) return 'Grand Slam on the real settle: ' + plain.seen.slam + ' with a plain hammer, ' + closed.seen.slam + ' with the Klub';
+    if (plain.sig === closed.sig) return 'the four with the Klub played exactly the plain hunt';
+    if (closed.sig !== viewed.sig || closed.seen.slam !== viewed.seen.slam) return 'the Klub settled in 10-minute and 20-second windows played two hunts';
+    return null;
+  },
   'power-braced': (M) => {
     /* #33 Teamster's Mitts (re-specced: Braced, a hero-side Blunted): a Power Strike cast Braces its caster; the next blow at it lands at
        half and spends it, a tick spends nothing, the blow after lands whole; a plain sword's Power Strike, or another move, Braces nothing */
@@ -1712,9 +1774,9 @@ const cases = {
       const saves = new Set();
       /* (the Bold four: a Level 55 four at step 880 (760 until tank armor grew heavier, 2026-12-24: every step from 800 to 1000 plays the same; 680 until its heroes' default stances moved, 2026-12-22, and 720 until weapon types answered on every hit), at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
          span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
-         The Bold four's own secret (2026-12-25): critical hits took a draw of their own, and on the old one nobody died in the span.
+         The Bold four's own secret (2026-12-25): critical hits took a draw of their own and gear counts twice; one secret in three has a death in the span.
          lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: risk === 'bold' ? '23757' : '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570 }),
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: risk === 'bold' ? '11' : '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570 }),
         ...(risk === 'bold' ? { start: usual } : {}),
         /* (Steady plays Balanced, the stance this seed's lows were found on: a tank's default is Defensive since 2026-12-22 and nobody sinks under the Key's line) */
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
@@ -2182,6 +2244,10 @@ const mutants = [
   { name: 'a cast reaction names no monster', case: 'guard-parry', edits: [[RX, "{ target: ctx.t || null, foe: monsterOf(ctx), free: row.free === true }", "{ target: ctx.t || null, free: row.free === true }"]] },
   { name: 'within is never read', case: 'guard-parry', edits: [[RX, '  if (row.within !== undefined && !(ctx.t && cheb(u, ctx.t) <= row.within)) return;\n', '']] },
   { name: 'the Breeches guard 2 tiles', case: 'guard-parry', edits: [[SG, "{ on: 'windup', within: 1, do: 'cast', move: 'parry' }", "{ on: 'windup', within: 2, do: 'cast', move: 'parry' }"]] },
+  { name: 'Grand Slam at +50%', case: 'klub-slam', edits: [[STD, "castPm: 1000,\n    castOf: Object.freeze(['crack_plate', 'anvil_drop'])", "castPm: 500,\n    castOf: Object.freeze(['crack_plate', 'anvil_drop'])"]] },
+  { name: 'the Klub readies on any Sweeping Blow', case: 'klub-slam', edits: [[SG, "{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon'", "{ on: 'cast', of: 'turning_cut', itself: true, do: 'boon'"]] },
+  { name: 'Grand Slam on every blow', case: 'klub-slam', edits: [[STD, "castOf: Object.freeze(['crack_plate', 'anvil_drop'])", "castOf: Object.freeze(['crack_plate', 'anvil_drop', 'stagger'])"]] },
+  { name: 'a move with no status counts no monster', case: 'cast-hit-count', edits: [[AB, 'if (tally && !row.status && r.dmg > 0) tally.n.add(m.id);', '']] },
   { name: 'min is never read', case: 'gash-whetted', edits: [[RX, '  if (row.min !== undefined && !(int(ctx.n) >= row.min)) return;\n', '']] },
   { name: 'Whetted at 30%', case: 'gash-whetted', edits: [[STD, "castPm: 400,\n    castOf: Object.freeze(['rend'])", "castPm: 300,\n    castOf: Object.freeze(['rend'])"]] },
   { name: 'the Hooks Whet on any Gash', case: 'gash-whetted', edits: [[SG, "{ on: 'cast', of: 'gash', itself: true, min: 3, do: 'boon'", "{ on: 'cast', of: 'gash', itself: true, do: 'boon'"]] },

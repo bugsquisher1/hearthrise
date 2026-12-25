@@ -1170,26 +1170,26 @@
    "print": "d1d20f2227be5763"
   },
   "carters_rest": {
-   "xp": 1.6239,
-   "coinH": 27092,
-   "lootH": 3317,
+   "xp": 1.7606,
+   "coinH": 26299,
+   "lootH": 3712,
    "played": {
     "refKillsHead": 122,
-    "coinPm": 4190
+    "coinPm": 3710
    },
    "killsHead": 123,
    "deaths": 0,
    "byParty": {
     "tank": {
-     "xp": 1.685,
-     "goldH": 31810
+     "xp": 1.81,
+     "goldH": 31144
     },
     "hammer": {
-     "xp": 1.563,
-     "goldH": 29008
+     "xp": 1.711,
+     "goldH": 28879
     }
    },
-   "entry": 1.029,
+   "entry": 1.102,
    "print": "ddcaabb95b97356c"
   },
   "ox_road": {

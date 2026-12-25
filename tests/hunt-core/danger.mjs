@@ -88,9 +88,11 @@ const load = async (root) => {
   M.huntReport = await imp('src/data/hunt-report.js');
   M.ledger = await imp('src/core/power-ledger.js');
   M.ledgerData = await imp('src/data/power-ledger.js');
+  M.first = (await imp('src/data/base-drops.js')).FIRST_WEAPONS;
   M.grounds = await imp('src/data/hunt-grounds.js');
   M.worldBoss = await imp('src/data/world-boss.js');
   M.items = await imp('src/data/items.js');
+  M.signatures = await imp('src/data/signatures.js');
   M.GEAR_W = M.dangerData.GEAR_STEPS.slotPm.weapon;
   M.bands = await imp('src/core/bands.js');
   M.bandsData = await imp('src/data/bands.js');
@@ -534,9 +536,18 @@ const CASES = {
         /* NAMED (designer, 2026-11-29): a ground's named Scarce piece is a rung, its own item Level, above the base and at most 5 over it */
         const named = row.named && row.named[d.id];
         if (named !== undefined && (named !== it.iL || named <= row.gearLevel || named > row.gearLevel + 5 || d.band !== 'scarce')) return id + ' names ' + d.id + ' at ' + named + ', it reads item Level ' + it.iL + ' (a Scarce rung, at most 5 over the base ' + row.gearLevel + ')';
-        if (named === undefined && it.iL !== row.gearLevel) return id + ' drops ' + d.id + ' at item Level ' + it.iL + ', its ground\'s base is ' + row.gearLevel;
+        /* THE FIRST WEAPONS (Tyler, 2026-12-24): two grounds in starter gear drop the Iron rung's weapons, worn from Level 10 */
+        const first = M.first[id] && d.band === 'rare' && (g.drops || []).includes(d) && it.type !== 'armor' && it.iL === 20;
+        if (named === undefined && !first && it.iL !== row.gearLevel) return id + ' drops ' + d.id + ' at item Level ' + it.iL + ', its ground\'s base is ' + row.gearLevel;
       }
       if (!gear) return 'CONTROL: ' + id + ' drops no gear';
+      /* ...and one that drops as a Signature of its own item (Klappa's Klub, 2026-12-24) is read at the item Level it is named at */
+      for (const [x, at] of typeof row.named === 'object' ? Object.entries(row.named) : []) {
+        if (rows.some((d) => d.id === x)) continue;
+        const d = M.signatures.SIGNATURE_DROPS[x];
+        if (!d || d.ground !== id || d.base !== x) return id + ' names ' + x + ', which nothing on it drops';
+        if (at !== M.items.ITEMS[x].iL || at <= row.gearLevel || at > row.gearLevel + 5) return id + ' names the Signature ' + x + ' at ' + at + ', it reads item Level ' + M.items.ITEMS[x].iL;
+      }
     }
     /* a one-handed weapon whose item Level is not its reqLv: the gear part is its slot's weight x its item Level */
     const piece = Object.entries(M.items.ITEMS).find(([, it]) => Number.isInteger(it.iL) && it.slot === 'weapon' && !it.twoHanded && it.reqLv !== it.iL);

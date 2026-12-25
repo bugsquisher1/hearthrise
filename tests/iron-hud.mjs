@@ -52,7 +52,7 @@
 //   IH-32 in a room whose supplies are free (Mossback's, coordinator 2026-12-23) a socket, a cost line and the low-supply notice ask nothing: the shop's food
 //         is 0 gp with the store on whatever the hero saved, its own ten are not low; on any other ground, and once the hunt is over, the shop's price stands
 //   IH-33 the effects beside the Level (owner 2026-12-23): good left, bad right; a worn Signature keeps its place next to the Level at work, waiting and ready;
-//         an effect names what it does, its item, ability or creature, and the hero that cast it; a shield shows what is left of it; off until ticked;
+//         an effect names what it does, its item, ability or creature, and the hero that cast it; a shield shows what is left of it; on until turned off (owner 2026-12-25);
 //         its switch is a row of Combat Rules, More, and nothing of it stands on the bar (owner 2026-12-24: "it really ruins the action bar look entirely")
 //   IH-36 the Ammo window offers every better shot the hero can use, wherever it stands: carried, in Storage, the Shop's by the shot, and the best nobody
 //         has; the one pressed takes the place of the bar's own pick, and a slot with a condition stays (Tyler 2026-12-24)
@@ -476,8 +476,8 @@ export function check(M) {
   const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
-  ok('IH-33', flips33.join() === 'true,false', 'the switch in Combat Rules sets the pick in Settings to ' + flips33.join());
-  ok('IH-33', SETTING33.default === false && SETTING33.bind.field === 'statusFx', 'the effects show before the player asks');
+  ok('IH-33', flips33.join() === 'false,true', 'the switch in Combat Rules sets the pick in Settings to ' + flips33.join());
+  ok('IH-33', SETTING33.default === true && SETTING33.bind.field === 'statusFx', 'the effects are off for a hero whose player never chose');
   const bar33 = M.barHtml(), more33 = bar33.slice(bar33.indexOf('hi-pop is-more'), bar33.indexOf('hi-row"'));
   ok('IH-33', !/<button|role="switch"/.test(M.effectsHtml()), 'a control stands with the effects over the bar');
   ok('IH-33', bar33.split('hi-fx-switch').length === 2 && more33.includes('hi-fx-switch'), 'the Status Effects switch is not the one row of Combat Rules, More');

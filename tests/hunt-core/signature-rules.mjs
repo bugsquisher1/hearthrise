@@ -62,7 +62,7 @@
 //                     45% stronger and spends it; a Fire spell Stokes nothing
 //   rune-save         #25 The Cold Candle: every Ice rune spell buys no rune (gold 0, the purse unmoved, each cast names the rune saved)
 //   shell-break-heal  #26 Thrower's Ring: the wearer's shell breaking heals its hero 6% of that hero's max; another hero's shell nothing
-//   heal-mana         #27 Riverstone Earrings (reshaped, lane/designer-sig-batch4): a Water rune heal gives the wearer 0.5% of its max mana;
+//   heal-mana         #27 Riverstone Earrings (reshaped, lane/designer-sig-batch4): a Water rune heal gives the wearer 1% of its max mana;
 //                     Mend none; the piece it carried (a planted row): mana to the hero healed, 10% of the HP it landed
 //   sickness-passes   #28 Vault Leech Ring: a monster dying with the wearer's Sickness passes it, time left, to the nearest monster
 //   bleed-one-more       #29 Fledgling Claw (reshaped 2026-12-23): the wearer's Rend lays three Bleed stacks, a plain hero's two; never past five
@@ -888,7 +888,7 @@ const cases = {
   },
   'heal-mana': (M) => {
     /* #27 Riverstone Earrings (reshaped, lane/designer-sig-batch4: 10% of the heal to the hero healed read 4.1 coin steps, its mana on the
-       tank, who never drinks): a Water rune heal gives the wearer 0.5% of its own max mana; a heal with no rune (Stand Fast's row) none */
+       tank, who never drinks): a Water rune heal gives the wearer 1% of its own max mana; a heal with no rune (Stand Fast's row) none */
     const g = H(M, 1, 10, 3, 'healer', { mana: 0, maxMana: 2000 }), a = H(M, 2, 11, 3, 'mage', { hp: 100, maxHp: 1000, mana: 0, maxMana: 1000 });
     const inst = fight(M, [g, a]);
     wear(M, g, 'riverstone_earrings');
@@ -896,7 +896,7 @@ const cases = {
     M.HR.landHeal(g, a, 300, sc, false, M.AD.ABILITIES.stand_fast, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
     if (g.mana || a.mana) return 'a heal with no rune gave mana';
     M.HR.landHeal(g, a, 250, sc, false, M.AD.ABILITIES.greater_mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
-    if (g.mana !== 10 || a.mana) return 'a Greater Mend gave the wearer ' + g.mana + ' and the healed ' + a.mana + ' mana (want 0.5% of 2000, 10, and 0)';
+    if (g.mana !== 20 || a.mana) return 'a Greater Mend gave the wearer ' + g.mana + ' and the healed ' + a.mana + ' mana (want 1% of 2000, 20, and 0)';
     /* the piece the row used to carry, mana to the healed hero as a share of the heal (a planted row): 10% of 250 */
     g.reacts = [{ kind: 'react', id: 'mana_test', on: 'heal', family: 'water', do: 'mana', to: 'target', pm: 100 }];
     M.HR.landHeal(g, a, 250, sc, false, M.AD.ABILITIES.greater_mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
@@ -2100,7 +2100,7 @@ const mutants = [
   { name: 'the Key has no clock', case: 'ally-low-heal', edits: [[SG, "pm: 30, clockMs: 20000, per: 'target' }", "pm: 30 }"]] },
   /* (lane/designer-sig-batch5: the Key as it was, 2% once every 30 s, read 5.7 pace steps on Carter's Rest's 36 seeds, under the band) */
   { name: 'the Key at 2% and 30 s', case: 'ally-low-heal', edits: [[SG, "pm: 30, clockMs: 20000, per: 'target' }", "pm: 20, clockMs: 30000, per: 'target' }"]] },
-  { name: 'the Riverstone gives its mana to the healed', case: 'heal-mana', edits: [[SG, "{ on: 'heal', family: 'water', do: 'mana', pm: 5 }", "{ on: 'heal', family: 'water', do: 'mana', to: 'target', pm: 5 }"]] },
+  { name: 'the Riverstone gives its mana to the healed', case: 'heal-mana', edits: [[SG, "{ on: 'heal', family: 'water', do: 'mana', pm: 10 }", "{ on: 'heal', family: 'water', do: 'mana', to: 'target', pm: 10 }"]] },
   { name: 'the Tooth reads any blow', case: 'single-low-double', edits: [[SG, "{ on: 'hit', single: true, belowPm: 500, role: 'brute', do: 'echo', pm: 1000, ms: 100 }", "{ on: 'hit', belowPm: 500, role: 'brute', do: 'echo', pm: 1000, ms: 100 }"]] },
   /* (lane/signatures-batch-4, P9) */
   { name: 'the Tooth reads any monster', case: 'single-low-double', edits: [[SG, "belowPm: 500, role: 'brute', do: 'echo'", "belowPm: 500, do: 'echo'"]] },

@@ -349,7 +349,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 24 | Stoker's Ring | Ring | Pyre Field, Stoker | Fire rune spells vs a chilled target: +20% damage | Yes |
 | 25 | The Cold Candle | Necklace | Keeper Dunn | Ice rune spells: 30% chance to use no rune | Later |
 | 26 | Thrower's Ring | Ring | Carter's Rest, Slate Thrower | Earth rune shields: when one breaks, its wearer is healed for 30% of it | Later |
-| 27 | Riverstone Earrings | Earrings | Hask's Ford, Banded Pikeman | When your Water spells heal a hero, you recover 0.5% of your max mana | Yes |
+| 27 | Riverstone Earrings | Earrings | Hask's Ford, Banded Pikeman | When your Water spells heal a hero, you recover 1% of your max mana | Yes |
 | 28 | Vault Leech Ring | Ring | Catacombs, Vault Leech | Poison rune spells: Sickness moves to the nearest monster when its holder dies | Later |
 | 29 | Fledgling Claw | Necklace | Wyvern Roost, Wyvern Fledgling | Rupture rune spells: 1 more Bleed stack | Later |
 | 30 | Raft Builder's Earrings | Earrings | Hearth Chest, Silver lock | Storm rune spells: the mana they return also goes to the lowest-mana ally | No (its move isn't live) |

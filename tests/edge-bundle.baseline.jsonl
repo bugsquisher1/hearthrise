@@ -337,3 +337,4 @@
 {"id":"e8fc81f5","on":"2026-12-24","fn":"hr-accrue","bytes":6394,"why":"death replays (the last half minute before a death, kept for the Hunt Report) and training heroes counted as in town"}
 {"id":"5b4744d5","on":"2026-12-24","fn":"hr-accrue","bytes":649,"why":"the Tower and the Catacombs count a hero's gear twice"}
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
+{"id":"0ad831e4","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"Riverstone Earrings' tip says what sets it off and who gets the mana (a longer line, no new module)"}

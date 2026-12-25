@@ -91,7 +91,7 @@
 //   #42 Night Carter's Boots    ally_hit under 45% -> Blunted on the striker (in band, fails the spread: batch 4 adds a stalker filter)
 //   #24 Stoker's Ring           cast (an Ice rune spell) -> Stoked on the wearer: its next Fire rune spell +45% (statuses.js stoked)
 //   #25 The Cold Candle         saves every Ice rune spell (`every: 1`; a coin piece on the coin bar)
-//   #27 Riverstone Earrings     heal (a Water rune heal) -> 0.5% of the wearer's own max mana (a coin piece)
+//   #27 Riverstone Earrings     heal (a Water rune heal) -> 1% of the wearer's own max mana (a coin piece; Tyler 2026-12-25)
 //   #31 The Cellar Key          ally_hit under 30% -> heal that ally 2% of its max, once every 30 s an ally (sized on Carter's Rest, its home)
 //   #43 Bull's Tooth            hit (single-target) leaving a monster under 30% -> echo of all of it (in band, fails the spread: a brute filter)
 // RULED OUT, their rows as batch 3 built them until batch 4 rewrites each on its piece (HANDOFFS 2026-11-28 designer-sig-batch4): #26
@@ -285,8 +285,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', family: 'rupture', do: 'status', status: 'bleed' }] }),
   riverstone_earrings: sig({ id: 'riverstone_earrings', n: 27, name: 'Riverstone Earrings', slot: 'earrings', family: 'water',
     home: { kind: 'monster', id: 'banded_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
-    tip: 'When your Water spells heal a hero, you recover 0.5% of your max mana',
-    reacts: [{ on: 'heal', family: 'water', do: 'mana', pm: 5 }] }),
+    tip: 'When your Water spells heal a hero, you recover 1% of your max mana',
+    reacts: [{ on: 'heal', family: 'water', do: 'mana', pm: 10 }] }),
   vault_leech_ring: sig({ id: 'vault_leech_ring', n: 28, name: 'Vault Leech Ring', slot: 'ring', family: 'poison',
     home: { kind: 'monster', id: 'vault_leech' }, best: { seat: 'healer', ground: 'carters_rest' },
     tip: 'Poison rune spells: the hurt ally lowest on health heals for 60% of the damage they deal',

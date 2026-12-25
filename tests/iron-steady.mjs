@@ -35,6 +35,8 @@
 //         and over), and the medallion's hearth still turns through its pictures; what ends by itself, and a quick smooth motion, keep every frame (iron-embers.js)
 //   IY-13 in Supplies and Ammo a rule's picture, name and effect are one press that lights up whole and opens Configure Action on that item (only the name was,
 //         and the picture did nothing: owner 2026-12-24); the arrows, the percent, the count, Automation and × keep their own ground
+//   IY-14 with the browser zoomed out (90, 80, 75 and 67 %) the hero's facts beside the bag keep their own room: every row and button inside the column,
+//         none on another, nothing on the foot (outside audit 2026-12-25: Equip Upgrades lay on the last rows)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
@@ -572,6 +574,21 @@ async function checks(overrides, shots, opts) {
       if (seen < 10) fails.push('IY-12 in ' + where + ' the hearth shows ' + seen + ' of its twelve pictures in two seconds');
       await o.ctx.close();
     }
+    if (runs('IY-14')) for (const scale of [1, 0.9, 0.8, 0.75, 0.67]) {
+      const { ctx, page, up } = await open({ viewport: { width: Math.round(1920 / scale), height: Math.round(950 / scale) }, scale, before: iron, shippedFonts: true, mutateEnv: town });
+      if (!up || !(await openBag(page))) fails.push('IY-14 CONTROL: the Inventory did not open at ' + scale);
+      else {
+        if (shots) await shot(page, 'steady-zoom-' + Math.round(scale * 100));
+        const bad = await page.evaluate((b) => {
+          const col = document.querySelector(b + '.iv-col'), box = col.getBoundingClientRect(), foot = document.querySelector(b + '.iv-foot').getBoundingClientRect(), out = [];
+          const kids = [...col.querySelectorAll('.iv-sums > *, .iv-col > :not(.iv-sums)')].filter((e) => e.getClientRects().length).map((e) => ({ c: e.className, r: e.getBoundingClientRect(), over: e.scrollHeight - e.clientHeight }));
+          kids.forEach((k, i) => { if (k.over > 1) out.push(k.c + ' is ' + k.over + ' px short'); if (k.r.bottom > box.bottom + 1) out.push(k.c + ' ends ' + Math.round(k.r.bottom - box.bottom) + ' px under the column');
+            if (i && kids[i - 1].r.bottom > k.r.top + 1) out.push(k.c + ' lies on ' + kids[i - 1].c); });
+          if (box.bottom > foot.top + 1) out.push('the column lies on the foot'); if (kids.length < 6) out.push('CONTROL: ' + kids.length + ' parts'); return out; }, B);
+        if (bad.length) fails.push('IY-14 at ' + Math.round(scale * 100) + ' %: ' + bad.join('; '));
+      }
+      await ctx.close();
+    }
     if (runs('IY-13')) for (const [kind, item] of [['food', 'cooked_trout'], ['ammo', 'iron_arrows']]) {
       const { ctx, page, errors, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => {
         below(e);
@@ -638,6 +655,7 @@ const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { he
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
 const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
+  ['IY-14 the facts are held to the bag\'s height', 'src/styles/iron-inventory.css', 'min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display', 'height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display'],
   ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],
   ['IY-6 Deposit and Sell read twice', 'src/shell/windows/inventory/iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
   ['IY-6 the question widens the menu', 'src/styles/iron.css', '.hw-menu-say { contain: inline-size;', '.hw-menu-say { contain: none; padding-right: 200px !important;'],

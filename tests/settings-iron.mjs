@@ -546,7 +546,7 @@ const MUTANTS = [
   ['ST-13 the three stand ready before the server has spoken', 'src/shell/windows/settings-iron/privacy.js', "v.busy === 'privacy' || waits", "v.busy === 'privacy'"],
   ['ST-13 a refusal is not told', 'src/shell/windows/settings-iron/privacy.js', "a.ok ? '' : refusalWords(a.error, a.verb)", "''"],
   ['ST-14 a first visit is drawn before the team is heard', 'src/app/site-notice.js', 'if (!waitsForTeam(win)) { start(site); return; }', 'start(site); if (win) return;'],
-  ['ST-14 the page in play never hears the team', 'src/app/site-notice.js', '{ heard: (text) => heardTeam(win, uiOf(text)) }', '{ heard: (text) => { if (!win.document.querySelector("main.game")) heardTeam(win, uiOf(text)); } }'],
+  ['ST-14 the page in play never hears the team', 'src/app/site-notice.js', '{ heard: (text) => { heard = true; heardTeam(win, uiOf(text)); } }', '{ heard: (text) => { heard = true; if (!win.document.querySelector("main.game")) heardTeam(win, uiOf(text)); } }'],
   ['ST-14 a pick is read and never kept', 'src/shell/settings-model.js', "  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);\n", ''],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],
 ];

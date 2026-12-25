@@ -255,7 +255,7 @@ function patchInput(body, ctx, social, st) {
   /* "No player by that name" stood after her whisper came in (QA pass 14): a conversation with that name now says she is there */
   const named = st.missing && social ? st.missing.toLowerCase() : null;
   if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }
-  text(body.querySelector('.hc-msg'), st.msg);
+  text(body.querySelector('.hc-msg'), st.msg || (social && social.chat.lost ? t('hud.leaving_lost') : ''));
   if (social && social.chat.draft.rev !== st.rev) { st.rev = social.chat.draft.rev; prop(field, 'value', social.chat.draft.text); }
   /* the caret comes when the player asked for Chat (a press, or Enter on it open: window-manager.js takeCaret), never when
      the shell opened it at start, so the World's keys and the window keys still work for a player who has not typed */

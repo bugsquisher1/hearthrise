@@ -270,9 +270,9 @@ export async function artFacts(root = ROOT, opened = []) {
   const [{ ITEMS }, art, { BASIC_SUPPLIES }, sets, { atlasPaths }, mart] = await Promise.all([
     at('src/data/items.js'), at('src/data/item-art.js'), at('src/data/supply-basics.js'), at('src/data/world/atlas-sets.js'), at('src/data/world/art-budget.js'), at('src/data/monster-art.js')]);
   const png = (dir, ids) => ids.map((id) => dir + id + '.png');
-  const closed = await closedSheets(root, opened);
+  const closed = await closedSheets(root, opened), { SHEETS } = await at('src/shell/windows/town-iron/brush.js');
   return {
-    closed,
+    closed, town: Array.from(new Set(Object.values(SHEETS).flat())).filter((s) => s !== 'props').map((s) => atlasPaths(s).image),
     artSet: art.ITEM_ART_SET,
     item: png(art.PIXEL_DIR, Object.keys(ITEMS).concat(art.ITEM_ART_AHEAD)),
     head: png(mart.HEAD_DIR, mart.HEAD_ART.concat(mart.HEAD_ART_AHEAD)),
@@ -364,6 +364,7 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
   if (facts.artSet !== 'pixel') problems.push('SITE-6 ITEM_ART_SET is ' + JSON.stringify(facts.artSet) + ': the painted set it switches to is not published (LEFT_OUT).');
   for (const via of ['item', 'supply', 'ability', 'head', 'atlas']) for (const p of facts[via]) need('SITE-5', via, p, 'the ' + via + ' rows');
 
+  for (const p of facts.town) if (!site.files.has(p)) problems.push('SITE-15 ' + p + ' is what a town window paints with (town-iron/brush.js SHEETS) and is not in the site.');
   for (const p of facts.closed) if (site.files.has(p)) problems.push('SITE-15 ' + p + ' is drawn by closed grounds alone and is in the site: publishSet leaves it out until one of them opens (tools/lib/closed-art.mjs).');
 
   const missing = new Map();   // rule + path -> who asks
@@ -850,6 +851,7 @@ async function selftest() {
     hole('an ability tile is missing', 'SITE-5', 'ability'),
     hole('an atlas file is missing', 'SITE-5', 'atlas'),
     ['a closed ground\'s sheet is published: ' + shut, { ...plan, files: new Map(plan.files).set(shut, 64), read }, { ...facts, closed: facts.closed.concat(shut) }, undefined, 'SITE-15', shut],
+    ['a town window paints with a closed ground\'s sheet (Choose a Side stood on a missing road, 2026-12-25)', { ...plan, read }, { ...facts, town: facts.town.concat(shut) }, undefined, 'SITE-15', shut],
     ...(opens ? [['a ground opens and its sheets stay home: ' + opens.sheet, { ...plan, read }, opens.facts, undefined, 'SITE-5', opens.sheet]] : []),
     ['a module wires the painted item set back', grown(host, "\nimport { wiredIconMap } from '" + toArt + "';\n"), facts, undefined, 'SITE-6', 'wiredIconMap'],
     ['the item art switch is flipped to painted', { ...plan, read }, { ...facts, artSet: 'painted' }, undefined, 'SITE-6', 'ITEM_ART_SET'],

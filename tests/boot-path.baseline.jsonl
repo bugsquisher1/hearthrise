@@ -506,3 +506,4 @@
 {"id":"310241b5","on":"2026-12-25","move":{"town":{"gzipBytes":746}},"why":"Klappa's Klub and three weapons' rows, and the loot lists' other kinds (+0.7 KB)"}
 {"id":"932a4272","on":"2026-12-25","move":{"town":{"gzipBytes":91}},"why":"the Hunt Analyzer adds the gold a running Tower climb has been paid (hud-predict.js climbed)"}
 {"id":"42ab2eb4","on":"2026-12-25","move":{"town":{"gzipBytes":711}},"why":"the action bar names two target rules (Targets in Range, Targets Hit) and drops a rule that doesn't fit the next ability: action-tests.js, the engine's strikes and range counts, and their labels"}
+{"id":"5d0dd331","on":"2026-12-25","move":{"town":{"gzipBytes":540}},"why":"gear marks and groups, the Rare lock, Targets in Range where they meet (+0.5 KB)"}

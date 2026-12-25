@@ -151,7 +151,7 @@ export function growLeft(cols) {
 }
 
 /** The px of the World left under the report once the window is as tall as its stage needs, under 0 for what stands below the fold: how many more
- *  lines the heroes' columns have, or how many too many (owner 2026-12-25: "Cracked Ore I" lay under the foot). Null before it is measured. */
+ *  lines the heroes' columns have, or how many too many (owner 2026-12-25: a Trait's line lay under the foot). Null before it is measured. */
 export function roomUnder(stage) {
   const cols = stage.parentElement, frame = stage.closest('.hs-win'), world = frame && frame.parentElement, body = stage.closest('.hs-win-body');
   if (!cols || !world || !body || !cols.clientHeight) return null;

@@ -391,7 +391,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const longest = () => Math.max(0, ...[...facts.querySelectorAll('dl')].map((d) => d.children.length + (d.nextElementSibling.hidden ? 0 : 1)));
   if (!comparing || lowOf(ctx)) columns(most);
   else {
-    /* the lines the World has room for, never one under the foot (owner 2026-12-25: "Cracked Ore I" was cut in two there): the rest is behind Compare */
+    /* the lines the World has room for, never one under the foot (owner 2026-12-25: a Trait's line was cut in two there): the rest is behind Compare */
     columns(st.lines || most);
     const line = facts.querySelector('dl > div'), left = line ? roomUnder(el) : null, fits = left === null ? most : Math.max(LINES[0], Math.min(most, longest() + tall + Math.floor(left / Math.max(1, line.offsetHeight))));
     if (fits !== (st.lines || most)) columns(st.lines = fits);

@@ -41,7 +41,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Hunt loot goes to Storage when a bag is full.** A hunt ends for a full bag only when Storage is full too. After a party is wiped out on Bold, its heroes go back to Steady.
 
-**Crossbows need both hands.** A shield worn with a crossbow goes back to the hero's bag.
+**Crossbows need both hands.** A shield worn with a crossbow goes back to the hero's bag. Two crossbow abilities hit for less: Skewer deals 135% of a basic attack, down from 165%, and Firepot's Burning Ground deals 15% a second at the first rune strength, down from 19%.
 
 **Smoother fights.** 168 attacks, falls and walks are redrawn, and swings land when their damage does.
 

@@ -2,9 +2,9 @@
 // reactions.js `answer`, react-queue.js `mine` and `while`). Run by run-all.mjs.
 //
 //   swing-follows    Hobb's Come-Along: a Full Circle strikes what Reap pulled 0.4 s after it, takes no mana, no rune and no lane, starts no cooldown of its own and
-//                    waits for none; a bar with Harvest Ring swings that, an empty one Full Circle; once a Reap; another move, or no Signature, sends nothing
-//   sower-readies    Sower's Regret: a monster the wearer pulled that falls readies Reap, whoever felled it; not one never pulled, one another hero pulled, or
-//                    one that fell after the six seconds
+//                    waits for none; a bar with Harvest Ring swings that, an empty one Full Circle; its hit alone, no status and no cooldown cut; once a Reap; another move, or no Signature, sends nothing
+//   sower-readies    Sower's Regret: a monster the wearer pulled that falls bursts on every enemy beside it and readies Reap, whoever felled it; not one never pulled, one another hero pulled, or
+//                    one that fell after the mark ran out; without it a pull is remembered six seconds, as ever
 //   answered         The Gatekeeper's Answer: each hit taken in Shield Brace or Hold Ground throws one back, at a distance and beside the hero, for its share of a plain
 //                    attack; without the stance, through a wall, or for a hero with no Signature, nothing
 //   spitted          The Old Splinter: Impale strikes all five in a line, bleeding each, Barbed Spear the same with its barb; nothing off the line; two without the
@@ -65,21 +65,35 @@ const cases = {
     x.h.cds = { full_circle: x.sc.atMs + 8000 }; x.mons.forEach((m, i) => { m.x = pack[i].x; m.y = pack[i].y; }); x.inst.world.units = x.inst.world.units.slice();
     x.cast('reap'); if (casts(x.run(400), 'full_circle').length !== 1) return 'it waits for Full Circle\'s own cooldown';
     const h = await worn(M, 'hobbs_come_along', pack, SCYTHE, 1, [slot('harvest_ring')]);
-    h.h.cds = { harvest_ring: 60000 }; h.cast('reap');
+    h.h.cds = { harvest_ring: 60000 }; h.cast('reap'); const reap = h.h.cds.reap;
     if (casts(h.run(400), 'harvest_ring').length !== 1) return 'with Harvest Ring on the bar it swings ' + casts(h.sc.events).map((e) => e.ability);
+    if (h.h.cds.reap !== reap) return 'the free swing cuts Reap\'s own cooldown';
     for (const [why, id, move] of [['a Long Cut', 'hobbs_come_along', 'long_cut'], ['no Signature', null, 'reap'], ['another Signature', 'sowers_regret', 'reap']]) {
       const y = await worn(M, id, [...pack, { x: 13, y: 3 }], SCYTHE); y.cast(move); if (casts(y.run(1000)).length) return why + ' sends a swing';
     }
     return null;
   },
   'sower-readies': async (M) => {
+    const kept = (await of(M, 'src/data/signatures.js')).SIGNATURES.sowers_regret.keeps.ms;
     const pack = [{ x: 16, y: 3 }, { x: 16, y: 4 }, { x: 13, y: 3 }];
     const go = async (then, over) => { const x = await worn(M, 'sowers_regret', pack, SCYTHE); x.cast('reap'); const mate = hero(M, 2, 11, 3, { ...BIG, role: 'ranger', maxHit: 10 }); x.w.units.push(mate); x.inst.reactors = undefined; then(x, mate); return x.h.cds.reap > x.sc.atMs ? 'cooling' : 'ready'; };
     if (await go(() => {}) !== 'cooling') return 'Reap is ready with nobody dead';
     if (await go((x) => x.struck(x.h, x.mons[0], 60000)) !== 'ready') return 'its own kill leaves Reap cooling';
     if (await go((x, mate) => x.struck(mate, x.mons[0], 60000)) !== 'ready') return 'a mate\'s kill leaves Reap cooling';
     if (await go((x) => x.struck(x.h, x.mons[2], 60000)) !== 'cooling') return 'one it never pulled readied Reap';
-    if (await go((x) => { x.run(6000); x.struck(x.h, x.mons[0], 60000); }) !== 'cooling') return 'one that fell after six seconds readied Reap';
+    if (await go((x) => { x.run(9000); x.struck(x.h, x.mons[0], 60000); }) !== 'ready') return 'one that fell nine seconds after the pull left Reap cooling';
+    const late = await go((x) => { x.h.cds.reap = 99000; x.run(kept); x.struck(x.h, x.mons[0], 60000); });
+    if (late !== 'cooling') return 'one that fell after the mark ran out readied Reap';
+    const { SIGNATURES } = await of(M, 'src/data/signatures.js'), pm = SIGNATURES.sowers_regret.reacts.find((r) => r.do === 'burst').pm;
+    for (const [why, i, want] of [['a pulled one', 0, Math.floor((BIG.maxHp * pm) / 1000)], ['one it never pulled', 2, 0]]) {
+      const b = await worn(M, 'sowers_regret', [...pack, { x: 19, y: 9 }], SCYTHE); b.cast('reap');
+      const beside = b.mons.filter((m, j) => j !== i && Math.max(Math.abs(m.x - b.mons[i].x), Math.abs(m.y - b.mons[i].y)) <= 1), was = b.mons.map(lost), ev = b.struck(b.h, b.mons[i], 60000), hit = ev.filter((e) => e.type === 'dmg' && e.ability === 'burst');
+      if (!beside.length) return 'CONTROL: nothing stands beside ' + why;
+      if (want ? hit.length !== beside.length || beside.some((m) => lost(m) - was[b.mons.indexOf(m)] !== want) : hit.length) return why + ' burst on ' + hit.length + ' of ' + beside.length + ', ' + beside.map((m) => lost(m) - was[b.mons.indexOf(m)]) + ', want ' + want;
+      if (lost(b.mons[3])) return 'the burst reached one far off';
+    }
+    const plain = await worn(M, 'hobbs_come_along', pack, SCYTHE); plain.cast('reap'); plain.run(6000);
+    if (holds(plain.mons[0], 'pulled')) return 'another Signature remembers a pull past six seconds';
     if (await go((x, mate) => { M.status.applyStatus(x.inst, x.mons[2], M.status.statusRow('pulled'), { u: mate.id, maxHit: 1, runeTier: 1 }, x.sc); x.struck(x.h, x.mons[2], 60000); }) !== 'cooling') return 'another hero\'s pull readied Reap';
     return null;
   },
@@ -192,6 +206,8 @@ const mutants = [
   { name: 'the swing never comes', case: 'swing-follows', edits: [[AB, '    if (after) castExtra(inst, u, after, sc);\n', '']] },
   { name: 'the swing starts its own cooldown', case: 'swing-follows', edits: [[AB, "  if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]", "  u.cds = Object.assign({}, u.cds || {}, { [row.id]"]] },
   { name: 'every move sends the swing', case: 'swing-follows', edits: [[SM, 'if (f && isMove(row.id, f.of))', 'if (f)']] },
+  { name: 'the free swing cuts Reap\'s cooldown', case: 'swing-follows', edits: [[AB, 'row: plainOf(row)', 'row']] },
+  { name: 'a pull is forgotten after six seconds', case: 'sower-readies', edits: [['src/core/hunt/status.js', 'keptFor(by, row.id, lastsFor(by, row, row.durationMs))', 'lastsFor(by, row, row.durationMs)']] },
   { name: 'anybody\'s pull readies Reap', case: 'sower-readies', edits: [[RQ, 'st.src === u.id && ', '']] },
   { name: 'it answers with no stance up', case: 'answered', edits: [[RQ, 'row.while === undefined || row.while.some((id) => carries(u, id))', 'true']] },
   { name: 'the answer is a whole attack', case: 'answered', edits: [[RX, '{ id: row.id, mult: row.pm }', '{ id: row.id }']] },

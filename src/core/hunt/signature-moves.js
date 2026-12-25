@@ -2,7 +2,7 @@
 // src/core/hunt/signature-moves.js — THE SIGNATURES THAT CHANGE A MOVE ITSELF: the Chain Scythe's, the Javelin's and the Grimoire's
 // (src/data/signatures.js #56 to #62; Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction, read off the worn Signature:
 //
-//   follows   (Hobb's Come-Along) `move` swings by itself `ms` after a cast of `of` landed: no mana, no lane, no rune, and its own cooldown neither read nor
+//   follows   (Hobb's Come-Along) `move` swings by itself `ms` after a cast of `of` landed, for its hit alone (plainOf: no status, no cooldown cut): no mana, no lane, no rune, and its own cooldown neither read nor
 //             started. The wait is a clock on the wearer's cooldowns ('~f:<id>'), persisted with them, so a settle cut between the two keeps the swing.
 //   skewers   (The Old Splinter) `of`'s moves fly on through every enemy in a line `len` tiles long: the row is that line wherever it is read
 //             (talent-rows.js shapeNow), so the bar counts and aims the shape the cast lands.
@@ -32,6 +32,18 @@ export function followDue(u, atMs) {
   u.cds = Object.assign({}, u.cds);
   delete u.cds[clockKey(u)];
   return f.move;
+}
+
+const PLAIN = new WeakMap();
+/** Ability row `row` as a Signature sends it: its hit alone, no status left and no cooldown cut. */
+export function plainOf(row) {
+  if (!PLAIN.has(row)) { const { status, hastens, ...hit } = row; PLAIN.set(row, Object.freeze(hit)); }
+  return PLAIN.get(row);
+}
+/** How long status `id` laid by hero `u` runs, `ms` by itself: a pull's mark as long as the Signature keeps it. */
+export function keptFor(u, id, ms) {
+  const k = (sigOf(u) || {}).keeps;
+  return k && k.status === id ? Math.max(k.ms, ms) : ms;
 }
 
 const LONG = new WeakMap();

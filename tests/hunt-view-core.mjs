@@ -225,6 +225,7 @@ async function rules(M) {
       const spit = move('spit', 420).filter((e, i) => i !== 3 && i !== 4), [near, far] = [when(spit, 2)[0], when(spit, 3)[0]], back = M.BM.hopsOf(spit[0], 0, spot);
       ok('TL-18', near > 60 && far > near + 40 && far <= 420 && back.length === 2 && back[0][1].push.x > 0.2 && inked(spit[0], near) > 20 && M.BM.bigFx(spit[0], 0, spot)[0].life > far, 'the javelin strikes the near foe first and flies on past the last, got ' + JSON.stringify([near, far, back]));
       const threw = (ability, t) => inked({ type: 'dmg', atMs: at, u: 1, t: 2, amount: 4, ability }, t); ok('TL-18', threw('gatekeepers_answer', 150) > 20 && threw('gatekeepers_answer', 230) === 0 && threw('basic', 150) === 0, 'the answer is a javelin in flight, and a basic attack is not');
+      ok('TL-18', threw('burst', 120) > 60, 'a bursting body shows on whom it strikes');
       const pages = (status) => inked({ type: 'status_on', atMs: at, u: 1, t: 3, from: 2, status }, 420); ok('TL-18', pages('last_page') > 60 && pages('last_page') < pages('slow_rot') * 0.6, 'a Last Page that falls on many leaves them in view, got ' + pages('last_page') + ' of ' + pages('slow_rot'));
     }
     let played = []; tl.subscribe((e) => played.push(e.type)); tl.advance(c + boom - 1); const early = played.join(); tl.advance(c + boom + 1);
@@ -743,6 +744,7 @@ const MUTANTS = [
   ['the wave strikes everything at once (TL-18)', 'src/hunt-view/big-moves.js', 'const out = Math.round(reachMs(', 'const out = Math.round(0 * reachMs('],
   ['the wave throws whom it never Stunned (TL-18)', 'src/hunt-view/big-moves.js', 'tug || p.shoved', 'true'],
   ['the javelin strikes the whole line at once (TL-18)', 'src/hunt-view/big-moves.js', 'Math.round(d * SPIT.eachMs)', 'Math.round(1 * SPIT.eachMs)'],
+  ['a burst is never drawn (TL-18)', 'src/hunt-view/big-moves.js', "ev.ability === 'burst'", 'false'],
   ['the answer is never drawn (TL-18)', 'src/hunt-view/big-moves.js', "ev.ability === 'gatekeepers_answer'", 'false'],
   ['a tugged foe never comes back (TL-18)', 'src/hunt-view/big-moves.js', '  if (t <= 0 || t >= hop.ms) return 0;', '  if (t <= 0) return 0; if (t >= hop.ms) return 1;'],
   ['the fuses all go off at once (TL-18)', 'src/hunt-view/big-moves.js', 'Math.round(ms - 620 + i * each)', 'Math.round(ms - 620)'],

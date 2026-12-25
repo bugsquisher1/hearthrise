@@ -20,6 +20,7 @@
 //        is struck, and knocked back a little, as the point goes through it (spitOf).
 //   HM-12 AN ANSWER (The Gatekeeper's Answer): the javelin thrown back at whoever struck, drawn at its full length for the bolt's flight. A Last Page that falls on many
 //        sends few pages to each, so the enemies stay in view.
+//   HM-13 A BURSTING BODY (Sower's Regret, Hall Fire Wand): fire on each enemy the fallen one's burst strikes.
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { GATHER_MOTION } from '../data/world/motion.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
@@ -229,6 +230,10 @@ export function bigFx(ev, start, spot, open) {
       const k = age / ANSWER_MS, hand = mid(a.x, a.y), tip = mid(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k);
       return javelinPixels(...tip, Math.atan2(b.y - a.y, b.x - a.x), -1, Math.hypot(tip[0] - hand[0], tip[1] - hand[1]) + 8, alpha);
     } }] : [];
+  }
+  if (ev.type === 'dmg' && ev.ability === 'burst') {
+    const at = spot(ev.t, start);
+    return at ? [{ start, life: BIG_MOVE_LOOK.blastMs, lift: 0.4, by, x: at.x, y: at.y, paint: ([x, y], age, alpha) => blastPixels(x, y, age, FIRE, alpha, 0.5) }] : [];
   }
   if (ev.type === 'status_on' && Number.isInteger(ev.from)) {
     const a = spot(ev.from, start), b = spot(ev.t, start), n = ev.status === 'last_page' ? PAGE.few : PAGE.n;

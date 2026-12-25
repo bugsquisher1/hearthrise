@@ -160,7 +160,7 @@ const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best
   ...(row.saves ? { saves: Object.freeze({ ...row.saves }) } : {}),
   ...(row.costs ? { costs: Object.freeze({ ...row.costs }) } : {}), ...(row.aura ? { aura: Object.freeze({ ...row.aura }) } : {}), ...(row.save ? { save: Object.freeze({ ...row.save }) } : {}),
   ...(row.gathers ? { gathers: Object.freeze({ ...row.gathers }) } : {}),
-  ...Object.fromEntries(['follows', 'skewers', 'also'].filter((k) => row[k]).map((k) => [k, Object.freeze({ ...row[k], ...(Array.isArray(row[k].of) ? { of: Object.freeze(row[k].of) } : {}) })])),
+  ...Object.fromEntries(['follows', 'skewers', 'also', 'keeps'].filter((k) => row[k]).map((k) => [k, Object.freeze({ ...row[k], ...(Array.isArray(row[k].of) ? { of: Object.freeze(row[k].of) } : {}) })])),
   ...(row.raise ? { raise: Object.freeze({ ...row.raise }) } : {}),
   reacts: Object.freeze(row.reacts.map((r) => Object.freeze({ ...r }))) });
 
@@ -416,23 +416,28 @@ export const SIGNATURES = Object.freeze({
     tip: 'Sweeping Blow hits 3 or more: your next Sunder Armor or Anvil Drop deals double damage',
     reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
   /* THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S, two each (Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction is
-     src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas. */
+     src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas.
+     STRENGTHS, seven real parties, Bold at Depth 25, one hero on the weapon, kills against the same hero with none (four one-hour hunts each,
+     on the balance update and the rune moves): Come-Along up to +4% (with the swing's own Bleed it was +5 to 17%), Answer +2.5 to 4% when its hero leads
+     and nothing behind another tank, Next of Kin +2 to 6%, Old Splinter +2 to 4%, Long List +3 to 7%. A Reap made ready read nothing: the burst is Sower's Regret's worth
+     (at 30% it was +5 to 15%). */
   hobbs_come_along: sig({ id: 'hobbs_come_along', n: 56, name: 'Hobb\'s Come-Along', slot: 'weapon', weapon: 'axe', move: 'reap',
     home: { kind: 'monster', id: 'foreman_hobb' }, best: { seat: 'melee_dps', ground: 'hobbs_fell' },
-    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. It uses no rune and leaves its cooldown alone',
+    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. It deals its damage only, uses no rune and starts no cooldown',
     follows: { of: 'reap', move: 'full_circle', ms: 400 }, reacts: [] }),
   gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
     home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
-    tip: 'During Shield Brace or Hold Ground: every hit you take throws a free javelin at the attacker for 50% of a basic attack',
-    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held'], do: 'answer', pm: 500 }] }),
+    tip: 'During Shield Brace or Hold Ground: every hit you take throws a free javelin at the attacker for 70% of a basic attack',
+    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held'], do: 'answer', pm: 700 }] }),
   next_of_kin: sig({ id: 'next_of_kin', n: 58, name: 'Next of Kin', slot: 'weapon', weapon: 'magic', move: 'slow_rot',
     home: { kind: 'monster', id: 'ledger_wight' }, best: { seat: 'mage', ground: 'hasks_ford' },
     tip: 'Slow Rot or Kindling Page: also hits the nearest other enemy within 5 tiles',
     also: { of: ['slow_rot', 'kindling_page'], to: 'near', r: 5 }, reacts: [] }),
   sowers_regret: sig({ id: 'sowers_regret', n: 60, name: 'Sower\'s Regret', slot: 'weapon', weapon: 'axe', move: 'reap',
     home: { kind: 'monster', id: 'ash_sower' }, best: { seat: 'melee_dps', ground: 'ash_gardens' },
-    tip: 'When an enemy dies within 6s of being pulled by you: Reap is ready again',
-    reacts: [{ on: 'death', has: 'pulled', mine: true, do: 'ready', move: 'reap' }] }),
+    tip: 'When an enemy dies within 15s of being pulled by you: its body bursts, dealing 15% of its max health to enemies next to it, and Reap is ready again',
+    keeps: { status: 'pulled', ms: 15000 },
+    reacts: [{ on: 'death', has: 'pulled', mine: true, do: 'ready', move: 'reap' }, { on: 'death', has: 'pulled', mine: true, do: 'burst', pm: 150, r: 1 }] }),
   old_splinter: sig({ id: 'old_splinter', n: 61, name: 'The Old Splinter', slot: 'weapon', weapon: 'ranged', move: 'impale',
     home: { kind: 'monster', id: 'yard_bull' }, best: { seat: 'skirmisher', ground: 'the_tanyards' },
     tip: 'Impale or Barbed Spear: goes through every enemy in a line 5 tiles long',

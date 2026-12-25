@@ -113,10 +113,10 @@ export const SIGNATURES = {
   'Sower\'s Regret': 'Żal Siewcy',
   'The Old Splinter': 'Stara Drzazga',
   'The Hag\'s Long List': 'Długa Lista Wiedźmy',
-  'Reap: a free Full Circle or Harvest Ring follows at once. It uses no rune and leaves its cooldown alone': 'Żniwo: od razu następuje darmowy Pełny Krąg lub Krąg Żniw. Nie zużywa runy i nie rusza swojego odnowienia',
+  'Reap: a free Full Circle or Harvest Ring follows at once. It deals its damage only, uses no rune and starts no cooldown': 'Żniwo: od razu następuje darmowy Pełny Krąg lub Krąg Żniw. Zadaje same obrażenia, nie zużywa runy i nie uruchamia odnowienia',
   'During Shield Brace or Hold Ground: every hit you take throws a free javelin at the attacker for #% of a basic attack': 'Podczas zdolności Wzniesiona Tarcza lub Utrzymanie Pozycji: każdy otrzymany cios ciska w atakującego darmowy oszczep za #% zwykłego ataku',
   'Slow Rot or Kindling Page: also hits the nearest other enemy within # tiles': 'Powolny Rozkład lub Płonąca Strona: trafia też najbliższego innego wroga w promieniu # pól',
-  'When an enemy dies within #s of being pulled by you: Reap is ready again': 'Gdy wróg ginie w ciągu # s od przyciągnięcia przez twojego bohatera: Żniwo jest znów gotowe',
+  'When an enemy dies within #s of being pulled by you: its body bursts, dealing #% of its max health to enemies next to it, and Reap is ready again': 'Gdy wróg ginie w ciągu # s od przyciągnięcia przez twojego bohatera: jego ciało wybucha, zadając sąsiednim wrogom #% jego maks. zdrowia, a Żniwo jest znów gotowe',
   'Impale or Barbed Spear: goes through every enemy in a line # tiles long': 'Przebicie lub Kolczasty Oszczep: przechodzi przez wszystkich wrogów w linii o długości # pól',
   'Last Page: also hits every enemy with your Slow Rot or Kindling Page': 'Ostatnia Strona: trafia też wszystkich wrogów z twoim Powolnym Rozkładem lub Płonącą Stroną',
 };

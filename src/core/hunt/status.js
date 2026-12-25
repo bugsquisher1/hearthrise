@@ -47,6 +47,7 @@ import { MONSTERS } from '../../data/monsters.js';
 import { cheb } from './grid.js';
 import { ABILITIES, isMove } from '../../data/abilities.js';
 import { lastsFor } from './trait-acts.js';
+import { keptFor } from './signature-moves.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -194,7 +195,7 @@ export function applyStatus(inst, unit, row, source, sc) {
   let list = stacksOf(unit).slice();
   const src = source && Number.isSafeInteger(source.u) ? source.u : null;
   /* (a worn `linger`, trait-acts.js: `lg` on a stack that runs past its row's time. `exact`: layStack sets the time itself) */
-  const runs = source && source.exact ? row.durationMs : lastsFor(src === null ? null : inst.world.units.find((x) => x.id === src), row, row.durationMs);
+  const by = src === null ? null : inst.world.units.find((x) => x.id === src), runs = source && source.exact ? row.durationMs : keptFor(by, row.id, lastsFor(by, row, row.durationMs));
   const lg = runs > row.durationMs;
   const fresh = () => ({ s: row.id, src, left: runs, next: ticks(row) ? row.everyMs : 0, scale, ...(at ? { at: [at[0], at[1]] } : {}), ...(lg ? { lg: 1 } : {}) });
   if (row.refresh === 'keep') {

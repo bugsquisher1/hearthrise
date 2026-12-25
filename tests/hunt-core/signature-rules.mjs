@@ -274,6 +274,8 @@ const cases = {
       if (f && !(Object.keys(f).sort().join() === 'move,ms,of' && M.AD.ABILITIES[f.of] && M.AD.ABILITIES[f.move] && f.of !== f.move && f.of === s.move && wait(f.ms))) return id + ': follows ' + JSON.stringify(f);
       if (sk && !(Object.keys(sk).sort().join() === 'len,ms,of' && areMoves(sk.of) && sk.of.includes(s.move) && tiles(sk.len, 8) && wait(sk.ms))) return id + ': skewers ' + JSON.stringify(sk);
       if (al && !(areMoves(al.of) && al.of.includes(s.move) && ((al.to === 'near' && Object.keys(al).sort().join() === 'of,r,to' && tiles(al.r, 8)) || (al.to === 'cursed' && Object.keys(al).sort().join() === 'of,to')))) return id + ': also ' + JSON.stringify(al);
+      const kp = s.keeps;
+      if (kp && !(Object.keys(kp).sort().join() === 'ms,status' && M.ST.STATUSES[kp.status] && kp.ms > M.ST.STATUSES[kp.status].durationMs && kp.ms <= 30000 && kp.ms % 100 === 0)) return id + ': keeps ' + JSON.stringify(kp);
       if (!s.reacts.length && !s.saves && !c && !a && !s.save && !rz && !g && !f && !sk && !al) return id + ': a Signature with no rule';
     }
     const slots = new Set(Object.values(M.ITEMS).map((it) => it.slot).filter(Boolean)), kinds = new Set(Object.values(M.ITEMS).map((it) => it.weaponType).filter(Boolean));

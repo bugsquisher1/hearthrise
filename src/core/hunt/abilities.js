@@ -86,7 +86,7 @@ import { landHeal as healOne, landShell, castReturns, giveBack } from './heal-ru
 import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
 import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
-import { alsoOn, followDue, sendAfter } from './signature-moves.js';
+import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
@@ -1016,7 +1016,7 @@ function castOrder(inst) {
 }
 
 /* THE MOVE A WORN SIGNATURE SENDS AFTER ANOTHER (signature-moves.js `follows`): `move`, or the row the bar holds in its place, as hero `u` casts it: at the
-   version and strength its next own cast would have (the basic one with no rune for it), nothing paid, nobody's turn or cooldown taken. */
+   version and strength its next own cast would have (the basic one with no rune for it), its hit alone, nothing paid, nobody's turn or cooldown taken. */
 function castExtra(inst, u, move, sc) {
   const h = inst.heroes && inst.heroes[u.id], R = rowsFor(u);
   if (!h || !h.hs) return false;
@@ -1025,7 +1025,7 @@ function castExtra(inst, u, move, sc) {
   if (!t) return false;
   const s = slot ? suppliesFor(h, row, slot.action, null) : { why: 'no_slot' }, version = s.why ? 1 : s.version;
   const pm = Math.floor((versionOf(row, version).outPm * (s.why ? (row.rune ? BASIC_PM : 1000) : s.pm)) / 1000);
-  return fire(inst, u, { row, target: t, lines: [], version, mana: 0, train: 0, pm, free: true, extra: true }, sc);
+  return fire(inst, u, { row: plainOf(row), target: t, lines: [], version, mana: 0, train: 0, pm, free: true, extra: true }, sc);
 }
 
 /** Attack hook: each hero fires its first usable ability; between pulls, its first usable heal or shield (`mends`). */

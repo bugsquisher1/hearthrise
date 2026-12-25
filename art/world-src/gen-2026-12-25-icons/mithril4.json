@@ -1,0 +1,35 @@
+{
+ "description": "a single game item icon for an inventory bag, 32 px pixel art, one bold unmistakable silhouette that fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "mithril": {
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "items": {
+    "mithril_scythe_a": "bright silver metal with pale teal shine, slim and elegant, a fierce war scythe with one huge wide sweeping crescent blade with a sharp back spike, dark wrapped pole, a short chain at the end",
+    "mithril_scythe_b": "bright silver metal with pale teal shine, slim and elegant, a war scythe with two crescent blades stacked one above the other on the same side of a dark pole, a chain at the end",
+    "mithril_hatchets_a": "bright silver metal with pale teal shine, slim and elegant, a crossed pair of light axes, each blade a long swept crescent with a needle sharp lower point, dark wrapped handles",
+    "mithril_hatchets_b": "bright silver metal with pale teal shine, slim and elegant, a crossed pair of axes with blades shaped like hawk wings, dark blue handles",
+    "mithril_sword_a": "bright silver metal with pale teal shine, slim and elegant, a long slender sword with a gentle curve and a crescent moon guard, a dark blue grip",
+    "mithril_sword_b": "bright silver metal with pale teal shine, slim and elegant, a narrow elegant longsword with a deep groove down the blade and swept up guard tips",
+    "mithril_warhammer_a": "bright silver metal with pale teal shine, slim and elegant, a long hammer with a small faceted head and a long curved falcon beak at the back",
+    "mithril_warhammer_b": "bright silver metal with pale teal shine, slim and elegant, a warhammer with a six sided head and swept ridges like wind, dark blue handle",
+    "mithril_javelin_a": "bright silver metal with pale teal shine, slim and elegant, a throwing spear with a very long slender leaf blade and two small swept barbs, dark blue pole",
+    "mithril_helm_a": "bright silver metal with pale teal shine, slim and elegant, a knight helmet with a tall smooth pointed crown and a narrow Y shaped face opening",
+    "mithril_helm_b": "bright silver metal with pale teal shine, slim and elegant, a helmet with a hawk beak visor and a swept back ridge",
+    "mithril_platebody_a": "bright silver metal with pale teal shine, slim and elegant, a chest armour with a sharp raised center ridge, narrow waist, layered pointed shoulder plates, dark blue cloth under it",
+    "mithril_platebody_b": "bright silver metal with pale teal shine, slim and elegant, a chest armour of small overlapping scales with a high collar and smooth round shoulders",
+    "mithril_platelegs_a": "bright silver metal with pale teal shine, slim and elegant, leg armour with long slim pointed knee plates and scale mail at the thighs",
+    "mithril_boots_a": "bright silver metal with pale teal shine, slim and elegant, a pair of slim knee high armoured boots with pointed toes and layered ankle plates, dark blue straps",
+    "mithril_boots_b": "bright silver metal with pale teal shine, slim and elegant, a pair of light armoured boots with a sharp swept spur at each heel",
+    "mithril_gauntlets_a": "bright silver metal with pale teal shine, slim and elegant, a pair of slim gauntlets with long pointed cuffs and layered finger plates",
+    "mithril_belt_a": "bright silver metal with pale teal shine, slim and elegant, a belt of linked silver plates with a large crescent moon buckle",
+    "mithril_faced_shield_a": "bright silver metal with pale teal shine, slim and elegant, a tall kite shield with a smooth silver face, a raised center ridge and a dark blue rim",
+    "mithril_faced_shield_b": "bright silver metal with pale teal shine, slim and elegant, a rounded shield with a silver face and a crescent moon boss"
+   }
+  }
+ }
+}

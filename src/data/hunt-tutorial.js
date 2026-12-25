@@ -723,9 +723,9 @@ function struckSpell(f) {
   return f.slots.findIndex((s) => on(s) && s.type === 'ability' && s.usable === false && !!ABILITIES[s.id] && ABILITIES[s.id].active
     && !!ABILITIES[s.id].rune && (!f.discipline || ABILITIES[s.id].disciplines.includes(f.discipline)));
 }
-/* A TEST ON A COUNT A SLOT WAITS FOR: 2 or more monsters in its area, or 2 or more heroes hurt (what the bar marks, src/shell/slot-waits.js MARKS), or null. */
+/* A TEST ON A COUNT A SLOT WAITS FOR: 2 or more monsters in its area or in range, or 2 or more heroes hurt (what the bar marks, src/shell/slot-waits.js MARKS), or null. */
 const countWait = (s) => (s && Array.isArray(s.conditions)
-  && s.conditions.find((c) => c && ['enemies_in_aoe', 'allies_below'].includes(c.metric) && c.op === 'gte' && Number.isInteger(c.value) && c.value > 1)) || null;
+  && s.conditions.find((c) => c && ['enemies_in_aoe', 'enemies_in_range', 'allies_below'].includes(c.metric) && c.op === 'gte' && Number.isInteger(c.value) && c.value > 1)) || null;
 /* A move behind a skill level (abilities.js `unlock`, the area moves) the server's skills do not reach yet; unknown skills read as locked (fail safe).
    Such a slot waits for the LEVEL, not for its count (a new Ranger's Raking Shot waits for Ranged 10), so the count card is not its story. */
 const underUnlock = (f, row) => !!row.unlock && !(skillLevelFromXp(abilitySkill(row), xpIn(f, abilitySkill(row)) ?? -1) >= row.unlock);

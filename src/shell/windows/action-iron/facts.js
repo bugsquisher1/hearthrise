@@ -40,6 +40,7 @@ function targetsOf(r) {
   if (s && s.shape === 'line') return t('configure.to_line', { n: s.len });
   if (s && s.shape === 'ring') return s.r > 1 ? t('configure.to_within', { n: s.r }) : r.maxHits ? t('configure.to_adjacent_max', { n: r.maxHits }) : t('configure.to_adjacent');
   if (s) return t('configure.to_area', { n: s.n });
+  if (r.spreads) return t('configure.to_area', { n: 2 * r.spreads + 1 });   // what its Targets Hit counts (conditions.js spreadAim)
   return r.target === 'taunt' ? t('configure.to_near') : r.target === 'self' ? t('configure.to_self') : r.target === 'ally' ? t('configure.to_ally') : r.target === 'party' ? t('configure.to_party', { n: r.radius }) : t('configure.to_one');
 }
 const landsLabel = (r) => (landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : 'ironhud.healing');

@@ -1,0 +1,4 @@
+{
+  "why": "v0.3.48: the 17 jobs that weren't green in full run 51703526106. The release ships when these pass on the corrected commit, so they get machines first. The next set empties this list: \"why\": \"\", \"jobs\": [], then node tests/ci-shape.mjs --write.",
+  "jobs": ["client-guards", "client-guards-4", "client-guards-5", "db-replay", "db-replay-11", "db-replay-15", "db-replay-16", "db-replay-17", "economy-selftests", "economy-selftests-2", "in-page-3", "in-page-9", "in-page-45", "in-page-75", "in-page-76", "utc-midnight-replay", "utc-midnight-replay-2"]
+}

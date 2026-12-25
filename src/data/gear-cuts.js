@@ -11,6 +11,7 @@
 //   True / Heavy             weapons: more accuracy and less damage, or the other way
 //   Fine                     either: the standard shape three item Levels up (lane/hunt-drops, gear-profiles.js FINE). Not a cut: a plain
 //                            upgrade on its base, at the same wear Level, never cut as well. Its row says `fine: true` and no `cut`
+//   Masterwork             a Fine piece a crafter finished (gear-profiles.js MASTERWORK): `masterwork: true`, no `cut`, and never dropped
 // A cut is a SIDEGRADE: same budget, another shape. Which one a hero wants is the seat it plays and the ground it hunts, so a four comes
 // home to "the Reinforced boots are the tank's, the Fitted ones the ranger's", and Wear upgrades never puts one on by itself (a trade is
 // the player's call: src/core/upgrade-pick.js). A cut sells for its base's price exactly (supabase/functions/hr-accrue/catalogue.js
@@ -24,12 +25,12 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { GEAR_CUTS, FINE, cutDelta, gearStatsOf } from './gear-profiles.js';
+import { GEAR_CUTS, FINE, MASTERWORK, cutDelta, gearStatsOf } from './gear-profiles.js';
 import { GEAR_LADDERS } from './gear-tiers.js';
-import { CUT_STEPS, FINE_STEPS } from './gear-stats.generated.js';
+import { CUT_STEPS, FINE_STEPS, MASTERWORK_STEPS } from './gear-stats.generated.js';
 
 /* the word a cut puts before its base's name (genre words, one a cut: 10 player text) */
-export const CUT_WORDS = Object.freeze({ reinforced: 'Reinforced', fitted: 'Fitted', true: 'True', heavy: 'Heavy', fine: 'Fine' });
+export const CUT_WORDS = Object.freeze({ reinforced: 'Reinforced', fitted: 'Fitted', true: 'True', heavy: 'Heavy', fine: 'Fine', masterwork: 'Masterwork' });
 /* the cuts each kind of piece comes in, in the order a drop's die lands them after the standard piece */
 export const CUTS_BY_KIND = Object.freeze({ armor: Object.freeze(['reinforced', 'fitted', 'fine']), weapon: Object.freeze(['true', 'heavy', 'fine']) });
 /* the share of a plain drop each shape takes, permille */
@@ -58,9 +59,15 @@ export const CUT_IDS = Object.freeze((() => {
   return out;
 })());
 
-/** cut id -> { base, cut }. */
-export const CUT_OF = Object.freeze(Object.fromEntries(Object.entries(CUT_IDS).flatMap(([base, cuts]) =>
-  Object.entries(cuts).map(([cut, id]) => [id, Object.freeze({ base, cut })]))));
+/* THE MASTERWORK PIECES (base ids): the sample of five (CLAUDE.md section 10, no mass generation), Steel's weapon for a tank, a hammer, a healer and an
+   archer and the heaviest slot of armor. A new one is a row here and its trade recipe (src/data/trades.js FINISH_KINDS, KIT_BATCHES). */
+export const MASTERWORK_BASES = Object.freeze(['steel_sword', 'steel_warhammer', 'steel_platebody', 'willow_staff', 'willow_longbow']);
+export const masterworkOf = (base) => base + '_masterwork';
+
+/** cut id -> { base, cut }: the shapes a drop lands in, and the Masterwork pieces a crafter makes. */
+export const CUT_OF = Object.freeze(Object.fromEntries([...Object.entries(CUT_IDS).flatMap(([base, cuts]) =>
+  Object.entries(cuts).map(([cut, id]) => [id, Object.freeze({ base, cut })])),
+...MASTERWORK_BASES.map((base) => [masterworkOf(base), Object.freeze({ base, cut: 'masterwork' })])]));
 
 /** The base piece of `id` (itself when it is no cut). */
 export const baseOfCut = (id) => (own(CUT_OF, id) ? CUT_OF[id].base : id);
@@ -102,15 +109,15 @@ export function cutStatsOf(base, cut, statFields, step) {
 }
 
 /**
- * A FINE PIECE'S STATS, OFF ITS BASE (no table of them ships either): its base's generated stats with each number the formula moves at FINE.levels
- * more item Levels. `step` is the base's word in gear-stats.generated.js FINE_STEPS: a field's place in `statFields` (one base-36 digit) and the
+ * A FINE OR MASTERWORK PIECE'S STATS, OFF ITS BASE (no table of them ships either): its base's generated stats with each number the formula moves at `levels`
+ * more item Levels. `step` is the base's word in gear-stats.generated.js FINE_STEPS or MASTERWORK_STEPS: a field's place in `statFields` (one base-36 digit) and the
  * points it moves (signed; a critical chance in thousandths), comma between fields, '-' for none. tools/gen-gear.mjs writes it and reads it back.
  */
-export function fineStatsOf(base, statFields, step) {
+export function raisedStatsOf(base, statFields, step, levels) {
   const b = gearStatsOf(base);
   if (!b || typeof step !== 'string') return null;
   const moved = new Map(step === '-' ? [] : step.split(',').map((w) => [statFields[parseInt(w[0], 36)], Number(w.slice(1))]));
-  const out = { iL: b.iL + FINE.levels };
+  const out = { iL: b.iL + levels };
   for (const k of statFields) {
     const d = moved.get(k) || 0, v = k === 'critB' ? Math.round((b[k] || 0) * 1000 + d) / 1000 : (b[k] || 0) + d;
     if (v !== 0) out[k] = v;
@@ -135,12 +142,18 @@ export function cutRowsOf(items, statFields) {
       for (const [k, v] of Object.entries(b)) if (!statFields.includes(k)) r[k] = v;
       /* a base the generator has not stepped yet loads its cuts with no stats, as a row it has not written does: gen-gear --check names it */
       if (cut === 'fine') {
-        out[id] = Object.assign(r, { n: CUT_WORDS.fine + ' ' + b.n, fine: true, cutOf: base, statsAs: base, levelsUp: FINE.levels }, fineStatsOf(base, statFields, fine) || {});
+        out[id] = Object.assign(r, { n: CUT_WORDS.fine + ' ' + b.n, fine: true, cutOf: base, statsAs: base, levelsUp: FINE.levels }, raisedStatsOf(base, statFields, fine, FINE.levels) || {});
         continue;
       }
       out[id] = Object.assign(r, { n: CUT_WORDS[cut] + ' ' + b.n, cut, cutOf: base, statsAs: base }, cutStatsOf(base, cut, statFields, step) || {});
     }
   }
+  const made = MASTERWORK_STEPS ? MASTERWORK_STEPS.split(' ') : [];
+  MASTERWORK_BASES.filter((base) => own(items, base)).forEach((base, i) => {
+    const r = Object.fromEntries(Object.entries(items[base]).filter(([k]) => !statFields.includes(k)));
+    out[masterworkOf(base)] = Object.assign(r, { n: CUT_WORDS.masterwork + ' ' + items[base].n, masterwork: true, cutOf: base, statsAs: base, levelsUp: MASTERWORK.levels },
+      raisedStatsOf(base, statFields, made[i], MASTERWORK.levels) || {});
+  });
   return out;
 }
 

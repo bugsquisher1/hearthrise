@@ -113,6 +113,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-cuts.mjs', 'GC-1 every plain kind lands in its cuts']], testReads: ['GEAR_CUTS', 'FINE', 'OFF_WEIGHT_PM', 'cutOfDrop'],
     perturb: NP('not-built', 'the cut stat shift is read by the item rows; no engine path re-derives them from the dial'),
     ev: 'STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)' }),
+  L('gear.masterwork', 'equipment', 'archetype', 'Masterwork: how far a finished Fine piece rises and the work it takes', {
+    at: [at('src/data/gear-profiles.js', 'MASTERWORK = Object.freeze({ levels: 10, hours: 3 })')],
+    def: 'a crafter makes a Masterwork from its Fine piece and `hours` work-hours of bars or planks (src/data/trades.js FINISH_KINDS); it is its plain piece `levels` item Levels up, worn at the same Level, sold at the Fine piece\'s price. OPEN: tools/real-parties settles both',
+    range: 'levels 6 to 15, hours 1 to 6 (tests/gear-cuts.mjs GC-8 holds it over Fine and under a tier)',
+    touches: 'whether a trade past supplies pays, and how much a looted Fine piece is worth keeping', out: [...KILL, ...SURVIVE], f: [],
+    tests: [['tests/gear-cuts.mjs', 'GC-3 its sale, GC-8 its size and that no drop lands one']], testReads: ['MASTERWORK', 'MASTERWORK_BASES'],
+    perturb: NP('not-built', 'read by the item rows at load, as Fine is'),
+    ev: 'STATED (owner 2026-12-25, "make it all worth crafting")' }),
   L('gear.slot-weights', 'equipment', 'archetype', 'Gear slot weights', {
     at: [at(GS, 'weapon: 200, shield: 80, body: 120')],
     def: 'a worn piece of item Level iL adds iL x slotPm / 1000 steps to the gear part; the weights sum to 1000 so a whole kit at X is X; a two-handed weapon carries the shield\'s weight too',
@@ -310,10 +318,10 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-in-runs', 'no run schedules an event; the switch event_world_boss is off'),
     ev: 'STATED (docs/design/overhaul/review/06-designer-rulings-w1.md section 2; fallPoints MEASURED, tools/balance-program/world-boss.mjs)' }),
   L('temper.steps', 'equipment', 'global', 'Temper on steps: ranks by Level, price in hours of wage, the re-seat', {
-    at: [at('src/data/temper.js', '  rankEvery: 40,'), at('src/data/temper.js', '  firstAt: 15,'), at('src/data/temper.js', '  hoursPm: 3000,'), at('src/data/temper.js', '  kitSharePm: 500,'), at('src/data/temper.js', '  carryPm: 350,')],
-    def: 'five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +1 item Level on the slot inside the gear part (slot-weighted, a whole kit at 5 = 5 steps); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',
-    range: 'rankEvery 30 to 50, firstAt 10 to rankEvery, hoursPm 2,000 to 4,000, kitSharePm 300 to 700, carryPm 250 to 500 (21 section 2.2)',
-    touches: 'Temper as a lifelong sink and its +5 steps at Level 200', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
+    at: [at('src/data/temper.js', '  ilPerRank: 4,'), at('src/data/temper.js', '  rankEvery: 20,'), at('src/data/temper.js', '  firstAt: 15,'), at('src/data/temper.js', '  hoursPm: 1000,'), at('src/data/temper.js', '  kitSharePm: 800,'), at('src/data/temper.js', '  carryPm: 350,')],
+    def: 'five ranks a gear slot, rank 1 open at Level firstAt (15, lane/temper-early) and rank r >= 2 at Level rankEvery x r, each +4 item Levels on the slot inside the gear part (slot-weighted, a whole kit at 5 = 20 steps; OPEN, tools/real-parties settles it); a full slot costs hoursPm x 13 x slotPm / 1000 hours of wage at the worn item Level, rank r r/15 of it, kitSharePm in Temper Kits and the rest a fee; a new tier re-seats for carryPm of the ranks',
+    range: 'ilPerRank 2 to 6, rankEvery 15 to 50, firstAt 10 to rankEvery, hoursPm 500 to 4,000, kitSharePm 300 to 900, carryPm 250 to 500 (21 section 2.2)',
+    touches: 'Temper as a lifelong sink and its +20 steps at rank 5', out: [...KILL, ...SURVIVE, ...GOLD], f: [],
     tests: [['tests/temper-steps.mjs', 'TS-1 to TS-4: ranks, prices, the seat, the gear part']], testReads: ['TEMPER_STEPS'],
     perturb: NP('not-built', 'the switch temper_steps is off and the Temper Kit is not an item; T1 measured with tools/balance-program/candidates/temper-5.json'),
     ev: 'STATED (21 section 2.2), T1 MEASURED +4.4 held steps (v1-climb 8 seeds x 12 h)' }),
@@ -352,7 +360,7 @@ export const GEAR_ECONOMY = [
     ev: 'STATED (lane/trait-reroll 2026-12-19: four shares at Level 60 cost about 133,000 gold)' }),
   L('cache.price', 'economy', 'global', 'Ground caches: the pace, the fee and what an opening offers', {
     at: [at('src/data/ground-caches.js', '  everyHours: 2.4,'), at('src/data/ground-caches.js', '  feeHoursPm: 100,'), at('src/data/ground-caches.js', '  coinHoursPm: 150,'),
-      at('src/data/ground-caches.js', '  saleHoursPm: 40,'), at('src/data/ground-caches.js', '  offers: 3,'), at('src/data/ground-caches.js', '  parts: 6,'), at('src/data/ground-caches.js', '  kits: 3,')],
+      at('src/data/ground-caches.js', '  saleHoursPm: 40,'), at('src/data/ground-caches.js', '  offers: 3,'), at('src/data/ground-caches.js', '  parts: 6,'), at('src/data/ground-caches.js', '  kits: 3,'), at('src/data/ground-caches.js', '  kitsFrom: 40,')],
     def: 'each open ground drops its own sealed cache about once every everyHours hunted hours a hero; opening it in town burns feeHoursPm / 1000 hours of the ground\'s wage and shows `offers` finds of different kinds (a Fine piece the hero\'s seat wears, `parts` parts of the ground, a bench bundle of `kits` Temper kits or an imbuement, or coinHoursPm / 1000 hours of wage in coin); one is kept. Unopened it sells for saleHoursPm / 1000 hours',
     range: 'every 1.5 to 3 hours (BAND_TARGETS.cache), fee 0.05 to 0.2 hours, coin over the fee by at most 0.1 hours (coin within 5% of today), sale under coin less fee',
     touches: 'a hunt\'s real choices and its coin', out: GOLD, f: [],
@@ -777,7 +785,7 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'a sink size, read by the job slice'),
     ev: 'STATED (09-crafting.md sections 4.7 and 5.4)' }),
   L('econ.trade-kinds', 'economy', 'content', 'The trades\' kinds of good', {
-    at: [at('src/data/trades.js', 'export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });')],
+    at: [at('src/data/trades.js', 'export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS, ...FINISH_KINDS });')],
     rows: rows('a kind\'s trade, stage, line split, opening rung, input shares and early share', [home('src/data/trades.js#BASE_KINDS', 'keys'), home('src/data/trades.js#RUNE_KINDS', 'keys')]),
     def: 'one row a good (ore, logs, fish, grain, herbs, rune stone; bars, shafts, cut stone; meals, drinks, charges a style, imbuements, Temper kits, draughts, the camp pot, tools and hafts): shares, rungs and names only; `early` is the share a later band takes as the first band\'s good (drinks 0.25, Temper kits a third, hafts half: 09 4.23), never a count, time, XP or price (TF-ROWS)',
     range: 'JUDGMENT for each opening rung and the meal / drink split (0.5 each: the measured four restores 95% mana); validate refuses a kind that breaks a rule',

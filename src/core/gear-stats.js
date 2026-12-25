@@ -128,7 +128,7 @@ export function gearStats(base) {
   return Number.isInteger(base.levelsUp) && base.levelsUp > 0 ? finer(base, p, out) : out;
 }
 
-/* A FINE PIECE (src/data/gear-profiles.js FINE) is better and never a trade: what its item Levels raise it keeps, a penalty stays its base's,
+/* A FINE OR MASTERWORK PIECE (src/data/gear-profiles.js FINE, MASTERWORK) is better and never a trade: what its item Levels raise it keeps, a penalty stays its base's,
    and where the rounding moves nothing its profile's largest stat gains one point (as a cut never moves under one) */
 function finer(base, p, up) {
   const under = gearStats({ ...base, iL: Math.max(0, base.iL - base.levelsUp), levelsUp: 0 });

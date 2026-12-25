@@ -37,6 +37,7 @@ export const CACHE = Object.freeze({
   saleHoursPm: 40,      // what the shop pays for a sealed one: under the coin offer's 50 over the fee, so opening pays best (was 70 with coin at 333)
   offers: 3,
   parts: 6,
+  kitsFrom: 40,         // the ground Level a bench offer first holds Temper kits at
   kits: 3,              // Temper kits in a bench offer (TEMPER_STEPS.kitHoursPm: about a third of an hour's worth)
   remains: 100,         // Remains in a bench offer, about an hour and a half of a ground's
   traitOneIn: 15,       // one cache in so many offers a Trait piece (band 6 to 15)

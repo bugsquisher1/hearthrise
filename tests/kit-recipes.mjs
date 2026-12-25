@@ -60,6 +60,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { harnessFail, verdict } from './_mutant-verdict.mjs';
+import { CUT_IDS, CUT_OF, MASTERWORK_BASES, masterworkOf } from '../src/data/gear-cuts.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
@@ -144,8 +145,13 @@ const ARMS = {
     const isTool = (r) => !!(KR.KINDS[r.kind] && KR.KINDS[r.kind].ships === 'tools');
     const tools = all.filter(isTool).map((r) => KR.faceOf(r.kind, r.band)).sort(), wantTools = ['tool_haft', ...Object.keys(KR.TRADES).map(KR.toolItemOf).filter(Boolean), ...Object.keys(KR.WORK_FITS).map(KR.fitItemOf)].sort();
     if (tools.join() !== wantTools.join()) out.push('KR-ROWS the tools are ' + tools.join(', ') + ', not the haft, one a trade and the fittings (' + wantTools.join(', ') + ')');
+    /* THE MASTERWORK JOBS (2026-12-25), outside the bands' wholes too: one a piece named, each taking its own Fine piece, one, and no other find */
+    const isFinish = (r) => !!(KR.KINDS[r.kind] && KR.KINDS[r.kind].budget === 'finish');
+    const finished = all.filter(isFinish).map((r) => KR.faceOf(r.kind, r.band) + ' of ' + JSON.stringify(KR.KINDS[r.kind].finds)).sort();
+    const wantFinished = MASTERWORK_BASES.map((b) => masterworkOf(b) + ' of ' + JSON.stringify({ [CUT_IDS[b].fine]: 1 })).sort();
+    if (finished.join() !== wantFinished.join()) out.push('KR-ROWS the Masterwork jobs are ' + finished.join(', ') + ', not ' + wantFinished.join(', '));
     for (const b of WHOLE_BANDS) {
-      const rows = all.filter((r) => r.band === b && !isTool(r)), kinds = rows.map((r) => r.kind);
+      const rows = all.filter((r) => r.band === b && !isTool(r) && !isFinish(r)), kinds = rows.map((r) => r.kind);
       if (kinds.slice().sort().join() !== want[b].slice().sort().join()) out.push('KR-ROWS band ' + b + ' is ' + kinds.join(', ') + ', not its whole (' + want[b].join(', ') + ')');
       /* Runecutting has a job at every band a rune tier is left for (runes.js RUNE_TIERS: band b cuts tier b + 1), Woodcutting and
          Woodcrafting at every band an arrow rung is left for, and Farming at every band a mana drink is (drinks.js DRINK_ITEMS: a crop's use
@@ -264,9 +270,9 @@ const ARMS = {
             if (!(bandDrops.get(b) || new Set()).has(item)) out.push(`KR-CLOSED ${r.id}: hunted input ${item} drops on no open ground of band ${b}: a company hunting its band cannot make it`);
             continue;
           }
-          /* a fitting's parts (09 4.20) are found, never made, and by a party that can start the job: on an open ground of its band or below */
+          /* a fitting's parts (09 4.20) and a Masterwork's Fine piece (which its plain piece's drop lands as) are found, never made, and by a party that can start the job: on an open ground of its band or below */
           if (Object.hasOwn((KR.KINDS[r.kind] || {}).finds || {}, item)) {
-            if (![...bandDrops].some(([at, ids]) => at <= b && ids.has(item))) out.push(`KR-CLOSED ${r.id}: part ${item} drops on no open ground of band ${b} or below`);
+            if (![...bandDrops].some(([at, ids]) => at <= b && (ids.has(item) || (CUT_OF[item] && ids.has(CUT_OF[item].base))))) out.push(`KR-CLOSED ${r.id}: part ${item} drops on no open ground of band ${b} or below`);
             continue;
           }
           out.push(`KR-CLOSED ${r.id}: input ${item} is made by no job at band ${b} or below (only the bench, the store or the kit): the band breaks when the bench is cut`);
@@ -404,6 +410,8 @@ const MUTANTS = [
   ['the first band is asked for its own good twice', 'KR-EARLY', 'src/data/trades.js', 'band > 0 && KINDS[kind] && KINDS[kind].early', 'KINDS[kind] && KINDS[kind].early'],
   ['the Kitchen\'s second tier takes no Turnip Juice', 'KR-EARLY', 'src/data/bench-goods.js', 'turnip_juice: 1460, ', ''],
   ['the Forge\'s second tier adds its bronze on top of the iron', 'KR-EARLY', 'src/data/bench-goods.js', '{ iron_bar: 35, bronze_bar: 25,', '{ iron_bar: 60, bronze_bar: 25,'],
+  ['a Masterwork no job makes', 'KR-ROWS', 'src/data/trades.js', "    kitRow('finish_steel_sword', 2, 'Forge Masterwork Steel Swords'),\n", ''],
+  ['a Masterwork that asks for the plain piece', 'KR-ROWS', 'src/data/trades.js', '[CUT_IDS[base].fine]: 1', '[base]: 1'],
   ['a fitting no job makes', 'KR-ROWS', 'src/data/trades.js', "    kitRow('fit_precise', 2, 'Make Copper Gauges'),\n", ''],
   ['a fitting takes a part only a later band\'s ground drops (Razor Claw)', 'KR-CLOSED', 'src/data/trades.js', '{ deserters_buckle: 15 }', '{ razor_claw: 20 }'],
   ['a trade without its tool (Artificing buys every graver)', 'KR-ROWS', 'src/data/trades.js', "    kitRow('tool_graver', 1, 'Forge Gravers'),\n", ''],

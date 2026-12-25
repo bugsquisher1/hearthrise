@@ -32,7 +32,7 @@ export const GLOSSARY = {
   word_vows: 'Przysięgi',
   tip_vows: 'Ostatni Talent Drogi: duża premia ze stałą wadą. Odblokowuje się na Poziomie {level}.',
   word_temper: 'Hart',
-  tip_temper: 'Dodaje rangi do miejsca na sprzęt, a każda podnosi Poziom przedmiotu o 2. Rangi zostają na miejscu, ale przedmiot wyższego stopnia je wyłącza, dopóki nie przywrócisz ich za opłatą.',
+  tip_temper: 'Dodaje rangi do miejsca na sprzęt, a każda podnosi Poziom przedmiotu o 4. Rangi zostają na miejscu, ale przedmiot wyższego stopnia je wyłącza, dopóki nie przywrócisz ich za opłatą.',
   word_inner_flame: 'Szczęście',
   tip_inner_flame: 'Premia konta do rzadkich łupów. Palenie Szczątków w Wielkim Palenisku ją podnosi, a polowanie powoli zużywa.',
   word_imbuement: 'Nasycenie',

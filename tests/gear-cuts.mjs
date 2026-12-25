@@ -38,8 +38,9 @@
 // ci-run: node tests/gear-cuts.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
-import { GEAR_CUTS, FINE } from '../src/data/gear-profiles.js';
-import { CUT_IDS, CUT_OF, cutOfDrop, baseOfCut } from '../src/data/gear-cuts.js';
+import { GEAR_CUTS, FINE, MASTERWORK } from '../src/data/gear-profiles.js';
+import { GEAR_STEPS } from '../src/data/danger.js';
+import { CUT_IDS, CUT_OF, MASTERWORK_BASES, masterworkOf, cutOfDrop, baseOfCut } from '../src/data/gear-cuts.js';
 import { ITEMS } from '../src/data/items.js';
 import { rollDropTable } from '../src/core/drops.js';
 import { rngFrom, mulberry32 } from '../src/core/rng.js';
@@ -98,13 +99,16 @@ export function check(o) {
   for (const [id, c] of Object.entries(CUT_OF)) {
     if (!ITEMS[id]) continue;
     const a = o.price(ITEMS, id), b = o.price(ITEMS, c.base);
-    const want = c.cut === 'fine' ? Math.floor((b * FINE.salePm) / 1000) : b;
+    const want = c.cut === 'fine' || c.cut === 'masterwork' ? Math.floor((b * FINE.salePm) / 1000) : b;
     if (a !== want) { out.push('GC-3 ' + id + ' sells for ' + a + ', its base ' + c.base + ' for ' + b + ', so it should sell for ' + want); if (++priced > 5) break; }
   }
   /* GC-8 */
   const L = o.levers;
   if (!(L.fine.dropPm >= 125 && L.fine.dropPm <= 333)) out.push('GC-8 Fine lands ' + L.fine.dropPm + ' pm of plain drops, outside 125 to 333');
   if (!(L.fine.levels >= 2 && L.fine.levels <= 4)) out.push('GC-8 Fine adds ' + L.fine.levels + ' item Levels, outside 2 to 4');
+  /* a Masterwork beats the Fine piece it took and never the next tier's plain one, and no drop lands as one */
+  if (!(L.masterwork.levels > L.fine.levels + 2 && L.masterwork.levels < GEAR_STEPS.tierSteps - 4)) out.push('GC-8 a Masterwork adds ' + L.masterwork.levels + ' item Levels, outside Fine to under a tier');
+  for (const b of MASTERWORK_BASES) for (let i = 0; i < 1000; i++) if (o.cutOfDrop(b, i / 1000) === masterworkOf(b)) { out.push('GC-8 ' + b + ' drops as a Masterwork'); break; }
   for (const [c, r] of Object.entries(L.cuts)) if (!(r.pm >= 200 && r.pm <= 400)) out.push('GC-8 cut ' + c + ' moves ' + r.pm + ' pm, outside 200 to 400');
   if (!(L.off >= 150 && L.off <= 500)) out.push('GC-8 another weight lands at ' + L.off + ' pm, outside 150 to 500');
   /* GC-9: a sword and plate hero over one table, seeded, beside the same table with no fit: the draws match, the plate line whole, the rest a share */
@@ -253,11 +257,14 @@ export function check(o) {
 }
 
 const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
-  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
+  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, levers: { fine: FINE, masterwork: MASTERWORK, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
   ['GC-3', 'a Fine piece sells as its base', (o) => { o.price = (items, id) => vendorPriceOf(items, baseOfCut(id)); }],
   ['GC-8', 'every other piece Fine', (o) => { o.levers = { ...o.levers, fine: { ...FINE, dropPm: 500 } }; }],
+  ['GC-8', 'a Masterwork no better than Fine', (o) => { o.levers = { ...o.levers, masterwork: { levels: FINE.levels } }; }],
+  ['GC-8', 'a Masterwork a whole tier up', (o) => { o.levers = { ...o.levers, masterwork: { levels: 20 } }; }],
+  ['GC-8', 'a hunt drops a Masterwork', (o) => { const was = o.cutOfDrop; o.cutOfDrop = (id, d) => (MASTERWORK_BASES.includes(id) && d > 0.9 ? masterworkOf(id) : was(id, d)); }],
   ['GC-8', 'Fine a whole tier up', (o) => { o.levers = { ...o.levers, fine: { ...FINE, levels: 20 } }; }],
   ['GC-8', 'the cuts too small to feel again', (o) => { o.levers = { ...o.levers, cuts: { ...GEAR_CUTS, heavy: { ...GEAR_CUTS.heavy, pm: 150 } } }; }],
   ['GC-8', 'another weight as often as your own', (o) => { o.levers = { ...o.levers, off: 1000 }; }],

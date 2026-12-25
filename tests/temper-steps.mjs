@@ -14,18 +14,18 @@
 // mutant-anchors: src/core/temper-steps.js src/core/carry-over.js src/core/hunt/danger.js src/core/member.js src/core/trades.js src/core/hunt/amount.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
-//   TS-1  RANKS BY LEVEL: rank 1 opens at Level 15 (firstAt, lane/temper-early), rank r >= 2 at Level 40r, at most 5 (D-2)
-//   TS-2  THE PRICES (21 section 2.2's table at item Level 60, wage 16,365): weapon rank 1 is 0.52 h (8,510 gold, half in kits); a whole
-//         kit's rank 1 is 2.6 h; the re-seat is 0.35 of the ranks' price at the new item Level (D-3)
+//   TS-1  RANKS BY LEVEL: rank 1 opens at Level 15 (firstAt, lane/temper-early), rank r >= 2 at Level 20r, at most 5 (D-2)
+//   TS-2  THE PRICES (at item Level 60, wage 16,365): a rank is its fifteenths of the slot's hoursPm by its weight, kitSharePm of it in
+//         kits and the rest in gold; the re-seat is 0.35 of the ranks' price at the new item Level (D-3)
 //   TS-3  THE SEAT is the server's (hr_temper_steps_of; 1063-flame-temper.sql §7 (c) unseats on a higher tier and re-seats)
-//   TS-4  THE GEAR PART (both paths: the tick door and the player door build the hero with heroSnapshot): +1 item Level a seated rank on
-//         whatever the slot wears, slot-weighted; a whole kit at 5 is +5,000 (5 steps); a two-handed weapon carries its rank on both
+//   TS-4  THE GEAR PART (both paths: the tick door and the player door build the hero with heroSnapshot): ilPerRank item Levels a seated rank on
+//         whatever the slot wears, slot-weighted; a whole kit at 5 is five ranks of them; a two-handed weapon carries its rank on both
 //         weights; an empty slot gains nothing; no ranks: byte for byte what it was
 //   TS-5  CARRY-OVER: every Trait moves (one on a Rare, two on a Very Rare), 2 + rank parts from the Trait's home ground, CARRY.hoursPerStepPm / 1000 h of wage a
 //         step at the new base; refused onto a lower tier, another slot, a piece with a Trait, from a Signature or out of escrow
 //   TS-6  THE KIT (lane/tp-im-steps, a K1 kit trade): a rank on a piece takes its band's Temper kit (Iron to Wolfram), never another band's;
 //         Bronze and the bands past Wolfram have none (kits_owed); every kit band is a named Smithing recipe; the quote's kits are whole
-//   TS-7  THE CAP HOLDS ON A FULL KIT (lane/tp-im-steps, 20 lane TP done-when): rank 5, or a forged 9, on every slot is +5 steps of armor
+//   TS-7  THE CAP HOLDS ON A FULL KIT (lane/tp-im-steps, 20 lane TP done-when): rank 5, or a forged 9, on every slot is five ranks of armor
 //         and of ward as well as of the gear part, and never more; the old rungs are gone (src/data/temper.js holds Temper on steps alone)
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
@@ -40,16 +40,20 @@ async function pure(base) {
     imp('src/core/trades.js'), imp('src/data/temper.js'), imp('src/data/trades.js'), imp('src/core/hunt/amount.js')]);
   const out = [], ITEMS = items.ITEMS, W = dd.GEAR_STEPS.slotPm;
   /* TS-1 */
-  if ([0, 14, 15, 39, 40, 79, 80, 120, 160, 199, 200, 999].map(T.rankCapAt).join() !== '0,0,1,1,1,1,2,3,4,4,5,5') out.push('TS-1 ranks do not open at 15, 80, 120, 160, 200');
+  /* the open dials (src/data/temper.js) are read, never typed twice; the rule around them is this test's own arithmetic */
+  const D = TD.TEMPER_STEPS, slotsN = Object.keys(W).length;
+  if ([0, 14, 15, 39, 40, 59, 60, 80, 99, 100, 999].map(T.rankCapAt).join() !== '0,0,1,1,2,2,3,4,4,5,5') out.push('TS-1 ranks do not open at 15, 40, 60, 80, 100');
   /* TS-2 */
-  if (T.rankMilliHours('weapon', 1) !== 520 || T.rankMilliHours('ring1', 1) !== 130) out.push('TS-2 rank 1 is not 0.52 h on a weapon and 0.13 h on a ring');
+  /* rank r is r fifteenths of the slot's hoursPm x 13 x its weight */
+  const mhOf = (s, r) => Math.ceil((D.hoursPm * slotsN * W[s] * r) / 15000);
+  if (T.rankMilliHours('weapon', 1) !== mhOf('weapon', 1) || T.rankMilliHours('ring1', 4) !== mhOf('ring1', 4) || !(mhOf('weapon', 1) > mhOf('ring1', 1))) out.push('TS-2 a rank is not its fifteenths of the slot\'s weight in hours');
   const q = T.rankQuote('weapon', 1, 60);
-  if (!q || q.fee !== 4255 || q.kits !== 3) out.push('TS-2 weapon rank 1 at item Level 60 quotes ' + JSON.stringify(q) + ', want half of 8,510 in gold');
-  const kit1 = Object.keys(W).reduce((a, s) => a + T.rankMilliHours(s, 1), 0);
-  if (kit1 !== 2600) out.push('TS-2 a whole kit\'s rank 1 is ' + kit1 + ' milli-hours, want 2,600');
+  const feeWant = Math.ceil((mhOf('weapon', 1) * (1000 - D.kitSharePm) * 16365) / 1000000), kitsWant = Math.ceil((mhOf('weapon', 1) * D.kitSharePm) / (1000 * D.kitHoursPm));
+  if (!q || q.fee !== feeWant || q.kits !== kitsWant) out.push('TS-2 weapon rank 1 at item Level 60 quotes ' + JSON.stringify(q) + ', want ' + feeWant + ' gold and ' + kitsWant + ' kits');
   const full = Object.keys(W).reduce((a, s) => a + [1, 2, 3, 4, 5].reduce((b, r) => b + T.rankMilliHours(s, r), 0), 0);
-  if (full !== 39000) out.push('TS-2 a whole kit at 5 is ' + full + ' milli-hours, want 39 hours');
-  if (T.seatPrice('weapon', 2, 100) !== 10483) out.push('TS-2 re-seating weapon ranks 1-2 at item Level 100 costs ' + T.seatPrice('weapon', 2, 100) + ', want 0.35 x 1.56 h of 19,199');
+  if (!(full >= D.hoursPm * slotsN && full <= D.hoursPm * slotsN + 5 * slotsN)) out.push('TS-2 a whole kit at 5 is ' + full + ' milli-hours, want hoursPm a slot, ' + D.hoursPm * slotsN);
+  const seatWant = Math.ceil(((mhOf('weapon', 1) + mhOf('weapon', 2)) * D.carryPm * 19199) / 1000000);
+  if (T.seatPrice('weapon', 2, 100) !== seatWant) out.push('TS-2 re-seating weapon ranks 1-2 at item Level 100 costs ' + T.seatPrice('weapon', 2, 100) + ', want ' + seatWant);
   if (T.rankQuote('weapon', 6, 60) !== null || T.rankQuote('nose', 1, 60) !== null) out.push('TS-2 a rank off the table was quoted');
   /* TS-4: through heroSnapshot, the one builder both paths call */
   const KIT = { weapon: 'iron_sword', helmet: 'iron_helm', body: 'iron_platebody' };
@@ -58,14 +62,14 @@ async function pure(base) {
     { eq, equipment: KIT, items: ITEMS, bonus: () => 0, setBonus, profile, temperSteps });
   const bare = snap(null).gearPm;
   if (snap({}).gearPm !== bare) out.push('TS-4 empty ranks moved the gear part');
-  if (snap({ weapon: 2, body: 1 }).gearPm !== bare + 2 * (2 * W.weapon + W.body)) out.push('TS-4 seated ranks add ' + (snap({ weapon: 2, body: 1 }).gearPm - bare) + ', want ' + 2 * (2 * W.weapon + W.body));
+  if (snap({ weapon: 2, body: 1 }).gearPm !== bare + D.ilPerRank * (2 * W.weapon + W.body)) out.push('TS-4 seated ranks add ' + (snap({ weapon: 2, body: 1 }).gearPm - bare) + ', want ' + D.ilPerRank * (2 * W.weapon + W.body));
   if (snap({ boots: 5 }).gearPm !== bare) out.push('TS-4 a rank on an empty slot added to the gear part');
-  if (snap({ weapon: 9 }).gearPm !== bare + 10 * W.weapon) out.push('TS-4 a rank past 5 counted');
+  if (snap({ weapon: 9 }).gearPm !== bare + 5 * D.ilPerRank * W.weapon) out.push('TS-4 a rank past 5 counted');
   const kit = Object.fromEntries(Object.keys(W).map((s) => [s, 'iron_helm']));
   const all5 = Object.fromEntries(Object.keys(W).map((s) => [s, 5]));
-  if (danger.gearPartPm(kit, ITEMS, all5) - danger.gearPartPm(kit, ITEMS) !== 10000) out.push('TS-4 a whole kit at 5 is not +10,000 (10 steps)');
+  if (danger.gearPartPm(kit, ITEMS, all5) - danger.gearPartPm(kit, ITEMS) !== 5000 * D.ilPerRank) out.push('TS-4 a whole kit at 5 is not five ranks of ilPerRank steps');
   const two = Object.keys(ITEMS).find((id) => ITEMS[id].twoHanded === true && ITEMS[id].slot === 'weapon' && ITEMS[id].reqLv > 1);
-  if (two && danger.gearPartPm({ weapon: two }, ITEMS, { weapon: 1 }) - danger.gearPartPm({ weapon: two }, ITEMS) !== 2 * (W.weapon + W.shield)) out.push('TS-4 a two-handed weapon does not carry its rank on both weights');
+  if (two && danger.gearPartPm({ weapon: two }, ITEMS, { weapon: 1 }) - danger.gearPartPm({ weapon: two }, ITEMS) !== D.ilPerRank * (W.weapon + W.shield)) out.push('TS-4 a two-handed weapon does not carry its rank on both weights');
   /* TS-5 */
   const ids = Object.keys(traits.TRAITS);
   const a = ids[0], b = ids.find((id) => traits.TRAITS[id].slot === traits.TRAITS[a].slot && traits.TRAITS[id].key !== traits.TRAITS[a].key) || ids[1];
@@ -102,9 +106,9 @@ async function pure(base) {
   if (!Number.isInteger(q.kits) || q.kits < 1) out.push('TS-6 a rank quotes ' + q.kits + ' kits');
   /* TS-7 */
   const nine = Object.fromEntries(Object.keys(W).map((s) => [s, 9]));
-  if (danger.gearPartPm(kit, ITEMS, nine) - danger.gearPartPm(kit, ITEMS) !== 10000) out.push('TS-7 a forged rank 9 on every slot is past 10 steps');
+  if (danger.gearPartPm(kit, ITEMS, nine) - danger.gearPartPm(kit, ITEMS) !== 5000 * D.ilPerRank) out.push('TS-7 a forged rank 9 on every slot is past rank 5');
   const d0 = AM.defenseGearPm(kit, ITEMS), d5 = AM.defenseGearPm(kit, ITEMS, all5), d9 = AM.defenseGearPm(kit, ITEMS, nine);
-  if (d5.armorPm - d0.armorPm !== 10000 || d5.wardPm - d0.wardPm !== 10000 || d9.armorPm !== d5.armorPm) out.push('TS-7 Temper 5 moves armor ' + (d5.armorPm - d0.armorPm) + ' and ward ' + (d5.wardPm - d0.wardPm) + ', want 10000 each, never more');
+  if (d5.armorPm - d0.armorPm !== 5000 * D.ilPerRank || d5.wardPm - d0.wardPm !== 5000 * D.ilPerRank || d9.armorPm !== d5.armorPm) out.push('TS-7 Temper 5 moves armor ' + (d5.armorPm - d0.armorPm) + ' and ward ' + (d5.wardPm - d0.wardPm) + ', want five ranks of ilPerRank each, never more');
   /* TS-8: THE FIRST RANK REACHES THE BLOW (systems audit item 16: whole-step rounding hid it, so 20,000 gold bought nothing), on any one slot
      too, and a Level firstAt party's salts are not ten Smithing Levels past it */
   if (!(AM.ratioAt(0.1) > AM.ratioAt(0)) || AM.ratioAt(3) !== AM.ratioOf(3) || !(AM.ratioAt(-0.5) < 1 && AM.ratioAt(-0.5) > AM.ratioOf(-1))) out.push('TS-8 a part of a step moves nothing');
@@ -124,7 +128,7 @@ async function pure(base) {
 const MUTANTS = [
   ['a blow reads whole steps again', 'src/core/hunt/amount.js', '  return f ? ratioOf(n) * (1 + (f / 1000) * (S - 1)) : ratioOf(n);', '  return ratioOf(steps);'],
   ['the first salts open at Smithing 21', 'src/data/trades.js', "budget: 'temperKit', opens: 2,", "budget: 'temperKit', opens: 3,"],
-  ['ranks open every 20 Levels', 'src/core/temper-steps.js', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / T.rankEvery)));', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / 20)));'],
+  ['ranks open every 40 Levels', 'src/core/temper-steps.js', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / T.rankEvery)));', 'return L < T.firstAt ? 0 : Math.min(T.ranks, Math.max(1, Math.floor(L / 40)));'],
   ['the fee is the whole price', 'src/core/temper-steps.js', 'fee: Math.ceil((mh * (1000 - T.kitSharePm) * w) / 1000000),', 'fee: Math.ceil((mh * 1000 * w) / 1000000),'],
   ['slot weights ignored in the price', 'src/core/temper-steps.js', 'return Math.ceil((T.hoursPm * SLOTS.length * GEAR_STEPS.slotPm[slot] * r) / (1000 * RANK_SUM));', 'return Math.ceil((T.hoursPm * r) / RANK_SUM);'],
   ['the re-seat costs the whole ranks', 'src/core/temper-steps.js', 'Math.ceil((mh * T.carryPm * wage(whole(itemLevel) || 1)) / 1000000)', 'Math.ceil((mh * 1000 * wage(whole(itemLevel) || 1)) / 1000000)'],

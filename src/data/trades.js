@@ -33,6 +33,8 @@ import { runeId, RUNE_FAMILIES } from './runes.js';
 import { IMBUE, IMBUE_SLOTS } from './imbue-rules.js';
 import { TEMPER_STEPS, TEMPER_KITS, TEMPER_KIT_NEW } from './temper.js';
 import { STREAM_FACES, streamFaceOf, IMBUE_JOBS, imbueJobId } from './job-faces.js';
+import { CUT_IDS, MASTERWORK_BASES, masterworkOf } from './gear-cuts.js';
+import { MASTERWORK } from './gear-profiles.js';
 import { LANG } from './lang.js';
 
 export const TRADE_LEVERS = Object.freeze({
@@ -94,6 +96,7 @@ export const BORROWED = Object.freeze({
   imbueSlots: Object.keys(IMBUE_SLOTS).length,
   imbueLifeRung: IMBUE.lifeRungPm / 1000,
   temperKitWork: TEMPER_STEPS.kitHoursPm / 1000 / STORE_KIT.townWageShare,
+  finishWork: MASTERWORK.hours,
 });
 
 /* WORKBENCHES AND THE COMPANY'S TOOLS (09-crafting 4.19; Tyler 2026-12-22: no job fee, "charge an arm and a leg for workbench upgrades").
@@ -205,7 +208,16 @@ const RUNE_KINDS = Object.fromEntries(CRAFTED_RUNE_FAMILIES.map((f) => ['rune_' 
 const TOOL_KINDS = Object.fromEntries(Object.entries(TRADES).map(([t, row]) => ['tool_' + row.tool, freeze({ trade: 'smithing', stage: 'make',
   budget: 'tool', opens: 2, forTrade: t, parts: ['haft'], from: [share('bar', 1)], rolls: 'life', life: 'tool', ships: 'tools' })]));
 
-export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });
+/* THE MASTERWORK JOBS (gear-cuts.js MASTERWORK_BASES; the owner 2026-12-25): one kind a piece, since each takes its own Fine piece, whole, as `finds`.
+   Metal is the Smith's, a staff or a bow the Woodcrafter's; its work is MASTERWORK.hours with its bars or planks (`budget: 'finish'`). It opens at
+   its band's rung, where the band's bar and salts do. It never fails and hands nothing back (`sure`): one Fine
+   piece in, one Masterwork out, so no roll ever eats a piece a hunt gave up. */
+export const finishKind = (base) => 'finish_' + base;
+const woodPiece = (base) => /_(staff|longbow)$/.test(base);
+const FINISH_KINDS = Object.fromEntries(MASTERWORK_BASES.map((base) => [finishKind(base), freeze({ trade: woodPiece(base) ? 'woodcrafting' : 'smithing', stage: 'make',
+  budget: 'finish', opens: 1, from: [share(woodPiece(base) ? 'shaft' : 'bar', 1)], finds: Object.freeze({ [CUT_IDS[base].fine]: 1 }), sure: true, ships: 'v030' })]));
+
+export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS, ...FINISH_KINDS });
 
 /* A raw unit is the gathering behind one meal (09 4.3's arithmetic on the meal line): every raw good is counted in that unit, so the
    first day's meal is one fish and the first honing stone two bars, and no unit size is typed */
@@ -387,6 +399,8 @@ export const KIT_FACES = Object.freeze({
   fit_quick: Object.freeze([null, 'buckled_grip']),
   fit_precise: Object.freeze([null, null, 'copper_gauge']),
   fit_keen: Object.freeze([null, 'marking_brush']),
+  /* THE MASTERWORK PIECES: one face each, at its own metal's or wood's band (Steel and Willow are band 2) */
+  ...Object.fromEntries(MASTERWORK_BASES.map((base) => [finishKind(base), Object.freeze([null, null, masterworkOf(base)])])),
 });
 /* THE HUNTED STREAMS' FACES (STREAM_FACES: Remains a band, lane/k1-job-slice's call) and THE IMBUEMENT JOBS (IMBUE_JOBS, one Artificing
    job an imbuement) live in ./job-faces.js, so the item table reads them without loading this catalogue; re-exported here. */
@@ -618,6 +632,14 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('fit_quick', 1, 'Forge Buckled Grips'),
     kitRow('fit_precise', 2, 'Make Copper Gauges'),
     kitRow('fit_keen', 1, 'Bind Marking Brushes'),
+  ]),
+  /* MASTERWORK, THE SAMPLE (2026-12-25): five pieces, each a Steel or Willow Fine piece finished, so the first is met at hero Level 30 */
+  batch('masterwork-sample', [
+    kitRow('finish_steel_sword', 2, 'Forge Masterwork Steel Swords'),
+    kitRow('finish_steel_warhammer', 2, 'Forge Masterwork Steel Warhammers'),
+    kitRow('finish_steel_platebody', 2, 'Forge Masterwork Steel Platebodies'),
+    kitRow('finish_willow_staff', 2, 'Carve Masterwork Willow Staves'),
+    kitRow('finish_willow_longbow', 2, 'Carve Masterwork Willow Longbows'),
   ]),
 ]);
 export const KIT_RECIPES = Object.freeze(KIT_BATCHES.flatMap((b) => b.rows));

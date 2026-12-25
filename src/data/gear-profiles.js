@@ -147,6 +147,13 @@ export const GEAR_CUTS = Object.freeze({
      levels  the item Levels it adds (3, a seventh of a tier; band 2 to 4)
      salePm  its sale over its base's (1500: one and a half times) */
 export const FINE = Object.freeze({ dropPm: 200, levels: 3, salePm: 1500 });
+/* MASTERWORK (owner 2026-12-25, "make it all worth crafting"): a Fine piece a hunt brought home, finished by a crafter (src/data/trades.js
+   FINISH_KINDS). The same formula `levels` item Levels over the plain base, worn at the base's Level, and never dropped: loot stays the only source of
+   the piece and its Traits, and the trade is the only way to this one. It sells for what the Fine piece it took does, so a job makes no gold.
+     levels  OPEN, settles on the one balance test (tools/real-parties): 10 is half a tier, so the next tier's plain piece still beats it
+             (band 6 to 15: over Fine, under a tier)
+     hours   OPEN: the work-hours one takes with its bars or planks gathered (the Fine piece is the hunt's own work, counted in none of them) */
+export const MASTERWORK = Object.freeze({ levels: 10, hours: 3 });
 /** The stat delta cut `cut` puts on profile `profile`, in profile permille ({ field: +-pm }), or null where the cut does not fit the profile
     (a cut of the other kind, a shield, a spellbook, a cloak, a jewel, the hidden fists). */
 export function cutDelta(cut, profile) {

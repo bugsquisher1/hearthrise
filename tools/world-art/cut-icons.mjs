@@ -10,6 +10,7 @@
 //   True        a gold ring       (more accuracy)
 //   Heavy       a blood wedge     (more damage)
 //   Fine        an amber star     (better all round; src/data/gear-profiles.js FINE)
+//   Masterwork  an amber crown    (a crafter's; gear-profiles.js MASTERWORK)
 // The mark sits on a shadow square so it reads on any icon. Every colour is a palette entry of hr-world-56-v2 (art/world/palette.json),
 // binary alpha. The base's own file is the source: re-run this after a base icon changes.
 //
@@ -32,6 +33,7 @@ export const MARKS = Object.freeze({
   true: { color: '#e8c547', rows: ['.###.', '#...#', '#.#.#', '#...#', '.###.'] },
   heavy: { color: '#c23a2a', rows: ['#####', '#####', '.###.', '.###.', '..#..'] },
   fine: { color: '#e8c547', rows: ['..#..', '.###.', '#####', '.###.', '..#..'] },
+  masterwork: { color: '#e8c547', rows: ['#.#.#', '#.#.#', '#####', '#####', '.###.'] },
 });
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 

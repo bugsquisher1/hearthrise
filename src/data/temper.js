@@ -3,16 +3,16 @@
 // retired and the kit named by the game designer, lane/tp-im-steps, 2026-11-26; docs/design/redesign/21-flame-temper-imbue-loot.md section 2,
 // 19-power-ledger.md L11, 20-v030-the-roads.md lane TP).
 //
-// THE RULE. The smith tempers a hero's GEAR SLOT, never a piece: five ranks a slot, each +2 item Levels (ilPerRank) on whatever the slot
+// THE RULE. The smith tempers a hero's GEAR SLOT, never a piece: five ranks a slot, each +4 item Levels (ilPerRank) on whatever the slot
 // wears, slot-weighted inside the gear part (src/core/hunt/danger.js gearPartPm, src/core/hunt/amount.js defenseGearPm; GEAR_STEPS.slotPm),
-// so a whole kit at rank 5 is +10 steps and never more (src/data/power-ledger.js temperGearStepsMax: a rank past 5 counts 5,
-// src/core/temper-steps.js temperLevelsOn). Rank r opens at hero Level rankEvery x r (40, 80, 120, 160, 200: 21 D-2), never x ramp. It
+// so a whole kit at rank 5 is +20 steps, one tier, and never more (src/data/power-ledger.js temperGearStepsMax: a rank past 5 counts 5,
+// src/core/temper-steps.js temperLevelsOn). Rank 1 opens at firstAt (15), rank r at rankEvery x r (40, 60, 80, 100: 21 D-2), never x ramp. It
 // never counts for the wear check. A rank never leaves the hero: not on a death, a sale, a swap or a listing.
 // SEATED ON A TIER. A slot's ranks sit on the tier they were bought or re-seated on. A piece of a HIGHER tier in that slot leaves them
 // unseated (they count 0) until re-seated for carryPm x the ranks' full price at the new item step (D-3); the same or a lower tier keeps
 // them seated. The plan's `Re-seat Temper` rule re-seats at the next town stop under its price cap, so nobody presses it (first principle).
 // THE PRICE, in hours of wage at the worn piece's item Level (src/data/wage.js wage): a full slot is hoursPm x 13 slots x slotPm / 1000
-// (a whole kit 39 hours, weapon 7.8, a ring 1.95); rank r takes r / 15 of it (1 + 2 + 3 + 4 + 5). kitSharePm of it is Temper Kits, the
+// (a whole kit 13 hours, weapon 2.6, a ring 0.65); rank r takes r / 15 of it (1 + 2 + 3 + 4 + 5). kitSharePm of it is Temper Kits, the
 // rest a fee in gold, burned (12-targets section 9 counts it as a sink in wage hours).
 // THE KIT is a K1 kit trade: Smithing's `temper_kit` kind (src/data/trades.js KINDS, three bars of its band), one face a band (KIT_FACES
 // temper_kit: the Tempering Salts, Iron to Dawnsteel). A kit is kitHoursPm of wage (0.1 h: its 0.4 work-hours x townWageShare), and a rank
@@ -20,8 +20,9 @@
 // pay for a dear band's rank. The server sells it from hr_temper_kits, one row a band written from TEMPER_KITS (tools/gen-flame-temper.mjs,
 // lane/tp-server-1): a band with no row, or whose kit is no item yet (Dawnsteel's until the job slice makes it), is refused `kits_owed`.
 // No rank is ever sold for gold alone. The kits come from the hero's bag, then the account's Storage (1071-tp-im-server.sql).
-// STARTING VALUES (21 section 2.2 levers; the Lab moves them in band): rankEvery 40 (30 to 50), hoursPm 3000 (2 to 4 hours a piece),
-// kitSharePm 500 (300 to 700), carryPm 350 (250 to 500).
+// OPEN VALUES (owner 2026-12-25, "make it all worth crafting"; they settle on the one balance test, tools/real-parties): ilPerRank 4 (2 to 6),
+// rankEvery 20 (15 to 50), hoursPm 1000 (0.5 to 4 hours a piece), kitSharePm 800 (500 to 900: a rank is paid in what a Smith makes, and the
+// gold beside it is small), carryPm 350 (250 to 500).
 // The server's catalogue (hr_temper_rules, hr_temper_slots, hr_temper_kits) is written from this by tools/gen-flame-temper.mjs. Behind
 // the hr_flags switch `temper_steps` (off at apply).
 //
@@ -40,15 +41,15 @@ export const TEMPER_KIT_NEW = Object.freeze({ dawn_temper_salts: 'Dawnsteel Temp
 
 export const TEMPER_STEPS = Object.freeze({
   ranks: 5,
-  /* 2 since 2026-12-22 (systems audit item 16; it was 1): a first rank on a whole kit is worth about half a percent dealt and taken for hours
-     of pay, where 1 was a quarter of a percent and the whole-step rounding hid even that */
-  ilPerRank: 2,
-  rankEvery: 40,
+  /* 4 since 2026-12-25 (owner: "make it all worth crafting"; 2 before): seven real parties on Bold at Depth 25 could not tell a whole kit's
+     rank 1 at 2 from no Temper */
+  ilPerRank: 4,
+  rankEvery: 20,
   /* RANK 1 FROM LEVEL 15 (lane/temper-early, 2026-12-21; the middle-game plan Tyler OK'd: the Shop sells nothing between Iron at 10 and Banded at
-     20, and playtests banked 100k-400k gold there): rank 1 opens at firstAt, rank r >= 2 at rankEvery x r as before (80, 120, 160, 200) */
+     20, and playtests banked 100k-400k gold there): rank 1 opens at firstAt, rank r >= 2 at rankEvery x r (40, 60, 80, 100) */
   firstAt: 15,
-  hoursPm: 3000,
-  kitSharePm: 500,
+  hoursPm: 1000,
+  kitSharePm: 800,
   carryPm: 350,
   kitHoursPm: 100,
 });

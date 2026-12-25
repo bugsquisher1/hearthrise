@@ -31,7 +31,7 @@ export const GLOSSARY = {
   word_vows: 'Juramentos',
   tip_vows: 'O último Talento de um Caminho: um bônus grande com uma desvantagem permanente. Desbloqueia no Nível {level}.',
   word_temper: 'Têmpera',
-  tip_temper: 'Adiciona graus a um espaço de equipamento, e cada grau vale +2 Níveis de Item. Os graus ficam no espaço, mas um item de categoria superior os desativa até serem restaurados por uma taxa.',
+  tip_temper: 'Adiciona graus a um espaço de equipamento, e cada grau vale +4 Níveis de Item. Os graus ficam no espaço, mas um item de categoria superior os desativa até serem restaurados por uma taxa.',
   word_inner_flame: 'Sorte',
   tip_inner_flame: 'O bônus da conta para itens raros. Queimar Restos na Grande Fogueira o aumenta, e caçar o gasta aos poucos.',
   word_imbuement: 'Imbuição',

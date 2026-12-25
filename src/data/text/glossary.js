@@ -45,7 +45,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_vows: 'Vows',
   tip_vows: 'The last Talent of a Road: a large bonus with a permanent drawback. Unlocks at Level {level}.',
   word_temper: 'Temper',
-  tip_temper: 'Adds ranks to an equipment slot, and each rank is +2 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
+  tip_temper: 'Adds ranks to an equipment slot, and each rank is +4 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
 
   /* the hall and the town */
   word_inner_flame: 'Luck',

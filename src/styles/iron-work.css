@@ -119,6 +119,9 @@
 :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { display: block; width: calc(26 * var(--m-ap)); height: calc(26 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.wk-in, .wk-out) > b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
 :root[data-ui="iron"] :is(.wk-in, .wk-out) > :is(small, span:not(.ik-sock)) { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void); }
+/* two materials with long names (a Masterwork: 21 Steel Bars, 1 Fine Steel Sword) keep the board one row high, so the amounts under it stay in sight */
+:root[data-ui="iron"] .wk-conv:has(.wk-in + .wk-in) :is(.wk-in, .wk-out) { min-width: 90px; max-width: 116px; }
+:root[data-ui="iron"] .wk-conv:has(.wk-in + .wk-in) .wk-st-name { max-width: 116px; text-align: center; }
 :root[data-ui="iron"] .wk-in.is-short > :is(b, small) { color: var(--k-loss); }
 :root[data-ui="iron"] .wk-in.is-short > small > span { white-space: nowrap; }
 :root[data-ui="iron"] .wk-mid { position: relative; z-index: 1; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--m-ap); }

@@ -7937,6 +7937,7 @@
    "hr_trade_kinds.rolls text",
    "hr_trade_kinds.ships text NOT NULL",
    "hr_trade_kinds.stage text NOT NULL",
+   "hr_trade_kinds.sure boolean NOT NULL",
    "hr_trade_kinds.trade text NOT NULL",
    "hr_trade_kinds.work_uh bigint NOT NULL",
    "hr_trade_levers.at_req_pm integer NOT NULL",

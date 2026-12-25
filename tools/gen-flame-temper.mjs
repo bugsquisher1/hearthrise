@@ -48,7 +48,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2754-imbuements-flame-temper-catalogue (feat/imbuements-first-nine, 2026-12-24): 2625 is staged before it and this forward file carries it
    whole. The 25 imbuements of the first nine join hr_imbue_rules beside the ten retired; the levers gain the refill's and the boss pieces' hours, and
    hr_imbue_pieces lists the pieces. ORDER: after 2750 (the items). */
-export const OUT_NAME = '2754-imbuements-flame-temper-catalogue.generated.sql';
+/* 2912-temper-worth-it-flame-temper-catalogue (2026-12-25): a rank's item Levels, opening Levels and price (temper.js, OPEN until the one balance
+   test); 2754 is staged before it and this forward file carries it whole */
+export const OUT_NAME = '2912-temper-worth-it-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

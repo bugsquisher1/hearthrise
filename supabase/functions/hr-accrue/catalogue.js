@@ -357,8 +357,9 @@ function saleOf(items, id, path) {
   const base = baseOfCut(id);
   if (base !== id && catalogueGet(items, id) && catalogueGet(items, base)) {
     const one = saleOf(items, base, path);
-    /* a Fine piece sells for FINE.salePm of it: only a hunt lands one, no shop or job sells or makes it, so no buy-back or job cap meets it */
-    return catalogueGet(items, id).fine === true ? Math.floor((one * FINE.salePm) / 1000) : one;
+    /* a Fine piece sells for FINE.salePm of it: only a hunt lands one, no shop or job sells or makes it, so no buy-back or job cap meets it; a
+       Masterwork is a Fine piece a crafter finished, and sells for what that piece did, so its job makes no gold */
+    return catalogueGet(items, id).fine === true || catalogueGet(items, id).masterwork === true ? Math.floor((one * FINE.salePm) / 1000) : one;
   }
   return plotCapped(id, jobCapped(items, id, bookSaleOf(items, id), path));
 }

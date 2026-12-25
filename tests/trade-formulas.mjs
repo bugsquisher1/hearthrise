@@ -128,11 +128,11 @@ const ARMS = {
   'TF-ROWS'(X) {
     const { T, D, STORE_KIT, cat } = X;
     const out = [];
-    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade', 'alt', 'early']);
-    /* a tool fitting's hunted part is a named good and a whole count of it (09 4.22); where it drops is tests/kit-recipes.mjs KR-CLOSED's */
+    const ALLOWED = new Set(['trade', 'stage', 'line', 'split', 'effect', 'opens', 'from', 'parts', 'hunted', 'rolls', 'life', 'ships', 'budget', 'family', 'forTrade', 'alt', 'early', 'sure']);
+    /* a Masterwork's Fine piece, and a tool fitting's hunted part, is a named good and a whole count of it (09 4.22); where it drops is tests/kit-recipes.mjs KR-CLOSED's */
     const FITS = new Set(Object.values(D.WORK_FITS).map((f) => f.kind));
     for (const [id, k] of Object.entries(D.KINDS)) {
-      for (const key of Object.keys(k)) if (!ALLOWED.has(key) && !(key === 'finds' && FITS.has(id) && Object.values(k.finds).every((n) => Number.isInteger(n) && n > 0))) out.push(`${id} types its own ${key}: a kind row holds shares, rungs and names only`);
+      for (const key of Object.keys(k)) if (!ALLOWED.has(key) && !(key === 'finds' && (FITS.has(id) || k.budget === 'finish') && Object.values(k.finds).every((n) => Number.isInteger(n) && n > 0))) out.push(`${id} types its own ${key}: a kind row holds shares, rungs and names only`);
       /* the early share (09 4.23) is a material's share, held as `from` is: never a count */
       for (const m of [...(k.from || []), ...(k.early ? [k.early] : [])]) for (const key of Object.keys(m)) if (key !== 'kind' && key !== 'share') out.push(`${id}'s material ${m.kind} types its own ${key}`);
       for (const m of k.hunted || []) for (const key of Object.keys(m)) if (key !== 'stream' && key !== 'share') out.push(`${id}'s hunted ${m.stream} types its own ${key}`);
@@ -246,6 +246,13 @@ const ARMS = {
         out.push(`the bound ${JSON.stringify(bd)} does not admit ${k.id}'s settle ${JSON.stringify(s)}`);
         break;
       }
+    }
+    /* A MASTERWORK NEVER FAILS: at the job's own Level, at the top one and with a bench, one set makes one, and none comes back */
+    const sure = kinds.filter((k) => k.sure);
+    if (sure.length < 5) out.push('only ' + sure.length + ' sure kinds: the Masterworks are gone');
+    for (const k of sure) for (const [level, benchPm] of [[21, 0], [99, 100]]) {
+      const s = T.settleJob(k, 3, level, { benchPm, count: 40, elapsedMs: 100 * HOUR, seed: 11 });
+      if (!s || s.attempts !== 40 || s.plain !== 40 || s.returned !== 0) { out.push(k.id + ' at Level ' + level + ' turns 40 sets into ' + JSON.stringify(s)); break; }
     }
     /* the rates over many seeds land on the curve: yield 750 at a new rung (a miss loses the set), 1200 with Mastery and the bench
        (a set back one time in six), Fine and Master on the cascade */
@@ -424,6 +431,7 @@ const JS_MUTANTS = [
   ['sets come back under no-fail', 'TF-SETTLE', 'src/core/trades.js', 'if (y > 1000 && rng.next() < 1 - 1000 / y) returned++;', 'if (rng.next() < 0.1) returned++;'],
   ['Fine is rolled before Master', 'TF-SETTLE', 'src/core/trades.js', 'if (pMaster > 0 && rng.next() < pMaster) made[2]++;\n    else if (rng.next() < pFine) made[1]++;', 'if (rng.next() < pFine) made[1]++;\n    else if (pMaster > 0 && rng.next() < pMaster) made[2]++;'],
   ['the bound ignores the tool', 'TF-SETTLE', 'src/core/trades.js', 'BigInt(Math.max(1, Math.min(TRADE_PM.paceMax, toolPm | 0)))', '1000n'],
+  ['a Masterwork job can fail and lose the Fine piece', 'TF-SETTLE', 'src/core/trades.js', 'kind.sure ? 1000 : yieldPm(', 'yieldPm('],
   ['the dice ignore the seed', 'TF-SETTLE', 'src/core/trades.js', 'const rng = createRng(seed >>> 0);', 'const rng = createRng(1);'],
   ['the quality switch is ignored (a dark job rolls Fine and Master)', 'TF-SETTLE', 'src/core/trades.js', 'const rolls = !!kind.rolls && quality === true;', 'const rolls = !!kind.rolls;'],
 ];

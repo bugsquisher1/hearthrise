@@ -140,7 +140,7 @@ const MUTANTS = [
   ['QV-WORKS a small gift asks nothing', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
   ['QV-RATE a critical hit deals more than its tip', 'src/core/combat.js', 'critMult: 1.5,', 'critMult: 1.75,'],
   ['QV-RATE critical hits add more than their tip', 'src/data/gear-steps.js', 'conditionalStepsMax: 20,', 'conditionalStepsMax: 30,'],
-  ['QV-RATE a Tempering rank adds more than its tip', 'src/data/temper.js', 'ilPerRank: 2,', 'ilPerRank: 3,'],
+  ['QV-RATE a Tempering rank adds more than its tip', 'src/data/temper.js', 'ilPerRank: 4,', 'ilPerRank: 5,'],
   ['QV-WORKS a gift is the gold press again', 'src/shell/windows/havora/works.js', 'is-primary is-second hv-buy" data-hs-act="works-give"', 'is-primary hv-buy" data-hs-act="works-give"'],
 ];
 

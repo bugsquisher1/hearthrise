@@ -441,7 +441,7 @@ export const CUT_STEPS =
   " 10 1 1 2 4 6 8 10 12 13 1 1 2 3 5 7 9 10 12 1 2 4 7 12 15 18 22 25 1 1 3 5 8 11 13 15 17 1 1 1 2 4 5 6 7 8 1 1 1 2 3 4 " +
   "5 5 6 1 1 1 2 4 5 6 7 8 3 5 8 11 14 17 20 23 4 7 10 14 18 22 25 29 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 " +
   "14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32";
-// Each cut base's Fine piece (gear-cuts.js fineStatsOf): the fields it moves by place, and by how much, in the same order.
+// Each cut base's Fine piece (gear-cuts.js raisedStatsOf): the fields it moves by place, and by how much, in the same order.
 export const FINE_STEPS =
   "01 01 02 01 02 01 01 01 01 01 02 02 03 04 03 03 03 03 01 02 02 02 03 03 02 03 02 01 01 01 01 01 01 01 01 01 01 01 01 01 " +
   "01 01 01 01 01 01 01 01 01 01 01 01 01 01 01,31 01 01,31,71 31,71 01,31,72 01,31,71 01,31,71 01,31 01,31,71 01 01,31 02," +
@@ -454,3 +454,6 @@ export const FINE_STEPS =
   "62 51,61 51,61 51,61 52,62 51,62 52,62 51,61 52,61 11,21 11,21 11,22 12,21 11,22 12,21 11,22 12,21 31,41 31,41 31,41 32," +
   "41 31,41 31,42 32,41 32,42 31,41 31,41 31,42 32,42 31,41 32,41 31,41 32,41 11,22 11,22 11,22 12,23 11,22 11,22 11,22 12," +
   "22 51,61 51,62 52,62 52,62 51,61 52,62 52,61 52,62";
+// The same words for the Masterwork pieces, in MASTERWORK_BASES order.
+export const MASTERWORK_STEPS =
+  "14,23 13,27 09 54,65 35,44";

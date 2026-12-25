@@ -89,6 +89,7 @@ export function tradeCatalogue(kinds = KINDS, levers = TRADE_LEVERS, lines = LIN
     if (k.line) return STORE_KIT.kitWork * lines[k.line] * k.split * effectHours(k) * UH;
     if (k.budget === 'tool') return levers.tool.work * UH;
     if (k.budget === 'temperKit') return BORROWED.temperKitWork * UH;
+    if (k.budget === 'finish') return BORROWED.finishWork * UH;
     return k.budget.share * budget(k.budget.of === 'tool' ? anyTool : k.budget.of);
   };
   const rawUh = Math.round(budget(RAW_UNIT_OF) * S.gather);
@@ -102,7 +103,7 @@ export function tradeCatalogue(kinds = KINDS, levers = TRADE_LEVERS, lines = LIN
     const final = k.stage === 'make' && !(k.budget && typeof k.budget === 'object');
     /* LIFE: a good whose quality is life gains lifePm permille of its V a rung (a tool 09 3.7, an imbuement 21 D-7); 0 for any other */
     const lifePm = k.rolls === 'life' ? (k.life === 'imbue' ? Math.round(BORROWED.imbueLifeRung * 1000) : pm(levers.tool.lifeRung)) : 0;
-    const base = { id, trade: k.trade, stage: k.stage, line: k.line || null, opens: k.opens, ships: k.ships, rolls: k.rolls || null, lifePm, final };
+    const base = { id, trade: k.trade, stage: k.stage, line: k.line || null, opens: k.opens, ships: k.ships, rolls: k.rolls || null, lifePm, final, sure: k.sure === true };
     if (k.stage === 'gather') return (out[id] = Object.freeze({ ...base, workUh: rawUh, ownUh: rawUh, inputs: Object.freeze([]), hunted: Object.freeze([]) }));
     if (k.stage === 'refine') {
       return (out[id] = Object.freeze({ ...base, workUh: rawUh + refineUh, ownUh: refineUh,
@@ -454,7 +455,8 @@ export const benchPacePm = (tier) => 1000 + pm(WORK_BENCHES.speedStep) * (Math.m
 export function jobBound(kind, rung, level, { mastery = false, benchPm = 0, toolPm = 1000, count, elapsedMs }) {
   const R = rungLevel(rung);
   if (rung < kind.opens || rung > TRADE_PM.rungCount || lv(level) < R) return null;
-  const y = yieldPm(level, R, mastery, benchPm);
+  /* a sure kind (a Masterwork) takes one set and makes one good, at any Level and with any fitting */
+  const y = kind.sure ? 1000 : yieldPm(level, R, mastery, benchPm);
   const per = BigInt(speedPm(level)) * BigInt(Math.max(1, Math.min(TRADE_PM.paceMax, toolPm | 0)));
   const unit = big(kind.ownUh) * BigInt(HOUR_MS);
   const byTime = Number((big(Math.max(0, elapsedMs)) * per) / unit);

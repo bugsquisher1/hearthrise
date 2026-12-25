@@ -18,4 +18,6 @@
 
 **Wycisz Herolda.** Naciśnij Herold na czacie albo wyłącz go w ustawieniach czatu.
 
+**Zalecane według twoich polowań.** Gdy drużyna polowała już na więcej niż jednym łowisku, lista Polowań zaleca to, które dało jej najwięcej. Ikona w rogu łowiska pokazuje, czy świetnie nadaje się do zdobywania XP, czy złota.
+
 **Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.

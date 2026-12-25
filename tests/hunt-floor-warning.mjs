@@ -745,7 +745,7 @@ const MUTANTS = [
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],
   /* G11: a ground never hunted */
   ['its own hunts never move the pick (G12)', 'src/shell/hunt-list.js', '  return pool.length > 1 ? first : null;', '  return null;'],
-  ['gold outweighs Level XP between two hunted grounds (G12)', 'src/shell/hunt-list.js', 'x.xp * 1000 >= most * (1000 - TIE_PM)', 'x.xp > 0'],
+  ['gold outweighs Level XP between two hunted grounds (G12)', 'src/shell/hunt-list.js', 'x.xp * 1000 >= most * (1000 - TIE_PM)', 'x.xp >= 0'],
   ['an old record sinks the usual pick (G12)', 'src/shell/hunt-list.js', 'r.hunt === usual.hunt && est ? est.xp : 0) }));', '0) }));'],
   ['a ground outgrown is picked by its old record (G12)', 'src/shell/hunt-list.js', '(holds(r) && own(r))', 'own(r)'],
   ['the end card ignores its own hunts (G12)', 'src/shell/hunt-list.js', '  if (advice.proven && !out) return', '  if (false) return'],

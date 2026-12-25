@@ -589,7 +589,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "brook_bear": {
+  "brook_bear": {"turned": {"walk":{"south":"walks steadily on the spot in a heavy clean looping stride, legs stepping one after the other, the fish held still in its mouth. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."},"attack":{"south":"sinks back in a clear windup, then swings one heavy front paw forward and down at the target, then steps back into its stance, the fish still in its mouth. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."},"hit":{"south":"flinches from a blow: its head dips and its shoulders jolt back, then it settles back into its stance. Its smooth round brown back has nothing on it or above it, its tiny tail stays out of sight, and the air around it stays empty."}}, 
    "still": "mid/glade/c10.png",
    "dir": "south-east",
    "seed": 310,

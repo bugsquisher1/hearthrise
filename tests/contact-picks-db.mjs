@@ -75,6 +75,8 @@ async function world(db) {
     await db.query('insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now()) on conflict (user_id) do update set seen_at = now()', [u]);
   }
   await db.query('insert into public.player_state (user_id, slot) values ($1, 1), ($1, $3), ($2, 1)', [A, B, HUNTER]);
+  /* the sender is Level 5: under it a stranger's whisper waits on the Level (3010), which tests/chat-level.mjs holds */
+  await db.query('update public.player_state set level_xp = (select min(x) from generate_series(0, 200000) x where public.hr_char_level(x) >= 5) where user_id in ($1, $2, $3) and slot = 0', [A, B, C]);
   /* (a hero with no claimed name is not in the world: hr_load answers needs_name) */
   await db.query(`insert into public.character_names (user_id, slot, name, canonical) select $1, n.s, n.w, public.hr_canon_display_name(n.w) from (values (0, 'Pickworth'), (1, 'Pickering')) n(s, w)`, [B]);
   const clan = await one(db, `insert into public.clans (name, created_by, tag, join_policy) values ('Probe Contacts', $1, 'PCT', 'invite') returning id`, [A]);

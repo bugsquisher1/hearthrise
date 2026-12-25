@@ -64,6 +64,7 @@ export const ENTRY_TEXT = Object.freeze({
   join_discord: 'Join the Discord',
   msg_sign_up_failed: 'The account could not be created. Try again.',
   msg_link_sent: 'A new link is on its way.',
+  msg_captcha: 'The security check did not finish. Reload the page and try again.',
 
   /* on the way in, and the line lost */
   entering_title: 'Signing In',

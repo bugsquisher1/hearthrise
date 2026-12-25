@@ -101,6 +101,7 @@ export const AUTH_COPY = Object.freeze({
   signUpsClosed: say('New accounts can\'t be made right now. Sign-ups are closed.'),
   signUpLimit: say('Too many accounts were created from this connection today. Try again tomorrow.'),
   signUpFull: say('All spots for new players are taken. New spots are announced on Discord.'),
+  captcha: say('The security check did not finish. Reload the page and try again.'),
   signUpFailed: say('Your account couldn\'t be created. Try again.'),
   resetSent: say('If that email has an account, a link to reset your password is on its way. It can land in spam.'),
   linkExpired: say('This link has expired or was already used. Sign in to request a new link, or select “Forgot password?” to reset your password.'),
@@ -122,17 +123,17 @@ export const fail = (message) => ({ ok: false, message });
 export const isNetwork = (e) => !!e && (e.status === 0 || /fetch|network/i.test(String(e.message || '')));
 const isRetryable = (e) => isNetwork(e) || (!!e && e.name === 'AuthRetryableFetchError');
 
-/* supabase-js error.code -> the AUTH_COPY line. An email that already has an account is answered
-   exactly as a new one (signUpSent: "if you already have an account, sign in"), never told apart. */
+/* supabase-js error.code -> the AUTH_COPY line. An email that already has an account is answered exactly as a new one, never told apart. */
 const CODE_COPY = Object.freeze({
   user_already_exists: 'signUpSent', email_exists: 'signUpSent',
   email_address_invalid: 'emailRefused',
   over_request_rate_limit: 'rateLimited',
   signup_disabled: 'signUpsClosed',
+  captcha_failed: 'captcha',
   email_not_confirmed: 'notConfirmed',
   same_password: 'samePassword',
 });
-/* The same answers read from the message, for an answer without a code. */
+/* the same, for an answer without a code */
 const MESSAGE_COPY = Object.freeze([
   [/already (registered|exists)/i, 'signUpSent'],
   [/password should be at least/i, 'shortPassword'],
@@ -140,11 +141,11 @@ const MESSAGE_COPY = Object.freeze([
   [/signups? not allowed|signups? (are )?disabled/i, 'signUpsClosed'],
   [/invalid format|email address .*invalid/i, 'emailRefused'],
   [/rate limit/i, 'rateLimited'],
+  [/captcha/i, 'captcha'],
   [/email not confirmed/i, 'notConfirmed'],
 ]);
-/* TWO LIMITS, ONE CODE (2026-12-18: a player over the hourly email limit was told "in a minute"). over_email_send_rate_limit is both the server's hourly
-   limit on email ("email rate limit exceeded") and the wait between two emails to one address ("you can only request this after 42 seconds"): the
-   message's seconds tell them apart, with or without the code. */
+/* TWO LIMITS, ONE CODE: over_email_send_rate_limit is both the hourly limit on email ("email rate limit exceeded") and the wait between
+   two emails to one address ("you can only request this after 42 seconds"). The message's seconds tell them apart. */
 const waitOf = (error) => { const m = /after (\d+) seconds?/i.exec(String((error && error.message) || '')); return m ? Number(m[1]) : 0; };
 function emailLimitCopy(error) {
   if (error.code !== 'over_email_send_rate_limit' && !/email rate limit/i.test(String(error.message || '')) && !waitOf(error)) return null;
@@ -152,11 +153,11 @@ function emailLimitCopy(error) {
 }
 /* The line `key` as said for `error` (the wait in the server's own seconds). */
 export const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
-/** Between two emails to one address the auth server asks this many seconds: the sign-up screen's resend waits them out before it offers a press. */
+/** The auth server's wait between two emails to one address: the sign-up screen's resend counts it out. */
 export const EMAIL_WAIT_S = 60;
 const WEAK_REASON_COPY = Object.freeze([['length', 'shortPassword'], ['pwned', 'leakedPassword']]);
 
-/** The AUTH_COPY key that answers a refused auth call (by error.code, then status, then message), or null when it is unknown. */
+/** The AUTH_COPY key for a refused auth call (by error.code, status, then message), or null. */
 export function authErrorCopy(error) {
   if (!error) return null;
   if (isNetwork(error)) return 'network';
@@ -177,9 +178,9 @@ export function authErrorCopy(error) {
   return fromMessage();
 }
 
-/* What each call may tell the player; anything else reads as the call's own generic line. */
-const SIGN_IN_SAYS = new Set(['network', 'rateLimited', 'notConfirmed']);
-const SIGN_UP_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'emailRefused', 'rateLimited', 'emailLimit', 'emailSoon', 'signUpsClosed', 'signUpLimit', 'signUpFull', 'signUpSent']);
+/* what each call may say; anything else is its own generic line */
+const SIGN_IN_SAYS = new Set(['network', 'captcha', 'rateLimited', 'notConfirmed']);
+const SIGN_UP_SAYS = new Set(['network', 'captcha', 'shortPassword', 'leakedPassword', 'weakPassword', 'emailRefused', 'rateLimited', 'emailLimit', 'emailSoon', 'signUpsClosed', 'signUpLimit', 'signUpFull', 'signUpSent']);
 const NEW_PASSWORD_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'rateLimited']);
 const copyFor = (error, says, other) => { const key = authErrorCopy(error); return says.has(key) ? key : other; };
 
@@ -208,6 +209,8 @@ export function createAuth(o) {
   const forcedRefresh = (fn) => (o.lock ? o.lock.refreshing(fn) : fn());
   const changeFns = new Set();
   const tell = (ev) => { for (const fn of Array.from(changeFns)) { try { fn(ev); } catch (e) { console.error('[auth] a listener failed', e); } } };
+
+  const checked = async () => { const t = o.captcha && await o.captcha.token().catch(() => null); return t ? { captchaToken: t } : {}; };   // ./captcha.js
 
   const tokenOf = (s) => (s && s.access_token) || null;
   const userOf = (s) => (s && s.user && typeof s.user.id === 'string' && s.user.id) || null;
@@ -336,12 +339,14 @@ export function createAuth(o) {
       return { fresh: async () => mine(await freshToken()), renew: async (bad) => mine(await renewToken(bad)), held, kept };
     },
 
+    warm() { if (o.captcha) o.captcha.warm(); },
+
     async signIn(email, password) {
       const e = String(email || '').trim();
       if (!EMAIL.test(e)) return fail(AUTH_COPY.badEmail);
       if (!password) return fail(AUTH_COPY.signInFailed);
       try {
-        const { data, error } = await auth.signInWithPassword({ email: e, password });
+        const { data, error } = await auth.signInWithPassword({ email: e, password, options: await checked() });
         if (error) {
           /* a sign-in server in trouble (5xx) never blames the password (bugs audit 2026-12-18) */
           const key = copyFor(error, SIGN_IN_SAYS, error.status >= 500 ? 'network' : 'signInFailed');
@@ -358,7 +363,7 @@ export function createAuth(o) {
       if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
       if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
-        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, ...(mailWord() && { data: { language: mailWord() } }) } });
+        const { data, error } = await auth.signUp({ email: e, password, options: { emailRedirectTo: o.redirectTo, ...(mailWord() && { data: { language: mailWord() } }), ...(await checked()) } });
         /* A session in the answer means the auth server confirms no email: the player is signed in, so no "check your email"
            (playtest 2026-12-01). No session: the link is on its way. */
         if (!error && data && data.session) {
@@ -379,10 +384,10 @@ export function createAuth(o) {
       const e = String(email || '').trim();
       if (!EMAIL.test(e)) return fail(AUTH_COPY.badEmail);
       try {
-        const { error } = await auth.resend({ type: 'signup', email: e, options: { emailRedirectTo: o.redirectTo } });
+        const { error } = await auth.resend({ type: 'signup', email: e, options: { emailRedirectTo: o.redirectTo, ...(await checked()) } });
         const key = error ? authErrorCopy(error) : null;
         if (key === 'emailSoon') return { ok: false, message: wordsOf(key, error), wait: waitOf(error) };
-        if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);
+        if (key === 'network' || key === 'rateLimited' || key === 'captcha' || key === 'emailLimit') return fail(AUTH_COPY[key]);
         return { ok: true, message: AUTH_COPY.linkSent };
       } catch (err) { return fail(AUTH_COPY.network); }
     },
@@ -391,10 +396,10 @@ export function createAuth(o) {
       const e = String(email || '').trim();
       if (!EMAIL.test(e)) return fail(AUTH_COPY.badEmail);
       try {
-        const { error } = await auth.resetPasswordForEmail(e, { redirectTo: o.redirectTo });
+        const { error } = await auth.resetPasswordForEmail(e, { redirectTo: o.redirectTo, ...(await checked()) });
         /* a refusal to email this address is not said: only one with an account gets it (entry.reset_late says when to ask again) */
         const key = error ? (isRetryable(error) ? 'network' : authErrorCopy(error)) : null;
-        if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);
+        if (key === 'network' || key === 'rateLimited' || key === 'captcha') return fail(AUTH_COPY[key]);
         return { ok: true, message: AUTH_COPY.resetSent };
       } catch (err) { return fail(AUTH_COPY.network); }
     },

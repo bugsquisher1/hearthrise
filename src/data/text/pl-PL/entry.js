@@ -56,6 +56,7 @@ export const ENTRY = {
   join_discord: 'Dołącz do Discorda',
   msg_sign_up_failed: 'Nie udało się założyć konta. Spróbuj ponownie.',
   msg_link_sent: 'Nowy link jest w drodze.',
+  msg_captcha: 'Weryfikacja bezpieczeństwa nie została ukończona. Odśwież stronę i spróbuj ponownie.',
   entering_title: 'Logowanie',
   entering: 'Wchodzenie do Hearthrise',
   still_entering: 'Logowanie trwa dłużej niż zwykle.',

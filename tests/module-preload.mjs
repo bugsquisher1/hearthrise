@@ -71,8 +71,9 @@ const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
    2026-12-24 (Streamer Mode): 48 files, 523 KB: streamer.js is written on <html> before the sign-in draws, whose email field is dots under it. +3 KB.
    2026-12-25 (outside audit): 48 files, 524.9 KB: a lost stylesheet is asked for again (ui-skin.js), a slow first visit starts in the new interface
    (site-notice.js), and the sign-up limit is said as a day's wait (auth.js). +2 KB.
-   2026-12-25 (3070): 48 files, 526.4 KB: every spot for new players taken, said with a link to the Discord server (auth.js, sign-in.js, boot.js). +1 KB. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 527 * 1024 });
+   2026-12-25 (3070): 48 files, 526.4 KB: every spot for new players taken, said with a link to the Discord server (auth.js, sign-in.js, boot.js). +1 KB.
+   2026-12-25 (chat and sign-up joined): 48 files, 527.6 KB: the captcha's line and token (auth.js, supabase-bootstrap.js), built switched off, beside sign-up spots. +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 528 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',

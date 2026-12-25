@@ -43,7 +43,7 @@ import '../../data/text/late/details.js';
 import '../../data/text/late/boss.js';
 import '../../data/text/late/farm.js';
 
-const LOOT_SOCKETS = 12, SHELF = 6;
+const LOOT_SOCKETS = 12, SHELF = 6, FIRST_SEALS = 3;
 const ON = Object.freeze({ train: 'hud.an_tab_training', climb: 'summary.party_climbing', descent: 'summary.party_descending' });   // one still on, where "Hunting Now" is not its name
 const DONE = Object.freeze({ train: 'early.re_done_train', climb: 'early.re_done_climb', descent: 'early.re_done_descent' });   // a card that is no hunt (./report-ends.js)
 const fin = Number.isFinite;
@@ -63,7 +63,7 @@ export function dressReport(root, ctx) {
   cols.before(head);
   const sec = (cls2, title, extra = '') => make('<section class="rp-grp ' + cls2 + '" hidden><h4 class="ik-sec"><span>' + title + '</span>' + extra + '</h4></section>');
   const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
-  seals.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-rows"></div>'));
+  seals.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-rows"></div>'), make('<p class="rp-seals-what" hidden></p>'));
   const deaths = sec('rp-deaths', t('sheet.deaths'));
   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'), left.querySelector('.hsum-why'));
   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
@@ -223,6 +223,9 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
     } });
   const waits = stacks.reduce((n, s) => n + s.n, 0), now = stacks.reduce((n, s) => n + s.now, 0);
   factRow(seals.querySelector('.rp-rows'), doc, cur && (waits || found) ? [found || !end ? [t('summary.rp_found_now'), whole(found)] : null, waits > now ? [t('summary.rp_found_before'), whole(waits - now)] : null] : []);
+  /* what a Seal is, until the first few have been opened (blind newcomers, 2026-12-25: three of three pressed Open All without knowing) */
+  const what = seals.querySelector('.rp-seals-what');
+  prop(what, 'hidden', !waits || !sec || sec.pieces.length > FIRST_SEALS); text(what, t('summary.rp_seals_what'));
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');
   prop(deaths, 'hidden', !falls.length);

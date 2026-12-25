@@ -35,6 +35,7 @@ import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
+import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
 import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
@@ -146,6 +147,7 @@ export function coachFactsOf(cs, account) {
     playLimit: account && typeof account.statedLimit === 'function' ? account.statedLimit() : null,
     sellable: bag && shop ? lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length : null,
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
+    outfit: outfitFact(cs, open, () => FACTS.delete(cs)),
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
     advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
     grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
@@ -239,8 +241,7 @@ function noteCard(cs, from, to) {
   if (ORDER.has(to.id)) trackOnce('tutorial_card', { slot, card: to.id, state: 'shown' }, slot + ':' + to.id + ':shown');
 }
 
-/** The card the coach shows now: the server's (pointerCardOf, with the shell's facts: ctx.account), or one still
- *  being read (above). */
+/** The card the coach shows now: the server's (pointerCardOf, with the shell's facts), or one still being read (above). */
 /** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened ("Next: Better gear
     found", QA pass 9): src/data/hunt-tutorial.js nextActionOf. '' with no step. */
 export const nextPressWords = (card) => (card ? t('summary.coach_next', { action: nextActionOf(card) }) : '');

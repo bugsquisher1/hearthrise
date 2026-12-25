@@ -212,11 +212,16 @@ export const COACH_TEXT = Object.freeze({
   goal_tally: 'Take a task on Tamsin\'s Tally (Q)',
   goal_tally_in: 'Press Take beside a task.',
   goal_deed: 'Buy the {deed} in the House',
-  goal_house: 'Buy the House (E)',
+  goal_house: 'Buy the House for 2 more farm plots and a Training Dummy (E)',
   /* the hall's next work, once the works are open and the purse covers it ({gold}: the server's hall_works quote; hunt-tutorial.js hallLine) */
-  goal_work: 'Build the next hall work for {gold} (E)',
+  goal_work: 'Add a decoration to the House for {gold} (E)',
+  goal_outfit: { one: 'Buy 1 better piece for the party in the Shop: {gold} (V)', other: 'Buy {count} better pieces for the party in the Shop: {gold} (V)' },
+  goal_material: 'Collect {n} {item} in Work to upgrade to the {deed} (G)',
+  party_outfit_title: 'Upgrades in the Shop',
+  party_outfit: 'Gold buys better equipment for every hero. Open the Shop and press Buy and Equip All.',
+  party_outfit_in: 'Press Buy and Equip All. Each hero puts on the new pieces.',
   goal_hearth: 'Light the Hearth for more Rare drops (Town menu)',
-  goal_tower: 'Climb the Burning Tower (Town menu)',
+  goal_tower: 'Climb the Burning Tower for chest keys (Town menu)',
   goal_plant: 'Plant a seed on the Farm (J)',
   /* THE BLOCK RULE'S ONE OFFER (src/shell/time-offer-card.js, 12-targets 9.3): the purse first holds 3 days of pay. {n} a choice the
      server offers, {hours} a hunting block, {price} the next one's price (the server's) */

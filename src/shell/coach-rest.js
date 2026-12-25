@@ -26,10 +26,10 @@ export function firstHourOf(cs) {
   const lv = cs ? levelOf(cs) : null;
   return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
 }
-/* THE FIRST DAY'S TOWN ALWAYS SAYS WHAT IS NEXT (round 0, 2026-12-25: back in town at Level 7, one Got it left the screen with nothing to do until the
+/* THE FIRST THREE DAYS' TOWN ALWAYS SAYS WHAT IS NEXT (round 0, 2026-12-25: back in town at Level 7, one Got it left the screen with nothing to do until the
    next Level): under this Level a Got it in town quiets nothing. A goal's own Got it still ends that goal for good (hunt-tutorial.js nextGoal `read`). */
-const FIRST_DAY_BELOW = 12;
-/** Is `cs` a hero of the first day, standing in town? Display only. */
+const FIRST_DAY_BELOW = 25;
+/** Is `cs` a hero of the first three days, standing in town? Display only. */
 export function firstTownOf(cs) {
   const lv = cs ? levelOf(cs) : null, h = cs ? huntOf(cs) : null;
   return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW && !(h && !h.ended);

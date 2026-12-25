@@ -88,6 +88,7 @@ function shellFacts(sh) {
     grouped: o.grouped,   // the new bar's own words, while it is the one on screen (src/shell/widgets/iron-coach.js)
     roster, slotsOwned: nat(o.slotsOwned), playLimit: nat(o.playLimit), sellable: nat(o.sellable),
     upgrades: Array.isArray(o.upgrades) ? o.upgrades.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 14) : null,
+    outfit: isObj(o.outfit) && Number.isInteger(o.outfit.pieces) && Number.isSafeInteger(o.outfit.total) ? { pieces: o.outfit.pieces, total: o.outfit.total } : null,
     back: typeof o.back === 'string' ? o.back : null,
     /* the lesson the player stepped Back to (launcher-coach.js PIN, display scratch), or null */
     pin: typeof o.pin === 'string' && ID.test(o.pin) ? o.pin : null,

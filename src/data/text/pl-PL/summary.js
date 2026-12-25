@@ -193,6 +193,7 @@ export const SUMMARY = {
   ir_found_by: 'Znalazca',
   rr_break: 'Złam pieczęć',
   rr_rule: 'Nie można założyć, sprzedać ani wystawić przed otwarciem. Nie zajmuje miejsca w ekwipunku.',
+  rp_seals_what: 'Pieczęcie kryją rzadkie lub lepsze wyposażenie. Otwórz jedną, a potem je załóż.',
   rr_auto: 'Otwieraj automatycznie',
   rr_auto_tip: 'Otwiera każdą Rzadką Pieczęć, gdy wypadnie, oraz te jeszcze zapieczętowane.',
   rr_opening: 'Otwieranie',

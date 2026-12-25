@@ -76,7 +76,7 @@ import { runRulesOf } from './tower.js';
 import { END_ORDER, STAMINA_LOW_MIN, BAG_NEAR_FULL_PM } from './hunt-sessions.js';
 import { SKILLS_DEF } from './skills.js';
 import { CROPS } from './gathering.js';
-import { KIT_RECIPES, TRADES, faceOf } from './trades.js';
+import { KINDS, KIT_RECIPES, TRADES, faceOf } from './trades.js';
 import { tallyTask } from './tally-tasks.js';
 import { ITEMS } from './items.js';
 import { BASIC_INDEX } from './supply-basics.js';
@@ -253,6 +253,8 @@ const SUPPLY_WIN = '.hi-supwin.is-open ';
 const SUPPLY_HOOKS = Object.freeze(['.hi-sup[data-kind="food"]', '.hi-supwin.is-open:not(:has(.hi-rule)) [data-x="add"]', SUPPLY_WIN + '[data-x="pick"][data-id="cooked_shrimp"]', '.hi-supwin.is-open:has(.hi-rule) [data-hs-act="hi-sup-save"]']);
 const ABILITY_HOOKS = Object.freeze(['[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]']);
 /* the Work window's amount, then its Start once that amount is chosen */
+/* the Shop's Buy tab, then the one press that outfits the party */
+const OUTFIT_HOOKS = Object.freeze(['[data-hs-win="shop"] .hw-tab[data-tab="buy"][aria-selected="false"]', '[data-hs-win="shop"] [data-hs-act="outfit"]:not([disabled])']);
 const COOK_HOOKS = (n) => Object.freeze(['[data-hs-win="skills-trade"] .wk-presets [data-n="' + n + '"][aria-pressed="false"]:not([disabled])', '[data-hs-win="skills-trade"]:has(.wk-presets [data-n="' + n + '"][aria-pressed="true"]) .wk-start:not([disabled])']);
 const lessonStep = (id, title, text, anchor, more) => { const l = cellarLesson(id); return step(id, title, text, anchor, l.done, { ...l.more, ...(more || {}) }); };
 /* WHAT THE FIRST TWO HUNTS DON'T NEED WAITS (panel 2026-11-01: eighteen cards before the second hunt, boredom peaking at "Decide
@@ -311,6 +313,7 @@ const NEXT_ACTION = Object.freeze({
   job_due: t('coach.next_job_due'),
   sewer_work: t('coach.next_sewer_work'),
   cook_first: t('coach.cook_first_title'),
+  party_outfit: t('coach.party_outfit_title'),
   back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
   great_hearth: t('coach.next_hearth'),
@@ -546,6 +549,9 @@ export const HUNT_TUTORIAL = Object.freeze([
       inWindow: 'Press Equip upgrades.',
       /* the hunt summary's Back in town Equip row while that card shows (a card about the return rings its row, never the summary's gold press), then the bag's Equip upgrades */
       hooks: ['[data-hs-win="hunt-summary"] [data-hs-act="town"][data-step="equip"]', '[data-hs-win="inventory"] [data-hs-act="equip-upgrades"]'] }),
+  /* WHAT GOLD IS FOR (blind newcomers, 2026-12-25: 350,000 to 1.2M gold by day three and nothing they understood to spend it on; one found this press by accident) */
+  step('party_outfit', t('coach.party_outfit_title'), t('coach.party_outfit'),
+    'shop', READ, { reactive: true, gotIt: true, paced: true, when: [IN_TOWN, FIRST_BEHIND, { kind: 'outfit_ready', n: 3 }], inWindow: t('coach.party_outfit_in'), hooks: OUTFIT_HOOKS }),
   step('storage', 'Inventory Nearly Full',
     t('coach.bag_nearly_full'),
     'inventory', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, paced: true, when: [{ kind: 'bag_full' }] }),
@@ -676,13 +682,14 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('into_the_thicket', 'Into the Thicket',
     'Open Hunts, pick ' + HUNT_INDEX[THICKET].name + ' and press Enter.',
     'hunt_picker', { kind: 'enter', hunt: THICKET },
-    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN, { kind: 'not_climbing' }] }),
+    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', /* past its first Levels the Hunts window recommends a better ground, and Next Steps names that one */
+      when: [THICKET_OPEN, { kind: 'not_climbing' }, { kind: 'level_at', at: 1, below: 12 }] }),
   /* ── D / E. The second hunt and the second return ─────────────────── */
   /* Waits for the Thicket's floor too: a hero in town between the Sewer's Level and it was told to kill wolves it can't meet yet (2026-12-22). */
   /* Done when Tamsin pays, or once the hero hunts PAST the Thicket (#58, Andy: the wolves still held, out of the
      Sewer the card sent him back to the Thicket; the tally on screen still counts them and she still pays). */
   step('tamsin_pays', 'Payment in Town', wolvesWait(),
-    'world', { kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [THICKET_OPEN, { kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
+    'world', { kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [THICKET_OPEN, { kind: 'not_elsewhere', hunt: WOLVES.hunt }, { kind: 'level_at', at: 1, below: 12 }] }),
   step('save_setup', 'Save Setup',
     'Press Setup on the Action Bar, then New Setup, then Save.',
     'hunt_prep', { kind: 'setup_saved' }, { when: [IN_TOWN, { kind: 'bar_saved' }, { kind: 'been', hunt: THICKET }],
@@ -997,6 +1004,8 @@ const FACTS = Object.freeze({
   card_read: (p, f) => (f.read instanceof Set ? f.read.has(p.card) : null),
   unarmoured: (p, f) => known(f.armoured, (a) => a === false),
   upgrades: (p, f) => known(f.upgrades, (u) => u.length > 0),
+  /* the Shop's Buy and Equip All, a real change for the party (src/shell/party-outfit.js) */
+  outfit_ready: (p, f) => !!f.outfit && f.outfit.pieces >= p.n,
   upgrades_none: (p, f) => known(f.upgrades, (u) => u.length === 0),
   bag_full: (p, f) => (f.stacks == null || !f.bagCap ? null : f.stacks >= Math.ceil(f.bagCap * BAG_NEAR_FULL)),
   stored_stack: (p, f) => known(f.bankStacks, (n) => n > 0),
@@ -1073,7 +1082,7 @@ const FACTS = Object.freeze({
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
-const PARAMS = Object.freeze({ monster_up: ['monster'], task_kills: ['task', 'n'], task_kills_under: ['task', 'n'], food_short: ['n'], bar_answers: ['lesson'], lesson_past: ['card', 'lesson'], unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
+const PARAMS = Object.freeze({ monster_up: ['monster'], outfit_ready: ['n'], task_kills: ['task', 'n'], task_kills_under: ['task', 'n'], food_short: ['n'], bar_answers: ['lesson'], lesson_past: ['card', 'lesson'], unvisited: ['hunt'], lesson_open: ['hunt', 'min'], untaught: ['card'], card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], not_in: ['hunt'], unlock: ['hunt'], level_at: ['at'], hearth_cold: ['held'], party_under: ['below'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
   carries: ['item'], stored_item: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
@@ -1543,6 +1552,14 @@ function deedLine(f) {
   /* the first deed is the House itself (QA blind 12-11 read "Buy the House in the House") */
   return t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name });
 }
+/* ...and the material a deed the purse covers still waits on: the job that brings it, with the count short (blind newcomers, 2026-12-25: they never learned where a material
+   comes from). One no job makes says nothing. */
+function materialLine(f) {
+  const deed = f.home && f.home.next;
+  if (!deed || !Array.isArray(deed.items) || !f.bag || !Number.isSafeInteger(f.gold) || f.gold < deed.gold) return null;
+  const need = deed.items.map((x) => ({ id: x.id, n: x.qty - (f.bag[x.id] || 0) - ((f.bank && f.bank[x.id]) || 0) })).find((x) => x.n > 0), job = need && jobFor(need.id);
+  return job && name(need.id) ? { text: t('coach.goal_material', { n: need.n, item: name(need.id), deed: deed.name }), way: { hooks: ['[data-hs-act="wtrade"][data-trade="' + KINDS[job.kind].trade + '"][aria-selected="false"]', '[data-hs-act="wjob"][data-id="' + job.id + '"]:not([aria-selected="true"])', '.wk-start:not([disabled])'].map((q) => '[data-hs-win="skills-trade"] ' + q) } } : null;
+}
 /* THE HALL'S NEXT WORK (newcomer audit v0.3.10, 2026-12-13: 300,000 to 700,000 gold by day two, and nothing named what it buys): open and covered by the purse, at the
    server's quote (its hall_works section: `works`, hall-works-sections.js hallWorksOf); with no section, nothing. The House deed that opens the works is deedLine's. */
 function workLine(f) {
@@ -1575,7 +1592,7 @@ export function gearStep(rows, level, advised) {
     || up.sort(by((x, y) => x.band[0] - y.band[0]))[0] || null;
 }
 /* The goals a Got It never ends for good: what is wrong or waiting on this hero now. */
-const OWN_GOAL = new Set(['armour', 'recruits']);
+const OWN_GOAL = new Set(['armour', 'recruits', 'outfit']);
 /**
  * NEXT STEPS ARE PRESSES (owner 2026-12-23, on "Next gear at Level 8: Graypelt Cloak (Meadowbrook Thicket)": "this is a bad next step"): every goal here is one thing
  * the player can do now, from where the hero stands, and carries the surface its press is on (`anchor`, `hooks`, `ring`: a card's own, so the coach rings the way). What only
@@ -1597,9 +1614,11 @@ export function nextGoal(facts) {
   if (facts.defenseXp === 0 && facts.busy !== true) add('armour', 'shop', t('coach.goal_armor'));
   const free = freeHeroLine(facts);
   if (free) add('recruits', 'characters', free);
+  if (town && facts.outfit && facts.outfit.pieces >= 2 && shown('shop')) add('outfit', 'shop', t('coach.goal_outfit', { count: facts.outfit.pieces, gold: gp(facts.outfit.total) }), { hooks: OUTFIT_HOOKS });
   /* IDLE GOLD SPEAKS EARLY (newcomer audit v0.3.10): what the purse can build now */
   const work = shown('house') ? workLine(facts) : null, deed = shown('house') ? deedLine(facts) : null;
   if (deed) add('deed_' + facts.home.next.gold, 'house', deed);
+  else if (town && shown('house')) { const need = materialLine(facts); if (need) add('material_' + facts.home.next.gold, 'crafting', need.text, need.way); }
   const topUp = topUpLine(facts);
   if (topUp) add('top_up', 'hud_vitals', topUp, { hooks: ['[data-coach-hook="stamina"]'] });
   /* A TASK TO TAKE: nothing held, in town (every Take is off mid-hunt, QA pass 11 F8), and not once today's pays are spent (playtest loop 3) */
@@ -1621,6 +1640,6 @@ export function nextGoal(facts) {
   if (ready && ready.words.length) add(['harvest', ...ready.ids].join('_'), 'farm', t('coach.goal_harvest', { crops: listed(ready.words) }), null, 'goal_harvest_' + ready.ids[0]);
   if (land && land.planted === 0) add('plant', 'farm', t('coach.goal_plant'));
   /* A LOOK COMES LAST (2026-12-23: "why does the game want me to spend my gold on a house cosmetic so badly?"): a hall work gives no power, and one Got It ends them all */
-  if (work) add('work', 'house', work);
+  if (work) add('work', 'house', work, { hooks: ['[data-hs-win="house"] .ti-door[data-id="works"]:not([aria-pressed="true"])', '[data-hs-win="house"] [data-hs-act="works-ask"]:not([disabled])'] });
   return goals.length ? { id: ['goal', ...goals.map((g) => g.id)].join('_'), title: t('coach.what_next'), text: goals[0].text, readKey: goals[0].key, ...goals[0].way, also: goals.slice(1).map((g) => g.text) } : null;
 }

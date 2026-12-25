@@ -193,6 +193,7 @@ export const SUMMARY = {
   ir_found_by: 'Encontrado por',
   rr_break: 'Romper Lacre',
   rr_rule: 'Não pode ser equipado, vendido nem anunciado antes de aberto. Não ocupa espaço no inventário.',
+  rp_seals_what: 'Os selos guardam equipamento Raro ou melhor. Abra um e depois equipe.',
   rr_auto: 'Abrir Lacres Automaticamente',
   rr_auto_tip: 'Abre cada Lacre Raro assim que cai, e os que ainda estiverem lacrados.',
   rr_opening: 'Abrindo',

@@ -44,6 +44,7 @@ import { towerOf, towerPull, towerCleared } from './tower.js';
 import { healTaken } from './heal-cut.js';
 import { dangerOn, pullBegins, pullEnds, readyToPull, respawnMsOf, breaksOff, packDown, packWhole } from './danger.js';
 import { LESSON_WAIT_MS, lessonMet } from '../../data/cellar-lessons.js';
+import { pointsAt, spentRoad } from '../roads.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { BASIC_INDEX } from '../../data/supply-basics.js';
 import { SIDE, sideOf, isHero, isMonster } from './sides.js';
@@ -311,9 +312,12 @@ export function lessonDoor(ground, world) {
 const LONE_END_MS = 12000;
 const loneEnd = (inst) => inst.ground.rooms === true && inst.world.regroupNext && inst.world.routeIdx === inst.ground.partyRoom - 1;
 const restMs = (inst) => (loneEnd(inst) ? LONE_END_MS : inst.world.regroupNext ? roomRestMs(roomAhead(inst)) : HUNT_TUNING.regroupMs);
+/* the first Talent lesson: a hero that never spent a Road Point holds one, and no Road is followed (one followed spends it by itself) */
+const pointWaits = (h, k) => !!h && !!h.build && !h.build.follow && spentRoad(h.build) === 0 && pointsAt(k.heroLv).road > 0;
 /* the bar a room asks is the party leader's own hero's, never the tank's that pulls */
 function lessonAnswered(inst, k) {
   const room = roomAhead(inst), all = inst.heroes || {}, h = Object.values(all).find((x) => x && x.lead === true) || all[k.id];
+  if (room && room.lesson === 'talents') return !pointWaits(h, k);
   return (!room && !loneEnd(inst)) || (!!room && !room.lesson) || (!!room && !!h && lessonMet(room.lesson, (h.slots || []).map((r) => r.slot), HEALS));
 }
 

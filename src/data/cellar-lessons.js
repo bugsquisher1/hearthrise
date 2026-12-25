@@ -1,8 +1,10 @@
 // ============================================================
 // src/data/cellar-lessons.js — THE MILL CELLAR'S LESSONS (The First Adventure, Tyler 2026-12-25): what each room asks of the action bar.
 //
-// A lone new hero meets five rooms in order (hunt-grounds.js mill_cellar `rooms`). Before a room with a `lesson` the hero waits, up to
-// LESSON_WAIT_MS of hunt time, for the bar to answer it (src/core/hunt/pull-cycle.js). An unanswered lesson never stops the hunt: it goes on.
+// A lone new hero meets five rooms in order (hunt-grounds.js mill_cellar `rooms`). Before a room with a `lesson` the hero waits for the player
+// to answer it (src/core/hunt/pull-cycle.js): nobody is hurried, and the next room's monsters come only then (Tyler 2026-12-25). A player who
+// walked away is waited for LESSON_WAIT_MS of hunt time, half an hour; then the hunt goes on.
+//   talents    the first Talent Point spent, or auto-spend on (asked of the hero's Talents, pull-cycle.js pointWaits)
 //   food       a food slot on the bar
 //   crowd      the weapon's crowd ability on the bar (3 monsters or more)
 //   interrupt  the weapon's interrupt on the bar, waiting for a wind-up
@@ -10,7 +12,7 @@
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
-export const LESSON_WAIT_MS = 45000;
+export const LESSON_WAIT_MS = 1800000;
 const row = (start, crowd, stop) => Object.freeze({ start, crowd, stop });
 export const WEAPON_LESSONS = Object.freeze({
   shield: row('flame_strike', 'stand_fast', 'power_strike'),

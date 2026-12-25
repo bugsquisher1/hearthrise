@@ -21,19 +21,22 @@ export function placeInWindows(ctx, card, layer) {
   }
 }
 
+/* What a press inside the opened panel does, said beside it: never the button's name alone (Tyler 2026-12-25: "it's just telling me to add food not explaining anything") */
+const PRESSES = Object.freeze([['.hi-supwin [data-x="add"]', 'coach.press_add_supply'], ['.hi-supwin [data-x="pick"]', 'coach.press_pick_food'], ['.hi-supwin [data-hs-act="hi-sup-save"]', 'coach.press_save_food'],
+  ['[data-hs-win="configure-action"] [data-x="save"]', 'coach.press_save_ability']]);
 /* A DOOR'S CARD NAMES ONE PRESS AT A TIME: over the bar its own words, and inside the panel that opened, the ringed control's name ("Press Add Supply."). */
 export function doorWords(roots, card, ring) {
   for (const r of roots) for (const el of r.querySelectorAll('.hs-pointer.is-door > .hs-coach-text')) {
     /* ...and inside Configure Action the button that is next (Add Condition, Save), or what to pick there: never the words that led in (played with a Staff, 2026-12-25) */
     const win = !!el.closest('[data-hs-win]'), b = ring && ring.closest(win ? '.ca-add, [data-x="save"]' : '.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.replace(/^[+\s]+/, '').trim() : '';
-    const words = press ? t('coach.cellar_press', { press }) : (win && card.textIn) || card.text;
+    const words = press ? t((PRESSES.find(([q]) => ring.matches(q)) || [null, 'coach.cellar_press'])[1], { press }) : (win && card.textIn) || card.text;
     if (el.textContent !== words) el.textContent = words;
   }
 }
 
 export function ringAndStand(ctx, card, roots, layer, near) {
   const ring = ringCoach(ctx, card, roots);
-  if (card && card.door) doorWords(roots, card, ring);
+  if (card && card.door && !card.page) doorWords(roots, card, ring);
   for (const slot of slotsOf(layer)) standInWindow(slot, near && slot.firstElementChild ? ring : null);
   return ring;
 }

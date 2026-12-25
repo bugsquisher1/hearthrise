@@ -152,7 +152,7 @@ export function coachIcon(card, open) {
   return a && a.icon && !open(a.window) ? a.window : null;
 }
 
-const MORE = ['door', 'ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced', 'hooksFirst'];
+const MORE = ['start', 'door', 'ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced', 'hooksFirst'];
 const freeze = (v) => (Array.isArray(v) ? Object.freeze(v.map(freeze)) : v && typeof v === 'object' ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]))) : v);
 /* `next`: the card's action for the hunt summary's Next press (NEXT_ACTION below), only where its title says what happened, not what to do */
 const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title, text, anchor, done: freeze(done),
@@ -233,7 +233,7 @@ const AT_MOMENT = (fact) => [{ kind: 'in_party' }, HUNTING, fact];
 /* THE MILL CELLAR TEACHES AT ITS DOORS AND NOWHERE ELSE (Tyler 2026-12-25, played: "the timing sucks", "the placement of the explanations suck"). While
    the heroes stand at a room's door waiting for the bar to answer it (src/core/hunt/pull-cycle.js lessonDoor), one card stands beside the press it asks
    for (src/shell/iron-tip.js standBeside). It goes the moment the press is made or the room begins. No other card shows on the ground (currentCard). */
-const DOOR_LESSONS = Object.freeze(['food', 'crowd', 'interrupt']);
+const DOOR_LESSONS = Object.freeze(['talents', 'food', 'crowd', 'interrupt']);
 const roomStep = (lesson, anchor, more) => step('cellar_' + lesson, t('coach.cellar_' + lesson + '_title'), t('coach.cellar_' + lesson + '_title'), anchor,
   { kind: 'bar_answers', lesson }, { door: true, paced: true, holdOpen: true, when: [{ kind: 'at_door', lesson }], ...more });
 const SUPPLY_WIN = '.hi-supwin.is-open ';
@@ -360,12 +360,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('tamsins_rats', t('coach.tamsins_rats_title'), t('coach.tamsins_rats', RATS_WORDS),
     'tally', orGotIt({ kind: 'tally_taken', task: RATS.id }), { gotIt: true, when: [IN_TOWN, { kind: 'unhunted' }], ring: { task: RATS.id },
       inWindow: t('coach.tamsins_rats_in', RATS_WORDS) }),
-  step('to_the_cellar', 'Mill Cellar',
-    'Open Hunts, pick the Mill Cellar and press Enter.',
+  step('to_the_cellar', t('coach.start_cellar_title'), t('coach.start_cellar'),
     'hunt_picker', { kind: 'enter', hunt: CELLAR },
-    /* "Select Mill Cellar, then Enter": on a phone the sheet opens on the list, so the first press is the row
-       (playtest 2026-10-29: the card said Enter while the ring sat on the row) */
-    { inWindow: 'Select Mill Cellar, then the Enter button.' }),
+    /* THE CARD STARTS IT (Tyler 2026-12-25: the Mill Cellar "is designed to not be a chosen hunt, it's strictly for the tutorial"): its own button,
+       src/shell/coach-start.js. The Hunts window is met when the party picks The Sewer. */
+    { start: CELLAR, inWindow: t('coach.start_cellar') }),
   /* ── A BOW WITH NOTHING LOADED (first-hour play 2026-10-31: the kit's bow shot nothing for 7 minutes and no card said
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);
      these catch a hero who took it off or came by another door. First, so they stand before that wait. ── */
@@ -377,6 +376,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Leave the hunt, then load ammo from the bag.',
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. THE MILL CELLAR'S DOORS (DOOR_LESSONS; cellar-lessons.js): a lone hero's food and crowd ability, the party's interrupt before the Gnawler ── */
+  step('cellar_talents', t('coach.cellar_talents_title'), t('coach.cellar_talents'), 'talents', { kind: 'talents_spent' },
+    { door: true, paced: true, holdOpen: true, inWindow: t('coach.cellar_talents'), when: [{ kind: 'at_door', lesson: 'talents' }, { kind: 'talents_left' }], hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]'] }),
   roomStep('food', 'world', { hooks: SUPPLY_HOOKS }),
   roomStep('crowd', 'action_bar', { hooks: ABILITY_HOOKS }),
   roomStep('interrupt', 'action_bar', { hooks: ABILITY_HOOKS }),
@@ -437,7 +438,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE GNAWLER WAITS (Tyler 2026-12-25: the recruits join before him): from the Cellar's report until the party has gone in, ahead of every step in town.
      On the report its ring is the Fight press (src/shell/iron-steps.js); with the report shut, the way is Hunts. */
   step('last_room', t('coach.last_room_title'), t('coach.last_room'),
-    'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { reactive: true, dayOne: true, paced: true, when: [IN_TOWN, { kind: 'room_waits' }], inWindow: t('coach.last_room_in') }),
+    'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { reactive: true, dayOne: true, paced: true, start: CELLAR, when: [IN_TOWN, { kind: 'room_waits' }], inWindow: t('coach.last_room_in') }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards. It speaks in a hunt only
      past the Cellar: the first fight is watched, not left for a window. Passed by while the switch is off (no `talents` section). Got it hides it: Character's
      icon keeps the count. */
@@ -575,8 +576,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* PAID, AND BACK DOWN: after "Wear what you found" and the Hearth (reactive, above), and ahead of the hunt's own lessons, which wait for the hunt.
      The second trip, at the minute the designer would have quit. */
   step('back_down', t('coach.back_down_title', RATS_WORDS), t('coach.back_down', RATS_WORDS),
-    'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_FIRST, { kind: 'tally_paid_for', task: RATS.id }, { kind: 'party_under', below: CELLAR_END || HUNT_INDEX[THICKET].band[0] }],
-      inWindow: t('coach.back_down_in', RATS_WORDS) }),
+    'hunt_picker', { kind: 'in_hunt', hunt: CELLAR }, { when: [IN_TOWN, UNDER_FIRST, { kind: 'party_under', below: CELLAR_END || HUNT_INDEX[THICKET].band[0] }],
+      start: CELLAR, inWindow: t('coach.back_down') }),
   /* A slot the hero picked Carried runes only for, with none left: no default bar reaches it (every default rune spell names its store rune). */
   step('spell_runes', 'Spell Runes',
     'Press the crossed-out spell and pick the store\'s rune.',

@@ -152,7 +152,7 @@ const BASE_GROUNDS = Object.freeze({
          party. A lone hero's hunt ends with the spiders; the last room is a party's (`partyRoom`: Tyler 2026-12-25, "introduce the 3 recruits to
          fight gnawler"), and his death ends its hunt. `lesson`: what the bar is asked before the room (src/data/cellar-lessons.js) */
       pocket([12, 4, 21, 10], ['cellar_rat', 16, 7], ['cellar_rat', 17, 6], ['cellar_rat', 17, 8]),
-      pocket([4, 4, 13, 10], ['rat', 8, 7], ['rat', 7, 8], ['rat', 7, 6]),
+      Object.freeze({ ...pocket([4, 4, 13, 10], ['rat', 8, 7], ['rat', 7, 8], ['rat', 7, 6]), lesson: 'talents' }),
       Object.freeze({ ...pocket([12, 4, 21, 10], ['grain_beetle', 17, 7], ['grain_beetle', 18, 6], ['grain_beetle', 18, 8], ['grain_beetle', 19, 7]), lesson: 'food' }),
       Object.freeze({ ...pocket([4, 4, 13, 10], ['cellar_spider', 8, 7], ['cellar_spider', 7, 6], ['cellar_spider', 7, 8], ['cellar_spider', 9, 6], ['cellar_spider', 9, 8], ['cellar_spider', 6, 7], ['cellar_spider', 6, 5], ['cellar_spider', 6, 9]), lesson: 'crowd' }),
       Object.freeze({ ...pocket([12, 4, 21, 10], ['gnawler', 18, 7]), lesson: 'interrupt',

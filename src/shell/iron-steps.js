@@ -39,7 +39,7 @@ const prizeWaits = (ctx) => !!(ctx.doc && PRIZE.some((q) => ctx.doc.querySelecto
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
 
 /* The window on top, Chat and its like left out. */
-function topOf(wm) {
+export function topOf(wm) {
   const beside = new Set(wm.rows().filter((r) => r.besideCoach === true).map((r) => r.id));
   return wm.openIds().filter((id) => !beside.has(id)).pop() || null;
 }
@@ -61,6 +61,8 @@ export function stepCard(ctx, card) {
     return { ...card, said: true, text: t(HEROES[card.id], { name: card.who }), rings: ['.hp-m:has(.hp-name[title="' + card.who + '"])', '[data-hs-widget="party"] [data-hs-wfold][aria-expanded="false"]'] };
   }
   if (card.id === 'last_room' && topOf(ctx.wm) === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '[data-hs-act="again"]:not([disabled])')] };
+  if (card.id === 'cellar_talents') return topOf(ctx.wm) === 'talents' ? { ...talentsCard(card), textIn: null } : card;
+  if (card.id === 'recruit_town' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, text: t('coach.recruit_report'), textIn: null, rings: [inWin(REPORT, '.rn-party .hh-tool')] };
   if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {

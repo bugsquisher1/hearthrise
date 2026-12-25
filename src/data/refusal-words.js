@@ -519,7 +519,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_twin: 'Already has a piece from that kill',
   give_day_cap: 'Daily gift limit reached',
   receive_day_cap: 'Recipient gift limit reached (3 a day)',
-  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) and a Signature weapon's upgrade (2833-signature-upgrade.sql: hr_signature_upgrade) */
+  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes), and a Signature's upgrade (2833) */
   signature: 'A Signature cannot be carried over',
   not_signature: 'Only a Signature weapon can be upgraded',
   wrong_kind: 'Different weapon type',
@@ -700,6 +700,8 @@ export const REFUSAL_WORDS = Object.freeze({
   not_owned: 'Not owned',
   /* a look drawn with another weapon (1265-outfit-versions.sql): the Wardrobe says which weapon before the press */
   no_version: 'No version for this weapon',
+  gift_taken: 'Skin already chosen on this account',
+  gift_closed: 'Christmas gift ended',
   /* the Crowns store (1263-crowns-book.sql): closed until Crowns can be bought; a balance short of the price */
   crowns_closed: 'Crowns store not open yet',
   short_crowns: 'Not enough Crowns',

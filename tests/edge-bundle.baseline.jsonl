@@ -348,6 +348,7 @@
 {"id":"64d60847","on":"2026-12-25","fn":"hr-accrue","bytes":656,"why":"hr-accrue +656: the off-kind weapon share (prize-fit.js, loot-bands.js), the first weapons of the Thicket and Wickstead (base-drops.js)"}
 {"id":"743f9126","on":"2026-12-25","fn":"hr-accrue","bytes":36,"why":"hr-accrue +36: the rare weapon rows' hours, one decimal more each"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
+{"id":"8dc9f312","on":"2026-12-25","fn":"hr-accrue","bytes":427,"why":"translated page lines the engine carries but never says: sign-up limit, Music and the sound credit (v0.3.50, 0.4 KB; no engine deploy needed for them)"}
 {"id":"15beffdf","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"hr-accrue +15: off-kind weapon share on the merged tree"}
 {"id":"a1d5d9bc","on":"2026-12-25","fn":"hr-accrue","bytes":673,"why":"the Banded Scythe, Javelin and Grimoire: three rows, their stats and lines, and four weapon words"}
 {"id":"d92c249f","on":"2026-12-25","fn":"hr-accrue","bytes":78,"why":"The Shop's Level 10 shelf lists the Iron Hatchets, Oak Wand, Ironbound Shield and Oak Spellbook (four ids in supply-basics.js)."}
@@ -356,3 +357,6 @@
 {"id":"e1397087","on":"2026-12-25","fn":"hr-accrue","bytes":112,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 112 bytes"}
 {"id":"1439f02e","on":"2026-12-25","fn":"hr-accrue","bytes":8,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 120 bytes in all"}
 {"id":"ae227927","on":"2026-12-25","fn":"hr-accrue","bytes":38,"why":"Equip Upgrades counts gear as often as a hunt does (upgrade-pick.js, PC-5, PC-12)"}
+{"id":"c3d4977e","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: the runes line and the new weapons' rows in one bundle (+1 byte)"}
+{"id":"5c96852a","on":"2026-12-25","fn":"hr-accrue","bytes":320,"why":"the engine leaves out a saved status it has no row for, so a hunt survives going back a release (under 400 bytes)"}
+{"id":"4eab0692","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release with the saved-status fix: one byte where the parts meet"}

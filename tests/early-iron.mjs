@@ -322,7 +322,8 @@ async function slainRule({ fails, open, shot }) {
     await o.page.click(W + '[data-hs-act="death-more"]');
     env[1].blessings = { permille: 500, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 0, held: true }] };
     await push(1);
-    if (!(await wait(o.page, (w) => /Blessing\s*Active/.test(document.querySelector(w + '.dc-sum').innerText), W, 3000))) fails.push('EI-7 a hero Blessed again still reads ' + (await text(o.page, W + '.dc-sum')).slice(0, 200));
+    if (!(await wait(o.page, (w) => document.querySelector(w + '[data-hs-act="death-bless"]').innerText.toLowerCase() === 'blessed', W, 3000))) fails.push('EI-7 a hero Blessed again: the press reads ' + (await text(o.page, W + '[data-hs-act="death-bless"]')));
+    if (!/Blessing (None|Consumed)/.test(await text(o.page, W + '.dc-sum'))) fails.push('EI-7 the death\'s own Blessing changed with one bought after it: ' + (await text(o.page, W + '.dc-sum')).slice(0, 200));
     await o.page.click('[data-hs-close="death"]');
     if (!(await wait(o.page, (c) => { const b = document.querySelector(c + '[data-hs-act="fallen-back"]'); return !!b && b.getClientRects().length > 0 && b.textContent === 'Rejoin Party'; }, CARD, 3000))) fails.push('EI-7 with the card closed the hero has no way back');
     else {
@@ -676,16 +677,18 @@ async function pickRule(k) { await pickOnce(k, null); await pickOnce(k, 'practic
 async function pickOnce({ fails, open, shot }, wand) {
   const base = homeReport(false, 15120000);
   base.residue.huntSummaries[0].loot = [['bronze_helm', 1], ['rat_tail', 38]];
+  base.residue.huntSummaries[0].dealt = 1964000;   // seven figures: the share of the party's drops under them, a line more (lane run 51805486715)
   const o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); if (wand) { e.equipment = { weapon: wand, helmet: 'iron_helm' }; e.pieces.pieces[0].traits = []; } e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
   const rare = HS + '.rp-shelf [data-hs-act="rare-show"]', at = (it) => HS + '.rp-loot [data-it="' + it + '"]';
   /* what the report is on: the sheet's name, the squares ringed, whether the heroes compare it, the line under Loot Kept */
   const see = async () => { await o.page.waitForTimeout(350); return o.page.evaluate((w) => {
     const on = (q) => { const e = document.querySelector(w + q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible'; }, words = (q) => (on(q) ? document.querySelector(w + q).textContent.trim() : '');
     return { sheet: words('.rr-name > b'), ringed: [...document.querySelectorAll(w + '.rp-shelf .is-sel')].map((b) => b.getAttribute('aria-label')).join(), weighed: [...document.querySelectorAll(w + '.rr-verdict b')].filter((e) => e.getClientRects().length).length, line: words('.rp-act b'),
-      full: [...document.querySelectorAll(w + '.rr-facts dl')].map((d) => [...d.querySelectorAll('dt')].map((x) => x.textContent)).filter((l) => l.length > 3 && l.includes('Item Level')).map((l) => l.join(', '))[0] || '', at: Math.round(document.querySelector(w + '.rp-loot [data-it]').getBoundingClientRect().top) };
+      full: [...document.querySelectorAll(w + '.rr-facts dl')].map((d) => [...d.querySelectorAll('dt')].map((x) => x.textContent)).filter((l) => l.length > 3 && l.includes('Item Level')).map((l) => l.join(', '))[0] || '', at: Math.round(document.querySelector(w + '.rp-loot [data-it]').getBoundingClientRect().top),
+      tall: ['.hs-win-body', '.rr-left', '.rp-loot', '.rp-act', '.rr-paper', '.rr-name', '.rr-cols'].map((q) => { const e = document.querySelector(w + q); return q + ' ' + (e ? Math.round(e.getBoundingClientRect().height) : 0); }).join(', ') };
   }, HS); };
-  let stood = null;
-  const want = async (what, v) => { const got = await see(), when = (wand ? 'a caster, ' : '') + what; if (stood === null) stood = got.at; if (got.at !== stood) fails.push('EI-23 ' + when + ' the squares moved ' + (got.at - stood) + ' px');
+  let stood = null, tall = '';
+  const want = async (what, v) => { const got = await see(), when = (wand ? 'a caster, ' : '') + what; if (stood === null) stood = got.at; if (got.at !== stood) fails.push('EI-23 ' + when + ' the squares moved ' + (got.at - stood) + ' px (' + tall + ' then ' + got.tall + ')'); tall = got.tall;
     if (got.full) fails.push('EI-23 ' + when + ' a low window lists four changes, the Item Level among them: ' + got.full);
     for (const [k, x] of Object.entries(v)) if (typeof x === 'function' ? !x(got[k]) : got[k] !== x) { fails.push('EI-23 ' + when + ' the report shows ' + JSON.stringify(got)); return; } };
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, rare, 8000))) fails.push('EI-23 CONTROL: the report has no Rare');
@@ -938,6 +941,14 @@ async function oneBarRule({ fails, open, shot }) {
           const over = body.scrollHeight - body.clientHeight;
           if (over > 1) out.push(more + ' px: ' + over + ' in ' + box.offsetHeight);
         }
+        /* a piece whose columns stand 30 px past the room: the report takes that room and scrolls the 30, it never cuts the whole row of columns off (played 2026-12-25) */
+        const facts = steps === 1 && box.querySelector('.rr-facts'), most = px('--hs-most');
+        if (facts) {
+          facts.style.setProperty('--rr-n', 2); facts.append(facts.lastElementChild.cloneNode(true));   // two heroes: only a column beside its like is a row the window ends above
+          row.remove(); facts.style.minHeight = facts.offsetHeight + most - box.offsetHeight + (body.scrollHeight - body.clientHeight) + 30 + 'px';
+          for (let i = 0; i < 3; i++) { window.dispatchEvent(new Event('resize')); await new Promise((k) => setTimeout(k, 420)); }
+          if (box.offsetHeight < most - 4) out.push('columns 30 px too tall: ' + box.offsetHeight + ' px of the ' + most + ' it may take');
+        }
         return { lines: Math.round(name.offsetHeight / parseFloat(getComputedStyle(name).lineHeight)), above: px('--hs-above'), out };
       }, [HS, rare ? 1 : 5]);
       if (seen.lines !== 2 || !(seen.above > 300)) fails.push('EI-17 CONTROL: the name stands on ' + seen.lines + ' lines, ' + seen.above + ' px above the action bar' + at);
@@ -1139,6 +1150,15 @@ async function dryRule({ fails, open, shot }) {
     /* ...and that hunt's end is the setting's name on its card and in Hunt History, never "the 300 gp you wanted to keep" (awkward moments A10) */
     const ends = [await text(o.page, HS + '.hsum-reason'), await text(o.page, HS + '.hsum-past small')];
     if (ends[0] !== 'Gold Reserve reached' || !/\. Gold Reserve reached$/.test(ends[1])) fails.push('EI-18 a hunt that stopped at the Gold Reserve reads ' + JSON.stringify(ends));
+    /* the dot divides the end from the Depth on one line, and is cut off past the edge once the Depth takes the next one (played 2026-12-25: "· Depth 25") */
+    const dot = await o.page.evaluate((q) => {
+      const p = document.querySelector(q + '.rp-place'), at = (s) => p.querySelector(s).getBoundingClientRect(), words = p.querySelector('.rp-depth-words'), was = words.textContent;
+      if (!was) words.textContent = 'Depth 25';
+      const read = () => { const d = at('.rp-dot'), r = at('.hsum-reason'), w = at('.rp-depth-words'), e = p.getBoundingClientRect(); return { below: w.top >= r.bottom - 2, between: d.width > 0 && d.left >= r.right && d.right <= w.left, cut: d.width === 0 || (d.right <= e.left + 1 && getComputedStyle(p).clipPath !== 'none') }; };
+      const one = read(); p.style.width = at('.hsum-reason').width + 20 + 'px'; const two = read(); p.style.width = ''; words.textContent = was;
+      return { one, two };
+    }, HS);
+    if (dot.one.below || !dot.one.between || !dot.two.below || !dot.two.cut) fails.push('EI-18 the dot before the Depth: ' + JSON.stringify(dot));
     const past = await o.page.$$eval(HS + '.hsum-past li', (l) => l.map((x) => x.querySelector('small').textContent));
     if (past.length !== 1) fails.push('EI-18 Hunt History lists one older hunt as ' + JSON.stringify(past));
     await o.page.click(again);
@@ -1166,6 +1186,7 @@ const MUTANTS = [
   ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
   ['EI-23 four changes under a hero make the report taller', 'src/shell/windows/report-stage.js', 'if (row && row.levels && all.length >', 'if (false && all.length >'],
   ['EI-23 a fourth change sits no closer on a short window', 'src/styles/report.css', '{ margin-top: 0; line-height: 1; }', '{ }'],
+  ['EI-23 a long number takes a line more on a short window', 'src/styles/report.css', '~ .rr-row .rr-lead em { display: none; }', '~ .rr-row .rr-lead em { }'],
   ['EI-23 a Rare keeps the sheet whatever is pressed', 'src/shell/windows/report-find.js', "st.side = again ? 'none' : 'loot';", 'st.side = null;'],
   ['EI-23 two squares are ringed', 'src/shell/windows/report-side.js', "on = side === 'loot' && r.it === st.loot", 'on = r.it === st.loot'],
   ['EI-23 a second press keeps the find', 'src/shell/windows/report-find.js', "again = st.side === 'loot' && st.loot === item", 'again = false'],
@@ -1173,6 +1194,7 @@ const MUTANTS = [
   ['EI-21 Select Ammo only shows the hero', 'src/shell/widgets/alerts.js', "if (a.action === 'ammo') {", 'if (false) {'],
   ['EI-21 Select Ammo opens another tab', 'src/shell/widgets/action-bar.js', "if (i !== null) readySlot(cs, i, 'ammo');", 'if (i !== null) readySlot(cs, i);'],
   ['EI-17 the report asks for room past the action bar it is held above (H146)', 'src/shell/windows/hunt-summary-iron.js', "roomFor(rest + rows, px('--hs-above') || whole, whole, least)", 'whole'],
+  ['EI-17 a report too tall cuts the columns off', 'src/shell/windows/hunt-summary-iron.js', "attr(page, 'data-hs-ends', on ? '' : null)", "attr(page, 'data-hs-ends', null)"],
   ['EI-17 a second line of a name makes the window taller', 'src/styles/report.css', '.rr-facts { flex: 1 0 auto; }', '.rr-facts { flex: 1 0 auto; min-height: var(--rr-floor); }'],
   ['EI-22 the Seals take a small laptop\'s report', 'src/shell/windows/report-stage.js', "!!el.closest('.is-squat')", 'false'],
   ['EI-22 every running report folds its Seals', 'src/shell/windows/report-stage.js', "!!el.closest('.is-squat')", 'true'],
@@ -1226,7 +1248,7 @@ const MUTANTS = [
   ['EI-7 Chat lies over the card', 'src/shell/shell.js', "keep.has('death') && uiIron(doc) ? 9 : p.z", "false ? 9 : p.z"],
   ['EI-7 a long press never takes a second line', 'src/styles/early.css', 'white-space: normal; text-wrap: balance; }', '}'],
   ['EI-7 Details lengthen the card again', 'src/styles/early.css', '.dc-swap > * { grid-area: 1 / 1; min-width: 0; }', '.dc-swap > * { min-width: 0; }'],
-  ['EI-7 the row says None once Blessed', 'src/shell/windows/death-iron.js', "missing === false ? ['hunts.f_blessing_on', 'gain'] : ", ''],
+  ['EI-7 a Blessing bought after the death reads as one it had', 'src/shell/windows/death-iron.js', "t(used ? 'early.dc_used' : 'early.dc_none')", "t(missing === false ? 'hunts.f_blessing_on' : used ? 'early.dc_used' : 'early.dc_none')"],
   ['EI-7 Rejoin asks in the old words', 'src/shell/windows/death-iron.js', 'const ask = rejoinIronAsk(ctx.account, cs, way);', 'const ask = { key: \'back\', words: t(\'hunts.enter_anyway_hint\') };'],
   ['EI-7 the open card asks again whose death it is', 'src/shell/death-popup.js', "return told && ctx.wm.isOpen('death') ? told : untold(ctx);", 'return untold(ctx);'],
   ['EI-7 a slain leader is offered a restart', 'src/shell/go-ask.js', 'rejoin === hunt && (uiIron(ctx.doc) || !partyMembershipOf(cs)?.isLeader) && ', 'false && '],
@@ -1250,6 +1272,7 @@ const MUTANTS = [
   ['EI-6 the live report loses its Town Tasks', 'src/shell/windows/hunt-summary-iron.js', 'Object.assign({ list: town.steps }, town)', 'Object.assign({ list: [] }, town)'],
   ['EI-13 an opened Very Rare is drawn twice', 'src/styles/report.css', '.hsum-h-loot, .hsum-finds, .hsum-rares,', '.hsum-h-loot, .hsum-rares,'],
   ['EI-8 a sale asks nothing', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(sc, ask.key, ask.words); repaint(); return; }', ''],
+  ['EI-18 a Depth on its own line begins with the dot', 'src/styles/report.css', '{ position: absolute; right: 100%; width: 24px; text-align: center; }', '{ margin-right: 10px; }'],
   ['EI-18 the Gold Reserve is told in the old words', 'src/shell/windows/hunt-summary.js', '(ironOn(ctx) ? reserveEnd(s, floorOf(cs, s)) : s)', '(ironOn(ctx) ? s : s)'],
   ['EI-18 Hunt Again sends four heroes with nothing to eat', 'src/shell/go-ask.js', ".filter((h) => h.cs);", ".filter((h) => !ironPage() && h.cs);"],
   ['EI-8 Hunt Again forgets the party on its way', 'src/shell/windows/hunt-summary-iron.js', "if (!own && partyComing(ctx, cs, cur, route)) return t('summary.rp_coming');", ''],

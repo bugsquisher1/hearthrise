@@ -230,6 +230,8 @@ declare
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a
        character wipe keeps them (a refund is a decision of its own, never a side effect of a wipe) */
     'account_crowns', 'crowns_journal', 'account_looks',
+    /* the one Christmas look an account picked (2970-gift-looks.sql): promised for good, so a character wipe keeps it */
+    'account_gift_look',
     /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */
     'hr_hearth_fire', 'hr_hearthrise_lit',
     /* the events a Game Master made (2060-gm-events.sql): no account id, and never deleted */

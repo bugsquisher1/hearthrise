@@ -52,13 +52,14 @@ export function carryAside(ctx, sc, x) {
     + (on ? '<span class="ik-sock ' + pieceGem(p) + '">' + itemIconHtml(ctx.glyphs, Object.assign({}, p, { base: on.base })) + '</span><b>' + esc(itemName(on.base)) + '</b><u>' + esc(place(on)) + '</u>' : '<span class="ik-sock is-empty"></span>') + '</div></header>';
   if (!on) return head + '<p class="ah-hint">' + esc(waits ? t('carry.asking') : why ? refusalWords(why) : t('allheroes.carry_none')) + '</p>';
   const q = on.quote, was = (id) => (p.traits.find((y) => y.id === id) || { rank: 0 }).rank, off = carryOffWhy({ cs: on.cs }, on.c, q, {}), ask = sc.ask === askKey(p, on);
-  const cost = (q.parts || []).map((r) => IK.row(t('carry.parts'), t('carry.parts_of', { need: whole(r.need), ground: huntName(r.ground) }), { tone: r.have < r.need ? 'loss' : undefined })).join('')
+  const poor = on.state === 'gold';
+  const cost = (poor ? IK.row(t('carry.price'), gold(q.fee), { tone: 'loss' }) : '') + (q.parts || []).map((r) => IK.row(t('carry.parts'), t('carry.parts_of', { need: whole(r.need), ground: huntName(r.ground) }), { tone: r.have < r.need ? 'loss' : undefined })).join('')
     + (on.c.work.needMs !== null ? IK.row(t('carry.work'), hoursWords(on.c.work.needMs) + ' (' + heroName(on.cs) + ')', { sub: true }) : '');
   return head + (q.traits.length ? q.traits : p.traits).map((y) => traitHtml(y, was(y.id) || y.rank)).join('') + IK.sec(t('carry.onto'))
     + '<ul class="ah-crs">' + list.map((r) => '<li class="ah-cr is-pick' + (r === on ? ' is-on' : '') + (r.state ? ' is-off' : '') + '" data-hs-act="ah-carry-pick" data-key="' + esc(r.key) + '" role="button" tabindex="0" aria-pressed="' + (r === on) + '"><span class="ik-sock">'
       + itemIconHtml(ctx.glyphs, r.base) + '</span><div class="ah-crw"><p class="ah-w">' + esc(itemName(r.base)) + '</p><p class="ah-d"><u>' + esc(place(r) + (r.state ? ', ' + t('carry.row_' + r.state) : '')) + '</u></p></div></li>').join('') + '</ul>'
     + cost + '<p class="ah-hint">' + esc(ask ? t('carry.ask', { name: pieceName(p) }) : off) + '</p>'
-    + '<div class="ah-col">' + IK.btn(ask ? t('controls.sure') : q.fee !== null ? t('carry.pay', { gold: gold(q.fee) }) : t('bag.carry'), { act: 'ah-carry-go', primary: true, off: sc.pending || !!off, attrs: { 'data-key': on.key, 'data-off-why': off || null } }) + '</div>';
+    + '<div class="ah-col">' + IK.btn(ask ? t('controls.sure') : poor ? t('carry.row_gold') : q.fee !== null ? t('carry.pay', { gold: gold(q.fee) }) : t('bag.carry'), { act: 'ah-carry-go', primary: true, off: sc.pending || !!off, attrs: { 'data-key': on.key, 'data-off-why': off || null } }) + '</div>';
 }
 export function carryNow(ctx, sc, x, key, repaint) {
   const p = x.piece, to = targetsOf(ctx, p).list.find((r) => r.key === key);

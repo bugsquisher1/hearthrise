@@ -367,6 +367,8 @@ export const REFUSAL_WORDS = {
   'Not owned': 'Você não tem',
   'No version for this weapon': 'Nenhuma versão para esta arma',
   'Crowns store not open yet': 'A loja de Coroas ainda não abriu',
+  'Skin already chosen on this account': 'Visual já escolhido nesta conta',
+  'Christmas gift ended': 'O presente de Natal acabou',
   'Not enough Crowns': 'Coroas insuficientes',
   'Belongs to someone else': 'Pertence a outra pessoa',
   'Not enough in Storage': 'Quantidade insuficiente no Depósito',

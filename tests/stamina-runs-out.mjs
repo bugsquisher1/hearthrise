@@ -17,7 +17,7 @@
 //              saves beside it, and a new pick is refused bad_option
 //   SR-SETTLE  the settle refuses a stamina_kept end (bad_end) and takes a stamina end once the pool is spent
 //
-// ci-step: in-page-8 | Stamina runs out - a hunt uses the whole pool, viewed and closed, and the server keeps none back
+// ci-step: in-page-6 | Stamina runs out - a hunt uses the whole pool, viewed and closed, and the server keeps none back
 // ci-run: node tests/stamina-runs-out.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/stamina-runs-out.mjs --mutate
 // Exit: 0 green, 1 red, 2 harness.

@@ -136,14 +136,14 @@ async function run(base) {
   ok('MD-LAZY', w2.ride(r()).ride === null, 'a rider whose art failed is drawn riding');
   ok('MD-LAZY', !sets.FIRST_OPEN_SETS.includes('mounts') && !sets.TOWN_SETS.includes('mounts'), 'every sign-in fetches the mounts');
 
-  /* MD-CUT: the backend's own blit is a closure over a canvas, so its source is read: one path for the frame and its glow ring */
+  /* MD-CUT: the backend's own blit is a closure over a canvas, so its source is read: one path for the frame, its glow ring and the unit a drop lies behind */
   const src = readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8');
   const fn = src.slice(src.indexOf('  function drawCut('), src.indexOf('  function blit('));
   const calls = [];
   const drawCut = new Function(fn + '; return drawCut;')();
   drawCut({ drawImage: (img, ...n) => calls.push(n) }, 'I', 10, 20, { x: 5, y: 6, w: 64, h: 64, cut: [50, 4] }, { ox: 1, oy: 2 });
   ok('MD-CUT', JSON.stringify(calls) === '[[10,20,64,50,4,4,64,50],[10,74,64,10,4,54,64,10]]', 'a cut frame is drawn as ' + JSON.stringify(calls));
-  ok('MD-CUT', (src.match(/[^n] drawCut\(g, (s\.img|r), /g) || []).length === 3, 'the frame, its glow ring and the hero cut out of a drop\'s light are not all drawn by drawCut');
+  ok('MD-CUT', (src.match(/[^n] drawCut\(g, (s\.img|r), /g) || []).length === 3, 'the frame, its glow ring and the unit that hides a drop behind it are not all drawn by drawCut');
   return bad;
 }
 

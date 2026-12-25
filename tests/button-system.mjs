@@ -58,6 +58,8 @@ export const CONTROLS = Object.freeze({
   'id-eye': 'head', 'id-lang': 'tab', 'id-weapon': 'choice', 'id-dye': 'choice', 'id-hero': 'row', 'id-mark': 'head',
   // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
   'ik-cell': 'head',
+  // the speaker beside the icon row (launcher.js): a bare mark, struck through while sound is off
+  'hs-sound': 'head',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // the new Hunts window (hunts-iron.css, depth-guide.css): the Loot tab's lists, the Depth Guide's chapters, the hunt under way over another ground's page, the map's zoom
@@ -98,11 +100,11 @@ export const CONTROLS = Object.freeze({
   'nb-close': 'head',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
-  'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',
+  'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'gf-skin': 'choice', 'hw-wd-tile': 'choice',
   'hw-soil': 'choice', 'ca-rs': 'choice', 'ca-item': 'choice',
   // rows pressed whole: a list's line, a doll's slot, a landing, a page in a table of contents, a name
   'hw-go': 'row', 'hw-mi': 'row', 'hw-slot': 'row', 'tt-lbl': 'row', 'ca-row': 'row', 'hw-dl-head': 'row', 'mf-open': 'row', 'mf-ix-row': 'row',
-  'hw-icon-name': 'row', 'hc-name': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row', 'hz-pick': 'row',
+  'hw-icon-name': 'row', 'hc-name': 'row', 'hc-npc': 'row', 'hc-crier-mark': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row', 'hz-pick': 'row',
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box

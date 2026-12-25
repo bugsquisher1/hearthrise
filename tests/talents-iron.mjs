@@ -29,7 +29,10 @@
 //   TI-8  no weapon in hand still opens a map, and a new hero opens on a Talent it can learn
 //   TI-12 the three Traits a Road names can be found, worn together and add up: an open ground, three slots, three keys (no browser: `--pure`)
 //   TI-11 a picked Road spends its own points (owner, 2026-12-24): its press learns the next rank and stands there for the one after; the board's + and a
-//         press on the picked Road or attribute spend one, a double-click only picks; a Talent is never chosen for the player and a Vow asks first
+//         press on the picked Road or attribute spend one, a double-click only picks; a Talent is never chosen for the player (a phone's one press comes with the picked one) and a Vow asks first
+//   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the two Talents has its own press, whole, in three
+//         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
+//         every Road of every weapon type, a press that is gray says why
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
 //         Road's name and price in Portuguese and Polish; on a phone the first question's presses stay beside the Road list, in three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -118,6 +121,12 @@ const NAMES = async (w) => {
 };
 const opened = async (page) => { await page.click('.hs-launchers [data-hs-open="talents"]'); return wait(page, (w) => !!document.querySelector(w + '.itl-over .itl-n img'), W, 8000); };
 const said = (page, at = '.itl') => page.evaluate((q) => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, W + at);
+/* where each Learn press stands, and whether the middle of the last one pressed lies on `b` (a player pressing on at one place) */
+const PLACES = (w) => [...document.querySelectorAll(w + '[data-hs-act="tl-take"]')].map((e) => {
+  const b = e.getBoundingClientRect(), f = e.closest('.itl-body, .rw-body, .rw-deeds').getBoundingClientRect();
+  return { off: e.disabled, pick: e.dataset.pick || '', l: b.left, r: b.right, t: b.top, b: b.bottom, cut: b.bottom > f.bottom + 1 || b.top < f.top - 1 || e.scrollWidth > e.clientWidth + 1 };
+});
+const under = (last, b) => { const x = (last.l + last.r) / 2, y = (last.t + last.b) / 2; return x > b.l && x < b.r && y > b.t && y < b.b; };
 const press = async (page, at, ms = 350) => { await page.click(W + at); await page.waitForTimeout(ms); };
 const act = (id, more = '') => '[data-hs-act="' + id + '"]' + more;
 const pop = (id) => act('tl-pop', '[data-pop="' + id + '"]');
@@ -207,6 +216,14 @@ async function checks(overrides, shots, opts) {
         if (await page.$(W + '.itl-pop')) fails.push('TI-2 a hero that has chosen is asked again: ' + await said(page, '.itl-pop'));
       }
       await ctx.close();
+      /* only Hearth Points wait (every other Level): it opens on the Hearth, and the tab and the hero's face are lit (played 2026-12-25: "Road Points Available 0") */
+      const h = await start({ mutateEnv: hero(22, talentsAt(22, 'sword', [{ ...autoBuild('sword', 22), hearth: MID.hearth }])) });
+      if (!h.up || !(await opened(h.page))) fails.push('TI-2 CONTROL: the window did not open for a hero with Hearth Points');
+      else {
+        const r = await h.page.evaluate((w) => ({ left: document.querySelector(w + '.itl-left').textContent, lit: [...document.querySelectorAll(w + '.itl-tabs .has-left')].map((e) => e.getAttribute('data-view') + e.getAttribute('aria-selected')).join() }), W);
+        if (r.left !== 'Hearth Points Available ' + LEFT.hearth || r.lit !== 'hearthtrue') fails.push('TI-2 with only Hearth Points left it opens on ' + JSON.stringify(r));
+      }
+      await h.ctx.close();
       /* never asked: the question opens with the window, once an opening */
       const q = await start({ mutateEnv: hero(22, { ...AT22, weapons: {}, hearth: {}, asks: true, refunded: 21 }) });
       q.s.answer = { hr_talent_auto_set: says(q.s, (_, b) => ({ asks: false, auto: b.p_road !== null })) };
@@ -486,31 +503,33 @@ async function checks(overrides, shots, opts) {
       }));
     }
     if (runs('TI-11')) {
-      const WATER = 'still_water', none = handBuild('destruction', {}), takes = (s) => sent(s, 'hr_talent_learn').map((c) => c.body), learns = (s) => { s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })) }; };
+      const WATER = 'still_water', c1 = roadsOf('destruction').find((r) => r.id === WATER).c1[1].id, none = handBuild('destruction', {}), takes = (s) => sent(s, 'hr_talent_learn').map((c) => c.body), learns = (s) => { s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })) }; };
       const wand = (steps, more = {}) => start({ mutateEnv: hero(40, talentsAt(40, 'destruction', [steps ? handBuild('destruction', steps) : none]), { weapon: 'practice_wand' }), ...more });
       const { ctx, page, errors, s, up } = await wand(null);
       learns(s);
       if (!up || !(await opened(page))) fails.push('TI-11 CONTROL: the window did not open');
       else {
-        const off = () => page.$eval(W + act('tl-take'), (e) => e.disabled).catch(() => 'missing'), side = () => said(page, '.itl-side'), road = at('r|' + WATER), was = (n, k) => { const all = takes(s); return all.length === n && all[n - 1].p_build.steps[WATER] === k; };
+        const side = () => said(page, '.itl-side'), road = at('r|' + WATER), was = (n, k) => { const all = takes(s); return all.length === n && all[n - 1].p_build.steps[WATER] === k; };
         /* the picked Road's own press spends the point, and stands there for the next */
         await press(page, road);
         await shot(page, 'talents-iron-road');
         if (!/Learn Rank/i.test(await side()) || !/Cost 1 Road Point Points Available 20/i.test(await side()) || takes(s).length) fails.push('TI-11 a picked Road does not offer its rank with its cost: ' + await side());
+        let last = null;
         for (let k = 1; k <= 3; k++) {
+          [last] = await page.evaluate(PLACES, W);
           await press(page, act('tl-take'), 900);
           if (!was(k, k) || !new RegExp('Points Invested ' + k + ' / 12').test(await side())) fails.push('TI-11 press ' + k + ' on the picked Road sent ' + takes(s).length + ' and reads ' + (await side()).slice(0, 160));
         }
         /* a fourth press at the same place chooses nothing: the two Talents stand there to be picked from */
         await shot(page, 'talents-iron-road-choice');
-        if (await off() !== true || (await page.$$(W + act('tl-option'))).length !== 2 || await page.$(W + act('tl-option', '[aria-pressed="true"]'))) fails.push('TI-11 a Talent is chosen for the player: ' + await side());
+        const two = await page.evaluate(PLACES, W);
+        if (two.length !== 2 || two.some((b) => b.off || under(last, b)) || (await page.$$(W + act('tl-option'))).length !== 2 || await page.$(W + act('tl-option', '[aria-pressed="true"]'))) fails.push('TI-11 a Talent is chosen for the player: ' + await side());
         if (await page.$(W + act('tl-add', '[data-sel="r|' + WATER + '"]'))) fails.push('TI-11 the board\'s + stands on a choice');
         await press(page, road, 600);
         if (!was(3, 3)) fails.push('TI-11 the board chose between two Talents');
-        const c1 = roadsOf('destruction').find((r) => r.id === WATER).c1[1].id;
         await press(page, act('tl-option', '[data-pick="' + c1 + '"]'));
         await shot(page, 'talents-iron-road-chosen');
-        await press(page, act('tl-take'), 900);
+        await press(page, act('tl-take', '[data-pick="' + c1 + '"]'), 900);
         if (!was(4, 4) || takes(s)[3].p_build.picks[WATER + '.c1'] !== c1) fails.push('TI-11 the picked Talent sent ' + JSON.stringify(takes(s)[3]));
         /* the board: one + one point; a double-click on another Road only picks it; a press on the picked one spends */
         const [first] = roadsOf('destruction'), n = () => takes(s).length, on = () => (n() ? takes(s)[n() - 1].p_build.steps[first.id] || 0 : 0);
@@ -575,12 +594,37 @@ async function checks(overrides, shots, opts) {
         await tap(at('r|' + WATER));
         await shot(m.page, 'talents-phone-road');
         for (let k = 0; k < 4; k++) await tap(act('tl-take'));
+        if ((await m.page.evaluate(PLACES, W)).length) fails.push('TI-11 a phone has a press before a Talent is picked: ' + await said(m.page, '.rw-side'));
         await shot(m.page, 'talents-phone-road-choice');
         const seen = await m.page.evaluate((w) => { const f = document.querySelector(w + '.rw-body').getBoundingClientRect(); return [...document.querySelectorAll(w + '.rw-option')].filter((e) => { const b = e.getBoundingClientRect(); return b.top >= f.top && b.top + 40 <= f.bottom; }).length; }, W);
         if (seen !== 2) fails.push('TI-11 a phone shows ' + seen + ' of the two Talents to choose from');
         if (takes(m.s).map((b) => b.p_build.steps[WATER]).join() !== '1,2,3') fails.push('TI-11 four presses on a phone\'s picked Road sent ' + JSON.stringify(takes(m.s).map((b) => b.p_build.steps)));
+        await tap(act('tl-option', ':last-of-type'));
+        await shot(m.page, 'talents-phone-road-chosen');
+        const one = await m.page.evaluate(PLACES, W);
+        if (one.length !== 1 || one[0].off || one[0].cut) fails.push('TI-11 a phone\'s picked Talent has the press ' + JSON.stringify(one));
+        await tap(act('tl-take'));
+        if (takes(m.s).length !== 4 || takes(m.s)[3].p_build.picks[WATER + '.c1'] !== c1) fails.push('TI-11 a phone\'s picked Talent sent ' + JSON.stringify(takes(m.s)[3]));
       }
       await m.ctx.close();
+    }
+    if (runs('TI-12')) for (const lang of LANGS) {
+      /* report 86 as it was sent: Level 21 in a hunt, two points to spend, the Road at its second choice */
+      const { ctx, page, s, up } = await start({ lang, viewport: { width: 1920, height: 880 }, mutateEnv: hero(21, talentsAt(21, 'shield', [handBuild('shield', { gatehouse: 7, shieldwall: 1 })]), { town: false }), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('TI-12 CONTROL: the window did not open in ' + lang);
+      else for (const sel of ['s|gatehouse|7', 'r|gatehouse']) {
+        await press(page, at(sel));
+        await shot(page, 'talents-iron-choice-' + sel[0] + '-' + lang);
+        const two = await page.evaluate(PLACES, W);
+        if (two.map((b) => b.pick).join() !== 'thick_oak,raised_shield' || two.some((b) => b.off || b.cut)) fails.push('TI-12 two points and a choice of two in ' + lang + ', and the presses are ' + JSON.stringify(two));
+        if (sel[0] === 'r' && lang === 'en') {
+          await press(page, act('tl-take', '[data-pick="raised_shield"]'));
+          await press(page, act('tl-commit'), 700).catch(() => {});
+          const went = sent(s, 'hr_talent_learn').map((c) => [c.body.p_build.steps.gatehouse, c.body.p_build.picks['gatehouse.c2']]);
+          if (JSON.stringify(went) !== '[[8,"raised_shield"]]') fails.push('TI-12 Learn Talent on Raised Shield sent ' + JSON.stringify(went));
+        }
+      }
+      await ctx.close();
     }
     if (runs('TI-8')) {
       const { ctx, page, errors, up } = await start({ mutateEnv: hero(6, talentsAt(6, null), { weapon: null }) });
@@ -599,6 +643,19 @@ async function checks(overrides, shots, opts) {
 async function pure(base = ROOT) {
   const imp = (f) => import(pathToFileURL(join(base, f)).href), fails = [];
   const { viewOf } = await imp('src/shell/windows/talents/reading.js'), { footOf, popOf } = await imp('src/shell/windows/talents/pops.js'), { TALENT_RESET } = await imp('src/data/talent-reset.js');
+  /* TI-12: every Road's panel and every step's, at every number of steps, with too few points and with enough, at Levels under and over each gate */
+  const { panelOf, stepSel, roadSel } = await imp('src/shell/windows/talents/panel.js'), { ROADS, STEPS } = await imp('src/data/roads.js');
+  for (const r of ROADS) for (let n = 0; n < STEPS.length; n++) for (const L of [2 * n || 1, 2 * n + 2, 29, 40]) {
+    const b = handBuild(r.weapon, n ? { [r.id]: n } : {});
+    if (spentRoad(b) > pointsAt(L).road) continue;
+    const sec = talentsAt(L, r.weapon, [b]), v = viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, { view: r.weapon, weapon: r.weapon });
+    for (const sel of [roadSel(r.id), ...STEPS.map((_, k) => stepSel(r.id, k))]) {
+      const parts = panelOf(v, { sel, pick: null }), gray = parts.filter((p) => p.p === 'act' && p.label && p.off), what = 'TI-12 ' + r.id + ' at ' + n + ' steps, Level ' + L + ', ' + sel;
+      if (gray.some((p) => !p.why || p.why === 'Choose One')) fails.push(what + ': ' + gray[0].label + ' is gray and says "' + gray[0].why + '"');
+      const next = sel === roadSel(r.id) || sel === stepSel(r.id, n), two = parts.filter((p) => p.p === 'option' && p.learn && !p.learn.off);
+      if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== 2) fails.push(what + ': ' + two.length + ' of the two Talents can be learned');
+    }
+  }
   const last = TALENT_RESET.perDay - 1, at = [];
   for (const L of [40, 41, 57, 64, 100, 150]) for (const n of [0, 1, 2, 3, last]) at.push([L, n, resetPrice(L, n), null, n + 1]);
   at.push([64, 0, 0, 'first', 0], [64, 2, 0, 'premium', 2]);
@@ -629,6 +686,7 @@ const MUTANTS = [
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],
   ['TI-1 the map is never drawn', DIR + 'iron-map.js', '  stonePaint(run);\n  hearthPaint(run);\n  start(run);', '  hearthPaint(run);'],
   ['TI-2 the points are counted here', DIR + 'iron.js', "' <b>' + whole(v.left[left]) + '</b>'", "' <b>' + whole(v.left[left] + 1) + '</b>'"],
+  ['TI-2 it opens on a weapon with no points', DIR + 'iron.js', "if (v && !v.left.road && v.left.hearth) sc.view = 'hearth';", ''],
   ['TI-2 the points given back are not said', DIR + 'pops.js', 'back = v.tl.refunded > 0 && v.tl.asks', 'back = false'],
   ['TI-2 Escape shuts the window under the question', DIR + 'iron.js', "if (asked) over.querySelector", "if (false) over.querySelector"],
   ['TI-10 the next price forgets the reset being bought', DIR + 'pops.js', 'q.paid + (q.price ? 1 : 0)', 'q.paid'],
@@ -658,6 +716,9 @@ const MUTANTS = [
   ['TI-11 a double-click spends a point', DIR + 'presses.js', 'now - sc.pickedAt > DOUBLE_MS', 'now - sc.pickedAt > -1'],
   ['TI-11 a Vow is taken with no question', DIR + 'presses.js', "p.k === VOW ? 'vow' :", 'p.k === VOW ? null :'],
   ['TI-11 a phone shows one Talent of two', 'src/styles/roads.css', '.rw-body.is-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }', '.rw-body.is-choice { }'],
+  ['TI-12 a Talent that can be learned has a gray press', DIR + 'panel.js', "off: v.busy } : null;", "off: v.busy || !picked } : null;"],
+  ['TI-11 a phone shows the press before the choice', DIR + 'index.js', "p.choice === 'open' ? ''", "p.choice === 'none' ? ''"],
+  ['TI-12 the press on a Talent learns another', DIR + 'presses.js', "sc.pick = el.getAttribute('data-pick') || sc.pick;", "sc.pick = sc.pick || 'thick_oak';"],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 

@@ -202,6 +202,7 @@
 //              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
 //              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full. The fire dark: the
 //              settle's proof counts the bag with nothing burned.
+//   BAG-CAP-GROWS  the bag's next size bought during a hunt goes through at its price, and the hunt fills it from the next window on, both paths.
 //   BAG-ROOM   a full bag sends its loot to Storage and hunts on until both are full (2580-hunt-loot-to-storage.sql): both paths end at one instant
 //              with the same loot; every unit is in one place; a commit sent twice, and Storage filling midway, neither double nor lose one.
 //   BAG-CAP-LIT  the same proof with the fire lit (1169-bag-full-burned-kinds.sql; Security 2026-12-06 S-75 R-1): the kinds
@@ -4178,6 +4179,38 @@ const DB_ARMS = {
     }
     return problems;
   }),
+  /* A BAG BOUGHT BIGGER DURING A HUNT (Tyler 2026-12-25: "do i have to be in town to buy more bag space?"; the Inventory's Upgrade Bag sells it
+     anywhere): BAG-CAP's hero, one space under the size with Storage full, buys the next size mid-hunt. The sale goes through at its price, the hunt
+     stays open, and from the next window it holds more kinds than the old size and does not end on it. BOTH PATHS. */
+  'BAG-CAP-GROWS': async (db, M) => inTx(db, async () => {
+    const problems = [], exec = makeExec(db), drops = ['rat', 'wolf'].flatMap((k) => M.MONSTERS[k].drops.map((d) => d.id));
+    const DOORS = { 'the browser closed': (sid) => ({ mode: 'tick', session: sid }), 'the hunt viewed': () => ({ mode: 'settle', bucket: null, project: true, live: true }) };
+    for (const [path, door] of Object.entries(DOORS)) {
+      await db.query("update public.hr_flags set enabled = false where key = 'inner_flame'");
+      const h = await hunter(db, M, { minutesAgo: 6, level: 12, inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
+      const row = async () => (await q(db, 'select bank_cap, version from public.player_state where user_id = $1 and slot = 0', [UID]))[0];
+      const stacks = async () => Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [UID]));
+      const settle = (t) => M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t, ...door(h.sid) });
+      const cap = Number((await row()).bank_cap), next = (await one(db, 'select public.hr_bag_expand_view($1::uuid, 0)', [UID])).next;
+      const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [h.sid])).map((r) => r.item_id);
+      await keepHome(db, UID, lines);
+      await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
+      await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
+        select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [UID, [...drops, ...lines], cap - 1 - lines.length]);
+      await storageWith(db, UID, 0, drops);
+      await db.query('insert into public.account_wallet (user_id, gold) values ($1, $2) on conflict (user_id) do update set gold = excluded.gold', [UID, next.gold]);
+      const [b] = await exec('select public.hr_unlock_buy($1::uuid, 0, $2::bigint, $3::uuid, $4::text) as r', [UID, (await row()).version, idem(), next.offer]);
+      if (!b || !b.r || b.r.ok !== true) problems.push(`${path}: the sale during the hunt answered ${JSON.stringify(b && b.r).slice(0, 200)}`);
+      const left = Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [UID])), size = Number((await row()).bank_cap);
+      if (size !== cap + next.adds || left !== 0) problems.push(`${path}: after the sale the bag holds ${size} (want ${cap + next.adds}) and the purse ${left}`);
+      for (let t = 60000; t <= 360000; t += 60000) await settle(t);
+      const s = await snapshot(db, h.sid), held = await stacks() + lines.length;
+      if (s.session.end_reason || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit}) in a bag with room`);
+      if (held <= cap) problems.push(`${path}: six minutes on, the hunt filled ${held} spaces, never past the old ${cap}`);
+      await db.query('rollback'); await db.query('begin');
+    }
+    return problems;
+  }),
   /* A FULL BAG SENDS ITS LOOT TO STORAGE (2580-hunt-loot-to-storage.sql; the full playthrough 2026-12-24, finding 1: a healer's bag filled after 57
      minutes, she walked home and the rest hunted on until one died). BOTH PATHS, the bag one space under its size:
      OPEN  Storage has room: the hunt hunts on, the bag never passes its size, and every unit the tally says was picked up is in the bag or in Storage.
@@ -7313,6 +7346,8 @@ const MUTANTS = [
   { arm: 'BAG-CAP', name: '[bag full] the hunt bag\'s lines take no space (the walk home passes the cap)', file: 'src/core/member.js',
     from: '    for (const id of Object.keys(hs.bag)) if (lineHome(id) && !(kinds.has(id) && qtyOf(id) > 0)) used++;\n', to: '' },  { arm: 'BAG-CAP', name: '[bag full] the settle hands the engine no cap', file: join(FN, 'hunt-settle.js'),
     from: 'bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) && env.state.bank_cap >= 0 ? env.state.bank_cap : null,', to: 'bagCap: null,' },
+  { arm: 'BAG-CAP-GROWS', name: '[bag grows] a running hunt keeps the first bag size', file: join(FN, 'hunt-settle.js'),
+    from: 'bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) && env.state.bank_cap >= 0 ? env.state.bank_cap : null,', to: 'bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) ? Math.min(100, env.state.bank_cap) : null,' },
   { arm: 'HONE', name: 'the swing never wears the whetstone (a free +strB forever)', file: 'src/core/combat-sim.js',
     from: "      if (typeof m.wear === 'function') m.wear(atMs);\n", to: '' },
   { arm: 'HONE', name: 'a spent whetstone keeps paying its bonus', file: 'src/core/member.js',

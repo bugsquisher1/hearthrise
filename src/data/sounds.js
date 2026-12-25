@@ -2,14 +2,15 @@
 // src/data/sounds.js — THE SOUND EFFECTS: ONE ROW PER SOUND, AND WHAT PLAYS THEM (fit bar A4, owner 2026-12-12:
 // "sound effects on stuff like that better than music for now"; effects for the big moments, no music).
 //
-// Every sound is made from code by tools/audio/make-sfx.mjs (no samples, no third-party audio; released CC0 in
-// assets/audio/CREDITS.md), so a sound is changed there and rebuilt, never edited as a file.
+// Every sound is cut and layered from public-domain recordings (art/audio-src/, each named in assets/audio/CREDITS.md)
+// by tools/audio/make-sfx.mjs, so a sound is changed there and rebuilt, never edited as a file.
 //
 //   SOUNDS          id -> { file, more, gapMs, gain }
 //                     file   under assets/audio/sfx/
 //                     more   other versions of it, played in turn after `file` (a sound heard all hunt never repeats itself)
 //                     gapMs  the least time between two plays of it (a pack of eight hitting at once is one sound)
 //                     gain   0..1 on top of the player's volume (the files are already levelled by loudness)
+//   blowSoundOf     the row of a blow the viewed hero deals: its element's, else its weapon's
 //   ASK_LATE_MS     an answer slower than this plays nothing: the press it belongs to is over
 //   INTENT_SOUNDS   an ask's verb (src/session/intent-ledger.js) -> the sound its ACCEPTED answer plays
 //   REFUSE_QUIET    the refused answers that play nothing: not the server saying no (a closed session, a bad local ask)
@@ -21,7 +22,18 @@
 
 const row = (r) => Object.freeze(Object.assign({ more: [], gapMs: 60, gain: 1 }, r));
 /** Whose share of the volume a sound takes (Settings: Combat Sounds, Loot and Level-Up Sounds, Interface Sounds); any id not here is the interface's. */
-export const SOUND_KIND = Object.freeze({ hit: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
+export const SOUND_KIND = Object.freeze({ hit_blade: 'fight', hit_axe: 'fight', hit_blunt: 'fight', hit_fist: 'fight', hit_arrow: 'fight', hit_magic: 'fight', hit_fire: 'fight', hit_frost: 'fight', hit_poison: 'fight',
+  hit: 'fight', hurt: 'fight', crit: 'fight', kill: 'fight', death: 'fight', boss: 'fight', loot: 'loot', rare: 'loot', levelup: 'loot' });
+
+/* a row with three versions */
+const turns = (f, r) => row(Object.assign({ file: f + '.mp3', more: [f + '-2.mp3', f + '-3.mp3'] }, r));
+const BLOW_FILES = Object.freeze({ hit_blade: 'hit-blade', hit_axe: 'hit-axe', hit_blunt: 'hit-blunt', hit_fist: 'hit-fist', hit_arrow: 'hit-arrow', hit_magic: 'hit-magic',
+  hit_fire: 'hit-fire', hit_frost: 'hit-frost', hit_poison: 'hit-poison' });
+const BLOW_OF = Object.freeze({ weapon: Object.freeze({ sword: 'hit_blade', axe: 'hit_axe', hammer: 'hit_blunt', ranged: 'hit_arrow', magic: 'hit_magic', neutral: 'hit_fist' }),
+  element: Object.freeze({ ember: 'hit_fire', frost: 'hit_frost', poison: 'hit_poison' }) });
+
+/** The sound of a blow by the viewed hero: `element` the blow's own (src/data/elements.js), `weapon` the worn weapon's items.js weaponType. Pure. */
+export const blowSoundOf = (element, weapon) => BLOW_OF.element[element] || BLOW_OF.weapon[weapon] || 'hit';
 
 export const SOUNDS = Object.freeze({
   click: row({ file: 'click.mp3', gapMs: 50 }),
@@ -31,9 +43,11 @@ export const SOUNDS = Object.freeze({
   rare: row({ file: 'rare.mp3', gapMs: 400 }),
   find: row({ file: 'find.mp3', gapMs: 2000, gain: 0.7 }),   // a Very Rare or Signature this account found (src/shell/piece-words.js `cue`)
   levelup: row({ file: 'levelup.mp3', gapMs: 800, gain: 0.3 }),   // a chime, not a fanfare (Tyler 2026-12-21: "too loud")
-  hit: row({ file: 'hit.mp3', gapMs: 90, gain: 0.8 }),
-  crit: row({ file: 'crit.mp3', gapMs: 120 }),
-  kill: row({ file: 'kill.mp3', more: ['kill-2.mp3', 'kill-3.mp3'], gapMs: 150 }),
+  hit: row({ file: 'hit.mp3', gapMs: 90, gain: 0.6 }),   // a blow whose weapon the page does not know
+  ...Object.fromEntries(Object.entries(BLOW_FILES).map(([id, f]) => [id, turns(f, { gapMs: 90, gain: 0.6 })])),
+  hurt: turns('hurt', { gapMs: 200, gain: 0.6 }),   // a blow on the viewed hero, under his own
+  crit: row({ file: 'crit.mp3', gapMs: 120, gain: 0.8 }),
+  kill: row({ file: 'kill.mp3', more: ['kill-2.mp3', 'kill-3.mp3'], gapMs: 150, gain: 0.8 }),
   death: row({ file: 'death.mp3', gapMs: 1500 }),
   boss: row({ file: 'boss.mp3', gapMs: 1500 }),
   work: row({ file: 'work.mp3', gapMs: 300 }),
@@ -42,8 +56,11 @@ export const SOUNDS = Object.freeze({
 
 export const SOUND_DIR = 'assets/audio/sfx/';
 
-/** The player's switch (src/session/player-switch.js), one pick for every hero. Here, not in ./sound-switches.js: only Settings and the watch read it, both behind an import(). */
-export const SOUND_ON = Object.freeze({ field: 'sfxOn', defaultOn: true });
+/** Background Sound: the place's own (src/data/ambience.js), its switch and its share of the volume. Here, not in ./sound-switches.js: only Settings and the watch read them, both behind an import(). */
+export const AMBIENT_ON = Object.freeze({ field: 'ambOn', defaultOn: true });
+export const AMBIENT_VOLUME = Object.freeze({ field: 'ambVol', min: 0, max: 100, step: 10, initial: 100 });
+/** Music's share (src/data/music.js); 0 is no music, and none is fetched. */
+export const MUSIC_VOLUME = Object.freeze({ field: 'musVol', min: 0, max: 100, step: 10, initial: 100 });
 
 export const INTENT_SOUNDS = Object.freeze({
   shop_buy: 'buy', blessing_buy: 'buy', unlock_buy: 'buy', training_gear_buy: 'buy', market_buy: 'buy', time_buy: 'buy',

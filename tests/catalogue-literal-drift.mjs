@@ -260,6 +260,18 @@ const PIN_PATCHES = (() => {
   return out;
 })();
 
+/* Every file of the chain that seeds arm (c)'s pair: a whole list refuses to erase a row an earlier file seeded (tools/lib/whole-list.mjs), so the
+   pair goes from all of them and the database never had it. */
+const PAIR = "  ('dawnpoint_arrows','ammo'),\n";
+const PAIR_PATCHES = (() => {
+  const order = loadApplyOrder();
+  const list = order.order || order.files || Object.values(order).find(Array.isArray);
+  return list.flatMap((f) => {
+    let t; try { t = readFileSync(new URL('../supabase/migrations/' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n'); } catch { return []; }
+    return t.includes(PAIR) ? [[f, [[PAIR, '']]]] : [];
+  });
+})();
+
 async function selftest() {
   const arms = [
     ['control (unmutated chain)', {}, false],
@@ -300,17 +312,15 @@ async function selftest() {
     //     every pair deep-seam restates is ALSO seeded earlier by the generated
     //     catalogue, so deleting one there changes nothing at chain end (also
     //     measured — the first draft of this arm was a no-op that read as a
-    //     miss). A pair only ONE file in the chain seeds is what a drop can
-    //     actually remove, and `dawnpoint_arrows/ammo` is such a pair. It is an
+    //     miss). `dawnpoint_arrows/ammo` goes from every file that seeds it
+    //     (PAIR_PATCHES). It is an
     //     AMMO pair since gear moved to the hero's Level (2027-01-14): an
     //     armour pair dropped there leaves a Level-gated row with no equip slot,
     //     which the catalogue's own self-check refuses (the chain would not
     //     rebuild, a harness error, not this guard's catch); a supply keeps
     //     its skill, so its pair can vanish and only this guard sees it.
     ['(c) a slot pair is dropped from a seeding migration', {
-      patches: new Map([[CHAIN_END, [[
-        "  ('dawnpoint_arrows','ammo'),\n", '',
-      ]]]]),
+      patches: new Map(PAIR_PATCHES),
     }, true],
 
     // (d) a new activity is authored in src/data and no migration seeds it —

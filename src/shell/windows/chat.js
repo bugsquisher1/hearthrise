@@ -25,7 +25,7 @@
 // Enter while it is open: window-manager.js takeCaret); Chat open at start
 // (src/shell/start-open.js) leaves the caret in the World.
 // ════════════════════════════════════════════════════════════════════════
-import { CHAT_TABS, WHISPER, SLOW_MODE_WORDS, COMMAND_WORDS } from '../../data/chat-channels.js';
+import { CHAT_TABS, CRIER, WHISPER, SLOW_MODE_WORDS, COMMAND_WORDS } from '../../data/chat-channels.js';
 import { chatCommand } from '../../social/chat-commands.js';
 import { refusalWords } from '../intent-words.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
@@ -121,8 +121,8 @@ const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fr
 /** One line's element, written once: time, name [level role], body. */
 function lineEl(ctx, l) {
   if (l.system) return element(ctx.doc, '<li class="hc-line is-system"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-body">' + partsHtml(partsAt(l, serverNowOf(ctx.character))) + '</span></li>');
-  /* a townsperson (a town crier, src/shell/town-criers.js): named, no level, no player menu */
-  if (l.npc) return element(ctx.doc, '<li class="hc-line is-npc"><time class="hc-time">' + esc(l.time) + '</time> <span class="hc-npc">' + esc(l.name) + '</span>: <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
+  /* a townsperson (a town crier, src/shell/town-criers.js): named, no level, no player menu: its name mutes the Town Crier */
+  if (l.npc) return element(ctx.doc, '<li class="hc-line is-npc"><time class="hc-time">' + esc(l.time) + '</time> <button type="button" class="hc-npc" data-hs-act="crier-menu">' + esc(l.name) + '</button>: <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
   const role = l.role && HUNT_ROLES[l.role] ? l.role : null;
   const tag = (l.level !== null || role)
     ? ' <span class="hc-tag">[' + (l.level !== null ? esc(l.level) : '') + (role ? '<span class="hc-role" title="' + esc(HUNT_ROLES[role].label) + '">' + glyphSvg(ctx.glyphs, ROLE_GLYPH[role] || 'uiPeople') + '</span>' : '') + ']</span>'
@@ -332,6 +332,11 @@ renderChat.act = function actChat(ctx, body, action, ev, tt) {
   if (action === 'close-tab' && social) { social.whispers.close(tt.getAttribute('data-tab')); renderChat.patch(body, ctx); return true; }
   if (action === 'send') { doSend(ctx, body, st); return true; }
   if (action === 'to-bottom') { st.jump = true; renderChat.patch(body, ctx); return true; }
+  if (action === 'crier-menu' && ctx.menu) {
+    const r = tt.getBoundingClientRect();
+    ctx.menu.open({ kind: 'crier', title: CRIER.label }, { x: r.left, y: r.bottom + 2 });
+    return true;
+  }
   if (action === 'name' && ctx.menu) {
     const r = tt.getBoundingClientRect();
     ctx.menu.open(playerTargetOf(tt), { x: r.left, y: r.bottom + 2 });

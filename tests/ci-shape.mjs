@@ -41,9 +41,10 @@
 //               42758317717: an install step sat silent 43 min, past its job's limit)
 //   CI-SHAPE-17 an action that fetches through apt drops packages.microsoft.com before its first
 //               fetch (nightly 49672520214: its 403 failed apt-get update; nothing here needs it)
-//   CI-SHAPE-12 jobs are listed by timeout-minutes (each job's full sweep x2), never rising, so GitHub,
-//               which starts queued jobs in file order, starts the long ones first; a job others
-//               `needs` stands first (lane/ci-speed, 2026-11-18). tests/ci-first.json may name jobs that go before
+//   CI-SHAPE-12 jobs are listed by the minutes they take (tools/lib/job-seconds.mjs, from tools/command-seconds.json), never
+//               rising, so GitHub, which starts queued jobs in file order, starts the long ones first; a job others
+//               `needs` stands first (lane/ci-speed, 2026-11-18; by timeout-minutes until 2026-12-25, when v0.3.50's
+//               longest job, 59.9 min, started 27 min in and the run waited on it). tests/ci-first.json may name jobs that go before
 //               the rest, with the reason: a corrected release waits only for the jobs that were red. The list moves
 //               jobs, never drops one; they stand right after the needed ones, longest first among themselves, and
 //               every other job keeps the rule. Empty by default; --write puts the jobs where the list says
@@ -70,6 +71,12 @@
 //               not need is a result nobody reads, and a step on !cancelled() turns a cancelled run into a skipped, green check
 //   CI-SHAPE-19 an upload stands after its job's last guard: one above the generated region saves what was there before that region's
 //               guards ran, so their failure pictures were lost in ten jobs, and the lineup readings were handed on empty (2026-12-23)
+//
+//   CI-SHAPE-20 no job's own minutes stand over HEADROOM of its timeout-minutes: in-page-74 ended at 59.9 of its 60 (51815862923), a
+//               second from a red with every test in it green
+//   CI-SHAPE-21 every checkout gives up on a download under 1 MB a second for a minute, and actions/checkout then asks again (three
+//               tries): in-page-76 sat 51 minutes in one that takes 25 s, on 51815862923 and again on 51828547526, and was cancelled
+//               at its limit with no guard to blame. --write puts the line in
 //
 // ── THE REGISTER ────────────────────────────────────────────────────────────
 // tests/ci-shape.baseline.json maps every guard command to the job that owns
@@ -112,6 +119,7 @@ import { isGated, isProofCommand, unwrapGate, GATE_PREFIX } from '../tools/lib/g
 import { NIGHT_RUNS } from '../tools/lib/night-proofs.mjs';
 import { readHeaders, generate, regionSteps, headerSteps, REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
 import { BACKGROUND, SLOT_SHELL, WAIT_STEP } from '../tools/lib/side-by-side.mjs';
+import { jobSeconds } from '../tools/lib/job-seconds.mjs';
 import { GATE_JOB, JOB_IFS, jobIfs, jobClass } from '../tools/lib/release-proof.mjs';
 
 /* CI-SHAPE-18's words: the gate's own if:, its verdict command and the env line that hands it every result. */
@@ -190,17 +198,28 @@ export function gateProblems(lfText, jobs) {
 /** tests/ci-first.json: the jobs that go before the rest, and why (CI-SHAPE-12). */
 const FIRST_PATH = join(ROOT, 'tests', 'ci-first.json');
 const NO_FIRST = Object.freeze({ why: '', jobs: [] });
+/* CI-SHAPE-20: a job's machine is not always the same: of 43 jobs played by both 51815862923 and 51828547526, five took 1.25 times as long the
+   second time or more, the worst 1.86. This leaves room for half as long again. */
+const HEADROOM = 0.65;
 
 /** The jobs in the order CI-SHAPE-12 asks: the needed ones, the list's, the rest (each longest first), the gate last. Pure. */
-function jobOrder(jobs, first) {
+function jobOrder(jobs, first, took) {
   const needed = new Set(jobs.filter((j) => j.name !== GATE_JOB).flatMap((j) => j.needs || []));
   const rank = (j) => (j.name === GATE_JOB ? 3 : needed.has(j.name) ? 0 : first.jobs.includes(j.name) ? 1 : 2);
-  const long = (j) => (rank(j) === 1 || rank(j) === 2 ? j.timeoutMinutes || 0 : 0);
+  const long = (j) => (rank(j) === 1 || rank(j) === 2 ? took.get(j.name) || 0 : 0);
   return [...jobs].sort((a, b) => rank(a) - rank(b) || long(b) - long(a));
 }
 
+const CHECKOUT = /^( *)(- )?uses: actions\/checkout@.*\n(?! *env:\n *GIT_HTTP_LOW_SPEED_LIMIT: '1000000'\n *GIT_HTTP_LOW_SPEED_TIME: '60'\n)/gm;
+/** The workflow with git's low-speed limit on every checkout (CI-SHAPE-21; LF text in and out). Pure. */
+export const limitCheckouts = (lfText) => lfText.replace(CHECKOUT, (all, pad, dash) => {
+  const key = `${pad}${dash ? '  ' : ''}`;
+  /* a block, never `{ … }`: the release gate's own reader (tools/lib/workflow-delta.mjs) refuses that form and blocks the push */
+  return `${all}${key}env:\n${key}  GIT_HTTP_LOW_SPEED_LIMIT: '1000000'\n${key}  GIT_HTTP_LOW_SPEED_TIME: '60'\n`;
+});
+
 /** smoke.yml with its jobs moved to that order, each with the comment lines right above it (LF text in and out). Pure. */
-export function placeJobs(lfText, first) {
+export function placeJobs(lfText, first, seconds = {}) {
   const jobs = parseWorkflow(lfText), names = jobs.map((j) => j.name), ls = lfText.split('\n'), from = ls.indexOf('jobs:');
   if (from < 0 || new Set(names).size !== names.length) return lfText;
   const starts = names.map((n) => {
@@ -210,7 +229,7 @@ export function placeJobs(lfText, first) {
   });
   if (starts.some((at, i) => at < 0 || (i && at <= starts[i - 1]))) return lfText;
   const block = new Map(names.map((n, i) => [n, ls.slice(starts[i], starts[i + 1])]));
-  return [...ls.slice(0, starts[0]), ...jobOrder(jobs, first).flatMap((j) => block.get(j.name))].join('\n');
+  return [...ls.slice(0, starts[0]), ...jobOrder(jobs, first, jobSeconds(lfText, jobs, seconds)).flatMap((j) => block.get(j.name))].join('\n');
 }
 
 const BASELINE_PATH = join(ROOT, 'tests', 'ci-shape.baseline.json');
@@ -310,10 +329,11 @@ export function actionRunLines(text) {
  * @param {{path: string, text: string}[]} [o.actions]  the composite actions (.github/actions/*\/action.yml)
  * @param {{steps: object[], errors: object[]}} [o.headers]  the guards' ci-step headers (tools/lib/ci-register.mjs); none = CI-SHAPE-13 not judged
  * @param {{why: string, jobs: string[]}} [o.first]  tests/ci-first.json; none = no job goes before the rest
+ * @param {object} [o.seconds]  tools/command-seconds.json; none = CI-SHAPE-20 not judged
  * @param {number} [o.maxBytes]  CI-SHAPE-15's cap (WORKFLOW_MAX_BYTES), injectable for the selftest
  * @returns {{problems: {check:string, message:string}[], jobs: any[]}}
  */
-export function analyse({ workflowText, baseline, listText, actions = [], headers = null, first = NO_FIRST, maxBytes = WORKFLOW_MAX_BYTES }) {
+export function analyse({ workflowText, baseline, listText, actions = [], headers = null, first = NO_FIRST, seconds = null, maxBytes = WORKFLOW_MAX_BYTES }) {
   const problems = [];
   const fail = (check, message) => problems.push({ check, message });
 
@@ -350,9 +370,15 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
     }
   }
 
+  // CI-SHAPE-21 — a stuck download ends by itself.
+  const lf = workflowText.split('\r\n').join('\n'), bare = [...lf.matchAll(CHECKOUT)].length;
+  if (bare) fail('CI-SHAPE-21', `${bare} checkout(s) have no low-speed limit: a stuck download then holds the job to its timeout. Run --write`);
+
   // CI-SHAPE-12 — longest first. GitHub starts queued jobs roughly in file order, so a long job left for the
-  // last wave sets the run's tail (lane/ci-speed, 2026-11-18). timeout-minutes is each job's measured full
-  // sweep x2, so the file lists jobs by it, never rising; a job other jobs `needs` stands first, whatever its budget.
+  // last wave sets the run's tail (lane/ci-speed, 2026-11-18): the file lists jobs by the time each takes, never
+  // rising; a job other jobs `needs` stands first, however short.
+  const took = jobSeconds(lf, jobs, seconds || {}), min = (j, of = took) => Math.round(of.get(j.name) / 6) / 10;
+  const timed = jobSeconds(lf, jobs, seconds || {}, 0);
   /* the gate needs every job and stands last (CI-SHAPE-18): its needs make no job "needed", and it is no part of the order */
   const needed = new Set(jobs.filter((j) => j.name !== GATE_JOB).flatMap((j) => j.needs || []));
   /* the list's jobs before all others: a reason, real jobs, each once, and none below a job that isn't on it */
@@ -365,12 +391,16 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
   if (late.length) fail('CI-SHAPE-12', `${late.join(', ')} go first (tests/ci-first.json) and stand below "${jobs[rest].name}", which doesn't. Run --write`);
   let prev = null;
   for (const j of jobs) {
-    if (j.name === GATE_JOB || needed.has(j.name) || !Number.isFinite(j.timeoutMinutes)) continue;
+    if (seconds && Number.isFinite(j.timeoutMinutes) && min(j, timed) > HEADROOM * j.timeoutMinutes) {
+      fail('CI-SHAPE-20', `job "${j.name}" takes ${min(j, timed)} min of its timeout-minutes ${j.timeoutMinutes}: on a slow machine it is cancelled with `
+        + `every test in it green. Give it ${Math.ceil(min(j, timed) / HEADROOM)}, or move a guard out (its ci-step header, then --write)`);
+    }
+    if (j.name === GATE_JOB || needed.has(j.name)) continue;
     if (prev && goes.has(prev.name) && !goes.has(j.name)) prev = null;   // the rest starts its own order
-    if (prev && j.timeoutMinutes > prev.timeoutMinutes) {
-      fail('CI-SHAPE-12', `job "${j.name}" (timeout-minutes ${j.timeoutMinutes}) is listed after "${prev.name}" `
-        + `(${prev.timeoutMinutes}). Jobs go longest first: GitHub starts them in file order, and a long job in the last `
-        + 'wave sets the run\'s wall time. Move it up to where its timeout puts it.');
+    if (prev && took.get(j.name) > took.get(prev.name)) {
+      fail('CI-SHAPE-12', `job "${j.name}" (${min(j)} min) is listed after "${prev.name}" `
+        + `(${min(prev)}). Jobs go longest first: GitHub starts them in file order, and a long job in the last `
+        + 'wave sets the run\'s wall time. Run --write.');
     }
     prev = j;
   }
@@ -533,6 +563,8 @@ async function readFirst() {
   return f;
 }
 
+const readSeconds = async () => JSON.parse(await readFile(join(ROOT, 'tools', 'command-seconds.json'), 'utf8'));
+
 async function readBaseline() {
   try { return JSON.parse(await readFile(BASELINE_PATH, 'utf8')); }
   catch { return { commands: {} }; }
@@ -564,7 +596,7 @@ function localList() {
 async function runReport({ write }) {
   let workflowText = await readFile(WORKFLOW, 'utf8');
   const headers = readHeaders(ROOT);
-  const first = await readFirst();
+  const first = await readFirst(), seconds = await readSeconds();
 
   if (write) {
     /* the guards' headers first (CI-SHAPE-13), in the file's own line ends; a header that cannot be written stops here */
@@ -572,7 +604,7 @@ async function runReport({ write }) {
     const bad = [...headers.errors.map((e) => `${e.file}:${e.line} ${e.message}`), ...gen.problems.map((p) => p.message)];
     if (bad.length) { for (const m of bad) console.error(`ci-shape --write: ${m}`); return 1; }
     /* then the jobs' order (CI-SHAPE-12) and the gate's needs: every other job, in file order (CI-SHAPE-18) */
-    const lf = writeGateNeeds(placeJobs(writeGateNeeds(gen.text.split('\r\n').join('\n')), first));
+    const lf = writeGateNeeds(placeJobs(writeGateNeeds(limitCheckouts(gen.text.split('\r\n').join('\n'))), first, seconds));
     const text = workflowText.includes('\r\n') ? lf.split('\n').join('\r\n') : lf;
     if (text !== workflowText) { await writeFile(WORKFLOW, text); workflowText = text; }
     console.log(`ci-shape: ${headers.steps.length} self-registered step(s) written from guard headers -> .github/workflows/smoke.yml`);
@@ -601,7 +633,7 @@ async function runReport({ write }) {
   const baseline = await readBaseline();
   const listText = localList();
   const actions = await readActions();
-  const { problems } = analyse({ workflowText, baseline, listText, actions, headers, first });
+  const { problems } = analyse({ workflowText, baseline, listText, actions, headers, first, seconds });
 
   const cmds = guardCommands(jobs);
   console.log('CI SHAPE — .github/workflows/smoke.yml\n');
@@ -642,8 +674,8 @@ async function selftest() {
 
   const headers = readHeaders(ROOT);
   if (!headers.steps.length) { console.error('SELFTEST HARNESS: no guard carries a "// ci-step:" header, so CI-SHAPE-13 has nothing to plant against'); process.exit(2); }
-  const first = await readFirst();
-  const clean = analyse({ workflowText, baseline, listText, actions, headers, first });
+  const first = await readFirst(), seconds = await readSeconds();
+  const clean = analyse({ workflowText, baseline, listText, actions, headers, first, seconds });
   if (clean.problems.length) {
     console.error('SELFTEST HARNESS: the UNMUTATED workflow already reports problems, so every');
     console.error('  "caught" below would be meaningless. Fix the real shape first:');
@@ -715,6 +747,7 @@ async function selftest() {
   const PROBE = 'node tests/rpc-resolution.mjs';
   const JWT = 'node tests/edge-jwt-gate.mjs --strict';
 
+  const EDGE = 'node tests/edge-jwt-gate.mjs --strict';   // a command of the shortest job
   const arms = [
     ['two jobs with one name, so GitHub refuses the file', 'CI-SHAPE-1', () => ({
       workflowText: workflowText.replace(/^ {2}client-guards-2:$/m, '  client-guards:'), baseline, listText,
@@ -805,30 +838,21 @@ async function selftest() {
     ['the Microsoft apt source left in place (nightly 49672520214)', 'CI-SHAPE-17', () => ({
       workflowText, baseline, listText, actions: inAction(/^ *sudo find \/etc\/apt\/sources\.list\.d .*-delete.*$/m, ''),
     })],
-    ['a long job appended at the end of the file (the last wave sets the tail)', 'CI-SHAPE-12', () => {
-      // Structural: the LAST job's budget raised past the job above it.
-      const ls = [...lines];
-      const at = ls.indexOf('  edge:');
-      const to = ls.findIndex((l, i) => i > at && /^    timeout-minutes:/.test(l));
-      if (to < 0) throw harness('--selftest could not find the edge job timeout');
-      ls[to] = '    timeout-minutes: 999';
+    ['a long job left at the end of the file (the last wave sets the tail)', 'CI-SHAPE-12', () => ({ workflowText, baseline, listText, seconds: { ...seconds, [EDGE]: 9999 } })],
+    ['a checkout with no low-speed limit', 'CI-SHAPE-21', () => ({ workflowText: workflowText.replace(/\n *env:\r?\n *GIT_HTTP_LOW_SPEED_LIMIT[^\n]*\n[^\n]*/, ''), baseline, listText })],
+    ['a job a minute from its limit', 'CI-SHAPE-20', () => {
+      const ls = [...lines], at = ls.indexOf('  edge:');
+      ls[ls.findIndex((l, i) => i > at && /^ {4}timeout-minutes:/.test(l))] = '    timeout-minutes: 2';
       return { workflowText: ls.join('\n'), baseline, listText };
     }],
-    ['a job on the goes-first list left at the end of the file', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, NO_FIRST), baseline, listText, first: { why: 'planted', jobs: ['edge'] } })],
-    ['a short job moved to the top with no entry on the list', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, { why: 'planted', jobs: ['edge'] }), baseline, listText, first: NO_FIRST })],
-    ['the rest no longer longest first under a list', 'CI-SHAPE-12', () => {
-      const ls = placeJobs(workflowText, { why: 'planted', jobs: ['edge'] }).split('\n');
-      const at = ls.findLastIndex((l, i) => /^ {4}timeout-minutes:/.test(l) && i < ls.indexOf(`  ${GATE_JOB}:`));
-      ls[at] = '    timeout-minutes: 998';
-      return { workflowText: ls.join('\n'), baseline, listText, first: { why: 'planted', jobs: ['edge'] } };
-    }],
-    ['the listed jobs themselves out of order', 'CI-SHAPE-12', () => {
-      const ls = placeJobs(workflowText, { why: 'planted', jobs: ['edge', 'client-guards'] }).split('\n'), at = ls.indexOf('  edge:');
-      ls[ls.findIndex((l, i) => i > at && /^ {4}timeout-minutes:/.test(l))] = '    timeout-minutes: 999';
-      return { workflowText: ls.join('\n'), baseline, listText, first: { why: 'planted', jobs: ['edge', 'client-guards'] } };
-    }],
-    ['a goes-first list with no reason', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, { why: '', jobs: ['edge'] }), baseline, listText, first: { why: ' ', jobs: ['edge'] } })],
-    ['a goes-first list naming a job the workflow lacks', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, NO_FIRST), baseline, listText, first: { why: 'planted', jobs: ['no-such-job'] } })],
+    ['a job on the goes-first list left at the end of the file', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, NO_FIRST, seconds), baseline, listText, first: { why: 'planted', jobs: ['edge'] } })],
+    ['a short job moved to the top with no entry on the list', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, { why: 'planted', jobs: ['edge'] }, seconds), baseline, listText, first: NO_FIRST })],
+    ['the rest no longer longest first under a list', 'CI-SHAPE-12', () => ({
+      workflowText: placeJobs(workflowText, { why: 'planted', jobs: ['client-guards'] }, seconds), baseline, listText, first: { why: 'planted', jobs: ['client-guards'] }, seconds: { ...seconds, [EDGE]: 9998 } })],
+    ['the listed jobs themselves out of order', 'CI-SHAPE-12', () => ({
+      workflowText: placeJobs(workflowText, { why: 'planted', jobs: ['edge', 'client-guards'] }, seconds), baseline, listText, first: { why: 'planted', jobs: ['edge', 'client-guards'] }, seconds: { ...seconds, [EDGE]: 9999 } })],
+    ['a goes-first list with no reason', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, { why: '', jobs: ['edge'] }, seconds), baseline, listText, first: { why: ' ', jobs: ['edge'] } })],
+    ['a goes-first list naming a job the workflow lacks', 'CI-SHAPE-12', () => ({ workflowText: placeJobs(workflowText, NO_FIRST, seconds), baseline, listText, first: { why: 'planted', jobs: ['no-such-job'] } })],
     ['an upload above the guards whose files it saves (nothing is saved)', 'CI-SHAPE-19', () => {
       const ls = [...lines];
       const up = ls.findIndex((l, i) => /^ {8}uses: actions\/upload-artifact@/.test(l) && ls.slice(0, i).findLastIndex((x) => /END SELF-REGISTERED/.test(x)) > ls.slice(0, i).findLastIndex((x) => /^ {2}[\w-]+:$/.test(x)));
@@ -911,7 +935,7 @@ async function selftest() {
         if (edge < 0) throw harness('--selftest: no edge job');
         ls.splice(edge, 0, ...block, '');
       })],
-      ['the gate not needing one job (a red there leaves the gate green)', 'CI-SHAPE-18', () => edit((ls) => { ls[needsAt] = ls[needsAt].replace(/, edge\]$/, ']'); if (ls[needsAt] === lines[needsAt]) throw harness('--selftest: the gate\'s needs do not end with edge'); })],
+      ['the gate not needing one job (a red there leaves the gate green)', 'CI-SHAPE-18', () => edit((ls) => { ls[needsAt] = ls[needsAt].replace(/, edge(?=[,\]])/, ''); if (ls[needsAt] === lines[needsAt]) throw harness('--selftest: the gate\'s needs do not name edge'); })],
       ['the gate needing a job smoke.yml does not run', 'CI-SHAPE-18', () => edit((ls) => { ls[needsAt] = ls[needsAt].replace(/\]$/, ', no-such-job]'); })],
       ['the gate on !cancelled() (a cancelled run skips it, and a skipped required check passes)', 'CI-SHAPE-18', () => edit((ls) => { ls[at((l) => l === `    if: ${JOB_IFS.gate}`, 'own if:')] = '    if: ${{ !cancelled() }}'; })],
       ['the verdict step on !cancelled()', 'CI-SHAPE-18', () => edit((ls) => { const r = at((l) => l === `        run: ${GATE_RUN}`, 'verdict run:'); const i = ls.findLastIndex((l, k) => k < r && l === `        if: ${JOB_IFS.gate}`); ls[i] = '        if: ${{ !cancelled() }}'; })],
@@ -930,9 +954,9 @@ async function selftest() {
   const controls = [
     ['NEGATIVE CONTROL: two short jobs on the list and at the top, the rest longest first', () => {
       const f = { why: 'planted', jobs: ['edge', 'client-guards'] };
-      return { workflowText: placeJobs(workflowText, f), baseline, listText, first: f };
+      return { workflowText: placeJobs(workflowText, f, seconds), baseline, listText, first: f };
     }],
-    ['NEGATIVE CONTROL: the list emptied and the jobs put back', () => ({ workflowText: placeJobs(workflowText, NO_FIRST), baseline, listText, first: NO_FIRST })],
+    ['NEGATIVE CONTROL: the list emptied and the jobs put back', () => ({ workflowText: placeJobs(workflowText, NO_FIRST, seconds), baseline, listText, first: NO_FIRST })],
     ['NEGATIVE CONTROL: a comment added inside a job', () => ({
       workflowText: insertInJob('edge', ['      # a harmless note']), baseline, listText,
     })],
@@ -959,7 +983,7 @@ async function selftest() {
   let bad = 0;
   for (const [label, check, mutate] of arms) {
     let got;
-    try { got = analyse({ actions, first, ...mutate() }); } catch (e) {
+    try { got = analyse({ actions, first, seconds, ...mutate() }); } catch (e) {
       console.error(`  HARNESS  ${label} — ${e.message}`);
       process.exit(2);
     }
@@ -977,7 +1001,7 @@ async function selftest() {
     }
   }
   for (const [label, mutate] of controls) {
-    const got = analyse({ actions, first, ...mutate() });
+    const got = analyse({ actions, first, seconds, ...mutate() });
     if (got.problems.length) {
       bad++;
       console.log(`  FALSE +  ${label} — reported `
@@ -989,8 +1013,8 @@ async function selftest() {
 
   /* the list only moves jobs: the same jobs, each line kept, and an emptied list gives the old order back */
   {
-    const sorted = (t) => t.split('\n').sort().join('\n'), plain = placeJobs(workflowText, NO_FIRST), moved = placeJobs(plain, { why: 'planted', jobs: ['edge'] });
-    const ok = moved !== plain && sorted(moved) === sorted(plain) && placeJobs(moved, NO_FIRST) === plain && parseWorkflow(moved).length === jobs.length;
+    const sorted = (t) => t.split('\n').sort().join('\n'), plain = placeJobs(workflowText, NO_FIRST, seconds), moved = placeJobs(plain, { why: 'planted', jobs: ['edge'] }, seconds);
+    const ok = moved !== plain && sorted(moved) === sorted(plain) && placeJobs(moved, NO_FIRST, seconds) === plain && parseWorkflow(moved).length === jobs.length;
     console.log(`  ${ok ? 'ok      ' : 'FAILED  '} a list moves its jobs whole, and emptied puts every job back`);
     if (!ok) bad++;
   }

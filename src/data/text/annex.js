@@ -147,7 +147,7 @@ export const ANNEX_TEXT = Object.freeze({
 
   /* CREDITS (small-iron/credits.js) */
   cr_game: 'Hearthrise',
-  cr_own: 'World art, sounds and all other icons made for Hearthrise',
+  cr_own: 'World art and original icons made for Hearthrise',
   cr_source: 'Source',
   cr_license: 'License',
   cr_changes: 'Changes',

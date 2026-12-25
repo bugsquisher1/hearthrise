@@ -36,7 +36,9 @@
 //   SO-13 a person the server names with no id (2124) stands in Sent Requests, Blocked and the clan's Sent Invitations as the one beside it does, and each
 //         press sends what the server takes
 //   SO-12 "Invite sent" goes once the invitation is answered, Leave Hunt asks by its own name, and a hero back in the party after leaving its hunt is in town
-// mutant-anchors: src/shell/widgets/alerts.js
+//   SO-14 the Town Crier muted from a crier's own mark in Chat (Tyler 2026-12-25): the menu's one entry, then the paid line is gone, the player's stays and
+//         one line says where to turn it on; Chat Settings shows the switch off, and its press brings the line back
+// mutant-anchors: src/shell/widgets/alerts.js src/shell/menu-providers.js src/shell/windows/chat-iron.js
 // mutant-anchors: src/shell/windows/party.js src/shell/windows/party-iron.js src/shell/windows/friends-iron.js src/shell/windows/clan-iron.js src/shell/windows/honor-iron.js src/shell/windows/inspect-iron.js src/shell/windows/social-iron/door.js src/shell/windows/social-iron/parts.js src/styles/iron-social.css
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, pageRun, plain, mutate, wait, pushEnvelope } from './_alpha-windows.mjs';
@@ -358,6 +360,8 @@ const RPC_OK = Object.fromEntries(['call', 'enter', 'claim', 'collect'].map((v) 
 async function bossRules(open, fails, shot) {
   const at = async (stand, o = {}, more = {}) => {
     const r = await up(open, fails, 'SO-13', 'clan', S.clanBoss(stand, more), { rpc: RPC_OK, ...o });
+    /* his attacks ship switched off (foe-attacks.js ATTACK_SWITCH); off, tests/other-browsers.mjs OB-4 holds the page */
+    if (r.ok) await r.page.evaluate(() => { const v = (performance.getEntriesByType('resource').find((e) => /foe-attacks\.js/.test(e.name)) || {}).name; return import(v).then((m) => { m.ATTACK_SWITCH.live = true; }); });
     if (r.ok && o.iron !== false) await r.click('[data-tab="boss"]');
     return r;
   };
@@ -466,6 +470,33 @@ async function reports(r, fails, from, name, opens) {
   await r.page.waitForTimeout(300);
 }
 const CHAT = { ok: true, party: null, clan: null, lines: [{ id: S.id(60), channel: 'global', from_id: S.ROOK, from_name: 'Rook', from_slot: 0, name: 'Rook', body: 'Anyone for the Cellar?', level: 15, created_at: '2026-12-22T18:00:00Z' }] };
+async function crierMuted(open, fails, shot) {
+  const lines = [...CHAT.lines, { ...CHAT.lines[0], id: S.id(61), body: 'Selling Steel Hatchets', crier: true, created_at: '2026-12-22T18:01:00Z' }];
+  const srv = server({ hr_chat_recent: { ...CHAT, lines } }, true), r = await open({ viewport: SMALL, before: srv.before, mutateEnv: S.party(), oneHero: false }), page = r.page;
+  const seen = (paid) => wait(page, (want) => { const b = document.querySelector('.hk-chat .hc-log.is-on'), s = b ? b.innerText : ''; return s.includes('Anyone for the Cellar?') && s.includes('Selling Steel Hatchets') === want; }, paid, 8000);
+  if (r.up && !(await page.$('.hk-chat'))) await pressBar(page, 'chat');
+  if (!r.up || !(await seen(true))) { fails.push('SO-14 CONTROL: Chat shows no paid line beside a player\'s'); await r.ctx.close(); return; }
+  const press = (q) => page.click(q, { timeout: 4000 }).catch(() => fails.push('SO-14 nothing to press at ' + q));
+  await press('.hk-chat .hc-crier-mark');
+  const menu = await page.$$eval('.hw-menu [role="menuitem"]', (l) => l.map((b) => b.textContent.trim())).catch(() => []);
+  if (menu.join() !== 'Mute Town Crier') fails.push('SO-14 the mark\'s menu holds ' + JSON.stringify(menu));
+  await shot(page, 'crier-menu');
+  await press('.hw-menu [data-hs-act="crier-mute"]');
+  const says = await page.waitForSelector('body > .char-strip-note.is-on', { timeout: 2500 }).then((e) => e.textContent()).catch(() => '');
+  if (!/Settings/.test(says)) fails.push('SO-14 the mute says ' + JSON.stringify(says) + ', not where to turn it on');
+  await shot(page, 'crier-note');
+  if (!(await seen(false))) fails.push('SO-14 muted, and the paid line still shows, or the player\'s went too');
+  await shot(page, 'crier-muted');
+  await press('.hk-chat .hk-cog');
+  await page.waitForTimeout(300);
+  const sw = '.hk-set [data-hs-act="chat-crier"]';
+  if ((await page.getAttribute(sw, 'aria-checked').catch(() => null)) !== 'false') fails.push('SO-14 Chat Settings does not read the Town Crier as off');
+  await shot(page, 'crier-switch');
+  await press(sw);
+  if (!(await seen(true))) fails.push('SO-14 on again, the paid line did not come back');
+  if (r.errors.length) fails.push('SO-14 console errors: ' + r.errors.slice(0, 2).join(' | '));
+  await r.ctx.close();
+}
 async function kept(open, fails) {
   const press = (r, q, button) => () => r.page.click(q, { button, timeout: 4000 }).catch(() => fails.push('SO-7 nothing to press at ' + q)), right = (r, q) => press(r, q, 'right');
   const f = await up(open, fails, 'SO-7', 'friends', S.party(), { rpc: { hr_chat_recent: CHAT } });
@@ -678,6 +709,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-5')) all.push(() => honorRules(open, fails));
     if (runs('SO-6')) all.push(() => switchOff(open, fails));
     if (runs('SO-7')) all.push(() => kept(open, fails));
+    if (runs('SO-14')) all.push(() => crierMuted(open, fails, shot));
     if (runs('SO-10')) fails.push(...await leadRule(ROOT));
     if (runs('SO-11')) all.push(() => unask(open, shot, fails));
     if (runs('SO-13')) all.push(() => named(open, fails));
@@ -717,6 +749,8 @@ const MUTANTS = [
   ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],
   ['SO-7 a full party keeps quiet until the invite is out', 'src/shell/windows/party-iron.js', ', fullWords(ctx.account, cs, t(\'crew.room_made\')));', ');'],
   ['SO-5 the profile\'s key opens it empty', 'src/shell/windows/inspect-iron.js', 'if (!v && askOwn(ctx, root)) return;', ''],
+  ['SO-14 the menu mutes nothing', 'src/shell/menu-providers.js', 'setSwitch(ctx.account.characters(), CRIER_SHOWN, false,', 'setSwitch([], CRIER_SHOWN, false,'],
+  ['SO-14 Chat Settings turns nothing back on', 'src/shell/windows/chat-iron.js', 'setSwitch(peersOf(ctx), CRIER_SHOWN, !switchOn(', 'setSwitch([], CRIER_SHOWN, !switchOn('],
   ['SO-7 the profile lost its Actions', 'src/shell/windows/inspect-iron.js', "(ready && !who.mine ? IK.btn(t('crew.actions')", "(false ? IK.btn(t('crew.actions')"],
   ['SO-2 the lead is given on one press', 'src/shell/windows/party-iron.js', "if (action === 'lead-give') {", "if (action === 'lead-gave') {"],
   ['SO-10 the party waits for the account\'s own hero', 'src/shell/windows/party-iron.js', 'c.r.isLeader || c.own.has(c.r.leaderSeat)', 'c.r.isLeader'],

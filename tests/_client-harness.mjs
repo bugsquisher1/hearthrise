@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { statSync } from 'node:fs';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBuild, stampFile, stampKind } from '../tools/lib/version-stamp.mjs';
@@ -52,6 +53,13 @@ export function tradeJobsFixture(nowIso, levels = {}) {
 let RELEASE = null;
 const release = () => (RELEASE ??= readBuild(ROOT).version);
 
+/* WHAT A PAGE ASKS FOR AGAIN IS ANSWERED FROM MEMORY (2026-12-25). A page start asks for about 1,440 files, and a suite starts one or more a
+   planted fault: each was read and stamped anew, a third of this process's work, on the thread that also drives the browser. A file's answer is
+   kept with its inode, size and times to the nanosecond, asked of the disk on every request, so an edit on disk is served at once; a planted
+   override and status.json never come from here. */
+const KEPT = new Map();
+const markOf = (f) => { const s = statSync(f, { bigint: true, throwIfNoEntry: false }); return s && s.isFile() ? [s.ino, s.size, s.mtimeNs, s.ctimeNs].join() : null; };
+
 /* `api`: answers what it recognises itself (true when it did), for a test whose server must be real: a request a page leaves
    behind on its way out never reaches Playwright's routes (tests/client-boot.mjs B-18). */
 export function serve(overrides, api) {
@@ -62,15 +70,22 @@ export function serve(overrides, api) {
         const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
         let f = normalize(join(ROOT, urlPath === '/' ? '/index.html' : urlPath));
         if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+        const planted = (path) => (path === 'status.json' ? true : !!overrides && overrides[path] !== undefined);
+        const relOf = (path) => path.slice(ROOT.length + 1).split('\\').join('/');
+        let mark = planted(relOf(f)) ? null : markOf(f);
+        const kept = mark && KEPT.get(f);
+        if (kept && kept.mark === mark) { res.writeHead(200, kept.head).end(kept.body); return; }
         const info = await stat(f).catch(() => null);
-        if (info && info.isDirectory()) f = join(f, 'index.html');
-        const rel = f.slice(ROOT.length + 1).split('\\').join('/');
+        if (info && info.isDirectory()) { f = join(f, 'index.html'); mark = null; }
+        const rel = relOf(f);
         let raw = overrides && overrides[rel] !== undefined ? overrides[rel] : rel === 'status.json' ? testStatus() : await readFile(f);
         /* a page waits for this file however busy the machine, so a run is played in the one interface it asked for (the page's own wait: tests/site-status.mjs SS-6) */
         if (rel === 'src/app/site-notice.js') raw = String(raw).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
         /* as the site build writes it (tools/lib/version-stamp.mjs): every module and page at the release's ?v=, planted mutants too */
-        const body = stampKind(rel) ? stampFile(rel, String(raw), release()) : raw;
-        res.writeHead(200, { 'Content-Type': MIME[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(body);
+        const body = Buffer.from(stampKind(rel) ? stampFile(rel, String(raw), release()) : raw);
+        const head = { 'Content-Type': MIME[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' };
+        if (mark && mark === markOf(f)) KEPT.set(f, { mark, head, body });
+        res.writeHead(200, head).end(body);
       } catch { res.writeHead(404).end('not found'); }
     });
     server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));

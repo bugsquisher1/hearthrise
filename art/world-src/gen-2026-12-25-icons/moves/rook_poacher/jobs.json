@@ -5,5 +5,165 @@
   "words": "A tall gaunt poacher boss in a long ragged coat sewn from black rook feathers, a wide brimmed black hat, a bone white rook skull mask with a long beak, a tall dark longbow in one hand and a live black rook sitting on his other shoulder.",
   "seed": 71,
   "usage": 1
+ },
+ "idle north-east": {
+  "job": "da806a27-a032-4ca4-8fab-d5f0e6f16fd6",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "a411dbd4-273b-42a4-8f6a-264f7ff78658",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "d8b1fe06-e331-4322-9b24-4b9d971fc873",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "b50ee2f1-f037-4b78-bd51-91d178099836",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "7651fe3e-93a3-493b-8c67-536a2b226bdd",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "603c37f5-9ddf-4e45-9a8d-73b9481d9ba3",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "09482b8b-b298-4c41-85d4-c80a10fb1dfb",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "1396c6bd-a928-4fcd-9403-3237c4c3d50f",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "4ea60188-40ea-40f4-b48c-08c2f797c892",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "9f7dad0e-f704-49c3-b3ac-c94bf87d6e5c",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "6ef2b791-d29b-49c0-8133-a9d32f920956",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "de309cce-9941-4d23-b77b-cf60766c0d3f",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "cdf6da26-6e9d-4be0-b29e-bef910a23411",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "cab11da4-1251-4963-af36-925bfeee00d5",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "16ea065b-d682-4310-8afb-45798fd4ed5e",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "a4676334-488b-4a4e-a6b7-686a4112846f",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "eed72bf7-4651-4c25-8d53-05e50c39aa6e",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "cb6e2ff5-d5e6-4b79-abc3-ac94e5674700",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "3402020f-68f5-4e96-8b96-38646155c0a5",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "9759ce90-2eb5-4046-b86c-9de60e9d874b",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "73c5f294-1130-4258-b91e-3f228a79ca7f",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "57f30f7c-5fba-4463-a2d4-e09f3659559d",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "530d9781-05d5-4564-a27b-c1b5e229e032",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "68c00578-3bb2-4e76-b626-ba1cb39cbc91",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "5323f252-a481-489b-b3f9-089357fa0eda",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "145af6cc-f6b7-415e-9837-3a3d124b0828",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "a638ee07-a59e-47d1-8158-ac6d69946a73",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "7862c1b9-79bf-48a0-98e8-e7b59a887981",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "7906b861-edeb-4316-9460-484885578dfc",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "fe14bd50-320b-4f2c-8378-96872c8e807d",
+  "usage": 2
+ },
+ "death south": {
+  "job": "0a98145d-a597-45a2-9442-430e7e18af20",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "eceeb976-8fe2-45ab-85fe-640a91391a73",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "9940251e-6c9e-4a6e-8560-64d8e7049d2b",
+  "usage": 2
+ },
+ "death east": {
+  "job": "425acd12-42af-4351-a395-14179992e260",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "3b476259-cea3-4ad2-9e4f-e49252bd5114",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "423767c0-05d6-47db-8680-ae0018b7b040",
+  "usage": 2
+ },
+ "death north": {
+  "job": "c6157220-0200-41ad-b5e7-bcdfc806c451",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "20b97a1f-c385-4769-b449-6c88cbb43f6a",
+  "usage": 2
+ },
+ "death west": {
+  "job": "119333db-129c-4997-a3bf-a12a1c385852",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "e853a260-0e8f-443f-af54-c88756105b1b",
+  "usage": 2
  }
 }

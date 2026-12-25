@@ -31,9 +31,10 @@
 //   traitSteps 4/7/10   (shown as 1.5 / 2.5 / 3.5%, shownPct below) 04 section 10: rank 1 to rank 3 spans 6 steps, under a third of a tier, so which Trait matters more than how
 //                       high. A Trait's steps are steps of the hero's GEAR PART (the unit of a whole kit's item Level) and are NOT
 //                       weighted by slot, so a rank is worth the same on a ring as on a weapon (04 guard 1)
-//   conditionalStepsMax 20   every conditional step on one hero at once, at most one tier (04 guard 3, and the kit spread limit). So a
-//                       whole kit a tier up beats any kit a tier down, Traits and all: X + 20 + its Traits >= X + at most 20. One
-//                       piece is different on purpose: a rank 3 Trait outweighs its slot's next base (a weapon's tier is 20 x 36% = 7.2
+//   conditionalStepsMax 20   the most ONE source is worth, one tier (04 guard 3): a Trait's top rank, a trade's gain, a mark, an enchant, a
+//                       bane (src/core/hunt/amount.js held), each saying that number on its card. NEVER a limit on their sum: it was one until
+//                       2026-12-25 (Tyler: "all these %'s should add up"), so a hero with three Traits up got two and no card said so.
+//                       A whole kit of Traits can now outlast a tier, on purpose. So can one piece: a rank 3 Trait outweighs its slot's next base (a weapon's tier is 20 x 36% = 7.2
 //                       gear steps), so a good Rare lives several tiers, and carry-over (02 package 2) moves its Trait to a new base
 //   traitAverageSharePm 500  a Trait's worth averaged over every ground is at most half its best case (04 guard 2)
 //   dominanceMaxPm 400       no Trait in the best kit on more than 40% of slot, seat and ground cells (04 guard 4)
@@ -72,12 +73,12 @@ export const GEAR_STEPS = Object.freeze({
   shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),
   /* A TRAIT'S OWN SIZE (owner 2026-12-24; a row's `size`, else traitSteps and shownPct above). A Trait that waits on a party member or an
      ability is on for about a third of a hunt, so it is worth more while it is: `synergy`, or `synergyParty` where the whole party gains it, in
-     the ledger's own synergy slice (power-ledger.js synergyStepsMax), so ordinary Traits never fill its room. `rarely` is on for under about a
+     the ledger's synergy slice (power-ledger.js), beside the ordinary ones: both add up. `rarely` is on for under about a
      seventh. Averaged over a hunt each is worth about what an ordinary Trait is, so a carry and the upgrade pick still price a rank alone */
   traitSizes: Object.freeze({
     synergy: Object.freeze({ steps: Object.freeze([11, 15, 19]), shown: Object.freeze([4, 5.5, 7]), slice: 'synergy' }),
     synergyParty: Object.freeze({ steps: Object.freeze([7, 10, 13]), shown: Object.freeze([2.5, 3.5, 4.5]), slice: 'synergy' }),
-    /* the eight of Levels 32 to 50 (owner 2026-12-23), each at the percent agreed on the rank its home drops: at most 7%, the synergy limit, so one
+    /* the eight of Levels 32 to 50 (owner 2026-12-23), each at the percent agreed on the rank its home drops: at most 7%, one source's most, so one
        that starts there grows no further. `top`: the last rank that adds anything; a carry raises it no higher and charges for no more */
     synergy6: Object.freeze({ steps: Object.freeze([17, 18, 19]), shown: Object.freeze([6, 6.5, 7]), slice: 'synergy' }),
     synergy7: Object.freeze({ steps: Object.freeze([19, 19, 19]), shown: Object.freeze([7, 7, 7]), slice: 'synergy', top: 1 }),
@@ -140,8 +141,7 @@ export const GEAR_STEPS = Object.freeze({
   /* THE ENTRY LEVEL EACH RANK FIRST ROLLS AT (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md;
      replaces 19 section 2 rule 2's ramp gate on drops): rank 1 on every ground from Level 1, rank 2 from entry 40 (Hask's Ford on, which opens at 40 since 2026-12-13), rank 3
      from entry 85 (Krell's Hold on). Tyler 2026-12-12: "when I get back from a hunt I expect some upgrades and choices to make". Under the
-     ramp gate the first 45 Levels found no Rare at all. Rising whole Levels, one a rank, rank 1 at Level 1. The gear slice cap
-     (conditionalStepsMax) is untouched, so a whole kit a tier up still beats any kit a tier down */
+     ramp gate the first 45 Levels found no Rare at all. Rising whole Levels, one a rank, rank 1 at Level 1 */
   rankFrom: Object.freeze([1, 40, 85]),
   /* CARRY-OVER (the header): only onto a base of the same slot ('same') whose tier less the old base's tier is at least tierMin */
   carryOver: Object.freeze({ slot: 'same', tierMin: 0 }),

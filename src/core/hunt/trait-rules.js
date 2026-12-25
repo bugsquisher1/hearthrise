@@ -8,8 +8,8 @@
 // (tests/hunt-core/trait-rules.mjs live). The Lab and the tests hand them too. With none, a blow reads one empty check.
 //
 // A TRAIT IS A LEDGER ROW ON A CONDITION (src/core/power-ledger.js): while its `when` holds on a blow or a heal, its rank's steps
-// (GEAR_STEPS.traitSteps, or its row's own `size`: a synergy Trait's go to the SYNERGY slice) join the hero's rows of the GEAR slice in its channel, so the slice's cap (conditionalStepsMax) holds every
-// Trait, crit and answer on one blow together, and a whole kit a tier up still beats a kit a tier down:
+// (GEAR_STEPS.traitSteps, or its row's own `size`: a synergy Trait's go to the SYNERGY slice) join the hero's rows of the GEAR slice in its channel. Every Trait that
+// holds adds its whole number (no limit on their sum: Tyler 2026-12-25), but for the key rule below:
 //   offense  the hero's blow at a monster (amount.js blowAmount)     defense  a monster's blow at the hero
 //   heal     the hero's heal or shell (amount.js healAmount)
 // A TRADE (`trade`) is two rows on one `when`: offense + tradeSteps, defense (or heal, `trade: 'heal'`) - traitSteps (a cost: never clamped).

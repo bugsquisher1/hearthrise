@@ -33,7 +33,7 @@ import { plusLevelsOf } from './gear-level.js';
    piece (the server's `pieces`) takes a plain one only when its GEAR PART beats the piece's gear part AND Traits, in thousandths of a step:
    plain = item Level x the slot's weight (GEAR_STEPS.slotPm, twoHand's for a two-handed weapon: danger.js gearPartPm), as often as a hunt counts
    gear (POWER.groundGearPm: twice since 2026-12-25, where a Trait counts once); piece = its base's
-   + 1000 x each Trait's steps by rank (a trade: tradeSteps), capped at conditionalStepsMax (power-ledger.js). It must still beat the base
+   + 1000 x each Trait's steps by rank (a trade: tradeSteps), added up as the fight adds them. It must still beat the base
    on the numbers below; a Trait is counted whole, so the pick keeps the Rare. A Signature or an unknown Trait is the player's call.
    An item that always carries a Trait (a Tower weapon: fixedTraitsOf) is priced so, worn or in the bag, as hr_worn_traits_of (1071) plays
    it: a piece's Traits plus hr_piece_fixed's of every worn item. */
@@ -44,7 +44,7 @@ export function plainStepsPm(slot, id, rarity = null) {
   const it = ITEMS[id];
   return it ? ((itemLevelOf(it) + plusLevelsOf(id, it, rarity)) * slotWeightPm(slot, it) * POWER.groundGearPm) / 1000 : 0;
 }
-/* Traits' steps, capped, x 1000; null for one the steps do not price */
+/* Traits' steps x 1000; null for one the steps do not price */
 function traitsPm(list) {
   let steps = 0;
   for (const x of list) {
@@ -52,7 +52,7 @@ function traitsPm(list) {
     if (!row || !Number.isInteger(x.rank) || x.rank < 1 || x.rank > GEAR_STEPS.traitSteps.length) return null;
     steps += (row.trade === true ? GEAR_STEPS.tradeSteps : GEAR_STEPS.traitSteps)[x.rank - 1];
   }
-  return Math.min(steps, GEAR_STEPS.conditionalStepsMax) * 1000;
+  return steps * 1000;
 }
 const carries = (id) => fixedTraitsOf(id).length > 0;
 /* a plain item's (or a bare slot's, 0) worth with the Traits it always carries */

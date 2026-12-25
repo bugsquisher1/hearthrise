@@ -70,7 +70,7 @@ export const FOE_ATTACKS = Object.freeze({
   ]),
   captain_hask: Object.freeze([
     attack('behind_the_file', 'Cannot be hit, then strikes from behind', { risk: 'careful' }),
-    attack('hasks_price', 'Reduces healing and raises damage taken', { risk: 'steady' }),
+    attack('hasks_price', 'Reduces the target\'s healing by 25% and raises the damage it takes by 7%', { risk: 'steady' }),
     attack('officers_cut', 'Heavy damage to the most wounded hero', { risk: 'bold' }),
   ]),
   smolder: Object.freeze([
@@ -81,7 +81,7 @@ export const FOE_ATTACKS = Object.freeze({
   /* (a Hall is fought on no Risk, so his wins teach one each) */
   lord_krell: Object.freeze([
     attack('to_me', 'Calls two Grave Guards', { kills: 1 }),
-    attack('raise_the_colors', 'Raises its own damage', { kills: 2 }),
+    attack('raise_the_colors', 'Raises its own damage by 7%', { kills: 2 }),
     attack('call_the_fire', 'Heavy Fire damage to the whole party', { kills: 3 }),
   ]),
   culvert_bat: Object.freeze([attack('roost', 'Cannot be hit, then bites from behind', { kills: 1000 })]),

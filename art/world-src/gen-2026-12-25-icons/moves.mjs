@@ -25,7 +25,7 @@ const SEED = W.seed + (step === 'rot' ? 100 * (Number(take) || 0) : 0);
 if (step === 'rot' && take && note.rot && note.rot.seed !== SEED) { renameSync(`${D}/rot`, `${D}/rot.old${take}`); note['rot.old' + take] = note.rot; delete note.rot; keep(); }
 const over = (j) => /completed|failed|error/i.test(j.status);
 const before = await balance();
-if (step === 'rot' && W.dir && W.dir !== 'south') {
+if (step === 'rot' && W.dir && (W.dir !== 'south' || process.env.TURN === 'v3')) {
   // create-object-pro-flash takes only a picture that faces south (422 otherwise). A picture drawn at an angle goes to generate-8-rotations-v3, whose eight frames start
   // at `dir` and run on in FACE's order.
   if (!note.rot) {

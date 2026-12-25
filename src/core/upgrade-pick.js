@@ -43,23 +43,35 @@ export function plainStepsPm(slot, id, rarity = null) {
   const it = ITEMS[id];
   return it ? (itemLevelOf(it) + plusLevelsOf(id, it, rarity)) * slotWeightPm(slot, it) : 0;
 }
-/* Traits' steps, capped, x 1000; null for one the steps do not price */
-function traitsPm(list) {
+/** Does Trait `id` do anything for a hero of `role` who wears it? A TRAIT COUNTS ONLY FOR A HERO WHO CAN USE IT (Tyler 2026-12-25: a tank stood in Rare robe
+    legs whose Trait raises healing, and the four steps of that Trait kept Fitted Iron Platelegs, two of which were in the bag, off every upgrade list). A
+    party Trait works for the party whoever wears it. True with no role. The one reader: Item Details asks it too (src/shell/item-verdicts.js). */
+export function traitHelps(id, role) {
+  const row = Object.prototype.hasOwnProperty.call(TRAITS, id) ? TRAITS[id] : null;
+  if (!row || !role) return !!row;
+  if (row.users) return row.users.includes(role);
+  if (row.scope === 'party' || row.raises === 'defense') return true;
+  if (row.raises === 'heal') return role === 'healer';
+  return row.move === 'spell' ? role === 'mage' : row.move === 'ranged' ? role === 'ranger' || role === 'skirmisher' : role !== 'healer';
+}
+/* Traits' steps for `role`, capped, x 1000; null for one the steps do not price */
+function traitsPm(list, role) {
   let steps = 0;
   for (const x of list) {
     const row = x && Object.prototype.hasOwnProperty.call(TRAITS, x.id) ? TRAITS[x.id] : null;
     if (!row || !Number.isInteger(x.rank) || x.rank < 1 || x.rank > GEAR_STEPS.traitSteps.length) return null;
+    if (!traitHelps(x.id, role)) continue;
     steps += (row.trade === true ? GEAR_STEPS.tradeSteps : GEAR_STEPS.traitSteps)[x.rank - 1];
   }
   return Math.min(steps, GEAR_STEPS.conditionalStepsMax) * 1000;
 }
-const carries = (id) => fixedTraitsOf(id).length > 0;
+const carries = (id, role) => fixedTraitsOf(id).some((x) => traitHelps(x.id, role));
 /* a plain item's (or a bare slot's, 0) worth with the Traits it always carries */
-const itemStepsPm = (slot, id) => { const t = traitsPm(fixedTraitsOf(id)); return t === null ? null : plainStepsPm(slot, id) + t; };
-/** A worn piece's worth in equip slot `slot`, thousandths of a step (the header), or null where the steps do not price it. */
-export function pieceStepsPm(slot, piece) {
+const itemStepsPm = (slot, id, role) => { const t = traitsPm(fixedTraitsOf(id), role); return t === null ? null : plainStepsPm(slot, id) + t; };
+/** A worn piece's worth in equip slot `slot` to a hero of `role` (none: every Trait counted), thousandths of a step (the header), or null where the steps do not price it. */
+export function pieceStepsPm(slot, piece, role = null) {
   if (!piece || piece.rarity === 'signature' || piece.signature || !ITEMS[piece.base]) return null;
-  const t = traitsPm([...(Array.isArray(piece.traits) ? piece.traits : []), ...fixedTraitsOf(piece.base)]);
+  const t = traitsPm([...(Array.isArray(piece.traits) ? piece.traits : []), ...fixedTraitsOf(piece.base)], role);
   return t === null ? null : plainStepsPm(slot, piece.base, piece.rarity) + t;
 }
 const PIECE_RARITIES = new Set(['rare', 'very_rare', 'hearthforged', 'signature']);
@@ -288,8 +300,13 @@ function tradeOf(slot, cur, now, fits, worn, o, set) {
   return { choice: front.map((c) => c.id), keeps: cur, lost: front[0].lost, ...(gain || {}) };
 }
 
+/* THE +SKILL A ROLE FIGHTS WITH (`meleePlus` and its kin, special-attributes.js) stands in none of the numbers: a tank's Mossback Defense Cloak went off for the
+   Focus Cloak of the same Level, by itself at a Start. Does `id` give up some of what `cur` has without standing at a higher item Level? */
+const SKILL_PLUS = Object.freeze({ tank: ['defensePlus', 'meleePlus'], melee_dps: ['meleePlus'], ranger: ['rangedPlus'], skirmisher: ['rangedPlus'], mage: ['magicPlus'], healer: ['magicPlus'] });
+const losesSkill = (id, cur, role) => (SKILL_PLUS[role] || []).some((k) => num(ITEMS[id][k]) < num(ITEMS[cur][k])) && itemLevelOf(ITEMS[id]) <= itemLevelOf(ITEMS[cur]);
+
 /* one bag piece over another: better numbers (and, a Trait on either, no fewer steps), or more steps at the same numbers */
-const beats = (x, c) => (x.carries || c.carries
+const beats = (x, c, role) => !losesSkill(x.id, c.id, role) && (x.carries || c.carries
   ? (dominates(x.after, c.after) && x.at >= c.at) || (x.at > c.at && same(x.after, c.after)) : dominates(x.after, c.after));
 
 /* An empty slot takes the piece of most steps, then the plain cut, then the one that guards most, then the lower id. */
@@ -309,11 +326,14 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   /* a worn Trait piece or Tower weapon: only a piece of more steps may take its slot (the header); one the steps do not price stays on */
   const piece = pieceIn(o, slot, cur);
   /* (a Hearthforged piece is taken off by its owner alone: docs/design/hearthforged.md) */
-  const wornAt = piece ? (piece.rarity === 'hearthforged' ? null : pieceStepsPm(slot, piece)) : itemStepsPm(slot, cur);
+  const wornAt = piece ? (piece.rarity === 'hearthforged' ? null : pieceStepsPm(slot, piece, o.role)) : itemStepsPm(slot, cur, o.role);
   if (wornAt === null) return null;
-  const traited = !!piece || carries(cur);
   /* a worn piece off the chosen weight moves to it (weightFits) without beating the worn one on every number */
   const move = offWeight(curIt, o.chosen);
+  /* ...and one whose Traits do nothing for this hero moves as a plain one does: its rarity's item Levels never hold a tank in a robe. Of its own weight, it
+     gives way to a piece of as many steps and better numbers */
+  const dull = !carries(cur, o.role) && !(piece && piece.traits.some((x) => traitHelps(x && x.id, o.role))), idle = move && dull;
+  const traited = !idle && (!!piece || carries(cur, o.role)), enough = (n) => n > wornAt || (dull && n === wornAt);
   /* may an item of the catalogue go in this slot for this hero: its slot, its Level, the weight rule, the hands, the off-hand's kind */
   const goes = (id) => {
     const it = ITEMS[id];
@@ -322,15 +342,15 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   };
   const fits = [], at = new Map();
   for (const [id, n] of left) {
-    if (n < 1 || !goes(id)) continue;
+    if (n < 1 || !goes(id) || (cur && losesSkill(id, cur, o.role))) continue;
     /* a Trait on either side: more steps than the worn one, the bag's own fixed Traits counted */
-    const its = itemStepsPm(slot, id);
-    if (its === null || ((traited || carries(id)) && !(its > wornAt))) continue;
+    const its = itemStepsPm(slot, id, o.role);
+    if (its === null || ((traited || (!idle && carries(id, o.role))) && !enough(its))) continue;
     at.set(id, its);
     fits.push(id);
   }
   /* a free Rare of the account's (freeInput): always Traited, so only one of more steps than the worn piece, never one another slot took */
-  const free = (o.free || []).filter((p) => !(o.used && o.used.has(p.id)) && goes(p.base) && pieceStepsPm(slot, p) > wornAt);
+  const free = (o.free || []).filter((p) => !(o.used && o.used.has(p.id)) && goes(p.base) && pieceStepsPm(slot, p, o.role) > wornAt);
   /* A tier step in the bag: every piece for this slot is judged with the set bonus out of both sides (the header). */
   const set = !fits.some((id) => tierStep(ITEMS[id], curIt)) && !free.some((p) => tierStep(ITEMS[p.base], curIt));
   const now = numbersOf(worn, o.level, set, o.skills);
@@ -339,14 +359,14 @@ function bestFor(slot, worn, left, o, wasBare = false) {
     const after = numbersOf(Object.assign({}, worn, { [slot]: id }), o.level, set, o.skills);
     /* the move, like every swap here, never trades away a resistance where it plays (the header); a Tower weapon goes on at the worn
        numbers, its Trait the gain */
-    if (move ? !resistsLost(now, after).length : dominates(after, now) || (carries(id) && same(after, now))) better.push({ id, after, at: at.get(id), carries: carries(id) });
+    if (move ? !resistsLost(now, after).length : dominates(after, now) || (carries(id, o.role) && same(after, now))) better.push({ id, after, at: at.get(id), carries: carries(id, o.role) });
   }
   /* ...and a free Rare the same way: at its base's numbers its Traits are the gain, so a same-base Rare beats the worn plain twin */
   for (const p of free) {
     const after = numbersOf(Object.assign({}, worn, { [slot]: p.base }), o.level, set, o.skills);
-    if (move ? !resistsLost(now, after).length : dominates(after, now) || same(after, now)) better.push({ id: p.base, piece: p, after, at: pieceStepsPm(slot, p), carries: true });
+    if (move ? !resistsLost(now, after).length : dominates(after, now) || same(after, now)) better.push({ id: p.base, piece: p, after, at: pieceStepsPm(slot, p, o.role), carries: true });
   }
-  let front = better.filter((c) => !better.some((x) => x !== c && beats(x, c)));
+  let front = better.filter((c) => !better.some((x) => x !== c && beats(x, c, o.role)));
   if (!front.length) return tradeOf(slot, cur, now, fits, worn, o, set);
   /* A tie between weights is settled by the weight the player already chose (Tamsin's, the server's tally row):
      a decision made once is not asked again (playtest 2026-10-29: a heavy-paid tank came home with a Bronze
@@ -369,6 +389,9 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   }
   return { id: front[0].id, ...(front[0].piece ? { piece: front[0].piece } : {}), before: now, after: front[0].after, ...(move ? { moved: true } : {}) };
 }
+
+/** IS PIECE `id` OF AN ARMOR WEIGHT `role` DOES NOT WEAR (hunt-roles.js WEIGHT_FOR_ROLE)? Never for jewelry, a cape, a weapon or a shield, nor with no role. Pure. */
+export const offRoleWeight = (id, role) => offWeight(ITEMS[id] || null, WEIGHT_FOR_ROLE[role] || null);
 
 /** THE WEIGHT A HERO IS DRESSED IN (the pick's `chosen`): its role's (Tyler 2026-12-23), null with no weapon. The one place a player's own choice
     of armor would go in. Never Tamsin's pick, the armor she PAYS in: a live tank paid in light lost its heavy pieces at each Start. Pure. */
@@ -402,15 +425,17 @@ export function pickUpgrades(o) {
   for (const r of (o && o.bag) || []) if (r && Number.isInteger(r.qty) && r.qty > 0) left.set(r.id, r.qty);
   /* a weight picked at Tamsin's is the one a tie goes to as well (preferredWeight puts it first) */
   const chosen = o && PREFER.has(o.chosen) ? o.chosen : null;
-  const ctx = { skills: (o && o.skills) || null, level: Math.max(1, Math.floor(num(o && o.level)) || 1),
+  const ctx = { role: null, skills: (o && o.skills) || null, level: Math.max(1, Math.floor(num(o && o.level)) || 1),
     /* the Trait pieces this hero wears, weighed in steps (the header above slotWeightPm) */
     pieces: piecesInput(o && o.pieces),
     /* the free Rares it may put on, each at most once (`used`) */
     free: freeInput(o && o.free), used: new Set(),
     chosen, prefer: chosen || (o && PREFER.has(o.prefer) ? o.prefer : null) };
   const ops = {}, picks = [], choices = [];
+  /* the pick never changes the role (sameHands, sameOffhand), so one read serves it */
+  ctx.role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null;
   /* THE QUIVER (playtest 2026-12-06): the highest rung the weapon looses and the hero meets (bag-model.js shotToLoad's rule) */
-  const role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null, arm = shotArmOf(ITEMS[worn.weapon]), rq = (id) => num(ITEMS[id].reqLv);
+  const role = ctx.role, arm = shotArmOf(ITEMS[worn.weapon]), rq = (id) => num(ITEMS[id].reqLv);
   const shot = [...left.keys()].filter((id) => shootsItem(role, ITEMS[id], arm) && meets(ITEMS[id], ctx.skills, ctx.level)).reduce((a, id) => (!a || rq(id) > rq(a) ? id : a), null);
   if (shot && !(shootsItem(role, ITEMS[worn.ammo], arm) && rq(worn.ammo) >= rq(shot))) {
     picks.push({ slot: 'ammo', id: shot, replaces: worn.ammo || null, before: numbersOf(worn, ctx.level, true, ctx.skills), after: numbersOf({ ...worn, ammo: shot }, ctx.level, true, ctx.skills) });

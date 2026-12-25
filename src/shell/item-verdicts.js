@@ -6,7 +6,7 @@
 //   worn       the hero wears it              cannot    a Level or skill unmet, or no weapon that uses it (`need`, `ammo`)
 //   build      it changes the hero's role, or leaves no weapon in hand: another build, never "worse"
 //   upgrade    a number or Trait of the role gained, none lost        best   the one hero of several upgrades who gains most (Recommended)
-//   tradeoff   one gained, one lost           downgrade  only lost      same   nothing the role fights with moves
+//   tradeoff   one gained, one lost, or armor of another role's weight (`offRole`)           downgrade  only lost      same   nothing the role fights with moves
 // A two-handed weapon given up for a one-handed one empties the other hand (`freed`), which is lost too: the slot's share of the hero's Item Level goes.
 // A HERO WHO LOSES A NUMBER OF THE ROLE IS NEVER AN UPGRADE (owner), and a Trait counts only for a hero who can use it: healing for a Healer, spell
 // damage for a Mage, a ranged move for a Ranger, one of a key already worn at that rank for nobody (src/data/traits.js: one key never stacks).
@@ -30,10 +30,10 @@ import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { honeOf } from '../core/ammo.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
-import { reqHave, banePctOf } from '../core/upgrade-pick.js';
+import { reqHave, banePctOf, traitHelps, offRoleWeight } from '../core/upgrade-pick.js';
 import { ratioAt, ammoStepsOf } from '../core/hunt/amount.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
-import { equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-sections.js';
+import { bagOf, equipmentOf, skillsOf, roleOf, nameOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { plusOf } from './iron-stats.js';
 import { wornPiecesOf } from '../session/piece-sections.js';
@@ -71,7 +71,7 @@ export function heroFacts(cs) {
   const eq = cs ? (huntGear(cs) ? huntBase(cs) : equipmentOf(cs)) : null, lv = cs ? levelOf(cs) : null;
   if (!eq || !lv) return null;
   const r = roleOf(cs);
-  return { cs, slot: cs.slot, name: nameOf(cs) || '', level: lv.level, skills: skillsOf(cs), eq, pieces: wornPiecesOf(cs), role: roleOfSet(eq) || (r && r.id) || null };
+  return { cs, slot: cs.slot, name: nameOf(cs) || '', level: lv.level, skills: skillsOf(cs), eq, bag: bagOf(cs) || [], pieces: wornPiecesOf(cs), role: roleOfSet(eq) || (r && r.id) || null };
 }
 
 const slotsOf = (id) => (ITEMS[id] && ITEMS[id].slot ? expandItemSlot(ITEMS[id].slot) : []);
@@ -121,12 +121,8 @@ export function changesOf(item, hero, slot) {
 
 /* does a Trait do anything for this hero? `others`: the Traits of what stays worn */
 function helps(tr, hero, others) {
-  const u = traitUse(tr.id), r = hero.role;
-  if (!u || others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank)) return false;
-  if (u.users) return u.users.includes(r);
-  if (u.raises === 'defense') return true;
-  if (u.raises === 'heal') return r === 'healer';
-  return u.move === 'spell' ? r === 'mage' : u.move === 'ranged' ? r === 'ranger' || r === 'skirmisher' : r !== 'healer';
+  const u = traitUse(tr.id);
+  return !!u && !others.some((o) => (traitUse(o.id) || {}).key === u.key && o.rank >= tr.rank) && traitHelps(tr.id, hero.role);
 }
 const seatOf = (tr) => (tr.signature ? ((SIGNATURES[tr.signature] || {}).best || {}).seat || null : traitSeat(tr.id));
 /* CAN THE WORN SET PLAY THIS SIGNATURE (gear check 2026-12-23 G4: by seat alone, Riverstone Earrings helped a Tank with no Water heal and Pikeman's Gauntlets a
@@ -186,9 +182,21 @@ export function unmetOf(id, hero) {
     ground's fight reads any more (gear check 2026-12-23: Iron Arrows over Mithril read as an Upgrade and hit 2.8% softer). None loaded, or the free rung: 0. */
 export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0);
 
+/* ANOTHER ROLE'S ARMOR IS NEVER AN UPGRADE (Tyler 2026-12-25: his tank was led to a Rare Apprentice Robe Bottom over Fine Bronze Platelegs, for 7 item Levels
+   and a Trait that raises healing). True for armor of a weight the hero's role does not wear, over a piece of its own weight or with one in its bag it can put
+   on. Over a bare slot with nothing better at hand it is judged on its numbers. */
+function offRole(item, hero, worn) {
+  if (!offRoleWeight(item.id, hero.role)) return false;
+  return (!!worn && !offRoleWeight(worn.id, hero.role))
+    || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role) && !unmetOf(r.id, hero));
+}
+
+/** May a screen lead the player to put this on, its press lit? A Trade-off only when it gives more than it costs and is armor of the hero's own weight. */
+export const ledTo = (row) => !!row && !row.offRole && !(row.score < 0);
+
 export function verdictFor(item, hero, at = null) {
   const slot = at || slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
-  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
+  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, offRole: false, role: hero.role };
   if (item.worn && item.worn.hero === hero.slot) { row.verdict = 'worn'; return row; }
   row.need = unmetOf(item.id, hero);
   if (!slot || row.need) return row;
@@ -201,6 +209,7 @@ export function verdictFor(item, hero, at = null) {
   }
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
+  row.offRole = offRole(item, hero, worn);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;
   /* a two-handed weapon counts for both hands (gear check G13: an iron sword over a maul read as an Upgrade) */
   row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
@@ -222,7 +231,7 @@ function judge(row) {
   const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.levels > 0 || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.levels < 0 || row.lost.some((tr) => tr.used) || row.freed;
   row.score = row.levels + main.reduce((n, c) => n + c.delta * (WEIGH[c.key.split('.')[0].replace('resistPm', 'resist')] || 1), 0)
     + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === row.hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
-  row.verdict = up && down ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
+  row.verdict = up && (down || row.offRole) ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
   return row;
 }
 

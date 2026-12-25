@@ -350,3 +350,4 @@
 {"id":"c3d4977e","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: the runes line and the new weapons' rows in one bundle (+1 byte)"}
 {"id":"5c96852a","on":"2026-12-25","fn":"hr-accrue","bytes":320,"why":"the engine leaves out a saved status it has no row for, so a hunt survives going back a release (under 400 bytes)"}
 {"id":"4eab0692","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release with the saved-status fix: one byte where the parts meet"}
+{"id":"d0a82eef","on":"2026-12-25","fn":"hr-accrue","bytes":1396,"why":"Equip Upgrades (upgrade-pick.js) counts a Trait only for a hero who can use it, so a tank in a healing robe takes its platelegs at a Start too"}

@@ -84,10 +84,10 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
   /* an imbuement's part (src/data/imbue-rules.js names it) is kept for the bench; a body's part
      no imbuement row names is Junk and sells (lane/tp-im-steps), unless Carry over spends it (Briar Burr, a
      Thicket part: hr_carry_parts, lane/playtest-fixes, fast-forward playtest 2026-12-06: Sell all junk sold them). Briar Burr and Rat
-     Incisor are carry parts since lane loot-choices (2026-12-12, 1230: the early grounds' uncommon drops pay a carry), so the loose pair is
-     two parts neither an imbuement, Carry over nor KEPT_PARTS names (Bucker's Wedge, Camp Boar Tusk) */
-  const wards = ['pike_ferrule', 'maze_ticket'], loose = ['buckers_wedge', 'camp_boar_tusk'];
-  ok('V6', loose.every((id) => !B.carrySpends(id)), 'harness: a loose part is a carry part now (' + loose.filter((id) => B.carrySpends(id)).join(',') + '): pick another');
+     Incisor are carry parts since lane loot-choices (2026-12-12, 1230: the early grounds' uncommon drops pay a carry), and since the
+     Hearth Molds and the nine imbuements (v0.3.49) every part has a use: a part that has none is found here, and Junk's own row is the Rat Tail */
+  const wards = ['pike_ferrule', 'maze_ticket'], loose = Object.keys(ITM.ITEMS).filter((id) => ITM.ITEMS[id].part === true && !B.carrySpends(id) && !B.plannedUse(id) && !B.isSpentMaterial(id) && !B.KEPT_PARTS.includes(id));
+  ok('V6', !loose.includes('buckers_wedge') && B.kindOf('buckers_wedge') === 'material' && B.kindOf('rat_tail') === 'junk', 'Bucker\'s Wedge, which a mold takes, files under ' + B.kindOf('buckers_wedge') + ', and a Rat Tail under ' + B.kindOf('rat_tail'));
   ok('V6', ITM.ITEMS.briar_burr && ITM.ITEMS.briar_burr.part === true && !B.plannedUse('briar_burr') && B.kindOf('briar_burr') === 'material', 'a part Carry over spends files under ' + B.kindOf('briar_burr') + ', not material');
   ok('V6', wards.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'material'), 'an imbuement\'s part files under ' + wards.map((id) => B.kindOf(id)).join(',') + ', not material');
   ok('V6', loose.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'junk'), 'a part no imbuement names files under ' + loose.map((id) => B.kindOf(id)).join(',') + ', not junk');

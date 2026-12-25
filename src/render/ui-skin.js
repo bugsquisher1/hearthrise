@@ -119,10 +119,9 @@ function ironSheet(doc, on) {
   doc.head.insertBefore(sheetLink(doc, 'iron', IRON_SHEET), next && next.parentNode === doc.head ? next : null);
 }
 
-/* A stylesheet lost on the way is asked for again where it stands, after these waits and then every last one: one dropped answer left the whole
-   visit with no action bar, no dock and no hero panels (outside audit 2026-12-25). */
+/* A stylesheet lost on the way is asked for again after these waits, then every last one: without it there is no action bar or dock. */
 const SHEET_AGAIN_MS = [1000, 3000, 8000];
-/** The <link> of one of the new interface's sheets, which asks again until it has come or been taken out. */
+/** The <link> of one of the new interface's sheets. */
 export function sheetLink(doc, name, href, lost = 0) {
   const link = doc.createElement('link');
   link.rel = 'stylesheet'; link.href = href; link.setAttribute('data-ui-sheet', name);

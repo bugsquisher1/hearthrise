@@ -93,7 +93,7 @@ export function startWith(win, meanwhile, start) {
   if (!waitsForTeam(win)) { start(site); return; }
   meanwhile();
   Promise.race([site.get(false), new Promise((ok) => { win.setTimeout(ok, heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS); })]).then(() => {
-    /* the wait ran out on a first visit: a computer starts in the new interface, where nearly all of them are, and an "off" that comes later still takes it down */
+    /* a first visit with no answer starts in the new interface; an "off" that comes later takes it down */
     if (!heard && !heardBefore(win)) heardTeam(win, 'iron');
     start(site);
   });

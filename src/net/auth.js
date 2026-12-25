@@ -168,7 +168,7 @@ export function authErrorCopy(error) {
   if (Object.prototype.hasOwnProperty.call(CODE_COPY, code)) return CODE_COPY[code];
   const mail = emailLimitCopy(error);
   if (mail) return mail;
-  if (/too many accounts/i.test(msg)) return 'signUpLimit';   // the sign-up hook's own words (hr_beta_signup_message): a day's wait, never "in a minute"
+  if (/too many accounts/i.test(msg)) return 'signUpLimit';   // hr_beta_signup_message
   if (error.status === 429) return 'rateLimited';
   return fromMessage();
 }
@@ -388,8 +388,7 @@ export function createAuth(o) {
       if (!EMAIL.test(e)) return fail(AUTH_COPY.badEmail);
       try {
         const { error } = await auth.resetPasswordForEmail(e, { redirectTo: o.redirectTo });
-        /* no answer, or too many asks from here, is said. A refusal to send this address an email is not: only an address with an account gets one, so
-           saying it would tell the two apart; the screen says when to ask again (entry.reset_late) */
+        /* a refusal to email this address is not said: only one with an account gets it (entry.reset_late says when to ask again) */
         const key = error ? (isRetryable(error) ? 'network' : authErrorCopy(error)) : null;
         if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);
         return { ok: true, message: AUTH_COPY.resetSent };

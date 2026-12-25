@@ -29,7 +29,13 @@ export const partyLook = (heroes) => heroes.map(heroSprite);
 
 /* the painted road's first row in its cut (tools/make-town-props.mjs) */
 const ROAD_TOP = 540;
-const ground = (b, row) => { if (IMG.oxroad) b.drawImage(IMG.oxroad, 0, ROAD_TOP - row); };
+const ground = (b, row) => {
+  const road = IMG.oxroad;
+  if (!road) return;
+  b.drawImage(road, 0, ROAD_TOP - row);
+  /* the other half is its mirror, so the cut stays small and the two meet with no seam */
+  b.save(); b.translate(2 * road.width, 0); b.scale(-1, 1); b.drawImage(road, 0, ROAD_TOP - row); b.restore();
+};
 function backdrop(w, h, o, line) {
   const mid = w >> 1, seen = (Y) => (o.low ? Math.max(Y, 38) : Y);   // the lowest picture still shows the tall ones, not only their feet
   return pxCanvas(w, h, (r, b) => {

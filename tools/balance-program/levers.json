@@ -18519,6 +18519,10 @@
    "why": "what a death replay keeps of the fight already played (30 s before, 2 s after, at most 4 clips, how a frame is packed): a recording, read by no fight, pay or gate"
   },
   {
+   "at": "src/data/checks/imbue-rules.js#extendBands",
+   "why": "the open end of the last tier's Levels (999 = no higher tier); the tiers themselves are IMBUE.bands"
+  },
+  {
    "at": "src/core/imbue.js#leechPay",
    "why": "the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm"
   },

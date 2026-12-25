@@ -228,7 +228,7 @@ async function pure(base) {
       ['Stoker\'s Ring on a bow', row('stokers_ring', 'mithril_ring', { equipment: HAND.ranged, bar: ['flame_volley'] }), ' is-short' + FIRE],
       ['Stoker\'s Ring on a staff', row('stokers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['greater_mend'] }), ' is-short' + FIRE],
       ['Thrower\'s Ring on a healer\'s ward', row('throwers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['protective_ward'] }), '|Any shield spell with an Earth rune'],
-      ['Fledgling Claw on a sword', row('fledgling_claw', 'cobalt_necklace', { equipment: HAND.sword, bar: ['reprisal'] }), ' is-short|Any Rupture rune spell (Hatchets)'],
+      ['Fledgling Claw on a sword', row('fledgling_claw', 'cobalt_necklace', { equipment: HAND.sword, bar: ['reprisal'] }), ' is-short|Any Rupture rune spell'],
       ['Vault Leech Ring on a healer with Pestilence', row('vault_leech_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['green_sickness'] }), '|Any Poison rune spell'],
       ['The Cold Candle, which names its one spell', row('the_cold_candle', 'cobalt_necklace', { equipment: HAND.destruction, bar: ['fireball'] }), ' is-short|Frost Lance (Wand). Missing from the action bar'],
     ]) if (got !== w) out.push('IS-6 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w));

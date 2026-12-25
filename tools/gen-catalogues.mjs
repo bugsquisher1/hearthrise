@@ -1964,8 +1964,11 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    Firepot (the crossbow's) join the Fire family, Clear Spring (the staff's) the Water family; every other spell unchanged, the same create or replace.
    THE LATE ABILITIES (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): 1932-weapon-abilities-rune-spells is STAGED before it; the forward file
    comes after 2622-late-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Ember Dart and Ember Bed join the Fire family,
-   Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '2623-late-abilities-rune-spells.generated.sql');
+   Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace.
+   EVERY WEAPON A RUNE MOVE (claude/project-thread-b6n20m, 2026-12-25; owner 2026-12-25): 2623-late-abilities-rune-spells is APPLIED history; the forward file comes
+   after 3000-rune-moves-hunt-sessions-catalogue (its self-check compares the two at its own place): the Chain Scythe's Full Circle and Harvest Ring and the
+   Javelin's Impale and Barbed Spear join the Rupture family; every other spell unchanged, the same create or replace. */
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '3001-rune-moves-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -2002,13 +2005,12 @@ const sqlRuneSpells = `-- ══════════════════
 -- WHAT THIS IS FOR. hr_hunt_rune_state (2027-02-21-hunt-carry-in.sql) and hr_hunt_rune_store_state + hr_hunt_slot_check
 -- (2027-03-08-rune-ladder-slots.sql), which hr_hunt_settings_view's \`usable\` reads: { ability: { skill,
 -- runes: { item: the level in that skill its version needs }, store: { store row: the level its version needs } } }.
--- Server-only. New in this file (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): the Wand's Ember Dart and Ember Bed join the
--- Fire family and its Hailfall the Ice family, all three reading Magic; the Bow's Rime Volley (reading Ranged) and
--- the Sword's Rimed Edge join the Ice family and the Axes' Butcher's Cut the Rupture family (both reading Melee). Carried
--- from 1932-weapon-abilities-rune-spells.generated.sql (STAGED): every other spell's runes and store rows, unchanged.
+-- Server-only. New in this file (claude/project-thread-b6n20m, 2026-12-25; owner 2026-12-25): the Chain Scythe's Full Circle and Harvest Ring
+-- (reading Melee) and the Javelin's Impale and Barbed Spear (reading Ranged) join the Rupture family. Carried from
+-- 2623-late-abilities-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows, unchanged.
 --
--- APPLY ORDER: after 2622-late-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
---              it), before 2624-late-abilities-metrics.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
+-- APPLY ORDER: after 3000-rune-moves-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
+--              it) and the hr-accrue deploy, before 3002-rune-moves-bar.sql and the client. SAFE TO RE-RUN (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()

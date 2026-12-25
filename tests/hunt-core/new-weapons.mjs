@@ -20,6 +20,8 @@
 //   turn-the-page     the caster's curses land on every monster within 2 tiles, none farther, nobody else's; never cast with no curse to copy
 //   blood-ledger      the caster's own curse ticks feed it a quarter, only while it stands; another hero's never do
 //   last-page         a marked monster's fall hurts those beside it by 5% of its maximum Health, once; an unmarked one's does not
+//   rupture-moves     Full Circle, Harvest Ring, Impale and Barbed Spear each spend one Rupture Rune: the hero's own first, else the Shop's bought
+//                     for a bar saved with no rune on it, and with no gold they wait and the hunt goes on; both circles bleed all they hit
 //   both-paths        the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -243,6 +245,28 @@ const cases = {
     if (fall(false) !== '0,0') return 'an unmarked monster burst: ' + fall(false);
     return fall(true) === '250,0' ? null : 'a marked monster of 5000 Health hurt its neighbors by ' + fall(true) + ', want 250,0';
   },
+  'rupture-moves': (M) => {
+    const play = (id, bag, purse) => {
+      const hs = supplySession(M, { bag, purse, runes: true });
+      const role = OWN.scythe.includes(id) ? 'melee_dps' : 'skirmisher';
+      const x = oneHero(M, { role, maxHit: 1000, mana: 100, maxMana: 100 }, { range: 1, hs, bar: [slot(id)] }, [{ ...BIG, x: 13, y: 3 }, { ...BIG, x: 13, y: 4 }]);
+      x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
+      M.abilities.castAbilities(x.inst, x.sc);
+      const c = x.sc.events.find((e) => e.type === 'cast');
+      return { hs, by: c ? c.source + ':' + c.supply : null, bled: x.w.units.filter((u) => u.side === 'mon' && holds(u, 'bleed')).length };
+    };
+    const price = M.SB.BASIC_INDEX.plain_rupture_rune.price;
+    for (const id of ['full_circle', 'harvest_ring', 'impale', 'barbed_spear']) {
+      const own = play(id, { chalked_rupture_rune: { loaded: 3 } }, 1000);
+      if (own.by !== 'own:chalked_rupture_rune' || own.hs.bag.chalked_rupture_rune.left !== 2 || own.hs.purse !== 1000) return id + ' with 3 Rupture Runes carried cast on ' + own.by + ', ' + own.hs.bag.chalked_rupture_rune.left + ' left, ' + own.hs.purse + ' gp';
+      const bare = play(id, {}, 1000);
+      if (bare.by !== 'store:plain_rupture_rune' || bare.hs.purse !== 1000 - price || bare.hs.runesOut) return id + ' on a bar with no rune chosen and none carried cast on ' + bare.by + ' with ' + bare.hs.purse + ' gp left';
+      const poor = play(id, {}, 0);
+      if (poor.by || poor.hs.runesOut) return id + ' with no gold ' + (poor.by ? 'cast on ' + poor.by : 'ended the hunt');
+      if (id !== 'impale' && id !== 'barbed_spear' && bare.bled !== 2) return id + ' bled ' + bare.bled + ' of the 2 it hit';
+    }
+    return null;
+  },
   'both-paths': async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), ground = 'muster_barrows';
@@ -295,6 +319,8 @@ const mutants = [
   { name: 'the chain echoes back and forth', case: 'shackle', edits: [['src/core/hunt/damage.js', ' && !(ability && ability.link)', ' && !(ability && ability.link && r.dmg < 100)']] },
   { name: 'the swing heals without end', case: 'gather-in', edits: [['src/core/hunt/drag.js', '  u.statuses = u.statuses.filter((s) => s !== st);', '']] },
   { name: 'Harvest Ring gives one second in all', case: 'harvest-ring', edits: [['src/core/hunt/abilities.js', 'row.hastens.ms * reached.length', 'row.hastens.ms']] },
+  { name: 'Full Circle bleeds nothing', case: 'rupture-moves', edits: [['src/data/abilities.js', "pm: 1600 }, status: 'bleed',", "pm: 1600 },"]] },
+  { name: 'Barbed Spear is free again', case: 'rupture-moves', edits: [['src/data/abilities.js', "rune: 'chalked_rupture_rune', target: 'enemy', hitPm: 830", "target: 'enemy', hitPm: 830"]] },
   { name: 'Impale stops at one', case: 'impale-line', edits: [['src/data/abilities.js', "maxHits: 2, hitPm: ", "maxHits: 1, hitPm: "]] },
 ];
 

@@ -383,11 +383,12 @@ export const ABILITIES = Object.freeze([
   /* ── the javelin and shield: the off-tank (owner 2026-12-23: "medium range and damage, high survival, off-tank"). ── PINNING THROW, ITS COUNTER,
      slows a monster and turns two that are on an ally, not on a tank, onto the thrower. IMPALE goes through two in a line; VOLLEY OF SPEARS falls on a
      small group; HUNTER'S RESOLVE heals the thrower for half of what it takes; SHIELD BRACE is a short strong guard; FINISHING THROW lands hard on
-     what is nearly down. No throw spends anything: the javelin comes back. */
+     what is nearly down. A throw spends no ammo: the javelin comes back. IMPALE AND BARBED SPEAR SPEND A RUPTURE RUNE, as every weapon has a rune
+     move (owner 2026-12-25): on the Shop's rune (three quarters) they hit as hard as they did with none, on a crafted one a third harder. */
   ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 8,
     target: 'enemy', hitPm: 480, base: [5, 9], status: 'chill', turnsMs: 4000, turns: 2 }),
-  ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, target: 'line', len: 3,
-    maxHits: 2, hitPm: 660, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, rune: 'chalked_rupture_rune',
+    target: 'line', len: 3, maxHits: 2, hitPm: 880, base: [7, 13], status: 'bleed', magicXpMult: 250, versions: [6, 7, 9, 10, 12], trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 11000, mana: 10, unlock: 5,
     target: 'area', hitPm: 360, base: [3, 6] }),
   ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 14000, mana: 10, target: 'enemy',
@@ -398,19 +399,20 @@ export const ABILITIES = Object.freeze([
     hitPm: 700, base: [7, 13], low: { pct: 35, pm: 1600 }, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 35 }] }),
   /* THE JAVELIN'S LATE TWO, each the later half of a pair */
   ab({ id: 'barbed_spear', n: 'Barbed Spear', type: 'primary', pair: 'impale', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, unlock: 25,
-    target: 'enemy', hitPm: 620, status: 'spear_barb' }),
+    rune: 'chalked_rupture_rune', target: 'enemy', hitPm: 830, status: 'spear_barb', magicXpMult: 250, versions: [6, 7, 9, 10, 12] }),
   ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
   /* ── the chain scythe: a melee weapon that brings the fight to it (owner 2026-12-24: "a melee weapon that has a skill that pulls in archers/ranged
      enemies"). ── REAP, ITS COUNTER, drags up to three monsters to the hero, those that shoot and cast first; LONG CUT reaches three tiles; FULL
-     CIRCLE hits all that stand close, harder what was just pulled; SHACKLE chains two, and what one takes the other shares; GATHER IN makes the
-     next swing heal the party. */
+     CIRCLE hits all that stand close, harder what was just pulled, and each one Bleeds, on a Rupture Rune (owner 2026-12-25; the pull
+     stays free); SHACKLE chains two, and what one takes the other shares; GATHER IN makes the next swing heal the party. */
   ab({ id: 'reap', n: 'Reap', type: 'control', counter: true, disciplines: ['scythe'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy', reach: 6, drags: 3,
     hitPm: 350, base: [3, 5], trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'long_cut', n: 'Long Cut', type: 'primary', takes: 'power_strike', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, target: 'enemy', reach: 3,
     hitPm: 800, base: [7, 13] }),
-  ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
-    maxHits: 8, hitPm: 500, base: [3, 6], vsStatus: { status: 'pulled', pm: 1600 } }),
+  ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,
+    rune: 'chalked_rupture_rune', target: 'ring', maxHits: 8, hitPm: 300, base: [2, 4], vsStatus: { status: 'pulled', pm: 1600 }, status: 'bleed', magicXpMult: 250,
+    versions: [8, 10, 12, 14, 17] }),
   ab({ id: 'shackle', n: 'Shackle', type: 'control', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'enemy', reach: 3, links: 4,
     status: 'shackled', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'gather_in', n: 'Gather In', type: 'recovery', takes: 'mend', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, target: 'self',
@@ -418,8 +420,8 @@ export const ABILITIES = Object.freeze([
   /* THE CHAIN SCYTHE'S LATE FOUR, each the later half of a pair */
   ab({ id: 'far_hook', n: 'Far Hook', type: 'primary', pair: 'long_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, unlock: 25, target: 'enemy', reach: 5,
     hooks: true, hitPm: 600, status: 'stunned' }),
-  ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35, target: 'ring',
-    maxHits: 8, hitPm: 450, hastens: { move: 'reap', ms: 1000 } }),
+  ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35,
+    rune: 'chalked_rupture_rune', target: 'ring', maxHits: 8, hitPm: 270, hastens: { move: 'reap', ms: 1000 }, status: 'bleed', magicXpMult: 250, versions: [8, 10, 12, 14, 17] }),
   ab({ id: 'tangle', n: 'Tangle', type: 'control', pair: 'shackle', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 50, target: 'self',
     selfStatus: 'tangle', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'last_sheaf', n: 'Last Sheaf', type: 'recovery', pair: 'gather_in', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 60, target: 'self',

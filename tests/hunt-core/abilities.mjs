@@ -1509,7 +1509,7 @@ const mutants = [
   { name: 'a rune casts a sixth tier', case: 'rows-validate',
     edits: [['src/data/stonecraft.js', 'ammoPerShot: 1, family, runeTier: t.tier });', 'ammoPerShot: 1, family, runeTier: t.tier === 5 ? 6 : t.tier });']] },
   { name: 'an active ability names a rune no bag can hold', case: 'rows-validate',
-    edits: [['src/data/abilities.js', "rune: 'chalked_rupture_rune', target: 'enemy',", "rune: 'life_rune', target: 'enemy',"]] },
+    edits: [['src/data/abilities.js', "mana: 8, rune: 'chalked_rupture_rune', target: 'enemy',", "mana: 8, rune: 'life_rune', target: 'enemy',"]] },
   { name: 'the bar fires its last usable ability', case: 'first-usable-in-order',
     edits: [['src/core/hunt/abilities.js', "  const rows = slotsFor(h, 'ability').filter(", "  const rows = slotsFor(h, 'ability').slice().reverse().filter("]] },
   { name: 'a cast does not lock its lane', case: 'lane-blocks-second-cast',

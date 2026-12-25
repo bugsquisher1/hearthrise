@@ -490,7 +490,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 2751-imbuements-hunt-sessions-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): 2622 is staged before it and this forward file
    carries it whole. Only the vendor's values move: the 25 made imbuements. ORDER: after 2750. EDGE-ORDER: either. */
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): the kill bounds of his room's two rows, whole after 2751, which is STAGED before it. */
-export const OUT_NAME = '2811-open-hobbs-fell-hunt-sessions-catalogue.generated.sql';
+/* 3000-rune-moves-hunt-sessions-catalogue (claude/project-thread-b6n20m, 2026-12-25; owner 2026-12-25: every weapon has a rune move): 2811 is staged before it and this
+   forward file carries it whole. Only hr_hunt_abilities moves: full_circle, harvest_ring, impale and barbed_spear name the Rupture Rune. EDGE: after the engine. */
+export const OUT_NAME = '3000-rune-moves-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1315,6 +1317,11 @@ function renderRaw(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
+-- NEW IN THIS FILE (claude/project-thread-b6n20m, 2026-12-25; owner 2026-12-25). It carries 2811-open-hobbs-fell-hunt-sessions-catalogue (STAGED) whole.
+--   Only hr_hunt_abilities moves: the Chain Scythe's Full Circle and Harvest Ring and the Javelin's Impale and Barbed Spear spend a Rupture Rune.
+--   No ground, spawn, kill bound, bid, limit, end reason or world shape moves. ORDER: the sequence in its name, right before
+--   3001-rune-moves-rune-spells (its self-check compares the two) and 3002-rune-moves-bar. EDGE: after the engine that carries the same src: an older one
+--   can't read the rune words this lets a bar save. UNDO: the engine back first, then this file's.
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
 --   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
 --   target_level, right before hours, join hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK, and training_stop_hours_max joins

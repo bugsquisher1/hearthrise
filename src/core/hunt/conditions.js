@@ -67,7 +67,7 @@ import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
 import { castsCovering, hiding } from './marks.js';
 import { elementPermille } from '../elements.js';
-import { bared } from './targeting.js';
+import { bared, heldThere } from './targeting.js';
 import { STATUSES } from '../../data/statuses.js';
 import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
@@ -616,7 +616,7 @@ function foeTarget(cx) {
    the nearest, then the lowest id, or null. The slot's action takes it (`cx.foe`: abilities.js targetFor), so a Counter lands on the
    monster that needs it and never on the one the hero happens to fight. A hiding monster is one of them. Never one the slot ignores. */
 function foeWhere(cx, test) {
-  const { inst, u, h } = cx, a = cx.slot && cx.slot.action, long = a && ABILITIES[a.id] && ABILITIES[a.id].reach, range = Math.max(h && h.range || 0, long || 0);
+  const { inst, u, h } = cx, a = cx.slot && cx.slot.action, row = a && ABILITIES[a.id] ? rowFor(u, a.id) : null, long = row && (row.leap ? row.leap.reach : row.reach), range = Math.max(h && h.range || 0, long || 0);
   let best = null;
   for (const m of inst.world.units) {
     if (!m.alive || !Number.isInteger(m.target) || sideOf(m) === sideOf(u) || !test(m) || ignores(cx.slot, m) || !reaches(inst, u, range, m)) continue;
@@ -659,6 +659,11 @@ const EVAL = Object.freeze({
   /* How many monsters are winding up a spell whose mark covers this hero (`self`) or any living hero (`any`): the marks
      the screen shows (marks.js), so "eat when a monster is casting at me" reads exactly what the player sees. */
   enemy_casting: (cx, c) => castsCovering(cx.inst, c.subject === 'any' ? alliesOf(cx.inst, cx.u) : [cx.u]).length,
+  /* A monster in the slot's reach is after the hero the rule names; the slot's action takes that monster. One a tank or an off-tank already holds never counts. */
+  enemy_attacking: (cx, c) => !!foeWhere(cx, (m) => {
+    const t = alliesOf(cx.inst, cx.u).find((a) => a.id === m.target), s = c.subject || 'ranged';
+    return !!t && !heldThere(m, t) && (s === 'self' ? t === cx.u : s === 'ranged' ? t !== cx.u && !!HUNT_ROLES[t.role] && !HUNT_ROLES[t.role].melee : t !== cx.u && t.role === s);
+  }),
   /* The fight is on: the hunt is in its fight phase and a monster holds one of the party. */
   in_fight: (cx) => cx.inst.world.phase === 'fight' && engagedFoes(cx.inst, cx.u).length > 0,
   /* What the slot's own element does to its aim (an earlier condition's, else the hero's target): weak = it takes more

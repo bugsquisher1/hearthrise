@@ -683,7 +683,12 @@ function effect(inst, u, row, t, sc, v) {
         if (row.hooks && t.alive === true) hookTo(inst, u, t, sc);
         afflict(t);
       }
-      if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs, row.turns);
+      if (row.turnsMs) for (const m of turnFrom(inst, sc, u, t, row.turnsMs, row.turns)) {
+        applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+        stretchStatus(m, 'kept', u.id, Math.max(0, row.turnsMs - statusRow('kept').durationMs));
+      }
+      /* (KNOCKED DOWN, Shield Throw: a Stun of `stunMs` on what may be moved, never a boss, a Brute or a Warder) */
+      if (row.stunMs && movable(inst, t)) stunFrom(inst, sc, u, t, row.stunMs - statusRow('stunned').durationMs);
       if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }
       if (row.spreads) copyAfflictions(inst, t, engaged(inst, u).filter((o) => o !== t && o.alive && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= row.spreads).sort((a, b) => a.id - b.id), u.id, sc, row.spreadPm);
       answer(t);

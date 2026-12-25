@@ -118,6 +118,9 @@ export function reachPick(inst, m, role) {
    Challenge that takes it has it for good. Its role's other rows turn as reaimOf says. */
 const keepsTarget = (inst, m) => (inst.monsters || MONSTERS)[m.kind].keepsTarget === true;
 
+/* Is `m` turned by a throw or a leap, its hold still running (statuses.js `kept`)? */
+const keptOn = (m) => m.holdMs > 0 && Array.isArray(m.statuses) && m.statuses.some((st) => st.s === 'kept' && st.left > 0);
+
 /** Would monster `m` turn off a tank the moment its hold ends: its role aims at the back row, whoever holds it (reaimOf). A Stalker's hold is its own (heldPm). */
 export const wanders = (inst, m) => { const r = roleOf(inst, m); return !!r && r.reach === 'back' && !keepsTarget(inst, m); };
 
@@ -133,7 +136,7 @@ export const wanders = (inst, m) => { const r = roleOf(inst, m); return !!r && r
  */
 export function reaimOf(inst, m) {
   const role = roleOf(inst, m);
-  if (!role || role.reach === 'spread' || held(role, m, inst)) return null;
+  if (!role || role.reach === 'spread' || held(role, m, inst) || keptOn(m)) return null;
   const cur = inst.world.units.find((u) => u.id === m.target && u.alive && isHero(u));
   if (cur && keepsTarget(inst, m)) return null;
   const keep = ROW_OF_REACH[role.reach];

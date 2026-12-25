@@ -15,3 +15,5 @@
 **Wyjście z okna Przenieś Cechy.** Strzałka wstecz i zamknięcie okna zawsze prowadzą z powrotem do Ekwipunku, a przycisk mówi, kiedy brakuje złota.
 
 **Opisy przedmiotów w Pracy.** Najedź na dowolny przedmiot w oknie Praca, aby zobaczyć, co robi.
+
+**Wycisz Herolda.** Naciśnij Herold na czacie albo wyłącz go w ustawieniach czatu.

@@ -15,3 +15,5 @@
 **Saia de Transferir quando quiser.** A seta de voltar e o botão de fechar a janela sempre levam de volta ao Inventário, e o botão avisa quando falta ouro.
 
 **Detalhes dos itens no Trabalho.** Passe o mouse sobre qualquer item da janela Trabalho para ver o que ele faz.
+
+**Silencie o Pregoeiro.** Clique em Pregoeiro no chat ou desative nas Configurações do chat.

@@ -565,7 +565,6 @@ export const MORE_WORDS = {
   'Raise the Colors': 'Erguer o Estandarte',
   'Call the Fire': 'Chamar o Fogo',
   'Choking': 'Sufocado',
-  /* what a crafted drink, meal or charge leaves (src/data/supply-perks.js) */
   'Quick Step': 'Passo Ligeiro',
   'Limber': 'Desenvolto',
   'High Color': 'Faces Coradas',

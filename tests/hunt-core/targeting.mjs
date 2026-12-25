@@ -384,7 +384,7 @@ const mutants = [
   { name: 'every role peels', case: 'peel-seeded', edits: [[T, "if (!row || !row.peel || !k || k === hero || hasEffect(hero, 'unseen')) return null;", 'if (!row || !k || k === hero) return null;']] },
   { name: 'the Challenge has no radius', case: 'challenge-when-monster-off-tank', edits: [[T, ' && cheb(m, k) <= CHALLENGE.radius', '']] },
   { name: 'the Challenge has no cooldown', case: 'challenge-when-monster-off-tank',
-    edits: [['src/core/hunt/abilities.js', '{ [row.id]: sc.atMs + row.cdMs }', '{ [row.id]: sc.atMs }']] },
+    edits: [['src/core/hunt/abilities.js', '{ [row.id]: sc.atMs + coolOf(u, row.cdMs) }', '{ [row.id]: sc.atMs }']] },
   { name: 'the Challenge rides the offense lane (audit c16)', case: 'challenge-obeys-its-slot',
     edits: [['src/data/abilities.js', "n: 'Challenge', type: 'control', disciplines: ['shield'], party: true, lane: 'support',", "n: 'Challenge', type: 'control', disciplines: ['shield'], party: true, lane: 'offense',"]] },
   { name: 'the auto-Challenge fires on its own path again (audit c18)', case: 'challenge-obeys-its-slot',

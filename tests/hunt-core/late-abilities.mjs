@@ -503,7 +503,7 @@ const mutants = [
   { name: 'Grudge waits for a wound', case: 'grudge', edits: [['src/core/hunt/abilities.js', 'const readies = (r) => !!r.castPm || ', 'const readies = (r) => ']] },
   { name: 'caltrops cut and never slow', case: 'caltrops', edits: [['src/data/statuses.js', "damageType: 'physical', lays: 'hobbled'", "damageType: 'physical'"]] },
   { name: 'caltrops slow and never cut', case: 'caltrops', edits: [['src/core/hunt/status.js', 'if (!row.damageType) return;', 'return;']] },
-  { name: 'the caltrops\' slow adds to a Chill', case: 'caltrops', edits: [['src/data/statuses.js', "name: 'Slowed', key: 'chill'", "name: 'Slowed', key: 'caltrops'"]] },
+  { name: 'the caltrops\' slow adds to a Chill', case: 'caltrops', edits: [['src/data/statuses.js', "id: 'hobbled', name: 'Slowed', key: 'chill'", "id: 'hobbled', name: 'Slowed', key: 'caltrops'"]] },
   { name: 'Limepot poisons nobody', case: 'limepot', edits: [['src/data/abilities.js', "element: 'poison', status: 'limed'", "element: 'poison'"]] },
   { name: 'a hero dug in loads no faster', case: 'dug-in', edits: [['src/core/hunt/damage.js', 'slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst)', 'slowed(u, COMBAT_BALANCE.tickMs, inst)']] },
   { name: 'digging in costs nothing', case: 'dug-in', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: 250', 'quickPm: 1000']] },

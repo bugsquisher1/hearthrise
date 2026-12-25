@@ -1,9 +1,16 @@
 {
- "rot": {
+ "rot.old2": {
   "job": "73383050-4a1f-4453-94e8-5d14126b8f3e",
   "dir": "south-west",
   "words": "A giant barn wasp hovering in the air, black and amber striped body, wide smoky wings, orange eyes, long hanging legs and a long stinger.",
   "seed": 203,
+  "usage": 1
+ },
+ "rot": {
+  "object": "4de1faf6-b4d5-460e-9751-4c68972f8374",
+  "job": "5f15e89d-d90e-4656-a8e6-2607ff671da9",
+  "words": "A giant barn wasp hovering in the air, black and amber striped body, wide smoky wings, orange eyes, long hanging legs and a long stinger.",
+  "seed": 403,
   "usage": 1
  }
 }

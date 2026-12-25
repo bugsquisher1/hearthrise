@@ -1,9 +1,23 @@
 {
- "rot": {
+ "rot.old2": {
   "object": "7025e3bf-585b-45ab-b1f7-6fdb9458e6a5",
   "job": "dedd766e-f044-4867-a209-01b46722db0f",
   "words": "A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one rusty javelin held in his raised hand.",
   "seed": 212,
+  "usage": 1
+ },
+ "rot.old3": {
+  "object": "5dd263b4-6011-4166-b7dd-b68200de9efb",
+  "job": "db6aebdf-2578-4abf-a752-7a4e83bf897a",
+  "words": "A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one rusty javelin held in his raised hand.",
+  "seed": 412,
+  "usage": 1
+ },
+ "rot": {
+  "job": "742834b2-7558-408c-bdc6-989c2107fcdb",
+  "dir": "south",
+  "words": "A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one rusty javelin held in his raised hand.",
+  "seed": 512,
   "usage": 1
  }
 }

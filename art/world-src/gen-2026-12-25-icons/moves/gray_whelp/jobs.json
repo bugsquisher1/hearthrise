@@ -5,5 +5,165 @@
   "words": "A small scruffy gray wolf pup with soft pale gray fur, big paws and ears, bushy tail held up, small bared teeth.",
   "seed": 100,
   "usage": 1
+ },
+ "idle south": {
+  "job": "bf2fca45-0590-4823-be17-4a54c28f821c",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "107f327b-8621-45c7-876e-a2bb6a3461de",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "01b9361b-8667-4d41-9adc-964965c8feaf",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "7d94b615-c278-4869-9466-368987fa7ff5",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "85858485-24bd-43f7-9913-7ac5b77843ed",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "abb89707-42a1-4dd3-8c2a-9601c8e5f978",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "2be9eef8-e416-49a2-9c44-a1bdffe918be",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "71b8decd-d370-416e-aea2-6633d0d8341a",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "ce90a94f-f66a-4605-94d4-c2db3400c8b7",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "e97a5bf0-b25f-4674-8dd0-8f2281c52b84",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "0877d4cd-9eda-46cf-916c-4bb2f6aecf13",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "2774d13c-77be-4eb0-a23d-e0450d6ea7f1",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "4cc4eb3b-93aa-4fa7-8c81-1b34ec132c6d",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "7555c9a3-f8e6-4762-a513-33bc6a008f0b",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "c76f58bb-abee-45b9-98a8-0012be483936",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "978c8b1d-fa5e-405e-a747-7a22d40b543f",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "f1a47093-4764-41b9-bd28-a19215733229",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "844837b5-4090-4a09-900f-2898b2c639b0",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "9b2ca82a-cada-41d0-a456-786661570292",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "773e3a91-20c1-48b5-9a82-45e2df8aa588",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "9776076f-821e-4e4e-b441-648d6a974864",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "da3882be-58e4-46c4-8805-c64693ee6c82",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "3efb1e7a-2c67-47be-8925-c9c74cbaf40e",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "ab2e58be-f80f-402b-90e2-fc40c725aa99",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "1d7f6101-dcd9-40d2-bbce-0493e956ae9c",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "4e284d85-072f-496f-af7d-27dac56a9dda",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "c4338bdf-5f67-4f78-a14b-57a4697054d1",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "e13760fc-d0b8-4a74-a722-79bad0fea3b0",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "00af88e9-9f0e-4ed8-ad26-677d55b3be31",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "54814721-ddfc-4946-b7e1-79386e09ecf9",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "7315ce5f-9dd0-4918-9875-3b35e5751ba5",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "6de58e86-6d1c-40b1-9758-3d0905c52679",
+  "usage": 1
+ },
+ "death south": {
+  "job": "9f683bfd-bffd-4386-900f-1fe8e41a5c48",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "170f1902-f1f4-451f-8222-29ce786eba02",
+  "usage": 1
+ },
+ "death east": {
+  "job": "8647074b-d90a-4fb0-91b1-f27f9ecb978e",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "fc8c42d0-7544-4ab9-9674-8a1c5954ee70",
+  "usage": 1
+ },
+ "death north": {
+  "job": "7840b11f-c78d-41a7-b11f-7f6db0c7aa35",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "e5d3fc0e-4852-40cd-bf06-d63731328af7",
+  "usage": 1
+ },
+ "death west": {
+  "job": "95dfc5e5-0506-4f13-a20a-5b7db01b21cb",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "9b4bdb11-9ce4-4e6b-b2b7-5237e27fb1c4",
+  "usage": 1
  }
 }

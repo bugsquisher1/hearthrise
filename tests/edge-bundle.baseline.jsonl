@@ -355,3 +355,5 @@
 {"id":"d0a82eef","on":"2026-12-25","fn":"hr-accrue","bytes":1396,"why":"Equip Upgrades (upgrade-pick.js) counts a Trait only for a hero who can use it, so a tank in a healing robe takes its platelegs at a Start too"}
 {"id":"490eac05","on":"2026-12-25","fn":"hr-accrue","bytes":292,"why":"a Start (company_wear) weighs a worn Rare's Traits whole, whoever wears it; only a press reads them by role: 0.3 KB in upgrade-pick.js"}
 {"id":"3eb79994","on":"2026-12-25","fn":"hr-accrue","bytes":118,"why":"upgrade-pick.js: Equip Upgrades counts the Defense a Rare's rarity adds (118 bytes; a Start hands over no free Rare)"}
+{"id":"b83bda5f","on":"2026-12-25","fn":"hr-accrue","bytes":480,"why":"a tank's Challenge renews the shooters it holds (targeting.js renewable, monster-roles.js wanders): the old Hold Fast's place"}
+{"id":"802bdd45","on":"2026-12-25","fn":"hr-accrue","bytes":27,"why":"only the holding tank renews"}

@@ -336,6 +336,50 @@
      "from": "windup"
     }
    }
+  },
+  "gnawler_s": {
+   "still": "bosses/gnawler_s-51.png",
+   "dir": "south",
+   "seed": 51,
+   "canvas": 112,
+   "words": "A monstrous old cellar rat, low and very wide on all four legs, dark brown fur with one plain broad streak of grey fur running straight down the middle of its back from head to tail, bald pink scarred patches on its shoulders, a dark face, torn ears, one blind white eye and one burning amber eye, two gigantic chisel shaped orange front teeth, long pale hooked claws, thick bare pink ringed tail.",
+   "act": {
+    "idle": "breathes heavily in place, its huge shoulders rising and sinking, tail swaying slowly, all four paws planted.",
+    "walk": "prowls forward on the spot with slow heavy steps, legs moving in turn, shoulders rolling, tail dragging, looping stride.",
+    "attack": "pulls its head back in a short windup, then snaps forward and bites with its two giant orange front teeth, then returns to its stance.",
+    "hit": "is rocked by a blow: its head jerks aside and its shoulders jolt back, then it settles into its stance. Paws stay planted.",
+    "death": "staggers, its front legs give way, it crashes down onto its side and ends lying flat and completely still on the ground.",
+    "windup": "rears up tall on its back legs, front claws spread wide in the air, jaws opening wide to show its giant orange front teeth, and stays reared up to the very end, towering.",
+    "lunge": "drops from its reared up pose and slams down forward with a huge crushing bite, then settles back onto all four legs.",
+    "stagger": "is knocked off balance while reared up: it is thrown back, its jaws snap shut, it falls back onto its haunches and shakes its head, dazed."
+   },
+   "clips": {
+    "windup": {
+     "n": 8
+    },
+    "lunge": {
+     "n": 8,
+     "from": "windup"
+    },
+    "stagger": {
+     "n": 8,
+     "from": "windup"
+    }
+   }
+  },
+  "sewer_kobold": {
+   "still": "kobold/kobolds/c14.png",
+   "dir": "south-east",
+   "seed": 14,
+   "canvas": 80,
+   "words": "A small hunched sewer kobold with a long rat-like snout, scaly rust-red skin, a dented iron cooking pot worn upside down as a helmet, ragged brown trousers, bare clawed feet, a thin red tail, holding a long wooden hooked pole with a small lit lantern hung from its hook.",
+   "act": {
+    "idle": "stands hunched and breathing, leaning on its long hooked pole, the lantern swaying a little, tail swaying, feet planted.",
+    "walk": "trots on the spot in a looping stride, legs moving in turn, the long hooked pole held upright.",
+    "attack": "swings the long hooked pole back over its shoulder in a clear windup, then sweeps the hook down hard at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: it staggers half a step back and hunches, then straightens into its stance, still holding the pole.",
+    "death": "drops its pole, falls to its knees, topples over and ends lying flat and completely still on the ground."
+   }
   }
  }
 }

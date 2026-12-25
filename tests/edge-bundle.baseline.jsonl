@@ -350,3 +350,4 @@
 {"id":"c3d4977e","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: the runes line and the new weapons' rows in one bundle (+1 byte)"}
 {"id":"6ce4bc4b","on":"2026-12-25","fn":"hr-accrue","bytes":1749,"why":"two honest target rules in the combat engine: Targets in Range (what the ability reaches) beside Targets Hit, Target Resists Party, and Weak/Resists reading the weapon type as the damage does (2940)"}
 {"id":"77dee45f","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: one more byte where the parts meet"}
+{"id":"5c96852a","on":"2026-12-25","fn":"hr-accrue","bytes":320,"why":"the engine leaves out a saved status it has no row for, so a hunt survives going back a release (under 400 bytes)"}

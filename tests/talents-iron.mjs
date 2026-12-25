@@ -667,7 +667,7 @@ async function pure(base = ROOT) {
     if (card !== want || panel !== want) fails.push('TI-10 at Level ' + level + ' with ' + paid + ' paid today' + (free ? ' and a free one (' + free + ')' : '') + ' the next reset reads ' + card + ' and ' + panel + ', the server charges ' + want);
   }
   /* TI-12 */
-  const { ROAD_SAYS } = await imp('src/data/road-says.js'), { TRAITS } = await imp('src/data/traits.js'), { OPEN_GROUNDS } = await imp('src/data/hunt-grounds.js'), { ROADS } = await imp('src/data/roads.js');
+  const { ROAD_SAYS } = await imp('src/data/road-says.js'), { TRAITS } = await imp('src/data/traits.js'), { OPEN_GROUNDS } = await imp('src/data/hunt-grounds.js');
   const bare = ROADS.map((r) => r.id).filter((id) => !ROAD_SAYS[id]);
   if (bare.length) fails.push('TI-12 no row for ' + bare.join());
   for (const [id, { traits }] of Object.entries(ROAD_SAYS)) {

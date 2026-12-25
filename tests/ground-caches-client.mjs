@@ -127,7 +127,7 @@ async function pure(base) {
   if (BM.kindOf(C) !== 'rare') out.push('CC-3 a cache files as ' + BM.kindOf(C));
   rules = { loot: { [C]: 'open_coin' }, locked: [] };
   sent.length = 0;
-  answers.push(ok(QUOTE), ok({ ok: true, version: 11, cache: QUOTE, opened: { item: C, n: 4, fee: 8240, coin: 6864, items: {}, pieces: [], left: 0 }, stored: { [OFFERS[0].item]: 2 } }));
+  answers.push(ok(QUOTE), ok({ ok: true, version: 11, cache: QUOTE, opened: { item: C, n: 4, fee: 8240, coin: 6864, items: {}, pieces: [], left: 0, stored: { [OFFERS[0].item]: 2 } } }));
   const sc = { msg: '' };
   await LD.runDispatch(account, cs, sc, () => {});
   await settle();
@@ -195,6 +195,7 @@ const MUTANTS = [
   ['a cache\'s tooltip never names opening', IL, "  if (cacheGroundOf(id)) out.push(t('item.cache_open', { count: CACHE.offers }));\n", ''],
   ['a pick in Storage is not said', CW, ', storedWords(r.stored)].filter', '].filter'],
   ['a planned stack in Storage is not said', LD, ', storedWords(r.stored)].filter', '].filter'],
+  ['a planned stack\'s Storage part is read beside the answer', SG, 'isObj(b.opened) ? b.opened.stored : b.stored', 'b.stored'],
   ['the answer\'s Storage part is dropped', SG, 'stored: storedOf(b) }', 'stored: [] }'],
   ['Dispatch never opens', LD, 'const o = await (await cacheVerbs()).openPlanned(account, cs);', 'const o = { refused: null, opened: [] };'],
 ];

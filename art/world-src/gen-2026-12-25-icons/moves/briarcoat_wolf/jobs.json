@@ -5,5 +5,165 @@
   "words": "A reddish brown wolf with a tangled mane of pale thorny briar vines grown round its neck and shoulders, long pale thorns, bared teeth.",
   "seed": 106,
   "usage": 1
+ },
+ "idle east": {
+  "job": "211b728c-e69b-40b0-bd49-81ba826232c4",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "199a0f2f-9a28-4314-aedd-3b55134b0f0b",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "ad678a33-56e4-4b28-a401-e59e9a91a94d",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "c26d4b96-dadb-4655-9dfa-07999e75c4ec",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "d26e1390-e235-40b2-aaa2-11d6e441222e",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "75fc460a-1eb0-4a35-9487-8ac6859bf1e2",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "8c32d919-bf1d-4407-8c60-b5ffd99a9d5b",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "59f859ea-a85e-4657-9fa7-b71077272e33",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "5b45a0d9-54f3-4a17-857b-8918e8bbf512",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "46a950bc-9a64-4576-af06-129174fd4c96",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "776dcd88-498e-4f66-9c47-a3e26a39b7aa",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "7ef7586c-086d-4868-9d0c-4743f7e26dda",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "e6e76695-6f2f-446f-828e-d9be2561a50d",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "b28b8064-8898-40b4-a919-6b7236ae7bc7",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "c14a9d83-6ec2-40e4-ba0c-dc478bfd783a",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "a748552d-18e8-425f-af94-c2797f351757",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "d1447396-9586-4877-9185-b6fc78b8215e",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "1a2581dd-b2a8-4a88-bfe4-657146f79cde",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "1044b959-cddc-4235-8748-b2224a10f3c3",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "bfcfdd89-56d2-40c5-b6df-31401f9c8735",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "0739d0eb-331d-48a2-b831-369bd200a5a7",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "d5b17cf1-9aae-41f7-8f99-08d3d9d64ce4",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "6ca95f36-6446-4f71-8cd5-bdaddf612178",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "ed0d97be-8c30-477c-80d0-107abfc981a4",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "8e2ace76-b280-423c-85c1-13d9ee23581e",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "435740de-54e3-4fab-9c5e-175a330b0ba3",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "28f7ad86-bcfb-4d7d-ae27-2aac9c3be6e9",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "0a1f5b4b-afb1-4e84-86e5-90750cff9f34",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "27f1180c-7814-4c63-a26a-217d548ad0d1",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "9f2a3e8c-d353-4c48-ac2a-84b6ec2ef1ec",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "ba2886b5-c43e-42de-8d67-1d8bae938f66",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "6a5313d6-ad6b-4d1b-b088-376340f48a82",
+  "usage": 1
+ },
+ "death south": {
+  "job": "2378b3bf-b4c8-4bcf-8be6-055ff7b283a7",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "fff99f83-82da-4919-9e76-b7f0a019b5d6",
+  "usage": 1
+ },
+ "death east": {
+  "job": "3bee9fff-4d01-466b-b658-1b25ede44aa6",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "b681930e-a462-40ed-bb09-77cdca0e5c37",
+  "usage": 1
+ },
+ "death north": {
+  "job": "a2f86036-f8ec-4351-b8b5-aa1135a67ed4",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "8c533a65-acb4-4c85-b88e-59f9fdaefbab",
+  "usage": 1
+ },
+ "death west": {
+  "job": "b2848eba-e921-4ce4-9ab5-1a211f3e9e18",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "1a6812ab-d721-4b8d-b08e-972140b72aac",
+  "usage": 1
  }
 }

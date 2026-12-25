@@ -32,6 +32,7 @@ import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { BASIC_EFFECT_SHARE } from '../data/supply-basics.js';
 import { LANE_OF } from './hunt/conditions.js';
 import { gearPartPm } from './hunt/danger.js';
+import { strengthPartPm } from './strength-part.js';
 import { defenseGearPm, ammoStepsOf } from './hunt/amount.js';
 import { AMOUNT } from '../data/amount.js';
 import { skillLevelPm, usualSkillPm, skillPartPm } from './bands.js';
@@ -143,11 +144,13 @@ export function heroSnapshot(state, c) {
   const selfHealPm = c.eq && c.eq.selfHealPm > 0 ? c.eq.selfHealPm : 0;
   /* DAMAGE AND HEALING ON WORN GEAR (combat.js equipmentStats mightPm, a Catacombs helmet's), the same (src/core/hunt/amount.js mightSteps). */
   const mightPm = c.eq && c.eq.mightPm > 0 ? c.eq.mightPm : 0;
-  /* THE GEAR PART (src/core/hunt/danger.js gearPartPm, the gear table's): what the power step reads on the Danger scale, only there. */
-  const gearPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);
+  /* THE GEAR PART (src/core/hunt/danger.js gearPartPm, the gear table's): what the power step reads on the Danger scale, only there, with what its Strength adds
+     (strength-part.js; added once the Level is known) */
+  const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);
   /* THE SKILL OF THE STYLE IN USE, as the Level the reference career reaches it, over the hero's own Level, in thousandths: what a hero under a
      ground's entry is measured by (src/core/hunt/amount.js underEntrySteps, on the Danger scale only) */
   const level = charLevelFromXp(state.levelXp), levels = levelsOf(state.skills), styleSkill = (c.profile || DEFAULT_PROFILE).damageSkill;
+  const gearPm = itemsPm + strengthPartPm(c.equipment, c.items, level);
   const skillLv = skillLevelPm(styleSkill, levels[styleSkill]);
   const skillGapPm = skillLv === null ? 0 : skillLv - 1000 * level;
   /* THE SKILL PARTS of the two ratings (src/core/bands.js skillPartPm, owner 2026-12-24): the weapon's skill on what the hero deals and heals, its
@@ -165,7 +168,7 @@ export function heroSnapshot(state, c) {
   /* (ammo the worn weapon has no use for, a whetstone on a bow, adds nothing, as its typed bonus does not) */
   const ammoSt = ammoRow && ammoStrength(ammoRow, c.equipment, c.items, c.profile || DEFAULT_PROFILE) > 0 ? ammoStepsOf(ammo) : 0;
   const bare = defenseGearPm(c.equipment, c.items, null, false);
-  const temperPm = { offense: gearPm - gearPartPm(c.equipment, c.items, null, false), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm };
+  const temperPm = { offense: itemsPm - gearPartPm(c.equipment, c.items, null, false), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm };
   const wt = (c.eq && c.eq.weaponType) || 'neutral';
   /* a grimoire is a magic weapon with a smaller blow of its own (its curses are the rest of its damage); a scythe an axe with a heavier one */
   const held = c.equipment && c.equipment.weapon && c.items ? c.items[c.equipment.weapon] : null, blowKey = held && (held.discipline === 'grimoire' || held.discipline === 'scythe') ? held.discipline : wt;

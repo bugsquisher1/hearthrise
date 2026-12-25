@@ -69,6 +69,7 @@ const SCREENS = Object.freeze({
  */
 export function renderAuthScreen(box, auth, mode, on, email) {
   const s = SCREENS[mode] || SCREENS['sign-in'];
+  if (auth.warm) auth.warm();
   /* no switch over a password reset: the link works once, and the reload would open the game with the old password */
   box.innerHTML = (mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND).replace('</header>', (LEGAL_LINE[mode] || '') + '</header>') + '<form class="auth-card" data-auth="' + esc(mode) + '" novalidate>'
     + '<h1 class="auth-title">' + esc(s.title) + '</h1>'

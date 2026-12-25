@@ -197,7 +197,7 @@ function drawRole(canvas, set) {
 /* a bonus every fighting style shares is one row ("All accuracy +1"), so a necklace's six say themselves in two */
 /** @type {[string, [string, string][]][]} */
 const STYLES = [['summary.rr_all_accuracy', [['atkB', 'shell.melee_accuracy'], ['rangeAtkB', 'shell.ranged_accuracy'], ['magicAtkB', 'shell.magic_accuracy']]],
-  ['summary.rr_all_damage', [['strB', 'shell.melee_damage'], ['rangeStrB', 'shell.ranged_damage'], ['magicStrB', 'shell.magic_damage']]]];
+  ['summary.rr_all_damage', [['strB', 'bag.iv_strength'], ['rangeStrB', 'bag.iv_ranged_str'], ['magicStrB', 'bag.iv_magic_str']]]];
 export function foldStyles(list) {
   let out = list;
   for (const [all, each] of STYLES) {

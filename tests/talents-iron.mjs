@@ -27,6 +27,7 @@
 //   TI-7  the switch off, and any phone: the Roads in today's window style, with none of the new interface's files asked for, the points and the
 //         question the same, and Learn one ask
 //   TI-8  no weapon in hand still opens a map, and a new hero opens on a Talent it can learn
+//   TI-12 the three Traits a Road names can be found, worn together and add up: an open ground, three slots, three keys (no browser: `--pure`)
 //   TI-11 a picked Road spends its own points (owner, 2026-12-24): its press learns the next rank and stands there for the one after; the board's + and a
 //         press on the picked Road or attribute spend one, a double-click only picks; a Talent is never chosen for the player (a phone's one press comes with the picked one) and a Vow asks first
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the two Talents has its own press, whole, in three
@@ -665,6 +666,15 @@ async function pure(base = ROOT) {
     const card = (footOf(v, {}).priceCard.rows.find(([k]) => k === 'Next Reset') || [])[1], panel = (popOf(v, { pop: 'reset' }, Date.now()).parts.find((p) => p.label === 'Next Reset') || {}).value;
     if (card !== want || panel !== want) fails.push('TI-10 at Level ' + level + ' with ' + paid + ' paid today' + (free ? ' and a free one (' + free + ')' : '') + ' the next reset reads ' + card + ' and ' + panel + ', the server charges ' + want);
   }
+  /* TI-12 */
+  const { ROAD_SAYS } = await imp('src/data/road-says.js'), { TRAITS } = await imp('src/data/traits.js'), { OPEN_GROUNDS } = await imp('src/data/hunt-grounds.js'), { ROADS } = await imp('src/data/roads.js');
+  const bare = ROADS.map((r) => r.id).filter((id) => !ROAD_SAYS[id]);
+  if (bare.length) fails.push('TI-12 no row for ' + bare.join());
+  for (const [id, { traits }] of Object.entries(ROAD_SAYS)) {
+    const ts = traits.map((x) => TRAITS[x]);
+    if (ts.length !== 3 || ts.some((x) => !x || !OPEN_GROUNDS[x.source])) fails.push('TI-12 ' + id + ' names a Trait no hero can find: ' + traits.join());
+    else for (const f of ['slot', 'key']) if (new Set(ts.map((x) => x[f])).size < 3) fails.push('TI-12 ' + id + ' names two Traits of one ' + f + ', and only one of them counts: ' + traits.join());
+  }
   return fails;
 }
 const planted = (over) => tickerMutant(over, pure);
@@ -681,6 +691,7 @@ const MUTANTS = [
   ['TI-2 Escape shuts the window under the question', DIR + 'iron.js', "if (asked) over.querySelector", "if (false) over.querySelector"],
   ['TI-10 the next price forgets the reset being bought', DIR + 'pops.js', 'q.paid + (q.price ? 1 : 0)', 'q.paid'],
   ['TI-10 the day\'s paid resets are dropped', 'src/session/talent-sections.js', 'paid: count(q.paid_today, 0)', 'paid: 0'],
+  ['TI-12 a Road names two Traits that don\'t add', 'src/data/road-says.js', "['worrier', 'rat_catcher', 'lingering_wounds']", "['worrier', 'rat_catcher', 'seam_sense']"],
   ['TI-3 Learn sends the Talent twice', DIR + 'presses.js', "if (!asks) { learn(ctx, sc, v, p, repaint, o);", "if (!asks) { learn(ctx, {}, v, p, repaint, o); learn(ctx, sc, v, p, repaint, o);"],
   ['TI-3 the eighth step is sent before it asks', DIR + 'presses.js', "commits(v, p.id, p.k) ? 'commit' : null", 'null'],
   ['TI-4 Auto-Allocate places the points before it asks', DIR + 'presses.js', "sc.pop = id && id !== was ? id : null;", "sc.pop = id && id !== was ? id : null; if (id === 'auto') setTalentAuto(who, cs, v.tl.hand, followed(v, sc));"],
@@ -712,6 +723,6 @@ const MUTANTS = [
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
-  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted } };
+  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

@@ -133,9 +133,10 @@ async function door(db, which, o = {}) {
     edgeRoot: o.edgeRoot, beforeEnter: fixture(o) });
   trace(which, 'warm');
   await run.warm();
-  for (let w = 2; w <= WINDOWS + 1; w++) { trace(which, 'window', w); await run.step(w); }
+  const worlds = [];   // the world each window stored: a Trait that eased a blow can be healed over by the last one
+  for (let w = 2; w <= WINDOWS + 1; w++) { trace(which, 'window', w); await run.step(w); worlds.push(await one(db, 'select world::text from public.hunt_instances where hunt_id = $1', [MUSTER])); }
   const inst = (await db.query('select id, refusals, world::text as world from public.hunt_instances where hunt_id = $1', [MUSTER])).rows[0];
-  return { run, db, inst, users: run.users, sessions: run.sessions, evidence: which === 'viewed' ? await run.evidence() : null };
+  return { run, db, inst, worlds, users: run.users, sessions: run.sessions, evidence: which === 'viewed' ? await run.evidence() : null };
 }
 
 const piecesOf = async (db) => (await db.query(`select s.seat, p.id, p.user_id, p.rarity, p.slot, p.base, p.traits, p.signature, p.step, p.depth, p.kill_unit,
@@ -339,8 +340,9 @@ async function worn(boot) {
     problems.push('TP-3 the viewer\'s peers carry the Signature on ' + peers.filter((m) => JSON.stringify(m.frozen || {}).includes('cairn_belt')).length + ' of ' + peers.length + ' frozen rows (want 1)');
   }
   if (closed.inst.world !== viewed.inst.world) problems.push('TP-3 the two doors stored different worlds');
-  if (closed.inst.world === off.inst.world) problems.push('TP-3 the worn Trait changed nothing: the lit hunt stored the dark hunt\'s world');
-  EVIDENCE.push('TP-3 worn First Rank III: doors ' + (closed.inst.world === viewed.inst.world ? 'store one world' : 'DIFFER') + ', ' + (closed.inst.world === off.inst.world ? 'SAME' : 'a different') + ' world from the switch off');
+  const same = closed.worlds.every((w, i) => w === off.worlds[i]);
+  if (same) problems.push('TP-3 the worn Trait changed nothing: the lit hunt stored the dark hunt\'s world');
+  EVIDENCE.push('TP-3 worn First Rank III: doors ' + (closed.inst.world === viewed.inst.world ? 'store one world' : 'DIFFER') + ', ' + (same ? 'the SAME' : 'a different') + ' world from the switch off');
   const w = closed.inst.world ? decodeStored(JSON.parse(closed.inst.world)) : null;
   if (!w || !w.risk) problems.push('TP-3 CONTROL: the stored world is not on the scale');
   /* a base that left its slot plays nothing */

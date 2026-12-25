@@ -32,6 +32,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { itemLevelOf } from '../src/core/hunt/danger.js';
+import { GEAR_STEPS } from '../src/data/gear-steps.js';
 import { ITEMS } from '../src/data/items.js';
 import { BAG_TEXT } from '../src/data/text/bag.js';
 import { kindOf } from '../src/shell/bag-model.js';
@@ -111,12 +112,13 @@ export function checks(o = {}) {
   /* II-3 */
   const eq = { helmet: 'iron_helm', body: 'iron_platebody', cape: null };
   must('II-3', S.wornSum(eq, 'defB') === ITEMS.iron_helm.defB + ITEMS.iron_platebody.defB && ITEMS.iron_helm.defB > 0, 'Defense reads ' + S.wornSum(eq, 'defB'));
-  /* every slot by its weight, an empty one 0 (gear-steps.js slotPm: helmet 70, body 120, ring 50; a two-handed weapon 280) */
+  /* every slot by its weight, an empty one 0 (gear-steps.js slotPm; a two-handed weapon carries the shield's too) */
+  const W = GEAR_STEPS.slotPm;
   const il = (id) => itemLevelOf(ITEMS[id]), worn = (e, p, tp) => S.wornItemLevel(e, p, tp), helm = { helmet: 'mithril_helm' };
-  must('II-3', worn({ helmet: 'mithril_helm', body: 'mithril_platebody' }) === Math.round((70 * il('mithril_helm') + 120 * il('mithril_platebody')) / 1000), 'the slots are not weighed: ' + worn({ helmet: 'mithril_helm', body: 'mithril_platebody' }));
-  must('II-3', worn({ weapon: 'maple_bow' }) === Math.round(280 * il('maple_bow') / 1000), 'a two-handed weapon does not carry the shield\'s weight: ' + worn({ weapon: 'maple_bow' }));
+  must('II-3', worn({ helmet: 'mithril_helm', body: 'mithril_platebody' }) === Math.round((W.helmet * il('mithril_helm') + W.body * il('mithril_platebody')) / 1000), 'the slots are not weighed: ' + worn({ helmet: 'mithril_helm', body: 'mithril_platebody' }));
+  must('II-3', worn({ weapon: 'maple_bow' }) === Math.round((W.weapon + W.shield) * il('maple_bow') / 1000), 'a two-handed weapon does not carry the shield\'s weight: ' + worn({ weapon: 'maple_bow' }));
   must('II-3', worn({ ...helm, body: 'mithril_platebody', ring1: 'copper_ring' }) >= worn({ ...helm, body: 'mithril_platebody' }), 'a ring in an empty slot lowers Item Level');
-  must('II-3', worn(helm, { helmet: { il: il('mithril_helm') + 100 } }) === Math.round(70 * (il('mithril_helm') + 100) / 1000), 'a worn Rare\'s own item level is not read');
+  must('II-3', worn(helm, { helmet: { il: il('mithril_helm') + 100 } }) === Math.round(W.helmet * (il('mithril_helm') + 100) / 1000), 'a worn Rare\'s own item level is not read');
   must('II-3', worn({ weapon: 'maple_bow' }, {}, { weapon: { rank: 5, seated: true } }) > worn({ weapon: 'maple_bow' }), 'Temper does not raise Item Level');
   /* the first upgrade never reads as a step down (hunting review 2026-12-23 H33: 1 became 0) */
   must('II-3', S.wornItemLevel({ weapon: 'practice_sword' }) === 1 && S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }) === 1, 'a Bronze Helm put on takes Item Level to ' + S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }));

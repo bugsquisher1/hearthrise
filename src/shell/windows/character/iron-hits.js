@@ -6,6 +6,7 @@ import '../../../data/text/late/character.js';
 import '../../../data/text/late/ironhud.js';
 import { ABILITIES, moveName } from '../../../data/abilities.js';
 import { COMBAT_BALANCE } from '../../../core/combat.js';
+import { critChancePm } from '../../../core/hunt/amount.js';
 import { SKILLS_DEF } from '../../../data/skills.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
@@ -29,7 +30,7 @@ export function patchHitsTab(root, ctx) {
   const list = hitTable(hero), u = heroUnit(hero), worth = (n) => skillWorth(u.skill, hero.levels[u.skill] + n, hero).dealt, name = SKILLS_DEF[u.skill].name;
   draw(root.querySelector('.ic-a'), table('character.sec_damage', 'character.hit', list.filter((r) => r.kind === 'hit')) + '<div class="ic-gap"></div>' + table('character.sec_healing', 'character.amount', list.filter((r) => r.kind !== 'hit')));
   draw(root.querySelector('.ic-b'), IK.sec(t('character.sec_target')) + IK.row(t('character.level'), whole(hero.level)) + IK.row(t('character.health'), percent(100)) + IK.row(t('character.armor'), '0%') + IK.row(t('character.resistance'), '0%')
-    + '<div class="ic-gap"></div>' + IK.sec(t('character.sec_basic')) + IK.row(t('sheet.hit_chance'), percent(u.accuracy * 100)) + IK.row(t('sheet.critical_chance'), percent(u.critPm / 10)) + IK.row(t('character.crit_damage'), '+' + percent((COMBAT_BALANCE.critMult - 1) * 100))
+    + '<div class="ic-gap"></div>' + IK.sec(t('character.sec_basic')) + IK.row(t('sheet.hit_chance'), percent(u.accuracy * 100)) + IK.row(t('sheet.critical_chance'), percent(critChancePm(u) / 10)) + IK.row(t('character.crit_damage'), '+' + percent((COMBAT_BALANCE.critMult - 1) * 100))
     + (hero.dealtPm === 1000 ? '' : IK.row(t('character.fight_style'), signedShare(hero.dealtPm / 1000 - 1) + ' ' + t('character.damage')))
     + '<div class="ic-gap"></div>' + IK.sec(t('character.sec_more')) + MORE.map((n) => IK.row('+' + n + ' ' + name, signedShare((1 + worth(n)) / (1 + worth(0)) - 1) + ' ' + t('character.damage'))).join('')
     + '<div class="ic-gap"></div><p class="ic-mut">' + esc(t('character.counted_note')) + '</p><p class="ic-mut">' + esc(t('character.crit_note')) + '</p>');

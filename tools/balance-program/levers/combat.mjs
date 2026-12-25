@@ -826,12 +826,20 @@ export const COMBAT = [
     ev: 'STATED (04 section 2: three rows; the size the old share at the reference)' }),
   L('amount.cut-steps', 'armor-mitigation', 'global', 'What a gear cut moves on a scaled ground', {
     at: [at('src/data/amount.js', 'cutSteps: Object.freeze({')],
-    def: 'item Levels a cut adds to its one rating: a Reinforced piece adds its weight\'s steps to armor and ward (x its slot weight) and a Fitted one takes them off; a Heavy weapon adds them to its blow and a True one takes them off. The base piece reads 0',
+    def: 'item Levels a cut adds to its one rating: a Reinforced piece adds its weight\'s steps to armor and ward (x its slot weight) and a Fitted one takes them off. The base piece reads 0',
     range: 'steps, above 0 and under tierSteps (20), so a cut never beats the next tier',
-    touches: 'whether a Reinforced or Heavy piece is a real trade for the accuracy it gives up', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    touches: 'whether a Reinforced piece is a real trade for the accuracy it gives up', out: SURVIVE, f: ['C-TIER'],
     tests: [['tests/hunt-core/amount.mjs', 'cuts-and-capes: each cut moves its own number, the right way']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, never a cut'),
     ev: 'MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)' }),
+  L('amount.strength-steps', 'base-damage', 'global', 'What Strength on worn gear is worth on hunting grounds', {
+    at: [at('src/data/amount.js', 'strengthSteps:')],
+    def: 'power steps the whole offense budget of a hero\'s Level is worth. The Strength a kit has over the usual of its pieces (src/core/strength-part.js) adds its share of that to the blow, and less than the usual takes it off',
+    range: 'steps, 20 to 100. At 50 a Heavy weapon hits 1 to 1.5% harder; at 100 it is 2 to 3% and a True weapon stops paying for its accuracy',
+    touches: 'whether Strength on an item is worth wearing: Heavy against True, a mage in plate, a shield in place of a spellbook', out: KILL, f: ['C-TIER'],
+    tests: [['tests/hunt-core/amount.mjs', 'strength: each point over the usual of the kit counts the same, only its own weapon kind']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, whose Strength is the usual of their item Level'),
+    ev: 'MEASURED (tests/hunt-core/amount.mjs, 2026-12-25)' }),
   L('amount.ammo-steps', 'base-damage', 'global', 'What arrows, bolts and whetstones add on a scaled ground', {
     at: [at('src/data/amount.js', 'ammoSteps: Object.freeze({')],
     def: 'steps each ammo adds to every blow of the hero that carries it; a store shot adds BASIC_EFFECT_SHARE of them; the free rungs (bronze, coarse) add 0',

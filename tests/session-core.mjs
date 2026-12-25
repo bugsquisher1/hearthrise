@@ -3276,6 +3276,7 @@ async function rules(M) {
       ['no code, the email limit message', { status: 429, message: 'email rate limit exceeded' }, 'emailLimit'],
       ['over_request_rate_limit', { code: 'over_request_rate_limit', status: 400, message: 'refused' }, 'rateLimited'],
       ['the hook\'s daily limit for a connection', { status: 429, message: 'Too many accounts have been created from this connection today. Try again tomorrow, or ask for an invite.' }, 'signUpLimit'],
+      ['the hook\'s last spot taken', { status: 403, message: 'All spots for new players are taken. Join the Discord to hear when more open.' }, 'signUpFull'],
       ['signup_disabled', { code: 'signup_disabled', status: 422, message: 'refused' }, 'signUpsClosed'],
       ['429 with no code', { status: 429, message: 'Too Many Requests' }, 'rateLimited'],
       ['no code, the length message', { status: 422, message: 'Password should be at least ' + N + ' characters.' }, 'shortPassword'],

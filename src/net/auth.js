@@ -80,6 +80,8 @@ import { say, pageLang } from '../data/lang.js';
 export const TOKEN_MARGIN_MS = 60000;
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** The game's Discord server, for an answer a player can't get past alone (signUpFull, a banned or closed account). */
+export const DISCORD = 'https://discord.gg/NH44eMUYDK';
 export const AUTH_COPY = Object.freeze({
   badEmail: say('Enter the email address for your account.'),
   passwordRule: say('At least {passwordminlength} characters.', { passwordminlength: PASSWORD_MIN_LENGTH }),
@@ -98,6 +100,7 @@ export const AUTH_COPY = Object.freeze({
   emailSoon: say('It\'s too soon to send another email. Try again in {wait}.'),
   signUpsClosed: say('New accounts can\'t be made right now. Sign-ups are closed.'),
   signUpLimit: say('Too many accounts were created from this connection today. Try again tomorrow.'),
+  signUpFull: say('All spots for new players are taken. New spots are announced on Discord.'),
   signUpFailed: say('Your account couldn\'t be created. Try again.'),
   resetSent: say('If that email has an account, a link to reset your password is on its way. It can land in spam.'),
   linkExpired: say('This link has expired or was already used. Sign in to request a new link, or select “Forgot password?” to reset your password.'),
@@ -169,13 +172,14 @@ export function authErrorCopy(error) {
   const mail = emailLimitCopy(error);
   if (mail) return mail;
   if (/too many accounts/i.test(msg)) return 'signUpLimit';   // hr_beta_signup_message
+  if (/spots for new players/i.test(msg)) return 'signUpFull';   // hr_signup_gate and its trigger (3070)
   if (error.status === 429) return 'rateLimited';
   return fromMessage();
 }
 
 /* What each call may tell the player; anything else reads as the call's own generic line. */
 const SIGN_IN_SAYS = new Set(['network', 'rateLimited', 'notConfirmed']);
-const SIGN_UP_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'emailRefused', 'rateLimited', 'emailLimit', 'emailSoon', 'signUpsClosed', 'signUpLimit', 'signUpSent']);
+const SIGN_UP_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'emailRefused', 'rateLimited', 'emailLimit', 'emailSoon', 'signUpsClosed', 'signUpLimit', 'signUpFull', 'signUpSent']);
 const NEW_PASSWORD_SAYS = new Set(['network', 'shortPassword', 'leakedPassword', 'weakPassword', 'samePassword', 'rateLimited']);
 const copyFor = (error, says, other) => { const key = authErrorCopy(error); return says.has(key) ? key : other; };
 

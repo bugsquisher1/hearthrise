@@ -154,6 +154,8 @@
 .front-links a:focus-visible {
   color: var(--gold);
 }
+/* The rights line, last on the front page. */
+.notice p.notice-rights { margin: 1rem auto 0; text-align: center; font-size: var(--t-micro); color: var(--ink-2); }
 /* The language switch (src/platform/language.js): each language by its own name, the one shown plain. */
 .notice p.notice-lang { margin: 1.25rem auto 0; text-align: center; }
 .notice-tongue {

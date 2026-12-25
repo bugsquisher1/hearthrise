@@ -503,3 +503,4 @@
 {"id":"c2350dd7","on":"2026-12-25","move":{"town":{"gzipBytes":80}},"why":"v0.3.50 joined on v0.3.49's final: the Christmas gift looks' rows and names beside the set's own 0.6 KB"}
 {"id":"ff308726","on":"2026-12-25","move":{"town":{"gzipBytes":115}},"why":"the 21 Christmas sprites named in FIGURE_WIDE (+0.1 KB)"}
 {"id":"d7ae831f","on":"2026-12-25","move":{"town":{"gzipBytes":540}},"why":"the Christmas pick's town-side check and its window door (+0.5 KB); the popup itself loads on need"}
+{"id":"e7c8e1d0","on":"2026-12-25","move":{"sign-in":{"gzipBytes":310},"town":{"gzipBytes":281}},"why":"every spot for new players taken is said at sign-up, with a link to the Discord server (3070)"}

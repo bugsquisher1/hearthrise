@@ -151,6 +151,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/book/*.png',                               // the new interface's Book: the drawn creatures, their studies, each ground's props (src/shell/windows/book-iron/pictures.js)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: the land of each region at five sizes, the paper, the grounds' drawings (src/shell/windows/hunt-map-art.js)
   'assets/ui/iron/door/*.png',                               // the new interface's first screens: the Hearth at night, the forged name, smoke, banner (src/app/iron)
+  'notes/*.md',                                              // the same notes in Portuguese and Polish, the newest release alone
   'CHANGELOG.md',                                            // the newest release's notes on the first screens' notice board (src/app/iron/notices.js)
   'assets/ui/iron/depth/*.png',                              // Hunting Depth's pictures: each ground's own setting (tools/make-depth-scenes.mjs)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw

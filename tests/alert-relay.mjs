@@ -34,6 +34,7 @@
 //   WT-CRON      a job failing 3+ times and failing still files; one that recovered does not.
 //   JB-SLOW      hourly and daily jobs (2841-slow-job-alarm.sql): 3 failures in a row, or one of a daily job, file at once; a stopped
 //                one files when read twice an hour apart; a success clears it; new, healthy and pruned jobs file nothing.
+//   JB-APART     a fault in the slow-job step leaves the watch's own rows standing, files its own critical and holds the ping.
 //   WT-CONN      the 85 % seam fires (clamped: it can only fire sooner).
 //   SL-IDLE      no slot with nobody online is OK and idle; with someone online it alarms, sustained; hr_slot_health_alert files no false row.
 //   DM-PING      the dead-man pings the Vault URL only when set and well-formed, and not at all when a step broke.
@@ -409,6 +410,18 @@ async function arms(db, src, group = null) {
   arm('JB-SLOW', two === '' && third === 'daily,hourly' && again === 'daily,hourly,stopped' && pruned === again && well === 'daily',
     'a slow job that fails or stops files once, and clears when it runs again or is switched off',
     `two failures [${two}], a third and a daily one [${third}], stopped read twice [${again}], its history pruned [${pruned}], after a success [${well}]`);
+
+  /* A fault in the slow-job step at its minute: what the watch filed that minute stands, the fault is told, and no ping goes out. */
+  await reset(); await healthyTick();
+  const bodies = await q(`select pg_get_functiondef(o::regprocedure) d from unnest(array['hr_ops.alert_run()', 'hr_ops.alert_jobs(regclass,regclass)', 'hr_ops.alert_watch(numeric)']) o`);
+  await db.exec(bodies[0].d.replaceAll('extract(minute from now())::int = 52', 'true'));
+  await db.exec(`create or replace function hr_ops.alert_jobs(p_runs regclass default null, p_jobs regclass default null) returns integer language plpgsql as $x$ begin raise exception 'planted'; end $x$;
+    create or replace function hr_ops.alert_watch(p_conn_crit numeric default 0.85) returns jsonb language plpgsql as $x$ begin
+      insert into public.maintenance_alerts (source, ref, severity, message) values ('watch', 'watch:probe:1', 'critical', 'filed this minute'); return '{}'; end $x$;`);
+  const clean = await one('select hr_ops.alert_run() r');
+  const kept = await n(`select count(*) from public.maintenance_alerts where ref = 'watch:probe:1'`), said = await n(`select count(*) from public.maintenance_alerts where ref like 'watch-jobs-broken:%' and severity = 'critical'`);
+  for (const b of bodies) await db.exec(b.d);
+  arm('JB-APART', clean === false && kept === 1 && said === 1, 'a broken slow-job step undoes nothing the watch filed, and is told', `answered ${clean}, watch rows kept ${kept}, told ${said}`);
   }
 
   // ── THE SLOT ───────────────────────────────────────────────────────────
@@ -551,6 +564,7 @@ const MUTANTS = [
   { id: 'slow_stop_unread', arm: 'JB-SLOW', why: 'a job that stopped is not told', edits: [['    if v_failing or v_late then v_n', '    v_late := false;\n    if v_failing or v_late then v_n']] },
   { id: 'slow_pruned_clears', arm: 'JB-SLOW', why: 'pruning the history reads as a recovery', edits: [['    continue when r.seen = 0;\n', '']] },
   { id: 'slow_off_stays', arm: 'JB-SLOW', why: 'a job switched off stays on the alarm', edits: [["w.code like 'job:%' and not", "false and not"]] },
+  { id: 'slow_fault_undoes_watch', arm: 'JB-APART', why: 'a broken job reader undoes the watch\'s minute', edits: [['    perform hr_ops.alert_watch();\n', '    perform hr_ops.alert_watch();\n    if extract(minute from now())::int = 52 then perform hr_ops.alert_jobs(); end if;\n']] },
   { id: 'conn_unclamped', arm: 'WT-CONN', why: 'the seam can raise the fuse: an off switch', edits: [['  c_conn       constant numeric := least(0.85, greatest(0.000000001, coalesce(p_conn_crit, 0.85)));', '  c_conn       constant numeric := greatest(0.000000001, coalesce(p_conn_crit, 0.85));']] },
   { id: 'conn_blind', arm: 'WT-CONN', why: 'a full pool is not read', edits: [['  v_on := v_max > 0 and v_conns::numeric / v_max::numeric > c_conn;', '  v_on := false;']] },
   { id: 'idle_alarms_again', arm: 'SL-IDLE', why: 'the false alarm is back: no slot with nobody online', edits: [['    if coalesce(p_present, true) then\n', '    if true then\n']] },

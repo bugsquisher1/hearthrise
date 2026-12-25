@@ -28,6 +28,7 @@ html:not([data-ui]) .dr-win .ik-cell { width: var(--tap); height: var(--tap); bo
 .dr-line > input::-moz-range-track { height: 8px; background: var(--bg-0); box-shadow: 0 0 0 1px var(--steel-sep); }
 .dr-line > input::-moz-range-progress { height: 4px; background: currentColor; }
 .dr-line > input::-moz-range-thumb { width: 12px; height: 20px; border: 0; border-radius: 0; background: var(--steel-btn); box-shadow: 0 0 0 2px var(--bg-0); }
+:root[data-ui="iron"] .dr-line > input::-moz-range-thumb { background: linear-gradient(var(--k-gold) 0 2px, var(--k-bronze) 2px 16px, var(--k-bronze-dd) 16px); }
 .dr-line > input:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
 .dr-line > input:disabled { opacity: .4; cursor: default; }
 /* the death, on the line: the thumb's middle runs from 6 px in to 6 px short of the ends */

@@ -683,10 +683,11 @@ async function pickOnce({ fails, open, shot }, wand) {
   const see = async () => { await o.page.waitForTimeout(350); return o.page.evaluate((w) => {
     const on = (q) => { const e = document.querySelector(w + q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible'; }, words = (q) => (on(q) ? document.querySelector(w + q).textContent.trim() : '');
     return { sheet: words('.rr-name > b'), ringed: [...document.querySelectorAll(w + '.rp-shelf .is-sel')].map((b) => b.getAttribute('aria-label')).join(), weighed: [...document.querySelectorAll(w + '.rr-verdict b')].filter((e) => e.getClientRects().length).length, line: words('.rp-act b'),
-      full: [...document.querySelectorAll(w + '.rr-facts dl')].map((d) => [...d.querySelectorAll('dt')].map((x) => x.textContent)).filter((l) => l.length > 3 && l.includes('Item Level')).map((l) => l.join(', '))[0] || '', at: Math.round(document.querySelector(w + '.rp-loot [data-it]').getBoundingClientRect().top) };
+      full: [...document.querySelectorAll(w + '.rr-facts dl')].map((d) => [...d.querySelectorAll('dt')].map((x) => x.textContent)).filter((l) => l.length > 3 && l.includes('Item Level')).map((l) => l.join(', '))[0] || '', at: Math.round(document.querySelector(w + '.rp-loot [data-it]').getBoundingClientRect().top),
+      tall: ['.hs-win-body', '.rr-left', '.rp-loot', '.rp-act', '.rr-paper', '.rr-name', '.rr-cols'].map((q) => { const e = document.querySelector(w + q); return q + ' ' + (e ? Math.round(e.getBoundingClientRect().height) : 0); }).join(', ') };
   }, HS); };
-  let stood = null;
-  const want = async (what, v) => { const got = await see(), when = (wand ? 'a caster, ' : '') + what; if (stood === null) stood = got.at; if (got.at !== stood) fails.push('EI-23 ' + when + ' the squares moved ' + (got.at - stood) + ' px');
+  let stood = null, tall = '';
+  const want = async (what, v) => { const got = await see(), when = (wand ? 'a caster, ' : '') + what; if (stood === null) stood = got.at; if (got.at !== stood) fails.push('EI-23 ' + when + ' the squares moved ' + (got.at - stood) + ' px (' + tall + ' then ' + got.tall + ')'); tall = got.tall;
     if (got.full) fails.push('EI-23 ' + when + ' a low window lists four changes, the Item Level among them: ' + got.full);
     for (const [k, x] of Object.entries(v)) if (typeof x === 'function' ? !x(got[k]) : got[k] !== x) { fails.push('EI-23 ' + when + ' the report shows ' + JSON.stringify(got)); return; } };
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, rare, 8000))) fails.push('EI-23 CONTROL: the report has no Rare');

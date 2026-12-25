@@ -169,7 +169,7 @@ const MUTANTS = [
   ['HN-FIGHT the Talents of another weapon type', F, 'buildOf(tl, disciplineOf(wornRoleKey(equipment, ITEMS)))', 'buildOf(tl, null)'],
   ['HN-PARTS the Talents are left out', F, 'if (roads) syncRoads(', 'if (false) syncRoads('],
   ['HN-PARTS the Traits are left out', F, 'syncTraits(u, {', 'if (false) syncTraits(u, {'],
-  ['HN-PARTS an imbuement is left out', F, 'if (imbues) u.imbues', 'if (false) u.imbues'],
+  ['HN-PARTS an imbuement is left out', F, 'if (imbues) Object.assign', 'if (false) u.imbues'],
   ['HN-PARTS the food is left out', F, "const bonus = (key) => buffBonusFor(hero.buffs || [], key, { away: true })", 'const bonus = (key) => 0'],
   ['HN-SHEET ranks not seated count', F, 'temperSteps: hero.temperSteps || null', 'temperSteps: null'],
   ['HN-SHEET the rarity is left out', F, 'wornRarity: hero.wornRarity || null', 'wornRarity: null'],

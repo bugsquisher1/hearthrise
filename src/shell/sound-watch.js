@@ -114,6 +114,6 @@ export function mountSoundWatch(win, account) {
     })
     : () => {};
   return {
-    destroy() { win.clearInterval && win.clearInterval(beat); doc.removeEventListener('visibilitychange', listen); air.stop(); tune.stop(); off(); offHeroes(); for (const stop of eyes.values()) stop(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
+    destroy() { if (win.clearInterval) win.clearInterval(beat); doc.removeEventListener('visibilitychange', listen); air.stop(); tune.stop(); off(); offHeroes(); for (const stop of eyes.values()) stop(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
   };
 }

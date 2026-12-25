@@ -500,3 +500,4 @@
 {"id":"e4c94d13","on":"2026-12-25","move":{"town":{"gzipBytes":718}},"why":"The report's way on, the party's Level XP line, the retry of a lost stylesheet, honest sign-up answers and the chat's lost-connection line (outside audit fixes, 2026-12-25)"}
 {"id":"2802a5e4","on":"2026-12-25","move":{"town":{"gzipBytes":902}},"why":"v0.3.50 joined: ready marks, the speaker button and the audit fixes each fit their own ceiling; together with Status Effects on by default they stand 0.6 KB over"}
 {"id":"840ac82c","on":"2026-12-25","move":{"town":{"gzipBytes":429}},"why":"the three Christmas outfits' names and the What's New card in the first words a page reads (+0.4 KB); their art loads only when worn on screen"}
+{"id":"c2350dd7","on":"2026-12-25","move":{"town":{"gzipBytes":80}},"why":"v0.3.50 joined on v0.3.49's final: the Christmas gift looks' rows and names beside the set's own 0.6 KB"}

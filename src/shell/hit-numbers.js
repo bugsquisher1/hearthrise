@@ -87,11 +87,14 @@ export function heroUnit(hero) {
   /* (the server's own chance: a companion's part of it is not told to the browser) */
   if (Number.isFinite(own.crit)) u.critPm = Math.round(own.crit * 10);
   const imbues = wornImbuesOf(hero.imbues), roads = partyRoads([roadGrants({ roads: hero.roads }, hero.level)]);
-  if (imbues) u.imbues = imbues;
+  if (imbues) Object.assign(u, { imbues });
   syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });
   if (roads) syncRoads(u, roads[0], maxHp);
   return u;
 }
+
+/** @param {(rng: any) => number} size  the least and the most it lands  @returns {[number, number]} */
+const ends = (size) => [size(LEAST), size(MOST)];
 
 /* HERO `hero` AND ITS TARGET FACE TO FACE, `skillUp` levels on: { u, level, basic, cast }. `cast(row, pm)` is what one cast of an ability lands,
    { kind, span: [least, most] }, or null for one that lands no number. */
@@ -102,13 +105,13 @@ function faceOff(hero, skillUp = 0) {
   const inst = { ground: { id: '', hall: 'own_level' }, world: { units: [u, foe], risk: 'steady' }, monsters: {}, atMs: 0 };
   const style = Number.isInteger(hero.dealtPm) ? hero.dealtPm : 1000;   // (hits alone, as damage.js pipedBlow takes it: no heal and no shield)
   /* `k`: the same blow or heal `k` times as large, for a change too small to move a whole number (hitChange) */
-  const blow = (mean, pm, tag, k = 1) => [LEAST, MOST].map((rng) => blowAmount(inst, { source: u, target: foe, mean: mean * k, mult: (pm * style) / 1000, el: 1000, critMult: COMBAT_BALANCE.critMult, rng, tag }));
+  const blow = (mean, pm, tag, k = 1) => ends((rng) => blowAmount(inst, { source: u, target: foe, mean: mean * k, mult: (pm * style) / 1000, el: 1000, critMult: COMBAT_BALANCE.critMult, rng, tag }));
   const cast = (r, pm, k = 1) => {
     const a = castAmount(r, TOP, u.maxHp, pm);
     if (!a) return null;
     if (landsBlow(r)) return { kind: 'hit', span: blow((a.hit[0] + a.hit[1]) / 2, pm, { id: r.id, ...(AREA_TARGETS.includes(r.target) ? { area: 1 } : {}) }, k) };
     const hp = !!a.heal && !Number.isInteger(r.healPm) && Number.isInteger(r.healHpPm);
-    return { kind: a.heal ? 'heal' : 'shield', span: [LEAST, MOST].map((rng) => healAmount(inst, u, (a.heal || a.shield) * k, { hp, rng, to: u, shell: !a.heal, recovery: r.type === 'recovery' })) };
+    return { kind: a.heal ? 'heal' : 'shield', span: ends((rng) => healAmount(inst, u, (a.heal || a.shield) * k, { hp, rng, to: u, shell: !a.heal, recovery: r.type === 'recovery' })) };
   };
   return { u, level, inst, cast, basic: (k) => blow((TOP + 1) / 2, 1000, null, k) };
 }

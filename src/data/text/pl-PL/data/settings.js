@@ -135,7 +135,6 @@ export const SETTINGS = {
   'Combat text': 'Tekst w walce',
   'What pops up over monsters and heroes.': 'Co wyskakuje nad potworami i bohaterami.',
   'How strongly spells, hits and danger marks show in a hunt.': 'Jak mocno widać zaklęcia, trafienia i znaki zagrożenia na polowaniu.',
-  Sound: 'Dźwięk',
   'Sound and its volume.': 'Dźwięk i jego głośność.',
   'Chat & Social': 'Czat i społeczność',
   'Privacy and Discord.': 'Prywatność i Discord.',

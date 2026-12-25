@@ -165,5 +165,25 @@
  "death south-west": {
   "job": "de56f64b-fab4-4566-84e3-b2406f2755ff",
   "usage": 1
+ },
+ "attack.2 north-west": {
+  "job": "d58c5423-6d41-457a-8370-584fe753a33e",
+  "usage": 1
+ },
+ "attack.2 north-east": {
+  "job": "66ddc212-7f25-4121-8b93-270159ecfd57",
+  "usage": 1
+ },
+ "attack.2 west": {
+  "job": "f17befd2-1e61-46d2-920e-a0c7068ebf13",
+  "usage": 1
+ },
+ "attack.2 north": {
+  "job": "f7ea1d3a-ea6f-47e0-b6cc-f9c1963aee44",
+  "usage": 1
+ },
+ "walk.2 south-east": {
+  "job": "663f3ce2-293a-41fd-bffe-f5b4001c3866",
+  "usage": 1
  }
 }

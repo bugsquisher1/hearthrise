@@ -165,5 +165,17 @@
  "death west": {
   "job": "36a28918-707f-431f-b3c1-ad157517a17f",
   "usage": 1
+ },
+ "attack.2 south": {
+  "job": "3e632efb-05e2-4ace-bca8-8a3825601a0e",
+  "usage": 1
+ },
+ "attack.2 south-west": {
+  "job": "787cc7a4-8537-4b4e-8b94-81ef66c2a490",
+  "usage": 1
+ },
+ "attack.2 south-east": {
+  "job": "a190b54e-89b7-44a1-8bc7-61df7f651c9f",
+  "usage": 1
  }
 }

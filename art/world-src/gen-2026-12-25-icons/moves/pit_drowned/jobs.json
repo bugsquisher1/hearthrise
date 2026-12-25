@@ -5,5 +5,117 @@
   "words": "A drowned undead soldier with bright blue skin, a dripping weed beard, a dented helmet and a soaked gold and red tabard, his long arms reaching out in front of him.",
   "seed": 509,
   "usage": 1
+ },
+ "idle south-east": {
+  "job": "23455fa4-2769-46f8-8ada-958df7ddad28",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "036fc777-4a28-44e6-94a3-52054cc52aba",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "b7018e73-4f32-403a-96a9-7ec791398b54",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "76da9577-fdda-424a-9582-bebc9f65cf14",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "5ec440a1-1e0b-44d8-a54c-727bd91fb497",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "d9869660-bf16-4b5a-919a-a7d579916131",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "3e938050-6333-4359-9494-ecf1497e76a5",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "8fb54f3d-c7d1-449c-bf46-9919098bd49f",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "8be40cd4-f188-4477-a30e-4512530bf742",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "2291f1c7-ab38-41b0-bead-b87de8ebc168",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "b501d179-630e-49a2-82e6-89d77de8acbd",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "ee63b0a1-aa31-4549-a91c-cb12f6a2d294",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "c2489e7f-ce2b-448a-8254-b96e2224d328",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "f55beb83-f1eb-4bfd-848a-cebbe93d6eae",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "7588cb06-328f-49ca-a90f-a4699647f3c6",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "5bcd57a2-e2f8-4614-9c05-75a33b8e3e24",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "69eb8578-e2a2-4d67-b111-c595d9fa940a",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "8b2bfb4e-808b-46c5-a645-070ee85ad0bd",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "da13bf0e-c766-4b34-9c55-2b7d9620711d",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "1f62132f-e402-42e2-a99a-e57c91fa4614",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "47c6d495-59b2-4383-b707-190f378e2eb2",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "b769b04f-db1e-43af-b72a-0b7516ae7dfc",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "0a752a6b-f499-41c8-9cf9-16311382b047",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "ca11e386-3681-4b0c-8995-96f4ffc76070",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "cb741abe-ca36-4a50-86a1-ab06a00e0526",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "3dceb16c-78a4-47bb-a88d-c6616e51f9b8",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "c28a938c-452d-4f1c-98f5-431de795534b",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "df87e91e-4fa1-453e-b423-d67f72421de2",
+  "usage": 1
  }
 }

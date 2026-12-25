@@ -3,6 +3,9 @@
    paired(): the hunt plays in short windows. Before each one, the settle runs once as it is and once with the change, from one copy of the
    same world on the same secret, and the two timelines are read side by side until they part. Every blow both of them landed is the same
    blow (same instant, same rolls), so the summed amounts give the change's exact size with none of a fight's luck in it.
+   pairs     beside the sums, every pair of blows itself: S[name].pairs[sum] = [[as it is, changed, ability], ...]. With `state`, what no blow says too,
+             read off the two worlds a window ends in: how long an ability of the hero's rests ('rest'), how long a status it laid runs ('lasts'),
+             and the most Health it and its allies have ('hp', 'allyHp').
    rates(): the whole hunt played with the change, for what a single blow can't show (time, mana, casts, uses, kills).
 
    A change is a set of play-ground.mjs opts laid over the base for the hero in `seat` (equipment, learned, traits, signature, wornImbues...). */
@@ -33,14 +36,28 @@ export async function loadLab(root) {
   const pct = (r) => (r[0] > 0 ? (r[1] / r[0] - 1) * 100 : null);
   /** `changes` { name: change }; a change with `against: name` is read beside that change in place of the hunt as it is. Answers { run, table }: a row a change,
       the percent each sum moved and how many blows it counts, `moved` the same over the blows the change touched alone, `by` my damage by ability. */
-  function paired({ hunt, L, roles, seat = 0, base = {}, changes, spanMs = 600000, windowMs = 2000, force = null }) {
+  function paired({ hunt, L, roles, seat = 0, base = {}, changes, spanMs = 600000, windowMs = 2000, force = null, state = false }) {
     const opts = { holdLevel: true, plan: { risk: 'steady', danger: 1 }, ...base, spanMs, windowMs };
     const names = Object.keys(changes);
     const alt = Object.fromEntries(names.map((n) => { const { against, ...c } = changes[n]; return [n, P.run(hunt, L, roles, { ...seatOpts(opts, c, seat), membersOnly: true })[seat]]; }));
-    const S = Object.fromEntries(names.map((n) => [n, { sums: Object.fromEntries(SUMS.map((k) => [k, [0, 0, 0]])), moved: {}, by: {}, maxHp: [0, 0, 0], parted: 0 }]));
+    const S = Object.fromEntries(names.map((n) => [n, { sums: Object.fromEntries(SUMS.map((k) => [k, [0, 0, 0]])), moved: {}, by: {}, pairs: {}, maxHp: [0, 0, 0], parted: 0 }]));
     let ask = null, accrue = null;
     /* `force(world)`: every window opens on this scene instead (the party hurt, the mana low, a status on), for both sides of the pair */
     const scene = (w) => { if (!force || !w) return w; const x = W.decode(typeof w === 'string' ? JSON.parse(w) : w); force(x); return typeof w === 'string' ? W.encodeText(x) : W.encode(x); };
+    const unitsOf = (r) => new Map(W.decode(typeof r.world === 'string' ? JSON.parse(r.world) : structuredClone(r.world)).units.map((u) => [u.id, u]));
+    const stateOf = (a0, b0, me, ids, pair) => {
+      const A = unitsOf(a0), B = unitsOf(b0), end = a0.settledTo, ends = b0.settledTo;
+      if (end !== ends) return;
+      for (const id of ids) if (A.has(id) && B.has(id)) pair(id === me ? 'hp' : 'allyHp', A.get(id).maxHp, B.get(id).maxHp, null);
+      const cast = new Map(a0.events.filter((e) => e.type === 'cast' && e.u === me).map((e) => [e.ability, e.atMs]));
+      for (const [ab, at] of cast) { const x = (A.get(me)?.cds || {})[ab], y = (B.get(me)?.cds || {})[ab]; if (x > at && y > at) pair('rest', x - at, y - at, ab); }
+      const laid = new Map(a0.events.filter((e) => e.type === 'status_on').map((e) => [e.t + ' ' + e.status, e]));
+      for (const e of laid.values()) {
+        const of = (m) => (m.get(e.t)?.statuses || []).filter((x) => x.s === e.status && x.src === me).at(-1);
+        const x = of(A), y = of(B);
+        if (x && y) pair('lasts', x.left + end - e.atMs, y.left + end - e.atMs, e.status);
+      }
+    };
     const play = (over) => accrue({ ...ask, instance: { ...ask.instance, world: scene(ask.instance.world) },
       members: ask.members.map((m, i) => ({ ...m, huntSession: structuredClone(m.huntSession), ...(i === seat && over ? Object.fromEntries(HANDED.filter((k) => k in over).map((k) => [k, over[k]])) : {}) })) });
     const run = P.run(hunt, L, roles, { ...opts, beforeWindow: (a, f) => { ask = { ...a, instance: { ...a.instance } }; accrue = f; }, onWindow: (out, members) => {
@@ -53,10 +70,12 @@ export async function loadLab(root) {
         const s = S[n], a0 = changes[n].against ? seen[changes[n].against] : real, b0 = seen[n];
         if (!a0.accrued || !b0.accrued) continue;
         const A = a0.events.filter((e) => BLOWS.has(e.type)), B = b0.events.filter((e) => BLOWS.has(e.type));
+        const pair = (k, x, y, what) => { (s.pairs[k] ||= []).push([x, y, what]); };
+        let whole = A.length === B.length;
         for (let i = 0; i < A.length && i < B.length; i++) {
           const a = A[i], b = B[i];
-          if (keyOf(a) !== keyOf(b)) { s.parted++; break; }
-          const file = (k, x, y) => { if (!(x > 0)) return; for (const r of [s.sums[k], ...(x !== y ? [s.moved[k] ||= [0, 0, 0]] : [])]) { r[0] += x; r[1] += y; r[2]++; } };
+          if (keyOf(a) !== keyOf(b)) { s.parted++; whole = false; break; }
+          const file = (k, x, y) => { if (!(x > 0)) return; pair(k, x, y, a.ability || 'basic'); for (const r of [s.sums[k], ...(x !== y ? [s.moved[k] ||= [0, 0, 0]] : [])]) { r[0] += x; r[1] += y; r[2]++; } };
           const mine = a.u === me, ally = !mine && ids.includes(a.u), atMe = a.t === me, atAlly = !atMe && ids.includes(a.t);
           if (a.type === 'dmg') {
             if (a.max && b.max && atMe) { s.maxHp[0] += a.max; s.maxHp[1] += b.max; s.maxHp[2]++; }
@@ -73,6 +92,7 @@ export async function loadLab(root) {
           } else if (a.type === 'cast') { if (mine) file('mana', a.mana, b.mana); }
           else if (a.type === 'eat' || a.type === 'drink') file(mine ? 'food' : 'allyFood', a.amount, b.amount);
         }
+        if (state && whole) stateOf(a0, b0, me, ids, pair);
       }
     } });
     const flat = (o) => Object.fromEntries(Object.entries(o).filter(([, r]) => r[2]).map(([k, r]) => [k, [pct(r), r[2]]]));

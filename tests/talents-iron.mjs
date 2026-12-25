@@ -28,9 +28,9 @@
 //         question the same, and Learn one ask
 //   TI-8  no weapon in hand still opens a map, and a new hero opens on a Talent it can learn
 //   TI-11 a picked Road spends its own points (owner, 2026-12-24): its press learns the next rank and stands there for the one after; the board's + and a
-//         press on the picked Road or attribute spend one, a double-click only picks; a Talent is never chosen for the player and a Vow asks first
+//         press on the picked Road or attribute spend one, a double-click only picks; a Talent is never chosen for the player (a phone's one press comes with the picked one) and a Vow asks first
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the two Talents has its own press, whole, in three
-//         languages, and it learns that one (a phone's one press comes with the picked Talent). Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
+//         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
 //         Road's name and price in Portuguese and Polish; on a phone the first question's presses stay beside the Road list, in three languages
@@ -593,7 +593,7 @@ async function checks(overrides, shots, opts) {
         await tap(at('r|' + WATER));
         await shot(m.page, 'talents-phone-road');
         for (let k = 0; k < 4; k++) await tap(act('tl-take'));
-        if ((await m.page.evaluate(PLACES, W)).length) fails.push('TI-12 a phone has a press before a Talent is picked: ' + await said(m.page, '.rw-side'));
+        if ((await m.page.evaluate(PLACES, W)).length) fails.push('TI-11 a phone has a press before a Talent is picked: ' + await said(m.page, '.rw-side'));
         await shot(m.page, 'talents-phone-road-choice');
         const seen = await m.page.evaluate((w) => { const f = document.querySelector(w + '.rw-body').getBoundingClientRect(); return [...document.querySelectorAll(w + '.rw-option')].filter((e) => { const b = e.getBoundingClientRect(); return b.top >= f.top && b.top + 40 <= f.bottom; }).length; }, W);
         if (seen !== 2) fails.push('TI-11 a phone shows ' + seen + ' of the two Talents to choose from');
@@ -601,9 +601,9 @@ async function checks(overrides, shots, opts) {
         await tap(act('tl-option', ':last-of-type'));
         await shot(m.page, 'talents-phone-road-chosen');
         const one = await m.page.evaluate(PLACES, W);
-        if (one.length !== 1 || one[0].off || one[0].cut) fails.push('TI-12 a phone\'s picked Talent has the press ' + JSON.stringify(one));
+        if (one.length !== 1 || one[0].off || one[0].cut) fails.push('TI-11 a phone\'s picked Talent has the press ' + JSON.stringify(one));
         await tap(act('tl-take'));
-        if (takes(m.s).length !== 4 || takes(m.s)[3].p_build.picks[WATER + '.c1'] !== c1) fails.push('TI-12 a phone\'s picked Talent sent ' + JSON.stringify(takes(m.s)[3]));
+        if (takes(m.s).length !== 4 || takes(m.s)[3].p_build.picks[WATER + '.c1'] !== c1) fails.push('TI-11 a phone\'s picked Talent sent ' + JSON.stringify(takes(m.s)[3]));
       }
       await m.ctx.close();
     }
@@ -706,7 +706,7 @@ const MUTANTS = [
   ['TI-11 a Vow is taken with no question', DIR + 'presses.js', "p.k === VOW ? 'vow' :", 'p.k === VOW ? null :'],
   ['TI-11 a phone shows one Talent of two', 'src/styles/roads.css', '.rw-body.is-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }', '.rw-body.is-choice { }'],
   ['TI-12 a Talent that can be learned has a gray press', DIR + 'panel.js', "off: v.busy } : null;", "off: v.busy || !picked } : null;"],
-  ['TI-12 a phone shows the press before the choice', DIR + 'index.js', "p.choice === 'open' ? ''", "p.choice === 'none' ? ''"],
+  ['TI-11 a phone shows the press before the choice', DIR + 'index.js', "p.choice === 'open' ? ''", "p.choice === 'none' ? ''"],
   ['TI-12 the press on a Talent learns another', DIR + 'presses.js', "sc.pick = el.getAttribute('data-pick') || sc.pick;", "sc.pick = sc.pick || 'thick_oak';"],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];

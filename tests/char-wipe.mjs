@@ -37,7 +37,7 @@
 //  The declared character wipe (2027-02-25-character-wipe.sql, STAGED in `excluded`): replayed CLOSED, a played account goes
 //  through the whole procedure in order. Refused with the market on or full, the sweep on, the game open, or any public
 //  table on no list; after it nothing but its account and social rows names it, read as text from every relation; two
-//  slots; every scheduled job answers on the empty world; it plays again. --mutate: 14 SQL mutants, one replay.
+//  slots; every scheduled job answers on the empty world; it plays again. --mutate: 24 SQL mutants, one replay.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -190,6 +190,17 @@ async function scenario(db, wipeSql) {
     await db.query(`update public.hr_tick_config set cursor_user = $1 where id`, [A]);
     await db.query(`insert into public.hr_tick_shard_cursor (shard, cursor_user) values (0, $1) on conflict (shard) do update set cursor_user = excluded.cursor_user`, [A]);
     await db.query('select public.hr_record_rejection($1::uuid, 0, $2, $3, $4::jsonb, 1)', [A, 'probe', 'probe_code', '{}']);
+    /* the Clan Boss (2785) and a death's replay (2700): a fight won, its Spoils, claim and luck, and the replay of a death in the open hunt */
+    const fight = await one(`insert into public.hr_clan_boss_fights (week, ends) values (date_trunc('week', now()), now() + interval '72 hours') returning id`);
+    await db.query(`insert into public.hr_clan_boss_fighters (fight_id, user_id, week, slot, level, heroes) values ($1, $2, date_trunc('week', now()), 0, 20, 4)`, [fight, A]);
+    await db.query(`insert into public.hr_clan_boss_spoils (fight_id, n, hunt_id, rarity, traits, base, slot, item_level, winner, winner_name) values ($1, 1, $2, 'rare', '[{}]', 'cw_base', 'weapon', 20, $3, 'Marlow')`, [fight, hunt, A]);
+    await db.query('insert into public.hr_clan_boss_claims (fight_id, user_id, n) values ($1, $2, 1)', [fight, A]);
+    await db.query('insert into public.hr_clan_boss_luck (user_id, bonus) values ($1, 20)', [A]);
+    await db.query(`insert into public.death_replays (instance_id, died_ms, from_ms, to_ms, clip) values ($1, 30000, 0, 31000, decode(repeat('00', 32), 'hex'))`, [inst]);
+    const BOSS_GOES = ['hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck', 'death_replays'], BOSS_STAYS = ['hr_clan_boss_rule', 'hr_clan_boss_attacks'];
+    const rowsOf = async (names) => { const out = {}; for (const t of names) out[t] = await one(`select count(*)::int from public.${t}`); return out; };
+    const bossBefore = { goes: await rowsOf(BOSS_GOES), stays: await rowsOf(BOSS_STAYS) };
+    if ([...Object.values(bossBefore.goes), ...Object.values(bossBefore.stays)].some((n) => n < 1)) throw Object.assign(new Error('the Clan Boss or the replay holds no rows to wipe: ' + js(bossBefore)), { harness: true });
     await db.exec('refresh materialized view public.leaderboard_ranked');
     const boardBefore = await one('select count(*)::int from public.leaderboard_ranked');
     const allowBefore = await one('select count(*)::int from public.hr_access_allowlist');
@@ -289,6 +300,14 @@ async function scenario(db, wipeSql) {
       plaque: await one("select public.hr_town_works_plaque('weighhouse', null, 10)") };
     arm('CW-WORKS', worksAfter.totals === 0 && worksAfter.gifts === 0 && worksAfter.project === 1 && worksAfter.extras.works.weighhouse === 0 && worksAfter.plaque.length === 0,
       'the totals and the plaque are cleared, the Weighhouse reads stage 0, the project row stays', js(worksAfter));
+
+    /* CW-BOSS: what clans and heroes did in the Clan Boss's room goes, with the replays; his numbers and attacks stay as they were. Nothing outside the wipe's
+       own list may key on the six, or clearing them would reach further than they do. */
+    const bossAfter = { goes: await rowsOf(BOSS_GOES), stays: await rowsOf(BOSS_STAYS) };
+    const keyedOn = (await db.query(`select distinct k.conrelid::regclass::text t from pg_constraint k where k.contype = 'f' and k.confrelid = any ($1::text[]::regclass[])`, [BOSS_GOES.map((t) => 'public.' + t)])).rows.map((r) => r.t.replace(/^public\./, ''));
+    const outside = keyedOn.filter((t) => !goes.has(t));
+    arm('CW-BOSS', Object.values(bossAfter.goes).every((n) => n === 0) && js(bossAfter.stays) === js(bossBefore.stays) && !outside.length,
+      'the Clan Boss fights, Spoils, claims and luck and the death replays are gone, his numbers and attacks stand, and no table the wipe keeps refers to any of them', js({ bossBefore, bossAfter, outside }));
 
     /* CW-FIRE: the Great Hearth's count starts again (fuel and boss marks were earned by heroes the wipe clears), its row still there for
        the fold to read; the account's day rows, the boss's mark and the company's plans are gone with everything else. */
@@ -403,6 +422,7 @@ async function plantAbsent(db, one, attempt, names, wipeSql) {
 const MUTANTS = [
   { id: 'sink_table_unlisted', arm: 'CW-SINKS', why: 'a sink table leaves the wipe list', edits: [["'account_gold_given', 'account_round_hours', 'player_titles', 'town_shows',", "'account_round_hours', 'player_titles', 'town_shows',"]] },
   { id: 'works_total_kept', arm: 'CW-WORKS', why: 'a finished Weighhouse survives the wipe', edits: [["'town_works_gifts', 'town_works_totals',", "'town_works_gifts',"], ["'hr_lb_hidden', 'hr_name_holds',", "'town_works_totals', 'hr_lb_hidden', 'hr_name_holds',"]] },
+  { id: 'clan_boss_numbers_wiped', arm: 'CW-BOSS', why: "the wipe clears the Clan Boss's numbers", edits: [["    'hr_clan_boss_rule', 'hr_clan_boss_attacks',\n", ''], ["'hr_clan_boss_claims', 'hr_clan_boss_luck',", "'hr_clan_boss_claims', 'hr_clan_boss_luck', 'hr_clan_boss_rule', 'hr_clan_boss_attacks',"]] },
   { id: 'sink_catalogue_wiped', arm: 'CW-SINKS', why: 'the wipe truncates the prices', edits: [["'hr_account_deletion_log', 'hr_sink_rules', 'hr_titles', 'hr_town_works', 'hr_boss_calls',", "'hr_account_deletion_log', 'hr_titles', 'hr_town_works',"], ["'account_gold_given', 'account_round_hours', 'player_titles',", "'hr_sink_rules', 'account_gold_given', 'account_round_hours', 'player_titles',"]] },
   { id: 'wipe_needs_every_table', arm: 'CW-APPLY-SELF', why: 'a listed table that does not exist yet stops the wipe', edits: [["    if to_regclass('public.' || t) is not null then\n      v_present := v_present || t;", "    if true then\n      v_present := v_present || t;"]] },
   { id: 'kept_count_needs_every_table', arm: 'CW-APPLY-SELF', why: 'a no-player table that does not exist yet stops the wipe', edits: [["    if to_regclass('public.' || t) is not null then\n      execute format('select count(*) from public.%I', t) into v_n;\n      v_kept", "    if true then\n      execute format('select count(*) from public.%I', t) into v_n;\n      v_kept"]] },

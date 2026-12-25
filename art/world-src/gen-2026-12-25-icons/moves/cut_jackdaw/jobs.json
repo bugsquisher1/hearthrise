@@ -5,5 +5,165 @@
   "words": "A giant thieving jackdaw standing on the ground on two legs, glossy black feathers, an ash grey hood, a pale eye, a shiny silver spoon held in one claw.",
   "seed": 504,
   "usage": 1
+ },
+ "idle south": {
+  "job": "0e4efee1-fa54-4426-ba06-da1a15cef3da",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "c59b473a-095b-484f-a27a-dc0f43e63258",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "ed0d7f08-6bf5-42c2-b2ca-0218a0ff93e1",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "f52b5aeb-da90-431e-9ed0-cc627f0df656",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "0738f36d-7b8a-4c85-a78b-3e125e093a6e",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "409d3b9f-1d4c-4668-aa00-1d84f4a2b571",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "0c1e6938-364d-4f37-a03f-858ceeea7d17",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "acc3d9ab-656f-47b1-8576-048aa26d8ef9",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "48d9dad4-22b9-48f9-9d24-f45a181a490d",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "d855bff2-6f0a-44ea-a8a0-5f64ed16f9d5",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "93b59053-8ae9-4dfe-b15a-862c07cf2222",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "57b4ea59-9e71-4866-8a29-1c435c3a9e23",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "9b2cd402-d12d-42e3-8eae-71730e9fdb9f",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "423a916d-60d8-474b-aca2-4bc3493e0d71",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "672348b9-07ef-4277-b6d9-044f6a65a1ce",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "f9eea846-7e04-4f98-bd94-971801358100",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "83b46501-7d5a-49a7-94d4-75875a9d2a5f",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "43744c14-3f6a-439b-bacd-265b45090170",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "45a26b28-c5e1-43f0-8c64-fd6f616f30e3",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "2b5843b1-a173-4127-8d55-aad60bf2b58f",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "d78194a0-2751-431b-abab-c7247bc02fb3",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "e5d01b97-e053-4df0-a13f-f8377fba1b5b",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "759e5b7b-b450-4fa2-adbf-a99af0fff615",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "080a4ece-617f-43b7-907e-6bca5dd77780",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "d8c59a31-94fd-453b-b3d2-ffe693cf6bfe",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "3c637781-215d-4039-9e05-3c159aec955a",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "6cae1264-82b9-43c2-b03c-6e16fe60c3ae",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "aacf83d1-0867-4ac7-b60e-ab05c0409c4c",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "bea7860d-d0ca-4c16-a6f4-28673262663a",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "71c78c8c-84f8-4cb3-9906-124eb0bf98d0",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "7fc3018d-559a-4e23-84a4-6119a9be89c5",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "5f9f9fef-6fd9-46df-89f9-aabad561d20e",
+  "usage": 1
+ },
+ "death south": {
+  "job": "096827eb-6365-42f0-af71-59627ad14ed1",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "0fed7ab4-c5ff-4ed6-acfe-8bfec86d6d02",
+  "usage": 1
+ },
+ "death east": {
+  "job": "25f1fa2a-9970-42c1-af62-30fdeec61e59",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "58fa72a7-82c8-4701-be7d-5a47e32397f9",
+  "usage": 1
+ },
+ "death north": {
+  "job": "b6776675-ffa9-4fb1-8113-aad6de4ac0b8",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "b4dafb1c-c4b1-4ca7-8e0c-49c7e63c40c9",
+  "usage": 1
+ },
+ "death west": {
+  "job": "5a112232-7d3d-4d0b-9195-411793918460",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "1dbf3b0d-8606-41c9-bb9a-0f80d60573c1",
+  "usage": 1
  }
 }

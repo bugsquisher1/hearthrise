@@ -53,7 +53,7 @@ export const SHARE = {
   news_beta_bugs: 'Błędy: zgłoś je w Ustawieniach, w zakładce Pomoc',
   news_xmas_lead: 'Do Hearthrise zawitali Święty Mikołaj, Krampus i Bałwan. Wszystkie trzy stroje są darmowe.',
   news_xmas_who: 'Odblokowane dla: wszystkich bohaterów na koncie, na zawsze',
-  news_xmas_weapons: 'Broń: przy każdym stroju widać każdy rodzaj broni',
+  news_xmas_weapons: 'Broń: wszystkie trzy stroje pasują do każdego rodzaju broni',
   news_xmas_where: 'Zakładanie: Postać, zakładka Strój',
   news_031_loot: 'Łupy: każdy bohater losuje własne',
   months: 'sty lut mar kwi maj cze lip sie wrz paź lis gru',

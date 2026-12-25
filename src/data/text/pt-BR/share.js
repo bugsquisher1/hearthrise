@@ -53,7 +53,7 @@ export const SHARE = {
   news_beta_bugs: 'Erros: relate em Ajustes, na aba Ajuda',
   news_xmas_lead: 'Papai Noel, Krampus e o Boneco de Neve chegaram a Hearthrise. Os três trajes são gratuitos.',
   news_xmas_who: 'Liberados para: todos os heróis da sua conta, para sempre',
-  news_xmas_weapons: 'Armas: todos os tipos de arma aparecem com cada traje',
+  news_xmas_weapons: 'Armas: os três trajes funcionam com todos os tipos de arma',
   news_xmas_where: 'Equipar: em Personagem, na aba Traje',
   news_031_loot: 'Espólios: cada herói sorteia os próprios itens',
   months: 'jan fev mar abr mai jun jul ago set out nov dez',

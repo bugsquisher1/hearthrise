@@ -73,7 +73,7 @@ export const SHARE_TEXT = Object.freeze({
   /* the Christmas gift's card (Tyler 2026-12-25: a free outfit set for everyone) */
   news_xmas_lead: 'Santa, Krampus and the Snowman came to Hearthrise. All three outfits are free.',
   news_xmas_who: 'Unlocked for: every hero on your account, permanently',
-  news_xmas_weapons: 'Weapons: every weapon type is shown with each outfit',
+  news_xmas_weapons: 'Weapons: all three outfits work with every weapon type',
   news_xmas_where: 'Equip: in Character, under Outfit',
   months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
 });

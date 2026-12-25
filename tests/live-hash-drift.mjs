@@ -821,6 +821,10 @@ export const UNREAD_PATCHERS = {
     'hr_flame_stoke_set', 'hr_hearth_burn', 'hr_company_wear_apply', 'hr_companion_equip', 'hr_carry_over', 'hr_town_sinks_view',
     'hr_hunt_open_refusal', 'hr_setup_gear_follow', 'hr_flame_temper_settle', 'hr_hunt_enter_for', 'hr_town_show', 'hr_scroll_use'],
     why: 'the same loop as 1705, over 31 bodies, md5-pinned before and after; its other functions are plain create or replace' },
+  '2835-carry-item-lock.sql': { patches: ['hr_carry_target'],
+    why: 'the same loop as 1705, over one body, md5-pinned before' },
+  '2836-signature-own-price.sql': { patches: ['hr_piece_sell', 'hr_trait_pieces_view', 'hr_market_piece_list'],
+    why: 'the same loop as 1705, over three bodies, each md5-pinned before; hr_signature_hours_pm and hr_piece_bid are plain create or replace' },
   '2392-early-goods-orders.sql': { patches: ['hr_hunt_after_trade_start'],
     why: 'one body read by a signature constant (c_fn) and written back with one comment line and its lines added before c_was; hr_bench_buy_shown is a plain create or replace' },
 };

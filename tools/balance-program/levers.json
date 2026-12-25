@@ -9881,8 +9881,8 @@
      "binding": "POWER"
     }
    ],
-   "definition": "on the scale each level of a combat skill over or under the usual one (danger.usual-skill) counts weightSkillPm / 1000 steps for the first skillFullLevels, weightSkillPastPm / 1000 past them; + skill on worn gear counts weightSkillPm whole on top (src/core/bands.js skillPartPm). The weapon's skill moves blows and heals, Defense the blows taken (member.js heroSnapshot skillOffPm, skillDefPm; src/core/hunt/amount.js offensePm and defensePm)",
-   "range": "weightSkillPm x skillFullLevels about one gear tier (20 steps): the owner's pick, 2026-12-24 (\"As strong as a gear tier\"). weightSkillPastPm well under weightSkillPm, so training never stands in for gear",
+   "definition": "on the scale each level of a combat skill over or under the usual one (danger.usual-skill) counts weightSkillPm / 1000 steps; past skillFullLevels under it each counts weightSkillPastPm / 1000, and over it there is no such line; + skill on worn gear counts weightSkillPm whole on top (src/core/bands.js skillPartPm). The weapon's skill moves blows and heals, Defense the blows taken (member.js heroSnapshot skillOffPm, skillDefPm; src/core/hunt/amount.js offensePm and defensePm)",
+   "range": "weightSkillPm x skillFullLevels about one gear tier (20 steps): the owner's pick, 2026-12-24 (\"As strong as a gear tier\"). weightSkillPastPm well under weightSkillPm, so a hero new to a weapon is not crushed; no soft cap over the usual skill (owner, 2026-12-25)",
    "touches": "how far a trained hero or a style switcher holds from its Level's reference, a Tower weapon's + skill, and what a paid night of training is worth (tests/combat-training.mjs CT-WORTH); nothing for a hero at its usual skill",
    "outcomes": [
     "dps",
@@ -9918,7 +9918,7 @@
     "asserts": [
      {
       "file": "tests/hunt-core/danger.mjs",
-      "what": "skill: the weapon skill moves the blows dealt and Defense the blows taken, ten levels whole, on the scale only",
+      "what": "skill: the weapon skill moves the blows dealt and Defense the blows taken, every level over the usual whole, on the scale only",
       "reads": [
        "POWER"
       ]
@@ -9940,8 +9940,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED by the owner; the first build of the rule MEASURED over 450 played hunts on six grounds (2026-12-24)",
-   "authored": "44563117961eeeef"
+   "evidence": "STATED by the owner; the first build of the rule MEASURED over 450 played hunts on six grounds (2026-12-24); with no cap over the usual, 20 and 30 levels ahead in the weapon skill read +13 to +25% and +25 to +31% party XP at Levels 41, 80 and 150, and 30 ahead in Defense 22 to 34% less taken (2026-12-25)",
+   "authored": "3e89f75378f855c9"
   },
   {
    "id": "danger.usual-skill",

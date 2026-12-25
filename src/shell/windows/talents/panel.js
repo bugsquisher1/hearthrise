@@ -21,7 +21,7 @@ import { traitSentence } from '../../../render/trait-lines.js';
 import { whole } from '../../../render/format.js';
 import { dec } from '../../../data/lang.js';
 import { nameOf as heroName } from '../../../session/item-sections.js';
-import { bothLeft, changesOf, commits, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
+import { bothLeft, changesOf, commits, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FIRST_FX, firstLeft, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
   reachBonus, reachRank, roadOf, roadsOf, roadsOpen, saysAll, share, signed, stateOf, stepName, stepsOn, switched, toneOf, totalsOf, VOW, whyWords, withBoth } from './reading.js';
 
 const MAX = ROAD_RULES.hearthMax;
@@ -110,7 +110,8 @@ const learnedOf = (r, v, c) => {
 /* what learning a step gives and its press, under the step's own head or the Road's */
 function rankParts(v, p, r) {
   const after = changesFor(v, p, 'roads.after'), each = [sec(t('roads.each_rank')), ...fx(saysAll(r.rank, v.weapon))];
-  return [...(after.length ? [more(each)] : each), ...after, ...(p ? [takeAct(v, p, t('roads.learn_ranks', { count: p.n }))] : [])];
+  const first = p && firstLeft(v) ? [gap, sec(t('roads.first_steps', { n: ROAD_RULES.firstSteps })), ...fx(saysAll([FIRST_FX], v.weapon))] : [];
+  return [...(after.length ? [more(each)] : each), ...first, ...after, ...(p ? [takeAct(v, p, t('roads.learn_ranks', { count: p.n }))] : [])];
 }
 const vowSays = (v, r) => [sec(t('roads.benefit')), ...fx(saysAll(r.vow.fx, v.weapon)), gap, sec(t('roads.drawback')), ...fx(saysAll(r.vow.cost, v.weapon), true)];
 const vowParts = (v, p, r) => [...vowSays(v, r), ...changesFor(v, p, 'roads.after'), ...(p ? [takeAct(v, p, t('roads.take_vow'))] : [])];

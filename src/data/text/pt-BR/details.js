@@ -114,6 +114,7 @@ export const DETAILS = {
   ranged_strength_tip: 'Aumenta o dano com armas à distância.',
   magic_strength_tip: 'Aumenta o dano e a cura com armas mágicas.',
   plus_dealt: '{pct} de dano e cura por nível de habilidade.',
+  first_damage: 'Dano no Porão do Moinho e no Esgoto',
   plus_taken: '{pct} de dano sofrido por nível de habilidade.',
   equip_on: 'Equipar em {hero}',
   replace: 'Substituir {item}',

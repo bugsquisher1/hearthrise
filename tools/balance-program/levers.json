@@ -5886,6 +5886,66 @@
    "authored": "48e091f1d70e1f8c"
   },
   {
+   "id": "amount.first-bonus",
+   "category": "base-damage",
+   "name": "What the first helmet, legs and boots add to a hero's blows on the two starting grounds",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "text": "firstBonus: Object.freeze({ grounds: Object.freeze(['mill_cellar', 'millrace_sewer']), slots: Object.freeze({ helmet: 160, pants: 210, boots: 110 }) }),",
+     "binding": "AMOUNT"
+    },
+    {
+     "file": "src/core/hunt/amount.js",
+     "text": "export const firstBonus = (g, u) => (g && FIRST.grounds.includes(g.id) ? (10000 + FIRST_SET - int(u.emptyBp) + int(u.roads && u.roads.first)) / 10000 : 1);",
+     "binding": "firstBonus"
+    }
+   ],
+   "definition": "on the Mill Cellar and the Sewer every blow of a hero x (1 + (its filled slots' shares + its first Road Talents' firstStepBp) / 10000); never under 1, and 1 on every other ground; heals and blows taken never read it",
+   "range": "hundredths of a percent, 350 to 600 together: with the first Talents about 10 to 15% XP an hour for a party that hunts the Sewer (owner 2026-12-25)",
+   "touches": "a hero's first hours",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-HERO-POWER"
+   ],
+   "reach": {
+    "feeds": 6,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "mixed: data and code",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "first: a filled slot adds its share there, an empty one takes nothing anywhere",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "every matrix kit wears all three pieces",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-25; docs/design/redesign/12-targets.md section 43)",
+   "authored": "daa75f80705b0599"
+  },
+  {
    "id": "amount.pressure",
    "category": "monster-stats",
    "name": "What a monster's row blow lands at a gap of 0",
@@ -13778,12 +13838,17 @@
      "binding": "ROAD_RULES"
     },
     {
+     "file": "src/data/roads.js",
+     "text": "firstStepBp: 150,",
+     "binding": "ROAD_RULES"
+    },
+    {
      "file": "src/core/roads.js",
      "text": "road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),",
      "binding": "pointsAt"
     }
    ],
-   "definition": "one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; an unspent point costs nothing but itself",
+   "definition": "one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; each of the first firstSteps Road steps on the weapon in hand also adds firstStepBp of damage on the two starting grounds; an unspent point costs nothing but itself",
    "range": "Level 61: 26 Road and 30 Hearth Points; Level 1000: 57 and 60. Bonus Ranks never past 5 ranks a line (endless ones broke 8 of 24 Roads). First Vow 30, second Vow 200, both Talents from 300, at most 5",
    "touches": "how many Talents a hero holds at a Level and what the late Levels still add",
    "outcomes": [
@@ -13842,13 +13907,14 @@
      "src/data/roads.js: roadPoints: 26,",
      "src/data/roads.js: bonusTop: 5,",
      "src/data/roads.js: bothFrom: 300,",
+     "src/data/roads.js: firstStepBp: 150,",
      "src/core/roads.js: road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),"
     ],
     "existingPatches": []
    },
    "flags": [],
    "evidence": "MEASURED (2026-12-23, 72 four-hero hunts at Levels 22 to 200)",
-   "authored": "efafced8dec10e86"
+   "authored": "e3fa6d6445e8b6d6"
   },
   {
    "id": "roads.nodes",
@@ -21356,6 +21422,7 @@
    "keys": [
     "armorSteps",
     "axe",
+    "boots",
     "dawn_whetstone",
     "dawnpoint_arrows",
     "dawnpoint_bolts",
@@ -21366,6 +21433,7 @@
     "grimoire",
     "hammer",
     "heavy",
+    "helmet",
     "iron_arrows",
     "iron_bolts",
     "iron_whetstone",
@@ -21376,6 +21444,7 @@
     "mithril_bolts",
     "mithril_whetstone",
     "neutral",
+    "pants",
     "pressurePm",
     "ranged",
     "rollSpreadPm",
@@ -21391,7 +21460,14 @@
     "sword",
     "wardSteps"
    ],
-   "typed": 38
+   "typed": 41
+  },
+  "src/core/hunt/amount.js#firstBonus": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 2
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {
    "pin": "count",
@@ -22172,6 +22248,8 @@
     "bothFrom",
     "bothMax",
     "favoredLevel",
+    "firstStepBp",
+    "firstSteps",
     "half",
     "hearthMax",
     "hearthPoints",
@@ -22185,7 +22263,7 @@
     "steadyTo",
     "vowLevel"
    ],
-   "typed": 22
+   "typed": 24
   },
   "src/core/roads.js#pointsAt": {
    "pin": "count",

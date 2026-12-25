@@ -19,7 +19,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { LIMITS, LINES, EFFECTS, LASTING_TYPE, ARMORED_ROLES } from '../../data/roads.js';
+import { ROAD_RULES, LIMITS, LINES, EFFECTS, LASTING_TYPE, ARMORED_ROLES } from '../../data/roads.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { COMBAT_BALANCE } from '../combat.js';
@@ -39,10 +39,14 @@ const ON_BLOW = Object.keys(EFFECTS).filter((k) => EFFECTS[k].to === 'self' && E
 /** The grants of member hero `hero` at `level`, or null for one that was handed no build (hunt-spawn.js heroSetup `roads`). */
 export const roadGrants = (hero, level) => (hero && hero.roads ? grantsOf(standingBuild(hero.roads, level)) : null);
 
+/* THE FIRST ROAD STEPS (src/data/roads.js firstSteps): what the first few a hero learned on the weapon in its hands add to its blows on a starting
+   ground (amount.js firstBonus). */
+const firstOf = (g) => ROAD_RULES.firstStepBp * Math.min(ROAD_RULES.firstSteps, n(g.walked));
+
 /**
  * WHAT EVERY HERO OF A PARTY PLAYS WITH: `list`, one grant (or null) a hero; answers one frozen record a hero, or null when no hero of the
  * party has a build:
- *   { dealt, crit, taken, party: { dealt, taken }, foes, mana, counter, lowTaken, packTaken, heal ... hp, on: { effect: bp } | null, types, roles, rolesBp }
+ *   { dealt, crit, taken, party: { dealt, taken }, foes, mana, counter, lowTaken, packTaken, heal ... hp, first, on: { effect: bp } | null, types, roles, rolesBp }
  */
 export function partyRoads(list) {
   if (!list.some(Boolean)) return null;
@@ -61,7 +65,7 @@ export function partyRoads(list) {
     for (const k of PLAIN) o[k] = n(self[k]);
     const on = {};
     for (const k of ON_BLOW) if (self[k]) on[k] = self[k];
-    return Object.freeze({ ...o, on: Object.keys(on).length ? Object.freeze(on) : null, types: g ? g.types : null, roles: g ? g.roles : null, rolesBp: g ? g.rolesBp : 0 });
+    return Object.freeze({ ...o, first: g ? firstOf(g) : 0, on: Object.keys(on).length ? Object.freeze(on) : null, types: g ? g.types : null, roles: g ? g.roles : null, rolesBp: g ? g.rolesBp : 0 });
   });
 }
 

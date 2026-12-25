@@ -14,17 +14,19 @@
 //     a big find                    the same event raised by src/shell/alerts.js with `find`: a Very Rare or Signature this account found
 //     a chime (boss, Level, rare, buy, sell) that played also leaves its line in the chat's System tab (./sound-lines.js)
 //     the place on screen           its background sound (src/render/ambience.js), read again once a second and as the page is shown or hidden
+//     music                         a calm tune now and then, long rests between (src/render/music.js), on the same second
 //                                   Loaded by an import() after sign-in (src/shell/watch-doors.js), never on the boot path.
 //   soundLevelOf(heroes)           PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
 // Display only: nothing here gates, spends or writes a number (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
-import { AMBIENT_ON, AMBIENT_VOLUME, SOUND_ON, INTENT_SOUNDS, REFUSE_QUIET, ASK_LATE_MS } from '../data/sounds.js';
-import { SOUND_VOLUME, SOUND_CUE } from '../data/sound-switches.js';
+import { AMBIENT_ON, AMBIENT_VOLUME, MUSIC_VOLUME, INTENT_SOUNDS, REFUSE_QUIET, ASK_LATE_MS } from '../data/sounds.js';
+import { SOUND_ON, SOUND_VOLUME, SOUND_CUE } from '../data/sound-switches.js';
 import { SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK } from '../data/play-switches.js';
 import { switchOn, switchValue } from '../session/player-switch.js';
 import { uiIron } from '../render/ui-skin.js';
 import { mountSoundPlayer, playSound, soundPage } from '../render/sound.js';
 import { createAmbience } from '../render/ambience.js';
+import { createMusic } from '../render/music.js';
 import { cueSoundOf, edgeOf } from '../hunt-view/hunt-sounds.js';
 import { cueLine, askLine, createBlessedNote, createLevelNote } from './sound-lines.js';
 import { nameOf } from '../session/item-sections.js';
@@ -51,12 +53,11 @@ export function askSoundOf(entry, pressed) {
 /** @returns {{ destroy(): void }} */
 export function mountSoundWatch(win, account) {
   const heroes = () => (account && typeof account.characters === 'function' ? account.characters() : []);
-  /* the shares, and sound behind another window: a pick anyone made counts; the new interface's default is on */
   const level = () => {
-    const hs = heroes(), picked = hs.some((h) => h.record && h.record.residue && h.record.residue[SOUND_BACK.field]);
+    const hs = heroes();
     return Object.assign(soundLevelOf(hs), { shares: { fight: switchValue(hs, SFX_FIGHT), loot: switchValue(hs, SFX_LOOT), ui: switchValue(hs, SFX_UI) },
-      ambientOn: switchOn(hs, AMBIENT_ON), ambient: switchValue(hs, AMBIENT_VOLUME),
-      back: picked || uiIron(win.document) ? switchOn(hs, SOUND_BACK) : undefined });
+      ambientOn: switchOn(hs, AMBIENT_ON), ambient: switchValue(hs, AMBIENT_VOLUME), music: switchValue(hs, MUSIC_VOLUME),
+      back: switchOn(hs, SOUND_BACK) });
   };
   mountSoundPlayer(win, level);
   const say = (text, news) => { const chat = account && account.social && account.social.chat; if (text && chat && chat.note) chat.note(text, news); };
@@ -86,13 +87,16 @@ export function mountSoundWatch(win, account) {
     return { scene: pane && pane.getAttribute('data-scene'), huntId: h ? h.huntId : null, night: !!pane && pane.hasAttribute('data-night') };
   };
   const air = createAmbience({ win, sound: soundPage, level, place });
-  const beat = win.setInterval ? win.setInterval(air.tick, PLACE_MS) : 0;
-  doc.addEventListener('visibilitychange', air.tick);
+  const tune = createMusic({ win, sound: soundPage, level, place });
+  const listen = () => { air.tick(); tune.tick(); };
+  const beat = win.setInterval ? win.setInterval(listen, PLACE_MS) : 0;
+  doc.addEventListener('visibilitychange', listen);
   let armed = false;   // a press's event is being handled: an ask begun now is that press's
   const arm = () => { armed = true; win.setTimeout(() => { armed = false; }, 0); };
   const pressedAsks = new Set();
   const onClick = (e) => {
     arm();
+    if (e.target && e.target.closest && e.target.closest('[data-hs-act="sound"]')) win.setTimeout(() => { const p = soundPage(); if (p) p.wake(); listen(); }, 0);   // the speaker (launcher.js) has turned by then
     const t = e.target && e.target.closest ? e.target.closest(CONTROL) : null;
     if (t && !t.disabled && t.getAttribute('aria-disabled') !== 'true') playSound('click');
   };
@@ -110,6 +114,6 @@ export function mountSoundWatch(win, account) {
     })
     : () => {};
   return {
-    destroy() { win.clearInterval && win.clearInterval(beat); doc.removeEventListener('visibilitychange', air.tick); air.stop(); off(); offHeroes(); for (const stop of eyes.values()) stop(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
+    destroy() { win.clearInterval && win.clearInterval(beat); doc.removeEventListener('visibilitychange', listen); air.stop(); tune.stop(); off(); offHeroes(); for (const stop of eyes.values()) stop(); win.removeEventListener(SOUND_CUE, onCue); doc.removeEventListener('click', onClick, true); doc.removeEventListener('keydown', onKey, true); },
   };
 }

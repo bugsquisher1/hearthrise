@@ -331,6 +331,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_amb_h: 'Wind, fire, water and other sounds of each place.',
   row_vamb: 'Background Sound Volume',
   row_vamb_h: 'Scales with Sound Volume.',
+  row_vmus: 'Music Volume',
+  row_vmus_h: 'Calm music, played now and then. Scales with Sound Volume.',
   row_bg: 'Play Sound in Background',
   row_bg_h: 'Keeps playing sound while another window is in use.',
 

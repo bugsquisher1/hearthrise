@@ -294,6 +294,8 @@ export const SETWIN = {
   row_amb_h: 'Wiatr, ogień, woda i inne odgłosy każdego miejsca.',
   row_vamb: 'Głośność otoczenia',
   row_vamb_h: 'Procent ustawienia „Głośność dźwięku”.',
+  row_vmus: 'Głośność muzyki',
+  row_vmus_h: 'Spokojna muzyka, odtwarzana co jakiś czas. Procent ustawienia „Głośność dźwięku”.',
   row_bg: 'Odtwarzaj dźwięk w tle',
   row_bg_h: 'Odtwarza dźwięk także wtedy, gdy używane jest inne okno.',
   row_desk: 'Powiadomienia na pulpicie',

@@ -56,6 +56,8 @@ export const SETTINGS = {
   'Show bleed stack count over monsters during a hunt.': 'Mostra as cargas de Sangramento sobre os monstros durante uma caçada.',
   'Show bleed stack count over bosses during a hunt.': 'Mostra as cargas de Sangramento sobre os chefes durante uma caçada.',
   'Background Sound': 'Sons do Ambiente',
+  'Music Volume': 'Volume da Música',
+  'Calm music, played now and then. Scales with Sound Volume.': 'Música calma, tocada de vez em quando. Porcentagem do Volume do Som.',
   'Sound volume': 'Volume do som',
   'Opens or closes the Hunts window.': 'Abre ou fecha a janela Caçadas.',
   'Open Inventory': 'Abrir Inventário',

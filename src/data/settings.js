@@ -51,8 +51,8 @@ import { ACCOUNT_GRACE_DAYS } from './account-rules.js';
 import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
-import { AMBIENT_ON, SOUND_ON } from './sounds.js';
-import { SOUND_VOLUME } from './sound-switches.js';
+import { AMBIENT_ON, MUSIC_VOLUME } from './sounds.js';
+import { SOUND_ON, SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
 import { LANGUAGES, LANGUAGE_PICK } from './lang.js';
 import { SHOW_EVERY_WINDOW, STACK_WINDOWS } from './the-path.js';
@@ -214,6 +214,12 @@ const SOUND_ROWS = [row({
   help: 'Wind, fire, water and other sounds of each place.',
   type: 'toggle', default: AMBIENT_ON.defaultOn,
   bind: Object.freeze({ store: 'switch', field: AMBIENT_ON.field, sw: AMBIENT_ON }),
+}), row({
+  id: 'sound.music', category: 'sound', label: 'Music Volume',
+  help: 'Calm music, played now and then. Scales with Sound Volume.',
+  type: 'slider', default: MUSIC_VOLUME.initial,
+  options: Object.freeze({ min: MUSIC_VOLUME.min, max: MUSIC_VOLUME.max, step: MUSIC_VOLUME.step, unit: '%' }),
+  bind: Object.freeze({ store: 'switch', field: MUSIC_VOLUME.field, sw: MUSIC_VOLUME }),
 })];
 
 /* ── Interface: show or hide each HUD panel, then the HUD layout window (fade, put back a moved panel, reset) ── */

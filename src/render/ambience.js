@@ -8,14 +8,15 @@
 //                                    second and as the page is shown or hidden): a new place's layers fade in over FADE_S as the last one's fade out
 //
 // IT NEVER HURRIES THE GAME: nothing is fetched before the player's first press, the sound effects' own files, and a place that has a mix; then only
-// that place's two or three loops, one after another. The last place's decoded loops go with it. A hidden page is silent whatever the player's
-// picks are (a hunt left in a tab plays its big moments there, never an hour of wind), and a silent bed runs no source at all.
+// that place's two or three loops, one after another. The last place's decoded loops go with it. A hidden page is silent unless the
+// player picked sound in the background, and a silent bed runs no source at all.
 //
 // A LOOP HAS NO SEAM: each file is a circle of `sec` seconds and a little more (tools/audio/make-ambience.mjs), so the stretch from LOOP_LEAD_S / 2 on,
 // `sec` long, joins itself wherever a browser's decoder put the first sample. Two copies half a loop apart, left and right, make a wide place out
 // of one small file. Display only (CLAUDE.md §6). It never throws: a lost file is a quieter place.
 // ════════════════════════════════════════════════════════════════════════
 import { AMBIENCE_DIR, AMBIENT_GAIN, FADE_S, HALL, HOME, LAYERS, LOOP_LEAD_S, PLACES, TOWER, TOWN, TOWN_NIGHT } from '../data/ambience.js';
+import { pageHeard } from './sound.js';
 import { BUILD } from '../build-info.js';
 import { siteBytes } from '../utils/site-file.js';
 
@@ -96,7 +97,7 @@ export function createAmbience({ win, sound, level, place }) {
       const p = sound(), ctx = p && p.ctx;
       if (!ctx || ctx.state !== 'running') return;
       const lv = level() || {}, doc = win.document;
-      const heard = !doc.hidden && !(lv.back === false && doc.hasFocus && !doc.hasFocus());
+      const heard = pageHeard(doc, lv);
       const loud = heard ? ambientGain(lv) : 0, now = loud > 0 ? mixOf(place()) : null;
       if (now !== mix) { leave(ctx); mix = now; if (now) enter(ctx, p, now, loud); return; }
       if (bed && bed.loud !== loud) { bed.loud = loud; bed.gain.gain.setTargetAtTime(loud, ctx.currentTime, 0.1); }

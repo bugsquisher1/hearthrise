@@ -1,6 +1,6 @@
 # Hearthrise audio: sources and licence
 
-Every sound in `assets/audio/` is cut and layered here from recordings their makers put in the public domain (CC0 1.0). No credit is owed; the makers are named because they deserve it. Each licence was read on the source's own page on 2026-12-25.
+Every sound in `assets/audio/sfx/` and `assets/audio/ambience/` is cut and layered here from recordings their makers put in the public domain (CC0 1.0). No credit is owed; the makers are named because they deserve it. Each licence was read on the source's own page on 2026-12-25.
 
 | Files | Built by |
 |---|---|
@@ -46,6 +46,16 @@ A few layers are noise made in code under the recordings: the air of a spell and
 | `drop-1`, `drop-2`, `drop-3`, `drop-4` | Drops of water #1 | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/drops-of-water-1-s1384.html |
 | `creak-1`, `creak-2`, `creak-3`, `creak-4` | Creaking barn door | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/creaking-barn-door-s0539.html |
 | `branch` | Wind and tree squeaks | Joseph Sardin (BigSoundBank) | https://bigsoundbank.com/wind-and-tree-squeaks-s1051.html |
+
+## The music (`music/*.mp3`), all CC0 1.0
+
+Whole tracks, brought to one loudness (-20 LUFS) and encoded at 80 kbps with ffmpeg; nothing else is changed. Played by `src/render/music.js`, named on the Credits page.
+
+| File | Track | Author | Source |
+|---|---|---|---|
+| `a-new-town.mp3` | A New Town (RPG Theme) | The Cynic Project (cynicmusic.com, pixelsphere.org), who asks to be credited | https://opengameart.org/content/a-new-town-rpg-theme |
+| `the-old-tower-inn.mp3` | Medieval: The Old Tower Inn | RandomMind | https://opengameart.org/content/medieval-the-old-tower-inn |
+| `exploration.mp3` | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
 
 To change a sound, edit its recipe and run its tool (needs ffmpeg). The build is byte-stable with one encoder: the same recipe makes the same file.
 

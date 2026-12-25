@@ -146,6 +146,12 @@
 .hs-launch-word { font-size: var(--t-micro); line-height: 1; white-space: nowrap; }
 /* The first-minute pointer (launcher.js): one line hanging under the Hunts icon, the first in the row. */
 .hs-launchers { position: relative; }
+/* the speaker: every sound on or off. Drawn 8x7, shown three times that */
+.hs-sound { flex: none; display: grid; place-items: center; width: 44px; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.hs-sound:hover { background: var(--bg-2); }
+.hs-sound:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.hs-sound > i { width: 24px; height: 21px; image-rendering: pixelated; background: url('../../assets/ui/iron/door/sound-off.png') 0 0 / 24px 21px no-repeat; }
+.hs-sound[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/door/sound.png'); }
 /* A Forged Steel popup (the thin steel frame, solid), the gold bar at its left: the game is speaking to you. */
 .hs-pointer {
   position: absolute; top: calc(100% + 12px); left: 10px; z-index: 5; width: 260px; margin: 0; padding: 4px 8px 6px 14px;

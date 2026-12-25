@@ -10,8 +10,9 @@
 //          the scene's cue is a page event (heavy read on the target) and its row is picked from that event's detail
 //   SND-4  asks: an accepted buy/sell/work plays its row, a refusal a press started plays refuse, a background refusal,
 //          a closed session and a bad local ask are silent
-//   SND-5  the level is the player's two switches, the newest pick any open hero holds; defaults on at 60%
-//   SND-6  the player: silent until the page is used (autoplay rules), then each row decoded once; off, volume 0, a hidden
+//   SND-5  the level is the player's two switches, the newest pick any open hero holds; defaults off (owner 2026-12-25), at 60%; a player
+//          who had set a volume and never pressed Sound stays on; an off press stays off
+//   SND-6  the player: MUTED COSTS NOTHING, no AudioContext and no file until the switch is on, and the speaker's own press starts it; silent until the page is used (autoplay rules), then each row decoded once; off, volume 0, a hidden
 //          page, a row inside its gap and a full set of voices are silent; volume follows the slider; a row's versions take turns
 //   SND-4b the watch on a page: an ask the press itself began and the server refused buzzes; a refused ask the game chains on
 //          after the press (a later task) is silent; an accepted buy plays buy
@@ -29,6 +30,10 @@
 //   SND-12 every recording the sounds are cut from (art/audio-src) is a row of assets/audio/CREDITS.md with its source page, and no recipe has an
 //          oscillator in it (owner 2026-12-25: "too beepy", "TOO retro")
 //
+//   SND-13 the music: every track has its file and its credit; nothing is asked for while muted, at Music Volume 0 or before a place has been heard
+//          a while; one track at a time, with a rest of minutes after it; held in a hidden tab, stopped by the switch
+//   SND-14 the speaker stands in the icon row on both looks, says its state, and a press turns the switch for every hero
+//
 // ci-step: client-guards | Sound - effects for the big moments, only when switched on, heard and asked for
 // ci-run: node tests/sound.mjs
 // ════════════════════════════════════════════════════════════════════════
@@ -36,12 +41,15 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAlertCenter } from '../src/shell/alerts.js';
-import { SOUNDS, SOUND_DIR, SOUND_ON, AMBIENT_ON, AMBIENT_VOLUME, ASK_LATE_MS, blowSoundOf } from '../src/data/sounds.js';
-import { SOUND_VOLUME } from '../src/data/sound-switches.js';
+import { SOUNDS, SOUND_DIR, AMBIENT_ON, AMBIENT_VOLUME, MUSIC_VOLUME, ASK_LATE_MS, blowSoundOf } from '../src/data/sounds.js';
+import { SOUND_ON, SOUND_VOLUME } from '../src/data/sound-switches.js';
 import { huntSoundOf, cueDue, cueSoundOf, edgeOf, ON_SCREEN_MS, LATE_MS } from '../src/hunt-view/hunt-sounds.js';
 import { huntCue } from '../src/hunt-view/sound-cues.js';
 import { weightOf } from '../src/hunt-view/combat-juice.js';
 import { SOUND_CUE } from '../src/data/sound-switches.js';
+import { TRACKS, PLAYLISTS, REST_S, FIRST_S, MUSIC_DIR } from '../src/data/music.js';
+import { MUSIC } from '../src/data/credits.js';
+import { createMusic } from '../src/render/music.js';
 import { RUNTIME_MODULES } from '../tools/lib/site-delivery.mjs';
 import { cueLine, askLine, createBlessedNote, createLevelNote } from '../src/shell/sound-lines.js';
 import { ChatStore } from '../src/social/chat-store.js';
@@ -133,10 +141,12 @@ ok(askSoundOf({ verb: 'shop_buy', result: { ok: false, error: 'closed' } }, true
 
 /* SND-5 */
 const hero = (res) => ({ record: { residue: res } });
-ok(JSON.stringify(soundLevelOf([])) === JSON.stringify({ on: true, volume: 60 }), 'SND-5 defaults: on, 60%');
+ok(JSON.stringify(soundLevelOf([])) === JSON.stringify({ on: false, volume: 60 }), 'SND-5 defaults: muted, 60%');
+ok(soundLevelOf([hero({ sfxVol: { v: 40, at: 5 } })]).on === true, 'SND-5 a player who set a volume and never pressed Sound keeps their sound');
+ok(soundLevelOf([hero({ sfxVol: { v: 40, at: 5 }, sfxOn: { on: false, at: 2 } })]).on === false, 'SND-5 an off press is off, whatever the volume');
 const lv = soundLevelOf([hero({ sfxVol: { v: 30, at: 5 }, sfxOn: { on: true, at: 9 } }), hero({ sfxVol: { v: 80, at: 7 }, sfxOn: { on: false, at: 3 } })]);
 ok(lv.volume === 80 && lv.on === true, 'SND-5 the newest pick of each switch wins: ' + JSON.stringify(lv));
-ok(RESIDUE_FIELDS.includes(SOUND_ON.field) && RESIDUE_FIELDS.includes(SOUND_VOLUME.field) && RESIDUE_FIELDS.includes(AMBIENT_ON.field) && RESIDUE_FIELDS.includes(AMBIENT_VOLUME.field), 'SND-5 the switches are allowlisted residue');
+ok(RESIDUE_FIELDS.includes(SOUND_ON.field) && RESIDUE_FIELDS.includes(SOUND_VOLUME.field) && RESIDUE_FIELDS.includes(AMBIENT_ON.field) && RESIDUE_FIELDS.includes(AMBIENT_VOLUME.field) && RESIDUE_FIELDS.includes(MUSIC_VOLUME.field) && SOUND_ON.heldBy.every((f) => RESIDUE_FIELDS.includes(f)), 'SND-5 the switches are allowlisted residue');
 
 /* SND-6: a fake Web Audio page */
 function fakePage() {
@@ -162,6 +172,13 @@ const page = fakePage();
 let level = { on: true, volume: 60 };
 const P = mountSoundPlayer(page.win, () => level);
 ok(playSound('click') === false && page.made.length === 0, 'SND-6 nothing sounds and no AudioContext exists before the page is used');
+{
+  const was = level;
+  for (const off of [{ on: false, volume: 60 }, { on: true, volume: 0 }]) { level = off; page.fire('pointerdown'); page.fire('click'); P.wake(); }
+  ok(page.made.length === 0 && P.loading === null, 'SND-6 muted: no AudioContext, no file');
+  level = was; P.wake();
+  ok(page.made.length === 1 && P.loading !== null, 'SND-6 the speaker\'s press starts it at once');
+}
 page.fire('pointerdown');
 await P.loading;
 ok(page.made.length === 1 && P.ctx.state === 'running', 'SND-6 the first touch makes and resumes the AudioContext');
@@ -237,12 +254,15 @@ for (const [id, l] of Object.entries(LAYERS)) {
   air.tick(); await settle();
   ok(old.every((s) => !live.has(s)) && live.size === 6, 'SND-11 a new place takes over: ' + live.size);
   for (const [why, off, on] of [['a hidden page', () => { doc.hidden = true; }, () => { doc.hidden = false; }], ['Background Sound off', () => { l = { ...lvl, ambientOn: false }; }, () => { l = lvl; }],
-    ['Sound off', () => { l = { ...lvl, on: false }; }, () => { l = lvl; }], ['another window in use, sound in background off', () => { l = { ...lvl, back: false }; doc.hasFocus = () => false; }, () => { l = lvl; doc.hasFocus = () => true; }]]) {
+    ['Sound off', () => { l = { ...lvl, on: false }; }, () => { l = lvl; }], ['another window in use', () => { l = { ...lvl, back: false }; doc.hasFocus = () => false; }, () => { l = lvl; doc.hasFocus = () => true; }]]) {
     off(); air.tick(); await settle();
     ok(live.size === 0 && air.playing === 0, 'SND-11 ' + why + ': no source runs');
     on(); air.tick(); await settle();
     ok(live.size === 6, 'SND-11 ' + why + ', then back: it plays');
   }
+  doc.hidden = true; l = { ...lvl, back: true }; air.tick(); await settle();
+  ok(live.size === 6, 'SND-11 a hidden page, sound in background picked: it plays on');
+  doc.hidden = false; l = lvl;
   at = { scene: 'hunt', huntId: 'the_icehouse' }; air.tick(); at = { scene: 'home' }; air.tick(); await settle();
   ok(air.playing === 2 && live.size === 2, 'SND-11 a place left before its loops land never plays over the next: ' + live.size);
   air.stop();
@@ -256,7 +276,7 @@ for (const [id, l] of Object.entries(LAYERS)) {
   page2.win.setTimeout = (fn) => setTimeout(fn, 0);
   page2.win.document = { hidden: false, addEventListener: (k, fn) => { docL[k] = fn; }, removeEventListener() {} };
   const notes = [];
-  const account = { social: { chat: { note: (text, news) => notes.push([text, news]) } }, characters: () => [], intents: { subscribe: (fn) => { ledgerL.add(fn); return () => ledgerL.delete(fn); } } };
+  const account = { social: { chat: { note: (text, news) => notes.push([text, news]) } }, characters: () => [hero({ sfxOn: { on: true, at: 1 } })], intents: { subscribe: (fn) => { ledgerL.add(fn); return () => ledgerL.delete(fn); } } };
   const w = mountSoundWatch(page2.win, account);
   page2.fire('pointerdown');
   await new Promise((r) => setTimeout(r, 5));
@@ -301,7 +321,7 @@ for (const iron of [true, false]) {
   const pg = fakePage(), notes = [], subs = new Set(), rec = { level: { xp: 9, level: 4, into: 0, need: 9 }, hunt: { session_id: 's1', hunt_id: 'mill_cellar', ended: false, hero: { unit: 1, name: 'Nia' } } };
   pg.win.setTimeout = (fn) => setTimeout(fn, 0);
   pg.win.document = { hidden: false, addEventListener() {}, removeEventListener() {}, documentElement: { getAttribute: () => (iron ? 'iron' : null) } };
-  const cs = { slot: 0, status: 'ready', record: { residue: {} }, read: (k) => rec[k], subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); } };
+  const cs = { slot: 0, status: 'ready', record: { residue: { sfxOn: { on: true, at: 1 } } }, read: (k) => rec[k], subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); } };
   const w = mountSoundWatch(pg.win, { social: { chat: { note: (text, news) => notes.push([text, news].join()) } }, characters: () => [cs], character: () => cs, subscribe: () => () => {} });
   pg.fire('pointerdown');
   await new Promise((r) => setTimeout(r, 5));
@@ -363,6 +383,44 @@ for (const iron of [true, false]) {
   } finally { globalThis.dispatchEvent = hadE; globalThis.CustomEvent = hadC; }
 }
 
+/* SND-13 */
+{
+  for (const [id, tr] of Object.entries(TRACKS)) {
+    const p = join(ROOT, MUSIC_DIR, tr.file);
+    ok(existsSync(p) && statSync(p).size < 3 * 1024 * 1024, 'SND-13 ' + id + ' has its file, under 3 MB');
+    ok(credits.includes(tr.file) && MUSIC.length === Object.keys(TRACKS).length && MUSIC.every((m) => credits.includes(m.url)), 'SND-13 ' + id + ' is credited');
+  }
+  ok(Object.values(PLAYLISTS).flat().every((id) => TRACKS[id]) && Object.keys(PLAYLISTS).every((s) => REST_S[s][0] >= 180), 'SND-13 every list plays real tracks, minutes apart');
+  const lvl = { on: true, volume: 60, music: 100 }, els = [], param = () => ({ value: 1, setTargetAtTime(v) { this.value = v; } });
+  class Audio2 { constructor(src) { this.src = src; this.paused = true; this.on = {}; els.push(this); } addEventListener(k, f) { this.on[k] = f; } play() { this.paused = false; return Promise.resolve(); } pause() { this.paused = true; } removeAttribute() { this.src = ''; } load() {} }
+  const ctx = { state: 'running', currentTime: 0, createGain: () => ({ gain: param(), connect() {}, disconnect() {} }), createMediaElementSource: () => ({ connect: () => {} }) };
+  let l = { ...lvl, on: false }, P3 = null, at = { scene: 'town' };
+  const doc = { hidden: false }, win = { document: doc, Audio: Audio2, setTimeout: (f) => f() };
+  const tune = createMusic({ win, sound: () => P3, level: () => l, place: () => at, random: () => 0 });
+  const run = (s) => { for (let i = 0; i < s; i++) tune.tick(); };
+  run(2000); P3 = { ctx, out: {} }; run(2000);
+  l = { ...lvl, music: 0 }; run(2000);
+  doc.hidden = true; l = lvl; run(2000); doc.hidden = false;
+  ok(els.length === 0, 'SND-13 no press, muted, Music Volume 0 or a hidden tab: nothing is asked for');
+  run(FIRST_S - 1); ok(els.length === 0, 'SND-13 the place is heard by itself first');
+  run(1); ok(els.length === 1 && !els[0].paused && tune.track === 'new_town', 'SND-13 then the first track');
+  run(500); ok(els.length === 1, 'SND-13 one track at a time');
+  doc.hidden = true; run(1); ok(els[0].paused, 'SND-13 a hidden tab holds it'); doc.hidden = false; run(1); ok(!els[0].paused && els.length === 1, 'SND-13 and it goes on from there');
+  els[0].on.ended(); run(REST_S.town[0] - 1); ok(els.length === 1 && tune.track === null, 'SND-13 a rest of minutes');
+  run(1); ok(els.length === 2 && tune.track === 'tower_inn', 'SND-13 then the next in turn');
+  at = { scene: 'hunt' }; run(1); ok(els[1].paused && tune.track === null, 'SND-13 leaving town ends the town\'s track');
+  run(FIRST_S); ok(els.length === 3 && tune.track === 'exploration', 'SND-13 the hunt has its own');
+  l = { ...lvl, on: false }; run(1); ok(els[2].paused && els[2].src === '' && tune.track === null, 'SND-13 the switch stops it');
+}
+
+/* SND-14 */
+{
+  const src = readFileSync(join(ROOT, 'src/shell/launcher.js'), 'utf8');
+  ok((src.match(/soundHtml\(ctx\)/g) || []).length === 3, 'SND-14 the speaker is in the row of both looks');
+  ok(/action === 'sound' && ev\.type === 'click'\) \{ const hs = heroesHeld\(ctx\); setSwitch\(hs, SOUND_ON, !switchOn\(hs, SOUND_ON\)/.test(src), 'SND-14 a press turns the switch for every hero');
+  ok(/\[data-hs-act="sound"\]/.test(readFileSync(join(ROOT, 'src/shell/sound-watch.js'), 'utf8')), 'SND-14 the watch wakes the player on that press');
+}
+
 /* SND-7 */
 const scene = readFileSync(join(ROOT, 'src/hunt-view/scene.js'), 'utf8');
 const onEvent = scene.slice(scene.indexOf('function onEvent('), scene.indexOf('return true;\n  }', scene.indexOf('function onEvent(')));
@@ -385,10 +443,10 @@ ok(statSync(join(ROOT, 'tools/audio/make-sfx.mjs')).size > 0, 'SND-7 the recipe 
 
 /* SND-12 */
 const ledger = credits.split('\n').filter((l) => /\| https:\/\/\S+/.test(l)), sourced = new Set(ledger.flatMap((l) => [...l.split('|')[1].matchAll(/`([^`]+)`/g)].map((m) => m[1])));
-const recordings = readdirSync(join(ROOT, 'art/audio-src')).map((f) => f.replace(/\.flac$/, ''));
+const recordings = readdirSync(join(ROOT, 'art/audio-src')).map((f) => f.replace(/\.flac$/, '')).concat(readdirSync(join(ROOT, MUSIC_DIR)));   // a music track is its own recording
 ok(recordings.length > 50, 'SND-12 the recordings are in art/audio-src');
-for (const r of recordings) ok(sourced.has(r), `SND-12 art/audio-src/${r}: no row with its source page in assets/audio/CREDITS.md`);
-for (const r of sourced) ok(recordings.includes(r), `SND-12 CREDITS.md names ${r}, which art/audio-src does not hold`);
+for (const r of recordings) ok(sourced.has(r), `SND-12 ${r}: no row with its source page in assets/audio/CREDITS.md`);
+for (const r of sourced) ok(recordings.includes(r), `SND-12 CREDITS.md names ${r}, which neither art/audio-src nor the music folder holds`);
 const voiced = (src) => /Math\.sin\([^)]*\b(TAU|Math\.PI) \* \w*(f|ph|hz|freq)\b/i.test(src);
 for (const t of ['make-sfx.mjs', 'make-ambience.mjs']) ok(!voiced(readFileSync(join(ROOT, 'tools/audio', t), 'utf8')), `SND-12 tools/audio/${t} synthesises a tone`);
 ok(voiced('Math.sin(TAU * f * t)') && voiced('Math.sin(TAU * ph)'), 'SND-12 the tone check sees a tone');

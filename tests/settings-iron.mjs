@@ -86,7 +86,7 @@ function pure() {
   const page = (hidden, focus) => ({ document: { hidden, hasFocus: () => focus } }), sound = (win, lv) => ({ win, level: () => Object.assign({ on: true, volume: 60 }, lv), last: new Map(), voices: 0 });
   const shares = { fight: 0, loot: 100, ui: 100 }, plays = (win, id, lv) => mayPlay(sound(win, lv), id, 1000);
   if (plays(page(false, true), 'hit', { shares }) || !plays(page(false, true), 'rare', { shares }) || !plays(page(false, true), 'click', { shares })) fails.push('ST-8 Combat Sounds at 0 is not silent, or silences the others');
-  if (plays(page(false, false), 'hit', { back: false }) || !plays(page(false, false), 'hit', { back: true }) || plays(page(true, false), 'hit', {}) || !plays(page(false, false), 'hit', {})) fails.push('ST-8 Play Sound in Background does not say when a window behind another sounds');
+  if (plays(page(false, false), 'hit', { back: false }) || !plays(page(false, false), 'hit', { back: true }) || plays(page(true, false), 'hit', {}) || plays(page(false, false), 'hit', {}) || !plays(page(false, true), 'hit', {})) fails.push('ST-8 Play Sound in Background does not say when a window behind another sounds');
   /* what happened between two reads of a hero */
   const base = { slot: 0, name: 'Mira', now: 1000, hunt: { id: 'h', ended: false, died: false, trains: false }, job: null, full: false, found: [] };
   const news = (was, now) => newsBetween(Object.assign({}, base, was), Object.assign({}, base, now)).map((n) => n.pick).join();

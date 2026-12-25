@@ -80,6 +80,8 @@ export const SETTINGS = {
   'Show bleed stack count over bosses during a hunt.': 'Pokazuj liczbę ładunków Krwawienia nad bossami podczas polowania.',
   'Sound': 'Dźwięk',
   'Background Sound': 'Dźwięki otoczenia',
+  'Music Volume': 'Głośność muzyki',
+  'Calm music, played now and then. Scales with Sound Volume.': 'Spokojna muzyka, odtwarzana co jakiś czas. Procent ustawienia „Głośność dźwięku”.',
   'Sound volume': 'Głośność dźwięku',
   'Opens or closes the Hunts window.': 'Otwiera lub zamyka okno Polowania.',
   'Open Inventory': 'Otwórz Ekwipunek',

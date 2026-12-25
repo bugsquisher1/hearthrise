@@ -56,11 +56,11 @@ export const SOUNDS = Object.freeze({
 
 export const SOUND_DIR = 'assets/audio/sfx/';
 
-/** The player's switch (src/session/player-switch.js), one pick for every hero. Here, not in ./sound-switches.js: only Settings and the watch read it, both behind an import(). */
-export const SOUND_ON = Object.freeze({ field: 'sfxOn', defaultOn: true });
-/** Background Sound: the place's own (src/data/ambience.js), its switch and its share of the volume, here for the same reason. */
+/** Background Sound: the place's own (src/data/ambience.js), its switch and its share of the volume. Here, not in ./sound-switches.js: only Settings and the watch read them, both behind an import(). */
 export const AMBIENT_ON = Object.freeze({ field: 'ambOn', defaultOn: true });
 export const AMBIENT_VOLUME = Object.freeze({ field: 'ambVol', min: 0, max: 100, step: 10, initial: 100 });
+/** Music's share (src/data/music.js); 0 is no music, and none is fetched. */
+export const MUSIC_VOLUME = Object.freeze({ field: 'musVol', min: 0, max: 100, step: 10, initial: 100 });
 
 export const INTENT_SOUNDS = Object.freeze({
   shop_buy: 'buy', blessing_buy: 'buy', unlock_buy: 'buy', training_gear_buy: 'buy', market_buy: 'buy', time_buy: 'buy',

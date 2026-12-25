@@ -294,6 +294,8 @@ export const SETWIN = {
   row_amb_h: 'Vento, fogo, água e outros sons de cada lugar.',
   row_vamb: 'Volume do Ambiente',
   row_vamb_h: 'Porcentagem do Volume do Som.',
+  row_vmus: 'Volume da Música',
+  row_vmus_h: 'Música calma, tocada de vez em quando. Porcentagem do Volume do Som.',
   row_bg: 'Tocar Som em Segundo Plano',
   row_bg_h: 'Continua tocando sons enquanto outra janela está em uso.',
   row_desk: 'Notificações na Área de Trabalho',

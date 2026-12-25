@@ -7,6 +7,7 @@
 //   node tools/ground-rates.mjs --write [--all]         play every ground in full, solve the ones out of band (--all: every one), write both files and
 //                                                       the drop chances that follow a kill rate. About 25 minutes on 4 cores
 //   node tools/ground-rates.mjs --solve                 write the numbers the kept readings give (the wage moved, nothing else)
+//   node tools/ground-rates.mjs --past                  solve every ground's fadeSteps again off the pay the Hunts list tells (ground-pay.js), after that table or the open grounds change
 //   --grounds a,b  only those grounds · --workers N · --json <file>  every ground's reading as played
 //
 // After a change to combat, gear or a ground's monsters this is the whole re-pricing: nobody reads a number off a report and types it on a row.
@@ -23,11 +24,14 @@ import { HUNT_GROUNDS, monstersOn } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX, OPEN_HUNTS } from '../src/data/hunts.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { wage } from '../src/data/wage.js';
+import { payPm } from '../src/core/gold-estimate.js';
 import { packPrint } from './lib/danger-band.mjs';
-import { RATE_RULE, againstRule, bareEntry, isStart, leansOf, solveEntrySteps, solveRates } from './lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, barePast, bareEntry, isStart, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates } from './lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'src', 'data', 'ground-rates.js'), READINGS = join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json');
+/* a step past every hold: the four back at its own (src/core/gold-estimate.js) */
+const PAST_HOLD = 4000;
 /* one short play a party is noisier than the rule's own band: it is refused past this */
 export const PLAY_BAND = 0.2;
 
@@ -35,9 +39,12 @@ export const readings = () => JSON.parse(readFileSync(READINGS, 'utf8')).grounds
 export const printOf = (g) => packPrint(HUNT_GROUNDS[g], MONSTERS, monstersOn, DANGER_GROUNDS[g].monsters, DANGER_GROUNDS[g].formulaStep);
 /** Which way every ground leans, read off who lives there and which grounds are open. */
 export const LEANS = Object.freeze(leansOf(DANGER_GROUNDS, HUNT_INDEX, OPEN_HUNTS.map((h) => h.id), MONSTERS));
+const OPEN_IDS = OPEN_HUNTS.map((h) => h.id);
+/** Where a ground's drop past its last Level is judged, off which grounds are open. */
+export const pastOf = (g) => nextPast(g, DANGER_GROUNDS, HUNT_INDEX, OPEN_IDS);
 const solved = (g, reading) => {
-  const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY);
-  return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...(entrySteps === null ? {} : { entrySteps }) };
+  const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY), fadeSteps = solveFadeSteps(reading.past ?? [], row, PAY);
+  return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...(entrySteps === null ? {} : { entrySteps }), ...(fadeSteps === null ? {} : { fadeSteps }) };
 };
 /** A ground whose first Levels are played too: any with Levels under its reference. */
 export const hasEntry = (g) => !isStart(DANGER_GROUNDS[g]) && DANGER_GROUNDS[g].entryLevel < DANGER_GROUNDS[g].refLevel;
@@ -45,11 +52,15 @@ const against = (g, reading) => againstRule(reading, DANGER_GROUNDS[g], wage(DAN
 const round = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
 
 /** What is wrong with the numbers as they stand: each ground's against its kept reading (tests/ground-rates.mjs plants the faults). */
-export function problems({ grounds = DANGER_GROUNDS, rates = GROUND_RATES, kept = readings(), print = printOf, solve = solved } = {}) {
+export function problems({ grounds = DANGER_GROUNDS, rates = GROUND_RATES, kept = readings(), print = printOf, solve = solved, past = pastOf } = {}) {
   const out = [];
   for (const g of Object.keys(grounds)) {
     if (!kept[g] || !rates[g]) { out.push(`${g} was never measured: node tools/ground-rates.mjs --write --grounds ${g}`); continue; }
     if (hasEntry(g) && !kept[g].entry) { out.push(`${g} was never measured at its entry Level: node tools/ground-rates.mjs --write --grounds ${g}`); continue; }
+    /* the grounds that follow are the ones its drop was solved against, at the same Levels */
+    const follows = (list) => JSON.stringify(list.map((x) => x.level)), was = kept[g].past ?? [];
+    if (follows(past(g)) !== follows(was) || !past(g).every((p, i) => p.next.includes(was[i].next))) { out.push(`${g}'s drop was not solved against the grounds that follow it now: node tools/ground-rates.mjs --past`); continue; }
+    if (OPEN_IDS.includes(g) && !isStart(grounds[g]) && !Number.isInteger(grounds[g].topLevel)) out.push(`${g} is open and has no last Level (danger.js topLevel): its pay would never fall`);
     const want = solve(g, kept[g]), have = rates[g];
     for (const k of new Set([...Object.keys(want), ...Object.keys(have)])) if (want[k] !== have[k]) out.push(`${g} ${k} is ${have[k]} and its played hunts give ${want[k]}: a typed number, or --solve is owed`);
     if (kept[g].print !== print(g)) out.push(`${g}'s monsters changed since it was measured: node tools/ground-rates.mjs --write --grounds ${g}`);
@@ -63,6 +74,18 @@ const entryOfRef = (g, got) => {
   const row = DANGER_GROUNDS[g], sum = (tail) => RATE_RULE.parties.reduce((a, s) => a + got[g + ':' + s[0] + tail].incomeHeadH, 0);
   return (sum(':entry') / wage(row.entryLevel)) / (sum('') / wage(row.refLevel));
 };
+
+/**
+ * What staying pays the four past ground `g`'s last Level and what the best ground that follows pays it, as the Hunts list tells it: [{ level, stay, best, next }],
+ * one a Level. `stay` is bare of the ground's own steps, so a table played on other steps gives the same answer.
+ */
+export function pastReading(g, pay = payPm) {
+  const told = (id, level) => { const e = pay(id, { level, size: 4, role: null, own: 0, open: PAST_HOLD }); return (e.xp + e.net) / 2; }, row = DANGER_GROUNDS[g];
+  return pastOf(g).map(({ level, next }) => {
+    const pays = next.map((n) => [told(n, level), n]).sort((a, b) => b[0] - a[0]);
+    return { level, stay: Math.round(barePast(told(g, level), row.fadeSteps, level, row, PAY)), best: Math.trunc(pays[0][0]), next: pays[0][1] };
+  });
+}
 
 /** Play `grounds` with the rule's parties and read each one: { ground: reading }. */
 export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE.hours, workers = Math.max(1, cpus().length) } = {}) {
@@ -83,11 +106,12 @@ export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE
 }
 
 const dataFile = (rates) => readFileSync(DATA, 'utf8').replace(/(export const GROUND_RATES = Object\.freeze\(\{\n)[\s\S]*?(\n\}\);)/, (_, a, z) => a
-  + Object.entries(rates).map(([g, r]) => `  ${g}: Object.freeze({ refKillsHead: ${r.refKillsHead}, coinPm: ${r.coinPm}${r.xpPm ? `, xpPm: ${r.xpPm}` : ''}${r.entrySteps ? `, entrySteps: ${r.entrySteps}` : ''} }),`).join('\n') + z);
+  + Object.entries(rates).map(([g, r]) => `  ${g}: Object.freeze({ refKillsHead: ${r.refKillsHead}, coinPm: ${r.coinPm}${r.xpPm ? `, xpPm: ${r.xpPm}` : ''}${r.entrySteps ? `, entrySteps: ${r.entrySteps}` : ''}${r.fadeSteps ? `, fadeSteps: ${r.fadeSteps}` : ''} }),`).join('\n') + z);
 function write(kept) {
   const all = Object.keys(DANGER_GROUNDS).filter((g) => kept[g]);
   writeFileSync(READINGS, JSON.stringify({ _why: 'What two parties made on each ground, and the numbers they were paid by while they played (tools/ground-rates.mjs --write). Never edited by hand.', rule: RATE_RULE,
-    grounds: Object.fromEntries(all.map((g) => [g, kept[g]])) }, null, 1) + '\n');
+    grounds: Object.fromEntries(all.map((g) => [g, kept[g]])) }, null, 1)
+    .replace(/\{\s+("level": \d+,)\s+("stay": \d+,)\s+("best": \d+,)\s+("next": "\w+")\s+\}/g, '{ $1 $2 $3 $4 }') + '\n');
   writeFileSync(DATA, dataFile(Object.fromEntries(all.map((g) => [g, solved(g, kept[g])]))));
   /* a fresh process: a drop chance is derived from the kill rate just written */
   execFileSync(process.execPath, [join(ROOT, 'tools', 'gen-drop-hours.mjs'), '--write'], { cwd: ROOT, stdio: 'inherit' });
@@ -100,6 +124,21 @@ async function main() {
   if (lost.length) { console.error('ground-rates: no such ground: ' + lost.join(', ')); process.exit(2); }
   const line = (g, r) => { const a = against(g, r); return `${g.padEnd(22)} gold ${a.gold.toFixed(2)}  xp ${a.xp.toFixed(2)}  of the rule`; };
   if (has('solve')) { write(readings()); console.log('ground-rates: written from the kept readings'); return; }
+  if (has('past')) {
+    const kept = readings();
+    for (const g of only) {
+      const { past: old = [], print, ...rest } = kept[g], past = pastReading(g), row = DANGER_GROUNDS[g], was = row.fadeSteps;
+      /* what the best next ground pays of staying as the list tells it now: inside the band over the step up nothing moves (a number in its band is done) */
+      const up = Math.min(...past.map((x) => x.best / barePast(x.stay, 2 * PAY.levelSteps - was, x.level, row, PAY)));
+      if (JSON.stringify(old.map((x) => [x.level, x.next])) === JSON.stringify(past.map((x) => [x.level, x.next])) && up >= RATE_RULE.stepUp && was >= RATE_RULE.fadeLeast && (was === RATE_RULE.fadeLeast || up <= RATE_RULE.stepUp * (1 + RATE_RULE.goldBand))) continue;
+      kept[g] = { ...rest, ...(past.length ? { past } : {}), print };
+      const now = solved(g, kept[g]).fadeSteps;
+      if (now !== was) console.log(`${g.padEnd(22)} ${was} -> ${now} steps a Level past ${DANGER_GROUNDS[g].topLevel}`);
+    }
+    write(kept);
+    console.log('ground-rates: owed where the steps moved: ground-pay.mjs --measure <out> --past --grounds <those>, then --write <out> --past');
+    return;
+  }
   if (has('write')) {
     let kept = {}; try { kept = readings(); } catch { /* the first run has none */ }
     const got = await play(only, { ...(workers ? { workers } : {}) }), moved = [];
@@ -107,7 +146,7 @@ async function main() {
     for (const g of only) {
       const a = against(g, got[g]);
       const out = has('all') || !kept[g] || Math.abs(a.gold - 1) > RATE_RULE.goldBand || Math.abs(a.xp - 1) > RATE_RULE.xpBand;
-      if (out) { kept[g] = got[g]; moved.push(g); } else {
+      if (out) { const past = kept[g] && kept[g].past; kept[g] = { ...got[g], ...(past ? { past } : {}) }; moved.push(g); } else {
         const far = hasEntry(g) && !(Math.abs(got[g].entry / kept[g].entry - 1) <= RATE_RULE.goldBand);
         kept[g] = { ...kept[g], ...(far ? { entry: got[g].entry } : {}), print: got[g].print };
       }

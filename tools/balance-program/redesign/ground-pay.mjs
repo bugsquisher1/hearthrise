@@ -8,6 +8,7 @@
 //   --grounds a,b (with either): only those grounds are played, and only their rows are written; every other ground keeps the rows it has
 //   --shapes pair,mage (with either): only those shapes are played, and only their rows are written (a rule that moves a small company's pay alone,
 //                   S-125, leaves the four's rows to the number)
+//   --past (with either): only the Levels past each ground's last one are played, and only those rows are written (a new fadeSteps moves nothing inside a band)
 //   --recoin <old ground-rates.js>     only what a kill pays moved: every open ground's gold and net x its new coin level over the old, on the coin's
 //                   share of its hour (ground-pay-rates.json), and its Level XP x its new lean (xpPm) over the old, and under its reference Level both x its new first Levels' steps (entrySteps). Seconds, where the whole grid is hours. tests/ground-advice.mjs plays cells of the result
 //
@@ -58,10 +59,11 @@ export async function readCell(c, x) {
     held: Math.round(x.held), deaths: x.deaths };
 }
 
-async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHAPE_STYLES)) {
+async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false) {
   const grid = [];
   for (const g of only) for (const L of g === 'mill_cellar' ? CELLAR_KNOTS : knotsOf(g)) {
     const [lo, hi] = HUNT_INDEX[g].band;
+    if (past && L <= hi) continue;
     if (g !== 'mill_cellar' && (L < lo || (L > hi + 12 && !PAST.includes(L)))) continue;
     for (const shape of shapes) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
   }
@@ -124,7 +126,10 @@ export function recoined(before, after, share, pay = GROUND_PAY, own = GROUND_PA
   return { pay: move(pay), own: move(own) };
 }
 
-function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES)) {
+/** `rows` with every Level past `top` replaced by `more`, and one at `top` itself, where the line turns. */
+export const pastRows = (rows, more, top) => [...withRow(rows, top).filter((r) => r[0] <= top), ...more];
+
+function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false) {
   const all = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
   const at = (k, tag) => { const xs = all.map((r) => r[k + ' ' + tag]).filter(Boolean); if (!xs.length) throw new Error('ground-pay: no cell ' + k + ' ' + tag);
     return ['xpPm', 'grPm', 'netPm', 'held'].map((f) => xs.reduce((a, x) => a + x[f], 0) / xs.length); };
@@ -139,9 +144,10 @@ function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES)) {
       if (!shapes.includes(s)) { pay[g][s] = GROUND_PAY[g][s]; own[g][s] = GROUND_PAY_OWN[g][s]; continue; }
       const rows = levels.map((L) => { const f = at([g, L, s, 'given'].join(' '), 'floor'), h = at([g, L, s, 'given'].join(' '), 'hold');
         return [L, ...f.slice(0, 3).map(ten), ...h.slice(0, 3).map(ten), Math.max(DANGER_GROUNDS[g].floorStep, Math.round(f[3]) - DANGER.startMargin)]; });
-      pay[g][s] = cut(rows, 45);
+      const top = HUNT_INDEX[g].band[1], join = (was, now) => (past ? pastRows(was, now, top) : now);
+      pay[g][s] = join(GROUND_PAY[g] && GROUND_PAY[g][s], cut(rows, 45));
       n += pay[g][s].length;
-      own[g][s] = cut(levels.map((L) => { const at2 = (bar, t) => at([g, L, s, bar].join(' '), t); return [L, ...['floor', 'hold'].flatMap((t) => [0, 1, 2].map((k) => ten(at2('own', t)[k] - at2('given', t)[k])))]; }), 90);
+      own[g][s] = join(GROUND_PAY_OWN[g] && GROUND_PAY_OWN[g][s], cut(levels.map((L) => { const at2 = (bar, t) => at([g, L, s, bar].join(' '), t); return [L, ...['floor', 'hold'].flatMap((t) => [0, 1, 2].map((k) => ten(at2('own', t)[k] - at2('given', t)[k])))]; }), 90));
       n += own[g][s].length;
     }
   }
@@ -156,7 +162,7 @@ if (isMain(import.meta.url)) {
   if (odd.length) { console.error('ground-pay: not an open ground: ' + odd.join(', ')); process.exit(2); }
   const shapes = opt('--shapes') ? opt('--shapes').split(',') : Object.keys(SHAPE_STYLES);
   if (shapes.some((s) => !(s in SHAPE_STYLES))) { console.error('ground-pay: not a shape: ' + shapes.join(', ')); process.exit(2); }
-  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes);
+  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes, argv.includes('--past'));
   else if (opt('--recoin')) {
     const imp = (f) => import(pathToFileURL(f).href), before = (await imp(resolve(opt('--recoin')))).GROUND_RATES, after = (await imp(join(ROOT, 'src', 'data', 'ground-rates.js'))).GROUND_RATES;
     const read = JSON.parse(readFileSync(join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json'), 'utf8')).grounds;
@@ -164,6 +170,6 @@ if (isMain(import.meta.url)) {
     const { pay, own } = recoined(before, after, share);
     console.log('wrote ' + save(pay, own) + ': gold and net moved by the coin level, Level XP by the lean, the first Levels by their steps');
   }
-  else if (opt('--write')) write(opt('--write').split(','), only, shapes);
+  else if (opt('--write')) write(opt('--write').split(','), only, shapes, argv.includes('--past'));
   else { console.error('ground-pay: --measure <out.json> --write <in.json>,... or --recoin <old ground-rates.js>'); process.exit(2); }
 }

@@ -405,6 +405,132 @@
     "hit": "The black spider is struck: its body drops low to the floor with its legs bending outward, then rises back to where it stood. Feet stay planted. Only the spider's own legs and body move: nothing drips, nothing glows, no light, no smoke.",
     "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
    }
+  },
+  "gray_whelp": {
+   "still": "thicket/wolves/c00.png",
+   "dir": "south-east",
+   "seed": 100,
+   "canvas": 64,
+   "words": "A small scruffy gray wolf pup with soft pale gray fur, big paws and ears, bushy tail held up, small bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "crouches back in a clear windup with its tail up, then hops forward and nips with its teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "gray_wolf": {
+   "still": "thicket/wolves/c03.png",
+   "dir": "south-west",
+   "seed": 103,
+   "canvas": 80,
+   "words": "A lean gray wolf on all four legs, dark gray back with a bristling neck, cream legs and belly, yellow eyes, bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "briarcoat_wolf": {
+   "still": "thicket/wolves/c06.png",
+   "dir": "south-east",
+   "seed": 106,
+   "canvas": 80,
+   "words": "A reddish brown wolf with a tangled mane of pale thorny briar vines grown round its neck and shoulders, long pale thorns, bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "dire_gray": {
+   "still": "thicket/wolves/c11.png",
+   "dir": "south-east",
+   "seed": 111,
+   "canvas": 80,
+   "words": "A huge dark gray dire wolf with pale bone spurs standing up from its shoulders, a heavy head held low, yellow eyes, thick front legs with claws.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its tail swaying a little, paws planted.",
+    "walk": "trots on the spot on all four legs in a steady looping stride, legs moving in turn.",
+    "attack": "sinks back on its haunches in a clear windup with its teeth bared, then lunges forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "granary_rat": {
+   "still": "thicket/farm/c01.png",
+   "dir": "south-west",
+   "seed": 201,
+   "canvas": 64,
+   "words": "A big golden brown granary rat on all four legs, round belly, a tuft of wheat straw tied round the end of its long pink tail, bared teeth.",
+   "act": {
+    "idle": "stands on all four legs breathing, its nose sniffing and its tail swaying slowly, paws planted.",
+    "walk": "scurries on the spot on all four legs in a quick looping run, legs moving in turn, tail trailing.",
+    "attack": "sinks back on its haunches in a clear windup with its mouth open, then lunges forward and bites with its long yellow teeth, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: it topples over onto its side, its legs curl up, and it ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "barn_wasp": {
+   "still": "thicket/farm/c03.png",
+   "dir": "south-west",
+   "seed": 203,
+   "canvas": 80,
+   "words": "A giant barn wasp hovering in the air, black and amber striped body, wide smoky wings, orange eyes, long hanging legs and a long stinger.",
+   "act": {
+    "idle": "hovers in place, its wings beating fast, its body bobbing a little.",
+    "walk": "flies forward on the spot, wings beating fast, legs trailing behind.",
+    "attack": "draws back in the air in a clear windup, curls its striped tail forward and stabs with the stinger, then returns to its hover.",
+    "hit": "is knocked back in the air by a blow, wings folding for a moment, then steadies itself and hovers again.",
+    "death": "its wings stop, it drops out of the air onto its back, its legs curl up and it ends lying completely still on the ground."
+   }
+  },
+  "barn_spider": {
+   "still": "thicket/farm/c06.png",
+   "dir": "south",
+   "seed": 206,
+   "canvas": 80,
+   "words": "A giant barn spider with a round orange belly marked with a cream cross, striped tan and brown legs spread wide, dark shining eyes, curved fangs.",
+   "act": {
+    "idle": "stands with its eight legs spread, the body rising and sinking one pixel and its front legs twitching, feet planted.",
+    "walk": "creeps on the spot on eight legs in a quick looping stride, the legs moving in turn, the body level.",
+    "attack": "lifts its two front legs high in a clear windup with its fangs open, then strikes forward and bites, then returns to its stance.",
+    "hit": "flinches from a blow: the body drops low and jolts back, legs bending, then rises back into its stance. Feet stay planted.",
+    "death": "is struck down: its legs buckle, the body drops flat to the floor, and all eight legs fold in tight underneath and over it, so it ends as a small crumpled ball of folded legs, half as wide as it stood, completely still on the ground."
+   }
+  },
+  "orchard_boar": {
+   "still": "thicket/farm/c10.png",
+   "dir": "south-west",
+   "seed": 210,
+   "canvas": 80,
+   "words": "A heavy old wild boar, rust brown bristly coat, long curved white tusks, a few short apple tree twigs with red apples and green leaves tangled in the mane on its back.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its ears twitching, hooves planted.",
+    "walk": "trots on the spot on its short legs in a steady looping stride, legs moving in turn.",
+    "attack": "lowers its head and paws the ground in a clear windup, then drives forward and tosses its tusks upward, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, then rises back into its stance. Hooves stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "turncoat": {
+   "still": "thicket/farm/c12.png",
+   "dir": "south",
+   "seed": 212,
+   "canvas": 80,
+   "words": "A deserter soldier with a dirty cloth over his face, a red uniform coat worn inside out over gray lining, brown boots, a bundle of javelins on his back and one rusty javelin held in his raised hand.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the javelin up beside his head, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the javelin up in his hand.",
+    "attack": "pulls the javelin far back behind his head in a clear windup, then throws his arm forward hard at the target straight in front, then takes another javelin from his back and returns to his stance.",
+    "hit": "flinches from a blow: his shoulders jolt back and his head dips, then he settles back into his stance, still holding the javelin.",
+    "death": "drops to his knees, falls over onto his side and ends lying flat and completely still on the ground."
+   }
   }
  }
 }

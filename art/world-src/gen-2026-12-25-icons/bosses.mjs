@@ -10,7 +10,7 @@ for (const [id, j] of Object.entries(B.jobs)) for (const seed of j.seeds) {
   if (existsSync(file)) continue;
   if (!note[key]?.job) {
     const r = await call('/create-image-pro-flash', { description: j.description + B.tail, image_size: { width: j.size || B.size, height: j.size || B.size }, no_background: true, seed,
-      style_image: { image: { type: 'base64', base64: b64png(B.style), format: 'png' }, size: { width: 64, height: 64 }, usage_description: 'the pixel art style, outline and shading only, not the subject' }, target_palette: { colors: pal.colors, name: pal.id } }, 10);
+      style_image: { image: { type: 'base64', base64: b64png(j.style || B.style), format: 'png' }, size: j.style ? { width: j.of, height: j.of } : { width: 64, height: 64 }, usage_description: 'the pixel art style, outline and shading only, not the subject' }, target_palette: { colors: pal.colors, name: pal.id } }, 10);
     if (!r.ok) { console.log(key, r.status, r.error); continue; }
     note[key] = { job: r.res.background_job_id, seed, prompt: j.description + B.tail }; keep();
   }

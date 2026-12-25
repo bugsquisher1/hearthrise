@@ -25,7 +25,8 @@ import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { ABILITIES, disciplineAbilities, isMove, pairedWith } from '../data/abilities.js';
 import { shootsItem, shotArmOf, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
-import { armorSetBonus } from '../core/combat.js';
+import { JEWEL_PERKS } from '../data/jewelry.js';
+import { armorSetBonus, jewelPerksOf } from '../core/combat.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { honeOf } from '../core/ammo.js';
@@ -55,6 +56,8 @@ export const ROLE_KEYS = Object.freeze({
 });
 /* one point of each on one scale, to tell the best of several upgrades; a Trait of the hero's own seat outweighs a Tier of numbers */
 const WEIGH = Object.freeze({ hp: 1 / 40, mana: 1 / 40, critB: 200, mightPm: 1, steadyPm: 1 / 10, resist: 1 / 20, bane: 50 });
+/* a jewelry perk's size is no measure of its worth (Surge at 6.7% and Steady at 20% are sized to the same 1%: jewelry.js): each weighs as Keen's Critical Chance does */
+const weighOf = (key) => { const [k, p] = key.split('.'); return k === 'perk' ? 8000 / JEWEL_PERKS[p].pm[2] : WEIGH[k === 'resistPm' ? 'resist' : k] || 1; };
 const SEAT_TRAIT = 24, USED_TRAIT = 4;
 
 const num = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
@@ -115,7 +118,11 @@ export function changesOf(item, hero, slot) {
   for (const k of HERO_RESIST_KEYS) add('resistPm.' + k, resistOf(then, k) - resistOf(now, k), true);
   const b0 = baneIndex(now, ITEMS), b1 = baneIndex(then, ITEMS);
   for (const c of BANE_CLASSES) add('bane.' + c, (banePctOf(baneMultFor(c, b1)) - banePctOf(baneMultFor(c, b0))) / 100, hero.role !== 'healer');
-  const at = (r) => (own.includes(r.key) ? own.indexOf(r.key) : own.length);
+  /* a jewelry perk counts once a hero, the larger one (jewelPerksOf): it moves only when the set's best of it does. Equip Upgrades never gives one up for any role,
+     so it decides here too, and it leads its row (2026-12-25: a ring that cost a hero Surge read as an Upgrade, and said nothing of Surge) */
+  const p0 = jewelPerksOf(now, ITEMS) || {}, p1 = jewelPerksOf(then, ITEMS) || {};
+  for (const p of Object.keys(JEWEL_PERKS)) add('perk.' + p, ((p1[p] || 0) - (p0[p] || 0)) / 1000, true);
+  const at = (r) => (r.key.startsWith('perk.') ? -1 : own.includes(r.key) ? own.indexOf(r.key) : own.length);
   return out.sort((a, b) => Number(b.main) - Number(a.main) || at(a) - at(b));
 }
 
@@ -229,7 +236,7 @@ export function verdictFor(item, hero, at = null) {
 /* `row` with its verdict and score, from the role's own numbers and the Traits the hero can use */
 function judge(row) {
   const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.levels > 0 || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.levels < 0 || row.lost.some((tr) => tr.used) || row.freed;
-  row.score = row.levels + main.reduce((n, c) => n + c.delta * (WEIGH[c.key.split('.')[0].replace('resistPm', 'resist')] || 1), 0)
+  row.score = row.levels + main.reduce((n, c) => n + c.delta * weighOf(c.key), 0)
     + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === row.hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
   row.verdict = up && (down || row.offRole) ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
   return row;

@@ -152,7 +152,13 @@
 .hs-sound:hover { background: var(--bg-2); }
 .hs-sound:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hs-sound > i { width: 24px; height: 21px; image-rendering: pixelated; background: url('../../assets/ui/iron/door/sound-off.png') 0 0 / 24px 21px no-repeat; }
-.hs-sound[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/door/sound.png'); }
+.hs-sound-line > i { width: 16px; height: 14px; margin: auto; image-rendering: pixelated; background: url('../../assets/ui/iron/door/sound-off.png') 0 0 / 16px 14px no-repeat; }
+.hs-sound[aria-pressed="true"] > i, .hs-sound-line[aria-checked="true"] > i { background-image: url('../../assets/ui/iron/door/sound.png'); }
+.hs-launch-item.hs-sound-line { display: none; }   /* the row's own speaker says it */
+@media (max-width: 1180px) {
+  html:not([data-ui]) .hs-sound { display: none; }
+  html:not([data-ui]) .hs-launch-item.hs-sound-line { display: grid; }
+}
 /* A Forged Steel popup (the thin steel frame, solid), the gold bar at its left: the game is speaking to you. */
 .hs-pointer {
   position: absolute; top: calc(100% + 12px); left: 10px; z-index: 5; width: 260px; margin: 0; padding: 4px 8px 6px 14px;

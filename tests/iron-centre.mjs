@@ -273,7 +273,7 @@ async function nameClear({ fails, open, shot }) {
     if (!r) fails.push('IC-13 CONTROL: the name, Tasks or the analyzer is not drawn');
     else if (r.plate[1] > r.tasks) fails.push('IC-13 Tasks lies over the hunting ground\'s name: ' + JSON.stringify(r));
     /* a name over twenty letters starts at the slat's left, and slides only from there: it lay on Party Settings in Portuguese (play session 2026-12-25) */
-    await page.evaluate(() => { const n = document.querySelector('.ht-bar.is-iron .ht-name'), g = n.closest('.ht-ground'), hold = () => { if (n.textContent !== 'Tocas do Testa-de-Cobre') n.textContent = 'Tocas do Testa-de-Cobre'; g.classList.add('is-long'); };
+    await page.evaluate(() => { const n = document.querySelector('.ht-bar.is-iron .ht-name'), g = n.closest('.ht-ground'), hold = () => { if (n.textContent !== 'Tocas do Testa-de-Cobre') n.textContent = 'Tocas do Testa-de-Cobre'; if (!g.classList.contains('is-long')) g.classList.add('is-long'); };
       new MutationObserver(hold).observe(g, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] }); hold(); });
     await page.setViewportSize({ width: 1440, height: 900 });
     const l = await page.waitForFunction(() => new Promise((res) => setTimeout(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), e = document.querySelector('.ht-bar.is-iron > .ht-ground');

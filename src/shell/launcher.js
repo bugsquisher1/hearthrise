@@ -116,7 +116,7 @@ function groupHtml(ctx, e, open, ring, menu, too, marks) {
       + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring, marks) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m, marks)).join('')).join('')
       /* a second door (data-hs-too, launcher-menu.js actMenu): the row's own icon stays the one each guard counts as the way to it */
       + too.filter((r) => r.menuToo === g.id).map((r) => itemHtml(ctx, r, open.has(r.id), false, marks).replace(' data-hs-open=', ' data-hs-too=')).join('')
-      + (g.account || []).map((p) => appItemHtml(ctx, p)).join('') + '</div>' : '')
+      + (g.account && !uiIron(ctx.doc) ? soundLine(ctx) : '') + (g.account || []).map((p) => appItemHtml(ctx, p)).join('') + '</div>' : '')
     + '</span>';
 }
 
@@ -130,8 +130,11 @@ function purseHtml(ctx) {
 /* THE SPEAKER, always in the row (owner 2026-12-25: sound starts muted, so the way to it is on the main screen). One press turns every sound on or
    off for every hero; the volumes are in Settings > Sound. */
 const heroesHeld = (ctx) => (ctx.peers ? ctx.peers() : [ctx.character]);
+const soundSaid = (ctx) => { const on = switchOn(heroesHeld(ctx), SOUND_ON); return { on, word: esc(t(on ? 'hud.sound_on' : 'hud.sound_off')) }; };
+/* a phone or a tablet has no room for it beside four heroes' names: there it is a line of the Menu instead (shell.css, tests/phone-touch.mjs PH-36) */
+const soundLine = (ctx) => { const { on, word } = soundSaid(ctx); return '<button type="button" role="menuitemcheckbox" class="hs-launch-item hs-sound-line" data-hs-act="sound" aria-checked="' + on + '"><i aria-hidden="true"></i><span class="hs-launch-label">' + word + '</span></button>'; };
 function soundHtml(ctx) {
-  const on = switchOn(heroesHeld(ctx), SOUND_ON), word = esc(t(on ? 'hud.sound_on' : 'hud.sound_off'));
+  const { on, word } = soundSaid(ctx);
   return '<button type="button" class="hs-sound" data-hs-act="sound" aria-pressed="' + on + '" title="' + word + '" aria-label="' + word + '"><i aria-hidden="true"></i></button>';
 }
 

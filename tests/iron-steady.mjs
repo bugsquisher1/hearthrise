@@ -591,8 +591,8 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IY-14')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
-      /* a rich hero at 1440 × 900: the foot's line ran 17 px past the bag and its search read "Searc"; in Polish All Heroes left the screen (play session 2026-12-25) */
-      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang), shippedFonts: true, mutateEnv: (e) => { town(e); Object.assign(e.state, { gold: 1215107, gold_v: 9 }); } });
+      /* a rich hero in a hunt (Hunt Loot stands there too) at 1440 × 900: the foot's line ran 17 px past the bag and its search read "Searc"; in Polish All Heroes left the screen (play session 2026-12-25) */
+      const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang), shippedFonts: true, mutateEnv: (e) => { Object.assign(e.state, { gold: 1215107, gold_v: 9 }); } });
       if (!up || !(await openBag(page))) fails.push('IY-14 CONTROL: the Inventory did not open for the foot in ' + lang);
       else {
         const r = await page.evaluate((b) => { const f = document.querySelector(b + '.iv-foot'), q = f.querySelector('.ik-search > input'), last = f.querySelector('.iv-heroes'), c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(q).font;
@@ -669,7 +669,7 @@ const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { he
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
 const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
-  ['IY-14 the foot spreads past the bag', 'src/styles/iron-inventory.css', 'align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap;', 'align-items: center; gap: calc(5 * var(--m-ap)); white-space: nowrap;'],
+  ['IY-14 the foot spreads past the bag', 'src/styles/iron-inventory.css', 'align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap;', 'align-items: center; gap: calc(8 * var(--m-ap)); white-space: nowrap;'],
   ['IY-14 All Heroes leaves the screen in Polish', 'src/styles/iron-inventory.css', ':not(:lang(en)) .iv-foot { flex-wrap: wrap;', ':not(:lang(en)) .iv-foot { flex-wrap: nowrap;'],
   ['IY-14 the facts are held to the bag\'s height', 'src/styles/iron-inventory.css', 'min-height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display', 'height: calc(var(--iv-rows) * var(--iv-step) - 2 * var(--m-ap)); display'],
   ['IY-6 the menu keeps the old steel frame', 'src/styles/iron.css', ':root[data-ui="iron"] :is(.hw-menu, .hs-launch-menu) { padding', ':root[data-ui="iron"] .hs-launch-menu { padding'],

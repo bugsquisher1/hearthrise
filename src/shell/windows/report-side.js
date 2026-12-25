@@ -18,10 +18,11 @@ import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { deathLogOf } from '../../session/character-sections.js';
 import { nameOf, bagOf } from '../../session/item-sections.js';
+import { fateOf } from '../../session/item-fates.js';
 import { huntBestsOf, huntOf } from '../../session/hunt-sections.js';
 import { worldBossOf } from '../../session/world-boss.js';
 import { goldKeptOf } from '../../hunt-view/summary-model.js';
-import { itemName, itemIconHtml, monsterName } from '../widgets/bits.js';
+import { itemName, itemIconHtml, monsterName, glyphSvg } from '../widgets/bits.js';
 import { dressFoot, patchFoot } from './report-foot.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
@@ -124,6 +125,9 @@ export function lootKept(cards, order = [], told = null) {
   for (const l of order) { const row = byItem.get(l.it), w = l.what || (l.by ? '' : l.use); if (w && !row.use.includes(w)) row.use.push(w); if (row && l.to) row.to = l.to; }
   return [...byItem.values()].filter((r) => r.n > 0);
 }
+
+/* the mark on the square of an item no hero carries any more */
+const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift' });
 
 /* a find's name or use of more letters than these takes two lines beside its press ("Trade-off for Jory: +1 Medium armor") */
 const NAME_CHARS = 26, USE_CHARS = 30;
@@ -247,8 +251,17 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
   const sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
   const holds = (r) => [...r.slots, ...(st.given.get(r.it) || [])].map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
   const holderOf = (r) => { const l = here && r.to ? holds(r).map((o) => nameOf(o) || '') : []; return l.length && !l.includes(r.to) ? t('summary.rp_held', { name: l.join(', ') }) : ''; };
-  /* no hero carries it: a full bag sent it to Storage, or it has gone since */
-  const leftWords = (r) => t(r.sent ? 'farm.harvested_stored' : 'summary.rp_gone');
+  /* NO HERO CARRIES IT: the hunt's record keeps the find and says what became of it, { how, words }, or null. A running hunt's can still be on its way to
+     a bag, so there only what is known of it is said. */
+  const wentTo = (r) => {
+    if (!here || holds(r).length) return null;
+    const f = fateOf(heroes, r.it), given = !!f && f.how === 'given', on = f && !given ? null : wornBy(heroes, r.it), to = given ? heroes.find((o) => o.slot === f.to) : null;
+    if (on) return { how: 'worn', words: [t('summary.rr_worn'), heroes.length > 1 ? nameOf(on) : ''].filter(Boolean).join(' · ') };
+    if (to) return { how: 'given', words: t('bag.iv_given_to', { name: nameOf(to) || '' }) };
+    if (f && f.how === 'sold') return { how: 'sold', words: t('summary.sold_plain') };
+    if (r.sent || (f && f.how === 'stored')) return { how: 'stored', words: t('farm.harvested_stored') };
+    return cur.live ? null : { how: '', words: t('summary.rp_gone') };
+  };
   /* a cache opened is one fewer (H84); an older hunt's with none left keeps the count it found */
   const count = (r) => (cur.live ? r.n : cachesLeft(r, holds(r)) || (here ? 0 : r.n));
   prop(sec2, 'hidden', !kept.length);
@@ -256,32 +269,34 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, coming = 
   const cells = [...kept.map((r) => Object.assign({ k: r.it }, r))];
   while (cells.length < (first ? SHELF : LOOT_SOCKETS) || cells.length % SHELF) cells.push({ k: 'e' + cells.length, it: '', n: 0, use: [], slots: [] });
   rows(sec2.querySelector('.rp-shelf'), cells, { key: (r) => r.k,
-    build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
+    build: (r) => element(doc, '<li>' + (r.it ? '<button type="button" class="ik-sock" data-hs-act="rare-loot" data-it="' + r.it + '">' + itemIconHtml(ctx.glyphs, r.it) + '<span class="rp-went"></span><span class="ik-q"></span></button>' : IK.sock()) + '</li>'),
     patch: (li, r) => {
       if (!r.it) return;
-      const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, away = here && !cur.live && !holds(r).length, gone = away && !r.sent, n = r.sent ? r.n : count(r);
-      cls(b, 'is-sel', on); cls(b, 'is-dep', gone); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
-      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, holderOf(r), away ? leftWords(r) : ''].filter(Boolean).join('\n'));
+      const b = li.firstElementChild, on = side === 'loot' && r.it === st.loot, gone = wentTo(r), n = r.sent ? r.n : count(r);
+      cls(b, 'is-sel', on); cls(b, 'is-dep', !!gone); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
+      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, holderOf(r), gone ? gone.words : ''].filter(Boolean).join('\n'));
+      if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
       text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
     } });
   text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : ''); cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? (pick.sent ? pick.n : count(pick)) : 0, sent = kept.filter((r) => r.sent);
   /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
-  const box = patchReportCache(sec2, ctx, { st, pick, own, heroes, live: !!(cur && cur.live), newest: here });
+  const gone = pick ? wentTo(pick) : null;
+  const box = patchReportCache(sec2, ctx, { st, pick: gone ? null : pick, own, heroes, live: !!(cur && cur.live), newest: here });
   cls(act, 'is-away', side !== 'loot');   // the sheet is on a Rare: its own presses stand under it, and this line keeps its room
   text(act.querySelector('b'), pick ? itemName(pick.it) + (many > 1 ? ' ×' + whole(many) : '') : '');
   /* an upgrade goes on from here, for the hero who holds it, or into the bag of the hero it is for; Deposit is for the rest (T103) */
-  const on = pick && !cur.live ? wearerOf(mine, pick.it) : null, worn = pick && here && !cur.live && !mine.length ? wornBy(heroes, pick.it) : null;
+  const on = pick && !cur.live ? wearerOf(mine, pick.it) : null;
   st.wear = on; st.give = here && !on && !box && !cur.live && pick ? giverOf(mine, heroes, pick.to) : null;
-  text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : worn ? [t('summary.rr_worn'), heroes.length > 1 ? nameOf(worn) : ''].filter(Boolean).join(' · ') : here && !mine.length ? leftWords(pick) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
-  attr(act.querySelector('small'), 'title', pick && pick.use.join('\n') || null);
+  text(act.querySelector('small'), !pick ? '' : box || (gone ? gone.words : cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
+  attr(act.querySelector('small'), 'title', pick && !gone && pick.use.join('\n') || null);
   /* a piece for one hero in another's bag: Equip needs it in that hero's own, so the line says who has it (hunting review H135: "Upgrade for Jory" over a lone Deposit) */
   text(act.querySelector('.rp-held'), pick && !box && !on && !cur.live ? holderOf(pick) : '');
   cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !!holderOf(r)));
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   const give = act.querySelector('[data-hs-act="rare-give"]');
   prop(give, 'hidden', !st.give); prop(give, 'disabled', st.pending || sc.pending); attr(give, 'aria-label', st.give ? t('bag.piece_give_to', { name: pick.to }) : null);
-  prop(stow, 'hidden', !here || !!on || !!st.give || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
+  prop(stow, 'hidden', !here || !!on || !!st.give || !!gone); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
   st.stow = mine;
   factRow(sec2.querySelector('.rp-stored'), doc, sent.length ? [[t('farm.harvested_stored'), whole(sent.reduce((n, r) => n + r.sent, 0)), '', sent.map((r) => itemName(r.it) + ' ×' + whole(r.sent)).join('\n')]] : []);
   /* ── Net Profit and what else is worth a line ── */

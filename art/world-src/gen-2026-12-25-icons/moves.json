@@ -674,7 +674,7 @@
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }
   },
-  "cut_jackdaw": {
+  "cut_jackdaw": {"turned": {"death":{"north-east":"is struck down: its legs fold, it topples over onto its side and drops to the ground, and ends lying flat and low on the ground with its wings limp and its feet out, completely still. In the last frames it is only a third as tall as at the start.","north":"is struck down: its legs fold, it topples over onto its side and drops to the ground, and ends lying flat and low on the ground with its wings limp and its feet out, completely still. In the last frames it is only a third as tall as at the start.","north-west":"is struck down: its legs fold, it topples over onto its side and drops to the ground, and ends lying flat and low on the ground with its wings limp and its feet out, completely still. In the last frames it is only a third as tall as at the start."}}, 
    "still": "mid/quarry/c04.png",
    "dir": "south-east",
    "seed": 504,

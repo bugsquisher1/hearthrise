@@ -3,24 +3,28 @@
   "cellar": {
    "slots": 16,
    "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on a dark stone floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
-   "styles": ["styles/cistern_spider.png", "styles/culvert_bat.png", "styles/rat.png"],
+   "styles": [
+    "styles/cistern_spider.png",
+    "styles/culvert_bat.png",
+    "styles/rat.png"
+   ],
    "items": {
     "rat_a": "a giant cellar rat on all four legs, low hunched back, mangy grey-brown fur with bald pink patches, one torn ear, long yellow front teeth, white flour dusted over its back, thick bare pink tail curling behind it",
     "rat_b": "a fat giant mill rat on all four legs with its head low and mouth open, pale grey belly fur, dark brown back, big round notched ears, long yellow gnawing teeth, small red eyes, a long scarred pink tail",
     "rat_c": "a big filthy rat reared up on its back legs, front claws raised, scruffy brown fur, a bare pink snout and paws, long yellow teeth, a scrap of grain sack caught round its neck, thick pink tail",
     "rat_d": "a giant rat crouched ready to leap, arched bristling back, warm brown fur with a lighter tan face, big torn ears, long curved yellow teeth, pink claws, bald pink tail held high",
-    "dough_a": "a living mound of overgrown bread dough, pale cream and soft, spilling over the sides of a cracked wooden tub it wears like a shell, two dark hollow eyes and a wide sagging mouth, sticky strands, a brown leather boot stuck in its side",
-    "dough_b": "a hulking lump of risen raw bread dough, pale cream with darker crusted patches on top, two uneven dark holes for eyes, a big drooping mouth full of sticky strings, one thick doughy arm reaching out, a swallowed boot and a wooden spoon poking out",
-    "dough_c": "a creeping blob of sour bread dough, cream coloured with air bubbles and grey mould spots, a gaping dark mouth, two sunken eyes, a rolling pin and a miller's leather boot half swallowed inside it",
-    "dough_d": "a fat living bread dough monster, cream white and bulging, cracked golden crust on its head like an old loaf, dark angry eyes, two stubby doughy arms, sticky strands hanging from a wide mouth",
-    "weevil_a": "a dog sized grain weevil beetle, very long curved black snout like a drill, ridged armored chestnut brown shell with a pale dusty stripe, six thick jointed legs, elbowed feelers, grains of wheat stuck to its snout",
-    "weevil_b": "a giant armored weevil, humped ridged dark red-brown shell with two tan spots on each side, a long downcurved snout with small jaws at the tip, black beady eyes, six hooked legs spread wide",
-    "weevil_c": "a huge granary beetle with a long trunk-like snout raised up, heavy grooved bronze-brown shell plates, flour dust on its back, six spiny black legs, short clubbed feelers",
-    "weevil_d": "a giant weevil with its shell half open showing torn amber wings, long black needle snout pointing down, ridged brown and tan striped shell, six strong hooked legs",
-    "slime_a": "a small wet green cellar slime, a glossy round heap of ooze, two pale sunken eyes, a drooling mouth, a half melted leather boot and a small bone stuck inside its clear body",
-    "slime_b": "a squat dark green slime dripping at the base, bright rim of light on top, two uneven pale eyes, a rat skull floating inside its clear body",
-    "hive_wasp_a": "a cat sized wasp hovering, dull yellow and black banded body, long curved stinger hanging down, torn smoky wings spread wide, big dark red eyes, dangling hooked legs",
-    "hive_wasp_b": "a giant ragged wasp in flight with a swollen amber and black striped belly, long dripping stinger, four clear veined wings, orange eyes, sharp jaws"
+    "rat_e": "a lean giant rat on all four legs in a low prowling pose, ribs showing, long narrow head with bared yellow teeth, grizzled grey fur with a dark stripe down its back, scarred pink tail trailing",
+    "rat_f": "a heavy old giant rat sitting up on its haunches, thick brown fur, a pale scar across one blind eye, notched ears, big yellow teeth, front claws hanging ready, long coiled pink tail",
+    "cellar_spider_a": "a hairy brown house spider the size of a dog, small round body, eight very long thin bent legs spread wide, a cluster of pale shining eyes, short dark fangs, white flour dust on its back",
+    "cellar_spider_b": "a giant cellar spider low to the ground, tan and dark brown banded hairy legs arched high above its small body, pale stripe down its back, many tiny white eyes, curved fangs",
+    "cellar_spider_c": "a long legged brown spider raised up on its back legs with its two front legs lifted to strike, hairy tan underside, red-brown fangs open, eight glinting pale eyes",
+    "cellar_spider_d": "a dusty grey-brown giant spider with thick hairy legs, a chevron pattern in pale tan on its round belly, a wisp of white web trailing from its back legs, pale eyes",
+    "cellar_spider_e": "a crouched giant wolf spider, light brown with two dark stripes along its back, strong hairy banded legs, two large round front eyes shining white and six smaller ones, short fangs",
+    "cellar_spider_f": "a rust brown hairy spider with long jointed legs held in a wide star shape, pale cream markings on the leg joints, small head with a row of white eyes, dark fangs",
+    "brood_spider_a": "a huge fat brood mother spider, enormous swollen pale brown belly covered in white web and clinging egg sacs, thick dark hairy legs, a row of cold white eyes, long curved fangs",
+    "brood_spider_b": "a massive hairy dark brown brood spider carrying a big round white egg sac on its back, thick bristling legs, many shining pale eyes, big open fangs dripping",
+    "brood_spider_c": "an old giant mother spider, wide heavy body, cracked dark brown shell with a pale skull shaped mark on the belly, tiny spiderlings riding on its back, thick spiked legs, white eyes",
+    "brood_spider_d": "a bloated giant spider with a pale cream belly streaked dark brown, strands of torn web and small wrapped bones hanging from its thick hairy legs, white eyes, heavy black fangs"
    }
   }
  }

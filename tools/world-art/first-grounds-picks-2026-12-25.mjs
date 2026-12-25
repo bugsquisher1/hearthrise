@@ -30,8 +30,10 @@ export const PICKS = Object.freeze({
     mirror: { attack: { w: 'e', sw: 'se' }, hit: { e: 'w' }, lunge: { sw: 'se' }, stagger: { sw: 'se' } }, turn: { idle: SIDE_ON, attack: SIDE_ON, hit: SIDE_ON, windup: SIDE_ON, lunge: SIDE_ON, stagger: SIDE_ON },
     clips: { attack: { by: { n: [1, 2, 3, 2, 1, 0] } }, hit: { by: { n: [1, 2, 2, 1, 0] } }, windup: { lay: [1, 2, 3, 4, 5, 6], by: { s: [2, 3, 4, 5, 6, 7], n: [1, 2, 3, 4, 3, 4] } },
       lunge: { hit: 3, by: { s: [1, 2, 2, 4, 5, 6, 7, 8], n: [4, 3, 2, 1, 0, 0, 0, 1] } }, stagger: { by: { n: [4, 3, 2, 1, 0, 1, 0, 0] } } } },
-  rat_king_clan: { from: 'rat_king_clan', set: 'clanboss', cls: 'boss', crumb: 0.004, holdLegs: true,
-    takes: { attack: { all: 3, e: 2, ne: 2 }, death: { all: 3, n: 2 }, walk: { all: 2 } } },
+  /* Tyler, 2026-12-25: "All the tails are disgusting let's remove that everything else is great". A plain red cloak falls down his back in every view. */
+  rat_king_clan: { from: 'rat_king_plain', set: 'clanboss', cls: 'boss', crumb: 0.01, holdLegs: true,
+    takes: { idle: { all: 3, e: '', n: '', w: '', se: '' }, walk: { all: 2, s: 3, sw: 3 }, attack: { all: 3 }, hit: { e: 3, nw: 3 }, death: { all: 2, s: 3, sw: 3 } },
+    mirror: { attack: { e: 'w' } } },   // facing east the mace came out of his mouth
   /* THE SEWER. Eyes opened on the Drain Rat's back when it walked away, and a moon rose over two of its deaths. */
   sewer_rat: { from: 'drain_rat', set: 'sewerfolk', cls: 'hound', lift: 1, swap: { attack: { n: 'hit' } }, mirror: { idle: { ne: 'nw' } },
     clips: { walk: { by: { n: [1, 0, 1, 0] } }, attack: { by: { se: [1, 2, 3, 5, 6, 0] } }, death: { by: { n: [1, 2, 3, 4, 5, 6], se: [1, 2, 3, 4, 5, 6], sw: [1, 2, 3, 4, 5, 6] } } } },

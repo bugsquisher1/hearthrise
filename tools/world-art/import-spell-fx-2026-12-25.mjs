@@ -24,7 +24,7 @@ export const SPELL_FX = Object.freeze({
   fx_boss_impact: row('boss_blow-2', [0, 2, 3, 4, 5, 6, 7], 0, 14, "A boss's blow: three claw rips, splinters and stone flying out round the one it struck.", { open: [17, 21] }),
   fx_power_strike: row('power_strike-2', [0, 1, 2, 3, 4, 5, 6, 7], 0, 16, 'A heavy chop landing in sparks.'),
   fx_fire_rune_burst: row('fire_burst-3', [0, 1, 2, 3, 4, 5, 6, 7], 1, 12, 'A fireball bursts and leaves smoke.'),
-  fx_frost_lance_shatter: row('frost_burst-3', [0, 1, 2, 3, 4, 5], 3, 12, 'A lance of ice breaks into shards.'),
+  fx_frost_lance_shatter: row('frost_burst-3', [5, 6, 7, 8], 2, 12, 'A lance of ice breaks into shards; its first five frames were half as strong again as Fireball and are left out.'),
   fx_wand_bolt_impact: row('wand_hit-1', [0, 1, 2, 3, 4, 5], 0, 16, "A wand's bolt breaks into blue lightning."),
   fx_staff_bolt_impact: row('staff_hit-3', [0, 1, 3, 4, 5, 6], 0, 16, "A staff's bolt breaks into thorns and leaves."),
   fx_hit_physical: row('claw_rake-3', [0, 1, 2, 3, 4], 2, 16, "A monster's blow: three claw marks."),

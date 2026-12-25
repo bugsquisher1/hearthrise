@@ -924,8 +924,8 @@ const DB_MUTANTS = [
   ['recruits', 'public.hr_recruit_offer(uuid)', "    'slots', to_jsonb(v_free[1:v_need]),", "    'free', to_jsonb(v_free[1:v_need]),"],
   ['hunt_after', 'public.hr_hunt_after_section(uuid,integer)', "'job', public.hr_hunt_after_job(p_user, p_slot), 'now', v_now,", "'job', public.hr_hunt_after_job(p_user, p_slot), 'running', v_now,"],
   /* lane/watched-stamp: the away card judges a return from the mark's session and its Level XP */
-  ['watched', 'public.hr_hunt_watch_note(uuid,integer)', "  v_m := jsonb_build_object('s', v_s.id,", "  v_m := jsonb_build_object('session', v_s.id,"],
-  ['watched', 'public.hr_hunt_watch_note(uuid,integer)', "                            'xp', v_xp, 'lv', public.hr_char_level(v_xp))", "                            'level_xp', v_xp, 'lv', public.hr_char_level(v_xp))"],
+  ['watched', 'public.hr_hunt_watch_set(uuid,integer)', "  v_m := jsonb_build_object('s', v_s.id,", "  v_m := jsonb_build_object('session', v_s.id,"],
+  ['watched', 'public.hr_hunt_watch_set(uuid,integer)', "                            'xp', v_xp, 'lv', public.hr_char_level(v_xp))", "                            'level_xp', v_xp, 'lv', public.hr_char_level(v_xp))"],
   /* lane/imbue-live: the Imbue press reads the band lock, and the section goes dark when the switch does */
   ['imbues', 'public.hr_imbues_view(uuid,integer)', "    'wearable', (select", "    'wears', (select"],
   ['imbues', 'public.hr_imbues_view(uuid,integer)', "if not public.hr_flag_on('imbuements') then return null; end if;", "if true then return null; end if;"],

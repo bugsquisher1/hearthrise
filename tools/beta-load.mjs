@@ -16,6 +16,11 @@
 //                                           host's CPU limit and how many calls it puts in one worker. Several urls = several copies of the
 //                                           function. The program and how to start it: tools/perf/edge-host.mjs
 //   --pools=<n>           hr_tick_config.save_pools: the tick deals the saves over n copies and each call goes to the copy its url names (one --edge url)
+//   --shape=crowd         A HUNDRED PLAYERS OF FOUR (2026-12-24): of every 20 accounts 12 hunt Hask's Ford with the own four, 4 Krell's Hold with the
+//                         heavy four and 4 have all four heroes on a town job; 6 of the 12 have the hunt on screen and 2 of the 4 stand in town (40%
+//                         of pages open). The world tick runs on the chain's own dials
+//   --check-door          an open page asks hr_hunt_check first after an answer that was a check (2571, src/session/hunt-ask.js askHunt)
+//   --loads=<n>           whole-hero reads (hr_load) an open page makes an hour (live, Dec 24: about 80)
 //   --signins=<n>         players opening the game a minute (hr_boot, the page's start read), beside the open pages' own Market, chat and social reads
 //   --live-wall           a round of calls ends no sooner than on the live host: the slowest copy's engine time plus a live call's own reads and
 //                         network, drawn from live's measured spread
@@ -262,7 +267,15 @@ async function workerMain() {
   /* A BROWSER'S HELLO: index.ts's accrue read, statement for statement (tools/settle-cost.mjs restates it; SB-0 pins it),
      the seed read, then the settle. minWindowMs: an early ask, answered below the floor. */
   /* --page-edge: the same ask as the browser sends it (hunt-ask.js askBody), under the player's own signed token, to the real edge program */
-  const pageAsk = (a, early) => invoke(early ? 'hello_early' : 'hello', async (s) => {
+  const pageAsk = async (a, early) => {
+    if (workerData.checkDoor && !early && a.checked && Number.isSafeInteger(a.held)) {
+      const r = await rpc('check_door', a.uid, 'select public.hr_hunt_check(p_slot => $1::int, p_have => $2::bigint) as r', [a.viewed, a.held]);
+      const s = stat('check_door'); s.outcomes = s.outcomes || {}; const k = r && r.r ? (r.r.hunt_check ? 'told' : r.r.ask || r.r.error) : 'failed'; s.outcomes[k] = (s.outcomes[k] || 0) + 1;
+      if (k === 'told' || k === 'rate_limited') return r.r;
+    }
+    const b = await engineAsk(a, early); if (!early) a.checked = !!(b && b.reason === 'confirmed'); return b;
+  };
+  const engineAsk = (a, early) => invoke(early ? 'hello_early' : 'hello', async (s) => {
     a.token = a.token || await signToken(workerData.pageKey, a.uid);
     const doors = workerData.pageEdge.split(','); a.door = a.door || doors[parseInt(a.uid.slice(-6), 16) % doors.length];
     const r = await fetch(a.door, { method: 'POST', headers: { Authorization: 'Bearer ' + a.token, 'Content-Type': 'application/json' },
@@ -342,6 +355,7 @@ async function workerMain() {
         /* --unviewed-poll-ms=0: the cut that raises the client's poll past the frames' own cadence, so it never fires while they flow */
         if (workerData.unviewedPollMs > 0) every(workerData.unviewedPollMs, () => rpc('hr_load', a.uid, 'select public.hr_load(p_slot => $1::int) as r', [slot]));
       }
+      if (workerData.loadsPerHour > 0) every(3600000 / workerData.loadsPerHour, () => rpc('hr_load', a.uid, 'select public.hr_load(p_slot => $1::int) as r', [a.slots[Math.floor(Math.random() * a.slots.length)]]));
       every(C.socialPollMs, () => rpc('social_poll', a.uid, 'select public.hr_social_poll(p_slot => $1::int, p_slots => $2::int[]) as r', [a.viewed, a.slots]));
       every(C.marketReadMs, () => market(a));
       every(C.chatLineMs, () => rpc('chat_send', a.uid, `select public.hr_chat_send(p_slot => $1::int, p_kind => 'global', p_body => $2::text) as r`, [a.viewed, 'hello from the replay']));
@@ -442,7 +456,7 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   /* --shape=lt runs the world tick on the chain's own dials (1004-tick-pack-heroes.sql's 16 instances / 16 heroes / 32 bodies a fire,
      the flush, the cadence, the lease): only the switch, the frames and the queue's URL are the bench's. The other shapes keep the 11-02
      rig's overrides (its hunt_body_max 4 predates 1004's 16; a four's body is 4 instances either way, so the heavy four's band is unmoved). */
-  if (shape === 'lt' || arg('edge', '') || arg('dials', '') === 'chain') await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
+  if (shape === 'lt' || shape === 'crowd' || arg('edge', '') || arg('dials', '') === 'chain') await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   else await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200, lease_ms = 30000,
     shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32, frame_push = true,
@@ -482,6 +496,33 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
       const uid = uidOf(i);
       const { slots } = await PPC.buildFour(db, M, uid, { ...PPC.HEAVY_FOUR, hunt: arg('hunt', PPC.HEAVY_FOUR.hunt) }, { as: asUser });
       out.push({ uid, slots, viewed: 0, kind: 'party', online: i / accounts < online, map: townMap });
+    }
+  }
+  /* --shape=crowd (header): the hunting fours by buildFour, the workers' heroes made and started through the game's own verbs */
+  if (shape === 'crowd') {
+    const PPC = await import('../tests/per-player-cost.mjs');
+    for (let i = 0; i < accounts; i++) {
+      const uid = uidOf(i); const k = i % 20;
+      try {
+        if (k < 16) {
+          const { slots } = await PPC.buildFour(db, M, uid, k < 12 ? PPC.OWN_FOUR : PPC.HEAVY_FOUR, { as: asUser });
+          out.push({ uid, slots, viewed: 0, kind: 'party', online: k < 6, map: townMap });
+          continue;
+        }
+        const need = (r, what) => { if (!r || !(r.ok === true || r.created === true)) throw new Error(`${what}: ${JSON.stringify(r).slice(0, 120)}`); return r; };
+        await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
+        await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'beta-load') on conflict (user_id) do nothing`, [uid]);
+        await db.query('insert into public.account_wallet (user_id, gold) values ($1, 2000000) on conflict (user_id) do update set gold = excluded.gold', [uid]);
+        for (const s of [0, 1, 2, 3]) {
+          await asUser(uid); need(await one('select public.hr_create_character($1::int)', [s]), 'worker');
+          await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = $2`, [uid, s]);
+          await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) select $1, $2, x.key, 100000 from public.hr_trade_recipes r, jsonb_each(r.inputs) x where r.recipe = 'meal_b0'
+            on conflict (user_id, slot, item_id) do update set qty = excluded.qty`, [uid, s]);
+          const q = need(await one('select public.hr_trade_job_quote($1::uuid, $2::int, $3, 100)', [uid, s, 'meal_b0']), 'quote');
+          need(await one('select public.hr_trade_job_start($1::int, $2, 100, $3::bigint, $4::uuid)', [s, 'meal_b0', Number(q.work ? q.work.gold : q.fee), randomUUID()]), 'job');
+        }
+        out.push({ uid, slots: [0, 1, 2, 3], viewed: 0, kind: 'town', online: k < 18, map: townMap });
+      } catch (e) { const key = String(e.message).slice(0, 160); refused[key] = (refused[key] || 0) + 1; }
     }
   }
   /* --shape=lt: THE v0.3.0 LOAD TEST (header). The switches first (a hunt session freezes its luck at its insert), then each account's
@@ -526,7 +567,7 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
     out.push(...built.sort((x, y) => x.k - y.k).map((x) => x.a));
     lt = { lit, flame: { height_mpts: flameMpts, luck_pm: luckPm }, pool, builders: conns.length };
   }
-  for (let i = shape === 'krell4' || shape === 'lt' ? accounts : 0; i < accounts + idle; i++) {
+  for (let i = shape === 'krell4' || shape === 'lt' || shape === 'crowd' ? accounts : 0; i < accounts + idle; i++) {
     const uid = uidOf(i);
     await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
     await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'beta-load') on conflict (user_id) do nothing`, [uid]);
@@ -798,11 +839,11 @@ async function runnerCalibration() {
 async function main() {
   const named = Number(arg('accounts', 20)); const heroes = Number(arg('heroes', 4)); const minutes = Number(arg('minutes', 5));
   const shape = arg('shape', 'mixed');
-  if (!['mixed', 'krell4', 'lt'].includes(shape)) throw new Error(`--shape is mixed | krell4 | lt, not ${shape}`);
+  if (!['mixed', 'krell4', 'lt', 'crowd'].includes(shape)) throw new Error(`--shape is mixed | krell4 | lt | crowd, not ${shape}`);
   const partyShare = Number(arg('party', 0.4)); const townShare = Number(arg('town', 0.25)); const online = Number(arg('online', shape === 'lt' ? 0.1 : 1));
   /* --shape=lt: the cores less one (header, WORKERS); the other shapes keep their fixed rig */
   const W = Number(arg('workers', shape === 'lt' ? Math.max(1, cpus().length - 1) : (named > 40 ? 3 : 2))); const drill = arg('drill', ''); const jsonOut = arg('json', '');
-  const fours = shape === 'krell4' || shape === 'lt';
+  const fours = shape === 'krell4' || shape === 'lt' || shape === 'crowd';
   /* --plant=slow-settle[=ms] (header, THE PLANT) */
   const plantArg = arg('plant', '');
   const plantM = /^slow-settle(?:=(\d+))?$/.exec(plantArg);
@@ -876,7 +917,7 @@ async function main() {
   const workers = [];
   for (let i = 0; i < W; i++) {
     const w = new Worker(fileURLToPath(import.meta.url), { workerData: { hrBetaLoad: true, pageEdge, pageKey, dbName: name, root: join(fileURLToPath(new URL('..', import.meta.url))),
-      signinsPerMin: Number(arg('signins', 0)) / W, unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
+      signinsPerMin: Number(arg('signins', 0)) / W, checkDoor: process.argv.includes('--check-door'), loadsPerHour: Number(arg('loads', 0)), unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
       accounts: world.accounts.filter((_, k) => k % W === i) } });
     await new Promise((res, rej) => { w.once('message', res); w.once('error', rej); });
     w.setMaxListeners(0);

@@ -1,0 +1,27 @@
+{
+ "groups": {
+  "cellar": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on a dark stone floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": ["styles/cistern_spider.png", "styles/culvert_bat.png", "styles/rat.png"],
+   "items": {
+    "rat_a": "a giant cellar rat on all four legs, low hunched back, mangy grey-brown fur with bald pink patches, one torn ear, long yellow front teeth, white flour dusted over its back, thick bare pink tail curling behind it",
+    "rat_b": "a fat giant mill rat on all four legs with its head low and mouth open, pale grey belly fur, dark brown back, big round notched ears, long yellow gnawing teeth, small red eyes, a long scarred pink tail",
+    "rat_c": "a big filthy rat reared up on its back legs, front claws raised, scruffy brown fur, a bare pink snout and paws, long yellow teeth, a scrap of grain sack caught round its neck, thick pink tail",
+    "rat_d": "a giant rat crouched ready to leap, arched bristling back, warm brown fur with a lighter tan face, big torn ears, long curved yellow teeth, pink claws, bald pink tail held high",
+    "dough_a": "a living mound of overgrown bread dough, pale cream and soft, spilling over the sides of a cracked wooden tub it wears like a shell, two dark hollow eyes and a wide sagging mouth, sticky strands, a brown leather boot stuck in its side",
+    "dough_b": "a hulking lump of risen raw bread dough, pale cream with darker crusted patches on top, two uneven dark holes for eyes, a big drooping mouth full of sticky strings, one thick doughy arm reaching out, a swallowed boot and a wooden spoon poking out",
+    "dough_c": "a creeping blob of sour bread dough, cream coloured with air bubbles and grey mould spots, a gaping dark mouth, two sunken eyes, a rolling pin and a miller's leather boot half swallowed inside it",
+    "dough_d": "a fat living bread dough monster, cream white and bulging, cracked golden crust on its head like an old loaf, dark angry eyes, two stubby doughy arms, sticky strands hanging from a wide mouth",
+    "weevil_a": "a dog sized grain weevil beetle, very long curved black snout like a drill, ridged armored chestnut brown shell with a pale dusty stripe, six thick jointed legs, elbowed feelers, grains of wheat stuck to its snout",
+    "weevil_b": "a giant armored weevil, humped ridged dark red-brown shell with two tan spots on each side, a long downcurved snout with small jaws at the tip, black beady eyes, six hooked legs spread wide",
+    "weevil_c": "a huge granary beetle with a long trunk-like snout raised up, heavy grooved bronze-brown shell plates, flour dust on its back, six spiny black legs, short clubbed feelers",
+    "weevil_d": "a giant weevil with its shell half open showing torn amber wings, long black needle snout pointing down, ridged brown and tan striped shell, six strong hooked legs",
+    "slime_a": "a small wet green cellar slime, a glossy round heap of ooze, two pale sunken eyes, a drooling mouth, a half melted leather boot and a small bone stuck inside its clear body",
+    "slime_b": "a squat dark green slime dripping at the base, bright rim of light on top, two uneven pale eyes, a rat skull floating inside its clear body",
+    "hive_wasp_a": "a cat sized wasp hovering, dull yellow and black banded body, long curved stinger hanging down, torn smoky wings spread wide, big dark red eyes, dangling hooked legs",
+    "hive_wasp_b": "a giant ragged wasp in flight with a swollen amber and black striped belly, long dripping stinger, four clear veined wings, orange eyes, sharp jaws"
+   }
+  }
+ }
+}

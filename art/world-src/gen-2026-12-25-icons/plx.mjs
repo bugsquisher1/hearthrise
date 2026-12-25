@@ -8,7 +8,7 @@ import { decodePNG, encodePNG, crop, createImage } from '../../../tools/world-ar
 const API = 'https://api.pixellab.ai/v2';
 const KEY = process.env.PIXELLAB_API_KEY_2;
 if (!KEY) throw new Error('PIXELLAB_API_KEY_2 is not set');
-const FLOOR = 9800;   // the sample may use at most 200 of the plan's 10,000
+const FLOOR = 9400;   // Dec 25: the first sample, plus the two test scenes the owner asked for (the first ground's creatures and the Clan Boss, with all their moves)
 const H = () => ({ Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' });
 
 export async function get(path) {

@@ -262,7 +262,7 @@ export function challengeable(inst, k) {
     turn away then (monster-roles.js wanders: a Shooter, a Caster). The tank's Challenge renews them, so what it holds never leaves it for a moment
     and comes back. Until 2026-12-25 each hold ran out first: one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway. */
 export const renewable = (inst, k) => (!isTank(k) || !k.alive ? []
-  : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && cheb(m, k) <= CHALLENGE.radius && wanders(inst, m)));
+  : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && CHALLENGE.radius >= cheb(m, k) && wanders(inst, m)));
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {
   if (!isTank(k) || !k.alive) return [];

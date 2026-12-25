@@ -2231,7 +2231,7 @@ const MUTANTS = [
   ['plans: AW-70c Sell All gear sells a chest\'s find', 'src/shell/windows/inventory/state.js', ' && !soldByHand(id));', ');'],
   ['plans: AW-70 spare gear sells a higher tier', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", 'return !w; });'],
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
-  ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !rare(r.id) && ((!!o && !!o.over)', ' && ((!!o && !!o.over)'],
+  ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !rare(r.id) && ((!!o', ' && ((!!o'],
   ['plans: AW-70 spare gear overrides a Keep plan', 'src/shell/bag-model.js', "    && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);", "    ).map((r) => r.id);"],
   ['plans: AW-70b Select outgrown takes a mate\'s upgrade', 'src/shell/windows/inventory/state.js', "wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])])", 'wantedOf(cs, list, [cs])'],
   ['plans: AW-70b Sell All gear sells an upgrade', 'src/shell/windows/inventory/actions.js', 'askSell(st, sellCatIds(st), ', 'askSell(st, st.shown.map((r) => r.id), '],

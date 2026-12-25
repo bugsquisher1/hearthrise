@@ -58,6 +58,8 @@ export const CONTROLS = Object.freeze({
   'id-eye': 'head', 'id-lang': 'tab', 'id-weapon': 'choice', 'id-dye': 'choice', 'id-hero': 'row', 'id-mark': 'head',
   // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
   'ik-cell': 'head',
+  // the speaker beside the icon row (launcher.js): a bare mark, struck through while sound is off
+  'hs-sound': 'head',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // the new Hunts window (hunts-iron.css, depth-guide.css): the Loot tab's lists, the Depth Guide's chapters, the hunt under way over another ground's page, the map's zoom

@@ -939,10 +939,13 @@ async function oneBarRule({ fails, open, shot }) {
           if (over > 1) out.push(more + ' px: ' + over + ' in ' + box.offsetHeight);
         }
         /* a piece whose columns stand 30 px past the room: the report takes that room and scrolls the 30, it never cuts the whole row of columns off (played 2026-12-25) */
-        const facts = box.querySelector('.rr-facts'), most = px('--hs-most');
-        row.remove(); facts.style.minHeight = facts.offsetHeight + most - box.offsetHeight + (body.scrollHeight - body.clientHeight) + 30 + 'px';
-        for (let i = 0; i < 3; i++) { window.dispatchEvent(new Event('resize')); await new Promise((k) => setTimeout(k, 420)); }
-        if (box.offsetHeight < most - 4) out.push('columns 30 px too tall: ' + box.offsetHeight + ' px of the ' + most + ' it may take');
+        const facts = steps === 1 && box.querySelector('.rr-facts'), most = px('--hs-most');
+        if (facts) {
+          facts.style.setProperty('--rr-n', 2); facts.append(facts.lastElementChild.cloneNode(true));   // two heroes: only a column beside its like is a row the window ends above
+          row.remove(); facts.style.minHeight = facts.offsetHeight + most - box.offsetHeight + (body.scrollHeight - body.clientHeight) + 30 + 'px';
+          for (let i = 0; i < 3; i++) { window.dispatchEvent(new Event('resize')); await new Promise((k) => setTimeout(k, 420)); }
+          if (box.offsetHeight < most - 4) out.push('columns 30 px too tall: ' + box.offsetHeight + ' px of the ' + most + ' it may take');
+        }
         return { lines: Math.round(name.offsetHeight / parseFloat(getComputedStyle(name).lineHeight)), above: px('--hs-above'), out };
       }, [HS, rare ? 1 : 5]);
       if (seen.lines !== 2 || !(seen.above > 300)) fails.push('EI-17 CONTROL: the name stands on ' + seen.lines + ' lines, ' + seen.above + ' px above the action bar' + at);

@@ -26,8 +26,9 @@ export function alertWindow(a, cs) {
 }
 
 /** A LINE THE HERO ON SCREEN OPENS AS WELL AS ITS OWN HERO: the party's line (QA pass 10), and a party mate's Seal, whose Hunt Report is the party's
-    (played 2026-12-25: a Seal's button left the player on another hero once the report was closed). Pure. */
+    (played 2026-12-25: a Seal's button left the player on another hero once the report was closed). The farm is the account's: any hero opens it. Pure. */
 export function opensHere(a, cs, mate) {
+  if (a.action === 'farm') return !!cs;
   const p = cs && mate && (a.action === 'party' || a.action === 'seal') ? partyMembershipOf(cs) : null;
   return !!p && (cs === mate || (partyMembershipOf(mate) || {}).id === p.id);
 }

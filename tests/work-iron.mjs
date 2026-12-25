@@ -277,6 +277,14 @@ async function checks(overrides, shots, opts) {
           await page.setViewportSize({ width: 1366, height: 768 });
           await page.waitForTimeout(1500);
           if (!(await page.$eval(W + '.wk', (e) => !e.classList.contains('is-after') && e.querySelector('.wk-board').getClientRects().length > 0 && !e.querySelector('.wk-after-go').getClientRects().length))) fails.push('WK-12 at 1366x768 in a hunt the order is gone');
+          /* four materials in the squeezed board (played 2026-12-25: an imbuement's first material and what it makes were cut) */
+          const four = await page.evaluate((w) => {
+            const ins = document.querySelector(w + '.wk-ins'), box = document.querySelector(w + '.wk-board').getBoundingClientRect();
+            while (ins.children.length < 4) ins.append(ins.lastElementChild.cloneNode(true));
+            const parts = [...ins.children, document.querySelector(w + '.wk-out')].map((e) => e.getBoundingClientRect());
+            return { n: ins.children.length, left: Math.round(parts[0].left - box.left), right: Math.round(box.right - parts[parts.length - 1].right) };
+          }, W);
+          if (four.left < 0 || four.right < 0) fails.push('WK-12 four materials are cut on the board ' + JSON.stringify(four));
         }
       }
       await ctx.close();
@@ -799,6 +807,7 @@ const MUTANTS = [
   ['WK-20 the box keeps the amount typed', 'src/shell/windows/work-iron/order.js', 'if (now.max > 0) el.value = whole(now.amount);', ''],
   ['WK-17 a job\'s link opens Work on whatever stood there', 'src/shell/windows/work-iron/body.js', 'view.trade = found.trade; view.pick = found.id;', ''],
     ['WK-12 a small laptop\'s hunt opens on an order nobody can start', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'false'],
+    ['WK-12 four materials run over the board', 'src/styles/iron-work.css', ' :is(.wk-in, .wk-out) { min-width: 0; width: 86px; }', ' .wk-none { width: 86px; }'],
     ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],
     ['WK-12 jobs the hero cannot start are listed', 'src/shell/windows/work-iron/after.js', 'r.quote && r.quote.ok)', 'r.quote)'],
     ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],

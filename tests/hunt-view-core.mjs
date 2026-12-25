@@ -545,8 +545,8 @@ async function rules(M) {
       }
     };
     walk(join(M.base, 'src'));
-    /* iron-bar, iron-feed and iron-tasks (the held task's count, the hunt bar's under ?ui=iron) are the new HUD's halves of the same */
-    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js', 'src/shell/windows/report-live.js'];   // report-live: the Hunt Report's totals while the hunt runs, the analyzer's own (H32)
+    /* iron-analyzer (the party's XP per hour), iron-bar, iron-feed and iron-tasks (the held task's count, the hunt bar's under ?ui=iron) are the new HUD's halves of the same */
+    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-analyzer.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js', 'src/shell/windows/report-live.js'];   // report-live: the Hunt Report's totals while the hunt runs, the analyzer's own (H32)
     ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the HUD widgets may)');
     /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
     const readers = [];

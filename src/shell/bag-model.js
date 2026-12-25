@@ -323,7 +323,7 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter
  * piece, a higher tier than the piece worn in that slot, the start kit, a chest's find (soldByHand), or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
- * bag (the server's inventory). `o.kit`: the start kit's gear goes too (Sell spare gear, from KIT_SPARE_LEVEL on). `o.over`: `items` are copies over what is kept (loot-for.js spareOf). `worn`: equipmentOf. Ids, in the bag's order. Pure.
+ * bag (the server's inventory). `o.kit`: the start kit's gear goes too (from KIT_SPARE_LEVEL on). `o.over`: only copies over what is kept (loot-for.js spareOf), so an upgrade's extras go too. `worn`: equipmentOf. Ids, in the bag's order. Pure.
  */
 export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();

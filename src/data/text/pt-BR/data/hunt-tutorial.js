@@ -205,7 +205,7 @@ export const HUNT_TUTORIAL = {
   'Hunt here until Level #, then recruit a party.': 'Cace aqui até o Nível #, depois recrute um grupo.',
   'Open Work and start Mine Rune Essence to make runes.': 'Abra a janela Trabalho e inicie a tarefa Minerar Essência Rúnica para fazer runas.',
   'Keep hunting until Level #. Tamsin pays in town.': 'Continue caçando. Esta caçada termina no Nível #, e a Tamsin paga na cidade.',
-  'Press Leave Hunt on one hero. The party hunts on.': 'Pressione Sair da Caçada em um herói. O grupo continua caçando.',
+  'Heroes in town can cook, craft and gather. Town jobs use work time, not stamina.': 'Heróis na cidade podem cozinhar, fabricar e coletar. Os trabalhos na cidade gastam tempo de trabalho, não vigor.',
   'Hunt as a Party': 'Caçar em Grupo',
   'Set Food Timing': 'Definir Quando Comer',
   'Set Food Priority': 'Definir Prioridade de Comida',

@@ -3762,6 +3762,9 @@ const CURVE_USE = Object.freeze({
   /* The Level a Scroll of Wrongful Death brings a hero to (2380-death-scrolls.sql), beside its Use Scroll: the server's own XP count with the scroll's, a
      forecast that gates nothing and is never sent. The server adds the XP, and the next envelope says the Level. */
   'src/shell/windows/inventory/scroll.js': ['charLevelFromXp'],
+  /* What the next skill Levels would add to a hit (Character's Damage tab, 2026-12-25): the engine's own hero built again with that skill's XP at
+     the next Level. It names no Level the server has not said, gates nothing and is never sent. */
+  'src/shell/hit-numbers.js': ['skillXpForLevel'],
   /* The wiki's public formulas (lane/b-wiki): it prints the curves themselves (XP to reach Level 10, 25, 50...) and works their example
      with the engine's own function, so the page cannot drift from it. It never reads a hero's XP or draws a hero's Level or bar. */
   'src/shell/wiki-model.js': ['MAX_LEVEL', 'charXpForLevel', 'isCapped', 'skillXpForLevel'],

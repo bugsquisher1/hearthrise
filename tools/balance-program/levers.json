@@ -18675,6 +18675,22 @@
    "why": "the background sound's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
   },
   {
+   "at": "src/data/sounds.js#MUSIC_VOLUME",
+   "why": "the music's volume slider (0-100 in steps of 10, starts at 100): a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/music.js#FIRST_S",
+   "why": "seconds before the first song of a visit: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#REST_S",
+   "why": "the least and most seconds of quiet between songs, by place: audio pacing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/music.js#MUSIC_GAIN",
+   "why": "the music's level under the other sounds: audio mix only, display, never a gameplay number"
+  },
+  {
    "at": "src/data/loot-bands.js#BAND_TARGETS",
    "why": "drop band TARGETS (hours a piece); the rows' ch are the lever (rare.band-rows). trophy.boostMax 1.25 is promised and read by nothing (44 E-X26)"
   },

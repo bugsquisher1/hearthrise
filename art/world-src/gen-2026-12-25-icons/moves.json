@@ -531,6 +531,286 @@
     "hit": "flinches from a blow: his shoulders jolt back and his head dips, then he settles back into his stance, still holding the javelin.",
     "death": "drops to his knees, falls over onto his side and ends lying flat and completely still on the ground."
    }
+  },
+  "carrion_crow": {
+   "still": "mid/glade/c00.png",
+   "dir": "south",
+   "seed": 300,
+   "canvas": 80,
+   "words": "A huge carrion crow in the air with ragged wide black wings with a blue sheen, a bald pink neck, a long bone white beak, a strip of red meat held in its claws.",
+   "act": {
+    "idle": "hovers in place, its wide wings beating slowly, its body bobbing a little.",
+    "walk": "flies forward on the spot, wide wings beating in a looping stroke, claws hanging.",
+    "attack": "rises with its wings high in a clear windup, then dives forward and strikes with its beak and claws, then returns to its hover.",
+    "hit": "is knocked back in the air by a blow, wings folding for a moment, then steadies itself and hovers again.",
+    "death": "its wings fold, it drops out of the air onto its back with its feet curled up and ends lying completely still on the ground."
+   }
+  },
+  "glade_poacher": {
+   "still": "mid/glade/c03.png",
+   "dir": "south",
+   "seed": 303,
+   "canvas": 80,
+   "words": "A bearded poacher in a leather cap with deer antlers, a brown fur vest, a tall longbow in one hand and a coiled rope snare in the other.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the longbow at his side, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the longbow at his side.",
+    "attack": "raises the bow, draws the string all the way back in a clear windup, then lets the arrow fly at the target straight in front, then lowers the bow and returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the longbow at his side.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "walking_vine": {
+   "still": "mid/glade/c05.png",
+   "dir": "south",
+   "seed": 305,
+   "canvas": 80,
+   "words": "A walking plant monster of thick twisted green vines, a big open purple flower with a round mouth full of teeth for a head, root legs and long whip arms.",
+   "act": {
+    "idle": "sways slowly in place, its flower head bobbing and its vine arms curling, roots planted.",
+    "walk": "creeps forward on the spot, its root legs moving in turn in a looping stride, its flower head swaying.",
+    "attack": "draws its long vine arms far back in a clear windup, then whips both of them forward and down at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: the flower head jolts back and the vines shiver, then it settles back into its stance.",
+    "death": "its vines go limp, the flower head droops and falls, and it ends as a flat heap of vines lying completely still on the ground."
+   }
+  },
+  "goblin_sluicer": {
+   "still": "mid/glade/c09.png",
+   "dir": "south",
+   "seed": 309,
+   "canvas": 72,
+   "words": "A stocky green goblin with long ears and an angry scowl, brown trousers and blue wading boots, holding a big round wooden sieve full of gravel in front of him with both hands.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the big sieve in front of him with both hands, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the big sieve in front of him with both hands.",
+    "attack": "heaves the big sieve up over his head in a clear windup, then slams it down hard at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the big sieve in front of him with both hands.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "brook_bear": {
+   "still": "mid/glade/c10.png",
+   "dir": "south-east",
+   "seed": 310,
+   "canvas": 80,
+   "words": "A huge brown bear on all four legs, thick wet fur with green river weed hanging from its neck, a small silver fish held in its jaws, long pale claws.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its big head swaying a little, paws planted.",
+    "walk": "walks heavily on the spot on all four legs in a slow looping stride, legs moving in turn.",
+    "attack": "rises up a little on its back legs with one front paw lifted high in a clear windup, then swipes the paw down hard at the target straight in front, then returns to all four legs.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, ears flat, then rises back into its stance. Paws stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "lost_visitor": {
+   "still": "mid/maze/c00.png",
+   "dir": "south",
+   "seed": 400,
+   "canvas": 72,
+   "words": "A dead garden visitor with pale blue grey skin, a tall black top hat and an old black tail coat with bare twigs growing through it, a small white paper ticket held out in one hand.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding out the small white ticket, feet planted.",
+    "walk": "shuffles forward on the spot with stiff dragging steps in a looping stride, holding out the small white ticket.",
+    "attack": "draws both arms back in a clear windup, then lunges forward and claws at the target straight in front with both hands, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding out the small white ticket.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "quickthorn": {
+   "still": "mid/maze/c03.png",
+   "dir": "south",
+   "seed": 403,
+   "canvas": 64,
+   "words": "A small fierce hedge creature, a round clipped green bush with a wide mouth of long white thorns, small white blossoms on its head, tiny eyes, short brown branch arms and legs.",
+   "act": {
+    "idle": "sways a little in place, breathing, its leaves rustling, feet planted.",
+    "walk": "scuttles forward on the spot on its root legs in a quick looping stride.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, then rises back into its stance.",
+    "death": "it topples over, its legs fold under it, the leaves droop, and it ends lying flat and completely still on the ground.",
+    "attack": "crouches down with its thorn mouth wide open in a clear windup, then jumps forward and bites, then returns to its stance."
+   }
+  },
+  "rosehip": {
+   "still": "mid/maze/c06.png",
+   "dir": "south",
+   "seed": 406,
+   "canvas": 80,
+   "words": "A walking rose plant with one big round red rosehip for a head, split in a wide grin full of yellow seeds, a thin green thorny stem body, leaf arms and root legs.",
+   "act": {
+    "idle": "sways a little in place, breathing, its leaves rustling, feet planted.",
+    "walk": "scuttles forward on the spot on its root legs in a quick looping stride.",
+    "hit": "flinches from a blow: the whole body jolts back and squashes down, then rises back into its stance.",
+    "death": "it topples over, its legs fold under it, the leaves droop, and it ends lying flat and completely still on the ground.",
+    "attack": "leans its red head far back with its cheeks full in a clear windup, then snaps it forward and spits a seed at the target straight in front, then returns to its stance."
+   }
+  },
+  "topiary_bull": {
+   "still": "mid/maze/c09.png",
+   "dir": "south-east",
+   "seed": 409,
+   "canvas": 80,
+   "words": "A big bull clipped out of a boxwood hedge, dense green leaves cut into heavy muscles, long curved pale wooden horns, brown branch legs.",
+   "act": {
+    "idle": "stands on all four legs breathing heavily, its head low and its ears twitching, hooves planted.",
+    "walk": "trots on the spot on its short legs in a steady looping stride, legs moving in turn.",
+    "attack": "lowers its head and paws the ground in a clear windup, then drives forward and hooks its long horns upward, then returns to its stance.",
+    "hit": "flinches from a blow: the whole body jolts back and dips, then rises back into its stance. Hooves stay planted.",
+    "death": "is struck down: its legs give way, it falls heavily onto its side and ends lying flat on its side and completely still on the ground."
+   }
+  },
+  "banded_deserter": {
+   "still": "mid/quarry/c01.png",
+   "dir": "south",
+   "seed": 501,
+   "canvas": 80,
+   "words": "A burly deserter with a bandaged head, bare arms and a dirty red and white striped tabard, a brown loot sack on his back, a heavy wood axe held in both hands.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the heavy axe in both hands, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the heavy axe in both hands.",
+    "attack": "lifts the heavy axe high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the heavy axe in both hands.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "cut_jackdaw": {
+   "still": "mid/quarry/c04.png",
+   "dir": "south-east",
+   "seed": 504,
+   "canvas": 64,
+   "words": "A giant thieving jackdaw standing on the ground on two legs, glossy black feathers, an ash grey hood, a pale eye, a shiny silver spoon held in one claw.",
+   "act": {
+    "idle": "stands on the ground on its two legs, its head tilting from side to side, wings folded, feet planted.",
+    "walk": "hops forward on the spot on its two legs in a quick looping hop, wings folded.",
+    "attack": "leans back and half opens its wings in a clear windup, then stabs forward with its beak, then folds its wings and returns to its stance.",
+    "hit": "flinches from a blow: it jolts back with its feathers ruffled and wings half open, then settles back into its stance.",
+    "death": "it falls over onto its back, its wings spread flat, its feet curl up and it ends lying completely still on the ground."
+   }
+  },
+  "turncoat_bowman": {
+   "still": "mid/quarry/c07.png",
+   "dir": "south",
+   "seed": 507,
+   "canvas": 80,
+   "words": "A bowman with a dark red scarf and hood over his face, dark brown leather armor, a tall bow held upright in one hand, a quiver of red feathered arrows on his back.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the tall bow upright at his side, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the tall bow upright at his side.",
+    "attack": "raises the bow, draws the string all the way back in a clear windup, then lets the arrow fly at the target straight in front, then lowers the bow and returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the tall bow upright at his side.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "pit_drowned": {
+   "still": "mid/quarry/c09.png",
+   "dir": "south-east",
+   "seed": 509,
+   "canvas": 80,
+   "words": "A drowned undead soldier with bright blue skin, a dripping weed beard, a dented helmet and a soaked gold and red tabard, his long arms reaching out in front of him.",
+   "act": {
+    "idle": "stands ready, breathing slowly, his long arms reaching out in front, feet planted.",
+    "walk": "shuffles forward on the spot with slow heavy dragging steps in a looping stride, long arms reaching out in front.",
+    "attack": "lifts both long arms high in a clear windup, then lunges forward and claws down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, his long arms reaching out in front.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "goblin_scavenger": {
+   "still": "mid/warrens/c00.png",
+   "dir": "south",
+   "seed": 600,
+   "canvas": 80,
+   "words": "A small green goblin with big ears wearing a metal colander as a helmet, a big brown sack of stolen spoons and pots on his back, a black frying pan raised in one hand.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the frying pan up in one hand, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the frying pan up in one hand.",
+    "attack": "lifts the frying pan high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the frying pan up in one hand.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "goblin_skulker": {
+   "still": "mid/warrens/c03.png",
+   "dir": "south",
+   "seed": 603,
+   "canvas": 72,
+   "words": "A thin dark green goblin in a black hood, crouched low, a glowing lamp hanging from one hand and a curved throwing knife in the other, yellow eyes.",
+   "act": {
+    "idle": "stands ready, breathing slowly, crouched low with the lamp in one hand and the knife in the other, feet planted.",
+    "walk": "sneaks forward on the spot in a low crouch in a looping stride, the lamp in one hand and the knife in the other.",
+    "attack": "pulls the knife far back over his shoulder in a clear windup, then throws his arm forward hard at the target straight in front, then takes another knife from his belt and returns to his crouch.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, crouched low with the lamp in one hand and the knife in the other.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "goblin_digger": {
+   "still": "mid/warrens/c06.png",
+   "dir": "south",
+   "seed": 606,
+   "canvas": 80,
+   "words": "A muscled green goblin miner with a lit candle on his iron cap, a leather apron, dirty bandaged hands, a big iron pickaxe held over his shoulder.",
+   "act": {
+    "idle": "stands ready, breathing slowly, the big pickaxe resting on his shoulder, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, the big pickaxe resting on his shoulder.",
+    "attack": "lifts the big pickaxe high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, the big pickaxe resting on his shoulder.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "slagling": {
+   "still": "mid/smelter/c01.png",
+   "dir": "south",
+   "seed": 701,
+   "canvas": 64,
+   "words": "A crab like creature of black slag rock with bright orange molten metal glowing in its back, two hot yellow eyes, big jagged claws and stubby rock legs.",
+   "act": {
+    "idle": "crouches in place, its glowing back pulsing and its claws opening and closing slowly, feet planted.",
+    "walk": "scuttles on the spot on its short legs in a quick looping stride, claws held up.",
+    "attack": "lifts both big claws high in a clear windup, then smashes them down at the target straight in front, then returns to its stance.",
+    "hit": "flinches from a blow: the body jolts back and drops low, then rises back into its stance.",
+    "death": "its legs give way, it drops flat, the orange glow goes dark and it ends as a still heap of black rock on the ground."
+   }
+  },
+  "goblin_coaler": {
+   "still": "mid/smelter/c05.png",
+   "dir": "south",
+   "seed": 705,
+   "canvas": 80,
+   "words": "A grinning green goblin with singed ragged ears, a small iron bucket of glowing orange embers hanging from one hand and one hot coal held up in the other.",
+   "act": {
+    "idle": "stands ready, breathing slowly, the ember bucket hanging from one hand and a hot coal held up in the other, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, the ember bucket hanging from one hand and a hot coal held up in the other.",
+    "attack": "pulls the hot coal far back behind his head in a clear windup, then throws his arm forward hard at the target straight in front, then takes another coal out of the bucket and returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, the ember bucket hanging from one hand and a hot coal held up in the other.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
+  },
+  "crucible": {
+   "still": "mid/smelter/c06.png",
+   "dir": "south",
+   "seed": 706,
+   "canvas": 80,
+   "words": "A big black iron melting pot walking on three short bent iron legs, bright molten copper bubbling and spilling over its rim, bright green flames burning underneath.",
+   "act": {
+    "idle": "stands in place, the molten metal bubbling at its rim and the green flames flickering under it, legs planted.",
+    "walk": "waddles heavily on the spot on its short iron legs in a looping stride, molten metal slopping at its rim.",
+    "attack": "rocks far back in a clear windup, then tips forward hard and slops molten copper at the target straight in front, then rocks upright and returns to its stance.",
+    "hit": "is rocked by a blow: the whole pot tilts back and wobbles, then settles upright.",
+    "death": "its legs buckle, the pot tips over onto its side, the flames go out, and it ends lying on its side completely still on the ground."
+   }
+  },
+  "turncoat_smelter": {
+   "still": "mid/smelter/c10.png",
+   "dir": "south",
+   "seed": 710,
+   "canvas": 80,
+   "words": "A big bald bearded smelter with soot on his face, a thick brown leather apron, an iron shoulder plate, a huge sledgehammer with a glowing orange head held in both hands.",
+   "act": {
+    "idle": "stands ready, breathing slowly, holding the glowing sledgehammer in both hands, feet planted.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the glowing sledgehammer in both hands.",
+    "attack": "lifts the glowing sledgehammer high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the glowing sledgehammer in both hands.",
+    "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
+   }
   }
  }
 }

@@ -151,6 +151,8 @@ async function load(base) {
     MK: await u('src/core/hunt/marks.js'),
     AT: await u('src/world/core/hunt-atmos.js'),
     CJ: await u('src/hunt-view/combat-juice.js'),
+    /* the drawing the Rat wears (src/data/monster-art.js): its rows here name the kind, the draw list names the art */
+    RAT: (await u('src/data/monster-art.js')).HUNT_ART_ALIAS.rat || 'rat',
     MON: await u('src/data/monsters.js'),
     ATD: await u('src/data/world/hunt-atmos.js'),
     HG: await u('src/core/hunt-ground.js'),
@@ -585,14 +587,14 @@ async function rules(M) {
     const corpse = late.units.find((d) => d.unit === 101);
     const boss = late.units.find((d) => d.unit === 103);
     const list2 = compose(late, 0);
-    const ci = list2.sprites.findIndex((d) => d.id === 'rat');
-    const firstStanding = list2.sprites.findIndex((d) => d.kind === 'unit' && d.id !== 'rat');
+    const ci = list2.sprites.findIndex((d) => d.id === M.RAT);
+    const firstStanding = list2.sprites.findIndex((d) => d.kind === 'unit' && d.id !== M.RAT);
     /* VW-05: a corpse plays the rat's own death clip, then lies as its corpse frame (never a greyed idle), beneath the standing. */
-    const rat = M.manifests.hunt.sprites.rat.anims;
+    const set = Object.keys(M.manifests).find((s) => M.manifests[s].sprites[M.RAT]), rat = M.manifests[set].sprites[M.RAT].anims;
     const clipCells = (a) => Object.values((rat[a] && rat[a].dirs) || {}).flat();
     const drawn = ci >= 0 ? list2.sprites[ci] : null;
     ok('SC-6', corpse && (corpse.anim === 'death' || corpse.anim === 'corpse') && corpse.grey === 0 && ci >= 0 && ci < firstStanding
-      && drawn && drawn.set === 'hunt' && clipCells(corpse.anim).some(([x, y]) => x === drawn.sx && y === drawn.sy),
+      && drawn && drawn.set === set && clipCells(corpse.anim).some(([x, y]) => x === drawn.sx && y === drawn.sy),
       'the rat must lie as its death/corpse frame beneath the standing, got ' + JSON.stringify({ anim: corpse && corpse.anim, grey: corpse && corpse.grey, ci, firstStanding, at: drawn && [drawn.set, drawn.sx, drawn.sy] }));
     const tankBar = unitOf(late, 1);
     ok('SC-6', boss && Math.abs(boss.bar - 80 / 120) < 1e-9 && tankBar && Math.abs(tankBar.bar - 180 / 220) < 1e-9 && Math.abs(tankBar.mana - 40 / 60) < 1e-9 && unitOf(late, 2).bar === undefined,
@@ -911,7 +913,7 @@ async function rules(M) {
 
   { // SC-15: the ranger on 8,9 shoots the rat on 14,9, so it gives east. The rat walked up from 14,10: it faces NORTH. Every shipped
     // combatant now has a flinch within one step of every facing, so the recoil is read on the rat with its north three taken out.
-    const N = withoutFlinch(M, 'rat', ['n', 'ne', 'nw']);
+    const N = withoutFlinch(M, M.RAT, ['n', 'ne', 'nw']);
     const clock = { t: C0 };
     const body = envelope(7, S0);
     body.hunt_track = body.hunt_track.filter((st) => st.u !== 101).concat([{ u: 101, x: 14, y: 10, atMs: S0 - 2000 }, { u: 101, x: 14, y: 9, atMs: S0 - 1000 }]);
@@ -920,7 +922,7 @@ async function rules(M) {
     const v = viewer(N, cs);
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };
     const list = (s) => M.K.composeFrame(M.map, N.book, Object.assign({ t: at(s), roofAlpha: {} }, v.at(at(s))), view, N.tables, 32);
-    const rat = (l) => l.sprites.find((d) => d.id === 'rat' && d.tx === 14 && d.ty === 9);
+    const rat = (l) => l.sprites.find((d) => d.id === M.RAT && d.tx === 14 && d.ty === 9);
     const landed = S0 - 350 + M.X.PROJECTILE.flightMs;
     const struck = list(landed + 40), passed = list(landed + M.H.CLIP_RULES.recoilMs + 10);
     const a = rat(struck), b = rat(passed);
@@ -929,9 +931,9 @@ async function rules(M) {
     const still = (d) => JSON.stringify({ ...d, x: 0, sx: 0, sy: 0 });
     ok('SC-15', a && b && still(a) === still(b), 'a hit changes no tone or alpha of the sprite: ' + JSON.stringify([a, b]));
     const u = unitOf(v.at(at(landed + 40)), 101);
-    const named = u && N.book.frame('rat', 'idle', N.book.facing('rat', 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite('rat').anims.idle.fps / 1000) + 101);
+    const named = u && N.book.frame(M.RAT, 'idle', N.book.facing(M.RAT, 'idle', u.dir, u.diag), Math.floor(at(landed + 40) * N.book.sprite(M.RAT).anims.idle.fps / 1000) + 101);
     ok('SC-15', a && named && a.sx === named.sx && a.sy === named.sy, 'a hit changes no frame: the struck rat draws its idle at that instant, got ' + JSON.stringify([a && [a.sx, a.sy], named && [named.sx, named.sy]]));
-    const cx = b && b.x + N.book.sprite('rat').anchor[0];
+    const cx = b && b.x + N.book.sprite(M.RAT).anchor[0];
     ok('SC-15', struck.bars.some((x) => x.x === cx) && passed.bars.some((x) => x.x === cx), 'a recoil leaves the bar where it stands: ' + JSON.stringify([cx, struck.bars, passed.bars]));
 
     /* ...and facing SOUTH (the fixture's own track), where its flinch is drawn, the rat plays it in place: the clip is the
@@ -942,7 +944,7 @@ async function rules(M) {
     const v2 = viewer(M, cs2);
     const list2 = (s) => M.K.composeFrame(M.map, M.book, Object.assign({ t: at(s), roofAlpha: {} }, v2.at(at(s))), view, M.tables, 32);
     const f0 = list2(landed + 40), u0 = unitOf(v2.at(at(landed + 40)), 101), after = list2(landed + M.H.CLIP_RULES.recoilMs + 10);
-    const c = rat(f0), d = rat(after), hit0 = M.book.frame('rat', 'hit', 's', 0);
+    const c = rat(f0), d = rat(after), hit0 = M.book.frame(M.RAT, 'hit', 's', 0);
     ok('SC-15', u0 && u0.anim === 'hit' && u0.frame === 0 && u0.dir === 's' && !u0.recoil, 'the struck rat facing south must play its hit clip from frame 0, no recoil: ' + JSON.stringify(u0 && [u0.anim, u0.frame, u0.dir, u0.recoil]));
     ok('SC-15', c && d && c.x === d.x && c.y === d.y && c.sx === hit0.sx && c.sy === hit0.sy && still(c) === still(d), 'a flinch draws the clip in place, no slide or tint: ' + JSON.stringify([c, d]));
     /* the tank's power strike lands at S0 + 100 inside the first flinch: the latest blow starts the flinch again */
@@ -1031,7 +1033,7 @@ async function rules(M) {
     const cs = session(M, clock, [e]);
     await cs.load();
     const v = viewer(M, cs);
-    const ms = 1000 / M.manifests.hunt.sprites.rat.anims.idle.fps;
+    const ms = 1000 / M.book.sprite(M.RAT).anims.idle.fps;
     const edge = Math.ceil(at(S0 - 500) / ms) * ms;
     clock.t = edge;
     const a = v.at(edge), mid = v.at(edge + ms / 2), next = v.at(edge + ms);
@@ -1042,7 +1044,7 @@ async function rules(M) {
     ok('SC-IDLE', rat.frame !== other.frame, 'two units stood on the same frame of the loop: a pack breathing in step (' + rat.frame + ')');
     const cells = new Set();
     for (let k = 0; k < 4; k++) { const d = unitOf(v.at(edge + ms * (1 + k)), 101); const f = M.book.frame(d.id, d.anim, d.dir, d.frame); cells.add(f.sx + ',' + f.sy); }
-    const loop = new Set(M.manifests.hunt.sprites.rat.anims.idle.dirs[rat.dir].map(String));
+    const loop = new Set(M.book.sprite(M.RAT).anims.idle.dirs[rat.dir].map(String));
     ok('SC-IDLE', cells.size === loop.size && loop.size >= 3, 'four turns must draw the whole loop, and a loop is at least three drawings: ' + cells.size + ' cells of ' + loop.size);
   }
 

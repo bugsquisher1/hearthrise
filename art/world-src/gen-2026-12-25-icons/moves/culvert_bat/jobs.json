@@ -1,0 +1,169 @@
+{
+ "rot": {
+  "object": "08316173-c2df-4b1d-b5e0-c6787489e27b",
+  "job": "ccc1a1e2-3dd0-4097-bfc1-4f3378abb0df",
+  "words": "A large bat in flight, wide dark leathery wings with pale bone edges, shaggy tan chest, long ears, red eyes, needle teeth, long feet claws hanging down.",
+  "seed": 15,
+  "usage": 1
+ },
+ "idle east": {
+  "job": "a89ef023-1f81-42dd-8885-1d1ba8c7caa1",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "98758c14-e5d4-4b90-958f-78bd6d510d6d",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "b59a23ad-7731-4593-9285-dca5cfa27fc6",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "99dc43b4-fe4d-40ba-91c1-b9d9392ad2ff",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "7bb6acc0-cd95-463f-bfe7-fe3fe054660d",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "dce2db2a-33b5-4dd3-8fac-2fd5590e2cce",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "52d35213-022e-4426-90a4-c7eba747ee35",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "6d451239-f08d-403e-8755-63fad3fef7db",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "d84f7953-03d0-48aa-a119-95557c0648f1",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "255f9c27-7cbb-4a9b-8b6a-5cffa0c63032",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "3f14ca8c-7230-4f21-aa3a-83d5d871beb4",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "728a3123-c7f9-4057-bccb-1b326f482c13",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "dceade4c-1c27-41e4-bac7-ae9f481ae7b1",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "97b1ca3f-b57d-48fe-81ce-45f84dfd709c",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "89fa2025-8fb7-432d-ae67-db3f801218a8",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "fc795c6e-a1dc-4a9c-9237-54c786117891",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "e1e32d85-a462-447a-b704-e914a0730b1b",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "81250fce-949d-4dac-80de-ac7501db0543",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "45071970-a170-4f06-b3be-a9ffc034181e",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "0c43b81b-374f-4f75-8290-69ff83a19de4",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "a41bd439-b355-4bff-b354-62830b11b8ff",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "77037f23-5d19-4d54-8a84-0495f0ac0782",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "fd8cefe3-2b37-4137-8705-59e8bda28e56",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "92b09459-45e1-44ca-bea3-54df012207f8",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "8c5320ad-0f89-47a7-b740-636412e5abb7",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "2d530638-3a42-4530-919e-1a4a1569bd55",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "535a9314-b803-43a5-b9fa-8e1f07531ef2",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "882f08ae-83af-4de1-a307-1d0705091ad2",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "8bd2134b-719a-432d-bc52-432c3d46a804",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "d03723af-16d4-4f20-a9f3-1f3dcbbe66cf",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "761f6576-9c35-45ed-a6cf-deef851b7727",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "cca1ef2e-762b-4ae2-aa68-d6a184f3452c",
+  "usage": 1
+ },
+ "death south": {
+  "job": "b14c965f-e2a3-40fa-bdc2-0a6351043977",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "0c87d90e-42dc-47a6-b952-2c36935aa7e4",
+  "usage": 1
+ },
+ "death east": {
+  "job": "d4055e7c-454a-4aa1-8d6d-afbd251bf99a",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "31cf3ca4-0d09-4c69-a3ed-2787d1ca73a1",
+  "usage": 1
+ },
+ "death north": {
+  "job": "2597a43a-d1ae-467b-86bf-70e923530f2d",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "0ce7547c-eb4c-40f2-89bd-a92aa56c79ac",
+  "usage": 1
+ },
+ "death west": {
+  "job": "6f9ef82b-6d29-4e7d-a26d-cc1e9e5cfa89",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "c60f206a-4ddd-485c-a40e-e1a591c1df2f",
+  "usage": 1
+ }
+}

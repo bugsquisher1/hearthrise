@@ -67,7 +67,7 @@ import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
 import { castsCovering, hiding } from './marks.js';
 import { elementPermille } from '../elements.js';
-import { bared } from './targeting.js';
+import { bared, heldThere } from './targeting.js';
 import { STATUSES } from '../../data/statuses.js';
 import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
@@ -662,7 +662,7 @@ const EVAL = Object.freeze({
   /* A monster in the slot's reach is after the hero the rule names; the slot's action takes that monster. One a tank or an off-tank already holds never counts. */
   enemy_attacking: (cx, c) => !!foeWhere(cx, (m) => {
     const t = alliesOf(cx.inst, cx.u).find((a) => a.id === m.target), s = c.subject || 'ranged';
-    return !!t && !(m.holdMs > 0) && (s === 'self' ? t === cx.u : s === 'ranged' ? t !== cx.u && !!HUNT_ROLES[t.role] && !HUNT_ROLES[t.role].melee : t !== cx.u && t.role === s);
+    return !!t && !heldThere(m, t) && (s === 'self' ? t === cx.u : s === 'ranged' ? t !== cx.u && !!HUNT_ROLES[t.role] && !HUNT_ROLES[t.role].melee : t !== cx.u && t.role === s);
   }),
   /* The fight is on: the hunt is in its fight phase and a monster holds one of the party. */
   in_fight: (cx) => cx.inst.world.phase === 'fight' && engagedFoes(cx.inst, cx.u).length > 0,

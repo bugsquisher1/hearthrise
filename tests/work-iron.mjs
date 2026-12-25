@@ -55,7 +55,7 @@
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { inHunt } from './_social-scenes.mjs';
@@ -804,7 +804,7 @@ async function checks(overrides, shots, opts) {
         await want('.wk-out', 'Human Slayer I', does);
         await shot(page, 'work-iron-card-made');
         /* the hero is Level 31: the next one asks 40 and still says what it does */
-        await want('.wk-prog-next b', 'Human Slayer II', does, 'Required Level40');
+        await want('.wk-prog-next b', 'Human Slayer II', does, 'Requires Level 40, now 31');
         if (await over('.wk-name')) fails.push('WK-21 the card stays when the mouse has left the item');
         await page.keyboard.press('Tab');
         await page.focus(W + '.wk-in[data-item="bones"]');
@@ -906,7 +906,7 @@ const MUTANTS = [
     ['WK-18 Set Order opens the job at its max', 'src/shell/windows/work-iron/body.js', "pickFor(ctx, st, view, r, Number(el.getAttribute('data-n')), repaint);", ""],
     ['WK-21 nothing in Work opens a card', 'src/shell/windows/work-iron/body.js', "  watchTips(root, cs);\n", ""],
     ['WK-21 a material has no card', 'src/shell/windows/work-iron/tips.js', "' data-wk-item=\"' + id + '\" tabindex=\"0\"'", "''"],
-    ['WK-21 an imbuement over the hero\'s Level says only the Level', 'src/shell/windows/work-iron/tips.js', "early ? from : lv ?", "lv ?"],
+    ['WK-21 an imbuement over the hero\'s Level says only the Level', 'src/shell/windows/item-tip.js', 'const eff = imbueEffect(imb);', "const eff = (imbueNeed(imb, opt.level) || {}).short ? '' : imbueEffect(imb);"],
     ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],
 ];
 

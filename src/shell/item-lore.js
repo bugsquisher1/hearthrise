@@ -57,7 +57,7 @@ import { groundOfHunt, monstersOn } from '../data/hunt-grounds.js';
 import { castsOf, spellRow, mends } from '../data/monster-spells.js';
 import { huntName } from '../session/party-sections.js';
 import { OUTFIT_ROWS } from '../data/outfits.js';
-import { imbueOfItem, imbueSlotOf, imbueHours } from './imbue-words.js';
+import { imbueOfItem, imbueSlotOf, imbueHours, imbueWornFrom, imbueShort } from './imbue-words.js';
 import { IMBUE, imbueItemOf } from '../data/imbue-rules.js';
 import { EXTEND_TIERS } from '../data/imbue-extend.js';
 import { dec } from '../data/lang.js';
@@ -467,6 +467,12 @@ export function needOf(id, skills, level) {
   if (!it || !it.reqSkill || !(it.reqLv > 1)) return null;
   const have = reqHave(it.reqSkill, skills, level);
   return { text: needWords(it.reqSkill, it.reqLv, have), brief: needWords(it.reqSkill, it.reqLv, null), short: have !== null && have < it.reqLv };
+}
+
+/** The same for an imbuement (src/shell/imbue-words.js): the Level it is worn from. */
+export function imbueNeed(imb, level) {
+  const from = imbueWornFrom(imb);
+  return from > 1 ? { text: needWords(LEVEL_REQ, from, level), short: !!imbueShort(imb, level) } : null;
 }
 
 /** needOf when the hero is under the requirement, else null: nothing is claimed before the server has sent the number. */

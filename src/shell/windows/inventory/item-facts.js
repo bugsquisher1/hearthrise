@@ -6,7 +6,7 @@
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
 //   statsOf(id)              Map stat key -> number, every number a piece gives
 //   statName(key)            its name, never shortened                            statText(key, v, signed)   its number
-//   effectsOf(id, level)     [[label, value]] of a stack that is no gear          heroRows(st, item)          item-verdicts.js rows, viewed hero's marked
+//   effectsOf(id)            [[label, value]] of a stack that is no gear          heroRows(st, item)          item-verdicts.js rows, viewed hero's marked
 //   huntHold(row, id, piece) why this hero may not change into it now, as { why, town } or null (gear-gate.js huntSwapRefusal's rule, in two words)
 // Display only: every number is the catalogue's or the server's section, and every press is judged again by the server.
 // ════════════════════════════════════════════════════════════════════════
@@ -14,14 +14,13 @@ import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { CACHE, cacheGroundOf } from '../../../data/ground-caches.js';
 import { isRune } from '../../../data/runes.js';
-import { imbueBandOf } from '../../../data/imbue-rules.js';
 import { dec } from '../../../data/lang.js';
 import { whole, shortTime } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/details.js';
 import { freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { kindWords } from '../../item-lore.js';
-import { imbueOfItem, imbueEffect, imbueHours, imbueSlotOf } from '../../imbue-words.js';
+import { imbueOfItem, imbueEffect, imbueHours, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
 import { kindOf, statLines, namedFuelOf, isRemains, cookOf } from '../../bag-model.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { itemName, skillName } from '../../widgets/bits.js';
@@ -108,12 +107,12 @@ export function typeWords(id, piece) {
 /* ── its numbers ── */
 export { statName, statText };
 export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
-export function effectsOf(id, level) {
+export function effectsOf(id) {
   const it = ITEMS[id] || {}, out = [], dr = DRINK_ITEMS[id], imb = imbueOfItem(id);
   if (it.heals > 0) out.push([t('details.restores_health'), whole(it.heals)]);
   if (dr) out.push([t('details.restores_mana'), whole(dr.mana)]);
   if (it.buff && it.buff.magnitude) out.push([t('details.buff_' + it.buff.type), '+' + dec(it.buff.magnitude) + '%'], [t('details.buff_time'), shortTime(it.buff.durationMs)]);
-  if (imb) out.push([t('details.effect'), imbueEffect(imb, imbueBandOf(imb), level)], [t('details.imbue_slot'), EQUIP_SLOT_META[imbueSlotOf(imb)].label], [t('details.imbue_hours'), t('details.imbue_hours_v', { hours: imbueHours() })]);
+  if (imb) out.push([t('details.effect'), imbueEffect(imb)], ...(imbueWornFrom(imb) > 1 ? [[t('details.need_level'), whole(imbueWornFrom(imb))]] : []), [t('details.imbue_slot'), EQUIP_SLOT_META[imbueSlotOf(imb)].label], [t('details.imbue_hours'), t('details.imbue_hours_v', { hours: imbueHours() })]);
   if (cacheGroundOf(id)) out.push([t('details.cache_shown'), whole(CACHE.offers)], [t('details.cache_kept'), '1']);
   return out.filter((r) => r[1]);
 }

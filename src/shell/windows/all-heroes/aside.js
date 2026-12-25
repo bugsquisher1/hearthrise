@@ -10,7 +10,6 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
-import { levelOf } from '../../../session/character-sections.js';
 import { rulesOf } from '../../../session/item-sections.js';
 import { chestStoreOf } from '../../../session/storage-chests.js';
 import { breakParts } from '../../../core/break-down.js';
@@ -116,9 +115,9 @@ function oneHtml(ctx, sc, x) {
   if (sc.view === 'break' && x.piece) return breakHtml(ctx, sc, x);
   if (sc.view === 'friend' && x.piece) return friendHtml(ctx, sc, x);
   if (sc.view === 'rule' && !x.piece) return ruleHtml(ctx, sc, x);
-  const im = imbueOfItem(x.id), at = levelOf(x.cs || ctx.character), price = priceOf(ctx, x);
+  const im = imbueOfItem(x.id), price = priceOf(ctx, x);
   const facts = x.piece ? traitRules(x.piece).map((r) => '<p class="ah-trait"><b>' + esc(r.head) + '</b> ' + esc(r.text) + '</p>').join('')
-    : im ? '' : effectsOf(x.id, at ? at.level : 1).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
+    : im ? '' : effectsOf(x.id).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
   return headHtml(ctx, x) + facts + (price !== null && x.kind !== 'w' ? IK.row(t('details.shop_value'), gold(price * x.qty), { sub: true }) : '')
     + (isWorn(x.id) ? compareHtml(ctx, sc, x) : im ? IK.sec(t('allheroes.imbue_on')) + '<ul class="ah-crs">' + imbueRows(ctx, sc, im) + '</ul>' : '') + fitsHtml(ctx, sc, x)
     + '<div class="ah-end">' + amountHtml(sc, x) + placesHtml(ctx, sc, [x]) + '<div class="ah-foot">' + pressesHtml(ctx, sc, x) + '</div></div>';

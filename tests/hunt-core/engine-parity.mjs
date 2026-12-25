@@ -398,7 +398,9 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
-   combat skill at their Level, so those with no shield stand over the usual Defense and the tank over the usual Melee (src/core/bands.js skillPartPm)..
+   combat skill at their Level, so those with no shield stand over the usual Defense and the tank over the usual Melee (src/core/bands.js skillPartPm).
+   RE-PINNED 2026-12-25 (no soft cap over the usual skill, the owner's), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 only, kills held; three of its four
+   hold no shield, so their Defense stands 39 over the usual (src/core/bands.js skillPartPm). The other four scenarios stand on no Danger scale and hold.
    RE-PINNED 2026-12-25 (critical hits are rolled), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone moves (kills held at 205), a critical hit is now
    its own draw on every hero's blow there. The three other pins that moved are TALLIES only: the lifetime count of critical hits nobody read is gone
    from them. Proved: every world, timeline and kill count of the four tier hunts holds. */

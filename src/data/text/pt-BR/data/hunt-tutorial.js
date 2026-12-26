@@ -199,7 +199,7 @@ export const HUNT_TUTORIAL = {
   'Press + beside Stamina to buy more hunting time with gold. Waiting refills it for free.': 'Pressione + ao lado do Vigor para comprar mais tempo de caça com ouro. Esperar recupera o Vigor de graça.',
   'A timed climb where no XP is lost. Open the Town menu and pick Burning Tower.': 'Uma subida contra o tempo, sem perder XP. Abra o menu Cidade e escolha Torre Ardente.',
   'Mana': 'Mana',
-  'The blue bar is Mana. The hero takes a drink when it is low.': 'A barra azul é a Mana. O herói toma uma bebida quando ela está baixa.',
+  'The blue bar is mana. The hero takes a drink when it is low.': 'A barra azul é a Mana. O herói toma uma bebida quando ela está baixa.',
   'Cook a Meal': 'Cozinhe uma Refeição',
   'Cook the rat meat for the next hunt. Press Work.': 'Cozinhe a carne de rato para a próxima caçada. Pressione Trabalho.',
   'Press Start Cooking.': 'Agora, comece a cozinhar.',

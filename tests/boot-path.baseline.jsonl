@@ -539,3 +539,5 @@
 {"id":"5872755d","on":"2026-12-26","move":{"town":{"gzipBytes":977}},"why":"placing combat numbers so none touch (core/plates.js placeFloats, +0.8 KB, drawn with every fight)"}
 {"id":"04ba2cc1","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-73},"town":{"gzipBytes":-12366}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -73; town gzipBytes -12366"}
 {"id":"d8bb488c","on":"2026-12-26","move":{"town":{"gzipBytes":160}},"why":"a right-click on an item opens the item menu: the listener is on the town's path, the menu itself comes on the first press"}
+{"id":"53c3de9d","on":"2026-12-26","move":{"town":{"gzipBytes":174}},"why":"the town's snow lies in round drifts (src/world/town-snow.js: the noise bent and turned, thinner beside other ground)"}
+{"id":"09cea406","on":"2026-12-26","move":{"town":{"gzipBytes":158}},"why":"the tutorial's tips for a phone and the Task Board scrolling to the tip's task (launcher-coach.js, phone-steps.js, coach.js words)"}

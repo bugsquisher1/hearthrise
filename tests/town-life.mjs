@@ -55,7 +55,7 @@
 //             over your hero behind it; it stands on the Hearth's west side, over the log stack; its candles turn on the beat; a tap
 //             anywhere on it does what the same tap does without it
 //   TL-SNOW   the season's snow (src/world/town-snow.js): it lies in its dates only and never before its art is in; at most one frame a tile, each
-//             one the sheet has; none reaches over water, rock or a floor, and none but loose flakes lies on the Great Hearth's stands; it is
+//             one the sheet has; none reaches over water, rock or a floor, and no drift ends in a line over six tiles long, none but loose flakes lies on the Great Hearth's stands; it is
 //             baked into the ground's chunks (over the ground, under all a frame draws, untappable), never composed a frame, and goes as it melts
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
@@ -179,6 +179,10 @@ export function problems(env) {
     if (lying(from, false).length) bad('TL-SNOW', 'the snow is drawn before its art is in');
     const flat = lying(from), snow = Array.from({ length: flat.length / 3 }, (_, n) => ({ x: flat[n * 3], y: flat[n * 3 + 1], i: flat[n * 3 + 2] })), cells = book.sprite('season_snow').anims.idle.dirs.s.length;
     if (snow.length < 1000 || lying(until - 60000).length !== flat.length) { bad('TL-SNOW', 'the snow does not lie through its dates (' + snow.length + ' tiles)'); continue; }
+    /* the longest straight edge of a drift: neighbors along a side that are all half under (corner shapes 3 and 12 run east, 5 and 10 south) */
+    const shape = new Map(snow.filter((o) => o.i < FLAKES).map((o) => [o.y * W + o.x, (o.i >> 2) + 1])), edge = (k, q, d) => { let n = 0; while (shape.get(k + n * d) === q) n++; return n; };
+    const long = Math.max(...[...shape].map(([k, q]) => ([3, 12].includes(q) ? edge(k, q, 1) : [5, 10].includes(q) ? edge(k, q, W) : 0)));
+    if (long > 6) bad('TL-SNOW', 'a drift ends in a straight line ' + long + ' tiles long');
     if (new Set(snow.map((o) => o.y * W + o.x)).size !== snow.length) bad('TL-SNOW', 'two frames lie on one tile');
     if (snow.some((o) => !(Number.isInteger(o.i) && o.i >= 0 && o.i < cells))) bad('TL-SNOW', 'a frame the sheet does not have');
     const wrong = snow.filter((o) => !['grass', 'earth', 'cobble', 'flagstone'].includes(town.ground[o.y * W + o.x]));
@@ -758,6 +762,8 @@ function selftest() {
     /* TL-SNOW */
     'the snow never melts': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: s.frame, snow: (t) => s.snow(Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
     'the snow drawn before its art is in': { createTownSeason: (o) => { const s = createTownSeason({ sprites: o.sprites, landed: () => true }); return { frame: createTownSeason(o).frame, snow: s.snow }; } },
+    'a drift with a ruled edge': { createTownSeason: (o) => { const s = createTownSeason(o), ruled = (f) => { const lies = new Set(); for (let i = 0; i < f.length; i += 3) lies.add(f[i] + ',' + f[i + 1]); const row = (y) => Array.from({ length: 9 }, (_, i) => [3 + i, y, 8]);
+      for (let y = 54; ; y++) if (row(y).every(([x]) => !lies.has(x + ',' + y))) return Int16Array.from([...f, ...row(y).flat()]); }; return { frame: s.frame, snow: (t) => (s.snow(t).length ? ruled(s.snow(t)) : s.snow(t)) }; } },
     'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: { _: 0.7, ':': 0.72 }, melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
     'snow on the river': { createTownSeason: (o) => { const s = createTownSeason(o), wet = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: Object.assign({ '~': 0.6 }, SEASONS[0].snow.cover) })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? wet : new Int16Array(0)) }; } },
     'the snow composed each frame again': { composeFrame: (m, b, st, ...r) => { const l = composeFrame(m, b, st, ...r); return Object.assign({}, l, { decals: Array.from(st.snow || [], () => ({ id: 'season_snow' })).concat(l.decals) }); } },

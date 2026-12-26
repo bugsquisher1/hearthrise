@@ -36,7 +36,7 @@ export const WORLD_BOSS = {
   off_member: 'Só o líder do grupo',
   over: 'Evento encerrado',
   off_level: '{who} está abaixo do Nível {level}',
-  won: 'Vitória: {boss}',
+  won: 'Chefe Derrotado: {boss}',
   won_fight: 'Luta de Chefe',
   won_stopped: 'Ataques Interrompidos',
   won_lost: 'Heróis Caídos',

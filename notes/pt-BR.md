@@ -13,6 +13,7 @@
 **Correções menores.**
 - O jogo aparece certo em navegadores que escondem o que uma página pode ler, como Tor e LibreWolf.
 - A Distância 1 agora funciona para heróis com dardos, arcos, bestas, varinhas, cajados e grimórios. Eles ficam ao lado do alvo.
+- As caçadas em telas ultrawide não ficam mais com zoom perto demais.
 
 ## v0.3.52 — 2026-12-26 (Novos Golpes e Armas Exclusivas)
 

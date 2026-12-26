@@ -57,7 +57,7 @@ import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold, fitTitle } from './window-head.js';
 import { actCoach, heldCard, noteCoachSight, coachOnScreen, noteCoachWindows } from './launcher-coach.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
-import { mountContextMenu, itemMenus } from './context-menu.js';
+import { mountContextMenu } from './context-menu.js'; import { itemMenus } from './watch-doors.js';
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';

@@ -2,10 +2,10 @@
 // src/shell/item-menu.js — THE RIGHT-CLICK MENU OF AN ITEM ITS OWN WINDOW HAS NO MENU FOR (Tyler 2026-12-26: a right-click does something or nothing,
 // the same everywhere): the Shop, the Market, the Hunt Report, Loadouts, Work, the Bestiary, a link in Chat. The Inventory and Storage have their own.
 //
-//   openItemMenu(ctx, el, ev)   the menu for the item `el` names (data-item, data-it, or a Rare of the account's by data-piece or the Shop's data-good):
+//   openItemMenu(ctx, ev)       the menu for the item under the press, if one is there (data-item, data-it, or a Rare of the account's by data-piece or the Shop's data-good):
 //                                 Item Details      a thing this hero holds or wears, open in the Inventory (?ui=iron)
 //                                 Link in Chat      a plain item
-//                               Nothing to offer: no menu. shell.js fetches this file on the first such press.
+//                               Nothing to offer: no menu. watch-doors.js fetches this file on the first press no window took.
 // Display only: it opens windows and writes the chat draft; it sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
@@ -28,7 +28,9 @@ function heldAs(cs, id, piece) {
   return (bagOf(cs) || []).some((r) => r.id === id && r.qty > 0) ? { cursor: id, look: id } : slot ? { worn: slot } : null;
 }
 
-export function openItemMenu(ctx, el, ev) {
+export function openItemMenu(ctx, ev) {
+  const el = ev.target.closest('[data-item],[data-piece],[data-it]');
+  if (!el) return;
   const cs = ctx.character, at = (k) => el.getAttribute(k), rare = at('data-piece') || (/^piece:(.+)/.exec(at('data-good') || '') || [])[1], own = rare ? ((piecesOf(cs) || {}).pieces || []).find((p) => p.id === rare) || null : null, id = own ? own.base : at('data-item') || at('data-it');
   if (!cs || !ITEMS[id] || el.matches('.iv-item')) return;
   const held = uiIron(ctx.doc) ? heldAs(cs, id, own) : null, social = ctx.account && ctx.account.social;

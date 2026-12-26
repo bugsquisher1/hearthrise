@@ -12744,11 +12744,11 @@
   {
    "id": "gear.cuts",
    "category": "equipment",
-   "name": "Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops",
+   "name": "Gear cuts and Fine (owned pieces only since 2026-12-26): how far a cut moves a plain piece, what Fine adds, and how often another weight or kind of weapon drops",
    "sites": [
     {
      "file": "src/data/gear-profiles.js",
-     "text": "export const FINE = Object.freeze({ dropPm: 200, levels: 3, salePm: 1500 });",
+     "text": "export const FINE = Object.freeze({ levels: 3, salePm: 1500 });",
      "binding": "FINE"
     },
     {
@@ -12763,27 +12763,27 @@
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),",
+     "text": "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),",
+     "text": "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),",
+     "text": "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300 }),",
      "binding": "GEAR_CUTS"
     },
     {
      "file": "src/data/gear-profiles.js",
-     "text": "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),",
+     "text": "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300 }),",
      "binding": "GEAR_CUTS"
     }
    ],
-   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)",
-   "range": "pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12); the shapes of one kind summing under 1000",
+   "definition": "a cut moves pm permille of the profile from one stat to another (same tier, same price); no drop lands as one (src/core/drops.js); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)",
+   "range": "pm 200 to 400; Fine 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12)",
    "touches": "which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold",
    "outcomes": [
     "dps",
@@ -12817,13 +12817,12 @@
     "asserts": [
      {
       "file": "tests/gear-cuts.mjs",
-      "what": "GC-1 every plain kind lands in its cuts",
+      "what": "GC-1 a plain row lands itself",
       "reads": [
        "GEAR_CUTS",
        "FINE",
        "OFF_WEIGHT_PM",
-       "OFF_WEAPON_PM",
-       "cutOfDrop"
+       "OFF_WEAPON_PM"
       ]
      }
     ],
@@ -12837,7 +12836,7 @@
    },
    "flags": [],
    "evidence": "STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)",
-   "authored": "1b055ff3a4c3be7e"
+   "authored": "15490ed0330a7508"
   },
   {
    "id": "gear.slot-weights",
@@ -12910,17 +12909,17 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "text": "rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),   // forging adds a Trait, never stats",
+     "text": "rarityLevels: Object.freeze({ rare: 13, very_rare: 23, hearthforged: 23, signature: 33 }),   // forging adds a Trait, never stats",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "text": "ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),",
+     "text": "ownLevels: Object.freeze({ tower: 23, catacombs: 13, fixedTrait: 13 }),",
      "binding": "GEAR_STEPS"
     }
    ],
    "definition": "a worn piece counts as an item of its Level plus its rarity's, stats only (src/core/gear-level.js); ownLevels: the Tower's weapons, the Catacombs' pieces and a named item that always carries a Trait, whose row is its rarity",
-   "range": "rising with rarity, a Very Rare at most one tier (20): it is replaced a tier later, never kept for good",
+   "range": "rising with rarity, a Very Rare at most one tier and three more (23, Tyler 2026-12-26): it is replaced a tier later, never kept for good",
    "touches": "how much a rare find is worth beside the Shop's and the bench's gear, so every hunt's chase",
    "outcomes": [
     "dps",
@@ -12970,7 +12969,7 @@
    },
    "flags": [],
    "evidence": "STATED (owner 2026-12-23: rare more stats, very rare more, signature more still); MEASURED with the combined run of 2026-12-23",
-   "authored": "c9ecb86cd1e1c91d"
+   "authored": "16434423f7ed0ea7"
   },
   {
    "id": "gear.hearth-molds",
@@ -14053,6 +14052,11 @@
     },
     {
      "file": "src/data/roads.js",
+     "text": "export const EXPERTISE = Object.freeze([",
+     "binding": "EXPERTISE"
+    },
+    {
+     "file": "src/data/roads.js",
      "text": "export const LINES = Object.freeze({ wounded: 800, healthy: 800, low: 350, fresh: 800, mend: 700, crowd: 4, pack: 3 });",
      "binding": "LINES"
     }
@@ -14109,13 +14113,14 @@
      "src/data/roads.js: [opt('long_reach', 'Long Reach', [fx('type', 2500, 'primary')]), opt('hot_edge', 'Hot Edge', [fx('type', 1800, 'rune')])],",
      "src/data/roads.js: export const HEARTH = Object.freeze([",
      "src/data/roads.js: export const FAVORED = Object.freeze([",
+     "src/data/roads.js: export const EXPERTISE = Object.freeze([",
      "src/data/roads.js: export const LINES = Object.freeze({ wounded: 800, healthy: 800, low: 350, fresh: 800, mend: 700, crowd: 4, pack: 3 });"
     ],
     "existingPatches": []
    },
    "flags": [],
    "evidence": "MEASURED (2026-12-23, 72 four-hero hunts; each Road against no Talents and against its two neighbors)",
-   "authored": "61e1bba578661adb"
+   "authored": "e0e1ab53fab10760"
   },
   {
    "id": "roads.limits",
@@ -18931,10 +18936,6 @@
    "why": "a sound row's default spacing (60 ms) between repeats of one sound: audio pacing only, display, never a gameplay number"
   },
   {
-   "at": "src/data/gear-cuts.js#cutOfDrop",
-   "why": "the clamp 0.999999 keeps the drop's own die inside [0, 1) before it is cut into permille slices: arithmetic hygiene, never a tuning number"
-  },
-  {
    "at": "src/data/sounds.js#ASK_LATE_MS",
    "why": "how late an answer may come and still be heard, in ms: audio pacing only, display, never a gameplay number"
   },
@@ -19441,6 +19442,10 @@
   {
    "at": "src/core/hunt/amount.js#healAmount",
    "why": "units: blowTopBp in hundredths of a percent (10000); the lever is amount.blow-top"
+  },
+  {
+   "at": "src/core/hunt/damage.js#landHit",
+   "why": "units: a hero's Dodge in hundredths of a percent read as permille (10)"
   },
   {
    "at": "src/core/hunt/damage.js#pipedBlow",
@@ -22371,11 +22376,10 @@
   "src/data/gear-profiles.js#FINE": {
    "pin": "count",
    "keys": [
-    "dropPm",
     "levels",
     "salePm"
    ],
-   "typed": 3
+   "typed": 2
   },
   "src/data/loot-bands.js#OFF_WEIGHT_PM": {
    "pin": "count",
@@ -22394,10 +22398,9 @@
   "src/data/gear-profiles.js#GEAR_CUTS": {
    "pin": "count",
    "keys": [
-    "dropPm",
     "pm"
    ],
-   "typed": 8
+   "typed": 4
   },
   "src/data/base-drops.js#EVERY_HOURS": {
    "pin": "count",
@@ -22507,6 +22510,13 @@
     "·"
    ],
    "typed": 2
+  },
+  "src/data/roads.js#EXPERTISE": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 3
   },
   "src/data/roads.js#LINES": {
    "pin": "count",

@@ -65,7 +65,7 @@ export const LIMITS = Object.freeze({ taken: 3500, healIn: 3000, mana: 5000, low
    hero, `as` the share an ally reads it as, `when` the condition it holds on (none: always). */
 const eff = (to, good, o) => Object.freeze({ to, good, ...(o || {}) });
 export const EFFECTS = Object.freeze({
-  dealt: eff('self', 1), taken: eff('self', -1), crit: eff('self', 1), hp: eff('self', 1),
+  dealt: eff('self', 1), taken: eff('self', -1), crit: eff('self', 1), dodge: eff('self', 1), hp: eff('self', 1),
   heal: eff('self', 1), healLow: eff('self', 1, { when: 'mend' }), healIn: eff('self', 1), shield: eff('self', 1), recov: eff('self', 1),
   mana: eff('self', -1), food: eff('self', 1), counter: eff('self', -1),
   type: eff('self', 1), basic: eff('self', 1), bleed: eff('self', 1),
@@ -310,6 +310,15 @@ export const FAVORED = Object.freeze([
   favored('hunters', 'Shooters, Stalkers & Casters', ['shooter', 'stalker', 'caster'], 1100),
 ]);
 
+/** ARMOR EXPERTISE (Tyler, 2026-12-26, in place of the Fine piece and the four cuts): one bonus for the whole hero, one of three. Free, no point;
+    changed in town. `for`: the weapon types it is the default of; every other starts on the last. */
+const expert = (id, n, effect, icon, weapons) => Object.freeze({ id, n, fx: effect, icon, for: Object.freeze(weapons || []) });
+export const EXPERTISE = Object.freeze([
+  expert('defense', 'Defense', fx('taken', -800), 'iron_platebody', ['shield']),
+  expert('dodge', 'Dodge', fx('dodge', 800), 'iron_boots'),
+  expert('crit', 'Critical Chance', fx('crit', 500), 'iron_gauntlets'),
+]);
+
 /** THE ROAD A NEW HERO of each weapon type is first offered. */
 export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw', scythe: 'harvest',
   restoration: 'hearthkeeper', destruction: 'wildfire', grimoire: 'spreading_ink' });
@@ -321,4 +330,6 @@ export const roadOf = (id) => BY_ID.get(id) || null;
 /** The three Roads of weapon type `weapon`; none for one that has no Roads. */
 export const roadsOf = (weapon) => BY_WEAPON.get(weapon) || Object.freeze([]);
 export const attributeOf = (id) => HEARTH.find((h) => h.id === id) || null;
+export const expertiseOf = (id) => EXPERTISE.find((x) => x.id === id) || null;
+export const expertiseFor = (weapon) => (EXPERTISE.find((x) => x.for.includes(weapon)) || EXPERTISE[EXPERTISE.length - 1]).id;
 export const favoredOf = (id) => FAVORED.find((f) => f.id === id) || null;

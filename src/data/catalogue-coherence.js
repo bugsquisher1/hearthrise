@@ -29,7 +29,6 @@
 // PURE ESM. No DOM. Imports cleanly in Node, Deno and the browser.
 // ============================================================
 
-import { CUT_OF, landsAs } from './gear-cuts.js';
 import { RETIRED_DROPS } from './retired-drops.js';
 import { carryPartsOfGround } from './carry-parts.js';
 import { ITEMS } from './items.js';
@@ -287,9 +286,7 @@ export const UNREACHABLE = Object.freeze({
        the two lists below's */
     ...STEP_MATERIALS.filter((m) => !m.homes.some((g) => Object.prototype.hasOwnProperty.call(OPEN_GROUNDS, g)))
       .flatMap((m) => basePiecesOf(m))
-      .filter((id) => ITEMS[id] && !OPEN_BODY_DROPS.has(id))
-      /* and each one's cuts (gear-cuts.js: a cut lands where its base drops, so it waits with it) */
-      .flatMap((id) => landsAs(id).filter((x) => ITEMS[x])),
+      .filter((id) => ITEMS[id] && !OPEN_BODY_DROPS.has(id)),
     /* THE CAPES AND JEWELRY OF THE TRAITS THAT WAIT (owner, 2026-12-23; slot-ladders.js TRAIT_LADDER): Hobb's Fell's necklace, Carter's Rest's
        ring, the Ox Road's earrings, Wyvern Roost's ring and cape, the Catacomb wings' necklace and earrings */
     'ember_ring', 'dawn_earrings', 'cobalt_ring', 
@@ -417,8 +414,6 @@ export function reachableSources(opts = {}) {
     const rung = traitRungOf(slot, DANGER_GROUNDS[g].gearLevel, ITEMS);
     if (home || (opts.traitHomes && rung in TRAIT_BASE_HOLDS)) put(rung, TRAIT_FIND_DOOR + ' on ' + g);
   }
-  /* A CUT LANDS WHERE ITS BASE DROPS (src/data/gear-cuts.js cutOfDrop: the drop's own die picks the shape) */
-  for (const [id, c] of Object.entries(CUT_OF)) if (m.has(c.base)) put(id, 'a cut of ' + c.base + ' (' + m.get(c.base) + ')');
   const deepest = deepestBandOf(grounds);
   for (let grew = true; grew;) {
     grew = false;
@@ -506,8 +501,6 @@ export function itemSources() {
   /* A super-rare outfit's bundle (src/data/chests.js CHEST_OUTFITS): a key's outfit roll at the Hearth Chest (hr_chest_open). */
   for (const o of CHEST_OUTFITS) push(m, o.item, 'the Hearth Chest');
   for (const id of Object.keys(CODED_SOURCES)) push(m, id, CODED_SOURCES[id].label);
-  /* a cut's doors are its base's (src/data/gear-cuts.js: a plain piece's drop lands in one of its shapes) */
-  for (const [id, c] of Object.entries(CUT_OF)) for (const label of m.get(c.base) || []) push(m, id, 'a cut: ' + label);
   return m;
 }
 

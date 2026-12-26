@@ -285,11 +285,13 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   if (isMonster(target) && thrownBack(inst, sc, source, target, element, ability)) return { dmg: 0, absorbed: 0, killed: false };
   /* DODGE, the chain's first step (ruling K7): a BLOW at a hero wearing medium armour misses
      outright on its dodge chance — one draw on the `s` stream, made only when the chance is above
-     zero, so a hero with no medium armour draws nothing. A status tick is not a blow (`dot`). */
+     zero, so a hero with no dodge draws nothing. A status tick is not a blow (`dot`). */
   const piped = stepsOn(inst);
   const open = openPmOn(source, target);
   if (open) ability = Object.assign({}, ability, { mult: Math.floor(((ability && Number.isInteger(ability.mult) ? ability.mult : 1000) * (1000 + open)) / 1000) });
-  const dodgePm = !piped && isHero(target) && !(ability && ability.dot) ? armourVs(inst, target, source).dodgePm : 0;
+  /* (the Talents' Dodge, Armor Expertise, is on every ground) */
+  const blow = isHero(target) && !(ability && ability.dot);
+  const dodgePm = blow ? (piped ? 0 : armourVs(inst, target, source).dodgePm) + (target.roads ? target.roads.dodge / 10 : 0) : 0;
   if (dodgePm > 0 && sc.rng.chance(dodgePm / 1000)) {
     sc.emit(makeEvent('miss', sc.atMs, { u: source ? source.id : null, t: target.id, dodge: true }));
     return { dmg: 0, absorbed: 0, killed: false, dodged: true };

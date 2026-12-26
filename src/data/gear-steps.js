@@ -140,9 +140,10 @@ export const GEAR_STEPS = Object.freeze({
   /* WHAT A PIECE'S RARITY ADDS, in item Levels on its slot (owner 2026-12-23; src/core/gear-level.js, stats only). A Very Rare is a whole
      tier's stats ahead of its plain base, so it is replaced a tier later, never kept for good; a Signature half a tier more. JUDGMENT, measured
      with a kit of each. `ownLevels`: an item whose row is its rarity: a Tower weapon (one Trait, the Tower's prize), a Catacombs helmet or
-     boots (its own attribute), and a named item that always carries a Trait (a Rare in all but its name) */
-  rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),   // forging adds a Trait, never stats
-  ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),
+     boots (its own attribute), and a named item that always carries a Trait (a Rare in all but its name). Each
+     carries 3 more since 2026-12-26 (Tyler: "every Rare gets the Fine bonus built in"), what a Fine piece had over its base (FINE.levels) */
+  rarityLevels: Object.freeze({ rare: 13, very_rare: 23, hearthforged: 23, signature: 33 }),   // forging adds a Trait, never stats
+  ownLevels: Object.freeze({ tower: 23, catacombs: 13, fixedTrait: 13 }),
   traitAverageSharePm: 500,
   dominanceMaxPm: 400,
   rankDepths: Object.freeze([1, 8, 15]),

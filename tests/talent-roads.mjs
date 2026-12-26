@@ -20,6 +20,8 @@
 //   TR-PRESS    a hero played through its presses: every refusal by name with nothing written, every price of the approved table (new points, a
 //               switched pick, a build used before, the first three new ones, a reset under 40, the first after, the next two of a day), the purse
 //               moved by exactly the price, a retry never paid twice, the 32 saved builds, another account's hero out of reach
+//   TR-EXPERT   Armor Expertise (3131-armor-expertise.sql): the ids the server takes are the engine's, a choice stands for every reader, and a
+//               learned point or a reset leaves it alone
 //   TR-HEALTH   a hero's maximum Health in town (hr_vitals_of, 2260-town-health-talents.sql) is the one the engine gives it alone in a hunt: every
 //               Road to its Vow, both picks, every rank of Health to 400, auto-spend on a weapon type it never learned, a weapon with no Roads
 //   TR-READS    town Health reads the weapon in hand once, and walks no Road for a hero whose Talents are placed (2570-weapon-read-once.sql)
@@ -29,7 +31,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
-import { ROAD_RULES, ROADS, HEARTH, FAVORED, roadsOf } from '../src/data/roads.js';
+import { ROAD_RULES, ROADS, EXPERTISE, HEARTH, FAVORED, roadsOf } from '../src/data/roads.js';
 import { pointsAt, bothAt, cleanBuild, buildOn, buildProblems, autoSpend, spentRoad, spentHearth } from '../src/core/roads.js';
 import { partyRoads, roadGrants, talentHp } from '../src/core/hunt/road-rows.js';
 import * as VIT from '../src/core/vitals.js';
@@ -440,6 +442,29 @@ async function switches(db) {
   return bad;
 }
 
+async function expertise(db) {
+  const bad = [], ids = await one(db, 'select expertise from public.hr_talent_config where id', []);
+  if (JSON.stringify(ids) !== JSON.stringify(EXPERTISE.map((x) => x.id))) bad.push('TR-EXPERT the server takes ' + JSON.stringify(ids) + ', the engine reads ' + JSON.stringify(EXPERTISE.map((x) => x.id)));
+  await db.query('begin');
+  try {
+    await db.query('update public.hr_talent_config set live = true where id');
+    await hero(db, U, 30, 0);
+    const press = async (sql, args) => { await db.query('delete from public.hr_rate_counters'); return one(db, sql, args); }, id = () => crypto.randomUUID();
+    const held = async () => [(await one(db, 'select public.hr_talents_live_of($1::uuid, 0)', [U])).expertise, (await one(db, 'select public.hr_talents_view($1::uuid, 0)', [U])).expertise].join();
+    if (await held() !== ',') bad.push('TR-EXPERT a hero that never chose reads ' + await held());
+    for (const x of EXPERTISE) {
+      const r = await press('select public.hr_talent_expertise_set(0, $1, $2::uuid)', [x.id, id()]);
+      if (!r || r.ok !== true || await held() !== x.id + ',' + x.id) bad.push('TR-EXPERT ' + x.id + ' answered ' + JSON.stringify(r && r.error) + ' and reads ' + await held());
+    }
+    const last = EXPERTISE[EXPERTISE.length - 1].id, hand = (await one(db, 'select public.hr_talents_view($1::uuid, 0)', [U])).hand;
+    const l = await press('select public.hr_talent_learn(0, $1, $2::jsonb, $3::jsonb, null, $4::uuid)', [hand, JSON.stringify({ steps: { [roadsOf(hand)[0].id]: 2 } }), '{}', id()]);
+    if (!l || l.ok !== true || await held() !== last + ',' + last) bad.push('TR-EXPERT two points learned (' + JSON.stringify(l && l.error) + ') leave the bonus at ' + await held());
+    const z = await press('select public.hr_talent_reset(0, 0, $1::uuid)', [id()]);
+    if (!z || z.ok !== true || await held() !== last + ',' + last) bad.push('TR-EXPERT a reset (' + JSON.stringify(z && z.error) + ') leaves the bonus at ' + await held());
+  } finally { await db.query('rollback'); }
+  return bad;
+}
+
 /* TR-READS: hr_talent_hp_bp's own calls, counted by a sequence each of the two functions steps before it answers as it did. Every combat read of
    every hero asks it several times over, so a lookup for each row or a walk with nothing to place is most of a save's database time (2570). */
 async function reads(db) {
@@ -510,8 +535,9 @@ async function refund() {
   return bad;
 }
 
-const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-HEALTH': health, 'TR-READS': reads, 'TR-JUDGE': judged, 'TR-PRESS': presses, 'TR-SWITCH': switches };
+const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-HEALTH': health, 'TR-READS': reads, 'TR-JUDGE': judged, 'TR-PRESS': presses, 'TR-SWITCH': switches, 'TR-EXPERT': expertise };
 const MUTANTS = [
+  { name: 'the choice never reaches the hunt', want: 'TR-EXPERT', fn: 'hr_talents_live_of(uuid,integer)', find: "'expertise', ", put: "'expertise_x', " },
   { name: 'a Road Point too few past Level 200', want: 'TR-POINTS', fn: 'hr_talent_road_points(integer)', find: '(v_l - 200) / 50', put: '(v_l - 201) / 50' },
   { name: 'the build it puts on is saved again', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: 'v_lost := array_remove(v_lost, b.weapon);', put: 'null;' },
   { name: 'a step the build lacks is dropped', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "and public.hr_talent_grown(s->'weapons'->b.weapon->'steps', b.build->'steps')", put: 'and true' },

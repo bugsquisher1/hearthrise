@@ -33,6 +33,8 @@
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
+//   TI-13 Armor Expertise: the map shows the bonus the hero has (its weapon type's own until it chooses), a press sends ONE hr_talent_expertise_set and
+//         moves it only on the answer, and in a hunt the press is off and says why; a planned build keeps it. A phone has the same press
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
 //         Road's name and price in Portuguese and Polish; on a phone the first question's presses stay beside the Road list, in three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -160,6 +162,7 @@ const EVERYTHING = async ([sections, hold]) => {
       if (w !== hold) continue;
       for (const h of S.HEARTH) for (const rank of [1, 10]) look({ view: 'hearth', sel: P.rankSel(h.id, rank) }, h.id + ' rank ' + rank);
       for (const f of S.FAVORED) look({ view: 'hearth', sel: 'f|' + f.id }, 'Favored Enemy ' + f.id);
+      for (const x of S.EXPERTISE) look({ view: 'hearth', sel: 'e|' + x.id }, 'Armor Expertise ' + x.id);
     }
   }
   return { bad, n };
@@ -296,6 +299,33 @@ async function checks(overrides, shots, opts) {
         if (JSON.stringify(went) !== '[8]') fails.push('TI-3 the answer to that question sent ' + JSON.stringify(went));
       }
       await c.ctx.close();
+    }
+    if (runs('TI-13')) {
+      const view = act('tl-view', '[data-view="hearth"]'), asks = (s) => JSON.stringify(sent(s, 'hr_talent_expertise_set').map((c) => [c.body.p_slot, c.body.p_expertise]));
+      const { ctx, page, s, up } = await start({ mutateEnv: hero(64, AT64), shippedFonts: true });
+      s.answer = { hr_talent_expertise_set: says(s, (_, b) => ({ expertise: b.p_expertise })) };
+      const on = () => page.$$eval(W + '.itl-over [data-sel^="e|"].is-learned', (l) => l.map((e) => e.dataset.sel).join());
+      if (!up || !(await opened(page))) fails.push('TI-13 CONTROL: the window did not open');
+      else {
+        await press(page, view);
+        if (await on() !== 'e|crit') fails.push('TI-13 a sword starts on ' + await on());
+        await press(page, at('e|dodge'));
+        if (asks(s) !== '[]' || !/8% chance to dodge/.test(await said(page, '.itl-side'))) fails.push('TI-13 a look sends ' + asks(s) + ' or says nothing: ' + await said(page, '.itl-side'));
+        await press(page, act('tl-expert'), 900);
+        if (asks(s) !== '[[0,"dodge"]]' || await on() !== 'e|dodge') fails.push('TI-13 Choose sent ' + asks(s) + ' and the map shows ' + await on());
+        await shot(page, 'armor-expertise');
+        await press(page, act('tl-planner'));
+        if (await on() !== 'e|dodge') fails.push('TI-13 the planner forgets the bonus: ' + await on());
+      }
+      await ctx.close();
+      const h = await start({ mutateEnv: hero(64, AT64, { town: false }) });
+      if (!h.up || !(await opened(h.page))) fails.push('TI-13 CONTROL: the window did not open in a hunt');
+      else {
+        await press(h.page, view);
+        await press(h.page, at('e|defense'));
+        if (await h.page.$eval(W + act('tl-expert'), (e) => e.disabled).catch(() => 'missing') !== true || !/Requires Town/i.test(await said(h.page, '.itl-side'))) fails.push('TI-13 the bonus can be changed in a hunt: ' + await said(h.page, '.itl-side'));
+      }
+      await h.ctx.close();
     }
     if (runs('TI-4')) {
       const { ctx, page, s, up } = await start({ mutateEnv: hero(64, AT64) });
@@ -704,6 +734,8 @@ const MUTANTS = [
   ['TI-12 a Road names two Traits that don\'t add', 'src/data/road-says.js', "['worrier', 'rat_catcher', 'lingering_wounds']", "['worrier', 'rat_catcher', 'seam_sense']"],
   ['TI-3 Learn sends the Talent twice', DIR + 'presses.js', "if (!asks) { learn(ctx, sc, v, p, repaint, o);", "if (!asks) { learn(ctx, {}, v, p, repaint, o); learn(ctx, sc, v, p, repaint, o);"],
   ['TI-3 the eighth step is sent before it asks', DIR + 'presses.js', "commits(v, p.id, p.k) ? 'commit' : null", 'null'],
+  ['TI-13 the bonus can be changed in a hunt', DIR + 'panel.js', "act: 'tl-expert', off: on || !!wait || v.busy", "act: 'tl-expert', off: on || v.busy"],
+  ['TI-13 the map moves the bonus before the answer', DIR + 'presses.js', "run(() => setExpertise(who, cs, id), () => '');", "v.tl.expertise = 'crit'; v.tl.on.clear();"],
   ['TI-4 Auto-Allocate places the points before it asks', DIR + 'presses.js', "sc.pop = id && id !== was ? id : null;", "sc.pop = id && id !== was ? id : null; if (id === 'auto') setTalentAuto(who, cs, v.tl.hand, followed(v, sc));"],
   ['TI-4 the reset sends a price of its own', DIR + 'presses.js', 'resetTalents(who, cs, q.price)', 'resetTalents(who, cs, 0)'],
   ['TI-4 a reset can be pressed in a hunt', DIR + 'pops.js', "off: short || v.hunting || v.busy })], parts: [", "off: short || v.busy })], parts: ["],

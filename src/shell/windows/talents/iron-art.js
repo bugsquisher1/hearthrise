@@ -129,8 +129,8 @@ const pictureOf = (doc, id) => (EMBLEMS.includes(id) ? emblem(doc, id) : ability
 export const roadIcon = (doc, id) => pictureOf(doc, LOOK[id][0]);
 export const typeIcon = (doc, weapon) => pictureOf(doc, TYPE_LOOK[weapon]);
 
-/** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type]. */
-export const iconOf = (doc, [kind, id, at, i]) => (kind === 'road' ? roadIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+/** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type] | ['item', id]. */
+export const iconOf = (doc, [kind, id, at, i]) => (kind === 'item' ? 'assets/icons-bundle/pixel/items/' + id + '.png' : kind === 'road' ? roadIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
 
 /** The icon of a Talent of Road `id`: the `i`th of the pick `at`, or its Vow. */
 export function talentIcon(doc, id, at, i = 0) {

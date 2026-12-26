@@ -9,12 +9,7 @@ export const GEAR = {
   view: 'Ver Melhorias',
   upgrade_for: 'Melhoria para {hero}',
   key_level: 'Nível de Item',
-  key_fine: 'Superior: 3 Níveis de Item a Mais',
   key_short: 'Nível Exigido Não Atingido',
   key_up: 'Melhoria para Este Herói',
   key_who: 'Melhoria para Outro Herói',
-  key_reinforced: 'Reforçado: Mais Proteção, Menos Precisão',
-  key_fitted: 'Ajustado: Mais Precisão, Menos Proteção',
-  key_heavy: 'Pesado: Mais Dano, Menos Precisão',
-  key_true: 'Certeiro: Mais Precisão, Menos Dano',
 };

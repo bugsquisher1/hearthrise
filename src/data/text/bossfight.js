@@ -70,7 +70,6 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   no_pay: 'No XP or Gold',
   every_win: 'Every Win',
   call_only: 'Call Out Only',
-  versions: '{n} Versions',
   per_win: 'Chance per Win',
   in_wins: 'Chance in {n} Wins',
   gear: '{slot} · Level {level}',

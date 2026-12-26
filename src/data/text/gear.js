@@ -14,12 +14,7 @@ export const GEAR_TEXT = Object.freeze({
   view: 'View Upgrades',
   upgrade_for: 'Upgrade for {hero}',
   key_level: 'Item Level',
-  key_fine: 'Fine: 3 Item Levels Higher',
   key_short: 'Required Level Not Met',
   key_up: 'Upgrade for This Hero',
   key_who: 'Upgrade for Another Hero',
-  key_reinforced: 'Reinforced: More Protection, Less Accuracy',
-  key_fitted: 'Fitted: More Accuracy, Less Protection',
-  key_heavy: 'Heavy: More Damage, Less Accuracy',
-  key_true: 'True: More Accuracy, Less Damage',
 });

@@ -223,6 +223,8 @@ export const ROADS = {
   'Healing Power': 'Moc leczenia',
   'Mana Efficiency': 'Oszczędność many',
   'Food & Drink': 'Jedzenie i napoje',
+  Defense: 'Obrona',
+  Dodge: 'Unik',
   Swarms: 'Chmary',
   'Brutes & Warders': 'Osiłki i Osłaniacze',
   'Shooters, Stalkers & Casters': 'Strzelcy, Tropiciele i Czarownicy',

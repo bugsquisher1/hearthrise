@@ -303,6 +303,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE TALENTS (1946-talent-roads.sql; src/session/talent-intents.js): a build as it should stand, by the table's ids; never a point count or a
      Level. The two prices are only compared with the server's own (quote_changed); MONEY, on the pre-EA Security list */
   hr_talent_learn: 'the Talents of one weapon type, the Hearth and the Favored Enemy as they should stand; the server counts the points, keeps what is learned (needs_reset) and judges every step against its table (talent-intents.js learnTalents)',
+  hr_talent_expertise_set: 'which of the three free bonuses a hero has, by its id, in town only; the server keeps the list (talent-intents.js setExpertise)',
   hr_talent_auto_set: 'auto-spend on one Road of a weapon type, or off; on, the server places every point left and each new one, never a Vow (talent-intents.js setTalentAuto)',
   hr_talent_reset: 'every Talent point back, in town, at the price the section\'s `reset` quote names (0 for a free one): the price only compared under the hero\'s lock, the day\'s cap and the gold the server\'s; journalled (talent-intents.js resetTalents)',
   hr_talent_build_save: 'a saved build: what is learned, a planned one checked whole against the table (it teaches nothing), or a name of up to 24 characters. A pasted share code lands here (talent-intents.js saveBuild, plan-share.js)',

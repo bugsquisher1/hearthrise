@@ -1,13 +1,13 @@
 // tests/hunt-core/roads.mjs — THE TALENTS OF 2026-12-23: the rows (src/data/roads.js), the rules (src/core/roads.js) and what they do to a blow,
-// a heal and a cost (src/core/hunt/road-rows.js). Run by run-all.mjs. DARK until ROAD_RULES.live: the last case holds that a hunt whose heroes
-// were handed an empty build plays the hunt of heroes who were handed none, hit for hit.
+// a heal and a cost (src/core/hunt/road-rows.js). Run by run-all.mjs. A hero that learned nothing
+// still has its Armor Expertise, and nothing else: 'armor-expertise' and the last case hold both.
 //
 // mutant-anchors: src/data/roads.js src/core/roads.js src/core/hunt/road-rows.js src/core/hunt/amount.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/combat-sim.js src/core/hunt/talent-rows.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch, casesDone } from './fixtures/h1.js';
-import { H, E, inst2, world } from './fixtures/h2.js';
+import { H, E, inst2, sc2, world } from './fixtures/h2.js';
 import { loadPlay } from './fixtures/play-ground.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
@@ -307,16 +307,49 @@ const cases = {
     return Math.abs(d - wd) > 1e-3 ? 'a blow lands x' + d + ', not x' + wd : Math.abs(t - wt) > 1e-3 ? 'a blow at the hero lands x' + t + ', not x' + wt : null;
   },
 
-  /* A WHOLE HUNT through the real settle: an empty build plays the hunt of no build, hit for hit; a real one plays the same hunt in ten-minute
+  /* ARMOR EXPERTISE (Tyler, 2026-12-26): one bonus a hero, its weapon type's own until it picks; 8% less damage taken, 8% of blows dodged on every
+     ground, 5% Critical Chance. A damage tick is no blow, so it is never dodged; and a build of nothing gives the bonus and nothing else */
+  'armor-expertise': (M) => {
+    const D = M.D, on = (id, weapon = 'sword') => M.R.buildOn({ weapons: {}, hearth: {}, expertise: id }, weapon);
+    for (const w of new Set(D.ROADS.map((r) => r.weapon))) {
+      const want = w === 'shield' ? 'defense' : 'crit';
+      if (on(null, w).expertise !== want || on('luck', w).expertise !== want) return w + ' starts on ' + on(null, w).expertise + ', not ' + want;
+      if (on('dodge', w).expertise !== 'dodge') return 'a chosen bonus is lost on ' + w;
+      const fx = M.R.effectsOf(on(null, w));
+      if (fx.length !== 1 || fx[0].from !== 'expertise:' + want) return 'a hero that learned nothing has ' + JSON.stringify(fx);
+    }
+    const u = hero(M), m = foe(M, 9, 'swarm'), inst = scaleFight(M, [u, m]);
+    [u.roads] = rows(M, [on('defense')]);
+    const t = shareOn(M, inst, u, m, null, true);
+    if (Math.abs(t - 0.92) > 1e-5) return 'Defense takes x' + t + ', not x0.92';
+    const [d] = rows(M, [on('dodge')]), turned = (ground, dot) => {
+      const sc = sc2(M, 7), h = hero(M, { hp: 1e9, maxHp: 1e9 }), k = ground || inst2(M, world(M, [h, m], { phase: 'fight' }));
+      k.monsters = M.MONSTERS;
+      h.roads = d;
+      for (let i = 0; i < 2000; i++) M.damage.landHit(k, sc, m, h, 1, null, dot ? { id: 'bleed', dot: true } : null);
+      return sc.events.filter((e) => e.type === 'miss' && e.dodge === true).length / 2000;
+    };
+    for (const [where, g] of [['on the scale', inst], ['off it', null]]) { const n = turned(g, false); if (Math.abs(n - 0.08) > 0.02) return 'Dodge turns aside ' + n + ' of the blows ' + where; }
+    if (turned(inst, true)) return 'a damage tick was dodged';
+    const [c] = rows(M, [on('crit')]);
+    return c.crit === 500 ? null : 'Critical Chance reads ' + c.crit;
+  },
+
+  /* A WHOLE HUNT through the real settle: heroes who learned nothing play with their Armor Expertise alone; a real build plays the same hunt in ten-minute
      windows and in 100-second ones (watched and closed), and wins more XP */
   'a-real-hunt-both-ways': async (M) => {
     const P = await loadPlay(M.root), roles = ['tank', 'melee_dps', 'ranger', 'healer'];
     const D = { tank: ['shield', 'vanguard'], melee_dps: [null, null], ranger: ['ranged', 'long_shot'], healer: ['restoration', 'withering'] };
     const learned = (role) => { const [w, road] = D[role]; if (!w) return { weapons: {}, hearth: FULL_HEARTH }; const b = M.R.autoSpend(M.R.cleanBuild({ weapon: w, follow: road }), 60); return { weapons: { [w]: { steps: b.steps, picks: b.picks } }, hearth: b.hearth, favored: 'swarm' }; };
     const play = (o) => { const seen = []; const r = P.run('coppercap_warrens', 34, roles, { spanMs: 600000, fullSet: true, secret: '77', plan: { risk: 'steady', danger: 20 }, onWindow: (x) => { for (const e of x.events || []) if (e.type === 'dmg' || e.type === 'heal') seen.push([e.atMs, e.type, e.u, e.t, e.amount]); }, ...o }); return { xp: r.levelXp, seen }; };
-    const none = play({}), empty = play({ learned: () => ({ weapons: {}, hearth: {} }) });
+    const none = play({}), pick = (id) => ({ learned: () => ({ weapons: {}, hearth: {}, expertise: id }) });
     if (none.seen.length < 200) return 'the hunt landed ' + none.seen.length + ' hits and heals';
-    if (JSON.stringify(none.seen) !== JSON.stringify(empty.seen)) return 'an empty build changed the hunt';
+    /* each of the three, watched (short windows) and closed (one long one): one hunt, and not the hunt of no bonus */
+    for (const id of M.D.EXPERTISE.map((x) => x.id)) {
+      const a = play(pick(id)), b = play({ ...pick(id), windowMs: 100000 });
+      if (JSON.stringify(a.seen) !== JSON.stringify(b.seen)) return id + ' plays one hunt watched and another closed';
+      if (JSON.stringify(a.seen) === JSON.stringify(none.seen)) return id + ' changes nothing in a whole hunt';
+    }
     const long = play({ learned }), short = play({ learned, windowMs: 100000 });
     if (JSON.stringify(long.seen) !== JSON.stringify(short.seen)) { const i = long.seen.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(short.seen[k])); return 'ten minutes and 100 seconds a window play two hunts, from ' + JSON.stringify(long.seen[i]) + ' against ' + JSON.stringify(short.seen[i]); }
     return long.xp > none.xp * 1.05 ? null : 'three damage builds won ' + long.xp + ' XP, none ' + none.xp;
@@ -325,6 +358,9 @@ const cases = {
 
 const D = 'src/data/roads.js', C = 'src/core/roads.js', RR = 'src/core/hunt/road-rows.js', AM = 'src/core/hunt/amount.js', DM = 'src/core/hunt/damage.js', SIM = 'src/core/combat-sim.js';
 const mutants = [
+  { name: 'Dodge turns no blow aside', case: 'armor-expertise', edits: [[RR, "const PLAIN = ['dodge', ", 'const PLAIN = [']] },
+  { name: 'Dodge is dead on the scale', case: 'armor-expertise', edits: [[DM, '(target.roads ? target.roads.dodge / 10 : 0)', '(target.roads && !piped ? target.roads.dodge / 10 : 0)']] },
+  { name: 'a hero that never chose has no bonus', case: 'armor-expertise', edits: [[C, ': expertiseFor(weapon), follow', ': null, follow']] },
   { name: 'the first steps add nothing', case: 'the-first-steps', edits: [[RR, 'first: g ? firstOf(g) : 0', 'first: 0']] },
   { name: 'a Vow with no cost', case: 'the-rows-are-whole', edits: [[D, "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', -500)])", "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', 500)])"]] },
   { name: 'a Hearth Point every Level', case: 'the-points', edits: [[C, 'Math.ceil(L / 2) - 1)', 'L - 1)']] },

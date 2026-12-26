@@ -33,7 +33,7 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const n = (v) => (Number.isInteger(v) ? v : 0);
 
 /* the plain shares a unit carries by name, and those that hold on a condition */
-const PLAIN = ['heal', 'healLow', 'healIn', 'shield', 'recov', 'food', 'hp', 'control', 'guard', 'cover', 'spread', 'leap', 'loop', 'rip', 'fling', 'fuse', 'dash', 'wave', 'pages'];
+const PLAIN = ['dodge', 'heal', 'healLow', 'healIn', 'shield', 'recov', 'food', 'hp', 'control', 'guard', 'cover', 'spread', 'leap', 'loop', 'rip', 'fling', 'fuse', 'dash', 'wave', 'pages'];
 const ON_BLOW = Object.keys(EFFECTS).filter((k) => EFFECTS[k].to === 'self' && EFFECTS[k].good > 0 && (EFFECTS[k].when || k === 'basic' || k === 'bleed') && k !== 'healLow');
 
 /** The grants of member hero `hero` at `level`, or null for one that was handed no build (hunt-spawn.js heroSetup `roads`). */

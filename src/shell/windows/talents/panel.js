@@ -2,7 +2,7 @@
 // src/shell/windows/talents/panel.js — THE TALENTS WINDOW'S SIDE PANEL, AS PARTS: the picked talent with what learning it changes and its press,
 // or every number the build adds up to. Each look (iron-side.js; index.js on a phone) draws the same parts its own way.
 //
-//   A PICK IS A STRING:  s|<road>|<step>   r|<road>   h|<attribute>|<rank>   f|<favored enemy>
+//   A PICK IS A STRING:  s|<road>|<step>   r|<road>   h|<attribute>|<rank>   f|<favored enemy>   e|<armor expertise>
 //   settle(v, sc)        where the window stands when nothing is picked: the next step the hero would take
 //   panelOf(v, sc)       the parts, in order: { p: 'head' | 'fx' | 'sec' | 'row' | 'change' | 'option' | 'act' | 'gap' | 'more', ... }
 //   bonusesOf(v)         the parts of Active Bonuses
@@ -21,8 +21,8 @@ import { traitSentence } from '../../../render/trait-lines.js';
 import { whole } from '../../../render/format.js';
 import { dec } from '../../../data/lang.js';
 import { nameOf as heroName } from '../../../session/item-sections.js';
-import { bothLeft, changesOf, commits, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FIRST_FX, firstLeft, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, keptWords, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
-  reachBonus, reachRank, roadOf, roadsOf, roadsOpen, saysAll, share, signed, stateOf, stepName, stepsOn, switched, toneOf, totalsOf, VOW, whyWords, withBoth } from './reading.js';
+import { bothLeft, changesOf, commits, deepRoads, eachRank, expertiseFor, expertiseOf, forParty, fxKey, fxName, fxSays, FAVORED, FIRST_FX, firstLeft, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, keptWords, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
+  reachBonus, reachRank, roadOf, roadsOf, roadsOpen, saysAll, share, signed, stateOf, stepName, stepsOn, switched, toneOf, totalsOf, VOW, weaponName, whyWords, withBoth } from './reading.js';
 
 const MAX = ROAD_RULES.hearthMax;
 const gap = Object.freeze({ p: 'gap' });
@@ -41,7 +41,7 @@ const split = (sel) => { const [kind, id, n] = String(sel || '').split('|'); ret
 export const stepSel = (id, k) => 's|' + id + '|' + k;
 export const roadSel = (id) => 'r|' + id;
 export const rankSel = (id, n) => 'h|' + id + '|' + n;
-const valid = (v, s) => (v.isHearth ? (s.kind === 'h' && !!attributeOf(s.id)) || (s.kind === 'f' && !!favoredOf(s.id)) : ['s', 'r'].includes(s.kind) && !!roadOf(s.id) && roadOf(s.id).weapon === v.weapon);
+const valid = (v, s) => (v.isHearth ? (s.kind === 'h' && !!attributeOf(s.id)) || (s.kind === 'f' && !!favoredOf(s.id)) || (s.kind === 'e' && !!expertiseOf(s.id)) : ['s', 'r'].includes(s.kind) && !!roadOf(s.id) && roadOf(s.id).weapon === v.weapon);
 /* the next step of the Road the hero follows, walks or would be offered; its Vow learned: the Road itself (Bonus Ranks) */
 function homeOf(v) {
   if (v.isHearth) {
@@ -179,6 +179,13 @@ function attributePanel(v, p, h) {
     sec(t('roads.applies_to')), row(t('roads.weapon_types'), t('roads.all')), row(t('roads.ranks_used'), t('roads.rank_max', { n: used, max: ROAD_RULES.hearthPoints }))]));
   return out;
 }
+function expertisePanel(v, x) {
+  const on = v.b.expertise === x.id, wait = v.hunting ? t('roads.requires_town') : '';
+  return [head(['item', x.icon], x.n, t('roads.expertise'), t(on ? 'roads.active' : 'roads.available'), on ? 'learned' : 'available'),
+    ...fx([fxSays(x.fx, v.weapon)].concat(expertiseFor(v.weapon) === x.id ? [t('roads.expertise_default', { weapon: weaponName(v.weapon) })] : [])),
+    gap, row(t('roads.cost'), t('roads.free')), row(t('roads.change'), t('roads.in_town')),
+    ...(v.plan ? [] : [act(on ? t('roads.active') : t('roads.set_expertise', { name: x.n }), { why: on ? '' : wait, act: 'tl-expert', off: on || !!wait || v.busy, primary: !on && !wait })])];
+}
 function favoredPanel(v, f) {
   const on = v.tl.favored === f.id, early = v.now < ROAD_RULES.favoredLevel, wait = v.hunting ? t('roads.requires_town') : '';
   return [head(['emblem', f.id], f.n, t('roads.favored'), on ? t('roads.active') : early ? t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) : t('roads.available'), on ? 'learned' : early ? 'locked' : 'available'),
@@ -191,6 +198,7 @@ export function panelOf(v, sc) {
   const { kind, id, n } = split(sc.sel), p = pressOf(v, sc);
   if (kind === 'h') return attributePanel(v, p, attributeOf(id));
   if (kind === 'f') return favoredPanel(v, favoredOf(id));
+  if (kind === 'e') return expertisePanel(v, expertiseOf(id));
   const r = roadOf(id);
   if (kind === 'r') return roadPanel(v, sc, p, r);
   return (STEPS[n] === 'rank' ? rankPanel : STEPS[n] === 'vow' ? vowPanel : pickPanel)(v, sc, p, r, n);

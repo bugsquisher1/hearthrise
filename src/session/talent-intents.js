@@ -4,6 +4,7 @@
 // What a hero has learned lives on the server (hero_talents); the client reads the `talents` section (src/session/talent-sections.js) and sends
 // one intent a press. A build goes as it should stand, never a point count or a Level: the server counts and judges it.
 //   learnTalents(account, cs, weapon, build, hearth, favored)   hr_talent_learn: more points placed, a switched pick, another Favored Enemy
+//   setExpertise(account, cs, id)              hr_talent_expertise_set (3131-armor-expertise.sql): the hero's one Armor Expertise, free, in town
 //   setTalentAuto(account, cs, weapon, road)    hr_talent_auto_set: follow Road `road` (every point left is placed now, every new one as it comes),
 //                                               or null: off. A setting the server holds
 //   resetTalents(account, cs, price)            hr_talent_reset: every point back, at the section's quoted price, sent back only to be compared
@@ -49,6 +50,11 @@ async function press(cs, verb, send) {
 export function learnTalents(account, cs, weapon, build, hearth, favored) {
   if (!ready(account, cs) || !isId(weapon) || !isObj(build) || !isObj(hearth) || !(favored === null || isId(favored))) return BAD();
   return askVia(cs, 'talent_learn', () => press(cs, 'talent_learn', () => account.server.rpc('hr_talent_learn', { p_slot: cs.slot, p_weapon: weapon, p_build: sent(build), p_hearth: hearth, p_favored: favored, p_idem: newIdem() })));
+}
+
+export function setExpertise(account, cs, id) {
+  if (!ready(account, cs) || !isId(id)) return BAD();
+  return askVia(cs, 'talent_expertise', () => press(cs, 'talent_expertise', () => account.server.rpc('hr_talent_expertise_set', { p_slot: cs.slot, p_expertise: id, p_idem: newIdem() })));
 }
 
 export function setTalentAuto(account, cs, weapon, road) {

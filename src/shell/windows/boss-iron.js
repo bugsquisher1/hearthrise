@@ -29,7 +29,6 @@ import { hastenOf, isAttack } from '../../data/foe-attacks.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { ITEMS } from '../../data/items.js';
 import { CONSUMABLES } from '../../data/consumables.js';
-import { landShares } from '../../data/gear-cuts.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
 import { prizeChance, prizeSlices } from '../../core/drops.js';
 import { prizeFitOf } from '../../core/prize-fit.js';
@@ -215,11 +214,11 @@ function patchNeeds(det, list) {
 
 /* ── THE DROPS ── */
 const STEP = Object.freeze({ mythic: 5, legendary: 4, epic: 3, rare: 2, uncommon: 1 });
-/** What one win of the call can drop, what a player comes for first: [{ id, p, only, rare, cuts: [[id, share]] }]. `said`: the server's list ([{ item, ppm }]), else the rows'. Pure. */
+/** What one win of the call can drop, what a player comes for first: [{ id, p, only, rare }]. `said`: the server's list ([{ item, ppm }]), else the rows'. Pure. */
 export function callDrops(F, said) {
   const own = F.kind === 'call' ? BOSS_CALLS[F.row.id].callOnly : null, list = said && said.length ? said.map((d) => ({ id: d.item, p: d.ppm / 1000000 })) : F.drops.map((d) => ({ id: d.id, p: d.ch }));
   const rank = (d) => (d.only ? 100 : 0) + (STEP[(ITEMS[d.id] || {}).rarity] || 0) * 10 + (ITEMS[d.id] && ITEMS[d.id].slot ? 5 : 0) - d.p;
-  return list.map((d) => { const cuts = landShares(d.id), row = F.drops.find((x) => x.id === d.id); return { ...d, only: d.id === own, rare: !!row && isRareRow(row), cuts: cuts.length > 1 ? cuts : [] }; }).sort((a, b) => rank(b) - rank(a));
+  return list.map((d) => { const row = F.drops.find((x) => x.id === d.id); return { ...d, only: d.id === own, rare: !!row && isRareRow(row) }; }).sort((a, b) => rank(b) - rank(a));
 }
 /* under one in a hundred a chance reads "1 in 667", as on the Loot tab (hunt-loot.js oddsWords) */
 const odds = (p) => (p >= 1 ? t('bossfight.every_win') : p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
@@ -228,8 +227,8 @@ const kindOf = (id) => { const it = ITEMS[id]; return it && it.slot ? t('bossfig
 const itemTip = (cs, id, more) => tipCard(itemName(id), kindOf(id), (ITEMS[id] && ITEMS[id].slot ? statLines(id).map((l) => tipRow(l.label, l.text)).join('') : '') + more + (rowNeed(cs, id) ? tipLine(rowNeed(cs, id)) : ''));
 const sock = (ctx, id) => '<span class="ik-sock">' + itemIconHtml(ctx.glyphs, id) + '</span>';
 const dropHtml = (ctx, d) => '<li class="hl-item' + (d.rare ? ' is-rare' : '') + '" data-item="' + esc(d.id) + '" data-bf="item-' + esc(d.id) + '" tabindex="0">' + sock(ctx, d.id) + '<span><b>' + esc(itemName(d.id)) + '</b><small>' + esc(odds(d.p))
-  + (d.only || d.cuts.length ? ' <i>' + esc(d.only ? t('bossfight.call_only') : t('bossfight.versions', { n: d.cuts.length })) + '</i>' : '') + '</small></span></li>';
-const callTip = (cs, d, n) => itemTip(cs, d.id, tipRow(t('bossfight.per_win'), odds(d.p)) + d.cuts.map(([id, share]) => tipRow(itemName(id), odds(d.p * share / 1000))).join('')
+  + (d.only ? ' <i>' + esc(t('bossfight.call_only')) + '</i>' : '') + '</small></span></li>';
+const callTip = (cs, d, n) => itemTip(cs, d.id, tipRow(t('bossfight.per_win'), odds(d.p))
   + (d.p < 1 && n > 1 ? tipRow(t('bossfight.in_wins', { n }), odds(1 - Math.pow(1 - d.p, n))) : ''));
 
 /* the hall's pieces, weapons first: a few letters under each socket, the whole name in its tooltip */

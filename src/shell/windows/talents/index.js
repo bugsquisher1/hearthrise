@@ -18,7 +18,7 @@ import { t } from '../../../render/player-text.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { spentHearth, spentRoad } from '../../../core/roads.js';
-import { FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
+import { EXPERTISE, FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { buildOf } from '../../../session/talent-sections.js';
 import { nameKey } from '../../inline-name.js';
 import { bonusesOf, panelOf, pickOf, rankSel, roadSel, settle, stepSel } from './panel.js';
@@ -64,12 +64,14 @@ function roadsHtml(v, sel) {
   const all = roadsOf(v.weapon), r = all.find((x) => x.id === sel.id) || all[0];
   return all.map((x) => roadHtml(v, sel, x, r.id)).join('') + '<div class="rw-stops">' + STOPS.map((ks, i) => stopHtml(v, sel, r, ks, i)).join('') + '</div>';
 }
-/* the Hearth: its six attributes, then the Favored Enemy */
+/* the Hearth: its six attributes, then the Armor Expertise and the Favored Enemy */
 function hearthHtml(v, sel) {
   const all = totalsOf({ ...v.b, steps: {}, picks: {}, both: [], bonus: {} });
   return '<div class="rw-hearth">' + HEARTH.map((h) => { const n = ranksOn(v.b, h.id), x = all.get(fxKey(h.fx)), tone = !n ? 'available' : ranksOn(v.own, h.id) < n ? 'planned' : 'learned';
     return '<button type="button" class="rw-stop is-' + tone + chosen(sel.kind === 'h' && sel.id === h.id) + ' data-hs-act="tl-pick" data-sel="' + rankSel(h.id, Math.min(ROAD_RULES.hearthMax, n + 1)) + '"><span>' + esc(h.n)
-      + '</span>' + (x ? '<b>' + esc(signed(x.bp)) + '</b>' : '') + '<small>' + esc(t('roads.rank_max', { n, max: ROAD_RULES.hearthMax })) + '</small></button>'; }).join('') + '</div><details class="hs-more rw-more rw-favored"' + (sel.kind === 'f' ? ' open' : '') + '><summary class="hh-tool is-link">' + esc(t('roads.favored')) + '</summary><div class="rw-hearth">'
+      + '</span>' + (x ? '<b>' + esc(signed(x.bp)) + '</b>' : '') + '<small>' + esc(t('roads.rank_max', { n, max: ROAD_RULES.hearthMax })) + '</small></button>'; }).join('') + '</div><div class="rw-favored"><h4>' + esc(t('roads.expertise')) + '</h4><div class="rw-hearth">'
+    + EXPERTISE.map((x) => '<button type="button" class="rw-stop is-' + (v.b.expertise === x.id ? 'learned' : 'available') + chosen(sel.kind === 'e' && sel.id === x.id) + ' data-hs-act="tl-pick" data-sel="e|' + x.id + '"><span>' + esc(x.n) + '</span><b>+' + esc(share(x.fx.bp)) + '</b></button>').join('')
+    + '</div></div><details class="hs-more rw-more rw-favored"' + (sel.kind === 'f' ? ' open' : '') + '><summary class="hh-tool is-link">' + esc(t('roads.favored')) + '</summary><div class="rw-hearth">'
     + FAVORED.map((f) => '<button type="button" class="rw-stop is-' + (v.tl.favored === f.id ? 'learned' : v.now < ROAD_RULES.favoredLevel ? 'locked' : 'available') + chosen(sel.kind === 'f' && sel.id === f.id) + ' data-hs-act="tl-pick" data-sel="f|' + f.id + '"><span>' + esc(f.n) + '</span><small>' + esc(t('roads.fx_dealt') + ' +' + share(f.bp)) + '</small></button>').join('') + '</div></details>';
 }
 

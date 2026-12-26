@@ -4,11 +4,12 @@
 //
 // A BUILD is one hero's Hearth and its Roads on ONE weapon type, as the server hands it to the settle:
 //   { weapon, steps: { road: 0..12 }, picks: { 'road.c1': Talent id }, both: ['road.c2', ...], bonus: { road: n }, hearth: { id: n },
-//     favored: id | null, follow: road | null }
+//     favored: id | null, expertise: id | null, follow: road | null }
 //   steps    how far the hero has walked each Road (STEPS, in order)
 //   picks    the Talent taken at a pick of two; `both` lists the picks that keep both (from Level 300)
 //   bonus    Bonus Ranks on a Road whose nine ranks are learned
 //   hearth   ranks on each attribute; those past hearthMax are Bonus Ranks
+//   expertise  the hero's one free bonus (Armor Expertise): buildOn gives a hero that chose none its weapon type's own
 //   follow   auto-spend walks this Road (autoSpend): every new point is placed the moment it arrives. It never takes a Vow
 // Every step, rank and Bonus Rank costs one point; a pick that keeps both costs none.
 //
@@ -17,7 +18,7 @@
 // PURE ESM, dual-runtime (the edge imports it through combat-sim.js). No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, FIRST_ROAD, roadOf, roadsOf, attributeOf, favoredOf, TYPE_READS } from '../data/roads.js';
+import { ROAD_RULES, STEPS, LIMITS, HEARTH, EFFECTS, FIRST_ROAD, roadOf, roadsOf, attributeOf, favoredOf, expertiseOf, expertiseFor, TYPE_READS } from '../data/roads.js';
 
 const R = ROAD_RULES;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -63,7 +64,7 @@ export function cleanBuild(b) {
   for (const h of HEARTH) if (count(from.hearth && from.hearth[h.id])) hearth[h.id] = from.hearth[h.id];
   const follow = roadOf(from.follow);
   return { weapon: mine.length ? from.weapon : null, steps, picks, both, bonus, hearth,
-    favored: favoredOf(from.favored) ? from.favored : null, follow: follow && follow.weapon === from.weapon ? follow.id : null };
+    favored: favoredOf(from.favored) ? from.favored : null, expertise: expertiseOf(from.expertise) ? from.expertise : null, follow: follow && follow.weapon === from.weapon ? follow.id : null };
 }
 
 /** THE ROAD AUTO-SPEND WALKS on weapon type `weapon`, out of what the hero learned on it: the one the player chose (`follow`), else the one walked
@@ -76,11 +77,12 @@ export function followOf(weapon, mine) {
 }
 
 /** A hero's build on weapon type `weapon`, out of everything it has learned as the server holds it: { auto, weapons: { weapon: { steps, picks,
-    both, bonus, follow } }, hearth, favored }. With `auto` on it follows a Road (followOf), with it off none. A weapon type with no Roads (or
+    both, bonus, follow } }, hearth, favored, expertise }. With `auto` on it follows a Road (followOf), with it off none. A weapon type with no Roads (or
     none learned) keeps the Hearth and the Favored Enemy. */
 export const buildOn = (all, weapon) => {
   const mine = all && all.weapons && own(all.weapons, weapon) ? all.weapons[weapon] : {};
-  return cleanBuild({ ...mine, weapon, hearth: all && all.hearth, favored: all && all.favored, follow: all && all.auto === true ? followOf(weapon, mine) : null });
+  return cleanBuild({ ...mine, weapon, hearth: all && all.hearth, favored: all && all.favored,
+    expertise: all && expertiseOf(all.expertise) ? all.expertise : expertiseFor(weapon), follow: all && all.auto === true ? followOf(weapon, mine) : null });
 };
 
 export const spentRoad = (b) => sum(b.steps) + sum(b.bonus);
@@ -188,7 +190,7 @@ export function standingBuild(b, level) {
   return at.get(L);
 }
 
-/** Every effect build `b` gives, each { k, bp, type?, from } with `from` naming its row ('road:<id>', 'talent:<id>', 'vow:<id>', 'hearth:<id>'),
+/** Every effect build `b` gives, each { k, bp, type?, from } with `from` naming its row ('road:<id>', 'talent:<id>', 'vow:<id>', 'hearth:<id>', 'expertise:<id>'),
     whole and before any limit: what the window lists and grantsOf adds up. */
 export function effectsOf(b) {
   const out = [], put = (list, n, from) => { for (const e of list) out.push({ k: e.k, bp: e.bp * n, ...(e.type ? { type: e.type } : {}), from }); };
@@ -206,10 +208,13 @@ export function effectsOf(b) {
     if (ranks) put(r.rank, ranks, 'road:' + r.id);
   }
   for (const h of HEARTH) if (count(b.hearth[h.id])) put([h.fx], hearthWorth(b.hearth[h.id]), 'hearth:' + h.id);
+  const x = expertiseOf(b.expertise);
+  if (x) put([x.fx], 1, 'expertise:' + x.id);
   return out;
 }
 
-/** A hero's own share of kind `k`, held to its limit (LIMITS). No build the rows allow reaches one today: the limit is for the row that would. */
+/** A hero's own share of kind `k`, held to its limit (LIMITS). Only `taken` is reachable today: a club hero far
+    past Level 300 on two whole Roads, every pick keeping both, with Defense as its Armor Expertise (37%). */
 export const heldAt = (k, bp) => (own(LIMITS, k) && EFFECTS[k] && EFFECTS[k].to === 'self' ? Math.max(-LIMITS[k], bp) : bp);
 const NO_GRANT = Object.freeze({ self: Object.freeze({}), types: null, roles: null, rolesBp: 0, allies: Object.freeze({}), foes: 0, walked: null });
 const GRANTS = new WeakMap();

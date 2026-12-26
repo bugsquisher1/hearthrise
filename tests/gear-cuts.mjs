@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/gear-cuts.mjs — A PLAIN PIECE DROPS IN A CUT, THE CUT IS A CHOICE, AND THE END CARD SAYS WHOSE (thread "Add real sell-or-use loot
+// tests/gear-cuts.mjs — A PLAIN PIECE DROPS AS ITSELF, AN OWNED CUT IS STILL A CHOICE, AND THE END CARD SAYS WHOSE (thread "Add real sell-or-use loot
 // choices", 2026-12-13; docs/design/redesign/30-gear-cuts.md, src/data/gear-cuts.js, src/core/drops.js, src/core/upgrade-pick.js judgePiece,
 // src/shell/loot-for.js, src/shell/back-in-town.js, src/shell/company-chores.js). The stats of a cut are tests/gear-stats.mjs GSF-12's.
 //
-//   GC-1  THE SHARES: where the landing die fell inside a row's chance picks the cut (cutOfDrop): the standard piece 1000 less every cut's
-//         dropPm, each cut its own dropPm; a row with no cut (a junk drop, the practice kit, a Rare base) lands itself
-//   GC-2  NO DRAW ADDED: a seeded table rolled with cuts draws exactly the numbers it drew before (the same rows land on the same kills, and
-//         the stream after a roll is the same), each landed piece is its row's base or one of its cuts
+//   GC-1  A PLAIN ROW LANDS ITSELF (Tyler 2026-12-26, "so they stack"): every plain piece an open ground or its monsters drop, rolled, is its own
+//         row's id, never a cut or a Fine piece
+//   GC-2  NO DRAW ADDED: a seeded table draws exactly the numbers a plain chance roll draws, and the same rows land on the same kills
 //   GC-3  ONE PRICE: the vendor pays for a cut what it pays for its base (hr-accrue catalogue.js vendorPriceOf), for every cut, and for a Fine
 //         piece FINE.salePm of it, rounded down
 //   GC-4  THE READ (judgePiece, a Level 15 plate and sword hero): a same-tier cut is a SIDEGRADE naming the numbers it trades (Reinforced up
@@ -17,10 +16,10 @@
 //         company folds it into ONE row with each hero's count; the bag's sidegrades are a row of their own (opens the bag, never the gold
 //         press, a locked stack is no row); a find's words say whose it is: "Upgrade for X", "Trade-off for X: +n ...",
 //         "Future upgrade for X"
-//   GC-8  THE LEVERS STAY IN THEIR BANDS (the approved drops redesign, 2026-12-20): Fine 1 in 8 to 1 in 3 at +2 to +4 item Levels, a cut 200 to
+//   GC-8  THE LEVERS STAY IN THEIR BANDS (the approved drops redesign, 2026-12-20): Fine at +2 to +4 item Levels, a cut 200 to
 //         400 permille, another weight's armor 150 to 500 permille of its pace
-//   GC-9  ANOTHER WEIGHT'S ARMOR (lootShareOf, rollDropTable): a plate hero lands leather and cloth at OFF_WEIGHT_PM of the plate's pace, in the same
-//         shares of shapes, with no draw added; another kind of plain weapon at OFF_WEAPON_PM; another way's named piece never; no weapon lands every row whole
+//   GC-9  ANOTHER WEIGHT'S ARMOR (lootShareOf, rollDropTable): a plate hero lands leather and cloth at OFF_WEIGHT_PM of the plate's pace,
+//         with no draw added; another kind of plain weapon at OFF_WEAPON_PM; another way's named piece never; no weapon lands every row whole
 //   GC-12 EVERY WEAPON IS LOOTABLE (Tyler 2026-12-24, "make sure all weapons are lootable cause it don't feel that way at all"): each kind of weapon, the
 //         shield and the spellbook drop at every tier from Iron on an open ground within 22 hours a hero by the drop formula, for every fighting style above none,
 //         and the first Iron ones by Wickstead
@@ -37,12 +36,12 @@
 //
 //   node tests/gear-cuts.mjs           the cases, then every planted mutant (each must turn its case red)
 //
-// ci-step: economy-selftests | Gear cuts - drop shares, no draw added, one price, the sidegrade read, the end card's spare row
+// ci-step: economy-selftests | Gear cuts - plain pieces drop as themselves, no draw added, one price, the sidegrade read, the end card's spare row
 // ci-run: node tests/gear-cuts.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
 import { GEAR_CUTS, FINE } from '../src/data/gear-profiles.js';
-import { CUT_IDS, CUT_OF, cutOfDrop, baseOfCut } from '../src/data/gear-cuts.js';
+import { CUT_IDS, CUT_OF, baseOfCut } from '../src/data/gear-cuts.js';
 import { ITEMS } from '../src/data/items.js';
 import { rollDropTable } from '../src/core/drops.js';
 import { rngFrom, mulberry32 } from '../src/core/rng.js';
@@ -75,32 +74,29 @@ function counted(seed) {
 export function check(o) {
   const out = [];
   /* GC-1 */
-  const base = 'iron_helm';
-  const pmOf = (c) => (c === 'fine' ? FINE.dropPm : GEAR_CUTS[c].dropPm);
-  if (!CUT_IDS[base]) out.push('GC-1 iron_helm has no cuts');
-  else {
-    const n = 100000, seen = {};
-    for (let i = 0; i < n; i++) { const id = o.cutOfDrop(base, (i + 0.5) / n); seen[id] = (seen[id] || 0) + 1; }
-    const cutsPm = Object.keys(CUT_IDS[base]).reduce((s, c) => s + pmOf(c), 0);
-    const want = { [base]: 1000 - cutsPm, ...Object.fromEntries(Object.entries(CUT_IDS[base]).map(([c, id]) => [id, pmOf(c)])) };
-    for (const [id, pm] of Object.entries(want)) if (Math.abs(((seen[id] || 0) * 1000) / n - pm) > 1) out.push('GC-1 ' + id + ' lands ' + (((seen[id] || 0) * 1000) / n) + ' pm, its share ' + pm);
-    for (const id of Object.keys(seen)) if (!(id in want)) out.push('GC-1 ' + base + ' landed as ' + id);
+  const plain = new Set();
+  for (const g of Object.values(OPEN_GROUNDS)) {
+    for (const r of g.drops || []) plain.add(r.id);
+    for (const p of g.route) for (const { monster } of g.pockets[p].pack || g.pockets[p].spawns) for (const r of (MONSTERS[monster] || {}).drops || []) plain.add(r.id);
   }
-  for (const id of ['rat_tail', 'practice_sword']) if (o.cutOfDrop(id, 0.9) !== id) out.push('GC-1 ' + id + ' (no cut) landed as ' + o.cutOfDrop(id, 0.9));
-  /* GC-2: the same table, seeded, with cuts and as a plain chance roll */
+  const bases = [...plain].filter((id) => CUT_IDS[id]);
+  if (bases.length < 20) out.push('GC-1 (CONTROL) only ' + bases.length + ' plain pieces drop on the open grounds');
+  for (const id of bases) {
+    const r = counted(3), seen = new Set();
+    for (let k = 0; k < 60; k++) for (const x of Object.keys(o.roll([{ id, ch: 0.5 }], null, r).dropped)) seen.add(x);
+    if ([...seen].join() !== id) { out.push('GC-1 ' + id + ' landed as ' + ([...seen].join(', ') || 'nothing')); break; }
+  }
+  /* GC-2: the same table, seeded, and as a plain chance roll */
   const table = [{ id: 'iron_helm', ch: 0.3 }, { id: 'rat_tail', ch: 0.5 }, { id: 'iron_sword', ch: 0.2 }, { id: 'goblin_ear', ch: 1 }, { id: 'iron_helm', ch: 0 }];
   for (let seed = 1; seed <= 40; seed++) {
     const a = counted(seed), b = counted(seed);
     const got = [], want = [];
     for (let k = 0; k < 50; k++) {
-      got.push(Object.keys(o.roll(table, null, a).dropped).map(o.baseOf).sort().join());
+      got.push(Object.keys(o.roll(table, null, a).dropped).sort().join());
       want.push(table.filter((d) => b.chance(d.ch)).map((d) => d.id).sort().join());
     }
     if (got.join('|') !== want.join('|') || a.drawn !== b.drawn) { out.push('GC-2 seed ' + seed + ' lands other rows or draws ' + a.drawn + ' numbers, the plain roll ' + b.drawn); break; }
   }
-  const many = counted(7), landed = new Set();
-  for (let k = 0; k < 3000; k++) for (const id of Object.keys(o.roll([{ id: 'iron_sword', ch: 0.5 }], null, many).dropped)) landed.add(id);
-  for (const id of ['iron_sword', ...Object.values(CUT_IDS.iron_sword || {})]) if (!landed.has(id)) out.push('GC-2 iron_sword never landed as ' + id + ' in 3,000 kills');
   /* GC-3 */
   let priced = 0;
   for (const [id, c] of Object.entries(CUT_OF)) {
@@ -111,7 +107,6 @@ export function check(o) {
   }
   /* GC-8 */
   const L = o.levers;
-  if (!(L.fine.dropPm >= 125 && L.fine.dropPm <= 333)) out.push('GC-8 Fine lands ' + L.fine.dropPm + ' pm of plain drops, outside 125 to 333');
   if (!(L.fine.levels >= 2 && L.fine.levels <= 4)) out.push('GC-8 Fine adds ' + L.fine.levels + ' item Levels, outside 2 to 4');
   for (const [c, r] of Object.entries(L.cuts)) if (!(r.pm >= 200 && r.pm <= 400)) out.push('GC-8 cut ' + c + ' moves ' + r.pm + ' pm, outside 200 to 400');
   if (!(L.off >= 150 && L.off <= 500)) out.push('GC-8 another weight lands at ' + L.off + ' pm, outside 150 to 500');
@@ -119,16 +114,14 @@ export function check(o) {
   {
     const worn = { weapon: 'iron_sword', helmet: 'iron_helm', body: 'iron_platebody' };
     const rows = ['iron_helm', 'studded_helmet', 'apprentice_helmet', 'longbow', 'kingsgrate', 'iron_sword'].filter((id) => ITEMS[id]).map((id) => ({ id, ch: 0.5 }));
-    const fit = o.share(worn), a = counted(11), b = counted(11), n = {}, whole = {}, shapes = {};
+    const fit = o.share(worn), a = counted(11), b = counted(11), n = {}, whole = {};
     for (let k = 0; k < 20000; k++) {
-      for (const [id, q] of Object.entries(o.roll(rows, null, a, fit).dropped)) { const x = baseOfCut(id); n[x] = (n[x] || 0) + q; if (x === 'studded_helmet') shapes[id] = (shapes[id] || 0) + q; }
-      for (const id of Object.keys(o.roll(rows, null, b).dropped)) whole[baseOfCut(id)] = (whole[baseOfCut(id)] || 0) + 1;
+      for (const [id, q] of Object.entries(o.roll(rows, null, a, fit).dropped)) n[id] = (n[id] || 0) + q;
+      for (const id of Object.keys(o.roll(rows, null, b).dropped)) whole[id] = (whole[id] || 0) + 1;
     }
     if (a.drawn !== b.drawn) out.push('GC-9 the fit moved the stream: ' + a.drawn + ' draws, ' + b.drawn + ' without it');
     const wantShare = { iron_helm: 1, iron_sword: 1, studded_helmet: OFF_WEIGHT_PM / 1000, apprentice_helmet: OFF_WEIGHT_PM / 1000, longbow: OFF_WEAPON_PM / 1000, kingsgrate: 0 };
     for (const { id } of rows) { const r = (n[id] || 0) / (whole[id] || 1); if (Math.abs(r - wantShare[id]) > 0.02) out.push('GC-9 ' + id + ' lands at ' + r.toFixed(3) + ' of its pace for a plate hero, want ' + wantShare[id]); }
-    const all = Object.values(shapes).reduce((x, y) => x + y, 0) || 1, fineShare = (1000 * (shapes[(CUT_IDS.studded_helmet || {}).fine] || 0)) / all;
-    if (Math.abs(fineShare - FINE.dropPm) > 30) out.push('GC-9 another weight lands Fine ' + fineShare.toFixed(0) + ' pm of its finds, want ' + FINE.dropPm);
     if (o.share({}) !== null) out.push('GC-9 a hero with no weapon narrows its drops');
   }
   /* GC-12: per rung, the hours a hero of the piece's own way hunts for one on the open ground that drops it soonest (every row of the piece there) */
@@ -290,12 +283,11 @@ export function check(o) {
   return out;
 }
 
-const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
+const live = () => ({ roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
   top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, rows: (m) => (MONSTERS[m] || {}).drops || [], groundRows: (g) => g.drops || [], levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
   ['GC-3', 'a Fine piece sells as its base', (o) => { o.price = (items, id) => vendorPriceOf(items, baseOfCut(id)); }],
-  ['GC-8', 'every other piece Fine', (o) => { o.levers = { ...o.levers, fine: { ...FINE, dropPm: 500 } }; }],
   ['GC-8', 'Fine a whole tier up', (o) => { o.levers = { ...o.levers, fine: { ...FINE, levels: 20 } }; }],
   ['GC-8', 'the cuts too small to feel again', (o) => { o.levers = { ...o.levers, cuts: { ...GEAR_CUTS, heavy: { ...GEAR_CUTS.heavy, pm: 150 } } }; }],
   ['GC-8', 'another weight as often as your own', (o) => { o.levers = { ...o.levers, off: 1000 }; }],
@@ -317,10 +309,8 @@ const MUTANTS = [
   ['GC-10', 'a worn-out bag offers nothing', (o) => { o.spare = (cs, bag, rules, shop, heroes) => ({ ...spareOf(cs, bag, rules, shop, heroes), lines: [] }); }],
   ['GC-10', 'the sale takes the last copy too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: r.lines.map((l) => ({ ...l, qty: bag.find((b) => b.id === l.item).qty })) }; }; }],
   ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],
-  ['GC-1', 'every drop the standard piece', (o) => { o.cutOfDrop = (id) => id; }],
-  ['GC-1', 'the die bent toward the standard piece', (o) => { o.cutOfDrop = (id, u) => cutOfDrop(id, u * u); }],
-  ['GC-2', 'a second draw for the cut', (o) => { o.roll = (t, m, rng) => { const r = rollDropTable(t, m, rng); if (Object.keys(r.dropped).length) rng.next(); return r; }; }],
-  ['GC-2', 'the cut picked off the kill, never landing one', (o) => { o.roll = (t, m, rng) => { const r = rollDropTable(t, m, rng); const d = {}; for (const [k, v] of Object.entries(r.dropped)) d[baseOfCut(k)] = (d[baseOfCut(k)] || 0) + v; return { ...r, dropped: d }; }; }],
+  ['GC-1', 'one drop in five lands Fine again', (o) => { let n = 0; o.roll = (t, m, rng, fit) => { const r = rollDropTable(t, m, rng, fit); return { ...r, dropped: Object.fromEntries(Object.entries(r.dropped).map(([id, q]) => [CUT_IDS[id] && ++n % 5 === 0 ? CUT_IDS[id].fine : id, q])) }; }; }],
+  ['GC-2', 'a second draw for a landed piece', (o) => { o.roll = (t, m, rng) => { const r = rollDropTable(t, m, rng); if (Object.keys(r.dropped).length) rng.next(); return r; }; }],
   ['GC-3', 'a cut priced on its own row', (o) => { o.price = (items, id) => (CUT_OF[id] ? vendorPriceOf(items, id) + 1 : vendorPriceOf(items, id)); }],
   ['GC-4', 'a cut read as no use (sidegrades unread)', (o) => { o.judge = (i, id) => { const j = judgePiece(i, id); return j && j.verdict === 'sidegrade' ? null : j; }; }],
   ['GC-4', 'the trade read backwards', (o) => { o.judge = (i, id) => { const j = judgePiece(i, id); return j && j.verdict === 'sidegrade' ? { ...j, up: j.down, down: j.up } : j; }; }],

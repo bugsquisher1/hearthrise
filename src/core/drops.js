@@ -10,7 +10,6 @@
 // ============================================================
 
 import { LOOT_BANDS, REVEAL_BANDS } from '../data/loot-bands.js';
-import { cutOfDrop } from '../data/gear-cuts.js';
 
 export const DROP_BAND_MAX = { rare: 0.05, uncommon: 0.15, common: 1.0 };
 
@@ -85,11 +84,8 @@ export function rollDropTable(drops, mods, rng, fits) {
     const u = landed(p, rng);
     const share = fit ? Number(fit(d)) || 0 : 1;
     if (u === null || u >= share) continue;
-    /* A PLAIN PIECE LANDS IN ITS CUT (src/data/gear-cuts.js cutOfDrop): where the die fell inside the chance picks it, so no draw is added
-       and the stream after it is the same; a row no cut fits lands itself */
-    const id = cutOfDrop(d.id, u / share);
-    dropped[id] = (dropped[id] || 0) + 1;
-    events.push(dropEvent(id === d.id ? d : { ...d, id }));
+    dropped[d.id] = (dropped[d.id] || 0) + 1;
+    events.push(dropEvent(d));
   }
   return { dropped, events };
 }

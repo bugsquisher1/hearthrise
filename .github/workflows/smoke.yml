@@ -1095,7 +1095,7 @@ jobs:
           node tools/gen-flame-temper.mjs --check
           node tools/mutant-gate.mjs node tools/gen-flame-temper.mjs --selftest
       # tests/gear-cuts.mjs
-      - name: Gear cuts - drop shares, no draw added, one price, the sidegrade read, the end card's spare row
+      - name: Gear cuts - plain pieces drop as themselves, no draw added, one price, the sidegrade read, the end card's spare row
         if: ${{ !cancelled() }}
         background: true
         run: |

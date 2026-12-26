@@ -513,7 +513,6 @@
 :root[data-ui="iron"] .ik-sock.is-spare .gm-il { opacity: .75; }
 :root[data-ui="iron"] .gm-key { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .gm-key > li { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); gap: 12px; align-items: center; }
-:root[data-ui="iron"] .gm-key > .is-cut { grid-template-columns: 14px minmax(0, 1fr); }
 :root[data-ui="iron"] .ik-sock > .ik-key { position: absolute; left: calc(1.5 * var(--m-ap)); top: 0; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .ik-sock[class*=" r-"]::before { content: ''; position: absolute; z-index: 1; left: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap));

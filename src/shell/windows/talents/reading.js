@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES, pairedWith } from '../../../data/abilities.js';
 import { STATUSES } from '../../../data/statuses.js';
-import { EFFECTS, FAVORED, HEARTH, LEAP, LOOP, PAGES, TWICE, WAVE, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
+import { EFFECTS, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, LEAP, LOOP, PAGES, TWICE, WAVE, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
 import { bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { hasText, t } from '../../../render/player-text.js';
@@ -167,6 +167,7 @@ function sourceName(b, from) {
   const [kind, id] = from.split(':');
   if (kind === 'road') return roadOf(id).n;
   if (kind === 'hearth') return attributeOf(id).n;
+  if (kind === 'expertise') return t('roads.expertise');
   for (const r of roadsOf(b.weapon)) { if (kind === 'vow' && r.vow.id === id) return r.vow.n; const o = r.c1.concat(r.c2).find((x) => x.id === id); if (o) return o.n; }
   return '';
 }
@@ -202,4 +203,4 @@ export function fxSays(e, weapon) {
 }
 export const saysAll = (list, weapon) => list.map((e) => fxSays(e, weapon));
 export const eachRank = (list) => list.map((e) => fxName(keyOf(e)) + ' ' + signed(e.bp)).join(', ');
-export { keyOf as fxKey, FAVORED, HEARTH, attributeOf, favoredOf, roadOf, roadsOf };
+export { keyOf as fxKey, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, attributeOf, favoredOf, roadOf, roadsOf };

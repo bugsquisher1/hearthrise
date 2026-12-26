@@ -262,6 +262,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* The Talents (1946-talent-roads.sql): the codes of their own are REFUSAL_WORDS', these are the ones another verb says differently */
   talent_learn: TALENT_WORDS,
   talent_auto: TALENT_WORDS,
+  talent_expertise: TALENT_WORDS,
   talent_build: TALENT_WORDS,
   talent_reset: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Talents can only be reset in town.' }),
   talent_use: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Builds can only be changed in town.' }),

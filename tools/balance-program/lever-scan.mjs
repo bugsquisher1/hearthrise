@@ -112,13 +112,6 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
     [/^GEAR_STEPS\.dominanceMaxPm$/, 'gear-steps.js GEAR_STEPS re-exported by danger.js (lane/r9), the same Trait guard as in gear-steps.js']],
   /* a boss kind is its base role (the elite) times its encounter's row: the boss side of the monster stat formula, as STAT_FORMULA above is
      the monster side. What a boss pays is what it is written to, not a lever a player stacks (levers.mjs registers it as mon.boss-kinds) */
-  /* which cut a landed plain piece is (docs/design/redesign/30-gear-cuts.md): the share of a row that lands Reinforced, Fitted, True or Heavy.
-     No more drops (the row's own die picks it, tests/gear-cuts.mjs GC-2), no more gold (a cut sells as its base, GC-3) and no more power (a
-     cut trades two numbers of its base's budget, tests/gear-stats.mjs GSF-12) */
-  'gear-profiles.js': [[/^GEAR_CUTS\.\*\.dropPm$/, 'which cut a landed plain piece is: no drop, gold or stat budget moves (GC-2, GC-3, GSF-12)'],
-    /* Fine adds no drop: it is a share of the plain row's own die. What it adds is FINE.levels item Levels and a half more at the shop, which
-       the Lab read as under 1% of a hunt's income (lane/hunt-drops: Sewer, Wickstead, Glade, a four, 3 seeds x 4 h) */
-    [/^FINE\.dropPm$/, 'which share of plain drops lands Fine: a split of the row\'s own die, no more drops (GC-2)']],
   /* the party guide's share (lane/trait-reroll): bought with gold for one hunt, registered as lever guide.price; its luck stays under the
      flame's ceiling (FLAME.luckMaxPm) and its Level XP is read by the server's own bound */
   'group-sinks.js': [[/^GUIDES\.(tracker|drillmaster)\.(luckPm|xpPm)$/, 'what one share of a party guide gives its next hunt (lever guide.price, levers.mjs)']],

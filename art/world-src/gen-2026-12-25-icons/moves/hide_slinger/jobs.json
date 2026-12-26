@@ -1,0 +1,81 @@
+{
+ "rot": {
+  "object": "09f8a61d-b378-4678-a929-370a70e1b756",
+  "job": "ff5fc569-0bdd-4da1-98e4-3e30751113f6",
+  "words": "A broad woman in a brown leather apron with a gray hood and a gray cloth over her nose and mouth, both long arms white to the shoulder and raised high above her head, holding one huge gray and dark spotted cow hide spread out wide above and behind her like a sail, a round white ball resting in the top of the hide.",
+  "seed": 949,
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "f1830df9-f05d-4863-b0a5-ae61c9211db5",
+  "usage": 1
+ },
+ "walk.0 north-west": {
+  "job": "61b31221-fce7-473e-8edf-0d03c4dca36c",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "343c623e-51e7-4b76-90b1-116e8146c5c6",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "2bac024e-0893-44f0-ad89-f64b58602792",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "bb042337-bb90-4e60-bae1-f6c6ad5761f0",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "aad0c282-ff9d-498d-8c1d-53cb21661847",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "e35ef6ae-2b1e-4b57-ad91-128278b786bb",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "111dcf29-8fd6-4d56-ac42-8722b62e2a4e",
+  "usage": 1
+ },
+ "attack.0 north-west": {
+  "job": "296ada12-33f3-4616-b518-d4478f8d90b1",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "31e426a3-ca60-497e-8169-9ebd599eee4e",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "cffd17e6-0769-4684-871d-56c179275ec1",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "1a3dd148-705b-4066-8ec1-ad5371f1725f",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "177c6755-8ee7-46b9-90b6-addf24b8a158",
+  "usage": 1
+ },
+ "death.0 north-west": {
+  "job": "e1510f06-8fb7-4714-8285-b97833b001f0",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "e0bc5740-85f2-435d-b28f-0a3d57e17508",
+  "usage": 1
+ },
+ "attack.7 east": {
+  "job": "a61ad528-edbf-450e-991d-3b605c1a7e48",
+  "usage": 1
+ },
+ "attack.7 south-east": {
+  "job": "96f9b5e4-12b7-4097-acfc-a400210c1571",
+  "usage": 1
+ },
+ "attack.7 south": {
+  "job": "f9c48e87-d879-4154-ad8c-49c2d0b7a915",
+  "usage": 1
+ }
+}

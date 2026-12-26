@@ -7,7 +7,7 @@
 //   node tests/type-tokens.mjs                              the rules
 //   node tests/type-tokens.mjs --mutate [--only <words>]    every planted defect must turn a rule RED
 //
-// ci-step: client-guards | Type tokens - every window size is a --t-* step over the 15.5 px floor, every face a --f-* token
+// ci-step: client-guards | Type tokens - every window size is a --t-* step over the 14.5 px floor, every face a --f-* token
 // ci-run: node tests/type-tokens.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/type-tokens.mjs --mutate
 //
@@ -16,7 +16,7 @@
 //
 // Over src/styles/*.css as written (comments left out; the World's own words are pixel type, tests/world-type.mjs):
 //   TT-SCALE  tokens.css declares the eight steps, each calc(<px> * var(--ui-scale, 1)), in the order ART_DIRECTION §10 ranks them
-//             (micro < small < h3 < body < lead < h2 < num < h1), --t-micro the least at the 15.5 px floor
+//             (micro < small < h3 < body < lead < h2 < num < h1), --t-micro the least at the 14.5 px floor
 //   TT-USE    every font-size, and a `font` shorthand's size, is one of those steps, or a clamp between two of them (a count that
 //             grows with the window from the floor to the next step), or inherit, 100%, or 0 for a hidden separator: no px, rem, em,
 //             percent or calc of its own, and no step that is not declared (a misspelt one falls to the browser's size)
@@ -31,7 +31,7 @@ import { runPureGuard } from './_pure-guard.mjs';
 
 const GUARD = 'tests/type-tokens.mjs';
 const ORDER = ['micro', 'small', 'h3', 'body', 'lead', 'h2', 'num', 'h1', 'front'];
-const FLOOR = 15.5;
+const FLOOR = 14.5;
 
 async function pure(base) {
   const fails = [];
@@ -81,7 +81,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['TT-SCALE the floor at 12 px', 'src/styles/tokens.css', '--t-micro: calc(15.5px * var(--ui-scale, 1));', '--t-micro: calc(12px * var(--ui-scale, 1));'],
+  ['TT-SCALE the floor at 12 px', 'src/styles/tokens.css', '--t-micro: calc(14.5px * var(--ui-scale, 1));', '--t-micro: calc(12px * var(--ui-scale, 1));'],
   ['TT-SCALE a step out of order', 'src/styles/tokens.css', '--t-h2:    calc(22.5px * var(--ui-scale, 1));', '--t-h2:    calc(32px * var(--ui-scale, 1));'],
   ['TT-USE a literal size back on the strip', 'src/styles/app.css', '.char-tool { font: inherit; font-size: var(--t-micro);', '.char-tool { font: inherit; font-size: 0.85rem;'],
   ['TT-USE a step that is not declared', 'src/styles/windows.css', 'font-family: var(--f-display); font-size: var(--t-num);', 'font-family: var(--f-display); font-size: var(--t-huge);'],
@@ -90,5 +90,5 @@ const MUTANTS = [
   ['TT-BASE a control at the browser\'s size again', 'src/styles/app.css', '{ font-family: inherit; font-size: 100%; }', '{ font-family: inherit; }'],
 ];
 
-process.exit(await runPureGuard({ guard: GUARD, green: 'every window size is one of the eight steps over the 15.5 px floor, every face a token',
+process.exit(await runPureGuard({ guard: GUARD, green: 'every window size is one of the eight steps over the 14.5 px floor, every face a token',
   pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') }));

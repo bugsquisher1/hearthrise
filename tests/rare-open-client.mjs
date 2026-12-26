@@ -70,8 +70,8 @@ async function pure(base) {
   const news = W.pieceNewsOf(cs, () => false, 'Sella', NOW), at = (n, l = news) => l.find((a) => a.id === 'piece:' + ID(n)), helm = at(2);
   is('RC-2 the find\'s alert has no name', at(1) && [at(1).text, at(1).item, at(1).share, at(1).place], ['Very Rare Seal for Sella', null, null, 'Mill Cellar']);
   /* a sealed find's press opens the report on its Seal; every find has its chime and its words in lines, and a Very Rare is a big one */
-  is('RC-2 a sealed Very Rare is a big find', at(1) && [at(1).action, at(1).button, at(1).cue, at(1).find], ['seal', 'Hunt Summary', 'find', { lead: 'Sella · Mill Cellar', name: 'Very Rare Seal', traits: '' }]);
-  is('RC-2 a sealed Rare has the same door, its own chime and its words in lines', at(3) && [at(3).action, at(3).cue, at(3).find, W.isBigFind(at(3).piece), W.isBigFind(at(1).piece)], ['seal', 'rare', { lead: 'Sella · Mill Cellar', name: 'Rare Seal', traits: '' }, false, true]);
+  is('RC-2 a sealed Very Rare is a big find', at(1) && [at(1).action, at(1).button, at(1).cue, at(1).find], ['seal', 'Hunt Summary', 'find', { lead: 'Sella', name: 'Very Rare Seal', traits: '' }]);
+  is('RC-2 a sealed Rare has the same door, its own chime and its words in lines', at(3) && [at(3).action, at(3).cue, at(3).find, W.isBigFind(at(3).piece), W.isBigFind(at(1).piece)], ['seal', 'rare', { lead: 'Sella', name: 'Rare Seal', traits: '' }, false, true]);
   const gold = W.pieceNewsOf(hero({ pieces: [shut(4, 'signature')] }), () => false, 'Sella', NOW)[0];
   is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['signature', 'Signature Seal']);
   is('RC-2 an opened find\'s alert has', !!helm && /Bronze Helm/.test(helm.text) && helm.item === 'bronze_helm', true);

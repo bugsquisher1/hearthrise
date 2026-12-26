@@ -228,7 +228,7 @@ body[data-theme="hearthlight"] {
      its window's size, not the browser's 13.3 px (app.css). The World's own
      words are not on this scale: they are pixel type on the art grid
      (src/data/world/world-type.js), sized by the World's zoom. */
-  --t-micro: calc(15.5px * var(--ui-scale, 1)); /* unit labels, counts — THE FLOOR */
+  --t-micro: calc(14.5px * var(--ui-scale, 1)); /* unit labels, counts — THE FLOOR */
   --t-small: calc(16px   * var(--ui-scale, 1)); /* supporting text */
   --t-body:  calc(17px   * var(--ui-scale, 1)); /* default */
   --t-lead:  calc(18.5px * var(--ui-scale, 1)); /* row titles, emphasis */

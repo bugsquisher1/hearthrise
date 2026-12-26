@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Hearthrise's background sound: real recordings, cut and joined here (art/audio-src/*.flac, every one public domain; assets/audio/CREDITS.md
-// says where each came from). Only the air of a stone room and a bellows are made in code, out of filtered noise. No tone is ever synthesised.
+// says where each came from). Only the air of a stone room, a bellows and the rush
+// of water in a channel are made in code, out of filtered noise. No tone is ever synthesised.
 // One loop per LAYERS row of src/data/ambience.js; a place is a mix of them. Re-run to rebuild:
 //   node tools/audio/make-ambience.mjs [--out dir] [--src dir] [--wav] [layer...]      (needs ffmpeg; --wav keeps the .wav beside the .mp3)
 //
@@ -88,6 +89,16 @@ const LOOPS = {
   /* leaves and water alone: what sings over them is the `birds` loop, on the places that have it */
   leaves: (c) => c.add(c.birdless(c.real('loop-leaves', ['hp', 200]))),
   brook: (c) => c.add(c.birdless(c.real('loop-brook', ['hp', 120]))),
+  /* water down a stone channel under a roof (owner 2026-12-26: no birds in it at all, so no outdoor recording): the rush is noise in half-octave bands,
+     each rising and falling by itself as water does, and the gurgle in it is a real pot of water */
+  channel: (c) => {
+    const x = c.layer();
+    for (let hz = 170, k = 0; hz < 4200; hz *= Math.SQRT2, k++) {
+      const band = c.hiss(['bp', hz, 1.6], ['bp', hz, 1.6]), stir = c.hiss(['lp', 5 + 2 * k]), slow = c.hiss(['lp', 0.7]), loud = (hz / 170) ** -0.45;
+      for (let i = 0; i < c.n; i++) x[i] += band[i] * loud * Math.exp(0.42 * stir[i] + 0.2 * slow[i]);
+    }
+    c.add(x, 0.5); c.bed(c.real('loop-bubbles', ['lp', 1500]), 0.45); c.add(c.room(c.out.slice(), CAVE, 1800), 0.5);
+  },
   /* drops off a ceiling, and the cave's answer */
   drips: (c) => {
     const x = c.layer();

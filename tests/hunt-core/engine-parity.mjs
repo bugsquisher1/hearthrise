@@ -418,6 +418,8 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-25 (Tyler, "Deeper limit, stronger gear"), A NUMBER MEANT TO MOVE IT: muster-steps-4 alone, 205 kills to 196: its four wear kits under
    the Barrows' own item Level, and gear counts twice on a hunting ground (danger.js POWER.groundGearPm). Proved: at groundGearPm 1000 it kills 208
    (the rolled critical hits), and the four tier hunts hold every kill, world and timeline either way. */
+/* RE-PINNED 2026-12-26 (Tyler, "all these %'s should add up"), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone, 199 kills to 203: marks, statuses and
+   meals no longer share one limit (amount.js, power-ledger.js), so each adds what its card says. The four tier hunts stand on no Danger scale and hold. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

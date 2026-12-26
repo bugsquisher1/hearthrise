@@ -10,7 +10,7 @@
 //         GS-3 also: the Trait rank a ground rolls by its entry Level (maxRankAt, rankFrom: ranks open at entry 1, 40, 85) and carry-over
 //         onto the same slot at the same tier or higher; GS-5: every scale ground's entryLevel is its hunt's band floor and maxRank maxRankAt's
 //   GS-3  THE TRAIT BUDGET (04 section 10's five guards as numbers): three ranks rising, rank 1 to rank 3 under a third of a tier (so a
-//         rank 3 on an old base loses to a rank 1 on the next), conditionalStepsMax at least rank 3 and at most a tier, the average
+//         rank 3 on an old base loses to a rank 1 on the next), conditionalStepsMax (the most one source gives) at least rank 3 and at most a tier, the average
 //         share and the dominance share inside (0, 1000), three rank depths starting at depth 1 inside the band, pity on the Rare roll,
 //         a trade's gain ranks rising, each over its cost, its net at most one rank and its gain under the cap, and every percent a
 //         tooltip shows within a quarter of a point of its steps at the Danger scale's powerStep (the steps are the source)
@@ -49,7 +49,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { GEAR_STEPS, tierLevel, maxRankAt } from '../src/data/gear-steps.js';
-import { POWER_LEDGER } from '../src/data/power-ledger.js';
+import { LEDGER_SLICES } from '../src/data/power-ledger.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { TRAITS, traitPool } from '../src/data/traits.js';
 import { DANGER, DANGER_GROUNDS, DEPTHS } from '../src/data/danger.js';
@@ -185,13 +185,14 @@ export function problems(d) {
   if (ts.length !== 3 || !ts.every((x, i) => Number.isInteger(x) && x > 0 && (i === 0 || x > ts[i - 1]))) out.push('GS-3 traitSteps is not three rising whole ranks');
   else if ((ts[2] - ts[0]) * 3 >= G.tierSteps) out.push('GS-3 rank 1 to rank 3 spans a third of a tier or more');
   if (!(G.conditionalStepsMax >= ts[2] && G.conditionalStepsMax <= G.tierSteps)) out.push('GS-3 conditionalStepsMax is under rank 3 or over a tier');
-  /* A TRAIT'S OWN SIZE: three rising ranks over the plain ones, each within its slice's cap, the card's percent within a quarter point */
+  /* A TRAIT'S OWN SIZE: three rising ranks over the plain ones, each within one source's most, the card's percent within a quarter point */
   for (const [k, z] of Object.entries(G.traitSizes || {})) {
-    const max = { gear: G.conditionalStepsMax, synergy: d.POWER_LEDGER.synergyStepsMax }[z.slice];
-    if (!z.steps.every((x, i) => Number.isInteger(x) && x > ts[i] && x <= max && (i === 0 || (z.top && i >= z.top ? x === z.steps[i - 1] : x > z.steps[i - 1])))) out.push('GS-3 size ' + k + ' is not three rising ranks (flat past its top) over the plain ones and under its slice');
+    if (!['gear', 'synergy'].includes(z.slice)) out.push('GS-3 size ' + k + ' sits in no Trait slice');
+    if (!z.steps.every((x, i) => Number.isInteger(x) && x > ts[i] && x <= G.conditionalStepsMax && (i === 0 || (z.top && i >= z.top ? x === z.steps[i - 1] : x > z.steps[i - 1])))) out.push('GS-3 size ' + k + ' is not three rising ranks (flat past its top) over the plain ones, each at most one source\'s most');
     if (!z.shown.every((x, i) => Math.abs(x - pctOf(z.steps[i], d.DANGER.powerStep)) <= 0.25)) out.push('GS-3 size ' + k + ' shows a percent off its steps');
   }
-  if (!(d.POWER_LEDGER.synergyStepsMax <= G.tierSteps)) out.push('GS-3 synergy Traits together are over a tier');
+  /* EVERY TRAIT COUNTS WHOLE (Tyler 2026-12-25): neither slice has a limit no card names */
+  for (const s of ['gear', 'synergy']) if (d.LEDGER_SLICES[s].max !== null) out.push('GS-3 the ' + s + ' slice stops Traits at ' + d.LEDGER_SLICES[s].max + ' steps together, and no card says so');
   for (const [id, t] of Object.entries(d.TRAITS)) if (t.size !== undefined && !Object.hasOwn(G.traitSizes || {}, t.size)) out.push('GS-3 ' + id + ' has no such size');
   for (const k of ['traitAverageSharePm', 'dominanceMaxPm']) if (!(Number.isInteger(G[k]) && G[k] > 0 && G[k] < 1000)) out.push('GS-3 ' + k + ' is not inside (0, 1000)');
   const rw = G.veryRareRunaway || {};
@@ -369,7 +370,7 @@ export function problems(d) {
   return out;
 }
 
-const real = () => ({ GEAR_STEPS, TRAITS, tierLevel, maxRankAt, POWER_LEDGER, HUNT_INDEX, traitPool, veryRarePairs, DANGER, DANGER_GROUNDS, DEPTHS, GROUND_PACKS,
+const real = () => ({ GEAR_STEPS, TRAITS, tierLevel, maxRankAt, LEDGER_SLICES: structuredClone(LEDGER_SLICES), HUNT_INDEX, traitPool, veryRarePairs, DANGER, DANGER_GROUNDS, DEPTHS, GROUND_PACKS,
   EQUIP_SLOTS, METRICS, OPERATORS, EFFECT_IDS, HUNT_ROLES, ITEMS, files: srcFiles(),
   doc: readDoc(readFileSync(join(ROOT, 'docs', 'design', 'redesign', '14-trait-candidates.md'), 'utf8')) });
 /* a copy whose pool readers read the copy's rows */
@@ -405,6 +406,7 @@ const MUTANTS = [
   ['GS-3 a size that stops growing and says nothing', (d) => { delete d.GEAR_STEPS.traitSizes.synergy7.top; }],
   ['GS-4 a bar condition only a Trait reads', (d) => { d.METRICS = [...d.METRICS, { id: 'on_fire', value: 'bool', ops: ['eq'] }]; }],
   ['GS-3 a size nobody wrote', (d) => { d.TRAITS.spore_dust.size = 'huge'; }],
+  ['GS-3 Traits stop at a tier together again', (d) => { d.LEDGER_SLICES.gear.max = 20; }],
   ['GS-3 conditional cap over a tier', (d) => { d.GEAR_STEPS.conditionalStepsMax = d.GEAR_STEPS.tierSteps + 1; }],
   ['GS-3 average share at 1000', (d) => { d.GEAR_STEPS.traitAverageSharePm = 1000; }],
   ['GS-3 rank depths not from 1', (d) => { d.GEAR_STEPS.rankDepths = [2, 8, 15]; }],

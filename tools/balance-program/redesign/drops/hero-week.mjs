@@ -117,7 +117,7 @@ export function kit(groundId, seat, hours, o) {
 
 /** THE KIT IN STEPS (V10 with the flame; 21 sections 1.6 and 1.7 F2, lane/f1-inner-flame): after `hours` solo at the reference held step
     with the company flame at `luckPm`, the conditional steps the seat's best wearable piece in each Trait slot gives (each Trait at its
-    rank's GEAR_STEPS.traitSteps, a Very Rare both), summed, and the same held to the gear slice (conditionalStepsMax, the engine's clamp):
+    rank's GEAR_STEPS.traitSteps, a Very Rare both), summed, and the same held to one tier (conditionalStepsMax; the fight itself adds them all up since 2026-12-25):
     { p10, p50, p90, mean, clampP90 }. */
 export function kitSteps(groundId, seat, hours, luckPm, o) {
   const step = refHeldOf(groundId), steps = [], clamped = [];

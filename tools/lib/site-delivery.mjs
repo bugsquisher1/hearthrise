@@ -406,11 +406,10 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
   return { files, entries, signIn: Array.from(signIn), game, inputs, needs };
 }
 
-/** src/app/game-modules.js as the bundled site serves it: the chunks behind the sign-in screen. */
+/** src/app/game-modules.js as the bundled site serves it: the chunks behind the sign-in screen, preloaded by boot.js at its own stamp. The
+    source's list names the modules; this one names what the bundle made of them, and says no more: every byte is loaded before the sign-in form. */
 export function gameListText(game) {
-  return '// src/app/game-modules.js AS PUBLISHED (tools/build-site.mjs, the bundled site): the chunks behind the sign-in screen,\n'
-    + '// preloaded by boot.js at its own stamp. The source\'s list names the modules; this one names what the bundle made of them.\n'
-    + 'export const GAME_MODULES = Object.freeze(' + JSON.stringify(game) + ');\n';
+  return 'export const GAME_MODULES = Object.freeze(' + JSON.stringify(game) + ');\n';
 }
 
 /** play.html with its generated preload block naming `signIn` (the entry and its chunks) instead of the source's modules. */

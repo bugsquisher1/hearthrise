@@ -536,3 +536,5 @@
 {"id":"9e5288f6","on":"2026-12-26","move":{"town":{"gzipBytes":99}},"why":"Bannerman's Pavise answers Shield Throw too (one row and its words)"}
 {"id":"7814667f","on":"2026-12-26","move":{"town":{"gzipBytes":142}},"why":"Talent Tree is a longer word than Road in the first screen's texts"}
 {"id":"5872755d","on":"2026-12-26","move":{"town":{"gzipBytes":977}},"why":"placing combat numbers so none touch (core/plates.js placeFloats, +0.8 KB, drawn with every fight)"}
+{"id":"7d351c09","on":"2026-12-26","move":{"town":{"gzipBytes":403}},"why":"a strong ability's landing on the ground (render/power-marks.js, hunt-view/strong-hit.js) and numbers kept off a head sign: 0.4 KB"}
+{"id":"8156d232","on":"2026-12-26","move":{"town":{"gzipBytes":1730}},"why":"a boss's first fall (its door), the light and larger notice of a rare find and a Level, and a strong ability's landing: 1.6 KB, drawn in the hunt"}

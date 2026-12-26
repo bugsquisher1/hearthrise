@@ -75,7 +75,7 @@ import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
 import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, openOn } from './big-moves.js'; import { windSeen, windAt } from './wind-clip.js'; import { createLevelMoment, levelLight } from './level-moment.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
-import { createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js';
+import { createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js'; import { createStrongHits } from './strong-hit.js';
 import { SCENE_TIMING } from './scene-timing.js';
 export { readHunt, SCENE_TIMING };   // the scene's reader and clocks, on its public surface (tests drive scenes with them)
 const MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
@@ -99,8 +99,8 @@ export function createHuntScene(o) {
   const aside = createStandAside();   // S12: the sideways shift each monster is drawn with (stand-aside.js)
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
   const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
-  const melee = createMeleeHits();   // a hero's melee blow, felt (melee-hit.js)
-  const perUnit = [...melee.kept, dead, bleed, target, risen, lie, glanced, aside, aimed, ringed, shells, hops, winds, wardrobe.worn];
+  const melee = createMeleeHits(), strong = createStrongHits();   // a hero's melee blow, felt (melee-hit.js), and its strong ability's landing (strong-hit.js)
+  const perUnit = [...melee.kept, ...strong.kept, dead, bleed, target, risen, lie, glanced, aside, aimed, ringed, shells, hops, winds, wardrobe.worn];
   const lootFall = createLootFall(); let bossBody = null;   // { kind, spot, start, owed }: the last boss to fall here, `owed` until his loot has (loot-fall.js boss)
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
@@ -194,8 +194,11 @@ export function createHuntScene(o) {
     const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
     const id = (ev.dot && HIT_FX.once.has(ev.ability) ? null : HIT_FX.ability[ev.ability]) || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
       || (ev.dot ? null : (ev.crit ? HIT_FX.crit : (worn && HIT_FX.weapon[worn.weapon]) || HIT_FX.role[role])) || null;
-    const own = flies || !isHero(ev.u) || isHero(ev.t) ? null : melee.land(ev, land, a, b, { role, weapon: worn ? worn.weapon : undefined, skill: isSkill(ev), big: !!BIG_BODIES[(book.sprite(spriteOf(ev.t)) || {}).class], tier, plain, lift: HIT_FX.lift, owner: ownerOf(ev.u, read.viewed, isHero), show: read.show });
+    const big = !!BIG_BODIES[(book.sprite(spriteOf(ev.t)) || {}).class], owner = ownerOf(ev.u, read.viewed, isHero);
+    const own = flies || !isHero(ev.u) || isHero(ev.t) ? null : melee.land(ev, land, a, b, { role, weapon: worn ? worn.weapon : undefined, skill: isSkill(ev), big, tier, plain, lift: HIT_FX.lift, owner, show: read.show });
     if (own) push(own);
+    const hard = !isHero(ev.u) || isHero(ev.t) || plain ? null : strong.land(ev, land, a, b, { tier: abilityTier(ev.ability), big, lift: HIT_FX.lift, owner, show: read.show });
+    if (hard) { for (const e of hard.fx) push(e); if (hard.push) melee.give(ev.t, land, hard.push); if (hard.first && ev.u === read.viewed) kicks.push({ at: land, amp: SCREEN_KICK.dealt }); }
     if (!ev.burst) for (const fx of new Set([own && plain && !ev.element && !ev.crit ? null : id, ev.crit && !ev.dot ? HIT_FX.crit : null])) addFx(fx, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u, tier, plain);   // (a tick's critical hit: its number alone; a gather's one blast is drawn where it went off: big-moves.js)
     /* the viewed hero's target: a ring under the monster its blow lands on, once, when the hero turns to a NEW monster (TARGET_FX). It was set
        again every time it was half spent, so a red ring sat under every rat the hero fought (Tyler 2026-12-18: "kind of obnoxious"). Only its plain
@@ -240,7 +243,7 @@ export function createHuntScene(o) {
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
     };
-    hook.played(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed, openOn(read.huntId))) push({ ...e, tier: FX_TIER.long }); for (const [u, h] of hopsOf(ev, start, fixed, openOn(read.huntId))) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
+    hook.played(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed, openOn(read.huntId))) { strong.drawn(ev); push({ ...e, tier: FX_TIER.long }); } for (const [u, h] of hopsOf(ev, start, fixed, openOn(read.huntId))) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */

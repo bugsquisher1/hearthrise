@@ -43,7 +43,7 @@ export const SOUNDS = Object.freeze({
   rare: row({ file: 'rare.mp3', gapMs: 400 }),
   find: row({ file: 'find.mp3', gapMs: 2000, gain: 0.7 }),   // a Very Rare this account found (src/shell/piece-words.js `cue`)
   signature: row({ file: 'signature.mp3', gapMs: 2000, gain: 0.8 }),   // ...and a Signature, the rarest: three tolls and a fire
-  victory: row({ file: 'victory.mp3', gapMs: 2000, gain: 0.75 }),   // a boss's first fall, as its card opens (src/shell/boss-reports.js)
+  victory: row({ file: 'victory.mp3', gapMs: 2000 }),   // a boss's first fall, as its card opens (src/shell/boss-reports.js)
   levelup: row({ file: 'levelup.mp3', gapMs: 800, gain: 0.3 }),   // a chime, not a fanfare (Tyler 2026-12-21: "too loud")
   hit: row({ file: 'hit.mp3', gapMs: 90, gain: 0.6 }),   // a blow whose weapon the page does not know
   ...Object.fromEntries(Object.entries(BLOW_FILES).map(([id, f]) => [id, turns(f, { gapMs: 90, gain: 0.6 })])),

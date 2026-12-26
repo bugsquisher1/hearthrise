@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/level-moment.js src/world/render/moment-light.js src/hunt-view/ground-loot.js src/session/piece-sections.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/level-moment.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/level-moment.js src/world/render/moment-light.js src/hunt-view/ground-loot.js src/session/piece-sections.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -1557,10 +1557,10 @@ const MUTANTS = [
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
   ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],
   ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);', '          corpse = null;'],
-  ['a Level rise plays no moment', 'src/hunt-view/scene.js', '    if (p) floats.push({ text: t(\'battle.level_3\', { lv }),', '    if (false) floats.push({ text: t(\'battle.level_3\', { lv }),'],
-  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "    huntCue({ type: 'level', u: read.viewed,", "    if (false) huntCue({ type: 'level', u: read.viewed,"],
-  ['a mount plays a level-up it never saw', 'src/hunt-view/scene.js', 'const up = lastLevel !== null && lv > lastLevel;', 'const up = lv > (lastLevel || 0); watched = true;'],   // both guards gone: a mount was not watched either
-  ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "!read.shown('level', false)", 'false'],
+  ['a Level rise plays no moment', 'src/hunt-view/scene.js', '      if (p) floats.push({ text: t(\'battle.level_3\', { lv: level }),', '      if (false) floats.push({ text: t(\'battle.level_3\', { lv: level }),'],
+  ['a Level rise rings no chime', 'src/hunt-view/scene.js', "if (own) huntCue({ type: 'level',", "if (false) huntCue({ type: 'level',"],
+  ['a mount plays a level-up it never saw', 'src/hunt-view/level-moment.js', 'if (watched && was !== undefined && level > was && ', 'if (level > (was || 0) && '],   // both guards gone: a mount was not watched either
+  ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "read.shown('level', false, unit) ?", 'true ?'],
   ['a miss floats its word again (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': addFloat(ev.t, 'miss', 'miss', 'miss', start); glance(ev, start); break;"],
   ['a miss draws nothing (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': break;"],
   ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t), ev.t, ev.u)) return;\n", ''],
@@ -1616,7 +1616,7 @@ const MUTANTS = [
   ['the seal lies under the gold (SC-41)', 'src/world/core/compose.js', "Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))", '0'],
   ['the seal falls at the bag picture\'s size (SC-41)', 'src/data/hunt-vfx.js', "art: 'assets/ui/iron/report/seal-'", "art: 'assets/ui/iron/report/bag-'"],
   ['a seal falls in no light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: !!sealOf(drop)', 'beam: false'],
-  ['a Rare stands as tall as a Very Rare (SC-41)', 'src/data/hunt-vfx.js', 'rare: light({ tall: 40', 'rare: light({ tall: 66'],
+  ['a Rare stands as tall as a Very Rare (SC-41)', 'src/data/hunt-vfx.js', 'rare: light({ tall: 58', 'rare: light({ tall: 84'],
   ['a light flashes with Flashing Effects off (SC-41)', 'src/world/render/moment-light.js', 'ring: !calm && r < 1', 'ring: r < 1'],
   ['a Level gained off the screen is told on the way back (SC-45)', 'src/hunt-view/level-moment.js', 'if (watched && was', 'if (was'],
   ['a unit taken for another hero gains a Level (SC-45)', 'src/hunt-view/level-moment.js', 'last.get(slot);\n      last.set(slot, level);', 'last.get(unit);\n      last.set(unit, level);'],

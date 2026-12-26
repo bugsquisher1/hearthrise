@@ -205,9 +205,9 @@ export const LEFT_OUT = Object.freeze({
    fetches a track (0.6 to 2.4 MB) only as it is about to play.
    Raised 2026-12-25 to 45 MB: v0.3.50 joined is 43.45 MB as copied, with the three Christmas outfits (six sheets, 1.06 MB, a sheet fetched
    only when a hero wearing it is on screen) beside the sound and music.
-   Raised 2026-12-25 to 46 MB: v0.3.52 with the redrawn Mill Cellar and Sewer monsters is 45.05 MB (their four sheets and the Clan Boss's, 1.25 MB, already packed
-   as small as PNG goes, 28 to 40 colors each; a sheet is fetched only at its own ground). */
-export const SITE_BUDGET_BYTES = 46 * 1024 * 1024;
+   Raised 2026-12-26 to 47 MB: v0.3.52's art, about 1.5 MB in all: monsters redrawn ground by ground (a ground's sheets are fetched only on a hunt
+   there), the new Great Hearth (0.28 MB, the old one's files gone) and the item icons. */
+export const SITE_BUDGET_BYTES = 47 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

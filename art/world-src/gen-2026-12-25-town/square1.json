@@ -1,0 +1,14 @@
+{
+ "tail": "Pixel art for a dark fantasy MMORPG. Crisp dark outlines, few flat shades with hard edges, no speckle, no noise, no dithering, no blur.",
+ "jobs": {
+  "square-a": {
+   "description": "A paved town square seen straight from above, flat, filling the whole picture edge to edge. In the center three wide rings of big curved warm tan and honey colored stones round a dark soot stained middle. Around the rings large irregular flagstones in muted warm brown grey, few and big, with thin dark joints, small tufts of dark green moss in some joints, a few worn paler stones where people walk toward the center. Even flat light, no shadows, no objects.",
+   "w": 512,
+   "h": 512,
+   "seed": 831,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  }
+ }
+}

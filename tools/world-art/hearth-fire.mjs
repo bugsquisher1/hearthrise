@@ -4,29 +4,30 @@
 //
 // Tyler 2026-11-17, on the redrawn Hearth: "I would like the flame to be a bit more flamey". The Hearth's art keeps an embers-only
 // firebox; the town lays this loop over it (src/data/world/town/sites.js AMBIENT hearth_fire).
-//   HEARTH  FINAL-s602-bannerH-crest with stone END CAPS on both wings (hearth-wings-139, Tyler 2026-11-18: "hearthwings look fine"; it
-//           replaces edges3, whose ragged ivied ends read "pasted onto the plaza"): each wing's roof eave runs 3 px past its wall, a quoined
-//           corner, a dressed corner stone on the curb; every pixel outside the two end masks is the FINAL's. 384 x 448, art inside
-//           x 26-358 and above row 413: shipped with CUT_X clear columns cut off each side, so its frame is its 11-tile footprint (352 px)
-//           and nothing of its frame box stands over a stand beside it (tests/town-stations ST-1). Its ends stand on the paving as built
-//           stone does: no soot band, no rubble decals
+//   HEARTH  the 2026-12-25 redraw (Tyler: "I'd absolutely keep the new design"): the flame banner, the wide stair, soot and iron round the
+//           mouth. Drawn and finished in art/world-src/gen-2026-12-25-town (hearth.py), 352 x 452, its 11-tile footprint wide.
+//           The lower stair is cut off as hearth_stair, a flat sprite on the row in front
+//   WIDE    its mouth is half as wide again as the first one's, and Tyler wanted the first fire's reds back in it. So the first loop burns on,
+//           joined three abreast (joinFire): one tall tongue between two lower ones, each on another beat, over a bed of coals. The logs in front
+//           of it are cut out of every frame (logs-mask.png), so they stand before the flames
+//   FLARE   a fuel landing: the same tongues, the outer two leaping to the arch for six frames (FLARE)
 // The fire, made as the first fire was (its sidecar):
-//   BASE    the final Hearth's firebox crop, 128 x 128 with its top-left on the FINAL canvas's px (CROP_AT)
+//   BASE    the 2026-11-17 Hearth's firebox crop, 128 x 128 with its top-left on the FINAL canvas's px (CROP_AT)
 //   STILL   inpaint_image_pro_flash of that crop in MASK (tall roaring flames filling the arch, seed 9, aa2c98e5)
 //   FRAMES  animate_image of the still (seed 12, job d1764a77): f0 the still, f1-f8 the loop
 // A pixel of a loop frame is FIRE where it differs from the base by more than CUT (the sum of its three channel differences) inside
 // MASK; the loop is cut to the box every frame's fire fits, its anchor the mask's centre (the firebox's), 8 frames at the town's beat.
 // The frames come back off the palette (animate_image draws free), so the sidecar's material is `light`, graded and snapped by the
 // build as the first fire was. Its colour variants (tools/world-art/hearth-flames.mjs) need the flame pixels marked: this writes the
-// verdigris twin that marks them by rule, the HOT pixels (the flames and the firebox they light: red over CUT_HOT, leading blue by HOT_LEAD and green by HOT_OVER_GREEN; the logs and the iron are not) poured by
+// verdigris twin that marks them by rule, the HOT pixels (the flames and the firebox they light: red over CUT_HOT, leading blue by HOT_LEAD) poured by
 // value onto the verdigris ramp, where the first fire's twin was painted by hand.
 //
 //   TIPS    the still was painted inside MASK, so every frame's flames stop flat on its top row ("flame is cut off?", Tyler 2026-12-23). tipsOf
 //           draws each tongue that touches that row in to a point: its own pixels, squeezed row by row, no new colour and no generation
 //
-//   node tools/world-art/hearth-fire.mjs           write art/world/hearth/great_hearth.png, hearth_fire.{png,json} and hearth_fire_verdigris.{png,json}
+//   node tools/world-art/hearth-fire.mjs           write art/world/hearth/great_hearth.png, hearth_fire and hearth_flare with their verdigris twins
 //   node tools/world-art/hearth-fire.mjs --check   exit 1 when a written file differs from a fresh cut
-// Then: node tools/world-art/hearth-flames.mjs, node tools/world-art/build.mjs --set common
+// Then: node tools/world-art/hearth-flames.mjs, node tools/world-art/build.mjs --set hearth
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -36,13 +37,21 @@ import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = 'art/world-src/gen-2026-11-17/great-hearth/';
-export const CROP_AT = Object.freeze([128, 248]);
-/* Tyler 2026-11-18, "hearthwings look fine": the FINAL with stone end caps on its wings (art/world-src/gen-2026-11-18/hearth-wings-139/01-note.json) */
-const FINAL = 'art/world-src/gen-2026-11-18/hearth-wings-139/hearth-139-pass1-1x.png', CUT_X = 16;
+const TOWN = 'art/world-src/gen-2026-12-25-town/', FINAL = TOWN + 'hearth-final.png', LOGS = TOWN + 'logs-mask.png';
+/* the wide fire's frame, its top-left on the hearth's frame, and the firebox's centre there (sites.js AMBIENT hearth_fire) */
+const WIDE = Object.freeze([92, 84]), AT = Object.freeze([128, 252]), CENTRE = Object.freeze([178, 317]);
+/* the Hearth's contact row; the stair below it is a sprite of its own, laid flat, so heroes at the fire stand on it (its left edge, its width) */
+const FOOT = 416, STAIR = Object.freeze([84, 184]);
+/* the tongues, back to front: how many frames ahead each burns, its top-left in the wide frame, and whether it is turned round */
+const TONGUES = Object.freeze([[3, -7, 22, true], [5, 35, 22, false], [0, 14, 4, false], [2, 14, 22, true]]);
+/* the same fire burnt down, waiting (the sign-in screen's before anyone presses) */
+const LOW = Object.freeze([[3, -7, 50, true], [5, 35, 50, false], [2, 14, 34, true]]);
+/* the flare: how far the two outer tongues have leaped, frame by frame */
+const FLARE = Object.freeze([8, 16, 20, 18, 12, 5]);
 const BASE = SRC + 'firebox-crop-128x128-at128-248.png';
 const FRAMES = Object.freeze(Array.from({ length: 8 }, (_, i) => SRC + 'fire-anim-s12-d1764a77/f' + (i + 1) + '.png'));
 const MASK = Object.freeze([34, 34, 64, 62]);
-const CUT = 90, CUT_HOT = 110, HOT_LEAD = 60, HOT_OVER_GREEN = 35;
+const CUT = 90, CUT_HOT = 110, HOT_LEAD = 60;
 /* the verdigris ramp, dark to light: the first fire's hand-painted twin used exactly these three for its flames */
 const VERDIGRIS = Object.freeze(['#4f7a80', '#7ccf4a', '#c8e6e0']);
 
@@ -98,7 +107,7 @@ export function tipsOf(img, n) {
   return out;
 }
 
-/** The loop: { frames: [img], box: [x0, y0, w, h] in the crop, anchor: [x, y] in the frame, at: [x, y] the frame's top-left on the hearth }. */
+/** The first loop's eight frames, cut from the firebox they were drawn on. */
 export function cutFire() {
   const base = read(BASE), raw = FRAMES.map(read);
   const [mx, my, mw, mh] = MASK;
@@ -115,12 +124,45 @@ export function cutFire() {
     }
     return tipsOf(out, n);
   });
-  const cx = mx + Math.floor(mw / 2), cy = my + Math.floor(mh / 2);
-  return { frames, box: [x0, y0, w, h], anchor: [cx - x0, cy - y0], at: [CROP_AT[0] - CUT_X + x0, CROP_AT[1] + y0] };
+  return frames;
+}
+
+/** A frame's fire body: what hangs together with its core, so the first firebox's side bricks and stray marks go. */
+function bodyOf(f) {
+  const { width: w, height: h } = f, keep = new Uint8Array(w * h), todo = [], out = createImage(w, h);
+  const lit = (x, y) => x >= 9 && x < 55 && y >= 0 && y < h && f.data[(y * w + x) * 4 + 3] > 0 && !keep[y * w + x];
+  const take = (x, y) => { if (lit(x, y)) { keep[y * w + x] = 1; todo.push([x, y]); } };
+  for (let y = 40; y < h; y++) for (let x = 26; x < 38; x++) take(x, y);
+  while (todo.length) { const [x, y] = todo.pop(); for (let q = 0; q < 9; q++) take(x + (q % 3) - 1, y + ((q / 3) | 0) - 1); }
+  for (let i = 0; i < w * h; i++) if (keep[i]) out.data.set(f.data.subarray(i * 4, i * 4 + 4), i * 4);
+  return out;
+}
+
+const weight = (d, i) => (d[i + 3] ? 3 * d[i] + 6 * d[i + 1] + d[i + 2] : -1);
+/** The first fire made as wide as the new mouth: its tongues joined by the brighter pixel, the front logs cut out. `leap` lifts the outer tongues. */
+function joinFire(body, n, leap, logs, tongues = TONGUES) {
+  const [W, H] = WIDE, out = createImage(W, H);
+  for (const [ahead, x0, y0, turned, up] of [...tongues.map((t) => [...t, 0]), ...tongues.slice(0, leap ? 2 : 0).map((t) => [...t, leap])]) {
+    const f = body[(n + ahead) % body.length];
+    for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) {
+      const X = x + x0, Y = y + y0 - up;
+      if (X < 0 || X >= W || Y < 0 || Y >= H) continue;
+      const i = (y * f.width + (turned ? f.width - 1 - x : x)) * 4, o = (Y * W + X) * 4;
+      if (weight(f.data, i) > weight(out.data, o)) out.data.set(f.data.subarray(i, i + 4), o);
+    }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (logs.data[((y + AT[1]) * logs.width + x + AT[0]) * 4]) out.data.fill(0, (y * W + x) * 4, (y * W + x) * 4 + 4);
+  return out;
+}
+
+/** The fire's loop, its flare and the low fire, arrays of WIDE frames; `one`: the first fire's own tongue, uncut (the Tavern's grate). */
+export function wideFire() {
+  const body = cutFire().map(bodyOf), logs = read(LOGS);
+  return { fire: body.map((_, n) => joinFire(body, n, 0, logs)), flare: FLARE.map((leap, n) => joinFire(body, n, leap, logs)), low: body.map((_, n) => joinFire(body, n, 0, logs, LOW)), one: body };
 }
 
 /** The loop's top-left on the hearth frame (the Tower window's FIRE_AT is held to it, tools/world-art/tower-window-art.mjs). */
-export const fireAt = () => cutFire().at;
+export const fireAt = () => [...AT];
 
 /** One row of frames as a sheet. */
 function row(frames) {
@@ -134,7 +176,7 @@ export function verdigrisOf(sheet) {
   const hot = [];
   for (let i = 0; i < out.data.length; i += 4) {
     const [r, g, b] = out.data.subarray(i, i + 3);
-    if (out.data[i + 3] && r >= CUT_HOT && r - b >= HOT_LEAD && r - g >= HOT_OVER_GREEN) hot.push([i, 0.299 * r + 0.587 * g + 0.114 * b]);
+    if (out.data[i + 3] && r >= CUT_HOT && r - b >= HOT_LEAD) hot.push([i, 0.299 * r + 0.587 * g + 0.114 * b]);
   }
   const ls = hot.map((p) => p[1]).sort((a, b) => a - b);
   for (const [i, l] of hot) {
@@ -144,23 +186,30 @@ export function verdigrisOf(sheet) {
   return out;
 }
 
-const PL = Object.freeze({ tool: 'animate_image of an inpaint_image_pro_flash still (the flames) on the final Hearth\'s firebox crop', image: 'd1764a77', seed: 12,
+const PL = Object.freeze({ tool: 'animate_image of an inpaint_image_pro_flash still (the flames) on the 2026-11-17 Hearth\'s firebox crop', image: 'd1764a77', seed: 12,
   still: 'aa2c98e5 (seed 9; alternate 6a2cde9a, seed 31)', source: 'art/world-src/gen-2026-11-17/great-hearth (firebox-crop-128x128-at128-248, fire-still-s9-aa2c98e5, fire-anim-s12-d1764a77)' });
-function sidecar(id, f, notes) {
-  return { id, class: 'vfx', style: 's1', material: 'light', source: id + '.png', frame: [f.box[2], f.box[3]], anchor_px: f.anchor, footprint: [1, 1],
-    anims: [{ name: 'idle', fps: 8, loop: true, dirs: { s: f.frames.length } }], pixellab: PL, notes };
+function sidecar(id, anim, notes) {
+  return { id, class: 'blaze', style: 's1', material: 'light', source: id + '.png', frame: [...WIDE], anchor_px: [CENTRE[0] - AT[0], CENTRE[1] - AT[1]], footprint: [1, 1],
+    anims: [anim], pixellab: PL, notes: notes + ' Lies over great_hearth with its top-left on the hearth frame px (' + AT.join(', ') + '): the anchor is the firebox\'s centre, hearth px (' + CENTRE.join(', ') + '). Written by tools/world-art/hearth-fire.mjs.' };
 }
 
 /** Every file this tool writes: path -> bytes. */
 export function drawAll() {
-  const f = cutFire(), sheet = row(f.frames), out = new Map();
-  const at = '(' + f.at.join(', ') + ')', anchorAt = '(' + (f.at[0] + f.anchor[0]) + ', ' + (f.at[1] + f.anchor[1]) + ')';
-  const fin = read(FINAL);
-  out.set('art/world/hearth/great_hearth.png', encodePNG(crop(fin, CUT_X, 0, fin.width - 2 * CUT_X, fin.height)));
-  out.set('art/world/hearth/hearth_fire.png', encodePNG(sheet));
-  out.set('art/world/hearth/hearth_fire.json', Buffer.from(JSON.stringify(sidecar('hearth_fire', f, 'The Great Hearth idle fire (redrawn with the Hearth, lane/fix138-hearth-chest-big; Tyler 2026-11-17: "a bit more flamey"): an 8-frame loop at 8 fps, the pixels of PixelLab animate_image frames 1-8 that differ from the Hearth\'s embers-only firebox by more than 90, cut to the firebox by tools/world-art/hearth-fire.mjs. Lies over great_hearth with its top-left on the hearth frame px ' + at + ': the anchor is hearth px ' + anchorAt + ', the firebox centre.'), null, 2) + '\n'));
-  out.set('art/world/hearth/hearth_fire_verdigris.png', encodePNG(verdigrisOf(sheet)));
-  out.set('art/world/hearth/hearth_fire_verdigris.json', Buffer.from(JSON.stringify(sidecar('hearth_fire_verdigris', f, 'hearth_fire with its hot pixels poured by value onto the verdigris ramp (copper green) by tools/world-art/hearth-fire.mjs: the twin tools/world-art/hearth-flames.mjs reads as the flame mask. Same placement as hearth_fire.'), null, 2) + '\n'));
+  const f = wideFire(), out = new Map(), hearth = read(FINAL);
+  out.set('art/world/hearth/great_hearth.png', encodePNG(crop(hearth, 0, 0, hearth.width, FOOT + 1)));
+  out.set('art/world/hearth/hearth_stair.png', encodePNG(crop(hearth, STAIR[0], FOOT + 1, STAIR[1], 32)));
+  const alone = (id, frames, sc) => { out.set('art/world/hearth/' + id + '.png', encodePNG(row(frames))); out.set('art/world/hearth/' + id + '.json', Buffer.from(JSON.stringify(sc, null, 2) + '\n')); };
+  const idle = (frames) => ({ name: 'idle', fps: 8, loop: true, dirs: { s: frames.length } });
+  const put = (id, frames, anim, notes) => {
+    const sheet = row(frames), png = (n) => 'art/world/hearth/' + n + '.png', json = (n, words) => out.set('art/world/hearth/' + n + '.json', Buffer.from(JSON.stringify(sidecar(n, anim, words), null, 2) + '\n'));
+    out.set(png(id), encodePNG(sheet)); json(id, notes);
+    out.set(png(id + '_verdigris'), encodePNG(verdigrisOf(sheet)));
+    json(id + '_verdigris', id + ' with its hot pixels poured by value onto the verdigris ramp (copper green): the twin tools/world-art/hearth-flames.mjs reads as the flame mask for every other color.');
+  };
+  put('hearth_fire', f.fire, idle(f.fire), 'The Great Hearth\'s fire: the 2026-11-17 loop (Tyler, Dec 25: the original fire had the richer reds), three tongues abreast to fill the wide mouth, 8 frames at 8 fps.');
+  put('hearth_flare', f.flare, { name: 'play', fps: 10, loop: false, dirs: { s: f.flare.length } }, 'A fuel lands: the fire\'s outer tongues leap to the arch for 0.6 s. Plays in place of hearth_fire.');
+  alone('hearth_fire_low', f.low, sidecar('hearth_fire_low', idle(f.low), 'The Great Hearth\'s fire burnt low, waiting (src/app/iron/scene.js).'));
+  alone('hearth_fire_grate', f.one, Object.assign(sidecar('hearth_fire_grate', idle(f.one), ''), { class: 'vfx', frame: [f.one[0].width, f.one[0].height], anchor_px: [32, 61], notes: 'One tongue of the Great Hearth\'s fire, for the Tavern\'s grate (src/shell/windows/town-iron/tavern-scene.js). Written by tools/world-art/hearth-fire.mjs.' }));
   return out;
 }
 

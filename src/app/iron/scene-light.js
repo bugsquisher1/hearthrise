@@ -10,11 +10,11 @@
 
 /** The square's size in art px, and the fire's place in it (the top left of the hearth_fire sprite). */
 export const SQUARE = Object.freeze({ w: 1600, h: 900 });
-export const FIRE = Object.freeze([770, 559]);
+export const FIRE = Object.freeze([752, 525]);
 /** An ordered 4 x 4 grain, 0..1: every fall of light is stepped through it, so it lies on the pixel grid. */
 export const GRAIN = Object.freeze([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16));
-/* every lamp of the square: x, y, how far it reaches, how strong: the lantern, two braziers, the lamp post, four lit windows, the market stall */
-export const LAMPS = Object.freeze([[800, 525, 58, 0.5], [607, 856, 120, 0.75], [1023, 856, 120, 0.75], [288, 634, 90, 0.6], [561, 62, 46, 0.45],
+/* every lamp of the square: x, y, how far it reaches, how strong: the two stone figures' bowls, two braziers, the lamp post, four lit windows, the market stall */
+export const LAMPS = Object.freeze([[736, 546, 40, 0.42], [863, 546, 40, 0.42], [608, 876, 130, 0.75], [960, 876, 130, 0.75], [288, 634, 90, 0.6], [561, 62, 46, 0.45],
   [685, 62, 46, 0.45], [512, 127, 44, 0.4], [720, 127, 44, 0.4], [660, 215, 95, 0.42]]);
 /* the lit windows' panes: x, y, w, h */
 const PANES = Object.freeze([[551, 52, 20, 21], [675, 52, 20, 21], [503, 117, 19, 20], [711, 117, 19, 20]]);
@@ -25,7 +25,7 @@ export const WARM = Object.freeze([1.12, 0.74, 0.42]);
 export const STRENGTHS = Object.freeze([0.57, 0.61, 0.65, 0.7, 0.74, 0.78, 1.12]);
 
 const far = (x, y) => {
-  const dx = (x - 800) / 1.15, dy = y < 560 ? (y - 600) * 1.25 : (y - 600) * 0.9;
+  const dx = (x - 800) / 1.15, dy = y < 560 ? (y - 600) * 1.2 : (y - 600) * 0.9;
   return Math.sqrt(dx * dx + dy * dy);
 };
 const reach = (h) => 300 + 90 * h;

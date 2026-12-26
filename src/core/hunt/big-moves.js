@@ -7,12 +7,12 @@
 // A target that was on an ally who is no tank turns on the hero for LEAP.turnsMs after its Stun (Tyler, 2026-12-25: a leap that peels for the shooters).
 // As a hook (drag.js hookTo): a hero with Chase off holds its position, and one whose leader is still walking its pull in leaves nobody
 // behind, so either takes only what its weapon reaches.
-// A GATHER (src/data/signatures.js `gathers`, the Bellowsmouth Wand): the monsters near the middle of the wearer's Fireball are set down inside it before
+// A GATHER (src/data/signatures.js `gathers`, Updraft): the monsters near the middle of the wearer's Fireball are set down inside it before
 // it lands, and every monster inside is LIFTED off the ground, Stunned until the blast drops it (`holdMs` past the Stun's own second). On real parties
 // five or six of seven monsters already stand in the fire, so the pull alone was seldom seen (Tyler, 2026-12-25). It takes what a pull may (drag.js):
 // never a boss, a Brute or a Warder, never out of the monster's own area, never without a clear line. ITS OWN CLOCK (`clockMs`, Tyler, 2026-12-25:
 // "cooldowns that match the power"): '~r:<id>' on the wearer's cooldowns, from a cast that moved or lifted somebody. Until it ends the spell is an ordinary one.
-// A THROW (src/data/roads.js LOOP, the Axes' Let Fly): Harrow, or the Windrow in its place, strikes everything in sight within LOOP.r tiles, then what still
+// A THROW (src/data/roads.js LOOP, the Axes' Let It Fly): Harrow, or the Windrow in its place, strikes everything in sight within LOOP.r tiles, then what still
 // stands again for a share as the axes come back.
 // STRUCK TWICE (roads.js TWICE), the same way: the Volley's javelins torn back out (RIP), a Skewer that bursts, launches what stands round its target and Stuns it
 // until it is down (FLING), a Raking Shot whose arrows go off (FUSE), a Cross Cut run past every foe in reach and back (DASH). Nobody changes its tile.

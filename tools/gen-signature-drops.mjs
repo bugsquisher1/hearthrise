@@ -48,7 +48,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Bellstone Cut rolls Quarry Chain; no other row moves. ORDER: after 1579. EDGE: before the engine. */
 /* 2831-klappas-klub-signature-drops-catalogue.generated.sql (claude/project-thread-j8kh6k, 2026-12-24): the file before it carried whole. Klappa's Klub is a Signature: the Thicket rolls it on the Gray Wolf Pup; no other row moves. ORDER: after 2830. EDGE: before the engine. */
 /* 2868-bellowsmouth-signature-drops-catalogue (claude/project-thread-f9bg8m, 2026-12-25): 2831 is staged before it and this forward file carries it whole.
-   The Greenfire Smelter rolls the Bellowsmouth Wand on The Old Furnace; no other row moves. ORDER: after 2867. EDGE: before the engine. */
+   The Greenfire Smelter rolls Updraft on The Old Furnace; no other row moves. ORDER: after 2867. EDGE: before the engine. */
 /* 2870-new-weapon-signatures-drops-catalogue (claude/project-thread-mvthgn, 2026-12-25): 2868 is staged before it and this forward file carries it whole. Six grounds roll
    one more each: Hobb, the Gatekeeper, the Ledger Wight, the Ash Sower, the Yard Bull and the Moss Hag; no other row moves. ORDER: after 2869. EDGE: before the engine. */
 export const OUT_NAME = '2870-new-weapon-signatures-drops-catalogue.generated.sql';

@@ -102,7 +102,7 @@ export const EFFECTS = Object.freeze({
    (src/hunt-view reads it; its Stun runs that much longer, so the player sees all of it) */
 export const LEAP = Object.freeze({ of: 'anvil_drop', reach: 6, r: 2, landMs: 520, turnsMs: 2000 });
 
-/* THE THROW (Tyler, 2026-12-25; the Axes' Let Fly): the ability whose axes leave the hand (Windrow in its place too), how far they reach round the hero,
+/* THE THROW (Tyler, 2026-12-25; the Axes' Let It Fly): the ability whose axes leave the hand (Windrow in its place too), how far they reach round the hero,
    how often, and how long they are gone on screen. `clockMs`, here and below, is the move's own clock: the ability keeps its cooldown and its shape, and
    is the ordinary one between, so the pick never costs a blow at a lone enemy or a boss */
 export const LOOP = Object.freeze({ of: 'harrow', r: 3, clockMs: 26000, ms: 1300 });
@@ -192,7 +192,7 @@ export const ROADS = Object.freeze([
     vow('let_it_run', 'Let It Run', [fx('bleed', 2200)], [fx('basic', -1000)]), [0, 0], ['crit', 'health', 'guard']),
   road('thresher', 'dual_axe', 'Thresher', 'Area Damage', [fx('type', 200, 'area')],
     [opt('wide_swing', 'Wide Swing', [fx('type', 1800, 'area')]), opt('quick_haft', 'Quick Haft', [fx('basic', 1000)])],
-    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('clean_stroke', 'Clean Stroke', [fx('exec', 1200)]), opt('let_fly', 'Let Fly', [fx('loop', 5000)])],
+    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('clean_stroke', 'Clean Stroke', [fx('exec', 1200)]), opt('let_fly', 'Let It Fly', [fx('loop', 5000)])],
     vow('bare_arms', 'Bare Arms', [fx('crowd', 1000)], [fx('taken', 2000)]), [0, 0], ['crit', 'guard', 'health']),
   road('old_scars', 'dual_axe', 'Old Scars', 'Staying Power', [fx('taken', -100), fx('recov', 150)],
     [opt('red_meal', 'Red Meal', [fx('recov', 2500)]), opt('scar_tissue', 'Scar Tissue', [fx('lowTaken', -1500)])],

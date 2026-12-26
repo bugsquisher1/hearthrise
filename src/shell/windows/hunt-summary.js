@@ -248,7 +248,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   cls(card, 'is-on', !!cur || bare);
   cls(root, 'is-empty', !cur && !bare);
   if (cur) {
-    const title = root.querySelector('.hsum-title'), won = ironOn(ctx) ? wonOver(cur) : '', ground = won ? t('boss.won', { boss: won }) : groundTitle(cur); text(title, ground); cls(title, 'is-won', !!won); cls(title, 'is-long', ground.length > 22);
+    const title = root.querySelector('.hsum-title'), won = ironOn(ctx) ? wonOver(cur) : '', ground = won ? t('boss.won', { boss: won }) : groundTitle(cur); text(title, ground); cls(title, 'is-won', !!won);
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(sinceOf(ctx, cur)) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js), or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */

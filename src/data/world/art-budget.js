@@ -72,6 +72,8 @@ export const CLASSES = Object.freeze({
   // The Sewer's bat drawn again at the new monsters' size (sewerfolk 2026-12-25): its wings spread past the 48 px flier's frame.
   great_flier: row({ frame: [64, 64], anchor: [32, 60], body: [32, 48], measure: 'min', contact: 'flier', hover: [6, 16], shadow: 'ellipse', layer: 'unit' }),
   miniboss: row({ frame: [112, 96], anchor: [56, 90], body: [54, 70], measure: 'w', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
+  // A ground's leader on two legs whose weapon outreaches him (Sir Yew's greatsword, Sergeant Brill's halberd, Rook's bow): half again a hero's height.
+  champion: row({ frame: [112, 104], anchor: [56, 100], body: [60, 84], measure: 'h', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
   boss: row({ frame: [128, 120], anchor: [64, 117], body: [80, 96], measure: 'h', contact: 'unit', shadow: 'ellipse', layer: 'unit' }),
   // A town mount (tools/world-art/import-mounts-2026-12-22.mjs): a saddled animal walking under its rider in a town, never a hunt. Its frames
   // share one baseline a facing (a lifted hoof leaves the floor), so it is held to that by tests/mounts-draw.mjs, not frame by frame.

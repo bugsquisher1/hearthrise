@@ -187,9 +187,9 @@ const REQUIRED = {
   slime: { set: 'hunt', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
   hive_wasp: { set: 'mill', class: 'vermin_flier', anims: ['idle', 'walk'], dirs: FACINGS },
   // Wickstead's rat, wasp and spider, each its own drawing (the live-ground contract checks the blow and fall)
-  granary_rat: { set: 'stead', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
+  granary_rat: { set: 'stead', class: 'hound', anims: ['idle', 'walk'], dirs: FACINGS },
   barn_wasp: { set: 'stead', class: 'vermin_flier', anims: ['idle', 'walk'], dirs: FACINGS },
-  barn_spider: { set: 'stead', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
+  barn_spider: { set: 'stead', class: 'hound', anims: ['idle', 'walk'], dirs: FACINGS },
   loot_bag: { set: 'mill', class: 'clutter', anims: ['idle'], dirs: PROP },
   // town stations: combat at the mill hatch, gather at the woodpile, artisan at the anvil;
   // the crier speaks from the notice board
@@ -221,14 +221,14 @@ const REQUIRED = {
     .map(([id, cls]) => [id, { set: 'sewerfolk', class: cls, anims: ['idle', 'walk'], dirs: FACINGS }])),
   // the Meadowbrook Thicket's wolves and the Coppercap Warrens' goblins (2026-10-18): idle, walk and the
   // blow (choreo.js `attack`) in all eight facings, the fall (`death`) in the four cardinals
-  ...Object.fromEntries([['gray_whelp', 'forest', 'vermin'], ['gray_wolf', 'forest', 'vermin'], ['briarcoat_wolf', 'forest', 'vermin'],
-    ['dire_gray', 'forest', 'beast'], ['grayjaw', 'forest', 'beast'], ['goblin_scavenger', 'warren', 'vermin'], ['goblin_skulker', 'warren', 'vermin'],
-    ['goblin_digger', 'warren', 'vermin'], ['hobgoblin_foreman', 'warren', 'character'], ['chief_coppercap', 'warren', 'brute'],
+  ...Object.fromEntries([['gray_whelp', 'forest', 'vermin'], ['gray_wolf', 'forest', 'beast'], ['briarcoat_wolf', 'forest', 'beast'],
+    ['dire_gray', 'forest', 'beast_wide'], ['grayjaw', 'forest', 'miniboss'], ['orchard_boar', 'forest', 'beast_wide'], ['goblin_scavenger', 'warren', 'hound'], ['goblin_skulker', 'warren', 'hound'],
+    ['goblin_digger', 'warren', 'hound'], ['hobgoblin_foreman', 'warren', 'brute_wide'], ['chief_coppercap', 'warren', 'champion'],
     /* Mosslight Glade's five (lane b-mosslight-art, 2026-10-22) */
-    ['carrion_crow', 'glade', 'vermin_flier'], ['glade_poacher', 'glade', 'character'], ['walking_vine', 'glade', 'vermin'],
-    ['goblin_sluicer', 'glade', 'vermin'], ['rook_poacher', 'glade', 'character'],
+    ['carrion_crow', 'glade', 'great_flier'], ['glade_poacher', 'glade', 'brute'], ['walking_vine', 'glade', 'brute'],
+    ['goblin_sluicer', 'glade', 'hound'], ['rook_poacher', 'glade', 'champion'],
     /* Wickstead's Turncoat */
-    ['turncoat', 'stead', 'character']]
+    ['turncoat', 'stead', 'brute']]
     .map(([id, set, cls]) => [id, { set, class: cls, anims: ['idle', 'walk', 'attack'], dirs: FACINGS, also: { death: UNIT } }])),
   // the ground scenery once drawn as gather nodes (cut with the nodes, 2026-11-29; the sprites stay as map props): a full and a spent sprite each
   ...Object.fromEntries([['mb_hollow_oak', 'sapling'], ['mb_hollow_oak_stump', 'wreck'], ['mb_oak_stump', 'wreck'], ['mb_pine_stump', 'decal'],

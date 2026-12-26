@@ -1,0 +1,69 @@
+{
+ "rot": {
+  "object": "e89d76de-79f8-46b2-a7c1-cda835e01b72",
+  "job": "aa86f496-a601-4dfb-ab69-bf7990041cdc",
+  "words": "An extremely wide low ogre logger with gray skin, shoulders three times as wide as his hips, tiny legs, a flat head with an underbite and no neck, huge arms, one short thick two handled steel saw held low across his body in both fists.",
+  "seed": 925,
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "dc36e844-1a4d-493d-b682-22ff881b4596",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "83e39ab5-1cd3-4447-9865-f72252cffd90",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "ab5720bb-8879-4d12-8acd-b195f09f1daa",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "c6b893c6-1717-4f31-a9af-e6867c7bfed8",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "27578fb2-3e7f-4c9a-8cb6-e7ea1028037e",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "3f2dc92d-05f2-4cf2-a0dd-95a0a047f3be",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "8b7269d4-be98-4ed7-82d2-2b45f7a484b6",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "0e631958-55e0-47be-99fc-ad659d6e9a86",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "64802473-f038-44d4-997b-487cb3bf0b73",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "d38cecbd-197f-4f57-80af-6eab76bfdf90",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "34914790-83a0-43de-ac98-255f698519ae",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "82c5c54c-2781-42b6-acda-42be3a193c6a",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "c5cab7d4-4505-414d-a53b-6cdf0f330a72",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "8c997592-2e24-4383-be48-75d5625b5b51",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "baf2ea2c-1380-44d5-bb5c-d4eee0bd0839",
+  "usage": 1
+ }
+}

@@ -105,6 +105,12 @@ export const CLASSES = Object.freeze({
   standing_fire: row({ body: [72, 92], measure: 'h', contact: 'post', shadow: 'cast', layer: 'prop' }),
   tree: row({ body: [96, 128], measure: 'h', canopy: [64, 96], contact: 'post', shadow: 'cast', layer: 'unit' }),
   sapling: row({ body: [60, 100], measure: 'h', contact: 'post', shadow: 'cast', layer: 'unit' }),
+  // The town's trees drawn again (2026-12-25, art/world-src/gen-2026-12-25-town/greens.py): full-grown, a young spruce to an oak three heroes high
+  // and eight tiles across; they stand on their trunk, wherever the crown leans.
+  crown: row({ body: [90, 248], measure: 'h', raw: true, contact: 'touch', shadow: 'cast', layer: 'unit' }),
+  // What grows and lies about the town (the same sheets at half size: shrubs, flowers, reeds, stones, a bench, a handcart, a rowboat, a lamp):
+  // it never blocks a step (terrain.js OPEN_CLASSES), so what a player can walk is the plan's.
+  green: row({ body: [8, 100], measure: 'max', raw: true, contact: 'touch', shadow: 'ellipse', layer: 'prop' }),
   // A whole building drawn as one style-1 sprite, roof and front wall (a closed facade: the
   // smithy, the mill, a neighbour's cottage). Its footprint is the ground it covers.
   building: row({ body: [80, 160], measure: 'h', contact: 'touch', shadow: null, layer: 'unit' }),

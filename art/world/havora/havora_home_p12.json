@@ -2,15 +2,15 @@
   "id": "havora_home_p12",
   "class": "lot",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "havora_home_p12.png",
   "frame": [
-    460,
-    284
+    358,
+    231
   ],
   "anchor_px": [
-    230,
-    283
+    179,
+    230
   ],
   "footprint": [
     16,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "2cbbc551-b26b-4b3b-9161-f325c8fac99f",
-    "seed": 622,
-    "size": [
-      512,
-      384
+    "tool": "generate-image-v2",
+    "image": "73e32937-b9ec-49ea-b910-8969f0f8b818",
+    "seed": 1019,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p12-b.png"
   },
   "notes": "Home P12 (plan x132-147 y46-55), the mountain: miner's granite cottage, turf roof, tool shed, ore cart on rails, stone yard wall."
 }

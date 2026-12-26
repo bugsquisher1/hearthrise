@@ -37,7 +37,7 @@ import { ALPHA_CUT } from '../../src/data/world/palette.js';
 import { ROOT, ART_DIR } from './build.mjs';
 import { plant } from './port-hunt-sim.mjs';
 import { measureFrame } from './measure.mjs';
-import { HUNT_CLIPS } from './hunt-clips.mjs';
+import { HUNT_CLIPS, GONE } from './hunt-clips.mjs';
 import { BARROW_CLIPS } from './barrow-clips.mjs';
 import { CATACOMB_CLIPS } from './catacomb-clips.mjs';
 import { BELLSTONE_CLIPS } from './bellstone-clips.mjs';
@@ -230,6 +230,7 @@ function run(argv) {
   const only = argv.includes('--id') ? argv[argv.indexOf('--id') + 1] : null;
   let stale = 0, done = 0;
   for (const row of withRedraws(withFacings9(HUNT_CLIPS.concat(WARDROBE_CLIPS, SKIN_CLIPS, BARROW_CLIPS, CATACOMB_CLIPS, zoneClips(), BELLSTONE_CLIPS)))) {
+    if (GONE.has(row.set + '/' + row.id)) continue;   // the later tables still name bodies drawn again whole
     if (only && row.id !== only) continue;
     const dir = join(ROOT, ART_DIR, row.set), jp = join(dir, row.id + '.json');
     const sc0 = JSON.parse(readFileSync(jp, 'utf8'));

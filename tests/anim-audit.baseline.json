@@ -34,15 +34,6 @@
   "holdguard/hasks_lookout/attack/s [frames]": "a shorter roll of the same blow (the read kept the frames before the body turned); the blow frame still lands on the event, 0.1-0.2 s less recovery",
   "holdguard/hasks_lookout/attack/sw [frames]": "a shorter roll of the same blow (the read kept the frames before the body turned); the blow frame still lands on the event, 0.1-0.2 s less recovery",
   "holdkeep/lord_krell/attack/nw [frames]": "a shorter roll of the same blow (the read kept the frames before the body turned); the blow frame still lands on the event, 0.1-0.2 s less recovery",
-  "hunt/cistern_spider/idle/e [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "hunt/cistern_spider/idle/n [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "hunt/cistern_spider/idle/w [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "hunt/cistern_spider/idle/se [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "hunt/cistern_spider/idle/sw [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "hunt/cistern_spider/idle/ne [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "hunt/cistern_spider/idle/nw [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "hunt/kobold_tosher/idle/se [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
-  "hunt/rat/idle/ne [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "hunt/slime/death/s [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",
   "hunt/slime/death/se [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",
   "hunt/slime/death/sw [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",
@@ -179,6 +170,7 @@
   "heroes/outfit_dawnward/attack/nw [weapon]": "seen from behind, the swing leaves from the standing picture and there the body hides the weapon (contact sheet read, 2026-12-24 redraw); it is in every frame of the blow",
   "heroes/outfit_knight/attack/nw [weapon]": "seen from behind, the swing leaves from the standing picture and there the body hides the weapon (contact sheet read, 2026-12-24 redraw); it is in every frame of the blow",
   "wardrobe3/outfit_glade_staghunter/attack/n [weapon]": "seen from behind, the swing leaves from the standing picture and there the body hides the weapon (contact sheet read, 2026-12-24 redraw); it is in every frame of the blow",
-  "wardrobe4/outfit_hold_captain/attack/n [weapon]": "seen from behind, the swing leaves from the standing picture and there the body hides the weapon (contact sheet read, 2026-12-24 redraw); it is in every frame of the blow"
+  "wardrobe4/outfit_hold_captain/attack/n [weapon]": "seen from behind, the swing leaves from the standing picture and there the body hides the weapon (contact sheet read, 2026-12-24 redraw); it is in every frame of the blow",
+  "clanboss/rat_king_clan/walk/se [box]": "his cape flies out behind him as he strides (19 px on a 96 px king)"
  }
 }

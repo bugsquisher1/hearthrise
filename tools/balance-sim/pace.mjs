@@ -25,6 +25,8 @@
 //   --fit-from L  with --fit: the same hold from Level L, the floor of a new ground UNDER the ceiling (lane/b-ground-pack phase 3):
 //            every bracket starting under its floor keeps what it costs, so a ground fits the curve from its own floor up and
 //            never re-prices the Levels under it (re-measure first: the careers play it)
+//   --late DIR  no careers: the snapshot's own Levels under LATE_HEALTH.from stand, and every Level from it takes the median of plan pacelate's hours there; the
+//            hours to a Level move by what each of those Levels now takes. With --write
 //   --write  the committed snapshot tools/balance-sim/level-pace.json that tests/level-curve.mjs judges the curve with
 //   --dash   the Balance Dashboard's level data (level-pace.json, findings.json, balance-cells.csv) into DIR
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -265,6 +267,28 @@ function exactStepAt(curve, level, step) {
 }
 
 /* ── RUN ── */
+/** `old`, its Levels from the first one played in `rows` (plan pacelate) on their new median rate: { snap, was }. A Level or a way missing is refused. */
+export function lateSnapshot(old, rows, { D, XP, BUILD, LEVEL_PACE, BLESSING }) {
+  const by = {};
+  for (const r of rows) { const [, , s, L] = r.id.split(':'); if (r.trace.length) (by[L] = by[L] || {})[s] = r.trace[0].xpPerH[0]; }
+  const levels = Object.keys(by).map(Number).sort((a, b) => a - b), from = levels[0], was = old.rate, rate = { ...was };
+  for (let L = from; L < old.ceiling; L++) {
+    const v = by[L] && old.styles.map((s) => by[L][s]);
+    if (!v || !v.every(Number.isFinite)) throw new Error('pace --late: Level ' + L + ' was not played by every company');
+    rate[L] = Math.round(median(v));
+  }
+  const step = (L) => XP.charXpForLevel(L + 1) - XP.charXpForLevel(L), before = referenceRate(old, LEVEL_PACE.contract), now = referenceRate({ ...old, rate }, LEVEL_PACE.contract);
+  const more = (M) => { let h = 0; for (let L = from; L < M; L++) h += step(L) / now(L) - step(L) / before(L); return h; };
+  const moved = (o, dp) => Object.fromEntries(Object.entries(o).map(([M, h]) => [M, Number(M) <= from || h === null ? h : Math.round((h + more(Number(M))) * dp) / dp]));
+  const ref = hoursTo(XP.charXpForLevel, now, LEVEL_PACE.targets.map((t) => t[0])), measuredHours = moved(old.measuredHours, 1000);
+  const snap = { ...old, generated: new Date().toISOString(), commit: (() => { try { return execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch { return null; } })(), version: BUILD.version,
+    fingerprint: paceFingerprint(D, old.ceiling), reference: old.reference.replace(/; Level \d+ on: .*$/, '') + '; Level ' + from + ' on: an hour a company at each Level (plan pacelate)', rate, measuredHours,
+    careers: Object.fromEntries(Object.entries(old.careers).map(([s, c]) => [s, { ...c, hours: Math.round((c.hours + more(old.ceiling)) * 100) / 100, hoursTo: moved(c.hoursTo, 100) }])),
+    table: Object.fromEntries(LEVEL_PACE.targets.map(([L, T]) => [L, { ...old.table[L], target: T, hours: Math.round(ref[L] * 10) / 10, err: Math.round((ref[L] / T - 1) * 1000) / 1000, measured: measuredHours[L] != null ? Math.round(measuredHours[L] * 10) / 10 : null }])),
+    death: old.death.map((d) => { const hrs = d.xpLost / now(d.level); return d.level < from ? d : { ...d, unblessedHours: Math.round(hrs * 100) / 100, blessedHours: Math.round(hrs * (1 - BLESSING.cutPm / 1000) * 100) / 100 }; }) };
+  return { snap, was };
+}
+
 async function main() {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
   const flag = (k) => process.argv.includes('--' + k);
@@ -276,6 +300,11 @@ async function main() {
   const HS = await import(u('src/data/hunt-sessions.js') + sourceQuery(ROOT));
   const D = await loadPaceData();
   const PACE = resolve(arg('pace', join(HERE, 'out', 'pace')));
+  if (arg('late', null)) { const s = lateSnapshot(JSON.parse(readFileSync(SNAPSHOT, 'utf8')), readRows(resolve(arg('late'))), { D, XP, BUILD, LEVEL_PACE, BLESSING });
+    for (const L of [50, 60, 80, 100, 120, 140, 160]) console.log('Level ' + L + ': ' + s.was[L] + ' -> ' + s.snap.rate[L]);
+    console.log('hours to a Level: ' + JSON.stringify(s.snap.measuredHours) + '\n' + JSON.stringify(s.snap.table));
+    if (flag('write')) { writeFileSync(SNAPSHOT, JSON.stringify(s.snap, null, 1) + '\n'); console.log('pace: wrote ' + SNAPSHOT.replace(ROOT, '.')); }
+    return; }
   /* THE FOUR'S PACE (one kind of hunt, Tyler 2026-12-12): each career is a company as an account grows one (plans.mjs companyOf: the first
      hero of a way alone to RECRUITS.atLevel, then its three recruits), read on the first hero (seat 0, keyed by its way) */
   const careers = readRows(PACE).filter((r) => r.kind === 'career' && /^P:pace:/.test(r.id) && !Number.isInteger(r.density));

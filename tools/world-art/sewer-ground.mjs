@@ -150,7 +150,7 @@ function stoneAt(px, py, wall, race) {
   else if (room === 'dig') {
     /* the paving torn up along the north wall and into two corners, loose bricks where it went */
     const s = setts(px, py, 17, 9, 53), x = px / T, y = py / T, rag = (noise(px, py, 40, 54) - 0.5) * 2.6 + (noise(px, py, 11, 55) - 0.5) * 0.9;
-    const torn = Math.max(32.9 - y, 2.6 - Math.hypot(x - 40.4, y - 37.6), 2.2 - Math.hypot(x - 50.4, y - 32.6)) + rag * 0.6 > 0;
+    const torn = Math.max(31.9 - y, 2.6 - Math.hypot(x - 40.4, y - 37.6), 2.2 - Math.hypot(x - 50.4, y - 32.6)) + rag * 0.6 > 0;
     const loose = hash2(px >> 4, Math.floor(py / 9), 56) > 0.93 && (px & 15) > 2 && (px & 15) < 13 && py % 9 > 2;
     c = torn ? (loose ? (py % 9 === 3 ? '#8a6440' : '#6e4c30') : dig(px, py)) : s.c;
   } else if (room === 'pit') {

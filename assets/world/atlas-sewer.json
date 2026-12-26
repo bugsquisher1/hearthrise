@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-sewer.png",
 "size":[2048,904],
-"pixels":"ea723fb4f722949622a33a10c2e5c28dc63aec75ce68d0780a61cc7a02030485",
+"pixels":"cbb2de4e57bdf0559623d6c71ba1d44c375fee881d0fba132364e04339036fcb",
 "sprites":{
 "barrel_stack":{"class":"bulky","layer":"prop","frame":[32,32],"anchor":[16,31],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":31,"contact":[9,22],"shadow":{"kind":"ellipse","w":18,"h":6,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[258,74]]}}}},
 "barrels":{"class":"bulky","layer":"prop","frame":[48,28],"anchor":[24,27],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":22,"contact":[10,35],"shadow":{"kind":"ellipse","w":26,"h":9,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[1354,869]]}}}},

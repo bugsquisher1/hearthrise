@@ -78,7 +78,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
 
-**The Mill Cellar and The Sewer redrawn.** Both hunting grounds have new floors, walls and rooms.
+**Five hunting grounds redrawn.** The Mill Cellar and The Sewer have new floors, walls and rooms, and The Sewer is brighter. Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground.
 
 **Damage numbers no longer overlap.** In a crowded fight every number has its own spot and stays there until it fades.
 

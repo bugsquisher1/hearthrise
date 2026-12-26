@@ -1,0 +1,77 @@
+{
+ "rot": {
+  "object": "10999c9b-6b9e-49e1-95e1-6a8f1f665b84",
+  "job": "3098d813-e944-48ce-a0c8-c74b32b9e9c9",
+  "words": "A round walking cage woven from thick burnt black briar branches, standing on short black root legs, an open round front like a wide mouth with long bone white thorns all around the opening pointing inward, a few old bones lying inside the empty cage.",
+  "seed": 945,
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "09185d1b-c83b-4fd4-9629-3fbe33da0c6c",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "52595e55-a26a-4281-87ce-3812d530b405",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "77ba0ad5-ae7d-4dc2-a879-a347e5c79d8b",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "9fd24e88-6a35-417b-82c4-e1689349acf0",
+  "usage": 1
+ },
+ "walk.0 north-west": {
+  "job": "9d5e4951-76c4-4cec-af62-eb42c7059265",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "7a59a93f-cdf2-4ad4-9459-bc74fd9b6d9f",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "ed8c075d-4f02-4b03-a327-e1137ce3e9ff",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "afe7cf94-45b3-4835-b62a-4bd766d5214d",
+  "usage": 1
+ },
+ "attack.0 north-west": {
+  "job": "f5abeb21-5528-43cb-b165-9ae6445908a4",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "4f6b09fc-6788-4f1e-8edf-bfc884ef7f61",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "91053052-7893-4e85-904a-316bb8a5d10f",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "a734185c-52f2-46d8-bb26-5637f74a445e",
+  "usage": 1
+ },
+ "death.0 north-west": {
+  "job": "9a81bc68-708d-4745-a40e-df96563982fe",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "5d4ffea8-b45a-410d-87ac-edf94bc3ea78",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "3488e538-cf71-4522-9f5c-838268aebf1c",
+  "usage": 1
+ },
+ "attack.7 south": {
+  "job": "43dc9d5c-4128-4634-8d35-2863b25f94eb",
+  "usage": 1
+ },
+ "attack.7 east": {
+  "job": "0a70cbab-5317-4ca9-83fe-43ab9c828171",
+  "usage": 1
+ }
+}

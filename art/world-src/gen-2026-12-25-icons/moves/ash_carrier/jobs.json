@@ -1,0 +1,77 @@
+{
+ "rot": {
+  "job": "9fdd7173-980e-4cfb-975d-360a1c813889",
+  "dir": "south-west",
+  "words": "A gray skinned ogre bent almost double under a huge round wicker basket on his back, the basket bigger than his whole body and heaped high with pale gray ash, a small bald head low in front, thick arms and legs, a brown loincloth, a short iron shovel in one hand.",
+  "seed": 941,
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "4f6f9310-4eab-46b3-adba-c3f9de23d791",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "fb87687d-94a0-4a82-a948-b6ce94372158",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "d00a8f91-cd1e-4be7-9a83-6bf23495d213",
+  "usage": 1
+ },
+ "walk.0 west": {
+  "job": "a3da1e9f-dd8b-4d48-a0c3-9b01e9865e8c",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "60af2821-0e08-4b71-be17-56d168fc047b",
+  "usage": 1
+ },
+ "attack.0 west": {
+  "job": "9ad3b621-d6d6-45f6-8974-2fd2f7e4f565",
+  "usage": 1
+ },
+ "attack.0 south-west": {
+  "job": "8ea938ad-f83e-475d-a8b4-30df507ae8fa",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "4ced543f-42e8-4f86-a595-8e2517a462d1",
+  "usage": 1
+ },
+ "walk.0 south-west": {
+  "job": "92555eeb-2238-472e-a2df-7eb4ac207d26",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "5233a03f-60f0-416c-94cc-a05f710d1593",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "512bc0a5-109f-48c5-b726-a3097c3f26f5",
+  "usage": 1
+ },
+ "death.0 south-west": {
+  "job": "40e659d8-09e3-4be6-ab05-9951a3d2e43f",
+  "usage": 1
+ },
+ "death.0 west": {
+  "job": "422ced27-417e-4c62-9384-2a3cd4e4ef7c",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "ae6436cc-8bbb-4de8-89c9-664c32af3349",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "bbd8a096-6d90-49da-af3e-663242a7898b",
+  "usage": 1
+ },
+ "attack.7 west": {
+  "job": "86e2a39b-aa6c-4637-afe6-01d8749efcf0",
+  "usage": 1
+ },
+ "attack.7 south-west": {
+  "job": "50638f30-46d2-4b63-9405-6a922f7977c7",
+  "usage": 1
+ }
+}

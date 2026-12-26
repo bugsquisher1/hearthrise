@@ -51,7 +51,6 @@ export const LAYS = Object.freeze({
   ash_carrier: { sw: '013210' },
   ledge_wyvern: { se: '023540' },
   body_taker: { n: '023500', sw: '043150', ne: '043210' },
-  ash_sower: { s: '023410', se: '013240' },
   salt_boiler: { s: '123450', ne: '123410', e: '012340' },
   moss_hag: { n: '023410', sw: '123540' },
   pan_priest_ancel: { s: '023450', nw: '023450' },
@@ -62,7 +61,6 @@ export const LAYS = Object.freeze({
 
 /** The flinches whose rolls drew a burst of their own: sprite -> facing -> the clean frames, in order. */
 export const FLINCHES = Object.freeze({
-  ash_sower: { s: '01110', se: '01344', e: '01344', ne: '04440', n: '00000', nw: '03344', w: '01221', sw: '01441' },
   resurrection_woman: { s: '04440', se: '01110', e: '01110', ne: '03344', n: '00000', nw: '03344', sw: '03344' },
   body_taker: { s: '01441', se: '01441', e: '01110', ne: '04440', n: '01221', nw: '01441', w: '04440', sw: '01441' },
   lime_burner: { s: '00000', se: '01110', nw: '01221', sw: '02220' },

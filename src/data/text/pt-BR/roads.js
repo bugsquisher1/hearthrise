@@ -261,6 +261,8 @@ export const ROADS = {
   hearth_cost: { one: '{count} Ponto da Fogueira', other: '{count} Pontos da Fogueira' },
   learn_ranks: { one: 'Aprender Grau', other: 'Aprender {count} Graus' },
   learn: 'Aprender Talento',
+  learn_one: 'Aprender',
+  add: 'Adicionar',
   take_vow: 'Fazer Juramento',
   bonus_rank: 'Grau Extra',
   switch: 'Trocar Talento',

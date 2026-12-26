@@ -9,7 +9,7 @@
 //                    never a boss, a Brute, a Warder, one past its reach; no other spell and no other hero gathers. Every one inside is Stunned until
 //                    the blast lands on screen, the bunched pack with nobody left to pull too, and no longer than that
 //   lift-clock       the wand lifts once in 30 seconds, the Fireballs between are ordinary ones; one that lifts nobody (a boss alone) starts no clock
-//   axes-out-and-back Let Fly (LOOP): Harrow, or the Windrow in its place, strikes everything in sight within three tiles, then what still stands again at
+//   axes-out-and-back Let It Fly (LOOP): Harrow, or the Windrow in its place, strikes everything in sight within three tiles, then what still stands again at
 //                    half; never through a wall, never a fourth tile, and the bar's own count of enemies reads the same three tiles;
 //                    once in 26 seconds, on its own clock, and the plain swing between
 //   torn-back        Tear Loose (RIP): the Volley's javelins strike their own area as ever, then what still stands again at half; 12 seconds

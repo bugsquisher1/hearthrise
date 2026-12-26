@@ -6,7 +6,7 @@
 //   HM-2 THE BODIES MOVE IN IT: the leaping hero slides over the whole flight, up and down (hopOf); a gathered monster waits for the Fireball to
 //        arrive (`waitMs`), then slides in before it goes off. Every monster the fire holds is
 //        drawn off the ground and carried round it, wherever it stood, and thrown back out onto its own tile as it goes off (heldAt, hopOf).
-//   HM-4 THROWN AXES (the Axes' Let Fly): each foe is struck as an axe passes it, once going out and once coming back (throwOf), so the axe is drawn
+//   HM-4 THROWN AXES (the Axes' Let It Fly): each foe is struck as an axe passes it, once going out and once coming back (throwOf), so the axe is drawn
 //        through the very spot each number rises from.
 //   HM-5 JAVELINS TORN BACK (Tear Loose): each stands in the foe it struck, then is pulled out and flies home, and that foe is tugged after it as its second
 //        number rises (ripOf).

@@ -428,6 +428,9 @@ const SEED = '-4611686018427387904';
    (the rolled critical hits), and the four tier hunts hold every kill, world and timeline either way. */
 /* RE-PINNED 2026-12-26 (Tyler, "all these %'s should add up"), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone, 199 kills to 203: marks, statuses and
    meals no longer share one limit (amount.js, power-ledger.js), so each adds what its card says. The four tier hunts stand on no Danger scale and hold. */
+/* RE-PINNED 2026-12-26 (Tyler, "the boss is facing the camera ... for all bosses"), A RULE CHANGE MEANT TO MOVE IT: sewer-2 alone. The Rat King's pack
+   stands level with him, so a Melee leader now pulls him from the south (roles.js metInFront). warrens-4 holds to the hash: Chief Coppercap was met from
+   the south already. So do glade-4, glade-1-kite and muster-steps-4 (Captain Hask, not turned). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

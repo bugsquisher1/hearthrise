@@ -405,3 +405,4 @@
 {"id":"471481b0","on":"2026-12-26","fn":"hr-accrue","bytes":60,"why":"Talent Tree is a longer word than Road in the refusal lines"}
 {"id":"f97e711e","on":"2026-12-26","fn":"hr-accrue","bytes":128,"why":"a follower with no slot on a short trail walks to the leader, so a hunt no longer stands still until it ends (2026-12-26)"}
 {"id":"d2f1dc82","on":"2026-12-26","fn":"hr-accrue","bytes":115,"why":"the hunt report counts a boss's wind-ups, and a viewed party starts in the server's room"}
+{"id":"a18f3fa2","on":"2026-12-26","fn":"hr-accrue","bytes":1747,"why":"Bosses met from the south so they face the player, the second front fighter beside the first (roles.js stepToFront, metInFront; pull-cycle.js travel), owner 2026-12-25"}

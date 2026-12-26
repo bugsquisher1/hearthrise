@@ -137,6 +137,7 @@ export const EARLY = {
   nx_ready: 'Dostępni bohaterowie',
   nx_stats: 'Statystyki',
 
+  rd_party: 'Wkład drużyny',
   rd_low: 'Najniższe zdrowie',
   rd_low_by: '{pct}% · {monster}',
   rd_unhurt: 'Bez otrzymanych obrażeń',

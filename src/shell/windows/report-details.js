@@ -3,6 +3,7 @@
 //
 // Hunting review 2026-12-23 H48: under Details stood the old card's sentences, "Safe" and "Never under 25% health" (one hero's) over "The party fell
 // back 5 times, last when Barrow Pikeman took Una to 4% health" (the party's). Each fact is a row now, and says whose it is by where it stands:
+//   PARTY PERFORMANCE   over Details: who dealt, healed and took the most, as shares of the party's
 //   TIME IN HUNT        a row a hero, how long and what ended it, when they did not go home as one (../hunt-times.js)
 //   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  the Risk, where the hunt stood, the deepest and the last Retreat
 //   IMBUEMENTS          a row a worn imbuement, what it did for its hero
@@ -12,7 +13,7 @@
 // Display only, over the stored cards (./report-cards.js) and their reports (../../hunt-view/hunt-report.js): the server's counts. Today's card keeps
 // its own lines (../hunt-report.js); a climb's and a training card's Details stay those.
 //
-//   detailsOf(o)  the sections (pure)   ·   patchDetails(root, ctx, v)
+//   detailsOf(o)  the sections (pure)   ·   performanceOf(party, own)  who did what (pure)   ·   patchDetails(root, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
@@ -31,6 +32,7 @@ import { firedByFood, healthPct, imbueDid, usedName } from '../hunt-report.js';
 import { abilityName, itemName, monsterName, skillName } from '../widgets/bits.js';
 import { timesOf, stillOut } from '../hunt-times.js';
 import { depthOf, longestOf, partsOf } from './report-cards.js';
+import { allOwn } from './report-live.js';
 
 const LOW_PCT = 25;
 const fin = Number.isFinite;
@@ -72,6 +74,21 @@ function depthRows(cur, d) {
 
 /* The attacks with a Counter the party met (../../data/foe-attacks.js), a row each: how many its Counter stopped, of all of them */
 const attackRows = (d) => ((d && d.attacks) || []).map(([id, landed, countered]) => [abilityName(id), whole(countered) + ' / ' + whole(landed + countered)]);
+
+/**
+ * WHO DID WHAT (owner's playtest 2026-12-26: the party won and nothing said why): damage dealt, healing done and damage taken, each with the two heroes who did
+ * the most of it as shares of the party's, and every hero's own number in the row's hover. Over Details, not in it. [] for one hero, and where not every
+ * hero of the party is this account's (`whole_`), whose part nobody here knows. Pure.
+ */
+export function performanceOf(party, whole_) {
+  if (party.length < 2 || !whole_) return [];
+  return [['summary.ir_dealt', 'dealt'], ['summary.ir_healed', 'healed'], ['summary.ir_taken', 'taken']].flatMap(([label, k]) => {
+    const all = party.map((x) => ({ name: x.name, n: x.card[k] })), sum = all.reduce((n, x) => n + (Number.isInteger(x.n) ? x.n : 0), 0);
+    if (!(sum > 0) || !all.every((x) => Number.isInteger(x.n))) return [];
+    const by = all.sort((a, b) => b.n - a.n), part = (x) => x.name + ' ' + Math.round(x.n * 100 / sum) + '%';
+    return [[t(label), by.slice(0, 2).filter((x) => x.n > 0).map(part).join(', '), '', by.map((x) => part(x) + '  ' + whole(x.n)).join('\n')]];
+  });
+}
 
 /* What the supplies cost an hour at each Depth held, THE PARTY'S as the report's Supply Cost is: a hero's report counts its own bill alone (../../core/hunt/report.js `sup`),
    and one hero's 441 gp an hour stood under a party's 33,471 in four (town review 2026-12-23). A Depth not every hero's report names is left out. */
@@ -139,7 +156,15 @@ function prevOf(cs, card) {
   return was ? was.report : null;
 }
 
-/** Paint them inside the card's Details; `cards` ./report-cards.js cardsOf, `heroes` the stage's, `hero` the slot it has picked. */
+/* one section: its head, and its rows */
+const sectionEl = (doc, id) => element(doc, '<section class="rp-grp" data-sec="' + id + '"><h4 class="ik-sec"><span></span><b class="rp-tot"></b></h4><div class="rp-rows"></div></section>');
+function paintSection(el, doc, s) {
+  text(el.querySelector('h4 span'), s.title); text(el.querySelector('.rp-tot'), s.of || '');
+  rows(el.querySelector('.rp-rows'), s.rows.map((r, i) => ({ r, i })), { key: (x) => String(x.i), build: () => element(doc, IK.row('', '')),
+    patch: (li, { r: [label, value, tone = '', hover = ''] }) => { text(li.firstElementChild, label); const b = li.lastElementChild; text(b, value); cls(b, 'is-loss', tone === 'loss'); cls(b, 'is-off', tone === 'off'); attr(li, 'title', hover || null); } });
+}
+
+/** Paint them inside the card's Details, and who did what over it; `cards` ./report-cards.js cardsOf, `heroes` the stage's, `hero` the slot it has picked. */
 export function patchDetails(root, ctx, { cur, cards, heroes, hero }) {
   const more = root.querySelector('.hsum-more');
   if (!more) return;
@@ -149,10 +174,10 @@ export function patchDetails(root, ctx, { cur, cards, heroes, hero }) {
   const party = cur ? heroes.filter((o) => cards.has(o.slot)).map((o) => ({ slot: o.slot, name: nameOf(o) || '', card: cards.get(o.slot), cs: o })) : [], who = party.find((x) => x.slot === hero) || party[0];
   const list = cur ? detailsOf({ cur, party, hero, prev: who ? prevOf(who.cs, who.card) : null, d: depthOf(cur, cards), out: stillOut(ctx.peers(), cur, party.map((x) => x.cs)) }) : [];
   prop(more, 'hidden', !!cur && !list.length);
-  rows(host, list, { key: (s) => s.id, build: (s) => element(ctx.doc, '<section class="rp-grp" data-sec="' + s.id + '"><h4 class="ik-sec"><span></span><b class="rp-tot"></b></h4><div class="rp-rows"></div></section>'),
-    patch: (el, s) => {
-      text(el.querySelector('h4 span'), s.title); text(el.querySelector('.rp-tot'), s.of || '');
-      rows(el.querySelector('.rp-rows'), s.rows.map((r, i) => ({ r, i })), { key: (x) => String(x.i), build: () => element(ctx.doc, IK.row('', '')),
-        patch: (li, { r: [label, value, tone = '', hover = ''] }) => { text(li.firstElementChild, label); const b = li.lastElementChild; text(b, value); cls(b, 'is-loss', tone === 'loss'); cls(b, 'is-off', tone === 'off'); attr(li, 'title', hover || null); } });
-    } });
+  /* a hunt still on is saved a hero at a time, so its shares wait for its end */
+  const did = { id: 'party', title: t('early.rd_party'), rows: cur && !cur.live && !cur.train ? performanceOf(party, allOwn(ctx, cards)) : [] };
+  let perf = more.parentElement.querySelector(':scope > [data-sec="party"]');
+  if (!perf && did.rows.length) more.before(perf = sectionEl(ctx.doc, did.id));
+  if (perf) { prop(perf, 'hidden', !did.rows.length); paintSection(perf, ctx.doc, did); }
+  rows(host, list, { key: (s) => s.id, build: (s) => sectionEl(ctx.doc, s.id), patch: (el, s) => paintSection(el, ctx.doc, s) });
 }

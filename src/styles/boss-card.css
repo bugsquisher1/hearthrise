@@ -1,0 +1,25 @@
+/* A BOSS'S FIRST FALL (src/shell/windows/boss-card.js): one small card over the World, clear of the fight. ?ui=iron only. */
+:root[data-ui="iron"] .bc:not([hidden]) { position: absolute; z-index: 1; top: 150px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; box-sizing: border-box; width: min(320px, calc(100% - 16px));
+  padding: 10px 12px 12px; pointer-events: auto; color: var(--k-value); font: 400 var(--t-micro)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .bc [hidden] { display: none; }
+:root[data-ui="iron"] .bc > header { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+:root[data-ui="iron"] .bc-face { display: grid; place-items: center; width: 44px; height: 44px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-face > img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc h3 { margin: 0; font: 700 18px/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-title); }
+:root[data-ui="iron"] .bc header p { margin: 2px 0 0; color: var(--k-count); }
+:root[data-ui="iron"] .bc .bc-title { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+:root[data-ui="iron"] .bc-title > i > * { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-title > b { font: 700 14px/1.2 var(--f-label); color: var(--k-title); }
+:root[data-ui="iron"] .bc-title > em { font-style: normal; color: var(--k-count); }
+:root[data-ui="iron"] .bc ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .bc li { display: flex; align-items: center; gap: 6px; }
+:root[data-ui="iron"] .bc li > i { display: block; width: 24px; height: 24px; }
+:root[data-ui="iron"] .bc li > i > * { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc dl { display: grid; gap: 3px; margin: 0; }
+:root[data-ui="iron"] .bc dl > div { display: flex; justify-content: space-between; gap: 10px; }
+:root[data-ui="iron"] .bc dt { color: var(--k-label); }
+:root[data-ui="iron"] .bc dd { display: flex; gap: 8px; margin: 0; }
+:root[data-ui="iron"] .bc dd > b { font-weight: 700; font-variant-numeric: tabular-nums; }
+:root[data-ui="iron"] .bc .hh-intent-msg:empty { display: none; }
+:root[data-ui="iron"] .bc-on { margin: 0; color: var(--k-label); }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) { :root[data-ui="iron"] .bc:not([hidden]) { top: 48px; max-height: calc(100% - 56px); overflow: auto; } }

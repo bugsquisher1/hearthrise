@@ -138,6 +138,7 @@ export const EARLY = {
   nx_ready: 'Heróis Disponíveis',
   nx_stats: 'Estatísticas',
 
+  rd_party: 'Desempenho do Grupo',
   rd_low: 'Vida Mais Baixa',
   rd_low_by: '{pct}% · {monster}',
   rd_unhurt: 'Nenhum Dano Sofrido',

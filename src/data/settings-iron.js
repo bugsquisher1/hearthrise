@@ -20,7 +20,7 @@ import { AMBIENT_VOLUME } from './sounds.js';
 import { discordLinked, discordShown } from './social-settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
-import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, MARK_COLOR, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
+import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, BOSS_KILL_REPORTS, MARK_COLOR, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
 
 export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
 
@@ -61,6 +61,7 @@ const NEW_ROWS = [
   pick('fx.markColor', 'mark', MARK_COLOR),
   slide('sound.fight', 'vfight', SFX_FIGHT), slide('sound.loot', 'vloot', SFX_LOOT), slide('sound.ui', 'vui', SFX_UI), slide('sound.place', 'vamb', AMBIENT_VOLUME), flip('sound.back', 'bg', SOUND_BACK),
   flip('chat.times', 'stamp', CHAT_TIMES), pick('chat.size', 'csize', CHAT_SIZE), flip('chat.filter', 'filter', CHAT_FILTER),
+  flip('ui.bossReports', 'bosskill', BOSS_KILL_REPORTS),
   pick('buy.confirm', 'conf', CONFIRM_OVER),
   ...ALERT_PICKS.map((p) => flip('alert.' + p.id, 'a' + p.id, p)),
   here('screen.full', 'full', 'toggle', { default: false, bind: Object.freeze({ store: 'screen' }), visibleWhen: (ctx) => ctx.doc.fullscreenEnabled === true }),
@@ -103,7 +104,7 @@ const sec = (id, scope, rows, part) => Object.freeze({ id, scope, rows: Object.f
 const page = (id, ...sections) => Object.freeze({ id, sections: Object.freeze(sections) });
 export const PAGES = Object.freeze([
   page('interface',
-    sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
+    sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.bossReports', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
     sec('windows', 'all', ['ui.windowOpacity'])),
   page('hud', sec('hud', 'hero', Object.keys(PLAN), 'plan')),
   page('display', sec('screen', 'device', ['ui.style', 'screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),

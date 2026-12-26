@@ -1,0 +1,123 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/boss-card.js — THE CARD OF A BOSS'S FIRST FALL (?ui=iron), over the World and out of the fight's way: who fell, what he dropped, the fight's
+// own numbers, the title it earned, and on a ground that the hunt goes on. One press closes it, for good (../boss-reports.js, which decides when it stands).
+//
+//   dropsOf(up, loot)                     [[item, count or null]] he dropped, the rarest first (pure). In his hall everything the fight paid is his. On a ground
+//                                         only what no lesser monster carries, and what he drops every time: the server never says which body an item fell from
+//   shownRows(fight, names, hpMax)        [[label, who, value]] of a fight this page showed whole, else none (pure)
+//   tallyRows(cards, heroes, whole_)      the same for a hall, from the server's tally of each hero (pure)
+//   buildCard(doc, glyphs) · patchCard(el, ctx, up) · pressCard(ctx, up, event) -> true when the press closes it
+// ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/bossfight.js';
+import { ITEMS } from '../../data/items.js';
+import { MONSTERS } from '../../data/monsters.js';
+import { callOfHunt } from '../../data/boss-calls.js';
+import { headPathFor } from '../../data/monster-art.js';
+import { rows, text, prop, attr, markup, element } from '../../render/paint.js';
+import { whole, shortTime, secondsWords } from '../../render/format.js';
+import { t } from '../../render/player-text.js';
+import { glyphSvg } from '../launcher.js';
+import { IK } from '../../render/iron-kit.js';
+import { analyzerOf, partyOf } from '../../session/hunt-sections.js';
+import { titlesOf } from '../../session/character-sections.js';
+import { buyTitle, wearTitle } from '../../session/title-intents.js';
+import { nameOf } from '../../session/item-sections.js';
+import { endedSessionOf } from '../../hunt-view/summary-model.js';
+import { refusalText } from '../intent-words.js';
+import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
+import { titleBadgeHtml } from './character/title-art.js';
+import { fightOf, heroesOf, titleOfCall } from '../boss-reports.js';
+
+const DROPS_SHOWN = 6;
+/* one card stands at a time: its title's press on the way, and what the server refused it with */
+const PRESS = { pending: false, msg: '' };
+
+const lesser = (id) => Object.values(/** @type {Record<string, any>} */ (MONSTERS)).some((m) => !m.boss && (m.drops || []).some((d) => d.id === id));
+export function dropsOf(up, loot) {
+  const got = (loot || []).filter((l) => l.count > 0), table = (MONSTERS[up.boss] || {}).drops || [];
+  const his = up.called ? got.map((l) => [l.item, l.count])
+    : table.flatMap((d) => { const l = got.find((x) => x.item === d.id); return l && !lesser(d.id) ? [[d.id, l.count]] : d.ch === 1 ? [[d.id, null]] : []; });
+  const odds = (id) => { const d = table.find((x) => x.id === id); return d ? d.ch : 1; };
+  return his.sort((a, b) => odds(a[0]) - odds(b[0])).slice(0, DROPS_SHOWN);
+}
+
+/* a boss falls in seconds, so its time keeps them: 1m 32s */
+const fightTime = (ms) => (ms < 60000 ? '' : shortTime(Math.floor(ms / 60000) * 60000) + ' ') + secondsWords(Math.floor(ms / 1000) % 60);
+const line = (label, all) => { const sum = all.reduce((n, x) => n + x.n, 0), top = all.slice().sort((a, b) => b.n - a.n)[0];
+  return top && top.n > 0 ? [[t(label), top.name, all.length > 1 ? Math.round(top.n * 100 / sum) + '%' : whole(top.n)]] : []; };
+
+export function shownRows(fight, names, hpMax) {
+  const dealt = fight ? [...fight.dealt.values()].reduce((a, b) => a + b, 0) : 0;
+  /* joined halfway, or a fight he healed out of: its numbers are not the whole fight's */
+  if (!fight || !(hpMax > 0) || dealt < hpMax * 0.97 || dealt > hpMax * 1.25) return [];
+  const of = (map) => [...names].map(([u, name]) => ({ name, n: map.get(u) || 0 }));
+  return [[t('bossfight.vic_time'), '', fightTime(fight.to - fight.from)], ...line('bossfight.vic_dealt', of(fight.dealt)), ...line('bossfight.vic_taken', of(fight.taken))];
+}
+
+export function tallyRows(heroes, whole_) {
+  const ms = Math.max(0, ...heroes.map((h) => h.ms || 0)), of = (k) => heroes.map((h) => ({ name: h.name, n: h.tally[k] || 0 }));
+  return [...(ms > 0 ? [[t('bossfight.vic_time'), '', fightTime(ms)]] : []), ...(whole_ ? [...line('bossfight.vic_dealt', of('dealt')), ...line('bossfight.vic_taken', of('taken'))] : [])];
+}
+
+/* the hall's fight as each of the account's heroes in it has it from the server; `all`: nobody else's hero was in the party */
+function hallOf(ctx, up) {
+  const p = partyOf(ctx.character), heroes = heroesOf(ctx).flatMap((cs) => { const r = endedSessionOf(cs);
+    return r && r.ended && r.hunt === up.run.hunt && r.tally && Math.abs((r.endedMs || 0) - (up.run.endedMs || 0)) < 5000 ? [{ name: nameOf(cs) || '', tally: r.tally, ms: r.endedMs - r.enteredMs }] : []; });
+  return tallyRows(heroes, !p || p.members.length <= heroes.length);
+}
+
+function rowsOf(ctx, up) {
+  if (up.called) return hallOf(ctx, up);
+  const f = fightOf(ctx.character, up.boss), p = partyOf(ctx.character);
+  return f && p ? shownRows(f, new Map(p.members.map((m) => [m.unit, m.name])), MONSTERS[up.boss].hp) : [];
+}
+
+/** The title's press now: 'claim' while a hero has it to claim, 'wear' while one holds it unworn, else null; and the heroes it is for. */
+function titleStep(ctx, id) {
+  const has = heroesOf(ctx).flatMap((o) => { const all = titlesOf(o), r = all && all.rows.find((x) => x.id === id); return r ? [{ o, r }] : []; });
+  const owed = has.filter((x) => !x.r.held && x.r.have >= x.r.kills), bare = has.filter((x) => x.r.held && !x.r.worn);
+  return { act: owed.length ? 'claim' : bare.length ? 'wear' : null, on: owed.length ? owed : bare, words: has.length ? has[0].r.words.replace(/^the /, '') : '' };
+}
+
+export function buildCard(doc, glyphs) {
+  return element(doc, '<section class="bc ik-panel" role="status"><header><span class="bc-face"><img alt="" draggable="false"></span><div><h3></h3><p>' + t('bossfight.vic_fell') + '</p></div>'
+    + '<button type="button" class="hs-close" data-bc="close" aria-label="' + t('controls.close') + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
+    + '<div class="bc-title"><i aria-hidden="true"></i><b></b><button type="button" class="hh-tool" data-bc="title"></button><em>' + t('bossfight.vic_worn') + '</em></div>'
+    + '<div class="bc-drops">' + IK.sec(t('bossfight.vic_drops')) + '<ul></ul></div><dl></dl><p class="hh-intent-msg" aria-live="polite"></p><p class="bc-on">' + t('bossfight.vic_goes_on') + '</p></section>');
+}
+
+export function patchCard(el, ctx, up) {
+  const $ = (q) => el.querySelector(q), call = up.called ? callOfHunt(up.run.hunt) : null, face = headPathFor(up.boss) || '', an = analyzerOf(ctx.character), view = an && (an.party || an.hero);
+  if ($('.bc-face > img').getAttribute('src') !== face) attr($('.bc-face > img'), 'src', face);
+  text($('h3'), call ? call.Boss : MONSTERS[up.boss].name);
+  const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count })));
+  prop($('.bc-drops'), 'hidden', !drops.length);
+  rows($('.bc-drops > ul'), drops, { key: (d) => d[0], build: (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span></li>'),
+    patch: (li, [id, n]) => { text(li.lastElementChild, n === null ? itemName(id) : whole(n) + ' ' + itemNameFor(id, n)); } });
+  rows($('dl'), rowsOf(ctx, up), { key: (r) => r[0], build: () => element(ctx.doc, '<div><dt></dt><dd><span></span><b></b></dd></div>'),
+    patch: (li, r) => { text(li.firstElementChild, r[0]); text(li.querySelector('span'), r[1]); text(li.querySelector('b'), r[2]); } });
+  const id = call && titleOfCall(call), step = id ? titleStep(ctx, id) : null, press = $('.bc-title > button');
+  prop($('.bc-title'), 'hidden', !step);
+  if (step) {
+    markup($('.bc-title > i'), titleBadgeHtml(ctx.glyphs, id)); text($('.bc-title > b'), step.words);
+    prop(press, 'hidden', !step.act); prop($('.bc-title > em'), 'hidden', !!step.act); prop(press, 'disabled', PRESS.pending);
+    text(press, t(step.act === 'wear' ? 'bossfight.vic_wear' : 'bossfight.vic_claim'));
+  }
+  prop($('.bc-on'), 'hidden', up.called);
+  text($('.hh-intent-msg'), PRESS.msg);
+}
+
+export function pressCard(ctx, up, e) {
+  const b = e.target.closest('[data-bc]'), act = b && b.getAttribute('data-bc');
+  if (act) e.stopPropagation();
+  if (act === 'close') { PRESS.msg = ''; return true; }
+  if (act !== 'title' || PRESS.pending) return false;
+  const id = titleOfCall(callOfHunt(up.run.hunt)), step = titleStep(ctx, id);
+  if (!step.act) return false;
+  PRESS.pending = true; PRESS.msg = '';
+  Promise.all(step.on.map(({ o, r }) => (step.act === 'claim' ? buyTitle(ctx.account, o, id, r.price) : wearTitle(ctx.account, o, id)))).then((all) => {
+    const no = all.find((r) => !r.ok);
+    PRESS.pending = false; PRESS.msg = no ? refusalText(no) : '';
+  });
+  return false;
+}

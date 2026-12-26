@@ -1,0 +1,103 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/boss-reports.js — A BOSS'S FIRST FALL, AND THE SWITCH FOR IT (Tyler 2026-12-26: "after the first kill we give a little blurb like this", and "an
+// option to not show boss kill reports").
+//
+//   firstFallOf(ctx)      { boss, called, run } while a boss this account had never beaten has just fallen, else null: on a ground from the server's
+//                         `first_kills` of the hunt that is on, in a boss's hall from the title its first win gives (the server's title row). Once he
+//                         was told (the residue's `bossesTold`, by any of the account's heroes) he never answers again
+//   bossReportOff(ctx)    the hunt this hero just ended is a boss's hall won, with the player's switch off: its report opens by itself no more
+//   createBossMoment(o)   what the shell asks each tick: it draws the card (./windows/boss-card.js, fetched at the first one), notes the fight as it is
+//                         shown, and `holds(ctx)` keeps a won hall's report back until its card is closed
+//
+// The hunt runs on behind the card, and nothing here gates, spends or grants.
+// ════════════════════════════════════════════════════════════════════════
+import { BOSS_KILL_REPORTS } from '../data/play-switches.js';
+import { MONSTERS } from '../data/monsters.js';
+import { TITLES } from '../data/titles.js';
+import { callOfHunt } from '../data/boss-calls.js';
+import { roomOfHunt } from '../data/boss-halls.js';
+import { switchOn } from '../session/player-switch.js';
+import { titlesOf } from '../session/character-sections.js';
+import { endedSessionOf } from '../hunt-view/summary-model.js';
+import { uiIron } from '../render/ui-skin.js';
+import { bodyLoader } from './body-loader.js';
+import { lazySheet } from './lazy-sheet.js';
+import { bossFought } from './widgets/boss-bar.js';
+
+const STAMP = new URL(import.meta.url).search;
+const CARD = bodyLoader(new URL('./windows/boss-card.js', import.meta.url).href + STAMP, 'controls.loading',
+  lazySheet(new URL('../styles/boss-card.css', import.meta.url).href + STAMP, 'boss-card'), false);
+
+export const heroesOf = (ctx) => [ctx.character, ...ctx.peers()].filter((o, i, all) => o && all.indexOf(o) === i);
+const toldTo = (cs) => (cs.record && cs.record.residue && cs.record.residue.bossesTold) || [];
+/** The title a boss's first called win gives, or null. Pure. */
+export const titleOfCall = (call) => Object.keys(TITLES).find((id) => TITLES[id].kills === 1 && TITLES[id].monsters.includes(call.monster)) || null;
+
+export function bossReportOff(ctx) {
+  const end = endedSessionOf(ctx.character);
+  return !!end && end.reason === 'boss_felled' && !!roomOfHunt(end.hunt) && !switchOn(heroesOf(ctx), BOSS_KILL_REPORTS);
+}
+
+export function firstFallOf(ctx) {
+  const run = ctx.character && endedSessionOf(ctx.character), heroes = run ? heroesOf(ctx) : [], told = new Set(heroes.flatMap(toldTo));
+  if (!run || !switchOn(heroes, BOSS_KILL_REPORTS)) return null;
+  if (!run.ended) {
+    const boss = ((run.tally && run.tally.first_kills) || []).find((id) => MONSTERS[id] && MONSTERS[id].boss && !told.has(id));
+    return boss ? { boss, called: false, run } : null;
+  }
+  const call = run.reason === 'boss_felled' ? callOfHunt(run.hunt) : null, title = call && !told.has(call.monster) ? titleOfCall(call) : null;
+  if (!title) return null;
+  /* a series wins more than once before it ends (the server's own count of it) */
+  const all = titlesOf(ctx.character), row = all && all.rows.find((r) => r.id === title), won = Math.max(1, (run.call && run.call.won) || 1);
+  return row && !row.held && row.have >= row.kills && row.have <= won ? { boss: call.monster, called: true, run } : null;
+}
+
+/* THE FIGHT AS IT WAS SHOWN: the blows of the party on the boss and on the party, from the first one on him to his fall. A pause of RESET_MS is a new fight. */
+const RESET_MS = 20000;
+const FIGHTS = new WeakMap();   // character session -> { unit, boss, from, to, dealt, taken }
+function watchFights(cs) {
+  if (!cs.timeline || !cs.timeline.subscribe || FIGHTS.has(cs)) return;
+  FIGHTS.set(cs, null);
+  cs.timeline.subscribe((ev) => {
+    if (ev.type !== 'dmg' && ev.type !== 'kill') return;
+    let f = FIGHTS.get(cs);
+    const boss = cs.timeline.kindOf(ev.t), his = !!(MONSTERS[boss] && MONSTERS[boss].boss);
+    if (ev.type === 'kill') { if (f && ev.t === f.unit) f.to = ev.atMs; return; }
+    if (his && (!f || f.unit !== ev.t || (f.to === null && ev.atMs - f.last > RESET_MS))) FIGHTS.set(cs, f = { unit: ev.t, boss, from: ev.atMs, last: ev.atMs, to: null, dealt: new Map(), taken: new Map() });
+    if (!f || f.to !== null) return;
+    if (his && ev.t === f.unit) { f.last = ev.atMs; f.dealt.set(ev.u, (f.dealt.get(ev.u) || 0) + ev.amount); }
+    else if (!MONSTERS[boss]) f.taken.set(ev.t, (f.taken.get(ev.t) || 0) + ev.amount);
+  });
+}
+/** The last fight with `boss` this page showed from its first blow to his fall, or null. */
+export const fightOf = (cs, boss) => { const f = FIGHTS.get(cs); return f && f.boss === boss && f.to !== null ? f : null; };
+
+/** @param {{ host: HTMLElement, open: () => void }} o  where the card hangs, and what opens the hunt's report */
+export function createBossMoment({ host, open }) {
+  let up = null, el = null, held = false;
+  const close = (ctx) => {
+    const told = up;
+    up = null;
+    if (el) el.hidden = true;
+    if (told) for (const cs of heroesOf(ctx)) if (typeof cs.setResidue === 'function' && !toldTo(cs).includes(told.boss)) cs.setResidue('bossesTold', [...toldTo(cs), told.boss]);
+    if (held) { held = false; open(); }
+  };
+  return {
+    /** Does the report of the hunt that just ended wait for its card? */
+    holds(ctx) { const now = uiIron(ctx.doc) && !CARD.failed() ? firstFallOf(ctx) : null; held = !!now && now.called; return held; },
+    tick(ctx) {
+      const cs = ctx.character;
+      if (!cs || !uiIron(ctx.doc)) return;
+      watchFights(cs);
+      const now = firstFallOf(ctx);
+      /* a claimed title is no longer one to claim: its card stands until it is closed, or another hero or hunt is on screen */
+      if (now) { if (!up || up.boss !== now.boss) up = now; } else if (up && !(up.called && endedSessionOf(cs)?.id === up.run.id)) { up = null; held = false; }
+      if (up && !el && !up.called && bossFought(cs)) return;   // the save can come before his fall is on screen
+      if (up && !CARD.body) { CARD.load(); if (CARD.failed() && held) close(ctx); return; }
+      if (!up) { if (el) el.hidden = true; return; }
+      if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); }); }
+      el.hidden = false;
+      CARD.body.patchCard(el, ctx, up);
+    },
+  };
+}

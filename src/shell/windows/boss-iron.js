@@ -51,7 +51,7 @@ import { head, slotWord } from './hunt-loot.js';
 import { lossRows, patchPenalty, penaltyHtml } from './hunt-facts.js';
 import { hover, tipCard, tipLine, tipRow } from './depth-bits.js';
 import { riskState } from './room-risk.js';
-import { asksCall, lostWith, pickOf, readOf as readCall, underHim } from './boss-call-pane.js';
+import { asksCall, lostNow, needNow, pickOf, readOf as readCall, underHim } from './boss-call-pane.js';
 import { keyDropper, readOf as readHall, weakFoods } from './boss-hall-pane.js';
 import { mountRoom, roomFit } from './boss-room.js';
 
@@ -177,12 +177,13 @@ function noFood(cs) {
   const s = settingsOf(cs), on = s ? s.slots.filter((x) => !x.empty) : [];
   return on.length > 0 && !on.some((x) => x.enabled !== false && x.action.type === 'consume' && (CONSUMABLES[x.action.id] || {}).kind === 'food');
 }
-/** The lines, the ones that cost the fight first: [{ key, head, say, hot, act, slot, words }]. `v`: { F, seats, risk, q, weak (boss-hall-pane.js weakFoods) }. */
+/** The lines, the ones that cost the fight first: [{ key, head, say, hot, act, slot, words }]. `v`: { F, seats, risk, q, weak (boss-hall-pane.js weakFoods), need (boss-call-pane.js needNow) }. */
 export function needsOf(v) {
   const { F, seats, risk, q } = v, out = [], own = seats.filter((s) => s.cs), named = (who, k) => who + ' · ' + t(k);
   const kit = (s) => ({ act: 'boss-loadout', slot: s.cs.slot, words: t('hunts.edit_loadouts') }), d = q && q.danger;
   if (F.kind === 'call' && d) {
-    if (underHim(q, F.row)) { const low = seats.filter((s) => s.level === d.lowest); out.push({ key: 'under', head: t('bossfight.under'), hot: true, say: low.length === 1 ? t('bossfight.under_who', { name: low[0].name, level: d.lowest }) : t('bossfight.under_say', { level: d.lowest }) }); }
+    if (v.need) out.push({ key: 'lost', head: t('bossfight.low_chance'), say: v.need === Infinity ? t('bossfight.low_chance_alone') : t('bossfight.low_chance_say', { risk: t('hunts.stance_' + risk), level: v.need }), hot: true });
+    if (underHim(q, F.row)) { const low = seats.filter((s) => s.level === d.lowest); out.push({ key: 'under', head: t('bossfight.under'), say: low.length === 1 ? t('bossfight.under_who', { name: low[0].name, level: d.lowest }) : t('bossfight.under_say', { level: d.lowest }) }); }
     const bare = d.noFood > 0 ? own.filter((s) => noFood(s.cs)).slice(0, d.noFood) : [], more = d.noFood - bare.length;
     for (const s of bare) out.push({ key: 'food:' + s.key, head: named(s.name, 'bossfight.no_food'), say: t('bossfight.no_food_say'), hot: true, ...kit(s) });
     if (more > 0) out.push({ key: 'food', head: t('bossfight.no_food'), say: t('bossfight.no_food_count', { count: more }), hot: true });
@@ -343,7 +344,7 @@ function patchFoot(det, ctx, F, read, v, side) {
   text(foot.querySelector('.hw-stance-note'), r.said);
   patchPenalty(det, foot.querySelector('.hf-pen'), bold);
   tipsOn(det, Object.fromEntries(STANCE_IDS.map((id) => ['risk-' + id, () => riskTip(det, F, id)])));
-  const why = hall ? held(v) || (side.has ? '' : t('bossfight.need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why, lost = !hall && lostWith(read.q, F.row);
+  const why = hall ? held(v) || (side.has ? '' : t('bossfight.need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why, lost = !hall && lostNow(ctx, v.party, read.q, F.row);
   const go = foot.querySelector('.bf-go'), no = foot.querySelector('.bf-no'), cost = foot.querySelector('.bf-cost');
   text(foot.querySelector('.bf-ask'), asking ? askWords(F, side, bold, lost) : '');
   cls(foot, 'is-asking', asking);
@@ -388,7 +389,7 @@ export function patchBossPage(det, ctx, v) {
   prop(page.querySelector('.bf-advice'), 'hidden', F.kind !== 'hall');
   attr(page, 'aria-label', F.name);
   const side = (F.kind === 'call' ? callSide : hallSide)(det, ctx, F, read, all);
-  patchNeeds(det, needsOf({ F, seats, risk: all.risk, q: 'q' in read ? read.q : null, weak: F.kind === 'hall' && F.row.storeFloor && !v.other ? weakFoods(ctx.character, ctx, v, F.row) : [] }));
+  patchNeeds(det, needsOf({ F, seats, risk: all.risk, q: 'q' in read ? read.q : null, need: F.kind !== 'call' ? null : needNow(ctx, v.party, read.q, F.row), weak: F.kind === 'hall' && F.row.storeFloor && !v.other ? weakFoods(ctx.character, ctx, v, F.row) : [] }));
   patchFoot(det, ctx, F, read, all, side);
   patchRoom(det, ctx, F, v.hunt, seats);
 }

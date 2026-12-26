@@ -71,6 +71,8 @@ export const SETWIN = {
   row_idle_h: 'Anima heróis, moradores e monstros enquanto estão parados.',
   row_names: 'Nomes dos Monstros',
   row_names_h: 'Mostra o nome dos monstros nas caçadas. O nome dos chefes sempre aparece.',
+  row_bosskill: 'Mostrar Relatórios de Chefe',
+  row_bosskill_h: 'Abre o relatório após uma vitória no salão de um chefe. Quando desativado, a vitória ainda aparece no histórico de caçadas.',
   row_every: 'Mostrar Todas as Janelas',
   row_every_h: 'Lista todas as janelas no menu, até as ainda não liberadas.',
   row_stack: 'Manter Várias Janelas Abertas',

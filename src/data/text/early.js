@@ -150,6 +150,7 @@ export const EARLY_TEXT = Object.freeze({
   nx_stats: 'Statistics',
 
   /* THE HUNT REPORT'S DETAILS (windows/report-details.js): label and value rows; {monster} what struck, {skill} the skill an ability needs */
+  rd_party: 'Party Performance',
   rd_low: 'Lowest Health',
   rd_low_by: '{pct}% · {monster}',
   rd_unhurt: 'No Damage Taken',

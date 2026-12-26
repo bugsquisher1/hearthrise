@@ -245,6 +245,7 @@ const twoHeroes = (env) => async (page) => {
   await page.route(/supabase\.co\/.*(hr_boot|hr_load|hr-accrue)/, (r) => {
     const name = r.request().url().split('?')[0].split('/').pop(), body = JSON.parse(r.request().postData() || '{}');
     const say = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    if (name === 'hr-accrue' && env.asked) env.asked.push({ name, body });   // this route answers in the server's place, so the call never reaches its list
     return name === 'hr_boot' ? say(bootAnswer(body, next)) : say(Object.assign(name === 'hr-accrue' ? { accrued: true } : {}, next(name === 'hr_load' ? body.p_slot : body.slot)));
   });
 };
@@ -1187,6 +1188,7 @@ async function upgradeRule({ fails, open, shot }) {
     two.forEach((e, i) => { Object.assign(e, { name: [holder, taker][i], hero_slots: [0, 1], equipment: { weapon: 'bronze_sword', helmet: i ? null : 'bronze_helm' }, inventory: i ? {} : { bronze_helm: 1, rat_tail: 38 } }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: [holder, taker][k] })); });
     two[0].client_state = clone(base.residue);
     if (taker === 'Jory') two[0].client_state.huntSummaries[0].loot.pop();   // the Reinforced Platebody's own name takes two rows, which gives every pick the room
+    two.asked = [];
     const p = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(two) });
     if (!p.up || !(await openReport(p)) || !(await wait(p.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report of one hero of two keeps no helmet');
     else {
@@ -1204,10 +1206,11 @@ async function upgradeRule({ fails, open, shot }) {
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
       p.s.answer = Object.assign({}, p.s.answer, { hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
       if (await p.page.isVisible(act + ' [data-hs-act="rare-don"]')) await p.page.click(act + ' [data-hs-act="rare-don"]');
-      await until(() => sent(p.s, 'hr-accrue', 'equip').length > 0);
+      const equips = () => two.asked.filter((c) => c.body.verb === 'equip');
+      await until(() => equips().length > 0);
       const gave = sent(p.s, 'hr_item_give').map((c) => [c.body.p_slot, c.body.p_to_slot, c.body.p_item, c.body.p_qty].join());
       if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Equip on another hero gave ' + gave.join(' '));
-      const wore = sent(p.s, 'hr-accrue', 'equip').map((c) => (c.body.slot ?? c.body.p_slot) + ' ' + JSON.stringify(c.body.equip));
+      const wore = equips().map((c) => (c.body.slot ?? c.body.p_slot) + ' ' + JSON.stringify(c.body.equip));
       if (wore.length !== 1 || !/^1 .*"helmet":"bronze_helm"/.test(wore[0])) fails.push('EI-15 Equip on another hero wore ' + wore.join(' | '));
     }
     if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));

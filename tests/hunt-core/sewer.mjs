@@ -1232,7 +1232,7 @@ const cases = {
     const ate = say(R({ ...inThicket, supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 }));
     if ((say(R({ ...inThicket, supplies: own(2), carried: { cooked_shrimp: 18 } })) || {}).id === 'first_eat') return 'the food card came at the second meal with 18 left';
     const food = T.slots.findIndex((s) => s.id === 'cooked_shrimp'), shop = T.slots.findIndex((s) => s.id === 'salted_shrimp');
-    const ateWant = 'Cooked Shrimp runs out within the hour. The Shop\'s food is bought after that, for gold. Cooking more in Work saves the gold.';
+    const ateWant = 'Cooked Shrimp runs out within the hour. After that, Shop food is bought with gold. Cooking saves it.';
     if (!ate || ate.id !== 'first_eat' || ate.text !== ateWant || ate.barSlot !== food || shop < 0) return 'the ate card reads ' + JSON.stringify(ate && ate.text) + ', wanted it to start "' + ateWant + '"';
     if ((say(R({ ...inThicket, supplies: own(2) }, 'first_eat')) || {}).id !== 'tamsin_pays') return 'read, the ate card does not give the chain back';
     const drink = T.slots.findIndex((s) => s.id === 'thin_turnip_juice');
@@ -1286,7 +1286,7 @@ const cases = {
     const up = say(R({ ...town, upgrades: ['bronze_platebody'] }));
     if (!up || up.id !== 'equip_upgrades' || up.text !== 'Open Inventory and press Equip upgrades.') return 'the upgrade card reads ' + JSON.stringify(up && up.text);
     const full = say(R({ ...town, stacks: 80, bagCap: 100, bankStacks: 0 }));
-    if (!full || full.id !== 'storage' || full.text !== 'When the bag is full, new finds go to Storage, shared by all heroes. In town, press Sell All Junk in the Shop to make room and earn gold.') return 'the storage card reads ' + JSON.stringify(full && full.text);
+    if (!full || full.id !== 'storage' || full.text !== 'New finds go to Storage once the bag is full. Sell All Junk in the Shop makes room.') return 'the storage card reads ' + JSON.stringify(full && full.text);
     if ((say(R({ ...town, stacks: 80, bagCap: 100, bankStacks: 1 })) || {}).id === 'storage') return 'the storage card is up with a stack stored';
     if ((say(R({ ...inThicket, staminaMs: (M.sessions.STAMINA_LOW_MIN - 1) * 60000 })) || {}).id !== 'stamina_low') return 'low stamina in a hunt shows no card';
     /* a death, through the real envelope (death_log + blessings, the death popup's own numbers) */

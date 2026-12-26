@@ -258,7 +258,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   rows(others.querySelector('.rp-rest'), rest, { key: (h) => String(h.slot), build: () => element(doc, '<li><b></b><span></span></li>'), patch: (li, h) => { text(li.firstElementChild, h.name); text(li.lastElementChild, h.said); } });
   /* ── Loot Kept ── */
   const sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
-  const holds = (r) => [...r.slots, ...(st.given.get(r.it) || [])].map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
+  const holds = (r) => [...r.slots, ...(st.given.get(r.it) || [])].map((s) => account.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
   const holderOf = (r) => { const l = here && r.to ? holds(r).map((o) => nameOf(o) || '') : []; return l.length && !l.includes(r.to) ? t('summary.rp_held', { name: l.join(', ') }) : ''; };
   /* NO HERO CARRIES IT: the hunt's record keeps the find and says what became of it, { how, words }, or null. A running hunt's can still be on its way to
      a bag, so there only what is known of it is said. */
@@ -279,7 +279,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const count = (r) => (cur.live ? r.n : cachesLeft(r, holds(r)) || (here ? 0 : r.n));
   prop(sec2, 'hidden', !kept.length);
   attr(sec2, 'data-first', st.looked ? null : '1');
-  st.plans = () => (here && !cur.live ? kept.map((r) => planOf(holds(r), heroes, r.it, r.to)).filter(Boolean) : []);
+  /* (every hero of the account: the columns beside it change with the pick, and Equip All must not) */
+  st.plans = () => (here && !cur.live ? kept.map((r) => planOf(holds(r), account, r.it, r.to)).filter(Boolean) : []);
   const plans = new Map(st.plans().map((p) => [p.item, p]));
   /* a new player's first find waits for its press, so the press is what shows the upgrade (Tyler 2026-12-25) */
   if (plans.size && !st.loot && !st.looked && isFirst(ctx.character)) st.loot = null;

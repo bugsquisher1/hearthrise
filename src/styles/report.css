@@ -92,7 +92,7 @@
 :root[data-ui="iron"] .rr-auto:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .rr-auto > i { width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); background: url('../../assets/ui/iron/report/check.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
-:root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(18 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-more { display: flex; gap: 8px; margin-top: 6px; }
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
 :root[data-ui="iron"] .rp-act.is-away { visibility: hidden; }   /* the sheet is on a Rare, or on nothing */

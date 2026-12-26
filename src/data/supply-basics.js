@@ -269,10 +269,11 @@ export const SHOP_ARMORY = Object.freeze({
   /* an armor piece but a body, which costs what a weapon does: a set of six is 6.5 h of wage (the banded armor, playtest loop 8) */
   pieceHoursPm: 1000,
   tier: 2,
-  /* not yet Iron Hatchets, Oak Wand, Ironbound Shield, Oakboard Spellbook: Rare reveals (the board's ruling, item 1) */
+  /* every kind's Level 10 rung, its shield and spellbook too (2026-12-25: they waited as Rare reveals, and all drop plainly now, base-drops.js FIRST_WEAPONS) */
   /* the banded step between Iron and Steel (banded-weapons.js): every family, and its armor (banded-armor.js), sold here alone */
   /* the Level 15 step (journeyman-pieces.js): the slots no monster fills, a perk a piece */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', 'iron_javelin', 'iron_scythe', 'oak_grimoire', ...JOURNEYMAN_PIECES,
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', 'iron_javelin', 'iron_scythe', 'oak_grimoire',
+    'iron_hatchets', 'oak_wand', 'ironbound_shield', 'oak_spellbook', ...JOURNEYMAN_PIECES,
     ...BANDED_PIECES]),
 });
 export const armoryHoursPm = (item) => (['weapon', 'body'].includes(ITEMS[item].slot) ? SHOP_ARMORY.hoursPm : SHOP_ARMORY.pieceHoursPm);

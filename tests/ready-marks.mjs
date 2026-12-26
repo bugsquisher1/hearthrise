@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/ready-marks.mjs — WHAT IS READY CARRIES A ! UNTIL IT IS DONE (Tyler 2026-12-25: "if my farm is ready to harvest, give me an !").
+//
+//   node tests/ready-marks.mjs
+//
+//   RM-1  a ripe crop marks the Town group, Farm's line in its menu and the Tasks icon; with none ripe, or once harvested, none does. The newest of the heroes' copies decides
+//   RM-2  each other kind marks its own window's way and no other: Hearth Chest keys (never the Burning Tower's line, never past the week's room, never for a hunting hero), boss
+//         rewards, an outfit piece, a free title, a trade offer, a friend request
+//   RM-3  nothing that costs gold marks: a title with a price
+//   RM-4  another hero's own thing marks no window of the hero on screen, and stands in the Tasks list
+//   RM-5  a number that already stands on an icon stays, and a window the player has not reached has no mark
+//   RM-6  the farm's crate carries the ! on the map, on a thing that stands there, whose tap opens the Farm
+// ci-step: client-guards | Ready marks - a crop, a key or a reward that waits carries a mark until it is taken
+// ci-run: node tests/ready-marks.mjs
+// mutant-anchors: none — no mutant
+// ════════════════════════════════════════════════════════════════════════
+import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
+import { renderLaunchers } from '../src/shell/launcher.js';
+import { actMenu } from '../src/shell/launcher-menu.js';
+import { marksFor, readyKey, readyOf, readyWords } from '../src/shell/ready-marks.js';
+import { tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
+import { readAnswered, readSent } from '../src/session/offer-view.js';
+import { SITE_OPENS } from '../src/data/world/stations.js';
+import { FARM_MARK, farmRipe } from '../src/world/town-farm.js';
+import { farmFieldOf } from '../src/session/farm-sections.js';
+
+let fails = 0;
+const ok = (id, yes, what) => { if (!yes) { fails += 1; console.log('  ✗ ' + id + ' ' + what); } };
+
+const field = (ready, growing = 0) => ({ cap: 12, plot_level: 1, upgrade: null, plots: Array.from({ length: ready + growing }, (_, i) => ({ i, crop: 'turnip', ready: i < ready, ready_in_s: i < ready ? 0 : 600, waterable: false, regrows_left: 0, by: 0, by_name: 'Orla' })) });
+const TALLY = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2026-12-26T00:00:00Z' };
+const hero = (slot, sections = {}, at = '2026-12-25T06:00:00Z') => { const s = { now: at, tally: TALLY, ...sections }; return { slot, read: (k) => s[k] ?? null, record: { residue: { showEveryWindow: { on: true, at: 1 } } } }; };
+const held = (n) => ({ bag: n, storage: 0, ring: 0 });
+const tower = (n, opened = 0) => ({ hunt: 'burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 1, landing_limit_ms: 1, floor_top: 100 }, best_floor: 40, checkpoints: [0],
+  chest: { per_call: 10, cinders: held(0), families: [{ family: 'tower', name: 'Tower Keys', max: 3, held_max: 6, opened, held: n }], keys: [{ key: 'bronze', item: 'bronze_key', name: 'Bronze Key', from: 40, family: 'tower', held: held(n), stokes: [], ready: true }] } });
+const factions = (ms) => ({ faction: 'holly', standing: { holly: ms }, pieces: [{ id: 'holly_cape', faction: 'holly', need_ms: 100, held: false }] });
+const title = (price, have = 1) => ({ rows: [{ id: 'grate_thief', words: 'the Sewerlord', price, kills: 1, have, held: false }] });
+
+const ctxOf = (heroes, account = {}) => {
+  const acc = Object.assign({ characters: () => heroes }, account);
+  return { wm: { openIds: () => [], rows: () => SHELL_WINDOWS, isOpen: () => false }, peers: () => heroes, character: heroes[0], account: acc, glyphs: {}, hud: { isShown: () => true } };
+};
+/* the row with group `g`'s menu open, as a press opens it */
+function opened(ctx, g) {
+  const el = { isConnected: false, querySelector: () => null, querySelectorAll: () => [], hasAttribute: () => true, ownerDocument: null };
+  actMenu(ctx, el, 'launch-group', { type: 'click', detail: 1, timeStamp: 1e6 }, { getAttribute: () => g }, () => '');
+  return renderLaunchers(ctx);
+}
+/** Every press of the bar that carries a !, by what it opens (a tab's line by both). */
+const marked = (html) => (html.match(/<button[^]*?<\/button>/g) || []).filter((b) => />!<\/span>/.test(b))
+  .map((b) => (/data-hs-group="([^"]+)"/.exec(b) || [])[1] || (/data-hs-open="([^"]+)"/.exec(b) || [])[1] + ((/data-hs-tab="([^"]+)"/.exec(b) || ['', ''])[1] && ':' + /data-hs-tab="([^"]+)"/.exec(b)[1])).sort().join();
+const way = (ctx, g) => marked(g ? opened(ctx, g) : renderLaunchers(ctx));
+const taskMark = (ctx) => (/<b class="hk-n">([^<]*)</.exec(tasksIconHtml(ctx)) || [])[1] || '';
+
+/* RM-1 */
+const ripe = ctxOf([hero(0, { farm_land: field(2, 1) })]);
+ok('RM-1', way(ripe) === 'town' && way(ripe, 'town') === 'farm,town', 'two ripe plots mark ' + way(ripe, 'town'));
+ok('RM-1', taskMark(ripe) === '!' && /2 plots ready to harvest/.test(tasksIconHtml(ripe)), 'the Tasks icon carries "' + taskMark(ripe) + '"');
+ok('RM-1', /data-tip="Town · 2 plots ready to harvest"/.test(renderLaunchers(ripe)), 'Town\'s hover does not say what is ready');
+for (const [what, f] of [['growing crops', field(0, 3)], ['an empty field', field(0)], ['no field', null]]) { const c = ctxOf([hero(0, { farm_land: f })]); ok('RM-1', way(c, 'town') === '' && taskMark(c) === '' && readyKey(c) === '', what + ' marks ' + way(c, 'town')); }
+const stale = [hero(0, { farm_land: field(2) }), hero(1, { farm_land: field(0, 2) }, '2026-12-25T06:05:00Z')];
+ok('RM-1', readyKey(ctxOf(stale)) === '' && readyKey(ctxOf([...stale].reverse())) === '', 'an older copy of the field still marks it after the harvest');
+
+/* RM-2 */
+const keys = (n, used, more = {}) => ctxOf([hero(0, { tower: tower(n, used), ...more })]);
+ok('RM-2', way(keys(2, 0), 'town') === 'tower:chest,town', 'two keys mark ' + way(keys(2, 0), 'town'));
+ok('RM-2', marksFor(keys(5, 1))[0].n === 2 && way(keys(2, 3), 'town') === '' && way(keys(0, 0), 'town') === '', 'a key counts past the week\'s room, or none held marks');
+ok('RM-2', way(keys(2, 0, { hunt: { session_id: 's', hunt_id: 'mill_cellar', ended: false } }), 'town') === '', 'a hunting hero, who can open no chest, is told to');
+ok('RM-2', way(ctxOf([hero(0, { world_boss: { due: 1 } })])) === 'hunts' && way(ctxOf([hero(0, { world_boss: { due: 0 } })])) === '', 'the World Boss\'s rewards mark ' + way(ctxOf([hero(0, { world_boss: { due: 1 } })])));
+ok('RM-2', way(ctxOf([hero(0, { clan_boss: { owed: { item: 'x', qty: 1 } } })]), 'social') === 'clan,social', 'the Clan Boss\'s reward marks another way');
+ok('RM-2', way(ctxOf([hero(0, { factions: factions(100) })])) === 'character' && way(ctxOf([hero(0, { factions: factions(99) })])) === '', 'an outfit piece earned marks another way, or before it is earned');
+ok('RM-2', way(ctxOf([hero(0, { titles: title(0) })])) === 'character' && way(ctxOf([hero(0, { titles: title(0, 0) })])) === '', 'a free title earned marks another way, or before it is earned');
+const friends = { social: { friends: { incoming: () => [{ id: 'a' }] } } }, asked = ctxOf([hero(0)], friends);
+ok('RM-2', way(asked, 'social') === 'friends,social' && taskMark(asked) === '', 'a friend request marks ' + way(asked, 'social') + ' and Tasks "' + taskMark(asked) + '"');
+const offered = ctxOf([hero(0)]), offer = (n) => readAnswered(offered.account, readSent(offered.account), { for_you: [], for_you_total: n, yours: [] });
+offer(2);
+ok('RM-2', way(offered, 'town') === 'market,town' && taskMark(offered) === '', 'a trade offer marks ' + way(offered, 'town'));
+offer(0);
+ok('RM-2', way(offered, 'town') === '', 'an offer answered keeps its mark');
+
+/* RM-3 */
+ok('RM-3', readyKey(ctxOf([hero(0, { titles: title(1500) })])) === '', 'a title sold for gold is marked');
+
+/* RM-4 */
+const other = ctxOf([hero(0), hero(1, { tower: tower(1) })]);
+ok('RM-4', way(other, 'town') === '' && taskMark(other) === '!' && readyOf(other)[0].slot === 1, 'another hero\'s key marks ' + (way(other, 'town') || 'nothing') + ', Tasks "' + taskMark(other) + '"');
+
+/* RM-5 */
+const bag = hero(0, { titles: title(0), talents: null }), young = ctxOf([Object.assign(hero(0, { farm_land: field(1), path: { step: 0 } }), { record: { residue: {} } })]);
+ok('RM-5', way(ctxOf([bag])) === 'character', 'a mark leaked to another icon');
+ok('RM-5', readyOf(young).every((r) => renderLaunchers(young).includes('data-hs-group="town"') && r.win === 'farm'), 'a window not reached is marked');
+
+/* RM-6 */
+ok('RM-6', farmRipe(farmFieldOf(hero(0, { farm_land: field(1) }))) && !farmRipe(farmFieldOf(hero(0, { farm_land: field(0, 2) }))) && !farmRipe(null), 'the map\'s mark is not the ripe crop\'s');
+ok('RM-6', Object.entries(SITE_OPENS).some(([at, o]) => at.endsWith(':' + FARM_MARK.x + ',' + FARM_MARK.y) && o.window === 'farm'), 'the mark stands on ' + JSON.stringify(FARM_MARK) + ', which opens no Farm');
+for (const r of [...readyOf(ripe), ...readyOf(keys(1, 0)), ...readyOf(asked)]) ok('RM-6', !/shell\.|\{/.test(readyWords(r)), 'no words for ' + r.id);
+
+console.log(fails ? 'ready-marks: ' + fails + ' red' : 'ready-marks: green');
+process.exit(fails ? 1 : 0);

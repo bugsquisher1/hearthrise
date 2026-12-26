@@ -43,6 +43,7 @@ import { typeWords } from '../inventory/item-facts.js';
 import { patchBoard, actBoard, orderXp, pickFor } from './order.js';
 import { suppliesHtml, patchSupplies } from './supplies.js';
 import { afterHtml, afterPress, patchAfter } from './after.js';
+import { watchTips, tipAttrs } from './tips.js';
 import { tiersHtml, tiersAskHtml, patchTiers, actTiers, benchOf, TOOL_ITEMS } from './benches.js';
 
 /* THE RACK'S ORDER: the trades that ship, gathering first then making, as the prototype hung them */
@@ -140,7 +141,7 @@ function patchCrew(root, ctx, view, picked) {
 }
 
 /* A job's line in the list: its goods, their name, and one short line: what they are for, why the job is shut, or that it works */
-const jobHtml = (doc, g, r) => element(doc, '<li class="wk-job-li"><button type="button" role="option" class="wk-job" data-hs-act="wjob" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '">'
+const jobHtml = (doc, g, r) => element(doc, '<li class="wk-job-li"><button type="button" role="option" class="wk-job" data-hs-act="wjob" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '" data-wk-item="' + esc(r.face) + '">'
   + '<span class="ik-sock wk-job-ic">' + itemIconHtml(g, r.face) + '</span><span class="wk-job-w"><b class="wk-job-name"></b><small class="wk-job-line"></small></span></button></li>');
 
 /* THE NEXT JOB THE TRADE OPENS: the quotes' own lead (a Level or a hunting ground's record), else, while the quotes refuse every row for another
@@ -196,7 +197,7 @@ function patchProg(root, ctx, st, trade, gain) {
   const lead = leadOf(st, trade), next = prog.querySelector('.wk-prog-next');
   if (lead) {
     const name = goodsName(lead.face, lead.name);
-    markup(next, esc(t('bench.next_unlock_n')) + ' <b>' + esc(name) + '</b>' + (lead.quote && ['band_locked', 'bench_locked'].includes(lead.quote.error) ? '<small class="wk-gate">' + esc(shutWords(st.cs, lead)) + '</small>'
+    markup(next, esc(t('bench.next_unlock_n')) + ' <b' + tipAttrs(esc(lead.face)) + '>' + esc(name) + '</b>' + (lead.quote && ['band_locked', 'bench_locked'].includes(lead.quote.error) ? '<small class="wk-gate">' + esc(shutWords(st.cs, lead)) + '</small>'
       : ' ' + esc(t('bench.next_at_level', { level: whole(lead.rLevel) }))));
   } else markup(next, tr ? esc(t('bench.next_none')) : '');   // markup only: paint.js keeps text() and markup() apart, and a mix skips a redraw
   const gw = prog.querySelector('.wk-prog-gain');
@@ -237,6 +238,7 @@ function patchBench(root, ctx, st, view, trade) {
 export function patchIron(root, ctx, st0) {
   const view = viewOf(st0.sc), cs = heroOf(ctx, view), st = cs === st0.cs ? st0 : readOf(cs, st0.sc), sc = st.sc, doc = root.ownerDocument;
   if (!root.querySelector('.wk-rack')) build(root);
+  watchTips(root, cs);
   askJobQuotes(ctx.account, cs, root.getAttribute('data-asked') !== String(cs.slot), () => ctx.refresh('skills-trade'));
   attr(root, 'data-asked', String(cs.slot));
   patchCrew(root, ctx, view, cs);

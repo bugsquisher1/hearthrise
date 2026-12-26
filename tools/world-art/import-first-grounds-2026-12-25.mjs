@@ -11,7 +11,7 @@
 //   specks     a loose crumb the model drew beside the body is dropped (`crumb`, a share of the body)
 //   colours    snapped to the colours the creature's eight stills wear (plus its row's `also`), so a clip can't shimmer or turn a mace to an axe
 //   the floor  no pixel under the contact row, no foot more than HOP over it: the frame moves up or down whole, never redrawn
-//   the idle   idle-clip.mjs idleFrames, as every creature's
+//   the idle   idle-clip.mjs idleFrames, as every creature's; one that bobs or steps on the spot breathes instead (steady-gait.mjs), and a walk keeps to its own width
 // Repeatable: every file is a function of art/world-src and PICKS. Then: build.mjs --set <set>, tests/world-assets.mjs.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
@@ -21,7 +21,8 @@ import { ROOT, ART_DIR } from './build.mjs';
 import { lock, snapTo } from './lock.mjs';
 import { measureFrame, countBelow } from './measure.mjs';
 import { idleFrames } from './idle-clip.mjs';
-import { holdLegs } from './idle-legs.mjs';
+import { holdLegs, KNEE_ROWS } from './idle-legs.mjs';
+import { calm, breath, steadyWalk } from './steady-gait.mjs';
 import { PICKS } from './first-grounds-picks-2026-12-25.mjs';
 import { CLASSES, FACINGS } from '../../src/data/world/art-budget.js';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
@@ -60,6 +61,41 @@ function swept(img, share) {
   }
   const least = share * Math.max(0, ...sizes), out = createImage(w, h);
   for (let i = 0; i < w * h; i++) if (of[i] >= 0 && sizes[of[i]] >= least) out.data.set(img.data.subarray(i * 4, i * 4 + 4), i * 4);
+  return out;
+}
+
+/**
+ * A drawing made larger than its kind stands (`shrink`: 3/4, 7/8), brought down to size on the game's own grid: each new pixel takes the one colour
+ * that covers most of the patch it stands for, a dark one counted a third more so an outline never breaks. Nothing is blended, so no new colour and
+ * no soft edge comes of it; a drawing is brought down once, here, and never in the game.
+ */
+function brought(img, k) {
+  const w = Math.round(img.width * k), h = Math.round(img.height * k), out = createImage(w, h), s = 1 / k, d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const votes = new Map();
+    for (let j = Math.floor(y * s); j < Math.min(img.height, (y + 1) * s); j++) for (let i = Math.floor(x * s); i < Math.min(img.width, (x + 1) * s); i++) {
+      const a = (j * img.width + i) * 4, share = (Math.min((x + 1) * s, i + 1) - Math.max(x * s, i)) * (Math.min((y + 1) * s, j + 1) - Math.max(y * s, j)), solid = d[a + 3] >= ALPHA_CUT;
+      const key = solid ? (d[a] << 16) | (d[a + 1] << 8) | d[a + 2] : -1;
+      votes.set(key, (votes.get(key) || 0) + share * (solid && d[a] + d[a + 1] + d[a + 2] < 150 ? 1.35 : 1));
+    }
+    const [top] = [...votes].reduce((a, b) => (b[1] > a[1] ? b : a));
+    if (top >= 0) out.data.set([top >> 16, (top >> 8) & 255, top & 255, 255], (y * w + x) * 4);
+  }
+  return out;
+}
+
+/**
+ * A strand one pixel thick inside its outline (`strand`, a rat's tail), filled out to two before `shrink`: at 3/4 the outline won every vote for half the
+ * frames, and the tip blinked between flesh and black. Its lower or right outline takes the strand's own colour, so no colour is new.
+ */
+function filled(img) {
+  const out = createImage(img.width, img.height), W = img.width; out.data.set(img.data);
+  const kind = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= img.height) return 0; const i = (y * W + x) * 4; return img.data[i + 3] < ALPHA_CUT ? 0 : img.data[i] + img.data[i + 1] + img.data[i + 2] < 150 ? 1 : 2; };
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < W; x++) for (const [i, j] of [[0, 1], [1, 0]]) {
+    if (kind(x, y) !== 1 || kind(x + i, y + j) || kind(x - i, y - j) !== 2 || kind(x - 2 * i, y - 2 * j) !== 1 || kind(x - 3 * i, y - 3 * j)) continue;
+    const from = ((y - j) * W + x - i) * 4;
+    out.data.set(img.data.subarray(from, from + 4), (y * W + x) * 4);
+  }
   return out;
 }
 
@@ -113,10 +149,12 @@ function toFloor(img, ay, tips = 0, hop = HOP) {
 /** One creature: its sheet, its sidecar, and what the reader should know about it. */
 export function importOne(id, row) {
   const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03, tips = row.spindly || 0;
-  const dirOf = (clip, d) => { const take = ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all; return join(ROOT, MOVES, row.from, clip + (take ? '.' + take : ''), NAME[d]); };
+  const folder = (clip, d, take) => join(ROOT, MOVES, row.from, clip + (take > 1 ? '.' + take : ''), NAME[d]);
+  /* the take a facing lays: the one its row names, else (`newest`) the last one drawn, else the first */
+  const dirOf = (clip, d) => folder(clip, d, ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all ?? (row.newest ? [8, 7, 6, 5, 4, 3, 2].find((n) => existsSync(folder(clip, d, n))) : 1) ?? 1);
   /* `swap` { clip: { facing: other clip } }: a facing whose own drawing went wrong takes another clip's */
   const raw = (clip, d) => read(((row.swap || {})[clip] || {})[d] || clip, d);
-  const read = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f))));
+  const read = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f)))).map((im) => (row.shrink ? brought(row.strand ? filled(im) : im, row.shrink) : im));
   /* a facing never drawn (a creature the same on both sides) stands as its twin's still, turned over */
   const first = (d) => (existsSync(dirOf('idle', d)) ? raw('idle', d)[0] : flipX(raw('idle', row.mirror.idle[d])[0]));
   const stills = Object.fromEntries(FACINGS.map((d) => [d, lock(swept(first(d), share), 'native')]));
@@ -149,11 +187,15 @@ export function importOne(id, row) {
     /* `mirror` { clip: { facing: facing } }: a creature the same on both sides may lay its other side's better drawing, turned over */
     const twin = (row.mirror || {})[name] || {}, side = (row.turn || {})[name] || {};
     for (const d of FACINGS.filter((f) => !twin[f] && !side[f])) {
-      const src = raw(name, d);
+      const drawn = raw(name, d), src = name === 'idle' && (def.by || {})[d] ? def.by[d].map((i) => drawn[i]) : drawn;   // an idle's `by` names the frames it may lie on
       if (name === 'idle') {
         const still = laid(src[0], d, `idle ${d}`, []), at = markAt(d).map(([x, y, hex]) => [x + seat[d][0], y + seat[d][1], hex]);
-        clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir).frames.map((f) => (at.length ? marked(f, still, at) : f));
-        if (row.spindly) clips.idle.frames[d] = clips.idle.frames[d].map((im, i) => { const dy = toFloor(im, ay, tips, i ? HOP : 1), o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
+        const drawnIdle = (keep) => idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir, keep).frames
+          .map((im, i) => { const dy = row.spindly ? toFloor(im, ay, tips, i ? HOP : 1) : 0; if (!dy) return im; const o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
+        const stands = (fr) => calm(fr, row.holdLegs ? ay - KNEE_ROWS : fh);
+        const attempt = (keep) => { try { return drawnIdle(keep); } catch { return null; } };   // no loop of this clip moves enough, or stands still enough
+        const steady = row.hover ? drawnIdle() : [attempt(), attempt(stands)].find((fr) => fr && stands(fr)) || breath(still);
+        clips.idle.frames[d] = steady.map((f) => (at.length ? marked(f, still, at) : f));
         continue;
       }
       if (name === 'death' && row.melt) {
@@ -164,6 +206,7 @@ export function importOne(id, row) {
       }
       const lay = (def.by || {})[d] || def.lay;
       clips[name].frames[d] = lay.map((i) => laid(i ? src[Math.min(i, src.length - 1)] : raw('idle', d)[0], d, `${name} ${d} ${i}`));
+      if (name === 'walk' && !row.hover) clips.walk.frames[d] = steadyWalk(clips.walk.frames[d]);
       if (name === 'death') { clips.corpse ||= { ...CLIPS.corpse, frames: {} }; clips.corpse.frames[d] = [laid(src[(def.by || {})[d] ? lay[lay.length - 1] : src.length - 1], d, `corpse ${d}`)]; }
     }
     for (const [d, of] of Object.entries(twin)) for (const c of name === 'death' ? ['death', 'corpse'] : [name]) clips[c].frames[d] = clips[c].frames[of].map(turned);

@@ -8,7 +8,10 @@
 //   copiesOf(free, p)      `p` and the Rares of its cell, `p` last: a sale stopped half way leaves the cell where it stands
 //   breakAll(...)          ONE hr_piece_break a Rare, stopping at the first the server refuses
 //   pickedRares(st)        { cells, pieces }: the picked cells still in the bag, and every piece they stand for
-//   rarePlan(st)           what a sale of them comes to: { list, total, unpriced, over } (the server's prices, its sales left today)
+//   rarePlan(st)           what a sale of them comes to: { list, total, unpriced, over, locked } (the server's prices, its sales left today; a locked one is
+//                          never in it, 2950-rare-lock.sql)
+//   allLocked(st, ids, pieces)   is everything picked locked: the Lock tool then unlocks
+//   lockPicked(st, ids, pieces, on)   the stacks not there yet (ONE hr_item_lock_many), then the Rares (ONE hr_piece_lock), the first refusal ending it
 //   planStands(st, plan)   is every Rare of a sale still free at the price it was asked at?
 //   putAway(...)           the whole selection into Storage: the stacks (ONE hr_bank_move_many), then the Rares (ONE ask)
 //   sellPicked(...)        the stacks (ONE sale), then ONE hr_piece_sell a Rare, stopping at the first the server refuses
@@ -19,8 +22,8 @@ import { refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord, traitWords } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
-import { sellPiece, breakPiece, storePieces } from '../../../session/piece-intents.js';
-import { moveStorageMany } from '../../../session/storage-intents.js';
+import { sellPiece, breakPiece, storePieces, lockPieces } from '../../../session/piece-intents.js';
+import { moveStorageMany, lockItems } from '../../../session/storage-intents.js';
 import { stackPieces } from './doll.js';
 import { chestVerbs } from './piece-acts.js';
 import { selectedIds } from './selection.js';
@@ -54,14 +57,26 @@ export function pickedRares(st) {
 }
 
 export function rarePlan(st) {
-  const { pieces } = pickedRares(st), priced = pieces.filter((p) => p.sell !== null);
+  const { pieces: all } = pickedRares(st), pieces = all.filter((p) => !p.locked), priced = pieces.filter((p) => p.sell !== null);
   const list = priced.slice(0, pieces.length ? piecesOf(st.cs).sellLeft : 0);
-  return { list, total: list.reduce((n, p) => n + p.sell, 0), unpriced: pieces.length - priced.length, over: priced.length - list.length };
+  return { list, total: list.reduce((n, p) => n + p.sell, 0), unpriced: pieces.length - priced.length, over: priced.length - list.length, locked: all.filter((p) => p.locked) };
+}
+export const allLocked = (st, ids, pieces) => ids.every((id) => !!st.rules && st.rules.locked.has(id)) && pieces.every((p) => p.locked);
+
+/** Lock or unlock the picked stacks and Rares that are not there yet. @returns {Promise<{ok: boolean, count?: number}>} */
+export async function lockPicked(st, ids, pieces, on) {
+  const stacks = ids.filter((id) => st.rules.locked.has(id) !== on), rares = pieces.filter((p) => p.locked !== on);
+  if (!rares.length) return lockItems(st.account, st.cs, stacks, on);
+  if (stacks.length) {
+    const r = await lockItems(st.account, st.cs, stacks, on);
+    if (!r.ok) return r;
+  }
+  return lockPieces(st.account, st.cs, rares.slice(0, PUT_MAX), on);
 }
 
 export function planStands(st, plan) {
   if (!plan || !plan.list.length) return true;
-  const now = new Map(free(st).map((p) => [p.id, p.sell]));
+  const now = new Map(free(st).filter((p) => !p.locked).map((p) => [p.id, p.sell]));
   return plan.list.length <= piecesOf(st.cs).sellLeft && plan.list.every((p) => now.get(p.id) === p.sell);
 }
 

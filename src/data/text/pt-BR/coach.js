@@ -172,7 +172,7 @@ export const COACH = {
   sewer_away_title: 'Caça Offline',
   sewer_away: 'O grupo segue caçando com o jogo fechado, até o Vigor ou os suprimentos acabarem.',
   sewer_work_title: 'Trabalho na Cidade',
-  sewer_work: 'Pressione Sair da Caçada em um herói. O grupo continua caçando.',
+  sewer_work: 'Heróis na cidade podem cozinhar, fabricar e coletar. Serviços na cidade gastam Tempo de Serviço, não Vigor.',
   next_sewer_work: 'Cozinhe Comida na Cidade',
   cook_food_title: 'Cozinhe Comida',
   cook_food: 'Abra Trabalho, vá em Serviços e comece Cozinhar Camarão. Comida própria poupa ouro.',

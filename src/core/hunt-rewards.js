@@ -13,7 +13,7 @@
 //          LEVEL, and nothing else (Level comes from kills only)
 //   dmg    a hero's blow on a monster: Melee or Ranged XP (the weapon family's
 //          skill, src/data/skills.js FAMILY_SKILL) per HP removed; a magic
-//          weapon pays nothing here. The lifetime crit count for a crit blow.
+//          weapon pays nothing here.
 //   dmg / miss  a monster's blow at an ARMOURED hero: Defense XP scaled by the
 //          attacker's level (MONSTERS[*].level), a blow a shield turns aside
 //          (a miss on a shield-holder) paying COMBAT_XP.blockMult times more; a
@@ -267,7 +267,7 @@ function payDrops(present, ids, lead, row, ctx, world, atMs, monId) {
    swing (payKill's coin remainder starts there), so the turns move kill by kill, two guarantees land on two seats, and any cut of the
    windows deals the same. Each roller takes its dealt units first, then rolls its other rows; its stream draws only for those.
    ITS OWN WAY (prize-fit.js lootShareOf; 12-targets 33): a roller lands the gear its worn weapon, shield and armor weight wear at the row's whole
-   pace, and another weight's plain armor at a share of it (loot-bands.js OFF_WEIGHT_PM). Any other piece of
+   pace, and another weight's plain armor and another kind of plain weapon at a share of it (loot-bands.js OFF_WEIGHT_PM, OFF_WEAPON_PM). Any other piece of
    another way draws its die like any row and lands nothing, for this hero and no other, so every roller draws what it always drew and its
    pace on each piece of its way is unchanged. No gear row is a guarantee (tests/personal-loot-play.mjs PLP-6), so a dealt row is never filtered. */
 function payPersonal(present, ids, row, ctx, world, atMs, monId) {
@@ -380,7 +380,6 @@ export function rewardSwing(members, events, world, ctx) {
           const skill = hitSkillOf(m.family, ev.ability);
           if (skill) call(m.fx, 'addXp', skill, share(ev.amount * COMBAT_XP.hitXpPerDamage));
         }
-        if (m && ev.crit === true) { m.state.stats = m.state.stats || {}; m.state.stats.crits = (m.state.stats.crits || 0) + 1; }
         /* A status tick (`dot`: poison, burn, bleed) is not a blow: it trains no Defense (Tyler 2026-10-22). */
         const hit = ev.dot === true ? null : members.get(ev.t);
         const d = hit ? defenseXp(hit, unitOf(ev.u), false, ctx) : 0;

@@ -58,9 +58,14 @@ export const BAND_TARGETS = Object.freeze({
 });
 
 /* ANOTHER WEIGHT'S ARMOR (lane/hunt-drops 2026-12-20, the approved drops redesign): under personal loot a hero lands its own weight's plain armor
-   at the row's whole pace and each other weight's at this share of it, permille (250; band 150 to 500), so a bag holds pieces for another seat
-   or another player. Weapons and off-hands of another way, and every named piece, still land for their own way alone (src/core/prize-fit.js) */
-export const OFF_WEIGHT_PM = 250;
+   at the row's whole pace and each other weight's at this share of it, permille (band 150 to 500), so a bag holds pieces for another seat or
+   another player.
+   ANOTHER KIND OF WEAPON (Tyler, 2026-12-24: "make sure all weapons are lootable cause it don't feel that way at all"): a plain ladder weapon,
+   shield or spellbook the hero does not fight with lands at OFF_WEAPON_PM of its pace. At none, a party only ever found the kinds in its own
+   hands (live, 458 hero-hours of the Glade: 80 swords, 1 pair of hatchets, no wand). The armor share went 250 to 150 to pay for it, so what
+   an hour's finds sell for stays where it was. Every named piece still lands for its own way alone (src/core/prize-fit.js) */
+export const OFF_WEIGHT_PM = 150;
+export const OFF_WEAPON_PM = 200;
 
 /* A SLOT'S HOME (designer 2026-10-23): each Scarce slot on a ground has ONE home a player can learn: one monster, or
    the ground's few slow monsters as one named group (LOOT_GROUPS), each carrying the slot's full set. A monster carries

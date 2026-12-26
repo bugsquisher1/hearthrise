@@ -243,9 +243,10 @@ async function pure(base) {
     if (!M.BD.draftOf(srv.cs).pending) fails.push('HS-7 Configure action stayed on while its intent was in flight');
     if (release) release();
     await settle();
+    /* Power Strike hits one, so its saved count of targets hit is sent back as the count in range (played-slot.js) */
     const sl = srv.sent[0];
     if (srv.sent.length !== 1 || !Array.isArray(sl) || sl.length !== 20 || JSON.stringify(sl[2].conditions) !== '[{"metric":"self_hp_pct","op":"lt","value":40}]'
-      || JSON.stringify(sl[0]) !== JSON.stringify({ action: FIXTURE.hunt_settings.slots[0].action, conditions: FIXTURE.hunt_settings.slots[0].conditions, join: 'and' })) {
+      || JSON.stringify(sl[0]) !== JSON.stringify({ action: FIXTURE.hunt_settings.slots[0].action, conditions: FIXTURE.hunt_settings.slots[0].conditions.map((c) => ({ ...c, metric: c.metric === 'enemies_in_aoe' ? 'enemies_in_range' : c.metric })), join: 'and' })) {
       fails.push('HS-7 the save sent ' + JSON.stringify(srv.sent).slice(0, 300));
     }
     if (!closed || M.BD.draftOf(srv.cs).pending || M.BD.draftOf(srv.cs).open !== null) fails.push('HS-7 after the server confirmed, the slot did not show the server’s new test and close');

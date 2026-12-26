@@ -69,6 +69,9 @@
 .rw-option span { display: block; }
 .rw-option .rw-two { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; }
 .rw-option small { font-size: inherit; font-weight: 400; color: var(--gold-2); }
+/* a Talent still to be chosen carries a ring, filled on the picked one */
+.rw-option.is-open > b::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: 2px; border: 2px solid var(--gold-2); border-radius: 50%; }
+.rw-option.is-open.is-sel > b::after { background: var(--gold-2); }
 .rw-option:disabled { opacity: .55; cursor: default; }
 .rw-deeds { flex: none; display: grid; gap: 6px; }
 .rw-act { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

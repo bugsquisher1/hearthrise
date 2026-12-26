@@ -23,7 +23,7 @@ import { fold } from '../../../data/lang.js';
 import { t } from '../../../render/player-text.js';
 import { sideName } from '../../faction-words.js';
 import { hideTip } from '../item-tip.js';
-import { draftOf, wornLook, colorsShown, facingOf, askPrice, actOutfit } from './outfit.js';
+import { draftOf, wornLook, colorsShown, facingOf, askPrice, actOutfit, giftDoorHtml, patchGiftDoor } from './outfit.js';
 import { addonChoices, versionWhy, wardrobeIds } from './outfit-looks.js';
 import { GLOW_HTML, patchGlow } from './glow.js';
 import { actMount, mountLines } from './mount.js';
@@ -39,7 +39,7 @@ export function outfitTabHtml() {
   return '<div class="ic-outfit"><div class="ic-a"><div class="ic-doll">' + nicheHtml('ic-preview') + '</div><div class="ic-turn">' + turn(-1, '‹', t('character.rotate_left')) + '<span class="ic-mut">' + esc(t('character.rotate'))
     + '</span>' + turn(1, '›', t('character.rotate_right')) + '</div>'
     + '<section class="ic-mounts" hidden>' + IK.sec(t('mounts.head')) + '<ul class="ic-stalls" aria-label="' + esc(t('mounts.head')) + '"></ul><div class="ic-ridden"></div></section></div>'
-    + '<div class="ic-b"><div class="ic-find">' + IK.search({ placeholder: t('character.search'), label: t('sheet.search_outfits'), attrs: { 'data-hs-act': 'of-search' } })
+    + '<div class="ic-b">' + giftDoorHtml() + '<div class="ic-find">' + IK.search({ placeholder: t('character.search'), label: t('sheet.search_outfits'), attrs: { 'data-hs-act': 'of-search' } })
     + '<label class="ic-check"><input type="checkbox" data-hs-act="of-owned"> ' + esc(t('character.owned_only')) + '</label></div><ul class="ic-looks"></ul><p class="ic-mut ic-none" hidden>' + esc(t('character.none_found')) + '</p></div>'
     + '<div class="ic-c"><div class="ic-look"></div><div class="ic-dyes"></div>' + GLOW_HTML + '<div class="ic-acts"></div></div></div>';
 }
@@ -97,6 +97,7 @@ function patchMounts(root, ctx, sc, book) {
 export function patchOutfitTab(root, ctx, sc, book, art, again) {
   const cs = ctx.character, o = outfitOf(cs), f = factionOf(cs), d = draftOf(cs, sc), role = roleOf(cs), noVersion = versionWhy(d.outfit, role);
   const owned = !!o && o.owned.has(d.outfit), base = outfitOfLook(d.outfit), row = OUTFIT_ROWS[d.outfit];
+  patchGiftDoor(root, ctx);
   if (OUTFITS[d.outfit]) art.preview(root.querySelector('.ic-preview'), d.outfit, facingOf(sc));
   const q = fold(sc.query).trim(), ids = wardrobeIds(o, f).filter((id) => (!q || fold(OUTFIT_ROWS[id].label).includes(q)) && (!sc.ownedOnly || (o && o.owned.has(id))));
   rows(root.querySelector('.ic-looks'), ids, {

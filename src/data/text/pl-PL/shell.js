@@ -1,5 +1,11 @@
 // src/data/text/pl-PL/shell.js — src/data/text/shell.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const SHELL = {
+  ready_keys: '{count} [klucz|klucze|kluczy] do Skrzyni Paleniska',
+  ready_boss: 'Nagrody za bossa świata do odebrania',
+  ready_clan: 'Nagroda za bossa klanu do odebrania',
+  ready_pieces: '{count} [część|części|części] stroju do odebrania',
+  ready_titles: '{count} [tytuł|tytuły|tytułów] do odebrania',
+  ready_friends: '{count} [zaproszenie|zaproszenia|zaproszeń] do znajomych',
   hero: 'Bohater',
   level: 'Poziom',
   saving: 'Zapisywanie…',
@@ -152,6 +158,7 @@ export const SHELL = {
   a_hero: 'bohater',
   or_more_heroes: 'co najmniej {n} [bohater|bohaterów|bohaterów]',
   in_its_area: '{n} w swoim obszarze',
+  in_range: '{n} w zasięgu',
   a_monster: 'potwór',
   or_more_monsters: 'co najmniej {n} [potwór|potwory|potworów]',
   waiting_needs: 'To miejsce czeka na warunek: {c}{party}.',
@@ -166,6 +173,7 @@ export const SHELL = {
   waiting_until: 'Czeka, aż {c}.',
   waits_on_a_lone_monster: 'To miejsce czeka, gdy potwór jest sam.',
   waits_under_monsters_in_its_area: 'To miejsce czeka, gdy w swoim obszarze ma mniej niż {need} [potwora|potwory|potworów].',
+  waits_under_monsters_in_range: 'To miejsce czeka, gdy w zasięgu jest mniej niż {need} [potwora|potwory|potworów].',
   whisper_from: 'Szept od: {name}',
   whisper_new: 'Nowy szept',
   sent_a_friend_request: '{name} zaprasza cię do znajomych',

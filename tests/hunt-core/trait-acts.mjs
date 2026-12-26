@@ -13,6 +13,7 @@
 //   repeat       the 7th landed basic shot looses one more, on ammo of its own, and that one counts toward nothing
 //   pair-haul    Shoulder to Shoulder needs a second living hero in the front row; Haul In pays on the wearer's own haul, not beside a mark
 //   pull-hauls   the Chain Scythe's pull hauls what it brings in, only for a hero who wears Haul In
+//   hold-hauls   a Challenge that only holds its shooter a while longer (targeting.js renewable) marks it as one that took it does
 //   real-settle  BOTH PATHS (CLAUDE.md section 4): a four wearing them on the real settle: each names itself, 10-minute windows (a closed
 //                hunt) and 100-second ones (a viewed one) play the same hunt, and it is not the hunt of the same four without
 import { pathToFileURL } from 'node:url';
@@ -238,15 +239,32 @@ const cases = {
     if (pull(false) !== '10,10') return 'CONTROL: Reap without the Trait left ' + pull(false);
     return pull(true) === '11,11' ? null : 'Reap under Haul In left (pulled, hauled) ' + pull(true) + ', want both on both';
   },
+  'hold-hauls': async (M) => {
+    const X = await of(M), { ABILITIES } = await import(pathToFileURL(join(M.root, 'src/data/abilities.js')).href + V);
+    const held = (holdMs, worn) => {
+      const x = oneHero(M, { hp: 1000, maxHp: 1000, role: 'tank', maxHit: 100 }, { hs: supplySession(M) }, [{ x: 13, y: 3, kind: 'shooter', hp: 50000, maxHp: 50000 }]);
+      if (worn) wear(X, x.h, ['haul_in', 3]);
+      x.inst.monsters = { shooter: { role: 'shooter' } }; x.inst.ground = { ...x.inst.ground, tower: true };
+      /* (somebody in the back row for the shooter to turn on: alone, no Challenge is needed) */
+      x.w.units.push(hero(M, 2, 8, 3, { role: 'healer', hp: 1000, maxHp: 1000 }));
+      const m = x.w.units.find((u) => u.side === 'mon');
+      m.target = x.h.id; m.holdMs = holdMs;
+      M.abilities.fire(x.inst, x.h, { row: ABILITIES.challenge, target: x.h, lines: [] }, x.sc);
+      return (m.holdMs > 5000 ? 'held ' : 'left ') + ((m.statuses || []).some((st) => st.s === 'hauled' && st.src === x.h.id) ? 'hauled' : 'plain');
+    };
+    const got = [held(1500, true), held(1500, false), held(4000, true)].join();
+    return got === 'held hauled,held plain,left plain' ? null : 'a Challenge on its own shooter at 1.5 s with Haul In, without it, and at 4 s left: ' + got;
+  },
   'real-settle': async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), four = ['tank', 'ranger', 'mage', 'healer'];
     const w = (...ids) => ids.map((id) => ({ id, rank: 3 }));
     /* (a heal goes past full health on the Slake, where the healer's group heals land on heroes barely hurt; not once on Muster) */
     const KIT = [w('haul_in'), w('spare_bolt', 'crust_of_ice', 'lingering_wounds'), w('wide_embers'), w('reciprocity')], SLAKE = [w('brimful'), w('brimful'), w('brimful'), w('brimful')];
-    const go = (kit, windowMs, ground = 'muster_barrows', L = 72) => {   /* (Level 72: the tank's one Challenge there takes three; at 60 a single die decided it) */
+    const go = (kit, windowMs, ground = 'muster_barrows', L = 72) => {   /* (Level 72: the tank's one Challenge there takes three; at 60 a single die decided it)
+       (and a secret whose healer is ever hurt while she heals another, so Reciprocity has something to give back: critical hits took a draw of their own, 2026-12-25) */
       const seen = {};
-      const r = P.run(ground, L, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 630 }),
+      const r = P.run(ground, L, four, { spanMs: 900000, windowMs, secret: '31', options: () => ({ risk: 'steady', danger: 630 }),
         ...(kit ? { traits: (role, i) => kit[i] } : {}),
         onWindow: (out) => { for (const e of out.events || []) if (e) for (const id of [...(typeof e.tr === 'string' ? e.tr.split(',') : []), ...(e.type === 'heal' ? [e.ability] : [])]) seen[id] = (seen[id] || 0) + 1; } });
       return { sig: JSON.stringify({ t: r.totals, x: r.heroXp, seen }), seen };
@@ -267,6 +285,7 @@ void mon;
 
 const S = 'src/core/hunt/';
 const mutants = [
+  { name: 'a Challenge that holds on hauls nothing', case: 'hold-hauls', edits: [['src/core/hunt/abilities.js', '[...challengeable(inst, u), ...renewable(inst, u)] : [];', 'challengeable(inst, u) : [];']] },
   { name: 'a pull hauls nothing', case: 'pull-hauls', edits: [['src/core/hunt/abilities.js', "if (hauls(u)) applyStatus(inst, m, statusRow('hauled')", "if (false) applyStatus(inst, m, statusRow('hauled')"]] },
   { name: 'the outer ring reaches two tiles', case: 'wide', edits: [[S + 'trait-acts.js', 'for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)', 'for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)']] },
   { name: 'Hush shares a hit it never lands', case: 'wide-hush', edits: [[S + 'abilities.js', "const wide = landsBlow(row) && reached.length", 'const wide = reached.length']] },

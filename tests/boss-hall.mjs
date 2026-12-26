@@ -551,6 +551,8 @@ const ARMS = {
        Krell's Hold design's piece 4, the hero's Target kind: hunt-spawn.js kindPick). Left to its own Target the party's pick is the fight's
        dynamics, not this rule: on 12-targets 8.3's kits the four never turned to him */
     X.setRow(BOSS, { hp: 9000, atk: 1, aim: 1 });
+    /* (and the named add at one and a half times his health: with the weapon's larger share of a hero's gear, 2026-12-25, he fell in 7 s, before his first cast) */
+    X.setRow(NAMED, { hp: Math.round(ROWS[NAMED].hp * 1.5) });
     try {
       const f = fight(X, ['tank', 'healer', 'melee_dps', 'mage'], { options: () => ({ target_kind: NAMED }) });
       const k = kindsOf(f), ev = eventsOf(f);

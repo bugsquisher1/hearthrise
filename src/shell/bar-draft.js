@@ -21,6 +21,8 @@ import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { WEAPON_LESSONS } from '../data/cellar-lessons.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
+import { ROLE_RULES } from '../data/rule-subjects.js';
+import { fitConditions, subjectsFor } from './action-tests.js';
 import { huntOf, settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ABILITIES, abilitySkill, disciplineAbilities, isMove, moveName, moveOf, pairedWith } from '../data/abilities.js';
@@ -139,13 +141,18 @@ export function startConditions(a) {
 
 /**
  * The conditions a slot keeps when its pick changes from `was` to `next`: the player's own, unless they are none or still
- * exactly `was`'s starting conditions untouched, which become `next`'s. A food picked after Sweeping Blow never keeps "the
- * monsters it would hit is at or above 3", a rule written for the spell and never read by a food (area spells, 2026-11-08).
+ * exactly what the game wrote for `was` (its starting conditions, or a default bar's: Raking Shot at 3 targets), which become
+ * `next`'s. Of the player's own, one that says nothing about `next` goes: a count of Targets Hit never stays on a food or on an
+ * ability that hits one (owner 2026-12-25: Unwrite held "at least 3" and was never used).
  */
 export function conditionsAfterPick(conds, was, next) {
-  const untouched = JSON.stringify(conds || []) === JSON.stringify(startConditions(was));
-  return !conds || !conds.length || untouched ? startConditions(next) : conds;
+  const same = (x) => JSON.stringify(conds) === JSON.stringify(x);
+  if (!conds || !conds.length || same(startConditions(was)) || DEFAULT_SLOTS.some((s) => was && s.action.id === was.id && same(s.conditions))) return startConditions(next);
+  const kept = fitConditions(conds, next);
+  return kept.length ? kept : startConditions(next);
 }
+/* every slot a default bar writes (rule-subjects.js ROLE_RULES) */
+const DEFAULT_SLOTS = Object.values(ROLE_RULES).flat();
 
 /** The rule a pick takes while the heroes wait at the Gnawler's door (cellar-lessons.js `interrupt`): the weapon's interrupt waits for a wind-up and
     nothing else. Null anywhere else, or for any other action. `door`: the live view's lessonDoor. */
@@ -160,22 +167,24 @@ export function blankCondition() {
 }
 
 /** The values a NAMED test offers (condition-metrics.js VALUE_IDS), or null for a number or a yes/no: every effect, and of the moves
-    only the worn weapon's own (`discipline`, the server's), since no other can be this hero's last one, with `now`, the one picked. */
-export function valueIds(m, discipline, now) {
+    only the worn weapon's own (`discipline`, the server's), since no other can be this hero's last one, with `now`, the one picked. An
+    ability reads the last one of its own lane (conditions.js last_move), so it offers that lane's (`a`, the slot's action). */
+export function valueIds(m, discipline, now, a) {
   const all = VALUE_IDS[m.value] || null;
   if (m.value !== 'move' || !discipline) return all;
-  const own = disciplineAbilities(discipline).filter((id) => ABILITIES[id].active);
+  const lane = a && a.type === 'ability' && ABILITIES[a.id] ? ABILITIES[a.id].lane : null;
+  const own = disciplineAbilities(discipline).filter((id) => ABILITIES[id].active && (!lane || ABILITIES[id].lane === lane));
   return now && !own.includes(now) && all.includes(now) ? [now, ...own] : own;
 }
 
 /** A condition re-pointed at another test: that test's first comparison, first subject and lowest value. A count starts at
     "at least 1" (any at all: "the pack has at least 1 monster casting at me"), never "fewer than 0", which never holds. */
-export function conditionFor(metric, discipline) {
+export function conditionFor(metric, discipline, a) {
   const m = METRIC.get(metric);
   if (!m) return null;
-  const any = m.value === 'count' && m.ops.includes('gte'), ids = valueIds(m, discipline);
+  const any = m.value === 'count' && m.ops.includes('gte'), ids = valueIds(m, discipline, undefined, a);
   const c = { metric: m.id, op: any ? 'gte' : m.ops[0], value: ids ? ids[0] : any ? Math.max(1, m.range[0]) : startValue(m) };
-  if (m.subject) c.subject = Object.keys(m.subject)[0];
+  if (m.subject) c.subject = subjectsFor(m, a)[0];
   return c;
 }
 

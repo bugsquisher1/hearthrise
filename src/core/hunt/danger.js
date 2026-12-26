@@ -27,7 +27,6 @@
 import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
-import { AMOUNT } from '../../data/amount.js';
 import { WAGE, powSquare } from '../../data/wage.js';
 import { levelHoursOf } from '../../data/core-model.js';
 import { charXpForLevel } from '../xp.js';
@@ -281,21 +280,20 @@ export const itemLevelOf = (it) => {
   const n = Math.floor(Number(it && (Number.isInteger(it.iL) ? it.iL : it.reqLv)));
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
-/* A weapon's cut on the scale (data/amount.js cutSteps): Heavy adds item Levels to the offense rating, True takes them. 0 for any other piece. */
-const weaponCutSteps = (it) => (!it || it.slot !== 'weapon' ? 0 : it.cut === 'heavy' ? AMOUNT.cutSteps.weapon : it.cut === 'true' ? -AMOUNT.cutSteps.weapon : 0);
 /**
  * A HERO'S GEAR PART, in thousandths of a step (member.js heroSnapshot, from the server's gear and the catalogue): each worn piece's item
  * Level x its slot's weight (GEAR_STEPS.slotPm; a two-handed weapon also carries GEAR_STEPS.twoHand's other slots). A whole kit at item
  * Level X is 1000 X; an empty slot adds 0; ammo has no weight (a supply). Whole numbers. Read only on the scale (amount.js ratings).
  * TEMPER (src/core/temper-steps.js; 21 section 2): `temperSteps`, the server's seated ranks by slot, add +ilPerRank item Level a rank to
  * whatever that slot wears (a two-handed weapon's carries with it; an empty slot adds nothing). Absent: the part is what it was.
+ * STRENGTH is its own part beside this one (src/core/strength-part.js strengthPartPm).
  * RARITY (src/core/gear-level.js): `wornRarity`, the server's map by slot, adds its item Levels the same way; `false` counts the tiers alone.
  */
 export function gearPartPm(equipment, items, temperSteps, wornRarity = null) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
   const plus = (slot) => (wornRarity === false ? 0 : plusLevelsOn(eq, items, wornRarity, slot));
-  const levelOn = (slot) => { const it = at(slot), il = itemLevelOf(it); return it && (il > 0 || plus(slot)) ? il + plus(slot) + temperLevelsOn(temperSteps, slot) + weaponCutSteps(it) : 0; };
+  const levelOn = (slot) => { const it = at(slot), il = itemLevelOf(it); return it && (il > 0 || plus(slot)) ? il + plus(slot) + temperLevelsOn(temperSteps, slot) : 0; };
   const weapon = at('weapon');
   const carried = weapon && weapon.twoHanded === true ? GEAR_STEPS.twoHand : null;
   let sum = 0;

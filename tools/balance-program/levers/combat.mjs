@@ -440,7 +440,9 @@ export const COMBAT = [
       /* (lane/designer-sig-batch4) #24 Stoker's Ring: an Ice spell readies the next Fire spell +45% */
       at('src/data/statuses.js', "  stoked: Object.freeze({ id: 'stoked'"),
       /* (lane/signatures-batch-5) Troll Picker's Hooks' Whetted Rend +40%, #33 Teamster's Mitts' Braced: the next blow at the hero at half */
-      at('src/data/statuses.js', "  whetted: Object.freeze({ id: 'whetted'"), at('src/data/statuses.js', "  braced: Object.freeze({ id: 'braced'")],
+      at('src/data/statuses.js', "  whetted: Object.freeze({ id: 'whetted'"), at('src/data/statuses.js', "  braced: Object.freeze({ id: 'braced'"),
+      /* #55 Klappa's Klub: Sweeping Blow on three or more, and the next heavy blow deals twice its damage */
+      at('src/data/statuses.js', "  grand_slam: Object.freeze({ id: 'grand_slam'")],
     def: 'status rows no move lands yet: a tick (blowPm of the source\'s blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster\'s defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled\'s key, 15 #20, lane/signatures-batch-3), each for durationMs',
     range: 'permille: takenPm, dealtPm, armorPm non-zero -999..1000; blowPm 1..1000; durations whole sub-steps (validate). PROVISIONAL, 15, 22 and 23\'s numbers',
     touches: 'nothing while hidden; then the party\'s damage (Poison, Burning Ground, Armor Break, Emboldened), blows taken (Weakened, Guarded), monster spells (Silenced) and healing (Renewing)', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
@@ -806,6 +808,14 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'reference: the reference company at a gap of 0'], ['tests/hunt-core/amount.mjs', 'snapshot: a hero carries its weapon\'s top']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),
     ev: 'MEASURED (the fit: .scratch ref-blows on set/v0.2.144 + foundations; the reference Muster four held 608 +- 17 on it, 2 seeds x 4 h)' }),
+  L('amount.first-bonus', 'base-damage', 'global', 'What the first helmet, legs and boots add to a hero\'s blows on the two starting grounds', {
+    at: [at('src/data/amount.js', 'firstBonus: Object.freeze({'), at('src/core/hunt/amount.js', 'export const firstBonus = (g, u) =>')],
+    def: 'on the Mill Cellar and the Sewer every blow of a hero x (1 + (its filled slots\' shares + its first Road Talents\' firstStepBp) / 10000); never under 1, and 1 on every other ground; heals and blows taken never read it',
+    range: 'hundredths of a percent, 350 to 600 together: with the first Talents about 10 to 15% XP an hour for a party that hunts the Sewer (owner 2026-12-25)',
+    touches: 'a hero\'s first hours', out: KILL, f: ['C-HERO-POWER'],
+    tests: [['tests/hunt-core/amount.mjs', 'first: a filled slot adds its share there, an empty one takes nothing anywhere']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'every matrix kit wears all three pieces'),
+    ev: 'MEASURED (2026-12-25; docs/design/redesign/12-targets.md section 43)' }),
   L('amount.pressure', 'monster-stats', 'global', 'What a monster\'s row blow lands at a gap of 0', {
     at: [at('src/data/amount.js', 'pressurePm: 450,')],
     def: 'on the scale a monster\'s blow is its row\'s blow at the step x pressurePm / 1000 x refHealth(hero Level) / refHealth(ground refLevel) x (1 + powerStep) ^ (the ground\'s reference rating - the hero\'s armor or ward rating): the armor chain (dodge, absorb, ward, the 60% cap) is gone on the scale, and this one number stands where it took 40 to 50% of a blow at the reference company',
@@ -824,12 +834,20 @@ export const COMBAT = [
     ev: 'STATED (04 section 2: three rows; the size the old share at the reference)' }),
   L('amount.cut-steps', 'armor-mitigation', 'global', 'What a gear cut moves on a scaled ground', {
     at: [at('src/data/amount.js', 'cutSteps: Object.freeze({')],
-    def: 'item Levels a cut adds to its one rating: a Reinforced piece adds its weight\'s steps to armor and ward (x its slot weight) and a Fitted one takes them off; a Heavy weapon adds them to its blow and a True one takes them off. The base piece reads 0',
+    def: 'item Levels a cut adds to its one rating: a Reinforced piece adds its weight\'s steps to armor and ward (x its slot weight) and a Fitted one takes them off. The base piece reads 0',
     range: 'steps, above 0 and under tierSteps (20), so a cut never beats the next tier',
-    touches: 'whether a Reinforced or Heavy piece is a real trade for the accuracy it gives up', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    touches: 'whether a Reinforced piece is a real trade for the accuracy it gives up', out: SURVIVE, f: ['C-TIER'],
     tests: [['tests/hunt-core/amount.mjs', 'cuts-and-capes: each cut moves its own number, the right way']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, never a cut'),
     ev: 'MEASURED (tests/hunt-core/amount.mjs; seven open grounds before and after, 2026-12-22)' }),
+  L('amount.strength-steps', 'base-damage', 'global', 'What Strength on worn gear is worth on hunting grounds', {
+    at: [at('src/data/amount.js', 'strengthSteps:')],
+    def: 'power steps the whole offense budget of a hero\'s Level is worth. The Strength a kit has over the usual of its pieces (src/core/strength-part.js) adds its share of that to the blow, and less than the usual takes it off',
+    range: 'steps, 20 to 100. At 50 a Heavy weapon hits 1 to 1.5% harder; at 100 it is 2 to 3% and a True weapon stops paying for its accuracy',
+    touches: 'whether Strength on an item is worth wearing: Heavy against True, a mage in plate, a shield in place of a spellbook', out: KILL, f: ['C-TIER'],
+    tests: [['tests/hunt-core/amount.mjs', 'strength: each point over the usual of the kit counts the same, only its own weapon kind']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'the matrix kits wear standard pieces, whose Strength is the usual of their item Level'),
+    ev: 'MEASURED (tests/hunt-core/amount.mjs, 2026-12-25)' }),
   L('amount.ammo-steps', 'base-damage', 'global', 'What arrows, bolts and whetstones add on a scaled ground', {
     at: [at('src/data/amount.js', 'ammoSteps: Object.freeze({')],
     def: 'steps each ammo adds to every blow of the hero that carries it; a store shot adds BASIC_EFFECT_SHARE of them; the free rungs (bronze, coarse) add 0',

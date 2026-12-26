@@ -157,7 +157,7 @@ export const disciplineOf = (k) => (ROLE_KEYS[k] ? ROLE_KEYS[k].discipline : nul
    no floor an L11 (827) and an L13 (894) holding died; L15 and up lived. At 900 every
    pair lived. The weaker tank still takes the overflow off the casters, and joins the
    rotation once the party's shared XP levels it close enough. */
-export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });
+export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, renewMs: 2000, holderMinHpPm: 900 });
 
 /* THE RANGED SPOT (spec §3.1 #10, §5 #4, ASSUMED). A spot is valid while its
    distance d from the hero's own target is in [want - bandBelow, want + bandAbove]

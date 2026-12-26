@@ -6,6 +6,7 @@
 //   refKillsHead  the kills a head an hour the hours table is split over
 //   coinPm        the ground's coin level
 //   xpPm          a leaning ground's Level XP, permille of the rule's; absent, 1000
+//   fadeSteps     the steps of pay each Level past the ground's last one takes, on every ground with a last Level (danger.js topLevel)
 //   entrySteps    the steps of pay each Level under the reference adds, on a ground that would pay its first Levels under the rule; absent, PAY.levelSteps
 // They live in src/data/ground-rates.js (tools/ground-rates.mjs writes it), beside the readings they came from (tools/balance-program/ground-pay-rates.json).
 // Coin a kill is linear in coinPm, a kill's Level XP and its drop chances in 1 / refKillsHead, and no fight reads either, so one play solves both.
@@ -24,13 +25,19 @@
 // THE FIRST LEVELS. A party at a ground's entry Level holds shallower than at its reference, so the ground can pay it under the rule and under the ground it
 // came from. The same two parties hunt it at its entry Level, and where their gold there is under the reference Level's by more than the band, the pay
 // of the Levels between rises to it, Level XP and gold alike. Never typed: three grounds carried a hand's number until 2026-12-25, and one paid 1.9 of the wage at its entry.
+// PAST ITS LAST LEVEL (owner 2026-12-25) a ground pays less with every Level, by as little as lets the next one be the better hunt: at every Level an open
+// ground of a higher gear tier takes the party past this one's last, that ground pays `stepUp` of staying. Pay is what the Hunts list tells the four back at its
+// hold (src/data/ground-pay.js, played by ground-pay.mjs): half Level XP, half gold after supplies. So where the next ground opens Levels later the pay falls over all of them, and a party between two grounds is not cut to
+// half with nowhere to go. `fadeLeast` is the least a Level takes, everywhere (about 4%): at 3 a lone hero at 15 to 18 was told more by the Sewer, eight Levels
+// outgrown, than by Wickstead. But no ground drops faster than it did before the rule (FADE_MOST; the owner: a player is never punished for
+// staying with something). Never typed: 21 grounds carried a hand's number, 3 to 75, until 2026-12-25.
 // THE START GROUND (a row with openStep) is hunted in minutes and has its own clock (Tyler 2026-12-19, "3-5 minutes ish"): a kill there pays the most a
 // kill may (PAY.refKillsHead) and its gold keeps pace with its Level XP.
 // PARTIES ARE PLAYED WITH NO LEARNED TALENTS, as the hours table and the wage were cut: Talents lift every ground of a Level alike (2026-12-24: x1.2
 // at 10, x1.6 from 40 on), so they change what a Level pays and not which ground pays it.
 // Pure: no I/O, no engine.
 // ════════════════════════════════════════════════════════════════════════
-export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xpBand: 0.2, hours: 2, seeds: 4, lean: 0.15,
+export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xpBand: 0.2, hours: 2, seeds: 4, lean: 0.15, stepUp: 1.1, fadeLeast: 6,
   purse: Object.freeze(['Human', 'Humanoid', 'Troll', 'Dragon']), purseShare: 0.4,
   parties: Object.freeze([Object.freeze(['tank', 'bow', 'mage', 'healer']), Object.freeze(['hammer', 'bow', 'mage', 'healer'])]) });
 
@@ -83,4 +90,40 @@ export function solveEntrySteps(entry, row, pay, rule = RATE_RULE) {
   if (isStart(row) || !(under > 0)) return null;
   if (!(Number.isFinite(entry) && entry > 0)) throw new Error('ground-rates: not an entry reading: ' + JSON.stringify(entry));
   return entry >= 1 - rule.goldBand ? null : pay.levelSteps + Math.ceil(-Math.log(entry) / Math.log(1 + pay.payStepXp) / under - 1e-9);
+}
+
+/**
+ * The Levels ground `g`'s drop is judged at: [{ level, next: [ids] }], every Level past its last one that open grounds of a higher gear tier take ([] where none
+ * does). `hunts`: id -> { band }, `open`: the ids players can hunt.
+ */
+export function nextPast(g, rows, hunts, open) {
+  const row = rows[g], out = [];
+  if (!open.includes(g) || !Number.isInteger(row.topLevel)) return out;
+  const up = open.filter((n) => rows[n] && !isStart(rows[n]) && rows[n].gearLevel > row.gearLevel).sort();
+  for (let level = row.topLevel + 1; level <= row.topLevel + PAST_LEVELS; level++) {
+    const next = up.filter((n) => hunts[n].band[0] <= level && level <= hunts[n].band[1]);
+    if (next.length) out.push({ level, next });
+  }
+  return out;
+}
+const PAST_LEVELS = 40;
+
+/** The steps each ground took on the day the rule came (2026-12-25; the Pyre Field none of its own). No ground drops faster than it did, so nobody is paid less for
+ *  staying than before: the solved number stops here. A ground opened later has no line. */
+export const FADE_MOST = Object.freeze({ muster_barrows: 30, hasks_ford: 3, meadowbrook_thicket: 75, wickstead: 52, millrace_sewer: 6, mosslight_glade: 22, quickthorn_maze: 18, bellstone_cut: 60, hobbs_fell: 32, coppercap_warrens: 3,
+  greenfire_smelter: 3, the_slake: 3, the_saltings: 3, pyre_field: 2, the_icehouse: 20, krells_hold: 14, ash_gardens: 20, the_tanyards: 20, lime_kilns: 20, ox_road: 3, wyvern_roost: 5, sallow_moss: 20, cobalt_delvings: 20, charwood: 20, gallowgate: 20 });
+
+/** `stay`, an hour past the last Level, as it would read with no steps of the ground's own (`played`: the fadeSteps it was played on). */
+export const barePast = (stay, played, level, row, pay) => stay * (1 + pay.payStepXp) ** (((played ?? pay.levelSteps) - pay.levelSteps) * (level - row.topLevel));
+
+/**
+ * The steps each Level past `row.topLevel` takes, or null on a ground with no last Level: the fewest whole steps, never under rule.fadeLeast, that leave the best
+ * next ground paying rule.stepUp of staying at every Level, and never over `most` (FADE_MOST). `past`: [{ level, stay (a barePast reading), best (what the best next ground pays) }].
+ */
+export function solveFadeSteps(past, row, pay, rule = RATE_RULE, most = Infinity) {
+  if (!Number.isInteger(row.topLevel)) return null;
+  return Math.min(most, Math.max(rule.fadeLeast, ...past.map(({ level, stay, best }) => {
+    if (!(stay > 0 && best > 0 && level > row.topLevel)) throw new Error('ground-rates: not a reading past the last Level: ' + JSON.stringify({ level, stay, best }));
+    return pay.levelSteps + Math.ceil(Math.log((stay * rule.stepUp) / best) / Math.log(1 + pay.payStepXp) / (level - row.topLevel) - 1e-9);
+  })));
 }

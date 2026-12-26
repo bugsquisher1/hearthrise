@@ -29,6 +29,8 @@
 //   ANOTHER WEIGHT'S PLAIN ARMOR  lands too, at OFF_WEIGHT_PM of its pace (src/data/loot-bands.js; lane/hunt-drops, 2026-12-20, the approved
 //              drops redesign: a bag that holds only your own weight holds nothing for anyone else). lootShareOf answers it: the same one die
 //              decides, the landing part of the chance cut to the share, so no draw is added and the own weight's pace never moves
+//   ANOTHER KIND OF WEAPON  a plain ladder weapon, shield or spellbook the hero does not fight with lands at OFF_WEAPON_PM of its pace, by the
+//              same one die (Tyler, 2026-12-24: every weapon is lootable, whoever hunts). A named piece still lands for its own way alone
 //   NO WAY     (no weapon worn) narrows nothing, as the prize
 //   NOT GEAR   a material, a cape, a ring, a row the catalogue does not hold: every hero's
 //
@@ -40,7 +42,8 @@ import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { LEVEL_REQ } from '../data/gear-tiers.js';
 import { isShield } from '../data/shields.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
-import { OFF_WEIGHT_PM } from '../data/loot-bands.js';
+import { OFF_WEAPON_PM, OFF_WEIGHT_PM } from '../data/loot-bands.js';
+import { PLAIN_PIECES } from '../data/base-drops.js';
 import { roleKeyOf, disciplineOf, ROLE_KEYS, WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
 
 const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
@@ -112,15 +115,21 @@ export function lootFitOf(equipment, items = ITEMS) {
   return (d) => !(d && own(items, d.id)) || fitsWay(items[d.id], way);
 }
 
-/** Is `it` plain ladder armor of a weight `way` does not wear (gear-cuts.js CUT_IDS: never a named piece, a weapon or an off-hand)? Pure. */
-export const isOffWeight = (id, it, way) => !!it && !!way && it.type === 'armor' && own(CUT_IDS, id) && !fitsWay(it, way);
+const PLAIN = new Set(PLAIN_PIECES);
+/** The permille of its pace a piece `way` does not wear still lands at: plain ladder armor of another weight (gear-cuts.js CUT_IDS), a plain
+    ladder weapon or off-hand of another kind, else 0 (a named piece, and a piece the way wears, which lands whole). Pure. */
+export function offSharePm(id, it, way) {
+  if (!it || !way || fitsWay(it, way)) return 0;
+  if (it.type === 'armor') return own(CUT_IDS, id) ? OFF_WEIGHT_PM : 0;
+  return PLAIN.has(id) ? OFF_WEAPON_PM : 0;
+}
 
-/** Is the held piece `id` (a plain piece, or one of its cuts) armor of a weight the hero wearing `equipment` does not wear? Pure. */
-export const offWeightFor = (equipment, id, items = ITEMS) => isOffWeight(baseOfCut(id), own(items, id) ? items[id] : null, wayOf(equipment, items));
+/** Is the held piece `id` (a plain piece, or one of its cuts) one the hero wearing `equipment` finds for somebody else (offSharePm)? Pure. */
+export const offWayFor = (equipment, id, items = ITEMS) => offSharePm(baseOfCut(id), own(items, id) ? items[id] : null, wayOf(equipment, items)) > 0;
 
 /**
  * THE SHARE OF EACH ROW'S CHANCE ONE HERO LANDS (what hunt-rewards.js payPersonal hands the roller, drops.js rollDropTable `fits`): (row) => 1 for
- * a row its way wears (lootFitOf), OFF_WEIGHT_PM / 1000 for another weight's plain armor, 0 for any other row of another way; null when the
+ * a row its way wears (lootFitOf), offSharePm / 1000 for another weight's plain armor or another kind of plain weapon, 0 for a named piece of another way; null when the
  * hero wears no weapon (every row whole). `equipment` is the server's worn set. Pure.
  */
 export function lootShareOf(equipment, items = ITEMS) {
@@ -128,5 +137,5 @@ export function lootShareOf(equipment, items = ITEMS) {
   const fits = lootFitOf(equipment, items);
   if (!fits) return null;
   const way = wayOf(equipment, items);
-  return (d) => (fits(d) ? 1 : isOffWeight(d.id, items[d.id], way) ? OFF_WEIGHT_PM / 1000 : 0);
+  return (d) => (fits(d) ? 1 : offSharePm(d.id, items[d.id], way) / 1000);
 }

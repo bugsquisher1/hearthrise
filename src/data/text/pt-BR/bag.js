@@ -192,6 +192,8 @@ export const BAG = {
   carry: 'Transferir',
   carrying: 'Transferindo…',
   carried: 'Transferido para {name}',
+  sig_upgrade: 'Melhorar Arma Exclusiva',
+  sig_upgrading: 'Melhorando…',
   store_plan_open: 'Abrir Inventário',
   slot_choice: 'Escolha de Equipamento Disponível',
   choose_upgrade: 'Escolher Peça',

@@ -20,7 +20,6 @@ import { EXTEND_TIERS, extendTierOf } from '../../../data/imbue-extend.js';
 import { REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
 import { lifeMs } from '../../../core/imbue.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
-import { levelOf } from '../../../session/character-sections.js';
 import { applyImbue, extendImbue } from '../../../session/imbue-intents.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { hoursWords } from '../../../render/format.js';
@@ -59,8 +58,6 @@ export function imbueLineOf(st) {
   if (!sec || !slot) return null;
   const ids = Object.keys(IMBUE_RULES).filter((id) => imbueSlotOf(id) === slot);
   if (!ids.length) return null;
-  const lv = levelOf(st.cs);
-  const level = lv ? lv.level : null;
   const hunting = outHunting(st.cs);
   const worn = sec.worn[slot] || null;
   const list = ids.map((id) => {
@@ -69,14 +66,14 @@ export function imbueLineOf(st) {
       : fee === null ? t('bag.imbue_needs_piece')
         : sec.wearable[id] !== true ? t('bag.imbue_needs_level', { level: imbueWornFrom(id, band) }) : '';
     const better = sec.made[id] || [0, 0], held = heldCount(st.cs, imbueItemOf(id)) + better[0] + better[1], saved = sec.hours[id] || 0;
-    return { id, name: IMBUE_RULES[id].name, band, held, saved, gives: givesMs(saved, held, better), fee, effect: imbueEffect(id, band, level), why };
+    return { id, name: IMBUE_RULES[id].name, band, held, saved, gives: givesMs(saved, held, better), fee, effect: imbueEffect(id), why };
   }).filter((r) => r.held > 0 || r.saved > 0);
   if (!worn && !list.length) return null;
   const stored = worn ? inList(bankOf(st.cs), imbueItemOf(worn.id)) + (sec.made[worn.id] || [0, 0]).reduce((a, b) => a + b, 0) + (sec.hours[worn.id] || 0) : 0;
   const fits = worn ? EXTEND_TIERS[extendTierOf(worn.band)] : [];   // the pieces of the bosses near its own Level; the server refuses any other
   const more = fits.map((piece) => ({ piece, held: heldCount(st.cs, piece), why: hunting ? REFUSAL_VERB_WORDS.imbue_extend.hunt_open : '' }))
     .filter((r) => r.held >= IMBUE.extendPieces);
-  return { worn: worn ? { ...worn, effect: imbueEffect(worn.id, worn.band, level) } : null, next: stored > 0, list, more, fits };
+  return { worn: worn ? { ...worn, effect: imbueEffect(worn.id) } : null, next: stored > 0, list, more, fits };
 }
 
 /* a row's second line: the hours the press gives, and what becomes of the one it replaces */

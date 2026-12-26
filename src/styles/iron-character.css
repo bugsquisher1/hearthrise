@@ -266,3 +266,8 @@
 :root[data-ui="iron"] .ic-ask-why:empty { display: none; }
 :root[data-ui="iron"] .ic-ask-do { display: flex; gap: calc(3 * var(--m-ap)); margin: calc(5 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .ic-ask-do > button { flex: 1 1 auto; min-width: 0; margin: 0; padding-inline: calc(3 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .ic-hits { display: grid; grid-template-columns: minmax(0, 1fr) calc(104 * var(--m-tp)); column-gap: calc(14 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-hit-table { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, auto); column-gap: calc(9 * var(--m-ap)); line-height: 1.6; white-space: nowrap; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ic-hit-table > :not(:nth-child(5n+1)) { text-align: right; }
+:root[data-ui="iron"] .ic-hit-table b { color: var(--k-value); }
+:root[data-ui="iron"] .ic-hit-table i { font-style: normal; opacity: .6; }

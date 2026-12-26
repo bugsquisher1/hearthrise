@@ -1,0 +1,89 @@
+{
+ "calls": {
+  "javelins": {
+   "slots_n": 64,
+   "job": "7857332a-249e-47c2-822d-1d6fb79dfd3e",
+   "object": "4a5469be-c71f-4759-b16e-82d7b024ba9d",
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "ids": [
+    "practice_javelin_a",
+    "practice_javelin_b",
+    "iron_javelin_a",
+    "iron_javelin_b",
+    "eelwater_javelin_a",
+    "eelwater_javelin_b",
+    "steel_javelin_a",
+    "steel_javelin_b",
+    "fordmark_javelin_a",
+    "fordmark_javelin_b",
+    "mithril_javelin_a",
+    "mithril_javelin_b",
+    "rune_javelin_a",
+    "rune_javelin_b",
+    "ember_javelin_a",
+    "ember_javelin_b",
+    "last_bearer_javelin_a",
+    "last_bearer_javelin_b",
+    "dawn_javelin_a",
+    "dawn_javelin_b",
+    "plumb_line_javelin_a",
+    "plumb_line_javelin_b",
+    "cobalt_javelin_a",
+    "cobalt_javelin_b",
+    "wolfram_javelin_a",
+    "wolfram_javelin_b"
+   ],
+   "slots": "slot i = ids[i % 26] for i < 52, rest from the description",
+   "balance_before": 9850,
+   "balance_after_submit": 9850,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "staves": {
+   "slots_n": 64,
+   "job": "97034290-951a-43fe-8b48-d6b001aa0c91",
+   "object": "bd03a554-0739-401b-8a02-2b2458cf6a04",
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "ids": [
+    "apprentice_staff_a",
+    "apprentice_staff_b",
+    "oak_staff_a",
+    "oak_staff_b",
+    "banded_staff_a",
+    "banded_staff_b",
+    "willow_staff_a",
+    "willow_staff_b",
+    "maple_staff_a",
+    "maple_staff_b",
+    "yew_staff_a",
+    "yew_staff_b",
+    "runewood_staff_a",
+    "runewood_staff_b",
+    "duskwood_staff_a",
+    "duskwood_staff_b",
+    "juniper_staff_a",
+    "juniper_staff_b",
+    "rowan_staff_a",
+    "rowan_staff_b"
+   ],
+   "slots": "slot i = ids[i % 20] for i < 60, rest from the description",
+   "balance_before": 9850,
+   "balance_after_submit": 9850,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9830
+}

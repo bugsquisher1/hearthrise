@@ -1,17 +1,22 @@
 {
   "id": "dire_gray",
-  "class": "beast",
+  "class": "beast_wide",
   "style": "s1",
-  "material": "unit",
+  "material": "native",
   "source": "dire_gray.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/dire_gray_b"
+  },
   "anchor_px": [
-    32,
-    56
+    48,
+    66
   ],
   "footprint": [
     1,
     1
   ],
+  "lift": 2,
   "anims": [
     {
       "name": "idle",
@@ -33,20 +38,21 @@
       "fps": 10,
       "loop": true,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
-        "se": 6,
-        "sw": 6,
-        "ne": 6,
-        "nw": 6
+        "s": 8,
+        "e": 8,
+        "n": 8,
+        "w": 8,
+        "se": 8,
+        "sw": 8,
+        "ne": 8,
+        "nw": 8
       }
     },
     {
       "name": "attack",
       "fps": 10,
       "loop": false,
+      "hit": 3,
       "dirs": {
         "s": 6,
         "e": 6,
@@ -63,14 +69,14 @@
       "fps": 10,
       "loop": false,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
-        "se": 6,
-        "sw": 6,
-        "ne": 6,
-        "nw": 6
+        "s": 7,
+        "e": 7,
+        "n": 7,
+        "w": 7,
+        "se": 7,
+        "sw": 7,
+        "ne": 7,
+        "nw": 7
       }
     },
     {
@@ -104,87 +110,5 @@
       }
     }
   ],
-  "pixellab": {
-    "tool": "create_object_pro_flash",
-    "object": "e16bfef7-7f43-472b-a3a8-09cb1a4e3242",
-    "n_directions": 8,
-    "name": "S1 Dire Gray",
-    "idle": {
-      "tool": "animate_object",
-      "mode": "v3",
-      "frame_count": 8,
-      "keep_first_frame": true,
-      "group": "532b082a-0a30-45a6-949c-80417ace3473",
-      "description": "frozen in place and alert, all four paws planted and never lifting, only breathing: the chest slowly swells and settles, the ears twitch and the tail sways a little, a calm seamless loop",
-      "picked": {
-        "s": [
-          0,
-          1,
-          2,
-          1
-        ],
-        "e": [
-          0,
-          8,
-          7,
-          8
-        ],
-        "n": [
-          0,
-          1,
-          8,
-          1
-        ],
-        "w": [
-          0,
-          1,
-          2,
-          1
-        ],
-        "se": [
-          0,
-          1,
-          2,
-          1
-        ],
-        "sw": [
-          0,
-          1,
-          2,
-          1
-        ],
-        "ne": [
-          0,
-          7,
-          8,
-          7
-        ],
-        "nw": [
-          0,
-          1,
-          8,
-          1
-        ]
-      }
-    },
-    "clips": {
-      "hit": {
-        "s": "art/world-src/gen-2026-11-08b/dire_gray-hit/hit/south lay 0 1 2 3 4",
-        "e": "art/world-src/gen-2026-11-08b/dire_gray-hit/hit/east lay 0 1 2 3 4",
-        "n": "art/world-src/gen-2026-11-08b/dire_gray-hit/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/dire_gray-hit/hit/west lay 0 1 2 3 4",
-        "se": "art/world-src/gen-2026-12-09/m-hits/b2/dire_gray/south-east-r3 lay 0 1 2 3 4",
-        "sw": "art/world-src/gen-2026-12-05/d5-hits/dire_gray/south-west lay 0 1 2 3 4",
-        "ne": "art/world-src/gen-2026-12-05/d5-hits/dire_gray/north-east lay 0 1 2 3 4",
-        "nw": "art/world-src/gen-2026-12-05/d5-hits/dire_gray/north-west lay 0 1 2 3 4"
-      },
-      "death": {
-        "se": "art/world-src/gen-2026-11-09b/b6-fall-diagonals/dire_gray/death-seated/south-east",
-        "sw": "art/world-src/gen-2026-11-09b/b6-fall-diagonals/dire_gray/death-seated/south-west",
-        "ne": "art/world-src/gen-2026-11-09b/b6-fall-diagonals/dire_gray/death-seated/north-east",
-        "nw": "art/world-src/gen-2026-11-09b/b6-fall-diagonals/dire_gray/death-seated/north-west"
-      }
-    }
-  },
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object e16bfef7-7f43-472b-a3a8-09cb1a4e3242 (style 1, 48 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Combat clips (hit, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/dire_gray_b); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

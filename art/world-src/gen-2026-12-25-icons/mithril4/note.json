@@ -1,0 +1,44 @@
+{
+ "calls": {
+  "mithril": {
+   "slots_n": 64,
+   "job": "98c8c065-ac4b-47e0-926e-d08598121d80",
+   "object": "9b0a1e63-be0a-487c-901b-26221e4695a4",
+   "styles": [
+    "bramble_blade",
+    "kingsgrate",
+    "coffer_guards_helm",
+    "millwrights_mallet"
+   ],
+   "ids": [
+    "mithril_scythe_a",
+    "mithril_scythe_b",
+    "mithril_hatchets_a",
+    "mithril_hatchets_b",
+    "mithril_sword_a",
+    "mithril_sword_b",
+    "mithril_warhammer_a",
+    "mithril_warhammer_b",
+    "mithril_javelin_a",
+    "mithril_helm_a",
+    "mithril_helm_b",
+    "mithril_platebody_a",
+    "mithril_platebody_b",
+    "mithril_platelegs_a",
+    "mithril_boots_a",
+    "mithril_boots_b",
+    "mithril_gauntlets_a",
+    "mithril_belt_a",
+    "mithril_faced_shield_a",
+    "mithril_faced_shield_b"
+   ],
+   "slots": "slot i = ids[i % 20] for i < 60, rest from the description",
+   "balance_before": 9780,
+   "balance_after_submit": 9780,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9770
+}

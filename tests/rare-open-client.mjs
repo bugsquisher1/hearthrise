@@ -112,7 +112,7 @@ async function pure(base) {
   is('RC-4 one Rare, four heroes', keys(told), ['down', 'side', 'side', 'best']);
   is('RC-4 the report says Item Details\' words', [...told.values()].map((x) => x.words), V.rowsFor(hat(), party).map((r) => L.DETAILS_TEXT['verdict_' + r.verdict]));
   is('RC-4 Equip stands on the hero it is Recommended for', G.heroFor(party, told, party[0]), 3);
-  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Item Level +15', 'Magic Attack +2', 'Defense +1', 'Max Mana +8']);
+  is('RC-4 a hero is told what its role uses', G.swapFacts(party[3], hat(), told.get(3).row).map((f) => f.label + ' ' + f.value), ['Item Level +15', 'Magic Attack +2', 'Defense +2', 'Max Mana +8']);
   is('RC-4 worn or on its way, it is Recommended to nobody else', [keys(said(hat({ worn: { slot: 1, equip_slot: 'helmet' } }))), keys(said(hat(), true))], [['down', 'worn', 'side', 'up'], ['down', 'side', 'side', 'up']]);
   is('RC-4 a second ring goes on the empty finger', G.verdictsOf([hero({}, { equipment: { weapon: 'bronze_sword', ring1: 'copper_ring' } })], piece(raw(1, 'copper_ring', 'ring1'))).get(0).row.slot, 'ring2');
   is('RC-4 the sheet keeps what it gives', G.sheetStats([['a', -1], ['b', 1], ['c', -1], ['d', 2]].map(([label, value]) => ({ label, value })), 3).map((s) => s.label), ['a', 'b', 'd']);
@@ -246,6 +246,10 @@ async function pure(base) {
   /* H139: a piece that would change a hero's role leads nobody to it; one it only costs something still does */
   const build = { key: 'side', row: { verdict: 'build' } }, cost = { key: 'side', row: { verdict: 'tradeoff' } };
   is('RC-FIN3-5 no hero is led to give up its role', [G.heroFor(four, new Map([[0, { key: 'no' }], [2, build]]), four[0]), G.heroFor(four, new Map([[0, build], [2, build], [3, cost]]), four[0])], [0, 3]);
+  /* owner 2026-12-25: the Seals row is what is still to decide. Worn or stored, a Rare is off it for good; on its way or held for a sale, only while it is; the count keeps all */
+  { const done = new Set(), left = (l, way = []) => G.stillToDecide(l, new Set(way), done).map((x) => x.id), it = (n, o) => Object.assign({ id: ID(n) }, o), known = new Set(), told = (l) => G.foundIn([], new Set(), l.map((p) => ({ p })), known);
+    is('RC-ROW the row holds what is still to decide', [left([it(1), it(2, { worn: { slot: 0 } }), it(3, { stored: true }), it(4, { escrow: 'market' }), it(5)], [ID(5)]), left([it(1), it(2), it(3), it(4), it(5)])], [[ID(1)], [ID(1), ID(4), ID(5)]]);
+    is('RC-ROW what was sold is still found', [told([it(1), it(2)]), told([it(1)])], [2, 2]); }
   /* playtest 2026-12-24: a Trade-off that costs a hero more than it gives (Item Level −10, Magic Attack −4 for one Trait) leads nobody to it */
   const loss = { key: 'side', row: { verdict: 'tradeoff', score: -6 } }, fair = { key: 'side', row: { verdict: 'tradeoff', score: 3 } };
   is('RC-FIN3-5 no hero is led to a losing Trade-off', [G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss], [3, fair]]), four[0]), G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss]]), four[0])], [3, 0]);
@@ -286,7 +290,8 @@ async function pure(base) {
 const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js', SQ = 'src/shell/rare-square.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
-  ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', " && !((v.row || {}).score < 0)", ''],
+  ['RC-ROW a worn Rare comes back once it is off', RS, 'if (p.worn || p.stored) decided.add(p.id);', ''],
+  ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', ' && ledTo(v.row || {})', ''],
   ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],
   ['RC-10 the hero lit in an earlier report stays lit', RS, 'st.card = card; st.hero = null;', 'st.card = card;'],
   ['RC-10 a report opened again lights the last hero', RS, 'if (again) { st.hero = null; st.suited = null; }', ''],
@@ -324,7 +329,7 @@ const MUTANTS = [
   ['RC-4 the sheet drops what it gives', RS, 'list.filter((s) => s.value > 0).concat(list.filter((s) => !(s.value > 0))).slice(0, room)', 'list.slice(0, room)'],
   ['RC-10 the others\' Seals after a fall are an earlier hunt\'s (H161)', 'src/shell/windows/report-cards.js', '.concat(on.map((c) => c.id))', ''],
   ['RC-6 a net loss stands over the rate before it (H160)', RD, 'gained && lost > 0 ?', 'false ?'],
-  ['RC-10 an opened Seal leaves the count', RS, 'new Set(rares.map((x) => x.p.id).concat(', 'new Set([].concat('],
+  ['RC-10 an opened Seal leaves the count', RS, 'rares.map((x) => x.p.id).concat(wait', '[].concat(wait'],
   ['RC-10 every Seal in the bag is this hunt\'s', RS, 'wait.filter((p) => p.session && now.has(p.session.toLowerCase()))', 'wait'],
   ['RC-6 the header tells one hero\'s hunt', RD, 'const sum = (read) => sumOf(list, read)', 'const sum = (read) => sumOf(list.slice(0, 1), read)'],
   ['RC-6 Loot Kept follows the hero on screen', 'src/shell/loot-for.js', 'if (at !== null) finds.sort((a, b) => place(a) - place(b));', ''],

@@ -5,6 +5,100 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.52 — 2026-12-26 (Every Weapon Drops)
+
+**Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
+
+**Klappa's Klub is a Signature weapon.** Gray Wolf Pups in Meadowbrook Thicket carry it. When Sweeping Blow hits 3 or more, the next Sunder Armor or Anvil Drop deals double damage. A Klub you already own becomes the Signature.
+
+**Upgrade your Signature weapons.** Upgrade Signature in the Inventory uses up a plain weapon of the same kind with a higher Item Level. The Signature takes its Level and stats and keeps its own name, look and effect. It costs gold, from 362,700 gp at Item Level 20.
+
+**More weapons in the Shop.** Banded Scythe, Banded Javelin and Banded Grimoire are at Level 20 for 22,000 gp. Iron Hatchets, Oak Wand, Ironbound Shield and Oakboard Spellbook are at Level 10.
+
+**Your gear matters more.** Weapons and armor count about twice as much in hunting grounds. Strength moves your damage, and critical hits are real hits now: a bigger gold number and 50% more damage. Combat skills above your Level keep adding power with no cutoff.
+
+**Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
+
+**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Road Talents each add damage. Their cards show how much.
+
+**Past a ground's Levels.** The pay of a hunting ground drops more slowly once a hero is above its last Level.
+
+**Dual axes use Gash.** Heroes with dual axes on the Basic Setup now use Gash, which spends Rupture Runes. They use their own runes first, then buy Plain Rupture Runes for about 440 gp an hour.
+
+**Monsters stay on the tank.** Challenge now renews its hold on Shooters and Casters before it ends, so they no longer turn to the rest of the party every few seconds. Stalkers can still break away.
+
+**No more walking past a full pack.** A group of monsters you have beaten stays gone until your party starts its next lap, so in Hask's Ford, The Icehouse and other grounds the party goes to the group that is there.
+
+**Gear sorted by use.** The Gear tab in All Heroes has groups for Upgrades, For Other Heroes, Alternatives, Spare Gear and Supplies. View Upgrades in the Inventory opens it.
+
+**Marks on every piece of gear.** Each square shows the Item Level, a green arrow for an upgrade and a hero's face when it is an upgrade for someone else. Spare gear is dimmed. The Gear tab explains every mark.
+
+**Compare two items side by side.** Compare replaces Trade-off in Item Details, the Shop, All Heroes and the Hunt Report. It shows both items in full, with the change in hits.
+
+**Lock your Rares.** Lock Item works on Rares and better. A locked item can't be sold, given away, broken down or changed until you unlock it. You can still equip and store it.
+
+**Targets in Range counts what is in range.** The old rule counted how many monsters one use would hit, so some abilities were never used. Area abilities have a separate Targets Hit rule.
+
+**Recommended follows your own hunts.** Once your party has hunted more than one ground, the Hunts list recommends the one that paid it best. An icon in the corner of a ground shows if it is great for XP or for gold.
+
+**Learn either Talent.** When you choose between two Talents, each one now has its own Learn Talent button.
+
+**Item cards in Work.** Hover over any item in the Work window to see what it does.
+
+**Public chat opens at Level 5.** Global, Trade and whispers to players outside your friends, clan and party need one hero at Level 5. Friends, clan and party chat are open from the start.
+
+**Mute the Town Crier.** Press Crier in Chat, or turn it off in the Chat settings.
+
+**A way out of Carry Over.** The back arrow and closing the window always lead back to your Inventory, and the button says when you don't have enough gold.
+
+**Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
+
+**New monsters in The Sewer.** The Sewer's monsters and the Rat King have new art and animations, and so does the Rat in the Mill Cellar. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+
+**New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.
+
+**Calmer combat effects.** Settings has new choices under Effects: Combat Effects (Full, Reduced or Minimal), Party Effects, Basic Attack Effects and Particles. No setting can hide a danger mark.
+
+**The town holds still.** Opening or closing a window in town no longer moves the camera.
+
+**Smaller fixes.**
+- In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.
+- The Hunt Analyzer counts gold earned in the Burning Tower.
+- Party XP/h is right for a hero who joins or rejoins a hunt already running.
+- Clan chat names the Signature a hero won.
+- Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
+- A Rare's card and every comparison count the extra Defense its rarity adds.
+- Damage in Overview shows the same Basic Attack as the Damage tab.
+- The Book explains which hero each creature attacks and when it switches targets, under Hunting Grounds.
+
+## v0.3.50 — 2026-12-26 (Christmas and Sound)
+
+**Free Christmas skins.** Pick Santa, Krampus or Snowman in Character under Outfit. With a Level 10 hero, the game also asks in town. One skin per account, and the pick is permanent. Every hero on your account can wear it, with every weapon type. For accounts made by the end of January 6.
+
+**New sound, off until you want it.** Hits, coins and menus use real recordings, every place has its own background sound, and a calm song plays now and then. Press the speaker button at the top of the screen to turn it on. If you had set a volume before, your sound stays on.
+
+**A ! marks what is ready.** Ripe crops, Hearth Chest keys, boss rewards, outfit pieces, free titles, offers and friend requests show a ! until you take care of them. The Tasks list starts with Ready Now.
+
+**See how hard a hero hits.** Character has a new Damage tab with the lowest and highest hit of every attack and heal. Item Details shows how a piece of gear changes them.
+
+**Status Effects are on for everyone.** A hero's effects show beside the action bar. If you turned them off yourself, they stay off.
+
+**Buy bag space anywhere.** Upgrade Bag is always on the Inventory window, during a hunt too.
+
+**Crafted runes show their worth.** Configure Action says how much more damage a crafted rune does than the Shop's rune, and Party Supplies lists runes first.
+
+**The Chain Scythe pulls smoothly.** Pulled monsters slide in without jumping.
+
+**Smaller fixes.**
+- Sell Spare Gear also sells extra copies of gear that is better than what is worn. It keeps one of each, or two of a ring.
+- Hunt Preparation lists every upgrade the heroes will equip and whose bag it comes from.
+- The Hunt Report leads to the next hunting ground when every hero is above this one's Levels.
+- With one hero on a hunt, Hunt Again uses the action bar that fits the weapon the hero is wearing now.
+- The Hunt Analyzer shows the party's XP per hour.
+- Inventory fits the screen when the browser is zoomed out.
+- Chat says when its connection is lost.
+- Sliders and number boxes look right in Firefox and Safari.
+
 ## v0.3.49 — 2026-12-25 (Hobb's Fell)
 
 **Hobb's Fell is open.** A new hunting ground for Levels 62 to 69, between the Muster Barrows and the Pyre Field, with its own monsters, goods and cache.

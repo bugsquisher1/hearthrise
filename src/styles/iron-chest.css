@@ -44,6 +44,8 @@
 
 /* ── WHAT A CHEST HOLDS: which piece a find is, what is rolled apart, what is always there, the cost ── */
 :root[data-ui="iron"] .ic-pieces { display: flex; justify-content: space-between; }
+/* ten kinds of weapon stand in two rows: one row was wider than its column, and the last three were cut off */
+:root[data-ui="iron"] .ic-pieces[data-n="10"] { display: grid; grid-template-columns: repeat(5, max-content); }
 :root[data-ui="iron"] .ic-piece { width: calc(22 * var(--m-ap)); text-align: center; font-weight: 700; line-height: 1.1; color: var(--k-count); }
 :root[data-ui="iron"] .ic-piece > span { display: block; margin-top: var(--m-ap); }
 :root[data-ui="iron"] .ic-piece.is-own { color: var(--k-new); }
@@ -158,6 +160,7 @@
 :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: none; }
 @container ic-tab (max-height: 610px) {
 :root[data-ui="iron"] .ic-chest .ic-holds > .ic-note { display: none; }
+:root[data-ui="iron"] .ic-left:has(.ic-pieces[data-n="10"]) > .ic-scene { margin-top: calc(-31 * var(--m-ap)); clip-path: inset(calc(31 * var(--m-ap)) 0 0); }
 :root[data-ui="iron"] .ic-chest .ik-sec, :root[data-ui="iron"] .ic-chest .ic-head { margin: calc(1.5 * var(--m-ap)) 0 calc(.5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-chest .ic-head > .ik-sec { margin: 0; }
 :root[data-ui="iron"] .ic-chest .ik-sec.is-count { display: none; }

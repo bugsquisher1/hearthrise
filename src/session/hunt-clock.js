@@ -8,9 +8,11 @@
  * on every answer between settles). An ended hunt, or no server clock yet, reads `hunt_ms` as sent. Pure.
  * @param {ReturnType<typeof import('./hunt-sections.js').analyzerOf>} a
  * @param {number|null} serverNowMs
+ * @param {boolean} [party] over the party's own time (`party.hunt_ms`): a hero who fell and rejoined is hours behind it, and the party's totals
+ *   over its hours read five times too high (played 2026-12-25)
  */
-export function sessionClockMs(a, serverNowMs) {
-  if (!a || a.sessionMs === null) return null;
-  if (a.ended || a.settledMs === null || !Number.isFinite(serverNowMs)) return a.sessionMs;
-  return a.sessionMs + Math.max(0, serverNowMs - a.settledMs);
+export function sessionClockMs(a, serverNowMs, party = false) {
+  const ms = a ? (party && a.party.ms) || a.sessionMs : null;
+  if (ms === null || a.ended || a.settledMs === null || !Number.isFinite(serverNowMs)) return ms;
+  return ms + Math.max(0, serverNowMs - a.settledMs);
 }

@@ -20,7 +20,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:COUNTS (tools/balance-program/levers.mjs --write) -->
 | Category | Levers | Global | Archetype | Content | Exception | On a knob | Not playable | A test asserts it |
 |---|---|---|---|---|---|---|---|---|
-| Base damage coefficients | 16 | 15 | 1 | 0 | 0 | 4 | 10 | 7 |
+| Base damage coefficients | 18 | 17 | 1 | 0 | 0 | 4 | 12 | 9 |
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
 | Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
@@ -31,7 +31,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 40 | 16 | 9 | 6 | 9 | 5 | 25 | 29 |
+| Monster HP, damage, armor, resistances and behavior | 41 | 17 | 9 | 6 | 9 | 5 | 26 | 30 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
 | Equipment stats and progression | 34 | 13 | 5 | 13 | 3 | 0 | 21 | 25 |
@@ -39,8 +39,8 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
-| **All** | **291** | 160 | 30 | 73 | 28 | 25 | 162 | 182 |
+| Economy sources and sinks | 61 | 47 | 2 | 12 | 0 | 0 | 54 | 48 |
+| **All** | **295** | 164 | 30 | 73 | 28 | 25 | 166 | 186 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -229,7 +229,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `cache.price` Ground caches: the pace, the fee and what an opening offers | Economy sources and sinks | opened in town, outside a hunted cell |
 | not-built | `carry.price` Carry-over: parts and a fee a Trait step | Economy sources and sinks | the verb waits for trait_pieces (wave 4) |
 | not-built | `flame.levers` The Inner Flame: burn, room, luck, top rank, curve, fuel worth | Rare-drop probabilities | no roller reads luck until lane/drop-formula (wave 4). The switch inner_flame is off |
-| not-built | `gear.cuts` Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
+| not-built | `gear.cuts` Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
 | not-built | `gear.ground-tier` The base tier a scale ground drops | Equipment stats and progression | read as the item Level of every scale drop (danger.js scaleItemLevels, lane/r10) and the base of the power step. No matrix RUN names a scale ground |
 | not-built | `gear.named-piece` A ground's named Scarce piece, a rung over its base | Equipment stats and progression | read as the item Level of one Scarce drop and the gear part it makes. No matrix RUN names a scale ground |
 | not-built | `gear.signatures` Signatures: each named piece's one rule, as reaction rows | Equipment stats and progression | dark: SIGNATURE_RULES.live false, nothing drops or hands one. Only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs) |
@@ -255,8 +255,10 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `amount.blow-top` A hero's blow at a gap of 0, by weapon type | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
 | not-in-runs | `amount.cut-steps` What a gear cut moves on a scaled ground | Armor and mitigation | the matrix kits wear standard pieces, never a cut |
 | not-in-runs | `amount.defense-split` Armor and ward by armor weight | Armor and mitigation | played by the V1 probe. No matrix run plans a stance |
+| not-in-runs | `amount.first-bonus` What the first helmet, legs and boots add to a hero's blows on the two starting grounds | Base damage coefficients | every matrix kit wears all three pieces |
 | not-in-runs | `amount.pressure` What a monster's row blow lands at a gap of 0 | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (stage3 cells). No matrix run plans a stance |
 | not-in-runs | `amount.roll-spread` The one roll of every amount | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
+| not-in-runs | `amount.strength-steps` What Strength on worn gear is worth on hunting grounds | Base damage coefficients | the matrix kits wear standard pieces, whose Strength is the usual of their item Level |
 | not-in-runs | `bands.absolute` A ground's band in absolute steps | Monster XP and loot values | a cut, not a play: tools/new-ground.mjs measures the bridge under it |
 | not-in-runs | `danger.band-rule` How every ground's band is cut from its three Lab cells | Monster XP and loot values | a cut, not a play: tools/new-ground.mjs re-measures every ground with it |
 | not-in-runs | `danger.boss-pay` A walking boss pays by its Health | Monster XP and loot values | no fight reads it: the kill mix re-paid |
@@ -277,6 +279,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.pay-floor` Pay floor under the reference step | Monster XP and loot values | played by the V1 probe from a held start (lane/r9 tools/balance-program/redesign/r9). The server bounds only the most a kill pays (hr_danger_level_xp_max), which the floor never raises |
 | not-in-runs | `danger.pay-level` The pay gap reads the hero's Level | Monster XP and loot values | no fight reads it: the kept cells re-paid (27 F-1b) and tools/balance-program/redesign/ground-pay.mjs |
 | not-in-runs | `danger.power-gear` The power step on gear | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / -ahead / -offense-back / -defense-back / -tier-back-under-cap). No matrix run plans a stance |
+| not-in-runs | `danger.power-gear-again` The gear part counted again on a hunting ground | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
 | not-in-runs | `danger.power-gear-below` The power step under the ground's gear Level | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (candidates power-tier-back / power-tier-ahead) |
 | not-in-runs | `danger.power-skill` What a combat skill is worth | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (the skill cell, --skill-delta) |
 | not-in-runs | `danger.power-step` Danger power step | Monster HP, damage, armor, resistances and behavior | the V1 probe plays it (a patch of this line moves its held step). No matrix run plans a stance |
@@ -320,6 +323,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `reward.tower-first-gold` The Burning Tower's first-climb gold | Monster XP and loot values | the matrix plays no climb |
 | not-in-runs | `roles.close-alone` The hero roles that slip the close when they hunt alone | Monster HP, damage, armor, resistances and behavior | played by supply-bands.mjs on a scratch copy of the row. No matrix run plans a stance |
 | not-in-runs | `roles.table` Monster roles (reach, range, splash, held, blow) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe with --styles (lineups) against the roles-off candidate. No matrix run plans a stance |
+| not-in-runs | `signature.upgrade` A Signature weapon's upgrade: its price | Economy sources and sinks | a purse price: no measured hunt pays it |
 | not-in-runs | `sustain.mana-seconds` The reference healer's mana in seconds of casting | Regeneration | a definition checked against the heal row and the pool, not a dial the engine reads yet |
 | not-in-runs | `sustain.shares` Sustain shares at the reference (regeneration, heal spells, food) | Regeneration | a reading the V1 probe makes (tools/balance-program/redesign/foundations/run.mjs). The engine reads the heal rows and rates, not these yet |
 | outside-hunt | `damage.permanent-cap` Cap on permanent perks | Base damage coefficients | the kits hold no House rooms or renown, so no cell carries a permanent perk to cap |

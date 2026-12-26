@@ -20,6 +20,10 @@ import { DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
 
 export const CARRY_RAISE = Object.freeze({ hoursPm: 1500, parts: 2 });
 
+/* A SIGNATURE WEAPON'S UPGRADE (Tyler, 2026-12-24; src/core/signature-upgrade.js): it takes a better weapon's item Level and stats at Carry Over's gold for
+   this many Trait steps on that weapon, four times a rank III Trait's ten (his price the same day). Gold only, no parts and no Work time. */
+export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });
+
 /** The item Level each Trait rank starts at on carried gear, rank I first: the lowest gear a ground that rolls the rank drops. */
 export const CARRY_RANK_FROM = Object.freeze(GEAR_STEPS.traitSteps.map((_, i) => (i === 0 ? 0
   : Math.min(...Object.values(DANGER_GROUNDS).filter((g) => g.maxRank > i).map((g) => g.gearLevel)))));

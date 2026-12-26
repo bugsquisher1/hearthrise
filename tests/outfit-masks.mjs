@@ -27,7 +27,7 @@
 //   OM-7 apart     no wardrobe look's mask pixel sits on a pixel of its weapon key, in any frame: a dye never reaches the weapon the hero holds
 //                  (the colour-ruled masks cut the key out, lane/wardrobe-dyes 2026-12-15)
 //   OM-5 on need   every hero set (src/data/world/atlas-sets.js HERO_SETS) has its MASK_SETS row, every row masks a hero
-//                  set, and no mask set is in a list the world loads at first open (ATLAS_SETS, LOADED_SETS, GRID_SETS):
+//                  set (a worn set whose every look is HELD needs none), and no mask set is in a list the world loads at first open (ATLAS_SETS, LOADED_SETS, GRID_SETS):
 //                  the game's first load does not grow
 //
 // mutant-anchors: none — every --selftest mutant edits an in-memory copy of what it reads
@@ -50,7 +50,7 @@ import { decodePNG, encodePNG, pixelHash, cloneImage } from '../tools/world-art/
 import { spriteFromAtlas } from '../tools/world-art/build.mjs';
 import { OUTFIT_MASKS, HELD, ROOT } from '../tools/world-art/outfit-masks.mjs';
 import { WEAPON_MASKS, NO_WEAPON } from '../tools/world-art/weapon-masks.mjs';
-import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS } from '../src/data/world/atlas-sets.js';
+import { ATLAS_SETS, LOADED_SETS, GRID_SETS, MASK_SETS, WEAPON_SETS, KEY_SETS, HERO_SETS, WORN_SETS } from '../src/data/world/atlas-sets.js';
 import { atlasPaths, openManifest } from '../src/data/world/art-budget.js';
 import { OUTFITS, OUTFIT_VERSIONS } from '../src/data/hunt-outfits.js';
 import { MASK_COLOURS, WEAPON_KEY } from '../src/data/outfits.js';
@@ -93,7 +93,7 @@ export function readTree() {
     armed: Object.keys(WEAPON_MASKS), unarmed: { ...NO_WEAPON },
     wpairs: Object.keys(WEAPON_SETS).map((set) => ({ set, base: WEAPON_SETS[set], maskAtlas: atlasOf(set), baseAtlas: atlasOf(WEAPON_SETS[set]) })),
     runs: [run(), run()], committed: committed(),
-    sets: { atlas: [...ATLAS_SETS], loaded: [...LOADED_SETS], grid: Object.values(GRID_SETS).flat(), masks: { ...MASK_SETS }, weapons: { ...WEAPON_SETS }, heroes: [...HERO_SETS] },
+    sets: { atlas: [...ATLAS_SETS], loaded: [...LOADED_SETS], grid: Object.values(GRID_SETS).flat(), masks: { ...MASK_SETS }, weapons: { ...WEAPON_SETS }, heroes: [...HERO_SETS], worn: { ...WORN_SETS } },
   };
 }
 
@@ -222,7 +222,10 @@ function apart(t) {
 function onNeed(t) {
   const out = [];
   const rows = Object.entries(t.sets.masks);
-  for (const h of t.sets.heroes) if (rows.filter(([, base]) => base === h).length !== 1) out.push(`OM-5 MASK_SETS has no single row masking hero set ${h}`);
+  /* a worn set holding only looks that keep their drawn colors (HELD) masks nothing, so it ships no mask set and must name none */
+  const heldSprites = new Set(Object.keys(t.held).flatMap((o) => (t.sprites && t.sprites[o]) || []));
+  const plain = new Set(Object.keys(t.sets.worn).filter((h) => t.sets.worn[h].length && t.sets.worn[h].every((sp) => heldSprites.has(sp)) && !rows.some(([, base]) => base === h)));
+  for (const h of t.sets.heroes) if (!plain.has(h) && rows.filter(([, base]) => base === h).length !== 1) out.push(`OM-5 MASK_SETS has no single row masking hero set ${h}`);
   for (const [mask, base] of rows) {
     if (!t.sets.heroes.includes(base)) out.push(`OM-5 MASK_SETS row ${mask} masks ${base}, no hero set`);
     for (const [list, sets] of [['ATLAS_SETS', t.sets.atlas], ['LOADED_SETS', t.sets.loaded], ['GRID_SETS', t.sets.grid]]) if (sets.includes(mask)) out.push(`OM-5 ${mask} is in ${list}: it would load on the first open, not on need`);

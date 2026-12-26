@@ -71,18 +71,18 @@ export default definePack({
       /* the common majority: a pikeman in a steel cap who ran with the spare weapons. The hatchets off the wagon, the boots and helmets, and the odd shield */
       role: 'swarm',
       drops: [{ id: 'bones', everyHours: 0.0325, ch: 0.586, band: 'common' }, { id: 'wolf_pelt', everyHours: 0.065, ch: 0.293, band: 'common' }, { id: 'deserters_buckle', everyHours: 0.2167, ch: 0.0879, band: 'uncommon' },
-        { id: 'iron_hatchets', everyHours: 1.24, ch: 0.0154, band: 'scarce' },
+        { id: 'iron_hatchets', everyHours: 1.3, ch: 0.0147, band: 'scarce' },
         { id: 'iron_boots', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'studded_boots', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'adept_boots', everyHours: 1.24, ch: 0.0154, band: 'scarce' },
         { id: 'iron_helm', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'studded_helmet', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'adept_helmet', everyHours: 1.24, ch: 0.0154, band: 'scarce' },
-        { id: 'ironbound_shield', everyHours: 15.9, ch: 0.0012, band: 'rare' }],
+        { id: 'ironbound_shield', everyHours: 11.2, ch: 0.0017, band: 'rare' }],
       hp: 38, atk: 14, aim: 45, evasion: 13, def: 1, xp: 173, gp: [6, 16], formula: true },
     cut_jackdaw: {
       name: 'Cut Jackdaw', icon: '🐦', tier: 2, level: 26, cls: 'vermin', family: 'Vermin', speed: 4400,
       /* the swarm in the air: they nest in the treadwheel and steal anything that shines. The deserters' wands, and the odd spellbook, stolen back */
       role: 'swarm',
       drops: [{ id: 'bone_chips', everyHours: 0.04334, ch: 0.879, band: 'common' }, { id: 'jackdaw_hoard', everyHours: 0.27, ch: 0.141, band: 'uncommon' },
-        { id: 'oak_wand', everyHours: 1.028, ch: 0.0371, band: 'scarce' },
-        { id: 'oak_spellbook', everyHours: 12.9, ch: 0.00295, band: 'rare' }],
+        { id: 'oak_wand', everyHours: 1.05, ch: 0.0363, band: 'scarce' },
+        { id: 'oak_spellbook', everyHours: 10, ch: 0.00381, band: 'rare' }],
       hp: 41, atk: 14, aim: 46, evasion: 14, def: 1, xp: 193, gp: [6, 18], formula: true },
     turncoat_bowman: {
       name: 'Turncoat Bowman', icon: '🏹', tier: 2, level: 29, cls: 'human', family: 'Human', speed: 3400,

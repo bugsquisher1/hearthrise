@@ -22,7 +22,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { timeOfferOf } from '../session/time-sections.js';
 import { huntBlockOf, goldOf } from '../session/item-sections.js';
 import { homeOf } from '../session/home-sections.js';
-import { huntOf } from '../session/hunt-sections.js';
+import { huntOf, staminaOf } from '../session/hunt-sections.js';
 import { nextWorkPrice, worksOpen } from './windows/house-works.js';
 import { answerTimeOffer } from '../session/time-intents.js';
 import { hoursWords, gold } from '../render/format.js';
@@ -45,10 +45,13 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { pending: fa
 const SWAP_GUARD_MS = 700;
 
 /** The offer the card answers, or null: the server's offer while the envelope carries it. Never in a hunt, where it lay on the fight and its
-    windows wait for town (audit 2026-12-18): the envelope still carries it at the gate. */
+    windows wait for town (audit 2026-12-18): the envelope still carries it at the gate. The hunting card waits for a hero who has less
+    Stamina than the block it sells (outside audit 2026-12-25: "+2h per Hero, 236,140 gp" the first morning, every hero at a full 12h). */
 export function offerShown(cs) {
   const h = cs ? huntOf(cs) : null, o = cs && !(h && !h.ended) ? timeOfferOf(cs) : null;
-  return o && (o.kind === 'hunt' || o.kind === 'works') ? o : null;
+  if (!o || (o.kind !== 'hunt' && o.kind !== 'works')) return null;
+  const left = o.kind === 'hunt' ? staminaOf(cs) : null, block = o.kind === 'hunt' ? huntBlockOf(cs) : null;
+  return left && block && left.shownMs >= block.blockMs ? null : o;
 }
 
 /** THE GOLD'S FIRST ANSWER (critic 2026-12-13 C1-F26: "+2 h for 222,304 gp · Your purse is filling up" while the House sat unbought): the

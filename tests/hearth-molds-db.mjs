@@ -124,7 +124,8 @@ async function found(boot, more = []) {
     if (JSON.stringify(rares) !== JSON.stringify(await foundRows(off.db, 'rare'))) problems.push('HM-2 the Rares moved with the mold\'s switch');
     if (rares.length < 3) problems.push('HM-2 CONTROL: ' + rares.length + ' Rares beside the molds');
     /* A GROUND THE SERVER LANDS NO MOLD ON: the switch is on, the read says no, so the engine rolls none and the hunt is saved */
-    const shut = await door(async () => { const x = await withRares(boot)(); await x.db.query('delete from public.hr_mold_grounds where hunt_id = $1', [MUSTER]); return x; }, 'fire', true, edge.root);
+    const shut = await door(async () => { const x = await withRares(boot)(); await x.db.query('delete from public.hr_mold_grounds where hunt_id = $1', [MUSTER]); return x; }, 'fire', true, edge.root)
+      .catch((e) => { throw /HARNESS|plant:/.test(String(e && e.message)) ? e : Object.assign(new Error(String(e && e.message)), { shut: true }); });
     if (shut.refusals || (await foundRows(shut.db, 'mold')).length || JSON.stringify(await foundRows(shut.db, 'rare')) !== JSON.stringify(rares)) problems.push('HM-2 a ground with no mold row: ' + shut.refusals + ' window(s) refused, ' + (await foundRows(shut.db, 'mold')).length + ' molds');
     const told = (await closed.db.query("select g.hunt_id, public.hr_mold_drops_on(g.hunt_id) as on from public.hr_hunt_grounds g")).rows.filter((x) => x.on).map((x) => x.hunt_id);
     if (told.length < 20 || ['krells_hall', 'the_burning_tower', 'carters_rest', 'hobbs_fell', 'the_saltings', 'wyvern_roost', 'ox_road', 'unmarked_bone_wing', 'unmarked_flooded_wing'].some((x) => told.includes(x) && !Object.hasOwn(OPEN_GROUNDS, x)))
@@ -140,7 +141,7 @@ async function found(boot, more = []) {
     if (bad.rows.length) problems.push('HM-2 a mold breaks its recipe, journal, event or line: ' + brief(bad.rows[0]));
   } catch (e) {
     if (/HARNESS|plant:/.test(String(e && e.message))) throw e;
-    problems.push('HM-2 the hunt could not be saved: ' + String(e && e.message).slice(0, 160));
+    problems.push((e && e.shut ? 'HM-2 a ground with no mold row: ' : 'HM-2 ') + 'the hunt could not be saved: ' + String(e && e.message).slice(0, 160));
   } finally { edge.done(); }
   return problems;
 }

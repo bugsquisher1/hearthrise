@@ -31,7 +31,7 @@ Read this before touching any sprite, icon, tile, effect, CSS or screen layout. 
 - **UI colour never borrows world accents** except the rarity ladder (§8), which is deliberately the same in both.
 
 ## 4. Silhouette, outline and readability (law for new art; the shipped monsters fail it today)
-- **Proportions:** the hero's body is 36–40 art px (about 1.2 tiles); critters 12–20, beasts 40–48, a door 48, trees 96–128 (`art-budget.js`). A monster's size class says how dangerous it reads; a boss is never drawn in a critter frame.
+- **Proportions:** the hero's body is 36–40 art px (about 1.2 tiles); a door 48, trees 96–128 (`art-budget.js`). A monster's size category (§14) says how dangerous it reads; a boss is never drawn in a critter frame.
 - **Outline:** one dark outline on every world sprite (`single color black outline` at generation), but on a dark ground **the outline is not the silhouette.** Readability is measured **inside** the outline: the ring of body pixels just inside it must reach **3:1 against the floor's median luminance** at that ground's ambient light. Measured today: the Giant Rat 2.36:1, the Slime 2.59:1, the loot bag 1.06:1, the Hive Wasp 4.67:1; the rat's outline itself is 1.17:1, invisible (`prototypes/world-shell/samples/readability.html`).
 - **How to pass without over-saturating:** lift the body one value step (one step up its ramp, never a hue jump), and give the outline pixels that face the light (up and left) a lit-rim colour. Saturation is not the tool: a brighter-coloured rat is still a dark rat.
 - **Held on the Barrow March (2026-11-15, `tests/world-assets.mjs` [ring], `art-budget.js` READABLE):** the floor is the painted ground's median under the map's spawn tiles, every live monster's four cardinal idle stills are measured, and a sidecar passes with `lift` (a body, steps up its ramps) or `shade` (a painted floor, steps down; moss continues into the leaf greens), both applied by `build.mjs` after the lock. A mid-value floor (0.07-0.09) is a dead zone where no body reads 3:1: a ground is either dim (0.015-0.03, bodies lifted to a mid ring) or bright (the Pyre Field's ash, 0.24, dark bodies as drawn).
@@ -49,7 +49,7 @@ Read this before touching any sprite, icon, tile, effect, CSS or screen layout. 
 ## 6. The animation standard (decided)
 | Clip | Hero and humanoids | Monsters | Notes |
 |---|---|---|---|
-| Facings | **8** (s, se, e, ne, n, nw, w, sw) | **2** (e and w; w may mirror e only if the creature has no handedness) | the engine paths in 8 directions (`path.js`), so a 4-facing hero slides on every diagonal; monsters keep a side (`choreo.js sideOf`) |
+| Facings | **8** (s, se, e, ne, n, nw, w, sw) | **8** for every monster drawn since 2026-12-25 (§14); older ones keep **2** (e and w) until they are drawn again | the engine paths in 8 directions (`path.js`), so a 4-facing hero slides on every diagonal; monsters keep a side (`choreo.js sideOf`) |
 | idle | 4–6 frames at 5 fps, loop | 4 frames at 5 fps, loop: a ping-pong from the still (still, a, b, a), feet planted; a flier's is its own flight clip at 10 fps | nothing alive is a still frame (every live monster obeys, `tests/world-assets.mjs` [live]; hero and NPC idles are still 1 frame). Frame 0 stays the still, so a portrait and the step from a walk never change. All units turn on one clock edge, each from its own place in the loop (`hunt-view/scene.js idleFrame`) |
 | walk | 8 frames at 10 fps; **both feet lift**, contact poses at frames 0 and 4 on opposite feet | 6 frames at 8–10 fps | the hero's south walk lifts only the left foot today |
 | attack | 6–7 frames at 12 fps with a declared `hit` frame; the clip ends within `ACT_MS` (600 ms) | the same | impact effects fire on the `hit` frame, never on a timer |
@@ -71,6 +71,35 @@ Every clip keeps the reference identity: no gear appearing or disappearing betwe
   - **May share a base:** food's raw and cooked pair, ammunition (its own arrowhead), runes (tier marks), materials, training pieces, and a piece's cuts (Reinforced, Fitted, True, Heavy, Fine keep their base's shape and their corner mark).
   - **Judged in a full bag at the size players see** (32 px at the screen's density, on the slot's own dark background, count and marks on top), in color and in grayscale. The brightest fifth of an icon's pixels has a luminance of at least 60 of 255, or it is lost on a dark slot.
   - The lesson may come from another game's famous item (one shape nobody confuses); the design never does.
+- **It is a thing first, an idea second (law for every item icon; Tyler, 2026-12-25).** A player names the slot at 32x32 with no tooltip. An item is held, worn or eaten; it never becomes the emblem, gem, flame or animal it is themed on.
+  - **What each slot always shows:**
+
+    | Slot | Always in the picture | Never |
+    |---|---|---|
+    | Sword | Grip, guard and one blade, corner to corner; the blade at most a third as wide as long | A slab |
+    | Hatchets | Two hafts crossed, two axe heads with a cutting edge | Heads replaced by wings, flames or antlers |
+    | Hammer | A long haft and a head with a striking face | A lump without a haft |
+    | Chain Scythe | A pole, one hooked blade at its end, some chain | A free crescent or a wing |
+    | Javelin | A thin straight shaft corner to corner, the head at most a third of the length | A dagger, a lantern or a hook |
+    | Staff | A pole corner to corner, the head at most a third; a wand is half as long | A hoop, moon or claw on a short handle |
+    | Bow, crossbow | The bent limbs and the string; a crossbow also its stock | |
+    | Grimoire | A thick book seen at an angle: cover, spine and page edges | A leaf, a stone or a cloth |
+    | Helmet | A shell with an opening for the face | A mask or a skull with no opening |
+    | Body | Neck hole, two shoulders, a closed torso | Bare ribs |
+    | Legs | A waist and two separate legs | A cloak shape |
+    | Boots | A pair, with soles and open tops | Loose crystals or claws |
+    | Gloves | Fingers and an open cuff; metal ones also knuckle plates | A block, a tube or an open hand sign |
+    | Belt | A closed band in perspective, its far inner side visible, and a buckle no wider than a third of it | An emblem, crown, ring or collar |
+    | Cape | Shoulders with a clasp, cloth widening to the hem | |
+    | Food, drink | The food or the vessel at its largest, cut, plated or poured | An animal's head, a hand |
+
+  - **One theme, one place.** The theme (sun, crystal, fire, dragon) takes at most a quarter of the pixels, is made of the item's own material (an engraved sun, set crystals, coals behind a grille) and never breaks the slot's outline by more than 3 px. No glow, halo, sparks or loose bits around an item: those belong to ability icons.
+  - **One light, one outline.** Light from the upper left. A 1 px outline in the darkest shadow color around the whole shape, broken nowhere. Shadow falls on the lower right side of every part, so each plate, strap and finger is a volume.
+  - **A metal is one ramp, and uses all of it.** An item in a metal draws in that metal's own ramp (`art/world/palette.json`: bronze, iron, steel, mithril), never in a neighbor's grays. Of its metal pixels about a third are the darkest step, a third the second, a quarter the third and an eighth the brightest: highlights are edges, not areas. `tools/world-art/metal-depth.mjs` sets this for a finished drawing. Leather, cloth, wood and bone use three steps or more, and the lightest covers less than a fifth.
+  - **An upgrade is better made, not only louder.** Along a line, left to right: one plain piece and few parts; then riveted, layered or fluted parts; then shaped edges and inlay; then a silhouette of its own. It must read in grayscale. A higher tier never looks thinner, paler or simpler than the one before it.
+  - **A line's construction is fixed once, then used in every slot,** so a new slot or tier is a new row and not a new style: Bronze is cast and rounded. Iron is plain plate with leather. Banded is dark hoops with brass rivets. Steel is fluted, with flared edges. Mithril is slim, ridged, with a crescent. Rune is pale squared plate with one inlaid blue rune. Ember is black iron with coals behind a grille. Dawn is gold with an engraved sun. Cobalt is blue steel with set crystals on its edges. Wolfram is black, spiked, with bone and one red gem.
+  - **A Signature or a named Rare outranks the best standard gear beside it (Tyler, 2026-12-25).** Somebody hunts 100 hours for it, so it is recognized from across the bag. Standard gear is well made; these are one of a kind. Each has at least two of these and says who owned it or where it came from: an asymmetrical shape, a living gemstone, a distinctive engraving, a hanging or suspended part, an unusual material (a jaw, a saw, brick, charcoal, yew), a silhouette of its own. One jewel-bright accent against dark, rich materials. It still follows the slot table, and it needs no glow or particles.
+  - **The check for a new icon:** `tests/pixel-icons.mjs`, then a reader who has seen no names says the slot of every icon from an unlabeled, shuffled sheet at bag size. A wrong or unsure answer is a redraw. The builder never does this read.
 
 ## 8. Rarity and rewards (decided)
 | Rarity (a drop's band in the world) | Colour (world palette) | Reward presentation |
@@ -128,4 +157,81 @@ A hunt runs for hours. Every effect must read on the first hit and still be bear
 Each major window has a fantasy object behind it, and its layout comes from that object, not from a card grid: the Bag is a satchel (a paper doll with a body silhouette beside it), the Bestiary an encyclopedia, the Hunt board a map or notice board, the Farm soil plots from the world's tiles, the House rooms in the world's style, the Market a stall ledger. They share tokens, type, the frame, one primary action and the icon rules; they never share the same tile grid.
 
 ## 13. Audio
-None exists (only a `settings.sfx` flag). When it is added, it is one coherent set, chosen and approved as a sample first: impact, crit, kill, loot, rare loot, and one ambience per region. Sound follows the same fatigue budget: a routine hit is the quietest sound in the game.
+One coherent, realistic set, cut from public-domain recordings (`tools/audio/`, `art/audio-src/`), never a beep or a retro blip: the effects (`src/data/sounds.js`), a sound for each kind of weapon and element, and quiet background sound for each place (`src/data/ambience.js`). Music is a calm track now and then with minutes of rest after it (`src/data/music.js`), never a loop. Everything starts muted, and a muted page fetches no sound. A new hunting ground gets a row there. Sound follows the same fatigue budget: a routine hit is the fight's quietest sound, the background sits under it, and a sound heard all hunt has at least three versions.
+
+## 14. Monsters and combat effects (Tyler's brief and approval, 2026-12-25)
+Classic fantasy with its feet on the ground, stranger as Levels rise. A creature is remembered for its body, an effect for what it did.
+
+**Approved, copy their quality:** Gray Wolf (a natural creature), Barn Wasp and Barn Spider (small and readable), Turncoat (a person), the Rat King (a boss). Monster Claws (a basic hit), Power Strike and Frost Lance (impact), Fireball.
+
+### The creature
+- **One idea, told by the body.** With every detail covered, the outline still names it. Then one mark of its own life: a scar, a limp, a stolen harness, flour on its back. Never two.
+- **It doesn't wear its ground.** A wolf in an orchard is a wolf. The ground shows on at most one creature in four.
+- **The mix is a ground's, never a creature's.** Levels 1 to 19: about 60% natural, 30% changed (adapted, sick, armored), 10% supernatural. Levels 20 to 59: 45, 35, 20. Level 60 and up: 30, 35, 35. A creature that works never changes to fit the number.
+- **No two monsters share a body.** A new color on an old drawing is not a new monster.
+
+### Size (T = 32, a hero 38 tall; `art-budget.js` holds each class)
+| Category | Longest side, art px | Beside a hero | Example |
+|---|---|---|---|
+| Small | 24 to 38 | lower than the hero | Gray Wolf Pup, Barn Wasp |
+| Standard | 38 to 46 | about the same mass | Granary Rat, Turncoat |
+| Large | 46 to 56 | clearly heavier | Dire Gray, Orchard Boar |
+| Elite | its own category and up to 15% more | the same creature and one thing that sets it apart | none yet |
+| Miniboss | 60 to 72 | about twice the bulk | the Gnawler, Grayjaw |
+| Boss | 88 to 112 | more than twice as tall | the Rat King |
+| World Boss | 112 to 128 | about three times as tall | Mossback |
+
+A size changes to say how dangerous it is, never to fit more detail in. Packs stand one to a tile, so a body wider than 46 px overlaps its neighbor: only a creature that comes in ones and twos may be Large.
+
+### Drawing it
+- Eight directions, the light from the upper left in all of them. A mirrored view moves the light to the wrong side: mirror only a view whose shading is even, and look at both.
+- One dark outline, 1 art px. Feet on the anchor row in every frame of a standing clip. Seen from slightly above.
+- Every frame of idle, walk, attack, flinch and death is looked at large. The generator adds puffs, sparks, second tusks and extra legs, and thin tails break when a drawing is shrunk.
+- Judged on its own floor, in a pack of eight, at the size players see. On a bright floor a dark body needs `lift` and one pale area (belly, muzzle, blade); on a dark floor the ring rule of §4 holds.
+
+### What an effect is worth
+Strength is an effect's size times its brightness on its biggest frame, with a boss's blow at 100 as it was first drawn (3.15 hero bodies, brightness 0.43).
+
+| Effect | Target |
+|---|---|
+| A monster's hit | about 10: eight land at once |
+| A hero's basic attack | 10 to 15 |
+| A small heal | about 5 |
+| A big heal | about 35 |
+| An ability with a cooldown under 10 s | 30 to 45 |
+| A critical hit | about 35, and the big gold number |
+| 10 to 17 s | 50 to 65 |
+| 18 s and up | 70 to 80 |
+| A boss's special | up to 100 |
+
+- **Nobody is hidden.** A blow that can land on several heroes covers at most half of a hero's body in any frame (`tests/world-assets.mjs` [combat-fx]). Bright middles are cut open; the weight goes to the edges.
+- **Each ability has a picture of its own,** told apart by shape and motion first and color second.
+
+| Kind | Color | Motion |
+|---|---|---|
+| Physical | steel and white, a little muted gold | short, along the swing |
+| Fire | orange | bursts outward |
+| Frost | pale blue | shards hang, then drop |
+| Arcane | violet | turns in place |
+| Nature, poison | dark green | grows from the ground |
+| Healing | pale green and gold | rises |
+| Shield | blue | circles the hero for as long as it holds |
+| A hero's mark on an enemy | bone and one color | sits over the head |
+| Interrupt | a gold ring | breaks |
+| Danger to heroes | red | on the ground, before the blow |
+
+Red on the ground is danger or the target ring, and nothing else uses it.
+
+### Mistakes made once
+- A shield drawn as a ring round the hero read as a selection box. It became four small shields.
+- Shield Bash in white and blue read as ice.
+- A boss's blow with a solid cream burst hid four heroes at once.
+- Wheat, briars and apples on a head hid the animal. Move them to the back, or leave them off.
+- A wolf with a high shoulder, a sloping back and a short muzzle is a hyena. A curled tail is a pet.
+- Words for held or stuck-in things make a second one appear; say what the body does.
+
+### It's done when
+1. A person who hasn't seen its name says what it is from the drawing at its real size.
+2. It's told apart from every other monster on its ground in a pack fight.
+3. Heroes, health bars, marks and warnings stay readable in `node tools/qa/stress-scene.mjs --ground <id>` at 1920x1080, 1366x768 and phone size.
+4. `tests/world-assets.mjs`, `tests/strike-lays.mjs` and `tests/pixel-icons.mjs` pass, and its portrait shows the same creature.

@@ -1,0 +1,161 @@
+{
+ "description": "a one of a kind legendary relic that a player hunts for hundreds of hours, one real physical object someone could hold or wear, 32 px pixel art, a dramatic asymmetrical silhouette no ordinary item has, an unusual material, intricate craftsmanship, one small jewel bright accent color against rich dark materials, deep shadows on the lower right, crisp bright highlights on the upper left edges, continuous dark outline, fills the icon corner to corner, no glow, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "relicweapons": {
+   "styles": [
+    "refs/klappas_club.png",
+    "refs/wolfram_sword.png",
+    "refs/kingstooth.png",
+    "refs/grave_guards_mail.png"
+   ],
+   "items": {
+    "barrow_knights_blade": "a legendary sword lying diagonal corner to corner with a grip and guard, one edge polished steel, the other edge turned to rough mossy grave stone, an ice blue engraved line between them, guard shaped like a tomb lid",
+    "charred_sabre": "a legendary curved saber lying diagonal with a brass hand guard, the blade is burnt black wood charcoal split by molten orange cracks, one big bite broken out of its back edge",
+    "floodwater_hatchets": "two mismatched legendary axes with their handles crossed in an x, one head an old green bronze blade crusted with barnacles and a pearl, the other head the toothed jaw of a giant pike",
+    "coal_runners_bow": "a legendary bow lying diagonal with a taut string, black iron limbs like fire tongs, a small iron basket of orange coals at each tip, soot wrapped grip",
+    "provosts_longbow": "a legendary bow lying diagonal with a taut string, one limb white horn, the other limb scarlet lacquer, a small golden pair of scales hanging from the grip",
+    "wyvern_barb_crossbow": "a legendary crossbow seen from above lying diagonal, its two limbs are folded green wyvern wings with bone fingers, wooden stock, a venom green stinger as its bolt",
+    "hall_fire_wand": "a legendary short wand lying diagonal, a carved black dragon head at its tip biting an orange coal, red leather and gold wire handle",
+    "bargemans_pole": "a legendary staff, a long pole lying diagonal corner to corner, crooked black river wood, an iron boat hook at the top holding a round aqua water drop gem, a wet rope and two river pebbles tied on",
+    "stable_trolls_maul": "a legendary huge two handed hammer lying diagonal, the head is a whole tree stump banded by giant rusty horseshoes, a red bridle ribbon on the handle",
+    "troll_pickers_hooks": "two mismatched legendary axes with their handles crossed in an x, heads are long hooked troll bones with jagged teeth, sinew wrapping, one purple gemstone set in one of them",
+    "sir_yews_sword": "a legendary sword lying diagonal corner to corner with a grip and guard, blade steel but the guard and grip are a living twisted yew branch with green needles and red berries growing up one side of the blade",
+    "hobbs_crosscut": "a legendary sword lying diagonal corner to corner with a grip and guard, the blade is a wide old lumber saw with big uneven teeth on one side only, copper rivets, a carved wooden saw handle",
+    "nibbs_pickblade": "a legendary sword lying diagonal corner to corner with a grip and guard, the blade is a hooked miner pick shape cut from a saw, veins of bright blue ore running through dark steel",
+    "burnmasters_maul": "a legendary hammer lying diagonal, the head is a small brick kiln with an iron door and orange coals behind its bars, white lime crust on one side",
+    "marls_billhooks": "two mismatched legendary axes with their handles crossed in an x, long hooked pruning blades grown out of green thorn briar handles, one pale pink rose on one of them",
+    "brannocks_hornbow": "a legendary bow lying diagonal with a taut string, two huge curling dark ram horns bound with red sinew, one horn longer than the other, a silver nose ring on the grip"
+   }
+  },
+  "firstrelics": {
+   "styles": [
+    "refs/klappas_club.png",
+    "refs/wolfram_sword.png",
+    "refs/the_wood_book.png",
+    "refs/grave_guards_mail.png"
+   ],
+   "items": {
+    "coalbearers_sword": "a legendary sword lying diagonal corner to corner with a grip and guard, dark steel blade with a hollow window in its middle holding a row of orange coals, a guard like fire tongs",
+    "hearth_masons_maul": "a legendary hammer lying diagonal, the head is one carved white hearth stone with a tiny arched fireplace cut into its side, gold mortar seams",
+    "steeplejacks_bow": "a legendary bow lying diagonal with a taut string, made of brick red chimney iron rungs like a ladder along one limb, a small brass weathercock on the other limb",
+    "first_keepers_staff": "a legendary staff, a long pole lying diagonal corner to corner, ancient white ash wood split at the top around one amber flame shaped gem, dozens of tiny rings carved down its length",
+    "firstfell_hatchets": "two mismatched legendary axes with their handles crossed in an x, handles of living birch with small green leaves, heads of pale tree ring wood edged in gold steel",
+    "flue_watch_crossbow": "a legendary crossbow seen from above lying diagonal, soot black iron with an owl face carved on the stock and two amber eyes, brass limbs",
+    "plumb_line_javelin": "a legendary long throwing spear lying diagonal corner to corner, straight pale shaft with measuring marks, a faceted brass teardrop point, a red cord wound around it with one loose end",
+    "first_harvest_scythe": "a legendary war scythe, a gold brown pole grown from braided wheat stalks, one huge honey gold blade with an engraved ear of wheat, a short well chain at the bottom",
+    "sootbound_grimoire": "a legendary thick closed book seen at an angle, a cover of cracked black soot over dark red leather, iron chimney chain crossed over it, one ember orange keyhole, pale page edges",
+    "bierguard_sword": "a legendary sword lying diagonal corner to corner with a grip and guard, black mourning steel, the guard is two silver ravens facing apart, a white ribbon tied on the grip, a violet gem pommel",
+    "passing_bell_hammer": "a legendary hammer lying diagonal, the head is a cracked bronze church bell lying on its side with its clapper as the striking face",
+    "mourners_staff": "a legendary staff, a long pole lying diagonal corner to corner, black wood wrapped in a white veil, a silver weeping face on top with one blue gem tear",
+    "cordwood_hatchets": "two mismatched legendary axes with their handles crossed in an x, one short and one long split log handle with bark, black iron wedge heads with a burnt orange rune branded on each",
+    "last_bearer_javelin": "a legendary long throwing spear lying diagonal corner to corner, black shaft with silver handles like a coffin, a white bone point, one violet ribbon",
+    "churchyard_scythe": "a legendary war scythe, a pole of joined pale bones, a dark blade like a raven wing with a silver edge, a small skull at the joint, a short chain",
+    "death_roll_grimoire": "a legendary thick closed book seen at an angle, a cover of bone plates with a silver skull whose jaw is the clasp, violet ribbon, black page edges"
+   }
+  },
+  "relicarmor": {
+   "styles": [
+    "refs/grave_guards_mail.png",
+    "refs/ossuary_helm.png",
+    "refs/gatekeepers_plate.png",
+    "refs/lead_rein.png"
+   ],
+   "items": {
+    "cairn_belt": "a legendary waist belt seen as a closed oval loop with its inner side visible, stacked flat gray cairn stones as plates, one cracked open showing blue crystal, moss",
+    "brewers_apron": "a legendary heavy leather brewing apron worn as body armor with neck strap, copper hop flowers embossed on it, a row of small potion corks, one green glass flask in a pocket",
+    "pikemans_gauntlets": "a legendary pair of mismatched armored gauntlets, one plain dark steel and one burnt red hot at the fingertips with broken pike heads riveted along it",
+    "catacomb_shroud": "a legendary hooded burial robe of pale linen, stitched with black thread, silver coins sewn over the hem, a stone tablet on the chest with one blue letter",
+    "greened_bracers": "a legendary pair of old copper bracers gone bright green, small mushrooms growing on one of them, polished copper edges showing through",
+    "teamsters_mitts": "a legendary pair of thick brown leather gloves with five fingers, a brass horse head on one cuff and a big iron bit ring on the other, red stitching",
+    "night_carters_boots": "a legendary pair of black coachman boots with soles, silver wheel spurs, one boot with a small lantern strapped on it",
+    "lychgate_leggings": "legendary plate leg armor with a waist and two separate legs, one leg white marble plates and the other black iron gate bars, gold hinges at the knees",
+    "hearth_masons_cloak": "a legendary cloak seen from behind, shoulders of real red brick scales with orange mortar lines, the cloth turns to gray wool toward the hem, a brass trowel shaped clasp",
+    "brood_bracers": "a legendary pair of green scaled bracers, a cracked speckled wyvern egg set on one with a tiny yellow eye inside, claws around the cuffs",
+    "pyre_priests_hood": "a legendary deep red priest hood with an open face, a crown of burnt candle stubs around the brow, dripping gold wax",
+    "ledgehide_breeches": "legendary leg armor of layered slate gray wyvern hide with two separate legs, one knee guarded by a curved ivory talon, red rope climbing knots",
+    "fleshers_strop": "a legendary waist belt seen as a closed oval loop with its inner side visible, dark red leather, a row of three different steel flaying knives hanging from it, a bone buckle",
+    "quarry_chain": "a legendary waist belt seen as a closed oval loop with its inner side visible, giant iron quarry chain links, one link replaced by raw gold ore, a stone block buckle",
+    "sallows_wreath": "a legendary crown of living willow and marsh reeds with an open middle, one pale green frog eye gem in front, a curling root growing on one side",
+    "lamplighters_robe": "a legendary midnight blue robe with sleeves and hood, brass lamp posts embroidered up the front, a real small lantern as its chest clasp"
+   }
+  },
+  "relicjewels": {
+   "styles": [
+    "refs/packlord_band.png",
+    "refs/the_wood_book.png",
+    "refs/grave_guards_mail.png",
+    "refs/drovers_hat.png"
+   ],
+   "items": {
+    "lurchers_collar": "a legendary necklace, a chain with one large hanging pendant, the pendant is one long ash gray wolf fang split down the middle by an orange seam, bristling gray fur on the cord",
+    "ferry_pennies": "a legendary pair of earrings side by side, two mismatched old coins with holes, one gold with a skull and one green copper with a boat, hanging on black hooks",
+    "lock_keepers_chain": "a legendary necklace, a chain with one large hanging pendant, the pendant is a round iron water lock gate with a teal gem behind its bars, three tiny keys beside it",
+    "stokers_ring": "a legendary finger ring seen at an angle, black iron band like a furnace door, its open grate holding an orange coal on one side and an ice blue crystal on the other",
+    "throwers_ring": "a legendary finger ring seen at an angle, a stone band shaped as a clenched troll fist holding a rough brown green gemstone",
+    "fledgling_claw": "a legendary necklace, a chain with one large hanging pendant, the pendant is a curved green wyvern claw gripping a blood red gem, gold cap engraved with scales",
+    "riverstone_earrings": "a legendary pair of earrings side by side, smooth blue gray river stones cut open to show aqua crystal inside, silver reed hooks",
+    "vault_leech_ring": "a legendary finger ring seen at an angle, a fat dark purple leech biting its own tail as the band, one acid green gem on its back, silver teeth",
+    "the_cellar_key": "a legendary necklace, a chain with one large hanging pendant, the pendant is a huge ornate old iron key, its bow a grinning brass landlord face with one ruby eye",
+    "drowned_signet": "a legendary finger ring seen at an angle, a heavy tarnished silver captain signet wrapped by a small green octopus arm, a deep sea blue stone engraved with an anchor",
+    "bulls_tooth": "a legendary pair of earrings side by side, one large carved ivory bull wyvern tooth and one gold nose ring, red beads",
+    "ledger_ring": "a legendary finger ring seen at an angle, a gold band made of tiny stacked coins, its face a small open book with ink black writing and a red wax seal",
+    "convoy_bell": "a legendary necklace, a chain with one large hanging pendant, the pendant is a big engraved golden wagon bell with a crack and a blue ribbon, leather harness straps",
+    "burnmasters_tally": "a legendary necklace, a chain with one large hanging pendant, the pendant is a charred wooden tally board with burning orange notches, half of it crusted in white lime, iron ring",
+    "kobold_idol": "a legendary necklace, a chain with one large hanging pendant, the pendant is a crude blue ore kobold idol with big ears, two uneven gold eyes and a gold tooth",
+    "bannermans_pavise": "a legendary tall shield, one half scarlet with a gold stag, the other half scarred bare steel with arrow stumps, a torn banner tied to its top corner"
+   }
+  },
+  "bossrares": {
+   "styles": [
+    "refs/klappas_club.png",
+    "refs/wolfram_sword.png",
+    "refs/kingstooth.png",
+    "refs/gatekeepers_plate.png"
+   ],
+   "items": {
+    "smolders_poker": "a legendary staff, a long pole lying diagonal corner to corner, a twisted black iron fire poker with a hooked claw tip gripping an orange coal, a brass salamander curled around the shaft",
+    "crales_drop": "a legendary crossbow seen from above lying diagonal, dark gallows wood with a hangman rope as its string and a noose hanging, pale bone limbs",
+    "greenfire_wand": "a rare short wand lying diagonal, a rusty furnace pipe with an acid green coal in a cracked iron cup at the tip, copper wire",
+    "brills_crossbow": "a rare crossbow seen from above lying diagonal, sergeant red painted stock with white tally marks, brass limbs, one drowned chain link hanging",
+    "watchmans_sword": "a legendary sword lying diagonal corner to corner with a grip and guard, old steel with a brass lantern as its guard and a yellow glass eye in it, chipped edge",
+    "dunns_mallet": "a rare wooden mallet lying diagonal, a round dark oak head with a carved keeper face on its side and iron keys hanging from the handle",
+    "quarry_maul": "a rare stone breaking hammer lying diagonal, a rough blue gray granite block head with a silver ore vein and an iron wedge stuck in it",
+    "old_ash_rake": "a legendary staff, a long pole lying diagonal corner to corner, a long pale ash wood fire rake with a wide iron comb head, burnt black tip, copper repair bands and one tooth missing",
+    "vigil_bow": "a legendary bow lying diagonal with a taut string, midnight blue wood with a silver crescent on one limb and a small lit candle on the other limb, white string",
+    "sextons_wand": "a rare short wand lying diagonal, a small silver grave spade head at the tip around a red gem, black wood with an ivy wrap",
+    "lychgate_crossbow": "a rare crossbow seen from above lying diagonal, stock shaped like a pointed gate roof with silver tiles, black iron wing limbs, a purple ribbon",
+    "burnt_crag_leg_plates": "rare leg armor with a waist and two separate legs, jagged black volcanic rock plates with thin orange cracks, one kneecap a fused red crystal",
+    "colliers_hood": "a legendary soot black hood with an open face, a brass miner lamp on one side of the brow, charcoal beads, a red inner lining",
+    "sowers_apron": "a legendary gray gardener apron worn as body armor with neck strap, bulging seed pockets with green sprouts growing from one, silver leaf stitching, ash burnt hem",
+    "heartgarnet_maul": "a legendary hammer lying diagonal, the head is one huge rough cut dark red garnet held in a gold claw, black iron handle",
+    "first_keepers_staff_b": "a legendary staff, a long pole lying diagonal corner to corner, white birch, the top a carved hand of wood holding a small amber hearth stone, gold thread wound down one side"
+   }
+  },
+  "newrelics": {
+   "styles": [
+    "refs/klappas_club.png",
+    "refs/wolfram_sword.png",
+    "refs/the_wood_book.png",
+    "refs/ossuary_helm.png"
+   ],
+   "items": {
+    "hobbs_come_along": "a legendary war scythe, a rough log pole, an uneven notched steel felling blade at the top, a heavy chain hanging from the pole with a big rusty logging hook at its end",
+    "sowers_regret": "a legendary war scythe, a charred black wooden pole with one living green sprout with leaves growing out of it, a dark blade with an ember orange edge, a short chain",
+    "gatekeepers_answer": "a legendary long throwing spear lying diagonal corner to corner, black iron shaft, the head is a broad engraved steel gate bar plate cut to a point with a keyhole cut through it, gold rivets",
+    "old_splinter": "a legendary long throwing spear lying diagonal corner to corner, not made by a smith, a long rough split of old gray fence post held by three rusty iron bands, a curved white bull horn as its point",
+    "next_of_kin": "a legendary thick closed book seen at an angle, spine on the left and page edges visible, dark cover with two small ivory skulls joined by one bright red thread that wraps the book",
+    "hags_long_list": "a legendary thick closed book seen at an angle, spine on the left and page edges visible, mossy green bark binding, one very long torn page hanging far out of the bottom with names crossed out in red",
+    "tollkeepers_sword": "a rare sword lying diagonal corner to corner, the guard is a brass coin scale, old coins hammered into the blade, blue cord grip",
+    "ferrymans_bow": "a rare bow lying diagonal with a taut string, limbs made from a curved boat oar and a boat rib, a silver pike fish head on one tip, rope grip",
+    "chandlers_wand": "a rare short wand lying diagonal, a stick of layered cream and honey wax with a bent brass candle snuffer at its tip and drips down one side",
+    "raftwright_hatchets": "two mismatched rare axes with their handles crossed in an x, one broad flat adze head and one hooked timber axe head, handles wound in tarred blue rope",
+    "weir_scythe": "a rare war scythe, a pole of green stained river wood, a teal bronze blade shaped like a leaping fish fin, a very long wet chain looped around it",
+    "fordmark_javelin": "a legendary long throwing spear lying diagonal corner to corner, a river marker pole painted in red and white rings, a barnacled steel head, a small bronze bell under it",
+    "kindling_wand": "a legendary short wand lying diagonal, a bundle of twisted birch twigs bound with gold wire around one amber gem, one twig tip charred",
+    "shadowsilk_cape": "a legendary black silk cape seen from behind, shoulders with a silver spider clasp, web pattern in violet thread, one side longer than the other",
+    "cranemans_helm": "a rare round steel dock helmet with a face opening, a small bronze crane hook and pulley mounted on top, a yellow painted stripe",
+    "tinkers_kettle": "a rare dented copper kettle worn as a helmet with a face opening, the spout sticking out on one side, tin patches and a green gem lid knob"
+   }
+  }
+ }
+}

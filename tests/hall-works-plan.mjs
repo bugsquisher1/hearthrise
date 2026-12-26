@@ -253,6 +253,7 @@ const ARMS = {
     const p = [];
     const A = U(22), s = await standing(db);
     await account(db, A);
+    await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1', [A]);   // the block card waits for Stamina used
     const cardMod = await imp(base, 'src/shell/time-offer-card.js');
     const c = await client(base, db, A, 1);
     const first = cardMod.offerShown(c.cs);

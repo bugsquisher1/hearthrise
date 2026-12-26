@@ -388,6 +388,14 @@ const ARMS = {
     const got = { all: say([lead, mate]), friend: say([lead]), over: say([lead, mate], card(20, 900, 600000, { live: false })) };
     const want = { all: '20/3600/160 rat_tail12', friend: '20/900/40 7/300/10 cards', over: '20/900/10 7/300/10 cards' };
     for (const k of Object.keys(want)) if (got[k] !== want[k]) out.push('the totals of ' + k + ' read ' + got[k] + ', want ' + want[k]);
+    /* the hero on screen fell and rejoined: the party's kills, XP and time are the party's own, never cut to the hours since it came back (played 2026-12-25) */
+    const rejoined = Object.assign({}, lead, { read: (k) => (k === 'hunt_analyzer' ? { ...lead.read(k), party: { ...lead.read(k).party, hunt_ms: 21600000, room_kills: 990, per_hour: { xp: 600 } } } : lead.read(k)) });
+    const whole6h = (peers) => RL.toldOf({ character: rejoined, peers: () => peers }, cur, cards).list.map((x) => [x.kills, x.ms, x.xpH].join('/')).join(' ');
+    if (whole6h([rejoined, mate]) !== '990/21600000/600' || !whole6h([rejoined]).startsWith('20/600000/')) out.push('beside a hero who rejoined the party reads ' + whole6h([rejoined, mate]) + ' and with a friend along ' + whole6h([rejoined]));
+    const wentIn = (h, at) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { id: '00000000-0000-4000-8000-00000000000' + h.slot, hunt: MUSTER, entered_at: at, ended_at: null } : h.read(k)) });
+    const back8 = wentIn(lead, '2026-11-22T09:00:00.000Z'), stayed = wentIn(mate, '2026-11-22T04:00:00.000Z'), at9 = card(20, 900, 600000, { since: Date.parse('2026-11-22T09:00:00.000Z') });
+    const began = [[back8, stayed], [back8]].map((peers) => new Date(RL.sinceOf({ character: back8, peers: () => peers }, at9)).toISOString().slice(11, 16)).join();
+    if (began !== '04:00,09:00') out.push('a hero who rejoined says the hunt began at ' + began + ', want the party\'s 04:00, and its own 09:00 with a friend along');
     const even = [RL.evenOf(cards), RL.evenOf(new Map([[0, cur], [1, card(7, 300, 560000)]])), RL.evenOf(new Map([[0, cur], [1, card(7, 300, 20000, { live: false })]]))];
     if (even.join() !== 'false,true,true') out.push('a share of the party shows for ' + even.join() + ', want only saves of one moment (one who fell is not behind)');
     /* played 2026-12-24: the party left, one hero stood in town and the rest were on their way; a hero who stayed out by choice holds nothing for long */
@@ -518,7 +526,7 @@ const ARMS = {
     says(() => F.pickPiece(one, 'cloak'), 'seal cloak bones');
     says(() => F.pickPiece(one, 'cloak'), 'none cloak bones');
     says(() => { F.pickSeals(one, 'seal'); F.pickSeals(one, 'seal'); }, 'seal seal bones');
-    const loreOf = () => F.findFacts(F.findOf({ it: 'silk_thread', n: 5 }), 12).rules.map((r) => r.text).join(' ');   // its row in the data has no full stop (played 2026-12-23)
+    const loreOf = () => F.findFacts(F.findOf({ it: 'silk_thread', n: 5 })).rules.map((r) => r.text).join(' ');   // its row in the data has no full stop (played 2026-12-23)
     for (let k = 0; k < 100 && !loreOf(); k++) await new Promise((r) => setTimeout(r, 20));   // the lines load for the first card that asks (item-flavour-door.js)
     const lore = loreOf();
     if (!/ Lathe\.$/.test(lore)) out.push('a find\'s lore ends ' + JSON.stringify(lore.slice(-24)) + ', without its full stop');
@@ -621,12 +629,15 @@ const MUTANTS = [
   ['a report that grows has no cap for a moment', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "px('--hs-most') ? whole + 'px' : ''", "''"],
   ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
-  ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null; }', 'st.side = null; }'],
+  ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null;', 'st.side = null;'],
   ['a find\'s lore ends without its full stop', 'HR-PICK', 'src/shell/windows/report-find.js', ".replace(/([^.!?])$/, '$1.')", ''],
   ['a Rare pressed again stays on the sheet', 'HR-PICK', 'src/shell/windows/report-find.js', 'st.side === null && st.pick === id', 'false'],
   ['a report opened again keeps a find nobody picked', 'HR-PICK', 'src/shell/windows/report-stage.js', 'if (again && st.loot === st.lootLed) st.loot = null;', ''],
   ['a find no hero has leads a new report', 'HR-PICK', 'src/shell/windows/report-side.js', '(kept.find(held) || kept[0]', '(kept[0]'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
+  ['the party of a hero who rejoined is told over that hero\'s hours', 'HR-LIVE', 'src/shell/windows/report-live.js', 'serverNowOf(cs), whole)', 'serverNowOf(cs))'],
+  ['...and with that hero\'s kills', 'HR-LIVE', 'src/session/hunt-sections.js', 'num(v.room_kills) ?? hero.kills', 'hero.kills'],
+  ['the hunt of a hero who rejoined began when it came back', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return Math.min(cur.since, ', 'return Math.max(cur.since, '],
   ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return !!c && c.hunt === cur.hunt;', 'return false;'],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],

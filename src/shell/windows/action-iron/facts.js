@@ -8,12 +8,13 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { ABILITIES, abilitySkill, areaSpec, landsBlow, partyOnly, shells } from '../../../data/abilities.js';
+import { ABILITIES, abilitySkill, areaSpec, heals, landsBlow, partyOnly, shells, versionOf } from '../../../data/abilities.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { CONSUMABLE_RULES } from '../../../data/consumables.js';
+import { ITEMS } from '../../../data/items.js';
 import { dec } from '../../../data/lang.js';
-import { RUNE_FAMILIES, versionLevel } from '../../../data/runes.js';
-import { sheafOfStore } from '../../../data/supply-basics.js';
+import { RUNE_FAMILIES, runeTierOf, versionLevel } from '../../../data/runes.js';
+import { BASIC_EFFECT_SHARE, BASIC_INDEX, sheafOfStore } from '../../../data/supply-basics.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { IK } from '../../../render/iron-kit.js';
 import { gold, whole, MINUS } from '../../../render/format.js';
@@ -40,9 +41,18 @@ function targetsOf(r) {
   if (s && s.shape === 'line') return t('configure.to_line', { n: s.len });
   if (s && s.shape === 'ring') return s.r > 1 ? t('configure.to_within', { n: s.r }) : r.maxHits ? t('configure.to_adjacent_max', { n: r.maxHits }) : t('configure.to_adjacent');
   if (s) return t('configure.to_area', { n: s.n });
+  if (r.spreads) return t('configure.to_area', { n: 2 * r.spreads + 1 });   // what its Targets Hit counts (conditions.js spreadAim)
   return r.target === 'taunt' ? t('configure.to_near') : r.target === 'self' ? t('configure.to_self') : r.target === 'ally' ? t('configure.to_ally') : r.target === 'party' ? t('configure.to_party', { n: r.radius }) : t('configure.to_one');
 }
 const landsLabel = (r) => (landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : 'ironhud.healing');
+
+/** How much more the carried rune `own` lands than the Shop's rune `shop` in the spell `a`, in whole percent (33; under 0 when the Shop's lands more), by the
+    engine's own version steps and Shop share. `shop` left out: the Shop's of the same tier. Null for a spell whose runes change no amount, or no rune to compare. */
+function craftedGain(a, own, shop = null) {
+  const row = ABILITIES[a.id], tier = runeTierOf(ITEMS[own]), basic = shop === null ? null : BASIC_INDEX[shop], at = shop === null ? tier : basic ? runeTierOf(ITEMS[basic.partner]) : 0;
+  if (!row || !row.rune || !(landsBlow(row) || heals(row) || shells(row)) || !tier || !at) return null;
+  return Math.round((versionOf(row, tier).outPm * 100) / (versionOf(row, at).outPm * BASIC_EFFECT_SHARE) - 100);
+}
 /** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or ''), rival (the other of its pair, or ''), replaces (does a Save take that one off the bar?) }. */
 function abilityRows(a, c, p) {
   const k = castOf(a, c);
@@ -118,8 +128,8 @@ const runeCell = (ctx, x, id, attr, on, dim, off, words, name) => '<button type=
 export function runesHtml(ctx, a, c) {
   const sup = runeSupplyOf(a);
   if (!sup) return '';
-  const skill = abilitySkill(ABILITIES[a.id]);
-  return IK.sec(t('configure.runes_own')) + '<div class="cfa-tiers">'
+  const skill = abilitySkill(ABILITIES[a.id]), gain = craftedGain(a, sup.runes[0]), own = IK.sec(t('configure.runes_own'));
+  return (gain > 0 ? '<div class="cfa-out">' + own + '<small class="cfa-gain">' + esc(t('configure.over_shop', { stat: t(landsLabel(ABILITIES[a.id])), pct: gain })) + '</small></div>' : own) + '<div class="cfa-tiers">'
     + runeTiers(a, c.bag, c.skills).map((r) => runeCell(ctx, 'rune', r.id, 'data-rune', r.ticked, r.locked || !(r.have > 0), false, r.locked ? lv(r.level) : whole(r.have), r.name)).join('') + '</div>'
     + '<div class="cfa-out">' + IK.sec(t('configure.runes_out'))
     /* the hunt can only end on a carried rune (the server refuses it with none in use) */
@@ -133,7 +143,10 @@ export function runeTip(a, c, id, shop) {
   const x = shop ? storeChoices(a, c.store, c.skills).find((r) => r.id === id) : runeTiers(a, c.bag, c.skills).find((r) => r.id === id);
   if (!k || !x) return '';
   const lands = landsWords(k), need = x.short || x.locked ? row('configure.requires', x.needs, { tone: 'loss' }) : '';
-  return IK.tip({ name: x.name, sub: t('ironhud.rune') }, need + (lands ? row(landsLabel(k.row), lands) : '') + row('ironhud.mana_cost', whole(k.mana)),
+  /* a carried rune against the Shop's the spell buys when it runs out: a lower tier of one's own can land more than a higher one of the Shop's */
+  const buys = shop ? null : runeSupplyOf(a).store, gain = buys ? craftedGain(a, id, buys) : null;
+  const over = gain === null ? '' : IK.row(t('configure.compared_to', { name: itemName(buys) }), gain ? (gain > 0 ? '+' : MINUS) + Math.abs(gain) + '%' : '0%', gain ? { tone: gain > 0 ? 'gain' : 'loss' } : {});
+  return IK.tip({ name: x.name, sub: t('ironhud.rune') }, need + (lands ? row(landsLabel(k.row), lands) : '') + over + row('ironhud.mana_cost', whole(k.mana)),
     shop ? row('ironhud.shop_price', t('ironhud.price_uses', { price: gold(x.price), n: sheafOfStore((c.store || []).find((r) => r.id === id)) }))
       : row('hud.ir_carried', whole(x.have), x.have > 0 ? {} : { tone: 'loss' }) + row('configure.in_use', t(x.ticked ? 'configure.yes_when' : 'configure.no')));
 }

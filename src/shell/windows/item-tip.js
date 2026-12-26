@@ -14,7 +14,7 @@ import { whole, gold, hoursWords } from '../../render/format.js';
 import { itemLevelOf } from '../../core/hunt/danger.js';
 import { TEMPER_STEPS } from '../../data/temper.js';
 import { itemName } from '../widgets/bits.js';
-import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureSourceOf } from '../item-lore.js';
+import { kindWords, sourcesOf, usesOf, flavourOf, needOf, imbueNeed, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { shownLevel, plusOf } from '../iron-stats.js';
@@ -27,7 +27,6 @@ import { ITEMS } from '../../data/items.js';
 import { JEWEL_PERKS } from '../../data/jewelry.js';
 import { perkRows } from '../perk-rows.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
-import { imbueBandOf } from '../../data/imbue-rules.js';
 import { demandWords } from '../market-demand.js';
 
 const GAP = 10;
@@ -68,9 +67,9 @@ export function tipHtml(id, o) {
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
      which Trait, so a player could not tell what the piece was for); a plain item that always carries one (a Tower weapon) the same */
   for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
-  /* a made imbuement: what it does for THIS hero, its card's {pct} at its band (shell/imbue-words.js, 21 11.6.3) */
+  /* a made imbuement: what it does (shell/imbue-words.js, 21 11.6.3); its Level is a line of its own below, as a piece's is */
   const imb = imbueOfItem(id);
-  const eff = imb ? imbueEffect(imb, imbueBandOf(imb), opt.level) : '';
+  const eff = imbueEffect(imb);
   if (eff) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.imbue_effect')) + '</small>' + esc(eff) + '</p>';
   /* WHAT THE SMITH AND THE IMBUE GAVE (fast-forward playtest 2026-12-06 B: paid, then shown nowhere): a piece's item Level, a worn slot's
      with its seated Temper ranks (src/data/temper.js: +ilPerRank a rank on what the slot wears), the slot's Temper and its imbuement's hunted
@@ -86,7 +85,7 @@ export function tipHtml(id, o) {
   if (opt.imbue) h += tl('item.imbued', t('item.imbue_left', { name: opt.imbue.name, left: hoursWords(opt.imbue.msLeft) }));
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:
      the Bramble Blade's tip said only +2/+2; its bane was a line of its own until lane/a-compare-lines put it with the stats and the compare). */
-  const stats = statLines(id), adds = iron ? pieceVital(id) : null;   // the new interface: what its weight gives is one more number
+  const stats = statLines(id, opt.piece), adds = iron ? pieceVital(id) : null;   // the new interface: what its weight gives is one more number
   const given = stats.map((s) => ({ label: s.label, text: s.text })).concat(adds ? [{ label: t(adds.pool === 'hp' ? 'sheet.max_health' : 'sheet.max_mana'), text: adds.pct }] : []);
   if (given.length) h += '<dl class="hw-tip-stats">' + given.map((s) => '<dt>' + esc(s.label) + '</dt><dd>' + esc(s.text) + '</dd>').join('') + '</dl>';
   /* A piece's perks (src/data/jewelry.js): the name, then a label and value row a fact (../perk-rows.js); each counts once on a hero, however many pieces carry it. */
@@ -117,7 +116,7 @@ export function tipHtml(id, o) {
   /* what its weight gives (Tyler 2026-10-25: players did not know heavy, medium and light differ) */
   const wt = iron ? null : pieceWords(id);
   if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small></p><dl class="hw-tip-stats is-under">' + pairs(wt.rows) + '</dl>';
-  const need = needOf(id, opt.skills, opt.level);
+  const need = imb ? imbueNeed(imb, opt.level) : needOf(id, opt.skills, opt.level);
   if (need) h += '<p class="hw-tip-need' + (need.short ? ' is-short' : '') + '">' + esc(need.text) + '</p>';
   /* a Signature piece comes from its own home, not its base's drops (item-lore.js signatureSourceOf) */
   const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';

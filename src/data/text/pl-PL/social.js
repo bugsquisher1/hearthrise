@@ -36,6 +36,8 @@ export const SOCIAL = {
   no_clan_messages: 'Brak wiadomości klanu.',
   whispers: 'Szepty',
   whispers_hidden: 'Szepty są ukryte w trybie streamera.',
+  chat_level: 'Czat Globalny i Handel wymagają Poziomu {need}. Najwyższy Poziom bohatera: {level}.',
+  whisper_level: 'Szepty do graczy spoza listy znajomych, klanu i drużyny wymagają Poziomu {need}. Najwyższy Poziom bohatera: {level}.',
   s_player: 'Gracz, który prowadzi bohatera {name}',
   hunting_in: 'poluje {hunt:w}',
   doing_by: '{doing} ({name})',
@@ -77,4 +79,5 @@ export const SOCIAL = {
   declining: 'Odrzucanie…',
   invite_declined: 'Zaproszenie odrzucone',
   crier_again: 'Jeszcze raz: {line}',
+  crier_muted: 'Herold wyciszony. Włączysz go ponownie w Ustawieniach.',
 };

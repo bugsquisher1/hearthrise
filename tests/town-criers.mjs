@@ -28,6 +28,9 @@
 //   TC-10 THE POINTERS (Tyler 2026-12-23: "Town crier needs to say different shit than just talking about blessings ... a bunch of them"):
 //         a Level 12 hero with nothing left undone hears many tips, none twice, no faster than pointerMs, each inside its Levels and with no
 //         {placeholder} left in its words; a reload carries on with the tips this device has not heard; the Blessing is one tip among them
+//   TC-11 MUTED (Tyler 2026-12-25: "Add an option to mute the town crier stuff"): the Town Crier off in Settings > Chat hides the townsfolk's tips
+//         and the lines other players paid for, and counts none as unread; every other line stays, and so does a line this account paid for;
+//         the setting reaches every open hero, holds after a reload, and on again the held lines are back
 //   TC-7  NO TIP IS MANDATORY: every card offers Got it and Don't show tips; Got it on a card a server fact finishes
 //         hides it, now and after a reload (the residue the server holds), the card it would raise waits for the next
 //         visit (QA pass 16 A: a tip holds until its situation changes), and the next card then shows; Don't show
@@ -353,6 +356,36 @@ async function pureRules(M) {
     if (m.at(20 * MIN + SEC + CRIER_CLOCK.firstMs).length !== 1) fail('TC-5 Show tips on again, and no crier line came back');
   }
 
+  // TC-11
+  {
+    const row = (n, more) => Object.assign({ id: UID.slice(0, -1) + n, channel: 'global', from_id: UID.replace(/^1/, '2'), from_name: 'Maela', from_slot: 0, from_level: 12, body: 'line ' + n, created_at: '2027-01-15T08:00:0' + n + 'Z' }, more);
+    const cs = hero(M), other = hero(M, { slot: 1 });
+    const { acct } = account(M, [cs, other]), chat = acct.social.chat;
+    chat.start();
+    await tick();
+    const m = mounted(M, acct);
+    m.at(0);
+    m.at(CRIER_CLOCK.firstMs);
+    chat._take(row(1, { crier: true }), true);
+    if (chat.lines('global').length !== 2 || chat.unread('global') !== 2) fail('TC-11 CONTROL: a tip and a paid line should both show and count: ' + chat.lines('global').length + ', ' + chat.unread('global'));
+    const set = M.settings.SETTINGS.find((r) => r.id === 'chat.crier'), ctx = { character: cs, peers: () => [cs, other], hud: {} };
+    if (!set || set.category !== 'chat_social' || M.model.read(ctx, set) !== true || !M.model.write(ctx, set, false)) fail('TC-11 no Town Crier setting under Chat & Social, on by default');
+    if (M.model.read({ character: other, peers: () => [other], hud: {} }, set) !== false) fail('TC-11 the mute did not reach every open hero');
+    chat._take(row(2, { crier: true }), true);
+    chat._take(row(3), true);
+    chat._take(row(4, { crier: true, from_id: UID }), true);
+    const shown = chat.lines('global').map((l) => l.id.slice(-1)).join();
+    if (shown !== '3,4') fail('TC-11 muted, Global shows ' + shown + ', want the player\'s line and this account\'s own paid one');
+    if (chat.unread('global') !== 4) fail('TC-11 a muted line counts as unread: ' + chat.unread('global'));
+    m.at(60 * MIN);
+    m.at(60 * MIN + CRIER_CLOCK.firstMs);
+    const again = account(M, [reloaded(M, cs)]).acct;
+    again.social.chat._take(row(5, { crier: true }), true);
+    if (again.social.chat.lines('global').length) fail('TC-11 the mute did not hold after a reload');
+    M.model.write(ctx, set, true);
+    if (chat.lines('global').length !== 5) fail('TC-11 on again, Global shows ' + chat.lines('global').length + ' lines, want the 5 held (a tip was said while muted, or a line was lost)');
+  }
+
   // TC-6
   {
     const cs = hero(M);
@@ -466,6 +499,10 @@ const MUTANTS = [
   ['a full bag waits its turn', 'src/shell/town-criers.js', 'urgent.length ? urgent : pool', 'pool'],
   ['no gap between lines', 'src/shell/town-criers.js', "const gap = clock.lastAt === null ? CRIER_CLOCK.firstMs : CRIER_CLOCK.everyMs;", 'const gap = clock.lastAt === null ? CRIER_CLOCK.firstMs : 0;'],
   ['the criers talk over a viewed hunt', 'src/shell/town-criers.js', '|| (h && !h.ended) ||', '|| false ||'],
+  ['a muted crier still speaks', 'src/shell/town-criers.js', ' || !switchOn(account.characters(), CRIER_SHOWN)', ''],
+  ['a muted line shows', 'src/social/chat-store.js', '&& !this._crierOn() ? all.filter(', '&& false ? all.filter('],
+  ['a muted line counts as unread', 'src/social/chat-store.js', ' && !this._muted(l)) this', ') this'],
+  ['the mute hides a line its own player paid for', 'src/social/chat-store.js', '(l.crier === true && l.fromId !== this._account.userId)', 'l.crier === true'],
   ['the criers ignore Show tips', 'src/shell/town-criers.js', '|| !switchOn(account.characters(), TIPS)', '|| false'],
   ['the line loses its link', 'src/shell/town-criers.js', 'if (target) parts.push(', 'if (false) parts.push('],
   ['a hero who has hunted is told the gate', 'src/session/crier-facts.js', 'unhunted: lv.xp === 0,', 'unhunted: true,'],

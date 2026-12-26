@@ -1,11 +1,42 @@
-// node finish.mjs [outdir] : the picked candidates (picks.json: item id -> candidate file), centered on 32x32, snapped to the world palette, binary alpha,
-// the cut's corner mark stamped on a cut. Writes <outdir>/<id>.png (default ./finished). It never touches the game's own icons.
+// node finish.mjs [outdir] [picks file] : the picked candidates (picks.json: item id -> candidate file), centered on 32x32, snapped to the world palette, binary alpha.
+// Writes <outdir>/<id>.png (default ./picks), which tools/world-art/import-item-icons-2026-12-05.mjs (ITEM_PICK_IDS_D25) puts in the game. A cut has no pick:
+// it follows its base (tools/world-art/cut-icons.mjs).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { decodePNG, encodePNG, createImage } from '../../../tools/world-art/png.mjs';
-import { snapTo } from '../../../tools/world-art/lock.mjs';
-import { PALETTE } from '../../../tools/world-art/palette.mjs';
-import { markIcon } from '../../../tools/world-art/cut-icons.mjs';
-const out = process.argv[2] || 'finished', picks = JSON.parse(readFileSync('picks.json', 'utf8'));
+import { snapTo, liftBody, rimLight } from '../../../tools/world-art/lock.mjs';
+import { metalDepth, metalOf } from '../../../tools/world-art/metal-depth.mjs';
+import { PALETTE, RAMPS } from '../../../tools/world-art/palette.mjs';
+const out = process.argv[2] || 'picks', picks = JSON.parse(readFileSync(process.argv[3] || 'picks.json', 'utf8'));
+const INTO = { shadow: 'stone', cloth: 'blood', water: 'frost' };
+// drawn too dark for a bag slot: lifted this many steps along their own ramps, with a rim light inside the outline
+const LIFT = { vault_leech_ring: 2, last_bearer_javelin: 1, night_carters_boots: 2, bierguard_sword: 2, brannocks_hornbow: 1, vigil_bow: 1, colliers_hood: 1, smolders_poker: 2, wolfram_hatchets: 2, sootbound_grimoire: 1, steel_scythe: 1, wolfram_platelegs: 3, wolfram_platebody: 2, wolfram_javelin: 2, wolfram_sword: 2, steel_javelin: 2, ember_platelegs: 1, ember_javelin: 2, ember_hatchets: 1, wolfram_boots: 1 };
+// the bronze bracer was drawn with red shadows: they move to the bronze ramp, dark to light
+const REDS = new Set(['blood', 'cloth'].flatMap((r) => RAMPS[r] || []));
+function toBronze(img) {
+  for (let i = 0; i < img.data.length; i += 4) {
+    if (!img.data[i + 3] || !REDS.has('#' + [0, 1, 2].map((k) => img.data[i + k].toString(16).padStart(2, '0')).join(''))) continue;
+    const l = 0.299 * img.data[i] + 0.587 * img.data[i + 1] + 0.114 * img.data[i + 2], c = RAMPS.bronze[l < 45 ? 0 : l < 75 ? 1 : 2];
+    img.data.set([1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)), i);
+  }
+  return img;
+}
+// drawn point down: turned half around, so every sword points to the upper right
+const TURN = new Set(['ember_sword']);
+function halfTurn(img) {
+  const to = createImage(32, 32);
+  for (let i = 0; i < 1024; i++) to.data.set(img.data.subarray(i * 4, i * 4 + 4), (1023 - i) * 4);
+  return to;
+}
+// drawn pulled back, the arrow across it like a crossbow's stock: the arrow and the bent string go, one straight string joins the tips
+function unloose(img) {
+  const put = (x, y, c) => img.data.set(c, (y * 32 + x) * 4), string = [...img.data.subarray((14 * 32 + 16) * 4, (14 * 32 + 17) * 4)];
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const bent = y > 11 && x < 20 && y - x > 5, arrow = Math.abs(x + y - 30) < 3 && y - x > -3;
+    if (bent || arrow) put(x, y, [0, 0, 0, 0]);
+  }
+  for (let x = 5; x < 20; x++) put(x, x + 7, string);
+  return img;
+}
 mkdirSync(out, { recursive: true });
 for (const [id, file] of Object.entries(picks)) {
   const src = decodePNG(readFileSync(file)), img = createImage(32, 32);
@@ -17,7 +48,12 @@ for (const [id, file] of Object.entries(picks)) {
     const i = (y * src.width + x) * 4, o = ((y + dy) * 32 + x + dx) * 4;
     img.data.set([src.data[i], src.data[i + 1], src.data[i + 2], 255], o);
   }
-  const own = snapTo(img, PALETTE), cut = /_(reinforced|fitted|fine|true|heavy)$/.exec(id);
-  writeFileSync(`${out}/${id}.png`, encodePNG(cut ? markIcon(own, cut[1]) : own));
+  let own = snapTo(img, PALETTE);
+  if (id === 'bronze_gauntlets') own = toBronze(own);
+  if (LIFT[id]) own = rimLight(liftBody(own, LIFT[id], INTO), { steps: 1, into: INTO });
+  if (id === 'coal_runners_bow') own = unloose(own);
+  if (TURN.has(id)) own = halfTurn(own);
+  if (metalOf(id)) own = metalDepth(own, metalOf(id));
+  writeFileSync(`${out}/${id}.png`, encodePNG(own));
 }
 console.log(Object.keys(picks).length, 'icons finished');

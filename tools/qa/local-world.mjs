@@ -671,6 +671,9 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
     const served = stamped ? stampFile(rel, text, readBuild(ROOT).version) : text;
     body = rewritten ? rewriteServed(rel, served, origin) : served;
   } else body = held && rel === 'status.json' ? testStatus() : await readFile(f);   // a guard's world; `serve` (no held files) plays the live switch
+  /* a guard's page waits for status.json however busy the machine, as tests/_client-harness.mjs does, so it is played in the one interface it asked for
+     (gm-lock-world never found today's sign-in beside two other tests, 2026-12-25) */
+  if (held && rel === 'src/app/site-notice.js') body = String(body).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
   if (held) held.set(rel, body);
   return send(res, 200, body, type);
 }

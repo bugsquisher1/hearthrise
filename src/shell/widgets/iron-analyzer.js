@@ -15,7 +15,9 @@ import '../../data/text/late/ironhud.js';
 import { text, attr, cls, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { huntOf } from '../../session/hunt-sections.js';
+import { whole } from '../../render/format.js';
+import { analyzerOf, huntOf, partyOf } from '../../session/hunt-sections.js';
+import { partyNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { staminaRowHtml, patchStaminaRow } from './iron-stamina.js';
@@ -45,7 +47,7 @@ export function ironAnalyzerHtml(ctx, p) {
     + '<div class="hh-panel-body"><p class="ha-wait">' + t('ironhud.wait') + '</p><div class="ha-main"><p class="ha-ended" role="status">' + t('hud.an_ended') + '</p>'
     + '<div class="hi-an-top"><span class="ha-scope" role="group" aria-label="' + t('hud.an_scope') + '">' + scope('hero', '') + scope('party', t('hud.an_party')) + '</span>'
     + '<span class="ha-clocks"><span class="hi-an-session"><small>' + t('hud.an_session') + '</small><b data-clock="session"></b></span><span data-premium><small>' + t('hud.an_next_level') + '</small><b data-clock="next"></b></span></span></div>'
-    + p.hero
+    + p.hero.replace('<p class="ha-hero-note">', '<p class="hi-an-party" hidden><small>' + t('ironhud.party_xp') + '</small><b></b></p>$&')
     + '<div class="ha-tabs ik-tabs" role="tablist">' + foldHtml('an.page', '', 'is-page') + p.tabs.concat([['loot', t('hud.an_sec_loot')]]).map(tab).join('') + '</div>'
     + '<div class="ha-scroll">' + p.train + p.sections.filter((s) => s.id !== 'supplies').map(sec).join('') + '</div>'
     + '<div class="hi-an-stock">' + foldHtml('an.stock', t('hud.an_stock'), 'is-stock') + staminaRowHtml()
@@ -61,6 +63,10 @@ export function patchIronAnalyzer(el, ctx) {
   /* whose rates these are, said on the figures themselves */
   const party = panel.getAttribute('data-scope') === 'party' && panel.classList.contains('has-party');
   if (party) { text(panel.querySelector('[data-hero="xp"] + small'), t('ironhud.party_xp')); text(panel.querySelector('[data-hero-label]'), t('ironhud.party_profit')); } else text(panel.querySelector('[data-hero="xp"] + small'), t('hud.an_hero_xp'));
+  /* the hero's figures up: the party's Level XP an hour on a line under them (Tyler 2026-12-25: the party total on screen, with no press) */
+  const a = analyzerOf(cs), crew = partyOf(cs), all = !party && a && a.party && a.hero.rated && crew && crew.members.length > 1 ? partyNow(cs, a.party) : null, line = panel.querySelector('.hi-an-party');
+  prop(line, 'hidden', !all || !all.rated);
+  if (all && all.rated) text(line.querySelector('b'), whole(all.perHour.levelXp));
   for (const key of FOLDS) {
     const open = foldOpen(cs, key);
     attr(panel.querySelector('.hi-an-fold[data-x="' + key + '"]'), 'aria-expanded', String(open));

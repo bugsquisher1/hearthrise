@@ -127,6 +127,36 @@ const cases = {
     if (early !== null) return 'the pick took force mid-lap (route index ' + early + ')';
     return w.hold === second.id ? null : 'at the lap boundary the pick in force is ' + w.hold + ', not the pending ' + second.id;
   },
+  /* A CLEARED ROOM STAYS CLEARED UNTIL THE LAP ENDS (Tyler 2026-12-25, Hask's Ford: "this just gets skipped over"). The way from the Muster
+     Line (P4) to the High Barrows (P5) crosses the Company Stores (P3), cleared earlier in the lap: the party walked through a full pack
+     nobody fights. Nothing stands there now, the next pull is P5's, and the Stores stand up again as the next lap begins. */
+  'a-cleared-room-waits-for-the-lap': (M) => {
+    const ford = M.grounds.HUNT_GROUNDS.hasks_ford;
+    if (!ford) return 'CONTROL: no Hask\'s Ford';
+    const g = { ...ford, start: [[44, 7]] };
+    const { grid } = M.hg.huntGroundOf(ford.hunt);
+    const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [Object.assign({ role: 'tank' }, strong)]), g), { grid });
+    const w = inst.world, up = (p) => w.units.filter((u) => u.side === 'mon' && u.alive && u.pocket === p).length;
+    const down = (keep, at) => { w.units = w.units.filter((u) => u.side !== 'mon' || u.pocket === keep); w.packs.forEach((pk, q) => { if (q !== keep) Object.assign(pk, { alive: false, aggro: false, respawnAtMs: at }); }); };
+    w.routeIdx = 5; down(5, 0);
+    const sc = sc2(M, 3);
+    let met = 0;
+    run(M, inst, 1200, sc, () => { if (w.runs === 0) met = Math.max(met, up(3)); return !sc.events.some((e) => e.type === 'pull'); });
+    const first = sc.events.find((e) => e.type === 'pull');
+    if (met) return 'the party walked back through the Stores (P3) with ' + met + ' monsters standing that this lap was done with';
+    if (!first || first.pocket !== 5) return 'the next pull was P' + (first && first.pocket) + ', want P5';
+    run(M, inst, 3000, sc, () => w.runs < 1);
+    if (w.runs < 1) return 'the lap never ended';
+    run(M, inst, 20, sc);
+    if (!up(3)) return 'the next lap began and the Stores never stood up';
+    /* ...and packs only the lap holds down are no reason to wait: with P5 fallen a moment ago the route goes on to the lap's end */
+    const two = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [Object.assign({ role: 'tank' }, strong)]), g), { grid });
+    two.world.units = two.world.units.filter((u) => u.side !== 'mon');
+    two.world.packs.forEach((pk, q) => Object.assign(pk, { alive: false, respawnAtMs: q === 5 ? 1e15 : 0 }));
+    two.world.routeIdx = 5;
+    run(M, two, 20, sc2(M, 3), () => two.world.runs < 1);
+    return two.world.runs === 1 ? null : 'the party stood waiting at P5 with the rest of its next lap ready';
+  },
   /* PC-09: a cleared pack whose timer ran out does not respawn while its pocket is mid-fight; another pocket's does. */
   'pack-not-respawn-mid-fight': (M) => {
     const inst = partyWorld(M, [{ role: 'tank' }]);
@@ -529,6 +559,10 @@ const mutants = [
     edits: [[P, '    else awaitPack(inst, k, p);\n', '']] },
   { name: 'the waiting leader walks onto the spawn', case: 'all-down-walks-on',
     edits: [[P, '  if (cheb(k, at) <= reach && inArea(inst, p, k.x, k.y)) { if (k.goal) clearGoal(k); return; }\n', '']] },
+  { name: 'a cleared pack stands up behind the party (Tyler 12-25, Hask\'s Ford)', case: 'a-cleared-room-waits-for-the-lap',
+    edits: [[P, ' || doneThisLap(inst, p)) continue;', ') continue;']] },
+  { name: 'the party waits on a lap that is over', case: 'a-cleared-room-waits-for-the-lap',
+    edits: [[P, 'pk.alive || (sc.atMs >= pk.respawnAtMs && doneThisLap(inst, i))', 'pk.alive']] },
   { name: 'a pack respawns mid-fight', case: 'pack-not-respawn-mid-fight', edits: [[P, '    if (w.phase === PHASE.FIGHT && fightPocket(inst) === p) continue;\n', '']] },
   { name: 'a pack comes back round a party passing through (the Muster Barrows four)', case: 'pack-waits-for-a-party-passing-through',
     edits: [[P, '    if (pocketNow(inst) !== p && heroAtPack(inst, p)) continue;\n', '']] },

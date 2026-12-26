@@ -28,6 +28,7 @@ import { markStored, storeOffWhy } from '../storage-model.js';
 import { hideTip, showTip } from './item-tip.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { patchCount, patchNeed, pocketHtml } from './inventory/pockets.js';
+import { markSquare, useWords } from '../widgets/gear-marks.js';
 import { gemOf } from './inventory/iron-item.js';
 import { askAmount, press, residueOf } from './storage.js';
 import { rareHtml } from './storage-rares.js';
@@ -89,8 +90,9 @@ function patchCells(root, ctx, sc, shown, spaces, still) {
     patch: (li, c) => {
       if (!c.p && !c.r) return;
       if (c.r) patchCount(li, c.r.qty);
+      const use = useWords(markSquare(li, ctx, null, c.p ? { id: c.p.base, piece: c.p } : c.r));
       const off = c.r ? still : false;
-      attr(li, 'aria-label', t('bag.store_aria_take', { item: c.p ? standingWord(c.p) + ' ' + nameWithTraits(c.p) : nameWithTraits(c.r.id) + (c.r.qty > 1 ? ', ' + whole(c.r.qty) : '') + patchNeed(li, ctx.character, c.r.id) }));
+      attr(li, 'aria-label', t('bag.store_aria_take', { item: c.p ? standingWord(c.p) + ' ' + nameWithTraits(c.p) : nameWithTraits(c.r.id) + (c.r.qty > 1 ? ', ' + whole(c.r.qty) : '') + patchNeed(li, ctx.character, c.r.id) }) + use);
       attr(li, 'aria-disabled', String(off));
       attr(li, 'draggable', String(!off && !sc.pending));
       cls(li, 'is-still', off);

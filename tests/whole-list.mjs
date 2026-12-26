@@ -15,6 +15,8 @@
 // WL-4 a key of two columns is told apart; a table without a primary key is refused; a table not made yet is no loss
 // WL-5 the sidecar's cuts name only lists the file writes
 // WL-6 a refusal is excused on a second pass only when a later file writes, or adds rows to, every list it names
+// WL-9 an item leaving a row that stays (hr_hunt_kill_bounds.drops) is refused and named, unless it is cut by name; an older list is excused only by a
+//      later file that holds the item on that row; the repo's own newest hunt list, with one creature's first weapon taken out, is refused over its rows
 // WL-7 every generated file numbered FROM or later that empties a table carries the wrapper for that table
 // WL-8 the second pass (tests/_second-apply.mjs) runs a file it excused twice at its own place: one that loses its own row, or adds a row to
 //      another table on every run, is still named; a sound older list is not, nor one whose own self-check refuses before the guard's end can
@@ -25,7 +27,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { isMain } from './_is-main.mjs';
 import { ROOT, MIG_DIR, seqOfName } from '../tools/lib/apply-order.mjs';
 import { secondApply } from './_second-apply.mjs';
-import { FROM, guardLists, guardedLists, listsOf, newerListHolds } from '../tools/lib/whole-list.mjs';
+import { FROM, INSIDE_FROM, guardLists, guardedLists, insideOf, listsOf, newerListHolds } from '../tools/lib/whole-list.mjs';
 
 const FILE = '9000-probe-catalogue.generated.sql';
 const one = (rows) => `create table if not exists public.zz_items (item_id text primary key, value int not null);
@@ -57,6 +59,19 @@ delete from public.zz_bases;
 insert into public.zz_bases values ${rows.map(([a, b]) => `('${a}', '${b}')`).join(', ')};
 `;
 
+/* a creature a line, as tools/gen-hunt-sessions.mjs writes its kill bounds */
+const KILLS = 'create table if not exists public.hr_hunt_kill_bounds (monster_id text primary key, gold_max bigint not null, xp_max bigint not null, drops jsonb not null);\n';
+const kills = (rows) => `${KILLS}delete from public.hr_hunt_kill_bounds;
+insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) values
+${rows.map(([m, ...items]) => `  ('${m}', 4, 35, '${JSON.stringify(Object.fromEntries(items.map((i) => [i, 1])))}'::jsonb)`).join(',\n')};
+`;
+/** The newest hunt sessions list of the repo, its kill bounds alone: the fault as it was found, on the rows the game ships. */
+function shippedKills() {
+  const f = readdirSync(join(ROOT, MIG_DIR)).filter((n) => /hunt-sessions-catalogue\.generated\.sql$/.test(n) && (seqOfName(n) || 0) >= FROM).sort((a, b) => seqOfName(a) - seqOfName(b)).pop();
+  const m = /^insert into public\.hr_hunt_kill_bounds [^;]*;/m.exec(readFileSync(join(ROOT, MIG_DIR, f), 'utf8').replace(/\r/g, ''));
+  return { f, sql: m ? `${KILLS}delete from public.hr_hunt_kill_bounds;\n${m[0]}\n` : '' };
+}
+
 export async function check(patch = (s) => s, holds = newerListHolds, pass = secondApply) {
   const bad = [];
   const ok = (c, m) => { if (!c) bad.push(m); };
@@ -81,7 +96,26 @@ export async function check(patch = (s) => s, holds = newerListHolds, pass = sec
   ok(/zz_bases: 1 row\(s\) \(fell\/cape\)/.test(pair), `WL-4 a key of two columns was not told apart (${pair || 'no refusal'})`);
   await run('create table public.zz_loose (a int)');
   ok(/no primary key/.test(await run(wrap('delete from public.zz_loose;\n'))), 'WL-4 a table with no primary key was not refused');
+
+  const wolf = ['wolf', 'bones', 'iron_sword'], hog = ['wolf_hog', 'iron_sword'];
+  await run(wrap(kills([wolf, hog])));
+  const took = await run(wrap(kills([['wolf', 'bones'], hog])));
+  ok(/hr_hunt_kill_bounds\.drops: 1 row\(s\) \(wolf\/iron_sword\)/.test(took), `WL-9 an item left a creature's drops unnamed (${took || 'no refusal'})`);
+  ok(await run(wrap(kills([[...wolf, 'oak_bow'], hog]))) === '', 'WL-9 an item more was refused');
+  const named = await run(wrap(kills([['wolf', 'iron_sword', 'oak_bow'], hog]), { 'hr_hunt_kill_bounds.drops': ['wolf/bones'] }));
+  ok(named === '', `WL-9 a named item did not leave (${named})`);
+  const gone = await run(wrap(kills([hog])));
+  ok(/hr_hunt_kill_bounds: 1 row\(s\) \(wolf\)/.test(gone) && !/\.drops/.test(gone), `WL-9 a creature gone whole is not named once (${gone || 'no refusal'})`);
+  const ship = shippedKills(), row = /^.*'gray_whelp'.*$/m.exec(ship.sql);
+  if (!row || !row[0].includes('"iron_sword":1,')) bad.push(`WL-9 CONTROL: ${ship.f} has no Gray Wolf Pup that drops an Iron Sword`);
+  else {
+    await run('drop table public.hr_hunt_kill_bounds');
+    ok(await run(ship.sql) === '', `WL-9 CONTROL: the kill bounds of ${ship.f} did not load`);
+    const old = await run(wrap(ship.sql.replace(row[0], row[0].replace('"iron_sword":1,', ''))));
+    ok(/hr_hunt_kill_bounds\.drops: 1 row\(s\) \(gray_whelp\/iron_sword\)/.test(old), `WL-9 ${ship.f} took a first weapon off the Gray Wolf Pup unrefused (${old || 'no refusal'})`);
+  }
   await db.close();
+  ok(holds(took, [kills([wolf])]) && !holds(took, [kills([['wolf', 'bones'], hog])]) && !holds(took, []), 'WL-9 an older list is excused by a later file that does not hold the item on that row');
 
   let threw = false;
   try { guardLists(one([['oak', 1]]), FILE, { cuts: { zz_other: ['x'] } }); } catch { threw = true; }
@@ -123,19 +157,22 @@ export async function check(patch = (s) => s, holds = newerListHolds, pass = sec
     if (!lists.length) continue;
     seen += 1;
     const have = guardedLists(sql);
-    const open = lists.filter((t) => !have.includes(t));
+    const open = [...lists, ...(seqOfName(f) < INSIDE_FROM ? [] : insideOf(lists))].filter((t) => !have.includes(t));
     const whole = /^-- WHOLE-LIST GUARD, the end:/m.test(sql) && sql.indexOf('-- WHOLE-LIST GUARD:') < sql.search(/^(delete from|truncate)/im);
     if (open.length || !whole) bad.push(`WL-7 ${f} empties ${(open.length ? open : lists).join(', ')} unwatched: its generator returns through guardLists (tools/lib/whole-list.mjs)`);
   }
   return { bad, seen };
 }
 
+const PROBE = one([['a', 1]]) + kills([['wolf', 'bones']]);
 const MUTANTS = [
   ['the end never looks', (s) => s.replace("if v_bad <> '' then", 'if false then')],
   ['the keys are never noted', (s) => s.replace("execute format('insert into pg_temp.whole_list_was", "continue; execute format('insert into pg_temp.whole_list_was")],
   ['a named cut is refused too', (s) => s.replace('and (w.list, w.k) not in (%s)', "and '%s' is not null").replace(/\$cuts\$values .*?\$cuts\$/s, "'x'")],
   ['only the first column of a key is read', (s) => s.replace('unnest(i.indkey::int2[])', 'unnest((i.indkey::int2[])[0:0])')],
   ['a table with no key passes', (s) => s.replace('if v_c is null then raise exception', 'if v_c is null then continue; raise exception')],
+  ['the items inside a row are never noted', (s) => s.replace("jsonb_object_keys(t.drops) i(item)', '", "jsonb_object_keys(t.drops) i(item) where false', '")],
+  ['the items inside a row are noted and never looked at', (s) => s.replace("where list = 'hr_hunt_kill_bounds.drops' loop", 'where false loop')],
   ['the noted keys are left behind', (s) => s.replace('drop table pg_temp.whole_list_was;', '')],
 ];
 
@@ -143,7 +180,7 @@ if (isMain(import.meta.url)) {
   if (process.argv.includes('--mutate')) {
     let missed = 0;
     for (const [name, patch] of MUTANTS) {
-      if (patch(guardLists(one([['a', 1]]), FILE, { cuts: { zz_items: ['b'] } })) === guardLists(one([['a', 1]]), FILE, { cuts: { zz_items: ['b'] } })) { console.error(`✗ ${name}: planted nothing`); missed += 1; continue; }
+      if (patch(guardLists(PROBE, FILE, { cuts: { zz_items: ['b'] } })) === guardLists(PROBE, FILE, { cuts: { zz_items: ['b'] } })) { console.error(`✗ ${name}: planted nothing`); missed += 1; continue; }
       const { bad } = await check(patch);
       const caught = bad.filter((b) => !b.startsWith('WL-7'));
       console.log(`${caught.length ? '✓' : '✗'} ${name}${caught.length ? `: ${caught[0].slice(0, 90)}` : ' was not caught'}`);

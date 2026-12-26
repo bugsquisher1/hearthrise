@@ -197,13 +197,13 @@ export function effectRows(k) {
     + (fire ? IK.row(fire.name, secsWord(fire.durationMs)) + IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(fire, k.version) }), { sub: true }) : '')
     + (lay && lay.slowPm ? IK.row(t('ironhud.enemy_damage'), t('ironhud.less', { pct: heldLessPct(lay.slowPm) }), { sub: true }) : '');
 }
-/* What one cast lands: the hunt's own numbers while one runs, else its share. */
+/* What one cast lands, least to most: the hunt's own numbers while one runs, else the hero's (hit-numbers.js castAt); its share with no hero to read. */
 function landsRow(k, live) {
   const r = k.row, lands = live && live.lands;
   const label = landsBlow(r) ? 'ironhud.damage' : shells(r) ? 'ironhud.shield' : Number.isInteger(r.healPm) || Number.isInteger(r.healHpPm) ? 'ironhud.healing' : null;
   if (!label) return '';
   if (lands) {
-    const said = (x) => { const span = spanWords(x); return r.hits > 1 && landsBlow(r) ? t('ironhud.times', { span, n: r.hits }) : span; };
+    const said = (x) => { const heal = r.fx && r.fx.hotAll, span = heal ? t('ironhud.span_over', { span: spanWords(x), secs: secsNum(r.fx.hotMs) }) : spanWords(x); return r.hits > 1 && landsBlow(r) ? t('ironhud.times', { span, n: r.hits }) : span; };
     return IK.row(t(label), said(lands.span)) + (lands.foe ? IK.row(t('ironhud.on_target'), said(lands.foe)) : '');
   }
   return IK.row(t(label), landsWords(k));
@@ -253,7 +253,7 @@ function stateRows(v) {
 
 /**
  * An ability's tooltip. `v`: { sl, st, why, cast, rank (null for one not on the bar), conflict, conflictRank, role, store, facts (factsOf's
- * context), live (castView), read (cast-view.js conditionsNow), manaNow }.
+ * context), live (castView, else castAt), read (cast-view.js conditionsNow), manaNow }.
  */
 export function slotTipHtml(v) {
   const { sl, st, why, cast: k, live } = v;

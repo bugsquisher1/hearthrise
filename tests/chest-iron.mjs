@@ -74,6 +74,9 @@ const LOOK = (c) => {
     if (!right.contains(e) && !seen(b)) out.push('outside the window: ' + name);
     if ((e.scrollWidth > e.clientWidth + 1 || b.right > w.right - 6) && getComputedStyle(e).display !== 'inline') out.push('cut or over: ' + name);
   }
+  /* a piece cut by its own column's edge is inside the window all the same (the ten weapons stood in one row, and three were cut off) */
+  const left = root.querySelector('.ic-left').getBoundingClientRect();
+  for (const e of root.querySelectorAll('.ic-piece')) if (e.getBoundingClientRect().right > left.right + 1) out.push('cut by its column: ' + e.textContent);
   const scrolls = [win, ...win.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.className);
   const go = root.querySelector('[data-hs-act="ic-open"]').getBoundingClientRect();
   return { out, scrolls, big: root.querySelector('.ic-num > b').textContent, first: root.querySelector('.ic-facts:not(.is-rare) .ic-fact').textContent, over: !!bar && w.bottom > bar.getBoundingClientRect().top + 1, go: document.elementFromPoint(go.left + go.width / 2, go.top + go.height / 2)?.getAttribute('data-hs-act') || null, tall: Math.round(w.height), screen: w.bottom <= innerHeight && w.top >= 0 };
@@ -248,6 +251,7 @@ async function checks(overrides, shots, opts) {
 const D = 'src/shell/windows/tower-iron/';
 const MUTANTS = [
   ['HC-5 the rows do not say which chance came up empty', D + 'chest-loot.js', "IK.sec(t('hearthchest.sec_' + m.kind)) + '<div class=\"ic-log\">'", "IK.sec(t('hearthchest.sec_cost')) + '<div class=\"ic-log\">'"],
+  ['HC-1 ten weapons stand in one row, and the last are cut off', 'src/styles/iron-chest.css', '.ic-pieces[data-n="10"] { display: grid;', '.ic-pieces[data-n="10"] { display: flex;'],
   ['HC-1 a short screen keeps the scene and pushes the cost out of view', 'src/styles/iron-chest.css', '.ic-left > .ic-scene, ', ''],
   ['HC-1 the contents come in the order the server\'s row happens to have', D + 'chest-model.js', 'Number(b === CINDERS) - Number(a === CINDERS)', '0'],
   ['HC-2 Open sends the saved default, not the boost on screen', D + 'chest.js', 'CHEST_ID, m.k.key, n, m.boost.n)', 'CHEST_ID, m.k.key, n)'],

@@ -174,6 +174,8 @@ export const HUD_TEXT = Object.freeze({
   /* this hunt's fall backs on the Danger scale, a count (hunt-topbar.js fellOf); the report keeps the last 12, so 12 reads {n}+ */
   fell_back_more: '{n}+',
   purse: 'Gold',
+  sound_on: 'Sound: On',
+  sound_off: 'Sound: Off',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
   leave_again: 'Press again to leave',
   leave_twice: 'Leave the hunt? Press Backspace again to leave, or Esc to stay.',

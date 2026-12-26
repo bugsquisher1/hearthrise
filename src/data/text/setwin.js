@@ -81,7 +81,7 @@ export const SETWIN_TEXT = Object.freeze({
   row_lang: 'Language',
   row_lang_h: 'Reloads the game in the selected language.',
   row_tips: 'Show Tips',
-  row_tips_h: 'Shows guide cards under the menu icons, and Town Crier lines in Local chat.',
+  row_tips_h: 'Shows guide cards under the menu icons, and tips from townsfolk in Global chat.',
   row_idle: 'Idle Animations',
   row_idle_h: 'Animates heroes, townsfolk and monsters while they stand still.',
   row_names: 'Monster Names',
@@ -185,6 +185,24 @@ export const SETWIN_TEXT = Object.freeze({
   other_hero: 'Other Hero',
 
   /* Effects */
+  sec_shown: 'Effects Shown',
+  row_fx_set: 'Combat Effects',
+  row_fx_set_h: 'Changes all combat effect settings at once. Danger marks never change.',
+  row_fx_set_full: 'Full',
+  row_fx_set_less: 'Reduced',
+  row_fx_set_min: 'Minimal',
+  row_fx_set_custom: 'Custom',
+  row_fx_party: 'Party Effects',
+  row_fx_party_h: 'Effects from other heroes. Strong abilities have a cooldown of 10 seconds or more.',
+  row_fx_party_all: 'All',
+  row_fx_party_strong: 'Strong Abilities Only',
+  row_fx_basic: 'Basic Attack Effects',
+  row_fx_basic_h: 'Marks and sparks from basic attacks. Arrows, bolts and numbers always show.',
+  row_fx_bits: 'Particles',
+  row_fx_bits_h: 'Small pieces that fly off a hit, and dust and pollen in the air.',
+  row_fx_bits_full: 'Full',
+  row_fx_bits_less: 'Reduced',
+  row_fx_bits_off: 'Off',
   row_fx_self: 'Own Spell Effects',
   row_fx_self_h: 'Opacity of the hero\'s attack, spell and healing effects.',
   row_fx_peer: 'Other Heroes\' Spell Effects',
@@ -195,10 +213,10 @@ export const SETWIN_TEXT = Object.freeze({
   row_fx_marks_h: 'Opacity of ground markers for incoming monster spells. Minimum 50%.',
 
   /* Sound */
-  row_sfx: 'Sound Effects',
-  row_sfx_h: 'Plays sounds for hits, loot, level-ups and trading.',
+  row_sfx: 'Sound',
+  row_sfx_h: 'Turns all sound on or off.',
   row_vol: 'Sound Volume',
-  row_vol_h: 'Volume of all sound effects.',
+  row_vol_h: 'Volume of all sound.',
 
   /* Chat & Social */
   row_blocked: 'Blocked Players',
@@ -294,7 +312,7 @@ export const SETWIN_TEXT = Object.freeze({
   row_size_normal: 'Normal',
   row_size_large: 'Large',
   row_flash: 'Flashing Effects',
-  row_flash_h: 'Bright flashes from level-ups, finds and large hits. When off, they fade in instead.',
+  row_flash_h: 'Bright flashes from level-ups, finds and strong hits. When off, they fade in and don\'t light the ground.',
   row_mark: 'Danger Mark Color',
   row_mark_h: 'Color of ground markers for incoming monster spells.',
   row_mark_red: 'Red',
@@ -327,6 +345,12 @@ export const SETWIN_TEXT = Object.freeze({
   row_vloot_h: 'Loot, Rares and level-ups. Scales with Sound Volume.',
   row_vui: 'Interface Sounds',
   row_vui_h: 'Clicks, buying, selling and Work. Scales with Sound Volume.',
+  row_amb: 'Background Sound',
+  row_amb_h: 'Wind, fire, water and other sounds of each place.',
+  row_vamb: 'Background Sound Volume',
+  row_vamb_h: 'Scales with Sound Volume.',
+  row_vmus: 'Music Volume',
+  row_vmus_h: 'Calm music, played now and then. Scales with Sound Volume.',
   row_bg: 'Play Sound in Background',
   row_bg_h: 'Keeps playing sound while another window is in use.',
 
@@ -375,6 +399,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_csize_large: 'Large',
   row_filter: 'Profanity Filter',
   row_filter_h: 'Hides offensive words in chat.',
+  row_crier: 'Town Crier',
+  row_crier_h: 'Shows Town Crier messages in chat. When off, tips from townsfolk are hidden too.',
 
   /* Reduced Motion */
   row_motion: 'Reduced Motion',

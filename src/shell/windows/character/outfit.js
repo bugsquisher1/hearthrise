@@ -33,12 +33,22 @@ import { gold } from '../../../render/format.js';
 import { glyphSvg } from '../../launcher.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/gift.js';
+import { giftsOpen } from '../../gift-due.js';
 import { fold } from '../../../data/lang.js';
 export { MOUNT_HTML, patchMount, actMount } from './mount.js';
 
 /* The turn order of the rotate button: clockwise from facing the viewer. */
 const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));
 export const PREVIEW_SCALE = 3;
+
+/** THE CHRISTMAS GIFT'S DOOR (../gift.js): a line on the tab while the account may still pick a skin; its press opens the popup again. */
+export const giftDoorHtml = () => '<p class="gf-door" hidden><b>' + esc(t('gift.tab_head')) + '</b><button type="button" class="hh-tool" data-hs-open="gift"></button></p>';
+export function patchGiftDoor(root, ctx) {
+  const door = root.querySelector('.gf-door'), n = giftsOpen(ctx).length;
+  prop(door, 'hidden', !n);
+  if (n) text(door.querySelector('button'), t('gift.tab_open', { count: n }));
+}
 
 /** The Outfit tab's skeleton. */
 export function outfitHtml(g) {
@@ -55,7 +65,7 @@ export function outfitHtml(g) {
     + '<button type="button" class="hh-tool hw-of-undo" data-hs-act="of-undo">' + t('sheet.undo_colors') + '</button>'
     + '<p class="hw-why hw-of-why"></p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div></div>'
-    + '<div class="hw-of-right"><div class="hw-of-tools"><label class="hw-search">' + glyphSvg(g, 'uiSearch')
+    + '<div class="hw-of-right">' + giftDoorHtml() + '<div class="hw-of-tools"><label class="hw-search">' + glyphSvg(g, 'uiSearch')
     + '<input type="search" data-hs-act="of-search" placeholder="' + t('sheet.search_outfits') + '" aria-label="' + t('sheet.search_outfits') + '"></label>'
     + '<label class="hw-of-owned"><input type="checkbox" data-hs-act="of-owned"> ' + t('sheet.owned_only') + '</label></div>'
     + '<ul class="hw-of-grid"></ul><p class="hh-empty hw-of-none">' + t('sheet.no_outfit_matches') + '</p></div>'
@@ -115,6 +125,7 @@ export function askPrice(ctx, sc, repaint) {
 export function patchOutfit(body, ctx, sc, masks, drawTile, repaint) {
   const cs = ctx.character;
   const root = body.querySelector('.hw-cs-outfit');
+  patchGiftDoor(root, ctx);
   const o = outfitOf(cs);
   const f = factionOf(cs);
   const d = draftOf(cs, sc);

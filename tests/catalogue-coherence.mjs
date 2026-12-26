@@ -84,7 +84,7 @@
 //   C15 PROTECTED: a piece Tyler ruled can never leave the game stays, under its name, with its way in (Tyler 2026-11-18:
 //       "Klappa's Club needs to be 'Klappa's Klub' and it CANNOT be removed from the game"): its ITEMS row carries the ruled
 //       name, its drop row is on its monster's table (the bench cut, 2026-11-28: gear drops and no bench reforges, so the Klub
-//       is a Gray Whelp's Scarce row), and a player can reach it (reachableSources). One row now, room for more: a row leaves only
+//       is a Gray Wolf Pup's Signature), and a player can reach it (reachableSources). One row now, room for more: a row leaves only
 //       on Tyler's word.
 //   C17 NO JOB MAKES WHAT DROPS (Tyler 2026-11-18: armor, weapons and shields drop, no bench makes them): no job's good is worn gear, ammo
 //       aside. The jewelry and cloak half is 09-crafting 4.13's, whose Trait craft makes a Trait piece, never an item id (the rule's other
@@ -131,6 +131,7 @@ import { isMain as isEntryModule } from './_is-main.mjs';
 import { strip } from './_js-strip.mjs';
 import { plant as plantTree } from './hunt-core/fixtures/h1.js';
 import { GEAR_ITEMS } from '../src/data/gear-tiers.js';
+import { SIGNATURES, SIGNATURE_DROPS } from '../src/data/signatures.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../src/data/core-model.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
 import {
@@ -309,20 +310,23 @@ export function dropTeachFails({ items = ITEMS, sources = engineSources() } = {}
 
 /* C15. PROTECTED PIECES (Tyler 2026-11-18, of Klappa's Klub, the tribute to Andy, who has done much of this game's real testing:
    "Klappa's Club needs to be 'Klappa's Klub' and it CANNOT be removed from the game"). Each row: the item id, the name it must carry,
-   and the monster whose table drops it (the bench cut, 2026-11-28, 09-crafting 4.13: its reforge left with the bench, and gear drops). A row
-   leaves only on Tyler's word. */
+   and its way in: since Tyler made it a Signature (2026-12-24) it lands only as that Signature, on `ground`, from `monster`, often enough that
+   a player meets it (`hours`, the longest a hero may expect to hunt for one). A row leaves only on Tyler's word. */
+let SIG_DROPS_PLANT = null, SIGNATURES_PLANT = null;
 export const PROTECTED = Object.freeze([
-  Object.freeze({ id: 'klappas_club', name: 'Klappa\'s Klub', monster: 'gray_whelp',
+  Object.freeze({ id: 'klappas_club', name: 'Klappa\'s Klub', ground: 'meadowbrook_thicket', monster: 'gray_whelp', hours: 10,
     ruling: 'Tyler 2026-11-18: Klappa\'s Klub CANNOT be removed from the game' }),
 ]);
-export function protectedFails({ items = ITEMS, monsters = MONSTERS, reach = reachableSources() } = {}) {
+export function protectedFails({ items = ITEMS, signatures = SIGNATURES_PLANT || SIGNATURES, drops = SIG_DROPS_PLANT || SIGNATURE_DROPS, reach = reachableSources() } = {}) {
   const out = [];
   for (const p of PROTECTED) {
     const it = items[p.id];
     if (!it) { out.push(`C15 ${p.id} is gone from ITEMS (${p.ruling})`); continue; }
     if (it.n !== p.name) out.push(`C15 ${p.id} is named ${JSON.stringify(it.n)}, the ruling names it ${JSON.stringify(p.name)} (${p.ruling})`);
-    const m = monsters[p.monster];
-    if (!m || !(m.drops || []).some((d) => d && d.id === p.id && d.ch > 0)) out.push(`C15 ${p.id}: ${p.monster} no longer drops it (${p.ruling})`);
+    const sig = signatures[p.id], d = drops[p.id];
+    if (!sig || sig.name !== p.name) out.push(`C15 ${p.id} is no Signature named ${JSON.stringify(p.name)} (${p.ruling})`);
+    if (!sig || !d || d.ground !== p.ground || d.base !== p.id || sig.home.id !== p.monster) out.push(`C15 ${p.id}: ${p.monster} no longer drops it on ${p.ground} (${p.ruling})`);
+    else if (!(d.hours > 0 && d.hours <= p.hours)) out.push(`C15 ${p.id}: it takes ${d.hours} hours to find, over ${p.hours} (${p.ruling})`);
     if (!reach.has(p.id)) out.push(`C15 ${p.id}: no player can reach it (${p.ruling})`);
   }
   return out;
@@ -1141,18 +1145,13 @@ async function mutate() {
     const was = ITEMS.klappas_club; ITEMS.klappas_club = { ...was, n: 'Klappa\'s Club' };
     return { restore: () => { ITEMS.klappas_club = was; } };
   });
-  /* (re-aimed by the bench cut: its recipe and coach card left with the bench, so the catch is its drop row) */
-  run('Klappa\'s Klub: the Gray Whelp\'s drop row is cut', 'C15', () => {
-    const m = MONSTERS.gray_whelp, was = m.drops;
-    m.drops = was.filter((d) => d.id !== 'klappas_club');
-    return { restore: () => { m.drops = was; } };
-  });
-
-  run('Klappa\'s Klub: its drop row never lands', 'C15', () => {
-    const m = MONSTERS.gray_whelp, was = m.drops;
-    m.drops = was.map((d) => (d.id === 'klappas_club' ? { ...d, ch: 0 } : d));
-    return { restore: () => { m.drops = was; } };
-  });
+  /* (re-aimed 2026-12-24: it is a Signature now, so the catch is its Signature row and its drop) */
+  const sigDrops = (row) => () => { const { klappas_club: was, ...rest } = SIGNATURE_DROPS; SIG_DROPS_PLANT = row ? { ...rest, klappas_club: { ...was, ...row } } : rest; return { restore: () => { SIG_DROPS_PLANT = null; } }; };
+  run('Klappa\'s Klub: its Signature drop is cut', 'C15', sigDrops(null));
+  run('Klappa\'s Klub: it drops on a ground its monster is not on', 'C15', sigDrops({ ground: 'krells_hold' }));
+  run('Klappa\'s Klub: its drop never lands', 'C15', sigDrops({ hours: Infinity }));
+  run('Klappa\'s Klub: as rare as any other Signature', 'C15', sigDrops({ hours: 45 }));
+  run('Klappa\'s Klub: it is no Signature any more', 'C15', () => { const { klappas_club: _was, ...rest } = SIGNATURES; SIGNATURES_PLANT = rest; return { restore: () => { SIGNATURES_PLANT = null; } }; });
 
   /* C17 — no job makes what drops. The sewer's two bench mutants (a weapon forged at a bench) are planted on the jobs. */
   const job = (output) => () => { JOBS_PLANT = jobFaces().concat({ id: '__mut_job', trade: 'smithing', output, inputs: [] }); return { restore: () => { JOBS_PLANT = null; } }; };

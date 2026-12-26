@@ -76,6 +76,8 @@ export async function loadAll(root) {
     SP: await import(u('src/data/supplies.js')),
     SB: await import(u('src/data/supply-basics.js')),
     EM: (await import(u('src/data/monsters.js') + V)).MONSTERS,
+    ITEMS: (await import(u('src/data/items.js') + V)).ITEMS,
+    holdsShield: (await import(u('src/core/vitals.js'))).holdsShield,
   };
 }
 
@@ -134,8 +136,13 @@ export function fightOnce(X, hall, plan, party, L, seed) {
   const prize = (X.EM[X.BH.hallBossOf(ground)].drops || []).map((d) => d.id);
   const kits = party.map((s) => X.gear.kitOf(s, L, { openAlso: staged, exclude: prize }));
   const roles = party.map((s) => STYLES[s].role);
+  /* A TRAINED FOUR, not a trainer's dream: the usual skill for its hands and Level (src/data/bands.js USUAL_SKILL), Defense ten levels over it, as far
+     ahead as the best trained live hero stands in any skill (11, read 2026-12-25). The harness's own hero holds Defense AT its Level, up to 55 over the
+     usual; with no soft cap over it (owner, 2026-12-25) that hero wins on any food, so the card would never be judged */
+  const start = X.play.usualStart(10, (_, i) => X.holdsShield(kits[i], X.ITEMS));
   let how = 'other';
   X.play.run(hall.hunt, L, roles, {
+    start,
     ground, spanMs: X.BH.BOSS_HALL_RULES.limitMs + 30000, windowMs: 60000, secret: secretOf(seed), leaveTogether: true,
     equipment: (role, i) => kits[i], bar: (role) => barOf(X, hall, plan, role),
     bag: (role, i) => (kits[i].ammo === 'bronze_arrows' ? { bronze_arrows: { loaded: 1 } } : {}),

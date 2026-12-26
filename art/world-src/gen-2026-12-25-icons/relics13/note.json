@@ -1,0 +1,40 @@
+{
+ "calls": {
+  "lastround": {
+   "slots_n": 64,
+   "job": "4c01ce14-f99d-4b58-990c-4f191d1ff185",
+   "object": "ad5130c7-0948-405c-8ecb-9a0087275738",
+   "styles": [
+    "refs/churchyard_scythe.png",
+    "refs/dawn_sword.png",
+    "refs/wolfram_hatchets.png",
+    "refs/ember_platebody.png"
+   ],
+   "ids": [
+    "hobbs_come_along",
+    "gatekeepers_answer",
+    "old_splinter",
+    "brewers_apron",
+    "teamsters_mitts",
+    "sallows_wreath",
+    "coal_runners_bow",
+    "nibbs_pickblade",
+    "old_ash_rake",
+    "gatekeepers_plate",
+    "marls_billhooks",
+    "firstfell_hatchets",
+    "chandlers_wand",
+    "lychgate_crossbow",
+    "sextons_wand",
+    "passing_bell_hammer"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 7315,
+   "balance_after_submit": 7315,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 7189
+}

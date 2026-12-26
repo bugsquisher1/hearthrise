@@ -17,9 +17,10 @@ import { itemIconHtml } from '../../widgets/bits.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { withNeed } from '../../gear-gate.js';
 import { piecesOf, freePiecesOf, freeMoldsOf } from '../../../session/piece-sections.js';
+import { lockPieces } from '../../../session/piece-intents.js';
 import { marketPieceList } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
-import { refusalText } from '../../intent-words.js';
+import { refusalText, runIntent } from '../../intent-words.js';
 import { pieceTitle } from '../../market-news.js';
 import { goldWords, feeOf } from '../../market-model.js';
 import { pieceLines, pieceSheet, pieceChips, lowestOther } from '../../market-pieces.js';
@@ -110,10 +111,13 @@ function patchSheet(pane, v, p) {
   /* a Rare that suits a hero of the account is said before it goes (piece-suits.js; the setup's "List anyway?" for a stack) */
   text(foot.querySelector('.hw-mk-warn'), [s.under, suit ? t('bag.piece_suits', { name: suit.name }) : ''].filter(Boolean).join(' · '));
   text(foot.querySelector('.hw-mk-why'), s.why || f.msg);
-  const press = foot.querySelector('[data-hs-act="mp-list"]');
-  text(press, g && !sc.pending ? t('controls.try_again') : s.press);
-  prop(press, 'disabled', v.off || (!g && !!s.why) || (!g && !ask));
-  attr(press, 'data-off-why', v.offWhy || s.why || null);
+  const press = foot.querySelector('.hw-primary');
+  /* locked, the press unlocks it right here (2950-rare-lock.sql) */
+  const shut = !!p.locked && !g;
+  attr(press, 'data-hs-act', shut ? 'mp-unlock' : 'mp-list');
+  text(press, g && !sc.pending ? t('controls.try_again') : shut ? t('controls.unlock') : s.press);
+  prop(press, 'disabled', v.off || (!g && !shut && (!!s.why || !ask)));
+  attr(press, 'data-off-why', v.offWhy || (!shut && s.why) || null);
   prop(foot.querySelector('.hw-mk-forget'), 'hidden', !g);
 }
 
@@ -201,6 +205,11 @@ export function actSellPieces(o, action, ev, el) {
     const p = freeToSell(cs).find((x) => x.id === f.piece) || null;
     const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null).find((x) => x.chip === el.getAttribute('data-chip'));
     if (c) { f.pask = String(c.ask); repaint(); }
+    return true;
+  }
+  if (action === 'mp-unlock') {
+    const p = freeToSell(cs).find((x) => x.id === f.piece);
+    if (p && p.locked && !sc.pending) { f.msg = ''; runIntent(sc, repaint, () => lockPieces(ctx.account, cs, [p], false), t('satchel.unlocking'), null, cs); }
     return true;
   }
   if (action === 'mp-forget') { dropGesture(sc); sc.msg = ''; repaint(); rereadAll(ctx, cs, sc); return true; }

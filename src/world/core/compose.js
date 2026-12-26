@@ -602,8 +602,8 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (u.pour) Object.assign(d, { pour: u.pour });
     if (typeof u.glow === 'string' && u.glow) Object.assign(d, { glow: { tier: u.glow, phase: state.glowPhase === 1 ? 1 : 0 } }); // its weapon glow, the tier the server says it shows (GL-3: the hero's section, a walker's look, a seat), on the pulse's phase
     const { cx, foot, top } = head(d);
-    /* After head(): a recoil moves the art alone, so a full box's blows never shake a name, a bar or the lamp. */
-    if (u.recoil) { d.x += u.recoil[0]; d.y += u.recoil[1]; }
+    /* After head(): a recoil moves the art alone, so a full box's blows never shake a name, a bar or the lamp. Reduced Motion holds it to 1 art px. */
+    if (u.recoil) { const [rx, ry] = state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil; d.x += rx; d.y += ry; }
     if (u.plate) plates.push({ text: u.plate.text, title: u.plate.title || null, kind: u.plate.kind, yields: u.plate.yields === true, x: cx, y: top - (u.bar == null ? 0 : 4), alpha: u.plate.alpha != null ? u.plate.alpha : u.alpha == null ? 1 : u.alpha,
       /* the plate names its owner, so a right-click on the NAME picks the unit too */ id: u.id, ref: u.ref || null, unit: u.unit != null ? u.unit : null });
     if (u.bar != null) {

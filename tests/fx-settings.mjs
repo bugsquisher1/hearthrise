@@ -9,7 +9,7 @@
 //   node tests/fx-settings.mjs              the rules
 //   node tests/fx-settings.mjs --mutate     every planted defect must turn a NAMED rule red (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/hunt-view/fx-queue.js src/hunt-view/scene-fx.js src/hunt-view/scene.js src/data/fx-tier.js src/data/fx-sets.js src/shell/settings-model.js src/world/core/pool-light.js src/world/core/hunt-atmos.js src/world/core/compose.js src/session/residue.js
+// mutant-anchors: src/hunt-view/fx-queue.js src/hunt-view/scene-fx.js src/hunt-view/scene.js src/data/fx-tier.js src/hunt-view/melee-hit.js src/render/melee-marks.js src/data/fx-sets.js src/shell/settings-model.js src/world/core/pool-light.js src/world/core/hunt-atmos.js src/world/core/compose.js src/session/residue.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // The real CharacterSession, timeline and scene over the shipped atlases, one crowded instant: a tank's plain blow and Power Strike, a ranger's
@@ -24,6 +24,10 @@
 //         half or more, the attack's name is said, every number floats and a Level shows; the danger mark's own setting is in no set
 //   FS-8  THE ONE PICK: Full for a player who never touched it; a press writes every setting and is read back off them; a setting moved by hand is
 //         Custom; it survives the residue; it never writes Danger Marks, Flashing Effects or Reduced Motion
+//   FS-9  A MELEE BLOW IS FELT (src/hunt-view/melee-hit.js, owner 2026-12-26: "the tank's attacks are harder to appreciate in a crowd"): the tank's blow draws one
+//         arc across the struck body, turned to the swing, with sparks past it, and that body gives way and comes back; a shot, a tick and a blow from afar do
+//         not, an ability or a second foe gets the sparks alone, a big body gives 1 px; Basic Attack Effects, Particles, the opacity slider and
+//         Reduced Motion each hold; the numbers, their places and the bars are the same with it and without
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -117,7 +121,7 @@ async function rules(M) {
 
   { const f = await fight(M, { fxBasic: flip(false) });
     ok('FS-4', f.on(rat).length === 1 && f.on(rat)[0].id === 'fx_target_lock' && !f.ids.includes('fx_hit_physical'), 'plain blows still leave ' + JSON.stringify([f.on(rat).map((e) => e.id), f.on(me).map((e) => e.id)]));
-    ok('FS-4', full.on(rat).length === 2 && full.ids.includes('fx_hit_physical'), 'fixture: at On the plain blows leave ' + JSON.stringify(full.ids));
+    ok('FS-4', full.on(rat).some((e) => e.id === 'fx_target_lock') && full.f.fx.some((e) => e.pixels && e.x === rat.x) && full.ids.includes('fx_hit_physical'), 'fixture: at On the plain blows leave ' + JSON.stringify(full.ids));
     ok('FS-4', f.ids.filter((i) => i === 'fx_crossbow_bolt_projectile').length === 3 && f.on(mate).some((e) => e.id === 'fx_boss_impact'), 'an arrow or the boss\'s blow went too: ' + f.ids.join());
     ok('FS-4', f.chips.length < full.chips.length && f.chips.every((c) => !(c.x === 14 && c.y === 9)), 'a plain blow still throws chips'); }
 
@@ -157,6 +161,38 @@ async function rules(M) {
     M.SM.write(ctx, one, 'full');
     ok('FS-8', now() === 'full' && M.SM.read(ctx, row('fx.self')) === 100, 'Full after it reads ' + now());
     ok('FS-8', one.options.map((o) => [o.value, !!o.off].join(':')).join() === 'full:false,less:false,min:false,custom:true', 'the options are ' + JSON.stringify(one.options)); }
+  { const { createMeleeHits } = await import(pathToFileURL(join(M.base, 'src/hunt-view/melee-hit.js')).href + V), { MELEE_LOOK: L } = await import(pathToFileURL(join(M.base, 'src/render/melee-marks.js')).href + V);
+    const by = { role: 'tank', weapon: 'sword', skill: false, big: false, tier: T.basic, plain: true, lift: 0.5, owner: 'self', show: { party: 'all', basic: true, bits: 'full' } }, C = { x: 5, y: 5 };
+    const ev = (more) => ({ type: 'dmg', u: 1, t: 101, amount: 9, ability: 'basic', ...more }), blow = (e, to, how) => { const m = createMeleeHits(), fx = m.land(ev(e), 1000, C, { x: C.x + to[0], y: C.y + to[1] }, { ...by, ...how }); return { m, fx, px: fx ? fx.paint([0, 0], 70, 1) : [] }; };
+    const blade = (px) => px.filter((p) => p.tone === 'steel' || p.tone === 'steel-lit'), mid = (px) => [0, 1].map((i) => px.reduce((s, p) => s + (i ? p.y : p.x), 0) / Math.max(1, px.length));
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) {
+      const { m, px } = blow({}, [dx, dy]), arc = blade(px), hot = px.filter((p) => p.tone === 'ember'), along = (l) => { const [x, y] = mid(l); return (x * dx + y * dy) / Math.hypot(dx, dy); }, g = m.giveAt(101, 1001);
+      ok('FS-9', arc.length > 40 && hot.length > 5 && along(hot) > 6 && Math.abs(along(arc)) < L.tank.r * 0.6, 'a blow to ' + [dx, dy] + ' draws ' + arc.length + ' pixels of blade at ' + mid(arc).map(Math.round) + ' and its sparks at ' + mid(hot).map(Math.round));
+      ok('FS-9', g && g[0] * dx + g[1] * dy >= 3 && g.every(Number.isInteger) && m.giveAt(101, 1000 + L.giveMs) === null, 'the body struck to ' + [dx, dy] + ' gives ' + g + ' and then ' + m.giveAt(101, 1000 + L.giveMs));
+      const wide = Math.max(...px.map((p) => Math.hypot(p.x, p.y)));
+      ok('FS-9', wide < 40, 'a blow\'s marks reach ' + wide.toFixed(0) + ' art px, past the bodies round it'); }
+    const no = [blow({ dot: true }, [1, 0]), blow({ burst: true }, [1, 0]), blow({ amount: 0 }, [1, 0]), blow({}, [3, 0]), blow({}, [1, 0], { role: 'ranger' }), blow({}, [1, 0], { role: 'monster' })];
+    ok('FS-9', no.every((r) => !r.fx && !r.m.giveAt(101, 1001)), 'a tick, a gather, a blow that did no harm, one from afar, an arrow or a monster\'s bite is drawn as a melee blow: ' + no.map((r) => !!r.fx));
+    const skill = blow({ ability: 'shield_bash' }, [1, 0], { skill: true, plain: false }), other = blow({}, [1, 0], { role: 'melee_dps' }), club = blow({}, [1, 0], { weapon: 'hammer' }), big = blow({}, [1, 0], { big: true });
+    ok('FS-9', skill.fx && !blade(skill.px).length && skill.px.length > 10, 'an ability draws an arc over its own art, or no sparks');
+    ok('FS-9', blade(other.px).length > 20 && blade(other.px).length < blade(blow({}, [1, 0]).px).length && other.m.giveAt(101, 1001)[0] < 4, 'the tank\'s blow is not the largest');
+    ok('FS-9', !blade(club.px).length && club.px.some((p) => p.tone === 'dust') && club.px.length > 40, 'a hammer draws a blade\'s arc, or nothing');
+    ok('FS-9', big.m.giveAt(101, 1001).join() === '1,0', 'a big body gives ' + big.m.giveAt(101, 1001));
+    const ring = createMeleeHits(), two = [101, 102].map((t) => ring.land(ev({ t }), 1000, C, { x: 6, y: 5 }, by).paint([0, 0], 70, 1));
+    ok('FS-9', blade(two[0]).length && !blade(two[1]).length && two[1].length, 'one swing at two foes draws ' + two.map((p) => blade(p).length) + ' pixels of blade, want one arc');
+    /* on the real scene: the tank at 13,9 strikes the rat at 14,9 */
+    const off = await fight(M, { fxBasic: flip(false) }), bare = await fight(M, { fxBits: on('off') }), dim = await fight(M, { fxSelf: on(0) }), mark = (r) => r.f.fx.filter((e) => e.pixels && e.x === rat.x && e.y === rat.y), body = (r) => r.f.units.find((u) => u.unit === 101);
+    const px = (r) => mark(r).flatMap((e) => e.pixels(() => [0, 0])), hot = (r) => px(r).filter((p) => p.tone === 'ember').length;
+    ok('FS-9', mark(full).length === 1 && body(full).recoil && body(full).recoil[0] >= 3 && !full.on(rat).some((e) => ['fx_weapon_trail', 'fx_melee_slash', 'fx_hit_blunt'].includes(e.id)), 'the tank\'s blow on the rat draws ' + mark(full).length + ' marks, moves it ' + body(full).recoil + ', beside ' + full.ids.join());
+    ok('FS-9', mark(off).length === 0 && !(body(off).recoil && Math.hypot(...body(off).recoil) > 1.5), 'with Basic Attack Effects off it draws ' + mark(off).length + ' and moves the rat ' + body(off).recoil);
+    ok('FS-9', hot(full) > 0 && px(bare).length > 0 && hot(bare) === 0, 'sparks at Particles Full and Off: ' + [hot(full), hot(bare)]);
+    ok('FS-9', px(dim).length === 0, 'at 0 opacity it still paints ' + px(dim).length + ' pixels');
+    const still = (r) => JSON.stringify([r.f.floats.map((x) => [x.text, x.x, x.y, x.age]), r.f.units.map((u) => [u.unit, u.x, u.y, u.bar])]);
+    ok('FS-9', still(full) === still(off), 'a number, a place or a bar changed with the melee effect');
+    const map = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'millrace_sewer'), M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 };
+    const at = (rec, calm) => { const l = M.K.composeFrame(map, M.book, { t: 0, roofAlpha: {}, hero: null, units: [{ ...body(full), bar: 0.5, recoil: rec }], stillIdle: calm }, view, M.tables, 32), d = l.sprites.find((x) => x.kind === 'unit'); return [d.x, l.bars.map((b) => b.x).join()]; };
+    const [a, b, c] = [at(null, false), at([4, 0], false), at([4, 0], true)];
+    ok('FS-9', b[0] - a[0] === 4 && c[0] - a[0] === 1 && a[1] === b[1], 'a rat pushed 4 px is drawn ' + (b[0] - a[0]) + ' over, ' + (c[0] - a[0]) + ' with Reduced Motion, its bar at ' + b[1] + ' from ' + a[1]); }
   return fails;
 }
 
@@ -177,6 +213,18 @@ const Q = 'src/hunt-view/fx-queue.js', MUTANTS = [
   ['a set turns the danger marks down (FS-7)', 'src/data/fx-sets.js', '[FX_ALPHA_ROW.self, self],', '[FX_ALPHA_ROW.self, self], [FX_ALPHA_ROW.marks, 50],'],
   ['Monster Spell Effects at 0 hides the danger marks (FS-7)', 'src/hunt-view/scene.js', 'alpha: read.fx ? read.fx.marks : 1', 'alpha: read.fx ? read.fx.monster : 1'],
   ['the numbers go with Basic Attack Effects (FS-7)', 'src/hunt-view/scene.js', 'if (!read.shown(type, isBoss(u), u, by)) return;', 'if (!read.shown(type, isBoss(u), u, by) || !read.show.basic) return;'],
+  ['the arc is never turned to the swing (FS-9)', 'src/render/melee-marks.js', 'a0 = Math.atan2(hit.dy, hit.dx)', 'a0 = 0'],
+  ['a struck body stays pushed (FS-9)', 'src/render/melee-marks.js', 'if (!(age >= 0) || age >= MELEE_LOOK.giveMs) return null;', 'if (age >= MELEE_LOOK.giveMs) return [1, 0];'],
+  ['every foe of one swing gets an arc (FS-9)', 'src/hunt-view/melee-hit.js', '!ev.follow && swings.get(ev.u) !== at', '!ev.follow'],
+  ['an arrow draws a blade (FS-9)', 'src/hunt-view/melee-hit.js', '!ROLES.has(/** @type {string} */ (by.role)) || ', ''],
+  ['a blow from afar draws a blade (FS-9)', 'src/hunt-view/melee-hit.js', 'd > BESIDE || ', ''],
+  ['a tick is a blow (FS-9)', 'src/hunt-view/melee-hit.js', 'ev.dot || ', ''],
+  ['a boss is thrown about (FS-9)', 'src/hunt-view/melee-hit.js', 'by.big ? 1 : ', ''],
+  ['Basic Attack Effects never reaches the push (FS-9)', 'src/hunt-view/melee-hit.js', ' || hiddenFx({ tier: by.tier, plain: by.plain }, by.owner, by.show)', ''],
+  ['Particles never reaches the sparks (FS-9)', 'src/hunt-view/melee-hit.js', 'sparks: by.show ? CHIPS_AT[by.show.bits] / CHIPS_AT.full : 1', 'sparks: 1'],
+  ['the old spark is drawn under the arc (FS-9)', 'src/hunt-view/scene.js', 'own && plain && !ev.element && !ev.crit ? null : id', 'id'],
+  ['the struck body never moves (FS-9)', 'src/hunt-view/scene.js', 'under || hero ? null : melee.giveAt(u, now)', 'null'],
+  ['Reduced Motion pushes it as far (FS-9)', 'src/world/core/compose.js', 'state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil', 'u.recoil'],
   ['a pick reads Full for ever (FS-8)', 'src/shell/settings-model.js', 'return at ? at.id : b.other;', 'return b.sets[0].id;'],
   ['Party Effects is lost on a reload (FS-8)', 'src/session/residue.js', '  fxParty: wordPick(FX_PARTY),', '  fxPartyX: wordPick(FX_PARTY),'],
 ];

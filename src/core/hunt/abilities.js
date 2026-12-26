@@ -87,6 +87,7 @@ import { actOf, justPast } from './trait-acts.js';
 import { hauls } from './trait-rules.js';
 import { gather, gatherOf, leapTo, mayLeap, nearLanding, again, inThrow, stunFrom, stunLeft, twiceOf, tookTurn, waitsTurn, waved, waveOf } from './big-moves.js';
 import { alsoOn, followDue, plainOf, sendAfter } from './signature-moves.js';
+import { CHALLENGE_GROUPS, groupUp, strays } from './group-up.js';
 import { bringIn, dragTo, hookAim, hookTo, movable, pullable, takeReadied } from './drag.js';
 import { hasEffect } from './status-effects.js';
 
@@ -135,7 +136,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
   const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
   switch (row.target) {
     /* The Challenge (targeting.js challengeable): a target only while a monster in its reach is off the tank. */
-    case 'taunt': return challengeable(inst, hero).length || renewable(inst, hero).length ? hero : null;
+    case 'taunt': return challengeable(inst, hero).length || renewable(inst, hero).length || strays(inst, hero, hero).length ? hero : null;
     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
        healthiest in reach (a pull just begun), never one already marked */
     case 'mark': {
@@ -175,7 +176,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
         if (picked) return picked;
       }
       /* (a throw that turns its monster takes one loose on an ally first) */
-      return (row.turnsMs && fresh.find((m) => looseOnAlly(inst, hero, m))) || fresh[0] || null;
+      return (row.turnsMs && fresh.find((m) => looseOnAlly(inst, hero, m))) || (row.turnsMs && strays(inst, hero, hero).find((m) => fresh.includes(m))) || fresh[0] || null;
     }
     case 'area': {
       if (cx && cx.foe && cx.foe.alive) return cx.foe;
@@ -646,8 +647,9 @@ function effect(inst, u, row, t, sc, v) {
   switch (row.target) {
     /* (a worn Trait on hauled monsters marks what the Challenge took or held on: statuses.js hauled, trait-rules.js) */
     case 'taunt': {
-      const took = hauls(u) ? [...challengeable(inst, u), ...renewable(inst, u)] : [];
+      const turns = challengeable(inst, u), took = hauls(u) ? [...turns, ...renewable(inst, u)] : [];
       challengeFrom(inst, sc, u);
+      groupUp(inst, sc, u, turns, u, CHALLENGE_GROUPS);
       for (const m of took) applyStatus(inst, m, statusRow('hauled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
       break;
     }
@@ -696,7 +698,7 @@ function effect(inst, u, row, t, sc, v) {
         if (row.hooks && t.alive === true) hookTo(inst, u, t, sc);
         afflict(t);
       }
-      if (row.turnsMs) { const turned = turnFrom(inst, sc, u, t, row.turnsMs, row.turns); if (row.keeps) keepOn(inst, sc, u, turned, row.turnsMs); }
+      if (row.turnsMs) { const turned = turnFrom(inst, sc, u, t, row.turnsMs, row.turns); if (row.keeps) keepOn(inst, sc, u, turned, row.turnsMs); groupUp(inst, sc, u, turned, t, row.turns || 1); }
       /* (KNOCKED DOWN, Shield Throw: a Stun on what may be moved, never a boss, a Brute or a Warder) */
       if (row.stunMs && movable(inst, t)) stunFrom(inst, sc, u, t, row.stunMs - statusRow('stunned').durationMs);
       if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }

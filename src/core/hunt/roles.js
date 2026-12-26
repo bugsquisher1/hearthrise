@@ -38,6 +38,7 @@ import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
 import { inArea } from './leash.js';
 import { atRest, unitById, leaderOf, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
+import { standByTank } from './group-up.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero } from './sides.js';
@@ -100,6 +101,9 @@ export function settingsOf(role, own, partyRoles) {
   if (own && typeof own === 'object') for (const k of SETTING_KEYS) if (own[k] !== undefined && own[k] !== null) s[k] = own[k];
   return s;
 }
+/** Does an off-tank of `role` with its own picks `own` step up beside the tank (group-up.js GU-3)? At Distance 1 and at its role's own number, which the screen shows
+    picked or not; any other Distance, or the back row, is the player's and keeps it where it is. */
+export const nearTankOf = (role, own) => !own || (own.row !== 'back' && [undefined, null, 1, ROLE_DEFAULTS[role] && ROLE_DEFAULTS[role].dist].includes(own.dist));
 const SETTING_KEYS = Object.freeze(['dist', 'chase', 'tmode', 'stance']);
 
 const occupiedBy = (inst, x, y) => {
@@ -684,6 +688,7 @@ export function positionHeroes(inst, sc) {
     const mons = engaged(inst, h);
     if (!fighting || !mons.length) { h.spot = null; continue; }
     if ((row.tank || row.melee || standsFront(inst, h)) && h.chase && !kites(h) && stepToFront(inst, h, mons)) continue;
+    if (!kites(h) && standByTank(inst, h, mons, marked)) continue;
     if (row.tank || standsFront(inst, h)) tankPos(inst, h, mons);
     else if (row.melee) meleePos(inst, h, mons);
     else {

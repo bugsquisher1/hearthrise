@@ -11,7 +11,7 @@ import { HUNT_ROLES, roleForWeapon, disciplineOf } from '../data/hunt-roles.js';
 import { moveOf } from '../data/abilities.js';
 import { makeUnit, makeWorld } from './hunt/world-state.js';
 import { spawnPack, pullLeader, roomRestMs, PHASE } from './hunt/pull-cycle.js';
-import { pickLeader, settingsOf } from './hunt/roles.js';
+import { pickLeader, settingsOf, nearTankOf } from './hunt/roles.js';
 import { placeBar, heroStopRules, stopRulesProblem } from './hunt/conditions.js';
 import { isHero } from './hunt/sides.js';
 import { buildOn } from './roads.js';
@@ -151,6 +151,7 @@ function heroUnit(id, h, partyRoles, tile) {
   /* THE ROW, the same (monster-roles.js rowOf) */
   const row = h.settings && h.settings.row;
   if (row === 'front' || row === 'back') Object.assign(u, { row });
+  if (nearTankOf(h.role, h.settings)) Object.assign(u, { nearTank: true });
   return u;
 }
 

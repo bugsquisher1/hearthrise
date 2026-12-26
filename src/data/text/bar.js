@@ -31,6 +31,7 @@ export const BAR_TEXT = Object.freeze({
   tip_chase_away: 'Chase off: the hero steps back when a monster gets close.',
   tip_chase_hold: 'Chase off: the hero holds position in a fight.',
   tip_distance_ranged: 'Tiles the hero keeps from its target.',
+  tip_distance_off_tank: 'Tiles the hero keeps from its target. At Distance {near} or {own}, an Off-Tank stands next to the tank when there is room.',
   tip_distance_melee: 'Distance is for ranged heroes. A melee hero fights next to its target.',
   tip_distance_away: 'That\'s too far for a melee hero. Set it to 1 or turn Chase on.',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on

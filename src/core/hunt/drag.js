@@ -53,10 +53,15 @@ export function dragTo(inst, u, m, sc) {
     if (!best || d < best.d) best = { x, y, d };
   }
   if (!best) return false;
-  setDown(inst, m, best.x, best.y); m.queued = false;
+  pullOnto(inst, u, m, best, sc);
+  return true;
+}
+
+/** Monster `m` set down on tile `at` by hero `u`'s pull, marked `pulled`: the screen slides it there. The caller asked that the tile is free. */
+export function pullOnto(inst, u, m, at, sc) {
+  setDown(inst, m, at.x, at.y); m.queued = false;
   applyStatus(inst, m, statusRow('pulled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
   sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
-  return true;
 }
 
 /** The monster a hook of `row` by hero `u` takes: the one it fights when that stands off, else one that shoots or casts and stands off, else the

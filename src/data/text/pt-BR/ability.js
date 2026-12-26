@@ -1,6 +1,6 @@
 // src/data/text/ability.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const ABILITY = {
-  does_challenge: 'Força os inimigos próximos a atacar você.',
+  does_challenge: 'Força os inimigos próximos a atacar você. Quando outro tanque estiver segurando os inimigos, também puxa inimigos para perto desse tanque.',
   hint_challenge: 'Use quando os inimigos atacarem o resto do seu grupo.',
   does_frost_slam: 'Causa dano de gelo a todos os inimigos adjacentes e os deixa Gelados, reduzindo o dano que causam.',
   does_shelter: 'Concede a você e aos membros próximos do grupo um escudo que absorve dano.',
@@ -121,7 +121,7 @@ export const ABILITY = {
   hint_bristle: 'Mais forte quando você está cercado.',
   does_rime_strike: 'Causa dano de gelo a um único inimigo, com {more}% mais dano a alvos Gelados.',
   hint_rime_strike: 'Use depois de uma habilidade que deixe o inimigo Gelado.',
-  does_shield_throw: 'Atinge um único inimigo a até {reach} quadrados de distância, interrompe o ataque ou feitiço atual dele e o atordoa por {down} segundos. Se o alvo estiver atacando um aliado que não seja tanque, passa a atacar você por {hold} segundos. Chefes, Brutamontes e Protetores não podem ser atordoados.',
+  does_shield_throw: 'Atinge um único inimigo a até {reach} quadrados de distância, interrompe o ataque ou feitiço atual dele e o atordoa por {down} segundos. Se o alvo estiver atacando um aliado que não seja tanque, passa a atacar você por {hold} segundos. Quando outro tanque estiver segurando os inimigos, também puxa o alvo para perto desse tanque. Chefes, Brutamontes e Protetores não podem ser atordoados nem puxados.',
   hint_shield_throw: 'Use quando um inimigo atacar seus heróis de ataque à distância.',
   does_press_on: 'Atinge um único inimigo. A recarga é zerada quando esse inimigo morre.',
   hint_press_on: 'Mais forte contra inimigos que morrem rápido.',
@@ -154,8 +154,8 @@ export const ABILITY = {
   hint_limepot: 'Mais forte contra grupos de inimigos.',
   does_dug_in: 'Deixa seus ataques básicos {faster}% mais rápidos por {secs} segundos, mas você sofre {worse}% mais dano.',
   hint_dug_in: 'Use enquanto nenhum inimigo estiver atacando você.',
-  does_pinning_throw: 'Atinge um único inimigo, interrompe o ataque ou feitiço atual dele e o deixa Gelado, reduzindo o dano que ele causa. Também força até {turns} inimigos, o seu alvo e os mais próximos dele, a atacar você por {hold} segundos. Inimigos que atacam o seu tanque não são afetados.',
-  hint_pinning_throw: 'Use quando os inimigos atacarem o resto do seu grupo.',
+  does_pinning_throw: 'Atinge um único inimigo, interrompe o ataque ou feitiço atual dele e o deixa Gelado, reduzindo o dano que ele causa. Também força até {turns} inimigos, o seu alvo e os mais próximos dele, a atacar você por {hold} segundos, e os puxa para perto do seu tanque. Inimigos que já atacam o seu tanque podem ser puxados, mas continuam a atacá-lo. Chefes, Brutamontes e Protetores não podem ser puxados.',
+  hint_pinning_throw: 'Use quando os inimigos atacarem o resto do seu grupo ou estiverem longe do seu tanque.',
   does_impale: 'Atinge até {max} inimigos numa linha curta e aplica Sangramento.',
   hint_impale: 'Mais forte quando os inimigos estão enfileirados.',
   does_spear_volley: 'Arremessa dardos no alvo e nos inimigos ao redor.',

@@ -252,6 +252,7 @@ export const BAR = {
   tip_chase_away: 'Pościg wyłączony: bohater odsuwa się, gdy potwór podejdzie blisko.',
   tip_chase_hold: 'Pościg wyłączony: bohater w walce stoi w miejscu.',
   tip_distance_ranged: 'Liczba pól odstępu, który bohater utrzymuje od celu.',
+  tip_distance_off_tank: 'Liczba pól odstępu, który bohater utrzymuje od celu. Przy Dystansie {near} lub {own} Drugi tank staje obok tanka, gdy jest miejsce.',
   tip_distance_melee: 'Dystans jest dla strzelców i magów. Wręcz walczy się tuż obok celu.',
   tip_distance_away: 'To za daleko na walkę wręcz. Ustaw 1 albo włącz Pościg.',
   slot_need_level: 'Poz. {level}',

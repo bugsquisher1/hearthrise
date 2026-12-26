@@ -74,7 +74,7 @@ import { moveOf } from '../party-move.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
-import { pickByKey } from './hunt-keys.js';
+import { pickByKey } from './hunt-keys.js'; import { hideTip } from './item-tip.js';
 import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
 import { withPays } from './ground-pays.js';
 import { scratchSlot, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
@@ -457,7 +457,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     const page = body.querySelector('.hw-hd-page');
     if (sc.pick !== hunt && page && page.scrollTop) page.scrollTop = 0;
     if (uiIron(ctx.doc) && el.classList.contains('hw-hunt')) sc.shown = hunt;
-    sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();
+    sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage(); if (ctx.isPhone()) hideTip(ctx.doc, true);   // the row's card, over the page its tap opened
     return true;
   }
   /* a region's tab shows its grounds, its map and its best ground's page (hunts-iron.js regionPick) */

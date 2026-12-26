@@ -51,6 +51,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { GRIDS } from '../../data/world/art-budget.js';
+import { PHONE_ZOOM } from '../../data/world/view-zoom.js';
 
 /** CSS px per art pixel on every screen class but the widest (the base grid's row in GRIDS). */
 export const DENSITY = GRIDS.base.density;
@@ -69,11 +70,14 @@ export function zoomFor(innerWidth, dpr, grid, pick) {
   const g = grid || GRIDS.base;
   if (Number.isFinite(pick) && pick > 0) {
     const z = (pick * (dpr || 1)) / (g.scale || 1);
-    return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;
+    return Number.isInteger(pick) || Math.abs(z - Math.round(z)) < 1e-6 ? Math.max(1, Math.round(z)) : z;
   }
   const css = (innerWidth || 0) > WIDE_CSS ? g.wideDensity : g.density;
   return Math.max(1, Math.round(css * (dpr || 1)));
 }
+
+/** The new phone look's pick for zoomFor at `dpr`: view-zoom.js PHONE_ZOOM at a whole number of device px. Pure. */
+export const phoneZoom = (dpr) => Math.max(1, Math.round(PHONE_ZOOM * (dpr || 1))) / (dpr || 1);
 
 /** Frames per second for the device class. */
 export function fpsFor(isMobile) {

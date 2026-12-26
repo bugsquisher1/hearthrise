@@ -20,6 +20,7 @@ import { RISKS } from '../../data/danger.js';
 import { DEATH_XP_LOSS, DEATH_HOURS } from '../../data/hunt-sessions.js';
 import { dec } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { t } from '../../render/player-text.js';
 import { deathXpPreview, shareSeats } from '../hunt-list.js';
 import { stanceName } from './company-pane.js';
@@ -131,8 +132,9 @@ export function barFirst(det, page) {
   page.hdBar = key;
 }
 
-/** Cut the page `page` of the ground's page `det` at its last whole row, once for each thing it shows. */
+/** Cut the page `page` of the ground's page `det` at its last whole row, once for each thing it shows. A phone keeps every line of its room: a thumb scrolls it. */
 export function wholeRows(det, page) {
+  if (phoneLook(det.ownerDocument)) return;
   const key = [page.getAttribute('data-tab'), det.querySelector('.hw-hd-name').textContent, page.scrollHeight, det.clientHeight, det.querySelector('.hw-hd-foot').offsetHeight, det.classList.contains('is-boss')].join('|');
   if (page.hdRows === key) return;
   page.style.maxHeight = '';

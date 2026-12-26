@@ -181,7 +181,7 @@ const MUTANTS = [
   ['a shadow mask kept although a monster moved', 'src/world/render/canvas-backend.js',
     "if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;", "if (sh.type === 'ellipse') k += '|e';", /^PB-PIX/, 'pix'],
   ['the kept shadows of trees and walls stay where the camera was when it walks on', 'src/world/render/canvas-backend.js',
-    'if (cast) s.drawImage(casts.c, view.ox - castAt.x, view.oy - castAt.y,', 'if (cast) s.drawImage(casts.c, CAST_PAD, CAST_PAD,', /^PB-PIX/, 'pix'],
+    's.drawImage(casts.c, castAt.x - view.ox, castAt.y - view.oy);', 's.drawImage(casts.c, -CAST_PAD, -CAST_PAD);', /^PB-PIX/, 'pix'],
   ['the world sheets handed to the canvas as <img> (its first draw prepares a whole sheet inside the frame: v0.2.50, run 40321779709)', 'src/render/images.js',
     "  const bitmap = !!win && typeof win.createImageBitmap === 'function';", '  const bitmap = false;', /^sheets/],
   ['the town derived inside the frame that enters it (main run 40417203016: a 117 ms frame back from the hunt)', 'src/world/world-boot.js',

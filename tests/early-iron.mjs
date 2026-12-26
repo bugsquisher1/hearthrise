@@ -54,7 +54,7 @@
 // ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/cache-queue.js src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js
+// mutant-anchors: src/shell/cache-queue.js src/shell/windows/inventory/cache.js src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -911,32 +911,37 @@ async function heldRule({ fails, open, shot }) {
 
 /* EI-29 QUICK OPEN (Tyler 2026-12-26: 14 of 15 accounts held 8 to 230 caches): 30 caches on each of four heroes, a day that allows 80 more. The question says how many
    and what they cost, nothing is paid before the second press; the server's stop puts its rewards up, the choice starts it again; past the day the rest stay sealed */
-async function pileRule({ fails, open, shot }) {
-  const W = '[data-hs-win="cache"] ', bag = [30, 30, 30, 30], DAY = 200, sock = (slot) => W + '.cb-party > li >> nth=' + slot + ' >> [data-hs-act="cb-go"]';
-  let day = 120, gold = 1e6, offer = null, stopAt = 32, room = false, turn = 0, purseAt = 1000;
+/* `w`: { w.bag, w.day, w.gold, offer, w.stopAt, w.room }, what the stub server holds and when its next pile stops */
+async function pileWorld(open, view, w) {
+  const DAY = 200;
+  let turn = 0, purseAt = 1000;
   const PRIZE = { ...OFFER, offers: [OFFER.offers[0], OFFER.offers[1], { kind: 'parts', item: 'sluice_crust', qty: 4 }] };
-  const quote = (slot) => ({ ok: true, caches: bag[slot] > 0 ? { [C]: { fee: FEE, coin: 6864 } } : {}, offer: offer && offer.slot === slot ? offer.o : null, day: { done: day, max: DAY }, press: 25 });
-  const o = await open({ ...VIEW, shippedFonts: true, before: iron, names: ['Bram', 'Mira', 'Wren', 'Cass'], mutateEnv: (e) => {
+  const quote = (slot) => ({ ok: true, caches: w.bag[slot] > 0 ? { [C]: { fee: FEE, coin: 6864 } } : {}, offer: w.offer && w.offer.slot === slot ? w.offer.o : null, day: { done: w.day, max: DAY }, press: 25 });
+  const o = await open({ ...view, shippedFonts: true, names: ['Bram', 'Mira', 'Wren', 'Cass'], mutateEnv: (e) => {
     inTown(e); e.party = homeParty(false); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
   }, each: (e, slot = 0) => {
-    e.gold = gold; e.gold_v = ++purseAt; e.state = Object.assign({}, e.state, { gold, gold_v: e.gold_v });
-    e.inventory = Object.assign({}, e.inventory, { [C]: bag[slot] }); if (!bag[slot]) delete e.inventory[C];
+    e.gold = w.gold; e.gold_v = ++purseAt; e.state = Object.assign({}, e.state, { gold: w.gold, gold_v: e.gold_v });
+    e.inventory = Object.assign({}, e.inventory, { [C]: w.bag[slot] }); if (!w.bag[slot]) delete e.inventory[C];
   } });
   o.s.answer = {
     hr_cache_quote: (b) => quote(b.p_slot),
     hr_cache_open_best: (b) => {
-      let n = Math.min(25, bag[b.p_slot], DAY - day), stop = null;
+      let n = Math.min(25, w.bag[b.p_slot], DAY - w.day), stop = null;
       if (n < 1) return { ok: false, error: 'cache_day_cap', quote: quote(b.p_slot) };
       turn += n;
-      if (stopAt && turn >= stopAt) { n -= turn - stopAt; stop = room ? 'room' : 'upgrade'; stopAt = 0; offer = { slot: b.p_slot, o: PRIZE }; }
-      bag[b.p_slot] -= n; day += n; gold -= n * FEE;
-      return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), opened: { item: C, n, fee: n * FEE, items: { sluice_crust: 3 }, coin: 1000 * n, left: bag[b.p_slot], stop } });
+      if (w.stopAt && turn >= w.stopAt) { n -= turn - w.stopAt; stop = w.room ? 'room' : 'upgrade'; w.stopAt = 0; turn = 0; w.offer = { slot: b.p_slot, o: PRIZE }; }
+      w.bag[b.p_slot] -= n; w.day += n; w.gold -= n * FEE;
+      return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), opened: { item: C, n, fee: n * FEE, items: { sluice_crust: 3 }, coin: 1000 * n, left: w.bag[b.p_slot], stop } });
     },
-    hr_cache_pick: (b) => { offer = null; return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), took: PRIZE.offers[b.p_n] }); },
+    hr_cache_pick: (b) => { w.offer = null; return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), took: PRIZE.offers[b.p_n] }); },
   };
+  await pushEnvelope(o.page, o.s);
+  return o;
+}
+async function pileRule({ fails, open, shot }) {
+  const W = '[data-hs-win="cache"] ', w = { bag: [30, 30, 30, 30], day: 120, gold: 1e6, offer: null, stopAt: 32, room: false }, o = await pileWorld(open, { ...VIEW, before: iron }, w);
   const asked = () => sent(o.s, 'hr_cache_open_best').map((c) => c.body), quick = W + '[data-hs-act="cb-quick"]', msg = () => text(o.page, W + '.cb-msg');
   const reads = (sel, re) => wait(o.page, ([q, r]) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled && new RegExp(r, 'i').test(b.textContent); }, [sel, re], 8000);
-  await pushEnvelope(o.page, o.s);
   const cell = '.hw-pocket[data-item="' + C + '"]';
   if (!o.up || !(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: the bag shows no Cache');
   else {
@@ -958,14 +963,14 @@ async function pileRule({ fails, open, shot }) {
         await o.page.waitForTimeout(LOOK);
         await o.page.click(W + '.cb-offer >> nth=0');
         if (!(await wait(o.page, (w) => /Opened 80 caches for 164,800 gp\. Daily cache limit reached/.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 10000))) fails.push('EI-29 the choice does not carry it on to the day\'s end: ' + (await text(o.page, W)).slice(0, 400));
-        if (sent(o.s, 'hr_cache_pick').length !== 1 || sent(o.s, 'hr_cache_open').length || bag.join() !== '0,0,10,30') fails.push('EI-29 it left ' + bag + ' after ' + sent(o.s, 'hr_cache_pick').length + ' choices');
+        if (sent(o.s, 'hr_cache_pick').length !== 1 || sent(o.s, 'hr_cache_open').length || w.bag.join() !== '0,0,10,30') fails.push('EI-29 it left ' + w.bag + ' after ' + sent(o.s, 'hr_cache_pick').length + ' choices');
         if (await drawn(o.page, quick) || await drawn(o.page, W + '[data-hs-act="cb-all"]')) fails.push('EI-29 a pile is still offered past the day');
         await shot(o.page, 'quick-4-day');
         /* a new day, a purse for ten of the forty, and no room for the fourth one's reward */
-        day = 0; gold = FEE * 10 + 500; turn = 0; stopAt = 4; room = true;
+        Object.assign(w, { day: 0, gold: FEE * 10 + 500, stopAt: 4, room: true });
         await o.page.click(W + '[data-hs-close]');
         await pushEnvelope(o.page, o.s);
-        bag[0] = 5;
+        w.bag[0] = 5;
         const before = asked().length;
         await pushEnvelope(o.page, o.s);
         if (!(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: the bag did not open again');
@@ -979,6 +984,37 @@ async function pileRule({ fails, open, shot }) {
           if (!(await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000)) || asked().length !== before + 1 || !/Bag and Storage full\. Sell an item first\./.test(await msg())) fails.push('EI-29 with no room for a reward it says ' + JSON.stringify([asked().length - before, await msg()]));
           await shot(o.page, 'quick-5-room');
         }
+      }
+    }
+  }
+  if (o.errors.length) fails.push('EI-29 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+/* ...and in the bag of today's look, which is what a phone shows: the panel under the stack opens that stack */
+async function pilePhoneRule({ fails, open, shot }) {
+  const w = { bag: [30, 0, 0, 0], day: 0, gold: 1e6, offer: null, stopAt: 6, room: false }, o = await pileWorld(open, { viewport: { width: 844, height: 390 }, touch: true }, w), P = '.hw-cache ', quick = P + '[data-hs-act="cache-quick"]';
+  const asked = () => sent(o.s, 'hr_cache_open_best').map((c) => c.body), why = () => text(o.page, P + '.hw-cache-why'), cell = '.hw-pocket[data-item="' + C + '"]';
+  const reads = (sel, re) => wait(o.page, ([q, r]) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0 && !b.disabled && new RegExp(r, 'i').test(b.textContent); }, [sel, re], 8000);
+  if (!o.up || !(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: a phone\'s bag shows no Cache');
+  else {
+    await o.page.click(cell);
+    await o.page.click('.hw-pick .hw-primary');
+    if (!(await reads(quick, 'Quick Open \\(30\\)'))) fails.push('EI-29 a phone\'s bag has no Quick Open: ' + (await text(o.page, P)));
+    else {
+      await shot(o.page, 'phone-1-sealed');
+      await o.page.click(quick);
+      if (!(await reads(quick, '^Confirm$')) || !/30 caches for 61,800 gp\?.*other 2 are lost/.test(await why()) || asked().length) fails.push('EI-29 a phone\'s first press says ' + JSON.stringify([await why(), asked().length]));
+      const seen = () => wait(o.page, (q) => { const b = document.querySelector(q).getBoundingClientRect(); return b.height > 0 && b.bottom <= innerHeight; }, quick, 2000);
+      if (!(await seen())) fails.push('EI-29 the question pushes Confirm off a phone\'s screen');
+      await shot(o.page, 'phone-2-ask');
+      await o.page.click(quick);
+      if (!(await wait(o.page, (q) => document.querySelectorAll(q + '.hw-cache-offer li').length === 3, P, 8000))) fails.push('EI-29 a phone\'s pile does not stop: ' + (await text(o.page, P)));
+      else {
+        await wait(o.page, (q) => { const b = document.querySelector(q + '[data-hs-act="cache-keep"]'); return !!b && !b.disabled; }, P, 6000);
+        await shot(o.page, 'phone-3-stopped');
+        await o.page.click(P + '[data-hs-act="cache-keep"] >> nth=0');
+        if (!(await reads(P + '.hw-cache-why', 'Opened 30 caches for 61,800 gp\\. Rewards Kept: 30,000 gp, 6 Sluice Crusts, Fine Adept Sash\\.')) || w.bag[0]) fails.push('EI-29 a phone\'s pile ends on ' + JSON.stringify([await why(), w.bag[0], asked().length]));
+        await shot(o.page, 'phone-4-done');
       }
     }
   }
@@ -1432,7 +1468,7 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-29', pileRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -1503,6 +1539,8 @@ const MUTANTS = [
   ['EI-29 the first press pays', 'src/shell/windows/cache.js', "if (!askStands(sc, 'quick')) {", 'if (false) {'],
   ['EI-29 a choice ends the pile', 'src/shell/windows/cache.js', "if (sc.run === 'best') { await openPile(ctx, sc, again); return; }", "if (sc.run === 'best') { sc.run = false; again(); return; }"],
   ['EI-29 a reward with no room waits without a word', 'src/shell/windows/cache.js', "sc.full = o.stop === 'room';", 'sc.full = false;'],
+  ['EI-29 the bag\'s own panel pays at the first press', 'src/shell/windows/inventory/cache.js', "if (!askStands(sc, 'quick:' + item)) {", 'if (false) {'],
+  ['EI-29 a choice in the bag\'s panel ends the pile', 'src/shell/windows/inventory/cache.js', 'if (held.run) {', 'if (false) {'],
   ['EI-29 the day\'s end goes unsaid', 'src/shell/windows/cache.js', "why = left ? cacheOffWhy({ cs: left.cs }, cachesOf(left.cs), left.item) : ''", "why = ''"],
   ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
   ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],

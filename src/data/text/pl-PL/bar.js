@@ -192,6 +192,7 @@ export const BAR = {
   col_rune: 'Runa',
   col_name: 'Nazwa',
   row_need_level: '{skill} {level}',
+  row_need_tree: '{tree}: {n} pkt',
   pick_spells: 'Wybierz zaklęcie, aby zobaczyć szczegóły',
   pick_food: 'Wybierz jedzenie lub napój, aby zobaczyć szczegóły',
   pick_ammo: 'Wybierz amunicję, aby zobaczyć szczegóły',

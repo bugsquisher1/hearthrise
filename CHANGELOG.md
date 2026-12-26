@@ -5,6 +5,27 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.54 — 2026-12-26 (Wider Windows and Bigger Fights)
+
+**Your tank can be knocked down.** A Brute's heavy attack can knock your tank down for 1.5 seconds, at most once every 20 seconds. The nearest other Tank, Melee DPS or Off-Tank then gains Stepped Up for 20 seconds: basic attacks are 100% faster and it takes 7% less damage. Up to 2 enemies attacking the tank turn on that hero. Interrupting the attack or using Stand Fast prevents the knockdown. It doesn't happen in World Boss or Clan Boss fights.
+
+**Three new Ultimate Abilities.** Give It Back is in the Gatehouse talent tree, Topple in Siege and All Together in Pathfinder. Each unlocks at the eighth point in its tree. Add it to your Action Bar from Talents.
+
+**Find your weapon's Ultimate Ability.** In Talents, it now has a gold frame and its own name. Press it to see what it does and what it requires, then press Plan Build to try a build with it.
+
+**Bigger Work and Shop windows.** On a wide screen, both windows now use the room at their sides. Work shows more without scrolling, and the Shop shows more than twice as many items during a hunt on a 1920-pixel-wide screen.
+
+**Workers carry goods to the right place.** Heroes on Work jobs now carry their logs, ore, fish, crops and food to places around the Great Hearth.
+
+**See what a Trait does while comparing gear.** Hover a Trait or Signature Effect in a comparison to see what it does.
+
+**Harry and Ellie are at the Great Hearth.** Click them to talk.
+
+**Smaller fixes.**
+- Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
+- Hunts opens on the ground recommended for your party, even when a tip talks about an easier one.
+- Trait Effects no longer shows odd symbols in place of apostrophes.
+
 ## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
 
 **Training Items triple XP.** They used to double it. The hours each one lasts and the prices stay the same, and hours your heroes already have left count too.

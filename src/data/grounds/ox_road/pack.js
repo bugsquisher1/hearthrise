@@ -43,7 +43,7 @@ export default definePack({
   },
   ground: {
     map: 'ox_road',
-    /* the road in from Carter's Rest at the west, by Holly's Vigil (her brazier and wood stack on the north verge) */
+    /* the road in from Carter's Rest at the west, by Ellie's Vigil (her brazier and wood stack on the north verge) */
     start: [[1, 21], [1, 20], [2, 21], [1, 22]],
     /* LAYOUT A (map.js): the pockets in route order, a lap about 87 tiles walked (the sketch's measure; Carter's Rest walks 162) */
     pockets: [

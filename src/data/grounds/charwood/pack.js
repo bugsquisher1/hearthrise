@@ -34,7 +34,7 @@ export default definePack({
   sql: "1294-pack-charwood.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 9 Soot Devils, 7 Colliers, 3 Reeks, 4 Char Oaks, Smolder */
   hunt: {
-    region: 'morrow_hills', standingFor: 'first_flame',   // Holly carries the Hearth's fire north to put Gault's coal out; the Delvings are the Last Ember's
+    region: 'morrow_hills', standingFor: 'first_flame',   // Ellie carries the Hearth's fire north to put Gault's coal out; the Delvings are the Last Ember's
     name: 'Charwood', theme: 'Gault\'s colliers burn the wood to charcoal, and the soot and smoke get up and kill.',
     band: [136, 150],
     spawns: [{ monster: S, w: 9, rarity: 'common' }, { monster: C, w: 7, rarity: 'common' }, { monster: R, w: 3, rarity: 'rare' },

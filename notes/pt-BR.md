@@ -1,3 +1,24 @@
+## v0.3.54 — 2026-12-26 (Janelas maiores e lutas mais intensas)
+
+**Seu tanque pode ser derrubado.** O golpe pesado de um Brutamontes pode derrubar seu tanque por 1,5 segundo, no máximo uma vez a cada 20 segundos. O outro Tanque, DPS Corpo a Corpo ou Segundo Tanque mais próximo recebe então Na Linha de Frente por 20 segundos: ataques básicos 100% mais rápidos e 7% menos dano recebido. Até 2 inimigos que atacavam o tanque passam a atacar esse herói. Interromper o golpe ou usar Firmar Posição evita a queda. Isso não acontece nas lutas contra o Chefe Mundial ou o Chefe do Clã.
+
+**Três novas Habilidades Supremas.** Dar o Troco está na árvore de talentos Casa da Guarda, Derrubar em Cerco e Todos Juntos em Desbravador. Cada uma é desbloqueada no oitavo ponto da sua árvore. Adicione à sua Barra de Ação pelos Talentos.
+
+**Encontre a Habilidade Suprema da sua arma.** Nos Talentos, ela agora tem uma moldura dourada e o próprio nome. Clique nela para ver o que ela faz e do que precisa, depois clique em Planejar Build para testar uma build com ela.
+
+**Janelas de Trabalho e Loja maiores.** Em telas largas, as duas janelas agora usam o espaço dos lados. Trabalho mostra mais sem rolar, e a Loja mostra mais que o dobro de itens durante uma caçada em uma tela de 1920 pixels de largura.
+
+**Os trabalhadores levam as cargas ao lugar certo.** Os heróis em trabalhos agora carregam toras, minério, peixes, colheitas e comida para lugares em volta da Grande Fogueira.
+
+**Veja o que um Traço faz ao comparar equipamentos.** Passe o cursor sobre um Traço ou Efeito Exclusivo na comparação para ver o que ele faz.
+
+**Harry e Ellie estão na Grande Fogueira.** Clique neles para conversar.
+
+**Correções menores.**
+- Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.
+- Caçadas abre na área de caça recomendada para o seu grupo, mesmo quando uma dica fala de uma mais fácil.
+- Efeitos dos Traços não mostra mais símbolos estranhos no lugar dos apóstrofos.
+
 ## v0.3.53 — 2026-12-26 (Mais áreas redesenhadas e treino triplo)
 
 **Itens de Treino triplicam o XP.** Antes eles dobravam. As horas que cada um dura e os preços continuam iguais, e as horas que seus heróis já têm também contam.

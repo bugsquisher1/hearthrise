@@ -91,7 +91,7 @@ const byTier = (a, b) => (a.locked - b.locked) || ((a.amount || 0) - (b.amount |
 /**
  * The runs a tab shows: [{ kind, label, head (its name column's head: the run's name, else "Name"), cols, rows }], plus `empty` (why there is
  * nothing to pick) when no run has a row. `ctx` = { discipline, role (the server's, hunt_settings), bag (the server's
- * inventory rows), store (the server's store rows: settingsOf(cs).store), skills and set (the server's skills and
+ * inventory rows), store (the server's store rows: settingsOf(cs).store), skills, trees (hunt-sections.js treesOf) and set (the server's skills and
  * hunt_settings: a spell's mana is the version it would cast, cast-facts.js castOf), worn (the equipment's ammo), picked (the slot's action: the spell it
  * holds shows the price of the store rune it names, never Plain's) }.
  */
@@ -107,7 +107,7 @@ export function tableOf(tab, ctx) {
       const picked = c.picked && c.picked.id === a.id ? c.picked : null;
       /* its mana is the version it would cast for this hero (cast-facts.js castOf): the pick's own supply, else what a pick starts with */
       const cast = castOf(picked || { type: 'ability', id: a.id, ...(p ? { store: p.id } : {}) }, c);
-      const need = rowNeed({ type: 'ability', id: a.id }, { discipline: disc, skills: c.skills });
+      const need = rowNeed({ type: 'ability', id: a.id }, { discipline: disc, skills: c.skills, trees: c.trees });
       return { action: { type: 'ability', id: a.id }, kind: 'spells', name: abilityName(a.id), store: false,
         amount: cast ? cast.mana : a.mana, price: null, per: null, carry: null,
         cooldown: t('bar.secs', { secs: secs(a.cdMs) }), rune: a.rune ? capital(t('bar.cost_rune', { rune: runeWords(a.rune, 1) })) : '—', unpriced: false, none: false,

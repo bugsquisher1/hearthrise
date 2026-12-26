@@ -123,7 +123,7 @@ export function buyingOf(ctx, st, view, o, fits) {
 }
 
 /** A gear piece's or a plain item's numbers, two to a line. */
-export const statsHtml = (id) => { const list = statLines(id); return list.length ? pairsHtml(list.map((l) => [l.label, l.text, statTip(l.key) ? { attrs: { title: statTip(l.key) } } : undefined])) : ''; };
+export const statsHtml = (id, piece) => { const list = statLines(id, piece); return list.length ? pairsHtml(list.map((l) => [l.label, l.text, statTip(l.key) ? { attrs: { title: statTip(l.key) } } : undefined])) : ''; };
 
 /* A WARE ON THE COUNTER */
 function pickedHtml(ctx, st, sc, view, o) {

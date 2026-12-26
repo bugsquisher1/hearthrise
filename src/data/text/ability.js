@@ -157,6 +157,12 @@ export const ABILITY_TEXT = Object.freeze({
   hint_quake_line: 'Strongest when enemies stand in a row.',
   does_grudge: 'Your next Sunder Armor within {secs} seconds deals {up}% more damage, plus {up}% for each hit you take before it, up to {cap}%.',
   hint_grudge: 'Use it when enemies are attacking you.',
+  /* THE TALENT TREES' OWN (abilities.js `tree`) */
+  does_give_it_back: 'Counts the hits you take for {secs} seconds, then strikes all enemies within {tiles} tiles. Each hit you took adds damage, up to {cap} hits.',
+  hint_give_it_back: 'Use it when several enemies are attacking you.',
+  does_topple: 'Strikes a single enemy with a heavy blow and stuns it for {down} seconds, even a Brute or a Warder. Bosses cannot be stunned. Prioritizes Brutes.',
+  does_all_together: 'Strikes a single enemy with a heavy arrow. Every other party member with that enemy in range hits it with a basic attack at the same moment.',
+  hint_all_together: 'Strongest when the whole party can reach the same enemy.',
   does_butchers_cut: 'Strikes a single enemy and opens a wound that deals damage over {secs} seconds. The wound stacks with each hit you land on that enemy, up to {stacks} times.',
   hint_butchers_cut: 'Strongest against enemies with a lot of health.',
   does_windrow: 'Strikes up to {max} enemies in a line and inflicts Bleed.',

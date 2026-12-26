@@ -40,9 +40,14 @@ export function validate(rows = ABILITIES) {
     /* A PAIR: a late row and an early one of every weapon type it has (a sample may give the early one to another too) and of its type, each in one pair at most, the early one with none of its own. */
     if (r.pair !== undefined) {
       const o = rows[r.pair];
-      if (!o || o === r || o.pair !== undefined || o.type !== r.type || !r.disciplines.every((d) => o.disciplines.includes(d)) || !(r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
-      if (Object.values(rows).some((x) => x !== r && x.pair === r.pair)) bad('pair ' + r.pair + ' is another row\'s too');
+      if (!o || o === r || o.pair !== undefined || o.type !== r.type || !r.disciplines.every((d) => o.disciplines.includes(d)) || !(r.tree !== undefined || r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
+      if (Object.values(rows).some((x) => x !== r && x.pair === r.pair && (x.tree === undefined) === (r.tree === undefined))) bad('pair ' + r.pair + ' is another row\'s too');
     }
+    /* A TALENT TREE'S BIG MOVE: beside a pair (one of each a pair), unlocked by its tree alone. */
+    if (r.tree !== undefined && (typeof r.tree !== 'string' || r.pair === undefined || r.unlock !== undefined || r.takes !== undefined)) bad('tree names a Talent Tree, on a row with a pair and no unlock of its own');
+    if (r.calls !== undefined && (r.calls !== true || !landsBlow(r) || r.target !== 'enemy')) bad('calls is true, on a blow at one enemy');
+    if (r.topplesMs !== undefined && (!(Number.isInteger(r.topplesMs) && r.topplesMs > 0) || !landsBlow(r))) bad('topplesMs is a time, on a blow');
+    if (r.shownMs !== undefined && (!(Number.isInteger(r.shownMs) && r.shownMs > 0) || !(r.calls || r.topplesMs))) bad('shownMs is a time in the air, on a blow with topplesMs or calls');
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
     if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {
       bad('takes names a move its weapon no longer holds, each taken over once a weapon');

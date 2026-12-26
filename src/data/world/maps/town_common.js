@@ -92,6 +92,8 @@ export default Object.freeze({
      uneven gaps over the same bench stands (three cells opened); no way, stand or door moved
      1adfc0d6 .. 9745510d -> b1080049: the town redrawn (2026-12-25): four trees stood on a house front or a way and moved a few tiles, one spruce and
      the lamppost under the Guild Hall's roof went; no way, stand or door moved
-     b1080049 -> 27d3f46b: ten trees that hid a stand by the gate, the mill, the farm or the Westwood stand a few tiles off, or are a low young one */
-  maskHash: '27d3f46b',
+     b1080049 -> 27d3f46b: ten trees that hid a stand by the gate, the mill, the farm or the Westwood stand a few tiles off, or are a low young one
+     27d3f46b -> a0925bee: a pile of ore lies off the Hearth's south-west, the cook fires where a bench and a flower barrel stood on
+     its south-east (Tyler 2026-12-26: the workers' places round the Hearth); no way, stand or door moved */
+  maskHash: 'a0925bee',
 });

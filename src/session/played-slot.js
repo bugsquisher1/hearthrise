@@ -10,16 +10,17 @@
 // PURE ESM. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 
-import { moveOf } from '../data/abilities.js';
+import { learnedMove, moveOf } from '../data/abilities.js';
 import { areaTopOf, slotAs } from '../core/hunt/conditions.js';
 import { NAMES_MOVE } from '../data/condition-metrics.js';
 
 const playedBy = (d, id) => (d && moveOf(d, id)) || id;
 
-/** A bar slot (hunt-sections.js slotOf) with its ability, and any condition that names one, as discipline `d` plays it. */
-export function playedSlot(s, d) {
+/** A bar slot (hunt-sections.js slotOf) with its ability, and any condition that names one, as discipline `d` plays it. `trees`: the hero's learned steps
+    (treesOf): a big move whose Talent Tree was reset is its pair's early one, as the fight plays it; null leaves it as saved. */
+export function playedSlot(s, d, trees = null) {
   if (!s.empty && s.action.type === 'ability') {
-    const to = playedBy(d, s.action.id);
+    const id = playedBy(d, s.action.id), to = trees ? learnedMove(id, trees) : id;
     if (to !== s.action.id) Object.assign(s, slotAs(s, to));
     s.item = s.action.id;
   }
@@ -29,4 +30,11 @@ export function playedSlot(s, d) {
     if (c.metric === 'enemies_in_aoe' && areaTopOf(s, null) === 1) c.metric = 'enemies_in_range';
   }
   return s;
+}
+
+/** The steps learned on each Talent Tree of the weapon in hero `cs`'s hands ({ tree: steps }), as the server holds them: what a big move a tree teaches
+    is unlocked by (abilities.js `tree`). Null before the server has sent the Talents. */
+export function treesOf(cs) {
+  const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), tl = cs && cs.read ? cs.read('talents') : null, w = isObj(tl) && isObj(tl.weapons) ? tl.weapons[String(tl.hand)] : null;
+  return isObj(tl) ? (isObj(w) && isObj(w.steps) ? w.steps : {}) : null;
 }

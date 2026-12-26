@@ -1,0 +1,33 @@
+{
+ "tail": "Pixel art prop for a dark fantasy MMORPG town, seen from high above at a three quarter top-down angle, one crisp dark outline, clear shades with hard edges, light from the upper left, plain empty background.",
+ "jobs": {
+  "bench_w": {
+   "description": "A long heavy oak bench curved like the left part of a circle, its open side toward the right, thick planks, iron brackets, stone feet, worn smooth seat, no back.",
+   "w": 96,
+   "h": 128,
+   "seed": 861,
+   "est": 6
+  },
+  "bench_s": {
+   "description": "A long heavy oak bench gently curved like the bottom part of a circle, seen from behind and above, thick planks, iron brackets, stone feet, worn smooth seat.",
+   "w": 128,
+   "h": 64,
+   "seed": 862,
+   "est": 6
+  },
+  "brazier": {
+   "description": "A tall black iron brazier standing on three clawed feet, a wide riveted bowl with brass rings, heaped with glowing red coals and a deep orange and red fire.",
+   "w": 64,
+   "h": 96,
+   "seed": 863,
+   "est": 6
+  },
+  "banner": {
+   "description": "A tall dark oak pole with an iron crossbar, a long heavy dark blue cloth guild banner hanging from it with a plain gold border and torn swallow tail end, standing in a square stone foot.",
+   "w": 64,
+   "h": 128,
+   "seed": 864,
+   "est": 6
+  }
+ }
+}

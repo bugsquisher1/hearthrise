@@ -190,11 +190,11 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
    'added 3190-caches-keep-best.sql: MONEY - opens a pile of caches, keeps the reward worth the most at the Shop from each, and stops on a Rare, an upgrade or no room with the offer open');
 
 -- ── §4 SELF-CHECK, executed and rolled back ──
--- (a) presses until the pile is gone: every reward kept is the dearest of its three, no Rare is ever kept unasked, each stop leaves its offer, and the purse, the
+-- (a) presses until the pile is gone: every reward kept is the dearest of its three, no Rare is ever kept unasked and one always stops the pile, each stop leaves its offer, and the purse, the
 --     bag and the count move by what the answer says. (b) an upgrade stops once and never again. (c) a locked stack, another fee and an empty purse move nothing.
 do $chk$
 declare
-  v_u uuid := gen_random_uuid(); v jsonb; v_c text; v_fee bigint; v_g bigint; v_q bigint; v_m jsonb; v_o jsonb; v_s text; v_i text; v_n int := 0; v_stops int := 0;
+  v_u uuid := gen_random_uuid(); v jsonb; v_c text; v_fee bigint; v_g bigint; v_q bigint; v_m jsonb; v_o jsonb; v_s text; v_i text; v_n int := 0;
   v_was text := coalesce(current_setting('request.jwt.claim.sub', true), '');
 begin
   begin
@@ -229,9 +229,22 @@ begin
               <> (v_o->'took'->>'qty')::bigint * case when v_o->'took'->>'kind' = 'coin' then 1 else (select z.unit from public.hr_hunt_vendor_value z where z.item_id = v_o->'took'->>'item') end) then
           raise exception 'CHECK(a): kept % of %', v_o->'took', v_o->'offers'; end if;
       end loop;
-      if v_s is not null then v_stops := v_stops + 1; delete from public.cache_offers where user_id = v_u; end if;
+      if v_s is not null then delete from public.cache_offers where user_id = v_u; end if;
     end loop;
-    if v_stops < 1 then raise exception 'CHECK(a): a bare hero''s pile never stopped'; end if;
+    -- a Rare always stops it: with one in every second cache, a pile of 60 is sure to hold one (at one in fifteen, about 1 pile in 60 held none)
+    update public.hr_cache_terms set trait_one_in = 2 where id;
+    insert into public.player_inventory (user_id, slot, item_id, qty) values (v_u, 0, v_c, 60);
+    v_s := null;
+    while v_s is distinct from 'rare' and exists (select 1 from public.player_inventory where user_id = v_u and item_id = v_c) loop
+      delete from public.hr_rate_counters where user_id = v_u;
+      delete from public.cache_offers where user_id = v_u;
+      v := public.hr_cache_open_best(0, v_c, v_fee, 1000, gen_random_uuid());
+      if coalesce(v->>'ok', 'false') <> 'true' then raise exception 'CHECK(a): a press answered %', left(v::text, 300); end if;
+      v_s := v #>> '{opened,stop}';
+    end loop;
+    if v_s is distinct from 'rare' or not exists (select 1 from public.cache_offers where user_id = v_u) then raise exception 'CHECK(a): a Rare did not stop the pile: %', v->'opened'; end if;
+    delete from public.cache_offers where user_id = v_u;
+    delete from public.player_inventory where user_id = v_u and item_id = v_c;
     -- (c)
     insert into public.player_inventory (user_id, slot, item_id, qty) values (v_u, 0, v_c, 3);
     delete from public.hr_rate_counters where user_id = v_u;

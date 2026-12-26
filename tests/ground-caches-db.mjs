@@ -154,6 +154,8 @@ async function refusals(boot) {
   const under = async (sql, undo, press) => { await db.query(sql); try { return await press(); } finally { await db.query(undo); } };
   const theirs = await open(db, b, fee);
   if (!theirs || theirs.ok !== true) return ['GC-2 CONTROL: another account\'s first open refused ' + brief(theirs)];
+  /* a draw leaves no mark when none of its three is gear (one in four), so a press that must not draw is pressed six times */
+  const often = async (press) => { let r; for (let i = 0; i < 6; i++) r = await press(); return r; };
   const cases = [
     ['quote_changed', () => open(db, a, fee + 1), (r) => r.fee === fee],
     ['bad_quote', () => open(db, a, -1)],
@@ -165,8 +167,8 @@ async function refusals(boot) {
     ['no_offer', () => pick(db, a, theirs.cache.offer.id, 0)],
     ['not_open', () => under("update public.hr_flags set enabled = false where key = 'ground_caches'", ON, () => open(db, a, fee))],
     ['cache_day_cap', () => under(`insert into public.cache_days (user_id, day, opened) values ('${a}', (now() at time zone 'utc')::date, ${CACHE.dayMax})`,
-      `delete from public.cache_days where user_id = '${a}'`, () => open(db, a, fee))],
-    ['insufficient_gold', () => under('update public.account_wallet set gold = ' + (fee - 1), 'update public.account_wallet set gold = ' + GOLD, () => open(db, a, fee)), (r) => !r.cache],
+      `delete from public.cache_days where user_id = '${a}'`, () => often(() => open(db, a, fee)))],
+    ['insufficient_gold', () => under('update public.account_wallet set gold = ' + (fee - 1), 'update public.account_wallet set gold = ' + GOLD, () => often(() => open(db, a, fee))), (r) => !r.cache],
     ['hunt_open', () => under(`insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at) values ('${a}', 0, '${GROUND}', now(), now(), now())`, `delete from public.hunt_sessions where user_id = '${a}'`, () => open(db, a, fee))],
   ];
   for (const [want, press, more] of cases) {

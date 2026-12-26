@@ -34,7 +34,7 @@ const WARE_W = 138;
 /* a name in this many may stand on two boards; more, and every ware stands wider */
 const FEW = 8;
 /* the padding left and right of a name on its board, css px (iron-shop.css .sp-bd) */
-const BOARD_SIDES = 4;
+const BOARD_SIDES = 2;
 /* the categories, in order; one with nothing in it has no tab */
 const CATS = Object.freeze([['all', 'shell.all'], ['weapon', 'shop.shelf_weapons'], ['armor', 'shop.shelf_armor'], ['jewelry', 'shop.shelf_jewelry'], ['tool', 'town.tools'], ['seed', 'town.seeds'], ['mount', 'stall.shelf_mounts']]);
 
@@ -123,7 +123,7 @@ export function shelfHtml(cols, s, wares, kind = '', wide = []) {
     + boardsOf(cols, wares, wide) + '</' + SHELF + '>';
 }
 
-/* Is the name on this board cut: its words against the room inside the board's 2 px sides, to the part of a px (scrollWidth is whole px, and half a px
+/* Is the name on this board cut: its words against the room inside the board's 1 px sides, to the part of a px (scrollWidth is whole px, and half a px
    too many already ends a name in "…"). By share of the board, so a window still opening at a smaller scale measures the same. */
 function cutsName(b) {
   const words = b.ownerDocument.createRange(), w = b.offsetWidth;

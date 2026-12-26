@@ -102,13 +102,15 @@ const STRAW = (c) => { const [r, g, b] = rgb(c); return g > r && g > b ? (g > 0x
 /* a willow that never leafed again: what hung green hangs gray */
 const WITHERED = (c) => { const [r, g, b] = rgb(c); return g > r && g > b ? (g > 0x80 ? '#8a867d' : g > 0x68 ? '#6a6865' : g > 0x50 ? '#4a5a2a' : g > 0x40 ? '#3a3a3e' : g > 0x2c ? '#2f2723' : '#17141a') : c; };
 /* bronze and iron the copper has eaten */
-const GREENED = (c) => { const [r, g, b] = rgb(c), l = r * 0.3 + g * 0.59 + b * 0.11; return l > 170 ? '#c8e6e0' : l > 120 ? '#86b4b4' : l > 78 ? '#4f7a80' : l > 48 ? '#3d6234' : l > 26 ? '#1f3322' : '#0b0a0c'; };
+const GREENED = (c) => { const [r, g, b] = rgb(c), l = r * 0.3 + g * 0.59 + b * 0.11; return l > 196 ? '#86b4b4' : l > 128 ? '#4f7a80' : l > 84 ? '#2e4a52' : l > 48 ? '#2c4a2c' : l > 26 ? '#1f3322' : '#0b0a0c'; };
+/* gray silt dried on it */
+const SILTED = { '#aaa49a': '#8a867d', '#c9bfa0': '#aaa49a', '#e6dcbc': '#c9bfa0', '#8e1f1f': '#4f7a80', '#5e1a1f': '#2e4a52', '#c23a2a': '#4f7a80', '#6e4c30': '#4f4e52', '#553a26': '#3a3a3e', '#3d2a1d': '#2c2e33' };
 /** A drawing laid on its side. */
 const felled = (p) => ({ w: p.h, h: p.w, at: (x, y) => p.at(y, p.h - 1 - x) });
 /** A mudlark's hut at its foot's middle: stilts in the mud, a plank cabin, a reed roof, a lamp in the door. */
-function hut({ data }, x, y, w, seed, solid) {
-  const put = (px, py, c) => { if (px >= 0 && py >= 0 && px < W && py < H && solid(px, py)) data.set(rgb(c), (py * W + px) * 4); };
-  const legs = 20, wall = 26, roof = 34, hw = w >> 1;
+function hut({ data, w: SW, h: SH }, x, y, w, seed, solid) {
+  const put = (px, py, c) => { if (px >= 0 && py >= 0 && px < SW && py < SH && solid(px, py)) data.set([...rgb(c).slice(0, 3), 255], (py * SW + px) * 4); };
+  const legs = 24, wall = 29, roof = 34, hw = w >> 1;
   for (let b = 0; b < legs + 3; b++) for (const l of [-hw + 5, -hw / 3 | 0, hw / 3 | 0, hw - 6]) for (let a = 0; a < 4; a++) put(x + l + a, y - b, a === 0 ? '#17141a' : a === 1 ? '#6e4c30' : a === 2 ? '#553a26' : '#231d1f');
   for (let b = 0; b < 6; b++) for (let a = -hw - 3; a <= hw + 3; a++) put(x + a, y - legs - b, b === 0 || b === 5 || Math.abs(a) === hw + 3 ? '#17141a' : (a + 200) % 9 === 0 ? '#2a1c14' : b === 4 ? '#8a867d' : '#4f4e52');
   for (let b = 0; b < wall; b++) for (let a = -hw + 2; a <= hw - 2; a++) {
@@ -136,6 +138,11 @@ const DEAD = Object.freeze([[5.4, 3.4, 0], [24.4, 2.9, 1], [33.6, 2.8, 2], [53.4
 export function paintSlake() {
   const { mask: reed } = rockMask(ROWS, (c) => c === '#', { soft: 12, stray: 0.46, seed: 261 }), { mask: creek } = rockMask(ROWS, (c) => c === '~', { soft: 13, stray: 0.44, scale: 40, seed: 262 }), { mask: shallow } = rockMask(ROWS, (c) => c === ':', { soft: 12, stray: 0.6, scale: 30, seed: 263 });
   const cell = (px, py) => (ROWS[Math.max(0, Math.min(GH - 1, Math.floor(py / T)))] || '')[Math.max(0, Math.min(GW - 1, Math.floor(px / T)))];
+  /* nobody wades: the creek keeps off the foot of every open tile (tools/world-art/crossings.mjs) */
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (ROWS[y][x] === '.') for (let b = -11; b < 12; b++) for (let a = -15; a < 16; a++) {
+    const px = x * T + 16 + a, py = y * T + 28 + b;
+    if (py < H && Math.hypot(a / 13, b / 9) + (noise(px, py, 9, 54) - 0.5) * 0.5 < 1) creek[py * W + px] = 0;
+  }
   for (let i = 0; i < creek.length; i++) if (creek[i]) reed[i] = 0;
   const toReed = farFrom(reed, W, H, 1), toCreek = farFrom(creek, W, H, 1), inCreek = farFrom(creek, W, H, 0);
   const data = Buffer.alloc(W * H * 4, 255), sheet = { data, w: W, h: H };
@@ -148,17 +155,40 @@ export function paintSlake() {
     data.set(rgb(c), i * 4);
   }
   const solid = (x, y) => cell(x, y) === '#' && reed[y * W + x] === 1;
-  const taken = (x, y) => HUTS.some(([a, b, w]) => Math.abs(x - a * T) < w * 0.56 + 4 && y > b * T - 84 && y < b * T + 6) || DEAD.some(([a, b]) => Math.abs(x - a * T) < 20 && y > b * T - 42 && y < b * T + 2);
+  const taken = (x, y) => HUTS.some(([a, b, w]) => Math.abs(x - a * T) < w * 0.56 + 4 && y > b * T - 92 && y < b * T + 6) || DEAD.some(([a, b]) => Math.abs(x - a * T) < 20 && y > b * T - 42 && y < b * T + 2);
   const kinds = [[drawing(TS + 'town_willow.png', WITHERED), 0.5, 190], [drawing(TS + 'town_dead_oak.png', STRAW), 0.9, 150], [drawing(TS + 'town_cattails.png', STRAW), 5, 24], [drawing(HF + 'c05.png', STRAW), 4, 26], [drawing(TS + 'town_reeds.png'), 6, 24]];
   sow(sheet, (x, y) => solid(x, y) && !taken(x, y), kinds, { step: 21, seed: 291, wild: 9, shade: '#17141a' });
   for (const [x, y, w] of HUTS) hut(sheet, Math.round(x * T), Math.round(y * T), w, 80 + Math.round(x), (a, b) => cell(a, b) === '#');
   const men = [drawing('world/slake/greened_pikeman.png', GREENED, [0, 0, 96, 72]), drawing('world/holdkeep/lord_krell.png', GREENED, [0, 0, 64, 64]), drawing('world/slake/greened_pikeman.png', GREENED, [0, 4 * 72, 96, 72])];
   for (const [x, y, n] of DEAD) plant(sheet, men[n], Math.round(x * T), Math.round(y * T), { solid: (a, b) => cell(a, b) === '#', shade: '#0b0a0c' });
   /* boats that will not float again */
-  for (const [x, y, t] of [[6.8, 13.4, 0], [31.8, 13.5, 1], [57.9, 13.2, 1], [43.2, 28.8, 0], [12.8, 28.6, 1]]) plant(sheet, drawing(TS + 'town_rowboat.png', (c) => ({ '#8a6440': '#6a6865', '#6e4c30': '#4f4e52', '#a88457': '#8a867d', '#c49a5c': '#8a867d', '#553a26': '#3a3a3e' })[c] || c), Math.round(x * T), Math.round(y * T), { turned: !!t, solid: (a, b) => cell(a, b) === '~' });
+  for (const [x, y, t] of [[6.8, 13.4, 0], [31.8, 13.5, 1], [57.9, 13.2, 1], [41.6, 28.8, 0], [12.8, 28.6, 1]]) plant(sheet, drawing(TS + 'town_rowboat.png', (c) => ({ '#8a6440': '#6a6865', '#6e4c30': '#4f4e52', '#a88457': '#8a867d', '#c49a5c': '#8a867d', '#553a26': '#3a3a3e' })[c] || c), Math.round(x * T), Math.round(y * T), { turned: !!t, solid: (a, b) => cell(a, b) === '~' });
   return { width: W, height: H, data };
 }
 const COPPER = { '#2b4a6a': '#2e4a52', '#1a2c44': '#1f3322', '#2e4a52': '#4f7a80', '#4f7a80': '#86b4b4', '#86b4b4': '#c8e6e0' };
+
+/* ── the pieces that stand on it: the drawings above, in the Slake's own colors ── */
+/* [id, class, the drawing it is, its colors, one frame of it or none, footprint, what it is] */
+const PIECES = Object.freeze([
+  ['sl_straw_reeds', 'fixture', 'townside/town_cattails', TS + 'town_cattails.png', STRAW, null, [1, 1], 'cattails gone to straw'],
+  ['sl_straw_reeds_low', 'decal', 'townside/town_reeds', TS + 'town_reeds.png', STRAW, null, [1, 1], 'reeds gone to straw'],
+  ['sl_mud_dead', 'decal', 'ford/hf_mud_dead', 'world/ford/hf_mud_dead.png', SILTED, null, [1, 1], 'one of the company, where the river left him'],
+  ['sl_mud_dead_sword', 'decal', 'ford/hf_mud_dead_sword', 'world/ford/hf_mud_dead_sword.png', SILTED, null, [1, 1], 'another, his sword by him'],
+]);
+function pieces() {
+  const huts = [['sl_mudlark_hut', 74, 96]].map(([id, w, seed]) => {
+    const img = { w: w + 20, h: 92, data: Buffer.alloc((w + 20) * 92 * 4) };
+    hut(img, img.w >> 1, img.h - 1, w, seed, () => true);
+    return { id, png: encodePNG({ width: img.w, height: img.h, data: img.data }), car: { id, class: 'tree', style: 's1', drawn: 'tools/world-art/slake-ground.mjs', of: 'slake/sl_rotten_jetty', material: 'native', source: id + '.png', frame: [img.w, img.h], anchor_px: [img.w >> 1, img.h - 1], footprint: [2, 2],
+      anims: [{ name: 'idle', fps: 0, loop: false, dirs: { s: 1 } }], notes: "The Slake: a mudlark's hut on its stilts, the ones in the reeds stood on the silt. Drawn whole by tools/world-art/slake-ground.mjs, beside sl_rotten_jetty's own planks." } };
+  });
+  return huts.concat(PIECES.map(([id, cls, of, file, hues, box, foot, what]) => {
+    const p = drawing(file, hues, box || undefined), data = Buffer.alloc(p.w * p.h * 4);
+    for (let b = 0; b < p.h; b++) for (let a = 0; a < p.w; a++) { const c = p.at(a, b); if (c) data.set([...rgb(c), 255], (b * p.w + a) * 4); }
+    return { id, png: encodePNG({ width: p.w, height: p.h, data }), car: { id, class: cls, style: 's1', drawn: 'tools/world-art/slake-ground.mjs', of, material: 'native', source: id + '.png', frame: [p.w, p.h], anchor_px: [p.w >> 1, p.h - 1], footprint: foot,
+      anims: [{ name: 'idle', fps: 0, loop: false, dirs: { s: 1 } }], notes: 'The Slake: ' + what + '. ' + of.split('/')[1] + "'s own drawing in the Slake's colors, by tools/world-art/slake-ground.mjs." } };
+  }));
+}
 
 if (isMain(import.meta.url)) {
   const file = join(ROOT, ART_DIR, 'slake-floor', 'the_slake_ground.png'), img = paintSlake();
@@ -168,5 +198,6 @@ if (isMain(import.meta.url)) {
     process.exit(same ? 0 : 1);
   }
   writeFileSync(file, encodePNG(img));
+  for (const { id, png, car } of pieces()) { writeFileSync(join(ROOT, ART_DIR, 'slake-floor', id + '.png'), png); writeFileSync(join(ROOT, ART_DIR, 'slake-floor', id + '.json'), JSON.stringify(car, null, 2) + '\n'); }
   console.log('slake-ground: ' + W + 'x' + H + ' painted');
 }

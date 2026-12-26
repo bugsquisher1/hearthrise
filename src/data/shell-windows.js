@@ -94,7 +94,7 @@ export const LAUNCHER_GROUPS = Object.freeze([
 ]);
 
 export const SHELL_WINDOWS = Object.freeze([
-  Object.freeze({ id: 'hunts', size: 'l', bigWidth: 2160, label: 'Hunts', named: true, key: 'h', glyph: 'uiMap', width: 960, object: 'plain', over: true, help: 'windows.help_hunts', ironHelp: 'windows.help_hunts_iron' }),
+  Object.freeze({ id: 'hunts', size: 'l', bigWidth: 2160, roomWidth: 1872, label: 'Hunts', named: true, key: 'h', glyph: 'uiMap', width: 960, object: 'plain', over: true, help: 'windows.help_hunts', ironHelp: 'windows.help_hunts_iron' }),
   Object.freeze({ id: 'inventory', size: 'm', ironWidth: 880, besideWidth: Object.freeze({ id: 'storage', w: 472 }), keepsPlace: true, label: 'Inventory', named: true, key: 'b', glyph: 'navInventory', width: 560, object: 'satchel', help: 'windows.help_inventory',
     helpKeys: Object.freeze(['bag.key_search', 'bag.key_move', 'bag.key_use', 'bag.key_select', 'bag.key_range', 'bag.key_all', 'bag.key_clear',
       'bag.key_sell', 'bag.key_lock']),
@@ -120,7 +120,7 @@ export const SHELL_WINDOWS = Object.freeze([
   /* The Weighhouse (market design 2026-10-24): one window with four tabs, for every hero, hunting or not. */
   Object.freeze({ id: 'market', size: 'l', ironWidth: 1420, place: 'town', label: 'Market', title: 'The Weighhouse', key: 'm', group: 'town', glyph: 'navMarket', width: 820, object: 'ledger' }),
   /* Two containers side by side (UI audit 2026-11-18 #4): six pockets a row in each at 1280 and up, and still beside the bag (560) at 1280 (W18). */
-  Object.freeze({ id: 'storage', size: 'c', label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
+  Object.freeze({ id: 'storage', size: 'c', roomWidth: 880, label: 'Storage', key: 't', group: 'town', glyph: 'uiChest', width: 660, object: 'satchel', help: 'windows.help_storage' }),
   /* Tamsin's tally (2026-12-23-tally-tasks.sql): kill tasks counted by the server, paid in town. Her board on the
      Common opens it too (src/data/world/stations.js TAP_OPENS), and so does the HUD's tally. */
   Object.freeze({ id: 'tally', size: 's', place: 'town', label: 'Tamsin\'s Tally', key: 'q', group: 'town', glyph: 'navBounty', width: 460, ironWidth: 940, ironRise: true, object: 'ledger' }),

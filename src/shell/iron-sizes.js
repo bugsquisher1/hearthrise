@@ -23,14 +23,20 @@ export const IRON_BIG_FROM = 2300;
 export const IRON_DOCK_MAX = 0.8;
 /* How far two docked windows' frames may lap before the older one closes: kept for a World narrower than the 1366 drawn for. */
 export const IRON_LAP = 112;
+/* From this World on (Tyler's 1920 and 2560 screens, 2026-12-26: "take up more room so you don't have to scroll as much") a row with a `roomWidth` takes
+   it: Storage's chests stand beside the open one with the whole bag still next to it, and Hunts lists its grounds two to a line. */
+export const IRON_ROOM_FROM = 1896;
 /** A size class's width on a World `worldWidth` wide. Pure. */
 export function ironWidth(size, worldWidth) {
   if (size === 'l') return Math.max(MIN_W, Math.min(IRON_L_MAX, worldWidth - 2 * EDGE));
   const w = IRON_SIZES[size];
   return w ? w[worldWidth < IRON_COMPACT_BELOW ? 1 : 0] : null;
 }
-/** The width a row takes on a big World (`bigWidth`), or null. Pure. */
-export const bigWidth = (row, worldWidth) => (row.bigWidth && worldWidth >= IRON_BIG_FROM ? Math.min(row.bigWidth, worldWidth - 2 * EDGE) : null);
+/** The width a row takes on a big World (`bigWidth`) or a wide one (`roomWidth`), or null. Pure. */
+export function bigWidth(row, worldWidth) {
+  const w = row.bigWidth && worldWidth >= IRON_BIG_FROM ? row.bigWidth : row.roomWidth && worldWidth >= IRON_ROOM_FROM ? row.roomWidth : 0;
+  return w ? Math.min(w, worldWidth - 2 * EDGE) : null;
+}
 /* A World shorter than this gives a docked window too little height for two full columns (Training, 1366×768 and 1600×900). */
 export const IRON_SHORT_BELOW = 960;
 /** The width of a row that has its own (`ironWidth`): its `shortWidth` on a small or short World, folded to its `besideWidth` while that partner is open and the World is a small one. Pure. */

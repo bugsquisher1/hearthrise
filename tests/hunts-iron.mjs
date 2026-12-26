@@ -47,6 +47,8 @@
 //   HU-40 at 1440x900 the whole map stands in its box with no ground's name cut in the list, in three languages (played through 2026-12-24); on a window
 //         narrower than that, a ground picked is brought whole into view (2026-12-23: Mill Cellar and Quickthorn Maze stood half behind the frame)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
+//   HU-46 on a hunt with both action-bar rows open at 1920 and 2560 wide, in three languages: ten grounds or more stand whole in the list (six before,
+//         Tyler 2026-12-26), no name cut, the map 600 px wide or more, and the window clear of the action bar
 //   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
@@ -873,6 +875,21 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-26', it);
     }
+    if (runs('HU-46')) for (const [width, lang] of [[1920, 'en'], [1920, 'pt-BR'], [1920, 'pl-PL'], [2560, 'en']]) {
+      const at = ' at ' + width + 'x911 in a hunt ' + lang, it = await open({ viewport: { width, height: 911 }, shippedFonts: true, residue: { coach: { read: ['*'] }, hudFolds: { 'hb.second': true } }, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: inHunt(account({ now: 'mosslight_glade' })) }), { page } = it;
+      if (!it.up || !(await openWin(page, 'h', 'hunts')) || !(await drawn(page))) fails.push('HU-46 CONTROL: the window did not open' + at);
+      else {
+        await page.waitForTimeout(500);
+        const r = await page.evaluate((w) => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect(), list = box(w + '.hw-hunt-list'), all = [...document.querySelectorAll(w + '.hw-hunt-list .hw-hunt[data-hunt]')];
+          return { whole: all.filter((e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= list.top - 1 && b.bottom <= list.bottom + 1; }).length, cut: all.map((e) => e.querySelector('.hw-hunt-name')).filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+            map: Math.round(box(w + '.hmap-frame').width), over: box(w.trim()).bottom > box('.hb-bar').top + 1, out: box(w.trim()).left < 0 || box(w.trim()).right > innerWidth };
+        }, W);
+        await shot(page, 'hunts-iron-wide-' + width + '-' + lang);
+        if (r.whole < 10 || r.cut.length || r.map < 600 || r.over || r.out) fails.push('HU-46 the list' + at + ' reads ' + JSON.stringify(r));
+      }
+      await done('HU-46', it);
+    }
     if (runs('HU-27')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
       const it = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: inHunt(account({ now: 'mosslight_glade' })) }), { page } = it;
       if (!it.up || !(await openWin(page, 'h', 'hunts')) || !(await drawn(page))) fails.push('HU-27 CONTROL: the window did not open ' + lang);
@@ -1218,6 +1235,8 @@ const MUTANTS = [
   ['HU-23 the Loot tab prints any day\'s chances', 'src/shell/windows/hunt-loot.js', 'findsOn(ctx.character)[hunt] || 1', '1'],
   ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],
+  ['HU-46 the grounds stand one to a line on a wide screen', 'src/styles/hunts-iron.css', '.hw-hunt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-hunt-list { display: grid; grid-template-columns: minmax(0, 1fr);'],
+  ['HU-46 the window keeps its old width at 1920', 'src/shell/iron-sizes.js', 'row.roomWidth && worldWidth >= IRON_ROOM_FROM ? row.roomWidth : 0', '0'],
   ['HU-8 the new window is drawn for everyone', 'src/shell/windows/hunts.js', "  if (ctx && uiIron(ctx.doc)) return '<div class=\"hw-hunts is-iron\"></div>';", "  if (ctx) return '<div class=\"hw-hunts is-iron\"></div>';"],
 ];
 

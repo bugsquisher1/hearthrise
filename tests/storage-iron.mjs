@@ -22,6 +22,8 @@
 //         stands inside its frame with nothing over it; with room for one, T opens Storage and not the Inventory in its place (town review T138, T139)
 //   ST-9  on a hunt, Storage shut (Tyler 2026-12-25): Upgrade Bag stands alone in the Inventory's row, inside its frame, asks at its price and sends one
 //         purchase; no deposit stands there; at the bag's largest the row is gone
+//   ST-10 on a wide screen (1920 and 2560 wide, both action-bar rows open on a hunt; Tyler 2026-12-26) six whole rows of the open chest or more are in view,
+//         five chests stand down its side with every name and count whole, the Inventory is beside it and neither lies over the other or the action bar
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -32,6 +34,7 @@
 // mutant-anchors: src/shell/shell.js src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { inHunt } from './_social-scenes.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
@@ -52,6 +55,13 @@ const account = (e) => {
   e.depot = JSON.parse(JSON.stringify(DEPOT));
   e.account = Object.assign({}, e.account, { bank: e.bank, depot: e.depot });
   e.bag_expand = { cap: 100, rung: 0, max: 8, next: { offer: 'bag.stacks.1', adds: 20, gold: 3000 } };
+};
+/* every chest built, the wide window's fullest side */
+const fiveChests = (e) => {
+  account(e);
+  const built = LADDER.map((c) => Object.assign({}, c, { built: true })).concat(chest('stonecross_vault', 'Stonecross Vault', 100, 0, 90000, true));
+  Object.assign(e.depot, { chests: built, next: null, cap: 282 });
+  e.state.bank_cap = 282;
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openStore = async (page) => await openWin(page, 't', 'storage') && wait(page, ([w, b]) => { const e = document.querySelector(w + '.stg-chest'), i = document.querySelector(b + '.iv-store:not([hidden])'); return !!e && getComputedStyle(e).position === 'relative' && !!i && getComputedStyle(i).display === 'flex'; }, [W, B], 8000);
@@ -281,6 +291,22 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('ST-9 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('ST-10')) for (const [width, where, lang] of [[1920, 'hunt', 'en'], [1920, 'hunt', 'pt-BR'], [1920, 'town', 'pl-PL'], [2560, 'hunt', 'en']]) {
+      const at = ' at ' + width + 'x911, ' + where + ', ' + lang, { ctx, page, errors, up } = await open({ viewport: { width, height: 911 }, shippedFonts: true, residue: { coach: { read: ['*'] }, hudFolds: { 'hb.second': where === 'hunt' } },
+        before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: where === 'hunt' ? inHunt(fiveChests) : fiveChests });
+      if (!up || !(await openStore(page))) fails.push('ST-10 Storage did not open beside the Inventory' + at);
+      else {
+        await page.waitForTimeout(500);
+        const r = await page.evaluate(LOOK, [W, B]), bad = await page.evaluate((w) => [...document.querySelectorAll(w + '.stg-chest')].filter((c) => {
+          const f = c.getBoundingClientRect(), side = c.parentElement.getBoundingClientRect(), [n, k] = ['b', 'small'].map((q) => c.querySelector(q).getBoundingClientRect());
+          return c.querySelector('b').scrollWidth > c.querySelector('b').clientWidth + 1 || n.top < f.top || k.top < n.bottom - 2 || k.bottom > f.bottom || f.bottom > side.bottom + 1;
+        }).map((c) => c.textContent), W);
+        await shot(page, 'storage-iron-wide-' + width + '-' + where + '-' + lang);
+        if (r.rows < 6 || r.chests.length !== 5 || bad.length || r.lap > 0 || r.out || r.over) fails.push('ST-10 the window' + at + ' reads ' + JSON.stringify(Object.assign(r, { bad })));
+      }
+      if (errors.length) fails.push('ST-10 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('ST-6')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-store .hw-pocket'), W, 5000))) fails.push('ST-6 the live window did not open');
@@ -310,6 +336,8 @@ const MUTANTS = [
   ['ST-7 a deposit forgets the open chest', 'src/shell/windows/storage.js', "dir === 'deposit' ? countedChest() : null)", 'null)'],
   ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],
   ['ST-7 Item Details comes back with Storage', 'src/shell/windows/inventory/store-side.js', 'if (st.door) { look(sc, null); return; }', 'if (st.door) return;'],
+  ['ST-10 the chests keep their row over the sockets on a wide screen', 'src/styles/iron-storage.css', '@container storage (min-width: 760px)', '@container storage (min-width: 9760px)'],
+  ['ST-10 five chests stand picture over name', 'src/styles/iron-storage.css', 'display: grid; grid-template: 1fr max-content max-content 1fr / calc(36 * var(--m-ap)) minmax(0, 1fr);', ''],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

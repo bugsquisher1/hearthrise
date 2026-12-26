@@ -6,14 +6,14 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="all-heroes"] { height: calc(100% - 20px - var(--hs-under, 0px)); max-height: none; margin-top: calc(2px + var(--hs-under, 0px) / 2); }
 :root[data-ui="iron"] .hs-win[data-hs-win="all-heroes"] > .hs-win-body { flex: 1; min-height: 0; height: 100%; overflow: hidden; padding: 0; container: all-heroes / size; }
 :root[data-ui="iron"] .ah [hidden] { display: none; }
-:root[data-ui="iron"] .ah { --ah-aside: 392px; box-sizing: border-box; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ah { --ah-aside: 392px; box-sizing: border-box; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ah :is(p, h3, ul) { margin: 0; padding: 0; }
 :root[data-ui="iron"] .ah ul { list-style: none; }
 
 /* ── the row across the top ── */
 :root[data-ui="iron"] .ah-top { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 6px; }
 :root[data-ui="iron"] .ah-top > .ik-tabs { flex: none; border: 0; }
-:root[data-ui="iron"] .ah-top > .ik-search { flex: 0 1 260px; min-width: 130px; }
+:root[data-ui="iron"] .ah-top > .ik-search { flex: 0 1 260px; min-width: 90px; }
 :root[data-ui="iron"] .ah-top > button { flex: none; }
 :root[data-ui="iron"] .ah-msg { flex: 1; min-width: 0; text-align: right; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .ah-gold { flex: none; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-gold); font-variant-numeric: lining-nums tabular-nums; }
@@ -164,7 +164,12 @@
 /* ── a laptop, and a wide monitor ── */
 @container all-heroes (max-width: 1499px) {
   :root[data-ui="iron"] .ah { --ah-aside: 296px; gap: 5px; }
-  :root[data-ui="iron"] .ah-top { gap: 8px; }
+  :root[data-ui="iron"] .ah-top { flex-wrap: wrap; gap: 4px 8px; }
+  :root[data-ui="iron"] .ah-top > .ik-search { flex: 1 1 90px; max-width: 260px; }
+  :root[data-ui="iron"] .ah-gold { margin-left: auto; }
+  /* an answer has a line of its own: beside the gold it was one letter wide */
+  :root[data-ui="iron"] .ah-msg { order: 1; flex: 1 0 100%; white-space: normal; }
+  :root[data-ui="iron"] .ah-msg:empty { display: none; }
   :root[data-ui="iron"] .ah .ah-worn > .ah-up { grid-column: span 2; font-size: var(--t-micro); letter-spacing: 0; padding-inline: 0; }
   :root[data-ui="iron"] .hs-win .ah :is(.ah-mv, .ah-foot, .ah-amt) > .hh-tool.hh-tool { font-size: var(--t-micro); padding-inline: 2px; }
   :root[data-ui="iron"] .hs-win .ah .ah-amt > .hh-tool.hh-tool { min-width: 30px; }

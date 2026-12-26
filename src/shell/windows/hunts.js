@@ -344,7 +344,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   if (r) patchPage(det, ctx, sc, { r, level, size, party, follower, now, bests, rejoin, shown });
   if (r && iron) IRON.body.patchDepth(root, ctx, sc, { r, level, party, bests });
   cls(root, 'is-pending', sc.pending);
-  sayFoot(root.querySelector('.hh-intent-msg'), sc);
+  sayFoot(root.querySelector('.hh-intent-msg'), sc, ctx);
 };
 
 /** THE PICKED GROUND'S PAGE: its facts (hunt-detail.js), the warning, the pull size, what it carries, Enter. `v.ready`: Hunt Preparation (hunt-ready.js) asks

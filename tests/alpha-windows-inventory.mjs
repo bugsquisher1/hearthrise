@@ -367,6 +367,19 @@ async function checks(overrides, shots, opts) {
       if (shots) await shot(page, 'iron-hunt-inventory-641-' + lang + (beside ? '-storage' : '') + (tip ? '-tip' : ''));
       if (r.out.length) fails.push('AW-143 the foot stands outside its window' + at + ': ' + JSON.stringify(r));
       if (r.well < 44) fails.push('AW-143 the bag has no whole row' + at + ': ' + JSON.stringify(r));
+      const loot = await page.$(I + '[data-tab="hunt"]');
+      if (!loot) fails.push('AW-143 CONTROL: no Hunt Loot tab' + at);
+      else {
+        await loot.click(); await page.waitForTimeout(700);
+        const l = await read();
+        if (process.env.AW141_SAY) console.log('AW-143 Hunt Loot' + at, JSON.stringify(l));
+        if (shots) await shot(page, 'iron-hunt-inventory-641-' + lang + (beside ? '-storage' : '') + (tip ? '-tip' : '') + '-loot');
+        if (l.well < 40) fails.push('AW-143 Hunt Loot shows no line' + at + ': ' + JSON.stringify(l));
+        if (l.out.length) fails.push('AW-143 with Hunt Loot open the foot stands outside its window' + at + ': ' + JSON.stringify(l));
+        /* a tab over the bag is the way back */
+        await page.click(I + '.iv-tabs > .ik-tab'); await page.waitForTimeout(500);
+        if (!(await page.evaluate((w) => { const c = document.querySelector(w + '.iv-cells'); return !!c && c.getClientRects().length > 0; }, I))) fails.push('AW-143 no way back from Hunt Loot' + at);
+      }
       /* what left the foot is one press away: Upgrade Bag in More asks its question whole in view */
       if (tip && !beside) {
         await page.click(I + '.iv-more > summary'); await page.waitForTimeout(250);
@@ -1266,6 +1279,7 @@ const MUTANTS = [
   ['AW-142 the Key Ring has no way back', 'src/shell/windows/inventory/key-ring.js', "!ring.unlocked || !ring.keys.length", 'true'],
   ['AW-142 the first key goes, whichever was pressed', 'src/shell/windows/inventory/key-ring.js', "k.id === st.sc.ringKey", 'false'],
   /* AW-141 the iron Inventory in a hunt (play-test 2026-12-21 P0-2, P1-3) */
+  ['AW-143 a page keeps its heading in one row\'s height', 'src/styles/iron-inventory.css', '.iv.is-low.is-folded .iv-page { display: none; }', '.iv.is-low.is-folded .iv-page { }'],
   ['AW-143 four rows are the least the bag has', 'src/shell/windows/inventory/iron.js', 'else if (was === \'short\') fitLow(', 'else if (false) fitLow('],
   ['AW-143 Upgrade Bag stays under the frame', 'src/shell/windows/inventory/iron.js', "put(store, low && !", "put(store, false && !"],
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "want = need + low > room + 1 ? 'short' : 'full';", "want = 'full';"],
@@ -1330,7 +1344,7 @@ const MUTANTS = [
   ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', "  return outHunting(cs) && !!st && st.active_kind === 'combat';", '  return false;'],
   ['AW-21 the bag offers a bow for the worn sword in a hunt', 'src/shell/gear-gate.js', "  if (wk1 !== wk0) return { error: 'hunt_weapon_type'", "  if (false) return { error: 'hunt_weapon_type'"],
   ['AW-21 a piece put on in a hunt goes to the town equip', 'src/shell/windows/inventory/actions.js', '  if (huntGear(st.cs)) {\n    const ops = huntOps(', '  if (false) {\n    const ops = huntOps('],
-  ['Equip upgrades sends one intent per piece', 'src/shell/widgets/upgrade-line.js', "    const a = await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });", "    let a; for (const s of Object.keys(ops)) a = await cs.edgeIntent('equip', { equip: { [s]: ops[s] } });"],
+  ['Equip upgrades sends one intent per piece', 'src/shell/widgets/upgrade-line.js', "await cs.edgeIntent('equip', { equip: Object.assign({}, ops) });", "await (async () => { let x; for (const s of Object.keys(ops)) x = await cs.edgeIntent('equip', { equip: { [s]: ops[s] } }); return x; })();"],
   ['a level refusal reads as a bare refusal', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],
   ['AW-21 the Shop\'s Equip upgrades scrolls away from the answer', 'src/styles/windows.css', '.hw-shop-foot { position: sticky; bottom: 0; z-index: 1; }\n', ''],
   ['the Shop never offers Equip upgrades', 'src/shell/windows/shop.js', "sc.wear = !!o && o.kind === 'gear';", 'sc.wear = false;'],

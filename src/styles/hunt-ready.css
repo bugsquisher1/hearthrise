@@ -62,6 +62,11 @@
 :root[data-ui="iron"] .rdy-imbs > li > b { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .rdy-imbs > li[data-tone="warn"] > b { color: var(--k-loss); }
 :root[data-ui="iron"] .rdy-sups .hh-opt { margin: calc(3 * var(--m-ap)) 0 0; }
+/* a half-width window: the Gold Reserve's name on its own line, the field and its gp whole under it */
+@media (max-width: 1100px) {
+  :root[data-ui="iron"] .rdy-sups .hb-pl-row.is-gold { flex-wrap: wrap; row-gap: 0; }
+  :root[data-ui="iron"] .rdy-sups .hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }
+}
 :root[data-ui="iron"] .rdy-cost { display: flex; justify-content: space-between; margin: calc(2 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .rdy-cost[hidden] { display: none; }
 :root[data-ui="iron"] .rdy-cost > b { font-weight: 700; color: var(--k-value); }

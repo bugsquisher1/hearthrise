@@ -50,6 +50,9 @@
 //   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
+//   HU-48 on half a screen (955x936) Hunt Preparation's Gold Reserve is whole in the three languages, a six-figure amount and its gp
+//   HU-50 in a browser on a small laptop (1280x593) in Portuguese and Polish no region's tab lies on the ground's name and every tab of its page is whole (the same audit)
+//   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
 //         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
@@ -259,7 +262,7 @@ async function checks(overrides, shots, opts) {
     const show = async (viewport, o) => {
       const at = await open({ viewport, bars: !!o.bars, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
-      const ok = at.up && await openWin(at.page, 'h', 'hunts') && await drawn(at.page);
+      const ok = at.up && await openWin(at.page, 'h', 'hunts') && (o.half ? await wait(at.page, (w) => !!document.querySelector(w + '.hw-hunt') && !!document.querySelector('link[href*="hunts-iron.css"]'), W, 15000) : await drawn(at.page));
       return Object.assign(at, { ok });
     };
     const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
@@ -926,6 +929,51 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-47', it);
     }
+    if (runs('HU-50')) for (const lang of ['pt-BR', 'pl-PL']) {
+      const it = await show({ width: 1280, height: 593 }, { lang, half: true }), { page } = it;
+      if (!it.ok || !(await pick(page, 'coppercap_warrens'))) fails.push('HU-50 CONTROL: the window did not open in ' + lang);
+      else {
+        await page.waitForTimeout(500);
+        await shot(page, 'hunts-iron-small-' + lang);
+        const r = await page.evaluate((w) => { const vis = (e) => e.getClientRects().length > 0, box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(w + q)].filter(vis), win = box(document.querySelector(w + '.hs-win-body')), name = box(document.querySelector(w + '.hw-hd-name'));
+          const tabs = all('.hw-hd-tab'), regions = all('.hmap-tabs > *'), page = box(document.querySelector(w + '.hw-hunt-detail'));
+          return { off: tabs.filter((e) => box(e).right > page.right + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), over: regions.filter((e) => { const b = box(e); return b.right > name.left && b.left < name.right && b.bottom > name.top && b.top < name.bottom; }).map((e) => e.textContent), cut: regions.filter((e) => e.scrollWidth > e.clientWidth + 1 || box(e).right > win.right).map((e) => e.textContent), tabs: tabs.length, regions: regions.length }; }, W);
+        if (r.tabs < 5) fails.push('HU-50 CONTROL: ' + JSON.stringify(r));
+        if (r.off.length || r.over.length || r.cut.length) fails.push('HU-50 at 1280x593 in ' + lang + ': ' + JSON.stringify(r));
+      }
+      await done('HU-50', it);
+    }
+    if (runs('HU-49')) for (const [id, seats, room] of [['a full bag', [['Brannoc', 'bag_full'], ['Tyler', 'bag_full']], true], ['an away hero', [['Brannoc', 'away']], false], ['a full bag of another player', [['Brannoc', 'bag_full']], false]]) {
+      const refuse = () => ({ ok: false, error: 'not_ready', seats: seats.map(([name, error]) => ({ name, error })) });
+      const it = await show(SIZES[1], { both: true, answer: { hr_hunt_party_start: refuse, hr_hunt_enter: refuse } }), { page } = it, F = W + '.hw-hd-foot > .hh-intent-msg';
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-49 CONTROL: the window did not open');
+      else {
+        for (let i = 0; i < 2 && !(await page.evaluate((q) => /Hunt not started/.test(document.querySelector(q).textContent), F)); i++) { await page.click(W + '.hw-hunt-enter'); await page.waitForTimeout(900); }
+        await (room ? wait(page, (q) => !!document.querySelector(q + ' .hw-make-room'), F, 5000) : page.waitForTimeout(600));   // its module comes with the first such answer
+        const said = await page.evaluate((q) => { const e = document.querySelector(q), b = e.querySelector('.hw-make-room'), r = b && b.getBoundingClientRect(); return { says: e.textContent, press: b ? b.textContent : null, seen: !!b && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) }; }, F);
+        await shot(page, 'hunts-iron-refused-' + id.replace(/ /g, '-'));
+        if (!/Hunt not started/.test(said.says)) fails.push('HU-49 CONTROL: ' + id + ' reads ' + JSON.stringify(said));
+        else if (room ? said.press !== 'Sell Spare Gear' || !said.seen : said.press !== null) fails.push('HU-49 ' + id + ' reads ' + JSON.stringify(said));
+        else if (room) {
+          await page.click(F + ' .hw-make-room');
+          if (!(await wait(page, () => { const b = document.querySelector('[data-hs-win="all-heroes"] [data-tab="gear"], [data-hs-win="all-heroes"] [data-v="gear"]'); return !!b && /true/.test(b.getAttribute('aria-selected') || b.getAttribute('aria-pressed') || ''); }, null, 8000))) fails.push('HU-49 Sell Spare Gear does not open All Heroes on Gear: ' + await page.evaluate(() => { const w = document.querySelector('[data-hs-win="all-heroes"]'); return w ? w.innerHTML.slice(0, 900) : 'no window'; }));
+          await shot(page, 'hunts-iron-refused-all-heroes');
+        }
+      }
+      await done('HU-49', it);
+    }
+    if (runs('HU-48')) for (const lang of [null, 'pt-BR', 'pl-PL']) {
+      const it = await show({ width: 955, height: 936 }, { lang, half: true }), { page } = it, at = 'HU-48 ' + (lang || 'en') + ': ';
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push(at + 'CONTROL: the window did not open');
+      else {
+        await ready(page);
+        const r = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy-sups .hb-pl-row.is-gold')].filter((e) => e.getClientRects().length).map((e) => { const i = e.querySelector('input'); i.value = '1000000'; const b = e.closest('.rdy-at').getBoundingClientRect(), u = e.lastElementChild.getBoundingClientRect(); return { past: Math.round(u.right - b.right), typed: Math.round(i.clientWidth), wide: Math.round(b.width) }; }), W);
+        await shot(page, 'hunts-iron-half-reserve-' + (lang || 'en'));
+        if (process.env.HU_SAY) console.log(at, JSON.stringify(r));
+        if (!r.length || r.some((x) => x.past > 0 || x.typed < 56)) fails.push(at + 'the Gold Reserve stands ' + JSON.stringify(r));
+      }
+      await done('HU-48', it);
+    }
     if (runs('HU-10')) await Promise.all([true, false].map(async (said) => {
       const it = await show(SIZES[1], said ? { both: true, answer: { hr_hunt_log: () => ({ ok: true, kills: { 0: { carrion_crow: 6420, walking_vine: 1 }, 1: { carrion_crow: 6420, glade_poacher: 9 } }, found: { mill_cellar: ['bones', 'iron_helm_fine', 'iron_helm_fitted'] } }) } } : {}), { page } = it, words = (sel) => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean), W + sel);
       const tab = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + k + '"]'); await page.waitForTimeout(300); };
@@ -1150,6 +1198,8 @@ const MUTANTS = [
   ['HU-28 a next hunt set reads as if it starts by itself', 'src/shell/stop-jobs.js', 'co && hunt && co.planHunt === hunt', 'false'],
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],
+  ['HU-49 a full bag\'s refusal has no way out', 'src/shell/make-room.js', 'if (!last || !sc.msg || last.said !== sc.msg) return null;', 'return null;'],
   ['HU-47 a hidden map keeps another region\'s grounds', 'src/shell/windows/hunt-map.js', 'if (!w || !h) { st.L = null; return; }', 'if (!w || !h) return;'],
   ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['HU-27 the page keeps one column', 'src/styles/hunts-iron.css', '[data-pane="overview"] > * { grid-column: 2; }', '[data-pane="overview"] > * { grid-column: 1 / 3; }'],

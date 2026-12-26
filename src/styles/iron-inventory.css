@@ -323,6 +323,8 @@
 :root[data-ui="iron"] .iv-lows { display: grid; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-lows:empty, :root[data-ui="iron"] .iv:not(.has-heroes) .iv-lows > .iv-heroes { display: none; }
 :root[data-ui="iron"] .iv-lows > .iv-store:not([hidden]) { display: grid; }
+/* beside Storage with a tip a page has the height of one row: its heading gives way, the tabs over it are the way back */
+:root[data-ui="iron"] .iv.is-low.is-folded .iv-page { display: none; }
 /* its question stands in the foot's place */
 :root[data-ui="iron"] .iv.is-low > .iv-store.is-asked { position: absolute; z-index: 7; inset: auto 0 0; background: var(--k-void); }
 /* the first square: unopened Rares (../shell/rare-square.js) */

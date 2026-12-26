@@ -107,7 +107,7 @@ export const REGION_KITS = Object.freeze({
       bush oak pine rocks woodpile
       wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
       wk_granary wk_cart_shed wk_burned_house wk_apple_tree wk_birch wk_hawthorn wk_stook wk_stook_fallen wk_plow wk_feed_barrel wk_charred_beams wk_charred_posts wk_burned_door wk_turncoat_kit
-      th_fallen_oak th_briar_wall th_crag th_bramble th_shelf_log th_bracken th_clawed_stump th_deer th_mossy_rocks th_roots th_toadstools
+      th_oak th_birch th_fallen_oak th_briar_wall th_crag th_bramble th_shelf_log th_bracken th_clawed_stump th_deer th_mossy_rocks th_roots th_toadstools
       mg_spring_house mg_moss_willow mg_sluice_wheel mg_giant_mushrooms mg_moss_boulder mg_thin_mushrooms mg_vine_coil mg_copper_basin mg_pelt_rack mg_carved_stone mg_copper_rock mg_moss_log
       town_oak town_fir town_spruce town_birch town_dead_oak town_willow town_bent_pine
       herbs_hanging cw_copper_vein_spent

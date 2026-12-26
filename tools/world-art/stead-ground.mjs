@@ -12,38 +12,20 @@
 //   node tools/world-art/stead-ground.mjs --check    exit 1 unless that file is what this one paints
 //   node tools/world-art/build.mjs --set stead-floor then packs it
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { isMain } from '../../tests/_is-main.mjs';
-import { decodePNG, encodePNG } from './png.mjs';
-import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb, stone, VOID } from './stonework.mjs';
 import { rockMask, farFrom } from './cavework.mjs';
 import { drawing, turf, water, sow, plant } from './woodwork.mjs';
+import { T, lanesOf, calmOf, cellAt, keepDry, stoneFord, runPainter } from './ground-kit.mjs';
 import GRID from '../../src/data/world/maps/wickstead.grid.js';
 
-const T = 32, ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
+const ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
 
 /* the lanes: in from the Thicket road, up to the Granary, over the footbridge to the Barn, down through the Orchard to the house, and back over the ford */
-const LANES = [[[-1, 20.4], [4, 20.6], [9, 20.2]], [[13.6, 15], [13.5, 11], [13.8, 8], [18, 8.6], [28, 8.6]], [[32, 8.6], [40, 8.4], [47, 9.2], [49.6, 13], [50.4, 17]], [[50.6, 22], [48.6, 25.6], [45.4, 27.6], [45, 30]], [[41, 32], [36, 31.6], [31.8, 31.4]], [[28.2, 31.4], [22, 31.6], [17, 32]], [[11.4, 24], [11.5, 28], [12.4, 31]]];
-const SEGS = LANES.flatMap((w) => w.slice(1).map((b, i) => [w[i], b]));
-function lane(px, py) {
-  let d = 999;
-  for (const [[ax, ay], [bx, by]] of SEGS) {
-    const dx = (bx - ax) * T, dy = (by - ay) * T, t = Math.max(0, Math.min(1, ((px - ax * T) * dx + (py - ay * T) * dy) / (dx * dx + dy * dy)));
-    d = Math.min(d, Math.hypot(px - ax * T - dx * t, py - ay * T - dy * t));
-  }
-  return d;
-}
+const lane = lanesOf([[[-1, 20.4], [4, 20.6], [9, 20.2]], [[13.6, 15], [13.5, 11], [13.8, 8], [18, 8.6], [28, 8.6]], [[32, 8.6], [40, 8.4], [47, 9.2], [49.6, 13], [50.4, 17]], [[50.6, 22], [48.6, 25.6], [45.4, 27.6], [45, 30]], [[41, 32], [36, 31.6], [31.8, 31.4]], [[28.2, 31.4], [22, 31.6], [17, 32]], [[11.4, 24], [11.5, 28], [12.4, 31]]]);
 /* where a party fights: [the middle x, y, half width, half height] in tiles, and its floor */
-const CALM = Object.freeze([[14.8, 19.4, 5.4, 3.4, 'rick'], [14.2, 5.4, 5.2, 2.7, 'grain'], [46.3, 6.6, 5.4, 2.9, 'barn'], [48.4, 20.4, 5.2, 3.3, 'orchard'], [45.4, 33.4, 5.6, 3, 'house'], [13.4, 33.4, 5.2, 3, 'cart']]);
-function calm(px, py) {
-  const ragged = (noise(px, py, 104, 11) - 0.5) * 0.9 + (noise(px, py, 38, 12) - 0.5) * 0.36;
-  let k = 0, room = null;
-  for (const [x, y, a, b, of] of CALM) { const r = Math.hypot((px / T - x) / a, (py / T - y) / b), v = 1.36 - r + ragged * Math.min(1, r); if (v > k) { k = v; room = of; } }
-  return { k: Math.max(0, Math.min(1, k * 1.6)), room };
-}
+const calm = calmOf([[14.8, 19.4, 5.4, 3.4, 'rick'], [14.2, 5.4, 5.2, 2.7, 'grain'], [46.3, 6.6, 5.4, 2.9, 'barn'], [48.4, 20.4, 5.2, 3.3, 'orchard'], [45.4, 33.4, 5.6, 3, 'house'], [13.4, 33.4, 5.2, 3, 'cart']]);
 /* each yard's floor: its middle tone, the one under it, the one over it */
 const YARDS = Object.freeze({ rick: ['#6b7a38', '#4a5a2a', '#a88457'], grain: ['#6a6865', '#4f4e52', '#8a867d'], barn: ['#6a6865', '#4f4e52', '#8a867d'], orchard: ['#3d6234', '#2c4a2c', '#557a3e'], house: ['#6a6865', '#4f4e52', '#8a867d'], cart: ['#8a6440', '#6e4c30', '#a88457'] });
 const GRASS = ['#1f3322', '#2c4a2c', '#4a5a2a', '#6b7a38', '#a88457'], LUSH = ['#1f3322', '#2c4a2c', '#3d6234', '#557a3e', '#73944c'];
@@ -139,13 +121,9 @@ const OAKS = [[2.2, 14.4, 0], [3.8, 16.8, 1], [2, 26.6, 0], [1.9, 38.6, 1], [33.
 /** The whole paint: { width, height, data }. */
 export function paintStead() {
   const { mask: wood } = rockMask(ROWS, (c) => c === '#', { soft: 11, stray: 0.4, seed: 361 }), { mask: brook } = rockMask(ROWS, (c) => c === '~' || c === '=', { soft: 13, stray: 0.36, scale: 40, seed: 362 }), { mask: ford } = rockMask(ROWS, (c) => c === ':', { soft: 8, stray: 0.5, scale: 26, seed: 363 });
-  const cell = (px, py) => (ROWS[Math.max(0, Math.min(GH - 1, Math.floor(py / T)))] || '')[Math.max(0, Math.min(GW - 1, Math.floor(px / T)))];
+  const cell = cellAt(ROWS);
   for (let i = 0; i < brook.length; i++) { if (ford[i]) brook[i] = 0; if (brook[i]) wood[i] = 0; }
-  /* nobody wades: the brook keeps off the foot of every open tile (tools/world-art/crossings.mjs) */
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (ROWS[y][x] === '.') for (let b = -11; b < 12; b++) for (let a = -15; a < 16; a++) {
-    const px = x * T + 16 + a, py = y * T + 28 + b;
-    if (py < H && Math.hypot(a / 13, b / 9) + (noise(px, py, 9, 54) - 0.5) * 0.5 < 1) brook[py * W + px] = 0;
-  }
+  keepDry(ROWS, brook);
   const toWood = farFrom(wood, W, H, 1), toBrook = farFrom(brook, W, H, 1), inBrook = farFrom(brook, W, H, 0);
   const data = Buffer.alloc(W * H * 4, 255), sheet = { data, w: W, h: H };
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
@@ -158,10 +136,7 @@ export function paintStead() {
     else c = inWheat(px, py) ? (isCut(px, py) ? stubble(px, py, grain) : grain > 0.5 ? '#553a26' : '#3d2a1d') : grain > 0.72 ? '#1f3322' : grain > 0.3 ? '#16241a' : '#17141a';
     data.set(rgb(c), i * 4);
   }
-  /* ...and where a thread of the ford runs under a foot, a stone stands up through it */
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (ROWS[y][x] === ':') for (let py = y * T + 17; py < Math.min(H, y * T + 41); py++) for (let px = x * T; px < x * T + 33; px++) {
-    if (Math.hypot((px - x * T - 16) / 12, (py - y * T - 28) / 7.5) + (noise(px, py, 9, 54) - 0.5) * 0.5 < 1 && !brook[py * W + px]) data.set(rgb(fordAt(px, py, true)), (py * W + px) * 4);
-  }
+  stoneFord(ROWS, brook, data, (px, py) => fordAt(px, py, true));
   const solid = (x, y) => cell(x, y) === '#' && wood[y * W + x] === 1;
   /* the wood: oaks and birch behind, hawthorn before them */
   const near = (x, y) => APPLES.some(([a, b]) => Math.abs(x - a * T) < 30 && y > b * T - 60 && y < b * T + 34) || OAKS.some(([a, b]) => Math.abs(x - a * T) < 40 && y > b * T - 76 && y < b * T + 4);
@@ -189,22 +164,7 @@ export function paintStead() {
 }
 const DIMGRASS = ['#16241a', '#1f3322', '#2c4a2c', '#4a5a2a', '#6b7a38'];
 
-/* the lone trees of the yards: [id, the drawing, its colors, its class, what it is, and each time it is drawn: right, down, turned] */
-const PIECES = Object.freeze([['wk_birch', 'birch', GOLD, 'tree', 'two birches from one root, turning gold', [[13, 0, true], [0, 5, false]]], ['wk_hawthorn', 'hawthorn', PALE, 'fixture', 'a hawthorn gone over', [[0, 0, false]]]]);
-
-if (isMain(import.meta.url)) {
-  const file = join(ROOT, ART_DIR, 'stead-floor', 'wickstead_ground.png'), img = paintStead();
-  if (process.argv.includes('--check')) {
-    const same = Buffer.compare(Buffer.from(decodePNG(readFileSync(file)).data), img.data) === 0;
-    console.log(same ? '✓ stead-ground: the committed paint is this file\'s' : '✗ stead-ground: wickstead_ground.png is not what this file paints: run it, then build.mjs --set stead-floor');
-    process.exit(same ? 0 : 1);
-  }
-  writeFileSync(file, encodePNG(img));
-  for (const [id, of, tint, kind, what, stems] of PIECES) {
-    const p = drawing(PO + of + '.png', tint), w = p.w + Math.max(...stems.map((q) => q[0])), h = p.h + Math.max(...stems.map((q) => q[1])), data = Buffer.alloc(w * h * 4);
-    for (const [right, down, turned] of stems) for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const c = p.at(turned ? p.w - 1 - x : x, y); if (c) data.set([...rgb(c).slice(0, 3), 255], ((y + down) * w + x + right) * 4); }
-    writeFileSync(join(ROOT, ART_DIR, 'stead', id + '.png'), encodePNG({ width: w, height: h, data }));
-    writeFileSync(join(ROOT, ART_DIR, 'stead', id + '.json'), JSON.stringify({ id, class: kind, style: 's1', drawn: 'tools/world-art/stead-ground.mjs', of: PO + of, material: 'native', source: id + '.png', frame: [w, h], anchor_px: [w >> 1, h - 1], footprint: [1, 1], anims: [{ name: 'idle', fps: 0, loop: false, dirs: { s: 1 } }], notes: 'Wickstead: ' + what + ', by tools/world-art/stead-ground.mjs.' }, null, 2) + '\n');
-  }
-  console.log('stead-ground: ' + W + 'x' + H + ' painted');
-}
+if (isMain(import.meta.url)) runPainter({ tool: 'stead-ground', place: 'Wickstead', set: 'stead-floor', sheet: 'wickstead_ground', paint: paintStead, pieces: [
+  { id: 'wk_birch', set: 'stead', of: PO + 'birch', hues: GOLD, stems: [[13, 0, true], [0, 5, false]], kind: 'tree', what: 'two birches from one root, turning gold' },
+  { id: 'wk_hawthorn', set: 'stead', of: PO + 'hawthorn', hues: PALE, kind: 'fixture', what: 'a hawthorn gone over' },
+] });

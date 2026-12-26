@@ -2,8 +2,6 @@
   "id": "wk_birch",
   "class": "tree",
   "style": "s1",
-  "drawn": "tools/world-art/stead-ground.mjs",
-  "of": "world-src/gen-2026-12-26-polish/wick/birch",
   "material": "native",
   "source": "wk_birch.png",
   "frame": [
@@ -28,5 +26,9 @@
       }
     }
   ],
-  "notes": "Wickstead: two birches from one root, turning gold, by tools/world-art/stead-ground.mjs."
+  "pixellab": {
+    "tool": "create-image-pro-flash",
+    "image": "a3781c66-97a1-4296-892b-c16aaa0d06c3"
+  },
+  "notes": "Wickstead: two birches from one root, turning gold (art/world-src/gen-2026-12-26-polish/wick/birch.png), its colors by tools/world-art/stead-ground.mjs."
 }

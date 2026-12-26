@@ -14,7 +14,6 @@ import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb } from './stonework.mjs';
 import { OPEN_HEX } from '../../src/data/world/open-grounds.js';
-import THICKET from '../../src/data/world/maps/meadowbrook_thicket.grid.js';
 import GLADE from '../../src/data/world/maps/mosslight_glade.grid.js';
 
 const T = 32;
@@ -29,9 +28,6 @@ const STANDS = Object.freeze({
    (halves allowed); `scatter`: [id, share] sown through the rest of the wood, a try in every `each` px square, kept `apart` px from the last, only where all of it lies on wood.
    `hues`: the wood's drawn greens in the place's own; `also`: the crowns, here and there, that turned (`at`: 0-1, higher = fewer) */
 export const WOODS = Object.freeze({
-  /* the Thicket: old and dark, its crowns deep green */
-  meadowbrook_thicket: { file: 'forest-floor/meadowbrook_ground.png', grid: THICKET, hues: { '#73944c': '#557a3e', '#557a3e': '#3d6234', '#3d6234': '#2c4a2c', '#2c4a2c': '#1f3322', '#1f3322': '#16241a' },
-    also: { at: 0.6, hues: { '#1f3322': '#16241a' } } },
   /* the Glade: the wood wet and blue-green, moss light on some crowns */
   mosslight_glade: { file: 'glade-floor/mosslight_ground.png', grid: GLADE, hues: { '#73944c': '#4f7a80', '#557a3e': '#2e4a52', '#3d6234': '#2e4a52', '#2c4a2c': '#1f3322', '#1f3322': '#16241a', '#6b7a38': '#4f7a80' },
     also: { at: 0.68, hues: { '#73944c': '#86b4b4', '#557a3e': '#4f7a80', '#3d6234': '#2e4a52', '#2c4a2c': '#1f3322', '#1f3322': '#16241a', '#6b7a38': '#86b4b4' } } },

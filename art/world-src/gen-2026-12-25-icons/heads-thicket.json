@@ -1,0 +1,38 @@
+{
+ "groups": {
+  "t1": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "gray_whelp": "head of a wild young wolf pup, short muzzle, big pointed ears, gray fur with a pale white face, small amber eyes, wary look",
+    "gray_wolf": "head of a gray wolf, slate gray fur on top, white muzzle and cheeks, amber eyes, bared teeth",
+    "briarcoat_wolf": "head of a rust brown wolf, clean face, amber eyes, a collar of thorny brown briars around its neck and shoulders",
+    "dire_gray": "head of a huge coal black wolf, heavy brow, thick black fur with dark gray edges, pale yellow eyes",
+    "grayjaw": "head of an old silver white she-wolf, shaggy mane, one long yellow fang, only one ear, the other ear torn off, scarred muzzle, pale eyes"
+   }
+  },
+  "t2": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "orchard_boar": "head of a reddish brown wild boar, bristling dark mane, flat pink brown snout, two curved pale tusks, small angry eyes",
+    "granary_rat": "head of a fat brown rat, chubby cheeks, round pink ears, pale cream muzzle and throat, small black eyes, whiskers",
+    "barn_wasp": "face of a giant wasp seen from the front, yellow and black plates, two big dark oval eyes, two feelers, biting jaws",
+    "barn_spider": "a whole orange and black barn spider seen from the front, round orange back with a pale cream cross on it, black legs with orange bands spread at the sides, small dark eyes",
+    "turncoat": "head and shoulders of a grim human archer, brown leather cap, stubble beard, red coat with a high collar, arrow feathers behind one shoulder"
+   }
+  }
+ }
+}

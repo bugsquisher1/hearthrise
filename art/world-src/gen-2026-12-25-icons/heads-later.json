@@ -1,0 +1,78 @@
+{
+ "groups": {
+  "m1": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "carrion_crow": "head of a carrion bird, bare pinkish gray skin, long pale hooked beak, black feather ruff around the neck, small orange eye",
+    "glade_poacher": "head of a human poacher, brown fur cap with two pale deer antlers on it, thick reddish beard, brown fur collar",
+    "walking_vine": "a big blue gray flower with pointed petals, in its middle a round red mouth full of sharp teeth, green vines behind",
+    "goblin_sluicer": "head of a green goblin, bald, long pointed ears, big nose, heavy brow, sly small yellow eyes",
+    "brook_bear": "head of a brown bear, round ears, water weed hanging on its neck, a silver fish held in its mouth",
+    "rook_poacher": "head and shoulders of a man in a wide black hat and a white bone mask shaped like a bird beak, black feather cloak",
+    "lost_visitor": "head and shoulders of a dead gentleman, pale blue skin, sunken glowing eyes, tall black top hat, dark coat with a white collar"
+   }
+  },
+  "m2": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "quickthorn": "a round green hedge bush with angry dark eyes and a wide mouth full of long pale thorn teeth, a few white flowers on top",
+    "rosehip": "a round shiny red rosehip fruit with angry eyes and a wide grin of yellow teeth, a small dry crown of sepals on top",
+    "topiary_bull": "head of a bull made of clipped green leaves, two big curved pale wooden horns, dark eyes",
+    "sir_yew": "head and shoulders of a dead knight in a gray steel helmet with a narrow eye slit, armor of green yew needles and brown bark",
+    "pit_drowned": "head of a drowned soldier, blue green skin, wet beard, dull steel helmet with green water weed on it, blank pale eyes",
+    "banded_deserter": "head and shoulders of a human deserter, pale cloth wrapped around his bald head, stubble, red and white striped tabard"
+   }
+  },
+  "m3": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "cut_jackdaw": "head of a black jackdaw with a pale gray hood of feathers on the back of the head, short black beak, one pale eye",
+    "turncoat_bowman": "head and shoulders of a human archer, brown cap, thick red scarf around the neck, brown hair, stern eyes",
+    "sergeant_brill": "head and shoulders of a big soldier in a steel helmet with a tall red crest, gray beard, steel plate shoulders",
+    "goblin_scavenger": "head of a green goblin wearing a dented gray iron cooking pot with holes in it as a helmet, long pointed ears, big grin",
+    "goblin_skulker": "head of a green goblin in a deep black hood, glowing yellow green eyes in the shadow, long nose",
+    "goblin_digger": "head of a green goblin wearing a round iron cap with a lit candle standing on top of it, pointed ears, short tusks"
+   }
+  },
+  "m4": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "hobgoblin_foreman": "head and shoulders of a huge bald hobgoblin, burnt orange skin, small tusks, heavy jaw, scarred brow, small angry eyes",
+    "chief_coppercap": "head and shoulders of a fat green goblin chief wearing a big shiny copper cooking pot as a helmet, wide toothy grin, white fur collar",
+    "slagling": "front of a crab made of black rock with glowing orange cracks, two big black claws raised, molten orange face",
+    "goblin_coaler": "head of a green goblin with singed ragged ears and soot on its cheeks, wide white grin, orange light from below",
+    "crucible": "a round black iron cauldron full of glowing orange molten copper dripping over the rim, green flames underneath",
+    "turncoat_smelter": "head and shoulders of a bald human smith, thick black beard, stern brow, gray steel shoulder plate, brown leather apron",
+    "the_old_furnace": "front of a round rusty iron furnace with a round glowing orange grate like a burning eye, a small black chimney pipe on top, iron bands"
+   }
+  }
+ }
+}

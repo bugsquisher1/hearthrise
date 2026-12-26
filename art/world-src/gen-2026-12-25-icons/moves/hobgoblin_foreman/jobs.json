@@ -177,5 +177,13 @@
  "walk.2 south-east": {
   "job": "fba2f099-637b-41fe-8837-604306d043a1",
   "usage": 2
+ },
+ "attack.4 north-west": {
+  "job": "205f9003-c1fb-4b70-a073-9fb6b5782c28",
+  "usage": 2
+ },
+ "attack.4 west": {
+  "job": "b007d9ed-caac-4134-acf8-d8ca10f277c6",
+  "usage": 2
  }
 }

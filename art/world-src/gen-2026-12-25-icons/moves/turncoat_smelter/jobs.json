@@ -193,5 +193,13 @@
  "walk.2 west": {
   "job": "dfa39dac-6145-43bc-9985-85cad789a4f2",
   "usage": 1
+ },
+ "attack.4 north-east": {
+  "job": "147dfe81-264d-4a88-9a51-f601408edbc4",
+  "usage": 1
+ },
+ "attack.4 east": {
+  "job": "38bf50e5-94cf-44d8-9abc-3957a369a944",
+  "usage": 1
  }
 }

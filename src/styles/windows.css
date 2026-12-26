@@ -1134,7 +1134,11 @@
      y 179, under the pinned foot, with 93 px of page over it): the page opens on it, the facts after. */
   .hw-hd-head > .hw-hd-name { order: -2; }
   .hw-hd-head > .hw-hunt-warn { order: -1; }
-  .hw-hunt-detail .hw-hd-mon { display: grid; grid-row: auto; grid-template: none / minmax(72px, auto) minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 4px; text-align: left; }
+  .hw-hunt-detail .hw-hd-mon { display: grid; grid-row: auto; grid-template: none / minmax(56px, auto) minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 4px; text-align: left; }
+  /* one pixel of art a CSS pixel here (two or three of the screen's own): the redrawn creatures stand up to 100 px at twice that, and the first line
+     lay half under the foot (PH-40) */
+  .hw-hunt-detail .hw-hd-sprite { zoom: .5; }
+  .hw-hunt-detail .hw-hd-head + .hw-hd-h { margin-top: 6px; }
   .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; align-self: end; min-height: 50px; }
   .hw-hunt-detail .hw-hd-mon-name { align-self: end; min-height: 40px; margin: 0; white-space: normal; text-align: left; }
   .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }

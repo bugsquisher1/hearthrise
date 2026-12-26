@@ -16,6 +16,16 @@
     1,
     1
   ],
+  "lift": 1,
+  "rim": {
+    "steps": 3,
+    "into": {
+      "shadow": [
+        "stone",
+        3
+      ]
+    }
+  },
   "anims": [
     {
       "name": "idle",

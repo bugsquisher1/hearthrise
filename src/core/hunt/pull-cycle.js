@@ -387,10 +387,12 @@ function travel(inst, sc, k) {
     else awaitPack(inst, k, p);
     return;
   }
-  /* (a boss is met from the south, roles.js metInFront: the tile to the side the leader comes from. Where the pack's middle is south of him already, a
-     leader coming from there walks to it as ever: a longer walk to a boss who faces south anyway cost the Warrens 1% of its kills. A Melee leader's
-     walk alone: one who doesn't walk round the monsters (an Off-Tank) went back and forth before a half dead pack) */
-  const front = !kites(k) && !!roleOf(k) && roleOf(k).melee, b = front ? mons.find((m) => metInFront(inst, m)) : null;
+  /* (a boss with his pack, or one with a room to himself (called, Clan, World), is met from the south, roles.js metInFront: the tile to the side the
+     leader comes from. Where the pack's middle is south of him already, a leader coming from there walks to it as ever: a longer walk to a boss who
+     faces south anyway cost the Warrens 1% of its kills. Any other boss alone is walked straight up to, and stepToFront turns him. A Melee leader's
+     walk only: one who doesn't walk round the monsters (an Off-Tank) went back and forth before a half dead pack) */
+  const front = !kites(k) && !!roleOf(k) && roleOf(k).melee, own = !!inst.ground.call || inst.ground.worldBoss === true;
+  const b = front && (own || mons.length > 1) ? mons.find((m) => metInFront(inst, m)) : null;
   const mid = { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
   const c = !b || (k.y > b.y && mid.y > b.y) ? mid : { x: b.x + (k.x <= b.x ? -1 : 1), y: b.y + BOSS_FRONT.south };
   const here = inArea(inst, p, k.x, k.y);

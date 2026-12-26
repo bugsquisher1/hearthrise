@@ -2,7 +2,7 @@
 //
 //   corner       beside a boss left alone, the hero he is after walks to a free corner south of him and stays; another Melee hero comes out from behind him and
 //                stands within a tile of that one, so the boss's swing still reaches both (security 2026-12-26: two corners apart, the Clan and World Boss paid up to twice)
-//   pull         the leader pulls a boss from the south, wherever he stands in his room, the south edge too (a goal outside the room never pulled), and an Off-Tank leading pulls what a fall back left; where the pack's middle is south of him already, a leader coming from there walks to it as ever
+//   pull         the leader pulls a boss and his pack from the south, and one with a room to himself wherever he stands, its south edge too (a goal outside the room never pulled), and an Off-Tank leading pulls what a fall back left; where the pack's middle is south of him already, a leader coming from there walks to it as ever
 //   stays        with his pack up nobody moves for it, nor beside a monster that is no boss or a boss who has helpers still to call (once they have come and gone, he is turned), nor a hero set to hold its ground
 //   hunt         on the Sewer, played by the real settle: the Rat King's target stands south of him, and no hero behind him for long
 //   both-paths   settled in 10-minute windows (the browser closed) and in 100-second windows (viewed) it is one hunt
@@ -66,11 +66,12 @@ const cases = {
     for (let y = y1 - 1; y <= y1 + m; y++) for (let x = x0; x <= x1; x++) {
       if (!walkable(grid, x, y)) continue;
       edge++;
-      for (const sx of [x0 + 1, x1 - 1]) { const sy = (y0 + y1) >> 1; if (walkable(grid, sx, sy) && !walk(x, y, sx, sy)) return `with the boss at ${x},${y}, the room's south edge, the leader never pulled him`; }
+      for (const sx of [x0 + 1, x1 - 1]) { const sy = (y0 + y1) >> 1; if (!walkable(grid, sx, sy)) continue; const at = walk(x, y, sx, sy); if (at && at[1] < 1 && y < y1) return `the leader pulled the World Boss at ${x},${y} from ${at}`; if (!at) return `with the boss at ${x},${y}, the room's south edge, the leader never pulled him`; }
     }
     if (!edge) return 'no tile on the room\'s south edge to try';
-    const cy = (y0 + y1) >> 1;
-    for (const [sx, sy] of [[cx - 5, cy], [cx + 5, cy], [cx, cy - 4], [cx, cy + 4]]) { const at = walk(cx, cy, sx, sy); if (!at || at[1] < 1) return `coming from ${sx - cx},${sy - cy} the leader pulled him from ${at}`; }
+    /* the Rat King's pack stands level with him: from the west, the east and the north the leader pulls them from south of him */
+    const sewer = { on: G.HUNT_GROUNDS.millrace_sewer, p: 5, kind: 'rat_king', pack: [['drain_rat', 53, 23], ['drain_rat', 57, 23]] };
+    for (const [sx, sy] of [[51, 23], [55, 19], [57, 20], [52, 27]]) { const at = walk(55, 23, sx, sy, sewer); if (!at || at[1] < 1) return `coming from ${sx},${sy} the leader pulled the Rat King's pack from ${at}`; }
     return null;
   },
   stays: async (M) => {
@@ -109,13 +110,14 @@ const mutants = [
   { name: 'the second fighter takes the far corner, out of the swing', case: 'corner', edits: [[R, 'const good = !f || f === h ?', 'const good = true ?']] },
   { name: 'the second fighter stays behind him', case: 'corner', edits: [[R, '(x, y) => y >= b.y && (x', '(x, y) => (x']] },
   { name: 'the leader walks out of the room', case: 'pull', edits: [[PC, 'tileKey(inst.grid, x, y)) || !inArea(inst, p, x, y))\n    ||', 'tileKey(inst.grid, x, y)))\n    ||']] },
-  { name: 'a leader who walks straight at them goes round him too', case: 'pull', edits: [[PC, 'b = front ? mons.find(', 'b = !kites(k) ? mons.find(']] },
+  { name: 'a leader who walks straight at them goes round him too', case: 'pull', edits: [[PC, 'b = front && (own', 'b = !kites(k) && (own']] },
+  { name: 'the World Boss is walked straight up to', case: 'pull', edits: [[PC, '(own || mons.length > 1)', '(mons.length > 1)']] },
   { name: 'they step with the pack up', case: 'stays', edits: [[R, 'mons.length === 1 && metInFront(', 'metInFront(']] },
   { name: 'every monster is fought from the front', case: 'stays', edits: [[R, "if (!row || row.boss !== true || inst.ground.hall) return false;", 'if (!row) return false;']] },
   { name: 'a boss with helpers still to call too', case: 'stays', edits: [[R, 'return !line || m.hp * 1000 <= m.maxHp * line || inst.ground.pockets[m.pocket].spawns.length === 1;', 'return true;']] },
   { name: 'a boss who calls helpers never', case: 'stays', edits: [[R, 'return !line || m.hp * 1000 <= m.maxHp * line || inst.ground.pockets[m.pocket].spawns.length === 1;', 'return !line;']] },
   { name: 'a hero holding its ground steps', case: 'stays', edits: [[R, 'standsFront(inst, h)) && h.chase &&', 'standsFront(inst, h)) &&']] },
-  { name: 'the tank walks to the pack\'s middle, as before', case: 'hunt', edits: [[PC, 'b = front ? mons.find(', 'b = !front ? mons.find(']], also },
+  { name: 'the tank walks to the pack\'s middle, as before', case: 'hunt', edits: [[PC, 'b = front && (own', 'b = !front && (own']], also },
 ];
 
 await suiteH4('hunt-core/boss-front', cases, mutants);

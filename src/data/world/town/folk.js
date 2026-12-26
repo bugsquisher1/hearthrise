@@ -47,7 +47,7 @@ export const FOLK = Object.freeze({
       route: [stop(131, 45, 9000, 'w'), stop(131, 45, 5000, 's'), stop(131, 45, 7000, 'w'), stop(131, 45, 4000, 'n')] }),
     /* the sweeper: the lane in front of the stalls, a stretch at a time up to the Hearth Square brazier (his idle is the broom at work) */
     person({ id: 'sweeper', body: 'folk_sweeper', speed: 0.9, offsetMs: 6000,
-      route: [stop(130, 54, 16000, 'w'), stop(125, 54, 14000, 's')] }),
+      route: [stop(130, 54, 16000, 'w'), stop(126, 51, 14000, 's')] }),
     /* the fishwife at the harbour's stalls */
     person({ id: 'fishmonger', body: 'folk_fishmonger', speed: 1, offsetMs: 3000,
       route: [stop(122, 85, 10000, 'e'), stop(122, 85, 6000, 's'), stop(122, 85, 8000, 'e')] }),

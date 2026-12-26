@@ -8,6 +8,8 @@
 
 **Os trabalhadores levam as cargas ao lugar certo.** Os heróis em trabalhos agora carregam toras, minério, peixes, colheitas e comida para lugares em volta da Grande Fogueira.
 
+**Veja o que um Traço faz ao comparar equipamentos.** Passe o cursor sobre um Traço ou Efeito Exclusivo na comparação para ver o que ele faz.
+
 **Correções menores.**
 - Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.
 

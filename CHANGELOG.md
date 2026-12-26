@@ -15,6 +15,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Workers carry goods to the right place.** Heroes on Work jobs now carry their logs, ore, fish, crops and food to places around the Great Hearth.
 
+**See what a Trait does while comparing gear.** Hover a Trait or Signature Effect in a comparison to see what it does.
+
 **Smaller fixes.**
 - Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
 

@@ -8,6 +8,8 @@
 
 **Pracujący bohaterowie noszą towary we właściwe miejsca.** Bohaterowie w pracy noszą teraz kłody, rudę, ryby, plony i jedzenie do miejsc wokół Wielkiego Paleniska.
 
+**Sprawdź działanie Cechy podczas porównywania ekwipunku.** Najedź kursorem na Cechę lub unikatowy efekt w porównaniu, aby zobaczyć, co robi.
+
 **Mniejsze poprawki.**
 - Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
 

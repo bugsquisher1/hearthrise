@@ -214,6 +214,9 @@ export const ROADS_TEXT = Object.freeze({
   /* the Roads */
   no_road: 'No Talent Tree',
   upper: 'Upper Talents',
+  skill_add: 'Add to Action Bar',
+  skill_on: 'On Action Bar',
+  skill_quiet: 'Effect Inactive',
   one_road: 'One Talent Tree',
   two_roads: 'Two Talent Trees',
   one_road_type: 'One Talent Tree per Weapon Type',
@@ -230,7 +233,7 @@ export const ROADS_TEXT = Object.freeze({
   first_steps: 'Each of the First {n} Tree Talents (Mill Cellar and The Sewer Only)',
   talents: 'Talents',
   vow: 'Vow',
-  big_move: 'Special Ability',
+  big_move: 'Ultimate Ability',
   requirements: 'Requirements',
   points_in: 'Points in {road}',
   plan_build: 'Plan Build',

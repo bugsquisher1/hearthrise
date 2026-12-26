@@ -15,10 +15,11 @@
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { pairedWith } from '../../../data/abilities.js';
+import { rivalsOf } from '../../../data/abilities.js';
 import { biggestBlowOn } from '../../../core/hunt/pull-cycle.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { huntOf, partyOf } from '../../../session/hunt-sections.js';
+import { treesOf } from '../../../session/played-slot.js';
 import { carriedOf, equipmentOf, skillsOf } from '../../../session/item-sections.js';
 import { vitalsOf } from '../../../session/party-sections.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -63,7 +64,7 @@ const press = (x, key, primary) => IK.btn(t(key), { act: 'cfg', primary, attrs: 
 function read(ctx, v, s, lastTab) {
   const cs = ctx.character, d = s.draft, set = editSet(cs), tab = lastTab(), skills = skillsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo;
   /* what this hero can use now: in a hunt its bag; in town the Storage a start draws too, or food kept there reads 0 and stands behind Show All */
-  const facts = { bag: spendable(cs, carriedOf(cs), set), store: set.store, skills, set, worn };
+  const facts = { bag: spendable(cs, carriedOf(cs), set), store: set.store, skills, trees: treesOf(cs), set, worn };
   const rowsOf = (kind) => tableOf(kind, { ...facts, discipline: set.discipline, role: set.role, picked: d.action }), table = rowsOf(tab), listed = rowIn(table, d.action), hover = v.hover ? rowIn(table, v.hover) : null;
   /* the pick stands in the facts whichever list is on show */
   const picked = listed || !d.action.id ? listed : rowIn(rowsOf(tabOf(d.action)), d.action);
@@ -74,7 +75,8 @@ function read(ctx, v, s, lastTab) {
   return { cs, set, tab, facts, table, picked, hover, strip, wires, vitals, shown, risk: risk && Number.isFinite(risk.at) ? { ...risk, max: vitals.hpMax } : null, alone: party < 2,
     note: setupState(d, party, set.role), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
     /* the ability this one competes with, and whether a Save takes it off another slot of the bar */
-    rivalOf: (id) => { const o = pairedWith(id); return { rival: o ? abilityName(o) : '', replaces: !!o && (rivalSlot(wires, s.open, { type: 'ability', id }) >= 0 || !!s.out && s.out.slot.action.id === o) }; },
+    rivalOf: (id) => { const all = rivalsOf(id), k = rivalSlot(wires, s.open, { type: 'ability', id }), out = k >= 0 ? wires[k].action.id : s.out && all.includes(s.out.slot.action.id) ? s.out.slot.action.id : null;
+      return { rival: out ? abilityName(out) : all.map(abilityName).join(', '), replaces: !!out }; },
     /* what a Save takes off the bar for the pick: the action its slot held, and the other of a pair out of its own slot */
     gone: [s.was && d.action.id && keyOf(s.was.action) !== keyOf(d.action) ? s.was.action : null, s.out ? s.out.slot.action : null].filter(Boolean).map((a) => actionName(a)),
     /* the pick casts on its own runes, another row on what a pick starts with */

@@ -33,9 +33,11 @@
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
-//   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Special Ability before it is learned, its
+//   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Ultimate Ability before it is learned, its
 //         panel says what it takes and never a Level the hero needn't wait for, and Plan Build fills the planner with it and sends nothing until
 //         Save Build; a hero on Auto-Allocate with no point left opens on it. And (pure) all eight weapon types with one in their Talents name it, the Wand and the shield say where theirs is, and every such plan can be worn
+//   TI-14 (Tyler, 2026-12-26) an ability a Road teaches at its eighth step is found the same way, in three languages: its name and gold frame on the map, learned or
+//         not, first in its panel, in the planner by one press, and in the list of weapon types
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
 //         Road's name and price in Portuguese and Polish; on a phone the first question's presses stay beside the Road list, in three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -340,7 +342,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('TI-13 CONTROL: the window did not open');
       else {
         const map = await said(page, '.itl-map');
-        if (!/Tear Loose Special Ability/i.test(map)) fails.push('TI-13 the map does not name the big move: ' + map.slice(0, 400));
+        if (!/Tear Loose Ultimate Ability/i.test(map)) fails.push('TI-13 the map does not name the big move: ' + map.slice(0, 400));
         await press(page, at(spot));
         const side = await said(page, '.itl-side');
         if (!/Tear Loose/.test(side) || !/Requires a Reset/i.test(side) || /Level 100/i.test(side)) fails.push('TI-13 the big move\'s panel reads ' + side.slice(0, 400));
@@ -353,6 +355,36 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('TI-14')) await Promise.all(LANGS.map(async (lang) => {
+      const own = handBuild('club', { landslide: 12, siege: 7 }, { crit: 10, health: 10, guard: 5 }), won = handBuild('club', { siege: 12, landslide: 7 }, { crit: 10, health: 10, guard: 5 }), word = { en: 'Ultimate Ability', 'pt-BR': 'Habilidade Suprema', 'pl-PL': 'Zdolność ostateczna' }[lang], name = { en: 'Topple', 'pt-BR': 'Derrubar', 'pl-PL': 'Powalenie' }[lang];
+      const { ctx, page, s, up } = await start({ lang, mutateEnv: hero(51, talentsAt(51, 'club', [own]), { weapon: 'mithril_warhammer' }) });
+      s.answer = { hr_talent_builds: () => ({ ok: true, builds: [] }) };
+      if (!up || !(await opened(page))) fails.push('TI-14 CONTROL: the window did not open in ' + lang);
+      else {
+        const map = await said(page, '.itl-map');
+        if (!map.includes(name + ' ' + word)) fails.push('TI-14 the map does not name the ability a Road teaches in ' + lang + ': ' + map.slice(0, 400));
+        await press(page, at('s|siege|7'));
+        await shot(page, 'talents-iron-taught-' + lang);
+        const side = await said(page, '.itl-side');
+        if (!(await page.$(W + '.itl-skill.is-big')) || !(await page.$eval(W + act('tl-plan-big'), (e) => e.getBoundingClientRect().bottom <= e.closest('.itl-body').getBoundingClientRect().bottom).catch(() => false)) || !side.slice(0, 400).includes(name)) fails.push('TI-14 the panel of an ability a Road teaches in ' + lang + ' reads ' + side.slice(0, 500));
+        await press(page, act('tl-plan-big'));
+        if (!(await page.$(W + '.itl-n.is-big[aria-label^="' + name + '"].is-planned')) || s.calls.some((c) => /talent/.test(c.name) && c.name !== 'hr_talent_builds')) fails.push('TI-14 Plan Build in ' + lang + ' left Topple out, or asked the server');
+      }
+      await ctx.close();
+      if (lang !== 'en') return;
+      const b = await start({ mutateEnv: hero(51, talentsAt(51, 'club', [won]), { weapon: 'mithril_warhammer' }) });
+      if (!b.up || !(await opened(b.page))) fails.push('TI-14 CONTROL: the window did not open on a learned one');
+      else {
+        await press(b.page, at('s|siege|7'));
+        await shot(b.page, 'talents-iron-taught-learned');
+        if (!(await b.page.$(W + '.itl-n.is-big.is-learned[aria-label^="Topple"]'))) fails.push('TI-14 a learned ability lost its name on the map: ' + (await said(b.page, '.itl-map')).slice(0, 400));
+        await press(b.page, pop('weapons'));
+        await shot(b.page, 'talents-iron-taught-weapons');
+        const list = await said(b.page, '.itl-pop');
+        if (!['Topple', 'Hammerfall', 'Give It Back', 'Shield Throw', 'All Together', 'Short Fuse'].every((n) => list.includes(n))) fails.push('TI-14 the list of weapon types reads ' + list.slice(0, 600));
+      }
+      await b.ctx.close();
+    }));
     if (runs('TI-5')) {
       const kept = (o) => ({ name: null, weapon: 'sword', used: true, active: false, build: stored(MID), hearth: MID.hearth, ...o }), list = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Long Night' })];
       const { ctx, page, s, up } = await start({ mutateEnv: hero(22, { ...AT22, active: 1, builds: 2 }) });
@@ -709,21 +741,24 @@ async function pure(base = ROOT) {
     else for (const f of ['slot', 'key']) if (new Set(ts.map((x) => x[f])).size < 3) fails.push('TI-12 ' + id + ' names two Traits of one ' + f + ', and only one of them counts: ' + traits.join());
   }
   /* TI-13 */
-  const { bigOf, bigBuild, BIG_AT, BIG_ELSEWHERE, BIG_LEVEL } = await imp('src/shell/windows/talents/reading.js'), { stepBlock, autoSpend } = await imp('src/core/roads.js'), big = ROADS.filter(bigOf);
+  const { bigOf, bigIn, skillOf, bigBuild, BIG_AT, BIG_ELSEWHERE, BIG_LEVEL } = await imp('src/shell/windows/talents/reading.js'), { stepBlock, autoSpend } = await imp('src/core/roads.js'), big = ROADS.filter(bigOf);
   const names = big.map((r) => r.weapon).sort().join();
   if (names !== 'club,crossbow,dual_axe,grimoire,javelin,ranged,restoration,sword' || Object.keys(BIG_ELSEWHERE).sort().join() !== 'destruction,shield') fails.push('TI-13 the weapon types with a big move read ' + names);
+  /* an ability a Road teaches comes with its eighth step: it has no Talent to pick, and the window names it as it names the others */
+  const taught = ROADS.filter((r) => skillOf(r.id)), both = taught.filter(bigOf).map((r) => r.id);
+  if (taught.map((r) => r.id).sort().join() !== 'gatehouse,pathfinder,siege' || both.length || taught.some((r) => !bigIn(r))) fails.push('TI-13 the Roads that teach an ability read ' + taught.map((r) => r.id + ' ' + bigIn(r)).join() + ', and a Talent beside one on ' + both.join());
   /* nearly every hero is on Auto-Allocate, which never takes one: with nothing left to spend the window opens on it; with a point to spend, or by hand, on the next step */
   const opensOn = (o, steps) => { const sec = talentsAt(51, 'javelin', [handBuild('javelin', steps, {}, o.b)], { auto: o.auto }), sc = { view: 'javelin', weapon: 'javelin', sel: null, pick: null }; settle(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, sc), sc); return sc.sel; };
   const ALL = { long_throw: 12, pinned_down: 7, rear_guard: 6 }, TAKEN = { pinned_down: 12, long_throw: 7, rear_guard: 6 }, spot = stepSel('pinned_down', BIG_AT);
   const opened4 = [opensOn({ auto: true }, ALL) === spot, opensOn({ auto: false }, ALL) === spot, opensOn({ auto: true }, { long_throw: 11, pinned_down: 7, rear_guard: 6 }) === spot, opensOn({ auto: true, b: { picks: { 'pinned_down.c2': 'tear_loose' } } }, TAKEN) === spot];
   if (opened4.join() !== 'true,false,false,false') fails.push('TI-13 where the window opens: ' + opened4.join());
-  for (const r of big) for (const L of [5, BIG_LEVEL, 51, 120]) {
+  for (const r of [...big, ...taught]) for (const L of [5, BIG_LEVEL, 51, 120]) {
     const sec = talentsAt(L, r.weapon, [autoBuild(r.weapon, L)]), b = bigBuild(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, { view: r.weapon, weapon: r.weapon }), r.id), at = Math.max(L, BIG_LEVEL);
     let on = handBuild(r.weapon, {}), why = null;
     for (const id of Object.keys(b.steps).sort((x, y) => b.steps[y] - b.steps[x])) for (let k = 0; k < b.steps[id]; k++) { why = why || stepBlock(on, id, at); on = { ...on, steps: { ...on.steps, [id]: k + 1 } }; }
-    if (b.steps[r.id] <= BIG_AT || b.picks[r.id + '.c2'] !== bigOf(r).id || spentRoad(b) > pointsAt(at).road || why) fails.push('TI-13 the plan for ' + r.id + ' at Level ' + L + ' can\'t be worn: ' + JSON.stringify([b.steps, b.picks, why]));
+    if (b.steps[r.id] <= BIG_AT || (bigOf(r) && b.picks[r.id + '.c2'] !== bigOf(r).id) || spentRoad(b) > pointsAt(at).road || why) fails.push('TI-13 the plan for ' + r.id + ' at Level ' + L + ' can\'t be worn: ' + JSON.stringify([b.steps, b.picks, why]));
     /* Auto-Allocate stays on when the build is put on, and it keeps the big move at every Level after */
-    if (autoSpend({ ...b, follow: r.id }, at + 60).picks[r.id + '.c2'] !== bigOf(r).id) fails.push('TI-13 Auto-Allocate takes the big move of ' + r.id + ' back');
+    if (bigOf(r) && autoSpend({ ...b, follow: r.id }, at + 60).picks[r.id + '.c2'] !== bigOf(r).id) fails.push('TI-13 Auto-Allocate takes the big move of ' + r.id + ' back');
   }
   return fails;
 }
@@ -773,7 +808,10 @@ const MUTANTS = [
   ['TI-13 the big move has no name on the map', DIR + 'reading.js', '|| null;\nexport const BIG_AT', '&& null;\nexport const BIG_AT'],
   ['TI-13 a hero on Auto-Allocate is never shown it', DIR + 'panel.js', 'const big = v.tl.auto && ', 'const big = false && '],
   ['TI-13 the way to it reads as a Level', DIR + 'reading.js', 'block.level === ROAD_RULES.secondRoadLevel && heldBack(v, id)', 'false'],
-  ['TI-13 the plan leaves the big move out', DIR + 'reading.js', "return switched(b, id, 'c2', bigOf(r).id);", 'return b;'],
+  ['TI-13 the plan leaves the big move out', DIR + 'reading.js', "return bigOf(r) ? switched(b, id, 'c2', bigOf(r).id) : b;", 'return b;'],
+  ['TI-14 the map names the Talents and not the ability', DIR + 'iron-map.js', "kind === 'c2' ? skillOf(r.id) : null", 'null'],
+  ['TI-14 no way to an ability a Road teaches', DIR + 'panel.js', "c === 'c2' && bigIn(r) && !v.plan", "c === 'c2' && bigOf(r) && !v.plan"],
+  ['TI-13 an ability a Road teaches has no name', DIR + 'reading.js', "a ? abilityName(a.id) : ''", "''"],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 

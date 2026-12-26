@@ -10,7 +10,7 @@
 //
 // PURE: slot views in (hunt-sections.js settingsOf().slots), plain rows out. Nothing here gates, sends or keeps anything.
 // ════════════════════════════════════════════════════════════════════════
-import { ABILITIES, abilitySkill, pairedWith } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, rivalsOf } from '../data/abilities.js';
 import { CONSUMABLES } from '../data/consumables.js';
 
 /** The cells of one row of a group. */
@@ -79,16 +79,16 @@ export function roomAtEnd(bar) {
 /**
  * The abilities each group could still hold with the worn weapon: [{ add, later }] in the groups' order. `add`: the ids this hero can use now and
  * has in no slot; `later`: { id, skill, level } for one whose skill stands under its Level, the nearest first. No slot is ever locked, an ability
- * is (owner 2026-12-22): these are what an empty cell says. The other of a pair on the bar is a trade, not an addition, so no cell offers it. Empty before the server's weapon and skills have come. Pure.
+ * is (owner 2026-12-22): these are what an empty cell says. The other of a pair on the bar is a trade, not an addition, so no cell offers it, nor a Talent Tree's big move, which always takes a pair's place (`tree`). Empty before the server's weapon and skills have come. Pure.
  */
 export function groupOffers(groups, slots, discipline, skills) {
   const out = groups.map(() => ({ add: /** @type {string[]} */ ([]), later: /** @type {{ id: string, skill: string, level: number }[]} */ ([]) }));
   if (!discipline || !skills) return out;
   const held = new Set(slots.filter((s) => s && !s.empty && s.action.type === 'ability').map((s) => s.action.id));
   for (const r of Object.values(ABILITIES)) {
-    if (!r.active || held.has(r.id) || !(r.universal || r.disciplines.includes(discipline))) continue;
+    if (!r.active || r.tree || held.has(r.id) || !(r.universal || r.disciplines.includes(discipline))) continue;
     const o = out[groups.findIndex((g) => g.lanes.includes(r.lane))], skill = abilitySkill(r), has = (skills[skill] || { level: 1 }).level;
-    if (r.unlock && has < r.unlock) o.later.push({ id: r.id, skill, level: r.unlock }); else if (!held.has(pairedWith(r.id))) o.add.push(r.id);
+    if (r.unlock && has < r.unlock) o.later.push({ id: r.id, skill, level: r.unlock }); else if (!rivalsOf(r.id).some((o) => held.has(o))) o.add.push(r.id);
   }
   for (const o of out) o.later.sort((a, b) => a.level - b.level);
   return out;

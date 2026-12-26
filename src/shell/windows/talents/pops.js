@@ -22,7 +22,7 @@ import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-se
 import { abilitySays } from '../../ability-says.js';
 import { itemName, skillName } from '../../widgets/bits.js';
 import { costWords, pressOf, vowSays } from './panel.js';
-import { BIG_ELSEWHERE, bigOf, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
+import { BIG_ELSEWHERE, bigIn, bigOf, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
 
 const FREE_TO = TALENT_RESET.freeUntilLevel;
 const row = (label, value, o = {}) => ({ p: 'row', label, value: String(value), ...o });
@@ -64,7 +64,7 @@ function autoPop(v, sc) {
   const hand = v.tl.hand, b = buildOf(v.tl, hand), deep = deepRoads(b), back = v.tl.refunded > 0 && v.tl.asks, pick = followed(v, sc);
   const shut = (id) => deep.length > 0 && !deep.includes(id) && (deep.length > 1 || v.now < ROAD_RULES.secondRoadLevel);
   const list = roadsOf(hand).map((r) => ({ p: 'choice', act: 'tl-follow', attrs: { 'data-road': r.id }, icon: ['road', r.id], name: r.n, small: r.focus, on: r.id === pick, off: shut(r.id), value: shut(r.id) ? t('roads.requires_reset') : '',
-    facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigOf(r) ? [[t('roads.big_move'), t('roads.by_hand_only', { name: bigOf(r).n }), 'big']] : [])] }));
+    facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigOf(r) ? [[t('roads.big_move'), t('roads.by_hand_only', { name: bigOf(r).n }), 'big']] : bigIn(r) ? [[t('roads.big_move'), bigIn(r), 'big']] : [])] }));
   return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: back,
     acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: true, off: v.busy })],
     parts: /** @type {any[]} */ (back ? [row(t('roads.road_available'), whole(v.tl.points.road)), row(t('roads.hearth_available'), whole(v.tl.points.hearth)), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
@@ -98,9 +98,9 @@ function savedPop(v, sc) {
 
 /* what a first step past the seventh means: the other Roads stop there */
 function commitPop(v, sc) {
-  const id = sc.commit, deep = deepRoads(v.b).concat(id), rest = roadsOf(v.weapon).filter((r) => !deep.includes(r.id)), lost = rest.find(bigOf), q = v.tl.reset;
+  const id = sc.commit, deep = deepRoads(v.b).concat(id), rest = roadsOf(v.weapon).filter((r) => !deep.includes(r.id)), lost = rest.filter(bigIn), q = v.tl.reset;
   return { title: t('roads.commit_to', { road: roadOf(id).n }), top: true, acts: [cancel(), btn(t('roads.commit'), 'tl-commit', { primary: true, off: v.busy })],
-    parts: [row(t('roads.upper'), deep.map((x) => roadOf(x).n).join(', ')), ...rest.map((r) => row(r.n, t('roads.points_max', { n: ROAD_RULES.half }))), ...(lost && deep.length >= roadsOpen(v) ? [row(bigOf(lost).n, t('roads.requires_reset'), { tone: 'loss' })] : []), ...(deep.length < 2 ? [row(t('roads.second_road'), t('roads.level', { level: ROAD_RULES.secondRoadLevel }))] : []),
+    parts: [row(t('roads.upper'), deep.map((x) => roadOf(x).n).join(', ')), ...rest.map((r) => row(r.n, t('roads.points_max', { n: ROAD_RULES.half }))), ...(deep.length >= roadsOpen(v) ? lost.map((r) => row(bigIn(r), t('roads.requires_reset'), { tone: 'loss' })) : []), ...(deep.length < 2 ? [row(t('roads.second_road'), t('roads.level', { level: ROAD_RULES.secondRoadLevel }))] : []),
       row(t('roads.change_later'), q && q.price ? t('roads.reset_for', { price: gold(q.price) }) : priceWords(v, q))] };
 }
 
@@ -112,18 +112,20 @@ function vowPop(v, sc) {
     parts: [...vowSays(v, r), { p: 'gap' }, row(t('roads.cost'), costWords(false, p.n)), row(t('roads.change_later'), q && q.price ? t('roads.reset_for', { price: gold(q.price) }) : priceWords(v, q))] };
 }
 
-/** The big move of weapon type `w` and where it comes from: { name, from, lines }, or null (the Chain Scythe has none). */
+/** The big move of weapon type `w` that stands on none of its Roads: { name, from, lines }, or null. */
 export function bigFor(w) {
-  const r = roadsOf(w).find(bigOf), at = BIG_ELSEWHERE[w];
-  if (r) return { name: bigOf(r).n, from: r.n, lines: [] };
+  const at = BIG_ELSEWHERE[w];
   if (!at) return null;
   if (at.ability) { const a = ABILITIES[at.ability]; return { name: a.n, from: skillName('melee') + ' ' + whole(a.unlock), lines: [abilitySays(at.ability)] }; }
   const s = SIGNATURES[at.signature];
   return { name: s.name, from: itemName(s.id), lines: [s.tip] };
 }
+/** Every big move of weapon type `w` by name: its Roads', then its own ('' for the Chain Scythe, which has none). */
+export const bigsOf = (w) => [...roadsOf(w).map(bigIn), (bigFor(w) || { name: '' }).name].filter(Boolean).join(', ');
+/* the gold names are said once, beside the title: ten cards that each said it read as a wall */
 function weaponsPop(v) {
-  return { title: t('roads.weapon_types'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
-    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon, facts: bigFor(w) ? [[t('roads.big_move'), bigFor(w).name, 'big']] : null }; }) };
+  return { title: t('roads.weapon_types'), sub: t('roads.big_move'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
+    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon, facts: bigsOf(w) ? [['', bigsOf(w), 'big']] : null }; }) };
 }
 
 export function popOf(v, sc, now) {

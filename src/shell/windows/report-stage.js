@@ -37,7 +37,7 @@ import { storeOffWhy } from '../storage-model.js';
 import { ironStat, levelStep } from '../iron-stats.js';
 import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { signatureRuleOf } from '../item-lore.js';
+import { playOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
 import { asksFirst, holdAsks } from '../armed-ask.js';
 import { leaveNow } from '../return-report.js';
@@ -270,7 +270,7 @@ function paintSheet(el, ctx, st) {
 }
 
 /* what a piece does: its Traits by name, or a Signature's one fixed rule, which has none */
-const rulesOfPiece = (p) => (p.rarity === 'signature' ? [{ head: '', text: signatureRuleOf('', p) || (traitRules(p)[0] || { text: '' }).text }].filter((r) => r.text) : traitRules(p));
+const rulesOfPiece = (p, cs) => (p.rarity === 'signature' ? [{ head: '', text: signatureRuleOf('', p, playOf(cs)) || (traitRules(p)[0] || { text: '' }).text }].filter((r) => r.text) : traitRules(p));
 /* a name and its Traits end above the buttons (report.css .rr-presses): else the name is smaller, then each Trait runs on from its own name, then
    they take the whole sheet and the item's stats are left to the heroes' columns under it. Measured once a piece and a width */
 const PRESS_TOP = 78 / SHEET[1], TIGHTER = Object.freeze(['is-long', 'is-tight', 'is-wide']);
@@ -287,7 +287,7 @@ export function sheetStats(list, room) {
   return list.filter((s) => kept.has(s));
 }
 const SHEET_ROWS = 7;   // above the presses
-function patchInk(ink, ctx, p, fresh) {
+function patchInk(ink, ctx, p, fresh, cs) {
   const item = ink.querySelector('.rr-item');
   const find = p.plain ? findFacts(p) : null;   // an ordinary find's own words (./report-find.js)
   if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, find ? p.base : p); }
@@ -295,7 +295,7 @@ function patchInk(ink, ctx, p, fresh) {
   cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)
   text(ink.querySelector('.rr-kick'), find ? find.kind : standingWord(p));
   text(ink.querySelector('.rr-name b'), pieceName(p));
-  rows(ink.querySelector('.rr-traits'), find ? find.rules : rulesOfPiece(p), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
+  rows(ink.querySelector('.rr-traits'), find ? find.rules : rulesOfPiece(p, cs), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.head); text(li.querySelector('span'), r.text); } });
   fitWords(ink, p);
   const need = ITEMS[p.base], found = heroesOf(ctx).find((o) => o.slot === p.foundBy);
@@ -351,13 +351,13 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
     patch: (li, s) => { attr(li, 'data-r', gemOf(s.r)); cls(li, 'is-sel', s.r === st.kind); style(li, 'left', (s.cx / SHEET[0] * 100).toFixed(2) + '%'); text(li.firstElementChild, standingWord({ rarity: s.r })); text(li.lastElementChild, s.n > 1 ? '×' + whole(s.n) : ''); } });
   const ink = el.querySelector('.rr-ink');
   prop(ink, 'hidden', !inked);
-  if (inked) patchInk(ink, ctx, p, st.fresh === p.id);
   paintSheet(el, ctx, st);
   /* the heroes: the ones who were in this hunt, a recruit who joined after it is not one of them (review 2026-12-23 H03); a Rare is weighed on the whole account */
   const went = account.filter((o) => cards.has(o.slot)), heroes = (inked && weighs) || !went.length ? account : went;
   const going = inked && heroes.some((o) => comingOf(o, p)), verdicts = inked && weighs ? verdictsOf(heroes, p, going || !!p.worn) : new Map();
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
   if (inked && weighs && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
+  if (inked) patchInk(ink, ctx, p, st.fresh === p.id, heroes.find((o) => o.slot === st.hero) || cs);   // its Signature is told to the hero picked, whose abilities it names
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
   /** @type {{ ground: any, offer: any, lead: boolean, room?: any }} */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);

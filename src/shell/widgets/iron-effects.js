@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { STATUSES, hurts } from '../../data/statuses.js';
 import { SIGNATURES } from '../../data/signatures.js';
+import { playOf, signatureRuleOf } from '../item-lore.js';
 import { ABILITIES, heals } from '../../data/abilities.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { ABILITY_ART, ABILITY_DIR, PIXEL_DIR, SIGN_DIR } from '../../data/item-art.js';
@@ -78,10 +79,10 @@ export function effectCells(fx, { unit, at, shield = null }) {
   return { good: sorted(good), bad: sorted(bad) };
 }
 
-/** What effect `x` does, as one sentence; `n` a shield's points left. */
-export function tellEffect(x, n) {
+/** What effect `x` does, as one sentence; `n` a shield's points left, `hero` whose abilities a Signature names (item-lore.js playOf). */
+export function tellEffect(x, n, hero) {
   if (x.kind === 'shield') return t('ironhud.fx_shield', { n: whole(n) });
-  if (x.kind === 'clock') return SIGNATURES[x.id].tip + '.';
+  if (x.kind === 'clock') return signatureRuleOf(x.id, null, hero) + '.';
   if (x.kind === 'free') return t('ironhud.fx_free');
   const r = STATUSES[x.id], pm = Number.isInteger(x.pw) ? x.pw : 1000, pct = (v) => dec(Math.round(Math.abs(v) * pm / 1000) / 10);
   const next = (ids) => listWords(ids.map(sourceName), 3, 'or'), own = Object.values(ABILITIES).filter((a) => a.disciplines.includes('scythe'));
@@ -112,8 +113,8 @@ const badge = (c) => (c.n === null ? '' : c.kind === 'shield' ? short(c.n) : c.s
 const sourceWords = (s) => (s.k === 'signature' ? SIGNATURES[s.id].name : s.k === 'monster' ? (MONSTERS[s.id] || { name: sourceName(s.id) }).name : sourceName(s.id));
 
 /** One cell's tooltip. `names`: hero unit -> its name; `unit` the hero viewed. */
-export function effectTipHtml(c, names, unit) {
-  const { x } = c, waits = c.kind === 'clock', does = tellEffect(x, c.n), p = does ? '<p class="hi-fx-does">' + esc(does) + '</p>' : '';
+export function effectTipHtml(c, names, unit, hero) {
+  const { x } = c, waits = c.kind === 'clock', does = tellEffect(x, c.n, hero), p = does ? '<p class="hi-fx-does">' + esc(does) + '</p>' : '';
   const sub = waits ? t('item.rarity_signature') : t(isBad(x) ? 'ironhud.fx_bad' : 'ironhud.fx_good');
   const from = waits ? '' : (x.src ? IK.row(t('ironhud.fx_source'), sourceWords(x.src)) : '') + (x.by !== unit && names.get(x.by) ? IK.row(t('ironhud.fx_from'), names.get(x.by)) : '');
   const time = c.left === null ? (waits ? IK.row(t('ironhud.status'), t('ironhud.st_ready'), { tone: 'gain' }) : '')
@@ -152,7 +153,7 @@ export function patchEffects(el, ctx, hero) {
   const seen = fx && fx.list.some((x) => x.kind === 'shield') ? liveHeroOf(cs, hero.unit) : null;
   const cells = effectCells(fx, { unit: hero ? hero.unit : null, at, shield: seen ? seen.shield : null });
   const party = fx ? partyOf(cs) : null;
-  DRAWN.set(el, { cells, unit: hero ? hero.unit : null, names: new Map((party ? party.members : []).map((m) => [m.unit, m.name])) });
+  DRAWN.set(el, { cs: ctx.character, cells, unit: hero ? hero.unit : null, names: new Map((party ? party.members : []).map((m) => [m.unit, m.name])) });
   for (const host of el.querySelectorAll('.hi-fx')) {
     const all = cells[host.getAttribute('data-side')], over = all.length - EFFECTS_SHOWN;
     const list = over > 0 ? all.slice(0, EFFECTS_SHOWN).concat(/** @type {any} */ ({ key: 'more', state: 'more', more: over, share: null })) : all;
@@ -168,7 +169,7 @@ export function effectTip(el, hit) {
   return () => {
     const d = DRAWN.get(el), all = d ? d.cells[side] : [], c = all.find((x) => x.key === key);
     if (key === 'more' && all.length > EFFECTS_SHOWN) last = moreTipHtml(all.slice(EFFECTS_SHOWN), side);
-    else if (c) last = effectTipHtml(c, d.names, d.unit);
+    else if (c) last = effectTipHtml(c, d.names, d.unit, playOf(d.cs));
     return last;
   };
 }

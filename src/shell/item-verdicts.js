@@ -23,7 +23,7 @@
 import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
-import { ABILITIES, disciplineAbilities, isMove, pairedWith } from '../data/abilities.js';
+import { ABILITIES, disciplineAbilities, isMove, rivalsOf } from '../data/abilities.js';
 import { shootsItem, shotArmOf, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { armorSetBonus, jewelPerksOf } from '../core/combat.js';
@@ -144,7 +144,7 @@ function plays(s, eq) {
   const runes = (family, of) => has.filter((a) => a.rune && (ITEMS[a.rune] || {}).family === family && (of === 'heal' ? a.lane === 'heal' : of === 'shell' ? a.shieldPm > 0 : true));
   const rune = (family, of) => !family || runes(family, of).length > 0;
   /* a rule that starts from one element and pays in another (Stoker's Ring) needs both on one bar: a Bow's Flame Volley and Rime Volley are a pair, so it holds one */
-  const both = (r) => !r.family || !s.family || r.family === s.family || runes(r.family, r.on).some((a) => runes(s.family).some((b) => pairedWith(a.id) !== b.id));
+  const both = (r) => !r.family || !s.family || r.family === s.family || runes(r.family, r.on).some((a) => runes(s.family).some((b) => !rivalsOf(a.id).includes(b.id)));
   const saves = s.saves || {}, raise = s.raise || {};
   /* one rule the hero can play is enough: Bannerman's Pavise hears a Challenge or a Pinning Throw. */
   /* "when a shield you cast breaks" names no ability: any shield cast will do, and `move` is only the picture it is drawn with (Grave Guard's Mail) */

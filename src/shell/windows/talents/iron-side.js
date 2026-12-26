@@ -8,14 +8,13 @@ import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
-import { lightWords, statusCard } from '../../status-words.js';
-import { iconOf } from './iron-art.js';
+import { lightWords, litNumbers, statusCard } from '../../status-words.js';
+import { abilityIcon, iconOf } from './iron-art.js';
 import { bonusesOf, panelOf } from './panel.js';
 import { footOf, popOf } from './pops.js';
 
 /* a sentence with its numbers and its status words lit; `book`: the words open their own card (not inside a button) */
 const lit = (line, book) => lightWords(litNumbers(line), book && ((id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"'));
-const litNumbers = (line) => line.split(/(\d+(?:[.,]\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('');
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const pic = (ctx, icon, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(iconOf(ctx.doc, icon)) + '" alt="" draggable="false">';
 
@@ -32,9 +31,10 @@ const DRAW = {
   change: (p) => IK.row(p.label, esc(p.from) + ' <i>\u203a</i> <em class="is-' + (p.good ? 'gain' : 'loss') + '">' + esc(p.to) + '</em>', { html: true, cls: 'itl-change' }),
   option: (p, ctx) => withLearn(p, '<button type="button" class="ik-panel itl-option' + (p.on ? ' is-sel' : '') + (p.off ? ' is-still' : '') + (p.fold ? ' is-fold' : '') + (p.big ? ' is-big' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><span class="itl-option-head">' + pic(ctx, p.icon) + '<b>' + esc(p.name) + '</b><em>' + esc(p.badge) + '</em></span>'
     + p.lines.map((l) => '<span class="itl-fx">' + lit(l) + '</span>').join('') + '</button>'),
+  skill: (p, ctx, book) => '<div class="ik-panel itl-option is-still is-big itl-skill"><span class="itl-option-head"><img src="' + esc(abilityIcon(p.id)) + '" alt="" draggable="false"><b>' + esc(p.name) + '</b><em>' + esc(p.badge) + '</em></span><span class="itl-fx">' + lit(p.text, book) + '</span></div>',
   act: (p) => '<div class="itl-act"><p class="itl-why">' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + (p.choice ? '' : IK.btn(p.label, { act: p.act, primary: p.primary && !p.off, off: p.off, attrs: p.attrs })) + '</div>',
   choice: (p, ctx) => '<button type="button" class="ik-panel itl-choice' + (p.on ? ' is-sel' : '') + (p.off || p.dim ? ' is-dim' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '>' + pic(ctx, p.icon) + '<span><b>' + esc(p.name) + '</b><small>' + esc(p.small) + '</small></span>'
-    + (p.value ? '<em>' + esc(p.value) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</em>' : '') + (p.facts ? '<span class="itl-facts">' + p.facts.map(([k, v, tone]) => '<small>' + esc(k) + '</small><span class="is-' + tone + '">' + esc(v) + '</span>').join('') + '</span>' : '') + '</button>',
+    + (p.value ? '<em>' + esc(p.value) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</em>' : '') + (p.facts ? '<span class="itl-facts">' + p.facts.map(([k, v, tone]) => (k ? '<small>' + esc(k) + '</small>' : '') + '<span class="is-' + tone + '">' + esc(v) + '</span>').join('') + '</span>' : '') + '</button>',
   more: (p, ctx, book) => partsHtml(ctx, p.rows, book),
   list: (p, ctx, book) => '<div class="' + (p.across ? 'itl-three' : 'itl-list') + '">' + partsHtml(ctx, p.rows, book) + '</div>',
   name: (p) => '<label class="itl-name"><span>' + esc(p.label) + '</span><input type="text" maxlength="24" value="' + esc(p.value) + '" data-hs-act="tl-name" data-build="' + p.id + '" autocomplete="off" spellcheck="false"></label>',
@@ -64,6 +64,6 @@ export function footHtml(v, sc, book) {
 export function popHtml(ctx, sc, v, now, book) {
   const p = /** @type {any} */ (popOf(v, sc, now));
   if (!p) return '';
-  return '<div class="ik-panel itl-pop' + (p.top ? ' is-top' : '') + (p.wide || p.across ? ' is-wide' : '') + '" role="dialog" aria-label="' + esc(p.title) + '"><h3>' + esc(p.title) + '</h3>' + (p.wide ? '<div class="itl-grid">' + partsHtml(ctx, p.parts, book) + '</div>' : partsHtml(ctx, p.parts, book))
+  return '<div class="ik-panel itl-pop' + (p.top ? ' is-top' : '') + (p.wide || p.across ? ' is-wide' : '') + '" role="dialog" aria-label="' + esc(p.title) + '"><h3>' + esc(p.title) + (p.sub ? '<small class="is-big">' + esc(p.sub) + '</small>' : '') + '</h3>' + (p.wide ? '<div class="itl-grid">' + partsHtml(ctx, p.parts, book) + '</div>' : partsHtml(ctx, p.parts, book))
     + (p.acts.length ? '<div class="itl-act">' + p.acts.map((b) => IK.btn(b.label, { act: b.act, primary: b.primary, off: b.off, attrs: b.attrs })).join('') + '</div>' : '') + '</div>';
 }

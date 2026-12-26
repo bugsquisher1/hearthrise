@@ -5,7 +5,7 @@
 // work (two stops on one tile are a turn where it stands: a stall keeper looking about), then walks the map's own path (core/path.js findPath, on the walk mask) to the next one at a
 // stroll. Where it is is a pure function of the clock, so every client draws the same carter at the same
 // crate, a reload puts it back where it was, and nothing is kept between frames but the loop itself.
-// Nothing here reads a server value, sends anything, blocks a step or is a player: no name plate, and its
+// Nothing here reads a server value, sends anything, blocks a step or is a player: only a named one has a name plate, its own color, and its
 // ref names a townsperson, never a player (the player menu reads ref.player only).
 // THE TICK: its place, walk frame and idle frame change only on FOLK_TICK_HZ, so a walker in view costs that
 // many paints a second at most, never the frame rate (the World paints only a changed picture).
@@ -13,7 +13,7 @@
 // THE NAMED ONES SPEAK (Tyler 2026-12-26): a press on a townsperson with a `name` and `says` puts their name and next line in a bubble over
 // them for SAY_MS, facing the camera while they rest. This client's alone: nothing is sent, and it changes nothing.
 //
-//   createTownFolk(map, sprites).frame(now)  -> units for compose.js (id, x, y, anim, dir, diag, frame, dye, ref)
+//   createTownFolk(map, sprites).frame(now)  -> units for compose.js (id, x, y, anim, dir, diag, frame, dye, ref, plate)
 //   .speak(id, now), .bubbles(now)           a press on one of them; what is being said: [{ who, text, x, y, body }]
 //   folkExtras(map, sprites)                 -> createWalkScene options: { units, speak, says } on a map with townsfolk, else {}
 // PURE: no DOM, no window, no G.
@@ -95,7 +95,8 @@ export function createTownFolk(map, sprites, rows = FOLK[map.id] || []) {
         let leg = legs[legs.length - 1];
         for (const l of legs) if (local >= l.from && local < l.from + l.ms) { leg = l; break; }
         const into = local - leg.from;
-        const base = { id: row.body, dye: row.dye, ref: refs[who] };
+        /* a named one's name stands over them always; while they speak the bubble says it */
+        const base = { id: row.body, dye: row.dye, ref: refs[who], ...(row.name && !speaking(who, now) ? { plate: { text: t(row.name), kind: 'folk' } } : null) };
         if (!leg.walk) {
           return Object.assign(base, { x: leg.at[0], y: leg.at[1], anim: 'idle', dir: speaking(who, now) ? 's' : leg.face.dir, diag: speaking(who, now) ? null : leg.face.diag,
             frame: breathFrame(sprites && sprites[row.body], q, who) || 0 });

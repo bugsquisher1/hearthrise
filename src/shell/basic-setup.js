@@ -15,7 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BASIC_SETUPS } from '../data/basic-setups.js';
 import { ROLE_DEFAULTS, ROLE_RULES } from '../data/rule-subjects.js';
-import { ABILITIES, abilitySkill } from '../data/abilities.js';
+import { ABILITIES, abilitySkill, learnedMove } from '../data/abilities.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { suggestedConditions } from '../core/hunt/conditions.js';
@@ -39,9 +39,10 @@ const levelIn = (skills, skill) => {
 };
 
 /** Can a hero of discipline `d` cast move `id` now: its own list or every list's (Mend), and its skill at its unlock level. */
-export function moveReady(id, d, skills) {
+export function moveReady(id, d, skills, trees = null) {
   const r = ABILITIES[id];
   if (!r || r.active === false || !(r.universal || r.disciplines.includes(d))) return false;
+  if (learnedMove(id, trees) !== id) return false;
   return !r.unlock || levelIn(skills, abilitySkill(r)) >= r.unlock;
 }
 

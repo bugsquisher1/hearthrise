@@ -207,7 +207,7 @@ export const COACH = {
   back_to_fight_t: 'De Volta à Caçada',
   back_to_fight: 'Feche esta janela. A caçada continua daqui.',
   cellar_talents_title: 'Gaste um Ponto de Talento',
-  cellar_talents: 'Abra Talentos e gaste o ponto. Só o tutorial faz esta pausa. As caçadas normais continuam.',
+  cellar_talents: 'Abra Talentos e gaste o ponto. As caçadas normais nunca param para isso.',
   press_add_supply: 'Tudo o que o herói come e bebe aparece aqui. Pressione Adicionar Suprimento.',
   press_pick_meal: '{press} cura mais que Camarão Cozido, então o herói come esse item primeiro. Pressione para escolher.',
   press_pick_food: '{press} recupera Vida. O herói já carrega alguns. Pressione para escolher.',

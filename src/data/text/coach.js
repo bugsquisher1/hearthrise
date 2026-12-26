@@ -52,7 +52,7 @@ export const COACH_TEXT = Object.freeze({
   back_to_fight_t: 'Back to the Hunt',
   back_to_fight: 'Close this window. The hunt goes on from here.',
   cellar_talents_title: 'Spend a Talent Point',
-  cellar_talents: 'Open Talents and spend the point. Only the tutorial pauses for this. Normal hunts keep going.',
+  cellar_talents: 'Open Talents and spend the point. Normal hunts never pause for this.',
   press_add_supply: 'Everything the hero eats and drinks is listed here. Press Add Supply.',
   press_pick_meal: '{press} heals more than Cooked Shrimp, so the hero eats it first. Press it.',
   press_pick_food: '{press} restores Health. The hero already carries some. Press it.',

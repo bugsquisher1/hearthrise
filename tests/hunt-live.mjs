@@ -183,6 +183,24 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const SECRET = '-4611686018427387904';
 const T0 = Date.UTC(2026, 9, 19, 15, 33, 17, 447);
 
+/* THE PRACTICE CELLAR: these rules are measured on two packs that come back (three rats, a slime and a wasp) on the Mill Cellar's map. The Cellar
+   a player meets is five rooms in order that end with the Gnawler (The First Adventure, 2026-12-25; its own rules are tests/first-day.mjs),
+   where no rule could be watched for ten minutes. So the engine runs from a copy of the tree with the ground's row planted back to the two packs. */
+const PRACTICE = Object.freeze([
+  "    pockets: Object.freeze([\n      /* FIVE ROOMS IN ORDER", "    respawnMs: 32000,",
+  "    pockets: Object.freeze([\n      pocket([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]),\n      pocket([4, 5, 10, 10], ['rat', 7, 8], ['slime', 8, 6], ['hive_wasp', 5, 6]),\n"
+  + "    ]),\n    route: Object.freeze([0, 1]),\n",
+]);
+function practiceTree() {
+  const base = mkdtempSync(join(tmpdir(), 'hr-live-'));
+  cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true });
+  cpSync(join(ROOT, 'supabase', 'functions'), join(base, 'supabase', 'functions'), { recursive: true });
+  const f = join(base, 'src/data/hunt-grounds.js'), src = readFileSync(f, 'utf8'), a = src.indexOf(PRACTICE[0]), b = src.indexOf(PRACTICE[1], a);
+  const door = /    \/\* [^\n]*\*\/\n    partyEndsAtLevel: \d+,\n/;
+  if (a < 0 || b < 0 || !door.test(src)) { console.error('harness: the Mill Cellar row of hunt-grounds.js reads otherwise; plant the practice packs again'); process.exit(2); }
+  writeFileSync(f, (src.slice(0, a) + PRACTICE[2] + src.slice(b)).replace(door, ''));
+  return base;
+}
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href);
   /* the engine's own instance of a src/** module: src/core imports src/data with the build's ?v= (CLAUDE.md §5) */
@@ -2661,10 +2679,8 @@ async function mutate() {
   if (m) console.log(`  shard ${m[1]}/${m[2]}: ${list.length} of ${picked.length} mutants`);
   /* `more`: further [file, from, to] edits one mutant plants with its first (a rule two doors hold). */
   for (const [name, file, from, to, arm, more] of list) {
-    const base = mkdtempSync(join(tmpdir(), 'hr-live-'));
+    const base = practiceTree();
     try {
-      cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true });
-      cpSync(join(ROOT, 'supabase', 'functions'), join(base, 'supabase', 'functions'), { recursive: true });
       for (const [fl, a, b] of [[file, from, to]].concat(more || [])) {
         const f = join(base, fl);
         const src = readFileSync(f, 'utf8');
@@ -2705,11 +2721,11 @@ export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, r
 
 async function main() {
   if (process.argv.includes('--mutate')) return mutate();
-  const M = await load(ROOT);
-  const st = await stallOf(ROOT);
+  const base = practiceTree(), M = await load(base);
+  const st = await stallOf(base);
   M.STALL = st.M;
   let fails;
-  try { fails = rules(M); } finally { st.done(); }
+  try { fails = rules(M); } finally { st.done(); rmSync(base, { recursive: true, force: true }); }
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? `hunt-live: ${fails.length} rule(s) RED` : 'hunt-live: the browser\'s swings are the server\'s, loot is not foreseeable, a divergence eases back');
   process.exit(fails.length ? 1 : 0);

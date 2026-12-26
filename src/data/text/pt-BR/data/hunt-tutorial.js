@@ -124,7 +124,7 @@ export const HUNT_TUTORIAL = {
   'The First Hunt': 'A Primeira Caçada',
   'Rats have taken over the Mill Cellar. This tutorial pauses to explain each step. Normal hunts never pause.': 'Ratos tomaram o Porão do Moinho. O tutorial pausa para explicar cada passo. Caçadas normais não pausam.',
   'Spend a Talent Point': 'Gaste um Ponto de Talento',
-  'Open Talents and spend the point. Only the tutorial pauses for this. Normal hunts keep going.': 'Abra Talentos e gaste o ponto. Só o tutorial faz esta pausa. As caçadas normais continuam.',
+  'Open Talents and spend the point. Normal hunts never pause for this.': 'Abra Talentos e gaste o ponto. As caçadas normais nunca param para isso.',
   'Load ammo from the bag onto the Action Bar.': 'Coloque munição da bolsa na Barra de Ação.',
   'Leave the hunt, then load ammo from the bag.': 'Saia da caçada, depois carregue munição da bolsa.',
   'Target sets which monster the hero hits first. Follow hits whatever the tank is fighting.': 'Alvo define qual monstro o herói ataca primeiro. Seguir ataca o que o tanque estiver enfrentando.',

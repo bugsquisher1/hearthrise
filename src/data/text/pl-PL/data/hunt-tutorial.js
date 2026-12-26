@@ -124,7 +124,7 @@ export const HUNT_TUTORIAL = {
   'The First Hunt': 'Pierwsze polowanie',
   'Rats have taken over the Mill Cellar. This tutorial pauses to explain each step. Normal hunts never pause.': 'Szczury opanowały Piwnicę Młyna. Samouczek zatrzymuje się, by wyjaśnić każdy krok. Zwykłe polowania nie.',
   'Spend a Talent Point': 'Wydaj punkt talentów',
-  'Open Talents and spend the point. Only the tutorial pauses for this. Normal hunts keep going.': 'Otwórz Talenty i wydaj punkt. Tylko samouczek robi tu przerwę. Zwykłe polowania trwają dalej.',
+  'Open Talents and spend the point. Normal hunts never pause for this.': 'Otwórz Talenty i wydaj punkt. Zwykłe polowania nigdy się przez to nie zatrzymują.',
   'Load ammo from the bag onto the Action Bar.': 'Przenieś amunicję z torby na pasek akcji.',
   'Leave the hunt, then load ammo from the bag.': 'Opuść polowanie, potem załaduj amunicję z torby.',
   'Target sets which monster the hero hits first. Follow hits whatever the tank is fighting.': 'Opcja „Cel” określa, którego potwora bohater atakuje jako pierwszego. Przy ustawieniu „Podążaj” bohater atakuje cel tanka.',

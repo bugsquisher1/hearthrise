@@ -207,7 +207,7 @@ export const COACH = {
   back_to_fight_t: 'Powrót do polowania',
   back_to_fight: 'Zamknij to okno. Polowanie toczy się dalej.',
   cellar_talents_title: 'Wydaj punkt talentów',
-  cellar_talents: 'Otwórz Talenty i wydaj punkt. Tylko samouczek robi tu przerwę. Zwykłe polowania trwają dalej.',
+  cellar_talents: 'Otwórz Talenty i wydaj punkt. Zwykłe polowania nigdy się przez to nie zatrzymują.',
   press_add_supply: 'Tu widać wszystko, co bohater je i pije. Kliknij Dodaj zapas.',
   press_pick_meal: '{press} leczy więcej niż Gotowana Krewetka, więc bohater zjada to najpierw. Kliknij, aby wybrać.',
   press_pick_food: '{press} przywraca Zdrowie. Bohater ma już zapas. Kliknij, aby wybrać.',

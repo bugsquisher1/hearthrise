@@ -6,7 +6,7 @@
   "source": "cairn_wight.png",
   "pixellab": {
     "tool": "generate_8_rotations_v3, animate_with_text_v3",
-    "image": "gen-2026-12-25-icons/moves/cairn_wight"
+    "image": "gen-2026-12-25-icons/moves/cairn_wight_b"
   },
   "anchor_px": [
     48,
@@ -119,5 +119,5 @@
       }
     }
   ],
-  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/cairn_wight); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/cairn_wight_b); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

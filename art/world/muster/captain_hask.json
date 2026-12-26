@@ -23,6 +23,10 @@
       "shadow": [
         "stone",
         4
+      ],
+      "cloth": [
+        "stone",
+        4
       ]
     }
   },

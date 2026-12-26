@@ -122,11 +122,11 @@ export const PICKS = Object.freeze({
      low, wide, on four fists, and no pole */
   color_sergeant: { from: 'color_sergeant_b', set: 'slake', cls: 'miniboss', newest: true, shrink: 5 / 6, lift: 1, rim: [2, 4] },
   /* THE MUSTER BARROWS. */
-  barrow_pikeman: { from: 'barrow_pikeman', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 3 / 4 },
-  /* a piece of antler flew off it as it crept down and to the right */
-  cairn_wight: { from: 'cairn_wight', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 3 / 4, mirror: { walk: { se: 'sw' } } },
+  barrow_pikeman: { from: 'barrow_pikeman_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [3, 4], newest: true, shrink: 3 / 4 },
+  cairn_wight: { from: 'cairn_wight_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 5 / 6 },
   /* the ground's leader, the Barrow Knight, stands a head over them */
-  barrow_knight: { from: 'muster_knight', set: 'muster', cls: 'champion', lift: 1, rim: [2, 4], newest: true },
+  barrow_knight: { from: 'muster_knight_b', set: 'muster', cls: 'champion', lift: 1, rim: [3, 4], newest: true, shrink: 5 / 6, turn: { attack: { s: 'se' } },
+    clips: { attack: { by: { e: [0, 0, 1, 4, 5, 7], w: [0, 0, 1, 4, 5, 7] } } } },
   /* his cloak blew out twice his width as he walked to the right */
-  captain_hask: { from: 'captain_hask', set: 'muster', cls: 'boss', lift: 1, rim: [2, 4], newest: true, mirror: { walk: { e: 'w' } } },
+  captain_hask: { from: 'captain_hask', set: 'muster', cls: 'boss', lift: 1, rim: [2, 4, 'cloth'], newest: true, mirror: { walk: { e: 'w' } } },
 });

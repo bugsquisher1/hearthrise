@@ -24,7 +24,7 @@ export function trainingLeftOf(cs, tr, serverNowMs) {
  *   { skill, place, doing: "Training Melee", at: "at the Training Yard",
  *     leftMs  until it stops by itself, its gold or its longest run first (null: no run or no figures from the server yet),
  *     feeH    the hour's fee at the yard (null at home or unsent), paid  the gold its fee rows took (null: unsent),
- *     xpH     the skill XP an hour now (the item's 200% while its hours last; null: unsent), boosted }
+ *     xpH     the skill XP an hour now (the item's 300% while its hours last; null: unsent), boosted }
  * @param {object} cs  a CharacterSession (read only)
  * @param {number|null} serverNowMs
  */

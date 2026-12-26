@@ -13,7 +13,7 @@
 //                     prices it, refuses quote_changed, a bound row, past the account's day). Re-read; refused, resync'd.
 //   openGear(account, cs, item)  ONE hr_training_gear_open: a sealed item of the hero's into its bank for that skill.
 //   useGear(account, cs, skill, on)  ONE hr_training_gear_switch: the hero's "Use the training item" switch for one skill.
-//   (2027-04-23-training-gear.sql, Tyler 2026-11-14: the training items, one a skill, 200%.)
+//   (2027-04-23-training-gear.sql, Tyler 2026-11-14: the training items, one a skill, 300%.)
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { afterRefusal, quoted } from './quoted-ask.js';

@@ -544,7 +544,7 @@ const atTheYard = (env) => {
   env.state = Object.assign({}, env.state, { active_kind: 'combat', active_id: 'training_yard_melee' });
   env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, quotes: [{ skill: 'melee', level: 20, fee_h: 170, xp_h: 30000, hours_to_next: 1 }],
     run: { skill: 'melee', where: 'yard', since: new Date(env.hunt_server_now_ms - 20 * 60000).toISOString(), fee_h: 170, paid: 340, boosted: false, boost_ms: 0 },
-    last_stop: null, rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
+    last_stop: null, rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
 };
 async function analyzerOverTown(page, tag, fails, underFloor = false) {
   if (!(await wait(page, () => /^Training Melee/.test((document.querySelector('.ht-bar .ht-name') || {}).textContent || '')

@@ -57,7 +57,7 @@ function section(o = {}) {
     quotes: TRAINING_SKILLS.map((k) => { const level = skillLevelFromXp(k, XP[k]), item = held(k) > 0; return { skill: k, level, fee_h: trainingFee(level), xp_h: trainingXpPerHour(item, k), item, hours_to_next: 3, ...(o.reserve ? { reserve: o.reserve } : {}) }; }),
     run: o.run || null, last_stop: o.last || null,
     dummy: Object.assign({ needs: 'homestead', has_home: true, owned: ['defense'], ladder: [150000, 250000, 400000, 600000], next_price: 250000, busy: null }, o.dummy),
-    rate: { xp_h: 36000, xp_h_item: 72000, boost_pm: TRAINING_GEAR.boostPermille, min_level: 10, level: o.level || 31 },
+    rate: { xp_h: 36000, xp_h_item: 108000, boost_pm: TRAINING_GEAR.boostPermille, min_level: 10, level: o.level || 31 },
     gear: TRAINING_SKILLS.map((k) => (k === 'melee' ? { skill: k, banked_ms: o.banked || 0, on: o.on !== false, bag: o.bag || [], stored: o.stored || [] } : { skill: k, banked_ms: 0, on: true, bag: [], stored: [] })),
     offers: TRAINING_GEAR_ITEMS.filter((g) => !g.bound).map((g) => ({ item: g.id, skill: g.skill, hours: g.hours, price: g.gold })),
     shop: { on: o.shop !== false, today: o.today || 0, max: 10 },
@@ -176,7 +176,7 @@ async function checks(overrides, shots, opts) {
       else {
         for (const [k, v] of [['hours', 24], ['level', 27], ['reserve', 500000]]) await pick(page, k, v);
         const e = await said(page, '.tr-end b'), first = await page.$$eval(W + '.tr-when.is-first', (a) => a.map((x) => x.closest('div').querySelector('.tr-lab').textContent + ': ' + x.textContent)), c = await cells(page), to = await said(page, '.tr-to .is-to b');
-        if (e !== 'Target Level Reached' || first.join() !== 'Target Level: After 6h 46m First' || to !== 'Melee 27' || c.Duration !== '6h 46m' || c['Total Cost'] !== '19,700 gp' || c['Gold Left'] !== '592,700 gp') fails.push('TI-3 the three limits read ' + JSON.stringify({ e, first, to, c }));
+        if (e !== 'Target Level Reached' || first.join() !== 'Target Level: After 3h 42m First' || to !== 'Melee 27' || c.Duration !== '3h 42m' || c['Total Cost'] !== '11,200 gp' || c['Gold Left'] !== '601,200 gp') fails.push('TI-3 the three limits read ' + JSON.stringify({ e, first, to, c }));
         await act(page, 'train-start');
         await page.waitForTimeout(500);
         const b = sent(s, 'hr_training_start').map((x) => x.body);

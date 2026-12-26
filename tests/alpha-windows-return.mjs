@@ -47,6 +47,7 @@
 //         player's own scroll is not fought; the Shop's tabs stay whole at the top of a scrolled body; the All characters card's
 //         figure says what it is (optimizer panel: "Bag 19,369 gp" beside "Your gold 51.7k")
 //   AW-71 THE SAME CARD KEEPS ITS BOX AND ITS WORDS FOLLOW THE SERVER (door panel 2026-11-04): "You have 19 left" stood over a bar reading 6 for a whole hunt
+//   AW-114 the task a tip names is brought into view in its window, also while the window fills, and never against the player's own scroll (Tyler 2026-12-26)
 //   AW-72 A RING STANDS CLEAR OF THE ANSWER LINE (door panel 2026-11-04, a phone's Services): the next Bless lay behind "Blessing I is yours."
 //   AW-106 A CARD THAT REPORTS OPENS AT ITS TOP (QA pass 11 B: "Next: Equip upgrades" opened the end card 258 px down, its ground, Level, XP, gold and
 //         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
@@ -731,7 +732,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    if (runs('AW-67', 'AW-93', 'AW-100', 'AW-71', 'AW-72')) { // AW-67 nothing lies on the press in hand
+    if (runs('AW-67', 'AW-93', 'AW-100', 'AW-71', 'AW-72', 'AW-114')) { // AW-67 nothing lies on the press in hand
       const W67 = '[data-hs-win="inventory"] ';
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
@@ -855,6 +856,24 @@ async function checks(overrides, shots, opts) {
           return out;
         });
         if (clear.press > clear.line) fails.push('AW-72 a ring landed under the answer line: ' + JSON.stringify(clear));
+        /* AW-114 THE TASK A TIP NAMES IS BROUGHT INTO VIEW (Tyler 2026-12-26, 1366x768: the Rat King's Take lay under the fold of the Task Board), also while the
+           board is still filling, and never against the player's own scroll */
+        const lands = await page.evaluate(async () => {
+          const { ringCoach } = await import(location.origin + '/src/shell/launcher-coach.js');
+          const win = document.createElement('div'); win.setAttribute('data-hs-win', 'tally');
+          win.innerHTML = '<div class="box" style="overflow:auto;height:200px"><div class="over" style="height:300px"></div><button style="height:40px;display:block">Take</button><div style="height:600px"></div></div>';
+          document.body.append(win);
+          const box = win.querySelector('.box'), b = win.querySelector('button'), card = { id: 'sewer_task', door: true, rings: ['[data-hs-win="tally"] button'] };
+          const ctx = { wm: { isOpen: (id) => id === 'tally' } }, ring = () => { ringCoach(ctx, card, [win]); const w = box.getBoundingClientRect(), t = b.getBoundingClientRect(); return t.top >= w.top && t.bottom <= w.bottom; };
+          const out = { opened: ring() };
+          win.querySelector('.over').style.height = '700px';
+          out.filled = ring();
+          box.scrollTop = 0;
+          out.theirs = !ring() && box.scrollTop === 0;
+          win.remove();
+          return out;
+        });
+        if (!lands.opened || !lands.filled || !lands.theirs) fails.push('AW-114 a tip\'s task under the fold of its window: ' + JSON.stringify(lands));
       }
       if (errors.length) fails.push('AW-67 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -1020,6 +1039,8 @@ const MUTANTS = [
   /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
   ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
   ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
+  ['AW-114 a tip\'s task stays under the fold', 'src/shell/launcher-coach.js', 'if (land && Date.now() < land.ends) { revealInWindow(target);', 'if (land && Date.now() < land.ends) {'],
+  ['AW-114 the list is pulled back from the player', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt Again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],

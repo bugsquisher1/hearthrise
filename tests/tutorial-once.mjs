@@ -539,6 +539,12 @@ export async function rules(base) {
       const pg = CP.pagedCard(over, PL.phoneCard(over, card('sewer_task'))); is('the Tasks page beside a sheet left open', [pg.page, pg.win], ['tasks', 'skills-trade']);
       is('the report\'s own Recruit Party', /\[data-hs-act="next-ground"\]/.test(PL.phoneCard(sheet('hunt-summary'), card('recruit_town')).rings[0]), true); }
     is('the same with no sheet open', PL.phoneCard(sheet(''), card('first_roast')).win || null, null);
+    /* played on a phone, 2026-12-26: its press reads Start, and it has no Work Time bar to point at */
+    is('a phone\'s own words for the meal', [PL.phoneCard(sheet('skills-trade'), card('cook_first')).textIn, PL.phoneCard(sheet('tally'), card('roast_wait')).text], ['Pick Cook Rat Meat, then press Start.', 'The meal is ready in under a minute.']);
+    /* ...and a meal that finished with Hunts open took the tip for the first hunt away */
+    { const src = readFileSync(join(base, 'src/shell/launcher-coach.js'), 'utf8');
+      const f = (hid) => T.currentCard(Object.assign({ charLevel: 6, levelXp: 3000, huntId: null, self: 0, inParty: true, partyTop: 6, advised: 'millrace_sewer', visited: new Set(['mill_cellar']), read: new Set(['sewer_task']), hid, carried: {}, slots: [], bank: { roast_rat: 6 } }), [card('first_roast'), card('go_below')]);
+      is('a meal ready while the hunt is chosen', [(f(new Set()) || {}).id, (f(new Set(['roast_wait', 'first_roast'])) || {}).id, /isOpen\('hunts'\)\) sh = \{ \.\.\.sh, hid: [^\n]*'roast_wait', 'first_roast'/.test(src)], ['first_roast', 'go_below', true]); }
     env.party = hadParty;
     if (!/if \(!firstHourOf\(cs\) && !firstTownOf\(cs\) && [^\n]*\) markCoachQuiet\(cs, ctx\.account\);/.test(readFileSync(join(base, 'src/shell/launcher-coach.js'), 'utf8'))) fails.push('TO-13 past the first days a Got it no longer keeps the next card quiet');
     is('Talents', say('talent_point').slice(0, 2), ['Talents', 'Open Talents to spend the first points.']);

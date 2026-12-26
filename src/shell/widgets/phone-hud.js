@@ -6,11 +6,13 @@
 // ONE SHEET AT A TIME slides up over the bottom, named on <html data-sheet> so it stands through a change of hero (the shell is mounted again):
 //   hero   the viewed hero's own action bar (iron-bar.js), laid out for a hand by src/styles/phone.css under a head with face, Level, Health, Mana
 //   hunt   the hunt's plate and its Analyzer (hunt-topbar.js, iron-analyzer.js), from a press on the place line
+//   tasks  the Tasks list (iron-tasks.js), from its line in the menu: its own open state, not data-sheet's
 //   menu   every window, from a press on the hearth (launcher.js launcherRows, launcher-menu.js barPlan)
 // The widgets keep their own markup, presses and patches: this file adds the row, the line, the head and the menu, and says which one is up.
 // Every number is the envelope's, through the readers the Party panel and the action bar use. It sends nothing and keeps nothing.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
+import '../../data/text/late/tasks.js';
 import { attr, cls, text, prop, style, element, markup } from '../../render/paint.js';
 import { whole, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -23,6 +25,7 @@ import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { partyPeopleOf } from '../../session/party-sections.js';
+import { tallyOf } from '../../session/tally-sections.js';
 import { goldOf, nameOf } from '../../session/item-sections.js';
 import { vitalsNow } from '../hud-predict.js';
 import { trainingNowOf } from '../training-now.js';
@@ -35,6 +38,7 @@ import { FACE, ownHeroOf, paintBust } from './iron-party.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { ironMarks } from './hunt-topbar.js';
 import { hudSheet } from './iron-hud-sheet.js';
+import { toggleTasks } from './iron-tasks.js';
 
 const SHEET_URL = new URL('../../styles/phone.css', import.meta.url).href + new URL(import.meta.url).search;
 const SHEETS = Object.freeze(['hero', 'hunt', 'menu']);
@@ -84,6 +88,8 @@ function menuHtml(ctx) {
   const line = (r) => '<button type="button" class="ph-line" data-hs-open="' + esc(r.id) + '">' + glyphSvg(ctx.glyphs, r.glyph) + '<span>' + esc(r.label) + '</span>' + mark(r.id) + '</button>'
     + (r.menuTabs || []).map((m) => '<button type="button" class="ph-line" data-ph="tab" data-win="' + esc(r.id) + '" data-tab="' + esc(m.tab) + '">' + glyphSvg(ctx.glyphs, m.glyph) + '<span>' + esc(m.label) + '</span></button>').join('');
   return '<div class="ph-icons">' + plan.sockets.map((r) => '<button type="button" class="ph-icon" data-nav="' + esc(DOCK_ICONS[r.id] || '') + '" data-hs-open="' + esc(r.id) + '"><i aria-hidden="true"></i><span>' + esc(r.label) + '</span>' + mark(r.id) + '</button>').join('') + '</div>'
+    + '<div class="ph-lines is-first"><button type="button" class="ph-line" data-hs-open="characters">' + glyphSvg(ctx.glyphs, 'uiPeople') + '<span>' + esc(t('heroes.strip_all')) + '</span></button>'
+    + (tallyOf(ctx.character) ? '<button type="button" class="ph-line" data-ph="tasks">' + glyphSvg(ctx.glyphs, 'uiScroll') + '<span>' + esc(t('tasks.tasks')) + '</span>' + (marks.length ? '<em aria-hidden="true">!</em>' : '') + '</button>' : '') + '</div>'   // the top bar's Heroes: the whole party, and where recruits are hired
     + plan.words.map((e) => '<h3>' + esc(e.group.label) + '</h3><div class="ph-lines">' + e.rows.map(line).join('')
       + (e.group.account || []).map((p) => '<button type="button" class="ph-line" data-app="' + esc(p.app) + '">' + glyphSvg(ctx.glyphs, p.glyph) + '<span>' + esc(t(p.iron)) + '</span></button>').join('') + '</div>').join('');
 }
@@ -94,7 +100,7 @@ export function mountPhoneHud(ctx, worldHud) {
   hudSheet(doc);
   if (!doc.querySelector('link[data-ui-sheet="phone"]')) doc.head.appendChild(sheetLink(doc, 'phone', SHEET_URL));
   const root = element(doc, '<div class="ph"><button type="button" class="ph-top" data-ph="hunt"><b></b><span></span><em class="ph-gold"><i aria-hidden="true"></i><u></u></em></button>'
-    + '<div class="ph-scenes" role="group" aria-label="' + t('controls.show') + '" hidden>' + ['town', 'home'].map((x) => '<button type="button" data-ph="scene" data-scene="' + x + '" aria-pressed="false">' + t('door.' + x) + '</button>').join('') + '</div>'
+    + '<div class="ph-scenes" role="group" aria-label="' + t('controls.show') + '" hidden>' + [['town', t('door.town')], ['home', t('door.home')]].map(([x, name]) => '<button type="button" data-ph="scene" data-scene="' + x + '" aria-pressed="false">' + name + '</button>').join('') + '</div>'
     + '<nav class="ph-row" aria-label="' + t('shell.windows') + '"><div class="ph-side is-l"></div><button type="button" class="ph-hearth" data-ph="menu"><span class="ph-medal" aria-hidden="true">' + medalHtml() + '</span><b></b></button><div class="ph-side is-r"></div></nav>'
     + '<section class="ph-menu ik-win" role="menu"><div class="ph-scroll"></div></section></div>');
   worldHud.appendChild(root);
@@ -185,15 +191,18 @@ export function mountPhoneHud(ctx, worldHud) {
 
   /* A press outside the sheet that is up puts it away; a press that opens a window leaves nothing up behind it. */
   /* heard on the way down: a press on another hero's face mounts this HUD afresh before the page itself would hear it */
+  const tasksUp = () => !!worldHud.querySelector('.hs-widget.is-tally:not(.is-quiet) > .hk-tasks');
   function onPress(e) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;
+    if (tasksUp() && !at.closest('.hs-widget, .hs-win, .hs-screen')) toggleTasks(ctx);
     const go = at.closest('.ph [data-ph]');
     if (go) {
       const what = go.getAttribute('data-ph');
       if (what === 'tab') { sheet(''); ctx.wm.openTab(go.getAttribute('data-win'), go.getAttribute('data-tab')); }
       else if (what === 'scene') { const to = sceneOf(go); if (to) to.click(); patch(); }
       else if (what === 'show') sheet('hero');
+      else if (what === 'tasks') { sheet(''); if (!tasksUp()) toggleTasks(ctx); }
       else sheet(up() === what ? '' : what);
       return;
     }

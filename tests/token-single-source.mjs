@@ -94,6 +94,8 @@ const COMPONENT_SCOPED = {
   '--lamp': 'the first screens: the little light beside the servers\' line and a hero\'s activity; local to .id-servers and .id-doing',
   '--ah-aside': 'All Heroes: the panel\'s width, by the World\'s own width; local to .ah',
   '--hmap-s': 'the Hunts parchment map: its zoom, a whole number, which every picture on it is drawn at; local to .hmap, written by hunt-map.js',
+  '--art-z @ :root[data-phone] #panel-world .bt .bt-shaft': TOWER_SHAFT + '; on a phone the shaft is zoomed to the page\'s width',
+  '--hi-room': 'the Supplies window on a phone: how tall its list of rules may stand on that screen; local to .hi-supwin, read by .hi-rules in iron-hud.css',
   '--hi-slot': 'the Hunting HUD\'s action bar: one slot\'s side, which its groups and second row are cut from; local to .hi-bar',
   '--hi-sup': 'the Hunting HUD\'s action bar: one supply socket\'s side; local to .hi-bar',
   '--hi-core': 'the Hunting HUD\'s action bar: the medallion\'s room between the groups; local to .hi-bar',

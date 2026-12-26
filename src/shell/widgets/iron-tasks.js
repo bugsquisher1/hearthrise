@@ -26,6 +26,7 @@ import { blessingsOf, nameOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, style, markup, element } from '../../render/paint.js';
 import { gold, listWords, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
 import { townStepsOf, townAsk } from '../back-in-town.js';
@@ -224,7 +225,7 @@ function roomFor(el, box, doc) {
   const card = an ? null : doc.querySelector('.hs-launchers > .hs-pointer:not(.is-min)');
   const from = an ? an.getBoundingClientRect().bottom + 8 : world.top + 12;
   /* --hs-room (hud-room.js): pushed aside by a window it ends above the open Chat */
-  style(box, 'max-height', 'min(' + Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px, var(--hs-room, 100vh))');
+  style(box, 'max-height', phoneLook(box.ownerDocument) ? null : 'min(' + Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px, var(--hs-room, 100vh))');
 }
 
 /** Patch the list in place. */

@@ -24,6 +24,7 @@ import { vitalsOf } from '../../../session/party-sections.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
+import { phoneLook } from '../../../render/phone-look.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { actionName, healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
@@ -130,7 +131,7 @@ export function patchAction(host, ctx, v, lastTab) {
      height the shell fitted it to (window-fit.js), or it stood at one row over an empty half */
   const at = q.tab + '|' + s.open, room = at + '|' + d.conditions.length, now = room + '|' + keyOf(d.action);
   if (list.getAttribute('data-room') !== room) { attr(list, 'data-room', room); list.style.maxHeight = ''; redrawn(list); }
-  if (v.seen !== now) { seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }
+  if (v.seen !== now) { if (phoneLook(ctx.doc)) host.querySelector('.cfa-mid').scrollTop = 0; else seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }   // upright on a phone the pick stands over the list (phone.css)
   patchSide(host, ctx, q, s);
   const say = host.querySelector('.cfa-say'), foot = (x) => host.querySelector('.cfa-foot [data-x="' + x + '"]');
   text(say, s.msg || (changed ? t('ironhud.unsaved') : ''));
@@ -230,7 +231,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     const tip = key ? tipOf(ctx, v, s, lastTab, key, on) : null;
     if (tip) showHtml(ctx.doc, on, 'cfa|' + key + '|' + s.open + '|' + JSON.stringify(s.draft), tip[0], tip[1]);
     const row = ev.target.closest('[data-x="pick"]'), k = row ? { type: row.getAttribute('data-type'), id: row.getAttribute('data-id') } : null;
-    if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }
+    if (k && !phoneLook(ctx.doc) && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }
     return false;
   }
   if (ev.type === 'mouseout' || ev.type === 'focusout') {

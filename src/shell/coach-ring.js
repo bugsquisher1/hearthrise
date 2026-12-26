@@ -34,7 +34,8 @@ export function doorWords(roots, card, ring) {
     const win = !!el.closest('[data-hs-win]'), b = ring && ring.closest(win ? '[data-x="add"], [data-x="save"]' : '.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.replace(/^[+\s]+/, '').trim() : '';
     /* the panel's own words are said once: the second meal's card names the button (Tyler 2026-12-25: "we already mentioned") */
     const said = PRESSES.filter(([, key]) => card.id !== 'first_roast' || key === 'coach.press_pick_meal');
-    const words = press ? t((said.find(([q]) => ring.matches(q)) || [null, 'coach.cellar_press'])[1], { press }) : (win && card.textIn) || card.text;
+    /* the new phone screens: the bar is under the viewed hero's portrait (phone-ring.js) */
+    const words = door && ring && ring.matches('.ph-face') ? t('coach.press_face', { hero: ring.getAttribute('aria-label') || ring.textContent }) : press ? t((said.find(([q]) => ring.matches(q)) || [null, 'coach.cellar_press'])[1], { press }) : (win && card.textIn) || card.text;
     if (el.textContent !== words) el.textContent = words;
   }
 }

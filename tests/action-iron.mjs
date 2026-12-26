@@ -632,7 +632,7 @@ const MUTANTS = [
   ['AC-3 the open slot ticks its own action', DIR + 'page.js', 'q.wires.filter((w, i) => w && i !== s.open)', 'q.wires.filter((w) => w)'],
   ['AC-3 food in Storage is hidden', DIR + 'page.js', 'bag: spendable(cs, carriedOf(cs), set),', 'bag: carriedOf(cs),'],
   ['AC-3 a hunt counts Storage', DIR + 'page.js', 'bag: spendable(cs, carriedOf(cs), set),', "bag: carriedOf(cs).concat({ id: 'cooked_lobster', qty: 200 }),"],
-  ['AC-4 the pointer changes nothing', DIR + 'page.js', "if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }", ''],
+  ['AC-4 the pointer changes nothing', DIR + 'page.js', "if (k && !phoneLook(ctx.doc) && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }", ''],
   ['AC-4 the facts stay on the last row', DIR + 'page.js', 'if (v.hover && list.contains(ev.target) && !list.contains(to)) { v.hover = null; repaint(); }', ''],
   ['AC-4 under another tab the slot reads empty', DIR + 'page.js', 'const picked = listed || !d.action.id ? listed :', 'const picked = listed || true ? listed :'],
   ['AC-5 a typed number leaves its range', DIR + 'page.js', "if (c && metricOf(c).range) hit.value =", 'if (false) hit.value ='],

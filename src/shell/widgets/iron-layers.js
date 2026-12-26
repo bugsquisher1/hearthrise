@@ -4,6 +4,7 @@
 // kind opens. Display only: nothing here reads the hero or sends an intent.
 // ════════════════════════════════════════════════════════════════════════
 import { attr, cls, style } from '../../render/paint.js';
+import { phoneLook } from '../../render/phone-look.js';
 
 const LAYERS = new WeakMap();   // the bar widget -> Map(kind -> close)
 const TIPS = new WeakMap();     // the bar widget -> { at, build, html } while the tooltip shows
@@ -70,6 +71,7 @@ export function standOver(el, node, at, gap = 28) {
  * a little right of it), and off the medallion: its foot above the hero's name when the two would meet, its rows no taller than the room over it.
  */
 export function standClear(el, node) {
+  if (phoneLook(el.ownerDocument)) { for (const k of ['left', 'bottom', '--hi-room']) style(node, k, ''); return; }   // over the hero's sheet, as wide as the page (phone.css)
   const bar = insideBar(el), m = el.querySelector('.hi-medal'), medal = m.getBoundingClientRect(), name = m.querySelector('.hi-name').getBoundingClientRect();
   const w = node.offsetWidth, left = (el.ownerDocument.documentElement.clientWidth - w) / 2;
   const top = Math.min(medal.top, name.height ? name.top : medal.top), meets = left < medal.right && left + w > medal.left;

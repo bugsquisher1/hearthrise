@@ -46,6 +46,7 @@ import { recruitsHtml, patchRecruits, actRecruits } from './recruits-pane.js';
 export { finishRecruits } from './recruits-pane.js';   // ../../app/party-unit.js calls it on a load that owes a recruit its seat
 import { holdAsks } from '../armed-ask.js';
 import { uiIron } from '../../render/ui-skin.js';
+import { phoneLook } from '../../render/phone-look.js';
 import '../../data/text/late/roster.js';
 import { heroesIronHtml, patchHeroesIron, settlePick, readAll, HERO_TABS } from './characters-iron.js';
 
@@ -267,6 +268,7 @@ function actIron(ctx, body, action, el, sc, repaint) {
     sc.confirm = null; sc.msg = ''; sc.partyMsg = '';
     if (sc.tab !== 'rename') sc.shut = true;
     body.querySelector('.hw-rename-in').value = '';
+    if (action === 'hero-pick' && phoneLook(ctx.doc)) body.querySelector('.hz-side').scrollIntoView({ block: 'start' });   // the picked hero's page stands under the rows there
   } else if (action === 'hero-sheet' || action === 'hero-open') {
     const slot = action === 'hero-open' ? Number(el.getAttribute('data-slot')) : sc.pick, win = el.getAttribute('data-win') || 'character';
     if (slot === ctx.character.slot || !ctx.goTo) ctx.show(win); else ctx.goTo(slot, win);

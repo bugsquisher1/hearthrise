@@ -43,6 +43,7 @@ import { startTutorial } from './coach-start.js';
 import { replayCard, replayPress } from './coach-replay.js';
 import { roomWaiting } from './last-room.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
+import { phoneLook } from '../render/phone-look.js'; import { phoneRing } from './phone-ring.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -578,11 +579,12 @@ export function ringCoach(ctx, card, roots) {
     for (const r of roots) { const el = r.querySelector(q); if (el && shown(el)) { target = el; break; } }
     if (target) break;
   }
+  if (!target && roots[0] && phoneLook(roots[0].ownerDocument)) target = phoneRing(plan, roots);   // its sheet is down
   for (const r of roots) for (const el of r.querySelectorAll('[data-coach-ring]')) if (el !== target) el.removeAttribute('data-coach-ring');
   /* a ring that lands below a window's fold (Tamsin's Take under her weight row, a ground low in the list) is scrolled
      into view inside its window as it lands, and while a window just opened still grows (the Rat King's Take, 1366x768): only the window's own scroll box moves, never the page or the World */
   if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); LANDED.set(target, { ends: Date.now() + SETTLES_MS, at: scrollOf(target) }); }
-  const land = target && !onReport(target) ? LANDED.get(target) : null;
+  const land = target && (!onReport(target) || phoneLook(target.ownerDocument)) ? LANDED.get(target) : null;
   if (land && scrollOf(target) !== land.at) land.ends = 0;   // the player scrolled: the list is theirs (the Shop's sale list went back to its top on a phone, 2026-12-26)
   if (land && Date.now() < land.ends) { revealInWindow(target); land.at = scrollOf(target); }
   return target;

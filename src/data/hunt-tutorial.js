@@ -348,7 +348,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE RECRUITS, AHEAD OF EVERY STEP IN TOWN: the Gnawler is fought with them (Tyler 2026-12-25; on a phone the weapon's card stood before them) */
   step('recruit_town', t('coach.recruit_town_title'), t('coach.recruit_town', { count: RECRUITS.count }),
     'characters', orGotIt({ atLeast: 2, kind: 'heroes' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'recruits_ready' }],
-      hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
+      hooks: ['.char-tool.is-all', '.it-go[data-app="all"]', '[data-hs-act="recruit-go"]'] }),
   /* ── THE WEAPON IS THE STYLE, ONCE HOME FROM THE FIRST HUNT (designer 2026-11-12, first-30 play: before any hunt it sent a new
      hero into the bag instead of to the Cellar; the kit's sword needs nothing loaded, and load_shot still catches a bow). ── */
   step('styles', 'Weapons and Fighting Style',
@@ -459,7 +459,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'characters', orGotIt({ kind: 'heroes', atLeast: 2 }),
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'recruits_ready' }],
       /* the strip's All characters (a phone's strip calls it Heroes, UI-10), then in that window its one press */
-      hooks: ['.char-tool.is-all', '[data-hs-act="recruit-go"]'] }),
+      hooks: ['.char-tool.is-all', '.it-go[data-app="all"]', '[data-hs-act="recruit-go"]'] }),
   /* THE DANGER SCALE, ONCE (02 package 3; 12-targets 2.6: the player sees only "Depth N of 20"): the first hunt on a ground the scale opens on */
   step('depth', 'Depth', t('coach.depth'),
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'on_scale' }, { kind: 'not_in', hunt: CELLAR }] }),

@@ -153,7 +153,7 @@ export const SHOWPIECES = Object.freeze([
     right on the edge of the bridge and bypassing the railing"). Each bridge is a havora_bridge_span below its first row: a railing in its first
     row, three rows of planks, then the near railing and what hangs under it. */
 export const BRIDGE_PLANKS = 3;
-export const RAILS = Object.freeze(SCENERY.filter(([id]) => id === 'havora_bridge_span').flatMap(([, x, y]) => [[x, y, 8, 1], [x, y + 1 + BRIDGE_PLANKS, 8, 5 - BRIDGE_PLANKS]].map((r) => Object.freeze(r))));
+export const RAILS = Object.freeze(SCENERY.filter(([id]) => id === 'havora_bridge_span').flatMap(([, x, y]) => [[x, y, 8, 1], [x, Number(y) + 1 + BRIDGE_PLANKS, 8, 5 - BRIDGE_PLANKS]].map((r) => Object.freeze(r))));
 
 /* the ways out of town onto a hunting ground's map: the mill's cellar hatch, the sewer grate */
 export const EXITS = Object.freeze([

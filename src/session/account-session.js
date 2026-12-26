@@ -485,8 +485,7 @@ export class AccountSession {
        station, else the town's idle place; 2027-01-28-town-stands.sql), while it is not hunting. */
     this._towns.set(slot, new TownPresence({ server: this.server, slot, self: () => this.userId,
       hidden: (id) => !!(this.social && this.social.blocks && this.social.blocks.has(id)),
-      busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); }, town: SCENE_MAPS.town,   // training is in town (3226-training-in-its-yard.sql)
-      here: this._here,
+      busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); }, town: SCENE_MAPS.town, here: this._here,   // training is in town (3226-training-in-its-yard.sql)
       timers: this._timers.setInterval ? { setTimer: this._timers.setInterval, clearTimer: this._timers.clearInterval } : null }));
     this._towns.get(slot).stand();
     if (this.viewed === null) this.viewed = slot;

@@ -38,7 +38,7 @@ import { pxCss } from './town-iron/strip.js';
 import { trophiesOf, wallHtml, paintWall } from './town-iron/trophies.js';
 import { headsIn, trophyPicture, trophyMark } from './town-iron/trophy-art.js';
 
-/* the last has a door only once it holds something (./town-iron/trophies.js) */
+/* the last has a door only once it holds something (./town-iron/trophies.js); the Cellar only while it sells or holds an upgrade (`cellarShown`) */
 const ROOMS = Object.freeze(['deed', 'store', 'dummy', 'cellar', 'garden', 'works', 'trophies']);
 /* the property each room opens with; the Garden's and the Cellar's are the server's own (`opens`) */
 const OPENS = Object.freeze({ deed: 0, store: 0, dummy: 1, cellar: 2, garden: 1, works: 1, trophies: 0 });
@@ -55,10 +55,14 @@ const beds = (level) => perk('garden', level, 'farmPlots');
 const lasts = (level) => Math.round(perk('cellar', level, 'buffDuration') * 100);
 const change = (a, b) => t('estate.from_to', { from: a, to: b });
 
+/* a held room (homestead-tiers.js HELD_HOME_ROOMS) nobody bought into sells nothing and does nothing: no door, no sign, no line in what a property unlocks */
+const cellarShown = (r) => (r && (r.level || !r.held) ? r : null);
+const hasDoor = (st, k) => (k === 'cellar' ? !!st.cellar : k === 'trophies' ? st.trophies.length > 0 : true);
+
 /** What the window reads for one paint, the server's. */
 function readHouse(cs, /** @type {{ id: string, by: string, kills: number }[]} */ trophies = []) {
   const home = homeOf(cs), chests = chestsOf(cs), tr = trainingOf(cs), w = hallWorksOf(cs), room = (id) => home.rooms.find((r) => r.room === id) || null;
-  const cellar = room('cellar'), garden = room('garden');
+  const cellar = cellarShown(room('cellar')), garden = room('garden');
   return { cs, trophies, top: trophies.length ? trophies[0].id : null, headed: false, home, chests, tr, dummy: tr && tr.dummy, w, cellar, garden, purse: goldOf(cs), bag: bagOf(cs), bank: bankOf(cs),
     need: { ...OPENS, ...(cellar ? { cellar: cellar.opens } : {}), ...(garden ? { garden: garden.opens } : {}) } };
 }
@@ -67,8 +71,8 @@ const builtChests = (st) => (st.chests ? st.chests.chests.filter((c) => c.built)
 
 /* what a property brings: the rooms it opens, then the rungs that wait on it */
 function unlocksOf(st, n) {
-  const rooms = ['garden', 'works', 'dummy', 'cellar'].filter((k) => st.need[k] === n).map(roomName);
-  const rungs = ['garden', 'cellar'].flatMap((k) => ROOM_RUNGS[k].filter((r) => r.tier === n).map((r) => rungOf(say(r.name))));
+  const rooms = ['garden', 'works', 'dummy', 'cellar'].filter((k) => hasDoor(st, k) && st.need[k] === n).map(roomName);
+  const rungs = ['garden', 'cellar'].filter((k) => hasDoor(st, k)).flatMap((k) => ROOM_RUNGS[k].filter((r) => r.tier === n).map((r) => rungOf(say(r.name))));
   return rooms.concat(rungs).join(', ');
 }
 
@@ -81,11 +85,11 @@ export function boughtWords(cs, offer, label) {
 /* ── THE HOME ── */
 
 const plateValue = (st, k) => (k === 'deed' ? t('estate.property_n', { n: st.home.tier + 1, total: TOP + 1 }) : k === 'store' ? (st.chests ? t('estate.slots', { n: whole(st.chests.cap) }) : '')
-  : k === 'dummy' ? (st.dummy ? t('estate.skills_of', { n: st.dummy.owned.length, total: st.tr.skills.length }) : '') : k === 'cellar' ? (st.cellar && st.cellar.level ? t('estate.plus_pct', { pct: lasts(st.cellar.level) }) : t('house.room_not_built'))
+  : k === 'dummy' ? (st.dummy ? t('estate.skills_of', { n: st.dummy.owned.length, total: st.tr.skills.length }) : '') : k === 'cellar' ? (st.cellar.level ? t('estate.plus_pct', { pct: lasts(st.cellar.level) }) : t('house.room_not_built'))
     : k === 'garden' ? t('estate.plots_more', { count: st.garden ? beds(st.garden.level) : 0 }) : st.w ? t('estate.works_of', { n: st.w.owned, total: st.w.count }) : '');
 
 function platesHtml(st, view, boxes) {
-  return Object.entries(boxes).map(([k, [X, Y, W, H]]) => {
+  return Object.entries(boxes).filter(([k]) => hasDoor(st, k)).map(([k, [X, Y, W, H]]) => {
     const name = k === 'deed' ? tierName(st.home.tier) : roomName(k), says = shut(st, k) ? t('estate.lot', { home: tierName(st.need[k]) }) : plateValue(st, k);
     return '<button type="button" class="ti-room' + (shut(st, k) ? ' is-shut' : '') + '" data-hs-act="room" data-id="' + k + '" aria-pressed="' + (view.room === k && k !== 'deed') + '" aria-label="' + esc(name + ', ' + says) + '" style="' + pxCss({ left: X * 2, top: Y * 2, width: W * 2, height: H * 2 })
       + '"><span class="ti-board"><b>' + esc(name) + '</b><em>' + esc(says) + '</em></span></button>';
@@ -218,7 +222,7 @@ function panelOf(ctx, st, view, sc, ds, ws) {
   if (view.room === 'trophies') return { pan: wallHtml(st.trophies), foot: '' };
   if (view.room === 'garden') return rungPanel(ctx, st, sc, 'garden', [t('estate.farm_plots'), whole(PROPERTY_TIERS[st.home.tier].plots + (st.garden ? beds(st.garden.level) : 0))],
     { one: (n) => t('estate.plots_more', { count: beds(n) - beds(n - 1) }), row: (a, b) => [t('estate.farm_plots'), change(PROPERTY_TIERS[st.home.tier].plots + beds(a), PROPERTY_TIERS[st.home.tier].plots + beds(b))] });
-  if (view.room === 'cellar') return rungPanel(ctx, st, sc, 'cellar', [t('estate.food_lasts'), t('estate.plus_pct', { pct: st.cellar ? lasts(st.cellar.level) : 0 })],
+  if (view.room === 'cellar') return rungPanel(ctx, st, sc, 'cellar', [t('estate.food_lasts'), t('estate.plus_pct', { pct: lasts(st.cellar.level) })],
     { one: (n) => t('estate.plus_pct', { pct: lasts(n) }), row: (a, b) => [t('estate.food_lasts'), change(t('estate.plus_pct', { pct: lasts(a) }), t('estate.plus_pct', { pct: lasts(b) }))] });
   return deedPanel(ctx, st, view, sc);
 }
@@ -239,10 +243,9 @@ function patchHead(root, ctx, st, view) {
   for (const d of root.querySelectorAll('.ti-door')) {
     const id = d.getAttribute('data-id');
     attr(d, 'aria-pressed', String(id === k)); cls(d, 'is-shut', shut(st, id));
-    if (id === 'trophies') prop(d, 'hidden', !st.trophies.length);
+    prop(d, 'hidden', !hasDoor(st, id));
     if (id !== 'trophies' || st.headed) patchPicture(ctx, d.querySelector('i'), id, 27, 22, st.home.tier, st.top);
   }
-  cls(root.querySelector('.ti-doors'), 'is-more', st.trophies.length > 0);
   cls(top, 'is-deed', k === 'deed');
   patchPicture(ctx, top.querySelector('.ti-pic'), k, 48, 46, seen, st.top);
   text(a, k === 'deed' ? t(seen === st.home.tier ? 'estate.property_now' : 'estate.preview') : ''); prop(a, 'hidden', k !== 'deed');
@@ -258,7 +261,7 @@ export function patchIron(root, ctx, sc, repaint) {
   if (!root.querySelector('.ti-scene')) { buildFrame(root, repaint); root.querySelector('.ti-counter').insertAdjacentHTML('afterbegin', DOORS() + HEAD); }
   const st = readHouse(ctx.character, trophiesOf(ctx, repaint)), view = viewOf(sc), ds = dummyScratch(st.cs), ws = worksScratch(st.cs), want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('house') : null;
   if (ROOMS.includes(want)) { view.room = want; view.see = null; }
-  if (view.room === 'trophies' && !st.top) view.room = 'deed';
+  if (!hasDoor(st, view.room)) view.room = 'deed';
   st.headed = !!st.top && headsIn(ctx.doc, (view.room === 'trophies' ? st.trophies : st.trophies.slice(0, 1)).map((o) => o.id), repaint);
   cls(root, 'is-pending', sc.pending || ds.pending || ws.pending);
   keepingFocus(root, () => {

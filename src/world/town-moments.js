@@ -55,7 +55,7 @@ function runner(pts) {
 
 /* ── THE DOG ON THE BRIDGE ── ms: it runs under the hero's feet, the hero stumbles to the rail, goes over it, is under, wades out, drips */
 const TRIP = Object.freeze({ dart: 1000, stumble: 480, over: 640, under: 620, drip: 1100 });
-const WADE_TILES_PER_S = 1.7, DEEP_PX = 21, SHALLOW_PX = 7, OVER_RAIL_PX = 26;
+const WADE_TILES_PER_S = 1.7, DEEP_PX = 21, SHALLOW_PX = 7, OVER_RAIL_PX = 30;
 
 function dogTrip(map, sprites, row) {
   const folk = createTownFolk(map, sprites, [row.dog]);
@@ -125,20 +125,26 @@ function ring(out, cx, cy, r, tone, gap = 0) {
     out.push({ x: cx + Math.round(Math.cos(a) * r), y: cy + Math.round(Math.sin(a) * r * 0.45), tone });
   }
 }
+const dab = (out, x, y, w, h, tone) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push({ x: x + i, y: y + j, tone }); };
 function splash(out, cx, cy, ms) {
-  const k = ms / 720;
-  if (k < 1) {
-    for (let i = 0; i < 46; i++) {
-      const a = (i / 46) * Math.PI * 2, s = 0.55 + 0.45 * luck('w' + i), up = 25 + 22 * luck('u' + i), h = up * 4 * k * (1 - k) * (0.6 + 0.4 * s);
-      const x = cx + Math.round(Math.cos(a) * 21 * s * k), y = cy + Math.round(Math.sin(a) * 9 * s * k - h);
-      if (y > cy + 8) continue;
-      const tone = i % 3 ? 'frost' : 'spark';
-      out.push({ x, y, tone }, { x, y: y + 1, tone: i % 2 ? 'steel' : tone });
-      if (i % 3 === 0) out.push({ x: x + 1, y, tone }, { x: x + 1, y: y + 1, tone: 'steel' });
-    }
-    if (k < 0.55) for (let x = -7; x <= 7; x++) for (let h = 0; h < (14 - Math.abs(x) * 1.6) * Math.sin(Math.PI * k / 0.55); h++) out.push({ x: cx + x, y: cy - h, tone: (x * 7 + h * 5) % 4 ? 'frost' : 'spark' });
+  const k = ms / 760;
+  /* foam where it went in: broken dabs thrown outward, thinning */
+  if (k < 1.1) for (let i = 0; i < 34; i++) {
+    const a = luck('a' + i) * Math.PI * 2, r = 3 + (6 + 9 * luck('r' + i)) * Math.min(1, k * 1.6);
+    if (luck('g' + i) < k - 0.25) continue;
+    dab(out, cx + Math.round(Math.cos(a) * r), cy + Math.round(Math.sin(a) * r * 0.45), 2 + (i % 2), 1, i % 3 ? 'frost' : 'spark');
   }
-  for (const d of [0, 260, 540]) { const t = (ms - d) / 900; if (t > 0 && t < 1) ring(out, cx, cy + 1, 5 + 20 * t, t < 0.5 ? 'frost' : 'steel', t < 0.35 ? 0 : t < 0.7 ? 4 : 2); }
+  /* the crown: sheets of water flung up and out, each a head and the drops it trails, falling back */
+  if (k < 1) for (let i = 0; i < 20; i++) {
+    const a = ((i + luck('t' + i)) / 20) * Math.PI * 2, out1 = 9 + 13 * luck('w' + i), up = 16 + 20 * luck('u' + i);
+    for (let j = 0; j < 4; j++) {
+      const q = k * 1.05 - j * 0.045;
+      if (q <= 0 || q >= 1) continue;
+      const x = cx + Math.round(Math.cos(a) * (4 + out1 * q)), y = cy + Math.round(Math.sin(a) * (2 + out1 * 0.4 * q) - up * 4 * q * (1 - q));
+      dab(out, x, y, j < 2 ? 2 : 1, j < 2 && q < 0.7 ? 2 : 1, j === 0 ? 'spark' : j < 3 ? 'frost' : 'steel');
+    }
+  }
+  for (const d of [80, 330, 600]) { const t = (ms - d) / 950; if (t > 0 && t < 1) ring(out, cx, cy + 1, 7 + 19 * t, t < 0.45 ? 'frost' : 'steel', t < 0.25 ? 0 : t < 0.65 ? 4 : 2); }
 }
 
 export function createTownMoments(map, sprites, rows = MOMENTS[map.id] || []) {

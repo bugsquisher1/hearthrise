@@ -23,7 +23,7 @@ export const MOMENTS = Object.freeze({
     Object.freeze({
       id: 'dog_trip', oneIn: 12, restMs: 240000, catchUp: 1.9,
       gate: Object.freeze([...at(85, 48), ...at(96, 53)]), at: at(90, 0)[0], near: 7,
-      rail: 51.6, splash: Object.freeze([at(90, 0)[0], 55.3]), banks: Object.freeze({ e: tile(93, 56), w: tile(87, 56) }),
+      rail: 51.6, splash: Object.freeze([at(90, 0)[0], 54.7]), banks: Object.freeze({ e: tile(93, 55), w: tile(87, 55) }),
       dog: Object.freeze({ id: 'town_dog', body: 'folk_dog', speed: 2.2, offsetMs: 0,
         route: Object.freeze([stop(96, 48, 24000, 'sw'), stop(96, 48, 16000, 's'), stop(85, 48, 21000, 'se'), stop(85, 48, 17000, 's')]) }),
     }),

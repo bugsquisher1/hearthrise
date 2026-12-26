@@ -487,6 +487,12 @@ jobs:
         run: |
           node tests/at-work.mjs
           node tools/mutant-gate.mjs node tests/at-work.mjs --mutate
+      # tests/town-moments.mjs
+      - name: Town moments - a hero falls off the bridge now and then, and is never slowed by it
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/town-moments.mjs
+          node tools/mutant-gate.mjs node tests/town-moments.mjs --mutate
       # tests/town-trips.mjs
       - name: Town trips - a hero at work carries its goods past the Hearth, the same in every browser
         if: ${{ !cancelled() }}

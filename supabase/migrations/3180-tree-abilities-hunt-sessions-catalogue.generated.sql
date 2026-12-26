@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 0843ef6a3352034460274d55811ad60e60ac25692b075aa4d7d6e42257d4a883
+--   digest: 95021caa53eb00a3483d7488a6ed00c808f8bbdbc463af70692a8509625bfadb
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1574 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 95 abilities, 10 action-set options, 39 hunt grounds
@@ -1234,7 +1234,7 @@ insert into public.hr_hunt_target_modes (mode) values
   ('weakest');
 delete from public.hr_hunt_abilities;
 insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord, takes, pair) values
-  ('all_together', array['ranged']::text[], 'offense', 20000, 20, null, 1, true, 49, null, 'flame_volley'),
+  ('all_together', array['ranged']::text[], 'offense', 15000, 20, null, 1, true, 49, null, 'flame_volley'),
   ('anvil_drop', array['club']::text[], 'offense', 25000, 20, 'chalked_earth_rune', 0, true, 24, null, 'stagger'),
   ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 80, null, null),
   ('arrowfall', array['ranged']::text[], 'offense', 10000, 12, null, 3, true, 42, null, 'raking_shot'),

@@ -47,4 +47,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(1.8, [6, -4], 7, 'flake', 'atmos-stream', 'atmos-spore')),
     dust: box(dust('atmos-ash', 2, 6, 17, 8), dust('atmos-ash', 35, 7, 20, 8), dust('atmos-ash', 41, 24, 14, 6), dust('atmos-ash', 21, 16, 12, 7), dust('atmos-ash', 5, 24, 9, 6), dust('atmos-ash', 20, 30, 12, 6)),
   }),
+  /* the fell: the wind comes down the log slide with the sawdust on it, and dust under every load */
+  hobbs_fell: row({
+    drift: box(drift(1.5, [16, 12], 8, 'flake', 'atmos-leaf-gold', 'atmos-blade-lit')),
+    dust: box(dust('atmos-dust', 5, 28, 14, 8), dust('atmos-leaf-gold', 29, 28, 17, 8), dust('atmos-dust', 45, 20, 13, 8), dust('atmos-dust', 31, 12, 14, 8), dust('atmos-dust', 3, 12, 13, 9), dust('atmos-dust', 10, 3, 17, 7)),
+  }),
 });

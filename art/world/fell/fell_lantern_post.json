@@ -1,0 +1,36 @@
+{
+  "id": "fell_lantern_post",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "fell_lantern_post.png",
+  "frame": [
+    32,
+    53
+  ],
+  "anchor_px": [
+    16,
+    52
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_1_direction_object",
+    "object": "d833a8e3-1c76-4e85-80f6-cafc0c023ca1"
+  },
+  "notes": "Hobb's Fell: a lantern on a pine post, lit so the crew can cut after dark (warren/cw_lantern_post, every line of it its own).",
+  "drawn": "tools/world-art/fell-ground.mjs",
+  "of": "warren/cw_lantern_post"
+}

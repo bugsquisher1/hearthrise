@@ -21,6 +21,8 @@ export const LIT_PROPS = Object.freeze({
   ih_brazier: [4, 'brazier'],
   /* the Muster Barrows: the lanterns left on the graves burn cold */
   mu_grave_lantern: [5, 'gravelight'],
+  /* Hobb's Fell: lanterns down the yards, and the pitch on the boil */
+  fell_lantern_post: [5, 'lamp'], fell_pitch_fire: [4, 'hearth'],
   /* the Warrens: the goblins' lanterns, and the copper on the boil */
   cw_lantern_post: [3.5, 'lamp'], cw_melting_pot: [4.5, 'hearth'], cw_stew: [1.5, 'ember'], cw_candle_skull: [1.5, 'candle'],
   havora_cook_spit: [2.5, 'hearth'], havora_cook_cauldron: [2, 'hearth'], havora_bread_oven: [2.5, 'hearth'],

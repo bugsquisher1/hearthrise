@@ -8,7 +8,7 @@
 //   dimmed         spare: what Sell Spare Gear would sell
 // What a piece is to whom is ../gear-use.js. The look is styles/iron.css (.gm-marks).
 //   marksHtml(ctx, cs, x, use)   the marks as a string, for a grid written whole (All Heroes)     x: { id, piece?, eq? }
-//   markSquare(el, ctx, cs, x)   the marks on a square that stands: Inventory, Storage, the Shop, the Hunt Report
+//   markSquare(el, ctx, cs, x, use)   the marks on a square that stands: Inventory, Storage, the Shop, the Hunt Report (`use`: what its own press does)
 //   patchView(press, ctx)        the View Upgrades press of a window: it opens All Heroes on its Gear tab
 //   paintFaces(root, ctx)        draws the faces the strings left          keyHtml(ctx)   what each mark means
 // ════════════════════════════════════════════════════════════════════════
@@ -54,8 +54,8 @@ export function marksHtml(ctx, cs, x, u) {
 }
 
 /** The marks on a square already in the page; a square that holds no gear loses them. */
-export function markSquare(el, ctx, cs, x) {
-  const read = gearRead(ctx), use = useOfSquare(read, cs, x), html = marksHtml(ctx, cs, x, use);
+export function markSquare(el, ctx, cs, x, u = null) {
+  const read = gearRead(ctx), use = u || useOfSquare(read, cs, x), html = marksHtml(ctx, cs, x, use);
   let at = el.querySelector(':scope > .gm-at');
   if (!at) { if (!html) return use; at = el.ownerDocument.createElement('span'); at.className = 'gm-at'; el.append(at); }
   markup(at, html);

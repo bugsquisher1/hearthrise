@@ -204,7 +204,8 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('BK-13')) {
       const at = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: iron, answer: { hr_hunt_log: () => LOG },
-        mutateEnv: (e) => { e.danger = { risk: 'steady', held: { mill_cellar: 2 }, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 1, step: 2, cool: 0 } }; } }), { page } = at;
+        mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer';   /* the Mill Cellar's plate says no Depth: it is the tutorial */
+          e.danger = { risk: 'steady', held: { millrace_sewer: 2 }, playing: { hunt: 'millrace_sewer', from: 'steady', risk: 'steady', start: 1, step: 2, cool: 0 } }; } }), { page } = at;
       const open13 = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-hs-win')).join());
       if (!at.up || !(await wait(page, () => !!document.querySelector('.ht-bar.is-iron .ht-depth')?.textContent, null, 9000))) fails.push('BK-13 no Depth on the hunt plate');
       else {

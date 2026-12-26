@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/ground-loot.js src/session/piece-sections.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/ground-loot.js src/session/piece-sections.js src/world/core/wind.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -83,6 +83,8 @@
 //   SC-34 THE SCREEN'S KICK (lane/visual-alive-1211): a heavy blow on or by the viewed hero jolts the World whole art px, then rests
 //   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): drips off a wall's foot, the
 //         shimmer on its sewage, dust only in torchlight, all whole pixels on the beat; Idle animations off draws none
+//   SC-44 THE WIND ON AN OPEN GROUND (src/data/world/hunt-wind.js): each row names a real hunting ground and real tones, its ripples lie on open brook only,
+//         its wheat bends as a gust passes and stands up again, dust rises only from walking feet in a dirt yard, and Particles off leaves the brook alone
 //   SC-17 THE EFFECTS SLIDERS (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"): a slider set in Settings
 //         (settings-model.js write) is put to the server with the residue, and a reload (a new session on the envelope whose
 //         client_state holds it) draws each effect at its OWNER's opacity: the viewed hero's, another hero's, a monster's (0 draws
@@ -158,6 +160,8 @@ async function load(base) {
     RAT: (await u('src/data/monster-art.js')).HUNT_ART_ALIAS.rat || 'rat',
     MON: await u('src/data/monsters.js'),
     ATD: await u('src/data/world/hunt-atmos.js'),
+    WI: await u('src/world/core/wind.js'),
+    WID: await u('src/data/world/hunt-wind.js'),
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
     SM: await u('src/shell/settings-model.js'),
@@ -1241,6 +1245,30 @@ async function rules(M) {
     ok('SC-31', list.atmos && list.atmos.floor.length === d0.floor.length, 'the hunt\'s draw list must carry its air');
   }
 
+  { // SC-44: THE WIND (src/data/world/hunt-wind.js, src/world/core/wind.js), over every ground that has a row
+    const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
+    for (const [id, row] of Object.entries(M.WID.HUNT_WIND)) {
+      const src = M.MAPS.WORLD_MAPS.find((m) => m.id === id);
+      ok('SC-44', !!src && src.kind === 'hunt', id + ' must be a hunting ground');
+      const map = M.MC.compileMap(src, M.tables), view = { ox: 0, oy: 0, w: map.w * 32, h: map.h * 32 };
+      const at = (t, o) => M.WI.windDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o), all = (d) => d.floor.concat(d.air, d.glow);
+      const brook = (x, y) => map.ground[y * map.w + x] === 'brook', beat = M.WID.WIND_BEAT_MS;
+      const water = all(at(9000, { bits: 'off' }));
+      ok('SC-44', water.length > 0 && water.every((r) => brook(Math.floor(r.x / 32), Math.floor(r.y / 32)) && brook(Math.floor((r.x + r.w - 1) / 32), Math.floor((r.y + r.h - 1) / 32))),
+        id + ': with Particles off only ripples are left, each on the open brook');
+      const some = all(at(9000)), less = all(at(9000, { bits: 'less' }));
+      ok('SC-44', some.length > less.length && less.length > water.length, id + ': Fewer particles draws fewer');
+      ok('SC-44', some.every((r) => [r.x, r.y, r.w, r.h, r.n].every(Number.isInteger) && r.w > 0 && r.h > 0 && css.includes('--world-' + r.tone + ':')), id + ': every piece is whole art px in a tone of tokens.css');
+      ok('SC-44', JSON.stringify(at(9000)) === JSON.stringify(at(9000 + beat / 2)) && JSON.stringify(at(9000)) !== JSON.stringify(at(9000 + beat)), id + ': the wind moves on its beat and only on it');
+      const [dx, dy, dw, dh] = row.dust[0].box, foot = { x: Math.floor(dx + dw / 2), y: Math.floor(dy + dh / 2), dir: 'e' }, n = (u) => all(at(9000, { units: u })).length - some.length;
+      ok('SC-44', n([{ ...foot, anim: 'walk' }]) > 0 && n([{ ...foot, anim: 'idle' }]) === 0 && n([{ x: 0, y: 0, dir: 'e', anim: 'walk' }]) === 0, id + ': dust rises from walking feet in a dirt yard and nowhere else');
+    }
+    /* a gust goes by: over a round of it each stretch of Wickstead's wheat bends, then stands still */
+    const farm = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'wickstead'), M.tables), [wx, wy, ww, wh] = M.WID.HUNT_WIND.wickstead.gust.beds[0].box;
+    const ears = Array.from({ length: 80 }, (_, k) => M.WI.windDraws(farm, k * 125, { ox: wx * 32, oy: wy * 32, w: ww * 32, h: wh * 16 }, 32, { floor: [], air: [], glow: [] }).floor.filter((r) => r.tone === 'atmos-ear').length);
+    ok('SC-44', Math.max(...ears) > 20 && Math.min(...ears) === 0, 'the wheat must bend and stand up again: ' + Math.min(...ears) + ' to ' + Math.max(...ears) + ' ears');
+  }
+
   { // SC-17: the Effects sliders, set in Settings, put with the residue, back on a reload, drawn by owner
     const clock = { t: C0 };
     const e = envelope(7, S0);
@@ -1583,6 +1611,9 @@ const MUTANTS = [
   ['a critical hit of an element draws no spark of its own (SC-30)', 'src/hunt-view/scene.js', '? null : id, ev.crit && !ev.dot ? HIT_FX.crit : null])', '? null : id])'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
+  ['a ripple runs up the bank (SC-44)', 'src/world/core/wind.js', '.every(([i, j]) => brook(x + i, y + j))', '.some(([i, j]) => brook(x + i, y + j))'],
+  ['a hero standing still raises dust (SC-44)', 'src/world/core/wind.js', "if (!u || u.anim !== 'walk') continue;", 'if (!u) continue;'],
+  ['the wheat never stands up again (SC-44)', 'src/world/core/wind.js', 'into < long ? Math.sin((Math.PI * into) / long) : 0', '1'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'alpha = o.alphaOf(e.by)', 'alpha = 1'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
   ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) dropsOf(', 'if (spot && 0) dropsOf('],

@@ -544,3 +544,5 @@
 {"id":"217bb57f","on":"2026-12-26","move":{"town":{"gzipBytes":81}},"why":"a boss's empty room asks for its hunt's end at once (session/live-link.js _noteBossEnd): the Hunt Report follows in about 4 s, not up to 15"}
 {"id":"75fdc6b5","on":"2026-12-26","move":{"town":{"gzipBytes":402}},"why":"standing heroes, townsfolk and monsters breathe at one calm pace instead of panting (src/render/motion.js breathFrame, data/world/motion.js BREATH): every figure in the first town asks it"}
 {"id":"188c4e31","on":"2026-12-26","move":{"town":{"gzipBytes":353}},"why":"tree shadows kept in a layer of their own and lamp light painted only where lamps are: Meadowbrook Thicket 26 to 42 fps at 4x CPU"}
+{"id":"7d18fe2e","on":"2026-12-26","move":{"town":{"gzipBytes":445}},"why":"packs at rest: the camera's look to the next pack and the door that fetches the rest of it after the town (src/hunt-view/pack-door.js)"}
+{"id":"999abe19","on":"2026-12-26","move":{"town":{"gzipBytes":156}},"why":"the Hunt Report opens in a turn of its own (a 200 ms stop is now two shorter ones), and a hero switch and the walk home reuse the lamps and snow already worked out"}

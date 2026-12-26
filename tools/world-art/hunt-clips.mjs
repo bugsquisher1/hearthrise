@@ -314,7 +314,7 @@ function withHits(base, hits) {
   return rows;
 }
 /* drawn again whole on 2026-12-25 (import-first-grounds-2026-12-25.mjs), under new ids or over their old sheets: nothing here is laid on them */
-const GONE = new Set(['hunt/rat', 'hunt/cistern_spider', 'hunt/culvert_bat', 'hunt/kobold_tosher', 'hunt/rat_king', 'sewer/drain_rat', 'sewer/sump_slime',
+export const GONE = new Set(['hunt/rat', 'hunt/cistern_spider', 'hunt/culvert_bat', 'hunt/kobold_tosher', 'hunt/rat_king', 'sewer/drain_rat', 'sewer/sump_slime',
   ...['briarcoat_wolf', 'dire_gray', 'grayjaw', 'gray_whelp', 'gray_wolf', 'orchard_boar'].map((id) => 'forest/' + id), ...['barn_spider', 'barn_wasp', 'granary_rat', 'turncoat'].map((id) => 'stead/' + id),
   ...['carrion_crow', 'glade_poacher', 'walking_vine', 'goblin_sluicer', 'brook_bear', 'rook_poacher'].map((id) => 'glade/' + id),
   ...['lost_visitor', 'quickthorn', 'rosehip', 'topiary_bull', 'sir_yew'].map((id) => 'mazefolk/' + id),

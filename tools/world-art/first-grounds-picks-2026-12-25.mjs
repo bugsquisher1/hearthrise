@@ -37,7 +37,7 @@ export const PICKS = Object.freeze({
     mirror: { attack: { e: 'w' } } },   // facing east the mace came out of his mouth
   /* THE SEWER. Eyes opened on the Drain Rat's back when it walked away, and a moon rose over two of its deaths. */
   sewer_rat: { from: 'drain_rat', set: 'sewerfolk', cls: 'hound', lift: 1, swap: { attack: { n: 'hit' } }, mirror: { idle: { ne: 'nw' } },
-    clips: { walk: { by: { n: [1, 0, 1, 0] } }, attack: { by: { se: [1, 2, 3, 5, 6, 0] } }, death: { by: { n: [1, 2, 3, 4, 5, 6], se: [1, 2, 3, 4, 5, 6], sw: [1, 2, 3, 4, 5, 6] } } } },
+    clips: { walk: { by: { n: [1, 1, 0, 0, 1, 1, 0, 0] } }, attack: { by: { se: [1, 2, 3, 5, 6, 0] } }, death: { by: { n: [1, 2, 3, 4, 5, 6], se: [1, 2, 3, 4, 5, 6], sw: [1, 2, 3, 4, 5, 6] } } } },
   /* its wings turned brown from the side, and it never fell seen from behind */
   sewer_bat: { from: 'culvert_bat', set: 'sewerfolk', cls: 'great_flier', hover: 8, swap: { attack: { e: 'walk' } }, mirror: { attack: { w: 'e' }, hit: { w: 'e' }, death: { se: 'sw', nw: 'sw' } }, turn: { death: { ne: 'e', n: 's' } } },
   /* its death flashed blue and grew horns: it sinks into its own puddle instead */
@@ -48,7 +48,7 @@ export const PICKS = Object.freeze({
     turn: { attack: { nw: 'w', ne: 'e' } }, clips: { attack: { by: { n: [1, 2, 4, 8, 8, 0], se: [1, 2, 2, 5, 5, 8], w: [1, 2, 3, 6, 7, 8] } } } },
   /* drawn without the green glass on its back, which no clip could hold still, and marked again here; a flash burst from its flinch, so it ducks as its bite starts */
   sewer_spider: { from: 'cistern_plain', set: 'sewerfolk', cls: 'hound', spindly: 6, mark: [8, 12], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { se: 'sw', e: 'w', ne: 'nw' }])),
-    swap: { hit: { s: 'attack' } }, clips: { walk: { by: { s: [1, 2, 3, 4, 3, 2], sw: [0, 4, 5, 6, 7, 8] } }, attack: { by: { w: [1, 2, 3, 5, 7, 8], sw: [1, 3, 4, 5, 5, 8] } }, hit: { by: { s: [1, 2, 2, 1, 0], sw: [1, 2, 2, 1, 0] } } } },
+    swap: { hit: { s: 'attack' } }, clips: { walk: { by: { s: [1, 2, 3, 4, 4, 3, 2, 1], sw: [0, 4, 4, 5, 6, 7, 8, 8] } }, attack: { by: { w: [1, 2, 3, 5, 7, 8], sw: [1, 3, 4, 5, 5, 8] } }, hit: { by: { s: [1, 2, 2, 1, 0], sw: [1, 2, 2, 1, 0] } } } },
   /* MEADOWBROOK THICKET. */
   gray_whelp: { from: 'gray_whelp_b', set: 'forest', cls: 'vermin', newest: true, shrink: 2 / 3 },
   gray_wolf: { from: 'gray_wolf', set: 'forest', cls: 'beast', newest: true, shrink: 3 / 4 },
@@ -68,8 +68,10 @@ export const PICKS = Object.freeze({
   glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
   walking_vine: { from: 'walking_vine', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
   goblin_sluicer: { from: 'goblin_sluicer', set: 'glade', cls: 'hound', newest: true, shrink: 5 / 8 },
-  brook_bear: { from: 'brook_bear', set: 'glade', cls: 'beast_wide', newest: true, shrink: 7 / 8 },
-  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', newest: true },
+  /* its walk up and to the right was drawn from straight behind, though it stands and strikes there from the side */
+  brook_bear: { from: 'brook_bear', set: 'glade', cls: 'beast_wide', newest: true, shrink: 7 / 8, turn: { walk: { ne: 'e' } } },
+  /* down and to the right he stood with the bow in his other hand and set it down between shots */
+  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', newest: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
   /* THE MAZE. */
   lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
   quickthorn: { from: 'quickthorn', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 3 },
@@ -78,7 +80,8 @@ export const PICKS = Object.freeze({
   sir_yew: { from: 'sir_yew', set: 'mazefolk', cls: 'champion', newest: true, shrink: 7 / 8 },
   /* BELLSTONE CUT. */
   pit_drowned: { from: 'pit_drowned', set: 'bellstone', cls: 'brute', newest: true, shrink: 3 / 4 },
-  banded_deserter: { from: 'banded_deserter', set: 'bellstone', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  /* up and to the left he walked with the axe in his other hand */
+  banded_deserter: { from: 'banded_deserter', set: 'bellstone', cls: 'brute_wide', newest: true, shrink: 7 / 8, turn: { walk: { nw: 'n' } } },
   cut_jackdaw: { from: 'cut_jackdaw', set: 'bellstone', cls: 'hound', newest: true, shrink: 3 / 4, mirror: { idle: { e: 'w' } } },
   turncoat_bowman: { from: 'turncoat_bowman', set: 'bellstone', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
   sergeant_brill: { from: 'sergeant_brill', set: 'bellstone', cls: 'champion', newest: true },

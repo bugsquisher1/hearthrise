@@ -134,7 +134,7 @@ export const ITEM_TEXT = Object.freeze({
   cook_it: 'Cookable (requires {skill} {level})',
   plant_it: 'Plant it on the Farm',
   cache_open: 'Open in town: keep 1 of {count}',
-  train_open: 'Open in Training: {hours}h of 200% {skill} XP',
+  train_open: 'Open in Training: {hours}h of 300% {skill} XP',
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',

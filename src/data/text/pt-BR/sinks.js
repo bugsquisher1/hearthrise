@@ -68,7 +68,7 @@ export const SINKS = {
   gear_price: '{gold} gp',
   gear_price_short: '{gold} gp, faltam {short}',
   gear_today: 'Comprados hoje: {today} / {max}',
-  gear_card: 'Efeito: 200% de XP de {skill} durante o treino',
+  gear_card: 'Efeito: 300% de XP de {skill} durante o treino',
   gear_busy_buy: 'Comprando…',
   gear_busy_open: 'Abrindo…',
   gear_bought: 'Comprado: {item}',

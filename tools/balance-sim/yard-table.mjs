@@ -3,7 +3,7 @@
 //
 // TYLER'S RULING (2026-11-14, final): "Training should also be the same RATE for every skill/level, not comparative to hunting grounds.
 // The rate should be the same regardless of the characters skill or level", "i do not want it to cost stamina", "training with the
-// weapon should be 2:1". The designer's numbers (PRIORITY_BOARD "2026-11-14 Training: one fixed rate, training items at 200%"): 30,000
+// weapon should be 2:1". The designer's numbers (PRIORITY_BOARD "2026-11-14 Training: one fixed rate, training items at 200%"; 300% since 2026-12-26): 30,000
 // skill XP an hour, 60,000 with a training item, labelled 200%. This replaces the 0.40x-of-a-fitting-hunt gate the 11-13 spec had: the
 // rate no longer reads hunting at all, so the gate is that the rate IS the rate, everywhere. THE DEFENSE DIAL (the designer, lane/d-skill-dials
 // 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT" intended): Defense trains at 15% of it, 4,500 an hour and
@@ -34,11 +34,11 @@ export const POINTS = Object.freeze([[10, 10], [30, 30], [56, 56], [110, 80]]);
 export const ROLES = Object.freeze({ melee: 'melee_dps', ranged: 'ranger', magic: 'mage', defense: 'tank' });
 const COMBAT = ['melee', 'ranged', 'magic', 'defense'];
 /* THE RULING'S NUMBERS, held HERE and not read from the data: the gate checks that the data and the engine pay what Tyler ruled, so a
-   change to the rate changes this line in the same commit, on purpose (the designer's 30,000; Tyler's "2:1" with the item; the designer's
-   Defense dial, 15%: 4,500 and 9,000; 2026-12-19, lane/dummy-faster: 36,000, so 72,000 with the item and Defense 5,400 and 10,800). */
+   change to the rate changes this line in the same commit, on purpose (the designer's 30,000; Tyler's "2:1" with the item, 3:1 since 2026-12-26 "lets triple that"; the designer's
+   Defense dial, 15%: 4,500 and 9,000; 2026-12-19, lane/dummy-faster: 36,000, so 108,000 with the item and Defense 5,400 and 16,200). */
 export const RATE = 36000;
-export const ITEM_RATE = 72000;
-export const SKILL_RATES = Object.freeze({ melee: [RATE, ITEM_RATE], ranged: [RATE, ITEM_RATE], magic: [RATE, ITEM_RATE], defense: [5400, 10800] });
+export const ITEM_RATE = 108000;
+export const SKILL_RATES = Object.freeze({ melee: [RATE, ITEM_RATE], ranged: [RATE, ITEM_RATE], magic: [RATE, ITEM_RATE], defense: [5400, 16200] });
 
 /** The gate's rows on the tree at `root`: [{ skill, place, level, skillLevel, item, xp, want, other, levelXp, coin, items, cut }]. */
 export async function yardTable(root, o = {}) {
@@ -79,7 +79,7 @@ function print(rows) {
   console.log('  skill    place  Level skill  item   XP an hour   want   one window   off');
   for (const r of rows) {
     const bad = off([r]).length;
-    console.log('  ' + r.skill.padEnd(8) + r.place.padEnd(7) + String(r.level).padStart(5) + String(r.skillLevel).padStart(6) + (r.item ? '  200%' : '      ')
+    console.log('  ' + r.skill.padEnd(8) + r.place.padEnd(7) + String(r.level).padStart(5) + String(r.skillLevel).padStart(6) + (r.item ? '  300%' : '      ')
       + String(r.xp).padStart(12) + String(r.want).padStart(8) + String(r.cut).padStart(13) + (bad ? '   OFF ' + JSON.stringify({ other: r.other, levelXp: r.levelXp, coin: r.coin, items: r.items, played: r.playedMs }) : ''));
   }
 }
@@ -130,7 +130,7 @@ async function selftest() {
     let rows;
     try { rows = await yardTable(root, { points: [[30, 30]], skills: ['melee', 'defense'], places: ['yard'], cut: false }); } finally { done(); }
     const red = off(rows).length > 0;
-    console.log('  ' + (red === wantRed ? 'ok  ' : 'BAD ') + name + ': ' + rows.map((r) => r.skill + (r.item ? ' 200% ' : ' ') + r.xp + (r.other.length ? ' +' + r.other.join(',') : '')).join(', '));
+    console.log('  ' + (red === wantRed ? 'ok  ' : 'BAD ') + name + ': ' + rows.map((r) => r.skill + (r.item ? ' 300% ' : ' ') + r.xp + (r.other.length ? ' +' + r.other.join(',') : '')).join(', '));
     if (red !== wantRed) bad++;
   }
   console.log(bad ? 'yard-table --selftest: ' + bad + ' case(s) wrong' : 'yard-table --selftest: the gate reads green on the rate and red off it');

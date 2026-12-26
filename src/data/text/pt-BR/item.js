@@ -100,7 +100,7 @@ export const ITEM = {
   cook_it: 'Pode ser cozido (requer {skill} {level})',
   plant_it: 'Plante na Fazenda',
   cache_open: 'Abra na cidade: fique com 1 de {count}',
-  train_open: 'Abra em Treino: {hours} h de 200% de XP de {skill}',
+  train_open: 'Abrir no Treino: {hours} h, 300% de XP ({skill})',
   outfit_unlocks: 'Libera o traje {outfit} para este herói',
   house_asks: 'Usado para construir a Casa',
   temper_asks: 'Usado na têmpera de equipamento',

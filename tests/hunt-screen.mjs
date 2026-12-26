@@ -1239,7 +1239,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         s.env.training = { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12,
           quotes: [{ skill: 'melee', level: 20, fee_h: 170, xp_h: 30000, hours_to_next: 1 }],
           run: { skill: 'melee', where: 'yard', since: iso(20 * 60000), fee_h: 170, paid: 340, boosted: false, boost_ms: 0 },
-          last_stop: null, rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
+          last_stop: null, rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 20 }, gear: [], offers: [], shop: { on: false, today: 0, max: 10 } };
         await pushEnvelope(page, s);
         const read = () => page.evaluate(() => {
           const shown = (n) => !!n && n.getClientRects().length > 0;

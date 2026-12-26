@@ -42,11 +42,11 @@ export const YARD_TEXT = Object.freeze({
   ends: 'Training Ends',
   tip_progress: 'Progress to Next Level',
   xp_h: 'XP/h',
-  xp_h_double: '{xp} (Double)',
+  xp_h_boosted: '{xp} (Triple)',
   hourly_fee: 'Hourly Fee',
   time_to: 'Time to {skill} {level}',
   /* THE TRAINING ITEMS */
-  items_note: 'Not needed to train. An item doubles XP while its hours last.',
+  items_note: 'An item triples XP until its time runs out.',
   items_closed: 'Training items are not for sale yet.',
   items_limit: 'Daily limit reached. Resets in {time}.',
   items_short: 'Need {gold} More gp',
@@ -128,7 +128,7 @@ export const YARD_TEXT = Object.freeze({
   tip_cost: 'Paid at the start of each hour. The hourly fee is {fee} gp now.',
   tip_cost_later: 'Paid at the start of each hour. The hourly fee is {fee} gp now and {later} gp at {skill} {level}.',
   tip_unused: 'The last hour is paid in full. {time} of it is not used.',
-  tip_xp_items: 'Includes {time} of double XP from training items.',
+  tip_xp_items: 'Includes {time} of triple XP from training items.',
   tip_xp_plain: 'No training items used.',
   /* HOUR BY HOUR */
   after_h: 'After {n}h',
@@ -143,8 +143,8 @@ export const YARD_TEXT = Object.freeze({
   tip_line: 'Numbers mark each new {skill} level.',
   tip_line_boost: 'Bright: boosted XP for {time}.',
   tip_line_end: 'Training ends after {time}.',
-  double_then: 'Double XP for {time}, then normal XP.',
-  double_all: 'Double XP for all of this time.',
+  boost_then: 'Triple XP for {time}, then normal XP.',
+  boost_all: 'Triple XP for all of this time.',
   /* THE FOOT: the gold, how the last session ended, the press, and `why_*` it is off */
   gold: 'Available Gold',
   time_trained: 'Time Trained',

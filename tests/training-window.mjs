@@ -19,9 +19,9 @@
 //         Unlock is off with the words; with the gold, Unlock asks first, then ONE hr_house_dummy_unlock at the price seen
 //   TR-5  SIZES: no text under 12 px, nothing off the screen, desktop 1440x900 and the 922x423 sheet
 //   TR-6  THE RATE AND THE ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14), labels with the server's numbers: the quote reads the
-//         server's XP/h (200% while the item time runs), the item box the hours left, the sealed one held and the Arms Master's rows;
+//         server's XP/h (300% while the item time runs), the item box the hours left, the sealed one held and the Arms Master's rows;
 //         each skill's quote is its own rate and says itself whether it is the item's (1201-defense-yard-rate.sql: Defense 15%, so
-//         9,000 Defense XP/h on its item reads "at 200%" and the weapon skill's plain rate beside it does not);
+//         13,500 Defense XP/h on its item reads "at 300%" and the weapon skill's plain rate beside it does not);
 //         Buy sends ONE hr_training_gear_buy naming the slot, the item, the price SEEN and a key; the switch ONE
 //         hr_training_gear_switch; Open's refusal (hours still left) reads in words; under Level 10, Start is off with the Level; the
 //         items closed, no press shows and the note says so
@@ -77,9 +77,9 @@ const SECTION = (o) => Object.assign({ skills: ['melee', 'ranged', 'magic', 'def
 /* THE ITEMS' KEYS (2027-04-23-training-gear.sql hr_training_section): the rate, the hero's items a skill each, the Arms Master's rows, the day. */
 const WORD = { melee: 'sword', ranged: 'bow', magic: 'wand', defense: 'shield' };
 const GEAR = (o) => Object.assign({
-  rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 20 },
-  /* each skill's own rate (1201: Defense 15%, 4,500), the item's (200%) on the Sword's skill, and the quote says which */
-  quotes: QUOTES.map((q) => Object.assign({}, q, { xp_h: q.skill === 'melee' ? 60000 : q.skill === 'defense' ? 4500 : 30000, item: q.skill === 'melee' })),
+  rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 20 },
+  /* each skill's own rate (1201: Defense 15%, 4,500), the item's (300%) on the Sword's skill, and the quote says which */
+  quotes: QUOTES.map((q) => Object.assign({}, q, { xp_h: q.skill === 'melee' ? 90000 : q.skill === 'defense' ? 4500 : 30000, item: q.skill === 'melee' })),
   gear: ['melee', 'ranged', 'magic', 'defense'].map((k) => (k === 'melee'
     ? { skill: k, banked_ms: 34200000, on: true, bag: [{ item: 'training_sword_12h_bound', hours: 12, bound: true, qty: 1 }], stored: [] }
     : { skill: k, banked_ms: 0, on: true, bag: [], stored: [] })),
@@ -467,8 +467,8 @@ async function checks() {
       else {
         const xp = await q(page, '.tw-xp'), left = await q(page, '.tw-gear-use-text');
         await details(page);
-        if (xp !== '60,000 Melee XP/h at 200%') fails.push('TR-6 the rate is not the server\'s, with its 200%: ' + JSON.stringify(xp));
-        if (left !== 'Use Training Sword at 200% XP (9 hours 30 minutes left)') fails.push('TR-6 the hours left are not the server\'s: ' + JSON.stringify(left));
+        if (xp !== '90,000 Melee XP/h at 300%') fails.push('TR-6 the rate is not the server\'s, with its 300%: ' + JSON.stringify(xp));
+        if (left !== 'Use Training Sword at 300% XP (9 hours 30 minutes left)') fails.push('TR-6 the hours left are not the server\'s: ' + JSON.stringify(left));
         const rowsOf = (sel) => page.evaluate((x) => [...document.querySelectorAll('[data-hs-win="training"] ' + x + ' .tw-gear-row')]
           .map((r) => r.querySelector('.tw-gear-name').textContent + ' | ' + r.querySelector('.tw-gear-fig').textContent), sel);
         const held = await rowsOf('.tw-gear-held'), shop = await rowsOf('.tw-gear-shop');
@@ -518,19 +518,19 @@ async function checks() {
       if (errors.length) fails.push('TR-6 console: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
       for (const [label, sec, check] of [
-        ['under Level 10', SECTION(GEAR({ rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 5 } })), async (page) => {
+        ['under Level 10', SECTION(GEAR({ rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 5 } })), async (page) => {
           const r = await offWhy(page);
           /* ...and the window is one line, what it is and when it opens: no price, no picker, no dead Start (2026-12-18) */
           const seen = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="training"] .tw-train > *')).filter((e) => e.getClientRects().length).map((e) => e.textContent).join(' | '));
           if (seen !== 'The Training Yard opens at Level 10 and trains a skill for gold.') return 'the window shows ' + JSON.stringify(seen);
           return r.off && r.why === 'Requires Level 10' ? null : 'Start ' + (r.off ? 'off' : 'ON') + ' with ' + JSON.stringify(r.why);
         }],
-        /* 1201 (the designer, 2026-12-10): Defense trains at 15%, so its item's 9,000 is no other number the section carries; the quote's
+        /* 1201 (the designer, 2026-12-10): Defense trains at 15%, so its item's 13,500 is no other number the section carries; the quote's
            own flag says it is the item's, and the weapon skill's plain 30,000 (the rules' rate) does not read as an item */
-        ['Defense on its item', SECTION(GEAR({ quotes: QUOTES.map((q) => Object.assign({}, q, { xp_h: q.skill === 'defense' ? 9000 : 30000, item: q.skill === 'defense' })) })), async (page) => {
+        ['Defense on its item', SECTION(GEAR({ quotes: QUOTES.map((q) => Object.assign({}, q, { xp_h: q.skill === 'defense' ? 13500 : 30000, item: q.skill === 'defense' })) })), async (page) => {
           const read = async (k) => { await page.click('[data-hs-act="skill"][data-skill="' + k + '"]'); await page.waitForTimeout(150); return q(page, '.tw-xp'); };
           const d = await read('defense'), m = await read('melee');
-          return d === '9,000 Defense XP/h at 200%' && m === '30,000 Melee XP/h' ? null : JSON.stringify({ defense: d, melee: m });
+          return d === '13,500 Defense XP/h at 300%' && m === '30,000 Melee XP/h' ? null : JSON.stringify({ defense: d, melee: m });
         }],
         /* TR-12: a session that ran out of gold is the headline the next time the window opens */
         ['gold ran out', SECTION({ last_stop: { reason: 'gold_out', skill: 'melee', at: iso(Date.now() - 3600000) } }), async (page) => {

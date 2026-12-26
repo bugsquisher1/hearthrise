@@ -91,7 +91,7 @@ function hoursHtml(p, tips) {
   const line = '<div class="tr-line"' + tipOn(tips, 'line', () => tipHtml(t('yard.first_12h'), [], lines([lit > 0 ? t('yard.tip_line_boost', { time: span(lit) }) : '', t('yard.tip_line', { skill: skillWord(p.skill) }), stops ? t('yard.tip_line_end', { time: span(endMs) }) : '']))) + '>'
     + '<i class="is-run" style="width:' + share(run) + '"></i>' + (lit > 0 ? '<i class="is-item" style="width:' + share(lit) + '"></i>' : '') + Array.from({ length: 11 }, (_, i) => '<s style="left:' + share((i + 1) * HOUR) + '"></s>').join('')
     + marksHtml(f.ups.filter((u) => u.ms <= run), share) + (stops ? '<b class="is-end" style="left:' + share(endMs) + '"></b>' : '') + '</div>';
-  const said = lit <= 0 ? '' : a.boostMs < Math.min(LINE, run) ? t('yard.double_then', { time: span(a.boostMs) }) : t('yard.double_all');
+  const said = lit <= 0 ? '' : a.boostMs < Math.min(LINE, run) ? t('yard.boost_then', { time: span(a.boostMs) }) : t('yard.boost_all');
   return '<div class="tr-tiles' + (longName(p) ? ' is-long' : '') + '">' + tiles + '</div>' + line + (said ? '<p class="tr-note is-dim">' + esc(said) + '</p>' : '');
 }
 /* a low skill gains levels faster than their numbers fit: every level keeps its mark, a number stands only clear of the last one */

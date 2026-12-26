@@ -19,7 +19,7 @@ import { decodePNG, encodePNG } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb, stone, DOWN, VOID, JOINT } from './stonework.mjs';
-import { rockMask, farFrom, faces } from './cavework.mjs';
+import { rockMask, farFrom, faces, stand } from './cavework.mjs';
 import GRID from '../../src/data/grounds/greenfire_smelter/grid.js';
 
 const T = 32, ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
@@ -39,7 +39,8 @@ function way(px, py) {
 const CALM = Object.freeze([[10.4, 31.4, 5, 3], [10.4, 11.4, 4.8, 3], [29.4, 8.4, 4.8, 2.8], [50.4, 9.4, 4.6, 3], [50.4, 30.4, 5, 3], [30.4, 32.4, 5, 3]]);
 function calm(px, py) {
   let k = 0;
-  for (const [x, y, a, b] of CALM) k = Math.max(k, 1.32 - Math.hypot((px / T - x) / a, (py / T - y) / b));
+  const ragged = (noise(px, py, 104, 11) - 0.5) * 0.9 + (noise(px, py, 38, 12) - 0.5) * 0.36;   // no yard is worn in an oval
+  for (const [x, y, a, b] of CALM) k = Math.max(k, 1.36 - Math.hypot((px / T - x) / a, (py / T - y) / b) + ragged * Math.min(1, Math.hypot((px / T - x) / a, (py / T - y) / b)));
   return Math.max(0, Math.min(1, k * 1.6));
 }
 /* the yards: [x0, y0, x1, y1] in tiles */
@@ -92,10 +93,14 @@ function floorAt(px, py, wall, hot, paved) {
   if (!c) {
     /* earth the soot has turned dark, trodden brown where the party stands and along the road */
     const e = broad * 0.7 + blot * 0.3 + k * 0.34;
-    c = e > 0.62 ? (grain > 0.82 ? '#6e4c30' : grain < 0.16 ? '#3d2a1d' : '#553a26') : e > 0.46 ? (grain > 0.6 ? '#553a26' : '#3d2a1d') : grain > 0.7 ? '#3d2a1d' : grain > 0.3 ? '#2f2723' : '#2a1c14';
+    c = e > 0.66 ? (grain > 0.84 ? '#8a6440' : grain < 0.18 ? '#553a26' : '#6e4c30') : e > 0.5 ? (grain > 0.78 ? '#6e4c30' : grain < 0.12 ? '#3d2a1d' : '#553a26') : e > 0.36 ? (grain > 0.6 ? '#553a26' : '#3d2a1d') : grain > 0.7 ? '#3d2a1d' : '#2f2723';
     /* where the party stands: ash trodden into it, pale and quiet; the Ore Sheds' is the ore's own yellow dust */
     const pale = k - 0.36 - (blot - 0.5) * 0.7;
-    if (pale > 0) c = yard === 'shed' ? (grain > 0.84 ? '#a88457' : grain < 0.1 && k < 0.8 ? '#6e4c30' : '#8a6440') : grain > 0.86 && k < 0.8 ? '#4f4e52' : '#6a6865'; else if (pale > -0.1 && grain > 0.42) c = yard === 'shed' ? '#6e4c30' : '#4f4e52';
+    if (pale > -0.16) {
+      const s = yard === 'tip' ? stone(px, py * 1.5, 52, 34, 41, 14) : stone(px, py * 1.2, 46, 33, 42, 12), seam = s.edge < 1.2 && noise(px, py, 24, 43) > 0.3, ore = yard === 'shed';
+      if (pale > 0.04) c = seam ? (ore ? '#6e4c30' : '#4f4e52') : pale < 0.2 && grain > 0.62 ? (ore ? '#6e4c30' : '#4f4e52') : ore ? (s.lit && s.edge < 2.6 ? '#a88457' : '#8a6440') : s.lit && s.edge < 2.4 && blot > 0.5 ? '#8a867d' : '#6a6865';
+      else if (grain > (pale > -0.06 ? 0.3 : 0.56)) c = ore ? '#6e4c30' : pale > -0.06 ? '#4f4e52' : '#3a3a3e';
+    }
     /* the Ore Sheds: green dust off the ore, a crust of specks, never a sheet of it, which would read as water */
     if (yard === 'shed' && k < 0.4) { const v = noise(px, py, 52, 31) + (blot - 0.5) * 0.2; if (v > 0.6 && grain > 1.36 - v) c = noise(px, py, 4, 35) > 0.55 ? '#557a3e' : '#3d6234'; }
     /* the Slag Tip: ash, gray and soft */
@@ -136,13 +141,13 @@ function slagAt(px, py, bank) {
 
 /* ── the heaps ──────────────────────────────────────────────────────── */
 /** One lump of clinker at a px: its dark glass, a bright chip on its upper left. */
-function clinker(px, py, sw, sh, seed, tone) {
+function clinker(px, py, sw, sh, seed, tone, near = true) {
   const s = stone(px, py, sw, sh, seed, 9), p = hash2(s.id, 1, seed + 1), grain = noise(px, py, 5, seed + 2);
   if (s.edge < 1.2) return { c: VOID, s, p };
   let c = pick(p, tone);
   if (s.lit && s.edge < 2.4) c = p > 0.42 ? '#6e727a' : '#4a4d54'; else if (s.lit && s.edge < 6) c = UP[c] || c;
-  else if (!s.lit && s.edge < 3.4) c = down(c); else if (grain > 0.76) c = down(c);
-  if (hash2(px, py, seed + 3) > 0.996 && s.edge > 3) c = '#969aa1';
+  else if (!s.lit && s.edge < 3.4) c = down(c); else if (near && grain > 0.76) c = down(c);
+  if (near && hash2(px, py, seed + 3) > 0.996 && s.edge > 3) c = '#969aa1';
   return { c, s, p };
 }
 const DARK = ['#17141a', '#231d1f', '#2c2e33', '#17141a', '#2f2723'], PALE = ['#2c2e33', '#3a3a3e', '#231d1f', '#2f2723', '#3a3a3e'];
@@ -159,7 +164,7 @@ function frontAt(px, py, h, deep, run) {
 /** The heap from above: ridges climbing from its brow, lit on the upper left, darker the deeper in it goes. */
 function heapAt(px, py, out) {
   const far = out + (noise(px, py, 22, 54) - 0.5) * 16, rise = (x, y) => noise(x, y, 110, 55) * 0.62 + noise(x, y, 40, 56) * 0.38, slope = (rise(px + 7, py + 9) - rise(px - 7, py - 9)) * 6.5;
-  const { c, s, p } = clinker(px, py, 30, 23, 57, slope < -0.28 ? PALE : DARK);
+  const { c, s, p } = clinker(px, py, 30, 23, 57, slope < -0.28 ? PALE : DARK, out < 70);
   if (out < 2) return VOID;
   if (s.edge < 1.7 && p > 0.91 && noise(px, py, 130, 58) > 0.5) return s.edge < 0.8 ? '#557a3e' : '#1f3322';
   /* it goes down a tone past the light of the yards: what is far from a yard is only the shape of the heap */
@@ -167,6 +172,35 @@ function heapAt(px, py, out) {
   if (far > 62 || slope > 0.2) return s.lit && s.edge < 2.4 ? '#3a3a3e' : down(c);
   return c;
 }
+
+/* ── the stacks ─────────────────────────────────────────────────────── */
+/* the chimneys of a hundred years of furnaces, standing out of the heaps: [the tile of the foot x, y, px tall, px across the foot, alight] */
+const STACKS = Object.freeze([[19.2, 5.4, 122, 46, 0], [25.4, 3.3, 92, 42, 1], [34.6, 3.3, 98, 44, 1], [38.9, 4.6, 74, 38, 0], [41.4, 12.8, 112, 44, 1], [18.4, 20, 104, 44, 1], [47.6, 20, 96, 42, 0], [21.8, 28.4, 96, 44, 1], [40.8, 28.4, 90, 42, 1], [2.4, 21.6, 88, 40, 0], [3, 11, 84, 40, 0]]);
+/** One stack: brick courses worn to three tones, lit down its left, iron hoops, a lip, and the green in its mouth if a furnace still draws on it. */
+function stack(data, isRock, [x, y, tall, foot, lit], seed) {
+  const cx = Math.round(x * T), y1 = Math.round(y * T);
+  for (let up = 0; up < tall; up++) {
+    const top = tall - up, lip = top <= 9, half = Math.round(foot / 2 - (up / tall) * foot * 0.17 + (lip ? 3 : 0) + (up < 6 ? 2 : 0)), row = Math.floor(up / 5), hoop = !lip && (up % 37 === 20 || up % 37 === 21), gone = !lit && top < 14 && noise(cx * 3 + row, seed * 40, 3, 101) > 0.52;
+    for (let a = -half; a <= half; a++) {
+      const px = cx + a, py = y1 - up, side = (a + half) / (half * 2), bow = Math.round(Math.cos((side - 0.5) * 2.6) * 3), course = Math.floor((up + bow) / 5), v = (up + bow) % 5, u = (a + half + (course & 1) * 5 + 40) % 10, id = hash2(course, Math.floor((a + half + (course & 1) * 5 + 40) / 10), 102 + seed);
+      if (px < 0 || py < 0 || px >= W || py >= H || !isRock(px, py)) continue;
+      if (gone && noise(px, py, 7, 103) > (a / half) * 0.3 + 0.36) continue;
+      let c;
+      if (Math.abs(a) === half || up === 0 || top === 1) c = VOID;
+      else if (lit && top < 7 && Math.abs(a) < half - 3) c = top < 4 ? (noise(px, py, 4, 104) > 0.45 ? '#7ccf4a' : '#557a3e') : '#1f3322';
+      else if (hoop) c = side < 0.3 ? '#6e727a' : side < 0.6 ? '#4a4d54' : '#2c2e33';
+      else if (v === 0 || u === 0) c = side < 0.55 ? '#231d1f' : VOID;
+      else {
+        const tone = ['#2f2723', '#3a3a3e', '#4f4e52', '#6a6865', '#8a867d'], k = 3.5 - side * 3.4 + (id - 0.5) * 1.3 - (top < 26 ? (26 - top) / 14 : 0) + (lip ? 0.8 : 0) + (v === 4 ? 0.5 : 0);
+        c = id > 0.9 && side < 0.7 ? (side < 0.35 ? '#6e4c30' : '#3d2a1d') : tone[Math.max(0, Math.min(4, Math.round(k)))];
+        if (lit && top < 20 && noise(px, py, 5, 105) > 0.62 + top / 70) c = '#2c4a2c';
+      }
+      data.set(rgb(c), (py * W + px) * 4);
+    }
+  }
+}
+/* what the goblins built against the heaps, out of the Warrens' own drawings: the same crew, the same timber */
+const STANDS = Object.freeze([['gallery', 15.6, 7.3], ['scaffold', 20.6, 10.1, true], ['gallery', 49, 4.2, true], ['gallery', 20.4, 31.3], ['nest', 3.6, 29.2], ['cave_in', 40.4, 32.2]]);
 
 /** The whole paint: { width, height, data }. */
 export function paintSmelter() {
@@ -181,6 +215,9 @@ export function paintSmelter() {
     if (rock[i] && hot[i] < 12 && noise(px, py, 5, 95) > 0.3 + hot[i] / 18 && c !== VOID) c = hot[i] < 5 ? '#3d6234' : '#1f3322';
     data.set(rgb(c), i * 4);
   }
+  const isRock = (px, py) => rock[py * W + px] === 1;
+  STACKS.forEach((s, i) => stack(data, isRock, s, i));
+  stand({ data, wall, w: W, h: H, isRock }, 'art/world-src/gen-2026-12-26-noon/cw', STANDS);
   return { width: W, height: H, data };
 }
 

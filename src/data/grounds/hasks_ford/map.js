@@ -31,39 +31,27 @@ export default Object.freeze({
   blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
-    /* P0 the Pike Files: the company died in its files and nobody burned them */
-    { id: 'bones', x: 7, y: 33 }, { id: 'skull', x: 16, y: 35 }, { id: 'mb_fallen_log', x: 4, y: 32 },
-    /* P1 the Toll Stone: where Hask took the coin for the ford */
-    { id: 'coins_scattered', x: 24, y: 28 }, { id: 'bone_pile', x: 33, y: 34 },
-    /* the Ford: stepping stones over the bars, reeds at the water */
-    { id: 'mb_stepping_stones', x: 27, y: 19 }, { id: 'mb_stepping_stones', x: 30, y: 23 }, { id: 'mb_reeds', x: 19, y: 18 }, { id: 'mb_reeds', x: 35, y: 18 },
-    { id: 'mb_reeds', x: 11, y: 14 }, { id: 'mb_reeds', x: 46, y: 14 }, { id: 'mb_reeds', x: 5, y: 17 }, { id: 'mb_reeds', x: 51, y: 18 }, { id: 'mb_reeds', x: 40, y: 21 },
-    { id: 'mb_reeds', x: 18, y: 22 },
-    /* P3 the Company Stores: the company's broken stores */
-    { id: 'hf_stores_heap', x: 24, y: 9 }, { id: 'barrels', x: 31, y: 9 }, { id: 'barrel_broken', x: 37, y: 11 }, { id: 'sack_pile', x: 26, y: 11 }, { id: 'cart_wheel', x: 33, y: 13 },
-    /* P5 the High Barrows: the officers */
-    { id: 'skull', x: 17, y: 10 }, { id: 'bone_pile', x: 14, y: 10 },
-    /* P2 the Low Barrows: the rank and file under the mounds */
-    { id: 'skull', x: 43, y: 35 }, { id: 'bones', x: 55, y: 27 },
-    /* THE COMPANY'S DEAD (art/world/march hf_*, the Barrow March kit; the Toll Stone and the Ford Marker are this ground's
-       signature, art/world/ford). Each on the tile the art lane's grid gave it (art/briefs/hasks-ford-grid-2026-10-28.txt). */
-    { id: 'hf_pyre_unlit', x: 9, y: 34 }, { id: 'hf_pike_stakes', x: 5, y: 27 }, { id: 'hf_pike_stakes', x: 14, y: 33 }, { id: 'hf_pikes_fallen', x: 11, y: 28 },
-    { id: 'hf_banded_shield', x: 13, y: 36 },
-    { id: 'hf_toll_stone', x: 23, y: 26 }, { id: 'hf_ford_marker', x: 32, y: 26 }, { id: 'hf_helm_heap', x: 21, y: 33 }, { id: 'hf_pike_stakes', x: 35, y: 28 },
-    { id: 'hf_rowboat_sunk', x: 22, y: 19 },
-    { id: 'hf_tent_torn', x: 25, y: 5 }, { id: 'hf_stores_heap', x: 33, y: 7 }, { id: 'hf_wagon_tipped', x: 35, y: 12 },
-    { id: 'hf_palisade_broken', x: 46, y: 4 }, { id: 'hf_palisade_stake', x: 50, y: 3 }, { id: 'hf_palisade_stake', x: 44, y: 5 }, { id: 'hf_pike_stakes', x: 54, y: 8 },
-    { id: 'hf_tent_torn', x: 52, y: 10 }, { id: 'hf_pikes_fallen', x: 47, y: 9 }, { id: 'hf_helm_heap', x: 42, y: 9 },
+    /* the Pike Files, where the company died */
+    { id: 'bones', x: 7, y: 33 }, { id: 'hf_pyre_unlit', x: 9, y: 34 }, { id: 'hf_spears', x: 5, y: 27 }, { id: 'hf_spears_axe', x: 14, y: 33 },
+    { id: 'hf_pikes_fallen', x: 11, y: 28 }, { id: 'hf_sword_cairn_mossed', x: 4, y: 26 },
+    /* the Company Stores */
+    { id: 'hf_stores_heap', x: 24, y: 9 }, { id: 'barrels', x: 31, y: 9 }, { id: 'barrel_broken', x: 37, y: 11 }, { id: 'sack_pile', x: 26, y: 11 },
+    { id: 'cart_wheel', x: 33, y: 13 }, { id: 'hf_tent_torn', x: 25, y: 5 }, { id: 'hf_stores_heap', x: 33, y: 7 }, { id: 'hf_wagon_tipped', x: 35, y: 12 },
+    /* the Toll Stone */
+    { id: 'hf_toll_stone', x: 23, y: 26 }, { id: 'hf_ford_marker', x: 32, y: 26 }, { id: 'hf_shield_heap', x: 35, y: 28 },
+    /* the Muster Line and the palisade camp */
+    { id: 'hf_palisade_broken', x: 46, y: 4 }, { id: 'hf_palisade_stake', x: 50, y: 3 }, { id: 'hf_spears', x: 44, y: 5 }, { id: 'hf_pike_stakes', x: 54, y: 8 },
+    { id: 'hf_tent_torn', x: 52, y: 10 }, { id: 'hf_pikes_fallen', x: 44, y: 8 },
+    /* the High Barrows and the Low Barrows */
     { id: 'hf_standing_stone', x: 8, y: 5 }, { id: 'hf_standing_stone', x: 19, y: 6 }, { id: 'hf_standing_stone_leaning', x: 15, y: 5 }, { id: 'hf_kerb_ring', x: 10, y: 9 },
-    { id: 'hf_standing_stone', x: 45, y: 27 }, { id: 'hf_standing_stone_leaning', x: 51, y: 29 }, { id: 'hf_kerb_ring', x: 49, y: 33 }, { id: 'hf_palisade_stake', x: 42, y: 28 },
-    { id: 'hf_banded_shield', x: 53, y: 25 },
-    /* scenery, once the gather nodes (cut 2026-11-29): six oaks at the clearings' edges, two a clearing */
-    { id: 'alder', x: 17, y: 36 }, { id: 'alder', x: 5, y: 34 }, { id: 'alder', x: 54, y: 6 }, { id: 'alder', x: 7, y: 8 }, { id: 'alder', x: 42, y: 5 }, { id: 'alder', x: 6, y: 5 },
-    /* SCENES (lane/art-gen 2026-12-07): the toll post at the south end of the crossing, what the river washed onto the north bank, and
-       a marker cairn by the west bank */
-    { id: 'hf_ferry_bell', x: 26, y: 24 }, { id: 'hf_toll_table', x: 27, y: 24 }, { id: 'hf_rope_post', x: 35, y: 24 },
+    { id: 'hf_sword_cairn', x: 45, y: 27 }, { id: 'hf_standing_stone_leaning', x: 51, y: 29 }, { id: 'hf_banner_grave', x: 42, y: 28 },
+    /* the edges of the clearings */
+    { id: 'alder', x: 17, y: 36 }, { id: 'alder', x: 5, y: 34 }, { id: 'alder', x: 54, y: 6 }, { id: 'alder', x: 7, y: 8 },
+    { id: 'alder', x: 42, y: 5 }, { id: 'alder', x: 6, y: 5 },
+    /* the Ford: the toll post, and what the river washed up */
+    { id: 'mb_stepping_stones', x: 27, y: 19 }, { id: 'mb_stepping_stones', x: 30, y: 23 }, { id: 'mb_reeds', x: 19, y: 18 }, { id: 'mb_reeds', x: 35, y: 18 },
+    { id: 'hf_rowboat_sunk', x: 22, y: 19 }, { id: 'hf_ferry_bell', x: 26, y: 24 }, { id: 'hf_toll_table', x: 27, y: 24 }, { id: 'hf_rope_post', x: 35, y: 24 },
     { id: 'hf_washed_cart', x: 23, y: 19 }, { id: 'hf_driftwood_pile', x: 23, y: 20 }, { id: 'hf_fish_weir', x: 36, y: 20 }, { id: 'hf_soldier_pack_bank', x: 25, y: 19 },
-    { id: 'hf_stone_cairn_marker', x: 4, y: 26 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[4, 29], [12, 29], [12, 31], [4, 31]]),

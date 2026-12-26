@@ -79,16 +79,15 @@
   image-rendering: pixelated;
   transition: opacity 140ms ease-out;   /* the hunt's auto zoom cuts between whole steps under this fade (canvas-backend.js autoZoom) */
 }
-#panel-world .world-canvas.is-zoom-cut { opacity: 0; }
+:is(#panel-world .is-zoom-cut, .is-opening .world-canvas) { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { #panel-world .world-canvas { transition: none; } }
 
 #panel-world .world-status {
   position: absolute;
   inset: 0;
   margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   color: var(--ink-3);
 }
 

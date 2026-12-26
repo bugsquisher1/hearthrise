@@ -1746,7 +1746,7 @@ const MUTANTS = [
   ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor', 'townside']", "'hearth', 'havora', 'townside']"]]],
   ['A4', 'the Keep opens before its gatehouse\'s set is asked for', 'src/data/world/atlas-sets.js', [["home_keep: Object.freeze(['hold', 'stead'])", 'home_keep: STEAD']]],
   ['A4', 'the town waits for a hunting ground\'s manifest again', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor', 'townside']", "'hearth', 'havora', 'havora-floor', 'townside', 'glade']"]]],
-  ['A4', 'a home map the town\'s own list does not name', 'src/data/world/maps/town.js', [['[townCommon, homeCottage, homeHomestead,', '[townCommon, homeHomestead,']]],
+  ['A4', 'a home map the town\'s own list does not name', 'src/data/world/maps/town-maps.js', [['[townCommon, homeCottage, homeHomestead,', '[townCommon, homeHomestead,']]],
   ['A3', 'the Hunts window reads the faction looks\' manifest again', 'src/render/creature-sprite.js', [["import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A1', 'the scene sheets forget the hunt effects', 'src/world/scene-sets.js', [['    for (const id of effectIds()) ids.add(id);\n', '']]],
   ['A1', 'the scene sheets forget the home\'s furniture', 'src/world/scene-sets.js', [['  const layout = ROOM_LAYOUTS[row.id];', '  const layout = null;']]],  ['A2', 'every scene loads every sheet', 'src/world/scene-sets.js', [['  return fetchOrder(sets, groundTiles, book);', '  for (const id of Object.keys(book.sprites)) note(book.frame(id).set);\n  return fetchOrder(sets, groundTiles, book);']]],

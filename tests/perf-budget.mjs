@@ -212,7 +212,7 @@ const MUTANTS = [
   ['a town frame shown without the sheet of a shadow falling in from a sprite past the view (named by the sprite\'s box)', 'src/world/render/canvas-backend.js',
     'meets(castBox(sh.sprite, sh.m))', 'meets(sh.sprite)', /^PB-VIEW/, 'pix'],
   ['a chunk baked with a hole is kept for ever', 'src/world/render/ground-chunks.js',
-    'const stale = (key) => holed.has(key) && complete(key);', 'const stale = () => false;', /^PB-VIEW/, 'pix'],
+    '(holed.has(key) && complete(key)) ||', '', /^PB-VIEW/, 'pix'],
   ['the ground kept although the camera moved', 'src/world/render/canvas-backend.js',
     '    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);\n    s.add(decals);\n', '    s.add(view.w); s.add(view.h);\n    s.add(decals);\n', /^PB-PIX/, 'pix'],
   ['the real town repainted every frame', 'src/world/render/canvas-backend.js',

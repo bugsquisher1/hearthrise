@@ -12,8 +12,14 @@ const HOW = Object.freeze({ cobble: { stones: true, joint: 48 }, gravel: { stone
 const HOUSES = Object.freeze(['hall', 'building', 'landmark', 'lot']);
 const LOOK_EVERY = 16;   // textures' tiles between two looks at the clock
 
-/** @param {Document} doc */
+/** @type {WeakMap<Document, ReturnType<typeof streetPaint>>} */
+const OF = new WeakMap();
+/** The page's one: the textures prewarm.js reads while the player signs in are the World's own. @param {Document} doc */
 export function createStreetPaint(doc) {
+  if (!OF.has(doc)) OF.set(doc, streetPaint(doc));
+  return OF.get(doc);
+}
+function streetPaint(doc) {
   let readied = null;
   /* the painter of map `m`, its textures read off their sheet once; in short slices (a generator) */
   function* painterOf(m, art, T) {

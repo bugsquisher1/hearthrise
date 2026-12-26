@@ -26,6 +26,7 @@ import { createBook } from './core/book.js';
 import { loadManifests, loadAtlasImage, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
 
+const SLICE_MS = 8;
 const RUNS = new WeakMap();   // win -> { stopped, live(), sets (the town's, once made), done: Promise<string[]> }
 
 /**
@@ -38,7 +39,7 @@ export function prewarmTown(win, opt = {}) {
   const had = RUNS.get(win);
   if (had && (had.live() || had.sets)) return had.done;   // a pass stopped before its sets were made may run again (a second sign-in)
   const alive = typeof opt.alive === 'function' ? opt.alive : () => true;
-  const run = { stopped: false, sets: null, done: null, live: () => !run.stopped && alive() };
+  const run = { stopped: false, sets: null, done: null, paint: null, ground: null, live: () => !run.stopped && alive() };
   const o = { doc: win.document, version: BUILD.cache };
   /* the World's own slicing (world-boot.js): the whole-map passes never hold the characters screen; a pass that is
      no longer live schedules nothing more (its promise is left unsettled and dropped with it) */
@@ -46,19 +47,29 @@ export function prewarmTown(win, opt = {}) {
   run.done = Promise.all([loadManifests(o), loadExtras()]).then(([manifests, late]) => {
     if (!run.live()) return [];
     const row = late.TOWN_MAPS.find((m) => m.id === SCENE_MAPS.town);
-    const book = createBook(manifests), tables = baseTables(book);
-    return sceneSetsSliced(compileMap(row, tables), row, book, tables, slices);
+    const book = createBook(manifests), tables = baseTables(book), map = compileMap(row, tables);
+    run.paint = (images) => late.createStreetPaint(o.doc).painterOf(map, { book, images }, map.T || 32);
+    run.ground = map.streets ? book.terrains[map.streets.textures[0]].set : null;
+    return sceneSetsSliced(map, row, book, tables, slices);
   }).then(async (sets) => {
     if (!run.live()) return [];
     run.sets = sets;
     for (const set of sets) {
       if (!run.live()) break;   // the session ended (or the World took over) since the last sheet
-      await loadAtlasImage(o, set).catch(() => null);
+      const img = await loadAtlasImage(o, set).catch(() => null);
+      if (img && set === run.ground) readGround(run, { [set]: img }, slices);
     }
     return sets;
   }, () => []);
   RUNS.set(win, run);
   return run.done;
+}
+
+/* The painted ground's textures read off their sheet now, a slice at a time, so the World's first frame waits only for the paint (render/street-paint.js
+   keeps them). It stops with its pass: the World then reads what is left. */
+function readGround(run, images, slices) {
+  const it = run.paint(images), step = () => { const until = slices.now() + SLICE_MS; while (slices.now() < until) if (it.next().done) return; slices.later(step); };
+  step();
 }
 
 /** The town's sets this page's pass has made for map `id` (a copy), or null: the World takes them instead of making them again. */

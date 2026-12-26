@@ -44,7 +44,7 @@ const u = (p) => pathToFileURL(join(ROOT, p)).href;
 
 /* ── THE FINGERPRINT: the data a ground's Level XP an hour is made of, and where a company is sent. A change to any
    of it makes the measured pace stale (tests/level-curve.mjs C1). Monsters on the open grounds: xp, hp, level, atk,
-   def (never loot); every open ground: its hunt, band, stat profile (groupFit), respawn and pockets (spawns and packs);
+   def (never loot); every open ground: its hunt, band, stat profile (groupFit), more monster Health (danger.js lateHealthPm), respawn and pockets (spawns and packs);
    and the Hunts window's default pick at every Level to the ceiling (its behaviour, not its source:
    a comment edit to the recommendation trips nothing, a new pick does).
    PER GROUND, UNDER THE CEILING (lane/b-ground-pack, phase 3): `ceiling` is the snapshot's (the top of the content it measured).
@@ -61,7 +61,7 @@ export function paceFingerprint(D, ceiling = null) {
   const ids = new Set();
   const g = grounds.map((x) => {
     for (const p of x.pockets) for (const s of [...(p.pack || []), ...(p.spawns || [])]) ids.add(s.monster);
-    return { id: x.id, hunt: x.hunt, band: D.HUNT_INDEX[x.hunt].band, groupFit: x.groupFit, respawnMs: x.respawnMs,
+    return { id: x.id, hunt: x.hunt, band: D.HUNT_INDEX[x.hunt].band, groupFit: x.groupFit, respawnMs: x.respawnMs, ...(D.healthPm(x.hunt) > 1000 ? { healthPm: D.healthPm(x.hunt) } : {}),
       pockets: x.pockets.map((p) => ({ pack: (p.pack || []).map((s) => [s.monster, s.n]), spawns: (p.spawns || []).map((s) => [s.monster, s.n]) })) };
   });
   const m = [...ids].sort().map((id) => { const r = D.MONSTERS[id] || {}; return [id, r.xp, r.hp, r.level, r.atk, r.def]; });
@@ -75,7 +75,9 @@ export async function loadPaceData(root = ROOT) {
   const { MONSTERS } = await import(v('src/data/monsters.js'));
   const { BUILD } = await import(v('src/build-info.js'));
   const { recommendedHunt } = await import(v('src/shell/hunt-list.js') + sourceQuery(root));
-  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, recommend: (L) => { const r = recommendedHunt([L, L, L, L]); return r ? r.hunt : null; } };
+  const { DANGER_GROUNDS, lateHealthPm } = await import(v('src/data/danger.js'));
+  const healthPm = (g) => (DANGER_GROUNDS[g] ? lateHealthPm(DANGER_GROUNDS[g].refLevel) : 1000);
+  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, healthPm, recommend: (L) => { const r = recommendedHunt([L, L, L, L]); return r ? r.hunt : null; } };
 }
 
 /** The targets the CAREERS are held to: LEVEL_PACE.targets less the one LEVEL_PACE.newPlayer holds on the start-kit hero

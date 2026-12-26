@@ -26,7 +26,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { wage } from '../src/data/wage.js';
 import { payPm } from '../src/core/gold-estimate.js';
 import { packPrint } from './lib/danger-band.mjs';
-import { RATE_RULE, againstRule, barePast, bareEntry, isStart, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates, FADE_MOST } from './lib/ground-rates.mjs';
+import { RATE_RULE, againstRule, barePast, bareEntry, isStart, leansOf, nextPast, solveEntrySteps, solveFadeSteps, solveRates, tougherPm, FADE_MOST } from './lib/ground-rates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'src', 'data', 'ground-rates.js'), READINGS = join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json');
@@ -80,12 +80,12 @@ const entryOfRef = (g, got) => {
 
 /**
  * What staying pays the four past ground `g`'s last Level and what the best ground that follows pays it, as the Hunts list tells it: [{ level, stay, best, next }],
- * one a Level. `stay` is bare of the ground's own steps, so a table played on other steps gives the same answer.
+ * one a Level. `best` is on monsters of `g`'s own Health (tougherPm), so more Health on the later grounds never makes this one drop faster. `stay` is bare of the ground's own steps, so a table played on other steps gives the same answer.
  */
 export function pastReading(g, pay = payPm) {
   const told = (id, level) => { const e = pay(id, { level, size: 4, role: null, own: 0, open: PAST_HOLD }); return (e.xp + e.net) / 2; }, row = DANGER_GROUNDS[g];
   return pastOf(g).map(({ level, next }) => {
-    const pays = next.map((n) => [told(n, level), n]).sort((a, b) => b[0] - a[0]);
+    const pays = next.map((n) => [(told(n, level) * 1000) / tougherPm(g, n, DANGER_GROUNDS, lateHealthPm), n]).sort((a, b) => b[0] - a[0]);
     return { level, stay: Math.round(barePast(told(g, level), row.fadeSteps, level, row, PAY)), best: Math.trunc(pays[0][0]), next: pays[0][1] };
   });
 }

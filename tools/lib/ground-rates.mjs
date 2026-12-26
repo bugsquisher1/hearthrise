@@ -47,6 +47,11 @@ export const RATE_RULE = Object.freeze({ gold: 1.33, goldBand: 0.1, xp: 1.37, xp
 const COIN_TO = 10;
 /* the share of the rule's hour a reading is held to: monsters with a quarter more Health are asked four fifths of it */
 const healthShare = (reading) => 1000 / ((reading.played && reading.played.healthPm) || 1000);
+/**
+ * What ground `next` is asked to pay of `g`, permille of what it would be on monsters of one Health: the next ground's are tougher by design, so an hour there is asked
+ * that much less of the step up. `rows`: DANGER_GROUNDS, `health`: danger.js lateHealthPm. The next ground must still pay more than staying (tests/ground-advice.mjs GA-STEP).
+ */
+export const tougherPm = (g, next, rows, health) => Math.round((1000 * health(rows[g].refLevel)) / health(rows[next].refLevel));
 export const isStart = (row) => Number.isInteger(row.openStep);
 
 /** Which way each ground leans: { ground: 1 to gold, -1 to Level XP, 0 even }. `hunts`: id -> { band, spawns: [{ monster, w }] }, `open`: the ids players can hunt. */

@@ -9,7 +9,7 @@
 //   HE-3  the hero under the pointer or last pressed wears the gold or gray one, and gives it back
 //   HE-4  Stronger Hero Outlines reaches every edge, is off until picked and comes back after a reload
 //   HE-5  the edge's color is the outfit's own, lighter, past the drawing's dark outline; your hero's shows most, a stranger's least
-//   HE-6  after dark in town your own hero's edge is laid again over the night, and only yours; by day and on a hunt nothing is
+//   HE-6  with Stronger Hero Outlines on, after dark in town, your own hero's edge is laid again over the night, and only yours; off, or by day, none is
 //   node tests/hero-edges.mjs [--mutate]
 // mutant-anchors: src/world/core/compose.js src/world/hero-edges.js src/world/render/hero-rim.js src/session/residue.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
@@ -67,8 +67,8 @@ async function rules(base) {
   ok('HE-5', mine[3] > edge('party')(1, 3)[3] && edge('party')(1, 3)[3] > theirs[3] && theirs[3] > 60, 'the edges show ' + [mine[3], edge('party')(1, 3)[3], theirs[3]]);
   ok('HE-5', edge('self')(3, 6)[3] === 0 && edge('self')(3, 3)[3] === 0 && edge('self')(3, 0)[3] > 0, 'an edge is drawn under the feet or over the art');
   ok('HE-5', ['self', 'party', 'peer'].every((k) => R.EDGES[k + '+'][0] > R.EDGES[k][0] && R.EDGES[k + '+'][1] > R.EDGES[k][1]), 'the stronger outlines are no stronger');
-  const lone = R.overDark(town.sprites, 0.5);
-  ok('HE-6', !!lone && lone.rim === 'self' && !R.overDark(town.sprites, 0) && !R.overDark(town.sprites.filter((d) => d.rim !== 'self'), 1), 'over the dark is laid the edge of ' + (lone ? lone.rim : 'nobody'));
+  const bold = frame('town', { strong: true }).sprites, lone = R.overDark(bold, 0.5);
+  ok('HE-6', !!lone && lone.rim === 'self+' && !R.overDark(bold, 0) && !R.overDark(town.sprites, 1) && !R.overDark(bold.filter((d) => d.rim !== 'self+'), 1), 'over the dark is laid the edge of ' + (lone ? lone.rim : 'nobody'));
   return fails;
 }
 
@@ -81,6 +81,7 @@ const K = 'src/world/core/compose.js', MUTANTS = [
   ['the setting is lost on a reload (HE-4)', 'src/session/residue.js', '  heroEdge: sanitizeSwitch,', '  heroEdgeX: sanitizeSwitch,'],
   ['the edge is the black outline, lighter (HE-5)', 'src/world/render/hero-rim.js', 'const LOOK = 4;', 'const LOOK = 1;'],
   ['your hero is lost in the dark (HE-6)', 'src/world/render/hero-rim.js', 'dusk > 0 && sprites', 'dusk > 1 && sprites'],
+  ['the night glow is on for a player who never picked it (HE-6)', 'src/world/render/hero-rim.js', '/self\\+/', '/self/'],
   ['a stranger shows as much as your hero (HE-5)', 'src/world/render/hero-rim.js', 'peer: Object.freeze([0.3, 0.42])', 'peer: Object.freeze([0.3, 0.95])'],
 ];
 

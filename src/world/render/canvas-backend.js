@@ -392,7 +392,7 @@ export function createCanvasBackend(o) {
     for (const p of L.pools) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + p.tint + ',' + p.k;
     if (sig !== litSig) { litSig = sig; masks.light++; paint.mask(L, view, map, T); } else masks.kept++;
     paint.light(g, L, view);
-    /* the town's night takes the edge off your own hero with everything else: it is laid again over the dark, and over whoever stands in front */
+    /* Stronger Hero Outlines, in the town's night: your own hero's edge is laid again over the dark, and over whoever stands in front */
     { const you = heroRim() && heroRim().overDark(list.sprites, L.dusk); if (you) { g.globalAlpha = L.dusk; drawEdge(g, you, view); g.globalAlpha = 1; } }
     if (map.kind !== 'hunt') return;
     /* the edge shade rings the uncovered World on the SCREEN: held on a whole art px, so its mask outlives the camera's walk */

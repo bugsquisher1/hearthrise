@@ -38,8 +38,9 @@ export function edgePixels(from, to, W, H, [lift, share]) {
   }
 }
 
-/** Whose edge is laid again over the town's dark: your own hero's, after sundown, and nobody else's. Null by day and on a hunt (dusk 0). PURE. */
-export const overDark = (sprites, dusk) => (dusk > 0 && sprites.find((d) => d.rim && /self/.test(d.rim))) || null;
+/** Whose edge is laid again over the town's dark: your own hero's, after sundown, for a player with Stronger Hero Outlines on (owner, 2026-12-26: off, the
+ *  night takes it with everything else). Null by day and on a hunt (dusk 0). PURE. */
+export const overDark = (sprites, dusk) => (dusk > 0 && sprites.find((d) => d.rim && /self\+/.test(d.rim))) || null;
 
 /**
  * @param {{doc: Document, tone: (name: string) => string}} o

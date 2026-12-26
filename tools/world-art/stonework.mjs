@@ -7,6 +7,8 @@ export const rgb = (h) => h.match(/[0-9a-f]{2}/gi).map((v) => parseInt(v, 16));
 /** One step down, for damp and shade. */
 export const DOWN = Object.freeze({ '#6a6865': '#4f4e52', '#4f4e52': '#3a3a3e', '#3a3a3e': '#2c2e33', '#2c2e33': '#231d1f', '#2f2723': '#231d1f', '#231d1f': '#17141a', '#3d2a1d': '#2a1c14', '#553a26': '#3d2a1d',
   '#4a2e18': '#2a1c14', '#6e4c30': '#553a26', '#2a1c14': '#17141a' });
+/** The field, where a party fights: a stone's own colour drawn in to one middle grey and its joint one step under it, so dark armor reads. */
+export const FIELD = Object.freeze({ '#17141a': '#3a3a3e', '#231d1f': '#3a3a3e', '#2c2e33': '#4f4e52', '#2f2723': '#4f4e52', '#3a3a3e': '#4f4e52', '#6a6865': '#4f4e52', '#553a26': '#3d2a1d', '#4a2e18': '#3d2a1d' });
 
 /** The nearest two stones of a jittered lattice: { edge, id, cx, cy, lit } with `lit` true on a stone's upper-left rim. */
 export function stone(px, py, sw, sh, seed, warp = 6) {

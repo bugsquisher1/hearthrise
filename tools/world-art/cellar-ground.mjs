@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/world-art/cellar-ground.mjs — THE MILL CELLAR'S OWN ROOM (2026-12-26). It wore the Sewer's floor, weeds and all, and a wall a tile high.
 //
-//   the floor   worn flags, each its own size and tone, sunk into packed earth where the feet and the rats have been; old boards under the
+//   the floor   (its middle is one soft grey, so the party and the pack read: the owner, 2026-12-26) worn flags, each its own size and tone, sunk into packed earth where the feet and the rats have been; old boards under the
 //               stores along the north wall, so the sacks stay off the wet; flour trodden out from the bin and the sacks
 //   the wall    two tiles of fieldstone, a timber sill and top beam and oak posts between them; the side and south walls show their tops
 //
@@ -15,14 +15,20 @@ import { join } from 'node:path';
 import { decodePNG, encodePNG } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
-import { rgb, stone, DOWN, VOID, JOINT } from './stonework.mjs';
+import { rgb, stone, DOWN, FIELD, VOID, JOINT } from './stonework.mjs';
 import GRID from '../../src/data/world/maps/mill_cellar.grid.js';
 
 const T = 32, W = GRID.rows[0].length * T, H = GRID.rows.length * T;
 /* the room in art px: the floor's box, and the wall's top edge above it */
 const X0 = 3 * T, X1 = 22 * T, Y0 = 3 * T, Y1 = 12 * T, WALL = Y0 - 56, CAP = 9;
+/** The field the party fights on: the same stone in one soft middle grey; the dark, the earth and the flour keep to the walls and the stores. */
+const inField = (px, py) => Math.min(px - X0, X1 - 1 - px, py - Y0 - 1.6 * T, Y1 - 1 - py) - 16 + (noise(px, py, 22, 96) - 0.5) * 26 > 8 + noise(px, py, 4, 97) * 8;
 /** The floor's colour at an art px. */
 function floorAt(px, py) {
+  const c = stoneAt(px, py);
+  return inField(px, py) ? FIELD[c] || c : c;
+}
+function stoneAt(px, py) {
   const u = (px - X0) / T, v = (py - Y0) / T;
   /* the boards: two bays along the north wall, their front edge broken */
   const boards = (u < 7.6 || (u > 11.4 && u < 18.6)) && v < 1.5 - (hash2(Math.floor((px - X0) / 11), 3, 71) > 0.78 ? 0.22 : 0);
@@ -35,12 +41,12 @@ function floorAt(px, py) {
     if ((end === 3 || end === 43) && (k === 3 || k === 8)) return JOINT;   // nails
     return noise(px * 3.2, py * 0.5, 9, 75 + n) > 0.62 ? DOWN[body] : body;
   }
-  const s = stone(px, py, 27, 20, 81);
+  const s = stone(px, py, 22, 16, 81);
   /* where the flags are gone: a slow field over the stones' middles, and a stone or two on its own */
-  const gone = noise(s.cx, s.cy, 88, 84) + (hash2(s.id, 5, 85) - 0.5) * 0.3 > 0.62;
+  const gone = noise(s.cx, s.cy, 88, 84) + (hash2(s.id, 5, 85) - 0.5) * 0.3 > (inField(s.cx, s.cy) ? 0.76 : 0.62);
   const damp = noise(px, py, 46, 86) + (hash2(px, py, 87) - 0.5) * 0.05 > 0.64;
   let c;
-  if (gone || s.edge < 1.5) {
+  if (gone || s.edge < 1.2) {
     const g = hash2(px >> 1, py >> 1, 88), clump = noise(px, py, 7, 89);
     c = !gone ? JOINT : clump > 0.64 ? '#553a26' : clump > 0.5 ? '#4a2e18' : clump < 0.33 ? '#2a1c14' : '#3d2a1d';
     if (gone && g > 0.988 && clump > 0.5) c = '#3a3a3e';              // grit
@@ -102,7 +108,7 @@ export function paintCellar() {
     for (let py = Math.round((cy - r) * T); py < Math.min(Y1, (cy + r) * T); py++) for (let px = Math.round((cx - r) * T); px < (cx + r) * T; px++) {
       if (py < Y0) continue;
       const d = Math.hypot((px / T - cx) / r, (py / T - cy) / (r * 0.62)), k = 1 - d;
-      if (k > 0 && hash2(px, py, 111) < k * 1.5 * Math.max(0, noise(px, py, 13, 112) - 0.4) * 3) data.set(rgb(hash2(px >> 1, py, 113) < k * 0.7 ? '#8a867d' : '#6a6865'), (py * W + px) * 4);
+      if (k > 0 && hash2(px, py, 111) < k * (inField(px, py) ? 0.5 : 1.5) * Math.max(0, noise(px, py, 13, 112) - 0.4) * 3) data.set(rgb(hash2(px >> 1, py, 113) < k * 0.7 ? '#8a867d' : '#6a6865'), (py * W + px) * 4);
     }
   }
   return { width: W, height: H, data };

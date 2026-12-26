@@ -1,5 +1,5 @@
 {
- "tail": "Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground, no people, no letters.",
+ "tail": "Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground.",
  "jobs": {
   "open-a": {
    "description": "The Great Hearth, the giant public fireplace a whole town gathers round. One enormous wide arched fire mouth fills the middle, three times as wide as a man is tall, with a big roaring fire of flat orange and yellow flames on huge split logs. Heavy warm tan and brown sandstone blocks, a massive curved keystone arch of paler stone round the mouth, two thick carved stone pillars either side topped with burning iron bowls. A broad tapering chimney rises behind with a dark slate cupola on top and a long deep red banner hanging down it. Low side wings with slate roofs hold stacked firewood on the left. A wide bare stone ledge on the right of the fire. Three broad worn steps in front lit orange by the fire.",
@@ -7,7 +7,7 @@
    "h": 448,
    "seed": 811,
    "est": 25,
-   "endpoint": "create-image-pro",
+   "endpoint": "generate-image-v2",
    "refs": [
     {
      "file": "hearth-today.png",
@@ -23,7 +23,7 @@
    "h": 448,
    "seed": 812,
    "est": 25,
-   "endpoint": "create-image-pro",
+   "endpoint": "generate-image-v2",
    "refs": [
     {
      "file": "hearth-today.png",
@@ -39,7 +39,7 @@
    "h": 448,
    "seed": 821,
    "est": 25,
-   "endpoint": "create-image-pro",
+   "endpoint": "generate-image-v2",
    "refs": [
     {
      "file": "hearth-today.png",
@@ -55,7 +55,7 @@
    "h": 448,
    "seed": 822,
    "est": 25,
-   "endpoint": "create-image-pro",
+   "endpoint": "generate-image-v2",
    "refs": [
     {
      "file": "hearth-today.png",

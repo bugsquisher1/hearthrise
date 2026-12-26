@@ -7,7 +7,7 @@
    "h": 512,
    "seed": 831,
    "est": 25,
-   "endpoint": "create-image-pro",
+   "endpoint": "generate-image-v2",
    "ground": true
   }
  }

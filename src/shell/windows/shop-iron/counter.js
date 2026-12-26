@@ -114,11 +114,11 @@ export function restHtml(ctx, st, sc) {
   return { pan: html + (goals.length ? IK.sec(t('stall.sec_goals')) + goals.join('') : ''), foot };
 }
 
-/** What a purchase of `o` stands at: { n, to, total, facts (buyFacts), ready: the heroes whose Inventory holds one they would put on }. */
+/** What a purchase of `o` stands at: { n, to, total, facts (buyFacts), ready: [to] once its Inventory holds one it would put on, so Equip Upgrades never dresses another hero }. */
 export function buyingOf(ctx, st, view, o, fits) {
   const qtys = qtysOf(o), n = qtys.includes(view.qty) ? view.qty : 1;
   const to = view.to !== null ? heroAt(ctx, view.to) : fits ? buyerOf(fits, ctx.character) : ctx.character;
-  const ready = fits ? fits.map((f) => f.cs).filter((h) => wantsIt(h, o.item) && (bagOf(h) || []).some((r) => r.id === o.item)) : [];
+  const ready = fits ? [to].filter((h) => wantsIt(h, o.item) && (bagOf(h) || []).some((r) => r.id === o.item)) : [];
   return { n, to, total: o.price * n, facts: buyFacts(o, n, st.gold), ready };
 }
 

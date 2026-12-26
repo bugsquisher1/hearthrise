@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/trait-tip.js — A TRAIT'S NAME SAYS WHAT IT DOES UNDER THE POINTER (Tyler 2026-12-26, on "Carter's Flight II · Lost" in the
+// src/shell/trait-tip.js — A TRAIT'S NAME SAYS WHAT IT DOES UNDER THE POINTER (Tyler 2026-12-26, on a Trait's name beside "Lost" in the
 // Hunt Report: "hovering over the talent should tell me what the talent is"). Every screen that shows a Trait or a Signature Effect by name
 // alone, or only counts them ("+1 Trait"), marks the words with data-traits, and the game's own hover card says each one's rule at its rank.
 //

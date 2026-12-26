@@ -13351,11 +13351,21 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "text": "shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),",
+     "text": "shownPct: Object.freeze({ rank: Object.freeze([3, 5, 7]), tradeGain: Object.freeze([5, 9.5, 13.5]),",
+     "binding": "GEAR_STEPS"
+    },
+    {
+     "file": "src/data/gear-steps.js",
+     "text": "traitPower: 2,",
+     "binding": "GEAR_STEPS"
+    },
+    {
+     "file": "src/data/gear-steps.js",
+     "text": "always: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }) }),",
      "binding": "GEAR_STEPS"
     }
    ],
-   "definition": "a trade Trait (Hask's Bargain) raises offense by tradeSteps and lowers defense by traitSteps of the same rank while its when holds; a card shows shownPct, rounded from the steps",
+   "definition": "a trade Trait (Hask's Bargain) raises offense by tradeSteps and lowers defense by traitSteps of the same rank while its when holds; a card shows shownPct, rounded from the steps x traitPower: what a Trait lands while it holds (one always on in a fight lands its budget, shownPct.always)",
    "range": "gain over its cost, net at most one rank, rank 3 gain at most conditionalStepsMax; a shown percent within 0.25 of its steps at powerStep (GS-3)",
    "touches": "how much a risk/reward Trait pays against what it costs, and what the card says",
    "outcomes": [
@@ -13405,8 +13415,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)",
-   "authored": "e387e90dd7094e20"
+   "evidence": "STATED (the Coordinator 2026-11-22: clean percents on the card; Tyler 2026-12-25: twice as strong, +5 / 9.5 / 13.5% gain)",
+   "authored": "c7806aea05e47028"
   },
   {
    "id": "traits.acts",
@@ -22356,7 +22366,7 @@
     "weapon",
     "wearAhead"
    ],
-   "typed": 93
+   "typed": 99
   },
   "src/data/gear-profiles.js#FINE": {
    "pin": "count",

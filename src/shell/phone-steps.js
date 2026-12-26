@@ -9,7 +9,7 @@ import { groundsSeenOf } from '../session/hunt-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { t } from '../render/player-text.js';
 import { gotoKey, targetOf } from './goto.js';
-import { otherSlot, talentsCard } from './iron-steps.js';
+import { otherSlot, talentsCard } from './step-cards.js';
 
 /* ON A PHONE A SHEET HIDES THE TIP FOR THE NEXT STEP (played on one, 2026-12-25): after the recruits joined the Heroes sheet said nothing, and the Gnawler's
    report offered The Sewer past the meal, the Talents and the task. A new party's next step stands beside the sheet the last one left open, its ring on the

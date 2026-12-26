@@ -31,6 +31,8 @@
 //   IC-14 a popup longer than its room stands still while the widgets round it change size, at every length (owner 2026-12-24: Welcome Back "bounces up and
 //         down like crazy" on the way back into the browser): its box is read on every drawn frame
 //   IC-15 no half of a creature's frame stands out over a popup lying on it, and it is back once the popup closes (same report)
+//   IC-16 a wheel turns the list of a popup held above the action bar while the widgets round it change size: no pass lifts its height, which stops a scroll
+//         (a player's report 2026-12-25, Configure Action: "i cant scroll down because the window keep blinking"); once the wheel rests it is fitted again
 //   IC-7  the Inventory let go low on the right stays there against the edge (H52); let go near the dock's top, or above it, it docks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
@@ -340,6 +342,31 @@ async function standsStill({ fails, page, size, still }) {
   await shut(page);
 }
 
+/* IC-16: how often a popup's height is lifted: as an alert comes and goes; under a turning wheel, its page changing too; and once the wheel rests.
+   A browser drops a scroll in flight at each, which a test's own instant wheel would never show. */
+const LIFTS = async (id) => {
+  const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), by = document.querySelector('[data-hs-widget="alerts"]'), page = w.querySelector('.cfa-facts');
+  const held = w.style.maxHeight, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); let n = 0;
+  const eye = new MutationObserver((l) => { n += l.filter((m) => m.target === w).length; }); eye.observe(w, { attributes: true, attributeFilter: ['style'] });
+  const jig = async (k) => { n = 0; for (let i = 0; i < k; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; await wait(40); } return n; };
+  await jig(4);
+  const idle = await jig(8), row = document.createElement('p'); row.style.height = '400px';
+  w.querySelector('.cfa-list').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true })); page.append(row);
+  const turning = await jig(8); n = 0; await wait(700);
+  const rested = n; row.remove(); by.style.minHeight = ''; eye.disconnect();
+  return { held, idle, turning, rested };
+};
+async function wheelTurns({ fails, page, size, still }) {
+  const id = 'configure-action'; await shut(page);
+  if (!(await openWin(page, 'k', id))) { fails.push('IC-16 CONTROL: ' + id + ' did not open in a hunt' + size); return; }
+  await still(id);
+  const r = await page.evaluate(LIFTS, id), said = size + ': ' + JSON.stringify(r); await shut(page);
+  if (!r.held) fails.push('IC-16 CONTROL: Configure Action has all the room it needs' + said);
+  if (r.idle) fails.push('IC-16 an alert that comes and goes lifts a popup\'s height, which stops its scroll' + said);
+  if (r.turning) fails.push('IC-16 a popup is fitted again under a turning wheel, which stops its scroll' + said);
+  if (!r.rested) fails.push('IC-16 a popup whose page changed is not fitted once the wheel rests' + said);
+}
+
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
   const still = async (id) => { let a = null, was = ''; for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); a = await look(id); const now = JSON.stringify(a); if (i && now === was) break; was = now; } return a; };
@@ -361,6 +388,7 @@ async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   if (runs('IC-10', 'IC-12')) await popups({ fails, page, shot, shots, size, viewport, still, runs });
   if (runs('IC-15')) await frameWaits({ fails, page, size, still });
   if (runs('IC-14')) await standsStill({ fails, page, size, still });
+  if (low && runs('IC-16')) await wheelTurns({ fails, page, size, still });
   if (low && runs('IC-6')) await slidRule({ fails, page, shot, shots, size, still });
   if (runs('IC-6', 'IC-7', 'IC-12')) for (const [key, id] of [['h', 'hunts'], ['v', 'shop'], ['b', 'inventory']]) {
     if (!(await openWin(page, key, id))) { fails.push('IC-6 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
@@ -452,7 +480,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IC-13')) await nameClear({ fails, open, shot });
-    if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11', 'IC-12', 'IC-14', 'IC-15')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
+    if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11', 'IC-12', 'IC-14', 'IC-15', 'IC-16')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
   });
 }
 
@@ -493,6 +521,8 @@ const MUTANTS = [
   ['IC-12 a dragged window\'s X lies under the gold', 'src/shell/window-fit.js', 'iron && hunt ? underCorner(w.offsetLeft, w.offsetWidth, hunt.corner, gap) : topEdge(iron)', 'topEdge(iron)'],
   ['IC-12 the dragged report\'s X lies under the gold', 'src/shell/window-fit.js', 'w.offsetTop - underCorner(w.offsetLeft, wide, corner, gap)', 'w.offsetTop - topEdge(true)'],
   ['IC-14 a popup is measured with what its lists gave up', 'src/shell/window-fit.js', 'let h = wholeHeight(w), over', 'let h = w.offsetHeight, over'],
+  ['IC-16 every pass lifts a popup\'s height', 'src/shell/window-fit.js', 'if (was && was.shape === shapeOf(w)', 'if (false && was.shape === shapeOf(w)'],
+  ['IC-16 a popup is fitted under a turning wheel', 'src/shell/window-fit.js', 'const WHEEL_MS = 600;', 'const WHEEL_MS = 0;'],
   ['IC-15 half a creature\'s frame stands out over a popup', 'src/shell/shell.js', "framesUnder(worldHud.querySelectorAll('.hi-target'), modals);", ''],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],

@@ -21,6 +21,7 @@ export async function startTutorial(ctx, card, el) {
   const b = el.querySelector('[data-hs-act="coach-start"]'), party = partyMembershipOf(cs), s = settingsOf(cs);
   if (b) b.disabled = true;
   let r;
+  const says = (x) => (x && !x.ok ? refusalText(x, cs) : '');
   try {
     if (party && party.seats.length > 1) r = await startPartyHunt(ctx.account, cs, card.start, () => {});
     else {
@@ -31,6 +32,6 @@ export async function startTutorial(ctx, card, el) {
   } catch { r = { ok: false, error: 'network' }; }
   GOING.delete(cs);
   if (b) b.disabled = false;
-  const words = r && !r.ok ? refusalText(r, cs) : '', at = el.querySelector('.hs-coach-text');
+  const words = says(r), at = el.querySelector('.hs-coach-text');
   if (words && at) at.textContent = words;
 }

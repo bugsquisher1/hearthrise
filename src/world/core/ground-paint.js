@@ -196,11 +196,13 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
 
   const area = plan.area ? plan.area.map((v) => v * T) : null;
   function* steps(x0, y0, size, out) {
-      const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 2, side = size + 2 * M, grid = fields.map((f) => {
+      const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 2, side = size + 2 * M, grid = [];
+      for (const f of fields) {
         const a = new Float32Array(n * n);
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = f(x0 - M + i * STEP, y0 - M + j * STEP);
-        return a;
-      });
+        grid.push(a);
+        yield;
+      }
       const at = (a, lx, ly) => {   // lx, ly: from the painted square's corner, margin included
         const gx = Math.max(0, Math.min(n - 1.001, lx / STEP)), gy = Math.max(0, Math.min(n - 1.001, ly / STEP)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * n + ix;
         return a[i] + (a[i + 1] - a[i]) * fx + (a[i + n] - a[i]) * fy + (a[i] - a[i + 1] - a[i + n] + a[i + n + 1]) * fx * fy;
@@ -228,7 +230,7 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
       const rowAt = (j) => { const g = Math.max(0, Math.min(n - 1.001, j / STEP)); base = (g | 0) * n; down = g - (g | 0); };
       const on = (a, i) => { const k = base + cell[i], fx = part[i], p = a[k], q = a[k + 1], r = a[k + n]; return p + (q - p) * fx + (r - p) * down + (p - q - r + a[k + n + 1]) * fx * down; };
       for (let j = 0; j < side; j++) {
-        if (j % 16 === 15) yield;
+        if (j % 8 === 7) yield;
         rowAt(j);
         for (let i = 0; i < side; i++) {
           const x = X + i, y = Y + j, o = j * side + i, wv = on(fw, i), lush = on(fl, i);
@@ -284,7 +286,7 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
       const HIGH = [0, 3, 1, 2, 2, 0, 0, 1, 2, 4];   // what stands over what: grass over stone over dirt
       const near = reach(walls, x0, y0, x0 + size, y0 + size);
       for (let j = 0; j < size; j++) {
-        if (j % 32 === 31) yield;
+        if (j % 16 === 15) yield;
         const here = reach(near, x0, y0 + j, x0 + size, y0 + j);
         for (let i = 0; i < size; i++) {
           const wx = x0 + i, wy = y0 + j;

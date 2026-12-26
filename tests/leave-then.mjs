@@ -52,7 +52,7 @@ import { ownHeroSlots } from './_slots.mjs';
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const ROOT = H.ROOT;
-const CELLAR = 'mill_cellar', FOOD = 'cooked_shrimp';
+const CELLAR = 'millrace_sewer', FOOD = 'cooked_shrimp';
 const [A, B] = H.UIDS;
 const idem = () => crypto.randomUUID();
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);

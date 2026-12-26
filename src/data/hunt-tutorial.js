@@ -516,6 +516,12 @@ export const HUNT_TUTORIAL = Object.freeze([
         /* a phone's Work list: its category, the job, its Start */
         '[data-hs-win="skills-trade"] .hw-jobs-cat[aria-pressed="false"][data-jobs~="rat_roast_b0"]', '[data-hs-win="skills-trade"] .hw-jobs-line[data-id="rat_roast_b0"]:not(.is-picked)',
         '[data-hs-win="skills-trade"] .hw-work-row[data-id="rat_roast_b0"] [data-hs-act="work-go"]:not([disabled])'] }),
+  /* Tamsin's task stands before the meal's own steps: cooking that finished with her board open turned the card back to adding food (Tyler 2026-12-26: finish one
+     thing first) */
+  step('sewer_task', 'Task: The Rat King',
+    t('coach.tamsins_task_party', { label: KING.label }),
+    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in'),
+      when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
   /* ...waited for beside the Work Time it uses, once the Rat King's task is taken: under a minute, and a hero at a job cannot hunt */
   step('roast_wait', t('coach.cook_first_title'), t('coach.roast_wait'), 'hud_vitals', orGotIt({ kind: 'job_idle' }),
     { gotIt: true, paced: true, hooks: ['.hi-stam.is-work:not([hidden])'],
@@ -523,10 +529,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* ...and eaten: the meal goes on the bar, ahead of the shrimp (iron-draft.js strongFirst) */
   step('first_roast', t('coach.first_roast_title'), t('coach.first_roast'), 'world', orGotIt({ kind: 'on_bar', item: ROAST }),
     { gotIt: true, paced: true, hooks: ROAST_HOOKS, when: [IN_TOWN, { kind: 'unvisited', hunt: SEWER }, { kind: 'any', of: [{ kind: 'stored_item', item: ROAST }, { kind: 'carries', item: ROAST }] }] }),
-  step('sewer_task', 'Task: The Rat King',
-    t('coach.tamsins_task_party', { label: KING.label }),
-    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true, paced: true, ring: { task: KING.id }, inWindow: t('coach.tamsins_task_party_in'),
-      when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: RECRUITS.atLevel, below: RECRUITS.atLevel + 3 }, { kind: 'unvisited', hunt: SEWER }] }),
   step('go_below', 'Enter The Sewer as a Party',
     t('coach.go_below'),
     'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
@@ -1228,7 +1230,7 @@ const SAY = Object.freeze({
     return { text: t('coach.load_shot', { shot: name(id) }), textIn: t('coach.load_shot_in', { shot: name(id) }), shot: id };
   },
   /* THE CELLAR'S LESSONS, each stated from the bar the server shows (a slot it struck is never named: QA pass 15) */
-  cellar_food: (f) => (Array.isArray(f.slots) ? { text: t('coach.cellar_food', { item: name('cooked_shrimp') }) } : null),
+  cellar_food: (f) => (Array.isArray(f.slots) ? { text: t('coach.cellar_food') } : null),
   cellar_crowd: (f) => roomWords(f, 'crowd'),
   cellar_interrupt: (f) => roomWords(f, 'stop'),
   king_ahead: (f) => {

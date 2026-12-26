@@ -73,7 +73,7 @@
 
 **Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
 
-**Pięć łowisk narysowanych od nowa.** Piwnica Młyna i Kanały mają nowe podłogi, ściany i pomieszczenia, a w Kanałach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
+**Sześć łowisk narysowanych od nowa.** Piwnica Młyna, Kanały i Nory Miedzianego Łba mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
 
 **Ciosy wręcz wyglądają na mocniejsze.** Każdy zamach ma teraz łuk lub krąg i iskry, a wróg na chwilę się cofa. Ciosy tanka są największe. Zmienił się tylko wygląd, nie obrażenia.
 
@@ -89,7 +89,7 @@
 
 **Nowe Wielkie Palenisko.** Wielkie Palenisko w Havorze zostało przebudowane: ma nowy komin, kamiennych strażników, szerokie schody, większy ogień i nowy plac wokół.
 
-**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
+**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery. Gdy bohater trenuje, pasek treningu i Zadania też stoją w miejscu.
 
 **Mniejsze poprawki.**
 - W raporcie z polowania Rzadki przedmiot znika z rzędu Pieczęcie, gdy go założysz, sprzedasz, schowasz lub oddasz. Zachowany łup podaje, gdzie trafiła każda część.
@@ -101,6 +101,8 @@
 - Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
 - Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
 - Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.
+- Gdy nowa umiejętność zajmuje na pasku akcji miejsce innej, okno Ustaw akcję podaje przed zapisaniem, którą zastępuje.
+- Długie okna nie przestają się już przewijać podczas polowania.
 - Księga wyjaśnia w dziale Łowiska, którego bohatera atakuje każde stworzenie i kiedy zmienia cel.
 - Efekty, Zadania i raport z polowania mają nowe znaki. Gorączka Kanałowa, Jad, Zatrute Strzały, Cena Haska i Dławienie są teraz wśród negatywnych efektów.
 - Regulamin mówi wyraźniej, że postępy mogą zostać usunięte w trakcie tworzenia gry.

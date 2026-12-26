@@ -21,6 +21,7 @@ export function createStreetPaint(doc) {
 }
 function streetPaint(doc) {
   let readied = null;
+  const made = new WeakMap();   // map -> its painter: a town come home to is not made again
   /* the painter of map `m`, its textures read off their sheet once; in short slices (a generator) */
   function* painterOf(m, art, T) {
     if (!m.streets) return null;
@@ -47,6 +48,8 @@ function streetPaint(doc) {
       }
       readied = { sheet, pal, of };
     }
+    const had = made.get(m);
+    if (had && had.of === readied && had.T === T) return had.painter;
     const own = (x, y) => m.ground[y * m.w + x], stays = m.streets.keep || [], wet = m.streets.water || ['water', 'deck'];
     const laid = new Uint8Array(m.w * m.h);
     for (let i = 0; i < laid.length; i++) laid[i] = stays.includes(m.ground[i]) ? 1 : 0;
@@ -69,8 +72,10 @@ function streetPaint(doc) {
     }
     const [hx, hy, hw, hh] = m.streets.hand || [0, 0, m.w, m.h], lots = m.streets.lots || {}, tiles = m.streets.tiles || {};
     const by = (x, y) => lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : tiles[own(x, y)] || null);
-    return createGroundPainter({ plan: { ...m.streets, walls, by, plots, wood: m.streets.wood ? (x, y) => m.streets.wood.includes(own(x, y)) : null }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
+    const painter = createGroundPainter({ plan: { ...m.streets, walls, by, plots, wood: m.streets.wood ? (x, y) => m.streets.wood.includes(own(x, y)) : null }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
       water: (x, y) => wet.includes(own(x, y)), keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
+    made.set(m, { of: readied, T, painter });
+    return painter;
   }
   return { painterOf };
 }

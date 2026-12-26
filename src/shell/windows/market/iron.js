@@ -19,7 +19,7 @@ import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { goldOf, bankOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
-import { WANT_RARITIES } from '../../market-wanted.js';
+import { WANT_RARITIES, WANTED_KIND } from '../../market-wanted.js';
 import { askUp } from '../../armed-ask.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
@@ -31,6 +31,7 @@ import { makeScales } from './iron-scales.js';
 import { gp, weigh } from './iron-parts.js';
 import { browseIndex, goodsLeaf, sortDrop, patchGoods, buyHtml, wantHtml, goodsMode, patchGoodsSheet } from './iron-browse.js';
 import { raresLeaf, raresDrops, patchRareList, rareHtml, rareMode, patchRareSheet, pieceWantHtml, patchPieceWant, wantSlotDrop } from './iron-rares.js';
+import { wantedLeaf, patchWantedList, wantedMode, wantedGoodsHtml, patchWantedGoods, wantedRareHtml, patchWantedRare, actWantedList } from './iron-wanted.js';
 import { sellSource, sellIndex, stacksLeaf, ownRaresLeaf, patchStacks, patchOwnRares, sellNote, sellHtml, sellMode, patchSellSheet, sellRareHtml, patchSellRare } from './iron-sell.js';
 import { offersLeaf, offersMode, patchOffersList, offerHtml, patchOfferSheet, newOfferHtml, patchNewOffer } from './iron-offers.js';
 import { mineHtml, patchMine, historyHtml, patchHistory } from './iron-books.js';
@@ -43,6 +44,7 @@ const VIEWS = new WeakMap();   // a window's root -> what is drawn in it: { scal
 const SHEETS = Object.freeze({
   buy: [buyHtml, (v) => patchGoodsSheet(v, 'buy')], want: [wantHtml, (v) => patchGoodsSheet(v, 'want')], rare: [rareHtml, patchRareSheet], pwant: [pieceWantHtml, patchPieceWant],
   sell: [sellHtml, patchSellSheet], psell: [sellRareHtml, patchSellRare], offin: [offerHtml, patchOfferSheet], offout: [offerHtml, patchOfferSheet], offnew: [newOfferHtml, patchNewOffer],
+  wgoods: [wantedGoodsHtml, patchWantedGoods], wrare: [wantedRareHtml, patchWantedRare],
 });
 
 export function buildIron(root, ctx) {
@@ -66,16 +68,16 @@ export function buildIron(root, ctx) {
 }
 
 /* ── THE LEFT PAGE ── */
-const isRares = (v) => viewOf(v.cs).cat === RARES_KIND && !v.sc.query;
+const SHELF = Object.freeze({ [RARES_KIND]: 'rares', [WANTED_KIND]: 'wanted' }), BROWSE = Object.freeze(['goods', 'rares', 'wanted']);   // Browse's pages; the two that are no kind of goods
 /* closed: no price is read, so Browse and Sell have no pages: the ledger is shut */
 function leafOf(v) {
   const { sc } = v;
   if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';
-  if (sc.tab === 'browse') return isRares(v) ? 'rares' : 'goods';
+  if (sc.tab === 'browse') return (!sc.query && SHELF[viewOf(v.cs).cat]) || 'goods';
   if (sc.tab === 'sell') return sellSource(v) === 'pieces' ? 'own' : 'stacks';
   return sc.tab;
 }
-const LEAVES = Object.freeze({ goods: [goodsLeaf, patchGoods], rares: [raresLeaf, patchRareList], stacks: [stacksLeaf, patchStacks], own: [ownRaresLeaf, patchOwnRares], offers: [offersLeaf, patchOffersList], mine: [mineHtml, patchMine], history: [historyHtml, patchHistory],
+const LEAVES = Object.freeze({ goods: [goodsLeaf, patchGoods], rares: [raresLeaf, patchRareList], wanted: [wantedLeaf, patchWantedList], stacks: [stacksLeaf, patchStacks], own: [ownRaresLeaf, patchOwnRares], offers: [offersLeaf, patchOffersList], mine: [mineHtml, patchMine], history: [historyHtml, patchHistory],
   closed: [() => '<div class="mk-shut"><b>' + esc(t('market.mi_closed')) + '</b><p>' + esc(t('market.mi_closed_note')) + '</p><span><button type="button" class="hh-tool" data-hs-act="tab" data-tab="mine">' + esc(t('market.my_listings')) + '</button> ' + IK.btn(t('controls.refresh'), { act: 'refresh' }) + '</span></div>', () => {}] });
 const WIDE = Object.freeze(['mine', 'history']);
 /* THE DEAL KEEPS THE ROOM: under LOW_PX (a 1366x641 screen, and in a hunt any under 1911x936) the scales and a sheet do not both fit, and Send
@@ -83,8 +85,8 @@ const WIDE = Object.freeze(['mine', 'history']);
 const LOW_PX = 560, SHORT_PX = 640, LEAST_PX = 400;
 
 function patchIndex(v, leaf) {
-  const { root, cs, sc } = v, host = root.querySelector('.mk-idx'), list = leaf === 'goods' || leaf === 'rares' ? browseIndex() : leaf === 'stacks' || leaf === 'own' ? sellIndex(cs) : [];
-  const on = leaf === 'goods' || leaf === 'rares' ? (sc.query ? null : viewOf(cs).cat) : sc.sell.source;
+  const { root, cs, sc } = v, host = root.querySelector('.mk-idx'), list = BROWSE.includes(leaf) ? browseIndex() : leaf === 'stacks' || leaf === 'own' ? sellIndex(cs) : [];
+  const on = BROWSE.includes(leaf) ? (sc.query ? null : viewOf(cs).cat) : sc.sell.source;
   prop(host, 'hidden', !list.length);
   markup(host, list.map((x) => '<button type="button" class="mk-tabx' + (x.gap ? ' is-gap' : '') + '" data-hs-act="' + x.act + '" ' + x.attr + '="' + x.id + '">' + esc(x.l) + '</button>').join(''));
   for (const b of host.children) attr(b, 'aria-pressed', String((b.getAttribute('data-cat') || b.getAttribute('data-from')) === on));
@@ -93,7 +95,7 @@ function patchIndex(v, leaf) {
 const TOOLS = Object.freeze({
   goods: () => IK.search({ placeholder: t('market.mi_search'), label: t('market.search_items'), attrs: { 'data-hs-act': 'mk-search' } }) + '<span class="mk-drops"></span>',
   rares: () => '<span class="mk-drops"></span><i class="mk-sp"></i>',
-  stacks: () => '<i class="mk-sp"></i>', own: () => '<span class="mk-note"></span><i class="mk-sp"></i>',
+  wanted: () => '<i class="mk-sp"></i>', stacks: () => '<i class="mk-sp"></i>', own: () => '<span class="mk-note"></span><i class="mk-sp"></i>',
   offers: () => '<i class="mk-sp"></i>' + IK.btn(t('market.mi_new_offer'), { act: 'mi-new' }),
 });
 function patchTools(v, leaf, view) {
@@ -109,12 +111,12 @@ function patchTools(v, leaf, view) {
   if (note) text(note, sellNote(v));
   const nw = host.querySelector('[data-hs-act="mi-new"]'), pw = root.querySelector('.mk-foot > [data-hs-act="mw-popen"]'), re = host.querySelector('[data-hs-act="refresh"]');
   if (nw) attr(nw, 'aria-pressed', String(sc.iron.offer === 'new'));
-  /* a Rare Wanted has no row to stand on, so its press is under the Rares: the lists above need the whole row */
-  prop(pw, 'hidden', leaf !== 'rares'); attr(pw, 'aria-pressed', String(!!sc.wform.piece)); prop(pw, 'disabled', v.off);
+  /* a Rare Wanted has no row to stand on, so its press is under the Rares and under Wanted: the lists above need the whole row */
+  prop(pw, 'hidden', leaf !== 'rares' && leaf !== 'wanted'); attr(pw, 'aria-pressed', String(!!sc.wform.piece)); prop(pw, 'disabled', v.off);
   if (re) prop(re, 'disabled', sc.pending);
 }
 function patchPop(v, leaf) {
-  const { root, cs, sc } = v, drops = leaf === 'goods' ? [sortDrop(cs)] : leaf === 'rares' ? raresDrops(sc).concat(sc.wform.piece ? wantSlotDrop(sc) : []) : [], pop = root.querySelector('.mk-pop'), d = drops.find((x) => x.id === sc.iron.drop);
+  const { root, cs, sc } = v, drops = leaf === 'goods' ? [sortDrop(cs)] : (leaf === 'rares' ? raresDrops(sc) : []).concat((leaf === 'rares' || leaf === 'wanted') && sc.wform.piece ? wantSlotDrop(sc) : []), pop = root.querySelector('.mk-pop'), d = drops.find((x) => x.id === sc.iron.drop);
   prop(pop, 'hidden', !d);
   if (!d) return;
   markup(pop, d.opts.map(([id, l]) => '<button type="button" class="mk-opt" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '">' + esc(l) + '</button>').join(''));
@@ -157,7 +159,7 @@ export function patchIron(v0) {
   if (view.book !== size && book.clientWidth) { view.book = size; if (leaf === 'closed') drawClosed(book.querySelector('canvas')); else drawBook(book.querySelector('canvas'), double); }
   if (!wide) {
     v.scales.lay(root.clientHeight < 760);
-    const mode = leaf === 'goods' ? goodsMode(v) : leaf === 'rares' ? rareMode(sc) : leaf === 'stacks' || leaf === 'own' ? sellMode(v) : leaf === 'offers' ? offersMode(v) : '';
+    const mode = leaf === 'goods' ? goodsMode(v) : leaf === 'rares' ? rareMode(sc) : leaf === 'wanted' ? wantedMode(v) : leaf === 'stacks' || leaf === 'own' ? sellMode(v) : leaf === 'offers' ? offersMode(v) : '';
     const key = mode || idleOf(root, leaf, sc);
     if (view.sheet !== key) { view.sheet = key; v.sheet.innerHTML = mode ? SHEETS[mode][0]() : key && '<p class="mk-idle">' + esc(t(key)) + '</p>'; }
     attr(v.sheet, 'data-mode', mode || null);
@@ -192,7 +194,7 @@ function pickFrom(o, drop, val) {
 export function actIron(o, action, ev, el) {
   const { ctx, cs, sc, repaint } = o, f = sc.offers;
   /* the hover card: a Rare's piece, an offer's item */
-  if (action === 'mi-rare' || action === 'mi-offer' || action === 'mi-offer-item') {
+  if (action === 'mi-rare' || action === 'mi-want' || action === 'mi-offer' || action === 'mi-offer-item') {
     if (ev.type === 'mouseover') {
       const l = action === 'mi-rare' ? (sc.rares.rows || []).find((x) => x.id === el.getAttribute('data-listing')) : null, id = l ? l.piece.base : el.getAttribute('data-item');
       if (id) showTip(ctx.doc, el, id, Object.assign({ ground: heroGroundOf(cs) }, l ? { piece: l.piece } : {}));
@@ -202,6 +204,7 @@ export function actIron(o, action, ev, el) {
   }
   if (ev.type !== 'click') return false;
   hideTip(ctx.doc);
+  if (actWantedList(o, action, el)) return true;
   if (action === 'mi-drop') { const d = el.getAttribute('data-drop'); sc.iron.drop = sc.iron.drop === d ? null : d; repaint(); return true; }
   if (action === 'mi-pick') { pickFrom(o, el.getAttribute('data-drop'), el.getAttribute('data-v')); return true; }
   if (action === 'mi-sub') { sc.iron.sub = el.getAttribute('data-sub'); repaint(); return true; }

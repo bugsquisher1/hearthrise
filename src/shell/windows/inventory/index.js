@@ -212,7 +212,7 @@ renderInventory.patch = function patchInventory(body, ctx) {
   if (want === 'bag' || want === 'hunt') st.sc.tab = want;   // the tab the last hero's bag stood on (../../start-open.js)
   if (st.unmarked && st.loaded && st.items.length) commitSeen(st.cs, st.items.map((r) => r.id));
   /* what other players want of the bag and the free Rares: one read an opening (market-demand.js) */
-  if (st.loaded) askDemand(st.cs, 'bag', st.items.map((r) => r.id), piecesOf(st.cs) ? freePiecesOf(st.cs).map((p) => p.id) : []);
+  if (st.loaded) askDemand(st.cs, 'bag', st.items.map((r) => r.id), piecesOf(st.cs) ? freePiecesOf(st.cs).map((p) => p.id) : []).then((read) => { if (read) ctx.refresh('inventory'); });
   const root = body.querySelector('.hw-inv');
   if (root.classList.contains('iv')) { patchIron(root, st, ctx, () => renderInventory.patch(body, ctx)); return; }
   patchToolbar(root, st, ctx);

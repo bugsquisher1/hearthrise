@@ -43,6 +43,7 @@ import { placeItem, seatItem, tellHud } from './item-place.js';
 import { bothWays, statTip } from '../../stat-names.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
+import { demandOf, pieceDemandOf, demandWords } from '../../market-demand.js';
 import { partTypeOf } from './mold-door.js';
 import { outHunting } from '../../training-words.js';
 
@@ -77,6 +78,9 @@ export function headHtml(st, ctx, sub, price, sold) {
   if (price !== null && !(sold && sub.qty === 1)) out.push(IK.row(t('details.shop_value'), gold(price), { tone: 'gold' }));
   else if (price === null && !sub.slot && st.shop) out.push(IK.row(t('details.shop_value'), t('details.no_value')));
   if (price !== null && sub.qty > 1 && !sold) out.push(IK.row(t('details.stack_value'), gold(price * sub.qty), { tone: 'gold' }));
+  /* another player's Wanted beside what the Shop pays, so the Sell press is never the only price here (Tyler 2026-12-26) */
+  const want = sub.slot ? null : piece ? pieceDemandOf(st.cs, piece.id) : demandOf(st.cs, id);
+  if (want && (price === null || want.each > price)) out.push(IK.row(t('market.want_tip_k'), piece ? gold(want.each) : demandWords(want.each), { tone: 'gold' }));
   const link = ctx.account && ctx.account.social && !piece ? small('m-link', 'uiChat', t('details.link'), false) : '';
   const lock = sub.slot && !piece ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, (!piece && !st.rules) || st.sc.pending);   // a Rare's is its own row's, worn or not (2950)
   return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'

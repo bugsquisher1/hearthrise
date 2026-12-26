@@ -14,6 +14,7 @@ import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { twinKeys } from '../../market-model.js';
 import { critShort, critName } from '../../market-wanted.js';
+import { slotGlyph } from './wanted.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { cancelAsked } from './state.js';
@@ -56,7 +57,7 @@ export function patchMine(v) {
   text(root.querySelector('[data-lt="want"] small'), mine && mine.maxWanted !== null ? t('market.mi_of', { n: whole(want.length), max: whole(mine.maxWanted) }) : '');
   rows(root.querySelector('[data-l="mwant"]'), want, {
     key: (w) => w.id,
-    build: (w) => rowEl(ctx, 'minep', w.item || w.crit.slot, {}, [['left', 'r'], ['do', 'r', ink('mw-cancel', { 'data-wanted': w.id })], ['each', 'r g is-acct']], { two: true, plain: true, rarity: w.crit ? w.crit.rarity : '' }),
+    build: (w) => rowEl(ctx, 'minep', w.item || w.crit.slot, {}, [['left', 'r'], ['do', 'r', ink('mw-cancel', { 'data-wanted': w.id })], ['each', 'r g is-acct']], { two: true, plain: true, rarity: w.crit ? w.crit.rarity : '', art: w.crit ? slotGlyph(ctx.glyphs, w.crit.slot) : '' }),
     patch: (li, w) => {
       setRow(li, w.item ? itemName(w.item) : critName(w.crit), w.item ? t('market.mi_bought_of', { n: whole(w.qtyWanted - w.qtyLeft), max: whole(w.qtyWanted) }) : critShort(w.crit));
       text(cell(li, 'left'), leftShort(w.expiresAt, now)); text(cell(li, 'each'), gp(w.maxEach)); patchCancel(li, sc, 'mw-cancel', w.id);

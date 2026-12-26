@@ -8,13 +8,13 @@
 // the same ones and the server replays its decision (market-intents.js).
 // ════════════════════════════════════════════════════════════════════════
 import { forgeOpen } from '../../../session/piece-sections.js';
-import { marketBrowse, marketItem, marketMine, marketPieces, marketPieceWants, mineNow } from '../../../session/market-intents.js';
+import { marketBrowse, marketItem, marketMine, marketPieces, marketPieceWants, marketWanted, mineNow } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
 import { historyRowOf, offersOf } from '../../market-news.js';
-import { bidsOf, wantedOf, critOf } from '../../market-wanted.js';
-import { pieceWantsOf } from '../../market-demand.js';
+import { bidsOf, wantedOf, critOf, wantedListOf } from '../../market-wanted.js';
+import { pieceWantsOf, demandOpened } from '../../market-demand.js';
 import { takeStack, noteTrading } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
@@ -40,11 +40,13 @@ export function marketScratch(cs) {
       buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), wait: new Map(), timer: 0,
       /* Browse's Rares (rares.js): the two filters, the rows read so far cheapest first and the next page's cursor; `rareAsk` the Buy asked */
       rares: { slot: '', rarity: '', trait: '', rank: 1, rows: null, next: null, byTrait: false }, rareAsk: null,
+      /* Browse's Wanted (iron-wanted.js): everything other players want, the row picked and the item whose page was read for it */
+      wanted: { rows: null, pick: null, readFor: null },
       /* the new interface's own (iron.js); `bought`: the item last pressed to buy, whose sheet stays on Buy when none is left: the list open under a press, the chart or the sales, the offer and the Rare picked, the item an offer's page is on */
       iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0, bought: null },
       /* `rest`: something was just listed, so nothing is picked until the player picks (the new interface: iron-sell.js).
          Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it, what other players' Wanted pay (readWants) */
-      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null, wants: null },
+      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null, wants: null, calm: 0 },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
       offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() },
       /* WANTED (wanted.js): the item page's form (`open` the item it stands on instead of Buy), the piece form under Rares, a key per Cancel */
@@ -150,7 +152,7 @@ export function searchSoon(ctx, cs, sc, ids) {
 export function readItem(ctx, cs, sc, id) {
   return once(sc, 'item:' + id, async () => {
     const r = await marketItem(cs, id);
-    if (sc.pick !== id && sc.sell.pick !== id && sc.iron.look !== id) return r.ok ? null : r;
+    if (sc.pick !== id && sc.sell.pick !== id && sc.iron.look !== id && sc.wanted.readFor !== id) return r.ok ? null : r;
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
     const s = summaryOf(r.body.item);
@@ -223,6 +225,17 @@ export function readRares(ctx, cs, sc, more) {
     const seen = new Set(had.map((x) => x.id));
     f.rows = had.concat(page.rows.filter((x) => !seen.has(x.id)));
     f.next = page.next;
+    sc.readMsg = '';
+    ctx.refresh('market');
+  });
+}
+
+/** Browse's Wanted: everything other players want, one read an opening and one after a press. */
+export function readWanted(ctx, cs, sc) {
+  return once(sc, 'wanted', async () => {
+    const r = await marketWanted(cs);
+    if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
+    sc.wanted.rows = wantedListOf(r.body);
     sc.readMsg = '';
     ctx.refresh('market');
   });
@@ -309,8 +322,11 @@ function readOpen(ctx, cs, sc) {
   if (id) out.push(readItem(ctx, cs, sc, id));
   /* the Rares read so far, read again from their first page; the Sell sheet's open asks too */
   if (sc.rares.rows) out.push(readRares(ctx, cs, sc));
+  if (sc.wanted.rows) out.push(readWanted(ctx, cs, sc));
+  sc.wanted.readFor = null;   // its item's page, asked by its next paint
   sc.sell.low = null;
   sc.sell.wants = null;
+  demandOpened(cs, 'market', true);   // the Sell list's Wanted (iron-sell.js), asked by its next paint
   return Promise.all(out);
 }
 
@@ -342,6 +358,13 @@ export function cancelKey(sc, listing) {
   if (!sc.cancels.has(listing)) sc.cancels.set(listing, marketKey());
   return sc.cancels.get(listing);
 }
+
+/* A press that opened Sell where its own List stands (Browse's Wanted) is often a double one: List waits this long, so the second half of a
+   double press sells nothing (Security, S-401). */
+const CALM_MS = 1000;
+export const calmDown = (ctx, sc) => { sc.sell.calm = Date.now() + CALM_MS; setTimeout(() => ctx.refresh('market'), CALM_MS + 20); };
+/** Is List still waiting for the press that opened Sell to be over? */
+export const calming = (sc) => Date.now() < sc.sell.calm;
 
 /** The Sell tab on one stack: the bag's "List on the market" (market-door.js), and History's "List again". A Rare's (`source` 'pieces',
     `id` the piece's) opens on that piece, its price box empty. */

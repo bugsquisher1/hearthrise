@@ -16,7 +16,7 @@ import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { BUY_CHIPS, MARKET_SORTS, planBuy } from '../../market-model.js';
-import { wantHold } from '../../market-wanted.js';
+import { wantHold, WANTED_KIND } from '../../market-wanted.js';
 import { viewOf, readItem } from './state.js';
 import { listOf, wantedCount, buyStep, emptyOf } from './browse.js';
 import { wantShown, wantFill } from './wanted.js';
@@ -25,7 +25,7 @@ import { gp, whole0, agoShort, leafHtml, rowEl, cell, setRow, noneIn, well, fiel
 
 /** The fore-edge's index: the bag's kinds, then the single pieces.
  * @returns {{ act: string, attr: string, id: string, l: string, gap?: boolean }[]} */
-export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l: id === 'ammo' ? t('market.mi_ammo') : l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }];
+export const browseIndex = () => [...BAG_CATS.filter(([id]) => id !== 'junk').map(([id, l]) => ({ act: 'mk-cat', attr: 'data-cat', id, l: id === 'ammo' ? t('market.mi_ammo') : l })), { act: 'mk-cat', attr: 'data-cat', id: RARES_KIND, l: t('bag.piece_strip'), gap: true }, { act: 'mk-cat', attr: 'data-cat', id: WANTED_KIND, l: t('market.want_head') }];
 
 export const goodsLeaf = () => leafHtml('browse', [[t('market.mi_item')], [t('market.for_sale'), 'r'], [t('market.mi_last_sold'), 'r'], [t('market.mi_lowest'), 'r is-acct']], 'goods',
   { pick: true, label: t('market.items'), more: '<button type="button" class="hh-tool mk-empty" data-hs-act="mk-to-sell" hidden>' + esc(t('market.mi_list_item')) + '</button>' });

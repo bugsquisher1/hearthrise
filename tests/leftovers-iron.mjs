@@ -39,12 +39,12 @@ import { charXpForLevel } from '../src/core/xp.js';
 import { CROWN_STORE } from '../src/data/crown-store.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { hasVersion } from '../src/data/hunt-outfits.js';
-import { burn, decayPpm, luckPm, roomMpts } from '../src/core/inner-flame.js';
+import { burn, burnSpare, decayPpm, luckPm, roomMpts } from '../src/core/inner-flame.js';
 
 const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }], LAPTOP = { width: 1366, height: 641 };   // LAPTOP: 768 less the browser's own bars
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
 const LEVEL = 31, FUEL = { bones: 24, big_bones: 24, bone_chips: 24, grave_dust: 24, razor_claw: 70 };
-const flame = (height, o = {}) => ({ level: 7, height, room: roomMpts(7), luck_pm: luckPm(height), burn_ppm: decayPpm(7), stoke: Object.assign({ keep: 'two_thirds', own_first: true, buy_per_day: 0, cap_hours_pm: 0, sell_rest: false }, o), fuel: FUEL, hunts: [] });
+const flame = (height, o = {}) => ({ level: 7, height, room: roomMpts(7), luck_pm: luckPm(height), burn_ppm: decayPpm(7), stoke: Object.assign({ keep: 'two_thirds', own_first: true, buy_per_day: 0, cap_hours_pm: 0, sell_rest: false, burn_bones: true, keep_bones: 1000 }, o), fuel: FUEL, hunts: [] });
 const inTown = (e) => {
   for (const k of HUNT) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(LEVEL), gold: 90000, gold_v: 9 });
@@ -344,7 +344,7 @@ async function hearthLooks(open, shot, fails) {
 
 async function hearthRules(open, shot, fails) {
   {
-    const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: hearth(), shippedFonts: true });
+    const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: (e) => { hearth()(e); e.hero_slots = [0]; }, shippedFonts: true });
     const burns = () => sent(s, 'hr_flame_burn');
     if (!up || !(await show(page, 'hearth'))) fails.push('LO-2 CONTROL: the Hearth did not open');
     else {
@@ -362,7 +362,7 @@ async function hearthRules(open, shot, fails) {
       const after = await words(page, w('hearth') + '.ti-counter');
       if (!/Burned 96/.test(after) || !after.includes('+' + pct(luckPm(plan.height)) + '%')) fails.push('LO-2 after the burn the counter reads ' + JSON.stringify(after));
       /* what Auto-Burn never takes is said beside its settings (a player's question, 2026-12-24: Keep Full, a bag of Bones and a low fire) */
-      if (!/Keep Full Luck up to \+.*Burned by Hand Only Big Bones, Bones, Grave Dust/i.test(said)) fails.push('LO-2 what Auto-Burn never takes is not said: ' + JSON.stringify(said));
+      if (!/Keep Full Luck up to \+.*Burned by Hand Only Big Bones, Grave Dust.*Burn Spare Bones Keep/i.test(said)) fails.push('LO-2 what Auto-Burn never takes is not said: ' + JSON.stringify(said));
       /* the answer stands on the Remains' own heading, over nothing, and the panel still holds every row */
       const line = await page.evaluate((q) => { const r = document.querySelector(q), p = r.querySelector('.ti-pan'), m = r.querySelector('.ik-sec > .ti-said'); return { on: m ? m.parentElement.innerText.replace(/\s+/g, ' ') : '', scrolls: p.scrollHeight - p.clientHeight }; }, w('hearth') + '.is-iron');
       if (!/^Remains Burned 96$/i.test(line.on) || line.scrolls > 1) fails.push('LO-2 the burn\'s answer reads ' + JSON.stringify(line));
@@ -380,6 +380,19 @@ async function hearthRules(open, shot, fails) {
       await page.waitForTimeout(900);
       const rule = sent(s, 'hr_flame_stoke_set'), now = await words(page, w('hearth') + '.ti-counter');
       if (rule.length !== 1 || rule[0].body.p_rule.sell_rest !== true || was || !(await lit()) || /Sell the Rest: O/i.test(now)) fails.push('LO-2 Sell the Rest sent ' + JSON.stringify(rule.map((x) => x.body)) + ' and reads ' + JSON.stringify(now));
+      /* the spare Bones (3186): 510 held and 1,000 kept says nothing; a typed 300 sends the rule once, and the next hunt's burn and Luck are said; off takes both away */
+      const panel = () => words(page, w('hearth') + '.ti-pan'), box = w('hearth') + '[data-hs-act="flame-bones-keep"]', sentB = () => sent(s, 'hr_flame_stoke_set').slice(1).map((x) => x.body.p_rule);
+      const quiet = await panel();
+      await page.fill(box, '300');
+      await page.press(box, 'Enter');
+      await page.waitForTimeout(900);
+      const h0 = s.env.flame.height, sb = burnSpare(h0, 7, s.env.flame.stoke, 510, 510, FUEL.bones, LEVEL), said3 = await panel();
+      if (/Next Hunt/i.test(quiet) || sentB().length !== 1 || sentB()[0].keep_bones !== 300 || sentB()[0].sell_rest !== true || sb.units < 1
+        || !new RegExp('Next Hunt Burns ' + sb.units + ' Bones, \\+' + pct(luckPm(sb.height)).replace('.', '\\.') + '% Luck', 'i').test(said3)) fails.push('LO-2 300 Bones to keep sent ' + JSON.stringify(sentB()) + ' (want ' + sb.units + ' burned) and reads ' + JSON.stringify(said3) + ', before ' + JSON.stringify(quiet));
+      await shot(page, 'leftovers-hearth-bones');
+      await page.click(w('hearth') + '[data-hs-act="flame-bones"]');
+      await page.waitForTimeout(900);
+      if (sentB().length !== 2 || sentB()[1].burn_bones !== false || sentB()[1].keep_bones !== 300 || /Next Hunt/i.test(await panel()) || await page.$(box)) fails.push('LO-2 Burn Spare Bones off sent ' + JSON.stringify(sentB()) + ' and reads ' + JSON.stringify(await panel()));
     }
     if (errors.length) fails.push('LO-2 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
@@ -508,13 +521,14 @@ const MUTANTS = [
   ['LO-1 the Remains lie over one another', 'src/styles/iron-town.css', 'bottom: 10px; display: flex; justify-content: center; }', 'bottom: 10px; display: grid; justify-content: center; grid-template-columns: 20px 20px; }'],
   ['LO-1 a low fire is as wide as a full one', 'src/shell/windows/town-iron/firebox.js', 'wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k))', 'wide = FW'],
   ['LO-1 the panel is cut short on a low screen', 'src/styles/iron-town.css', '.ti-keeps { flex-direction: row; margin: 4px 0; }', '.ti-keeps { margin: 4px 0; }'],
-  ['LO-1 a hunt cuts the panel short', 'src/shell/windows/hearth-iron.js', "for (const low of ['0', '1', '2', '3', '4'])", "for (const low of ['0'])"],
+  ['LO-1 a hunt cuts the panel short', 'src/shell/windows/hearth-iron.js', "for (const low of ['0', '1', '2', '3', '4', '5'])", "for (const low of ['0'])"],
   ['LO-2 a burn says nothing', 'src/shell/windows/hearth-iron.js', '{ said: s.said.burn }', '{}'],
   ['LO-2 Fuel Required keeps the old number after a burn', 'src/shell/windows/hearth-iron.js', "counting ? t('annex.fuel_counting')", "false ? t('annex.fuel_counting')"],
   ['LO-2 the promise forgets the stack before it', 'src/shell/windows/hearth-iron.js', 'units += b.units; height = b.height;', 'units += b.units;'],
   ['LO-2 a setting says itself twice', 'src/shell/windows/hearth.js', 'const quiet = uiIron(ctx.doc);', 'const quiet = false;'],
   ['LO-2 a full fire can be fed', 'src/shell/windows/hearth-iron.js', 'const off = !pick || full || !!s.busy;', 'const off = !pick || !!s.busy;'],
   ['LO-2 Auto-Burn does not say it leaves the Bones', 'src/shell/windows/hearth-iron.js', "[t('annex.auto_hand'), f.hand]", "[t('annex.auto_hand'), []]"],
+  ['LO-2 the next hunt\'s burn forgets the amount kept', 'src/core/inner-flame.js', 'toInt(held) - r.keep_bones', 'toInt(held)'],
   ['LO-2 Auto-burn is offered to a hunting hero', 'src/shell/windows/hearth-iron.js', "(s.out || s.busy ? ' disabled' : '') + '><b>'", "(s.busy ? ' disabled' : '') + '><b>'"],
   ['LO-3 the new Hearth is drawn for everyone', 'src/shell/windows/hearth.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
   ['LO-4 the road is as tall on a small screen as on a large one', 'src/styles/iron-town.css', '.ti-join > .ti-scene { height: clamp(120px, 100vh - 516px, 252px); }', '.ti-join > .ti-scene { height: 340px; }'],

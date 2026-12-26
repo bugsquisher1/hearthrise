@@ -12,6 +12,8 @@
 //       Off (`keep`: 'full' | 'two_thirds' | 'off'), the rest of the rule sent back as the server holds it. Refused hunt_open while any
 //       hero of the account hunts (every commit of the account's hunts reads the rule: Security C-2), bad_rule, rate_limited.
 //
+//   setSpareBones(account, cs, { on, keep })  ONE hr_flame_stoke_set: the rule whole with burn_bones or keep_bones changed (3186-hearth-spare-bones.sql)
+//
 // The flame is the ACCOUNT's: on ok the answer's envelope is this hero (rule 11) and the account's other open heroes are read again, so
 // every hero's `flame` section is the server's (CLAUDE.md §6: replaced by each envelope, never predicted). A refusal the server
 // answered re-reads this hero once (quoted-ask.js afterRefusal) and resolves { ok: false, error, verb } for intent-words.js.
@@ -21,6 +23,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { STOKE_KEEPS, flameOf } from './flame-sections.js';
+import { SPARE_BONES } from '../data/spare-bones.js';
 
 export const BURN_VERB = 'flame_burn';
 export const STOKE_VERB = 'flame_stoke';
@@ -105,4 +108,15 @@ export function setSellRest(account, cs, on) {
   const f = flameOf(cs);
   if (!usable(account, cs) || typeof on !== 'boolean' || !f || !f.keep) return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
   return sendRule(account, cs, { ...(f.stoke || {}), keep: f.keep, sell_rest: on }, { sellRest: on });
+}
+
+/** Which Bones a hunt's start may burn: `on` the switch, `keep` how many always stay (either one alone, or both). Resolves { ok: true } or the refusal. */
+export function setSpareBones(account, cs, { on, keep }) {
+  const f = flameOf(cs), part = {};
+  if (typeof on === 'boolean') part.burn_bones = on;
+  if (keep !== undefined) part.keep_bones = keep;
+  if (!usable(account, cs) || !f || !f.keep || !Object.keys(part).length || (keep !== undefined && !(Number.isSafeInteger(keep) && keep >= 0 && keep <= SPARE_BONES.keepMax))) {
+    return Promise.resolve({ ok: false, error: 'bad_intent', verb: STOKE_VERB });
+  }
+  return sendRule(account, cs, { ...(f.stoke || {}), keep: f.keep, ...part }, {});
 }

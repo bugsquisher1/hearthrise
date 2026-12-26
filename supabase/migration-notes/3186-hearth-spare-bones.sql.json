@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Let Keep Full burn spare Bones, claude/project-thread-p4xdnq, 2026-12-26; S-440): when a hunt begins, the Bones an account holds over keep_bones go on the Great Hearth up to its Auto-Burn mark, before the hunt freezes its Luck. Every account from before keeps the Bones it holds as this file is applied (rounded up to 100, at least 1,000). Restates hr_flame_session_freeze and hr_flame_view and splices hr_flame_stoke_set, md5 pinned. ORDER: after 3185. EDGE: none. CLIENT: the page after this file (the page before it reads the rule and sends it back whole)."
+}

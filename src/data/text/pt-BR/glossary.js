@@ -43,7 +43,7 @@ export const GLOSSARY = {
   word_remains: 'Restos',
   tip_remains: 'Ossos, garras e pó de monstros. Queime na Grande Fogueira para ganhar sorte.',
   word_stoke: 'Queima Automática',
-  tip_stoke: 'Queima os Restos de sobra durante as caçadas, mantendo o fogo da Fogueira cheio ou em 2/3. Os Restos que uma receita usa ficam guardados.',
+  tip_stoke: 'Queima os Restos de sobra durante as caçadas para manter o fogo da Fogueira no nível escolhido, cheio ou em 2/3. Os Ossos só queimam acima da quantidade definida na Fogueira.',
   word_storage: 'Depósito',
   tip_storage: 'O baú da conta na cidade. Deposite pilhas aqui para liberar espaço na bolsa.',
   word_town_work: 'Serviços',

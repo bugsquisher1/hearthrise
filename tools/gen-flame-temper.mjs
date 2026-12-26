@@ -52,7 +52,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    whole. hr_item_levels gains the three at item Level 30; nothing else moves. ORDER: after 2930. */
 /* 3041-stronger-gear-flame-temper-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2933 is staged before it and this forward file carries it whole.
    hr_temper_slots only: a slot's share of a full Temper follows its share of the gear (gear-steps.js slotPm), the weapon's from 20% to 36%. */
-export const OUT_NAME = '3041-stronger-gear-flame-temper-catalogue.generated.sql';
+/* 3185-spare-bones-flame-temper-catalogue (Tyler 2026-12-26, "Burn above an amount I keep"): 3041 is APPLIED history and this forward file carries it whole.
+   hr_flame_stoke_clamp only: the stoke rule gains burn_bones and keep_bones (src/data/spare-bones.js). No row moves. */
+export const OUT_NAME = '3185-spare-bones-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -63,7 +65,8 @@ const DECAY_PINS = [[12500, 0, 0, 3600000], [18750, 1000000, 59999, 60001], [468
 const WORTH_PINS = [[1, 55, 55], [100, 55, 60], [37, 1, 200], [1000, 45, 400], [3, 165, 165], [0, 55, 55], [5000, 10, 4000]];
 const BURN_PINS = [[0, 1, 100, 55, 60], [12000, 1, 5000, 55, 55], [18750, 1, 10, 55, 55], [30000, 99, 999, 45, 120], [0, 50, 7, 1, 400]];
 const STOKE_PINS = [{ keep: 'full' }, { keep: 'two_thirds', own_first: false, buy_per_day: 9999, cap_hours_pm: -5, sell_rest: true },
-  { keep: 'off', buy_per_day: 40, cap_hours_pm: 60 }, { keep: 'hot' }, {}];
+  { keep: 'off', buy_per_day: 40, cap_hours_pm: 60 }, { keep: 'hot' }, {},
+  { keep: 'full', keep_bones: 0 }, { keep: 'full', burn_bones: false, keep_bones: 99999999 }, { keep: 'two_thirds', keep_bones: -4 }, { keep: 'full', keep_bones: 2500.7 }, { keep: 'full', keep_bones: '9' }];
 const IL_PINS = [1, 20, 60, 80, 100, 120, 200, 400];
 const LEVEL_PINS = [0, 14, 15, 39, 40, 79, 80, 120, 199, 200, 500];
 /* the imbuement fee at the band (lane/imbue-fee-timer, 21 D-19): no band, the first, each sample row's (45 to 70), and far past them */
@@ -89,11 +92,11 @@ const PITY_PINS = [[0.0002, 0], [0.0002, 438000000], [0.01, 5000000000], [0.5, 9
 async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
-  const [flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC] = await Promise.all([
-    imp('src/data/inner-flame.js'), imp('src/core/inner-flame.js'), imp('src/data/temper.js'), imp('src/core/temper-steps.js'),
+  const [bonesD, flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC] = await Promise.all([
+    imp('src/data/spare-bones.js'), imp('src/data/inner-flame.js'), imp('src/core/inner-flame.js'), imp('src/data/temper.js'), imp('src/core/temper-steps.js'),
     (async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/imbue-extend.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/data/party.js'), imp('src/core/personal-loot.js'),
     imp('src/data/danger.js'), imp('src/core/carry-over.js'), imp('src/data/items.js'), imp('src/data/power-ledger.js'), imp('src/core/trades.js')]);
-  return { flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC };
+  return { bonesD, flameD, flameC, temperD, temperC, imbueD, imbueC, party, loot, danger, carry, items, ledger, tradesC };
 }
 
 const lit = (x) => (x === null || x === undefined ? 'null' : typeof x === 'number' ? (Number.isInteger(x) ? String(x) : `'${String(x)}'::float8`) : `'${String(x).replace(/'/g, "''")}'`);
@@ -136,6 +139,8 @@ export function rowsOf(d) {
   if (!(whole(P.pityGrowPm) && whole(P.pityBasePm) && P.pityBasePm > 0 && P.pityBasePm <= 1000)) problems.push('PERSONAL_LOOT: pityGrowPm whole, pityBasePm in 1..1000');
   if (!(whole(d.party.PITY_UNIT) && d.party.PITY_UNIT >= 1000000000)) problems.push('PITY_UNIT is not a whole number of at least 1e9 (a Very Rare miss in a party of four at depth 1 must not round away)');
   if (!(whole(C.hoursPerStepPm) && C.hoursPerStepPm > 0 && whole(C.partsBase) && whole(C.workPm) && C.workPm > 0)) problems.push('CARRY levers are not whole numbers above 0');
+  const B = d.bonesD.SPARE_BONES;
+  if (!(whole(B.keepStart) && whole(B.keepMax) && B.keepStart <= B.keepMax && d.flameD.FLAME_FUEL.some((x) => x.item === B.item))) problems.push('SPARE_BONES: whole amounts, keepStart inside keepMax, and a good the fire takes');
   if (problems.length) throw new Error('gen-flame-temper: ' + problems.join('; '));
 
   const fc = d.flameC, tc = d.temperC, ic = d.imbueC, lc = d.loot;
@@ -182,7 +187,7 @@ export function rowsOf(d) {
   }
   return {
     F, T, I, P, C, G, slots, itemLevels, imbues, pieces: d.imbueD.EXTEND_TIERS.flatMap((l, i) => l.map((id) => ({ id, bands: d.imbueD.extendBands(i) }))).sort((a, b) => (a.id < b.id ? -1 : 1)), kits: kitRows, levels: d.flameD.FLAME_LEVELS, fuel: d.flameD.FLAME_FUEL, powerStep: d.danger.DANGER.powerStep,
-    rampLevel: d.ledger.POWER_LEDGER.rampLevel, pins, unit: d.party.PITY_UNIT,
+    rampLevel: d.ledger.POWER_LEDGER.rampLevel, bones: d.bonesD.SPARE_BONES, pins, unit: d.party.PITY_UNIT,
   };
 }
 
@@ -423,7 +428,7 @@ begin
 end $fn$;
 create or replace function public.hr_flame_stoke_clamp(p_rule jsonb)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
-declare r public.hr_flame_rules%rowtype; v_keep text; v_buy bigint; v_cap bigint;
+declare r public.hr_flame_rules%rowtype; v_keep text; v_buy bigint; v_cap bigint; v_bones numeric;
 begin
   -- THE STOKE RULE, clamped (src/core/inner-flame.js clampStoke): an unknown keep is null (refused, never guessed); limits held to the catalogue.
   select * into r from public.hr_flame_rules where id = 1;
@@ -432,9 +437,13 @@ begin
   if v_keep is null or not (r.keeps ? v_keep) then return null; end if;
   v_buy := case when jsonb_typeof(p_rule->'buy_per_day') = 'number' then floor((p_rule->>'buy_per_day')::numeric)::bigint else 0 end;
   v_cap := case when jsonb_typeof(p_rule->'cap_hours_pm') = 'number' then floor((p_rule->>'cap_hours_pm')::numeric)::bigint else 0 end;
+  -- the Bones it keeps (src/data/spare-bones.js): a rule that names none keeps the start's
+  v_bones := case when jsonb_typeof(p_rule->'keep_bones') = 'number' then floor((p_rule->>'keep_bones')::numeric) else ${r.bones.keepStart} end;
   return jsonb_build_object('keep', v_keep, 'own_first', coalesce(p_rule->'own_first', 'true'::jsonb) <> 'false'::jsonb,
                             'buy_per_day', greatest(0, least(r.stoke_buy_max, v_buy)), 'cap_hours_pm', greatest(0, least(r.stoke_cap_hours_pm, v_cap)),
-                            'sell_rest', coalesce(p_rule->'sell_rest', 'false'::jsonb) = 'true'::jsonb);
+                            'sell_rest', coalesce(p_rule->'sell_rest', 'false'::jsonb) = 'true'::jsonb,
+                            'burn_bones', coalesce(p_rule->'burn_bones', 'true'::jsonb) <> 'false'::jsonb,
+                            'keep_bones', greatest(0, least(${r.bones.keepMax}, v_bones))::bigint);
 end $fn$;
 
 create or replace function public.hr_flame_walk(p_height bigint, p_points bigint, p_carry bigint, p_spans jsonb, p_drops jsonb,

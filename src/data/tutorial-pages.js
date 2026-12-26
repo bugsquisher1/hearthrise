@@ -26,9 +26,9 @@ export const PAGES = Object.freeze({
   /* home from the first hunt */
   recruit_town: [page('report', IN('hunt-summary', '.rp-figs'), 'hunt-summary'), page('party', IN('hunt-summary', '.rn-party'), 'hunt-summary'), page('roles', IN('hunt-summary', '.rn-party'), 'hunt-summary')],
   /* the first day in Havora */
-  cook_first: [page('heroes', ':is(.it-heroes, .char-strip)'), page('work'), page('meals'), page('work_time', IN('skills-trade', '.wk-dayw'), 'skills-trade')],
+  cook_first: [page('heroes', ':is(.it-heroes, .char-strip:not(:has(.it-heroes)))'), page('work'), page('meals'), page('work_time', IN('skills-trade', '.wk-dayw'), 'skills-trade')],
   sewer_task: [page('tasks')],
   /* the first hunting ground the player picks: the Hunts window, part by part */
-  go_below: [page('hunts'), page('stamina', ':is(.it-heroes .it-stam, .char-strip .char-tab)'), page('grounds', IN('hunts', ':is(.hi-map, .hw-hunt-list)'), 'hunts'), page('ground_levels', IN('hunts', '.hw-hunt[data-hunt="millrace_sewer"]'), 'hunts'),
+  go_below: [page('hunts'), page('stamina', ':is(.hi-stam:not(.is-work), .char-strip:not(:has(.it-heroes)) .char-tab)'), page('grounds', IN('hunts', ':is(.hi-map, .hw-hunt-list)'), 'hunts'), page('ground_levels', IN('hunts', '.hw-hunt[data-hunt="millrace_sewer"]'), 'hunts'),
     page('depth', IN('hunts', ':is(.hd-head, .hw-dp)'), 'hunts'), page('risk', IN('hunts', '.hw-stance:not([hidden])'), 'hunts')],
 });

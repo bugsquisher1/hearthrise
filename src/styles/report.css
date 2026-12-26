@@ -9,6 +9,10 @@
 :root[data-ui="iron"] :is(.rp-head, .rr, .rp-grp) [hidden], :root[data-ui="iron"] :is(.rp-head, .rp-grp)[hidden] { display: none; }
 
 /* ── the header ── */
+/* a tutorial line stands in the head's empty foot, so the report under it keeps its height and its first line */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) ~ .hs-win-body { margin-top: 0; }
 :root[data-ui="iron"] .rp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(10 * var(--m-ap)); align-items: end; margin-bottom: calc(5 * var(--m-ap)); padding-bottom: calc(4 * var(--m-ap));
   box-shadow: 0 var(--m-ap) 0 var(--k-void), 0 calc(1.5 * var(--m-ap)) 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .rp-place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }

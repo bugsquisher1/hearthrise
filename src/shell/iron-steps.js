@@ -86,7 +86,7 @@ export function stepCard(ctx, card) {
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {
     if (top === REPORT && !reportWaits(ctx)) return card;
-    if (top === REPORT && prizeWaits(ctx)) return { ...card, said: true, part: 'gear', win: REPORT, whole: true, holdOpen: true, near: false, door: true, title: t('coach.first_gear_t'), textIn: null, ...prizeStep(ctx.doc) };
+    if (top === REPORT && prizeWaits(ctx)) return { ...card, said: true, part: 'gear', win: REPORT, whole: false, holdOpen: true, near: false, door: true, title: t('coach.first_gear_t'), textIn: null, ...prizeStep(ctx.doc) };
     if (top === REPORT) return { ...card, win: null, rings: [inWin(REPORT, '.rp-home:not([hidden])'), inWin(REPORT, '.rp-close')] };
     return { ...card, said: true, part: 'close_' + top.replace(/-/g, '_'), win: top, whole: true, title: t(step.next, { ground: HUNT_INDEX[SEWER].name }), text: t(CLOSE[top]), shuts: top, near: true, rings: [inWin(top, '.hs-win-head [data-hs-close]')] };
   }

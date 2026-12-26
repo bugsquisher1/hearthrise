@@ -63,6 +63,7 @@ function silt(px, py, grain, wet) {
 function groundAt(px, py, reed, wet, shallow) {
   const { k, room } = calm(px, py), grain = noise(px, py, 6, 18), blot = noise(px, py, 15, 17);
   let c = silt(px, py, grain, wet);
+  if (hash2(px >> 1, py, 29) > 0.994) c = '#2f2723';   // the bank's black mud, out on the silt too, so a dry foot by the creek never reads as creek
   if (shallow && c !== '#3d6234') c = ({ '#6a6865': '#4f4e52', '#4f4e52': '#3a3a3e', '#6e4c30': '#553a26', '#553a26': '#3d2a1d' })[c] || c;
   /* the bank: a crust of copper at the water, black mud above it */
   if (wet < 3.4 + blot * 2) c = grain > 0.5 ? '#557a3e' : '#73944c'; else if (wet < 8 + blot * 6) c = grain > 0.6 ? '#2f2723' : '#231d1f'; else if (wet < 14 + blot * 12) c = grain > 0.4 ? '#3d2a1d' : '#2f2723';

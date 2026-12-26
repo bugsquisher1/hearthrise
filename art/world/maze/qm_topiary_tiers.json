@@ -1,0 +1,32 @@
+{
+  "id": "qm_topiary_tiers",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/maze-ground.mjs",
+  "of": "homes/hm_topiary",
+  "material": "native",
+  "source": "qm_topiary_tiers.png",
+  "frame": [
+    34,
+    64
+  ],
+  "anchor_px": [
+    17,
+    63
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "Quickthorn Maze: a yew clipped to three balls, by tools/world-art/maze-ground.mjs."
+}

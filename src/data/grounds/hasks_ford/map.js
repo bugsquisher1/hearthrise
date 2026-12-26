@@ -46,8 +46,8 @@ export default Object.freeze({
     { id: 'hf_standing_stone', x: 8, y: 5 }, { id: 'hf_standing_stone', x: 19, y: 6 }, { id: 'hf_standing_stone_leaning', x: 15, y: 5 }, { id: 'hf_kerb_ring', x: 10, y: 9 },
     { id: 'hf_sword_cairn', x: 45, y: 27 }, { id: 'hf_standing_stone_leaning', x: 51, y: 29 }, { id: 'hf_banner_grave', x: 42, y: 28 },
     /* the edges of the clearings */
-    { id: 'alder', x: 17, y: 36 }, { id: 'alder', x: 5, y: 34 }, { id: 'alder', x: 54, y: 6 }, { id: 'alder', x: 7, y: 8 },
-    { id: 'alder', x: 42, y: 5 }, { id: 'alder', x: 6, y: 5 },
+    { id: 'hf_dim_alder', x: 17, y: 36 }, { id: 'hf_sword_cairn', x: 5, y: 34 }, { id: 'hf_dim_alder', x: 54, y: 6 }, { id: 'hf_spears_axe', x: 7, y: 8 },
+    { id: 'hf_dim_alder', x: 42, y: 5 }, { id: 'hf_dim_alder', x: 6, y: 5 },
     /* the Ford: the toll post, and what the river washed up */
     { id: 'mb_stepping_stones', x: 27, y: 19 }, { id: 'mb_stepping_stones', x: 30, y: 23 }, { id: 'mb_reeds', x: 19, y: 18 }, { id: 'mb_reeds', x: 35, y: 18 },
     { id: 'hf_rowboat_sunk', x: 22, y: 19 }, { id: 'hf_ferry_bell', x: 26, y: 24 }, { id: 'hf_toll_table', x: 27, y: 24 }, { id: 'hf_rope_post', x: 35, y: 24 },

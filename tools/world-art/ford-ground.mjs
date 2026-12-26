@@ -54,6 +54,7 @@ function groundAt(px, py, wood, wet, bar) {
   if (bar) return barAt(px, py, wet, blot, grain);
   const dry = broad * 0.7 + blot * 0.3;
   let c = turf(px, py, dry > 0.56 ? DRY : HEATH, 21, 0.62);
+  if (hash2(px >> 1, py, 29) > 0.994) c = '#16241a';   // the heath's own deepest shade, so the wood's foot reads as land and never as the river
   /* burned: the Low Barrows and the edge of the palisade camp */
   if (px > 38 * T + noise(px, py, 90, 23) * 5 * T) { const burn = noise(px, py, 66, 24) + (blot - 0.5) * 0.24 - k * 0.2; if (burn > 0.58) c = grain > 0.7 ? '#3a3a3e' : grain > 0.3 ? '#231d1f' : '#17141a'; else if (burn > 0.53) c = grain > 0.5 ? '#2f2723' : '#3d2a1d'; }
   /* the road, churned: puddles in it, the ruts of the company's carts */
@@ -157,5 +158,10 @@ if (isMain(import.meta.url)) {
     process.exit(same ? 0 : 1);
   }
   writeFileSync(file, encodePNG(img));
+  const p = drawing('world/common/alder.png', DIM), data = Buffer.alloc(p.w * p.h * 4);
+  for (let b = 0; b < p.h; b++) for (let x = 0; x < p.w; x++) { const c = p.at(x, b); if (c) data.set([...rgb(c), 255], (b * p.w + x) * 4); }
+  writeFileSync(join(ROOT, ART_DIR, 'ford', 'hf_dim_alder.png'), encodePNG({ width: p.w, height: p.h, data }));
+  writeFileSync(join(ROOT, ART_DIR, 'ford', 'hf_dim_alder.json'), JSON.stringify({ id: 'hf_dim_alder', class: 'sapling', style: 's1', drawn: 'tools/world-art/ford-ground.mjs', of: 'common/alder', material: 'native', source: 'hf_dim_alder.png', frame: [p.w, p.h], anchor_px: [p.w >> 1, p.h - 1],
+    footprint: [1, 1], anims: [{ name: 'idle', fps: 0, loop: false, dirs: { s: 1 } }], notes: "Hask's Ford: the common alder a tone down, so no tree by a fight is brighter than the fight. alder's own drawing, by tools/world-art/ford-ground.mjs." }, null, 2) + '\n');
   console.log('ford-ground: ' + W + 'x' + H + ' painted');
 }

@@ -134,6 +134,7 @@ export const REGION_KITS = Object.freeze({
       bc_chip_heap bc_wedges bc_rope_hook bc_dropped_shield bc_bedroll bc_jackdaw_nest bc_drill_line bc_pit_puddle bc_arrow_spill bc_dice_game
       gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier
       hm_topiary hm_rose_arch hm_stone_bench hm_garden_urn hm_sundial hm_herb_beds hm_garden_lantern hm_picket_fence hm_guard_post
+      qm_topiary_cone qm_topiary_tiers qm_iron_rail
       gs_slag_lumps gs_slag_spill gs_moulds_hot gs_moulds gs_bars_hot gs_bars gs_coal gs_coal_spill gs_vent gs_vent_low gs_ladle gs_crucible gs_crucible_split
       gs_tong_rack gs_tool_rack gs_fire_grate lk_quench_barrel lk_burners_hut lk_coal_heap lk_broken_kiln_door tower_soot_sacks tower_ash_heap tower_cinders_pile gs_scorch_mark`),
     units: ids(`slime hive_wasp giant_rat cellar_rat grain_beetle cellar_spider gnawler sewer_rat sewer_bat sewer_slime sewer_spider sewer_kobold rat_king_clan gray_whelp gray_wolf briarcoat_wolf
@@ -318,7 +319,7 @@ export const REGION_KITS = Object.freeze({
       square_decal_leaves_a square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b square_decal_tuft_a square_decal_tuft_b
       hf_arrow_cart_side hf_barrel_raft hf_broken_cart hf_cart_axle hf_cart_wheel hf_dropped_goods hf_hask_campfire hf_looted_trunk hf_spilled_crates
       hf_spears hf_spears_axe hf_helm_grave hf_helm_grave_old hf_cloth_grave hf_banner_grave hf_shield_heap hf_shield_heap_split hf_river_rocks hf_cattails
-      hf_mud_dead hf_mud_dead_sword hf_sword_cairn hf_sword_cairn_mossed
+      hf_mud_dead hf_mud_dead_sword hf_sword_cairn hf_sword_cairn_mossed hf_dim_alder
       hf_sunk_cart hf_toll_chest
       mb_barrow_sword mb_bronze_mask mb_dug_grave mb_grave_goods_pile mb_grave_torque mb_grave_urn mb_helm_on_spear mb_horn_cup mb_offering_bowl
       mb_ring_of_spears mb_shield_cairn

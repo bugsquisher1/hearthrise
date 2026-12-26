@@ -397,3 +397,4 @@
 {"id":"dea3f2be","on":"2026-12-26","fn":"hr-accrue","bytes":201,"why":"Bannerman's Pavise answers Shield Throw too (one row and its words)"}
 {"id":"471481b0","on":"2026-12-26","fn":"hr-accrue","bytes":60,"why":"Talent Tree is a longer word than Road in the refusal lines"}
 {"id":"f97e711e","on":"2026-12-26","fn":"hr-accrue","bytes":128,"why":"a follower with no slot on a short trail walks to the leader, so a hunt no longer stands still until it ends (2026-12-26)"}
+{"id":"b0c1d1bb","on":"2026-12-26","fn":"hr-accrue","bytes":1383,"why":"Bosses met from the south so they face the player (roles.js stepToFront, metInFront), owner 2026-12-25"}

@@ -31,8 +31,9 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { HUNT_ROLES, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND } from '../../data/hunt-roles.js';
+import { HUNT_ROLES, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND, BOSS_FRONT } from '../../data/hunt-roles.js';
 import { ROLE_DEFAULTS, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
+import { MONSTERS } from '../../data/monsters.js';
 import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
 import { inArea } from './leash.js';
 import { atRest, unitById, leaderOf, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds, walkedTo } from './movement.js';
@@ -302,6 +303,32 @@ function meleePos(inst, h, mons) {
   if (kites(h)) { keepDistance(inst, h, mons); return; }
   if (!h.chase) { clearGoal(h); return; }
   closeIn(inst, h, unitById(inst, h.target));
+}
+
+/*
+ * A BOSS IS FOUGHT FROM THE FRONT (owner 2026-12-25; tests/hunt-core/boss-front.mjs). Alone with him, a hero beside him walks at most BOSS_FRONT.step
+ * steps, never leaving his side, to a free corner south of him; with his pack up nobody moves for it. True while it walks. metInFront: not a boss with
+ * helpers still to call into a pack (the far one would strike a shooter: Captain Hask), nor in a hall, whose boss faces south already.
+ */
+export const metInFront = (inst, m) => {
+  const row = (inst.monsters || MONSTERS)[m.kind];
+  if (!row || row.boss !== true || inst.ground.hall) return false;
+  const line = row.phases && row.phases.addsPm > 0 ? row.phases.addsPm : 0;
+  return !line || m.hp * 1000 <= m.maxHp * line || inst.ground.pockets[m.pocket].spawns.length === 1;
+};
+const corner = (b, x, y) => y === b.y + 1 && Math.abs(x - b.x) === 1;
+const aloneBoss = (inst, mons) => (mons.length === 1 && metInFront(inst, mons[0]) ? mons[0] : null);
+function stepToFront(inst, h, mons) {
+  const b = aloneBoss(inst, mons);
+  if (!b || cheb(h, b) > 1) return false;
+  if (h.goal && h.path.length && corner(b, h.goal[0], h.goal[1])) return true;
+  if (corner(b, h.x, h.y) || !atRest(h) || h.aiMs > 0) return false;
+  h.aiMs = AI_REPATH_MS.melee;
+  const way = reachWithin(inst, h, BOSS_FRONT.step, (x, y) => cheb({ x, y }, b) > 1);
+  const to = way.tiles.find(([x, y]) => corner(b, x, y) && standable(inst, h, b.pocket, x, y));
+  if (!to) return false;
+  h.spot = null; h.goal = [to[0], to[1]]; h.path = way.pathTo(to[0], to[1]);
+  return true;
 }
 
 /*
@@ -632,6 +659,7 @@ export function positionHeroes(inst, sc) {
     /* (what it fights: its foes in the fight, sides.js; in a hunt the engaged monsters, one list for every hero) */
     const mons = engaged(inst, h);
     if (!fighting || !mons.length) { h.spot = null; continue; }
+    if ((row.tank || row.melee || standsFront(inst, h)) && h.chase && !kites(h) && stepToFront(inst, h, mons)) continue;
     if (row.tank || standsFront(inst, h)) tankPos(inst, h, mons);
     else if (row.melee) meleePos(inst, h, mons);
     else {

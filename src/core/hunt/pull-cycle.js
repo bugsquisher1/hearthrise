@@ -27,7 +27,7 @@ import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { VITALS } from '../../data/core-model.js';
 import { MONSTERS, monsterSpeedOf } from '../../data/monsters.js';
 import { atTier } from './dial.js';
-import { AI_REPATH_MS, HUNT_ROLES } from '../../data/hunt-roles.js';
+import { AI_REPATH_MS, HUNT_ROLES, BOSS_FRONT } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS, pullRows, monstersOn } from '../../data/hunt-grounds.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { DANGER } from '../../data/danger.js';
@@ -38,7 +38,7 @@ import { inArea, resetPack, healPack, isAdd } from './leash.js';
 import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest, wayRound } from './movement.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
-import { pickLeader, kites, roomAt, ROOM_MAX } from './roles.js';
+import { pickLeader, kites, metInFront, roomAt, ROOM_MAX } from './roles.js';
 import { holderTank, turnTanks, pickInForce, roleOf } from './targeting.js';
 import { aimOf } from './shooters.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
@@ -347,7 +347,9 @@ function travel(inst, sc, k) {
     else awaitPack(inst, k, p);
     return;
   }
-  const c = { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
+  /* (a boss is met from the south, roles.js metInFront: the tile to the side the leader comes from) */
+  const b = kites(k) ? null : mons.find((m) => metInFront(inst, m));
+  const c = b ? { x: b.x + (k.x <= b.x ? -1 : 1), y: b.y + BOSS_FRONT.south } : { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
   const here = inArea(inst, p, k.x, k.y);
   if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }
   const arrived = !!k.goal && k.x === k.goal[0] && k.y === k.goal[1] && atRest(k);

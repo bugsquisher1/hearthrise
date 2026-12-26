@@ -15906,6 +15906,7 @@
      "src/data/rule-subjects.js#ROLE_DEFAULTS",
      "src/data/hunt-roles.js#SPOT",
      "src/data/hunt-roles.js#SURROUND",
+     "src/data/hunt-roles.js#BOSS_FRONT",
      "src/data/hunt-roles.js#OPEN_GROUND",
      "src/data/hunt-roles.js#AI_REPATH_MS",
      "src/core/hunt/roles.js#BOX_ROOM",
@@ -15919,7 +15920,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)",
-   "authored": "bd32ef9a8824d665"
+   "authored": "8d59b4ab39d41f14"
   },
   {
    "id": "party.size",
@@ -20734,6 +20735,13 @@
     "wayRound"
    ],
    "typed": 2
+  },
+  "src/data/hunt-roles.js#BOSS_FRONT": {
+   "pin": "count",
+   "keys": [
+    "step"
+   ],
+   "typed": 1
   },
   "src/data/hunt-roles.js#OPEN_GROUND": {
    "pin": "count",

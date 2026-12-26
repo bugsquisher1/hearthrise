@@ -3446,7 +3446,7 @@ const MUTANTS = [
   ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ }'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
-  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
+  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex; flex-direction: column;'],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }\n', ''],

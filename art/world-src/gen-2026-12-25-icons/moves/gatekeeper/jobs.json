@@ -1,0 +1,73 @@
+{
+ "rot": {
+  "object": "826907d6-345f-44ad-bc4c-cf12570fd1ef",
+  "job": "96e3f285-ec1f-41f1-89aa-980a42ba3c11",
+  "words": "An enormous living man in black iron armor, nearly as wide as he is tall, a small bald head sunk between his shoulders, a whole black iron gate strapped upright to one arm as a shield taller than himself, a ring of huge keys on his belt, one dark iron bucket hanging on a short chain from the other hand.",
+  "seed": 938,
+  "usage": 2
+ },
+ "attack.0 south-east": {
+  "job": "b69fd0a2-3f59-49c3-b102-cba1f0ce1cdc",
+  "usage": 2
+ },
+ "attack.0 east": {
+  "job": "d210a4a4-34bf-4358-b571-3c14926a15c0",
+  "usage": 2
+ },
+ "walk.0 north-east": {
+  "job": "348cde47-4590-4be4-98e4-0180a80e8ac6",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "f8dac7a9-d5cc-4b3b-bdb1-e3ebda5bbc12",
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "ddd61e61-d562-41c6-bc72-b996269fad15",
+  "usage": 2
+ },
+ "walk.0 east": {
+  "job": "676e4a8e-daa7-4a4e-bed1-858c0bb657ee",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "e2b52e26-3931-4363-a5d8-c6e83f081efc",
+  "usage": 2
+ },
+ "walk.0 south-east": {
+  "job": "7248f91c-5c49-418a-a962-b27e810cf2b0",
+  "usage": 2
+ },
+ "attack.0 north-east": {
+  "job": "5214eb9c-1dc1-43bf-918b-6f354dc90c3b",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "5bb20a91-0288-42b4-912f-781c43d3ec05",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "b1fa473e-d4b1-47c8-b464-0bd4c2f3526e",
+  "usage": 2
+ },
+ "death.0 south-east": {
+  "job": "d0c73263-f667-4ab9-bdd2-1c9107ce7516",
+  "usage": 2
+ },
+ "death.0 east": {
+  "job": "12d33bbe-d5f4-4fd0-bb73-8e551c3d693b",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "984a3f26-afb0-4b97-8838-5dec8f785469",
+  "usage": 2
+ },
+ "death.0 north-east": {
+  "job": "088d2e71-3f2e-4a4d-8f0e-2a03da612378",
+  "usage": 2
+ },
+ "attack.7 south": {
+  "job": "642e8673-b5d2-4fa5-9731-f8b87336b42d",
+  "usage": 2
+ }
+}

@@ -5,5 +5,165 @@
   "words": "A big black iron melting pot walking on three short bent iron legs, bright molten copper bubbling and spilling over its rim, bright green flames burning underneath.",
   "seed": 706,
   "usage": 1
+ },
+ "idle east": {
+  "job": "dd27adfe-0ed3-4c97-a6f9-0f0cf124c006",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "5f1af49e-c9d2-473d-a698-04e7cfdce3a5",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "f5068326-e9a2-4fcb-a7bb-c3d96eddff3b",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "c327de23-b953-488b-84cb-a0c4abee916c",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "488ef336-5127-4681-aa4c-f35b399ddbd5",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "6edc737c-9988-40b2-a761-69fa22d2fa38",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "afadb111-ce7d-4fed-926f-fe4f498e6b82",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "feed351c-d259-4064-9334-c4de03379459",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "e5c54e8d-1334-40d2-97cf-ab0a12429f49",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "e7d48ac5-bde3-4a4e-a543-565a11ecd7b2",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "915f7058-77fa-466f-906a-60f062e2ea71",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "6cc7b08a-dd78-4dd7-83ec-4a4e53a28dd6",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "f400da76-b85b-4feb-9687-a4e8eab40859",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "285489a9-875c-40af-999d-5bb8366b64b8",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "2b775490-0203-4112-a610-8b23e2ea6c4a",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "47c4b15f-01ab-44c2-9554-127fa50b0971",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "c4bbbe8b-6c5a-4b5a-8498-173845bfea76",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "ae877a5b-6e0c-47ac-bf20-73e15dff511a",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "e51aeff7-a235-431d-84de-2dff5a46e828",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "82da75ac-ea67-4155-9dfe-8c036e939823",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "1cb41fc5-13ff-44c2-9206-88ac885c2b2d",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "2f99f6dc-6c52-480b-a2ca-f5ca6cac294b",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "34a67cc2-6f21-4528-8703-625e4e421744",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "2e2b8a9b-e7fe-4ced-bfdf-218d64c92eb7",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "67515034-653c-4be0-a327-714cdbd1afd0",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "5a9a2920-7214-424b-9fdb-1a830683fae5",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "58dac617-a506-4f8a-8d76-13b6a185d007",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "66a282a7-b996-4d57-b772-1edc38c844e7",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "af9904d6-aeb4-42a9-baff-b30ee4179e91",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "b2bfdf92-7b62-43cd-a758-1492081870a9",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "ab75e46e-c19c-4e32-b366-a65f6051914f",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "b88b551f-3089-44e5-b200-5a726baeaff8",
+  "usage": 1
+ },
+ "death south": {
+  "job": "ab80908e-98ff-4557-9ecb-12cd07e52756",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "b2a33cd4-d325-4401-86e5-68c16ddedb8c",
+  "usage": 1
+ },
+ "death east": {
+  "job": "80a7a577-5d31-47ea-8ced-280e258fdc63",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "bc2047f5-4c13-4c7e-b329-dc48aafe53ea",
+  "usage": 1
+ },
+ "death north": {
+  "job": "ca6478a3-ea8e-4f13-b914-40cb4fd403dd",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "6255dece-16e8-4311-b1aa-5ec6788f35b4",
+  "usage": 1
+ },
+ "death west": {
+  "job": "81c8af6e-e923-461c-b7fa-7443af0e4946",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "67ddbc65-3c3f-44fa-94d4-40f83e301efd",
+  "usage": 1
  }
 }

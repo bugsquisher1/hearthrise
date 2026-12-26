@@ -189,5 +189,13 @@
  "walk.2 south": {
   "job": "9e18a2a7-78c4-43be-bc4b-df32012dc6e5",
   "usage": 1
+ },
+ "walk.4 north-west": {
+  "job": "1bd0ca95-0b7a-458c-9d00-8b479b283073",
+  "usage": 1
+ },
+ "walk.4 south": {
+  "job": "c6d3ce3d-719a-4527-84f4-78655c2e5466",
+  "usage": 1
  }
 }

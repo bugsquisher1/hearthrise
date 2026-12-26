@@ -173,5 +173,13 @@
  "hit.2 east": {
   "job": "0404bab5-6de4-4dc8-b9a0-60c6e0a86f34",
   "usage": 2
+ },
+ "idle.4 west": {
+  "job": "f893ff79-5951-4c0c-91ce-c05edc8547bf",
+  "usage": 1
+ },
+ "idle.4 east": {
+  "job": "f611bc41-af08-45ef-9d83-2ee9d225b5c0",
+  "usage": 1
  }
 }

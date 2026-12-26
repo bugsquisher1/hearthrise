@@ -1,0 +1,189 @@
+{
+ "rot": {
+  "object": "5871b660-2179-41e7-93a5-5cede6f9cd52",
+  "job": "2abbabd6-dac4-4f5e-92d7-b7651236ba6e",
+  "words": "A huge broad dead ferryman with cracked brown leathery skin, a bald head, a coil of rope over one shoulder, one long wooden barge pole with an iron hook held in both hands, bare feet.",
+  "seed": 832,
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "fc4bb7e6-26fb-42ce-b55b-80731d0ac110",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "3ee50e57-6448-409f-b3a9-38a2187d4c81",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "987457e5-5793-4101-b696-0e067b471cef",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "2f38f9de-b33a-4574-a560-3d7189a0ed8f",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "133f2ab4-c8c6-4a7c-8430-9838c841506b",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "52862388-066b-45f4-bd0e-1a467ddc396a",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "db06cce5-cfe3-4d5b-b008-3278bb036b0c",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "5937a076-d720-4199-9128-deb99cfb7cc7",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "83d77d34-1f3e-4c0b-a8bf-eb633daa048f",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "f50d85c2-5063-4df1-aec4-35ba73168f38",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "a7e1b8b8-5d94-424b-82ed-aaefbb480d28",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "cd651707-2a09-4cd3-b02a-f268eb9ad4cb",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "7b1d00a6-a8d9-4056-9193-89d8aee8ae8d",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "7f806805-a674-4c93-84e7-4640fbf1ca32",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "f7fb1385-2426-450c-8eb7-4ca8671c935e",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "4ae9427e-c55e-4ccf-89da-622377e6faf2",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "7537dd9c-987c-4b04-b899-acf0a553aa81",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "f270acd3-2c0d-43c4-9104-76806baff2e2",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "6e6b7cb6-e960-482e-8682-3e92151cf359",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "b2a64963-af54-44f6-87b8-ebf4e4b77545",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "3664ff70-6db0-426a-9db8-a3b98913bbb7",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "f1e15783-4084-427b-9b22-78568ff2db71",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "a6525704-1adc-4e6a-a414-d1d81602dea1",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "6d2729cc-23c6-4eb6-aafb-413a10d16c7a",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "d8e59b4f-8c2a-4094-a0b7-09fd8860e42a",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "f2e4d07e-57fd-46fd-b793-4701082eae27",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "ca88c87c-1dca-4904-9674-23b801b6de4a",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "117fe5f6-729e-48ed-9560-879aabd6de1a",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "1b5076eb-405a-47f8-a12e-3c761f341e5b",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "cb04d075-64c3-4e68-b43a-232bdc9e57b7",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "89b22432-1774-4794-bf57-5993e7c8b5b8",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "91245dc4-dfcb-40eb-bb4d-22d86f081f3a",
+  "usage": 1
+ },
+ "death south": {
+  "job": "38986e93-b5a7-4148-99e7-9ca974a23463",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "31e77d58-5544-4333-be35-6ad1a6986656",
+  "usage": 2
+ },
+ "death east": {
+  "job": "e3bbd0da-fef9-437f-9cb2-81d7b7b9482d",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "edfc9cfe-c418-49f8-91cd-9752ab5f2587",
+  "usage": 2
+ },
+ "death north": {
+  "job": "dd8f069a-e3eb-425b-98fa-746a879b183a",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "d928791b-72d6-4666-bc09-6ee5596edcf7",
+  "usage": 2
+ },
+ "death west": {
+  "job": "58dd7864-ea15-45a1-a20c-95aedffb409e",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "bae1d347-4330-402e-8447-3685a06dd11a",
+  "usage": 2
+ },
+ "walk.4 west": {
+  "job": "834440f4-1ce0-46d3-a449-c97b9c4a199b",
+  "usage": 2
+ },
+ "walk.4 east": {
+  "job": "a3f312b7-5e0e-4f24-a50c-b62cfda9a717",
+  "usage": 2
+ },
+ "attack.4 north-east": {
+  "job": "617ed224-e911-4609-9b7c-ef73957e7963",
+  "usage": 2
+ },
+ "attack.4 north": {
+  "job": "15c2067b-deff-4493-9789-8cb1b52bc409",
+  "usage": 2
+ },
+ "death.4 south-east": {
+  "job": "33303f58-13b7-4aff-aa39-59533adc8265",
+  "usage": 2
+ }
+}

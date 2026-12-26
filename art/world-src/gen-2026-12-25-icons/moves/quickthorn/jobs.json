@@ -169,5 +169,29 @@
  "walk.2 north": {
   "job": "ce5210c7-1146-46ec-8f89-8a0855400b79",
   "usage": 1
+ },
+ "walk.4 east": {
+  "job": "c7c73455-f2b8-4368-a3ca-070cae62a3f0",
+  "usage": 1
+ },
+ "walk.4 south-east": {
+  "job": "4b46ff36-cdbe-4d86-8c73-0490b804eb46",
+  "usage": 1
+ },
+ "walk.4 west": {
+  "job": "1c437cbd-218b-42db-94e5-a86cd04573f8",
+  "usage": 1
+ },
+ "walk.4 south-west": {
+  "job": "fd475962-2f89-4ed8-8be1-053202ca1a58",
+  "usage": 1
+ },
+ "walk.4 north-west": {
+  "job": "40cd8e0e-7389-4192-90e4-f3bdba6e89cb",
+  "usage": 1
+ },
+ "idle.4 east": {
+  "job": "b2d8db40-2b6d-42ba-9954-7f744add40bc",
+  "usage": 1
  }
 }

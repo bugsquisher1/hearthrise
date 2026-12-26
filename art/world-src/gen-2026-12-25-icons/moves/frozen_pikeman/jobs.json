@@ -1,0 +1,173 @@
+{
+ "rot": {
+  "object": "4811482b-2231-4c52-8b0c-1ec603bcfc40",
+  "job": "edb4f3e6-8359-4d84-bdad-8172f846b294",
+  "words": "A dead soldier encased in a thick jagged shell of solid pale blue ice like heavy armor, an ice helmet, huge spiked ice shoulders and great ice fists, a red and white tabard over his chest and belt, one short snapped wooden pike held in one fist.",
+  "seed": 826,
+  "usage": 1
+ },
+ "idle east": {
+  "job": "f6ef5501-de09-47e9-9003-c2643b484714",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "036cab9e-f423-4d1f-9cb2-0eb4daf1ced5",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "7646efb6-c6cf-406e-af65-a3ba36e126d1",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "f74a6889-eefc-485d-aad4-bad42c666170",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "cebb53eb-a614-4e97-bdfa-0592403f72de",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "2128d1b4-d0a6-4724-a935-a38254c88df8",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "f40d4f4f-1c50-459c-b5d4-87a1f635f641",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "b0ff3490-0ced-46cc-9455-9f5f2be596e4",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "a08b4650-3e88-41eb-b60d-8efde48350f3",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "5f2d8c30-6aa0-4569-830e-59d17ce9a9ed",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "d1d6a00f-4ef4-4db4-91b7-30dc2cdefc0e",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "1c0af011-150a-43f3-bc8d-7c8c5bd78c3e",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "e7647cb3-3792-4615-94c1-17251fa9f0f6",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "b8b4f569-a1db-4a56-9c74-b4a1b230e107",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "df5e6d3c-9740-4a3b-ad3d-50ebc39534f7",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "b7a91df9-78f9-4c17-bf17-bef65af65171",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "489b69ff-03c1-409b-9f54-813d4000028a",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "ab08f7c9-a63e-4dfb-a2e9-60769c7db25a",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "9b74b1cc-2308-4b00-919f-3a59758453c9",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "44fe8edb-0f09-496f-aec5-8ad4f934c76f",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "dfc93f85-7a7a-4e6c-a57e-db82dc5b5225",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "ffa4a1ed-9ccb-40ff-87c2-426ac8f8f287",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "74254989-9f67-4868-b79c-026c8fb45c09",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "a2a0a0b1-f300-4e8f-baf5-6183b21ab712",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "78f12fc5-75af-422c-93ff-aad4da6f4dd8",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "d46ea1a5-10df-43b9-afdc-44908acb5151",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "3c0d9bb0-eb8a-43b8-b2fe-fbac99327cc5",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "bb280d92-209e-4da5-ab55-54c43ff57754",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "2946faba-5148-4cf3-8069-31cd0cd58b0e",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "a361fa89-99f6-4a76-9236-49b6ffc1e31b",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "97dca1c5-3551-4f1f-af83-ca881196a3f4",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "9e3351d2-1fa9-4799-bbbd-3e90b8607efd",
+  "usage": 1
+ },
+ "death south": {
+  "job": "66115663-a9dd-4442-ae37-539a45a3cd29",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "6d994c46-9500-498f-beb7-2d81101c8497",
+  "usage": 1
+ },
+ "death east": {
+  "job": "94c6ad4a-42e5-44e0-85fc-4e7e3a31d3c6",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "f546366b-7efd-4276-94b4-0e69a988af56",
+  "usage": 1
+ },
+ "death north": {
+  "job": "ff2ee3bb-f56f-48cf-9432-51f104791172",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "277237c7-e90f-4407-b07e-bc03eca14808",
+  "usage": 1
+ },
+ "death west": {
+  "job": "8a2c7cae-166c-4afc-aa61-6796627ebeda",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "8c11a0b3-f09f-4141-9f62-8aa94aa9d863",
+  "usage": 1
+ },
+ "walk.4 north-west": {
+  "job": "46d5a78d-8d4a-48a1-95a6-d075ac27b786",
+  "usage": 1
+ }
+}

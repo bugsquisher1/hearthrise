@@ -177,5 +177,13 @@
  "walk.2 south": {
   "job": "52b2bf2a-4fc8-408e-8bb8-f52078e4640c",
   "usage": 1
+ },
+ "idle.4 south": {
+  "job": "1b1829ac-9a58-45ac-b9e0-222c6de8d787",
+  "usage": 1
+ },
+ "idle.4 east": {
+  "job": "b654bfa5-3988-47cb-8e28-1971aec45098",
+  "usage": 1
  }
 }

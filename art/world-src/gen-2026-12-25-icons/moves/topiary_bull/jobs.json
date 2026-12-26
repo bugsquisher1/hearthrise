@@ -165,5 +165,9 @@
  "death south-west": {
   "job": "c9d4f200-e305-4f64-a7f7-67eab82a7ff6",
   "usage": 1
+ },
+ "idle.4 south": {
+  "job": "3ab11bff-541c-48ba-8b6c-b31abb418589",
+  "usage": 1
  }
 }

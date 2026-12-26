@@ -1,17 +1,30 @@
 {
   "id": "frozen_pikeman",
-  "class": "brute",
+  "class": "brute_wide",
   "style": "s1",
   "material": "native",
   "source": "frozen_pikeman.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/frozen_pikeman"
+  },
   "anchor_px": [
-    32,
-    58
+    48,
+    66
   ],
   "footprint": [
     1,
     1
   ],
+  "rim": {
+    "steps": 5,
+    "into": {
+      "shadow": [
+        "stone",
+        7
+      ]
+    }
+  },
   "anims": [
     {
       "name": "idle",
@@ -64,14 +77,14 @@
       "fps": 10,
       "loop": false,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
-        "se": 6,
-        "sw": 6,
-        "ne": 6,
-        "nw": 6
+        "s": 7,
+        "e": 7,
+        "n": 7,
+        "w": 7,
+        "se": 7,
+        "sw": 7,
+        "ne": 7,
+        "nw": 7
       }
     },
     {
@@ -105,99 +118,5 @@
       }
     }
   ],
-  "pixellab": {
-    "tool": "create_object_pro_flash",
-    "object": "ce07984e-2a09-41ea-94bd-951a4114bd23",
-    "n_directions": 8,
-    "name": "IH frozen pikeman",
-    "idle": {
-      "tool": "animate_object",
-      "mode": "v3",
-      "frame_count": 8,
-      "keep_first_frame": true,
-      "picked": {
-        "s": [
-          0,
-          8,
-          7,
-          8
-        ],
-        "e": [
-          0,
-          8,
-          6,
-          8
-        ],
-        "n": [
-          0,
-          4,
-          5,
-          4
-        ],
-        "w": [
-          0,
-          8,
-          7,
-          8
-        ],
-        "se": [
-          0,
-          1,
-          2,
-          1
-        ],
-        "sw": [
-          0,
-          2,
-          8,
-          2
-        ],
-        "ne": [
-          0,
-          1,
-          3,
-          1
-        ],
-        "nw": [
-          0,
-          7,
-          3,
-          7
-        ]
-      }
-    },
-    "clips": {
-      "attack": {
-        "s": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/south lay 0 1 3 4 6 8",
-        "e": "art/world-src/gen-2026-12-24-redraws/raw/frozen_pikeman/attack/e/r2 lay 0 1 2 4 5 8",
-        "n": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/north lay 0 1 3 4 6 8",
-        "w": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/west lay 0 2 3 5 7 8",
-        "se": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/south-east lay 0 2 3 5 7 8",
-        "sw": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/south-west lay 0 2 3 5 7 8",
-        "ne": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/attack/north-east lay 0 1 3 4 6 8",
-        "nw": "art/world-src/gen-2026-12-24-redraws/raw/frozen_pikeman/attack/nw/r1 lay 0 1 3 4 6 8"
-      },
-      "death": {
-        "s": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/south lay 0 2 4 5 6 8",
-        "e": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/east lay 0 2 4 5 6 8",
-        "n": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/north lay 0 2 4 5 6 8",
-        "w": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/west lay 0 2 4 5 6 8",
-        "se": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/south-east lay 0 2 4 5 6 8",
-        "sw": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/south-west lay 0 2 4 5 6 8",
-        "ne": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/north-east lay 0 2 4 5 6 8",
-        "nw": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/death/north-west lay 0 2 4 5 6 8"
-      },
-      "hit": {
-        "s": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/south lay 0 1 2 3 4",
-        "e": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/east lay 0 1 2 3 4",
-        "n": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/west lay 0 1 2 3 4",
-        "se": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/south-east lay 0 1 2 3 4",
-        "sw": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/south-west lay 0 1 2 3 4",
-        "ne": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/north-east lay 0 1 2 3 4",
-        "nw": "art/world-src/gen-2026-12-14/the_icehouse-final/frozen_pikeman/hit/north-west lay 0 1 2 3 4"
-      }
-    }
-  },
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object ce07984e-2a09-41ea-94bd-951a4114bd23 (style 1, 64 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, stone, earth, iron, steel, mithril, cloth, blood ramps before the lock (lock.mjs snapTo): its hue is its identity. Combat clips (attack, death, hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/frozen_pikeman); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

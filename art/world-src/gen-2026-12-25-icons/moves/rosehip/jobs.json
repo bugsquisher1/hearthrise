@@ -189,5 +189,17 @@
  "attack.2 south": {
   "job": "b3f53b6f-316f-4a03-b755-f081b83ab687",
   "usage": 1
+ },
+ "idle.4 south": {
+  "job": "bfd2fcd5-4031-4eee-87b1-3a3b964ba11d",
+  "usage": 1
+ },
+ "walk.4 north": {
+  "job": "4213ebea-c005-4bfe-98f8-0f9e79afea11",
+  "usage": 1
+ },
+ "death.4 south": {
+  "job": "7e9e307b-b60c-4af5-a126-769bb00df85e",
+  "usage": 1
  }
 }

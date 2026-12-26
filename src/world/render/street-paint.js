@@ -4,7 +4,7 @@
 // Reads the drawn textures (streets.js `textures`) off their sheet once, and tells the painter what stands on map `m`: its houses and
 // their shadows, its plowed beds, its water, and the tiles it leaves alone. Late code (../extras.js): render/ground-chunks.js asks for it.
 // ════════════════════════════════════════════════════════════════════════
-import { createGroundPainter, surface } from '../core/ground-paint.js';
+import { SHADE, apart, createGroundPainter, surface } from '../core/ground-paint.js';
 import { PALETTE_ALL } from '../../data/world/palette.js';
 
 /* the painted ground's textures (streets.js STREET_TEXTURES, the same order) and how each is read */
@@ -38,10 +38,15 @@ function streetPaint(doc) {
         for (const [i, [sx, sy]] of t.tiles['1111'].entries()) { g.drawImage(art.images[t.set], sx, sy, T, T, (i % cols) * T, Math.floor(i / cols) * T, T, T); if (i % LOOK_EVERY === LOOK_EVERY - 1) yield; }
         const px = new Uint32Array(g.getImageData(0, 0, n, n).data.buffer);
         c.width = c.height = 0;
-        /* a browser that guards against fingerprints hands back made-up pixels: the map's own tiles show then */
-        let odd = 0;
-        const idx = Uint8Array.from(px, (v) => at.get(v) ?? (odd++, 0));
-        if (odd > n) return null;
+        /* a browser that guards against fingerprints shifts what is read by a shade (Brave, Safari's private windows), which the palette puts right; one that
+           hands back made-up pixels (Tor, LibreWolf) gets the map's own tiles */
+        const idx = new Uint8Array(px.length);
+        for (let i = 0, odd = 0; i < px.length; i++) {
+          let k = at.get(px[i]);
+          if (k === undefined) { const d = PALETTE_ALL.map((c) => apart(c, px[i])), least = Math.min(...d); at.set(px[i], k = least < SHADE ? d.indexOf(least) : -1); }
+          if (k < 0 && ++odd > n) return null;
+          idx[i] = Math.max(0, k);
+        }
         yield;
         of[name] = surface(idx, n, n, pal, HOW[name]);
         yield;

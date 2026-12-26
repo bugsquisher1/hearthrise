@@ -73,8 +73,8 @@ export async function menuLines(page, g, o = {}) {
   await press();
   const ids = (await read()) || [];
   await press();
-  /* gone before the next press looks: a line still drawn in a closing menu read as an open one, and its press then waited for nothing */
-  await page.waitForFunction((x) => !document.querySelector('[data-hs-group-box="' + x + '"] .hs-launch-menu'), g, { timeout: 1500 }).catch(() => {});
+  /* a third press inside the browser's double-click time is a double-click, which the bar ignores (launcher-menu.js actMenu): the next press comes after it */
+  await page.waitForTimeout(600);
   return ids;
 }
 

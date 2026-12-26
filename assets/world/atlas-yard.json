@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-yard.png",
 "size":[512,240],
-"pixels":"c0fea1047754a6f3ceea9f1bcf5bbf7da4c73d63f91b34ea1eb7c33c65f90f4c",
+"pixels":"e5087386395a6a10cb21fffadf0a1586975a26a8ea67672e9629e3248c7f5cbc",
 "sprites":{
 "crop_carrot_0":{"class":"decal","layer":"decal","frame":[14,18],"anchor":[7,17],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":15,"contact":[5,7],"shadow":null,"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[135,219]]}}}},
 "crop_carrot_1":{"class":"decal","layer":"decal","frame":[22,24],"anchor":[11,23],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":22,"contact":[9,11],"shadow":null,"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[269,190]]}}}},

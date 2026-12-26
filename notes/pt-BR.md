@@ -33,6 +33,8 @@
 
 **Limite de Profundidade até 35.** No Ousado, você pode subir o Limite de Profundidade do grupo de 25 para 35. Passar da Profundidade 25 é perigoso e os heróis podem morrer, e ir mais fundo nem sempre rende mais. O limite fica em 25 até você mudar.
 
+**Um novo tutorial.** O primeiro dia agora ensina o jogo um passo de cada vez. No Porão do Moinho, o novo herói gasta um Ponto de Talento, adiciona comida e escolhe habilidades. Depois, o grupo enfrenta o Roedor e aprende a interromper sua mordida. Na cidade vêm o equipamento, a cozinha e as tarefas, e então a primeira caçada no Esgoto. Selecione o Porão do Moinho em Caçadas e pressione Rever Tutorial para ler tudo de novo.
+
 **Um começo melhor.** No Porão do Moinho e no Esgoto, seu primeiro capacete, suas primeiras perneiras e botas e seus três primeiros Talentos aumentam o dano. Os cartões mostram quanto.
 
 **Os Caminhos agora são Árvores de Talentos.** Só o nome mudou. Os Pontos de Caminho agora são Pontos de Árvore.

@@ -10,6 +10,8 @@
 //   TG-5  every light with a flame puts it inside its own drawing, and every glow names a light the game has
 //   TG-6  a hunting ground is never painted this way: its floor is one finished sheet, so a browser that blocks reading pictures shows it whole
 //   TG-7  a big tree on Wickstead, the Meadowbrook Thicket or the Mosslight Glade hides at most one tile a hero can stand on (its opaque px over a third of a body)
+//   TG-8  a browser that guards what is read from a canvas still shows the town: one that shifts each color a shade (Brave, Safari's private windows)
+//         paints the same picture, one that hands back made-up pixels (Tor, LibreWolf) gets the map's own tiles
 //
 //   node tests/town-ground.mjs            the rules
 //   node tests/town-ground.mjs --mutate   each planted defect turns its rule red
@@ -79,6 +81,18 @@ function hidden(row, o) {
   return out;
 }
 
+/** The painter render/street-paint.js makes for map `m` where the browser hands `read(v, i)` back for pixel i of a canvas. */
+const SHEET = (() => { const p = decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-townside.png'))); return { w: p.width, px: new Uint32Array(Uint8Array.from(p.data).buffer) }; })();
+const { createStreetPaint } = await imp('world/render/street-paint.js'), TERRAINS = (await imp('world/core/book.js')).createBook({ townside: manifest('townside') }).terrains;
+function painterIn(read, m) {
+  const canvas = () => { const c = { width: 0, height: 0, px: null }; c.getContext = () => ({
+    drawImage(img, sx, sy, w, h, dx, dy) { c.px = c.px || new Uint32Array(c.width * c.height); for (let y = 0; y < h; y++) c.px.set(img.px.subarray((sy + y) * img.w + sx, (sy + y) * img.w + sx + w), (dy + y) * c.width + dx); },
+    getImageData: () => ({ data: { buffer: Uint32Array.from(c.px, read).buffer } }) }); return c; };
+  const it = createStreetPaint({ createElement: canvas }).painterOf(m, { book: { terrains: TERRAINS, sprites }, images: { townside: SHEET }, tables: { materials: TR.MATERIALS } }, T);
+  for (let r = it.next(); ; r = it.next()) if (r.done) return r.value;
+}
+const SHIFTED = (by) => (v, i) => (i % 3 ? v : (v ^ (by << (8 * ((i / 3) % 3)))) >>> 0), MADE_UP = (v, i) => (0xff000000 | Math.imul(i + 1, 2654435761)) >>> 0;
+
 /** A chunk of the river and one of the streets. */
 const CHUNKS = (() => {
   const count = (cx, cy, f) => { let n = 0; for (let y = cy * 16; y < cy * 16 + 16; y++) for (let x = cx * 16; x < cx * 16 + 16; x++) if (x < map.w && y < map.h && f(x, y)) n++; return n; };
@@ -146,6 +160,11 @@ export function findings(o = {}) {
     if (h.length > 1) say('TG-7', m.id + ': ' + t.id + ' at ' + [t.x, t.y] + ' stands in front of ' + h.length + ' tiles a hero walks, such as ' + h[0]);
   }
   if (!stand) say('TG-7', 'no big tree was looked at: their ids or sheets have moved');
+  /* TG-8 */
+  const lay = (P2) => (P2 && P2.paint ? P2.paint(CHUNKS.square[0] * SIZE, CHUNKS.square[1] * SIZE, SIZE, new Uint32Array(SIZE * SIZE)) : null);
+  const plainly = lay(painterIn((v) => v, map)), guarded = lay(painterIn(SHIFTED(o.shift || 1), map));
+  if (!plainly || !guarded || plainly.some((v, i) => v !== guarded[i])) say('TG-8', 'a browser that shifts each color a shade does not paint the town as others do');
+  if (painterIn(MADE_UP, map)) say('TG-8', 'made-up pixels are painted over the town\'s own tiles');
   return bad;
 }
 
@@ -161,6 +180,7 @@ const MUTANTS = [
   ['TG-5', 'a glow for a light there is none of', () => ({ glow: { tints: { moonbeam: [10, 1] } } })],
   ['TG-6', 'a hunting ground on the town\'s painter', () => ({ maps: WORLD_MAPS.map((m) => (m.id === 'wickstead' ? { ...m, streets: row.streets } : m)) })],
   ['TG-7', 'the trees\' names have moved', () => ({ trees: [] })],
+  ['TG-8', 'colors shifted further than the palette can put right', () => ({ shift: 64 })],
   ['TG-7', 'a birch in front of the path to the bridge', () => ({ trees: [{ id: 'town_birch', x: 25, y: 8 }] })],
 ];
 

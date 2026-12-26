@@ -121,7 +121,8 @@ export function judge(life) {
    and loot from its opening step, so its band's refStep (tools/new-ground.mjs --write) reaches no Level of the first hour. The life reads
    src/data/danger.js from disk, so each moved life plays a planted copy of the tree (h1.js plant) to the hand-off's far Level. MEASURED with
    the pay on the band's refStep: 95 read 2.57x and 145 1.94x against 2.12x (the EP-6 mutant below) */
-/* 25 -> 60 (lane/cellar-pace): the quick Cellar is over before a hero climbs past PAY.floor's gap, so 25 reached nothing with the fix undone */
+/* 25 -> 60 (lane/cellar-pace): the quick Cellar is over before a hero climbs past PAY.floor's gap, so 25 reached nothing with the fix undone. ON THE FINE LIFE
+   (2026-12-26): the Cellar of rooms is over in about three minutes, inside a quarter hour's first chunk, so there a moved refStep read the same to the bit with the fix undone too */
 export const REF_MOVE = 60;
 const START = 'mill_cellar', DATA = 'src/data/danger.js';
 const handoffOf = (life) => {
@@ -141,7 +142,7 @@ async function judgeRefMoves(edits = [], base = null) {
   const src = readFileSync(new URL('../' + DATA, import.meta.url), 'utf8');
   const play = async (more) => {
     const p = plant([...edits, ...more], LIFE_TREES);
-    try { return await lifeOf(null, p.root, E.level + 1); } finally { p.done(); }
+    try { return await lifeOf(null, p.root, E.level + 1, LIFE_SEEDS[0], true); } finally { p.done(); }
   };
   const k0 = handoffOf(base || (await play([]))), out = [], seen = [];
   for (const d of [-REF_MOVE, REF_MOVE]) {
@@ -214,7 +215,7 @@ async function main() {
     console.error('early-pace: HARNESS — src/data/core-model.js LEVEL_PACE.early, newPlayer or smooth is missing or malformed');
     process.exit(2);
   }
-  const life = await climbOf(), first = await lifeOf(null, undefined, E.level + 1);
+  const life = await climbOf(), first = await lifeOf(null, undefined, E.level + 1, LIFE_SEEDS[0], true);
   const red = [...judgeLevers(), ...judgeStart(), ...judge(life), ...(await firstKill()), ...(await judgeRefMoves([], first))];
   if (process.argv.includes('--mutate')) {
     if (red.length) { console.error('early-pace --mutate: the shipped game is already red:\n  ' + red.join('\n  ')); process.exit(1); }

@@ -91,7 +91,7 @@ const ALLY = loc(Object.freeze(Object.assign({ lowest: 'the lowest ally', self: 
 
 /* Whom an enemy may be after: anyone who fights from range, the hero of the bar, or a role that is there to be kept safe. */
 const ATTACKED = loc(Object.freeze(Object.assign({ ranged: 'any ranged hero', self: 'this hero' },
-  Object.fromEntries(Object.entries(HUNT_ROLES).filter(([, r]) => !r.leads && !r.tank).map(([id, r]) => [id, 'the ' + r.label])))));
+  Object.fromEntries(Object.entries(HUNT_ROLES).filter(([, r]) => !('leads' in r) && !r.tank).map(([id, r]) => [id, 'the ' + r.label])))));
 
 export const PCT = '%';
 const noun = (one, other) => loc(Object.freeze([one, other]));

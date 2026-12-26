@@ -119,7 +119,8 @@ export const FUSE = Object.freeze({ of: 'raking_shot', clockMs: 12000, ms: 1300 
 export const DASH = Object.freeze({ of: 'cross_cut', r: 3, clockMs: 16000, ms: 1500 });
 /* THE PAGES (Loose Binding): a foe that falls under the hero's curses gives them to the nearest other foe within `r` tiles, at most every `clockMs` */
 export const PAGES = Object.freeze({ r: 5, clockMs: 6000 });
-/* the ones that strike twice, by the effect that turns each on (road-rows.js writes the ability's row, big-moves.js plays it) */
+/** the ones that strike twice, by the effect that turns each on (road-rows.js writes the ability's row, big-moves.js plays it)
+   @type {Readonly<Record<string, any>>} */
 export const TWICE = Object.freeze({ loop: LOOP, rip: RIP, fling: FLING, fuse: FUSE, dash: DASH });
 /* THE WAVE (Breaking Wave): the healing it rides on, which is cast and heals as ever, how far it reaches round the hero, how often it comes, and how long it
    takes to reach its edge (its Stun runs that much longer) */

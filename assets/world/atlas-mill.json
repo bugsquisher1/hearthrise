@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-mill.png",
 "size":[1024,916],
-"pixels":"68810b9748831fb88dd5ac7d5ddf4fb1ac73f6222e1b97599e1cb2930d09807f",
+"pixels":"7bd2d18e147683ed229e08c9da4da1aa572053745180495c48ce9d14616db77c",
 "sprites":{
 "banner":{"class":"hanging","layer":"wall","frame":[18,24],"anchor":[9,23],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":23,"contact":[6,11],"shadow":null,"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[305,888]]}}}},
 "barrel_broken":{"class":"bulky","layer":"prop","frame":[42,37],"anchor":[21,36],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":35,"contact":[18,35],"shadow":{"kind":"ellipse","w":26,"h":9,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[507,575]]}}}},

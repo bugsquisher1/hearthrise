@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { decodePNG, encodePNG } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
-import { rgb, stone, DOWN, VOID, JOINT } from './stonework.mjs';
+import { rgb, stone, DOWN, FIELD, VOID, JOINT } from './stonework.mjs';
 import GRID from '../../src/data/world/maps/millrace_sewer.grid.js';
 
 const T = 32, ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
@@ -107,8 +107,6 @@ function rings(px, py) {
   return c;
 }
 
-/* the field's tones: a stone's own colour drawn in to one middle grey, its joint one step under it */
-const FIELD = Object.freeze({ '#17141a': '#3a3a3e', '#231d1f': '#3a3a3e', '#2c2e33': '#4f4e52', '#2f2723': '#4f4e52', '#3a3a3e': '#4f4e52', '#6a6865': '#4f4e52', '#553a26': '#3d2a1d', '#4a2e18': '#3d2a1d' });
 /** How far an art px stands into the field: 0 at the walls and the water, 1 where the party fights. */
 const fieldAt = (px, py, wall, race) => Math.min(1, Math.max(0, (Math.min(wall.d, race.d + 6) - 14 + (noise(px, py, 22, 91) - 0.5) * 26) / 22));
 

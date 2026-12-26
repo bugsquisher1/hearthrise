@@ -1294,7 +1294,7 @@ const MUTANTS = [
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],
   ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
   ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', '(hunt || fresh || was !== stood)', '(hunt || fresh)'],
-  ['each server answer hides a training hero\'s panels until the next press (WC-16)', 'src/world/world-boot.js', "turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');", "turn.aim(activityOf(view()) ? 'hunt' : 'town');"],
+  ['each server answer paints a training hero\'s panels away, as if a hunt were coming (WC-16)', 'src/world/world-boot.js', "    if (running) turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');", "    if (running && activityOf(view())) { panel.toggleAttribute('data-coming', true); queueMicrotask(() => panel.removeAttribute('data-coming')); }"],
   ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
 

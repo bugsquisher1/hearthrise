@@ -9,6 +9,7 @@
 //   TO-2  after that frame the picture is gone and the game takes the pointer
 //   TO-3  a player who leaves before the first frame finds a sign-in screen that works
 //   TO-4  a World that never draws a frame shows itself after a few seconds, never a picture for ever
+//   TO-5  the page round the World is shown in a frame of its own, the World's first picture in the next: both in one held a hero switch 130 ms (run 51927122306)
 // mutant-anchors: src/app/boot.js src/app/opening.js src/world/render/canvas-backend.js src/world/world-boot.js
 // ════════════════════════════════════════════════════════════════════════
 // site-ui: today (each page picks its interface itself)
@@ -27,6 +28,9 @@ const read = (p) => readFile(join(ROOT, p), 'utf8');
 /* the World's first frame waits for window.__draw (never written to the tree) */
 const GATE = 'src/world/render/canvas-backend.js', gateAt = '    ready(state) {\n';
 const gate = async (text) => { const s = text || await read(GATE); if (!s.includes(gateAt)) throw new Error('town-opening: the hook anchor moved'); return s.replace(gateAt, gateAt + '      if (!window.__draw) return false;\n'); };
+/* TO-5: the frame the World's loop is started in, and the frame its first turn comes in (`__at`, counted by the page itself) */
+const LOOP = 'src/world/world-boot.js', loopAt = [['        running = true; last = 0;\n', 'start'], ['  function frame(t) {\n', 'turn']];
+const loop = async (text) => loopAt.reduce((s, [at, n]) => { if (!s.includes(at)) throw new Error('town-opening: the hook anchor moved'); return s.replace(at, at + `    (window.__at ??= {}).${n} ??= window.__frame;\n`); }, text || await read(LOOP));
 
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
@@ -34,6 +38,7 @@ async function enter(browser, base, iron) {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errors = [];
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => { const w = /** @type {any} */ (window), tick = () => { w.__frame = (w.__frame || 0) + 1; requestAnimationFrame(tick); }; tick(); });
   if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(page);
@@ -59,13 +64,14 @@ const sees = (page) => page.evaluate(() => {
 });
 
 async function checks(overrides) {
-  const fails = [], files = Object.assign({}, overrides, { [GATE]: await gate((overrides || {})[GATE]) });
+  const fails = [], files = Object.assign({}, overrides, { [GATE]: await gate((overrides || {})[GATE]), [LOOP]: await loop((overrides || {})[LOOP]) });
   const { server, port } = await serve(files), base = 'http://127.0.0.1:' + port, browser = await leaseBrowser(chromium);
   const one = async (iron) => {
     const ui = iron ? 'new interface' : 'old interface', { page, errors, up } = await enter(browser, base, iron);
     if (!up) { fails.push('TO-1 the town did not mount (' + ui + '): ' + errors.join('; ')); return; }
     if (!iron) await wait(page, () => /url\(/.test(getComputedStyle(document.querySelector('.world-stage')).backgroundImage), null, 3000);
-    const before = await sees(page);
+    const before = await sees(page), at = await page.evaluate(() => /** @type {any} */ (window).__at);
+    if (!at || !(at.turn - at.start >= 2)) fails.push('TO-5 the World draws in the same frame the page round it is shown in (' + ui + '): ' + JSON.stringify(at));
     if (!before.picture) fails.push('TO-1 no picture stands over the town that is not drawn yet (' + ui + '): ' + JSON.stringify(before));
     await page.evaluate(() => { /** @type {any} */ (window).__draw = true; });
     const gone = await wait(page, () => !document.querySelector('.is-opening'), null, 2500), after = await sees(page);
@@ -99,6 +105,7 @@ const MUTANTS = [
   ['the first frame is never told (TO-2)', 'src/world/world-boot.js', 'if (frames++ === 0 && typeof opts.onFirst === \'function\') opts.onFirst();', 'frames++;'],
   ['a player who leaves gets a dead sign-in screen (TO-3)', 'src/app/boot.js', 'opening?.over();', ''],
   ['a World with no frame hides for good (TO-4)', 'src/app/opening.js', '  timer = win.setTimeout(drawn, LONGEST_MS);\n', ''],
+  ['the World\'s first turn comes in the frame that shows its page (TO-5)', 'src/world/world-boot.js', 'win.requestAnimationFrame(frames ? frame : () => { raf = win.requestAnimationFrame(frame); });', 'win.requestAnimationFrame(frame);'],
 ];
 
 async function main() {

@@ -642,7 +642,11 @@ export async function bootWorld(panel, opts) {
       try { step(0); } catch (e) { failedFrame(e); }
     }
     if (live()) {
-      if (!running) { running = true; last = 0; raf = win.requestAnimationFrame(frame); }
+      if (!running) {
+        running = true; last = 0;
+        /* a hero just switched to: the page that mounts round this World is shown in a frame of its own, and the first picture is drawn in the next (both in one held it 130 ms) */
+        raf = win.requestAnimationFrame(frames ? frame : () => { raf = win.requestAnimationFrame(frame); });
+      }
     } else {
       if (raf) win.cancelAnimationFrame(raf);
       raf = 0; running = false;

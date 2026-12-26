@@ -250,6 +250,22 @@
     132
    ],
    "description": "The Gatekeeper, an enormous living man in black iron armor, nearly as wide as he is tall, a small bald head with a heavy jaw sunk between his shoulders, a whole iron portcullis gate strapped to his left arm as a shield taller than himself, a great ring of huge keys on his belt, a smoking black iron pitch bucket on a chain in his right hand. Facing the viewer, seen slightly from above, full body."
+  },
+  "sister_marl_arbor": {
+   "seeds": [
+    140,
+    141,
+    142
+   ],
+   "description": "Sister Marl, a nun who tended the ash gardens until the garden grew through her: a calm pale woman with closed eyes in a gray habit, thick black rose branches growing up out of her back into a wide living arch over her head like antlers and a crown, pale ash flowers and long thorns on the branches, the hem of her habit spread out into a round bed of roots, two extra long branch arms ending in pruning hooks. Facing the viewer, seen slightly from above, full body."
+  },
+  "mother_brannock_tallow": {
+   "seeds": [
+    143,
+    144,
+    145
+   ],
+   "description": "Mother Brannock, the huge old mistress of the tanyard, an extremely broad heavy woman in layered brown hides and a big pale fur collar, dozens of lit yellow tallow candles stuck on her shoulders and in her gray hair with wax running down over her like armor, a long wooden candle dipping pole carried in both hands with a row of thick unlit candles hanging from it on strings, a stern old face. Facing the viewer, seen slightly from above, full body."
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

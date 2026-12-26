@@ -1,0 +1,23 @@
+{
+ "groups": {
+  "gardens_yards": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on pale gray ash soil and dark brown muddy yard stones, an unusual body shape that nobody would confuse with another creature, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "ash_briar": "a walking cage of thorns: a round hollow hoop of thick burnt black briar stems on short root legs, open like a rib cage, every long bone white thorn pointing inward to its empty middle, one old skull caught inside",
+    "seed_spitter": "a parasite plant riding a dead horse skull: a fat swollen gray green seed pod on a crooked stem growing out of the eye of a big cracked horse skull, its round puckered mouth like a cannon, big dark seeds bulging in its cheeks, the skull walks on a skirt of pale roots",
+    "ash_carrier": "a gray ogre bent almost double under a wicker basket three times bigger than he is, the basket heaped high with pale ash and towering over his small bald head, thick short legs, a short iron shovel in one hand, the other hand holding the basket strap with care",
+    "ash_sower": "a tall thin stooped gardener in a very wide straw hat that hides the face, long gray apron, a broad wooden tray hung flat from the neck with rows of small bone hands growing in it like seedlings, a rusty long spouted watering can in one hand",
+    "pit_rat": "a giant bald rat as low and wide as a turtle, its skin cured into cracked shiny brown leather with deep folds, big webbed paws, small blind pale eyes, two long yellow front teeth, dark brown tanning water dripping off it, a short stub where its tail was",
+    "tanyard_flesher": "a very small wiry man hidden under a whole raw cow hide worn as a hooded cloak, the empty cow face hanging over his own, two thin arms holding out a curved two handled scraping blade wider than he is tall, a tape measure round his neck",
+    "hide_slinger": "a stout yard woman white to the elbows with lime, a wet cloth tied over her mouth and round glass goggles, whirling a sling made from a whole stretched cow hide in a wide loop beside her, a wooden bucket of white lime balls strapped to her front",
+    "yard_bull": "an enormous low wide bull still yoked to its mill: a heavy broken wooden beam across its shoulders with a big round grinding stone wheel fixed at one end, thick dusty red brown coat, blinkers over its eyes, short thick horns, bark chips stuck to its back"
+   }
+  }
+ }
+}

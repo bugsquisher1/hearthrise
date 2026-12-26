@@ -24,6 +24,7 @@ import { lockPieces } from '../../session/piece-intents.js';
 import { forgePiece, pickForged } from '../../session/hearth-forge.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { pieceName, standingWord, traitRules, traitWords } from '../piece-words.js';
+import { traitAttr } from '../trait-tip.js';
 import { needGoldWords, purseShort, runIntent } from '../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../armed-ask.js';
 import { outHunting } from '../training-words.js';
@@ -72,7 +73,7 @@ export function sceneHtml(ctx, sc) {
   return '<div class="hg-set">' + well(s.mold ? moldPic : '', t('forge.mold')) + well(s.item ? itemIconHtml(ctx.glyphs, s.item) : '', s.item ? pieceName(s.item) : t('forge.item')) + '</div>';
 }
 
-const pickRow = (act, id, on, pic, name, small, side, off) => '<button type="button" class="hg-pick" data-hs-act="' + act + '" data-id="' + esc(id) + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '><span class="hg-ico">' + pic + '</span><span><b>' + esc(name) + '</b><small>' + esc(small) + '</small></span><em>' + esc(side) + '</em></button>';
+const pickRow = (act, id, on, pic, name, small, side, off, more = '') => '<button type="button" class="hg-pick" data-hs-act="' + act + '" data-id="' + esc(id) + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + more + '><span class="hg-ico">' + pic + '</span><span><b>' + esc(name) + '</b><small>' + esc(small) + '</small></span><em>' + esc(side) + '</em></button>';
 const bare = (head, words) => '<div class="hg-bare"><b>' + esc(head) + '</b><small>' + esc(words) + '</small></div>';
 
 export function panHtml(ctx, sc) {
@@ -80,7 +81,7 @@ export function panHtml(ctx, sc) {
   if (held) return IK.sec(t('forge.item')) + pickRow('forge-held', held.id, true, itemIconHtml(ctx.glyphs, held), pieceName(held), standingWord(held), '', true) + '<ul class="hg-list">' + traitRules(held).map((r) => traitHtml(r)).join('') + '</ul>'
     + IK.row(t('forge.result'), t('forge.result_of', { from: standingWord(held), to: standingWord({ rarity: MOLD.makes[held.rarity] }) }));
   return IK.sec(t('forge.mold')) + (molds.length ? molds.map((m) => pickRow('forge-mold', m.id, m === mold, moldPic, isFull(m) ? t('forge.full') : t('item.hearth_mold'), fitsWords(m.mold), t('forge.count', { have: whole(sumOf(m, 'have')), need: whole(sumOf(m, 'need')) }), sc.pending)).join('') : bare(t('forge.no_molds'), t('forge.molds_from')))
-    + IK.sec(t('forge.item')) + (items.length ? items.map((p) => pickRow('forge-item', p.id, p === item, itemIconHtml(ctx.glyphs, p), pieceName(p), standingWord(p) + ' · ' + traitWords(p), '', sc.pending)).join('') : bare(t(mold ? 'forge.no_items' : 'forge.pick_mold'), t('forge.items_need')))
+    + IK.sec(t('forge.item')) + (items.length ? items.map((p) => pickRow('forge-item', p.id, p === item, itemIconHtml(ctx.glyphs, p), pieceName(p), standingWord(p) + ' · ' + traitWords(p), '', sc.pending, traitAttr(p.traits))).join('') : bare(t(mold ? 'forge.no_items' : 'forge.pick_mold'), t('forge.items_need')))
     + (item && mold ? IK.sec(t('forge.result')) + IK.row(pieceName(item), t('forge.result_of', { from: standingWord(item), to: standingWord({ rarity: MOLD.makes[item.rarity] }) }))
       + IK.row(t('forge.new_trait'), t('forge.trait_rank', { rank: ROMAN[bestRank(item)] })) + IK.row(t('forge.fee'), gold(item.forgeFee), { tone: 'gold' }) : '');
 }

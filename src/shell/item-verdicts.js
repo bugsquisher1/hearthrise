@@ -169,7 +169,7 @@ export function stackMates(id) {
 export function stackClash(id, item, row, rows = []) {
   const u = traitUse(id);
   if (!u || !row || !row.slot || row.need) return null;
-  const find = (hero, slots, ok) => slots.map((k) => ({ it: wornIn(hero, k) })).flatMap(({ it }) => (it ? it.traits.map((tr) => ({ id: tr.id, item: it })) : [])).find((x) => ok(traitUse(x.id) || {}));
+  const find = (hero, slots, ok) => slots.map((k) => ({ it: wornIn(hero, k) })).flatMap(({ it }) => (it ? it.traits.map((tr) => ({ id: tr.id, rank: tr.rank, item: it })) : [])).find((x) => ok(traitUse(x.id) || {}));
   const mine = find(row.hero, Object.keys(setAfter(item, row.hero, row.slot).eq).filter((k) => k !== row.slot), (o) => o.key === u.key);
   if (mine) return { ...mine, hero: null };
   for (const r of u.party ? rows : []) {

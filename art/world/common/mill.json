@@ -28,12 +28,12 @@
   ],
   "pixellab": {
     "tool": "generate-image-v2",
-    "job": "eb23c18a-86c7-435c-8734-36efc48b55d6",
+    "image": "eb23c18a-86c7-435c-8734-36efc48b55d6",
     "seed": 1009,
     "references": [
       "hearth3"
     ],
     "source": "gen-2026-12-25-town/town2/mill-b.png"
   },
-  "notes": "Ported from PixelLab object 5a8d2838-3364-433b-8997-0ea4a8f5e94a (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+  "notes": "Redrawn on 2026-12-25 from gen-2026-12-25-town/town2/mill-b.png by halls.py."
 }

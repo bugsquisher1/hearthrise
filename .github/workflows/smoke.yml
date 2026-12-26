@@ -3172,6 +3172,13 @@ jobs:
         run: |
           node tests/item-truth.mjs
           node tools/mutant-gate.mjs node tests/item-truth.mjs --mutate
+      # tests/town-ground.mjs
+      - name: Town ground - the painted streets, water and lights hold together
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/town-ground.mjs
+          node tools/mutant-gate.mjs node tests/town-ground.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:

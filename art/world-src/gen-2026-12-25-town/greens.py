@@ -20,6 +20,17 @@ pal = np.array(textures.pal)
 TONE = {n: i for i, n in reversed(list(enumerate(textures.names)))}
 
 
+
+def sheet_of(texture):
+    return next(f'{d}/{texture}-a' for d in ('town3', 'town5') if (HERE / d / f'{texture}-a.png').exists())
+
+
+def lab(sheet):
+    folder, name = sheet.split('/')
+    note = json.loads((HERE / folder / 'note.json').read_text())[name]
+    return {'tool': 'generate-image-v2', 'name': sheet, 'image': note['job'], 'seed': note['seed']}
+
+
 def palette(a, near=None):
     d = ((a[:, :, None, :].astype(float) - pal) ** 2).sum(3)
     return pal[np.argmin(d, 2)]
@@ -83,7 +94,7 @@ if __name__ == '__main__':
                 'id': id_, 'class': cls, 'style': 's1', 'material': 'native', 'source': f'{id_}.png', 'frame': list(frame.size),
                 'anchor_px': [half + 1, h - 1], 'footprint': [1, 1],
                 'anims': [{'name': 'idle', 'fps': 0, 'loop': False, 'dirs': {'s': 1}}],
-                'pixellab': {'tool': 'generate_image_v2', 'name': sheet},
+                'pixellab': lab(sheet),
                 'notes': 'Cut from ' + sheet + '.png by art/world-src/gen-2026-12-25-town/greens.py' + ('' if k == 1 else f', at {k} of its drawn size') + '.',
             }, indent=1) + '\n')
     for name, a in textures.made():
@@ -93,6 +104,7 @@ if __name__ == '__main__':
         (OUT / f'{id_}.json').write_text(json.dumps({
             'id': id_, 'class': 'terrain', 'kind': 'fill', 'painted': True, 'style': 's1', 'material': 'native', 'source': f'{id_}.png', 'lower': 'painted', 'upper': 'painted',
             'cycle': [n, n], 'tiles': {'1111': [[x, y] for y in range(n) for x in range(n)]},
-            'notes': f'town3/{name}-a.png made to repeat by textures.py; laid by src/world/core/ground-paint.js.',
+            'pixellab': lab(sheet_of(name)),
+            'notes': f'{sheet_of(name)}.png made to repeat by textures.py; laid by src/world/core/ground-paint.js.',
         }) + '\n')
     print(len(list(OUT.glob('*.json'))), 'pieces')

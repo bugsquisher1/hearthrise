@@ -27,8 +27,10 @@
   }
  ],
  "pixellab": {
-  "tool": "generate_image_v2",
-  "name": "town3/street-a"
+  "tool": "generate-image-v2",
+  "name": "town3/street-a",
+  "image": "acf10a7d-eaf4-4656-b539-3b64fc6379f5",
+  "seed": 1115
  },
  "notes": "Cut from town3/street-a.png by art/world-src/gen-2026-12-25-town/greens.py, at 0.67 of its drawn size."
 }

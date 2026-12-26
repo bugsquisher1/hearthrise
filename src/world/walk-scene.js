@@ -26,7 +26,7 @@ import { SINK_TAPS } from '../data/world/sink-taps.js';
 const OPENS = Object.freeze({ ...TAP_OPENS, ...SINK_TAPS });
 import { createSteer, tapAction, walkClip } from './steer-local.js';
 import { createTownCast } from './town-scene.js';
-import { createTownTrips, createTripFeet } from './town-trips.js';
+import { extras } from './extras-door.js';
 import { furnish, boughtProps, maskWith } from './home-scene.js';
 import { pickFacing } from './core/facing.js';
 import { rideOf } from './core/riding.js';
@@ -63,7 +63,7 @@ export function createWalkScene(map, o) {
   let propsKey = null, props = [];
   let arrived = steer.cell(), sent = false, steered = false;   // its stand; walked there by the game; steered by the player
   let framed = null, framedAt = 0, held = o.held || null;   // the arrival's hold on the camera, 0..1 before easing; the view it was picked in, until it has walked off
-  const trips = map.kind === 'town' ? createTownTrips(map) : null, feet = trips && createTripFeet(trips, map);
+  const late = map.kind === 'town' ? extras() : null, trips = late && late.createTownTrips(map), feet = trips && late.createTripFeet(trips, map);
   const cast = map.kind === 'town' ? createTownCast(map, { sprites: o.sprites, trips }) : null;
   /* its goods in hand (town-trips.js), the hero takes a new order from where it is seen */
   const land = (now) => !!feet && feet.land(steer, now);

@@ -15,14 +15,9 @@
 // A chunk is drawn only once whole, and its calls run in the same order however it is sliced, so
 // the pixels are the one-go bake's (tests/world-core.mjs W5).
 // ════════════════════════════════════════════════════════════════════════
-import { createGroundPainter, surface } from '../core/ground-paint.js';
-import { PALETTE_ALL } from '../../data/world/palette.js';
 import { STREET_TEXTURES } from '../../data/world/town/streets.js';
 import { takeGround, groundOfSliced, sliced } from '../core/compose.js';
-
-/* the painted ground's textures (streets.js STREET_TEXTURES, the same order) and how each is read */
-const HOW = Object.freeze({ cobble: { stones: true, joint: 48 }, gravel: { stones: true, joint: 52 } });
-const HOUSES = Object.freeze(['hall', 'building', 'landmark', 'lot']);
+import { extras } from '../extras-door.js';
 
 const NONE = Object.freeze({ voids: [], tones: [], tiles: [], sets: [] });
 /** @type {(set: string) => boolean} */
@@ -76,11 +71,12 @@ export function createGroundChunks(o) {
   const { doc, tone, now } = o;
   /* the bins are KEPT per map, so the town shown again after a hunt never re-makes its ground inside a frame */
   const BINS = new WeakMap();   // map → { book, bins }
-  let painter = null, readied = null, paints = null;   // a town whose map has `streets` is painted over its tiles (core/ground-paint.js); its textures, read once
+  let painter = null, streets = null, paints = null;   // a town whose map has `streets` is painted over its tiles (render/street-paint.js, late)
   let binned = EMPTY(), images = {}, arrived = EVERY_SHEET, T = 32, CHUNK = 512, keep = 24;
   let chunks = new Map();   // key → a whole chunk (LRU: oldest first)
   let jobs = new Map();     // key → a chunk half-baked
   const holed = new Set();  // keys of the chunks baked with a sheet still on its way
+  const bare = new Set();   // ...and of those baked before the ground's painter, or its sheet, was in
   let snow = null, drifts = new Map();   // the snow lying now (x, y, frame a tile), and its tiles by chunk key: frame, x, y (flat: a town has 17,000)
 
   function binsFor(m, a) {
@@ -109,8 +105,9 @@ export function createGroundChunks(o) {
   const binOf = (key) => binned.cells.get(key) || NONE;
   /* `paints`: { set, area px, make() }, the painted ground's sheet and where it lies: the painter is made once the sheet is here */
   const painted = (key) => { if (!paints) return false; const cy = Math.round(key / 65536), cx = key - cy * 65536, [x, y, w, h] = paints.area; return cx * CHUNK < x + w && (cx + 1) * CHUNK > x && cy * CHUNK < y + h && (cy + 1) * CHUNK > y; };
-  const complete = (key) => binOf(key).sets.every((i) => arrived(binned.names[i])) && (!painted(key) || arrived(paints.set));
-  const stale = (key) => holed.has(key) && complete(key);
+  const paintIn = () => arrived(paints.set) && !!extras();
+  const complete = (key) => binOf(key).sets.every((i) => arrived(binned.names[i]));
+  const stale = (key) => (holed.has(key) && complete(key)) || (bare.has(key) && paintIn());
 
   function start(key, cx, cy) {
     const c = doc.createElement('canvas');
@@ -150,7 +147,7 @@ export function createGroundChunks(o) {
       j.phase = 3; j.i = 0;
     }
     if (j.phase === 3) {
-      if (painted(j.key) && !paints.done && arrived(paints.set)) {   // one making, shared by every chunk that asks: each goes on where the last left it
+      if (painted(j.key) && !paints.done && paintIn()) {   // one making, shared by every chunk that asks: each goes on where the last left it
         if (!paints.making) paints.making = paints.make();
         for (let it = paints.making.next(); ; it = paints.making.next()) {
           if (it.done) { paints.done = true; paints.making = null; painter = it.value; break; }
@@ -166,6 +163,7 @@ export function createGroundChunks(o) {
         g.drawImage(top, 0, 0);
         release(top); j.pic = j.steps = null;
       }
+      j.bare = painted(j.key) && !paints.done;
       j.phase = 4;
     }
     for (const d = j.drift; j.i < d.length; j.i += 3) {
@@ -175,70 +173,19 @@ export function createGroundChunks(o) {
     }
     return true;
   }
-  /* the painter of map `m`, its textures read off their sheet once; in short slices (a generator) */
-  function* painterOf(m, art) {
-    if (!m.streets) return null;
-    const maps = STREET_TEXTURES.map((id) => [id.split('_')[1], art.book.terrains[id]]);
-    if (!maps.every(([, t]) => t && art.images && art.images[t.set])) return null;
-    const sheet = art.images[maps[0][1].set];
-    if (!readied || readied.sheet !== sheet) {
-      const at = new Map(PALETTE_ALL.map((v, i) => [v, i])), pal = Uint32Array.from(PALETTE_ALL), of = {};
-      for (const [name, t] of maps) {
-        const cols = t.cycle[0], n = cols * T, c = doc.createElement('canvas');
-        c.width = c.height = n;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        if (!g || !g.getImageData) return null;
-        for (const [i, [sx, sy]] of t.tiles['1111'].entries()) { g.drawImage(art.images[t.set], sx, sy, T, T, (i % cols) * T, Math.floor(i / cols) * T, T, T); if (i % CHECK_EVERY === CHECK_EVERY - 1) yield; }
-        const px = new Uint32Array(g.getImageData(0, 0, n, n).data.buffer);
-        release(c);
-        /* a browser that guards against fingerprints hands back made-up pixels: the map's own tiles show then */
-        let odd = 0;
-        const idx = Uint8Array.from(px, (v) => at.get(v) ?? (odd++, 0));
-        if (odd > n) return null;
-        yield;
-        of[name] = surface(idx, n, n, pal, HOW[name]);
-        yield;
-      }
-      readied = { sheet, pal, of };
-    }
-    const own = (x, y) => m.ground[y * m.w + x], stays = m.streets.keep;
-    const laid = new Uint8Array(m.w * m.h);
-    for (let i = 0; i < laid.length; i++) laid[i] = stays.includes(m.ground[i]) ? 1 : 0;
-    /* a patch's outer row is drawn as the old pale setts round it: the street's stones take it */
-    for (const p of m.patches || []) for (let y = p.rect.y + 1; y < p.rect.y + p.rect.h - 1; y++) laid.fill(1, y * m.w + p.rect.x + 1, y * m.w + p.rect.x + p.rect.w - 1);
-    /* the ground each building stands in: its drawn width at its footprint's front, and how far its walls throw their shadow */
-    const walls = (m.objects || []).flatMap((ob) => {
-      const s = art.book.sprites[ob.id];
-      if (!s || !HOUSES.includes(s.class)) return [];
-      const wide = Math.min(s.footprint[0], (s.frame[0] - 20) / T), deep = Math.min(s.footprint[1], 4);
-      return [{ rect: [ob.x + (s.footprint[0] - wide) / 2, ob.y + s.footprint[1] - deep, wide, deep], cast: Math.min(72, s.frame[1] * 0.24) }];
-    });
-    /* each plowed bed: a rectangle of the map's `plot` cells, from its first corner */
-    const plots = [], plot = (x, y) => x < m.w && y < m.h && own(x, y) === m.streets.plot, inPlot = (x, y) => plots.some(([a, b, c, d]) => x >= a && y >= b && x < a + c && y < b + d);
-    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (plot(x, y) && !inPlot(x, y)) {
-      let w = 1, h = 1;
-      while (plot(x + w, y) && !inPlot(x + w, y)) w++;
-      while (plot(x, y + h) && plot(x + w - 1, y + h)) h++;
-      plots.push([x, y, w, h]);
-    }
-    const [hx, hy, hw, hh] = m.streets.hand;
-    const by = (x, y) => m.streets.lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : m.streets.tiles[own(x, y)] || null);
-    return createGroundPainter({ plan: { ...m.streets, walls, by, plots }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
-      water: (x, y) => { const k = own(x, y); return k === 'water' || k === 'deck'; }, keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
-  }
   function store(key, c) {
     if (chunks.size >= keep) forget(chunks.keys().next().value);
     chunks.set(key, c);
   }
-  function forget(key) { release(chunks.get(key)); chunks.delete(key); holed.delete(key); }
-  function finish(key, j) { jobs.delete(key); store(key, j.c); if (j.holed) holed.add(key); return j.c; }
+  function forget(key) { release(chunks.get(key)); chunks.delete(key); holed.delete(key); bare.delete(key); }
+  function finish(key, j) { jobs.delete(key); store(key, j.c); if (j.holed) holed.add(key); if (j.bare) bare.add(key); return j.c; }
   /* A chunk let go gives its pixels back at once (~1 MB each): left to the collector, a pane's worth of them came due as one
      long pause inside a later frame (tests/perf-budget.mjs, 166-318 ms after a hero switch once the old panes were let go). */
   function release(c) { c.width = 0; c.height = 0; }
   function drop() {
     for (const c of chunks.values()) release(c);
     for (const j of jobs.values()) release(j.c);
-    chunks = new Map(); jobs = new Map(); holed.clear();
+    chunks = new Map(); jobs = new Map(); holed.clear(); bare.clear();
   }
 
   return {
@@ -250,7 +197,7 @@ export function createGroundChunks(o) {
       arrived = art.arrived || EVERY_SHEET;
       painter = null;
       const first = m.streets && art.book.terrains[STREET_TEXTURES[0]];
-      paints = first ? { set: first.set, area: (m.streets.area || [0, 0, m.w, m.h]).map((v) => v * T), done: false, making: null, make: () => painterOf(m, art) } : null;
+      paints = first ? { set: first.set, area: (m.streets.area || [0, 0, m.w, m.h]).map((v) => v * T), done: false, making: null, make: () => (streets = streets || extras().createStreetPaint(doc)).painterOf(m, art, T) } : null;
       snow = null; drifts = new Map();
       drop();
     },
@@ -295,11 +242,11 @@ export function createGroundChunks(o) {
     /** A sheet that had failed has landed since (src/world/atlas.js `landed`): every kept chunk drawn from it is baked again on its next frame. */
     refill(set) {
       const i = binned.names.indexOf(set);
-      if (paints && paints.set === set) { paints.done = false; paints.making = null; for (const key of chunks.keys()) if (painted(key)) holed.add(key); }
+      if (paints && paints.set === set) { paints.done = false; paints.making = null; for (const key of chunks.keys()) if (painted(key)) bare.add(key); }
       if (i >= 0) for (const key of chunks.keys()) if (binOf(key).sets.includes(i)) holed.add(key);
     },
     /** A chunk was baked with a hole and its sheet has landed since. */
-    stale() { for (const k of holed) if (complete(k)) return true; return false; },
+    stale() { for (const k of holed) if (complete(k)) return true; return bare.size > 0 && paintIn(); },
     /** Whether every [cx, cy] of `list` is baked whole. */
     whole(list) { return list.every(([cx, cy]) => { const k = chunkKey(cx, cy); return chunks.has(k) && !stale(k); }); },
     /** The whole chunk (cx, cy) for a frame: kept, or baked (the rest of it) here. */
@@ -317,7 +264,7 @@ export function createGroundChunks(o) {
       for (const [cx, cy] of list) {
         const key = chunkKey(cx, cy);
         if (stale(key)) forget(key);
-        if (chunks.has(key) || (ahead && !complete(key))) continue;
+        if (chunks.has(key) || (ahead && !(complete(key) && (!painted(key) || paintIn())))) continue;
         let j = jobs.get(key);
         if (!j) jobs.set(key, j = start(key, cx, cy));
         if (!run(j, until)) return false;

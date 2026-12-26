@@ -73,4 +73,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(1.8, [7, 9], 9, 'flake', 'atmos-ash-pale', 'atmos-ash'), drift(1.1, [5, -20], 6, 'flake', 'atmos-ember')),
     dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
   }),
+  /* the Delvings: no wind; stone dust in the lamps' light, sinking */
+  cobalt_delvings: row({
+    drift: box(drift(1.2, [2, 5], 6, 'flake', 'atmos-dust', 'atmos-stream')),
+    dust: box(dust('atmos-dust', 3, 3, 54, 33)),
+  }),
 });

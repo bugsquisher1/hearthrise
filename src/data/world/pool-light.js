@@ -10,9 +10,9 @@
 /** Lit things already drawn on the grounds that cast no light of their own: sprite id -> [radius in tiles, tint]. A cold-drawn fire is not here. */
 export const LIT_PROPS = Object.freeze({
   gg_watch_brazier: [4, 'brazier'], kh_brazier: [4, 'brazier'], kh_hall_fire: [4, 'hearth'], lk_draw_kiln: [5, 'hearth'],
-  gs_furnace: [4.5, 'greenfire'], gs_fire_grate: [1.5, 'greenfire'], cw_great_clamp: [3, 'ember'], cd_kobold_shrine: [3, 'torch'],
-  bc_cookpot: [2.5, 'torch'], cd_lamp_hook: [2.5, 'torch'], pf_ember_pile: [1.5, 'ember'], tower_cinders_pile: [1.5, 'ember'],
-  cw_small_clamp: [1.5, 'ember'], cd_blue_caps: [1.5, 'bluecap'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_thin_mushrooms: [2, 'bluecap'], mg_giant_mushrooms: [2.5, 'bluecap'], mg_moss_willow: [3.5, 'bluecap'], mg_spring_house: [2.5, 'bluecap'], mg_moss_boulder: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
+  gs_furnace: [4.5, 'greenfire'], gs_fire_grate: [1.5, 'greenfire'], cw_great_clamp: [6, 'ember'], cd_kobold_shrine: [7, 'cobaltglow'],
+  bc_cookpot: [2.5, 'torch'], cd_lamp_hook: [4, 'torch'], pf_ember_pile: [1.5, 'ember'], tower_cinders_pile: [1.5, 'ember'],
+  cw_small_clamp: [2.5, 'ember'], cd_blue_caps: [3, 'cobaltglow'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_thin_mushrooms: [2, 'bluecap'], mg_giant_mushrooms: [2.5, 'bluecap'], mg_moss_willow: [3.5, 'bluecap'], mg_spring_house: [2.5, 'bluecap'], mg_moss_boulder: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
   /* the Sewer: what the town washed down glows a sickly green, low, under the outfalls and in the caps and slime */
   sw_outfall: [2.5, 'sludge'], pipe_outflow: [2, 'sludge'], drowned_lantern: [2.5, 'sludge'], sw_moss_mound: [2, 'sludge'], sw_slime_barrel: [2, 'sludge'], sw_sludge_pool: [1.5, 'sludge'],
   /* the Smelter: green where the fire comes up, orange where the copper is still hot */
@@ -29,6 +29,8 @@ export const LIT_PROPS = Object.freeze({
   lk_kiln_fire: [6, 'hearth'], lk_kiln_fire_turned: [6, 'hearth'], lk_burners_kiln: [5, 'hearth'], lk_coal_basket: [3.5, 'brazier'],
   /* the Charwood: trees burning at the foot, and Smolder's pit */
   cw_wood_fire: [5.5, 'ember'], cw_wood_fire_turned: [5.5, 'ember'], cw_coal_tin: [2, 'ember'],
+  /* the Cobalt Delvings: the miners' torches, and the heap under the shrine */
+  cd_wall_lamp: [5, 'torch'], cd_cap_cluster: [2.5, 'cobaltglow'],
   /* the Sallow Moss: what the drowned company carried, still burning, and the rings round the Stone */
   sm_cold_torch: [6, 'marshlight'], sm_cold_brazier: [5, 'marshlight'], sm_drowned_lantern: [5, 'marshlight'], sm_drowned_stone: [7, 'marshlight'], sm_rushlight_post: [2.5, 'candle'],
   /* Krell's Hold: torches on the walls, candles in the Crypt */

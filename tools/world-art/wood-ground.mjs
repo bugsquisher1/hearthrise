@@ -8,6 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG } from './png.mjs';
 import { ROOT, ART_DIR } from './build.mjs';
 import { noise } from './ground-finish.mjs';
@@ -69,7 +70,7 @@ export function paintWood(id, src = decodePNG(readFileSync(join(ROOT, 'art/world
   return { width: W, height: H, data: out };
 }
 
-if (process.argv[1] && process.argv[1].endsWith('wood-ground.mjs')) {
+if (isMain(import.meta.url)) {
   let red = 0;
   for (const [id, { file }] of Object.entries(WOODS)) {
     const at = join(ROOT, ART_DIR, file), img = paintWood(id);

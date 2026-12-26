@@ -117,7 +117,7 @@ const CLIFF = 26;   // px: how tall a peak's face stands
 
 /**
  * @param {object} o
- * @param {{roads: any[], yards: any[], walls: any[], plots?: number[][], area?: number[], by?: (x: number, y: number) => string|null}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
+ * @param {{roads: any[], yards: any[], walls: any[], plots?: number[][], area?: number[], ash?: any[], stubble?: any[], calm?: any[], over?: any[], wood?: (x: number, y: number) => boolean, lift?: number, hues?: Record<string, any>, by?: (x: number, y: number) => string|null}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
  *   plan.by(x, y): the ground the map itself lays on a tile ('dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak' or null), for all that no street or yard names
  *   plan.plots: the plowed beds [x, y, w, h]
  *   A hunting ground's own (open-grounds.js): plan.ash, burned ground; plan.stubble, a mown field; plan.calm, where a party fights: boxes { rect, round }. In the calm

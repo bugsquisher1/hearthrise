@@ -594,11 +594,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const toolsAt = async () => {
         await wait(page, () => document.querySelector('.hs-launchers') && document.querySelector('nav.char-strip').style.paddingRight);
         await page.setViewportSize({ width: 1920, height: 1080 });
-        await page.waitForTimeout(100);
-        const at = await page.evaluate(() => {
+        const read = () => page.evaluate(() => {
           const gap = Math.round(document.querySelector('.hs-launchers').getBoundingClientRect().left - document.querySelector('nav.char-strip .char-strip-tools').getBoundingClientRect().right);
           return gap >= 0 && gap <= 16 ? 'against the icon row' : 'the strip\'s tools end ' + gap + ' px left of the icon row';
         });
+        /* the strip reads the icon row's new width a frame or more after the resize: a busy machine took longer than 100 ms (full run 51891152351) */
+        let at = '';
+        for (let k = 0; k < 30 && at !== 'against the icon row'; k++) { await page.waitForTimeout(100); at = await read(); }
         await page.setViewportSize({ width: 1280, height: 720 });
         return at;
       };

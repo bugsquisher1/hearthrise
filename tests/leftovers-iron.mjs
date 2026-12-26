@@ -219,7 +219,7 @@ const FITTING = (q) => {
     scrolls: Math.max(0, pan.scrollHeight - pan.clientHeight), purse: box('.sp-purse').height > 0 };
 };
 async function wardrobeLooks(open, shot, fails) {
-  for (const [name, o] of [['closed', { heroes: 4 }], ['open', { heroes: 4, open: true, kept: [PLACE] }], ['hunt', { heroes: 4 }]]) for (const viewport of name === 'hunt' ? [SIZES[0], { width: 1366, height: 740 }] : SIZES) {
+  for (const [name, o] of [['closed', { heroes: 4 }], ['open', { heroes: 4, open: true, kept: [PLACE] }], ['hunt', { heroes: 4 }]]) for (const viewport of name === 'hunt' ? [SIZES[0], { width: 1366, height: 718 }] : SIZES) {
     const at = ' (' + name + ') at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: name === 'hunt' ? hunting(wardrobe(o)) : wardrobe(o), shippedFonts: true });
     if (!up || !(await wardrobeUp(page))) fails.push('LO-7 the Wardrobe did not open' + at);
     else {

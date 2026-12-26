@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Give early players all three Christmas skins, claude/project-thread-09gzrx, 2026-12-26; Tyler to the players: \"those of you who were here from day 1 will get all 3 christmas skins on your account for good\"): an account made before 2026-12-27 06:00 UTC owns every gift look with no pick; later ones still pick one. The cutoff is hr_gift_all_before(), alone. hr_outfit_owned, hr_gift_looks_open and hr_gift_look_pick restated on 2970's bodies, md5-pinned. Writes no player row, no new client verb. After 2970 and 2971. EDGE: none. EDGE-ORDER: either. ORDER: this file, then the page."
+}

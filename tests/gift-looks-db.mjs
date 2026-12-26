@@ -18,6 +18,9 @@
 //   GL-ONCE   the same press again (a double press, a second tab) is ok and changes nothing; another look, from any hero, is gift_taken; the
 //             table itself refuses a second row for the account
 //   GL-KEPT   once the day lies years back a kept pick is still owned, and an account that never picked still may
+//   GL-ALL    an account made a second before the first players' cutoff (3220-gift-looks-all.sql) owns every gift with no pick, wears a different
+//             one on each hero at once, and an old page's press is ok and writes nothing; one that had picked keeps its pick and owns the rest;
+//             one made at the very instant picks one of them, as before; the cutoff is the one Tyler gave
 //   GL-LATE   an account made at the very instant, one made after it and one with no date are offered nothing and refused gift_closed
 //   GL-ONLY   a look that is no gift, or no look, is refused; a gift look bought for Crowns, or with Premium running, is still not owned
 //   GL-SOLD   the promise to players: no shop, store, pack, chest or other data file or migration names a gift look
@@ -32,7 +35,10 @@ import { bootReplay, ROOT } from './schema-replay.mjs';
 const { OUTFIT_ROWS: OUTFITS } = await import(pathToFileURL(join(ROOT, 'src/data/outfits.js')).href);
 const GIFTS = Object.keys(OUTFITS).filter((id) => OUTFITS[id].gift && !/_/.test(id));
 const OWNED = 'public.hr_outfit_owned(uuid,integer)', VIEW = 'public.hr_outfit_view(uuid,integer)', OPEN = 'public.hr_gift_looks_open(uuid)', PICK = 'public.hr_gift_look_pick(integer,text)';
+const ALL = 'public.hr_gift_all(uuid)', CUTOFF = 'public.hr_gift_all_before()';
 const DAY = OUTFITS[GIFTS[0]].gift;
+/* every account made through December 26, US Central (Tyler, 2026-12-26) */
+const FIRST = '2026-12-27T06:00:00.000Z';
 const U = (n) => '000000c0-0000-4000-a000-0000a229710' + n;
 const idem = () => crypto.randomUUID();
 const q = async (db, sql, params) => (await db.query(sql, params)).rows;
@@ -121,9 +127,42 @@ const ARMS = {
     /* the day passes: the row's day and the accounts' lie years back */
     await db.exec("update public.hr_outfits set gift_before = gift_before - interval '5 years' where gift_before is not null");
     await db.exec("update auth.users set created_at = created_at - interval '5 years'");
+    /* and the first players' cutoff with them, so neither account becomes one of theirs */
+    await db.exec((await one(db, 'select pg_get_functiondef($1::regprocedure)', [CUTOFF])).replace('2026-12-27', '2021-12-27'));
     const w = await wear(db, A, 0, GIFTS[0]), v = await pick(db, B, 0, GIFTS[1]);
     if (errOf(w) !== 'ok') p.push('GL-KEPT the pick is gone once its day has passed: ' + errOf(w));
     if (errOf(v) !== 'ok') p.push('GL-KEPT an account made in time that signs in late was answered ' + errOf(v));
+    return p;
+  }),
+  'GL-ALL': async (db) => inTx(db, async () => {
+    const p = [], A = U(1), B = U(2), C = U(3), just = new Date(Date.parse(FIRST) - 1000).toISOString(), all = GIFTS.join();
+    const cut = new Date(await one(db, 'select public.hr_gift_all_before()')).toISOString();
+    if (cut !== FIRST) p.push('GL-ALL the cutoff is ' + cut + ', want ' + FIRST);
+    const rowsOf = (u) => q(db, 'select look from public.account_gift_look where user_id = $1', [u]);
+    /* never picked: three heroes, three looks, no press */
+    await account(db, A, just, [0, 1, 2]);
+    for (const slot of [0, 1, 2]) {
+      const w = await wear(db, A, slot, GIFTS[slot]);
+      if (errOf(w) !== 'ok') p.push(`GL-ALL hero ${slot} of an early account wearing ${GIFTS[slot]} was answered ${errOf(w)}`);
+    }
+    const worn = [];
+    for (const slot of [0, 1, 2]) { const o = await load(db, A, slot); worn.push(o.worn); if (owns(o) !== all || (o.gifts || ['none said']).length) p.push(`GL-ALL hero ${slot} of an early account: owns ${owns(o)}, offered ${o.gifts}`); }
+    if (worn.join() !== all) p.push('GL-ALL the three heroes wear ' + worn + ', want ' + all);
+    const v = await pick(db, A, 0, GIFTS[1]);
+    if (errOf(v) !== 'ok' || !v.outfit || owns(v.outfit) !== all) p.push("GL-ALL an old page's pick was answered " + errOf(v));
+    if ((await rowsOf(A)).length) p.push("GL-ALL an old page's pick was written");
+    /* picked before 3220, when its account was offered one */
+    await account(db, B, FIRST, [0]);
+    await pick(db, B, 0, GIFTS[1]);
+    await db.query('update auth.users set created_at = $2::timestamptz where id = $1', [B, just]);
+    const b = await load(db, B, 0), kept = await rowsOf(B);
+    if (owns(b) !== all || kept.length !== 1 || kept[0].look !== GIFTS[1]) p.push(`GL-ALL an early account that had picked owns ${owns(b)}, its pick on record ${JSON.stringify(kept)}`);
+    /* the very instant: one of them, its own pick */
+    await account(db, C, FIRST, [0]);
+    const c = await load(db, C, 0);
+    if (owns(c) || (c.gifts || []).length !== GIFTS.length) p.push(`GL-ALL an account made at the cutoff owns ${owns(c)}, offered ${c.gifts}`);
+    const cv = await pick(db, C, 0, GIFTS[2]);
+    if (errOf(cv) !== 'ok' || owns(cv.outfit) !== GIFTS[2]) p.push('GL-ALL its pick was answered ' + errOf(cv));
     return p;
   }),
   'GL-LATE': async (db) => inTx(db, async () => {
@@ -176,11 +215,18 @@ async function run(db) {
   return problems;
 }
 
+const MINE = "then v_all or o.outfit_id = coalesce(v_gift, '')";
 const MUTANTS = [
-  { name: 'every gift is owned with no pick', fn: OWNED, find: "then o.outfit_id = coalesce(v_gift, '')", repl: 'then true', want: /^GL-(PICK|LATE) / },
-  { name: 'only the first hero owns the pick', fn: OWNED, find: "then o.outfit_id = coalesce(v_gift, '')", repl: "then o.outfit_id = coalesce(v_gift, '') and p_slot = 0", want: /^GL-PICK / },
-  { name: 'Crowns buy a gift look', fn: OWNED, find: "then o.outfit_id = coalesce(v_gift, '')", repl: "then o.outfit_id = coalesce(v_gift, '') or o.outfit_id = any (v_kept)", want: /^GL-ONLY / },
-  { name: 'the kept pick ends with its day', fn: OWNED, find: "then o.outfit_id = coalesce(v_gift, '')", repl: "then o.outfit_id = coalesce(v_gift, '') and o.gift_before > now()", want: /^GL-KEPT / },
+  { name: 'an early account owns its pick alone', fn: OWNED, find: MINE, repl: "then o.outfit_id = coalesce(v_gift, '')", want: /^GL-ALL / },
+  { name: 'an early account is still offered a pick', fn: OPEN, find: 'if v_made < public.hr_gift_all_before() then', repl: 'if false then', want: /^GL-ALL / },
+  { name: 'an old page of an early account is refused', fn: PICK, find: 'if public.hr_gift_all(v_uid) then', repl: 'if false then', want: /^GL-ALL / },
+  { name: 'the very instant counts as early', fn: ALL, find: '::timestamptz < public', repl: '::timestamptz <= public', want: /^GL-ALL / },
+  { name: 'the cutoff is a day later', fn: CUTOFF, find: '2026-12-27 06:00', repl: '2026-12-28 06:00', want: /^GL-(ALL|PICK) / },
+  { name: 'an account with no date owns them all', fn: ALL, find: ', false)', repl: ', true)', want: /^GL-LATE / },
+  { name: 'every gift is owned with no pick', fn: OWNED, find: MINE, repl: 'then true', want: /^GL-(PICK|LATE) / },
+  { name: 'only the first hero owns the pick', fn: OWNED, find: MINE, repl: MINE + " and p_slot = 0", want: /^GL-PICK / },
+  { name: 'Crowns buy a gift look', fn: OWNED, find: MINE, repl: MINE + " or o.outfit_id = any (v_kept)", want: /^GL-ONLY / },
+  { name: 'the kept pick ends with its day', fn: OWNED, find: MINE, repl: "then v_all or o.outfit_id = coalesce(v_gift, '') and o.gift_before > now()", want: /^GL-KEPT / },
   { name: 'the offer ends on its day', fn: OPEN, find: 'where v_made < o.gift_before)', repl: 'where v_made < o.gift_before and o.gift_before > now())', want: /^GL-KEPT / },
   { name: 'the very instant counts as in time', fn: OPEN, find: 'where v_made < o.gift_before)', repl: 'where v_made <= o.gift_before)', want: /^GL-LATE / },
   { name: 'an unread date is offered the gift', fn: OPEN, find: 'where v_made < o.gift_before)', repl: 'where coalesce(v_made < o.gift_before, o.gift_before is not null))', want: /^GL-LATE / },

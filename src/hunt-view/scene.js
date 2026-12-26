@@ -72,7 +72,7 @@ import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
-import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, openOn } from './big-moves.js';
+import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, layAt, openOn } from './big-moves.js'; import { STATUSES } from '../data/statuses.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
@@ -296,7 +296,7 @@ export function createHuntScene(o) {
       case 'boss_phase': say(ev.u, BOSS_CALL_WORDS.shout[ev.phase], 'hurt', start, SCENE_TIMING.levelMs); break;
       case 'eat': case 'drink': addFloat(ev.u, 'supply', itemName(ev.item), 'supply', start); break;
       case 'rare_drop': { const who = Number.isInteger(ev.u) ? ev.u : read.viewed; if (who !== null) addFloat(who, 'loot', itemName(ev.item), 'loot', start, true); break; }
-      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); else if (STATUS_FX[ev.status]) addFx(STATUS_FX[ev.status].fx, start, at(ev.t), STATUS_FX[ev.status].lift, undefined, undefined, Number.isInteger(ev.u) ? ev.u : read.viewed, FX_TIER.strong); shellSeen(shells, ev, start); break;
+      case 'status_on': if (ev.status === 'bleed') bleed.set(ev.t, Number.isInteger(ev.stacks) ? ev.stacks : (bleed.get(ev.t) || 0) + 1); else if (STATUS_FX[ev.status]) addFx(STATUS_FX[ev.status].fx, start, at(ev.t), STATUS_FX[ev.status].lift, undefined, undefined, Number.isInteger(ev.u) ? ev.u : read.viewed, FX_TIER.strong); shellSeen(shells, ev, start); if (ev.status === 'knocked_down') say(ev.t, STATUSES[ev.status].name, 'hurt', start, STATUSES[ev.status].durationMs); break;
       case 'status_off': if (ev.status === 'bleed') bleed.delete(ev.t); shellSeen(shells, ev, start); break;
       case 'target': if (Number.isInteger(ev.u)) target.set(ev.u, ev.t); break;
       /* (an attack with a Counter, src/data/foe-attacks.js, is named over its monster as it starts) */
@@ -429,7 +429,7 @@ export function createHuntScene(o) {
       if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing, or not its strike yet: it keeps walking its own way
     }
     const up = under && !(air && air.by) ? 0 : hopOf(air, now); if (up && !air.by && !air.push && !air.path) shot = airPose(clips.attack, shot, { dir, diag, hx, hy });   // off the ground in a leap (big-moves.js)
-    if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
+    const flat = under ? null : layAt(air, now); if (flat !== null) shot = hook.fallAt(id, flat, { dir, diag, hx, hy }) || shot; if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     else if (!shot && !under && !walks && stance && stance.guard) {
       const pose = guardPose(stance.guard, { dir, diag, clips, frames: (a, d) => book.frames(id, a, d), next: hook.next(u), was: hook.last(u), now });   // a guard holder's frame while engaged and not swinging
       if (pose) ({ anim, frame } = pose);

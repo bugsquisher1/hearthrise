@@ -15,6 +15,7 @@ import { CHALLENGE } from '../../../data/hunt-roles.js';
 import { MONSTER_ROLES } from '../../../data/monster-roles.js';
 import { MONSTERS } from '../../../data/monsters.js';
 import { ABILITIES } from '../../../data/abilities.js';
+import { STATUSES } from '../../../data/statuses.js';
 import { library, groupBy } from './model.js';
 
 export const targetsName = () => t('book.targeting');
@@ -30,7 +31,8 @@ function said() {
     roles: [...groupBy(Object.entries(MONSTER_ROLES), ([, r]) => r.reach)].map(([reach, list]) => [list.map(([id]) => t('book.role_' + id)).join(', '), t(AIMS[reach])]),
     rows: [[t('book.front_row'), t('book.front_arms')], [t('book.back_row'), t('book.back_arms')]],
     empty: t('book.row_empty'),
-    moves: [t('book.switch_death'), t('book.switch_near')],
+    moves: [t('book.switch_death'), t('book.switch_near'),
+      t('book.switch_down', { secs: whole(STATUSES.knocked_down.durationMs / 1000), every: whole(MONSTER_ROLES.brute.knocks.everyMs / 1000), n: whole(MONSTER_ROLES.brute.knocks.turns), stand: abilityName('stand_fast') })],
     challenge, holds: [t('book.challenge_1', { challenge }), t('book.challenge_2', { challenge, creature: library().creatures.get(keeps).name })],
     facts: [[t('book.range'), tiles(CHALLENGE.radius)], [t('book.duration'), secs(CHALLENGE.holdMs)], [t('book.duration_stalker'), secs(CHALLENGE.holdMs * MONSTER_ROLES.stalker.heldPm / 1000)],
       [t('book.cooldown'), secs(C.cdMs)], [t('book.tank_health'), t('book.at_least', { n: t('book.pct', { n: whole(health.value) }) })]],

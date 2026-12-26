@@ -189,6 +189,7 @@ export const BOOK = Object.freeze({
   switching: 'Troca de Alvo',
   switch_death: 'Quando o alvo morre, a criatura escolhe outro de acordo com o papel dela.',
   switch_near: 'Só contam os heróis perto do bando. Quando um alvo melhor para o papel dela se aproxima, a criatura troca. Os Enxames não trocam.',
+  switch_down: 'O golpe pesado de um Brutamontes pode derrubar o tanque por {secs} segundos, no máximo uma vez a cada {every} segundos. Até {n} criaturas que atacavam o tanque passam a atacar outro herói da linha de frente ou, se não houver nenhum, a linha de trás. {stand} evita a queda.',
   challenge_1: 'Força as criaturas próximas a atacar o tanque. Depois, Brutamontes, Protetores e Enxames continuam nele. Atiradores e Conjuradores só continuam enquanto o tanque seguir usando {challenge}.',
   challenge_2: 'Os Espreitadores escapam antes, e {challenge} não pode pegá-los de novo até o fim da duração completa. Só o {creature} continua no tanque.',
   range: 'Alcance',

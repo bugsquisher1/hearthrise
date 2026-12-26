@@ -138,6 +138,7 @@ export const STATUS_KEYS = Object.freeze({
   stunned: Object.freeze({ combine: 'strongest' }),
   steady: Object.freeze({ combine: 'strongest' }),
   kept: Object.freeze({ combine: 'strongest' }),
+  knocked_down: Object.freeze({ combine: 'strongest' }),
   shackled: Object.freeze({ combine: 'strongest' }),
   gather_in: Object.freeze({ combine: 'strongest' }),
   last_sheaf: Object.freeze({ combine: 'strongest' }),
@@ -291,6 +292,8 @@ export const STATUSES = Object.freeze({
   steady: Object.freeze({ id: 'steady', name: 'Steady', key: 'steady', hidden: true, durationMs: 5000, maxStacks: 1, mark: true }),
   /* turned by a throw or a leap: a Stalker, which breaks off a Challenge halfway, stays for all of that hold (monster-roles.js reaimOf) */
   kept: Object.freeze({ id: 'kept', name: 'Kept', key: 'kept', hidden: true, durationMs: 1000, maxStacks: 1, mark: true }),
+  /* a tank on the ground after a Brute's heavy hit (src/core/hunt/knockdown.js): the one Stun a hero can take */
+  knocked_down: Object.freeze({ id: 'knocked_down', name: 'Knocked Down', key: 'knocked_down', hidden: true, durationMs: 3000, maxStacks: 1, stuns: true }),
   shackled: Object.freeze({ id: 'shackled', name: 'Shackled', key: 'shackled', hidden: true, durationMs: 8000, maxStacks: 1, linkPm: 200 }),
   gather_in: Object.freeze({ id: 'gather_in', name: 'Gather In', key: 'gather_in', hidden: true, durationMs: 12000, maxStacks: 1, feedsPm: 25 }),
   last_sheaf: Object.freeze({ id: 'last_sheaf', name: 'Last Sheaf', key: 'last_sheaf', hidden: true, durationMs: 12000, maxStacks: 1, shellsPm: 30 }),

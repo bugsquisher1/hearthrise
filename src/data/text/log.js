@@ -43,4 +43,6 @@ export const LOG_TEXT = Object.freeze({
   status_off_ground: '{who}’s {status} fades.',
   status_on_bleed: '{who} is bleeding.',
   status_off_bleed: '{who} stops bleeding.',
+  status_on_knocked_down: '{who} is knocked down.',
+  status_off_knocked_down: '{who} stands up again.',
 });

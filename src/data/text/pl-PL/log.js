@@ -24,4 +24,6 @@ export const LOG = {
   status_off_ground: '{who}: zanika {status}.',
   status_on_bleed: '{who} krwawi.',
   status_off_bleed: '{who} przestaje krwawić.',
+  status_on_knocked_down: '{who} pada na ziemię.',
+  status_off_knocked_down: '{who} znowu stoi.',
 };

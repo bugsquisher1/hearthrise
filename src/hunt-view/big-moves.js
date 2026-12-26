@@ -22,9 +22,12 @@
 //   HM-13 AN ANSWER (The Gatekeeper's Answer): the javelin thrown back at whoever struck, drawn at its full length for the bolt's flight. A Last Page that falls on many
 //        sends few pages to each, so the enemies stay in view.
 //   HM-14 A BURSTING BODY (Sower's Regret, Hall Fire Wand): fire on each enemy the fallen one's burst strikes.
+//   HM-15 A TANK ON THE GROUND (a Brute's heavy hit, src/core/hunt/knockdown.js): it falls by its own death clip, lies there and gets up the same
+//        way (layAt), out of its `status_on`.
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { GATHER_MOTION } from '../data/world/motion.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
+import { STATUSES } from '../data/statuses.js';
 import { WAVE } from '../data/roads.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { walkable } from '../core/hunt/grid.js';
@@ -174,6 +177,7 @@ export function bigSteps(events) {
     holds (`by` its middle) share its ring evenly, each at the place (`turn`, radians) nearest the side it came from; `spot` as in bigFx. */
 export function hopsOf(ev, start, spot, open) {
   if (ev.leap) return [[ev.u, { at: start, ms: ev.leap }]];
+  if (ev.type === 'status_on' && ev.status === 'knocked_down') return [[ev.t, { at: start, ms: STATUSES.knocked_down.durationMs, lies: true }]];
   if (ev.how === 'dash') { const by = spot(ev.u, start); return by && ev.passes ? [[ev.u, { at: start, ms: ev.loop, path: runOver(ev, by, (t, ms) => spot(t, start + ms)) }]] : []; }
   if (ev.how === 'fling') {
     const by = spot(ev.u, start), c = spot(ev.t, start);
@@ -223,11 +227,17 @@ export function heldAt(hop, now, x, y) {
   const a = hop.turn + ((now - hop.at) / hop.ms) * turn * TAU;
   return { x: x + (hop.by.x + Math.cos(a) * wide - x) * k, y: y + (hop.by.y + Math.sin(a) * deep - y) * k };
 }
+/** How far into its fall (ms) a knocked down unit is drawn at `now`, its last RISE_MS the same fall backward; null when `hop` is no knockdown or is over. */
+const RISE_MS = 450;
+export function layAt(hop, now) {
+  const age = hop && hop.lies ? now - hop.at : -1, left = hop && hop.lies ? hop.ms - age : 0;
+  return age < 0 || left <= 0 ? null : left <= RISE_MS ? Math.min(age, left) : age;
+}
 /** How high (art px) a unit is at `now` in its last time off the ground (`hop`, or none). */
 export function hopOf(hop, now) {
   const k = hop ? (now - hop.at) / hop.ms : 0;
   if (hop && hop.by) return Math.round(heldBy(hop, now - hop.at) * up);
-  if (hop && hop.path) return 0;
+  if (hop && (hop.path || hop.lies)) return 0;
   if (hop && hop.push) { const q = (now - hop.at) / (hop.airMs || hop.ms); return q > 0 && q < 1 ? Math.round(Math.sin(q * Math.PI) * hop.up) : 0; }
   return k > 0 && k < 1 ? Math.round(Math.sin(k * Math.PI) * HOP_PX) : 0;
 }

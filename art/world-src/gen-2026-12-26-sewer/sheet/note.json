@@ -1,0 +1,42 @@
+{
+ "calls": {
+  "props": {
+   "slots_n": 16,
+   "job": "4eed63ec-890f-4857-9c78-b7be7c821097",
+   "object": "12c5ba2e-ee29-40e8-b05b-b7fee197adac",
+   "styles": [
+    "styles/rat_nest.png",
+    "styles/barrels.png",
+    "styles/sw_smuggler_crates.png"
+   ],
+   "ids": [
+    "hoard",
+    "broken_grate",
+    "egg_sacs",
+    "ratcatcher_pack",
+    "dig_spoil",
+    "flood_wrack",
+    "drain_cover",
+    "slime_barrel"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1920,
+   "balance_after_submit": 1920,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10,
+   "description": "a single dungeon prop for a dark fantasy medieval pixel art hunting game, a dirty old town sewer overrun by rats, high top-down three quarter view from above, light from the upper left, one dark outline, worn, wet and dirty, muted browns, greys and dark greens, big clear shape, hard edged flat shades, no text, no glow, no floor, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "items": {
+    "hoard": "a rat king's hoard, a low heap of dull stolen coins with a dented crown, silver spoons and small bones in it, no animals",
+    "broken_grate": "a broken rusty iron grate with bent bars leaning on a pile of loose grey bricks",
+    "egg_sacs": "a cluster of pale round spider egg sacs bound together in dirty grey web, no animals",
+    "ratcatcher_pack": "a rat catcher's worn leather backpack with iron jaw traps and a coil of cord hanging off it",
+    "dig_spoil": "a heap of dug brown earth and stones with a short iron pick stuck in it and an unlit dark iron lantern beside it",
+    "flood_wrack": "a wet tangle of broken branches, old rope, one leather boot and a green glass bottle, washed up by a flood",
+    "drain_cover": "a heavy round iron drain cover lifted off and lying half over its dark round stone rimmed hole",
+    "slime_barrel": "a squat broken wooden barrel with a split side, covered in thick dull green slime running down it"
+   }
+  }
+ },
+ "balance_after_all": 1864
+}

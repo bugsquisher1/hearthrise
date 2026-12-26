@@ -16,12 +16,6 @@ import map_bellstone_cut from './bellstone_cut/map.js';
 import map_carters_rest from './carters_rest/map.js';
 import map_charwood from './charwood/map.js';
 import map_cobalt_delvings from './cobalt_delvings/map.js';
-import map_fx_coppercap_warrens from './fx_coppercap_warrens/map.js';
-import map_fx_meadowbrook_thicket from './fx_meadowbrook_thicket/map.js';
-import map_fx_mill_cellar from './fx_mill_cellar/map.js';
-import map_fx_millrace_sewer from './fx_millrace_sewer/map.js';
-import map_fx_mosslight_glade from './fx_mosslight_glade/map.js';
-import map_fx_wickstead from './fx_wickstead/map.js';
 import map_gallowgate from './gallowgate/map.js';
 import map_greenfire_smelter from './greenfire_smelter/map.js';
 import map_hasks_ford from './hasks_ford/map.js';
@@ -47,12 +41,6 @@ export const PACK_MAPS = Object.freeze({
   carters_rest: map_carters_rest,
   charwood: map_charwood,
   cobalt_delvings: map_cobalt_delvings,
-  fx_coppercap_warrens: map_fx_coppercap_warrens,
-  fx_meadowbrook_thicket: map_fx_meadowbrook_thicket,
-  fx_mill_cellar: map_fx_mill_cellar,
-  fx_millrace_sewer: map_fx_millrace_sewer,
-  fx_mosslight_glade: map_fx_mosslight_glade,
-  fx_wickstead: map_fx_wickstead,
   gallowgate: map_gallowgate,
   greenfire_smelter: map_greenfire_smelter,
   hasks_ford: map_hasks_ford,

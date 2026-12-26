@@ -94,4 +94,10 @@ for y, x in js[rng.choice(len(js), 88)]:
         if joint_near[py, px]: img[py, px:px + 2] = hexs(GREEN[int(rng.integers(0, 5))])
 for _ in range(26):   # an ember or a flake of ash that blew out
     t, q = rng.uniform(0, np.pi), rng.uniform(70, 150); px, py = int(CX + q * np.cos(t) * 1.2), int(CY + q * np.sin(t)); img[py, px] = hexs(str(rng.choice(['#8a867d', '#aaa49a', '#c23a2a', '#f2a03a'])))
+# the square's rim: the lanes' own setts carried in a tile deep (cut from the paving before this one), then one dark kerb course
+old = np.array(Image.open('square-rim.png').convert('RGB')); e = np.minimum(np.minimum(gx, S - 1 - gx), np.minimum(gy, S - 1 - gy)) + (wander(40, 2.2)).astype(int)
+along = np.where(np.minimum(gx, S - 1 - gx) < np.minimum(gy, S - 1 - gy), gy, gx) + wander(30, 5)
+rim = e < 27; kerb = (e >= 27) & (e < 40); img[rim] = old[rim]
+img[kerb] = hexs('#4f4e52'); img[kerb & worn] = hexs('#3a3a3e'); img[kerb & fleck] = hexs('#6a6865')
+img[(e == 28) & ((along % 34) > 2)] = hexs('#8a867d'); img[(e == 38) | (kerb & ((along % 34).astype(int) == 0))] = hexs('#3a3a3e'); img[(e == 27) | (e == 39) | (kerb & ((along % 34).astype(int) == 1))] = hexs('#231d1f')
 Image.fromarray(img).save(sys.argv[1] if len(sys.argv) > 1 else 'square.png')

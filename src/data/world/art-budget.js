@@ -86,6 +86,8 @@ export const CLASSES = Object.freeze({
   // A market stall: a trestle under an awning on posts (Hearth Square's east edge), taller than a table.
   stall: row({ body: [48, 72], measure: 'h', contact: 'legged', shadow: 'ellipse', layer: 'prop' }),
   bench: row({ body: [12, 20], measure: 'h', contact: 'legged', shadow: 'ellipse', layer: 'prop' }),
+  // Hearth Square's curved benches (2026-12-25): one long seat bent round the fire, seen from its middle or from its end.
+  curved_bench: row({ body: [36, 104], measure: 'h', contact: 'touch', shadow: 'ellipse', layer: 'prop' }),
   seat: row({ body: [24, 28], measure: 'h', contact: 'legged', shadow: 'ellipse', layer: 'prop' }),
   bulky: row({ body: [20, 32], measure: 'h', maxW: 40, contact: 'solid', shadow: 'ellipse', layer: 'prop' }),
   // THE HEARTH CHEST, and nothing else (Tyler 2026-11-17, "it's a big deal to open it ... bigger as well"): the Burning Tower's one chest on
@@ -97,6 +99,8 @@ export const CLASSES = Object.freeze({
   loot: row({ body: [8, 14], measure: 'max', contact: 'touch', shadow: 'ellipse', layer: 'prop' }),
   bush: row({ body: [12, 28], measure: 'h', contact: 'solid', shadow: 'ellipse', layer: 'prop' }),
   fixture: row({ body: [16, 72], measure: 'h', contact: 'post', shadow: 'cast', layer: 'prop' }),
+  // Hearth Square's standing braziers (2026-12-25): a fire bowl on a tall foot, its flames over a hero's head.
+  standing_fire: row({ body: [72, 92], measure: 'h', contact: 'post', shadow: 'cast', layer: 'prop' }),
   tree: row({ body: [96, 128], measure: 'h', canopy: [64, 96], contact: 'post', shadow: 'cast', layer: 'unit' }),
   sapling: row({ body: [60, 100], measure: 'h', contact: 'post', shadow: 'cast', layer: 'unit' }),
   // A whole building drawn as one style-1 sprite, roof and front wall (a closed facade: the
@@ -110,8 +114,8 @@ export const CLASSES = Object.freeze({
   // A big town hall-sized building round a plaza (Hearth Square's general store, depot, bank, guild
   // hall: 10-14 tiles wide). Drawn like a building; the monument (landmark) stays taller.
   hall: row({ body: [200, 320], measure: 'h', contact: 'touch', shadow: null, layer: 'unit' }),
-  // The Great Hearth redrawn (2026-11-17: a slate cupola and finial over a tapering stack) stands 390 px: the band's top rose 352 -> 360.
-  landmark: row({ body: [240, 360], measure: 'h', contact: 'touch', shadow: null, layer: 'unit' }),
+  // The Great Hearth redrawn (2026-12-25: a flame banner on a tall stack, its stair a sprite of its own) stands 416 px: the band's top rose 360 -> 420.
+  landmark: row({ body: [240, 420], measure: 'h', contact: 'touch', shadow: null, layer: 'unit' }),
   // A whole town LOT drawn as one sprite: a building with its yard, fence, wall or towers (Havora's gatehouse,
   // tavern, guilds, harbour office and homes P01-P15). Its footprint is the lot; a deep lot's art stands taller
   // than a hall (footprint depth plus the facade), so its own row. Drawn like a building.
@@ -130,6 +134,8 @@ export const CLASSES = Object.freeze({
   wallcap: row({ body: [8, 32], measure: 'max', contact: 'raised', shadow: null, layer: 'wall' }),
   roof: row({ body: [16, 256], measure: 'h', contact: 'raised', shadow: null, layer: 'roof' }),
   decal: row({ body: [2, 64], measure: 'max', raw: true, contact: 'flat', shadow: null, layer: 'decal' }),
+  // Broad steps laid flat before a building and walked on (the Great Hearth's lower stair, 2026-12-25).
+  stair: row({ body: [128, 192], measure: 'max', raw: true, contact: 'flat', shadow: null, layer: 'decal' }),
   // A span laid flat over water or a gap (the Sewer's iron grate bridge): a decal several tiles long.
   span: row({ body: [64, 160], measure: 'max', raw: true, contact: 'flat', shadow: null, layer: 'decal' }),
   // Wreckage wider than a crate (the Sewer's collapsed cart): something of it reaches the floor.
@@ -162,6 +168,8 @@ export const CLASSES = Object.freeze({
   // a projectile's tip). It never touches the floor and casts no shadow; frames may be
   // blank (an effect fades in and out). `blend` 'add' draws it additively (light), else over.
   vfx: row({ body: [2, 72], measure: 'max', raw: true, contact: 'raised', shadow: null, layer: 'fx', blank: true }),
+  // The Great Hearth's own fire and flare: an effect as wide as its mouth (2026-12-25), larger than any spell.
+  blaze: row({ body: [64, 96], measure: 'max', raw: true, contact: 'raised', shadow: null, layer: 'fx' }),
   // AMBIENT LIFE (src/data/world/ambient-life.js, tools/world-art/town-life.mjs): a column of smoke over a chimney or the
   // Great Hearth's flue, its anchor the mouth it leaves, drawn in the AIR (over the roofs, under the light and the vignette, as
   // the world is); measured by how tall it climbs.

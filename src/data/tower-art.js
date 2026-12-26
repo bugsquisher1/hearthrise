@@ -24,19 +24,19 @@ export const TOWER_ART = Object.freeze({
   EMBER: 8,
   /* a hero's head: HEAD_W x HEAD_H from HEAD_TOP down the 64 x 64 idle south frame, centred */
   HEAD_W: 22, HEAD_H: 20, HEAD_TOP: 21,
-  /* THE CHEST TAB: the firebox's crop of great_hearth.png (the left bays, the firebox, the dais), and what sits in it (crop px) */
-  FIREBOX: Object.freeze({ x: 28, y: 276, w: 306, h: 96 }),
-  /* the hearth's fire loop with its top-left at the hearth frame's px (146, 282) (tools/world-art/hearth-fire.mjs), 8 frames at 8 fps */
-  FIRE_AT: Object.freeze({ x: 118, y: 6, w: 64, h: 62, frames: 8, fps: 8 }),
-  /* the chest ON THE LEDGE beside the fire (Tyler 2026-11-16), its foot where the town map puts it (the hearth frame's px (290, 364): on the
-     redrawn Hearth's dais, lane/fix138-hearth-chest-big): its idle loop (40 frames, 5 s: its green at the locks, breathing slowly,
+  /* THE CHEST TAB: the firebox's crop of great_hearth.png (the wood bay, the firebox to its arch, the stone table), and what sits in it (crop px) */
+  FIREBOX: Object.freeze({ x: 28, y: 248, w: 306, h: 128 }),
+  /* the hearth's fire loop with its top-left at the hearth frame's px (128, 252) (tools/world-art/hearth-fire.mjs), 8 frames at 8 fps */
+  FIRE_AT: Object.freeze({ x: 100, y: 4, w: 92, h: 84, frames: 8, fps: 8 }),
+  /* the chest ON THE LEDGE beside the fire (Tyler 2026-11-16), its foot where the town map puts it (the hearth frame's px (290, 368): on the
+     Hearth's stone table): its idle loop (40 frames, 5 s: its green at the locks, breathing slowly,
      lane/a-chest-glow-139) and its smoke over it, both on the chest's foot (tools/world-art/tower-art.mjs CW x CH, SW x SH) */
-  CHEST_AT: Object.freeze({ x: 234, y: 39, w: 56, h: 50, frames: 40, fps: 8 }),
-  SMOKE_AT: Object.freeze({ x: 226, y: 17, w: 72, h: 76 }),
+  CHEST_AT: Object.freeze({ x: 234, y: 71, w: 56, h: 50, frames: 40, fps: 8 }),
+  SMOKE_AT: Object.freeze({ x: 226, y: 49, w: 72, h: 76 }),
   /* the opening and the weapon's column (64 x 80 frames, tower-art.mjs FW x FH) lay the open box over the shut chest; the found item's
      32 px icon starts in the open chest's mouth (tower-art.mjs ITEM_AT, in the reveal's frame) */
-  REVEAL_AT: Object.freeze({ x: 230, y: 10, w: 64, h: 80 }),
+  REVEAL_AT: Object.freeze({ x: 230, y: 42, w: 64, h: 80 }),
   ITEM_AT: Object.freeze({ x: 16, y: 35 }),
   /* the phone's view of the scene: the fire, the chest and the ledge, nothing cut through */
-  PHONE_VIEW: Object.freeze({ x: 106, y: 16, w: 196, h: 80 }),
+  PHONE_VIEW: Object.freeze({ x: 98, y: 4, w: 196, h: 124 }),
 });

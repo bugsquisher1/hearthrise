@@ -535,13 +535,13 @@ async function fightInView(browser, base) {
 /* ── WC-12: THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (Tyler's UI audit 2026-11-18: the camera centred the hero, so a
    fresh login never showed the Hearth's chimney, banner and crest) ──
    The hero on hearth_square's first stand (the server's `me`). At 1440x900 the camera looks up the Hearth until its top
-   shows or the hero stands one tile over the action bar (the art, 390 px, is taller than the World over the bar, 325:
-   the hero cannot stay in view with the cupola too); at 1920x1080 it shows from the banner's rod down (58 art px under the
-   chimney's cap: the owner 2026-12-22 put the stand before the fire, stations.js HEARTH_FRONT). Either way the hero stands a
+   shows or the hero stands one tile over the action bar (the art, 416 px, is taller than the World over the bar, 325:
+   the hero cannot stay in view with the cupola too); at 1920x1080 it shows from over the banner's flame down (98 art px under the
+   finial: the owner 2026-12-22 put the stand before the fire, stations.js HEARTH_FRONT). Either way the hero stands a
    tile clear of the bar. Under ?ui=iron the medallion rises out of the bar's middle, right where a new hero is drawn (owner 2026-12-22: the hero
    was under it): the hero stands clear of it and of the name over it. */
 async function hearthFrame(browser, base) {
-  const fails = [], ROD_PX = 58, CUTS = SHOWPIECES.find((s) => s.id === 'great_hearth').cuts;
+  const fails = [], FLAME_PX = 98, CUTS = SHOWPIECES.find((s) => s.id === 'great_hearth').cuts;
   const [hx, hy] = HEARTH_STAND;
   for (const [tag, vp, banner] of [['1440x900', { width: 1440, height: 900 }, false], ['1920x1080', { width: 1920, height: 1080 }, true]]) {
     const { ctx, page, errors, up } = await playOne(browser, base, vp, townEnvFor(0), Object.assign({}, STAND, { station: 'hearth_square', x: hx, y: hy, gx: hx, gy: hy, at: [hx, hy] }));
@@ -556,7 +556,7 @@ async function hearthFrame(browser, base) {
       if (over < v.tile - 2) fails.push('WC-12 [' + tag + '] the hero stands ' + Math.round(over) + ' px over the action bar, under a tile');
       const cut = CUTS.some((k) => Math.abs(v.canvasTop - v.top - k * v.px) <= 1);   // a clean cut of its top (sites.js `cuts`)
       if (!topShown && !cut && Math.abs(over - v.tile) > 2) fails.push('WC-12 [' + tag + '] the Hearth\'s top is ' + Math.round(v.canvasTop - v.top) + ' px off the World with the hero ' + Math.round(over) + ' px over the bar: the camera could look further up');
-      if (banner && v.top + ROD_PX * v.px < v.canvasTop - 1) fails.push('WC-12 [' + tag + '] the Hearth\'s banner is cut by ' + Math.round(v.canvasTop - v.top - ROD_PX * v.px) + ' px at the World\'s top');
+      if (banner && v.top + FLAME_PX * v.px < v.canvasTop - 1) fails.push('WC-12 [' + tag + '] the flame on the Hearth\'s banner is cut by ' + Math.round(v.canvasTop - v.top - FLAME_PX * v.px) + ' px at the World\'s top');
     } finally {
       if (errors.length) fails.push('WC-12 [' + tag + '] console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

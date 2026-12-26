@@ -1,0 +1,35 @@
+{
+  "id": "hearth_bench_side",
+  "class": "curved_bench",
+  "style": "s1",
+  "material": "native",
+  "source": "hearth_bench_side.png",
+  "frame": [
+    75,
+    100
+  ],
+  "anchor_px": [
+    37,
+    99
+  ],
+  "footprint": [
+    2,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create-image-pro-flash",
+    "date": "2026-12-25",
+    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py"
+  },
+  "notes": "The curved bench from its end, open to the fire: the ring's west side."
+}

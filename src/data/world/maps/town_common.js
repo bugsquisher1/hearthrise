@@ -86,5 +86,5 @@ export default Object.freeze({
      No way, stand or door moved; every open cell still reached
      73d6bf6b -> 1adfc0d6: the square's six identical benches became two benches and a flower barrel, a hay bale, a bench and a stool at
      uneven gaps over the same bench stands (three cells opened); no way, stand or door moved */
-  maskHash: '1adfc0d6',
+  maskHash: '9745510d',
 });

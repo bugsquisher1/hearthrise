@@ -1,0 +1,35 @@
+{
+  "id": "hearth_bench",
+  "class": "curved_bench",
+  "style": "s1",
+  "material": "native",
+  "source": "hearth_bench.png",
+  "frame": [
+    98,
+    44
+  ],
+  "anchor_px": [
+    49,
+    43
+  ],
+  "footprint": [
+    3,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create-image-pro-flash",
+    "date": "2026-12-25",
+    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py"
+  },
+  "notes": "Hearth Square's curved bench, seats for three (Tyler, Dec 25: \"curved wooden benches\"): it curves with the ring's courses, over the bench stands (stations.js square_benches)."
+}

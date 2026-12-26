@@ -66,15 +66,16 @@ export const MATERIALS = Object.freeze({
 
 /* 'span' and 'bridge' (laid over water or a gap) are walked ON: it never blocks the step it covers (2026-10-18:
    the Sewer's grate bridge sealed its own 1-tile choke in the client mask until this). */
-export const OPEN_CLASSES = Object.freeze(['decal', 'small', 'loot', 'hanging', 'roof', 'wallcap', 'span', 'bridge', 'gate']);
+export const OPEN_CLASSES = Object.freeze(['decal', 'small', 'loot', 'hanging', 'roof', 'wallcap', 'span', 'bridge', 'stair', 'gate']);
 export const TREE_CLASSES = Object.freeze(['tree', 'sapling']);
 
 const light = (radius, tint) => Object.freeze({ radius, tint });
 export const LIGHTS = Object.freeze({
   wall_torch: light(5, 'torch'),
   brazier: light(4, 'brazier'),
-  /* Hearth Square's two iron braziers at the foot of the walk up to the Great Hearth */
+  /* a home's gate braziers, and Hearth Square's four standing ones */
   hearth_brazier: light(3, 'brazier'),
+  hearth_brazier_tall: light(3.5, 'brazier'),
   /* Holly's Vigil on the Ox Road: her fire basket by the road's west end, where a hunt starts */
   mh_vigil_brazier: light(4, 'brazier'),
   /* the teamsters' lanterns that mark the Ox Road's pockets: on a stake, on a leaning pole, on a waymark cairn */

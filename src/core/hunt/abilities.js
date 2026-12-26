@@ -498,7 +498,7 @@ function keepOn(inst, sc, u, turned, ms) {
  */
 export function castNow(inst, sc, u, move, o) {
   const h = u && u.alive === true && inst.heroes ? inst.heroes[u.id] : null;
-  if (!h || !h.hs) return false;
+  if (!h || !h.hs || hasEffect(u, 'stuns')) return false;
   const R = rowsFor(u);
   const solo = aloneIn(inst.world, u);
   const t = o && o.target ? o.target : null;

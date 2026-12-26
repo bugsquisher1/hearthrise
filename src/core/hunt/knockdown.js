@@ -4,7 +4,8 @@
 // (src/data/statuses.js knocked_down); this file is the rule.
 //
 //   KD-1 WHO       a monster whose role knocks, on the Danger scale, with its MARKED wind-up: the player sees it coming, and an interrupt, a
-//                  Parry or a step off the mark stops it. Only a tank falls, and only while another hero of its side stands.
+//                  Parry or a step off the mark stops it. Only a tank falls, and only while another hero of its side stands. Never in a World or Clan boss's room (`worldBoss`): its health
+//                  is shared, and nobody's points for it were meant to move.
 //   KD-2 STAND FAST  a tank holding a guard its role row names in `heldBy` stays up. It is the shield's own answer.
 //   KD-3 HOW OFTEN  once a tank every `everyMs`, whoever hits it, so a room of Brutes never keeps one on the ground.
 //   KD-4 WHO STEPS UP  the nearest other front fighter (a tank, a Melee DPS or an Off-Tank) standing gains Stepped Up (statuses.js), and the `turns`
@@ -32,7 +33,7 @@ const nextInFront = (inst, h) => livingHeroesOf(inst).filter((o) => o !== h && i
 
 /** The heroes monster `u`'s marked wind-up just struck: a tank among them falls (KD-1 to KD-4). Answers how many fell. */
 export function knockDown(inst, sc, u, struck) {
-  if (!dangerOn(inst.world)) return 0;
+  if (!dangerOn(inst.world) || (inst.ground && inst.ground.worldBoss === true)) return 0;
   const id = roleIdOf(inst, u), row = id === null ? null : /** @type {any} */ (MONSTER_ROLES)[id].knocks;
   if (!row) return 0;
   let n = 0;

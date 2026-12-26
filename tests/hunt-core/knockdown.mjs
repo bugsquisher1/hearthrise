@@ -39,7 +39,9 @@ const cases = {
     if ((await pack(M, { role: 'melee_dps', mates: ['tank'] })).hit() !== 0) return 'a hero that is no tank fell';
     if ((await pack(M, { kind: 'warder' })).hit() !== 0) return 'a Warder knocked the tank down';
     const off = await pack(M); delete off.w.risk; off.inst.ground = { ...off.inst.ground, tower: true };
-    return off.hit() === 0 ? null : 'a tank fell in the Burning Tower, which has its own scale';
+    if (off.hit() !== 0) return 'a tank fell in the Burning Tower, which has its own scale';
+    const boss = await pack(M); boss.inst.ground = { ...boss.inst.ground, worldBoss: true };
+    return boss.hit() === 0 ? null : 'a tank fell in a World or Clan boss\'s room';
   },
   'stays-up': async (M) => {
     const { MONSTER_ROLES } = await of(M, 'src/data/monster-roles.js'), every = MONSTER_ROLES.brute.knocks.everyMs;
@@ -83,7 +85,7 @@ const cases = {
   down: async (M) => {
     const x = await pack(M, { bar: ['power_strike'] }), D = await of(M, 'src/core/hunt/damage.js');
     const acts = () => { const n = x.sc.events.length; x.h.swingLeftMs = 0; x.h.target = x.mons[1].id; x.h.cds = Object.fromEntries(Object.entries(x.h.cds || {}).filter(([k]) => k[0] === '~')); x.h.mana = x.h.maxMana;
-      const pick = M.abilities.firstUsable(x.inst, x.h, x.sc); D.resolveAttacks(x.inst, x.sc); return (pick ? 1 : 0) + ':' + (x.sc.events.slice(n).some((e) => e.type === 'dmg' && e.u === 1) ? 1 : 0); };
+      const pick = M.abilities.castNow(x.inst, x.sc, x.h, 'power_strike', { foe: x.mons[1], free: true }) || M.abilities.firstUsable(x.inst, x.h, x.sc); D.resolveAttacks(x.inst, x.sc); return (pick ? 1 : 0) + ':' + (x.sc.events.slice(n).some((e) => e.type === 'dmg' && e.u === 1) ? 1 : 0); };
     x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
     x.hit(); const lying = acts();
     if (lying !== '0:0') return 'on the ground it cast and swung ' + lying;
@@ -110,7 +112,8 @@ const cases = {
 const KD = 'src/core/hunt/knockdown.js';
 const mutants = [
   { name: 'anybody falls', case: 'falls', edits: [[KD, "h.role !== 'tank' || ", '']] },
-  { name: 'it falls in the Burning Tower', case: 'falls', edits: [[KD, '  if (!dangerOn(inst.world)) return 0;\n', '']], also: ['src'] },
+  { name: 'it falls in the Burning Tower', case: 'falls', edits: [[KD, '!dangerOn(inst.world) || ', '']], also: ['src'] },
+  { name: 'it falls in a shared boss\'s room', case: 'falls', edits: [[KD, ' || (inst.ground && inst.ground.worldBoss === true)', '']] },
   { name: 'Stand Fast holds nobody up', case: 'stays-up', edits: [[KD, "row.heldBy.includes(s.s)", 'false']] },
   { name: 'every heavy hit knocks it down', case: 'stays-up', edits: [[KD, ' || wait(h) > sc.atMs', '']] },
   { name: 'a hero alone falls', case: 'stays-up', edits: [[KD, '    if (!livingHeroesOf(inst).some((o) => o !== h && isAlly(o, h))) continue;\n', '']] },
@@ -123,6 +126,7 @@ const mutants = [
   { name: 'one on the ground steps up', case: 'steps-up', edits: [[KD, " && !hasEffect(o, 'stuns')", '']] },
   { name: 'stepping up gives no speed', case: 'steps-up', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: -70', 'takenPm: -70']] },
   { name: 'it casts from the ground', case: 'down', edits: [['src/core/hunt/abilities.js', " || hasEffect(hero, 'stuns')) return null;", ') return null;']] },
+  { name: 'a reaction casts from the ground', case: 'down', edits: [['src/core/hunt/abilities.js', "!h.hs || hasEffect(u, 'stuns')", '!h.hs']] },
   { name: 'no Brute ever knocks', case: 'both-paths', edits: [['src/core/hunt/monster-spells.js', '  if (struck.length && marked(sp)) knockDown(inst, sc, u, struck);\n', '']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
 ];
 

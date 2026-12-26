@@ -10,6 +10,8 @@
 
 **Veja o que um Traço faz ao comparar equipamentos.** Passe o cursor sobre um Traço ou Efeito Exclusivo na comparação para ver o que ele faz.
 
+**Harry e Ellie estão na Grande Fogueira.** Clique neles para conversar.
+
 **Correções menores.**
 - Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.
 

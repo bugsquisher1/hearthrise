@@ -10,6 +10,8 @@
 
 **Sprawdź działanie Cechy podczas porównywania ekwipunku.** Najedź kursorem na Cechę lub unikatowy efekt w porównaniu, aby zobaczyć, co robi.
 
+**Harry i Ellie są przy Wielkim Palenisku.** Kliknij ich, aby porozmawiać.
+
 **Mniejsze poprawki.**
 - Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
 

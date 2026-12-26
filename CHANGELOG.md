@@ -17,6 +17,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **See what a Trait does while comparing gear.** Hover a Trait or Signature Effect in a comparison to see what it does.
 
+**Harry and Ellie are at the Great Hearth.** Click them to talk.
+
 **Smaller fixes.**
 - Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
 

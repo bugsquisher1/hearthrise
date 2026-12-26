@@ -30,8 +30,6 @@
   "heroes/outfit_knight/attack/n [weapon]": "facing north the sword is held in front of the body, hidden behind the back plate (drawn right); the key has nothing to mark",
   "heroes/outfit_knight/guard/w [frames]": "the shield raise is held on its last frame while engaged (scene.js S13): the west reaches it 0.1 s sooner, nothing else differs",
   "heroes/outfit_knight/guard/n [weapon]": "facing north the sword is held in front of the body, hidden behind the back plate (drawn right); the key has nothing to mark",
-  "holdguard/hasks_lookout/attack/s [frames]": "a shorter roll of the same blow (the read kept the frames before the body turned); the blow frame still lands on the event, 0.1-0.2 s less recovery",
-  "holdguard/hasks_lookout/attack/sw [frames]": "a shorter roll of the same blow (the read kept the frames before the body turned); the blow frame still lands on the event, 0.1-0.2 s less recovery",
   "holdkeep/lord_krell/attack/nw [frames]": "a shorter roll of the same blow (the read kept the frames before the body turned); the blow frame still lands on the event, 0.1-0.2 s less recovery",
   "hunt/slime/death/s [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",
   "hunt/slime/death/se [frames]": "the south and diagonal falls are the 7-frame roll, east north west the 4-frame one; each ends held on its corpse, so only the melt's length differs",

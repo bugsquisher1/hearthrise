@@ -57,10 +57,7 @@ export const LAYS = Object.freeze({
   pan_priest_ancel: { s: '023450', nw: '023450' },
   troll_brewer: { se: '034510' },
   troll_picker: { se: '034510' },
-  grave_guard: { e: '023100', sw: '023100' },
-  gatekeeper: { w: '023110' },
   char_oak: { s: '012325', nw: '012325' },
-  hasks_lookout: { sw: '01230' },
 });
 
 /** The flinches whose rolls drew a burst of their own: sprite -> facing -> the clean frames, in order. */
@@ -90,7 +87,6 @@ export const FALLS = Object.freeze({
 
 /** Facings whose attack frames carry loose specks: sprite -> facing -> the largest speck, in pixels, that is left out. */
 export const TIDY = Object.freeze({
-  hasks_lookout: { s: 10, se: 6 },
   bone_wall: { nw: 8 },
   lord_krell: { w: 14, sw: 14 },
 });

@@ -144,4 +144,10 @@ export const PICKS = Object.freeze({
   stoker: { from: 'stoker', set: 'pyrefolk', cls: 'brute_wide', lift: 2, newest: true, shrink: 7 / 8 },
   lurcher: { from: 'lurcher', set: 'pyrefolk', cls: 'beast_wide', rim: [-1], newest: true, shrink: 7 / 8 },
   pyre_wraith: { from: 'pyre_wraith', set: 'pyrefolk', cls: 'brute_wide', rim: [-2], newest: true, shrink: 7 / 8 },
+  /* KRELL'S HOLD. Lord Krell himself keeps the drawing he has. */
+  gatekeeper: { from: 'gatekeeper', set: 'holdkeep', cls: 'boss', lift: 1, rim: [2, 5], newest: true },
+  pyre_priest: { from: 'pyre_priest', set: 'holdkeep', cls: 'brute_wide', lift: 2, rim: [3, 7], newest: true, shrink: 5 / 6 },
+  farmhand: { from: 'farmhand', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 5 / 6 },
+  grave_guard: { from: 'grave_guard', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 7 / 8 },
+  hasks_lookout: { from: 'hasks_lookout', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 6], newest: true, shrink: 5 / 6 },
 });

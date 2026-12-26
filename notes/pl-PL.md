@@ -73,7 +73,7 @@
 
 **Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
 
-**Sześć łowisk narysowanych od nowa.** Piwnica Młyna, Kanały i Nory Miedzianego Łba mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże.
+**Siedem łowisk narysowanych od nowa.** Piwnica Młyna, Kanały i Nory Miedzianego Łba mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook i Polana Mchoświatła mają nowe podłoże. Kamieniołom Dzwonny schodzi teraz stopniami do zalanego wyrobiska.
 
 **Ciosy wręcz wyglądają na mocniejsze.** Każdy zamach ma teraz łuk lub krąg i iskry, a wróg na chwilę się cofa. Ciosy tanka są największe. Zmienił się tylko wygląd, nie obrażenia.
 

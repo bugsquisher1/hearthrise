@@ -69,7 +69,11 @@
 
 **As atualizações carregam sozinhas.** Deixe o jogo aberto durante uma atualização e a nova versão carrega quando você voltar. Suas caçadas continuam. Se você deixou uma janela aberta, aperte Recarregar no topo da tela.
 
-**Novos monstros no Esgoto.** Os monstros do Esgoto e o Rei dos Ratos têm novos desenhos e animações, e o Rato do Porão do Moinho também. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
+**Novos monstros em dezesseis áreas de caça.** Dezenas de monstros têm novos desenhos e animações, do Rato do Porão do Moinho e do Rei dos Ratos até a Fortaleza do Krell. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
+
+**O Porão do Moinho e o Esgoto redesenhados.** As duas áreas de caça têm novos pisos, paredes e salas.
+
+**Os números de dano não se sobrepõem mais.** Em uma luta cheia, cada número tem o próprio lugar e fica ali até sumir.
 
 **Novos ícones de itens.** Centenas de armas, armaduras, itens Raros e Exclusivos têm novos ícones, para você reconhecer cada um sem passar o mouse por cima.
 
@@ -84,6 +88,8 @@
 - O Analisador de Caçada conta o ouro ganho na Torre Ardente.
 - O XP/h do Grupo está certo para um herói que entra ou volta a uma caçada em andamento.
 - O chat do clã diz o nome da arma ou peça Exclusiva que um herói ganhou.
+- Arremesso de Escudo também ativa o Pavês do Porta-estandarte.
+- Um grupo não fica mais parado quando um herói de ataque à distância fica para trás.
 - Equipar Melhorias e Detalhes do Item seguem a função do herói, então o Tanque não recebe mais a sugestão de trocar perneiras de placas por uma túnica.
 - O cartão de um item Raro e todas as comparações contam a Defesa extra da raridade.
 - O Dano na Visão Geral mostra o mesmo Ataque Básico da aba Dano.

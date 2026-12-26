@@ -76,7 +76,11 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
 
-**New monsters in The Sewer.** The Sewer's monsters and the Rat King have new art and animations, and so does the Rat in the Mill Cellar. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+**New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+
+**The Mill Cellar and The Sewer redrawn.** Both hunting grounds have new floors, walls and rooms.
+
+**Damage numbers no longer overlap.** In a crowded fight every number has its own spot and stays there until it fades.
 
 **New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.
 
@@ -91,6 +95,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - The Hunt Analyzer counts gold earned in the Burning Tower.
 - Party XP/h is right for a hero who joins or rejoins a hunt already running.
 - Clan chat names the Signature a hero won.
+- Shield Throw also triggers Bannerman's Pavise.
+- A party no longer stands still when a ranged hero falls behind.
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 - A Rare's card and every comparison count the extra Defense its rarity adds.
 - Damage in Overview shows the same Basic Attack as the Damage tab.

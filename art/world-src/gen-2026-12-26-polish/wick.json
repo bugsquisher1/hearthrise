@@ -1,0 +1,68 @@
+{
+ "tail": "One single thing from the edge of an old farm at harvest time in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+ "jobs": {
+  "oak": {
+   "description": "A broad old oak tree, its thick bare trunk and roots plainly seen under a wide lumpy crown of olive green and rust brown leaves, a few bare branches poking out.",
+   "w": 112,
+   "h": 128,
+   "seed": 2101,
+   "est": 6
+  },
+  "birch": {
+   "description": "A slim birch tree, a pale grey peeling trunk plainly seen, a light ragged crown of dull yellow autumn leaves with gaps between them.",
+   "w": 80,
+   "h": 128,
+   "seed": 2102,
+   "est": 6
+  },
+  "dead": {
+   "description": "A dead leafless tree, bare grey-brown forked branches, a split hollow trunk, one crow's nest in the fork.",
+   "w": 96,
+   "h": 128,
+   "seed": 2103,
+   "est": 6
+  },
+  "hawthorn": {
+   "description": "A wide low wild hawthorn bush, tangled bare twigs plainly seen below, dull green leaves on top, small dark red berries.",
+   "w": 96,
+   "h": 80,
+   "seed": 2104,
+   "est": 6
+  },
+  "fallen": {
+   "description": "A fallen tree trunk lying on its side, roots torn up at one end, broken branches at the other, some dry brown leaves still on it.",
+   "w": 128,
+   "h": 72,
+   "seed": 2105,
+   "est": 6
+  },
+  "scarecrow": {
+   "description": "A tall weathered scarecrow on a crooked wooden cross, a ragged brown coat, a sagging old hat, a sackcloth head with no face, straw falling out of the sleeves, one crow sitting on its arm.",
+   "w": 80,
+   "h": 112,
+   "seed": 2106,
+   "est": 6
+  },
+  "fence": {
+   "description": "A long run of an old wooden rail fence, half fallen down, two posts leaning, broken rails lying across each other, seen straight from the front.",
+   "w": 144,
+   "h": 64,
+   "seed": 2107,
+   "est": 6
+  },
+  "wagon": {
+   "description": "An abandoned harvest wagon, a big wooden farm wagon with one broken wheel, tipped down at one corner, a load of old dull gold sheaves sliding off it.",
+   "w": 128,
+   "h": 96,
+   "seed": 2108,
+   "est": 6
+  },
+  "wheat": {
+   "description": "A thick standing patch of ripe unharvested wheat, tall dull gold stalks with heavy ears, darker brown between the stalks, an even top, filling the picture from side to side.",
+   "w": 96,
+   "h": 72,
+   "seed": 2109,
+   "est": 6
+  }
+ }
+}

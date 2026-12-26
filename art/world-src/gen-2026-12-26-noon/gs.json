@@ -1,0 +1,89 @@
+{
+ "tail": "One single thing from a goblin smelting yard, black glassy slag, soot stained brick, dark iron, dull orange copper and a little sickly green fire in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+ "jobs": {
+  "slag_a": {
+   "description": "A big broad heap of black glassy slag boulders, sharp clinker edges, a few thin cracks of sickly green fire deep between them.",
+   "w": 176,
+   "h": 120,
+   "seed": 2701,
+   "est": 6
+  },
+  "slag_b": {
+   "description": "A tall jagged hill of black and dark grey clinker slabs leaning on each other, a rust stained face.",
+   "w": 136,
+   "h": 136,
+   "seed": 2702,
+   "est": 6
+  },
+  "slag_c": {
+   "description": "A long low ridge of broken black slag and grey ash, lumps of rusty iron in it.",
+   "w": 176,
+   "h": 88,
+   "seed": 2703,
+   "est": 6
+  },
+  "chimney": {
+   "description": "A tall square furnace chimney stack of soot black brick with iron bands, its top broken, a small iron door at its foot with green fire behind the bars.",
+   "w": 80,
+   "h": 152,
+   "seed": 2704,
+   "est": 6
+  },
+  "casting_shed": {
+   "description": "An open fronted casting shed, thick timber posts, a sagging roof of rusty iron sheets, copper ingots and long casting moulds under it.",
+   "w": 176,
+   "h": 144,
+   "seed": 2705,
+   "est": 6
+  },
+  "great_ladle": {
+   "description": "A giant black iron crucible hung in a heavy timber frame with a chain and wheel, tipped to one side, bright green molten slag dripping from its lip.",
+   "w": 136,
+   "h": 128,
+   "seed": 2706,
+   "est": 6
+  },
+  "bellows": {
+   "description": "A giant pair of goblin made leather and plank bellows on a wooden frame with a long treadle beam, an iron nozzle.",
+   "w": 144,
+   "h": 96,
+   "seed": 2707,
+   "est": 6
+  },
+  "ingots": {
+   "description": "A neat stack of dull orange copper ingots on a wooden pallet, one side fallen over.",
+   "w": 104,
+   "h": 72,
+   "seed": 2708,
+   "est": 6
+  },
+  "chute": {
+   "description": "A raised iron trough on timber trestles, seen from the front, green molten slag running down it and dripping from its end.",
+   "w": 120,
+   "h": 104,
+   "seed": 2709,
+   "est": 6
+  },
+  "coal_bunker": {
+   "description": "A plank bunker with one broken side, full of black coal, coal spilling out, a big shovel stuck in it.",
+   "w": 136,
+   "h": 96,
+   "seed": 2710,
+   "est": 6
+  },
+  "scorched_tree": {
+   "description": "A dead scorched tree, black twisted trunk and bare branches, dull green sparks in a split in its trunk.",
+   "w": 104,
+   "h": 136,
+   "seed": 2711,
+   "est": 6
+  },
+  "dead_furnace": {
+   "description": "A collapsed round stone furnace, one side fallen into rubble, cold black slag spilled out of its mouth.",
+   "w": 144,
+   "h": 120,
+   "seed": 2712,
+   "est": 6
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "tail": "One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+ "jobs": {
+  "rack": {
+   "description": "A big upright wooden leather stretching frame, one whole tan cowhide laced tight inside it with cords, dark stains on the hide.",
+   "w": 112,
+   "h": 112,
+   "seed": 2301,
+   "est": 6
+  },
+  "vats": {
+   "description": "Three big round wooden tanning vats sunk in a low timber platform side by side, full of dark red-brown liquid, one with a hide hanging over its rim, a long stirring pole.",
+   "w": 160,
+   "h": 112,
+   "seed": 2302,
+   "est": 6
+  },
+  "workshop": {
+   "description": "An abandoned timber tannery workshop, facing straight to the front, a sagging shingle roof with a hole in it, wide open doors showing darkness, hides nailed on the wall, a broken shutter.",
+   "w": 176,
+   "h": 144,
+   "seed": 2303,
+   "est": 6
+  },
+  "hides": {
+   "description": "A long wooden drying rail on three posts, five animal hides of different browns and greys hanging from it side by side, seen straight from the front.",
+   "w": 160,
+   "h": 96,
+   "seed": 2304,
+   "est": 6
+  },
+  "great_vat": {
+   "description": "One very big round wooden vat with iron hoops, brim full of dull green-brown scummy liquid, a short ladder leaning on it, stains running down its side.",
+   "w": 96,
+   "h": 96,
+   "seed": 2305,
+   "est": 6
+  },
+  "outfall": {
+   "description": "A low stone culvert mouth with an iron grate, seen straight from the front, rust red water staining the stones below it.",
+   "w": 112,
+   "h": 80,
+   "seed": 2306,
+   "est": 6
+  },
+  "gallows_hoist": {
+   "description": "A tall wooden hoist crane, a rope and iron hook holding a bundle of dripping wet hides.",
+   "w": 96,
+   "h": 128,
+   "seed": 2307,
+   "est": 6
+  },
+  "willow": {
+   "description": "A sick bare willow tree, a dark stained trunk, long thin drooping twigs with few yellow leaves, scraps of leather caught in it.",
+   "w": 112,
+   "h": 128,
+   "seed": 2308,
+   "est": 6
+  }
+ }
+}

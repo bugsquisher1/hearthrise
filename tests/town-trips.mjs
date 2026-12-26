@@ -128,7 +128,7 @@ async function rules(root) {
 const MUTANTS = [
   ['the way home starts at the counter\'s other end', 'TR-1', 'src/world/town-trips.js', 'walkOf(map, counter, warm)', 'walkOf(map, by, warm)'],
   ['a walk is timed from when it was first seen', 'TR-2', 'src/world/town-trips.js', 'phase: s % 7919 / 7919', 'phase: (loops.size % 97) / 97'],
-  ['no clock counts as one', 'TR-2', 'src/world/town-trips.js', '|| !Number.isFinite(clock)) return null;', ') return null;\n      clock = Number.isFinite(clock) ? clock : l0 += 200000;'],
+  ['no clock counts as one', 'TR-4', 'src/world/town-trips.js', '|| !Number.isFinite(clock)) return null;', ') return null;\n      clock = Number.isFinite(clock) ? clock : l0 += 200000;'],
   ['it hardly works', 'TR-3', 'src/world/town-trips.js', 'Math.max(rules.workMs, away * rules.workShare)', 'away * 0.2'],
   ['a new report jumps it home', 'TR-4', 'src/world/town-scene.js', 'if (!out && Math.hypot(', 'if (Math.hypot('],
   ['the job\'s end jumps it home', 'TR-4', 'src/world/town-scene.js', 'if (w.work !== true && p.feet.land(p.steer, now))', 'if (false)'],

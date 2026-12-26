@@ -1,0 +1,222 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/world/core/ground-paint.js — A TOWN'S GROUND, PAINTED PIXEL BY PIXEL FROM A FEW DRAWN TEXTURES.
+//
+// Tyler 2026-12-25: "an intentional road network", "avoid obvious repeating textures and abrupt borders between terrain types". Wang tiles meet on
+// one line and repeat every tile; here each pixel asks how far inside each surface it is and the surface's own drawing decides the edge:
+//   cobble   lies STONE BY STONE: a stone is laid whole or not at all, by where its middle falls, so a street frays out in single stones
+//   grass    grows over the dirt clump by clump (its light clumps reach further than its dark ones) and shades the dirt under its edge
+//   water    has a cut bank, wet gravel along it and a shallow margin where the river's stones show
+// Broad slow noise shifts each surface a shade up or down in patches, so a texture never reads as a repeat.
+// Buildings stand IN the ground: a dark footing along their walls and one cast shadow down-right (shadows.js SHEAR's light).
+//
+// PURE: typed arrays in, typed arrays out; the same pixels for the same plan in every browser. No DOM, no G.
+//   surface(indexed, w, h, pal)  a texture made ready: its shades by rank and, for stones, which stone each pixel belongs to
+//   createGroundPainter({ plan, surfaces, pal, water, w, h, T })  -> { paint(x0, y0, size, out) }   out: Uint32Array, 0xAABBGGRR
+// ════════════════════════════════════════════════════════════════════════
+
+const STEP = 8;   // px between two looks at the fields; between them they are straight lines
+
+/** A lattice of random values, the same for the same seed, read smoothly at any (x, y): 0..1. */
+function hash(ix, iy, seed) {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(seed, 2147483647 / 7 | 0);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const ease = (t) => t * t * (3 - 2 * t);
+export function noise(x, y, size, seed) {
+  const gx = x / size, gy = y / size, ix = Math.floor(gx), iy = Math.floor(gy), fx = ease(gx - ix), fy = ease(gy - iy);
+  const a = hash(ix, iy, seed), b = hash(ix + 1, iy, seed), c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+
+const lumOf = (rgb) => 0.3 * (rgb & 255) + 0.59 * ((rgb >> 8) & 255) + 0.11 * ((rgb >> 16) & 255);
+
+/**
+ * A drawn texture made ready. `stones`: it is laid stone by stone; `joint`: the luminance under which a pixel is the joint between two.
+ * @returns {{w: number, h: number, px: Uint8Array, lum: Float32Array, stone: Int32Array|null, mid: Float32Array|null}}
+ */
+export function surface(px, w, h, pal, { stones = false, joint = 60 } = {}) {
+  const n = w * h, lum = new Float32Array(n);
+  let mean = 0;
+  for (let i = 0; i < n; i++) mean += lum[i] = lumOf(pal[px[i]]);
+  mean /= n;
+  for (let i = 0; i < n; i++) lum[i] -= mean;
+  if (!stones) return { w, h, px, lum, stone: null, mid: null };
+  /* every bright run of pixels is a stone; a joint's pixel goes with the stone nearest to it, so a stone keeps its own dark edge */
+  const stone = new Int32Array(n).fill(-1), mids = [], line = new Int32Array(n);
+  let head = 0, tail = 0;
+  for (let s = 0; s < n; s++) {
+    if (stone[s] !== -1 || lum[s] + mean < joint) continue;
+    const id = mids.length / 2, sx = s % w, sy = (s / w) | 0, from = tail;
+    let mx = 0, my = 0;
+    const off = [0, 0];
+    stone[s] = id; line[tail++] = s;
+    for (let q = from; q < tail; q++) {
+      const i = line[q], x = i % w, y = (i / w) | 0;
+      off[0] = x - sx; off[1] = y - sy;
+      if (off[0] > w / 2) off[0] -= w; else if (off[0] < -w / 2) off[0] += w;
+      if (off[1] > h / 2) off[1] -= h; else if (off[1] < -h / 2) off[1] += h;
+      mx += off[0]; my += off[1];
+      for (const j of [y * w + (x + 1) % w, y * w + (x + w - 1) % w, ((y + 1) % h) * w + x, ((y + h - 1) % h) * w + x]) {
+        if (stone[j] === -1 && lum[j] + mean >= joint) { stone[j] = id; line[tail++] = j; }
+      }
+    }
+    mids.push(sx + mx / (tail - from), sy + my / (tail - from));
+  }
+  for (; head < tail; head++) {
+    const i = line[head], x = i % w, y = (i / w) | 0;
+    for (const j of [y * w + (x + 1) % w, y * w + (x + w - 1) % w, ((y + 1) % h) * w + x, ((y + h - 1) % h) * w + x]) if (stone[j] === -1) { stone[j] = stone[i]; line[tail++] = j; }
+  }
+  return { w, h, px, lum, stone, mid: Float32Array.from(mids) };
+}
+
+/** Every palette entry's neighbor: the entry nearest to its color scaled by `k` (and warmed by `warm`). */
+export function shift(pal, k, warm = 0, only = null) {
+  return Uint8Array.from(pal, (c) => {
+    const r = Math.min(255, (c & 255) * k + warm), g = Math.min(255, ((c >> 8) & 255) * k + warm / 3), b = Math.max(0, ((c >> 16) & 255) * k - warm);
+    let best = 0, near = Infinity;
+    for (let i = 0; i < pal.length; i++) {
+      if (only && !only.includes(i)) continue;
+      const q = pal[i], d = ((q & 255) - r) ** 2 + (((q >> 8) & 255) - g) ** 2 + (((q >> 16) & 255) - b) ** 2;
+      if (d < near) { near = d; best = i; }
+    }
+    return best;
+  });
+}
+
+/** How far (x, y) lies from the line p-q, px. */
+function toLine(x, y, p, q) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / l)) : 0;
+  return Math.hypot(x - p[0] - dx * t, y - p[1] - dy * t);
+}
+
+/** Depth inside a rounded box, px (negative outside). */
+function inBox(x, y, [x0, y0, w, h], r) {
+  const qx = Math.abs(x - x0 - w / 2) - w / 2 + r, qy = Math.abs(y - y0 - h / 2) - h / 2 + r;
+  return r - Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - Math.min(Math.max(qx, qy), 0);
+}
+
+const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6;
+
+/**
+ * @param {object} o
+ * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js)
+ * @param {{grass, dirt, cobble, gravel, water}} o.surfaces  surface()
+ * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
+ * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
+ */
+export function createGroundPainter({ plan, surfaces: S, pal, water, w, h, T = 32 }) {
+  const dark = shift(pal, 0.72), deep = shift(pal, 0.52), lit = shift(pal, 1.16), dry = shift(pal, 1.06, 16), wet = shift(pal, 0.8, -8);
+  const px = (p) => [p[0] * T, p[1] * T];
+  const lines = (what) => plan.roads.filter((r) => r.of === what).flatMap((r) => r.pts.slice(1).map((q, i) => ({ p: px(r.pts[i]), q: px(q), half: r.w * T / 2 })));
+  const boxes = (what) => plan.yards.filter((y) => y.of === what).map((y) => ({ box: y.rect.map((v) => v * T), r: (y.round ?? 1.5) * T }));
+  const laid = { cobble: { lines: lines('cobble'), boxes: boxes('cobble') }, dirt: { lines: lines('dirt'), boxes: boxes('dirt') }, gravel: { lines: lines('gravel'), boxes: boxes('gravel') } };
+  const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
+  /* the river's edge, rounded: how much water lies in the 3 x 3 tiles round each tile */
+  const soft = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let n = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (water(Math.max(0, Math.min(w - 1, x + i)), Math.max(0, Math.min(h - 1, y + j)))) n += (2 - Math.abs(i)) * (2 - Math.abs(j));
+    soft[y * w + x] = n / 16;
+  }
+  const softAt = (x, y) => {
+    const gx = Math.max(0, Math.min(w - 1.001, x / T - 0.5)), gy = Math.max(0, Math.min(h - 1.001, y / T - 0.5)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * w + ix;
+    const a = soft[i], b = soft[i + 1], c = soft[i + w] ?? a, d = soft[i + w + 1] ?? b;
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+  };
+  function depth({ lines: L, boxes: B }, x, y) {
+    let d = -400;
+    for (const l of L) d = Math.max(d, l.half - toLine(x, y, l.p, l.q));
+    for (const b of B) d = Math.max(d, inBox(x, y, b.box, b.r));
+    return d;
+  }
+  const fields = [
+    (x, y) => (softAt(x, y) - 0.5) * 2.1 * T + (noise(x, y, 46, 3) - 0.5) * 16,
+    (x, y) => depth(laid.cobble, x, y) + (noise(x, y, 70, 5) - 0.5) * 26,
+    (x, y) => Math.max(depth(laid.dirt, x, y), depth(laid.cobble, x, y) - 2) + (noise(x, y, 64, 7) - 0.5) * 38 + (noise(x, y, 22, 8) - 0.5) * 14,
+    (x, y) => depth(laid.gravel, x, y) + (noise(x, y, 52, 9) - 0.5) * 30,
+    (x, y) => noise(x, y, 150, 11) + (noise(x, y, 40, 12) - 0.5) * 0.5,   // how lush the grass, how damp the dirt
+    (x, y) => noise(x, y, 90, 13),   // where a street has lost its stones, where the bank is stony
+  ];
+
+  function shaded(x, y) {
+    let s = 0;
+    for (const { box: [bx, by, bw, bh], cast } of walls) {
+      if (x < bx - 8 || y < by - 8 || x > bx + bw + cast + 2 || y > by + bh + cast * 0.44 + 10) continue;
+      const over = inBox(x, y, [bx, by, bw, bh], 2);
+      if (over > -5 && y > by + bh - 60) return 2;   // the footing: damp dark ground along the wall
+      /* the wall's shadow: its footprint swept down-right */
+      for (let k = 0.05; k <= 1; k += 0.05) if (inBox(x - cast * k, y - cast * 0.44 * k, [bx, by, bw, bh], 2) >= 0) { s = 1; break; }
+    }
+    return s;
+  }
+
+  return {
+    paint(x0, y0, size, out) {
+      const M = 4, n = Math.ceil((size + 2 * M) / STEP) + 2, side = size + 2 * M, grid = fields.map((f) => {
+        const a = new Float32Array(n * n);
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) a[j * n + i] = f(x0 - M + i * STEP, y0 - M + j * STEP);
+        return a;
+      });
+      const at = (a, lx, ly) => {   // lx, ly: from the painted square's corner, margin included
+        const gx = Math.max(0, Math.min(n - 1.001, lx / STEP)), gy = Math.max(0, Math.min(n - 1.001, ly / STEP)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * n + ix;
+        return a[i] + (a[i + 1] - a[i]) * fx + (a[i + n] - a[i]) * fy + (a[i] - a[i + 1] - a[i + n] + a[i + n + 1]) * fx * fy;
+      };
+      const [fw, fc, fd, fg, fl, fm] = grid, kind = new Uint8Array(side * side), col = new Uint8Array(side * side), laidStone = new Map();
+      const spot = (s, x, y) => (((y % s.h) + s.h) % s.h) * s.w + ((x % s.w) + s.w) % s.w;
+      /* is the stone under (x, y) laid? asked of the field at its middle, once a stone */
+      const holds = (s, f, i, x, y, tag, less) => {
+        const id = s.stone[i], tx = i % s.w, ty = (i / s.w) | 0;
+        let mx = s.mid[2 * id] - tx, my = s.mid[2 * id + 1] - ty;
+        if (mx > s.w / 2) mx -= s.w; else if (mx < -s.w / 2) mx += s.w;
+        if (my > s.h / 2) my -= s.h; else if (my < -s.h / 2) my += s.h;
+        const cx = Math.round(x + mx), cy = Math.round(y + my), key = tag + ',' + cx + ',' + cy;
+        let v = laidStone.get(key);
+        if (v === undefined) laidStone.set(key, v = f(cx, cy) > less + (hash(cx, cy, 17) - 0.5) * 14);
+        return v;
+      };
+      const X = x0 - M, Y = y0 - M;
+      const streetAt = (cx, cy) => { const c = Math.max(-30, at(fc, cx - X, cy - Y)), m = noise(cx, cy, 90, 13), lost = m > 0.8 ? (m - 0.8) * 200 : 0; return c - lost; };
+      const stonyAt = (cx, cy) => { const wv = at(fw, cx - X, cy - Y); return Math.max(at(fg, cx - X, cy - Y), wv + 8 + at(fm, cx - X, cy - Y) * 46 - 20); };
+      for (let j = 0; j < side; j++) {
+        for (let i = 0; i < side; i++) {
+          const x = X + i, y = Y + j, o = j * side + i, wv = at(fw, i, j), lush = at(fl, i, j);
+          if (wv > 0) {
+            const q = spot(S.water, x, y), g = spot(S.gravel, x, y);
+            let c = S.water.px[q];
+            if (wv < 26 && S.gravel.stone && holds(S.gravel, (cx, cy) => 24 - at(fw, cx - X, cy - Y), g, x, y, 'r', 6 + at(fm, i, j) * 16) && S.gravel.lum[g] > -8) c = wet[S.gravel.px[g]], c = wet[c];
+            else if (wv < 15 + S.water.lum[q] * 0.5) c = lit[c];
+            kind[o] = WATER; col[o] = wv < 2.2 ? deep[c] : c;
+            continue;
+          }
+          const ci = spot(S.cobble, x, y);
+          if (at(fc, i, j) > -40 && holds(S.cobble, streetAt, ci, x, y, 'c', 0)) { kind[o] = COBBLE; col[o] = lush > 0.78 ? lit[S.cobble.px[ci]] : S.cobble.px[ci]; continue; }
+          const gi = spot(S.gravel, x, y), gv = Math.max(at(fg, i, j), wv + 30);
+          if (gv > -30 && holds(S.gravel, stonyAt, gi, x, y, 'g', 0)) { kind[o] = GRAVEL; col[o] = S.gravel.px[gi]; continue; }
+          if (wv > -5 + S.dirt.lum[spot(S.dirt, x, y)] * 0.05) { kind[o] = BANK; col[o] = deep[S.dirt.px[spot(S.dirt, x, y)]]; continue; }
+          const ri = spot(S.grass, x, y), grass = -at(fd, i, j) + S.grass.lum[ri] * 0.35;
+          if (grass > 0) {
+            const c = S.grass.px[ri];
+            kind[o] = GRASS; col[o] = lush + S.grass.lum[ri] * 0.004 > 0.72 ? dry[c] : lush - S.grass.lum[ri] * 0.004 < 0.3 ? dark[c] : c;
+          } else {
+            const di = spot(S.dirt, x, y), c = S.dirt.px[di];
+            kind[o] = DIRT; col[o] = lush + S.dirt.lum[di] * 0.004 > 0.74 ? lit[c] : lush - S.dirt.lum[di] * 0.004 < 0.28 ? dark[c] : c;
+          }
+        }
+      }
+      const HIGH = [0, 3, 1, 2, 2, 0, 0];   // what stands over what: grass over stone over dirt
+      for (let j = 0; j < size; j++) {
+        for (let i = 0; i < size; i++) {
+          const o = (j + M) * side + i + M, k = kind[o];
+          let c = col[o];
+          if (k === DIRT || k === GRAVEL) { if (HIGH[kind[o - side - 1]] > HIGH[k] || HIGH[kind[o - 2 * side - 1]] > HIGH[k]) c = dark[c]; }
+          else if (k === COBBLE && kind[o - side] === GRASS) c = dark[c];
+          else if (k === GRASS && kind[o + side] !== GRASS) c = dark[c];   // the blades' own dark foot
+          const s = k === WATER ? 0 : shaded(x0 + i, y0 + j);
+          out[j * size + i] = pal[s === 2 ? deep[c] : s ? dark[c] : c];
+        }
+      }
+      return out;
+    },
+  };
+}

@@ -396,3 +396,4 @@
 {"id":"a4b12d43","on":"2026-12-26","fn":"hr-accrue","bytes":702,"why":"Traits land twice their budget (gear-steps.js): the sizes read through traitPower, Thin Ice's own size and what each card shows"}
 {"id":"dea3f2be","on":"2026-12-26","fn":"hr-accrue","bytes":201,"why":"Bannerman's Pavise answers Shield Throw too (one row and its words)"}
 {"id":"a7655eab","on":"2026-12-26","fn":"hr-accrue","bytes":1966,"why":"a Brute's heavy hit knocks the tank down: src/core/hunt/knockdown.js, its row and its status"}
+{"id":"e2f64ecd","on":"2026-12-26","fn":"hr-accrue","bytes":1,"why":"a Brute's heavy hit knocks the tank down: its numbers"}

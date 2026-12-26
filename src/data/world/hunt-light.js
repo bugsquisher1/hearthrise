@@ -52,6 +52,12 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.86, 1.06, 1.26]), n: Object.freeze([2, 2, 2]) }),
   }),
+  /* Krell's Hold: after dark in a stone castle, a torch on every wall */
+  krells_hold: row({
+    ambient: 'hold',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.86, 1.06, 1.26]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Pyre Field: night under the smoke, and the pyres light the field */
   pyre_field: row({
     ambient: 'pyre',
@@ -77,7 +83,6 @@ export const HUNT_LIGHT = Object.freeze({
   gallowgate: row({ ambient: 'gallowgate', haze: Object.freeze(['gallowgate', 0.06]) }),
   greenfire_smelter: row({ ambient: 'smelter' }),
   hasks_ford: row({ ambient: 'ford' }),
-  krells_hold: row({ ambient: 'hold' }),
   lime_kilns: row({ ambient: 'kilns' }),
   mosslight_glade: row({ ambient: 'mosslight' }),
   quickthorn_maze: row({ ambient: 'maze' }),

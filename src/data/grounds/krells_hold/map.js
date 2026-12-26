@@ -40,9 +40,15 @@ export default Object.freeze({
   rows: grid.rows,
   blocks: grid.blocks,
   faces: Object.freeze([]),
-  /* scenery, once the gather nodes (cut 2026-11-29): two coal seams in the Crypt's north wall, standing in for the Emberstone Vein the cellar
-     rock should hold (gathering.js emberstone_rock has no node kind or sprite yet, the Pyre Field's flag) */
-  objects: Object.freeze([{ id: 'cw_coal_seam', x: 28, y: 4 }, { id: 'cw_coal_seam', x: 35, y: 4 },
+  /* two candle stands at the Crypt's north wall, over the officers */
+  objects: Object.freeze([{ id: 'kh_candle_stand', x: 28, y: 4 }, { id: 'kh_candle_stand', x: 35, y: 4 },
+    /* torches along the inner faces: the Drill Yard, the keep over the gate court, the Chapel, the Crypt, the Stairs and the Hall */
+    { id: 'kh_wall_torch', x: 6, y: 13 }, { id: 'kh_wall_torch', x: 20, y: 13 }, { id: 'kh_wall_torch', x: 24, y: 13 },
+    { id: 'kh_wall_torch', x: 26, y: 29 }, { id: 'kh_wall_torch', x: 31, y: 29 }, { id: 'kh_wall_torch', x: 37, y: 29 }, { id: 'kh_wall_torch', x: 43, y: 29 },
+    { id: 'kh_wall_torch', x: 5, y: 2 }, { id: 'kh_wall_torch', x: 13, y: 2 }, { id: 'kh_wall_torch', x: 17, y: 2 },
+    { id: 'kh_wall_torch', x: 25, y: 3 }, { id: 'kh_wall_torch', x: 31, y: 3 }, { id: 'kh_wall_torch', x: 37, y: 3 },
+    { id: 'kh_wall_torch', x: 43, y: 9 }, { id: 'kh_wall_torch', x: 45, y: 9 }, { id: 'kh_wall_torch', x: 51, y: 9 }, { id: 'kh_wall_torch', x: 53, y: 9 },
+    { id: 'kh_wall_torch', x: 43, y: 0 }, { id: 'kh_wall_torch', x: 55, y: 0 },
     /* Krell's Hall, off the route: the Hall Fire along the north wall behind his seat, his red on one side of it and the Banded
        Company's colors hung upside down on the other */
     { id: 'kh_hall_fire', x: 47, y: 1 }, { id: 'kh_banner_stand', x: 45, y: 1 }, { id: 'kh_colors_upside_down', x: 52, y: 1 },
@@ -54,11 +60,11 @@ export default Object.freeze({
     { id: 'kh_banner_hung', x: 16, y: 13 }, { id: 'kh_banner_hung', x: 18, y: 13 },
     { id: 'kh_banner_hung', x: 27, y: 29 }, { id: 'kh_banner_hung', x: 29, y: 29 }, { id: 'kh_banner_hung', x: 39, y: 29 }, { id: 'kh_banner_hung', x: 41, y: 29 },
     { id: 'kh_banner_hung', x: 9, y: 2 }, { id: 'kh_banner_hung', x: 11, y: 2 },
-    /* SCENES (lane/art-gen 2026-12-07): the Drill Yard's armory corner (armor on its stand, a kit chest, the whetstone) and its guard
-       post (a dice game left on a stool, the stocks, hay and the trough), and the shot and shields stacked inside the cart gate */
-    { id: 'kh_armor_stand', x: 20, y: 15 }, { id: 'kh_kit_chest', x: 22, y: 15 }, { id: 'kh_whetstone_wheel', x: 24, y: 16 },
+    /* SCENES (lane/art-gen 2026-12-07): the Drill Yard's armory corner (armor on its stand, a brazier, the whetstone) and its guard
+       post (a dice game left on a stool, the stocks, hay and the trough), and two braziers and a stack of shields inside the cart gate */
+    { id: 'kh_armor_stand', x: 20, y: 15 }, { id: 'kh_brazier', x: 22, y: 15 }, { id: 'kh_whetstone_wheel', x: 24, y: 16 },
     { id: 'kh_guard_stool_dice', x: 5, y: 27 }, { id: 'kh_stocks', x: 8, y: 28 }, { id: 'kh_hay_bales', x: 4, y: 24 }, { id: 'kh_water_trough', x: 5, y: 22 },
-    { id: 'kh_shot_stack', x: 34, y: 31 }, { id: 'kh_shield_stack', x: 35, y: 33 }, { id: 'kh_arrow_bundles', x: 23, y: 33 },
+    { id: 'kh_brazier', x: 34, y: 31 }, { id: 'kh_shield_stack', x: 35, y: 33 }, { id: 'kh_brazier', x: 23, y: 33 },
     /* the north-west range's kitchen and bunks along its north wall, and the archery butt in the Drill Yard's west corner */
     { id: 'kh_kitchen_cauldron', x: 5, y: 3 }, { id: 'kh_wine_rack', x: 7, y: 3 }, { id: 'kh_barracks_bunk', x: 14, y: 3 }, { id: 'kh_dog_kennel', x: 17, y: 3 },
     { id: 'kh_target_butt', x: 4, y: 19 },

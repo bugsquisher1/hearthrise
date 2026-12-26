@@ -325,7 +325,7 @@ export const REGION_KITS = Object.freeze({
       mb_ring_of_spears mb_shield_cairn
       ma_fire_rake ma_log_stack ma_ash_barrow ma_charred_stake ma_burnt_ash
       kh_high_seat kh_lectern kh_hall_table kh_hall_table_runner kh_banner_stand kh_colors_upside_down kh_pell kh_weapon_rack
-      kh_woodpile kh_well kh_coffin_open kh_chapel_bench kh_toll_box kh_brazier kh_candle_stand kh_banner_hung
+      kh_woodpile kh_well kh_coffin_open kh_chapel_bench kh_toll_box kh_brazier kh_candle_stand kh_wall_torch kh_banner_hung
       cw_coal_seam cw_coal_seam_spent
       hf_pay_ledger hf_broken_pike mu_emptied_coffin mu_left_shovel sl_mudlark_basket sl_greened_helm pf_dropped_censer pf_burnt_roll pf_charred_boots
       kh_ration_bowl kh_dropped_halberd

@@ -75,7 +75,7 @@
 //         server's own tiles (marks.js markOfEvent on the ground's grid) and the mark fills in even steps over its windup, on the
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
-//   SC-43 A SHIELD THAT IS UP SHOWS ON EVERY HERO: its ring stands on each one who holds a shield now, a party mate as well as the viewed one
+//   SC-43 A SHIELD THAT IS UP SHOWS ON EVERY HERO: its wards circle each one who holds a shield now, a party mate as well as the viewed one
 //   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
@@ -1131,15 +1131,15 @@ async function rules(M) {
       'a shell with no end seen stops by its own length, and a corpse wears none');
   }
 
-  { // SC-43: a shield's ring stands on every hero that holds one, for as long as it holds, never on the viewed hero alone
+  { // SC-43: a shield's wards stand on every hero that holds one, for as long as it holds, never on the viewed hero alone
     const clock = { t: C0 }, cs = session(M, clock, [envelope(7, S0)]);
     await cs.load();
     let held = {};
     cs.live = { gainsSince: () => ({ playedAt: () => ({ heroes: held }) }) };
     const v = viewer(M, cs), rings = (ms, h) => { held = h; const f = v.at(at(S0 + ms)); return [1, 2].filter((u) => f.fx.some((x) => x.id === 'fx_arcane_barrier' && x.x === unitOf(f, u).x && x.y === unitOf(f, u).y)).join(); };
     const got = [rings(100, { 1: { shield: 0 }, 2: { shield: 40 } }), rings(700, { 1: { shield: 9 }, 2: { shield: 31 } }), rings(1300, { 1: { shield: 9 }, 2: { shield: 0 } })];
-    ok('SC-43', JSON.stringify(got) === '["2","1,2","1"]', 'the ring is on the heroes who hold a shield now: ' + JSON.stringify(got));
-    ok('SC-43', M.SH.shieldsOn([{ unit: 2, id: 'x', x: 1, y: 1, under: true }], () => 5, 0, () => 1).length === 0, 'a fallen hero wears no ring');
+    ok('SC-43', JSON.stringify(got) === '["2","1,2","1"]', 'the wards are on the heroes who hold a shield now: ' + JSON.stringify(got));
+    ok('SC-43', M.SH.shieldsOn([{ unit: 2, id: 'x', x: 1, y: 1, under: true }], () => 5, 0, () => 1).length === 0, 'a fallen hero wears none');
   }
 
   { // SC-30: COMBAT FEEDBACK (lane/hunt-atmosphere 12-06). The boss (103) targets the viewed tank (1), then the ranger (2): its aim
@@ -1538,9 +1538,9 @@ const MUTANTS = [
   ['a critical hit of an element draws no spark of its own (SC-30)', 'src/hunt-view/scene.js', 'new Set([id, ev.crit && !ev.dot ? HIT_FX.crit : null])', 'new Set([id])'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
-  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);', 'const age = now - e.start, alpha = 1;'],
+  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'alpha = o.alphaOf(e.by)', 'alpha = 1'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
-  ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) fx.push(', 'if (spot && 0) fx.push('],
+  ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) dropsOf(', 'if (spot && 0) dropsOf('],
   ['an item falls from any body (SC-39)', 'src/hunt-view/loot-fall.js', 'carries(kind, w.item) ||', 'true ||'],
   ['a hunt coming back keeps its wait (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt || !watched) waiting', 'if (id !== hunt) waiting'],
   ['coins fall on a climb (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt) pays = pay; else', 'if (id !== hunt) pays = true; else'],

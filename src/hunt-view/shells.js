@@ -23,7 +23,7 @@ export function shellsAt(shells, units, now, alphaOf) {
     .map((d) => ({ id: EVENT_FX.shield.fx, x: d.x, y: d.y, age: now, lift: EVENT_FX.shield.lift, on: d.id, alpha: alphaOf(d.unit) }));
 }
 
-/** The same ring on each hero of `heroes` (drawn this frame) that holds a shield now (`shieldOf(unit)` > 0), for as long as it does. A mate's was
+/** The same effect on each hero of `heroes` (drawn this frame) that holds a shield now (`shieldOf(unit)` > 0), for as long as it does. A mate's was
     never drawn, so a mage under Arcane Barrier looked as bare as one without it (the owner, 2026-12-25). None on a fallen hero. */
 export function shieldsOn(heroes, shieldOf, now, alphaOf) {
   return heroes.filter((d) => !d.under && shieldOf(d.unit) > 0 && alphaOf(d.unit) > 0)

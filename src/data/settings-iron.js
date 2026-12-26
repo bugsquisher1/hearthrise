@@ -20,21 +20,23 @@ import { AMBIENT_VOLUME } from './sounds.js';
 import { discordLinked, discordShown } from './social-settings.js';
 import { FLOAT_TYPES, FLOAT_TARGETS } from './combat-text.js';
 import { CHAT_TIMES } from './panel-alpha.js';
-import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
+import { ALERT_PICKS, CHAT_FILTER, CHAT_SIZE, CONFIRM_OVER, MARK_COLOR, SFX_FIGHT, SFX_LOOT, SFX_UI, SOUND_BACK, STATUS_FX, TEXT_FROM, TEXT_SIZE } from './play-switches.js';
 
 export const SCOPES = Object.freeze(['hero', 'all', 'account', 'device']);
 
 const LIVE = new Map(SETTINGS.map((r) => [r.id, r]));
 /* the words of a live row, where its id does not say them */
 const WORDS = Object.freeze({
-  'ui.language': 'lang', 'ui.style': 'style', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
+  'ui.language': 'lang', 'ui.style': 'style', 'screen.fps': 'fps', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
   'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'sound.ambient': 'amb', 'sound.music': 'vmus', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
-  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'chat.crier': 'crier', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
+  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'fx.set': 'fx_set', 'fx.party': 'fx_party', 'fx.basic': 'fx_basic', 'fx.bits': 'fx_bits', 'fx.flash': 'flash', 'motion.reduced': 'motion', 'chat.crier': 'crier', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
   'panel.alerts': 'hud_alerts', 'panel.online': 'hud_online', 'panel.chat-peek': 'hud_chat', 'panel.events': 'hud_events', 'panel.hunt-topbar': 'hud_bar',
   'panel.party': 'hud_party', 'panel.analyzer': 'hud_an', 'panel.tally': 'hud_tally', 'panel.boss-bar': 'hud_boss', 'panel.action-bar': 'hud_act',
   'ui.hudWindow': 'hud_open', 'help.report': 'report', 'help.wiki': 'book', 'help.credits': 'credits',
 });
-const live = (id) => Object.freeze(Object.assign({}, LIVE.get(id), { k: WORDS[id] }));
+/* a live row whose options are said in this window's words: the row's key with each value on the end, as `pick`'s below */
+const SAID = new Set(['screen.fps', 'fx.set', 'fx.party', 'fx.bits', 'motion.reduced']);
+const live = (id) => Object.freeze(Object.assign({}, LIVE.get(id), { k: WORDS[id] }, SAID.has(id) ? { options: LIVE.get(id).options.map((o) => Object.freeze({ value: o.value, off: o.off, k: WORDS[id] + '_' + o.value })) } : {}));
 
 const own = (id, k, type, more) => Object.freeze(Object.assign({ id, k, type, scope: 'residue' }, more));
 /* a word switch as a choice: its words are the key with each value on the end */
@@ -56,9 +58,7 @@ const NEW_ROWS = [
   /* a panel to a player, on the HUD page with the rest; no widget of the HUD's own, so it can't be moved apart from the bar it stands on */
   own('panel.effects', 'hud_fx', 'toggle', { default: STATUS_FX.defaultOn, bind: Object.freeze({ store: 'residue', field: STATUS_FX.field }) }),
   pick('text.size', 'size', TEXT_SIZE),
-  flip('fx.flash', 'flash', FLASH),
   pick('fx.markColor', 'mark', MARK_COLOR),
-  pick('motion.reduced', 'motion', MOTION),
   slide('sound.fight', 'vfight', SFX_FIGHT), slide('sound.loot', 'vloot', SFX_LOOT), slide('sound.ui', 'vui', SFX_UI), slide('sound.place', 'vamb', AMBIENT_VOLUME), flip('sound.back', 'bg', SOUND_BACK),
   flip('chat.times', 'stamp', CHAT_TIMES), pick('chat.size', 'csize', CHAT_SIZE), flip('chat.filter', 'filter', CHAT_FILTER),
   pick('buy.confirm', 'conf', CONFIRM_OVER),
@@ -66,7 +66,6 @@ const NEW_ROWS = [
   here('screen.full', 'full', 'toggle', { default: false, bind: Object.freeze({ store: 'screen' }), visibleWhen: (ctx) => ctx.doc.fullscreenEnabled === true }),
   /* the whole interface, in percent (src/render/interface-size.js), where the browser zooms a frame as it zooms a page */
   here('screen.size', 'isize', 'choice', { default: '100', options: ['100', '110', '120', '130', '140', '150', '175', '200'].map((value) => Object.freeze({ value, label: value + '%' })), bind: Object.freeze({ store: 'device', id: 'size' }), visibleWhen: (ctx) => 'currentCSSZoom' in ctx.doc.documentElement }),
-  here('screen.fps', 'fps', 'choice', { default: '60', options: ['30', '60', 'none'].map((value) => Object.freeze({ value, k: 'fps_' + value })) }),
   here('screen.stats', 'stats', 'toggle', { default: false }),
   /* the server's (src/shell/windows/settings-iron/privacy.js); the last two stand where the server knows them (1682-contact-picks.sql) */
   served('social.online', 'online', 'toggle', (p) => p.quiet !== true, {}),
@@ -110,7 +109,7 @@ export const PAGES = Object.freeze([
   page('display', sec('screen', 'device', ['ui.style', 'screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),
   page('combat',
     sec('presets', 'hero', ['text.from', 'loot.ground', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
-  page('effects', sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
+  page('effects', sec('shown', 'all', ['fx.set', 'fx.party', 'fx.basic', 'fx.bits']), sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
   page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.ambient', 'sound.place', 'sound.music', 'sound.back'])),
   page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
   page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),
@@ -127,7 +126,7 @@ export const PAGES = Object.freeze([
 export const PAGE_INDEX = Object.freeze(Object.fromEntries(PAGES.map((p) => [p.id, p])));
 
 export const KEEP = Object.freeze(['ui.language', 'ui.style', 'help.replay', 'social.online', 'social.whispers', 'social.invites', 'social.discord', 'social.link']);
-/* The settings a page's Restore Defaults puts back: what it holds that has a default, less KEEP. */
-export const restorable = (id) => PAGE_INDEX[id].sections.flatMap((s) => s.rows).filter((r) => !KEEP.includes(r) && ROWS[r].type !== 'action').map((r) => ROWS[r]);
+/* The settings a page's Restore Defaults puts back: what it holds that has a default, less KEEP and a set's pick, which follows the settings it is read off. */
+export const restorable = (id) => PAGE_INDEX[id].sections.flatMap((s) => s.rows).filter((r) => !KEEP.includes(r) && ROWS[r].type !== 'action' && ROWS[r].bind.store !== 'set').map((r) => ROWS[r]);
 /* The page a press elsewhere asks for by the live window's category (window-manager.js openTab). */
 export const PAGE_OF = Object.freeze({ gameplay: 'interface', combat_text: 'combat', chat_social: 'social' });

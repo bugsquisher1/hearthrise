@@ -107,7 +107,7 @@ export function createCanvasBackend(o) {
   let zoomPick = null;
   /* the hunt's auto zoom (autoZoom): the step taken, the step wanted and since when, a fade under way; the eased follow's last frame */
   let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0, zoomSettled = true;
-  const phoneMq = () => !!(win.matchMedia && win.matchMedia(MOBILE_QUERY).matches);
+  const phoneList = win.matchMedia ? win.matchMedia(MOBILE_QUERY) : null, phoneMq = () => !!(phoneList && phoneList.matches);   // one list, asked every frame
   let zoomOwn = false, rise = 0;   // the viewer picked a step itself (setZoom `own`); the medallion's rise over the World's foot in a hunt, kept while a window hides it (setInset)
   const wideStep = () => (autoPick !== null && autoPick < zoomFor(win.innerWidth * size, 1, GRIDS.base) ? autoPick : null);
   let T = 32, CHUNK = 16 * T, zs = z;

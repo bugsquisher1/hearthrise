@@ -90,7 +90,7 @@ export function fitsHtml(fits, to) {
     const word = f.verdict === 'side' ? '' : t('stall.verdict_' + f.verdict);
     return '<div class="sp-fit-row"><' + tag + (to ? ' type="button" data-hs-act="deliver" data-slot="' + f.cs.slot + '" aria-pressed="' + (f.cs === to) + '" aria-label="' + esc([t('stall.give_to', { name: f.name }), word].filter(Boolean).join(', ')) + '"' : '')
       + ' class="sp-fit"><b class="sp-fit-n">' + esc(f.name) + '</b>'
-      + (f.verdict === 'worn' ? '' : '<i class="sp-fit-gap" aria-hidden="true" data-w="' + esc(t('details.pair_open')) + '"></i>')   // the room Compare lies in: no button stands in a button
+      + (f.verdict === 'worn' ? '' : '<i class="sp-fit-gap" aria-hidden="true">' + esc(t('details.pair_open')) + '</i>')   // the room Compare lies in: no button stands in a button
       + (word ? '<span class="sp-v is-' + MARK[f.verdict] + (f.verdict === 'best' ? ' is-best' : '') + '"><i></i>' + esc(word) + '</span>' : '')
       + ' <span class="sp-fit-w">' + esc(f.why || f.worn || t('stall.empty_slot')) + '</span>'
       + (f.diffs.length ? '<span class="sp-fit-d">' + bothWays(f.diffs, 4, (d) => d.up).map((d) => '<span class="' + (d.up ? 'is-gain' : 'is-loss') + '">' + esc(d.text) + '</span>').join('') + '</span>' : '')

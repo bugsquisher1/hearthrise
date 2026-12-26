@@ -1,0 +1,29 @@
+{
+ "calls": {
+  "g2": {
+   "slots_n": 64,
+   "job": "3772621d-0948-44d2-9275-f83d9f39056e",
+   "object": "f276cda2-0568-46e8-833f-27bb6c22a917",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "ash_briar",
+    "ash_sower",
+    "pit_rat",
+    "tanyard_flesher",
+    "hide_slinger"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 1716,
+   "balance_after_submit": 1716,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1654
+}

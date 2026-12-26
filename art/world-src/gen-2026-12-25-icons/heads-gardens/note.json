@@ -1,0 +1,29 @@
+{
+ "calls": {
+  "g1": {
+   "slots_n": 64,
+   "job": "ad4aae85-ca20-47c5-b0e2-a1ac63f272ff",
+   "object": "e42f0042-fce1-4ccf-974a-be2aae053047",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "seed_spitter",
+    "ash_carrier",
+    "yard_bull",
+    "sister_marl",
+    "mother_brannock"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 1729,
+   "balance_after_submit": 1729,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1713
+}

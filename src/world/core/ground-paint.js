@@ -125,7 +125,8 @@ const CLIFF = 26;   // px: how tall a peak's face stands
 /**
  * @param {object} o
  * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
- *   plan.by(x, y): the ground the map itself lays on a tile ('dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak', 'field' or null), for all that no street or yard names
+ *   plan.by(x, y): the ground the map itself lays on a tile ('dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak' or null), for all that no street or yard names
+ *   plan.plots: the plowed beds [x, y, w, h]
  * @param {{grass, dirt, cobble, gravel, water, sand, rock, field}} o.surfaces  surface()
  * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
  * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
@@ -137,8 +138,9 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
   const lines = (what) => plan.roads.filter((r) => r.of === what).flatMap((r) => r.pts.slice(1).map((q, i) => ({ p: px(r.pts[i]), q: px(q), half: r.w * T / 2 })));
   const boxes = (what) => plan.yards.filter((y) => y.of === what).map((y) => ({ box: y.rect.map((v) => v * T), r: (y.round ?? 1.5) * T }));
   const laid = { cobble: { lines: lines('cobble'), boxes: boxes('cobble') }, dirt: { lines: lines('dirt'), boxes: boxes('dirt') }, gravel: { lines: lines('gravel'), boxes: boxes('gravel') } };
+  const plots = (plan.plots || []).map((r) => ({ box: r.map((v) => v * T), r: 9 }));   // plowed beds: a spade's straight edge
   const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
-  const river = waterDepth(water, w, h, T), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak', 'field'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'), w, h)])) : null;
+  const river = waterDepth(water, w, h, T), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'), w, h)])) : null;
   function depth({ lines: L, boxes: B }, x, y) {
     let d = -400;
     for (const l of L) d = Math.max(d, l.half - toLine(x, y, l.p, l.q));
@@ -157,7 +159,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
     (x, y) => tiled('sand', x, y, 0) + (noise(x, y, 70, 21) - 0.5) * 30 + (noise(x, y, 24, 22) - 0.5) * 12,
     (x, y) => tiled('rock', x, y, 0) + (noise(x, y, 80, 23) - 0.5) * 34 + (noise(x, y, 26, 24) - 0.5) * 16,
     (x, y) => tiled('peak', x, y, 0) + (noise(x, y, 60, 25) - 0.5) * 20 + (noise(x, y, 18, 26) - 0.5) * 12,
-    (x, y) => tiled('field', x, y, -13) + (noise(x, y, 40, 27) - 0.5) * 8 + (noise(x, y, 12, 28) - 0.5) * 7,
+    (x, y) => depth({ lines: [], boxes: plots }, x, y) + (noise(x, y, 40, 27) - 0.5) * 7 + (noise(x, y, 12, 28) - 0.5) * 6,
   ];
 
   function shaded(x, y) {
@@ -220,14 +222,14 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
           if (gv > -30 && holds(S.gravel, stonyAt, gi, x, y, 2, 0)) { kind[o] = GRAVEL; col[o] = S.gravel.px[gi]; continue; }
           if (rv > 0) {
             const q = spot(S.rock, x, y), c = S.rock.px[q], up = at(fp, i, j - CLIFF);
-            if (pv > 0) { kind[o] = ROCK; col[o] = pv < 3 + S.rock.lum[q] * 0.1 ? lit[lit[c]] : lush - S.rock.lum[q] * 0.008 < 0.3 ? c : lit[c]; }
+            if (pv > 0) { kind[o] = ROCK; col[o] = pv < 3 + S.rock.lum[q] * 0.1 ? lit[lit[c]] : lit[c]; }
             else if (up > 0) { const f = S.rock.px[spot(S.rock, x, y >> 1)]; kind[o] = FACE; col[o] = up > CLIFF - 5 || noise(x, y >> 2, 7, 29) > 0.72 ? deep[f] : dark[f]; }
-            else { kind[o] = ROCK; col[o] = lush + S.rock.lum[q] * 0.009 > 0.78 ? lit[c] : lush - S.rock.lum[q] * 0.009 < 0.26 ? dark[c] : c; }
+            else { kind[o] = ROCK; col[o] = c; }
             continue;
           }
           if (sv + S.sand.lum[spot(S.sand, x, y)] * 0.1 > 0) {
             const q = spot(S.sand, x, y), c = S.sand.px[q], damp = wv + 16 + S.sand.lum[q] * 0.2 + (noise(x, y, 30, 34) - 0.5) * 14;
-            if (sv - 12 * noise(x, y, 26, 35) > 0 || S.grass.lum[spot(S.grass, x, y)] < 2) { kind[o] = SAND; col[o] = damp > 0 ? dark[c] : lush + S.sand.lum[q] * 0.02 > 0.8 ? lit[c] : c; continue; }
+            if (sv - 12 * noise(x, y, 26, 35) > 0 || S.grass.lum[spot(S.grass, x, y)] < 2) { kind[o] = SAND; col[o] = damp > 0 ? dark[c] : c; continue; }
           }
           if (wv > -5 + S.dirt.lum[spot(S.dirt, x, y)] * 0.05) { kind[o] = BANK; col[o] = deep[S.dirt.px[spot(S.dirt, x, y)]]; continue; }
           const ri = spot(S.grass, x, y), grass = -at(fd, i, j) + S.grass.lum[ri] * 0.35;

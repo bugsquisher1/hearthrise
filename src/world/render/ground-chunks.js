@@ -205,9 +205,17 @@ export function createGroundChunks(o) {
       const wide = Math.min(s.footprint[0], (s.frame[0] - 20) / T), deep = Math.min(s.footprint[1], 4);
       return [{ rect: [ob.x + (s.footprint[0] - wide) / 2, ob.y + s.footprint[1] - deep, wide, deep], cast: Math.min(72, s.frame[1] * 0.24) }];
     });
+    /* each plowed bed: a rectangle of the map's `plot` cells, from its first corner */
+    const plots = [], plot = (x, y) => x < m.w && y < m.h && own(x, y) === m.streets.plot, inPlot = (x, y) => plots.some(([a, b, c, d]) => x >= a && y >= b && x < a + c && y < b + d);
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (plot(x, y) && !inPlot(x, y)) {
+      let w = 1, h = 1;
+      while (plot(x + w, y) && !inPlot(x + w, y)) w++;
+      while (plot(x, y + h) && plot(x + w - 1, y + h)) h++;
+      plots.push([x, y, w, h]);
+    }
     const [hx, hy, hw, hh] = m.streets.hand;
     const by = (x, y) => m.streets.lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : m.streets.tiles[own(x, y)] || null);
-    return createGroundPainter({ plan: { ...m.streets, walls, by }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
+    return createGroundPainter({ plan: { ...m.streets, walls, by, plots }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
       water: (x, y) => { const k = own(x, y); return k === 'water' || k === 'deck'; }, keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
   }
   function store(key, c) {

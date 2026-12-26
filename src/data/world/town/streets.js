@@ -15,10 +15,12 @@ export const STREET_TEXTURES = Object.freeze(['grass', 'dirt', 'cobble', 'gravel
 
 export const STREETS = Object.freeze({
   /* the middle of town, [x, y, w, h], has its streets laid by the rows below alone; everywhere else the map's own ground says where the dirt, the
-     paving and the gravel lie (`tiles`), and the rows are laid over it. Sand, rock and plowed fields lie where the map has them, everywhere. The materials of `keep` stay the map's own tiles */
+     paving and the gravel lie (`tiles`), and the rows are laid over it. Sand and rock lie where the map has them, everywhere (`lots`), and so do the plowed
+     beds (`plot`), each a rectangle of its own. The materials of `keep` stay the map's own tiles */
   hand: Object.freeze([98, 4, 64, 60]),
   tiles: Object.freeze({ earth: 'dirt', cobble: 'cobble', flagstone: 'cobble', setts: 'cobble', gravel: 'gravel' }),
-  lots: Object.freeze({ sand: 'sand', beach: 'sand', rock: 'rock', cliff: 'rock', peak: 'peak', tilled: 'field' }),
+  lots: Object.freeze({ sand: 'sand', beach: 'sand', rock: 'rock', cliff: 'rock', peak: 'peak' }),
+  plot: 'tilled',
   keep: Object.freeze(['planks', 'deck']),
   roads: Object.freeze([
     /* the High Street */
@@ -28,8 +30,8 @@ export const STREETS = Object.freeze({
     road('cobble', 3.2, [130, 23.6], [127.2, 28], [126.6, 34], [128.6, 39], [131, 42]),
     road('cobble', 3, [154.6, 41], [156.8, 36], [157, 30], [154.6, 27]),
     road('cobble', 3.4, [142.5, 22], [142.5, 24.4]),
-    /* south, to the Barracks and the docks */
-    road('cobble', 3.4, [142, 58], [142.4, 64], [139, 70]),
+    /* south, past the Barracks' door to the docks */
+    road('cobble', 3.4, [146, 60], [146.8, 68], [144.6, 74], [144.5, 85]), road('cobble', 2.6, [146.6, 71.6], [138.6, 71.8]),
     /* the lanes */
     road('dirt', 2.6, [149, 24], [151, 19.6], [158, 19], [170, 20]),
     road('dirt', 2.4, [121, 52], [121.4, 58], [122, 66], [121, 78]),

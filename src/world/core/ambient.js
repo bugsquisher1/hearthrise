@@ -103,6 +103,8 @@ function lapsOf(laps, ground, w, h, T, name) {
     for (let k = -T; k <= T; k++) {
       const px = x + dx * k, py = y + dy * k;
       if (depth(px, py) < 3) continue;
+      const gx = Math.abs(depth(px + 4, py) - depth(px - 4, py)), gy = Math.abs(depth(px, py + 4) - depth(px, py - 4));
+      if (dx ? gx < gy : gy < gx) return;   // the painted bank turns here: the clip along its other side has it
       const cx = Math.floor((px + dx * 4) / T), cy = Math.floor((py + dy * 4) / T);
       if (k > -T && ground[cy * w + cx] === name) out.push({ id, px: px + ox, py: py + oy, phase: Math.floor((x + y) / 24) + (lifeHash(cx, cy, 5) % 3) });
       return;

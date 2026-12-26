@@ -33,10 +33,10 @@ export const STAKES = Object.freeze([[1, 11], [11, 20], [20, 30], [30, 40], [40,
   [124, 134], [134, 144], [144, 153], [153, 163], [163, 172], [173, 182], [182, 191], [191, 200], [201, 211], [217, 226], [226, 235], [236, 246]]);
 export const POST = Object.freeze([71, 86]);
 /* the column: the band's middle (frame x 32 of 64, the anchor), stakes' feet 11 px apart down a row, the last on the row's foot,
-   set alternately 7-9 px either side of the middle: two files of stakes, so each shows its whole point over the next one's shoulder
-   and the run reads as a wall of stakes, not one pole */
-const VW = 64, VH = 128, CX = 32, FEET = Object.freeze([9, 20, 31]);
-const JIGGLE = Object.freeze([-9, 8, -8, 9, -7, 8, -9, 7, -8, 9, -8, 8]);
+   in three files, each stake a third of a step behind the one beside it, so only points show over the next row's
+   and the run reads as a thicket of stakes, not one pole */
+const VW = 64, VH = 128, CX = 32, FEET = Object.freeze([5, 10, 15, 21, 26, 31]);
+const JIGGLE = Object.freeze([-10, 0, 10, -9, 1, 9, -10, -1, 10, -9, 0, 9]);
 
 /** The 256 x 96 strip from its eight slices. */
 export function strip(read) {
@@ -66,7 +66,7 @@ export function pieces(src) {
   const row = (k, last) => {
     const im = createImage(VW, VH);
     FEET.forEach((f, j) => {
-      const n = k * 3 + j;
+      const n = k * FEET.length + j;
       const which = last && j === FEET.length - 1 ? POST : STAKES[(n * 7 + 3) % STAKES.length];
       stand(im, src, which, CX + (last && j === FEET.length - 1 ? 0 : JIGGLE[n % JIGGLE.length]), VH - 32 + f);
     });

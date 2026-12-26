@@ -87,3 +87,10 @@
 :root[data-ui="iron"] .trl[data-short] .so-step[data-i="2"] > .so-step-f { top: 62px; }
 :root[data-ui="iron"] .trl[data-short] .so-step-f > .so-hero { width: 128px; height: 128px; }
 :root[data-ui="iron"] .trl[data-short="hunt"] .so-steps { display: none; }
+/* on a hunt, under its plate and the target's: the picture goes, and the last try is what gives way before the press */
+:root[data-ui="iron"] .trl[data-short="hunt"] .trl-room { display: none; }
+:root[data-ui="iron"] .trl[data-short="hunt"] .trl-name { padding: 0; }
+:root[data-ui="iron"] .trl[data-short="hunt"] .trl-jobs { margin: 6px 0 4px; }
+:root[data-ui="iron"] .trl[data-short="hunt"] .trl-job { min-height: 0; padding-block: 4px 6px; }
+:root[data-ui="iron"] .trl[data-short="hunt"] .trl-last { flex: 0 1 auto; min-height: 0; margin-top: 2px; overflow: hidden auto; }
+:root[data-ui="iron"] .trl[data-short="hunt"] .trl-go { padding-top: 2px; }

@@ -10,7 +10,7 @@
 //   BT-5 every group's allies wear pieces the game has, every Level has one group, and a week's boss changes on Monday 00:00 UTC
 //   BT-6 an ordinary hero stands on the Damage board to the end; no hero outlasts the other two
 //
-// ci-step: Boss Trials: the fight and its scores
+// ci-step: db-replay-4 | Boss Trials - the fight and its scores
 // ci-run: node tests/boss-trials.mjs
 import { isMain } from './_is-main.mjs';
 import { readFileSync } from 'node:fs';

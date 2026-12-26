@@ -16,7 +16,7 @@
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-// ci-step: db-replay-4 | Boss Trials: a try from the press to the board (3231)
+// ci-step: db-replay-4 | Boss Trials - a try from the press to the board (3231)
 // ci-run: node tests/boss-trials-server.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/boss-trials-server.mjs --mutate
 import { gunzipSync } from 'node:zlib';

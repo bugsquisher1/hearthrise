@@ -588,7 +588,7 @@ const mutants = [
   { name: 'the wave Stuns nobody', case: 'talents-restoration', edits: [['src/core/hunt/big-moves.js', 'if (movable(inst, m)) stunFrom(inst, sc, u, m, row.wave.ms);', ';']] },
   { name: 'the wand lifts nobody', case: 'signatures-3', edits: [['src/core/hunt/big-moves.js', '&& movable(inst, m) && stunFrom(', '&& false && stunFrom(']] },
   { name: 'the Favored Enemy is worth half', case: 'hearth', edits: [[RR, 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;', 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp / 2;']] },
-  { name: 'a Trait card promises more than its rank gives', case: 'traits', edits: [['src/data/gear-steps.js', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5])', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 5])']] },
+  { name: 'a Trait card promises more than its rank gives', case: 'traits', edits: [['src/data/gear-steps.js', 'shownPct: Object.freeze({ rank: Object.freeze([3, 5, 7])', 'shownPct: Object.freeze({ rank: Object.freeze([3, 5, 10])']] },
   { name: 'a meal card says more than the meal gives', case: 'gear', edits: [[AM, '(ratioAt(steps) - 1) * 100;', '(ratioAt(steps) - 1) * 150;']] },
   { name: 'a Signature gives half the shield its card says', case: 'signatures-2', edits: [['src/data/signatures.js', "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }", "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 30 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 30 }"]] },
   { name: 'better ammo hits no harder than its half', case: 'supplies', edits: [[AM, ': source.ammoSt || 0) + mightSteps(source);', ': (source.ammoSt || 0) / 2) + mightSteps(source);']] },

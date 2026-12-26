@@ -250,8 +250,8 @@ async function pure(base) {
     const two = { base: 'iron_sword', slot: 'weapon', rarity: 'rare', traits: [{ id: 'file_breaker', rank: 3 }, { id: 'hasks_bargain', rank: 2 }] };
     const tip = TIP.tipHtml('iron_sword', { piece: two });
     const lines = tip.match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || [];
-    if (lines.length !== 2 || !lines[0].includes('<small>File Breaker III</small>+3.5% area damage when hitting 3+ enemies')
-      || !lines[1].includes('<small>Hask&#39;s Bargain II</small>+4.5% damage below 90% health, but +2.5% damage taken') || /\{(pct|gain)\}/.test(tip)) {
+    if (lines.length !== 2 || !lines[0].includes('<small>File Breaker III</small>+7% area damage when hitting 3+ enemies')
+      || !lines[1].includes('<small>Hask&#39;s Bargain II</small>+9.5% damage below 90% health, but +5% damage taken') || /\{(pct|gain)\}/.test(tip)) {
       out.push('IS-2 a Rare\'s card names its Traits as ' + JSON.stringify(lines));
     }
     if (/hw-tip-trait/.test(TIP.tipHtml('steel_sword', {})) || /hw-tip-trait/.test(TIP.tipHtml(sig, {})) || /hw-tip-trait/.test(TIP.tipHtml('iron_sword', { piece: { base: 'iron_sword', signature: sig } }))) {
@@ -260,7 +260,7 @@ async function pure(base) {
     /* (lane/d-tower-chests 2026-12-10) a plain item that always carries a Trait (a Tower weapon, traits.js fixedOn) names it on its card
        like a Rare does, so the chest's best find says what it is for */
     const fixed = (TIP.tipHtml('bierguard_sword', {}).match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || []);
-    if (fixed.length !== 1 || !fixed[0].includes('<small>Pruning Cut III</small>+3.5% damage vs targets below 50% health')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
+    if (fixed.length !== 1 || !fixed[0].includes('<small>Pruning Cut III</small>+7% damage vs targets below 50% health')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
   }
   /* (lane/tower-trait-reads) a Tower weapon reads as the Rare it is, the way a Trait piece does: framed in the bag, named with its Trait and
      rank on every list (piece-words.js nameWithTraits: the pocket, the compare's worn side), "Rare" on its kind line and its worn slot; a
@@ -388,7 +388,7 @@ const MUTANTS = [
   ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of traitRules(opt.piece)) h +="],
   ['a plain item reads as no piece', 'src/shell/piece-words.js', "(typeof p === 'string' ? itemTraits(p) : ", "(typeof p === 'string' ? [] : "],
   ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],
-  ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', dec(shown.tradeGain[i]))", ''],
+  ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', dec(traitSizeOf(TRAITS[id]).gainShown[i]))", ''],
   ['a Signature reads as unsellable stock', 'src/shell/item-lore.js', '  if (!ITEMS[id] && Object.hasOwn(SIGNATURES, id)) {', '  if (false) {'],
   ['the frame is drawn over the icon', 'src/styles/hunt.css', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: relative; }', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: static; }'],
 ];

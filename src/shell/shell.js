@@ -61,7 +61,7 @@ import { mountContextMenu } from './context-menu.js'; import { itemMenus } from 
 import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
-import { endSoon, openEnd, standOver } from './last-stand.js';
+import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
 import { leftDockOf, clearPart, softPart, plateUnder, nameUnder, framesUnder, PLATE_RISE, cornersOf, slideBar } from './iron-place.js';
@@ -459,7 +459,7 @@ export function mountShell(root, o) {
   const offLoops = calmLoops(doc), offWm = wm.subscribe(onWm), offAsks = followAsks(wm, () => uiIron(doc));
   wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row))); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
-  const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); }); const report = endSoon(host, () => openEnd(ctx, wm, uiIron(doc)));
+  const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });
 
   /* A freshly ended hunt opens its summary, once (summary-recorder.js takeFresh), unless the hero died: the death popup
      comes first, and its "Hunt summary" button opens it (Tyler 2026-10-19). Here, not in the hunt bar: the bar leaves
@@ -468,7 +468,7 @@ export function mountShell(root, o) {
     const cs = ctx.character;
     /* ...and a new hunt that starts closes the last one's (playtest v0.2.127: it stayed open over the next hunt) */
     if (cs && takeStarted(cs) && wm.isOpen('hunt-summary')) wm.close('hunt-summary');
-    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) report.ask();
+    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) queueMicrotask(() => openEnd(ctx, wm, uiIron(doc)));
   }
 
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */
@@ -588,7 +588,7 @@ export function mountShell(root, o) {
       offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
-      host.clearInterval(ticker); report.stop();
+      host.clearInterval(ticker);
       doc.removeEventListener('keydown', onKey); offShield(); pressHold.destroy();
       phoneMq.removeEventListener('change', onSizeClass);
       host.removeEventListener('resize', onResize);

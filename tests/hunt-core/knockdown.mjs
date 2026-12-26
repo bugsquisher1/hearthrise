@@ -2,7 +2,7 @@
 //
 //   falls        a tank a Brute's marked wind-up strikes is Knocked Down for the status's time; no other role falls, no other kind of monster does it
 //   stays-up     Stand Fast holds it up; a second hit inside the clock does nothing; a hero with nobody else standing never falls
-//   turns        the three nearest enemies on it take the other front fighter, held no longer, the fourth stays; with no front fighter they take the back row
+//   turns        the nearest enemies on it (the role's `turns`) take the other front fighter, held no longer, the rest stay; with no front fighter they take the back row
 //   down         a hero on the ground casts nothing and swings at nothing, and does both again once it stands
 //   both-paths   the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, with tanks on the ground in it
 import { join } from 'node:path';
@@ -54,8 +54,8 @@ const cases = {
   turns: async (M) => {
     const who = async (mates) => { const x = await pack(M, { mates }); x.hit(); return x.mons.map((m) => m.target + ':' + m.holdMs).join(' '); };
     const front = await who(['mage', 'melee_dps']), back = await who(['mage']);
-    if (front !== '3:0 3:0 3:0 1:4000') return 'with a second front fighter: ' + front;
-    return back === '2:0 2:0 2:0 1:4000' ? null : 'with none: ' + back;
+    if (front !== '3:0 1:4000 3:0 1:4000') return 'with a second front fighter: ' + front;
+    return back === '2:0 1:4000 2:0 1:4000' ? null : 'with none: ' + back;
   },
   down: async (M) => {
     const x = await pack(M, { bar: ['power_strike'] }), D = await of(M, 'src/core/hunt/damage.js');

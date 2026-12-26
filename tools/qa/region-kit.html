@@ -24,9 +24,10 @@ import { createBook } from '../../src/world/core/book.js';
 import { compileMap } from '../../src/world/core/map-compile.js';
 import { createCanvasBackend } from '../../src/world/render/canvas-backend.js';
 import { mapRowOf } from '../../src/data/world/maps/index.js';
+import { ATLAS_SETS } from '../../src/data/world/atlas-sets.js';
 import { REGION_KITS } from '../../src/data/world/region-kits.js';
 import { OUTFITS } from '../../src/data/hunt-outfits.js';
-import { openManifest } from '../../src/data/world/art-budget.js';
+import { openManifest, sheetOf } from '../../src/data/world/art-budget.js';
 import { BUILD } from '../../src/build-info.js';
 
 const q = new URLSearchParams(location.search);
@@ -43,9 +44,9 @@ const list = (k) => (q.get(k) || '').split(';').filter(Boolean).map((s) => s.spl
 
 /* the shipped sets, then any unshipped ones an art lane left in a folder */
 const o = { doc: document, version: BUILD.cache };
-const manifests = await loadManifests(o);
+const manifests = await loadManifests(o, ATLAS_SETS);   // every set: a ground's own sheets are not in the town's first load
 const art = createSceneImages(o);
-await art.ensure(Object.keys(manifests));
+await art.ensure(Object.keys(manifests).flatMap((set) => [set, ...(manifests[set].pages || []).map((_, i) => sheetOf(set, i + 2))]));   // and a full set's later sheets
 const extra = (q.get('extra') || '').split(',').filter(Boolean), from = q.get('from') || '';
 for (const set of extra) {
   manifests[set] = openManifest(await (await fetch(from + '/atlas-' + set + '.json', { cache: 'reload' })).json());

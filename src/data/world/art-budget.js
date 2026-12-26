@@ -157,12 +157,15 @@ export const CLASSES = Object.freeze({
   // A long floor hearth (Krell's Hall Fire): a low stone trough of logs and flame four tiles wide, resting along its whole length.
   // It is fire, so it casts no shadow. Its flicker and its flare are clips of the one sprite.
   hallfire: row({ body: [20, 40], measure: 'h', maxW: 128, contact: 'solid', shadow: null, layer: 'prop' }),
+  // A heap thrown up against a wall (the Mill Cellar's den, 2026-12-25): sacks and staves nearly three tiles across, higher than a hero's waist.
+  heap: row({ body: [48, 76], measure: 'h', maxW: 96, contact: 'touch', shadow: 'ellipse', layer: 'prop' }),
   // A trunk lying on the ground (the Meadowbrook's fallen log): long and low, it rests along its length.
   log: row({ body: [14, 24], measure: 'h', maxW: 64, contact: 'solid', shadow: 'ellipse', layer: 'prop' }),
   // A LAYER of a composite prop drawn over its base at the base's anchor (the house training dummy's plates, arms and target):
   // it hangs on the base, so it never meets the floor itself, casts no shadow of its own and may be any size the base is.
   part: row({ body: [4, 72], measure: 'max', raw: true, contact: 'raised', shadow: null, layer: 'prop' }),
-  hanging: row({ body: [6, 40], measure: 'h', raw: true, contact: 'raised', shadow: null, layer: 'wall' }),
+  // Hung on a wall's face, up to the whole face and its beam (the Mill Cellar's stair and grain chute, 2026-12-25: 84 px).
+  hanging: row({ body: [6, 84], measure: 'h', raw: true, contact: 'raised', shadow: null, layer: 'wall' }),
   // A combat effect (a slash, a heal, a cast): one non-directional clip in its own cropped
   // frame (the sidecar's `frame`), its anchor the point it centres on (the target's chest,
   // a projectile's tip). It never touches the floor and casts no shadow; frames may be

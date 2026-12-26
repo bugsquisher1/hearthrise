@@ -307,8 +307,10 @@ async function pureRules(M) {
       }
       /* A RELOAD CARRIES ON: short visits, a page each, hear a new tip every time until all are heard (the Blessing tip came first on every load) */
       kept.clear();
-      const loads = [];
-      for (let i = 0; i < 12; i++) loads.push((await visit({ done: true, lv: 12 }, CRIER_CLOCK.firstMs)).out.map((x) => x.key).join());
+      const loads = [], draw = Math.random;
+      /* the draw held on the first of the tips still unheard: twelve free draws of thirty repeat only nine times in ten, so a page that forgot what was heard could pass by luck */
+      Math.random = () => 0;
+      try { for (let i = 0; i < 12; i++) loads.push((await visit({ done: true, lv: 12 }, CRIER_CLOCK.firstMs)).out.map((x) => x.key).join()); } finally { Math.random = draw; }
       if (new Set(loads).size !== loads.length || loads.includes('')) fail('TC-10 twelve page loads repeat a tip: ' + loads.join(' > '));
       /* ...and with no Blessing held too, where the Blessing line is one among them */
       kept.clear();

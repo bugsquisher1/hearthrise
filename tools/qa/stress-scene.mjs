@@ -19,6 +19,7 @@
 //   await s.close();                             // s.world, s.sql, s.uid for anything else (a setting's row, a second party)
 // A helper and a tool, no guard. Not covered: a party of four different players, and the closed grounds' bosses.
 // ════════════════════════════════════════════════════════════════════════
+import { isMain } from '../../tests/_is-main.mjs';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -176,7 +177,7 @@ export async function film(p, secs, to) {
   return { file: to + '.mp4', frames: shots.length, fps: Math.round((shots.length - 1) / (shots[shots.length - 1][1] - shots[0][1])) };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
   const ground = arg('ground', 'wickstead'), out = arg('out', 'art/review/stress'), sizes = arg('sizes', Object.keys(SIZES).join(',')).split(',');
   const bad = sizes.find((s) => !SIZES[s]);

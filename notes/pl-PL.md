@@ -69,7 +69,11 @@
 
 **Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.
 
-**Nowe potwory w Kanałach.** Potwory w Kanałach i Król Szczurów mają nowy wygląd i animacje, podobnie jak Szczur w Piwnicy Młyna. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
+**Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
+
+**Piwnica Młyna i Kanały narysowane od nowa.** Oba łowiska mają nowe podłogi, ściany i pomieszczenia.
+
+**Liczby obrażeń już na siebie nie nachodzą.** W dużej walce każda liczba ma własne miejsce i zostaje tam, aż zniknie.
 
 **Nowe ikony przedmiotów.** Setki broni, części pancerza oraz przedmiotów Rzadkich i Unikatowych mają nowe ikony, więc rozpoznasz każdy z nich bez najeżdżania kursorem.
 
@@ -84,6 +88,8 @@
 - Analiza polowania liczy złoto zdobyte w Płonącej Wieży.
 - XP/h drużyny jest poprawne dla bohatera, który dołącza lub wraca do trwającego polowania.
 - Czat klanu podaje nazwę unikatu zdobytego przez bohatera.
+- Rzut Tarczą uruchamia też efekt przedmiotu Pawęż Chorążego.
+- Drużyna nie stoi już w miejscu, gdy bohater dystansowy zostanie w tyle.
 - Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
 - Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
 - Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.

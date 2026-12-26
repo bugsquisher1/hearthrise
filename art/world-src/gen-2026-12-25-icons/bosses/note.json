@@ -544,5 +544,131 @@
   "prompt": "Lord Krell, a cruel old warlord boss, facing the viewer, seen slightly from above, full body standing. A gaunt lined face, a crown of tall black iron spikes, a white beard down to his belt, heavy pale gold plate armor with a sun on the chest, a massive dark fur cloak with a deep red lining spread wide behind him. One long broad golden sword held in one hand with the tip near the ground. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
   "status": "completed",
   "usage": 5
+ },
+ "color_sergeant_low-111": {
+  "job": "96de1a72-3459-40d5-b8c7-c2ebd580d2fe",
+  "seed": 111,
+  "prompt": "The Color Sergeant, a drowned dead soldier grown into the riverbed, extremely wide and low like a giant crab, crouched on all fours with huge thick forearms planted far apart, his back one great domed shell of corroded turquoise green copper breastplates and round helmets fused together with river shells and mud, a small bare skull face low at the front under the shell's rim, a wet red and white striped company flag wrapped tight round his body and dragging behind him. No pole, no staff, no weapon, much wider than he is tall. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "color_sergeant_low-112": {
+  "job": "f221b905-d670-4d61-b2a8-70da5adba820",
+  "seed": 112,
+  "prompt": "The Color Sergeant, a drowned dead soldier grown into the riverbed, extremely wide and low like a giant crab, crouched on all fours with huge thick forearms planted far apart, his back one great domed shell of corroded turquoise green copper breastplates and round helmets fused together with river shells and mud, a small bare skull face low at the front under the shell's rim, a wet red and white striped company flag wrapped tight round his body and dragging behind him. No pole, no staff, no weapon, much wider than he is tall. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "color_sergeant_wrapped-115": {
+  "job": "2bb28b5e-7853-42ba-8f08-06b998012520",
+  "seed": 115,
+  "prompt": "The Color Sergeant, a bloated drowned dead soldier wrapped from head to knee in a soaking red and white striped company flag like a burial cloth, very short and very wide, a hunched mound of a body with no neck, only a skull face showing in a gap of the cloth, two enormous corroded turquoise green copper gauntlets hanging to the ground like clubs, river weed and shells on him. No pole, no staff, no shield. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "muster_knight_mounted-121": {
+  "job": "13f42c2c-5c77-431f-a370-313ff17a6757",
+  "seed": 121,
+  "prompt": "The Barrow Knight, a mounted enemy: a dead knight in full dark silver burial plate armor with a closed helmet and cold blue light in the visor, riding a skeleton war horse in rusted horse armor and a torn dark blue burial cloth, the knight and horse one compact solid shape, a heavy lance held low along the horse's side, grave dirt and pale roots hanging off both of them. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "gatekeeper_gate-132": {
+  "job": "d33d5034-3a28-46fc-bb4f-78caa99d628f",
+  "seed": 132,
+  "prompt": "The Gatekeeper, an enormous living man in black iron armor, nearly as wide as he is tall, a small bald head with a heavy jaw sunk between his shoulders, a whole iron portcullis gate strapped to his left arm as a shield taller than himself, a great ring of huge keys on his belt, a smoking black iron pitch bucket on a chain in his right hand. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "muster_knight_mounted-123": {
+  "job": "2d1a9d16-351a-43e9-a51c-4bc06d6d15d5",
+  "seed": 123,
+  "prompt": "The Barrow Knight, a mounted enemy: a dead knight in full dark silver burial plate armor with a closed helmet and cold blue light in the visor, riding a skeleton war horse in rusted horse armor and a torn dark blue burial cloth, the knight and horse one compact solid shape, a heavy lance held low along the horse's side, grave dirt and pale roots hanging off both of them. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "foreman_hobb_ridden-126": {
+  "job": "ccbc9720-4853-40a2-9ca6-248541530df3",
+  "seed": 126,
+  "prompt": "Hobb the foreman, a small mean old ogre no bigger than a child with a big nose and a leather cap, sitting high on the shoulders of a gigantic dull gray green ogre who is his mount, the giant wearing a wooden log yoke like a saddle and a sack over his head, the small foreman pointing forward with one hand and holding the reins with the other, the giant holding one huge long two handled timber saw across his body. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "provost_gallows-127": {
+  "job": "369f7422-bda3-41e3-b1be-7f822875e926",
+  "seed": 127,
+  "prompt": "The Provost, a dead military hangman three times the height of a man, very tall and very thin, burnt black bones with orange embers glowing in the cracks, a wide brimmed iron helmet, a whole wooden gallows beam strapped across his back and shoulders, three small burning skulls hanging from the beam on ropes and swinging beside his head, a long charge scroll in one bony hand, a heavy iron hook in the other. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "color_sergeant_low-113": {
+  "job": "5b255727-7228-43bd-967c-adea382a4ddd",
+  "seed": 113,
+  "prompt": "The Color Sergeant, a drowned dead soldier grown into the riverbed, extremely wide and low like a giant crab, crouched on all fours with huge thick forearms planted far apart, his back one great domed shell of corroded turquoise green copper breastplates and round helmets fused together with river shells and mud, a small bare skull face low at the front under the shell's rim, a wet red and white striped company flag wrapped tight round his body and dragging behind him. No pole, no staff, no weapon, much wider than he is tall. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "gatekeeper_gate-131": {
+  "job": "ddeaf002-29d9-4b1f-9818-2a8f3dd42f0f",
+  "seed": 131,
+  "prompt": "The Gatekeeper, an enormous living man in black iron armor, nearly as wide as he is tall, a small bald head with a heavy jaw sunk between his shoulders, a whole iron portcullis gate strapped to his left arm as a shield taller than himself, a great ring of huge keys on his belt, a smoking black iron pitch bucket on a chain in his right hand. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "muster_knight_mounted-122": {
+  "job": "ebd3c732-12ac-4df8-a9c7-b5e51b96771c",
+  "seed": 122,
+  "prompt": "The Barrow Knight, a mounted enemy: a dead knight in full dark silver burial plate armor with a closed helmet and cold blue light in the visor, riding a skeleton war horse in rusted horse armor and a torn dark blue burial cloth, the knight and horse one compact solid shape, a heavy lance held low along the horse's side, grave dirt and pale roots hanging off both of them. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "gatekeeper_gate-130": {
+  "job": "2fd0548b-e3c7-4f22-b970-c950120edd75",
+  "seed": 130,
+  "prompt": "The Gatekeeper, an enormous living man in black iron armor, nearly as wide as he is tall, a small bald head with a heavy jaw sunk between his shoulders, a whole iron portcullis gate strapped to his left arm as a shield taller than himself, a great ring of huge keys on his belt, a smoking black iron pitch bucket on a chain in his right hand. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "provost_gallows-129": {
+  "job": "05eec065-e154-4dff-9990-428348b7ad53",
+  "seed": 129,
+  "prompt": "The Provost, a dead military hangman three times the height of a man, very tall and very thin, burnt black bones with orange embers glowing in the cracks, a wide brimmed iron helmet, a whole wooden gallows beam strapped across his back and shoulders, three small burning skulls hanging from the beam on ropes and swinging beside his head, a long charge scroll in one bony hand, a heavy iron hook in the other. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "foreman_hobb_ridden-125": {
+  "job": "9f23a684-b37e-4d4a-ac00-2cc6caa13dd5",
+  "seed": 125,
+  "prompt": "Hobb the foreman, a small mean old ogre no bigger than a child with a big nose and a leather cap, sitting high on the shoulders of a gigantic dull gray green ogre who is his mount, the giant wearing a wooden log yoke like a saddle and a sack over his head, the small foreman pointing forward with one hand and holding the reins with the other, the giant holding one huge long two handled timber saw across his body. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "color_sergeant_wrapped-116": {
+  "job": "bcfe3673-e9d0-4a86-9bea-d548c0a4498a",
+  "seed": 116,
+  "prompt": "The Color Sergeant, a bloated drowned dead soldier wrapped from head to knee in a soaking red and white striped company flag like a burial cloth, very short and very wide, a hunched mound of a body with no neck, only a skull face showing in a gap of the cloth, two enormous corroded turquoise green copper gauntlets hanging to the ground like clubs, river weed and shells on him. No pole, no staff, no shield. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "color_sergeant_wrapped-114": {
+  "job": "b1d4c71d-813b-46ac-9332-9a20456ac94f",
+  "seed": 114,
+  "prompt": "The Color Sergeant, a bloated drowned dead soldier wrapped from head to knee in a soaking red and white striped company flag like a burial cloth, very short and very wide, a hunched mound of a body with no neck, only a skull face showing in a gap of the cloth, two enormous corroded turquoise green copper gauntlets hanging to the ground like clubs, river weed and shells on him. No pole, no staff, no shield. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "provost_gallows-128": {
+  "job": "1cab5d44-e9b6-436d-b0ab-ca52cd11fb1f",
+  "seed": 128,
+  "prompt": "The Provost, a dead military hangman three times the height of a man, very tall and very thin, burnt black bones with orange embers glowing in the cracks, a wide brimmed iron helmet, a whole wooden gallows beam strapped across his back and shoulders, three small burning skulls hanging from the beam on ropes and swinging beside his head, a long charge scroll in one bony hand, a heavy iron hook in the other. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
+ },
+ "foreman_hobb_ridden-124": {
+  "job": "9f1cb8ab-5cdc-4f65-a71f-2571f2206691",
+  "seed": 124,
+  "prompt": "Hobb the foreman, a small mean old ogre no bigger than a child with a big nose and a leather cap, sitting high on the shoulders of a gigantic dull gray green ogre who is his mount, the giant wearing a wooden log yoke like a saddle and a sack over his head, the small foreman pointing forward with one hand and holding the reins with the other, the giant holding one huge long two handled timber saw across his body. Facing the viewer, seen slightly from above, full body. Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture.",
+  "status": "completed",
+  "usage": 5
  }
 }

@@ -4,7 +4,7 @@
 // What a hero has learned lives on the server (hero_talents); the client reads the `talents` section (src/session/talent-sections.js) and sends
 // one intent a press. A build goes as it should stand, never a point count or a Level: the server counts and judges it.
 //   learnTalents(account, cs, weapon, build, hearth, favored)   hr_talent_learn: more points placed, a switched pick, another Favored Enemy
-//   setExpertise(account, cs, id)              hr_talent_expertise_set (3170-armor-expertise.sql): the hero's one Armor Expertise, free, in town
+//   setExpertise(account, cs, id)              hr_talent_expertise_set (3195-armor-expertise.sql): the hero's one Armor Expertise, free, in town
 //   setTalentAuto(account, cs, weapon, road)    hr_talent_auto_set: follow Road `road` (every point left is placed now, every new one as it comes),
 //                                               or null: off. A setting the server holds
 //   resetTalents(account, cs, price)            hr_talent_reset: every point back, at the section's quoted price, sent back only to be compared

@@ -193,7 +193,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
   if (type === 'mouseover' || type === 'mouseout') {
     if (action !== 'ah-cell' || sc.drag) return false;
     const x = type === 'mouseover' ? resolve(ctx, el.getAttribute('data-key')) : null;
-    if (x && x.piece) attr(el, 'title', nameWithTraits(x.piece)); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character });
+    if (x && x.piece) showTip(ctx.doc, el, x.id, { piece: x.piece }); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character });
     else if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc);
     return false;
   }

@@ -2,7 +2,7 @@
 
 **RETIRED FROM THE DROPS, 2026-12-26 (Tyler: "an Iron Platebody is just an Iron Platebody, so they stack").** A plain row lands as itself: no Fine piece, no cut, in a hunt or in a cache. What replaced the choice:
 
-- **Armor Expertise** (`src/data/roads.js` EXPERTISE, `3170-armor-expertise.sql`): one free bonus for the whole hero, picked under The Hearth in Talents, changed in town: Defense (8% less damage taken), Dodge (8%) or Critical Chance (+5%). Sword and Shield starts on Defense, every other weapon type on Critical Chance. A draw for Dodge is made only for a hero that picked it.
+- **Armor Expertise** (`src/data/roads.js` EXPERTISE, `3195-armor-expertise.sql`): one free bonus for the whole hero, picked under The Hearth in Talents, changed in town: Defense (8% less damage taken), Dodge (8%) or Critical Chance (+5%). Sword and Shield starts on Defense, every other weapon type on Critical Chance. A draw for Dodge is made only for a hero that picked it.
 - **A Rare carries Fine's three item Levels** (`GEAR_STEPS.rarityLevels` 13 / 23 / 33). The items whose row is their rarity (Tower weapons, Catacombs pieces, a fixed Trait) move with it.
 - **Owned Fine and cut pieces stay as they are**: worn, marked, sold at the same price. Everything below still describes them, except how they dropped.
 

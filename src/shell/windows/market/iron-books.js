@@ -12,6 +12,7 @@ import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
+import { marksOf, traitMark } from '../../trait-tip.js';
 import { twinKeys } from '../../market-model.js';
 import { critShort, critName } from '../../market-wanted.js';
 import { slotGlyph } from './wanted.js';
@@ -49,7 +50,7 @@ export function patchMine(v) {
   rows(root.querySelector('[data-l="mrares"]'), pieces, {
     key: (l) => l.id,
     build: (l) => rowEl(ctx, 'minep', l.piece, {}, [['left', 'r'], ['do', 'r', ink('mk-cancel', { 'data-listing': l.id })], ['ask', 'r g is-acct']], { two: true, plain: true, rarity: l.piece.rarity }),
-    patch: (li, l) => { setRow(li, pieceName(l.piece), pieceSmall(l.piece)); text(cell(li, 'left'), leftShort(l.expiresAt, now)); text(cell(li, 'ask'), gp(l.ask)); patchCancel(li, sc, 'mk-cancel', l.id); },
+    patch: (li, l) => { attr(li, 'data-traits', traitMark(marksOf(l.piece)) || null); setRow(li, pieceName(l.piece), pieceSmall(l.piece)); text(cell(li, 'left'), leftShort(l.expiresAt, now)); text(cell(li, 'ask'), gp(l.ask)); patchCancel(li, sc, 'mk-cancel', l.id); },
   });
   noneIn(root, 'mgoods', goods.length ? '' : mine ? t('market.mi_nothing_listed') : t('market.mi_loading'));
   noneIn(root, 'mrares', pieces.length ? '' : mine ? t('market.mi_nothing_listed') : t('market.mi_loading'));

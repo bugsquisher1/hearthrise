@@ -36,6 +36,7 @@ export const PLANTS = Object.freeze([
   ['town_shrub_low', 116, 21],
   ['town_shrub_low', 120, 21],
   ['town_well', 105, 29],
+  ['town_firewood', 111, 47], ['town_fish_rack', 128, 55],
   ['town_barrels', 130, 41],
   ['town_firewood', 128, 29],
   ['town_handcart', 130, 45],

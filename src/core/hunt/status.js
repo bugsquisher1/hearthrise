@@ -48,6 +48,7 @@ import { cheb } from './grid.js';
 import { ABILITIES, isMove } from '../../data/abilities.js';
 import { lastsFor } from './trait-acts.js';
 import { keptFor } from './signature-moves.js';
+import { noteMove } from './imbue-tally.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -78,7 +79,7 @@ export function stackScale(row, source, unit) {
   if (!Number.isInteger(tier) || tier < 1 || tier > row.tierPermille.length) {
     throw new Error('status: rune tier ' + tier + ' is outside 1..' + row.tierPermille.length + ' for ' + row.id);
   }
-  if (!ticks(row) && !row.thorns) return row.tierPermille[tier - 1];
+  if (!ticks(row) && !row.thorns && !row.releases) return row.tierPermille[tier - 1];
   return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));
 }
 
@@ -383,6 +384,16 @@ export function tickStatuses(inst, sc) {
     const gone = new Set(list.filter((st) => st.left <= 0).map((st) => st.s));
     unit.statuses = list.filter((st) => st.left > 0);
     for (const id of gone) if (!countOf(unit, id)) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: id }));
+    const held = list.filter((st) => st.left <= 0 && rowOf(st).releases > 0);
+    if (held.length) release(inst, sc, unit, held);
+  }
+}
+
+/* WHAT A HERO HELD BACK (statuses.js `releases`, Give It Back): each stack's share of its blow, on every monster in the fight within that many tiles */
+function release(inst, sc, u, held) {
+  const row = rowOf(held[0]), amount = Math.floor(held.reduce((a, st) => a + st.scale, 0) / 1000);
+  for (const m of inst.world.units.filter((o) => o.alive === true && isMonster(o) && Number.isInteger(o.target) && cheb(o, u) <= row.releases).sort((a, b) => a.id - b.id)) {
+    if (m.alive === true) noteMove(inst, u, 'give_it_back', landHit(inst, sc, u, m, Math.max(1, amount), null, { id: 'give_it_back' }).dmg);
   }
 }
 

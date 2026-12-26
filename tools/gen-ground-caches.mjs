@@ -42,9 +42,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    the sixteen are in their grounds' caches, so it stands after 2800. */
 /* 2823-early-weapons-ground-caches-catalogue.generated.sql (claude/project-thread-pff25g, 2026-12-25): the file before it carried whole, with the first weapons of Meadowbrook Thicket and Wickstead (src/data/base-drops.js FIRST_WEAPONS). ORDER: any. EDGE: before the engine that drops them. */
 /* 3125-first-adventure-ground-caches-catalogue (The First Adventure, 2026-12-25): 2823 is history by then and this forward file carries it whole. */
-/* 3171-plain-gear-ground-caches-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: plain pieces stack): the file before it carried whole; a cache's
+/* 3196-plain-gear-ground-caches-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: plain pieces stack): the file before it carried whole; a cache's
    gear offer is the plain piece, where it was the Fine one. EDGE-ORDER: either (no engine reads it). */
-export const OUT_NAME = '3171-plain-gear-ground-caches-catalogue.generated.sql';
+export const OUT_NAME = '3196-plain-gear-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

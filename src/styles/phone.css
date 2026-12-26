@@ -176,7 +176,8 @@
 :root[data-phone] #panel-world .hs-widget.is-launchers { position: static; min-width: 0; min-height: 0; pointer-events: none; }
 :root[data-phone] .hs-launchers { position: static; visibility: hidden; pointer-events: none; }
 :root[data-phone] .hs-launchers > .hs-pointer { visibility: visible; }
-:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(142px + env(safe-area-inset-bottom)); width: auto; max-width: 460px; margin: 0 auto; pointer-events: auto; translate: none; }
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(142px + env(safe-area-inset-bottom)); width: auto; max-width: 460px; margin: 0 auto; max-height: max(150px, 100dvh - 300px); pointer-events: auto; translate: none; }   /* its own room: a notice over it leaves it none (--coach-room) */
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: max(60px, 100dvh - 400px); overflow-y: auto; }
 :root[data-phone] #app :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: visible; }   /* the page's foot is its place, whatever it speaks of */
 :root[data-phone] .hs-pointer::before { display: none; }
 :root[data-phone]:not([data-sheet="hunt"], [data-sheet="menu"]) .is-short-room > .hs-pointer:not(.is-min) { display: grid; }   /* a notice never takes its room here */

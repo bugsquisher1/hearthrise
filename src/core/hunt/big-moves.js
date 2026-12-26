@@ -127,7 +127,7 @@ export function gatherOf(u, row, atMs) {
 const BIG_APART_MS = 1200;
 
 /** Must hero `u`'s cast of `row` wait for the big move a party mate has just made? */
-export const waitsTurn = (inst, u, row, atMs) => (!!row.leap || twiceOf(u, row, atMs) !== null || gatherOf(u, row, atMs) !== null) && mateMoves(inst, u, atMs);
+export const waitsTurn = (inst, u, row, atMs) => (!!row.leap || !!row.tree || twiceOf(u, row, atMs) !== null || gatherOf(u, row, atMs) !== null) && mateMoves(inst, u, atMs);
 const mateMoves = (inst, u, atMs) => livingOf(inst, sideOf(u)).some((o) => o !== u && readyAt(o, '~big') > atMs);
 export const tookTurn = (u, atMs) => clock(u, '~big', atMs + BIG_APART_MS);
 

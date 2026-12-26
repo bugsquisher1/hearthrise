@@ -196,6 +196,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/bosses.js#bossRole', why: 'a ppm to share conversion (/ 1e6)' }, { at: 'src/data/bosses.js#rampPmAt', why: 'a unit conversion (ms a minute)' },
   { at: 'src/core/hunt/xp-share.js#*', why: 'the seat cap 4 and float epsilons of the split; the split\'s numbers are its tables\' (party.class-xp, the Tower\'s pay row mon.run-rooms)' },
   { at: 'src/data/abilities.js#RETIRED_MOVES', why: 'the last numbers of a move no weapon casts: its Talents and an old report word themselves from them, the engine reads none' },
+  { at: 'src/data/abilities.js#TREE_SKILL_STEP', why: 'which step of a tree teaches its ability: where a choice stands, the ability\'s own row carries its numbers' },
   { at: 'src/core/hunt/abilities.js#effect', why: 'a percent to permille conversion (x10) for the mark' }, { at: 'src/core/hunt/abilities.js#regenMana', why: 'unit conversions of the mana regen (its number is regen.mana)' },
   { at: 'src/core/elements.js#elementPermille', why: 'a percent to permille conversion (x10)' }, { at: 'src/core/action-rules.js#*', why: 'hunt end checks in ms and the death share\'s unit (its number is level.death-loss)' },
   { at: 'src/core/trades.js#smallLots', why: 'float epsilon of the nearest-lots compare (09-crafting 4.23)' },

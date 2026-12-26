@@ -137,6 +137,12 @@ const SOUNDS = {
   },
   /* a boss falls: the biggest body in the game, stones after it, and the bell of the town */
   boss: () => { const o = buf(3.6); take(o, 0.04, 'fall-1', { v: 1, p: 0.6, len: 1 }); take(o, 0.05, 'body-hit-10', { v: 0.8, p: 0.6, len: 0.8 }); weight(o, 0.04, 0.7, 0.65, 0.12); take(o, 0.3, 'rubble', { v: 0.5, p: 0.7, pre: 0.25, len: 1 }); take(o, 0.5, 'stones', { v: 0.4, p: 0.75, pre: 0.2, len: 1.2 }); take(o, 0.8, 'church-bell', { v: 0.4, p: 0.6, pre: 0.03, len: 2.7, lp: 3000 }); return space(press(o, 1.5), 0.9, 0.4, 2600); },
+  /* THE TALENT TREES' BIG MOVES. Give It Back: a shield struck like a gong, and the ground under it */
+  'give-back': () => { const o = buf(1.4); take(o, 0.03, 'shield-3', { v: 1, p: 0.62, len: 0.9 }); take(o, 0.035, 'metal-hit', { v: 0.5, p: 0.7, len: 0.8, lp: 4200 }); take(o, 0.04, 'body-hit-10', { v: 0.7, p: 0.75, len: 0.5 }); weight(o, 0.04, 0.6, 0.8, 0.08); return space(press(o, 1.4), 0.5, 0.4, 2600); },
+  /* Topple: the long swing (its blow is big-moves.js shownMs in, 380 ms), the maul, the brute's whole weight on the floor */
+  topple: () => { const o = buf(1.7); take(o, 0.22, 'heavy-swing-2', { v: 0.55, p: 0.8, hp: 150 }); take(o, 0.38, 'body-hit-12', { v: 1, p: 0.75, len: 0.5 }); take(o, 0.38, 'shield-2', { v: 0.45, p: 0.7, lp: 3000 }); weight(o, 0.38, 0.6, 0.75, 0.07); take(o, 0.62, 'fall-1', { v: 0.8, p: 0.75, len: 0.8 }); return space(press(o, 1.4), 0.4, 0.35, 2200); },
+  /* All Together: the string, then every weapon at once (460 ms in) */
+  together: () => { const o = buf(1.5); take(o, 0.03, 'bow-shoot-2', { v: 0.6, p: 0.8, len: 0.2 }); take(o, 0.4, 'sword-swing-1', { v: 0.35, hp: 300 }); for (const [n, v, p] of [['arrow-target-1', 0.9, 0.85], ['sword-cut', 0.5, 0.95], ['body-hit-5', 1, 0.85], ['shield-1', 0.4, 0.9]]) take(o, 0.46, n, { v, p, len: 0.45 }); weight(o, 0.46, 0.5, 0.85, 0.06); return space(press(o, 1.4), 0.45, 0.4, 3000); },
   /* town work starts: a hammer on a nail, twice */
   work: () => { const o = buf(0.7); take(o, 0.02, 'hammer-1', { v: 1, len: 0.25 }); take(o, 0.3, 'hammer-2', { v: 0.8, len: 0.3 }); return space(o, 0.14, 0.2, 3000); },
   /* the server said no: a latch that will not lift */
@@ -146,7 +152,7 @@ const SOUNDS = {
 
 /* Levelled TO THE EAR, which hears a hiss far louder than a thud: the loudest tenth of a second past a 400 Hz high-pass meets a number for each sound, never
    past a 0.84 peak. What is heard all hunt sits low, a rare big moment high. */
-const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20 };
+const LEVEL = { click: -33, hit: -27, crit: -21, loot: -27, kill: -32, 'kill-2': -32, 'kill-3': -32, buy: -26, sell: -26, refuse: -27, work: -26, rare: -21, find: -20, levelup: -20, boss: -19, death: -20, 'give-back': -22, topple: -22, together: -22 };
 const levelOf = (name) => LEVEL[name] ?? (name.startsWith('hurt') ? -31 : -26);
 function level(x, db) {
   const high = filter(Float32Array.from(x), 'hp', 400), w = Math.floor(0.05 * SR); let top = 0;

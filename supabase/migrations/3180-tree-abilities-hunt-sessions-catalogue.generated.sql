@@ -8,10 +8,10 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 2ed36794bd88d525a9d46b20c3606373cc4fe14df7cadf045c5542bee69ddb3e
+--   digest: 95021caa53eb00a3483d7488a6ed00c808f8bbdbc463af70692a8509625bfadb
 --   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
 --   1574 vendor values, 53 store supplies paid per use, 5 target modes,
---   4 lanes, 92 abilities, 10 action-set options, 39 hunt grounds
+--   4 lanes, 95 abilities, 10 action-set options, 39 hunt grounds
 --
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
 --   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
@@ -1234,98 +1234,101 @@ insert into public.hr_hunt_target_modes (mode) values
   ('weakest');
 delete from public.hr_hunt_abilities;
 insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord, takes, pair) values
-  ('anvil_drop', array['club']::text[], 'offense', 25000, 20, 'chalked_earth_rune', 0, true, 23, null, 'stagger'),
-  ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 77, null, null),
-  ('arrowfall', array['ranged']::text[], 'offense', 10000, 12, null, 3, true, 40, null, 'raking_shot'),
-  ('barbed_arrow', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 39, null, 'precision_shot'),
-  ('barbed_spear', array['javelin']::text[], 'offense', 8000, 6, null, 0, true, 56, null, 'impale'),
-  ('bind_wounds', array['ranged']::text[], 'heal', 15000, 15, null, 0, true, 38, 'mend', null),
-  ('blood_ledger', array['grimoire']::text[], 'support', 16000, 15, null, 0, true, 71, 'mend', null),
+  ('all_together', array['ranged']::text[], 'offense', 15000, 20, null, 1, true, 49, null, 'flame_volley'),
+  ('anvil_drop', array['club']::text[], 'offense', 25000, 20, 'chalked_earth_rune', 0, true, 24, null, 'stagger'),
+  ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 80, null, null),
+  ('arrowfall', array['ranged']::text[], 'offense', 10000, 12, null, 3, true, 42, null, 'raking_shot'),
+  ('barbed_arrow', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 41, null, 'precision_shot'),
+  ('barbed_spear', array['javelin']::text[], 'offense', 8000, 6, null, 0, true, 59, null, 'impale'),
+  ('bind_wounds', array['ranged']::text[], 'heal', 15000, 15, null, 0, true, 40, 'mend', null),
+  ('blood_ledger', array['grimoire']::text[], 'support', 16000, 15, null, 0, true, 74, 'mend', null),
   ('bristle', array['shield']::text[], 'support', 12000, 8, null, 0, true, 8, null, 'frost_slam'),
-  ('butchers_cut', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 30, null, 'gash'),
-  ('caltrops', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 47, null, 'skewer'),
+  ('butchers_cut', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 32, null, 'gash'),
+  ('caltrops', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 50, null, 'skewer'),
   ('challenge', array['shield']::text[], 'support', 8000, 0, null, 0, true, 0, null, null),
-  ('circle_of_renewal', array['restoration']::text[], 'heal', 12000, 50, 'chalked_water_rune', 0, true, 83, null, null),
-  ('clear_spring', array['restoration']::text[], 'heal', 15000, 35, 'chalked_water_rune', 0, true, 84, 'mend', null),
-  ('crack_plate', array['club']::text[], 'offense', 6000, 6, null, 0, true, 21, 'power_strike', null),
-  ('cross_cut', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 13, 'turning_cut', null),
-  ('dig_in', array['club']::text[], 'heal', 15000, 15, null, 0, true, 22, 'mend', null),
-  ('dug_in', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 49, null, 'take_cover'),
-  ('ember_bed', array['destruction']::text[], 'offense', 10000, 22, 'chalked_fire_rune', 0, true, 80, null, 'hoarfrost'),
-  ('ember_dart', array['destruction']::text[], 'offense', 6000, 20, 'chalked_fire_rune', 0, true, 78, null, 'frost_lance'),
-  ('far_hook', array['scythe']::text[], 'offense', 7000, 6, null, 0, true, 63, null, 'long_cut'),
-  ('finishing_throw', array['javelin']::text[], 'offense', 10000, 10, null, 0, true, 55, null, null),
-  ('fireball', array['destruction']::text[], 'offense', 8000, 25, 'chalked_fire_rune', 0, true, 74, null, null),
-  ('firepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_fire_rune', 1, true, 45, 'flame_volley', null),
+  ('circle_of_renewal', array['restoration']::text[], 'heal', 12000, 50, 'chalked_water_rune', 0, true, 86, null, null),
+  ('clear_spring', array['restoration']::text[], 'heal', 15000, 35, 'chalked_water_rune', 0, true, 87, 'mend', null),
+  ('crack_plate', array['club']::text[], 'offense', 6000, 6, null, 0, true, 22, 'power_strike', null),
+  ('cross_cut', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 14, 'turning_cut', null),
+  ('dig_in', array['club']::text[], 'heal', 15000, 15, null, 0, true, 23, 'mend', null),
+  ('dug_in', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 52, null, 'take_cover'),
+  ('ember_bed', array['destruction']::text[], 'offense', 10000, 22, 'chalked_fire_rune', 0, true, 83, null, 'hoarfrost'),
+  ('ember_dart', array['destruction']::text[], 'offense', 6000, 20, 'chalked_fire_rune', 0, true, 81, null, 'frost_lance'),
+  ('far_hook', array['scythe']::text[], 'offense', 7000, 6, null, 0, true, 66, null, 'long_cut'),
+  ('finishing_throw', array['javelin']::text[], 'offense', 10000, 10, null, 0, true, 58, null, null),
+  ('fireball', array['destruction']::text[], 'offense', 8000, 25, 'chalked_fire_rune', 0, true, 77, null, null),
+  ('firepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_fire_rune', 1, true, 47, 'flame_volley', null),
   ('flame_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 3, null, null),
-  ('flame_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 3, true, 35, null, null),
-  ('frost_lance', array['destruction']::text[], 'offense', 6000, 20, 'chalked_ice_rune', 0, true, 75, null, null),
+  ('flame_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 3, true, 37, null, null),
+  ('frost_lance', array['destruction']::text[], 'offense', 6000, 20, 'chalked_ice_rune', 0, true, 78, null, null),
   ('frost_slam', array['shield']::text[], 'support', 6000, 6, 'chalked_ice_rune', 0, true, 1, null, null),
-  ('full_circle', array['scythe']::text[], 'offense', 8000, 8, null, 0, true, 60, 'turning_cut', null),
-  ('gash', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 29, null, null),
-  ('gather_in', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 62, 'mend', null),
-  ('greater_mend', array['restoration']::text[], 'heal', 2000, 25, 'chalked_water_rune', 0, true, 82, null, null),
-  ('green_sickness', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 86, null, null),
-  ('grudge', array['club']::text[], 'support', 12000, 10, null, 0, true, 25, null, 'dig_in'),
-  ('hailfall', array['destruction']::text[], 'offense', 16000, 45, 'chalked_ice_rune', 0, true, 79, null, 'fireball'),
-  ('half_moon', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 18, null, 'cross_cut'),
-  ('harrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 26, 'turning_cut', null),
-  ('harvest_ring', array['scythe']::text[], 'offense', 8000, 8, null, 0, true, 64, null, 'full_circle'),
-  ('held_breath', array['restoration']::text[], 'support', 60000, 120, 'chalked_water_rune', 0, true, 91, null, 'spring_tide'),
-  ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 76, null, null),
-  ('hold_ground', array['javelin']::text[], 'support', 14000, 10, null, 0, true, 57, null, 'shield_brace'),
-  ('hunters_mark', array['ranged']::text[], 'support', 12000, 8, null, 0, true, 34, null, null),
-  ('hunters_resolve', array['javelin']::text[], 'offense', 14000, 10, null, 0, true, 53, 'mend', null),
-  ('hush', array['destruction']::text[], 'support', 18000, 30, null, 0, true, 81, null, 'arcane_barrier'),
-  ('impale', array['javelin']::text[], 'offense', 8000, 6, null, 0, true, 51, 'precision_shot', null),
-  ('ink_lash', array['grimoire']::text[], 'offense', 9000, 20, null, 0, true, 67, null, null),
+  ('full_circle', array['scythe']::text[], 'offense', 8000, 8, null, 0, true, 63, 'turning_cut', null),
+  ('gash', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 31, null, null),
+  ('gather_in', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 65, 'mend', null),
+  ('give_it_back', array['shield']::text[], 'support', 20000, 14, null, 0, true, 11, null, 'flame_strike'),
+  ('greater_mend', array['restoration']::text[], 'heal', 2000, 25, 'chalked_water_rune', 0, true, 85, null, null),
+  ('green_sickness', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 89, null, null),
+  ('grudge', array['club']::text[], 'support', 12000, 10, null, 0, true, 26, null, 'dig_in'),
+  ('hailfall', array['destruction']::text[], 'offense', 16000, 45, 'chalked_ice_rune', 0, true, 82, null, 'fireball'),
+  ('half_moon', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 19, null, 'cross_cut'),
+  ('harrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 28, 'turning_cut', null),
+  ('harvest_ring', array['scythe']::text[], 'offense', 8000, 8, null, 0, true, 67, null, 'full_circle'),
+  ('held_breath', array['restoration']::text[], 'support', 60000, 120, 'chalked_water_rune', 0, true, 94, null, 'spring_tide'),
+  ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 79, null, null),
+  ('hold_ground', array['javelin']::text[], 'support', 14000, 10, null, 0, true, 60, null, 'shield_brace'),
+  ('hunters_mark', array['ranged']::text[], 'support', 12000, 8, null, 0, true, 36, null, null),
+  ('hunters_resolve', array['javelin']::text[], 'offense', 14000, 10, null, 0, true, 56, 'mend', null),
+  ('hush', array['destruction']::text[], 'support', 18000, 30, null, 0, true, 84, null, 'arcane_barrier'),
+  ('impale', array['javelin']::text[], 'offense', 8000, 6, null, 0, true, 54, 'precision_shot', null),
+  ('ink_lash', array['grimoire']::text[], 'offense', 9000, 20, null, 0, true, 70, null, null),
   ('iron_wall', array['shield']::text[], 'support', 20000, 25, 'chalked_earth_rune', 0, true, 7, null, 'shelter'),
-  ('kindled_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 12, 'flame_strike', null),
-  ('kindling_page', array['grimoire']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 0, true, 73, null, 'slow_rot'),
-  ('last_page', array['grimoire']::text[], 'offense', 18000, 22, null, 0, true, 72, null, null),
-  ('last_sheaf', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 66, null, 'gather_in'),
-  ('limepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_poison_rune', 1, true, 48, null, 'firepot'),
-  ('long_cut', array['scythe']::text[], 'offense', 7000, 6, null, 0, true, 59, 'power_strike', null),
-  ('lunge', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 11, 'power_strike', null),
-  ('measured_guard', array['sword']::text[], 'support', 12000, 10, null, 0, true, 19, null, 'reprisal'),
-  ('nettle_field', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 90, null, 'green_sickness'),
-  ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 15, null, null),
-  ('pinning_throw', array['javelin']::text[], 'offense', 10000, 8, null, 0, true, 50, null, null),
+  ('kindled_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 13, 'flame_strike', null),
+  ('kindling_page', array['grimoire']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 0, true, 76, null, 'slow_rot'),
+  ('last_page', array['grimoire']::text[], 'offense', 18000, 22, null, 0, true, 75, null, null),
+  ('last_sheaf', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 69, null, 'gather_in'),
+  ('limepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_poison_rune', 1, true, 51, null, 'firepot'),
+  ('long_cut', array['scythe']::text[], 'offense', 7000, 6, null, 0, true, 62, 'power_strike', null),
+  ('lunge', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 12, 'power_strike', null),
+  ('measured_guard', array['sword']::text[], 'support', 12000, 10, null, 0, true, 20, null, 'reprisal'),
+  ('nettle_field', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 93, null, 'green_sickness'),
+  ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 16, null, null),
+  ('pinning_throw', array['javelin']::text[], 'offense', 10000, 8, null, 0, true, 53, null, null),
   ('power_strike', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 4, null, null),
-  ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 36, null, null),
-  ('press_on', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 16, null, 'lunge'),
-  ('protective_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 87, null, null),
-  ('quake_line', array['club']::text[], 'offense', 8000, 8, null, 0, true, 24, null, 'turning_cut'),
-  ('raking_shot', array['ranged']::text[], 'offense', 8000, 10, null, 2, true, 37, null, null),
-  ('reap', array['scythe']::text[], 'offense', 12000, 10, null, 0, true, 58, null, null),
-  ('red_harvest', array['dual_axe']::text[], 'offense', 12000, 10, null, 0, true, 27, 'mend', null),
-  ('red_wager', array['dual_axe']::text[], 'support', 12000, 10, null, 0, true, 32, null, 'red_harvest'),
-  ('rend', array['dual_axe']::text[], 'offense', 6000, 8, 'chalked_rupture_rune', 0, true, 28, null, null),
-  ('reprisal', array['sword']::text[], 'offense', 10000, 10, null, 0, true, 14, 'mend', null),
+  ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 38, null, null),
+  ('press_on', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 17, null, 'lunge'),
+  ('protective_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 90, null, null),
+  ('quake_line', array['club']::text[], 'offense', 8000, 8, null, 0, true, 25, null, 'turning_cut'),
+  ('raking_shot', array['ranged']::text[], 'offense', 8000, 10, null, 2, true, 39, null, null),
+  ('reap', array['scythe']::text[], 'offense', 12000, 10, null, 0, true, 61, null, null),
+  ('red_harvest', array['dual_axe']::text[], 'offense', 12000, 10, null, 0, true, 29, 'mend', null),
+  ('red_wager', array['dual_axe']::text[], 'support', 12000, 10, null, 0, true, 34, null, 'red_harvest'),
+  ('rend', array['dual_axe']::text[], 'offense', 6000, 8, 'chalked_rupture_rune', 0, true, 30, null, null),
+  ('reprisal', array['sword']::text[], 'offense', 10000, 10, null, 0, true, 15, 'mend', null),
   ('rime_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_ice_rune', 0, true, 9, null, 'flame_strike'),
-  ('rime_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_ice_rune', 3, true, 41, null, 'flame_volley'),
-  ('rimed_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_ice_rune', 0, true, 17, null, 'kindled_edge'),
-  ('shackle', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 61, null, null),
+  ('rime_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_ice_rune', 3, true, 43, null, 'flame_volley'),
+  ('rimed_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_ice_rune', 0, true, 18, null, 'kindled_edge'),
+  ('shackle', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 64, null, null),
   ('shelter', array['shield']::text[], 'support', 30000, 25, 'chalked_earth_rune', 0, true, 2, null, null),
   ('shield_bash', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 6, null, 'power_strike'),
-  ('shield_brace', array['javelin']::text[], 'support', 14000, 10, null, 0, true, 54, null, null),
+  ('shield_brace', array['javelin']::text[], 'support', 14000, 10, null, 0, true, 57, null, null),
   ('shield_throw', array['shield']::text[], 'support', 15000, 10, null, 0, true, 10, null, null),
-  ('siege_bolt', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 43, 'precision_shot', null),
-  ('skewer', array['crossbow']::text[], 'offense', 8000, 10, null, 1, true, 44, 'raking_shot', null),
-  ('slip_away', array['ranged']::text[], 'support', 15000, 15, null, 0, true, 42, null, 'bind_wounds'),
-  ('slow_rot', array['grimoire']::text[], 'offense', 10000, 15, 'chalked_poison_rune', 0, true, 69, null, null),
-  ('slow_water', array['restoration']::text[], 'heal', 3000, 25, 'chalked_water_rune', 0, true, 88, null, 'greater_mend'),
-  ('spear_volley', array['javelin']::text[], 'offense', 11000, 10, null, 0, true, 52, 'raking_shot', null),
-  ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 85, null, null),
-  ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 33, null, null),
+  ('siege_bolt', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 45, 'precision_shot', null),
+  ('skewer', array['crossbow']::text[], 'offense', 8000, 10, null, 1, true, 46, 'raking_shot', null),
+  ('slip_away', array['ranged']::text[], 'support', 15000, 15, null, 0, true, 44, null, 'bind_wounds'),
+  ('slow_rot', array['grimoire']::text[], 'offense', 10000, 15, 'chalked_poison_rune', 0, true, 72, null, null),
+  ('slow_water', array['restoration']::text[], 'heal', 3000, 25, 'chalked_water_rune', 0, true, 91, null, 'greater_mend'),
+  ('spear_volley', array['javelin']::text[], 'offense', 11000, 10, null, 0, true, 55, 'raking_shot', null),
+  ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 88, null, null),
+  ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 35, null, null),
   ('stand_fast', array['shield']::text[], 'heal', 12000, 8, null, 0, true, 5, 'mend', null),
-  ('take_cover', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 46, 'mend', null),
-  ('tangle', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 65, null, 'shackle'),
-  ('thorn_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 89, null, 'protective_ward'),
-  ('turn_the_page', array['grimoire']::text[], 'offense', 15000, 22, null, 0, true, 70, null, null),
-  ('turning_cut', array['club']::text[], 'offense', 8000, 8, null, 0, true, 20, null, null),
-  ('unwrite', array['grimoire']::text[], 'offense', 11000, 20, null, 0, true, 68, null, null),
-  ('windrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 31, null, 'harrow');
+  ('take_cover', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 48, 'mend', null),
+  ('tangle', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 68, null, 'shackle'),
+  ('thorn_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 92, null, 'protective_ward'),
+  ('topple', array['club']::text[], 'offense', 16000, 16, null, 0, true, 27, null, 'turning_cut'),
+  ('turn_the_page', array['grimoire']::text[], 'offense', 15000, 22, null, 0, true, 73, null, null),
+  ('turning_cut', array['club']::text[], 'offense', 8000, 8, null, 0, true, 21, null, null),
+  ('unwrite', array['grimoire']::text[], 'offense', 11000, 20, null, 0, true, 71, null, null),
+  ('windrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 33, null, 'harrow');
 delete from public.hr_hunt_ground_spawns;
 delete from public.hr_hunt_grounds;
 insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn_ms, seats, density_max, ends_at_level) values
@@ -4010,7 +4013,7 @@ delete from public.hr_boss_calls;
 -- the price's CHECK is restated below; it goes first, so a row the new one allows (a fight at 0 gold, Tyler 2026-11-20) is never judged by the old
 alter table public.hr_boss_calls drop constraint if exists hr_boss_calls_fight_ck;
 insert into public.hr_boss_calls (call_id, hunt_id, from_hunt, monster_id, limit_ms, fight_fee, fight_stamina_ms, max_fights, drops, boss_level, boss_id, wins) values
-  ('chief_coppercap', 'coppercap_warrens_called', 'coppercap_warrens', 'chief_coppercap_called', 600000, 0, 150000, 100, '[{"item":"big_bones","ppm":1000000,"band":"common"},{"item":"coppercaps_tallow","ppm":138000,"band":"uncommon"},{"item":"steel_platebody","ppm":40500,"band":"scarce"},{"item":"boarhide_body","ppm":40500,"band":"scarce"},{"item":"scholar_body","ppm":40500,"band":"scarce"},{"item":"coppercap_shield","ppm":40500,"band":"scarce"},{"item":"steelgrate","ppm":12800,"band":"rare"},{"item":"war_crown","ppm":13000,"band":"rare"},{"item":"willow_wand","ppm":14900,"band":"rare"},{"item":"willow_spellbook","ppm":14900,"band":"rare"},{"item":"willow_staff","ppm":14900,"band":"rare"},{"item":"verdigris_cake","ppm":10500,"band":"rare"},{"item":"coppercaps_cauldron","ppm":1180,"band":"trophy"},{"item":"cauldron_lid","ppm":8000,"band":"rare"}]'::jsonb, 52, 'chief_coppercap', 10),
+  ('chief_coppercap', 'coppercap_warrens_called', 'coppercap_warrens', 'chief_coppercap_called', 600000, 0, 150000, 100, '[{"item":"big_bones","ppm":1000000,"band":"common"},{"item":"coppercaps_tallow","ppm":138000,"band":"uncommon"},{"item":"steel_platebody","ppm":12150,"band":"scarce"},{"item":"steel_platebody_reinforced","ppm":10125,"band":"scarce"},{"item":"steel_platebody_fitted","ppm":10125,"band":"scarce"},{"item":"steel_platebody_fine","ppm":8100,"band":"scarce"},{"item":"boarhide_body","ppm":12150,"band":"scarce"},{"item":"boarhide_body_reinforced","ppm":10125,"band":"scarce"},{"item":"boarhide_body_fitted","ppm":10125,"band":"scarce"},{"item":"boarhide_body_fine","ppm":8100,"band":"scarce"},{"item":"scholar_body","ppm":12150,"band":"scarce"},{"item":"scholar_body_reinforced","ppm":10125,"band":"scarce"},{"item":"scholar_body_fitted","ppm":10125,"band":"scarce"},{"item":"scholar_body_fine","ppm":8100,"band":"scarce"},{"item":"coppercap_shield","ppm":40500,"band":"scarce"},{"item":"steelgrate","ppm":12800,"band":"rare"},{"item":"war_crown","ppm":13000,"band":"rare"},{"item":"willow_wand","ppm":4470,"band":"rare"},{"item":"willow_wand_true","ppm":3725,"band":"rare"},{"item":"willow_wand_heavy","ppm":3725,"band":"rare"},{"item":"willow_wand_fine","ppm":2980,"band":"rare"},{"item":"willow_spellbook","ppm":14900,"band":"rare"},{"item":"willow_staff","ppm":4470,"band":"rare"},{"item":"willow_staff_true","ppm":3725,"band":"rare"},{"item":"willow_staff_heavy","ppm":3725,"band":"rare"},{"item":"willow_staff_fine","ppm":2980,"band":"rare"},{"item":"verdigris_cake","ppm":10500,"band":"rare"},{"item":"coppercaps_cauldron","ppm":1180,"band":"trophy"},{"item":"cauldron_lid","ppm":8000,"band":"rare"}]'::jsonb, 52, 'chief_coppercap', 10),
   ('rat_king', 'millrace_sewer_called', 'millrace_sewer', 'rat_king_called', 600000, 0, 120000, 100, '[{"item":"bones","ppm":1000000,"band":"common"},{"item":"knotted_tails","ppm":150000,"band":"uncommon"},{"item":"crown_shard","ppm":14000,"band":"rare"},{"item":"kingsgrate","ppm":16000,"band":"rare"},{"item":"rat_kings_knot","ppm":14000,"band":"rare"},{"item":"rat_kings_crown","ppm":1480,"band":"trophy"},{"item":"kingstooth","ppm":10000,"band":"rare"}]'::jsonb, 16, 'rat_king', 5);
 alter table public.hr_boss_calls alter column fight_fee set not null, alter column fight_stamina_ms set not null, alter column max_fights set not null, alter column drops set not null,
   alter column boss_level set not null, alter column boss_id set not null, alter column wins set not null;
@@ -4084,7 +4087,7 @@ begin
      or (select count(*) from public.hr_hunt_lanes) <> 4
      or (select count(*) from public.hr_hunt_set_options) <> 10
      or (select count(*) from public.hr_hunt_kill_bounds) <> 240
-     or (select count(*) from public.hr_hunt_abilities) <> 92
+     or (select count(*) from public.hr_hunt_abilities) <> 95
      or (select count(*) from public.hr_hunt_grounds) <> 39
      or (select count(*) from public.hr_hunt_grounds where density_max is null) <> 0
      or (select count(*) from public.hr_hunt_ground_spawns) <> 140
@@ -4148,10 +4151,11 @@ begin
    where a.takes is not null and exists (select 1 from public.hr_hunt_abilities b where b.ability_id <> a.ability_id
            and (b.ability_id = a.takes or b.takes = a.takes) and b.disciplines && a.disciplines);
   if v_t is not null then raise exception 'a weapon type holds two answers to one old move: %', v_t; end if;
-  -- PAIR (2026-12-23): one early ability and one later, of one weapon type; the early one is no later one itself.
+  -- PAIR (2026-12-23): one early ability and one later, of one weapon type; the early one is no later one itself. A Talent Tree's own ability
+  -- (2026-12-26) stands beside a pair as its third.
   select string_agg(a.ability_id, ', ') into v_t from public.hr_hunt_abilities a
    where a.pair is not null and (not exists (select 1 from public.hr_hunt_abilities b where b.ability_id = a.pair and b.pair is null and b.disciplines = a.disciplines)
-           or exists (select 1 from public.hr_hunt_abilities c where c.pair = a.pair and c.ability_id <> a.ability_id));
+           or exists (select 1 from public.hr_hunt_abilities c where c.pair = a.pair and c.ability_id <> a.ability_id and c.ability_id <> all (array['all_together', 'give_it_back', 'topple']::text[])) and a.ability_id <> all (array['all_together', 'give_it_back', 'topple']::text[]));
   if v_t is not null then raise exception 'no pair of one weapon type''s two abilities: %', v_t; end if;
   -- THE AREA ABILITIES AND THE PARTY HEALS (2027-04-15; src/data/abilities.js AREA_TARGETS and target 'party'): each is in the bar's vocabulary,
   -- active, on the lane, disciplines, rune and ammo the data names, so the bar check accepts a slot naming one (Turning Cut, Raking Shot,

@@ -92,11 +92,11 @@ Not final: which building comes first, every size.
 ## 12.8 Factions: the First Flame and the Last Ember
 **[Later patch]** (with the Morrow Hills)
 
-**How it plays:** once a hero of your company has killed Lord Krell, Holly and Quartermaster Venn both ask you up the road to Morrow. You pick a side for the whole company. Hunting your side's grounds in the Morrow Hills earns standing. Standing unlocks your side's outfit, a banner for your house and a mark by your name. Every week the two sides are tallied on the Hills, and the side that turned out more hangs its banner over Havora's north gate. Your side has its own chat channel. Nothing about a side makes a hero hit harder.
+**How it plays:** once a hero of your company has killed Lord Krell, Ellie and Quartermaster Venn both ask you up the road to Morrow. You pick a side for the whole company. Hunting your side's grounds in the Morrow Hills earns standing. Standing unlocks your side's outfit, a banner for your house and a mark by your name. Every week the two sides are tallied on the Hills, and the side that turned out more hangs its banner over Havora's north gate. Your side has its own chat channel. Nothing about a side makes a hero hit harder.
 
 **The story.**
 - In Greenhaven the dead only rest if they're burned at the Great Hearth. Krell's priests burned his soldiers on the Pyre Field with no rite, and Krell buried the company he betrayed at Hask's Ford. North of the March, Gault raises the drivers and oxen of the Ox Road.
-- **The First Flame** follows Holly, who learned the rite from Rowe, the Keeper at the Great Hearth. Holly carries the Hearth's fire north to give Morrow's dead a proper rest. Motto: "Preserve what was". Her camp is Holly's Vigil on the Ox Road.
+- **The First Flame** follows Ellie, who learned the rite from Rowe, the Keeper at the Great Hearth. Ellie carries the Hearth's fire north to give Morrow's dead a proper rest. Motto: "Preserve what was". Her camp is Ellie's Vigil on the Ox Road.
 - **The Last Ember** follows Quartermaster Venn, whose company died at the Ford when the old way failed it. Venn wants Morrow for the living. Harry drives the cart. Motto: "Forge what comes next".
 - Neither side is evil. Havora belongs to neither.
 
@@ -121,7 +121,7 @@ Not final: which building comes first, every size.
 | 120 hours | A side banner for your house | The same | 20 hours of wage |
 | 200 hours | Hearth Shield (add-on) | Harry's Lantern (add-on) | Free |
 | 400 hours | A side cloth for a mount | The same | 30 hours of wage |
-| 600 hours | Holly's Light (add-on) | Kept Coal (add-on) | Free |
+| 600 hours | Ellie's Light (add-on) | Kept Coal (add-on) | Free |
 
 A four on its side's grounds earns 40 hero-hours of standing a day.
 

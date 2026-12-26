@@ -20,7 +20,7 @@
 //   TR-PRESS    a hero played through its presses: every refusal by name with nothing written, every price of the approved table (new points, a
 //               switched pick, a build used before, the first three new ones, a reset under 40, the first after, the next two of a day), the purse
 //               moved by exactly the price, a retry never paid twice, the 32 saved builds, another account's hero out of reach
-//   TR-EXPERT   Armor Expertise (3170-armor-expertise.sql): the ids the server takes are the engine's, a choice stands for every reader, and a
+//   TR-EXPERT   Armor Expertise (3195-armor-expertise.sql): the ids the server takes are the engine's, a choice stands for every reader, and a
 //               learned point or a reset leaves it alone
 //   TR-HEALTH   a hero's maximum Health in town (hr_vitals_of, 2260-town-health-talents.sql) is the one the engine gives it alone in a hunt: every
 //               Road to its Vow, both picks, every rank of Health to 400, auto-spend on a weapon type it never learned, a weapon with no Roads

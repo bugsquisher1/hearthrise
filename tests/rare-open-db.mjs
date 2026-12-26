@@ -83,7 +83,7 @@ async function readable(db, uid) {
 /* where a piece is named: a row of its finder's with one of its Traits, or with its own id and its item */
 const namedIn = (seen, pieces) => Object.entries(seen).filter(([t, rows]) => pieces.some((p) => rows.some((row) => (t === 'envelope' || row.includes(p.user_id))
   && (p.traits.some((x) => row.includes('"' + x.id + '"') || row.includes('[[trait:' + x.id + ':')) || (row.includes(p.id) && row.includes('"' + p.base + '"')))))).map(([t]) => t);
-/* THE SAME PIECE, PLAIN: since plain pieces drop as themselves (3171-plain-gear), a hero can find a plain Mithril Sword on the hunt that sealed a Rare one.
+/* THE SAME PIECE, PLAIN: since plain pieces drop as themselves (3196-plain-gear), a hero can find a plain Mithril Sword on the hunt that sealed a Rare one.
    The settle's journal says what was found plain (delta.i): that many are the hero's own to read, so they leave the envelope before a sealed Rare is
    looked for, and one more than the journal says stays in and is a name told. */
 async function lessPlain(db, uid, env) {

@@ -24,7 +24,7 @@ import { nameKey } from '../../inline-name.js';
 import { bonusesOf, panelOf, pickOf, rankSel, roadSel, settle, stepSel } from './panel.js';
 import { footOf, popOf } from './pops.js';
 import { actTalents, askOnce, fresh, scratchOf } from './presses.js';
-import { FULL, fxKey, isPick, keepsBoth, keptWords, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
+import { bigIn, FULL, fxKey, isPick, keepsBoth, keptWords, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
 
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const tab = (label, n, on, act, attrs) => '<button type="button" role="tab" class="hw-tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + attrsOf(attrs) + '>' + esc(label) + (n ? '<b>' + whole(n) + '</b>' : '') + '</button>';
@@ -52,10 +52,11 @@ const chosen = (on) => (on ? ' is-sel" aria-pressed="true"' : '"');
 const STOPS = Object.freeze([[0, 1, 2], [3], [4, 5, 6], [7], [8, 9, 10], [11]]);
 function stopHtml(v, sel, r, ks, i) {
   const n = stepsOn(v.b, r.id), k = ks.find((x) => x >= n), at = k === undefined ? ks[ks.length - 1] : k, got = ks.filter((x) => x < n).length, c = STEPS[at], tone = toneOf(v, r.id, at);
+  const big = c === 'c2' && !got ? bigIn(r) : '';
   const name = c === 'rank' ? t('roads.ranks_n', { from: i * 1.5 + 1, to: i * 1.5 + 3 }) : c === 'vow' ? r.vow.n
-    : got ? (keepsBoth(v.b, r.id, c) ? keptWords(r.id, c) : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n) : pickName(r.id, c);
+    : got ? (keepsBoth(v.b, r.id, c) ? keptWords(r.id, c) : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n) : big || pickName(r.id, c);
   return '<button type="button" class="rw-stop is-' + tone + (isPick(at) ? ' is-pick' : c === 'vow' ? ' is-vow' : '') + chosen(sel.kind === 's' && sel.id === r.id && ks.includes(sel.n)) + ' data-hs-act="tl-pick" data-sel="' + stepSel(r.id, at) + '"><span>' + esc(name) + '</span>'
-    + (c === 'vow' ? '<small>' + esc(t('roads.vow')) + '</small>' : got && c === 'rank' ? '<b>' + esc(t('roads.rank_max', { n: got, max: ks.length })) + '</b>' : '') + '</button>';
+    + (c === 'vow' ? '<small>' + esc(t('roads.vow')) + '</small>' : big ? '<small>' + esc(t('roads.big_move')) + '</small>' : got && c === 'rank' ? '<b>' + esc(t('roads.rank_max', { n: got, max: ks.length })) + '</b>' : '') + '</button>';
 }
 const roadHtml = (v, sel, r, open) => { const n = stepsOn(v.b, r.id), more = v.b.bonus[r.id] || 0;
   return '<div class="rw-road' + (open === r.id ? ' is-open' : '') + '"><button type="button" class="rw-name' + chosen(sel.kind === 'r' && sel.id === r.id) + ' data-hs-act="tl-pick" data-sel="' + roadSel(r.id) + '"><b>' + esc(r.n) + '</b><span>' + esc(r.focus) + '</span>' + (n ? '<small>' + esc(t('roads.rank_max', { n: n + more, max: FULL })) + '</small>' : '') + '</button></div>'; };
@@ -86,9 +87,10 @@ const DRAW = {
   row: (p) => line(p.label, p.value, p.tone),
   change: (p) => '<p class="hw-row"><span>' + esc(p.label) + '</span><b>' + esc(p.from) + ' › <em class="is-' + (p.good ? 'gain' : 'loss') + '">' + esc(p.to) + '</em></b></p>',
   option: (p) => '<button type="button" class="rw-option' + (p.learn ? ' is-open' : '') + (p.on ? ' is-sel' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.badge ? '<small>' + esc(p.badge) + '</small>' : '') + '</b>' + p.lines.map((l) => '<span>' + esc(l) + '</span>').join('') + '</button>',
+  skill: (p) => '<p class="rw-fx"><b>' + esc(p.name) + '</b>' + (p.badge ? ' <small>' + esc(p.badge) + '</small>' : '') + '<br>' + esc(p.text) + '</p>',
   act: (p) => '<div class="rw-act"><p>' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + (p.choice === 'open' ? '' : press(p.label, p.act, p)) + '</div>',
   choice: (p) => '<button type="button" class="rw-option' + (p.on ? ' is-sel' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.value ? '<small>' + esc(p.value) + '</small>' : '') + '</b><span class="rw-two">' + esc(p.small) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</span>'
-    + (p.facts || []).map(([k, x, tone]) => '<span>' + esc(k) + ' <em class="is-' + tone + '">' + esc(x) + '</em></span>').join('') + '</button>',
+    + (p.facts || []).map(([k, x, tone]) => '<span>' + (k ? esc(k) + ' ' : '') + '<em class="is-' + tone + '">' + esc(x) + '</em></span>').join('') + '</button>',
   more: (p) => '<details class="hs-more rw-more"><summary class="hh-tool is-link">' + esc(t('controls.details')) + '</summary><div class="rw-more-in">' + partsHtml(p.rows) + '</div></details>',
   list: (p) => partsHtml(p.rows),
   name: (p) => '<label class="rw-build"><span>' + esc(p.label) + '</span><input type="text" maxlength="24" value="' + esc(p.value) + '" data-hs-act="tl-name" data-build="' + p.id + '" autocomplete="off" spellcheck="false"></label>',
@@ -99,7 +101,7 @@ const partsHtml = (all) => { const parts = all.filter((p) => !p.wide), rest = pa
    says, never scrolled away */
 function sideHtml(v, sc, now) {
   const p = popOf(v, sc, now);
-  if (p) return '<div class="rw-head"><h3>' + esc(p.title) + '</h3></div><div class="rw-body">' + partsHtml(p.parts) + '</div>' + (p.acts.length ? '<div class="rw-acts">' + p.acts.map((b) => press(b.label, b.act, b)).join('') + '</div>' : '');
+  if (p) return '<div class="rw-head"><h3>' + esc(p.title) + '</h3>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</div><div class="rw-body">' + partsHtml(p.parts) + '</div>' + (p.acts.length ? '<div class="rw-acts">' + p.acts.map((b) => press(b.label, b.act, b)).join('') + '</div>' : '');
   const all = sc.side === 'bonuses', parts = all ? bonusesOf(v) : panelOf(v, sc), acts = parts.filter((x) => x.p === 'act');
   return '<div class="hw-tabs" role="tablist">' + [['talent', 'roads.tab_talent'], ['bonuses', 'roads.tab_bonuses']].map(([id, key]) => tab(t(key), 0, sc.side === id, 'tl-side', { 'data-side': id })).join('') + '</div><div class="rw-body' + (parts.some((x) => x.p === 'option') ? ' is-choice' : '') + '">' + partsHtml(parts.filter((x) => x.p !== 'act')) + '</div>' + (acts.length ? '<div class="rw-deeds">' + partsHtml(acts) + '</div>' : '');
 }

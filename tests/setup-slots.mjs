@@ -360,7 +360,7 @@ const unitsOf = (db, uid) => one(db, `select coalesce(jsonb_object_agg(item_id, 
     union all select item_id, 1 from public.hunt_equip_pending where user_id = $1 and slot = 0) u group by item_id having sum(n) > 0) v`, [uid]);
 
 /* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 18 hero on a deadly ground with ten shrimp, on Bold, falls inside eight minutes
-   (Level 20 before each hero had an Armor Expertise, 3170: it then lived through them).
+   (Level 20 before each hero had an Armor Expertise, 3195: it then lived through them).
    The boots go on at +20 s and land at the seed horizon; the helm is pressed in the last seconds and is still on its way when the hero falls. */
 async function swapThenDie(db, door) {
   const { H, M } = await swapHarness();

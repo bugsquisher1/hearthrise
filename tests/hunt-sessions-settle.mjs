@@ -492,7 +492,7 @@ const groundWith = (M, monster, over) => ({ ground: rowWith(monster, over)(), gr
 /* Ghouls: a low hero dies there (the DEATH arms). */
 const deadlyRow = rowWith('ghoul');
 /* A DOOMED HERO'S LONG HUNT (NO-DODGE-LEVERS, FLUSH-HORIZON, END-FLOOR: a death two minutes and more in): gnolls everywhere (wolves until each hero had
-   an Armor Expertise of its own, 3170: it lived through the 20 minutes; on gnolls it dies 584 s in), the hero set
+   an Armor Expertise of its own, 3195: it lived through the 20 minutes; on gnolls it dies 584 s in), the hero set
    down in the west room's far corner. From the corridor's west end its way in went round through the west room once the leader planned
    round the monsters standing (lane/combat-fixes-1207, pull-cycle.js travel), and the death came 48.5 s in; from the corridor beside its
    wolf, 25.6 s. */
@@ -5513,7 +5513,7 @@ const DB_ARMS = {
     if (await propose(R.standingBuild(R.buildOn({ auto: true, weapons: { [hand]: { follow: other } } }, hand), 25), false) === banked) problems.push(`the Road ${other} played as ${road.follow}`);
     await propose(road, true);
     await db.query('update public.hr_talent_config set live = false where id');
-    /* (off is a hero with nothing learned, who still has its weapon type's Armor Expertise: 3170-armor-expertise.sql) */
+    /* (off is a hero with nothing learned, who still has its weapon type's Armor Expertise: 3195-armor-expertise.sql) */
     const dark = await propose(road, true);
     if (dark !== await propose(null, false)) problems.push('the switch off did not play as a hero with no Talents');
     if (dark === off) problems.push('a hero that chose no Armor Expertise played as one with none');

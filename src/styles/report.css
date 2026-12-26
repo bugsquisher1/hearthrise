@@ -308,6 +308,7 @@
 :root[data-ui="iron"] .rr-verdict.is-bare > button { margin-left: 0; }
 :root[data-ui="iron"] .rr-facts .is-gain, :root[data-ui="iron"] .rr-facts .is-gain > b { color: var(--k-gain); }
 :root[data-ui="iron"] .rr-facts .is-loss, :root[data-ui="iron"] .rr-facts .is-loss > b { color: var(--k-loss); }
+:root[data-ui="iron"] .rr-facts [data-traits] { cursor: help; }   /* its card says what the Trait does (../shell/trait-tip.js) */
 :root[data-ui="iron"] .rr-more { font: 700 var(--t-micro)/1.25 var(--f-ui); color: var(--k-head); cursor: help; }
 
 /* ── the foot: its facts at the left, or in their place the line that answers a press, and the presses at the right in one order, so nothing moves under

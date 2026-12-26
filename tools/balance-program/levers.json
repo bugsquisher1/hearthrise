@@ -61,7 +61,20 @@
   "not-built": "ruled or staged but not in the engine (fists, PvP, linings, the Luck bar, the hall number)",
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
- "problems": [],
+ "problems": [
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#AROUND_TANK:28 holds 1 typed number(s) [8] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#GROUP_TILES:30 holds 1 typed number(s) [6] and no lever row or NOT_LEVERS reason claims it"
+  },
+  {
+   "kind": "unclaimed",
+   "what": "src/core/hunt/group-up.js#groupUp:50 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
+  }
+ ],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -1100,8 +1113,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 92,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,9 +2369,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 60,
-     "distinct": 35,
+     "rows": 95,
+     "carrying": 62,
+     "distinct": 36,
      "low": 150,
      "high": 2400
     }
@@ -2433,7 +2446,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,7 +2501,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 66,
      "distinct": 12,
      "low": 2,
@@ -2549,8 +2562,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
-     "carrying": 92,
+     "rows": 95,
+     "carrying": 95,
      "distinct": 17,
      "low": 2000,
      "high": 60000
@@ -2611,15 +2624,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
-      "carrying": 92,
-      "distinct": 14,
+      "rows": 95,
+      "carrying": 95,
+      "distinct": 16,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 175,
       "distinct": 43,
       "low": 6,
@@ -2679,7 +2692,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 51,
      "distinct": 12,
      "low": 5,
@@ -2748,7 +2761,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 12,
       "distinct": 5,
       "low": 2,
@@ -2756,7 +2769,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 6,
       "distinct": 3,
       "low": 2,
@@ -2764,7 +2777,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 1,
       "low": 8,
@@ -3592,7 +3605,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3600,7 +3613,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3608,7 +3621,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3666,7 +3679,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 3,
      "distinct": 2,
      "low": 9,
@@ -4488,7 +4501,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4496,7 +4509,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 4,
       "low": 3,
@@ -4504,7 +4517,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4512,7 +4525,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 4000,
@@ -4520,7 +4533,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4579,7 +4592,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 5,
       "distinct": 5,
       "low": 900,
@@ -4587,7 +4600,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4651,7 +4664,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 92,
+     "rows": 95,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5522,7 +5535,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5530,7 +5543,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5538,7 +5551,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 92,
+      "rows": 95,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -19725,6 +19738,10 @@
    "why": "the last numbers of a move no weapon casts: its Talents and an old report word themselves from them, the engine reads none"
   },
   {
+   "at": "src/data/abilities.js#TREE_SKILL_STEP",
+   "why": "which step of a tree teaches its ability: where a choice stands, the ability's own row carries its numbers"
+  },
+  {
    "at": "src/core/hunt/abilities.js#effect",
    "why": "a percent to permille conversion (x10) for the mark"
   },
@@ -19872,7 +19889,9 @@
     "reach",
     "selfStacks",
     "shieldPm",
+    "shownMs",
     "stunMs",
+    "topplesMs",
     "tossMs",
     "turnsMs",
     "unlock",
@@ -21420,7 +21439,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 149
+   "typed": 155
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -22003,6 +22022,7 @@
    "pin": "count",
    "keys": [
     "armor",
+    "everyMs",
     "everyS",
     "heldPm",
     "maxHitPm",
@@ -22015,7 +22035,7 @@
     "windupShare",
     "windupSize"
    ],
-   "typed": 35
+   "typed": 36
   },
   "src/data/monster-spells.js#MEND_CAP": {
    "pin": "count",

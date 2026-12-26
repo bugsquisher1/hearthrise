@@ -21,6 +21,7 @@ import { goldOf, bankOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { WANT_RARITIES, WANTED_KIND } from '../../market-wanted.js';
 import { askUp } from '../../armed-ask.js';
+import { traitAttr } from '../../trait-tip.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { slotTraits } from '../../../render/source-names.js';
@@ -119,7 +120,7 @@ function patchPop(v, leaf) {
   const { root, cs, sc } = v, drops = leaf === 'goods' ? [sortDrop(cs)] : (leaf === 'rares' ? raresDrops(sc) : []).concat((leaf === 'rares' || leaf === 'wanted') && sc.wform.piece ? wantSlotDrop(sc) : []), pop = root.querySelector('.mk-pop'), d = drops.find((x) => x.id === sc.iron.drop);
   prop(pop, 'hidden', !d);
   if (!d) return;
-  markup(pop, d.opts.map(([id, l]) => '<button type="button" class="mk-opt" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '">' + esc(l) + '</button>').join(''));
+  markup(pop, d.opts.map(([id, l]) => '<button type="button" class="mk-opt" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '"' + (d.id === 'trait' && id ? traitAttr([{ id, rank: sc.rares.rank }]) : '') + '>' + esc(l) + '</button>').join(''));
   const at = root.querySelector('[aria-haspopup][data-drop="' + d.id + '"]');
   if (!at) return;
   const b = at.getBoundingClientRect(), box = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : b;

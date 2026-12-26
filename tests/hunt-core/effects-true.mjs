@@ -127,7 +127,9 @@ const NEEDS = Object.freeze({
   carters_flight: { kit: 'healer', party: ['healer'] }, crag_shelter: { kit: 'healer', party: ['healer'] }, hasks_bargain: { kit: 'melee_dps', party: ['melee_dps'] },
   /* (casters are rare on the highest ground) */
   slate_hand: CASTERS('ranger'), rising_heat: CASTERS('ranger'), floodmark: CASTERS('tank', 'full'), tarred_through: CASTERS('tank', 'full'), dunns_warning: CASTERS('healer', 'worn'), damped_down: CASTERS('healer', 'worn'),
-  captains_due: { kit: 'melee_dps', boss: true }, raised_colors: { kit: 'melee_dps', boss: true },
+  captains_due: { kit: 'melee_dps', boss: true },
+  /* (it lifts every blow of the party, and a blow of another size throws later dice: with a mage in the party whose spell lands first, no later blow was the same one) */
+  raised_colors: { kit: 'melee_dps', party: ['tank', 'melee_dps'], boss: true },
   /* (two heroes whose bars end no wind-up: the boss lives longer and its attacks land) */
   bailey_stand: { kit: 'tank', party: ['tank', 'healer'], boss: true, bars: { 0: ['turning_cut'], 1: ['greater_mend'] } },
 });

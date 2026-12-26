@@ -182,7 +182,7 @@ export const SETWIN = {
   row_fx_bits_full: 'Completas',
   row_fx_bits_less: 'Reduzidas',
   row_fx_bits_off: 'Desligadas',
-  row_fx_edge: 'Contornos Mais Fortes nos Heróis',
+  row_fx_edge: 'Contorno Mais Forte nos Heróis',
   row_fx_edge_h: 'Contornos mais claros em volta dos heróis, na cidade e nas caçadas.',
   row_fx_self: 'Seus Efeitos de Magia',
   row_fx_self_h: 'Opacidade dos efeitos de ataque, magia e cura do herói.',

@@ -80,7 +80,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
 
-**Nine hunting grounds redrawn.** The Mill Cellar, The Sewer, Coppercap Warrens and Greenfire Smelter have new floors, walls and rooms, and The Sewer and Coppercap Warrens are brighter. Wickstead, Meadowbrook Thicket, Mosslight Glade, Hask's Ford and The Icehouse have new ground.
+**Ten hunting grounds redrawn.** The Mill Cellar, The Sewer, Coppercap Warrens and Greenfire Smelter have new floors, walls and rooms, and The Sewer and Coppercap Warrens are brighter. Wickstead, Meadowbrook Thicket, Mosslight Glade, Hask's Ford, The Icehouse and The Slake have new ground.
 
 **Melee hits look stronger.** Each swing now has an arc or a ring, with sparks, and pushes the enemy back for a moment. The tank's hits are the biggest. Only the look changed, not the damage.
 

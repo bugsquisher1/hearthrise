@@ -137,6 +137,12 @@ async function pure(base) {
     plate('an item', items.map(B.itemName));
     plate('a loot line', items.slice(0, 40).map((id, i) => B.itemName(id) + ' ×' + (i + 2) + ', ' + B.itemName(items[items.length - 1 - i])));
     plate('an ability source', [...idsOf(AB.ABILITIES), ...idsOf(MS.MONSTER_SPELLS), ...idsOf(ST.STATUSES), ...idsOf(IM.IMBUE_RULES), 'basic'].map(B.abilityName));
+    /* a townsperson's name and lines, in every language the game ships (src/world/render/speech.js) */
+    const TH = await Promise.all(['', 'pt-BR/', 'pl-PL/'].map((l) => imp('src/data/text/' + l + 'people.js')));
+    for (const m of TH) {
+      const rows = Object.values(m).find((v) => v && typeof v === 'object' && v.say_harry_1);
+      plate('a townsperson\'s line', Object.entries(rows || {}).filter(([k]) => k.startsWith('say_')).map(([, v]) => String(v).replace('{hearth_hand}', rows.hearth_hand)));
+    }
     plate('a hunt', Object.values(HU.HUNT_INDEX).map((h) => 'Walking to ' + h.name + ' (12 s)'));
     plate('a boss shout', Object.values(BC.BOSS_CALL_WORDS.shout));
     plate('a home deed', HT.PROPERTY_TIERS.map((t) => t.name));
@@ -482,6 +488,7 @@ const MUTANTS = [
   ['WT-FACES a glyph row a column short', 'src/data/world/world-type.js', "A: '.###. #...# #...# ##### #...# #...# #...#',", "A: '.###. #...# #...# #### #...# #...# #...#',"],
   ['WT-FACES a figure off the baseline', 'src/data/world/world-type.js', "1: '.#. ##. .#. .#. .#. .#. ###',", "1: '.#. ##. .#. .#. .#. ### ...',"],
   ['WT-COVER a letter names use dropped', 'src/data/world/world-type.js', "        k: '#... #... #..# #.#. ##.. #.#. #..#',\n", ''],
+  ['WT-COVER a letter only a townsperson\'s Polish line uses dropped', 'src/data/world/world-type.js', "        ł: '.#. .#. .## .#. ##. .#. .#.',\n", ''],
   ['WT-COVER the badge sign out of the bold figures', 'src/data/world/world-type.js', "'×': '...... ...... ##..## .####. ..##.. .####. ##..##',", ''],
   ['WT-RING a four-sided ring (corners open)', 'src/render/world-type.js', 'const yy = y + dy, xx = x + dx;', 'if (dx && dy) continue; const yy = y + dy, xx = x + dx;'],
   ['WT-RING the measure leaves out the ring', 'src/render/world-type.js', 'return layout(text, faceOf(face)).ink + 2 * RING;', 'return layout(text, faceOf(face)).ink;'],

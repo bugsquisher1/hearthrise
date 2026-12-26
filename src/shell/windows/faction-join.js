@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/faction-join.js — THE JOIN PROMPT: BOTH SIDES, SHOWN THE SAME WAY, AND "NOT NOW" (the `faction-join` modal row).
 //
-// Tyler 2026-11-14: after a hero's first Krell kill, Holly (the First Flame) and Venn (the Last Ember) each ask it to join. The two
+// Tyler 2026-11-14: after a hero's first Krell kill, Ellie (the First Flame) and Venn (the Last Ember) each ask it to join. The two
 // sides stand side by side in the server's order, each with its face's own words, its motto and one Join press; neither is
 // preselected, bigger or first by design. "Not now" is always there and costs nothing: the hero hunts every ground the same, and the
 // Faction tab in Character offers the choice again.

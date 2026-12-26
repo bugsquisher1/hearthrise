@@ -424,6 +424,7 @@ body[data-theme="hearthlight"] {
   --world-bubble-bg:     #f3ead6;
   --world-bubble-line:   #2a2018;
   --world-bubble-ink:    #1c1712;
+  --world-bubble-name:   #8e1f1f;
   --world-walk-mark:     rgba(242, 234, 216, .7);
   /* A monster spell's danger mark on the ground (src/world/core/mark-shapes.js): the wash is the palette's blood, its
      opacity the Danger marks slider's; the line is the palette's torch, always solid, so it reads on grass, stone and dark floors */

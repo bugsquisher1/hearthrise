@@ -51,6 +51,8 @@ export const SCENERY = Object.freeze([
      is the west corner's own (with town/plants.js's stack), the ore pile lies off the ring's south-west (Tyler: "ore should maybe go into like a rock pile"), the cook fires off its south-east */
   ['town_ore_pile', 110, 53],
   ['sack_pile', 123, 45], ['square_decal_chips_b', 113, 51],
+  /* Harry's firewood cart (town/folk.js wood_hauler), on the way in from the west */
+  ['tc_firewood_cart', 106, 43],
   /* THE HEARTH'S WING ENDS ON THE GROUND (hearth-wings-139, Tyler 2026-11-18: "hearthwings look fine"): the wings end in dressed stone
      caps that stand on the paving as built stone does, so the scree and the moss strand laid to take in the old ragged, ivied ends are
      gone; weeds still grow in the joints by each end (flat decals that block nothing, never one side's mirror): WEST under the log stack,

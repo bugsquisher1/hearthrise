@@ -24,6 +24,7 @@ import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
+import { drawSpeech } from './speech.js';
 import { extras } from '../extras-door.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity } from '../core/hunt-light.js';
@@ -577,7 +578,11 @@ export function createCanvasBackend(o) {
       ctx.fillText(f.text, x, y);
     });
     ctx.globalAlpha = 1;
-    for (const b of list.bubbles || []) bubble(b, at, font(4.2));
+    for (const b of list.bubbles || []) {
+      if (!b.who) { bubble(b, at, font(4.2)); continue; }
+      const [x, y] = at(b.x, b.y);
+      drawSpeech(ctx, { who: b.who, text: b.text, x, y }, { wt, zs, px: font(4.2), width: W, tone, family: css('--f-ui') || 'sans-serif' });
+    }
   }
 
   /* A speech bubble: a boxed line with a tail, its foot on (b.x, b.y); its line in the plate letters, ringless on the bubble. */

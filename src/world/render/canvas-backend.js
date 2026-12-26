@@ -620,17 +620,18 @@ export function createCanvasBackend(o) {
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
     const hunt = map.kind === 'hunt' && !state.qaFrame;
+    const pit = hunt && state.camera ? state.camera : null;   // an arena fight is framed on its fighters, not on one hero (scene.js)
     frameBy(hunt, state.hero);
     const ins = Object.assign(art(framed), ...INSET_PARTS.map((q) => (framed[q] ? { [q]: art(framed[q]) } : null)));
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
     const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
     /* the lean toward the fight glides (camera.js steadyLead), from a fresh frame or another hero taken whole */
     const unit = state.hero ? state.hero.unit : null, lead = lastCam && unit === leadOf ? camLead : null;
-    const fv = frameView(hunt ? fightLook(state.hero, state.fight, state.way) : state.camera || state.hero, W / z, H / z, map, z, T,
-      { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
-        foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, way: state.way, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: (t0 - insetSince) / (hunt ? 1 : 3) });
+    const fv = frameView(pit || (hunt ? fightLook(state.hero, state.fight, state.way) : state.camera || state.hero), W / z, H / z, map, z, T,
+      { inset: ins, keep: pit || (state.qaFrame ? state.camera : state.hero),   // qaFrame: the QA camera hook (world-boot.js), never a player's
+        foes: hunt && phoneMq() ? state.foes : null, party: hunt && !pit ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, way: state.way, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: (t0 - insetSince) / (hunt ? 1 : 3) });
     camSide = fv.side; camLead = fv.lead; leadOf = unit;
-    if (hunt) autoZoom(state, t0);
+    if (hunt && !pit) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
     if (!hunt || reduceMotion()) { followAt = ft; return fv; }
     const cam = followCam(lastCam, fv.cam, ft - followAt, T);

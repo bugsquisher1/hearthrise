@@ -121,7 +121,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
 const roundPmAt = (ctx, ms, atMs) => (typeof ctx.dmgPmOf === 'function' ? ctx.dmgPmOf(inWorld(ms), atMs) - 1000 : 0);   // A TAVERN ROUND: permille on every member's damage (partyDmgFor)
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
-function syncUnit(u, m, roles, atMs, roundPm) {
+export function syncUnit(u, m, roles, atMs, roundPm) {
   const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
   /* THE LEVEL, for the party's level share (xp-share.js) and nothing else: a level gained mid-window counts from the next kill, never persisted, like `mit`. */

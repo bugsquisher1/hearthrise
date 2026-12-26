@@ -139,7 +139,7 @@ const kindPick = (v) => (typeof v === 'string' && Object.prototype.hasOwnPropert
 /* One hero unit: the server-read hero at `tile`, its own settings over its role's
    defaults for the party in the world with it (roles.settingsOf, which the settle asks
    again at every boundary: combat-sim.js syncUnit). */
-function heroUnit(id, h, partyRoles, tile) {
+export function heroUnit(id, h, partyRoles, tile) {
   const s = settingsOf(h.role, h.settings, partyRoles);
   const [x, y] = tile;
   const u = makeUnit({ id, side: 'hero', kind: h.role, pocket: null, alive: true, hp: h.hp ?? h.maxHp, maxHp: h.maxHp,

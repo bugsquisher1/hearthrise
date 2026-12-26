@@ -15,6 +15,9 @@ import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 
 /* The 8 neighbours, in the one order every search uses. */
 const NEIGHBOURS = Object.freeze([[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]]);
+/* The same, east and west changed over: an arena's right side (facing west) breaks its ties as the left side does, mirrored (2026-12-26: read one way
+   for both, an even party won 1 fight in 7 from the left). */
+const MIRRORED = Object.freeze(NEIGHBOURS.map(([dx, dy]) => Object.freeze([dx ? -dx : 0, dy])));
 
 /**
  * Build a grid. `walkAt(x, y)` / `opaqueAt(x, y)` answer for each tile once;
@@ -116,7 +119,7 @@ function sealedOff(g, sx, sy, tx, ty, blocked, budget) {
  * tiles to step through, start excluded: [] when already there, null when no
  * path exists within `cap` expanded nodes.
  */
-export function astar(g, sx, sy, tx, ty, blocked, cap) {
+export function astar(g, sx, sy, tx, ty, blocked, cap, west = false) {
   if (sx === tx && sy === ty) return [];
   if (!walkable(g, tx, ty) || (blocked && blocked(tx, ty))) return null;
   const limit = Number.isInteger(cap) && cap > 0 ? cap : HUNT_TUNING.pathNodeCap;
@@ -141,7 +144,7 @@ export function astar(g, sx, sy, tx, ty, blocked, cap) {
     }
     /* A search this long may have no way at all: ask once whether the goal is sealed off (sealedOff: only a proof answers null) */
     if (expanded === SEAL_AFTER && sealedOff(g, sx, sy, tx, ty, blocked, SEAL_TILES)) return null;
-    for (const [dx, dy] of NEIGHBOURS) {
+    for (const [dx, dy] of (west ? MIRRORED : NEIGHBOURS)) {
       const nx = x + dx; const ny = y + dy;
       if (!walkable(g, nx, ny)) continue;
       if (dx && dy && (!walkable(g, x + dx, y) || !walkable(g, x, y + dy))) continue;
@@ -166,7 +169,7 @@ export function astar(g, sx, sy, tx, ty, blocked, cap) {
  * eight), linear in the tiles it expands. Answers the tiles to step through, start
  * excluded: [] when the start is a goal, null when none is reached within `cap`.
  */
-export function bfsTo(g, sx, sy, goal, blocked, cap) {
+export function bfsTo(g, sx, sy, goal, blocked, cap, west = false) {
   if (goal(sx, sy)) return [];
   const limit = Number.isInteger(cap) && cap > 0 ? cap : HUNT_TUNING.pathNodeCap;
   const start = tileKey(g, sx, sy);
@@ -175,7 +178,7 @@ export function bfsTo(g, sx, sy, goal, blocked, cap) {
   for (let head = 0; head < queue.length && head < limit; head++) {
     const k = queue[head];
     const x = k % g.w; const y = (k - x) / g.w;
-    for (const [dx, dy] of NEIGHBOURS) {
+    for (const [dx, dy] of (west ? MIRRORED : NEIGHBOURS)) {
       const nx = x + dx; const ny = y + dy;
       if (!walkable(g, nx, ny)) continue;
       if (dx && dy && (!walkable(g, x + dx, y) || !walkable(g, x, y + dy))) continue;
@@ -199,7 +202,7 @@ export function bfsTo(g, sx, sy, goal, blocked, cap) {
  * found (fewest moves first, then NEIGHBOURS order; start excluded), pathTo(x, y) } where pathTo
  * gives the tiles to step through to a found tile, start excluded. Linear in the tiles it finds.
  */
-export function bfsWithin(g, sx, sy, depth, blocked) {
+export function bfsWithin(g, sx, sy, depth, blocked, west = false) {
   const start = tileKey(g, sx, sy);
   const from = new Map([[start, -1]]);
   const tiles = [];
@@ -208,7 +211,7 @@ export function bfsWithin(g, sx, sy, depth, blocked) {
     const next = [];
     for (const k of ring) {
       const x = k % g.w; const y = (k - x) / g.w;
-      for (const [dx, dy] of NEIGHBOURS) {
+      for (const [dx, dy] of (west ? MIRRORED : NEIGHBOURS)) {
         const nx = x + dx; const ny = y + dy;
         if (!walkable(g, nx, ny)) continue;
         if (dx && dy && (!walkable(g, x + dx, y) || !walkable(g, x, y + dy))) continue;
@@ -264,12 +267,12 @@ export function freeNear(g, x, y, r, taken) {
 }
 
 /** The free tile on the ring of radius r round `t` nearest to `from` (GR-06). */
-export function ringFree(g, t, r, from, taken) {
+export function ringFree(g, t, r, from, taken, west = false) {
   let best = null; let bd = Infinity;
   for (let dy = -r; dy <= r; dy++) {
     for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-      const x = t.x + dx; const y = t.y + dy;
+      const x = t.x + (west ? 0 - dx : dx); const y = t.y + dy;
       if (!walkable(g, x, y) || (taken && taken(x, y))) continue;
       const d = dist2({ x, y }, from);
       if (d < bd) { bd = d; best = [x, y]; }

@@ -78,7 +78,7 @@ import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, atta
 import { place, covers } from './shapes.js';
 import { castsCovering } from './marks.js';
 import { shootsItem } from '../../data/hunt-roles.js';
-import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
+import { livingOf, targetedFoesOf, heroesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
 import { healIn } from './heal-cut.js';
 import { offerShield, castShield } from './shields.js';
@@ -1032,6 +1032,8 @@ export function payBasic(inst, hero, cost, sc) {
    (castAbilities skips every other unit, and nothing a cast does brings one back), so the order is the living heroes
    by id (unit-index.js), never a sort of the whole list a sub-step; the holder is one of them (a living tank). */
 function castOrder(inst) {
+  /* (an arena: the order the sub-step acts in, the two sides turn about, each its tank first: src/core/arena/fight.js) */
+  if (inst.leads) return livingHeroesOf(inst);
   const heroes = heroesByIdOf(inst);
   const k = holderTank(inst);
   return k ? [k, ...heroes.filter((u) => u !== k)] : heroes;

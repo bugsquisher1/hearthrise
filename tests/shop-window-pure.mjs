@@ -235,6 +235,22 @@ async function pure(base) {
     const r = await O.outfitPress({ account: null, peers: () => [me, cramped] }, me, sc, () => {}, all), bought = sent.filter((x) => / shop_buy /.test(x)).length;
     if (r.ok || r.error !== 'bag_full' || bought !== 2 || !/^Bag full · Bought 2 of 5$/.test(sc.msg)) fails.push('SH-8 a full bag: ' + JSON.stringify([r, bought, sc.msg]));
   }
+  /* ...and never stops the others (the 50-party audit, 2026-12-26: 15 of 50 parties bought nothing for anyone while one bag was full): the full hero is left
+     out of the plan by name, and one space in a bag is used again for each piece as the last goes on */
+  {
+    const live = (slot, name, cap, inv) => { const eq = {}, env = { name, inventory: inv, equipment: eq, state: { bank_cap: cap } }; return { slot, status: 'ready', record: { residue: {} }, read: (k) => env[k], edgeIntent: async (verb, a) => {
+      sent.push(slot + ' ' + verb);
+      if (verb === 'shop_buy') { const id = all.buys.find((b) => b.offer === a.offer).id; inv[id] = (inv[id] || 0) + 1; } else for (const [at, id] of Object.entries(a.equip)) { eq[at] = id; delete inv[id]; }
+      return { ok: true }; } }; };
+    const first = all.buys[0].slot, second = all.buys.find((b) => b.slot !== first).slot, own = (s) => all.buys.filter((b) => b.slot === s).length;
+    const shut = live(first, 'Tansy', 1, { oak_log: 1 }), roomy = live(second, 'Corin', 2, { oak_log: 1 }), sc = { pending: false, msg: '' };
+    sent.length = 0;
+    await O.outfitPress({ account: null, peers: () => [shut, roomy] }, shut, sc, () => {}, all);
+    const bought = [first, second].map((s) => sent.filter((x) => x === s + ' shop_buy').length);
+    if (bought.join() !== '0,' + own(second) || own(second) < 2 || sc.msg !== 'Tansy: Bag full · Bought ' + own(second) + ' of 5') fails.push('SH-8 beside a full bag the others get ' + JSON.stringify([bought, own(second), sc.msg]));
+    const named = O.outfitPlan([{ slot: 1, name: 'Tansy', picks: [], full: true }, ...party], 60000);
+    if (!named || named.full.join() !== 'Tansy' || !/ · Tansy: Bag full$/.test(O.outfitWords(named)) || / Bag full/.test(O.outfitWords(all))) fails.push('SH-8 a full bag is not named before the press: ' + JSON.stringify(named && O.outfitWords(named)));
+  }
   /* ...and a batch that stops says how far it got (final walkthrough 2026-12-22 #11) */
   if (!/ · Bought 2 of 5$/.test(cut.msg) || / of /.test(good.msg)) fails.push('SH-8 a stopped batch does not say what was bought: ' + JSON.stringify([cut.msg, good.msg]));
 
@@ -408,7 +424,8 @@ async function pure(base) {
 
 const MUTANTS = [
   ['SH-10 the pieces for sale are counted and not listed', 'src/shell/windows/shop-iron/counter.js', "+ choicesHtml(ctx, open);", ';'],
-  ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) return", "if (false) return"],
+  ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) continue;", ""],
+  ['SH-8 one full bag stops the whole party\'s buy', 'src/shell/party-outfit.js', "if (r.full) stuck.push(nameOf(h) || '');", "if (r.full) { stuck.push(nameOf(h) || ''); break; }"],
   ['a party buy\'s receipt names no piece', 'src/shell/party-outfit.js', ", ...(short ? [] : plan.title.split('\\n'))]", ']'],
   ['SH-8 a phone\'s receipt lists every piece', 'src/shell/party-outfit.js', '!!(ctx.isPhone && ctx.isPhone())', 'false'],
   ['a party buy fills one hand', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1 })), equipment: o.equipment, skills: o.skills, level: o.level", 'qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level'],
@@ -446,8 +463,8 @@ const MUTANTS = [
   /* SH-8 */
   ['the party buy spends past the purse', 'src/shell/party-outfit.js', 'if (x.p.gold <= left && took.length', 'if (took.length'],
   ['one press sends more buys than the server takes', 'src/shell/party-outfit.js', 'BUYS_PER_PRESS = 24', 'BUYS_PER_PRESS = 99'],
-  ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(b.slot);', 'const h = cs;'],
-  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "if (!r || !r.ok) return Object.assign({}, r || { ok: false, error: 'network' }, { bought: n });\n    got.set(", "got.set("],
+  ['every piece is bought by the viewed hero', 'src/shell/party-outfit.js', 'const h = heroAt(slot);', 'const h = cs;'],
+  ['a refusal does not stop the party buy', 'src/shell/party-outfit.js', "      if (r.no) return Object.assign({}, r.no, { bought });\n", ''],
   ['a piece in the bag is bought again', 'src/shell/next-buy.js', 'fitsLevel(ITEMS[p.id], o.level) && !inBag(o, p.id));\n  /* POWER', 'fitsLevel(ITEMS[p.id], o.level));\n  /* POWER'],
   /* SH-7 */
   ['the Shop\'s spare reads the viewed hero alone', 'src/shell/windows/shop.js', "shop, ctx.peers && ctx.peers())", 'shop)'],

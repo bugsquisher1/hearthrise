@@ -1,0 +1,485 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   phone.css — THE NEW PHONE SCREENS ("Big Fight", owner's pick 2026-12-25). Loaded by src/shell/widgets/phone-hud.js, never with the look off.
+   Every rule is scoped to :root[data-phone] (src/render/phone-look.js), which stands only under the phone query. The World fills the page,
+   the place line lies over its top, the heroes and the hearth over its foot, and one sheet at a time (data-sheet) slides up over them.
+   The iron parts keep their own drawing (iron.css, iron-hud.css): this file only says where they stand and how wide.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── what the row and the sheets stand in for ── */
+:root[data-phone] .app.is-game#app > .char-strip { display: none; }
+:root[data-phone] #app #panel-world .hs-shell { inset: 0; }
+:root[data-phone] :is(.hs-launchers > :not(.hs-pointer), .hs-widget.is-party, .hs-widget.is-events, .hs-widget.is-online, .hs-widget.is-chat-peek, .hs-widget.is-tally) { display: none; }
+:root[data-phone]:not([data-sheet="hero"]) .hs-widget.is-action-bar { display: none; }
+:root[data-phone]:not([data-sheet="hunt"]) :is(.hs-widget.is-hunt-topbar .ht-bar, .hs-widget.is-analyzer) { display: none; }
+
+/* ── the place line ── */
+:root[data-phone] .ph { position: absolute; inset: 0; pointer-events: none; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-phone] .ph :is(button, .ph-menu) { pointer-events: auto; }
+:root[data-phone] .ph button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:root[data-phone] .ph button:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
+:root[data-phone] .ph .ph-top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 10px; height: calc(44px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0; text-align: left; background: linear-gradient(color-mix(in srgb, var(--k-void) 94%, transparent) 55%, transparent); }
+:root[data-phone] .ph-top > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-body)/1.2 var(--f-display); letter-spacing: .08em; color: var(--k-title); }
+:root[data-phone] .ph-top > span { flex: none; white-space: nowrap; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-phone] .ph-gold { flex: none; display: flex; align-items: center; gap: 5px; margin-left: auto; font: 700 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-gold); }
+:root[data-phone] .ph-gold[hidden] { display: none; }
+:root[data-phone] .ph-gold > i { width: 20px; height: 20px; background: url('../../assets/ui/iron/hud/top-coin.png') center / contain no-repeat; image-rendering: pixelated; }
+:root[data-phone] .ph-gold > u { text-decoration: none; }
+
+:root[data-phone] .ph-scenes { position: absolute; left: 12px; top: env(safe-area-inset-top); display: flex; gap: 16px; }
+:root[data-phone] .ph-scenes[hidden], :root[data-phone] .ph-scenes > [hidden] { display: none; }
+:root[data-phone] .ph .ph-scenes > button { height: 44px; font: 700 var(--t-body)/1.2 var(--f-display); letter-spacing: .08em; color: var(--k-tab-n); }
+:root[data-phone] .ph .ph-scenes > [aria-pressed="true"] { color: var(--k-title); }
+
+/* ── the heroes and the hearth ── */
+:root[data-phone] .ph-row { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 26px 6px calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, color-mix(in srgb, var(--k-void) 92%, transparent) 72%); }
+:root[data-phone] .ph-side { flex: 1 1 0; display: flex; justify-content: space-around; gap: 4px; min-width: 0; max-width: 200px; }
+:root[data-phone] .ph .ph-face { position: relative; flex: 0 1 64px; min-width: 0; display: grid; justify-items: center; touch-action: manipulation; }
+:root[data-phone] .ph-face > canvas { width: 60px; max-width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 2px solid var(--k-groove); outline: 2px solid var(--k-void); outline-offset: 0; background: var(--k-body); image-rendering: pixelated; }
+:root[data-phone] .ph-face.is-on > canvas { border-color: var(--k-xp-0); }
+:root[data-phone] .ph-face.is-low > canvas { border-color: var(--k-low); }
+:root[data-phone] .ph-gauge { width: 60px; max-width: 100%; box-sizing: border-box; height: 9px; margin-top: 2px; border: 1px solid var(--k-void); background: var(--k-vdiv-lo); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-phone] .ph-gauge.is-mana { height: 7px; margin-top: 0; }
+:root[data-phone] .ph-gauge > u { display: block; height: 100%; background: linear-gradient(var(--k-hp-0) 0 2px, var(--k-hp-1) 2px); }
+:root[data-phone] .ph-gauge.is-mana > u { background: linear-gradient(var(--k-mp-0) 0 2px, var(--k-mp-1) 2px); }
+:root[data-phone] .ph-face > b { max-width: 100%; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .02em; color: var(--k-label); }
+:root[data-phone] .ph-face.is-on > b { color: var(--k-xp-0); }
+:root[data-phone] .ph .ph-hearth { position: relative; flex: none; width: 104px; height: 112px; touch-action: manipulation; }
+:root[data-phone] .ph-medal { position: absolute; left: 0; top: 0; width: 104px; height: 104px; pointer-events: none; }
+/* the bar's own medallion at one screen pixel to one of its art's: half its size there */
+:root[data-phone] .ph-medal > .hi-medal { zoom: .5; left: 0; bottom: auto; top: 0; margin: 4px; }
+:root[data-phone] .ph-medal .hb-lv { font-size: 40px; top: 62px; }
+:root[data-phone] .ph-medal :is(.hi-name, .hi-xp) { display: none; }
+:root[data-phone] .ph-hearth > b { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; text-align: center; font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-xp-0); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void), 0 0 4px var(--k-void); }
+
+/* ── a sheet: the kit's bronze frame over the page's foot ── */
+:root[data-phone] .hs-widget:is(.is-action-bar, .is-hunt-topbar, .is-analyzer) { opacity: 1; }
+:root[data-phone][data-sheet="hero"] #panel-world .hs-widget.is-action-bar { left: 0; right: 0; top: auto; bottom: 0; width: 100%; min-width: 0; max-width: none; max-height: none; z-index: 4; translate: none; }
+:root[data-phone] #app #panel-world .hb-bar.hi-bar { --hi-core: auto; --hi-in: 0px; --hi-up: 0px; width: 100%; max-width: none; padding: 24px 24px calc(22px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:root[data-phone] .hi-bar > :is(.ik-fire, .hi-trail), :root[data-phone] .hi-bar :is(.hi-core, .hi-dvd) { display: none; }
+:root[data-phone] .ph-head { display: grid; grid-template-columns: 60px 1fr auto; gap: 0 14px; align-items: baseline; }
+:root[data-phone] .ph-head > canvas { grid-row: 1 / 3; align-self: center; width: 60px; height: 60px; box-sizing: border-box; border: 2px solid var(--k-xp-0); outline: 2px solid var(--k-void); background: var(--k-body); image-rendering: pixelated; }
+:root[data-phone] .ph-head > h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .07em; color: var(--k-title); }
+:root[data-phone] .ph-head > .ph-lv { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-phone] .ph-head > dl { grid-column: 2 / 4; margin: 0; }
+:root[data-phone] .ph-head > dl > div { display: flex; justify-content: space-between; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-phone] .ph-head dd { margin: 0; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-phone] .ph-head .is-hp > dd { color: var(--k-loss); }
+:root[data-phone] .ph-head .is-mana > dd { color: var(--k-mp-0); }
+:root[data-phone] .ph-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+:root[data-phone] .ph-foot > .hh-tool { min-height: 44px; }
+
+/* the bar's groups, five sockets to a line; Offense over Support needs no heading in a hand's room */
+:root[data-phone] .hi-bar .hi-gp:is(.is-l, .is-r) > .hi-gh { display: none; }
+:root[data-phone] .hi-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
+:root[data-phone] .hi-row > .hi-gp { margin: 0; align-items: stretch; width: auto; }
+:root[data-phone] .hi-row > .hi-gp:is(.is-l, .is-r) { grid-column: 1 / -1; }
+:root[data-phone] .hi-row > .hi-gp.is-l { order: 0; }
+:root[data-phone] .hi-row > .hi-gp.is-r { order: 1; }
+:root[data-phone] .hi-row > .hi-gp.is-supplies { order: 2; justify-self: start; }
+:root[data-phone] .hi-row > .hi-gp.is-equipped { order: 3; justify-self: end; }
+:root[data-phone] .hi-bar .hi-rows > .hb-slots { grid-template-columns: repeat(5, var(--hi-slot)); justify-content: space-between; }
+:root[data-phone] .hi-bar .hi-well { padding-bottom: 14px; }
+
+/* the press that raised a sheet lands on nothing in it (phone-hud.js sheet) */
+:root[data-phone].is-sheet-new :is(.hs-widget, .ph-menu, .ph-menu *) { pointer-events: none; }
+
+/* in town Stamina, with its plus, and Work Time stand under the name */
+:root[data-phone] .hi-bar.is-idle > .hi-town { position: static; order: 0; width: auto; border: 0; border-image: none; padding: 0; grid-template-columns: auto minmax(60px, 1fr) auto 44px; }
+:root[data-phone] .hi-bar.is-idle > .ph-head .is-stam { display: none; }
+:root[data-phone] .hi-town > .hi-stam { font-size: var(--t-small); min-height: 24px; }
+
+/* Combat Rules: the rail's five presses, named over what they are set to, three and two; a list opens over the head */
+:root[data-phone] #panel-world .hi-bar.has-controls > .hi-controls { display: grid; grid-template: none / repeat(2, minmax(0, 1fr)); gap: 6px; height: auto; margin: 0; order: 1; }
+:root[data-phone] .hi-bar > .hi-row { order: 0; }
+:root[data-phone] .hi-bar > .ph-foot { order: 2; }
+:root[data-phone] .hi-bar > .ph-head { order: -1; }
+:root[data-phone] .hi-bar.has-controls .hi-row { display: none; }
+:root[data-phone] #panel-world .hi-bar.has-controls .hi-rail { display: contents; }
+:root[data-phone] .hi-rail > .is-more { grid-column: 1 / -1; }
+:root[data-phone] .hi-pop { position: static; }
+:root[data-phone] #panel-world .hi-bar .hi-pop-go { width: 100%; min-width: 0; min-height: 40px; justify-content: flex-start; }
+:root[data-phone] #panel-world .hi-bar .hi-pop-list { left: 20px; right: 20px; top: auto; bottom: 74px; width: auto; max-height: 340px; overflow: hidden auto; }
+:root[data-phone] :is(.hi-pop-list, .hi-menu, .hi-sets) > .hh-seg { min-height: 40px; font-size: var(--t-body); }
+
+:root[data-phone] .ph-foot > [aria-pressed="true"] { color: var(--k-btn-sel); box-shadow: inset 0 -3px 0 var(--k-ember-2); }
+
+/* a boss's bar stands where its target's frame does, under the place line */
+:root[data-phone] #panel-world .hs-widget.is-boss-bar { left: 0; right: 0; top: calc(48px + env(safe-area-inset-top)); margin: 0 auto; }
+:root[data-phone]:is([data-sheet="hunt"], [data-sheet="menu"]) .hs-widget.is-boss-bar { display: none; }
+
+/* ── the menu ── */
+:root[data-phone] .ph-menu { display: none; position: absolute; inset: auto 0 0; z-index: 4; max-height: calc(100% - 52px); box-sizing: border-box; padding: 0; overflow: visible; }
+:root[data-phone] .ph-scroll { max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); box-sizing: border-box; padding: 20px 24px calc(20px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
+:root[data-phone][data-sheet="menu"] .ph-menu { display: block; }
+:root[data-phone] .ph-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+:root[data-phone] .ph .ph-icon { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 0; font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .02em; color: var(--k-btn); }
+:root[data-phone] .ph-icon > i { width: 60px; height: 60px; background: center / 40px 40px no-repeat, url('../../assets/ui/iron/hud/act-empty.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-phone] .ph-icon[data-nav="inventory"] > i { background-image: url('../../assets/ui/iron/hud/nav-inventory.png'), url('../../assets/ui/iron/hud/act-empty.png'); }
+:root[data-phone] .ph-icon[data-nav="character"] > i { background-image: url('../../assets/ui/iron/hud/nav-character.png'), url('../../assets/ui/iron/hud/act-empty.png'); }
+:root[data-phone] .ph-icon[data-nav="talents"] > i { background-image: url('../../assets/ui/iron/hud/nav-talents.png'), url('../../assets/ui/iron/hud/act-empty.png'); }
+:root[data-phone] .ph-icon[data-nav="map"] > i { background-image: url('../../assets/ui/iron/hud/nav-map.png'), url('../../assets/ui/iron/hud/act-empty.png'); }
+:root[data-phone] .ph-icon[data-nav="bestiary"] > i { background-image: url('../../assets/ui/iron/hud/nav-bestiary.png'), url('../../assets/ui/iron/hud/act-empty.png'); }
+:root[data-phone] .ph-icon[data-nav="work"] > i { background-image: url('../../assets/ui/iron/hud/nav-work.png'), url('../../assets/ui/iron/hud/act-empty.png'); }
+:root[data-phone] .ph-menu h3 { margin: 10px 0 2px; padding-bottom: 3px; border-bottom: 1px solid var(--k-groove); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
+:root[data-phone] .ph-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+:root[data-phone] .ph .ph-line { display: flex; align-items: center; gap: 9px; min-height: 44px; min-width: 0; text-align: left; font: 500 var(--t-body)/1.15 var(--f-ui); color: var(--k-btn); }
+:root[data-phone] .ph-line > svg { flex: none; width: 20px; height: 20px; color: var(--k-head); }
+:root[data-phone] :is(.ph-line, .ph-icon) > em { font: 800 var(--t-body)/1 var(--f-ui); color: var(--k-lamp-1); }
+:root[data-phone] .ph-icon > em { position: absolute; right: 22%; top: 6px; }
+
+/* ── the hunt: one sheet of its plate's facts and presses over the Analyzer's page. Between sheets only the target's frame is left of the plate, under the place line ── */
+:root[data-phone] #panel-world .hs-widget.is-hunt-topbar { left: 0; right: 0; top: calc(40px + env(safe-area-inset-top)); width: 100%; min-width: 0; min-height: 0; max-width: none; pointer-events: none; }
+:root[data-phone] .hs-widget.is-hunt-topbar > * { pointer-events: auto; }
+:root[data-phone][data-sheet="hunt"] .hs-widget.is-hunt-topbar { z-index: 4; }
+:root[data-phone][data-sheet="hunt"] .hi-target { display: none; }
+:root[data-phone] .ht-bar.is-iron > .ht-ground { display: none; }
+:root[data-phone] .ht-bar.is-iron > .hi-slat { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; margin: 0; padding: 0; background: var(--k-body); }
+:root[data-phone] .ht-bar.is-iron > .hi-slat::before, :root[data-phone] .ht-bar.is-iron > .hi-slat::after { display: none; }
+:root[data-phone] .ht-facts { justify-content: space-evenly; min-height: 40px; font-size: var(--t-small); }
+:root[data-phone] .ht-facts > .is-depth, :root[data-phone] .ht-facts > .is-risk { min-height: 40px; }
+:root[data-phone] .ht-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 44px; border-top: 1px solid var(--k-groove); }
+:root[data-phone] .ht-tools > :is([hidden], [data-hs-act="details"]) { display: none; }
+:root[data-phone] .ht-tools > .hh-tool { min-height: 44px; }
+:root[data-phone][data-sheet="hunt"] #panel-world .hs-widget.is-analyzer { left: 0; right: 0; top: calc(130px + env(safe-area-inset-top)); width: 100%; max-width: none; min-height: 0; z-index: 4; }
+:root[data-phone] .hs-widget.is-analyzer > .hi-analyzer.ha-analyzer { width: 100%; height: auto; max-height: calc(100dvh - 280px); }
+:root[data-phone] .hs-widget.is-analyzer > .hi-analyzer > :is(.hh-panel-head, .hs-wfold) { display: none; }
+:root[data-phone] #panel-world .hi-analyzer { align-items: stretch; }
+:root[data-phone] #panel-world .hi-analyzer :is(.hh-panel-body, .ha-main) { width: auto; max-width: none; }
+
+/* ── the coach's card: over the row, as wide as the page, and away while a sheet is up ── */
+:root[data-phone] #panel-world .hs-widget.is-launchers { position: static; min-width: 0; min-height: 0; pointer-events: none; }
+:root[data-phone] .hs-launchers { position: static; visibility: hidden; pointer-events: none; }
+:root[data-phone] .hs-launchers > .hs-pointer { visibility: visible; }
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(142px + env(safe-area-inset-bottom)); width: auto; max-width: 460px; margin: 0 auto; pointer-events: auto; }
+:root[data-phone] .hs-pointer::before { display: none; }
+:root[data-phone][data-sheet] :is(.hs-widget, .hs-launchers) > .hs-pointer { display: none; }
+
+/* what the game tells you: across the page, under the place line */
+:root[data-phone] #app .hs-widget.is-alerts { left: 8px; right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
+:root[data-phone] #app .hs-shell:has(.hs-win) .hs-widget.is-alerts { top: calc(4px + env(safe-area-inset-top)); }   /* over an open window's name, not its tabs */
+:root[data-phone] .is-alerts > .hw-alerts { width: 100%; }
+
+/* a card waits until the tap is done: one whose tap opened something over it is put away unseen (windows/item-tip.js) */
+:root[data-phone] .hw-tip.is-on { animation: ph-tip 200ms steps(1); }
+@keyframes ph-tip { from { opacity: 0; } }
+
+/* ── a window: the whole page, over the place line and the row ── */
+:root[data-phone] #panel-world .hs-win:not(.is-modal) { container: phone-win / inline-size; inset: calc(12px + env(safe-area-inset-top)) 0 0; width: 100%; height: auto; max-width: none; max-height: none; }
+
+/* ── Hunts: the regions, the grounds and the party on one page; a pick opens the ground's own page in their place (windows/hunts.js `paged`) ── */
+:root[data-phone] #panel-world .is-iron > .hw-hunts-cols { display: flex; flex-direction: column; min-height: 0; }
+:root[data-phone] #panel-world .is-iron .hmap-tabs { order: -1; flex: none; margin: 0 0 8px; padding: 0; overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] .is-iron .hmap-tabs > .hmap-tab { min-height: 40px; }
+:root[data-phone] #panel-world .is-iron .hi-grounds { flex: 1 1 0; }
+:root[data-phone] #panel-world .is-iron .hi-party { flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 8px 0 0; }
+:root[data-phone] #panel-world .is-iron .hi-seat:not(.is-open) { display: grid; grid-template: "face" "name" "lv" / minmax(0, 1fr); justify-items: center; height: auto; padding: 4px 2px; }
+:root[data-phone] #panel-world .is-iron .hi-seat > .hi-seat-name { max-width: 100%; margin: 0; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .02em; }
+:root[data-phone] #panel-world .is-iron .hi-seat > :is(.hi-seat-st, .hi-fit) { display: none; }
+:root[data-phone] #panel-world .is-iron.is-paged :is(.hi-grounds, .hmap-tabs, .hi-party) { display: none; }
+:root[data-phone] #panel-world .is-iron:not(.is-paged) .hw-hunt-detail { display: none; }
+:root[data-phone] #panel-world .is-iron.is-paged .hw-hunt-detail { flex: 1 1 0; min-height: 0; }
+:root[data-phone] #panel-world .is-iron .hw-hd-tabs { flex: none; justify-content: space-between; gap: 4px; overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .is-iron .hw-hd-tabs > .hw-hd-tab { min-height: 40px; flex: none; padding: 0 2px; font-size: var(--t-small); letter-spacing: 0; }
+:root[data-phone] #panel-world .is-iron .hw-hd-page { flex: 1 1 0; max-height: none; }
+:root[data-phone] #panel-world .is-iron .hw-hd-foot { flex: none; flex-flow: row wrap; }
+:root[data-phone] #panel-world .is-iron .hw-hd-foot > .hw-stance { flex: 1 0 100%; width: 100%; min-width: 0; }
+:root[data-phone] #panel-world .is-iron .hw-hd-foot > :is(.hh-tool, .hw-primary) { flex: 1 1 0; min-height: 44px; }
+:root[data-phone] #panel-world .is-iron .hf-pen:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; padding: 5px 6px 5px 10px; }
+:root[data-phone] #panel-world .is-iron .hf-pen > * { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; }
+:root[data-phone] #panel-world .is-iron .hf-pen b { flex: none; font-size: var(--t-small); }
+:root[data-phone] #panel-world .is-iron .hf-pen span { white-space: normal; text-align: left; line-height: 1.15; }
+:root[data-phone] #panel-world .is-iron .hf-risks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+:root[data-phone] #panel-world .is-iron .hf-risk-go { min-width: 0; padding: 4px 2px; height: auto; min-height: 44px; }
+:root[data-phone] #panel-world .is-iron .hf-risk-go > span { overflow: visible; white-space: normal; line-height: 1.15; }
+:root[data-phone] #panel-world .is-iron .hf-risk-go > span:not(:last-child) { display: none; }
+:root[data-phone] #panel-world .is-iron .hw-hd-foot > :is(.hh-tool, .hw-primary) { padding: 0 4px; font-size: var(--t-small); letter-spacing: .02em; line-height: 1.15; white-space: normal; }
+
+/* ── the Hunt Report: its figures two and two, then one scroll of the loot, the party's stage (swiped across) and the rest ── */
+:root[data-phone] #panel-world .rp-head { grid-template-columns: minmax(0, 1fr); gap: 6px; flex: none; }
+:root[data-phone] #panel-world .rp-place { padding-right: 24px; }
+:root[data-phone] #panel-world .rp-figs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px 10px; }
+:root[data-phone] #panel-world .rp-figs > div { min-width: 0; margin: 0; padding: 0; box-shadow: none; }
+:root[data-phone] #panel-world .rp-figs dd:not(.rp-sub) { font-size: var(--t-lead); }
+:root[data-phone] #panel-world .rp-figs dd.rp-sub { white-space: normal; }
+:root[data-phone] #panel-world .rp-figs dd.rp-sub:empty { display: none; }
+:root[data-phone] #panel-world .hs-win.is-size-r > .hs-win-body { flex: 1 1 0; min-height: 0; }
+:root[data-phone] #panel-world .hs-win-body > .hsum { box-sizing: border-box; height: 100%; min-height: 0; }
+:root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; }
+:root[data-phone] #panel-world .hsum-card > .rr-cols { display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; min-height: 0; overflow: hidden auto; }
+:root[data-phone] #panel-world .rr-cols > .rr-left { contain: none; flex: none; overflow: visible; margin: 0; padding: 0; }
+:root[data-phone] #panel-world .rr-cols > .rr { flex: none; order: -1; width: 100%; overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .rr > * { width: 580px; }
+:root[data-phone] #panel-world .rp-shelf { grid-template-columns: repeat(auto-fill, 44px); }
+
+/* ── held sideways: the same pieces, side by side ── */
+@container hud (min-width: 560px) {
+  :root[data-phone] #app #panel-world .hb-bar.hi-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); grid-template-rows: 1fr auto; gap: 8px 20px; padding-top: 20px; }
+  :root[data-phone] .hi-bar > :is(.hi-row, .hi-controls) { grid-column: 2; grid-row: 1 / 3; }
+  :root[data-phone] .hi-bar > .ph-foot { grid-column: 1; grid-row: 2; }
+  :root[data-phone] #panel-world .hi-bar .hi-pop-list { left: auto; width: 300px; bottom: 24px; max-height: 260px; }
+  :root[data-phone] .ph-icons { grid-template-columns: repeat(6, 1fr); }
+  :root[data-phone] .ph-lines { grid-template-columns: repeat(4, 1fr); }
+  :root[data-phone] .ph-side { max-width: 230px; }
+  :root[data-phone][data-sheet="hunt"] #panel-world .hs-widget.is-hunt-topbar { width: 50%; }
+  :root[data-phone][data-sheet="hunt"] #panel-world .hs-widget.is-analyzer { left: 50%; width: 50%; top: calc(40px + env(safe-area-inset-top)); }
+  :root[data-phone] .hs-widget.is-analyzer > .hi-analyzer.ha-analyzer { max-height: calc(100dvh - 60px); }
+}
+
+:root[data-phone] .hs-widget.is-action-bar, :root[data-phone] .ph-menu { animation: ph-up 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) { :root[data-phone] .hs-widget.is-action-bar, :root[data-phone] .ph-menu { animation: none; } }
+@keyframes ph-up { from { transform: translateY(40px); opacity: 0; } }
+
+
+/* ── Inventory: seven to a row, the bag takes all the room its foot leaves ── */
+:root[data-phone] #panel-world .hs-win-body:has(> :is(.iv, .ic, .rdw-door)) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; padding-inline: 0; overflow: hidden; }
+:root[data-phone] #panel-world .hs-win-body > :is(.iv, .ic, .rdw-door) { flex: 1 1 0; height: auto; min-height: 0; margin: 0; }
+:root[data-phone] #panel-world .iv > .iv-body { flex: 1 1 0; min-height: 0; grid-template: minmax(0, 1fr) / 100%; }
+:root[data-phone] #panel-world .iv :is(.iv-left, .iv-foot > .ik-vdiv) { display: none; }
+:root[data-phone] #panel-world .iv .iv-right { width: auto; min-height: 0; }
+:root[data-phone] #panel-world .iv .iv-view { height: auto; }
+:root[data-phone] #panel-world .iv .iv-tabs { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .iv .iv-tabs > .ik-tab { flex: none; min-height: 40px; }
+:root[data-phone] #panel-world .iv .iv-cells, :root[data-phone] #panel-world .iv .hw-ring { grid-template-columns: repeat(auto-fill, calc(22 * var(--m-ap))); justify-content: center; }
+:root[data-phone] #panel-world .iv .iv-foot { flex: none; flex-wrap: wrap; gap: 6px 10px; }
+:root[data-phone] #panel-world .iv .iv-foot > .ik-search { flex: 1 1 100px; min-width: 0; margin: 0; }
+:root[data-phone] #panel-world .iv .iv-foot > .iv-more { order: 1; margin: 0; }
+:root[data-phone] #panel-world .iv .iv-more > .hs-more-in { left: 0; right: 0; width: auto; max-width: none; }
+
+/* ── Character, Talents: the heroes over the tabs, then one column ── */
+:root[data-phone] #panel-world .ic-top > .ik-tabs { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .ic-top > .ik-tabs > .ik-tab { flex: none; min-height: 40px; }
+:root[data-phone] #panel-world .hs-win-body:has(> .hw-mk) { flex: 1 1 0; padding-inline: 0; }
+/* the Market: the ledger with the columns a narrow page holds, then the deal, which scrolls */
+:root[data-phone] #panel-world .is-iron .mk-in { grid-template: auto minmax(0, .8fr) minmax(0, 1fr) auto / minmax(0, 1fr); }
+:root[data-phone] #panel-world .is-iron:is(.is-wide, [data-leaf="closed"]) .mk-in { grid-template-rows: auto minmax(0, 1fr) 0 auto; }
+:root[data-phone] #panel-world .mk-in > .mk-ctr { height: auto; margin: 0; }
+:root[data-phone] #panel-world .mk-top > :is(.ik-tabs, .mk-tools) { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .mk-top .ik-tab { flex: none; }
+:root[data-phone] #panel-world .mk-tools > .ik-search { flex: 1 0 120px; }
+:root[data-phone] #panel-world .is-iron .mk-idx { top: auto; overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .is-iron .mk-idx > .mk-tabx { flex: none; padding-block: 5px; }
+:root[data-phone] #panel-world .is-iron .mk-leaves { inset: 16px 18px; }
+:root[data-phone] #panel-world .is-iron :is(.mk-lh, .mk-lr) > * { padding-inline: 3px; }
+:root[data-phone] #panel-world .is-iron .mk-lh { align-items: end; line-height: 1.05; letter-spacing: 0; white-space: normal; }
+:root[data-phone] #panel-world .is-iron :is(.mk-lh, .mk-lr):is(.mk-g-browse, .mk-g-rares, .mk-g-sell, .mk-g-offers) { grid-template-columns: 38px minmax(0, 1fr) 58px 78px; }
+:root[data-phone] #panel-world .is-iron .mk-g-sellp { grid-template-columns: 38px minmax(0, 1fr) 50px 78px; }
+:root[data-phone] #panel-world .is-iron .mk-g-mine { grid-template-columns: 38px minmax(0, 1fr) 50px 62px 60px; }
+:root[data-phone] #panel-world .is-iron .mk-g-minep { grid-template-columns: 38px minmax(0, 1fr) 62px 70px; }
+:root[data-phone] #panel-world .is-iron .mk-g-hist { grid-template-columns: 38px minmax(0, 1fr) 56px 78px; }
+:root[data-phone] #panel-world .is-iron :is(.mk-g-browse > :nth-child(4), .mk-g-rares > :nth-child(4), .mk-g-sell > :nth-child(4), .mk-g-offers > :is(:nth-child(4), :nth-child(5)), .mk-g-mine > :nth-child(4), .mk-g-minep > :nth-child(3), .mk-g-hist > :nth-child(4)) { display: none; }
+:root[data-phone] #panel-world .mk-ctr > .mk-sheet { display: flex; flex-direction: column; overflow: hidden auto; }
+:root[data-phone] #panel-world .mk-sheet > * { flex: none; }
+:root[data-phone] #panel-world .mk-sheet > .mk-deal { order: 1; }
+:root[data-phone] #panel-world .mk-sheet > :is(.mk-cols, .mk-scr) { order: 2; overflow: visible; }
+:root[data-phone] #panel-world .mk-tools > .mk-drops { flex: none; }
+:root[data-phone] #panel-world .mk-deal .mk-sum { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+:root[data-phone] #panel-world .mk-deal .mk-terms { min-height: 0; }
+:root[data-phone] #panel-world .mk-in > .mk-foot { height: auto; min-height: 32px; flex-wrap: wrap; gap: 4px 10px; }
+
+/* the Book: the sections to swipe through, then one page: the section's list, or what was picked in it */
+:root[data-phone] #panel-world .hs-win-body:has(> .bk) { flex: 1 1 0; padding-inline: 0; }
+:root[data-phone] #panel-world .hs-win-body > .bk { flex: 1 1 0; height: auto; min-height: 0; }
+:root[data-phone] #panel-world .bk > .bk-top { height: auto; flex-wrap: wrap; gap: 6px; padding: 0; }
+:root[data-phone] #panel-world .bk-top > .bk-tabs { order: 1; flex: 1 0 100%; width: 100%; overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .bk .bk-tabs > .bk-tab { flex: none; padding-inline: 10px; }
+:root[data-phone] #panel-world .bk-top > .ik-search { flex: 1 1 0; min-width: 0; }
+:root[data-phone] #panel-world .is-one :is(.bk-index, .bk-spread) { position: absolute; display: block; inset: 20px 34px 50px 38px; width: auto; overflow: hidden auto; overscroll-behavior: contain; }
+:root[data-phone] #panel-world .is-one .bk-index { bottom: 32px; }
+:root[data-phone] #panel-world .is-one .bk-leaf { position: relative; overflow: visible; }
+:root[data-phone] #panel-world .is-one .bk-leaf + .bk-leaf { padding-top: 10px; }
+:root[data-phone] #panel-world .is-one .bk-foot { left: 34px; bottom: 26px; }
+:root[data-phone] #panel-world .is-one .bk-foot.is-right { left: auto; right: 34px; }
+:root[data-phone] #panel-world :is(.is-one .bk-more, .is-one .bk-ribbons, .is-one .bk-foot:not(.is-right) > span, .is-one.is-list :is(.bk-spread, .bk-foot), .is-one:not(.is-list) .bk-index) { display: none; }
+
+/* sideways, a window's page and its foot stand side by side */
+@container phone-win (min-width: 560px) {
+  :root[data-phone] #panel-world .is-iron:not(.is-paged) > .hw-hunts-cols { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 190px; column-gap: 12px; }
+  :root[data-phone] #panel-world .is-iron .hmap-tabs { grid-area: 1 / 1 / 2 / 3; }
+  :root[data-phone] #panel-world .is-iron .hi-grounds { grid-area: 2 / 1; }
+  :root[data-phone] #panel-world .is-iron .hi-party { grid-area: 2 / 2; align-content: start; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  :root[data-phone] #panel-world .is-iron.is-paged .hw-hunt-detail { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 280px; column-gap: 14px; }
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > * { grid-column: 1; }
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-tabs { grid-row: 2; }
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-page { grid-row: 3; min-height: 0; margin: 0; }
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-more { grid-row: 3; align-self: end; }
+  :root[data-phone] #panel-world .is-iron .hw-hunt-detail > .hw-hd-foot { grid-area: 1 / 2 / 4 / 3; align-self: end; margin: 0; }
+  :root[data-phone] #panel-world .is-iron .hf-risk-head { padding-right: 18px; }
+  :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: grid; grid-template: minmax(0, 1fr) auto / 236px minmax(0, 1fr); gap: 0 14px; }
+  :root[data-phone] #panel-world .hsum-card > .rp-head { grid-area: 1 / 1; align-content: start; border: 0; }
+  :root[data-phone] #panel-world .hsum-card .rp-figs { grid-template-columns: 1fr 1fr; }
+  :root[data-phone] #panel-world .hsum-card > .rr-cols { grid-area: 1 / 2 / 3 / 3; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot > .hsum-actions { grid-area: 2 / 1; }
+
+  /* the windows held sideways */
+  :root[data-phone] #panel-world .is-iron .mk-in { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+  :root[data-phone] #panel-world .is-iron:is(.is-wide, [data-leaf="closed"]) .mk-in { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  :root[data-phone] #panel-world .is-wide .mk-leaves { display: block; overflow: hidden auto; }
+  :root[data-phone] #panel-world .is-wide .mk-rows { min-height: 92px; }
+  :root[data-phone] #panel-world .is-iron .mk-top { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding-bottom: 0; }
+  :root[data-phone] #panel-world .mk-in > .mk-ctr { grid-area: 2 / 2 / 4 / 3; }
+  :root[data-phone] #panel-world .is-iron:is(.is-wide, [data-leaf="closed"]) .mk-ctr { display: none; }
+  :root[data-phone] #panel-world .mk-in > .mk-foot { grid-area: 3 / 1; padding-left: 0; }
+  :root[data-phone] #panel-world .rdw-door > .itl { flex: 1 1 0; height: 100%; min-height: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  :root[data-phone] #panel-world .itl > .itl-foot { flex: none; margin: 0; padding: 0; gap: 8px; }
+  :root[data-phone] #panel-world .itl-foot > button:not(.itl-auto) { min-width: 0; padding-inline: 4px; letter-spacing: 0; font-size: var(--t-micro); }
+  :root[data-phone] #panel-world .itl > .itl-main { flex: 1 1 0; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 250px; gap: 10px; }
+  :root[data-phone] #panel-world .itl .itl-view { overflow: auto; overscroll-behavior: contain; }
+  :root[data-phone] #panel-world .itl-top > .itl-tabs { flex: 1 1 0; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .itl-top .ik-tab { flex: none; }
+  :root[data-phone] #panel-world .itl-top > .itl-left { flex: none; }
+  :root[data-phone] #panel-world .sp .sp-signs { left: 0; gap: 4px; }
+  :root[data-phone] #panel-world .sp .sp-left { min-width: 0; }
+  :root[data-phone] #panel-world .sp .sp-cats { overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .sp-cats > .ik-tab { flex: none; }
+  :root[data-phone] #panel-world .bk > .bk-top { flex-wrap: nowrap; }
+  :root[data-phone] #panel-world .bk-top > .bk-tabs { order: 0; flex: 1 1 0; width: auto; padding-left: 0; }
+  :root[data-phone] #panel-world .bk-top > .ik-search { flex: 0 0 130px; }
+  :root[data-phone] #panel-world .sp .sp-sign { padding-inline: 4px; letter-spacing: 0; }
+  :root[data-phone] #panel-world .so .so-p-party { overflow: hidden auto; }
+  :root[data-phone] #panel-world .so .so-camp { display: none; }
+  :root[data-phone] #panel-world .so .so-seats { grid-template-columns: repeat(4, minmax(0, 1fr)); height: auto; }
+  :root[data-phone] #panel-world .so .so-lb-main { overflow: hidden; }
+  :root[data-phone] #panel-world .so .so-steps { zoom: .7; }
+  :root[data-phone] #panel-world .so :is(.so-top3, .so-roll, .so-mine) { width: auto; }
+  :root[data-phone] #panel-world .tr > .tr-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  :root[data-phone] #panel-world .so-lb { grid-template-columns: 156px minmax(0, 1fr); }
+}
+
+@container phone-win (max-width: 559px) {
+  :root[data-phone] #panel-world .ic-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  :root[data-phone] #panel-world .ic-top > .ik-tabs { flex: none; }
+  :root[data-phone] #panel-world :is(.ic-top > .ic-party, .itl-party) { order: -1; justify-content: center; gap: 16px; padding: 4px 0; }
+  :root[data-phone] #panel-world .ic :is(.ic-over, .ic-stats, .ic-outfit, .ic-faction, .ic-hits) { display: flex; flex-direction: column; gap: 14px; height: auto; }
+  :root[data-phone] #panel-world .ic-doll { margin: 0 auto; }
+  :root[data-phone] #panel-world .ic-foot { gap: 6px; }
+
+  :root[data-phone] #panel-world .rdw-door > .itl { flex: 1 1 0; }
+  :root[data-phone] #panel-world .itl-top { flex-wrap: wrap; gap: 4px 10px; }
+  :root[data-phone] #panel-world .itl-top > .itl-party { flex: 1 0 100%; }
+  :root[data-phone] #panel-world .itl-top > .itl-left { order: 3; flex: 1 0 100%; padding: 0; text-align: center; }
+  :root[data-phone] #panel-world .itl .itl-tabs { overflow: auto hidden; padding-top: 6px; scrollbar-width: none; }
+  :root[data-phone] #panel-world .itl .itl-tabs > * { flex: none; }
+  :root[data-phone] #panel-world .itl-main { flex: 1 1 0; grid-template: minmax(0, 1.3fr) minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; }
+  :root[data-phone] #panel-world .itl .itl-view { overflow: auto; overscroll-behavior: contain; }
+  :root[data-phone] #panel-world .itl-foot { flex-wrap: wrap; }
+  :root[data-phone] #panel-world .itl > .itl-over-foot { left: 0; right: 0; top: auto; bottom: 0; width: auto; min-width: 0; max-width: none; max-height: 100%; }
+  :root[data-phone] #panel-world .itl :is(.itl-grid, .itl-three) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .itl .itl-foot { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 6px; }
+  :root[data-phone] #panel-world .itl-foot > .ik-vdiv { display: none; }
+  :root[data-phone] #panel-world .itl-foot > .itl-auto { grid-column: 1 / 3; }
+  :root[data-phone] #panel-world .itl-foot > .itl-price { grid-area: 1 / 3; text-align: right; }
+  :root[data-phone] #panel-world .itl-foot > .itl-says { grid-area: 3 / 1 / 4 / 4; white-space: normal; }
+  :root[data-phone] #panel-world .itl-foot > .itl-says:empty { display: none; }
+  :root[data-phone] #panel-world .itl-foot > button:not(.itl-auto) { min-width: 0; padding-inline: 2px; letter-spacing: 0; font-size: var(--t-micro); }
+
+  /* an ability's name and its rune take the room the numbers leave */
+  :root[data-phone] #panel-world .ic-hit-table { column-gap: 8px; align-items: baseline; line-height: 1.25; row-gap: 5px; }
+  :root[data-phone] #panel-world .ic-hit-table > small { white-space: normal; font: 600 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; }
+  :root[data-phone] #panel-world .ic-hit-table > :nth-child(5n+1) { white-space: normal; }
+  :root[data-phone] #panel-world .ic .ic-title-row { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 6px 12px; padding-block: 8px; height: auto; }
+  :root[data-phone] #panel-world .ic-title-row > .ik-bar { grid-area: 2 / 1 / 3 / 3; }
+  :root[data-phone] #panel-world .ic-outfit > * { flex: none; overflow: visible; }
+  :root[data-phone] #panel-world .ic-outfit .ic-looks { flex: none; overflow: visible; justify-content: center; }
+
+  /* Work: the heroes, the trades to swipe through, the trade's jobs, then the job */
+  :root[data-phone] #panel-world .hs-win-body:has(> :is(.wk, .sp)) { flex: 1 1 0; padding-inline: 0; }
+  :root[data-phone] #panel-world .hs-win-body > .wk { flex: 1 1 0; height: auto; display: flex; flex-direction: column; }
+  :root[data-phone] #panel-world .wk > :is(.wk-crew, .wk-rack, .wk-foot) { flex: none; }
+  :root[data-phone] #panel-world .wk-cw { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 2px; text-align: center; }
+  :root[data-phone] #panel-world .wk-cw .ik-bar { margin-top: 0; }
+  :root[data-phone] #panel-world .wk-cw-w { width: 100%; }
+  :root[data-phone] #panel-world .wk-cw-ln { justify-content: center; }
+  :root[data-phone] #panel-world :is(.wk-cw-ln > .wk-cw-left, .wk-cw-job:empty) { display: none; }
+  :root[data-phone] #panel-world .wk-rack { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 66px; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .wk:not(.is-after) > .wk-main { flex: 1 1 0; display: flex; flex-direction: column; gap: 8px; }
+  :root[data-phone] #panel-world .wk-main > .wk-left { flex: 0 1 34%; }
+  :root[data-phone] #panel-world .wk-main > .wk-board { flex: 1 1 0; }
+  :root[data-phone] #panel-world .wk > .wk-after { flex: 1 1 0; min-height: 0; overflow: hidden auto; }
+  :root[data-phone] #panel-world .wk .wk-ready { grid-template-columns: minmax(0, 1fr); max-height: none; }
+  :root[data-phone] #panel-world .wk .wk-tcs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-phone] #panel-world .wk .wk-facts { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .wk .wk-do-r { gap: 4px 10px; }
+  :root[data-phone] #panel-world .wk-do-r > .wk-train { flex: 1 0 100%; }
+  :root[data-phone] #panel-world .wk-do-r > .wk-why { flex: 1 1 0; max-width: none; margin: 0; text-align: left; }
+  :root[data-phone] #panel-world .wk .wk-foot { flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; margin-top: 6px; font-size: var(--t-small); }
+  :root[data-phone] #panel-world .wk-foot > :is(.ik-vdiv, .wk-gap, .wk-coin) { display: none; }
+  :root[data-phone] #panel-world .wk .wk-foot > button { flex: 1 1 auto; }
+
+  /* Shop: the signs, the shelves, then what stands on the counter */
+  :root[data-phone] #panel-world .hs-win-body > .sp { flex: 1 1 0; height: auto; display: flex; flex-direction: column; }
+  :root[data-phone] #panel-world .sp > .sp-awning { flex: none; height: 74px; }
+  :root[data-phone] #panel-world .sp-signs { left: 0; right: 0; justify-content: center; gap: 6px; }
+  :root[data-phone] #panel-world .sp .sp-sign { padding-inline: 4px; letter-spacing: 0; }
+  :root[data-phone] #panel-world .sp > .sp-left { flex: 1.25 1 0; }
+  :root[data-phone] #panel-world .sp .sp-cats { overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .sp-cats > .ik-tab { flex: none; min-height: 40px; }
+  :root[data-phone] #panel-world .sp .sp-shelf { --sp-cols: 3; }
+  :root[data-phone] #app #panel-world .sp > .sp-counter { flex: 1 1 0; padding: 6px 0 0; }
+  :root[data-phone] #panel-world .sp .sp-stage { width: auto; height: 22px; background: none; box-shadow: none; }
+  :root[data-phone] #panel-world .sp .sp-purse { top: 4px; }
+  :root[data-phone] #panel-world .sp-stage > :not(.sp-till, .sp-say) { display: none; }
+
+  /* the other windows fill the page too, and what stood side by side stands in one column */
+  :root[data-phone] #panel-world .hs-win-body:has(> :is(.ti, .tr, .bt, .so-host, .si, [data-farm-door])) { flex: 1 1 0; padding-inline: 0; }
+  :root[data-phone] #panel-world .hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }
+  :root[data-phone] #panel-world .ti > .ti-scene { flex: none; height: 150px; }
+  :root[data-phone] #panel-world .ti > .ti-counter { flex: 1 1 0; }
+  :root[data-phone] #panel-world .ti .ti-flags { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; overflow: hidden; }
+  :root[data-phone] #panel-world .ti-flags > .ti-flag { width: 100px; }
+  :root[data-phone] #panel-world .ti-two { flex-wrap: wrap; }
+
+  :root[data-phone] #panel-world .tr > .tr-cols { flex: 1 1 0; display: block; }
+  :root[data-phone] #panel-world .tr .tr-side { min-height: 0; }
+  :root[data-phone] #panel-world .tr > .tr-foot { flex-wrap: wrap; gap: 6px; }
+  :root[data-phone] #panel-world .tr-foot > :is(.tr-facts, .tr-acts) { flex: 1 0 100%; }
+  :root[data-phone] #panel-world .tr-acts > button { flex: 1; }
+
+  :root[data-phone] #panel-world .bt > .bt-top { margin-top: 0; }
+  :root[data-phone] #panel-world .bt .bt-cols { display: block; overflow: hidden auto; }
+  :root[data-phone] #panel-world .bt .bt-shaft { --art-z: .8333; height: 150px; }
+  :root[data-phone] #panel-world .bt-shaft > .bt-in { margin-inline: auto; }
+  :root[data-phone] #panel-world .bt .bt-side { overflow: visible; padding-top: 8px; }
+  :root[data-phone] #panel-world .bt .bt-pl > b { font-size: var(--t-body); white-space: normal; }
+  :root[data-phone] #panel-world .bt .bt-door { flex-wrap: wrap; gap: 6px 8px; }
+  :root[data-phone] #panel-world .bt .bt-door > .hw-after { flex: 1 0 100%; grid-template: none; }
+  :root[data-phone] #panel-world .bt .bt-door .hw-after-wear { flex-wrap: wrap; grid-area: 1 / 2 / 3 / 3; justify-content: flex-end; }
+  :root[data-phone] #panel-world .bt .bt-door .hw-after-note { grid-area: 3 / 1 / 4 / 3; margin-top: 4px; }
+  :root[data-phone] #panel-world .bt-door > .bt-go { flex: 1; }
+  :root[data-phone] #panel-world .bt-door > .bt-start { margin-left: 0; }
+
+  :root[data-phone] #panel-world .so > .so-top { flex-wrap: wrap; height: auto; border: 0; }
+  :root[data-phone] #panel-world .so-top > .so-field { flex: 1 0 100%; height: auto; margin: 0 0 4px; flex-wrap: wrap; justify-content: flex-end; }
+  :root[data-phone] #panel-world .so .so-field .ik-search { flex: 1 1 0; width: auto; }
+  :root[data-phone] #panel-world .so-field > .so-field-says { order: 3; flex: 1 0 100%; max-width: none; }
+  :root[data-phone] #panel-world .so-field > .so-field-says:empty { display: none; }
+  :root[data-phone] #panel-world .so > .so-foot { position: static; flex-wrap: wrap; height: auto; padding: 6px 0 0; white-space: normal; }
+  :root[data-phone] #panel-world .so-foot > button { flex: 1 1 auto; }
+  :root[data-phone] #panel-world .so .so-p-party { overflow: hidden auto; }
+  :root[data-phone] #panel-world .so .so-camp { zoom: .39; margin-inline: auto; }
+  :root[data-phone] #panel-world .so .so-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+  :root[data-phone] #panel-world .so-seats > .so-seat { padding-bottom: 8px; }
+  :root[data-phone] #panel-world .so :is(.so-low, .so-p-invites, .so-fr, .so-cl, .so-pf) { grid-template-columns: minmax(0, 1fr); align-content: start; overflow: hidden auto; }
+  :root[data-phone] #panel-world .so .so-wall { width: 240px; margin-inline: auto; }
+  :root[data-phone] #panel-world .so-fr > .so-who { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .so-who > .so-who-l { display: none; }
+  :root[data-phone] #panel-world .so > .so-link { grid-template-columns: minmax(0, 1fr) auto; height: auto; gap: 6px 10px; padding-top: 6px; }
+  :root[data-phone] #panel-world .so-link > :is(.so-link-l, .so-check) { grid-column: 1 / 3; }
+  :root[data-phone] #panel-world .so .so-lb { display: flex; flex-direction: column; gap: 8px; }
+  :root[data-phone] #panel-world .so-lb > .so-lb-list { flex: none; display: flex; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .so-lb-list > .ik-sec { display: none; }
+  :root[data-phone] #panel-world .so .so-lb-list > .so-lb-b { flex: none; width: auto; height: 40px; }
+  :root[data-phone] #panel-world .so .so-lb-main { flex: 1 1 0; }
+  :root[data-phone] #panel-world .so .so-steps { zoom: .52; }
+  :root[data-phone] #panel-world .so :is(.so-top3, .so-roll, .so-mine) { width: auto; }
+
+  :root[data-phone] #panel-world .si > .si-side { flex: none; }
+  :root[data-phone] #panel-world .si-side > .si-legend { display: none; }
+  :root[data-phone] #panel-world .si .si-cats { flex-direction: row; overflow: auto hidden; scrollbar-width: none; }
+  :root[data-phone] #panel-world .si .si-cats > .si-cat { padding-block: 11px; white-space: nowrap; }
+  :root[data-phone] #panel-world .si > .si-page { flex: 1 1 0; padding: 0 2px; }
+  :root[data-phone] #panel-world .si .si-page:is(.si-page) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .si :is(.si-plan, .si-pair, .si-keys) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone] #panel-world .si .si-slide > input { width: 130px; }
+  :root[data-phone] #panel-world .si .si-preview { zoom: .52; }
+}

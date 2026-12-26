@@ -30,6 +30,7 @@
 :root[data-ui="iron"] .bk-pages { flex: 1; position: relative; min-height: 0; }
 :root[data-ui="iron"] .bk-pages > canvas { position: absolute; left: 0; top: 0; }
 :root[data-ui="iron"] .bk-pages > .bk-turn { z-index: 6; pointer-events: none; }
+:root[data-ui="iron"] .bk-spread { display: contents; }
 :root[data-ui="iron"] .bk :is(.bk-index, .bk-leaf) { position: absolute; overflow: hidden auto; }
 :root[data-ui="iron"] .bk-foot { position: absolute; display: flex; align-items: center; gap: calc(5 * var(--m-ap)); height: calc(11 * var(--m-ap)); font-weight: 700; color: var(--k-map-mark); white-space: nowrap; }
 :root[data-ui="iron"] .bk-foot.is-right { justify-content: flex-end; }

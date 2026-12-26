@@ -15,9 +15,10 @@
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced } from '../../render/motion.js';
-import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
+import { zoomFor, phoneZoom, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
@@ -136,7 +137,7 @@ export function createCanvasBackend(o) {
 
   function measure() {
     dpr = win.devicePixelRatio || 1; size = sizeNow(win);
-    z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick);
+    z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick || (phoneLook(doc) ? phoneZoom(dpr / size) : null));
     zs = (z * T) / 32;
     /* THE BITMAP IS THE BOX IT IS SHOWN IN, device px for device px, so no browser resample ever touches the art: the canvas's
        own box (the stage's border is outside it: a bitmap 2 px over is squeezed back, dropping whole columns and rows), from its

@@ -126,6 +126,11 @@
     try { if (!link.sheet.cssRules.length) askAgain(); } catch (e) { askAgain(); }
   });
 
+  /* THE NEW PHONE LOOK PLAYS UPRIGHT (src/render/phone-look.js): no card asks to turn the phone, from the first paint. */
+  var asked = /[?&]phone=(new|old)(?:&|$)/i.exec(win.location.search), store = win.HearthriseStorage;
+  if (asked && store) store.set('hr-phone-look', asked[1].toLowerCase());
+  if (asked ? asked[1].toLowerCase() === 'new' : store && store.get('hr-phone-look') === 'new') { doc.documentElement.setAttribute('data-upright', '1'); return; }
+
   /* A PHONE HELD UPRIGHT, now or later: its card (.turn-phone) may turn the screen itself. */
   var upright = win.matchMedia('(orientation: portrait) and (pointer: coarse)');
   function askTurn() { if (upright.matches) import('./turn-phone.js').catch(function () { }); }

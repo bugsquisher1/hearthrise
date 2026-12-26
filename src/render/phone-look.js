@@ -1,0 +1,15 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/render/phone-look.js — THE NEW PHONE SCREENS' SWITCH ("Big Fight", owner's pick 2026-12-25): the new interface on a phone, laid out for
+// a hand and played upright. Off for everyone until the owner has played it on a phone and said yes.
+//
+//   ?phone=new   on for this device (kept in the device store, so a reload keeps it)
+//   ?phone=old   off again
+//
+// src/platform/load-shell.js reads the switch before the first paint (the card that asks to turn the phone goes by it) and writes data-upright on
+// <html>. While it stands, and only under the phone query (./mobile-query.js), ./ui-skin.js writes data-phone="fight" beside data-ui="iron":
+// src/styles/phone.css lays the screen out by it and src/shell/widgets/phone-hud.js draws the heroes along the bottom.
+// A display preference of this device: nothing gates or spends on it.
+// ════════════════════════════════════════════════════════════════════════
+
+/** Is the new phone look DRAWN in `doc`? The attribute the stylesheet reads. */
+export const phoneLook = (doc) => !!(doc && doc.documentElement && doc.documentElement.hasAttribute && doc.documentElement.hasAttribute('data-phone'));

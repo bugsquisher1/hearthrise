@@ -21,3 +21,7 @@ export const TOWN_ZOOM = Object.freeze({
   steps: Object.freeze([1, 2]),
   desktop: 2,
 });
+
+/** The new phone look's zoom (src/render/phone-look.js): CSS px per art px, taken to the nearest whole number of the screen's own pixels
+    (camera.js phoneZoom), so the party and its pack fit an upright phone and no art pixel is uneven. x5/3 on a 3x screen, x3/2 on a 2x one. */
+export const PHONE_ZOOM = 1.6;

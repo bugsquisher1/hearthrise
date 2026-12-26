@@ -101,6 +101,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/hunt-ready.js': 'src/shell/renderers.js imports Hunt Preparation by URL on the window\'s first open',
   'src/shell/windows/hunts-iron.js': 'src/shell/windows/hunts.js imports the new interface\'s Hunts window by URL on its first open while the switch is on',
   'src/shell/widgets/iron-hud.js': 'src/shell/widgets/iron-door.js imports the new interface\'s HUD by URL before the game is mounted, only with ?ui=iron on',
+  'src/shell/widgets/phone-hud.js': 'src/shell/widgets/iron-door.js imports the new phone screens by URL before the game is mounted, only while ?phone=new is on (src/render/phone-look.js)',
   'src/shell/windows/character/iron.js': 'src/shell/windows/character/index.js imports the new interface\'s Character window by URL on its first open while the switch is on',
   'src/shell/windows/shop-iron.js': 'src/shell/windows/shop.js imports the new interface\'s Shop by URL on its first open while the switch is on',
   'src/shell/windows/settings-iron.js': 'src/shell/windows/settings.js imports the new interface\'s Settings by URL on its first open while the switch is on',

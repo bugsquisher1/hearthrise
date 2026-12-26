@@ -28,7 +28,8 @@ const BURST_MS = 2000;
 /* a use line: from the channel's inner rim to its outer one (the fall-back line runs past it), its half width and its dark edge, in art px */
 const LINE = Object.freeze({ from: 22.6, to: 33, past: 35, half: 0.75, edge: 1.7 });
 
-const SHEETS = new WeakMap();   // document -> { full, edge, map } once arcs.png is read, or null while it loads
+const SHEETS = new WeakMap();   // document -> { full, edge, map } once arcs.png is read
+const WAITS = new WeakMap();    // document -> what to draw again once it is
 const SHOWN = new WeakMap();    // the medal -> { key, cs, level, until }
 
 /** The hearth's stage (0 to 4) for a share of the way to the next Level. Pure. */
@@ -50,8 +51,9 @@ export function channelAt(x, y) {
 }
 
 function sheetOf(doc, ready) {
-  if (SHEETS.has(doc)) return SHEETS.get(doc);
-  SHEETS.set(doc, null);
+  if (SHEETS.get(doc)) return SHEETS.get(doc);
+  if (WAITS.has(doc)) { WAITS.get(doc).push(ready); return null; }   // a second medallion (the phone's hearth) asked while it loads
+  WAITS.set(doc, [ready]);
   const win = doc.defaultView, img = win ? new win.Image() : null;
   if (!img) return null;
   img.onload = () => {
@@ -63,7 +65,7 @@ function sheetOf(doc, ready) {
     const full = g.getImageData(0, 0, SIDE, SIDE), edge = g.getImageData(SIDE, 0, SIDE, SIDE), map = [];
     for (let i = 0; i < SIDE * SIDE; i++) if (full.data[i * 4 + 3]) map.push(Object.assign({ i: i * 4 }, channelAt(i % SIDE, Math.floor(i / SIDE))));
     SHEETS.set(doc, { full, edge, map });
-    ready();
+    for (const f of WAITS.get(doc)) f();
   };
   img.src = ARCS;
   return null;

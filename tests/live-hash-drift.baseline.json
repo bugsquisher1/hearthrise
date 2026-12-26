@@ -33932,7 +33932,8 @@
     "2027-01-28-town-stands.sql",
     "2027-01-31-inner-flame.sql",
     "2027-02-27-gold-sinks-seams.sql",
-    "2124-who-is-shown.sql"
+    "2124-who-is-shown.sql",
+    "3130-town-work-walks.sql"
    ],
    "live": {
     "md5": "9f1973520e1d26d8df3f031f3a9e0171",
@@ -33941,11 +33942,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9f1973520e1d26d8df3f031f3a9e0171",
-    "norm_len": 10055,
+    "md5": "e602d098628e5eb38a8fbd547f1c76cb",
+    "norm_len": 10399,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3130-town-work-walks.sql: a hero at a town job is listed to its whole town, two lines. Live is the body before it."
   },
   {
    "sig": "hr_town_visit_hold(p_tiles double precision)",

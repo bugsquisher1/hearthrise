@@ -81,7 +81,7 @@ const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-c
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
   '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql',
-  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql', '2124-who-is-shown.sql', '2633-weapon-looks.sql', '2730-training-in-town.sql'];
+  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql', '2124-who-is-shown.sql', '2633-weapon-looks.sql', '2730-training-in-town.sql', '3130-town-work-walks.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its

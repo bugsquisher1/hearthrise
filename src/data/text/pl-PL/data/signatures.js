@@ -39,7 +39,7 @@ export const SIGNATURES = {
   'Ferry Pennies': 'Promowe Pensy',
   'Using a recovery ability while below #% health halves the next hit from each adjacent monster': 'Użycie zdolności leczącej przy zdrowiu poniżej #% zmniejsza o połowę obrażenia od następnego ciosu każdego sąsiedniego potwora',
   'Bannerman\'s Pavise': 'Pawęż Chorążego',
-  'Challenge or Pinning Throw: your party takes #% less damage for #s': 'Wyzwanie lub Przygważdżający Rzut: twoja drużyna otrzymuje o #% mniej obrażeń przez # s',
+  'Challenge, Shield Throw or Pinning Throw: your party takes #% less damage for #s': 'Wyzwanie, Rzut Tarczą lub Przygważdżający Rzut: twoja drużyna otrzymuje o #% mniej obrażeń przez # s',
   'Lock-Keeper\'s Chain': 'Łańcuch Śluzowego',
   'Party members take #% less damage while Spring Tide or Held Breath recharges': 'Członkowie drużyny otrzymują o #% mniej obrażeń, gdy odnawia się Wiosenny Przypływ lub Wstrzymany Oddech',
   'Greened Bracers': 'Zzieleniałe Karwasze',

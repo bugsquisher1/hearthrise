@@ -208,5 +208,5 @@ const ALWAYS_SIZE = Object.freeze({ steps: GEAR_STEPS.traitSteps, shown: GEAR_ST
 const SIZES = Object.freeze(Object.fromEntries(Object.entries(GEAR_STEPS.traitSizes).map(([k, z]) => [k, Object.freeze({ ...PLAIN_SIZE, ...z, steps: lands(z.steps) })])));
 /* an act's (traits.js `does`): its own amounts shown, a plain Trait's steps for what a rank costs */
 const ACT_SIZES = new Map(Object.values(TRAIT_ROWS).filter((t) => t.does).map((t) => [t, Object.freeze({ ...PLAIN_SIZE, shown: t.amounts })]));
-/** What Trait row `row` is worth by rank: { steps (as a fight adds them: the budget x traitPower), shown (what its card says), gain and gainShown (a trade's gain, the same two), slice (the ledger's), top? (the last rank that adds anything) }. */
+/** What Trait row `row` is worth by rank: { steps (as a fight adds them: the budget x traitPower), shown (what its card says), gain and gainShown (a trade's gain, the same two), slice (the ledger's), top? (the last rank that adds anything) }. @returns {any} */
 export const traitSizeOf = (row) => (row && row.does ? ACT_SIZES.get(row) || PLAIN_SIZE : row && row.size ? SIZES[row.size] : row && row.when && row.when.metric === 'in_fight' ? ALWAYS_SIZE : PLAIN_SIZE);

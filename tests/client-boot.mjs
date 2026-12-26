@@ -161,7 +161,7 @@ const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.
 async function sheetsOf(mapId) {
   const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
   const [{ ATLAS_SETS }, { WORLD_MAPS }, bookm, mapc, ter, ss] = await Promise.all(['src/data/world/atlas-sets.js', 'src/data/world/maps/index.js',
-    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/scene-sets.js'].map(imp));
+    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/drawn.js', 'src/world/scene-sets.js'].map(imp));
   const manifests = {};
   for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
@@ -182,7 +182,7 @@ const PHONE_FRAME = Object.freeze({ W: 826, H: 338, z: 2, bottom: 93 });
 async function townStands() {
   const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
   const [{ ATLAS_SETS }, { WORLD_MAPS }, bookm, mapc, ter, comp, { STATIONS }, { FOLK }, { castBox }, cam] = await Promise.all(['src/data/world/atlas-sets.js', 'src/data/world/maps/index.js',
-    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/core/compose.js', 'src/data/world/stations.js',
+    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/drawn.js', 'src/world/core/compose.js', 'src/data/world/stations.js',
     'src/data/world/town/folk.js', 'src/world/core/shadows.js', 'src/world/core/camera.js'].map(imp));
   const manifests = {};
   for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));
@@ -594,11 +594,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const toolsAt = async () => {
         await wait(page, () => document.querySelector('.hs-launchers') && document.querySelector('nav.char-strip').style.paddingRight);
         await page.setViewportSize({ width: 1920, height: 1080 });
-        await page.waitForTimeout(100);
-        const at = await page.evaluate(() => {
+        const read = () => page.evaluate(() => {
           const gap = Math.round(document.querySelector('.hs-launchers').getBoundingClientRect().left - document.querySelector('nav.char-strip .char-strip-tools').getBoundingClientRect().right);
           return gap >= 0 && gap <= 16 ? 'against the icon row' : 'the strip\'s tools end ' + gap + ' px left of the icon row';
         });
+        /* the strip reads the icon row's new width a frame or more after the resize: a busy machine took longer than 100 ms (full run 51891152351) */
+        let at = '';
+        for (let k = 0; k < 30 && at !== 'against the icon row'; k++) { await page.waitForTimeout(100); at = await read(); }
         await page.setViewportSize({ width: 1280, height: 720 });
         return at;
       };
@@ -834,8 +836,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await page.fill('input[name=email]', 'new@example.test');
         await page.fill('input[name=password]', 'not-a-real-password');
         await page.fill('input[name=confirm]', 'not-a-real-password');
-        for (const [which, title, wants] of [['terms', 'Terms of Service', [/Gold, items and purchases/, /Testing and wipes/, /erased before Hearthrise opens on Steam Early Access/]],
-          ['privacy', 'Privacy Policy', [/Share Session Recordings/, /off by default/, /Session recordings/, /erased before Hearthrise opens on Steam Early Access/]]]) {
+        for (const [which, title, wants] of [['terms', 'Terms of Service', [/Gold, items and purchases/, /Testing and resets/, /may be reset at any time during development/]],
+          ['privacy', 'Privacy Policy', [/Share Session Recordings/, /off by default/, /Session recordings/, /may be reset at any time during development/]]]) {
           if (!(await page.$('[data-auth-legal="' + which + '"]'))) { fails.push('B-20 ' + tag + 'there is no link to the ' + title + ' on the screen'); continue; }
           await page.click('[data-auth-legal="' + which + '"]');
           if (!(await wait(page, () => { const b = document.querySelector('.auth-doc-body'); return !!b && b.innerText.length > 200; }, null, 15000))) { fails.push('B-20 ' + tag + title + ' did not load'); continue; }

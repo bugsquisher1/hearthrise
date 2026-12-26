@@ -22,7 +22,8 @@ import { kindOf, lootSale, saleMoved, saleTerms, sellPlan, upgradeNeeds } from '
 import { spareOf } from '../../loot-for.js';
 import { countWords, gearRead, useOfSquare } from '../../gear-use.js';
 import { iconOf, marksHtml, paintFaces, useWords } from '../../widgets/gear-marks.js';
-import { pieceName, standingWord, traitWords, levelWords } from '../../piece-words.js';
+import { pieceName, standingWord, traitRules, levelWords } from '../../piece-words.js';
+import { signatureRuleOf } from '../../item-lore.js';
 import { runIntent, storeWords } from '../../intent-words.js';
 import { pieceSales, spareNames } from '../shop.js';
 import { t } from '../../../render/player-text.js';
@@ -96,10 +97,11 @@ function stackHtml(ctx, st, sc, view, r) {
   return { item: id, pan, foot };
 }
 
-/* A RARE PICKED */
+/* A RARE PICKED: its own numbers, and what each Trait or its Signature does, so nothing is sold by a name alone */
+const rulesOf = (p) => (p.signature ? [{ head: t('details.signature'), text: signatureRuleOf(p.base, p) }] : traitRules(p)).filter((r) => r.text);
 function rareHtml(ctx, st, sc, s, sales) {
   const p = s.piece, pan = headHtml(pieceName(p), standingWord(p) + ' ' + typeWords(p.base) + (levelWords(p) ? ' · ' + levelWords(p) : ''), t('stall.sec_spare'), ' is-' + p.rarity)
-    + statsHtml(p.base) + (traitWords(p) ? '<p class="sp-desc">' + esc(traitWords(p)) + '</p>' : '');
+    + statsHtml(p.base, p) + rulesOf(p).map((r) => '<p class="sp-desc"><b>' + esc(r.head) + '</b> ' + esc(r.text) + '</p>').join('');
   const foot = IK.sec(t('stall.sec_sale')) + pairsHtml([[t('stall.shop_pays'), p.locked ? t('stall.unlock_first') : s.price === null ? t('stall.nothing') : gold(s.price), { tone: p.locked || s.price === null ? '' : 'gold' }], [t('stall.rares_left'), whole(sales.left)]])
     + '<div class="sp-acts">' + IK.btn(s.why ? t('stall.sell') : t('stall.sell_for', { price: gold(s.price) }), { act: 'sell-piece', primary: !s.why, off: sc.pending || !!s.why, attrs: { 'data-piece': p.id, 'data-off-why': s.why } })
     + IK.btn(t(p.locked ? 'stall.unlock' : 'stall.lock'), { act: 'lock', off: sc.pending, attrs: { 'data-piece': p.id } }) + '</div>' + saidHtml(sc.msg || (p.locked ? '' : s.why));

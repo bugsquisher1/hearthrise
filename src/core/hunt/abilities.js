@@ -830,7 +830,7 @@ export function fire(inst, u, pick, sc) {
   /* A NEXT CAST RAISED (statuses.js castPm, Kindled: a Signature's boon) lands its share on this cast's output, as a version's step, and is
      spent on it; a hero that carries none casts at the pick's own output. A WORN SIGNATURE'S STANDING RAISE on its family's casts adds to it,
      never spent (signature-casts.js castRaiseOf, lane/signatures-batch-5: Thrower's Ring's Earth shells) */
-  const raise = spendCastPm(u, row.id, sc) + (typeof u.signature === 'string' ? castRaiseOf(u, row) : 0);
+  const raise = (pick.extra ? 0 : spendCastPm(u, row.id, sc)) + (typeof u.signature === 'string' ? castRaiseOf(u, row) : 0);
   const pm = Math.floor(((Number.isInteger(pick.pm) ? pick.pm : 1000) * (1000 + raise)) / 1000);
   /* THE MANA THE CAST COSTS: its version's, less a self-shield's refund of the shell it replaces (shieldRefund). The
      cast event carries the NET (Magic XP is paid on it, xp-share.js magicXpFor: a refunded point pays none). */
@@ -1018,11 +1018,14 @@ function castOrder(inst) {
 }
 
 /* THE MOVE A WORN SIGNATURE SENDS AFTER ANOTHER (signature-moves.js `follows`): `move`, or the row the bar holds in its place, as hero `u` casts it: at the
-   version and strength its next own cast would have (the basic one with no rune for it) times `share` (permille), its hit alone, nothing paid, nobody's turn or cooldown taken. */
+   version and strength its next own cast would have (the basic one with no rune for it) times `share` (permille), its hit alone, nothing paid, nobody's turn or cooldown taken,
+   no raised next cast spent. A move its hero has not unlocked is never sent. */
 function castExtra(inst, u, move, share, sc) {
   const h = inst.heroes && inst.heroes[u.id], R = rowsFor(u);
   if (!h || !h.hs) return false;
-  const slot = slotsFor(h, 'ability').map((r) => r.slot).find((s) => R[s.action.id] && isMove(s.action.id, move)), row = R[slot ? slot.action.id : move];
+  const open = (r) => !!r && !(r.unlock && h.skills && skillLevel(h, r) < r.unlock);
+  const slot = slotsFor(h, 'ability').map((r) => r.slot).find((s) => open(R[s.action.id]) && isMove(s.action.id, move)), row = R[slot ? slot.action.id : move];
+  if (!open(row)) return false;
   const t = targetFor(inst, u, h, row, sc, null);
   if (!t) return false;
   const s = slot ? suppliesFor(h, row, slot.action, null) : { why: 'no_slot' }, version = s.why ? 1 : s.version;

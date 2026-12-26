@@ -2,7 +2,7 @@
 // reactions.js `answer`, react-queue.js `mine` and `while`). Run by run-all.mjs.
 //
 //   swing-follows    Hobb's Come-Along: a Full Circle strikes what Reap pulled 0.4 s after it, takes no mana, no rune and no lane, starts no cooldown of its own and
-//                    waits for none; a bar with Harvest Ring swings that, an empty one Full Circle; its hit alone, no status and no cooldown cut; once a Reap; another move, or no Signature, sends nothing
+//                    waits for none; a bar with Harvest Ring swings that, an empty one Full Circle; its hit alone, no status and no cooldown cut; spends no raised next cast; never a move not unlocked; once a Reap; another move, or no Signature, sends nothing
 //   sower-readies    Sower's Regret: a monster the wearer pulled that falls bursts on every enemy beside it and readies Reap, whoever felled it; not one never pulled, one another hero pulled, or
 //                    one that fell after the mark ran out; without it a pull is remembered six seconds, as ever
 //   answered         The Gatekeeper's Answer: each hit taken in Shield Brace or Hold Ground throws one back, at a distance and beside the hero, for its share of a plain
@@ -71,6 +71,21 @@ const cases = {
     h.h.cds = { harvest_ring: 60000 }; h.cast('reap'); const reap = h.h.cds.reap;
     if (casts(h.run(400), 'harvest_ring').length !== 1) return 'with Harvest Ring on the bar it swings ' + casts(h.sc.events).map((e) => e.ability);
     if (h.h.cds.reap !== reap) return 'the free swing cuts Reap\'s own cooldown';
+    /* (a raised next cast is the hero's own to spend. No status raises a scythe's swing today, so the rule is read on one that raises another move) */
+    for (const [extra, left] of [[true, 1], [false, 0]]) {
+      const g = await worn(M, 'hobbs_come_along', pack, SCYTHE);
+      M.status.applyStatus(g.inst, g.h, M.status.statusRow('grand_slam'), { u: g.h.id, maxHit: 1000, runeTier: 1 }, g.sc);
+      g.h.mana = g.h.maxMana; M.abilities.fire(g.inst, g.h, { row: (await of(M, 'src/data/abilities.js')).ABILITIES.crack_plate, target: g.mons[0], lines: [], ...(extra ? { free: true, extra: true } : {}) }, g.sc);
+      if (+holds(g.h, 'grand_slam') !== left) return (extra ? 'a free cast spends' : 'CONTROL: a cast keeps') + ' the raised next cast';
+    }
+    /* (and it is a move the hero has unlocked: Harvest Ring from Level 35, or Full Circle in its place from 5, or none) */
+    const XP = await of(M, 'src/core/xp.js');
+    for (const [lv, want] of [[35, 'harvest_ring'], [34, 'full_circle'], [5, 'full_circle'], [4, undefined]]) {
+      const l = await worn(M, 'hobbs_come_along', pack, SCYTHE, 1, [slot('harvest_ring')]);
+      l.h.cds = { harvest_ring: 60000 }; l.inst.heroes[l.h.id].skills = { melee: XP.skillXpForLevel('melee', lv) }; l.cast('reap');
+      const sent = casts(l.run(400)).map((e) => e.ability);
+      if (sent.length !== (want ? 1 : 0) || sent[0] !== want) return 'at Level ' + lv + ' the Reap sends ' + (sent.join() || 'nothing');
+    }
     for (const [why, id, move] of [['a Long Cut', 'hobbs_come_along', 'long_cut'], ['no Signature', null, 'reap'], ['another Signature', 'sowers_regret', 'reap']]) {
       const y = await worn(M, id, [...pack, { x: 13, y: 3 }], SCYTHE); y.cast(move); if (casts(y.run(1000)).length) return why + ' sends a swing';
     }
@@ -209,6 +224,8 @@ const mutants = [
   { name: 'the swing never comes', case: 'swing-follows', edits: [[AB, '    if (after) castExtra(inst, u, after.move, after.pm, sc);\n', '']] },
   { name: 'the swing starts its own cooldown', case: 'swing-follows', edits: [[AB, "  if (!pick.extra) u.cds = Object.assign({}, u.cds || {}, { [row.id]", "  u.cds = Object.assign({}, u.cds || {}, { [row.id]"]] },
   { name: 'the swing hits at full strength', case: 'swing-follows', edits: [[AB, ' * share) / 1000 / 1000)', ' * 1000) / 1000 / 1000)']] },
+  { name: 'the swing spends a raised next cast', case: 'swing-follows', edits: [[AB, '(pick.extra ? 0 : spendCastPm(u, row.id, sc))', 'spendCastPm(u, row.id, sc)']] },
+  { name: 'a move not unlocked yet is sent', case: 'swing-follows', edits: [[AB, 'const open = (r) => !!r && !(r.unlock && h.skills && skillLevel(h, r) < r.unlock);', 'const open = (r) => !!r;']] },
   { name: 'every move sends the swing', case: 'swing-follows', edits: [[SM, 'if (f && isMove(row.id, f.of))', 'if (f)']] },
   { name: 'the free swing cuts Reap\'s cooldown', case: 'swing-follows', edits: [[AB, 'row: plainOf(row)', 'row']] },
   { name: 'a pull is forgotten after six seconds', case: 'sower-readies', edits: [['src/core/hunt/status.js', 'keptFor(by, row.id, lastsFor(by, row, row.durationMs))', 'lastsFor(by, row, row.durationMs)']] },

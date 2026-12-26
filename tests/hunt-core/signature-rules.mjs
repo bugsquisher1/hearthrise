@@ -2125,7 +2125,7 @@ const mutants = [
   { name: 'a status with pm lands its row\'s own tick', case: 'hit-poison', edits: [[RX, '  if (row.pm) {\n    const ms = row.ms', '  if (false) {\n    const ms = row.ms']] },
   { name: 'a burst reaches every monster', case: 'kill-burst', edits: [[RX, 'cheb(o, dead) <= row.r).sort', 'true).sort']] },
   { name: 'the Shroud Chills instead', case: 'hit-silence', edits: [[SG, "of: 'hoarfrost', do: 'status', status: 'silenced', ms: 3000", "of: 'hoarfrost', do: 'status', status: 'chill', ms: 3000"]] },
-  { name: 'a Kindled cast is not raised', case: 'break-kindle', edits: [[AB, 'const raise = spendCastPm(u, row.id, sc) + (', 'const raise = 0 + (']] },
+  { name: 'a Kindled cast is not raised', case: 'break-kindle', edits: [[AB, 'const raise = (pick.extra ? 0 : spendCastPm(u, row.id, sc)) + (', 'const raise = 0 + (']] },
   { name: 'Kindled is never spent', case: 'break-kindle', edits: [[ST, '  unit.statuses = list.filter((s) => s !== spent && !(all && s.s === spent.s));\n', '']] },
   { name: 'a heal reads its line after the heal', case: 'heal-guard', edits: [[HRL, '{ t, ability: row.id, was, dmg: landed }', '{ t, ability: row.id, dmg: landed }']] },
   { name: 'a boon ignores its strength', case: 'heal-guard', edits: [[RX, '  if (row.pw) for (const s of t.statuses) if (s.s === st.id && s.src === u.id && s.left === st.durationMs) s.pw = row.pw;\n', '']] },

@@ -57,7 +57,7 @@ const scratchOf = (account) => {
 
 /** A score as its board reads it: damage a second over the fight's three minutes, else the whole amount. Pure. */
 export const scoreWords = (board, score) => (board === 'damage' ? t('trials.dps', { n: dec((score / (TRIAL.fightMs / 1000)).toFixed(1)) }) : whole(score));
-const daysLeft = (ms) => (ms >= DAY_MS ? t('crew.days_n', { n: Math.floor(ms / DAY_MS) }) + ' ' + shortTime(Math.floor((ms % DAY_MS) / 3600000) * 3600000) : shortTime(Math.max(60000, ms)));
+const daysLeft = (ms) => (ms >= DAY_MS ? t('crew.days_n', { n: Math.floor(ms / DAY_MS) }) + (ms % DAY_MS >= 3600000 ? ' ' + shortTime(Math.floor((ms % DAY_MS) / 3600000) * 3600000) : '') : shortTime(Math.max(60000, ms)));
 const weaponWords = (key) => { const d = key ? disciplineOf(key) : null; return d ? t('roads.weapon_' + d) : ''; };
 const heroesOf = (ctx) => ctx.peers().filter((c) => c && c.status !== 'closed' && nameOf(c));
 const keyOf = (cs) => { const r = roleOf(cs); return r ? r.id : null; };
@@ -156,7 +156,7 @@ renderTrials.patch = function patchTrials(body, ctx) {
   draw($('.so-top3'), top3Html(s.board, top));
   draw($('.tr-roll'), !shown ? '<p class="so-none">' + esc(!s.asking && s.msg ? s.msg : t('controls.loading')) + '</p>' : top.length ? top.slice(3).map((r, i) => rowHtml(s.board, r, i + 3)).join('') + reachHtml(shown) : '<p class="so-none">' + esc(t('trials.empty')) + '</p>');
   root.querySelectorAll('[data-row]').forEach((el) => { const r = top[Number(el.getAttribute('data-row'))]; markPlayer(el, r ? { name: r.name } : null); });
-  draw($('.tr-pay'), v ? IK.sec(t('trials.rewards')) + IK.row(t('trials.any_score'), t('trials.title_of', { title: titleName(v.boss.tried) })) + IK.row(t('trials.top3'), t('trials.title_of', { title: titleName(v.boss.best) })) + IK.row(t('trials.top3_lasts'), t('trials.one_week')) : '');
+  draw($('.tr-pay'), v ? IK.sec(t('trials.rewards')) + IK.row(t('trials.any_score'), t('trials.title_of', { title: titleName(v.boss.tried) })) + IK.row(t('trials.top3'), t('trials.title_week', { title: titleName(v.boss.best) })) : '');
   settle(body, ctx, null);
   attr(root, 'data-board', s.board);
   readDue(ctx, s);

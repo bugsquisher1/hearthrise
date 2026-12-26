@@ -44,6 +44,5 @@ export const TRIALS = {
   any_score: 'Qualquer pontuação',
   top3: '1º ao 3º',
   title_of: 'Título: {title}',
-  top3_lasts: 'Duração do título de 1º ao 3º',
-  one_week: '1 semana',
+  title_week: 'Título: {title} por 1 semana',
 };

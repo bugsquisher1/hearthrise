@@ -49,6 +49,5 @@ export const TRIALS_TEXT = Object.freeze({
   any_score: 'Any Score',
   top3: '1st to 3rd',
   title_of: 'Title: {title}',
-  top3_lasts: '1st to 3rd Title Lasts',
-  one_week: '1 Week',
+  title_week: 'Title: {title} for 1 Week',
 });

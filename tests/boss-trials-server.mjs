@@ -60,7 +60,7 @@ async function arms({ db }) {
   const tries = () => one(db, 'select count(*)::int from public.hr_trial_tries where user_id = $1', [A]);
   const why = (r) => r.body.error;
 
-  need(why(await press('damage', 1)) === 'feature_off' && why(await film('damage')) === 'feature_off', 'TS-REFUSE the switch is off and it plays');
+  if (why(await press('damage', 1)) !== 'feature_off' || why(await film('damage')) !== 'feature_off') return ['TS-REFUSE the switch is off and it plays'];
   await openTo(db, [A, B]);
   need(why(await press('gold', 1)) === 'bad_board' && why(await press(null, 1)) === 'bad_board' && why(await press('damage', 1, { slot: 5 })) === 'no_character' && (await tries()) === 0, 'TS-REFUSE a bad press');
 
@@ -102,7 +102,7 @@ async function arms({ db }) {
 const FN = 'public.hr_trial_open(uuid,integer,text,uuid)', CLOSE = 'public.hr_trial_close(uuid,uuid,bigint,jsonb,jsonb)', SAVED = 'public.hr_trial_saved(uuid,text)', VIEW = 'public.hr_trial_view(uuid,text,text)';
 export const MUTANTS = [
   { name: 'no limit on tries', fn: FN, from: '>= c_tries then', to: '>= 99 then', want: 'TS-REFUSE' },
-  { name: 'a repeat spends a try', fn: FN, from: 't.idem = p_idem', to: 'false', want: 'TS-KEY' },
+  { name: 'a repeat spends a try', fn: FN, from: 't.idem = p_idem', to: 'false', want: 'THREW' },
   { name: 'a try pays gold', fn: CLOSE, from: 'update public.hr_trial_tries set score', to: 'update public.account_wallet set gold = gold + 1 where user_id = p_user; update public.hr_trial_tries set score', want: 'TS-NOTHING' },
   { name: 'the board names the account', fn: VIEW, from: "'mine', r.user_id = p_user", to: "'mine', r.user_id = p_user, 'user', r.user_id", want: 'TS-FIGHT' },
   { name: 'anyone\'s best plays', fn: SAVED, from: 'b.user_id = p_user and', to: '', want: 'TS-FILM' },

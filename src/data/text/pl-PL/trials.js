@@ -44,6 +44,5 @@ export const TRIALS = {
   any_score: 'Dowolny wynik',
   top3: 'Miejsca 1.–3.',
   title_of: 'Tytuł: {title}',
-  top3_lasts: 'Tytuł za miejsca 1.–3.',
-  one_week: '1 tydzień',
+  title_week: 'Tytuł: {title} na 1 tydzień',
 };

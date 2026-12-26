@@ -215,7 +215,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'honor', size: 'm', label: 'Leaderboards', key: 'z', group: 'social', glyph: 'uiTrophy', width: 440, ironWidth: 860, object: 'book' }),
   /* BOSS TRIALS (3231-boss-trials.sql; src/data/trials.js): one hero against the week's boss, three boards. No icon and no key: Leaderboards shows its press
      once the server answers for it (its switch, boss_trials). */
-  Object.freeze({ id: 'trials', size: 'l', label: 'Boss Trials', key: null, noShortcut: true, launcher: false, glyph: 'uiTrophy', width: 460, ironWidth: 1094, object: 'book' }),
+  Object.freeze({ id: 'trials', size: 'l', label: 'Boss Trials', key: null, noShortcut: true, launcher: false, glyph: 'uiTrophy', width: 460, ironWidth: 1114, object: 'book' }),
   /* beside Character: another hero's gear read against your own (one window at a time, Tyler 2026-12-20) */
   Object.freeze({ id: 'inspect', size: 'm', label: 'Inspect', key: 'i', glyph: 'navCharacter', width: 340, ironWidth: 860, object: 'doll', launcher: false, beside: Object.freeze(['character']) }),
   /* REPORT A PLAYER (1326-player-reports.sql): opened by the player menu's Report on a name, so no icon and no key. */

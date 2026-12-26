@@ -377,6 +377,8 @@ async function rules(M) {
     const g = v.at(at(hitAt) + 40), q2 = unitOf(g, 103), num = g.floats.find((x) => x.text === '9');
     const spark = g.fx.find((e) => e.x !== h.x && Math.abs(e.y - 8) < 1e-9);
     ok('SC-22', q2 && num && num.unit === 103 && Math.abs(num.x - q2.x) < 1e-9, 'the number floats over the drawn body (S12 shift) and names it, got ' + JSON.stringify({ num, foe: q2 && q2.x }));
+    const later = v.at(at(hitAt) + 56).floats.find((x) => x.text === '9');
+    ok('SC-22', num && num.dx === 0 && later && later.id && later.id === num.id, 'a number is known from one frame to the next, so it keeps the place it was drawn at');
     ok('SC-22', q2 && spark && Math.abs(spark.x - q2.x) < 1e-9, 'the hit spark lands on the drawn body, got ' + JSON.stringify({ fx: g.fx.map((e) => [e.id, e.x, e.y]), foe: q2 && q2.x }));
     /* ...and the painted frame starts that number at the body's head, over its bar, never at its tile's row (core/compose.js) */
     const list = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(hitAt) + 40, roofAlpha: {} }, g), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32);
@@ -1507,7 +1509,8 @@ const MUTANTS = [
   ['two monsters on one tile are drawn as one (SC-36)', 'src/hunt-view/stand-aside.js', '[0, edge * MIN_GAP, -edge * MIN_GAP]', '[0]'],
   ['a corpse is as bright as a living monster (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseDim: 0.45,', 'corpseDim: 0,'],
   ['a corpse lies ten seconds (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseMs: 3000,', 'corpseMs: 10000,'],
-  ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + aside.last(u), y: p.y, dx, dy,', 'x: p.x, y: p.y, dx, dy,'],
+  ['a number is a new one every frame (SC-22)', 'src/hunt-view/scene.js', 'map((e) => ({ id: e, text: e.text', 'map((e) => ({ id: {}, text: e.text'],
+  ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + aside.last(u), y: p.y, dx: 0, dy: big', 'x: p.x, y: p.y, dx: 0, dy: big'],
   ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene-fx.js', '  if (d) return { x: d.x, y: d.y };\n', ''],
   ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
   ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],

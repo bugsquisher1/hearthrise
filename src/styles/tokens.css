@@ -419,6 +419,7 @@ body[data-theme="hearthlight"] {
      (dimmer when away), room signposts, the crier's bubble, the walk mark */
   --world-plate-peer:    #a6e39a;
   --world-plate-gm:      #e8c547;
+  --world-plate-folk:    #a9cfe8;   /* a named townsperson: neither you, another player nor a Game Master */
   --world-plate-away:    #8fa489;
   --world-plate-sign:    #e8d6a8;
   --world-bubble-bg:     #f3ead6;

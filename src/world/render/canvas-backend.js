@@ -434,8 +434,8 @@ export function createCanvasBackend(o) {
     r.globalAlpha = 1;
   }
 
-  /* the order plates are laid in: yours, then every other name, then the monsters' names that give way in a crowd (core/plates.js) */
-  const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
+  /* the order plates are laid in: yours, then every other hero's name, then the townsfolk's, then the monsters' names that give way in a crowd (core/plates.js) */
+  const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 3 : p.kind === 'folk' ? 2 : 1);
   const floatSpots = new Map();    // the place each live float took (core/plates.js placeFloats)
   const plateWidths = new Map();   // font|text -> px wide (overlay's measure of a plate the type does not cover), cleared past 512
   const wt = createWorldType({ doc, dpr: () => dpr });   // the World's words, kept as painted lines (render/world-type.js)

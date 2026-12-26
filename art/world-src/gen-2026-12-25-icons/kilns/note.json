@@ -1,0 +1,27 @@
+{
+ "calls": {
+  "kilns": {
+   "slots_n": 16,
+   "job": "382ebaef-9e69-4631-982a-900a030720f2",
+   "object": "3d86978d-25d3-4b9a-b9a0-75ccc8d94eae",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "kiln_mote",
+    "lime_burner",
+    "quicklime_wight",
+    "chalk_golem"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 1379,
+   "balance_after_submit": 1379,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1369
+}

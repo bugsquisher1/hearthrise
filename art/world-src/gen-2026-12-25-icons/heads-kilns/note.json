@@ -1,0 +1,29 @@
+{
+ "calls": {
+  "kilns": {
+   "slots_n": 64,
+   "job": "39f1a64e-310c-4eac-9f7b-151ff2f1e92f",
+   "object": "54d60ded-6714-49dd-bdf8-dfb46f803825",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "kiln_mote",
+    "lime_burner",
+    "quicklime_wight",
+    "chalk_golem",
+    "the_burnmaster"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 1349,
+   "balance_after_submit": 1349,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1333
+}

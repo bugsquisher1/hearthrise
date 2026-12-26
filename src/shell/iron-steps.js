@@ -37,14 +37,16 @@ const SETTING = Object.freeze({ move: 'widgets.distance', target: 'widgets.targe
 /* Tips that send the player to another hero (`who`): in a hunt the new UI's heroes stand in the Party list, where today's stand in tabs up top. */
 const HEROES = Object.freeze({ sewer_challenge: 'early.gs_tank', sewer_bars: 'early.gs_bars' });
 /* THE FIRST PRIZE IS PUT ON BEFORE THE REPORT IS SHUT (Tyler 2026-12-25; the Gnawler always drops helmets): the find's own Equip, then Equip All, while one waits */
-const PRIZE = Object.freeze({ up: inWin(REPORT, '.rp-shelf [data-up]'), one: inWin(REPORT, '[data-hs-act="rare-don"]:not([hidden]):not([disabled])'), all: inWin(REPORT, '[data-hs-act="rare-don-all"]:not([hidden]):not([disabled])') });
+const PRIZE = Object.freeze({ up: inWin(REPORT, '.rp-shelf [data-up]'), one: inWin(REPORT, '[data-hs-act="rare-don"]:not([hidden]):not([disabled])'), all: inWin(REPORT, '[data-hs-act="rare-don-all"]:not([hidden]):not([disabled])'),
+  busy: inWin(REPORT, ':is([data-hs-act="rare-don"], [data-hs-act="rare-don-all"]):not([hidden])[disabled]') });
 const prizeWaits = (ctx) => !!(ctx.doc && ctx.doc.querySelector(PRIZE.up));
-/* click the find, see what it changes, put it on; then the rest of the party in one press */
-const prizeStep = (doc) => {
-  const [text, ring] = doc.querySelector(inWin(REPORT, '.rp-loot[data-first]')) && !doc.querySelector(PRIZE.one) ? ['coach.first_gear_give', PRIZE.up]
-    : !doc.querySelector(inWin(REPORT, '.rp-loot[data-first]')) && doc.querySelector(PRIZE.all) ? ['coach.first_gear_all', PRIZE.all] : ['coach.first_gear_wear', PRIZE.one];
-  const go = doc.querySelector(PRIZE.one);
-  return { text: t(text, { press: go ? go.textContent : t('controls.equip') }), rings: [ring] };
+/* click the find, see what it changes, put it on; then the rest of the party in one press. A press is named only while it can be pressed (Tyler 2026-12-26:
+   after Equip All the card read "Press ."): while the finds are going on the line stays, and one still waiting for its own press is pressed on the shelf first */
+export const prizeStep = (doc) => {
+  const has = (q) => doc.querySelector(q), first = has(inWin(REPORT, '.rp-loot[data-first]')), go = has(PRIZE.one), press = go ? go.textContent.trim() : '';
+  if (!first && has(PRIZE.all)) return { text: t('coach.first_gear_all'), rings: [PRIZE.all] };
+  if (press) return { text: t('coach.first_gear_wear', { press }), rings: [PRIZE.one] };
+  return !first && has(PRIZE.busy) ? { text: t('coach.first_gear_all'), rings: [] } : { text: t('coach.first_gear_give'), rings: [PRIZE.up] };
 };
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);

@@ -508,7 +508,7 @@ const mixedRow = () => {
 /* The DB arms' settles play the ground installGround last put in the catalogue. */
 let fixtureRow = groundRow;
 /* null = the REAL ground (hunt-ground.js huntGroundOf) and the chain's own catalogue row (a realGround hunter). */
-const groundsOf = (M) => (fixtureRow ? { mill_cellar: { ground: fixtureRow(), grid: gridOf(M) } } : {});
+const groundsOf = (M) => (fixtureRow ? { [fixtureRow().hunt]: { ground: fixtureRow(), grid: gridOf(M) } } : {});
 const deadlyOf = (M) => ({ ground: deadlyRow(), grid: gridOf(M) });
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -1892,10 +1892,16 @@ async function character(db, M, uid, o) {
 
 /* A hunter: one character (or, with o.party, every character of a party) on mill_cellar `minutesAgo` minutes ago. `o.hunt` (with realGround) another
    real ground: the Cellar's hunt ends at Level 5 (hunt-grounds.js endsAtLevel, lane/d-first-day-path), so an arm whose hero is past it and
-   whose subject is not that exit hunts a ground with none. */
+   whose subject is not that exit hunts a ground with none. `o.hunt` with a fixture row installs the fixture under that id: a bar or
+   option change in mill_cellar plays at once (3022-cellar-bar-at-once.sql), so an arm that judges the horizon hunts HELD_HUNT. */
+const HELD_HUNT = 'millrace_sewer';
 async function hunter(db, M, o) {
-  const HUNT = o.realGround && o.hunt ? o.hunt : 'mill_cellar';
-  if (o.realGround) fixtureRow = null; else await installGround(db, o.row || (o.deadly ? deadlyRow : groundRow));
+  const HUNT = o.hunt || 'mill_cellar';
+  if (o.realGround) fixtureRow = null;
+  else {
+    const row = o.row || (o.deadly ? deadlyRow : groundRow);
+    await installGround(db, o.hunt ? () => ({ ...row(), hunt: HUNT }) : row);
+  }
   await db.query('update public.hr_hunt_config set enabled = true where id');
   const who = o.party ? o.party : [o];
   for (let i = 0; i < who.length; i++) await character(db, M, UIDS[i], who[i]);
@@ -2438,7 +2444,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     /* Two setups saved in town: 0 (the doomed hero's bar) and 1, the same gear, standing defensive. */
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
       /* (0 first: a save copies the setup in use into the one saved) */
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
@@ -2529,7 +2535,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     await db.query('savepoint fh_arm');
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
         ['setup 1 stands defensive', `select public.hr_action_set_options(0, 1, '{"stance": "defensive"}'::jsonb, $1::uuid)`]]) {
@@ -7123,7 +7129,7 @@ const DB_ARMS = {
   }),
   SETTINGS: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const { from, inst } = await hunter(db, M, { ...STRONG, options: { stance: 'defensive', distance: 1, chase: false } });
+    const { from, inst } = await hunter(db, M, { ...STRONG, hunt: HELD_HUNT, options: { stance: 'defensive', distance: 1, chase: false } });
     await settleTo(db, M, from + 60000);
     const w = await one(db, 'select world from public.hunt_instances where id = $1', [inst]);
     const u = M.WS.decode(JSON.parse(w)).units.find((x) => x.side === 'hero');

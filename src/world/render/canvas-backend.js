@@ -15,6 +15,7 @@
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced } from '../../render/motion.js';
+import { bytesOf, readsTrue } from '../../render/true-pixels.js';
 import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
@@ -192,13 +193,13 @@ export function createCanvasBackend(o) {
     if (variants.has(set)) return variants.get(set);
     const img = images[set];
     let c = null;
-    if (img) {
+    if (img && readsTrue(doc)) {   // else the fallen keep their colors
       c = doc.createElement('canvas');
       c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
       const v = c.getContext('2d');
       v.imageSmoothingEnabled = false;
       v.drawImage(img, 0, 0);
-      const ramp = [0, 1, 2, 3, 4].map((i) => rgbOf(tone('corpse-' + i)));
+      const ramp = [0, 1, 2, 3, 4].map((i) => bytesOf(tone('corpse-' + i)));
       const px = v.getImageData(0, 0, c.width, c.height);
       const a = px.data;
       for (let i = 0; i < a.length; i += 4) {
@@ -212,17 +213,6 @@ export function createCanvasBackend(o) {
     variants.set(set, c);
     return c;
   }
-  /* A token's colour as [r, g, b]: the browser parses it, so any CSS colour form works. */
-  function rgbOf(value) {
-    const c = doc.createElement('canvas');
-    c.width = c.height = 1;
-    const g = c.getContext('2d');
-    g.fillStyle = value || 'transparent';
-    g.fillRect(0, 0, 1, 1);
-    const d = g.getImageData(0, 0, 1, 1).data;
-    return [d[0], d[1], d[2]];
-  }
-
   /* A unit: its colour frame, crossfaded to its corpse tone by `grey`. */
   function blitUnit(g, d, view) {
     const base = d.alpha == null ? 1 : d.alpha;
@@ -802,7 +792,7 @@ export function createCanvasBackend(o) {
     c.width = T; c.height = T;
     const h = c.getContext('2d'), W0 = map.w * T, H0 = map.h * T, img = h.createImageData ? h.createImageData(T, T) : null, px = img && img.data;
     if (!px) { byMap.set(key, c); return c; }   // a canvas with no pixels to write (a test's stub)
-    const [r, gr, b] = rgbOf(tone('void'));   // one pass of whole px, not a fill per px
+    const [r, gr, b] = bytesOf(tone('void'));   // one pass of whole px, not a fill per px
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
       const n = d > EDGE_VEIL_TILES ? EDGE_VEIL.cap : veilDensity(tx * T + x, ty * T + y, W0, H0, T), i = (y * T + x) * 4;
       px[i] = r; px[i + 1] = gr; px[i + 2] = b; px[i + 3] = Math.round((255 * n) / 16);

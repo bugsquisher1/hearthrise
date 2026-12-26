@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { outfitArt, outfitMasks } from '../../render/outfit-sprite.js';
 import { recolourPixels } from '../../world/hero-dye.js';
+import { readsTrue } from '../../render/true-pixels.js';
 
 const KEPT = 700;   // frames in memory, 16 KB each
 /** The frame a hero sprite is drawn in, and the art px of it that stands on the ground. */
@@ -48,7 +49,8 @@ export async function loadFigures(doc, version, sprites) {
     const S = FRAME.size;
     g.clearRect(0, 0, S, S);
     g.drawImage(set.image, at[0], at[1], S, S, 0, 0, S, S);
-    const px = g.getImageData(0, 0, S, S), p = px.data;
+    const px = g.getImageData(0, 0, S, S), p = px.data, reads = readsTrue(doc);
+    if (!reads) p.fill(255);   // the light alone; the hero is laid over it below
     const m = dyes && dyes.some(Boolean) ? find(masks, id + '_mask') : null, mAt = m && cellOf(m, id + '_mask', anim, dir, n);
     if (mAt) {
       g.clearRect(0, 0, S, S);
@@ -58,7 +60,9 @@ export async function loadFigures(doc, version, sprites) {
     for (let i = 0; i < p.length; i += 4) { p[i] *= light[0]; p[i + 1] *= light[1]; p[i + 2] *= light[2]; }
     c = doc.createElement('canvas');
     c.width = c.height = S;
-    c.getContext('2d').putImageData(px, 0, 0);
+    const to = c.getContext('2d');
+    to.putImageData(px, 0, 0);
+    if (!reads) for (const how of ['multiply', 'destination-in']) { to.globalCompositeOperation = how; to.drawImage(work, 0, 0); }
     if (kept.size > KEPT) kept.clear();
     kept.set(key, c);
     return c;
@@ -68,6 +72,7 @@ export async function loadFigures(doc, version, sprites) {
     if (!tops.has(id)) {
       const c = frame(id, 'idle', 's', 0, null, [1, 1, 1]);
       if (!c) return 44;
+      if (!readsTrue(doc)) { const set = find(art, id); return (set && set.manifest.sprites[id].height) || 44; }
       const p = c.getContext('2d').getImageData(0, 0, FRAME.size, FRAME.size).data;
       let i = 3;
       while (i < p.length && p[i] <= 90) i += 4;

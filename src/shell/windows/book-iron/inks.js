@@ -7,6 +7,8 @@
 //   rng(seed)            fixed noise, so a page is the same picture on every draw
 // ════════════════════════════════════════════════════════════════════════
 
+import { bytesOf } from '../../../render/true-pixels.js';
+
 /** The book's inks by what they are for, each a token of src/styles/tokens.css. */
 export const INK = Object.freeze({
   ink: 'k-map-ink', faint: 'k-map-mark', deep: 'm-ink', soft: 'k-mk-gutter', line: 'k-mk-sack-1', wax: 'k-map-wax', void: 'k-void', dark: 'k-mk-shade-pan',
@@ -41,9 +43,9 @@ export const penOn = (doc, g) => (ink, x, y, w = 1, h = 1) => { g.fillStyle = va
 const BYTES = new Map();
 export function rgbOf(doc, ink) {
   if (!BYTES.has(ink)) {
-    const { g, P } = sheet(doc, 1, 1);
+    const value = valueOf(doc, ink), { g, P } = sheet(doc, 1, 1);
     P(ink, 0, 0);
-    BYTES.set(ink, [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)]);
+    BYTES.set(ink, /^#[0-9a-f]{6}$/i.test(value) ? bytesOf(value) : [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)]);
   }
   return BYTES.get(ink);
 }

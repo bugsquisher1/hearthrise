@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
 import { rng } from '../market/iron-art.js';
+import { bytesOf, readsTrue, urlOf } from '../../../render/true-pixels.js';
 
 const MARKS = Object.freeze(['mana', 'time', 'power', 'echo', 'guard', 'crack', 'sick', 'weak', 'chill', 'mute', 'area', 'single', 'heal', 'heart', 'skull', 'blood', 'fireland', 'iceland', 'range', 'two', 'more', 'bubble', 'rally', 'calm', 'people', 'shout', 'ring', 'clean', 'hand']);
 /* HOW A ROAD LOOKS: the ability (or the weapon) in its pictures, its own mark, then the marks of its first pick, its second pick and its Vow */
@@ -62,6 +63,8 @@ const PIECES = Object.freeze({
   hearth: [160, 71, 72, 60], coals: [240, 71, 54, 9], glow: [240, 87, 54, 42], seat0: [320, 70, 80, 80], seat1: [400, 70, 80, 80], seat2: [480, 70, 80, 80],
 });
 const RAMPS = Object.freeze({ lava: [128, 71, 8], fire: [128, 73, 10] });
+/* the same heat in the page's own colors, dark to bright, where the sheet can't be read (readsTrue) */
+const HEAT = Object.freeze(['k-job-2', 'k-job-2', 'k-ember-1', 'k-ember-1', 'k-ember-2', 'k-ember-3', 'k-lamp-1', 'k-xp-0', 'k-xp-0', 'k-xp-0']);
 const PLATE_Y = 0, MARK_Y = 56, MARK_PX = 14, VOW_COL = 29, CORNER_COL = 30;
 
 let SHEET = null, EMBLEM = null, asked = null;
@@ -78,6 +81,7 @@ const GROUND_IN = 3, GROUND_OUT = 28, TILE = 32;
 function cutOut(doc, im) {
   const c = canvasOf(doc, TILE, TILE), g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(im, 0, 0, TILE, TILE);
+  if (!readsTrue(doc)) return c;   // it keeps its tile
   const d = g.getImageData(0, 0, TILE, TILE), q = d.data, seen = new Uint8Array(TILE * TILE), next = [];
   const ground = (i) => { const r = q[i], gr = q[i + 1], b = q[i + 2], hi = Math.max(r, gr, b), lo = Math.min(r, gr, b); return hi <= 62 || (hi <= 132 && b >= r + 6 && hi - lo < 52 && !(gr > b + 12)); };
   for (let k = GROUND_IN; k <= GROUND_OUT; k++) next.push([k, GROUND_IN], [k, GROUND_OUT], [GROUND_IN, k], [GROUND_OUT, k]);
@@ -102,7 +106,11 @@ export function loadArt(doc) {
       for (const id of ['warhammer', 'staff']) CUTS[id] = tileOf(doc, 'cut_' + id);
       const c = canvasOf(doc, sheet.width, sheet.height), g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(sheet, 0, 0);
-      for (const [name, [x, y, n]] of Object.entries(RAMPS)) { const d = g.getImageData(x, y, n, 1).data; COLORS[name] = Array.from({ length: n }, (_, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); }
+      const css = doc.defaultView.getComputedStyle(doc.documentElement), reads = readsTrue(doc);
+      for (const [name, [x, y, n]] of Object.entries(RAMPS)) {
+        if (!reads) { COLORS[name] = HEAT.slice(0, n).map((k) => bytesOf(css.getPropertyValue('--' + k))); continue; }
+        const d = g.getImageData(x, y, n, 1).data; COLORS[name] = Array.from({ length: n }, (_, i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
+      }
       SHEET = c;
     }).catch((e) => { asked = null; throw e; });
   }
@@ -117,12 +125,12 @@ export function piece(g, name, x, y, k = 1) { const [sx, sy, w, h] = PIECES[name
 /** One piece as a picture of its own. */
 export function pieceUrl(doc, name) {
   if (!SHEET) return '';
-  if (!URLS[name]) { const [, , w, h] = PIECES[name], c = canvasOf(doc, w, h); piece(c.getContext('2d'), name, 0, 0); URLS[name] = c.toDataURL(); }
+  if (!URLS[name]) { const [, , w, h] = PIECES[name], c = canvasOf(doc, w, h); piece(c.getContext('2d'), name, 0, 0); URLS[name] = urlOf(c); }
   return URLS[name];
 }
 
 const tileOf = (doc, id) => { const c = canvasOf(doc, TILE, TILE); c.getContext('2d').drawImage(EMBLEM, EMBLEMS.indexOf(id) * TILE, 0, TILE, TILE, 0, 0, TILE, TILE); return c; };
-const kept = (key, make) => { if (!ICONS.has(key)) ICONS.set(key, make().toDataURL()); return ICONS.get(key); };
+const kept = (key, make) => { if (!ICONS.has(key)) ICONS.set(key, urlOf(make())); return ICONS.get(key); };
 /** An attribute, a Favored Enemy or a weapon with no ability of its own; '' until the pictures land (every icon here). */
 export const emblem = (doc, id) => (!SHEET ? '' : kept('emblem|' + id, () => tileOf(doc, id)));
 const pictureOf = (doc, id) => (EMBLEMS.includes(id) ? emblem(doc, id) : abilityIcon(id));
@@ -136,6 +144,7 @@ export const iconOf = (doc, [kind, id, at, i]) => (kind === 'road' ? roadIcon(do
 export function talentIcon(doc, id, at, i = 0) {
   const look = LOOK[id], vow = at === 'vow', mark = MARKS.indexOf(vow ? look[4] : look[at === 'c1' ? 2 : 3].split('+')[i]);
   if (!SHEET || mark < 0) return '';   // (no such mark: no picture, which tests/talents-iron.mjs TI-0 sees)
+  if (!readsTrue(doc)) return EMBLEMS.includes(look[0]) ? '' : abilityIcon(look[0]);   // the ability's own icon, for the picture made of it
   return kept(id + '|' + at + i, () => {
     const c = canvasOf(doc, TILE, TILE), g = c.getContext('2d'), cut = CUTS[look[0]];
     g.drawImage(SHEET, (vow ? VOW_COL : mark) * TILE, PLATE_Y, TILE, TILE, 0, 0, TILE, TILE);

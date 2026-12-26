@@ -17,6 +17,7 @@ import { outfitSprite } from '../../data/hunt-outfits.js';
 import { lookColors } from '../../data/outfits.js';
 import { pictureOf } from './depth-scene.js';
 import { breathAt } from '../../render/motion.js';
+import { readsTrue } from '../../render/true-pixels.js';
 
 const PX = 2, FRAME_MS = 200, VERSION = new URL(import.meta.url).searchParams.get('v') || '';
 /* the light falls in seven steps, broken over a 4 x 4 pattern: no smooth gradient on pixel art */
@@ -39,6 +40,7 @@ const css = (n) => '#' + n.toString(16).padStart(6, '0');
 
 /* `canvas` in the light of `lamps` ({ x, y, r, c }), over `dark` times `tint` */
 function light(canvas, dark, lamps, tint) {
+  if (!readsTrue(canvas.ownerDocument)) return;
   const g = pen(canvas), d = g.getImageData(0, 0, canvas.width, canvas.height), p = d.data;
   for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
     const i = (y * canvas.width + x) * 4;

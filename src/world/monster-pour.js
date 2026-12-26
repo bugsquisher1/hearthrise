@@ -14,6 +14,7 @@
 // PURE of globals: the document and the clock are handed in.
 // ════════════════════════════════════════════════════════════════════════
 import { pourPixels, POURS } from './pour.js';
+import { readsTrue } from '../render/true-pixels.js';
 
 /** How many baked kind-and-pour sheets stay in memory (a room is five, a landing's Keeper one more, the next room's while it stands). */
 export const POUR_LOOKS = 12;
@@ -53,9 +54,11 @@ export function createMonsterPour(o) {
     const g = c.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingEnabled = false;
     for (const [key, [dx, dy]] of cells) g.drawImage(image, Math.floor(key / 65536), key % 65536, fw, fh, dx, dy, fw, fh);
-    const data = g.getImageData(0, 0, W, H);
-    pourPixels(data.data, pour);
-    g.putImageData(data, 0, 0);
+    if (readsTrue(o.doc)) {   // else the kind keeps its own colors
+      const data = g.getImageData(0, 0, W, H);
+      pourPixels(data.data, pour);
+      g.putImageData(data, 0, 0);
+    }
     /** @type {{img: HTMLCanvasElement|ImageBitmap|null, w: number, h: number, cells: Map<number, number[]>, at: number}} */
     const look = { img: c, w: W, h: H, cells, at: now() };
     looks.set(k, look);

@@ -129,6 +129,7 @@ export const COACH_TEXT = Object.freeze({
   cellar_crowd_title: 'Spiders Ahead',
   cellar_crowd: '{skill} is made for several enemies. Press the empty slot to add it.',
   cellar_crowd_in: 'Open Spells, pick {skill}, then press Save.',
+  cellar_other_slot: 'Close this window to continue.',
   cellar_crowd_held: 'They attack together. Press {skill} and turn it on.',
   cellar_crowd_rule: 'Turn {skill} on, then press Save.',
   cellar_interrupt_title: 'Interrupt the Gnawler',

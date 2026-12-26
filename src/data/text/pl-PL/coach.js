@@ -284,6 +284,7 @@ export const COACH = {
   cellar_crowd_title: 'Uwaga, pająki',
   cellar_crowd: '{skill} działa na wielu wrogów. Kliknij puste pole, aby dodać.',
   cellar_crowd_in: 'Otwórz Zaklęcia, wybierz {skill} i kliknij Zapisz.',
+  cellar_other_slot: 'Zamknij to okno, aby przejść dalej.',
   cellar_crowd_held: 'Atakują razem. Kliknij {skill} i włącz.',
   cellar_crowd_rule: 'Włącz {skill} i kliknij Zapisz.',
   cellar_interrupt_title: 'Przerwij atak Gryzonia',

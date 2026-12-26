@@ -16,6 +16,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { t } from '../render/player-text.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
+import { draftOf } from './bar-draft.js';
 import { gotoKey, targetOf } from './goto.js';
 
 const SEWER = 'millrace_sewer', REPORT = 'hunt-summary';
@@ -66,8 +67,20 @@ const recruitPress = (doc) => {
     : { text: t('coach.recruit_summary'), rings: [inWin(REPORT, '[data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]')] };
 };
 
+/* AN ABILITY'S STEP WITH ANOTHER SLOT OPEN (a phone, 2026-12-26): "pick Stand Fast, then press Save" over the food's slot took the food off the bar, and
+   the ring stood on a slot the window covers. The window shuts first. */
+const CFG = 'configure-action', SLOT_STEPS = new Set(['cellar_crowd', 'cellar_interrupt']);
+export function otherSlot(ctx, card) {
+  if (!SLOT_STEPS.has(card.id) || !Number.isInteger(card.barSlot) || !ctx.wm.isOpen(CFG)) return null;
+  const open = draftOf(ctx.character).open;
+  return open === null || open === card.barSlot ? null
+    : { ...card, said: true, part: 'other_slot', win: CFG, whole: true, holdOpen: true, text: t('coach.cellar_other_slot'), textIn: null, rings: [inWin(CFG, '[data-hs-close]')] };
+}
+
 export function stepCard(ctx, card) {
   if (!card) return card;
+  const other = otherSlot(ctx, card);
+  if (other) return other;
   const id = RULES[card.id], step = STEPS[card.id];
   if (id) {
     const pop = '.hi-pop.is-' + id;

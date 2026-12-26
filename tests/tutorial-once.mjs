@@ -521,6 +521,10 @@ export async function rules(base) {
     is('a phone\'s next step over the sheet left open', [['cook_first', 'talents'], ['sewer_task', 'skills-trade'], ['roast_wait', 'tally'], ['first_roast', 'tally'], ['go_below', 'tally']].map(([id, open]) => PL.phoneCard(sheet(open), card(id)).win),
       ['talents', 'skills-trade', 'tally', 'tally', 'tally']);
     is('a phone\'s Cellar lessons inside the sheet they are done in', [PL.phoneCard(sheet('talents'), card('cellar_talents')).win, ...['cellar_food', 'cellar_crowd', 'cellar_interrupt', 'first_roast'].map((id) => PL.phoneCard(sheet('configure-action'), card(id)).win)], ['talents', 'configure-action', 'configure-action', 'configure-action', 'configure-action']);
+    /* played on a phone, 2026-12-26: with the food's slot open the spiders' step said "pick Stand Fast, then press Save", which took the food off the bar */
+    { const BD = await imp('src/shell/bar-draft.js'), d = BD.draftOf(cs), was = d.open, on = (open, id) => { d.open = open; const c = { ...card(id), barSlot: 2 }, x = sheet('configure-action');
+        return [PL.phoneCard(x, c), I.stepCard({ ...cx('configure-action'), ...x, wm: { ...cx('configure-action').wm, ...x.wm } }, c)].map((k) => [k.text === 'Close this window to continue.', /\[data-hs-close\]/.test((k.rings || []).join())].join()).join(); };
+      is('an ability\'s step with another slot open, then with its own', [on(1, 'cellar_crowd'), on(1, 'cellar_interrupt'), on(2, 'cellar_crowd')], ['true,true,true,true', 'true,true,true,true', 'false,false,false,false']); d.open = was; }
     /* played on a phone, 2026-12-25: the tip beside the Heroes sheet had no way on, and the report's tip marked a second Recruit Party under the fold */
     { const g = PL.phoneCard(sheet('characters'), card('last_room')), html = L.windowCoachHtml(Object.assign(sheet('characters'), { isPhone: () => true, doc: null }), g);
       is('the Gnawler\'s button beside the Heroes sheet', [g.win, g.startIn, /data-hs-act="coach-start"/.test(html)], ['characters', true, true]);

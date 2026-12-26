@@ -9,7 +9,7 @@ import { groundsSeenOf } from '../session/hunt-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { t } from '../render/player-text.js';
 import { gotoKey, targetOf } from './goto.js';
-import { talentsCard } from './iron-steps.js';
+import { otherSlot, talentsCard } from './iron-steps.js';
 
 /* ON A PHONE A SHEET HIDES THE TIP FOR THE NEXT STEP (played on one, 2026-12-25): after the recruits joined the Heroes sheet said nothing, and the Gnawler's
    report offered The Sewer past the meal, the Talents and the task. A new party's next step stands beside the sheet the last one left open, its ring on the
@@ -21,6 +21,7 @@ export function phoneCard(ctx, c) {
   /* a phone's bar has no Supplies: food is picked in Configure Action, which covers the World and any card on it */
   if (c && ctx.wm && c.id === 'cellar_food' && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', textIn: t('coach.cellar_food_in') };
   /* ...and so are the abilities, on the tab the last pick was on: after the food lesson that is Food & Drink, and the step has to lead back to Spells */
+  if (c && ctx.wm && otherSlot(ctx, c)) return otherSlot(ctx, c);
   if (c && ctx.wm && (c.id === 'cellar_crowd' || c.id === 'cellar_interrupt' || c.id === 'first_roast') && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action' };
   if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;

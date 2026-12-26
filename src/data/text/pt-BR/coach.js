@@ -284,6 +284,7 @@ export const COACH = {
   cellar_crowd_title: 'Aranhas à Frente',
   cellar_crowd: '{skill} serve para vários inimigos. Pressione o espaço vazio para adicionar.',
   cellar_crowd_in: 'Abra Feitiços, escolha {skill} e pressione Salvar.',
+  cellar_other_slot: 'Feche esta janela para continuar.',
   cellar_crowd_held: 'Elas atacam juntas. Pressione {skill} e ative.',
   cellar_crowd_rule: 'Ative {skill} e pressione Salvar.',
   cellar_interrupt_title: 'Interrompa o Roedor',

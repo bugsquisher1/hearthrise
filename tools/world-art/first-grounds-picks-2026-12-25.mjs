@@ -108,11 +108,11 @@ export const PICKS = Object.freeze({
   /* three of its falls left the block standing, so it melts where it stands, as the Sewer's slime does */
   ice_block: { from: 'ice_block', set: 'icefolk', cls: 'hound', newest: true, shrink: 3 / 4, melt: [0.94, 0.8, 0.64, 0.5, 0.38, 0.3, 0.24] },
   /* up and to the left his back hid the saw, so he takes his other side there */
-  ice_cutter: { from: 'ice_cutter', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 4], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { nw: 'ne' }])) },
-  sleet_sprite: { from: 'sleet_sprite', set: 'icefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
-  frozen_pikeman: { from: 'frozen_pikeman', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, rim: [5, 7] },
+  ice_cutter: { from: 'ice_cutter', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [1, 8], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { nw: 'ne' }])) },
+  sleet_sprite: { from: 'sleet_sprite', set: 'icefolk', cls: 'brute', newest: true, shrink: 3 / 4, rim: [3, 8] },
+  frozen_pikeman: { from: 'frozen_pikeman', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, rim: [1, 8] },
   /* his left side barely lifted a hand to strike, and a scrap of coat flew off it as he walked: both take his right side's */
-  coldwell: { from: 'coldwell', set: 'icefolk', cls: 'champion', newest: true, lift: 1, rim: [2, 4], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { w: 'e', sw: 'se' }])) },
+  coldwell: { from: 'coldwell', set: 'icefolk', cls: 'champion', newest: true, lift: 1, rim: [1, 8], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { w: 'e', sw: 'se' }])) },
   /* THE SLAKE. */
   /* two shoots grew out of his back as he walked down the screen */
   greened_pikeman: { from: 'greened_pikeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [2, 2], turn: { walk: { s: 'se' } } },

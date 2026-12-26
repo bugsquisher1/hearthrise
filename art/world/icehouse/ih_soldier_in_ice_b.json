@@ -1,0 +1,32 @@
+{
+  "id": "ih_soldier_in_ice_b",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/ice-ground.mjs",
+  "of": "icefolk/frozen_pikeman",
+  "material": "native",
+  "source": "ih_soldier_in_ice_b.png",
+  "frame": [
+    58,
+    68
+  ],
+  "anchor_px": [
+    29,
+    67
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Icehouse: another, turned away. frozen_pikeman's own drawing in the ice's colors, by tools/world-art/ice-ground.mjs."
+}

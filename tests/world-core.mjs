@@ -106,7 +106,7 @@ async function load(base) {
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
     hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
-    canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
+    bootSrc: readFileSync(join(base, 'src/world/world-boot.js'), 'utf8'), canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
 
@@ -560,6 +560,14 @@ async function check(M) {
       const drawn = M.compose.composeFrame(town, book, { hero: end, seeThrough: { [i]: b } }, { ox: end.x * T - 300, oy: end.y * T - 200, w: 600, h: 400 }, tables, T).sprites.find((d) => d.id === 'square_barracks');
       ok('C13', drawn && drawn.alpha === b, 'the frame draws the Barracks at ' + (drawn && drawn.alpha));
       ok('C13', fade.step(town, { x: first[0], y: first[1] }, 1000) === null, 'the Barracks stays see-through once the hero is out from behind it');
+      /* ...and on a hunt (2026-12-26: a hero fought unseen behind a pine): the World asks on every map, and a tile behind Wickstead's trees fades them */
+      const field = M.mapc.compileMap(M.maps.WORLD_MAPS.find((m) => m.id === 'wickstead'), { materials: M.terrain.MATERIALS, sprites: book.sprites, openClasses: M.terrain.OPEN_CLASSES, lights: M.terrain.LIGHTS });
+      const behind = [...field.mask.keys()].map((n) => ({ x: n % field.w, y: Math.floor(n / field.w) })).find((c) => !field.mask[c.y * field.w + c.x] && S.coveredBy(field, c).length);
+      ok('C13', behind, 'no open tile of Wickstead is behind anything: the check reads nothing');
+      const over = behind && S.createSeeThrough().step(field, behind, 1000), at = over && Number(Object.keys(over)[0]);
+      const tree = over && M.compose.composeFrame(field, book, { hero: behind, seeThrough: over }, { ox: behind.x * field.T - 300, oy: behind.y * field.T - 200, w: 600, h: 400 }, tables, field.T).sprites.find((d) => d.id === field.objects[at].id && d.tx === field.objects[at].x && d.ty === field.objects[at].y);
+      ok('C13', tree && tree.alpha === S.SEE_THROUGH, 'on a hunt a hero stands unseen behind ' + (over && field.objects[at].id) + ' (drawn at ' + (tree && tree.alpha) + ')');
+      ok('C13', /\n {4}cast\.seeThrough = seeThrough\.step\(map, cast\.hero, dt\);/.test(M.bootSrc), 'the World leaves a kind of map out of the see-through (world-boot.js)');
     }
     /* C14 A TAP ON THE FIRE'S CHIMNEY WALKS THE HERO BEFORE THE FIRE, never into the stonework (town review T15; the new interface's `front`) */
     {
@@ -1672,6 +1680,7 @@ const MUTANTS = [
   ['C10', 'the camera cuts off the arrival at the first step', 'src/world/walk-scene.js', [['const ARRIVAL_LEAVE_MS = 900;', 'const ARRIVAL_LEAVE_MS = 1;']]],
   ['C13', 'the Barracks hides the hero again', 'src/world/core/compose.js', [['state.seeThrough ? state.seeThrough[i] : undefined', 'undefined']]],
   ['C13', 'a building faded for a hero never comes back', 'src/world/core/see-through.js', [['now.includes(Number(i)) ? SEE_THROUGH : 1', 'SEE_THROUGH']]],
+  ['C13', 'a tree hides the hero on a hunt', 'src/world/world-boot.js', [['    cast.seeThrough =', "    if (sc.kind !== 'hunt') cast.seeThrough ="]]],
   ['C10', 'the showpiece shoves the hero to the World\'s side to fit the Hearth\'s width', 'src/world/core/camera.js', [['const SHOW_REACH_X = 0.25;', 'const SHOW_REACH_X = 0.5;']]],
   ['C10', 'a phone frames the Hearth too: the hero shoved to a corner for a sliver of it', 'src/world/core/camera.js', [['const SHOW_MIN_SHARE = 0.5;', 'const SHOW_MIN_SHARE = 0;']]],
   ['C10', 'the showpiece box taken from the frame\'s top, not the art\'s', 'src/world/core/map-compile.js', [['y: foot - s.height, w: s.frame[0], h: s.height', 'y: foot - s.anchor[1], w: s.frame[0], h: s.height']]],

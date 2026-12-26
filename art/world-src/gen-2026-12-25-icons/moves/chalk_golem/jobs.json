@@ -5,5 +5,65 @@
   "words": "A walking oven with no head: a squat wide round tower built of big pale cream chalk blocks, standing on two enormous thick round feet, a wide arched oven mouth in its belly with bright orange fire behind it, a short broken chimney on top, two short thick arms made of chalk blocks.",
   "seed": 953,
   "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "a8e46b33-dbfb-4f5c-b76f-8c08823518fb",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "e5b24a79-867f-4d76-94fe-94cb33e681cc",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "fadf49f7-8f4b-4f64-9a9e-9ea7c8a7e6dc",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "f0a0478d-0e46-4fa0-914c-e045c7320c31",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "8121d125-f472-469c-895b-d6fbf0987a04",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "c337edbd-ac60-4ef9-a65e-109d28cb8666",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "41692435-63e6-4dee-9ea3-7cc923a4dfae",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "a4872cbb-591b-4160-9fc4-b4d2483a6b31",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "d1b12fac-cfff-49ea-a021-88b4b19ea116",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "b3258f74-4bfb-4de2-83a0-c4453d62d955",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "908c20ed-8fca-4ca4-87af-5ca22b3ed17b",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "3229eeff-527b-4d74-b6a4-45b4361f086b",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "0e24f8e2-8357-40d6-8c4b-e38ab757d659",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "54df6e97-3e16-420f-9505-e47986947e6f",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "5a456a7d-4b73-4b6f-8eae-dcb475347bd3",
+  "usage": 1
  }
 }

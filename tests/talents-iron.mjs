@@ -30,7 +30,7 @@
 //   TI-12 the three Traits a Road names can be found, worn together and add up: an open ground, three slots, three keys (no browser: `--pure`)
 //   TI-11 a picked Road spends its own points (owner, 2026-12-24): its press learns the next rank and stands there for the one after; the board's + and a
 //         press on the picked Road or attribute spend one, a double-click only picks; a Talent is never chosen for the player (a phone's one press comes with the picked one) and a Vow asks first
-//   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the two Talents has its own press, whole, in three
+//   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
@@ -625,6 +625,16 @@ async function checks(overrides, shots, opts) {
         }
       }
       await ctx.close();
+      /* and where a big move makes it a choice of three (roads.js, the Axes' Let It Fly): each still has its press, whole */
+      const axes = await start({ lang, viewport: { width: 1920, height: 880 }, mutateEnv: hero(21, talentsAt(21, 'dual_axe', [handBuild('dual_axe', { thresher: 7, bloodletting: 1 })]), { town: false, weapon: 'dual_axe' }), shippedFonts: true });
+      if (!axes.up || !(await opened(axes.page))) fails.push('TI-12 CONTROL: the Axes\' window did not open in ' + lang);
+      else for (const sel of ['s|thresher|7', 'r|thresher']) {
+        await press(axes.page, at(sel));
+        await shot(axes.page, 'talents-iron-choice-of-three-' + sel[0] + '-' + lang);
+        const three = await axes.page.evaluate(PLACES, W);
+        if (three.map((b) => b.pick).join() !== 'in_the_thick,clean_stroke,let_fly' || three.some((b) => b.off || b.cut)) fails.push('TI-12 two points and a choice of three in ' + lang + ', and the presses are ' + JSON.stringify(three));
+      }
+      await axes.ctx.close();
     }
     if (runs('TI-8')) {
       const { ctx, page, errors, up } = await start({ mutateEnv: hero(6, talentsAt(6, null), { weapon: null }) });
@@ -718,6 +728,7 @@ const MUTANTS = [
   ['TI-11 a phone shows one Talent of two', 'src/styles/roads.css', '.rw-body.is-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }', '.rw-body.is-choice { }'],
   ['TI-12 a Talent that can be learned has a gray press', DIR + 'panel.js', "off: v.busy } : null;", "off: v.busy || !picked } : null;"],
   ['TI-11 a phone shows the press before the choice', DIR + 'index.js', "p.choice === 'open' ? ''", "p.choice === 'none' ? ''"],
+  ['TI-12 three Talents stand open and hide the third', DIR + 'iron-side.js', "(p.fold ? ' is-fold' : '')", "''"],
   ['TI-12 the press on a Talent learns another', DIR + 'presses.js', "sc.pick = el.getAttribute('data-pick') || sc.pick;", "sc.pick = sc.pick || 'thick_oak';"],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];

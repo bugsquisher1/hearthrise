@@ -105,7 +105,7 @@ export const SIGNATURES = {
   'Quarry Chain': 'Łańcuch z Kamieniołomu',
   'When hit while # or more monsters attack you: take #% less damage for #s (once every #s). Casting Reap also does this': 'Po otrzymaniu ciosu przy co najmniej # atakujących potworach: −#% otrzymywanych obrażeń przez # s (raz na # s). Użycie zdolności Żniwo też to daje',
   'Sweeping Blow hits # or more: your next Sunder Armor or Anvil Drop deals double damage': 'Zamaszysty Cios trafia co najmniej # cele: następne Rozbicie Pancerza lub Upadek Kowadła zadaje podwójne obrażenia',
-  'Bellowsmouth Wand': 'Różdżka Paszczy Miecha',
+  'Updraft': 'Ciąg Kominowy',
   'Fireball or Hailfall: lifts enemies within # tiles, pulls them into the blast and Stuns them until the spell lands (once every #s). Bosses, Brutes and Warders are not lifted': 'Kula Ognia lub Gradobicie: unosi wrogów w promieniu # pól, przyciąga ich do miejsca uderzenia i ogłusza do chwili trafienia (raz na # s). Bossowie, Osiłki i Osłaniacze nie są unoszeni',
   'Hobb\'s Come-Along': 'Zaproszenie Hobba',
   'The Gatekeeper\'s Answer': 'Odpowiedź Odźwiernego',

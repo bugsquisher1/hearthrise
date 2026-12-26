@@ -28,12 +28,18 @@
 //   wearAhead 10        JUDGMENT: half a tier. Muster Barrows opens at Level 55 and drops item Level 60, worn from 50
 //   slotPm              the weapon over a third (owner 2026-12-25, "gear should matter a ton": a new weapon alone moved a party 1.5%), the rest as they
 //                       stood to each other: the body the largest armor share, jewelry small. Sums to 1000
-//   traitSteps 4/7/10   (shown as 1.5 / 2.5 / 3.5%, shownPct below) 04 section 10: rank 1 to rank 3 spans 6 steps, under a third of a tier, so which Trait matters more than how
+//   traitSteps 4/7/10   A TRAIT'S BUDGET, and what a carry is priced on (CARRY; the server's hr_carry_terms). 04 section 10: rank 1 to rank 3 spans 6 steps, under a third of a tier, so which Trait matters more than how
 //                       high. A Trait's steps are steps of the hero's GEAR PART (the unit of a whole kit's item Level) and are NOT
 //                       weighted by slot, so a rank is worth the same on a ring as on a weapon (04 guard 1)
-//   conditionalStepsMax 20   every conditional step on one hero at once, at most one tier (04 guard 3, and the kit spread limit). So a
-//                       whole kit a tier up beats any kit a tier down, Traits and all: X + 20 + its Traits >= X + at most 20. One
-//                       piece is different on purpose: a rank 3 Trait outweighs its slot's next base (a weapon's tier is 20 x 36% = 7.2
+//   traitPower 2        HOW HARD A BUDGET STEP LANDS (Tyler 2026-12-25, yes to Traits twice as strong): every Trait's steps, a trade's gain and its
+//                       cost are this many times their budget in a fight and on their card (3 / 5 / 7%, shownPct). Apart from the budget, so no
+//                       price moves and no server file changes. A set of nine damage Traits printed 16% and was worth 5: each holds about a
+//                       third of the time. The one always on in a fight (Thin Ice, `in_fight`) lands its budget, not twice it: at twice it beat
+//                       every other body Trait for any hero who heals nobody (5% at all times against about 2%)
+//   conditionalStepsMax 20   the most ONE source is worth, one tier (04 guard 3): a Trait's budget, a trade's gain, a mark, an enchant, a
+//                       bane (src/core/hunt/amount.js held), each saying that number on its card. NEVER a limit on their sum: it was one until
+//                       2026-12-25 (Tyler: "all these %'s should add up"), so a hero with three Traits up got two and no card said so.
+//                       A whole kit of Traits can now outlast a tier, on purpose. So can one piece: a rank 3 Trait outweighs its slot's next base (a weapon's tier is 20 x 36% = 7.2
 //                       gear steps), so a good Rare lives several tiers, and carry-over (02 package 2) moves its Trait to a new base
 //   traitAverageSharePm 500  a Trait's worth averaged over every ground is at most half its best case (04 guard 2)
 //   dominanceMaxPm 400       no Trait in the best kit on more than 40% of slot, seat and ground cells (04 guard 4)
@@ -67,24 +73,27 @@ export const GEAR_STEPS = Object.freeze({
   /* a TRADE Trait (traits.js trade, Hask's Bargain): its offense rises by tradeSteps while its defense falls by traitSteps of the same
      rank, so its net (7-4, 13-7, 18-10) stays under one rank's budget, and its gain under conditionalStepsMax (GS-3) */
   tradeSteps: Object.freeze([7, 13, 18]),
-  /* THE PERCENT A TRAIT CARD SHOWS (the Coordinator 2026-11-22: clean numbers). The steps above are the source: traitSteps at powerStep
-     0.35% are 1.41 / 2.48 / 3.55%, tradeSteps 2.48 / 4.65 / 6.49%. These round them, each within a quarter of a point (GS-3) */
-  shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),
+  traitPower: 2,
+  /* THE PERCENT A TRAIT CARD SHOWS (the Coordinator 2026-11-22: clean numbers). The steps above x traitPower are the source: at powerStep
+     0.35% a rank is 2.83 / 5.01 / 7.24%, a trade's gain 5.01 / 9.51 / 13.40%. These round them, each within a quarter of a point (GS-3) */
+  shownPct: Object.freeze({ rank: Object.freeze([3, 5, 7]), tradeGain: Object.freeze([5, 9.5, 13.5]),
+    /* one always on in a fight: its budget as it stands */
+    always: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }) }),
   /* A TRAIT'S OWN SIZE (owner 2026-12-24; a row's `size`, else traitSteps and shownPct above). A Trait that waits on a party member or an
      ability is on for about a third of a hunt, so it is worth more while it is: `synergy`, or `synergyParty` where the whole party gains it, in
-     the ledger's own synergy slice (power-ledger.js synergyStepsMax), so ordinary Traits never fill its room. `rarely` is on for under about a
+     the ledger's synergy slice (power-ledger.js), beside the ordinary ones: both add up. `rarely` is on for under about a
      seventh. Averaged over a hunt each is worth about what an ordinary Trait is, so a carry and the upgrade pick still price a rank alone */
   traitSizes: Object.freeze({
-    synergy: Object.freeze({ steps: Object.freeze([11, 15, 19]), shown: Object.freeze([4, 5.5, 7]), slice: 'synergy' }),
-    synergyParty: Object.freeze({ steps: Object.freeze([7, 10, 13]), shown: Object.freeze([2.5, 3.5, 4.5]), slice: 'synergy' }),
-    /* the eight of Levels 32 to 50 (owner 2026-12-23), each at the percent agreed on the rank its home drops: at most 7%, the synergy limit, so one
+    synergy: Object.freeze({ steps: Object.freeze([11, 15, 19]), shown: Object.freeze([8, 11, 14]), slice: 'synergy' }),
+    synergyParty: Object.freeze({ steps: Object.freeze([7, 10, 13]), shown: Object.freeze([5, 7, 9.5]), slice: 'synergy' }),
+    /* the eight of Levels 32 to 50 (owner 2026-12-23), each at the percent agreed on the rank its home drops (twice it since 2026-12-25): at most 14%, so one
        that starts there grows no further. `top`: the last rank that adds anything; a carry raises it no higher and charges for no more */
-    synergy6: Object.freeze({ steps: Object.freeze([17, 18, 19]), shown: Object.freeze([6, 6.5, 7]), slice: 'synergy' }),
-    synergy7: Object.freeze({ steps: Object.freeze([19, 19, 19]), shown: Object.freeze([7, 7, 7]), slice: 'synergy', top: 1 }),
-    synergy7Late: Object.freeze({ steps: Object.freeze([15, 19, 19]), shown: Object.freeze([5.5, 7, 7]), slice: 'synergy', top: 2 }),
-    synergy6Late: Object.freeze({ steps: Object.freeze([14, 17, 19]), shown: Object.freeze([5, 6, 7]), slice: 'synergy' }),
-    synergy5Late: Object.freeze({ steps: Object.freeze([11, 14, 17]), shown: Object.freeze([4, 5, 6]), slice: 'synergy' }),
-    rarely: Object.freeze({ steps: Object.freeze([8, 11, 14]), shown: Object.freeze([3, 4, 5]), slice: 'gear' }),
+    synergy6: Object.freeze({ steps: Object.freeze([17, 18, 19]), shown: Object.freeze([12.5, 13.5, 14]), slice: 'synergy' }),
+    synergy7: Object.freeze({ steps: Object.freeze([19, 19, 19]), shown: Object.freeze([14, 14, 14]), slice: 'synergy', top: 1 }),
+    synergy7Late: Object.freeze({ steps: Object.freeze([15, 19, 19]), shown: Object.freeze([11, 14, 14]), slice: 'synergy', top: 2 }),
+    synergy6Late: Object.freeze({ steps: Object.freeze([14, 17, 19]), shown: Object.freeze([10.5, 12.5, 14]), slice: 'synergy' }),
+    synergy5Late: Object.freeze({ steps: Object.freeze([11, 14, 17]), shown: Object.freeze([8, 10.5, 12.5]), slice: 'synergy' }),
+    rarely: Object.freeze({ steps: Object.freeze([8, 11, 14]), shown: Object.freeze([5.5, 8, 10.5]), slice: 'gear' }),
   }),
   /* a Trait's slot (src/data/traits.js) and the equip slots it sits in: a ring Trait fits either ring */
   traitSlots: Object.freeze({
@@ -140,8 +149,7 @@ export const GEAR_STEPS = Object.freeze({
   /* THE ENTRY LEVEL EACH RANK FIRST ROLLS AT (the designer, lane loot-choices 2026-12-12, /mnt/project-files/loot-choices/design-note.md;
      replaces 19 section 2 rule 2's ramp gate on drops): rank 1 on every ground from Level 1, rank 2 from entry 40 (Hask's Ford on, which opens at 40 since 2026-12-13), rank 3
      from entry 85 (Krell's Hold on). Tyler 2026-12-12: "when I get back from a hunt I expect some upgrades and choices to make". Under the
-     ramp gate the first 45 Levels found no Rare at all. Rising whole Levels, one a rank, rank 1 at Level 1. The gear slice cap
-     (conditionalStepsMax) is untouched, so a whole kit a tier up still beats any kit a tier down */
+     ramp gate the first 45 Levels found no Rare at all. Rising whole Levels, one a rank, rank 1 at Level 1 */
   rankFrom: Object.freeze([1, 40, 85]),
   /* CARRY-OVER (the header): only onto a base of the same slot ('same') whose tier less the old base's tier is at least tierMin */
   carryOver: Object.freeze({ slot: 'same', tierMin: 0 }),
@@ -194,8 +202,11 @@ const NO_TRAITS = Object.freeze([]);
 /** The Traits plain item `itemId` always carries, [{ id, rank }] ([] for none: a plain piece rolls its Traits, never carries one). */
 export const fixedTraitsOf = (itemId) => (typeof itemId === 'string' && FIXED.has(itemId) ? FIXED.get(itemId) : NO_TRAITS);
 
-const PLAIN_SIZE = Object.freeze({ steps: GEAR_STEPS.traitSteps, shown: GEAR_STEPS.shownPct.rank, slice: 'gear' });
+const lands = (steps) => Object.freeze(steps.map((n) => n * GEAR_STEPS.traitPower));
+const PLAIN_SIZE = Object.freeze({ steps: lands(GEAR_STEPS.traitSteps), shown: GEAR_STEPS.shownPct.rank, gain: lands(GEAR_STEPS.tradeSteps), gainShown: GEAR_STEPS.shownPct.tradeGain, slice: 'gear' });
+const ALWAYS_SIZE = Object.freeze({ steps: GEAR_STEPS.traitSteps, shown: GEAR_STEPS.shownPct.always.rank, gain: GEAR_STEPS.tradeSteps, gainShown: GEAR_STEPS.shownPct.always.tradeGain, slice: 'gear' });
+const SIZES = Object.freeze(Object.fromEntries(Object.entries(GEAR_STEPS.traitSizes).map(([k, z]) => [k, Object.freeze({ ...PLAIN_SIZE, ...z, steps: lands(z.steps) })])));
 /* an act's (traits.js `does`): its own amounts shown, a plain Trait's steps for what a rank costs */
-const ACT_SIZES = new Map(Object.values(TRAIT_ROWS).filter((t) => t.does).map((t) => [t, Object.freeze({ steps: PLAIN_SIZE.steps, shown: t.amounts, slice: PLAIN_SIZE.slice })]));
-/** What Trait row `row` is worth by rank: { steps, shown (what its card says), slice (the ledger's), top? (the last rank that adds anything) }. */
-export const traitSizeOf = (row) => (row && row.does ? ACT_SIZES.get(row) || PLAIN_SIZE : row && row.size ? GEAR_STEPS.traitSizes[row.size] : PLAIN_SIZE);
+const ACT_SIZES = new Map(Object.values(TRAIT_ROWS).filter((t) => t.does).map((t) => [t, Object.freeze({ ...PLAIN_SIZE, shown: t.amounts })]));
+/** What Trait row `row` is worth by rank: { steps (as a fight adds them: the budget x traitPower), shown (what its card says), gain and gainShown (a trade's gain, the same two), slice (the ledger's), top? (the last rank that adds anything) }. */
+export const traitSizeOf = (row) => (row && row.does ? ACT_SIZES.get(row) || PLAIN_SIZE : row && row.size ? SIZES[row.size] : row && row.when && row.when.metric === 'in_fight' ? ALWAYS_SIZE : PLAIN_SIZE);

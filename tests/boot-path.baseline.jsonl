@@ -527,3 +527,6 @@
 {"id":"b63cd76e","on":"2026-12-25","move":{"town":{"gzipBytes":132}},"why":"the count on a gear square is written by the page instead of the stylesheet, a few bytes"}
 {"id":"fbc6351f","on":"2026-12-26","move":{"town":{"gzipBytes":188}},"why":"a boss is drawn beside the hero it fights and keeps its face to the camera: the shift in stand-aside.js and one turn in scene-pose.js, both read by every hunt"}
 {"id":"9b4a7b0a","on":"2026-12-26","move":{"town":{"modules":1,"gzipBytes":10285,"files":1}},"why":"the new moves drawn in a hunt (hunt-view/big-moves.js and its marks), Shield Throw and the Enemy Attacking rule with their words, joined with the combat effect settings"}
+{"id":"f103b8b4","on":"2026-12-26","move":{"town":{"gzipBytes":2190}},"why":"v0.3.52 joined: the nine weapon moves, the tank's Shield Throw and six Signatures are drawn and simulated by the hunt from its first second (big-moves, big-move-marks, signature-moves), 13 KB of gzip"}
+{"id":"7604ba1b","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-185}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -185"}
+{"id":"f8d2746f","on":"2026-12-26","move":{"town":{"gzipBytes":89}},"why":"v0.3.52: the names Updraft and Let It Fly, three Talents shown at once, the Great Hearth's places (0.1 KB)"}

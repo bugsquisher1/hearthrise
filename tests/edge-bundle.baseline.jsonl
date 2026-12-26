@@ -393,3 +393,4 @@
 {"id":"1f906932","on":"2026-12-25","fn":"hr-accrue","bytes":676,"why":"the tank's Challenge renews a shooter it holds (Tyler's yes, 2026-12-25): one rule in targeting.js and its reader in monster-roles.js"}
 {"id":"58551c08","on":"2026-12-25","fn":"hr-accrue","bytes":28,"why":"Haul In pays on what a Challenge holds on (2026-12-25)"}
 {"id":"1e1f0d27","on":"2026-12-26","fn":"hr-accrue","bytes":83,"why":"a turned enemy is held by whoever turned it last (2026-12-25)"}
+{"id":"a4b12d43","on":"2026-12-26","fn":"hr-accrue","bytes":702,"why":"Traits land twice their budget (gear-steps.js): the sizes read through traitPower, Thin Ice's own size and what each card shows"}

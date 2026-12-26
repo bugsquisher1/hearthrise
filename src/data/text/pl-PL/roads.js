@@ -261,6 +261,8 @@ export const ROADS = {
   hearth_cost: '{count} [punkt|punkty|punktów] Paleniska',
   learn_ranks: 'Dodaj {count} [rangę|rangi|rang]',
   learn: 'Poznaj talent',
+  learn_one: 'Naucz się',
+  add: 'Dodaj',
   take_vow: 'Złóż Przysięgę',
   bonus_rank: 'Dodatkowa ranga',
   switch: 'Zmień talent',

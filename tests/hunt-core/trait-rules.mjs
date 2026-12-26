@@ -183,7 +183,7 @@ const cases = {
       const s = scene(M, id);
       if (s.err) return s.err;
       const t = s.t, worn = [{ id, rank: RANK }];
-      const want = t.trade ? { offense: S.tradeSteps[RANK - 1], [t.trade === 'heal' ? 'heal' : 'defense']: -S.traitSteps[RANK - 1] } : { [t.raises]: M.GS.traitSizeOf(t).steps[RANK - 1] };
+      const want = t.trade ? { offense: M.GS.traitSizeOf(t).gain[RANK - 1], [t.trade === 'heal' ? 'heal' : 'defense']: -M.GS.traitSizeOf(t).steps[RANK - 1] } : { [t.raises]: M.GS.traitSizeOf(t).steps[RANK - 1] };
       for (const [ch, steps] of Object.entries(want)) {
         s.set(true);
         const on = condOf(M, s, ch, worn) - condOf(M, s, ch, []);
@@ -205,7 +205,7 @@ const cases = {
      Hask's Ford, every monster of which is weak to hammers, holds it on its basic attacks, the same viewed or closed (MEASURED: 152 of
      278 blows) */
   'weapon-weak': async (M) => {
-    const s = scene(M, 'soft_scale'), worn = [{ id: 'soft_scale', rank: RANK }], want = M.GS.GEAR_STEPS.traitSteps[RANK - 1];
+    const s = scene(M, 'soft_scale'), worn = [{ id: 'soft_scale', rank: RANK }], want = M.GS.GEAR_STEPS.traitPower * M.GS.GEAR_STEPS.traitSteps[RANK - 1];
     s.set(false);
     const by = (tag) => condOf(M, s, 'offense', worn, tag) - condOf(M, s, 'offense', [], tag);
     if (by({ id: 'basic', answerPm: 1250 }) !== want) return 'Soft Scale moved a blow of the weapon type its target is weak to by ' + by({ id: 'basic', answerPm: 1250 }) + ', not ' + want;
@@ -229,7 +229,7 @@ const cases = {
     return null;
   },
   families: (M) => {
-    const S = M.GS.GEAR_STEPS, R3 = S.traitSteps[2];
+    const S = M.GS.GEAR_STEPS, R3 = S.traitPower * S.traitSteps[2];
     /* PARTY: Raised Colors on its wearer reaches the ranger, once with two wearers, never a monster, and not while its wearer is down */
     const s = scene(M, 'raised_colors');
     s.set(true);
@@ -250,30 +250,31 @@ const cases = {
     if (asRanger([s.w], true) !== none) return 'a party Trait reached an ally while its wearer was down';
     const rows = M.TRR.withTraits([], { world: { units: [...s.party, s.mon] }, heroes: {}, atMs: 0 }, s.mon, 'offense', { target: ranger, tag: null });
     if (rows.length) return 'a party Trait reached a monster';
-    /* THE CAP: three rank 3 offense Traits that all hold are 20 together (the gear slice), never 30; a trade's cost is never clamped */
+    /* THEY ADD UP: three rank 3 offense Traits that all hold are three times one, each its card's whole number (Tyler 2026-12-25; one tier together until then) */
     const f = scene(M, 'early_start');
     f.set(true);
     f.party.forEach((u) => { u.hp = u.maxHp; });
     f.mon = { ...f.mon, statuses: [{ s: 'bleed' }] };
     const three = [{ id: 'early_start', rank: 3 }, { id: 'worrier', rank: 3 }, { id: 'slack_water', rank: 3 }];
-    const capped = condOf(M, f, 'offense', three) - condOf(M, f, 'offense', []);
-    if (capped !== S.conditionalStepsMax) return 'three rank 3 Traits that hold made ' + capped + ' steps, not the cap ' + S.conditionalStepsMax;
-    /* THE SECOND LIMIT (owner 2026-12-24): Traits that wait on a party member or an ability have 19 of their own beside those 20 */
+    const sum = condOf(M, f, 'offense', three) - condOf(M, f, 'offense', []);
+    if (sum !== 3 * R3) return 'three rank 3 Traits that hold made ' + sum + ' steps, not their sum ' + 3 * R3;
+    /* and beside them the Traits that wait on a party member or an ability, whole as well */
     f.mon = { ...f.mon, statuses: [{ s: 'bleed' }, { s: 'sickness' }, { s: 'chill' }] };
     f.party.find((u) => u.role === 'tank').hp = Math.floor(f.party.find((u) => u.role === 'tank').maxHp * 0.65);
     const SYN = [{ id: 'spore_dust', rank: 3 }, { id: 'covering_shot', rank: 3 }], BIG = [{ id: 'early_start', rank: 3 }, { id: 'worrier', rank: 3 }];
     const only = condOf(M, f, 'offense', SYN) - condOf(M, f, 'offense', []), both = condOf(M, f, 'offense', [...SYN, ...BIG]) - condOf(M, f, 'offense', []);
-    if (only !== 19) return 'two rank 3 synergy Traits that hold made ' + only + ' steps, not their limit of 19';
-    if (both !== 19 + S.conditionalStepsMax) return 'synergy and ordinary Traits together made ' + both + ' steps, not both limits, ' + (19 + S.conditionalStepsMax);
-    /* one key across the two limits (Banded Oath lent by the tank, a healer's own Barred Door): the larger alone */
+    const synSum = SYN.reduce((n, x) => n + M.GS.traitSizeOf(M.GS.TRAITS[x.id]).steps[2], 0);
+    if (!(synSum > 20) || only !== synSum) return 'two rank 3 synergy Traits that hold made ' + only + ' steps, not their sum ' + synSum;
+    if (both !== synSum + 2 * R3) return 'synergy and ordinary Traits together made ' + both + ' steps, not their sum ' + (synSum + 2 * R3);
+    /* one key across the two slices (Banded Oath lent by the tank, a healer's own Barred Door): the larger alone */
     const o = scene(M, 'banded_oath');
     o.set(true);
     const mate = o.party.find((u) => u.role === 'healer');
     const held = (own) => { for (const u of o.party) M.TRR.syncTraits(u, u === o.w ? { wornTraits: [{ id: 'banded_oath', rank: 3 }] } : u === mate && own ? { wornTraits: own } : {});
       for (const u of o.party) u.hp = Math.floor(u.maxHp * 0.6);
       return M.TRR.withTraits([], { world: { units: [...o.party, o.mon] }, heroes: {}, atMs: 0 }, mate, 'defense', { source: o.mon, tag: null }).map((r) => r.slice + r.steps).join(); };
-    if (held(null) !== 'synergy13') return 'Banded Oath gave an ally ' + held(null);
-    if (held([{ id: 'barred_door', rank: 3 }]) !== 'synergy13') return 'two Traits of one key counted together across the two limits: ' + held([{ id: 'barred_door', rank: 3 }]);
+    if (held(null) !== 'synergy26') return 'Banded Oath gave an ally ' + held(null);
+    if (held([{ id: 'barred_door', rank: 3 }]) !== 'synergy26') return 'two Traits of one key counted together across the two slices: ' + held([{ id: 'barred_door', rank: 3 }]);
     const hb = scene(M, 'hasks_bargain');
     hb.set(true);
     const cost = condOf(M, hb, 'defense', [{ id: 'hasks_bargain', rank: 3 }, { id: 'first_rank', rank: 3 }]) - condOf(M, hb, 'defense', [{ id: 'first_rank', rank: 3 }]);
@@ -481,7 +482,7 @@ const cases = {
       s.set(false);
       if (M.MONSTERS[kind].boss === true || s.mon.kind !== kind) return 'CONTROL: ' + kind + ' is the ordinary monster of this case';
       s.rows = { ...M.MONSTERS, [kind]: { ...M.MONSTERS[kind], bossKind: 'keeper' } };
-      if (condOf(M, s, ch, worn) - condOf(M, s, ch, []) !== M.GS.GEAR_STEPS.traitSteps[RANK - 1]) return id + ' does not count a Keeper as a boss';
+      if (condOf(M, s, ch, worn) - condOf(M, s, ch, []) !== M.GS.GEAR_STEPS.traitPower * M.GS.GEAR_STEPS.traitSteps[RANK - 1]) return id + ' does not count a Keeper as a boss';
       s.rows = undefined;
       if (condOf(M, s, ch, worn) !== condOf(M, s, ch, [])) return id + ' counts an ordinary ' + kind + ' as a boss';
     }
@@ -549,8 +550,8 @@ const TD = 'src/data/traits.js';
 /* (every client tree: the log reads the shell's widgets, which read the DOM helpers) */
 const VIEW_TREES = readdirSync(join(ROOT, 'src')).filter((d) => !['core', 'data', 'render'].includes(d) && statSync(join(ROOT, 'src', d)).isDirectory()).map((d) => 'src/' + d);
 const mutants = [
-  { name: 'synergy Traits fill the ordinary limit', case: 'families', edits: [[TR, 'raises, steps: n, slice: traitSizeOf(t).slice })', "raises, steps: n, slice: 'gear' })"]] },
-  { name: 'one key counts in both limits', case: 'families', edits: [[TR, 'if (was >= 0 && rows[was].steps >= e.steps) return;', ''], [TR, 'if (was >= 0) rows.splice(was, 1);', '']] },
+  { name: 'synergy Traits sit in the ordinary slice', case: 'families', edits: [[TR, 'raises, steps: n, slice: traitSizeOf(t).slice })', "raises, steps: n, slice: 'gear' })"]] },
+  { name: 'one key counts in both slices', case: 'families', edits: [[TR, 'if (was >= 0 && rows[was].steps >= e.steps) return;', ''], [TR, 'if (was >= 0) rows.splice(was, 1);', '']] },
   { name: 'the key rule keeps the first, not the larger', case: 'worn-list', edits: [[TR, '    if (!was || better(w, was)) byKey.set(k, w);', '    if (!was) byKey.set(k, w);']] },
   { name: 'an own Trait drops the party-wide one of its key', case: 'worn-list', edits: [[TR, "t.key + (isParty(id) ? ' party' : '')", 't.key']] },
   { name: 'a slot holds any number of Traits', case: 'worn-list', edits: [[TR, '    if (n >= roomOf(t.slot)) continue;\n', '']] },
@@ -567,7 +568,7 @@ const mutants = [
   { name: 'the area count is never put on the cast', case: 'real-settle', edits: [['src/core/hunt/abilities.js', '      hitTag.area = reached.length;\n', '']] },
   { name: 'a party Trait reaches its wearer only', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w.alive !== true || w !== u) continue;']] },
   { name: 'a party Trait counts on every ally while its wearer is down', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w !== u && !isAlly(w, u)) continue;']] },
-  { name: 'Traits are not held to the gear slice', case: 'families', edits: [[TR, "take(e, { slice: e.slice, raises: channel, steps: e.steps, key: e.t.key });", "take(e, { slice: 'build', raises: channel, steps: e.steps, key: e.t.key });"]] },
+  { name: 'Traits are held to the build slice', case: 'families', edits: [[TR, "take(e, { slice: e.slice, raises: channel, steps: e.steps, key: e.t.key });", "take(e, { slice: 'build', raises: channel, steps: e.steps, key: e.t.key });"]] },
   { name: 'running low ignores the start floor', case: 'families', edits: [[TR, '  if (t.startMin && !startedWith(cx, t.startMin)) return false;\n', '']] },
   { name: 'a heal Trait reads the bar\'s ally, not its target', case: 'families', edits: [[TR, "      if (cx.channel !== 'heal' || w.subject === 'self') break;", '      break;']] },
   { name: 'the settle never syncs the Traits', case: 'real-settle', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  void syncTraits;']] },

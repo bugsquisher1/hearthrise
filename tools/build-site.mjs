@@ -204,8 +204,10 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-25 to 43 MB: three music tracks, 4.0 MB. Sound starts muted, and a muted page fetches none of it; a player who turns it on
    fetches a track (0.6 to 2.4 MB) only as it is about to play.
    Raised 2026-12-25 to 45 MB: v0.3.50 joined is 43.45 MB as copied, with the three Christmas outfits (six sheets, 1.06 MB, a sheet fetched
-   only when a hero wearing it is on screen) beside the sound and music. */
-export const SITE_BUDGET_BYTES = 45 * 1024 * 1024;
+   only when a hero wearing it is on screen) beside the sound and music.
+   Raised 2026-12-26 to 47 MB: v0.3.52's art, about 1.5 MB in all: monsters redrawn ground by ground (a ground's sheets are fetched only on a hunt
+   there), the new Great Hearth (0.28 MB, the old one's files gone) and the item icons. */
+export const SITE_BUDGET_BYTES = 47 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

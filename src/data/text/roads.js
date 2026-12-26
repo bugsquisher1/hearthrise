@@ -273,6 +273,8 @@ export const ROADS_TEXT = Object.freeze({
   hearth_cost: Object.freeze({ one: '{count} Hearth Point', other: '{count} Hearth Points' }),
   learn_ranks: Object.freeze({ one: 'Learn Rank', other: 'Learn {count} Ranks' }),
   learn: 'Learn Talent',
+  learn_one: 'Learn',
+  add: 'Add',
   take_vow: 'Take Vow',
   bonus_rank: 'Bonus Rank',
   switch: 'Switch Talent',

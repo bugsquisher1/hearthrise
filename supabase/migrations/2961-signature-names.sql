@@ -35,7 +35,7 @@ insert into public.hr_signature_names (signature_id, name) values
   ('bannermans_pavise', 'Bannerman''s Pavise'),
   ('bargemans_pole', 'Bargeman''s Pole'),
   ('barrow_knights_blade', 'Barrow Knight''s Blade'),
-  ('bellowsmouth_wand', 'Bellowsmouth Wand'),
+  ('bellowsmouth_wand', 'Updraft'),
   ('brewers_apron', 'Brewer''s Apron'),
   ('brood_bracers', 'Brood Bracers'),
   ('bulls_tooth', 'Bull''s Tooth'),

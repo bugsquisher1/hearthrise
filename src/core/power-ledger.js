@@ -2,9 +2,9 @@
 // src/core/power-ledger.js — THE POWER LEDGER'S CLAMP: every conditional step on a hero, summed by slice and held to the slice's cap
 // (systems, lane/ledger-l1-l3, 2026-11-22; docs/design/redesign/19-power-ledger.md sections 1, 2 and 5 L1).
 //
-// The numbers are src/data/power-ledger.js's (the ramp, the slices) and the gear table's conditionalStepsMax (src/data/gear-steps.js,
-// read through src/data/danger.js, its one importer). A LEDGER ROW is one source's steps that hold at this instant:
-//   { slice: 'gear' | 'synergy' | 'build' | 'consumable' | 'temper', raises: 'offense' | 'defense' | 'heal', steps, key?, scope?: 'self' | 'party', worn? }
+// The numbers are src/data/power-ledger.js's (the ramp, the slices). A slice with no `max` (gear, synergy, meal) counts every row whole, so a
+// card's number is what the fight gives (Tyler 2026-12-25). A LEDGER ROW is one source's steps that hold at this instant:
+//   { slice: 'gear' | 'synergy' | 'build' | 'consumable' | 'meal', raises: 'offense' | 'defense' | 'heal', steps, key?, scope?: 'self' | 'party', worn? }
 //   steps  a gain (> 0) or a cost (< 0), in power steps (DANGER.powerStep)
 //   key    no stacking: rows of one key in one slice and channel count the largest gain (and the deepest cost), never both (04 guard 3)
 //   scope  'party' with worn false: an ally's party-wide row, counted once a party and IN THE WEARER'S SLICE (19 section 3), so it reaches
@@ -13,13 +13,13 @@
 // ramp(Level) here, once, so no source scales its own number; a slice that does not ramp (gear, Traits, Signatures, Temper: what a hero
 // finds, Tyler 2026-11-22) counts whole at every Level.
 // THE CLAMP, per slice and per channel (what holds on one blow or one heal at once): the cap is the slice's max (x ramp(Level) if it ramps);
-//   gains only (gear, consumable, temper)  min(cap, gains) + costs: costs are never clamped
+//   gains only (gear, synergy, meal, consumable)  min(cap, gains) + costs: costs are never clamped
 //   signed (build)                         min(cap, gains + costs): a vow buys past the cap only by paying for it; a net cost stays whole
 // THE ROOM (a gains-only slice; 21 D-11, D-17): a worn source that does not fire on this blow (holds: false) RESERVES its steps of the cap,
 // and one that FIRES at a measured size (a row with `room`: an imbuement's fire x c over its rated room) reserves its room and counts its
 // steps outside the cap:
 //   sum(firing steps) x s + max(0, min(cap, other gains + sum(room)) - sum(room)) + costs     s = min(1, cap / sum(room))
-// so three rated imbuements fill a cap of 6 and a meal on top adds nothing, while each fires whole on the blows it is for; a forged fourth
+// so three rated imbuements fill the cap, while each fires whole on the blows it is for; a forged fourth
 // (rooms past the cap) scales every firing row down to the cap's share.
 // The ramp, the caps and the sums are plain arithmetic (no pow): the same bit on every engine.
 //
@@ -30,7 +30,6 @@
 // ============================================================
 
 import { LEDGER_SLICES, ramp } from '../data/power-ledger.js';
-import { GEAR_STEPS } from '../data/danger.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const CHANNELS = Object.freeze(['offense', 'defense', 'heal']);
@@ -38,13 +37,12 @@ const CHANNELS = Object.freeze(['offense', 'defense', 'heal']);
 /* the share of its full size a slice counts at hero Level `level`: ramp(L) if it ramps, else whole */
 const shareOf = (slice, level) => (LEDGER_SLICES[slice].ramps ? ramp(level) : 1);
 
-/** The cap of slice `slice` at hero Level `level`, in steps: its max, x ramp(L) if the slice ramps. 0 for no such slice. */
+/** The cap of slice `slice` at hero Level `level`, in steps: its max, x ramp(L) if the slice ramps; Infinity where it has none. 0 for no such slice. */
 export function sliceCap(slice, level) {
   if (!own(LEDGER_SLICES, slice)) return 0;
   const s = LEDGER_SLICES[slice];
   if (s.open === false) return 0;
-  const max = s.max === null ? GEAR_STEPS.conditionalStepsMax : s.max;
-  return max * shareOf(slice, level);
+  return s.max === null ? Infinity : s.max * shareOf(slice, level);
 }
 
 /**

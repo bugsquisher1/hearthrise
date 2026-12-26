@@ -120,7 +120,9 @@ function pickParts(v, sc, p, r, k) {
   /* a choice the hero can pay for never shows a gray press: one under both Talents waited for a card to be pressed and read as locked (report 86). The new
      interface puts a press on each of the two (`learn`); a phone, with no room for that, has its one press from the moment a Talent is picked (`choice`) */
   const open = !!p && p.kind === 'step' && (!p.block || p.block.why === 'choose'), learn = open ? { label: t(v.plan ? 'roads.add_plan' : 'roads.learn'), off: v.busy } : null;
-  const out = /** @type {any[]} */ (r[c].map((o, i) => ({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, badge: both || o.id === held ? badge : '', on: o.id === picked, off: both, learn, lines: saysAll(o.fx, v.weapon) })));
+  /* three cards never fit the side at 1920 x 880: each keeps its name and its press in view, and one is open, the pressed one or the last (the big move) */
+  const three = r[c].length > 2, wide = picked || r[c][r[c].length - 1].id, short = learn && three ? { ...learn, label: t(v.plan ? 'roads.add' : 'roads.learn_one') } : learn;
+  const out = /** @type {any[]} */ (r[c].map((o, i) => ({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, badge: both || o.id === held ? badge : '', on: o.id === picked, off: both, learn: short, fold: three && o.id !== wide, three, lines: saysAll(o.fx, v.weapon) })));
   out.push(...changesFor(v, p, got ? 'roads.after_switch' : 'roads.after'));
   if (open) out.push(act(learn.label, { ...waits(v, { ...p, block: null }, false), act: 'tl-take', off: v.busy, primary: true, choice: picked ? 'made' : 'open' }));
   else if (p && p.kind === 'step') out.push(takeAct(v, p, t('roads.learn')));

@@ -63,9 +63,8 @@ export const slamPixels = (x, y, age, alpha, size = 1) => sheet(alpha, (put) => 
   }
 });
 
-/** An axe, its haft along x: from, to, the row, its tone.
-    @type {[number, number, string][]} */
-const AXE = /** @type {[number, number, number, string][]} */ ([[-6, 5, 0, 'dust'], [3, 5, -1, 'steel'], [2, 6, -2, 'steel'], [2, 6, -3, 'steel'], [1, 7, -4, 'steel'], [1, 6, -5, 'steel-lit']]).flatMap(([a, b, y, tone]) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, y, y === -4 && (i === 0 || a + i === b) ? 'steel-lit' : tone]));
+/* an axe, its haft along x: from, to, the row, its tone */
+const AXE = /** @type {[number, number, number, string][]} */ ([[-6, 5, 0, 'dust'], [3, 5, -1, 'steel'], [2, 6, -2, 'steel'], [2, 6, -3, 'steel'], [1, 7, -4, 'steel'], [1, 6, -5, 'steel-lit']]).flatMap(([a, b, y, tone]) => Array.from({ length: b - a + 1 }, (_, i) => /** @type {[number, number, string]} */ ([a + i, y, y === -4 && (i === 0 || a + i === b) ? 'steel-lit' : tone])));
 const AXE_SIZE = 2.6;
 
 /** A thrown axe: `trail` its spots, the newest first, `age` ms in the air; the two spin opposite ways (`side`). The turn is by eighths, so its pixels stay hard. */

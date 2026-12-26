@@ -7,8 +7,11 @@ S, CX, CY = 768, 372, 402
 rng = np.random.default_rng(1225)
 hexs = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 INK = hexs('#231d1f')
-STONE = {'dark': ('#6a6865', '#4f4e52', '#3a3a3e'), 'mid': ('#8a867d', '#6a6865', '#4f4e52'), 'pale': ('#aaa49a', '#8a867d', '#6a6865'),
-         'tan': ('#c49a5c', '#a88457', '#8a6440'), 'brown': ('#a88457', '#8a6440', '#6e4c30'), 'slate': ('#6a6865', '#3a3a3e', '#2f2723')}
+# five shades a stone, light to dark: its lit edge, a fleck, its body, a worn patch, its shaded edge
+STONE = {'dark': ('#8a867d', '#6a6865', '#4f4e52', '#3a3a3e', '#3a3a3e'), 'mid': ('#aaa49a', '#8a867d', '#6a6865', '#4f4e52', '#4f4e52'),
+         'pale': ('#c9bfa0', '#aaa49a', '#8a867d', '#6a6865', '#4f4e52'), 'warm': ('#8a867d', '#8a867d', '#6a6865', '#553a26', '#4f4e52'),
+         'tan': ('#c49a5c', '#c49a5c', '#a88457', '#8a6440', '#6e4c30'), 'brown': ('#a88457', '#a88457', '#8a6440', '#6e4c30', '#553a26'),
+         'slate': ('#6a6865', '#4f4e52', '#3a3a3e', '#2f2723', '#231d1f')}
 ident = np.zeros((S, S), int); kinds = [None]; n = 0
 def stone(mask, kind):
     global n
@@ -33,7 +36,15 @@ while y < S:
         cell = (xx >= x) & (xx < x + w) & (yy >= y) & (yy < y + h)
         if w > 78 and h >= 48 and rng.random() < .5:
             stone(cell & (yy < y + h // 2), kind); stone(cell & (yy >= y + h // 2), 'mid' if kind == 'dark' else kind)
-        else: stone(cell, kind)
+        elif rng.random() < .13:   # a flag lost and patched with small setts
+            c, d = max(2, w // 24), max(2, h // 20)
+            for i in range(c):
+                for j in range(d):
+                    ox = (w / c) * (.5 if j % 2 else 0)
+                    stone(cell & (xx >= x + i * w / c + ox) & (xx < x + (i + 1) * w / c + ox) & (yy >= y + j * h / d) & (yy < y + (j + 1) * h / d), str(rng.choice(['dark', 'mid', 'warm'])))
+            left = cell & (ident == 0)
+            if left.any(): stone(left, 'mid')
+        else: stone(cell, 'warm' if kind != 'pale' and rng.random() < .05 else kind)
         x += w; joints.append(x)
     prev = joints; y += h
 r, a = np.hypot(xx - CX, yy - CY), np.degrees(np.arctan2(yy - CY, xx - CX)) % 360
@@ -43,28 +54,44 @@ for i, (r0, r1, k, tones) in enumerate([(0, 60, 6, ['brown']), (60, 100, 10, ['t
     for j in range(k):
         lo, hi = cuts[j], cuts[(j + 1) % k] + (360 if j == k - 1 else 0)
         stone((r >= r0) & (r < r1) & (((a - lo) % 360) < (hi - lo)), tones[j % len(tones)])
-img = np.zeros((S, S, 3), np.uint8)
+def field(step):   # a soft random height, 0 to 1 by rank, so a threshold is a share of the ground
+    k = S // step + 2; f = np.asarray(Image.fromarray(rng.random((k, k)).astype(np.float32)).resize((S, S), Image.BICUBIC))
+    return f.ravel().argsort().argsort().reshape(S, S) / (S * S)
 kid = np.array([list(STONE).index(k) if k else 0 for k in kinds])[ident]
-for i, tones in enumerate(STONE.values()): img[kid == i] = hexs(tones[1])
-sh = lambda m, dx, dy: np.pad(m, 4, mode='edge')[4 + dy:4 + dy + S, 4 + dx:4 + dx + S]
-# corners are worn round: a joint pixel where three stones meet grows a little
-joint = (ident != sh(ident, 1, 0)) | (ident != sh(ident, 0, 1)) | (ident != sh(ident, -1, 0)) & (ident != sh(ident, 0, -1))
+sh = lambda m, dx, dy: np.pad(m, 6, mode='edge')[6 + dy:6 + dy + S, 6 + dx:6 + dx + S]
+joint = (ident != sh(ident, 1, 0)) | (ident != sh(ident, 0, 1))
 near = np.stack([sh(ident, dx, dy) for dx in (-2, 0, 2) for dy in (-2, 0, 2)])
-srt = np.sort(near, 0); joint |= ((np.diff(srt, axis=0) > 0).sum(0) >= 2)
-lit = np.zeros((S, S), bool); low = lit.copy()
-for d in (1, 2): lit |= sh(joint, -d, 0) | sh(joint, 0, -d); low |= sh(joint, d, 0) | sh(joint, 0, d)
-for i, tones in enumerate(STONE.values()):
-    img[(kid == i) & low] = hexs(tones[2]); img[(kid == i) & lit] = hexs(tones[0])
-img[joint] = INK
-# a corner knocked off, a crack or moss: few, each a clear shape
-for _ in range(34):
-    x, y = rng.integers(20, S - 20, 2); px, py = int(x), int(y); d = rng.choice([-1, 1])
-    for s in range(int(rng.integers(10, 24))):
-        if ident[py, px] != ident[y, x] or joint[py, px]: break
-        img[py, px] = hexs(list(STONE.values())[kid[py, px]][2]); py += 1; px += int(d * rng.integers(0, 2)); px, py = min(max(px, 0), S - 1), min(py, S - 1)
-js = np.argwhere(joint & (r > 254))
-for y, x in js[rng.choice(len(js), 46)]:
-    for _ in range(int(rng.integers(8, 20))):
-        px, py = int(np.clip(x + rng.normal(0, 4), 0, S - 1)), int(np.clip(y + rng.normal(0, 2), 0, S - 1))
-        img[py:py + 2, px:px + 2] = hexs(str(rng.choice(['#3d6234', '#2c4a2c', '#557a3e'])))
+joint |= (np.diff(np.sort(near, 0), axis=0) > 0).sum(0) >= 2          # corners worn round
+def grow(m, n):
+    for _ in range(n): m = m | sh(m, 1, 0) | sh(m, -1, 0) | sh(m, 0, 1) | sh(m, 0, -1)
+    return m
+chip = field(5) > .86; joint |= grow(joint, 1) & chip; joint |= grow(joint, 1) & chip & (field(3) > .45)   # bites out of the edges
+lit = (sh(joint, -1, 0) | sh(joint, 0, -1) | ((sh(joint, -2, 0) | sh(joint, 0, -2)) & (field(6) > .5)))
+low = sh(joint, 1, 0) | sh(joint, 0, 1) | sh(joint, 2, 0) | sh(joint, 0, 2)
+low |= (sh(joint, 3, 0) | sh(joint, 0, 3) | sh(joint, 4, 0) | sh(joint, 0, 4)) & (field(7) > .62)        # the deeper shade by a joint, uneven
+own = rng.uniform(-.09, .09, n + 1)[ident]                             # each stone wears its own way
+worn = (field(11) * .55 + field(4) * .45 + own) > .72; fleck = (field(3) * .6 + field(8) * .4 + own) < .24; pit = field(2) > .988
+shade = np.full((S, S), 2); shade[worn] = 3; shade[fleck] = 1; shade[pit] = 4; shade[lit] = 0; shade[low] = 4
+# soot and ash trodden out from the fire: heavy at the step, gone by the third ring
+soot = np.clip(1.25 - np.hypot((xx - CX) / 1.25, yy - CY + 10) / 118, 0, 1); shade[(field(3) * .5 + field(9) * .5) < soot * .62] += 1
+lut = np.array([[hexs(c) for c in t] + [hexs(t[4])] for t in STONE.values()], np.uint8)
+def crack(x, y, dx, dy, k):
+    home = ident[y, x]
+    for _ in range(k):
+        if not (1 < x < S - 2 and 1 < y < S - 2) or ident[y, x] != home: return
+        shade[y, x] = 4; dark[y, x] = True
+        if shade[y + 1, x + 1] < 3 and ident[y + 1, x + 1] == home: shade[y + 1, x + 1] = 1
+        if rng.random() < .07: crack(x, y, -dy or 1, dx or 1, k // 3)
+        if rng.random() < .75: x += dx
+        if rng.random() < .75: y += dy
+dark = np.zeros((S, S), bool)
+for _ in range(74): crack(int(rng.integers(12, S - 12)), int(rng.integers(12, S - 12)), int(rng.choice([-1, 1])), int(rng.choice([-1, 0, 1])), int(rng.integers(10, 46)))
+img = lut[kid, np.clip(shade, 0, 5)]; img[dark] = hexs('#2f2723'); img[joint] = hexs('#231d1f'); img[grow(~joint, 1) == 0] = hexs('#0b0a0c')
+joint_near = grow(joint, 3); js = np.argwhere(joint & (r > 254)); GREEN = ['#1f3322', '#2c4a2c', '#2c4a2c', '#3d6234', '#557a3e']
+for y, x in js[rng.choice(len(js), 88)]:
+    for _ in range(int(rng.integers(10, 44))):
+        px, py = int(np.clip(x + rng.normal(0, 5), 0, S - 2)), int(np.clip(y + rng.normal(0, 2.4), 0, S - 2))
+        if joint_near[py, px]: img[py, px:px + 2] = hexs(GREEN[int(rng.integers(0, 5))])
+for _ in range(26):   # an ember or a flake of ash that blew out
+    t, q = rng.uniform(0, np.pi), rng.uniform(70, 150); px, py = int(CX + q * np.cos(t) * 1.2), int(CY + q * np.sin(t)); img[py, px] = hexs(str(rng.choice(['#8a867d', '#aaa49a', '#c23a2a', '#f2a03a'])))
 Image.fromarray(img).save(sys.argv[1] if len(sys.argv) > 1 else 'square.png')

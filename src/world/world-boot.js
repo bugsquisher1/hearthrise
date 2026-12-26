@@ -164,7 +164,7 @@ function createEnvReader(homeNow, town, character) {
  * @param {(() => void)|null} [opts.onFirst]  the first frame was just drawn (src/app/boot.js: the sign-in picture goes)
  * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed mark under the pointer, null as it goes
  * @param {object|null} [opts.held]  a switch of the hero on screen: the town view the last one's World stood on (its runtime's viewNow)
- * @param {(stage: HTMLElement) => {zoom: number, x: number, y: number}} [opts.frame]  a still picture in place of the hero's and the viewer's zoom (an arena's film shows the whole pit): the tile in the middle, CSS px per art px
+ * @param {(stage: HTMLElement, cast?: any) => {zoom: number, x: number, y: number}} [opts.frame]  a still picture in place of the hero's and the viewer's zoom (an arena's film shows the whole pit; `cast`: what stands on it this frame): the tile in the middle, CSS px per art px
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
@@ -513,7 +513,7 @@ export async function bootWorld(panel, opts) {
       cast = walkState(G, map, now);
     }
     heroNow = cast.hero;
-    const still = qaAt || (opts.frame ? opts.frame(stage) : null);
+    const still = qaAt || (opts.frame ? opts.frame(stage, cast) : null);
     if (still) cast = Object.assign({}, cast, { camera: { x: still.x, y: still.y }, framed: true });   // the QA camera (local world only), or this pane's own still picture
     const targets = roofTargets(map.buildings, heroBuilding(map.buildings, cast.hero));
     for (const id of Object.keys(targets)) roofAlpha[id] = id in roofAlpha ? stepAlpha(roofAlpha[id], targets[id], dt) : targets[id];

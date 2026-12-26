@@ -418,3 +418,5 @@
 {"id":"7335496a","on":"2026-12-26","fn":"hr-accrue","bytes":20,"why":"only the javelin steps up beside the tank, never a second sword and shield (group-up.js)"}
 {"id":"0d465321","on":"2026-12-26","fn":"hr-accrue","bytes":27275,"why":"The arena's practice fights (arena.js, src/core/arena, src/data/arena.js, two pit walk grids): a new verb that plays a whole fight, +27 KB. One engine, so nothing is a second copy."}
 {"id":"b412c89b","on":"2026-12-26","fn":"hr-accrue","bytes":9,"why":"The arena's word on the list of what a request carries."}
+{"id":"7ec8ef23","on":"2026-12-26","fn":"hr-accrue","bytes":2615,"why":"Team Deathmatch in the arena: heroes that come back, a score, and the first to 15 (src/core/arena/fight.js, party.js, data/arena.js)"}
+{"id":"75755f05","on":"2026-12-26","fn":"hr-accrue","bytes":751,"why":"the arena's ranked duel: a house party by rating, the ladder's two answers (supabase/functions/hr-accrue/arena.js, src/data/arena.js)"}

@@ -5,6 +5,8 @@
 //                 arena-step.js drew who acts first and grid.js mirrored a tie)
 //   AF-ENDS       every fight ends inside its mode's time; places are whole, the winner holds the first alone, and the tally says what the events say
 //   AF-FOUR       four parties: all four end with a place, and which door a party comes in by does not decide it
+//   AF-BACK       a deathmatch: the fallen come back whole after rules.backMs and never sooner, nobody has two lives at once, the score is the other
+//                 side's deaths, the first to rules.toKills ends it, and the film has every life and the same score
 //   AF-FADE       healing fades: nothing before ARENA_FIGHT.fadeFromMs, never past fadeMostPm
 //   AF-FREE       a fight reads no hero: a pick naming a Level, gear or gold is the same fight without them
 //   AF-PARTY      readParty takes four different heroes with a known weapon and target, and nothing else a request carries
@@ -19,11 +21,13 @@ import { casesDone } from '../_mutant-batch.mjs';
 
 async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + sourceQuery(root));
-  return { D: await imp('src/data/arena.js'), F: await imp('src/core/arena/fight.js'), P: await imp('src/core/arena/party.js'), S: await imp('src/core/hunt/arena-step.js') };
+  return { D: await imp('src/data/arena.js'), F: await imp('src/core/arena/fight.js'), P: await imp('src/core/arena/party.js'), S: await imp('src/core/hunt/arena-step.js'), film: () => imp('src/hunt-view/arena-film.js') };
 }
 
 const four = (weapons, target = 'leader', after = 'nearest') => ({ after, heroes: weapons.map((weapon) => ({ weapon, target })) });
 const EVEN = four(['shield', 'sword', 'ranged', 'restoration']);
+/* hand to hand, where acting first tells the most */
+const BRAWL = four(['shield', 'club', 'dual_axe', 'restoration']);
 const RED = four(['shield', 'destruction', 'dual_axe', 'restoration'], 'healer');
 const said = (f) => JSON.stringify([f.winner, f.places, f.ms, f.why, f.heroes, f.events]);
 
@@ -38,7 +42,7 @@ const cases = {
   },
   'AF-EVEN'({ F }) {
     let won = 0, drawn = 0;
-    for (let i = 0; i < N; i++) { const f = F.arenaFight({ mode: 'duel', parties: [EVEN, EVEN], seed: 'even' + i }); if (f.winner === 0) won++; else if (f.winner === null) drawn++; }
+    for (let i = 0; i < N; i++) { const f = F.arenaFight({ mode: 'duel', parties: [BRAWL, BRAWL], seed: 'even' + i }); if (f.winner === 0) won++; else if (f.winner === null) drawn++; }
     const pct = Math.round((100 * (won + drawn / 2)) / N);
     return pct < 30 || pct > 70 ? 'the first of two identical parties won ' + pct + '% of ' + N : null;
   },
@@ -59,10 +63,35 @@ const cases = {
     for (let i = 0; i < N; i++) { const f = F.arenaFight({ mode: 'last_party', parties: [EVEN, EVEN, EVEN, EVEN], seed: 'four' + i }); if (f.winner !== null) won[f.winner]++; if (f.places.length !== 4) return 'no four places'; }
     return won.some((w) => w < N * 0.08 || w > N * 0.45) ? 'of ' + N + ' fights of four identical parties each door won ' + won : null;
   },
+  async 'AF-BACK'({ F, D, P, film: view }) {
+    const R = D.ARENA_MODES.deathmatch, V = await view();
+    let won = 0;
+    for (let i = 0; i < 8; i++) {
+      const parties = [EVEN, i % 2 ? RED : EVEN], f = F.arenaFight({ mode: 'deathmatch', parties, seed: 'back' + i, keep: true });
+      if (f.ms > R.limitMs || (f.why === 'score') !== Math.max(...f.score) >= R.toKills) return 'ended by ' + f.why + ' at ' + f.score + ' after ' + f.ms + ' ms';
+      if (f.why === 'score') won++;
+      const fell = new Map(f.events.filter((e) => e.type === 'kill').map((e) => [e.t, e.atMs - f.fromMs])), t = P.arenaTally(f);
+      const deaths = [0, 1].map((n) => t.slice(n * 4, n * 4 + 4).reduce((s, r) => s + r.deaths, 0));
+      if (f.why === 'score' && (Math.max(...f.score) !== R.toKills || f.ms !== Math.max(...f.events.filter((e) => e.type === 'kill').map((e) => e.atMs - f.fromMs)))) return 'played on to ' + f.score + ' after it was won';
+      if (f.score[0] !== deaths[1] || f.score[1] !== deaths[0]) return 'score ' + f.score + ' for ' + deaths + ' deaths';
+      for (let h = 0; h < 8; h++) {
+        const l = f.lives.filter((x) => x.hero === h);
+        for (let k = 1; k < l.length; k++) { const gap = l[k].atMs - fell.get(l[k - 1].id); if (!(gap >= R.backMs && gap <= R.backMs + 2000)) return 'hero ' + h + ' was back ' + gap + ' ms after a fall'; }
+      }
+      if (f.lives.length <= 8) return 'nobody came back';
+      for (const s of f.snaps.slice(1, -1)) for (const l of f.lives) if (l.atMs === s.ms && (!s.units[l.id] || s.units[l.id][1] !== s.units[l.id][2])) return 'a hero came back hurt';
+      if (i > 1) continue;
+      const people = [0, 1, 2, 3].map((n) => ({ name: 'n' + n, outfit: null, colors: {}, glow: null })), film = V.filmOf({ mode: 'deathmatch', seed: 'back' + i, parties: parties.map((p) => ({ ...p, people })) }, { clock: () => 0 });
+      const shown = V.scoreAt(film.fight, film.film.length);
+      if (String(shown) !== String(f.score) || String(V.scoreAt(film.fight, 0)) !== '0,0') return 'the film counts ' + shown + ' of ' + f.score;
+    }
+    return won ? null : 'no fight of 8 was won before time was up';
+  },
   'AF-FADE'({ S, D }) {
     const A = D.ARENA_FIGHT;
-    if (S.fadeAt(A.fadeFromMs) !== 0 || S.fadeAt(0) !== 0) return 'healing fades before its time';
-    if (!(S.fadeAt(A.fadeFromMs + 10000) > 0)) return 'healing never fades';
+    if (S.fadeAt(A.fadeFromMs) !== 1000 - A.healPm || S.fadeAt(0) !== 1000 - A.healPm) return 'healing fades before its time';
+    if (!(S.fadeAt(A.fadeFromMs + 10000) > 1000 - A.healPm)) return 'healing never fades';
+    if (S.fadeAt(A.fadeFromMs + 1000) - (1000 - A.healPm) > A.fadePerSecPm) return 'healing falls off at once when it starts to fade';
     return S.fadeAt(10 ** 9) > A.fadeMostPm ? 'healing fades past its most' : null;
   },
   'AF-FREE'({ F }) {
@@ -85,10 +114,15 @@ const mutants = [
   { name: 'the first party always acts first, whole', case: 'AF-EVEN', edits: [[STEP, '  w.units = units; staleIndex(inst);', '  w.units = all.flat(); staleIndex(inst);']] },
   { name: 'a kept fight draws other dice', case: 'AF-SAME', edits: [[FIGHT, "hashSeed('arena', seed)", "hashSeed('arena', seed + keep)"]] },
   { name: 'the winner is the first of the best', case: 'AF-ENDS', edits: [[FIGHT, 'winner: best.length === 1 ? best[0] : null', 'winner: 0']] },
-  { name: 'a kill is nobody’s', case: 'AF-ENDS', edits: [[PARTY, "else if (e.type === 'kill' && from) from.kills++;", '']] },
+  { name: 'a kill is nobody’s', case: 'AF-ENDS', edits: [[PARTY, 'if (from) from.kills++;', '']] },
   { name: 'healing fades from the first blow', case: 'AF-FADE', edits: [[STEP, '(ms - f.fadeFromMs)', 'ms']] },
   { name: 'healing fades without end', case: 'AF-FADE', edits: [[STEP, 'Math.min(f.fadeMostPm, ', 'Math.max(0, ']] },
   { name: 'a pick brings its own gear', case: 'AF-FREE', edits: [[FIGHT, "roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });", "roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });\n  if (pick.skills) Object.assign(skills, pick.skills);"]] },
+  { name: 'the fallen are back at once', case: 'AF-BACK', edits: [[FIGHT, 'out.set(i, at + rules.backMs)', 'out.set(i, at)']] },
+  { name: 'the fallen come back as they fell', case: 'AF-BACK', edits: [[FIGHT, 'syncParty(world, mates); whole(back);', 'syncParty(world, mates); back.hp = 1;']] },
+  { name: 'a death counts for the side that fell', case: 'AF-BACK', edits: [[FIGHT, 'if (++score[by] >=', 'if (++score[1 - by] >=']] },
+  { name: 'the fight goes on past the last kill', case: 'AF-BACK', edits: [[FIGHT, 'if (wonMs !== null) { ms = wonMs;', 'if (false) { ms = wonMs;']] },
+  { name: 'the film counts every fall for one side', case: 'AF-BACK', edits: [['src/hunt-view/arena-film.js', 'by !== party.get(e.t)) out[by]++', 'by !== party.get(e.t)) out[0]++']] },
   { name: 'one hero four times', case: 'AF-PARTY', edits: [[PARTY, ' || heroes.some((o) => o.slot === h.slot)', '']] },
 ];
 
@@ -96,15 +130,15 @@ const R = makeReport('hunt-core/arena');
 const M0 = await load(ROOT);
 for (const [cn, fn] of Object.entries(cases)) {
   let why = null;
-  try { why = fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+  try { why = await fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
 casesDone(R);
 for (const mu of process.argv.includes('--no-mutate') ? [] : mutants) {
-  const p = plant(mu.edits);
+  const p = plant(mu.edits, mu.case === 'AF-BACK' ? ['src'] : []);
   try {
     let why = null;
-    try { why = cases[mu.case](await load(p.root)); } catch (e) { why = 'threw ' + e.message; }
+    try { why = await cases[mu.case](await load(p.root)); } catch (e) { why = 'threw ' + e.message; }
     R.ok(caughtBy(why), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(why));
   } finally { p.done(); }
 }

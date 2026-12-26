@@ -317,7 +317,7 @@ function memberOf(m) {
     eating: bool(m.eating), drinking: bool(m.drinking), aggro: bool(m.aggro),
   };
 }
-export const MOST_SEATS = 16;   // heroes a party's lists are read for: an arena fight of four parties shows sixteen (src/hunt-view/arena-film.js)
+export const MOST_SEATS = 64;   // heroes a party's lists are read for: an arena film seats every life of a deathmatch (src/hunt-view/arena-film.js)
 /** `party`: own membership plus instance-scoped peers. A solo hunt is a party of one. */
 export function partyOf(cs) {
   const p = section(cs, 'party');

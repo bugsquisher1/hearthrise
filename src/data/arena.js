@@ -19,8 +19,10 @@ export const ARENA_FIGHT = Object.freeze({
   pressurePm: 2300,
   /* how long a Challenge, or a throw that turns, keeps an enemy hero on the hero that used it */
   challengeMs: 4000,
-  /* healing and shields hold whole until `fadeFromMs`, then lose `fadePerSecPm` a second down to `fadeMostPm` gone */
-  fadeFromMs: 10000, fadePerSecPm: 16, fadeMostPm: 1000,
+  /* healing and shields are worth `healPm` of a hunt's until `fadeFromMs`, then lose `fadePerSecPm` a second down to `fadeMostPm` gone. Whole, a healer
+     undid more than a fighter did, and a party without one never won (0 of 64); at 170 it wins about
+     four in ten, and two healers about one in four */
+  healPm: 170, fadeFromMs: 45000, fadePerSecPm: 16, fadeMostPm: 1000,
   /* THREE PARTIES OR MORE (arena-step.js): what lands on a party, permille, by how many others are after it; and the share of its health each
      standing hero gets back when its party puts another party's last hero down;
      how often a party after the weakest or the strongest looks again, and how far off a party may stand to be chosen */
@@ -39,9 +41,13 @@ export const ARENA_FIELDS = Object.freeze({
   great_pit: field('arena_great', [11, 8, 31, 20], [[15, 12], [13, 11], [15, 10], [13, 9]], [0, 3, 1, 2]),
 });
 
-/** THE MODES: how many parties, on which field, and how long before the party with the larger share of its health left has won. */
+/** THE MODES: how many parties, on which field, and how long before the party with the larger share of its health left has won. With `backMs` the fallen
+    return after that long, and the first party to put `toKills` enemies down wins, or the one with more when time is up; healing never fades there. */
 export const ARENA_MODES = Object.freeze({
   duel: Object.freeze({ parties: 2, field: 'pit', limitMs: 180000 }),
+  /* a duel the server matches, for a rating (3201-arena-ladder.sql) */
+  ranked: Object.freeze({ parties: 2, field: 'pit', limitMs: 180000, ranked: true }),
+  deathmatch: Object.freeze({ parties: 2, field: 'pit', limitMs: 240000, backMs: 7000, toKills: 15 }),
   last_party: Object.freeze({ parties: 4, field: 'great_pit', limitMs: 300000 }),
 });
 
@@ -69,7 +75,7 @@ export const ARENA_KITS = Object.freeze({
 });
 /** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own.
     Set by tools/arena/table.mjs --weapons: every damage weapon wins about half its fights. The page shows it beside the weapon. */
-export const ARENA_DEALT = Object.freeze({ shield: 1000, sword: 1150, club: 1250, dual_axe: 1135, scythe: 1000, javelin: 1130, ranged: 1030, crossbow: 910, destruction: 695, grimoire: 825, restoration: 500 });
+export const ARENA_DEALT = Object.freeze({ shield: 1000, sword: 1150, club: 1250, dual_axe: 1210, scythe: 1035, javelin: 1060, ranged: 1030, crossbow: 840, destruction: 695, grimoire: 825, restoration: 500 });
 export const ARENA_WEAPONS = Object.freeze(Object.keys(ARENA_KITS));
 
 /** WHO A HERO GOES FOR FIRST: `tmode` the Target setting it plays (rule-subjects.js TARGET_MODES), `first` the role it takes before any other. */
@@ -80,14 +86,15 @@ export const ARENA_TARGETS = Object.freeze({
   healer: Object.freeze({ tmode: 'nearest', first: 'healer' }),
 });
 
-const foe = (id, list, after = 'nearest') => Object.freeze({ id, after, heroes: Object.freeze(list.map(([weapon, name, target = 'leader']) => Object.freeze({ weapon, name, target }))) });
-/** THE HOUSE PARTIES: opponents that are always there, whoever else has saved a party. Their names are the page's (arena.house_<id>), their heroes' are here. */
+const foe = (id, rating, list, after = 'nearest') => Object.freeze({ id, rating, after, heroes: Object.freeze(list.map(([weapon, name, target = 'leader']) => Object.freeze({ weapon, name, target }))) });
+/** THE HOUSE PARTIES: opponents that are always there, whoever else has saved a party. Their names are the page's (arena.house_<id>), their heroes' are here. `rating` is what beating one
+    is worth on the ladder: it never moves. */
 export const ARENA_HOUSE = Object.freeze([
   /* no healer: the one to beat first */
-  foe('tollkeepers', [['shield', 'Stannard'], ['club', 'Merrick'], ['crossbow', 'Isolt', 'weakest'], ['destruction', 'Quill']], 'weakest'),
-  foe('weighhouse', [['shield', 'Osk'], ['sword', 'Pell'], ['crossbow', 'Dorrit'], ['restoration', 'Wynn']]),
-  foe('fletchers', [['shield', 'Garrow'], ['ranged', 'Linnet', 'healer'], ['ranged', 'Tamsel', 'healer'], ['restoration', 'Hob']]),
-  foe('ferrymen', [['javelin', 'Marl'], ['club', 'Bracken'], ['javelin', 'Reed'], ['restoration', 'Sedge']], 'weakest'),
-  foe('chandlers', [['shield', 'Tallow'], ['destruction', 'Wick'], ['grimoire', 'Ashby'], ['restoration', 'Cerys']]),
-  foe('woodcutters', [['shield', 'Birk'], ['dual_axe', 'Hollin', 'weakest'], ['scythe', 'Corrow'], ['restoration', 'Fenn']]),
+  foe('tollkeepers', 800, [['shield', 'Stannard'], ['club', 'Merrick'], ['crossbow', 'Isolt', 'weakest'], ['destruction', 'Quill']], 'weakest'),
+  foe('weighhouse', 950, [['shield', 'Osk'], ['sword', 'Pell'], ['crossbow', 'Dorrit'], ['restoration', 'Wynn']]),
+  foe('fletchers', 1000, [['shield', 'Garrow'], ['ranged', 'Linnet', 'healer'], ['ranged', 'Tamsel', 'healer'], ['restoration', 'Hob']]),
+  foe('ferrymen', 1050, [['javelin', 'Marl'], ['club', 'Bracken'], ['javelin', 'Reed'], ['restoration', 'Sedge']], 'weakest'),
+  foe('chandlers', 1150, [['shield', 'Tallow'], ['destruction', 'Wick'], ['grimoire', 'Ashby'], ['restoration', 'Cerys']]),
+  foe('woodcutters', 1100, [['shield', 'Birk'], ['dual_axe', 'Hollin', 'weakest'], ['scythe', 'Corrow'], ['restoration', 'Fenn']]),
 ]);

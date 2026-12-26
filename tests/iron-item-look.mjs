@@ -401,7 +401,14 @@ async function checks(overrides, shots, opts) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'stone_maul', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, steel_sword: 1, archmage_cloak: 1 }); } });
       if (!up || !(await openBag(page))) fails.push('IL-15 CONTROL: the Inventory did not open in ' + lang);
-      else for (const id of ['studded_body_fine', 'archmage_cloak', 'steel_sword']) {
+      /* three long numbers on a short screen's one line: a row says fewer, not more lines (no item in this party's bag moves three at once since gear counts twice) */
+      const said = await page.evaluate(async () => {
+        const { rowHtml } = await import(new URL('src/shell/windows/inventory/iron-item.js', location.href).href + '').catch((e) => ({ rowHtml: () => 'CONTROL: ' + e.message }));
+        const r = { verdict: 'upgrade', gain: [], lost: [], levels: 0, changes: ['magicStrB', 'critB', 'defB'].map((key) => ({ key, delta: 12, main: true })) };
+        return [1, 9].map((lines) => rowHtml(r, 3, lines).split('<b').length - 1);
+      });
+      if (!(said[0] >= 1 && said[0] < said[1] && said[1] === 3)) fails.push('IL-15 a row on one line says ' + said[0] + ' numbers, on nine ' + said[1]);
+      if (up) for (const id of ['studded_body_fine', 'archmage_cloak', 'steel_sword']) {
         await go(page, B + '.hw-pocket[data-item="' + id + '"]');
         await shot(page, 'item-1366-' + lang + '-' + id);
         const bad = await page.evaluate(([b, id]) => {

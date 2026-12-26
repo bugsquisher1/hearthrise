@@ -118,6 +118,7 @@
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -1608,6 +1609,7 @@ const MUTANTS = [
   ['the canvas list drops the opacity (SC-17)', 'src/world/core/compose.js', "angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });", "angle: Number.isFinite(e.angle) ? e.angle : 0 });"],
 ];
 
+const BATCH = 40;
 async function main() {
   if (!process.argv.includes('--mutate')) {
     const fails = await rules(await load(ROOT));
@@ -1615,15 +1617,28 @@ async function main() {
     console.log(fails.length ? 'hunt-scene: ' + fails.length + ' rule(s) RED' : 'hunt-scene: no restart on a new envelope, each event once, inside the track, frame-rate independent, every event mapped, drawn from the shipped atlases, toggles kept');
     process.exit(fails.length ? 1 : 0);
   }
+  /* --only=<text>: just the mutants whose name holds that text */
+  const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice('--only='.length);
+  const all = MUTANTS.filter(([name]) => !only || name.includes(only));
+  /* A LOADED COPY IS NEVER FREED (an import stays for the life of the process), and one process over every copy ran out of memory (2026-12-25): each
+     BATCH of mutants is a process of its own (--from=N), its clean control first. The worst exit code of them stands. */
+  const from = process.argv.find((a) => a.startsWith('--from=')), first = from ? Number(from.slice('--from='.length)) : 0;
+  if (!from && all.length > BATCH) {
+    let worst = 0;
+    for (let i = 0; i < all.length; i += BATCH) {
+      const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--from=' + i], { stdio: 'inherit' });
+      worst = Math.max(worst, r.status === null ? 2 : r.status);
+    }
+    console.log('hunt-scene --mutate: ' + all.length + ' mutants in ' + Math.ceil(all.length / BATCH) + ' processes, ' + (worst ? 'exit ' + worst : 'every one caught'));
+    process.exit(worst);
+  }
+  const picked = all.slice(first, first + BATCH);
   const clean = await cleanControl(async () => rules(await load(ROOT)));
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (SC-n); a copy that cannot load, a run that throws, or a line with no rule id is HARNESS,
      never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: this loop scored ANY fail line as the catch). */
   const counts = { caught: 0, harness: 0, escaped: 0 };
-  /* --only=<text>: just the mutants whose name holds that text */
-  const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice('--only='.length);
-  const picked = MUTANTS.filter(([name]) => !only || name.includes(only));
   for (const [name, file, from, to] of picked) {
     const tmp = mkdtempSync(join(tmpdir(), 'hr-huntscene-'));
     try {

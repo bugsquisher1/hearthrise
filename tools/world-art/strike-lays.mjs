@@ -107,19 +107,16 @@ export const FLINCHES = Object.freeze({
 
 /** A fall that never lies down plays its neighbour's: sprite -> facing -> the facing it falls as (its corpse with it). */
 export const FALLS = Object.freeze({
-  ...reskin(['dire_gray', 'lurcher'], { s: 'se', n: 'e', ne: 'e', nw: 'sw', w: 'sw' }),
-  grayjaw: { s: 'se', n: 'ne', nw: 'sw', w: 'sw' },
-  briarcoat_wolf: { nw: 'sw', w: 'sw' },
+  lurcher: { s: 'se', n: 'e', ne: 'e', nw: 'sw', w: 'sw' },
   brook_bear: { s: 'nw', se: 'ne', e: 'ne', n: 'nw', w: 'nw', sw: 'nw' },
 });
 
 /** Facings whose attack frames carry loose specks: sprite -> facing -> the largest speck, in pixels, that is left out. */
 export const TIDY = Object.freeze({
-  ...reskin(['camp_boar', 'orchard_boar'], { se: 12, sw: 12 }),
+  camp_boar: { se: 12, sw: 12 },
   rook_poacher: { nw: 14 },
   hasks_lookout: { s: 10, se: 6 },
   bone_wall: { nw: 8 },
-  granary_rat: { ne: 6, nw: 6, w: 6 },
   lord_krell: { w: 14, sw: 14 },
 });
 

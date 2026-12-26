@@ -1,6 +1,7 @@
 // tools/world-art/first-grounds-picks-2026-12-25.mjs — WHICH DRAWINGS THE FIRST GROUNDS' CREATURES WEAR (import-first-grounds-2026-12-25.mjs lays them).
 //   from    the folder under moves/ · set, cls  its atlas set and size class (src/data/world/art-budget.js) · hover  a flier's height
 //   takes   { clip: { facing | all: take } }, the second or third drawing where the first went wrong
+//   newest  every facing lays the last take drawn of it, unless `takes` names one · shrink  a drawing made too large for its kind, brought to this share of it · strand  a thin tail keeps its colour through a shrink
 //   clips   { clip: { lay, by: { facing: lay }, fps, hit } }, over the importer's own defaults · extra  clips past the five every creature has
 //   swap    { clip: { facing: other clip } } · mirror  { clip: { facing: facing } }, for a creature the same on both sides
 //   turn    { clip: { facing: facing } }, another facing's drawing as it is · melt  a body of ooze that sinks in these steps in place of a drawn death
@@ -46,4 +47,18 @@ export const PICKS = Object.freeze({
   /* drawn without the green glass on its back, which no clip could hold still, and marked again here; a flash burst from its flinch, so it ducks as its bite starts */
   sewer_spider: { from: 'cistern_plain', set: 'sewerfolk', cls: 'hound', spindly: 6, mark: [8, 12], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { se: 'sw', e: 'w', ne: 'nw' }])),
     swap: { hit: { s: 'attack' } }, clips: { walk: { by: { s: [1, 2, 3, 4, 3, 2], sw: [0, 4, 5, 6, 7, 8] } }, attack: { by: { w: [1, 2, 3, 5, 7, 8], sw: [1, 3, 4, 5, 5, 8] } }, hit: { by: { s: [1, 2, 2, 1, 0], sw: [1, 2, 2, 1, 0] } } } },
+  /* MEADOWBROOK THICKET. */
+  gray_whelp: { from: 'gray_whelp_b', set: 'forest', cls: 'vermin', newest: true, shrink: 2 / 3 },
+  gray_wolf: { from: 'gray_wolf', set: 'forest', cls: 'beast', newest: true, shrink: 3 / 4 },
+  briarcoat_wolf: { from: 'briarcoat_b', set: 'forest', cls: 'beast', newest: true, shrink: 3 / 4 },
+  dire_gray: { from: 'dire_gray_b', set: 'forest', cls: 'beast_wide', newest: true, shrink: 7 / 8, lift: 2, mirror: { idle: { se: 'sw' } } },
+  /* puffs of breath and a second tusk grew on three facings, and her harness came off as she bit: each of those lays its other side's */
+  grayjaw: { from: 'grayjaw', set: 'forest', cls: 'miniboss', newest: true, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { se: 'sw', e: 'w', nw: 'ne' }])) },
+  /* a plain wild boar, drawn beside the one with apple boughs on its back (moves/orchard_boar); from straight behind an ear grew into a paddle */
+  orchard_boar: { from: 'orchard_boar_b', set: 'forest', cls: 'beast_wide', newest: true, shrink: 7 / 8, turn: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { n: 'ne' }])) },
+  /* WICKSTEAD. */
+  granary_rat: { from: 'granary_rat_b', set: 'stead', cls: 'hound', newest: true, shrink: 3 / 4, strand: true, spindly: 4 },
+  barn_wasp: { from: 'barn_wasp', set: 'stead', cls: 'vermin_flier', newest: true, shrink: 5 / 8, hover: 6, mirror: { hit: { ne: 'nw' } } },
+  barn_spider: { from: 'barn_spider', set: 'stead', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 6, mirror: { hit: { se: 'sw' } } },
+  turncoat: { from: 'turncoat_b', set: 'stead', cls: 'brute', newest: true, shrink: 3 / 4 },
 });

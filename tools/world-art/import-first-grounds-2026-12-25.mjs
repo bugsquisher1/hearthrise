@@ -63,6 +63,41 @@ function swept(img, share) {
   return out;
 }
 
+/**
+ * A drawing made larger than its kind stands (`shrink`: 3/4, 7/8), brought down to size on the game's own grid: each new pixel takes the one colour
+ * that covers most of the patch it stands for, a dark one counted a third more so an outline never breaks. Nothing is blended, so no new colour and
+ * no soft edge comes of it; a drawing is brought down once, here, and never in the game.
+ */
+function brought(img, k) {
+  const w = Math.round(img.width * k), h = Math.round(img.height * k), out = createImage(w, h), s = 1 / k, d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const votes = new Map();
+    for (let j = Math.floor(y * s); j < Math.min(img.height, (y + 1) * s); j++) for (let i = Math.floor(x * s); i < Math.min(img.width, (x + 1) * s); i++) {
+      const a = (j * img.width + i) * 4, share = (Math.min((x + 1) * s, i + 1) - Math.max(x * s, i)) * (Math.min((y + 1) * s, j + 1) - Math.max(y * s, j)), solid = d[a + 3] >= ALPHA_CUT;
+      const key = solid ? (d[a] << 16) | (d[a + 1] << 8) | d[a + 2] : -1;
+      votes.set(key, (votes.get(key) || 0) + share * (solid && d[a] + d[a + 1] + d[a + 2] < 150 ? 1.35 : 1));
+    }
+    const [top] = [...votes].reduce((a, b) => (b[1] > a[1] ? b : a));
+    if (top >= 0) out.data.set([top >> 16, (top >> 8) & 255, top & 255, 255], (y * w + x) * 4);
+  }
+  return out;
+}
+
+/**
+ * A strand one pixel thick inside its outline (`strand`, a rat's tail), filled out to two before `shrink`: at 3/4 the outline won every vote for half the
+ * frames, and the tip blinked between flesh and black. Its lower or right outline takes the strand's own colour, so no colour is new.
+ */
+function filled(img) {
+  const out = createImage(img.width, img.height), W = img.width; out.data.set(img.data);
+  const kind = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= img.height) return 0; const i = (y * W + x) * 4; return img.data[i + 3] < ALPHA_CUT ? 0 : img.data[i] + img.data[i + 1] + img.data[i + 2] < 150 ? 1 : 2; };
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < W; x++) for (const [i, j] of [[0, 1], [1, 0]]) {
+    if (kind(x, y) !== 1 || kind(x + i, y + j) || kind(x - i, y - j) !== 2 || kind(x - 2 * i, y - 2 * j) !== 1 || kind(x - 3 * i, y - 3 * j)) continue;
+    const from = ((y - j) * W + x - i) * 4;
+    out.data.set(img.data.subarray(from, from + 4), (y * W + x) * 4);
+  }
+  return out;
+}
+
 /** A frame turned left for right about its anchor's column (every class anchor is its frame's middle, so half a frame each way). */
 const turned = (img) => { const f = flipX(img), out = createImage(img.width, img.height); blit(out, f, 0, 0, f.width, f.height, 1, 0, true); return out; };
 
@@ -113,10 +148,12 @@ function toFloor(img, ay, tips = 0, hop = HOP) {
 /** One creature: its sheet, its sidecar, and what the reader should know about it. */
 export function importOne(id, row) {
   const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03, tips = row.spindly || 0;
-  const dirOf = (clip, d) => { const take = ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all; return join(ROOT, MOVES, row.from, clip + (take ? '.' + take : ''), NAME[d]); };
+  const folder = (clip, d, take) => join(ROOT, MOVES, row.from, clip + (take > 1 ? '.' + take : ''), NAME[d]);
+  /* the take a facing lays: the one its row names, else (`newest`) the last one drawn, else the first */
+  const dirOf = (clip, d) => folder(clip, d, ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all ?? (row.newest ? [6, 5, 4, 3, 2].find((n) => existsSync(folder(clip, d, n))) : 1) ?? 1);
   /* `swap` { clip: { facing: other clip } }: a facing whose own drawing went wrong takes another clip's */
   const raw = (clip, d) => read(((row.swap || {})[clip] || {})[d] || clip, d);
-  const read = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f))));
+  const read = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f)))).map((im) => (row.shrink ? brought(row.strand ? filled(im) : im, row.shrink) : im));
   /* a facing never drawn (a creature the same on both sides) stands as its twin's still, turned over */
   const first = (d) => (existsSync(dirOf('idle', d)) ? raw('idle', d)[0] : flipX(raw('idle', row.mirror.idle[d])[0]));
   const stills = Object.fromEntries(FACINGS.map((d) => [d, lock(swept(first(d), share), 'native')]));
@@ -149,7 +186,7 @@ export function importOne(id, row) {
     /* `mirror` { clip: { facing: facing } }: a creature the same on both sides may lay its other side's better drawing, turned over */
     const twin = (row.mirror || {})[name] || {}, side = (row.turn || {})[name] || {};
     for (const d of FACINGS.filter((f) => !twin[f] && !side[f])) {
-      const src = raw(name, d);
+      const drawn = raw(name, d), src = name === 'idle' && (def.by || {})[d] ? def.by[d].map((i) => drawn[i]) : drawn;   // an idle's `by` names the frames it may lie on
       if (name === 'idle') {
         const still = laid(src[0], d, `idle ${d}`, []), at = markAt(d).map(([x, y, hex]) => [x + seat[d][0], y + seat[d][1], hex]);
         clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir).frames.map((f) => (at.length ? marked(f, still, at) : f));

@@ -557,3 +557,4 @@
 {"id":"407eff0b","on":"2026-12-26","move":{"town":{"gzipBytes":1742}},"why":"the abilities a Talent Tree teaches: three rows with their words, the bar's rule that one blocks its pair until a tree teaches it"}
 {"id":"acf36327","on":"2026-12-26","move":{"town":{"gzipBytes":135}},"why":"a big move goes by its own name over the hero in a hunt (big-moves.js bigName: Tear Loose, not Volley of Spears)"}
 {"id":"a791cc4c","on":"2026-12-26","move":{"town":{"gzipBytes":416}},"why":"the hunt camera brings a party hero out from behind the hunt bar and the target's frame: camera.js partyLift and partySide, and the two boxes hud-room.js hands it, both on the path to the town stage"}
+{"id":"ee5e0058","on":"2026-12-26","move":{"town":{"gzipBytes":148}},"why":"the 50-party audit's fixes: Hunts' tips ring the boss's own presses or any Start Hunt (launcher-coach.js), one escaped-number helper moved to status-words.js"}

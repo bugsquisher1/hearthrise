@@ -834,8 +834,8 @@ const scaleHunt = (f) => (f.danger && f.danger.playing && f.danger.playing.hunt 
    the scale joins by itself. */
 const riskGround = (f) => Object.keys(DANGER_GROUNDS).map((id) => HUNT_INDEX[id])
   .filter((h) => !!h && h.staged !== true && h.band[0] >= RECRUITS.atLevel && f.charLevel >= h.band[0] && f.charLevel <= h.band[1])
-  /* a party's is the ground the Hunts list recommends it (QA pass 11 A10, played: the card said Meadowbrook Thicket, the list the Sewer) */
-  .sort((a, b) => (f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || a.band[0] - b.band[0])[0] || null;
+  /* the ground the Hunts list recommends (QA pass 11 A10: the card said Meadowbrook Thicket, the list the Sewer), with no party yet too: at Level 29 it said Mosslight Glade over Bellstone Cut (2026-12-26) */
+  .sort((a, b) => Number(b.id === f.advised) - Number(a.id === f.advised) || a.band[0] - b.band[0])[0] || null;
 
 /* ── WHERE THE HERO HAS BEEN (#58, Andy 10-22: the Thicket card came back every time he left the Thicket) ── */
 /* The monster kinds that tell `pocket` (or a LATER pocket) has been pulled: kinds standing in a pocket
@@ -1350,11 +1350,11 @@ const SAY = Object.freeze({
     const d = scaleHunt(f) && f.depth && Number.isInteger(f.depth.depth) ? f.depth : null;
     return d ? { title: t('coach.depth_title', { depth: d.depth, of: d.of || DEPTHS }), text: t('coach.depth') } : null;
   },
-  king_call: (f) => (f.kingCall ? { text: t('coach.king_call', { count: f.kingCall.need }), textIn: t('coach.king_call_in'), ring: { hunt: SEWER } } : null),
+  king_call: (f) => (f.kingCall ? { text: t('coach.king_call', { count: f.kingCall.need }), textIn: t('coach.king_call_in'), ring: { hunt: SEWER, boss: true } } : null),
   bold_choice: (f) => (f.floored && HUNT_INDEX[f.floored] ? { text: t('coach.bold_choice'), textIn: t('coach.bold_choice_in') } : null),
   risk_pick: (f) => {
     const g = riskGround(f);
-    return g ? { text: t('coach.risk_pick', { ground: g.name }), textIn: t('coach.risk_pick_in'), ring: { hunt: g.id } } : null;
+    return g ? { text: t('coach.risk_pick', { ground: g.name }), textIn: t('coach.risk_pick_in'), ring: { hunt: g.id, any: true } } : null;
   },
   /* BRING THEM IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): the ground page's Bring all, on the ground the Hunts list
      advises (else the Sewer while the hero's Level is in its band), so the card, the list and the press name one ground. One hero left

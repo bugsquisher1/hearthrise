@@ -55,7 +55,8 @@
 .ck-toc-shut { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; color: var(--ink-3); }
 .ck-toc-shut .hs-glyph { flex: none; align-self: center; width: 14px; height: 14px; }
 /* The Book's ground pages: the Hunts window's creature line, a little tighter (wiki.js monHtml), and each drop beside its icon. */
-.wk-lineup { margin: 2px 0 6px; }
+/* a column holds the widest creature at x2 (the Rat King, 188 px) */
+.wk-lineup { margin: 2px 0 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
 .wk-drop { align-items: center; }
 .wk-drop .hw-ico, .wk-drop .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 .wk-drop .hw-ico + span { flex: 1; min-width: 0; }

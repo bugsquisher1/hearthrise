@@ -101,8 +101,9 @@ async function putOnEach(account, got) {
   return { ok: true };
 }
 
-/** THE RECEIPT (playtest loop 14: a 45,900 gp press never said what it got): the count and total, then each hero's pieces. Pure. */
-export const doneWords = (plan) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }), ...plan.title.split('\n')].join('. ') + '.';
+/** THE RECEIPT (playtest loop 14: a 45,900 gp press never said what it got): the count and total, then each hero's pieces;
+    `short` (a phone, where 24 pieces filled the Shop: the 50-party audit, 2026-12-26) stops at the count and total. Pure. */
+export const doneWords = (plan, short = false) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }), ...(short ? [] : plan.title.split('\n'))].join('. ') + '.';
 
 /** THE PRESS: `plan` bought as shown, then each hero that got something puts it on, what was bought before a refusal too. */
 export function outfitPress(ctx, cs, sc, repaint, plan) {
@@ -111,7 +112,7 @@ export function outfitPress(ctx, cs, sc, repaint, plan) {
   return runIntent(sc, repaint, async () => {
     const got = new Map(), bought = await buyEach(plan, heroAt, got, tick), worn = await putOnEach(ctx.account, got);
     return bought.ok ? worn : bought;
-  }, t('town.buying'), () => doneWords(plan), cs).then((r) => {
+  }, t('town.buying'), () => doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), cs).then((r) => {
     /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
     const part = /** @type {{ ok: boolean, bought?: number }} */ (r);
     if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }

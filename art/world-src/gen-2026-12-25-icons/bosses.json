@@ -1,0 +1,122 @@
+{
+ "size": 96,
+ "style": "styles/rat_king.png",
+ "jobs": {
+  "rat_king_clan": {
+   "seeds": [
+    11,
+    12,
+    13
+   ],
+   "description": "A giant monstrous Rat King boss, facing the viewer, seen slightly from above, full body. A huge hulking grey rat with a scarred snout, burning red eyes and long yellow fangs, hunched broad shoulders. A tall crown hammered from rusted iron drain grates. A torn dark red cloak hung with bones and stolen keys. He holds a heavy iron sewer grate like a shield in one claw and a long bone mace in the other. A thick knot of many tangled rat tails spreads behind him."
+  },
+  "mossback": {
+   "seeds": [
+    21,
+    22,
+    23
+   ],
+   "description": "A gigantic ancient bear boss named Mossback, facing the viewer, seen slightly from above, full body on four legs with one huge paw raised. Dark brown wet fur, a high humped back overgrown with thick green moss, ferns, small white mushrooms and a broken wooden mill plank, pond weed dripping from his jaws, one scarred blind white eye and one amber eye, long black claws."
+  },
+  "gnawler": {
+   "seeds": [
+    31,
+    32,
+    33,
+    34
+   ],
+   "description": "The Gnawler, a monstrous old cellar rat the size of a cart, facing the viewer, seen slightly from above, full body, low and very wide on all four legs, twice as wide as it is tall. A massive head with two gigantic chisel shaped orange front teeth, one ear torn away, one blind white eye and one small burning amber eye, hunched muscular shoulders with bristling dark brown fur, bald pink scarred patches, white flour dust on its back, long hooked front claws spread wide, a thick bare ringed tail. No crown, no clothes, no weapon."
+  },
+  "gnawler_b": {
+   "seeds": [
+    41,
+    42,
+    43,
+    44
+   ],
+   "description": "The Gnawler, a hulking scarred giant rat, facing the viewer, seen slightly from above, full body on all four legs, wide shoulders, belly close to the floor. Grizzled grey-brown fur with a ridge of stiff spikes down its back, splinters and rusted iron nails stuck in its hide, pale tan muzzle covered in wood chips, enormous curved orange gnawing teeth bared to the roots, both ears notched and ragged, small angry yellow eyes, heavy front paws with black claws, a long scarred pink tail curling behind. No crown, no clothes, no weapon."
+  },
+  "gnawler_s": {
+   "size": 72,
+   "seeds": [
+    51,
+    52,
+    53
+   ],
+   "description": "The Gnawler, a monstrous old cellar rat, facing the viewer, seen slightly from above, full body, low and very wide on all four legs, twice as wide as it is tall. A massive head with two gigantic chisel shaped orange front teeth, one ear torn away, one blind white eye and one small burning amber eye, hunched muscular shoulders with bristling dark brown fur and a streak of grey down its spine, bald pink scars, long hooked front claws spread wide, a thick bare ringed tail. No crown, no clothes, no weapon."
+  },
+  "gnawler_t": {
+   "size": 72,
+   "seeds": [
+    61,
+    62,
+    63
+   ],
+   "description": "The Gnawler, a hulking scarred giant rat, facing the viewer, seen slightly from above, full body on all four legs, belly close to the floor, much wider than it is tall. Grizzled grey-brown fur with a ridge of stiff spikes down its back, splintered wood and rusted iron nails stuck in its hide, pale tan muzzle, enormous curved orange gnawing teeth bared to the roots, both ears notched and ragged, small angry yellow eyes, heavy front paws with black claws, a long scarred pink tail curling behind. No crown, no clothes, no weapon."
+  },
+  "grayjaw": {
+   "size": 96,
+   "seeds": [
+    61,
+    62,
+    63
+   ],
+   "description": "Old Grayjaw, the mother of a wolf den, a giant old she-wolf, facing the viewer, seen slightly from above, full body on four legs, three times the size of a common wolf. Silver gray and white shaggy fur, a heavy matted mane full of small bones and burrs, a long scarred gray jaw with one broken fang and one very long yellow fang, one ear gone, pale yellow eyes, a broken hunter's spear stuck in her shoulder, huge front paws with black claws spread wide."
+  },
+  "rook_poacher": {
+   "size": 80,
+   "seeds": [
+    71,
+    72
+   ],
+   "description": "Rook the Poacher, a tall gaunt man in a long coat made of black crow feathers, a wide brimmed black hat with a crow skull on the band, a bone whistle on a cord at his lips, a great dark bow in one hand, one live crow perched on his shoulder with its wings half open. Facing the viewer, seen slightly from above, full body."
+  },
+  "sir_yew": {
+   "size": 96,
+   "seeds": [
+    74,
+    75
+   ],
+   "description": "Sir Yew, a towering knight clipped out of a dark green yew hedge, dense leafy armor cut into square plates, bare brown branches showing at the joints, a rusted real iron helmet sitting on his head with two red berry eyes glowing inside, an enormous real steel greatsword held point down in both branch hands, a torn red cloth cloak, roots for feet. Facing the viewer, seen slightly from above, full body."
+  },
+  "sergeant_brill": {
+   "size": 80,
+   "seeds": [
+    77,
+    78
+   ],
+   "description": "Sergeant Brill, a huge hard old war sergeant with a thick grey moustache, dented steel plate armor over a red and white striped tabard, a tall red horsehair crest on his helmet, a long heavy halberd in one hand, a great fan of stolen swords and spears strapped across his back. Facing the viewer, seen slightly from above, full body."
+  },
+  "chief_coppercap": {
+   "size": 96,
+   "seeds": [
+    81,
+    82,
+    83
+   ],
+   "description": "Chief Coppercap, an enormously fat goblin chief, green warty skin, a huge dented copper soup cauldron worn upside down on his head as a crown, a thick white fur mantle, necklaces of copper pots and spoons, a giant wooden ladle full of glowing hot slag in one hand and a meat cleaver in the other, wide mouth of broken teeth. Facing the viewer, seen slightly from above, full body."
+  },
+  "the_old_furnace": {
+   "size": 96,
+   "seeds": [
+    85,
+    86
+   ],
+   "description": "The Old Furnace, a giant walking furnace, a round body of old red clay brick held together by green copper bands and rivets, a wide iron grate mouth full of roaring orange fire, thick stone block legs, two huge arms of iron pipe ending in brick fists, a crooked smoking chimney rising from its shoulder. Facing the viewer, seen slightly from above, full body."
+  },
+  "hobgoblin_foreman": {
+   "size": 80,
+   "seeds": [
+    88,
+    89
+   ],
+   "description": "The Hobgoblin Foreman, a hulking hobgoblin overseer, dark orange brown skin covered in old burn scars, tusks, one white blind eye, a thick iron collar, a leather apron over a bare chest, a long coiled whip in one fist and a heavy iron hammer in the other. Facing the viewer, seen slightly from above, full body."
+  },
+  "grayjaw_s": {
+   "size": 72,
+   "seeds": [67, 68, 69],
+   "description": "Old Grayjaw, the mother of a wolf den, a giant old she-wolf, facing the viewer, the whole body small and complete inside the picture with empty space on every side, seen slightly from above, full body on four legs, three times the size of a common wolf. Silver gray and white shaggy fur, a heavy matted mane full of small bones and burrs, a long scarred gray jaw with one broken fang and one very long yellow fang, one ear gone, pale yellow eyes, a broken hunter's spear stuck in her shoulder, huge front paws with black claws spread wide."
+  }
+ },
+ "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."
+}

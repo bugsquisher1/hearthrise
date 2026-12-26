@@ -19,6 +19,12 @@ export const TEXT_SIZE = word('textSize', ['normal', 'large']);
 export const MARK_COLOR = word('markColor', ['red', 'blue', 'yellow', 'white']);
 /** Bright flashes; off, they fade in. */
 export const FLASH = Object.freeze({ field: 'flashFx', defaultOn: true });
+/** Whose effects show in a hunt beside the viewed hero's own and the monsters' (src/data/fx-tier.js): every one, or the strong abilities alone. */
+export const FX_PARTY = word('fxParty', ['all', 'strong']);
+/** The marks and sparks plain attacks make as they land, any hero's and any monster's but a boss's. Off, the swing, the shot and the number still show. */
+export const FX_BASIC = Object.freeze({ field: 'fxBasic', defaultOn: true });
+/** The loose pixels: what flies off a blow, and a ground's dust and pollen. */
+export const FX_BITS = word('fxBits', ['full', 'less', 'off']);
 /** Less motion: the device's own setting, or the player's answer over it (src/render/motion.js). */
 export const MOTION = word('motion', ['auto', 'on', 'off']);
 /* a share of the sound volume, one a kind of sound (src/shell/sound-watch.js) */

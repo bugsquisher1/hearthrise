@@ -477,6 +477,16 @@ export function firstUsable(inst, hero, sc, only) {
   return got ? Object.assign(got.pick, { rule: got.rule, mask: got.mask, label: got.label }) : null;
 }
 
+/* What a throw or a leap turned stays for all `ms` of its hold, a Stalker too (statuses.js `kept`). */
+function keepOn(inst, sc, u, turned, ms) {
+  for (const m of turned) {
+    /* (whoever turned it last holds it: the one before may have fallen) */
+    if (Array.isArray(m.statuses)) m.statuses = m.statuses.filter((st) => st.s !== 'kept');
+    applyStatus(inst, m, statusRow('kept'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+    stretchStatus(m, 'kept', u.id, Math.max(0, ms - statusRow('kept').durationMs));
+  }
+}
+
 /**
  * A REACTION'S CAST (src/core/hunt/reactions.js: "casts when ...", Guarding Challenge, Ready Shelter, Lifeline): hero `u` casts `move`
  * (an ability id, or '*heal': its first heal on the bar that can take the target) NOW, out of turn, from the slot on its bar that holds
@@ -634,9 +644,9 @@ function effect(inst, u, row, t, sc, v) {
   /* a status on a hero (`selfStatus`, `allyStatus`), at the caster's own blow and the version's rune tier (what thorns land by) */
   const lay = (id, a) => applyStatus(inst, a, statusRow(id), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1 }, sc);
   switch (row.target) {
-    /* (a worn Trait on hauled monsters marks what the Challenge took: statuses.js hauled, trait-rules.js) */
+    /* (a worn Trait on hauled monsters marks what the Challenge took or held on: statuses.js hauled, trait-rules.js) */
     case 'taunt': {
-      const took = hauls(u) ? challengeable(inst, u) : [];
+      const took = hauls(u) ? [...challengeable(inst, u), ...renewable(inst, u)] : [];
       challengeFrom(inst, sc, u);
       for (const m of took) applyStatus(inst, m, statusRow('hauled'), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
       break;
@@ -676,8 +686,8 @@ function effect(inst, u, row, t, sc, v) {
         strike(t);
         for (const m of near) landHit(inst, sc, u, m, dmg(), el, share, sg);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
-        /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; no Challenge takes it before that runs out) */
-        if (t.alive === true && looseOnAlly(inst, u, t)) turnFrom(inst, sc, u, t, row.leap.turnsMs + stunLeft(t), 1);
+        /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; the holding tank's Challenge may take it sooner) */
+        if (t.alive === true && looseOnAlly(inst, u, t)) { const ms = row.leap.turnsMs + stunLeft(t); keepOn(inst, sc, u, turnFrom(inst, sc, u, t, ms, 1), ms); }
         break;
       }
       for (let i = 0; i < (row.hits || 1); i++) {
@@ -686,7 +696,9 @@ function effect(inst, u, row, t, sc, v) {
         if (row.hooks && t.alive === true) hookTo(inst, u, t, sc);
         afflict(t);
       }
-      if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs, row.turns);
+      if (row.turnsMs) { const turned = turnFrom(inst, sc, u, t, row.turnsMs, row.turns); if (row.keeps) keepOn(inst, sc, u, turned, row.turnsMs); }
+      /* (KNOCKED DOWN, Shield Throw: a Stun on what may be moved, never a boss, a Brute or a Warder) */
+      if (row.stunMs && movable(inst, t)) stunFrom(inst, sc, u, t, row.stunMs - statusRow('stunned').durationMs);
       if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }
       /* (a worn Signature's: the same curse on somebody else as well, signature-moves.js; its events say whom it came `from`, for the screen) */
       for (const o of typeof u.signature === 'string' ? alsoOn(u, row, t, engaged(inst, u)) : []) {
@@ -910,7 +922,7 @@ export function fire(inst, u, pick, sc) {
     ...(back > 0 ? { back } : {}),
     ...(took ? { took } : {}),
     /* (what the screen shows moving, src/hunt-view/big-moves.js: a leap's time in the air, a gather's middle) */
-    ...(row.leap ? { leap: row.leap.landMs } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
+    ...(row.leap ? { leap: row.leap.landMs } : row.tossMs ? { loop: row.tossMs, how: 'toss' } : twice ? { loop: twice.ms, how: twice.how } : wave.length ? { wave: row.wave.ms } : row.skewers ? { loop: row.skewers, how: 'spit' } : lifts ? { gather: { x: pick.target.x, y: pick.target.y } } : {}),
     ...(typeof pick.rule === 'string' ? { rule: pick.rule, rule_label: pick.label, pass: pick.mask } : {}) }));
   if (held) for (const ev of held) sc.emit(ev);
   else effect(inst, u, row, pick.target, sc, v);

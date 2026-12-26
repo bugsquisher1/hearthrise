@@ -19,6 +19,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG } from './png.mjs';
 import { finish } from './import-drop-icons-2026-11-17.mjs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -71,7 +72,7 @@ function without(img, gone) {
 }
 
 /** id -> () => the icon. */
-export const DRAW = Object.freeze({
+export const DRAW = withoutPicks({
   shortbow: () => finish(rewood('c11', OAK, LEATHER)),
   willow_longbow: () => finish(onto(pick('c14'), STRING, bright)),   // its string was drawn in a glowing green
   maple_bow: () => finish(pick('c10')),

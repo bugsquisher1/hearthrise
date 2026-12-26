@@ -1100,8 +1100,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
-     "carrying": 91,
+     "rows": 92,
+     "carrying": 92,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2356,8 +2356,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
-     "carrying": 59,
+     "rows": 92,
+     "carrying": 60,
      "distinct": 35,
      "low": 150,
      "high": 2400
@@ -2433,7 +2433,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
+     "rows": 92,
      "carrying": 1,
      "distinct": 1,
      "low": 2000,
@@ -2488,8 +2488,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
-     "carrying": 64,
+     "rows": 92,
+     "carrying": 66,
      "distinct": 12,
      "low": 2,
      "high": 18
@@ -2549,8 +2549,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
-     "carrying": 91,
+     "rows": 92,
+     "carrying": 92,
      "distinct": 17,
      "low": 2000,
      "high": 60000
@@ -2611,15 +2611,15 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
-      "carrying": 91,
+      "rows": 92,
+      "carrying": 92,
       "distinct": 14,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 175,
       "distinct": 43,
       "low": 6,
@@ -2679,9 +2679,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
-     "carrying": 55,
-     "distinct": 11,
+     "rows": 92,
+     "carrying": 56,
+     "distinct": 12,
      "low": 5,
      "high": 60
     }
@@ -2748,7 +2748,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 12,
       "distinct": 5,
       "low": 2,
@@ -2756,7 +2756,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 6,
       "distinct": 3,
       "low": 2,
@@ -2764,7 +2764,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 5,
       "distinct": 1,
       "low": 8,
@@ -3592,7 +3592,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 2,
       "distinct": 2,
       "low": 3,
@@ -3600,7 +3600,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 3,
       "distinct": 3,
       "low": 1250,
@@ -3608,7 +3608,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 1,
       "distinct": 1,
       "low": 400,
@@ -3666,7 +3666,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
+     "rows": 92,
      "carrying": 3,
      "distinct": 2,
      "low": 9,
@@ -4488,7 +4488,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 1,
       "distinct": 1,
       "low": 3,
@@ -4496,15 +4496,15 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
-      "carrying": 4,
-      "distinct": 3,
+      "rows": 92,
+      "carrying": 5,
+      "distinct": 4,
       "low": 3,
-      "high": 6
+      "high": 7
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -4512,15 +4512,15 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
-      "carrying": 1,
-      "distinct": 1,
+      "rows": 92,
+      "carrying": 2,
+      "distinct": 2,
       "low": 4000,
-      "high": 4000
+      "high": 10000
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 2,
       "distinct": 2,
       "low": 35,
@@ -4579,7 +4579,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 5,
       "distinct": 5,
       "low": 900,
@@ -4587,7 +4587,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 6,
       "distinct": 6,
       "low": 1150,
@@ -4651,7 +4651,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 91,
+     "rows": 92,
      "carrying": 3,
      "distinct": 3,
      "low": 80,
@@ -5522,7 +5522,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 3,
       "distinct": 3,
       "low": 400,
@@ -5530,7 +5530,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -5538,7 +5538,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 91,
+      "rows": 92,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -18908,6 +18908,26 @@
    "why": "the pace TARGET (contract 1385 x L^1.274, the benchmark Levels, the new player's steps): read by judges and tools, never by the engine (planned knob paceContract, R12)"
   },
   {
+   "at": "src/data/fx-sets.js#FX_SETS",
+   "why": "the opacities the Combat Effects choices set, in percent: a client display preference, never read by the server or any gate"
+  },
+  {
+   "at": "src/data/fx-tier.js#FX_TIER",
+   "why": "the order the hunt's effects are let go in: drawing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/fx-tier.js#FX_COOLDOWNS",
+   "why": "the ability cooldowns an effect counts as strong from, in ms: which effects are drawn, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/fx-tier.js#FX_ROOM",
+   "why": "the most effects drawn at once in a hunt and on one body: drawing only, display, never a gameplay number"
+  },
+  {
+   "at": "src/data/fx-tier.js#CHIPS_AT",
+   "why": "how many small pieces a blow throws at each Particles setting: drawing only, display, never a gameplay number"
+  },
+  {
    "at": "src/data/sound-switches.js#SOUND_VOLUME",
    "why": "the sound volume slider (0-100 in steps of 10, starts at 60): a client display preference, never read by the server or any gate"
   },
@@ -19839,6 +19859,8 @@
     "reach",
     "selfStacks",
     "shieldPm",
+    "stunMs",
+    "tossMs",
     "turnsMs",
     "unlock",
     "value",

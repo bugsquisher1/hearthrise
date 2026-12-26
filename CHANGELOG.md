@@ -15,6 +15,16 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **More weapons in the Shop.** Banded Scythe, Banded Javelin and Banded Grimoire are at Level 20 for 22,000 gp. Iron Hatchets, Oak Wand, Ironbound Shield and Oakboard Spellbook are at Level 10.
 
+**Your gear matters more.** Weapons and armor count about twice as much in hunting grounds. Strength moves your damage, and critical hits are real hits now: a bigger gold number and 50% more damage. Combat skills above your Level keep adding power with no cutoff.
+
+**Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
+
+**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Road Talents each add damage. Their cards show how much.
+
+**Past a ground's Levels.** The pay of a hunting ground drops more slowly once a hero is above its last Level.
+
+**Dual axes use Gash.** Heroes with dual axes on the Basic Setup now use Gash, which spends Rupture Runes. They use their own runes first, then buy Plain Rupture Runes for about 440 gp an hour.
+
 **Monsters stay on the tank.** Challenge now renews its hold on Shooters and Casters before it ends, so they no longer turn to the rest of the party every few seconds. Stalkers can still break away.
 
 **No more walking past a full pack.** A group of monsters you have beaten stays gone until your party starts its next lap, so in Hask's Ford, The Icehouse and other grounds the party goes to the group that is there.
@@ -43,6 +53,12 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
 
+**New monsters in The Sewer.** The Sewer's monsters and the Rat King have new art and animations, and so does the Rat in the Mill Cellar. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+
+**New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.
+
+**Calmer combat effects.** Settings has new choices under Effects: Combat Effects (Full, Reduced or Minimal), Party Effects, Basic Attack Effects and Particles. No setting can hide a danger mark.
+
 **The town holds still.** Opening or closing a window in town no longer moves the camera.
 
 **Smaller fixes.**
@@ -53,6 +69,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 - A Rare's card and every comparison count the extra Defense its rarity adds.
 - Damage in Overview shows the same Basic Attack as the Damage tab.
+- The Book explains which hero each creature attacks and when it switches targets, under Hunting Grounds.
 
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 

@@ -1,0 +1,34 @@
+{
+ "calls": {
+  "treasures": {
+   "slots_n": 64,
+   "job": "326d54cd-e4ed-4d63-82e9-f82a50bc14ac",
+   "object": "00bb838f-efe4-472e-9c10-b9eaa0c648d3",
+   "styles": [
+    "refs/iron_hatchets.png",
+    "refs/rune_sword.png",
+    "refs/steel_platebody.png",
+    "refs/rune_scythe.png"
+   ],
+   "ids": [
+    "barrow_knights_blade",
+    "barrow_knights_blade_b",
+    "firstfell_hatchets",
+    "firstfell_hatchets_b",
+    "cordwood_hatchets",
+    "floodwater_hatchets",
+    "charred_sabre",
+    "teamsters_mitts",
+    "lychgate_leggings",
+    "hearth_masons_cloak"
+   ],
+   "slots": "slot i = ids[i % 10] for i < 60, rest from the description",
+   "balance_before": 8660,
+   "balance_after_submit": 8660,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8650
+}

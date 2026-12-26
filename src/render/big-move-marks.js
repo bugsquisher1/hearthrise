@@ -5,6 +5,7 @@
 //   slam    where the hammer comes down: a ring of dust running out, cracks in the floor, chips of stone thrown up and falling
 //   orb     the Fireball on its way, then hanging: its arms turn slowly inward while the monsters slide in
 //   axe     a thrown axe, turning, with the streak it leaves
+//   shield  a thrown round shield, spinning flat, with the streak behind it, and the sparks where it strikes (clang)
 //   javelin a javelin on its way, standing in what it hit, or torn out and flying home, with the streak behind it
 //   wave    water running out over the ground in one ring, its crest lit, and gone
 //   page    a leaf of the Grimoire turning over in the air, or a fuse's spark
@@ -73,6 +74,22 @@ export const axePixels = (trail, age, side, alpha) => sheet(alpha, (put) => {
   for (const [x, y, tone] of AXE) for (let u = 0; u < 1; u += 0.25) for (let v = 0; v < 1; v += 0.25) { const X = (x + u) * AXE_SIZE, Y = (y + v + 2) * AXE_SIZE, gx = Math.round(px + X * c - Y * s), gy = Math.round(py + X * s + Y * c); body.set(gx + ',' + gy, [gx, gy, tone]); }
   for (const [x, y] of body.values()) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!body.has((x + u) + ',' + (y + v))) put(x + u, y + v, 'steel-edge');
   for (const [x, y, tone] of body.values()) put(x, y, tone);
+});
+
+/** A thrown shield: `trail` its spots, the newest first, `age` ms in the air. It lies tilted and spins, so its rivets run round its rim. */
+export const shieldPixels = (trail, age, alpha) => sheet(alpha, (put) => {
+  for (let i = trail.length - 1; i > 0; i--) { const k = 1 - i / trail.length; disc(put, trail[i][0], trail[i][1], 2 + 5 * k, (d) => (d > 0.6 ? 'steel' : 'steel-lit'), Math.round(8 * k)); }
+  const [x, y] = trail[0], R = 11, H = 8, spin = age / 70;
+  for (let v = -H; v <= H; v++) for (let u = -R; u <= R; u++) {
+    const d = Math.hypot(u / R, v / H);
+    if (d <= 1.02) put(x + u, y + v, d > 0.9 ? 'steel-edge' : d > 0.66 ? (u + v * 1.4 < 0 ? 'steel-lit' : 'steel') : d < 0.26 ? (v < 0 ? 'spark' : 'dust') : u + v < 0 ? 'flame-deep' : 'flame-dark');
+  }
+  for (let i = 0; i < 4; i++) { const a = spin + (i * TAU) / 4; for (let q = 0; q < 2; q++) for (let w = 0; w < 2; w++) put(x + Math.cos(a) * R * 0.77 + q, y + Math.sin(a) * H * 0.77 + w, 'spark'); }
+});
+/** The sparks a shield strikes, `k` 0 to 1 through them. */
+export const clangPixels = (x, y, k, alpha) => sheet(alpha, (put) => {
+  if (k < 0 || k >= 1) return;
+  for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2, r0 = 6 + 14 * k, r1 = r0 + 9 * (1 - k); for (let r = r0; r < r1; r++) put(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, r > r1 - 3 ? 'spark' : 'steel-lit', Math.round(16 * (1 - k))); }
 });
 
 /** A javelin, its point at (x, y), aimed along `a` radians; `way`: -1 flying out, 0 standing in its mark, 1 flying home point last (a streak behind it either way). `far`: art px from

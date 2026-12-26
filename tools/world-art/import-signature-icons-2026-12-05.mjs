@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePNG } from './png.mjs';
+import { PICKED } from './import-item-icons-2026-12-05.mjs';
 import { iconOf } from './import-drop-icons-2026-11-17.mjs';
 import { SIGNATURES } from '../../src/data/signatures.js';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -44,7 +45,7 @@ const NEW_WEAPONS = new Set(['hobbs_come_along', 'sowers_regret', 'gatekeepers_a
 /** Every Signature's piece, in the data's order. */
 /* an id still drawn as a placeholder by last-pool-part-icons.mjs has no pick yet and stays out */
 export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIGNATURES : Object.values(SIGNATURES)).map((s) => s.id)
-  .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id) && !Object.hasOwn(CAPE_ICONS, id) && !Object.hasOwn(KLUB_ICONS, id) && !Object.hasOwn(BELLOWSMOUTH_ICONS, id)));   // the Sergeant's cape was drawn as a sash: cape-icons.mjs
+  .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id) && !Object.hasOwn(CAPE_ICONS, id) && !Object.hasOwn(KLUB_ICONS, id) && !Object.hasOwn(BELLOWSMOUTH_ICONS, id) && !PICKED.has(id)));   // the Sergeant's cape was drawn as a sash: cape-icons.mjs
 
 /** One Signature's icon from its pick, finished and checked. */
 export const signaturePick = (id) => iconOf(id, LAST_POOL.has(id) ? PICKS_LAST_POOL : GAPS.has(id) ? PICKS_GAPS : NEW_WEAPONS.has(id) ? PICKS_NEW_WEAPONS : SECOND.has(id) ? PICKS_S4 : PICKS);

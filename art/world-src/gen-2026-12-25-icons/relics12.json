@@ -1,0 +1,83 @@
+{
+ "description": "the most desirable trophy in a dark fantasy game, one real physical object someone could hold or wear, 32 px pixel art, a bold chunky silhouette that fills the whole icon corner to corner, big simple shapes readable at tiny size, one large striking feature, two strong saturated colors against dark metal, polished highlights on the upper left, deep shadows on the lower right, continuous dark outline, no glow, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "boldarmor": {
+   "styles": [
+    "refs/dawn_helm.png",
+    "refs/wolfram_helm.png",
+    "refs/ember_platebody.png",
+    "refs/grave_guards_mail.png"
+   ],
+   "items": {
+    "brewers_apron": "legendary chest armor with straps, shaped from a hammered copper brewing vat, a big round glass window in the middle full of bright green brew with bubbles, brass taps on the shoulders",
+    "catacomb_shroud": "legendary chest armor, a robe of bone white cloth held by a rib cage of blue ice, big skull shoulder pads with frozen icicles hanging from them, deep blue lining",
+    "lamplighters_robe": "legendary mage robe with sleeves, midnight blue cloth, huge brass street lantern shoulder pads with golden glass panes, a gold trimmed high collar, golden stars sewn on the hem",
+    "gatekeepers_plate": "legendary chest plate built like a castle gate, a black iron portcullis over the chest with a huge gold lock in the middle, tower shaped shoulder pads with battlements",
+    "night_carters_boots": "a legendary pair of tall black boots, silver horse skull knee plates with violet gem eyes, silver horseshoe soles, big silver spurs",
+    "slake_waders": "a legendary pair of tall boots made from a giant green toad skin, golden toad eyes on the toes, webbed claws, dripping white slaked lime cuffs",
+    "teamsters_mitts": "a legendary pair of giant leather gauntlets, brass horse heads with red manes covering the backs of the hands, iron chain wrapped around the wrists",
+    "greened_bracers": "a legendary pair of armored gauntlets in bright verdigris green old copper with polished gold edges, a poison green gem on the back of each hand, curled copper snake tails",
+    "hearth_masons_cloak": "a legendary cloak hanging full length, made of rows of red brick shaped scales, the collar is a stone hearth arch with orange embers inside, gold chain clasp",
+    "sergeants_sash": "a legendary cape hanging full length, one half bright crimson and one half white, a big golden lion head shoulder clasp, torn battle flag edges with gold fringe",
+    "drovers_hat": "a legendary wide brimmed leather hat with a huge pair of curved white bull horns, a golden bull skull on the front, a red band",
+    "sallows_wreath": "a legendary crown of thick twisted black willow roots rising in tall sharp points, one big poison green gem in the front, small red mushrooms",
+    "ledgehide_breeches": "legendary armored leg guards for two legs, gray troll hide like cracked mountain stone, giant ivory tusks as knee guards, crimson straps, gold buckles",
+    "lychgate_leggings": "legendary armored leg guards for two legs, one leg white polished marble with gold trim, the other leg black iron gate bars with a violet gem knee",
+    "cairn_belt": "a legendary wide belt as a closed oval loop with its inner side visible, made of carved standing stones with bright blue runes, a huge blue crystal buckle, gold rivets",
+    "grave_lantern": "a legendary shield shaped like a big gothic black iron grave lantern, pointed arch top, tall cyan glass panes with a skull flame inside, silver spikes on the frame"
+   }
+  },
+  "boldjewels": {
+   "styles": [
+    "refs/dawn_helm.png",
+    "refs/ember_helm.png",
+    "refs/packlord_band.png",
+    "refs/dawnbound_amulet.png"
+   ],
+   "items": {
+    "burnmasters_tally": "a legendary necklace on a thick chain, a big square furnace door pendant of black iron with orange fire behind its bars, gold notches along the edge",
+    "lead_rein": "a legendary belt as a closed oval loop, braided crimson leather rein with gold horse bits, a large golden horse head buckle with a green gem eye",
+    "bulls_tooth": "a legendary pair of matching earrings side by side, two big curved ivory bull teeth capped in engraved gold with a red ruby each",
+    "convoy_bell": "a legendary necklace on a thick chain, a big golden bell pendant with a lion face on it and a blue gem as its clapper, blue ribbons",
+    "lock_keepers_chain": "a legendary necklace of thick bronze chain, a round bronze sluice gate wheel pendant with bright blue water behind crystal in the middle",
+    "lurchers_collar": "a legendary necklace, one huge white wolf fang with cracks of orange ember, held in a snarling silver wolf head, gray fur collar",
+    "the_cellar_key": "a legendary necklace on a thick chain, a huge ornate golden key pendant, its handle a grinning rat skull with red ruby eyes",
+    "throwers_ring": "a legendary ring standing upright, a chunky band of cracked brown stone, a giant stone fist on top gripping a big amber gem",
+    "vault_leech_ring": "a legendary ring standing upright, the band is a fat black leech biting its own tail, silver teeth, a large poison green gem held in its mouth",
+    "drowned_signet": "a legendary ring standing upright, a chunky silver band crusted with orange coral, a huge deep blue gem on top with a gold anchor on it",
+    "ferry_pennies": "a legendary pair of earrings side by side, two very big round ancient gold coins on hooks, one with a sun face, the other half turned bright green, small skulls above them",
+    "fledgling_claw": "a legendary necklace on a thick chain, a big hooked green wyvern claw gripping a round red ruby, gold feather setting",
+    "kobold_idol": "a legendary necklace on thick chain, a fierce carved blue kobold head pendant with golden horns, orange fire eyes and an open mouth full of gold teeth",
+    "ledger_ring": "a legendary ring standing upright, a thick gold band with rows of tiny engraved marks, on top a small red leather book with a gold lock and a ruby",
+    "stokers_ring": "a legendary ring standing upright, a chunky black iron band shaped like a dragon that bites a large burning orange coal on top, gold claws",
+    "the_cold_candle": "a legendary necklace on a silver chain, a thick pale blue wax candle pendant frozen in ice crystals with a tall sharp blue flame, silver cage"
+   }
+  },
+  "boldweapons": {
+   "styles": [
+    "refs/dawn_sword.png",
+    "refs/cobalt_sword.png",
+    "refs/churchyard_scythe.png",
+    "refs/wolfram_hatchets.png"
+   ],
+   "items": {
+    "riverstone_earrings": "a legendary pair of earrings side by side, two very big smooth aqua river stones each with a golden fish curled around it, gold hooks",
+    "fleshers_strop": "a legendary wide belt as a closed oval loop, dark crimson leather with a big silver boar skull buckle, two crossed cleavers hanging from it, gold studs",
+    "quarry_chain": "a legendary heavy belt as a closed oval loop of huge dark iron chain links with its inner side visible, a giant raw gold nugget as the buckle, two small iron picks",
+    "troll_pickers_hooks": "two legendary axes with their handles crossed in an x, heads are big hooked ivory troll tusks set in black iron with a red gem, handles wrapped in red leather",
+    "stable_trolls_maul": "a legendary two handed war hammer lying diagonal, the giant head is a whole tree stump banded in black iron with golden horseshoes nailed on its face, red wrapped handle",
+    "bargemans_pole": "a legendary wizard staff, a thick pole lying diagonal corner to corner, golden river wood, the head is a big silver heron head with a long beak curled around a large aqua orb",
+    "coal_runners_bow": "a legendary bow lying diagonal with one taut pale string, thick black iron limbs cracked with orange lava lines, a burning coal held in iron claws at each tip, gold grip",
+    "floodwater_hatchets": "two legendary axes with their handles crossed in an x, big wide axe heads shaped like breaking teal waves with white foam edges, a pearl in each, gold handles",
+    "hall_fire_wand": "a legendary short magic wand lying diagonal, a thick crimson and gold handle, the tip is a black iron dragon claw holding a big burning orange gem",
+    "provosts_longbow": "a legendary tall bow lying diagonal with one taut pale string, thick crimson lacquered limbs with gold rings, a golden falcon head at the top tip, a white feather grip",
+    "nibbs_pickblade": "a legendary sword lying diagonal, point at the upper right, a wide jagged blade cut from raw blue ore crystal with a steel edge, the guard is a small miner pick head, leather grip",
+    "crales_drop": "a legendary crossbow lying diagonal, thick solid white bone stock running through the middle from corner to corner, wide black iron bow arms with two hanging nooses, a red gem on the stock",
+    "first_keepers_staff": "a legendary wizard staff, one long straight pole lying diagonal corner to corner, white birch wood ringed with gold, the head is an open golden hand holding a burning orange orb",
+    "sir_yews_sword": "a legendary knight sword lying diagonal, point at the upper right, a wide polished blade with a green yew branch engraved along it, a guard of gold leaves, red berry pommel",
+    "the_wood_book": "a legendary thick spell book, its cover is living bark with a big carved green eye in the middle, gold root corners, blue ice crystal clasp",
+    "old_ash_rake": "a legendary wizard staff, one long pole lying diagonal corner to corner, pale ash wood, the head is a wide black iron crown of five curved rake teeth around a burning orange coal"
+   }
+  }
+ }
+}

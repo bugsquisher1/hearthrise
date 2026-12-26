@@ -45,7 +45,7 @@ async function check(base) {
   const panel = D.SETTINGS.find((r) => r.bind.store === 'hud');
   must(panel && M.write(ctx, panel, false) && hudSet.length === 1, 'a panel toggle goes through the HUD layout');
   for (const r of D.SETTINGS) {
-    if (r.scope !== 'residue') continue;
+    if (r.scope !== 'residue' || r.bind.store === 'set') continue;   // a set writes the rows it is read off (tests/fx-settings.mjs FS-8)
     const field = r.bind.store === 'float' ? 'combatText' : r.bind.store === 'hud' ? 'hudLayout' : r.bind.field;
     must(r.bind.store === 'none' || RESIDUE_FIELDS.includes(field), 'row ' + r.id + ' keeps a field that is not in RESIDUE_FIELDS: ' + field);
   }
@@ -132,7 +132,9 @@ async function check(base) {
      one slider per owner of an effect, each a player switch holding a whole percent, one pick for every open hero (the newest wins),
      snapped to its step; Danger marks never go under half (the warning rule), the others reach 0. A pick round-trips the residue
      sanitizer, so a reload (the envelope's client_state through residueOf) reads it back, and the hunt reads it as an opacity. */
-  const fxRows = D.SETTINGS.filter((r) => r.category === 'effects');
+  const onEffects = D.SETTINGS.filter((r) => r.category === 'effects'), fxRows = onEffects.filter((r) => r.type === 'slider');
+  /* ...and round them (owner 2026-12-25) the one pick, what shows at all, and the two a player may need, so a phone has every one of them */
+  must(onEffects.map((r) => r.id).join() === 'fx.set,fx.self,fx.peer,fx.monster,fx.marks,fx.party,fx.basic,fx.bits,fx.flash,motion.reduced', 'effects: Settings > Effects holds ' + onEffects.map((r) => r.id).join());
   must(D.SETTING_CATEGORIES.some((c) => c.id === 'effects') && fxRows.map((r) => r.id).join() === 'fx.self,fx.peer,fx.monster,fx.marks'
     && fxRows.every((r) => r.type === 'slider' && r.bind.store === 'switch' && RESIDUE_FIELDS.includes(r.bind.field) && r.default === 100 && r.options.max === 100 && r.options.unit === '%'),
   'effects sliders: Settings > Effects must hold the four sliders, each a switch kept in an allowlisted residue field, 100% until moved');

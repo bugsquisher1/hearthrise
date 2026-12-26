@@ -4,10 +4,22 @@
 import { spin } from './combat-juice.js';
 import { fallPose } from './loot-fall.js';
 import { HIT_FX, HOOKS, LOOT_FX, SWEEPS } from '../data/hunt-vfx.js';
+import { FLASH_FROM, FX_TIER } from '../data/fx-tier.js';
 import { REAP_LOOK, chainPixels, sweepPixels } from '../render/reap-marks.js';
 
-/* The bright ones: a find, a crit, a boss's blow. With Flashing Effects off (`soft`) each fades in over the first half of its play. */
-const BRIGHT = new Set([LOOT_FX.fx, HIT_FX.crit, HIT_FX.boss]);
+/* The bright ones: a Level, a find, a crit, a strong ability, a boss's blow. With Flashing Effects off (`soft`) each fades in over the first half of
+   its play, no effect lights the ground (`calm`, core/pool-light.js), and of several on one body only the one that matters most shows whole. */
+const isBright = (e) => (e.id !== undefined || !!e.paint) && (e.id === LOOT_FX.fx || (e.tier >= FLASH_FROM && (e.tier < FX_TIER.keep || e.by === undefined)));
+const UNDER = 0.3;
+function wholeOf(fx, now) {
+  const best = new Map();
+  for (const e of fx) {
+    if (now < e.start || e.follow === undefined || !isBright(e)) continue;
+    const was = best.get(e.follow);
+    if (!was || (e.tier || 0) >= (was.tier || 0)) best.set(e.follow, e);
+  }
+  return best;
+}
 
 /** How long a one-shot effect plays (its frames at its fps, the world's sprite book); a loop shows for its row's lifeMs. */
 export function fxLifeOf(book, id, lifeMs) {
@@ -46,13 +58,14 @@ function placeOfFx(e, drawn, tl, now) {
  * @param {any[]} fx  @param {number} now  @param {{ first: any[], drawn: Map<number, any>, tl: any, alphaOf: (by: any) => number, soft?: boolean }} o
  */
 export function effectsAt(fx, now, o) {
-  const out = o.first.slice(), seen = new Map();
+  const out = o.first.slice(), whole = o.soft ? wholeOf(fx, now) : null, seen = new Map();
   for (const e of fx) {
     if (now < e.start) continue;
-    const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);
+    const age = now - e.start, faded = whole && isBright(e) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) * (e.follow === undefined || whole.get(e.follow) === e ? 1 : UNDER) : 1;
+    const alpha = o.alphaOf(e.by) * faded;
     if (alpha <= 0) continue;
     if (e.drop) { out.push({ drop: e.drop, rare: e.rare, beam: e.beam ? age : 0, x: e.x, y: e.y, ...fallPose(age, e.lies) }); continue; }   // an item falling from a body (loot-fall.js)
-    if (e.chip) { const p = age < e.show && placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
+    if (e.chip) { const p = placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.life, lift: e.lift, on: e.on, alpha }); continue; }
     if (e.chain !== undefined || e.sweep) {   // the Chain Scythe (src/render/reap-marks.js): a chain between two units, or a sweep round one
       const p = placeOfFx(e, o.drawn, o.tl, now), h = e.sweep ? p : placeOfFx({ follow: e.chain }, o.drawn, o.tl, now);
       if (p && h) out.push({ x: p.x, y: p.y, age, lift: e.lift, alpha, pixels: (mid) => (e.sweep ? sweepPixels(...mid(p.x, p.y), age, alpha) : chainPixels(...mid(h.x, h.y), ...mid(p.x, p.y), age, alpha)) });
@@ -61,14 +74,14 @@ export function effectsAt(fx, now, o) {
     if (e.paint) { const p = placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ x: p.x, y: p.y, age, lift: e.lift, alpha, pixels: (mid) => e.paint(mid(p.x, p.y), age, alpha, mid) }); continue; }   // big-moves.js
     if (e.tx !== undefined) {
       const k = Math.min(1, age / e.life);
-      out.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha });
+      out.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha, calm: !!whole });
       continue;
     }
     const p = placeOfFx(e, o.drawn, o.tl, now);
     if (!p) continue;
-    const at = { id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha }, key = [at.id, at.x.toFixed(1), at.y.toFixed(1), at.lift].join(), was = seen.get(key);
-    if (was && Math.abs(was.age - age) < SAME_MS) { was.alpha = Math.max(was.alpha, alpha); continue; }
-    seen.set(key, at); out.push(at);
+    const at = { id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha, calm: !!whole }, key = [at.id, at.x.toFixed(1), at.y.toFixed(1), at.lift].join(), was = seen.get(key);
+    if (was && was.by !== e.by && Math.abs(was.at.age - age) < SAME_MS) { was.at.alpha = Math.max(was.at.alpha, alpha); continue; }
+    seen.set(key, { at, by: e.by }); out.push(at);
   }
   return out;
 }

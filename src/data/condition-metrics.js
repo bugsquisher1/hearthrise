@@ -89,6 +89,10 @@ const NUM = Object.freeze(['lt', 'lte', 'gt', 'gte', 'eq', 'ne']);
 const ALLY = loc(Object.freeze(Object.assign({ lowest: 'the lowest ally', self: 'this hero' },
   Object.fromEntries(Object.entries(HUNT_ROLES).map(([id, r]) => [id, 'the ' + r.label])))));
 
+/* Whom an enemy may be after: anyone who fights from range, the hero of the bar, or a role that is there to be kept safe. */
+const ATTACKED = loc(Object.freeze(Object.assign({ ranged: 'any ranged hero', self: 'this hero' },
+  Object.fromEntries(Object.entries(HUNT_ROLES).filter(([, r]) => !r.leads && !r.tank).map(([id, r]) => [id, 'the ' + r.label])))));
+
 export const PCT = '%';
 const noun = (one, other) => loc(Object.freeze([one, other]));
 /* THE STATUSES THAT STACK (statuses.js maxStacks over 1: Bleed today): the subjects of "your target has at least 3 Bleed stacks", and the
@@ -117,6 +121,10 @@ export const METRICS = Object.freeze([
      "the pack has at least 1 monster casting at you" */
   Object.freeze({ id: 'enemy_casting', say: 'the pack has', unit: noun('monster casting at', 'monsters casting at'), subjectAfter: true, value: 'count', ops: NUM, range: Object.freeze([0, 8]),
     subject: loc(Object.freeze({ self: 'you', any: 'anyone' })) }),
+  /* WHOM AN ENEMY IS AFTER (Tyler, 2026-12-25: "if enemy is attacking x character, use hammer leap"): one that a tank or an off-tank holds is not after them. Whoever
+     the rule names, an attack goes to that enemy (conditions.js foeWhere). A role, never a name: a hero who leaves or dies takes no rule along. No tank and no
+     off-tank among them, since theirs is held. */
+  Object.freeze({ id: 'enemy_attacking', say: 'an enemy is attacking', tip: 'An enemy is attacking', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, subject: ATTACKED }),
   Object.freeze({ id: 'in_fight', say: 'the fight is on', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the slot's own attack, its element and its weapon type, against its aim (else my target): it takes more from it, or less */
   Object.freeze({ id: 'target_weak', say: 'your target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),

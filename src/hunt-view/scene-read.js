@@ -10,6 +10,7 @@ import { entranceOf } from './scene-pose.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { levelOf, wornTitleOf } from '../session/character-sections.js';
 import { fxAlphaOf } from './fx-prefs.js';
+import { fxShowOf } from './fx-queue.js';
 import { switchOn } from '../session/player-switch.js';
 import { MONSTER_NAMES } from '../data/world/monster-names.js';
 import { FLASH } from '../data/play-switches.js';
@@ -65,7 +66,7 @@ export function readHunt(cs, peers) {
     poseAtMs: h ? h.poseAtMs : null,
     entrance: h ? entranceOf(h.huntId) : null,
     huntName: h && HUNT_INDEX[h.huntId] ? HUNT_INDEX[h.huntId].name : null,
-    huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
+    huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers), show: fxShowOf(openHeroes(cs, peers)),   // the Effects sliders as opacities (fx-prefs.js) and which effects show at all (fx-queue.js), read each frame
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
     loot: lootCountsOf(cs), coins: coinsCountOf(cs), pays: !h || sessionModeOfHunt(h.huntId).coin,   // what the party has found, as the last save counts it, and whether kills here pay coin (loot-fall.js)

@@ -1,0 +1,40 @@
+{
+ "calls": {
+  "round3": {
+   "slots_n": 64,
+   "job": "09785b9b-30e6-4763-8346-b4a4d4b75a76",
+   "object": "b678b107-b71b-4e41-aa2d-ae9c8ed60776",
+   "styles": [
+    "refs/snakeskin_gloves.png",
+    "refs/practice_grimoire.png",
+    "refs/roast_wolf.png",
+    "refs/archmage_gloves.png"
+   ],
+   "ids": [
+    "wyvern_barb_crossbow",
+    "salted_lobster",
+    "salted_shark",
+    "rune_javelin",
+    "death_roll_grimoire",
+    "runewood_grimoire",
+    "duskweave_gloves",
+    "warlock_gloves",
+    "eelskin_gloves",
+    "drakehide_gloves",
+    "scholar_gloves",
+    "hall_fire_wand",
+    "chitin_gloves",
+    "wyvernhide_gloves",
+    "samite_gloves",
+    "goldenroot_tea"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 8670,
+   "balance_after_submit": 8670,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8660
+}

@@ -78,11 +78,11 @@ export function litProps(map) {
   return out;
 }
 
-/** The effects that light the ground now, newest first: [{ x, y in tiles, tint, r in tiles, k: its share }]. */
+/** The effects that light the ground now, newest first (`calm`: Flashing Effects is off, so it lights none): [{ x, y in tiles, tint, r in tiles, k: its share }]. */
 export function flashesOf(fx) {
   const out = [];
   for (const e of fx || []) {
-    if (!e.id || !(e.age >= 0) || e.age > FLASH.ms) continue;
+    if (!e.id || e.calm || !(e.age >= 0) || e.age > FLASH.ms) continue;
     const row = FLASH.tints.find((r) => /** @type {RegExp} */ (r[0]).test(e.id));
     if (!row) continue;
     /* three steps, no fade: full, then smaller, then a last low one */

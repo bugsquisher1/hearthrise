@@ -2,7 +2,7 @@
 -- supabase/migrations/3092-new-weapon-signature-names.sql — THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S SIGNATURES ARE NAMED AS THEMSELVES IN THE CLAN'S CHAT
 --
 -- STATUS: supabase/migration-notes/3092-new-weapon-signature-names.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name: after 2961 (the names) and 3091 (the drops).
+-- ORDER: the sequence in this file's name: after 2961 (the names) and 2870 (the drops).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-430.
 --
 -- WHAT: six rows in hr_signature_names, src/data/signatures.js's own names (tests/clan-boss-db.mjs CB-NAMES holds the two equal). Without them a won
@@ -19,7 +19,7 @@ begin
   if to_regclass('public.hr_signature_names') is null then raise exception 'PRECONDITION: 2961 first (hr_signature_names)'; end if;
   select min(x) into v_id from unnest(array['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list']) x
    where not exists (select 1 from public.hr_signature_drops d where d.signature_id = x);
-  if v_id is not null then raise exception 'PRECONDITION: 3091 first (% drops)', v_id; end if;
+  if v_id is not null then raise exception 'PRECONDITION: 2870 first (% drops)', v_id; end if;
 end $mig$;
 insert into public.hr_signature_names (signature_id, name) values
     ('hobbs_come_along', 'Hobb''s Come-Along'),

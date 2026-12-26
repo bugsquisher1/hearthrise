@@ -141,7 +141,7 @@ const MUTANTS = [
   ['PP-7 the one just picked reads ready', 'src/shell/action-facts.js', 'return Number.isFinite(its) && !(mine >= its) ? [other, its] : [id, mine];', 'return [id, mine];'],
   ['PP-8 Press On cools on after the monster it struck falls', 'src/shell/action-facts.js', "if (ev.type === 'kill') { for", "if (ev.type === 'kill') { if (false) for"],
   ['PP-8 any fall readies Press On', 'src/shell/action-facts.js', 'if (t === ev.t) { w.struck', 'if (t) { w.struck'],
-  ['PP-6 the facts never name the pair', 'src/shell/windows/action-iron/facts.js', '(p.rival ? row(', '(false ? row('],
+  ['PP-6 the facts never name the pair', 'src/shell/windows/action-iron/facts.js', '(p.rival && !p.replaces ? row(', '(false ? row('],
 ];
 
 const mutate = process.argv.includes('--mutate');

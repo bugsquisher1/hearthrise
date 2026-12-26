@@ -54,8 +54,8 @@ import '../../data/text/late/sinks.js';
 const LINES = 5;   // a reward's stat lines at most: the window never scrolls at 1366 x 768
 
 /* the window's own state, one a window manager: `at` the stack in hand ({ slot, item }), `run` what goes on after a choice: 'each' (Open All), 'best' (Quick Open) or false, `full` a reward waits because neither the bag nor Storage holds it, `opening` { fee } while one is
-   being paid for, `paid` what the opened one cost, `spent` what all of them did, `kept` what was chosen since the window opened ([{ cs, item, qty, coin, rare }], `cs` whose cache it was), `wear` the last piece kept that another press can put on ({ cs, to, item }), `held` the slots of the heroes who had a cache as it opened: their columns stay */
-const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, spent: 0, full: false, held: null, shown: null });
+   being paid for, `paid` what the opened one cost, `spent` what all of them did, `most` how many Quick Open may still open of those confirmed, `kept` what was chosen since the window opened ([{ cs, item, qty, coin, rare }], `cs` whose cache it was), `wear` the last piece kept that another press can put on ({ cs, to, item }), `held` the slots of the heroes who had a cache as it opened: their columns stay */
+const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, spent: 0, most: 0, full: false, held: null, shown: null });
 /* rewards take no press for this long after they appear: the next cache's come up under the pointer that chose the last one's */
 const LOOK_MS = 500;
 const offerKey = (v) => v.cs.slot + ':' + v.id, clockOf = (ctx) => ctx.doc.defaultView.performance.now();
@@ -300,17 +300,18 @@ function openOne(ctx, sc, s, again, said = '') {
 /* Quick Open: press after press, a stack at a time, until nothing is left that can open, a cache waits for its choice, or the window is closed */
 async function openPile(ctx, sc, again) {
   let purse = goldOf(heroesOf(ctx).find((h) => sc.at && h.slot === sc.at.slot) || ctx.character);
-  const next = () => nextStack(unlockedOf(stacksOf(heroesOf(ctx))), sc.at, purse), stored = new Set();
+  /* never past the count and the gold the player confirmed (`sc.most`), whatever the coins kept on the way would pay for */
+  const next = () => (sc.most < 1 ? null : nextStack(unlockedOf(stacksOf(heroesOf(ctx))), sc.at, purse)), stored = new Set();
   const r = await runIntent(sc, again, async () => {
     for (let s = next(); s && sc.run && ctx.wm.isOpen('cache'); s = next()) {
       sc.at = { slot: s.cs.slot, item: s.item };
       sc.opening = { fee: feeOf(s) };
       again();
       let a;
-      try { a = await openBest(ctx.account, s.cs, s.item); } finally { sc.opening = null; }
+      try { a = await openBest(ctx.account, s.cs, s.item, sc.most); } finally { sc.opening = null; }
       const o = a.opened;
       if (!a.ok || !o) return a;
-      sc.opened += o.n; sc.spent += o.fee;
+      sc.opened += o.n; sc.spent += o.fee; sc.most -= o.n;
       const one = { cs: s.cs, item: null, qty: 1, coin: 0, rare: false }, got = Object.entries(o.items).map(([item, qty]) => ({ ...one, item, qty }));
       if (o.coin) got.push({ ...one, coin: o.coin });
       if (got.length) sc.kept = (sc.kept || []).concat(got);
@@ -387,6 +388,7 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
     if (!askStands(sc, 'quick')) { armAsk(sc, 'quick', t('early.cb_ask_quick', { count: whole(pile.count), gold: gold(pile.gold), rest: CACHE.offers - 1 })); again(); return true; }
     dropAsk(sc);
     sc.run = 'best';
+    sc.most = pile.count;
     openPile(ctx, sc, again);
     return true;
   }

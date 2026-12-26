@@ -7,7 +7,7 @@
 //   cachesOf(cs)   { loading, off, why, q }, q { caches: { item: { fee, coin } }, offer: { id, item, offers } or null, day: { done, max }, press }
 //   openCache(account, cs, item)       ONE hr_cache_open at the fee the held quote shows
 //   pickOffer(account, cs, n)          ONE hr_cache_pick: offer `n` of the one the server holds
-//   openBest(account, cs, item)        ONE hr_cache_open_best (3190-caches-keep-best.sql): up to a press of one stack, the reward worth the most at the
+//   openBest(account, cs, item, most)  ONE hr_cache_open_best (3190-caches-keep-best.sql): up to a press of one stack, the reward worth the most at the
 //                                      Shop kept from each; `opened.stop` says why the last one waits for the player: rare, upgrade or room
 //   openPlanned(account, cs)           ONE hr_cache_open_many for each cache the bag holds under an open plan, at the held quote's fee
 // An ok answer IS the character (rule 11) and its `cache` the fresh quote; a refusal's quote takes the held one's place before its words are
@@ -88,11 +88,11 @@ export function openCache(account, cs, item) {
   return press(cs, 'cache_open', (key) => account.server.rpc('hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee, p_idem: key }));
 }
 
-/** Open as many of one stack as a press holds, the server keeping the best of each: { ok, opened: { n, fee, items, coin, left, stop }, stored }. */
-export function openBest(account, cs, item) {
+/** Open as many of one stack as a press holds and never more than `most` (what the player confirmed), the server keeping the best of each: { ok, opened: { n, fee, items, coin, left, stop }, stored }. */
+export function openBest(account, cs, item, most) {
   const q = cachesOf(cs).q, c = q && id(item) ? q.caches[item] : null;
   if (!usable(account, cs) || !c) return Promise.resolve(BAD);
-  return press(cs, 'cache_open_best', (key) => account.server.rpc('hr_cache_open_best', { p_slot: cs.slot, p_item: item, p_fee: c.fee, p_idem: key }));
+  return press(cs, 'cache_open_best', (key) => account.server.rpc('hr_cache_open_best', { p_slot: cs.slot, p_item: item, p_fee: c.fee, p_most: most, p_idem: key }));
 }
 
 /** Keep offer `n` of the one the server holds. */

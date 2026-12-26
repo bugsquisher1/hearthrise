@@ -154,10 +154,10 @@ const pileOf = (st, item) => openAllOf(unlockedOf(st.qty && st.qty.has(item) ? [
 /* press after press until the stack is opened, one waits for its choice, or the gold or the day runs out; `run` counts them, and what was kept, across the choices */
 async function openPile(st, item, run) {
   const stack = () => { const row = (bagOf(st.cs) || []).find((x) => x.id === item); return openAllOf(unlockedOf(row ? [{ cs: st.cs, item, qty: row.qty }] : []), null, goldOf(st.cs)); };
-  while (stack().count > 0) {
-    const a = await openBest(st.account, st.cs, item), o = a.opened;
+  while (run.most > 0 && stack().count > 0) {   // (never past the count the player confirmed)
+    const a = await openBest(st.account, st.cs, item, run.most), o = a.opened;
     if (!a.ok || !o) return a;
-    run.n += o.n; run.fee += o.fee; run.coin += o.coin;
+    run.n += o.n; run.most -= o.n; run.fee += o.fee; run.coin += o.coin;
     for (const [id, n] of Object.entries(o.items)) run.items.set(id, (run.items.get(id) || 0) + Number(n));
     for (const id of a.stored) run.stored.add(id);
     if (o.stop) return { ok: true, stop: o.stop };
@@ -205,7 +205,7 @@ export function actCache(st, action, el, repaint, send) {
       return true;
     }
     dropAsk(sc);
-    held.run = { n: 0, fee: 0, coin: 0, items: new Map(), rares: [], stored: new Set() };
+    held.run = { n: 0, most: pile.count, fee: 0, coin: 0, items: new Map(), rares: [], stored: new Set() };
     send(() => openPile(st, item, held.run), t('early.cb_quick_busy'), says, 'cache');
     return true;
   }

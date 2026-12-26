@@ -914,7 +914,7 @@ async function heldRule({ fails, open, shot }) {
 /* `w`: { w.bag, w.day, w.gold, offer, w.stopAt, w.room }, what the stub server holds and when its next pile stops */
 async function pileWorld(open, view, w) {
   const DAY = 200, COIN = FEE * 1.5;   // (a cache holds half again its fee in gold, as on live)
-  let turn = 0, purseAt = 1000;
+  let purseAt = 1000;
   const PRIZE = { ...OFFER, offers: [OFFER.offers[0], { kind: 'coin', qty: COIN }, { kind: 'parts', item: 'sluice_crust', qty: 4 }] };
   const quote = (slot) => ({ ok: true, caches: w.bag[slot] > 0 ? { [C]: { fee: FEE, coin: COIN } } : {}, offer: w.offer && w.offer.slot === slot ? w.offer.o : null, day: { done: w.day, max: DAY }, press: 25 });
   const o = await open({ ...view, shippedFonts: true, names: ['Bram', 'Mira', 'Wren', 'Cass'], mutateEnv: (e) => {
@@ -926,11 +926,10 @@ async function pileWorld(open, view, w) {
   o.s.answer = {
     hr_cache_quote: (b) => quote(b.p_slot),
     hr_cache_open_best: (b) => {
-      let n = Math.min(25, w.bag[b.p_slot], DAY - w.day), stop = null;
+      let n = Math.min(25, w.bag[b.p_slot], DAY - w.day, b.p_most, Math.floor(w.gold / FEE)), stop = null;
       if (n < 1) return { ok: false, error: 'cache_day_cap', quote: quote(b.p_slot) };
-      turn += n;
-      if (w.stopAt && turn >= w.stopAt) { n -= turn - w.stopAt; stop = w.room ? 'room' : 'upgrade'; w.stopAt = 0; turn = 0; w.offer = { slot: b.p_slot, o: PRIZE }; }
-      w.bag[b.p_slot] -= n; w.day += n; w.gold -= n * FEE;
+      if (w.stopAt && n >= w.stopAt) { n = w.stopAt; stop = w.room ? 'room' : 'upgrade'; w.stopAt = 0; w.offer = { slot: b.p_slot, o: PRIZE }; } else if (w.stopAt) w.stopAt -= n;
+      w.bag[b.p_slot] -= n; w.day += n; w.gold += n * (COIN - FEE);
       return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), opened: { item: C, n, fee: n * FEE, items: { sluice_crust: 3 }, coin: COIN * n, left: w.bag[b.p_slot], stop } });
     },
     hr_cache_pick: (b) => { w.offer = null; return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), took: PRIZE.offers[b.p_n] }); },
@@ -983,6 +982,10 @@ async function pileRule({ fails, open, shot }) {
           await o.page.click(quick);
           if (!(await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000)) || asked().length !== before + 1 || !/Bag and Storage full\. Sell an item first\./.test(await msg())) fails.push('EI-29 with no room for a reward it says ' + JSON.stringify([asked().length - before, await msg()]));
           await shot(o.page, 'quick-5-room');
+          /* the gold kept on the way would pay for more: it still ends at the ten confirmed */
+          await o.page.waitForTimeout(LOOK);
+          await o.page.click(W + '.cb-offer >> nth=1');
+          if (!(await wait(o.page, (q) => /Opened 10 caches for 20,600 gp/.test((document.querySelector(q + '.cb-msg') || {}).textContent || ''), W, 8000)) || w.bag.join() !== '0,0,5,30') fails.push('EI-29 ten were confirmed and it left ' + w.bag + ', saying ' + (await msg()));
         }
       }
     }
@@ -1541,6 +1544,7 @@ const MUTANTS = [
   ['EI-29 a reward with no room waits without a word', 'src/shell/windows/cache.js', "sc.full = o.stop === 'room';", 'sc.full = false;'],
   ['EI-29 the bag\'s own panel pays at the first press', 'src/shell/windows/inventory/cache.js', "if (!askStands(sc, 'quick:' + item)) {", 'if (false) {'],
   ['EI-29 a choice in the bag\'s panel ends the pile', 'src/shell/windows/inventory/cache.js', 'if (held.run) {', 'if (false) {'],
+  ['EI-29 gold kept on the way opens more than was confirmed', 'src/shell/windows/cache.js', 'sc.most -= o.n;', ''],
   ['EI-29 the day\'s end goes unsaid', 'src/shell/windows/cache.js', "why = left ? cacheOffWhy({ cs: left.cs }, cachesOf(left.cs), left.item) : ''", "why = ''"],
   ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
   ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],

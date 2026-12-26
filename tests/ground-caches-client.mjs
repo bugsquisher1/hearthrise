@@ -99,8 +99,8 @@ async function pure(base) {
   /* CC-8 A PILE (3190): one press sends the item and the held fee, and answers what was opened, why it stopped and what went to Storage */
   sent.length = 0;
   answers.push(ok({ ok: true, version: 10, cache: OPEN, opened: { item: C, n: 7, fee: 7 * 2060, items: { sluice_crust: 4 }, coin: 12360, left: 3, stop: 'upgrade', stored: { sluice_crust: 4 } } }));
-  const pile = await GC.openBest(account, cs, C), a8 = (sent[0] || [])[1] || {};
-  if (!pile.ok || sent[0][0] !== 'hr_cache_open_best' || a8.p_item !== C || a8.p_fee !== 2060 || !same(Object.keys(a8).sort(), ['p_fee', 'p_idem', 'p_item', 'p_slot'])) out.push('CC-8 the pile sent ' + JSON.stringify(sent[0]));
+  const pile = await GC.openBest(account, cs, C, 7), a8 = (sent[0] || [])[1] || {};
+  if (!pile.ok || sent[0][0] !== 'hr_cache_open_best' || a8.p_item !== C || a8.p_fee !== 2060 || a8.p_most !== 7 || !same(Object.keys(a8).sort(), ['p_fee', 'p_idem', 'p_item', 'p_most', 'p_slot'])) out.push('CC-8 the pile sent ' + JSON.stringify(sent[0]));
   if (!pile.opened || pile.opened.stop !== 'upgrade' || pile.opened.n !== 7 || !same(pile.stored, ['sluice_crust']) || GC.cachesOf(cs).q.offer?.id !== OID) out.push('CC-8 the pile reads ' + JSON.stringify(pile));
   sent.length = 0;
   answers.push(ok({ ok: false, error: 'quote_changed', fee: 2100, quote: { ...QUOTE, caches: { [C]: { fee: 2100, coin: 7000 } } } }));

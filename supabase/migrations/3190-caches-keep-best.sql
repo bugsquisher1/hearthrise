@@ -7,7 +7,7 @@
 --   apply tool; never begin/commit here. EDGE: none. CLIENT: after it.
 --
 -- WHY. 14 of 15 active accounts hold 8 to 230 sealed caches, and Open All asks for a choice on every one.
--- THE RULE. hr_cache_open_best(slot, item, fee, idem) opens up to press_max caches of one stack, each drawn and paid as hr_cache_open does. From each it
+-- THE RULE. hr_cache_open_best(slot, item, fee, most, idem) opens up to press_max caches of one stack, never more than `most`, each drawn and paid as hr_cache_open does. From each it
 --   keeps the reward the Shop pays the most for: gold counts as itself, anything else as hr_hunt_vendor_value (the bids the shop section shows) times how many.
 --   IT STOPS, that cache's rewards left open in cache_offers for the player to choose (hr_cache_pick), when the cache shows:
 --     rare      a Trait piece, always
@@ -18,7 +18,7 @@
 -- JOURNAL: one row a press through hr_apply, intent cache_open_best:<item>; meta holds every offer drawn and what was kept, and offer/offers for the one left
 --   open, as cache_open's row does. Storage's part is hr_storage_land's own row.
 -- LOCKS: hero, the day's row, Storage, purse, held to the end (2345's order).
--- EXPLOIT SURFACE: the client names a slot, an item, the fee it saw and a key. No odds, fee, row or quantity moves: each reward is one hr_cache_pick could
+-- EXPLOIT SURFACE: the client names a slot, an item, the fee it saw, the most to open (what the player confirmed) and a key. No odds, fee, row or quantity moves: each reward is one hr_cache_pick could
 --   have taken. The draw is journalled and never re-rolled: a refused payment takes all of it back, unnamed.
 -- RATE: its own bucket, 30 a minute, so a run of choices never spends the hunt's.
 -- COST: off the settle path. At most press_max draws, one hr_apply.
@@ -71,8 +71,12 @@ begin
       if h.holds then v_left := v_left - 1; end if;
     elsif v_left > 0 then v_left := v_left - 1;
     elsif not h.asked then
-      insert into public.cache_steered (user_id, slot, item_id, led, asked) values (p_user, h.slot, v_item, false, true)
-        on conflict (user_id, slot, item_id) do update set asked = true;
+      -- another hero's row is never waited for with Storage and the purse held (2345's rule): one mid-save is asked about again another time
+      if h.slot is distinct from p_slot then perform 1 from public.player_state ps where ps.user_id = p_user and ps.slot = h.slot for key share skip locked; end if;
+      if h.slot is not distinct from p_slot or found then
+        insert into public.cache_steered (user_id, slot, item_id, led, asked) values (p_user, h.slot, v_item, false, true)
+          on conflict (user_id, slot, item_id) do update set asked = true;
+      end if;
       return 'upgrade';
     end if;
   end loop;
@@ -80,7 +84,7 @@ begin
 end $fn$;
 revoke all on function public.hr_cache_asks(uuid, int, text, jsonb) from public, anon, authenticated, service_role;
 
-create or replace function public.hr_cache_open_best(p_slot int, p_item text, p_fee bigint, p_idem uuid)
+create or replace function public.hr_cache_open_best(p_slot int, p_item text, p_fee bigint, p_most int, p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
   c_verb constant text := 'cache_open_best'; c_limit constant int := 30;
@@ -94,6 +98,7 @@ begin
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
   if p_idem is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
   if p_item is null or p_item !~ '^[a-z0-9_]{1,64}$' then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
+  if p_most is null or p_most < 1 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   if p_fee is null or p_fee < 0 or p_fee > 1000000000000 then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
   v_key := 'cache_open_best:' || p_item;
   v_r := public.hr_cache_replayed(c_verb, v_uid, p_slot, p_idem, v_key);
@@ -112,7 +117,7 @@ begin
   if v_fee is distinct from p_fee then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'fee', v_fee, 'quote', public.hr_cache_quote_of(v_uid, p_slot))); end if;
   begin
-    v_max := least(v_have, (select t.press_max from public.hr_cache_terms t where t.id), public.hr_cache_day_left(v_uid))::int;
+    v_max := least(v_have, p_most, (select t.press_max from public.hr_cache_terms t where t.id), public.hr_cache_day_left(v_uid))::int;
     if v_max < 1 then raise exception using errcode = 'HRC04', message = 'cache_open_best: the day is spent'; end if;
     -- the locks in the account's own order (hero, day, Storage, purse), and EVERY FEE PAID FROM WHAT THE PURSE HOLDS NOW, never from what a cache might pay
     perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));
@@ -164,14 +169,14 @@ begin
     'opened', jsonb_build_object('item', p_item, 'n', v_n, 'fee', v_n * v_fee, 'items', v_items, 'coin', v_coin, 'left', v_have - v_n, 'stop', v_stop)
       || case when v_put->'storage' <> '{}'::jsonb then jsonb_build_object('stored', v_put->'storage') else '{}'::jsonb end);
 end $fn$;
-revoke all on function public.hr_cache_open_best(int, text, bigint, uuid) from public, anon, authenticated, service_role;
-grant execute on function public.hr_cache_open_best(int, text, bigint, uuid) to authenticated;
+revoke all on function public.hr_cache_open_best(int, text, bigint, int, uuid) from public, anon, authenticated, service_role;
+grant execute on function public.hr_cache_open_best(int, text, bigint, int, uuid) to authenticated;
 do $mig$
 declare v_role text;
 begin
   foreach v_role in array array['hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_role) then
-      execute format('revoke all on function public.hr_cache_open_best(int, text, bigint, uuid) from %I', v_role);
+      execute format('revoke all on function public.hr_cache_open_best(int, text, bigint, int, uuid) from %I', v_role);
       execute format('revoke all on function public.hr_cache_asks(uuid, int, text, jsonb) from %I', v_role);
     end if;
   end loop;
@@ -181,7 +186,7 @@ begin
 end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_cache_open_best';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_cache_open_best', 'p_slot integer, p_item text, p_fee bigint, p_idem uuid', 'authenticated',
+  ('hr_cache_open_best', 'p_slot integer, p_item text, p_fee bigint, p_most integer, p_idem uuid', 'authenticated',
    'added 3190-caches-keep-best.sql: MONEY - opens a pile of caches, keeps the reward worth the most at the Shop from each, and stops on a Rare, an upgrade or no room with the offer open');
 
 -- ── §4 SELF-CHECK, executed and rolled back ──
@@ -211,7 +216,7 @@ begin
       delete from public.hr_rate_counters where user_id = v_u;
       v_g := public.hr_purse_of(v_u);
       select qty into v_q from public.player_inventory where user_id = v_u and item_id = v_c;
-      v := public.hr_cache_open_best(0, v_c, v_fee, gen_random_uuid());
+      v := public.hr_cache_open_best(0, v_c, v_fee, 1000, gen_random_uuid());
       if coalesce(v->>'ok', 'false') <> 'true' then raise exception 'CHECK(a): a press answered %', left(v::text, 300); end if;
       v_s := v #>> '{opened,stop}';
       if public.hr_purse_of(v_u) <> v_g + (v #>> '{opened,coin}')::bigint - (v #>> '{opened,n}')::int * v_fee or (v #>> '{opened,left}')::bigint <> v_q - (v #>> '{opened,n}')::int then
@@ -231,13 +236,13 @@ begin
     insert into public.player_inventory (user_id, slot, item_id, qty) values (v_u, 0, v_c, 3);
     delete from public.hr_rate_counters where user_id = v_u;
     v_g := public.hr_purse_of(v_u);
-    if public.hr_cache_open_best(0, v_c, v_fee + 1, gen_random_uuid())->>'error' is distinct from 'quote_changed' then raise exception 'CHECK(c): another fee was taken'; end if;
+    if public.hr_cache_open_best(0, v_c, v_fee + 1, 1000, gen_random_uuid())->>'error' is distinct from 'quote_changed' then raise exception 'CHECK(c): another fee was taken'; end if;
     insert into public.player_item_rules (user_id, slot, item_id, locked) values (v_u, 0, v_c, true) on conflict (user_id, slot, item_id) do update set locked = true;
-    if public.hr_cache_open_best(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'item_locked' then raise exception 'CHECK(c): a locked pile was opened'; end if;
+    if public.hr_cache_open_best(0, v_c, v_fee, 1000, gen_random_uuid())->>'error' is distinct from 'item_locked' then raise exception 'CHECK(c): a locked pile was opened'; end if;
     delete from public.player_item_rules where user_id = v_u;
     if public.hr_purse_of(v_u) <> v_g then raise exception 'CHECK(c): a refusal moved gold'; end if;
     update public.account_wallet set gold = v_fee - 1 where user_id = v_u;
-    if public.hr_cache_open_best(0, v_c, v_fee, gen_random_uuid())->>'error' is distinct from 'insufficient_gold' or (select qty from public.player_inventory where user_id = v_u and item_id = v_c) <> 3 then
+    if public.hr_cache_open_best(0, v_c, v_fee, 1000, gen_random_uuid())->>'error' is distinct from 'insufficient_gold' or (select qty from public.player_inventory where user_id = v_u and item_id = v_c) <> 3 then
       raise exception 'CHECK(c): an empty purse opened a cache'; end if;
     raise exception 'ROLLBACK-OK';
   exception when raise_exception then
@@ -245,7 +250,7 @@ begin
   end;
   perform set_config('request.jwt.claim.sub', v_was, true);
   if exists (select 1 from auth.users where id = v_u) then raise exception 'CHECK: a probe leaked'; end if;
-  if has_function_privilege('anon', 'public.hr_cache_open_best(integer,text,bigint,uuid)', 'execute') or not has_function_privilege('authenticated', 'public.hr_cache_open_best(integer,text,bigint,uuid)', 'execute')
+  if has_function_privilege('anon', 'public.hr_cache_open_best(integer,text,bigint,integer,uuid)', 'execute') or not has_function_privilege('authenticated', 'public.hr_cache_open_best(integer,text,bigint,integer,uuid)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_cache_asks(uuid,integer,text,jsonb)', 'execute') then raise exception 'CHECK: a grant is wrong'; end if;
   perform public.hr_assert_grant_hygiene(true);
 end $chk$;

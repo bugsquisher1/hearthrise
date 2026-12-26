@@ -64,7 +64,7 @@ const quote = (db, uid) => asClient(db, uid, 'select public.hr_cache_quote(0)');
 const open = (db, uid, fee, key = idem(), item = CACHE_ID) => asClient(db, uid, 'select public.hr_cache_open(0, $1, $2::bigint, $3::uuid)', [item, fee, key]);
 const pick = (db, uid, offer, n, key = idem()) => asClient(db, uid, 'select public.hr_cache_pick(0, $1::uuid, $2, $3::uuid)', [offer, n, key]);
 const many = (db, uid, fee, key = idem()) => asClient(db, uid, 'select public.hr_cache_open_many(0, $1, $2::bigint, $3::uuid)', [CACHE_ID, fee, key]);
-const best = (db, uid, fee, key = idem(), slot = 0) => asClient(db, uid, 'select public.hr_cache_open_best($4, $1, $2::bigint, $3::uuid)', [CACHE_ID, fee, key, slot]);
+const best = (db, uid, fee, key = idem(), slot = 0, most = 1000) => asClient(db, uid, 'select public.hr_cache_open_best($4, $1, $2::bigint, $5::int, $3::uuid)', [CACHE_ID, fee, key, slot, most]);
 const rule = (db, uid, item, plan) => asClient(db, uid, 'select public.hr_loot_rule_set(0, $1, $2, $3::uuid)', [item, plan, idem()]);
 const ON = "update public.hr_flags set enabled = true where key in ('ground_caches', 'trait_pieces')";
 
@@ -456,6 +456,15 @@ async function keepBest(boot) {
   }
   if (total !== 60 || presses > 30) problems.push('GC-9 60 caches took ' + presses + ' presses, ' + total + ' opened');
   if (!kinds.has('coin') || kinds.size < 2) problems.push('GC-9 CONTROL: only ' + [...kinds].join() + ' kept from 60 caches');
+  /* never more than the player confirmed */
+  await give(db, a, CACHE_ID, 10); await free();
+  { const r = await best(db, a, fee, idem(), 0, 3), o = r && r.opened;
+    if (!o || o.n > 3 || (!o.stop && o.n !== 3)) problems.push('GC-9 asked for 3 at most, opened ' + brief(o || r));
+    await clear(); await free();
+    for (const bad of [0, -1, null]) { const no = await best(db, a, fee, idem(), 0, bad); if (!no || no.error !== 'bad_intent') problems.push('GC-9 at most ' + bad + ' answered ' + brief(no)); }
+    await db.query('delete from public.player_inventory where user_id = $1 and item_id = $2', [a, CACHE_ID]); }
+  /* another hero's row is never waited for (security 2026-12-26: this press holds Storage and the purse, a save holds that hero's row and may want them) */
+  if (!/if h\.slot is distinct from p_slot then perform 1 from public\.player_state [^;]* for key share skip locked;[\s\S]*insert into public\.cache_steered/.test(await one(db, 'select pg_get_functiondef($1::regprocedure)', [ASKS]))) problems.push('GC-9 the stop waits for another hero\'s row');
   /* why it stops */
   const weaponKey = await one(db, 'select public.hr_hunt_weapon_of($1, 0)', [a]);
   const row = (await db.query("select c.item_id as item, s.equip_slot as slot from public.hr_cache_rows c join public.hr_item_slots s on s.item_id = c.item_id where c.cache = $1 and c.kind = 'gear' and s.equip_slot in ('boots', 'body', 'helmet') and $2 = any (c.keys) order by s.equip_slot, c.item_id limit 1", [CACHE_ID, weaponKey])).rows[0];
@@ -551,7 +560,7 @@ async function keepBest(boot) {
 
 const OPEN = 'public.hr_cache_open(integer,text,bigint,uuid)', PICK = 'public.hr_cache_pick(integer,uuid,integer,uuid)', MANY = 'public.hr_cache_open_many(integer,text,bigint,uuid)';
 const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)', UP = 'public.hr_cache_upgrade_for(uuid,integer,text,text[])';
-const BEST = 'public.hr_cache_open_best(integer,text,bigint,uuid)', ASKS = 'public.hr_cache_asks(uuid,integer,text,jsonb)';
+const BEST = 'public.hr_cache_open_best(integer,text,bigint,integer,uuid)', ASKS = 'public.hr_cache_asks(uuid,integer,text,jsonb)';
 const MUTANTS = [
   { name: 'no upgrade is guaranteed', fn: DRAW, find: '  if v_up is not null then\n    select array', repl: '  if false then\n    select array', want: /^GC-5 a bare hero was offered no gear/, test: upgrades },
   { name: 'gear always drawn', fn: DRAW, find: 'public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys) as hero', repl: 'coalesce(public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys), p_slot) as hero', want: /^GC-5 (a hero who outwears|a bare hero was offered (\w+, no upgrade|no gear))/, test: upgrades },
@@ -584,6 +593,8 @@ const MUTANTS = [
   { name: 'a Rare goes by', fn: ASKS, find: "o->>'kind' = 'trait') then return 'rare'", repl: "false) then return 'rare'", want: /^GC-9 .*Rare/, test: keepBest },
   { name: 'an upgrade stops every cache', fn: ASKS, find: 'elsif not h.asked then', repl: 'else', want: /^GC-9 the same piece again/, test: keepBest },
   { name: 'only the opener\'s upgrades stop', fn: ASKS, find: 'where ps.user_id = p_user and w.key', repl: 'where ps.user_id = p_user and ps.slot = p_slot and w.key', want: /^GC-9 (two heroes, the second|another hero)/, test: keepBest },
+  { name: 'the pile opens past what was confirmed', fn: BEST, find: 'least(v_have, p_most,', repl: 'least(v_have,', want: /^GC-9 asked for 3 at most/, test: keepBest },
+  { name: 'the stop waits for a hero mid-save', fn: ASKS, find: 'for key share skip locked', repl: 'for key share', want: /^GC-9 the stop waits/, test: keepBest },
   { name: 'a later Level\'s upgrade is sold unasked', fn: ASKS, find: 'w.key = any (v_keys)', repl: 'w.key = any (v_keys) and public.hr_item_requirement_unmet(p_user, ps.slot, v_item) is null', want: /^GC-9 a piece for a later Level:/, test: keepBest },
   { name: 'a copy in Storage is not counted', fn: ASKS, find: 'where b.user_id = p_user and b.item_id = v_item), 0)', repl: 'where false), 0)', want: /^GC-9 one in Storage/, test: keepBest },
   { name: 'a worn Rare is never questioned', fn: ASKS, find: 'coalesce((select tp.item_level', repl: 'coalesce((select 999', want: /^GC-9 over a worn Rare/, test: keepBest },

@@ -1,0 +1,80 @@
+{
+ "calls": {
+  "n1": {
+   "slots_n": 64,
+   "job": "ecfcb4f5-aeb9-49e2-9f7d-e0f4c09c6d9e",
+   "object": "73eaff9a-71ce-422d-9b92-6d733722e952",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "cairn_wight_b",
+    "barrow_pikeman_b",
+    "muster_knight_b",
+    "foreman_hobb",
+    "ogre_bucker",
+    "ogre_hurler"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 2825,
+   "balance_after_submit": 2825,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "n2": {
+   "slots_n": 64,
+   "job": "f739c866-96f0-446a-a0f1-0c8113121a08",
+   "object": "9d199c2d-6b1e-44e8-bd08-730d50ecdae5",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "camp_boar",
+    "pitch_pine",
+    "charred_pikeman",
+    "stoker",
+    "lurcher",
+    "pyre_wraith"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 2825,
+   "balance_after_submit": 2825,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "n3": {
+   "slots_n": 64,
+   "job": "bf2e5a46-1a54-45c0-bfd9-3c36c6804a97",
+   "object": "7b18064d-0806-45b6-8bb6-cfd827df4dd9",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "provost",
+    "farmhand",
+    "grave_guard",
+    "hasks_lookout",
+    "pyre_priest",
+    "gatekeeper"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 2825,
+   "balance_after_submit": 2825,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2707
+}

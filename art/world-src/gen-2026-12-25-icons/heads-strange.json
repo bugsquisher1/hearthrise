@@ -1,0 +1,58 @@
+{
+ "groups": {
+  "n1": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "cairn_wight_b": "a stack of flat mossy gray stones with a cap stone on top, one calm pale blue ghost face glowing in the dark hollow between the stones",
+    "barrow_pikeman_b": "the top of an upright brown wooden coffin with a round hole in the lid, a skull in an iron kettle hat looking out of the hole",
+    "muster_knight_b": "a dead knight in a closed dark steel helmet with pale blue light in the visor, a white skeleton horse head in rusted armor right in front of him",
+    "foreman_hobb": "two heads one above the other, a small mean gray ogre with big ears and a brown leather cap on top, sitting on the bald head of a giant gray ogre with a tan beard",
+    "ogre_bucker": "an extremely wide flat gray ogre head with no neck, a big underbite with two small tusks, tiny eyes, huge round shoulders",
+    "ogre_hurler": "two ugly bald gray ogre heads side by side on one pair of shoulders, big round pale eyes, crooked teeth"
+   }
+  },
+  "n2": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "camp_boar": "head of a mutated dark brown boar, four long crooked pale tusks, two pairs of small eyes, stiff dark bristles",
+    "pitch_pine": "a broken dead tree trunk of torn dark bark with a dark hollow for a mouth, thick shining black pitch running down, two bare branches at the sides",
+    "charred_pikeman": "three burnt black skulls pressed close together, dim orange eyes, orange cracks in the bone",
+    "stoker": "a soot black heavy face low at the front with dim orange eyes, a big round shell of glowing orange coals rising behind the head",
+    "lurcher": "head of a burnt ash gray wolf, crooked bony spikes behind the ears, a jaw split very wide full of teeth, dull orange glow in the throat",
+    "pyre_wraith": "a raised cobra hood made of burnt white burial cloth, a dark hollow inside with glowing orange embers, dark iron pins through the cloth"
+   }
+  },
+  "n3": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "provost": "a thin burnt dark skull with orange eyes under a wide brimmed iron helmet, a thick wooden beam across behind the head with a small glowing skull hanging at each side",
+    "farmhand": "head of a thin living farm boy, a rusty round iron helmet far too big for him that covers his eyes, a small worried mouth, a brown collar",
+    "grave_guard": "a gray skull in a dusty dark steel helmet, a carved gray gravestone at one side and a broken stone angel wing at the other side",
+    "hasks_lookout": "head of a thin living man in a gray hood, a small brown wooden roof above him with a little yellow lantern hanging beside his face",
+    "pyre_priest": "head of a stern gray bearded living priest, a tall crown of white candles with small flames, a high dark red and black collar",
+    "gatekeeper": "a small bald living head with a heavy jaw sunk between two enormous round black iron shoulders, thick black iron bars of a gate at one side"
+   }
+  }
+ }
+}

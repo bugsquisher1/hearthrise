@@ -259,10 +259,9 @@ const cases = {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), four = ['tank', 'ranger', 'mage', 'healer'];
     const w = (...ids) => ids.map((id) => ({ id, rank: 3 }));
-    /* (a heal goes past full health on the Slake, where the healer's group heals land on heroes barely hurt; not once on Muster) */
+    /* (a heal goes past full health on the Slake, where the healer's group heals land on heroes barely hurt; not once on the Ford) */
     const KIT = [w('haul_in'), w('spare_bolt', 'crust_of_ice', 'lingering_wounds'), w('wide_embers'), w('reciprocity')], SLAKE = [w('brimful'), w('brimful'), w('brimful'), w('brimful')];
-    const go = (kit, windowMs, ground = 'muster_barrows', L = 72) => {   /* (Level 72: the tank's one Challenge there takes three; at 60 a single die decided it)
-       (and a secret whose healer is ever hurt while she heals another, so Reciprocity has something to give back: critical hits took a draw of their own, 2026-12-25) */
+    const go = (kit, windowMs, ground = 'hasks_ford', L = 50) => {   /* (Hask's Ford at 50: every one acts there, the Healer hurt often enough to be given back to; at Muster, with wind-ups interrupted, it never was) */
       const seen = {};
       const r = P.run(ground, L, four, { spanMs: 900000, windowMs, secret: '31', options: () => ({ risk: 'steady', danger: 630 }),
         ...(kit ? { traits: (role, i) => kit[i] } : {}),

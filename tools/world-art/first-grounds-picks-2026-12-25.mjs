@@ -6,6 +6,7 @@
 //   swap    { clip: { facing: other clip } } · mirror  { clip: { facing: facing } }, for a creature the same on both sides
 //   turn    { clip: { facing: facing } }, another facing's drawing as it is · melt  a body of ooze that sinks in these steps in place of a drawn death
 //   lift    whole value steps up its ramps, for a body that sinks into its dark floor (build.mjs lockOf)
+//   rim     [steps, stone steps, ...ramps]: the ring just inside the outline lifted that far, for a dark body on the darkest floors; [-steps]: darkened, for a light floor (lock.mjs rimLight)
 //   stir    how few pixels of its idle may move (idle-clip.mjs MIN_MOTION asks 12) · spindly  legs too thin to be read as feet: how far their tips may reach under the contact row
 //   mark    [dx, dy]: the creature was drawn without its mark; moves/<from>/mark.json holds it on the still, whose corner sits here on the clips' canvas
 //   also    palette colours its stills don't wear and its clips may (the inside of a mouth) · crumb  the smallest loose piece kept, a share of the body
@@ -64,16 +65,16 @@ export const PICKS = Object.freeze({
   barn_spider: { from: 'barn_spider', set: 'stead', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 6, mirror: { hit: { se: 'sw' } } },
   turncoat: { from: 'turncoat_b', set: 'stead', cls: 'brute', newest: true, shrink: 3 / 4 },
   /* MOSSLIGHT GLADE. */
-  carrion_crow: { from: 'carrion_crow', set: 'glade', cls: 'great_flier', newest: true, shrink: 3 / 4, hover: 8 },
-  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
+  carrion_crow: { from: 'carrion_crow', set: 'glade', cls: 'great_flier', lift: 1, rim: [2, 3], newest: true, shrink: 3 / 4, hover: 8 },
+  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', lift: 1, rim: [1, 2], newest: true, holdLegs: true, shrink: 3 / 4 },
   walking_vine: { from: 'walking_vine', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
   goblin_sluicer: { from: 'goblin_sluicer', set: 'glade', cls: 'hound', newest: true, shrink: 5 / 8 },
   /* its walk up and to the right was drawn from straight behind, though it stands and strikes there from the side */
   brook_bear: { from: 'brook_bear', set: 'glade', cls: 'beast_wide', newest: true, shrink: 7 / 8, turn: { walk: { ne: 'e' } } },
   /* down and to the right he stood with the bow in his other hand and set it down between shots */
-  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', newest: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
+  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', lift: 1, rim: [1, 2], newest: true, holdLegs: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
   /* THE MAZE. */
-  lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
+  lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', lift: 1, rim: [2, 3], newest: true, shrink: 3 / 4 },
   quickthorn: { from: 'quickthorn', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 3 },
   rosehip: { from: 'rosehip', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, swap: { idle: { n: 'walk' } } },
   topiary_bull: { from: 'topiary_bull', set: 'mazefolk', cls: 'beast_wide', newest: true, shrink: 7 / 8 },
@@ -86,36 +87,67 @@ export const PICKS = Object.freeze({
   turncoat_bowman: { from: 'turncoat_bowman', set: 'bellstone', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
   sergeant_brill: { from: 'sergeant_brill', set: 'bellstone', cls: 'champion', newest: true },
   /* THE COPPERCAP WARRENS. */
-  goblin_scavenger: { from: 'goblin_scavenger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8 },
-  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', newest: true, shrink: 3 / 4 },
+  goblin_scavenger: { from: 'goblin_scavenger', set: 'warren', cls: 'hound', lift: 1, rim: [1, 3], newest: true, shrink: 5 / 8 },
+  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', lift: 2, rim: [2, 4], newest: true, shrink: 3 / 4 },
   goblin_digger: { from: 'goblin_digger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8, stir: 9 },
   chief_coppercap: { from: 'chief_coppercap', set: 'warren', cls: 'champion', newest: true, holdLegs: true, shrink: 3 / 4 },
   hobgoblin_foreman: { from: 'hobgoblin_foreman', set: 'warren', cls: 'brute_wide', newest: true, holdLegs: true, shrink: 3 / 4 },
   /* THE OLD SMELTER. */
   slagling: { from: 'slagling', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 5 },
-  goblin_coaler: { from: 'goblin_coaler', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
+  goblin_coaler: { from: 'goblin_coaler', set: 'smeltfolk', cls: 'hound', lift: 1, rim: [1, 3], newest: true, shrink: 3 / 4 },
   crucible: { from: 'crucible', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
   turncoat_smelter: { from: 'turncoat_smelter', set: 'smeltfolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, stir: 5 },
   the_old_furnace: { from: 'the_old_furnace', set: 'smeltfolk', cls: 'champion', newest: true, shrink: 7 / 8 },
   /* HASK'S FORD. */
-  banded_pikeman: { from: 'banded_pikeman', set: 'march', cls: 'brute_wide', newest: true, shrink: 3 / 4 },
-  fordsunk: { from: 'fordsunk', set: 'march', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  banded_pikeman: { from: 'banded_pikeman', set: 'march', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 5] },
+  fordsunk: { from: 'fordsunk', set: 'march', cls: 'brute_wide', newest: true, shrink: 7 / 8, lift: 1, rim: [1, 1] },
   /* the Ledger Wight: the march set's id for him (monster-art.js HUNT_ART_ALIAS) */
-  wight: { from: 'ledger_wight', set: 'march', cls: 'brute', newest: true, shrink: 3 / 4, lift: 1 },
-  bannerman: { from: 'bannerman', set: 'march', cls: 'champion', newest: true, shrink: 7 / 8 },
+  wight: { from: 'ledger_wight', set: 'march', cls: 'brute', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 5] },
+  bannerman: { from: 'bannerman', set: 'march', cls: 'champion', newest: true, shrink: 7 / 8, lift: 1, rim: [4, 6] },
   /* THE ICEHOUSE. */
   /* three of its falls left the block standing, so it melts where it stands, as the Sewer's slime does */
   ice_block: { from: 'ice_block', set: 'icefolk', cls: 'hound', newest: true, shrink: 3 / 4, melt: [0.94, 0.8, 0.64, 0.5, 0.38, 0.3, 0.24] },
   /* up and to the left his back hid the saw, so he takes his other side there */
-  ice_cutter: { from: 'ice_cutter', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 3 / 4, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { nw: 'ne' }])) },
+  ice_cutter: { from: 'ice_cutter', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 4], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { nw: 'ne' }])) },
   sleet_sprite: { from: 'sleet_sprite', set: 'icefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
-  frozen_pikeman: { from: 'frozen_pikeman', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  frozen_pikeman: { from: 'frozen_pikeman', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, rim: [5, 7] },
   /* his left side barely lifted a hand to strike, and a scrap of coat flew off it as he walked: both take his right side's */
-  coldwell: { from: 'coldwell', set: 'icefolk', cls: 'champion', newest: true, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { w: 'e', sw: 'se' }])) },
+  coldwell: { from: 'coldwell', set: 'icefolk', cls: 'champion', newest: true, lift: 1, rim: [2, 4], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { w: 'e', sw: 'se' }])) },
   /* THE SLAKE. */
   /* two shoots grew out of his back as he walked down the screen */
-  greened_pikeman: { from: 'greened_pikeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, turn: { walk: { s: 'se' } } },
-  bargeman: { from: 'bargeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1 },
-  mudlark: { from: 'mudlark', set: 'slake', cls: 'hound', newest: true, shrink: 3 / 4, lift: 1 },
-  color_sergeant: { from: 'color_sergeant', set: 'slake', cls: 'champion', newest: true },
+  greened_pikeman: { from: 'greened_pikeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [2, 2], turn: { walk: { s: 'se' } } },
+  bargeman: { from: 'bargeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 4] },
+  mudlark: { from: 'mudlark', set: 'slake', cls: 'hound', newest: true, shrink: 3 / 4, lift: 1, rim: [2, 4] },
+  /* Tyler, 2026-12-25: he and the Bannerman read as twins. He went into the river wrapped in the flag and came out the same way (note_color_sergeant):
+     low, wide, on four fists, and no pole */
+  color_sergeant: { from: 'color_sergeant_b', set: 'slake', cls: 'miniboss', newest: true, shrink: 5 / 6, lift: 1, rim: [2, 4] },
+  /* THE MUSTER BARROWS. */
+  barrow_pikeman: { from: 'barrow_pikeman_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [3, 4], newest: true, shrink: 3 / 4 },
+  cairn_wight: { from: 'cairn_wight_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 5 / 6 },
+  /* the ground's leader, the Barrow Knight, stands a head over them */
+  barrow_knight: { from: 'muster_knight_b', set: 'muster', cls: 'champion', lift: 1, rim: [3, 4], newest: true, shrink: 5 / 6, turn: { attack: { s: 'se' } },
+    clips: { attack: { by: { e: [0, 0, 1, 4, 5, 7], w: [0, 0, 1, 4, 5, 7] } } } },
+  /* his cloak blew out twice his width as he walked to the right */
+  captain_hask: { from: 'captain_hask', set: 'muster', cls: 'boss', lift: 1, rim: [2, 4, 'cloth'], newest: true, mirror: { walk: { e: 'w' } } },
+  /* HOBB'S FELL. Foreman Hobb rides on the thing he works; the others are his crew and the wood itself. */
+  foreman_hobb: { from: 'foreman_hobb', set: 'fellfolk', cls: 'boss', lift: 1, rim: [2, 4], newest: true, takes: { attack: { e: 1, w: 1, ne: 1 } }, mirror: { attack: { nw: 'ne' } },
+    /* side on, his swing began with a gray crescent in the air */
+    clips: { attack: { by: { e: [0, 0, 7, 4, 5, 7], w: [0, 0, 7, 4, 5, 7], ne: [0, 1, 3, 3, 7, 8] } } } },
+  ogre_bucker: { from: 'ogre_bucker', set: 'fellfolk', cls: 'brute_wide', rim: [2, 4], newest: true },
+  ogre_hurler: { from: 'ogre_hurler', set: 'fellfolk', cls: 'brute_wide', rim: [3, 4], newest: true, shrink: 5 / 6, clips: { attack: { by: { e: [1, 3, 4, 5, 7, 8], w: [1, 3, 4, 5, 7, 8] } } } },
+  camp_boar: { from: 'camp_boar', set: 'fellfolk', cls: 'beast_wide', lift: 2, rim: [2, 5], newest: true },
+  pitch_pine: { from: 'pitch_pine', set: 'fellfolk', cls: 'brute_wide', lift: 2, rim: [2, 5], newest: true, shrink: 7 / 8,
+    clips: { attack: { by: { e: [0, 2, 3, 7, 1, 8], w: [0, 2, 3, 7, 1, 8] } } } },
+  /* THE PYRE FIELD. What the fires left: three men burned into one, a man who carries his furnace, a hound with coals in its ribs, and smoke that lies down like a snake. */
+  provost: { from: 'provost', set: 'pyrefolk', cls: 'boss', lift: 1, rim: [-1], newest: true },
+  charred_pikeman: { from: 'charred_pikeman', set: 'pyrefolk', cls: 'beast_wide', lift: 2, newest: true, holdLegs: true, shrink: 7 / 8 },
+  stoker: { from: 'stoker', set: 'pyrefolk', cls: 'brute_wide', lift: 2, newest: true, shrink: 7 / 8 },
+  lurcher: { from: 'lurcher', set: 'pyrefolk', cls: 'beast_wide', rim: [-1], newest: true, shrink: 7 / 8 },
+  pyre_wraith: { from: 'pyre_wraith', set: 'pyrefolk', cls: 'brute_wide', rim: [-2], newest: true, shrink: 7 / 8 },
+  /* KRELL'S HOLD. Lord Krell himself keeps the drawing he has. */
+  gatekeeper: { from: 'gatekeeper', set: 'holdkeep', cls: 'boss', lift: 1, rim: [2, 5], newest: true },
+  pyre_priest: { from: 'pyre_priest', set: 'holdkeep', cls: 'brute_wide', lift: 2, rim: [3, 7], newest: true, shrink: 5 / 6 },
+  farmhand: { from: 'farmhand', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 5 / 6 },
+  grave_guard: { from: 'grave_guard', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 7 / 8 },
+  hasks_lookout: { from: 'hasks_lookout', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 6], newest: true, shrink: 5 / 6 },
 });

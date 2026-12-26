@@ -59,6 +59,10 @@
 :root[data-ui="iron"] .itl .itl-half > img { position: absolute; left: 0; top: 0; width: 32px; height: 32px; max-width: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .itl .itl-half > img + img { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 :root[data-ui="iron"] .itl .itl-half::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 47%, var(--k-void) 47%, var(--k-void) 53%, transparent 53%); }
+:root[data-ui="iron"] .itl .itl-half.is-three > img { clip-path: inset(0 67% 0 0); }
+:root[data-ui="iron"] .itl .itl-half.is-three > img + img { clip-path: inset(0 34% 0 34%); }
+:root[data-ui="iron"] .itl .itl-half.is-three > img + img + img { clip-path: inset(0 0 0 67%); }
+:root[data-ui="iron"] .itl .itl-half.is-three::after { background: linear-gradient(to right, transparent 31%, var(--k-void) 31%, var(--k-void) 36%, transparent 36%, transparent 64%, var(--k-void) 64%, var(--k-void) 69%, transparent 69%); }
 /* learned: full color in lit bronze. Available: a gold edge. Locked: carved in cold stone */
 :root[data-ui="iron"] .itl .itl-n.is-learned { box-shadow: 0 0 0 2px var(--k-void), 0 0 12px 2px color-mix(in srgb, var(--k-tl-lit) 42%, transparent); }
 :root[data-ui="iron"] .itl .itl-n.is-available { box-shadow: 0 0 0 2px var(--k-tl-open), 0 0 0 4px var(--k-void); }

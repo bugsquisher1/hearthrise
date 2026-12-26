@@ -57,7 +57,7 @@ import { rowOf as standsIn, roleIdOf } from './monster-roles.js';
 import { retarget } from './targeting.js';
 import { unitById } from './movement.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
-import { cheb } from './grid.js';
+import { cheb, los } from './grid.js';
 import { isAlly, isHero, isMonster } from './sides.js';
 
 const int = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : 0; };
@@ -248,6 +248,12 @@ const DO = Object.freeze({
   reflect: (inst, sc, u, row, ctx) => {
     const m = ctx.src, n = Math.floor((int(ctx.dmg) * row.pm) / 1000);
     return !!m && m.alive === true && isMonster(m) && n > 0 && landHit(inst, sc, u, m, n, null, { id: 'reflect', dot: true, exact: true }).dmg > 0;
+  },
+  /* (2026-12-25) a free throw at whoever struck the wearer, in its sight at any distance: `pm` of a plain attack (The Gatekeeper's Answer) */
+  answer: (inst, sc, u, row, ctx) => {
+    const m = ctx.src;
+    if (!m || m.alive !== true || !isMonster(m) || !los(inst.grid, u, m)) return false;
+    return landHit(inst, sc, u, m, blowOf(inst, u) / 2, null, { id: row.id, mult: row.pm }).dmg > 0;
   },
   ready: (inst, sc, u, row) => onMove(row.move, (m) => readyNow(u, m, sc.atMs)),
   /* (lane/signatures-batch-4) the moment's monster, on another hero of the wearer's side, turns on the wearer, held `ms` (tauntOne) */

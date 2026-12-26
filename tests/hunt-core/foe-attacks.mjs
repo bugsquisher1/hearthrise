@@ -219,6 +219,17 @@ const cases = {
     if (of(sc, 'spell_end')[0].why !== 'landed') return 'Stagger ended a Hook Swing';
     const no = of(sc, 'counter');
     if (no.length !== 1 || no[0].ok !== false || no[0].ability !== 'stagger') return 'Stagger met the attack without No Effect: ' + JSON.stringify(no);
+    /* a boss's two in a row (monster-spells.js STOPPED): his attack is no less its Counter's, never firm, and neither starts nor clears the count */
+    const boss = (counter) => {
+      const u = foe(M, 10, 'rat_king', 14, 3, { spellCds: { '*stopped': 2, drain_ambush: 1e9, sewer_fever: 1e9 } }), i = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), u]), s = recorder(M, 7);
+      for (let ms = 0; ms <= 60000 && !of(s, 'spell_end').length; ms += 100) {
+        s.atMs = ms; M.movement.occupancy(i); M.spells.castSpells(i, s);
+        if (u.cast && u.cast.left < u.cast.ms / 2) { M.spells.interrupt(i, u, s, i.world.units[0], 'stagger'); if (counter) M.foe.counterLands(i, s, i.world.units[0], u, u.cast.counter); }
+      }
+      return { spell: of(s, 'spell')[0], end: (of(s, 'spell_end')[0] || {}).why, left: u.spellCds['*stopped'] };
+    };
+    const met = boss(false);
+    if (!met.spell || met.spell.firm || !M.FA.isAttack(met.spell.spell) || met.end !== 'landed' || met.left !== 2) return "a boss's attack with a Counter reads his two in a row: " + JSON.stringify(met);
     /* a Parry standing on it turns nothing and is kept for the next blow */
     const p = foe(M, 10, 'kobold_tosher', 14, 3, { statuses: [{ s: 'parried', src: 1, left: 60000, next: 0, scale: 1000 }], swingLeftMs: 60000 }), i2 = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), p]);
     const s2 = recorder(M, 7); run(M, i2, s2, 21);

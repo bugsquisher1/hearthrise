@@ -28,6 +28,8 @@ export const BATTLE = {
   interrupted: 'Interrompido',
   countered: 'Neutralizado',
   no_effect: 'Sem Efeito',
+  interrupted: 'Interrompido',
+  cant_interrupt: 'Não Pode Ser Interrompido',
   dropped: '{b} deixou cair {x}.',
   task_done_collect_from_tamsin_in_town: 'Tarefa concluída: {x}. Pegue sua recompensa com a Tamsin na cidade.',
   the_killing_blow: 'O golpe fatal',

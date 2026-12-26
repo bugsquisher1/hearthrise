@@ -299,7 +299,8 @@ const denied = (s) => s.replace(new RegExp(' (' + t('bar.cond_is') + ') '), (_, 
 export function conditionWords(c) {
   const m = METRIC.get(c.metric);
   if (!m) return c.metric;
-  if (m.value === 'bool') return (c.op === 'eq') === (c.value === true) ? m.say : denied(m.say);
+  /* ("an enemy is attacking the Healer") */
+  if (m.value === 'bool') { const said = m.say + (m.subject ? ' ' + m.subject[subjectKey(m, c.subject)] : ''); return (c.op === 'eq') === (c.value === true) ? said : denied(said); }
   /* "your last move is Rend" */
   if (m.value === 'move') return m.say + ' ' + opWords(c.op, m) + ' ' + valueName(m, c.value);
   if (m.value === 'effect') {
@@ -344,7 +345,7 @@ export function conditionTip(c) {
   const m = METRIC.get(c.metric);
   if (!m || !m.tip) return conditionWords(c);
   const key = m.subject ? (c.subject && Object.prototype.hasOwnProperty.call(m.subject, c.subject) ? c.subject : Object.keys(m.subject)[0]) : null;
-  const tip = key ? m.tip.replace('{who}', m.subject[key]) : m.tip;
+  const tip = !key ? m.tip : m.tip.includes('{who}') ? m.tip.replace('{who}', m.subject[key]) : m.tip + ' ' + m.subject[key];
   if (m.value === 'bool') return (c.op === 'eq') === (c.value === true) ? tip : denied(tip);
   if (m.value === 'move' || m.value === 'effect') return t(c.op === 'ne' || c.op === 'lacks_effect' ? 'bar.cond_tip_named_not' : 'bar.cond_tip_named', { label: tip, name: valueName(m, c.value) });
   if (m.value === 'count' && c.op === 'gte') return t('bar.cond_tip_count_plus', { label: tip, value: c.value });

@@ -26,9 +26,9 @@ export const REACT_ON = Object.freeze(['hit', 'crit', 'kill', 'hit_taken', 'ally
 /* (lane/signatures-batch-4: `taunt` the moment's monster, on another hero of the side and held by no Challenge, turns on the hero for `ms`;
    `role` the moment's monster plays that monster role, its striker for a blow at a hero; a status's `at: 'lowest'`, the monster attacking
    the lowest hero of the side) */
-export const REACT_DO = Object.freeze(['cast', 'reset', 'mana', 'heal', 'shield', 'status', 'echo', 'carry', 'ready', 'pass', 'boon', 'burst', 'reflect', 'taunt']);
+export const REACT_DO = Object.freeze(['cast', 'reset', 'mana', 'heal', 'shield', 'status', 'echo', 'carry', 'ready', 'pass', 'boon', 'burst', 'reflect', 'taunt', 'answer']);
 const REACT_FIELDS = new Set(['kind', 'id', 'on', 'do', 'move', 'of', 'pm', 'ms', 'capMs', 'clockMs', 'per', 'row', 'melee', 'free', 'to', 'status', 'r', 'capPm', 'has', 'belowPm', 'what',
-  'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within']);
+  'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within', 'mine', 'while']);
 /* WHERE A DOER LANDS (`to`), by doer (lane/signatures-batch-3): a heal to 'self' (pm of its max health), the 'lowest' ally (pm of the moment's
    amount), the moment's hero ('target': pm of its max health) or each living hero of the party ('party': pm of each one's max health); mana
    to the moment's hero ('target': pm of the moment's amount); a boon to the wearer ('self') or each living hero of the party ('party') */
@@ -47,7 +47,7 @@ export function reactProblems(e, moves = null) {
   if (!REACT_ON.includes(e.on)) out.push('react on ' + e.on + ' is not one of ' + REACT_ON.join(', '));
   if (!REACT_DO.includes(e.do)) out.push('react do ' + e.do + ' is not one of ' + REACT_DO.join(', '));
   if ((e.do === 'cast' || e.do === 'reset') && (typeof e.move !== 'string' || (e.move !== '*heal' && moves && !moves.includes(e.move)))) out.push('a ' + e.do + ' names a live move or *heal');
-  if (['mana', 'heal', 'shield', 'echo', 'carry', 'burst', 'reflect'].includes(e.do) && !(Number.isInteger(e.pm) && e.pm > 0 && e.pm <= 1000)) out.push('a ' + e.do + ' reaction carries pm 1..1000');
+  if (['mana', 'heal', 'shield', 'echo', 'carry', 'burst', 'reflect', 'answer'].includes(e.do) && !(Number.isInteger(e.pm) && e.pm > 0 && e.pm <= 1000)) out.push('a ' + e.do + ' reaction carries pm 1..1000');
   if (e.do === 'burst' && !(Number.isInteger(e.r) && e.r >= 1 && e.r <= 8)) out.push('a burst names its reach r');
   if (e.r !== undefined && !['carry', 'burst', 'status'].includes(e.do)) out.push('a reach r is a carry\'s, a burst\'s or a status\'s');
   if (e.do === 'status' && e.r !== undefined && !(Number.isInteger(e.r) && e.r >= 1 && e.r <= 8)) out.push('a status\'s reach r is 1..8 tiles of the hero');
@@ -80,6 +80,10 @@ export function reactProblems(e, moves = null) {
   if (e.do === 'taunt' && !(Number.isInteger(e.ms) && e.ms > 0)) out.push('a taunt names how long it holds (ms)');
   /* (lane/signatures-batch-5) `min`: a count floor on a moment that counts (a cast's monsters, the wind-ups it ended, a taunt's, a pull's) */
   if (e.min !== undefined && !(Number.isInteger(e.min) && e.min >= 2 && e.min <= 20 && COUNTED.includes(e.on))) out.push('min is a count 2..20 on a moment that counts (' + COUNTED.join(', ') + ')');
+  /* (2026-12-25) `mine`: the status `has` names is the wearer's own; `while`: the wearer carries one of these statuses; an answer lands on who struck it */
+  if (e.mine !== undefined && !(e.mine === true && e.has !== undefined)) out.push('mine is true beside has, or absent');
+  if (e.while !== undefined && !(Array.isArray(e.while) && e.while.length && e.while.every(isStatus))) out.push('while lists statuses the hero carries');
+  if (e.do === 'answer' && e.on !== 'hit_taken') out.push('an answer is thrown at who struck the hero (on hit_taken)');
   if (e.to === 'again' && e.on !== 'cast') out.push('a heal again reads the heals of a cast (on cast)');
   /* (lane/signatures-batch-5) `within`: the moment's hero that many tiles of the wearer at most */
   if (e.within !== undefined && !(Number.isInteger(e.within) && e.within >= 1 && e.within <= 8)) out.push('within is 1..8 tiles of the hero (how near the moment\'s hero stands)');

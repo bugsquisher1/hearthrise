@@ -22,15 +22,12 @@ const TABLE = [
   ['roostfolk', 'ledge_wyvern', 'hit', { e: '04561', nw: '01231', s: '02341', se: '02458', w: '01231', n: [3, '02457'], ne: [2, '02457'], sw: [2, '02457'] }],
   ['roostfolk', 'wyvern_fledgling', 'hit', { e: '02457', n: '02346', ne: '02457', nw: '02457', s: '02457', se: '02347', sw: '02347', w: '02347' }],
   ['tanfolk', 'pit_rat', 'hit', { e: '02457', n: '04568', ne: '02347', nw: '05678', s: '02457', se: '01221', sw: '02457', w: '02457' }],
-  ['fellfolk', 'foreman_hobb', 'attack', { sw: '034678', w: '017881' }],
   ['gallowfolk', 'hangman_crale', 'attack', { n: '012321' }],
   ['ashfolk', 'sister_marl', 'attack', { w: '023678' }],
   ['morrowfolk', 'the_landlord', 'attack', { ne: '011678', nw: '088457', se: '012567' }],
   ['charfolk', 'reek', 'attack', { n: '013468', s: '012578' }],
   ['charfolk', 'reek', 'death', { e: '024578', n: '034678', ne: '024678', nw: '024678', s: '025678', w: '035678', se: [2, '023578'], sw: [2, '023578'] }],
-  ['muster', 'barrow_pikeman', 'attack', { nw: '012458' }],
   ['saltfolk', 'salt_boiler', 'attack', { se: '013568', sw: [3, '012478'] }],
-  ['holdguard', 'grave_guard', 'attack', { nw: '014670', w: [3, '012458'] }],
   ['oxroadfolk', 'drover', 'attack', { n: '016348', ne: '011568' }],
   ['delvefolk', 'kobold_delver', 'attack', { nw: '011568' }],
   // the bow look stood, walked, flinched and fell with a staff: its rest roll lowers the drawn bow, so the shot is that roll played backwards
@@ -41,7 +38,6 @@ const TABLE = [
   ['wardrobe8', BOW, 'death', { s: '024568', e: '024568', n: '024568', w: '024568' }],
   ['kilnfolk', 'the_burnmaster', 'attack', { nw: [3, '023578'] }],
   ['holdkeep', 'lord_krell', 'attack', { e: [3, '012458'], n: [3, '012458'] }],
-  ['pyrefolk', 'charred_pikeman', 'attack', { nw: [3, '012458'] }],
 ];
 const GEN = 'art/world-src/gen-2026-12-24-redraws/raw/';
 const TIDY_PX = 8;   // loose specks up to this size, touching nothing, are left out of a roll

@@ -337,7 +337,7 @@
 :root[data-ui="iron"] .hp-m .hp-name { min-width: 0; max-width: calc(100% - 20px); font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .hp-m .hp-name.is-long { font-size: var(--t-micro); letter-spacing: 0; }   /* twenty letters stand whole at 1366 (H60) */
 :root[data-ui="iron"] .hp-m .hp-lead { align-self: center; color: var(--k-bronze); }
-:root[data-ui="iron"] .hp-m .hp-lead .hs-glyph { width: 12px; height: 12px; }
+:root[data-ui="iron"] .hp-m .hp-lead .hs-glyph { width: 18px; height: 14px; margin-left: -4px; fill: none; background: url('../../assets/ui/iron/social/crown.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 :root[data-ui="iron"] .hp-m .hp-role { display: none; }
 /* "Targeted" whole or not at all: beside a long name it falls to a second line, which the card does not show */
 :root[data-ui="iron"] .hp-m .hp-state { flex: 1 0 auto; min-width: 0; margin: 0; padding: 0; text-align: right; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-text-stroke: 0; }

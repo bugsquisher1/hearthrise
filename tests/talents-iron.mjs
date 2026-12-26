@@ -653,7 +653,7 @@ async function pure(base = ROOT) {
       const parts = panelOf(v, { sel, pick: null }), gray = parts.filter((p) => p.p === 'act' && p.label && p.off), what = 'TI-12 ' + r.id + ' at ' + n + ' steps, Level ' + L + ', ' + sel;
       if (gray.some((p) => !p.why || p.why === 'Choose One')) fails.push(what + ': ' + gray[0].label + ' is gray and says "' + gray[0].why + '"');
       const next = sel === roadSel(r.id) || sel === stepSel(r.id, n), two = parts.filter((p) => p.p === 'option' && p.learn && !p.learn.off);
-      if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== 2) fails.push(what + ': ' + two.length + ' of the two Talents can be learned');
+      if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== r[STEPS[n]].length) fails.push(what + ': ' + two.length + ' of the ' + r[STEPS[n]].length + ' Talents can be learned');
     }
   }
   const last = TALENT_RESET.perDay - 1, at = [];

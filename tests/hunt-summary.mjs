@@ -1326,7 +1326,8 @@ async function runTests(M) {
     const { ironTown } = await import(pathToFileURL(join(M.ROOT, 'src/shell/windows/hunt-summary-iron.js')).href);
     const drawn = { doc: { documentElement: { getAttribute: () => 'iron' } } }, foot = (r) => { const x = ironTown(drawn, r); return [x.primary, !!x.beside]; };
     const top = HUNT_INDEX.millrace_sewer.band[1];
-    eq([foot(await home('millrace_sewer', top + 1)), foot(await home('millrace_sewer', top))], [['ground', true], ['again', false]], 'back from the Sewer above its Levels, the next ground leads with Hunt Again beside it; at its top Level Hunt Again leads');
+    /* (a lone hero's Sewer still pays more than the Thicket at 10 and 11, so the next ground leads from Level 12: docs/design/redesign/12-targets.md section 43) */
+    eq([foot(await home('millrace_sewer', top + 3)), foot(await home('millrace_sewer', top))], [['ground', true], ['again', false]], 'back from the Sewer above its Levels, the next ground leads with Hunt Again beside it; at its top Level Hunt Again leads');
     /* a party: every seat's Level, as the Hunts window reads them (one kind of hunt: no tie goes to a party ground; the Thicket and the Sewer pay a four
        within TIE_PM on one floor, so the higher pay decides, as hunt-list.js bestPaid and its SQL twin do) */
     const party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 0, leader_seat: 0,

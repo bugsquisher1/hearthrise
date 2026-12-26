@@ -25,3 +25,7 @@ export const IDLE_MOTION = Object.freeze({
 
 /** How long the Chain Scythe's pull slides a monster, ms: the engine times the step by it (src/hunt-view/pulls.js), the chain is drawn over it (src/render/reap-marks.js). */
 export const PULL_SLIDE_MS = 320;
+
+/** A Fireball that gathers (src/hunt-view/big-moves.js), ms from its cast: it flies to its middle and draws every monster in and off the ground
+    (`riseMs`, `up` art px), carries them round itself (a ring `wide` by `deep` tiles, `turn` of a full circle), and as it goes off throws each back out onto its own tile (`outMs`). */
+export const GATHER_MOTION = Object.freeze({ flyMs: 350, slideMs: 500, riseMs: 450, boomMs: 1200, outMs: 320, up: 32, wide: 1.2, deep: 0.6, turn: 0.35 });

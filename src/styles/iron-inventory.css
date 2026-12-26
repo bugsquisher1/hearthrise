@@ -116,6 +116,8 @@
 :root[data-ui="iron"] .it-small { display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0; }
 :root[data-ui="iron"] .it-small > .hs-glyph { width: 16px; height: 16px; fill: var(--k-label); }
 :root[data-ui="iron"] .it-small.is-lit > .hs-glyph { fill: var(--k-gold); }
+:root[data-ui="iron"] .it-small[data-hs-act="m-lock"] > .hs-glyph { width: calc(5 * var(--m-ap)); height: calc(6 * var(--m-ap)); fill: none; background: url('../../assets/ui/iron/shop/lock.png') 0 0 / 100% 100%; image-rendering: pixelated; opacity: .5; }
+:root[data-ui="iron"] .it-small[data-hs-act="m-lock"].is-lit > .hs-glyph { opacity: 1; }
 :root[data-ui="iron"] .it-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(10 * var(--m-ap)); }
 :root[data-ui="iron"] .it-two > .is-wide { grid-column: 1 / -1; }
 :root[data-ui="iron"] .it-two > .is-wide > :last-child { min-width: 0; white-space: normal; text-align: right; }   /* an imbuement's effect is a sentence */

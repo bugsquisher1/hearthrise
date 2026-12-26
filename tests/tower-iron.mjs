@@ -11,6 +11,7 @@
 //   TI-1  WHO HOLDS THE START BACK IS THE SERVER'S RULE: over 400 random parties, hr_run_record and hr_mode_checkpoints (their bodies read out of the
 //         migrations, run on PGlite) list no start past what startsNext says, the heroes it names clearing the landing it names opens exactly the start it
 //         names, and any one of them left behind opens nothing
+//   TI-20 Equip Upgrades' On and Off stand side by side at the door in Portuguese and Polish (the 50-party audit, 2026-12-26: Off fell under On)
 //   TI-2  at 1366x768 and 1920x1080, both tabs: the start and the primary press whole in the window with no scrolling, over no action bar, no text under
 //         12 px in the page and no line of it cut; the three plates, the next Keeper and the unlock line in view
 //   TI-3  the line names exactly the heroes under the landing; all of them reads All heroes; a hero alone is named; none is said while a climb runs
@@ -193,6 +194,19 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     };
+    if (runs('TI-20')) for (const lang of ['pt-BR', 'pl-PL']) for (const viewport of [SIZES[0], SIZES[2]]) {
+      const { ctx, page, up } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { world({ paid: 30 })(e); e.company = { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 }; } }), at = ' in ' + lang + ' at ' + viewport.width;
+      if (!up || !(await openTower(page))) fails.push('TI-20 CONTROL: the Tower did not open' + at);
+      else {
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => { const line = [...document.querySelectorAll(w + '.bt-door .hw-after-wear')].find((e) => e.getClientRects().length); if (!line) return null; const b = [...line.querySelectorAll('.hh-seg')].map((e) => e.getBoundingClientRect()), n = line.querySelector('.hw-after-wear-name'), box = line.getBoundingClientRect();
+          return { tops: b.map((x) => Math.round(x.top)), past: Math.round(b[b.length - 1].right - box.right), name: n.scrollWidth <= n.clientWidth + 1 }; }, W);
+        await shot(page, 'tower-iron-switch-' + lang + '-' + viewport.width);
+        if (!r) fails.push('TI-20 CONTROL: no Equip Upgrades line' + at);
+        else if (new Set(r.tops).size !== 1 || r.past > 1 || !r.name) fails.push('TI-20 On and Off do not stand as one switch' + at + ': ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
     if (runs('TI-2', 'TI-3', 'TI-4')) for (const v of SIZES) await play('TI-2', world({ paid: 30 }), v, async (page, s, look) => {
       for (const id of ['climb', 'catacomb']) {
         if (id !== 'climb') await tab(page, id);
@@ -340,6 +354,7 @@ const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tow
 const MUTANTS = [
   ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
   ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
+  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'display: flex; flex-wrap: nowrap; align-items: center;', 'display: flex; align-items: center;'],
   ['TI-2 the press scrolls away with the page', 'src/styles/iron-tower.css', '.bt-pane { flex: 1; min-height: 0;', '.bt-pane { flex: none; min-height: 900px;'],
   ['TI-6 the line stands while a climb runs', PARTS, 'const s = p.run === null ? startsNext(', 'const s = true ? startsNext('],
   ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],

@@ -33,6 +33,8 @@
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
+//   TI-15 on half a screen (955x936, the 50-party audit, 2026-12-26) the picked Talent, its press and both tabs of the side are whole in three languages, and
+//         the map slides to the Talent picked
 //   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Ultimate Ability before it is learned, its
 //         panel says what it takes and never a Level the hero needn't wait for, and Plan Build fills the planner with it and sends nothing until
 //         Save Build; a hero on Auto-Allocate with no point left opens on it. And (pure) all eight weapon types with one in their Talents name it, the Wand and the shield say where theirs is, and every such plan can be worn
@@ -210,6 +212,23 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('TI-1 console errors at ' + where + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }));
+    if (runs('TI-15')) for (const lang of LANGS) {
+      const { ctx, page, errors, up } = await start({ lang, viewport: { width: 955, height: 936 }, mutateEnv: hero(22, AT22, { town: true }), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('TI-15 CONTROL: the window did not open in ' + lang);
+      else for (const end of ['first', 'last']) {
+        await page.evaluate(([w, e]) => { const l = [...document.querySelectorAll(w + '.itl-over .itl-n:not(.is-road)')].sort((a, b) => parseFloat(getComputedStyle(a).left) - parseFloat(getComputedStyle(b).left)); l[e === 'first' ? 0 : l.length - 1].click(); }, [W, end]);
+        await page.waitForTimeout(500);
+        const r = await page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), side = q('.itl-side').getBoundingClientRect(), view = q('.itl-view').getBoundingClientRect(), on = q('.itl-map [aria-pressed="true"]').getBoundingClientRect();
+          const cut = [...document.querySelectorAll(w + '.itl-side :is(button, h3, p, b)')].filter((e) => e.getClientRects().length).filter((e) => { const b = e.getBoundingClientRect(); return b.left < side.left - 1 || b.right > side.right + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'; });
+          return { side: Math.round(side.width), cut: cut.map((e) => e.textContent.trim().slice(0, 30)), seen: on.left >= view.left - 1 && on.right <= view.right + 1 };
+        }, W);
+        await shot(page, 'talents-iron-half-' + end + '-' + lang);
+        if (r.cut.length || !r.seen) fails.push('TI-15 the ' + end + ' Talent at 955x936 in ' + lang + ' reads ' + JSON.stringify(r));
+      }
+      if (errors.length) fails.push('TI-15 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('TI-2')) {
       const { ctx, page, up } = await start({ mutateEnv: hero(22, AT22) });
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
@@ -766,6 +785,8 @@ const planted = (over) => tickerMutant(over, pure);
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-15 the side gets what the map leaves', 'src/styles/iron-talents.css', 'minmax(0, 700px) minmax(240px, 1fr)', '700px minmax(0, 1fr)'],
+  ['TI-15 the map stays where it was', 'src/shell/windows/talents/iron.js', 'if (sc.shown !== at && slim && place) view.scrollLeft', 'if (false) view.scrollLeft'],
   ['TI-0 a Talent has no mark of its own', DIR + 'iron-art.js', "thresher: ['harrow', 'area', 'area+echo',", "thresher: ['harrow', 'area', 'area+ecko',"],
   ['TI-0 a line of a Vow has no words', DIR + 'panel.js', "t('roads.vow'), ...stepState", "t('roads.vows'), ...stepState"],
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],

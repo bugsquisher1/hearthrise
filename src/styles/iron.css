@@ -786,6 +786,7 @@
 :root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):disabled { opacity: .5; cursor: default; }
 /* Report a Problem: its foot lies on the window's own stone */
 :root[data-ui="iron"] .rp-foot { background: none; }
+@media (max-height: 700px) { :root[data-ui="iron"] .rp-text { min-height: 84px; height: 84px; } }   /* so Send stands under what else is sent, never on it (Polish at 1366x641) */
 
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 

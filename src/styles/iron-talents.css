@@ -37,9 +37,11 @@
 :root[data-ui="iron"] .itl .ic-face.has-left:not(.is-me) { filter: brightness(.9); }
 
 /* ── THE MAP ── */
-:root[data-ui="iron"] .itl-main { display: grid; grid-template: minmax(0, 1fr) / 700px minmax(0, 1fr); column-gap: 24px; flex: 0 1 456px; min-height: 180px; }
+/* the picked Talent keeps its room: on half a screen the map gives way and slides under it (the 50-party audit, 2026-12-26: "rn Talent" at 955 px) */
+:root[data-ui="iron"] .itl-main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 700px) minmax(240px, 1fr); column-gap: 24px; flex: 0 1 456px; min-height: 180px; }
 :root[data-ui="iron"] .itl-view { height: 100%; min-height: 0; }
 :root[data-ui="iron"] .itl.is-short .itl-view { overflow: hidden auto; }
+:root[data-ui="iron"] .itl.is-slim .itl-view { overflow-x: auto; }
 :root[data-ui="iron"] .itl-map { position: relative; width: 700px; height: 456px; }
 :root[data-ui="iron"] .itl-stone { position: absolute; left: 0; top: 0; width: 700px; height: 456px; pointer-events: none; }
 :root[data-ui="iron"] .itl-hearth { position: absolute; left: 44px; top: 332px; width: 144px; height: 120px; pointer-events: none; }
@@ -207,6 +209,10 @@
 /* ── THE FOOT and the panel that stands over it ── */
 :root[data-ui="iron"]:not(:lang(en)) .itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }
 :root[data-ui="iron"] .itl-foot { flex: none; display: flex; align-items: center; gap: 9px; min-height: 36px; white-space: nowrap; }
+:root[data-ui="iron"] .itl.is-slim .itl-foot { flex-wrap: wrap; row-gap: 4px; }
+:root[data-ui="iron"] .itl.is-slim .itl-side .ik-tab { padding-inline: 3px; letter-spacing: 0; font-size: var(--t-micro); }
+:root[data-ui="iron"] .itl.is-slim .itl-kind { flex-wrap: wrap; row-gap: 0; }
+:root[data-ui="iron"] .itl.is-slim .itl-kind > b { flex: 0 1 auto; }
 :root[data-ui="iron"] .itl-auto { flex: none; display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 var(--t-small)/1.6 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .itl-auto:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .itl-auto > i { box-sizing: border-box; width: 16px; height: 16px; border: 2px solid var(--k-void); outline: 1px solid var(--k-bronze-d); background: var(--k-tip-head); }

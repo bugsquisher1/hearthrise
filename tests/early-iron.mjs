@@ -11,6 +11,9 @@
 //   EI-1  Recruit Heroes: a row for each hero the server offers, its weapon saying the role; a bad name stops the press and says why; one ask
 //   EI-2  the Cache: its price on Open, one press to pay it; three rewards, and the press on one keeps it (nothing after it), what was kept on the last page
 //   EI-3  the death card: who fell and to what, the server's own XP lost and saved, Bless; a window opened beside it never moves it over the hero tabs
+//   EI-30 Welcome Back that comes late stays closed once closed, and waits while a window the player just opened is open (the 50-party audit, 2026-12-26)
+//   EI-31 Report a Problem at 1366x641 in the three languages: Send stands under the line that says what else is sent (the 50-party audit, 2026-12-26)
+//   EI-32 the report on half a screen (955x936) with a six-figure hunt and its highlights: every line of the column and of the stage whole, no bar across, in three languages
 //   EI-4  Welcome Back: the hunt's report tells the return of a hunt it holds, one that ended before the player left too (H177), and no other (a job, training, another hunt, the switch off); a job's own card has no gray plates
 //   EI-5  the switch off: the live windows as they were, and the new stylesheet never asked for
 //   EI-6  the first Hunt Report: no Town Tasks, gold or stamina on it (owner 2026-12-22: "i thought we were removing town tasks from this screen?");
@@ -57,6 +60,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { pressBar } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { UID } from './_client-harness.mjs';
@@ -199,6 +203,41 @@ async function placeRule({ fails, open, shot }) {
       if (lang === 'en' && n.down) fails.push('EI-29 a name with room is drawn small: ' + JSON.stringify(n));
     }
     await o.ctx.close();
+  }
+}
+
+/* EI-32 THE REPORT ON HALF A SCREEN (the 50-party audit, 2026-12-26: "+385,118 g", "Banded Deserte", half a seal and a bar under the column) */
+async function halfRule({ fails, open, shot }) {
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const base = homeReport(false, 15120000);
+    Object.assign(base.residue.huntSummaries[0], { hunt: 'bellstone_cut', xp: 3050136, gold: 385118, lootValue: 23166, balance: 405957, supplyCost: 2327, ms: 43200000, kills: 3431, lvFrom: 34, lvTo: 37,
+      first: ['banded_deserter', 'cut_jackdaw', 'pit_drowned', 'sergeant_brill'], loot: [['bronze_helm', 1], ['rat_tail', 38]] });
+    const o = await open({ ...base, viewport: { width: 955, height: 936 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    if (!o.up || !(await openReport(o)) || !(await dressed(o.page))) fails.push('EI-32 CONTROL: no report in ' + lang);
+    else {
+      await o.page.waitForTimeout(500);
+      const r = await o.page.evaluate((w) => { const left = document.querySelector(w + '.rr-left'), box = left.getBoundingClientRect(), end = box.left + left.clientWidth, seen = [...left.querySelectorAll('.ik-row, .ik-row > *, .rp-shelf > li, .ik-sec > *')].filter((e) => e.getClientRects().length);
+        return { rows: left.querySelectorAll('.rp-high .ik-row').length, words: left.innerText.replace(/\s+/g, ' ').slice(0, 400), cut: seen.filter((e) => e.getBoundingClientRect().right > end + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => (e.textContent || e.className).slice(0, 40)), bar: left.scrollWidth > left.clientWidth,
+          heroes: document.querySelectorAll(w + '.rr-heroes > li').length, off: [...document.querySelectorAll(w + '.rr-heroes > li, ' + w + '.rr-facts > section')].filter((e) => e.getBoundingClientRect().right > left.closest('.hs-win-body').getBoundingClientRect().right).map((e) => e.textContent.slice(0, 20)),
+          stage: [...document.querySelectorAll(w + '.rr :is(.rr-facts, .rr-row) :is(dt, dd, b, h4, span)')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent.slice(0, 40)) }; }, HS);
+      await shot(o.page, 'early-report-half-' + lang);
+      if (!r.rows) fails.push('EI-32 CONTROL: no Hunt Highlights in ' + lang + ': ' + r.words);
+      if (r.cut.length || r.bar || r.stage.length) fails.push('EI-32 cut on half a screen in ' + lang + ': ' + JSON.stringify(r));
+      if (r.heroes !== 4 || r.off.length) fails.push('EI-32 the stage in ' + lang + ' shows ' + r.heroes + ' heroes, ' + r.off.join(', ') + ' past its edge');
+    }
+    await o.ctx.close();
+    /* a Rare found and a piece picked: the scroll stands beside the squares, never on them, and each hero's comparison in its own column */
+    const p = await open({ ...base, viewport: { width: 955, height: 936 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { base.mutateEnv(e); hatFound('iron_helm')(e); e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
+    if (!p.up || !(await openReport(p)) || !(await wait(p.page, (w) => !!document.querySelector(w + '.rp-loot [data-it="bronze_helm"]'), HS, 8000))) fails.push('EI-32 CONTROL: no report with a Rare in ' + lang);
+    else {
+      await p.page.click(HS + '.rp-loot [data-it="bronze_helm"]'); await p.page.waitForTimeout(600);
+      const r = await p.page.evaluate((w) => { const box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(w + q)].filter((e) => e.getClientRects().length), sheet = box(document.querySelector(w + '.rr-paper')), paper = sheet.left + sheet.width * 0.03;
+        return { under: all('.rp-seals *, .rp-loot *').filter((e) => box(e).top < sheet.bottom && box(e).right > paper).map((e) => (e.textContent || e.className).slice(0, 30)),
+          out: all('.rr-facts > section').flatMap((s) => [...s.querySelectorAll('*')].filter((e) => e.getClientRects().length && box(e).right > box(s).right + 1).map((e) => e.textContent.slice(0, 30))) }; }, HS);
+      await shot(p.page, 'early-report-half-picked-' + lang);
+      if (r.under.length || r.out.length) fails.push('EI-32 with a piece picked in ' + lang + ': ' + JSON.stringify(r));
+    }
+    await p.ctx.close();
   }
 }
 
@@ -445,6 +484,50 @@ async function returnRule({ fails, open }) {
   const plates = await o.page.evaluate(() => { const d = document.createElement('div'); d.className = 'haway'; d.innerHTML = '<ul class="haway-rows"><li></li></ul><table class="ir-roster"></table>'; document.querySelector('.hs-shell').append(d);
     const bad = [...d.children].filter((e) => getComputedStyle(e).borderImageSource !== 'none').map((e) => e.className); d.remove(); return bad; });
   if (plates.length) fails.push('EI-4 the return card stands on gray plates: ' + plates.join());
+  await o.ctx.close();
+}
+
+/* EI-31 REPORT A PROBLEM ON A SMALL LAPTOP (the 50-party audit, 2026-12-26: in Polish, Send lay on the line that says what else is sent) */
+async function problemRule({ fails, open, shot }) {
+  for (const lang of ['pl-PL', 'pt-BR', 'en']) {
+    const o = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } }), P = '[data-hs-win="report"] ';
+    if (o.up) await pressBar(o.page, 'report');
+    if (!o.up || !(await wait(o.page, (p) => { const e = document.querySelector(p + '.rp-foot'); return !!e && e.getClientRects().length > 0; }, P, 8000))) fails.push('EI-31 CONTROL: ' + lang + ' the window did not open');
+    else {
+      await o.page.waitForTimeout(400);
+      const r = await o.page.evaluate((p) => { const b = (q) => document.querySelector(p + q).getBoundingClientRect(); return { said: Math.round(b('.rp-what').bottom), send: Math.round(b('[data-hs-act="send"]').top), foot: Math.round(b('[data-hs-act="send"]').bottom), win: Math.round(b('.hs-win-body').bottom), box: Math.round(b('.rp-text').height) }; }, P);
+      if (r.send < r.said || r.foot > r.win) fails.push('EI-31 ' + lang + ' Send stands ' + JSON.stringify(r));
+      await shot(o.page, 'early-report-problem-' + lang);
+    }
+    await o.ctx.close();
+  }
+}
+
+/* EI-30 A WELCOME BACK THAT COMES LATE (the 50-party audit, 2026-12-26): closed while it still loaded it stays closed, and it never opens over a window the player
+   has just opened; one left open from before the absence does not hold it, and with nothing open it comes at once. The real follow over a window manager of four calls */
+async function lateRule({ fails, open }) {
+  const o = await open({ ...VIEW, before: iron });
+  if (!o.up) { fails.push('EI-30 the page did not mount'); await o.ctx.close(); return; }
+  const got = await o.page.evaluate(async () => {
+    const { renderAway } = await import('/src/shell/windows/away.js'), S = 'aaaaaaaa-1111-4111-8111-111111111111';
+    const cs = { slot: 0, read: () => null, record: { residue: { huntSummaries: [{ id: S, hunt: 'millrace_sewer', at: 1766400000000, ms: 3600000, kills: 5, xp: 10, gold: 1, loot: [], supplies: [] }] } }, subscribe: () => () => {} };
+    const walk = (before, moves) => {
+      const up = new Set(before), hear = new Set(), told = new Set(), said = () => { for (const f of [...told]) f(); }, moved = () => { for (const f of [...hear]) f(); }, seen = [];
+      let lines = [];
+      const wm = { openIds: () => [...up], isOpen: (id) => up.has(id), open: (id) => { up.add(id); moved(); }, close: (id) => { if (up.delete(id)) moved(); }, subscribe: (f) => { hear.add(f); return () => hear.delete(f); } };
+      const ctx = { doc: document, character: cs, peers: () => [], wm, alerts: { list: () => lines, subscribe: (f) => { told.add(f); return () => told.delete(f); }, dismiss: (k) => { lines = lines.filter((a) => a.key !== k); } } };
+      const off = renderAway.follow(ctx, () => {});
+      for (const m of moves) {
+        if (m === 'lines') { lines = [{ kind: 'away', slot: 0, key: 'k', session: S, facts: { hunt: 'millrace_sewer', gone: 7200000 } }]; said(); } else if (m[0] === '+') wm.open(m.slice(1)); else wm.close(m.slice(1));
+        seen.push(up.has('hunt-summary') || up.has('away'));
+      }
+      off();
+      return seen.join() + ' ' + lines.length;
+    };
+    return { alone: walk([], ['lines']), shut: walk([], ['+hunt-summary', '-hunt-summary', '+market', 'lines', '-market']), shop: walk([], ['+shop', 'lines', '-shop']), old: walk(['inventory'], ['lines']), chat: walk([], ['+chat', 'lines']) };
+  }).catch((e) => ({ error: String(e).slice(0, 300) }));
+  const want = { alone: 'true 1', shut: 'true,false,false,false,false 0', shop: 'false,false,true 1', old: 'true 1', chat: 'false,true 1' };
+  for (const k of Object.keys(want)) if (got[k] !== want[k]) fails.push('EI-30 ' + k + ' reads ' + JSON.stringify(got.error || got[k]) + ', not ' + want[k]);
   await o.ctx.close();
 }
 
@@ -1374,11 +1457,15 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-29', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-29', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-30', lateRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
+  ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],
+  ['EI-30 a report closed while it loaded opens again', 'src/shell/return-report.js', 'shut: () => now() - shutAt < JUST_MS', 'shut: () => false'],
+  ['EI-30 a late report opens over the player\'s window', 'src/shell/return-report.js', 'busy: () => holds ||', 'busy: () => false && holds &&'],
   ['EI-29 a long ground name keeps its size', 'src/shell/windows/hunt-summary-iron.js', "if (el.scrollWidth > w) cls(el, step, true);", ''],
   ['EI-26 the word Trade-off comes back', 'src/shell/windows/report-stage.js', "v && row.verdict !== 'tradeoff' ? v.words", 'v ? v.words'],
   ['EI-26 no comparison under the pointer', 'src/shell/windows/hunt-summary.js', "renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);", 'renderHuntSummary.events = Object.freeze([]);'],

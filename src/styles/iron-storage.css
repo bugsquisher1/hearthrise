@@ -5,7 +5,7 @@
    The presses are the kit's, painted in shell.css; what is here is the chests. A socket's step is the Inventory's, 24 art px.
    ════════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] .hs-win[data-hs-win="storage"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-:root[data-ui="iron"] .stg { position: relative; flex: 0 1 auto; display: flex; flex-direction: column; box-sizing: border-box; height: 760px; min-height: 0; color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
+:root[data-ui="iron"] .stg { container: storage / size; position: relative; flex: 0 1 auto; display: flex; flex-direction: column; box-sizing: border-box; height: 760px; min-height: 0; color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
 :root[data-ui="iron"] .stg [hidden] { display: none; }
 :root[data-ui="iron"] .stg :is(p, h4) { margin: 0; }
 :root[data-ui="iron"] .stg > * { flex: none; }
@@ -136,4 +136,22 @@
   :root[data-ui="iron"] .stg-well { bottom: calc(22 * var(--m-ap)); }   /* the strip under the sockets is the answer's own */
   :root[data-ui="iron"] .stg .stg-say:not(.is-said, .is-answer) { display: none; }
   :root[data-ui="iron"] .stg .stg-say.is-answer { position: absolute; left: calc(12 * var(--m-ap)); right: calc(12 * var(--m-ap)); bottom: calc(27 * var(--m-ap)); z-index: 3; display: flex; align-items: center; justify-content: center; height: calc(13 * var(--m-ap)); min-height: 0; margin: 0; line-height: 1; text-align: center; pointer-events: none; }
+}
+
+/* ── A HUNT ON A SMALL LAPTOP (1366x641 and 1280x593; the 50-party audit, 2026-12-26): the plate and the action bar take 180 px, and the last row lay under
+   the frame. The strip under the sockets goes, an answer standing on the lid; lower still, a chest is its name and its count ── */
+@container storage (max-height: 380px) {
+  :root[data-ui="iron"] .stg > .stg-body { min-height: calc(61 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg-well { bottom: calc(9 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg .stg-say.is-answer { top: 0; bottom: auto; height: calc(18 * var(--m-ap)); background: var(--k-void); }
+  /* nothing moves in a hunt: why stands where the transfer amount was */
+  :root[data-ui="iron"] .stg.is-hunt .stg-qty { display: none; }
+  :root[data-ui="iron"] .stg.is-hunt > .stg-foot { padding-left: 50%; }
+  :root[data-ui="iron"] .stg.is-hunt > .stg-say.is-said { position: absolute; left: 0; bottom: 0; width: 48%; height: calc(17 * var(--m-ap)); display: flex; align-items: center; margin: 0; line-height: 1.15; }
+}
+@container storage (max-height: 320px) {
+  :root[data-ui="iron"] .stg-chest { height: calc(18 * var(--m-ap)); display: flex; align-items: center; justify-content: space-between; gap: calc(2 * var(--m-ap)); padding: 0 calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg-chest.is-shut { padding-left: calc(10 * var(--m-ap)); }
+  :root[data-ui="iron"] .stg-chest > .stg-chest-art { display: none; }
+  :root[data-ui="iron"] .stg-chest > small { position: static; }
 }

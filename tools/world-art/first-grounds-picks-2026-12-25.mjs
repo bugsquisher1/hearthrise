@@ -65,16 +65,16 @@ export const PICKS = Object.freeze({
   barn_spider: { from: 'barn_spider', set: 'stead', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 6, mirror: { hit: { se: 'sw' } } },
   turncoat: { from: 'turncoat_b', set: 'stead', cls: 'brute', newest: true, shrink: 3 / 4 },
   /* MOSSLIGHT GLADE. */
-  carrion_crow: { from: 'carrion_crow', set: 'glade', cls: 'great_flier', newest: true, shrink: 3 / 4, hover: 8 },
-  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
+  carrion_crow: { from: 'carrion_crow', set: 'glade', cls: 'great_flier', lift: 1, rim: [2, 3], newest: true, shrink: 3 / 4, hover: 8 },
+  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', lift: 1, rim: [1, 2], newest: true, holdLegs: true, shrink: 3 / 4 },
   walking_vine: { from: 'walking_vine', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
   goblin_sluicer: { from: 'goblin_sluicer', set: 'glade', cls: 'hound', newest: true, shrink: 5 / 8 },
   /* its walk up and to the right was drawn from straight behind, though it stands and strikes there from the side */
   brook_bear: { from: 'brook_bear', set: 'glade', cls: 'beast_wide', newest: true, shrink: 7 / 8, turn: { walk: { ne: 'e' } } },
   /* down and to the right he stood with the bow in his other hand and set it down between shots */
-  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', newest: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
+  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', lift: 1, rim: [1, 2], newest: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
   /* THE MAZE. */
-  lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
+  lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', lift: 1, rim: [2, 3], newest: true, shrink: 3 / 4 },
   quickthorn: { from: 'quickthorn', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 3 },
   rosehip: { from: 'rosehip', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, swap: { idle: { n: 'walk' } } },
   topiary_bull: { from: 'topiary_bull', set: 'mazefolk', cls: 'beast_wide', newest: true, shrink: 7 / 8 },
@@ -88,7 +88,7 @@ export const PICKS = Object.freeze({
   sergeant_brill: { from: 'sergeant_brill', set: 'bellstone', cls: 'champion', newest: true },
   /* THE COPPERCAP WARRENS. */
   goblin_scavenger: { from: 'goblin_scavenger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8 },
-  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', newest: true, shrink: 3 / 4 },
+  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', lift: 1, rim: [1, 2], newest: true, shrink: 3 / 4 },
   goblin_digger: { from: 'goblin_digger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8, stir: 9 },
   chief_coppercap: { from: 'chief_coppercap', set: 'warren', cls: 'champion', newest: true, holdLegs: true, shrink: 3 / 4 },
   hobgoblin_foreman: { from: 'hobgoblin_foreman', set: 'warren', cls: 'brute_wide', newest: true, holdLegs: true, shrink: 3 / 4 },

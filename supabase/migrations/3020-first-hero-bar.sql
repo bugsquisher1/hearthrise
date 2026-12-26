@@ -5,7 +5,7 @@
 -- The Mill Cellar teaches food, the crowd ability and the interrupt one room at a time, so the first hero's bar is stored with its weapon's
 -- `start` ability alone (src/data/cellar-lessons.js WEAPON_LESSONS); the player adds the rest. A bar that holds one ability gets no default food
 -- (hr_hunt_place_bar), so nothing on it is there by itself.
---   hr_first_hero_bar()     AFTER INSERT on character_names, slot 0 only, a hero with no Level XP and no stored bar.
+--   hr_first_hero_bar()     AFTER INSERT on character_names (one row a hero, written as it is made), slot 0 only, a hero with no stored bar.
 --   hr_first_hero_supplies()  AFTER INSERT on account_kits 'recruits': each of the start bar's food and drink rules the first hero's bar has
 --     not got is added before its first party hunt (a hero taught food in the Cellar has the food, never the Shop's food or a drink).
 --     A healer's Mend starts at half health, under the food: alone at 70% it spent all its mana on itself in a minute and the Cellar's crowd

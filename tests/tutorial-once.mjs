@@ -520,7 +520,7 @@ export async function rules(base) {
     env.party = { id: '00000000-0000-4000-8000-000000000001', self_seat: 1, members: [1, 2].map((seat) => ({ seat, name: 'Hero' + seat, level: 5, slot: seat - 1 })) };
     is('a phone\'s next step over the sheet left open', [['cook_first', 'talents'], ['sewer_task', 'skills-trade'], ['roast_wait', 'tally'], ['first_roast', 'tally'], ['go_below', 'tally']].map(([id, open]) => PL.phoneCard(sheet(open), card(id)).win),
       ['talents', 'skills-trade', 'tally', 'tally', 'tally']);
-    is('a phone\'s Cellar lessons inside the sheet they are done in', [PL.phoneCard(sheet('talents'), card('cellar_talents')).win, PL.phoneCard(sheet('configure-action'), card('cellar_food')).win], ['talents', 'configure-action']);
+    is('a phone\'s Cellar lessons inside the sheet they are done in', [PL.phoneCard(sheet('talents'), card('cellar_talents')).win, ...['cellar_food', 'cellar_crowd', 'cellar_interrupt'].map((id) => PL.phoneCard(sheet('configure-action'), card(id)).win)], ['talents', 'configure-action', 'configure-action', 'configure-action']);
     /* played on a phone, 2026-12-25: the tip beside the Heroes sheet had no way on, and the report's tip marked a second Recruit Party under the fold */
     { const g = PL.phoneCard(sheet('characters'), card('last_room')), html = L.windowCoachHtml(Object.assign(sheet('characters'), { isPhone: () => true, doc: null }), g);
       is('the Gnawler\'s button beside the Heroes sheet', [g.win, g.startIn, /data-hs-act="coach-start"/.test(html)], ['characters', true, true]);
@@ -705,6 +705,7 @@ const MUTANTS = [
   ['a Rare on the report hides the recruit press (TO-20)', 'src/shell/iron-steps.js', 'return doc.querySelector(panel) ?', 'return true ?', 'TO-20'],
   ['the first steps wait behind an open window (TO-20)', 'src/shell/iron-steps.js', 'if (step.after.includes(top) && isFirst(ctx.character)) {', 'if (false) {', 'TO-20'],
   ['a wrong window is told to close (TO-20)', 'src/shell/iron-steps.js', 'const top = topOf(ctx.wm);\n  if (step.after.includes(top)', 'const top = topOf(ctx.wm) && step.after.at(-1);\n  if (step.after.includes(top)', 'TO-20'],
+  ['on a phone the ability lessons ring the bar under the sheet (TO-20)', 'src/shell/phone-steps.js', "c.id === 'cellar_crowd' || c.id === 'cellar_interrupt'", 'false', 'TO-20'],
   ['on a phone the task taken, the meal is never asked for (TO-20)', 'src/shell/phone-steps.js', "'roast_wait', 'first_roast', ", '', 'TO-20'],
   ['past the first days a Got it raises the next card at once (TO-13)', 'src/shell/launcher-coach.js', '(!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', '(!live || live.id === card.id)) void 0;', 'TO-13'],
   ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', "return top === 'talents' ? talentsCard(card) :", "return top === 'talents' ? card :", 'TO-20'],

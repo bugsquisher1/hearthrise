@@ -832,8 +832,8 @@
    "words": "A big bald bearded smelter with soot on his face, a thick brown leather apron, an iron shoulder plate, a huge sledgehammer with a glowing orange head held in both hands.",
    "act": {
     "idle": "stands ready, breathing slowly, holding the glowing sledgehammer in both hands, feet planted.",
-    "walk": "walks steadily on the spot in a clean looping stride, holding the glowing sledgehammer in both hands.",
-    "attack": "lifts the glowing sledgehammer high in a clear windup, then swings it hard down at the target straight in front, then returns to the same stance.",
+    "walk": "walks steadily on the spot in a clean looping stride, holding the sledgehammer in both hands. The hammer head stays the same dull orange in every frame.",
+    "attack": "lifts the sledgehammer up over his shoulder with both hands and holds it there for a moment, then brings it down hard at the target straight in front, then returns to the same stance. The hammer head stays the same dull orange in every frame.",
     "hit": "flinches from a blow: the shoulders jolt back and the head dips, then settles back into the same stance, holding the glowing sledgehammer in both hands.",
     "death": "drops to the knees, falls over onto one side and ends lying flat and completely still on the ground."
    }

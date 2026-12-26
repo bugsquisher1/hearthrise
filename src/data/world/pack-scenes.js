@@ -50,7 +50,7 @@ export const PLACED = Object.freeze({
     /* two pups scrap and one stands by its mother; two more trot round the chopping block */
     [[14, 16, 'spar', 'e'], [15, 16, 'spar', 'w'], [18, 16, 'lie', 'w'], [12, 22, 'pace', 0, -2], [13, 22, 'pace', 2, 0], [19, 20, 'lie', 'w'], [17, 17, 'watch', 'e'], [17, 22, 'pace', -2, -1]],
     /* three at a fallen deer, a wolf lying below them */
-    [[17, 3, 'graze', 'e'], [18, 4, 'graze', 'n'], [19, 3, 'graze', 'w'], [14, 3, 'spar', 'e'], [20, 5, 'watch', 's'], [15, 3, 'spar', 'w'], [19, 6, 'lie', 'w'], [15, 6, 'pace', 2, 0]],
+    [[19, 3, 'graze', 'e'], [20, 4, 'graze', 'n'], [21, 3, 'graze', 'w'], [14, 3, 'spar', 'e'], [21, 6, 'watch', 's'], [15, 3, 'spar', 'w'], [19, 6, 'lie', 'w'], [15, 6, 'pace', 2, 0]],
     /* the briarcoats nose along the briars, a wolf lies on the trail from the bridge */
     [[48, 8, 'graze', 'e'], [52, 9, 'watch', 'w'], [46, 4, 'lie', 'w'], [54, 6, 'pace', -2, 1], [53, 3, 'watch', 'w'], [49, 3, 'pace', -2, 0], [51, 4, 'spar', 'e'], [52, 4, 'spar', 'w']],
     /* the Dire Gray eats first, one wolf let in beside it, the rest waiting */

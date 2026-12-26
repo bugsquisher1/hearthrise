@@ -154,7 +154,7 @@ async function rules(root) {
 
 const L = 'src/hunt-view/pack-life.js', S = 'src/hunt-view/pack-spots.js', T = 'src/data/world/pack-scenes.js';
 const MUTANTS = [
-  ['a hand-placed pocket lost a row (PK-DOES)', T, "[[17, 3, 'graze', 'e'], ", '['],
+  ['a hand-placed pocket lost a row (PK-DOES)', T, "[[19, 3, 'graze', 'e'], ", '['],
   ['places are found in the walls (PK-FLOOR)', S, 'if (!open(Math.round(', 'if (dx > 99 && !open(Math.round('],
   ['the page guesses where a pack\'s spare monsters stand (PK-ENGINE)', L, 'on.add(x + \',\' + y);', ''],
   ['the pack keeps its ring (PK-LOOSE)', S, 'd >= NEAR && d <= FAR', 'd >= 0.9 && d <= 1.5'],

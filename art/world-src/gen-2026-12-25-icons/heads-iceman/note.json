@@ -1,0 +1,25 @@
+{
+ "calls": {
+  "p1": {
+   "slots_n": 64,
+   "job": "198c8b4f-c9c4-4107-ab54-4b8231f04907",
+   "object": "4e826456-d692-4158-8a03-8325dabc9e56",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "frozen_pikeman"
+   ],
+   "slots": "slot i = ids[i % 1] for i < 64, rest from the description",
+   "balance_before": 4406,
+   "balance_after_submit": 4404,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4306
+}

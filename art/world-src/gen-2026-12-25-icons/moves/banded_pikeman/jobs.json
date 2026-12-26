@@ -213,5 +213,37 @@
  "death.4 north-west": {
   "job": "bb1cdf05-8872-482d-8bde-2394ed685019",
   "usage": 2
+ },
+ "walk.6 south-east": {
+  "job": "f572fba1-20a8-4555-ac57-7ec611807c4c",
+  "usage": 2
+ },
+ "walk.6 north": {
+  "job": "ff13908e-7c1d-4dbe-ad90-b292fc744afd",
+  "usage": 2
+ },
+ "walk.6 north-east": {
+  "job": "46626d43-5b11-40ad-9cec-471806462cb8",
+  "usage": 2
+ },
+ "walk.6 south": {
+  "job": "20378e2a-754b-4f90-913c-f60bce2243ec",
+  "usage": 2
+ },
+ "walk.6 north-west": {
+  "job": "3598a96a-224f-43ff-852d-9fb60d372e8c",
+  "usage": 2
+ },
+ "walk.6 east": {
+  "job": "b4bd6e3b-cfeb-471e-a85b-f1d4e9128c2a",
+  "usage": 2
+ },
+ "walk.6 west": {
+  "job": "e1c489fc-f93b-425d-b3a3-2899ee098d43",
+  "usage": 2
+ },
+ "walk.6 south-west": {
+  "job": "5329a4d0-05e0-4d5c-bf0a-5bcc210c2b58",
+  "usage": 2
  }
 }

@@ -177,8 +177,8 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     if (past) w.style.maxHeight = Math.min(least + past, layer.clientHeight - gap - at.top) + 'px';
     if (back) back();
     dockedCap.set(w, { cap: w.style.maxHeight ? parseFloat(w.style.maxHeight) : null, over });
-    if (past || slim) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
+    if (past || slim) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');   // read after data-hs-over: overDock asks for it, and no second pass comes to put it right
     if (w.classList.contains('is-centred')) midway(w, over ? least : cap, layer.clientHeight - gap - at.top, over ? null : dockCap(at, crest, gap));
     trimEnds(w);
   });

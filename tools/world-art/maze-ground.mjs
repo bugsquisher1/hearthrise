@@ -94,7 +94,11 @@ function groundAt(px, py, toHedge, north, toLawn, inLawn, lawn) {
     else if (pale > 0.04) {
       const s = stone(px, py * 1.3, 58, 40, 41, 14);
       c = pale < 0.22 && grain > 0.6 ? low : mid;
-      if (room === 'gate' && hash2(px >> 1, py, 46) > 0.985) c = hash2(px, py, 47) > 0.5 ? low : high;
+      if (room === 'gate') {   /* fine gravel, still in the rings the rake left */
+        const r = Math.hypot(px - at[0] * T, (py - at[1] * T) * 1.25) + (noise(px, py, 34, 58) - 0.5) * 9, q = r % 13;
+        if (r > 12 && noise(px, py, 42, 59) > 0.34) { if (q < 1.3) c = '#7a4f26'; else if (q < 2.5 && grain > 0.5) c = high; }
+        if (hash2(px >> 1, py, 46) > 0.985) c = hash2(px, py, 47) > 0.5 ? low : high;
+      }
       if (room === 'rose' && hash2(px >> 1, py >> 1, 48) > 0.994 - Math.max(0, 0.5 - pale) * 0.03) c = hash2(px, py >> 1, 49) > 0.5 ? '#8e1f1f' : '#5e1a1f';
       if (room === 'bulls') { const u = noise(px * 0.8, py * 1.5, 13, 50); if (u > 0.78) c = low; else if (u > 0.74) c = high; if (pale < 0.34 && turf(px, py, [low, low, mid, mid, '#4a5a2a'], 52, 0.5) === '#4a5a2a') c = '#4a5a2a'; }
       if (room === 'yew') { const u = noise(px * 0.6, py * 1.3, 24, 56); if (u > 0.76) c = grain > 0.4 ? high : mid; else if (u < 0.2) c = low; if (hash2(px >> 1, py, 57) > 0.997) c = '#c9bfa0'; }

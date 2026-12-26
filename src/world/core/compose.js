@@ -660,8 +660,8 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* A FLOAT OVER A DRAWN UNIT starts at its drawn head (its S12 shift, its height), never at its server tile; `unit` and `base` let the
        backend lift it over that unit's laid name plate, so a number never prints on a name (lane/hunt-polish 12-06) */
     const h = f.unit != null ? heads.get(f.unit) : null;
-    if (h) floats.push({ text: f.text, kind: f.kind, big: !!f.big, heavy: !!f.heavy, age: f.age, unit: f.unit, base: h.y, x: h.cx + (f.dx || 0), y: h.y - 2 * k + (f.dy || 0) - 14 * k * age, alpha });
-    else floats.push({ text: f.text, kind: f.kind, big: !!f.big, heavy: !!f.heavy, age: f.age, x: (f.x + 0.5) * T + (f.dx || 0), y: f.y * T - 6 * k + (f.dy || 0) - 14 * k * age, alpha });
+    if (h) floats.push({ id: f.id, text: f.text, kind: f.kind, big: !!f.big, heavy: !!f.heavy, age: f.age, unit: f.unit, base: h.y, x: h.cx + (f.dx || 0), y: h.y - 2 * k + (f.dy || 0) - 14 * k * age, rest: 14 * k * (1 - age), alpha });
+    else floats.push({ id: f.id, text: f.text, kind: f.kind, big: !!f.big, heavy: !!f.heavy, age: f.age, x: (f.x + 0.5) * T + (f.dx || 0), y: f.y * T - 6 * k + (f.dy || 0) - 14 * k * age, rest: 14 * k * (1 - age), alpha });
   }
   /* AMBIENT LOOPS (map-compile.js `ambient`: the Great Hearth's fire): a looping effect the MAP places, on the
      state's clock, its anchor `lift` art px above the tile's foot row and `dx` across; drawn with the effects, after the light.

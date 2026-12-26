@@ -206,6 +206,10 @@ export const REASONS = Object.freeze({
   'src/shell/widgets/iron-loadouts.js': [
     { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },
   ],
+  /* Combat Effects' Custom: never picked, it is what the box reads once a setting under it was moved by hand, and its own word says so */
+  'src/shell/windows/settings.js': [
+    { cond: 'o.off', words: "' disabled' : '') + '>' + esc(o.label)", where: 'Custom in the Combat Effects box of the older Settings window: the same state' },
+  ],
   /* Hunt Preparation: a loadout, a place in the party */
   'src/shell/windows/hunt-ready-hero.js': [
     { cond: 'v.off && x[0] !== \'party-invite\'', words: "text(el.querySelector('p'), t('hunts.strip_open'))", where: 'Bring in an open spot while a press is out: the foot\'s own line says which press' },
@@ -638,6 +642,7 @@ export const REASONS = Object.freeze({
     { cond: '!!v.busy || !ctx.account', words: "v.busy === 'others' ? t('setwin.others_busy')", where: 'Download Data and Sign Out Others only while a press is being answered: the press itself says so' },
   ],
   'src/shell/windows/settings-iron/control.js': [
+    { cond: 'o.off', words: "esc(o.k ? t('setwin.row_' + o.k) : o.label)", where: 'Custom in the Combat Effects box: the state its own settings make, moved one by one below it' },
     { cond: '!!(off && off(r))', words: "if (r.type !== 'toggle') prop(c, 'disabled'", where: 'the four volumes while Sound Effects is off: that switch stands over them (../settings-iron.js)' },
   ],
   'src/shell/windows/settings-iron/privacy.js': [

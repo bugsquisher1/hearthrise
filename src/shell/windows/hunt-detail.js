@@ -288,14 +288,11 @@ export function patchGround(det, ctx, r, o) {
       paintSprite(li, m.id, lineup.getAttribute('data-small') === r.hunt ? LINEUP_SMALL : LINEUP_SPRITE);
     },
   });
-  /* One ground line: every creature stands at the height of the tallest drawn here, feet on the same row. */
-  const tall = () => Math.max(0, ...Array.from(lineup.querySelectorAll('.hw-hd-mon.is-drawn canvas'), (c) => parseFloat(c.style.height) || c.height));
-  if (tall() > LINEUP_TALL) {
+  /* a ground whose leader stands too tall for its page draws everyone at half the size */
+  if (Math.max(0, ...Array.from(lineup.querySelectorAll('.hw-hd-mon.is-drawn canvas'), (c) => parseFloat(c.style.height) || c.height)) > LINEUP_TALL) {
     attr(lineup, 'data-small', r.hunt);
     residents.forEach((m, i) => paintSprite(lineup.children[i], m.id, LINEUP_SMALL));
   }
-  const tallest = tall();
-  style(lineup, '--stand-h', tallest ? tallest + 'px' : null);
   const casts = castsWords(residents);
   text(det.querySelector('.hw-hd-casts'), casts);
   prop(det.querySelector('.hw-hd-casts'), 'hidden', !casts);

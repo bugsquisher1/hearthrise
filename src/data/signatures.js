@@ -252,8 +252,9 @@ export const SIGNATURES = Object.freeze({
   /* ── BATCH 3 (lane/signatures-batch-3) ── */
   bannermans_pavise: sig({ id: 'bannermans_pavise', n: 1, name: 'Bannerman\'s Pavise', slot: 'shield', move: 'challenge',
     home: { kind: 'monster', id: 'bannerman' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Challenge or Pinning Throw: your party takes 12.5% less damage for 3s',
+    tip: 'Challenge, Shield Throw or Pinning Throw: your party takes 12.5% less damage for 3s',
     reacts: [{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 },
+      { on: 'hit', of: 'shield_throw', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 },
       { on: 'hit', of: 'pinning_throw', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 }] }),
   lock_keepers_chain: sig({ id: 'lock_keepers_chain', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
     home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },

@@ -20,7 +20,7 @@ import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
-import { layPlates, stackFloats, budgetFloats } from '../core/plates.js';
+import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { extras } from '../extras-door.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
@@ -411,6 +411,7 @@ export function createCanvasBackend(o) {
 
   /* the order plates are laid in: yours, then every other name, then the monsters' names that give way in a crowd (core/plates.js) */
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
+  const floatSpots = new Map();    // the place each live float took (core/plates.js placeFloats)
   const plateWidths = new Map();   // font|text -> px wide (overlay's measure of a plate the type does not cover), cleared past 512
   const wt = createWorldType({ doc, dpr: () => dpr });   // the World's words, kept as painted lines (render/world-type.js)
   const drawDrops = createDropPaint({ doc, tone, dpr: () => dpr, landed: () => repaint() });   // items falling from a body (drop-paint.js)
@@ -512,8 +513,8 @@ export function createCanvasBackend(o) {
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
     aims(list, at, nameTop); const step = Number(tone('float-step')) || 0;   // Settings, Combat Text Size: Large is one whole type px more
-    /* A float never prints over another or a name (core/plates.js stackFloats): each is measured where it would stand, a heavy one at
-       its pop's size, every laid plate standing first 2 px higher; one that would touch rises clear. budgetFloats (ART_DIRECTION 11):
+    /* A float never prints over another or a name (core/plates.js placeFloats): each is measured over the middle of its body, a heavy one at
+       its pop's size, every laid plate standing first 2 px higher; one that would touch stands beside or above. budgetFloats (ART_DIRECTION 11):
        3 over a unit, 8 on screen, the latest kept. */
     const floats = budgetFloats(list.floats || []).map((f) => {
       const big = f.kind === 'kill' || f.big;
@@ -537,9 +538,10 @@ export function createCanvasBackend(o) {
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
-    const rise = stackFloats(floats.map((d) => d.box), laid.map(({ box }) => box).concat(markHits).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })));
-    floats.forEach(({ f, face, x, k, px, box }, i) => {
-      const y = box.b - rise[i];
+    const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, word: f.kind === 'ability' || f.kind === 'supply' })), {
+      plates: laid.map(({ box }) => box).concat(markHits).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: barBoxes, gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
+    floats.forEach(({ f, face, x: mid, k, px, box }, i) => {
+      const x = mid + Math.round(spots[i].dx), y = box.b - Math.round(spots[i].up);
       ctx.globalAlpha = f.alpha;
       const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
       if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }

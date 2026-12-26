@@ -9,7 +9,7 @@
 // the cattle ford (y30-32, three wide) to the Cart Shed. Every open tile lies in an open 3x3 except the
 // footbridge. The hedges and the wood ('#') block a step and a shot and count as trees.
 //
-// ART (redrawn 2026-12-26): the open ground is painted in the game (src/data/world/open-grounds.js); `wickstead_ground` holds only the hedges, the wood and the trees in it
+// ART (redrawn 2026-12-26): the open ground is painted in the game (src/data/world/open-grounds.js); `wickstead_ground` holds only the hedges and the wood
 // round it (tools/world-art/wood-ground.mjs). The farm's own things are the stead set's `wk_*` (tools/world-art/import-ground-pieces.mjs). The four creatures reuse shipped style-1 units, the same animal under a new
 // row (as the Drain Rat is the cellar's Giant Rat): Granary Rat = rat, Barn Wasp = hive_wasp, Barn Spider =
 // cistern_spider, Turncoat = glade_poacher (hunt-grounds.js header).
@@ -38,15 +38,14 @@ export default Object.freeze({
     { id: 'wk_scarecrow', x: 10, y: 7 }, { id: 'wk_turncoat_kit', x: 46, y: 36 }, { id: 'wk_fence_run', x: 16, y: 9 }, { id: 'wk_fence_run', x: 17, y: 9 }, { id: 'wk_fence_run', x: 18, y: 9 },
     { id: 'pine', x: 7, y: 14 }, { id: 'wk_stook', x: 20, y: 14 }, { id: 'pine', x: 7, y: 25 },
     { id: 'pine', x: 5, y: 3 }, { id: 'pine', x: 21, y: 3 }, { id: 'pine', x: 5, y: 9 },
-    /* the Orchard: the picked crates in the open, the old trees in the hedge behind, so none stands in front of a hero */
-    { id: 'wk_apple_crates', x: 39, y: 17 }, { id: 'woodpile', x: 56, y: 17 }, { id: 'wk_spilled_crates', x: 39, y: 24 }, { id: 'wk_apple_crates', x: 56, y: 24 },
+    /* the Orchard's rows: the four in the open, and a row in the hedge behind them */
+    { id: 'wk_apple_tree', x: 39, y: 17 }, { id: 'wk_apple_tree', x: 56, y: 17 }, { id: 'wk_apple_tree', x: 39, y: 24 }, { id: 'wk_apple_tree', x: 56, y: 24 },
     { id: 'wk_apple_tree', x: 42, y: 15 }, { id: 'wk_apple_tree', x: 45, y: 15 }, { id: 'wk_apple_tree', x: 51, y: 15 }, { id: 'wk_apple_tree', x: 54, y: 15 }, { id: 'wk_apple_tree', x: 37, y: 20 },
     /* the farm's own buildings, each in the hedge at its yard's side: what the rats and the Turncoats took */
-    { id: 'wk_granary', x: 1, y: 6 }, { id: 'wk_cart_shed', x: 23, y: 29 }, { id: 'wk_burned_house', x: 40, y: 28 },
+    { id: 'wk_granary', x: 1, y: 6 }, { id: 'wk_cart_shed', x: 14, y: 28 }, { id: 'wk_burned_house', x: 40, y: 28 },
     { id: 'pine', x: 5, y: 35 }, { id: 'pine', x: 21, y: 35 }, { id: 'pine', x: 12, y: 37 },
-    { id: 'pine', x: 18, y: 23 },
-    /* the corner nobody came back to cut: standing wheat with its scarecrow, and the harvest wagon left in front of it */
-    { id: 'wk_wheat_field', x: 22, y: 13 }, { id: 'wk_harvest_wagon', x: 23, y: 18 },
+    /* one old tree the mowers went round */
+    { id: 'wk_apple_tree', x: 18, y: 23 },
     /* the crossings: the ford stones, and the footbridge over the one 1-tile choke (y8): a log raft as long as the brook is
        wide, centred on it (footprint 2 wide at x29-30), resting a few pixels on each bank; the water runs on under it
        (lane/a-ground-seams 2026-11-16: the row was an earth causeway painted flat on the brook). The cattle ford is the brook

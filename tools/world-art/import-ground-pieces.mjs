@@ -56,9 +56,6 @@ export const GROUND_PIECES = Object.freeze({
   wk_burned_door: ['sheet/props/c12.png', 'decal', 'wood', FM],
   wk_turncoat_kit: ['sheet/props/c05.png', 'wagon', 'wood', FM],
   wk_feed_barrel: ['sheet/props/c07.png', 'wagon', 'wood', FM],
-  wk_apple_crates: ['sheet/props/c03.png', 'wagon', 'wood', FM],
-  wk_spilled_crates: ['sheet/props/c11.png', 'wagon', 'wood', FM],
-  wk_harvest_wagon: ['../gen-2026-12-26-polish/wick/wagon.png', 'building', 'wood', 'gen-2026-12-26-polish/wick/note.json wagon', [3, 1]],
   } },
   forest: { of: 'The Meadowbrook Thicket', src: SRC + '26-thicket', pieces: {
   th_den: ['round/den.png', 'building', 'stone', '608a91f3-eb89-4e30-b4c8-7762219e497d', [4, 2]],

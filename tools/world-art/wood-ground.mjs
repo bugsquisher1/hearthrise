@@ -32,13 +32,7 @@ const STANDS = Object.freeze({
 export const WOODS = Object.freeze({
   /* the farm's hedges, late in the year: olive, some crowns rust and brown */
   wickstead: { file: 'stead-floor/wickstead_ground.png', grid: WICKSTEAD, hues: { '#73944c': '#6b7a38', '#557a3e': '#6b7a38', '#6b7a38': '#a8743a' },
-    also: { at: 0.63, hues: { '#73944c': '#a8743a', '#557a3e': '#7a4f26', '#3d6234': '#553a26', '#2c4a2c': '#4a2e18', '#4a5a2a': '#553a26', '#6b7a38': '#7a4f26', '#1f3322': '#2a1c14' } },
-    clear: [[20, 12.7, 7.2, 6.4]],
-    stand: [
-      /* the Rick Yard's hedge */ ['oak', 7.4, 12.9], ['hawthorn', 15.6, 12.9], ['birch', 20.6, 12.9], ['hawthorn', 25.2, 21.2], ['wall_a', 25.4, 24.2], ['dead', 24.6, 27.4],
-      ['fallen', 8, 28.2], ['fence', 17.6, 27.7], ['hawthorn', 15.6, 28.7, true], ['oak_green', 3.4, 17.7], ['dead', 3.6, 28.7],
-    ],
-    scatter: { each: 60, apart: 60, of: [['oak', 4], ['oak_green', 6], ['birch', 2], ['dead', 2], ['pine', 3], ['hawthorn', 4], ['fallen', 1]] } },
+    also: { at: 0.63, hues: { '#73944c': '#a8743a', '#557a3e': '#7a4f26', '#3d6234': '#553a26', '#2c4a2c': '#4a2e18', '#4a5a2a': '#553a26', '#6b7a38': '#7a4f26', '#1f3322': '#2a1c14' } }, },
   /* the Thicket: old and dark, its crowns deep green */
   meadowbrook_thicket: { file: 'forest-floor/meadowbrook_ground.png', grid: THICKET, hues: { '#73944c': '#557a3e', '#557a3e': '#3d6234', '#3d6234': '#2c4a2c', '#2c4a2c': '#1f3322', '#1f3322': '#16241a' },
     also: { at: 0.6, hues: { '#1f3322': '#16241a' } } },

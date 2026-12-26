@@ -1,6 +1,6 @@
 # End User License Agreement — Hearthrise
 
-**Last updated:** November 4, 2026
+**Last updated:** December 28, 2026
 
 This End User License Agreement ("EULA") is a legal contract between you and the developer of Hearthrise ("the Developer", "we", "us") for the use of the Hearthrise game software, including all components, updates, and online services (collectively, the "Software").
 
@@ -8,7 +8,7 @@ This End User License Agreement ("EULA") is a legal contract between you and the
 
 <!-- OWNER AND LAWYER NOTES (not shown to players). Checked against the repo on 2026-11-04; nothing against production. DECISION: Hearthrise is played in a web browser today and nothing is installed. The sign-in screens link the Terms of Service and the Privacy Policy, not this EULA. Whether this EULA covers the web version, or only a Steam or app version, is for Tyler and the lawyer. -->
 
-Hearthrise is in testing, and your characters will be erased before Steam Early Access (see the Terms of Service).
+Hearthrise is in testing, and your characters may be reset during development (see the Terms of Service).
 
 By installing or using the Software, you accept this EULA. If you do not accept it, do not install or use the Software, and request a refund through your purchase platform within its refund window.
 
@@ -53,9 +53,9 @@ Gold and items have no real-world cash value and are not refundable. They can ch
 
 <!-- The old text sold "gems" for real money through Steam, Apple, Google or "our web shop". None of that exists in the client. -->
 
-## 6a. Testing and wipes
+## 6a. Testing and resets
 
-Hearthrise is in testing. Your characters, and everything they own and have done, may be erased at any time during testing and will be erased before Steam Early Access. Nothing you earn is guaranteed to last.
+Hearthrise is in testing. Your characters, and everything they own and have done, may be reset at any time during development. Nothing you earn is guaranteed to last.
 
 ## 7. Streaming, video, and content creation
 

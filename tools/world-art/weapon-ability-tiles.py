@@ -448,6 +448,18 @@ def iron_wall(im):
         l = layer(); art(l, T, x, y, C); art(l, T[1:], x, y + 5, C); put(im, outline(l))
     g = layer(); line(g, 3, 28, 28, 28, '5e4428'); put(im, g)
 @icon
+def shield_throw(im):
+    # a round shield in flight, tilted, the streaks of its flight behind it
+    s = layer()
+    for y0, x0, n, c in ((22, 3, 12, 'eef3f6'), (25, 5, 11, 'aeb9c2'), (19, 3, 9, 'aeb9c2'), (27, 9, 8, '7c8a96')): line(s, x0, y0, x0 + n, y0 - round(n * 0.45), c)
+    put(im, s); d = layer()
+    for x in range(32):
+        for y in range(32):
+            u, v = (x - 18) * 0.88 + (y - 13) * -0.47, (x - 18) * 0.47 + (y - 13) * 0.88; q = math.hypot(u / 9.4, v / 6.6)
+            if q <= 1: dot(d, x, y, ('eef3f6' if v < 0 else '7c8a96') if q > 0.72 else ('ffd75a' if v < 0 else 'e0a030') if q < 0.3 else 'b8433a' if u + v < 0 else '8a2c2a')
+    for x, y in ((12, 11), (24, 15), (17, 18), (19, 8)): dot(d, x, y, 'fff3b0')
+    put(im, outline(d))
+@icon
 def bristle(im):
     s = layer()
     for a in range(0, 360, 45):

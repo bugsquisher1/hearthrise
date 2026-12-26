@@ -13,7 +13,7 @@
 //              g  the plan's ground (a hunt id of OPEN_HUNTS)      r  the stance (RISKS)
 //              w  "Wear upgrades" (COMPANY_LINES.wear_upgrades)     f  "If one falls" (COMPANY_LINES.if_one_falls)
 //              b  the build: '<weapon type>/<road>:<steps>:<Talent>:<Talent>:<bonus ranks>/.../hearth:<attribute>.<n>,<attribute>.<n>'. A Road's
-//                 parts after its steps stand while there is one ('a+b' names a choice that keeps both Talents)
+//                 parts after its steps stand while there is one ('a+b' names a choice that keeps them all)
 //   check    FNV-1a (32 bit) of the payload: a typo or a cut-off paste is refused as damaged. It is no seal (anyone can recompute it);
 //            what stops a tampered code is the decode's own checks against the catalogue, and then the server's
 // DECODE: whitespace dropped (a code wrapped by a chat line), the length bounded, every id looked up in the catalogue (an unknown one is
@@ -103,9 +103,9 @@ function readBuild(text) {
     for (const c of ['c1', 'c2']) {
       if (STEPS.indexOf(c) >= b.steps[id]) break;
       const took = String(parts.shift() || '').split('+');
-      if (took.length > 2 || new Set(took).size !== took.length || !took.every((x) => r[c].some((o) => o.id === x))) return { error: 'unknown_talent' };
+      if ((took.length !== 1 && took.length !== r[c].length) || new Set(took).size !== took.length || !took.every((x) => r[c].some((o) => o.id === x))) return { error: 'unknown_talent' };
       b.picks[id + '.' + c] = took[0];
-      if (took.length === 2) b.both.push(id + '.' + c);
+      if (took.length > 1) b.both.push(id + '.' + c);
     }
     if (parts.length && (parts.length > 1 || !COUNT.test(parts[0]) || b.steps[id] < STEPS.length - 1)) return { error: 'code_bad' };
     if (parts.length) b.bonus[id] = Number(parts[0]);

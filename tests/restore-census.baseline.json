@@ -2202,7 +2202,7 @@
   },
   "hr_hunt_abilities": {
    "class": "seeded",
-   "replay": 91,
+   "replay": 92,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): the hunt abilities (lane, cooldown, mana, rune / ammo cost) the bar check and the instance settle read. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_action_ids": {
@@ -2232,7 +2232,7 @@
   },
   "hr_hunt_condition_metrics": {
    "class": "seeded",
-   "replay": 31,
+   "replay": 32,
    "note": "Catalogue (2026-10-25-action-conditions.sql §1, rows pinned equal to src/data by tests/hunt-core/conditions.mjs sql-rows): the condition metrics a bar slot or stop rule may test (src/data/condition-metrics.js METRICS). Rebuilt from repo, never restored; nothing player-owned. If it came back empty every conditional bar edit is refused (catalogue_missing / bad_metric), loud, never a wrong grant."
   },
   "hr_hunt_config": {
@@ -2293,7 +2293,7 @@
   },
   "hr_hunt_role_rules": {
    "class": "seeded",
-   "replay": 44,
+   "replay": 45,
    "note": "Catalogue (2026-10-25-action-conditions.sql §1, rows pinned equal to src/data by tests/hunt-core/conditions.mjs sql-rows): the role default rule sets the settings view projects (src/data/rule-subjects.js ROLE_RULES). Rebuilt from repo, never restored; nothing player-owned. If it came back empty every conditional bar edit is refused (catalogue_missing / bad_metric), loud, never a wrong grant."
   },
   "hr_hunt_roles": {
@@ -2594,7 +2594,7 @@
   },
   "hr_piece_signatures": {
    "class": "seeded",
-   "replay": 53,
+   "replay": 60,
    "note": "Generated catalogue (1071-trait-pieces-catalogue.generated.sql, tools/gen-trait-pieces.mjs from src/data): every Signature's equip slot. Rebuilt from repo, never restored."
   },
   "hr_piece_traits": {
@@ -2735,12 +2735,12 @@
   },
   "hr_signature_drops": {
    "class": "seeded",
-   "replay": 27,
+   "replay": 34,
    "note": "Generated catalogue (1156-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
   },
   "hr_signature_names": {
    "class": "seeded",
-   "replay": 53,
+   "replay": 60,
    "note": "Catalogue (2961-signature-names.sql, src/data/signatures.js SIGNATURES): each Signature's name, for the lines the server writes. Empty, the clan's chat names a won Signature by its base item. Rebuilt from repo, never restored."
   },
   "hr_signature_rules": {

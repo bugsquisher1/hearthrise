@@ -354,8 +354,26 @@
 {"id":"8dc9f312","on":"2026-12-25","fn":"hr-accrue","bytes":427,"why":"translated page lines the engine carries but never says: sign-up limit, Music and the sound credit (v0.3.50, 0.4 KB; no engine deploy needed for them)"}
 {"id":"15beffdf","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"hr-accrue +15: off-kind weapon share on the merged tree"}
 {"id":"a1d5d9bc","on":"2026-12-25","fn":"hr-accrue","bytes":673,"why":"the Banded Scythe, Javelin and Grimoire: three rows, their stats and lines, and four weapon words"}
+{"id":"fe8cfb21","on":"2026-12-25","fn":"hr-accrue","bytes":4702,"why":"Hammerfall and the Bellowsmouth Wand: src/core/hunt/big-moves.js (the leap and the gather, server-run), their rows and words of rule"}
+{"id":"0f2a5150","on":"2026-12-25","fn":"hr-accrue","bytes":11,"why":"the leap's cast carries its time in the air"}
+{"id":"89391fc5","on":"2026-12-25","fn":"hr-accrue","bytes":425,"why":"every weapon type's interrupt (owner 2026-12-25): a flag on twelve abilities and whose wind-up a cast ends"}
+{"id":"4b1fe98a","on":"2026-12-25","fn":"hr-accrue","bytes":164,"why":"the Bellowsmouth Wand's Fireball lifts whom it catches (src/core/hunt/big-moves.js gather, signatures.js holdMs and tip), about +0.2 KB"}
+{"id":"dc2269fe","on":"2026-12-25","fn":"hr-accrue","bytes":316,"why":"a leap's or a lift's Stun rests four seconds before the next (statuses.js steady, big-moves.js stunFrom)"}
 {"id":"d92c249f","on":"2026-12-25","fn":"hr-accrue","bytes":78,"why":"The Shop's Level 10 shelf lists the Iron Hatchets, Oak Wand, Ironbound Shield and Oak Spellbook (four ids in supply-basics.js)."}
 {"id":"f9396fb7","on":"2026-12-25","fn":"hr-accrue","bytes":357,"why":"a cleared pack stays down until its lap ends (pull-cycle.js doneThisLap)"}
+{"id":"54e93b7d","on":"2026-12-25","fn":"hr-accrue","bytes":960,"why":"the Bellowsmouth lift's own clock and the turn-taking of big moves (src/core/hunt/big-moves.js), 960 bytes"}
+{"id":"79324ac2","on":"2026-12-25","fn":"hr-accrue","bytes":18,"why":"the Bellowsmouth lift's clearer card line, 18 bytes"}
+{"id":"b480ebf0","on":"2026-12-25","fn":"hr-accrue","bytes":898,"why":"Let Fly: Harrow thrown out and back (roads.js LOOP, abilities.js, big-moves.js)"}
+{"id":"7411ab5e","on":"2026-12-25","fn":"hr-accrue","bytes":1771,"why":"the javelins torn back and the staff's wave (big-moves.js, road-rows.js, roads.js): two Talents' rules"}
+{"id":"0b5c6fbd","on":"2026-12-25","fn":"hr-accrue","bytes":2402,"why":"four Talents that change a move (Bowled Over, Short Fuse, Through the Ranks, Loose Binding) live in the engine: the second strike, the throw and the curses that jump on a death"}
+{"id":"7e8b02ba","on":"2026-12-25","fn":"hr-accrue","bytes":149,"why":"Bowled Over bursts on its target and takes everything round it: the shape a Talent gives a move (near)"}
+{"id":"fd945c8a","on":"2026-12-25","fn":"hr-accrue","bytes":399,"why":"Let Fly, Bowled Over and Through the Ranks keep their ability's own cooldown and shape between moves (talent-rows.js shapeNow)"}
+{"id":"42b6eeee","on":"2026-12-25","fn":"hr-accrue","bytes":90,"why":"Bowled Over's burst gives the enemies round its target a share of the hit (roads.js FLING restPm)"}
+{"id":"a2cffc99","on":"2026-12-25","fn":"hr-accrue","bytes":666,"why":"a boss's wind-ups are interrupted at most twice in a row: the count, the firm cast and why it is kept beside the waits (S-395)"}
+{"id":"53d5de39","on":"2026-12-25","fn":"hr-accrue","bytes":234,"why":"a Parry no longer clears a boss's interrupt count, and a hurt boss without a target keeps it"}
+{"id":"b0f29386","on":"2026-12-25","fn":"hr-accrue","bytes":7520,"why":"Six Signatures for the Chain Scythe, Javelin and Grimoire: signature-moves.js, their rows, tips and drop rows, and castExtra in the ability engine"}
+{"id":"052e79ae","on":"2026-12-25","fn":"hr-accrue","bytes":136,"why":"Hammerfall turns the enemy it lands on, when it is on an ally who is no tank"}
+{"id":"eb4ef1f4","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"the leap's hold takes Pinning Throw's field name"}
 {"id":"6c307ed3","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"Gash on the axes' starting bar: one slot in ROLE_RULES (15 bytes)"}
 {"id":"e1397087","on":"2026-12-25","fn":"hr-accrue","bytes":112,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 112 bytes"}
 {"id":"1439f02e","on":"2026-12-25","fn":"hr-accrue","bytes":8,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 120 bytes in all"}
@@ -370,5 +388,8 @@
 {"id":"3eb79994","on":"2026-12-25","fn":"hr-accrue","bytes":118,"why":"upgrade-pick.js: Equip Upgrades counts the Defense a Rare's rarity adds (118 bytes; a Start hands over no free Rare)"}
 {"id":"b83bda5f","on":"2026-12-25","fn":"hr-accrue","bytes":480,"why":"a tank's Challenge renews the shooters it holds (targeting.js renewable, monster-roles.js wanders): the old Hold Fast's place"}
 {"id":"802bdd45","on":"2026-12-25","fn":"hr-accrue","bytes":27,"why":"only the holding tank renews"}
+{"id":"801fb299","on":"2026-12-25","fn":"hr-accrue","bytes":2490,"why":"Shield Throw, the Enemy Attacking rule and what a throw or a leap turned being held (2026-12-25)"}
+{"id":"19398799","on":"2026-12-25","fn":"hr-accrue","bytes":28,"why":"Shield Throw, Enemy Attacking, kept, and Haul In paying on what a Challenge holds on (2026-12-25)"}
 {"id":"1f906932","on":"2026-12-25","fn":"hr-accrue","bytes":676,"why":"the tank's Challenge renews a shooter it holds (Tyler's yes, 2026-12-25): one rule in targeting.js and its reader in monster-roles.js"}
 {"id":"58551c08","on":"2026-12-25","fn":"hr-accrue","bytes":28,"why":"Haul In pays on what a Challenge holds on (2026-12-25)"}
+{"id":"1e1f0d27","on":"2026-12-26","fn":"hr-accrue","bytes":83,"why":"a turned enemy is held by whoever turned it last (2026-12-25)"}

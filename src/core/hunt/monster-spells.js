@@ -25,6 +25,10 @@
 //           'killed' or 'reset', in the very sub-step it happened (dropCasts runs after every blow of the sub-step). A hero's
 //           answer ENDS one the same way (interrupt: the hammer's Stagger, why 'interrupted'), and a PARRIED caster's landing
 //           lands nothing on anyone it covers (statuses.js `parry`, the sword's Parry: why 'parried', a `miss` on each).
+//   A BOSS (a row with `boss`) is interrupted at most ABILITY_RULES.bossInterrupts times in a row: its next cast is `firm` from its start
+//           (the `spell` event says so, so the screen can), no interrupt ends it, and its landing starts the count again. A Parry still turns
+//           its blow, and the count stands: the next cast is firm too, until one goes through. A boss that loses its target while hurt keeps
+//           its count (its waits are forgotten); one that healed whole starts at none. An attack with a Counter is never firm and never counts.
 //   an ATTACK WITH A COUNTER (src/data/foe-attacks.js; its rules are foe-attacks.js's) takes the same path: its one ability stops it, and
 //           neither an interrupt nor a Parry does.
 //   a MEND  (data/monster-spells.js mends; the Krell's Hold design's engine piece 3, the Pyre Priest "mends the dead in his pull")
@@ -52,6 +56,7 @@
 // ============================================================
 
 import { atTier } from './dial.js';
+import { ABILITY_RULES } from '../../data/abilities.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { spellOn, castsOf, specOf, spellHit, marked, mends, hasCounter, SHIELD_BRACE, firstCastSteps, mendCapOf } from '../../data/monster-spells.js';
 import { monsterMaxHit } from '../combat.js';
@@ -73,7 +78,8 @@ import { isEnemy, isAlly, isMonster, isHero } from './sides.js';
 import { queueOn, reactorsOf } from './react-queue.js';
 
 /* spellCds: { spell id: ms until it may start } while the monster is in a fight, a spell it does not name being ready ({} = every
-   spell ready); null = not in a fight, its first casts not drawn yet. cast: its live cast (marks.js), or null. mendCap / mended: a
+   spell ready); null = not in a fight, its first casts not drawn yet; a boss's holds
+   its interrupts in a row beside them (STOPPED). cast: its live cast (marks.js), or null. mendCap / mended: a
    pack's mend book (THE MEND'S CAP; null = none open). */
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['spellCds', 'json'], ['cast', 'json']]),
@@ -107,6 +113,20 @@ function closeBooks(inst) {
   }
 }
 
+/* HOW OFTEN IN A ROW A BOSS WAS INTERRUPTED, kept in its spellCds: a field of its own would move the stored world's shape, which
+   restarts every running hunt (world-state.js decodeStored). No spell's id; a count, never a wait. Below zero while a hurt boss has no
+   target: the same count, with its first casts still to draw (outWaits). */
+const STOPPED = '*stopped';
+const stoppedOf = (u) => (u.spellCds && u.spellCds[STOPPED]) || 0;
+function setStopped(u, n) {
+  if (!u.spellCds || n === stoppedOf(u)) return;
+  const { [STOPPED]: _, ...cds } = u.spellCds;
+  u.spellCds = n ? { ...cds, [STOPPED]: n } : cds;
+}
+
+/* What a monster out of the fight keeps of its spellCds: nothing, or a hurt boss's count alone. */
+const outWaits = (u) => (stoppedOf(u) && u.hp < u.maxHp ? { [STOPPED]: -Math.abs(stoppedOf(u)) } : null);
+
 /* Why a live cast can no longer land, or null: its caster fell, or left the fight (a pack reset clears its target). */
 const outOf = (u) => (!u.alive ? 'killed' : !Number.isInteger(u.target) ? 'reset' : null);
 
@@ -120,11 +140,13 @@ function drop(inst, u, sc, why) {
 /** THE ANSWER THAT ENDS A WIND-UP (abilities.js `interrupts`, the hammer's Stagger; docs/design/redesign/23-spell-audit.md section 4):
     monster `u`'s live cast, a spell or a role's heavy blow, lands nothing, as a fallen caster's lands nothing: `spell_end` with why
     'interrupted', now. Its cooldown runs on from its start (begin set it), so the spell comes back as if it had landed, and its swing
-    clock is the caller's (a push, `pushMs`). AN ATTACK WITH A COUNTER (src/data/foe-attacks.js) ends for its Counter alone: on one, hero
+    clock is the caller's (a push, `pushMs`). A boss's `firm` cast goes on (header). AN ATTACK WITH A COUNTER (src/data/foe-attacks.js) ends for its Counter alone: on one, hero
     `by`'s `ability` changes nothing and says so (foe-attacks.js noEffect). Answers whether a wind-up was ended. Draws nothing. */
 export function interrupt(inst, u, sc, by, ability) {
   if (!u || !u.cast || typeof u.cast !== 'object') return false;
   if (u.cast.counter) { if (!meets(ability, u.cast.counter)) noEffect(sc, by, u, u.cast.s, ability); return false; }
+  if (u.cast.firm === true) return false;
+  if ((rowOf(inst, u.kind) || {}).boss === true) setStopped(u, stoppedOf(u) + 1);
   drop(inst, u, sc, 'interrupted');
   return true;
 }
@@ -166,9 +188,10 @@ function begin(inst, sc, u, id, sp) {
   const t = castTarget(inst, u, sp);
   if (!t) return false;
   const ms = slowedWindup(u, sp.windupMs, inst);
+  const firm = !hasCounter(sp) && stoppedOf(u) >= ABILITY_RULES.bossInterrupts ? { firm: true } : {};
   /* (a mend, and an attack's strike or self, is no shape on the ground: its record is its target's tile) */
   const s = SHAPE_KINDS[sp.shape] ? place(specOf(sp), u, t) : { kind: sp.shape, ox: t.x, oy: t.y, dx: 0, dy: 0, r: 0, len: 0 };
-  u.cast = { s: id, ms, left: ms, kind: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp) ? placed(inst, u, sp, t) : {}) };
+  u.cast = { s: id, ms, left: ms, kind: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp) ? placed(inst, u, sp, t) : {}), ...firm };
   if (sp.hides) staleIndex(inst);
   /* a boss's hasted spell under his enrage line waits less (boss-phases.js spellCdOf); every other spell its row's cdMs */
   u.spellCds = Object.assign({}, u.spellCds || {}, { [id]: spellCdOf(u, id, sp.cdMs) });
@@ -181,7 +204,7 @@ function begin(inst, sc, u, id, sp) {
       if (row && !row.melee) h.aiMs = 0;
     }
   }
-  sc.emit(makeEvent('spell', sc.atMs, { u: u.id, t: t.id, spell: id, shape: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ms, ...(sp.hides ? { hide: true } : {}) }));
+  sc.emit(makeEvent('spell', sc.atMs, { u: u.id, t: t.id, spell: id, shape: s.kind, x: s.ox, y: s.oy, dx: s.dx, dy: s.dy, r: s.r, len: s.len, ms, ...(sp.hides ? { hide: true } : {}), ...firm }));
   /* A WIND-UP AT A HERO (a reaction's `windup`, react-queue.js; lane/signatures-batch-5, Night Carter's Boots): every OTHER hero of its side
      that reacts to one sees it, the hero `t` and the monster `src` (a mend aims at a packmate: no hero, no moment) */
   if (isHero(t)) for (const h of reactorsOf(inst)) if (h !== t && isAlly(h, t)) queueOn(inst, h, 'windup', { t, src: u });
@@ -217,6 +240,7 @@ function land(inst, sc, u, sp) {
   if (hiding(u)) staleIndex(inst);
   u.cast = null;
   restart(u, inst);
+  if (!hasCounter(sp) && !parried) setStopped(u, 0);
   sc.emit(makeEvent('spell_end', sc.atMs, { u: u.id, spell: id, why: parried ? 'parried' : 'landed', hits: mends(sp) ? (mended ? 1 : 0) : parried ? 0 : struck.length }));
   if (parried) { for (const h of struck) sc.emit(makeEvent('miss', sc.atMs, { u: u.id, t: h.id, parried: true })); return; }
   if (mended) {
@@ -278,13 +302,14 @@ export function castSpells(inst, sc) {
     if (!u.alive) continue;
     if (!list.length && !u.cast && !u.spellCds) continue;
     /* out of the fight with nothing winding up: its waits are forgotten, and it draws its first casts again when it joins one */
-    if (!u.cast && !Number.isInteger(u.target)) { u.spellCds = null; continue; }
+    if (!u.cast && !Number.isInteger(u.target)) { u.spellCds = outWaits(u); continue; }
     /* (THE MEND'S CAP: a mender in the fight opens its pack's book) */
     if (mendsIn(list, mrow)) openBook(inst, u);
     if (!u.spellCds) u.spellCds = firstCasts(sc, list, mrow);
+    else if (stoppedOf(u) < 0) u.spellCds = { ...firstCasts(sc, list, mrow), [STOPPED]: -stoppedOf(u) };
     else {
       const next = {};
-      for (const [k, ms] of Object.entries(u.spellCds)) { const left = ms - sc.dtMs; if (left > 0) next[k] = left; }
+      for (const [k, ms] of Object.entries(u.spellCds)) { const left = k === STOPPED ? ms : ms - sc.dtMs; if (left > 0) next[k] = left; }
       u.spellCds = next;
     }
     if (u.cast) {

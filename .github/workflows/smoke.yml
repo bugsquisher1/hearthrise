@@ -8522,7 +8522,7 @@ jobs:
           node tests/shared-supplies.mjs
           node tools/mutant-gate.mjs node tests/shared-supplies.mjs --mutate
       # tests/signature-drop.mjs
-      - name: Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
+      - name: Signatures drop - the 37, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
         background: true
         run: |

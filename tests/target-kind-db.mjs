@@ -8,7 +8,7 @@
 //   TK-1 BOTH PATHS, A HEALER NAMED FIRST: a lone Melee hero at the Mill Cellar, its Target on Weakest (alone, that order takes the
 //        Giant Rats first: 9 of 18 boundaries on a Slime, measured with the read mutant), names the Slime first through the real verb; the
 //        Slime is a HEALER here (it casts a mend on its pull, src/data/monster-spells.js 'mend', planted in the engine's own rows as
-//        tests/hunt-live.mjs LV-KINDS does) and every Cellar monster stands ten times its health so the fights last. Windows settled
+//        tests/hunt-live.mjs LV-KINDS does) and every Cellar monster stands ten times its health, the Slime forty so the fights last. Windows settled
 //        with the browser closed (the tick's `fire` door) and with the hunt viewed (index.ts's hello, the `viewed` door), from one
 //        anchor: at every window boundary where a Slime is in the fight the hero is on a Slime (80%+ of 5+ such boundaries), and the
 //        two doors store the same world and pay the same Level XP.
@@ -55,14 +55,15 @@ const one = async (db, sql, params) => { const r = await db.query(sql, params); 
 const asUser = (db, uid) => db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid]);
 
 /* THE HEALER (the engine's own rows, the module instance src/core imports with the build's ?v=; tests/hunt-live.mjs LV-KINDS): the
-   Cellar's Slime mends its pull, and every Cellar monster stands ten times its health. Set once for the process, every door alike. */
+   Cellar's Slime mends its pull, and every Cellar monster stands ten times its health, the Slime forty. Set once for the process, every door alike. */
 const V = sourceQuery(ROOT);
 const ENGINE_MONSTERS = (await import(pathToFileURL(join(ROOT, 'src', 'data', 'monsters.js')).href + V)).MONSTERS;
 const ENGINE_SPELLS = await import(pathToFileURL(join(ROOT, 'src', 'data', 'monster-spells.js')).href + V);
 const MEND = 'tk_mend';
 ENGINE_SPELLS.MONSTER_SPELLS[MEND] = { n: 'Test Mend', shape: 'mend', range: 4, windupMs: 1200, cdMs: 4000, hitPm: 1000, element: null };
 ENGINE_SPELLS.SPELL_SWITCH.live = true;
-for (const k of ['rat', HEALER, OTHER]) ENGINE_MONSTERS[k].hp *= 10;
+for (const k of ['rat', OTHER]) ENGINE_MONSTERS[k].hp *= 10;
+ENGINE_MONSTERS[HEALER].hp *= 40;   // it stays above a Rat's to its death: gear counts twice (2026-12-25), and a Slime half fallen was the Weakest by itself
 ENGINE_MONSTERS[HEALER].spells = [MEND];
 
 /* One hero at the Cellar naming the healer first, through one door: the boundaries where a Slime was in the fight, those where the
@@ -104,7 +105,7 @@ async function bothPaths(boot) {
   for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) {
     const pct = r.n.with ? Math.round((100 * r.n.on) / r.n.with) : 0;
     console.log(`  TK-1 ${name}: on a Slime at ${r.n.on} of ${r.n.with} boundaries with one in the fight (${pct}%), ${r.xp} Level XP`);
-    if (r.n.with < 5 || pct < 80) problems.push(`TK-1 ${name}: the hero naming the healer first was on one at ${r.n.on} of ${r.n.with} boundaries with one in the fight (want 5+, 80%+)`);
+    if (r.n.with < 5 || pct < 90) problems.push(`TK-1 ${name}: the hero naming the healer first was on one at ${r.n.on} of ${r.n.with} boundaries with one in the fight (want 5+, 90%+)`);
     if (!(r.xp > 0)) problems.push('TK-1 ' + name + ': no Level XP was paid');
   }
   if (closed.world !== viewed.world) problems.push('TK-1 the two doors stored different worlds');

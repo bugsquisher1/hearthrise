@@ -27,6 +27,7 @@ export const TRIALS = {
   fight: 'Walcz: {boss}',
   fighting: 'Trwa walka',
   last_try: 'Ostatnia próba',
+  best_try: 'Najlepsza próba',
   score: 'Wynik',
   fight_n: 'Walka {n}',
   new_best: 'Nowy rekord',

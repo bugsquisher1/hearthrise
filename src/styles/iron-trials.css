@@ -4,11 +4,13 @@
    ════════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] .hs-win[data-hs-win="trials"] > .ik-fire .ik-coals::before { background: url('../../assets/ui/iron/kit/fire-m-l.png') 0 100% / auto 100% no-repeat; }
 :root[data-ui="iron"] .hs-win[data-hs-win="trials"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
-:root[data-ui="iron"] .trl-in { display: grid; grid-template-columns: 622px 400px; column-gap: 24px; min-height: 0; }
+:root[data-ui="iron"] .trl { display: flex; flex-direction: column; min-height: 0; }
+:root[data-ui="iron"] .trl-in { display: grid; grid-template: minmax(0, 1fr) / 622px 400px; column-gap: 24px; min-height: 0; }
+:root[data-ui="iron"] .trl-left > * { flex: none; }
 :root[data-ui="iron"] .trl :is(.trl-left, .trl-right) { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
-/* the boss in his room */
-:root[data-ui="iron"] .trl-room { flex: none; position: relative; height: 224px; overflow: hidden; background: var(--k-void); }
+/* the boss in his room: he gives up his top where the window is short, so the press never leaves the screen */
+:root[data-ui="iron"] .trl-left > .trl-room { flex: 0 1 224px; position: relative; min-height: 56px; overflow: hidden; background: var(--k-void); }
 :root[data-ui="iron"] .trl-room > canvas { position: absolute; left: 0; bottom: 0; display: block; }
 :root[data-ui="iron"] .trl-name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0 2px; }
 :root[data-ui="iron"] .trl-name > h3 { font: 700 var(--t-h1)/1.15 var(--f-display); color: var(--k-value); }
@@ -76,8 +78,7 @@
 :root[data-ui="iron"] .trl .trl-rk { grid-template-columns: 40px minmax(0, 1fr) auto 84px; }
 :root[data-ui="iron"] .trl-pay { flex: none; margin-top: 8px; }
 
-/* a short screen: the room gives up its top, and the heroes on the steps stand at half their size */
-:root[data-ui="iron"] .trl[data-short] .trl-room { height: 150px; }
+/* a short screen: the heroes on the steps stand at half their size */
 :root[data-ui="iron"] .trl[data-short] .so-steps { height: 150px; background-position-y: -72px; }
 :root[data-ui="iron"] .trl[data-short] .so-steps > * { margin-top: -72px; }
 :root[data-ui="iron"] .trl[data-short] .so-steps > .so-torch { margin-top: -24px; }
@@ -85,5 +86,4 @@
 :root[data-ui="iron"] .trl[data-short] .so-step[data-i="1"] > .so-step-f { top: 54px; }
 :root[data-ui="iron"] .trl[data-short] .so-step[data-i="2"] > .so-step-f { top: 62px; }
 :root[data-ui="iron"] .trl[data-short] .so-step-f > .so-hero { width: 128px; height: 128px; }
-:root[data-ui="iron"] .trl[data-short="hunt"] .trl-room { height: 96px; }
 :root[data-ui="iron"] .trl[data-short="hunt"] .so-steps { display: none; }

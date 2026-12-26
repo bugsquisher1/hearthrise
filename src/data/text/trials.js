@@ -31,6 +31,7 @@ export const TRIALS_TEXT = Object.freeze({
   fighting: 'Fighting',
   /* the last try */
   last_try: 'Last Try',
+  best_try: 'Best Try',
   score: 'Score',
   fight_n: 'Fight {n}',
   new_best: 'New Best',

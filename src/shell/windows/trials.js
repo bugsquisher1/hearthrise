@@ -102,7 +102,7 @@ function lastHtml(s) {
   const l = s.last && s.last.board === s.board ? s.last : null;
   if (!l) return '';
   const top = Math.max(...l.fights);
-  return IK.sec(t(l.saved ? 'trials.watch_best' : 'trials.last_try')) + '<div class="trl-five">' + l.fights.map((f, i) => '<div class="' + (f === top ? 'is-top' : '') + '"><span>' + esc(t('trials.fight_n', { n: i + 1 })) + '</span><b>' + esc(scoreWords(s.board, f)) + '</b></div>').join('')
+  return IK.sec(t(l.saved ? 'trials.best_try' : 'trials.last_try')) + '<div class="trl-five">' + l.fights.map((f, i) => '<div class="' + (f === top ? 'is-top' : '') + '"><span>' + esc(t('trials.fight_n', { n: i + 1 })) + '</span><b>' + esc(scoreWords(s.board, f)) + '</b></div>').join('')
     + '<div class="is-sum"><span>' + esc(t(l.best ? 'trials.new_best' : 'trials.score')) + '</span><b>' + esc(scoreWords(s.board, l.score)) + '</b></div></div>'
     + (l.title ? IK.row(t('trials.title_got'), titleName(l.title), { tone: 'gold' }) : '') + (l.note ? '<p class="trl-note">' + esc(l.note) + '</p>' : '');
 }

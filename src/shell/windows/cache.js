@@ -325,7 +325,7 @@ async function openPile(ctx, sc, again) {
     const left = a.stop ? null : stackAt(unlockedOf(stacksOf(heroesOf(ctx))), sc.at), why = left ? cacheOffWhy({ cs: left.cs }, cachesOf(left.cs), left.item) : '';
     return [left ? t('early.cb_quick_done', { count: whole(sc.opened), gold: gold(sc.spent) }) : '', why, storedWords([...stored])].filter(Boolean).join(' ');
   }, ctx.character);
-  if (!r.stop) { sc.run = false; again(); }
+  if (!('stop' in r && r.stop)) { sc.run = false; again(); }
 }
 
 /* the press on a reward: it is kept, then the run's next caches open */

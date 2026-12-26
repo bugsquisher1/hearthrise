@@ -110,8 +110,10 @@ export function setSellRest(account, cs, on) {
   return sendRule(account, cs, { ...(f.stoke || {}), keep: f.keep, sell_rest: on }, { sellRest: on });
 }
 
-/** Which Bones a hunt's start may burn: `on` the switch, `keep` how many always stay (either one alone, or both). Resolves { ok: true } or the refusal. */
-export function setSpareBones(account, cs, { on, keep }) {
+/** Which Bones a hunt's start may burn: `on` the switch, `keep` how many always stay (either one alone, or both). Resolves { ok: true } or the refusal.
+    @param {any} account @param {any} cs @param {{ on?: boolean, keep?: number }} change */
+export function setSpareBones(account, cs, change) {
+  const { on, keep } = change;
   const f = flameOf(cs), part = {};
   if (typeof on === 'boolean') part.burn_bones = on;
   if (keep !== undefined) part.keep_bones = keep;

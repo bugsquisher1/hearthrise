@@ -25,10 +25,16 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Kiara owns The Copper Tankard.** Click her by the tavern door to talk.
 
+**Open a pile of caches at once.** Quick Open keeps the reward with the highest Shop Value from each cache. It stops at Rares and upgrades so you can choose. Click a cache in your bag to find it.
+
+**Burn your spare Bones.** Auto-Burn can now use Bones too. When a hunt begins, Bones above the amount you keep burn on the Great Hearth and raise your Luck. At first, it keeps every Bone you have now. Change the amount or turn it off at the Great Hearth.
+
 **Smaller fixes.**
 - Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
 - Hunts opens on the ground recommended for your party, even when a tip talks about an easier one.
 - Trait Effects no longer shows odd symbols in place of apostrophes.
+- On a small laptop screen, Hunts now shows the ground you clicked while you hunt.
+- Hit Chance and long ground names are no longer cut short.
 
 ## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
 

@@ -13,7 +13,9 @@
     1
   ],
   "lift": 2,
-  "lift_into": { "shadow": "earth" },
+  "lift_into": {
+    "shadow": "earth"
+  },
   "anims": [
     {
       "name": "idle",

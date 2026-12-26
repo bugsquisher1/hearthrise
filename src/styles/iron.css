@@ -491,14 +491,14 @@
   font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
 /* ── the marks on a square of gear (src/shell/widgets/gear-marks.js) ── */
-:root[data-ui="iron"] .gm { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+:root[data-ui="iron"] .gm-marks { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 :root[data-ui="iron"] .ik-sock.has-gm .hw-need { display: none; }   /* the Item Level turned red says it */
 :root[data-ui="iron"] .gm-il { position: absolute; left: calc(2 * var(--m-ap)); bottom: var(--m-ap); font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-head);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .gm-il.is-fine { color: var(--k-lamp-1); }
 :root[data-ui="iron"] .gm-il.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] :is(.gm-cut, .gm-up, .gm-who) { image-rendering: pixelated; }
-:root[data-ui="iron"] .gm > :is(.gm-cut, .gm-up, .gm-who) { position: absolute; top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .gm-marks > :is(.gm-cut, .gm-up, .gm-who) { position: absolute; top: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .gm-cut { left: calc(2 * var(--m-ap)); width: 14px; height: 14px; background: 0 0 / 64px 64px no-repeat; background-position: -50px -50px; }   /* the cut's own mark, off its icon's corner */
 :root[data-ui="iron"] .gm-cut.is-reinforced { background-image: url('../../assets/icons-bundle/pixel/items/steel_boots_reinforced.png'); }
 :root[data-ui="iron"] .gm-cut.is-fitted { background-image: url('../../assets/icons-bundle/pixel/items/steel_boots_fitted.png'); }

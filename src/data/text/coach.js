@@ -77,7 +77,7 @@ export const COACH_TEXT = Object.freeze({
   pg_abilities_t: 'The Action Bar',
   pg_abilities: 'These are the hero\'s abilities. They\'re used automatically, and each one costs Mana.',
   pg_spiders_t: 'Spiders Ahead',
-  pg_spiders: 'The next room is full of spiders that attack together. That calls for an ability made for a crowd.',
+  pg_spiders: 'Spiders come next, and they attack together. That calls for an ability made for a crowd.',
   pg_gnawler_t: 'The Gnawler',
   pg_gnawler: 'This is a boss: far tougher than any rat. Before his heavy bite he rears up, and the bite hurts.',
   pg_interrupt_t: 'Interrupts',

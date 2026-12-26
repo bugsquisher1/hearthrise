@@ -232,7 +232,7 @@ export const COACH = {
   pg_abilities_t: 'A Barra de Ação',
   pg_abilities: 'Estas são as habilidades do herói. Elas são usadas automaticamente, e cada uma custa Mana.',
   pg_spiders_t: 'Aranhas à Frente',
-  pg_spiders: 'A próxima sala está cheia de aranhas que atacam juntas. Use uma habilidade que atinja vários inimigos.',
+  pg_spiders: 'As aranhas vêm a seguir e atacam juntas. Use uma habilidade que atinja vários inimigos.',
   pg_gnawler_t: 'O Roedor',
   pg_gnawler: 'Este é um chefe, muito mais forte que um rato. Ele se ergue antes da mordida pesada, que dói bastante.',
   pg_interrupt_t: 'Interrupções',

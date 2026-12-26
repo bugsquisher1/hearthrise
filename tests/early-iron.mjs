@@ -493,7 +493,7 @@ async function reportRule({ fails, open, shot }) {
     await shot(o.page, 'early-report');
     const say = await text(o.page, HS);
     if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists tasks, Seals or stamina: ' + say.slice(0, 900));
-    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the boss they are for', /The Gnawler waits in the last room/],
+    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the boss they are for', /The Gnawler is too strong for one hero/],
       ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
       if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
     const cut = await o.page.evaluate((w) => { const box = document.querySelector(w.trim()).getBoundingClientRect(); return [...document.querySelectorAll(w + ':is(.rn-next, .rn-party, .hsum-actions) *')].filter((e) => e.getClientRects().length && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().bottom > box.bottom)).map((e) => e.textContent.trim().slice(0, 40)); }, HS);

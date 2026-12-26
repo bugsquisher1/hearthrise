@@ -533,3 +533,4 @@
 {"id":"7604ba1b","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-185}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -185"}
 {"id":"f8d2746f","on":"2026-12-26","move":{"town":{"gzipBytes":89}},"why":"v0.3.52: the names Updraft and Let It Fly, three Talents shown at once, the Great Hearth's places (0.1 KB)"}
 {"id":"759b1e6d","on":"2026-12-26","move":{"sign-in":{"gzipBytes":116},"town":{"gzipBytes":116}},"why":"The First Adventure on the noon set: the tutorial's look at sign-in and its cards at the first screen, 0.1 KB each"}
+{"id":"488c82de","on":"2026-12-26","move":{"sign-in":{"gzipBytes":92},"town":{"gzipBytes":12048}},"why":"the redrawn town (its painted ground, river, trees and roofs) joins the tutorial and Talent Trees"}

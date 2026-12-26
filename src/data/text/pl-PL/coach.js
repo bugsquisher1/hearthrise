@@ -232,7 +232,7 @@ export const COACH = {
   pg_abilities_t: 'Pasek akcji',
   pg_abilities: 'To zdolności bohatera. Są używane automatycznie, a każda kosztuje manę.',
   pg_spiders_t: 'Uwaga, pająki',
-  pg_spiders: 'Następna komnata jest pełna pająków, które atakują razem. Przyda się zdolność na wielu wrogów.',
+  pg_spiders: 'Teraz czas na pająki, które atakują razem. Przyda się zdolność na wielu wrogów.',
   pg_gnawler_t: 'Gryzoń',
   pg_gnawler: 'To boss, dużo groźniejszy od szczura. Przed mocnym ugryzieniem staje na tylnych łapach.',
   pg_interrupt_t: 'Przerywanie ataków',

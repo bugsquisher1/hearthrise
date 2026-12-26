@@ -347,12 +347,6 @@ async function fightArm(boot) {
   if (v.ok !== true) return [...bad, 'CB-HOURS the next week\'s Call answered ' + short(v)];
   v = await enter(db, A);
   if (v.ok !== true) return [...bad, 'CB-HOURS the next week\'s door answered ' + JSON.stringify(v).slice(0, 300)];
-  /* a settle adds to what the member's falls made before it */
-  const HERE = 'where fight_id = (select id from public.hr_clan_boss_fights where closed_at is null)';
-  await db.query('update public.hr_clan_boss_fighters set fight_ms = 0, milli = 5000 ' + HERE);
-  await one(db, `select public.hr_clan_boss_credit(null, $1, now() - interval '1 hour', now(), $2::jsonb)`, [calledStep(40, EVENT_GROUNDS[ROOM]), JSON.stringify([{ user: A, slot: 0, delta: { journal: { meta: { kills: 10 } } } }])]);
-  const added = await num(db, 'select max(milli) from public.hr_clan_boss_fighters ' + HERE);
-  if (!(added > 5000)) bad.push('CB-FIGHT 10 falls on top of 5 points left the member at ' + added + ' thousandths');
   await db.query('update public.hr_clan_boss_fighters set fight_ms = $1, milli = 5000 where fight_id = (select id from public.hr_clan_boss_fights where closed_at is null)', [c.capHours * HOUR]);
   await one(db, `select public.hr_clan_boss_credit(null, $1, now() - interval '1 hour', now(), $2::jsonb)`, [calledStep(40, EVENT_GROUNDS[ROOM]), JSON.stringify([{ user: A, slot: 0, delta: { journal: { meta: { kills: 10 } } } }])]);
   await tick(db);
@@ -360,6 +354,12 @@ async function fightArm(boot) {
   if (Number(over.milli) !== 5000 || await num(db, 'select count(*) from public.hunt_sessions where user_id = $1 and ended_at is null and leave_at is null', [A])) bad.push('CB-HOURS past the eighth hour the member reads ' + JSON.stringify(over));
   v = await enter(db, A);
   if (v.error !== 'clan_boss_hours') bad.push('CB-HOURS the door after eight hours answered ' + short(v));
+  /* a settle adds to what the member's falls made before it */
+  const HERE = 'where fight_id = (select id from public.hr_clan_boss_fights where closed_at is null)';
+  await db.query('update public.hr_clan_boss_fighters set fight_ms = 0, milli = 5000 ' + HERE);
+  await one(db, `select public.hr_clan_boss_credit(null, $1, now() - interval '1 hour', now(), $2::jsonb)`, [calledStep(40, EVENT_GROUNDS[ROOM]), JSON.stringify([{ user: A, slot: 0, delta: { journal: { meta: { kills: 10 } } } }])]);
+  const added = await num(db, 'select max(milli) from public.hr_clan_boss_fighters ' + HERE);
+  if (!(added > 5000)) bad.push('CB-FIGHT 10 falls on top of 5 points left the member at ' + added + ' thousandths');
   return bad;
 }
 

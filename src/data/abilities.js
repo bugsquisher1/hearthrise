@@ -94,6 +94,12 @@
 //   pair: THE EARLY ROW THIS LATE ONE STANDS IN A PAIR WITH (owner 2026-12-23): both of its weapon type and its `type`. A bar plays ONE of a
 //     pair, the first that stands on it (src/core/hunt/conditions.js placeBar, the server's rule), and picking one in Configure Action takes the
 //     other's slot. pairOf below. (A later row needs no `base`: no hero that has it is in its first hours)
+//   tree: THE TALENT TREE THAT TEACHES THE ROW (src/data/roads.js; Tyler, 2026-12-26: a Talent that adds a skill and "blocks the use of a different
+//     skill"), from its step TREE_SKILL_STEP: a big move of its own beside its `pair`, whose two rows it blocks while it stands on the bar (rivalsOf). A hero
+//     that has not learned it plays the early row in its slot (learnedMove). Whatever names the pair's moves does not name it (isMove)
+//   calls: true = every other hero that reaches the target strikes it with a basic attack of its own (All Together)
+//   topplesMs: how long the target is down, a Brute and a Warder too, never a boss (Topple)
+//   shownMs: how long its swing is in the air on screen before the blow lands (src/hunt-view/big-moves.js); the fight itself never waits
 //   again: true = once the monster it struck falls, by any hand, it is ready again (Press On). selfStacks: how many stacks its selfStatus lands with (Measured Guard).
 //   costHpPm: permille of the caster's max Health a cast costs, taken as it fires and never while the caster holds under twice it (Red Wager)
 //   sheds: true = the cast turns every monster on the caster that no Challenge holds onto the rest of the party (Slip Away; targeting.js shedFrom)
@@ -247,6 +253,10 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'shield_throw', n: 'Shield Throw', type: 'control', disciplines: ['shield'], party: true, lane: 'support', cdMs: 15000, mana: 10, unlock: 30,
     target: 'enemy', reach: 7, hitPm: 700, base: [7, 13], interrupts: true, stunMs: 2000, turnsMs: 10000, keeps: true, tossMs: 640,
     trigger: [{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }] }),
+  /* GIVE IT BACK, the Gatehouse's (`tree`): the shield takes hits for five seconds, then everything round the tank takes them back (statuses.js
+     `releases`: each blow taken is one more share, up to its limit). */
+  ab({ id: 'give_it_back', n: 'Give It Back', type: 'rune', pair: 'flame_strike', tree: 'gatehouse', disciplines: ['shield'], party: true, lane: 'support', cdMs: 20000, mana: 14,
+    target: 'self', selfStatus: 'holding_back', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
   /* ── the sword alone: one monster and small groups (owner 2026-12-23: "smaller encounters and sustained single-target combat"). ──
      LUNGE opens a monster up: the hero lands 40% more on it until Lunge strikes another first, so the longer the duel the more it gives.
      CROSS CUT reaches three and lands 60% harder with three or fewer monsters in the fight. Neither raises a base number. MEASURED (two
@@ -302,6 +312,9 @@ export const ABILITIES = Object.freeze([
     target: 'line', len: 4, maxHits: 4, hitPm: 1000 }),
   ab({ id: 'grudge', n: 'Grudge', type: 'recovery', pair: 'dig_in', disciplines: ['club'], lane: 'support', cdMs: 12000, mana: 10, unlock: 50,
     target: 'self', selfStatus: 'grudge', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* TOPPLE, the Siege's (`tree`): one swing, and a Brute is on the ground. */
+  ab({ id: 'topple', n: 'Topple', type: 'area', pair: 'turning_cut', tree: 'siege', disciplines: ['club'], lane: 'offense', cdMs: 16000, mana: 16,
+    target: 'enemy', prefers: ['brute'], hitPm: 2300, topplesMs: 2500, shownMs: 380, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the two axes: big groups, living off what they cut (owner 2026-12-23: "dense groups through bleeding and self-sustain"). ──
      HARROW (from Sweeping Blow) hits everything beside the hero, 40% harder on what bleeds. RED HARVEST (from Mend) hits the same ring and
      gives 40% of what it took back as Health. */
@@ -379,6 +392,9 @@ export const ABILITIES = Object.freeze([
     rune: 'chalked_fire_rune', ammo: 1, target: 'area', hitPm: 300, base: [3, 5], element: 'ember', patch: 'pot_fire', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'take_cover', n: 'Take Cover', type: 'recovery', takes: 'mend', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, target: 'self',
     shieldPm: 2200, base: 30, whenBelowPct: 60 }),
+  /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it at the same moment. */
+  ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: 20000, mana: 20, ammo: 1,
+    target: 'enemy', hitPm: 2400, calls: true, shownMs: 460, trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* THE CROSSBOW'S LATE THREE (owner's yes 2026-12-23), each the later half of a pair. CALTROPS: a patch of ground that cuts and slows. LIMEPOT: poison on
      each monster it breaks over, wherever that monster goes, where Firepot burns the ground. DUG IN: six seconds of double speed, taking more. */
   ab({ id: 'caltrops', n: 'Caltrops', type: 'area', pair: 'skewer', disciplines: ['crossbow'], lane: 'offense', cdMs: 10000, mana: 10, ammo: 1, unlock: 25,
@@ -639,7 +655,7 @@ export function areaSpec(row) {
 /** IS ability `id` THE MOVE `name`: itself, the row that took over from it (`takes`), or the later half of the pair it stands in (`pair`). Whatever
     names a move by id (a talent, a Signature, a next cast raised, a condition, a saved bar) asks here, so a name written for a shared move works on
     the weapon's own, and one written for Fireball works on the Hailfall in its place: picking the other of a pair turns nothing off. */
-export const isMove = (id, name) => id === name || (typeof name === 'string' && !!ABILITIES[id] && (ABILITIES[id].takes === name || (!!ABILITIES[id].pair && isMove(ABILITIES[id].pair, name))));
+export const isMove = (id, name) => id === name || (typeof name === 'string' && !!ABILITIES[id] && (ABILITIES[id].takes === name || (!!ABILITIES[id].pair && !ABILITIES[id].tree && isMove(ABILITIES[id].pair, name))));
 /** The ids that answer to the move `name`: itself first, then each other row that is it (isMove). */
 export const movesNamed = (name) => NAMED[name] || (NAMED[name] = Object.freeze([name, ...Object.keys(ABILITIES).filter((id) => id !== name && isMove(id, name))]));
 const NAMED = Object.create(null);
@@ -655,7 +671,17 @@ export function moveOf(d, id) {
 export const pairOf = (id) => (ABILITIES[id] ? ABILITIES[id].pair || (PAIRED[id] ? id : null) : null);
 /** The other of `id`'s pair, or null. */
 export const pairedWith = (id) => (ABILITIES[id] && ABILITIES[id].pair) || PAIRED[id] || null;
-const PAIRED = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => r.pair).map((r) => [r.pair, r.id])));
+const PAIRED = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => r.pair && !r.tree).map((r) => [r.pair, r.id])));
+/** EVERY MOVE ability `id` shares its place with: the other of its pair, and the big move a Talent Tree teaches beside the two (`tree`). A bar plays one of them. */
+export const rivalsOf = (id) => RIVALS[id] || NO_RIVALS;
+const NO_RIVALS = Object.freeze([]);
+const RIVALS = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((r) => pairOf(r.id)).map((r) => [r.id,
+  Object.freeze(Object.values(ABILITIES).filter((o) => o !== r && pairOf(o.id) === pairOf(r.id)).map((o) => o.id))])));
+/** The step of its tree a `tree` row is learned at. */
+export const TREE_SKILL_STEP = 8;
+/** MOVE `id` AS A HERO WITH `steps` ({ tree: steps learned } of the weapon in its hands) PLAYS IT: a tree's big move it has not learned (or has reset) is the
+    early row of its pair. */
+export const learnedMove = (id, steps) => (ABILITIES[id] && ABILITIES[id].tree && !(steps && steps[ABILITIES[id].tree] >= TREE_SKILL_STEP) ? ABILITIES[id].pair : id);
 /** A saved slot's `action` as the move `to` plays it: its id, and no rune's words (`own`, `onEmpty`, `store`) on a move that spends none, which
     the slot check refuses (a Staff's Purifying Spring read as a shield's Stand Fast; the server's hr_hunt_place_bar does the same). */
 export function actionAs(action, to) {

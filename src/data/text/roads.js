@@ -214,6 +214,10 @@ export const ROADS_TEXT = Object.freeze({
   /* the Roads */
   no_road: 'No Talent Tree',
   upper: 'Upper Talents',
+  skill: 'New Ability',
+  skill_add: 'Add to Action Bar',
+  skill_on: 'On Action Bar',
+  skill_quiet: 'Stops Working',
   one_road: 'One Talent Tree',
   two_roads: 'Two Talent Trees',
   one_road_type: 'One Talent Tree per Weapon Type',

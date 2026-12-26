@@ -84,6 +84,7 @@ const DRAW = {
   row: (p) => line(p.label, p.value, p.tone),
   change: (p) => '<p class="hw-row"><span>' + esc(p.label) + '</span><b>' + esc(p.from) + ' › <em class="is-' + (p.good ? 'gain' : 'loss') + '">' + esc(p.to) + '</em></b></p>',
   option: (p) => '<button type="button" class="rw-option' + (p.learn ? ' is-open' : '') + (p.on ? ' is-sel' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.badge ? '<small>' + esc(p.badge) + '</small>' : '') + '</b>' + p.lines.map((l) => '<span>' + esc(l) + '</span>').join('') + '</button>',
+  skill: (p) => '<p class="rw-fx"><b>' + esc(p.name) + '</b>' + (p.badge ? ' <small>' + esc(p.badge) + '</small>' : '') + '<br>' + esc(p.text) + '</p>',
   act: (p) => '<div class="rw-act"><p>' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + (p.choice === 'open' ? '' : press(p.label, p.act, p)) + '</div>',
   choice: (p) => '<button type="button" class="rw-option' + (p.on ? ' is-sel' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.value ? '<small>' + esc(p.value) + '</small>' : '') + '</b><span class="rw-two">' + esc(p.small) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</span>'
     + (p.facts || []).map(([k, x, tone]) => '<span>' + esc(k) + ' <em class="is-' + tone + '">' + esc(x) + '</em></span>').join('') + '</button>',

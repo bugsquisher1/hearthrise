@@ -18,6 +18,7 @@ import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
 import { refusalText, runIntent } from '../../intent-words.js';
 import { atRank, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
+import { putTreeSkill } from '../../bar-assign.js';
 import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
 import { followed, quoteOf, savedRow } from './pops.js';
 
@@ -112,6 +113,7 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-take': sc.pick = el.getAttribute('data-pick') || sc.pick; take(ctx, sc, v, repaint, o); return true;
     case 'tl-commit': { const p = pressOf(v, sc); shut(sc); if (p && !p.block) learn(ctx, sc, v, p, repaint, o); else repaint(); return true; }
     case 'tl-both': { const { id, n } = pickOf(sc.sel); learn(ctx, sc, v, { kind: 'both', id, k: n, build: withBoth(v.b, id, STEPS[n]) }, repaint, o); return true; }
+    case 'tl-skill': { const id = el.getAttribute('data-skill'); run(() => putTreeSkill(cs, id), () => ''); return true; }
     case 'tl-drop': drop(sc, v); sc.pick = null; repaint(); return true;
     case 'tl-favored': { const { id } = pickOf(sc.sel); run(() => learnTalents(who, cs, v.weapon, v.own, v.own.hearth, id), () => ''); return true; }
     /* ── the foot and its panels ── */

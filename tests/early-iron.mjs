@@ -1369,7 +1369,7 @@ const MUTANTS = [
   ['EI-13 the column asks again for what was trimmed off it (H93)', 'src/shell/windows/hunt-summary-iron.js', 'rows = rowsTall(left, view), rest', 'rows = cols.clientHeight - left.clientHeight + rowsTall(left, view), rest'],
   ['EI-13 a scrollbar takes the room of the lines (H93)', 'src/styles/report.css', 'overflow-y: auto; scrollbar-gutter: stable;', 'overflow-y: auto;'],
   ['EI-13 the last row\'s margin is left out', 'src/shell/windows/hunt-summary-iron.js', ' + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)', ''],
-  ['EI-13 the Seals\' row goes while they open', 'src/shell/windows/report-side.js', 'finds.length + st.hold.size > 0', 'finds.length > 0'],
+  ['EI-13 the Seals\' row goes while they open', 'src/shell/windows/report-side.js', '!any && !st.shelf && (folded || !found)', '!(stacks.length + finds.length)'],
   ['EI-14 the older hunt read last is the next report (H92)', 'src/shell/windows/hunt-summary-iron.js', "if (!ctx.wm.cameBack('hunt-summary')) sc.pick = null;", ''],
   ['EI-14 the Inventory loses the hunt being read', 'src/shell/window-manager.js', 'if (returning) cameBack.add(id); else cameBack.delete(id);', ''],
   ['EI-12 the lowered Risk is looked for in the Depth', 'src/shell/windows/report-side.js', 'falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null', 'falls.length ? depthOf(cur, cards) : null'],
@@ -1433,7 +1433,8 @@ const MUTANTS = [
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
   ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],
-  ['EI-9 the hat on its way is not said', 'src/shell/windows/report-stage.js', "t(coming ? 'summary.rr_coming' : 'summary.rr_worn')", "t('summary.rr_worn')"],
+  /* (a find on its way left the sheet on 2026-12-25, so the sheet has no word for it to lose: what can go wrong is that it stays) */
+  ['EI-9 the hat on its way is still offered', 'src/shell/windows/report-stage.js', '&& !p.escrow && !going.has(p.id)', '&& !p.escrow'],
   ['EI-24 a return keeps its upgrades to itself', 'src/shell/windows/report-gear.js', "prop(b, 'hidden', !p && !mine);", "prop(b, 'hidden', true);"],
   ['EI-24 the hunt is left for what it lets on', 'src/shell/windows/report-gear.js', "g.now.length || g.coming.length ? {", 'false ? {'],
   ['EI-24 the way out stands under the pointer at once', 'src/shell/windows/report-gear.js', 'g.now.length || g.coming.length', 'g.now.length'],

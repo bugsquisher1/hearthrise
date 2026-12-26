@@ -183,7 +183,7 @@ export const EARLY = {
   gs_talents: 'Abra Talentos. O número no botão mostra os Pontos de Talento disponíveis.',
   gs_tree: 'Do Nível {level} ao Nível {to}, cada novo Nível concede um Ponto de Talento. Gaste pontos para liberar talentos e fortalecer habilidades.',
   gs_on: 'Avançar',
-  gs_auto: 'Ative a Distribuição Automática e escolha um Caminho. Os pontos disponíveis e os dos próximos Níveis vão primeiro para esse Caminho, depois para os outros. Redefinir os Talentos é grátis até o Nível {level}.',
+  gs_auto: 'Ative a Distribuição Automática e escolha uma Árvore de Talentos. Os pontos disponíveis e os dos próximos Níveis vão primeiro para essa Árvore, depois para as outras. Redefinir os Talentos é grátis até o Nível {level}.',
   gs_tasks: 'Abra Tarefas e pressione Quadro de Tarefas.',
   gs_tank: 'Desafio força os inimigos próximos a atacar {name} em vez do resto do grupo. Pressione {name} na lista do Grupo para ver na Barra de Ação.',
   gs_bars: 'Pressione {name} na lista do Grupo para ajustar a Barra de Ação e as Regras de Combate.',

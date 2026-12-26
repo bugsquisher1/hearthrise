@@ -262,9 +262,10 @@ export function followTrail(inst) {
     i++;
     if (!u.alive || Number.isInteger(u.target)) continue;
     const idx = t.length - 1 - i * HUNT_TUNING.trailSpacing;
-    if (idx < 0) continue;
-    const [tx, ty] = t[idx];
-    const cut = cheb({ x: tx, y: ty }, k) > HUNT_TUNING.regroupRadius;
+    /* (no slot yet on a short trail, 2026-12-26: past the leader's reach it walks to him) */
+    if (idx < 0 && cheb(u, k) <= HUNT_TUNING.regroupRadius) continue;
+    const [tx, ty] = t[Math.max(0, idx)];
+    const cut = idx < 0 || cheb({ x: tx, y: ty }, k) > HUNT_TUNING.regroupRadius;
     if (!cut && u.x === tx && u.y === ty) continue;
     if (cheb(u, k) <= HUNT_TUNING.regroupRadius && dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y)) { if (u.path.length) clearGoal(u); continue; }
     if (u.repathMs > 0 && u.path.length) continue;

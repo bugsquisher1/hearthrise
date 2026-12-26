@@ -41,7 +41,7 @@ export const SHARE = {
   news_030_risk: 'Risco: Cauteloso, Firme ou Ousado, e só no Ousado dá para morrer',
   news_030_recruits: 'Recrutas: mais 3 heróis entram no Nível 5',
   news_030_day: 'Dia de caça: 12 horas, mais os blocos da Loja',
-  news_031_lead: 'Os Caminhos estão abertos. Seus heróis ganham pontos de talento, os Raros caem com Traços, e seu equipamento aceita têmpera e imbuição.',
+  news_031_lead: 'As Árvores de Talentos estão abertas. Seus heróis ganham pontos de talento, os Raros caem com Traços, e seu equipamento aceita têmpera e imbuição.',
   news_031_talents: 'Talentos: 1 ponto por Nível a partir do Nível 2',
   news_031_traits: 'Traços: os Raros caem com um Traço',
   news_031_carry: 'Transferência de Traço: passe um Traço para uma peça melhor',

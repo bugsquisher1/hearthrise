@@ -12,7 +12,7 @@
 //   light(g, light, view)                 the sky and the pools over the picture
 // ════════════════════════════════════════════════════════════════════════
 import { POOL, GLOW, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
-import { poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
+import { boxesOf, poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
 import { lightOf } from '../core/hunt-light.js';
 
 const KEEP = 64;   // baked pools kept: a wide town view's 22 lamps at both their sizes, and its windows
@@ -75,15 +75,6 @@ export function createLightPaint({ doc, tone, art, restored }) {
     b = { c, r: L.r, ry: L.ry };
     pools.set(key, b);
     return b;
-  }
-
-  /** The part of `view` its pools touch, [x, y, w, h] in view px, or null: every pass keeps to it, so a small light costs a small light.
-   * @returns {[number, number, number, number] | null} */
-  function boxOf(ps, view) {
-    let l = view.w, t = view.h, r = 0, b = 0;
-    for (const p of ps) { l = Math.min(l, p.x - p.r - view.ox); r = Math.max(r, p.x + p.r + 1 - view.ox); t = Math.min(t, p.y - p.r - view.oy); b = Math.max(b, p.y + p.r + 1 - view.oy); }
-    l = Math.max(0, l); t = Math.max(0, t); r = Math.min(view.w, r); b = Math.min(view.h, b);
-    return r > l && b > t ? [l, t, r - l, b - t] : null;
   }
 
   /** Building `d`'s dark panes as lit glass, baked from its own art so its bars and frames stay. */
@@ -157,13 +148,13 @@ export function createLightPaint({ doc, tone, art, restored }) {
       if (c) { g.globalAlpha = dusk * (d.alpha == null ? 1 : d.alpha); g.drawImage(c, d.x - view.ox, d.y - view.oy); g.globalAlpha = 1; }
     },
     mask(light, view, map, T) {
-      const box = boxOf(light.pools, view), m = pooled.g;
-      if (!box) return;
+      const boxes = boxesOf(light.pools, view), m = pooled.g;
+      if (!boxes.length) return;
       fit(pooled.c, view);
       m.globalCompositeOperation = 'source-over';
       m.globalAlpha = 1;
       m.fillStyle = css([0, 0, 0]);
-      m.fillRect(...box);
+      for (const [x, y, w, h] of boxes) m.fillRect(x, y, w, h);
       m.globalCompositeOperation = 'lighten';
       for (const p of light.pools) {
         const b = pool(p, map, T);
@@ -173,24 +164,22 @@ export function createLightPaint({ doc, tone, art, restored }) {
       m.globalAlpha = 1;
     },
     light(g, light, view) {
-      const box = boxOf(light.pools, view);
-      if (box) {   // the picture before the sky: the frame is opaque, so nothing of what was here is left
-        const [x, y, w, h] = box;
+      const boxes = boxesOf(light.pools, view);
+      if (boxes.length) {   // the picture before the sky: the frame is opaque, so nothing of what was here is left
         fit(copy.c, view);
         copy.g.globalCompositeOperation = 'source-over';
-        copy.g.drawImage(g.canvas, x, y, w, h, x, y, w, h);
+        for (const [x, y, w, h] of boxes) copy.g.drawImage(g.canvas, x, y, w, h, x, y, w, h);
         copy.g.globalCompositeOperation = 'multiply';
-        copy.g.drawImage(pooled.c, x, y, w, h, x, y, w, h);
+        for (const [x, y, w, h] of boxes) copy.g.drawImage(pooled.c, x, y, w, h, x, y, w, h);
       }
       if (light.sky.some((v) => v < 1)) {
         g.globalCompositeOperation = 'multiply';
         g.fillStyle = css(light.sky);
         g.fillRect(0, 0, view.w, view.h);
       }
-      if (box) {
-        const [x, y, w, h] = box;
+      if (boxes.length) {
         g.globalCompositeOperation = 'lighter';
-        g.drawImage(copy.c, x, y, w, h, x, y, w, h);
+        for (const [x, y, w, h] of boxes) g.drawImage(copy.c, x, y, w, h, x, y, w, h);
         for (const p of light.pools) if (GLOW.tints[p.tint]) { const b = halo(p.tint); g.globalAlpha = p.k; const [fx, fy] = p.flame || [0, 0]; g.drawImage(b.c, p.x + fx - b.r - view.ox, p.y + fy - b.ry - view.oy); }
         g.globalAlpha = 1;
       }

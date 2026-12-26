@@ -84,10 +84,11 @@ export function createCanvasBackend(o) {
   let edge = null;
   const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
   const layer = (opts) => { const c = doc.createElement('canvas'); return { c, g: c.getContext('2d', opts) }; };
-  const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), rim = layer();
+  const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), casts = layer(), rim = layer();
   const paint = createLightPaint({ doc, tone, art: () => ({ images, tables }), restored: () => { litSig = null; repaint(); } });   // the ground's light and its pools
   /* THE MASKS ARE KEPT (tests/perf-budget.mjs): full-size raster passes most frames would repeat. */
-  let shadeSig = null, litSig = null, rimSig = null;
+  let castAt = null;   // where the kept shadows' layer lies: { x, y, w, h } on the map
+  let shadeSig = null, castSig = null, litSig = null, rimSig = null;
   const masks = { shadow: 0, light: 0, vignette: 0, kept: 0 };
   /* THE FRAME AND THE GROUND ARE KEPT (frame-sig.js): what is on the canvas, and what the ground layer holds. */
   const frameSig = createFrameSig(), floorSig = createFrameSig();
@@ -95,7 +96,7 @@ export function createCanvasBackend(o) {
   const kept = { painted: 0, read: 0, held: 0, floorMade: 0, floorKept: 0 };
   const repaint = () => { frameSig.forget(); };
   /* a canvas the browser lost and gave back is blank: draw its mask (and so the frame) again */
-  shade.c.addEventListener('contextrestored', () => { shadeSig = null; repaint(); });
+  for (const l of [shade, casts]) l.c.addEventListener('contextrestored', () => { shadeSig = castSig = null; repaint(); });
   rim.c.addEventListener('contextrestored', () => { rimSig = null; repaint(); });
   floor.c.addEventListener('contextrestored', () => { floorGood = false; repaint(); });
   comp.c.addEventListener('contextrestored', repaint);
@@ -336,41 +337,65 @@ export function createCanvasBackend(o) {
   }
 
   /* A mask's signature: the view, its colour, and every shape (a cast by its frame and its sheet being in) or lamp (the hero's moves). */
-  function shadeSigOf(list, view) {
-    let k = view.ox + ',' + view.oy + ',' + view.w + ',' + view.h + '|' + tone('shadow');
+  const maskOf = (view) => view.ox + ',' + view.oy + ',' + view.w + ',' + view.h + '|' + tone('shadow');
+  function castSigOf(list, view) {
+    let k = '';
+    for (const sh of list.shadows) if (sh.type === 'cast') { const d = sh.sprite; k += '|c' + d.set + ',' + !!images[d.set] + ',' + d.sx + ',' + d.sy + ',' + d.w + ',' + d.h + ',' + d.x + ',' + d.y + ',' + sh.m.join(','); }
+    return k && tone('shadow') + k;
+  }
+  function shadeSigOf(list, view, cast) {
+    let k = maskOf(view) + cast;
     for (const sh of list.shadows) {
-      if (sh.type === 'cast') { const d = sh.sprite; k += '|c' + d.set + ',' + !!images[d.set] + ',' + d.sx + ',' + d.sy + ',' + d.w + ',' + d.h + ',' + d.x + ',' + d.y + ',' + sh.m.join(','); }
-      else if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;
-      else k += '|p' + sh.pts.join(';');
+      if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;
+      else if (sh.type !== 'cast') k += '|p' + sh.pts.join(';');
     }
     return k;
   }
 
   function shadows(g, list, view) {
-    const sig = shadeSigOf(list, view);
-    if (sig !== shadeSig) { shadeSig = sig; masks.shadow++; drawShadowMask(list, view); } else masks.kept++;
+    const cast = castSigOf(list, view), sig = shadeSigOf(list, view, cast);
+    if (cast && (cast !== castSig || !castHolds(view))) drawCasts(list, view);
+    castSig = cast;
+    if (sig !== shadeSig) { shadeSig = sig; masks.shadow++; drawShadowMask(list, view, !!cast); } else masks.kept++;
     const lr = lightOf(map);   // a ground's own shadow strength (data/world/hunt-light.js), else the token's
     g.globalAlpha = lr && lr.shadow != null ? lr.shadow : parseFloat(tone('shadow-alpha')) || 0;
     g.drawImage(shade.c, 0, 0);
     g.globalAlpha = 1;
   }
 
-  function drawShadowMask(list, view) {
-    sizeTo(shade.c, view.w, view.h);
-    const s = shade.g;
+  /* THE SHADOWS OF WHAT STANDS STILL (trees, walls), kept in a layer of their own: a fight under trees drew every trunk and crown again for each
+     step a monster took and each px the camera moved (2026-12-26, Meadowbrook Thicket at 4x CPU: 26 frames a second for the last map's 40). The layer
+     is CAST_PAD wider than the view on every side: a walking camera reads it from another corner, and a shadow that comes into the list draws it again. */
+  const CAST_PAD = 64;
+  const castHolds = ({ ox, oy, w, h }) => !!castAt && ox >= castAt.x && oy >= castAt.y && ox + w <= castAt.x + castAt.w && oy + h <= castAt.y + castAt.h && Number.isInteger(ox - castAt.x) && Number.isInteger(oy - castAt.y);
+  function drawCasts(list, view) {
+    castAt = { x: view.ox - CAST_PAD, y: view.oy - CAST_PAD, w: view.w + 2 * CAST_PAD, h: view.h + 2 * CAST_PAD };
+    sizeTo(casts.c, castAt.w, castAt.h);
+    const s = casts.g;
     s.setTransform(1, 0, 0, 1, 0, 0);
     s.globalCompositeOperation = 'source-over';
+    s.clearRect(0, 0, castAt.w, castAt.h);
+    for (const sh of list.shadows) {
+      if (sh.type !== 'cast') continue;
+      const [a, b, c, d, e, f] = sh.m, src = source(sh.sprite);
+      s.setTransform(a, b, c, d, e - castAt.x, f - castAt.y);
+      s.drawImage(src.img, src.sx, src.sy, sh.sprite.w, sh.sprite.h, sh.sprite.x, sh.sprite.y, sh.sprite.w, sh.sprite.h);
+    }
+    s.setTransform(1, 0, 0, 1, 0, 0);
+    /* Silhouettes arrive in their own colours: flatten them to one tone. */
+    s.globalCompositeOperation = 'source-in';
+    s.fillStyle = tone('shadow');
+    s.fillRect(0, 0, castAt.w, castAt.h);
+  }
+
+  function drawShadowMask(list, view, cast) {
+    sizeTo(shade.c, view.w, view.h);
+    const s = shade.g;
     s.clearRect(0, 0, view.w, view.h);
+    if (cast) s.drawImage(casts.c, view.ox - castAt.x, view.oy - castAt.y, view.w, view.h, 0, 0, view.w, view.h);
     s.fillStyle = tone('shadow');
     for (const sh of list.shadows) {
-      if (sh.type === 'cast') {
-        const [a, b, c, d, e, f] = sh.m;
-        s.setTransform(a, b, c, d, e - view.ox, f - view.oy);
-        const src = source(sh.sprite);
-        s.drawImage(src.img, src.sx, src.sy, sh.sprite.w, sh.sprite.h, sh.sprite.x, sh.sprite.y, sh.sprite.w, sh.sprite.h);
-        s.setTransform(1, 0, 0, 1, 0, 0);
-        continue;
-      }
+      if (sh.type === 'cast') continue;
       if (sh.type === 'ellipse') {   // whole pixels (core/pixel-ellipse.js): an anti-aliased edge read as a soft blur under pixel feet
         for (const [x, y, w] of ellipseRows(sh.cx - view.ox, sh.cy - view.oy, sh.w / 2, sh.h / 2)) s.fillRect(x, y, w, 1);
         continue;
@@ -379,10 +404,6 @@ export function createCanvasBackend(o) {
       sh.pts.forEach(([x, y], i) => (i ? s.lineTo(x - view.ox, y - view.oy) : s.moveTo(x - view.ox, y - view.oy)));
       s.fill();
     }
-    /* Silhouettes arrive in their own colours: flatten the whole mask to one tone. */
-    s.globalCompositeOperation = 'source-in';
-    s.fillRect(0, 0, view.w, view.h);
-    s.globalCompositeOperation = 'source-over';
   }
 
   function light(g, list, view, fv) {
@@ -954,7 +975,7 @@ export function createCanvasBackend(o) {
     sync(state) { if (map && canvas) draw(state); },
     landed(set) { ground.refill(set); repaint(); floorGood = false; },   // a failed sheet arrived (atlas.js): bake again
     /** Something no draw list names changed (a colour token): every kept layer is made again on the next sync. */
-    invalidate() { repaint(); floorGood = false; shadeSig = litSig = rimSig = null; paint.forget(); },
+    invalidate() { repaint(); floorGood = false; shadeSig = castSig = litSig = rimSig = null; paint.forget(); },
     /** The viewer's zoom (CSS px per base art px; null: the screen class's), from the next frame on. `own`: the viewer picked it, which ends the auto zoom's wide step. */
     setZoom(v, own = false) {
       const next = Number.isFinite(v) && v > 0 ? v : null, wide = own && wideStep() !== null;
@@ -1024,7 +1045,7 @@ export function createCanvasBackend(o) {
       aheadId = 0; ring = [];
       ground.clear();
       /* every layer's pixels back at once, the atlas-sized variants above all: left to the collector they come due as one long pause */
-      for (const c of [comp.c, floor.c, shade.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
+      for (const c of [comp.c, floor.c, shade.c, casts.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
       variants.clear(); stubs.clear(); if (edge) edge.forget(); paint.destroy();
       frameSig.forget(); floorSig.forget();   // a page can hold a closed World a while (its canvases' listeners): not with every value of its last frame
     },

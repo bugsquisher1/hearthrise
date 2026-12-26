@@ -6191,7 +6191,7 @@
     }
    ],
    "definition": "steps each ammo adds to every blow of the hero that carries it; a store shot adds BASIC_EFFECT_SHARE of them; the free rungs (bronze, coarse) add 0",
-   "range": "steps, rising with the tier, never over conditionalStepsMax (20, one tier)",
+   "range": "steps, rising with the tier, never over conditionalStepsMax (20, one tier: the most one source gives)",
    "touches": "whether bought or made ammo pays for itself, so the Work jobs that make it have a buyer",
    "outcomes": [
     "dps",
@@ -6232,7 +6232,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (fours on 20 open grounds, 3 seeds, before and after, 2026-12-22: paid ammo 0 to +8% XP an hour, no deaths)",
-   "authored": "62dfd8c6b9dba076"
+   "authored": "3b6cee8a7ba32297"
   },
   {
    "id": "mon.hp-line",
@@ -12954,9 +12954,9 @@
      "binding": "GEAR_STEPS"
     }
    ],
-   "definition": "a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; all conditional steps on a hero at once at most conditionalStepsMax; a Trait's average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there",
+   "definition": "a Trait of rank 1, 2, 3 is worth traitSteps on its best cell; one source (a Trait, a mark, an enchant, a bane) gives at most conditionalStepsMax, and several add up with no limit (Tyler 2026-12-25); a Trait's average over every ground at most traitAverageSharePm of its best; no Trait in the best kit on more than dominanceMaxPm of cells; a Very Rare pair is banned for strength only when it is the best of its slot on veryRareRunaway.cellsPm of cells, or leadSteps ahead of the next pair where it wins; rank by depth from rankDepths; a ground whose Traits sit in one piece slot holds at most soloCellMax there",
    "range": "rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000); a runaway lead from rank 3 to a tier (GS-3)",
-   "touches": "how much a Rare is worth over a plain piece, and how far a lucky kit can run from an unlucky one",
+   "touches": "how much a Rare is worth over a plain piece, how far a lucky kit can run from an unlucky one, and what one mark or enchant adds",
    "outcomes": [
     "dps",
     "dpsHero",
@@ -13005,7 +13005,7 @@
    },
    "flags": [],
    "evidence": "STATED (04 section 10: 6 steps of spread on a 20-step tier)",
-   "authored": "ac15efecfb5bb96a"
+   "authored": "84d27c90f56eb798"
   },
   {
    "id": "gear.traits",
@@ -13398,8 +13398,8 @@
      "binding": "GEAR_STEPS"
     }
    ],
-   "definition": "a Trait row with a `size` reads that size's steps and shown percent by rank in place of traitSteps: the synergy sizes sit in the synergy slice (power-ledger.js synergyStepsMax), `rarely` in the gear slice; `top` is the last rank that adds anything, and a carry stops there",
-   "range": "steps never fall with rank and never pass their slice's cap (19 synergy, 20 gear); a shown percent within 0.25 of its steps at powerStep (GS-3)",
+   "definition": "a Trait row with a `size` reads that size's steps and shown percent by rank in place of traitSteps: the synergy sizes sit in the synergy slice, `rarely` in the gear slice, neither with a limit on its sum; `top` is the last rank that adds anything, and a carry stops there",
+   "range": "steps never fall with rank and never pass one source's most (conditionalStepsMax); a shown percent within 0.25 of its steps at powerStep (GS-3)",
    "touches": "how much a build made round one ability or one party member is worth over an ordinary Trait",
    "outcomes": [
     "dps",
@@ -13449,7 +13449,7 @@
    },
    "flags": [],
    "evidence": "STATED (owner 2026-12-23 and 2026-12-24: synergy Traits weigh more, a second limit of 7%)",
-   "authored": "c2d50b3b75a88052"
+   "authored": "8160fcb6d246232f"
   },
   {
    "id": "gear.ground-tier",
@@ -13661,11 +13661,6 @@
     },
     {
      "file": "src/data/power-ledger.js",
-     "text": "synergyStepsMax: 19,",
-     "binding": "POWER_LEDGER"
-    },
-    {
-     "file": "src/data/power-ledger.js",
      "text": "buildStepsMax: 14,",
      "binding": "POWER_LEDGER"
     },
@@ -13676,22 +13671,12 @@
     },
     {
      "file": "src/data/power-ledger.js",
-     "text": "mealStepsMax: 6,",
-     "binding": "POWER_LEDGER"
-    },
-    {
-     "file": "src/data/power-ledger.js",
-     "text": "temperStepsMax: 5,",
-     "binding": "POWER_LEDGER"
-    },
-    {
-     "file": "src/data/power-ledger.js",
      "text": "clanStepsMax: 4,",
      "binding": "POWER_LEDGER"
     }
    ],
-   "definition": "ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the gear slice (Traits and the Signature, conditionalStepsMax), the synergy slice (Traits that wait on a party member or an ability, synergyStepsMax), the consumable slice (imbuements, draught, camp pot: consumableStepsMax, 21 D-16; a damage meal at most mealStepsMax) and Temper (temperStepsMax) count whole at every Level; the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it",
-   "range": "rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); synergyStepsMax rank 3 of the largest synergy size, under a tier; consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23); temperStepsMax 5",
+   "definition": "ramp(L) = min(1, L / rampLevel) scales the build slice (talents, crossroads, vows: cap buildStepsMax, on the net), rows and cap alike; the consumable slice (imbuements: consumableStepsMax, 21 D-16) counts whole at every Level; the gear, synergy and meal slices (Traits, the Signature, a damage or steady meal) have no cap, so each card's number is what a fight gives (Tyler 2026-12-25); the clan slice (clanStepsMax) is closed, 0, until clans ship; src/core/power-ledger.js clamps, the power step reads it",
+   "range": "rampLevel 120 to 200 (V8); buildStepsMax 7 to 14 (the choice ceiling 5 to 10%); consumableStepsMax three imbuements whole (21 D-1 read 5 to 8 before they doubled, owner 2026-12-23)",
    "touches": "how much a build, a consumable kit and Temper are worth over a plain hero at each Level, and how early",
    "outcomes": [
     "dps",
@@ -13741,7 +13726,7 @@
    },
    "flags": [],
    "evidence": "STATED (19-power-ledger.md sections 1 and 2; Tyler 2026-11-22 ramp ruling)",
-   "authored": "e3458b8069523105"
+   "authored": "f8cbd8fd28ef19d3"
   },
   {
    "id": "ledger.aura",
@@ -22243,14 +22228,11 @@
     "buildStepsMax",
     "clanStepsMax",
     "consumableStepsMax",
-    "mealStepsMax",
     "rampLevel",
     "rankStepsMax",
-    "synergyStepsMax",
-    "temperGearStepsMax",
-    "temperStepsMax"
+    "temperGearStepsMax"
    ],
-   "typed": 9
+   "typed": 6
   },
   "src/data/auras.js#AURAS": {
    "pin": "count",

@@ -8,12 +8,14 @@
 //
 //   HN-FIGHT  five heroes with Temper, Very Rare pieces, food, Traits, an imbuement and Talents: every blow of a basic attack and of every ability they
 //             use on a plain creature lands inside the tab's least and most, and a long fight comes close to both ends
-//   HN-CRIT   a hero with a chance of a critical hit: the tab's average is what its basic attacks land on average, critical ones counted, within 5%
+//   HN-CRIT   a hero with a chance of a critical hit: its critical hits raise its average basic attack as much as the tab's average says, within 4%
 //   HN-PARTS  each of those parts moves the basic attack or an ability on its own, so none is left out, and Defense Traits or a Trait that waits on a
 //             weakness, low Health or an ally moves nothing
 //   HN-SHEET  with no Trait, Talent or imbuement the basic attack is the server sheet's Damage row
 //   HN-VIEW   the Overview's Damage is the Damage tab's Basic Attack, with every part on and with none (13-19 against 15-22, 2026-12-25), and its card's row
 //             with nothing worn is below it
+//   HN-ADDS   what each thing adds (damageParts): multiplied together the parts are the total, the total is the whole hero's damage per second against the
+//             same hero with none of them, a part not on adds 0, one Rare put on moves the total up, and With All Traits is never under the total
 //   HN-ALL    every Trait at every rank and every weapon type's whole Talent board answers whole numbers, least never over most
 //   HN-SWAP   a piece compared in Item Details (src/shell/hit-swap.js) gives the hits of the same hero with it really on, as the server would then hold
 //             that hero: a tier up leaves Temper off, a tier down keeps it, a Rare brings its rarity and Trait, a Tower weapon its own; a worn piece says nothing
@@ -129,9 +131,11 @@ export async function pure(base) {
   /* CRITICAL HITS, on the two heroes whose Talents bring 10% and more */
   for (const d of ['dual_axe', 'ranged']) {
     const all_ = [1, 2, 3, 4, 5].flatMap((seed) => fight(L, d, ALL, seed)).filter((e) => e.type === 'dmg' && e.max === undefined && !e.dot && !e.follow && e.ability === 'basic'), [r] = tabOf(L, d, ALL);
-    const mean = all_.reduce((n, e) => n + e.amount, 0) / all_.length, crits = all_.filter((e) => e.crit).length;
+    /* (against the same fight's plain hits: a Talent that waits on something, or a status on the creature, moves both alike) */
+    const mean = (list) => list.reduce((n, e) => n + e.amount, 0) / list.length, crits = all_.filter((e) => e.crit).length;
+    const lands = mean(all_) / mean(all_.filter((e) => !e.crit)), says = r.avg / ((r.min + r.max) / 2);
     if (crits < 10) say('HN-CRIT', 'CONTROL: ' + d + ' landed ' + crits + ' critical hits');
-    if (Math.abs(mean / r.avg - 1) > 0.05) say('HN-CRIT', d + ' lands ' + mean.toFixed(1) + ' on average, the tab says ' + r.avg.toFixed(1));
+    if (Math.abs(lands / says - 1) > 0.04) say('HN-CRIT', d + "'s critical hits raise its average x" + lands.toFixed(3) + ', the tab says x' + says.toFixed(3));
   }
   /* THE PARTS */
   const total = (rows) => rows.reduce((n, r) => n + r.avg, 0);
@@ -149,6 +153,22 @@ export async function pure(base) {
   for (const d of all) {
     const { cs, env } = heroOf(L, d, { ...ALL, style: false, traits: false, talents: false, imbue: false }, L.PR.PRACTICE.startMs), r = L.HN.hitTable(L.HN.hitHeroOf(cs))[0], s = env.character_sheet.combat.damage;
     if (r.min !== s.min || r.max !== s.max) say('HN-SHEET', d + ' reads ' + r.min + ' to ' + r.max + ', the sheet ' + s.min + ' to ' + s.max);
+  }
+  /* WHAT EACH THING ADDS */
+  for (const d of all) {
+    const on = L.HN.hitHeroOf(heroOf(L, d, ALL, L.PR.PRACTICE.startMs).cs), a = L.HN.damageParts(on), of = (r, id) => r.parts.find((x) => x.id === id).pm;
+    const product = a.parts.reduce((n, x) => n * (1 + x.pm / 1000), 1) * 1000 - 1000;
+    if (Math.abs(product - a.totalPm) > 6) say('HN-ADDS', d + ': the parts multiply to ' + product.toFixed(0) + ', the total says ' + a.totalPm);
+    const perSec = (h, bare) => L.HN.hitTable(h, 0, bare).filter((r) => r.kind === 'hit').reduce((n, r) => n + r.perSec, 0), none = { ...on, temperSteps: null, wornRarity: null, buffs: [], traits: [], imbues: [], roads: null, dealtPm: 1000, sheet: { hit: L.HN.heroUnit({ ...on, sheet: null }, true).accuracy * 100, crit: 0 } };
+    /* (whole numbers here, to the thousandth there: a hit of eight rounds by six in a hundred) */
+    const by = (perSec(on, false) / perSec(none, true) - 1) * 1000;
+    if (Math.abs(by - a.totalPm) > a.totalPm * 0.1) say('HN-ADDS', d + ': all of it is ' + a.totalPm + ', the table goes up by ' + by.toFixed(0));
+    if (!(a.allTraitsPm >= a.totalPm)) say('HN-ADDS', d + ': With All Traits ' + a.allTraitsPm + ' is under the total ' + a.totalPm);
+    for (const id of ['equipment', 'upgrades', 'traits', 'talents', 'food', 'imbues']) if (!(of(a, id) > 0)) say('HN-ADDS', d + ': ' + id + ' adds ' + of(a, id));
+    const b = L.HN.damageParts({ ...on, traits: [], buffs: [], wornRarity: null });
+    if (of(b, 'traits') !== 0 || of(b, 'food') !== 0) say('HN-ADDS', d + ': what is not on adds ' + JSON.stringify(b.parts));
+    const slot = Object.keys(on.equipment).find((k) => k !== 'ammo'), rare = L.HN.damageParts({ ...on, wornRarity: { [slot]: 'rare' } }).totalPm;
+    if (!(rare > L.HN.damageParts({ ...on, wornRarity: null }).totalPm)) say('HN-ADDS', d + ': one Rare put on does not move the total');
   }
   /* THE OVERVIEW beside the tab */
   for (const d of all) for (const on of [PLAIN, ALL]) {
@@ -177,9 +197,13 @@ export async function pure(base) {
 const F = 'src/shell/hit-numbers.js';
 const MUTANTS = [
   ['HN-CRIT the average leaves critical hits out', F, '(critChancePm(u) / 1000) * (COMBAT_BALANCE.critMult - 1)', '0'],
+  ['HN-FIGHT a spell or ranged Trait is left out of a basic attack', F, '.roles[0],   //', '.roles[9],   //'],
   ['HN-FIGHT gear counts once', F, ", gearLevel: hero.level }", ' }'],
   ['HN-VIEW the Overview says the server row, Talents and Traits left out', 'src/shell/windows/character/iron-overview.js', 'dealt(hero ? basicHit(hero) : c.damage)', 'dealt(c.damage)'],
   ['HN-VIEW nothing worn still counts the gear', F, 'equipment = bare ? {} : worn', 'equipment = worn'],
+  ['HN-ADDS the parts are each measured alone', F, 'const was = last; last = rate(on);', 'const was = none; last = rate(on);'],
+  ['HN-ADDS the food is never put back', F, "(h) => ({ buffs: h.buffs })", '(h) => ({})'],
+  ['HN-ADDS With All Traits asks for a fight', F, "metric: 'self_hp_pct', op: 'gte', value: 0", "metric: 'in_fight', op: 'eq', value: true"],
   ['HN-SWAP Temper rides up a tier', F, 'stays ? x.seated :', 'true ? x.seated :'],
   ['HN-SWAP the old piece leaves its rarity behind', F, '&& !(swap && swap.slot === k)', ''],
   ['HN-SWAP a Rare is read as its plain base', 'src/shell/hit-swap.js', 'piece: item.piece ? pieceById(cs, item.piece) : null', 'piece: null'],

@@ -58,7 +58,7 @@ import { hiding } from './marks.js';
 import { thrownBack } from './foe-attacks.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { roadDealt, roadTaken, roadShare } from './road-rows.js';
-import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
+import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf, SOURCE_MOST_PM } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { baneMultFor, classOfMonster } from '../bane.js';
 import { AMOUNT } from '../../data/amount.js';
@@ -95,8 +95,10 @@ export const PERSISTED = Object.freeze({
 /* WHAT A UNIT'S STATUSES DO TO A BLOW AND A CLOCK (status-effects.js effectPm, by stacking key): takenPm (Sickness +, a hero's guard -),
    dealtPm (Weakened -, a hero's boon +), armorPm (Armor Break: a monster's defence), slowPm (Chill, at the rune tier it landed with). */
 /* (lane/signatures-batch-4) on a hero, beside its stacks, the party's worn Signature auras (signature-auras.js: Gatekeeper's Plate, Lead Rein), in Guarded's key */
+/* (on the Danger scale each status and mark adds what its card says, SOURCE_MOST_PM at the most, and several add up) */
+const mostOn = (inst) => (stepsOn(inst) ? SOURCE_MOST_PM : Infinity);
 /* (a hero's cuts together never pass HERO_CUT_CAP_PM: Stand Fast, Guarded and Braced each have a key of their own) */
-const takenPmOf = (u, inst) => (isHero(u) ? Math.max(-HERO_CUT_CAP_PM, effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'))) : effectPm(u, 'takenPm', null));
+const takenPmOf = (u, inst) => (isHero(u) ? Math.max(-HERO_CUT_CAP_PM, effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'), undefined, mostOn(inst))) : effectPm(u, 'takenPm', null, undefined, mostOn(inst)));
 /* THE PART OF IT THE PARTY GAVE (Guarded and the worn auras), apart from the hero's own Stand Fast or Braced: what the Talents' party cut stands
    beside (road-rows.js `got`). Read only for a hero with such a cut. */
 const guardedPm = (u, inst) => (u.roads && u.roads.party.taken ? effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'), 'hero_takes_less') : 0);
@@ -244,7 +246,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null, weaponPm: typePm(inst, source, target),
-    answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0, guardedPm: isHero(target) ? guardedPm(target, inst) : 0,
+    answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? effectPm(source, 'slowPm', null, undefined, SOURCE_MOST_PM) : 0, guardedPm: isHero(target) ? guardedPm(target, inst) : 0,
     critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined), crit: false };
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */
@@ -295,8 +297,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
      markUntil, and a target under a status that moves what it takes (status-effects.js takenPm: Pestilence +, a hero's guard -)
      that much more or less, added together and folded into the one multiplier hurt applies (`ability.mult`). A DEALER under a status
      that moves what it deals (dealtPm: Weakened -, a boon +) moves it after, its own factor (never under 1 permille). */
-  const markPm = (Number.isInteger(target.markPm) && target.markPm > 0 && target.markUntil > sc.atMs ? target.markPm : 0) + takenPmOf(target, inst);
-  const dealtPm = source ? effectPm(source, 'dealtPm') : 0;
+  const markPm = (Number.isInteger(target.markPm) && target.markPm > 0 && target.markUntil > sc.atMs ? Math.min(mostOn(inst), target.markPm) : 0) + takenPmOf(target, inst);
+  const dealtPm = source ? effectPm(source, 'dealtPm', null, undefined, mostOn(inst)) : 0;
   const base = ability && Number.isInteger(ability.mult) ? ability.mult : 1000;
   let mult = markPm ? Math.floor((base * Math.max(1, 1000 + markPm)) / 1000) : base;
   if (dealtPm) mult = Math.floor((mult * Math.max(1, 1000 + dealtPm)) / 1000);

@@ -1082,40 +1082,42 @@ const CASES = {
   },
   /* (lane/ledger-l1-l3, 19-power-ledger.md section 2 and L1) THE LEDGER'S CLAMP: a hero at Levels 10, 30, 60 and 200 reads the caps of
      section 2 (build 0.7 / 2.1 / 4.2 / 14; consumables 12 at every Level since the imbuements doubled, owner 2026-12-23), and what a hero FINDS never ramps (Tyler 2026-11-22: "I
-     don't want to punish people who are theory crafting or getting lucky with drops"): the gear slice (Traits and the Signature) is 20 and
-     Temper 5 at every Level, a Trait counts whole at Level 10. Rows of a ramping slice are written at full size and counted x ramp (a vow
-     +18 / -8 nets 1.5 at Level 30, 10 at 200); a gains-only slice clamps its gains and never its costs, the build slice its net; one key
-     counts its largest; an ally's party-wide row reaches the hero whole and outside its own cap, counted once; and on the scale the
+     don't want to punish people who are theory crafting or getting lucky with drops"): the gear, synergy and meal slices have NO limit
+     (Tyler 2026-12-25: "all these %'s should add up"), a Trait counts whole at Level 10 and beside any number of others. Rows of a ramping slice are written at full size and counted x ramp (a vow
+     +18 / -8 nets 1.5 at Level 30, 10 at 200); the consumable slice clamps its gains and never its costs, the build slice its net; one key
+     counts its largest; an ally's party-wide row reaches the hero whole, counted once; and on the scale the
      engine's power step reads the clamped steps on a blow at a monster (offense) and at the hero (defense), never off the scale. */
   ledger(M) {
     const { sliceCap, clampLedger, ledgerSteps } = M.ledger;
     const near = (a, b) => Math.abs(a - b) < 1e-9;
-    const want = { 10: { build: 0.7, gear: 20, consumable: 12, temper: 5 }, 30: { build: 2.1, gear: 20, consumable: 12, temper: 5 },
-      60: { build: 4.2, gear: 20, consumable: 12, temper: 5 }, 200: { build: 14, gear: 20, consumable: 12, temper: 5 }, 400: { build: 14, gear: 20 } };
+    const want = { 10: { build: 0.7, consumable: 12 }, 30: { build: 2.1, consumable: 12 }, 60: { build: 4.2, consumable: 12 }, 200: { build: 14, consumable: 12 }, 400: { build: 14 } };
     for (const [L, caps] of Object.entries(want)) {
+      for (const s of ['gear', 'synergy', 'meal']) if (sliceCap(s, Number(L)) !== Infinity) return 'the ' + s + ' slice stops at ' + sliceCap(s, Number(L)) + ' at Level ' + L + ', and no card says so';
       for (const [s, c] of Object.entries(caps)) if (!near(sliceCap(s, Number(L)), c)) return 'Level ' + L + ' reads a ' + s + ' cap of ' + sliceCap(s, Number(L)) + ', not ' + c;
     }
     if (M.ledgerData.ramp(100) !== 0.5 || M.ledgerData.ramp(250) !== 1 || M.ledgerData.ramp(0) !== 0) return 'the ramp is not min(1, L / 200)';
     const g = (steps, key, o = {}) => ({ slice: 'gear', raises: 'offense', steps, key, ...o });
     const off = (rows, L) => clampLedger(rows, L).offense;
     if (!near(off([g(10, 'a'), g(10, 'b')], 10), 20)) return 'two Traits at Level 10 read ' + off([g(10, 'a'), g(10, 'b')], 10) + ', not whole (20): found gear was scaled by Level';
-    if (!near(off([g(10, 'a'), g(10, 'b'), g(10, 'c')], 200), 20)) return 'three Traits were not held to the gear cap 20';
+    if (!near(off([g(10, 'a'), g(10, 'b'), g(10, 'c')], 200), 30)) return 'three Traits of 10 read ' + off([g(10, 'a'), g(10, 'b'), g(10, 'c')], 200) + ', not their sum';
     if (!near(off([g(7, 'a'), g(10, 'a')], 200), 10)) return 'two Traits of one key stacked: ' + off([g(7, 'a'), g(10, 'a')], 200);
-    if (!near(clampLedger([{ slice: 'temper', raises: 'offense', steps: 5 }], 10).offense, 5)) return 'Temper was scaled by Level';
+    if (!near(clampLedger([{ slice: 'meal', raises: 'offense', steps: 11 }], 10).offense, 11)) return 'a meal was scaled by Level or held';
     if (sliceCap('clan', 200) !== 0 || clampLedger([{ slice: 'clan', raises: 'offense', steps: 4 }], 200).offense !== 0) return 'the clan slice counts before clans ship';
-    /* a trade (Hask's Bargain): its gain whole under the cap, its cost whole */
+    /* a trade (Hask's Bargain): its gain whole, its cost whole */
     const trade = clampLedger([g(18, 'bargain'), g(-10, 'bargain', { raises: 'defense' })], 60);
     if (!near(trade.offense, 18) || !near(trade.defense, -10)) return 'a trade at Level 60 reads ' + JSON.stringify(trade) + ', not its gain and its cost whole';
-    if (!near(off([g(15, 'a'), g(15, 'b'), g(-6, 'c')], 200), 14)) return 'a gains-only slice clamped its cost (' + off([g(15, 'a'), g(15, 'b'), g(-6, 'c')], 200) + ', not 20 - 6)';
+    const k = (steps, key) => ({ slice: 'consumable', raises: 'offense', steps, key });
+    if (!near(off([k(9, 'a'), k(9, 'b'), k(-6, 'c')], 200), 6)) return 'a gains-only slice clamped its cost (' + off([k(9, 'a'), k(9, 'b'), k(-6, 'c')], 200) + ', not 12 - 6)';
     /* the build slice: the net, x ramp; a vow (+18 / -8) lands at 10 at full size and 1.5 at Level 30; two at the cap; a net cost never clamped */
     const b = (steps, key) => ({ slice: 'build', raises: 'offense', steps, key });
     if (!near(off([b(18, 'v1'), b(-8, 'v1c')], 200), 10)) return 'a vow at Level 200 nets ' + off([b(18, 'v1'), b(-8, 'v1c')], 200) + ', not 10';
     if (!near(off([b(18, 'v1'), b(-8, 'v1c')], 30), 1.5)) return 'a vow at Level 30 nets ' + off([b(18, 'v1'), b(-8, 'v1c')], 30) + ', not 1.5 (its numbers x ramp)';
     if (!near(off([b(18, 'v1'), b(18, 'v2'), b(-8, 'c1'), b(-8, 'c2')], 200), 14)) return 'two vows were not held to the build cap 14';
     if (!near(off([b(-20, 'c')], 200), -20)) return 'a net build cost was clamped';
-    /* an ally's party row: whole, outside this hero's cap, counted once a key */
+    /* an ally's party row: whole, outside this hero's cap where its slice has one, counted once a key */
     const lent = g(7, 'boss', { scope: 'party', worn: false });
-    if (!near(off([g(10, 'a'), g(10, 'b'), lent], 200), 27)) return 'an ally\'s party row took room in the hero\'s own cap: ' + off([g(10, 'a'), g(10, 'b'), lent], 200);
+    const poured = { ...lent, slice: 'consumable' };
+    if (!near(off([k(12, 'a'), poured], 200), 19)) return 'an ally\'s party row took room in the hero\'s own cap: ' + off([k(12, 'a'), poured], 200);
     if (!near(off([g(4, 'boss'), lent], 200), 7) || !near(off([g(10, 'boss'), lent], 200), 10)) return 'a party row and the hero\'s own of one key both counted';
     if (clampLedger([{ slice: 'luck', raises: 'offense', steps: 9 }, { slice: 'gear', raises: 'speed', steps: 9 }, g(NaN, 'x')], 200).offense !== 0) return 'a row of no slice, channel or number counted';
     if (ledgerSteps({ heroLv: 200 }, 'offense') !== 0) return 'a unit with no ledger read steps';
@@ -1432,7 +1434,8 @@ const MUTANTS = [
   { name: 'the floor lifts the pay over the reference too', case: 'floor', edits: [['src/core/hunt/danger.js', 'return g >= 0 ? powStep(1 + rate, g) : Math.max', 'return g >= 0 ? Math.max(PAY.floor * 2.5, powStep(1 + rate, g)) : Math.max']] },
   { name: 'the ramp is never taken', case: 'ledger', edits: [['src/data/power-ledger.js', '  return L >= POWER_LEDGER.rampLevel ? 1 : L / POWER_LEDGER.rampLevel;', '  return 1;']] },
   { name: 'found gear ramps by Level', case: 'ledger', edits: [['src/data/power-ledger.js', '  gear: Object.freeze({ max: null, ramps: false, signed: false }),', '  gear: Object.freeze({ max: null, ramps: true, signed: false }),']] },
-  { name: 'Temper ramps by Level', case: 'ledger', edits: [['src/data/power-ledger.js', '  temper: Object.freeze({ max: POWER_LEDGER.temperStepsMax, ramps: false, signed: false }),', '  temper: Object.freeze({ max: POWER_LEDGER.temperStepsMax, ramps: true, signed: false }),']] },
+  { name: 'a meal ramps by Level', case: 'ledger', edits: [['src/data/power-ledger.js', '  meal: Object.freeze({ max: null, ramps: false, signed: false }),', '  meal: Object.freeze({ max: null, ramps: true, signed: false }),']] },
+  { name: 'Traits stop at 20 again', case: 'ledger', edits: [['src/core/power-ledger.js', 's.max === null ? Infinity :', 's.max === null ? 20 :']] },
   { name: 'the clan slice opens early', case: 'ledger', edits: [['src/core/power-ledger.js', '  if (s.open === false) return 0;\n', '']] },
   { name: 'a ramping row counts at full size', case: 'ledger', edits: [['src/core/power-ledger.js', '      gains *= k; costs *= k; lent *= k; room *= k;\n', '']] },
   { name: 'a gains-only slice clamps its costs', case: 'ledger', edits: [['src/core/power-ledger.js', '(signed ? Math.min(cap, gains + costs) : Math.max(0, Math.min(cap, gains + room) - room) + costs)', 'Math.min(cap, gains + costs)']] },

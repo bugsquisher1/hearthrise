@@ -172,7 +172,7 @@ const WHOLE = ['dealt', 'crit', 'type', 'basic', 'bleed', 'affliction', 'heal', 
 const HURT = ['healLow', 'heal', 'healIn', 'allyLowTaken', 'allyHealIn', 'food', 'allyFood'], WORN = ['mid', 'lowTaken', 'shielded', 'shield', 'recov'], AT_ME = ['taken', 'lowTaken', 'guard'];
 /* a Talent that waits on something rare is read for longer, and a guard over windows that hold it from its cast to its end */
 const GUARDED = { spanMs: 180000, windowMs: 12000 };
-const PLAY = { broken_seals: { spanMs: 900000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' } };
+const PLAY = { old_scars: { spanMs: 2400000 }, broken_seals: { spanMs: 900000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' } };
 /* a bar that holds the ability a Talent is about, where the hero's own does not, and on what ground */
 const BARS = { raised_shield: ['iron_wall'], hot_iron: ['flame_strike'], ready_guard: ['stand_fast'], hot_edge: ['kindled_edge'], ready_blade: ['parry'], second_breath: ['reprisal'], blood_debt: ['reprisal'], ready_swing: ['crack_plate'], ready_axes: ['rend'],
   red_meal: ['red_harvest'], old_scars: ['red_harvest'], last_one_up: ['red_harvest'], keen_eye: ['hunters_mark'], quick_crank: ['siege_bolt'], pavise: ['take_cover'], from_cover: ['take_cover'], long_barb: ['pinning_throw'], quick_throw: ['pinning_throw'],
@@ -512,7 +512,7 @@ const mutants = [
   { name: 'a Counter Talent takes half off the cooldown it says', case: 'talents-sword', edits: [[RR, 'o.cdPm = Math.round(r.counter / 10);', 'o.cdPm = Math.round(r.counter / 20);']] },
   { name: 'the Favored Enemy is worth half', case: 'hearth', edits: [[RR, 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;', 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp / 2;']] },
   { name: 'a Trait card promises more than its rank gives', case: 'traits', edits: [['src/data/gear-steps.js', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5])', 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 5])']] },
-  { name: 'a meal card says more than the meal gives', case: 'gear', edits: [[AM, '(ratioOf(steps) - 1) * 100;', '(ratioOf(steps) - 1) * 150;']] },
+  { name: 'a meal card says more than the meal gives', case: 'gear', edits: [[AM, '(ratioAt(steps) - 1) * 100;', '(ratioAt(steps) - 1) * 150;']] },
   { name: 'a Signature gives half the shield its card says', case: 'signatures-2', edits: [['src/data/signatures.js', "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }", "{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 30 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 30 }"]] },
   { name: 'better ammo hits no harder than its half', case: 'supplies', edits: [[AM, ': source.ammoSt || 0) + mightSteps(source);', ': (source.ammoSt || 0) / 2) + mightSteps(source);']] },
   { name: 'the second half of a drink never lands', case: 'supplies', edits: [['src/core/hunt/consumables.js', 'u[OT_KEY[stat]] = later > 0 ?', "u[OT_KEY[stat]] = later > 0 && stat === 'hp' ?"]] },

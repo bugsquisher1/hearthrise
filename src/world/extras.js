@@ -6,6 +6,7 @@ import { openTown } from './hunt-door.js';
 
 export { TOWN_MAPS };
 export { createStreetPaint } from './render/street-paint.js';
+export { SHADE, apart } from './core/ground-paint.js';
 export { createHeroRim } from './render/hero-rim.js';
 export { createTownTrips, createTripFeet } from './town-trips.js';
 

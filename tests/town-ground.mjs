@@ -11,6 +11,8 @@
 //   TG-6  a hunting ground painted this way keeps only its wood on its sheet (every walkable tile is the open color the painter lays over),
 //         and every tile a pack stands on is in the calm the painter leaves for the fight
 //   TG-7  a big tree on a hunting ground hides at most one tile a hero can stand on (its opaque px over a third of a body)
+//   TG-8  a browser that guards what is read from a canvas still shows the ground: one that shifts each color a shade (Brave, Safari's private windows)
+//         paints the same picture, one that hands back made-up pixels (Tor, LibreWolf) lays plain tiles on a hunting ground's every open cell
 //
 //   node tests/town-ground.mjs            the rules
 //   node tests/town-ground.mjs --mutate   each planted defect turns its rule red
@@ -82,6 +84,18 @@ function hidden(row, o) {
   }
   return out;
 }
+
+/** The painter render/street-paint.js makes for map `m` where the browser hands `read(v, i)` back for pixel i of a canvas. */
+const SHEET = (() => { const p = decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-townside.png'))); return { w: p.width, px: new Uint32Array(Uint8Array.from(p.data).buffer) }; })();
+const { createStreetPaint } = await imp('world/render/street-paint.js'), TERRAINS = (await imp('world/core/book.js')).createBook({ townside: manifest('townside') }).terrains;
+function painterIn(read, m) {
+  const canvas = () => { const c = { width: 0, height: 0, px: null }; c.getContext = () => ({
+    drawImage(img, sx, sy, w, h, dx, dy) { c.px = c.px || new Uint32Array(c.width * c.height); for (let y = 0; y < h; y++) c.px.set(img.px.subarray((sy + y) * img.w + sx, (sy + y) * img.w + sx + w), (dy + y) * c.width + dx); },
+    getImageData: () => ({ data: { buffer: Uint32Array.from(c.px, read).buffer } }) }); return c; };
+  const it = createStreetPaint({ createElement: canvas }).painterOf(m, { book: { terrains: TERRAINS, sprites }, images: { townside: SHEET }, tables: { materials: TR.MATERIALS } }, T);
+  for (let r = it.next(); ; r = it.next()) if (r.done) return r.value;
+}
+const SHIFTED = (by) => (v, i) => (i % 3 ? v : (v ^ (by << (8 * ((i / 3) % 3)))) >>> 0), MADE_UP = (v, i) => (0xff000000 | Math.imul(i + 1, 2654435761)) >>> 0;
 
 /** A chunk of the river and one of the streets. */
 const CHUNKS = (() => {
@@ -159,6 +173,19 @@ export function findings(o = {}) {
       if (h.length > 1) say('TG-7', g.row.id + ': ' + t.id + ' at ' + [t.x, t.y] + ' stands in front of ' + h.length + ' tiles a hero walks, such as ' + h[0]);
     }
   }
+  /* TG-8 */
+  const lay = (P2) => (P2 && P2.paint ? P2.paint(CHUNKS.square[0] * SIZE, CHUNKS.square[1] * SIZE, SIZE, new Uint32Array(SIZE * SIZE)) : null);
+  const plainly = lay(painterIn((v) => v, map)), guarded = lay(painterIn(SHIFTED(o.shift || 1), map));
+  if (!plainly || !guarded || plainly.some((v, i) => v !== guarded[i])) say('TG-8', 'a browser that shifts each color a shade does not paint the town as others do');
+  if (painterIn(MADE_UP, map)) say('TG-8', 'made-up pixels are painted over the town\'s own tiles');
+  for (const g of OPEN_GROUNDS) {
+    const m = MC.compileMap({ ...g.row, streets: { ...g.row.streets, ...o.streets } }, { materials: TR.MATERIALS, sprites: new Proxy({}, { get: () => ({ class: 'decal', footprint: [1, 1], frame: [32, 32], anchor: [16, 31] }) }), openClasses: TR.OPEN_CLASSES, lights: TR.LIGHTS });
+    const p = painterIn(MADE_UP, m), laid = new Set();
+    if (p && p.plain) for (let y = 0; y < m.h * T; y += SIZE) for (let x = 0; x < m.w * T; x += SIZE) p.plain({ drawImage: (img, sx, sy, w, h, dx, dy) => laid.add((x + dx) / T + ',' + (y + dy) / T) }, x, y, SIZE);
+    let bare = 0;
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (!(TR.MATERIALS[m.ground[y * m.w + x]] || {}).trees && !laid.has(x + ',' + y)) bare++;
+    if (bare) say('TG-8', g.row.id + ': ' + bare + ' open cells are one flat green in a browser that hands back made-up pixels');
+  }
   return bad;
 }
 
@@ -174,6 +201,8 @@ const MUTANTS = [
   ['TG-5', 'a glow for a light there is none of', () => ({ glow: { tints: { moonbeam: [10, 1] } } })],
   ['TG-6', 'a painter looking for another color than the sheet has', () => ({ streets: { open: 0xff000000 } })],
   ['TG-6', 'a fight on the busy ground', () => ({ streets: { calm: [] } })],
+  ['TG-8', 'colors shifted further than the palette can put right', () => ({ shift: 64 })],
+  ['TG-8', 'no plain ground', () => ({ streets: { open: 0 } })],
   ['TG-7', 'a birch in front of the path to the bridge', () => ({ trees: [{ id: 'town_birch', x: 25, y: 8 }] })],
 ];
 

@@ -153,12 +153,14 @@ export function createGroundChunks(o) {
           if (timed && now() >= until) return false;
         }
       }
-      if (painter && painted(j.key)) {
+      if (painter && painter.plain) { if (painted(j.key)) painter.plain(g, x0, y0, CHUNK); }   // no painter in this browser (render/street-paint.js)
+      else if (painter && painted(j.key)) {
         if (!j.pic) { j.pic = j.g.createImageData(CHUNK, CHUNK); j.steps = painter.steps(x0, y0, CHUNK, new Uint32Array(j.pic.data.buffer)); }
         while (!j.steps.next().done) if (timed && now() >= until) return false;
         if (paints.open) {   // the map's own drawing stays (a wood's crowns) wherever it isn't this one color
           const own = new Uint32Array(g.getImageData(0, 0, CHUNK, CHUNK).data.buffer), px = new Uint32Array(j.pic.data.buffer);
-          for (let i = 0; i < px.length; i++) if (own[i] !== paints.open) px[i] = 0;
+          const { SHADE, apart } = extras();   // read back a shade off in a browser that guards it
+          for (let i = 0; i < px.length; i++) if (own[i] !== paints.open && apart(own[i], paints.open) >= SHADE) px[i] = 0;
         }
         const top = doc.createElement('canvas');
         top.width = CHUNK; top.height = CHUNK;

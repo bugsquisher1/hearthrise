@@ -11,7 +11,7 @@
 --   keeps the reward the Shop pays the most for: gold counts as itself, anything else as hr_hunt_vendor_value (the bids the shop section shows) times how many.
 --   IT STOPS, that cache's rewards left open in cache_offers for the player to choose (hr_cache_pick), when the cache shows:
 --     rare      a Trait piece, always
---     upgrade   a piece better than what a hero of the account wears there (hr_cache_asks), ONCE a hero and a piece (cache_steered.asked)
+--     upgrade   a piece better than what a hero of the account wears there, now or at a later Level (hr_cache_asks), ONCE a hero and a piece (cache_steered.asked)
 --     room      the reward it would keep fits neither the bag nor Storage
 -- THE CONTRACT. authenticated, MONEY (burns the fees). Ok: hr_apply's envelope || { cache: the quote, opened: { item, n, fee, items, coin, left, stop, stored } };
 --   n counts the one left open. REFUSALS: hr_cache_open's own, item_locked (a locked stack is opened by hand), daily_budget.
@@ -42,7 +42,7 @@ returns text language plpgsql volatile set search_path = public, pg_catalog as $
 declare v_item text; v_keys text[]; v_left bigint; h record;
 begin
   -- CACHES-KEEP-BEST (3180-caches-keep-best.sql). Wider than hr_cache_upgrade_for (what a cache leads to): a piece over a worn Rare of a lower item
-  -- Level is a choice too. A hero whose own bag holds one as good, or a copy lying with another hero or in Storage, is already answered.
+  -- Level is a choice too, and so is one the hero's Level can't wear yet: the window calls it a Future upgrade. A hero whose own bag holds one as good, or a copy lying with another hero or in Storage, is already answered.
   if exists (select 1 from jsonb_array_elements(p_offers) o where o->>'kind' = 'trait') then return 'rare'; end if;
   select c.item_id, c.keys into v_item, v_keys from jsonb_array_elements(p_offers) o join public.hr_cache_rows c on c.cache = p_cache and c.kind = 'gear' and c.item_id = o->>'item'
    where o->>'kind' = 'gear' limit 1;
@@ -56,10 +56,10 @@ begin
                    exists (select 1 from public.player_inventory i join public.hr_item_slots s on s.item_id = i.item_id join public.hr_item_levels l on l.item_id = i.item_id
                             where i.user_id = p_user and i.slot = ps.slot and s.equip_slot in (select x.equip_slot from public.hr_item_slots x where x.item_id = v_item)
                               and l.item_level >= (select y.item_level from public.hr_item_levels y where y.item_id = v_item)
-                              and (i.item_id = v_item or exists (select 1 from public.hr_cache_rows r where r.item_id = i.item_id and r.kind = 'gear' and w.key = any (r.keys)))
-                              and public.hr_item_requirement_unmet(p_user, ps.slot, i.item_id) is null) as answered
+                              and (i.item_id = v_item or (exists (select 1 from public.hr_cache_rows r where r.item_id = i.item_id and r.kind = 'gear' and w.key = any (r.keys))
+                                                          and public.hr_item_requirement_unmet(p_user, ps.slot, i.item_id) is null))) as answered
               from public.player_state ps cross join lateral (select public.hr_hunt_weapon_of(p_user, ps.slot) as key) w
-             where ps.user_id = p_user and w.key = any (v_keys) and public.hr_item_requirement_unmet(p_user, ps.slot, v_item) is null
+             where ps.user_id = p_user and w.key = any (v_keys)
                and exists (select 1 from public.hr_item_slots s join public.hr_item_levels l on l.item_id = s.item_id
                             where s.item_id = v_item
                               and coalesce((select tp.item_level from public.trait_pieces tp where tp.user_id = p_user and tp.worn_slot = ps.slot and tp.worn_equip_slot = s.equip_slot limit 1),

@@ -28,6 +28,8 @@
 //   EI-10 a Cache opened from the report (H84): every own hero's caches in one window; Open All pays one at a time and opens the next after each choice, a double-click choosing once,
 //         a press in the first half second or on rewards no longer held choosing nothing
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
+//   EI-29 Quick Open: its count is what the day and the purse allow; the first press asks with the total, a double-click too; a stop puts the rewards up and the choice
+//         carries it on; at the end how many, what they cost and why the rest stay sealed; no room for a reward says to sell an item (Tyler 2026-12-26)
 //   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
 //   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
 //         player's browser draws them, at 1920x1080 and 1911x936; Open All leaves Loot Kept where it stands
@@ -52,7 +54,7 @@
 // ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js
+// mutant-anchors: src/shell/cache-queue.js src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -907,6 +909,83 @@ async function heldRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* EI-29 QUICK OPEN (Tyler 2026-12-26: 14 of 15 accounts held 8 to 230 caches): 30 caches on each of four heroes, a day that allows 80 more. The question says how many
+   and what they cost, nothing is paid before the second press; the server's stop puts its rewards up, the choice starts it again; past the day the rest stay sealed */
+async function pileRule({ fails, open, shot }) {
+  const W = '[data-hs-win="cache"] ', bag = [30, 30, 30, 30], DAY = 200, sock = (slot) => W + '.cb-party > li >> nth=' + slot + ' >> [data-hs-act="cb-go"]';
+  let day = 120, gold = 1e6, offer = null, stopAt = 32, room = false, turn = 0, purseAt = 1000;
+  const PRIZE = { ...OFFER, offers: [OFFER.offers[0], OFFER.offers[1], { kind: 'parts', item: 'sluice_crust', qty: 4 }] };
+  const quote = (slot) => ({ ok: true, caches: bag[slot] > 0 ? { [C]: { fee: FEE, coin: 6864 } } : {}, offer: offer && offer.slot === slot ? offer.o : null, day: { done: day, max: DAY }, press: 25 });
+  const o = await open({ ...VIEW, shippedFonts: true, before: iron, names: ['Bram', 'Mira', 'Wren', 'Cass'], mutateEnv: (e) => {
+    inTown(e); e.party = homeParty(false); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  }, each: (e, slot = 0) => {
+    e.gold = gold; e.gold_v = ++purseAt; e.state = Object.assign({}, e.state, { gold, gold_v: e.gold_v });
+    e.inventory = Object.assign({}, e.inventory, { [C]: bag[slot] }); if (!bag[slot]) delete e.inventory[C];
+  } });
+  o.s.answer = {
+    hr_cache_quote: (b) => quote(b.p_slot),
+    hr_cache_open_best: (b) => {
+      let n = Math.min(25, bag[b.p_slot], DAY - day), stop = null;
+      if (n < 1) return { ok: false, error: 'cache_day_cap', quote: quote(b.p_slot) };
+      turn += n;
+      if (stopAt && turn >= stopAt) { n -= turn - stopAt; stop = room ? 'room' : 'upgrade'; stopAt = 0; offer = { slot: b.p_slot, o: PRIZE }; }
+      bag[b.p_slot] -= n; day += n; gold -= n * FEE;
+      return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), opened: { item: C, n, fee: n * FEE, items: { sluice_crust: 3 }, coin: 1000 * n, left: bag[b.p_slot], stop } });
+    },
+    hr_cache_pick: (b) => { offer = null; return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), took: PRIZE.offers[b.p_n] }); },
+  };
+  const asked = () => sent(o.s, 'hr_cache_open_best').map((c) => c.body), quick = W + '[data-hs-act="cb-quick"]', msg = () => text(o.page, W + '.cb-msg');
+  const reads = (sel, re) => wait(o.page, ([q, r]) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled && new RegExp(r, 'i').test(b.textContent); }, [sel, re], 8000);
+  await pushEnvelope(o.page, o.s);
+  const cell = '.hw-pocket[data-item="' + C + '"]';
+  if (!o.up || !(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: the bag shows no Cache');
+  else {
+    await o.page.click(cell);
+    await o.page.click('.hw-pick .hw-primary');
+    if (!(await reads(quick, 'Quick Open \\(80\\)'))) fails.push('EI-29 Quick Open does not stop its count at the day\'s 80: ' + (await text(o.page, W + '.cb-foot')));
+    else {
+      if (!(await reads(W + '[data-hs-act="cb-all"]', '164,800'))) fails.push('EI-29 Open All counts past the day: ' + (await text(o.page, W + '.cb-foot')));
+      await shot(o.page, 'quick-1-sealed');
+      /* a double-click only asks */
+      await o.page.dblclick(quick);
+      if (!(await reads(quick, '^Confirm$')) || !/80 caches for 164,800 gp\?.*Shop Value.*Rares and upgrades/.test(await msg()) || asked().length) fails.push('EI-29 the first press says ' + JSON.stringify([await msg(), asked().length]));
+      await shot(o.page, 'quick-2-ask');
+      await o.page.click(quick);
+      if (!(await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000))) fails.push('EI-29 the upgrade does not stop it: ' + (await text(o.page, W)).slice(0, 300));
+      else {
+        if (asked().map((b) => b.p_slot + ':' + b.p_fee).join() !== '0:2060,0:2060,1:2060') fails.push('EI-29 the pile asked ' + JSON.stringify(asked()));
+        await shot(o.page, 'quick-3-stopped');
+        await o.page.waitForTimeout(LOOK);
+        await o.page.click(W + '.cb-offer >> nth=0');
+        if (!(await wait(o.page, (w) => /Opened 80 for 164,800 gp\. Daily cache limit reached/.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 10000))) fails.push('EI-29 the choice does not carry it on to the day\'s end: ' + (await text(o.page, W)).slice(0, 400));
+        if (sent(o.s, 'hr_cache_pick').length !== 1 || sent(o.s, 'hr_cache_open').length || bag.join() !== '0,0,10,30') fails.push('EI-29 it left ' + bag + ' after ' + sent(o.s, 'hr_cache_pick').length + ' choices');
+        if (await drawn(o.page, quick) || await drawn(o.page, W + '[data-hs-act="cb-all"]')) fails.push('EI-29 a pile is still offered past the day');
+        await shot(o.page, 'quick-4-day');
+        /* a new day, a purse for ten of the forty, and no room for the fourth one's reward */
+        day = 0; gold = FEE * 10 + 500; turn = 0; stopAt = 4; room = true;
+        await o.page.click(W + '[data-hs-close]');
+        await pushEnvelope(o.page, o.s);
+        bag[0] = 5;
+        const before = asked().length;
+        await pushEnvelope(o.page, o.s);
+        if (!(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: the bag did not open again');
+        await o.page.click(cell);
+        await o.page.click('.hw-pick .hw-primary');
+        if (!(await reads(quick, 'Quick Open \\(10\\)'))) fails.push('EI-29 with gold for ten it counts ' + (await text(o.page, W + '.cb-foot')));
+        else {
+          await o.page.click(quick);
+          await reads(quick, '^Confirm$');
+          await o.page.click(quick);
+          if (!(await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000)) || asked().length !== before + 1 || !/Bag and Storage full\. Sell an item first\./.test(await msg())) fails.push('EI-29 with no room for a reward it says ' + JSON.stringify([asked().length - before, await msg()]));
+          await shot(o.page, 'quick-5-room');
+        }
+      }
+    }
+  }
+  if (o.errors.length) fails.push('EI-29 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* EI-11 A SEAL FOUND AFTER THE REPORT'S FIRST LOOK (review 2026-12-23 H89): "Found This Hunt 3" beside no parchment and no Break Seal, until its small square was pressed */
 async function sealRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { hatFound(null)(e); e.pieces = Object.assign({}, e.pieces, { auto_open: false, pieces: [] }); } });
@@ -1353,7 +1432,7 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-29', pileRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
@@ -1418,7 +1497,13 @@ const MUTANTS = [
   ['EI-20 the changes give up no line for a long name', 'src/shell/windows/report-stage.js', 'room - tall); else', 'room); else'],
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 only the hero on screen\'s caches are in the window', 'src/shell/windows/cache.js', 'const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs)', 'const v = viewOf({ ...ctx, peers: null }, sc), cs = v.cs, c = cachesOf(cs)'],
-  ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all';", 'sc.run = false;'],
+  ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all' ? 'each' : false;", 'sc.run = false;'],
+  ['EI-29 the day\'s limit is left out of the total', 'src/shell/cache-queue.js', 'Math.min(s.qty, day - sum.count,', 'Math.min(s.qty,'],
+  ['EI-29 the purse is left out of the count', 'src/shell/cache-queue.js', 'purse === null || !fee ? Infinity', 'true ? Infinity'],
+  ['EI-29 the first press pays', 'src/shell/windows/cache.js', "if (!askStands(sc, 'quick')) {", 'if (false) {'],
+  ['EI-29 a choice ends the pile', 'src/shell/windows/cache.js', "if (sc.run === 'best') { await openPile(ctx, sc, again); return; }", "if (sc.run === 'best') { sc.run = false; again(); return; }"],
+  ['EI-29 a reward with no room waits without a word', 'src/shell/windows/cache.js', "sc.full = o.stop === 'room';", 'sc.full = false;'],
+  ['EI-29 the day\'s end goes unsaid', 'src/shell/windows/cache.js', "why = left ? cacheOffWhy({ cs: left.cs }, cachesOf(left.cs), left.item) : ''", "why = ''"],
   ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
   ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],
   ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],

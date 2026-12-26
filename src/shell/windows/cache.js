@@ -265,18 +265,20 @@ renderCache.patch = function patchCache(body, ctx) {
   /* the foot: the last press's answer, else why Open is off */
   const purse = goldOf(cs), all = openAllOf(v.stacks, sc.at), quick = openAllOf(unlockedOf(v.stacks), sc.at, purse), off = sealed ? cacheOffWhy({ cs }, c, v.item) : '', lacks = (n) => (n !== null && purse !== null && purse < n ? t('early.cb_short', { gold: whole(n - purse) }) : '');
   const short = sealed ? lacks(v.fee) : v.step === 'open' && sc.full ? refusalWords('bag_and_storage_full', 'cache_pick') : '', msg = root.querySelector('.cb-msg');
+  const asks = askStands(sc, 'quick');
   text(msg, sc.msg || short || off);
+  cls(msg.parentNode, 'is-ask', asks);
   cls(msg, 'is-short', !sc.msg && !!(short || off) && !c.loading);
   const press = (act, on, words, dead) => { const b = root.querySelector('[data-hs-act="' + act + '"]'); prop(b, 'hidden', !on); if (words !== undefined) text(b, words); prop(b, 'disabled', sc.pending || !!dead); attr(b, 'data-off-why', dead || null); };
   const wear = !!wearOps(sc.wear);
   press('cb-wear', wear && !going, wear ? t('early.cb_wear', { name: nameOf(sc.wear.to) }) : '');
-  press('cb-sell', sealed && bid !== null && !going, askStands(sc, 'sell:' + v.item) ? t('controls.sure') : t('early.cb_sell', { gold: gold(bid || 0) }));
-  press('cb-open', sealed && !going, v.fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(v.fee) }), short || off);
+  press('cb-sell', sealed && bid !== null && !going && !asks, askStands(sc, 'sell:' + v.item) ? t('controls.sure') : t('early.cb_sell', { gold: gold(bid || 0) }));
+  press('cb-open', sealed && !going && !asks, v.fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(v.fee) }), short || off);
   /* one cache is one press: Open leads then, and Open All is not drawn */
   cls(root.querySelector('[data-hs-act="cb-open"]'), 'is-lead', all.count < 2);
-  press('cb-all', sealed && !going && all.count > 1, t('early.cb_all', { gold: gold(all.gold) }), lacks(all.gold));
+  press('cb-all', sealed && !going && !asks && all.count > 1, t('early.cb_all', { gold: gold(all.gold) }), lacks(all.gold));
   attr(root.querySelector('[data-hs-act="cb-all"]'), 'title', lacks(all.gold) || t('early.cb_each'));
-  press('cb-quick', sealed && !going && quick.count > 1, askStands(sc, 'quick') ? t('controls.sure') : t('early.cb_quick', { count: whole(quick.count) }));
+  press('cb-quick', sealed && !going && quick.count > 1, asks ? t('controls.sure') : t('early.cb_quick', { count: whole(quick.count) }));
   attr(root.querySelector('[data-hs-act="cb-quick"]'), 'title', t('early.cb_quick_tip'));
   patchView(root.querySelector('[data-hs-act="cb-view"]'), ctx, v.step === 'done');
   press('cb-close', v.step === 'done' || v.step === 'none', t('controls.close'));
@@ -318,8 +320,9 @@ async function openPile(ctx, sc, again) {
     }
     return { ok: true };
   }, t('early.cb_quick_busy'), (a) => {
-    const left = !a.stop && stacksOf(heroesOf(ctx)).length > 0;
-    return [left ? t('early.cb_quick_done', { count: whole(sc.opened), gold: gold(sc.spent) }) : '', storedWords([...stored])].filter(Boolean).join(' ');
+    /* sealed ones are left: how many opened, and what kept it from the next (the day's limit, the purse) */
+    const left = a.stop ? null : stackAt(unlockedOf(stacksOf(heroesOf(ctx))), sc.at), why = left ? cacheOffWhy({ cs: left.cs }, cachesOf(left.cs), left.item) : '';
+    return [left ? t('early.cb_quick_done', { count: whole(sc.opened), gold: gold(sc.spent) }) : '', why, storedWords([...stored])].filter(Boolean).join(' ');
   }, ctx.character);
   if (!r.stop) { sc.run = false; again(); }
 }

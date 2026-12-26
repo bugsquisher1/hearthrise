@@ -474,6 +474,14 @@ async function keepBest(boot) {
   await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1) on conflict (user_id, item_id) do update set qty = 1', [a, row.item]);
   await want('one in Storage', null);
   await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [a, row.item]);
+  /* a piece the hero's Level can't wear yet is the window's "Future upgrade": gold is never taken over it unasked, and one in the bag has answered it */
+  const xp = await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [a]), level = (n) => db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0', [a, n]);
+  await level(0); await forget();
+  if (await one(db, 'select public.hr_item_requirement_unmet($1, 0, $2)', [a, row.item]) === null) problems.push('GC-9 CONTROL: a Level 1 hero can wear ' + row.item);
+  await want('a piece for a later Level', 'upgrade');
+  await forget(); await give(db, a, row.item, 1);
+  await want('a piece for a later Level in the bag', null);
+  await drop(); await level(xp); await forget();
   /* a second hero of the same weapon: a stop for each, and for that one alone when the opener is dressed */
   await db.query('insert into public.player_state (user_id, slot, bank_cap, level_xp) select user_id, 1, bank_cap, level_xp from public.player_state where user_id = $1 and slot = 0 on conflict do nothing', [a]);
   await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) select user_id, 1, equip_slot, item_id from public.player_equipment where user_id = $1 and slot = 0 and equip_slot in ('weapon', 'shield') on conflict do nothing", [a]);
@@ -576,11 +584,12 @@ const MUTANTS = [
   { name: 'a Rare goes by', fn: ASKS, find: "o->>'kind' = 'trait') then return 'rare'", repl: "false) then return 'rare'", want: /^GC-9 .*Rare/, test: keepBest },
   { name: 'an upgrade stops every cache', fn: ASKS, find: 'elsif not h.asked then', repl: 'else', want: /^GC-9 the same piece again/, test: keepBest },
   { name: 'only the opener\'s upgrades stop', fn: ASKS, find: 'where ps.user_id = p_user and w.key', repl: 'where ps.user_id = p_user and ps.slot = p_slot and w.key', want: /^GC-9 (two heroes, the second|another hero)/, test: keepBest },
+  { name: 'a later Level\'s upgrade is sold unasked', fn: ASKS, find: 'w.key = any (v_keys)', repl: 'w.key = any (v_keys) and public.hr_item_requirement_unmet(p_user, ps.slot, v_item) is null', want: /^GC-9 a piece for a later Level:/, test: keepBest },
   { name: 'a copy in Storage is not counted', fn: ASKS, find: 'where b.user_id = p_user and b.item_id = v_item), 0)', repl: 'where false), 0)', want: /^GC-9 one in Storage/, test: keepBest },
   { name: 'a worn Rare is never questioned', fn: ASKS, find: 'coalesce((select tp.item_level', repl: 'coalesce((select 999', want: /^GC-9 over a worn Rare/, test: keepBest },
   { name: 'a pile with no room pays for nothing', fn: BEST, find: "is null then v_stop := 'room'; v_one := null;", repl: 'is null then null;', want: /^GC-9 (no room never|with no room)/, test: keepBest },
   { name: 'the pile is paid past the purse', fn: BEST, find: 'public.hr_purse_lock(v_uid) / v_fee', repl: '1000', want: /^GC-9 (a purse of two fees|want insufficient_gold)/, test: keepBest },
-  { name: 'the pile opens past the day', fn: BEST, find: ', public.hr_cache_day_left(v_uid))::int', repl: ')::int', want: /^GC-9 the day's last cache/, test: keepBest },
+  { name: 'the pile opens past the day', fn: BEST, find: ', public.hr_cache_day_left(v_uid))::int', repl: ')::int', want: /^GC-9 (the day's last cache|want cache_day_cap)/, test: keepBest },
   { name: 'a locked pile opens', fn: BEST, find: 'and r.locked) then', repl: 'and false) then', want: /^GC-9 want item_locked/, test: keepBest },
   { name: 'a pile opens over a standing offer', fn: BEST, find: 'if exists (select 1 from public.cache_offers o', repl: 'if false and exists (select 1 from public.cache_offers o', want: /^GC-9 want offer_open/, test: keepBest },
 ];

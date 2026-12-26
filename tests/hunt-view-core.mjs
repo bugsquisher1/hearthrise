@@ -550,12 +550,12 @@ async function rules(M) {
     ok('LOG-6', group && group.text === 'Turncoat is casting Smoke Pot on the whole party.', 'a group spell reads ' + JSON.stringify(group));
     ok('LOG-6', hit && hit.text === 'Barn Spider hits Tyler for 30 with Venom Spray.', 'a spell\'s hit reads ' + JSON.stringify(hit));
     ok('LOG-6', M.CT.LOG_TYPES.find((r) => r.id === 'status').events.includes('spell'), 'the Effects filter must read a spell');
-    // LOG-7 (lane/d-area-playtest): the skill level that unlocks an area move says so, or nobody finds Sweeping Blow. Two moves may unlock at one level, so the line lists them all.
-    /* (Sweeping Blow's unlock read off its row: Melee 5 since the designer's ruling 29 section 7 item 10) */
-    const tcAt = (await import('../src/data/abilities.js')).ABILITIES.turning_cut.unlock;
+    // LOG-7 (lane/d-area-playtest): the skill level that unlocks an area move says so, or nobody finds it. Two moves may unlock at one level, so the line lists them all.
+    /* (Cross Cut's unlock read off its row; Sweeping Blow is known from the start since the first adventure, 2026-12-25) */
+    const tcAt = (await import('../src/data/abilities.js')).ABILITIES.cross_cut.unlock;
     const cut = M.L.lineOf({ key: 'l1', type: 'level', atMs: 1, u: 1, skill: 'melee', level: tcAt }, n);
     const plain = M.L.lineOf({ key: 'l2', type: 'level', atMs: 1, u: 1, skill: 'melee', level: 11 }, n);
-    ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Sweeping Blow(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
+    ok('LOG-7', cut && new RegExp('^Tyler reaches Melee level ' + tcAt + '\\. Unlocked: (.+, )?Cross Cut(, .+)?$').test(cut.text), 'an unlock level reads ' + JSON.stringify(cut));
     // LOG-8 (lane/d-area-playtest): the Hunts page names a caster's area spells before the hunt, so the tier wall is seen from town.
     const { residentsOf } = await import('../src/shell/hunt-ground-facts.js');
     /* (the ground's own rows: on the Sewer the slime winds up a Heavy Blow and the Sewer Kobold casts nothing, played 2026-12-22) */
@@ -678,11 +678,11 @@ async function rules(M) {
     const st = (coinPm) => {
       const s = { sides: [{ mi: { self: true }, member: { unitId: 1 }, levelGained: () => 0 }], gains: [{ at: 0, lx: 0, kills: {}, share: {} }], next: 2000,
         world: { units: [{ side: 'hero', alive: true }, { side: 'hero', alive: true }] } };
-      M.HL.noteGains(s, { events: [{ type: 'kill', t: 0 }], units: [['slime']] }, { slime: {} }, coinPm);
+      M.HL.noteGains(s, { events: [{ type: 'kill', t: 0 }], units: [['cellar_rat']] }, { cellar_rat: {} }, coinPm);
       return M.HL.gainsFigures(M.HL.hudGainsSince(s.gains, -1));
     };
     const off = st(undefined), on = st(6400);
-    /* slime rolls 1 coin; two heroes there: off the scale half a coin each, at coinPm 6400 3.2 (floored 0 and 3) */
+    /* a small Rat rolls 1 coin; two heroes there: off the scale half a coin each, at coinPm 6400 3.2 (floored 0 and 3) */
     /* the party's record: every hero's XP and supplies, and the kill's whole coin (hud-ledger.js crewOf) */
     /* ...a mate is a frozen row here (core/member.js frozenSide) that counts no XP of its own: the swing's `xp` events are its part (H85) */
     const four = (credited, start = {}) => { const s = { sides: [0, 1].map((i) => ({ mi: { self: i === 0 }, member: { unitId: i + 1, hs: { tally: { supplies: { cooked_shrimp: i + 1 } } } }, ...(i === 0 ? { levelGained: () => credited } : null) })), gains: [{ at: 0, lx: 0, kills: {}, share: {}, ...start }], next: 2000,
@@ -695,7 +695,7 @@ async function rules(M) {
     /* ...and nothing where the hunt's mode pays no coin (town review 2026-12-23 T98: 194 gp in the Catacombs, taken back at the save) */
     const pm = (sessionMode) => M.HL.viewerCoinPm({ sessionMode, sides: [], world: null, where: {} }), dry = st(pm('catacomb'));
     ok('HUD-4', pm('catacomb') === 0 && pm('tower') === 0 && pm('hunt') === undefined && pm(undefined) === undefined && dry.gold === 0 && dry.kills === 1, 'a kill in the Catacombs is counted at ' + pm('catacomb') + ' coin, in a hunt at ' + pm('hunt'));
-    ok('HUD-4', off.gold === 0 && on.gold === 3 && on.kills === 1, 'a slime kill between two heroes reads gold ' + off.gold + ' off the scale and ' + on.gold + ' at coinPm 6400 (want 0 and 3)');
+    ok('HUD-4', off.gold === 0 && on.gold === 3 && on.kills === 1, 'a small Rat\'s kill between two heroes reads gold ' + off.gold + ' off the scale and ' + on.gold + ' at coinPm 6400 (want 0 and 3)');
     /* ...and the multiple is the viewer's own, by its Level (27 F-1b, hunt-rewards.js payKill): a Level 75 beside a Level 60 on the Barrows */
     const at = (lv, risk = 'steady') => M.HL.viewerCoinPm({ sides: [{ mi: {}, member: { unitId: 1 } }, { mi: { self: true }, member: { unitId: 2 } }], where: { ground: M.G.HUNT_GROUNDS.muster_barrows },
       world: { risk, danger: 610, units: [{ id: 1, side: 'hero', heroLv: 60 }, { id: 2, side: 'hero', heroLv: lv }] } });

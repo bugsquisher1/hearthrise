@@ -222,11 +222,11 @@ const REQUIRED = {
   // the Meadowbrook Thicket's wolves and the Coppercap Warrens' goblins (2026-10-18): idle, walk and the
   // blow (choreo.js `attack`) in all eight facings, the fall (`death`) in the four cardinals
   ...Object.fromEntries([['gray_whelp', 'forest', 'vermin'], ['gray_wolf', 'forest', 'beast'], ['briarcoat_wolf', 'forest', 'beast'],
-    ['dire_gray', 'forest', 'beast_wide'], ['grayjaw', 'forest', 'miniboss'], ['orchard_boar', 'forest', 'beast_wide'], ['goblin_scavenger', 'warren', 'vermin'], ['goblin_skulker', 'warren', 'vermin'],
-    ['goblin_digger', 'warren', 'vermin'], ['hobgoblin_foreman', 'warren', 'character'], ['chief_coppercap', 'warren', 'brute'],
+    ['dire_gray', 'forest', 'beast_wide'], ['grayjaw', 'forest', 'miniboss'], ['orchard_boar', 'forest', 'beast_wide'], ['goblin_scavenger', 'warren', 'hound'], ['goblin_skulker', 'warren', 'hound'],
+    ['goblin_digger', 'warren', 'hound'], ['hobgoblin_foreman', 'warren', 'brute_wide'], ['chief_coppercap', 'warren', 'champion'],
     /* Mosslight Glade's five (lane b-mosslight-art, 2026-10-22) */
-    ['carrion_crow', 'glade', 'vermin_flier'], ['glade_poacher', 'glade', 'character'], ['walking_vine', 'glade', 'vermin'],
-    ['goblin_sluicer', 'glade', 'vermin'], ['rook_poacher', 'glade', 'character'],
+    ['carrion_crow', 'glade', 'great_flier'], ['glade_poacher', 'glade', 'brute'], ['walking_vine', 'glade', 'brute'],
+    ['goblin_sluicer', 'glade', 'hound'], ['rook_poacher', 'glade', 'champion'],
     /* Wickstead's Turncoat */
     ['turncoat', 'stead', 'brute']]
     .map(([id, set, cls]) => [id, { set, class: cls, anims: ['idle', 'walk', 'attack'], dirs: FACINGS, also: { death: UNIT } }])),

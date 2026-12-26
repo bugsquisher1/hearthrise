@@ -63,4 +63,35 @@ export const PICKS = Object.freeze({
   barn_wasp: { from: 'barn_wasp', set: 'stead', cls: 'vermin_flier', newest: true, shrink: 5 / 8, hover: 6, mirror: { hit: { ne: 'nw' } } },
   barn_spider: { from: 'barn_spider', set: 'stead', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 6, mirror: { hit: { se: 'sw' } } },
   turncoat: { from: 'turncoat_b', set: 'stead', cls: 'brute', newest: true, shrink: 3 / 4 },
+  /* MOSSLIGHT GLADE. */
+  carrion_crow: { from: 'carrion_crow', set: 'glade', cls: 'great_flier', newest: true, shrink: 3 / 4, hover: 8 },
+  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
+  walking_vine: { from: 'walking_vine', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
+  goblin_sluicer: { from: 'goblin_sluicer', set: 'glade', cls: 'hound', newest: true, shrink: 5 / 8 },
+  brook_bear: { from: 'brook_bear', set: 'glade', cls: 'beast_wide', newest: true, shrink: 7 / 8 },
+  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', newest: true },
+  /* THE MAZE. */
+  lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
+  quickthorn: { from: 'quickthorn', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 3 },
+  rosehip: { from: 'rosehip', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, swap: { idle: { n: 'walk' } } },
+  topiary_bull: { from: 'topiary_bull', set: 'mazefolk', cls: 'beast_wide', newest: true, shrink: 7 / 8 },
+  sir_yew: { from: 'sir_yew', set: 'mazefolk', cls: 'champion', newest: true, shrink: 7 / 8 },
+  /* BELLSTONE CUT. */
+  pit_drowned: { from: 'pit_drowned', set: 'bellstone', cls: 'brute', newest: true, shrink: 3 / 4 },
+  banded_deserter: { from: 'banded_deserter', set: 'bellstone', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  cut_jackdaw: { from: 'cut_jackdaw', set: 'bellstone', cls: 'hound', newest: true, shrink: 3 / 4, mirror: { idle: { e: 'w' } } },
+  turncoat_bowman: { from: 'turncoat_bowman', set: 'bellstone', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
+  sergeant_brill: { from: 'sergeant_brill', set: 'bellstone', cls: 'champion', newest: true },
+  /* THE COPPERCAP WARRENS. */
+  goblin_scavenger: { from: 'goblin_scavenger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8 },
+  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', newest: true, shrink: 3 / 4 },
+  goblin_digger: { from: 'goblin_digger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8, stir: 9 },
+  chief_coppercap: { from: 'chief_coppercap', set: 'warren', cls: 'champion', newest: true, holdLegs: true, shrink: 3 / 4 },
+  hobgoblin_foreman: { from: 'hobgoblin_foreman', set: 'warren', cls: 'brute_wide', newest: true, holdLegs: true, shrink: 3 / 4 },
+  /* THE OLD SMELTER. */
+  slagling: { from: 'slagling', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 5 },
+  goblin_coaler: { from: 'goblin_coaler', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
+  crucible: { from: 'crucible', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
+  turncoat_smelter: { from: 'turncoat_smelter', set: 'smeltfolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, stir: 5 },
+  the_old_furnace: { from: 'the_old_furnace', set: 'smeltfolk', cls: 'champion', newest: true, shrink: 7 / 8 },
 });

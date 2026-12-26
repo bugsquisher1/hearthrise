@@ -460,6 +460,9 @@ async function pure(base) {
     const ctx = { discipline: set.discipline, role: set.role, skills, store: set.store, bag, set };
     /* Every spell is listed, the weapon's own first; one it cannot cast wears the lock and says why it will stay struck. */
     const sp = M.AT.tableOf('spells', ctx).runs[0].rows.map((r) => ({ id: r.action.id, locked: !!r.locked, need: r.need || '' }));
+    /* every ability's lines carry real numbers (2026-12-26: Give It Back counts hits like Grudge but raises no next cast, and its line read NaN%) */
+    const broken = sp.map((r) => [r.id, M.AF.factsOf({ type: 'ability', id: r.id }, { bag, store: set.store, skills, set, worn })]).filter(([, f]) => /NaN|undefined/.test(JSON.stringify([f.numbers, f.effect])));
+    if (broken.length || !sp.some((r) => r.id === 'give_it_back')) fails.push('HS-8 an ability\'s lines are broken, or Give It Back left the list: ' + JSON.stringify(broken.map(([id, f]) => [id, f.numbers])));
     const firstLocked = sp.findIndex((r) => r.locked);
     if (firstLocked < 1 || sp.slice(firstLocked).some((r) => !r.locked)) fails.push('HS-8 the Spells list is not castable first, then locked with the lock showing: ' + JSON.stringify(sp));
     else {

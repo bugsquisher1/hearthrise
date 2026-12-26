@@ -18,7 +18,7 @@
 //                  stroll, under the hero's), offsetMs (where in its loop it is at time 0), route: [[x, y, restMs,
 //                  face], ...] map tiles it rests on in turn, facing `face` }. A stop is never a station stand
 //                  (a hero is set down there) and a walk is short: they work in bursts (tests/town-life.mjs TL-FOLK).
-//                  Two have a `name` and `says` (text rows): the name stands over them, and a press shows it with their next line. An id never
+//                  Three have a `name` and `says` (text rows): the name stands over them, and a press shows it with their next line. An id never
 //                  spells a name: names live in src/data/text/people.js only
 //
 // PURE ESM. Data only.
@@ -59,5 +59,8 @@ export const FOLK = Object.freeze({
     /* the hearth-hand: beside the fire's kitchen bay, and over past its steps to the wood pile to see how it is stacked */
     person({ id: 'hearth_hand', body: 'folk_hearth_hand', name: 'people.hearth_hand', says: Object.freeze(['people.say_hearth_hand_1', 'people.say_hearth_hand_2', 'people.say_hearth_hand_3']), speed: 1.2, offsetMs: 0,
       route: [stop(123, 49, 26000, 'w'), stop(107, 51, 18000, 'ne')] }),
+    /* the Copper Tankard's owner, out on her doorstep between customers: she looks over the yard and doesn't walk */
+    person({ id: 'tavern_keeper', body: 'folk_tavern_keeper', name: 'people.tavern_keeper', says: Object.freeze(['people.say_tavern_keeper_1', 'people.say_tavern_keeper_2', 'people.say_tavern_keeper_3', 'people.say_tavern_keeper_4']), speed: 1, offsetMs: 0,
+      route: [stop(66, 28, 14000, 's'), stop(66, 28, 9000, 'se'), stop(66, 28, 12000, 's'), stop(66, 28, 8000, 'sw')] }),
   ]),
 });

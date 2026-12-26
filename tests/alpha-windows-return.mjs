@@ -355,7 +355,7 @@ async function checks(overrides, shots, opts) {
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
           await page.waitForTimeout(500);
           const picked = await ringed();
-          if (picked.page !== other || JSON.stringify(picked.on) !== '["line:meadowbrook_thicket"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on the Thicket\'s line');
+          if (picked.page !== other || JSON.stringify(picked.on) !== '["enter:' + other + '"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on its Start Hunt (the Risk is chosen on whichever ground is picked, 2026-12-26)');
         }
         if (errors.length) fails.push('AW-99 console errors: ' + errors.join(' | ').slice(0, 300));
       }

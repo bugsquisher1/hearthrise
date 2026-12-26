@@ -314,7 +314,8 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openShop(page))) fails.push('SI-16 the Shop did not open' + at);
       else {
         await page.waitForTimeout(700);
-        const r = await page.evaluate(WIDE, W);
+        let r = await page.evaluate(WIDE, W);
+        for (let i = 0; i < 12 && r.seen < 16; i++) { await page.waitForTimeout(500); r = await page.evaluate(WIDE, W); }   // a busy runner lays the long names out later than 0.7 s (run 52004852527); a shelf that stays short is still red
         await shot(page, 'si16-' + width + '-' + lang);
         if (r.seen < 16 || r.cut.length || r.gap < 16 || !r.oneLine || !r.gold) fails.push('SI-16 the shelves' + at + ' read ' + JSON.stringify(r));
         if (lang === 'pt-BR' && !r.wide) fails.push('SI-16 CONTROL: no name takes two boards' + at);

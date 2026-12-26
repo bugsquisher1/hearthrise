@@ -273,6 +273,7 @@ export const REASONS = Object.freeze({
   ],
   /* lane/cloud-company-flame: the Hearth panel's Burn, off while the company flame is at its room */
   'src/shell/windows/hearth.js': [
+    { cond: '!m.bones.on', words: "attr(bones.querySelector('button'), 'aria-pressed', String(m.bones.on))", where: 'Bones to Keep while Burn Spare Bones is off: that switch stands on the same line, unlit' },
     { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
   ],
   /* the small windows of the new interface (2026-12-22): the line at the foot says what a press waits for */

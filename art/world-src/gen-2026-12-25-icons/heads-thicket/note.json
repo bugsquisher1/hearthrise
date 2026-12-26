@@ -1,0 +1,53 @@
+{
+ "calls": {
+  "t1": {
+   "slots_n": 64,
+   "job": "c647a924-1662-4d8a-acd0-af7e2eecfe94",
+   "object": "14cf7292-b8d6-4afc-b384-e832769bec00",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "gray_whelp",
+    "gray_wolf",
+    "briarcoat_wolf",
+    "dire_gray",
+    "grayjaw"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 5532,
+   "balance_after_submit": 5532,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "t2": {
+   "slots_n": 64,
+   "job": "b86aeae2-16d9-4706-98bd-5c9683e2623b",
+   "object": "21ae43e4-4887-41fb-854a-385d41905a60",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "orchard_boar",
+    "granary_rat",
+    "barn_wasp",
+    "barn_spider",
+    "turncoat"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 5532,
+   "balance_after_submit": 5532,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 5472
+}

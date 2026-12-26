@@ -65,5 +65,6 @@ export const isFoeOf = (u, o) => isFoe(o) && isEnemy(u, o);
 /** Is `u` in the fight now: a monster once it holds a target (its pull), an arena's hero from the first moment? */
 export const inFight = (u) => isRival(u) || Number.isInteger(u.target);
 
-/** Does `u` fight from the right side of an arena, facing west? It breaks its ties between tiles mirrored (grid.js). */
-export const facesWest = (inst, u) => inst.ground.arena === true && sideOf(u) === inst.ground.sides[1];
+/** WHICH WAY ROUND `u` READS THE FIELD when two tiles tie (grid.js TURNS): 0 in every hunt; in an arena its side's own (`ground.turns`), so a
+    side that starts across the field, or in another corner, plays the mirror of what the first one plays. */
+export const turnOf = (inst, u) => (inst.ground.arena === true ? inst.ground.turns[sideOf(u)] : 0);

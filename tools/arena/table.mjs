@@ -40,9 +40,9 @@ const FIELD = process.argv.includes('--weapons') ? PAIRS : PARTIES;
 function pairing(a, b, n) {
   const out = { a, b, n, a_won: 0, left: 0, ms: 0, time: 0 };
   for (let i = 0; i < n; i++) {
-    const flip = a !== b && i % 2 === 1, r = arenaFight({ left: FIELD[flip ? b : a], right: FIELD[flip ? a : b], seed: a + '|' + b + '|' + i });
-    if (r.winner === 'left') out.left++;
-    if (r.winner === (flip ? 'right' : 'left')) out.a_won++;
+    const flip = a !== b && i % 2 === 1, r = arenaFight({ parties: [{ heroes: FIELD[flip ? b : a] }, { heroes: FIELD[flip ? a : b] }], seed: a + '|' + b + '|' + i });
+    if (r.winner === 0) out.left++;
+    if (r.winner === (flip ? 1 : 0)) out.a_won++;
     out.ms += r.ms / n; if (r.why === 'time') out.time++;
   }
   return out;

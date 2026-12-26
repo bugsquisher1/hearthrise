@@ -515,10 +515,18 @@ export const LINKS = [
     target: '2700-death-replay.sql',
     patchIds: ['death_replay'],
   },
-  /* BOSS TRIALS (claude/project-thread-f658gq, 2026-12-26) — ONE INSERTION, NO REMOVAL: the engine's three doors at the HEAD of c_engine_allow. Its
-     declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is the link above's TARGET. It is the new last toucher. */
+  /* Link 34 (claude/project-thread-nigdgf, 2026-12-26) — ONE INSERTION, NO REMOVAL. 3200-arena.sql gives the engine the arena's two doors at the
+     HEAD of c_engine_allow. Its declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 33's TARGET. It was the last
+     toucher until link 35. */
   {
     base: '2700-death-replay.sql',
+    target: '3200-arena.sql',
+    patchIds: ['arena'],
+  },
+  /* Link 35, Boss Trials (claude/project-thread-f658gq, 2026-12-26) — ONE INSERTION, NO REMOVAL: the engine's three doors at the HEAD of c_engine_allow. Its
+     declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is the link above's TARGET. It is the new last toucher. */
+  {
+    base: '3200-arena.sql',
     target: '3231-boss-trials.sql',
     patchIds: ['boss_trials'],
   },
@@ -641,6 +649,22 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 34 — THE ARENA (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'arena',
+    name: 'the c_engine_allow array head (link 34, the arena)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-26 — ARENA (3200-arena.sql) ─────────────────────────
+    -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES. The first answers the
+    -- named account's own heroes' looks and other saved parties by an opaque id
+    -- (hero names and looks, no account); it writes that account's rate counters.
+    -- The second stores that account's party and a fight the engine just judged,
+    -- its newest ten.
+    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer)',
+    'hr_arena_put(uuid,jsonb,jsonb)',
+`,
+    where: 'after',
   },
   /* ── BOSS TRIALS (an insertion at the head of c_engine_allow) ── */
   {

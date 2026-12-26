@@ -32,6 +32,6 @@ export async function trialFilm(f) {
 
 export function openTrialFilm(ctx, f, opener) {
   return openFilm(ctx, { title: t('trials.film', { hero: nameOf(f.cs), boss: monsterName(f.boss.boss) }), mark: false,
-    make: async (o) => { const r = await trialFilm(f); return r && createPlayback(r.answer, r.clips, o); },
+    make: async (o) => { const r = await trialFilm(f); if (!r) throw new Error('a fight this build cannot read'); return createPlayback(r.answer, r.clips, o); },
     left: (film) => (film.at() < f.film.ms ? clock(f.film.ms - film.at()) : scoreWords(f.board, f.film.score)) }, opener);
 }

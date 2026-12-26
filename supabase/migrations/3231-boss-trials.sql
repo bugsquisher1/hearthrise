@@ -356,6 +356,14 @@ declare
     'hr_trial_open(uuid,integer,text,uuid)',
     'hr_trial_close(uuid,uuid,bigint,jsonb,jsonb)',
     'hr_trial_saved(uuid,text)',
+    -- ── ADDED 2026-12-26 — ARENA (3200-arena.sql) ─────────────────────────
+    -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES. The first answers the
+    -- named account's own heroes' looks and other saved parties by an opaque id
+    -- (hero names and looks, no account); it writes that account's rate counters.
+    -- The second stores that account's party and a fight the engine just judged,
+    -- its newest ten.
+    'hr_arena_read(uuid,integer,text,uuid,jsonb,integer)',
+    'hr_arena_put(uuid,jsonb,jsonb)',
     -- ── ADDED 2026-12-24 — DEATH-REPLAY (2700-death-replay.sql) ──────────
     -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES: a clip of blows and
     -- tiles for a hunt instance the engine just settled, bounded in size, count

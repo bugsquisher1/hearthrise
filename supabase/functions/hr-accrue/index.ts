@@ -93,6 +93,7 @@ import { runTrophyClaim } from './trophy-claim.js';
 import { runCompanyWear } from './company-wear.js';
 import { runSheet } from './character-sheet.js';
 import { runTalentTest } from './talent-test.js';
+import { runArenaFight } from './arena.js';
 import { runTrialFight, runTrialFilm } from './trial.js';
 import { runEquip } from './equip.js';
 import { runEat } from './eat.js';
@@ -616,6 +617,18 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         user,                       // the VERIFIED subject, never a body field
         slot,
         draft: intent.draft,
+      });
+      return await reply(out.body, out.status);
+    }
+
+    /* ── AN ARENA PRACTICE FIGHT (./arena.js) ───────────────────────────────
+       The mode, the party and the opponent's id. The engine plays the fight and keeps it; no value moves. */
+    if (intent.verb === 'arena_fight') {
+      const out = await runArenaFight({
+        exec,
+        user,                       // the VERIFIED subject, never a body field
+        slot,
+        arena: intent.arena,
       });
       return await reply(out.body, out.status);
     }

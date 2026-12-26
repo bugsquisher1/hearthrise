@@ -29,6 +29,8 @@ export const LIT_PROPS = Object.freeze({
   lk_kiln_fire: [6, 'hearth'], lk_kiln_fire_turned: [6, 'hearth'], lk_burners_kiln: [5, 'hearth'], lk_coal_basket: [3.5, 'brazier'],
   /* the Charwood: trees burning at the foot, and Smolder's pit */
   cw_wood_fire: [5.5, 'ember'], cw_wood_fire_turned: [5.5, 'ember'], cw_coal_tin: [2, 'ember'],
+  /* Gallowgate: what the body-takers dig by */
+  gg_bank_torch: [5, 'torch'], gg_lantern_post: [3, 'torch'],
   /* the Cobalt Delvings: the miners' torches, and the heap under the shrine */
   cd_wall_lamp: [5, 'torch'], cd_cap_cluster: [2.5, 'cobaltglow'],
   /* the Sallow Moss: what the drowned company carried, still burning, and the rings round the Stone */

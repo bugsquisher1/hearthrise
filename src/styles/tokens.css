@@ -338,7 +338,7 @@ body[data-theme="hearthlight"] {
   --world-light-tower: #be9882;
   --world-light-charwood: #c0b6b8;
   --world-light-cobalt: #c4ccda;
-  --world-light-gallowgate: #d4dae8;
+  --world-light-gallowgate: #c8bfc4;
   --world-light-smelter: #ccc4b0;
   --world-light-ford: #e0e8e4;
   --world-light-fell: #b8c2b4;
@@ -355,7 +355,6 @@ body[data-theme="hearthlight"] {
   --world-light-night: #7682ac;
   /* a ground's haze (hunt-light.js `haze`), laid on its floor under every actor */
   --world-haze-ash: #787480;
-  --world-haze-gallowgate: #606878;
   /* what a light adds to the picture at its middle (src/data/world/pool-light.js): the map's lights, then an effect's */
   --world-light-torch: #9e6129;
   --world-light-lamp:    #e0a060;

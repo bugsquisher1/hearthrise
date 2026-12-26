@@ -78,4 +78,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(1.2, [2, 5], 6, 'flake', 'atmos-dust', 'atmos-stream')),
     dust: box(dust('atmos-dust', 3, 3, 54, 33)),
   }),
+  /* Gallowgate: more snow coming, on a wind out of the north */
+  gallowgate: row({
+    drift: box(drift(2.8, [15, 20], 9, 'flake', 'atmos-ash-pale', 'atmos-ash-pale', 'atmos-stream')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
+  }),
 });

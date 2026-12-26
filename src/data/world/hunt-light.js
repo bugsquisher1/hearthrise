@@ -70,6 +70,11 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
   }),
+  /* Gallowgate: the last of a winter's day */
+  gallowgate: row({
+    ambient: 'gallowgate',
+    shadow: 0.5,
+  }),
   /* the Cobalt Delvings: deep under, lit by the seam */
   cobalt_delvings: row({
     ambient: 'cobalt',
@@ -102,7 +107,6 @@ export const HUNT_LIGHT = Object.freeze({
   ash_gardens: row({ ambient: 'ash', haze: Object.freeze(['ash', 0.08]) }),
   bellstone_cut: row({ ambient: 'bellstone' }),
   burning_tower: row({ ambient: 'tower' }),
-  gallowgate: row({ ambient: 'gallowgate', haze: Object.freeze(['gallowgate', 0.06]) }),
   greenfire_smelter: row({ ambient: 'smelter' }),
   hasks_ford: row({ ambient: 'ford' }),
   mosslight_glade: row({ ambient: 'mosslight' }),

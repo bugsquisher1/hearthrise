@@ -132,7 +132,7 @@ export const REGION_KITS = Object.freeze({
       mb_boar_wallow mb_snapped_bow mb_wolf_kill mb_spilled_quiver mb_fallen_nest wk_spilled_pail wk_dead_wasps wk_dropped_scythe wk_web_patch wk_turnip_spill
       bc_block_stack bc_split_block bc_stone_sledge bc_quarry_tools bc_windlass bc_water_butt bc_spear_stack bc_arms_crate bc_lean_to bc_cookpot
       bc_chip_heap bc_wedges bc_rope_hook bc_dropped_shield bc_bedroll bc_jackdaw_nest bc_drill_line bc_pit_puddle bc_arrow_spill bc_dice_game
-      gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier
+      gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier gg_bank_torch gg_gibbet_row
       hm_topiary hm_rose_arch hm_stone_bench hm_garden_urn hm_sundial hm_herb_beds hm_garden_lantern hm_picket_fence hm_guard_post
       qm_topiary_cone qm_topiary_tiers qm_iron_rail
       gs_slag_lumps gs_slag_spill gs_moulds_hot gs_moulds gs_bars_hot gs_bars gs_coal gs_coal_spill gs_vent gs_vent_low gs_ladle gs_crucible gs_crucible_split
@@ -169,7 +169,7 @@ export const REGION_KITS = Object.freeze({
       /* STAGED (src/data/grounds/bellstone_cut): the treadwheel crane over the pit and the Banded Company's weapon wagon */
       bellstone_cut: Object.freeze({ family: 'cut', signature: ids('bc_treadwheel bc_weapon_wagon') }),
       /* the gibbet row on its mound and the body cart */
-      gallowgate: Object.freeze({ family: 'gallows', signature: ids('gg_gibbet_row gg_body_cart') }),
+      gallowgate: Object.freeze({ family: 'gallows', signature: ids('gg_winter_gibbets gg_body_cart') }),
       /* STAGED (src/data/grounds/quickthorn_maze): the fountain on its lawn and Sir Yew's empty plinth */
       quickthorn_maze: Object.freeze({ family: 'meadow', signature: ids('hm_stone_fountain statue') }),
       /* STAGED (src/data/grounds/greenfire_smelter): the furnace over its run of slag and the crane with its copper bars */

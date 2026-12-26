@@ -1522,7 +1522,7 @@ const MUTANTS = [
   ['no flinch on a hit (SC-15)', 'src/hunt-view/scene.js', '    if (struckBy(ev) !== null) hook.hit(ev.t, ', '    if (false) hook.hit(ev.t, '],
   ['a recoil goes toward the blow (SC-15)', 'src/hunt-view/scene.js', 'a && b ? Math.round((b.x - a.x) / d) : 0,', 'a && b ? Math.round((a.x - b.x) / d) : 0,'],
   ['a hit tints the sprite again (SC-15)', 'src/world/core/compose.js', 'if (u.recoil) { ', 'if (u.recoil) { d.grey = 0.7; '],
-  ['a recoil shakes the name and the bar too (SC-15)', 'src/world/core/compose.js', 'const d = place(u.id, u.x, u.y, {', 'const d = place(u.id, u.x + (u.recoil ? u.recoil[0] / 32 : 0), u.y, {'],
+  ['a recoil shakes the name and the bar too (SC-15)', 'src/world/core/compose.js', '(place(u.id, u.x, u.y, { anim, dir, i,', '(place(u.id, u.x + (u.recoil ? u.recoil[0] / 32 : 0), u.y, { anim, dir, i,'],
   ['a corpse stands among the living', 'src/world/core/compose.js', "bias: u.under ? -UNDER : 0,", 'bias: 0,'],
   ['the bleed badge ignores the toggle', 'src/hunt-view/scene.js', "(hero ? read.mine(u) : read.shown('bleed_badge', isBoss(u)))", '(true)'],
   ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u), u, by)) return;\n', ''],

@@ -33,7 +33,7 @@ const frameAt = (o, s, T) => [o.x * T + Math.floor((o.fw * T) / 2) - s.anchor[0]
 
 /**
  * The map's life, laid once.
- * @param {{life?: string[]}} row  the map row
+ * @param {{life?: string[], streets?: object}} row  the map row
  * @param {{id: string, x: number, y: number, fw: number, fh: number}[]} objects  compiled objects
  * @param {string[]} ground  material id per cell
  * @param {object} sprites  manifest sprite records by id

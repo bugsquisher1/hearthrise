@@ -43,6 +43,7 @@ const EDGE_LIT = 0.5;  // edgeIn: a line of tiles with more than this share lit 
 const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, the void
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
+const DARK_MS = 40;   // ...and with no frame drawn yet nothing on screen can stutter: the town opens that much sooner (under a long task's 50)
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
 /* ...and the CLOSE-UP only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite
    fitted the close-up between two pulls and not in them, and the World cut between x2 and x3 every 11 seconds in Bellstone Cut. */
@@ -754,6 +755,8 @@ export function createCanvasBackend(o) {
   function edgeIn() {
     const kept = page.edges.get(mapKey);
     if (kept) return kept;
+    /* a painted town (streets.js) is ground to its last px, and wider than the chunks kept: read whole, it was painted again every frame (2026-12-26) */
+    if (map.streets) { const whole = { l: 0, r: 0, t: 0, b: 0 }; page.edges.set(mapKey, whole); return whole; }
     const all = [];
     for (let cy = 0; cy * CHUNK < map.h * T; cy++) for (let cx = 0; cx * CHUNK < map.w * T; cx++) all.push([cx, cy]);
     if (!ground.whole(all)) { for (const [cx, cy] of all) ground.get(cx, cy); if (!ground.whole(all)) return null; }
@@ -931,10 +934,10 @@ export function createCanvasBackend(o) {
       if (map && canvas && snowfall(state)) hold = true;   // baked a slice a frame, the picture before it standing meanwhile
       if ((!hold && !ground.stale()) || !map || !canvas) return true;
       if (dirty) measure();
-      const t0 = win.performance.now();
+      const t0 = win.performance.now(), until = t0 + (kept.painted ? WARM_MS : DARK_MS);
       const shown = chunksOf(viewOf(state, t0).view, 0);
-      if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < t0 + WARM_MS); return !hold; }
-      ground.bake(shown, t0 + WARM_MS);
+      if (ground.whole(shown)) { hold = !paint.warm(map, state, viewOf(state, t0).view, T, () => win.performance.now() < until); return !hold; }
+      ground.bake(shown, until);
       return false;
     },
     sync(state) { if (map && canvas) draw(state); },

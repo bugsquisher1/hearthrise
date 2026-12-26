@@ -67,7 +67,7 @@ export function createLightPaint({ doc, tone, art, restored }) {
     const key = 'glow|' + tint;
     let b = pools.get(key);
     if (b) { pools.delete(key); pools.set(key, b); return b; }
-    const [r, share] = GLOW.tints[tint], L = poolLevels({ r, steps: GLOW.steps, rag: 1, squash: 1, seed: 4 }), c = doc.createElement('canvas'), g = c.getContext('2d'), color = rgbOf('light-' + tint);
+    const [r, share] = GLOW.tints[tint], L = poolLevels(/** @type {any} */ ({ r, steps: GLOW.steps, rag: 1, squash: 1, seed: 4 })), c = doc.createElement('canvas'), g = c.getContext('2d'), color = rgbOf('light-' + tint);
     c.width = L.w; c.height = L.h;
     const img = g.createImageData(L.w, L.h);
     for (let i = 0; i < L.at.length; i++) if (L.at[i]) { const q = share * Math.pow(L.at[i] / GLOW.steps, 1.6), j = i * 4; for (let k = 0; k < 3; k++) img.data[j + k] = Math.round(255 * color[k] * q); img.data[j + 3] = 255; }

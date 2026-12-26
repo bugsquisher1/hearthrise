@@ -927,7 +927,7 @@ const MUTANTS = [
   ['a press of the switch does not stop the recorder', 'src/net/observability.js', '      syncRecording();\n      watchHunt(cs, w, now(), send);', '      watchHunt(cs, w, now(), send);'],
   ['signing out leaves the recorder running', 'src/net/observability.js', 'safe(syncRecording);   // no account behind the screen any more: nothing records', ''],
   ['an older recording pick beats a newer one', 'src/session/player-switch.js', 'if (p && (!best || p.at > best.at)) best = p;', 'if (p && (!best || p.at < best.at)) best = p;'],
-  ['the game screen is reported before the other heroes are read', 'src/app/boot.js', "      clear();\n      root.className = 'app is-game';", "      clear();\n      obs.screen('game');\n      root.className = 'app is-game';"],
+  ['the game screen is reported before the other heroes are read', 'src/app/boot.js', 'opening = G.openGame(win, root, clear);', "opening = G.openGame(win, root, clear); obs.screen('game');"],
 ];
 
 async function main() {

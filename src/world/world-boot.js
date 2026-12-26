@@ -160,6 +160,7 @@ function createEnvReader(homeNow, town, character) {
  * @param {(pick: object) => object|null} [opts.personOf]  the other player's hero a plain press on this pick opens ('person' is then emitted with it), or null: it walks
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
+ * @param {(() => void)|null} [opts.onFirst]  the first frame was just drawn (src/app/boot.js: the sign-in picture goes)
  * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed mark under the pointer, null as it goes
  * @param {object|null} [opts.held]  a switch of the hero on screen: the town view the last one's World stood on (its runtime's viewNow)
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
@@ -517,7 +518,7 @@ export async function bootWorld(panel, opts) {
     /* the hero's own label in town reads as a stranger's does: "Marlow", "the Wolfer" under it */
     backend.sync(Object.assign({ name: sc.kind === 'hunt' ? null : name, title: sc.kind === 'hunt' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast));
     if (pointer || marked) readMark();
-    frames++;
+    if (frames++ === 0 && typeof opts.onFirst === 'function') opts.onFirst();
   }
 
   /* The World knows no window: it names what was tapped and the pane opens one. */

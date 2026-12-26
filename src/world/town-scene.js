@@ -42,7 +42,7 @@ const STILL = Object.freeze({ at: () => null, land: () => false, load: () => nul
 /**
  * The town's people, frame by frame, for ONE map. frame(walkers, now) → units.
  * @param {object} map  compileMap() output for a town map
- * @param {{sprites: object, limits?: object}} o  the atlas book's sprites (for the walk clip's length)
+ * @param {{sprites: object, limits?: object, trips?: any}} o  the atlas book's sprites (for the walk clip's length)
  */
 export function createTownCast(map, o) {
   const limits = o.limits || TOWN_PRESENCE;

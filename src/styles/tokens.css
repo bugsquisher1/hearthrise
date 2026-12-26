@@ -317,7 +317,7 @@ body[data-theme="hearthlight"] {
   --world-void:          #0b0a0c;
   --world-shadow:        #000000;
   --world-shadow-alpha:  .38;
-  /* a hero stands out from what is behind it (src/world/render/hero-rim.js): the px of light round it, and the spot right under its feet */
+  /* a hero's edge and the spot under its feet (hero-rim.js) */
   --world-rim-self:      rgb(255 211 106 / .62);
   --world-rim-peer:      rgb(230 220 188 / .38);
   --world-contact-alpha: .42;
@@ -362,7 +362,7 @@ body[data-theme="hearthlight"] {
   --world-haze-moss: #8c8c6e;
   /* what a light adds to the picture at its middle (src/data/world/pool-light.js): the map's lights, then an effect's */
   --world-light-torch: #9e6129;
-  --world-light-lamp:    #e0a060;   /* a street lamp: near daylight on the stones and whoever passes under it */
+  --world-light-lamp:    #e0a060;
   --world-light-brazier: #a86629;
   --world-light-hearth: #9e6129;
   --world-light-ember: #80401a;

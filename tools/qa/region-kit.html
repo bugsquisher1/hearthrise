@@ -20,6 +20,7 @@
 </head><body><div id="stage"></div><div id="out">loading…</div>
 <script type="module">
 import { loadManifests, createSceneImages, baseTables } from '../../src/world/atlas.js';
+import { loadExtras } from '../../src/world/extras-door.js';
 import { createBook } from '../../src/world/core/book.js';
 import { compileMap } from '../../src/world/core/map-compile.js';
 import { createCanvasBackend } from '../../src/world/render/canvas-backend.js';
@@ -66,6 +67,7 @@ if (q.get('map')) {
     legend: { '.': 'grass' }, rows: Array.from({ length: h }, () => '.'.repeat(w)), objects: [], buildings: [], faces: [], start: [1, 1] };
 }
 const map = compileMap(row, tables);
+await loadExtras();
 const backend = createCanvasBackend({ win, doc: document, book, images: art.images, tables, css });
 backend.mount(stage);
 backend.setMap(map);

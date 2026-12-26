@@ -108,6 +108,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 - A Rare's card and every comparison count the extra Defense its rarity adds.
 - Damage in Overview shows the same Basic Attack as the Damage tab.
+- When a new ability takes another one's place on the action bar, Configure Action names the one it replaces before you save.
+- Long windows no longer stop scrolling during a hunt.
 - The Book explains which hero each creature attacks and when it switches targets, under Hunting Grounds.
 - Status effects, Tasks and the Hunt Report have new signs. Sewer Fever, Venom, Dipped Arrows, Hask's Price and Choking now show with the negative effects.
 - The Terms say more plainly that progress can be reset during development.

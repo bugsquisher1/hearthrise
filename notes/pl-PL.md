@@ -101,6 +101,8 @@
 - Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
 - Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
 - Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.
+- Gdy nowa umiejętność zajmuje na pasku akcji miejsce innej, okno Ustaw akcję podaje przed zapisaniem, którą zastępuje.
+- Długie okna nie przestają się już przewijać podczas polowania.
 - Księga wyjaśnia w dziale Łowiska, którego bohatera atakuje każde stworzenie i kiedy zmienia cel.
 - Efekty, Zadania i raport z polowania mają nowe znaki. Gorączka Kanałowa, Jad, Zatrute Strzały, Cena Haska i Dławienie są teraz wśród negatywnych efektów.
 - Regulamin mówi wyraźniej, że postępy mogą zostać usunięte w trakcie tworzenia gry.

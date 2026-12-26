@@ -65,5 +65,9 @@
  "death.0 north": {
   "job": "740a6cf5-8e1b-4b69-b849-701cd0033097",
   "usage": 1
+ },
+ "walk.9 north-east": {
+  "job": "75f181b2-6ebd-4118-bdc7-ce083dc95473",
+  "usage": 1
  }
 }

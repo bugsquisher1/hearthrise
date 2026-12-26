@@ -1,0 +1,25 @@
+{
+ "calls": {
+  "burnmaster": {
+   "slots_n": 16,
+   "job": "b93dd00f-186b-4ab1-9287-68e2abb3141e",
+   "object": "1ec76dcb-329a-4487-b306-8e58de3526dc",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "the_burnmaster"
+   ],
+   "slots": "slot i = ids[i % 1] for i < 16, rest from the description",
+   "balance_before": 1068,
+   "balance_after_submit": 1068,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1051
+}

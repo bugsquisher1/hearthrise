@@ -65,5 +65,21 @@
  "death.0 north": {
   "job": "5a456a7d-4b73-4b6f-8eae-dcb475347bd3",
   "usage": 1
+ },
+ "attack.9 north-east": {
+  "job": "f2492736-1c0d-4b27-9ce1-bdfc2f81330e",
+  "usage": 1
+ },
+ "attack.9 north": {
+  "job": "b69bd6bf-019a-4a4e-bcfd-17102fb47a0b",
+  "usage": 1
+ },
+ "walk.9 south": {
+  "job": "2ba34867-31ef-47df-93b2-0fae3655f3a4",
+  "usage": 1
+ },
+ "walk.9 north": {
+  "job": "1a6dff9a-d4be-483a-b6a0-6439a7c29509",
+  "usage": 1
  }
 }

@@ -101,6 +101,8 @@
 - Equipar Melhorias e Detalhes do Item seguem a função do herói, então o Tanque não recebe mais a sugestão de trocar perneiras de placas por uma túnica.
 - O cartão de um item Raro e todas as comparações contam a Defesa extra da raridade.
 - O Dano na Visão Geral mostra o mesmo Ataque Básico da aba Dano.
+- Quando uma nova habilidade toma o lugar de outra na barra de ações, Configurar Ação diz qual ela substitui antes de você salvar.
+- Janelas longas não param mais de rolar durante uma caçada.
 - O Livro explica qual herói cada criatura ataca e quando ela troca de alvo, em Áreas de Caça.
 - Efeitos de status, Tarefas e o Relatório da Caçada têm novos sinais. Febre do Esgoto, Peçonha, Flechas Envenenadas, O Preço de Hask e Sufocado agora aparecem com os efeitos negativos.
 - Os Termos dizem com mais clareza que o progresso pode ser apagado durante o desenvolvimento.

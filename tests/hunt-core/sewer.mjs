@@ -724,7 +724,7 @@ const cases = {
     const { SHELL_WINDOWS } = await imp('src/data/shell-windows.js');
     const env = { state: { level_xp: M.xp.charXpForLevel(3) }, level: { xp: M.xp.charXpForLevel(3), level: 3, into: 0, need: 1 }, hunt_settings: { preset: 1, slots: [] }, hunt: { session_id: 's1', hunt_id: 'millrace_sewer', ended: false, session: {}, hero: {}, pose: { units: [] } } };
     const cs = { read: (k) => env[k], record: { residue: {} }, setResidue: () => true };
-    const ctx = (open) => ({ character: cs, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => open, rows: () => SHELL_WINDOWS.slice(), row: (w) => SHELL_WINDOWS.find((r) => r.id === w) } });
+    const ctx = (open) => ({ character: cs, glyphs: {}, hud: { isShown: () => false }, wm: { isOpen: (id) => open.includes(id), openIds: () => open, rows: () => SHELL_WINDOWS.slice(), row: (w) => SHELL_WINDOWS.find((r) => r.id === w) } });
     const card = (open, hunting) => (/data-tutorial="([a-z0-9_]+)"/.exec(pointerFor(ctx(open), hunting)) || [])[1] || null;
     const alone = card([], true);
     if (!alone) return 'no card to test with';
@@ -1162,7 +1162,7 @@ const cases = {
     if (ringCoach(ctx, card('leave_cellar'), [root({})]) !== leave) return 'R-04: with its card on screen Leave hunt is not rung';
     const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
     const row = (open) => renderLaunchers({ character: { read: (k) => env[k] }, glyphs: {}, hud: { isShown: () => false },
-      wm: { openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
+      wm: { isOpen: (id) => open.includes(id), openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
     /* the first card is the welcome, with its own press (Tyler 2026-12-25): no icon is rung before the tutorial's own button starts it */
     if (/data-coach-ring/.test(row([])) || !/data-hs-act="coach-got"/.test(row([]))) return 'R-04: a fresh hero\'s first card has no press of its own, or an icon is rung beside it';
     if (/data-coach-ring/.test(row(['tally']))) return 'R-04: with a window over the coach, an icon is rung with no card';
@@ -1710,7 +1710,7 @@ const cases = {
     /* `opts.open`: window ids open; `opts.bar`: the hunt top bar is on screen (it draws the card itself). */
     const cardOf = (e, opts = {}) => {
       const ctx = { character: { read: (k) => e[k] }, glyphs: {}, hud: { isShown: (id) => id === 'hunt-topbar' && !!opts.bar },
-        wm: { openIds: () => opts.open || [], rows: () => [], row: () => null } };
+        wm: { isOpen: (id) => (opts.open || []).includes(id), openIds: () => opts.open || [], rows: () => [], row: () => null } };
       const m = /data-tutorial="([a-z_]+)"/.exec(renderLaunchers(ctx));
       return m ? m[1] : null;
     };
@@ -1734,7 +1734,7 @@ const cases = {
       skills: { melee: { xp: 0, level: 11 } },
       /* what the server says each ground pays this hero (12-targets 22.5): Wickstead most */
       gold_estimate: { level: L, grounds: { millrace_sewer: { open: 0, pay: 500, xp: 1, gold: 1 }, wickstead: { open: 0, pay: 700, xp: 1, gold: 1 } } } };
-    const drawn = (e) => renderLaunchers({ character: { read: (k) => e[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
+    const drawn = (e) => renderLaunchers({ character: { read: (k) => e[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } });
     const inTown = { ...sewerEnv, hunt: { ...sewerEnv.hunt, ended: true } }, html = drawn(inTown);
     const goal = (/data-tutorial="([a-z0-9_]+)"/.exec(html) || [])[1] || '';
     if (goal !== 'goal_hunt_wickstead' || !html.includes('Open Hunts and start Wickstead')) return 'after the guide (Level ' + L + ', in town) the pointer shows ' + (goal || 'nothing') + ': ' + html;
@@ -1752,14 +1752,14 @@ const cases = {
     /* Defense at 0 XP (no armour worn: the fresh-hero play, 117 kills) points at the Shop's gloves and belts (designer
        2026-10-22, the outfitter); once Defense has XP the line is gone. */
     const withDef = (xp) => renderLaunchers({ character: { read: (k) => ({ ...sewerEnv, skills: { ...sewerEnv.skills, defense: { xp, level: 1 } } })[k] }, glyphs: {},
-      hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
+      hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } });
     if (!withDef(0).includes('Buy gloves or a belt in the Shop')) return 'Defense at 0 XP: the what-next line does not point at the Shop\'s armour: ' + withDef(0);
     if (withDef(40).includes('Buy gloves or a belt in the Shop')) return 'Defense training: the what-next line still asks for armour';
     /* A TRAINING SESSION RUNNING (lane/a-training-leftovers: a Melee session at the yard read "Your Defense isn't training"): never the armour line, nor any hunt. */
     const withTrain = (skill) => renderLaunchers({ character: { read: (k) => ({ ...inTown, skills: { ...sewerEnv.skills, defense: { xp: 0, level: 1 } },
       training: { skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12, quotes: [{ skill, level: 20, fee_h: 170, xp_h: 30000, hours_to_next: 2 }],
         run: { skill, where: 'yard', since: '2026-11-15T20:00:00.000Z', fee_h: 170, paid: 170 }, last_stop: null } })[k] }, glyphs: {},
-      hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
+      hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } });
     for (const skill of ['melee', 'defense']) if (/data-tutorial=/.test(withTrain(skill))) return 'a hero in training is sent somewhere: ' + withTrain(skill);
     /* THE LAND IS THE ACCOUNT'S (2026-12-14-shared-farm). v0.2.35 gate: Fingerguns, 0 Farming XP, was told "Nothing
        grows on your farm yet" over 5 READY turnips the other heroes planted. The line reads the server's `farm_land`
@@ -1769,7 +1769,7 @@ const cases = {
     const field = (plots) => ({ cap: 5, plot_level: 1, deeds: 0, upgrade: null, plots });
     const withLand = (xp, land) => {
       const e = { ...sewerEnv, skills: { ...sewerEnv.skills, farming: { xp, level: 1 } }, ...(land ? { farm_land: land } : {}) };
-      return renderLaunchers({ character: { read: (k) => e[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
+      return renderLaunchers({ character: { read: (k) => e[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } });
     };
     const fiveReady = field([0, 1, 2, 3, 4].map((i) => plot(i, 'turnip', true)));
     const seen = withLand(0, fiveReady);
@@ -1786,7 +1786,7 @@ const cases = {
     const fs = await import(pathToFileURL(join(M.root, 'src/session/farm-sections.js')).href + V);
     const late = field([plot(0, 'turnip', false)]);
     const lateEnv = { ...sewerEnv, farm_land: late };
-    renderLaunchers({ character: { read: (k) => lateEnv[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
+    renderLaunchers({ character: { read: (k) => lateEnv[k] }, glyphs: {}, hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } });
     const win = fs.farmLandOf({ read: (k) => lateEnv[k] }, 5000);
     if (!win || win.seenAt !== 5000) return 'the coach stamped the Farm window\'s countdown clock (seenAt ' + (win && win.seenAt) + ', wanted 5000)';
     return null;
@@ -1827,7 +1827,7 @@ const cases = {
         setResidue(f, v) { if (!RESIDUE_FIELDS.includes(f)) return false; cs.record = { residue: { ...cs.record.residue, ...residueOf({ [f]: v }) } }; return true; } };
       return cs;
     };
-    const ctxOf = (cs) => ({ character: cs, glyphs: {}, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } });
+    const ctxOf = (cs) => ({ character: cs, glyphs: {}, hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } });
     const draw = (cs) => renderLaunchers(ctxOf(cs));
     const press = (cs, act) => renderLaunchers.act(ctxOf(cs), { ownerDocument: null, querySelector: () => null }, act, { type: 'click' });
     const FULL = 'Heroes fight automatically. There is no attack button, and a hunt goes on even after the game is closed.';
@@ -1878,7 +1878,7 @@ const cases = {
     let t = 1000;
     const env = { state: { level_xp: M.xp.charXpForLevel(3) }, level: { xp: M.xp.charXpForLevel(3), level: 3, into: 0, need: 1 }, level: srvLevel(M, M.xp.charXpForLevel(3)), hunt_settings: { preset: 1, slots: [] }, hunt: { session_id: 's1', hunt_id: 'mill_cellar', ended: false, session: {}, hero: {}, pose: { units: [] } } };
     const cs = { read: (k) => env[k], record: { residue: {} }, setResidue: (k, v) => { cs.record = { residue: { ...cs.record.residue, [k]: v } }; return true; } };
-    const ctx = { character: cs, glyphs: {}, now: () => t, hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } };
+    const ctx = { character: cs, glyphs: {}, now: () => t, hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } };
     const key = (hunting) => (/data-coach="([a-z0-9_:]+)"/.exec(pointerFor(ctx, hunting)) || [])[1] || null;
     /* THE FIRST FIGHT IS NOT TALKED OVER (Tyler 2026-12-25): at Level 3 in the Cellar no card stands under the hunt bar */
     if (key(true)) return 'at Level 3 in the Cellar the card ' + key(true) + ' stands under the hunt bar';
@@ -1915,7 +1915,7 @@ const cases = {
     const hero = () => ({ read: (k) => env[k] });
     let cs = hero();
     const shown = (c) => (/data-tutorial="([a-z0-9_]+)"/.exec(pointerFor({ character: c || cs, glyphs: {}, now: () => t,
-      hud: { isShown: () => false }, wm: { openIds: () => [], rows: () => [], row: () => null } })) || [])[1] || null;
+      hud: { isShown: () => false }, wm: { isOpen: () => false, openIds: () => [], rows: () => [], row: () => null } })) || [])[1] || null;
     if (shown() !== 'to_the_cellar') return 'a fresh hero is shown ' + shown();
     /* finished by the player: the next card at once, its own moment already here */
     const first = { state: env.state, level: env.level };
@@ -2008,7 +2008,7 @@ const cases = {
     const env = { state: { level_xp: 0 }, level: srvLevel(M, 0), hunt_settings: { preset: 1, slots: [] } };
     const rows = SHELL_WINDOWS.filter((r) => r.launcher !== false);
     const row = (open) => renderLaunchers({ character: { read: (k) => env[k] }, glyphs: {}, hud: { isShown: () => false },
-      wm: { openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
+      wm: { isOpen: (id) => open.includes(id), openIds: () => open, rows: () => rows, row: (id) => rows.find((r) => r.id === id) } });
     const town = row([]);
     if (/data-coach-ring/.test(town)) return 'a fresh hero\'s icon row rings ' + (town.match(/data-hs-open="[a-z-]+"[^>]*data-coach-ring/g) || []).join();
     env.level = srvLevel(M, M.xp.charXpForLevel(8));   // sent to the Thicket: the Hunts icon carries the ring, once, last attribute

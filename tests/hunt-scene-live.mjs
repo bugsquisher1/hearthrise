@@ -2500,7 +2500,7 @@ const MUTANTS = [
   ['a mate\'s end asks for a start point besides (LV-44)', 'src/session/live-link.js', '    if (asked === true && this._end !== null) this.want = false;', '    if (false) this.want = false;', /^LV-44: a mate's end the server/],
   ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;\n', '', /^LV-44: the end outlived/],
   /* Tyler 2026-12-23: a boss's death on screen is saved then (LV-44b) */
-  ['a boss killed waits for the ordinary poll (LV-44b)', 'src/session/live-link.js', '    this._noteBoss(now);\n', '', /^LV-44b: \(.*his death was asked/],
+  ['a boss killed waits for the ordinary poll (LV-44b)', 'src/session/live-link.js', '    this._noteBoss(now);', '', /^LV-44b: \(.*his death was asked/],
   ['a boss killed inside the floor waits it out (LV-44b)', 'src/session/live-link.js', "this._bossLook ? 'end' : on;", 'this._bossLook ? on : on;', /^LV-44b: \(a mate saved.*(told of the save|took the asks)/],
   ['a boss\'s save is asked for again and again (LV-44b)', 'src/session/live-link.js', '    if (this.settledToMs > this._boss) {', '    if (false) {', /^LV-44b: \(.*came in the/],
   ['a boss killed is asked about at every frame (LV-44b)', 'src/session/live-link.js', 'if (at === null || at === this._bossNoted || now < at) return;', 'if (at === null || now < at) return;', /^LV-44b: /],

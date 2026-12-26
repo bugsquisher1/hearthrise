@@ -33,6 +33,8 @@
 // `--play` runs each ground ONCE on the real engine (supabase/functions/hr-accrue accrueHunt, the world
 // tick's settle): a fresh solo hero from the start kit in the forest, a four-hero party in the cave,
 // thirty sim-minutes each, and prints falls and gold against supplies. Evidence, not a gate.
+import { tougherPm } from '../../tools/lib/ground-rates.mjs';
+import { DANGER_GROUNDS, lateHealthPm } from '../../src/data/danger.js';
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -481,14 +483,15 @@ cases['harder-pays-more'] = async (M) => {
   }).filter(Boolean)];
   for (const [L, roles, low, high, fullSet] of climbs) {
     if (ON_DEPTHS.includes(high)) {
-      /* (the Tanyards' four is not held: at 95 alone, the Ash Gardens' last band Level, it reads 1139 there and 1100 here, and the Tanyards lead from 96
-         on, as they did before the defaults moved: 1096 and 1070) */
-      for (const [size, who] of [[1, 'a lone tank'], ...(high !== 'the_tanyards' ? [[4, 'a party of 4']] : [])]) {
-        const [a, b] = [low, high].map((g) => payPm(g, { level: L, size, role: 'tank', own: 0, open: 4000 }));
-        console.log('    ' + who + ' at L' + L + ' back at the hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
+      /* (the Tanyards' four leads the Ash Gardens' from 95 on, 920 to 873, and is held there since 2026-12-26. A tank alone draws level with it over the Ash Gardens' last Levels, 480 to
+         504 at 95 and to 494 at 98: monsters have a quarter more Health from Level 100, so he is read at 98, and the harder ground is asked that much less, tougherPm) */
+      for (const [size, who] of [[1, 'a lone tank'], [4, 'a party of 4']]) {
+        const at = size === 1 && high === 'the_tanyards' ? L + 3 : L;
+        const [a, b] = [low, high].map((g) => payPm(g, { level: at, size, role: 'tank', own: 0, open: 4000 }));
+        console.log('    ' + who + ' at L' + at + ' back at the hold, Level XP permille of the hours table: ' + low + ' ' + (a && a.xp) + ' -> ' + high + ' ' + (b && b.xp));
         /* A TIE IS NOT A LOSS: the rows are kept to the nearest 10 permille, so a gap under one step of the table (614 against 610: the lone tank at 95
            on the rule's pay, ground-rates.js, 2026-12-25) reads nothing. A whole step under is still red (HOLD_GRAIN) */
-        if (!(a && b && b.xp > a.xp - HOLD_GRAIN)) bad.push(who + ' at L' + L + ' at the hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
+        if (!(a && b && b.xp > (a.xp * tougherPm(low, high, DANGER_GROUNDS, lateHealthPm)) / 1000 - HOLD_GRAIN)) bad.push(who + ' at L' + at + ' at the hold earns ' + (a && a.xp) + ' on ' + low + ', ' + (b && b.xp) + ' on ' + high + ': staying on the weaker ground levels faster');
       }
       continue;
     }

@@ -532,7 +532,7 @@ const MUTANTS = [
   ['BK-10 the alert opens the page last read', 'src/shell/widgets/alerts.js', "find: part.page", "find: null"],
   ['BK-10 the icon counts nothing', 'src/shell/launcher.js', "hud ? hud.titlesWaiting(ctx) : null", "null"],
   ['BK-10 the marked icon leads nowhere', 'src/shell/windows/book-iron/book.js', "if (sc.look) lead(sc, rec);", ""],
-  ['BK-10 the Book leaves the player\'s page at every opening', 'src/shell/windows/book-iron/book.js', "  sc.led.add(id);\n", ""],
+  ['BK-10 the Book leaves the player\'s page at every opening', 'src/shell/windows/book-iron/book.js', "  sc.led.add(id); sc.list = false;\n", ""],
   ['BK-10 the index says nothing', 'src/shell/windows/book-iron/contents.js', "waits: rec.ready.includes(id)", "waits: false"],
   ['BK-10 a page drawn after a press in it keeps a cut row', 'src/shell/windows/book-iron/book.js', " redrawn(p);", ""],
   ['pure: BK-10 the line fades behind the Hunt Report', 'src/shell/widgets/iron-slayer.js', ", stays: true", ""],

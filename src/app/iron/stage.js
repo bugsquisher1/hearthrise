@@ -31,9 +31,9 @@ export function createStage(win, version) {
   const scene = createScene(win, version);
   el.insertBefore(scene.canvas, mark);
   scene.ready.then(() => el.classList.add('is-lit'), () => { /* the windows stand on the dark */ });
-  let now = null, frame = null, shut = null, z = 1, winL = 0, seatY = 0, gap = 0, laid = 0;
+  let now = null, frame = null, shut = null, z = 1, winL = 0, free = 0, seatY = 0, gap = 0, laid = 0;
   /** @type {Record<string, any>} */
-  const self = { el, scene, hits, hud, zoom: () => z, winLeft: () => winL, frame: () => frame };
+  const self = { el, scene, hits, hud, zoom: () => z, winLeft: () => free, frame: () => frame };
 
   scene.onLight = (n) => { if (now && now.door) mark.style.setProperty('--heat', String(n === 6 ? 2 : n % 3)); };
   self.size = () => ({ w: el.clientWidth || win.innerWidth, h: el.clientHeight || win.innerHeight });
@@ -52,21 +52,25 @@ export function createStage(win, version) {
 
   self.layout = () => {
     if (!now || !el.isConnected) return;
-    const { w: W, h: H } = self.size(), tight = W <= TIGHT_W;
-    frame.style.width = now.width + 'px';
+    const { w: W, h: H } = self.size(), tight = W <= TIGHT_W, wide = Math.min(now.width, W - 16);
+    /* a phone held upright has no room beside the window: it stands across the page, and the square shows over it */
+    const up = W < now.width + 214;
+    el.classList.toggle('is-up', up);
+    frame.style.width = wide + 'px';
     frame.style.height = now.height ? Math.min(now.height(H), H - 32) + 'px' : '';
-    winL = W - Math.round(tight ? W * 0.03 : W * 0.065) - now.width;
+    winL = up ? Math.round((W - wide) / 2) : W - Math.round(tight ? W * 0.03 : W * 0.065) - wide;
     frame.style.left = winL + 'px';
+    free = up ? W : winL;
     el.classList.remove('is-low');
     if (now.door) {
       z = Math.max(1, Math.floor(Math.min(W / 640, H / 360)));
-      scene.look({ W, H, z, fx: 800, fy: 590, px: winL / 2, py: Math.max(H * 0.645, 239 * z) });
+      scene.look({ W, H, z, fx: 800, fy: 590, px: free / 2, py: up ? Math.max(H - frame.offsetHeight - 90, 239) : Math.max(H * 0.645, 239 * z) });
       const [hx, ty] = scene.at(800, NAME_Y);
       mark.style.left = Math.round(hx - NAME.mid * z) + 'px';
       mark.style.top = Math.round(ty) + 'px';
       mark.style.setProperty('--z', String(z));
       /* the tagline is whole over the window, never either side of the banner (owner, 2026-12-22) */
-      const mid = winL + now.width / 2, full = tight ? 22 : Math.round(z * 9.4), room = 2 * Math.min(mid - hx - NAME.w * z * 0.4, W - mid) - 24;
+      const mid = winL + wide / 2, full = tight ? 22 : Math.round(z * 9.4), room = up ? wide : 2 * Math.min(mid - hx - NAME.w * z * 0.4, W - mid) - 24;
       const size = (px) => { tag.style.fontSize = px + 'px'; /** @type {HTMLElement} */ (tag.lastChild).style.fontSize = Math.max(12, Math.round(px * 0.74)) + 'px'; };
       const fit = (px) => { size(px); if (tag.offsetWidth > room) size(Math.floor(px * room / tag.offsetWidth)); };
       fit(full);
@@ -76,10 +80,11 @@ export function createStage(win, version) {
       const short = (more) => frame.offsetHeight + tag.offsetHeight + gap + 2 * EDGE + more > H;
       if (short(SAID)) { el.classList.add('is-low'); gap = 22; if (short(0)) fit(LOW_TAG); }
     } else {
-      z = Math.max(1, Math.floor(Math.min(winL / 214, H / 190)));
-      scene.look({ W, H, z, fx: 800, fy: H < LOW_H ? 741 : 750, px: winL / 2, py: H });
+      z = Math.max(1, Math.floor(Math.min(free / 214, H / 190)));
+      if (up) z = 1;
+      scene.look({ W, H, z, fx: 800, fy: H < LOW_H ? 741 : 750, px: free / 2, py: up ? H - frame.offsetHeight - EDGE : H });
     }
-    seatY = Math.max(Math.round((H - frame.offsetHeight) / 2 + 8), now.door ? tag.offsetHeight + gap + EDGE : 0);
+    seatY = up ? H : Math.max(Math.round((H - frame.offsetHeight) / 2 + 8), now.door ? tag.offsetHeight + gap + EDGE : 0);
     laid = frame.offsetHeight;
     seat();
     if (now.place) now.place(self);

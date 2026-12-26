@@ -371,7 +371,7 @@ async function pure(base) {
      a requirement); a Level short stays the red need (CONTROL) */
   const freeRare = { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [], il: 20, ground: 'muster_barrows' };  // a Rare adds 10 to its base's 20
   const plainFit = DL.pieceFitLines(freeRare, null, {}), shortFit = DL.pieceFitLines(freeRare, { short: true, text: 'Requires Level 40' }, {});
-  if (plainFit.need !== '' || !/Item Level 30/.test(plainFit.from) || !/class="hw-fit-from"/.test(rareRow)) out.push('PC-10 a free Rare\'s fit lines read ' + JSON.stringify(plainFit));
+  if (plainFit.need !== '' || !/Item Level 33/.test(plainFit.from) || !/class="hw-fit-from"/.test(rareRow)) out.push('PC-10 a free Rare\'s fit lines read ' + JSON.stringify(plainFit));
   if (shortFit.need !== 'Requires Level 40' || shortFit.from !== '') out.push('PC-10 (CONTROL) a Level short reads ' + JSON.stringify(shortFit));
 
   /* PC-10b A RARE SAYS WHO OF THE ACCOUNT IT SUITS (blind playthrough 2026-12-13: a healer's Rare sat on the archer's screen with Equip and Sell, was
@@ -473,7 +473,7 @@ async function pure(base) {
     if (JSON.stringify(twinBag.wear) !== wantWear || 'weapon' in twinBag.ops) out.push('PC-13 its plain twin in the bag reads ' + JSON.stringify({ ops: twinBag.ops, wear: twinBag.wear }));
     const tank = planOf(freeEnv('tank', {}));
     /* (a Rare is more stats whoever's its Trait is, owner 2026-12-23: a tank takes it for those, its Trait unsaid) */
-    if (JSON.stringify(tank.wear) !== wantWear || UP.upgradeWords(tank) !== 'Upgrade: Rare Steel Sword (+10 Item Levels)') out.push('PC-13 a tank is offered the melee seat\'s Rare as ' + JSON.stringify([tank.wear, UP.upgradeWords(tank)]));
+    if (JSON.stringify(tank.wear) !== wantWear || UP.upgradeWords(tank) !== 'Upgrade: Rare Steel Sword (+13 Item Levels)') out.push('PC-13 a tank is offered the melee seat\'s Rare as ' + JSON.stringify([tank.wear, UP.upgradeWords(tank)]));
     /* ...a better weapon of the kind it wields is offered whoever's its Trait is, as its base alone (play-test 2026-12-23: an archer kept a Banded
        Longbow over two Rare Willow Longbows with the mage's Trait); another kind of weapon is not (CONTROL) */
     const inHand = (weapon) => { const e = freeEnv('tank', {}); return planOf(Object.assign(e, { equipment: Object.assign({}, e.equipment, { weapon }) })); };
@@ -522,11 +522,11 @@ async function pure(base) {
        the Very Rare one, and for the Tower's sword only its Melee Skill; between two of one rarity the stats say it all (CONTROL) */
     const lv = (id, worn, p) => BM.compare(id, worn, null, p).filter((d) => d.key === 'level').map((d) => d.text + ' ' + d.label).join(), VR = { id: A, base: 'mithril_sword', rarity: 'very_rare', il: 60, traits: [] };
     const steps = [lv('tollkeepers_sword', 'mithril_sword'), lv('mithril_sword', 'mithril_sword', { worn: VR }), lv('mithril_sword', 'steel_sword', { piece: VR }), lv('steel_sword', 'mithril_sword', { piece: { ...VR, base: 'steel_sword', il: 40 }, worn: VR }), lv('mithril_sword', 'steel_sword')];
-    if (steps.join('|') !== '+20 Item Level|\u221220 Item Level|+40 Item Level||') out.push('PC-14 a swap\'s item Levels read ' + steps.join('|'));
+    if (steps.join('|') !== '+23 Item Level|\u221223 Item Level|+43 Item Level||') out.push('PC-14 a swap\'s item Levels read ' + steps.join('|'));
     const best = BM.sortFits('weapon', ['mithril_sword_fine', 'tollkeepers_sword'].map((id) => ({ id, delta: BM.compare(id, 'mithril_sword', null) })), 'mithril_sword')[0].id;
     if (best !== 'tollkeepers_sword') out.push('PC-14 the weapon list puts ' + best + ' over the Tower\'s sword');
     const TIP = await u('src/shell/windows/item-tip.js'), tipOf = (o) => TIP.tipHtml('mithril_sword', { worn: 'mithril_sword', ...o });
-    if (!/Very Rare Mithril Sword[^]*20 Item Level/.test(tipOf({ wornPiece: VR })) || /hw-tip-vs/.test(tipOf({ piece: VR })) || /hw-tip-vs/.test(tipOf({}))) out.push('PC-14 the plain twin\'s tip does not name the Rare worn and its item Levels, or the worn piece\'s compares it with itself');
+    if (!/Very Rare Mithril Sword[^]*23 Item Level/.test(tipOf({ wornPiece: VR })) || /hw-tip-vs/.test(tipOf({ piece: VR })) || /hw-tip-vs/.test(tipOf({}))) out.push('PC-14 the plain twin\'s tip does not name the Rare worn and its item Levels, or the worn piece\'s compares it with itself');
     /* ...and its slot line row's Equip is off with those words; a plain other piece's is on, an unmet need still says itself (CONTROLS) */
     const off = typeof DL.fitOffWhy === 'function' ? DL.fitOffWhy : () => '';
     if (off({ copy: true, need: '', lockWhy: '', rule: '' }) !== 'Same as worn') out.push('PC-14 a copy of the worn piece\'s Equip is on: ' + JSON.stringify(off({ copy: true })));

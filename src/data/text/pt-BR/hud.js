@@ -179,6 +179,7 @@ export const HUD = {
   ir_online: { one: '{n} jogador online', other: '{n} jogadores online' },
   ir_retreats: 'Recuos',
   ir_carried: 'Na Bolsa',
+  ir_stored: 'No Depósito',
   ir_left: 'Restam cerca de {time}',
   ir_next: 'Próximo Nível: {time}',
   ir_duration: 'Duração da Sessão',

@@ -35,6 +35,7 @@
 //      to the end, whatever it strikes on the way, and holds the last frame until it lands; what is dragged flinches or stands.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
+export { clipFacing, asDirDiag };   // (the wind-up's pose reads the same rule: ./wind-clip.js)
 import { isSkill } from '../session/hunt-sections.js';
 export { isSkill };
 

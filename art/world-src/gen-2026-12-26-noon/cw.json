@@ -1,0 +1,89 @@
+{
+ "tail": "One single thing from a goblin copper mine deep in a cave, dark timber, brown grey rock, raw orange copper and dull green verdigris in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+ "jobs": {
+  "vein": {
+   "description": "A long bulging outcrop of dark rock split by thick jagged veins of raw orange copper, crusted with green verdigris.",
+   "w": 160,
+   "h": 96,
+   "seed": 2601,
+   "est": 6
+  },
+  "gallery": {
+   "description": "A mine gallery mouth, a heavy crooked timber frame of two posts and a lintel wedged against rough rock, black darkness inside, a small oil lantern hung on it.",
+   "w": 144,
+   "h": 128,
+   "seed": 2602,
+   "est": 6
+  },
+  "windlass": {
+   "description": "A goblin made wooden windlass standing over a square timbered mine shaft hole, rope wound on its drum, a big bucket of orange copper ore hanging from it.",
+   "w": 104,
+   "h": 104,
+   "seed": 2603,
+   "est": 6
+  },
+  "ore_cart": {
+   "description": "A heavy wooden mine cart with iron bands on four small iron wheels, heaped high with orange copper ore.",
+   "w": 80,
+   "h": 72,
+   "seed": 2604,
+   "est": 6
+  },
+  "scaffold": {
+   "description": "A rickety goblin scaffold of lashed poles and planks, two storeys, a crooked ladder, a hanging bucket and a lantern.",
+   "w": 128,
+   "h": 152,
+   "seed": 2605,
+   "est": 6
+  },
+  "melting_pot": {
+   "description": "A huge soot black iron pot hanging from a tripod of thick timbers over a bed of glowing coals, full of bright molten copper.",
+   "w": 104,
+   "h": 104,
+   "seed": 2606,
+   "est": 6
+  },
+  "hoard": {
+   "description": "A great heap of stolen copper pots, pans, kettles, lids and ladles piled up with a few gold coins, dented and dull.",
+   "w": 144,
+   "h": 96,
+   "seed": 2607,
+   "est": 6
+  },
+  "chief_seat": {
+   "description": "A goblin chief's throne nailed together from barrels, planks and shields, crowned with copper pots and two crooked horns, a ragged fur on its seat.",
+   "w": 112,
+   "h": 128,
+   "seed": 2608,
+   "est": 6
+  },
+  "stalagmites": {
+   "description": "A cluster of tall wet cave stalagmites of brown grey rock, streaked with orange and green copper stain.",
+   "w": 104,
+   "h": 104,
+   "seed": 2609,
+   "est": 6
+  },
+  "pot_line": {
+   "description": "Two crooked wooden poles with a sagging rope between them, dented copper pots, bones and rags hung along the rope as a goblin alarm.",
+   "w": 152,
+   "h": 96,
+   "seed": 2610,
+   "est": 6
+  },
+  "cave_in": {
+   "description": "A cave-in, big broken boulders and snapped mine timbers piled together, one crushed cart wheel sticking out.",
+   "w": 144,
+   "h": 96,
+   "seed": 2611,
+   "est": 6
+  },
+  "nest": {
+   "description": "A goblin sleeping den, a low tent of patched sacks and hides on bent poles, a heap of straw inside, a copper pot by its door.",
+   "w": 112,
+   "h": 88,
+   "seed": 2612,
+   "est": 6
+  }
+ }
+}

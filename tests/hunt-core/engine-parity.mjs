@@ -44,7 +44,7 @@ const SEED = '-4611686018427387904';
 /* The live-shaped hard grounds at a full box (density 8), a lone kiting ranger, and a melee + healer pair on another map:
    every positioning path (tank hold and open ground, melee walk, ranged spot, kite), the bar, the supplies, the rewards. */
 /* RE-PINNED 2026-12-26 (claude/project-thread-jubq88, PLAIN PIECES DROP AS THEMSELVES): tallies and timelines of all five, no kill and no world:
-   a drop names the plain piece where it named a Fine or cut one. Proof: the src/core/drops.js, src/data/gear-cuts.js and src/data/gear-profiles.js of a73c07eba0 laid over
+   a drop names the plain piece where it named a Fine or cut one. Proof: the src/core/drops.js, src/data/gear-cuts.js and src/data/gear-profiles.js of v0.3.52 laid over
    this tree hold every pin. */
 /* RE-PINNED 2026-12-25 (claude/project-thread-f9bg8m, EVERY WEAPON INTERRUPTS): worlds, timelines, tallies and kills moved where a hero casts
    Power Strike, Precision Shot, Frost Lance or Pestilence at a monster winding up, which now lands nothing (src/data/abilities.js `interrupts`).
@@ -52,6 +52,8 @@ const SEED = '-4611686018427387904';
    Written again on the join with 9788230f02 (Hask's Ford, below): every kill count is the interrupts' own, worlds and timelines hold both rules. */
 /* RE-PINNED 2026-12-25 (the same branch, A BOSS IS INTERRUPTED AT MOST TWICE IN A ROW): warrens-4's timeline from the Chief's third wind-up on, kills
    288 as before. Proof: ABILITY_RULES.bossInterrupts at 99 holds every pin. */
+/* RE-PINNED 2026-12-26 (claude/project-thread-5qg1wr, THE REPORT COUNTS A BOSS'S WIND-UPS): muster-steps-4's tally alone, its worlds, timelines and
+   203 kills as before. Proof: the report.js before 1017b40082 laid into the current tree holds every pin. */
 /* RE-PINNED 2026-11-12 (lane/d-solo-fifteen), DATA ONLY, THE ENGINE UNCHANGED. The pins were stamped on d86e0ac4f (lane/r-engine-profile, 2026-11-10). Proof, by
    laying files into an archive of that commit and running this test there: the CURRENT src/core and supabase/functions/hr-accrue over the pin's data hold
    every pin (the engine profile lane's byte-identity, played); the current src/data moves them. One current data file at a time into the pin's tree:
@@ -406,6 +408,12 @@ const SEED = '-4611686018427387904';
    rows cut from 125 kills a head, not 120, so each chance is about 4% lower). Proved: with the old rows and no shieldArmorSteps all five hold. */
 /* RE-PINNED 2026-12-25 (claude/project-thread-pff25g, Tyler: every weapon lootable), DATA MEANT TO MOVE IT: warrens-4's TALLY only, kills, worlds and
    timelines held: the Warrens' rare weapon rows moved, and a piece another way uses lands at its new share (loot-bands.js OFF_WEIGHT_PM, OFF_WEAPON_PM). */
+/* RE-PINNED 2026-12-25 (the first adventure), DATA MEANT TO MOVE IT: every starting weapon's own ability interrupts a wind-up (src/data/abilities.js `interrupts`,
+   Tyler 2026-12-25: the boss teaches the interrupt with the weapon the hero was made with), so warrens-4's world moves, kills held at 281; and sewer-2's TALLY alone,
+   the Sticky Core now dropping from Sump Slimes. Proof: main's abilities.js and monsters.js laid under this engine hold every pin, one of them alone does not.
+   Joined with v0.3.52's set the same day: every scenario but sewer-2 now has a wind-up a hero stops, so four worlds move for that one
+   reason (kills glade-4 582 to 576, glade-1-kite 151 to 152, muster-steps-4 196 to 197). Proof: this abilities.js alone laid on that set's tree writes these kills, and
+   combat-sim.js, pull-cycle.js and monsters.js alone each keep the old ones. */
 /* RE-PINNED 2026-12-24 (claude/new-weapons), DATA MEANT TO MOVE IT: muster-steps-4's TALLY only, kills held: the Muster Barrows drops the Mithril
    Scythe, so its loot is rolled on a longer row. Proved: the other four hold, and so do its world and timeline.
    RE-PINNED 2026-12-24 (a combat skill worth a gear tier), A RULE CHANGE MEANT TO MOVE THEM: the Danger scale's scenarios move, their heroes hold every
@@ -522,6 +530,7 @@ if (!process.argv.includes('--no-audit')) {
 /* THE WRITERS (unit-index.js header). [file, the line as written, why the index stays true]. */
 const WRITERS = [
   ['src/core/hunt-spawn.js', 'world.units = units;', 'a new world, between swings'],
+  ['src/core/hunt-spawn.js', 'for (let p = 0; p < ground.pockets.length; p++) if (ground.rooms !== true || p === ground.route[first]) spawnPack(inst, p, null); else world.packs[p].alive = false;', 'a new world, between swings (a pack is no unit)'],
   ['src/core/hunt-spawn.js', 'world.units.push(heroUnit(id, hero, roles, ground.start[Math.max(0, seat) % ground.start.length]));', 'a hero joins between swings'],
   ['src/core/hunt-spawn.js', 'world.units = world.units.filter((u) => u.id !== unitId);', 'a hero leaves between swings'],
   ['src/core/hunt-spawn.js', 'for (const u of world.units) if (u.target === unitId) u.target = null;', 'a hero leaves between swings'],

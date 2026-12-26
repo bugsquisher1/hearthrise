@@ -28,7 +28,8 @@ import { guardLists } from './lib/whole-list.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2813 (claude/project-thread-49qmae, 2026-12-24): Hobb's Fell opens after 2670 is applied: its five parts and its ground join the lists. A mold a player
    holds names its band, so from here on a row is written over in place and only a row gone from the data is deleted (2670 emptied each list first). */
-export const OUT_NAME = '2813-hobbs-fell-hearth-molds-catalogue.generated.sql';
+/* 3129-first-adventure-hearth-molds-catalogue (The First Adventure, 2026-12-25): 2813 is history by then and this forward file carries it whole. */
+export const OUT_NAME = '3129-first-adventure-hearth-molds-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* hr_apply's c_max_gold_delta: no price may reach it */
 const PURSE_CLAMP = 50000000;

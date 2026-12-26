@@ -163,6 +163,11 @@ async function pure(base) {
   const boss = [['bones', 130], ['copper_ore', 3], ['kingsgrate', 1]], RW = await load('src/shell/windows/report-wear.js'), geared = (slot, name, equipment) => Object.assign(hero({}, { name, equipment, inventory: { kingsgrate: 1 } }), { slot });
   is('RC-6 a boss\'s drop stands before the materials', [LF.topLoot([], boss, [], 'a', 0).map((r) => r.it), LF.topLoot([], boss).map((r) => r.it)], [['kingsgrate', 'bones', 'copper_ore'], ['bones', 'copper_ore', 'kingsgrate']]);
   is('RC-6 ...and before an everyday upgrade', LF.topLoot([geared(1, 'Nell', { weapon: 'practice_sword' })], [['bronze_helm', 1], ...boss], [], 'Nell', 1).map((r) => r.it), ['kingsgrate', 'bronze_helm', 'bones', 'copper_ore']);
+  /* ONE HERO FOR A FIND, everywhere on the report (Tyler 2026-12-26: a hood read "Upgrade for Alder" and was recommended for Yeva) */
+  { const two = [geared(0, 'Alder', { weapon: 'practice_club' }), geared(1, 'Yeva', { weapon: 'practice_bow' })], home = { ended: true };
+    for (const h of two) { const was = h.read; h.read = (k) => (k === 'inventory' ? { leather_helmet: 1 } : k === 'hunt' ? home : was(k)); }
+    const p = RW.planOf([two[0]], two, 'leather_helmet', 'Alder');
+    is('RC-6 ...and the press, the line and the columns name one hero, and why', [p && p.hero.read('name') || p && p.hero.slot, p && RW.whyOn(p, two)], ['Yeva', "Medium Armor suits Yeva's role"]); }
   is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
   /* six kinds killed for the first time and room for four: the Rat King was the one left out (2026-12-23) */
@@ -290,6 +295,7 @@ async function pure(base) {
 const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js', SQ = 'src/shell/rare-square.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
+  ['RC-6 a find is offered to the first hero it helps, not the one it is recommended for', 'src/shell/windows/report-wear.js', 'top && top.cs, ', ''],
   ['RC-ROW a worn Rare comes back once it is off', RS, 'if (p.worn || p.stored) decided.add(p.id);', ''],
   ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', ' && ledTo(v.row || {})', ''],
   ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],

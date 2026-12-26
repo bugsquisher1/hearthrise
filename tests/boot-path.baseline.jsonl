@@ -523,13 +523,17 @@
 {"id":"28ddd74e","on":"2026-12-25","move":{"sign-in":{"gzipBytes":180}},"why":"the sign-up captcha, built switched off (auth.js, captcha line), beside the line for a full house (3070)"}
 {"id":"784f333b","on":"2026-12-25","move":{"sign-in":{"gzipBytes":230},"town":{"gzipBytes":1623}},"why":"the balance set beside v0.3.51: gear counted twice, real critical hits, Depth 35 and the pay past a ground's last Level (sign-in +0.2 KB, town +1.5 KB)"}
 {"id":"ed32a03a","on":"2026-12-25","move":{"sign-in":{"gzipBytes":75},"town":{"gzipBytes":71}},"why":"boot.js asks for src/app/other-site.js when the page stands in a frame: two lines, no new file for a page in none"}
+{"id":"a3e9e1bf","on":"2026-12-25","move":{"town":{"gzipBytes":22766}},"why":"The tutorial explains each step before its first press (2026-12-25): its pages, tips and phone steps, the Mill Cellar's lessons and their words, needed by a new player at the first town screen"}
 {"id":"14319063","on":"2026-12-25","move":{"town":{"gzipBytes":99}},"why":"the Sewer, the Cellar's rats and the Rat King drawn again: their drawings' names, five body sizes and three sheets join the tables the town's art reads first"}
 {"id":"fbc6351f","on":"2026-12-26","move":{"town":{"gzipBytes":188}},"why":"a boss is drawn beside the hero it fights and keeps its face to the camera: the shift in stand-aside.js and one turn in scene-pose.js, both read by every hunt"}
 {"id":"b63cd76e","on":"2026-12-25","move":{"town":{"gzipBytes":132}},"why":"the count on a gear square is written by the page instead of the stylesheet, a few bytes"}
 {"id":"9b4a7b0a","on":"2026-12-26","move":{"town":{"modules":1,"gzipBytes":10285,"files":1}},"why":"the new moves drawn in a hunt (hunt-view/big-moves.js and its marks), Shield Throw and the Enemy Attacking rule with their words, joined with the combat effect settings"}
 {"id":"f103b8b4","on":"2026-12-26","move":{"town":{"gzipBytes":2190}},"why":"v0.3.52 joined: the nine weapon moves, the tank's Shield Throw and six Signatures are drawn and simulated by the hunt from its first second (big-moves, big-move-marks, signature-moves), 13 KB of gzip"}
+{"id":"8c87e434","on":"2026-12-26","move":{"town":{"gzipBytes":1280}},"why":"The First Adventure joined on the noon set: the tutorial's cards, the rat meat and its meal, and five Mill Cellar monsters are named at the first screen"}
 {"id":"7604ba1b","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-185}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -185"}
 {"id":"f8d2746f","on":"2026-12-26","move":{"town":{"gzipBytes":89}},"why":"v0.3.52: the names Updraft and Let It Fly, three Talents shown at once, the Great Hearth's places (0.1 KB)"}
+{"id":"759b1e6d","on":"2026-12-26","move":{"sign-in":{"gzipBytes":116},"town":{"gzipBytes":116}},"why":"The First Adventure on the noon set: the tutorial's look at sign-in and its cards at the first screen, 0.1 KB each"}
+{"id":"d9e36d4d","on":"2026-12-26","move":{"town":{"gzipBytes":582}},"why":"a window under a turning wheel is left alone (window-fit.js), 0.5 KB"}
 {"id":"9e5288f6","on":"2026-12-26","move":{"town":{"gzipBytes":99}},"why":"Bannerman's Pavise answers Shield Throw too (one row and its words)"}
 {"id":"7814667f","on":"2026-12-26","move":{"town":{"gzipBytes":142}},"why":"Talent Tree is a longer word than Road in the first screen's texts"}
 {"id":"5872755d","on":"2026-12-26","move":{"town":{"gzipBytes":977}},"why":"placing combat numbers so none touch (core/plates.js placeFloats, +0.8 KB, drawn with every fight)"}

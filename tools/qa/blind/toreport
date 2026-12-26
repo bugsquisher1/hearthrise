@@ -1,0 +1,5 @@
+#!/bin/bash
+# toreport SITE DIR LETTER WEAPON "Crowd ability" : dev shortcut, a new world played through both doors to the report, with a picture at each step
+cd /home/user/blind; L=$3; for f in *.pid; do p=$(cat $f); grep -qa rig.mjs /proc/$p/cmdline 2>/dev/null && { pkill -9 -P $p; kill -9 $p; }; done; sleep 2; ./world $1 $2 $L | tail -1; ./start $L $4 | tail -1 >/dev/null
+./till $L "Press the food slot" 40; ./play $L click 274 728 --think x --because dev | grep -E "Picture|Press"; ./press $L "Add Supply"; ./press $L "Cooked Shrimp"; ./press $L Save
+./till $L "Spiders Ahead" 40; echo ---

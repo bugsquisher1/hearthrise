@@ -27,7 +27,7 @@
 //   node tests/early-pace.mjs           the guard (four lives to Level 10 and three to Level 6, about 40 s)
 //   node tests/early-pace.mjs --mutate  each planted drift must turn its own line red (four lives each)
 //
-// mutant-anchors: src/core/hunt/danger.js
+// mutant-anchors: src/core/hunt/danger.js, src/core/hunt/monster-formula.js
 // (EP-6's mutant plants the engine's gap on a temp copy of the tree; the rest plant a
 // Level reading or a lever in memory (a monster plant does not reach the scale: its grounds play the monster formula)
 //
@@ -73,7 +73,11 @@ export function middleLife(lives) {
   for (const k of Object.keys(lives[0].miles)) if (lives.every((l) => l.miles[k])) miles[k] = { ...lives[0].miles[k], h: mid(lives.map((l) => l.miles[k].h)), exactH: mid(lives.map((l) => l.miles[k].exactH)) };
   return { ...lives[0], hours: mid(lives.map((l) => l.hours)), miles };
 }
-const climbOf = async (xp = null) => { const lives = []; for (const seed of LIFE_SEEDS) lives.push(await lifeOf(xp, undefined, TO, seed)); return { ...middleLife(lives), fine: await lifeOf(xp, undefined, TO, LIFE_SEEDS[0], true) }; };
+const climbOf = async (xp = null) => { const lives = []; for (const seed of LIFE_SEEDS) lives.push(await lifeOf(xp, undefined, TO, seed)); 
+  const fine = await lifeOf(xp, undefined, TO, LIFE_SEEDS[0], true), early = [at(fine, E.level)];
+  for (const seed of LIFE_SEEDS.slice(1)) early.push(at(await lifeOf(xp, undefined, E.level, seed, true), E.level));
+  return { ...middleLife(lives), fine, early: early.includes(null) ? null : early.sort((a, b) => a - b)[1] };   // early: Level 5, the middle of three fine lives
+};
 const at = (life, L) => (L === 1 ? 0 : life.miles['0:' + L] ? life.miles['0:' + L].exactH : null);
 
 /** EP-0's verdicts for the levers `k`, the early target `e` and the Cellar's end `end`. Pure. */
@@ -98,7 +102,9 @@ export function judgeStart(g = DANGER_GROUNDS) {
 /** Every red line for one life (EP-1, EP-2). Pure. */
 export function judge(life) {
   const fine = life.fine || life;
-  const out = [], t = at(life, E.level);
+  /* EP-1 ASKS THE FINE LIVES TOO, the middle of three (2026-12-26): the first hero's walk through the Cellar ends with its spiders at about three minutes, and on a quarter hour's chunk Level 5
+     is dated as if those kills were spread over the whole quarter: 0.0463 h on every seed and at every hpPm, where the fine life reads 0.0558 and 0.0594 (0.062 to 0.066 at 470) */
+  const out = [], t = life.early === undefined ? at(fine, E.level) : life.early;
   if (!(t !== null && t >= E.hours[0] && t <= E.hours[1])) out.push(`EP-1: Level ${E.level} at ${t === null ? 'never (inside ' + MAX_H + ' h)' : t + ' h'}, held to ${E.hours.join('-')} h`);
   if (at(life, TO) === null) { out.push(`EP-2: the life stopped at Level ${life.reached[0]} after ${life.hours.toFixed(1)} h, short of Level ${TO}`); return out; }
   const step = (L) => at(life, L + 1) - at(life, L);
@@ -152,10 +158,12 @@ async function judgeRefMoves(edits = [], base = null) {
 /* Planted drifts: [line, what, { xpFor } | { levers } | { edits }]. Each must turn its own line red. */
 const MUTANTS = [
   ['EP-0', 'the pause one Level past the company (LEVEL_HOURS.pauseAt 6)', { levers: { ...LEVEL_HOURS, pauseAt: E.level + 1 } }],
-  ['EP-1', 'Levels 1-4 half again as dear (the ramp at firstS 54, not 36)', { xpFor: scaledTo(1.5) }],
+  /* (half again until 2026-12-26: Level 5 comes sooner in the one-room Cellar, so half again as dear is 5 minutes, the band's own top) */
+  ['EP-1', 'Levels 1-4 three quarters again as dear (the ramp at firstS 63, not 36)', { xpFor: scaledTo(1.75) }],
   ['EP-1', 'Levels 1-4 twice as dear (the first Levels\' ramp gone, as on the formula alone)', { xpFor: scaledTo(2) }],
   ['EP-1', 'Levels 1-4 at a third of their XP (the first quarter hour rushed)', { xpFor: scaledTo(1 / 3) }],
-  ['EP-2c', 'the company\'s Level twice as dear (no pause: the doubling through the hand-off)', { xpFor: stepScaled(E.level, 2) }],
+  /* (twice until 2026-12-26: the Level takes 0.100 h beside the one-room Cellar, 0.15 to 0.17 before) */
+  ['EP-2c', 'the company\'s Level three times as dear (no pause: the doubling through the hand-off)', { xpFor: stepScaled(E.level, 3) }],
   ['EP-2b', 'a wall at Level 7 (its step three times dearer)', { xpFor: stepScaled(7, 3) }],
   ['EP-2a', 'Level 8 at a third of its XP (a Level cheaper than the one before)', { xpFor: stepScaled(8, 1 / 3) }],
 ];
@@ -163,16 +171,26 @@ const MUTANTS = [
 const FILE_MUTANTS = [
   { line: 'EP-6', what: 'the engine pays the start ground from its band\'s refStep (the fix undone)', file: 'src/core/hunt/danger.js',
     from: 'const row = groundRow(ground), ref = row ? payRefOf(row) : 0;', to: 'const row = groundRow(ground), ref = row ? row.refStep : 0;' },
+  { line: 'EP-3', what: 'the first rat falls to one blow (the Cellar\'s health at 150, not 380 to 390)', file: 'src/core/hunt/monster-formula.js',
+    from: 'g.hpPm > 0 ? g.hpPm : 1000;', to: 'g.hpPm > 0 ? 150 : 1000;' },
 ];
+
+/** EP-3's verdicts on a copy of the tree with `edits` (a mutant's). */
+async function firstKillOn(edits) {
+  const { plant } = await import('./hunt-core/fixtures/h1.js'), p = plant(edits, LIFE_TREES);
+  try { return await firstKill(p.root); } finally { p.done(); }
+}
 
 /* EP-3 THE FIRST KILL (lane/levers-1208; DANGER_GROUNDS.mill_cellar hpPm): a fresh lone hero on the start kit, the Cellar at step 0 on the real
    settle, kills its first rat inside FIRST_KILL_S seconds of Enter on every seed. MEASURED on this fixture's hero (its blow is about two thirds
    of a played hero's, so its times run long): hpPm 1000 read 26.5-32.8 s, 500 14.5-16.8 s, 400 (shipped) 10.8-12.8 s. On local-world (a real
-   account, the first hunt) hpPm 1000 read 16.8 and 18.8 s from Enter, 400 reads inside the 6-10 s target */
-export const FIRST_KILL_S = Object.freeze([8, 18]);
-async function firstKill() {
+   account, the first hunt) hpPm 1000 read 16.8 and 18.8 s from Enter, 400 reads inside the 6-10 s target. 8 -> 6, 2026-12-26: the redrawn Cellar is one room and
+   its first rats stand nearer the stairs: the same two blows land after a shorter walk, at 7.2 to 7.5 s, at hpPm 380 as at 470. What the least guards is a rat that falls to one blow, on
+   arrival: 1.5 s at hpPm 150 (the EP-3 mutant) */
+export const FIRST_KILL_S = Object.freeze([6, 18]);
+async function firstKill(root = fileURLToPath(new URL('..', import.meta.url))) {
   const [{ loadPlay }, { START_EQUIPMENT }] = await Promise.all([import('./hunt-core/fixtures/play-ground.mjs'), import('../src/data/start-kit.js')]);
-  const P = await loadPlay(fileURLToPath(new URL('..', import.meta.url)));
+  const P = await loadPlay(root);
   const T0 = Date.UTC(2026, 9, 18, 12, 0, 0), out = [], seen = [];
   for (const secret of ['-4611686018427387904', '12345', '987654321']) {
     let first = null;
@@ -203,7 +221,7 @@ async function main() {
     let miss = 0;
     const all = [...MUTANTS, ...FILE_MUTANTS.map((m) => [m.line, m.what, { edits: [[m.file, m.from, m.to]] }])];
     for (const [line, what, plant] of all) {
-      const v = (plant.levers ? judgeLevers(plant.levers) : plant.edits ? await judgeRefMoves(plant.edits)
+      const v = (plant.levers ? judgeLevers(plant.levers) : plant.edits ? await (line === 'EP-3' ? firstKillOn : judgeRefMoves)(plant.edits)
         : judge(await climbOf(curveOf(plant.xpFor)))).filter((s) => s.startsWith(line + ':'));
       console.log(`  ${v.length ? 'ok  ' : 'MISS'} ${line} ${what}${v.length ? ' (' + v[0] + ')' : ''}`);
       if (!v.length) miss++;
@@ -215,7 +233,7 @@ async function main() {
   }
   console.log('  ' + table(life) + `  (Level ${E.level} aim ${E.aim} h)`);
   if (red.length) { for (const r of red) console.error('✗ ' + r); process.exit(1); }
-  console.log(`early-pace: green (${NP.party.join('+')} on the start kit, ${DEFAULT_RISK}: Level ${E.level} at ${at(life, E.level)} h, held to ${E.hours.join('-')} h; `
+  console.log(`early-pace: green (${NP.party.join('+')} on the start kit, ${DEFAULT_RISK}: Level ${E.level} at ${life.early} h, held to ${E.hours.join('-')} h; `
     + `Level ${TO} at ${at(life, TO)} h, no Level cheaper than the one before, none over ${SMOOTH.ratio}x past the company's, its own ${(at(life, E.level + 1) - at(life, E.level)).toFixed(3)} h of at most ${HANDOFF_MAX_H} h)`);
   process.exit(0);
 }

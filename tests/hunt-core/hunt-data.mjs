@@ -35,7 +35,7 @@ const cases = {
     if (all.some((r) => r.pockets.some((p) => 'forParty' in p))) return 'a shipped pocket is still kept for a party';
     const king = sewer.pockets.findIndex((p) => p.spawns.some((x) => x.monster === 'rat_king'));
     if (!(king >= 0 && sewer.route.includes(king))) return 'the Rat King\'s hall is not on the route';
-    if (g.HUNT_GROUNDS.mill_cellar.route.length !== 2) return 'the cellar lost a pocket';
+    if (g.HUNT_GROUNDS.mill_cellar.route.length !== 5) return 'the cellar lost a room';   // five rooms in order (Tyler 2026-12-25)
     return null;
   },
   /* THE BLOW-SHARE RULE (designer ruling 2026-10-21, after Andy died to a 108 Rat King blow): no

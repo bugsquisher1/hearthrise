@@ -42,14 +42,20 @@ export function poolLevels({ r, steps = POOL.steps, rag = POOL.rag, squash = POO
   }
   /* a view opens on several pools at once, so a px costs a root and an angle, no more */
   const far = (r + rag) * (r + rag), turn = (dy, dx) => Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * RAYS) % RAYS;
+  const level = (d) => Math.max(0, Math.min(steps, Math.ceil(steps * (1 - d / r))));
+  /* most px lie so far from a step's edge that no wander, and from the walls that no ray, tells them apart: only the rest ask for their angle */
+  let least = Infinity, most = -Infinity, near = Infinity;
+  for (let i = 0; i < RAYS; i++) { least = Math.min(least, wander[i]); most = Math.max(most, wander[i]); near = Math.min(near, reach[i]); }
   for (let y = 0; y < h; y++) {
     const dy = y - ry, ey = dy - from, sy = dy * squash;
     for (let x = 0; x < w; x++) {
       const dx = x - r, q = dx * dx + sy * sy;
       if (q > far) continue;
+      const d = Math.sqrt(q), n = level(d + least), away = wall ? Math.sqrt(dx * dx + ey * ey) : 0;
+      if (away <= near && n === level(d + most)) { out[y * w + x] = n; continue; }
       const i = turn(dy, dx);
-      if (wall && Math.sqrt(dx * dx + ey * ey) > reach[from ? turn(ey, dx) : i]) continue;
-      out[y * w + x] = Math.max(0, Math.min(steps, Math.ceil(steps * (1 - (Math.sqrt(q) + wander[i]) / r))));
+      if (away > near && away > reach[from ? turn(ey, dx) : i]) continue;
+      out[y * w + x] = level(d + wander[i]);
     }
   }
   return { w, h, r, ry, at: out };
@@ -96,7 +102,7 @@ export function flashesOf(fx) {
 const STEADY = new Set(['bluecap', 'candle']);
 
 /**
- * The pools of a frame: [{ x, y, r in art px, tint, seed, walls, k: its share, flame: the fire's own spot from there }]. The town's burn only as far as it is dark (`dusk` 0..1); a hunt's
+ * The pools of a frame: [{ x, y, r in art px, tint, seed, walls, k: its share, flame: the fire's own spot from there, breath: the two sizes it burns at }]. The town's burn only as far as it is dark (`dusk` 0..1); a hunt's
  * and a home's always. `points`: the frame's own lights (compose.js: the map's, and yours in a cave). `dim`: the ground is dark enough for heroes
  * to carry a light.
  */
@@ -113,7 +119,8 @@ export function poolsOf({ map, state, sprites, points, view, T, dusk = 0, dim = 
     if (l.tint === 'hero') { yours = true; own(l.x, l.y, l.r); continue; }
     const x = Math.round(l.x), y = Math.round(l.y), seed = hash3(x, y, 3) % 997;
     /* a flame's whole pool breathes by two px, on its own hashed beat */
-    add({ x, y, r: Math.round(l.r) - (still || STEADY.has(l.tint) || hash3(beat, seed, 9) % 3 ? 0 : 2), tint: l.tint, seed, walls: hunt, k, flame: l.flame });
+    const breathes = !still && !STEADY.has(l.tint), r = Math.round(l.r);
+    add({ x, y, r: breathes && hash3(beat, seed, 9) % 3 === 0 ? r - 2 : r, tint: l.tint, seed, walls: hunt, k, flame: l.flame, breath: breathes ? [r, r - 2] : null });
   }
   if (hunt && dim) for (const u of [yours ? null : state.hero].concat(state.units || [])) if (u && /^outfit_/.test(u.id || '') && !u.under) own((u.x + 0.5) * T, (u.y + 1) * T - 18, POOL.hero * T);
   if (town) for (const d of sprites) {

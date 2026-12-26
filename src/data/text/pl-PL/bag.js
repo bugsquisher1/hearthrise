@@ -127,7 +127,7 @@ export const BAG = {
   taking_off: 'Zdejmowanie…',
   hunt_goes_on: 'Bohater założy to w ciągu minuty.',
   hunt_going_on: 'Zakładanie: {item}',
-  not_worn: 'Nie założono ({who}): {items}. Polowanie skończyło się przed zmianą ekwipunku.',
+  not_worn: 'Nie założono ({who}): {items}. Polowanie skończyło się wcześniej. Załóż ulepszenia ponownie w mieście.',
   not_worn_heroes: 'Nie założono przedmiotów u {count} [bohatera|bohaterów|bohaterów]. Polowanie skończyło się przed zmianą ekwipunku.',
   hunt_weapon_only: 'Podczas polowania można założyć tylko inny przedmiot tego rodzaju: {type}.',
   hunt_weapon_town: 'Nieuzbrojony bohater może założyć broń tylko w mieście.',

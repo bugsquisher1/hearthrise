@@ -467,7 +467,7 @@ const mutants = [
   { name: 'armour ignores the Level', case: 'armour-blend', edits: [['src/core/mitigation.js', '(p + row.k * Math.max(1, level))', '(p + row.k)']] },
   { name: 'a piece counts by slot, not its armour', case: 'armour-blend', edits: [['src/core/mitigation.js', 'if (w) out[w] += nat(it.defB);', 'if (w) out[w] += 1;']] },
   { name: 'no dodge roll', case: 'armour-dodge', edits: [[D, '  if (dodgePm > 0 && sc.rng.chance(dodgePm / 1000)) {', '  if (false) {']] },
-  { name: 'a status tick is dodged', case: 'armour-dodge', edits: [[D, 'const blow = isHero(target) && !(ability && ability.dot);', 'const blow = isHero(target);']] },
+  { name: 'a status tick is dodged', case: 'armour-dodge', edits: [[D, ' && !(ability && ability.dot) ?', ' ?']] },
   { name: 'dodge read as percent', case: 'armour-dodge', edits: [[D, '  if (dodgePm > 0 && sc.rng.chance(dodgePm / 1000)) {', '  if (dodgePm > 0 && sc.rng.chance(dodgePm / 100)) {']] },
   { name: 'dmg forgets its ability', case: 'kill-hand-off', edits: [[D, "    ability: (ability && ability.id) || 'basic', element: element || null, ...(crit ? { crit: true } : {}),", '    element: element || null, ...(crit ? { crit: true } : {}),']] },
   { name: 'a killed hero gets back up', case: 'kill-hand-off', edits: [['src/core/hunt/pull-cycle.js', "    return;\n  }\n  u.spot = null;", "    return;\n  }\n  u.alive = true; u.hp = 1; u.spot = null;"]] },

@@ -30,6 +30,7 @@ import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
+import { MONSTER_SPELLS } from '../src/data/monster-spells.js';
 import { SLOT_ITEMS } from '../src/data/slot-ladders.js';
 import { CROPS } from '../src/data/gathering.js';
 import { CRIER } from '../src/data/chat-channels.js';
@@ -39,7 +40,7 @@ import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
 
 /* A control's own label or a press word on a card, never a game word: the card names the button, the button names itself. */
-export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP',
+export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP', 'Health',
   'More', 'Loot', 'Rules', 'Sell',   // the Inventory's More > Loot Rules press and the rule's own Sell (?ui=iron, the loot-rules card)
   'Upgrades',   // the Equip Upgrades press, named in the first gear card (?ui=iron, sewer_gear_up)
   'New', 'Loadout',   // the Loadouts window's New Loadout and Save Loadout presses (?ui=iron, the iron_loadout card)
@@ -47,6 +48,9 @@ export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter
   'Action',   // the Action Bar, the HUD's own label (as a window's)
   'Add',   // the Inventory's Add to Action Bar press
   'Chance',   // Rare Drop Chance, the bonus's own label on the Hearth and the crew
+  'Buy', 'Winding', 'Up', 'Junk', 'Out',   // the Shop's Buy and Equip All, the condition Target Is Winding Up, the Shop's Sell All Junk, Hunts' Call Out press
+  'Supplies', 'Supply', 'Edit', 'Cooking',   // the Action Bar's Supplies group, its Add Supply and Edit Slot presses, Work's Start Cooking
+  'Time',   // Work Time, the label beside its bar in Work (its row is Town Work)
   'Tank', 'Healer', 'Damage']);   // the genre's three party roles (CLAUDE.md §11: a term every RPG player knows needs no row)
 
 /* 8b.1 finding 10 and the lane's sample: each must be some row's form. */
@@ -72,6 +76,7 @@ export function namesOf() {
   for (const c of Object.values(CROPS)) add(c && c.name);
   for (const m of Object.values(MONSTERS)) add(m && m.name);
   for (const a of Object.values(ABILITIES)) add(a && a.n);
+  for (const s of Object.values(MONSTER_SPELLS)) add(s && s.n);   // a monster's own attack, by its name (the Rat King's Squeal)
   add(CRIER.label);
   return names;
 }

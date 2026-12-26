@@ -3,6 +3,10 @@
 
 export const FIELDNOTES_TEXT = Object.freeze({
   note_slime: 'Eats grain sacks, candle ends and boots. The boots come back out.',
+  note_cellar_rat: 'Lives on spilled flour and has never once paid for a loaf.',
+  note_grain_beetle: 'Eats the sack first and the grain after. The miller noticed when the sacks stopped standing up.',
+  note_cellar_spider: 'They came down for the beetles. If one is on the wall, the rest are behind the barrels.',
+  note_gnawler: 'The blade in his back belonged to the last baker. He kept the blade, and he kept the cellar.',
   note_rat: 'Goes for the grain first and your ankles second. Tamsin counts every one you kill, so don’t pad the number.',
   note_hive_wasp: 'Smoke makes them angrier. The comb is worth the stings, because it burns honey gold in the Great Hearth.',
   note_gray_whelp: 'Follows anyone carrying meat. The rest of the pack follows the pup.',

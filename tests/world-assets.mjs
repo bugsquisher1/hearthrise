@@ -770,7 +770,7 @@ function selftest(atlases) {
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [kit] ${kind} (kinds hit: ${[...kinds].join(', ') || 'none'})`); }
   };
   kitCase('the Glade placing a Barrow March prop (another region\'s kit)', 'place', { maps: placing('mosslight_glade', 'hf_pikes_fallen') });
-  kitCase('Wickstead placing the Warrens\' throne (another ground\'s signature)', 'signature', { maps: placing('wickstead', 'cw_throne') });
+  kitCase('Wickstead placing the Warrens\' melting pot (another ground\'s signature)', 'signature', { maps: placing('wickstead', 'cw_melting_pot') });
   kitCase('Wickstead placing a variant of the Sewer\'s signature', 'signature', { maps: placing('wickstead', 'grate_bridge_short') });
   kitCase('a ground with three signature pieces', 'shape', { kits: withGh((k) => ({ grounds: { ...k.grounds, wickstead: { family: 'meadow', signature: ['a_one', 'a_two', 'a_three'] } } })) });
   kitCase('a hunting ground no region claims', 'region', { kits: withGh((k) => ({ grounds: Object.fromEntries(Object.entries(k.grounds).filter(([g]) => g !== 'mosslight_glade')) })) });

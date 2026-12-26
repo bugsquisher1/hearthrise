@@ -100,7 +100,7 @@
 //         slime that mends its pull, and two Melee heroes that name a kind first. Browser closed: the server's commits show each (most wasp
 //         blows from range, mends landed, the wasp-first hero on a wasp). Viewed: every commit matches, every mend and wasp blow is the
 //         browser's, and a peer's kind first reaches the browser in its frozen row. Each rule's mutants: tests/hunt-core/monster-kinds.mjs.
-//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a hammer with Sweeping Blow beside a tank, watched by
+//   LV-AREA A HERO'S AREA ABILITY, BOTH PATHS (Tyler 2026-11-08, lane/b-area-set): a sword with Cross Cut beside a tank, watched by
 //         the TANK, so the caster is the browser's frozen peer. Browser closed: the server's commits cast it and it strikes for a share of
 //         the caster's own blow; a hero under its unlock level never casts it. Viewed: every commit matches the prediction both ways (the
 //         peer's level and its largest blow reach the browser in its frozen row). The hammer's alone (owner
@@ -183,6 +183,27 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const SECRET = '-4611686018427387904';
 const T0 = Date.UTC(2026, 9, 19, 15, 33, 17, 447);
 
+/* THE PRACTICE CELLAR: these rules are measured on two packs that come back (three rats, a slime and a wasp) on the Mill Cellar's map. The Cellar
+   a player meets is five rooms in order that end with the Gnawler (The First Adventure, 2026-12-25; its own rules are tests/first-day.mjs),
+   where no rule could be watched for ten minutes. So the engine runs from a copy of the tree with the ground's row planted back to the two packs. */
+const PRACTICE = Object.freeze([
+  "    pockets: Object.freeze([\n      /* FIVE ROOMS IN ORDER", "    respawnMs: 32000,",
+  "    pockets: Object.freeze([\n      pocket([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]),\n      pocket([4, 5, 10, 10], ['rat', 7, 8], ['slime', 8, 6], ['hive_wasp', 5, 6]),\n"
+  + "    ]),\n    route: Object.freeze([0, 1]),\n",
+]);
+/* `ships`: the Cellar as it ships, over the sources of `from` (a mutant's tree) */
+function practiceTree(ships = false, from = ROOT) {
+  const base = mkdtempSync(join(tmpdir(), 'hr-live-'));
+  cpSync(join(from, 'src'), join(base, 'src'), { recursive: true });
+  cpSync(join(from, 'supabase', 'functions'), join(base, 'supabase', 'functions'), { recursive: true });
+  const f = join(base, 'src/data/hunt-grounds.js');
+  if (ships) { cpSync(join(ROOT, 'src/data/hunt-grounds.js'), f); return base; }
+  const src = readFileSync(f, 'utf8'), a = src.indexOf(PRACTICE[0]), b = src.indexOf(PRACTICE[1], a);
+  const door = /    \/\* [^\n]*\*\/\n    partyEndsAtLevel: \d+,\n/;
+  if (a < 0 || b < 0 || !door.test(src)) { console.error('harness: the Mill Cellar row of hunt-grounds.js reads otherwise; plant the practice packs again'); process.exit(2); }
+  writeFileSync(f, (src.slice(0, a) + PRACTICE[2] + src.slice(b)).replace(door, ''));
+  return base;
+}
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href);
   /* the engine's own instance of a src/** module: src/core imports src/data with the build's ?v= (CLAUDE.md §5) */
@@ -2101,6 +2122,15 @@ function rules(M) {
     /* a browser's peer carries no Level XP (member.js frozenSide), so it hunts on until the server's settle says both are home: never ended early */
     ok('LV-OUTGROWN-TWO', verdicts.length >= 3 && off.length === 0 && !E.ended(), 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction, the browser ended by itself: ' + E.ended());
   }
+  if (M.SHIPS) { /* LV-GNAWLER-FIRST a party at the Cellar's last Level walks in on its last room (hunt-spawn.js partyRoom), and the browser stands it there from the
+       first step: a mate's Level XP never reaches a browser and read as Level 1, so it showed 18 s of rats the server never had (Tyler 2026-12-25).
+       On the Cellar as it ships: the practice one has no rooms in order. */
+    const S = M.SHIPS, exit = S.HG.huntGroundOf('mill_cellar').ground.endsAtLevel, party = [['a', 0, 'tank'], ['b', 1, 'healer']].map(([u, seat, role]) => Object.assign(memberOf(S, u, seat, role, exit), { levelXp: S.XP.charXpForLevel(exit) }));
+    const srv = server(S, party, { exit: true }), E = S.LE.createLiveEngine({ items: S.ITEMS, monsters: S.MONSTERS }), verdicts = [];
+    E.seed(srv.live(party[0].user, 0));
+    for (let t = T0; t <= T0 + 8000; t += 100) { E.advance(t, () => {}); if (t > T0 && (t - T0) % 4000 === 0) verdicts.push(E.reconcile(srv.commit(t).check)); }
+    ok('LV-GNAWLER-FIRST', verdicts.length === 2 && verdicts.every((v) => v === 'match'), 'viewed: a party at Level ' + exit + ' entering the Cellar, the first commits read ' + verdicts.join(', '));
+  }
   { /* LV-YARD the yard never ends for no blows (Tyler 2026-11-16), viewed and with the browser closed */
     const SPAN = (M.HSD.NO_FIGHT_END_MIN + 2) * 60000;
     for (const [hunt, role, skill, weapon] of [['training_yard_ranged', 'ranger', 'ranged', 'shortbow'], ['training_yard_magic', 'mage', 'magic', 'apprentice_wand']]) {
@@ -2394,35 +2424,36 @@ function rules(M) {
     // with Sweeping Blow on its bar (a ring round the hero: each monster struck for a share of the hero's own largest blow, unlocked at a
     // level in its skill) beside a tank, WATCHED BY THE TANK: the caster is the browser's frozen peer, so its level (the unlock) and its
     // largest blow (the share) reach the prediction only through its frozen row (member.js frozenOf: lv, snap.maxHit).
-    const row = M.ENGINE_ABILITIES.turning_cut;
-    const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and' };
+    // (the club's Sweeping Blow opens at Level 1 since the Mill Cellar teaches it, 2026-12-25, so the unlock is proven on the sword's own ring, Cross Cut)
+    const row = M.ENGINE_ABILITIES.cross_cut;
+    const slot = { action: { type: 'ability', id: 'cross_cut' }, conditions: [], join: 'and' };
     const pair = (level) => {
       const a = memberOf(M, 'a', 0, 'tank', level), b = memberOf(M, 'b', 1, 'melee_dps', level);
-      b.equipment = { weapon: 'practice_club' };
-      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_club), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
+      b.equipment = { weapon: 'practice_sword' };
+      b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_sword), options: {}, bar: [slot], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       return [a, b];
     };
-    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Sweeping Blow is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
+    ok('LV-AREA', row && Number.isInteger(row.unlock) && row.unlock > 2 && row.target === 'ring' && Number.isInteger(row.hitPm), 'Cross Cut is no longer a ring with an unlock and a share: ' + JSON.stringify(row));
     for (const [name, level, casts] of [['at its unlock', row.unlock, true], ['under its unlock', row.unlock - 1, false]]) {
       const mis = pair(level);
       const r = withoutSpells(M, () => run(M, mis, 96000, { viewer: { user: 'a', slot: 0 } }));
       const server = r.verdicts.flatMap((x) => x.tl.hunt_events);
       const caster = mis[1].unitId;
-      const cast = server.filter((e) => e.type === 'cast' && e.ability === 'turning_cut' && e.u === caster);
-      const hits = server.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut' && e.u === caster);
+      const cast = server.filter((e) => e.type === 'cast' && e.ability === 'cross_cut' && e.u === caster);
+      const hits = server.filter((e) => e.type === 'dmg' && e.ability === 'cross_cut' && e.u === caster);
       const off = r.verdicts.filter((x) => x.v !== 'match');
-      console.log(`  LV-AREA ${name} (Melee ${level}): ${cast.length} Sweeping Blows on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
+      console.log(`  LV-AREA ${name} (Melee ${level}): ${cast.length} Cross Cuts on the server's commits, ${hits.length} monsters struck; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
       if (casts) ok('LV-AREA', cast.length >= 3 && hits.length >= cast.length, `${name}: browser closed: ${cast.length} casts struck ${hits.length} monsters in 96 s (the rule needs some)`);
-      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Sweeping Blow ${cast.length} time(s) under its unlock ${row.unlock}`);
+      else ok('LV-AREA', cast.length === 0 && hits.length === 0, `${name}: browser closed: a hero at Melee ${level} cast Cross Cut ${cast.length} time(s) under its unlock ${row.unlock}`);
       ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `${name}: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
     }
-    // THE CLUB AND THE TANK (Sweeping Blow is the hammer's alone, owner 2026-12-23): a Practice Club at Melee 10,
-    // its unlock, with Sweeping Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
+    // THE CLUB AND THE TANK (Sweeping Blow is the hammer's alone, owner 2026-12-23): a Practice Club at Melee 5, with Sweeping Blow on the rule a new slot starts with (2 or more beside it since Cleave merged into it, Tyler 2026-11-21, 32-2), and the tank's sword and shield with the same
     // slot, in the Thicket's full box (8 a pull), watched by the TANK (the club is the browser's frozen peer). Browser closed: the club casts
     // it and every cast strikes 2 or more; the tank never casts it. Viewed: every commit matches the prediction.
+    const CLUB_LV = 5;
     const rule = { action: { type: 'ability', id: 'turning_cut' }, conditions: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }], join: 'and' };
     const box = () => {
-      const a = memberOf(M, 'a', 0, 'tank', 40), b = memberOf(M, 'b', 1, 'melee_dps', row.unlock);
+      const a = memberOf(M, 'a', 0, 'tank', 40), b = memberOf(M, 'b', 1, 'melee_dps', CLUB_LV);
       b.equipment = { weapon: 'practice_club' };
       a.hero = M.SPAWN.heroSetup({ weaponType: 'shield', options: {}, bar: [rule], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
       b.hero = M.SPAWN.heroSetup({ weaponType: M.HR.roleWeaponOf(M.ITEMS.practice_club), options: {}, bar: [rule], partyRoles: ['tank', 'melee_dps'], leaveTogether: true });
@@ -2435,8 +2466,8 @@ function rules(M) {
     const castBy = (u) => server.filter((e) => e.type === 'cast' && e.ability === 'turning_cut' && e.u === u);
     const struck = castBy(mis[1].unitId).map((c) => server.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut' && e.u === c.u && e.atMs === c.atMs).length);
     const off = r.verdicts.filter((x) => x.v !== 'match');
-    console.log(`  LV-AREA a club (Melee ${row.unlock}) beside a sword and shield: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)}, the tank ${castBy(mis[0].unitId).length}; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
-    ok('LV-AREA', struck.length >= 2 && struck.every((n) => n >= 2), `a club at Melee ${row.unlock}: browser closed: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)} (want some, each on 2 or more)`);
+    console.log(`  LV-AREA a club (Melee ${CLUB_LV}) beside a sword and shield: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)}, the tank ${castBy(mis[0].unitId).length}; ${r.verdicts.length - off.length} of ${r.verdicts.length} commits matched`);
+    ok('LV-AREA', struck.length >= 2 && struck.every((n) => n >= 2), `a club at Melee ${CLUB_LV}: browser closed: ${struck.length} Sweeping Blows striking ${JSON.stringify(struck)} (want some, each on 2 or more)`);
     ok('LV-AREA', castBy(mis[0].unitId).length === 0, `a sword and shield: browser closed: cast Sweeping Blow ${castBy(mis[0].unitId).length} time(s)`);
     ok('LV-AREA', r.verdicts.length >= 5 && off.length === 0, `a club beside a sword and shield: viewed: ${off.length} of ${r.verdicts.length} commits did not match the prediction (first at +${off.length ? off[0].t - T0 : 0} ms)`);
   }
@@ -2487,6 +2518,7 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
 const MUTANTS = [
   /* LV-STEPS (lane/stage3-pipeline): the browser's peer fights on the pipeline's reads from its frozen row */
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
+  ['a mate reads as Level 1, so the browser starts the party in another room (LV-GNAWLER-FIRST)', 'src/core/member.js', 'levelUnknown: true,', '', /^LV-GNAWLER-FIRST/],
   ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'levelNow: lowest });', 'levelNow: endsAt === null ? null : charLevelFromXp(m.state.levelXp) });', /^LV-OUTGROWN-TWO: browser closed/],
   ['a party-only spell casts alone (LV-TANK)', 'src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '', /^LV-TANK: a tank alone: browser closed/],
   ['an effect ends when its length says, never when it goes (LV-FX)', 'src/hunt-view/effect-ledger.js', "    if (was) was.to = ev.atMs;\n", '', /^LV-FX: the effects say otherwise/],
@@ -2568,8 +2600,8 @@ const MUTANTS = [
   ['a pack opens with every cast at once (LV-STAGGER)', 'src/core/hunt/monster-spells.js', '    if (!u.spellCds) u.spellCds = firstCasts(sc, list, mrow);', '    if (!u.spellCds) u.spellCds = {};', /^LV-STAGGER: browser closed: \d+ casters/],
   ['every caster waits the same, the wait is not drawn (LV-STAGGER)', 'src/core/hunt/monster-spells.js', 'const wait = steps > 0 ? sc.rng.int(0, steps) * sc.dtMs : 0;', 'const wait = steps > 0 ? Math.floor(steps / 2) * sc.dtMs : 0;', /^LV-STAGGER: browser closed: \d+ casters/],
   ['a frozen peer row drops the levels its abilities read (LV-AREA)', 'src/core/member.js', '  for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);\n', '', /^LV-AREA: at its unlock: viewed/],
-  ["Sweeping Blow a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a club at Melee \d+: browser closed/],
-  ["Sweeping Blow the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,", /^LV-AREA: a sword and shield: browser closed/],
+  ["Sweeping Blow a sword alone's again (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10, target: 'ring', maxHits: 8, hitPm: 600", /^LV-AREA: a club at Melee \d+: browser closed/],
+  ["Sweeping Blow the tank's too (LV-AREA)", 'src/data/abilities.js', "disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "disciplines: ['shield', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10, target: 'ring', maxHits: 8, hitPm: 600", /^LV-AREA: a sword and shield: browser closed/],
   ['an ability casts under its unlock (LV-AREA)', 'src/core/hunt/abilities.js', "    if (row.unlock && h.skills && skillLevel(h, row) < row.unlock) return { why: 'level' };\n", '', /^LV-AREA: under its unlock: browser closed/],
   ['a frozen peer row drops its kind first (LV-KINDS)', 'src/core/member.js', '    shield: m.shield === true, hero: m.hero, session, lv, shots };',
     '    shield: m.shield === true, hero: Object.assign({}, m.hero, { settings: m.hero.settings && Object.assign({}, m.hero.settings, { tkind: undefined }) }), session, lv, shots };', /^LV-KINDS: viewed/],
@@ -2660,23 +2692,22 @@ async function mutate() {
   if (m) console.log(`  shard ${m[1]}/${m[2]}: ${list.length} of ${picked.length} mutants`);
   /* `more`: further [file, from, to] edits one mutant plants with its first (a rule two doors hold). */
   for (const [name, file, from, to, arm, more] of list) {
-    const base = mkdtempSync(join(tmpdir(), 'hr-live-'));
+    const base = practiceTree();
     try {
-      cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true });
-      cpSync(join(ROOT, 'supabase', 'functions'), join(base, 'supabase', 'functions'), { recursive: true });
       for (const [fl, a, b] of [[file, from, to]].concat(more || [])) {
         const f = join(base, fl);
         const src = readFileSync(f, 'utf8');
         if (src.split(a).length !== 2) { console.error(`harness: anchor for "${name}" not found once`); process.exit(2); }
         writeFileSync(f, src.replace(a, b));
       }
-      let fails, st = null;
+      let fails, st = null, ships = null;
       try {
         const M = await load(base);
         /* (the stall copy, of this mutant's tree, only for an arm LV-NOKILLS judges: every other arm never reads it) */
         if (arm.test('LV-NOKILLS')) { st = await stallOf(base); M.STALL = st.M; }
+        if (arm.test('LV-GNAWLER-FIRST')) { ships = practiceTree(true, base); M.SHIPS = await load(ships); }
         fails = rules(M);
-      } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); }
+      } catch (e) { fails = ['threw: ' + e.message]; } finally { if (st) st.done(); if (ships) rmSync(ships, { recursive: true, force: true }); }
       const hit = fails.some((x) => arm.test(x));
       console.log(`  ${hit ? 'caught ' : 'ESCAPED'} ${name}${hit ? '' : ' (' + fails.join(' | ').slice(0, 160) + ')'}`);
       if (!hit) escaped++;
@@ -2700,15 +2731,17 @@ async function stallOf(base) {
 }
 
 /* For tests/hunt-scene-live.mjs: the same members, server and start point; for tests/hunt-core/mend-cap.mjs (its viewed half): the run. */
-export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, rowsOf, run });
+export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, rowsOf, run, practiceTree });
 
 async function main() {
   if (process.argv.includes('--mutate')) return mutate();
-  const M = await load(ROOT);
-  const st = await stallOf(ROOT);
+  const base = practiceTree(), M = await load(base);
+  const st = await stallOf(base);
   M.STALL = st.M;
+  const ships = practiceTree(true, base);
+  M.SHIPS = await load(ships);
   let fails;
-  try { fails = rules(M); } finally { st.done(); }
+  try { fails = rules(M); } finally { st.done(); rmSync(ships, { recursive: true, force: true }); rmSync(base, { recursive: true, force: true }); }
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? `hunt-live: ${fails.length} rule(s) RED` : 'hunt-live: the browser\'s swings are the server\'s, loot is not foreseeable, a divergence eases back');
   process.exit(fails.length ? 1 : 0);

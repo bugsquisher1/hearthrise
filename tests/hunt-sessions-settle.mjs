@@ -491,11 +491,12 @@ const rowWith = (monster, over) => () => {
 const groundWith = (M, monster, over) => ({ ground: rowWith(monster, over)(), grid: gridOf(M) });
 /* Ghouls: a low hero dies there (the DEATH arms). */
 const deadlyRow = rowWith('ghoul');
-/* A DOOMED HERO'S LONG HUNT (NO-DODGE-LEVERS, FLUSH-HORIZON, END-FLOOR: a death two minutes and more in): wolves everywhere, the hero set
+/* A DOOMED HERO'S LONG HUNT (NO-DODGE-LEVERS, FLUSH-HORIZON, END-FLOOR: a death two minutes and more in): gnolls everywhere (wolves until each hero had
+   an Armor Expertise of its own, 3131: it lived through the 20 minutes; on gnolls it dies 584 s in), the hero set
    down in the west room's far corner. From the corridor's west end its way in went round through the west room once the leader planned
    round the monsters standing (lane/combat-fixes-1207, pull-cycle.js travel), and the death came 48.5 s in; from the corridor beside its
    wolf, 25.6 s. */
-const longWolfRow = rowWith('wolf', { start: [[2, 3]] });
+const longDoomRow = rowWith('gnoll', { start: [[2, 3]] });
 /* The fixture's rats and wolf in pockets 0-1 (pickups), ghouls in pocket 2 (the death): one window holds
    both (tests/settle-hooks.mjs H-ALL). The party is set down in the east room, by pocket 0: from the corridor its walk to pocket 0
    passes pocket 2's ghoul, which it pulls first since lane/engine-movement (pull-cycle.js packOnTheWay), so the death came before
@@ -508,7 +509,7 @@ const mixedRow = () => {
 /* The DB arms' settles play the ground installGround last put in the catalogue. */
 let fixtureRow = groundRow;
 /* null = the REAL ground (hunt-ground.js huntGroundOf) and the chain's own catalogue row (a realGround hunter). */
-const groundsOf = (M) => (fixtureRow ? { mill_cellar: { ground: fixtureRow(), grid: gridOf(M) } } : {});
+const groundsOf = (M) => (fixtureRow ? { [fixtureRow().hunt]: { ground: fixtureRow(), grid: gridOf(M) } } : {});
 const deadlyOf = (M) => ({ ground: deadlyRow(), grid: gridOf(M) });
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -1892,10 +1893,16 @@ async function character(db, M, uid, o) {
 
 /* A hunter: one character (or, with o.party, every character of a party) on mill_cellar `minutesAgo` minutes ago. `o.hunt` (with realGround) another
    real ground: the Cellar's hunt ends at Level 5 (hunt-grounds.js endsAtLevel, lane/d-first-day-path), so an arm whose hero is past it and
-   whose subject is not that exit hunts a ground with none. */
+   whose subject is not that exit hunts a ground with none. `o.hunt` with a fixture row installs the fixture under that id: a bar or
+   option change in mill_cellar plays at once (3022-cellar-bar-at-once.sql), so an arm that judges the horizon hunts HELD_HUNT. */
+const HELD_HUNT = 'millrace_sewer';
 async function hunter(db, M, o) {
-  const HUNT = o.realGround && o.hunt ? o.hunt : 'mill_cellar';
-  if (o.realGround) fixtureRow = null; else await installGround(db, o.row || (o.deadly ? deadlyRow : groundRow));
+  const HUNT = o.hunt || 'mill_cellar';
+  if (o.realGround) fixtureRow = null;
+  else {
+    const row = o.row || (o.deadly ? deadlyRow : groundRow);
+    await installGround(db, o.hunt ? () => ({ ...row(), hunt: HUNT }) : row);
+  }
   await db.query('update public.hr_hunt_config set enabled = true where id');
   const who = o.party ? o.party : [o];
   for (let i = 0; i < who.length; i++) await character(db, M, UIDS[i], who[i]);
@@ -2166,11 +2173,11 @@ async function leaveArm(db, M, path) {
     if (!inst || inst.open !== 0 || inst.world !== false) say(`after the last Leave the instance holds ${JSON.stringify(inst)}, want no hunt open and no world`);
   });
 
-  /* (3) A DOOMED HERO (NO-DODGE-LEVERS's wolves: its death some 25 s and more in) */
+  /* (3) A DOOMED HERO (on skeletons: its death some 25 s and more in) */
   await inTx(db, async () => {
     await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [4000]);
     await pinNow(BASE);
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE });
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: rowWith('skeleton', { start: [[2, 3]] }), hp: null, fromMs: BASE });
     const same = (s) => JSON.stringify([s.events, s.deaths, s.death_xp, s.level_xp, s.session.end_reason, s.session.ended_at]);
     const play = async (at) => {
       await db.query('savepoint leave_dodge');
@@ -2438,7 +2445,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     /* Two setups saved in town: 0 (the doomed hero's bar) and 1, the same gear, standing defensive. */
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longDoomRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
       /* (0 first: a save copies the setup in use into the one saved) */
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
@@ -2529,7 +2536,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     await db.query('savepoint fh_arm');
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longDoomRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
         ['setup 1 stands defensive', `select public.hr_action_set_options(0, 1, '{"stance": "defensive"}'::jsonb, $1::uuid)`]]) {
@@ -5487,7 +5494,7 @@ const DB_ARMS = {
       problems.push(`the hero's Talents read ${JSON.stringify(tl)}: want Level 25's points placed along ${road.follow}`);
     }
     const lean = await one(db, 'select public.hr_hunt_member_state($1::uuid, 0)', [UID]);
-    if (canon(lean.talents) !== canon({ live: true, auto: true, weapons: {}, hearth: {}, favored: null })) problems.push(`the member read hands the engine ${JSON.stringify(lean.talents)}`);
+    if (canon(lean.talents) !== canon({ live: true, auto: true, weapons: {}, hearth: {}, favored: null, expertise: null })) problems.push(`the member read hands the engine ${JSON.stringify(lean.talents)}`);
     const at = h.from + 90000;
     const propose = async (state, auto) => {
       await db.query('delete from public.hero_talents where user_id = $1 and slot = 0', [UID]);
@@ -5506,7 +5513,10 @@ const DB_ARMS = {
     if (await propose(R.standingBuild(R.buildOn({ auto: true, weapons: { [hand]: { follow: other } } }, hand), 25), false) === banked) problems.push(`the Road ${other} played as ${road.follow}`);
     await propose(road, true);
     await db.query('update public.hr_talent_config set live = false where id');
-    if (await propose(road, true) !== off) problems.push('the switch off did not play as a hero with no Talents');
+    /* (off is a hero with nothing learned, who still has its weapon type's Armor Expertise: 3131-armor-expertise.sql) */
+    const dark = await propose(road, true);
+    if (dark !== await propose(null, false)) problems.push('the switch off did not play as a hero with no Talents');
+    if (dark === off) problems.push('a hero that chose no Armor Expertise played as one with none');
     return problems;
   }),
   /* BOTH-PATH-TALENTS (Security 2026-12-04 part C, C-2's lighting note; CLAUDE.md §4): auto-spend's points of a Level are written at the commit,
@@ -5798,7 +5808,7 @@ const DB_ARMS = {
     const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
     const onClock = { clock: pinNow };
     await pinNow(BASE);
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE });
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longDoomRow, hp: null, fromMs: BASE });
     const look = () => snapshot(db, h.sid, UIDS[0]);
     const base = makeExec(db);
     const seen = [];
@@ -6538,7 +6548,7 @@ const DB_ARMS = {
        [1, 2]) the 20 minutes held two covers, each of a bone the same window looted. */
     /* the store's Salted Trout (its derived price, lane/econ-levers: the 8 g shrimp let the coins outrun the meals) */
     const meal = M.SB.BASIC_SUPPLIES.find((x) => x.id === 'salted_trout').price;
-    await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', meal]);
+    await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', 1]);   // (a bone is worth 1 gp since 3131: with an Armor Expertise B eats less)
     const exec = makeExec(db);
     /* (1) honest windows until the next one's proposal sells B's bones to cover its store food */
     let at = null;
@@ -7123,7 +7133,7 @@ const DB_ARMS = {
   }),
   SETTINGS: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const { from, inst } = await hunter(db, M, { ...STRONG, options: { stance: 'defensive', distance: 1, chase: false } });
+    const { from, inst } = await hunter(db, M, { ...STRONG, hunt: HELD_HUNT, options: { stance: 'defensive', distance: 1, chase: false } });
     await settleTo(db, M, from + 60000);
     const w = await one(db, 'select world from public.hunt_instances where id = $1', [inst]);
     const u = M.WS.decode(JSON.parse(w)).units.find((x) => x.side === 'hero');

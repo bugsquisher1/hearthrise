@@ -458,7 +458,7 @@ async function checks(overrides, shots, opts) {
         const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop does not buy this item", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
-        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 90')   /* (a Rare is 10 over its base, a Signature 30: gear-steps.js rarityLevels) */
+        else if (a.rows[0].words !== 'File Breaker I · Item Level 73' || a.rows[1].words !== 'Item Level 93')   /* (a Rare is 13 over its base, a Signature 33: gear-steps.js rarityLevels) */
           fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
         if (shots) await shot(page, 'alpha-1440x900-shop-rares');
         /* the press asks first and sends nothing; the yes sends ONE hr_piece_sell at the section's price, the answer's envelope takes it away */
@@ -997,7 +997,7 @@ const MUTANTS = [
   ['AW-112 the Sell names a price of its own', 'src/shell/windows/shop.js', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell + 1,'],
   ['AW-112 the day\'s sales spent, a Rare still sells', 'src/shell/windows/shop.js', "sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null", 'null'],
   /* QA pass 11 B */
-  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
+  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'target && !onReport(target) ? LANDED', 'target ? LANDED'],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
   ['AW-109 the head says the longest absence, not the player\'s', 'src/shell/return-report.js', 'return most - least < ONE_SPAN_MS ? most : least;', 'return most;'],
   ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : '']", '[b.place]'],
@@ -1022,7 +1022,7 @@ const MUTANTS = [
   ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
-  ['AW-105b Recruit your party falls under the fold behind a greyed Hunt Again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
+  ['AW-105b Recruit your party falls under the fold behind a greyed Hunt Again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],
   ['AW-71 the same card keeps its first number', 'src/shell/launcher-coach.js', '  else if (key) sameCardWords(have, html);\n', ''],
   ['AW-71 the same card keeps its first title (play-fix-state 2026-11-28)', 'src/shell/launcher-coach.js', '  if (head && headNow && head.textContent !== headNow.textContent) head.textContent = headNow.textContent;\n', ''],
   ['AW-71 the folded card keeps its first title', 'src/shell/launcher-coach.js', '  if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;\n', ''],
@@ -1038,8 +1038,8 @@ const MUTANTS = [
   ['AW-78 the coach takes the gold press again', 'src/shell/windows/hunt-summary.js', '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden>', '<button type="button" class="hh-tool is-primary" data-hs-act="coach-next" hidden>'],
   ['AW-78 a step pressed never reads Done', 'src/shell/windows/hunt-summary.js', 'const mark = (r) => { if (r && (r.ok || r.moved > 0)) {', 'const mark = (r) => { if (false) {'],
   /* audit 2026-11-19 L2 (AW-105): the outgrown card leads with Go to the next ground, in view on a phone too */
-  ['AW-105 the outgrown card leads with a greyed Hunt Again again', 'src/shell/windows/hunt-summary.js', "    const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
-  ['AW-105c a friend\'s card offers Hunt Again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows);", "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside));"],
+  ['AW-105 the outgrown card leads with a greyed Hunt Again again', 'src/shell/windows/hunt-summary.js', "    const way = !home && (town.primary === 'ground' || town.primary === 'party') ? town.steps.find((s) => s.id === town.primary) : null;", '    const way = null;'],
+  ['AW-105c a friend\'s card offers Hunt Again on the ground both outgrew', 'src/shell/windows/hunt-summary.js', "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows || home);", "else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || home);"],
   ['AW-105c a hero in a party is told to recruit one', 'src/shell/after-hunt.js', "if (next === 'away.next_outgrown' && h.partied)", 'if (false)'],
   ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
   ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' }", "{ steps: [], primary: 'again' }"],
@@ -1047,13 +1047,13 @@ const MUTANTS = [
   /* ('Bury debits the bag before the server answers' and 'the Burying line ignores the server pointer' retired with the fuel runs: the
      bag's Burn all and its Burying line left bury.js with them, lane/cloud-retire-flame-skill; re-read by lane/sig-flame, GitHub 47617974531) */
   ['a new player gets no pointer to Hunts', 'src/shell/launcher.js', "+ (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>'", "+ '</nav>'"],
-  ['coach: the card leaves when its window opens (AW-17b, playtest 2026-10-24)', 'src/shell/shell.js', "placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');", "placeCoach(slot, '');"],
-  ['coach: nothing inside a window is ringed (AW-17b)', 'src/shell/shell.js', ' ringCoach(ctx, card, ringRoots);\n', '\n'],
+  ['coach: the card leaves when its window opens (AW-17b, playtest 2026-10-24)', 'src/shell/coach-ring.js', "placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');", "placeCoach(slot, '');"],
+  ['coach: nothing inside a window is ringed (AW-17b)', 'src/shell/coach-ring.js', 'const ring = ringCoach(ctx, card, roots);', 'const ring = null;'],
   ['coach: the ring is on a control nobody can see (AW-17b)', 'src/shell/launcher-coach.js', "const shown = (el) => el.getClientRects().length > 0 && !el.closest('[hidden]');", 'const shown = () => true;'],
   /* lane/b-tutorial-rings (AW-31): the clean return, the card's next step, the sale in view, Services in the Shop */
   ['coach: the analyzer and the party panel stay in town after the hunt (AW-31)', 'src/shell/shell-hud.js', '    if (!h || !h.ended) return true;\n', '    return true;\n'],
   ['coach: the hunt\'s "has ended" toast shows over its summary (AW-31)', 'src/shell/alerts.js', '    if (c.quiet) return false;\n', ''],
-  ['coach: Hunt Again stays the summary\'s main press over the card (AW-31)', 'src/shell/windows/hunt-summary.js', 'const card = huntOpen || way || back ? null : heldStep(ctx),', 'const card = null,'],
+  ['coach: Hunt Again stays the summary\'s main press over the card (AW-31)', 'src/shell/windows/hunt-summary.js', 'const card = huntOpen || way || back || home ? null : heldStep(ctx),', 'const card = null,'],
   ['coach: the sale\'s confirmation sits under the list, out of view (AW-31)', 'src/shell/windows/shop.js', '  if (opening) revealInWindow(cf);\n', ''],
   ['coach: the sale\'s confirmation is never ringed (AW-31)', 'src/shell/windows/shop.js', ' data-coach-hook="sell-confirm"', ''],
   ['coach: R opens nothing once Services left the icon row (AW-31)', 'src/data/shell-windows.js', ", tabKeys: Object.freeze({ r: 'services' }) }),", ' }),'],

@@ -47,6 +47,7 @@ import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../arm
 import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, friendRisk, toldWait, leadPlays, wentHere, goingOwn, stakesOf, yardWords } from '../go-ask.js';
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
+import { canReplay, replayEnter, startReplay } from '../coach-replay.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, pickOf, recommendation, openingPick, diedOnPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
@@ -54,7 +55,7 @@ import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hu
 import { setupsOf, beforeLines, dryWords, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
 import { assignToBar, addWeaponMoves } from '../bar-assign.js';
-import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
+import { tallyOf, heldOn, tallyLine, taskGround } from '../../session/tally-sections.js';
 import { callHtml, patchBoss, actCall, callRefusal, hallHtml, actHall, hallRefusal, worldBossHtml, patchWorldBoss, actWorldBoss } from './boss-door.js';
 import { callFromGround } from '../../data/boss-calls.js';
 import { hallFromGround } from '../../data/boss-halls.js';
@@ -78,7 +79,6 @@ import { pickByKey } from './hunt-keys.js';
 import { foldRows, foldWords, FOLD, showLine } from './hunt-fold.js';
 import { withPays } from './ground-pays.js';
 import { scratchSlot, leadCtx, coachedTab, followsAdvice } from './hunt-scratch.js';
-
 /* THE NEW INTERFACE'S WINDOW (?ui=iron): its drawing and its stylesheet, fetched the first time the window opens with the switch on */
 const stamp = new URL(import.meta.url).search;
 const IRON = bodyLoader(new URL('./hunts-iron.js', import.meta.url).href + stamp, 'controls.loading',
@@ -276,7 +276,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const coached = coachGround(heldCard(shown));
   coachedTab(sc, coached);
   sc.opened = false; sc.door = false;
-  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level).hunt; sc.auto = true; }
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
@@ -418,8 +418,8 @@ export function patchPage(det, ctx, sc, v) {
   /* what no Stop would mend comes alone (another's lead, a party out, a ground outgrown); a hero that trains beside its party's hunt can go back in */
   const seat = trains && follower ? rejoinOf({ ...party, seats: party.seats.map((s) => (s.seat === party.me ? { ...s, hunting: false } : s)) }, null) : rejoin;
   const hunts = !!now && !trains, first = move ? move.off : hunts ? (!page || now.huntId === r.hunt ? '' : follower ? enterOffWords(party) : typeof cs.leaveAt === 'function' && cs.leaveAt() !== null ? t('hunts.lead_leaving', { ground: huntName(now.huntId) }) : t('work.block_hunt')) : enterOffWords(party, seat, r.hunt);
-  const only = first || (hunts && !move ? '' : outgrownWords(r, grown, party));
-  if (only || trains || job) prop(enter, 'disabled', true);
+  const again = !now && !sc.pending && canReplay(ctx, r, grown), only = first || ((hunts && !move) || again ? '' : outgrownWords(r, grown, party));
+  if (only || trains || job) prop(enter, 'disabled', true); replayEnter(enter, again);
   patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending });
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
@@ -449,7 +449,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   /* Presses; and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
   if (ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
   const alone = action === 'enter-alone', hunt = alone ? scratchOf(ctx.character).pick : el.getAttribute('data-hunt');
-  if (alone) action = 'enter';
+  if (alone) action = 'enter'; else if (el.hasAttribute('data-replay')) return startReplay(ctx);
   /* To a ground's page and back: the header's Back follows the page AT ONCE (the shell's refresh paints both), not on its next display tick. */
   const repage = () => (typeof ctx.refresh === 'function' ? ctx.refresh('hunts') : repaint());
   if (action === 'pick') {

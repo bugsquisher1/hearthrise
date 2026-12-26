@@ -43,10 +43,9 @@ const EDGE_LIT = 0.5;  // edgeIn: a line of tiles with more than this share lit 
 const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, the void
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
-const DARK_MS = 40;   // ...and with no frame drawn yet nothing on screen can stutter: the town opens that much sooner (under a long task's 50)
+const DARK_MS = 24;   // ...and with no frame drawn yet nothing on screen can stutter: the town opens sooner, each slice and the rest of its frame under a long task's 50
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
-/* ...and the CLOSE-UP only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite
-   fitted the close-up between two pulls and not in them, and the World cut between x2 and x3 every 11 seconds in Bellstone Cut. */
+/* ...and the CLOSE-UP only after this long (Tyler 2026-12-23, "the camera jerking around"): on a 1920x1080 page a party whose shooters kite fitted the close-up between two pulls and not in them, and the World cut between x2 and x3 every 11 seconds in Bellstone Cut. */
 const ZOOM_IN_HOLD_MS = 20000;
 const ZOOM_FADE_MS = 140;    // the World fades out this long, takes the step, and fades back (world.css .is-zoom-cut)       // a new map's first view: ground baked per frame while the last frame stays
 const AHEAD_MS = 6;      // the chunks just off screen: baked per idle slice, so walking onto one bakes nothing
@@ -171,12 +170,17 @@ export function createCanvasBackend(o) {
     g.drawImage(img, sx, sy + row + rows, d.w, rest, x, y + row, d.w, rest);
   }
 
+  /* The edge a hero stands out by (hero-rim.js), round the frame it is drawn from. */
+  function drawEdge(g, d, view, s = source(d)) {
+    if (s && d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
+  }
+
   function blit(g, d, view) {
     if (d.kind === 'void') { g.fillStyle = tone('void'); g.fillRect(d.x - view.ox, d.y - view.oy, d.w, d.h); return; }
     /* A UNIT IN A POUR (monster-pour.js) draws from its baked sheet, and not at all until it is baked: never its own colours for a flicker */
     const s = d.pour && pours ? pours.source(d.id, d.pour, d.sx, d.sy) : source(d);
     if (!s) return;
-    if (d.rim && !d.cut && heroRim()) g.drawImage(heroRim().of(s.img, s.sx, s.sy, d.w, d.h, d.rim), d.x - view.ox - 1, d.y - view.oy - 1);
+    drawEdge(g, d, view, s);
     drawCut(g, s.img, s.sx, s.sy, d, view);
     if (d.glow && glow) { const r = glow.ring(d.id, book.sprite(d.id), images[d.set], d.sx, d.sy, d.w, d.h, d.glow); if (r) drawCut(g, r, 0, 0, d, view); } // A WEAPON GLOW (weapon-glow-door.js, GL-3): its rings over the frame, around the weapon its key sheet paints
   }
@@ -387,6 +391,8 @@ export function createCanvasBackend(o) {
     for (const p of L.pools) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + p.tint + ',' + p.k;
     if (sig !== litSig) { litSig = sig; masks.light++; paint.mask(L, view, map, T); } else masks.kept++;
     paint.light(g, L, view);
+    /* Stronger Hero Outlines, in the town's night: your own hero's edge is laid again over the dark, and over whoever stands in front */
+    { const you = heroRim() && heroRim().overDark(list.sprites, L.dusk); if (you) { g.globalAlpha = L.dusk; drawEdge(g, you, view); g.globalAlpha = 1; } }
     if (map.kind !== 'hunt') return;
     /* the edge shade rings the uncovered World on the SCREEN: held on a whole art px, so its mask outlives the camera's walk */
     const vw = fv.open.w, vh = fv.open.h, own = lr && lr.rim;

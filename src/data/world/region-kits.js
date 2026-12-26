@@ -97,8 +97,8 @@ export const REGION_KITS = Object.freeze({
       sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
       sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse
       mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_deer_bones mb_bird_nest
-      cw_ore_basket cw_pick_stuck cw_goblin_bedroll cw_candle_skull cw_ore_sacks cw_cookfire cw_dice_crate cw_timber_prop cw_slag_heap
-      cw_broken_wheelbarrow cw_rope_coil cw_powder_keg cw_crate_stolen cw_bucket_chain cw_drying_hides
+      cw_ore_basket cw_pick_stuck cw_goblin_bedroll cw_candle_skull cw_ore_sacks cw_dice_crate cw_timber_prop cw_slag_heap
+      cw_broken_wheelbarrow cw_rope_coil cw_crate_stolen cw_bucket_chain cw_drying_hides
       barrel_broken bone_pile bread_loaf candle coins_scattered grain_spill hay_bale ladder loot_bag mushrooms pebbles sack_pile
       sack_stack skull straw support_post wasp_nest web
       barrel_stack barrels bones brazier collapsed_cart corner_rubble cracked_flagstone crates drowned_lantern exposed_dirt
@@ -123,6 +123,8 @@ export const REGION_KITS = Object.freeze({
       wk_turncoat_bedroll wk_burnt_fence wk_gnawed_sack wk_fallen_wasp_nest wk_fallen_sign mc_slime_boot mc_flour_trail mc_sprung_mousetrap mc_chewed_crate
       sw_tosher_sieve sw_bat_guano sw_webbed_rat mb_poacher_fire mb_gnawed_haunch mb_torn_cloak mb_wolf_tracks mg_copper_pan mg_vined_bones mg_moss_lantern
       cw_pot_heap cw_snapped_pick cw_goblin_supper
+      cw_windlass cw_ore_cart cw_lantern_post cw_ore_lumps cw_ore_lumps_iron cw_ore_lumps_gold cw_coal_heap cw_ore_chips cw_green_rocks cw_green_boulders
+      cw_pot_stack cw_pot_stack_tall cw_timber_stack cw_pick_barrel cw_pick_crate cw_stew cw_bone_heap
       rat_nest sw_hoard sw_grate_heap sw_egg_sacs sw_catcher_pack sw_dig_spoil sw_flood_wrack sw_drain_cover sw_slime_barrel sw_outfall sw_sluice sw_shaft
       sw_rat_bones sw_lost_coins sw_sludge_pool sw_bent_grate sw_tosher_boot mg_snare_wire mg_bear_tracks mg_crow_feathers mg_glow_mushrooms mg_sluice_pan
       cw_ore_spill cw_torn_bedroll cw_candle_stubs cw_broken_cart cw_bone_dice mc_burst_sack mc_slime_trail mc_rat_nest mc_dropped_sieve mc_broken_lamp
@@ -133,7 +135,7 @@ export const REGION_KITS = Object.freeze({
       gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier
       hm_topiary hm_rose_arch hm_stone_bench hm_garden_urn hm_sundial hm_herb_beds hm_garden_lantern hm_picket_fence hm_guard_post
       gs_fire_grate lk_quench_barrel lk_burners_hut lk_coal_heap lk_broken_kiln_door tower_soot_sacks tower_ash_heap tower_cinders_pile gs_scorch_mark`),
-    units: ids(`slime hive_wasp giant_rat sewer_rat sewer_bat sewer_slime sewer_spider sewer_kobold rat_king_clan gray_whelp gray_wolf briarcoat_wolf
+    units: ids(`slime hive_wasp giant_rat cellar_rat grain_beetle cellar_spider gnawler sewer_rat sewer_bat sewer_slime sewer_spider sewer_kobold rat_king_clan gray_whelp gray_wolf briarcoat_wolf
       dire_gray goblin_scavenger goblin_skulker goblin_digger hobgoblin_foreman carrion_crow glade_poacher walking_vine goblin_sluicer
       granary_rat barn_wasp barn_spider turncoat rook_poacher orchard_boar brook_bear
       shrouded_pauper keeper_dunn night_carter vault_leech bone_wall
@@ -155,7 +157,7 @@ export const REGION_KITS = Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('mc_den mc_leaning_millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge sw_throne') }),
       meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge th_den') }),
-      coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne cw_helm_totem') }),
+      coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_melting_pot cw_helm_totem') }),
       /* mg_standing_stones (brief 41, 2026-12-05): the Springs' ring of mossed standing stones, footprint 4x2 at (54,7) against the
          south-east thicket, clear of the pack's tiles. The map row carries no comment: the map file ships in the edge payload. */
       mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('mg_standing_stones mg_hunters_blind') }),

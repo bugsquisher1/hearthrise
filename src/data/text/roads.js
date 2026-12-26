@@ -191,7 +191,7 @@ export const ROADS_TEXT = Object.freeze({
   equipped: 'Equipped',
   weapon_shield: 'Sword & Shield',
   weapon_sword: 'Sword',
-  weapon_club: 'Hammer',
+  weapon_club: 'Club or Hammer',
   weapon_dual_axe: 'Axes',
   weapon_ranged: 'Bow',
   weapon_crossbow: 'Crossbow',

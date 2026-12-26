@@ -1211,7 +1211,7 @@ const cases = {
     /* (the words are the text home's, src/data/text/bar.js: the shipped target lines, a line's and a ring's own beside them) */
     const rows = [
       ['raking_shot', 'Hits every monster on a 4-tile line', ['Each monster in the line: 120% of basic attack damage'], 'Unlocks at Ranged 5'],
-      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster in range: 90% of basic attack damage'], 'Unlocks at Melee 5'],
+      ['turning_cut', 'Hits up to 8 adjacent monsters', ['Each monster in range: 90% of basic attack damage'], null],
       /* THE SPELL RULE: a share of the hero's blow, said against its basic attack; the element by its own word, never its id */
       ['hoarfrost', 'Hits monsters around the target', ['Each monster hit: 80% of basic attack damage as Ice', 'Causes chill for 4s: enemy deals 7% less damage'], 'Unlocks at Magic 8'],
       ['spring_tide', 'Hero and nearby allies', ['Heals for 1902% of basic attack damage'], 'Unlocks at Magic 20'],
@@ -1285,7 +1285,7 @@ const cases = {
   'turning-blow-is-the-hammers': (M) => {
     const tc = M.AD.ABILITIES.turning_cut;
     const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: M.AD.suggestedTrigger(tc), join: 'and' };
-    const setupOf = (key) => M.spawn.heroSetup({ weaponType: key, options: {}, bar: [slot], partyRoles: [] });
+    const setupOf = (key, bar = [slot]) => M.spawn.heroSetup({ weaponType: key, options: {}, bar, partyRoles: [] });
     for (const [key, row] of Object.entries(M.HR.ROLE_KEYS)) {
       const keeps = setupOf(key).slots.some((r) => r.slot.action.id === 'turning_cut');
       /* THE HAMMER'S OWN since 2026-12-23 (owner: "No weapons should share skills"): the sword's and the axes' saved slot plays the ring that took over */
@@ -1293,19 +1293,20 @@ const cases = {
       const own = { sword: 'cross_cut', dual_axe: 'harrow' }[row.discipline];
       if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Sweeping Blow does not play ' + own;
     }
-    const fight = (key, lv) => {
-      const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
+    const fight = (key, lv, bar) => {
+      const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key, bar).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
         [{ x: 13, y: 3, hp: 900, maxHp: 900 }, { x: 11, y: 3, hp: 900, maxHp: 900 }, { x: 12, y: 4, hp: 900, maxHp: 900 }]);
       x.sc.rng = rngOf(M, 12);
       M.abilities.castAbilities(x.inst, x.sc);
       return x.sc;
     };
-    const club = fight('hammer', tc.unlock);
+    const club = fight('hammer', 1);   // from Level 1 since the Mill Cellar teaches it (2026-12-25)
     const hits = club.events.filter((e) => e.type === 'dmg' && e.ability === 'turning_cut');
     const [lo, top] = M.AD.blowShare(20, tc);
-    if (JSON.stringify(casts(club)) !== '["turning_cut"]' || JSON.stringify(hits.map((e) => e.t).sort()) !== '[10,11,12]') return 'a club at Melee ' + tc.unlock + ' cast ' + JSON.stringify(casts(club)) + ', struck ' + JSON.stringify(hits.map((e) => e.t));
+    if (JSON.stringify(casts(club)) !== '["turning_cut"]' || JSON.stringify(hits.map((e) => e.t).sort()) !== '[10,11,12]') return 'a club at Melee 1 cast ' + JSON.stringify(casts(club)) + ', struck ' + JSON.stringify(hits.map((e) => e.t));
     if (hits.some((e) => e.amount < lo || e.amount > top)) return 'a club\'s Sweeping Blow hit off its share [' + lo + ', ' + top + '] of the blow: ' + hits.map((e) => e.amount);
-    const under = fight('hammer', tc.unlock - 1);
+    /* an area move behind a Level still waits for it: the club's own Quake Line, one Level short */
+    const ql = M.AD.ABILITIES.quake_line, under = fight('hammer', ql.unlock - 1, [{ action: { type: 'ability', id: 'quake_line' }, conditions: [], join: 'and' }]);
     if (casts(under).length || !under.events.some((e) => e.type === 'rule_wait' && e.why === 'level')) return 'a club under its unlock cast or did not wait: ' + JSON.stringify(casts(under));
     if (casts(fight('shield', 40)).includes('turning_cut')) return 'a sword and shield cast Sweeping Blow';
     if (!M.shell) return null;
@@ -1649,9 +1650,9 @@ const mutants = [
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte'), ids", '  const any = false, ids']] },
   { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
-    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600"]] },
   { name: '[turning cut] the tank\'s too', case: 'turning-blow-is-the-hammers',
-    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600"]] },
   /* THE TANK RUNE SPELLS (board 2026-11-19 section 6) */
   { name: '[tank runes] a party row with no heal passes validate', case: 'rows-validate',
     edits: [['src/data/checks/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r) && !r.allyStatus) bad(", "if (false) bad("]] },

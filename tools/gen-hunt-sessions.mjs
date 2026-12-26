@@ -177,6 +177,7 @@ import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
 import { isMain } from '../tests/_is-main.mjs';
 import { guardLists } from './lib/whole-list.mjs';
+import { retiredOn } from './lib/retired-spawns.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The world fields SQL reads by name (hr_hunt_section_view / hr_hunt_settings_view, 2026-10-23-hunt-world-state.sql;
@@ -495,6 +496,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    file carries it whole. The Banded Scythe, Javelin and Grimoire gain their resale values and kinds; and Klappa's Klub, a Signature now
    (2831), leaves the Gray Wolf Pup's kill bound (named as cut in the sidecar). ORDER: after 2930 (its rows name them). EDGE: after the engine, which
    lands the plain Klub until then. */
+/* 3124-first-adventure-hunt-sessions-catalogue (The First Adventure, 2026-12-25): 2934 is history by then and this forward file carries it whole. */
 /* 3133-plain-gear-hunt-sessions-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: "an Iron Platebody is just an Iron Platebody, so they stack"): the file
    before it carried whole. A boss call's page lists each piece once, where it listed its cuts; the drop needs already name the base. The cuts keep their
    price for the pieces heroes own. EDGE-ORDER: either. */
@@ -923,6 +925,14 @@ export function catalogueRows(src = {}) {
     throw new Error(`ON_EMPTY ${JSON.stringify(S.onEmpty)} must default to 'switch' and keep 'end' as an opt-in`);
   }
   const { rows: grounds, spawns: groundSpawns } = groundRows(S.grounds, { hunts: S.hunts.reduce((a, h) => { a[h.id] = h; return a; }, {}), monsters: S.monsters });
+  /* THE ENGINE BEFORE THIS ONE CAN STILL SAVE (tools/lib/retired-spawns.mjs): what it fields and this one doesn't, beside the ground's own rows */
+  for (const { hunt } of grounds) {
+    for (const r of retiredOn(hunt, groundSpawns.filter((s) => s.hunt === hunt).map((s) => s.monster), S.monsters)) {
+      groundSpawns.push({ hunt, monster: r.monster, n: r.n });
+      const b = killBounds.find((x) => x.id === r.monster);
+      for (const item of r.drops) b.drops[item] = (b.drops[item] || 0) + 1;
+    }
+  }
   /* THE CALLED ROOMS PAY NOTHING AND STAND APART (Tyler 2026-11-04; boss-calls.js): refused here, nothing written, unless every called row pays nothing and meets a party in its own room only. */
   const bossCalls = calledRows(S);
   /* THE KEYED HALLS PAY AND STAND APART (boss-halls.js): refused here, nothing written, unless every hall's rows pay, stand in its room only, and carry only the lines they can. */

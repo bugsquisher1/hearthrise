@@ -183,7 +183,7 @@ export const ROADS = {
   equipped: 'Założona',
   weapon_shield: 'Miecz i tarcza',
   weapon_sword: 'Miecz',
-  weapon_club: 'Młot',
+  weapon_club: 'Maczuga lub młot',
   weapon_dual_axe: 'Topory',
   weapon_ranged: 'Łuk',
   weapon_crossbow: 'Kusza',

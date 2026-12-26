@@ -25,7 +25,7 @@ import { piecesOf, pieceById, unopenedOf, wornPieceOf } from '../../session/piec
 import { storePieces } from '../../session/piece-intents.js';
 import { openRare, setAutoOpen } from '../../session/rare-open.js';
 import { huntName } from '../../session/party-sections.js';
-import { moveStorageMany, giveItem } from '../../session/storage-intents.js';
+import { moveStorageMany } from '../../session/storage-intents.js';
 import { expandItemSlot } from '../../data/gathering.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { statLines } from '../bag-model.js';
@@ -47,7 +47,7 @@ import { takeSquareWish } from '../rare-square.js';
 import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { actReportCache } from './report-cache.js';
-import { wearFind } from './report-wear.js';
+import { wearAll } from './report-wear.js';
 import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
 import { roomUnder } from './hunt-summary-iron.js';
 import { nextHtml, wayOn, patchNext, paidTasksOf } from './report-next.js';
@@ -63,7 +63,7 @@ import { wentFirst } from '../hunt-times.js';
 import { END_WORDS } from './party-iron.js';
 export { historyOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
-import { heldCard } from '../launcher-coach.js';
+import { heldCard, tipsOn } from '../launcher-coach.js';
 import { reportStep } from '../iron-steps.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
@@ -319,7 +319,7 @@ const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', 
  * `mates` its party's other own cards, `loot` its Top loot rows, `newest` whether it is the last hunt, `town` the Town Tasks, `climb` what a climb came
  * to (../tower-words.js climbEnd; ./report-ends.js draws it and a training session).
  */
-export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null }) {
+export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept, newest, town, sc, risk, first, climb = null, room = null }) {
   dressReport(root, ctx);
   const st = stageOf(ctx), cs = ctx.character, sec = piecesOf(cs), account = heroesOf(ctx), end = endOf(cur, climb), cards = endCards(end, cardsOf(ctx, cur, mates), account);
   const { loot, rares } = findsOf(ctx, cards, { loot: kept, rares: told, newest });
@@ -358,10 +358,14 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (!heroes.some((o) => o.slot === st.hero)) st.hero = cs.slot;
   if (inked && weighs && st.suited !== p.id) { st.suited = p.id; st.hero = heroFor(heroes, verdicts, cs); }
   /* where the party goes from here, in the parchment's place while no Rare holds it (./report-next.js) */
+  /** @type {{ ground: any, offer: any, lead: boolean, room?: any }} */
   const way = newest && cur && !cur.live && !end ? wayOn(cs, town) : { ground: null, offer: null, lead: false }, paid = first ? paidTasksOf(tallyOf(cs), cur) : [], offer = recruitsOf(cs);
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
-  const step = newest && cur && !cur.live && !end && !p ? reportStep(ctx, heldCard(ctx)) : null;
-  if (step) way.lead = false;
+  /* a boss's room left for the party (../last-room.js) stands there instead, and no step leads home before his fight; a boss called out, a climb or a training
+     session leads nowhere (tests/tower-iron.mjs TI-10) */
+  const step = newest && cur && !cur.live && !end && !p && !room && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
+  if (step) { way.lead = false; way.ground = null; }
+  if (room) { way.lead = false; way.ground = null; way.room = room; }
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
   prop(el.querySelector('.rr-row'), 'hidden', on2.party);
@@ -552,15 +556,11 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
       t('summary.depositing'), () => t('bag.store_put_rare', { item: itemName(it) }), cs);
     return true;
   }
-  if (action === 'rare-give') {
-    /* one of the piece, into its hero's bag; the shelf then counts it there, and Equip is next */
-    const g = st.give, it = st.loot;
-    if (g && it && !st.pending) runIntent(foot, repaint, async () => { const r = await giveItem(ctx.account, g.from, it, 1, g.hero); if (r.ok) st.given.set(it, [...(st.given.get(it) || []), g.hero.slot]); return r; }, t('bag.giving'), () => t('bag.iv_given_to', { name: nameOf(g.hero) || '' }), g.from);
-    return true;
-  }
-  if (action === 'rare-don') {
-    const w = st.wear;
-    if (w && !st.pending) runIntent(foot, repaint, () => wearFind(w.hero, w.ops), t('bag.equipping'), () => '', w.hero);
+  if (action === 'rare-don' || action === 'rare-don-all') {
+    const all = action === 'rare-don-all', p = st.wear, left = all ? st.plans : () => (p ? [p] : []), first = left()[0];
+    const given = (/** @type {any} */ g) => st.given.set(g.item, [...(st.given.get(g.item) || []), g.hero.slot]);
+    /* worn, the next find that waits is picked (report-side.js lootPick) */
+    if (first && !st.pending) runIntent(foot, repaint, async () => { st.looked = true; const r = /** @type {any} */ (await wearAll(ctx, left, given)); if (r && r.ok) st.loot = null; return r; }, t('bag.equipping'), () => '', first.hero);
     return true;
   }
   if (action === 'rare-wear') {

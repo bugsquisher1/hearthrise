@@ -886,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1686,
+      "rows": 1688,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -2680,7 +2680,7 @@
     "today": {
      "table": "src/data/abilities.js ABILITIES",
      "rows": 92,
-     "carrying": 56,
+     "carrying": 51,
      "distinct": 12,
      "low": 5,
      "high": 60
@@ -5200,8 +5200,8 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 261,
-     "carrying": 492,
+     "rows": 265,
+     "carrying": 500,
      "distinct": 3,
      "low": -15,
      "high": 50
@@ -5244,9 +5244,9 @@
     "homes": [],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 261,
-     "carrying": 163,
-     "values": 165
+     "rows": 265,
+     "carrying": 167,
+     "values": 169
     }
    },
    "flags": [
@@ -6981,9 +6981,9 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 261,
-     "formulaRows": 139,
-     "handRows": 122,
+     "rows": 265,
+     "formulaRows": 141,
+     "handRows": 124,
      "note": "formulaRows sit on a GROUND_ROSTER and are written by formulaStats (tools/gen-ground-stats.mjs); 70 of 72 equal the formula on hp/atk/aim/evasion/def, the two named in FORMULA_EXCEPTIONS differ (roster-drift.mjs). handRows are typed by hand"
     }
    },
@@ -7111,15 +7111,15 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 261,
-      "carrying": 152,
+      "rows": 265,
+      "carrying": 156,
       "distinct": 12,
       "low": 2400,
       "high": 4600
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 261,
+      "rows": 265,
       "carrying": 3,
       "distinct": 1,
       "low": 5,
@@ -7194,16 +7194,16 @@
     "today": [
      {
       "table": "src/data/monster-spells.js MONSTER_SPELLS",
-      "rows": 58,
-      "carrying": 45,
+      "rows": 59,
+      "carrying": 46,
       "distinct": 19,
       "low": 400,
       "high": 10000
      },
      {
       "table": "src/data/monster-spells.js MONSTER_SPELLS",
-      "rows": 58,
-      "carrying": 58,
+      "rows": 59,
+      "carrying": 59,
       "distinct": 13,
       "low": 8000,
       "high": 40000
@@ -7330,15 +7330,15 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 261,
-      "carrying": 8,
-      "distinct": 5,
-      "low": 1150,
+      "rows": 265,
+      "carrying": 9,
+      "distinct": 6,
+      "low": 1050,
       "high": 1745
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 261,
+      "rows": 265,
       "carrying": 4,
       "distinct": 2,
       "low": 800,
@@ -7765,12 +7765,12 @@
       "table": "src/data/hunt-grounds.js HUNT_GROUNDS",
       "rows": 30,
       "carrying": 30,
-      "values": 376
+      "values": 390
      },
      {
       "table": "src/data/hunts.js HUNTS",
       "rows": 33,
-      "carrying": 149,
+      "carrying": 150,
       "distinct": 13,
       "low": 1,
       "high": 16
@@ -11312,16 +11312,16 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 261,
-      "carrying": 261,
-      "distinct": 227,
+      "rows": 265,
+      "carrying": 265,
+      "distinct": 228,
       "low": 0,
       "high": 21720
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 261,
-      "carrying": 522,
+      "rows": 265,
+      "carrying": 530,
       "distinct": 193,
       "low": 0,
       "high": 700
@@ -11375,9 +11375,9 @@
       "common",
       "uncommon"
      ],
-     "rows": 369,
-     "distinct": 165,
-     "low": 0.0556,
+     "rows": 381,
+     "distinct": 169,
+     "low": 0.0508,
      "high": 1
     }
    },
@@ -11469,7 +11469,7 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 261,
+     "rows": 265,
      "carrying": 7,
      "distinct": 1,
      "low": 1.15,
@@ -11582,8 +11582,8 @@
       "key",
       "trophy"
      ],
-     "rows": 524,
-     "distinct": 165,
+     "rows": 531,
+     "distinct": 167,
      "low": 0.0005,
      "high": 0.0762
     }
@@ -12555,7 +12555,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1686,
+      "rows": 1688,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12563,7 +12563,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1686,
+      "rows": 1688,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12645,7 +12645,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1686,
+      "rows": 1688,
       "carrying": 1267,
       "distinct": 36,
       "low": 1,
@@ -12653,7 +12653,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1686,
+      "rows": 1688,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -15603,7 +15603,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1686,
+      "rows": 1688,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15611,7 +15611,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1686,
+      "rows": 1688,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -17583,7 +17583,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),",
+     "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0, rat_meat: 1.0 }),",
      "binding": "TRADE_LEVERS"
     }
    ],
@@ -17618,7 +17618,7 @@
    },
    "flags": [],
    "evidence": "STATED (09-crafting.md sections 4.7 and 5.4)",
-   "authored": "93a85cc42afe1637"
+   "authored": "8574095c50a61b16"
   },
   {
    "id": "econ.trade-kinds",
@@ -19696,6 +19696,18 @@
    "why": "unit conversions for the help text (ms an hour, minutes an hour): the numbers it shows are STAMINA_MAX_MS and RULED.hunt.blockMin"
   },
   {
+   "at": "src/core/hunt/monster-formula.js#derivedRow",
+   "why": "two shares in thousandths multiplied (/ 1e6), a unit conversion"
+  },
+  {
+   "at": "src/core/hunt/pull-cycle.js#END_REST_MS",
+   "why": "the tutorial ground's last rest, long enough to read its last page: no hunting ground has rooms"
+  },
+  {
+   "at": "src/data/cellar-lessons.js#LESSON_WAIT_MS",
+   "why": "how long a tutorial door waits for its lesson: no fight, no pay, no hunting ground"
+  },
+  {
    "at": "src/data/bosses.js#bossRole",
    "why": "a ppm to share conversion (/ 1e6)"
   },
@@ -20015,6 +20027,7 @@
     "shownLevel",
     "speed",
     "tier",
+    "windup",
     "xp"
    ]
   },
@@ -20112,11 +20125,15 @@
    "keys": [
     "densityMax",
     "endsAtLevel",
+    "partyEndsAtLevel",
+    "partyRoom",
     "pockets",
     "pullDist",
     "respawnMs",
     "route",
-    "start"
+    "start",
+    "x",
+    "y"
    ]
   },
   "src/data/hunts.js#BASE_HUNTS": {
@@ -23270,7 +23287,7 @@
     "soloPm",
     "timePm"
    ],
-   "typed": 41
+   "typed": 40
   },
   "src/data/companions.js#COMPANIONS": {
    "pin": "count",

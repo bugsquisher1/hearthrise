@@ -316,6 +316,8 @@ export const MORE_WORDS = {
   'target priority': 'kolejność celów',
   'talent point': 'punkt talentu',
   'talent points': 'punkty talentów',
+  'talent tree': 'drzewko talentów',
+  'talent trees': 'drzewka talentów',
   'hunting block': 'blok polowania',
   'hunting time': 'czas polowania',
   'town work': 'praca w mieście',
@@ -405,7 +407,7 @@ export const MORE_WORDS = {
   'The green crust that dries on a Goblin Sluicer\'s pan where the copper water runs off': 'Zielony osad, który zasycha na misce Goblina Płukacza, gdy spłynie miedziana woda',
   'A pouch of glowing moss Rook wears round his neck against the spring water\'s green sickness': 'Woreczek świecącego mchu, który Rook nosi na szyi przeciw zielonej chorobie ze źródlanej wody',
   'A scrap of tough hide off a Giant Rat from under the mill': 'Kawałek twardej skóry Wielkiego Szczura spod młyna',
-  'The barbed stinger of a Hive Wasp from the mill cellar, still sharp enough to draw blood': 'Haczykowate żądło Osy z Roju z piwnicy młyna, wciąż dość ostre, by poleciała krew',
+  'The barbed stinger of a Hive Wasp, still sharp enough to draw blood': 'Haczykowate żądło Osy z Roju, wciąż dość ostre, by poleciała krew',
   'A fleck of copper from the Warrens that still glows from the spring water, picked out by a scavenger': 'Okruch miedzi z Nor, który wciąż świeci od źródlanej wody, wygrzebany przez zbieracza',
   'The thin blade a Goblin Skulker carries for the back of a party, sharpened on the gallery walls': 'Cienkie ostrze, które Goblin Skradacz nosi na plecy drużyny, ostrzone o ściany chodników',
   'A stiff whisker off a Granary Rat. They got fat on the grain Wickstead left behind': 'Sztywny wąs Szczura ze Spichlerza. Utyły na ziarnie, które zostało w Wickstead',
@@ -1104,4 +1106,5 @@ export const MORE_WORDS = {
   'Pulls monsters in and cuts them down up close': 'Przyciąga potwory i tnie je z bliska',
   'Damage with swords, hatchets, hammers, clubs and scythes': 'Obrażenia zadane mieczem, toporkami, młotem, maczugą lub kosą',
   'the Keen-Eyed': 'Sokole Oko',
+  'Gnawing Lunge': 'Gryzący Skok',
 };

@@ -2414,8 +2414,8 @@ async function pureRules(M, base) {
     const shown = tab([seat(0, 'shield'), seat(1, 'ranged')], 'mill_cellar');
     if (shown !== 'Higher Depth in ' + M.PS.huntName('mill_cellar')) return 'in town the tab reads ' + JSON.stringify(shown);
     if (tab([seat(0, 'shield', true), seat(1, 'ranged', true)], 'mill_cellar') !== '') return 'the line stayed once the party hunts';
-    /* QA pass 15 B: a party past the Cellar's exit Level was told to hold deeper in the Cellar */
-    const past = tab([seat(0, 'shield', false, 6), seat(1, 'ranged', false, 6)], 'mill_cellar');
+    /* QA pass 15 B: a party past the Cellar's exit Level was told to hold deeper in the Cellar (a party's is 8 since the Gnawler waits for the recruits, 2026-12-25) */
+    const past = tab([seat(0, 'shield', false, 8), seat(1, 'ranged', false, 8)], 'mill_cellar');
     if (!/^Higher Depth in /.test(past) || past.includes(M.PS.huntName('mill_cellar'))) return 'a party that outgrew its last ground reads ' + JSON.stringify(past);
     if (tab([seat(0, 'shield')], 'mill_cellar') !== '') return 'a party of one reads a party line';
     const fresh = tab([seat(0, 'shield'), seat(1, 'wand')], null);
@@ -3706,7 +3706,7 @@ const PAGE_MUTANTS = [
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter Anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "'disabled', (sc.pending && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && ", "'disabled', (!!now && "],
-  ['a member may press Start', 'src/shell/windows/hunts.js', '  if (only || trains || job) prop(enter, \'disabled\', true);\n', ''],
+  ['a member may press Start', 'src/shell/windows/hunts.js', '  if (only || trains || job) prop(enter, \'disabled\', true); replayEnter', '  replayEnter'],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
   ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? homeThenJoin(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],
   ['the rare line hides its Share', 'src/shell/widgets/alerts.js', "prop(share, 'hidden', !a.item || !a.share);", "prop(share, 'hidden', true);"],

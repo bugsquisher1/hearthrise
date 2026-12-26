@@ -22,6 +22,7 @@
 //   AC-6  a spell's runes: how much more a carried one lands than the Shop's, by the engine's numbers; a tier ticked, the Shop's tier when they run out, or Leave Hunt, each saved as chosen
 //   AC-7  in a hunt a supply can be carried in with one intent, and in town the line is not there
 //   AC-8  Use Earlier and Use Later move the action in the unsaved bar, the window stays on it, and Save sends the order
+//   AC-19 an ability that takes another's place on the bar says so in the list and first in its facts (a player's report, 2026-12-25)
 //   AC-9  from Loadouts nothing is sent until Save, Back keeps the change, and Save saves that loadout once; its narrower page stands whole on a low screen
 //   AC-10 a refusal opens the slot it names, says why, marks its condition and keeps every change; while a save is out every control is off
 //   AC-11 the switch off: today's window, and the new page, its sheet and its words never asked for
@@ -244,6 +245,26 @@ const lobster = async (page) => { await press(page, x('tab', '[data-tab="food"]'
 const inStore = (kit) => () => (e) => { kit()(e); delete e.inventory.cooked_lobster; e.bank = { cooked_lobster: 200 }; };
 const stored = scene('AC-3', inStore(L.kits), async (page, s, must) => { const n = await lobster(page); must(n === '200', 'food in Storage is not listed in town with its count', n); });
 const storedOut = scene('AC-3', inStore(L.kitsInHunt), async (page, s, must) => { const n = await lobster(page); must(n === null, 'food in Storage reads as carried in a hunt', n); });
+
+const firstFact = (page) => page.evaluate(() => document.querySelector('.cfa-facts').firstElementChild.innerText.replace(/\s+/g, ' ').trim());
+/* one of a pair (a player's report, 2026-12-25: "i just couldnt understand why my skill goes away when i added other one"): Butcher's Cut takes Gash's place */
+const veteran = () => (e) => { L.kits()(e); e.skills.melee = { xp: 90000, level: 28, frac: 0 }; };
+const swaps = scene('AC-19', veteran, async (page, s, must) => {
+  const line = (id) => one(page, pick(id) + ' small'), top = () => firstFact(page);
+  must(!/Replaces/.test(await line('butchers_cut')), 'a pick that takes nothing off the bar says it does', await line('butchers_cut'));
+  await press(page, pick('gash'));
+  must(!/Replaces/.test(await top()), 'a pick for an empty slot names a loss', await top());
+  await press(page, x('slot', '[data-grp="support_healing"].is-plus'));
+  must(await line('butchers_cut') === 'Replaces Gash', 'the list does not say what a pick takes off the bar', await line('butchers_cut'));
+  await press(page, pick('butchers_cut'));
+  must(await top() === 'Replaces Gash', 'the facts do not open with it', await top());
+  must(!bars(s).length, 'a pick was sent before Save', bars(s).length);
+});
+/* ...and one put over the ability its slot held */
+const over = scene('AC-19', () => L.kits(), async (page, s, must) => {
+  await press(page, slot(0)); await press(page, pick('gash'));
+  must(await firstFact(page) === 'Replaces Rend', 'an ability put over another does not name it', await firstFact(page));
+});
 
 const pointed = scene('AC-4', () => L.kits(), async (page, s, must) => {
   const off = async () => { await page.mouse.move(4, 4); await settle(page); };
@@ -579,7 +600,7 @@ const lessons = [...LOW, SIZES[0]].map((size) => scene('AC-15', () => withRunes(
 }, size));
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
-const RULES = [['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
+const RULES = [['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-19', swaps], ['AC-19', over], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('AC-1')) await looks(open, shot, fails);
@@ -597,6 +618,9 @@ const MUTANTS = [
   ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
   ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],
   ['AC-1 five parts share the line by the old widths', 'src/styles/iron-action.css', '.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px);', '.is-five > .cfa-sel { flex: 1 1 84px;'],
+  ['AC-19 the list hides what a pick takes off the bar', DIR + 'page.js', "return o.replaces ? o.rival : '';", "return '';"],
+  ['AC-19 the facts say it last', DIR + 'facts.js', 'html: replacesHtml(q.rivalOf(id), (pick && q.gone) || []) + saysHtml', 'html: saysHtml'],
+  ['AC-19 a pick over another does not name it', DIR + 'page.js', 's.was && d.action.id && keyOf(s.was.action)', 'false && keyOf(s.was.action)'],
   ['AC-2 another slot drops the change', DIR + 'copy.js', 'write: (i, slot) => { bar[i] = slot; },', 'write: (i, slot) => { bar = serverBar(cs); bar[i] = slot; },'],
   ['AC-2 Save leaves the window open', DIR + 'copy.js', 'done = () => { host.drop(); closeSlot(cs); onOk(); };', 'done = () => {};'],
   ['AC-2 food takes the ability\'s place', DIR + 'page.js', 'if (tabOf(a) === tabOf(d.action)) return undefined;', 'if (a) return undefined;'],
@@ -651,7 +675,6 @@ const MUTANTS = [
   ['AC-15 the lesson lies on the headings', 'src/styles/iron-action.css', '.hs-win-body:has(> .cfa-host) { margin-top: 0; }', '.hs-win-body:has(> .cfa-host) { margin-top: -12px; }'],
   ['AC-15 the head lies over the lesson\'s presses', 'src/styles/iron-action.css', 'position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0;', 'margin: calc(-14 * var(--m-ap)) 0 0;'],
   ['AC-15 a minimized lesson draws its frame over the cells', 'src/styles/iron-action.css', '.hs-pointer.is-min { border: 0; }', '.hs-pointer.is-min { }'],
-  ['AC-15 Back stands under the ? in Portuguese', 'src/styles/iron-action.css', '{ width: 194px; }', '{ width: 170px; }'],
   ['AC-15 Next lies on the ?', 'src/styles/iron-action.css', '.hs-coach-got { margin-top: calc(3 * var(--m-ap));', '.hs-coach-got { margin-top: 0;'],
   ['AC-15 Minimize lies on the X', 'src/styles/iron-action.css', '> .hs-coach-min { top: calc(3 * var(--m-ap));', '> .hs-coach-min { top: -2px;'],
   ['AC-15 a longer lesson lays the conditions on the presses', 'src/styles/iron-action.css', '.cfa-when { flex: 0 1 auto; overflow-y: auto; }', '.cfa-when { overflow: visible; }'],

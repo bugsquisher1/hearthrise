@@ -15,6 +15,8 @@ export const LIT_PROPS = Object.freeze({
   cw_small_clamp: [1.5, 'ember'], cd_blue_caps: [1.5, 'bluecap'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_thin_mushrooms: [2, 'bluecap'], mg_giant_mushrooms: [2.5, 'bluecap'], mg_moss_willow: [3.5, 'bluecap'], mg_spring_house: [2.5, 'bluecap'], mg_moss_boulder: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
   /* the Sewer: what the town washed down glows a sickly green, low, under the outfalls and in the caps and slime */
   sw_outfall: [2.5, 'sludge'], pipe_outflow: [2, 'sludge'], drowned_lantern: [2.5, 'sludge'], sw_moss_mound: [2, 'sludge'], sw_slime_barrel: [2, 'sludge'], sw_sludge_pool: [1.5, 'sludge'],
+  /* the Warrens: the goblins' lanterns, and the copper on the boil */
+  cw_lantern_post: [3.5, 'lamp'], cw_melting_pot: [4.5, 'hearth'], cw_stew: [1.5, 'ember'], cw_candle_skull: [1.5, 'candle'],
   havora_cook_spit: [2.5, 'hearth'], havora_cook_cauldron: [2, 'hearth'], havora_bread_oven: [2.5, 'hearth'],
 });
 

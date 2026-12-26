@@ -25,6 +25,7 @@
 //                         with its share now and then (when the old hunt had one for the same thing), or null
 // ════════════════════════════════════════════════════════════════════════
 import { FOE_ATTACK_SPELLS } from '../data/foe-attacks.js';
+import { MONSTER_SPELLS } from '../data/monster-spells.js';
 import { riskWord } from '../core/hunt/report.js';
 import { NEVER_TRUE, WAIT_REASONS, BLOCKING_REASONS, HUNT_REPORT } from '../data/hunt-report.js';
 import { onScale, depthOf, STANCE_IDS } from '../session/danger-sections.js';
@@ -80,9 +81,9 @@ function ledgerFacts(rep, hunt, heldDepth = null, heldStep = null) {
   const sup = [...at.entries()].filter(([d, x]) => x[1] > 0 && (d === heldDepth || x[1] >= HUNT_REPORT.supMinMs))
     .sort((a, b) => Number(b[0] === heldDepth) - Number(a[0] === heldDepth) || b[1][1] - a[1][1] || a[0] - b[0]).slice(0, HUNT_REPORT.supShown)
     .sort((a, b) => a[0] - b[0]).map(([depth, [g, ms]]) => [depth, Math.round((g * 3600000) / ms)]);
-  /* THE ATTACKS WITH A COUNTER the hunt met (src/data/foe-attacks.js), in the ground's Bestiary order: [attack, landed, countered] */
+  /* THE ATTACKS WITH A COUNTER the hunt met (src/data/foe-attacks.js), in the ground's Bestiary order, then a boss's own wind-ups: [attack, landed, countered or interrupted] */
   const met = (rep && rep.attacks) || {}, beat = (rep && rep.countered) || {};
-  const attacks = Object.keys(FOE_ATTACK_SPELLS).filter((id) => met[id] > 0 || beat[id] > 0).map((id) => [id, Math.max(0, (met[id] || 0) - (beat[id] || 0)), beat[id] || 0]);
+  const attacks = [...Object.keys(FOE_ATTACK_SPELLS), ...Object.keys(MONSTER_SPELLS).filter((id) => !FOE_ATTACK_SPELLS[id])].filter((id) => met[id] > 0 || beat[id] > 0).map((id) => [id, Math.max(0, (met[id] || 0) - (beat[id] || 0)), beat[id] || 0]);
   return { heal, took, sup, ...(attacks.length ? { attacks } : {}) };
 }
 

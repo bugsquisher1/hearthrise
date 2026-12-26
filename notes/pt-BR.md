@@ -73,7 +73,9 @@
 
 **Novos monstros em dezesseis áreas de caça.** Dezenas de monstros têm novos desenhos e animações, do Rato do Porão do Moinho e do Rei dos Ratos até a Fortaleza do Krell. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
 
-**Cinco áreas de caça redesenhadas.** O Porão do Moinho e o Esgoto têm novos pisos, paredes e salas, e o Esgoto está mais claro. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão.
+**Seis áreas de caça redesenhadas.** O Porão do Moinho, o Esgoto e as Tocas do Testa-de-Cobre têm novos pisos, paredes e salas, e o Esgoto e as Tocas estão mais claros. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão.
+
+**Os golpes corpo a corpo parecem mais fortes.** Cada golpe agora tem um arco ou um anel, com faíscas, e empurra o inimigo para trás por um instante. Os golpes do tanque são os maiores. Só o visual mudou, não o dano.
 
 **Os números de dano não se sobrepõem mais.** Em uma luta cheia, cada número tem o próprio lugar e fica ali até sumir.
 
@@ -87,7 +89,7 @@
 
 **Uma nova Grande Fogueira.** A Grande Fogueira de Havora foi reconstruída: nova chaminé, guardiões de pedra, degraus largos, um fogo maior e uma nova praça em volta.
 
-**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.
+**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera. Enquanto um herói treina, a barra de treino e as Tarefas também ficam no lugar.
 
 **Correções menores.**
 - No Relatório da Caçada, um item Raro sai da linha Lacres quando você equipa, vende, guarda ou dá o item. Itens Guardados diz para onde foi cada peça.
@@ -99,6 +101,8 @@
 - Equipar Melhorias e Detalhes do Item seguem a função do herói, então o Tanque não recebe mais a sugestão de trocar perneiras de placas por uma túnica.
 - O cartão de um item Raro e todas as comparações contam a Defesa extra da raridade.
 - O Dano na Visão Geral mostra o mesmo Ataque Básico da aba Dano.
+- Quando uma nova habilidade toma o lugar de outra na barra de ações, Configurar Ação diz qual ela substitui antes de você salvar.
+- Janelas longas não param mais de rolar durante uma caçada.
 - O Livro explica qual herói cada criatura ataca e quando ela troca de alvo, em Áreas de Caça.
 - Efeitos de status, Tarefas e o Relatório da Caçada têm novos sinais. Febre do Esgoto, Peçonha, Flechas Envenenadas, O Preço de Hask e Sufocado agora aparecem com os efeitos negativos.
 - Os Termos dizem com mais clareza que o progresso pode ser apagado durante o desenvolvimento.

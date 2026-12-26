@@ -42,6 +42,9 @@ async function press(cs, verb, send) {
     /* the verb rides the refusal so its words are the Talents' own (src/data/refusal-words.js REFUSAL_VERB_WORDS) */
     return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', verb };
   }
+  /* the hunt on screen plays the new Talents from a start point asked for now: left to the next save, the Mill Cellar's hero stood in an empty room for
+     half a minute after the first point (Tyler 2026-12-25: "it stalled out after i closed the talent window") */
+  if (typeof cs.askLive === 'function') cs.askLive();
   /* the answer carries the hero as the press left it (rule 11); a replayed receipt has none, so the hero is read */
   if (typeof cs.load === 'function') await cs.load(isObj(b.envelope) ? b.envelope : null);
   return { ok: true, spent: Number.isSafeInteger(b.spent) ? b.spent : null, id: Number.isInteger(b.id) ? b.id : null, builds: Array.isArray(b.builds) ? buildsFrom(b.builds) : null };

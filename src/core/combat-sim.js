@@ -210,6 +210,8 @@ function cascadeFrom(m, why, members, own, at) {
   }
 }
 
+/* A mate in a browser has no Level XP and read as Level 1: the party stood at the Cellar's first rats, not the Gnawler (2026-12-25) */
+const levelKnown = (m) => m.levelUnknown !== true;
 /* OUTGROWN (action-rules.js): `levelNow` is the LOWEST Level still hunting, so a party goes home when its last hero reaches the ground's `endsAt`
    (2026-12-22). A browser's peer carries no Level XP (member.js frozenSide): a viewed party hunts on until the server's settle ends it. */
 function readLevels(members, endsAt) {
@@ -377,7 +379,8 @@ export function simulateHuntInstance(inst, ctx) {
   const boundaryReads = () => {
     for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;
     for (const m of members) m.hs.killAtMs = world && m.unitId !== null && !train ? world.killAt : null;
-    readLevels(members, endsAt);
+    /* (a ground of `rooms` ends once its last room is down: hunt-grounds.js mill_cellar) */
+    readLevels(members, ctx.ground && ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt);
     if (tw) for (const m of members) m.hs.floorEndsAtMs = world && m.unitId !== null ? towerEndsAt(world, tw) : null;
     if (train) trainingReads(members, train);
   };
@@ -447,7 +450,7 @@ export function simulateHuntInstance(inst, ctx) {
           const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
-            { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
+            { entering: standing.length, lowest: Math.min(...standing.filter(levelKnown).map((x) => charLevelFromXp(x.state.levelXp))), density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
           if (plan) openDanger(world, plan.risk, tier.step);
           fresh = true;
           /* A restarted instance's fresh world counts on from its stored swing (the seed index never repeats). */
@@ -497,7 +500,7 @@ export function simulateHuntInstance(inst, ctx) {
         if (m.left || m.unitId === null) continue;
         byUnit.set(m.unitId, m);
         /* A TRAINING GROUND SHUTS THE BAR (src/core/hunt/training.js): the plain basic alone, no stop rule: the yard spends no supply. */
-        heroes[m.unitId] = { hs: m.hs, slots: train ? TRAINING_SLOTS : m.hero.slots, stopRules: train ? [] : m.hero.stopRules, actionSet: m.hero.actionSet,
+        heroes[m.unitId] = { hs: m.hs, slots: train ? TRAINING_SLOTS : m.hero.slots, lead: m.hero.lead === true, build: m.hero.roads || null, stopRules: train ? [] : m.hero.stopRules, actionSet: m.hero.actionSet,
           range: m.hero.range, rollsVs: m.rollsVs, shotRolls: m.shotRolls, ammo: m.hero.ammo, arm: m.hero.arm || null, items: ctx.items || null, skills: m.state.skills };
       }
       /* MONSTER DENSITY for the packs that spawn from here: the party leader's pick (Tyler 2026-10-20),

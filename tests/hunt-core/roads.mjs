@@ -137,9 +137,10 @@ const cases = {
         was = b;
       }
     }
-    /* ...and every line about it says so: the other Roads are named wherever a language says where the points go */
+    /* ...and every line about it says so: the other Trees are named wherever a language says where the points go (the first day's tip says only that
+       each new point is spent: early.js gs_auto, 2026-12-25) */
     for (const [lang, others] of [['', /other Trees/], ['pt-BR/', /outr[oa]s/], ['pl-PL/', /pozostał/]]) {
-      for (const [file, line] of [['roads.js', /^ *auto_tip: .*$/m], ['setguide.js', /^ *top_talents_2: .*$/m], ['early.js', /^ *gs_auto: .*$/m]]) {
+      for (const [file, line] of [['roads.js', /^ *auto_tip: .*$/m], ['setguide.js', /^ *top_talents_2: .*$/m]]) {
         const said = (line.exec(readFileSync(join(ROOT, 'src/data/text', lang, file), 'utf8')) || [''])[0];
         if (!others.test(said)) return lang + file + ' says Auto-Allocate keeps to one Road: ' + said.trim();
       }

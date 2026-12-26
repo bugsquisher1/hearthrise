@@ -556,7 +556,7 @@ const mutants = [
     edits: [[P, '  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;', '  const rounds = !kites(k);']] },
   { name: 'the way in goes round the whole map (no bound on the detour)', case: 'way-round-bounded',
     edits: [[P, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) wayRound(inst, k, g[0], g[1], 1e9);']] },
-  { name: 'the route never loops', case: 'route-loops', edits: [[P, '{ w.routeIdx = 0; w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }', '{ w.routeIdx = inst.ground.route.length - 1; }']] },
+  { name: 'the route never loops', case: 'route-loops', edits: [[P, '{ w.routeIdx = 0; if (last < 0) w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }', '{ w.routeIdx = inst.ground.route.length - 1; }']] },
   { name: 'the hold pick never takes force (Tyler 2026-10-22)', case: 'hold-pick-turns-at-the-lap', edits: [[P, ' w.runs += 1; w.hold = w.holdNext; w.leader', ' w.runs += 1; w.leader']] },
   { name: 'the hold pick takes force mid-pull', case: 'hold-pick-turns-at-the-lap', edits: [[P, '  w.routeIdx += 1;\n', '  w.routeIdx += 1; w.hold = w.holdNext;\n']] },
   { name: 'every pack down, the leader stands on the pocket it cleared (report #69)', case: 'all-down-walks-on',

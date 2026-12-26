@@ -60,6 +60,7 @@ import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
+import { noteBossFell, bossHoldLeft } from '../session/boss-hold.js';
 import { noteFinds } from '../session/find-hold.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
@@ -323,6 +324,7 @@ export async function bootWorld(panel, opts) {
     tl.advance(now);
     const f = scene.frame(now);
     noteHuntFrame(character, Date.now(), f.fall);   // fall-hold.js: the hero's fall plays before the town (F1, F2)
+    if (f.bossFell) { const h = huntOf(character); if (h && !h.ended) noteBossFell(character, h.sessionId, Date.now()); }   // boss-hold.js: his loot falls before the town
     noteFinds(f.finds, Date.now());   // find-hold.js: the alert, the chat and the feed tell a find as it falls
     /* A unit whose sheet has not landed is asked for and drawn when it lands, never a stub box (the Tower's rooms name monsters its scene's sheets lack). */
     const units = f.units.filter((u) => {
@@ -438,14 +440,16 @@ export async function bootWorld(panel, opts) {
   const turn = createSceneTurn({ panel, name: paintChrome, onScene: opts.onScene });
   const waiting = new Set();   // the maps whose sheets are being asked for
   const monsterName = (id) => (MONSTERS[id] && MONSTERS[id].name) || id;
+  const sceneNow = () => readScene(view(), homeMapFor(homeNow().tier));
   function route() {
     const G = view();
     if (!hunts.ready() && activityOf(G)) { hunts.load(); turn.aim('hunt'); return null; }   // a fight's ground: the frame showing stays until the hunting grounds are in
-    let sc = readScene(G, homeMapFor(homeNow().tier));
+    let sc = sceneNow();
     /* THE FALL IS SEEN (fall-hold.js): a hunt that ended `died` stays on screen until the hero's fall has played */
     if (scene && scene.kind === 'hunt' && sc.kind !== 'hunt' && character) {
       const h = huntOf(character);
       if (h && h.ended && h.endReason === 'died' && fallHoldLeft(character, h.sessionId, Date.now()) > 0) sc = scene;
+      if (bossHoldLeft(character, Date.now()) > 0) sc = scene;
     }
     turn.aim(sc.kind);
     const grid = ROW_OF[sc.map].grid;
@@ -633,7 +637,7 @@ export async function bootWorld(panel, opts) {
        here must not leave the loop state wrong, so it is reported and the loop
        decision still runs. A sheet or grid art landing after destroy() draws nothing (the presence stays parked). */
     if (gone) return;
-    if (running) turn.aim(activityOf(view()) ? 'hunt' : 'town');   // a hunt the server just began, before this answer paints its panels
+    if (running) turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');   // a hunt just begun, before this answer paints its panels; training is in town
     if (panel.classList.contains('active') && !(running && live())) {
       try { step(0); } catch (e) { failedFrame(e); }
     }

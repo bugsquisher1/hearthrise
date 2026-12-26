@@ -25,7 +25,8 @@
 //   EI-9  a Rare open on the report during a hunt (H76, H78): the hero is told what its role uses and Item Details' verdict; the sheet keeps what the item
 //         gives; Equip held off by the hunt says so in a label under the press, over no name and no tab; put on, its slot says Equipping and how long
 //         one press closes a running hunt's report: Continue Hunting, never Close beside it
-//   EI-10 a Cache opened from the report (H84): every own hero's caches in one window; Open All pays one at a time and opens the next after each choice, a double-click choosing once
+//   EI-10 a Cache opened from the report (H84): every own hero's caches in one window; Open All pays one at a time and opens the next after each choice, a double-click choosing once,
+//         a press in the first half second or on rewards no longer held choosing nothing
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
 //   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
 //   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
@@ -167,6 +168,7 @@ async function cacheRule({ fails, open, shot }) {
         if (paid.length !== 1 || paid[0].p_fee !== FEE) fails.push('EI-2 the open asked ' + JSON.stringify(paid));
         await shot(o.page, 'early-cache');
         /* the press on a reward is the choice: the server is asked for that one, once, with nothing to press after it */
+        await o.page.waitForTimeout(LOOK);
         await o.page.click(W + '.cb-offer >> nth=1');
         await wait(o.page, (w) => { const e = document.querySelector(w + '.cb'); return !!e && e.dataset.step === 'done'; }, W, 6000);
         const took = sent(o.s, 'hr_cache_pick').map((c) => c.body);
@@ -245,6 +247,7 @@ const twoHeroes = (env) => async (page) => {
   await page.route(/supabase\.co\/.*(hr_boot|hr_load|hr-accrue)/, (r) => {
     const name = r.request().url().split('?')[0].split('/').pop(), body = JSON.parse(r.request().postData() || '{}');
     const say = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    if (name === 'hr-accrue' && env.asked) env.asked.push({ name, body });   // this route answers in the server's place, so the call never reaches its list
     return name === 'hr_boot' ? say(bootAnswer(body, next)) : say(Object.assign(name === 'hr-accrue' ? { accrued: true } : {}, next(name === 'hr_load' ? body.p_slot : body.slot)));
   });
 };
@@ -446,7 +449,8 @@ const firstHunt = (over = {}) => {
     inTown(e);
     e.hunt = Object.assign({}, h, { hunt_id: card.hunt, ended: true, session: { end_reason: card.reason, ended_at: new Date(ENDED).toISOString(), phase: 'ended' } });
     e.level = Object.assign({}, e.level, { level: 5 });
-    e.recruits = RECRUITS;
+    e.recruits = over.made ? null : RECRUITS;
+    if (over.made) e.hunt_bests = { min_ms: 600000, grounds: { millrace_sewer: { solo: { xp_h: 1, balance_h: 1 } } } };   /* past its first steps: the coach's own next step gives way to the ground */
     e.tally = Object.assign({}, e.tally, { held: [], paid_today: 1, per_day: 3, held_max: 3, recent: [{ claim: 'c1', at: new Date(ENDED).toISOString(), task: 'cellar_giant_rats', gold: 420, item: 'copper_ore', qty: 4 }] });
     if (over.rare) e.pieces = { pieces: [{ id: RARE, rarity: 'rare', unopened: true, found_by: 0, session: id, at_ms: ENDED }], sell_left: 60, give_left: 5, auto_open: false };
   } };
@@ -461,7 +465,7 @@ const drawn = (page, sel) => page.evaluate((q) => { const e = document.querySele
 /* a hunt the full bag ended, and the same with room made since: what stands in the foot, the main press marked */
 async function fullBagRule({ fails, open, shot }) {
   const KINDS = ['rat_tail', 'bones', 'slime_gel', 'wolf_pelt', 'copper_ore', 'tin_ore', 'iron_ore', 'oak_log', 'pine_log'];
-  for (const [name, cap, want] of [['full', KINDS.length, 'Hunt Again Open Inventory* Expand Bag Close'], ['room', 100, 'Return to Town Hunt Again']]) {
+  for (const [name, cap, want] of [['full', KINDS.length, 'Hunt Again Open Inventory* Expand Bag Close'], ['room', 100, 'Return to Town* Hunt Again']]) {
     const f = firstHunt({ card: { reason: 'bag_full', lvFrom: 21, lvTo: 21, ups: [] } });
     const o = await open({ ...VIEW, before: iron, oneHero: true, residue: f.residue, mutateEnv: (e) => {
       f.mutateEnv(e); e.recruits = null; e.level = Object.assign({}, e.level, { level: 21 }); e.inventory = Object.fromEntries(KINDS.map((k) => [k, 30]));
@@ -487,14 +491,12 @@ async function reportRule({ fails, open, shot }) {
   let o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt() });
   if (!o.up || !(await openReport(o))) fails.push('EI-6 the first Hunt Report did not open');
   else {
-    const painted = await wait(o.page, (w) => { const c = document.querySelector(w + '.rn-view'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n > d.length / 8; }, HS, 8000);
-    if (!painted) fails.push('EI-6 the Recommended Hunt has no picture');
     await o.page.waitForTimeout(500);
     await shot(o.page, 'early-report');
     const say = await text(o.page, HS);
     if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists tasks, Seals or stamina: ' + say.slice(0, 900));
-    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the next ground', /Recommended Hunt The Sewer Travel to The Sewer/], ['its Levels', /Recommended Level 5–9/], ['the party against it', /Recommended Party 1 \/ 4 Heroes/],
-      ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['the first task', /Giant Rats Defeated 9 \/ 9/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
+    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the boss they are for', /The Gnawler is too strong for one hero/],
+      ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
       if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
     const cut = await o.page.evaluate((w) => { const box = document.querySelector(w.trim()).getBoundingClientRect(); return [...document.querySelectorAll(w + ':is(.rn-next, .rn-party, .hsum-actions) *')].filter((e) => e.getClientRects().length && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().bottom > box.bottom)).map((e) => e.textContent.trim().slice(0, 40)); }, HS);
     if (cut.length) fails.push('EI-6 words cut or past the window: ' + cut.slice(0, 4).join(' | '));
@@ -502,16 +504,24 @@ async function reportRule({ fails, open, shot }) {
     if (!(await wait(o.page, () => document.querySelectorAll('[data-hs-win="recruit"] .rc-hero').length === 3, null, 6000))) fails.push('EI-6 Recruit Heroes on the report does not open the recruits');
     else await o.page.click('[data-hs-close="recruit"]');
     if (await openReport(o)) {
-      await o.page.click(HS + '.rn-go');
-      if (!(await wait(o.page, () => { const w = document.querySelector('[data-hs-win="hunts"]'); return !!w && /The Sewer/.test(w.innerText); }, null, 6000))) fails.push('EI-6 Travel does not open Hunts on the ground it names');
-      else { await o.page.click('[data-hs-close="hunts"]'); await o.page.waitForTimeout(400); }
-    } else fails.push('EI-6 the report did not open again after the recruits');
-    if (await openReport(o)) {
       await o.page.click(HS + '.rp-close');
       if (!(await wait(o.page, (w) => !document.querySelector(w.trim() + ':not(.is-leaving)'), HS, 3000))) fails.push('EI-6 Close leaves the report open');
     }
   }
   if (o.errors.length) fails.push('EI-6 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+  /* the recruits made and no party standing: the way on is the next ground */
+  o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt({ made: true }) });
+  if (!o.up || !(await openReport(o))) fails.push('EI-6 the report with the recruits made did not open');
+  else {
+    const painted = await wait(o.page, (w) => { const c = document.querySelector(w + '.rn-view'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n > d.length / 8; }, HS, 8000);
+    if (!painted) fails.push('EI-6 the Recommended Hunt has no picture');
+    const say = await text(o.page, HS);
+    for (const [what, re] of [['the next ground', /Recommended Hunt The Sewer Travel to The Sewer/], ['its Levels', /Recommended Level 5–9/], ['the party against it', /Recommended Party 1 \/ 4 Heroes/]])
+      if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
+    await o.page.click(HS + '.rn-go');
+    if (!(await wait(o.page, () => { const w = document.querySelector('[data-hs-win="hunts"]'); return !!w && /The Sewer/.test(w.innerText); }, null, 6000))) fails.push('EI-6 Travel does not open Hunts on the ground it names');
+  }
   await o.ctx.close();
   o = await open({ ...VIEW, before: iron, oneHero: true, ...firstHunt({ rare: true, card: { lvFrom: 4 } }) });
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.rr-break'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) fails.push('EI-6 a report with an unopened Rare does not offer to open it');
@@ -530,12 +540,16 @@ const PARTY = 'aaaaaaaa-0000-4000-8000-0000000000a7';
 const homeParty = (hunting) => ({ id: PARTY, leader_seat: 0, self_seat: 0, max: 4, hunt: hunting ? 'meadowbrook_thicket' : null, leave_together: true, invited: [],
   members: ['Tyler', 'Mira', 'Wren', 'Bram'].map((name, seat) => ({ seat, name, level: 20, role: 'tank', hunting: hunting && seat > 0, away: false, online: true })) });
 const presses = (page) => page.$$eval(HS + '.hsum-actions > button', (l) => l.filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return b.textContent.trim() + ' @' + Math.round(r.left) + '-' + Math.round(r.right) + (b.disabled ? ' off' : ''); }));
+/* the Cache window's rewards take no press for half a second after they appear */
+const LOOK = 700;
 const until = async (ok, ms = 4000) => { for (let i = 0; i < ms / 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 100)); return ok(); };
 const homeReport = (hunting, stamina) => {
   const f = firstHunt({ card: { reason: 'left', lvFrom: 4, hunt: 'meadowbrook_thicket', preset: 0, hoursLimit: null } });
   return { ...VIEW, before: iron, residue: f.residue, mutateEnv: (e) => {
     f.mutateEnv(e); delete e.recruits;
     e.level = Object.assign({}, e.level, { level: 20 });
+    /* a party that knows The Sewer: a new one's report leads home and hides these facts (iron-steps.js reportStep; tests/first-day.mjs FD-HOME) */
+    e.hunt_bests = { min_ms: 600000, grounds: { millrace_sewer: { solo: { xp_h: 1, balance_h: 1 } } } };
     e.inventory = Object.assign({}, e.inventory, { bronze_helm: 1, bronze_platelegs: 1 });
     f.residue.huntSummaries[0].at = Date.parse(e.now) - 4000;
     e.party = homeParty(hunting); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
@@ -850,19 +864,30 @@ async function heldRule({ fails, open, shot }) {
     if (!(await shows('.cb-party [data-hs-act="cb-go"]', 4))) fails.push('EI-10 not every hero\'s cache is in the window: ' + (await text(o.page, W)).slice(0, 300));
     if (!(await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="cb-all"]'); return !!b && !b.hidden && !b.disabled && /8,240/.test(b.textContent); }, W, 6000))) fails.push('EI-10 Open All does not say what all four cost: ' + (await text(o.page, W + '.cb-foot')));
     else {
+      const press = (detail) => o.page.evaluate(([w, d]) => document.querySelectorAll(w + '.cb-offer')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: d })), [W, detail]);
+      const mark = (key) => o.page.evaluate(([w, k]) => { const b = document.querySelectorAll(w + '.cb-offer')[1], was = b ? b.getAttribute('data-offer') : ''; if (b) b.setAttribute('data-offer', k); return was; }, [W, key]);
       await o.page.click(W + '[data-hs-act="cb-all"]');
       for (let n = 1; n <= 4; n++) {
         if (!(await shows('.cb-offer', 3)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.cb-offer'); return !!b && !b.disabled; }, W, 6000))) { fails.push('EI-10 cache ' + n + ' does not open by itself after the last choice: ' + (await text(o.page, W)).slice(0, 300)); break; }
         const paid = sent(o.s, 'hr_cache_open').length;
         if (paid !== n) fails.push('EI-10 ' + paid + ' caches are paid for as the rewards of ' + n + ' show: each is paid as it opens');
         if (n === 2) await shot(o.page, 'early-next-cache');
-        if (n > 1) await o.page.click(W + '.cb-offer >> nth=1');
+        if (n > 1) {
+          /* a slow second click lands on rewards that came up a moment ago; and a press on a row of rewards no longer held asks for nothing */
+          if (n === 3) await press(1);
+          await o.page.waitForTimeout(LOOK);
+          if (n === 4) { const was = await mark('0:gone'); await press(1); await o.page.waitForTimeout(300); await mark(was); }
+          if (sent(o.s, 'hr_cache_pick').length !== n - 1) fails.push('EI-10 ' + (n === 4 ? 'a press on rewards no longer held' : 'a press as the rewards appear') + ' keeps one');
+          else await o.page.click(W + '.cb-offer >> nth=1');
+        }
         else {   // a double-click chooses once: its second half would fall on the next cache's rewards
           const at = await o.page.locator(W + '.cb-offer').nth(1).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;
+          await o.page.waitForTimeout(LOOK);
           await o.page.mouse.click(x, y);
           await until(() => sent(o.s, 'hr_cache_open').length === 2);
           await wait(o.page, (w) => { const b = document.querySelector(w + '.cb-offer'); return !!b && !b.disabled; }, W, 6000);
-          await o.page.evaluate((w) => document.querySelectorAll(w + '.cb-offer')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 })), W);
+          await o.page.waitForTimeout(LOOK);
+          await press(2);
           await o.page.waitForTimeout(300);
         }
         await until(() => sent(o.s, 'hr_cache_pick').length === n);
@@ -1103,12 +1128,12 @@ async function gearRule({ fails, open, shot }) {
     await reads('Welcome Back', 'Equip Upgrades | ' + no + ' | ');
     await shot(o.page, 'early-gear');
     await press();
-    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute.');
+    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
     const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
     if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-24 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
     Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'practice_bow', body: 'bronze_platebody', ring1: 'copper_ring' } });
     await pushEnvelope(o.page, o.s);
-    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute.');
+    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
     await o.page.waitForTimeout(500);
     await press();
     await reads('the way out', 'Confirm |  | Returning to the hunt can reduce its Depth.');
@@ -1155,8 +1180,9 @@ async function upgradeRule({ fails, open, shot }) {
     if (put.length !== 1 || !/"helmet":"bronze_helm"/.test(put[0])) fails.push('EI-15 Equip sent ' + put.join(' | '));
     Object.assign(o.s.env, { equipment: { weapon: 'bronze_sword', body: 'bronze_platebody', helmet: 'bronze_helm' }, inventory: { rat_tail: 38, bronze_platebody_reinforced: 1 } });
     await pushEnvelope(o.page, o.s);
-    await wait(o.page, (q) => /Equipped/.test(document.querySelector(q).innerText), act, 4000);
-    if (!/Equipped/.test(await text(o.page, act)) || (await does('rare-don'))) fails.push('EI-15 the helmet put on reads ' + (await text(o.page, act)));
+    /* worn, the next find that waits is picked by itself (2026-12-25) */
+    await wait(o.page, (q) => /Platebody/.test(document.querySelector(q).innerText), act, 4000);
+    if (!/Reinforced Bronze Platebody/.test(await text(o.page, act)) || (await does('rare-don'))) fails.push('EI-15 the helmet put on reads ' + (await text(o.page, act)));
     /* "Deposited Wheat" lay over the skill gains (review 2026-12-23 T114): Loot Kept's answers stand in the foot */
     await o.page.click(at('rat_tail'));
     await o.page.click(act + ' [data-hs-act="rare-stow"]');
@@ -1174,29 +1200,30 @@ async function upgradeRule({ fails, open, shot }) {
     two.forEach((e, i) => { Object.assign(e, { name: [holder, taker][i], hero_slots: [0, 1], equipment: { weapon: 'bronze_sword', helmet: i ? null : 'bronze_helm' }, inventory: i ? {} : { bronze_helm: 1, rat_tail: 38 } }); inTown(e); e.party = Object.assign(homeParty(false), { self_seat: i }); e.party.members = e.party.members.slice(0, 2).map((m, k) => Object.assign(m, { name: [holder, taker][k] })); });
     two[0].client_state = clone(base.residue);
     if (taker === 'Jory') two[0].client_state.huntSummaries[0].loot.pop();   // the Reinforced Platebody's own name takes two rows, which gives every pick the room
+    two.asked = [];
     const p = await open({ ...VIEW, shippedFonts: true, before: twoHeroes(two) });
     if (!p.up || !(await openReport(p)) || !(await wait(p.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report of one hero of two keeps no helmet');
     else {
       const read = () => p.page.$eval(act, (e) => ({ says: [...e.querySelectorAll('small')].map((x) => x.textContent).filter(Boolean).join(' | '), cut: [...e.querySelectorAll('b, small')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent).join(), tall: Math.round(e.getBoundingClientRect().height), press: [...e.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }));
-      await wait(p.page, (q) => /Held/.test(document.querySelector(q).textContent), act, 4000);
+      await wait(p.page, (q) => /Heavy Armor suits/.test(document.querySelector(q).textContent), act, 4000);
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
       const got = await read();
       await shot(p.page, 'early-held-' + taker.length);
-      if (got.says !== 'Upgrade for ' + taker + ' | Held by ' + holder || got.press !== 'Give' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
+      if (got.says !== 'Heavy Armor suits ' + taker + "'s role" || got.press !== 'Equip on ' + taker || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
       await p.page.click(at('rat_tail')); await p.page.waitForTimeout(300);
       const tail = await read();
       if (/Held/.test(tail.says) || tail.tall !== got.tall) fails.push('EI-15 beside it a rat tail reads ' + JSON.stringify(tail) + ', ' + got.tall + ' px tall before');
       if (tail.press !== 'Deposit') fails.push('EI-15 beside it a rat tail offers ' + tail.press);
-      /* pressed, one of it goes into the bag of the hero it is for, whose Equip is next (new-player review 2026-12-23) */
+      /* ONE PRESS (Tyler 2026-12-25: "is give even necessary anymore?"): it goes over to the hero it is for and is put on */
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
       p.s.answer = Object.assign({}, p.s.answer, { hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
-      if (await p.page.isVisible(act + ' [data-hs-act="rare-give"]')) await p.page.click(act + ' [data-hs-act="rare-give"]');
-      await until(() => sent(p.s, 'hr_item_give').length > 0);
+      if (await p.page.isVisible(act + ' [data-hs-act="rare-don"]')) await p.page.click(act + ' [data-hs-act="rare-don"]');
+      const equips = () => two.asked.filter((c) => c.body.verb === 'equip');
+      await until(() => equips().length > 0);
       const gave = sent(p.s, 'hr_item_give').map((c) => [c.body.p_slot, c.body.p_to_slot, c.body.p_item, c.body.p_qty].join());
-      if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Give sent ' + gave.join(' '));
-      await wait(p.page, (q) => { const b = document.querySelector(q + ' [data-hs-act="rare-don"]'); return !!b && b.getClientRects().length > 0; }, act, 6000);
-      const now = await read();
-      if (now.says !== 'Upgrade for ' + taker || now.press !== 'Equip') fails.push('EI-15 given, it reads ' + JSON.stringify(now));
+      if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Equip on another hero gave ' + gave.join(' '));
+      const wore = equips().map((c) => (c.body.slot ?? c.body.p_slot) + ' ' + JSON.stringify(c.body.equip));
+      if (wore.length !== 1 || !/^1 .*"helmet":"bronze_helm"/.test(wore[0])) fails.push('EI-15 Equip on another hero wore ' + wore.join(' | '));
     }
     if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));
     await p.ctx.close();
@@ -1324,7 +1351,7 @@ const MUTANTS = [
   ['EI-26 Escape closes the report too', 'src/shell/pair-view.js', "if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } e.stopPropagation();", "if (e.key === 'Escape') shut();"],
   ['EI-28 a hero who was not in the hunt is never named', 'src/shell/windows/report-stage.js', 'heroes, account, kept: haul', 'heroes, kept: haul'],
   ['EI-28 a deposited find stays lit', 'src/shell/windows/report-side.js', "cls(b, 'is-dep', !!gone);", "cls(b, 'is-dep', false);"],
-  ['EI-28 Deposit stays on a find in Storage', 'src/shell/windows/report-side.js', '!!on || !!st.give || !!gone);', '!!on || !!st.give);'],
+  ['EI-28 Deposit stays on a find in Storage', 'src/shell/windows/report-side.js', '!pick || !!on || !!gone);', '!pick || !!on);'],
   ['EI-28 a find back in the bag stays marked', 'src/session/item-fates.js', 'mine.delete(id);', 'mine.has(id);'],
   ['EI-28 what Use Loot Plan sold is said to be stored', 'src/session/item-fates.js', "item in soldBy(r) ? 'sold' : how", 'how'],
   ['EI-27 a Rare put on stays in the row', 'src/shell/windows/report-stage.js', 'if (p.worn || p.stored) decided.add(p.id);', ''],
@@ -1351,12 +1378,13 @@ const MUTANTS = [
   ['EI-16 a hero not counted yet reads zeros (T108)', 'src/shell/windows/report-live.js', "!c.live || ['kills'", "true || ['kills'"],
   ['EI-16 the question stands under the heroes, away from its Confirm (H136)', 'src/shell/windows/report-stage.js', 'actSide(ctx, foot, action, repaint)', 'actSide(ctx, st, action, repaint)'],
   ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
-  ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', "pick && !box && !on && !cur.live ? holderOf(pick) : ''", "''"],
-  ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !!holderOf(r)));", "cls(sec2, 'is-held', false);"],
-  ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
-  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-side.js', 'cur.live && pick ? giverOf(mine, heroes, pick.to) : null', 'cur.live && pick ? null : null'],
+  ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', 'pick && !box && !cur.live && !on ? holderOf(pick) :', 'false ? holderOf(pick) :'],
+  ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));", "cls(sec2, 'is-held', false);"],
+  ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !box ? plans.get(pick.it) || null : null', 'const on = null'],
+  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-wear.js', 'const from = hero && home(hero) &&', 'const from = null &&'],
   ['EI-15 an upgrade given over is lost from the shelf', 'src/shell/windows/report-side.js', '[...r.slots, ...(st.given.get(r.it) || [])]', 'r.slots'],
-  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || !!st.give || !!gone", "'hidden', !here || !!st.give || !!gone"],
+  ['EI-15 the press names no hero (Tyler 2026-12-26)', 'src/shell/windows/report-side.js', "account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip')", "t('controls.equip')"],
+  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !pick || !!on || !!gone", "'hidden', !here || !pick || !!gone"],
   ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async () => { let r', 'runIntent(st, repaint, async () => { let r'],
   ['EI-18 Hunt History says a hunt twice (H162)', 'src/shell/windows/hunt-summary-iron.js', 'STAGE.body.historyOf(ctx, list, cur)', 'list.filter((s) => s !== cur)'],
   ['EI-15 a trade-off in its own words (H173)', 'src/shell/upgrade-plan.js', "own = ironStat('defB');", "own = null;"],
@@ -1378,7 +1406,9 @@ const MUTANTS = [
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 only the hero on screen\'s caches are in the window', 'src/shell/windows/cache.js', 'const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs)', 'const v = viewOf({ ...ctx, peers: null }, sc), cs = v.cs, c = cachesOf(cs)'],
   ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all';", 'sc.run = false;'],
-  ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', "v.step === 'open' && !(ev.detail > 1)", "v.step === 'open'"],
+  ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
+  ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],
+  ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],
   ['EI-1 two names on each other', 'src/shell/shell.js', "for (const w of wins) w.classList.toggle('is-plate-under'", "for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under'"],
   ['EI-1 the weapons stand in one row and the last are hidden', 'src/styles/early.css', 'display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px;', 'display: flex; gap: 2px;'],

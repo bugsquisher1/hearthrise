@@ -51,7 +51,7 @@ import { ownHeroSlots } from './_slots.mjs';
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const ROOT = H.ROOT;
-const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
+const CELLAR = 'mill_cellar', SEWER = 'millrace_sewer', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
 const [A] = H.UIDS;
 const idem = () => crypto.randomUUID();
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -101,13 +101,16 @@ async function backdate(db, uid, minutes, staminaMs) {
     await db.query(`update public.player_state set stamina_ms = $3, stamina_at = ${t} where user_id = $1 and slot = $2`, [uid, s.slot, staminaMs]);
   }
 }
+/* The hunt was played out in one go, so it came home long ago; on live the sweep looks every minute and a hunt home ten minutes is not sent on (1186). */
+const justHome = (db, uid) => db.query(`update public.hunt_sessions set after_done = after_done || jsonb_build_object('at', now() - interval '1 minute')
+  where user_id = $1 and ended_at is not null and after_done->>'state' = 'keep'`, [uid]);
 /* THE WORLD TICK, browser closed: the engine settles every open hunt of `uid` to the database's now, until none is open. */
 async function tickUntilHome(db, M, uid) {
   const exec = H.makeExec(db);
   const toMs = await nowMs(db);
   for (let pass = 0; pass < 60; pass++) {
     const open = await openOf(db, uid);
-    if (!open.length) return;
+    if (!open.length) return void await justHome(db, uid);
     for (const s of open) {
       const p = await M.HS.readHuntSettle({ exec, user: uid, slot: s.slot, grounds: {}, atMs: toMs }, 'tick');
       if (p.answer) continue;
@@ -132,7 +135,9 @@ async function clientNext(db, uid, slot, hunt) {
 }
 const serverNext = (db, uid, slot, hunt) => one(db, 'select public.hr_keep_going_ground($1, $2, $3)', [uid, slot, hunt]);
 
-/* A Mill Cellar hero one XP under the exit Level, hunting six minutes ago with a full day: the engine's first kill ends it `outgrown`. */
+/* A Mill Cellar hero one XP under the exit Level, with a full day: its hunt ends `outgrown` once its rooms are done. Nobody answers their lessons here, so
+   the hunt waits half an hour at each door (src/data/cellar-lessons.js LESSON_WAIT_MS): it set out long enough ago for them all. */
+const CELLAR_MIN = 200;
 async function cellarToExit(db, uid, slot = 0) {
   const exit = Number(await one(db, 'select ends_at_level::text from public.hr_hunt_grounds where hunt_id = $1', [CELLAR]));
   await levelTo(db, uid, slot, exit - 1, 1);
@@ -226,7 +231,7 @@ async function pickArm(db) {
   /* REAL HEROES, read from their own envelopes: alone at several Levels (one a few XP under its next, so the advice reads it there), and a party */
   await H.inTx(db, async () => {
     await heroes(db, A, 4);
-    const pinned = [[0, 4, 10], [1, 7, 0], [2, 15, 40], [3, 33, 0]];
+    const pinned = [[0, 4, 10], [1, 9, 10], [2, 15, 40], [3, 33, 0]];
     for (const [s, lv, short] of pinned) await levelTo(db, A, s, lv, short);
     const read = async (tag, s, hunt) => {
       const [sv, cl] = [await serverNext(db, A, s, hunt), await clientNext(db, A, s, hunt)];
@@ -234,10 +239,13 @@ async function pickArm(db) {
       return sv;
     };
     const solo = [];
-    for (const [s] of pinned) for (const h of [CELLAR, THICKET, 'mosslight_glade']) solo.push(await read('alone', s, h));
+    for (const [s] of pinned) for (const h of [CELLAR, SEWER, THICKET, 'mosslight_glade']) if (!(s === 0 && h === CELLAR)) solo.push(await read('alone', s, h));
     if (!solo.some(Boolean)) bad.push('KG-PICK CONTROL: no hero alone was sent on');
-    /* the bump: hero 0 is ten XP under Level 5, so the advice reads it at 5, past the Cellar's exit (newcomer audit 2026-12-05) */
-    if ((await read('near', 0, CELLAR)) === null) bad.push('KG-PICK a hero ten XP under the Cellar\'s exit is not sent on (adviceLevel)');
+    /* the bump: hero 1 is ten XP under Level 10, where the Thicket pays enough more than the Sewer, so the advice reads it at 10 (newcomer audit 2026-12-05; at 9 it is null) */
+    if ((await read('near', 1, SEWER)) !== THICKET) bad.push('KG-PICK a hero ten XP under Level 10 is not sent on to the Thicket (adviceLevel)');
+    /* THE TUTORIAL KEEPS ITS HERO UNTIL ITS EXIT: ten XP under it the page names no other ground. (The server is never asked there: a hunt that keeps going has
+       ended by itself, and the Cellar's ends at its exit.) */
+    if (await clientNext(db, A, 0, CELLAR) !== null) bad.push('KG-PICK a hero still in the tutorial is sent past it');
     let r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
     if (!r || r.ok !== true) throw new Error('own invite: ' + JSON.stringify(r));
     r = await as(db, A, 'select public.hr_hunt_party_invite_own(0, 3, $1::uuid)', [idem()]);
@@ -254,7 +262,7 @@ async function closedArm(db, M) {
   await H.inTx(db, async () => {
     await heroes(db, A, 1);
     await cellarToExit(db, A);
-    await backdate(db, A, 6, 36000000);
+    await backdate(db, A, CELLAR_MIN, 36000000);
     await tickUntilHome(db, M, A);
     const last = await lastOf(db, A, 0);
     if (!last || last.end_reason !== 'outgrown') { bad.push('KG-CLOSED HARNESS: the Cellar ended ' + JSON.stringify(last)); return; }
@@ -267,7 +275,7 @@ async function closedArm(db, M) {
     const k = await keepOn(db, A, true);
     if (!k || k.ok !== true) { bad.push('KG-CLOSED the switch answered ' + JSON.stringify(k).slice(0, 200)); return; }
     await cellarToExit(db, A);
-    await backdate(db, A, 6, 36000000);
+    await backdate(db, A, CELLAR_MIN, 36000000);
     await tickUntilHome(db, M, A);
     const last = await lastOf(db, A, 0);
     if (!last || last.end_reason !== 'outgrown') { bad.push('KG-CLOSED HARNESS: the Cellar ended ' + JSON.stringify(last)); return; }
@@ -310,7 +318,7 @@ async function partyArm(db, M) {
     if (!r || r.ok !== true) throw new Error('own invite: ' + JSON.stringify(r));
     r = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [CELLAR, idem()]);
     if (!r || r.ok !== true) throw new Error('party start: ' + JSON.stringify(r));
-    await backdate(db, A, 6, 36000000);
+    await backdate(db, A, CELLAR_MIN, 36000000);
     return one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [A]);
   };
   /* ALL COME HOME: both go out together */
@@ -400,7 +408,7 @@ async function viewedArm(db, M) {
     if (await one(db, 'select keep_going from public.company_plans where user_id = $1', [A]) !== true) bad.push('KG-VIEWED the server did not store the switch');
     /* the hunt, watched; it ends on the engine (the same settle a watched hunt runs), the page reads it */
     await cellarToExit(db, A);
-    await backdate(db, A, 6, 36000000);
+    await backdate(db, A, CELLAR_MIN, 36000000);
     await cs.load();
     if (!HS.huntOf(cs) || HS.huntOf(cs).ended) { bad.push('KG-VIEWED HARNESS: the viewed hero is not hunting'); return bad; }
     await tickUntilHome(db, M, A);

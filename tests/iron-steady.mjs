@@ -87,9 +87,9 @@ function pure() {
   const [on, off] = ['steps(12)', 'ease-in-out'].map((easing) => [0, 1].map((computedOffset) => ({ computedOffset, easing }))), pace = (duration, frames, iterations = Infinity) => pictureMs({ duration, iterations }, frames);
   const held = [pace(1800, on), pace(17000, off), pace(900, off), pace(2000, on, 1), pace(1200, [0, 0.5, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(1)' }))), pace(300, on)].join();
   if (held !== '150,150,0,0,600,50') bad.push('IY-12 the pace of a twelve-picture fire, a breath, a quick motion, one that ends, a beat and a fast fire: ' + held);
-  /* the first hunt's card names the new Hunts window's press, Start Hunt (copy-tonight QA #1: it said Enter), and today's says Enter */
+  /* the first hunt's card has its own button, Start Tutorial (Tyler 2026-12-25: the Mill Cellar is never picked in Hunts): it names no press of the Hunts window in either look */
   const cellar = HUNT_TUTORIAL.find((c) => c.id === 'to_the_cellar'), inCellar = { ...cellar, textIn: cellar.inWindow };
-  if (!/Start Hunt/.test(say(cellar, false, false, true)) || !/Start Hunt/.test(say(inCellar, true, false, true)) || /Enter/.test(say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
+  if (cellar.start !== 'mill_cellar' || /Start Hunt|Enter|Hunts window/.test(say(cellar, false, false, true) + say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
   if (say(cellar, false, false, false) !== cellar.text) bad.push('IY-0 today\'s first hunt tip changed its words');
   /* Town / Home: the place on screen wears the HUD's selected colour, the other the muted label (copy-tonight QA #4: Home looked lit in Havora) */
   const css = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8');
@@ -544,7 +544,7 @@ async function checks(overrides, shots, opts) {
         const drops = await page.evaluate(() => ['#panel-world', '.hs-win.is-home input, .hk-line input, input'].map((q) => { const e = document.querySelector(q); return ['dragover', 'drop'].map((type) => { const ev = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }); e.dispatchEvent(ev); return ev.defaultPrevented; }).join(); }));
         if (drops.join(' ') !== 'true,true false,false') fails.push('IY-10 a drop on the World and on a field is held back: ' + drops.join(' ') + ', want true,true false,false');
         await openWin(page, 'q', 'tally'); await page.waitForTimeout(600);
-        /* TAMSIN'S BOARD, nine tasks: at 1366x768 every row stands whole with its Take, under Reward; on a lower page it ends on a whole row and an arrow says there are more */
+        /* TAMSIN'S BOARD, nine tasks and the Mill Cellar's among them never offered (it is the tutorial's own): at 1366x768 every row stands whole with its Take, under Reward; on a lower page it ends on a whole row and an arrow says there are more */
         const board = () => page.evaluate(() => {
           const w = document.querySelector('[data-hs-win="tally"]'), b = w && w.querySelector('.hs-win-body'), p = w && w.querySelector('.ht-pick'); if (!p) return null;
           const v = b.getBoundingClientRect(), foot = v.top + b.clientHeight, rows = [...w.querySelectorAll('.ht-list > .ht-row')].map((r) => { const q = r.getBoundingClientRect(), k = r.querySelector('.ht-take'), t = k.getBoundingClientRect(); return { cut: q.top < foot - 1 && q.bottom > foot + 1, in: q.bottom <= foot + 1, hit: k.contains(document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2)) }; });
@@ -554,8 +554,8 @@ async function checks(overrides, shots, opts) {
         for (const height of [768, 560]) {
           await page.setViewportSize({ width: 1366, height }); await page.waitForTimeout(1300);
           const f = await board(), at = ' at 1366x' + height;
-          if (!f || f.rows !== 9 || (height === 560 && !f.more)) fails.push('IY-10 CONTROL: the Tally' + at + ' ' + JSON.stringify(f));
-          else if (f.cut || f.covered || !f.over || f.more !== f.says || (height === 768 && f.whole !== 9)) fails.push('IY-10 the Tally\'s tasks' + at + ': ' + JSON.stringify(f));
+          if (!f || f.rows !== 8 || (height === 560 && !f.more)) fails.push('IY-10 CONTROL: the Tally' + at + ' ' + JSON.stringify(f));
+          else if (f.cut || f.covered || !f.over || f.more !== f.says || (height === 768 && f.whole !== 8)) fails.push('IY-10 the Tally\'s tasks' + at + ': ' + JSON.stringify(f));
           await shot(page, 'steady-tally-' + height);
         }
         await page.setViewportSize(VIEW);

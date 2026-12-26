@@ -22,7 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
-import { standTip } from './iron-tip.js';
+import { standTip, standBeside, standApart, ringedOnHud } from './iron-tip.js';
 import { uiIron } from '../render/ui-skin.js';
 import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
@@ -339,6 +339,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     if (!host) return;
     const card = host.querySelector(':scope > .hs-pointer');
     let at = null, waits = false;
+    if (card && !card.classList.contains('is-min') && !card.classList.contains('is-offer') && tipBeside(widget, host, card)) return;
+    standApart(widget);
     if (card && !isPhone() && host.offsetWidth) {
       const hb = host.getBoundingClientRect(), wb = worldHud.getBoundingClientRect();
       const w = card.offsetWidth || COACH_WIDE, h = coachNeeds(card);
@@ -443,8 +445,24 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   /* ?ui=iron: a tip (not the block rule's offer, a decision) stands whole in the Party's column, else in the Analyzer's, else it waits (iron-tip.js).
      In its way: every panel, window and plate as it stands, the dock with the zoom over it, and what just happened to the hero (the alerts). */
   const ironTip = () => { const host = isPhone() || !uiIron(worldHud.ownerDocument) ? null : coachHost(); return host && host.querySelector(':scope > .hs-pointer:not(.is-offer)'); };
+  /* A CARD STANDS BESIDE WHAT IT NAMES (Tyler 2026-12-25: "the placement of the explanations suck"; Factorio's own rework: one place for help): on a
+     computer, whenever its ring is on the World or its frame, the card stands over the ringed control with a point at it. A door's card (hunt-tutorial.js
+     `door`) names nothing else, so it waits for its ring; any other with no ring stands in its column as before. `box` is what the card is placed from. */
+  /* an icon of the menu: over the whole menu and the lines on it, never on its other icons (Tyler 2026-12-25: "this is in a bad spot") */
+  const overDock = (doc, at, rel) => {
+    const r = rel(at.ring), top = at.dock ? Math.min(...[at.dock, ...doc.querySelectorAll('.hs-online, #panel-world .world-zoom')].filter((e) => e.offsetHeight).map((e) => rel(e).top)) : r.top;
+    return { ...r, top, height: r.top + r.height - top };
+  };
+  function tipBeside(host, box, card) {
+    const doc = worldHud.ownerDocument, at = isPhone() || !uiIron(doc) ? null : ringedOnHud(doc), rel = relTo(worldHud);
+    if (!at && !card.classList.contains('is-door')) { standApart(host); return false; }
+    const sup = worldHud.querySelector('.hi-supwin.is-open'), under = !!sup && !(at && sup.contains(at.ring));   // the Supplies window lies over it: it waits, unless it names a press in there
+    standBeside(host, card, rel(box), at && !under && overDock(doc, at, rel), at && at.panel && rel(at.panel), worldHud.clientWidth, worldHud.clientHeight, gap, at && at.bar ? Math.max(gap, rel(at.bar).left) : gap);
+    return true;
+  }
   let tipWas = null;   // where the tip was read: { key, far: in the Analyzer's column, short: the loot list gave it room }
   function dockTip(host, card) {
+    if (tipBeside(host, host, card)) { shortFeed(false); return; }
     const rel = relTo(worldHud), from = rel(host), home = barsAtHome(), seen = (root, of) => Array.from(root.querySelectorAll(of)).filter((e) => e.offsetWidth && e.offsetHeight);
     const shown = worldEls().filter((e) => e !== host && e.offsetWidth && !isBar(e) && !e.classList.contains('is-under-dock'));
     const inCol = (at) => shown.filter((e) => !hud.isMoved(idOf(e)) && hud.layoutOf(idOf(e)).anchor === at).map(rel);

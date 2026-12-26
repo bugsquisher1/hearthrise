@@ -207,7 +207,7 @@ export const ROADS = {
   upper: 'Talentos Superiores',
   skill_add: 'Pôr na Barra de Ação',
   skill_on: 'Na Barra de Ação',
-  skill_quiet: 'Deixa de Funcionar',
+  skill_quiet: 'Efeito Inativo',
   one_road: 'Uma Árvore de Talentos',
   two_roads: 'Duas Árvores de Talentos',
   one_road_type: 'Uma Árvore de Talentos por Tipo de Arma',

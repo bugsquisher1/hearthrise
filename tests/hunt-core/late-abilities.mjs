@@ -484,7 +484,7 @@ const mutants = [
   { name: 'Hush strikes what it silences', case: 'hush-silences', edits: [['src/core/hunt/abilities.js', 'if (landsBlow(row)) strike(m, loop', 'strike(m, loop']] },
   { name: 'Slip Away turns nobody', case: 'slip-away', edits: [['src/core/hunt/abilities.js', 'if (row.sheds) shedFrom(inst, sc, u);', '']] },
   { name: 'Slip Away takes a Challenged monster off its tank', case: 'slip-away', edits: [['src/core/hunt/targeting.js', 'if (m.target !== u.id || m.holdMs > 0) continue;', 'if (m.target !== u.id) continue;']] },
-  { name: 'a monster still reaches for the hero that slipped away', case: 'slip-away', edits: [['src/core/hunt/monster-roles.js', "if (hasEffect(h, 'unseen')) {", 'if (false) {']] },
+  { name: 'a monster still reaches for the hero that slipped away', case: 'slip-away', edits: [['src/core/hunt/monster-roles.js', "if (hasEffect(h, 'unseen') || hasEffect(h, 'stuns')) {", 'if (false) {']] },
   { name: 'only its own kill readies Press On', case: 'press-on-again', edits: [['src/core/hunt/damage.js', "if (k.startsWith(AGAIN) && h.cds[k] === target.id)", 'if (false)']] },
   { name: 'any monster\'s fall readies Press On', case: 'press-on-again', edits: [['src/core/hunt/damage.js', 'k.startsWith(AGAIN) && h.cds[k] === target.id', 'k.startsWith(AGAIN)']] },
   { name: 'one blow spends the whole guard', case: 'measured-guard', edits: [['src/core/hunt/status.js', 'if (!rowOf(s).each || kept.has(s.s)) return !!rowOf(s).each;', 'if (!rowOf(s).each || kept.has(s.s)) return false;']] },

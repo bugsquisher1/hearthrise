@@ -1,3 +1,14 @@
+## v0.3.54 — 2026-12-26 (Szersze okna i cięższe walki)
+
+**Twój tank może zostać przewrócony.** Ciężki cios Osiłka może przewrócić tanka na 1,5 sekundy, najwyżej raz na 20 sekund. Najbliższy inny bohater w roli Tanka, DPS wręcz lub Drugiego Tanka zyskuje wtedy efekt „Na pierwszej linii” na 20 sekund: podstawowe ataki są szybsze o 100%, a otrzymywane obrażenia mniejsze o 7%. Do 2 wrogów atakujących tanka zwraca się przeciwko temu bohaterowi. Przerwanie ciosu lub użycie zdolności „Nieugięta Postawa” zapobiega przewróceniu. Nie dzieje się to w walkach z Bossem świata ani bossem klanu.
+
+**Znajdź zdolność specjalną swojej broni.** W Talentach ma teraz złotą ramkę i własną nazwę. Kliknij ją, aby zobaczyć, co robi i czego wymaga, a potem kliknij Zaplanuj build, aby wypróbować build z tą zdolnością.
+
+**Większe okna Pracy i Sklepu.** Na szerokim ekranie oba okna korzystają teraz z miejsca po bokach. Praca pokazuje więcej bez przewijania, a Sklep podczas polowania pokazuje ponad dwa razy więcej przedmiotów na ekranie o szerokości 1920 pikseli.
+
+**Mniejsze poprawki.**
+- Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
+
 ## v0.3.53 — 2026-12-26 (Kolejne odnowione łowiska i potrójny trening)
 
 **Przedmioty treningowe potrajają XP.** Wcześniej podwajały. Czas działania i ceny się nie zmieniają, a godziny, które twoi bohaterowie już mają, też się liczą.

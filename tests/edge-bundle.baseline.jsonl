@@ -409,3 +409,8 @@
 {"id":"a4c7de49","on":"2026-12-26","fn":"hr-accrue","bytes":11,"why":"the Market's Wanted read with no item named: everything other players want (3160), for Browse's Wanted page"}
 {"id":"331dd451","on":"2026-12-26","fn":"hr-accrue","bytes":894,"why":"Distance 1 stands a ranged hero next to its target (roles.js closeQuarters, Tyler 2026-12-26)"}
 {"id":"1d19f016","on":"2026-12-26","fn":"hr-accrue","bytes":3834,"why":"the first three abilities a Talent Tree teaches (Give It Back, All Together, Topple): their rows, the slot that plays the early ability until the tree teaches one, what a blow held back pays out, and the Hunt Report's counts"}
+{"id":"a7655eab","on":"2026-12-26","fn":"hr-accrue","bytes":1966,"why":"a Brute's heavy hit knocks the tank down: src/core/hunt/knockdown.js, its row and its status"}
+{"id":"e2f64ecd","on":"2026-12-26","fn":"hr-accrue","bytes":1,"why":"a Brute's heavy hit knocks the tank down: its numbers"}
+{"id":"35dded70","on":"2026-12-26","fn":"hr-accrue","bytes":22,"why":"A Brute's heavy hit knocks the tank down (knockdown.js), owner 2026-12-25: joined onto the bosses that face the player"}
+{"id":"65dd9e09","on":"2026-12-26","fn":"hr-accrue","bytes":742,"why":"The tank knockdown's second front fighter: knockdown.js picks who steps up, statuses.js Stepped Up"}
+{"id":"3b4b243f","on":"2026-12-26","fn":"hr-accrue","bytes":77,"why":"No tank falls in a World or Clan boss's room, and a reaction casts nothing from the ground (security's read)"}

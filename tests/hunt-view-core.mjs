@@ -68,6 +68,7 @@ async function load(base) {
     P: await u('src/hunt-view/pulls.js'),
     RM: await u('src/render/reap-marks.js'),
     BM: await u('src/hunt-view/big-moves.js'),
+    STATUSES: (await u('src/data/statuses.js')).STATUSES,
     BR: await u('src/render/big-move-marks.js'),
     MO: await u('src/data/world/motion.js'),
     FX: await u('src/hunt-view/scene-fx.js'),
@@ -230,6 +231,9 @@ async function rules(M) {
       const named = [{ leap: 1 }, { wave: 1 }, { gather: 1 }, ...['rip', 'toss', 'spit'].map((how) => ({ loop: 1, how })), {}, { leap: 1, plain: true }].map((e) => M.BM.bigName(e)).join('|');
       ok('TL-18', named === 'Hammerfall|Breaking Wave|Updraft|Tear Loose||||', 'a big move stands under its own name, got ' + named);
       const threw = (ability, t) => inked({ type: 'dmg', atMs: at, u: 1, t: 2, amount: 4, ability }, t); ok('TL-18', threw('gatekeepers_answer', 150) > 20 && threw('gatekeepers_answer', 230) === 0 && threw('basic', 150) === 0, 'the answer is a javelin in flight, and a basic attack is not');
+      // HM-19: a tank knocked down falls, lies there and gets up the way it fell, on its own tile, for as long as the status holds it
+      const downMs = M.STATUSES.knocked_down.durationMs, [, floor] = M.BM.hopsOf({ type: 'status_on', atMs: at, u: 2, t: 1, status: 'knocked_down' }, 0, spot)[0] || [0, null], lay = [100, downMs / 2, downMs - 100, downMs].map((ms) => M.BM.layAt(floor, ms));
+      ok('TL-18', JSON.stringify(lay) === JSON.stringify([100, downMs / 2, 100, null]) && M.BM.hopOf(floor, downMs / 2) === 0 && M.BM.heldAt(floor, downMs / 2, 5, 0).x === 5 && M.BM.layAt({ at: 0, ms: 900 }, 100) === null, 'a knocked down tank falls, lies and gets up, got ' + JSON.stringify(lay));
       ok('TL-18', threw('burst', 120) > 60, 'a bursting body shows on whom it strikes');
       const pages = (status) => inked({ type: 'status_on', atMs: at, u: 1, t: 3, from: 2, status }, 420); ok('TL-18', pages('last_page') > 60 && pages('last_page') < pages('slow_rot') * 0.6, 'a Last Page that falls on many leaves them in view, got ' + pages('last_page') + ' of ' + pages('slow_rot'));
     }

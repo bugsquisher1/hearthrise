@@ -543,6 +543,7 @@
 {"id":"53c3de9d","on":"2026-12-26","move":{"town":{"gzipBytes":174}},"why":"the town's snow lies in round drifts (src/world/town-snow.js: the noise bent and turned, thinner beside other ground)"}
 {"id":"233b2289","on":"2026-12-26","move":{"town":{"gzipBytes":81}},"why":"BOSS_FRONT, the two tile counts for fighting a boss from in front, sits with the role AI's other numbers in hunt-roles.js (owner 2026-12-25)"}
 {"id":"3217c2a1","on":"2026-12-26","move":{"sign-in":{"gzipBytes":116},"town":{"gzipBytes":115}},"why":"the wind on the open hunting grounds: eleven colors in tokens.css on the way to sign-in, the wind itself with the World's late half; the grounds' floor painter went"}
+{"id":"f780ccd2","on":"2026-12-26","move":{"town":{"gzipBytes":427}},"why":"a Brute's heavy hit knocks the tank down: its status, its role row and its words"}
 {"id":"09cea406","on":"2026-12-26","move":{"town":{"gzipBytes":158}},"why":"the tutorial's tips for a phone and the Task Board scrolling to the tip's task (launcher-coach.js, phone-steps.js, coach.js words)"}
 {"id":"217bb57f","on":"2026-12-26","move":{"town":{"gzipBytes":81}},"why":"a boss's empty room asks for its hunt's end at once (session/live-link.js _noteBossEnd): the Hunt Report follows in about 4 s, not up to 15"}
 {"id":"75fdc6b5","on":"2026-12-26","move":{"town":{"gzipBytes":402}},"why":"standing heroes, townsfolk and monsters breathe at one calm pace instead of panting (src/render/motion.js breathFrame, data/world/motion.js BREATH): every figure in the first town asks it"}
@@ -555,3 +556,4 @@
 {"id":"48c22d03","on":"2026-12-26","move":{"town":{"gzipBytes":106}},"why":"the v0.3.53 join: the phone look's switch on top of right click, the made-up pixels check and the ultrawide zoom, each paid for in its own line; a few bytes over their sum"}
 {"id":"407eff0b","on":"2026-12-26","move":{"town":{"gzipBytes":1742}},"why":"the abilities a Talent Tree teaches: three rows with their words, the bar's rule that one blocks its pair until a tree teaches it"}
 {"id":"acf36327","on":"2026-12-26","move":{"town":{"gzipBytes":135}},"why":"a big move goes by its own name over the hero in a hunt (big-moves.js bigName: Tear Loose, not Volley of Spears)"}
+{"id":"a791cc4c","on":"2026-12-26","move":{"town":{"gzipBytes":416}},"why":"the hunt camera brings a party hero out from behind the hunt bar and the target's frame: camera.js partyLift and partySide, and the two boxes hud-room.js hands it, both on the path to the town stage"}

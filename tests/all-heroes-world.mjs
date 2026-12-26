@@ -306,6 +306,25 @@ try {
     await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
   });
 
+  /* the browser snapped to half the screen with the window open (it opens from 1240 wide; the 50-party audit, 2026-12-26): the item panel ran off the window, and Levels, grounds and bag counts were cut */
+  await part('half', async () => {
+    for (const lang of ['pl-PL@1', 'pt-BR@1', 'en@2']) {
+      await page.evaluate((l) => localStorage.setItem('hr.lang', l), lang);
+      await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+      await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+      await page.setViewportSize({ width: 955, height: 936 }); await page.waitForTimeout(900);
+      await a.shot('half-' + lang.slice(0, 2));
+      const cut = await page.evaluate((w) => {
+        const all = (q) => [...document.querySelectorAll(q.split(',').map((s) => w + s).join())].filter((e) => e.getClientRects().length), edge = document.querySelector(w + '.ah').parentElement.getBoundingClientRect().right, says = (e) => e.className + ' ' + e.textContent.slice(0, 24);
+        const rolls = all('.ah-roll').filter((e) => { e.scrollTop = 1e6; const g = e.querySelector('.ah-bag').getBoundingClientRect(), r = e.getBoundingClientRect(); e.scrollTop = 0; return g.bottom <= r.bottom + 2 && g.height > 40; }).length;
+        return { seen: all('.ah-nm > small').length, rolls, past: all('.ah-top > *,.ah-aside,.ah-aside button').filter((e) => e.getBoundingClientRect().right > edge + 1).map(says),
+          cut: all('.ah-nm,.ah-st,.ah-bh,.ah-aside,.ah-bag,.ah-roll').filter((e) => e.scrollWidth > e.clientWidth + 1).map(says) };
+      }, W);
+      step('AH-22 at 955x936 in ' + lang.slice(0, 2) + ' the item panel, every Level, ground and bag count stand whole, and every bag is reached', cut.seen === 4 && cut.rolls === 4 && !cut.past.length && !cut.cut.length, cut);
+      await page.setViewportSize({ width: 1920, height: 1080 });
+    }
+  });
+
   await part('full', async () => {
     /* every bag at its size and one stack sold since: it is bought back into Storage, and so is a purchase from the Shop (2346-shop-to-storage.sql) */
     await cell('b:1:tusker_charm').click();

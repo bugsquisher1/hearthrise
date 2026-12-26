@@ -611,4 +611,14 @@
 :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"] > .hd-depth { grid-area: 1 / 1 / 13 / 2; }
 :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) [data-pane="overview"]:has(> .hf-threat:not([hidden])) > .hd-depth { grid-row-start: 2; }
 :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot { align-items: flex-end; }
-:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot > .hf-risk:not([hidden]) { flex: 1 1 0; }
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-foot > .hf-risk:not([hidden]) { flex: 0 0 auto; }
+/* ...and what a death on Bold takes stands in the empty room over the presses: over the plates it pushed the Multipliers under the scroll (the 50-party audit, 2026-12-26) */
+:root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0; box-sizing: border-box; width: max-content; margin: 0; column-gap: calc(5 * var(--m-ap)); padding-inline: calc(6 * var(--m-ap)) calc(4 * var(--m-ap)); grid-template-columns: repeat(4, auto); white-space: nowrap; }
+/* the lowest screen (1280x593): Starting Depth says where the next hunt begins, so the line that says it again gives the Multipliers its room */
+@media (max-height: 620px) {
+  :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-note { display: none; }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-risks { gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { left: calc(100% + 3 * var(--m-ap)); column-gap: calc(2.5 * var(--m-ap)); padding-inline: calc(3 * var(--m-ap)) 0; }
+  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-now:not([hidden]) { column-gap: calc(3 * var(--m-ap)); padding-inline: 0; }
+}

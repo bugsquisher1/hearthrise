@@ -28,8 +28,9 @@ export async function wearInSteps(account, cs, ops) {
   const had = new Set(idsIn(cs)), steps = stepsOf(ops, Math.max(1, (bagCapOf(cs) || 0) - had.size));
   let r = { ok: false, error: 'bank_full' }, stored = 0;
   for (const slots of steps) {
-    r = await cs.edgeIntent('equip', { equip: Object.fromEntries(slots.map((s) => [s, ops[s]])) });
-    if (!r || !r.ok) return r;
+    const a = await cs.edgeIntent('equip', { equip: Object.fromEntries(slots.map((s) => [s, ops[s]])) });
+    if (!a || !a.ok) return a;
+    r = a;
     const off = idsIn(cs).filter((id) => !had.has(id));
     if (!off.length) continue;
     const put = await moveStorageMany(account, cs, off, 'deposit', depositChest());

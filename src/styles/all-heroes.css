@@ -178,6 +178,18 @@
   :root[data-ui="iron"] .ah-aside { padding: 8px 9px; }
   :root[data-ui="iron"] .ah-cr { gap: 7px; }
 }
+/* half a screen (955 wide; the 50-party audit, 2026-12-26): a hero's Level, ground and bag count take a line of their own, and no list scrolls sideways */
+@container all-heroes (max-width: 1000px) {
+  :root[data-ui="iron"] .ah { --ah-aside: 256px; }
+  :root[data-ui="iron"] .ah-hh { align-items: flex-start; min-height: 82px; gap: 4px; padding: 0; }
+  :root[data-ui="iron"] .ah-nm > small { display: block; margin: 2px 0 0; line-height: 1.2; white-space: normal; }
+  :root[data-ui="iron"] .ah-st { white-space: normal; overflow-wrap: anywhere; }
+  :root[data-ui="iron"] .ah-bh { flex-wrap: wrap; gap: 0 8px; }
+  :root[data-ui="iron"] .ah-bh > span { white-space: normal; }
+  :root[data-ui="iron"] :is(.ah-roll, .ah-well) { overflow-x: hidden; }
+  :root[data-ui="iron"] .ah-roll { display: block; overflow-y: auto; }   /* as on a low screen, below: the worn set two across leaves no room under it */
+  :root[data-ui="iron"] .ah-bag { overflow: visible; }
+}
 /* a low screen: the worn set and the bag scroll as one, so the bag is never a sliver */
 @container all-heroes (max-height: 780px) {
   :root[data-ui="iron"] .ah-roll { display: block; overflow-y: auto; }

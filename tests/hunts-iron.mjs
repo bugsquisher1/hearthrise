@@ -51,6 +51,7 @@
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
 //         in view without a scroll beside the regions and the party; the Depth Guide still opens whole; at 1366x768 with both rows of the action bar open the map stands as ever
 //   HU-48 on half a screen (955x936) Hunt Preparation's Gold Reserve is whole in the three languages, a six-figure amount and its gp
+//   HU-51 at 1366x641 and 1280x593 in a hunt with Bold picked, in three languages: what a death takes stands clear of the presses, the Multipliers stay in view, and no Risk's line is cut (the same audit)
 //   HU-50 in a browser on a small laptop (1280x593) in Portuguese and Polish no region's tab lies on the ground's name and every tab of its page is whole (the same audit)
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
@@ -929,6 +930,24 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-47', it);
     }
+    if (runs('HU-51')) for (const [w, h] of [[1366, 641], [1280, 593]]) await Promise.all(['en', 'pt-BR', 'pl-PL'].map(async (lang) => {
+      const it = await show({ width: w, height: h }, { now: 'bellstone_cut', risk: 'bold', level: 40, lang }), { page } = it, at = 'HU-51 Bold at ' + w + 'x' + h + ' in a hunt ' + lang;
+      {
+        if (!(await wait(page, (q) => { const e = document.querySelector(q + '.hf-pen'); return !!e && !e.hidden; }, W, 6000))) fails.push('HU-51 CONTROL: Bold shows no cost ' + lang);
+        await page.waitForTimeout(600);
+        const r = await page.evaluate((q) => {
+          const one = (s) => document.querySelector(q + s), box = (e) => e.getBoundingClientRect(), v = box(one('.hw-hd-page')), win = box(one('.hw-hunt-detail'));
+          const inside = (e, o) => { const b = box(e); return b.height > 8 && b.top >= o.top - 1 && b.bottom <= o.bottom + 1 && b.left >= o.left - 1 && b.right <= o.right + 1; };
+          const cells = [...document.querySelectorAll(q + '.hf-pen span')].map((e) => { const k = document.createRange(); k.selectNodeContents(e); return k.getBoundingClientRect(); }).filter((b) => b.width), pen = box(one('.hf-pen'));
+          const laid = [...document.querySelectorAll(q + '.hw-hd-foot button, ' + q + '.hw-limit-set')].filter((e) => e.getClientRects().length && !one('.hf-pen').contains(e)).filter((e) => { const b = box(e); return b.left < pen.right - 1 && b.right > pen.left + 1 && b.top < pen.bottom - 1 && b.bottom > pen.top + 1; }).map((e) => e.textContent);
+          return { page: ['.dp-bar', '.dp-ends', '.hd-read'].filter((s) => !inside(one(s), v)), foot: ['.hf-pen', '.hf-risks', '.hw-hunt-enter'].filter((s) => !inside(one(s), win)), laid,
+            cut: [...document.querySelectorAll(q + '.hf-risk-go span, ' + q + '.hd-now > b')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), close: cells.filter((b, i) => i && b.left < cells[i - 1].right + 4).length };
+        }, W.trim() + ' ');
+        await shot(page, 'hunts-iron-bold-' + w + '-' + lang);
+        if (r.page.length || r.foot.length || r.laid.length || r.cut.length || r.close) fails.push(at + ' reads ' + JSON.stringify(r));
+      }
+      await done('HU-51', it);
+    }));
     if (runs('HU-50')) for (const lang of ['pt-BR', 'pl-PL']) {
       const it = await show({ width: 1280, height: 593 }, { lang, half: true }), { page } = it;
       if (!it.ok || !(await pick(page, 'coppercap_warrens'))) fails.push('HU-50 CONTROL: the window did not open in ' + lang);
@@ -1198,6 +1217,8 @@ const MUTANTS = [
   ['HU-28 a next hunt set reads as if it starts by itself', 'src/shell/stop-jobs.js', 'co && hunt && co.planHunt === hunt', 'false'],
   ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
+  ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); top: 0;', '.hf-pen:not([hidden]) { position: static;'],
+  ['HU-50 the longer languages\' region tabs stand wide', 'src/styles/hunts-iron.css', '.is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }', '.is-iron .hmap-tab { }'],
   ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],
   ['HU-49 a full bag\'s refusal has no way out', 'src/shell/make-room.js', 'if (!last || !sc.msg || last.said !== sc.msg) return null;', 'return null;'],
   ['HU-47 a hidden map keeps another region\'s grounds', 'src/shell/windows/hunt-map.js', 'if (!w || !h) { st.L = null; return; }', 'if (!w || !h) return;'],

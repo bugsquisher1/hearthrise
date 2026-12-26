@@ -69,7 +69,9 @@ async function checks(overrides, shots, opts) {
         if (!up || !(await openFour(page))) fails.push('HI-1 four heroes did not open' + at);
         else {
           await page.waitForTimeout(500);
-          const r = await page.evaluate(LOOK, W);
+          /* read once the window has stopped moving: it takes its place clear of the bar as the bar is laid out, later than 500 ms on a loaded runner */
+          let r = await page.evaluate(LOOK, W);
+          for (let i = 0; i < 12 && r && r.overBar && !town; i++) { await page.waitForTimeout(250); r = await page.evaluate(LOOK, W); }
           if (process.env.HI_SAY) console.log(at, JSON.stringify(r));
           await shot(page, 'heroes-iron-' + viewport.width + 'x' + viewport.height + (town ? '-town' : '-hunt'));
           /* HI-6: each bar against the line its figures stand on */

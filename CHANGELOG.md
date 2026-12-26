@@ -40,7 +40,9 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
 
-**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Road Talents each add damage. Their cards show how much.
+**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Talents each add damage. Their cards show how much.
+
+**Roads are now Talent Trees.** Only the name changed. Road Points are now Tree Points.
 
 **Past a ground's Levels.** The pay of a hunting ground drops more slowly once a hero is above its last Level.
 

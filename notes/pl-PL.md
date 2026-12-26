@@ -33,7 +33,9 @@
 
 **Limit Głębi do 35.** Na Śmiałym możesz podnieść Limit Głębi drużyny z 25 do 35. Poniżej Głębi 25 jest niebezpiecznie i bohaterowie mogą tam zginąć, a głębsze polowanie nie zawsze daje więcej. Limit wynosi 25, dopóki go nie podniesiesz.
 
-**Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty Drogi zwiększają obrażenia. Ich opisy podają, o ile.
+**Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty zwiększają obrażenia. Ich opisy podają, o ile.
+
+**Drogi to teraz drzewka talentów.** Zmieniła się tylko nazwa. Punkty Drogi to teraz punkty drzewka.
 
 **Powyżej Poziomów łowiska.** Nagrody na łowisku spadają wolniej, gdy bohater przekroczy jego ostatni Poziom.
 

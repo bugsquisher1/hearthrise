@@ -16,7 +16,7 @@ export const CHARACTER_TEXT = Object.freeze({
   mile_gear: '{tier} Gear',
   mile_favored: 'Favored Enemy',
   mile_vow: 'Vows',
-  mile_road: 'Second Road',
+  mile_road: 'Second Talent Tree',
   sec_hero: 'Hero',
   sec_combat: 'Combat',
   sec_skills: 'Combat Skills',

@@ -605,7 +605,7 @@ export function createCanvasBackend(o) {
     const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
     /* the lean toward the fight glides (camera.js steadyLead), from a fresh frame or another hero taken whole */
     const unit = state.hero ? state.hero.unit : null, lead = lastCam && unit === leadOf ? camLead : null;
-    const fv = frameView(hunt ? fightLook(state.hero, state.fight) : state.camera || state.hero, W / z, H / z, map, z, T,
+    const fv = frameView(hunt ? fightLook(state.hero, state.fight, state.way) : state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: ins, keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
         foes: hunt && phoneMq() ? state.foes : null, party: hunt ? { mates: state.mates, foes: state.foes } : null, side: camSide, lead: hunt ? lead : undefined, leadMs: ft - followAt, arrival: state.arrival && (state.arrival.w === 1 || !reduceMotion()) ? state.arrival : null, from: camFrom, sinceMs: (t0 - insetSince) / (hunt ? 1 : 3) });
     camSide = fv.side; camLead = fv.lead; leadOf = unit;

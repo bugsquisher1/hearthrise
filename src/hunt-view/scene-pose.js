@@ -69,5 +69,6 @@ export function fightOf(hero, units, isHero, ahead = null) {
   const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
   /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
   const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
-  return { fight: ahead && foes.every((f) => ahead.some((s) => Math.hypot(s.x - f.x, s.y - f.y) < 3)) ? ahead : fight, foes, mates };
+  const way = !!ahead && foes.every((f) => ahead.some((s) => Math.hypot(s.x - f.x, s.y - f.y) < 3));   // on the way to a pack at rest, none but its own near
+  return { fight: way ? ahead : fight, foes, mates, way };
 }

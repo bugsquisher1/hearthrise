@@ -217,13 +217,18 @@ export function follow(target, view, world, inset, keep, margin, o = {}) {
    coming in shows the side it comes from, and the hero never leaves the soft dead zone round the middle. */
 export const FIGHT_LEAN = 0.4;
 export const FIGHT_LEAN_MAX_TILES = 2;
+/* ON THE WAY to a pack at rest (hunt-view/pack-life.js PL2) nothing is happening round the hero yet, so the view looks further ahead: walking up
+   or down, a pack leaned to as a fight was on screen for half a second before the pull (seen on film, 2026-12-26). */
+export const WAY_LEAN = 0.6;
+export const WAY_LEAN_MAX_TILES = 4;
 
-/** Where a hunt camera looks (tiles): the hero leaned toward the fight's middle (fight: [{x, y}] tiles), or the hero. */
-export function fightLook(hero, fight) {
+/** Where a hunt camera looks (tiles): the hero leaned toward the fight's middle (fight: [{x, y}] tiles; `way`: a pack at rest it walks to), or the hero. */
+export function fightLook(hero, fight, way = false) {
   if (!hero || !fight || !fight.length) return hero;
   let sx = 0, sy = 0;
   for (const p of fight) { sx += p.x; sy += p.y; }
-  const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));
+  const by = way ? WAY_LEAN : FIGHT_LEAN, most = way ? WAY_LEAN_MAX_TILES : FIGHT_LEAN_MAX_TILES;
+  const lean = (d) => Math.max(-most, Math.min(most, d * by));
   return { x: hero.x + lean(sx / fight.length - hero.x), y: hero.y + lean(sy / fight.length - hero.y) };
 }
 

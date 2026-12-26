@@ -235,9 +235,13 @@ async function check(M) {
 
   fam('C', () => {
     /* ONE PIXEL DENSITY PER SCREEN CLASS: x2 CSS px per art pixel on the desktop
-       and the phone, x3 only on a window wider than 2400; device px = density x DPR. */
+       and the phone, x3 only on a window wider than 2400 and at least 1200 high; device px = density x DPR. */
     const table = [[1440, 1, 2], [1920, 1, 2], [922, 1, 2], [922, 3, 6], [1440, 2, 4], [1366, 1.5, 3], [2400, 1, 2], [2560, 1, 3], [3840, 2, 6], [0, 1, 2]];
     for (const [w, dd, z] of table) ok('C1', M.camera.zoomFor(w, dd) === z, 'zoomFor(' + w + ', ' + dd + ') is ' + M.camera.zoomFor(w, dd) + ', want ' + z);
+    /* AN ULTRAWIDE KEEPS x2 (Tyler 2026-12-26, live at 2560x911: x3, the back heroes under the action bar; 1920x911 drew x2). [width, height, step] */
+    for (const [w, hgt, z] of [[2560, 911, 2], [2560, 1080, 2], [3440, 1080, 2], [1920, 911, 2], [2560, 1200, 3], [2560, 1271, 3], [3440, 1271, 3], [3840, 2160, 3]])
+      ok('C1', M.camera.zoomFor(w, 1, undefined, null, hgt) === z, 'a ' + w + 'x' + hgt + ' window draws x' + M.camera.zoomFor(w, 1, undefined, null, hgt) + ', want x' + z);
+    ok('C1', M.camera.zoomFor(2560, 1, undefined, 1, 911) === 1, 'the viewer\'s own pick still wins on an ultrawide');
     /* ONE TILE SIZE, ANY GRID: the 64 px sandbox grid (hd64) is drawn at x1, so its tile is the base
        tile on screen (64 CSS px); above WIDE_CSS it stays x1 (96 / 64 is not whole). */
     const hd = M.budget.GRIDS.hd64;
@@ -265,7 +269,7 @@ async function check(M) {
     /* ...and never per scene or room: the canvas sets z in measure() from the window and the map's ART GRID
        (nothing else of the map; a hunt's whole-step auto zoom, camera.js autoHuntZoom, is a pick like the viewer's) and nowhere else, and no room frame reaches it */
     const draws = M.canvasSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth \* size, dpr \/ size, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
+    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth \* size, dpr \/ size, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick, win\.innerHeight \* size\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
       'the canvas must take ONE zoom from the window and the map\'s grid (measure) and never a per-room or fitted one');
     ok('C6', !('fitZoom' in M.camera) && !('frameCentre' in M.camera), 'the fitted zoom is gone (WORLD_SHELL §1: fitZoom is removed)');
     for (let z = 2; z <= 5; z++) {
@@ -383,6 +387,7 @@ async function check(M) {
       /* THE WIDE STEP (hunting review 2026-12-23 H169): a party with the medallion 260 px up a World 641 px high is drawn one step out, at 768 it is not; no height said (a lone hero, a viewer's own pick, no medallion): never */
       const wide = [381, 508, null].map((over) => C.autoHuntZoom(806, 336, h, [{ x: 11, y: 10 }], 2, over)).concat(C.autoHuntZoom(806, 336, h, [], 1, 381));
       ok('C11', wide.join() === '1,2,2,1', 'a hunt over a medallion at 641 px, at 768 px, with no height said, and from x1: x' + wide.join(' x'));
+      ok('C11', C.autoHuntZoom(1800, 1000, h, [{ x: 11, y: 10 }], 2, null, false) === 2, 'an ultrawide closed in on a small fight: its width let x3 in');
       const g = C.followCam({ x: 0, y: 0 }, { x: 32, y: 0 }, 16, 32);
       ok('C11', g.x > 0 && g.x < 16, 'a one-tile move glides (one frame: ' + g.x + ' px of 32)');
       ok('C11', C.followCam({ x: 0, y: 0 }, { x: 32 * (C.FOLLOW_SNAP_TILES + 1), y: 0 }, 16, 32).x === 32 * (C.FOLLOW_SNAP_TILES + 1), 'a far target (a hero switch) is cut to');
@@ -1593,7 +1598,7 @@ async function check(M) {
 
 /* src/data and src/core whole: the scene sheets (src/world/scene-sets.js) read the grounds, effects and rooms, and those their own imports */
 /* every module the copied closure imports (lane/phone-reads: the backend's world-type.js was missing, so the copy failed to load) */
-const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/device-px.js', 'src/render/ui-skin.js', 'src/render/mobile-query.js', 'src/render/motion.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
+const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/device-px.js', 'src/render/ui-skin.js', 'src/render/mobile-query.js', 'src/render/motion.js', 'src/render/true-pixels.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-core-'));
   for (const p of COPY) {
@@ -1627,6 +1632,7 @@ const MUTANTS = [
   ['S3', 'a second shadow composite', 'src/world/render/canvas-backend.js', [['    g.drawImage(shade.c, 0, 0);\n', '    g.drawImage(shade.c, 0, 0);\n    g.drawImage(shade.c, 0, 0);\n']]],
   ['S4', 'hung art drawn on the floor', 'src/world/core/compose.js', [["const air = s.class === 'hanging' || s.class === 'flier' ? s.hover || 0 : 0;", 'const air = 0;']]],
   ['C1', 'the density read off device px (a DPR-3 phone drawn at x3)', 'src/world/core/camera.js', [['const css = (innerWidth || 0) > WIDE_CSS', 'const css = (innerWidth || 0) * (dpr || 1) > WIDE_CSS']]],
+  ['C1', 'an ultrawide drawn at x3 again (2026-12-26)', 'src/world/core/camera.js', [['> WIDE_CSS && !isUltrawide(innerWidth, innerHeight) ?', '> WIDE_CSS ?']]],
   ['C6', 'a per-room zoom comes back', 'src/world/render/canvas-backend.js', [['    const k = dpr / z;\n', '    z = map.frame ? z + 1 : z;\n    const k = dpr / z;\n']]],
   ['C2', 'the x1.5 compose origin on any art px (its uneven columns re-cut as the camera moves)', 'src/world/core/camera.js', [['  const q = alignOf(z);\n  const cx', '  const q = 1;\n  const cx']]],
   ['C1', 'a whole town-zoom pick kept fractional at DPR 1.25', 'src/world/core/camera.js', [['return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;', 'return z;']]],

@@ -895,7 +895,7 @@ const MUTANTS = [
   ['WK-8 the jobs keep a row and a half while the hero trains (T117)', 'src/styles/iron-work.css', '@container wk-left (max-height: 370px)', '@container wk-left (max-height: 5px)'],
   ['WK-10 the foot takes a second line on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-goes { display: none; }\n', ''],
   ['WK-10 Start stands on the job\'s facts at 1024', 'src/styles/iron-work.css', ' or ((max-width: 640px) and (max-height: 380px)) {', ' {'],
-  ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', ''],
+  ['WK-10 the amounts keep their word on half a screen', 'src/styles/iron-work.css', '@container work (max-width: 910px) {\n  :root[data-ui="iron"] .wk-amt-l { display: none; }\n', '@container work (max-width: 910px) {\n'],
   ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],
   ['WK-9 where goods go pushes Buy Job Time off the window', 'src/styles/iron-work.css', '.wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }', '.wk-goes { text-align: right; }'],
   ['WK-9 the note on where goods go takes a third line beside a name of twenty letters', 'src/styles/iron-work.css', '.wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }', '.wk-gap { flex: 1 0 calc(20 * var(--m-ap)); }'],

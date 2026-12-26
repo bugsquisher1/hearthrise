@@ -194,13 +194,13 @@ const MUTATIONS = {
     repl: '    if (fits) {',
   },
   bag_ignored: {
-    /* Re-pointed lane S1, then a-core-loop-flake (store by slot: resolveLine's crafted
-       food is the hero's OWN line only): the one supply resolver never reaches the bag,
-       so the packed food is never eaten — LOOP-3 step 5's "the bag is spent first". */
+    /* Read at `leftOf`, not at resolveLine's crafted-food line: since "own goods first" (Tyler, 2026-12-23) a STORE slot
+       eats the hero's own version too, so breaking the crafted line alone left the packed food eaten by the next slot
+       and this mutant slipped from 12-24 on. */
     file: '../../../src/core/action-rules.js', by: 'LOOP-3 step 5',
-    why: 'the resolver never picks a packed heal: the packed food is never eaten',
-    find: "  if (c && c.source === 'own') return leftOf(hs, want) > 0 ? { id: want, source: 'own', price: 0 } : { why: 'none' };",
-    repl: "  if (c && c.source === 'own') return { why: 'none' };",
+    why: 'the resolver never sees a carried line: the packed food is never eaten',
+    find: "function leftOf(hs, id) { const l = bagLine(hs, id); return l ? Math.max(0, int(l.left, 0)) : 0; }",
+    repl: "function leftOf() { return 0; }",
   },
   stamina_never_ends: {
     /* The Cellar night ends outgrown at Level 5 (endsAtLevel), never on stamina, so LOOP-4 cannot see this: LOOP-5's

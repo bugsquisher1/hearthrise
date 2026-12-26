@@ -29,7 +29,9 @@
   "pixellab": {
     "tool": "create-image-pro-flash",
     "date": "2026-12-25",
-    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py"
+    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py",
+    "image": "26451a8b-a5ba-4533-82f5-f2899a823e52",
+    "seed": 861
   },
   "notes": "The curved bench from its end, open to the fire: the ring's west side."
 }

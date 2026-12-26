@@ -14,7 +14,7 @@ logs = np.array(m)
 r, g, b = (im[..., i].astype(int) for i in range(3))
 mouth = (xx > 130) & (xx < 218) & (yy > 252) & (yy < 316) & ~logs
 hot = mouth & (r > 120) & (r - b > 70) & (xx > 143) & (xx < 206)
-for y, x in np.argwhere(hot): im[y, x, :3] = rgb('#5e1a1f') if (x // 9 + y // 7) % 3 == 0 else rgb('#3e1216')
+for y, x in np.argwhere(hot): im[y, x, :3] = rgb('#231d1f') if y % 7 == 0 or (x + 7 * (y // 7 % 2)) % 14 == 0 else rgb('#3e1216')   # brick, sooted red
 # firelight on the steps, in three hard bands from the fire's mouth
 lit = {'#aaa49a': ('#ffd36a', '#f2a03a', '#c49a5c'), '#8a867d': ('#f2a03a', '#c49a5c', '#a88457'), '#6a6865': ('#c49a5c', '#a88457', '#8a6440'), '#c49a5c': ('#ffd36a', '#ffd36a', '#f2a03a'),
        '#a88457': ('#f2a03a', '#c49a5c', '#a88457'), '#a8743a': ('#f2a03a', '#c49a5c', '#a88457'), '#8a6440': ('#c49a5c', '#a88457', '#8a6440'), '#cfa25c': ('#ffd36a', '#ffd36a', '#f2a03a'), '#7a4f26': ('#a8743a', '#a8743a', '#7a4f26'), '#6e4c30': ('#a8743a', '#8a6440', '#6e4c30')}

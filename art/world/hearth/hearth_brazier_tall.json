@@ -29,7 +29,9 @@
   "pixellab": {
     "tool": "create-image-pro-flash",
     "date": "2026-12-25",
-    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py"
+    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py",
+    "image": "666a03a1-7900-4fd8-b461-e2536d655517",
+    "seed": 863
   },
   "notes": "Hearth Square's standing braziers (Tyler, Dec 25: \"additional decorative braziers\"): black iron with brass rings and feet, a fire of its own."
 }

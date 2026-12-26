@@ -44,6 +44,8 @@ const WIDE = Object.freeze([92, 84]), AT = Object.freeze([128, 252]), CENTRE = O
 const FOOT = 416, STAIR = Object.freeze([84, 184]);
 /* the tongues, back to front: how many frames ahead each burns, its top-left in the wide frame, and whether it is turned round */
 const TONGUES = Object.freeze([[3, -7, 22, true], [5, 35, 22, false], [0, 14, 4, false], [2, 14, 22, true]]);
+/* the same fire burnt down, waiting (the sign-in screen's before anyone presses) */
+const LOW = Object.freeze([[3, -7, 50, true], [5, 35, 50, false], [2, 14, 34, true]]);
 /* the flare: how far the two outer tongues have leaped, frame by frame */
 const FLARE = Object.freeze([8, 16, 20, 18, 12, 5]);
 const BASE = SRC + 'firebox-crop-128x128-at128-248.png';
@@ -138,9 +140,9 @@ function bodyOf(f) {
 
 const weight = (d, i) => (d[i + 3] ? 3 * d[i] + 6 * d[i + 1] + d[i + 2] : -1);
 /** The first fire made as wide as the new mouth: its tongues joined by the brighter pixel, the front logs cut out. `leap` lifts the outer tongues. */
-function joinFire(body, n, leap, logs) {
+function joinFire(body, n, leap, logs, tongues = TONGUES) {
   const [W, H] = WIDE, out = createImage(W, H);
-  for (const [ahead, x0, y0, turned, up] of [...TONGUES.map((t) => [...t, 0]), ...TONGUES.slice(0, leap ? 2 : 0).map((t) => [...t, leap])]) {
+  for (const [ahead, x0, y0, turned, up] of [...tongues.map((t) => [...t, 0]), ...tongues.slice(0, leap ? 2 : 0).map((t) => [...t, leap])]) {
     const f = body[(n + ahead) % body.length];
     for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) {
       const X = x + x0, Y = y + y0 - up;
@@ -153,10 +155,10 @@ function joinFire(body, n, leap, logs) {
   return out;
 }
 
-/** The fire's loop and its flare: arrays of WIDE frames. */
+/** The fire's loop, its flare and the low fire, arrays of WIDE frames; `one`: the first fire's own tongue, uncut (the Tavern's grate). */
 export function wideFire() {
   const body = cutFire().map(bodyOf), logs = read(LOGS);
-  return { fire: body.map((_, n) => joinFire(body, n, 0, logs)), flare: FLARE.map((leap, n) => joinFire(body, n, leap, logs)) };
+  return { fire: body.map((_, n) => joinFire(body, n, 0, logs)), flare: FLARE.map((leap, n) => joinFire(body, n, leap, logs)), low: body.map((_, n) => joinFire(body, n, 0, logs, LOW)), one: body };
 }
 
 /** The loop's top-left on the hearth frame (the Tower window's FIRE_AT is held to it, tools/world-art/tower-window-art.mjs). */
@@ -196,14 +198,18 @@ export function drawAll() {
   const f = wideFire(), out = new Map(), hearth = read(FINAL);
   out.set('art/world/hearth/great_hearth.png', encodePNG(crop(hearth, 0, 0, hearth.width, FOOT + 1)));
   out.set('art/world/hearth/hearth_stair.png', encodePNG(crop(hearth, STAIR[0], FOOT + 1, STAIR[1], 32)));
+  const alone = (id, frames, sc) => { out.set('art/world/hearth/' + id + '.png', encodePNG(row(frames))); out.set('art/world/hearth/' + id + '.json', Buffer.from(JSON.stringify(sc, null, 2) + '\n')); };
+  const idle = (frames) => ({ name: 'idle', fps: 8, loop: true, dirs: { s: frames.length } });
   const put = (id, frames, anim, notes) => {
     const sheet = row(frames), png = (n) => 'art/world/hearth/' + n + '.png', json = (n, words) => out.set('art/world/hearth/' + n + '.json', Buffer.from(JSON.stringify(sidecar(n, anim, words), null, 2) + '\n'));
     out.set(png(id), encodePNG(sheet)); json(id, notes);
     out.set(png(id + '_verdigris'), encodePNG(verdigrisOf(sheet)));
     json(id + '_verdigris', id + ' with its hot pixels poured by value onto the verdigris ramp (copper green): the twin tools/world-art/hearth-flames.mjs reads as the flame mask for every other color.');
   };
-  put('hearth_fire', f.fire, { name: 'idle', fps: 8, loop: true, dirs: { s: f.fire.length } }, 'The Great Hearth\'s fire: the 2026-11-17 loop (Tyler, Dec 25: the original fire had the richer reds), three tongues abreast to fill the wide mouth, 8 frames at 8 fps.');
+  put('hearth_fire', f.fire, idle(f.fire), 'The Great Hearth\'s fire: the 2026-11-17 loop (Tyler, Dec 25: the original fire had the richer reds), three tongues abreast to fill the wide mouth, 8 frames at 8 fps.');
   put('hearth_flare', f.flare, { name: 'play', fps: 10, loop: false, dirs: { s: f.flare.length } }, 'A fuel lands: the fire\'s outer tongues leap to the arch for 0.6 s. Plays in place of hearth_fire.');
+  alone('hearth_fire_low', f.low, sidecar('hearth_fire_low', idle(f.low), 'The Great Hearth\'s fire burnt low, waiting (src/app/iron/scene.js).'));
+  alone('hearth_fire_grate', f.one, Object.assign(sidecar('hearth_fire_grate', idle(f.one), ''), { class: 'vfx', frame: [f.one[0].width, f.one[0].height], anchor_px: [32, 61], notes: 'One tongue of the Great Hearth\'s fire, for the Tavern\'s grate (src/shell/windows/town-iron/tavern-scene.js). Written by tools/world-art/hearth-fire.mjs.' }));
   return out;
 }
 

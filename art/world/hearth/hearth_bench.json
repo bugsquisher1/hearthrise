@@ -29,7 +29,9 @@
   "pixellab": {
     "tool": "create-image-pro-flash",
     "date": "2026-12-25",
-    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py"
+    "source": "art/world-src/gen-2026-12-25-town (plaza3.json), cut by props.py",
+    "image": "1d57c699-7c07-403b-8378-01899f3cdceb",
+    "seed": 862
   },
   "notes": "Hearth Square's curved bench, seats for three (Tyler, Dec 25: \"curved wooden benches\"): it curves with the ring's courses, over the bench stands (stations.js square_benches)."
 }

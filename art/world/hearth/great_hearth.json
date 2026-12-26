@@ -27,9 +27,11 @@
     }
   ],
   "pixellab": {
-    "tool": "generate-image-v2 (create_image_pro), two passes: the redraw, then the worn pass on it",
+    "tool": "generate-image-v2 (redraw, then the worn pass on it)",
     "date": "2026-12-25",
-    "source": "art/world-src/gen-2026-12-25-town (hearth3.json, hearth3-worn.json; picked: hearth3-worn/worn-b), finished by hearth.py"
+    "source": "art/world-src/gen-2026-12-25-town (picked: hearth3/worn-b), finished by hearth.py",
+    "image": "7804757c-0ff0-4679-93de-de21094f9af7",
+    "seed": 852
   },
   "notes": "The Great Hearth of Hearth Square, redrawn 2026-12-25 (Tyler: \"I'd absolutely keep the new design\"): the flame banner, a slate cupola whose flue smokes (ambient-life.js EMITTERS), a wide stair with firelight on it, soot, iron and brass round the mouth, firewood and tools, and a stone table right of it where the Hearth Chest stands (src/data/world/town/sites.js CHEST_SEAT). Its mouth is unlit: hearth_fire lies over it (tools/world-art/hearth-fire.mjs, which writes this picture)."
 }

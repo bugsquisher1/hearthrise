@@ -17,7 +17,8 @@ import { bagOf, bankOf, goldOf, rulesOf as bagRulesOf, nameOf } from '../../../s
 import { piecesOf } from '../../../session/piece-sections.js';
 import { feeOf, netEachOf, netLotOf, evenListAsk } from '../../market-model.js';
 import { pieceChips, lowestOther } from '../../market-pieces.js';
-import { viewOf, readItem, readNamed, readLow, readWants, wantEach, stackPick } from './state.js';
+import { askDemand, demandOf, pieceDemandOf } from '../../market-demand.js';
+import { viewOf, readItem, readNamed, readLow, stackPick } from './state.js';
 import { stacksOf, suggested, lastAsk, setupHolding, fillPrice } from './sell.js';
 import { lastPieceAsk, keptPieces, freeToSell } from './sell-pieces.js';
 import { levelCell, pieceSmall, pieceKind, pieceColsHtml, patchPieceCols, partySec, originSec } from './iron-rares.js';
@@ -33,10 +34,26 @@ export const sellIndex = (cs) => [{ act: 'ms-from', attr: 'data-from', id: 'bag'
   ...(piecesOf(cs) ? [{ act: 'ms-from', attr: 'data-from', id: 'pieces', l: t('bag.piece_strip'), gap: true }] : [])];
 
 export const stacksLeaf = () => leafHtml('sell', [[t('market.mi_item')], [t('market.how_many'), 'r'], [t('market.mi_shop_pays'), 'r is-acct'], [t('market.mi_lowest'), 'r is-sub']], 'stacks', { pick: true, label: t('market.what_to_sell') });
-export const ownRaresLeaf = () => leafHtml('sellp', [[t('market.mi_item')], [t('market.mi_level'), 'r'], [t('market.mi_shop_pays'), 'r is-acct']], 'own', { pick: true, cls: 'is-two', label: t('bag.piece_strip') });
+export const ownRaresLeaf = () => leafHtml('sellp', [[t('market.mi_item')], [t('market.mi_level'), 'r'], [t('market.mi_shop_pays'), 'r is-acct'], [t('market.want_tip_k'), 'r is-sub']], 'own', { pick: true, cls: 'is-two', label: t('bag.piece_strip') });
+
+/* WHAT ANOTHER PLAYER WANTS STANDS FIRST AND SAYS ITS PRICE (Tyler 2026-12-26: a seller saw a Wanted only after picking that very item). One read an
+   opening and one after a press, for the bag, Storage and the Rares together (market-demand.js); a Wanted the Shop matches is not named. */
+function askWanted(v) {
+  const { cs, sc, ctx } = v;
+  if (!sc.rules || sc.closed || sc.locked) return;
+  askDemand(cs, 'market', (bagOf(cs) || []).concat(bankOf(cs) || []).map((r) => r.id), freeToSell(cs).map((p) => p.id)).then((read) => { if (read) ctx.refresh('market'); });
+}
+/** The best another player pays for a stack of `id`, or null: the picked item's own page, read last, before the list's read. */
+export function wantedEach(v, id) {
+  const { cs, sc } = v, page = sc.sell.pick === id && sc.page && sc.page.id === id ? sc.page : null, b = page ? page.bids : demandOf(cs, id), each = b ? (page ? b.bestEach : b.each) : null, bid = shopBid(cs, id, sc.known.get(id) || null);
+  return each !== null && (bid === null || each > bid) ? each : null;
+}
+const wantedFirst = (list, each) => { const w = list.filter((x) => each(x) !== null); return w.length ? w.concat(list.filter((x) => each(x) === null)) : list; };
+const rareWant = (cs, p) => { const w = pieceDemandOf(cs, p.id); return w ? w.each : null; };
 
 export function patchStacks(v) {
-  const { cs, sc, root, ctx } = v, f = sc.sell, { shown, kept } = stacksOf(cs, sc, f.source), all = shown.concat(kept);
+  askWanted(v);
+  const { cs, sc, root, ctx } = v, f = sc.sell, { shown: named, kept } = stacksOf(cs, sc, f.source), shown = wantedFirst(named, (r) => wantedEach(v, r.id)), all = shown.concat(kept);
   if (shown.length) readNamed(ctx, cs, sc, shown.map((r) => r.id));
   /* A STACK THAT WENT, LISTED OR NOT, HANDS ITS PLACE TO NO OTHER: the press stands under the pointer, and a second one listed the next stack
      whole (town review, Market 3). Nothing is picked then until the player picks. */
@@ -49,11 +66,11 @@ export function patchStacks(v) {
   }
   if (f.pick && f.readFor !== f.pick) { f.readFor = f.pick; readItem(ctx, cs, sc, f.pick); }
   rows(root.querySelector('[data-l="stacks"]'), all, {
-    key: (r) => r.id + (kept.includes(r) ? ':kept' : ''),
-    build: (r) => { const no = kept.includes(r); return rowEl(ctx, 'sell', r.id, no ? { title: notListableWords((sc.known.get(r.id) || {}).why) } : { 'data-hs-act': 'ms-pick', 'data-item': r.id }, [['n', 'r'], ['shop', 'r g is-acct'], ['low', 'r g is-sub']], { plain: no }); },
+    key: (r) => r.id + (kept.includes(r) ? ':kept' : wantedEach(v, r.id) !== null ? ':want' : ''),
+    build: (r) => { const no = kept.includes(r); return rowEl(ctx, 'sell', r.id, no ? { title: notListableWords((sc.known.get(r.id) || {}).why) } : { 'data-hs-act': 'ms-pick', 'data-item': r.id }, [['n', 'r'], ['shop', 'r g is-acct'], ['low', 'r g is-sub']], { plain: no, two: !no && wantedEach(v, r.id) !== null, wanted: true }); },
     patch: (li, r) => {
-      const s = sc.known.get(r.id) || null, bid = shopBid(cs, r.id, s), no = !!s && !s.listable;
-      setRow(li, itemName(r.id), '', no ? undefined : f.pick === r.id, no);
+      const s = sc.known.get(r.id) || null, bid = shopBid(cs, r.id, s), no = !!s && !s.listable, want = no ? null : wantedEach(v, r.id);
+      setRow(li, itemName(r.id), want === null ? '' : t('market.want_tip_k') + ' ' + gp(want), no ? undefined : f.pick === r.id, no);
       text(cell(li, 'n'), whole(r.qty)); text(cell(li, 'shop'), bid === null ? '–' : gp(bid));
       text(cell(li, 'low'), no ? t('market.mi_untradeable') : s && s.forSale && s.lowest !== null ? gp(s.lowest) : '–');
     },
@@ -62,13 +79,14 @@ export function patchStacks(v) {
 }
 
 export function patchOwnRares(v) {
-  const { cs, sc, root, ctx } = v, f = sc.sell, free = freeToSell(cs);
+  askWanted(v);
+  const { cs, sc, root, ctx } = v, f = sc.sell, free = wantedFirst(freeToSell(cs), (p) => rareWant(cs, p));
   if (!sc.pending && f.piece && free.length && !free.some((p) => p.id === f.piece)) { f.piece = null; f.rest = true; f.pask = ''; }
   if (!sc.pending && !f.piece && !f.rest) { f.piece = free.length ? free[0].id : null; f.pask = ''; }
   rows(root.querySelector('[data-l="own"]'), free, {
     key: (p) => p.id,
-    build: (p) => rowEl(ctx, 'sellp', p, { 'data-hs-act': 'mp-pick', 'data-piece': p.id }, [['lv', 'r'], ['shop', 'r g is-acct']], { two: true, rarity: p.rarity }),
-    patch: (li, p) => { setRow(li, pieceName(p), pieceSmall(p), f.piece === p.id); text(cell(li, 'lv'), levelCell(p)); text(cell(li, 'shop'), p.sell === null ? '–' : gp(p.sell)); },
+    build: (p) => rowEl(ctx, 'sellp', p, { 'data-hs-act': 'mp-pick', 'data-piece': p.id }, [['lv', 'r'], ['shop', 'r g is-acct'], ['want', 'r g is-sub']], { two: true, rarity: p.rarity }),
+    patch: (li, p) => { setRow(li, pieceName(p), pieceSmall(p), f.piece === p.id); text(cell(li, 'lv'), levelCell(p)); text(cell(li, 'shop'), p.sell === null ? '–' : gp(p.sell)); const w = rareWant(cs, p); text(cell(li, 'want'), w === null ? '–' : gp(w)); },
   });
   noneIn(root, 'own', free.length ? '' : t('market.mi_no_rares'));
 }
@@ -130,14 +148,13 @@ export const sellRareHtml = () => headHtml() + pieceColsHtml() + dealHtml(field(
 export function patchSellRare(v) {
   const { cs, sc, ctx, sheet } = v, f = sc.sell, free = freeToSell(cs), p = free.find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
   readLow(ctx, cs, sc, p);
-  readWants(ctx, cs, sc, p.id, free);
   const chips = pieceChips(r, p, last), chip = (c) => chips.find((x) => x.chip === c);
   /* the first price: this piece's own last one, else the one that matches the Shop. Once: a field the player cleared stays clear. */
   if (f.pfor !== p.id && chips.length) { f.pfor = p.id; if (f.pask === '') f.pask = String((chip('last') || chip('match') || chips[0]).ask); }
   const g = sc.gesture && sc.gesture.kind === 'plist' && sc.gesture.piece === p.id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;
   patchWell(sheet, ctx.doc, 'mp-ask', g ? g.ask : f.pask, off);
   patchChip(sheet, 'match', chip('match') ? t('market.mi_match_shop', { n: whole(chip('match').ask) }) : '', off); patchChip(sheet, 'last', chip('last') ? t('market.mi_my_last', { n: whole(chip('last').ask) }) : '', off);
-  const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null, best = wantEach(sc, p.id);
+  const low = f.low && f.low.key === p.slot + '|' + p.rarity ? lowestOther(f.low.rows, p) : undefined, top = f.ceil.has(p.id) ? f.ceil.get(p.id) : null, best = rareWant(cs, p);
   patchHead(sheet, pieceName(p), pieceKind(p), p.rarity);
   patchPieceCols(sheet, p, [[t('market.mi_market'), [[t('market.mi_lowest_like', { kind: pieceKind(p) }), low === undefined ? t('market.mi_loading') : low === null ? t('market.mi_nothing_listed') : gp(low), typeof low === 'number' ? 'gold' : ''],
     [t('market.mi_shop_pays'), p.sell === null ? t('market.never_yet') : gp(p.sell), p.sell === null ? '' : 'gold'], best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, top !== null ? [t('market.mi_max_price'), gp(top), 'gold'] : null]], partySec(v, p), originSec(p)]);

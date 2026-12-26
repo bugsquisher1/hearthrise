@@ -48,7 +48,7 @@
 :root[data-ui="iron"] .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 88px 92px 114px; }
 :root[data-ui="iron"] .mk-g-rares { grid-template-columns: 44px minmax(0, 1fr) 68px 76px 118px; }
 :root[data-ui="iron"] .mk-g-sell { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 108px; }
-:root[data-ui="iron"] .mk-g-sellp { grid-template-columns: 44px minmax(0, 1fr) 80px 118px; }
+:root[data-ui="iron"] .mk-g-sellp { grid-template-columns: 44px minmax(0, 1fr) 64px 104px 108px; }
 :root[data-ui="iron"] .mk-g-offers { grid-template-columns: 44px minmax(0, 1fr) 86px 102px 76px 118px; }
 :root[data-ui="iron"] .mk-g-mine { grid-template-columns: 44px minmax(0, 1fr) 106px 74px 88px 100px; }
 :root[data-ui="iron"] .mk-g-minep { grid-template-columns: 44px minmax(0, 1fr) 74px 92px 116px; }
@@ -77,6 +77,9 @@
 :root[data-ui="iron"] .mk-lr.is-long .mk-nm > b { font-size: var(--t-small); letter-spacing: -.01em; }
 :root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { white-space: normal; line-height: 1.05; }
 :root[data-ui="iron"] .mk-lr.is-long:not(.mk-g-hist) .mk-nm > small { display: none; }
+/* what another player wants (iron-sell.js): its price is the row's small line, so a long name goes smaller and keeps to one */
+:root[data-ui="iron"] .mk-lr.is-want .mk-nm > small { display: block; font-weight: 700; color: var(--k-mk-ink-gold); }
+:root[data-ui="iron"] .mk-lr.is-want.is-long .mk-nm > b { white-space: nowrap; line-height: 1.15; }
 :root[data-ui="iron"] .mk-lr > .g { font-weight: 700; color: var(--k-mk-ink-gold); }
 :root[data-ui="iron"] .mk-lr:not(.is-plain):hover { background: color-mix(in srgb, var(--k-map-slip) 38%, transparent); }
 :root[data-ui="iron"] .mk-lr.is-sel, :root[data-ui="iron"] .mk-lr.is-sel:hover { background: var(--k-mk-row); box-shadow: inset 3px 0 0 var(--k-map-wax), inset 0 -1px 0 var(--k-map-wax), inset 0 1px 0 var(--k-map-wax); }

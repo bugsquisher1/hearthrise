@@ -46,8 +46,8 @@ export const leafHtml = (kind, heads, list, o = {}) => '<div class="mk-lh mk-g-'
   + '<div class="mk-rows' + (o.cls ? ' ' + o.cls : '') + '"><ul data-l="' + list + '"' + (o.pick ? ' role="listbox"' : '') + ' aria-label="' + esc(o.label || heads[0][0]) + '"></ul><div class="mk-none" data-none="' + list + '" hidden><b></b></div>' + (o.more || '') + '</div>';
 
 /** One ledger row's element: its icon, its name over a small line, then its cells. `a` its attributes; cells: [[key, class, html]].
- * @param {{ two?: boolean, plain?: boolean, rarity?: string }} [o] */
-export const rowEl = (ctx, kind, icon, a, cells, o = {}) => element(ctx.doc, '<li class="mk-lr mk-g-' + kind + (o.two ? ' is-two' : '') + (o.plain ? ' is-plain' : '') + '"' + (o.plain ? '' : ' role="option" tabindex="-1"')
+ * @param {{ two?: boolean, plain?: boolean, rarity?: string, wanted?: boolean }} [o] */
+export const rowEl = (ctx, kind, icon, a, cells, o = {}) => element(ctx.doc, '<li class="mk-lr mk-g-' + kind + (o.two ? ' is-two' : '') + (o.two && o.wanted ? ' is-want' : '') + (o.plain ? ' is-plain' : '') + '"' + (o.plain ? '' : ' role="option" tabindex="-1"')
   + Object.entries(a || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('') + '><span class="mk-ic">' + itemIconHtml(ctx.glyphs, icon) + '</span><span class="mk-nm' + (o.rarity ? ' is-' + o.rarity : '')
   + '"><b></b>' + (o.two ? '<small></small>' : '') + '</span>' + cells.map(([k, c, h]) => '<span class="' + (c || '') + '" data-c="' + k + '">' + (h || '') + '</span>').join('') + '</li>');
 export const cell = (li, k) => li.querySelector('[data-c="' + k + '"]');

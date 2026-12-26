@@ -26,6 +26,8 @@
 //         window, the deal beside its goods and three rows of the ledger over them; two leaves one over the other stand on a single page (town review T134)
 //   IM-15 a Rare another player's Wanted would take: the Wanted stands as a row, a price it meets says what the server pays (its price, no fee), a dearer
 //         one is a listing; List Again fills no more than Storage holds
+//   IM-16 what another player wants stands first in Sell with its price under its name, a Rare's in its own column, one read an opening; one the Shop
+//         matches is not named; and the item's window from the bag says it beside the Shop's price
 //   IM-12 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
 //   IM-14 a small laptop (1366×641), in town and in a hunt, in three languages: the deal and its press in view on every tab that has one
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; the same with the switch off (1803)
@@ -34,7 +36,7 @@
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
-// mutant-anchors: src/data/text/shop.js src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js src/shell/windows/market/iron-sell.js src/shell/windows/market/sell.js src/shell/windows/market/state.js src/shell/market-watch.js src/styles/iron-hud.css
+// mutant-anchors: src/data/text/shop.js src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js src/shell/windows/market/iron-sell.js src/shell/windows/market/sell.js src/shell/windows/market/state.js src/shell/market-watch.js src/styles/iron-hud.css src/shell/windows/inventory/iron-item.js
 // ════════════════════════════════════════════════════════════════════════
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -80,8 +82,9 @@ function stub(s, o = {}) {
     if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: o.back ? [o.back, ...HISTORY] : o.dear ? HISTORY.concat({ at: at(-1), hero: 0, what: 'listed', item_id: DEAR, qty: 1, gold: -315, each: 31500 }) : HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
     if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
     if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || o.items || ['wolf_pelt']).map(sum) };
-    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' && !s.soldOut ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
+    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' && !s.soldOut ? ASKS : [], bids: o.goods && o.goods[m.item] ? { orders: 1, qty: 9, best_each: o.goods[m.item] } : o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
     if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: o.long ? LONG : HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
+    if (verb === 'market_wants' && o.goods) return { ok: true, wants: Object.fromEntries((m.items || []).filter((x) => o.goods[x]).map((x) => [x, { best_each: o.goods[x], qty: 9, orders: 1 }])) };
     if (verb === 'market_piece_wants' && o.pays) return { ok: true, wants: { [o.pays[0]]: { best: o.pays[1], orders: 1 } } };
     if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
     if (verb === 'market_buy' && o.last) { s.soldOut = true; if (o.last === 'gone') return { ok: false, verb, error: 'gone' }; }
@@ -389,6 +392,28 @@ async function checks(overrides, shots, opts) {
         await end('IM-10', A);
       }
     }
+    if (runs('IM-16')) {
+      const A = await start('IM-16', { own: OWN, pays: [OWN.pieces[0].id, 12000], goods: { wolf_pelt: 45, slime_gel: 5 } });
+      if (A) {
+        const { page, s } = A;
+        await tab(page, 'sell'); await page.click(W + '[data-from="storage"]'); await page.waitForTimeout(700);
+        const list = await rowsOf(page, 'stacks'), named = list.filter((x) => /Wanted/.test(x));
+        if (!/^Wolf Pelt Wanted 45 gp 30 /.test(list[0] || '') || named.length !== 1) fails.push('IM-16 Sell with a Wanted at 45 for a pelt and one at the Shop\'s 5 for a gel lists ' + JSON.stringify(list.slice(0, 4)));
+        await page.click(W + '[data-from="pieces"]'); await page.waitForTimeout(500);
+        const rare = await rowsOf(page, 'own');
+        if (!/12,000 gp$/.test(rare[0] || '')) fails.push('IM-16 a Rare a Wanted would take lists as ' + JSON.stringify(rare));
+        const n = [bodies(s, 'market_wants').length, bodies(s, 'market_piece_wants').length];
+        if (n.join() !== '1,1') fails.push('IM-16 one opening asked [market_wants, market_piece_wants] ' + n);
+        await page.keyboard.press('m'); await openWin(page, 'b', 'inventory');
+        await wait(page, () => !!document.querySelector('[data-hs-win="inventory"] li[data-item="slime_gel"]'), null, 5000);
+        A.s.answer = { 'hr-accrue': stub(A.s, { own: OWN, pays: [OWN.pieces[0].id, 12000], goods: { slime_gel: 90 } }) };
+        await page.keyboard.press('b'); await page.waitForTimeout(400); await openWin(page, 'b', 'inventory');
+        const face = async (sel) => { const e = await page.$('[data-hs-win="inventory"] ' + sel); if (!e) return 'no ' + sel; await e.click(); await page.waitForTimeout(700); return page.evaluate(() => (document.querySelector('.iv-item .it-head') || {}).innerText || ''); };
+        const rareHead = (await face('li[data-piece]')).replace(/\s+/g, ' ');
+        if (!/Wanted 12,000 gp/.test(rareHead)) fails.push('IM-16 a wanted Rare\'s window reads: ' + rareHead);
+        await end('IM-16', A);
+      }
+    }
     if (runs('IM-15')) {
       const A = await start('IM-15', { own: OWN, pays: [OWN.pieces[0].id, 12000], back: { at: at(-0.1), hero: 0, what: 'returned', item_id: 'wolf_pelt', qty: 45, gold: 0, reason: 'expired' } });
       if (A) {
@@ -497,6 +522,10 @@ const MUTANTS = [
   ['IM-10 the press asks another price than its label', 'src/shell/windows/market/sell-pieces.js', 'f.pask = String(c.ask);', 'f.pask = String(c.ask + 1);'],
   ['IM-10 the line after a purchase is cut', 'src/styles/iron-market.css', 'white-space: normal; text-wrap: balance; color: var(--k-value); }', 'white-space: nowrap; color: var(--k-value); }'],
   ['IM-7 two Wanted listings read as one', 'src/shell/windows/market/iron-parts.js', "(bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold)", 'gold'],
+  ['IM-16 a wanted stack stays in its alphabetical place', SELL, 'return w.length ? w.concat(', 'return 0 ? w.concat('],
+  ['IM-16 a wanted stack does not say its price', SELL, "want === null ? '' : t('market.want_tip_k') + ' ' + gp(want)", "''"],
+  ['IM-16 a Wanted the Shop matches is named', SELL, '(bid === null || each > bid) ? each : null', 'true ? each : null'],
+  ['IM-16 the item\'s window keeps quiet about a Wanted', 'src/shell/windows/inventory/iron-item.js', 'if (want && (price', 'if (0 && (price'],
   ['IM-15 a Rare\'s sheet leaves out another player\'s Wanted', SELL, "best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, ", ''],
   ['IM-15 a Rare a Wanted takes at once is charged the listing fee', SELL, 'sold = best !== null && ask > 0 && ask <= best', 'sold = false'],
   ['IM-15 List Again fills more than Storage holds', 'src/shell/windows/market/ledger.js', 'back && held ? Math.min(back, held.qty) : back', 'back'],

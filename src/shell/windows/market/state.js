@@ -14,7 +14,7 @@ import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '.
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
 import { historyRowOf, offersOf } from '../../market-news.js';
 import { bidsOf, wantedOf, critOf } from '../../market-wanted.js';
-import { pieceWantsOf } from '../../market-demand.js';
+import { pieceWantsOf, demandOpened } from '../../market-demand.js';
 import { takeStack, noteTrading } from '../market-door.js';
 import { readOffers } from '../../../session/offer-intents.js';
 import { offersNow } from '../../../session/offer-view.js';
@@ -311,6 +311,7 @@ function readOpen(ctx, cs, sc) {
   if (sc.rares.rows) out.push(readRares(ctx, cs, sc));
   sc.sell.low = null;
   sc.sell.wants = null;
+  demandOpened(cs, 'market', true);   // the Sell list's Wanted (iron-sell.js), asked by its next paint
   return Promise.all(out);
 }
 

@@ -2,8 +2,8 @@
 // src/shell/item-menu.js — THE RIGHT-CLICK MENU OF AN ITEM ITS OWN WINDOW HAS NO MENU FOR (Tyler 2026-12-26: a right-click does something or nothing,
 // the same everywhere): the Shop, the Market, the Hunt Report, Loadouts, Work, the Bestiary, a link in Chat. The Inventory and Storage have their own.
 //
-//   openItemMenu(ctx, ev)   the menu for what is under the press, if it is one of these. Nothing to offer: no menu. watch-doors.js fetches this file on
-//                           the first press no window took.
+//   openItemMenu(ctx, el, place)   the menu for what is under the press. Nothing to offer: no menu. watch-doors.js fetches this file on the first
+//                           right-click no window took, or the first finger held on one.
 //     an item (data-item, data-it, or a Rare of the account's by data-piece or the Shop's data-good):
 //                             Buy, Sell         on the Shop's shelf and counter: picks it there, where its price and its own press are
 //                             Item Details      a thing this hero holds or wears, open in the Inventory (?ui=iron)
@@ -77,14 +77,12 @@ function pageEntries(ctx, kind, id, name) {
   return page ? { title: name, list: [[t('carry.book'), () => { ctx.wm.goTo(page.win, page); ctx.refresh(page.win); }]] } : null;
 }
 
-export function openItemMenu(ctx, ev) {
-  const el = ev.target.closest('[data-item],[data-piece],[data-it],[data-monster],[data-hunt]');
-  if (!el) return;
+export function openItemMenu(ctx, el, place) {
   const mon = el.getAttribute('data-monster'), hunt = el.getAttribute('data-hunt');
   const m = mon && MONSTERS[mon] ? pageEntries(ctx, 'creature', mon, MONSTERS[mon].name) : hunt && HUNT_INDEX[hunt] ? pageEntries(ctx, 'ground', hunt, HUNT_INDEX[hunt].name) : itemEntries(ctx, el);
   if (!m || !m.list.length) return;
   hideTip(ctx.doc);
-  openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(m.title) + '</b>' + m.list.map(([words], i) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + i + '">' + esc(words) + '</button>').join(''), { x: ev.clientX, y: ev.clientY }, {
+  openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(m.title) + '</b>' + m.list.map(([words], i) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + i + '">' + esc(words) + '</button>').join(''), place, {
     label: m.title, alive: () => el.isConnected, onClose: () => {},
     onAct: (i) => { closeFloatMenu(ctx.doc); m.list[Number(i)][1](); },
   });

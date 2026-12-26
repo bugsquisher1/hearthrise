@@ -349,7 +349,9 @@
   background: var(--bg-2); border: var(--art-3) solid transparent; border-image: url('../../assets/ui/steel-frame-thin.png') 3 / var(--art-3) stretch; image-rendering: pixelated;
   font-family: var(--f-ui); font-size: var(--t-micro); line-height: 1.35; color: var(--ink); }
 .hs-launch-name { font-weight: 700; }
-.hs-launch { -webkit-touch-callout: none; }
+.hs-launch, [data-item], [data-piece], [data-it], [data-monster], [data-hunt] { -webkit-touch-callout: none; }
+/* a finger held on one opens its menu, not a selection */
+[data-item], [data-piece], [data-it], [data-monster], [data-hunt] { -webkit-user-select: none; user-select: none; }
 /* ── A GROUP'S MENU (launcher.js barPlan; Tyler 2026-11-16, the row had grown to 19 icons): the group's icon is a launcher like any
    other, lit while one of its windows is open; its menu hangs under it, right-aligned to it, a Forged Steel popup (the thin frame,
    solid). One line a window: its glyph, its name, its key. The open window's line carries the picked row's gold bar. */

@@ -564,10 +564,10 @@ export const ABILITIES = Object.freeze([
        BRAND    Storm, one target, a kill gives 4 mana back. 10 mana, 8 s.
        REAVE    Necrotic, one target, 30% of the HP it took comes back as HP. 12 mana, 10 s.
      THE WAND'S PAIR, on Fireball's 3x3 (Fireball [7, 12], 25 mana, 8 s; Hoarfrost [5, 9], 22 mana, 10 s).
-       UPDRAFT  Storm, an area under Fireball's damage, 3 mana back for each monster it hits. 22 mana, 10 s.
+       THUNDERHEAD  Storm, an area under Fireball's damage, 3 mana back for each monster it hits. 22 mana, 10 s.
        BLIGHT   Necrotic, an area, everything it hits Withered (statuses.js: a monster heals half as much for 6 s). 25 mana, 10 s. Its
-                damage is under Updraft's (the designer: its worth is Withered, and the Mage is already ahead).
-     Mana, cooldowns and returns PROPOSED by the designer (B3); the damages are the designer's §6 rulings (Updraft [5, 9] stands, Blight
+                damage is under Thunderhead's (the designer: its worth is Withered, and the Mage is already ahead).
+     Mana, cooldowns and returns PROPOSED by the designer (B3); the damages are the designer's §6 rulings (Thunderhead [5, 9] stands, Blight
      about [4, 7]) and, for the sword's pair, MEASURED to its band (Brand about +5% Level XP an hour for a lone sword on a neutral monster,
      the pair at most +10%) in tools/balance-sim/elements-6b-table.mjs (lane/d-elements-6b-rulings, 6 seeds x 2 h, paired, --neutral).
      At the ruled [5, 9] Brand lost 6-8% in place of Flame Strike, so it is [7, 13]: -1.3% / -1.5% in place of Flame Strike (Melee 25 /
@@ -575,15 +575,15 @@ export const ABILITIES = Object.freeze([
      bar order, never more. [8, 14] crossed +10% at 40. Power Strike never scales and a rune strike does, so the gain on its turn grows
      with Melee: re-read at a higher band before going live.
      UNDER THE SPELL RULE (lane/c-spell-rule, 2026-11-21) each damage is a share of the caster's own blow, converted at its Level 60 worth
-     (Brand and Reave on the sword's, in Flame Strike's proportion: [7, 13] and [5, 9] of its [8, 14]; Updraft and Blight on the wand's,
-     in Hoarfrost's: [5, 9] and [4, 7] of its [5, 9]). Their sizes inside the bar budget, and Updraft's and Blight's stand-ins, are lane
+     (Brand and Reave on the sword's, in Flame Strike's proportion: [7, 13] and [5, 9] of its [8, 14]; Thunderhead and Blight on the wand's,
+     in Hoarfrost's: [5, 9] and [4, 7] of its [5, 9]). Their sizes inside the bar budget, and Thunderhead's and Blight's stand-ins, are lane
      L44's (32-spell-audit.md C1, E). */
   ...(NECROTIC_STORM.live ? [
     ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield'], party: ['tank'], replaces: ['flame_strike', 'power_strike'], lane: 'offense', cdMs: 8000, mana: 10,
       rune: 'chalked_storm_rune', unlock: 25, target: 'enemy', hitPm: 1270, base: [7, 13], element: 'storm', manaPerKill: 4, magicXpMult: 250, versions: [10, 12, 14, 17, 21] }),
     ab({ id: 'reave', n: 'Reave', type: 'rune', disciplines: ['shield'], party: ['tank'], replaces: ['flame_strike', 'power_strike'], lane: 'offense', cdMs: 10000, mana: 12,
       rune: 'chalked_bone_rune', unlock: 40, target: 'enemy', hitPm: 890, base: [5, 9], element: 'necrotic', leechPm: 300, magicXpMult: 250, versions: [12, 14, 17, 21, 25] }),
-    ab({ id: 'updraft', n: 'Updraft', type: 'area', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_storm_rune', unlock: 25,
+    ab({ id: 'updraft', n: 'Thunderhead', type: 'area', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 22, rune: 'chalked_storm_rune', unlock: 25,
       target: 'area', hitPm: 530, base: [5, 9], element: 'storm', manaPerHit: 3, magicXpMult: 1600, versions: [22, 26, 32, 38, 46] }),
     ab({ id: 'blight', n: 'Blight', type: 'area', disciplines: ['destruction'], lane: 'offense', cdMs: 10000, mana: 25, rune: 'chalked_bone_rune', unlock: 40,
       target: 'area', hitPm: 420, base: [4, 7], element: 'necrotic', status: 'withered', magicXpMult: 1600, versions: [25, 30, 36, 43, 52] }),

@@ -448,7 +448,7 @@ export const SIGNATURES = Object.freeze({
     also: { of: ['last_page'], to: 'cursed' }, reacts: [] }),
   /* THE FIRST THAT MOVES A MONSTER (Tyler, 2026-12-25: "yep fireball is sick"; #56 to #58 are kept for the Scythe, the Javelin and the Grimoire).
      The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */
-  bellowsmouth_wand: sig({ id: 'bellowsmouth_wand', n: 59, name: 'Bellowsmouth Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
+  bellowsmouth_wand: sig({ id: 'bellowsmouth_wand', n: 59, name: 'Updraft', slot: 'weapon', weapon: 'magic', move: 'fireball',
     home: { kind: 'monster', id: 'the_old_furnace' }, best: { seat: 'mage', ground: 'greenfire_smelter' },
     tip: 'Fireball or Hailfall: lifts enemies within 4 tiles, pulls them into the blast and Stuns them until the spell lands (once every 30s). Bosses, Brutes and Warders are not lifted',
     gathers: { of: 'fireball', r: 4, holdMs: 200, clockMs: 30000 }, reacts: [] }),

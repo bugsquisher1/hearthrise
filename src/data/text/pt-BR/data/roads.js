@@ -71,7 +71,7 @@ export const ROADS = {
   'Wide Swing': 'Golpe Amplo',
   'Quick Haft': 'Cabo Ligeiro',
   'Clean Stroke': 'Golpe Limpo',
-  'Let Fly': 'Arremesso Duplo',
+  'Let It Fly': 'Deixa Voar',
   'Old Scars': 'Velhas Cicatrizes',
   'Last One Up': 'Último de Pé',
   'Red Meal': 'Refeição Vermelha',

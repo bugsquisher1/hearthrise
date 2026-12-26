@@ -85,7 +85,7 @@ const THE_DROPS = Object.freeze({
   bellstone_cut: [54],
   /* Klappa's Klub (Tyler, 2026-12-24), its own item and its own hours */
   meadowbrook_thicket: [55],
-  /* the Bellowsmouth Wand (2026-12-25) */
+  /* Updraft (2026-12-25) */
   greenfire_smelter: [59],
   /* the Chain Scythe's two; the Javelin's (57, 61) and the Grimoire's (58, 62) join the grounds above (Tyler, 2026-12-25: "i kind of like all 6") */
   hobbs_fell: [56], ash_gardens: [60],

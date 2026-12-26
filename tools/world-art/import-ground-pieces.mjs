@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// tools/world-art/import-ground-pieces.mjs — THE REDRAWN GROUNDS' OWN PIECES (art/world-src/gen-2026-12-25-cellar, gen-2026-12-26-sewer, gen-2026-12-26-farm, -thicket, -glade) → art/world/<set>.
+// tools/world-art/import-ground-pieces.mjs — THE REDRAWN GROUNDS' OWN PIECES (art/world-src/gen-2026-12-25-cellar, gen-2026-12-26-sewer, gen-2026-12-26-farm, -thicket, -glade, -noon) → art/world/<set>.
 // Each pick cut to its opaque box (width padded even so the anchor centres), anchored bottom-centre, pixels unscaled, a palette-locked
 // pick declared `native` (lock.mjs importMaterial). Repeatable. Then: build.mjs --set <set>.
 //
-//   node tools/world-art/import-ground-pieces.mjs [mill|sewer|stead|forest|glade]
+//   node tools/world-art/import-ground-pieces.mjs [mill|sewer|stead|forest|glade|warren]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodePNG, encodePNG, createImage, blit } from './png.mjs';
@@ -12,9 +12,13 @@ import { importMaterial } from './lock.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const SRC = 'art/world-src/gen-2026-12-';
-const MC = 'a7239316-1bd9-4861-905f-d0a9cd6c9ec7', SW = '12c5ba2e-ee29-40e8-b05b-b7fee197adac', FM = '4f7c7173-f1da-408c-9020-eeb5cf5c0c77', TH = 'df19f0f1-47c1-4153-8acb-702a3c570ad7', GL = '7304dfb8-58b5-45c1-a695-20b462279c49';   // the props sheets
+const MC = 'a7239316-1bd9-4861-905f-d0a9cd6c9ec7', SW = '12c5ba2e-ee29-40e8-b05b-b7fee197adac', FM = '4f7c7173-f1da-408c-9020-eeb5cf5c0c77', TH = 'df19f0f1-47c1-4153-8acb-702a3c570ad7', GL = '7304dfb8-58b5-45c1-a695-20b462279c49',
+  CW = 'd833a8e3-1c76-4e85-80f6-cafc0c023ca1', GS = '54d1c587-4d45-47d1-9df4-10e7ea3ecb7a';   // the props sheets
+/* one lump of ore drawn once, its metal poured again: copper as drawn, iron, gold */
+const IRON = { '#f2a03a': '#8a9aa8', '#ffd36a': '#c4ccd2', '#b5835f': '#5c6c7a', '#a8743a': '#4a4d54', '#c49a5c': '#8a9aa8', '#dcae86': '#c4ccd2', '#7a4f26': '#3a4652', '#cfa25c': '#8a9aa8', '#8a6440': '#5c6c7a' };
+const GOLD = { '#f2a03a': '#e8c547', '#b5835f': '#cfa25c', '#c49a5c': '#e8c547', '#dcae86': '#ffd36a', '#8a6440': '#a8743a' };
 
-/* set → its source folder and pieces: id → [pick (under src), class, material if not palette-locked, PixelLab id (note.json beside the picks), footprint if not one tile] */
+/* set → its source folder and pieces: id → [pick (under src), class, material if not palette-locked, PixelLab id (note.json beside the picks), footprint if not one tile, { to: colors poured again, off: boxes [x, y, w, h] of the cut pick wiped }] */
 export const GROUND_PIECES = Object.freeze({
   mill: { of: 'The Mill Cellar', src: SRC + '25-cellar', pieces: {
   mc_grain_drift: ['sheet/props/c00.png', 'decal', 'cloth', MC],
@@ -85,7 +89,36 @@ export const GROUND_PIECES = Object.freeze({
   mg_copper_rock: ['sheet/props/c06.png', 'wagon', 'stone', GL],
   mg_moss_log: ['sheet/props/c15.png', 'decal', 'wood', GL],
   } },
+  warren: { of: 'The Coppercap Warrens', src: SRC + '26-noon', pieces: {
+  cw_melting_pot: ['cw/melting_pot.png', 'building', 'wood', '2c144bf6-3cf3-4252-82a3-4d6bfc432ac5', [1, 2]],
+  /* the drawing has a goblin at the crank, who would never move: he is wiped off it */
+  cw_windlass: ['cw/windlass.png', 'heap', 'wood', 'f5fd0be7-a9c6-4045-81b0-c44b6b6388f8', [2, 1], { off: [[0, 0, 20, 48], [20, 0, 11, 13], [20, 13, 10, 8]] }],
+  cw_ore_cart: ['cw/ore_cart.png', 'heap', 'wood', '790f0118-1ef5-44e6-9d13-67027fb4e1aa'],
+  cw_lantern_post: ['sheet/cw/c08.png', 'fixture', 'wood', CW],
+  cw_ore_lumps: ['sheet/cw/c09.png', 'wreck', 'stone', CW],
+  cw_ore_lumps_iron: ['sheet/cw/c09.png', 'wreck', 'stone', CW, [1, 1], { to: IRON }],
+  cw_ore_lumps_gold: ['sheet/cw/c09.png', 'wreck', 'stone', CW, [1, 1], { to: GOLD }],
+  cw_coal_heap: ['sheet/gs/c03.png', 'wreck', 'stone', GS],
+  cw_ore_chips: ['sheet/cw/c01.png', 'decal', 'stone', CW],
+  cw_green_rocks: ['sheet/cw/c02.png', 'decal', 'stone', CW],
+  cw_green_boulders: ['sheet/cw/c10.png', 'wagon', 'stone', CW],
+  cw_pot_stack: ['sheet/cw/c03.png', 'wagon', 'wood', CW],
+  cw_pot_stack_tall: ['sheet/cw/c11.png', 'wagon', 'wood', CW],
+  cw_timber_stack: ['sheet/cw/c04.png', 'wagon', 'wood', CW],
+  cw_pick_barrel: ['sheet/cw/c05.png', 'wagon', 'wood', CW],
+  cw_pick_crate: ['sheet/cw/c13.png', 'wagon', 'wood', CW],
+  cw_stew: ['sheet/cw/c14.png', 'wagon', 'wood', CW],
+  cw_bone_heap: ['sheet/cw/c07.png', 'decal', 'wood', CW],
+  } },
 });
+
+/** The pick with `off` boxes of it wiped and its colors poured `to` others. */
+function rework(img, { to = {}, off = [] }) {
+  const hex = (k) => '#' + [0, 1, 2].map((c) => img.data[k + c].toString(16).padStart(2, '0')).join('');
+  for (const [x, y, w, h] of off) for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) img.data[(b * img.width + a) * 4 + 3] = 0;
+  for (let k = 0; k < img.data.length; k += 4) { const v = img.data[k + 3] >= 128 && to[hex(k)]; if (v) img.data.set(v.match(/[0-9a-f]{2}/g).map((n) => parseInt(n, 16)), k); }
+  return img;
+}
 
 /** The pick's opaque box as a padded-even frame. */
 function cut(img) {
@@ -99,8 +132,9 @@ function cut(img) {
 
 export function importPieces(set) {
   const dir = join(ROOT, ART_DIR, set), { of, src, pieces } = GROUND_PIECES[set];
-  for (const [id, [pick, klass, material, lab, footprint]] of Object.entries(pieces)) {
-    const img = cut(decodePNG(readFileSync(join(ROOT, src, pick))));
+  for (const [id, [pick, klass, material, lab, footprint, more]] of Object.entries(pieces)) {
+    let img = cut(decodePNG(readFileSync(join(ROOT, src, pick))));
+    if (more) img = cut(rework(img, more));
     writeFileSync(join(dir, id + '.png'), encodePNG(img));
     const sc = {
       id, class: klass, style: 's1', material: importMaterial(img, material), source: id + '.png',

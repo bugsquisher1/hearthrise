@@ -427,7 +427,7 @@ function standingOf(map, book, tables, T) {
  * @param {object} book      createBook()
  * @param {{hero: {x:number,y:number}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
  *          units?: object[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
- *          stillIdle?: boolean, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
+ *          stillIdle?: boolean, edges?: {over: string|null, chosen: string|null, strong: boolean}, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null, bits?: 'full'|'less'|'off'}} state
  *                           hero in tile coords (fractional while moving); t = ms clock for idle clips; stillIdle: idle clips hold frame 0;
  *                           marks: a hunt's danger marks (src/hunt-view/spell-marks.js), drawn on the ground under every actor (mark-shapes.js);
@@ -441,7 +441,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   const k = T / 32;
   const heroId = heroBuilding(map.buildings, hero);
   const near = (x, y, w, h) => x < view.ox + view.w + 2 * T && y < view.oy + view.h + 2 * T && x + w > view.ox - 2 * T && y + h > view.oy - 2 * T;
-  const decals = [], shadows = [], stand = [], raised = [];
+  const decals = [], shadows = [], contacts = [], stand = [], raised = [];
   let seq = 0;
   /* THE MAP'S LIFE (core/ambient.js): water light under everything standing, smoke and sparks over the roofs; state.lifeTint is the Great
      Hearth's smoke under the flame the server names (src/world/hearth-burn.js: its pour and the chest's puff) */
@@ -544,7 +544,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
   }
 
-  const plates = [], bars = [], floats = [], bubbles = [], badges = [], effects = [], points = map.lights.map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint }));
+  const plates = [], bars = [], floats = [], bubbles = [], badges = [], effects = [], points = map.lights.map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint, flame: l.flame }));
   let target = null;
   const aims = [];
   /* Where a placed thing's head is: the anchor column and the row its art's height reaches. */
@@ -583,6 +583,14 @@ export function composeFrame(map, book, state, view, tables, T) {
       Object.assign(d, { cut: [feet - RIDER_CUT.up, RIDER_CUT.rows] });
       const over = ride.id + '_front', art = book.has(over) && book.sprite(over).anims.walk.dirs[on.dir];
       if (art) place(over, u.x, u.y, Object.assign({ i: seat.i }, on));
+    }
+    /* A HERO STANDS OUT (render/hero-rim.js): its rim, and the dark spot right under its feet. Whoever wears a hero's name plate is one */
+    const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : null;
+    if (who) {
+      const edges = state.edges || {}, key = who === 'self' ? 'self' : edgeKey(u.ref), picked = !!key && (key === edges.over || key === edges.chosen);
+      d.rim = (picked ? 'picked-' + who : who === 'peer' && (map.kind === 'hunt' || u.party) ? 'party' : who) + (edges.strong ? '+' : '');
+      const { shadow: own, anchor: at } = book.sprite(u.id);
+      if (own && own.kind === 'ellipse' && !ride && !u.hop) { const e = ellipseShadow(own, d.x + at[0], d.y + at[1]); contacts.push({ cx: e.cx, cy: e.cy - 1, w: Math.round(own.w * 0.62), h: Math.max(3, Math.round(own.h * 0.55)) }); }
     }
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.
@@ -731,7 +739,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       blend: s.blend === 'add' ? 'add' : 'over', angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
-  return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
+  return { heroBuilding: heroId, decals, shadows, contacts, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
     plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits }) : null };
@@ -744,7 +752,13 @@ export function hitsUnder(list, X, Y) {
   if (list.raised.some((d) => d.kind === 'roof' && d.alpha > 0.5 && under(d))) return [];
   return list.fx.filter((d) => d.shade && under(d)).concat(list.sprites.filter(under).reverse(), list.decals.filter(under).reverse())
     .filter((d) => d.kind !== 'wall' && d.kind !== 'stub' && d.kind !== 'door' && d.kind !== 'life')
-    .map((d) => ({ id: d.id, tx: d.tx, ty: d.ty, ref: d.ref }));
+    .map((d) => Object.assign({ id: d.id, tx: d.tx, ty: d.ty, ref: d.ref }, d.rim && /self/.test(d.rim) ? { self: true } : null));
+}
+
+/** Which hero a thing on the ground is, for its edge (src/world/hero-edges.js): its account and slot, or null when it is no hero. */
+export function edgeKey(ref) {
+  const p = ref && ref.player;
+  return p ? (p.id || p.name) + ':' + p.slot : null;
 }
 
 /* VW-07: an HP bar's tone by how full it is. */

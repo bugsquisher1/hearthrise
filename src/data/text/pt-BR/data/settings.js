@@ -127,6 +127,8 @@ export const SETTINGS = {
   'Strong Abilities Only': 'Só Habilidades Fortes',
   'Basic Attack Effects': 'Efeitos de Ataque Básico',
   'Marks and sparks from basic attacks. Arrows, bolts and numbers always show.': 'Marcas e faíscas dos ataques básicos. Flechas, virotes e números sempre aparecem.',
+  'Stronger Hero Outlines': 'Contornos de Heróis Mais Fortes',
+  'Brighter outlines around heroes, in town and on hunts.': 'Contornos mais claros em volta dos heróis, na cidade e nas caçadas.',
   'Particles': 'Partículas',
   'Small pieces that fly off a hit, and dust and pollen in the air.': 'Fragmentos que saltam a cada golpe, além de poeira e pólen no ar.',
   'Flashing Effects': 'Efeitos Piscantes',

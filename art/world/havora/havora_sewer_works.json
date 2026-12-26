@@ -2,15 +2,15 @@
   "id": "havora_sewer_works",
   "class": "lot",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "havora_sewer_works.png",
   "frame": [
-    448,
-    367
+    420,
+    336
   ],
   "anchor_px": [
-    224,
-    366
+    210,
+    335
   ],
   "footprint": [
     14,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "e8502e0a-c37e-4bca-880b-e883b0b28268",
-    "seed": 611,
-    "size": [
-      448,
-      384
+    "tool": "generate-image-v2",
+    "job": "e8a9a431-01e8-4474-b7ab-6e77d4a7d7d7",
+    "seed": 1005,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_sewer_works-b.png"
   },
   "notes": "The sewer works (plan x44-57 y56-65): stone pump house, iron water wheel and pipes, sluice grates, vent chimney. The Sewer's grate is in its yard (sites.js floor_grate)."
 }

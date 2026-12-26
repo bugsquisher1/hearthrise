@@ -2,15 +2,15 @@
   "id": "havora_home_p05",
   "class": "lot",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_home_p05.png",
   "frame": [
-    384,
-    297
+    370,
+    288
   ],
   "anchor_px": [
-    192,
-    296
+    185,
+    287
   ],
   "footprint": [
     12,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "a0d9f1f8-493c-4226-b582-4c5e0ec2f252",
-    "seed": 605,
-    "size": [
-      384,
-      320
+    "tool": "generate-image-v2",
+    "job": "3cec2031-ff5d-496f-acad-942495005afe",
+    "seed": 1014,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p05-b.png"
   },
   "notes": "Home P05 (plan x36-47 y38-45), NW shacks: tinker's shack against a ruined wall, sail-tarp roof, awning workbench, cat."
 }

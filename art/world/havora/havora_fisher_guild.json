@@ -2,15 +2,15 @@
   "id": "havora_fisher_guild",
   "class": "lot",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_fisher_guild.png",
   "frame": [
     496,
-    316
+    320
   ],
   "anchor_px": [
     248,
-    315
+    319
   ],
   "footprint": [
     16,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "3486e113-e53b-4f6a-94c0-9ed1751343df",
-    "seed": 612,
-    "size": [
-      512,
-      384
+    "tool": "generate-image-v2",
+    "job": "befd5fc7-c9f8-4d87-b18e-57011d9fb668",
+    "seed": 1106,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town4/havora_fisher_guild-c.png"
   },
   "notes": "The fishers' guild (plan x66-81 y78-87): tarred timber hall, drying nets, fish sign, salted-fish barrels, upturned rowboat."
 }

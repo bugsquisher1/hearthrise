@@ -2,15 +2,15 @@
   "id": "havora_home_p09",
   "class": "lot",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_home_p09.png",
   "frame": [
-    354,
-    303
+    266,
+    235
   ],
   "anchor_px": [
-    177,
-    302
+    133,
+    234
   ],
   "footprint": [
     12,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "19dc7039-2988-4c65-a021-787db9479b7c",
-    "seed": 609,
-    "size": [
-      384,
-      320
+    "tool": "generate-image-v2",
+    "job": "0ac48938-7467-4529-af8e-c62fcda3a228",
+    "seed": 1016,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p09-b.png"
   },
   "notes": "Home P09 (plan x68-79 y50-57), town lot: half-timbered cottage, clay tile roof, window boxes, walled front garden."
 }

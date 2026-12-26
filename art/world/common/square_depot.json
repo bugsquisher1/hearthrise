@@ -2,15 +2,15 @@
   "id": "square_depot",
   "class": "hall",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "square_depot.png",
   "frame": [
-    384,
-    302
+    328,
+    275
   ],
   "anchor_px": [
-    192,
-    301
+    164,
+    274
   ],
   "footprint": [
     11,
@@ -27,19 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "a43f4d65-e3f4-4fc9-b86a-c1b4e72b0dfd",
-    "seed": 402,
-    "size": [
-      384,
-      320
-    ],
-    "cost": 25,
-    "style": "common/smithy",
+    "tool": "generate-image-v2",
+    "job": "0e6dcbc4-9de3-4d11-9c56-75a8bbc08581",
+    "seed": 1001,
     "references": [
-      "common/smithy",
-      "great_hearth design D"
-    ]
+      "hearth3"
+    ],
+    "source": "gen-2026-12-25-town/town2/square_depot-b.png"
   },
   "notes": "Hearth Square depot (Storage): stone storehouse, two iron-bound doors, key emblem, loft hoist (designer rev 2: depot x108-129 y60-73, counters on y59). Sample of the square ring. STAGED."
 }

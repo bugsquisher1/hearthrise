@@ -2,15 +2,15 @@
   "id": "havora_home_p02",
   "class": "lot",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_home_p02.png",
   "frame": [
-    378,
-    297
+    316,
+    250
   ],
   "anchor_px": [
-    189,
-    296
+    158,
+    249
   ],
   "footprint": [
     12,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "3e788917-7815-4945-9fcc-2831cc138146",
-    "seed": 602,
-    "size": [
-      384,
-      320
+    "tool": "generate-image-v2",
+    "job": "f23dfe17-398d-44f3-a6db-176bce89c7ec",
+    "seed": 1011,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p02-b.png"
   },
   "notes": "Home P02 (plan x30-41 y16-23), NW shacks: two-room board shack, tin-patched thatch, goat pen, chickens, wattle fence."
 }

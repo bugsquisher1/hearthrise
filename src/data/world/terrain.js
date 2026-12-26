@@ -66,16 +66,17 @@ export const MATERIALS = Object.freeze({
 
 /* 'span' and 'bridge' (laid over water or a gap) are walked ON: it never blocks the step it covers (2026-10-18:
    the Sewer's grate bridge sealed its own 1-tile choke in the client mask until this). */
-export const OPEN_CLASSES = Object.freeze(['decal', 'small', 'loot', 'hanging', 'roof', 'wallcap', 'span', 'bridge', 'stair', 'gate']);
-export const TREE_CLASSES = Object.freeze(['tree', 'sapling']);
+export const OPEN_CLASSES = Object.freeze(['decal', 'small', 'loot', 'hanging', 'roof', 'wallcap', 'span', 'bridge', 'stair', 'gate', 'green']);
+export const TREE_CLASSES = Object.freeze(['tree', 'sapling', 'crown']);
 
-const light = (radius, tint) => Object.freeze({ radius, tint });
+/* `flame`: where the fire is drawn, art px from the middle of the footprint: the glow in the air sits there, the pool stays on the ground */
+const light = (radius, tint, flame = [0, 0]) => Object.freeze({ radius, tint, flame: Object.freeze(flame) });
 export const LIGHTS = Object.freeze({
-  wall_torch: light(5, 'torch'),
-  brazier: light(4, 'brazier'),
+  wall_torch: light(5, 'torch', [0, -13]),
+  brazier: light(4, 'brazier', [0, -4]),
   /* a home's gate braziers, and Hearth Square's four standing ones */
-  hearth_brazier: light(3, 'brazier'),
-  hearth_brazier_tall: light(3.5, 'brazier'),
+  hearth_brazier: light(3, 'brazier', [0, -14]),
+  hearth_brazier_tall: light(4.5, 'brazier', [0, -46]),
   /* Holly's Vigil on the Ox Road: her fire basket by the road's west end, where a hunt starts */
   mh_vigil_brazier: light(4, 'brazier'),
   /* the teamsters' lanterns that mark the Ox Road's pockets: on a stake, on a leaning pole, on a waymark cairn */
@@ -84,10 +85,11 @@ export const LIGHTS = Object.freeze({
   mh_lantern_cairn: light(2.5, 'torch'),
   /* Carter's Rest's brewhouse copper: the fire in its firebox, the only light in the brewhouse besides the lantern */
   cr_brew_copper: light(3, 'hearth'),
-  lamppost: light(3, 'torch'),
+  lamppost: light(6, 'lamp', [0, -2]),
+  town_lamp: light(8.5, 'lamp', [10, -46]),
   candle: light(1.5, 'torch'),
   hearth: light(4.5, 'hearth'),
   /* the Great Hearth of Hearth Square: the warmest light in town */
-  great_hearth: light(8, 'hearth'),
+  great_hearth: light(10, 'hearth', [2, -35]),
   forge: light(3, 'hearth'),
 });

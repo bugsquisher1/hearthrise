@@ -30,5 +30,32 @@ out[0, cx] = (*rgb('#0b0a0c'), 255)
 # the chest stands on the ledge itself (Tyler 2026-12-25, "make sure the chest sits on the hearth correctly"): the table is taken out, the shelf's floor runs on behind it
 gy, gx = yy[:32, :56], xx[:32, :56]; floor = np.where((gy > 23 + gx // 14 % 2)[..., None], rgb('#6e4c30'), rgb('#553a26')); floor[gy < 9 + gx // 9 % 3] = rgb('#3d2a1d')
 floor[(gx * 7 + gy * 13) % 43 == 0] = rgb('#3d2a1d'); out[320:352, 264:320, :3] = floor; out[320:352, 264:320, 3] = 255
+# the banner's sign is the Hearthrise H (Tyler 2026-12-25, "i do want the H on the hearth"): the logo's two pillars and its arch with the fire under it, sewn in the old flame's gold
+H = """aaaaa.......aaaaa
+bbbbb.......bbbbb
+.abbb.......abbb.
+.abbb.......abbb.
+.abbb.......abbb.
+.abbb.......abbb.
+.abbb.......abbb.
+.abbb.......abbb.
+.aaaaaaaaaaaaaaa.
+.bbbbbbbbbbbbbbb.
+.abbbb.....bbbbb.
+.abbb...f...abbb.
+.abbb...f...abbb.
+.abbb..ff...abbb.
+.abbb..fff..abbb.
+.abbb.ffgff.abbb.
+.abbb.fgggf.abbb.
+.abbb.fgggf.abbb.
+.abbb..ggg..abbb.
+aaaaa.......aaaaa
+bbbbb.......bbbbb""".split('\n')
+cloth = out[99:132, 165:185]; r, g, b = (cloth[..., i].astype(int) for i in range(3)); sewn = (r > 110) & (g > 60) & (xx[:33, :20] > 0) & (xx[:33, :20] < 19)
+cloth[sewn, :3] = out[126, 175, :3] if out[126, 175, 0] > 110 and out[126, 175, 1] < 60 else rgb('#8f2020')
+for j, row in enumerate(H):
+    for i, c in enumerate(row):
+        if c != '.': out[104 + j, 167 + i] = (*rgb({'a': '#ffd36a', 'b': '#c49a5c', 'f': '#f2a03a', 'g': '#ffd36a'}[c]), 255)
 Image.fromarray(out).save('hearth-final.png'); tall = np.zeros((h + 4, w), bool); tall[4:] = logs
 k = (tall * 255).astype(np.uint8); Image.fromarray(np.dstack([k, k, k, np.full_like(k, 255)])).save('logs-mask.png')

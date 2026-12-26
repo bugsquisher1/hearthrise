@@ -51,12 +51,13 @@ export function trialKitOf(weapon, gear) {
   return { ...kit, equipment: Object.fromEntries(Object.entries(kit.equipment).map(([slot, id]) => [slot, IRON[id] || id])) };
 }
 
-/** THE BOSSES, a new one each week in this order: whose room it is, and his ground (its name is the ground's own). */
-const ROOM = (boss, ground, g) => Object.freeze({ boss, ground, map: g.map, start: g.start, room: g.pockets[0].room, at: Object.freeze([g.pockets[0].spawns[0].x, g.pockets[0].spawns[0].y]) });
+/** THE BOSSES, a new one each week in this order: whose room it is, his ground (its name is the ground's own), and his two titles: `tried` for any score,
+    kept, and `best` for the first three on a board until the next boss's week is over. The server keeps the same list (3231-boss-trials.sql). */
+const ROOM = (boss, ground, g, tried, best) => Object.freeze({ boss, ground, hunt: g.id, tried, best, map: g.map, start: g.start, room: g.pockets[0].room, at: Object.freeze([g.pockets[0].spawns[0].x, g.pockets[0].spawns[0].y]) });
 export const TRIAL_BOSSES = Object.freeze([
-  ROOM('chief_coppercap', 'coppercap_warrens', CALLED_GROUNDS.coppercap_warrens_called),
-  ROOM('rat_king', 'millrace_sewer', CALLED_GROUNDS.millrace_sewer_called),
-  ROOM('lord_krell', 'krells_hold', HALL_GROUNDS.krells_hold_hall),
+  ROOM('chief_coppercap', 'coppercap_warrens', CALLED_GROUNDS.coppercap_warrens_called, 'the Kettle-Tested', 'the Kettlebreaker'),
+  ROOM('rat_king', 'millrace_sewer', CALLED_GROUNDS.millrace_sewer_called, 'the Tail-Lashed', 'the Tailcutter'),
+  ROOM('lord_krell', 'krells_hold', HALL_GROUNDS.krells_hold_hall, 'the Coal-Scarred', 'the Coalbreaker'),
 ]);
 
 /* a week runs from Monday 00:00 UTC (1970-01-05 was one) */

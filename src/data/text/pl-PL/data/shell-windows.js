@@ -38,4 +38,5 @@ export const SHELL_WINDOWS = {
   'Report Player': 'Zgłoś gracza',
   'Cache': 'Skrzynka',
   'Account': 'Konto',
+  'Boss Trials': 'Próby bossów',
 };

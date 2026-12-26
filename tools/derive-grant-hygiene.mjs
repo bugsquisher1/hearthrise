@@ -515,6 +515,13 @@ export const LINKS = [
     target: '2700-death-replay.sql',
     patchIds: ['death_replay'],
   },
+  /* BOSS TRIALS (claude/project-thread-f658gq, 2026-12-26) — ONE INSERTION, NO REMOVAL: the engine's three doors at the HEAD of c_engine_allow. Its
+     declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is the link above's TARGET. It is the new last toucher. */
+  {
+    base: '2700-death-replay.sql',
+    target: '3231-boss-trials.sql',
+    patchIds: ['boss_trials'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -634,6 +641,23 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── BOSS TRIALS (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'boss_trials',
+    name: 'the c_engine_allow array head (Boss Trials)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-26 — BOSS-TRIALS (3231-boss-trials.sql) ────────────
+    -- At the HEAD, an INSERTION. NO VALUE MOVES. SELF-VALIDATING: the first
+    -- spends the named account's own try and answers its own hero, the second
+    -- scores a try that account opened, once, inside its week, and the third
+    -- answers that account's own best. A score and two titles, never gold,
+    -- XP, an item or power.
+    'hr_trial_open(uuid,integer,text,uuid)',
+    'hr_trial_close(uuid,uuid,bigint,jsonb,jsonb)',
+    'hr_trial_saved(uuid,text)',
+`,
+    where: 'after',
   },
   /* ── LINK 33 — A DEATH'S LAST HALF MINUTE IS KEPT (an insertion at the head of c_engine_allow) ── */
   {

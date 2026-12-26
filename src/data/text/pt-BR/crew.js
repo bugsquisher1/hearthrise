@@ -225,6 +225,7 @@ export const CREW = {
   cl_found_ask: 'Fundar {clan} por {price}?',
   cl_found_verb: 'Fundar Clã',
   cl_founded: 'Clã {clan} fundado.',
+  lb_trials: 'Provas de Chefe',
   lb_total: 'Nível Total',
   lb_trades: 'Nível Total de Ofícios',
   lb_by: 'Classificado Por',

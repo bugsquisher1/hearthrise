@@ -68,6 +68,9 @@ export const EDGE_INTENTS = Object.freeze({
   gm_stop: Object.freeze(['gm']),
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out, by slot; the server picks every piece. */
   company_wear: Object.freeze(['slots']),
+  /* Boss Trials (hr-accrue trial.js, 3231-boss-trials.sql): a try, and the account's best played again. The board and the hero; the fight and its score are the server's. */
+  trial_fight: Object.freeze(['board']),
+  trial_film: Object.freeze(['board']),
 });
 
 /* The `market` object's subfields per verb (hr-accrue request.js readMarket); a browse's are all optional, and the Wanted read's (no item named: everything wanted). */
@@ -173,6 +176,7 @@ const FIELD = Object.freeze({
     if (!Array.isArray(v) || !v.length || v.length > 6 || !v.every((s) => Number.isInteger(s) && s >= 0 && s <= 5) || new Set(v).size !== v.length) return null;
     return v.slice().sort((a, b) => a - b);
   },
+  board: (v) => (typeof v === 'string' && /^[a-z]{1,16}$/.test(v) ? v : null),
   gm(v) {
     if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.target !== 'string' || !UUID.test(v.target)
         || !Number.isInteger(v.slot) || typeof v.reason !== 'string') return null;

@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/boss-trials-server.mjs — A BOSS TRIAL FROM THE PRESS TO THE BOARD (supabase/functions/hr-accrue/trial.js, 3231-boss-trials.sql), on the
+// replayed chain with the shipped edge.
+//
+//   node tests/boss-trials-server.mjs            plain
+//   node tests/boss-trials-server.mjs --mutate   every planted defect must turn it red
+//
+//   TS-FIGHT   a press answers a score, five fights and a film the page can open; the board shows it, first place, no account id anywhere
+//   TS-KEY     the same press again is the same score and no second try
+//   TS-NOTHING a try moves the trial's own tables, the title and the counters, and not one row of anything else, in town and on a hunt
+//   TS-FILM    the caller's best plays again to the same score; another account has nothing to play
+//   TS-REFUSE  off, a board that is not one, no key, a hero the account does not have, a fourth try: refused by name
+//   TS-ROWS    the database's bosses, tries and groups are src/data/trials.js's
+//   TS-WIRE    the body carries a board and nothing else of the fight
+//
+// Exit: 0 green · 1 red · 2 harness.
+// ════════════════════════════════════════════════════════════════════════
+// ci-step: db-replay-4 | Boss Trials: a try from the press to the board (3231)
+// ci-run: node tests/boss-trials-server.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/boss-trials-server.mjs --mutate
+import { gunzipSync } from 'node:zlib';
+import { isMain } from './_is-main.mjs';
+import { bootReplay } from './schema-replay.mjs';
+import { runTrialFight, runTrialFilm } from '../supabase/functions/hr-accrue/trial.js';
+import { parseIntent } from '../supabase/functions/hr-accrue/request.js';
+import { requiresKey, collectsFirst } from '../supabase/functions/hr-accrue/intents.js';
+import { openClip } from '../src/core/hunt/death-clip.js';
+import { TRIAL, TRIAL_BOSSES, TRIAL_GROUPS, trialGroupOf, trialWeekOf } from '../src/data/trials.js';
+
+const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
+const { one, q, makeExec, ROOT } = H;
+const A = '00000000-0000-4000-8000-0000007a3231', B = '00000000-0000-4000-8000-0000007a3232';
+const key = (n) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const OURS = ['hr_trial_tries', 'hr_trial_best', 'hr_trial_weeks', 'player_titles', 'hr_rate_counters', 'hr_rejections'];
+
+const openTo = (db, uids) => db.query("update public.hr_feature_switches set scope = $2, accounts = $1::uuid[] where switch_id = 'boss_trials'", [uids, uids.length ? 'accounts' : 'off']);
+async function shot(db) {
+  const out = {};
+  for (const { t } of await q(db, "select tablename as t from pg_tables where schemaname = 'public' order by 1")) if (!OURS.includes(t)) out[t] = await one(db, `select count(*) || ':' || coalesce(md5(string_agg(md5(x::text), '' order by md5(x::text))), '') from public."${t}" x`);
+  return out;
+}
+const moved = (a, b) => Object.keys(b).filter((t) => a[t] !== b[t]);
+
+export async function boot(o) {
+  const { db } = await bootReplay(o), edge = await H.loadEdge(ROOT);
+  await H.pinDice(db);
+  await db.query('update public.hr_hunt_config set enabled = true where id');
+  await db.query('begin');
+  await H.character(db, edge, A, { level: 30, gold: 50000 });
+  await H.character(db, edge, B, { level: 30, gold: 50000 });
+  await db.query('commit');
+  return { db };
+}
+
+async function arms({ db }) {
+  const bad = [], need = (ok, why) => { if (!ok) bad.push(why); }, exec = makeExec(db);
+  const press = async (board, k, o = {}) => { await db.query('delete from public.hr_rate_counters'); return runTrialFight({ exec, user: A, slot: 0, board, intentId: key(k), ...o }); };
+  const film = async (board, user = A) => { await db.query('delete from public.hr_rate_counters'); return runTrialFilm({ exec, user, slot: 0, board }); };
+  const tries = () => one(db, 'select count(*)::int from public.hr_trial_tries where user_id = $1', [A]);
+  const why = (r) => r.body.error;
+
+  need(why(await press('damage', 1)) === 'feature_off' && why(await film('damage')) === 'feature_off', 'TS-REFUSE the switch is off and it plays');
+  await openTo(db, [A, B]);
+  need(why(await press('gold', 1)) === 'bad_board' && why(await press(null, 1)) === 'bad_board' && why(await press('damage', 1, { slot: 5 })) === 'no_character' && (await tries()) === 0, 'TS-REFUSE a bad press');
+
+  const before = await shot(db), r = await press('damage', 1), b = r.body;
+  if (r.status !== 200) return [...bad, 'TS-FIGHT a press answered ' + JSON.stringify(r)];
+  need(b.score > 0 && b.fights.length === TRIAL.fights && b.view.top.length === 1 && b.view.top[0].score === b.score && b.view.top[0].place === 1 && b.view.top[0].mine === true && b.view.mine.damage.left === TRIAL.triesADay - 1 && typeof b.title === 'string',
+    'TS-FIGHT the answer is ' + JSON.stringify({ ...b, film: undefined }).slice(0, 600));
+  need(!JSON.stringify(b).includes(A), 'TS-FIGHT the answer names the account');
+  const clips = JSON.parse(gunzipSync(Buffer.from(b.film.clip, 'base64')).toString()).map((c) => openClip(c.data, c.from, c.to));
+  need(clips.length === TRIAL.fightMs / TRIAL.stepMs && clips.every((c) => c && c.events.length && c.toMs > c.fromMs) && Object.keys(clips[0].heroes).length === 4 && Object.values(clips[0].heroes).every((h) => h[1] && h[2])
+    && b.film.score === Math.max(...b.fights.map((f) => f.score)), 'TS-FIGHT the film is not the best fight whole');
+  let m = moved(before, await shot(db));
+  need(!m.length, 'TS-NOTHING a try moved ' + m.join(', '));
+
+  const again = (await press('damage', 1)).body;
+  need(again.ok && again.score === b.score && (await tries()) === 1, 'TS-KEY the same press spent another try or scored ' + again.score);
+
+  const f = (await film('damage')).body;
+  need(f.ok && f.same === true && f.score === b.score && f.film.score === b.film.score && typeof f.name === 'string', 'TS-FILM the best plays again as ' + JSON.stringify({ ...f, film: undefined }).slice(0, 300));
+  need(why(await film('damage', B)) === 'no_replay' && why(await film('healing')) === 'no_replay', 'TS-FILM a fight nobody had was played');
+
+  await press('damage', 2); await press('damage', 3);
+  need(why(await press('damage', 4)) === 'no_tries' && (await press('absorbed', 5)).body.ok === true, 'TS-REFUSE a fourth try, or one board spent another\'s');
+
+  const rows = await q(db, 'select b.*, t.words as tried_words, w.words as best_words from public.hr_trial_bosses b join public.hr_titles t on t.title_id = b.tried join public.hr_titles w on w.title_id = b.best order by b.ord');
+  need(rows.length === TRIAL_BOSSES.length && TRIAL_BOSSES.every((x, i) => rows[i].boss === x.boss && rows[i].tried_words === x.tried && rows[i].best_words === x.best), 'TS-ROWS the bosses are ' + JSON.stringify(rows));
+  for (const at of ['2026-12-27T23:59:59Z', '2026-12-28T00:00:00Z', '2027-01-04T12:00:00Z']) {
+    const w = trialWeekOf(Date.parse(at));
+    need(await one(db, 'select public.hr_trial_week($1::timestamptz)', [at]) === w.week && await one(db, 'select (public.hr_trial_boss($1)).boss', [w.week]) === w.boss.boss, 'TS-ROWS the week of ' + at);
+  }
+  need(b.view.group === trialGroupOf(30).id && TRIAL_GROUPS.length === 3, 'TS-ROWS a Level 30 hero is in ' + b.view.group);
+
+  const p = parseIntent({ slot: 0, verb: 'trial_fight', intentId: key(9), board: 'healing', score: 99, seed: 'x', group: 'low' });
+  need(p.verb === 'trial_fight' && p.board === 'healing' && !('score' in p) && !('seed' in p) && !('group' in p) && parseIntent({ slot: 0, verb: 'trial_film', board: { a: 1 } }).board === null, 'TS-WIRE the body is ' + JSON.stringify(p));
+  need(requiresKey('trial_fight') && !requiresKey('trial_film') && !collectsFirst('trial_fight'), 'TS-WIRE the verbs\' rules');
+  return bad;
+}
+
+const FN = 'public.hr_trial_open(uuid,integer,text,uuid)', CLOSE = 'public.hr_trial_close(uuid,uuid,bigint,jsonb,jsonb)', SAVED = 'public.hr_trial_saved(uuid,text)', VIEW = 'public.hr_trial_view(uuid,text,text)';
+export const MUTANTS = [
+  { name: 'no limit on tries', fn: FN, from: '>= c_tries then', to: '>= 99 then', want: 'TS-REFUSE' },
+  { name: 'a repeat spends a try', fn: FN, from: 't.idem = p_idem', to: 'false', want: 'TS-KEY' },
+  { name: 'a try pays gold', fn: CLOSE, from: 'update public.hr_trial_tries set score', to: 'update public.account_wallet set gold = gold + 1 where user_id = p_user; update public.hr_trial_tries set score', want: 'TS-NOTHING' },
+  { name: 'the board names the account', fn: VIEW, from: "'mine', r.user_id = p_user", to: "'mine', r.user_id = p_user, 'user', r.user_id", want: 'TS-FIGHT' },
+  { name: 'anyone\'s best plays', fn: SAVED, from: 'b.user_id = p_user and', to: '', want: 'TS-FILM' },
+  { name: 'the switch is not read', fn: FN, from: "not public.hr_feature_on('boss_trials', p_user)", to: 'false', want: 'TS-REFUSE' },
+];
+
+if (isMain(import.meta.url)) {
+  const { db } = await boot();
+  const run = async () => { await db.query('begin'); try { return await arms({ db }); } catch (e) { return ['THREW ' + e.message]; } finally { await db.query('rollback'); } };
+  const bad = await run();
+  if (bad.length) { console.error('boss-trials-server: RED\n  ' + bad.join('\n  ')); process.exit(1); }
+  console.log('boss-trials-server: PASS');
+  let missed = 0;
+  if (process.argv.includes('--mutate')) for (const m of MUTANTS) {
+    const def = await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn]);
+    if (!def.includes(m.from)) { console.error('  no anchor: ' + m.name); process.exit(2); }
+    await db.exec(def.replace(m.from, m.to));
+    const red = await run(); await db.exec(def);
+    const hit = red.some((r) => r.startsWith(m.want));
+    console.log((hit ? '  caught  ' : '  MISSED  ') + m.name + ': ' + (red[0] || '').slice(0, 160)); if (!hit) missed++;
+  }
+  process.exit(missed ? 1 : 0);
+}

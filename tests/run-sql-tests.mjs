@@ -738,6 +738,9 @@ const ALSO_LINTED = [
   /* THE REPLAY OF A DEATH (claude/project-thread-eh27b3, 2026-12-24): link 33 of HR_GRANT_HYGIENE_CHAIN, the server-only clips, the engine's door and
      the client's read: their revokes. */
   '2700-death-replay.sql',
+  /* BOSS TRIALS (claude/project-thread-f658gq, 2026-12-26): a link of HR_GRANT_HYGIENE_CHAIN, four server-only tables, the engine's three doors and the
+     client's read: their revokes. */
+  '3231-boss-trials.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1160,8 +1163,11 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 31's TARGET..
   '2180-claude-spend.sql',
   // link 33 (claude/project-thread-eh27b3, 2026-12-24) — the replay of a death: one engine entry INSERTED at the head of c_engine_allow, so its
-  // declared-removals list stays EMPTY. Its base is link 32's TARGET. It is the new last toucher.
+  // declared-removals list stays EMPTY. Its base is link 32's TARGET.
   '2700-death-replay.sql',
+  // Boss Trials (claude/project-thread-f658gq, 2026-12-26) — three engine entries INSERTED at the head of c_engine_allow, so its declared-removals list
+  // stays EMPTY. Its base is the TARGET above. It is the new last toucher.
+  '3231-boss-trials.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

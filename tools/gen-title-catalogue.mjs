@@ -30,9 +30,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-02-28 carries the sample of five. The two prizes of Call out (lane/c-boss-call) land in this forward file, the same full replace, whichever order the two lanes apply in. */
 /* 1677 (owner 2026-12-22): the Bestiary's Slayer titles join, and the table learns which they are. */
 /* 3127-first-adventure-titles-catalogue (The First Adventure, 2026-12-25): 2810 is history by then and this forward file carries it whole. */
-export const OUT_FILE = '3127-first-adventure-titles-catalogue.generated.sql';
+/* 3230 (Boss Trials, 2026-12-26): the same rows; a refill now leaves every title another file owns, by its order from 10000 up. */
+export const OUT_FILE = '3230-boss-trial-titles-catalogue.generated.sql';
 /* the catalogue in force before it: what a rollback re-applies */
-export const WAS_FILE = '2027-03-25-title-names-catalogue.generated.sql';
+export const WAS_FILE = '3127-first-adventure-titles-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 const PRICE_MAX = 1000000000;
@@ -101,10 +102,10 @@ alter table public.hr_titles add column if not exists slayer boolean not null de
 alter table public.hr_titles enable row level security;
 revoke all on table public.hr_titles from public, anon, authenticated, service_role;
 comment on table public.hr_titles is
-  '${OUT_FILE}: one row per title (src/data/titles.js, src/data/slayer-titles.js): the words beside a hero''s name, the gold to claim it, the kills it takes, the monsters they count and whether it is a Bestiary Slayer title. Read only by SECURITY DEFINER functions.';
+  '${OUT_FILE}: one row per title (src/data/titles.js, src/data/slayer-titles.js): the words beside a hero''s name, the gold to claim it, the kills it takes, the monsters they count and whether it is a Bestiary Slayer title. A refill of this catalogue replaces the rows with ord < 10000; the rest are other files'' own prizes. Read only by SECURITY DEFINER functions.';
 
--- the Game Master finder's title is 2075-gm-find.sql's own row: a refill leaves it be
-delete from public.hr_titles where title_id <> 'keen_eyed';
+-- the Game Master finder's title (2075-gm-find.sql) and the Boss Trials titles (3231-boss-trials.sql) are those files' own rows: a refill leaves them be
+delete from public.hr_titles where ord < 10000;
 insert into public.hr_titles (title_id, words, price, kills, monsters, ord, slayer) values
 ${rows.join(',\n')};
 

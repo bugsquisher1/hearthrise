@@ -23,7 +23,7 @@ const STALL_MS = 250;
 /* The preferences the scene reads off a hero (floating text, effects, zoom): the viewer's own, copied, so nothing pressed here is saved. */
 const prefsOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue);
 
-async function unzip(base64) {
+export async function unzip(base64) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }

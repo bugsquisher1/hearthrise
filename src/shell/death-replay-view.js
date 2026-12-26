@@ -17,8 +17,8 @@ import { readClips, createPlayback } from '../hunt-view/death-playback.js';
 const SHEET = lazySheet(new URL('../styles/death-replay.css', import.meta.url).href + new URL(import.meta.url).search, 'death-replay');
 const SLOW = 0.5;
 const STEP_MS = 100;
-/* "0:12" of whole seconds */
-const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+/** "0:12" of whole seconds */
+export const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 const bodyHtml = () => '<div class="dr-world"><div class="world-stage"><p class="world-status" role="status">' + t('controls.loading') + '</p></div></div>'
   + '<div class="dr-bar"><button type="button" class="hh-tool dr-play" disabled>' + t('early.watch_pause') + '</button>'
@@ -29,12 +29,18 @@ const bodyHtml = () => '<div class="dr-world"><div class="world-stage"><p class=
 let open = null;
 
 /** Play `answer` (hr_death_replay) over the page. The focus goes back to `opener`. */
-export async function openReplay(ctx, answer, opener) {
+export const openReplay = (ctx, answer, opener) => openFilm(ctx, { title: t('early.watch_title'),
+  make: async (o) => { const clips = await readClips(answer); return clips.length ? createPlayback(answer, clips, o) : null; },
+  left: (film) => { const to = film.diedAt - film.at(); return to > 0 ? t('early.watch_left', { time: clock(to) }) : t('early.watch_died', { name: film.fell }); } }, opener);
+
+/** ANY FILM (death-playback.js createPlayback) in this window: `title`; `make(o)` answers the film, or null for one this build cannot read; `left(film)`
+    the words at the end of its line; `mark` false: no moment is marked on the line. */
+export async function openFilm(ctx, { title, make, left: says, mark = true }, opener) {
   if (open) return;
   const doc = ctx.doc, win = doc.defaultView;
   const host = doc.createElement('div');
   host.className = 'dr-over';
-  host.innerHTML = IK.win(bodyHtml(), { title: t('early.watch_title'), cls: 'dr-win', cells: [{ kind: 'close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('early.watch_title') } });
+  host.innerHTML = IK.win(bodyHtml(), { title, cls: 'dr-win', cells: [{ kind: 'close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': title } });
   const $ = (q) => host.querySelector(q);
   const world = $('.dr-world'), status = $('.world-status'), play = $('.dr-play'), slow = $('.dr-slow'), line = $('input'), left = $('.dr-left'), close = $('.ik-cell');
   if (!doc.documentElement.hasAttribute('data-ui')) close.textContent = '×';   // the kit's cell is a picture; without the new interface its X is text
@@ -49,11 +55,11 @@ export async function openReplay(ctx, answer, opener) {
     if (opener && opener.isConnected) opener.focus();
   }
   function paint() {
-    const at = film.at(), to = film.diedAt - at;
+    const at = film.at();
     if (doc.activeElement !== line || film.playing()) prop(line, 'value', String(Math.round(at)));
     attr(line, 'aria-valuetext', clock(at));
     line.style.setProperty('--dr-at', (at / film.length * 100).toFixed(2) + '%');
-    text(left, to > 0 ? t('early.watch_left', { time: clock(to) }) : t('early.watch_died', { name: film.fell }));
+    text(left, says(film));
     text(play, t(film.playing() ? 'early.watch_pause' : at >= film.length ? 'early.watch_again' : 'early.watch_play'));
     attr(slow, 'aria-pressed', String(film.rate() !== 1));
   }
@@ -80,21 +86,22 @@ export async function openReplay(ctx, answer, opener) {
   close.focus();
 
   try {
-    const clips = await readClips(answer);
-    if (!clips.length) throw new Error('a replay this build cannot read');
+    const made = await make({ clock: () => win.performance.now(), like: ctx.character });
+    if (!made) throw new Error('a replay this build cannot read');
     if (gone) return;
-    film = createPlayback(answer, clips, { clock: () => win.performance.now(), like: ctx.character });
+    film = made;
     film.pause();   // the clock waits for the World
     world.classList.add('active');
     const chrome = doc.createElement('div');   // the pane's place name and its Town switch: this window has neither
-    const made = await bootWorld(world, { view: film.view, character: film.character, chrome });
-    if (gone) { made.destroy(); return; }
-    runtime = made;
+    const stage = await bootWorld(world, { view: film.view, character: film.character, chrome });
+    if (gone) { stage.destroy(); return; }
+    runtime = stage;
   } catch (e) {
     console.error('[replay] the replay did not open', e);
     if (!gone) { if (status.isConnected) text(status, t('early.watch_lost')); else world.replaceChildren(Object.assign(doc.createElement('p'), { className: 'world-status', textContent: t('early.watch_lost') })); }
     return;
   }
+  prop($('.dr-mark'), 'hidden', !mark);
   prop(line, 'max', String(Math.floor(film.length)));
   host.style.setProperty('--dr-died-n', (film.diedAt / film.length).toFixed(4));
   for (const x of [play, line, slow]) prop(x, 'disabled', false);

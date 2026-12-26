@@ -1,4 +1,25 @@
-## v0.3.52 — 2026-12-26 (Wypada każda broń)
+## v0.3.52 — 2026-12-26 (Nowe ciosy i unikaty)
+
+**Dziewięć nowych ciosów.** Każda broń ma teraz własny potężny cios. Osiem to nowe talenty, po jednym dla każdej broni, i żaden bohater nie traci przez nie punktów. Dziewiąty daje Ciąg Kominowy, nowa unikatowa różdżka z Huty Zielonego Ognia.
+- **Spadający Młot (młot):** skaczesz do 6 pól między wrogów i ogłuszasz ich.
+- **Niech Leci (toporki):** oba toporki lecą we wszystkich wrogów wokół ciebie i trafiają ponownie w drodze powrotnej.
+- **Przez Szeregi (miecz):** przebiegasz przez maksymalnie 3 wrogów i wracasz.
+- **Zwalenie z Nóg (kusza):** bełt wybucha i wyrzuca w powietrze wrogów wokół celu.
+- **Krótki Lont (łuk):** strzały zostają w celach, a potem wybuchają jedna po drugiej.
+- **Wyrwanie (oszczep):** oszczepy wyrywają się z celów i wracają do ciebie, trafiając ponownie.
+- **Przybój (kostur):** twoje leczenie wysyła falę, która zadaje obrażenia i ogłusza wrogów.
+- **Luźna Oprawa (grymuar):** gdy ginie wróg, na którego rzucono twoje klątwy, przechodzą one na następnego.
+- **Ciąg Kominowy (różdżka):** Kula Ognia unosi wrogów wokół i wciąga ich w wybuch.
+
+**Każda broń może przerywać.** Co najmniej jedna umiejętność każdej broni przerywa teraz bieżący atak lub zaklęcie wroga. Bossa nie można przerwać więcej niż 2 razy z rzędu.
+
+**Sześć nowych unikatów.** Po dwa dla kosy, oszczepu i grymuaru: Zaproszenie Hobba, Żal Siewcy, Odpowiedź Odźwiernego, Stara Drzazga, Najbliższy Krewny i Długa Lista Wiedźmy.
+
+**Rzut Tarczą dla tanków.** Od poziomu 30 Walki wręcz bohater z tarczą może trafić wroga oddalonego o maksymalnie 7 pól, przerwać jego atak, ogłuszyć go i odciągnąć od sojusznika. Tank na Podstawowym zestawie używa go od razu, także na trwającym polowaniu. „Wróg atakuje”, nowa reguła paska akcji, używa umiejętności, gdy wróg rusza na twoich bohaterów dystansowych.
+
+**Premie sumują się w całości.** Niektóre premie miały limit, którego nie pokazywało żadne okno. Cechy noszone razem, jedzenie, znaki na wrogach i premia za Bossa świata liczą się teraz w całości, a karta Obrażenia pokazuje ich sumę.
+
+**Silniejsze Cechy.** Większość Cech, które działają tylko przez część czasu, jest dwa razy silniejsza.
 
 **Każda broń może wypaść każdemu bohaterowi.** Na polowaniach wypadają teraz zwykłe bronie, tarcze i księgi zaklęć każdego rodzaju, nie tylko tego, którego używają bohaterowie. Inne rodzaje są rzadsze, mają około jednej piątej zwykłej szansy. W Gąszczu Meadowbrook i w Wickstead wypada wszystkie dziesięć żelaznych broni.
 
@@ -52,6 +73,8 @@
 
 **Spokojniejsze efekty walki.** W Ustawieniach, w sekcji Efekty, są nowe opcje: Efekty walki (Pełne, Ograniczone lub Minimalne), Efekty drużyny, Efekty podstawowych ataków i Cząsteczki. Żadna opcja nie ukrywa znaku zagrożenia.
 
+**Nowe Wielkie Palenisko.** Wielkie Palenisko w Havorze zostało przebudowane: ma nowy komin, kamiennych strażników, szerokie schody, większy ogień i nowy plac wokół.
+
 **Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
 
 **Mniejsze poprawki.**
@@ -63,3 +86,5 @@
 - Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
 - Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.
 - Księga wyjaśnia w dziale Łowiska, którego bohatera atakuje każde stworzenie i kiedy zmienia cel.
+- Efekty, Zadania i raport z polowania mają nowe znaki. Gorączka Kanałowa, Jad, Zatrute Strzały, Cena Haska i Dławienie są teraz wśród negatywnych efektów.
+- Regulamin mówi wyraźniej, że postępy mogą zostać usunięte w trakcie tworzenia gry.

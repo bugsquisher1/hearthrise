@@ -406,8 +406,8 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !o || !o.ready', words: "'early.rc_wait', { count", where: 'Recruit: the same line; hidden with no offer' },
   ],
   'src/shell/windows/cache.js': [
-    { cond: 'sc.pending || !!kept', words: "'early.cb_got', { thing", where: 'the three rewards once one is taken: the line at the foot says which one was added' },
-    { cond: 'sc.pending || !!dead', words: "attr(b, 'data-off-why', dead || null)", where: 'Open and Keep: the foot says why (Need 140 More gp, Choose a Reward), and data-off-why says it on the press' },
+    { cond: "v.step === 'open'", words: "t('early.cb_choose', {", where: 'the party\'s caches while one is open: the line under its name says Choose 1 of 3 rewards' },
+    { cond: 'sc.pending || !!dead', words: "attr(b, 'data-off-why', dead || null)", where: 'Open and Open All: the foot says why (Need 140 More gp), and data-off-why says it on the press' },
   ],
   'src/shell/windows/death-iron.js': [
     { cond: 'sc.pending || missing === false || !!short', words: "text(q('.dc-say'), sc.msg || (missing && why ? why : ''))", where: 'Bless: reads Blessed once the hero is, and the line under it says the gold missing' },

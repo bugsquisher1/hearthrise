@@ -7,6 +7,7 @@
 //   who     the best upgrade of a slot for ANOTHER hero, over all that hero's own Equip Upgrades finds (loot-for.js judgeFor)
 //   spare   Sell Spare Gear would sell it (loot-for.js spareOf), so many of the stack
 //   keep    the rest: a trade, a tie, a Level not met, a locked stack, another armor's piece worth its place
+//   betterOwned(cs, id)          the hero's own bag already holds one as good for that place (the Cache window's rewards)
 //   upgradesFor(cs)              Equip Upgrades' plan          gearRead(ctx)   one read of the account, kept while its sections stand
 //   gearGroups(ctx, cs, list)    a bag's stacks in those four, then what is no gear
 //   useOfSquare(read, cs, x)     one square's use and the hero it is for, for the marks (widgets/gear-marks.js)
@@ -19,7 +20,7 @@ import { baseOfCut } from '../data/gear-cuts.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { bagOf, bankOf, equipmentOf, presetsOf, roleOf, rulesOf, shopOf, skillsOf } from '../session/item-sections.js';
-import { freePiecesOf, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
+import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { huntGear } from './gear-gate.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
@@ -47,6 +48,12 @@ const lockedOn = (cs, id) => { const r = rulesOf(cs); return !!r && r.locked.has
 
 /** Equip Upgrades' plan for a hero, or null before the server has said what it wears. */
 export const upgradesFor = (cs) => (equipmentOf(cs) ? upgradeOf(cs) : null);
+
+/** Does Equip Upgrades already have a piece as good as `id` waiting for that place? Then one more is no upgrade. */
+export function betterOwned(cs, id) {
+  const j = judgeFor(cs, id), plan = j ? upgradesFor(cs) : null, p = plan && plan.picks.find((x) => x.slot === j.slot);
+  return !!p && gearLevel(p.id, p.piece ? pieceById(cs, p.piece) : null) >= gearLevel(id);
+}
 
 /* the best piece of the account for each slot of `cs` that lies in another hero's bag or in Storage: [{ id }], each over what it wears and what its own
    Equip Upgrades would put there. Read from the top Item Level down and stopped at the first that is an upgrade, so a bag of spares costs nothing */

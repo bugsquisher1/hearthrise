@@ -1069,7 +1069,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (/Last Hunt/.test(liveName)) fails.push('HS-10 a running hunt is named as the last one: ' + JSON.stringify(liveName));
         /* HS-10b (visual gate v0.2.23 P1): the tutorial card of a hunting hero stands clear of the top bar (on the desktop in the
            left column since audit 2026-11-15 F1, hud-room.js dockCoach) and never covers it (Leave hunt is what the Cash in card points at); with a window open there is no card at all. */
-        s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
+        /* (on the Sewer: the Mill Cellar shows a card only at a door its heroes wait at, 2026-12-25) */
+        s.env.state = Object.assign({}, s.env.state, { level_xp: charXpForLevel(5) });
+        s.env.hunt = Object.assign({}, s.env.hunt, { hunt_id: 'millrace_sewer' });
         await pushEnvelope(page, s);
         const withWin = await page.evaluate(() => document.querySelectorAll('.hs-pointer').length);
         if (withWin) fails.push('HS-10b the tutorial card is drawn over an open window (' + withWin + ')');

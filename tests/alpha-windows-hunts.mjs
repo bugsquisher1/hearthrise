@@ -759,7 +759,7 @@ async function checks(overrides, shots, opts) {
           li.querySelector('.hw-hunt-lv').textContent, li.querySelector('.hw-hunt-fit').getAttribute('data-tone'), li.querySelector('.hw-hunt-fit').textContent,
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
-        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended::Heroes: 1–4',
+        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Tutorial::Heroes: 1–4',
           /* the Sewer first, the Thicket after it (Tyler 2026-12-22): two steps in a row */
           'millrace_sewer::Levels 5–9:above:Above Your Level:::Heroes: 1–4',
           'meadowbrook_thicket::Levels 8–14:above:Above Your Level:::Heroes: 1–4',
@@ -804,7 +804,7 @@ async function checks(overrides, shots, opts) {
         const readLine = await page.evaluate((w) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"]');
           const seen = (n) => (n ? n.innerText.replace(/\u00a0/g, ' ') : null);
           return [seen(li.querySelector('.hw-hunt-band')), seen(li.querySelector('.hw-hunt-sub')), seen(document.querySelector(w + '.hw-hd-band'))]; }, W);
-        if (readLine[0] !== 'Levels 1–4 · In Range' || readLine[1] !== 'Recommended' || !/ · In Range$/.test(readLine[2] || ''))
+        if (readLine[0] !== 'Levels 1–4 · In Range' || readLine[1] !== 'Tutorial' || !/ · In Range$/.test(readLine[2] || ''))
           fails.push('AW-25 a reader gets ' + JSON.stringify(readLine));
         /* The picked ground's page: who lives here as the world draws them, at a whole-number scale on one ground line. */
         const page1 = () => page.evaluate((w) => {
@@ -868,11 +868,11 @@ async function checks(overrides, shots, opts) {
         const lootRows = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-hd-mats .hw-hd-rare')).map((n) => ({ id: n.dataset.item, shown: n.getClientRects().length > 0 })), W);
         const lootMore = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-mats-more'); return b && b.getClientRects().length ? b.textContent : null; }, W);
         const lootBefore = await lootRows(), moreSaid = await lootMore();
-        const LOOT_WANT = ['bones', 'raw_rat_meat', 'wheat', 'leather_helmet', 'giant_rat_hide', 'silk_thread', 'cache_mill_cellar'];
+        const LOOT_WANT = ['bones', 'raw_rat_meat', 'wheat', 'leather_helmet', 'giant_rat_hide', 'silk_thread', 'apprentice_helmet', 'bronze_helm', 'cache_mill_cellar'];
         const lootMissing = LOOT_WANT.filter((id) => !lootBefore.some((x) => x.id === id));
         const lootHidden = lootBefore.filter((x) => !x.shown).length;
-        /* seven rows fit, so the Cellar hides none and offers no "more" since the junk cut (lane/hunt-drops-2); AW-25M opens the Thicket for that */
-        if (lootMissing.length || lootBefore.length !== LOOT_WANT.length || lootHidden || moreSaid !== null)
+        /* nine since the Gnawler gives a helmet of each weight (2026-12-25): six show and the press names the other three; AW-25M opens the Thicket's */
+        if (lootMissing.length || lootBefore.length !== LOOT_WANT.length || lootHidden !== 3 || moreSaid !== '+3 more')
           fails.push('AW-25L the Cellar\'s loot reads ' + JSON.stringify({ lootBefore, moreSaid, lootMissing }));
         if (shots) await shot(page, 'hunts-1440x900-cellar-level1');
         /* The server's best arrives: the line and the page take it (replaced, never kept from before). */
@@ -883,7 +883,7 @@ async function checks(overrides, shots, opts) {
         if (best !== 'Best 7,141 Level XP/h' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, 1,859 gp Profit/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
         /* the list line has both its parts only now (no best, no second part): a reader gets them apart */
         const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
-        if (both !== 'Recommended · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
+        if (both !== 'Tutorial · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
            Level 1 hero, stayed picked at Level 5 while the coach sent the hero on). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);

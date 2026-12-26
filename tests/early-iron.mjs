@@ -1378,7 +1378,7 @@ const MUTANTS = [
   ['EI-16 a hero not counted yet reads zeros (T108)', 'src/shell/windows/report-live.js', "!c.live || ['kills'", "true || ['kills'"],
   ['EI-16 the question stands under the heroes, away from its Confirm (H136)', 'src/shell/windows/report-stage.js', 'actSide(ctx, foot, action, repaint)', 'actSide(ctx, st, action, repaint)'],
   ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
-  ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', "(on ? whyOn(on, account) : holderOf(pick))", "''"],
+  ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', '!cur.live && !on ? holderOf(pick)', "!cur.live && !on ? ''"],
   ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));", "cls(sec2, 'is-held', false);"],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !box ? plans.get(pick.it) || null : null', 'const on = null'],
   ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-wear.js', 'const from = hero && home(hero) &&', 'const from = null &&'],

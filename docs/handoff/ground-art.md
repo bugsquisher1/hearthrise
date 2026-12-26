@@ -41,7 +41,7 @@ Shared code in 732d771f86 (wind, trees drawn into a wood's sheet, plain ground w
 - `view.mjs OUT COLS files...` lays pictures out to look at.
 
 ## How a ground is made
-- **Open ground:** the town's painter (`src/world/core/ground-paint.js`) with a block per ground in `src/data/world/open-grounds.js`. The sheet holds only the border, on flat `#4a5a2a` (`tools/world-art/wood-ground.mjs`; `stand` and `scatter` draw trees into it, free to draw and never in front of a hero).
+- **Open ground:** one painted sheet a ground, by its own script on `tools/world-art/ground-kit.mjs` (`stead-ground.mjs`, `thicket-ground.mjs`, `glade-ground.mjs`): floors, brook, wood and great trees are in the sheet, only what a hero can walk behind is an object. No hunt paints its floor in the browser any more; the town does (`src/world/core/ground-paint.js`).
 - **Cave or room:** a painter by rule, like `sewer-ground.mjs`, `cellar-ground.mjs`, `warrens-ground.mjs`.
 - `calm` boxes cover where the party fights: colors drawn to their middle, `lift` lightens. Every spawn sits in one (TG-6). No props or litter there.
 - Solid props only on cells already blocked. A tall thing hides at most one walkable tile (TG-7). A tree in every 12x12 green window (L-TREES).

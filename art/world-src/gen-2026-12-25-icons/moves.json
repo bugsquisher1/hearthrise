@@ -902,10 +902,10 @@
    "words": "A huge walking iron furnace boss: a round body of rusted riveted iron plates with a barred grate full of roaring orange fire, a bent iron chimney on top, thick stovepipe arms with big iron fists, heavy stone block feet.",
    "act": {
     "idle": "stands in place, the fire behind the grate flickering brighter and dimmer, a little smoke rising from the chimney, feet planted.",
-    "walk": "stomps forward on the spot with slow heavy steps in a looping stride, big iron fists swinging, the fire glowing behind the grate.",
-    "attack": "lifts both big iron fists high over its body and holds them there for a moment, then slams both down hard on the ground in front of it, then returns to the same stance.",
-    "hit": "is rocked by a blow: the whole iron body tilts back and sparks jump from the grate, then it settles upright.",
-    "death": "sinks down with a shudder, its arms fall off its sides, the fire goes dark, and it ends as a cold broken iron furnace lying completely still on the ground."
+    "walk": "stomps forward on the spot with slow heavy steps in a looping stride, its two big iron fists swinging a little. The fists stay plain rusty brown iron in every frame.",
+    "attack": "lifts both big iron fists high over its body and holds them there for a moment, then slams both down hard on the ground in front of it, then returns to the same stance. The fists stay plain rusty brown iron in every frame.",
+    "hit": "is rocked by a blow: the whole iron body tilts back, then it settles upright.",
+    "death": "sinks down with a shudder, its knees fold, the light behind its grate goes dark, and it ends as a cold iron furnace lying completely still on the ground."
    }
   },
   "hobgoblin_foreman": {"turned": {"idle":{"east":"stands still and heavy, only breathing: his chest and shoulders rise and fall slowly. His arms hang at his sides and his hands stay low in every frame. His big shoulders, bald head and iron collar keep the same shape in every frame and the air above his head stays clear and empty.","west":"stands still and heavy, only breathing: his chest and shoulders rise and fall slowly. His arms hang at his sides and his hands stay low in every frame. His big shoulders, bald head and iron collar keep the same shape in every frame and the air above his head stays clear and empty."},"walk":{"south-east":"walks heavily on the spot in a clean looping stride, feet stepping one after the other. Both arms hang low at his sides and swing only a little, hands never higher than his belt. His big shoulders, bald head and iron collar keep the same shape in every frame and the air above his head stays clear and empty."}}, 

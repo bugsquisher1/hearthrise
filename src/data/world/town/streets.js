@@ -19,7 +19,6 @@ export const STREETS = Object.freeze({
   hand: Object.freeze([98, 4, 64, 60]),
   tiles: Object.freeze({ earth: 'dirt', cobble: 'cobble', flagstone: 'cobble', setts: 'cobble', gravel: 'gravel' }),
   lots: Object.freeze({ sand: 'sand', beach: 'sand', rock: 'rock', cliff: 'rock', peak: 'peak', tilled: 'field' }),
-  sea: 90,   // south of this row the water is the sea: its waves lie across
   keep: Object.freeze(['planks', 'deck']),
   roads: Object.freeze([
     /* the High Street */

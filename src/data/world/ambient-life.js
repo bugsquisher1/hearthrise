@@ -19,6 +19,7 @@
 //                  number of beats, so a turn is a frame the beat already paints) }; each placed one starts at its own face
 //   SURFACES       material -> how it moves and the light it catches: `flows` ([id, cells square], biggest first: ripples laid
 //                  on every open cell in step, so the surface slides east on the town's one breeze, as the smoke leans), `clips` (one picked per glint),
+//                  `laps`: the clip along its edge by which way the bank lies, on a map whose ground is painted (streets.js);
 //                  about one open cell in `every`, `seed` the hash's. A map opts in by naming the material in its row's `life`.
 //
 // PURE ESM. Data only.
@@ -75,5 +76,5 @@ export const SWAYS = Object.freeze({ ty_banner: 'ty_banner_sway', square_market_
 export const BUMP = Object.freeze({ block: 3, slots: 2 });
 
 export const SURFACES = Object.freeze({
-  water: Object.freeze({ flows: Object.freeze([Object.freeze(['water_flow_2', 2]), Object.freeze(['water_flow', 1])]), clips: Object.freeze(['water_glint_a', 'water_glint_b']), every: 2, seed: 0x61f7 }),
+  water: Object.freeze({ flows: Object.freeze([Object.freeze(['water_flow_2', 2]), Object.freeze(['water_flow', 1])]), clips: Object.freeze(['water_glint_a', 'water_glint_b']), laps: Object.freeze({ n: 'water_lap_n', s: 'water_lap_s', w: 'water_lap_w', e: 'water_lap_e' }), every: 2, seed: 0x61f7 }),
 });

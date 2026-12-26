@@ -7,6 +7,7 @@ The picture's far edge is laid over its near edge along the cheapest crooked lin
 import json, pathlib, sys
 import numpy as np
 from PIL import Image
+import laid
 
 HERE = pathlib.Path(__file__).parent
 PICKS = {k: f'town3/{k}-a.png' for k in ('grass', 'dirt', 'cobble', 'gravel', 'water')} | {k: f'town5/{k}-a.png' for k in ('sand', 'rock', 'field')}
@@ -14,16 +15,16 @@ PICKS = {k: f'town3/{k}-a.png' for k in ('grass', 'dirt', 'cobble', 'gravel', 'w
 # A drawn picture has patches a player's eye finds again at every repeat. EVEN: (how much of the slow light and color goes, how wide a patch is,
 # how much of the fine contrast stays, the color it settles on, the palette ramps it may use). Patches come back in the painter, from noise.
 EVEN = {
-    'grass': (.94, 13, .62, (54, 80, 46), ('leaf', 'moss')),
-    'dirt': (.96, 20, .6, (98, 72, 50), ('earth', 'shadow')),
+    'grass': (.92, 13, .8, (56, 84, 46), ('leaf', 'moss')),
+    'dirt': (.95, 20, .85, (104, 74, 50), ('earth', 'shadow', 'stone', 'bronze')),
     'sand': (.96, 20, .35, (150, 120, 82), ('earth', 'bronze', 'bone', 'skin')),
     'rock': (.96, 20, .5, (76, 77, 80), ('stone', 'iron', 'steel', 'shadow')),
     'field': (.97, 20, .8, (74, 51, 34), ('earth', 'shadow', 'bronze')),
 }
-# THE GROUND STAYS BEHIND THE HEROES (owner, 2026-12-25: "immediately recognize their character"): the ground's light and dark lie closer
-# together than any hero's. CALM: (how much of the contrast stays, how much of the color goes) for the stones; `fine` in EVEN for the rest.
-CALM = {'cobble': (.5, .45), 'gravel': (.55, .4)}
-HALF = {'gravel', 'cobble', 'sand', 'field'}   # drawn with stones as big as a hero: laid at half size
+# CALM: (how much of a drawing's contrast stays, how much of its color goes), where the drawing would crowd whoever stands on it.
+CALM = {'field': (.6, 0), 'rock': (.7, .4)}
+HALF = {'gravel', 'sand', 'field'}   # drawn with stones as big as a hero: laid at half size
+LAID = {'cobble': laid.stones, 'water': laid.water}   # made by script, their drawings (town3) no longer used
 names = [k for k, r in json.loads((HERE.parents[1] / 'world/palette.json').read_text())['ramps'].items() for _ in r]
 pal = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for r in json.loads((HERE.parents[1] / 'world/palette.json').read_text())['ramps'].values() for c in r]
 
@@ -35,22 +36,11 @@ def index(im):
 
 
 def soften(a):
-    """A joint is packed earth, not ink: the four darkest shades go up to the two just under the painter's joint (ground-chunks.js HOW)."""
-    lo, hi = names.index('shadow') + 3, names.index('earth') + 1
+    """A joint is packed earth and moss, not ink: the two blackest shades go up a step."""
+    to = {0: names.index('shadow') + 2, 1: names.index('shadow') + 3}
     out = a.copy()
-    for k, v in {0: lo, 1: lo, 2: hi, names.index('earth'): hi}.items():
+    for k, v in to.items():
         out[a == k] = v
-    return out
-
-
-def river(a):
-    """The water's grays onto the river's own blues, by how light they are."""
-    at = {n: i for i, n in reversed(list(enumerate(names)))}
-    lum = np.array(pal) @ [.3, .59, .11]
-    steps = ((67, at['water']), (84, at['mithril']), (125, at['water'] + 1), (256, at['mithril'] + 1))
-    l = lum[a]; out = a.copy(); lo = 0
-    for hi, c in steps:
-        out[(l >= lo) & (l < hi)] = c; lo = hi
     return out
 
 
@@ -87,7 +77,8 @@ def lap(a):
 def made():
     """Every texture as palette numbers, square, its side a whole number of tiles."""
     for name, pick in PICKS.items():
-        if not (HERE / pick).exists(): pick = PICKS['cobble' if name == 'rock' else 'dirt']  # PLACEHOLDER
+        if name in LAID:
+            yield name, LAID[name](['#%02x%02x%02x' % c for c in pal]); continue
         im = Image.open(HERE / pick)
         if name in HALF:
             im = im.convert('RGB').resize((im.width // 2, im.height // 2), Image.BOX)
@@ -97,10 +88,8 @@ def made():
             c += (c @ [.3, .59, .11])[:, :, None] * gray - c * gray
             im = Image.fromarray(c.clip(0, 255).astype(np.uint8))
         a = lap(lap(even(im, *EVEN[name]) if name in EVEN else index(im)).T).T
-        if name in ('cobble', 'gravel'):
+        if name == 'gravel':
             a = soften(a)
-        if name == 'water':
-            a = river(a.T)   # drawn with its streaks across; the river runs down the map
         yield name, a
 
 

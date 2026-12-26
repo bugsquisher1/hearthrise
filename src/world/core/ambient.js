@@ -18,6 +18,7 @@
 // one paint. The art's layer picks where it is drawn (lifeDraws).
 // PURE: no DOM, no window, no G.
 // ════════════════════════════════════════════════════════════════════════
+import { waterDepth } from './ground-paint.js';
 import { EMITTERS, SURFACES, GLANCES, SWAYS, BUMP, LIFE_BEAT_FPS } from '../../data/world/ambient-life.js';
 
 /** An integer hash of three numbers (the same on every client). */
@@ -89,6 +90,31 @@ export function lifeOf(row, objects, ground, sprites, w, h, T) {
         out.push({ id: sf.clips[q % sf.clips.length], px: x * T + 6 + ((q >>> 8) % (T - 12)), py: y * T + 6 + ((q >>> 16) % (T - 12)), phase: q >>> 24 });
       }
     }
+    if (sf.laps && row.streets) out.push(...lapsOf(sf.laps, ground, w, h, T, name));
+  }
+  return out;
+}
+
+/* THE WATER AT ITS BANK: a clip a cell of shore, laid on the painted edge itself (ground-paint.js waterDepth), each a little behind the last,
+   so the wash runs along the bank. Drawn under all that stands, so reeds and piles stand in it. */
+function lapsOf(laps, ground, w, h, T, name) {
+  const wet = (x, y) => ground[y * w + x] === name || ground[y * w + x] === 'deck', depth = waterDepth(wet, w, h, T), out = [];
+  const lay = (id, x, y, dx, dy, ox, oy) => {   // from the bank toward the water, the first px a little way in
+    for (let k = -T; k <= T; k++) {
+      const px = x + dx * k, py = y + dy * k;
+      if (depth(px, py) < 3) continue;
+      const cx = Math.floor((px + dx * 4) / T), cy = Math.floor((py + dy * 4) / T);
+      if (k > -T && ground[cy * w + cx] === name) out.push({ id, px: px + ox, py: py + oy, phase: Math.floor((x + y) / 24) + (lifeHash(cx, cy, 5) % 3) });
+      return;
+    }
+  };
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    if (ground[y * w + x] !== name) continue;
+    const mx = (x + 0.5) * T, my = (y + 0.5) * T;
+    if (!wet(x, y - 1)) lay(laps.n, mx, y * T, 0, 1, -T / 2, 0);
+    if (!wet(x, y + 1)) lay(laps.s, mx, (y + 1) * T, 0, -1, -T / 2, -7);
+    if (!wet(x - 1, y)) lay(laps.w, x * T, my, 1, 0, 0, -T / 2);
+    if (!wet(x + 1, y)) lay(laps.e, (x + 1) * T, my, -1, 0, -7, -T / 2);
   }
   return out;
 }

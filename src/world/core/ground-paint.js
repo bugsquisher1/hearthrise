@@ -97,6 +97,28 @@ function inBox(x, y, [x0, y0, w, h], r) {
   return r - Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - Math.min(Math.max(qx, qy), 0);
 }
 
+/** An edge the map draws in tiles, rounded: how much of a ground (`is`) lies in the 3 x 3 tiles round each tile, 0..1. */
+function rounded(is, w, h) {
+  const soft = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let n = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (is(Math.max(0, Math.min(w - 1, x + i)), Math.max(0, Math.min(h - 1, y + j)))) n += (2 - Math.abs(i)) * (2 - Math.abs(j));
+    soft[y * w + x] = n / 16;
+  }
+  return soft;
+}
+/** ...read at any px (x, y). */
+function softAt(soft, w, h, T, x, y) {
+  const gx = Math.max(0, Math.min(w - 1.001, x / T - 0.5)), gy = Math.max(0, Math.min(h - 1.001, y / T - 0.5)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * w + ix;
+  const a = soft[i], b = soft[i + 1], c = soft[i + w] ?? a, d = soft[i + w + 1] ?? b;
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+/** How far inside the painted water a px lies, px (negative on land): the painter's own edge, for what moves along it too (core/ambient.js). */
+export function waterDepth(is, w, h, T = 32) {
+  const soft = rounded(is, w, h);
+  return (x, y) => (softAt(soft, w, h, T, x, y) - 0.5) * 2.1 * T + (noise(x, y, 46, 3) - 0.5) * 16;
+}
+
 const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6, SAND = 7, ROCK = 8, FACE = 9;
 const CLIFF = 26;   // px: how tall a peak's face stands
 
@@ -104,7 +126,6 @@ const CLIFF = 26;   // px: how tall a peak's face stands
  * @param {object} o
  * @param {{roads: object[], yards: object[], walls: object[]}} o.plan  whole tiles (src/data/world/town/streets.js; walls: the buildings', ground-chunks.js)
  *   plan.by(x, y): the ground the map itself lays on a tile ('dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak', 'field' or null), for all that no street or yard names
- *   plan.sea: the row the sea begins at
  * @param {{grass, dirt, cobble, gravel, water, sand, rock, field}} o.surfaces  surface()
  * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
  * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
@@ -117,22 +138,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
   const boxes = (what) => plan.yards.filter((y) => y.of === what).map((y) => ({ box: y.rect.map((v) => v * T), r: (y.round ?? 1.5) * T }));
   const laid = { cobble: { lines: lines('cobble'), boxes: boxes('cobble') }, dirt: { lines: lines('dirt'), boxes: boxes('dirt') }, gravel: { lines: lines('gravel'), boxes: boxes('gravel') } };
   const walls = plan.walls.map((b) => ({ box: b.rect.map((v) => v * T), cast: b.cast ?? 60 }));
-  /* an edge the map draws in tiles, rounded: how much of a ground lies in the 3 x 3 tiles round each tile */
-  const rounded = (is) => {
-    const soft = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let n = 0;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (is(Math.max(0, Math.min(w - 1, x + i)), Math.max(0, Math.min(h - 1, y + j)))) n += (2 - Math.abs(i)) * (2 - Math.abs(j));
-      soft[y * w + x] = n / 16;
-    }
-    return soft;
-  };
-  const river = rounded(water), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak', 'field'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'))])) : null;
-  const softAt = (soft, x, y) => {
-    const gx = Math.max(0, Math.min(w - 1.001, x / T - 0.5)), gy = Math.max(0, Math.min(h - 1.001, y / T - 0.5)), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, i = iy * w + ix;
-    const a = soft[i], b = soft[i + 1], c = soft[i + w] ?? a, d = soft[i + w + 1] ?? b;
-    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
-  };
+  const river = waterDepth(water, w, h, T), by = plan.by ? Object.fromEntries(['dirt', 'cobble', 'gravel', 'sand', 'rock', 'peak', 'field'].map((k) => [k, rounded((x, y) => plan.by(x, y) === k || (k === 'rock' && plan.by(x, y) === 'peak'), w, h)])) : null;
   function depth({ lines: L, boxes: B }, x, y) {
     let d = -400;
     for (const l of L) d = Math.max(d, l.half - toLine(x, y, l.p, l.q));
@@ -140,9 +146,9 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
     return d;
   }
   /* ...and how deep inside the map's own `what` (px, `thin` px of it given to the grass), where no street is drawn by hand */
-  const tiled = (what, x, y, thin) => (by ? (softAt(by[what], x, y) - 0.5) * 2.1 * T - thin : -400);
+  const tiled = (what, x, y, thin) => (by ? (softAt(by[what], w, h, T, x, y) - 0.5) * 2.1 * T - thin : -400);
   const fields = [
-    (x, y) => (softAt(river, x, y) - 0.5) * 2.1 * T + (noise(x, y, 46, 3) - 0.5) * 16,
+    river,
     (x, y) => Math.max(depth(laid.cobble, x, y), tiled('cobble', x, y, 0)) + (noise(x, y, 110, 5) - 0.5) * 48 + (noise(x, y, 34, 6) - 0.5) * 16,
     (x, y) => Math.max(depth(laid.dirt, x, y), depth(laid.cobble, x, y) - 2, tiled('dirt', x, y, 6), tiled('cobble', x, y, 2)) + (noise(x, y, 64, 7) - 0.5) * 38 + (noise(x, y, 22, 8) - 0.5) * 14,
     (x, y) => Math.max(depth(laid.gravel, x, y), tiled('gravel', x, y, 0)) + (noise(x, y, 52, 9) - 0.5) * 30,
@@ -153,7 +159,6 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
     (x, y) => tiled('peak', x, y, 0) + (noise(x, y, 60, 25) - 0.5) * 20 + (noise(x, y, 18, 26) - 0.5) * 12,
     (x, y) => tiled('field', x, y, -13) + (noise(x, y, 40, 27) - 0.5) * 8 + (noise(x, y, 12, 28) - 0.5) * 7,
   ];
-  const sea = (plan.sea ?? h + 99) * T;
 
   function shaded(x, y) {
     let s = 0;
@@ -199,8 +204,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
         for (let i = 0; i < side; i++) {
           const x = X + i, y = Y + j, o = j * side + i, wv = at(fw, i, j), lush = at(fl, i, j);
           if (wv > 0) {
-            /* the river runs down the map, the sea's waves lie across it */
-            const out = y > sea + (noise(x, y, 70, 31) - 0.5) * 90, q = out ? spot(S.water, y, x) : spot(S.water, x, y), g = spot(S.gravel, x, y), sandy = at(fs, i, j) > -34;
+            const q = spot(S.water, x, y), g = spot(S.gravel, x, y), sandy = at(fs, i, j) > -34;
             let c = S.water.px[q];
             if (sandy && wv < 30) { const d = wv + S.water.lum[q] * 0.25 + (noise(x, y, 14, 33) - 0.5) * 9; c = d < 3 ? lit[lit[lit[c]]] : d < 13 ? lit[lit[c]] : d < 24 ? lit[c] : c; kind[o] = WATER; col[o] = c; continue; }
             if (wv < 26 && S.gravel.stone && holds(S.gravel, (cx, cy) => 24 - at(fw, cx - X, cy - Y), g, x, y, 0, 6 + at(fm, i, j) * 16) && S.gravel.lum[g] > -8) c = wet[S.gravel.px[g]], c = wet[c];

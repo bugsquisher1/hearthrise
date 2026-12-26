@@ -84,8 +84,8 @@ export const LIGHTS = Object.freeze({
   mh_lantern_cairn: light(2.5, 'torch'),
   /* Carter's Rest's brewhouse copper: the fire in its firebox, the only light in the brewhouse besides the lantern */
   cr_brew_copper: light(3, 'hearth'),
-  lamppost: light(3, 'torch'),
-  town_lamp: light(6.2, 'hearth'),
+  lamppost: light(5, 'lamp'),
+  town_lamp: light(7.5, 'lamp'),
   candle: light(1.5, 'torch'),
   hearth: light(4.5, 'hearth'),
   /* the Great Hearth of Hearth Square: the warmest light in town */

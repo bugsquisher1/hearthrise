@@ -441,7 +441,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   const k = T / 32;
   const heroId = heroBuilding(map.buildings, hero);
   const near = (x, y, w, h) => x < view.ox + view.w + 2 * T && y < view.oy + view.h + 2 * T && x + w > view.ox - 2 * T && y + h > view.oy - 2 * T;
-  const decals = [], shadows = [], stand = [], raised = [];
+  const decals = [], shadows = [], contacts = [], stand = [], raised = [];
   let seq = 0;
   /* THE MAP'S LIFE (core/ambient.js): water light under everything standing, smoke and sparks over the roofs; state.lifeTint is the Great
      Hearth's smoke under the flame the server names (src/world/hearth-burn.js: its pour and the chest's puff) */
@@ -583,6 +583,13 @@ export function composeFrame(map, book, state, view, tables, T) {
       Object.assign(d, { cut: [feet - RIDER_CUT.up, RIDER_CUT.rows] });
       const over = ride.id + '_front', art = book.has(over) && book.sprite(over).anims.walk.dirs[on.dir];
       if (art) place(over, u.x, u.y, Object.assign({ i: seat.i }, on));
+    }
+    /* A HERO STANDS OUT (render/hero-rim.js): its rim, and the dark spot right under its feet. Whoever wears a hero's name plate is one */
+    const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : null;
+    if (who) {
+      d.rim = who;
+      const { shadow: own, anchor: at } = book.sprite(u.id);
+      if (own && own.kind === 'ellipse' && !ride && !u.hop) { const e = ellipseShadow(own, d.x + at[0], d.y + at[1]); contacts.push({ cx: e.cx, cy: e.cy - 1, w: Math.round(own.w * 0.62), h: Math.max(3, Math.round(own.h * 0.55)) }); }
     }
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     /* its colors, dye indices the server sent ("head.body.legs.feet"; the backend draws them, hero-dye.js). The hero you play is first in line for a sheet.
@@ -731,7 +738,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       blend: s.blend === 'add' ? 'add' : 'over', angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
-  return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
+  return { heroBuilding: heroId, decals, shadows, contacts, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
     plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits }) : null };

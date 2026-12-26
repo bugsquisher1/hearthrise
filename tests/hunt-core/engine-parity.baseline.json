@@ -284,37 +284,37 @@
    "kills": 203,
    "world": "23d4cce90b14",
    "timeline": "c7316cfedcd2",
-   "tally": "24c32fb036c0",
+   "tally": "e0cb25c30281",
    "each": [
     {
      "world": "5cfbb3240afb",
      "timeline": "c89cee093b1e",
-     "tally": "5a813e7f83ff"
+     "tally": "bc7f8ea8ce70"
     },
     {
      "world": "5b384bd148fe",
      "timeline": "9976d6457fbf",
-     "tally": "b243fe5eb48d"
+     "tally": "26c1a488728e"
     },
     {
      "world": "b4c162d4876b",
      "timeline": "180f3b8cd012",
-     "tally": "33e5c82ea274"
+     "tally": "3ee2be45e6d1"
     },
     {
      "world": "881455e2bc92",
      "timeline": "c54aeaa32783",
-     "tally": "9c42588b5102"
+     "tally": "fea3da5854c8"
     },
     {
      "world": "8817ee2ff932",
      "timeline": "6831debe5336",
-     "tally": "c8bca013a932"
+     "tally": "42c4b5e4fa53"
     },
     {
      "world": "dc76818a999f",
      "timeline": "13b624d8c272",
-     "tally": "8b6f595d777b"
+     "tally": "2ac7a29a3a0c"
     },
     {
      "world": "64b87e570428",
@@ -324,7 +324,7 @@
     {
      "world": "1f0fde3296be",
      "timeline": "f322d88abf31",
-     "tally": "9a78ae122718"
+     "tally": "5b69e48b5edd"
     },
     {
      "world": "bd7ab70e858f",
@@ -334,7 +334,7 @@
     {
      "world": "375da52eb7fd",
      "timeline": "5b3e05eb01f0",
-     "tally": "59dd0e23347e"
+     "tally": "cd0b468eeda2"
     },
     {
      "world": "47c4b301f5cc",
@@ -344,7 +344,7 @@
     {
      "world": "b652fe7badbb",
      "timeline": "cebe42670f65",
-     "tally": "aa2f7031d4f9"
+     "tally": "ceee2cfebd98"
     }
    ]
   }

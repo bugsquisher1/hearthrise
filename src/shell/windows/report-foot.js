@@ -48,7 +48,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const purse = q('.rp-purse'), left = heroes.map((o) => ({ name: nameOf(o), st: staminaOf(o) })).filter((x) => x.st), least = left.length ? Math.min(...left.map((x) => x.st.shownMs)) : null;
   const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
   patchGear(root, ctx, !!ret && live && !run, sc);
-  cls(root, 'is-first', !!first); cls(q('.hsum-foot'), 'is-said', !!sc.msg); cls(q('.hsum-foot'), 'is-asking', askUp(sc));   // a question stands beside the press that answers it
+  cls(root, 'is-first', !!first); cls(root, 'is-leading', !!lead); cls(q('.hsum-foot'), 'is-said', !!sc.msg); cls(q('.hsum-foot'), 'is-asking', askUp(sc));   // a question stands beside the press that answers it
   const guide = q('.rp-guide');
   prop(guide, 'hidden', !lead); text(guide.firstElementChild, lead ? lead.title : ''); text(guide.lastElementChild, lead ? lead.text : '');
   const says = now && !first && least !== null && !lead;

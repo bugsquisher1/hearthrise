@@ -10,6 +10,7 @@ import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { pieceName, traitWords, ruleWords, standingWord, levelWords, standingClass } from '../piece-words.js';
 import { t } from '../../render/player-text.js';
+import { MONSTERS } from '../../data/monsters.js';
 
 const li = (doc, markup) => element(doc, markup);
 
@@ -44,3 +45,8 @@ export function rareLines(host, ctx, list) {
     },
   });
 }
+
+/** A boss beaten for the first time on this card's hunt: its monster id, or null. */
+export const bossWon = (card) => (card && !card.live && (card.first || []).find((m) => MONSTERS[m] && MONSTERS[m].boss === true)) || null;
+/** The boss whose fall ended the hunt (the Gnawler's ends the Mill Cellar's): its name, for the report's head, or ''. */
+export const wonOver = (card) => (bossWon(card) && card.reason === 'outgrown' ? MONSTERS[bossWon(card)].name : '');

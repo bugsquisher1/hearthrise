@@ -296,10 +296,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         }
       }
       /* MF-3 */
-      if (!(await openFacts(page, 'mill_cellar', 'slime', 'key'))) fails.push('MF-3 Enter on the Slime\'s name did not open its page');
+      if (!(await openFacts(page, 'mill_cellar', 'rat', 'key'))) fails.push('MF-3 Enter on the Rat\'s name did not open its page');
       else {
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="chat"] input:focus, [data-hs-win="chat"] textarea:focus'))) fails.push('MF-3 Enter on a creature\'s name went to Chat');
-        compare(fails, 'MF-5', await readPage(page), expected('slime', 'mill_cellar'));
+        compare(fails, 'MF-5', await readPage(page), expected('rat', 'mill_cellar'));
       }
       if (!(await openFacts(page, 'millrace_sewer', 'sump_slime'))) fails.push('MF-5 the Sump Slime\'s page did not open');
       else {

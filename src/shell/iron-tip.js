@@ -16,6 +16,52 @@ export function tipTop(col, need, way, height, gap) {
   return top + need + gap <= height ? top : null;
 }
 
+/* a door card's width, and its distance from what it points at (px) */
+const DOOR_W = 250, DOOR_GAP = 14;
+/* a ringed thing taller than this is a panel itself: the card stands at its side, not over it */
+const TALL = 120;
+
+/** Where a door's card stands beside the press it names: over a control on the bar, or level with one inside an open panel (`panel`), on the side nearer to it. { x, y, side, tip }: `side` the edge its point is on, `tip` how far along it; `lo` the bar's own left end (the loot list stands beyond it). Boxes in one origin. Pure. */
+export function besideSpot(ring, panel, h, width, height, gap, lo = gap, w = DOOR_W) {
+  const inside = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+  if (panel) {
+    const right = panel.left + panel.width + DOOR_GAP, mid = ring.top + ring.height / 2, fits = { left: right + w + gap <= width, right: panel.left - DOOR_GAP - w >= gap };
+    /* the panel's edge the control is nearer to, while the card has its room there */
+    const near = ring.left + ring.width / 2 < panel.left + panel.width / 2 ? 'right' : 'left', side = fits[near] || !fits[near === 'left' ? 'right' : 'left'] ? near : near === 'left' ? 'right' : 'left', y = inside(mid - h / 2, gap, height - h - gap);
+    return { x: side === 'left' ? Math.round(right) : inside(panel.left - DOOR_GAP - w, gap, width), y, side, tip: inside(mid - y, 14, h - 14) };
+  }
+  const mid = ring.left + ring.width / 2, x = inside(mid - w / 2, lo, width - w - gap), y = Math.round(ring.top - DOOR_GAP - h);
+  /* as tall as its window (the Hunts list): no room over it or under it, so at its side, never off the foot with Next on it (played 2026-12-25) */
+  if (y < gap && ring.top + ring.height + DOOR_GAP + h + gap > height) return besideSpot(ring, ring, h, width, height, gap, lo, w);
+  /* what the player named is at the top of the screen: under it */
+  return y >= gap ? { x, y, side: 'bottom', tip: inside(mid - x, 14, w - 14) }
+    : { x, y: Math.round(ring.top + ring.height + DOOR_GAP), side: 'top', tip: inside(mid - x, 14, w - 14) };
+}
+
+/** The control the coach rings now on the World and its frame (`doc`), never one inside a window, with the panel it stands in, or null. */
+export function ringedOnHud(doc) {
+  const ring = Array.from(doc.querySelectorAll('[data-coach-ring]')).find((e) => e.getClientRects().length && !e.closest('.hs-win'));
+  return ring ? { ring, panel: ring.closest('.hi-supwin, .hi-menu, .hs-launch-menu') || (ring.offsetHeight > TALL ? ring : null), bar: ring.closest('[data-hs-widget="action-bar"]'), dock: ring.closest('.hi-dock') } : null;
+}
+
+/** Stand a door's `card` in `host` (whose corner is `from`) beside `ring`; unseen while its control is not on screen. */
+export function standBeside(host, card, from, ring, panel, width, height, gap, lo) {
+  host.classList.add('is-coach-docked', 'is-coach-beside');
+  host.classList.remove('is-coach-tight', 'is-coach-narrow', 'is-coach-out');
+  host.classList.toggle('is-coach-waiting', !ring);
+  if (!ring) return;
+  const at = besideSpot(ring, panel, card.offsetHeight, width, height, gap, lo);
+  const set = (k, v) => { if (host.style.getPropertyValue(k) !== v) host.style.setProperty(k, v); };
+  set('--coach-cw', DOOR_W + 'px');
+  set('--coach-x', Math.round(at.x - from.left) + 'px');
+  set('--coach-y', Math.round(at.y - from.top) + 'px');
+  set('--coach-tip', at.tip + 'px');
+  if (card.getAttribute('data-side') !== at.side) card.setAttribute('data-side', at.side);
+}
+
+/** The card in `host` points at nothing on screen: it stands where the caller puts it. */
+export const standApart = (host) => host.classList.remove('is-coach-beside');
+
 /** Stand `card` in `host` (the hunt bar's widget, whose corner is `from`) in the first of `cols` that holds it whole, else hide it: that column, or null. */
 export function standTip(host, card, from, cols, way, height, gap) {
   const set = (k, v) => { if (host.style.getPropertyValue(k) !== v) host.style.setProperty(k, v); };
@@ -32,4 +78,17 @@ export function standTip(host, card, from, cols, way, height, gap) {
   }) || null;
   host.classList.toggle('is-coach-waiting', !at);
   return at;
+}
+
+/** Stand the coach's card in a window's own `slot` (shell.js .hs-win-coach) beside `ring`, a control of that window; with none on screen it keeps its band under the title.
+    A control in a panel over the window (`.itl-pop`) gets it beside the panel; Start Hunt gets it over the ways to fight, never on them (`.hw-hd-foot`). */
+export function standInWindow(slot, ring, gap = 8) {
+  const card = slot.querySelector(':scope > .hs-pointer:not(.is-min)'), win = slot.parentElement, near = !!card && !!ring && win.contains(ring);
+  slot.classList.toggle('is-near', near);
+  if (!near) return;
+  const from = win.getBoundingClientRect(), rel = (el) => { const q = el.getBoundingClientRect(); return { left: q.left - from.left - win.clientLeft, top: q.top - from.top - win.clientTop, width: q.width, height: q.height }; };
+  const panel = ring.closest('.itl-pop'), foot = ring.closest('.hw-hd-foot'), r = rel(ring), f = foot && rel(foot);
+  const at = besideSpot(f ? { ...r, top: f.top, height: r.top + r.height - f.top } : r, panel && rel(panel), card.offsetHeight, win.clientWidth, win.clientHeight, gap);
+  for (const [k, v] of [['--coach-x', at.x + 'px'], ['--coach-y', at.y + 'px'], ['--coach-tip', at.tip + 'px']]) if (slot.style.getPropertyValue(k) !== v) slot.style.setProperty(k, v);
+  if (card.getAttribute('data-side') !== at.side) card.setAttribute('data-side', at.side);
 }

@@ -1,0 +1,24 @@
+{
+ "description": "a single legendary one-of-a-kind item icon for an inventory bag, 32 px pixel art, one bold unforgettable silhouette unlike any ordinary weapon or garment, fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "second_round": {
+   "slots": 64,
+   "styles": [
+    "the_cold_candle",
+    "bannermans_pavise",
+    "grave_lantern",
+    "sallows_wreath"
+   ],
+   "items": {
+    "hobbs_come_along_c": "one enormous shiny steel logging hook shaped like a question mark, thick as an arm, filling the whole picture, its eye bolted to a short length of heavy chain with three big links",
+    "hobbs_come_along_d": "a huge bright iron timber hook at the top right hanging from a thick chain that runs diagonally to a small round red-painted winch wheel with a crank handle at the bottom left",
+    "hobbs_come_along_e": "a giant two pronged iron log grab, like open tongs with sharp curved points, bright steel edges, on a thick chain with a wooden crank handle",
+    "gatekeepers_answer_c": "a huge bright iron gate key used as a spear, the head is a massive block of square key teeth in light polished steel at the top right, a thick shaft, a big round ring at the bottom left, brass bands, diagonal",
+    "gatekeepers_answer_d": "a giant golden brass castle key as a throwing spear, enormous square notched key teeth at the top right with a sharp steel point beyond them, thick shaft wrapped in red leather, a big ring at the bottom left, diagonal",
+    "next_of_kin_c": "two black ledger books with gold corners joined by a bright iron chain, one large at the top left and one tiny identical one hanging at the bottom right, a gold skull on each cover",
+    "next_of_kin_d": "a big dark red ledger book with a gold skull clasp, and a tiny dark red baby book with its own small gold skull dangling from it on a bright steel chain",
+    "sowers_regret_c": "a gardener's scythe with a big wide pale steel crescent blade, two thick ash grey thorn briars twisted through holes in the blade, a long dark wooden handle with a side grip, diagonal"
+   }
+  }
+ }
+}

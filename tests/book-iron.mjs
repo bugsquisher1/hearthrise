@@ -111,6 +111,9 @@ async function pure(base = ROOT) {
     if (marks[0] !== (c.boss ? 250 : 2500)) bad('the first rank of ' + c.id + (c.boss ? ', a boss,' : ''), marks[0]);
     if (!c.homes.length || !lib.grounds.has(c.homes[0].hunt)) bad('no ground for', c.id);
   }
+  /* (the tutorial's five alone: Tyler 2026-12-25, "The Gnawler should only have 1 kill in the bestiary") */
+  const once = [...lib.creatures.values()].filter((c) => c.once).map((c) => c.id).sort().join();
+  if (once !== 'cellar_rat,cellar_spider,gnawler,grain_beetle,rat') bad('the creatures with no rank to chase', once);
   for (const g of lib.grounds.keys()) if (!BOOK_HABITAT[g]) bad('no habitat drawn for', g);
   for (const it of lib.items.values()) if (it.slot && !hasText('book.slot_' + it.slot)) bad('no name for the slot', it.slot);
   const { LISTS, wordOf, tipOf } = await imp('src/shell/windows/book-iron/model.js'), { RISKS } = await imp('src/data/danger.js'), { ITEM_DESC } = await imp('src/data/item-descriptions.js');
@@ -202,7 +205,8 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('BK-13')) {
       const at = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: iron, answer: { hr_hunt_log: () => LOG },
-        mutateEnv: (e) => { e.danger = { risk: 'steady', held: { mill_cellar: 2 }, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 1, step: 2, cool: 0 } }; } }), { page } = at;
+        mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer';   /* the Mill Cellar's plate says no Depth: it is the tutorial */
+          e.danger = { risk: 'steady', held: { millrace_sewer: 2 }, playing: { hunt: 'millrace_sewer', from: 'steady', risk: 'steady', start: 1, step: 2, cool: 0 } }; } }), { page } = at;
       const open13 = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-hs-win')).join());
       if (!at.up || !(await wait(page, () => !!document.querySelector('.ht-bar.is-iron .ht-depth')?.textContent, null, 9000))) fails.push('BK-13 no Depth on the hunt plate');
       else {
@@ -253,6 +257,8 @@ async function checks(overrides, shots, opts) {
         if (!r.name || r.under < 2 || r.text < 40 || r.raw) fails.push('BK-1 the page ' + sec + '/' + id + ' at ' + viewport.width + ' ' + JSON.stringify(r));
         if (!r.seen) fails.push('BK-1 the index at ' + viewport.width + ' does not show the open page, ' + sec + '/' + id);
         if (sec === 'traits' && !HOW_TO.includes(id) && !r.right) fails.push('BK-1 the right page of ' + id + '\'s Traits at ' + viewport.width + ' is blank');
+        /* the Rat King's page is a little too long on a laptop: the medals' pictures go and their counts stay */
+        if (id === 'rat_king' && sec === 'bestiary' && !(await page.evaluate((w) => { const m = document.querySelector(w + '.bk-medals'); return !!m && m.getClientRects().length > 0; }, W))) fails.push('BK-1 the Rat King\'s medals are gone at ' + viewport.width);
         if (sec === 'bestiary' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
         if (isGuidePage(id) && sec === 'grounds' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
         if (sec === 'grounds' && !isGuidePage(id) && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
@@ -355,7 +361,7 @@ async function checks(overrides, shots, opts) {
       await done('BK-3', it);
     }
     if (runs('BK-9') || runs('BK-11')) await Promise.all(SIZES.map(async (viewport) => {
-      const kills = { gray_wolf: 12345, rat: 9999, rat_king: 1000 }, log = { ok: true, kills: { 0: kills, 1: { drain_rat: 20000 } }, found: {} };
+      const kills = { gray_wolf: 12345, rat: 9999, cistern_spider: 9999, rat_king: 1000 }, log = { ok: true, kills: { 0: kills, 1: { drain_rat: 20000 } }, found: {} };
       const sale = { id: 'wolfer', words: 'the Wolfslayer', price: 3000, kills: 5000, have: 12345, held: false, worn: false }, first = (titles) => show(viewport, log, { titles: Object.assign({ worn: null, rows: [sale] }, titles) });
       /* a server without the titles (1678 not applied): no reward named, nothing to press */
       const old = await first({});
@@ -374,9 +380,9 @@ async function checks(overrides, shots, opts) {
         const on = await claims(), wolf = await text(), fits = await page.evaluate(PAGE, W);
         await shot(page, 'book-iron-claim-' + viewport.width);
         if (on.join() !== 'gray_wolf,false' || !/Gray Wolf Slayer/i.test(wolf) || fits.over > 1) fails.push('BK-9 the earned title at ' + viewport.width + ': ' + JSON.stringify([on, fits.over, wolf.slice(0, 900)]));
-        await go(page, 'bestiary', 'rat');
-        const short = await claims(), rat = await text();
-        if (short.length || !/Reward Slayer Title/i.test(rat)) fails.push('BK-9 one kill short of Slayer: ' + JSON.stringify([short, rat.slice(0, 500)]));
+        await go(page, 'bestiary', 'cistern_spider');
+        const short = await claims(), spider = await text();
+        if (short.length || !/Reward Slayer Title/i.test(spider)) fails.push('BK-9 one kill short of Slayer: ' + JSON.stringify([short, spider.slice(0, 500)]));
         await go(page, 'bestiary', 'drain_rat');
         if ((await claims()).length) fails.push('BK-9 another hero\'s kills offer this one a title');
         await shot(page, 'book-iron-other-trophy-' + viewport.width);
@@ -484,9 +490,10 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['BK-1 a page too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'const over = () => L.scrollHeight - L.clientHeight;', 'const over = () => 0;'],
   ['BK-1 a tall creature keeps its full size on a low page', 'src/shell/windows/book-iron/page-creature.js', 'look.half = true;', ''],
   ['BK-1 a page with its own drawing keeps the medals it has no room for', 'src/shell/windows/book-iron/page-creature.js', "if (over() > 1) L.classList.add('is-tightest');", ''],
-  ['BK-1 a page a little too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (false && '],
+  ['BK-1 a page a little too long loses its medals', 'src/shell/windows/book-iron/page-creature.js', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (false && '],
   ['pure: BK-1 a workstation\'s material names a trade it has not', 'src/shell/windows/book-iron/bits.js', "trades = jobs.filter((p) => /** @type {any} */ (p.place).trade)", 'trades = jobs'],
   ['BK-1 the index stops at the first creature with a kill mark', 'src/shell/windows/book-iron/book.js', "box.querySelector('.bk-entry-row.is-on')", "box.querySelector('.is-on')"],
   ['BK-1 the Traits leave the right page blank', 'src/shell/windows/book-iron/page-reading.js', '  R.append(head, ...entries);\n  if (R.scrollHeight <= R.clientHeight + 2) return;\n', ''],

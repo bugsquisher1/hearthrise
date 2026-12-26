@@ -10,6 +10,7 @@
 // Every fight number is a party of four's at a ground's opening Depth: Health, hits and XP for each hero, gold and drop chances for the party,
 // as the Hunts window states them. PURE but for recordOf's one ask. Display only: nothing here gates, spends or stores.
 // ════════════════════════════════════════════════════════════════════════
+import { groundOfHunt } from '../../../data/hunt-grounds.js';
 import '../../../data/text/late/book.js';
 import { MONSTERS } from '../../../data/monsters.js';
 import { ITEMS } from '../../../data/items.js';
@@ -38,7 +39,8 @@ export const isRareBand = (band) => RARE_BANDS.includes(band);
 
 function readCreature(id) {
   const f = monsterFactsOf(id, null, null, opening);
-  return Object.assign(f, { role: MONSTERS[id].role || null, art: HUNT_ART_ALIAS[id] || id, drops: f.drops.map((d) => ({ id: d.id, band: d.band, chance: d.chance })).sort((a, b) => b.chance - a.chance) });
+  /* `once`: met in the tutorial's own hunt alone, so its ranks of kills are nobody's to chase (Tyler 2026-12-25: "no one is gonna go through the tutorial 2k times") */
+  return Object.assign(f, { once: f.homes.length > 0 && f.homes.every((h) => (groundOfHunt(h.hunt) || {}).rooms === true), role: MONSTERS[id].role || null, art: HUNT_ART_ALIAS[id] || id, drops: f.drops.map((d) => ({ id: d.id, band: d.band, chance: d.chance })).sort((a, b) => b.chance - a.chance) });
 }
 
 function readItem(id) {

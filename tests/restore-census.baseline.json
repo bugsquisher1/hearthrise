@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -1421,7 +1421,7 @@
   },
   "hr_activities": {
    "class": "seeded",
-   "replay": 231,
+   "replay": 235,
    "note": "Generated from src/data/*.js by tools/gen-catalogues.mjs; content guarded by --check as a smoke preflight. 344 rows on 2026-08-15, 508 now. Rebuilt from repo, never restored."
   },
   "hr_ai_budget": {
@@ -1923,7 +1923,7 @@
   },
   "hr_feast_foods": {
    "class": "seeded",
-   "replay": 11,
+   "replay": 12,
    "note": "Hand-seeded by 2026-08-27-clan-economy-sinks.sql: which foods a clan feast accepts and what each contributes. It prices a clan-wide sink, so a rebuild with a different set changes what a feast costs a clan. Content drift is separately guarded by tests/clan-feast-catalogue-drift.mjs. Rebuilt from repo, never restored."
   },
   "hr_feature_switches": {
@@ -2207,7 +2207,7 @@
   },
   "hr_hunt_action_ids": {
    "class": "seeded",
-   "replay": 43,
+   "replay": 44,
    "note": "Catalogue (2026-10-25-action-conditions.sql §1, rows pinned equal to src/data by tests/hunt-core/conditions.mjs sql-rows): the consume and attack_with_item ids a slot may name (condition-metrics.js CONSUME_KINDS, consumables.js own rows, supplies.js ammo). Rebuilt from repo, never restored; nothing player-owned. If it came back empty every conditional bar edit is refused (catalogue_missing / bad_metric), loud, never a wrong grant."
   },
   "hr_hunt_after_choices": {
@@ -2263,7 +2263,7 @@
   },
   "hr_hunt_ground_spawns": {
    "class": "seeded",
-   "replay": 136,
+   "replay": 140,
    "note": "Generated catalogue (2026-10-23-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data): each ground's monsters and counts, the kill bound's spawn term. Since 2027-02-10-drop-bounds: every monster in a pocket's whole pack (the Glade's Brook Bear, 29 -> 30), the settle's value bound. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_grounds": {
@@ -2273,7 +2273,7 @@
   },
   "hr_hunt_kill_bounds": {
    "class": "seeded",
-   "replay": 236,
+   "replay": 240,
    "note": "Generated catalogue (2026-10-22-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check): the most one kill of each monster can pay (gold, XP, drops), read by the value bound (2026-10-22-hunt-sessions-value-bound.sql). Rebuilt from repo, never restored."
   },
   "hr_hunt_lanes": {
@@ -2303,7 +2303,7 @@
   },
   "hr_hunt_roster": {
    "class": "seeded",
-   "replay": 121,
+   "replay": 123,
    "note": "Generated catalogue (2026-11-21-hunt-sessions-catalogue.generated.sql, tools/gen-hunt-sessions.mjs --check from src/data/hunt-grounds.js reachableOf): every monster a player can meet on the open grounds. Empty = the Bestiary total reads 0 and every monster milestone refuses roster_too_small. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_set_options": {
@@ -2318,7 +2318,7 @@
   },
   "hr_hunt_spawns": {
    "class": "seeded",
-   "replay": 116,
+   "replay": 119,
    "note": "Generated catalogue (2026-10-20-hunts-catalogue.generated.sql, tools/gen-hunts.mjs --check from src/data/hunts.js): which monsters each named hunt spawns and their weights. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_stances": {
@@ -2329,7 +2329,7 @@
   },
   "hr_hunt_supplies": {
    "class": "seeded",
-   "replay": 68,
+   "replay": 69,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the 52 supplies a hunt bag may hold (kind, essential flag, heal amount, combat buff type), from src/data/supplies.js. hr_hunt_enter / hr_hunt_restock refuse anything else; an EMPTY rebuild would refuse every bag (fail closed). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_target_modes": {
@@ -2339,12 +2339,12 @@
   },
   "hr_hunt_travel": {
    "class": "seeded",
-   "replay": 243,
+   "replay": 246,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): every hunt a session may be entered on: the 4 named hunts and the 94 non-boss, non-champion training monsters, with their walk time. An EMPTY rebuild refuses every enter (unknown_hunt, fail closed). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_vendor_value": {
    "class": "seeded",
-   "replay": 1572,
+   "replay": 1574,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the vendor bid per item (vendorPriceOf), read only by hr_hunt_analyzer for Gold-at-vendor-value and Waste. Moves no value. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_weapon_roles": {
@@ -2410,7 +2410,7 @@
   },
   "hr_items": {
    "class": "seeded",
-   "replay": 1653,
+   "replay": 1655,
    "note": "Generated catalogue — the market tradeable allowlist and every item's server-side truth. 426 rows on 2026-08-15, 515 on 2026-09-06, 519 now (+4 Hearthfind trophies, 2026-09-08). Content digest guarded by tools/gen-catalogues.mjs --check as a smoke preflight."
   },
   "hr_jewel_reforge_offers": {
@@ -2980,7 +2980,7 @@
   },
   "hr_titles": {
    "class": "seeded",
-   "replay": 122,
+   "replay": 124,
    "note": "Generated catalogue (2027-02-28-titles-catalogue.generated.sql from src/data/titles.js): one row per title: words, price, kills, monsters. Empty, no title can be claimed and a worn one reads as none; nothing is charged. Rebuilt from repo, never restored."
   },
   "hr_tower_first_gold": {
@@ -3039,7 +3039,7 @@
   },
   "hr_trade_kinds": {
    "class": "seeded",
-   "replay": 41,
+   "replay": 42,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/data/trades.js and src/core/trades.js): one row a kind of good, its work in micro-hours, its own work, inputs and hunted inputs. No verb reads it yet; once the job slice does, empty means every trade twin answers null and no job can start. Rebuilt from repo, never restored."
   },
   "hr_trade_levers": {
@@ -3049,7 +3049,7 @@
   },
   "hr_trade_recipes": {
    "class": "seeded",
-   "replay": 167,
+   "replay": 168,
    "note": "Generated catalogue (1063-trade-formulas-catalogue.generated.sql, tools/gen-trades.mjs from src/core/trades.js jobRecipes): one row a recipe a kit-trade job may run, its kind, band, rung, face and inputs a set. Empty, every hr_trade_job_start answers bad_recipe. Rebuilt from repo, never restored."
   },
   "hr_trade_tools": {

@@ -17,6 +17,7 @@ export const JOB_WHYS = Object.freeze({
   rune_stone: 'Cutting Blank Runes',
   meal: 'Hunting Food (Health)',
   roast: 'Hunting Food (Health)',
+  rat_roast: 'Hunting Food (Health)',
   drink: 'Hunting Drinks (Mana)',
   bar: 'Arrowheads, Whetstones, Tempering Salts',
   honing_stone: 'Sharpening Melee Weapons',

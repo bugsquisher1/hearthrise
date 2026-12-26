@@ -777,7 +777,7 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'town work'),
     ev: 'STATED (Tyler 2026-11-22; 09-crafting.md section 3.7)' }),
   L('econ.stream-cover', 'economy', 'global', 'The cover of each hunting stream', {
-    at: [at('src/data/trades.js', 'cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),')],
+    at: [at('src/data/trades.js', 'cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0, rat_meat: 1.0 }),')],
     def: 'a hero who uses a stream\'s sinks fully burns cover hour-units for each one that hero drops; a hunted input is the cover x its share x the kind\'s kit-hours (a draught 1.25 hour-units of common parts, a rune 0.15 of remains, an imbuement 6.67 of rare parts and 1.0 of remains)',
     range: '09 4.7 and 5.4: 1.0 to 2.0, never under 1 (validate refuses: the stream floods)',
     touches: 'how fast hunted parts and remains leave the economy', out: [], f: [],

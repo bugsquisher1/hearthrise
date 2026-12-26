@@ -596,3 +596,5 @@ export function watchedOf(cs) {
 }
 
 export { sessionClockMs } from './hunt-clock.js';
+/** Is `cs` hunting the Mill Cellar, the first ground? The screen keeps to the fight and the action bar there (src/shell/shell.js). Display only. */
+export const inCellar = (cs) => { const h = cs ? huntOf(cs) : null; return !!h && !h.ended && h.huntId === 'mill_cellar'; };

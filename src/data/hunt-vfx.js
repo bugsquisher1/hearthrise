@@ -83,6 +83,7 @@ export const LOOT_FALL = Object.freeze({
   frontTiles: 0.6,                // they land this far in front of the body, never on it
   coins: 'coins', coinsArt: 'assets/ui/iron/hud/drop-coins.png',   // the gold every kill pays, one heap a body; its amount is the Analyzer's
   most: 3,                        // items one body shows, Rares first: a save's loot falls over the next bodies, never as one heap
+  boss: 5, bossMs: 12000,         // ...and a boss's own body, while his save is this fresh
   each: 6,                        // one item's pieces a save lets fall: more than that is a pile no body would show
   strayMs: 10000,                 // an item no body on screen could have held falls from any after this long
   keepMs: 120000,                 // and one nothing fell for in this long is only in the loot list

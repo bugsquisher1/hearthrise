@@ -651,7 +651,9 @@ const CASES = {
     let paid = 0;
     for (const id of Object.keys(M.grounds.OPEN_GROUNDS)) {
       if (!G[id]) continue;
-      const g = M.grounds.HUNT_GROUNDS[id], kinds = [...M.grounds.monstersOn(g)], boss = kinds.find((k) => M.MONSTERS[k].boss === true), rest = kinds.find((k) => M.MONSTERS[k].boss !== true);
+      const g = M.grounds.HUNT_GROUNDS[id], kinds = [...M.grounds.monstersOn(g)], last = g.rooms === true ? g.pockets[g.partyRoom].spawns.map((x) => x.monster) : [],
+        /* a boss who waits in the last room of a ground of rooms is met once and his death ends the hunt (hunt-grounds.js mill_cellar): he is no part of an hour's kills */
+        boss = kinds.find((k) => M.MONSTERS[k].boss === true && !last.includes(k)), rest = kinds.find((k) => M.MONSTERS[k].boss !== true);
       if (!!boss !== Number.isInteger(G[id].bossXpPm)) return id + (boss ? ' has ' + boss + ' walking it and pays it as any kill' : ' pays a boss and none walks it');
       const one = (kind) => {
         const units = [1, 2, 3, 4].map((n) => ({ id: n, side: 'hero', heroLv: G[id].refLevel, alive: true, role: 'x', x: 0, y: 0 })).concat([{ id: 99, side: 'monster', kind, alive: false, x: 0, y: 0 }]);

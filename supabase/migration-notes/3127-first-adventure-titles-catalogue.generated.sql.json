@@ -1,0 +1,9 @@
+{
+  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole titles catalogue with the new monsters' titles. After 3120. EDGE-ORDER: either. Never apply an older list again: it drops the new goods from players' bags.",
+  "cuts": {
+    "hr_titles": [
+      "slayer_hive_wasp",
+      "slayer_slime"
+    ]
+  }
+}

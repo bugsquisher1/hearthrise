@@ -78,13 +78,13 @@ const cases = {
       g.h.mana = g.h.maxMana; M.abilities.fire(g.inst, g.h, { row: (await of(M, 'src/data/abilities.js')).ABILITIES.crack_plate, target: g.mons[0], lines: [], ...(extra ? { free: true, extra: true } : {}) }, g.sc);
       if (+holds(g.h, 'grand_slam') !== left) return (extra ? 'a free cast spends' : 'CONTROL: a cast keeps') + ' the raised next cast';
     }
-    /* (and it is a move the hero has unlocked: Harvest Ring from Level 35, or Full Circle in its place from 5, or none) */
+    /* (and it is a move the hero has unlocked: Harvest Ring from Level 35, or Full Circle in its place, open at Level 1 since the Mill Cellar teaches it) */
     const XP = await of(M, 'src/core/xp.js');
-    for (const [lv, want] of [[35, 'harvest_ring'], [34, 'full_circle'], [5, 'full_circle'], [4, undefined]]) {
+    for (const [lv, want] of [[35, 'harvest_ring'], [34, 'full_circle'], [1, 'full_circle']]) {
       const l = await worn(M, 'hobbs_come_along', pack, SCYTHE, 1, [slot('harvest_ring')]);
       l.h.cds = { harvest_ring: 60000 }; l.inst.heroes[l.h.id].skills = { melee: XP.skillXpForLevel('melee', lv) }; l.cast('reap');
       const sent = casts(l.run(400)).map((e) => e.ability);
-      if (sent.length !== (want ? 1 : 0) || sent[0] !== want) return 'at Level ' + lv + ' the Reap sends ' + (sent.join() || 'nothing');
+      if (sent.length !== 1 || sent[0] !== want) return 'at Level ' + lv + ' the Reap sends ' + (sent.join() || 'nothing');
     }
     for (const [why, id, move] of [['a Long Cut', 'hobbs_come_along', 'long_cut'], ['no Signature', null, 'reap'], ['another Signature', 'sowers_regret', 'reap']]) {
       const y = await worn(M, id, [...pack, { x: 13, y: 3 }], SCYTHE); y.cast(move); if (casts(y.run(1000)).length) return why + ' sends a swing';

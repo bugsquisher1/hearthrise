@@ -1342,7 +1342,10 @@ async function runTests(M) {
       'a party of four at 8 and 9: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
        again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt Again */
-    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'You\'ve outgrown this hunting ground.', 'an outgrown Cellar says so as a sentence (owner 2026-12-22); its Level stays in Maximum Level');
+    eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'Ready for the next hunting ground.', 'an outgrown Cellar says so as a sentence (owner 2026-12-22); its Level stays in Maximum Level');
+    /* the party's trip ends as the Gnawler dies, and says that */
+    const down = (first) => MD.reasonWords({ hunt: 'mill_cellar', reason: 'outgrown', forfeit: false, tally: { first_kills: first } }, 'Tyler');
+    eq([down(['rat', 'gnawler']), down(['rat']), down(null)], ['The Gnawler was defeated.', 'Ready for the next hunting ground.', 'Ready for the next hunting ground.'], 'the Gnawler\'s death is not said');
     eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt Again');
     ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt Again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,

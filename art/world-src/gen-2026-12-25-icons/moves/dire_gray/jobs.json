@@ -1,0 +1,189 @@
+{
+ "rot": {
+  "job": "92b8570a-cd62-48c2-9a5d-f16eeb613f1c",
+  "dir": "south-east",
+  "words": "A huge dark gray dire wolf with pale bone spurs standing up from its shoulders, a heavy head held low, yellow eyes, thick front legs with claws.",
+  "seed": 111,
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "20a74a74-14d6-4da1-a5c4-8e673166d3ca",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "10fd4c64-86e9-4844-862d-91ca050db66c",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "040e0106-771b-4556-9dea-3b983099e53d",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "3d15ba88-6f81-410e-bb20-73fec1445742",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "826dba3b-d468-467d-9cb5-571dd52608a6",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "b1f87b5c-93a4-4126-b3a9-054e29f56d62",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "aae305f8-82d9-46ab-9e74-0e33d37e61dd",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "ff8deb39-ff0e-494f-9b0e-8b6cb7b8e25b",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "84473df6-3365-4d30-9cc9-4f0bb99e5ff3",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "4fcee135-121b-492a-8ce7-5c361683b2ef",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "d40e42d9-b331-45cc-b8e2-4f4b98260b33",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "31286036-a88e-4ff3-9512-72537e7ac5ba",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "c7e5e851-c21a-425a-9a7c-c11a6df8aad1",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "a2f1abe3-a8a1-4964-8c39-a5433ec23eb1",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "07ac2286-6dd9-4fad-bb43-90fd8b63efc6",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "f16f5abb-3aea-4271-a53c-ff0beaa74187",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "041ffe9a-01a2-44b7-9540-c8c30141e9eb",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "b2519cf2-ed15-48d9-845f-7c6bb6b8d70f",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "874ece81-ae59-4599-838a-1fa65a2408ec",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "98d95034-d158-4211-9f98-06f113197a56",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "93f58fc5-ac12-4da5-a6f6-a12b24a995e0",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "17a17cea-10fc-41a2-9c68-7d37455a9956",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "4d41be33-481f-48f5-9d85-a627e76ab9e0",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "d8a0511f-47bc-4cda-b0f1-990c39a4c8d9",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "7cd1e6a9-cfc3-482e-ba9f-b04479e351fd",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "927db668-cde9-4267-934a-d1040059e6a5",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "e2092fa3-0e35-49ce-b1be-6a91f4a57c72",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "5f55a37a-ecf3-45f0-b382-92a98423d22d",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "88065acc-16dd-46fb-9e3f-b69db18de844",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "af95610b-40f3-445b-adf0-110690e88572",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "3cf99a68-5dea-4056-a987-aebe75dc4959",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "eb4c966c-b3e4-4eaf-8721-b6903e736ac0",
+  "usage": 1
+ },
+ "death south": {
+  "job": "5332aabc-5c16-4e76-89c6-4187bbfa6348",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "eb44e776-09ee-40c4-af9c-2244b76193db",
+  "usage": 1
+ },
+ "death east": {
+  "job": "7528e5a9-d62d-4bd7-b772-5bc7abf1414e",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "34bdd8ac-c47c-4161-9e76-a1d09cce24bb",
+  "usage": 1
+ },
+ "death north": {
+  "job": "628e5b8c-f18e-4a69-9266-3f8161d52c44",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "394cf523-d83b-4405-8820-f14e0787414e",
+  "usage": 1
+ },
+ "death west": {
+  "job": "2d601ef0-44bc-46f1-a070-9e2cd1ce3d6f",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "381934e6-b532-4cb2-9cd0-9a382507277e",
+  "usage": 1
+ },
+ "attack.2 south-west": {
+  "job": "c3855552-13e9-47da-bc14-c0fcb53e489f",
+  "usage": 1
+ },
+ "attack.2 north-east": {
+  "job": "fb57da47-c444-4085-8e40-0f8a80f85821",
+  "usage": 1
+ },
+ "death.2 south": {
+  "job": "265c3485-20b2-468e-8c9b-a5c30a83afc6",
+  "usage": 1
+ },
+ "attack.3 north-east": {
+  "job": "deea37da-ce8e-427b-864b-6c84bca8e185",
+  "usage": 1
+ },
+ "death.3 south": {
+  "job": "edae3244-b0c1-473c-a169-c08e75d1db31",
+  "usage": 1
+ }
+}

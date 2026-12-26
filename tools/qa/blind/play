@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""play <player> <command> [args] --think "..." --because "taught: ..." """
+import sys,json,urllib.request
+a=sys.argv[1:]; port={'a':8100,'b':8110,'c':8120}[a.pop(0)]
+opt={}
+while '--think' in a or '--because' in a:
+    for k in ('--think','--because'):
+        if k in a:
+            i=a.index(k); opt[k[2:]]=a[i+1]; del a[i:i+2]
+c=a.pop(0); d={'cmd':c,**opt}
+names={'click':['x','y'],'rightclick':['x','y'],'hover':['x','y'],'drag':['x','y','x2','y2'],'type':['text'],'key':['key'],'scroll':['x','y','dy'],'choose':['x','y','text'],'watch':['seconds'],'wait':['minutes'],'leave':['hours'],'look':[],'reload':[],'note':['text']}
+if c not in names: sys.exit('commands: '+', '.join(names))
+for k,v in zip(names[c],a): d[k]=v
+if c in('click','rightclick','drag','type','key','choose') and not d.get('because'): sys.exit('Say why first: --think "what I think is going on" --because "taught: the exact words the game used"  or  --because "prompt: a window opened by itself and this is its button"  or  --because "guess: ..."')
+if c=='rightclick': d['cmd']='click'; d['right']=1
+if c=='note':
+    d['cmd']='look'; d['note']=d.pop('text')
+r=urllib.request.Request(f'http://127.0.0.1:{port}/',data=json.dumps(d).encode())
+print(urllib.request.urlopen(r,timeout=900).read().decode())

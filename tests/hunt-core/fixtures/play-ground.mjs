@@ -46,6 +46,14 @@ export function stageOf(row) {
   return Object.freeze(Object.fromEntries(Object.entries(row).filter(([k]) => k !== 'endsAtLevel')));
 }
 
+/** TWO PACKS THAT COME BACK, on the Mill Cellar's map (its ground until 2026-12-25, before the tutorial's five rooms walked once): the quiet looping place a test
+    stages a long hunt on when the ground itself is not its subject. No exit Level. */
+export function loopCellar(row) {
+  const pack = (room, ...spawns) => Object.freeze({ room, spawns: spawns.map(([monster, x, y]) => ({ monster, x, y })) });
+  const { rooms, partyRoom, partyEndsAtLevel, ...rest } = stageOf(row);   // eslint-disable-line no-unused-vars
+  return Object.freeze({ ...rest, route: [0, 1], pockets: [pack([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]), pack([4, 5, 10, 10], ['rat', 7, 8], ['slime', 8, 6], ['hive_wasp', 5, 6])] });
+}
+
 /** A HERO'S MEMBER KEY, in SEAT ORDER (lane/d-audit-fixes-sim, the board's fix 8, 2026-11-19). The settle orders a party's members by
     key (hr-accrue accrual.js accrueHunt), and that order is the order heroes enter the world: the first creates it, the rest join, so it
     sets unit ids, entry tiles and who walks last. Live a key is `user:slot`, so one player's heroes (every recorded party) enter in slot

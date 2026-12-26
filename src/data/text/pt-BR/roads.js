@@ -181,7 +181,7 @@ export const ROADS = {
   equipped: 'Equipada',
   weapon_shield: 'Espada e Escudo',
   weapon_sword: 'Espada',
-  weapon_club: 'Martelo',
+  weapon_club: 'Clava ou Martelo',
   weapon_dual_axe: 'Machados',
   weapon_ranged: 'Arco',
   weapon_crossbow: 'Besta',

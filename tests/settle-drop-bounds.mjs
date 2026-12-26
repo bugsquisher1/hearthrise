@@ -5,7 +5,7 @@
 //   node tests/settle-drop-bounds.mjs            the guard (credential-free, no database)
 //   node tests/settle-drop-bounds.mjs --mutate   every planted defect must be CAUGHT
 //
-// mutant-anchors: tools/gen-hunt-sessions.mjs
+// mutant-anchors: tools/gen-hunt-sessions.mjs, tools/lib/retired-spawns.mjs
 //
 // THE FAILURE (P1, 2026-10-30, account 0d959747, four heroes at mosslight_glade). The Brook Bear (v0.2.64)
 // stands only in the Glade's boxes' FILL rows (a pocket's `pack` past its `spawns`): a pull past its base
@@ -24,6 +24,9 @@
 //                from the generated rows at least the rows one kill names it
 //   value-bound  each reachable monster has a kill-bound row, and the settle's gold a kill over the ground's
 //                spawn rows is at least its top coin roll (src/data/monsters.js gp, hunt-rewards.js payKill)
+//   way-back     every monster the list BEFORE this one held for the Mill Cellar (LIST_BEFORE) is still in it, each of its drops still inside the
+//                settle's bound there: the engine before The First Adventure's five rooms fields them, and it runs while the lists are already on
+//                and again if the engine is put back (security, 2026-12-26: its every save there was refused)
 // The catalogue read is the GENERATED SQL itself (the file that applies: tools/gen-hunt-sessions.mjs OUT; a
 // mutant's, its planted generator's render()), parsed here, never the generator's in-memory rows.
 // ════════════════════════════════════════════════════════════════════════
@@ -106,6 +109,26 @@ async function check(root, sql) {
   return out;
 }
 
+/** The way-back findings of `sql` (the hunt sessions list) and `huntsSql` (the hunts list) against the lists before them. */
+const LIST_BEFORE = { ground: 'mill_cellar', sessions: '3081-shield-throw-hunt-sessions-catalogue.generated.sql', hunts: '2786-clan-boss-hunts-catalogue.generated.sql' };
+function wayBack(sql, huntsSql) {
+  const old = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8'), g = LIST_BEFORE.ground, out = [];
+  const on = (text, table) => valuesOf(text, table).filter(([hunt]) => hunt === g).map(([, m]) => m);
+  const dropsOf = (text) => Object.fromEntries(valuesOf(text, 'hr_hunt_kill_bounds').map(([id, , , drops]) => [id, JSON.parse(drops)]));
+  const now = on(sql, 'hr_hunt_ground_spawns'), bounds = dropsOf(sql), was = dropsOf(old(LIST_BEFORE.sessions)), before = on(old(LIST_BEFORE.sessions), 'hr_hunt_ground_spawns');
+  if (!before.length) out.push(`way-back: ${LIST_BEFORE.sessions} names no monster on ${g}: nothing proved`);
+  for (const m of before) {
+    if (!now.includes(m)) out.push(`way-back: ${g}: the engine before this one fields ${m}, which has no hr_hunt_ground_spawns row`);
+    for (const [item, n] of Object.entries(was[m] || {})) {
+      const bound = Math.max(0, ...now.map((x) => Number((bounds[x] || {})[item]) || 0));
+      if (bound < n || !(Number((bounds[m] || {})[item]) >= n)) out.push(`way-back: ${g}: ${m} dropped ${item} (${n} a kill), its bound is ${(bounds[m] || {})[item] || 0}`);
+    }
+  }
+  const hunts = on(huntsSql, 'hr_hunt_spawns');
+  for (const m of on(old(LIST_BEFORE.hunts), 'hr_hunt_spawns')) if (!hunts.includes(m)) out.push(`way-back: ${g}: the engine before this one fields ${m}, which has no hr_hunt_spawns row`);
+  return out;
+}
+
 /* The committed whole hunt-sessions file, as the generator names it (a regen moves it forward: a literal name here went stale on 2027-05-02). */
 const WHOLE = 'supabase/migrations/' + (await imp(ROOT, 'tools/gen-hunt-sessions.mjs')).OUT_NAME;
 
@@ -122,6 +145,11 @@ const MUTANTS = [
   { name: 'a kill bound of one unit whatever the rows', want: /^item-bound: .*\(2 a kill\), the settle's bound is 1/,
     edits: [['tools/gen-hunt-sessions.mjs', 'drops[d.id] = (drops[d.id] || 0) + 1;', 'drops[d.id] = 1;'],
       ['src/data/monsters.js', "{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.477, band: 'common' },", "{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.477, band: 'common' }, { id: 'raw_bear_meat', everyHours: 1, ch: 0.159, band: 'common' },"]] },
+  /* the old Cellar's monsters: a row gone from both lists, and a row whose kill no longer names the Cellar's cache */
+  { name: 'the lists forget a monster the engine before this one fields', want: /^way-back: mill_cellar: the engine before this one fields slime/,
+    edits: [['tools/lib/retired-spawns.mjs', "    Object.freeze({ monster: 'slime', w: 1, n: 1, drops: Object.freeze(['cache_mill_cellar']) }),\n", '']] },
+  { name: 'an old monster\'s kill without the Cellar\'s cache', want: /^way-back: mill_cellar: hive_wasp dropped cache_mill_cellar/,
+    edits: [['tools/lib/retired-spawns.mjs', "monster: 'hive_wasp', w: 1, n: 1, drops: Object.freeze(['cache_mill_cellar'])", "monster: 'hive_wasp', w: 1, n: 1, drops: Object.freeze([])"]] },
   /* a folded pack's spawn row lost by the whole file that empties the table after it (the pack's own earlier file still names it, and
      must not hide the loss: the tables are read as the settle reads them, last writer first) */
   { name: 'the whole file loses the folded Pyre Field\'s Charred Pikeman spawn row', want: /^reach: pyre_field: the engine spawns charred_pikeman/, committed: true,
@@ -133,7 +161,7 @@ const MUTANTS = [
     edits: [['tools/gen-hunt-sessions.mjs', 'const gold = Math.max(0, Math.ceil(Number((m.gp || [0, 0])[1]) || 0));', 'const gold = Math.max(0, Math.ceil(Number((m.gp || [0, 0])[0]) || 0));']] },
 ];
 /* What a planted generator needs beside src/core and src/data (its imports). */
-const TREES = ['src/session', 'supabase/functions/hr-accrue', 'tools/gen-hunt-sessions.mjs', 'tools/pack', 'tools/lib', 'tests/_is-main.mjs', 'supabase/migration-notes',
+const TREES = ['src/session', 'supabase/functions/hr-accrue', 'tools/gen-hunt-sessions.mjs', 'tools/gen-hunts.mjs', 'tools/pack', 'tools/lib', 'tests/_is-main.mjs', 'supabase/migration-notes',
   /* the open packs' own files: the settle reads their rows too */
   ...(await (async () => { const { packIds } = await imp(ROOT, 'tools/pack/files.mjs'), { packSqlOf } = await imp(ROOT, 'tools/pack/whole.mjs');
     return packIds(ROOT).map((id) => packSqlOf(id, ROOT)).filter(Boolean).map((f) => 'supabase/migrations/' + f); })()),
@@ -157,7 +185,8 @@ if (process.argv.includes('--mutate')) {
     let fails;
     try {
       const GEN = await imp(p.root, 'tools/gen-hunt-sessions.mjs');
-      fails = await check(p.root, mu.committed ? readFileSync(GEN.OUT, 'utf8') : GEN.render());
+      const list = mu.committed ? readFileSync(GEN.OUT, 'utf8') : GEN.render();
+      fails = (await check(p.root, list)).concat(mu.committed ? [] : wayBack(list, (await imp(p.root, 'tools/gen-hunts.mjs')).render()));
     } catch (e) { fails = ['threw ' + (e && e.message)]; } finally { p.done(); }
     const caught = fails.some((f) => mu.want.test(f));
     console.log(`  ${caught ? 'caught' : 'MISSED'}: ${mu.name}${caught ? ' (' + fails.find((f) => mu.want.test(f)).slice(0, 110) + ')' : ' (fails: ' + (fails.join(' | ') || 'none') + ')'}`);
@@ -167,7 +196,8 @@ if (process.argv.includes('--mutate')) {
   console.log(`settle-drop-bounds --mutate: all ${MUTANTS.length} mutants caught`);
 } else {
   const GEN = await imp(ROOT, 'tools/gen-hunt-sessions.mjs');
-  const fails = await check(ROOT, readFileSync(GEN.OUT, 'utf8'));
+  const list = readFileSync(GEN.OUT, 'utf8');
+  const fails = (await check(ROOT, list)).concat(wayBack(list, readFileSync((await imp(ROOT, 'tools/gen-hunts.mjs')).OUT, 'utf8')));
   if (fails.length) {
     console.error(`settle-drop-bounds: ${fails.length} finding(s) in ${GEN.OUT_NAME}:\n  ` + fails.join('\n  '));
     process.exit(1);

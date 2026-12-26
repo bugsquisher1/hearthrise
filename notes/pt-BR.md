@@ -73,7 +73,9 @@
 
 **Novos monstros em dezesseis áreas de caça.** Dezenas de monstros têm novos desenhos e animações, do Rato do Porão do Moinho e do Rei dos Ratos até a Fortaleza do Krell. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
 
-**Cinco áreas de caça redesenhadas.** O Porão do Moinho e o Esgoto têm novos pisos, paredes e salas, e o Esgoto está mais claro. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão.
+**Seis áreas de caça redesenhadas.** O Porão do Moinho, o Esgoto e as Tocas do Testa-de-Cobre têm novos pisos, paredes e salas, e o Esgoto e as Tocas estão mais claros. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão.
+
+**Os golpes corpo a corpo parecem mais fortes.** Cada golpe agora tem um arco ou um anel, com faíscas, e empurra o inimigo para trás por um instante. Os golpes do tanque são os maiores. Só o visual mudou, não o dano.
 
 **Os números de dano não se sobrepõem mais.** Em uma luta cheia, cada número tem o próprio lugar e fica ali até sumir.
 

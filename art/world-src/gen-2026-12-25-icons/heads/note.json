@@ -1,0 +1,55 @@
+{
+ "calls": {
+  "heads": {
+   "slots_n": 64,
+   "job": "a46a7a13-a788-4b6d-958c-66ce2a0888cd",
+   "object": "7da279b3-629d-4d75-a52b-c8d22f5ede54",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/rat.png",
+    "../../../assets/icons-bundle/pixel/heads/rat_king.png",
+    "../../../assets/icons-bundle/pixel/heads/cobalt_beetle.png",
+    "../../../assets/icons-bundle/pixel/heads/drain_rat.png"
+   ],
+   "ids": [
+    "cellar_rat",
+    "giant_rat",
+    "grain_beetle",
+    "cellar_spider",
+    "gnawler",
+    "drain_rat",
+    "kobold_tosher",
+    "rat_king_clan"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 8726,
+   "balance_after_submit": 8726,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "heads2": {
+   "slots_n": 64,
+   "job": "4f39c108-d87f-4225-81a7-edf800172762",
+   "object": "266f952c-adc2-4fbf-b8c8-7cf653be9c31",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "sewer_kobold",
+    "culvert_bat",
+    "sump_slime",
+    "cistern_spider"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 8705,
+   "balance_after_submit": 8705,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8676
+}

@@ -143,6 +143,12 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const BUDGET = Object.freeze({ speedSlack: 1.05, frameStepTiles: 0.1, lagMs: 2100, maxStepTiles: 0.5, maxEventSpreadMs: 100, gapMedianMs: 25, simBusyFactor: 1.25, simBusySlackMs: 2 });
 const TRAVEL_MS = 20000;   // the server's travel time to Mill Cellar (hr_hunt_travel), as the session states it
 
+/* The Node rules are timed on two packs that come back, so both halves (the server here and the client under test) run the practice Cellar
+   (tests/hunt-live.mjs practiceTree): the real one is a lesson of five rooms, and a party's is one boss. The page rules open the real tree. */
+const PLAY = LIVE_H.practiceTree();
+cpSync(join(ROOT, 'assets', 'world'), join(PLAY, 'assets', 'world'), { recursive: true });
+process.on('exit', () => rmSync(PLAY, { recursive: true, force: true }));
+
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + V);
   return {
@@ -370,7 +376,7 @@ async function nodeRules(M) {
   const fails = [];
   const ok = (id, cond, msg) => { if (!cond) fails.push(id + ': ' + msg); };
   const book = bookOf(M);
-  const LM = await LIVE_H.load(ROOT);
+  const LM = await LIVE_H.load(PLAY);
 
   { // LV-0
     const clock = { t: 50000 };
@@ -2597,7 +2603,7 @@ const MUTANTS = [
   /* LV-43 (QA pass 11 B): the HUD before the first save */
   ['the hero\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null),', 'unit: int(hero.unit),', /^LV-43: the HP orb/],
   ['a mate\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;', 'unit ?? null;', /^LV-43: a mate's row/],
-  ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'liveHeroOf(cs, hero.unit)?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
+  ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'now?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
   ['a mate\'s mana waits for the save (LV-43)', 'src/shell/widgets/party-panel.js', '{ ...was, unit, ...liveHeroOf(cs, unit) };', '{ ...was, unit };', /^LV-43: (mana read|the mateMana moved)/],
   ['the prediction keeps no hero between swings (LV-43)', 'src/hunt-view/hud-ledger.js', 'heroes: heroesAt(s.world), moves', 'heroes: undefined, moves', /^LV-43/],
   ['food counts the save\'s stock, not the uses played since (LV-43)', 'src/shell/hud-predict.js', '({ ...l, qty: stockNow(l.qty, since.used, l.id) })', '({ ...l })', /^LV-43: the (food|HUD)/],
@@ -2614,7 +2620,7 @@ const MUTANTS = [
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */
-  ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', '    const live = liveHpOf(cs, hero.unit, hero.hpMax);', '    const live = null;', /^LV-15/],
+  ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', 'const live = liveHpOf(cs, hero.unit, hero.hpMax),', 'const live = null,', /^LV-15/],
   ['a new hunt reads no mana before its first settle (LV-15c, Fingerguns 10-25)', 'src/session/character-sections.js', '?? hero.mana ?? hero.manaMax, manaMax', '?? hero.mana, manaMax', /^LV-15c/],
   /* r09: the panel's own row reads heroVitalsOf; the commit's HP is the roster row's m.hp. */
   ["the party panel reads the last commit's HP (LV-15, live v0.2.22)", 'src/shell/widgets/party-panel.js', 'level: v.level, hp: v.hp, hpMax: v.hpMax', 'level: v.level, hp: m.hp, hpMax: m.hpMax', /^LV-15/],
@@ -2651,7 +2657,7 @@ async function mutate() {
   const answers = await judgeMutants(list, async ([name, file, from, to, , more]) => {
     const base = mkdtempSync(join(tmpdir(), 'hr-hsl-'));
     try {
-      cpSync(join(ROOT, 'src'), join(base, 'src'), { recursive: true });
+      cpSync(join(PLAY, 'src'), join(base, 'src'), { recursive: true });
       cpSync(join(ROOT, 'assets', 'world'), join(base, 'assets', 'world'), { recursive: true });
       const p = join(base, file);
       let src = readFileSync(p, 'utf8');
@@ -2680,7 +2686,7 @@ async function mutate() {
 
 async function main() {
   if (process.argv.includes('--mutate')) return mutate();
-  const M = await load(ROOT);
+  const M = await load(PLAY);
   const fails = await nodeRules(M);
   if (!process.argv.includes('--node')) fails.push(...await pageRules());
   for (const f of fails) console.log('  ✗ ' + f);

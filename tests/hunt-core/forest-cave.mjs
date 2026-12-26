@@ -127,7 +127,7 @@ function headCount(M, g) {
   });
   return n;
 }
-const BOSSES = new Set(['rat_king', 'grayjaw', 'chief_coppercap', 'rook_poacher']);
+const BOSSES = new Set(['gnawler', 'rat_king', 'grayjaw', 'chief_coppercap', 'rook_poacher']);
 
 const cases = {
   'packs-on-the-map': (M) => {
@@ -222,6 +222,7 @@ const cases = {
       }
       const labels = h.spawns.map((s) => s.rarity);
       if (labels.some((l) => !RANK[l])) return id + ': a spawn has no rarity label';
+      if (g.rooms === true) continue;   /* (the Mill Cellar's rooms are met one by one, every one of them, every time: none is rare) */
       if (!labels.includes('common') || !labels.includes('rare')) return id + ': a hunt needs a common majority and a rare spawn';
       for (const a of h.spawns) for (const b of h.spawns) {
         if (RANK[a.rarity] > RANK[b.rarity] && a.w < b.w) return id + ': ' + a.monster + ' is labelled ' + a.rarity + ' but is rarer than ' + b.monster;

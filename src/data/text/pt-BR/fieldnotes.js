@@ -1,6 +1,10 @@
 // src/data/text/pt-BR/fieldnotes.js — THE BESTIARY'S FIELD NOTES IN PORTUGUESE, row for row ../fieldnotes.js.
 export const FIELDNOTES = Object.freeze({
   note_slime: 'Come sacos de grãos, tocos de vela e botas. As botas saem de volta.',
+  note_cellar_rat: 'Vive da farinha derramada e nunca pagou por um pão.',
+  note_grain_beetle: 'Come primeiro o saco e depois o grão. O moleiro percebeu quando os sacos pararam de ficar em pé.',
+  note_cellar_spider: 'Desceram atrás dos besouros. Se há uma na parede, as outras estão atrás dos barris.',
+  note_gnawler: 'A lâmina nas costas dele era do último padeiro. Ele ficou com a lâmina e com o porão.',
   note_rat: 'Vai primeiro no grão e depois nos seus tornozelos. Tamsin conta cada um que você mata, então não aumente o número.',
   note_hive_wasp: 'A fumaça só irrita mais. O favo vale as ferroadas, porque queima em dourado-mel na Grande Fogueira.',
   note_gray_whelp: 'Segue qualquer um que carregue carne. O resto da alcateia segue o filhote.',

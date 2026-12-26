@@ -329,7 +329,7 @@ export async function rules(base) {
     if (!half || half.id !== 'cellar_interrupt' || !/Target Is Winding Up/.test(half.textIn || '')) fails.push('TO-15 an interrupt that waits for nothing is taken as the answer: ' + JSON.stringify(half && [half.id, half.textIn]));
     /* opened for its rule, the ring goes to the condition at once, not back to the ability already picked */
     const inEdit = (c, tests, edited = false) => L.ringPlan(c, { open: () => true, configuring: c.barSlot, edited, cond0: null, tests }).join();
-    if (half && (!/data-cond="0"/.test(inEdit(half, ['enemies_in_aoe'])) || !/ca-add/.test(inEdit(half, [])) || !/save/.test(inEdit(half, ['target_winding_up'], true)))) fails.push('TO-15 an interrupt opened for its rule rings ' + inEdit(half, ['enemies_in_aoe']) + ' | ' + inEdit(half, []));
+    if (half && (!/data-cond="0"/.test(inEdit(half, ['enemies_in_aoe'])) || !/data-x="add"/.test(inEdit(half, [])) || !/save/.test(inEdit(half, ['target_winding_up'], true)))) fails.push('TO-15 an interrupt opened for its rule rings ' + inEdit(half, ['enemies_in_aoe']) + ' | ' + inEdit(half, []));
     const { doorRule } = await imp('src/shell/bar-draft.js');
     if (JSON.stringify(doorRule('interrupt', { type: 'ability', id: 'parry' })) !== JSON.stringify([wind]) || doorRule(null, { type: 'ability', id: 'parry' }) || doorRule('interrupt', { type: 'ability', id: 'cross_cut' })) fails.push('TO-15 a pick at the Gnawler\'s door does not take the wind-up rule, or one elsewhere does');
     /* beside its press: over a bar slot and clear of the loot list, level with a press inside a panel on the nearer side */
@@ -547,6 +547,7 @@ export async function rules(base) {
     is('a wrong window', [say('sewer_task', 'inventory')[2], say('go_below', 'inventory')[2]], [null, null]);
     const dist = I.stepCard(cx(), card('sewer_distance')), tank = I.stepCard(cx(), { ...card('sewer_challenge'), who: 'Cade' });
     is('Distance', [/Press Combat Rules to change Distance\.$/.test(dist.text), dist.rings.at(-1)], [true, '.hi-key[data-x="hb.controls"]']);
+    if (I.stepCard(cx('configure-action'), { ...card('sewer_challenge'), who: 'Cade' })) fails.push('a Sewer tip about another ability stands over the action being set');
     is('the other fight settings', ['sewer_target', 'sewer_aggro', 'fight_settings'].map((x) => I.stepCard(cx(), card(x)).text.split(' Press Combat Rules to change ')[1]), ['Target.', 'Distance.', 'Fighting Style.']);
     is('Challenge', [/^Challenge forces nearby enemies to attack Cade .* Press Cade in the Party list/.test(tank.text), /title="Cade"/.test(tank.rings[0])], [true, true]);
     env.hunt_bests.grounds.millrace_sewer = { solo: { xp_h: 1, balance_h: 1 } };

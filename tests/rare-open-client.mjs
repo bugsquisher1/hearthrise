@@ -167,7 +167,7 @@ async function pure(base) {
   { const two = [geared(0, 'Alder', { weapon: 'practice_club' }), geared(1, 'Yeva', { weapon: 'practice_bow' })], home = { ended: true };
     for (const h of two) { const was = h.read; h.read = (k) => (k === 'inventory' ? { leather_helmet: 1 } : k === 'hunt' ? home : was(k)); }
     const p = RW.planOf([two[0]], two, 'leather_helmet', 'Alder');
-    is('RC-6 ...and the press, the line and the columns name one hero, and why', [p && p.hero.read('name') || p && p.hero.slot, p && RW.whyOn(p, two)], ['Yeva', "Yeva's role wears Medium Armor"]); }
+    is('RC-6 ...and the press, the line and the columns name one hero, and why', [p && p.hero.read('name') || p && p.hero.slot, p && RW.whyOn(p, two)], ['Yeva', "Medium Armor suits Yeva's role"]); }
   is('RC-6 ...and says what Item Details says of it', [RW.itemSays([geared(0, 'Brannoc', { weapon: 'practice_club' }), geared(1, 'Nell', { weapon: 'practice_sword', shield: 'practice_shield' })], 'kingsgrate'), RW.itemSays([cs], 'bones')], ['Trade-off for Nell', '']);
   is('RC-6 Top Loot is a hero\'s best six', LF.topLoot([], kept10).map((r) => r.it), ten.slice(0, 6).map((r) => r[0]));
   /* six kinds killed for the first time and room for four: the Rat King was the one left out (2026-12-23) */

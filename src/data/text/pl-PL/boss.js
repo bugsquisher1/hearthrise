@@ -39,6 +39,6 @@ export const WORLD_BOSS = {
   won: 'Zwycięstwo: {boss}',
   won_fight: 'Walka z bossem',
   won_stopped: 'Przerwane ataki',
-  won_lost: 'Straceni bohaterowie',
+  won_lost: 'Polegli bohaterowie',
   won_upgrades: 'Znalezione ulepszenia',
 };

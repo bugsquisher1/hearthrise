@@ -31,7 +31,7 @@ export function doorWords(roots, card, ring) {
     if (!door && !inPanel && !el.hasAttribute('data-press')) continue;
     el.toggleAttribute('data-press', !door && inPanel);
     /* ...and inside Configure Action the button that is next (Add Condition, Save), or what to pick there: never the words that led in (played with a Staff, 2026-12-25) */
-    const win = !!el.closest('[data-hs-win]'), b = ring && ring.closest(win ? '.ca-add, [data-x="save"]' : '.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.replace(/^[+\s]+/, '').trim() : '';
+    const win = !!el.closest('[data-hs-win]'), b = ring && ring.closest(win ? '[data-x="add"], [data-x="save"]' : '.hi-supwin, .hi-menu') ? ring.querySelector('b') || ring : null, press = b ? b.textContent.replace(/^[+\s]+/, '').trim() : '';
     /* the panel's own words are said once: the second meal's card names the button (Tyler 2026-12-25: "we already mentioned") */
     const said = PRESSES.filter(([, key]) => card.id !== 'first_roast' || key === 'coach.press_pick_meal');
     const words = press ? t((said.find(([q]) => ring.matches(q)) || [null, 'coach.cellar_press'])[1], { press }) : (win && card.textIn) || card.text;

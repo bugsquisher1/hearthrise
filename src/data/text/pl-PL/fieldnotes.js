@@ -4,7 +4,7 @@ export const FIELDNOTES = Object.freeze({
   note_cellar_rat: 'Żyje z rozsypanej mąki i ani razu nie zapłacił za chleb.',
   note_grain_beetle: 'Najpierw zjada worek, potem ziarno. Młynarz zauważył to, gdy worki przestały stać.',
   note_cellar_spider: 'Zeszły tu za chrząszczami. Jeśli jeden siedzi na ścianie, reszta czeka za beczkami.',
-  note_gnawler: 'Ostrze w jego grzbiecie należało do ostatniego piekarza. Zatrzymał ostrze i zatrzymał piwnicę.',
+  note_gnawler: 'Ostrze w jego grzbiecie należało do ostatniego piekarza. Ostrze zachował, piwnicę też.',
   note_rat: 'Najpierw rzuca się na ziarno, potem na kostki. Tamsin liczy każdego zabitego szczura, więc nie zawyżaj wyniku.',
   note_hive_wasp: 'Dym tylko bardziej ją drażni. Plaster miodu jest wart użądleń, bo w Wielkim Palenisku pali się miodowozłotym płomieniem.',
   note_gray_whelp: 'Chodzi za każdym, kto niesie mięso. Reszta watahy chodzi za szczeniakiem.',

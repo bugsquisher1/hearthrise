@@ -194,7 +194,7 @@ export const EARLY = {
   gs_report_home: 'Feche este relatório. Cozinhe uma refeição, gaste Pontos de Talento e aceite uma tarefa antes da próxima caçada.',
   gs_close_talents: 'Feche Talentos para continuar.',
   gs_close_tally: 'Feche a janela Contagem para continuar.',
-  gs_close_work: 'Feche Trabalho para continuar.',
+  gs_close_work: 'Feche a janela Trabalho para continuar.',
   gs_talents: 'Abra Talentos para gastar os primeiros pontos.',
   gs_auto: 'Escolha uma Árvore de Talentos e pressione Seguir Árvore de Talentos. Novos pontos são gastos automaticamente.',
   gs_tasks: 'Abra Tarefas e pressione Quadro de Tarefas.',

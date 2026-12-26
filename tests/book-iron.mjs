@@ -356,7 +356,7 @@ async function checks(overrides, shots, opts) {
       await done('BK-3', it);
     }
     if (runs('BK-9') || runs('BK-11')) await Promise.all(SIZES.map(async (viewport) => {
-      const kills = { gray_wolf: 12345, rat: 9999, rat_king: 1000 }, log = { ok: true, kills: { 0: kills, 1: { drain_rat: 20000 } }, found: {} };
+      const kills = { gray_wolf: 12345, rat: 9999, cistern_spider: 9999, rat_king: 1000 }, log = { ok: true, kills: { 0: kills, 1: { drain_rat: 20000 } }, found: {} };
       const sale = { id: 'wolfer', words: 'the Wolfslayer', price: 3000, kills: 5000, have: 12345, held: false, worn: false }, first = (titles) => show(viewport, log, { titles: Object.assign({ worn: null, rows: [sale] }, titles) });
       /* a server without the titles (1678 not applied): no reward named, nothing to press */
       const old = await first({});
@@ -375,9 +375,9 @@ async function checks(overrides, shots, opts) {
         const on = await claims(), wolf = await text(), fits = await page.evaluate(PAGE, W);
         await shot(page, 'book-iron-claim-' + viewport.width);
         if (on.join() !== 'gray_wolf,false' || !/Gray Wolf Slayer/i.test(wolf) || fits.over > 1) fails.push('BK-9 the earned title at ' + viewport.width + ': ' + JSON.stringify([on, fits.over, wolf.slice(0, 900)]));
-        await go(page, 'bestiary', 'rat');
-        const short = await claims(), rat = await text();
-        if (short.length || !/Reward Slayer Title/i.test(rat)) fails.push('BK-9 one kill short of Slayer: ' + JSON.stringify([short, rat.slice(0, 500)]));
+        await go(page, 'bestiary', 'cistern_spider');
+        const short = await claims(), spider = await text();
+        if (short.length || !/Reward Slayer Title/i.test(spider)) fails.push('BK-9 one kill short of Slayer: ' + JSON.stringify([short, spider.slice(0, 500)]));
         await go(page, 'bestiary', 'drain_rat');
         if ((await claims()).length) fails.push('BK-9 another hero\'s kills offer this one a title');
         await shot(page, 'book-iron-other-trophy-' + viewport.width);

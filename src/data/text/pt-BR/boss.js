@@ -39,6 +39,6 @@ export const WORLD_BOSS = {
   won: 'Vitória: {boss}',
   won_fight: 'Luta de Chefe',
   won_stopped: 'Ataques Interrompidos',
-  won_lost: 'Heróis Perdidos',
+  won_lost: 'Heróis Caídos',
   won_upgrades: 'Melhorias Encontradas',
 };

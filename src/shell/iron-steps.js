@@ -43,8 +43,8 @@ const prizeWaits = (ctx) => !!(ctx.doc && ctx.doc.querySelector(PRIZE.up));
 const prizeStep = (doc) => {
   const [text, ring] = doc.querySelector(inWin(REPORT, '.rp-loot[data-first]')) && !doc.querySelector(PRIZE.one) ? ['coach.first_gear_give', PRIZE.up]
     : !doc.querySelector(inWin(REPORT, '.rp-loot[data-first]')) && doc.querySelector(PRIZE.all) ? ['coach.first_gear_all', PRIZE.all] : ['coach.first_gear_wear', PRIZE.one];
-  const go = text === 'coach.first_gear_wear' ? doc.querySelector(PRIZE.one) : null;
-  return { text: t(text, go ? { press: go.textContent } : undefined), rings: [ring] };
+  const go = doc.querySelector(PRIZE.one);
+  return { text: t(text, { press: go ? go.textContent : t('controls.equip') }), rings: [ring] };
 };
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
@@ -80,6 +80,8 @@ export function otherSlot(ctx, card) {
 
 export function stepCard(ctx, card) {
   if (!card) return card;
+  /* a Sewer note about something else waits until the action being set is saved (played 2026-12-26: Challenge's stood cut in half over the interrupt) */
+  if (card.id === 'sewer_challenge' && topOf(ctx.wm) === CFG) return null;
   const other = otherSlot(ctx, card);
   if (other) return other;
   /* the interrupt is picked and its condition is not set: the words name the list the ring stands on, no longer the pick */

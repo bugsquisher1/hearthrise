@@ -508,7 +508,7 @@ export function ringPlan(card, at) {
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */
       /* a rule the words ask for and the slot has not (the Gnawler's wind-up): Add Condition, then the condition's own list */
-      if (card.needs && (at.edited || card.held) && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '.ca-add')];
+      if (card.needs && (at.edited || card.held) && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '[data-x="add"]')];
       /* ...and alone: any other condition would have to be true in the same moment */
       if (card.needs && at.edited && at.tests.length > 1) return [inWin('configure-action', '[data-x="drop"][data-i="' + (at.tests[at.tests.length - 1] === card.needs ? 0 : at.tests.length - 1) + '"]')];
       const save = inWin('configure-action', '[data-x="save"]:not([disabled], [data-idle])');
@@ -577,12 +577,14 @@ export function ringCoach(ctx, card, roots) {
   }
   for (const r of roots) for (const el of r.querySelectorAll('[data-coach-ring]')) if (el !== target) el.removeAttribute('data-coach-ring');
   /* a ring that lands below a window's fold (Tamsin's Take under her weight row, a ground low in the list) is scrolled
-     into view inside its window, once, as it lands: only the window's own scroll box moves, never the page or the World */
-  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); if (!onReport(target)) revealInWindow(target); }
+     into view inside its window as it lands, and while a window just opened still grows (the Rat King's Take, 1366x768): only the window's own scroll box moves, never the page or the World */
+  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); LANDED.set(target, Date.now()); }
+  if (target && !onReport(target) && Date.now() - LANDED.get(target) < SETTLES_MS) revealInWindow(target);
   return target;
 }
 
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
    its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
+const LANDED = new WeakMap(), SETTLES_MS = 1500;   // a ringed control -> when its ring came
 const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);
 const onReport = (el) => { const w = el.closest('[data-hs-win]'); return !!w && REPORTS.includes(w.getAttribute('data-hs-win')); };

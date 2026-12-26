@@ -541,3 +541,4 @@
 {"id":"d8bb488c","on":"2026-12-26","move":{"town":{"gzipBytes":160}},"why":"a right-click on an item opens the item menu: the listener is on the town's path, the menu itself comes on the first press"}
 {"id":"53c3de9d","on":"2026-12-26","move":{"town":{"gzipBytes":174}},"why":"the town's snow lies in round drifts (src/world/town-snow.js: the noise bent and turned, thinner beside other ground)"}
 {"id":"09cea406","on":"2026-12-26","move":{"town":{"gzipBytes":158}},"why":"the tutorial's tips for a phone and the Task Board scrolling to the tip's task (launcher-coach.js, phone-steps.js, coach.js words)"}
+{"id":"217bb57f","on":"2026-12-26","move":{"town":{"gzipBytes":81}},"why":"a boss's empty room asks for its hunt's end at once (session/live-link.js _noteBossEnd): the Hunt Report follows in about 4 s, not up to 15"}

@@ -275,6 +275,8 @@ export async function rules(base) {
     const thicket = (huntId) => (T.currentCard({ charLevel: 10, levelXp: 9000, huntId, self: 0, visited: new Set(['mill_cellar']) }, [row('into_the_thicket')]) || {}).id || null;
     const said = [null, 'mill_cellar', 'the_burning_tower', 'unmarked_flooded_wing'].map(thicket);
     if (JSON.stringify(said) !== JSON.stringify(['into_the_thicket', null, null, null])) fails.push('TO-PARTY the way to the Thicket in town, in the Cellar, in the Tower and in the Catacombs reads ' + JSON.stringify(said));
+    /* a meal that is done while her board is open waits behind the task (Tyler 2026-12-26) */
+    if (['roast_wait', 'first_roast'].some((id) => T.HUNT_TUTORIAL.indexOf(row(id)) < T.HUNT_TUTORIAL.indexOf(row('sewer_task'))) || T.HUNT_TUTORIAL.indexOf(row('cook_first')) > T.HUNT_TUTORIAL.indexOf(row('sewer_task'))) fails.push('TO-PARTY the meal\'s own steps come before her task');
     if (T.HUNT_TUTORIAL.indexOf(row('sewer_task')) > T.HUNT_TUTORIAL.indexOf(row('go_below'))) fails.push('TO-PARTY the Sewer is asked for ahead of her task');
     /* ...the facts carry the party's highest Level, the server's seats (a friend's included), and none out of a party */
     const S = await imp('src/session/tutorial-sections.js');
@@ -510,6 +512,11 @@ export async function rules(base) {
       [['[data-hs-win="hunt-summary"] .rp-home:not([hidden])', '[data-hs-win="hunt-summary"] .rp-close'], { title: 'Next: Talents', text: 'Close this report to spend Talent Points.' }]);
     { const press = (panel) => { const c = I.stepCard({ ...cx('hunt-summary'), doc: { querySelector: (q) => (panel && q.includes('.rn-party:not([hidden])') ? {} : null) } }, card('recruit_town')); return [c.text.split('Press ')[1], c.rings.length, c.rings[0].includes('.rn-party') ? 'panel' : /data-hs-act="next-ground"/.test(c.rings[0]) ? 'foot' : c.rings[0]]; };
       is('the recruits on the report, and with a Rare over their panel', [press(true), press(false)], [['Recruit Heroes.', 1, 'panel'], ['Recruit Party.', 1, 'foot']]); }
+    /* the Gnawler's finds: a press is named only while it is there to press (Tyler 2026-12-26: "Press ." after Equip All); one find left with no press of its own is picked on the shelf */
+    { const page = (o) => ({ querySelector: (q) => (q.includes('[data-first]') ? o.first && {} : q.includes(':is([data-hs-act="rare-don"]') ? o.busy && {} : q.includes('rare-don-all') ? o.all && {} : q.includes('rare-don') ? typeof o.one === 'string' && { textContent: o.one } : {}) || null });
+      const said = (o) => { const c = I.prizeStep(page(o)); return [c.text.split('. ').pop(), c.rings.length]; };
+      is('the finds, step by step', [{ first: 1 }, { first: 1, one: 'Equip on Ivo' }, { one: 'Equip', all: 1 }, { busy: 1 }, {}, { one: '' }, { one: 'Equip on Una' }].map(said),
+        [['Press an item to see what it improves on each hero.', 1], ['Press Equip on Ivo.', 1], ['Press Equip All.', 1], ['Press Equip All.', 0], ['Press an item to see what it improves on each hero.', 1], ['Press an item to see what it improves on each hero.', 1], ['Press Equip on Una.', 1]]); }
     is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Close this report. Cook a meal, spend Talent Points and take a task before the next hunt.' });
     is('the report with the tips off', I.reportStep(cx('hunt-summary'), card('talent_point'), false), null);
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
@@ -714,6 +721,7 @@ const MUTANTS = [
   ['on a phone the task taken, the meal is never asked for (TO-20)', 'src/shell/phone-steps.js', "'roast_wait', 'first_roast', ", '', 'TO-20'],
   ['past the first days a Got it raises the next card at once (TO-13)', 'src/shell/launcher-coach.js', '(!live || live.id === card.id)) markCoachQuiet(cs, ctx.account);', '(!live || live.id === card.id)) void 0;', 'TO-13'],
   ['the talents are never explained (TO-20)', 'src/shell/iron-steps.js', "return top === 'talents' ? talentsCard(card) :", "return top === 'talents' ? card :", 'TO-20'],
+  ['a find\'s press is named with no name (TO-20)', 'src/shell/iron-steps.js', "  if (press) return", '  if (go || !first) return', 'TO-20'],
   ['the report leads away from its recruits (TO-20)', 'src/shell/iron-steps.js', 'return !(offer && offer.ready); };', 'return true; };', 'TO-20'],
   ['Distance never names Combat Rules (TO-20)', 'src/shell/iron-steps.js', "text: card.text + ' ' + t('early.gs_rules', { setting: t(SETTING[id]) })", 'text: card.text', 'TO-20'],
   ['an older party is led by the first steps (TO-20)', 'src/shell/iron-steps.js', 'return seen instanceof Set && !seen.has(SEWER); };', 'return true; };', 'TO-20'],

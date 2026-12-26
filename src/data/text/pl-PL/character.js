@@ -14,7 +14,7 @@ export const CHARACTER = {
   mile_gear: 'Sprzęt: {tier}',
   mile_favored: 'Ulubiony wróg',
   mile_vow: 'Przysięgi',
-  mile_road: 'Druga Droga',
+  mile_road: 'Drugie drzewko talentów',
   sec_hero: 'Bohater',
   sec_combat: 'Walka',
   sec_skills: 'Umiejętności bojowe',

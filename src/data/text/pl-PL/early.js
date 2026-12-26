@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/early.js — src/data/text/early.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const EARLY = {
   rc_head: 'Zbierz drużynę',
-  rc_lead: { one: '{name} zyska w drużynie jednego bohatera na Poziomie {level}. Broń bohatera wyznacza rolę i można ją zmienić w mieście.', other: '{name} zyska w drużynie {count} bohaterów na Poziomie {level}. Broń bohatera wyznacza rolę i można ją zmienić w mieście.' },
+  rc_lead: { one: '{name} zyska w drużynie jednego bohatera na Poziomie {level}. Każdy bohater może używać każdej broni i zmienić ją w mieście.', other: '{name} zyska w drużynie {count} bohaterów na Poziomie {level}. Każdy bohater może używać każdej broni i zmienić ją w mieście.' },
   rc_wait: { one: 'Jednego bohatera można zrekrutować, gdy {name} osiągnie Poziom {level}.',
     other: '{count} bohaterów można zrekrutować, gdy {name} osiągnie Poziom {level}.' },
   rc_weapon: 'Broń',
@@ -193,9 +193,9 @@ export const EARLY = {
   gs_report_home: 'Zamknij ten raport. Ugotuj posiłek, wydaj punkty talentów i weź zlecenie przed następnym polowaniem.',
   gs_close_talents: 'Zamknij Talenty, aby przejść dalej.',
   gs_close_tally: 'Zamknij Zlecenia Tamsin, aby przejść dalej.',
-  gs_close_work: 'Zamknij Pracę, aby kontynuować. Praca trwa sama.',
+  gs_close_work: 'Zamknij okno Praca, aby kontynuować. Bohater będzie pracować dalej.',
   gs_talents: 'Otwórz Talenty, aby wydać pierwsze punkty.',
-  gs_auto: 'Wybierz Drogę i kliknij podążanie Drogą. Każdy nowy punkt wyda się sam.',
+  gs_auto: 'Wybierz drzewko talentów i kliknij Podążaj tym drzewkiem talentów. Nowe punkty wydadzą się automatycznie.',
   gs_tasks: 'Otwórz Zadania i kliknij Tablicę zleceń.',
   gs_tank: 'Wyzwanie zmusza pobliskich wrogów do atakowania bohatera {name} zamiast reszty drużyny. Kliknij kartę tego bohatera na liście drużyny, aby zobaczyć Wyzwanie na pasku akcji.',
   gs_bars: 'Kliknij bohatera {name} na liście drużyny, aby ustawić jego pasek akcji i Zasady walki.',

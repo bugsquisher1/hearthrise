@@ -534,7 +534,7 @@ export async function rules(base) {
     /* ONE TIP, BESIDE FOLLOW ROAD (Tyler 2026-12-25: "the placement of the explanations suck"): how points are earned is no card of its own any more */
     const auto = I.stepCard(cx('talents'), card('talent_point'));
     is('the Talents window', [auto.text, auto.near, auto.got || null, (auto.rings || []).some((q) => /\[data-hs-act="tl-auto-on"\]/.test(q)), (auto.rings || []).some((q) => /\.itl-auto\[data-on="false"\]/.test(q))],
-      ['Pick a Road, then press Follow Road. Each new point is spent automatically.', true, null, true, true]);
+      ['Pick a Talent Tree, then press Follow Talent Tree. New points are then spent automatically.', true, null, true, true]);
     is('a tip that closes a window stands beside its close button', [I.stepCard(cx('talents'), card('sewer_task')), I.stepCard(cx('skills-trade'), card('sewer_task'))].map((c) => [c.near, /\[data-hs-close\]/.test((c.rings || []).join())]), [[true, true], [true, true]]);
     is('Talents left open', say('sewer_task', 'talents'), ['Next: Tasks', 'Close Talents to continue.', 'talents', true]);
     is('Tasks', say('sewer_task'), ['Task: The Rat King', 'Open Tasks, then press Task Board.', null, true]);

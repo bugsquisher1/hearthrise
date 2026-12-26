@@ -1,8 +1,8 @@
 // src/data/text/pt-BR/early.js — src/data/text/early.js in Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const EARLY = {
   rc_head: 'Montar o Grupo',
-  rc_lead: { one: 'Um herói se junta a {name} no Nível {level}. A arma do herói define a função e pode ser trocada na cidade.',
-    other: '{count} heróis se juntam a {name} no Nível {level}. A arma de cada herói define a função e pode ser trocada na cidade.' },
+  rc_lead: { one: 'Um herói se junta a {name} no Nível {level}. Qualquer herói pode usar qualquer arma e trocá-la na cidade.',
+    other: '{count} heróis se juntam a {name} no Nível {level}. Qualquer herói pode usar qualquer arma e trocá-la na cidade.' },
   rc_wait: { one: 'Um herói pode ser recrutado quando {name} chegar ao Nível {level}.',
     other: '{count} heróis podem ser recrutados quando {name} chegar ao Nível {level}.' },
   rc_weapon: 'Arma',
@@ -196,7 +196,7 @@ export const EARLY = {
   gs_close_tally: 'Feche a janela Contagem para continuar.',
   gs_close_work: 'Feche Trabalho para continuar. O trabalho segue sozinho.',
   gs_talents: 'Abra Talentos para gastar os primeiros pontos.',
-  gs_auto: 'Escolha um Caminho e pressione Seguir Caminho. Cada novo ponto é gasto automaticamente.',
+  gs_auto: 'Escolha uma Árvore de Talentos e pressione Seguir Árvore de Talentos. Novos pontos são gastos sozinhos.',
   gs_tasks: 'Abra Tarefas e pressione Quadro de Tarefas.',
   gs_tank: 'Desafio força os inimigos próximos a atacar {name} em vez do resto do grupo. Pressione {name} na lista do Grupo para ver na Barra de Ação.',
   gs_bars: 'Pressione {name} na lista do Grupo para ajustar a Barra de Ação e as Regras de Combate.',

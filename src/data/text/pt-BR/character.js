@@ -14,7 +14,7 @@ export const CHARACTER = {
   mile_gear: 'Equipamento de {tier}',
   mile_favored: 'Inimigo Predileto',
   mile_vow: 'Juramentos',
-  mile_road: 'Segundo Caminho',
+  mile_road: 'Segunda Árvore de Talentos',
   sec_hero: 'Herói',
   sec_combat: 'Combate',
   sec_skills: 'Habilidades de Combate',

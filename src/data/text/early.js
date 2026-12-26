@@ -4,8 +4,8 @@
 export const EARLY_TEXT = Object.freeze({
   /* RECRUIT HEROES. {name} the hero who earned them, {level} the Level they arrive at */
   rc_head: 'Assemble the Party',
-  rc_lead: { one: 'One hero joins {name} at Level {level}. A hero\'s weapon sets the role and can be changed in town.',
-    other: '{count} heroes join {name} at Level {level}. A hero\'s weapon sets the role and can be changed in town.' },
+  rc_lead: { one: 'One hero joins {name} at Level {level}. Any hero can use any weapon and change it in town.',
+    other: '{count} heroes join {name} at Level {level}. Any hero can use any weapon and change it in town.' },
   rc_wait: { one: 'One hero can be recruited when {name} reaches Level {level}.', other: '{count} heroes can be recruited when {name} reaches Level {level}.' },
   rc_weapon: 'Weapon',
   rc_name: 'Name',
@@ -210,7 +210,7 @@ export const EARLY_TEXT = Object.freeze({
   gs_close_tally: 'Close Tamsin\'s Tally to continue.',
   gs_close_work: 'Close Work to continue. The job goes on by itself.',
   gs_talents: 'Open Talents to spend the first points.',
-  gs_auto: 'Pick a Road, then press Follow Road. Each new point is spent automatically.',
+  gs_auto: 'Pick a Talent Tree, then press Follow Talent Tree. New points are then spent automatically.',
   gs_tasks: 'Open Tasks, then press Task Board.',
   gs_tank: 'Challenge forces nearby enemies to attack {name} instead of the rest of the party. Press {name} in the Party list to see it on the Action Bar.',
   gs_bars: 'Press {name} in the Party list to set that hero\'s Action Bar and Combat Rules.',

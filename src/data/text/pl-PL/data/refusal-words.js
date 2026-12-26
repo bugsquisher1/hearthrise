@@ -277,7 +277,7 @@ export const REFUSAL_WORDS = {
   'Builds can only be changed in town.': 'Buildy można zmieniać tylko w mieście.',
   'Name must be 1 to 24 characters': 'Nazwa musi mieć od 1 do 24 znaków',
   'Unlocks at Level #': 'Odblokowuje się na Poziomie #',
-  'Only one Road can pass step # before Level #': 'Tylko jedną Drogę można rozwinąć powyżej kroku # przed Poziomem #',
+  'Only one Talent Tree can pass step # before Level #': 'Tylko jedno drzewko talentów można rozwinąć powyżej kroku # przed Poziomem #',
   'The Hearth is full at # points': 'Palenisko jest pełne przy # punktach',
   'Requires a Reset. Learned Talents stay learned until then.': 'Wymaga resetu. Do tego czasu poznane Talenty zostają.',
   'No Talents learned': 'Brak poznanych Talentów',

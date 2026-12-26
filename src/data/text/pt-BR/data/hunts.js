@@ -7,7 +7,7 @@ export const HUNTS = {
   'Chief Coppercap\'s Hall': 'O Salão do Chefe Testa-de-Cobre',
   'Chief Coppercap sent his crew away so he can fight you himself.': 'O Chefe Testa-de-Cobre dispensou o bando para enfrentar você em pessoa.',
   'Mill Cellar': 'Porão do Moinho',
-  'Rats, beetles and spiders fill the grain cellar under the mill. The Gnawler rules them.': 'Ratos, besouros e aranhas enchem o porão de grãos sob o moinho. O Roedor manda em todos.',
+  'Rats, beetles and spiders fill the grain cellar under the mill. The Gnawler rules them.': 'Ratos, besouros e aranhas infestam o porão de grãos sob o moinho. O Roedor manda em todos.',
   'Bramble Edge': 'Beira do Espinheiro',
   'Wolf cubs, boars and mandrakes live where the fields meet the brambles.': 'Filhotes de lobo, javalis e mandrágoras vivem onde os campos encontram os espinheiros.',
   'Goblin Warren': 'Toca dos Goblins',

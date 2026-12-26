@@ -127,6 +127,7 @@ export const DETAILS_TEXT = Object.freeze({
   plus_taken: '{pct} damage taken per skill level.',
   /* its presses, and what holds one off */
   equip_on: 'Equip on {hero}',
+  equip_all: 'Equip All',
   replace: 'Replace {item}',
   sell_one: 'Sell One',
   sell_all: 'Sell All ({n})',

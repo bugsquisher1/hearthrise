@@ -1191,25 +1191,24 @@ async function upgradeRule({ fails, open, shot }) {
     if (!p.up || !(await openReport(p)) || !(await wait(p.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, at('bronze_helm'), 8000))) fails.push('EI-15 the report of one hero of two keeps no helmet');
     else {
       const read = () => p.page.$eval(act, (e) => ({ says: [...e.querySelectorAll('small')].map((x) => x.textContent).filter(Boolean).join(' | '), cut: [...e.querySelectorAll('b, small')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent).join(), tall: Math.round(e.getBoundingClientRect().height), press: [...e.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.textContent).join() }));
-      await wait(p.page, (q) => /Held/.test(document.querySelector(q).textContent), act, 4000);
+      await wait(p.page, (q) => /Upgrade for/.test(document.querySelector(q).textContent), act, 4000);
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
       const got = await read();
       await shot(p.page, 'early-held-' + taker.length);
-      if (got.says !== 'Upgrade for ' + taker + ' | Held by ' + holder || got.press !== 'Give' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
+      if (got.says !== 'Upgrade for ' + taker || got.press !== 'Equip' || got.cut) fails.push('EI-15 a piece another hero wants reads ' + JSON.stringify(got));
       await p.page.click(at('rat_tail')); await p.page.waitForTimeout(300);
       const tail = await read();
       if (/Held/.test(tail.says) || tail.tall !== got.tall) fails.push('EI-15 beside it a rat tail reads ' + JSON.stringify(tail) + ', ' + got.tall + ' px tall before');
       if (tail.press !== 'Deposit') fails.push('EI-15 beside it a rat tail offers ' + tail.press);
-      /* pressed, one of it goes into the bag of the hero it is for, whose Equip is next (new-player review 2026-12-23) */
+      /* ONE PRESS (Tyler 2026-12-25: "is give even necessary anymore?"): it goes over to the hero it is for and is put on */
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
       p.s.answer = Object.assign({}, p.s.answer, { hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
-      if (await p.page.isVisible(act + ' [data-hs-act="rare-give"]')) await p.page.click(act + ' [data-hs-act="rare-give"]');
-      await until(() => sent(p.s, 'hr_item_give').length > 0);
+      if (await p.page.isVisible(act + ' [data-hs-act="rare-don"]')) await p.page.click(act + ' [data-hs-act="rare-don"]');
+      await until(() => sent(p.s, 'hr-accrue', 'equip').length > 0);
       const gave = sent(p.s, 'hr_item_give').map((c) => [c.body.p_slot, c.body.p_to_slot, c.body.p_item, c.body.p_qty].join());
-      if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Give sent ' + gave.join(' '));
-      await wait(p.page, (q) => { const b = document.querySelector(q + ' [data-hs-act="rare-don"]'); return !!b && b.getClientRects().length > 0; }, act, 6000);
-      const now = await read();
-      if (now.says !== 'Upgrade for ' + taker || now.press !== 'Equip') fails.push('EI-15 given, it reads ' + JSON.stringify(now));
+      if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Equip on another hero gave ' + gave.join(' '));
+      const wore = sent(p.s, 'hr-accrue', 'equip').map((c) => (c.body.slot ?? c.body.p_slot) + ' ' + JSON.stringify(c.body.equip));
+      if (wore.length !== 1 || !/^1 .*"helmet":"bronze_helm"/.test(wore[0])) fails.push('EI-15 Equip on another hero wore ' + wore.join(' | '));
     }
     if (p.errors.length) fails.push('EI-15 console errors: ' + p.errors.slice(0, 2).join(' | '));
     await p.ctx.close();
@@ -1337,7 +1336,7 @@ const MUTANTS = [
   ['EI-26 Escape closes the report too', 'src/shell/pair-view.js', "if (e.key === 'Escape') { e.preventDefault(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); close.focus(); } e.stopPropagation();", "if (e.key === 'Escape') shut();"],
   ['EI-28 a hero who was not in the hunt is never named', 'src/shell/windows/report-stage.js', 'heroes, account, kept: haul', 'heroes, kept: haul'],
   ['EI-28 a deposited find stays lit', 'src/shell/windows/report-side.js', "cls(b, 'is-dep', !!gone);", "cls(b, 'is-dep', false);"],
-  ['EI-28 Deposit stays on a find in Storage', 'src/shell/windows/report-side.js', '!!on || !!st.give || !!gone);', '!!on || !!st.give);'],
+  ['EI-28 Deposit stays on a find in Storage', 'src/shell/windows/report-side.js', '!pick || !!on || !!gone);', '!pick || !!on);'],
   ['EI-28 a find back in the bag stays marked', 'src/session/item-fates.js', 'mine.delete(id);', 'mine.has(id);'],
   ['EI-28 what Use Loot Plan sold is said to be stored', 'src/session/item-fates.js', "item in soldBy(r) ? 'sold' : how", 'how'],
   ['EI-27 a Rare put on stays in the row', 'src/shell/windows/report-stage.js', 'if (p.worn || p.stored) decided.add(p.id);', ''],
@@ -1365,11 +1364,11 @@ const MUTANTS = [
   ['EI-16 the question stands under the heroes, away from its Confirm (H136)', 'src/shell/windows/report-stage.js', 'actSide(ctx, foot, action, repaint)', 'actSide(ctx, st, action, repaint)'],
   ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
   ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', "pick && !box && !on && !cur.live ? holderOf(pick) : ''", "''"],
-  ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !!holderOf(r)));", "cls(sec2, 'is-held', false);"],
-  ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !cur.live ? wearerOf(mine, pick.it) : null', 'const on = null'],
-  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-side.js', 'cur.live && pick ? giverOf(mine, heroes, pick.to) : null', 'cur.live && pick ? null : null'],
+  ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !plans.has(r.it) && !!holderOf(r)));", "cls(sec2, 'is-held', false);"],
+  ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !box ? plans.get(pick.it) || null : null', 'const on = null'],
+  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-wear.js', 'const from = hero && home(hero) &&', 'const from = null &&'],
   ['EI-15 an upgrade given over is lost from the shelf', 'src/shell/windows/report-side.js', '[...r.slots, ...(st.given.get(r.it) || [])]', 'r.slots'],
-  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !!on || !!st.give || !!gone", "'hidden', !here || !!st.give || !!gone"],
+  ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !pick || !!on || !!gone", "'hidden', !here || !pick || !!gone"],
   ['EI-15 a deposit answers over the skill gains (T114)', 'src/shell/windows/report-stage.js', 'runIntent(foot, repaint, async () => { let r', 'runIntent(st, repaint, async () => { let r'],
   ['EI-18 Hunt History says a hunt twice (H162)', 'src/shell/windows/hunt-summary-iron.js', 'STAGE.body.historyOf(ctx, list, cur)', 'list.filter((s) => s !== cur)'],
   ['EI-15 a trade-off in its own words (H173)', 'src/shell/upgrade-plan.js', "own = ironStat('defB');", "own = null;"],

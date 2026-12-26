@@ -65,8 +65,7 @@ export async function loadAxes(root) {
   const formula = existsSync(proposal) ? JSON.parse(readFileSync(proposal, 'utf8')) : null;
   /* the first Level the pace targets (LEVEL_PACE.targets[0], Level 10): the ladder's contract is the trend past it */
   const { LEVEL_PACE } = await import(u('src/data/core-model.js'));
-  const { LATE_HEALTH } = await import(u('src/data/danger.js'));
-  return { LATE_HEALTH, grounds, tierLevels: MATERIAL_TIERS.map((t) => t.level), tierRowOf, dressOf, ROLE_RULES, familyOf, runeId, tierDials: TIER_DIALS, formula, paceFrom: LEVEL_PACE.targets[0][0] };
+  return { grounds, tierLevels: MATERIAL_TIERS.map((t) => t.level), tierRowOf, dressOf, ROLE_RULES, familyOf, runeId, tierDials: TIER_DIALS, formula, paceFrom: LEVEL_PACE.targets[0][0] };
 }
 
 const uniq = (xs) => [...new Set(xs)].sort((a, b) => a - b);
@@ -161,13 +160,6 @@ export function buildPlan(name, axes, scale = 1) {
       for (const s of ['tank', 'hammer', 'bow', 'mage']) out.push({ ...life, id: 'P:box:' + s + ':s0', party: [s], density: 8 });
       out.push({ ...life, id: 'P:four:s0', party: PARTIES.four });
     }
-    return out;
-  }
-  if (name === 'pacelate') {
-    /* THE LATER LEVELS ALONE (2026-12-26, more monster Health from Level 50): plan pace's own companies, each started at every Level from LATE_HEALTH.from to the top and
-       played one hour there. A whole career to Level 168 is 1,200 hours a company; what a change past Level 48 moved needs only those Levels (pace.mjs --late) */
-    const top = Math.max(...G.map((g) => g.band[1])), { LATE_HEALTH } = axes;
-    for (let L = LATE_HEALTH.from; L < top; L++) for (const s of SOLO_STYLES) out.push({ kind: 'career', id: 'P:late:' + s + ':' + L, party: companyOf(s), recruits: RECRUITS, risk: 'steady', startLevel: L, targetLevel: L + 1, maxHours: 1, chunkH: 1, seed: 0 });
     return out;
   }
   if (name === 'whatif') {

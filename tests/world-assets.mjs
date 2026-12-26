@@ -123,7 +123,7 @@ import { CLASSES, MANIFEST_VERSION, FACINGS, READABLE } from '../src/data/world/
 import { spawnFloorLuminance, frameRing, contrast } from '../tools/world-art/ring-contrast.mjs';
 import { PALETTE_ID, RAMPS } from '../tools/world-art/palette.mjs';
 import { restyle, restyleProblems, LINE } from '../tools/world-art/restyle.mjs';
-import { style1Findings, reachableRefs, codeSets, RETIRED_SETS } from '../tools/world-art/style1.mjs';
+import { isPaintedGround, style1Findings, reachableRefs, codeSets, RETIRED_SETS } from '../tools/world-art/style1.mjs';
 import { readSidecars, listSets, setGrid, framesOf } from '../tools/world-art/build.mjs';
 /* every set the renderer can load, on any art grid (the sandbox's hd64 set loads on its first entry) */
 import { LOADED_SETS as ATLAS_SETS, MASK_SETS, KEY_SETS, HERO_SETS, WORN_SETS } from '../src/data/world/atlas-sets.js';
@@ -420,7 +420,9 @@ function kitInput(atlases, over = {}) {
   const groundSource = (tid) => {
     const a = atlases.find((x) => x.manifest.terrain[tid]);
     const f = a && join(ROOT, ART_DIR, a.manifest.set, tid + '.json');
-    return f && existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).pixellab || {} : null;
+    if (!f || !existsSync(f)) return null;
+    const sc = JSON.parse(readFileSync(f, 'utf8'));
+    return isPaintedGround(sc) ? { byRule: true } : sc.pixellab || {};
   };
   return { kits: over.kits || REGION_KITS, signatureMax: SIGNATURE_MAX, maps: over.maps || GROUND_MAPS, sprites, groundSource,
     loadedSets: ATLAS_SETS, retiredSets: RETIRED_SETS, classes: CLASSES };
@@ -731,6 +733,10 @@ function selftest(atlases) {
   s1('a world sprite claiming a drawing script', 's1-source', planted({ class: 'barrel', drawn: 'tools/world-art/glance-spark.mjs' }));
   s1('a standing sprite claiming the season\'s script', 's1-source', planted({ class: 'tree', drawn: 'tools/world-art/season-art.mjs' }));
   s1('a building claiming the town-life script', 's1-source', planted({ class: 'lot', drawn: 'tools/world-art/town-life.mjs' }));
+  /* a floor painted by rule is one of the named, by its own script, and a floor */
+  s1('a floor nobody named, claiming a painter', 's1-source', planted({ class: 'terrain', painted: true, drawn: 'tools/world-art/cellar-ground.mjs' }));
+  s1('the Cellar\'s floor claiming another script', 's1-source', planted({ id: 'cellar_ground', class: 'terrain', painted: true, drawn: 'tools/world-art/town-life.mjs' }));
+  s1('a standing sprite under a painted floor\'s name', 's1-source', planted({ id: 'cellar_ground', class: 'barrel', painted: true, drawn: 'tools/world-art/cellar-ground.mjs' }));
   s1('a twin of art no set carries', 's1-source', planted({ class: 'fixture', drawn: 'tools/world-art/town-life.mjs', of: 'nokit/no_such_sprite' }));
   { const inp = style1Input(); oldSidecar(inp); const set = inp.atlasSets.find((x) => (inp.sidecars[x] || []).some((sc) => sc.id === 'barrel_old'));
     inp.sidecars[set] = inp.sidecars[set].concat([{ id: 'twin_old', class: 'barrel', style: 's1', drawn: 'tools/world-art/town-life.mjs', of: set + '/barrel_old', source: 'twin_old.png' }]);

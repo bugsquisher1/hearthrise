@@ -1360,5 +1360,6 @@
       ]
     ]
   },
+  "drawn": "tools/world-art/cellar-ground.mjs",
   "notes": "The Mill Cellar's own room, painted by rule by tools/world-art/cellar-ground.mjs on the map row's walkable grid: worn flags sunk into earth, boards under the stores, a fieldstone wall with oak posts. It replaced the Sewer's floor (PixelLab map a055f449) on 2026-12-26."
 }

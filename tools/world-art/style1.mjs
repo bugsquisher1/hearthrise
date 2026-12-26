@@ -5,7 +5,7 @@
 // A world asset is style 1 when its sidecar says `style: 's1'` AND names where it came from:
 // a PixelLab object, image, map or tileset id (tools/world-art/port-pixellab.mjs), or the hunt
 // sim's style-1 assets (tools/world-art/port-hunt-sim.mjs), or for a combat effect only, a script
-// here that draws it by rule (`drawn`). A floor VARIETY (kind 'variety', tools/world-art/variety.mjs) draws no pixel of its
+// here that draws it by rule (`drawn`), or a ground's floor painted by its own named script (PAINTED_GROUNDS). A floor VARIETY (kind 'variety', tools/world-art/variety.mjs) draws no pixel of its
 // own: it is style 1 when the terrain it varies (`of`) and every decal it lays (`detail`) are. Everything else is old art.
 //
 //   [s1-retired]  a retired pre-style-1 set (hero, cellar, town, home) is loaded, or its art or
@@ -36,6 +36,11 @@ const DRAWN_CLASSES = Object.freeze(['vfx', 'blaze', 'plume', 'glint', 'ripple',
 /* THE SEASON'S TWO (Tyler 2026-12-23, the Christmas tree by the Hearth; no generation before January 14): the one standing art drawn by hand here, by
    name and by its own script (season-art.mjs, in the kit's pine's manner), up for ten days (src/data/world/season.js). Nothing else that stands may be. */
 const SEASON_DRAWN = Object.freeze({ script: 'tools/world-art/season-art.mjs', ids: Object.freeze(['season_tree', 'season_gifts', 'season_snow']) });
+/* FLOORS PAINTED BY RULE (Tyler 2026-12-26, on the Mill Cellar's: "Yes, do those four" to grounds drawn "like this Mill Cellar", told the yes lets
+   code paint a floor): a ground's own floor and walls, each by name and by its own script, on the palette. Only a floor: what stands on it comes from the kit. */
+export const PAINTED_GROUNDS = Object.freeze({ cellar_ground: 'tools/world-art/cellar-ground.mjs' });
+/** Is this terrain sidecar one of them, by the script that is its own? */
+export const isPaintedGround = (sc) => !!sc && Object.hasOwn(PAINTED_GROUNDS, sc.id) && sc.class === 'terrain' && sc.painted === true && sc.drawn === PAINTED_GROUNDS[sc.id];
 function isStyle1(sc, scripts = [], find = () => null) {
   if (!sc || sc.style !== 's1') return false;
   if (sc.class === 'terrain' && sc.kind === 'variety') {
@@ -53,7 +58,7 @@ function isStyle1(sc, scripts = [], find = () => null) {
   /* A TWIN of style-1 art drawn by a script here (`of`: set/id, town-life.mjs sway: its locked pixels with the cloth moved) */
   const fromTwin = typeof sc.of === 'string' && typeof sc.drawn === 'string' && scripts.includes(sc.drawn) && sc.class !== 'terrain'
     && (() => { const o = find(sc.of); return !!o && !o.of && isStyle1(o, scripts, find); })();
-  return fromLab || fromSim || fromScript || fromSeason || fromTwin;
+  return fromLab || fromSim || fromScript || fromSeason || fromTwin || (isPaintedGround(sc) && scripts.includes(sc.drawn));
 }
 
 /**

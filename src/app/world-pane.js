@@ -104,7 +104,7 @@ function scratchOf(character) {
  * @param {Function} [o.goTo]           (slot, window?) show another open character
  * @param {{windows: object[], view: object|null}|null} [o.standing]  a switch of the hero on screen: the windows the last one's screen had open (../shell/start-open.js) and
  *        the town view its World stood on (../world/world-boot.js viewNow), so picking a hero in sight never moves the World; null as the game opens
- * @param {(() => void)|null} [o.onFirst]  the World's first frame is on screen (or it never will be)
+ * @param {{drawn(): void}} [o.opening]  told when the World's first frame is on screen, or never will be (./opening.js)
  * @returns {Promise<{runtime: object|null, shell: object, standing(): {windows: object[], view: object|null}, destroy(): void}>}
  */
 export async function mountWorldPane(host, character, o) {
@@ -118,6 +118,7 @@ export async function mountWorldPane(host, character, o) {
   host.appendChild(pane);
   const stage = pane.querySelector('.world-stage');
   lendPicture(stage);
+  const drawn = opts.opening ? opts.opening.drawn : null;
   const chrome = pane.querySelector('.world-chrome');
   const placeSlot = opts.screen ? opts.screen.querySelector('.char-place') : null;
   if (placeSlot) placeSlot.replaceChildren(chrome);
@@ -193,11 +194,11 @@ export async function mountWorldPane(host, character, o) {
     const onScene = uiIron(doc) ? () => { if (shell) { shell.paint(); place(); } } : undefined;
     /* ...and a pointer on a creature's Bleed mark says what it is (../shell/widgets/iron-bleed.js) */
     const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showBleed(doc, stage, m, m.n); else hud.hideBleed(doc); } } : undefined;
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: opts.onFirst });
+    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);
-    if (opts.onFirst) opts.onFirst();
+    if (drawn) drawn();
     const s = stage.querySelector('.world-status');
     if (s && !reloading) s.textContent = t('door.world_failed_to_load_reload_the_page');
   } finally {

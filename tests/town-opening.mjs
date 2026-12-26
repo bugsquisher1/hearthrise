@@ -9,7 +9,7 @@
 //   TO-2  after that frame the picture is gone and the game takes the pointer
 //   TO-3  a player who leaves before the first frame finds a sign-in screen that works
 //   TO-4  a World that never draws a frame shows itself after a few seconds, never a picture for ever
-// mutant-anchors: src/app/boot.js src/app/opening.js src/styles/world.css src/world/world-boot.js
+// mutant-anchors: src/app/boot.js src/app/opening.js src/world/render/canvas-backend.js src/world/world-boot.js
 // ════════════════════════════════════════════════════════════════════════
 // site-ui: today (each page picks its interface itself)
 import { chromium } from 'playwright';
@@ -55,7 +55,7 @@ const sees = (page) => page.evaluate(() => {
   const door = document.querySelector('.idoor'), stage = document.querySelector('.world-stage'), canvas = document.querySelector('.world-canvas');
   const picture = door ? getComputedStyle(door).opacity === '1' && !!door.querySelector('canvas') : /url\(/.test(getComputedStyle(stage).backgroundImage) && Number(getComputedStyle(canvas).opacity) < 0.5;
   const over = document.elementFromPoint(640, 300);
-  return { picture, door: !!door, open: !document.querySelector('.is-opening'), taps: !!over && !over.closest('.idoor'), world: canvas.checkVisibility() };
+  return { picture, door: !!door, open: !document.querySelector('.is-opening'), taps: !!over && !over.closest('.idoor'), world: !canvas.classList.contains('is-zoom-cut') };
 });
 
 async function checks(overrides) {
@@ -95,7 +95,7 @@ async function checks(overrides) {
 
 const MUTANTS = [
   ['the game opens with nothing over it (TO-1)', 'src/app/boot.js', 'opening = G.openGame(win, root, clear);', 'opening = G.openGame(win, root, clear); opening.over();'],
-  ['today\'s stage is black behind its panels (TO-1)', 'src/styles/world.css', ', .is-opening .world-canvas)', ')'],
+  ['today\'s stage is black behind its panels (TO-1)', 'src/world/render/canvas-backend.js', "if (lent) canvas.classList.add('is-zoom-cut');", ''],
   ['the first frame is never told (TO-2)', 'src/world/world-boot.js', 'if (frames++ === 0 && typeof opts.onFirst === \'function\') opts.onFirst();', 'frames++;'],
   ['a player who leaves gets a dead sign-in screen (TO-3)', 'src/app/boot.js', 'opening?.over();', ''],
   ['a World with no frame hides for good (TO-4)', 'src/app/opening.js', '  timer = win.setTimeout(drawn, LONGEST_MS);\n', ''],

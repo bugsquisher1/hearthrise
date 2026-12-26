@@ -105,7 +105,7 @@ export function createCanvasBackend(o) {
   let map = null, mapKey = '', veils = null;
   const page = pageArt(doc);
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
-  let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
+  let lent = false, hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
   let z = 2, dpr = 1, size = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
   /* the viewer's zoom (camera.js zoomFor pick; null: the screen class's) */
   let zoomPick = null;
@@ -833,6 +833,7 @@ export function createCanvasBackend(o) {
       return;
     }
     kept.painted++;
+    if (lent) { lent = false; canvas.classList.remove('is-zoom-cut'); }
     paintedAt = t0;
     sizeTo(canvas, W, H);   // the size measure() read, cleared here and painted whole below (W and H are in the frame's signature)
     sizeTo(comp.c, view.w, view.h);
@@ -881,6 +882,8 @@ export function createCanvasBackend(o) {
       host = el;
       canvas = doc.createElement('canvas');
       canvas.className = 'world-canvas';
+      lent = !!(el.closest && el.closest('.is-opening'));   // the game opens: the sign-in's picture shows through until the first frame (src/app/opening.js)
+      if (lent) canvas.classList.add('is-zoom-cut');
       canvas.setAttribute('aria-label', say('The world'));
       host.appendChild(canvas);
       ctx = canvas.getContext('2d', OPAQUE);

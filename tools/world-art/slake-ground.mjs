@@ -46,13 +46,13 @@ function calm(px, py) {
   for (const [x, y, a, b, of] of CALM) { const r = Math.hypot((px / T - x) / a, (py / T - y) / b), v = 1.36 - r + ragged * Math.min(1, r); if (v > k) { k = v; room = of; } }
   return { k: Math.max(0, Math.min(1, k * 1.6)), room };
 }
-const ROOMS = Object.freeze({ dried: ['#6a6865', '#4f4e52', '#8a867d'], sand: ['#8a6440', '#6e4c30', '#a88457'] });
+const ROOMS = Object.freeze({ dried: ['#4f4e52', '#3a3a3e', '#6a6865'], sand: ['#6e4c30', '#553a26', '#8a6440'] });
 
 /* ── the silt ───────────────────────────────────────────────────────── */
 /** Tide-ribbed silt at a px: ridge and trough bending round each other, a skin of wet in the troughs, green where the copper has settled. */
 function silt(px, py, grain, wet) {
   const bend = (noise(px, py, 70, 21) - 0.5) * 60 + (noise(px, py, 24, 22) - 0.5) * 14, v = py * 1 + px * 0.26 + bend, q = ((v % 9) + 9) % 9, flat = noise(px, py, 34, 23), brown = noise(px, py, 88, 24) + (grain - 0.5) * 0.12 > 0.54;
-  const [mid, low, high] = brown ? ['#553a26', '#3d2a1d', '#6e4c30'] : ['#4f4e52', '#3a3a3e', '#6a6865'];
+  const [mid, low, high] = brown ? ['#3d2a1d', '#2a1c14', '#553a26'] : ['#3a3a3e', '#2c2e33', '#4f4e52'];
   let c = mid;
   if (flat > 0.34) c = q < 1.4 ? high : q > 6.4 ? low : mid; else if (grain > 0.8) c = low;
   const green = noise(px, py, 30, 25) + (grain - 0.5) * 0.3 + Math.max(0, 40 - wet) * 0.005;

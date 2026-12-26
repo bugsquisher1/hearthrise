@@ -45,7 +45,7 @@ function calm(px, py) {
   return { k: Math.max(0, Math.min(1, k * 1.6)), room };
 }
 /* each room's floor: its middle tone, the one under it, the one over it */
-const ROOMS = Object.freeze({ way: ['#5c6c7a', '#4a4d54', '#6e727a'], saw: ['#8a6440', '#6e4c30', '#a88457'], stores: ['#8a6440', '#6e4c30', '#c49a5c'], camp: ['#5c6c7a', '#4a4d54', '#6e727a'], flags: ['#6a6865', '#4f4e52', '#8a867d'], bare: ['#6e4c30', '#553a26', '#8a6440'], yard: ['#8a6440', '#6e4c30', '#a88457'] });
+const ROOMS = Object.freeze({ way: ['#4a4d54', '#3a4652', '#5c6c7a'], saw: ['#6e4c30', '#553a26', '#8a6440'], stores: ['#6e4c30', '#553a26', '#a88457'], camp: ['#4a4d54', '#3a4652', '#5c6c7a'], flags: ['#4f4e52', '#3a3a3e', '#6a6865'], bare: ['#553a26', '#3d2a1d', '#6e4c30'], yard: ['#6e4c30', '#553a26', '#8a6440'] });
 
 /* ── snow, sawdust and stone ────────────────────────────────────────── */
 /** Lying snow at a px: long low drifts, lit along their upper left, dead grass standing through where it is thin. */
@@ -75,11 +75,11 @@ function groundAt(px, py, wood, wet) {
     if (pale > 0.04) {
       const s = room === 'flags' ? stone(px, py, 34, 26, 41, 4) : stone(px, py * 1.3, 62, 44, 41, 15);
       c = pale < 0.22 && grain > 0.6 ? low : mid;
-      if (room === 'flags') { const p = hash2(s.id, 1, 42); c = s.edge < 1.2 ? low : p > 0.8 && grain > 0.3 ? '#8a867d' : p < 0.12 ? low : mid; if (s.edge >= 1.2 && s.lit && s.edge < 2.4 && p > 0.3) c = high; if (p > 0.3 && p < 0.4 && pale < 0.5) c = '#5c6c7a'; }
+      if (room === 'flags') { const p = hash2(s.id, 1, 42); c = s.edge < 1.2 ? low : p > 0.8 && grain > 0.3 ? '#6a6865' : p < 0.12 ? low : mid; if (s.edge >= 1.2 && s.lit && s.edge < 2.4 && p > 0.3) c = high; if (p > 0.3 && p < 0.4 && pale < 0.5) c = '#4a4d54'; }
       else if (dust) {   /* sawdust: raked by the wind and the runners, chips in it */
         const lie = noise(px * 0.34 + py * 0.1, py * 2.1, 9, 44); if (lie > 0.76) c = pale < 0.6 || lie > 0.86 ? high : c; else if (lie < 0.2) c = low;
         const h = hash2(px >> 1, py, 46); if (h > 0.994) c = high; else if (h < 0.004) c = low;
-      } else if (room === 'bare') { if (s.edge < 1.1 && noise(px, py, 24, 43) > 0.4) c = low; const f = noise(px * 0.7, py * 1.4, 20, 47); if (f > 0.74) c = grain > 0.36 ? '#5c6c7a' : '#4a4d54'; else if (grain > 0.86) c = high; }
+      } else if (room === 'bare') { if (s.edge < 1.1 && noise(px, py, 24, 43) > 0.4) c = low; const f = noise(px * 0.7, py * 1.4, 20, 47); if (f > 0.74) c = grain > 0.36 ? '#4a4d54' : '#3a4652'; else if (grain > 0.86) c = high; }
       else {             /* trodden snow: scuffs, and the lines of boot prints that crossed it */
         const lie = noise(px * 0.5, py * 1.5, 22, 51); if (lie > 0.78) c = high; else if (lie < 0.17 && grain > 0.3) c = low;
         for (let q = 0; q < 2; q++) {

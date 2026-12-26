@@ -45,7 +45,7 @@ function calm(px, py) {
   return { k: Math.max(0, Math.min(1, k * 1.6)), room };
 }
 /* each room's floor worn pale: its middle tone, the one under it, the one over it */
-const ROOMS = Object.freeze({ files: ['#8a6440', '#6e4c30', '#a88457'], toll: ['#8a6440', '#6e4c30', '#a88457'], stores: ['#8a6440', '#6e4c30', '#c49a5c'], camp: ['#6a6865', '#4f4e52', '#8a867d'], high: ['#6b7a38', '#4a5a2a', '#8a867d'], low: ['#6a6865', '#4f4e52', '#8a867d'] });
+const ROOMS = Object.freeze({ files: ['#6e4c30', '#553a26', '#8a6440'], toll: ['#6e4c30', '#553a26', '#8a6440'], stores: ['#6e4c30', '#553a26', '#a88457'], camp: ['#4f4e52', '#3a3a3e', '#6a6865'], high: ['#4a5a2a', '#2c4a2c', '#6b7a38'], low: ['#4f4e52', '#3a3a3e', '#6a6865'] });
 const HEATH = ['#1f3322', '#2c4a2c', '#4a5a2a', '#6b7a38', '#a88457'], DRY = ['#2f2723', '#3d2a1d', '#553a26', '#6b7a38', '#a88457'], MOUND = ['#16241a', '#1f3322', '#2c4a2c', '#3d6234', '#557a3e', '#73944c'];
 
 /* ── the open ground ────────────────────────────────────────────────── */
@@ -60,11 +60,11 @@ function groundAt(px, py, wood, wet, bar) {
   const d = way(px, py), w = d + (noise(px, py, 60, 16) - 0.45) * 40 + (blot - 0.5) * 16;
   if (w < 25) {
     const rut = Math.abs(d + (noise(px, py, 30, 34) - 0.5) * 12 - 11);
-    c = grain > 0.84 ? '#8a6440' : grain > 0.14 ? '#6e4c30' : '#553a26';
-    if (rut < 1.8 + grain * 1.6 && blot > 0.4) c = grain > 0.5 ? '#3d2a1d' : '#2f2723';
+    c = grain > 0.84 ? '#6e4c30' : grain > 0.14 ? '#553a26' : '#3d2a1d';
+    if (rut < 1.8 + grain * 1.6 && blot > 0.4) c = grain > 0.5 ? '#2f2723' : '#2a1c14';
     else if (hash2(px >> 2, py >> 1, 28) > 0.985) c = '#3d2a1d';
-    if (w > 19 && grain > 0.5) c = '#553a26';
-  } else if (w < 31 && grain > 0.45) c = '#553a26';
+    if (w > 19 && grain > 0.5) c = '#3d2a1d';
+  } else if (w < 31 && grain > 0.45) c = '#3d2a1d';
   /* where they fight */
   const pale = k - 0.36 - (blot - 0.5) * 0.7;
   if (pale > -0.16 && room) {

@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-icehouse.png",
 "size":[2048,1388],
-"pixels":"9a4c040732f16d6eef7fe4b2933569cc22ee45cb91975bc38131ec255cd8ddcf",
+"pixels":"517939811833984ea8467f69cdda9900c7c39a82effb7a8cb81ad9d40b4b74cc",
 "sprites":{
 "ih_block_stack":{"class":"heap","layer":"prop","frame":[86,52],"anchor":[43,51],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":52,"contact":[1,84],"shadow":{"kind":"ellipse","w":26,"h":9,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[456,0]]}}}},
 "ih_brazier":{"class":"fixture","layer":"prop","frame":[24,39],"anchor":[12,38],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":33,"contact":[1,21],"shadow":{"kind":"cast","height":33,"base":[1,21]},"anims":{"idle":{"fps":8,"loop":true,"dirs":{"s":[[729,0,5,25]]}}}},

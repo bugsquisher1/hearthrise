@@ -6,11 +6,11 @@
   "source": "turf_imp.png",
   "lift": 1,
   "rim": {
-    "steps": 1,
+    "steps": 2,
     "into": {
       "shadow": [
-        "earth",
-        6
+        "stone",
+        8
       ]
     }
   },

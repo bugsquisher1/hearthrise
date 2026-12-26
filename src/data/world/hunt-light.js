@@ -70,6 +70,12 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
   }),
+  /* the Sallow Moss: no moon, and the drowned company's lights still burning */
+  sallow_moss: row({
+    ambient: 'moss',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Thicket: green shade under the canopy */
   meadowbrook_thicket: row({
     ambient: 'thicket',
@@ -91,7 +97,6 @@ export const HUNT_LIGHT = Object.freeze({
   hasks_ford: row({ ambient: 'ford' }),
   mosslight_glade: row({ ambient: 'mosslight' }),
   quickthorn_maze: row({ ambient: 'maze' }),
-  sallow_moss: row({ ambient: 'moss', haze: Object.freeze(['moss', 0.14]) }),
   the_icehouse: row({ ambient: 'icehouse' }),
   the_tanyards: row({ ambient: 'tanyards' }),
   wickstead: row({ ambient: 'wickstead' }),

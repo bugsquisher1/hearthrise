@@ -62,4 +62,10 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(1.6, [10, 4], 7, 'flake', 'atmos-ash-pale'), drift(0.9, [6, -22], 6, 'flake', 'atmos-ember')),
     dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
   }),
+  /* the Moss: no wind at all; pale specks off the water, going up */
+  sallow_moss: row({
+    drift: box(drift(1.7, [3, -6], 8, 'flake', 'atmos-stream', 'atmos-spore')),
+    dust: box(dust('atmos-stream', 41, 23, 16, 14), dust('atmos-dust', 3, 3, 54, 33)),
+    stream: row({ way: 'e', every: 5 }),
+  }),
 });

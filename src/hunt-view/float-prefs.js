@@ -8,6 +8,8 @@
 // regular monsters by default. Display only: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
 import { FLOAT_TYPES } from '../data/combat-text.js';
+export { fxShowOf, hiddenFx } from './fx-queue.js';   // what of a fight shows is asked here by the Settings' small fight too: one file for both, so no file more on the first load
+export { CHIPS_AT, FX_TIER } from '../data/fx-tier.js';
 
 const BY_ID = new Map(FLOAT_TYPES.map((r) => [r.id, r]));
 

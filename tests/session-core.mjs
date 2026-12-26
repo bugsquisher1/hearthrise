@@ -316,8 +316,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/title-intents.js': { rule: 1 },
   /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
-  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
-  'src/session/piece-intents.js': { rule: 2 },
+  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) goes through the first */
+  'src/session/piece-intents.js': { rule: 2, rpcs: 3 },
   'src/session/storage-chests.js': { rule: 1 },
   /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
@@ -452,6 +452,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
   ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
+  ['src/session/piece-intents.js', 'upgradeSignature', 'hr_signature_upgrade', [{ id: '11111111-1111-4111-8111-111111111111' }, { base: 'steel_warhammer', fee: 100 }]],
   ['src/session/piece-intents.js', 'sellPiece', 'hr_piece_sell', [{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]],
   ['src/session/hunt-equip-intents.js', 'huntEquip', 'hr_hunt_equip', [{ helmet: 'iron_helm' }]],
   ['src/session/imbue-intents.js', 'applyImbue', 'hr_imbue_apply', ['brute_edge', 'weapon', 6813]],
@@ -3276,6 +3277,7 @@ async function rules(M) {
       ['no code, the email limit message', { status: 429, message: 'email rate limit exceeded' }, 'emailLimit'],
       ['over_request_rate_limit', { code: 'over_request_rate_limit', status: 400, message: 'refused' }, 'rateLimited'],
       ['the hook\'s daily limit for a connection', { status: 429, message: 'Too many accounts have been created from this connection today. Try again tomorrow, or ask for an invite.' }, 'signUpLimit'],
+      ['the hook\'s last spot taken', { status: 403, message: 'All spots for new players are taken. Join the Discord to hear when more open.' }, 'signUpFull'],
       ['signup_disabled', { code: 'signup_disabled', status: 422, message: 'refused' }, 'signUpsClosed'],
       ['429 with no code', { status: 429, message: 'Too Many Requests' }, 'rateLimited'],
       ['no code, the length message', { status: 422, message: 'Password should be at least ' + N + ' characters.' }, 'shortPassword'],
@@ -3973,10 +3975,10 @@ const MUTANTS = [
   ["email limit: the hour reads as a wait of seconds","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailSoon';"],
   ["email limit: the short wait reads as an hour","src/net/auth.js","return waitOf(error) ? 'emailSoon' : 'emailLimit';","return 'emailLimit';"],
   ["a day's sign-up limit reads as a minute's","src/net/auth.js","  if (/too many accounts/i.test(msg)) return 'signUpLimit';",""],
-  ["a refused reset reads as sent","src/net/auth.js","        if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);\n",""],
-  ["a reset tells which emails exist","src/net/auth.js","        if (key === 'network' || key === 'rateLimited') return fail(AUTH_COPY[key]);","        if (key) return fail(AUTH_COPY[key]);"],
-  ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);",""],
-  ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'emailLimit') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
+  ["a refused reset reads as sent","src/net/auth.js","        if (key === 'network' || key === 'rateLimited' || key === 'captcha') return fail(AUTH_COPY[key]);\n",""],
+  ["a reset tells which emails exist","src/net/auth.js","        if (key === 'network' || key === 'rateLimited' || key === 'captcha') return fail(AUTH_COPY[key]);","        if (key) return fail(AUTH_COPY[key]);"],
+  ["a refused resend reads as sent","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'captcha' || key === 'emailLimit') return fail(AUTH_COPY[key]);",""],
+  ["a new link tells which emails exist","src/net/auth.js","if (key === 'network' || key === 'rateLimited' || key === 'captcha' || key === 'emailLimit') return fail(AUTH_COPY[key]);","if (error) return fail(AUTH_COPY[key || 'signInFailed']);"],
   ["a sign-in server in trouble reads as an expired link","src/net/auth.js","NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed'","NEW_PASSWORD_SAYS, 'passwordFailed'"],
   ["a new password refusal reads as an expired link","src/net/auth.js","if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed')]);","if (error) return fail(AUTH_COPY.passwordFailed);"],
   ["a short password goes to the auth server","src/net/auth.js","      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);\n      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp(","      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp("],

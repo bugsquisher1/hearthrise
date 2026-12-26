@@ -196,6 +196,7 @@ try {
   });
 
   await part('sell', async () => {
+    await page.locator(W + '.ah-top [data-tab="all"]').click();   // the walk before leaves the Imbuements tab open
     const gold = async () => Number((await sql('select gold from public.account_wallet where user_id = $1', [uid]))[0].gold), had = await gold(), n = await qty(1, 'coal');
     await cell('b:1:coal').click();
     await page.locator(W + '.ah-aside [data-view="sell"]').click();
@@ -220,6 +221,24 @@ try {
     await page.locator(W + '[data-hs-act="ah-buyback"]').first().click();
     await idle();
     step('AH-11 ...and comes back as it was', await rares() === was && await gold() === had, [await rares(), was, await msg()]);
+  });
+
+  await part('gear', async () => {
+    const bagOf = async (slot) => Object.fromEntries((await sql('select item_id, qty from public.player_inventory where user_id = $1 and slot = $2 and qty > 0', [uid, slot])).map((r) => [r.item_id, Number(r.qty)]));
+    await page.locator(W + '.ah-top [data-tab="all"]').click();
+    step('AH-17 the All tab stays one bag, no groups', await page.locator(W + '.ah-gh').count() === 0, 'groups on the All tab');
+    await page.locator(W + '.ah-view-up').click();
+    step('AH-17 View Upgrades opens the Gear tab in groups', await page.locator(W + '.ah-top [data-tab="gear"].is-on').count() === 1 && await page.locator(W + '.ah-gh').count() > 0, await page.locator(W + '.ah-cols').innerText());
+    const press = page.locator(W + '.ah-gsell:enabled').first(), slot = await press.getAttribute('data-slot'), was = await bagOf(slot);
+    const shown = await press.evaluate((b) => { const o = {}; for (let n = b.closest('.ah-gh').nextElementSibling; n && !n.matches('.ah-gh'); n = n.nextElementSibling) o[n.dataset.key.split(':')[2]] = Number((n.querySelector('.ik-q') || { textContent: '1' }).textContent.replace('×', '')); return o; });
+    await a.shot('gear-groups');
+    await press.click();
+    step('AH-17 Sell All asks first', JSON.stringify(await bagOf(slot)) === JSON.stringify(was), await msg());
+    await page.locator(W + '.ah-gsell[data-slot="' + slot + '"]').click();
+    await idle();
+    const now = await bagOf(slot), gone = Object.fromEntries(Object.keys(was).filter((id) => was[id] !== (now[id] || 0)).map((id) => [id, was[id] - (now[id] || 0)])), sorted = (o) => JSON.stringify(Object.entries(o).sort());
+    step('AH-17 ...then sells exactly the squares under Spare Gear', Object.keys(shown).length > 0 && sorted(gone) === sorted(shown), { shown, gone });
+    await page.locator(W + '.ah-top [data-tab="all"]').click();
   });
 
   await part('full', async () => {
@@ -258,6 +277,7 @@ try {
     await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
     await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
     const tabs = page.locator(W + '[data-hs-act="ah-chest"]');
+    await tabs.nth(2).waitFor({ timeout: 20000 }).catch(() => null);
     await a.shot('chests');
     step('AH-14 every built chest is a tab of Storage', await tabs.count() >= 3, await page.locator(W + '.ah-store').innerText());
     await tabs.nth(await tabs.count() - 2).click(); await page.waitForTimeout(300);

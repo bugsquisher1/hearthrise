@@ -15,7 +15,7 @@ import { itemLevelOf } from '../../../core/hunt/danger.js';
 import { temperStepsOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { shownLevel, plusOf } from '../../iron-stats.js';
+import { defenseOf, shownLevel, plusOf } from '../../iron-stats.js';
 import { statTip } from '../../stat-names.js';
 import { text } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
@@ -30,8 +30,8 @@ export function sumsHtml() {
     + IK.sec(t('bag.iv_hero')) + row(t('bag.iv_level'), 'level') + row(t('item.item_level'), 'il') + '</div>';
 }
 
-/** What the worn set `eq` ({ slot: item id }) adds to one stat. Pure. */
-export const wornSum = (eq, key) => Object.values(eq || {}).reduce((s, id) => s + (ITEMS[id] && Number.isFinite(ITEMS[id][key]) ? ITEMS[id][key] : 0), 0);
+/** What the worn set `eq` ({ slot: item id }) adds to one stat, its Rares' Defense as their cards say it (`pieces` { slot: Rare }). Pure. */
+export const wornSum = (eq, key, pieces = {}) => Object.entries(eq || {}).reduce((s, [slot, id]) => s + (key === 'defB' ? defenseOf(id, pieces[slot]) : ITEMS[id] && Number.isFinite(ITEMS[id][key]) ? ITEMS[id][key] : 0), 0);
 
 /** The hero's Item Level as the fight counts it (src/core/hunt/danger.js gearPartPm): each slot by its weight (GEAR_STEPS.slotPm; a two-handed weapon carries the
     shield's), an empty slot 0, so putting anything on never lowers it (gear check G6: a ring in an empty slot took 40 to 37). Never under 1; null with nothing
@@ -52,7 +52,7 @@ const signed = (n) => (n > 0 ? '+' + whole(n) : n < 0 ? '−' + whole(-n) : '0')
 export function patchSums(root, st) {
   const box = root.querySelector('.iv-sums');
   const put = (key, v) => text(box.querySelector('[data-sum="' + key + '"] > b'), v);
-  for (const [k] of COMBAT) put(k, signed(wornSum(st.eq, k)));
+  for (const [k] of COMBAT) put(k, signed(wornSum(st.eq, k, wornPiecesOf(st.cs) || {})));
   const lv = levelOf(st.cs), il = wornItemLevel(st.eq, wornPiecesOf(st.cs), temperStepsOf(st.cs) || {});
   put('level', lv ? whole(lv.level) : '–');
   put('il', il === null ? '–' : whole(il));

@@ -21,7 +21,7 @@ import { traitSentence } from '../../../render/trait-lines.js';
 import { whole } from '../../../render/format.js';
 import { dec } from '../../../data/lang.js';
 import { nameOf as heroName } from '../../../session/item-sections.js';
-import { bothLeft, changesOf, commits, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
+import { bothLeft, changesOf, commits, deepRoads, eachRank, forParty, fxKey, fxName, fxSays, FAVORED, FIRST_FX, firstLeft, FULL, goodOf, HEARTH, attributeOf, favoredOf, isPick, keepsBoth, limitOf, lockOf, mainRoad, pickName, ranksOn, reach,
   reachBonus, reachRank, roadOf, roadsOf, roadsOpen, saysAll, share, signed, stateOf, stepName, stepsOn, switched, toneOf, totalsOf, VOW, whyWords, withBoth } from './reading.js';
 
 const MAX = ROAD_RULES.hearthMax;
@@ -62,7 +62,7 @@ export function pickedAt(v, sc, id, k) {
   const c = STEPS[k], held = stepsOn(v.b, id) > k ? v.b.picks[id + '.' + c] : null, r = roadOf(id);
   return r[c].some((o) => o.id === sc.pick) ? sc.pick : held;
 }
-/* the press on step `k`; at a pick it waits for one of the two */
+/* the press on step `k`; at a pick it waits for one of the two, each with its own press (pickParts) */
 function stepPress(v, sc, id, k) {
   const pick = isPick(k) ? pickedAt(v, sc, id, k) : null, p = { kind: 'step', id, k, ...reach(v, id, k, pick) };
   return isPick(k) && !pick ? { ...p, build: v.b, block: p.block || { why: 'choose' } } : p;
@@ -110,15 +110,20 @@ const learnedOf = (r, v, c) => {
 /* what learning a step gives and its press, under the step's own head or the Road's */
 function rankParts(v, p, r) {
   const after = changesFor(v, p, 'roads.after'), each = [sec(t('roads.each_rank')), ...fx(saysAll(r.rank, v.weapon))];
-  return [...(after.length ? [more(each)] : each), ...after, ...(p ? [takeAct(v, p, t('roads.learn_ranks', { count: p.n }))] : [])];
+  const first = p && firstLeft(v) ? [gap, sec(t('roads.first_steps', { n: ROAD_RULES.firstSteps })), ...fx(saysAll([FIRST_FX], v.weapon))] : [];
+  return [...(after.length ? [more(each)] : each), ...first, ...after, ...(p ? [takeAct(v, p, t('roads.learn_ranks', { count: p.n }))] : [])];
 }
 const vowSays = (v, r) => [sec(t('roads.benefit')), ...fx(saysAll(r.vow.fx, v.weapon)), gap, sec(t('roads.drawback')), ...fx(saysAll(r.vow.cost, v.weapon), true)];
 const vowParts = (v, p, r) => [...vowSays(v, r), ...changesFor(v, p, 'roads.after'), ...(p ? [takeAct(v, p, t('roads.take_vow'))] : [])];
 function pickParts(v, sc, p, r, k) {
   const c = STEPS[k], got = stepsOn(v.b, r.id) > k, both = got && keepsBoth(v.b, r.id, c), held = got ? v.b.picks[r.id + '.' + c] : null, picked = pickedAt(v, sc, r.id, k), badge = t(toneOf(v, r.id, k) === 'planned' ? 'roads.planned' : 'roads.learned');
-  const out = /** @type {any[]} */ (r[c].map((o, i) => ({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, badge: both || o.id === held ? badge : '', on: o.id === picked, off: both, lines: saysAll(o.fx, v.weapon) })));
+  /* a choice the hero can pay for never shows a gray press: one under both Talents waited for a card to be pressed and read as locked (report 86). The new
+     interface puts a press on each of the two (`learn`); a phone, with no room for that, has its one press from the moment a Talent is picked (`choice`) */
+  const open = !!p && p.kind === 'step' && (!p.block || p.block.why === 'choose'), learn = open ? { label: t(v.plan ? 'roads.add_plan' : 'roads.learn'), off: v.busy } : null;
+  const out = /** @type {any[]} */ (r[c].map((o, i) => ({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, badge: both || o.id === held ? badge : '', on: o.id === picked, off: both, learn, lines: saysAll(o.fx, v.weapon) })));
   out.push(...changesFor(v, p, got ? 'roads.after_switch' : 'roads.after'));
-  if (p && p.kind === 'step') out.push(takeAct(v, p, t('roads.learn')));
+  if (open) out.push(act(learn.label, { ...waits(v, { ...p, block: null }, false), act: 'tl-take', off: v.busy, primary: true, choice: picked ? 'made' : 'open' }));
+  else if (p && p.kind === 'step') out.push(takeAct(v, p, t('roads.learn')));
   if (p && p.kind === 'switch') out.push(townAct(v, t('roads.switch'), 'tl-take', v.plan ? '' : t('roads.free_town')));
   return out;
 }

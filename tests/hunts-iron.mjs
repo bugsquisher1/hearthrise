@@ -43,7 +43,7 @@
 //         a harder ground in view beside it, one heading over the grounds above the party (a player, 2026-12-24: "keep ascending by level"; it went from Level 50 to 157)
 //   HU-25 a member home while another player's heroes hunt on: the Risk the server tells of that hunt is lit with its Death Risk, and on Bold the press asks once
 //         before it goes, in both interfaces; with none told, no Risk is lit and no Death Risk said (2026-12-23)
-//   HU-45 a ground that leans says More XP or More Gold on its line, with its share in the tooltip, and an even one says neither (played with HU-41)
+//   HU-45 a ground that leans has the XP or the coin icon in its corner, clear of its name and its pay, its sentence the icon's name and in the tooltip with its share, and an even one has none (played with HU-41)
 //   HU-40 at 1440x900 the whole map stands in its box with no ground's name cut in the list, in three languages (played through 2026-12-24); on a window
 //         narrower than that, a ground picked is brought whole into view (2026-12-23: Mill Cellar and Quickthorn Maze stood half behind the frame)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
@@ -721,18 +721,26 @@ async function checks(overrides, shots, opts) {
         if (open.order.join() !== want.join() || next.order.join() !== want.join() || open.press) fails.push('HU-41 the list is not every open ground in Level order' + size + ' ' + JSON.stringify([open.order, next.order, open.press]));
         if (open.pick !== 'greenfire_smelter' || open.rec.join() !== 'greenfire_smelter' || open.near.includes(false)) fails.push('HU-41 the recommended ground is not marked in its place, an easier and a harder one beside it' + size + ' ' + JSON.stringify(open));
         if (chartPinOf(next.pick).chart.region !== 'barrow_march' || !next.near[1]) fails.push('HU-41 a region\'s tab leaves its ground out of view' + size + ' ' + JSON.stringify(next));
-        /* three tags at once wrap between tags, never inside one (played 2026-12-25: "Recommended Not Yet / Hunted") */
-        const broken = await page.evaluate((w) => { const tag = document.querySelector(w + '.hw-hunt.is-picked .hw-hunt-tag'), was = [...tag.children].map((e) => e.textContent);
-          ['Recommended', 'Not Yet Hunted', 'More XP'].forEach((s, i) => { tag.children[i].textContent = s; });
+        /* two tags at once wrap between tags, never inside one (played 2026-12-25: "Recommended Not Yet / Hunted"): the line is held a little narrower than both, as a longer language's tags would make it */
+        const broken = await page.evaluate((w) => { const tag = document.querySelector(w + '.hw-hunt.is-picked .hw-hunt-tag'), was = [...tag.children].map((e) => e.textContent), off = tag.hidden;
+          tag.hidden = false;   // the ground picked by now may carry no tag
+          ['Recommended', 'Not Yet Hunted'].forEach((s, i) => { tag.children[i].textContent = s; });
+          tag.style.width = Math.floor([...tag.children].reduce((n, e) => n + e.getBoundingClientRect().width, 0) - 10) + 'px';
           const bad = [...tag.children].filter((e) => e.getClientRects().length > 1).map((e) => e.textContent);
-          was.forEach((s, i) => { tag.children[i].textContent = s; }); return bad; }, W);
+          tag.style.width = ''; tag.hidden = off; was.forEach((s, i) => { tag.children[i].textContent = s; }); return bad; }, W);
         if (broken.length) fails.push('HU-41 a tag breaks across two lines' + size + ' ' + broken);
         if (open.over.length) fails.push('HU-41 a ground\'s Levels lie over its pay' + size + ' ' + JSON.stringify(open.over));
         /* what a ground pays more of, off the row the engine pays by (src/data/ground-rates.js xpPm), with its share in the tooltip */
-        const leans = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hunt-list .hw-hunt[data-hunt]')].map((li) => { const e = li.querySelector('.hw-hunt-lean'); return [li.dataset.hunt, e.textContent, e.title, !!e.textContent && !(e.getBoundingClientRect().width > 0 && li.scrollWidth <= li.clientWidth + 1)]; }), W);
-        const badLean = leans.filter(([hunt, words, tip, cut]) => { const pm = (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000;
-          return cut || words !== (pm > 1000 ? 'More XP' : pm < 1000 ? 'More Gold' : '') || (words ? !tip.startsWith('+' + Math.abs(pm - 1000) / 10 + '% ' + (pm > 1000 ? 'Level XP' : 'Gold')) : tip); });
-        if (badLean.length || !['More XP', 'More Gold', ''].every((k) => leans.some((x) => x[1] === k))) fails.push('HU-45 what a ground pays more of' + size + ' ' + JSON.stringify(badLean.length ? badLean : leans));
+        const leans = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hunt-list .hw-hunt[data-hunt]')].map((li) => { const e = li.querySelector('.hw-hunt-pays'), rects = ['.hw-hunt-name', '.hw-hunt-pay'].flatMap((q) => { const n = document.createRange(); n.selectNodeContents(li.querySelector(q)); return [...n.getClientRects()]; });
+          const a = e && e.getBoundingClientRect(), b = li.getBoundingClientRect(); return [li.dataset.hunt, e ? e.dataset.pays : '', e ? e.getAttribute('aria-label') : '', !!e && (a.width !== 24 || a.right > b.right || a.top < b.top || rects.some((r) => r.right > a.left && r.bottom > a.top && r.top + 4 < a.bottom))]; }), W);
+        const SAYS = { xp: 'This ground is great for XP. Expect less profit.', gold: 'This ground is great for gold. Expect less XP.', '': '' };
+        const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
+        if (badLean.length || !['xp', 'gold', ''].every((k) => leans.some((x) => x[1] === k))) fails.push('HU-45 a ground\'s icon' + size + ' ' + JSON.stringify(badLean.length ? badLean : leans));
+        const line = page.locator(W + '.hw-hunt[data-hunt="greenfire_smelter"]'), mark = await line.locator('.hw-hunt-pays').boundingBox();
+        await page.mouse.move(mark.x + 4, mark.y + 4); await page.mouse.move(mark.x + 10, mark.y + 10); await page.waitForTimeout(200);
+        const card = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; });
+        await shot(page, 'hunts-iron-pays-' + viewport.width);
+        if (!card.includes(SAYS.xp + ' +15% Level XP, −15% Gold') || !/Recommended ?(Past Hunts|Estimated Rewards)/.test(card)) fails.push('HU-45 the icon\'s tooltip reads' + size + ' ' + JSON.stringify(card));
       }
       await done('HU-41', it);
     }));
@@ -1192,7 +1200,7 @@ const MUTANTS = [
   ['HU-41 the list holds one region', 'src/shell/windows/hunts-iron.js', 'ledgerLines(list, low, rec), {', 'ledgerLines(inRegion(list, regionOf(sc.pick)), low, rec), {'],
   ['HU-41 a tag breaks in the middle', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { white-space: nowrap; }', '.hw-hunt-tag > * { }'],
   ['HU-41 the recommended ground opens at the list\'s edge', 'src/shell/windows/hunts.js', 'showLine(root, sc.pick, iron)', 'showLine(root, sc.pick, false)'],
-  ['HU-45 a leaning ground says nothing of it', 'src/shell/windows/hunts-iron.js', "text(more, lean ? lean.words : '');", ''],
+  ['HU-45 a leaning ground says nothing of it', 'src/shell/windows/ground-pays.js', '  li.append(icon);', ''],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],
   ['HU-11 a food says its flat number, not the ground\'s', 'src/shell/windows/hunt-iron-prep.js', 'return n > 0 && lv ? restoresOn(', 'return false ? restoresOn('],
   ['HU-11 a food says nothing of what it restores', 'src/shell/windows/hunt-iron-prep.js', "n > 0 && UNIT[kind] ?", 'false ?'],

@@ -2,29 +2,31 @@
   "id": "fx_hunters_mark",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/house-fx.mjs",
   "material": "light",
   "source": "fx_hunters_mark.png",
   "frame": [
-    22,
-    10
+    15,
+    24
   ],
   "anchor_px": [
-    11,
-    5
+    7,
+    23
   ],
   "footprint": [
     1,
     1
   ],
+  "blend": "over",
   "anims": [
     {
       "name": "play",
-      "fps": 5,
+      "fps": 6,
       "loop": true,
       "dirs": {
-        "s": 8
+        "s": 6
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/hunters_mark by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "Hunter's Mark: a bone and green sigil over the marked one, clear of the health bar and the target's caret. Red is kept for danger. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

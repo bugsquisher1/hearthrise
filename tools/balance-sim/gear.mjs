@@ -57,7 +57,7 @@ export const STAGED_GEAR = Object.freeze([
 ]);
 
 /* The combat skill each role fights with (a `<skill>Plus` field's skill that answers the style, combat.js SKILL_PLUS_FIELDS). */
-const ROLE_SKILL = Object.freeze({ tank: 'melee', melee_dps: 'melee', ranger: 'ranged', mage: 'magic', healer: 'magic' });
+const ROLE_SKILL = Object.freeze({ tank: 'melee', melee_dps: 'melee', ranger: 'ranged', skirmisher: 'ranged', mage: 'magic', healer: 'magic' });
 
 /* The styles the simulator plays (./styles.mjs: the list alone, so the Balance Lab's browser bundle reads it without this file's node-only
    uniques kit). */
@@ -362,7 +362,7 @@ export async function loadGear(root) {
        plain piece, never a rolled one or a perk the player picks (journeyman-pieces.js): not the Level's own); and the ammo the style SPENDS, the best its skill
        (`ammoSkill`, default the Level) may use: a whetstone for Melee, tier arrows for the bow. */
     if (opts.accessories === true) {
-      const main = S.role === 'ranger' ? ['rangeAtkB', 'rangeStrB'] : S.role === 'mage' || S.role === 'healer' ? ['magicAtkB', 'magicStrB'] : ['atkB', 'strB'];
+      const main = S.role === 'ranger' || S.role === 'skirmisher' ? ['rangeAtkB', 'rangeStrB'] : S.role === 'mage' || S.role === 'healer' ? ['magicAtkB', 'magicStrB'] : ['atkB', 'strB'];
       const score = (it) => main.reduce((s, k) => s + (it[k] || 0), 0) * 1000 + (it.steadyPm || 0);
       const bestAcc = (slot) => Object.keys(ITEMS).filter((id) => ITEMS[id] && ITEMS[id].slot === slot && !ITEMS[id].jewelGrade && !ITEMS[id].jewelPerks && ok(id, L))
         .sort((a, b) => score(ITEMS[b]) - score(ITEMS[a]) || tierOf(b) - tierOf(a) || a.localeCompare(b))[0] || null;
@@ -372,7 +372,8 @@ export async function loadGear(root) {
       const spent = (skill, field) => Object.keys(ITEMS).filter((id) => ITEMS[id] && ITEMS[id].slot === 'ammo' && ITEMS[id].reqSkill === skill && lvOf(id) <= sk && (ITEMS[id][field] || 0) > 0 && !/bolts$/.test(id))
         .sort((a, b) => ITEMS[b][field] - ITEMS[a][field] || tierOf(b) - tierOf(a))[0] || null;
       if (S.weapon === 'weapon:bow') set.ammo = spent('ranged', 'rangeStrB') || set.ammo;
-      if (S.role === 'tank' || S.role === 'melee_dps') set.ammo = spent('melee', 'strB') || set.ammo;
+      /* (a javelin is kept sharp by a whetstone, as a blade is: src/core/ammo.js honeOf) */
+      if (S.role === 'tank' || S.role === 'melee_dps' || S.role === 'skirmisher') set.ammo = spent('melee', 'strB') || set.ammo;
     }
     Object.assign(set, opts.also || {});
     for (const k of Object.keys(set)) if (!set[k]) delete set[k];

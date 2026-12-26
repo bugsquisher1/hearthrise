@@ -14,6 +14,9 @@
 //           target.
 //   redive  unheld, a role turns back to its reach; a Challenge holds a stalker half its hold, a brute all of it. With nobody in the front
 //           row a brute keeps a hero it stands beside and runs to the nearest from one it does not; a shooter with no back row keeps its target.
+//   holds   a tank's Challenge renews a shooter it already holds before the hold runs out, so the shooter never leaves for a moment and comes
+//           back (Tyler, Dec 25: "targets seem to be switching a lot more"); a long hold, a brute and a stalker are not renewed,
+//           nor what a second tank picked up: that goes to the tank that holds.
 //   close   held in melee: on the scale a ranged hero a brute stands beside, on it, walks to no spot (it fights where it was caught); off
 //           the scale it walks clear as it always did.
 //   blow    on the scale a stalker's largest blow is its role's maxHitPm share; off the scale the row's whole.
@@ -37,6 +40,8 @@ const load = async (root) => {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   M.danger = await imp('src/core/hunt/danger.js');
   M.shooters = await imp('src/core/hunt/shooters.js');
+  M.abilities = await imp('src/core/hunt/abilities.js');
+  M.abilityData = await imp('src/data/abilities.js');
   M.roles2 = await imp('src/core/hunt/monster-roles.js');
   M.roleData = await imp('src/data/monster-roles.js');
   M.huntRoles = await imp('src/data/hunt-roles.js');
@@ -185,6 +190,27 @@ const CASES = {
     if (hook(0) !== 2) return 'the fight\'s target hook left an unheld stalker on ' + hook(0) + ', not the weakest';
     const fresh = M.huntRoles.CHALLENGE.holdMs - 1000;
     if (hook(fresh) !== 1) return 'a held stalker was turned by the fight hook to ' + hook(fresh);
+    return null;
+  },
+  /* the trio, one monster on the tank with `hold` left: does the Challenge find something to do, and what hold does it leave? */
+  holds(M) {
+    const H = M.huntRoles.CHALLENGE.holdMs, soon = M.huntRoles.CHALLENGE.renewMs - 100;
+    /* `on`: the tank it is on; 4 is a second tank, much weaker, so the first holds the pack */
+    const one = (kind, hold, on = 1) => {
+      const m = mon(M, 10, 0, 14, 3, { kind, target: on, holdMs: hold });
+      const second = on === 4 ? [hero(M, 4, 13, 3, { role: 'tank', maxHp: 30, hp: 30 })] : [];
+      const w = onScale(M, world(M, trio(M).concat(second, [m]), { phase: 'fight', leader: 1 }));
+      w.packs[0].aggro = true;
+      const inst = instOf(M, w), k = w.units.find((u) => u.id === on), row = M.abilityData.ABILITIES.challenge;
+      const casts = M.abilities.targetFor(inst, k, { range: 1 }, row, subStep(0), {}) !== null;
+      if (casts) M.targeting.challengeFrom(inst, subStep(0), k);
+      return casts + ' ' + m.holdMs + ' ' + m.target;
+    };
+    if (one('hasks_lookout', soon) !== 'true ' + H + ' 1') return 'a shooter about to leave the tank was not held on: ' + one('hasks_lookout', soon);
+    if (one('hasks_lookout', H / 2) !== 'false ' + H / 2 + ' 1') return 'a shooter with half its hold left cost a Challenge: ' + one('hasks_lookout', H / 2);
+    if (one('muster_knight', soon) !== 'false ' + soon + ' 1') return 'a brute, which stays anyway, cost a Challenge: ' + one('muster_knight', soon);
+    if (one('cairn_wight', soon) !== 'false ' + soon + ' 1') return 'a stalker was held past its half: ' + one('cairn_wight', soon);
+    if (one('hasks_lookout', soon, 4) !== 'false ' + soon + ' 4') return 'a second tank kept a shooter from the tank that holds: ' + one('hasks_lookout', soon, 4);
     return null;
   },
   /* THE CLOSE, HELD IN MELEE (12-targets 8.9.1; roles.js rangedPos): a ranger (chase on, distance 4) with a brute beside it, on it, in the
@@ -337,6 +363,10 @@ const MUTANTS = [
   { name: 'the row setting never reaches the unit', case: 'play', edits: [['src/core/combat-sim.js', "  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;\n", '']] },
   { name: 'a role never re-aims', case: 'redive', edits: [['src/core/hunt/targeting.js', '  for (const m of engagedMonstersOf(inst)) { const id = reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }\n', '']] },
   { name: 'a Challenge\'s hold is ignored', case: 'redive', edits: [['src/core/hunt/monster-roles.js', " || role.reach === 'spread' || held(role, m, inst)) return null;", " || role.reach === 'spread') return null;"]] },
+  { name: 'a held shooter costs no Challenge', case: 'holds', edits: [['src/core/hunt/abilities.js', ' || renewable(inst, hero).length ? hero', ' ? hero']] },
+  { name: 'the Challenge renews nothing', case: 'holds', edits: [['src/core/hunt/targeting.js', '  for (const m of renewable(inst, k)) m.holdMs = hold;\n', '']] },
+  { name: 'a second tank keeps what it picked up', case: 'holds', edits: [['src/core/hunt/targeting.js', ' || holderTank(inst) !== k ? []', ' ? []']] },
+  { name: 'a stalker is renewed too', case: 'holds', edits: [['src/core/hunt/monster-roles.js', "r.reach === 'back' && !keepsTarget", "r.reach !== 'front' && !keepsTarget"]] },
   { name: 'the Culvert Bat breaks off as every stalker does', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '  if (cur && keepsTarget(inst, m)) return null;\n', '']] },
   { name: 'every stalker keeps its target', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '[m.kind].keepsTarget === true;', '[m.kind].role === \'stalker\';']] },
   { name: 'a stalker is held the whole hold', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '(Number.isInteger(role.heldPm) ? role.heldPm : 1000)', '1000']] },

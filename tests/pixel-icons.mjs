@@ -27,6 +27,8 @@
 //   longbow   items/longbow.png is not what tools/world-art/longbow-icon.mjs draws: the old file was a
 //             thick limb over a grey stock and read as a crossbow (player note a43, 2026-10-24); the
 //             script is the source, so a hand edit or an old copy of the file is a finding
+//   faces     a creature that hunts a ground with a map (its spawns, packs, adds and bosses, called rooms too) and has no head: an empty box in the enemy
+//             bar, the Bestiary and Tasks (2026-12-25: a redraw renamed seven drawings, and the head was looked up by the drawing's name)
 //   heads     a HEAD_ART id (src/data/monster-art.js) with no creature row, or an id in both head lists; the heads folder also runs
 //             the missing, orphan, size, palette, alpha and empty rules (32x32 busts, one file per listed id)
 //   drawn     the same for the icons tools/world-art/twin-icons.mjs, march-shield-icons.mjs, ladder-icons.mjs, ability-tiles.mjs and
@@ -92,6 +94,7 @@ import { DRAW as IMBUE_ICONS } from '../tools/world-art/imbue-icons.mjs';
 import { DRAW as NAMED_PIECE_ICONS } from '../tools/world-art/named-piece-icons.mjs';
 import { DRAW as LAST_POOL_PART_ICONS } from '../tools/world-art/last-pool-part-icons.mjs';
 import { DRAW as WORLD_BOSS_ICONS } from '../tools/world-art/world-boss-icons.mjs';
+import { DRAW as KLUB_ICONS } from '../tools/world-art/klappas-klub-icon.mjs';
 import { DRAW as BANDED_ICONS } from '../tools/world-art/banded-weapon-icons.mjs';
 /* the ground caches' (lane/hunt-drops-3), cut from the world's own containers */
 import { DRAW as CACHE_ICONS } from '../tools/world-art/cache-icons.mjs';
@@ -104,6 +107,9 @@ import { DRAW as TOOL_ICONS } from '../tools/world-art/tool-icons.mjs';
 import { SIGNATURE_PICK_IDS, signaturePick as signatureImage } from '../tools/world-art/import-signature-icons-2026-12-05.mjs';
 /* the 46 Signatures are PixelLab picks finished by their importer: the file must hold exactly what the importer writes */
 const SIGNATURE_ICONS = Object.freeze(Object.fromEntries(SIGNATURE_PICK_IDS.map((id) => [id, () => id])));
+import { SUPPLY_PICK_IDS, supplyPick } from '../tools/world-art/import-item-icons-2026-12-05.mjs';
+/* the Shop's food and drinks are picks too: each file holds exactly what the importer writes */
+const SUPPLY_PICK_ICONS = Object.freeze(Object.fromEntries(SUPPLY_PICK_IDS.map((id) => [id, () => id])));
 import { factionIcon } from '../tools/world-art/faction-icons.mjs';
 import { FACTION_ART } from '../src/data/item-art.js';
 import { TITLE_ART } from '../src/shell/windows/character/title-art.js';
@@ -361,6 +367,12 @@ export function checkHeads(art, monsterIds) {
   return out;
 }
 
+/** Every creature of `grounds` (src/data/hunt-grounds.js rows) must have a face. */
+export function checkFaces(grounds, headPathFor) {
+  const ids = new Set(grounds.flatMap((g) => g.pockets.flatMap((p) => [...p.spawns, ...(p.pack || []), ...(p.adds || [])].map((s) => s.monster))));
+  return [...ids].filter((id) => !headPathFor(id)).map((id) => ({ rule: 'faces', id, detail: 'hunts an open ground and has no head (src/data/monster-art.js HEAD_ART, assets/icons-bundle/pixel/heads)' }));
+}
+
 async function loadSupplyIds() {
   const { BASIC_SUPPLIES } = await import(pathToFileURL(join(ROOT, 'src/data/supply-basics.js')).href);
   const { SUPPLY_ART_AHEAD } = await import(pathToFileURL(join(ROOT, 'src/data/item-art.js')).href);
@@ -476,6 +488,11 @@ async function selftest(ids) {
     const orphan = checkIcons(dir, ['rat']).some((f) => f.rule === 'orphan' && f.id === 'stray');
     console.log(`  ${hit && quiet && orphan ? 'caught ' : 'ESCAPED'} heads`);
     if (!(hit && quiet && orphan)) escaped++; }
+  // faces: a pack's creature and an add with no head are named, one with a head is not
+  { const grounds = [{ pockets: [{ spawns: [{ monster: 'rat' }], pack: [{ monster: 'bare' }], adds: [{ monster: 'called' }] }] }];
+    const got = checkFaces(grounds, (id) => (id === 'rat' ? 'rat.png' : null)).map((f) => f.id).join();
+    console.log(`  ${got === 'bare,called' ? 'caught ' : 'ESCAPED'} faces`);
+    if (got !== 'bare,called') escaped++; }
   // factions: the shipped list and folder are silent; a piece left out of the list, an id that is no side or piece, a one-pixel edit to a
   // finished icon and a side's mark under a piece's name each trip it
   { const quiet = checkFactionList(FACTION_ART).length === 0 && checkIcons(join(ROOT, FACTION), FACTION_ART).length === 0
@@ -540,15 +557,16 @@ if (process.argv.includes('--looked')) { writeLooks(process.argv.slice(process.a
 if (process.argv.includes('--selftest')) await selftest(ids);
 const headArt = await import(pathToFileURL(join(ROOT, 'src/data/monster-art.js')).href);
 const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href);
+const { HUNT_GROUNDS, HALL_GROUNDS, WORLD_BOSS_GROUNDS } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-grounds.js')).href);
 const headIds = headArt.HEAD_ART.concat(headArt.HEAD_ART_AHEAD);
-const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(join(ROOT, HEADS), headIds, []), ...checkHeads(headArt, new Set(Object.keys(MONSTERS))),
+const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(join(ROOT, HEADS), headIds, []), ...checkHeads(headArt, new Set(Object.keys(MONSTERS))), ...checkFaces([...Object.values(HUNT_GROUNDS), ...Object.values(HALL_GROUNDS), ...Object.values(WORLD_BOSS_GROUNDS)], headArt.headPathFor),
   ...checkIcons(join(ROOT, DIR), ids), ...checkDuplicates(join(ROOT, DIR), ids), ...checkSupplies(join(ROOT, SUPPLY), supplyIds), ...(await checkWiring(ROOT, abilityIds)), ...checkSwitch(ROOT), ...checkLongbow(join(ROOT, DIR, 'longbow.png')),
   ...checkLooks(join(ROOT, DIR), await loadKinds(), readLooks()), ...checkSlotNames(await loadNames()), ...checkCuts(join(ROOT, DIR), await cutIcons()), ...checkDrawn(join(ROOT, DIR), BOW_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CAPE_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), MOLD_ICON, moldImage), ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
+  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), KLUB_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
+  ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), SUPPLY_PICK_ICONS, supplyPick), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),
   ...checkTitleList(TITLE_ART), ...checkIcons(join(ROOT, TITLE), TITLE_ART), ...checkDuplicates(join(ROOT, TITLE), TITLE_ART, []),

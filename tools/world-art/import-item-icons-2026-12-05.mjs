@@ -20,7 +20,7 @@ import { iconOf } from './import-drop-icons-2026-11-17.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
+const OUT = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items'), SUPPLY_OUT = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'supplies');
 export const PICKS = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'b-icons', 'picks');
 
 /** The ids, by family. */
@@ -65,23 +65,65 @@ export const ITEM_PICK_IDS_D4B = Object.freeze(`burnt_crag_leg_plates limewashed
 export const PICKS_D15 = join(ROOT, 'art', 'world-src', 'gen-2026-12-14', 'items-own', 'picks');
 export const ITEM_PICK_IDS_D15 = Object.freeze(`apprentice_primer apprentice_wand cobalt_earrings cobalt_ring dawn_arrowheads den_knot duskwood_crossbow duskwood_wand ember_arrowheads ember_earrings ember_ring ember_whetstone juniper_wand kingstooth lamp_jelly maple_crossbow maple_spellbook maple_wand mithril_arrowheads mithril_hatchets mosslight_clump oak_wand pithwood queens_comb rat_kings_knot rowan_wand rune_arrowheads runewood_codex runewood_crossbow runewood_wand seam_jasper steel_arrowheads verdigris_cake void_chitin warlord_badge willow_spellbook willow_wand wolfram_platelegs wolfram_ring woolen_cloak yew_crossbow yew_spellbook yew_wand`.split(/\s+/));
 const D15 = new Set(ITEM_PICK_IDS_D15);
-const PICKED = new Set([...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6, ...ITEM_PICK_IDS_D15]);
+/** 2026-12-25 (gen-2026-12-25-icons): OBVIOUS ICON PROBLEMS (the owner's rule: an upgrade shows its shape, not its paint; docs/ART_DIRECTION.md section 7): the
+    scythes, hatchets, plate and leather boots and grimoires that wore one drawing in other colours, sixteen Signatures, food, and the nearly black
+    icons lifted off the dark slot. sickle_ring is unchanged: it was re-dyed from the Thrower's Ring, so its old picture is kept. picks.json there says which candidate each one is; its finish.mjs writes picks/. A later batch wins over an
+    earlier one, here and in the other importers (withoutPicks, PICKED). */
+export const PICKS_D25 = join(ROOT, 'art', 'world-src', 'gen-2026-12-25-icons', 'picks');
+export const ITEM_PICK_IDS_D25 = Object.freeze(`adept_belt adept_gloves apprentice_belt apprentice_gloves apprentice_staff archmage_belt archmage_boots archmage_cloak archmage_gloves banded_belt banded_boots
+  banded_gauntlets banded_grimoire banded_hatchets banded_helm banded_javelin banded_leather_belt banded_leather_body banded_leather_gloves banded_leather_helmet
+  banded_leather_pants banded_platebody banded_robe_belt banded_robe_gloves banded_scythe banded_staff banded_sword banded_warhammer bannermans_pavise bargemans_pole
+  barrow_knights_blade bear_steak bierguard_sword boarhide_belt boarhide_boots boarhide_gloves bog_oak_root brannocks_hornbow brewers_apron brills_crossbow bronze_belt
+  bronze_boots bronze_gauntlets bronze_helm bronze_platebody bronze_platelegs bronze_sword brood_bracers bulls_tooth burnmasters_maul burnmasters_tally
+  burnt_crag_leg_plates cairn_belt carrot_juice catacomb_shroud cerecloth_belt cerecloth_gloves chandlers_wand char_oak_knot charred_sabre chitin_belt chitin_gloves
+  churchyard_scythe coal_runners_bow coalbearers_sword cobalt_belt cobalt_boots cobalt_gauntlets cobalt_hatchets cobalt_helm cobalt_javelin cobalt_ore cobalt_platebody
+  cobalt_platelegs cobalt_scythe cobalt_sword cobalt_warhammer collier_rake_tine colliers_hood convoy_bell cooked_frostfin cooked_goldgill cooked_lobster
+  cooked_moonfish cooked_pikeperch cooked_shark cooked_shrimp cooked_swordfish cooked_trout cordwood_hatchets crales_drop cranemans_helm dawn_belt dawn_boots
+  dawn_gauntlets dawn_hatchets dawn_helm dawn_javelin dawn_platebody dawn_platelegs dawn_scythe dawn_sword dawn_warhammer dawnhide_belt dawnhide_gloves
+  death_roll_grimoire dire_hackle dragonhide_belt dragonhide_body dragonhide_boots dragonhide_gloves drakehide_belt drakehide_boots drakehide_gloves drovers_hat
+  drowned_signet dunns_mallet duskweave_belt duskweave_gloves duskwood_grimoire duskwood_staff eelskin_belt eelskin_gloves eelwater_javelin ember_belt ember_boots
+  ember_gauntlets ember_hatchets ember_helm ember_javelin ember_platebody ember_platelegs ember_scythe ember_sword ember_warhammer emberfruit_cordial ferry_pennies
+  ferrymans_bow first_harvest_scythe first_keepers_staff firstfell_hatchets fledgling_claw fleshers_strop floodwater_hatchets fordmark_javelin gatekeepers_plate
+  gibbet_feather goldenroot_tea grave_guards_mail grave_lantern greened_bracers greenfire_wand hall_fire_wand heartgarnet_maul hearth_masons_cloak hearth_masons_maul
+  hobbs_crosscut hodmans_boots imbue_life_leech iron_belt iron_boots iron_gauntlets iron_hatchets iron_helm iron_javelin iron_platebody iron_platelegs iron_scythe
+  iron_sword iron_warhammer juniper_grimoire juniper_staff kiln_door_hinge kobold_idol lamplighters_robe last_bearer_javelin lead_rein leather_belt leather_boots
+  leather_gloves ledgehide_breeches ledger_ring lock_keepers_chain lurchers_collar lychgate_crossbow lychgate_leggings maple_grimoire maple_staff marls_billhooks
+  mithril_belt mithril_boots mithril_gauntlets mithril_hatchets mithril_helm mithril_javelin mithril_platebody mithril_platelegs mithril_scythe mithril_sword
+  mithril_warhammer mourners_staff nibbs_pickblade night_carters_boots oak_grimoire oak_staff old_ash_rake passing_bell_hammer peat_brick pikemans_gauntlets
+  pikemans_tabard plumb_line_javelin practice_grimoire practice_hatchets practice_javelin practice_scythe practice_staff provosts_longbow pumpkin_cider
+  pyre_priests_hood quarry_chain quarry_maul raftwright_hatchets ratcatchers_grimoire raw_bear_meat raw_wolf_meat riverstone_earrings roast_wolf rowan_grimoire
+  rowan_staff rune_belt rune_boots rune_gauntlets rune_hatchets rune_helm rune_javelin rune_platebody rune_platelegs rune_scythe rune_sword rune_warhammer
+  runewood_grimoire runewood_staff sallows_wreath samite_gloves scholar_belt sergeant_spur sergeants_sash sewermans_boots sextons_wand shadowsilk_cape sickle_ring
+  sir_yews_sword slake_waders smolder_coal smolders_poker snakeskin_belt snakeskin_boots snakeskin_gloves soot_knot sootbound_grimoire sorcerer_belt sorcerer_gloves
+  sowers_apron stable_trolls_maul steel_belt steel_boots steel_gauntlets steel_hatchets steel_helm steel_javelin steel_platebody steel_platelegs steel_scythe
+  steel_warhammer steeplejacks_bow stokers_ring studded_belt studded_boots studded_gloves teamsters_mitts thatchers_scythe the_cellar_key the_cold_candle the_wood_book
+  throwers_ring tinkers_kettle tollkeepers_sword tomato_juice troll_pickers_hooks turnip_juice vault_leech_ring vigil_bow void_chitin warlock_belt warlock_body
+  warlock_boots warlock_gloves warlock_helmet warlock_pants watchknight_belt watchknight_boots watchknight_gloves watchmans_sword weir_scythe well_wardens_grimoire
+  westwood_hatchets willow_grimoire willow_staff wolfram_belt wolfram_boots wolfram_gauntlets wolfram_hatchets wolfram_helm wolfram_javelin wolfram_ore
+  wolfram_platebody wolfram_platelegs wolfram_scythe wolfram_sword wolfram_warhammer wyvern_barb_crossbow wyvernhide_belt wyvernhide_body wyvernhide_boots
+  wyvernhide_gloves yew_bow yew_grimoire yew_staff`.split(/\s+/));
+const D25 = new Set(ITEM_PICK_IDS_D25);
+/** The same batch's Shop supplies (salted food, thin drinks): not items, so they are written to the supplies folder. */
+export const SUPPLY_PICK_IDS = Object.freeze(['salted_shrimp', 'salted_trout', 'salted_lobster', 'salted_swordfish', 'salted_shark', 'thin_turnip_juice', 'thin_carrot_juice',
+  'thin_tomato_juice', 'thin_pumpkin_cider', 'thin_goldenroot_tea', 'thin_emberfruit_cordial']);
+export const supplyPick = (id) => iconOf(id, PICKS_D25);
+export const PICKED = new Set([...ITEM_PICK_IDS_D25, ...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6, ...ITEM_PICK_IDS_D15]);
 /** A drawing tool's table without the ids a pick replaced (it no longer draws them, so its `drawn` rule holds nothing of them). Frozen. */
 export const withoutPicks = (draw) => Object.freeze(Object.fromEntries(Object.entries(draw).filter(([id]) => !PICKED.has(id))));
 const D4 = new Set([...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B]);
 
 /** One item's icon from its pick, finished and checked. */
-export const itemPick = (id) => iconOf(id, D15.has(id) ? PICKS_D15 : D6.has(id) ? PICKS_D6 : D5.has(id) ? PICKS_D5 : D4.has(id) ? PICKS_D4 : PICKS);
+export const itemPick = (id) => iconOf(id, D25.has(id) ? PICKS_D25 : D15.has(id) ? PICKS_D15 : D6.has(id) ? PICKS_D6 : D5.has(id) ? PICKS_D5 : D4.has(id) ? PICKS_D4 : PICKS);
 
 function main() {
   const check = process.argv.includes('--check');
   let stale = 0;
-  for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6, ...ITEM_PICK_IDS_D15]) {
-    const png = encodePNG(itemPick(id)), file = join(OUT, id + '.png');
+  for (const id of [...PICKED, ...SUPPLY_PICK_IDS]) {
+    const supply = SUPPLY_PICK_IDS.includes(id), png = encodePNG(supply ? supplyPick(id) : itemPick(id)), file = join(supply ? SUPPLY_OUT : OUT, id + '.png');
     if (check) { const cur = existsSync(file) ? readFileSync(file) : null; if (!cur || !cur.equals(png)) { console.error('stale: ' + id + '.png'); stale++; } }
     else writeFileSync(file, png);
   }
-  const tail = ' (' + (ITEM_PICK_IDS.length + ITEM_PICK_IDS_D4.length + ITEM_PICK_IDS_D4B.length + ITEM_PICK_IDS_D5.length + ITEM_PICK_IDS_D6.length + ITEM_PICK_IDS_D15.length) + ' item icons)';
+  const tail = ' (' + (PICKED.size + SUPPLY_PICK_IDS.length) + ' item icons)';
   if (check) { console.log((stale ? 'import-item-icons --check: ' + stale + ' stale' : 'import-item-icons --check: fresh') + tail); process.exit(stale ? 1 : 0); }
   console.log('import-item-icons: wrote' + tail);
 }

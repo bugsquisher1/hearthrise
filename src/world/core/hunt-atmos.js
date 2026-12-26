@@ -20,6 +20,9 @@ function hash3(a, b, c) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
+/* The dust and pollen at each Particles setting: one mote in this many, none at 0. The water, the drips and the eyes are the ground's own. */
+const BITS = Object.freeze({ full: 1, less: 3, off: 0 });
+
 const kept = new WeakMap();
 
 /** Is cell (x, y) a wall (solid and not flat water or a chasm)? `flat` names the solid materials that are not walls. */
@@ -76,7 +79,7 @@ export function atmosOf(map, T, rows = HUNT_ATMOS) {
  * @param {number} t
  * @param {{ox: number, oy: number, w: number, h: number}} view
  * @param {number} T
- * @param {{still?: boolean, rows?: object}} [o]
+ * @param {{still?: boolean, bits?: 'full'|'less'|'off', rows?: object}} [o]  bits: the viewer's Particles setting
  */
 export function atmosDraws(map, t, view, T, o = {}) {
   const out = { floor: [], air: [], glow: [] };
@@ -102,7 +105,9 @@ export function atmosDraws(map, t, view, T, o = {}) {
   }
   /* a mote rises `rise` px a beat through a 24 px column and sways a pixel every four beats */
   const rise = a.row.motes ? a.row.motes.rise : 0, tone = 'atmos-' + (a.row.motes ? a.row.motes.tone : 'mote');
-  for (const p of a.motes) {
+  const one = BITS[o.bits || 'full'];
+  if (one) for (const [i, p] of a.motes.entries()) {
+    if (i % one) continue;
     const k = (beat + p.p) % 24;
     const x = p.x + (((beat + p.p) >> 2) & 1), y = p.y - rise * k;
     if (near(x, y)) out.air.push({ x, y, w: 1, h: 1, tone, n: 16 });

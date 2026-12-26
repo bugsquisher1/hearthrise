@@ -41,7 +41,7 @@
 //        holds both lists.
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
-// mutant-anchors: supabase/migrations/1144-carry-over.sql supabase/migrations/1379-carry-ranks.sql
+// mutant-anchors: supabase/migrations/1144-carry-over.sql supabase/migrations/1379-carry-ranks.sql supabase/migrations/2835-carry-item-lock.sql
 // ci-step: in-page-6 | Carry-over - the carry played, every refusal, the key, both paths (1144), the rank it grows to (1379)
 // ci-run: node tools/gen-carry-over.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-carry-over.mjs --selftest
@@ -245,6 +245,13 @@ async function refusals(boot) {
     ['unknown_piece', () => carry(db, a, 0, theirs, MITHRIL, fee)],
     ['intent_mismatch', () => carry(db, a, 0, p, MITHRIL, fee, usedKey)],
     ['no_base', async () => { await put(db, a, RUNE, 0); return carry(db, a, 0, p, RUNE, fee); }, (r) => r.quote && r.quote.bag === 0 && r.quote.storage === 0],
+    /* the hero's lock on the item (2835-carry-item-lock.sql): the read says it, the press moves nothing */
+    ['item_locked', async () => {
+      await db.query('insert into public.player_item_rules (user_id, slot, item_id, locked) values ($1, 0, $2, true) on conflict (user_id, slot, item_id) do update set locked = true', [a, MITHRIL]);
+      const read = await quotes(db, a, 0, p), r = await carry(db, a, 0, p, MITHRIL, fee);
+      await db.query('delete from public.player_item_rules where user_id = $1 and item_id = $2', [a, MITHRIL]);
+      return Object.assign({}, r, { read: ((read.targets || []).find((x) => x.base === MITHRIL) || { quote: {} }).quote.error });
+    }, (r) => r.item === MITHRIL && r.read === 'item_locked'],
     ['short_parts', async () => {
       const had = await bagOf(db, a, 'orchard_boar_tusk');
       await put(db, a, 'orchard_boar_tusk', 1);
@@ -467,7 +474,7 @@ async function carryThenSell(boot) {
   const { db } = await boot();
   /* CONTROL: the sweep reads the verbs' own arithmetic */
   const uses = async (fn, callee) => String(await one(db, 'select prosrc from pg_proc where oid = $1::regprocedure', [fn])).includes('public.' + callee + '(');
-  if (!(await uses('public.hr_piece_sell(integer,uuid,bigint,uuid)', 'hr_piece_store_bid')) || !(await uses(TARGET, 'hr_carry_fee_at')) || !(await uses('public.hr_carry_fee_at(jsonb,integer)', 'hr_carry_fee'))) {
+  if (!(await uses('public.hr_piece_sell(integer,uuid,bigint,uuid)', 'hr_piece_bid')) || !(await uses('public.hr_piece_bid(trait_pieces)', 'hr_piece_store_bid')) || !(await uses(TARGET, 'hr_carry_fee_at')) || !(await uses('public.hr_carry_fee_at(jsonb,integer)', 'hr_carry_fee'))) {
     return ['CO-7 CONTROL: hr_piece_sell no longer prices with hr_piece_store_bid or hr_carry_target with hr_carry_fee_at: the sweep reads another sum'];
   }
   const rows = (await db.query(CARRY_SELL_SWEEP)).rows;
@@ -554,6 +561,7 @@ const MUTANTS = [
   { name: 'a grown piece keeps its friend\'s seat', fn: 'public.hr_piece_seats_drop()', find: 'piece_id = new.id', repl: 'piece_id = new.id and false', want: /^CO-9 a grown piece/, test: grows },
   { name: 'the fee is never compared', fn: OVER, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^CO-3 want quote_changed/, test: refusals },
   { name: 'a fee of nothing carries', fn: OVER, find: 'if v_fee is null or v_fee < 1 or jsonb_typeof', repl: 'if false or jsonb_typeof', want: /^CO-3 want bad_quote/, test: refusals },
+  { name: 'a locked item is used up', fn: TARGET, find: 'if public.hr_item_locked(p_user, p_slot, p_base) then', repl: 'if false then', want: /^CO-3 want item_locked/, test: refusals },
   { name: 'a carry part is a plain base', fn: TARGET, find: '\n     or exists (select 1 from public.hr_carry_parts c where c.item_id = p_base) then', repl: ' then', want: /^CO-6/, test: partBase },
   { name: 'a lower tier is let through', fn: TARGET, find: '< r.tier_min then', repl: '< -99 then', want: /^CO-[23] .*lower_tier/, test: refusals },
   { name: 'a worn piece is carried', fn: PIECE, find: 'if p_piece.worn_slot is not null then', repl: 'if false then', want: /^CO-3 want piece_worn/, test: refusals },

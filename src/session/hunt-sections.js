@@ -53,10 +53,16 @@ function section(cs, key) {
    12 (76 units) lost its newest spawns' kinds: the scene drew them nowhere ("no sprite for unit N (null)", Andy #65). */
 const POSE_UNITS_MAX = Math.max(...Object.values(HUNT_GROUNDS).map((g) => 2 * g.pockets.reduce((n, p) => n + Math.max(p.spawns.length, ...g.densityMax), 0) + g.start.length));
 
-/* The pose's units as unit id -> { kind, side, boss, name, hp, hpMax, alive }: the log's names, the scene's bars. */
+/* The pose's units as unit id -> { kind, side, boss, name, hp, hpMax, alive }: the log's names, the scene's bars. Read once a pose, never written
+   after: a frame asks for the hunt a dozen times, and an envelope REPLACES the pose, so its map is made when the next one lands. */
+const poses = new WeakMap();
 function unitsOf(pose) {
+  if (!isObj(pose)) return new Map();
+  const kept = poses.get(pose);
+  if (kept) return kept;
   const out = new Map();
-  for (const u of isObj(pose) ? list(pose.units, (x) => x, POSE_UNITS_MAX) : []) {
+  poses.set(pose, out);
+  for (const u of list(pose.units, (x) => x, POSE_UNITS_MAX)) {
     if (isObj(u) && int(u.u) !== null) out.set(u.u, { kind: str(u.kind), side: u.side === 'hero' ? 'hero' : 'monster', boss: bool(u.boss), name: u.side !== 'hero' && str(u.name) ? say(u.name) : str(u.name),
       hp: num(u.hp), hpMax: num(u.hp_max), alive: u.alive !== false });
   }
@@ -416,6 +422,9 @@ function viewOf(v, price) {
     /* the Level XP a live event added: the session's (analyzerFrom sets the hero's), 0 for a view that has none */
     eventXp: 0,
     waste: num(v.waste), balance: num(v.balance),
+    /* A RUNNING CLIMB'S FIRST FLOORS (2960-climb-gold-live.sql): the gold they paid and that an hour, beside `coins`, never in it. The server sends them
+       only while the climb runs; the live figures add them (../shell/hud-predict.js climbed), the end report adds its own. */
+    climbGold: num(v.first_gold), climbGoldH: num(v.first_gold_h),
     trainingXp: isObj(v.xp) ? total(Object.fromEntries(train)) : null,
     /* Each combat skill trained this session, most first: its XP and (the hero's, rated) its XP an hour and the
        time to its next level (the server's eta_h, hours; 0 = maxed and absent = unrated or the party's: null). */
@@ -498,10 +507,10 @@ export function huntTargetKindOf(cs) {
 
 /* THE PARTY'S VIEW. The server's figure sums its members' sessions, and every hero present is credited every kill
    (hunt-rewards.js payKill), so its `kills` counts each monster once per hero (blind playtest 2026-10-31: 1,710 for 855
-   kills; the sum is right for XP and gold, which each hero really earns). A monster dies once: this hero's own count. */
+   kills; the sum is right for XP and gold, which each hero really earns). A monster dies once: the server's `room_kills`, the most any one hero counted. `ms`: the party's own time. */
 function partyViewOf(v, hero, price) {
   const party = viewOf(v, price);
-  return party ? Object.assign(party, { kills: hero.kills }) : null;
+  return party ? Object.assign(party, { kills: num(v.room_kills) ?? hero.kills, ms: num(v.hunt_ms) }) : null;
 }
 
 /** `hunt_analyzer`: the server's session stats, hero and party. Null for a free character or no hunt. */

@@ -1,0 +1,77 @@
+{
+ "calls": {
+  "shop": {
+   "slots_n": 64,
+   "job": "73eba0d8-57df-414f-baf9-d0ef5ea08c35",
+   "object": "682bd392-e088-4aba-af62-668ee60cbaf7",
+   "styles": [
+    "cooked_trout",
+    "roast_wolf",
+    "bear_steak",
+    "cooked_shrimp"
+   ],
+   "ids": [
+    "salted_shrimp",
+    "salted_trout",
+    "salted_lobster",
+    "salted_swordfish",
+    "salted_shark",
+    "new_sausages",
+    "new_black_bread",
+    "new_cheese",
+    "new_ham",
+    "new_pork_pie",
+    "thin_turnip_juice",
+    "thin_carrot_juice",
+    "thin_tomato_juice",
+    "thin_pumpkin_cider",
+    "thin_goldenroot_tea",
+    "thin_emberfruit_cordial"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 9800,
+   "balance_after_submit": 9800,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "crafted": {
+   "slots_n": 64,
+   "job": "6ace6e40-11c2-42c9-b08f-f5dadfa12701",
+   "object": "a38e94b3-f8ba-484b-8a3f-21edb49578e8",
+   "styles": [
+    "cooked_trout",
+    "roast_wolf",
+    "bear_steak",
+    "cooked_shrimp"
+   ],
+   "ids": [
+    "turnip_juice_a",
+    "turnip_juice_b",
+    "carrot_juice_a",
+    "carrot_juice_b",
+    "tomato_juice_a",
+    "tomato_juice_b",
+    "pumpkin_cider_a",
+    "pumpkin_cider_b",
+    "goldenroot_tea_a",
+    "goldenroot_tea_b",
+    "emberfruit_cordial_a",
+    "emberfruit_cordial_b",
+    "cooked_frostfin",
+    "cooked_goldgill",
+    "cooked_swordfish",
+    "cooked_moonfish",
+    "raw_rat_meat",
+    "roast_rat"
+   ],
+   "slots": "slot i = ids[i % 18] for i < 54, rest from the description",
+   "balance_before": 9800,
+   "balance_after_submit": 9800,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9780
+}

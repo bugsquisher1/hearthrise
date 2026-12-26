@@ -2,30 +2,31 @@
   "id": "fx_loot_sparkle",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
   "material": "light",
   "source": "fx_loot_sparkle.png",
   "frame": [
     19,
-    20
+    21
   ],
   "anchor_px": [
-    8,
-    13
+    9,
+    10
   ],
   "footprint": [
     1,
     1
   ],
-  "blend": "add",
+  "blend": "over",
   "anims": [
     {
       "name": "play",
       "fps": 12,
       "loop": false,
       "dirs": {
-        "s": 8
+        "s": 7
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/loot_sparkle by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "A find: a gold star and two glints. PixelLab, art/world-src/gen-2026-12-25-icons/fx/loot_glint-1, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

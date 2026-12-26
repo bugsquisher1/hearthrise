@@ -10,7 +10,7 @@
 //   chitinweave_cloak  rows of dark shell plates sewn on pale silk
 //   wyrmgilt_mantle    a red cape gilded in scales, the gold thickest at the hem
 //   dawnlit_mantle     pale cloth, a high collar, and the hem alight
-//   watchknight_belt   the Watchknight's death-steel plates and gold buckle, as a belt
+//   watchknight_belt   (a drawn pick since 2026-12-25, not written here) the Watchknight's death-steel plates and gold buckle, as a belt
 // All are drawn by hand: the left half as rows, mirrored, the right half in its own ramp.
 //
 //   node tools/world-art/cape-icons.mjs    write the icons (tests/pixel-icons.mjs [drawn] holds the files to this script)
@@ -19,6 +19,7 @@ import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createImage, encodePNG } from './png.mjs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -271,7 +272,7 @@ export function mirror(rows, left, right) {
 }
 
 /** id -> () => the icon. */
-export const DRAW = Object.freeze({
+export const DRAW = withoutPicks({
   warband_bulwark: () => mirror(BEARSKIN, FUR, FUR_SHADE),
   sergeants_sash: () => mirror(FLAG, RED, BONE),
   barrowking_mantle: () => mirror(BARROWKING, KING, KING_SHADE),

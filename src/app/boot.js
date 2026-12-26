@@ -37,9 +37,9 @@
 // crosses between accounts (Andy 2026-11-06).
 // ════════════════════════════════════════════════════════════════════════
 
-import { SUPABASE_CONFIG, createSupabaseClient, authLockFor } from '../net/supabase-bootstrap.js';
+import { SUPABASE_CONFIG, createSupabaseClient, authLockFor, captchaFor } from '../net/supabase-bootstrap.js';
 import { createBootTiming } from '../net/boot-timing.js';
-import { createAuth, AUTH_COPY } from '../net/auth.js';
+import { createAuth, AUTH_COPY, DISCORD } from '../net/auth.js';
 import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
@@ -70,8 +70,6 @@ function createdAtOf(auth) {
 
 /* How long the roster's read may take before its line says the server is slow to answer. */
 const SLOW_LOAD_MS = 4000;
-
-const DISCORD = 'https://discord.gg/NH44eMUYDK';
 
 /* How long a stored login's renewal may run at boot before the page says it is reconnecting (supabase-js retries for about 50 s). */
 const RECONNECT_SHOW_MS = 4000;
@@ -135,7 +133,7 @@ function startApp(win, site) {
   const client = createSupabaseClient(win.supabase, store, SESSION_CONFIG.authKey, authLock.lock);
   /* A page opened by a friend's link keeps its code through the sign-up email (GR-72, src/social/friend-link.js). */
   const friendBack = /[?&]friend=[a-z0-9]{10}(?:&|$)/i.test(win.location.search) ? win.location.search : '';
-  const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc });
+  const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc, captcha: captchaFor(win) });
   const timing = createBootTiming(win, { lockStats: authLock.stats, perf: diag.perf });
   const gameHalf = loadGameHalf(doc);
   /* a failure is answered where the half is awaited (startAccount) */
@@ -594,7 +592,9 @@ function startApp(win, site) {
    its own. A frame that can't be made leaves the size it has. */
 if (typeof window !== 'undefined' && window.document && window.document.getElementById('app')) {
   startWith(window, () => preloadGame(document), (site) => {
-    if (sizePicked(window)) import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.mountFrame(window, SIZE_PARTS)).catch(() => startApp(window, site));
-    else startApp(window, site);
+    const start = () => (!sizePicked(window) ? startApp(window, site)
+      : import(new URL('../render/size-frame.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.mountFrame(window, SIZE_PARTS)).catch(() => startApp(window, site)));
+    if (window.parent === window || frameOf(window)) start();   // else a frame that is not the game's own: itch.io's plays, another site's says where to; a lost file plays
+    else import(new URL('./other-site.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.drawOtherSite(window, SESSION_CONFIG.playerHosts, pageLang())).catch(() => false).then((drawn) => { if (!drawn) start(); });
   });
 }

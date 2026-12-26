@@ -41,6 +41,13 @@
 .hw-co-up { margin: 2px 0 0; font-size: var(--t-micro); font-weight: 700; color: var(--green); font-variant-numeric: lining-nums tabular-nums; }
 .hw-co-up.is-hint { font-weight: 400; color: var(--ink-2); }
 .hw-co-stage.is-done { grid-template-columns: minmax(0, 1fr); }
+/* a Signature's upgrade (inventory/upgrade.js): each number before and after, label left, value right */
+.hw-co-stats { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 3px 16px; margin: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.hw-co-stats dd { text-align: right; }
+.hw-co-stats dd, .hw-co-stats i { font-style: normal; font-weight: 400; color: var(--ink-2); }
+.hw-co-stats b { color: var(--ink); }
+.hw-co-stats b.is-gain { color: var(--green); }
+.hw-co-stats b.is-loss { color: var(--red); }
 /* THE CHOICE: one row a plain piece, a radio group. The picked row is lifted a rung and marked gold at its left edge. */
 .hw-co-h { margin: 12px 2px 2px; }
 .hw-co-list .hw-fit { padding: 4px 8px; cursor: pointer; }
@@ -87,6 +94,9 @@
   .hw-co-card { column-gap: 8px; min-height: 0; }
   .hw-co-card > .hw-ico { width: max(36px, calc(var(--icon-1) + 4px)); height: max(36px, calc(var(--icon-1) + 4px)); }
   .hw-co-card > .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
+  /* what happens to the old piece takes the card's whole width: beside the icon it broke in two and pushed a target under the foot */
+  .hw-co-card.is-old > .hw-ico { grid-row: 1 / span 2; }
+  .hw-co-card.is-old > .hw-co-tag { grid-column: 1 / -1; letter-spacing: 0; }
   .hw-co-arrow { border-width: 5px 0 5px 7px; }
   .hw-co-trait { padding-top: 6px; }
   /* the pieces to choose from show under the stage before a scroll */

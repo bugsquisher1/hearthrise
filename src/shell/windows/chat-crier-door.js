@@ -13,9 +13,9 @@ const BAR = paneDoor(new URL('./chat-crier.js', import.meta.url).href + new URL(
 const OPEN = new WeakSet();   // the chat bodies whose bar stands open
 const placeOf = (body) => body.querySelector('.hc-crier');
 
-/** The mark at the head of a paid line (src/shell/windows/chat.js). */
+/** The mark at the head of a paid line (src/shell/windows/chat.js); a press on it opens Mute Town Crier. */
 export function crierMarkHtml() {
-  return '<span class="hc-crier-mark">' + esc(CRIER.mark) + '</span>';
+  return '<button type="button" class="hc-crier-mark" data-hs-act="crier-menu">' + esc(CRIER.mark) + '</button>';
 }
 
 /** The button on the input's row (built once, with the chat's skeleton). */

@@ -16,7 +16,7 @@ import { MATERIAL_TIERS } from '../../../data/gear-tiers.js';
 import { ROAD_RULES } from '../../../data/roads.js';
 import { signatureRuleOf } from '../../item-lore.js';
 import { huntRows } from '../../hunt-list.js';
-import { nextTalent, talentsOf } from '../../../session/talent-sections.js';
+import { nextTalent, talentsOf, talentCritPct } from '../../../session/talent-sections.js';
 import { characterSheetOf, heroVitalsOf, levelOf, runFallsOf } from '../../../session/character-sections.js';
 import { buffsOf, skillLevelsOf, equipmentOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
@@ -41,7 +41,8 @@ export function combatFacts(cs) {
   const s = characterSheetOf(cs);
   if (!s || !s.combat) return null;
   const sent = (cs.read('character_sheet') || {}).combat || {}, pct = (v) => (Number.isFinite(v) && v >= 0 ? v : null);
-  return { ...s.combat, physicalPct: pct(sent.physical_pct), elementalPct: pct(sent.elemental_pct) };
+  const crit = s.combat.critPct, talents = crit === null || crit === undefined ? 0 : talentCritPct(cs, (levelOf(cs) || {}).level || 1);
+  return { ...s.combat, critTalents: talents, physicalPct: pct(sent.physical_pct), elementalPct: pct(sent.elemental_pct) };
 }
 
 /** The four combat skills in the sheet's order: [{ id, name, level, frac, left, parts, unlock, worth }]; `left` null once mastered, `parts` the +skill
@@ -60,8 +61,8 @@ export function skillFacts(cs) {
 export function partsOf(cs) {
   const me = levelOf(cs), lv = skillLevelsOf(cs), equipment = equipmentOf(cs), v = heroVitalsOf(cs), c = combatFacts(cs);
   if (!me || !lv || !equipment) return null;
-  return statParts({ level: me.level, levelXp: me.xp, xp: Object.fromEntries(Object.entries(lv).map(([k, s]) => [k, s.xp])), defense: lv.defense ? lv.defense.level : 1, equipment, critFood: foodLeft(cs, 'damage_crit') !== null },
-    { hpMax: v.hpMax, manaMax: v.manaMax, defence: c && c.defence, accuracyPct: c && c.accuracyPct, critPct: c && c.critPct, damage: c && c.damage });
+  return statParts({ level: me.level, xp: Object.fromEntries(Object.entries(lv).map(([k, s]) => [k, s.xp])), defense: lv.defense ? lv.defense.level : 1, equipment, critFood: foodLeft(cs, 'damage_crit') !== null },
+    { hpMax: v.hpMax, manaMax: v.manaMax, defence: c && c.defence, accuracyPct: c && c.accuracyPct, critPct: c && c.critPct });
 }
 
 /* the soonest a food of this kind runs out, in ms, or null */

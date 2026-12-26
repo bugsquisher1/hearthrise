@@ -46,6 +46,7 @@ export function read(ctx, row) {
   if (b.store === 'device') return row.type === 'toggle' ? devicePref(b.id) === 'on' : devicePref(b.id);
   if (b.store === 'screen') return !!ctx.doc.fullscreenElement;
   if (b.store === 'style') return uiIron(ctx.doc) ? 'iron' : 'off';
+  if (b.store === 'set') { const heroes = peersOf(ctx), at = b.sets.find((s) => s.picks.every(([sw, v]) => switchNow(heroes, sw) === v)); return at ? at.id : b.other; }
   if (b.store === 'residue') { const v = residueOf(ctx)[b.field]; return v === undefined ? row.default : v; }
   /* a player switch: the newest pick any open hero holds, else its default (another when the device asks for reduced motion) */
   if (b.store === 'switch' && row.type === 'slider') return switchValue(peersOf(ctx), b.sw);
@@ -58,6 +59,10 @@ export function read(ctx, row) {
   }
   return row.default;
 }
+
+/* A switch of any shape (src/data/play-switches.js), read and pressed: a word, a value or on and off. A setting that already stands there is left alone. */
+const switchNow = (heroes, sw) => (sw.values ? (switchWord(heroes, sw) || { v: sw.initial }).v : 'min' in sw ? switchValue(heroes, sw) : switchOn(heroes, sw));
+const setSwitchTo = (heroes, sw, v, now) => switchNow(heroes, sw) !== v && (sw.values ? setSwitchWord : 'min' in sw ? setSwitchValue : setSwitch)(heroes, sw, v, now);
 
 /* The whole screen, or back: the browser's own, so its Esc and F11 stand beside this switch and it reads what the browser says. */
 function fullScreen(doc, on) {
@@ -80,6 +85,10 @@ export function write(ctx, row, value) {
   if (b.store === 'device') { setDevicePref(ctx.doc.defaultView, b.id, row.type === 'toggle' ? (value ? 'on' : 'off') : value); return true; }
   if (b.store === 'screen') return fullScreen(ctx.doc, value);
   if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);
+  if (b.store === 'set') {
+    const to = b.sets.find((s) => s.id === value);
+    return !!to && to.picks.map(([sw, v]) => setSwitchTo(peersOf(ctx), sw, v, serverNowOf(ctx.character))).some(Boolean);
+  }
   if (b.store === 'residue') return ctx.character.setResidue(b.field, value);
   if (b.store === 'switch' && row.type === 'slider') return setSwitchValue(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));
   if (b.store === 'switch' && row.type === 'choice') return setSwitchWord(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));

@@ -25,7 +25,9 @@ import { huntGrounds, bandEnds, partyComps } from './atlas/rates.mjs';
 import { tierKit } from './grid-project.mjs';
 import { RUNE_TIERS as PLAYED_RUNE_TIERS } from '../balance-sim/played.mjs';
 
-export const WAYS = Object.freeze(Object.keys(STYLES));
+/* (the javelin, the scythe and the grimoire are not in this matrix: tools/balance-program/weapon-seats.mjs measures every weapon) */
+const LATER = Object.freeze(['javelin', 'scythe', 'grimoire']);
+export const WAYS = Object.freeze(Object.keys(STYLES).filter((s) => !LATER.includes(s)));
 export const HIGH_LEVELS = Object.freeze([1000, 2000, 5000]);
 /* the slot classes a gear step moves one at a time (grid-kit.mjs slot names) */
 export const UPGRADE_CLASSES = Object.freeze({

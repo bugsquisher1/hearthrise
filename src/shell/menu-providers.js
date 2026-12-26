@@ -14,6 +14,8 @@
 //                                         character that sits in one
 //   look                                  a monster's name, tier and weapon
 //                                         weakness, from the bestiary rows
+//   crier                                 Mute Town Crier, from a crier's name in
+//                                         Chat: the player's switch CRIER_SHOWN
 //   trade                                 none yet: the row is hidden until the
 //                                         trade lane (its own server work and the
 //                                         Security review) ships
@@ -27,6 +29,9 @@ import { monsterName } from './widgets/bits.js';
 import { partyMembershipOf, partyPeopleOf, friendRoomOf, bringable } from '../session/party-sections.js';
 import { inviteOwn, afterLeave } from '../session/party-intents.js';
 import { homeThenInvite } from '../session/party-home.js';
+import { setSwitch } from '../session/player-switch.js';
+import { serverNowOf } from '../session/hunt-sections.js';
+import { CRIER_SHOWN } from '../data/play-switches.js';
 import { andWords } from '../data/party-words.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -145,6 +150,7 @@ export function menuProvidersOf(ctx) {
   const own = social ? social.menuProviders() : {};
   return Object.assign({}, own, {
     party: partyEntries(ctx, cs),
+    crier: { 'crier-mute': { when: (tg) => tg.kind === 'crier' && !!cs && !!ctx.account, run: () => (setSwitch(ctx.account.characters(), CRIER_SHOWN, false, serverNowOf(cs)) ? { done: t('social.crier_muted') } : { say: refusalText({ error: 'closed' }) }) } },
     look: { look: { when: (tg) => tg.kind === 'monster' && !!MONSTERS[tg.id], run: (tg) => ({ say: lookText(tg.id) }) } },
   });
 }

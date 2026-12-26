@@ -31,6 +31,8 @@
 //   CS-G2 ...AND `damage_halls` IS THE OLD CHAIN'S (the halls, the Tower, the Catacombs): the most damage.js hurt lands there off the
 //         scale from the top of the hero's old roll, Temper and the helmet counted
 //   CS-G3 TEMPER IS IN THE PROTECTIONS: seated ranks raise both, as a hunt reads them
+//   CS-G4 THE PROTECTIONS ARE THE BLOWS' (2026-12-25: gear counted twice on a ground and the sheet's once): what armor keeps off a blow on a
+//         ground, physical and elemental, is what the two lines say it keeps
 //   CS-V1 THE ENGINE VERSION RIDES EVERY PUT: runSheet hands the put the
 //         deployed payload hash (payload-hash.js), and the stamp the server
 //         keeps is md5(inputs || ':' || engine) (hr_character_sheet_stamp)
@@ -150,7 +152,7 @@ async function rules(root) {
       const lo = AC.loadoutOf(equipment, ITEMS), bonus = AC.bonusFor(p, AC.liveBuffHost(() => o.live || []));
       const snap = AC.heroSnapshot({ skills: Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, v.xp])), levelXp: XP.charXpForLevel(L) }, { eq: lo.eq, equipment, items: ITEMS, bonus, setBonus: lo.setBonus, profile: lo.profile, temperSteps: o.temper || null });
       const hero = { ...snap, side: 'hero', id: 1, alive: true, heroLv: L };
-      const lands = (pick) => A.blowAmount(instOn('steady'), { source: hero, target: mon(), mean: (DM.PIPE_TOP + 1) / 2, el: 1000, critMult: C.COMBAT_BALANCE.critMult, rng: { int: pick } });
+      const lands = (pick) => A.blowAmount(instOn('steady'), { source: hero, target: mon(), mean: (DM.PIPE_TOP + 1) / 2, el: 1000, critMult: C.COMBAT_BALANCE.critMult, rng: { int: pick, chance: () => false } });   // (the sheet's Damage is a hit that is not critical)
       const hall = (n) => DM.hurt(instOn(''), mon(), n, hero, null, { id: 'basic' }, { chance: () => true, int: (a) => a }).dmg;
       return { s: S.characterSheetOf(e, p, Date.now()), low: lands((a) => a), high: lands((a, b) => b), hall: hall(snap.maxHit) };
     };
@@ -165,11 +167,28 @@ async function rules(root) {
     const WEAPONS = ['dawn_sword', 'dawn_warhammer', 'dawn_hatchets', 'duskwood_bow', 'duskwood_crossbow', 'duskwood_wand', 'duskwood_staff'];
     const plain = {}; for (const w of WEAPONS) plain[w] = check('a Level ' + L + ' hero with ' + w, at({ weapon: w })).s;
     if (new Set(WEAPONS.map((w) => plain[w].damage.max)).size < 4) fails.push('CS-G1 fixture: the weapon types read alike: ' + JSON.stringify(WEAPONS.map((w) => plain[w].damage)));
+    /* CS-G4: a monster's blow at the hero in its gear against the same blow at it with nothing on, off the engine */
+    {
+      const eq = { weapon: 'dawn_sword', helmet: 'dawn_helm', body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots' };
+      const e = { ok: true, state: { level_xp: XP.charXpForLevel(L) }, skills, equipment: eq, buffs: [] }, s = S.characterSheetOf(e, perks, Date.now());
+      const heroIn = (equipment) => {
+        const lo = AC.loadoutOf(equipment, ITEMS);
+        const snap = AC.heroSnapshot({ skills: Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, v.xp])), levelXp: XP.charXpForLevel(L) }, { eq: lo.eq, equipment, items: ITEMS, bonus: AC.bonusFor(perks, null), setBonus: lo.setBonus, profile: lo.profile, temperSteps: null });
+        return { ...snap, side: 'hero', id: 1, alive: true, heroLv: L };
+      };
+      for (const [line, ward] of [['physical_pct', false], ['elemental_pct', true]]) {
+        const taken = (hero) => A.blowAmount(instOn('steady'), { source: mon(), target: hero, mean: 1e6, el: 1000, ward, critMult: 1, rng: { int: (a, b) => (a + b) / 2, chance: () => false } });
+        const want = (1 - taken(heroIn(eq)) / taken(heroIn({ weapon: 'dawn_sword' }))) * 100, bare = S.characterSheetOf({ ...e, equipment: { weapon: 'dawn_sword' } }, perks, Date.now())[line];
+        /* the sheet's line is against nothing on at all: the two sheets' own ratio is the engine's */
+        const says = (1 - (100 - s[line]) / (100 - bare)) * 100;
+        if (!(want > 5) || Math.abs(says - want) > 0.2) fails.push('CS-G4 the sheet\'s ' + line + ' says the armor keeps ' + says.toFixed(1) + '% off, the blows on ' + G + ' land ' + want.toFixed(1) + '% lower');
+      }
+    }
     const helm = Object.keys(ITEMS).filter((id) => ITEMS[id].mightPm > 0 && ITEMS[id].armourClass === 'plate').pop();
     const base = { weapon: 'dawn_sword', helmet: 'dawn_helm' }, one = at(base).s, meal = { type: 'damage', magnitude: 4, from: new Date(Date.now() - 60000).toISOString(), until: new Date(Date.now() + 3600000).toISOString() };
     const B = await imp('src/core/buffs.js'), live = B.buffQueueFromServer([meal], Date.now());
     const ranks = Object.fromEntries(['weapon', 'helmet', 'body', 'pants', 'boots', 'gloves', 'shield'].map((k) => [k, 5]));
-    const more = { 'a whole armor set (its critical chance)': [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets', belt: 'dawn_belt' }], jewelry: [{ ...base, earrings: 'dawn_earrings', necklace: 'dawn_necklace', ring1: 'dawn_ring', ring2: 'dawn_ring' }],
+    const more = { 'a whole armor set': [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs', boots: 'dawn_boots', gloves: 'dawn_gauntlets', belt: 'dawn_belt' }], jewelry: [{ ...base, earrings: 'dawn_earrings', necklace: 'dawn_necklace', ring1: 'dawn_ring', ring2: 'dawn_ring' }],
       Temper: [{ ...base, body: 'dawn_platebody', pants: 'dawn_platelegs' }, { temper: ranks }], 'a Catacombs helmet': [{ ...base, helmet: helm }], 'a whetstone': [{ ...base, ammo: 'dawn_whetstone' }], 'a damage meal': [base, { buffs: [meal], live }] };
     for (const [what, [eq, o]] of Object.entries(more)) {
       if (Object.values(eq).some((id) => !ITEMS[id])) { fails.push('CS-G1 fixture: no such item in ' + JSON.stringify(eq)); continue; }
@@ -220,9 +239,11 @@ const MUTANTS = [
   ['the hit chance is priced against a foe with no evasion (every hero reads the rail)', SHEET, "const levelFoe = Object.freeze({ evasion: evasionFor(STAT_FORMULA.heroHit, vit.level) });", "const levelFoe = Object.freeze({});"],
   ['the Damage is the old formula again', SHEET, "    damage: blow.ground,", "    damage: { min: 1, max: snap.maxHit },"],
   ['the sheet leaves Temper out', SHEET, " temperSteps: (perkState && perkState.temperSteps) || null,", ""],
-  ['the Damage forgets the critical chance', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "(u.ammoSt || 0) + might;"],
-  ['the Damage forgets the ammo', AMOUNT, "strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;", "strikeSteps(u, { critMult }) + might;"],
-  ['the Damage forgets the meal', AMOUNT, "clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult })", "strikeSteps(u, { critMult })"],
+  ['the Damage folds the critical chance in again', AMOUNT, ").offense + (u.ammoSt || 0) + might;", ").offense + (u.ammoSt || 0) + might + int(u.critPm) / 10;"],
+  ['the Damage forgets the ammo', AMOUNT, ").offense + (u.ammoSt || 0) + might;", ").offense + might;"],
+  ['the Damage forgets the meal', AMOUNT, "clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + (u.ammoSt", "(u.ammoSt"],
+  ['the Damage counts the gear once', AMOUNT, "const steps = (offensePm(u) - 1000 * L) / 1000 + again +", "const steps = (offensePm(u) - 1000 * L) / 1000 +"],
+  ['the Protections count the gear once', AMOUNT, "wardPm: 0 }, ward)) / 1000 + again;", "wardPm: 0 }, ward)) / 1000;"],
   ['the halls\' damage forgets Temper', AMOUNT, "ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might)", "ratioAt(might)"],
   ['the put is handed a fixed engine version', SHEET, "const version = o.version || PAYLOAD_SHA256;", "const version = o.version || 'unpacked0';"],
   ['the view ignores the engine', BODIES, "    v_fresh := v_cs.engine_version = v_engine\n      and", "    v_fresh := true\n      and"],

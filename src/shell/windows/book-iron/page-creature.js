@@ -18,7 +18,7 @@ import { SLAYER_TITLES, slayerTitleId, titleName } from '../../../data/slayer-ti
 import { MASTERY, masteryKills } from '../../../data/mastery.js';
 import { elementName } from '../../widgets/bits.js';
 import { hover, tipCard, tipRow, tipLine, span, oddsWords, rankName } from './bits.js';
-import { isRareBand, groupBy } from './model.js';
+import { isRareBand, groupBy, TARGETS } from './model.js';
 import { medal, killBar, swash, stamp, tracks, goldInitial } from './marks.js';
 import { illustration, leastHeight, poses, bones } from './journal.js';
 import { copyOf } from './inks.js';
@@ -67,8 +67,9 @@ function nameRow(k, c, o, gilt) {
 }
 
 function kindRow(k, c) {
-  const role = c.role && hasText('book.role_' + c.role) ? t('book.role_' + c.role) : null, kind = k.el('span', '', [c.family, role, c.boss && t('book.boss')].filter(Boolean).join(', '));
-  if (role) hover(kind, () => tipCard(role, t('book.role'), tipLine(t('book.role_' + c.role + '_tip'))));
+  const role = c.role && hasText('book.role_' + c.role) ? t('book.role_' + c.role) : null, link = role && k.link(role, 'grounds', TARGETS);
+  const kind = k.el('span', '', ...[c.family, link, c.boss && t('book.boss')].filter(Boolean).flatMap((x, i) => (i ? [', ', x] : [x])));
+  if (link) hover(link, () => tipCard(role, t('book.role'), tipLine(t('book.role_' + c.role + '_tip'))));
   return k.el('div', 'bk-sub', kind, k.el('span', '', t('book.level_n', { level: whole(c.level) })));
 }
 
@@ -141,7 +142,9 @@ function drops(k, R, c, { rec, short }) {
   const low = rare.length % 2 === 0 && stuff.length % 3 > 0;
   (low ? stuff : rare).push(...cache);
   let first = true;
-  const part = (words, list, cls, kids) => { if (!list.length) return; R.append(k.head(words, first && t('book.chance_per_kill')), k.el('div', cls, ...kids(list))); first = false; };
+  /* a list of rows is a <section>, so the page's end is looked for among them (window-fit.js PART): as a box beside a like box the whole list was taken
+     for one row, and the page then ended on half a row */
+  const part = (words, list, cls, kids) => { if (!list.length) return; const rows = kids(list); R.append(k.head(words, first && t('book.chance_per_kill')), k.el(rows.length > 1 ? 'section' : 'div', cls, ...rows)); first = false; };
   const mark = (d) => { const on = rec.obtained(d.id); return on === null ? null : { on, words: t(on ? 'book.found' : 'book.not_found') }; };
   part(t('book.rare_drops'), rare, 'bk-two is-rare', (list) => list.map((d) => k.loot(d.id, d.chance, { found: mark(d) })));
   const shelves = gear.length >= SHELF_FROM, small = shelves && [...groupBy(gear, (d) => oddsWords(d.chance)).values()].every((l) => l.length < 5);

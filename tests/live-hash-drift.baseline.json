@@ -2508,11 +2508,13 @@
    "sig": "hr_beta_gate_on_auth_user()",
    "name": "hr_beta_gate_on_auth_user",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
     "2026-08-23-beta-invite-gate.sql",
-    "2026-08-23-open-beta.sql"
+    "2026-08-23-open-beta.sql",
+    "3070-signup-spots.sql"
    ],
    "live": {
     "md5": "81a8da72f7ac97ee05aaf830d61eaeab",
@@ -2521,11 +2523,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "81a8da72f7ac97ee05aaf830d61eaeab",
-    "norm_len": 2838,
+    "md5": "c1f3a147c31c077dc51d8c3c494dd428",
+    "norm_len": 3273,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql: spots for new accounts, one spliced block. Live is the body before it."
   },
   {
    "sig": "hr_beta_gate_reason(p_code text)",
@@ -4290,7 +4293,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "2693995423aa38d9e643a58f1a749306",
@@ -4710,7 +4715,8 @@
    ],
    "touched_by": [
     "1144-carry-over.sql",
-    "1512-rare-storage.sql"
+    "1512-rare-storage.sql",
+    "2950-rare-lock.sql"
    ],
    "live": {
     "md5": "6c5404d42dbd0069bc03cd9364fa7826",
@@ -4719,11 +4725,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6c5404d42dbd0069bc03cd9364fa7826",
-    "norm_len": 1243,
+    "md5": "0431fc0c6c93746c08ef5d9b3212e0ef",
+    "norm_len": 1407,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2950-rare-lock.sql: a locked Rare is refused, one marked line. Live is the body 1512 left."
   },
   {
    "sig": "hr_carry_quote_of(p_user uuid, p_slot integer, p_piece uuid)",
@@ -4844,7 +4851,8 @@
    ],
    "touched_by": [
     "1144-carry-over.sql",
-    "1379-carry-ranks.sql"
+    "1379-carry-ranks.sql",
+    "2835-carry-item-lock.sql"
    ],
    "live": {
     "md5": "a77e80bf5010ccf0c83da20f8feb26f0",
@@ -4853,11 +4861,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a77e80bf5010ccf0c83da20f8feb26f0",
-    "norm_len": 4972,
+    "md5": "c9a0ee4e1c95ceb40fb55b5ff8f6fe45",
+    "norm_len": 5232,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2835-carry-item-lock.sql: one refusal added, an item the hero has locked is never used up. Live is the body 1379 left."
   },
   {
    "sig": "hr_catacomb_section(p_user uuid, p_slot integer)",
@@ -5389,6 +5398,25 @@
    "agree": true
   },
   {
+   "sig": "hr_chat_level(p_user uuid)",
+   "name": "hr_chat_level",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3010-chat-from-level-5.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "d78af822edad6ae0dc796bd48e96cc01",
+    "norm_len": 309,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_chat_mask(p_body text)",
    "name": "hr_chat_mask",
    "tracked_by": [
@@ -5459,6 +5487,25 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_chat_open_level()",
+   "name": "hr_chat_open_level",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3010-chat-from-level-5.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "6046c4cc5355364ae4367960223cc075",
+    "norm_len": 170,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql. Not on production yet: made by that file."
   },
   {
    "sig": "hr_chat_recent(p_slot integer)",
@@ -5548,7 +5595,8 @@
     "1639-trade-chat.sql",
     "2026-10-25-chat-channels.sql",
     "2026-10-27-core-bodies.sql",
-    "2027-03-13-gm-tools.sql"
+    "2027-03-13-gm-tools.sql",
+    "3010-chat-from-level-5.sql"
    ],
    "live": {
     "md5": "d5ef9c3df171a1946bbb980c4d2c1487",
@@ -5557,11 +5605,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d5ef9c3df171a1946bbb980c4d2c1487",
-    "norm_len": 4695,
+    "md5": "825c72abc601318907c11f2f3fe31554",
+    "norm_len": 5025,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql: Global and Trade need a Level 5 hero, one spliced block. Live is the body 1639 left."
   },
   {
    "sig": "hr_chat_topic(p_channel text)",
@@ -6340,10 +6389,12 @@
    "sig": "hr_clan_boss_resolve(p_fight uuid)",
    "name": "hr_clan_boss_resolve",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "2785-clan-boss.sql"
+    "2785-clan-boss.sql",
+    "2961-signature-names.sql"
    ],
    "live": {
     "md5": "448ad90fdd71ae1b3b49de4d0f8efb71",
@@ -6352,11 +6403,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "448ad90fdd71ae1b3b49de4d0f8efb71",
-    "norm_len": 3825,
+    "md5": "650ed172a2de475c9fe3a87768384f30",
+    "norm_len": 3913,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2961-signature-names.sql: the line of a won Signature says its name. Live is the body 2785 left."
   },
   {
    "sig": "hr_clan_boss_say(p_clan uuid, p_from text, p_body text)",
@@ -7961,7 +8013,8 @@
     "1928-deep-bold-danger-catalogue.generated.sql",
     "1937-weapon-abilities-danger-catalogue.generated.sql",
     "2783-clan-boss-danger-catalogue.generated.sql",
-    "2804-open-hobbs-fell-danger-catalogue.generated.sql"
+    "2804-open-hobbs-fell-danger-catalogue.generated.sql",
+    "2865-deeper-bold-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "eb2a9b107bb6ae67f84afae9e31f2e81",
@@ -7970,11 +8023,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "eb2a9b107bb6ae67f84afae9e31f2e81",
-    "norm_len": 1055,
+    "md5": "c7b8b3d52e19ada0b7d1b58e6328cdf0",
+    "norm_len": 1051,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2865-deeper-bold-danger-catalogue.generated.sql: only the comment naming the file differs from live."
   },
   {
    "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -8008,7 +8062,8 @@
     "1928-deep-bold-danger-catalogue.generated.sql",
     "1937-weapon-abilities-danger-catalogue.generated.sql",
     "2783-clan-boss-danger-catalogue.generated.sql",
-    "2804-open-hobbs-fell-danger-catalogue.generated.sql"
+    "2804-open-hobbs-fell-danger-catalogue.generated.sql",
+    "2865-deeper-bold-danger-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b8dcf8746aefd905af15860c25f4056f",
@@ -8017,11 +8072,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b8dcf8746aefd905af15860c25f4056f",
-    "norm_len": 889,
+    "md5": "5bf86a875a87880c1b5af7464d0fd5fb",
+    "norm_len": 885,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2865-deeper-bold-danger-catalogue.generated.sql: the most one kill alone pays rises with the deepest Depth Limit, 25 to 35. Live is the body 2804 left."
   },
   {
    "sig": "hr_danger_of(p_instance uuid)",
@@ -9754,7 +9810,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -9795,7 +9853,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -9836,7 +9896,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -9878,7 +9940,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -9943,7 +10007,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -9986,7 +10052,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -10052,7 +10120,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -10142,7 +10212,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -10259,7 +10331,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -10325,7 +10399,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -10366,7 +10442,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -11034,14 +11112,18 @@
    "touched_by": [
     "2970-gift-looks.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "e60936a5d6cb40b052e2f92680dffda6",
+    "norm_len": 2240,
+    "measured": "2026-12-25",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "e60936a5d6cb40b052e2f92680dffda6",
     "norm_len": 2240,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Not on production yet: made by 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_gift_looks_open(p_user uuid)",
@@ -11052,14 +11134,18 @@
    "touched_by": [
     "2970-gift-looks.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "6b529247ddb5048a2b396e3f7f1abad7",
+    "norm_len": 791,
+    "measured": "2026-12-25",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "6b529247ddb5048a2b396e3f7f1abad7",
     "norm_len": 791,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Not on production yet: made by 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_gm_account(p_target uuid)",
@@ -13174,7 +13260,8 @@
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
     "1944-weapon-abilities-gold-estimate.generated.sql",
     "1996-full-party-start-gold-estimate.generated.sql",
-    "2812-open-hobbs-fell-gold-estimate.generated.sql"
+    "2812-open-hobbs-fell-gold-estimate.generated.sql",
+    "3011-past-last-level-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "37fc5e46c133ecd668704838dccc7190",
@@ -13183,11 +13270,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "37fc5e46c133ecd668704838dccc7190",
+    "md5": "174fe66a14a2bc6f994373def52c0b74",
     "norm_len": 3067,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3011-past-last-level-gold-estimate.generated.sql: the gold the Hunts window tells past a ground's last Level, and early gear's Sewer rows. Live is the body 2812 left."
   },
   {
    "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -13290,7 +13378,8 @@
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
     "1944-weapon-abilities-gold-estimate.generated.sql",
     "1996-full-party-start-gold-estimate.generated.sql",
-    "2812-open-hobbs-fell-gold-estimate.generated.sql"
+    "2812-open-hobbs-fell-gold-estimate.generated.sql",
+    "3011-past-last-level-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "31aad363bb21662b4584970fbfa1ce75",
@@ -13299,11 +13388,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "31aad363bb21662b4584970fbfa1ce75",
+    "md5": "a6125adcdb4273faf31327c14dd2f7ad",
     "norm_len": 3220,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3011-past-last-level-gold-estimate.generated.sql: the gold the Hunts window tells past a ground's last Level, and early gear's Sewer rows. Live is the body 2812 left."
   },
   {
    "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -13333,7 +13423,8 @@
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
     "1944-weapon-abilities-gold-estimate.generated.sql",
     "1996-full-party-start-gold-estimate.generated.sql",
-    "2812-open-hobbs-fell-gold-estimate.generated.sql"
+    "2812-open-hobbs-fell-gold-estimate.generated.sql",
+    "3011-past-last-level-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "e5724738d16ddef646f807a6862b159e",
@@ -13342,11 +13433,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e5724738d16ddef646f807a6862b159e",
-    "norm_len": 79627,
+    "md5": "76dff88d0dd742c72d23f9813f696531",
+    "norm_len": 94704,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3011-past-last-level-gold-estimate.generated.sql: the gold the Hunts window tells past a ground's last Level, and early gear's Sewer rows. Live is the body 2812 left."
   },
   {
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -14260,7 +14352,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -14990,7 +15084,8 @@
     "1057-danger-falls.sql",
     "2026-10-26-hunt-analyzer-basic.sql",
     "2026-11-04-hunt-bests.sql",
-    "2027-02-11-settle-plan-cache-2.generated.sql"
+    "2027-02-11-settle-plan-cache-2.generated.sql",
+    "2960-climb-gold-live.sql"
    ],
    "live": {
     "md5": "560e18a0014ac46a71bcb6f2cb122839",
@@ -14999,11 +15094,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "560e18a0014ac46a71bcb6f2cb122839",
-    "norm_len": 1918,
+    "md5": "a545c71934ad3a0deddd8e3d12d3bcac",
+    "norm_len": 2174,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2960-climb-gold-live.sql: a running Tower climb's first-clear gold is handed on. Live is the body before it."
   },
   {
    "sig": "hr_hunt_analyzer_of(p_user uuid, p_slot integer, p_session uuid)",
@@ -15014,7 +15110,9 @@
    ],
    "touched_by": [
     "2026-10-23-hunt-analyzer-v2.sql",
-    "2127-party-totals.sql"
+    "2127-party-totals.sql",
+    "2960-climb-gold-live.sql",
+    "2981-party-clock.sql"
    ],
    "live": {
     "md5": "fed0ec985b67971597e393c59fcd54ed",
@@ -15023,11 +15121,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "fed0ec985b67971597e393c59fcd54ed",
-    "norm_len": 2657,
+    "md5": "352410f0c983964b26a4a4caf8477d29",
+    "norm_len": 4843,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2960-climb-gold-live.sql (a climb's first-clear gold) then 2981-party-clock.sql (Party XP/h after a rejoin). Live is the body 2127 left."
   },
   {
    "sig": "hr_hunt_analyzer_view(p_user uuid, p_slot integer)",
@@ -17787,8 +17886,8 @@
     "2980-hunt-again-worn-bar.sql"
    ],
    "live": {
-    "md5": "e6b067c879b7e8ddc5c68a1f76d360e5",
-    "norm_len": 3727,
+    "md5": "628fa4b82edc6a72ec291c9b33beb62f",
+    "norm_len": 3824,
     "measured": "2026-12-25",
     "source": "measured-live"
    },
@@ -17797,8 +17896,7 @@
     "norm_len": 3824,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED: 2980-hunt-again-worn-bar.sql (v0.3.50) splices one argument, the loadout in use, and one comment line into the body production carries (1912); it goes on with v0.3.50."
+   "agree": true
   },
   {
    "sig": "hr_hunt_restock(p_slot integer, p_item text, p_qty bigint, p_idem uuid)",
@@ -19232,7 +19330,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -19273,7 +19373,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e6acd5778db434dd749867060c274660",
@@ -19359,7 +19461,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -20893,7 +20997,8 @@
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
     "1944-weapon-abilities-gold-estimate.generated.sql",
     "1996-full-party-start-gold-estimate.generated.sql",
-    "2812-open-hobbs-fell-gold-estimate.generated.sql"
+    "2812-open-hobbs-fell-gold-estimate.generated.sql",
+    "3011-past-last-level-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "6c9daf38331132506aee3aefb539dbbc",
@@ -21820,7 +21925,9 @@
    ],
    "touched_by": [
     "1271-market-pieces.sql",
-    "1457-market-wanted.sql"
+    "1457-market-wanted.sql",
+    "2836-signature-own-price.sql",
+    "2950-rare-lock.sql"
    ],
    "live": {
     "md5": "50162d8dfc1568f8d33a9ab49a718049",
@@ -21829,11 +21936,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "50162d8dfc1568f8d33a9ab49a718049",
-    "norm_len": 15155,
+    "md5": "4b7073491b5ca388482868f36658815b",
+    "norm_len": 15583,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED: 2836-signature-own-price.sql (v0.3.51), then 2950-rare-lock.sql (v0.3.52), which refuses a locked Rare. Live is the body 2672 left."
   },
   {
    "sig": "hr_market_piece_listing_immutable()",
@@ -23169,6 +23277,42 @@
    "agree": true
   },
   {
+   "sig": "hr_newcomer_funnel(p_from timestamp with time zone)",
+   "name": "hr_newcomer_funnel",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "3071-newcomer-steps.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "7ed8dbed898aa589189cd71496bcc973",
+    "norm_len": 882,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3071-newcomer-steps.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_newcomer_steps(p_from timestamp with time zone)",
+   "name": "hr_newcomer_steps",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "3071-newcomer-steps.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "ff7cbc2395046970539e9a1d7f1e6bcc",
+    "norm_len": 3080,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3071-newcomer-steps.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_note_rejection(p_verb text, p_slot integer, p_result jsonb)",
    "name": "hr_note_rejection",
    "tracked_by": [
@@ -23377,8 +23521,8 @@
     "2970-gift-looks.sql"
    ],
    "live": {
-    "md5": "34141b4e7f99b82878c50c443f9adc66",
-    "norm_len": 1745,
+    "md5": "1c1b694c643245ece75ac36409e4d138",
+    "norm_len": 2109,
     "measured": "2026-12-25",
     "source": "measured-live"
    },
@@ -23387,8 +23531,7 @@
     "norm_len": 2109,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Live is the current body, replay is 1263's body plus the account's one Christmas look, from 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_outfit_set(p_slot integer, p_outfit text, p_colors jsonb, p_idem uuid)",
@@ -23430,8 +23573,8 @@
     "2970-gift-looks.sql"
    ],
    "live": {
-    "md5": "d35c8ca069025477d6a29f3aaf50cb21",
-    "norm_len": 804,
+    "md5": "705971f483f45a87036a0563a4a23799",
+    "norm_len": 956,
     "measured": "2026-12-25",
     "source": "measured-live"
    },
@@ -23440,8 +23583,7 @@
     "norm_len": 956,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.50 release by 2970-gift-looks.sql (Christmas skins, one an account). Live is the current body, replay is 2026-11-02's body plus `gifts` (the looks still open to pick), from 2970-gift-looks.sql."
+   "agree": true
   },
   {
    "sig": "hr_own_press_due(p_user uuid, p_slot integer, p_seated timestamp with time zone)",
@@ -25072,6 +25214,24 @@
    "agree": true
   },
   {
+   "sig": "hr_piece_bid(p_piece trait_pieces)",
+   "name": "hr_piece_bid",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2836-signature-own-price.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "9f79d527f10f787eb1fd66f7c99620a8",
+    "norm_len": 1046,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2836-signature-own-price.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_piece_book(p_rarity text, p_item_level integer, p_top_rank integer)",
    "name": "hr_piece_book",
    "tracked_by": [
@@ -25175,7 +25335,9 @@
     "2625-javelin-trait-pieces-catalogue.generated.sql",
     "2756-traits-that-act-trait-pieces-catalogue.generated.sql",
     "2800-fuller-grounds-trait-pieces-catalogue.generated.sql",
-    "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql"
+    "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql",
+    "2822-early-weapons-trait-pieces-catalogue.generated.sql",
+    "2830-klappas-klub-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "7449c57184950745fce50fe8b4c0f30c",
@@ -25184,11 +25346,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "7449c57184950745fce50fe8b4c0f30c",
-    "norm_len": 499,
+    "md5": "08d5a73897ccef4409bea937f78553df",
+    "norm_len": 496,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2830-klappas-klub-trait-pieces-catalogue.generated.sql: only the comment naming the file differs from live."
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -25200,7 +25363,8 @@
    "touched_by": [
     "1267-piece-give.sql",
     "1512-rare-storage.sql",
-    "2672-hearth-molds.sql"
+    "2672-hearth-molds.sql",
+    "2950-rare-lock.sql"
    ],
    "live": {
     "md5": "43be680764ad9db83a893a6d9b334203",
@@ -25209,11 +25373,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "43be680764ad9db83a893a6d9b334203",
-    "norm_len": 9663,
+    "md5": "db8a12c080527243ed925c21f79babfe",
+    "norm_len": 9814,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2950-rare-lock.sql: a locked Rare is refused, one marked line. Live is the body 2672 left."
   },
   {
    "sig": "hr_piece_give_rules(OUT window_h integer, OUT day_max integer)",
@@ -25236,6 +25401,42 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_piece_lock(p_slot integer, p_pieces uuid[], p_locked boolean)",
+   "name": "hr_piece_lock",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2950-rare-lock.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "242a928eb37f1d34588c5f7e4d5d451a",
+    "norm_len": 2792,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2950-rare-lock.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_piece_lock_refusal(p_piece trait_pieces)",
+   "name": "hr_piece_lock_refusal",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2950-rare-lock.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "36d6076593fc94cc025ae5eef759355d",
+    "norm_len": 410,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2950-rare-lock.sql. Not on production yet: made by that file."
   },
   {
    "sig": "hr_piece_open(p_slot integer, p_piece uuid)",
@@ -25316,7 +25517,9 @@
     "1072-piece-verbs.sql",
     "1512-rare-storage.sql",
     "1992-store-buyback.sql",
-    "2672-hearth-molds.sql"
+    "2672-hearth-molds.sql",
+    "2836-signature-own-price.sql",
+    "2950-rare-lock.sql"
    ],
    "live": {
     "md5": "db5b010d86b925d6adad408720f85782",
@@ -25325,11 +25528,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "db5b010d86b925d6adad408720f85782",
-    "norm_len": 6306,
+    "md5": "a524c18d401ce0d2a89474c9923055bb",
+    "norm_len": 6386,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED: 2836-signature-own-price.sql (v0.3.51), then 2950-rare-lock.sql (v0.3.52), which refuses a locked Rare. Live is the body 2672 left."
   },
   {
    "sig": "hr_piece_store(p_slot integer, p_pieces uuid[], p_stored boolean)",
@@ -25439,7 +25643,9 @@
     "2625-javelin-trait-pieces-catalogue.generated.sql",
     "2756-traits-that-act-trait-pieces-catalogue.generated.sql",
     "2800-fuller-grounds-trait-pieces-catalogue.generated.sql",
-    "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql"
+    "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql",
+    "2822-early-weapons-trait-pieces-catalogue.generated.sql",
+    "2830-klappas-klub-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "687746ba1cdd0bdbe49f47393113a727",
@@ -25448,11 +25654,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "687746ba1cdd0bdbe49f47393113a727",
-    "norm_len": 695,
+    "md5": "ec5fc18ae8e293e54342cc9529445e3d",
+    "norm_len": 692,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2830-klappas-klub-trait-pieces-catalogue.generated.sql: only the comment naming the file differs from live."
   },
   {
    "sig": "hr_piece_unchest()",
@@ -25549,7 +25756,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -25590,7 +25799,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -26953,7 +27164,8 @@
     "1368-trait-reroll.sql",
     "1512-rare-storage.sql",
     "2031-flat-rerolls.sql",
-    "2672-hearth-molds.sql"
+    "2672-hearth-molds.sql",
+    "2950-rare-lock.sql"
    ],
    "live": {
     "md5": "e633fbeda90e82ebc40f6d09fb1f83a7",
@@ -26962,11 +27174,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e633fbeda90e82ebc40f6d09fb1f83a7",
-    "norm_len": 2054,
+    "md5": "9d338074234ef43cdb2804ec6f6bf706",
+    "norm_len": 2198,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 2950-rare-lock.sql: a locked Rare is refused, one marked line. Live is the body 2672 left."
   },
   {
    "sig": "hr_resume_has_inputs(p_user uuid, p_slot integer, p_kind text, p_id text)",
@@ -27255,7 +27468,8 @@
     "1910-open-quickthorn-maze-gold-estimate.generated.sql",
     "1944-weapon-abilities-gold-estimate.generated.sql",
     "1996-full-party-start-gold-estimate.generated.sql",
-    "2812-open-hobbs-fell-gold-estimate.generated.sql"
+    "2812-open-hobbs-fell-gold-estimate.generated.sql",
+    "3011-past-last-level-gold-estimate.generated.sql"
    ],
    "live": {
     "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -27973,6 +28187,96 @@
    "agree": true
   },
   {
+   "sig": "hr_signature_hours_pm(p_signature text)",
+   "name": "hr_signature_hours_pm",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2836-signature-own-price.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "72fbb137a72eb8f52405929b5c659127",
+    "norm_len": 410,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2836-signature-own-price.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_signature_upgrade(p_slot integer, p_piece uuid, p_base text, p_fee bigint, p_idem uuid)",
+   "name": "hr_signature_upgrade",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2833-signature-upgrade.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "4e90ca75ef0bb8d27100e9ce8f263746",
+    "norm_len": 6288,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_signature_upgrade_fee(p_item_level integer)",
+   "name": "hr_signature_upgrade_fee",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2833-signature-upgrade.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "4869926c990dcc5edaa749cb0e54e5b4",
+    "norm_len": 381,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_signature_upgrade_refusal(p_piece trait_pieces)",
+   "name": "hr_signature_upgrade_refusal",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2833-signature-upgrade.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "87b9a2f820c839c075b10a7a37943b61",
+    "norm_len": 1344,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_signature_upgrade_target(p_piece trait_pieces, p_base text)",
+   "name": "hr_signature_upgrade_target",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2833-signature-upgrade.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "cf90d094ded3638b056291f4584f9f1c",
+    "norm_len": 2084,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.51 release by 2833-signature-upgrade.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_signup_gate(event jsonb)",
    "name": "hr_signup_gate",
    "tracked_by": [
@@ -27983,7 +28287,8 @@
    "touched_by": [
     "1321-signup-log-net.sql",
     "2026-08-23-beta-invite-gate.sql",
-    "2026-08-23-open-beta.sql"
+    "2026-08-23-open-beta.sql",
+    "3070-signup-spots.sql"
    ],
    "live": {
     "md5": "cb1a09d542170cd7ff1af5e3011c2bd0",
@@ -27992,11 +28297,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cb1a09d542170cd7ff1af5e3011c2bd0",
-    "norm_len": 5406,
+    "md5": "b153651781e5c78b6889a7f10d0651ff",
+    "norm_len": 5950,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql: spots for new accounts, one spliced block. Live is the body before it."
   },
   {
    "sig": "hr_signup_log_keep()",
@@ -28065,6 +28371,44 @@
     "source": "computed-from-replay"
    },
    "agree": true
+  },
+  {
+   "sig": "hr_signup_spots()",
+   "name": "hr_signup_spots",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3070-signup-spots.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "8bbdb9d904fd63f5c1f8c2a241408ac5",
+    "norm_len": 1667,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql. Not on production yet: made by that file."
+  },
+  {
+   "sig": "hr_signup_spots_set(p_spots integer)",
+   "name": "hr_signup_spots_set",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3070-signup-spots.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "56820d6033505aa1939faadf1a98c538",
+    "norm_len": 500,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3070-signup-spots.sql. Not on production yet: made by that file."
   },
   {
    "sig": "hr_sink_bought_today(p_user uuid, p_verb text, p_offers text[])",
@@ -30933,7 +31277,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -31000,7 +31346,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "42fbc66aff850a895a5a8ad58c085038",
@@ -31041,7 +31389,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -31082,7 +31432,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -31147,7 +31499,9 @@
     "1594-journeyman-flame-temper-catalogue.generated.sql",
     "1927-free-imbue-flame-temper-catalogue.generated.sql",
     "2625-javelin-flame-temper-catalogue.generated.sql",
-    "2754-imbuements-flame-temper-catalogue.generated.sql"
+    "2754-imbuements-flame-temper-catalogue.generated.sql",
+    "2933-banded-kinds-flame-temper-catalogue.generated.sql",
+    "3041-stronger-gear-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -35948,7 +36302,9 @@
     "1511-rare-sealed.sql",
     "1512-rare-storage.sql",
     "1540-storage-chests-apart.sql",
-    "2672-hearth-molds.sql"
+    "2672-hearth-molds.sql",
+    "2836-signature-own-price.sql",
+    "2950-rare-lock.sql"
    ],
    "live": {
     "md5": "77da89f5b7fe2bff4561cd915c502b16",
@@ -35957,11 +36313,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "77da89f5b7fe2bff4561cd915c502b16",
-    "norm_len": 5801,
+    "md5": "0b3255b9adfdd3f1307b0b894fd69d09",
+    "norm_len": 6074,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED: 2836-signature-own-price.sql (v0.3.51), then 2950-rare-lock.sql (v0.3.52), which shows the lock. Live is the body 2672 left."
   },
   {
    "sig": "hr_trait_reroll(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text, p_times integer)",
@@ -36595,6 +36952,25 @@
    "agree": true
   },
   {
+   "sig": "hr_whisper_known(p_from uuid, p_to uuid, p_slot integer, p_named boolean)",
+   "name": "hr_whisper_known",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "3010-chat-from-level-5.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "60039e9731817d9a8bc55a362d08af8f",
+    "norm_len": 955,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql. Not on production yet: made by that file."
+  },
+  {
    "sig": "hr_whisper_row(w chat_whispers)",
    "name": "hr_whisper_row",
    "tracked_by": [
@@ -36655,7 +37031,8 @@
     "2026-10-27-core-bodies.sql",
     "2027-01-17-social-pass.sql",
     "2027-03-13-gm-tools.sql",
-    "2124-who-is-shown.sql"
+    "2124-who-is-shown.sql",
+    "3010-chat-from-level-5.sql"
    ],
    "live": {
     "md5": "b85a578a5d77d05e47880554a4aab3f9",
@@ -36664,11 +37041,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b85a578a5d77d05e47880554a4aab3f9",
-    "norm_len": 4266,
+    "md5": "db542af52d56536f0313124d871621a9",
+    "norm_len": 4705,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for the v0.3.52 release by 3010-chat-from-level-5.sql: a whisper to a stranger needs a Level 5 hero, one spliced block. Live is the body 2124 left."
   },
   {
    "sig": "hr_whisper_zgm_gate()",

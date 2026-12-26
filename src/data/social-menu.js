@@ -8,7 +8,7 @@
 //   id        stable entry id
 //   label     the button's words; a function of the target when it names it
 //   provider  which system's provider owns the entry
-//   targets   the target kinds it can apply to (player | monster)
+//   targets   the target kinds it can apply to (player | monster | crier)
 //   ask       an action against another player asks once before it runs (QA pass 16): the question, {name} the target's;
 //             the entry's button reads Confirm until the next press runs it, and a closed menu forgets it
 // ════════════════════════════════════════════════════════════════════════
@@ -32,5 +32,7 @@ export const MENU_ENTRIES = Object.freeze([
   Object.freeze({ id: 'unblock', label: 'Unblock', provider: 'blocks', targets: Object.freeze(['player']) }),
   /* 1326-player-reports.sql: opens the report window on this player, and on the chat line it was pressed on (whispers too). */
   Object.freeze({ id: 'report', label: 'Report', provider: 'reports', targets: Object.freeze(['player']) }),
+  /* a Town Crier's or a townsperson's name in Chat (Tyler 2026-12-25): the same switch as Settings, Town Crier */
+  Object.freeze({ id: 'crier-mute', label: 'Mute Town Crier', provider: 'crier', targets: Object.freeze(['crier']) }),
   Object.freeze({ id: 'look', label: 'Look', provider: 'look', targets: Object.freeze(['monster']) }),
 ].map((r, i) => Object.freeze(Object.assign({ order: i }, r))));

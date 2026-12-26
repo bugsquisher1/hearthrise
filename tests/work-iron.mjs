@@ -47,12 +47,15 @@
 //         may cover it, and `depot` says how many, not which). Both whole in three languages at 1366x768 and on half a screen
 //   WK-20 FOOD OPENS ON ABOUT TWO HUNTING DAYS of the party's own use (played through 2026-12-24: 20,878 shrimp, enough for 1006 hours), its order the server's; Max is one press
 //         away and stays; the next visit to the job keeps the player's Max; a job that is no food opens on its max, and one the server will not price for two days opens on its max
+//   WK-21 EVERY ITEM WORK NAMES HAS ITS CARD (a player, 2026-12-25: "Why can't I hover over these to see what they do"): a job in the list, a material, the finished item, the next
+//         unlock, the trade's tool and a Party Supplies row show the item's card under the mouse, gone when it leaves; the keyboard opens it on a material; an imbuement
+//         says what it does, over the hero's Level too, with the Level it asks; on touch a tap on a material shows it and the next tap elsewhere puts it away
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { inHunt } from './_social-scenes.mjs';
@@ -786,6 +789,45 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-20 console' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('WK-21')) for (const touch of [false, true]) {
+      const at = touch ? ' on touch' : '';
+      const { ctx, page, up, errors } = await open({ viewport: { width: 1366, height: 768 }, touch, before: iron, shippedFonts: true, mutateEnv: (e) => {
+        account(e);
+        e.trade_jobs.recipes.push(...[1, 2].map((n) => ({ id: 'human_slayer_t' + n, name: 'Human Slayer', trade: 'artificing', kind: 'imbue', band: n, face: 'imbue_human_slayer_' + n, r_level: n === 1 ? 1 : 40, inputs: { bones: 24, magic_essence: 60 },
+          quote: n === 1 ? { ok: false, error: 'short_inputs', item_id: 'bones' } : { ok: false, error: 'rung_locked', level: 1, need: 40 } })));
+      } });
+      if (!up || !(await openWork(page))) { fails.push('WK-21 the Work window did not open' + at); await ctx.close(); continue; }
+      const card = () => page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'); return e && e.getClientRects().length ? e.textContent : ''; });
+      const over = async (sel) => { if (touch) await page.tap(W + sel); else await page.hover(W + sel); await page.waitForTimeout(200); return card(); };
+      const want = async (sel, ...words) => { const r = await over(sel), lack = words.filter((x) => !r.includes(x)); if (lack.length) fails.push('WK-21 ' + sel + at + ' lacks ' + lack.join(', ') + ' in ' + JSON.stringify(r)); };
+      await click(page, '[data-hs-act="wtrade"][data-trade="artificing"]', 400);
+      const does = 'more damage to Humans.';
+      if (touch) {
+        await want('.wk-in[data-item="bones"] .ik-sock', 'Bones', 'Runecutting');
+        await shot(page, 'work-iron-card-touch');
+        if (await over('.wk-name')) fails.push('WK-21 a tap elsewhere leaves the card up');
+        await want('.wk-out .ik-sock', 'Human Slayer I', does);
+      } else {
+        await want('.wk-job[data-id="human_slayer_t1"]', 'Human Slayer I', does);
+        await shot(page, 'work-iron-card-job');
+        await want('.wk-in[data-item="magic_essence"]', 'Magic Essence');
+        await want('.wk-out', 'Human Slayer I', does);
+        await shot(page, 'work-iron-card-made');
+        /* the hero is Level 31: the next one asks 40 and still says what it does */
+        await want('.wk-prog-next b', 'Human Slayer II', does, 'Requires Level 40, now 31');
+        if (await over('.wk-name')) fails.push('WK-21 the card stays when the mouse has left the item');
+        await page.keyboard.press('Tab');
+        await page.focus(W + '.wk-in[data-item="bones"]');
+        await page.waitForTimeout(200);
+        if (!(await card()).includes('Bones')) fails.push('WK-21 the keyboard on a material opens ' + JSON.stringify(await card()));
+        await click(page, '[data-hs-act="wtrade"][data-trade="mining"]', 400);
+        await want('.wk-in.is-tool .ik-sock', 'Pickaxe');
+        await click(page, '.wk-board [data-hs-act="wkit"]', 400);
+        await want('.wk-kit-list .wk-kit-row', 'Cooked Shrimp', 'health');
+      }
+      if (errors.length) fails.push('WK-21 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -875,6 +917,9 @@ const MUTANTS = [
     ['WK-18 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "  n /= y;\n", ""],
     ['WK-18 what is owned is asked for again', 'src/shell/windows/work-iron/supplies.js', "Math.ceil(per * hours) - owned)", "Math.ceil(per * hours))"],
     ['WK-18 Set Order opens the job at its max', 'src/shell/windows/work-iron/body.js', "pickFor(ctx, st, view, r, Number(el.getAttribute('data-n')), repaint);", ""],
+    ['WK-21 nothing in Work opens a card', 'src/shell/windows/work-iron/body.js', "  watchTips(root, cs);\n", ""],
+    ['WK-21 a material has no card', 'src/shell/windows/work-iron/tips.js', "' data-wk-item=\"' + id + '\" tabindex=\"0\"'", "''"],
+    ['WK-21 an imbuement over the hero\'s Level says only the Level', 'src/shell/windows/item-tip.js', 'const eff = imbueEffect(imb);', "const eff = (imbueNeed(imb, opt.level) || {}).short ? '' : imbueEffect(imb);"],
     ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],
 ];
 

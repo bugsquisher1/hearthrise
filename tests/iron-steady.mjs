@@ -39,7 +39,7 @@
 //         none on another, nothing on the foot (outside audit 2026-12-25: Equip Upgrades lay on the last rows);
 //         at 1440 × 900 the foot's line ends with the bag and the search shows its whole word, in all three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
+// ci-step: in-page-15 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
 // mutant-anchors: src/shell/widgets/iron-embers.js src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js src/shell/windows/inventory/iron-menu.js src/shell/windows/action-iron/page.js src/shell/windows/tally.js src/shell/windows/inventory/rare-picks.js src/shell/windows/inventory/item-acts.js
@@ -467,7 +467,13 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(500);
         const want = (got, w, what) => { for (const k of Object.keys(w)) if (w[k] instanceof RegExp ? !w[k].test(got[k]) : got[k] !== w[k]) fails.push('IY-11 ' + what + ': ' + k + ' is ' + JSON.stringify(got[k])); };
         await go(page, cell(3), ctrl); await go(page, cell(4), ctrl);
-        want(await see(), { rares: 2, bar: /^2 selected, worth 500 gp$/, lock: false, item: false }, 'two Rares picked with Ctrl');
+        want(await see(), { rares: 2, bar: /^2 selected, worth 500 gp$/, lock: true, item: false }, 'two Rares picked with Ctrl');
+        /* Lock on the bar locks the Rares themselves (2950-rare-lock.sql); this server answers without locking, so the picks below go on as before */
+        s.answer = { hr_piece_lock: () => Object.assign({ ok: true }, s.next()) };
+        await go(page, B + '[data-hs-act="lock-sel"]'); await page.waitForTimeout(600);
+        const locks = sent(s, 'hr_piece_lock').map((x) => x.body);
+        if (locks.length !== 1 || locks[0].p_locked !== true || locks[0].p_pieces.slice().sort().join() !== [id(3), id(4)].join()) fails.push('IY-11 Lock sent ' + JSON.stringify(locks));
+        await go(page, cell(3), ctrl); await go(page, cell(4), ctrl);   // a Lock lets the picks go
         if (shots) await shot(page, 'steady-rares-picked');
         await go(page, cell(4), ctrl); await go(page, cell(1), ctrl);
         want(await see(), { rares: 2, bar: /^2 selected, worth 2,200 gp$/ }, 'one let go, and a square of two alike picked');
@@ -697,7 +703,7 @@ const MUTANTS = [
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 a second try is not answered', 'src/shell/windows/action-iron/page.js', "if (s.ask) { s.ask = false; answerShut(say, foot('save')); }", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
-  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', 'ironOn() ? { piece: null, worn: null, slot: null }', 'ironOn() ? { piece: null, worn: null }'],
+  ['IY-7 a slot\'s list outlives its window (H175)', 'src/shell/windows/inventory/state.js', '...(ironOn() ? { slot: null } : {})', '...(ironOn() ? {} : {})'],
   ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
   ['IY-9 Supplies stands under the medallion, off the middle', 'src/shell/widgets/iron-layers.js', 'documentElement.clientWidth - w) / 2;', 'documentElement.clientWidth - w) / 2 + 20;'],
@@ -711,6 +717,7 @@ const MUTANTS = [
   ['IY-10 the board stands one abreast', 'src/styles/iron.css', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: minmax(0, 1fr);'],
   ['IY-10 nothing says the board goes on', 'src/shell/windows/tally.js', 'if (uiIron(ctx.doc)) cueMore(body, root);', ''],
   ['IY-11 a Ctrl+click on a Rare opens it', 'src/shell/windows/inventory/item-acts.js', "action === 'piece-open' && pickRare(st, ev, el)", 'false'],
+  ['IY-11 Lock on the bar leaves the Rares out', 'src/shell/windows/inventory/actions.js', 'const on = !allLocked(st, ids, pieces);', 'const on = !allLocked(st, ids, pieces); if (pieces.length) return;'],
   ['IY-11 Ctrl+A leaves the Rares out', 'src/shell/windows/inventory/actions.js', 'selectKey(sc, k, mods, orderOf(st))', 'selectKey(sc, k, mods, st.shown)'],
   ['IY-11 Deposit leaves the Rares in the bag', 'src/shell/windows/inventory/rare-picks.js', 'if (!r.ok || !pieces.length) return r;', 'return r;'],
   ['IY-11 a Deposit stopped half way says nothing of what went in', 'src/shell/windows/inventory/rare-picks.js', 'return count || put.length ? { ok: true, count, pieces: put, stopped: r } : r;', 'return r;'],

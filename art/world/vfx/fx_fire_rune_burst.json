@@ -2,30 +2,31 @@
   "id": "fx_fire_rune_burst",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-spell-fx-2026-12-25.mjs",
   "material": "light",
   "source": "fx_fire_rune_burst.png",
   "frame": [
-    56,
-    30
+    49,
+    53
   ],
   "anchor_px": [
-    28,
-    15
+    24,
+    26
   ],
   "footprint": [
     1,
     1
   ],
-  "blend": "add",
+  "blend": "over",
   "anims": [
     {
       "name": "play",
-      "fps": 9,
+      "fps": 12,
       "loop": false,
       "dirs": {
-        "s": 8
+        "s": 9
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/fire_rune_burst by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "A fireball bursts and leaves smoke. PixelLab, art/world-src/gen-2026-12-25-icons/fx/fire_burst-3, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

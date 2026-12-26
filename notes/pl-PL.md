@@ -1,27 +1,65 @@
-## v0.3.50 — 2026-12-26 (Święta i dźwięk)
+## v0.3.52 — 2026-12-26 (Wypada każda broń)
 
-**Darmowe świąteczne skórki.** Wybierz Świętego Mikołaja, Krampusa albo Bałwana w oknie Postać, w zakładce Strój. Gdy masz bohatera na poziomie 10, gra zapyta też w mieście. Jedna skórka na konto, a wybór jest ostateczny. Mogą ją nosić wszyscy bohaterowie na koncie, z każdym rodzajem broni. Dla kont założonych do końca 6 stycznia.
+**Każda broń może wypaść każdemu bohaterowi.** Na polowaniach wypadają teraz zwykłe bronie, tarcze i księgi zaklęć każdego rodzaju, nie tylko tego, którego używają bohaterowie. Inne rodzaje są rzadsze, mają około jednej piątej zwykłej szansy. W Gąszczu Meadowbrook i w Wickstead wypada wszystkie dziesięć żelaznych broni.
 
-**Nowy dźwięk, domyślnie wyłączony.** Ciosy, monety i menu korzystają z prawdziwych nagrań, każde miejsce ma własny dźwięk w tle, a od czasu do czasu gra spokojna muzyka. Aby włączyć dźwięk, naciśnij przycisk głośnika u góry ekranu. Jeśli głośność była już kiedyś ustawiona, dźwięk pozostaje włączony.
+**Maczuga Klappy to unikatowa broń.** Noszą ją Szczenięta Szarego Wilka w Gąszczu Meadowbrook. Gdy Zamaszysty Cios trafi co najmniej 3 cele, następne Rozbicie Pancerza lub Upadek Kowadła zadaje podwójne obrażenia. Maczuga Klappy, którą już masz, staje się unikatowa.
 
-**Znak ! pokazuje, co jest gotowe.** Dojrzałe plony, klucze do Skrzyni Paleniska, nagrody za bossów, części strojów, darmowe tytuły, oferty i zaproszenia do znajomych mają znak !, dopóki się nimi nie zajmiesz. Lista zadań zaczyna się od tego, co jest gotowe.
+**Ulepszaj unikatową broń.** Przycisk Ulepsz unikat w Ekwipunku zużywa zwykłą broń tego samego typu o wyższym Poziomie przedmiotu. Unikat przejmuje jej poziom i statystyki, a zachowuje własną nazwę, wygląd i efekt. Kosztuje to złoto, od 362 700 gp przy Poziomie przedmiotu 20.
 
-**Zobacz, jak mocno uderza bohater.** Okno postaci ma nową kartę Obrażenia z najniższą i najwyższą wartością każdego ataku i leczenia. Opis przedmiotu pokazuje, jak zmienia je dana część sprzętu.
+**Więcej broni w Sklepie.** Okuta Kosa, Okuty Oszczep i Okuty Grymuar są dostępne na poziomie 20 za 22 000 gp. Żelazne Toporki, Dębowa Różdżka, Tarcza Okuta Żelazem i Dębowa Księga Zaklęć są na poziomie 10.
 
-**Aktywne efekty są włączone u wszystkich.** Efekty bohatera widać obok paska akcji. U graczy, którzy sami je wyłączyli, pozostają wyłączone.
+**Sprzęt znaczy więcej.** Broń i pancerz liczą się na łowiskach mniej więcej dwa razy bardziej. Siła zmienia obrażenia, a trafienia krytyczne to teraz prawdziwe trafienia: większa złota liczba i 50% więcej obrażeń. Umiejętności bojowe powyżej Poziomu bohatera dodają mocy bez ograniczeń.
 
-**Miejsce w torbie kupisz wszędzie.** Przycisk Powiększ torbę jest zawsze w oknie Ekwipunku, także podczas polowania.
+**Limit Głębi do 35.** Na Śmiałym możesz podnieść Limit Głębi drużyny z 25 do 35. Poniżej Głębi 25 jest niebezpiecznie i bohaterowie mogą tam zginąć, a głębsze polowanie nie zawsze daje więcej. Limit wynosi 25, dopóki go nie podniesiesz.
 
-**Wytworzone runy pokazują swoją wartość.** Okno Ustaw akcję podaje, o ile więcej obrażeń zadaje wytworzona runa niż runa ze Sklepu, a Zapasy drużyny pokazują runy na początku.
+**Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty Drogi zwiększają obrażenia. Ich opisy podają, o ile.
 
-**Kosa na Łańcuchu przyciąga płynnie.** Przyciągane potwory suną bez przeskoków.
+**Powyżej Poziomów łowiska.** Nagrody na łowisku spadają wolniej, gdy bohater przekroczy jego ostatni Poziom.
+
+**Toporki używają Rozpłatania.** Bohaterowie z toporkami na Podstawowym zestawie używają teraz Rozpłatania, które zużywa Runy Rozdarcia. Najpierw biorą własne runy, potem kupują Proste Runy Rozdarcia za około 440 gp na godzinę.
+
+**Potwory trzymają się tanka.** Wyzwanie odnawia teraz swój efekt na Strzelcach i Czarownikach, zanim się skończy, więc nie zwracają się już co kilka sekund przeciwko reszcie drużyny. Tropiciele nadal mogą się wyrwać.
+
+**Koniec z mijaniem pełnej grupy.** Pokonana grupa potworów wraca dopiero wtedy, gdy drużyna zaczyna następne okrążenie. Dzięki temu w Brodzie Haska, Lodowni i na innych terenach drużyna idzie do grupy, która tam jest.
+
+**Sprzęt podzielony według użycia.** Karta Sprzęt w oknie Wszyscy bohaterowie ma grupy: Ulepszenia, Dla innych bohaterów, Alternatywy, Zbędny sprzęt i Zapasy. Otwiera ją przycisk Zobacz ulepszenia w Ekwipunku.
+
+**Oznaczenia na każdej części sprzętu.** Każde pole pokazuje Poziom przedmiotu, zieloną strzałkę przy ulepszeniu i twarz bohatera, gdy to ulepszenie dla kogoś innego. Zbędny sprzęt jest przyciemniony. Karta Sprzęt objaśnia wszystkie oznaczenia.
+
+**Porównaj dwa przedmioty obok siebie.** Przycisk Porównaj zastępuje słowo Kompromis w opisie przedmiotu, w Sklepie, w oknie Wszyscy bohaterowie i w raporcie z polowania. Pokazuje oba przedmioty w całości oraz zmianę trafień.
+
+**Zablokuj swoje Rzadkie przedmioty.** Zablokuj przedmiot działa na przedmiotach Rzadkich i lepszych. Zablokowanego przedmiotu nie można sprzedać, oddać, rozłożyć ani zmienić, dopóki go nie odblokujesz. Nadal można go założyć i przechowywać.
+
+**„Cele w zasięgu” liczą cele w zasięgu.** Dawna reguła liczyła, ile potworów trafi jedno użycie, więc niektórych umiejętności bohater nigdy nie używał. Umiejętności obszarowe mają osobną regułę „Trafione cele”.
+
+**Zalecane według twoich polowań.** Gdy drużyna polowała już na więcej niż jednym łowisku, lista Polowań zaleca to, które dało jej najwięcej. Ikona w rogu łowiska pokazuje, czy świetnie nadaje się do zdobywania XP, czy złota.
+
+**Poznaj dowolny z dwóch talentów.** Przy wyborze między dwoma talentami każdy ma teraz własny przycisk Poznaj talent.
+
+**Opisy przedmiotów w Pracy.** Najedź na dowolny przedmiot w oknie Praca, aby zobaczyć, co robi.
+
+**Czat publiczny otwiera się na Poziomie 5.** Czat Globalny, Handel i szepty do graczy spoza listy znajomych, klanu i drużyny wymagają bohatera na Poziomie 5. Czat znajomych, klanu i drużyny jest otwarty od początku.
+
+**Wycisz Herolda.** Naciśnij Herold na czacie albo wyłącz go w ustawieniach czatu.
+
+**Wyjście z okna Przenieś Cechy.** Strzałka wstecz i zamknięcie okna zawsze prowadzą z powrotem do Ekwipunku, a przycisk mówi, kiedy brakuje złota.
+
+**Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.
+
+**Nowe potwory w Kanałach.** Potwory w Kanałach i Król Szczurów mają nowy wygląd i animacje, podobnie jak Szczur w Piwnicy Młyna. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
+
+**Nowe ikony przedmiotów.** Setki broni, części pancerza oraz przedmiotów Rzadkich i Unikatowych mają nowe ikony, więc rozpoznasz każdy z nich bez najeżdżania kursorem.
+
+**Spokojniejsze efekty walki.** W Ustawieniach, w sekcji Efekty, są nowe opcje: Efekty walki (Pełne, Ograniczone lub Minimalne), Efekty drużyny, Efekty podstawowych ataków i Cząsteczki. Żadna opcja nie ukrywa znaku zagrożenia.
+
+**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
 
 **Mniejsze poprawki.**
-- „Sprzedaj zbędny sprzęt” sprzedaje też nadmiarowe sztuki sprzętu lepszego od założonego. Zostawia po jednej sztuce, a pierścienie po dwie.
-- Przygotowanie do polowania pokazuje każde ulepszenie, które bohaterowie założą, i podaje, z czyjej torby pochodzi.
-- Raport z polowania prowadzi do następnego łowiska, gdy wszyscy bohaterowie przekroczyli poziomy obecnego.
-- Gdy poluje jeden bohater, „Poluj znowu” używa paska akcji pasującego do broni, którą bohater ma teraz założoną.
-- Analiza polowania pokazuje XP drużyny na godzinę.
-- Ekwipunek mieści się na ekranie przy pomniejszonym widoku przeglądarki.
-- Czat informuje o utracie połączenia.
-- Suwaki i pola liczbowe wyglądają dobrze w Firefoksie i Safari.
+- W raporcie z polowania Rzadki przedmiot znika z rzędu Pieczęcie, gdy go założysz, sprzedasz, schowasz lub oddasz. Zachowany łup podaje, gdzie trafiła każda część.
+- Analiza polowania liczy złoto zdobyte w Płonącej Wieży.
+- XP/h drużyny jest poprawne dla bohatera, który dołącza lub wraca do trwającego polowania.
+- Czat klanu podaje nazwę unikatu zdobytego przez bohatera.
+- Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
+- Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
+- Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.
+- Księga wyjaśnia w dziale Łowiska, którego bohatera atakuje każde stworzenie i kiedy zmienia cel.

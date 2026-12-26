@@ -104,8 +104,8 @@ const startsDressed = (h) => { const co = companyPlanOf(h), said = huntOf(h); re
 /** A press on "3 Upgrades". */
 export function openUpgrades(ctx, h, plan, el, sc, repaint) {
   const word = t('ready.upgrades_title');
-  /* the company's Start wears the bag's pieces while Equip Upgrades is on, a free Rare never (upgrade-line.js wearInput) */
-  const start = startsDressed(h) && plan.picks.every((p) => !p.piece);
+  /* the company's Start wears the bag's pieces while Equip Upgrades is on, a free Rare never (upgrade-line.js wearInput), nor a piece over a worn Rare whose Traits only a press reads by role (`byHand`) */
+  const start = startsDressed(h) && plan.picks.every((p) => !p.piece && !p.byHand);
   const line = (p) => '<div class="rdy-up"><span class="rdy-pick-ico">' + itemIconHtml(ctx.glyphs, p.id) + '</span><b>' + esc(p.name || itemName(p.id)) + '</b>' + (p.replaces ? '<small>' + esc(t('ready.replaces', { item: itemName(p.replaces) })) + '</small>' : '') + (p.from ? '<small>' + esc(t('ready.from', { name: p.from })) + '</small>' : '')
     + '<span class="rdy-up-gains">' + p.gains.map((g) => '<i>' + esc(g.text) + '</i>').join('') + '</span></div>';
   menuAt(ctx, el, title(h, word) + (start ? '<p class="rdy-up-start">' + esc(t('ready.at_start')) + '</p>' : '') + plan.picks.map(line).join('')

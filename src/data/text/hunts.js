@@ -80,8 +80,8 @@ export const HUNTS_TEXT = Object.freeze({
 
   levels_range: 'Levels {lo}–{hi}',
   tag_right_level: 'Recommended',
-  lean_xp: 'More XP',
-  lean_gold: 'More Gold',
+  lean_xp: 'This ground is great for XP. Expect less profit.',
+  lean_gold: 'This ground is great for gold. Expect less XP.',
   lean_xp_tip: '+{pct}% Level XP, −{pct}% Gold',
   lean_gold_tip: '+{pct}% Gold, −{pct}% Level XP',
   tag_next_step: 'Better Gear',

@@ -189,7 +189,8 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '50', Role: 'Melee', Damage: '18–28', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        /* (Damage: the Damage tab's Basic Attack, not the server row's 18–28, which leaves Talents and Traits out: tests/hit-numbers.mjs HN-VIEW) */
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '56', Role: 'Melee', Damage: '20–29', 'Hit Chance': '86.4%', 'Critical Chance': '17.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
@@ -200,7 +201,7 @@ async function checks(overrides, shots, opts) {
            48 (75%) and Defense 64; Melee 66 is 18 over, 10 x 2 + 8 x 0.25 = 22 steps, Defense 61 is 3 under, 6 steps. A sword reads no Magic. */
         const worth = async (id) => { await page.hover(W + '.ic-skill:has([data-skill="' + id + '"])'); await page.waitForTimeout(350); return page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' ')); };
         const says = { melee: await worth('melee'), defense: await worth('defense'), magic: await worth('magic') };
-        if (!/^\s*Melee 66 .*Healing \+8%/i.test(says.melee) || !/Taken \+2\.1%/.test(says.defense) || !/Magic/i.test(says.magic) || /Healing/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
+        if (!/^\s*Melee 66 .*Healing \+13\.4%/i.test(says.melee) || !/Taken \+2\.1%/.test(says.defense) || !/Magic/i.test(says.magic) || /Healing/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
         if (traits.length !== 3 || !/2\.5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
@@ -234,12 +235,11 @@ async function checks(overrides, shots, opts) {
       for (const [who, [equipment, levels]] of Object.entries(FIGHTERS)) {
         const e = { state: {}, skills: {}, account: {} };
         priced(equipment, levels)(e);
-        const c = e.character_sheet.combat, p = statParts({ level: 51, levelXp: e.state.level_xp, xp: Object.fromEntries(Object.entries(e.skills).map(([k, x]) => [k, x.xp])), defense: e.skills.defense.level, equipment, critFood: false },
-          { hpMax: e.vitals.max_hp, manaMax: e.vitals.max_mana, defence: c.defence, accuracyPct: c.accuracy_pct, critPct: c.crit_pct, damage: c.damage });
+        const c = e.character_sheet.combat, p = statParts({ level: 51, xp: Object.fromEntries(Object.entries(e.skills).map(([k, x]) => [k, x.xp])), defense: e.skills.defense.level, equipment, critFood: false },
+          { hpMax: e.vitals.max_hp, manaMax: e.vitals.max_mana, defence: c.defence, accuracyPct: c.accuracy_pct, critPct: c.crit_pct });
         const sums = { health: e.vitals.max_hp, mana: e.vitals.max_mana, defense: c.defence, hit: c.accuracy_pct };
         for (const [k, total] of Object.entries(sums)) if (!p[k] || Math.abs(p[k].base + p[k].items - total) > 0.01) fails.push('CI-9 ' + who + ': the parts of ' + k + ' read ' + JSON.stringify(p[k]) + ', the engine says ' + total);
         if (!p.crit || Math.abs(p.crit.gear + p.crit.set - c.crit_pct) > 0.01) fails.push('CI-9 ' + who + ': the parts of crit read ' + JSON.stringify(p.crit) + ', the engine says ' + c.crit_pct);
-        if (!p.damage || p.damage.base.max > c.damage.max) fails.push('CI-9 ' + who + ': damage with nothing on reads ' + JSON.stringify(p.damage));
       }
       /* the unlocks, off the catalogues: an ability, a rune tier, the bow's own arrows; none for a skill the weapon does not use, and +2 worn opens nothing */
       const next = (k, l, w) => { const u = nextSkillUnlock(k, l, w); return u && u.level + ' ' + (u.runeTier ? 'tier ' + u.runeTier : u.name); }, bow = FIGHTERS.bow[0];
@@ -253,8 +253,8 @@ async function checks(overrides, shots, opts) {
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join());
         if (skills !== 'Melee 40 +2,Ranged 1,Magic 1,Defense 50 +1') fails.push('CI-9 the combat skills read ' + skills);
         for (const [what, at, says] of [['Melee', '.ic-skill:has([data-skill="melee"])', /^\s*Melee 42 Combat Skill Trained 40 Toll-Keeper's Sword \+2 XP to Melee 41 [\d,]+ Train to 45 to Use Carved Runes Damage and Healing \+2\.7%\s*$/i],
-          ['Health', '.ik-row:has-text("Health")', /Level 51 650 Heavy Armor \(6\/6\) \+182/], ['Damage', '.ik-row:has-text("Damage")', /Without Equipment or Food 12–18/], ['Hit Chance', '.ik-row:has-text("Hit Chance")', /Without Equipment 79\.6% Equipment \+6\.6% Maximum 97%/],
-          ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
+          ['Health', '.ik-row:has-text("Health")', /Level 51 650 Heavy Armor \(6\/6\) \+182/], ['Damage', '.ik-row:has-text("Damage")', /Without Equipment or Food 10–15/], ['Hit Chance', '.ik-row:has-text("Hit Chance")', /Without Equipment 79\.6% Equipment \+6\.6% Maximum 97%/],
+          ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Talents \+10% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
           await page.hover(W + at);
           await page.waitForTimeout(350);
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' '));
@@ -276,7 +276,7 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('CI-3 CONTROL: the window did not open');
       else {
         for (const [what, at, says] of [['a worn piece', '.ic-doll > [data-slot="weapon"]', /Mithril/i], ['an empty slot', '.ic-doll > [data-slot="cape"]', /^Cape$/], ['a Trait', '.ic-trait', /Worrier/i], ['a fact', '.ic-hero-facts [data-ic-tip="Health"], .ic-hero-facts .ik-row', /Rises with Level/],
-          ['Damage', '.ik-row:has-text("Damage")', /on hunting grounds, before armor[^]*Summoned Bosses\s*1–214/]]) {
+          ['Damage', '.ik-row:has-text("Damage")', /against an unarmored target[^]*Summoned Bosses\s*1–214/]]) {
           await page.hover(W + at);
           await page.waitForTimeout(350);
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' '));
@@ -537,6 +537,7 @@ const MUTANTS = [
   ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
   ['CI-9 worn +skill counts toward an unlock', DIR + 'iron-facts.js', 'nextSkillUnlock(id, s.level, equipment)', 'nextSkillUnlock(id, s.level + 5, equipment)'],
   ['CI-9 parts are shown that the server does not back', 'src/shell/stat-parts.js', 'maxHpFor(hero.level, weights.heavy) === sheet.hpMax', 'true'],
+  ['CI-2 Critical Chance leaves out the Talents', DIR + 'iron-overview.js', 'Math.round((gear + (talents || 0)) * 10)', 'Math.round(gear * 10)'],
   ['CI-9 the skill row leaves the items out', DIR + 'iron-overview.js', "(n ? added(whole(n)) : '')", "''"],
   ['CI-10 the Fighting Style moves nothing', 'src/shell/hit-numbers.js', 'mult: (pm * style) / 1000', 'mult: pm'],
   ['CI-10 the ability cards say a share in town', 'src/shell/hit-numbers.js', 'if (!hero || !base ||', 'if (true || !base ||'],

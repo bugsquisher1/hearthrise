@@ -20,7 +20,16 @@ export const SUPABASE_CONFIG = Object.freeze({
   /* The database is in us-west-2. An Edge Function left to the nearest region runs a coast away
      from it and pays that distance on every sequential query of a settle (p50 4 s vs 1 s, 2026-10-20). */
   functionRegion: 'us-west-2',
+  /* Cloudflare's Site Key (public); empty: no check (./captcha.js) */
+  captchaSiteKey: '',
 });
+
+/** The security check (./captcha.js), or null without a Site Key. @param {Window} win */
+export function captchaFor(win, siteKey = SUPABASE_CONFIG.captchaSiteKey) {
+  if (!siteKey) return null;
+  const c = import('./captcha.js').then((m) => m.createCaptcha(win, siteKey));
+  return { warm: () => { c.then((x) => x.warm(), () => {}); }, token: () => c.then((x) => x.token()) };
+}
 
 /** A supabase-js storage adapter over one HearthriseStorage store. */
 function storageAdapter(store) {

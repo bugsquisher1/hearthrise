@@ -305,7 +305,6 @@ function memberDelta(s, summary, fromMs, toMs, tickMs) {
   const progress = [];
   const stat = (key, n) => { if (n > 0) progress.push({ kind: 'stat', key, period: '', add: Math.floor(n), state: 'active' }); };
   stat('kills', stats.kills);
-  stat('crits', stats.crits);
   stat('deaths', stats.deaths);
   /* THE SECOND DEATHS ROW — each death under the UTC day of ITS OWN instant, never the window's end: a death at 23:59:50
      that a window closes after midnight is the old day's on every path, so the tick's windows and a player's instants

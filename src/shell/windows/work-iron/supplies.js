@@ -89,7 +89,7 @@ export const suppliesHtml = () => '<div class="wk-tiers wk-kit" hidden><div clas
   + '<div class="wk-kit-table"><div class="wk-kit-row is-head"><span></span><span>' + esc(t('bench.kit_item')) + '</span>' + ['bench.kit_rate', 'bench.kit_owned', 'bench.kit_lasts', 'bench.kit_need'].map((k) => '<span>' + esc(t(k)) + '</span>').join('') + '<span></span></div>'
   + '<ul class="wk-kit-list"></ul></div><p class="wk-kit-none"></p></div>';
 
-const rowHtml = (doc, g, x) => element(doc, '<li class="wk-kit-row" data-id="' + esc(x.r.id) + '"><span class="ik-sock wk-job-ic">' + itemIconHtml(g, x.r.face) + '</span><span class="wk-job-w"><b class="wk-job-name"></b><small class="wk-job-line"></small></span>'
+const rowHtml = (doc, g, x) => element(doc, '<li class="wk-kit-row" data-id="' + esc(x.r.id) + '" data-wk-item="' + esc(x.r.face) + '"><span class="ik-sock wk-job-ic">' + itemIconHtml(g, x.r.face) + '</span><span class="wk-job-w"><b class="wk-job-name"></b><small class="wk-job-line"></small></span>'
   + '<b data-c="rate"></b><b data-c="owned"></b><b data-c="lasts"></b><b data-c="need"></b>' + IK.btn('', { act: 'wkit-go', attrs: { 'data-id': x.r.id } }) + '</li>');
 
 /** `names.goods(row)`: a job's goods as the body names them. */

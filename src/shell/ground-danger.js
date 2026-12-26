@@ -4,7 +4,7 @@
 //   lossPct(hunt, hero)    the percent of its damage and healing a hero under the ground's lowest Level loses there, by the engine's own rule
 //                          (src/core/hunt/amount.js underEntrySteps): its gear and combat skill against what a company starting there brings, or,
 //                          on an engine without that rule (depth-math.js judgesByKit), its Levels under. Null where its gear is not known
-//   kitOf(cs)              { gearPm, skillPm } of an own hero, from the server's worn gear, Temper ranks and skills
+//   kitOf(cs, level)       { gearPm, skillPm } of an own hero, from the server's worn gear, Temper ranks and skills
 //   threatOf(r, seats)     { gap, worst, tier, losses } for a party with a hero under ground `r`, else null
 //
 // The numbers are read for a warning: nothing here gates a press, and the server's own fight decides. Pure over the sections.
@@ -12,6 +12,7 @@
 import { DANGER, DANGER_GROUNDS, POWER } from '../data/danger.js';
 import { ITEMS } from '../data/items.js';
 import { gearPartPm } from '../core/hunt/danger.js';
+import { strengthPartPm } from '../core/strength-part.js';
 import { wornRarityOf } from '../session/piece-sections.js';
 import { skillLevelPm } from '../core/bands.js';
 import { deriveProfile } from '../core/member.js';
@@ -21,12 +22,12 @@ import { judgesByKit, readyPmOf } from './depth-math.js';
 /* the parts of the rule an older engine has no lever for (depth-math.js judgesByKit says which rule stands) */
 const KIT = /** @type {any} */ (POWER);
 
-export function kitOf(cs) {
+export function kitOf(cs, level) {
   const worn = equipmentOf(cs), skills = skillsOf(cs);
   if (!worn || !skills) return null;
   const ranks = temperStepsOf(cs) || {}, seated = Object.fromEntries(Object.entries(ranks).filter(([, x]) => x.seated).map(([slot, x]) => [slot, x.rank]));
   const weapon = ITEMS[worn.weapon], skill = deriveProfile(weapon && weapon.weaponType).damageSkill;
-  return { gearPm: gearPartPm(worn, ITEMS, seated, wornRarityOf(cs)), skillPm: skillLevelPm(skill, skills[skill] ? skills[skill].level : 1) };
+  return { gearPm: gearPartPm(worn, ITEMS, seated, wornRarityOf(cs)) + strengthPartPm(worn, ITEMS, level || 1), skillPm: skillLevelPm(skill, skills[skill] ? skills[skill].level : 1) };
 }
 
 /** `hero`: { level, kit (kitOf, or null) }. */

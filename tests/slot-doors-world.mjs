@@ -87,7 +87,7 @@ try {
   const carried = async () => (await sql("select count(*)::int as n from public.player_ledger where user_id = $1 and (intent like 'carry_over:%' or intent like 'imbue\\_apply:%')", [uid]))[0].n;
   await ready();
   const car = await read();
-  step('SD-3 Carry over turns the window to its page', car.open && !car.doll && car.back && car.head === 'Carry over' && car.lead === 'Traits: First Rank', JSON.stringify(car));
+  step('SD-3 Carry over turns the window to its page', car.open && !car.doll && car.back && car.head === 'Carry Over' && car.lead === 'Traits: First Rank', JSON.stringify(car));
   step('SD-3 the rows stand best first, the first picked', car.rows.join() === 'Rune Platebody*,Mithril Platebody,Steel Platebody' && !car.off, JSON.stringify(car));
   step('SD-3 the Carry over module came', asked.some((u) => u.includes('carry.js')), asked.join(' '));
   if (shots) await a.shot('carry-ready');

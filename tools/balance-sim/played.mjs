@@ -108,6 +108,7 @@ export const PLAYED_OPTIONS = Object.freeze({
   tank: Object.freeze({ chase: true, stance: 'offensive', distance: 1, target_mode: 'follow' }),
   melee_dps: Object.freeze({ chase: true, stance: 'offensive', distance: 1, target_mode: 'follow' }),
   ranger: Object.freeze({ chase: true, stance: 'offensive', distance: 4, target_mode: 'follow' }),
+  skirmisher: Object.freeze({ chase: true, stance: 'offensive', distance: 3, target_mode: 'follow' }),
   mage: Object.freeze({ chase: true, stance: 'offensive', distance: 6, target_mode: 'follow' }),
   healer: Object.freeze({ chase: true, stance: 'offensive', distance: 3, target_mode: 'follow' }),
 });

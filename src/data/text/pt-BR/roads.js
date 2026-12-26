@@ -202,6 +202,7 @@ export const ROADS = {
   second_road: 'Segundo Caminho',
   rank_of: '{name}: Grau {n}',
   each_rank: 'Cada Grau',
+  first_steps: 'Cada um dos Primeiros {n} Talentos de Caminho (só no Porão do Moinho e no Esgoto)',
   talents: 'Talentos',
   vow: 'Juramento',
   both: 'Dois Talentos',

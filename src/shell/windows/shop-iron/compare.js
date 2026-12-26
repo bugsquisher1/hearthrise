@@ -16,6 +16,7 @@ import { roleName } from '../../role-name.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { heroFacts, itemOf, rowsFor, verdictFor } from '../../item-verdicts.js';
+import { pairBtn } from '../../pair-view.js';
 import { bothWays, statName, statText } from '../../stat-names.js';
 import { levelStep } from '../../iron-stats.js';
 import { judgeFor } from '../../loot-for.js';
@@ -37,7 +38,7 @@ const NAMED = Object.freeze({ best: 'best', upgrade: 'up', tradeoff: 'side', dow
 /* one of item-verdicts.js' rows as the counter shows it: { cs, name, slot, worn, verdict, why, diffs: [{ text, up }], say } */
 function fitFrom(r, id) {
   const { cs } = r.hero, piece = wornPieceOf(cs, r.slot), verdict = r.copy && r.verdict === 'same' ? 'worn' : NAMED[r.verdict];
-  const fit = { cs, name: r.hero.name, slot: r.slot, worn: r.worn ? (piece ? pieceName(piece) : itemName(r.worn.id)) : '', verdict, why: '', diffs: [], say: '' };
+  const fit = { cs, item: id, name: r.hero.name, slot: r.slot, worn: r.worn ? (piece ? pieceName(piece) : itemName(r.worn.id)) : '', verdict, why: '', diffs: [], say: '' };
   if (verdict === 'no') fit.why = r.ammo ? t('details.no_weapon') : bare(rowNeed(cs, id) || '');
   else if (verdict === 'role' && r.role) fit.why = t('stall.why_role', { from: roleName(r.hero.role), to: roleName(r.role) });
   else if (r.off) fit.why = t('stall.why_drop', { item: itemName(r.off.id) });
@@ -68,8 +69,8 @@ export function fitsOf(heroes, id) {
 }
 
 /** Whose Inventory a purchase of `id` goes to unless the player says otherwise: the viewed hero while it has a use for it or nobody has, else
-    the hero it helps most. A ring, necklace, earrings or cape stays with the viewed hero whenever it can wear one: what a perk is worth is no number the
-    verdict reads, so a perk ring over a better plain one went to another hero's Inventory (a player's report, 2026-12-24). Pure. */
+    the hero it helps most. A ring, necklace, earrings or cape stays with the viewed hero whenever it can wear one: a perk against
+    better numbers is the player's own choice, and a perk ring over a better plain one went to another hero's Inventory (a player's report, 2026-12-24). Pure. */
 const WORN_ON = Object.freeze(['ring1', 'ring2', 'necklace', 'earrings', 'cape']);
 export function buyerOf(fits, viewed) {
   const use = (f) => f.verdict === 'best' || f.verdict === 'up';
@@ -85,11 +86,14 @@ const MARK = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', r
 export function fitsHtml(fits, to) {
   return '<div class="sp-fits">' + fits.map((f) => {
     const tag = to ? 'button' : 'div';
-    return '<' + tag + (to ? ' type="button" data-hs-act="deliver" data-slot="' + f.cs.slot + '" aria-pressed="' + (f.cs === to) + '" aria-label="' + esc(t('stall.give_to', { name: f.name }) + ', ' + t('stall.verdict_' + f.verdict)) + '"' : '')
+    /* a Trade-off is the Compare press alone (owner 2026-12-25; ../../pair-view.js) */
+    const word = f.verdict === 'side' ? '' : t('stall.verdict_' + f.verdict);
+    return '<div class="sp-fit-row"><' + tag + (to ? ' type="button" data-hs-act="deliver" data-slot="' + f.cs.slot + '" aria-pressed="' + (f.cs === to) + '" aria-label="' + esc([t('stall.give_to', { name: f.name }), word].filter(Boolean).join(', ')) + '"' : '')
       + ' class="sp-fit"><b class="sp-fit-n">' + esc(f.name) + '</b>'
-      + '<span class="sp-v is-' + MARK[f.verdict] + (f.verdict === 'best' ? ' is-best' : '') + '"><i></i>' + esc(t('stall.verdict_' + f.verdict)) + '</span>'
+      + (f.verdict === 'worn' ? '' : '<i class="sp-fit-gap" aria-hidden="true">' + esc(t('details.pair_open')) + '</i>')   // the room Compare lies in: no button stands in a button
+      + (word ? '<span class="sp-v is-' + MARK[f.verdict] + (f.verdict === 'best' ? ' is-best' : '') + '"><i></i>' + esc(word) + '</span>' : '')
       + ' <span class="sp-fit-w">' + esc(f.why || f.worn || t('stall.empty_slot')) + '</span>'
       + (f.diffs.length ? '<span class="sp-fit-d">' + bothWays(f.diffs, 4, (d) => d.up).map((d) => '<span class="' + (d.up ? 'is-gain' : 'is-loss') + '">' + esc(d.text) + '</span>').join('') + '</span>' : '')
-      + (f.say ? '<span class="sp-fit-s">' + esc(f.say) + '</span>' : '') + '</' + tag + '>';
+      + (f.say ? '<span class="sp-fit-s">' + esc(f.say) + '</span>' : '') + '</' + tag + '>' + (f.verdict === 'worn' ? '' : pairBtn({ slot: f.cs.slot, eq: f.slot, x: f.item }, 'is-link')) + '</div>';
   }).join('') + '</div>';
 }

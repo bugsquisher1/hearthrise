@@ -32,7 +32,7 @@
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
+// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { inHunt } from './_social-scenes.mjs';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -66,7 +66,7 @@ const LOOK = (w) => {
   if (!pan) return null;
   const v = pan.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect(), buy = root.querySelector('[data-hs-act="buy"]');
   const inWin = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.bottom <= win.bottom && b.top >= win.top; };
-  const fits = Array.from(root.querySelectorAll('.sp-fit')).map((f) => ({ said: f.querySelector('.sp-v').textContent, lit: f.getAttribute('aria-pressed') === 'true', seen: f.getBoundingClientRect().top + 16 <= v.bottom, slot: f.getAttribute('data-slot') }));
+  const fits = Array.from(root.querySelectorAll('.sp-fit')).map((f) => ({ said: (f.querySelector('.sp-v') || f.parentElement.querySelector('[data-hs-act="pair"]')).textContent, lit: f.getAttribute('aria-pressed') === 'true', seen: f.getBoundingClientRect().top + 16 <= v.bottom, slot: f.getAttribute('data-slot') }));
   return { fits, wares: root.querySelectorAll('.sp-ware').length, buy: !!buy && inWin(buy) && !buy.disabled, says: buy && buy.textContent };
 };
 
@@ -286,6 +286,11 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(300);
         const r = await page.evaluate(LOOK, W);
         await shot(page, 'shop-iron-four-' + viewport.width);
+        /* a Trade-off's one word is the press over both items (owner 2026-12-25), and it never picks who the purchase goes to */
+        await page.click(W + '.sp-fit-row:nth-child(2) [data-hs-act="pair"]'); await page.waitForTimeout(500);
+        const pair = await page.evaluate((w) => ({ heads: [...document.querySelectorAll('.pv-over .pv-head b')].map((e) => e.textContent), lit: [...document.querySelectorAll(w + '.sp-fit')].findIndex((e) => e.getAttribute('aria-pressed') === 'true'), words: document.querySelector(w + '.sp-fits').textContent }), W);
+        if (pair.heads.length !== 2 || pair.heads[1] !== 'Banded Platebody' || pair.lit !== 0 || /Trade-off/i.test(pair.words)) fails.push('SI-13 Compare at the counter' + at + ' reads ' + JSON.stringify(pair));
+        await page.keyboard.press('Escape');
         if (!four || !r || r.fits.length !== 4 || r.fits.some((f) => !f.said || !f.seen) || !r.buy) fails.push('SI-13 the four comparisons' + at + ' read ' + JSON.stringify(r));
       }
       await ctx.close();
@@ -386,7 +391,7 @@ async function checks(overrides, shots, opts) {
         /* the counter's comparison beside the longest name: what stands in the way is whole, and no number's name is shortened */
         await page.click(W + '[data-item="banded_platebody"]');
         await page.waitForTimeout(300);
-        const fit = await page.evaluate((w) => [...document.querySelectorAll(w + '.sp-fit')].map((f) => { const b = f.getBoundingClientRect(), v = f.querySelector('.sp-v').getBoundingClientRect();
+        const fit = await page.evaluate((w) => [...document.querySelectorAll(w + '.sp-fit')].map((f) => { const b = f.getBoundingClientRect(), v = (f.querySelector('.sp-v') || f.parentElement.querySelector('[data-hs-act="pair"]')).getBoundingClientRect();
           return { says: f.textContent, cut: [...f.querySelectorAll('.sp-fit-n, .sp-fit-w')].some((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 || r.right > b.right || (r.right > v.left && r.top < v.bottom - 2 && r.bottom > v.top + 2); }) }; }), W);
         const mine = fit.find((f) => f.says.startsWith(LONG));
         if (!mine || !/Requires Level \d+/.test(mine.says)) fails.push('SI-7 CONTROL: the long name\'s row reads ' + JSON.stringify(fit) + at);
@@ -419,11 +424,13 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-13 Compare at the counter opens nothing', 'src/shell/windows/shop-iron.js', 'if (actPair(ctx, action, ev, el)) return false;', ''],
+  ['SI-13 the counter says Trade-off', 'src/shell/windows/shop-iron/compare.js', "f.verdict === 'side' ? '' : t(", "false ? '' : t("],
   ['SI-15 the rooms take a small laptop\'s Services', 'src/styles/iron-shop.css', '@container sp-services (max-height: 370px)', '@container sp-services (max-height: 1px)'],
   ['SI-15 every laptop loses the rooms\' pictures', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['SI-15 a hero a line', 'src/styles/iron-shop.css', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: minmax(0, 1fr);'],
   ['SI-14 the stall takes a small laptop\'s counter', 'src/shell/windows/shop-iron/parts.js', 'host.clientHeight > 0 && host.clientHeight < LOW_PX', 'false'],
-  ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(170 * var(--m-ap));'],
+  ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(3)) .sp-stage { height: calc(170 * var(--m-ap));'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'), el.getAttribute('data-slot'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],
   ['SI-2 a purchase sent to Storage says nothing of it', 'src/shell/windows/shop-iron.js', "(r && r.stored ? ' ' + t('town.stored') : '')", "''"],
   ['SI-11 a food on the counter says nothing of what it restores', 'src/shell/windows/shop-iron/sell.js', "(gear ? '' : pairsHtml(", "(true ? '' : pairsHtml("],
@@ -433,7 +440,7 @@ const MUTANTS = [
   ['SI-7 a long name keeps the narrow column', 'src/shell/windows/shop-iron/counter.js', 'const NAME_FITS = 7;', 'const NAME_FITS = 99;'],
   ['SI-7 what stands in the way is cut beside a long name', 'src/styles/iron-shop.css', '.sp-fit-w { display: inline-block; max-width: 100%;', '.sp-fit-w { display: inline-block; max-width: 24px; overflow: hidden; white-space: nowrap;'],
   ['SI-7 every upgrade is a socket in the row', 'src/shell/windows/shop-iron/counter.js', 'const UPGRADES_SHOWN = 5;', 'const UPGRADES_SHOWN = 99;'],
-  ['SI-13 four heroes keep the tall stall on a large screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit:nth-child(9)) .sp-stage { height: calc(52 * var(--m-ap));'],
+  ['SI-13 four heroes keep the tall stall on a large screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(9)) .sp-stage { height: calc(52 * var(--m-ap));'],
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],
   ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: acts + IK.sec(", "return { item: null, foot: acts, pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],

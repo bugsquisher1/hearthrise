@@ -45,6 +45,26 @@ const cases = {
     try { M.worldstate.decodeStored(Object.assign({}, enc, { u: [enc.u[0].slice(0, -1)] })); } catch { return null; }
     return 'a short unit row of this shape was read';
   },
+  /* A STATUS OF A NEWER BUILD (an engine put back, a page opened before an update; 2026-12-25): its hunt goes on without that one, and a known
+     status keeps its stack. Only that: a stack that names nothing still stops the fight. */
+  'a-newer-builds-status-is-left-out': (M) => {
+    const st = (s, over) => ({ s, src: 1, left: 3000, next: 1000, pw: 1000, ...over });
+    const read = (u, m) => {
+      const w = sample(M);
+      w.units[0].statuses = u; w.units[1].statuses = m;
+      return M.worldstate.decodeStored(JSON.parse(JSON.stringify(M.worldstate.encode(w))));
+    };
+    const play = (w) => {
+      const sc = { atMs: 0, dtMs: 100, rng: { int: (lo) => lo }, events: [], emit: (e) => sc.events.push(e) };
+      try { M.status.tickStatuses({ world: w, heroes: null, ground: { id: 'h1_fixture' } }, sc); return null; } catch (e) { return e.message; }
+    };
+    const w = read([st('from_a_newer_build'), st('chill')], [st('from_a_newer_build')]), left = w.units.map((u) => u.statuses.map((x) => x.s).join());
+    if (left[0] !== 'chill' || left[1] !== '') return 'the units kept ' + JSON.stringify(left);
+    const why = play(w);
+    if (why) return 'the fight stopped: ' + why;
+    if (w.units[0].statuses[0].left !== 2900) return 'the known status stands at ' + w.units[0].statuses[0].left + ' ms, not 2900';
+    return play(read([{ src: 1, left: 3000 }], [])) ? null : 'a stack that names no status was played';
+  },
   'validate-refuses-bad-values': (M) => {
     const w = sample(M);
     w.units[0].x = 1.5;
@@ -68,6 +88,10 @@ const cases = {
 const mutants = [
   { name: 'decode drops a field', case: 'round-trip',
     edits: [['src/core/hunt/world-state.js', "FIELDS[part].map(([name], i) => [name, copy(arr[i])])", "FIELDS[part].map(([name], i) => [name, name === 'prog' ? 0 : copy(arr[i])])"]] },
+  { name: 'an unknown status is read (the settle and the page stop)', case: 'a-newer-builds-status-is-left-out',
+    edits: [['src/core/hunt/world-state.js', '  for (const u of w.units) u.statuses = status.knownStacks(u.statuses);\n', '']] },
+  { name: 'a stack that names nothing is left out too', case: 'a-newer-builds-status-is-left-out',
+    edits: [['src/core/hunt/status.js', "!!st && typeof st.s === 'string' && !Object", '!!st && !Object']] },
   { name: 'no byte bound', case: 'bound',
     edits: [['src/core/hunt/world-state.js', '    if (bytes > HUNT_TUNING.worldMaxBytes)', '    if (false)']] },
   { name: 'a stored world of another shape throws (a frozen hunt)', case: 'stored-another-shape-restarts',

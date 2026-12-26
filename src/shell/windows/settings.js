@@ -37,7 +37,7 @@ function control(r) {
     const f = r.bind.store === 'float' ? ' data-float="' + esc(r.bind.type) + '" data-target="' + esc(r.bind.target) + '"' : '';
     return '<input type="checkbox" ' + sid + f + ' ' + label + '>';
   }
-  if (r.type === 'choice') return '<select class="st-select" ' + sid + ' ' + label + '>' + r.options.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>').join('') + '</select>';
+  if (r.type === 'choice') return '<select class="st-select" ' + sid + ' ' + label + '>' + r.options.map((o) => '<option value="' + esc(o.value) + '"' + (o.off ? ' disabled' : '') + '>' + esc(o.label) + '</option>').join('') + '</select>';
   /* A slider shows its value beside it (the window opacity: "80%"). */
   if (r.type === 'slider') return '<input type="range" min="' + r.options.min + '" max="' + r.options.max + '" step="' + (r.options.step || 1) + '" ' + sid + ' ' + label + '>'
     + '<output class="st-val" aria-hidden="true"></output>';
@@ -109,7 +109,7 @@ renderSettings.patch = function patchSettings(body, ctx) {
     if (!c || r.type === 'action') continue;
     const v = read(ctx, r);
     if (r.type === 'toggle') prop(c, 'checked', v === true);
-    else if (document.activeElement !== c) prop(c, 'value', String(v));
+    else if (document.activeElement !== c || (r.type === 'choice' && c.value !== String(v))) prop(c, 'value', String(v));
     if (r.type === 'slider') text(el.querySelector('.st-val'), String(v) + (r.options.unit || ''));
   }
   patchLink(root, ctx);

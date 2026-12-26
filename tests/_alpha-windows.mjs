@@ -204,7 +204,7 @@ const STOP = Symbol('first red');
 
 /** One guard's page rules: its pure rules first when nothing is planted (a page mutant never runs them), then ONE stub
     server serving `overrides` in place of their files and ONE Chromium, and `body({ fails, open, shot, runs })` runs the rules in
-    their order. `open(o)` is a fresh context signed in to the fixture character (o.viewport, o.mutateEnv, o.residue);
+    their order. `open(o)` is a fresh context signed in to the fixture character (o.viewport, o.touch: a touch screen, o.mutateEnv, o.residue);
     `shot(page, name)` writes a visual-gate screenshot under --shots. The fail lines.
     `runs(...ids)`: a guard that puts each block behind the rule ids it reads (`if (runs('WD-HOUSE')) { … }`) lets a page mutant run only
     the blocks of its rules (mutate passes `rules`, rulesOf: the rule on record as its catch and every rule its name holds), not every
@@ -222,7 +222,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   let barred = null;
   const withBars = async () => (barred = barred || await chromium.launch(launchOptions({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] })));
   const open = async (o = {}) => {
-    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 }, ...(o.scale ? { deviceScaleFactor: o.scale } : {}) });
+    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 }, ...(o.scale ? { deviceScaleFactor: o.scale } : {}), ...(o.touch ? { hasTouch: true, isMobile: true } : {}) });
     const page = await ctx.newPage();
     /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
     await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
@@ -329,7 +329,7 @@ export async function mutate(g, argv = process.argv) {
   if (!mine.length) return 0;
   const judgeOf = (n) => Object.keys(g.judges).find((p) => n.startsWith(p));
   const pureOnly = mine.every(([n]) => judgeOf(n));
-  const clean = await cleanControl(() => (pureOnly ? g.pure() : g.checks(null, null)));
+  const clean = await cleanControl(() => (pureOnly ? g.pure() : g.checks(null, null)), { samePlain: !pureOnly && !!g.checks });
   console.log(clean.line);
   if (clean.code) return clean.code;
   const counts = { caught: 0, harness: 0, escaped: 0 };

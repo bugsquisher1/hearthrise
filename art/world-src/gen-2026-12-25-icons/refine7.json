@@ -1,0 +1,31 @@
+{
+ "description": "a single physical piece of fantasy equipment for an inventory bag, 32 px pixel art, one real object someone could hold or wear, instantly recognizable, solid volume with rich metallic depth: deep dark shadows on the lower right, narrow bright highlights only on the upper left edges, continuous dark outline, fills the icon corner to corner, no glow, no sparks, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "round2": {
+   "styles": [
+    "refs/mithril_gauntlets.png",
+    "refs/steel_sword.png",
+    "refs/rune_scythe.png",
+    "refs/steel_platebody.png"
+   ],
+   "items": {
+    "rune_gauntlets": "one pale silver white armored gauntlet standing upright, a closed fist with clear knuckle plates and thumb, a tall squared open cuff with one inlaid blue rune",
+    "ember_gauntlets": "one dark gray iron armored gauntlet pointing up, five spread clawed fingers with bright orange hot tips, a bulky open cuff with a small grille of orange coals",
+    "cobalt_gauntlets": "a pair of blue steel armored gauntlets side by side, fingers down, a short cut blue crystal standing on each cuff",
+    "iron_gauntlets": "one plain gray iron gauntlet, fingers down, wrapped around a brown leather glove, two leather straps and buckles across the open cuff",
+    "warlock_gloves": "one dark crimson leather glove pointing up with long pointed black finger tips, gold trim and a flared pointed open cuff",
+    "banded_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, dark wood pole with four brass hoops, a thick dark iron blade edged with brass rivets",
+    "banded_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight dark wood shaft with four brass hoops, a dark iron spear head with a brass collar",
+    "banded_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, black leather cover held by two wide brass bands with rivets and a lock",
+    "ember_sword": "one heavy broad black iron sword lying diagonal, a grip, a wide jagged guard and a broad straight blade, a bright orange hot groove down the middle of the blade",
+    "duskwood_staff": "a tall walking staff lying diagonal from corner to corner, a thick violet gray wood pole with silver bands, a large bright silver crescent moon with a pearl on top",
+    "rowan_staff": "a tall walking staff lying diagonal from corner to corner, a thick dark red wood pole with gold bands, a big golden cage of leaves on top holding a red gem",
+    "wolfram_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, gray black spiked metal pole, a huge jagged dark gray blade with a bright pale edge, one red gem at the joint",
+    "mithril_sword": "one elegant longsword lying diagonal, dark blue grip, crescent shaped guard, a broad leaf shaped teal silver blade with a sharp center ridge",
+    "iron_platebody": "a plain gray iron breastplate with neck hole and two simple shoulder plates, brown leather straps and buckles at the sides, a few rivets",
+    "steel_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, dark wood pole, a wide polished steel blade with a flared fluted base, a steel chain",
+    "cobalt_scythe": "a war scythe with a long pole and one big hooked blade at its upper end, a short chain hanging from the bottom, dark blue steel pole with silver bands, a broad smooth blue steel blade, three clear cut crystals set along its back"
+   }
+  }
+ }
+}

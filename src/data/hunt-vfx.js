@@ -68,6 +68,9 @@ export const EVENT_FX = Object.freeze({
                     fresh hero and most an overlevelled one, and 2.5 a second stays under the 3 flashes that read as flicker */
 export const GLANCE_FX = row({ hero: 'fx_glance_spark', monster: 'fx_glance_scuff', lift: CHEST, reach: 0.3, gapMs: 400 });
 
+/* A WIND-UP A HERO ENDED (`spell_end` with one of these whys): a gold ring that closes on the monster and breaks (tools/world-art/broken-fx.mjs), under the word that says it. */
+export const BROKEN_FX = row({ fx: 'fx_wind_broken', lift: CHEST, why: Object.freeze(['interrupted', 'countered']) });
+
 /* The twinkle a kill that dropped loot leaves on the body (FX-06). */
 export const LOOT_FX = row({ fx: 'fx_loot_sparkle', at: 't', lift: 0.15 });
 
@@ -101,7 +104,7 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
     harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
-    shield_bash: 'fx_power_strike', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
+    shield_bash: 'fx_shield_blow', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
     anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
     press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
     barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',
@@ -203,8 +206,8 @@ export const DEATH_FX = row({
     'Extra Dimensional': 'fx_death_wisp' }),
 });
 
-/* A BLOW'S WEIGHT (ART_DIRECTION §11): a blow that took at least `heavyShare` of its target's max HP prints as the crit
-   does (gold, `scale` times a hit's size, a `popMs` pop to `pop` and back). The engine names no crit; the share is the tell. */
+/* A BLOW'S WEIGHT (ART_DIRECTION §11): a hero's critical hit prints gold, `scale` times a hit's size, with a `popMs` pop to `pop` and back; so
+   does, in its own red, a blow that took a hero at least `heavyShare` of its max HP (combat-juice.js weightOf). */
 export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });
 
 /* THE SCREEN'S KICK (lane/visual-alive-1211, Tyler's visual program item 3, impact): a heavy blow (HIT_WEIGHT) on the viewed

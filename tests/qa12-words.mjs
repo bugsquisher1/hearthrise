@@ -20,7 +20,7 @@
 //   QV-SYSTEM  B7: a System line pushed late stands at its own time, and an alert's at the server's clock
 //   QV-PARTY   B4: the leader's menu removes another hero of its party and nobody else; Leave and Disband are off mid-hunt with their why
 //   QV-WORKS   B2: a gift of more than half the purse asks, a smaller one does not (the presses: tests/confirm-press.mjs CP-GOLD)
-//   QV-RATE    a number a tip writes out is the game's own: Critical Chance's 50% more damage and its 7% on a hunting ground, and a Tempering rank's Item Levels
+//   QV-RATE    a number a tip writes out is the game's own: Critical Chance's 50% more damage, and a Tempering rank's Item Levels
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -110,10 +110,10 @@ async function pure(base) {
   }
 
   { // QV-RATE
-    const { COMBAT_BALANCE } = await imp('src/core/combat.js'), { DANGER } = await imp('src/data/danger.js'), { GEAR_STEPS } = await imp('src/data/gear-steps.js');
+    const { COMBAT_BALANCE } = await imp('src/core/combat.js');
     const C = (await imp('src/data/text/character.js')).CHARACTER_TEXT;
-    const crit = Math.round((COMBAT_BALANCE.critMult - 1) * 100), most = Math.round((Math.pow(1 + DANGER.powerStep, GEAR_STEPS.conditionalStepsMax) - 1) * 100);
-    is('QV-RATE', [C.tip_crit, C.tip_crit_2].map((l) => l.match(/\d+(?=%)/g)), [[String(crit)], [String(most)]], 'the Critical Chance tip');
+    const crit = Math.round((COMBAT_BALANCE.critMult - 1) * 100);
+    is('QV-RATE', [C.tip_crit, C.tip_crit_2].map((l) => l.match(/\d+(?=%)/g)), [[String(crit)], null], 'the Critical Chance tip');
     const { TEMPER_STEPS } = await imp('src/data/temper.js'), { GLOSSARY_TEXT } = await imp('src/data/text/glossary.js');
     is('QV-RATE', GLOSSARY_TEXT.tip_temper.includes('each rank is +' + TEMPER_STEPS.ilPerRank + ' Item Levels'), true, 'the Tempering tip');
   }
@@ -139,7 +139,6 @@ const MUTANTS = [
   ['QV-PARTY the menu removes another hero of that player', 'src/shell/menu-providers.js', 'who.id === tg.id && who.slot === tg.slot &&', 'who.id === tg.id &&'],
   ['QV-WORKS a small gift asks nothing', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
   ['QV-RATE a critical hit deals more than its tip', 'src/core/combat.js', 'critMult: 1.5,', 'critMult: 1.75,'],
-  ['QV-RATE critical hits add more than their tip', 'src/data/gear-steps.js', 'conditionalStepsMax: 20,', 'conditionalStepsMax: 30,'],
   ['QV-RATE a Tempering rank adds more than its tip', 'src/data/temper.js', 'ilPerRank: 2,', 'ilPerRank: 3,'],
   ['QV-WORKS a gift is the gold press again', 'src/shell/windows/havora/works.js', 'is-primary is-second hv-buy" data-hs-act="works-give"', 'is-primary hv-buy" data-hs-act="works-give"'],
 ];

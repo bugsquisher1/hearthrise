@@ -18,6 +18,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePNG } from './png.mjs';
 import { iconOf } from './import-drop-icons-2026-11-17.mjs';
+import { PICKED } from './import-item-icons-2026-12-05.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -40,7 +41,7 @@ const CATACOMB_ICON_IDS_LATER = Object.freeze([
   /* Platinum */ 'vault_cutters_helm', 'pothunters_hood', 'almoners_hat', 'ice_cutters_boots', 'dyers_boots', 'dunns_slippers',
 ]);
 /** Every icon this importer writes, with the folder its pick is read from. */
-const ICONS = Object.freeze([...CATACOMB_ICON_IDS.map((id) => [id, PICKS]), ...CATACOMB_ICON_IDS_LATER.map((id) => [id, PICKS_LATER])]);
+const ICONS = Object.freeze([...CATACOMB_ICON_IDS.map((id) => [id, PICKS]), ...CATACOMB_ICON_IDS_LATER.map((id) => [id, PICKS_LATER])].filter(([id]) => !PICKED.has(id)));
 
 function main() {
   const check = process.argv.includes('--check');

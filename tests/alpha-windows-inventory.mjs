@@ -238,7 +238,7 @@ async function selectRules(base) {
   const acts = readFileSync(join(base, 'src/shell/windows/inventory/actions.js'), 'utf8');
   const picks = readFileSync(join(base, 'src/shell/windows/inventory/rare-picks.js'), 'utf8');   // the ask itself, beside the Rares' own
   if (!/putAway\(st, ids, pieces, depositChest\(\)\)/.test(acts) || (picks.match(/moveStorageMany\(/g) || []).length !== 1 || !/moveStorageMany\(st\.account, st\.cs, ids, 'deposit', chest\)/.test(picks) || /\.moveStorage\(/.test(acts)) fails.push('AW-77 Deposit is not one hr_bank_move_many');
-  if (!/lockItems\(st\.account, st\.cs, todo, on\)/.test(acts) || /lockItem\(id, on\)[^)]*\)\s*\)\s*,\s*t\('bag\./.test(acts)) fails.push('AW-77 Lock over the selection is not one hr_item_lock_many');
+  if (!/lockPicked\(st, ids, pieces, on\)/.test(acts) || (picks.match(/lockItems\(/g) || []).length !== (picks.match(/lockItems\(st\.account, st\.cs, stacks, on\)/g) || []).length || !/lockItems\(/.test(picks) || /lockItem\(id, on\)[^)]*\)\s*\)\s*,\s*t\('bag\./.test(acts)) fails.push('AW-77 Lock over the selection is not one hr_item_lock_many');
   /* Lock reads Unlock only over a selection locked through */
   const lock = [S.lockLabel(['a', 'b'], new Set(['a', 'b'])), S.lockLabel(['a', 'b'], new Set(['a'])), S.lockLabel(['a'], null), S.lockLabel([], new Set())];
   if (lock.join() !== 'Unlock,Lock,Lock,Lock') fails.push('AW-77 the lock tool reads ' + lock.join());
@@ -399,9 +399,9 @@ async function checks(overrides, shots, opts) {
         if (await press('[data-hs-win="inventory"] .hw-doll [data-slot="weapon"]')) {
           const d = await read(), over = await page.evaluate(() => { const i = document.querySelector('.iv-item.is-on'), w = document.querySelector('[data-hs-win="inventory"]'); if (!i) return 'shut'; const a = i.getBoundingClientRect(), b = w.getBoundingClientRect(); return a.right > b.left && a.left < b.right ? 'over it' : ''; });
           if (over) fails.push('AW-141 a worn piece pressed: Item Details is ' + over + at);
-          /* Strength counts only against summoned bosses, and its row's tip says so (gear check G9) */
+          /* Strength's row tip says which weapons it counts with (gear check G9) */
           const tip = await page.evaluate(() => [...document.querySelectorAll('.iv-item.is-on .ik-row, .iv-sums .ik-row')].filter((r) => /^Strength/.test(r.textContent)).map((r) => r.title));
-          if (tip.length !== 2 || tip.some((x) => !/only against summoned bosses/.test(x))) fails.push('AW-141 Strength does not say where it counts' + at + ': ' + JSON.stringify(tip));
+          if (tip.length !== 2 || tip.some((x) => !/^Raises damage with melee weapons\.$/.test(x))) fails.push('AW-141 Strength does not say where it counts' + at + ': ' + JSON.stringify(tip));
           still(d, 'a worn piece');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
@@ -1263,6 +1263,7 @@ const MUTANTS = [
   ['select: a refused bulk press clears the selection', 'src/shell/windows/inventory/selection.js', '  if (went) clearSelection(sc);', '  clearSelection(sc);'],
   ['select: Ctrl+A also selects the page\'s text', 'src/shell/windows/inventory/actions.js', "  if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, orderOf(st)); if (sc.sel.size) sc.piece = null; repaint(); return true; }\n", ''],
   ['select: the line reads 0 selected with nothing selected', 'src/shell/windows/inventory/selection.js', "  if (!n) return '';\n", ''],
+  ['select: Lock locks the stacks one at a time', 'src/shell/windows/inventory/rare-picks.js', '  if (!rares.length) return lockItems(st.account, st.cs, stacks, on);', '  if (!rares.length) return lockItems(st.account, st.cs, stacks.slice(0, 1), on);'],
   ['select: Deposit puts stacks away one at a time again', 'src/shell/windows/inventory/actions.js', "  bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),\n    pieces.length ? (r) => putWords(r, st.cs) : 'bag.put_away');",
     "  bulk(st, repaint, () => ids.reduce((p, id) => p.then(() => st.cs.moveStorage(id, st.qty.get(id), 'deposit')), Promise.resolve({ ok: true })), t('bag.putting_away'), 'bag.put_away');"],
   ['AW-62 the bag gives way to one row beside the doll', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 1 1 auto; min-height: 96px; overflow-y: auto;', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 0 1 52px; min-height: 0; overflow-y: auto;'],

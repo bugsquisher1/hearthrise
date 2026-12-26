@@ -33,6 +33,7 @@ import { ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../data/world/house-layouts.
 import { SANDBOX } from '../data/world/sandbox.js';
 import { FOLK } from '../data/world/town/folk.js';
 import { furnish } from './home-scene.js';
+import { STREET_TEXTURES } from '../data/world/town/streets.js';
 
 /* THE OUTFITS A SCENE LOADS WITH ITSELF: every one but a worn set's (the faction looks), which no scene fetches until a hero in view
    wears one (src/world/worn-sets.js), so an account that never meets one downloads none of it. */
@@ -118,6 +119,7 @@ function* sceneSetsSteps(map, row, book, tables) {
     note(t.set); groundTiles.set(t.set, (groundTiles.get(t.set) || 0) + 1);
     if ((i + 1) % TILE_STEP === 0) yield;
   }
+  if (map.streets) for (const id of STREET_TEXTURES) rec.tile(id, '1111', 0);   // the painter's textures (render/ground-chunks.js)
   yield;
   composeFrame(map, rec, { hero: null }, whole, tables, T);
   yield;

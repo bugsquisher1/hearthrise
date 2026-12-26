@@ -302,11 +302,11 @@ function cut(o) {
 }
 const STIRS = Object.freeze({
   /* the brown hen, head down at the dirt: it lifts its head to look and pecks again */
-  p02_hen_brown: { set: 'havora', of: 'havora_home_p02', seed: [155, 228], part: [163, 222, 172, 236], moves: [[0, 0], [0, -1], [0, -2], [0, -2], [0, -1], [0, 0], [0, 0], [0, 0]] },
+  p02_hen_brown: { set: 'havora', of: 'havora_home_p02', seed: [128, 188], part: [133, 185, 143, 195], moves: [[0, 0], [0, -1], [0, -2], [0, -2], [0, -1], [0, 0], [0, 0], [0, 0]] },
   /* the white hen pecks */
-  p02_hen_white: { set: 'havora', of: 'havora_home_p02', seed: [237, 232], part: [226, 220, 235, 232], moves: [[0, 0], [0, 0], [0, 1], [0, 2], [0, 1], [0, 0], [0, 0], [0, 0]] },
+  p02_hen_white: { set: 'havora', of: 'havora_home_p02', seed: [200, 194], part: [189, 186, 196, 195], moves: [[0, 0], [0, 0], [0, 1], [0, 2], [0, 1], [0, 0], [0, 0], [0, 0]] },
   /* the goat nods as it chews */
-  p02_goat: { set: 'havora', of: 'havora_home_p02', box: [66, 192, 79, 214], part: [66, 192, 79, 214], moves: [[0, 0], [0, 0], [0, 0], [0, 1], [0, 1], [0, 0], [0, 0], [0, 0]] },
+  p02_goat: { set: 'havora', of: 'havora_home_p02', box: [55, 160, 68, 181], part: [55, 160, 68, 181], moves: [[0, 0], [0, 0], [0, 0], [0, 1], [0, 1], [0, 0], [0, 0], [0, 0]] },
 });
 const CUTS = Object.freeze({ havora_home_p02_still: { set: 'havora', of: 'havora_home_p02', pieces: ['p02_hen_brown', 'p02_hen_white', 'p02_goat'] } });
 
@@ -327,7 +327,7 @@ export const CLIPS = Object.freeze({
   p02_hen_white: { cls: 'stir', fps: LIFE_BEAT_FPS / 2, stir: STIRS.p02_hen_white, draw: () => stir(STIRS.p02_hen_white) },
   p02_goat: { cls: 'stir', fps: LIFE_BEAT_FPS / 2, stir: STIRS.p02_goat, draw: () => stir(STIRS.p02_goat) },
   havora_home_p02_still: { cls: 'lot', fps: LIFE_BEAT_FPS / 2, twin: CUTS.havora_home_p02_still, draw: () => cut(CUTS.havora_home_p02_still) },
-  mill_wheel: { cls: 'turning', fps: LIFE_BEAT_FPS, draw: () => wheel({ of: 'mill', box: [139, 76, 13, 42], period: 14 }) },
+  mill_wheel: { cls: 'turning', fps: LIFE_BEAT_FPS, draw: () => wheel({ of: 'mill', box: [132, 60, 11, 57], period: 19 }) },
   /* the same ripples two cells square (the open sea in a quarter of the draws): the T tile's pattern four times over */
   water_flow_2: { cls: 'ripple', fps: LIFE_BEAT_FPS, draw: () => FLOW().map((px) => [...px, ...px].map((line) => [...line, ...line])) },
 });

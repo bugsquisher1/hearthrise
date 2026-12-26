@@ -10,6 +10,9 @@
 const road = (of, w, ...pts) => Object.freeze({ of, w, pts: Object.freeze(pts) });
 const yard = (of, rect, round) => Object.freeze({ of, rect: Object.freeze(rect), round });
 
+/** The textures the ground is painted from (art/world/townside), by the painter's names after the `_`. */
+export const STREET_TEXTURES = Object.freeze(['grass', 'dirt', 'cobble', 'gravel', 'water'].map((n) => 'townside_' + n));
+
 export const STREETS = Object.freeze({
   /* the part painted so far, [x, y, w, h]; all the rest is the map's own tiles, and so are these materials anywhere */
   area: Object.freeze([98, 4, 64, 60]),
@@ -18,8 +21,9 @@ export const STREETS = Object.freeze({
     /* the High Street */
     road('cobble', 4.6, [92, 51], [111, 51], [118, 51], [124, 50.4], [131, 49]),
     /* the Bank road */
-    road('cobble', 3.2, [104, 17.6], [111, 17.6], [117, 17.6], [124, 18.6], [130, 23.6], [136, 24.6], [143, 24.4], [149, 24.6], [155, 26.4], [157.4, 31], [156.6, 37], [154, 41]),
+    road('cobble', 3.2, [104, 17.6], [111, 17.6], [117, 17.6], [124, 18.6], [130, 23.6], [136, 24.6], [143, 24.4], [148.6, 24.8]),
     road('cobble', 3.2, [130, 23.6], [127.2, 28], [126.6, 34], [128.6, 39], [131, 42]),
+    road('cobble', 3, [154.6, 41], [156.8, 36], [157, 30], [154.6, 27]),
     road('cobble', 3.4, [142.5, 22], [142.5, 24.4]),
     /* south, to the Barracks and the docks */
     road('cobble', 3.4, [142, 58], [142.4, 64], [139, 70]),

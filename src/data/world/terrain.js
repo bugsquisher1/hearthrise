@@ -66,8 +66,8 @@ export const MATERIALS = Object.freeze({
 
 /* 'span' and 'bridge' (laid over water or a gap) are walked ON: it never blocks the step it covers (2026-10-18:
    the Sewer's grate bridge sealed its own 1-tile choke in the client mask until this). */
-export const OPEN_CLASSES = Object.freeze(['decal', 'small', 'loot', 'hanging', 'roof', 'wallcap', 'span', 'bridge', 'stair', 'gate']);
-export const TREE_CLASSES = Object.freeze(['tree', 'sapling']);
+export const OPEN_CLASSES = Object.freeze(['decal', 'small', 'loot', 'hanging', 'roof', 'wallcap', 'span', 'bridge', 'stair', 'gate', 'green']);
+export const TREE_CLASSES = Object.freeze(['tree', 'sapling', 'crown']);
 
 const light = (radius, tint) => Object.freeze({ radius, tint });
 export const LIGHTS = Object.freeze({
@@ -85,6 +85,7 @@ export const LIGHTS = Object.freeze({
   /* Carter's Rest's brewhouse copper: the fire in its firebox, the only light in the brewhouse besides the lantern */
   cr_brew_copper: light(3, 'hearth'),
   lamppost: light(3, 'torch'),
+  town_lamp: light(4.6, 'torch'),
   candle: light(1.5, 'torch'),
   hearth: light(4.5, 'hearth'),
   /* the Great Hearth of Hearth Square: the warmest light in town */

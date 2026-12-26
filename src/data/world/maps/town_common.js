@@ -22,6 +22,7 @@ import { STREETS } from '../town/streets.js';
 import { GROUND_ROWS, GROUND_LEGEND } from '../town/ground.js';
 import { SITES, SCENERY, SHOWPIECES, EXITS, PATCHES, AMBIENT, BLEND } from '../town/sites.js';
 import { GREENERY } from '../town/greenery.js';
+import { PLANTS } from '../town/plants.js';
 import { WEAR } from '../town/wear.js';
 import { PALISADE } from '../town/palisade.js';
 import { SCREE } from '../town/mountain.js';
@@ -63,6 +64,7 @@ export default Object.freeze({
     ...SCENERY.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
     ...STATIONS.flatMap((s) => s.props),
     ...GREENERY.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
+    ...PLANTS.map(([id, x, y, open]) => Object.freeze(Object.assign({ id }, tile(x, y), open ? { open } : {}))),
     ...PALISADE.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
     ...SCREE.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
     ...PIERS.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),

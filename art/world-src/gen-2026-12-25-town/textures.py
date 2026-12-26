@@ -10,14 +10,14 @@ from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
 PICKS = {k: f'town3/{k}-a.png' for k in ('grass', 'dirt', 'cobble', 'gravel', 'water')}
-LAP = 72
+# LAP (lap): so a side is a whole number of tiles: 448, or 224 where HALF halves the drawing (then its lap is 32)
 # A drawn picture has patches a player's eye finds again at every repeat. EVEN: (how much of the slow light and color goes, how wide a patch is,
 # how much of the fine contrast stays, the color it settles on, the palette ramps it may use). Patches come back in the painter, from noise.
 EVEN = {
     'grass': (.92, 13, .8, (56, 84, 46), ('leaf', 'moss')),
-    'dirt': (.8, 22, .8, (104, 74, 50), ('earth', 'shadow', 'stone', 'bronze')),
+    'dirt': (.95, 20, .85, (104, 74, 50), ('earth', 'shadow', 'stone', 'bronze')),
 }
-HALF = {'gravel'}   # drawn with stones as big as a hero's shield: every second pixel, laid 2 x 2
+HALF = {'gravel', 'cobble'}   # drawn with stones as big as a hero: laid at half size
 names = [k for k, r in json.loads((HERE.parents[1] / 'world/palette.json').read_text())['ramps'].items() for _ in r]
 pal = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for r in json.loads((HERE.parents[1] / 'world/palette.json').read_text())['ramps'].values() for c in r]
 
@@ -37,6 +37,17 @@ def soften(a):
     return out
 
 
+def river(a):
+    """The water's grays onto the river's own blues, by how light they are."""
+    at = {n: i for i, n in reversed(list(enumerate(names)))}
+    lum = np.array(pal) @ [.3, .59, .11]
+    steps = ((67, at['water']), (84, at['mithril']), (125, at['water'] + 1), (256, at['mithril'] + 1))
+    l = lum[a]; out = a.copy(); lo = 0
+    for hi, c in steps:
+        out[(l >= lo) & (l < hi)] = c; lo = hi
+    return out
+
+
 def even(im, much, wide, fine, mid, ramps):
     from scipy.ndimage import gaussian_filter
     a = np.asarray(im.convert('RGB')).astype(float)
@@ -49,6 +60,7 @@ def even(im, much, wide, fine, mid, ramps):
 
 def lap(a):
     """Join the right edge onto the left along the cheapest path."""
+    LAP = 64 if max(a.shape) > 300 else 32
     w = a.shape[1] - LAP
     near, far = a[:, :LAP], a[:, w:]
     p = np.array(pal).astype(float)
@@ -66,20 +78,27 @@ def lap(a):
     return out
 
 
-if __name__ == '__main__':
-    out = pathlib.Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
-    strip = []
+def made():
+    """Every texture as palette numbers, square, its side a whole number of tiles."""
     for name, pick in PICKS.items():
         im = Image.open(HERE / pick)
+        if name in HALF:
+            im = im.convert('RGB').resize((im.width // 2, im.height // 2), Image.BOX)
+        if name == 'cobble':   # a calmer stone: whoever walks on it is what the eye finds first
+            c = np.asarray(im.convert('RGB')).astype(float); m = c.mean((0, 1))
+            im = Image.fromarray((m * .97 + (c - m) * .74).astype(np.uint8))
         a = lap(lap(even(im, *EVEN[name]) if name in EVEN else index(im)).T).T
         if name in ('cobble', 'gravel'):
             a = soften(a)
-        if name in HALF:
-            a = np.tile(a[::2, ::2], (2, 2))
+        if name == 'water':
+            a = river(a.T)   # drawn with its streaks across; the river runs down the map
+        yield name, a
+
+
+if __name__ == '__main__':
+    out = pathlib.Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    for name, a in made():
         (out / f'{name}.idx').write_bytes(a.tobytes())
         im = Image.fromarray(a, 'P'); im.putpalette([v for c in pal for v in c]); im.save(out / f'{name}.png')
-        strip.append(a)
         print(name, a.shape, (out / f'{name}.png').stat().st_size)
-    im = Image.fromarray(np.hstack(strip), 'P'); im.putpalette([v for c in pal for v in c]); im.save(out / 'ground.png', optimize=True)
-    print('ground.png', (out / 'ground.png').stat().st_size)

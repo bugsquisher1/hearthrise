@@ -176,6 +176,10 @@ export async function rules(base) {
     /* the browser looks for the hunt's end as soon as his death is saved, where his death ends it */
     const link = (ends) => { const l = Object.assign(Object.create(LiveLink.prototype), { engine: { endsOnBoss: () => ends }, settledToMs: T0 + 5, _boss: T0, _bossN: 1, _bossLook: true, _end: null, want: false, _tries: 4, _endN: 0, failure: null }); l._settledBoss(true, {}); return [l._boss, l._end, l.want]; };
     is('FD-BOSS', 'his saved death where it ends the hunt, and where it does not', [link(true), link(false)], [[null, T0 + 6, true], [null, null, false]]);
+    /* a rat that outlived him: his save came first, and the empty room asks for the end by itself, once */
+    const after = (over) => { let clear = false, asks = 0; const l = Object.assign(Object.create(LiveLink.prototype), { engine: { running: () => true, end: () => null, bossFell: () => null, endsOnBoss: () => clear }, _tl: { serverNowAt: (ms) => ms }, _advance: () => 0, _noteDry() {}, settledToMs: T0 + 5, _bossNoted: T0, _bossOver: null, _boss: null, _end: null, want: false, _tries: 4, _endN: 0, failure: null, _asked: () => asks++ }, over);
+      l.advance(T0 + 1000); const before = asks; clear = true; l.advance(T0 + 2000); const far = l._end; l._end = null; l.advance(T0 + 3000); return [before, asks, far !== null && far > T0 + 2000, l._tries]; };
+    is('FD-BOSS', 'the last rat after his save, his death still unsaved, and no boss', [after({}), after({ _boss: T0 }), after({ _bossNoted: null })], [[0, 1, true, 0], [0, 0, false, 4], [0, 0, false, 4]]);
   }
 
   /* FD-LONE */
@@ -263,6 +267,7 @@ const MUTANTS = [
   ['the hero stands at the entrance again while the loot falls', 'src/hunt-view/hero-roster.js', 'else read.viewed = mine;', '', 'FD-BOSS'],
   ['the report covers the boss\'s loot', 'src/session/boss-hold.js', 'Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS)', 'at', 'FD-BOSS'],
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
+  ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],
   ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
   ['the hunt walks past an unspent first point', 'src/core/hunt/pull-cycle.js', 'return !pointWaits(h, k);', 'return true;', 'FD-TALENT'],
   ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!win && top)', 'false', 'FD-STEPS'],

@@ -12,7 +12,9 @@
 //   RC-3  a worn piece has a menu: Unequip sends the one unequip; an empty equipment square has none
 //   RC-4  a stack's menu stands alone: Item Details never opens under it, and shut with nothing pressed leaves what was picked before
 //   RC-5  an item in a window with no menu of its own (the Shop) has the item menu: Item Details of one the hero holds, a Rare too, never of one
-//         the hero does not; a pick closes it
+//         the hero does not; the Shop's own act first; a pick closes it
+//   RC-6  a hunting ground and a creature in a window open their page of the Book, and an item a creature drops its own
+//   RC-7  a finger held on a ware of the Shop opens the same menu (a tablet, a phone on its side), and the release picks nothing; a tap still picks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | A right-click opens the game's own menu or nothing, on every screen
 // ci-run: node tests/right-click.mjs
@@ -127,7 +129,7 @@ async function checks(overrides, shots, opts) {
         await wait(page, () => !!document.querySelector('.hw-menu.is-on'), null, 3000);
         await shot(page, 'shop');
         const m = await menu(page);
-        if (!m || m.all.join() !== 'Link in Chat') fails.push('RC-5 a ware the hero does not hold has the menu ' + JSON.stringify(m));
+        if (!m || m.all[0] !== 'Buy' || !m.all.includes('Link in Chat') || m.all.includes('Item Details') || m.all.includes('List on Market')) fails.push('RC-5 a ware the hero does not hold has the menu ' + JSON.stringify(m));
         await esc(page);
         await page.click(S + '.sp-sign[data-tab="sell"]');
         await page.waitForTimeout(400);
@@ -136,9 +138,9 @@ async function checks(overrides, shots, opts) {
         await wait(page, () => !!document.querySelector('.hw-menu.is-on'), null, 3000);
         await shot(page, 'shop-sell');
         const h = await menu(page);
-        if (!h || !h.all.includes('Item Details')) fails.push('RC-5 what the hero holds has no Item Details in the Shop: ' + JSON.stringify(h));
+        if (!h || !h.all.includes('Item Details') || h.all[0] !== 'Sell') fails.push('RC-5 what the hero holds has no Item Details in the Shop: ' + JSON.stringify(h));
         else {
-          await pick(page, 'look');
+          await page.click('.hw-menu.is-on .hw-mi:text-is("Item Details")'); await page.waitForTimeout(400);
           await wait(page, (b) => !!document.querySelector(b + '.iv-item.is-on .it-title'), B, 4000);
           await shot(page, 'shop-look');
           if (!h.title.includes(await details(page) || '?')) fails.push('RC-5 Item Details of ' + h.title + ' opened on "' + await details(page) + '"');
@@ -146,7 +148,51 @@ async function checks(overrides, shots, opts) {
         }
       }
     }
+    if (runs('RC-6')) {
+      await page.mouse.click(5, 450);
+      await esc(page);
+      const book = async (q, title) => {
+        await right(page, q);
+        await wait(page, () => !!document.querySelector('.hw-menu.is-on'), null, 3000);
+        const m = await menu(page);
+        if (!m || !m.all.includes('View in Book')) { fails.push('RC-6 ' + q + ' has the menu ' + JSON.stringify(m)); return; }
+        await shot(page, 'book-' + title);
+        await page.click('.hw-menu.is-on .hw-mi:text-is("View in Book")');
+        const at = await wait(page, (w) => [...document.querySelectorAll('[data-hs-win="wiki"] .bk-leaf')].some((l) => l.textContent.toLowerCase().includes(w)), m.title.toLowerCase(), 6000);
+        if (!at) fails.push('RC-6 View in Book on ' + m.title + ' opened another page');
+        await page.evaluate(() => { const x = document.querySelector('[data-hs-win="wiki"] [data-hs-close]'); if (x) x.click(); });
+        await page.waitForTimeout(300);
+      };
+      if (!await openWin(page, 'h', 'hunts')) fails.push('RC-6 CONTROL: Hunts did not open');
+      else {
+        await book('[data-hs-win="hunts"] .hw-hunt[data-hunt]', 'ground');
+        if (!await page.$('[data-hs-win="hunts"]')) await openWin(page, 'h', 'hunts');
+        await page.click('[data-hs-win="hunts"] button:text-is("Creatures")');
+        await page.waitForTimeout(400);
+        await book('[data-hs-win="hunts"] .hi-mon[data-monster]', 'creature');
+      }
+    }
     await ctx.close();
+    if (runs('RC-7')) for (const [tag, viewport, q, words] of /** @type {[string, any, string, string][]} */ ([['tablet', { width: 1180, height: 820 }, S + '[data-hs-act="ware"][data-item]', 'Buy'], ['phone', { width: 844, height: 390 }, S + 'li[data-item]', 'Link in Chat']])) {
+      const { ctx: c2, page: p2, up: up2 } = await open({ viewport, touch: true, before: tag === 'tablet' ? iron : undefined, shippedFonts: true, mutateEnv: town });
+      if (up2) await p2.keyboard.press('v');
+      if (!up2 || !await wait(p2, (w) => !!document.querySelector(w), q, 6000)) { await shot(p2, 'touch-none'); fails.push('RC-7 CONTROL: the Shop did not open on a ' + tag); await c2.close(); continue; }
+      await p2.waitForTimeout(500);
+      const cdp = await c2.newCDPSession(p2), at = await p2.$eval(q, (e) => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; });
+      const touch = async (ms) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await p2.waitForTimeout(ms); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p2.waitForTimeout(400); };
+      const picked = () => p2.$eval(q, (e) => e.matches('[aria-pressed="true"]')), was = await picked();
+      await touch(750);
+      await shot(p2, 'touch-' + tag);
+      const m = await menu(p2);
+      if (!m || !m.all.includes(words)) fails.push('RC-7 [' + tag + '] a finger held on a ware opens ' + JSON.stringify(m));
+      if (await picked() !== was) fails.push('RC-7 [' + tag + '] the release after a hold picked the ware');
+      await p2.keyboard.press('Escape');
+      await p2.waitForTimeout(900);
+      await touch(60);
+      if (tag === 'tablet' && await picked() === was) fails.push('RC-7 a tap no longer picks the ware');
+      if (await menu(p2)) fails.push('RC-7 [' + tag + '] a tap opens the menu');
+      await c2.close();
+    }
   });
 }
 
@@ -158,8 +204,10 @@ const MUTANTS = [
   ['RC-3 an empty square has a menu', INV + 'thing-menu.js', "'.hw-slot:not(.is-empty)'", "'.nothing'"],
   ['RC-4 Item Details opens under a stack\'s menu', INV + 'item-facts.js', 'sc.menu ? sc.menu.was : sc.cursor', 'sc.cursor'],
   ['RC-4 a menu shut keeps its item picked', INV + 'actions.js', 'if (sc.menu) { sc.cursor = sc.menu.was; ', 'if (sc.menu) { '],
-  ['RC-5 no item menu outside the bag', 'src/shell/watch-doors.js', 'if (!e.defaultPrevented) lateImport(', 'if (false) lateImport('],
+  ['RC-5 no item menu outside the bag', 'src/shell/watch-doors.js', 'e.defaultPrevented ? null :', 'true ? null :'],
   ['RC-5 a Rare on the Shop\'s counter is taken for a plain item', 'src/shell/item-menu.js', " || (/^piece:(.+)/.exec(at('data-good') || '') || [])[1]", ''],
+  ['RC-7 a held finger opens nothing', 'src/shell/watch-doors.js', "(e.type === 'contextmenu' || !el.closest(OWN_HOLD))", "e.type === 'contextmenu'"],
+  ['RC-6 a ground has no page', 'src/shell/item-menu.js', "ground: grounds.has(id) && 'grounds'", "ground: ''"],
 ];
 
 async function main() {

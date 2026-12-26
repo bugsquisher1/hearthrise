@@ -1,0 +1,32 @@
+{
+  "id": "ag_burnt_topiary",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/ash-ground.mjs",
+  "of": "homes/hm_topiary",
+  "material": "native",
+  "source": "ag_burnt_topiary.png",
+  "frame": [
+    20,
+    38
+  ],
+  "anchor_px": [
+    10,
+    37
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Ash Gardens: a clipped tree in its pot, burned black. The drawing of homes/hm_topiary in soot, by tools/world-art/ash-ground.mjs."
+}

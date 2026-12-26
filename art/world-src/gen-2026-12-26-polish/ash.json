@@ -1,0 +1,75 @@
+{
+ "tail": "One single thing from the burned walled gardens of a dark castle, everything charred black and grey under pale ash, a few dull ember orange cracks in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+ "jobs": {
+  "fountain": {
+   "description": "A big round tiered stone garden fountain, scorched black, cracked, dry, its basin full of pale ash, a broken stone figure on top.",
+   "w": 144,
+   "h": 128,
+   "seed": 2201,
+   "est": 6
+  },
+  "statue_knight": {
+   "description": "A tall garden statue of a kneeling knight on a square stone plinth, the stone charred black on one side, one arm broken off, ash on its shoulders.",
+   "w": 80,
+   "h": 128,
+   "seed": 2202,
+   "est": 6
+  },
+  "statue_lady": {
+   "description": "A tall garden statue of a hooded mourning woman holding a bowl, on a round stone plinth, soot black streaks down it, cracked, ash in the bowl.",
+   "w": 80,
+   "h": 128,
+   "seed": 2203,
+   "est": 6
+  },
+  "statue_fallen": {
+   "description": "A toppled stone garden statue of an angel lying broken in three pieces on its side, scorched black, one wing snapped off.",
+   "w": 128,
+   "h": 64,
+   "seed": 2204,
+   "est": 6
+  },
+  "arch": {
+   "description": "A ruined stone garden gateway, a tall pointed arch with a rusted iron gate hanging off one hinge, half of the wall beside it fallen in, burned dead vines on it.",
+   "w": 160,
+   "h": 144,
+   "seed": 2205,
+   "est": 6
+  },
+  "hedge": {
+   "description": "A long clipped garden hedge burned to black twigs, its square shape still plain to see, grey ash along its top, a few dull orange embers deep inside.",
+   "w": 128,
+   "h": 72,
+   "seed": 2206,
+   "est": 6
+  },
+  "topiary": {
+   "description": "A small ornamental garden tree clipped as a ball on a stem, burned to a cage of black twigs, standing in a cracked square stone planter.",
+   "w": 64,
+   "h": 96,
+   "seed": 2207,
+   "est": 6
+  },
+  "deadtree": {
+   "description": "A big burned dead ornamental tree, a twisted charcoal black trunk with thin dull orange ember cracks, bare black branches, pale ash lying on them.",
+   "w": 112,
+   "h": 136,
+   "seed": 2208,
+   "est": 6
+  },
+  "pergola": {
+   "description": "A burned garden pergola, four stone columns, two of them broken, charred black roof beams fallen across them, dead rose vines.",
+   "w": 144,
+   "h": 112,
+   "seed": 2209,
+   "est": 6
+  },
+  "wall": {
+   "description": "A straight run of old grey stone garden wall, seen straight from the front, carved stone urns on its two pillars, the middle broken down, scorched black.",
+   "w": 144,
+   "h": 80,
+   "seed": 2210,
+   "est": 6
+  }
+ }
+}

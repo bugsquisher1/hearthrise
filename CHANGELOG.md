@@ -5,6 +5,24 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
+
+**Training Items triple XP.** They used to double it. The hours each one lasts and the prices stay the same, and hours your heroes already have left count too.
+
+**The Ash Gardens and The Tanyards redrawn.** The Ash Gardens are a burned garden with charred statues and embers in the air. The Tanyards have vats, hanging hides and stained gutters. Their monsters are redrawn too. Wickstead, Meadowbrook Thicket and Mosslight Glade get a second, bigger redraw, with new ground, trees and moving grass and leaves.
+
+**See what other players want to buy.** The Market has a new Wanted page under Browse. It lists everything other players want, with the items you own first. When you sell, items another player wants come first, with the price they pay. Item Details shows that price too.
+
+**Right-click works in more places.** Right-click an item in All Heroes to equip it, give it to another hero, deposit it, sell it or lock it. In other windows, right-click an item, a monster or a hunting ground to open its page in the Book. During a hunt, right-click a monster to look at it or open its Bestiary page.
+
+**Faster opening.** The town and your hunts appear sooner after you press Play.
+
+**Smaller fixes.**
+- The game looks right in browsers that hide what a page can read, like Tor and LibreWolf.
+- Distance 1 now works for heroes with javelins, bows, crossbows, wands, staves and grimoires. They stand next to their target.
+- Hunts on ultrawide screens are no longer zoomed in too close.
+- Heroes carrying goods in town are no longer hidden under the load. Trees no longer hide your hero on hunts.
+
 ## v0.3.52 — 2026-12-26 (New Moves and Signatures)
 
 **Nine new moves.** Every weapon now has a big one. Eight are new Talents, one for each weapon, and no hero loses points for them. The ninth is on Updraft, a new Signature wand from the Greenfire Smelter.

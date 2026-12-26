@@ -45,6 +45,27 @@ export function critOf(raw) {
   return { slot: raw.slot, traits, minRank: pos(raw.min_rank) || 1, rarity: raw.rarity };
 }
 
+/** Browse's shelf for what other players want (windows/market/iron-wanted.js), beside the kinds of goods and the Rares. */
+export const WANTED_KIND = 'wanted';
+
+/** Everything other accounts want (market_wants with no item named, 3160-wanted-list.sql): [{ key, item, crit, each, top, qty }], `top` how many are
+    wanted at `each`, the highest price, and `qty` at every price. */
+export function wantedListOf(raw) {
+  const out = [], wants = isObj(raw) && isObj(raw.wants) ? raw.wants : {}, rares = isObj(raw) && Array.isArray(raw.rares) ? raw.rares : [];
+  for (const [id, x] of Object.entries(wants)) { const b = ID.test(id) ? bidsOf(x) : null; if (b) out.push({ key: id, item: id, crit: null, each: b.bestEach, top: b.bestQty || b.qty, qty: b.qty }); }
+  for (const x of rares) {
+    const c = isObj(x) ? critOf(x.crit) : null;
+    if (c && pos(x.best) && pos(x.orders)) out.push({ key: ['rare', c.slot, c.rarity, c.minRank, ...c.traits].join(':'), item: null, crit: c, each: x.best, top: 1, qty: x.orders });
+  }
+  return out;
+}
+
+/** Would this piece fill a Rare Wanted? The server's rule (1457-market-wanted.sql hr_market_piece_meets), for display: a listing asks the server. */
+export function meetsCrit(c, p) {
+  if (c.slot !== p.slot || !(p.rarity === c.rarity || (c.rarity === 'rare' && p.rarity === 'very_rare'))) return false;
+  return c.traits.length ? p.traits.some((x) => c.traits.includes(x.id) && x.rank >= c.minRank) : Math.max(1, ...p.traits.map((x) => x.rank)) >= c.minRank;
+}
+
 /** One of this account's Wanted (market_mine `wanted`), or null. */
 export function wantedOf(raw) {
   if (!isObj(raw) || typeof raw.id !== 'string' || !UUID.test(raw.id) || !pos(raw.max_each)) return null;
@@ -90,8 +111,8 @@ export function critWords(c) {
 /** Its name in a list: "Rare Helmet". */
 export const critName = (c) => t('market.mi_piece_kind', { rarity: t('item.rarity_' + c.rarity), slot: slotWords(c.slot) });
 
-/** The same in a column's small line: "Venom II, Keen II", or "Any Trait". */
-export const critShort = (c) => (c.traits.length ? c.traits.map((id) => (nameOf(id) || id) + (c.minRank > 1 && ROMAN[c.minRank] ? ' ' + ROMAN[c.minRank] : '')).join(', ') : t('market.want_any_trait'));
+/** The same in a column's small line: "Venom II, Keen II", or "Any Trait" ("Any Trait III" when it asks for that rank). */
+export const critShort = (c) => (c.traits.length ? c.traits.map((id) => (nameOf(id) || id) + (c.minRank > 1 && ROMAN[c.minRank] ? ' ' + ROMAN[c.minRank] : '')).join(', ') : t('market.want_any_trait') + (c.minRank > 1 && ROMAN[c.minRank] ? ' ' + ROMAN[c.minRank] : ''));
 
 /** My listings' line for one Wanted: "Buying 3 of 5 Longbows, up to 9,000 each. 6 days left." */
 export function wantedLine(w, now) {

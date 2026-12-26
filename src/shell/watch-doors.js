@@ -11,7 +11,7 @@
 //   mountTownCriers(win, account)   ./town-criers.js: the townspeople's tips in Global chat. The first is CRIER_CLOCK.firstMs after the hero
 //                                   stands in town; a lost file is a quiet town
 //   mountNoticeWatch(win, account)  ./notice-watch.js: what the Game Master announced, a planned shutdown's countdown above all
-//   itemMenus(ctx, root)            ./item-menu.js, on the first right-click no window took: the menu of an item its own window has none for (the
+//   itemMenus(ctx, root)            ./item-menu.js, on the first right-click no window took, or a finger held: the menu of an item its own window has none for (the
 //                                   Shop, the Market, the Hunt Report, a link in Chat). The shell's own call, after its windows' listeners
 // ════════════════════════════════════════════════════════════════════════
 import { lateImport } from '../utils/late-import.js';
@@ -34,4 +34,9 @@ export const mountSoundWatch = (win, account) => behind(BODY_URL, (m) => m.mount
 export const mountPicturesBack = (doc) => behind(PICTURES_URL, (m) => m.mountPicturesBack(doc));
 export const mountTownCriers = (win, account) => behind(CRIERS_URL, (m) => m.mountTownCriers(win, account));
 export const mountNoticeWatch = (win, account) => behind(NOTICES_URL, (m) => m.mountNoticeWatch(win, account));
-export const itemMenus = (ctx, root) => root.addEventListener('contextmenu', (e) => { if (!e.defaultPrevented) lateImport(ITEM_URL).then((m) => m.openItemMenu(ctx, e), () => {}); });
+/* these answer a held finger themselves */
+const OWN_HOLD = '[data-hs-win="inventory"],[data-hs-win="storage"],[data-hs-win="all-heroes"]';
+export const itemMenus = (ctx, root) => ctx.menu.attach(root, (e) => {
+  const el = e.defaultPrevented ? null : e.target.closest('[data-item],[data-piece],[data-it],[data-monster],[data-hunt]');
+  return el && (e.type === 'contextmenu' || !el.closest(OWN_HOLD)) ? el : null;
+}, (el, at) => { lateImport(ITEM_URL).then((m) => m.openItemMenu(ctx, el, at), () => {}); return true; });

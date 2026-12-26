@@ -951,9 +951,10 @@ async function mutate() {
     return () => { MONSTERS.dragon.drops.pop(); delete ITEMS[id]; };
   };
   run('an item whose only source is a monster no open ground spawns', 'C11a', () => ({ restore: farFind('__mut_far') }));
+  /* planted on the rat, which the open grounds spawn; no ground has spawned the slime since the Cellar and the Sewer were redrawn (2026-12-25) */
   run('an out-of-reach item gains a reachable source (a stale row)', 'C11b', () => {
-    MONSTERS.slime.drops.push({ id: UNREACHABLE.cut[0], ch: 0.01 });
-    return { restore: () => { MONSTERS.slime.drops.pop(); } };
+    MONSTERS.rat.drops.push({ id: UNREACHABLE.cut[0], ch: 0.01 });
+    return { restore: () => { MONSTERS.rat.drops.pop(); } };
   });
   run('a tagged item leaves ITEMS', 'C11b', () => {
     const id = UNREACHABLE.later[0]; const was = ITEMS[id];
@@ -976,7 +977,7 @@ async function mutate() {
   run('a row moved under the job find\'s hold, which its door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'jobFind') }));
   run('a trophy dropped from the job find\'s hold', 'C11a', () => ({ unreachable: { ...UNREACHABLE, jobFind: UNREACHABLE.jobFind.slice(1) } }));
   run('a cape or jewel no Trait lands on dropped from its hold', 'C11a', () => ({ unreachable: { ...UNREACHABLE, traitBase: UNREACHABLE.traitBase.slice(1) } }));
-  run('a held cape or jewel a monster drops now', 'C11b', () => { MONSTERS.slime.drops.push({ id: UNREACHABLE.traitBase[0], ch: 0.01 }); return { restore: () => { MONSTERS.slime.drops.pop(); } }; });
+  run('a held cape or jewel a monster drops now', 'C11b', () => { MONSTERS.rat.drops.push({ id: UNREACHABLE.traitBase[0], ch: 0.01 }); return { restore: () => { MONSTERS.rat.drops.pop(); } }; });
   /* A NEW UNSOURCED ITEM NEVER FILES ITSELF: each is planted in a copy of the data, so the lists are built from it as a new row's would be.
      The arm and the item's own id must both be in the finding (a planted tree that cannot load throws, and fails the run). */
   const planted = async (name, arm, names, edits) => {

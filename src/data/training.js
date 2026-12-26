@@ -8,7 +8,7 @@
 // hunting grounds. The rate should be the same regardless of the characters skill or level", "i do not want it to cost stamina",
 // "training with the weapon should be 2:1", "all training weapons should be the same gold price", "yes store bought items other
 // than crowns are non tradable". The designer's numbers: PRIORITY_BOARD "2026-11-14 Training: one fixed rate, training items at
-// 200%". Every number below is a row Tyler or the designer can move; the server reads them as hr_training_rules,
+// 200%"; Tyler 2026-12-26 "lets triple that": 300%, hours and prices as they were. Every number below is a row Tyler or the designer can move; the server reads them as hr_training_rules,
 // hr_training_grounds and hr_training_gear (tools/gen-hunt-sessions.mjs, whose --check fails a stale copy) and hr_items
 // (tools/gen-catalogues.mjs).
 //
@@ -110,7 +110,7 @@ export function trainingFee(level) {
 }
 
 /* ── THE TRAINING ITEMS (Tyler 2026-11-14; the designer's numbers) ──────────────────────────────────────────────────────────────────
-   One item a skill, in two sizes; every hero can use every one. `boostPermille` is the rate while its hours last (2000: "200%", never
+   One item a skill, in two sizes; every hero can use every one. `boostPermille` is the rate while its hours last (3000: "300%"; never
    said as "2x"). `hoursPm` is the Arms Master's flat price for each size in milli-hours of wage at step 1, and `gold` that price,
    derived, never typed (src/data/wage.js wageListPrice, a list price to two figures; lane/prices-wage-hours 2026-11-23, 27-formula-overhaul.md
    E-6: an account good with no tier of its own reads the base wage; the hours give back 250,000 and 450,000). STEEP: a lone hero
@@ -121,7 +121,7 @@ export function trainingFee(level) {
    nobody pays another player more than the shop asks. A bound row (the Crowns store's) is worth nothing to the shop and never reaches
    the market: a Crowns item that sold for gold would be a second road from Crowns to gold, past the weekly exchange cap. */
 export const TRAINING_GEAR = Object.freeze({
-  boostPermille: 2000,
+  boostPermille: 3000,
   hours: Object.freeze([12, 24]),
   hoursPm: Object.freeze({ 12: 19333, 24: 34800 }),
   gold: Object.freeze({ 12: wageListPrice(19333, 1), 24: wageListPrice(34800, 1) }),

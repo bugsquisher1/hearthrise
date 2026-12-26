@@ -7,6 +7,7 @@
 // "hard to walk south"). What stands in front of most of YOUR hero's body fades
 // to SEE_THROUGH while it does, and comes back when the hero steps out. Other
 // players are not an input: they never fade anything on your screen.
+// A hunt's trees, carts and gatehouses do the same (2026-12-26: a hero fought unseen behind a pine).
 // PURE: no DOM, no window, no G.
 // ════════════════════════════════════════════════════════════════════════
 import { BASE_BODY } from './map-compile.js';

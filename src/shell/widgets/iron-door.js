@@ -28,6 +28,9 @@ export const NO_PHONE = { patch() {}, foot: () => /** @type {DOMRect[]} */ ([]),
 /** The phone's HUD mounted in the shell (./phone-hud.js) while `doc` draws the new phone look, else NO_PHONE. */
 export const mountPhone = (ctx, worldHud) => (phone && phoneLook(ctx.doc) ? phone.mountPhoneHud(ctx, worldHud) : NO_PHONE);
 
+/** What the new phone look shows in place of `el`, a control it keeps out of sight until its sheet is up (./phone-hud.js standFor), else null. */
+export const phoneStand = (doc, el) => (phone && phoneLook(doc) ? phone.standFor(doc, el) : null);
+
 /** The new HUD's pieces while `doc` draws the new interface, else null. */
 export const ironHud = (doc) => (uiIron(doc) ? body : null);
 

@@ -15,7 +15,8 @@
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced } from '../../render/motion.js';
-import { zoomFor, phoneZoom, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
+import { bytesOf, readsTrue } from '../../render/true-pixels.js';
+import { zoomFor, isUltrawide, phoneZoom, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { phoneLook } from '../../render/phone-look.js';
@@ -114,7 +115,8 @@ export function createCanvasBackend(o) {
   let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0, zoomSettled = true;
   const phoneList = win.matchMedia ? win.matchMedia(MOBILE_QUERY) : null, phoneMq = () => !!(phoneList && phoneList.matches);   // one list, asked every frame
   let zoomOwn = false, rise = 0;   // the viewer picked a step itself (setZoom `own`); the medallion's rise over the World's foot in a hunt, kept while a window hides it (setInset)
-  const wideStep = () => (autoPick !== null && autoPick < zoomFor(win.innerWidth * size, 1, GRIDS.base) ? autoPick : null);
+  const classStep = () => zoomFor(win.innerWidth * size, 1, GRIDS.base, null, win.innerHeight * size);   // the screen class's CSS px per art px
+  const wideStep = () => (autoPick !== null && autoPick < classStep() ? autoPick : null);
   let T = 32, CHUNK = 16 * T, zs = z;
   let lastCam = null, camFrom = null, camSide = 0, camLead = null, leadOf = null, insetSince = -Infinity;
   /* THE CAMERA'S INSET, eased to (camera.js easedCam), the FIRST never (`fresh`: a hero switch). THE TOWN STANDS STILL (Tyler 2026-12-25: no window opened or closed in town moves the camera): `framed` is the inset the camera frames by. A hunt takes each new one at once; a walked
@@ -137,7 +139,7 @@ export function createCanvasBackend(o) {
 
   function measure() {
     dpr = win.devicePixelRatio || 1; size = sizeNow(win);
-    z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick || (phoneLook(doc) ? phoneZoom(dpr / size) : null));
+    z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind === 'hunt' && autoPick) || zoomPick || (phoneLook(doc) ? phoneZoom(dpr / size) : null), win.innerHeight * size);
     zs = (z * T) / 32;
     /* THE BITMAP IS THE BOX IT IS SHOWN IN, device px for device px, so no browser resample ever touches the art: the canvas's
        own box (the stage's border is outside it: a bitmap 2 px over is squeezed back, dropping whole columns and rows), from its
@@ -194,13 +196,13 @@ export function createCanvasBackend(o) {
     if (variants.has(set)) return variants.get(set);
     const img = images[set];
     let c = null;
-    if (img) {
+    if (img && readsTrue(doc)) {   // else the fallen keep their colors
       c = doc.createElement('canvas');
       c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
       const v = c.getContext('2d');
       v.imageSmoothingEnabled = false;
       v.drawImage(img, 0, 0);
-      const ramp = [0, 1, 2, 3, 4].map((i) => rgbOf(tone('corpse-' + i)));
+      const ramp = [0, 1, 2, 3, 4].map((i) => bytesOf(tone('corpse-' + i)));
       const px = v.getImageData(0, 0, c.width, c.height);
       const a = px.data;
       for (let i = 0; i < a.length; i += 4) {
@@ -214,17 +216,6 @@ export function createCanvasBackend(o) {
     variants.set(set, c);
     return c;
   }
-  /* A token's colour as [r, g, b]: the browser parses it, so any CSS colour form works. */
-  function rgbOf(value) {
-    const c = doc.createElement('canvas');
-    c.width = c.height = 1;
-    const g = c.getContext('2d');
-    g.fillStyle = value || 'transparent';
-    g.fillRect(0, 0, 1, 1);
-    const d = g.getImageData(0, 0, 1, 1).data;
-    return [d[0], d[1], d[2]];
-  }
-
   /* A unit: its colour frame, crossfaded to its corpse tone by `grey`. */
   function blitUnit(g, d, view) {
     const base = d.alpha == null ? 1 : d.alpha;
@@ -368,6 +359,7 @@ export function createCanvasBackend(o) {
      step a monster took and each px the camera moved (2026-12-26, Meadowbrook Thicket at 4x CPU: 26 frames a second for the last map's 40). The layer
      is CAST_PAD wider than the view on every side: a walking camera reads it from another corner, and a shadow that comes into the list draws it again. */
   const CAST_PAD = 64;
+  const OFF_TIE = 1 / 256;   // a sheared px on the line between two of the art's went to either by the layer's own corner: nudged off it, the same one from every corner
   const castHolds = ({ ox, oy, w, h }) => !!castAt && ox >= castAt.x && oy >= castAt.y && ox + w <= castAt.x + castAt.w && oy + h <= castAt.y + castAt.h && Number.isInteger(ox - castAt.x) && Number.isInteger(oy - castAt.y);
   function drawCasts(list, view) {
     castAt = { x: view.ox - CAST_PAD, y: view.oy - CAST_PAD, w: view.w + 2 * CAST_PAD, h: view.h + 2 * CAST_PAD };
@@ -379,7 +371,7 @@ export function createCanvasBackend(o) {
     for (const sh of list.shadows) {
       if (sh.type !== 'cast') continue;
       const [a, b, c, d, e, f] = sh.m, src = source(sh.sprite);
-      s.setTransform(a, b, c, d, e - castAt.x, f - castAt.y);
+      s.setTransform(a, b, c, d, e - castAt.x + OFF_TIE, f - castAt.y + OFF_TIE);
       s.drawImage(src.img, src.sx, src.sy, sh.sprite.w, sh.sprite.h, sh.sprite.x, sh.sprite.y, sh.sprite.w, sh.sprite.h);
     }
     s.setTransform(1, 0, 0, 1, 0, 0);
@@ -392,8 +384,11 @@ export function createCanvasBackend(o) {
   function drawShadowMask(list, view, cast) {
     sizeTo(shade.c, view.w, view.h);
     const s = shade.g;
-    s.clearRect(0, 0, view.w, view.h);
-    if (cast) s.drawImage(casts.c, view.ox - castAt.x, view.oy - castAt.y, view.w, view.h, 0, 0, view.w, view.h);
+    if (cast) {   // laid over whatever was there: a clear first was a second pass over the whole view (1.2 ms a frame at 4x CPU)
+      s.globalCompositeOperation = 'copy';
+      s.drawImage(casts.c, castAt.x - view.ox, castAt.y - view.oy);
+      s.globalCompositeOperation = 'source-over';
+    } else s.clearRect(0, 0, view.w, view.h);
     s.fillStyle = tone('shadow');
     for (const sh of list.shadows) {
       if (sh.type === 'cast') continue;
@@ -645,11 +640,11 @@ export function createCanvasBackend(o) {
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
      only after it has been wanted for ZOOM_HOLD_MS (the close-up ZOOM_IN_HOLD_MS), under a short fade of the World (a cut, never a scale between steps) */
   function autoZoom(state, t0, settle) {
-    const base = zoomFor(win.innerWidth * size, 1, GRIDS.base);   // the screen class's CSS px per art px
+    const base = classStep();
     /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
     if ((zoomPick !== null && zoomPick !== base) || phoneMq() || (map.grid && map.grid !== GRIDS.base)) { if (autoPick !== null) { autoPick = null; dirty = true; } zoomWant = null; return; }
     const ow = (W / dpr - inset.left - inset.right) * size, oh = (H / dpr - inset.top - inset.bottom) * size;
-    const want = autoHuntZoom(ow, oh, state.hero, state.fight, base, rise > 0 && !zoomOwn && state.mates && state.mates.length ? (H / dpr - rise) * size : null);
+    const want = autoHuntZoom(ow, oh, state.hero, state.fight, base, rise > 0 && !zoomOwn && state.mates && state.mates.length ? (H / dpr - rise) * size : null, !isUltrawide(win.innerWidth * size, win.innerHeight * size));
     if (want === (autoPick ?? base)) { zoomWant = null; return; }
     /* ENTERING A GROUND (Tyler 2026-12-07, "jumping into the tower ... jumpy"): its first step is taken before its first frame,
        so a ground opens at the zoom it keeps; it used to open at the screen class's step and cut ZOOM_HOLD_MS later */
@@ -824,7 +819,7 @@ export function createCanvasBackend(o) {
     c.width = T; c.height = T;
     const h = c.getContext('2d'), W0 = map.w * T, H0 = map.h * T, img = h.createImageData ? h.createImageData(T, T) : null, px = img && img.data;
     if (!px) { byMap.set(key, c); return c; }   // a canvas with no pixels to write (a test's stub)
-    const [r, gr, b] = rgbOf(tone('void'));   // one pass of whole px, not a fill per px
+    const [r, gr, b] = bytesOf(tone('void'));   // one pass of whole px, not a fill per px
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
       const n = d > EDGE_VEIL_TILES ? EDGE_VEIL.cap : veilDensity(tx * T + x, ty * T + y, W0, H0, T), i = (y * T + x) * 4;
       px[i] = r; px[i + 1] = gr; px[i + 2] = b; px[i + 3] = Math.round((255 * n) / 16);

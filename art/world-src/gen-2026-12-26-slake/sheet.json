@@ -1,0 +1,23 @@
+{
+ "groups": {
+  "props": {
+   "slots": 16,
+   "description": "a single outdoor prop from a wide wet river mudflat at low tide for a dark fantasy medieval pixel art hunting game, where copper in the water turns everything it touches green, high top-down three quarter view from above, grey-brown silt, bleached grey wood, dull straw and corroded copper green, light from the upper left, one dark outline, worn and wet, big clear shape, hard edged flat shades, no text, no glow, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/mg_copper_rock.png",
+    "styles/sw_flood_wrack.png",
+    "styles/wk_feed_barrel.png"
+   ],
+   "items": {
+    "copper_crust": "a lumpy dark grey rock crusted all over with bright and dull copper green",
+    "green_helmets": "a heap of five old soldiers' helmets eaten copper green, half sunk in grey mud",
+    "driftwood": "a tangle of bleached grey driftwood branches with a scrap of torn net",
+    "green_shield": "a big round iron shield eaten copper green, leaning on a small heap of grey mud",
+    "mud_bones": "a skeleton's ribs and skull half sunk in grey mud, stained copper green",
+    "sunk_barrel": "an old wooden barrel lying half sunk in grey mud with green corroded iron hoops",
+    "eel_basket": "two long wicker eel traps tied together with rope, river weed on them",
+    "anchor": "a big old iron anchor lying in grey mud, eaten copper green, a length of chain"
+   }
+  }
+ }
+}

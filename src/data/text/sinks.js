@@ -78,7 +78,7 @@ export const SINKS_TEXT = Object.freeze({
   gear_price: '{gold} gp',
   gear_price_short: '{gold} gp, need {short} more',
   gear_today: 'Bought today: {today} / {max}',
-  gear_card: 'Effect: 200% {skill} XP while training',
+  gear_card: 'Effect: 300% {skill} XP while training',
   gear_busy_buy: 'Buying…',
   gear_busy_open: 'Opening…',
   gear_bought: 'Bought {item}',

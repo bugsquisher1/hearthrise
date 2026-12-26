@@ -208,7 +208,7 @@ export const COACH = {
   back_to_fight: 'Zamknij to okno, aby przejść dalej.',
   cellar_talents_title: 'Wydaj punkt talentów',
   cellar_talents: 'Otwórz Talenty i wydaj punkt.',
-  press_face: 'Kliknij portret postaci {hero}, aby otworzyć pasek akcji.',
+  press_open_bar: 'Kliknij bohatera {name}, aby otworzyć pasek akcji.',
   press_add_supply: 'Tu widać wszystko, co bohater je i pije. Kliknij Dodaj zapas.',
   press_pick_meal: 'Mocniejsze jedzenie jest zjadane pierwsze. Kliknij {press}.',
   press_pick_food: 'Bohater ma już zapas. Kliknij {press}.',

@@ -336,7 +336,8 @@ const cases = {
     return e && e.why === 'landed' ? null : 'a windup Silenced mid-cast ended ' + JSON.stringify(e);
   }),
   'ranged-off-melee-holds': (M) => withSpells(M, [RING, BLAST], { rat: 't_ring', slime: 't_blast' }, () => {
-    const k = H(M, 1, 13, 3, 'tank');
+    /* (its Distance 2: a tank placed as a ranged hero, the planted fault, stays beside its monster at 1 and walks off at 2) */
+    const k = H(M, 1, 13, 3, 'tank', { dist: 2 });
     /* the ranger HOLDS (chase off, distance 1): only the mark can move it */
     const b = H(M, 2, 17, 5, 'ranger', { chase: false, dist: 1, target: 11 });
     const r = mon(M, 10, 0, 14, 3, { target: 1, hp: 99999, maxHp: 99999 });

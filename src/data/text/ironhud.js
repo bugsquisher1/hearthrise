@@ -279,6 +279,7 @@ export const IRONHUD_TEXT = Object.freeze({
   rejoin: 'Rejoin Party',
   rejoin_anyway: 'Rejoin Anyway',
   rejoin_gap: { one: '{name} is {count} Level below the recommended minimum.', other: '{name} is {count} Levels below the recommended minimum.' },
+  /* a phone keeps the Action Bar in the hero's sheet: the lesson's first press there */
   coach_spot_empty: 'an empty slot',
   coach_food_when: 'Open Supplies and set {item} to {pct}% health.',
   coach_food_when_both: 'Open Supplies and set {item} and {other} to {pct}% health.',

@@ -1,0 +1,42 @@
+{
+ "groups": {
+  "ash": {
+   "slots": 16,
+   "description": "a single outdoor prop from the burned walled gardens of a dark castle for a dark fantasy medieval pixel art hunting game, high top-down three quarter view from above, charred black, cold greys and pale ash with a little dull ember orange, light from the upper left, one dark outline, worn and dirty, nothing bright, big clear shape, hard edged flat shades, no text, no glow, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/wk_charred_beams.png",
+    "styles/mg_carved_stone.png",
+    "styles/th_mossy_rocks.png"
+   ],
+   "items": {
+    "dead_roses": "a dead burned rose bush, black thorny stems with a few grey ash flowers",
+    "urn": "a tall carved stone garden urn, scorched black, full of ash",
+    "bench": "a cracked stone garden bench, one end fallen, soot stained",
+    "ember_bed": "a small patch of cracked black burned earth with dull orange embers glowing in the cracks",
+    "column": "a broken stub of a fluted stone column with a fallen piece beside it",
+    "sundial": "a scorched stone garden sundial on a short pillar",
+    "burned_stump": "a burned black tree stump with dull orange embers inside",
+    "edging": "a short curved row of old carved stone flower bed edging, half buried in pale ash"
+   }
+  },
+  "tan": {
+   "slots": 16,
+   "description": "a single outdoor prop from an old medieval leather tannery by a river for a dark fantasy medieval pixel art hunting game, high top-down three quarter view from above, dark wet wood, ox-blood red and dull tan leather, light from the upper left, one dark outline, worn and dirty, nothing bright, big clear shape, hard edged flat shades, no text, no glow, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/wk_feed_barrel.png",
+    "styles/mc_cask.png",
+    "styles/wk_stook.png"
+   ],
+   "items": {
+    "small_frame": "a small square wooden frame with a dull tan animal skin laced tight inside it",
+    "rolled_hides": "a stack of rolled brown leather hides tied with cord",
+    "horn_heap": "a heap of cut cattle horns and skulls",
+    "scraping_beam": "a sloping wooden scraping beam with a wet hide over it and a two handled knife",
+    "dye_tub": "a low round wooden tub full of dark ox-blood red dye, stains down its side",
+    "bark_basket": "a big wicker basket full of broken oak bark",
+    "drain_grate": "an iron drain grate in a square of wet stone, rust red stains round it",
+    "hanging_pelts": "three small animal pelts hanging from a short wooden rail on two posts"
+   }
+  }
+ }
+}

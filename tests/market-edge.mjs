@@ -609,7 +609,7 @@ async function run(mutation) {
       { verb: 'market_want_piece_place', intentId: uuid(), market: { slot: 'body', rarity: 'rare', min_rank: 0, max: 9 } },
       { verb: 'market_want_piece_place', intentId: uuid(), market: { slot: 'body', rarity: 'rare' } },
       { verb: 'market_want_cancel', intentId: uuid(), market: { wanted: 'not-a-uuid' } },
-      { verb: 'market_wants', market: {} },
+      { verb: 'market_wants', market: { items: ['NOT AN ID'] } },
       { verb: 'market_piece_wants', market: { pieces: ['x'] } },
     ];
     const want = ['bad_source', 'bad_qty', 'bad_price', 'missing_intent_id', 'bad_request', 'bad_deliver', 'bad_request', 'bad_request', 'bad_request',
@@ -730,6 +730,11 @@ async function run(mutation) {
     ok(!JSON.stringify(bids.body).includes(B), 'E11: the bids read names the buyer account');
     const own0 = await call(B, { verb: 'market_wants', market: { items: [ITEM] } });
     ok(own0.status === 200 && own0.body.wants && !own0.body.wants[ITEM], `E11: the buyer's own order is shown to it as a bid ${brief(own0.body)}`);
+
+    /* no item named: everything other accounts want (3160-wanted-list.sql), and an old engine's refusal is never what the page meets */
+    const all = await call(A, { verb: 'market_wants', market: {} });
+    ok(all.status === 200 && JSON.stringify(all.body.wants && all.body.wants[ITEM]) === JSON.stringify(bid) && Array.isArray(all.body.rares), `E11: everything wanted read ${brief(all.body)}`);
+    ok(!JSON.stringify(all.body).includes(B), 'E11: the whole Wanted read names the buyer account');
 
     /* a seller arrives: two units sell at once, at the order's price, into the buyer's Storage */
     const l = await call(A, { verb: 'market_list', intentId: uuid(), market: { source: 'storage', item: ITEM, qty: 2, ask_each: FLOOR } });

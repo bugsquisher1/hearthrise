@@ -497,7 +497,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    (2831), leaves the Gray Wolf Pup's kill bound (named as cut in the sidecar). ORDER: after 2930 (its rows name them). EDGE: after the engine, which
    lands the plain Klub until then. */
 /* 3124-first-adventure-hunt-sessions-catalogue (The First Adventure, 2026-12-25): 2934 is history by then and this forward file carries it whole. */
-export const OUT_NAME = '3124-first-adventure-hunt-sessions-catalogue.generated.sql';
+/* 3150-training-items-triple-hunt-sessions-catalogue (claude/project-thread-3s00ud, 2026-12-26; Tyler: a training item triples XP): 3124 is staged before it and this
+   forward file carries it whole. Only hr_training_rules.boost_pm moves, 2000 -> 3000. EDGE: this file FIRST, then the engine (the bound rises before the pay). */
+export const OUT_NAME = '3150-training-items-triple-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

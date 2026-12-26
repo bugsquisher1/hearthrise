@@ -1782,7 +1782,7 @@ The server's price at the Level (`tools/balance-program/redesign/sinks/stages.mj
 | Town shows, crier, titles, colors, rename | 1 to 10 | 1,000 to 40,000 | looks and lines |
 | Training yard, an hour | 10 | 300 + 100 a skill level (1,300 at 10, 3,300 at 30) | 30,000 skill XP, Defense 4,500 (2026-12-10) |
 | House dummy, a skill | 10, with the Homestead | 150,000, 250,000, 400,000, 600,000, gold alone | that skill trained at home with no fee |
-| Arms Master's training items | 10 | 250,000 (12 h), 450,000 (24 h) | double skill XP for its hours |
+| Arms Master's training items | 10 | 250,000 (12 h), 450,000 (24 h) | triple skill XP for its hours |
 | Farmstead, Cellar 1-3, Ironbanded Strongbox | 10 | 80,000 to 400,000, with goods | plots, longer food and draughts, Storage |
 | Bought hunting block, each hero, 2 a day | the first day | 4 then 6 h of wage: 53,616 and 80,424 at 10, 60,436 and 90,654 at 40 | 2 h of hunting |
 | Bought town work, 4 a day | the first day | 1.0, 1.5, 2.25, 3.375 h of wage | 2 h of work |

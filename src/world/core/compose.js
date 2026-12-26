@@ -427,7 +427,7 @@ function standingOf(map, book, tables, T) {
  * @param {object} map       compileMap() output
  * @param {object} book      createBook()
  * @param {{hero: {x:number,y:number,plate?:object}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
- *          units?: object[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
+ *          units?: ({x: number, y: number, anim?: string, dir?: string, diag?: string} & Record<string, any>)[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
  *          stillIdle?: boolean, edges?: {over: string|null, chosen: string|null, strong: boolean}, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null, bits?: 'full'|'less'|'off', floats?: any[], fx?: any[], ambientSwap?: Object<string, string>|null}} state
  *                           hero in tile coords (fractional while moving); t = ms clock for idle clips; stillIdle: idle clips hold frame 0;
@@ -744,7 +744,7 @@ export function composeFrame(map, book, state, view, tables, T) {
   return { heroBuilding: heroId, decals, shadows, contacts, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
     plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
-    atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits }) : null };
+    atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true, bits: state.bits, units: state.units }) : null };
 }
 
 /** The things drawn under art pixel (X, Y) in `list` (composeFrame's answer), top-most first: what stands on the art (an ambient object with its own shade, as

@@ -85,7 +85,7 @@ function chest(o = {}) {
 /* The hero's plan for when a hunt ends and the yard's quotes, as hr_hunt_after_section and hr_training_section answer them (alpha-windows AW-35's). */
 const AFTER = Object.freeze({ choice: 'train', skill: 'melee', grace_s: 60, job: null, now: null, last: null });
 const TRAINING = Object.freeze({ skills: ['melee', 'ranged', 'magic', 'defense'], max_hours: 12,
-  quotes: ['melee', 'ranged', 'magic', 'defense'].map((skill) => ({ skill, level: 12, fee_h: 122 })), rate: { xp_h: 30000, xp_h_item: 60000, boost_pm: 2000, min_level: 10, level: 12 } });
+  quotes: ['melee', 'ranged', 'magic', 'defense'].map((skill) => ({ skill, level: 12, fee_h: 122 })), rate: { xp_h: 30000, xp_h_item: 90000, boost_pm: 3000, min_level: 10, level: 12 } });
 /* The Tower's section (the window needs it: the Tower window is the Catacombs' home). */
 const towerSection = (o = {}) => ({ hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 },
   pays: { xp_pm: 375, coin: false, drops: false, bestiary: false, death_loss_pm: 0, blessings: false, stamina: true },

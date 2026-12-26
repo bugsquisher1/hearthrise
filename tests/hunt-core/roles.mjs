@@ -308,6 +308,27 @@ const cases = {
     if (!M.grid.los(inst.grid, { x: r.spot[0], y: r.spot[1] }, own)) return 'no line of sight from the spot';
     return gapOf(inst, r.spot[0], r.spot[1]) >= 2 ? null : 'the spot is next to a monster';
   },
+  /* DISTANCE 1 (Tyler 2026-12-26: a javelin and shield set to 1 "is still at a distance"): every ranged role walks to a tile beside its target and
+     stands there, in range or not when it sets out; at 2 it keeps off every monster; with no free tile beside it, it attacks from where it is. */
+  'ranged-distance-one-is-beside-its-target': (M) => {
+    for (const role of ['skirmisher', 'ranger', 'mage', 'healer']) for (const from of [14, 18]) {
+      const k = H(M, 1, 10, 5, 'tank'); const r = H(M, 2, from, 5, role, { dist: 1 }); const e = E(M, 3, 0, 11, 5, 1);
+      const inst = fight(M, [k, r, e]);
+      place(M, inst);
+      if (!r.goal || Math.max(Math.abs(r.goal[0] - e.x), Math.abs(r.goal[1] - e.y)) !== 1) return role + ' at distance 1, from (' + from + ', 5), walks to ' + JSON.stringify(r.goal) + ', not beside its target at (11, 5)';
+      const h = H(M, 2, 12, 4, role, { dist: 1 }); const at = fight(M, [H(M, 1, 10, 5, 'tank'), h, E(M, 3, 0, 11, 5, 1)]);
+      place(M, at);
+      if (h.path.length) return role + ' at distance 1 leaves the tile beside its target';
+      const f = H(M, 2, 12, 4, role, { dist: 2 }); const far = fight(M, [H(M, 1, 10, 5, 'tank'), f, E(M, 3, 0, 11, 5, 1)]);
+      place(M, far);
+      if (!f.spot || gapOf(far, f.spot[0], f.spot[1]) < 2) return role + ' at distance 2 stays beside a monster';
+    }
+    const r = H(M, 2, 14, 5, 'skirmisher', { dist: 1 });
+    const ring = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && (dx !== -1 || dy)) ring.push([11 + dx, 5 + dy]);
+    const inst = fight(M, [H(M, 1, 10, 5, 'tank'), r, E(M, 3, 0, 11, 5, 1), ...ring.map(([x, y], i) => E(M, 4 + i, 0, x, y, 1))]);
+    r.tmode = 'follow'; place(M, inst); r.target = 3; r.goal = null; r.path = []; r.aiMs = 0; place(M, inst);
+    return r.path.length && r.target === 3 ? 'crowded out of its target in range, it walks off' : null;
+  },
   /* RO-07: two ranged heroes on one target never claim one tile. */
   'two-rangers-two-spots': (M) => {
     const k = H(M, 1, 11, 3, 'tank');
@@ -731,6 +752,8 @@ const cases = {
 };
 
 const mutants = [
+  { name: 'distance 1 keeps off every monster again', case: 'ranged-distance-one-is-beside-its-target',
+    edits: [['src/core/hunt/roles.js', 'if (h.dist === 1) { closeQuarters(inst, h, tgt, marked); return; }', '']] },
   { name: '[spell-content] a dropped staff plays the Mage again', case: 'every-magic-weapon-has-a-discipline',
     edits: [['src/data/wave3-uniques.js', "weaponType:'magic',discipline:'restoration',twoHanded:true,", "weaponType:'magic',twoHanded:true,"]] },
   { name: '[spell-content] the Banishing Censer names no discipline', case: 'every-magic-weapon-has-a-discipline',

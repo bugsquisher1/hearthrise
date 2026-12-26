@@ -19,7 +19,7 @@ export const TRAINING_TEXT = Object.freeze({
   lead_run_left: '{name} is training {skill} and stops in {time}.',
   lead_run_gold: '{name} is training {skill} until the gold runs out in {time}.',
   press_start_fee: 'Start Training ({gold} gp/h)',
-  gear_use_left: 'Use {item} at 200% XP ({time} left)',
+  gear_use_left: 'Use {item} at 300% XP ({time} left)',
   /* under the yard's Level: what it is and when it opens, alone in the window */
   lead_locked: 'The Training Yard opens at Level {level} and trains a skill for gold.',
 
@@ -32,7 +32,7 @@ export const TRAINING_TEXT = Object.freeze({
   /* The picked skill's quote, every number the server's. */
   fee: '{gold} gp/h',
   xp: '{xp} {skill} XP/h',
-  xp_item: '{xp} {skill} XP/h at 200%',
+  xp_item: '{xp} {skill} XP/h at 300%',
   /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
   to_level: '{skill} {level} within {hours}',
   max_hours: 'Max session: {hours}h',
@@ -136,7 +136,7 @@ export const TRAINING_TEXT = Object.freeze({
   an_title: 'Training',
   an_level: '{skill} Level {level}',
   an_xp_h: '{skill} XP/h',
-  an_xp_h_item: '{xp} at 200%',
+  an_xp_h_item: '{xp} at 300%',
   an_fee_h: 'Fee',
   an_fee_house: 'None at home',
   an_paid: 'Total Paid',

@@ -208,6 +208,11 @@ async function checks(overrides, shots, opts) {
         const ask = await page.evaluate(() => { const m = document.querySelector('.hw-menu'); return m ? m.textContent : ''; });
         if (!/Deposit Custom Quantity/.test(ask) || moves().length !== 2) fails.push('ST-7 Ctrl and a press asked ' + JSON.stringify(ask) + ', sent ' + JSON.stringify(moves().slice(2)));
         await page.keyboard.press('Escape');
+        await page.focus(cell('oak_log'));
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(200);
+        if (!(await page.$(B + '.hw-pocket.is-cur'))) fails.push('ST-7 CONTROL: an arrow key picks no item in the bag');
+        if (await details()) fails.push('ST-7 an arrow key opened Item Details over the bag');
         await go(page, cell('oak_log'), { button: 'right' });
         const menu = await page.$$eval('.hw-menu .hw-mi', (l) => l.map((e) => e.textContent));
         if (menu.slice(0, 3).join() !== 'Deposit,Deposit Custom Quantity,Item Details' || menu.includes('Select')) fails.push('ST-7 the item\'s menu starts ' + JSON.stringify(menu.slice(0, 4)));
@@ -308,7 +313,8 @@ const MUTANTS = [
   ['ST-1 Deposit Materials goes with Storage', 'src/shell/windows/inventory/store-row.js', "const town = st.loaded && !outHunting(st.cs), beside = town && !!ctx.wm && ctx.wm.openIds().includes('storage')", "const town = st.loaded && !outHunting(st.cs) && !!ctx.wm && ctx.wm.openIds().includes('storage'), beside = town"],
   ['ST-7 a press on the bag opens Item Details beside Storage', 'src/shell/windows/inventory/item-acts.js', 'if (st.door && actAtStore(', 'if (false && actAtStore('],
   ['ST-7 a deposit forgets the open chest', 'src/shell/windows/storage.js', "dir === 'deposit' ? countedChest() : null)", 'null)'],
-  ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],
+  ['ST-7 an arrow key opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],
+  ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '  const id = sc.menu ? sc.menu.was : sc.cursor;   // a stack\'s menu stands alone: Item Details never opens under it with the same presses\n  if (st.door && sc.look !== id) return null;', '  const id = sc.cursor;'],
   ['ST-7 Item Details comes back with Storage', 'src/shell/windows/inventory/store-side.js', 'if (st.door) { look(sc, null); return; }', 'if (st.door) return;'],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];

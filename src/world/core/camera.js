@@ -5,7 +5,7 @@
 // scaling seems off"). Every art pixel is DENSITY CSS px square in town, the
 // cottage and the cellar alike — the size of the shell's item icons and gear
 // figure: x2 on the desktop and on the phone, x3 only on a window wider than
-// WIDE_CSS. It is read off the WINDOW, once per screen class, never per scene
+// WIDE_CSS and at least HIGH_CSS high (an ultrawide keeps x2). It is read off the WINDOW, once per screen class, never per scene
 // or per room: there is no fitted zoom. In device px that is
 // z = round(density x devicePixelRatio), a whole number so every art pixel
 // stays square. A room smaller than the view is centred with darkness around
@@ -57,22 +57,28 @@ import { PHONE_ZOOM } from '../../data/world/view-zoom.js';
 export const DENSITY = GRIDS.base.density;
 /** A window wider than this (CSS px) draws each base art pixel GRIDS.base.wideDensity CSS px square. */
 export const WIDE_CSS = 2400;
+/** ...when it is at least this high too. AN ULTRAWIDE (Tyler 2026-12-26: a 2560x911 hunt at x3 stood its back heroes under the action bar,
+    where 1920x911 beside it drew x2) is wide and no taller than an ordinary screen: it draws the ordinary step and shows more ground at its sides. */
+export const HIGH_CSS = 1200;
+
+/** Is a window `w` x `h` CSS px an ultrawide: wider than WIDE_CSS, lower than HIGH_CSS? */
+export const isUltrawide = (w, h) => (w || 0) > WIDE_CSS && h < HIGH_CSS;
 
 /**
  * Device pixels per art pixel for a window `innerWidth` CSS px wide at `dpr`, on art grid `grid`
- * (a GRIDS row; the base grid when absent). Never fitted to a scene or a room.
+ * (a GRIDS row; the base grid when absent), `innerHeight` CSS px high (not said: high enough for its width). Never fitted to a scene or a room.
  * `pick`: THE VIEWER'S TOWN ZOOM (Tyler 2026-10-26, "a bit too zoomed in"; src/data/world/view-zoom.js),
  * CSS px per base art px, chosen by the player, never by the map. A whole pick is rounded to whole device px
  * like the screen class's (x1 at DPR 1.25 stays crisp at 1); a fractional one is kept as chosen: x1.5 at DPR 1
  * is 1.5 device px per art px, drawn nearest-neighbour (blitPlan keeps its uneven columns fixed to the world).
  */
-export function zoomFor(innerWidth, dpr, grid, pick) {
+export function zoomFor(innerWidth, dpr, grid, pick, innerHeight = Infinity) {
   const g = grid || GRIDS.base;
   if (Number.isFinite(pick) && pick > 0) {
     const z = (pick * (dpr || 1)) / (g.scale || 1);
     return Number.isInteger(pick) || Math.abs(z - Math.round(z)) < 1e-6 ? Math.max(1, Math.round(z)) : z;
   }
-  const css = (innerWidth || 0) > WIDE_CSS ? g.wideDensity : g.density;
+  const css = (innerWidth || 0) > WIDE_CSS && !isUltrawide(innerWidth, innerHeight) ? g.wideDensity : g.density;
   return Math.max(1, Math.round(css * (dpr || 1)));
 }
 
@@ -331,10 +337,11 @@ export const AUTO_WIDE_TILES = 7.5;
 /**
  * The CSS px per base art px a hunt draws at with no pick: AUTO_CLOSE, `base` or the wide step under it, for an uncovered World `ow` x `oh`
  * CSS px, the hero and its fight (tiles). `over`: the CSS px of World above the medallion when a party may be drawn one step out
- * (AUTO_WIDE_TILES), else null. Pure; the backend holds a change a moment and fades across it.
+ * (AUTO_WIDE_TILES), else null. `closeIn` false (an ultrawide): never the close-up, which its width alone would let in. Pure; the backend holds a change a moment and fades across it.
  */
-export function autoHuntZoom(ow, oh, hero, fight, base, over = null) {
+export function autoHuntZoom(ow, oh, hero, fight, base, over = null, closeIn = true) {
   if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;
+  if (!closeIn) return base;
   const tile = 32 * AUTO_CLOSE;   // CSS px per base tile at the close-up
   const cw = ow / tile, ch = oh / tile;
   if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;

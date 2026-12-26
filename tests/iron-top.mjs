@@ -223,7 +223,7 @@ async function huntRule({ fails, open, shot, runs }) {
     const at = await tipAt(), by = await o.page.evaluate(() => { const c = document.querySelector('.is-hunt-topbar.is-coach-beside > .hs-pointer'), r = document.querySelector('[data-coach-ring]'); if (!c || !r) return null; const a = c.getBoundingClientRect(), b = r.getBoundingClientRect(); return [a.left < b.right && a.right > b.left, Math.round(b.top - a.bottom)]; });
     if (at !== 'the fight over bar 5' || !by || !by[0] || by[1] < 0 || by[1] > 24) fails.push('IT-11 a tip that names a slot stands ' + at + ', over it and px above: ' + JSON.stringify(by));
     /* ...and one that names no control has its places by the Party and the Analyzer: from here on this card rings nothing */
-    await o.page.evaluate(() => { const E = Element.prototype, was = E.setAttribute; E.setAttribute = function (k, v) { if (k !== 'data-coach-ring') was.call(this, k, v); }; for (const e of document.querySelectorAll('[data-coach-ring]')) e.removeAttribute('data-coach-ring'); });
+    await o.page.evaluate(NO_RING);
     const tips = [await tipAt()];
     await details(true);
     tips.push(await tipAt());
@@ -314,21 +314,30 @@ async function huntRule({ fails, open, shot, runs }) {
   await o.ctx.close();
 }
 
+/* a card that names no control: from here on the page rings nothing, so the card stands in its column, not beside a press */
+const NO_RING = () => { const E = Element.prototype, was = E.setAttribute; E.setAttribute = function (k, v) { if (k !== 'data-coach-ring') was.call(this, k, v); }; for (const e of document.querySelectorAll('[data-coach-ring]')) e.removeAttribute('data-coach-ring'); };
+
 /* a tip in town waits while a window stands in its place, and a slot that comes under a pointer nobody moved opens no tooltip */
 async function tipRule({ fails, open }) {
   /* 1280 wide: Supplies stands in the middle of the screen, and from 1366 up it is clear of the tip */
   const o = await open({ ...VIEW, viewport: { width: 1280, height: 768 }, before: iron, oneHero: true, mutateEnv: inTown });
   const tip = () => o.page.$eval('.hs-launchers > .hs-pointer', (e) => getComputedStyle(e).visibility + ', arrow ' + getComputedStyle(e, '::before').display).catch(() => 'none');
   const slot = () => o.page.$eval('.hb-tip', (e) => e.classList.contains('is-on'));
+  /* what the page rings, and how far the card's point is from its middle, px */
+  const names = () => o.page.evaluate(() => { const ring = [...document.querySelectorAll('[data-coach-ring]')].find((e) => e.getClientRects().length), card = document.querySelector('.hs-launchers > .hs-pointer'); if (!ring || !card) return 'nothing';
+    const a = card.getBoundingClientRect(), r = ring.getBoundingClientRect(), side = card.getAttribute('data-side'), at = parseFloat(getComputedStyle(card, '::before')[side === 'left' || side === 'right' ? 'top' : 'left']) + 5;
+    return side + ' ' + Math.round(side === 'left' || side === 'right' ? a.top + at - (r.top + r.height / 2) : a.left + at - (r.left + r.width / 2)); });
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hs-launchers > .hs-pointer') && !!document.querySelector('.hi-bar .is-empty'), null, 8000))) { fails.push('IT-8 no tip in town'); await o.ctx.close(); return; }
   await o.page.waitForTimeout(700);
-  const free = await tip();
+  const free = await tip(), named = await names();
   await o.page.click('.hi-sup', { timeout: 3000 }).catch(() => {});
   await o.page.waitForTimeout(500);
-  const box = await boxes(o.page, { supplies: '.hi-supwin.is-open' }), covered = await tip();
+  const box = await boxes(o.page, { supplies: '.hi-supwin.is-open' }), covered = await tip(), hushed = await names();
   await o.page.keyboard.press('Escape');
   await o.page.waitForTimeout(500);
   if (free !== 'visible, arrow block' || !box.supplies || !/^hidden/.test(covered) || (await tip()) !== free) fails.push('IT-8 the tip is ' + free + ', under Supplies ' + covered + ' and then ' + (await tip()) + ': ' + JSON.stringify(box));
+  if (!/^(top|bottom|left|right) -?\d+$/.test(named) || Math.abs(Number(named.split(' ')[1])) > 12) fails.push('IT-8 the tip\'s point is off what it names, side and px: ' + named);
+  if (hushed !== 'nothing') fails.push('IT-8 the tip waits under Supplies and its ring shows: ' + hushed);
   const at = await o.page.$eval('.hi-bar .is-empty', (e) => { const r = e.getBoundingClientRect(), d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999'; d.onclick = () => d.remove(); document.body.append(d); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await o.page.mouse.click(...at);
   await o.page.waitForTimeout(600);
@@ -380,12 +389,13 @@ async function settleRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: LOOTED }), p = o.page;
   if (o.up) await p.click('.hi-feed-chat', { timeout: 6000 }).catch(() => {});
   if (!o.up || !(await wait(p, () => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)') && !!document.querySelector('.is-hunt-topbar > .hs-pointer') && document.querySelectorAll('.hi-feed-l.is-loot > li').length === 6, null, 8000))) { fails.push('IT-20 no hunt with Chat, a tip and six kinds of loot'); await o.ctx.close(); return; }
+  await p.evaluate(NO_RING);   // beside its slot over the bar it asks the list for no room (Tyler 2026-12-25)
   await p.addStyleTag({ content: '.hi-analyzer { min-height: 470px !important; } [data-hs-widget="party"] { padding-bottom: 80px; }' });
   const seen = [];
   for (let i = 0; i < 6; i++) {
     await p.waitForTimeout(i ? 250 : 900);
     const b = await boxes(p, { feed: '.hi-feed', chat: '[data-hs-win="chat"]', tip: '.is-hunt-topbar:not(.is-coach-waiting) > .hs-pointer' });
-    seen.push(!b.feed || !b.chat || !b.tip ? 'missing ' + JSON.stringify(b) : (b.chat.l > 683 ? 'Chat right' : 'Chat left') + (b.feed.b > 768 ? ', the list ends at ' + b.feed.b : '') + (over(b.tip, b.feed) ? ', the tip on the list' : ''));
+    seen.push(!b.feed || !b.chat || !b.tip ? 'missing ' + JSON.stringify(b) : (b.chat.l > 683 ? 'Chat right' : 'Chat left') + (b.feed.b > 768 ? ', the list ends at ' + b.feed.b : '') + (over(b.tip, b.feed) ? ', the tip on the list' : '') + (await p.$('.is-short') ? '' : ', the list keeps its lines'));
   }
   await shot(p, 'settled');
   if (seen.some((x) => x !== 'Chat right')) fails.push('IT-20 Chat, a tip and the loot list at 1366: ' + seen.join(' | '));
@@ -1519,10 +1529,10 @@ const MUTANTS = [
   ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],
   ['IT-3 the feed steps out from under a window', 'src/shell/hud-room.js', 'const left = onBar || kept ? null : to;', 'const left = onBar ? null : to;'],
   ['IT-8 the tip lies over Supplies', 'src/shell/hud-room.js', "...worldHud.querySelectorAll('.hi-supwin.is-open')", ''],
-  ['IT-8 the tip\'s arrow points at the gold', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(', 'const tip = hangFromRing('],
+  ['IT-8 the tip\'s arrow points past what it names', 'src/shell/iron-tip.js', "side: 'bottom', tip: inside(mid - x, 14, w - 14)", "side: 'bottom', tip: 14"],
   ['IT-8 a slot under a still pointer opens its tooltip', 'src/shell/widgets/iron-layers.js', "if (ev.type === 'mouseover' && still)", 'if (false)'],
   ['IT-11 a tip with no room is drawn all the same', 'src/styles/iron-hud.css', ':is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }', '.is-coach-waiting > .hs-launchers > .hs-pointer { visibility: hidden; }'],
-  ['IT-11 a waiting tip\'s ring stays', 'src/shell/launcher-coach.js', " && !r.querySelector('.is-coach-waiting')", ''],
+  ['IT-8 a waiting tip\'s ring stays', 'src/shell/launcher-coach.js', " && !r.querySelector('.is-coach-waiting')", ''],
   ['IT-11 a tip knows one column', 'src/shell/hud-room.js', 'was.far ? [far, near] : [near, far]', '[near]'],
   ['IT-11 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
   ['IT-11 Show Loot breaks in two', 'src/styles/iron-hud.css', 'color: var(--k-title); white-space: nowrap; }', 'color: var(--k-title); } :root[data-ui="iron"] .hi-feed-ground > .hh-tool { min-width: 124px; }'],

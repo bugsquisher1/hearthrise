@@ -165,19 +165,19 @@ export function mountContextMenu(ctx, roots, providers) {
     return true;
   }
 
-  function onContext(e, resolve) {
+  function onContext(e, resolve, show) {
     const target = resolve(e);
     if (!target) return;
-    if (open(target, { x: e.clientX, y: e.clientY })) { e.preventDefault(); e.stopPropagation(); }
+    if (show(target, { x: e.clientX, y: e.clientY })) { e.preventDefault(); e.stopPropagation(); }
   }
-  function onDown(e, resolve) {
+  function onDown(e, resolve, show) {
     if (!e.pointerType || e.pointerType === 'mouse') return;
     const target = resolve(e);
     if (!target) return;
     const x = e.clientX, y = e.clientY;
     start = { x, y };
     view.clearTimeout(press);
-    press = view.setTimeout(() => { if (open(target, { x, y })) swallowUntil = Date.now() + 800; }, LONG_PRESS_MS);
+    press = view.setTimeout(() => { if (show(target, { x, y })) swallowUntil = Date.now() + 800; }, LONG_PRESS_MS);
   }
   function onUp() { view.clearTimeout(press); }
   /* A finger that moves is scrolling or dragging, not pressing. */
@@ -187,9 +187,10 @@ export function mountContextMenu(ctx, roots, providers) {
     if (Date.now() < swallowUntil && !(e.target.closest && e.target.closest('.hw-menu'))) { e.preventDefault(); e.stopPropagation(); swallowUntil = 0; }
   }
 
-  function attach(el, resolve) {
-    const c = (e) => onContext(e, resolve);
-    const d = (e) => onDown(e, resolve);
+  /* `show(target, at)`: what opens on it, true once it does; the player's and the monster's menu unless told (watch-doors.js itemMenus) */
+  function attach(el, resolve, show = open) {
+    const c = (e) => onContext(e, resolve, show);
+    const d = (e) => onDown(e, resolve, show);
     el.addEventListener('contextmenu', c);
     el.addEventListener('pointerdown', d);
     el.addEventListener('pointerup', onUp);

@@ -97,6 +97,7 @@ import { pressAccount } from './_bar.mjs';
 import WARRENS from '../src/data/world/maps/coppercap_warrens.js';
 import CELLAR from '../src/data/world/maps/mill_cellar.js';
 import SEWER from '../src/data/world/maps/millrace_sewer.js';
+import WICKSTEAD from '../src/data/world/maps/wickstead.js';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { SHOWPIECES } from '../src/data/world/town/sites.js';
 import { at as planAt } from '../src/data/world/town/plan.js';
@@ -466,14 +467,16 @@ const edgePixels = (page, v, past) => page.evaluate(([canvasBox, artBox, past, t
 async function huntVoid(browser, base) {
   const fails = [];
   /* each spot on its own mount: the hunt scene walks a moved unit tile by tile (it never jumps one), so a pushed pose is not where the hero stands */
-  for (const [tag, vp] of SIZES) for (const [spot, at] of [['the start tile', CELLAR.start], ['the east corner', CELLAR_EAST]]) {
-    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(at));
+  for (const [tag, vp] of SIZES) for (const [spot, at, ground, map] of [['the start tile', CELLAR.start, 'mill_cellar', CELLAR], ['the east corner', CELLAR_EAST, 'mill_cellar', CELLAR],
+    /* the Cellar's new art ends in black rock, so a black band past it reads as bright as its edge (2026-12-25): Wickstead's snow is where a band shows */
+    ['Wickstead\'s west edge', WICKSTEAD.start, 'wickstead', WICKSTEAD]]) {
+    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(at, ground));
     try {
-      const ok = up && await wait(page, ([x, y]) => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === 'mill_cellar' && t.hunt && t.hunt.hero
-        && t.hunt.hero.x === x && t.hunt.hero.y === y && document.querySelector('[data-hs-widget="party"]'); }, at);
-      if (!ok) { fails.push('WC-11 [' + tag + '] the Mill Cellar hunt did not mount with the hero on ' + spot); continue; }
+      const ok = up && await wait(page, ([x, y, id]) => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === id && t.hunt && t.hunt.hero
+        && t.hunt.hero.x === x && t.hunt.hero.y === y && document.querySelector('[data-hs-widget="party"]'); }, [...at, ground]);
+      if (!ok) { fails.push('WC-11 [' + tag + '] the hunt in ' + ground + ' did not mount with the hero on ' + spot); continue; }
       await page.waitForTimeout(450);
-      const v = await huntView(page, at, CELLAR);
+      const v = await huntView(page, at, map);
       fails.push(...framed(v, 'WC-11 [' + tag + '] ' + spot));
       const past = [v.art[0] - v.canvas[0], v.art[1] - v.canvas[1], v.canvas[2] - v.art[2], v.canvas[3] - v.art[3]].map((d) => Math.max(0, Math.round(d)));
       /* the camera stops on the map (Coordinator 2026-12-09, camera.js): on an axis the art spans the uncovered World (the canvas
@@ -485,6 +488,7 @@ async function huntVoid(browser, base) {
       }
       /* only a panel on the right shows World past that edge, and on a phone the Mill Cellar has none since its tips went (2026-12-25) */
       if (at === CELLAR_EAST && (vp.width > 1024 || v.inset.right) && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
+      if (map === WICKSTEAD && vp.width > 1024 && !(past[0] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: Wickstead shows no World past its west edge (' + past.join(', ') + '), so no lit edge is read');
       /* the edge carries on past the art: the tile just past each edge is at least EDGE_CARRIES as bright as the tile just inside it
          (the old void was 60% of the cellar's dark rock, a forest's a fraction), so no seam and no black band */
       for (const [side, band] of await edgePixels(page, v, past)) {
@@ -1024,6 +1028,7 @@ async function checks(overrides, pages = null) {
    x2 too (no longer the wide x3). On the phone (922x423) there is no control and the screen class's x2 stays.
    IN A HUNT + COMES ALL THE WAY BACK (owner 2026-12-22, the Mill Cellar): at 2560 px the hunt opens at its own x3; − draws x1 and +
    draws x3 again, with + off there (it stopped at x2, + off, and the hunt's own framing never came back).
+   AN ULTRAWIDE (Tyler 2026-12-26, his 2560x911): the hunt opens at x2, as 1920x911 does; − draws x1, + the x2 again.
    UNDER ?ui=iron THE CONTROL HAS ONE SPOT (owner 2026-12-22, the + and − adrift in the World once the Analyzer folded): − then + on the
    players-online line, the − at the dock's left end, in town and in a hunt at 1366x768 and 1920x1080, and folding the Analyzer moves neither. */
 const TAP_AT = { x2: [11, 12], x1: [13, 12] };   // the arrival yard, south of the stand (a new tile per zoom: the hero stands on the last)
@@ -1084,25 +1089,26 @@ async function townZoom(browser, base) {
     if (errors.length) fails.push('WC-8 console errors (' + tag + '): ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
-  {
-    const { ctx, page, errors, up } = await playOne(browser, base, { width: 2560, height: 1271 }, cellarEnv(CELLAR.start));
+  for (const [height, own] of [[1271, 3], [911, 2]]) {
+    const at = 'hunt 2560x' + height;
+    const { ctx, page, errors, up } = await playOne(browser, base, { width: 2560, height }, cellarEnv(CELLAR.start));
     const hunt = up && await wait(page, () => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === 'mill_cellar'; });
-    if (!hunt) fails.push('WC-8 the Mill Cellar hunt did not mount at 2560');
+    if (!hunt) fails.push('WC-8 the Mill Cellar hunt did not mount: ' + at);
     else {
       await page.waitForTimeout(450);
       const plusOff = () => page.evaluate(() => document.querySelector('.world-zoom [data-zoom="1"]').disabled);
       const opens = await zoomNow(page);
-      if (opens !== 3) fails.push('WC-8 [hunt 2560] the hunt opens at x' + opens + ', want its own x3');
+      if (opens !== own) fails.push('WC-8 [' + at + '] the hunt opens at x' + opens + ', want its own x' + own);
       await press(page, '.world-zoom [data-zoom="-1"]');
       await settle(page);
-      if ((await zoomNow(page)) !== 1) fails.push('WC-8 [hunt 2560] − drew x' + (await zoomNow(page)) + ', want x1');
+      if ((await zoomNow(page)) !== 1) fails.push('WC-8 [' + at + '] − drew x' + (await zoomNow(page)) + ', want x1');
       await press(page, '.world-zoom [data-zoom="1"]');
       await settle(page);
       const back = await zoomNow(page);
-      if (back !== opens) fails.push('WC-8 [hunt 2560] + came back to x' + back + ', not to the x' + opens + ' the hunt opened at');
-      if (!(await plusOff())) fails.push('WC-8 [hunt 2560] + is still on at the hunt\'s own zoom');
+      if (back !== opens) fails.push('WC-8 [' + at + '] + came back to x' + back + ', not to the x' + opens + ' the hunt opened at');
+      if (!(await plusOff())) fails.push('WC-8 [' + at + '] + is still on at the hunt\'s own zoom');
     }
-    if (errors.length) fails.push('WC-8 console errors (hunt 2560): ' + errors.slice(0, 3).join(' | '));
+    if (errors.length) fails.push('WC-8 console errors (' + at + '): ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
   const spot = (page) => page.evaluate(() => {
@@ -1298,6 +1304,12 @@ const MUTANTS = [
   ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
 
+/* Two layers keep the World still as a window docks: the shell counts no window in the room it hands over, and a town whose hero stands takes no new room
+   (canvas-backend.js, WC-15). Either alone holds it, so the planted fault takes both. */
+const COMPANION = {
+  'a docked window takes the World again (WC-3)': ['src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
+};
+
 async function main() {
   if (!process.argv.includes('--mutate')) {
     /* --page NAME: that page's rules alone (a lane reading its own) */
@@ -1309,7 +1321,7 @@ async function main() {
     process.exit(fails.length ? 1 : 0);
   }
   /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs); the nightly proves them all. */
-  const MINE = scopedMutants('tests/window-camera.mjs', MUTANTS);
+  const MINE = scopedMutants('tests/window-camera.mjs', MUTANTS, { companion: Object.fromEntries(Object.entries(COMPANION).map(([k, v]) => [k, [v[0]]])) });
   if (!MINE.length) process.exit(0);
   /* a name that tags no rule, or a page no rule reads, is a harness slip: never a quiet full run, never a page left unproved */
   const untagged = MINE.filter(([name]) => !pagesOf(name)).map(([name]) => name);
@@ -1323,9 +1335,13 @@ async function main() {
   /* --only TEXT: just the mutants whose name holds it (a lane re-proving its own) */
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
   for (const [name, file, from, to] of MINE.filter((m) => !only || m[0].includes(only))) {
-    const text = await readFile(join(ROOT, file), 'utf8');
-    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) }, pagesOf(name))), counts));
+    const over = {}, lost = [];
+    for (const [f, a, b] of [[file, from, to]].concat(COMPANION[name] ? [COMPANION[name]] : [])) {
+      const text = over[f] || await readFile(join(ROOT, f), 'utf8');
+      if (text.includes(a)) over[f] = text.replace(a, b); else lost.push(f);
+    }
+    if (lost.length) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + lost.join()); counts.harness++; continue; }
+    console.log(report(name, await judge(() => checks(over, pagesOf(name))), counts));
   }
   console.log(exitOf(counts) ? 'window-camera --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'window-camera --mutate: ' + counts.caught + '/' + counts.caught + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));

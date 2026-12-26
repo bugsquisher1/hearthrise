@@ -83,6 +83,8 @@ const SOURCE_SHEET = 'tokens.css';
 const BIG_HUNTS = 'the Hunts window on a 2560 x 1440 screen takes the larger type scale (tokens.css --big-*); that window alone';
 const TOWER_SHAFT = 'the Burning Tower\'s shaft: one picture zoomed as a whole to whole device px (--art-z); what stands on it is measured in the picture\'s own px, and its words are divided by that zoom so they keep the size of those beside it';
 const COMPONENT_SCOPED = {
+  '--hi-room @ :root[data-phone] #panel-world .hi-bar > .hi-supwin': 'the phone look: how tall Supplies may grow in the hero\'s sheet, over the height iron-supplies measures for a bar that stands elsewhere',
+  '--art-z @ :root[data-phone] #panel-world .bt .bt-shaft': 'the phone look: the Burning Tower\'s shaft drawn at five sixths, so the whole picture fits an upright page',
   /* 'name @ selector' lets that one rule set a design token again; anywhere else it is still red */
   ...Object.fromEntries(['micro', 'small', 'body', 'lead', 'h2', 'num'].map((k) => ['--t-' + k + ' @ :root[data-ui="iron"] .hw-hunts.is-iron', BIG_HUNTS])),
   '--bt-micro @ :root[data-ui="iron"] .bt-in': TOWER_SHAFT,
@@ -94,8 +96,6 @@ const COMPONENT_SCOPED = {
   '--lamp': 'the first screens: the little light beside the servers\' line and a hero\'s activity; local to .id-servers and .id-doing',
   '--ah-aside': 'All Heroes: the panel\'s width, by the World\'s own width; local to .ah',
   '--hmap-s': 'the Hunts parchment map: its zoom, a whole number, which every picture on it is drawn at; local to .hmap, written by hunt-map.js',
-  '--art-z @ :root[data-phone] #panel-world .bt .bt-shaft': TOWER_SHAFT + '; on a phone the shaft is zoomed to the page\'s width',
-  '--hi-room': 'the Supplies window on a phone: how tall its list of rules may stand on that screen; local to .hi-supwin, read by .hi-rules in iron-hud.css',
   '--hi-slot': 'the Hunting HUD\'s action bar: one slot\'s side, which its groups and second row are cut from; local to .hi-bar',
   '--hi-sup': 'the Hunting HUD\'s action bar: one supply socket\'s side; local to .hi-bar',
   '--hi-core': 'the Hunting HUD\'s action bar: the medallion\'s room between the groups; local to .hi-bar',

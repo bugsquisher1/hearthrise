@@ -9,7 +9,7 @@
 //   tank       holds with a monster on him, on open ground (a step or two off a wall
 //              while a full box walks in); else steps toward the nearest (RO-01)
 //   Melee DPS  a free slot by the tank's target; never pulls or holds (RO-03)
-//   ranged     a claimed spot at its distance from its OWN target (RO-04..08)
+//   ranged     a claimed spot at its distance from its OWN target (RO-04..08); at distance 1 a tile beside it (closeQuarters)
 //   healer     as any ranged hero, on a tile it can also reach the pull leader from (KEEPS THE LEADER IN REACH, below)
 //   kiters     chase off AND distance > 1 (RO-09): step off a monster in melee, away
 //              from the pack, close in when nothing is in range (RO-10..13)
@@ -428,6 +428,7 @@ function rangedPos(inst, h, mons, marked) {
   if (!tgt) return;
   const want = h.dist;
   const living = foesOf(inst, sideOf(h));
+  if (h.dist === 1) { closeQuarters(inst, h, tgt, marked); return; }
   /* STOP TO SHOOT: not walking to a spot, its target in range and no farther than its band's far edge, no monster beside it, no
      mark under it and the tile its own, it stands there and claims the tile. A target come nearer moves it no more (only a monster
      beside it does): its band is where it walks to, never a reason to walk (QA 2026-12-06 #5: a follower backed off at every pull and
@@ -495,6 +496,25 @@ function rangedPos(inst, h, mons, marked) {
   h.spot = [to[0], to[1]];
   h.goal = [to[0], to[1]];
   h.path = way.pathTo(to[0], to[1]);
+}
+
+/*
+ * DISTANCE 1 IS NEXT TO ITS TARGET (Tyler 2026-12-26: a javelin and shield set to 1 was "still at a distance"). Every other Distance keeps a ranged
+ * hero off every monster (rangedPos `valid`), so 1 stood where 3 did. At 1 it walks in as a Melee hero does (closeIn), to a free tile beside its
+ * target. Crowded out, it attacks from where it stands in range, else from the nearest tile that is. Chase off holds, as before.
+ */
+function closeQuarters(inst, h, tgt, marked) {
+  const free = (x, y) => !(marked && marked(x, y)) && standable(inst, h, tgt.pocket, x, y);
+  const own = !heroHolds(inst, h, h.x, h.y) && !(marked && marked(h.x, h.y));
+  const stand = () => { h.spot = [h.x, h.y]; clearGoal(h); };
+  if (own && atRest(h) && cheb(h, tgt) <= 1) { stand(); return; }
+  if (h.aiMs > 0) return;
+  h.aiMs = AI_REPATH_MS.melee;
+  const range2 = roleOf(h).range * roleOf(h).range;
+  let to = goToNearest(inst, h, (x, y) => cheb(tgt, { x, y }) <= 1 && free(x, y), null, SURROUND.wayRound);
+  if (!to && own && inRange(inst, h, tgt)) { stand(); return; }
+  if (!to) to = goToNearest(inst, h, (x, y) => free(x, y) && dist2({ x, y }, tgt) <= range2 && los(inst.grid, { x, y }, tgt), null, SURROUND.wayRound);
+  h.spot = to ? [to[0], to[1]] : null;
 }
 
 /* WALKING TO ITS SPOT: a ranged hero part way through a move it chose (STOP TO SHOOT, the header): it walks the move to its end. */

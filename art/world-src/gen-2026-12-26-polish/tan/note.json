@@ -1,0 +1,74 @@
+{
+ "rack": {
+  "job": "8b97544b-fe18-4bba-9c2d-b1a019ed81c5",
+  "seed": 2301,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A big upright wooden leather stretching frame, one whole tan cowhide laced tight inside it with cords, dark stains on the hide. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "vats": {
+  "job": "d9d2ed62-5224-4327-8c33-1b08f1724be1",
+  "seed": 2302,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "Three big round wooden tanning vats sunk in a low timber platform side by side, full of dark red-brown liquid, one with a hide hanging over its rim, a long stirring pole. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "workshop": {
+  "job": "7eaeb156-f2ce-48b7-a8d0-c5111befc64b",
+  "seed": 2303,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "An abandoned timber tannery workshop, facing straight to the front, a sagging shingle roof with a hole in it, wide open doors showing darkness, hides nailed on the wall, a broken shutter. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "hides": {
+  "job": "48d50edd-bfcc-472e-8594-af9559de059a",
+  "seed": 2304,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A long wooden drying rail on three posts, five animal hides of different browns and greys hanging from it side by side, seen straight from the front. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "great_vat": {
+  "job": "7f045b2e-841f-43e8-9a26-9c75a3fffa28",
+  "seed": 2305,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "One very big round wooden vat with iron hoops, brim full of dull green-brown scummy liquid, a short ladder leaning on it, stains running down its side. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "outfall": {
+  "job": "609d4761-ac54-4ff0-99ab-9da9d94d8ced",
+  "seed": 2306,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A low stone culvert mouth with an iron grate, seen straight from the front, rust red water staining the stones below it. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "gallows_hoist": {
+  "job": "f8682269-458e-40e3-b7aa-2ce3aa9741cc",
+  "seed": 2307,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall wooden hoist crane, a rope and iron hook holding a bundle of dripping wet hides. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "willow": {
+  "job": "43c868de-f6b7-44ea-ba62-dab6d1e67d88",
+  "seed": 2308,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A sick bare willow tree, a dark stained trunk, long thin drooping twigs with few yellow leaves, scraps of leather caught in it. One single thing from an old medieval leather tannery by a river, dark wet wood, ox-blood red and dull tan leather, stained and rotten in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, nothing bright, no people, no text, no glow, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

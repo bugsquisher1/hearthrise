@@ -53,7 +53,7 @@ export const COACH_TEXT = Object.freeze({
   back_to_fight: 'Close this window to continue.',
   cellar_talents_title: 'Spend a Talent Point',
   cellar_talents: 'Open Talents and spend the point.',
-  press_face: 'Press {hero}\'s portrait to open the action bar.',
+  press_open_bar: 'Press {name} to open the Action Bar.',
   press_add_supply: 'Everything the hero eats and drinks is listed here. Press Add Supply.',
   press_pick_meal: 'The stronger food is eaten first. Press {press}.',
   press_pick_food: 'The hero already carries some food. Press {press}.',

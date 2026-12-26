@@ -11,6 +11,8 @@
 //   drawSeal(canvas, rarity)            the seal alone at 22 px, for a bag square; false until its picture is here
 //   drawLedge(canvas, n, sel, tick)     the hearthstone `n` heroes stand on, coals lit under hero `sel`
 // ════════════════════════════════════════════════════════════════════════
+import { bytesOf, readsTrue } from '../../render/true-pixels.js';
+
 export const SHEET = Object.freeze([330, 98]);
 export const LEDGE_H = 14;
 /** Seconds: when the ink may show, and when nothing moves but the embers. */
@@ -50,6 +52,11 @@ function art(doc) {
 const canvasOf = (doc, w, h) => { const c = doc.createElement('canvas'); c.width = w; c.height = h; return c; };
 /* wax.png: six steps, dark to lit, of each wax (rare, epic, unique), of gilt and of silver */
 function tonesOf(doc, img) {
+  if (!readsTrue(doc)) {   // the same waxes from the page's own colors
+    const css = doc.defaultView.getComputedStyle(doc.documentElement);
+    const steps = (name) => { const c = bytesOf(css.getPropertyValue('--' + name)); return [0.3, 0.5, 0.75, 1, 1.3, 1.8].map((k) => 'rgb(' + c.map((v) => Math.min(255, Math.round(v * k))).join(',') + ')'); };
+    return { rare: steps('k-mk-rare'), epic: steps('k-mk-very'), unique: steps('k-mk-forged'), gilt: steps('k-mk-coin-3'), silver: steps('rar-common') };
+  }
   const g = canvasOf(doc, 6, 5).getContext('2d', { willReadFrequently: true });
   g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, 6, 5).data, row = (y) => Array.from({ length: 6 }, (_, x) => 'rgb(' + d.slice((y * 6 + x) * 4, (y * 6 + x) * 4 + 3).join(',') + ')');
@@ -126,12 +133,12 @@ function shardsOf(doc, r) {
   if (had) return had;
   const img = ART['seal-' + k], w = img.width, h = img.height, src = canvasOf(doc, w, h), s = src.getContext('2d', { willReadFrequently: true });
   s.drawImage(img, 0, 0);
-  const px = s.getImageData(0, 0, w, h).data;
+  const px = readsTrue(doc) ? s.getImageData(0, 0, w, h).data : null;
   const at = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2 + hash(i, 1, 77), d = 17 * (i % 3 ? 0.62 : 0.25); return [Math.cos(a) * d, Math.sin(a) * d]; });
   const parts = at.map((p) => ({ c: canvasOf(doc, w, h), vx: p[0] * 4.2 + (hash(Math.floor(p[0] * 9), 2, 3) - 0.5) * 16, vy: p[1] * 2.4 - 26 - hash(Math.floor(p[1] * 9), 4, 3) * 18 }));
   const cracks = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (px[(y * w + x) * 4 + 3] < 128) continue;
+    if (px ? px[(y * w + x) * 4 + 3] < 128 : Math.hypot(x - SX, y - SY) > 17) continue;
     const X = x - SX, Y = y - SY, jig = (hash(X, Y, 8) - 0.5) * 1.2;
     let best = 1e9, next = 1e9, who = 0;
     at.forEach((p, i) => { const d = Math.hypot(X - p[0], Y - p[1]) + jig; if (d < best) { next = best; best = d; who = i; } else if (d < next) next = d; });

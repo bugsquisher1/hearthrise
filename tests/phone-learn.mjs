@@ -134,31 +134,31 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     /* the lesson itself stands in a fight held for it (tests/first-day.mjs); here its card is made up and the shipped code rings it */
     const read = () => page.evaluate(async () => {
       const at = (f) => performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/shell/' + f + '.js'));
-      const [{ phoneRing }, { doorWords }] = await Promise.all([import(at('phone-ring')), import(at('coach-ring'))]);
+      const [{ standFor }, { doorWords }] = await Promise.all([import(at('widgets/phone-hud')), import(at('coach-ring'))]);
       const card = { id: 'cellar_food', text: 'its own words' }, box = document.createElement('div');
       box.innerHTML = '<p class="hs-pointer is-door"><span class="hs-coach-text"></span></p>';
-      const plan = ['[data-hs-widget="action-bar"] .hb-slot'], ring = document.querySelector(plan[0]).getClientRects().length ? document.querySelector(plan[0]) : phoneRing(plan, [document.body]);
+      const plan = ['[data-hs-widget="action-bar"] .hb-slot'], ring = document.querySelector(plan[0]).getClientRects().length ? document.querySelector(plan[0]) : standFor(document, document.querySelector(plan[0]));
       doorWords([box], card, ring);
       return (ring ? ring.className.split(' ')[0] : 'nothing') + ': ' + box.textContent;
     });
     const down = await read();
     await page.locator('.ph-face.is-on').tap(); await page.waitForTimeout(500);
     const up = await read();
-    if (!/^ph-face: Press .+'s portrait to open the action bar\.$/.test(down) || up !== 'hb-slot: its own words') fails.push('PL-5 a lesson about a slot reads ' + JSON.stringify([down, up]));
+    if (!/^ph-face: Press .+ to open the Action Bar\.$/.test(down) || up !== 'hb-slot: its own words') fails.push('PL-5 a lesson about a slot reads ' + JSON.stringify([down, up]));
     await end();
   }
 });
 
 const CSS = 'src/styles/phone.css';
 const MUTANTS = [
-  ['PL-1 the ring looks for the press only where it is hidden', 'src/shell/launcher-coach.js', 'target = phoneRing(plan, roots);', 'target = null;'],
+  ['PL-1 the ring looks for the press only where it is hidden', 'src/shell/launcher-coach.js', 'shown(el) ? el : phoneStand(ctx.doc, el)', 'shown(el) ? el : null'],
   ['PL-1 no Heroes in the menu', 'src/shell/widgets/phone-hud.js', '<button type="button" class="ph-line" data-hs-open="characters">', '<button type="button" class="ph-line">'],
   ['PL-1 Heroes keeps its two columns', CSS, '.hs-win .hz.hz.hz { display: flex; flex-direction: column;', '.hs-win .hz.hz.hz {'],
   ['PL-1 the recruits stand in three thin columns', CSS, '.rc-list { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); align-content: start; }', '.rc-list { }'],
   ['PL-2 the Tasks list stays under the World\'s press', 'src/shell/widgets/phone-hud.js', "if (tasksUp() && !at.closest('.hs-widget, .hs-win, .hs-screen')) toggleTasks(ctx);", ''],
   ['PL-3 Configure Action keeps a computer\'s width', CSS, ':is([data-hs-win="configure-action"], [data-hs-win="recruit"]).is-modal {', '[data-hs-win="recruit"].is-modal {'],
-  ['PL-4 the first report as wide as a finished hunt\'s stage', CSS, '.rr > :not(.rn-party) { width: 580px; }', '.rr > * { width: 580px; }'],
-  ['PL-5 the lesson names a slot that is not on the page', 'src/shell/coach-ring.js', "door && ring && ring.matches('.ph-face') ?", 'false ?'],
+  ['PL-4 the first report as wide as a finished hunt\'s stage', CSS, '.rr > .rn-party:not([hidden]) { width: auto; grid', '.rr > .rn-party:not([hidden]) { grid'],
+  ['PL-5 the lesson names a slot that is not on the page', 'src/shell/coach-ring.js', "ring && ring.matches('.ph-face[data-bar]') ?", 'false ?'],
 ];
 const G = { guard: 'tests/phone-learn.mjs', green: 'every lesson rings what a thumb can reach; Heroes, Recruit Heroes, Tasks, Configure Action and the first Hunt Report fit the page upright',
   pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

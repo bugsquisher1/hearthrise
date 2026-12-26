@@ -12,6 +12,7 @@ import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { lookColors } from '../../../data/outfits.js';
 import { heroSprite, heroDye } from '../../../session/hero-look.js';
 import { attr } from '../../../render/paint.js';
+import { readsTrue } from '../../../render/true-pixels.js';
 
 const STEP_MS = 285;
 const FACE = 16;
@@ -33,6 +34,7 @@ export const faceHtml = (look) => '<canvas class="so-face" width="' + FACE + '" 
 
 /* one canvas's pixels warmed along the side that faces the fire (`side` 1 right, -1 left), fading into the body */
 function warm(canvas, side, k) {
+  if (!readsTrue(canvas.ownerDocument)) return;
   const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height, data = g.getImageData(0, 0, w, h), d = data.data, s = new Uint8ClampedArray(d);
   const solid = (x, y) => x >= 0 && x < w && s[(y * w + x) * 4 + 3] >= 40;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

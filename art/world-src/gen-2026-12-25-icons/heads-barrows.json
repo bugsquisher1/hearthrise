@@ -1,0 +1,72 @@
+{
+ "groups": {
+  "k1": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "barrow_pikeman": "head of a dead foot soldier, a grinning skull under a thick slab of green turf like a wide hood, dark roots hanging beside the face",
+    "cairn_wight": "a long white deer skull face with big branching brown antlers and black eye holes, dry brown shoulders",
+    "muster_knight": "a long white horse skull worn as a helmet, a ragged black mane, heavy rusted brown shoulder plates",
+    "captain_hask": "a grinning bare skull under a wide fan of red horsehair, black collar plate edged in gold, a dark red cloak",
+    "ogre_bucker": "head of a fat ogre, tan skin, bald, small angry eyes, two small tusks, a dark red shirt collar with sawdust"
+   }
+  },
+  "k2": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "pitch_pine": "a face carved in a dark tree trunk with small amber eyes and amber sap running from the mouth, a cone of dark green pine needles on top like a hat",
+    "camp_boar": "head of a big brown boar with a tall spiky black mane, long curved white tusks, small amber eyes",
+    "ogre_hurler": "head of a thin old ogre, gray skin, long drooping nose, big ears, a yellow split log resting beside the head",
+    "foreman_hobb": "head of an old ogre, gray skin, bald, heavy brow, one broken tusk, a very long white beard, a brown fur collar",
+    "charred_pikeman": "a skull burned black as charcoal with glowing orange eyes and cracked orange teeth, a dark red scrap of cloth at the neck"
+   }
+  },
+  "k3": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "stoker": "head of a dead furnace worker in a dark leather hood, a gray skull face covered in soot, a heap of orange coals behind one shoulder",
+    "lurcher": "head of a snarling ash gray wolf, thick ragged pale mane, black muzzle, orange eyes, white teeth",
+    "pyre_wraith": "a round orange and yellow flame in place of a head, rising from a white burial shroud collar held by two dark iron pins",
+    "provost": "a charred black skull with orange eyes under a very wide flat black hat, a thick coil of pale rope over one shoulder",
+    "farmhand": "head of a frightened young farm boy, round face, wide eyes, a wide yellow straw hat, a quilted tan collar"
+   }
+  },
+  "k4": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "hasks_lookout": "head of a lean living woman with tan skin, sharp dark eyes and a long black braid, a green hood down on her shoulders, a small white bone whistle at her neck",
+    "grave_guard": "a cracked skull in a dark iron mail hood, the top of a brown wooden coffin lid standing beside the face",
+    "pyre_priest": "head of an old living priest deep in an ash gray hood, gaunt cheeks, tired eyes, a dark red stole on the shoulders",
+    "gatekeeper": "head of a fat living man, bald pink head, thick black moustache, angry brows, a shining steel collar and a dark red sash",
+    "lord_krell": "head of a cruel old living king, a crown of tall black iron spikes, sunken eyes, a long white beard, a black fur collar over pale gold armor"
+   }
+  }
+ }
+}

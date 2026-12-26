@@ -12,6 +12,7 @@ import { lookColors } from '../data/outfits.js';
 import { heroSprite } from '../session/hero-look.js';
 import { outfitOf } from '../session/character-sections.js';
 import { attr } from '../render/paint.js';
+import { urlOf } from '../render/true-pixels.js';
 
 /* "head.body.legs.feet" -> { head, body, legs, feet } */
 const colorsOf = (key) => { const [head, body, legs, feet] = String(key).split('.').map(Number); return { head, body, legs, feet }; };
@@ -44,7 +45,7 @@ export function paintHead(doc, to, cs, px) {
   const draw = (art, masks) => {
     const at = to.getAttribute('data-look') === sig ? outfitHead(art, sprite, doc) : null;
     if (at) drawOutfit(canvas, art, sprite, { dir: 's', scale: 2, dyes, masks, crop: [Math.round(at.cx - px / 2), at.top - 2, px, px] });
-    if (at && picture) attr(to, 'src', canvas.toDataURL());
+    if (at && picture) attr(to, 'src', urlOf(canvas) || null);
   };
   outfitArt(doc, v, [sprite]).then((art) => {
     draw(art, null);

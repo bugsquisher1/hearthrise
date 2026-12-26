@@ -16,6 +16,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { t } from '../render/player-text.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
 import { recruitsOf } from '../session/recruit-sections.js';
+import { phoneLook } from '../render/phone-look.js';
 import { draftOf } from './bar-draft.js';
 import { gotoKey, targetOf } from './goto.js';
 import { CFG, inWin, otherSlot, talentsCard, topOf } from './step-cards.js';
@@ -50,6 +51,8 @@ export const prizeStep = (doc) => {
 };
 /* the way to Tamsin's board: the Tasks button, then the list's Task Board; the board's own Take is the coach's (launcher-coach.js ringPlan) */
 const BOARD = Object.freeze(['.hk-tasks [data-hs-act="task-board"]', '.hk-tasks-go[aria-expanded="false"]']);
+/* the new phone look has no Tasks list: the menu's own line, or the hearth that raises the menu */
+const PHONE_BOARD = Object.freeze(['.ph-menu [data-hs-open="tally"]', '.ph-hearth']);
 
 /* The first steps are a new party's: the first ground for four is still ahead. */
 export const isFirst = (cs) => { const seen = groundsSeenOf(cs); return seen instanceof Set && !seen.has(SEWER); };
@@ -87,7 +90,7 @@ export function stepCard(ctx, card) {
   if (card.id === 'recruit_town' && topOf(ctx.wm) === 'recruit') return { ...card, said: true, whole: true, holdOpen: true, near: false, door: true, win: 'recruit', part: 'pick', title: t('coach.recruit_pick_t'), text: t('coach.recruit_pick'), textIn: null,
     rings: [inWin('recruit', '[data-hs-act="recruit-send"]:not([disabled])')] };
   if (card.id === 'recruit_town' && topOf(ctx.wm) === REPORT) return { ...card, said: true, whole: true, holdOpen: true, near: true, door: true, win: REPORT, textIn: null, ...recruitPress(ctx.doc) };
-  if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: BOARD } : card;   // any other card for Tamsin's board
+  if (!step) return card.anchor === 'tally' && topOf(ctx.wm) !== 'tally' ? { ...card, rings: phoneLook(ctx.doc) ? PHONE_BOARD : BOARD } : card;   // any other card for Tamsin's board
   const top = topOf(ctx.wm);
   if (step.after.includes(top) && isFirst(ctx.character)) {
     if (top === REPORT && !reportWaits(ctx)) return card;
@@ -97,7 +100,8 @@ export function stepCard(ctx, card) {
   }
   if (card.id === 'talent_point') return top === 'talents' ? talentsCard(card) : { ...card, said: true, title: t('coach.talents_title'), text: t('early.gs_talents') };
   if (top === step.win) return { ...card, near: true, whole: true };
-  return card.id !== 'sewer_task' ? card : { ...card, said: true, text: t('early.gs_tasks'), rings: BOARD };
+  if (card.id !== 'sewer_task') return card;
+  return phoneLook(ctx.doc) ? { ...card, rings: PHONE_BOARD } : { ...card, said: true, text: t('early.gs_tasks'), rings: BOARD };
 }
 
 /* The report leads to a step only once the recruits it offers are in the party. */

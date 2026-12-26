@@ -74,6 +74,21 @@ export function placeOf(cs) {
   return { name: ground ? ground.name : t('hud.hunting'), facts: [m.depth && t('hud.depth') + ' ' + m.depth, m.risk].filter(Boolean).join(' · ') };
 }
 
+/** The control on screen that leads to `el`, one this look keeps out of sight: the menu's own line while the menu is up, else the hearth that raises it; a
+    hero's face for the action bar and the Party list; the place line for the hunt's plate. Null when nothing stands for it. The coach's ring lands there. */
+export function standFor(doc, el) {
+  const see = (q) => { const e = doc.querySelector(q); return e && e.getClientRects().length ? e : null; }, box = el.closest('[data-hs-widget]'), of = box && box.getAttribute('data-hs-widget');
+  const win = el.closest('.hk-tasks, [data-hs-widget="tally"]') ? 'tally' : el.closest('.hs-launchers') && el.getAttribute('data-hs-open');
+  if (win) return see('.ph-menu [data-hs-open="' + win + '"]') || see('.ph-hearth');
+  if (!box || box.getClientRects().length && of !== 'hunt-topbar') return null;
+  const faces = [...doc.querySelectorAll('.ph-face')], face = faces.find((f) => f.classList.contains('is-on')) || null;
+  if (face) attr(face, 'data-bar', of === 'action-bar' ? '1' : null);   // the ring asks for the bar behind this face (coach-ring.js doorWords)
+  if (of === 'action-bar') return face;
+  if (of === 'hunt-topbar' || of === 'analyzer') return see('.ph-top:not(:disabled)');
+  const name = of === 'party' && el.querySelector('.hp-name');
+  return name ? faces.find((f) => f.getAttribute('aria-label') === name.getAttribute('title')) || null : null;
+}
+
 const faceHtml = '<button type="button" class="ph-face"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><i class="ph-gauge is-hp" aria-hidden="true"><u></u></i><i class="ph-gauge is-mana" aria-hidden="true"><u></u></i><b></b></button>';
 const headHtml = '<header class="ph-head"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><h2></h2><span class="ph-lv"></span><dl>'
   + ['hp', 'mana', 'stam'].map((k) => '<div class="is-' + k + '"><dt></dt><dd></dd></div>').join('') + '</dl></header>';
@@ -94,7 +109,7 @@ export function mountPhoneHud(ctx, worldHud) {
   hudSheet(doc);
   if (!doc.querySelector('link[data-ui-sheet="phone"]')) doc.head.appendChild(sheetLink(doc, 'phone', SHEET_URL));
   const root = element(doc, '<div class="ph"><button type="button" class="ph-top" data-ph="hunt"><b></b><span></span><em class="ph-gold"><i aria-hidden="true"></i><u></u></em></button>'
-    + '<div class="ph-scenes" role="group" aria-label="' + t('controls.show') + '" hidden>' + ['town', 'home'].map((x) => '<button type="button" data-ph="scene" data-scene="' + x + '" aria-pressed="false">' + t('door.' + x) + '</button>').join('') + '</div>'
+    + '<div class="ph-scenes" role="group" aria-label="' + t('controls.show') + '" hidden>' + [['town', t('door.town')], ['home', t('door.home')]].map(([x, word]) => '<button type="button" data-ph="scene" data-scene="' + x + '" aria-pressed="false">' + word + '</button>').join('') + '</div>'
     + '<nav class="ph-row" aria-label="' + t('shell.windows') + '"><div class="ph-side is-l"></div><button type="button" class="ph-hearth" data-ph="menu"><span class="ph-medal" aria-hidden="true">' + medalHtml() + '</span><b></b></button><div class="ph-side is-r"></div></nav>'
     + '<section class="ph-menu ik-win" role="menu"><div class="ph-scroll"></div></section></div>');
   worldHud.appendChild(root);
@@ -105,7 +120,7 @@ export function mountPhoneHud(ctx, worldHud) {
   text(hearth.lastChild, menuWord ? menuWord.label : '');
   attr(menu, 'aria-label', menuWord ? menuWord.label : null);
 
-  let settling = /** @type {any} */ (0);
+  let settling = /** @type {any} */ (0), rung = false;
   const up = () => page.getAttribute('data-sheet') || '';
   function sheet(id) {
     attr(page, 'data-sheet', SHEETS.includes(id) ? id : null);
@@ -180,6 +195,11 @@ export function mountPhoneHud(ctx, worldHud) {
     head(v);
     if (up() === 'menu') markup(menu.firstElementChild, menuHtml(ctx));
     if (up() === 'hunt' && !worldHud.querySelector('[data-hs-widget="hunt-topbar"]')) attr(page, 'data-sheet', null);   // the hunt is over: its plate left with it
+    if (up() === 'hero' && doc.querySelector('.hs-win:not(.is-modal)')) attr(page, 'data-sheet', null);   // a window's page took its place: closing it lands on the World, the row in reach
+    /* a lesson that moves on to the hearth puts the hero's sheet away from over it, once: a sheet raised after that is the player's own */
+    const now = hearth.hasAttribute('data-coach-ring');
+    if (now && !rung && up() === 'hero') attr(page, 'data-sheet', null);
+    rung = now;
     prop(root.querySelector('.ph-top'), 'disabled', !away);
   }
 

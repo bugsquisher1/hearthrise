@@ -7,7 +7,8 @@
 // the ACCOUNT's (src/session/account-coach.js): a lesson taught on one hero is taught for all four. Display only: gates, spends and stores nothing (§6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
-import { drawnHud, ironHud } from './widgets/iron-door.js';
+import { drawnHud, ironHud, phoneStand } from './widgets/iron-door.js';
+import { phoneLook } from '../render/phone-look.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
@@ -572,10 +573,10 @@ export function ringCoach(ctx, card, roots) {
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
   const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
-  const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
+  const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
-    for (const r of roots) { const el = r.querySelector(q); if (el && shown(el)) { target = el; break; } }
+    for (const r of roots) { const el = r.querySelector(q), at = el && (shown(el) ? el : phoneStand(ctx.doc, el)); if (at) { target = at; break; } }
     if (target) break;
   }
   for (const r of roots) for (const el of r.querySelectorAll('[data-coach-ring]')) if (el !== target) el.removeAttribute('data-coach-ring');

@@ -11,23 +11,26 @@
     },
     "recommendation": "document the 1024px form; converge the 900px and 640px rules onto it"
   },
-  "measured": "2026-12-24",
+  "measured": "2026-12-26",
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 35,
+      "count": 39,
       "files": {
         "app.css": 7,
         "book.css": 2,
         "carry.css": 1,
         "character.css": 1,
+        "death-replay.css": 1,
+        "forge.css": 1,
+        "gift.css": 1,
         "hunt.css": 1,
         "market.css": 1,
         "notice-bar.css": 1,
         "notice.css": 1,
         "roads.css": 1,
         "scroll.css": 1,
-        "shell.css": 1,
+        "shell.css": 2,
         "summary.css": 1,
         "tower.css": 1,
         "windows.css": 12,
@@ -40,12 +43,13 @@
     },
     {
       "query": "(prefers-reduced-motion: reduce)",
-      "count": 23,
+      "count": 27,
       "files": {
         "app.css": 2,
         "carry.css": 1,
+        "forge.css": 1,
         "iron-chest.css": 1,
-        "iron-door.css": 1,
+        "iron-door.css": 2,
         "iron-hud.css": 2,
         "iron-shop.css": 1,
         "iron-social.css": 1,
@@ -54,7 +58,8 @@
         "iron-town.css": 2,
         "iron-work.css": 1,
         "iron.css": 1,
-        "report.css": 1,
+        "phone.css": 1,
+        "report.css": 2,
         "shell.css": 3,
         "tower.css": 1,
         "windows.css": 2,
@@ -93,6 +98,16 @@
       ]
     },
     {
+      "query": "(orientation: portrait)",
+      "count": 3,
+      "files": {
+        "phone.css": 3
+      },
+      "spellings": [
+        "(orientation: portrait)"
+      ]
+    },
+    {
       "query": "(max-width: 900px)",
       "count": 2,
       "files": {
@@ -101,17 +116,6 @@
       },
       "spellings": [
         "(max-width: 900px)"
-      ]
-    },
-    {
-      "query": "(min-width: 1280px) and (max-height: 800px)",
-      "count": 2,
-      "files": {
-        "iron-hud.css": 1,
-        "tokens.css": 1
-      },
-      "spellings": [
-        "(min-width: 1280px) and (max-height: 800px)"
       ]
     },
     {
@@ -137,10 +141,20 @@
       ]
     },
     {
+      "query": "(max-height: 420px)",
+      "count": 1,
+      "files": {
+        "phone.css": 1
+      },
+      "spellings": [
+        "(max-height: 420px)"
+      ]
+    },
+    {
       "query": "(max-width: 1180px)",
       "count": 1,
       "files": {
-        "tokens.css": 1
+        "shell.css": 1
       },
       "spellings": [
         "(max-width: 1180px)"
@@ -167,13 +181,23 @@
       ]
     },
     {
-      "query": "(min-width: 1900px)",
+      "query": "(min-width: 1280px) and (max-height: 800px)",
       "count": 1,
       "files": {
-        "tokens.css": 1
+        "iron-hud.css": 1
       },
       "spellings": [
-        "(min-width: 1900px)"
+        "(min-width: 1280px) and (max-height: 800px)"
+      ]
+    },
+    {
+      "query": "(orientation: portrait) and (max-height: 600px)",
+      "count": 1,
+      "files": {
+        "phone.css": 1
+      },
+      "spellings": [
+        "(orientation: portrait) and (max-height: 600px)"
       ]
     },
     {

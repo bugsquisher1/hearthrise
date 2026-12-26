@@ -17,12 +17,14 @@
 //   PF-5  the place line's tap raises the hunt: Leave Hunt and Report; the Hunt Report shows its foot's press on the page and scrolls the rest
 //   PF-7  every window of the menu, upright: the way out and its foot's presses stand on the page, nothing is wider than the window, and it fills
 //         the page; the Book opens on its list, a row's tap turns to one page that scrolls, and Back is the list again
+//   PF-8  a lesson and what it leads to, upright: its card stands whole on the page with and without the hero's sheet; a control this look keeps out of
+//         sight is led to by the hero's face, the hearth or the place line; Supplies and Configure Action open whole, the abilities as wide as the page
 //   PF-6  the screens before the game, upright: the Heroes window, its Play, and hero creation with its Enter stand whole on the page
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-15 | The new phone screens - off until asked for, then the heroes, sheets, menu, Hunts and Hunt Report under a thumb, upright and sideways
 // ci-run: node tests/phone-fight.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-fight.mjs --mutate
-// mutant-anchors: src/styles/phone.css src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js
+// mutant-anchors: src/styles/phone.css src/render/ui-skin.js src/platform/load-shell.js src/shell/windows/item-tip.js src/app/iron/stage.js src/shell/windows/book-iron/book.js src/shell/widgets/phone-hud.js src/shell/windows/storage.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, reloadAndPlay } from './_alpha-windows.mjs';
 import { PROPERTY_TIERS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
@@ -49,7 +51,7 @@ const TOWN = (e) => {
   e.home = { tier: 1, tiers: PROPERTY_TIERS.slice(1).map((p, i) => ({ offer: 'property.' + p.id, name: p.name, tier: i + 1, need: i, owned: i < 1, gold: 26000, items: {} })), rooms: [] };
   e.depot = { used: 2, cap: 50, tier: 1, chests: STORAGE_CHESTS.map((c, i) => ({ chest: c.id, name: c.name, stacks: c.stacks, tier: c.tier, built: i < 1, gold: c.cost.gold, items: {} })), next: null };
 };
-const WINDOWS = [['inventory', []], ['character', []], ['wiki', ['.bk-tab[aria-selected="true"]', '.ik-search']], ['skills-trade', ['.wk-foot > button']], ['shop', ['.sp-sign']], ['market', ['.mk-foot']], ['tally', []],
+const WINDOWS = [['inventory', []], ['character', []], ['wiki', ['.bk-tab[aria-selected="true"]', '.ik-search']], ['skills-trade', ['.wk-foot > button']], ['shop', ['.sp-sign']], ['storage', []], ['market', ['.mk-foot']], ['tally', []],
   ['havora', ['.ti-flag', '.ti-acts > button']], ['farm', ['.ti-foot .ti-acts > button']], ['house', ['.ti-door']],
   ['hunt-party', ['.so-field-do']], ['friends', ['.so-link > button']], ['clan', ['.so-field-do']], ['honor', ['.so-lb-b.is-on', '.so-mine']], ['settings', ['.si-cat[aria-current]', '.si-foot']]];
 /* what is drawn wider than `q`'s own box, and not inside something that scrolls sideways itself */
@@ -143,9 +145,54 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (wrong.length) fails.push('PF-7 the page threw ' + wrong[0]);
     await ctx.close();
   }
+  if (runs('PF-8')) {
+    const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });
+    const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push('PF-8 ' + what + ': ' + l); };
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };
+    if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal') && !!document.querySelector('.hs-pointer:not(.is-min)'))) fails.push('PF-8 no lesson came with the fight');
+    else {
+      await page.waitForTimeout(600);
+      await shot(page, 'upright-30-lesson');
+      await say('the lesson', ['.hs-pointer:not(.is-min)']);
+      const leads = await page.evaluate(async () => {
+        const { standFor } = await import(performance.getEntriesByType('resource').find((e) => /phone-hud\.js/.test(e.name)).name);
+        const to = (q) => { const el = document.querySelector(q), at = el && standFor(document, el); return !el ? q + ' is not in the page' : !at ? 'nothing' : ['ph-face', 'ph-hearth', 'ph-top'].find((c) => at.classList.contains(c)) + (at.hasAttribute('data-bar') ? '+bar' : ''); };
+        return ['[data-hs-widget="action-bar"] .hb-slot', '.hs-launchers [data-hs-open]', '[data-hs-widget="hunt-topbar"] .ht-tools button'].map(to).join();
+      });
+      if (leads !== 'ph-face+bar,ph-hearth,ph-top') fails.push('PF-8 the ring of a hidden control stands on: ' + leads);
+      await tap('.ph-face');
+      await say('the lesson over the sheet', ['.hs-pointer:not(.is-min)']);
+      await tap('.hi-bar .hi-sup');
+      if (!await wait(page, () => !!document.querySelector('.hi-supwin.is-open'))) fails.push('PF-8 the food slot did not open Supplies');
+      else {
+        await shot(page, 'upright-31-supplies');
+        await say('Supplies', ['.hi-supwin.is-open', '.hi-supwin .hi-sup-foot > button']);
+        const across = await page.evaluate(() => Math.round(document.querySelector('.hi-supwin.is-open').getBoundingClientRect().width));
+        if (across < SIZES.upright.width - 30) fails.push('PF-8 Supplies is ' + across + ' px of the page\'s ' + SIZES.upright.width);
+        if (await page.evaluate(() => !!document.querySelector('.hw-tip.is-on'))) fails.push('PF-8 the supply\'s card lies over the Supplies its tap opened');
+      }
+      await page.reload({ waitUntil: 'domcontentloaded' }); await reloadAndPlay(page);
+      await wait(page, () => !!document.querySelector('.ph-face'));
+      await page.waitForTimeout(600);
+      await tap('.ph-face'); await page.locator('.hi-bar .hb-slot:not(.is-shut)').first().tap(); await page.waitForTimeout(500);
+      if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="configure-action"]'))) await tap('.hi-menu [data-x="edit"]');
+      if (!await wait(page, () => !!document.querySelector('[data-hs-win="configure-action"] .cfa-list'))) fails.push('PF-8 a slot did not open Configure Action');
+      else {
+        await page.waitForTimeout(400);
+        await shot(page, 'upright-32-action');
+        await say('Configure Action', ['[data-hs-win="configure-action"] .cfa-foot > button']);
+        const list = await page.evaluate(() => Math.round(document.querySelector('.cfa-list').getBoundingClientRect().width));
+        if (list < 280) fails.push('PF-8 the abilities are ' + list + ' px wide');
+      }
+    }
+    const wrong = errors.filter((e) => /pageerror/.test(e));
+    if (wrong.length) fails.push('PF-8 the page threw ' + wrong[0]);
+    await ctx.close();
+  }
   for (const [side, viewport] of Object.entries(SIZES)) {
     if (!runs('PF-2', 'PF-3', 'PF-4', 'PF-5')) break;
-    const { ctx, page, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } } });
+    const { ctx, page, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } },
+      mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'))) { fails.push('PF-2 ' + side + ': the heroes and the hearth never came'); await ctx.close(); continue; }
     await page.waitForTimeout(600);
     const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };
@@ -221,7 +268,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
 const CSS = 'src/styles/phone.css';
 const MUTANTS = [
   ['PF-1 the new screens on for every phone', 'src/render/ui-skin.js', "look = !!win.document.documentElement.getAttribute('data-upright')", 'look = true'],
-  ['PF-1 the switch is not kept', 'src/platform/load-shell.js', "if (asked && store) store.set('hr-phone-look', asked[1].toLowerCase());", ''],
+  ['PF-1 the switch is not kept', 'src/platform/load-shell.js', "if (asked && store) store.set('hr-phone-look', asked[1]);", ''],
   ['PF-2 the World starts under a hero strip that is not there', CSS, '.hs-shell { inset: 0; }', '.hs-shell { }'],
   ['PF-3 Combat Rules squeezed into the old plaque\'s five columns', CSS, 'grid-template: none / repeat(2, minmax(0, 1fr));', 'grid-template-columns: repeat(2, minmax(0, 1fr));'],
   ['PF-4 the ground\'s card stays over its page', 'src/shell/windows/item-tip.js', "phone = touch && phoneLook(doc)", 'phone = false'],
@@ -229,6 +276,10 @@ const MUTANTS = [
   ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
   ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
   ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
+  ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
+  ['PF-8 Supplies opens where the old bar was', CSS, '#panel-world .hi-bar > .hi-supwin { left: -20px !important;', '#panel-world .hi-bar > .hi-supwin { left: 200px !important;'],
+  ['PF-8 the abilities squeezed beside the facts', CSS, '.cfa .cfa-mid { flex: 1 1 0; display: flex;', '.cfa .cfa-mid { flex: 1 1 0; display: grid;'],
+  ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
   ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],
 ];
 const G = { guard: 'tests/phone-fight.mjs', green: 'off until asked for; the heroes, the sheets, the menu, Hunts and the Hunt Report stand under a thumb, upright and sideways',

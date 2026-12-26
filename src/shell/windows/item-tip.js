@@ -188,7 +188,7 @@ export function showHtml(doc, anchor, key, html, label = false, right = false) {
   const touch = touching(doc);
   if (touch && !(pressed && anchor.contains(pressed))) return;
   const phone = touch && phoneLook(doc);
-  if (phone && anchor.closest('[aria-selected], [aria-pressed]')) return;   // a pick writes its facts on the page: a card would lie over them
+  if (phone && anchor.closest('[aria-selected], [aria-pressed], .hi-sup')) return;   // a pick writes its facts on the page, and a supply's tap opens Supplies: a card would lie over them
   tipFor = anchor;
   const el = tipEl(doc);
   if (el.getAttribute('data-for') !== key) { el.innerHTML = html(); el.setAttribute('data-for', key); }

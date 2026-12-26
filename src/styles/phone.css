@@ -43,7 +43,7 @@
 :root[data-phone] .ph-gauge.is-mana > u { background: linear-gradient(var(--k-mp-0) 0 2px, var(--k-mp-1) 2px); }
 :root[data-phone] .ph-face > b { max-width: 100%; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .02em; color: var(--k-label); }
 :root[data-phone] .ph-face.is-on > b { color: var(--k-xp-0); }
-:root[data-phone] .ph .ph-hearth { position: relative; flex: none; width: 104px; height: 112px; touch-action: manipulation; }
+:root[data-phone] .ph .ph-hearth { position: relative; flex: none; width: 104px; height: 120px; touch-action: manipulation; }
 :root[data-phone] .ph-medal { position: absolute; left: 0; top: 0; width: 104px; height: 104px; pointer-events: none; }
 /* the bar's own medallion at one screen pixel to one of its art's: half its size there */
 :root[data-phone] .ph-medal > .hi-medal { zoom: .5; left: 0; bottom: auto; top: 0; margin: 4px; }
@@ -103,6 +103,28 @@
 
 :root[data-phone] .ph-foot > [aria-pressed="true"] { color: var(--k-btn-sel); box-shadow: inset 0 -3px 0 var(--k-ember-2); }
 
+/* Supplies and Equipment: a page of their own over the hero's sheet; a rule's picture, name and presses in one line, when it is used and what is left under it */
+:root[data-phone] #panel-world .hi-bar > .hi-supwin { left: -20px !important; right: -20px; bottom: -20px !important; width: auto; box-sizing: border-box; padding: 26px 22px calc(22px + env(safe-area-inset-bottom)); --hi-room: calc(100dvh - 300px) !important; }
+:root[data-phone] #panel-world .hi-supwin ol > .hi-rule { grid-template: auto auto / 20px minmax(0, 1fr) 44px 32px; gap: 4px 8px; padding: 6px 0; }
+:root[data-phone] #panel-world .hi-supwin ol:not(.is-eq) > .hi-rule > .hi-r-edit { grid-area: 1 / 2; grid-template: auto auto / 40px minmax(0, 1fr); gap: 0 8px; }
+:root[data-phone] .hi-supwin .hi-rule > .hi-r-edit > .hi-r-ico { grid-row: 1 / 3; }
+:root[data-phone] .hi-supwin ol:not(.is-eq) > .hi-rule .hi-gives { display: flex; align-items: baseline; gap: 6px; white-space: normal; }
+:root[data-phone] .hi-supwin .hi-rule > .hi-order { grid-area: 1 / 1 / 3 / 2; gap: 14px; }
+:root[data-phone] #panel-world .hi-supwin .hi-rule :is(.hi-r-up, .hi-r-down) { width: 20px; height: 18px; }
+:root[data-phone] .hi-supwin .hi-rule > .hi-when { grid-area: 2 / 2; justify-content: flex-start; max-width: none; }
+:root[data-phone] .hi-supwin .hi-rule > .hi-stock { grid-area: 2 / 3 / 3 / 5; }
+:root[data-phone] #panel-world .hi-supwin .hi-rule > .hi-r-toggle { grid-area: 1 / 3; }
+:root[data-phone] #panel-world .hi-supwin .hi-rule > .hi-r-remove { grid-area: 1 / 4; min-height: 40px; }
+:root[data-phone] #panel-world .hi-supwin .hi-rule :is(.hi-r-less, .hi-r-more) { flex: none; width: 34px; height: 34px; }
+:root[data-phone] #panel-world .hi-supwin.is-equip .is-eq > .hi-rule { grid-template: auto / minmax(0, 1fr); }
+:root[data-phone] #panel-world .hi-supwin.is-equip .is-eq > .hi-rule > .hi-r-edit { grid-area: auto; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 8px; }
+:root[data-phone] .hi-supwin.is-equip .is-eq > .hi-rule > .hi-eq-end { justify-content: flex-end; }
+:root[data-phone] .hi-supwin > .ik-plate { max-width: calc(100% - 120px); }
+:root[data-phone] .hi-supwin > .hi-add { grid-template-columns: minmax(0, 1fr); }
+:root[data-phone] .hi-offers > .hh-seg { min-height: 48px; }
+:root[data-phone] .hi-supwin > .hi-sup-foot { flex-wrap: wrap; }
+:root[data-phone] .hi-supwin > .hi-sup-foot > button { min-height: 44px; }
+
 /* a boss's bar stands where its target's frame does, under the place line */
 :root[data-phone] #panel-world .hs-widget.is-boss-bar { left: 0; right: 0; top: calc(48px + env(safe-area-inset-top)); margin: 0 auto; }
 :root[data-phone]:is([data-sheet="hunt"], [data-sheet="menu"]) .hs-widget.is-boss-bar { display: none; }
@@ -136,6 +158,9 @@
 :root[data-phone] .ht-bar.is-iron > .hi-slat { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; margin: 0; padding: 0; background: var(--k-body); }
 :root[data-phone] .ht-bar.is-iron > .hi-slat::before, :root[data-phone] .ht-bar.is-iron > .hi-slat::after { display: none; }
 :root[data-phone] .ht-facts { justify-content: space-evenly; min-height: 40px; font-size: var(--t-small); }
+/* the first fight (the Mill Cellar) shows no fact, so no row for one stands empty over Leave Hunt (iron-hud.css THE FIRST FIGHT) */
+:root[data-phone][data-first-fight] .ht-facts { display: none; }
+:root[data-phone][data-first-fight] .ht-tools { border-top: 0; }
 :root[data-phone] .ht-facts > .is-depth, :root[data-phone] .ht-facts > .is-risk { min-height: 40px; }
 :root[data-phone] .ht-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 44px; border-top: 1px solid var(--k-groove); }
 :root[data-phone] .ht-tools > :is([hidden], [data-hs-act="details"]) { display: none; }
@@ -150,9 +175,19 @@
 :root[data-phone] #panel-world .hs-widget.is-launchers { position: static; min-width: 0; min-height: 0; pointer-events: none; }
 :root[data-phone] .hs-launchers { position: static; visibility: hidden; pointer-events: none; }
 :root[data-phone] .hs-launchers > .hs-pointer { visibility: visible; }
-:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(142px + env(safe-area-inset-bottom)); width: auto; max-width: 460px; margin: 0 auto; pointer-events: auto; }
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(142px + env(safe-area-inset-bottom)); width: auto; max-width: 460px; margin: 0 auto; pointer-events: auto; translate: none; }
+:root[data-phone] #app :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: visible; }   /* the page's foot is its place, whatever it speaks of */
 :root[data-phone] .hs-pointer::before { display: none; }
-:root[data-phone][data-sheet] :is(.hs-widget, .hs-launchers) > .hs-pointer { display: none; }
+:root[data-phone]:not([data-sheet="hunt"], [data-sheet="menu"]) .is-short-room > .hs-pointer:not(.is-min) { display: grid; }   /* a notice never takes its room here */
+:root[data-phone]:is([data-sheet="hunt"], [data-sheet="menu"]) :is(.hs-widget, .hs-launchers) > .hs-pointer { display: none; }
+/* over the hero's sheet it stands at the page's head: it says what to press in the sheet */
+:root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(#hs-none) { top: calc(4px + env(safe-area-inset-top)); bottom: auto; max-height: none; }
+:root[data-phone][data-sheet="hero"] .app .hs-pointer:not(.is-min) > .hs-coach-text { max-height: none; overflow: visible; }
+:root[data-phone][data-sheet="hero"] #panel-world .hs-widget:has(.hs-pointer) { z-index: 6; }
+:root[data-phone][data-sheet="hero"] .hs-shell:has(.hi-menu.is-open) .hs-pointer { display: none !important; }   /* a slot's own menu opens where the card stands */
+/* in a window it stands in the page, under the name: the card beside a sheet (shell.css) is for a sheet that leaves the World room */
+:root[data-phone] #app #panel-world .hs-win:not(.is-modal) > .hs-win-coach:not(:empty) { margin: 0; }
+:root[data-phone] #app #panel-world .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer { position: relative; left: auto; top: auto; bottom: auto; width: auto; max-height: none; margin: 4px 14px 6px; }
 
 /* what the game tells you: across the page, under the place line */
 :root[data-phone] #app .hs-widget.is-alerts { left: 8px; right: 8px; top: calc(44px + env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 420px; margin: 0 auto; transform: none; }
@@ -173,7 +208,7 @@
 :root[data-phone] #panel-world .is-iron .hi-grounds { flex: 1 1 0; }
 :root[data-phone] #panel-world .is-iron .hi-party { flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 8px 0 0; }
 :root[data-phone] #panel-world .is-iron .hi-seat:not(.is-open) { display: grid; grid-template: "face" "name" "lv" / minmax(0, 1fr); justify-items: center; height: auto; padding: 4px 2px; }
-:root[data-phone] #panel-world .is-iron .hi-seat > .hi-seat-name { max-width: 100%; margin: 0; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .02em; }
+:root[data-phone] #panel-world .is-iron .hi-seat > .hi-seat-name { max-width: 100%; margin: 0; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: 0; overflow-wrap: normal; }
 :root[data-phone] #panel-world .is-iron .hi-seat > :is(.hi-seat-st, .hi-fit) { display: none; }
 :root[data-phone] #panel-world .is-iron.is-paged :is(.hi-grounds, .hmap-tabs, .hi-party) { display: none; }
 :root[data-phone] #panel-world .is-iron:not(.is-paged) .hw-hunt-detail { display: none; }
@@ -193,6 +228,10 @@
 :root[data-phone] #panel-world .is-iron .hf-risk-go > span { overflow: visible; white-space: normal; line-height: 1.15; }
 :root[data-phone] #panel-world .is-iron .hf-risk-go > span:not(:last-child) { display: none; }
 :root[data-phone] #panel-world .is-iron .hw-hd-foot > :is(.hh-tool, .hw-primary) { padding: 0 4px; font-size: var(--t-small); letter-spacing: .02em; line-height: 1.15; white-space: normal; }
+
+:root[data-phone] #panel-world .is-iron .hd-perf-best { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+:root[data-phone] #panel-world .is-iron .hd-perf-best > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 0; }
+:root[data-phone] #panel-world .is-iron .hd-perf-best > div > b { margin-left: auto; }
 
 /* ── the Hunt Report: its figures two and two, then one scroll of the loot, the party's stage (swiped across) and the rest ── */
 :root[data-phone] #panel-world .rp-head { grid-template-columns: minmax(0, 1fr); gap: 6px; flex: none; }
@@ -352,7 +391,8 @@
   :root[data-phone] #panel-world :is(.ic-top > .ic-party, .itl-party) { order: -1; justify-content: center; gap: 16px; padding: 4px 0; }
   :root[data-phone] #panel-world .ic :is(.ic-over, .ic-stats, .ic-outfit, .ic-faction, .ic-hits) { display: flex; flex-direction: column; gap: 14px; height: auto; }
   :root[data-phone] #panel-world .ic-doll { margin: 0 auto; }
-  :root[data-phone] #panel-world .ic-foot { gap: 6px; }
+  :root[data-phone] #panel-world .ic-foot { gap: 5px; }
+  :root[data-phone] #panel-world .ic-foot > button { padding-inline: 6px; letter-spacing: 0; }
 
   :root[data-phone] #panel-world .rdw-door > .itl { flex: 1 1 0; }
   :root[data-phone] #panel-world .itl-top { flex-wrap: wrap; gap: 4px 10px; }
@@ -405,6 +445,7 @@
   :root[data-phone] #panel-world .wk .wk-foot { flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; margin-top: 6px; font-size: var(--t-small); }
   :root[data-phone] #panel-world .wk-foot > :is(.ik-vdiv, .wk-gap, .wk-coin) { display: none; }
   :root[data-phone] #panel-world .wk .wk-foot > button { flex: 1 1 auto; }
+
 
   /* Shop: the signs, the shelves, then what stands on the counter */
   :root[data-phone] #panel-world .hs-win-body > .sp { flex: 1 1 0; height: auto; display: flex; flex-direction: column; }
@@ -482,4 +523,123 @@
   :root[data-phone] #panel-world .si :is(.si-plan, .si-pair, .si-keys) { grid-template-columns: minmax(0, 1fr); }
   :root[data-phone] #panel-world .si .si-slide > input { width: 130px; }
   :root[data-phone] #panel-world .si .si-preview { zoom: .52; }
+
+  :root[data-phone] #panel-world .itl-over-foot .itl-act { align-items: stretch; }
+  :root[data-phone] #panel-world .itl-over-foot .itl-act > button { flex: 1 1 0; min-width: 0; height: auto; padding-inline: 4px; font-size: var(--t-small); line-height: 1.15; letter-spacing: 0; white-space: normal; }
+  :root[data-phone] #panel-world .wk .wk-rack .wk-tn { letter-spacing: -.02em; }
+  :root[data-phone] #panel-world .wk-cw-w :is(.wk-cw-name, .wk-cw-ln, .wk-cw-ln *, .wk-cw-job) { font-size: var(--t-micro); letter-spacing: -.02em; }
+  :root[data-phone] #panel-world .tr [data-part="stick"] > .is-dn.is-r { left: auto !important; right: 4px; transform: none; translate: none; }
+
+  :root[data-phone] #panel-world .hw-tally .ht-row.has-face { grid-template: "face name name go" auto "face item pay go" auto / 36px 44px minmax(0, 1fr) auto; }
+  :root[data-phone] #panel-world .ht-row.has-face > .ht-face { grid-area: face; }
+  :root[data-phone] #panel-world .ht-row.has-face > .ht-row-name { grid-area: name; }
+  :root[data-phone] #panel-world .ht-row.has-face > .ht-pocket { grid-area: item; }
+  :root[data-phone] #panel-world .ht-row.has-face > .ht-pay { grid-area: pay; }
+}
+
+/* a finger's room round the small presses of a window's head and the plus marks */
+:root[data-phone] .hs-win-head > :is(.hs-close, .hs-help, .hs-back) { position: relative; overflow: visible; }
+:root[data-phone] .hs-win-head > :is(.hs-close, .hs-help, .hs-back)::after { content: ''; position: absolute; inset: -12px 0 -10px -14px; }
+:root[data-phone] .hs-win-head > .hs-close::after { inset: -12px -22px -6px 0; }
+:root[data-phone] .hb-stam-buy { position: relative; }
+:root[data-phone] .hb-stam-buy::after { content: ''; position: absolute; inset: -11px; }
+:root[data-phone] #panel-world .hi-analyzer { background: var(--k-body); }
+
+/* the smallest iPhone: the party's fire gives its room to the heroes under it */
+@media (orientation: portrait) and (max-height: 600px) { :root[data-phone] #panel-world .so .so-camp { display: none; } }
+
+/* ── a job's amounts and a deal's quantities fold onto a second line ── */
+:root[data-phone] #panel-world .wk .wk-amt { flex-wrap: wrap; gap: 6px; }
+:root[data-phone] #panel-world .wk-amt > :is(.wk-presets, .wk-typed) { flex: 1 0 100%; }
+:root[data-phone] #panel-world :is(.wk-presets, .wk-typed) > * { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
+:root[data-phone] #panel-world .mk-deal .mk-fr { flex-wrap: wrap; row-gap: 4px; }
+:root[data-phone] #panel-world .mk-deal .mk-fr > .mk-fl { flex: 1 0 100%; }
+:root[data-phone] #panel-world .mk-deal .mk-fr > .mk-well { flex: 1 1 50px; width: auto; min-width: 0; }
+:root[data-phone] #panel-world .mk-fr > .mk-well > input { min-width: 0; width: 100%; }
+
+/* Storage: the chest's goods six to a row; its lid and boards are drawn for one width, so the page's own ground stands behind them */
+:root[data-phone] #panel-world .stg { flex: 1 1 0; height: auto; }
+:root[data-phone] #panel-world .stg .stg-tabs { height: auto; }
+:root[data-phone] #panel-world .stg-tabs > .ik-tabs { overflow: auto hidden; scrollbar-width: none; }
+:root[data-phone] #panel-world .stg-tabs .ik-tab { flex: none; min-height: 40px; }
+:root[data-phone] #panel-world .stg > .stg-body { min-height: 0; width: auto; margin: 4px 0 0; max-height: none; background: none; display: flex; flex-direction: column; }
+:root[data-phone] #panel-world .stg-body > .stg-floor { display: none; }
+:root[data-phone] #panel-world .stg-body > .stg-lid { position: static; flex: none; width: auto; margin: 4px 0; }
+:root[data-phone] #panel-world .stg-body > .stg-well { position: static; flex: 1 1 0; width: auto; height: auto; margin: 0; padding: 0; }
+:root[data-phone] #panel-world .stg-well > .hw-pockets { grid-template-columns: repeat(auto-fill, 44px); justify-content: center; }
+:root[data-phone] #panel-world .stg > .stg-foot { flex-wrap: wrap; }
+@media (max-height: 420px) { :root[data-phone] #panel-world .stg > .stg-chests { display: none; } }   /* held sideways: the goods and the foot before the row of chests */
+
+:root[data-phone] #panel-world .so-seat .hh-tool { padding-inline: 4px; font-size: var(--t-micro); letter-spacing: 0; }
+
+/* chat takes the page: nothing of the World reads through its lines */
+:root[data-phone] .hs-widget.is-chat, :root[data-phone] .hk-chat { background: var(--k-body); }
+
+/* ── a party's report: the roles to come under one another, the presses on their own line under the words */
+@media (orientation: portrait) {
+  :root[data-phone] #panel-world .rr > .rn-next { width: auto; margin-inline: 0; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot:not(:has(.hsum-actions > :not([hidden])), :has(> .rp-guide:not([hidden])), :has(> .hh-intent-msg:not(:empty))) { display: none; }
+  :root[data-phone] #panel-world .rr > .rn-party:not([hidden]) { width: auto; grid-template-columns: minmax(0, 1fr); gap: 10px 0; margin: 0; }
+  :root[data-phone] #panel-world .rn-stand { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :root[data-phone] #panel-world .rn-stand canvas { max-width: 100%; height: auto; }
+  :root[data-phone] #panel-world .rn-marks { flex-wrap: wrap; gap: 8px 0; }
+  :root[data-phone] #panel-world .rn-marks > li { flex: 1 1 45%; box-shadow: none; padding: 0; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot { flex: none; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot > .rp-guide { justify-self: start; }
+  :root[data-phone] #panel-world .hsum-card > .hsum-foot > .hsum-actions:not(#hs-none) { grid-area: auto / 1; flex-wrap: wrap; gap: 6px; margin: 0; }
+  :root[data-phone] #panel-world .hsum-actions > button { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+  :root[data-phone] #panel-world .rp-place .hsum-title { white-space: normal; }
+
+  /* Recruit Heroes: one under the other, the hero at the left */
+  :root[data-phone] .rc > .rc-list { grid-auto-flow: row; grid-auto-columns: auto; }
+  :root[data-phone] .rc .rc-hero { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 10px; padding: 8px 0; text-align: left; }
+  :root[data-phone] .rc .rc-hero + .rc-hero { border-left: 0; border-top: 1px solid var(--k-groove); box-shadow: none; }
+  :root[data-phone] .rc-hero > .rc-stand { grid-area: 1 / 1 / 4 / 2; }
+  :root[data-phone] .rc-hero > :is(.rc-role, .rc-does, .rc-weapon) { grid-column: 2; }
+  :root[data-phone] .rc-hero > .rc-does { min-height: 0; }
+  :root[data-phone] .rc-hero > :is(.rc-ways, .rc-name, .rc-fault) { grid-column: 1 / 3; }
+  :root[data-phone] .rc-hero > .rc-ways { grid-template-columns: repeat(5, 44px); }
+  :root[data-phone] .rc > .rc-foot { position: sticky; bottom: calc(-6 * var(--m-ap)); z-index: 2; flex-wrap: wrap; padding: 6px 0; background: var(--k-body); }
+  :root[data-phone] .rc > .rc-foot > button { flex: 1 1 auto; }
+}
+
+/* ── Caches: whose cache, what it is, then the three rewards under one another, the picture at the left ── */
+@media (orientation: portrait) {
+  :root[data-phone] .cb.cb { min-height: 0; margin-bottom: 0; }
+  :root[data-phone] .cb > .cb-party:not([hidden]) { gap: 6px; padding-bottom: 8px; }
+  :root[data-phone] .cb .cb-party > li { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; }
+  :root[data-phone] .cb .cb-party > li > div { grid-column: 1; justify-content: center; }
+  :root[data-phone] .cb > .cb-head { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  :root[data-phone] .cb-head > .cb-figs { justify-content: space-between; }
+  :root[data-phone] .cb .cb-fig:not([hidden]) ~ .cb-fig { margin-left: 0; padding-left: 0; border: 0; box-shadow: none; }
+  :root[data-phone] .cb .cb-fig dd { font-size: var(--t-lead); }
+  :root[data-phone] .cb > .cb-stage { width: 100%; overflow: hidden; }
+  :root[data-phone] .cb-stage > .cb-stone { left: 50%; margin-left: calc(-165 * var(--m-ap)); }
+  :root[data-phone] .cb[data-step="open"] .cb-stone { display: none; }
+  :root[data-phone] .cb .cb-offers.cb-offers { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; min-height: 0; }
+  :root[data-phone] .cb .cb-offers > li { padding: 8px 0; }
+  :root[data-phone] .cb .cb-offers > li + li { background: none; border-top: 1px solid var(--k-groove); }
+  :root[data-phone] .cb-offers .cb-offer { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 10px; align-content: center; }
+  :root[data-phone] .cb-offer > .cb-pic { grid-area: 1 / 1 / 6 / 2; align-self: center; height: auto; margin: 0; }
+  :root[data-phone] .cb-offer > .cb-pic > .hh-icon { width: 96px; height: 96px; }
+  :root[data-phone] .cb-pic > .cb-ups { right: 0; top: 0; }
+  :root[data-phone] .cb .cb-offer > :not(.cb-pic) { grid-column: 2; padding: 0; }
+  :root[data-phone] .cb .cb-line { min-height: 0; }
+  :root[data-phone] .cb .cb-offers > li > .cb-facts { margin: 0; padding: 0 0 0 106px; }
+  :root[data-phone] .cb > .cb-inside { width: 100%; }
+  :root[data-phone] .cb > .cb-foot { position: sticky; bottom: calc(-6 * var(--m-ap)); z-index: 2; padding: 6px 0 calc(6 * var(--m-ap)); background: var(--k-body); }
+  :root[data-phone] .cb > .cb-foot > button { flex: 1 1 auto; height: auto; min-height: 44px; padding-inline: 6px; }
+  :root[data-phone] .cb > .cb-foot > .cb-msg { flex: 1 0 100%; }
+  :root[data-phone] .cb-foot > .cb-msg:empty, :root[data-phone] .cb > .cb-foot:not(:has(> button:not([hidden]))) { display: none; }
+}
+
+/* ── Configure Action: the slots, the abilities, then what the picked one does and when it is used, in one scroll over the foot ── */
+@media (orientation: portrait) {
+  :root[data-phone] .hs-win .cfa-host > .cfa { display: flex; flex-direction: column; }
+  :root[data-phone] .cfa > .cfa-foot { flex: none; height: auto; flex-wrap: wrap; gap: 4px 8px; }
+  :root[data-phone] .cfa-foot > .cfa-say { flex: 1 0 100%; }
+  :root[data-phone] .cfa-foot > button { flex: 1 1 auto; }
+  :root[data-phone] .hs-win .cfa .cfa-mid { flex: 1 1 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden auto; overscroll-behavior: contain; }
+  :root[data-phone] .cfa-mid > :is(.cfa-left, .cfa-side) { flex: none; width: auto; max-width: none; }
+  :root[data-phone] .cfa .cfa-list { flex: none; max-height: min(190px, 26vh); }
 }

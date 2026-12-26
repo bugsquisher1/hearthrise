@@ -1,26 +1,24 @@
 {
   "id": "provost",
-  "class": "brute",
+  "class": "boss",
   "style": "s1",
   "material": "native",
   "source": "provost.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/provost"
+  },
   "anchor_px": [
-    32,
-    58
+    64,
+    117
   ],
   "footprint": [
     1,
     1
   ],
-  "overhang_px": [
-    0,
-    0,
-    5,
-    0
-  ],
   "lift": 1,
-  "lift_into": {
-    "shadow": "stone"
+  "rim": {
+    "steps": -1
   },
   "anims": [
     {
@@ -43,20 +41,21 @@
       "fps": 10,
       "loop": true,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
-        "se": 6,
-        "sw": 6,
-        "ne": 6,
-        "nw": 6
+        "s": 8,
+        "e": 8,
+        "n": 8,
+        "w": 8,
+        "se": 8,
+        "sw": 8,
+        "ne": 8,
+        "nw": 8
       }
     },
     {
       "name": "attack",
       "fps": 10,
       "loop": false,
+      "hit": 3,
       "dirs": {
         "s": 6,
         "e": 6,
@@ -73,10 +72,10 @@
       "fps": 10,
       "loop": false,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
+        "s": 7,
+        "e": 7,
+        "n": 7,
+        "w": 7,
         "se": 7,
         "sw": 7,
         "ne": 7,
@@ -114,18 +113,5 @@
       }
     }
   ],
-  "pixellab": {
-    "tool": "ramp re-pour of barrow_knight (0 generations)",
-    "from": "muster/barrow_knight",
-    "object": "95e3ea23-fbf4-4bbd-b467-fa6beec1a011",
-    "onto": [
-      "#17141a",
-      "#231d1f",
-      "#2f2723",
-      "#2c2e33",
-      "#4a4d54",
-      "#6e727a"
-    ]
-  },
-  "notes": "The Provost is the Barrow Knight burned in his plate (brief 12 P3): every earth and bronze and cloth and blood pixel of muster/barrow_knight's locked frames, by luminance rank, onto #17141a #231d1f #2f2723 #2c2e33 #4a4d54 #6e727a by tools/world-art/import-barrow-2026-11-14.mjs. No pixel moved, none drawn."
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/provost); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

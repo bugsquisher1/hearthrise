@@ -1,0 +1,489 @@
+{
+ "tail": "Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone, wood and slate texture placed by hand, every block and tile its own shade, clear shapes that still read from far away. Warm light from the upper left, right sides darker. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side, and fills the whole width of the picture.",
+ "jobs": {
+  "square_depot-b": {
+   "description": "The town's great storehouse, broad and heavy like a stone barn, as wide as the picture. Walls of huge worn warm tan sandstone blocks with dark joints and iron corner bands with brass bolts, a wide low blue slate roof over a carved oak gable, a loft door with a rope hoist holding a crate, a big iron key emblem in the middle of the front. Two wide round arched doorways with thick iron bound oak doors, one standing half open on a dim room of stacked chests and sacks. A lit iron lantern beside each door. Crates, chests and barrels along the wall, a stout tan chimney.",
+   "w": 384,
+   "h": 320,
+   "seed": 1001,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/common/square_depot.png",
+     "w": 384,
+     "h": 302,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "square_barracks-b": {
+   "description": "The town guard's barracks, long, low and tough, as wide as the picture. Lower walls of rough warm tan sandstone, upper wall of dark oak beams and cracked plaster, a long blue slate roof with sagging worn rows, patches and moss, a square stone watch tower at the right end with a slate cap. An open dark doorway with a deep red banner of crossed swords beside it, a rack of spears, swords and round shields to the left, a board full of bounty papers to the right, narrow barred windows, two lit iron torches, a chopped practice post and a barrel.",
+   "w": 384,
+   "h": 320,
+   "seed": 1002,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/common/square_barracks.png",
+     "w": 342,
+     "h": 262,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_gatehouse-b": {
+   "description": "The town's great gatehouse, a mighty castle gate of worn warm tan sandstone. A tall square keep with battlements in the middle, two round towers with steep blue slate cone roofs, an open arched gateway with a raised iron portcullis and two thick iron bound oak doors standing open, darkness inside. A long deep red banner with a gold flame hangs over the arch, two big iron fire baskets burn beside it. Low side wings with battlements, dark oak beams and red tile roofs, small doors, arrow slits, crates and barrels at the foot. Chipped stone, soot, moss and iron bands with brass bolts.",
+   "w": 512,
+   "h": 320,
+   "seed": 1003,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_gatehouse.png",
+     "w": 510,
+     "h": 307,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_guild_hall-b": {
+   "description": "A narrow tall guild hall for sailors and traders. Lower floor of worn warm tan sandstone with a pointed oak door and iron straps, upper floors of carved dark oak beams and cream plaster, a steep blue slate gable roof, a small bell tower on top with a bronze bell. A round window with glowing colored glass, a carved gold anchor shield over the door, a deep blue banner with a gold anchor, lanterns, coiled rope, an old anchor and a barrel by the door.",
+   "w": 192,
+   "h": 352,
+   "seed": 1004,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_guild_hall.png",
+     "w": 192,
+     "h": 346,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_sewer_works-b": {
+   "description": "The old sewer works, a grim heavy machine house of stained dark tan sandstone, wet and mossy, iron pipes and valves with brass wheels bolted all over the walls. A blue black slate roof with broken rows, a leaking iron chimney. A big round oak door with iron bands, a lit green tinged lantern. A huge iron bound wooden water wheel turns in its stone pit on the right, thick pipes pour dirty water into a grate in front, rust streaks and moss everywhere.",
+   "w": 448,
+   "h": 368,
+   "seed": 1005,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_sewer_works.png",
+     "w": 448,
+     "h": 367,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_fisher_guild-b": {
+   "description": "The fishers' guild hall, a long old boathouse of dark weathered timber on a warm tan sandstone base. A big grey brown shingle roof patched with planks and moss, two dormers with lit windows, a tan chimney. A carved wooden fish sign with brass scales over wide double doors. Nets with cork floats hang on the wall, an upturned rowing boat rests on trestles, oars, fish baskets, crab pots, drying fish on lines, lanterns, a small side shed with a stable door.",
+   "w": 496,
+   "h": 320,
+   "seed": 1006,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_fisher_guild.png",
+     "w": 496,
+     "h": 316,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_harbor_office-b": {
+   "description": "The harbor office, a proud merchant building. Lower floor of warm tan sandstone, upper floor of dark oak beams, cream plaster and a row of tall windows glowing yellow, a blue slate roof, a small clock tower with a brass clock face and a ship weather vane. A long deep blue banner with a gold anchor on a stone wing at the right. A plank door, a board of shipping papers, a brass bell, coils of rope, sacks, crates and barrels stacked at both corners, iron lanterns.",
+   "w": 416,
+   "h": 360,
+   "seed": 1007,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_harbor_office.png",
+     "w": 418,
+     "h": 356,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "smithy-b": {
+   "description": "A small busy blacksmith's house. Worn warm tan sandstone below, dark oak beams above, a steep blue slate roof with moss, a thick tan chimney black with soot. An open front with a glowing orange forge inside, an anvil, hanging horseshoes and tongs, a rack of blades by the door, a coal heap and a lit lantern.",
+   "w": 224,
+   "h": 160,
+   "seed": 1008,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/common/smithy.png",
+     "w": 224,
+     "h": 160,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "mill-b": {
+   "description": "A small old water mill of warm tan sandstone covered with green ivy, a mossy blue slate roof, a little oak door, small yellow lit windows, a dark iron bound wooden water wheel on the right side, flour sacks and a barrel by the door.",
+   "w": 192,
+   "h": 144,
+   "seed": 1009,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/common/mill.png",
+     "w": 192,
+     "h": 140,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p01-b": {
+   "description": "A poor fisherman's shack with its yard. Crooked grey plank walls, a thick shaggy straw roof patched with planks and cloth, a bent rusty stove pipe, a dark window with a hanging shutter and a dim candle. Around it, on open ground: a washing line with clothes, a barrel, a chopping stump with an axe, a cabbage patch, and a low crooked picket fence along the front with a gap in the middle.",
+   "w": 320,
+   "h": 304,
+   "seed": 1010,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p01.png",
+     "w": 320,
+     "h": 296,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p02-b": {
+   "description": "A poor goat keeper's cottage with its yard. Crooked grey plank walls, a shaggy patched straw roof, a bent stove pipe, a lean-to shed with a cart wheel. In the open yard a white goat and two hens, hay, a trough, and a low woven stick fence all round with a gap in the middle of the front.",
+   "w": 384,
+   "h": 304,
+   "seed": 1011,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p02.png",
+     "w": 378,
+     "h": 297,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p03-b": {
+   "description": "A tall narrow net maker's hut of dark weathered planks on a rough stone base, steep mossy roof, a rope hoist over a loft door, a small lit window. Nets drying on a frame, crab pots and coils of rope, thick grass, a dirt path to the door and a picket fence along the front with a gap in the middle.",
+   "w": 320,
+   "h": 304,
+   "seed": 1012,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p03.png",
+     "w": 320,
+     "h": 302,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p04-b": {
+   "description": "An old crumbling cottage with cracked cream plaster over warm tan stone, a thick golden straw roof with a hole and moss, a ragged cloth for a door, a crooked window with a candle. A herb garden, a stack of peat bricks, a clay pot, and a low dry stone wall along the front with a gap in the middle.",
+   "w": 320,
+   "h": 296,
+   "seed": 1013,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p04.png",
+     "w": 320,
+     "h": 294,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p05-b": {
+   "description": "A tinkerer's shack built inside a ruined warm tan sandstone tower wall. Plank walls, a roof of patched sailcloth and boards with a sleeping orange cat, a big cloth awning on poles over a workbench full of scrap metal, gears, pots and tools, a grindstone, a barrel, firewood, a small forge glow, and a crooked picket fence along the front with a gap in the middle.",
+   "w": 384,
+   "h": 304,
+   "seed": 1014,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p05.png",
+     "w": 384,
+     "h": 297,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p06-b": {
+   "description": "A beekeeper's round log cottage with a mossy plank roof and a tall tan stone chimney, a round window glowing yellow, a small oak door. Straw beehives on a bench, bean poles, a pumpkin patch, herbs hanging by the door, and a low woven stick fence along the front with a gap in the middle.",
+   "w": 320,
+   "h": 296,
+   "seed": 1015,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p06.png",
+     "w": 320,
+     "h": 287,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p09-b": {
+   "description": "A cheerful town house. Warm tan sandstone below, dark oak beams and cream plaster above, a bright red clay tile roof with uneven rows and moss, a brick chimney, flower boxes at every window, a green front door, yellow lit windows, a bench, rose bushes, and a low tan stone garden wall along the front with a gap before the door.",
+   "w": 360,
+   "h": 304,
+   "seed": 1016,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p09.png",
+     "w": 354,
+     "h": 303,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p10-b": {
+   "description": "A handsome tall corner house. Warm tan sandstone below, carved dark oak beams and cream plaster above, a steep pointed gable, a blue slate roof with a dormer, two chimneys, lit windows with small panes, an arched oak door with a lantern. On the right a walled courtyard with an arched gate, a small well, a hay shed and ivy.",
+   "w": 384,
+   "h": 328,
+   "seed": 1017,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p10.png",
+     "w": 378,
+     "h": 327,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p11-b": {
+   "description": "A mountain hunter's lodge, wide and strong. Dark log walls on a warm tan stone base, a broad blue black slate roof held down with stones, two dormers with lit windows, a great stone chimney, antlers over the oak door, stacked firewood under both eaves, furs drying on a frame, a sled, small pine trees, a chopping block, and a rough stone wall along the front with a gap at the left.",
+   "w": 464,
+   "h": 328,
+   "seed": 1018,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p11.png",
+     "w": 462,
+     "h": 324,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p12-b": {
+   "description": "A miner's stone cottage of warm tan blocks with a thick green grass roof and yellow flowers, a chimney, a lit window, an oak door with a lantern. To the left its yard with a tool wall of picks and shovels, a mine cart full of orange copper ore on a bit of track, a grindstone, barrels, a small ore heap, and a tan stone wall round it with a gap in the front.",
+   "w": 464,
+   "h": 288,
+   "seed": 1019,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p12.png",
+     "w": 460,
+     "h": 284,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p13-b": {
+   "description": "A rich merchant's villa by the water. Cream plaster, carved dark oak beams and warm tan stone corners, a large blue slate roof with three dormers, two tall chimneys, a pillared porch, ivy, flower boxes, glowing windows. A front garden with clipped hedges, a small stone fountain, roses, and a black iron fence with gold tips and an open gate in the middle.",
+   "w": 488,
+   "h": 320,
+   "seed": 1020,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p13.png",
+     "w": 486,
+     "h": 320,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p14-b": {
+   "description": "A grand waterfront house with a garden. A round corner tower with a red cone roof, a red clay tile roof with a pointed gable, white plaster and dark oak beams on a warm tan stone base, a balcony with flowers, glowing arched windows. To the right a walled garden with a curved gravel path, rose bushes, small trees, a stone bench, an arched iron gate with two lit lamps, ivy on the low tan stone wall along the whole front.",
+   "w": 552,
+   "h": 320,
+   "seed": 1021,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p14.png",
+     "w": 550,
+     "h": 320,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  },
+  "havora_home_p15-b": {
+   "description": "The grandest mansion in town, very wide. Three floors of pale and warm tan dressed sandstone, a central gable with a carved gold crest, two projecting side wings, long blue slate roofs with many dormers and tall chimneys, rows of glowing windows, a pillared oak doorway with two hooded stone statues holding fire bowls, deep red banners. In front formal clipped hedge gardens with statues and roses, a broad gravel path in the middle, and a black iron fence with gold tips, stone posts and an open gate.",
+   "w": 640,
+   "h": 320,
+   "seed": 1022,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_home_p15.png",
+     "w": 640,
+     "h": 320,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  }
+ }
+}

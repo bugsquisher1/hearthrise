@@ -133,8 +133,8 @@ const PROBES = [
     '    if (typeof character.liveAdvance === \'function\') window.__perf.time(\'engine\', () => character.liveAdvance(now));'],
   ['src/world/world-boot.js', '    tl.advance(now);\n    const f = scene.frame(now);',
     '    const f = window.__perf.time(\'scene\', () => { tl.advance(now); return scene.frame(now); });\n    window.__perf.track(now, f);'],
-  ['src/world/world-boot.js', '    backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast));',
-    '    window.__perf.time(\'draw\', () => backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast)));'],
+  ['src/world/world-boot.js', '    backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast));',
+    '    window.__perf.time(\'draw\', () => backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast)));'],
   ['src/world/world-boot.js', '    last = t; DRAWN.frames++;\n    try { step(dt); }', '    last = t; DRAWN.frames++;\n    try { window.__perf.time(\'frame\', () => step(dt)); }'],
   ['src/shell/shell.js', 'const ticker = host.setInterval(() => { if (!doc.hidden) patchComponents(); }, DISPLAY_TICK_MS);',
     'const ticker = host.setInterval(() => { if (!doc.hidden) window.__perf.time(\'shellTick\', patchComponents); }, DISPLAY_TICK_MS);'],
@@ -212,7 +212,7 @@ const MUTANTS = [
   ['a town frame shown without the sheet of a shadow falling in from a sprite past the view (named by the sprite\'s box)', 'src/world/render/canvas-backend.js',
     'meets(castBox(sh.sprite, sh.m))', 'meets(sh.sprite)', /^PB-VIEW/, 'pix'],
   ['a chunk baked with a hole is kept for ever', 'src/world/render/ground-chunks.js',
-    'const stale = (key) => holed.has(key) && complete(key);', 'const stale = () => false;', /^PB-VIEW/, 'pix'],
+    '(holed.has(key) && complete(key)) ||', '', /^PB-VIEW/, 'pix'],
   ['the ground kept although the camera moved', 'src/world/render/canvas-backend.js',
     '    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);\n    s.add(decals);\n', '    s.add(view.w); s.add(view.h);\n    s.add(decals);\n', /^PB-PIX/, 'pix'],
   ['the real town repainted every frame', 'src/world/render/canvas-backend.js',
@@ -458,7 +458,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   const q = location.search;
   const [{ createCanvasBackend: A }, { createCanvasBackend: B }, { loadAtlases }, { compileMap }, { WORLD_MAPS, SCENE_MAPS }, TER, { STUB_SPRITE }, { BUILD }, { STATIONS }, { groundOf }] = await Promise.all([
     import('/src/world/render/canvas-backend.js' + q), import('/src/world/render/canvas-backend.redraw.js' + q), import('/src/world/atlas.js' + q),
-    import('/src/world/core/map-compile.js' + q), import('/src/data/world/maps/index.js' + q), import('/src/data/world/terrain.js' + q),
+    import('/src/world/core/map-compile.js' + q), import('/src/data/world/maps/index.js' + q), import('/src/data/world/drawn.js' + q),
     import('/src/world/core/book.js' + q), import('/src/build-info.js' + q), import('/src/data/world/stations.js' + q), import('/src/world/core/compose.js' + q)]);
   const { book, images } = await loadAtlases({ doc: document, version: BUILD.cache });
   const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || STUB_SPRITE });

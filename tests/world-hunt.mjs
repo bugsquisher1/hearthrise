@@ -65,7 +65,7 @@ const V = sourceQuery(ROOT);
 /* The modules load() imports, in its order; --selftest copies their import closure (copyList). */
 const ENTRIES = [
   'src/core/combat-sim.js', 'src/core/rng.js', 'src/world/beat.js', 'src/world/hunt-scene.js',
-  'src/world/core/camera.js', 'src/world/core/map-compile.js', 'src/data/world/maps/index.js', 'src/data/world/terrain.js',
+  'src/world/core/camera.js', 'src/world/core/map-compile.js', 'src/data/world/maps/index.js', 'src/data/world/drawn.js',
   'src/data/hunts.js', 'src/data/monsters.js', 'src/data/items.js', 'src/data/world/atlas-sets.js', 'src/world/core/book.js',
 ];
 

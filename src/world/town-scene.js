@@ -23,6 +23,7 @@
 import { TOWN_PRESENCE } from '../data/town-presence.js';
 import { outfitSprite } from '../data/hunt-outfits.js';
 import { createSteer, standOn, walkClip } from './steer-local.js';
+import { extras } from './extras-door.js';
 import { rideOf } from './core/riding.js';
 import { pickFacing } from './core/facing.js';
 import { GRIDS } from '../data/world/art-budget.js';
@@ -36,20 +37,23 @@ const sameSpot = (a, b) => a.x === b.x && a.y === b.y && a.gx === b.gx && a.gy =
     plate says GM in words (once: "GM Tyler" already does), and its gold repeats it (ART_DIRECTION: color is never the only cue). */
 export const plateOf = (w) => ({ text: (w.gm && !/^GM\b/.test(w.name) ? say('GM') + ' ' : '') + w.name + (w.level !== null ? ' (' + w.level + ')' : ''), title: w.title || null, kind: w.gm ? 'gm' : 'peer' });
 
+const STILL = Object.freeze({ at: () => null, land: () => false, load: () => null });   // a hero with no trips (extras-door.js: the late half lost)
+
 /**
  * The town's people, frame by frame, for ONE map. frame(walkers, now) → units.
  * @param {object} map  compileMap() output for a town map
- * @param {{sprites: object, limits?: object}} o  the atlas book's sprites (for the walk clip's length)
+ * @param {{sprites: object, limits?: object, trips?: any}} o  the atlas book's sprites (for the walk clip's length)
  */
 export function createTownCast(map, o) {
   const limits = o.limits || TOWN_PRESENCE;
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
-  const people = new Map();   // id -> { steer, goal: [x, y], dir, w }
+  const people = new Map();   // id -> { steer, goal: [x, y], dir, w, feet }
+  const late = extras(), trips = o.trips || (late && late.createTownTrips(map));
 
   function place(w, now) {
     const at = standOn(map, [w.x, w.y]);
     const steer = createSteer(map, at);
-    const p = { steer, goal: null, dir: w.dir, w };
+    const p = { steer, goal: null, dir: w.dir, w, feet: late ? late.createTripFeet(trips, map) : STILL };
     aim(p, w, now);
     return p;
   }
@@ -64,9 +68,10 @@ export function createTownCast(map, o) {
     /**
      * @param {object[]} walkers  TownPresence.walkers()
      * @param {number} now  ms
+     * @param {number} [clock]  the server's clock, ms: when each hero at work carries its goods (town-trips.js); absent, none does
      * @returns {object[]} the units to draw
      */
-    frame(walkers, now) {
+    frame(walkers, now, clock) {
       const live = new Set();
       for (const w of walkers || []) {
         /* a person is a CHARACTER (its user and slot): one account's two characters are two people */
@@ -75,20 +80,26 @@ export function createTownCast(map, o) {
         let p = people.get(key);
         if (p && !sameSpot(p.w, w)) {
           /* a NEW report: re-aim from where the peer is drawn, unless that is too far from it (jump) */
-          const c = p.steer.cell();
-          if (Math.hypot(c[0] - w.x, c[1] - w.y) > limits.snapTiles) p = null;
+          const out = p.feet.land(p.steer, now), c = p.steer.cell();
+          if (out) p.goal = null;   // out with its goods: it walks on from where it is seen, never jumps
+          if (!out && Math.hypot(c[0] - w.x, c[1] - w.y) > limits.snapTiles) p = null;
           else aim(p, w, now);
-        } else if (p) p.w = w;
+        } else if (p) {
+          p.w = w;
+          if (w.work !== true && p.feet.land(p.steer, now)) { p.goal = null; aim(p, w, now); }   // its job ended on the way
+        }
         if (!p) { p = place(w, now); people.set(key, p); }
       }
       for (const id of Array.from(people.keys())) if (!live.has(id)) people.delete(id);
       const units = [];
       for (const p of people.values()) {
-        const at = p.steer.step(now);
+        const step = p.steer.step(now), works = p.w.work === true && !step.moving && p.w.x === p.w.gx && p.w.y === p.w.gy;
+        const trip = p.feet.at(works ? p.goal : null, p.w.station, clock), at = trip || step, load = p.feet.load();
+        if (load && o.sprites[load.id]) units.push(load);
         const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);
         const { anim, age } = walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
         units.push({
-          id, x: onPixel(at.x), y: onPixel(at.y), dir: at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age,
+          id, x: onPixel(at.x), y: onPixel(at.y), dir: trip || at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age,
           /* its own colors, as the server's walker named them (dye indices, src/world/hero-dye.js draws them) */
           dye: p.w.dye,
           /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */

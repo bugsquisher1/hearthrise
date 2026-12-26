@@ -31,6 +31,7 @@
 //   spawns [[x,y]], stations { name: [x,y] }, exits [{ x, y, to }], start [x,y]
 //   patches   [{ terrain, rect:[x,y,w,h] }] (ground: null only) a district's painted fill laid into the
 //             placeholder tones (Hearth Square's paving), in its cycle from the rect's corner
+//   streets   (a town) its painted ground: the streets, yards and walls core/ground-paint.js lays over the tiles (src/data/world/town/streets.js)
 //   blend     { pairs: [terrain…], alias?: { material: material } } (ground: null only) the town's ground as
 //             wang16 PAIRS drawn on the dual grid (compose.js groundTiles): a material with no pair stays a
 //             placeholder tone; alias draws one material with another's art (cobble with flagstone);
@@ -133,9 +134,9 @@ export function compileMap(row, tables) {
   for (const o of row.objects || []) {
     const s = sprites[o.id];
     const [fw, fh] = s.footprint;
-    if (!openClasses.includes(s.class)) for (let y = o.y; y < o.y + fh; y++) for (let x = o.x; x < o.x + fw; x++) mask[y * w + x] = 1;
-    objects.push({ id: o.id, x: o.x, y: o.y, fw, fh, cls: s.class });
-    if (lights[o.id]) lit.push({ x: o.x + fw / 2, y: o.y + fh / 2, radius: lights[o.id].radius, tint: lights[o.id].tint });
+    if (!o.open && !openClasses.includes(s.class)) for (let y = o.y; y < o.y + fh; y++) for (let x = o.x; x < o.x + fw; x++) mask[y * w + x] = 1;
+    objects.push(Object.assign({ id: o.id, x: o.x, y: o.y, fw, fh, cls: s.class }, o.open ? { open: true } : null));
+    if (lights[o.id]) lit.push({ x: o.x + fw / 2, y: o.y + fh / 2, radius: lights[o.id].radius, tint: lights[o.id].tint, flame: lights[o.id].flame });
   }
   const faces = {};
   for (const f of row.faces || []) faces[f.x + ',' + f.y] = f.id;
@@ -145,6 +146,7 @@ export function compileMap(row, tables) {
     groundTerrain: row.ground, ground, mask, maskHash: maskHash(mask, w, h), faces, objects, lights: lit, buildings,
     path: expandPath(row.path) || [], spawns: row.spawns || [], stations: row.stations || {},
     exits: row.exits || [], start: row.start, frame: row.frame ? rectOf(row.frame) : null, focus: row.focus || null,
+    streets: row.streets || null,
     patches: (row.patches || []).map((p) => ({ terrain: p.terrain, rect: rectOf(p.rect) })),
     blend: row.blend ? Object.assign({ pairs: row.blend.pairs.slice(), alias: Object.assign({}, row.blend.alias || {}) },
       row.blend.rough ? { rough: row.blend.rough } : {}) : null,
@@ -318,7 +320,7 @@ export function lintMap(row, tables) {
     if (b.painted !== true && (!b.roof || !Array.isArray(b.roof.rect) || b.roof.rect.join() !== b.rect.join())) bad('L-ROOF', 'building ' + b.id + ' roof ' + JSON.stringify(b.roof && b.roof.rect) + ' is not its footprint ' + JSON.stringify(b.rect));
   }
   for (const o of row.objects || []) {
-    const extra = Object.keys(o).filter((k) => k !== 'id' && k !== 'x' && k !== 'y');
+    const extra = Object.keys(o).filter((k) => k !== 'id' && k !== 'x' && k !== 'y' && !(k === 'open' && o.open === true && sprites[o.id] && treeClasses.includes(sprites[o.id].class)));   // only a tree may stand open
     if (extra.length) bad('L-WHOLE', 'object ' + o.id + ' carries ' + extra.join(',') + ': placement is whole tiles only');
     if (!sprites[o.id]) { bad('L-WHOLE', 'object ' + o.id + ' is not a sprite in any atlas'); continue; }
     const [fw, fh] = sprites[o.id].footprint;
@@ -361,14 +363,16 @@ export function lintMap(row, tables) {
   const taken = new Map();
   for (const o of map.objects) {
     const hung = o.cls === 'hanging';
-    const solid = !openClasses.includes(o.cls);
+    const solid = !openClasses.includes(o.cls) && o.open !== true;
     for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) {
       const k = x + ',' + y;
       if (solid) { if (taken.has(k)) bad('L-SPACE', o.id + ' and ' + taken.get(k) + ' share tile ' + k); taken.set(k, o.id); }
       if (hung && wallFace(x, y)) continue;
       /* flat art may lie on a flat solid (a lantern sunk in the sewage channel); nothing stands on rock */
       const flatOnFlat = !solid && !!(materials[map.ground[y * w + x]] || {}).flat;
-      if (solidAt(x, y) && !flatOnFlat) bad('L-SPACE', o.id + ' stands on solid ground at ' + k);
+      /* a house or a tree may stand in a painted wood, which is trees already: nothing smaller, and nowhere else */
+      const inWood = ['building', 'tree', 'crown'].includes(o.cls) && !!(materials[map.ground[y * w + x]] || {}).trees;
+      if (solidAt(x, y) && !flatOnFlat && !inWood) bad('L-SPACE', o.id + ' stands on solid ground at ' + k);
       if (B.some((b) => onEdge(b.rect, x, y))) bad('L-SPACE', o.id + ' stands in a wall at ' + k);
     }
     if (solid && !treeClasses.includes(o.cls)) {

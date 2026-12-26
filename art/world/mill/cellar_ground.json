@@ -4,7 +4,7 @@
   "kind": "fill",
   "painted": true,
   "style": "s1",
-  "material": "terrain",
+  "material": "native",
   "source": "cellar_ground.png",
   "lower": "painted",
   "upper": "painted",
@@ -1360,15 +1360,6 @@
       ]
     ]
   },
-  "pixellab": {
-    "tool": "view_map",
-    "map": "a055f449-7a3a-48f2-bc74-0fcacfe32063",
-    "crops": [
-      [
-        0,
-        0
-      ]
-    ]
-  },
-  "notes": "The Mill Cellar's ground: PixelLab map a055f449, painted with the sewer kit's cut-wall tileset b342fc89 (the same masonry the cellar drains into), on the map row's walkable grid. One full-scale view_map render (x 0..23, y 0..13)."
+  "drawn": "tools/world-art/cellar-ground.mjs",
+  "notes": "The Mill Cellar's own room, painted by rule by tools/world-art/cellar-ground.mjs on the map row's walkable grid: worn flags sunk into earth, boards under the stores, a fieldstone wall with oak posts. It replaced the Sewer's floor (PixelLab map a055f449) on 2026-12-26."
 }

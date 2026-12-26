@@ -23,12 +23,13 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/* re-measured 2026-12-26 (the noon release's candidate, a local world, Steady; hpPm 390 -> 380): still 18 kills for each of the six start sets, 2.7 to 5.1 min. */
 /* re-measured 2026-12-24 (v0.3.44's candidate, a local world, Steady; hpPm 380 -> 390, refKillsHead 124 -> 120): still 18 kills for each of the six start sets, 2.6 to 5.1 min. */
 /* re-measured 2026-12-23 (claude/project-thread-b3aj5x, each weapon type's own abilities, refKillsHead 120 -> 124): still 18 kills for each of the six start sets, 2.8 to 5.2 min. */
 /* re-measured 2026-12-19 (lane/cellar-pace, the replayed chain and shipped engine): 18 kills for a fresh hero in 3.1 to 5.0 min over the six start sets (37 in 6.5 to 10.7 until the Cellar's refKillsHead went 250 -> 120). It
    was 59 until LEVEL_HOURS.firstS went 36 -> 20 and nothing here noticed, so TF-2 holds the Level XP those kills were measured at. */
 const KILLS_TO_EXIT = Object.freeze({ mill_cellar: 18 });
-const MEASURED_AT = Object.freeze({ mill_cellar: { exitXp: 2977, hpPm: 390, refKillsHead: 120 } });
+const MEASURED_AT = Object.freeze({ mill_cellar: { exitXp: 2977, hpPm: 380, refKillsHead: 120 } });
 const MARGIN = 0.9;
 
 export function check(tasks, grounds, now) {

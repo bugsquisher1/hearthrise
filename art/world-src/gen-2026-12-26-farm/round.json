@@ -1,0 +1,9 @@
+{
+ "tail": "One single prop for a burned medieval farm in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, dull golds, greys and charred black, nothing bright, no people, no fire, no text, no glow, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "ruin": { "description": "What is left of a burned farmhouse: a tall grey stone chimney and one stone gable wall still standing, charred black beams leaning and fallen, the roof gone, scraps of burned thatch, low broken walls.", "w": 160, "h": 144, "seed": 1031, "est": 12 },
+  "granary": { "description": "A small timber granary raised on mushroom-shaped staddle stones, facing straight to the front, an old brown thatched roof, its plank door broken open, grain sacks spilling out of the doorway.", "w": 128, "h": 144, "seed": 1032, "est": 12 },
+  "shed": { "description": "A wide open-fronted cart shed facing straight to the front, a sagging old thatched roof on thick oak posts, a wooden hay cart loaded with dull hay standing inside.", "w": 144, "h": 112, "seed": 1033, "est": 12 },
+  "tree": { "description": "An old bent apple tree with a thick twisted trunk and a full round crown of dull green and rust brown leaves, small dark red apples among them.", "w": 96, "h": 112, "seed": 1034, "est": 12 }
+ }
+}

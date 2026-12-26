@@ -40,7 +40,9 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
 
-**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Road Talents each add damage. Their cards show how much.
+**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Talents each add damage. Their cards show how much.
+
+**Roads are now Talent Trees.** Only the name changed. Road Points are now Tree Points.
 
 **Past a ground's Levels.** The pay of a hunting ground drops more slowly once a hero is above its last Level.
 
@@ -74,11 +76,19 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
 
-**New monsters in The Sewer.** The Sewer's monsters and the Rat King have new art and animations, and so does the Rat in the Mill Cellar. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+**New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+
+**The Mill Cellar and The Sewer redrawn.** Both hunting grounds have new floors, walls and rooms.
+
+**Damage numbers no longer overlap.** In a crowded fight every number has its own spot and stays there until it fades.
 
 **New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.
 
 **Calmer combat effects.** Settings has new choices under Effects: Combat Effects (Full, Reduced or Minimal), Party Effects, Basic Attack Effects and Particles. No setting can hide a danger mark.
+
+**Havora redrawn.** The town has new streets, houses, trees and a new river. Heroes at work now walk past the Great Hearth to put their goods in Storage, where everyone in town sees them.
+
+**Heroes are easier to see.** Every hero has an outline and a clear shadow. For brighter outlines, turn on Stronger Hero Outlines in the Settings, under Effects.
 
 **A new Great Hearth.** The Great Hearth in Havora is rebuilt: a new chimney, stone keepers, wide steps, a bigger fire and a new square around it.
 
@@ -89,6 +99,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - The Hunt Analyzer counts gold earned in the Burning Tower.
 - Party XP/h is right for a hero who joins or rejoins a hunt already running.
 - Clan chat names the Signature a hero won.
+- Shield Throw also triggers Bannerman's Pavise.
+- A party no longer stands still when a ranged hero falls behind.
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 - A Rare's card and every comparison count the extra Defense its rarity adds.
 - Damage in Overview shows the same Basic Attack as the Damage tab.

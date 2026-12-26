@@ -1,0 +1,38 @@
+{
+ "outfall": {
+  "job": "1ea95e9f-111e-4775-89a1-fd5f1598409b",
+  "seed": 1011,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A round brick arch in a sewer wall closed by thick rusty iron bars, black dark behind them, green-black water pouring out under the bars. One single prop for a dirty old town sewer overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, greys and dark greens, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "sluice": {
+  "job": "5d0e0463-48e2-4c8a-8ec6-5e53112d2f1a",
+  "seed": 1012,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A heavy wooden sluice gate in an iron frame on a grey brown brick wall, wet planks with iron straps, a rusted iron hand wheel on top. One single prop for a dirty old town sewer overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, greys and dark greens, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "shaft": {
+  "job": "3d5fec35-23bd-4158-95ed-1129d2815829",
+  "seed": 1013,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A ladder of iron rungs going straight up a grey brick wall to a small iron street grate at the top, thin cold pale daylight coming through the grate onto the top rungs, the lower rungs dark. Nothing on the rungs. One single prop for a dirty old town sewer overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, greys and dark greens, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "throne": {
+  "job": "c4d9fa9d-a22f-45dc-b356-31f8cc8c4fe8",
+  "seed": 1014,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "The Rat King's empty seat: a wide heap of old cloth, broken planks, bones and stolen silver cups and plates piled against a wall, a worn round hollow in the middle to sit in. No animals. One single prop for a dirty old town sewer overrun by rats in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, greys and dark greens, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

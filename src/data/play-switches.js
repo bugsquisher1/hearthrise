@@ -25,6 +25,8 @@ export const FX_PARTY = word('fxParty', ['all', 'strong']);
 export const FX_BASIC = Object.freeze({ field: 'fxBasic', defaultOn: true });
 /** The loose pixels: what flies off a blow, and a ground's dust and pollen. */
 export const FX_BITS = word('fxBits', ['full', 'less', 'off']);
+/** A brighter edge round every hero, for a player who loses theirs in a crowd (src/world/render/hero-rim.js). */
+export const HERO_EDGE = Object.freeze({ field: 'heroEdge', defaultOn: false });
 /** Less motion: the device's own setting, or the player's answer over it (src/render/motion.js). */
 export const MOTION = word('motion', ['auto', 'on', 'off']);
 /* a share of the sound volume, one a kind of sound (src/shell/sound-watch.js) */

@@ -55,7 +55,7 @@ import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
 import { FX_CUSTOM, FX_SETS } from './fx-sets.js';
-import { FLASH, FX_BASIC, FX_BITS, FX_PARTY, MOTION } from './play-switches.js';
+import { FLASH, FX_BASIC, FX_BITS, FX_PARTY, HERO_EDGE, MOTION } from './play-switches.js';
 import { AMBIENT_ON, MUSIC_VOLUME } from './sounds.js';
 import { SOUND_ON, SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
@@ -235,6 +235,11 @@ const FX_ROWS = [row({
   help: 'Small pieces that fly off a hit, and dust and pollen in the air.',
   type: 'choice', default: FX_BITS.initial, options: words({ full: 'Full', less: 'Reduced', off: 'Off' }),
   bind: Object.freeze({ store: 'switch', field: FX_BITS.field, sw: FX_BITS }),
+}), row({
+  id: 'fx.edge', category: 'effects', label: 'Stronger Hero Outlines',
+  help: 'Brighter outlines around heroes, in town and on hunts.',
+  type: 'toggle', default: HERO_EDGE.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: HERO_EDGE.field, sw: HERO_EDGE }),
 }), row({
   id: 'fx.flash', category: 'effects', label: 'Flashing Effects',
   help: 'Bright flashes from level-ups, finds and strong hits. When off, they fade in and don\'t light the ground.',

@@ -270,7 +270,10 @@ const RULES = {
     if (files.length) return 'the return asked the server for ' + files.length + ' versioned files: ' + names(files);
     if (last.filter((r) => r.path === '/play.html' && r.dest === 'document').length !== 1) return 'the page\'s HTML did not come from the server exactly once: ' + last.filter((r) => r.path === '/play.html').length;
     if (last.filter((r) => r.path === BRAKE).length !== 1) return 'the brake was not asked of the server: it must never hang on the worker';
-    const viaWorker = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.workerStart > 0 && /\.js\?v=/.test(e.name)).length);
+    /* the game half fills behind the form: 300 ms was enough here, 429 of them had come on a busy machine (full run 51891152351) */
+    const scripts = () => page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.workerStart > 0 && /\.js\?v=/.test(e.name)).length);
+    let viaWorker = 0;
+    for (let k = 0; k < 40 && (viaWorker = await scripts()) < 500; k++) await sleep(250);
     if (viaWorker < 500) return 'only ' + viaWorker + ' scripts came through the worker';
     const bar = await page.evaluate(() => window.__bar);
     if (!(bar > 0)) return 'the loading bar did not move with the worker answering: ' + bar;

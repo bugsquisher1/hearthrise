@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Make the town smaller and livelier, claude/project-thread-vmvx2y, 2026-12-26): a hero gathering or crafting is sent to everybody in its town, not only to players near its stand, so its walk to Storage is seen from the Hearth. Splices two lines of hr_town_view. After 2124 and 2221. EDGE-ORDER: either (no engine reads it); before the client that draws the walks."
+}

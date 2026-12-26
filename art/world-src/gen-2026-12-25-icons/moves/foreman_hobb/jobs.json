@@ -1,0 +1,69 @@
+{
+ "rot": {
+  "object": "cbbff91d-3252-4810-a1f4-e95e784c2bca",
+  "job": "5289288b-6cbc-4ff1-bd07-e1361d5ec210",
+  "words": "A small mean ogre foreman in a brown cap sitting on the shoulders of a gigantic gray ogre with a short tan beard, a log yoke on the giant's shoulders, the giant holding one huge long two handled steel saw across his body in both hands.",
+  "seed": 924,
+  "usage": 2
+ },
+ "attack.0 south-east": {
+  "job": "d80918b9-3451-47f1-94ad-bde68de71531",
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "5a3f17f7-d139-4108-bd1c-27d46470eb49",
+  "usage": 2
+ },
+ "attack.0 east": {
+  "job": "fd14f74b-88bf-47a4-b58f-a5978729df36",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "f638c6a0-dd81-48d2-af37-2616c0167c61",
+  "usage": 2
+ },
+ "walk.0 north-east": {
+  "job": "c2c6d154-1a6f-49c2-8fd5-a748fc9fd6c7",
+  "usage": 2
+ },
+ "walk.0 south-east": {
+  "job": "106427f2-3cb2-43c9-a1f6-9bdd7a5acbce",
+  "usage": 2
+ },
+ "walk.0 east": {
+  "job": "af0d5ab5-727f-480d-9c11-9fdc795fdbcb",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "d1cc142b-27e3-4f2e-b8f4-4ef772d3c222",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "2be0e384-a92f-4e67-9e02-125b6420e073",
+  "usage": 2
+ },
+ "attack.0 north-east": {
+  "job": "6ebd6775-cdb1-4f4f-9d9c-392461bac92f",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "8de1d52b-2ae6-4fcf-b24c-3deddc84714d",
+  "usage": 2
+ },
+ "death.0 north-east": {
+  "job": "f0b36e39-1626-44e0-91f5-ec73e40f6a6b",
+  "usage": 2
+ },
+ "death.0 south-east": {
+  "job": "7e51c562-d156-4404-8df0-75f90ab44be9",
+  "usage": 2
+ },
+ "death.0 east": {
+  "job": "b8ca05e1-18f5-4436-86ed-c8070c7f85a3",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "93d3bcfa-7481-4528-975a-11b07e38edca",
+  "usage": 2
+ }
+}

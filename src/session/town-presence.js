@@ -519,7 +519,8 @@ export class TownPresence {
     const area = b.area;
     const win = Array.isArray(area) && area.length === 4 && area.every(Number.isInteger) ? area : null;
     const inArea = (x, y) => x >= win[0] && x <= win[2] && y >= win[1] && y <= win[3];
-    if (win) for (const [k, w] of this._known) if (!inArea(w.x, w.y) && !inArea(w.gx, w.gy)) this._known.delete(k);
+    /* ...but a hero at a job is sent to its whole town (3130-town-work-walks.sql): its goods go past the Hearth (src/world/town-trips.js) */
+    if (win) for (const [k, w] of this._known) if (!w.work && !inArea(w.x, w.y) && !inArea(w.gx, w.gy)) this._known.delete(k);
     const list = [];
     for (const w of this._known.values()) { if (list.length >= this.limits.cap) break; list.push(w); }
     this._walkers = list;

@@ -83,7 +83,7 @@ import { CHEST_FLASH } from '../src/data/world/hearth-moods.js';
 import { CHEST_LOCKS, SEAM as CHEST_SEAM } from '../tools/world-art/tower-art.mjs';
 import { RAMPS } from '../tools/world-art/palette.mjs';
 import { WORLD_MAPS } from '../src/data/world/maps/index.js';
-import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../src/data/world/terrain.js';
+import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../src/data/world/drawn.js';
 import { ATLAS_SETS } from '../src/data/world/atlas-sets.js';
 import { EMITTERS, SURFACES, LIFE_BEAT_FPS, GLANCES, SWAYS } from '../src/data/world/ambient-life.js';
 import { FOLK, FOLK_TICK_HZ } from '../src/data/world/town/folk.js';
@@ -758,7 +758,7 @@ function selftest() {
     /* TL-SNOW */
     'the snow never melts': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: s.frame, snow: (t) => s.snow(Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
     'the snow drawn before its art is in': { createTownSeason: (o) => { const s = createTownSeason({ sprites: o.sprites, landed: () => true }); return { frame: createTownSeason(o).frame, snow: s.snow }; } },
-    'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
+    'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: { _: 0.7, ':': 0.72 }, melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
     'snow on the river': { createTownSeason: (o) => { const s = createTownSeason(o), wet = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: Object.assign({ '~': 0.6 }, SEASONS[0].snow.cover) })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? wet : new Int16Array(0)) }; } },
     'the snow composed each frame again': { composeFrame: (m, b, st, ...r) => { const l = composeFrame(m, b, st, ...r); return Object.assign({}, l, { decals: Array.from(st.snow || [], () => ({ id: 'season_snow' })).concat(l.decals) }); } },
     'a chunk keeps its picture when the snow comes': { createGroundChunks: (o) => { const g = createGroundChunks(o); return Object.assign({}, g, { snowOn: (f) => !!f && !g.was && (g.was = true) }); } },

@@ -2,7 +2,7 @@
 //
 // A generated idle bends the knees and lifts the head as much as eight pixels, and in a pack of eight every one of them bobs. anim-audit.mjs
 // measures it ([feet], [box]) and Tyler ruled on it for the heroes ("the knees bounce", v0.3.4). Used by import-first-grounds-2026-12-25.mjs:
-//   calm(frames)          true when an idle passes those rules: the feet planted, the box within BOX_PX
+//   calm(frames, knee)    true when an idle passes those rules and is three drawings (above `knee`, where idle-legs.mjs holds what is under it)
 //   breath(still)         the idle of a facing whose drawings never do: the body above the hips rises one pixel, the head and shoulders two
 //   steadyWalk(frames)    a walk whose box swells past the rule plays a neighbour in place of its widest frames, at most TWO of them
 import { createImage, blit } from './png.mjs';
@@ -33,7 +33,8 @@ function legShare(still, im, low) {
   return all ? changed / all : 0;
 }
 
-export function calm(frames) {
+export function calm(frames, knee = frames[0].height) {
+  if (new Set(frames.map((f) => Buffer.from(f.data.subarray(0, knee * f.width * 4)).toString('latin1'))).size < 3) return false;
   const boxes = frames.map(boxOf), lows = boxes.map((b) => b[3]);
   return over(boxes, T.BOX_PX) === 0 && spread(lows) <= T.FOOT_PX && frames.slice(1).every((f) => legShare(frames[0], f, Math.min(...lows)) <= T.LEG_FRAC);
 }

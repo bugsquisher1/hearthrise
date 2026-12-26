@@ -1,0 +1,77 @@
+{
+ "rot": {
+  "object": "4ccbc08f-ef12-44dc-92cc-3768ce2c994c",
+  "job": "54758832-7ed3-4263-a973-02e9c9da9903",
+  "words": "A very tall very thin dead hangman of burnt dark bones, a wide brimmed iron helmet, a grim skull face with orange eyes, a long wooden beam strapped across the back of his shoulders, three small round glowing skulls hanging from the beam on short ropes, a long paper scroll in one hand, a heavy iron hook in the other hand.",
+  "seed": 933,
+  "usage": 2
+ },
+ "walk.0 north": {
+  "job": "05dc9bb9-47d9-4253-9c3a-889c0e2934c5",
+  "usage": 2
+ },
+ "walk.0 east": {
+  "job": "b4290987-5d05-42a5-af23-fb9d740117ae",
+  "usage": 2
+ },
+ "attack.0 south-east": {
+  "job": "17e921bd-e678-40af-a3a6-2c72b720f9b8",
+  "usage": 2
+ },
+ "attack.0 east": {
+  "job": "125ce886-01df-4f65-9447-6284cac28d95",
+  "usage": 2
+ },
+ "walk.0 south": {
+  "job": "faac16f7-3c4e-4663-9b87-cfcc77732ebf",
+  "usage": 2
+ },
+ "attack.0 north-east": {
+  "job": "93b35a96-2cc3-40d6-b589-00ee415c68da",
+  "usage": 2
+ },
+ "walk.0 north-east": {
+  "job": "9c6e85dc-c93e-46bf-b9f8-59b1ad8b5d23",
+  "usage": 2
+ },
+ "attack.0 south": {
+  "job": "af03f69d-a9e3-4ec3-833f-36cd2e663287",
+  "usage": 2
+ },
+ "walk.0 south-east": {
+  "job": "1991aa86-47ee-45ea-8c58-890a05afa908",
+  "usage": 2
+ },
+ "attack.0 north": {
+  "job": "a5067ab3-1018-4bf7-9a86-d76ab9e8ff25",
+  "usage": 2
+ },
+ "death.0 south": {
+  "job": "65ef5c10-ae9c-4b67-8fd7-a26d1b801047",
+  "usage": 2
+ },
+ "death.0 south-east": {
+  "job": "9bc1ec6e-382f-4af1-b609-e462e460b168",
+  "usage": 2
+ },
+ "death.0 east": {
+  "job": "450c55fa-b8c9-4956-a336-6b7563be33ad",
+  "usage": 2
+ },
+ "death.0 north-east": {
+  "job": "23c10a0f-6697-4ec3-8ae9-bdbbb2bd5fc5",
+  "usage": 2
+ },
+ "death.0 north": {
+  "job": "82b77a0b-1a0b-4773-b077-0a8a7e587ad6",
+  "usage": 2
+ },
+ "attack.7 south": {
+  "job": "b56396e3-fe5e-451b-87ac-44cbceb1709c",
+  "usage": 2
+ },
+ "attack.7 east": {
+  "job": "dd6f824f-919d-4319-b704-a3835893c2e5",
+  "usage": 2
+ }
+}

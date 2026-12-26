@@ -19,17 +19,17 @@ export default Object.freeze({
   blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
-    /* the north wall: the stair up to the mill (the exit), two torches, a web and the wasps' nest */
-    { id: 'ladder', x: 12, y: 2 }, { id: 'wall_torch', x: 6, y: 2 }, { id: 'wall_torch', x: 18, y: 2 },
-    { id: 'web', x: 3, y: 2 }, { id: 'wasp_nest', x: 20, y: 2 },
+    /* the north wall: the stair up to the mill (the exit), the chute the grain comes down, two torches and the wasps' nest */
+    { id: 'mc_stair', x: 12, y: 2 }, { id: 'mc_chute', x: 14, y: 2 }, { id: 'wall_torch', x: 6, y: 2 }, { id: 'wall_torch', x: 18, y: 2 },
+    { id: 'mc_wall_shelf', x: 9, y: 2 }, { id: 'wasp_nest', x: 20, y: 2 },
+    /* the north-west corner: the den the rats have heaped up from the mill's stores */
+    { id: 'mc_den', x: 4, y: 3 },
     /* the mill's stores along the north wall */
-    { id: 'sack_stack', x: 4, y: 3 }, { id: 'sack_pile', x: 5, y: 3 }, { id: 'barrels', x: 7, y: 3 },
-    { id: 'crates', x: 9, y: 3 }, { id: 'barrel_stack', x: 15, y: 3 }, { id: 'sack_tall', x: 16, y: 3 },
-    { id: 'flour_sack', x: 17, y: 3 }, { id: 'cart_wheel', x: 20, y: 3 }, { id: 'millstone', x: 19, y: 4 },
-    { id: 'straw', x: 5, y: 4 }, { id: 'grain_spill', x: 9, y: 4 }, { id: 'grain_spill', x: 16, y: 4 },
+    { id: 'mc_crock_rack', x: 7, y: 3 }, { id: 'mc_cask', x: 9, y: 3 }, { id: 'mc_grain_bin', x: 15, y: 3 }, { id: 'mc_flour_stack', x: 16, y: 3 },
+    { id: 'sack_pile', x: 17, y: 3 }, { id: 'mc_leaning_millstone', x: 20, y: 3 }, { id: 'mc_grain_drift', x: 14, y: 4 },
     { id: 'chest', x: 21, y: 4 }, { id: 'candle', x: 20, y: 4 },
     /* the west corner: the drain the rats come up from (the way down to the Sewer) */
-    { id: 'floor_grate', x: 4, y: 8 }, { id: 'barrel_broken', x: 3, y: 6 }, { id: 'straw', x: 3, y: 9 },
+    { id: 'floor_grate', x: 4, y: 8 }, { id: 'barrel_broken', x: 3, y: 6 }, { id: 'mc_bone_nest', x: 3, y: 9 },
     { id: 'bone_pile', x: 4, y: 10 }, { id: 'mushrooms', x: 3, y: 11 },
     /* the east wall: a rat-gnawed corner of turnips and old crates */
     { id: 'barrels', x: 21, y: 6 }, { id: 'turnip_crate', x: 21, y: 8 },

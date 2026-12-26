@@ -60,7 +60,7 @@ function floorAt(px, py) {
   let c;
   if (gone || s.edge < 1.5) {
     const g = hash2(px >> 1, py >> 1, 88), clump = noise(px, py, 7, 89);
-    c = !gone ? JOINT : clump > 0.7 ? '#553a26' : clump < 0.42 ? '#2a1c14' : '#3d2a1d';
+    c = !gone ? JOINT : clump > 0.64 ? '#553a26' : clump > 0.5 ? '#4a2e18' : clump < 0.33 ? '#2a1c14' : '#3d2a1d';
     if (gone && g > 0.988 && clump > 0.5) c = '#3a3a3e';              // grit
   } else {
     const p = hash2(s.id, 1, 90);

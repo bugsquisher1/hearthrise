@@ -98,6 +98,7 @@ export function tellEffect(x, n) {
   if (r.takenPm) return t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) });
   if (r.dealtPm) return t(r.dealtPm > 0 ? 'ironhud.fx_deals_more' : 'ironhud.fx_deals_less', { n: pct(r.dealtPm) });
   if (r.healCutPm) return t('ironhud.fx_heal_cut', { n: pct(r.healCutPm.hero) });
+  if (r.stuns) return t('ironhud.fx_down');
   if (r.slowPm) return t('ironhud.fx_slow', { n: pct(r.slowPm) });
   return r.armorPm ? t('ironhud.fx_armor', { n: pct(r.armorPm) }) : '';
 }

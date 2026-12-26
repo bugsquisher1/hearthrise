@@ -296,6 +296,7 @@ export const IRONHUD = {
   fx_deals_less: 'Causa {n}% menos dano.',
   fx_heal_cut: 'Recebe {n}% menos cura.',
   fx_slow: 'Ataca {n}% mais devagar.',
+  fx_down: 'Não se move, não ataca e não usa habilidades.',
   fx_armor: 'Armadura reduzida em {n}%.',
   fx_drinks: 'Maldições recuperam vida equivalente a {n}% do dano que causam.',
   fx_feeds: 'Próximo uso de {moves}: cura o grupo em {n}% da vida máxima por inimigo atingido.',

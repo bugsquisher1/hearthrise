@@ -31,15 +31,15 @@ function said() {
     roles: [...groupBy(Object.entries(MONSTER_ROLES), ([, r]) => r.reach)].map(([reach, list]) => [list.map(([id]) => t('book.role_' + id)).join(', '), t(AIMS[reach])]),
     rows: [[t('book.front_row'), t('book.front_arms')], [t('book.back_row'), t('book.back_arms')]],
     empty: t('book.row_empty'),
-    moves: [t('book.switch_death'), t('book.switch_near'),
-      t('book.switch_down', { secs: whole(STATUSES.knocked_down.durationMs / 1000), every: whole(MONSTER_ROLES.brute.knocks.everyMs / 1000), n: whole(MONSTER_ROLES.brute.knocks.turns), stand: abilityName('stand_fast') })],
+    moves: [t('book.switch_death'), t('book.switch_near')],
     challenge, holds: [t('book.challenge_1', { challenge }), t('book.challenge_2', { challenge, creature: library().creatures.get(keeps).name })],
     facts: [[t('book.range'), tiles(CHALLENGE.radius)], [t('book.duration'), secs(CHALLENGE.holdMs)], [t('book.duration_stalker'), secs(CHALLENGE.holdMs * MONSTER_ROLES.stalker.heldPm / 1000)],
       [t('book.cooldown'), secs(C.cdMs)], [t('book.tank_health'), t('book.at_least', { n: t('book.pct', { n: whole(health.value) }) })]],
     health: t('book.health_set', { challenge }),
     help: [[t('book.help_tank'), t('book.help_tank_1', { challenge })],
       [t('book.help_scythe'), t('book.help_scythe_1', { reap: abilityName('reap'), n: whole(reap.drags), tiles: whole(reap.reach) })],
-      [t('book.help_javelin'), t('book.help_javelin_1', { pinning: abilityName('pinning_throw'), n: whole(pin.turns), secs: whole(pin.turnsMs / 1000) })]],
+      [t('book.help_javelin'), t('book.help_javelin_1', { pinning: abilityName('pinning_throw'), n: whole(pin.turns), secs: whole(pin.turnsMs / 1000) })],
+      [STATUSES.knocked_down.name, t('book.switch_down', { secs: whole(STATUSES.knocked_down.durationMs / 1000), every: whole(MONSTER_ROLES.brute.knocks.everyMs / 1000), n: whole(MONSTER_ROLES.brute.knocks.turns), stand: abilityName('stand_fast') })]],
   };
 }
 

@@ -21982,12 +21982,11 @@
     "range",
     "seconds",
     "secondsToKill",
-    "turns",
     "windupMs",
     "windupShare",
     "windupSize"
    ],
-   "typed": 37
+   "typed": 36
   },
   "src/data/monster-spells.js#MEND_CAP": {
    "pin": "count",

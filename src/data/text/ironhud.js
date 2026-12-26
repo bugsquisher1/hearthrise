@@ -309,6 +309,7 @@ export const IRONHUD_TEXT = Object.freeze({
   fx_deals_less: 'Deals {n}% less damage.',
   fx_heal_cut: 'Receives {n}% less healing.',
   fx_slow: 'Attacks {n}% slower.',
+  fx_down: 'Can’t move, attack or use abilities.',
   fx_armor: 'Armor is reduced by {n}%.',
   fx_drinks: 'Curses restore health equal to {n}% of the damage they deal.',
   fx_feeds: 'The next {moves} heals the party for {n}% of maximum health per enemy hit.',

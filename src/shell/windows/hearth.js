@@ -12,8 +12,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { flameOf, STOKE_KEEPS } from '../../session/flame-sections.js';
 import { bagOf, bankOf } from '../../session/item-sections.js';
-import { burnRemainsOfAll, setStoke, setSellRest } from '../../session/flame-intents.js';
-import { hearthModel } from '../hearth-model.js';
+import { burnRemainsOfAll, setStoke, setSellRest, setSpareBones } from '../../session/flame-intents.js';
+import { hearthModel, keepTyped } from '../hearth-model.js';
 import { rows, text, cls, attr, prop, style, element, markup } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -77,6 +77,8 @@ export function renderHearth(ctx) {
     + moreHtml('<p class="hs-note hfl-height"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-title"></p>'
     + '<p class="hs-note hfl-stoke">' + glossHtml('stoke', t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
     + segs + '</span></p><p class="hs-note hfl-sell"><button type="button" class="hh-seg" data-hs-act="flame-sell-rest">' + esc(t('hearth.sell_rest')) + '</button></p>'
+    + '<p class="hs-note hfl-bones"><button type="button" class="hh-seg" data-hs-act="flame-bones">' + esc(t('hearth.bones')) + '</button> <label>' + esc(t('hearth.bones_keep'))
+    + ' <input class="hh-num" type="text" inputmode="numeric" autocomplete="off" maxlength="9" data-hs-act="flame-bones-keep"></label></p>'
     + '<p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>')
     + '<section class="hfl-forge" hidden></section><p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -129,6 +131,14 @@ renderHearth.patch = function patchHearth(body, ctx) {
   attr(sell, 'aria-pressed', String(m.sellRest.on));
   /* off only while a press is in flight, as the stoke targets (act reads sellRest.can) */
   prop(sell, 'disabled', sc.pending);
+  const bones = root.querySelector('.hfl-bones'), keepField = bones.querySelector('input');
+  prop(bones, 'hidden', !m.bones);
+  if (m.bones) {
+    attr(bones.querySelector('button'), 'aria-pressed', String(m.bones.on));
+    prop(bones.querySelector('button'), 'disabled', sc.pending);
+    prop(keepField, 'disabled', sc.pending || !m.bones.on);
+    if (keepField !== ctx.doc.activeElement) prop(keepField, 'value', whole(m.bones.keep));
+  }
   const forge = root.querySelector('.hfl-forge'), on = forgeOpen(cs);
   prop(forge, 'hidden', !on);
   if (on && !FORGE.body) FORGE.load(() => ctx.refresh('hearth'));
@@ -137,13 +147,13 @@ renderHearth.patch = function patchHearth(body, ctx) {
 };
 
 /* the new drawing alone answers the pointer (its tooltips) */
-Object.defineProperty(renderHearth, 'events', { get: () => (IRON.body ? ['mouseover', 'mouseout'] : []) });
+Object.defineProperty(renderHearth, 'events', { get: () => (IRON.body ? ['mouseover', 'mouseout', 'input'] : []) });
 
 renderHearth.act = function actHearth(ctx, body, action, ev, el) {
   const cs = ctx.character;
   if (cs && body.querySelector('.hw-hearth.is-iron') && (!IRON.body || IRON.body.actIron(ctx, body, scratchOf(cs), action, ev, el, () => ctx.refresh('hearth')))) return true;
   if (cs && action.startsWith('forge-')) return !FORGE.body || ev.type !== 'click' || FORGE.body.actForge(ctx, scratchOf(cs), action, el, () => ctx.refresh('hearth'));
-  if (!cs || (action !== 'flame-burn' && action !== 'flame-keep' && action !== 'flame-sell-rest')) return false;
+  if (!cs || !['flame-burn', 'flame-keep', 'flame-sell-rest', 'flame-bones', 'flame-bones-keep'].includes(action)) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('hearth');
   const m = hearthModel(flameOf(cs), allRemains(heroesOf(ctx, cs)), sc.pending);
@@ -160,6 +170,15 @@ renderHearth.act = function actHearth(ctx, body, action, ev, el) {
     if (!m.sellRest.can) return true;
     const on = !m.sellRest.on;
     runIntent(sc, repaint, () => setSellRest(ctx.account, cs, on), t('hearth.stoke_setting'), () => (quiet ? '' : t(on ? 'hearth.sell_rest_on' : 'hearth.sell_rest_off')), cs);
+    return true;
+  }
+  if (action === 'flame-bones' || action === 'flame-bones-keep') {
+    if (!m.bones || !m.bones.can || (action === 'flame-bones-keep' && ev.type !== 'change')) return true;
+    const keep = action === 'flame-bones-keep' ? keepTyped(el.value) : undefined, on = !m.bones.on;
+    sc.typed = null;
+    if (keep === null || keep === m.bones.keep) { el.value = whole(m.bones.keep); return true; }
+    runIntent(sc, repaint, () => setSpareBones(ctx.account, cs, keep === undefined ? { on } : { keep }), t('hearth.stoke_setting'),
+      () => (quiet ? '' : keep === undefined ? t(on ? 'hearth.bones_on' : 'hearth.bones_off') : t('hearth.bones_kept', { n: whole(keep) })), cs);
     return true;
   }
   const k = m.keeps.find((x) => x.keep === el.getAttribute('data-keep'));

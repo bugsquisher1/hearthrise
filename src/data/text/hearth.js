@@ -33,11 +33,17 @@ export const HEARTH_TEXT = Object.freeze({
   keep_full: 'Keep Full',
   keep_two_thirds: 'Keep 2/3',
   keep_off: 'Off',
-  stoke_note: 'Burns spare Remains while you hunt. Bones are saved for runes, so if you want to burn them, do it here.',
+  stoke_note: 'Burns spare Remains while you hunt. Spare Bones burn when a hunt begins.',
   stoke_setting: 'Setting…',
   stoke_set: 'Auto-Burn: {rule}',
   /* the stoke rule's "Sell the rest" (1250-flame-sell-rest.sql): the Remains the fire does not take are sold while you hunt */
   sell_rest: 'Sell the Rest',
   sell_rest_on: 'Sell the rest: On',
   sell_rest_off: 'Sell the rest: Off',
+  /* the Bones over the amount to keep burn when a hunt begins (3186-hearth-spare-bones.sql) */
+  bones: 'Burn Spare Bones',
+  bones_keep: 'Bones to Keep',
+  bones_on: 'Burn Spare Bones: On',
+  bones_off: 'Burn Spare Bones: Off',
+  bones_kept: 'Bones to Keep: {n}',
 });

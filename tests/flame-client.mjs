@@ -91,6 +91,11 @@ async function pure(base) {
   /* Auto-Burn's fuel in two lists: never what a trade makes things from (tests/flame-settle-db.mjs FS-2 holds the server to the same) */
   const af = HM.autoFuelOf({ fuel: { bones: 24, big_bones: 24, bone_chips: 24, grave_dust: 24, razor_claw: 70, wraith_veil: 70 } });
   if (af.drops.join() !== 'bone_chips,razor_claw,wraith_veil' || af.hand.join() !== 'big_bones,bones,grave_dust') out.push('FC-3 Auto-Burn\'s fuel reads ' + JSON.stringify(af));
+  /* THE SPARE BONES (3186): with an amount named, Bones move to the start's list, and back by hand when the switch is off; no amount, no control */
+  const spareOf = (stoke) => { const f = FS.flameOf(csOf({ flame: { ...SECTION, fuel: { bones: 24, big_bones: 24, bone_chips: 24 }, stoke: { keep: 'full', ...stoke } } })), a = HM.autoFuelOf(f); return [a.start.join(), a.hand.join(), HM.hearthModel(f, bag, false).bones]; };
+  const spared = [spareOf({ keep_bones: 1500, burn_bones: true }), spareOf({ keep_bones: 1500, burn_bones: false }), spareOf({})];
+  if (JSON.stringify(spared) !== JSON.stringify([['bones', 'big_bones', { on: true, keep: 1500, can: true }], ['', 'big_bones,bones', { on: false, keep: 1500, can: true }], ['', 'big_bones,bones', null]])) out.push('FC-3 the spare Bones read ' + JSON.stringify(spared));
+  if ([HM.keepTyped('2,500'), HM.keepTyped('0'), HM.keepTyped(''), HM.keepTyped('abc'), HM.keepTyped('999999999')].join() !== '2500,0,,,1000000') out.push('FC-3 a typed amount reads ' + JSON.stringify([HM.keepTyped('2,500'), HM.keepTyped('0'), HM.keepTyped('')]));
   if (Math.abs(m.fill - 14200 / 19660) > 1e-9) out.push('FC-3 the bar reads ' + m.fill);
   const ember1 = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, luck_pm: 1 } })), [], false);
   if (ember1.luck !== 'Luck: +0.1% Rare Drop Chance') out.push('FC-3 a first burn luck reads ' + JSON.stringify(ember1.luck));
@@ -140,6 +145,13 @@ async function pure(base) {
   const c2 = calls[0];
   if (!r.ok || r.sellRest !== true || !c2 || c2[0] !== 'hr_flame_stoke_set' || JSON.stringify(c2[1].p_rule) !== JSON.stringify({ keep: 'full', own_first: false, buy_per_day: 3, sell_rest: true })) out.push('FC-4 Sell the Rest sent ' + JSON.stringify(c2));
   calls.length = 0;
+  /* FC-4 THE SPARE BONES (3186): the rule goes back whole with the one part changed; an amount that is none never leaves */
+  await FI.setSpareBones(acct({ ok: true, body: { ok: true, envelope: ENV } }), h0, { keep: 2500 });
+  await FI.setSpareBones(acct({ ok: true, body: { ok: true, envelope: ENV } }), h0, { on: false });
+  if (JSON.stringify(calls.map((c) => c[1].p_rule)) !== JSON.stringify([{ keep: 'full', own_first: false, buy_per_day: 3, keep_bones: 2500 }, { keep: 'full', own_first: false, buy_per_day: 3, burn_bones: false }])) out.push('FC-4 the spare Bones sent ' + JSON.stringify(calls));
+  calls.length = 0;
+  for (const bad of [{ keep: -1 }, { keep: 1.5 }, { keep: null }, {}, { keep: 1000001 }]) if ((await FI.setSpareBones(acct({}), h0, bad)).error !== 'bad_intent') out.push('FC-4 the spare Bones took ' + JSON.stringify(bad));
+  if (calls.length) out.push('FC-4 a malformed amount reached the server');
   if ((await FI.setSellRest(acct({}), h0, 'yes')).error !== 'bad_intent' || calls.length) out.push('FC-4 a malformed Sell the Rest press reached the server');
   calls.length = 0;
   /* EVERY HERO'S REMAINS IN ONE PRESS (playtest loop 12): one burn a hero, the others read again once, and a full fire half way keeps the rest */

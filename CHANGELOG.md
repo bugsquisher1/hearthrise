@@ -5,6 +5,21 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
+
+**Training Items triple XP.** They used to double it. The hours each one lasts and the prices stay the same, and hours your heroes already have left count too.
+
+**Five hunting grounds redrawn.** Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground, trees and moving grass and leaves. The Ash Gardens are a burned garden with charred statues and embers in the air. The Tanyards have vats, hanging hides and stained gutters. The monsters of The Ash Gardens and The Tanyards are redrawn too.
+
+**See what other players want to buy.** The Market has a new Wanted page under Browse. It lists everything other players want, with the items you own first. When you sell, items another player wants come first, with the price they pay. Item Details shows that price too.
+
+**Right-click works in more places.** Right-click an item in All Heroes to equip it, give it to another hero, deposit it, sell it or lock it. In other windows, right-click an item, a monster or a hunting ground to open its page in the Book. During a hunt, right-click a monster to look at it or open its Bestiary page.
+
+**Faster opening.** The town and your hunts appear sooner after you press Play.
+
+**Smaller fixes.**
+- The game looks right in browsers that hide what a page can read, like Tor and LibreWolf.
+
 ## v0.3.52 — 2026-12-26 (New Moves and Signatures)
 
 **Nine new moves.** Every weapon now has a big one. Eight are new Talents, one for each weapon, and no hero loses points for them. The ninth is on Updraft, a new Signature wand from the Greenfire Smelter.

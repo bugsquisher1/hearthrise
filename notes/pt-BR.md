@@ -1,3 +1,18 @@
+## v0.3.53 — 2026-12-26 (Mais áreas redesenhadas e treino triplo)
+
+**Itens de Treino triplicam o XP.** Antes eles dobravam. As horas que cada um dura e os preços continuam iguais, e as horas que seus heróis já têm também contam.
+
+**Cinco áreas de caça redesenhadas.** Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm novo chão, novas árvores e grama e folhas em movimento. Os Jardins das Cinzas são um jardim queimado, com estátuas carbonizadas e brasas no ar. Os Curtumes têm tanques, couros pendurados e valas manchadas. Os monstros dos Jardins das Cinzas e dos Curtumes também foram redesenhados.
+
+**Veja o que outros jogadores querem comprar.** O Mercado tem uma nova página de Pedidos em Explorar. Ela mostra tudo o que outros jogadores querem, com os itens que você tem primeiro. Na hora de vender, os itens que outro jogador quer aparecem primeiro, com o preço que ele paga. Os Detalhes do Item também mostram esse preço.
+
+**O botão direito funciona em mais lugares.** Clique com o botão direito em um item em Todos os Heróis para equipar, dar a outro herói, depositar, vender ou bloquear. Em outras janelas, clique com o botão direito em um item, um monstro ou uma área de caça para abrir a página dele no Livro. Durante uma caçada, clique com o botão direito em um monstro para observá-lo ou abrir a página dele no Bestiário.
+
+**O jogo abre mais rápido.** A cidade e suas caçadas aparecem mais cedo depois que você aperta Jogar.
+
+**Correções menores.**
+- O jogo aparece certo em navegadores que escondem o que uma página pode ler, como Tor e LibreWolf.
+
 ## v0.3.52 — 2026-12-26 (Novos Golpes e Armas Exclusivas)
 
 **Nove golpes novos.** Toda arma agora tem um golpe especial. Oito são novos Talentos, um para cada arma, e nenhum herói perde pontos por causa deles. O nono está em Pé de Vento, uma nova varinha Exclusiva da Fundição do Fogo Verde.

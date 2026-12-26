@@ -134,6 +134,7 @@ export const REGION_KITS = Object.freeze({
       bc_chip_heap bc_wedges bc_rope_hook bc_dropped_shield bc_bedroll bc_jackdaw_nest bc_drill_line bc_pit_puddle bc_arrow_spill bc_dice_game
       gg_broken_coffin gg_crossroads_stone gg_crow_perch gg_footprints gg_lantern_post gg_open_grave gg_rope_coil gg_sack_shroud gg_spade_pair gg_watch_brazier
       hm_topiary hm_rose_arch hm_stone_bench hm_garden_urn hm_sundial hm_herb_beds hm_garden_lantern hm_picket_fence hm_guard_post
+      qm_topiary_cone qm_topiary_tiers qm_iron_rail
       gs_slag_lumps gs_slag_spill gs_moulds_hot gs_moulds gs_bars_hot gs_bars gs_coal gs_coal_spill gs_vent gs_vent_low gs_ladle gs_crucible gs_crucible_split
       gs_tong_rack gs_tool_rack gs_fire_grate lk_quench_barrel lk_burners_hut lk_coal_heap lk_broken_kiln_door tower_soot_sacks tower_ash_heap tower_cinders_pile gs_scorch_mark`),
     units: ids(`slime hive_wasp giant_rat cellar_rat grain_beetle cellar_spider gnawler sewer_rat sewer_bat sewer_slime sewer_spider sewer_kobold rat_king_clan gray_whelp gray_wolf briarcoat_wolf
@@ -299,7 +300,7 @@ export const REGION_KITS = Object.freeze({
     /* sm_*: Sallow Moss's props (tools/world-art/import-zone-props-2026-12-14.mjs, set moss) */
     props: ids(`sm_cotton_tufts sm_sunk_helmet sm_sunk_boots sm_broken_pike sm_red_cloth sm_bog_oak sm_cutters_cart
       sm_cutting_steps sm_peat_barrow sm_willow_basket sm_bog_myrtle sm_rushlight_post sm_turf_spade
-      sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
+      sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton sl_mudlark_hut sl_straw_reeds sl_straw_reeds_low sl_mud_dead sl_mud_dead_sword mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
       kh_kitchen_cauldron kh_wine_rack kh_barracks_bunk kh_dog_kennel kh_target_butt
       pf_ash_mound pf_bier_half_burned pf_bone_ash_urn pf_burnt_stakes pf_charred_shield pf_charred_stump pf_chopping_block pf_death_cart
       pf_ember_pile pf_helm_in_ash pf_iron_brazier_cold pf_kindling_bundle pf_kindling_heap pf_long_hook pf_pitch_pot pf_pyre_collapsed

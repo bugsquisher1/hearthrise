@@ -1,0 +1,32 @@
+{
+  "id": "sl_straw_reeds",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/slake-ground.mjs",
+  "of": "townside/town_cattails",
+  "material": "native",
+  "source": "sl_straw_reeds.png",
+  "frame": [
+    52,
+    55
+  ],
+  "anchor_px": [
+    26,
+    54
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Slake: cattails gone to straw. town_cattails's own drawing in the Slake's colors, by tools/world-art/slake-ground.mjs."
+}

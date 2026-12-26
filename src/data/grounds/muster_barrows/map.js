@@ -38,37 +38,26 @@ export default Object.freeze({
   blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
-    /* the Muster Field */
-    { id: 'bones', x: 12, y: 9 },
-    { id: 'mu_weapon_rack', x: 8, y: 5 }, { id: 'mu_weapon_rack', x: 13, y: 5 }, { id: 'hf_pike_stakes', x: 16, y: 6 }, { id: 'mu_drum_split', x: 11, y: 7 },
-    { id: 'mu_kerbstones', x: 7, y: 7 }, { id: 'hf_helm_heap', x: 6, y: 8 }, { id: 'mu_crates', x: 18, y: 10 }, { id: 'mu_standard_fallen', x: 5, y: 12 },
-    { id: 'hf_tent_torn', x: 9, y: 13 }, { id: 'hf_pikes_fallen', x: 16, y: 12 },
+    /* the Muster Field: the camp of the men who dug here, against the north bank (a tent down, the kettle cold, the drum split, pikes racked, the boots they took off),
+       and the first barrow, opened */
+    { id: 'mu_weapon_rack', x: 8, y: 5 }, { id: 'mu_tent_collapsed', x: 10, y: 5 }, { id: 'mu_bedroll_pack', x: 11, y: 5 }, { id: 'mu_campfire_kettle', x: 12, y: 6 }, { id: 'mu_weapon_rack', x: 13, y: 5 },
+    { id: 'mu_drum_fallen', x: 14, y: 5 }, { id: 'mu_pike_rack', x: 15, y: 5 }, { id: 'mu_ration_sacks', x: 16, y: 5 }, { id: 'mu_boots_row', x: 14, y: 6 }, { id: 'hf_pike_stakes', x: 16, y: 6 }, { id: 'mu_drum_split', x: 11, y: 7 },
+    { id: 'mu_heather_mound_a', x: 20, y: 5 }, { id: 'hf_spears', x: 18, y: 10 }, { id: 'hf_tent_torn', x: 9, y: 13 }, { id: 'hf_standing_stone', x: 4, y: 13 }, { id: 'mu_dead_hawthorn', x: 15, y: 14 },
+    /* the Sergeants' Row: a sword over every sergeant, his horse beside him */
+    { id: 'mu_shields_leaning', x: 39, y: 6 }, { id: 'hf_sword_cairn', x: 42, y: 8 }, { id: 'mu_horse_skull', x: 45, y: 10 }, { id: 'hf_sword_cairn_mossed', x: 48, y: 7 }, { id: 'mu_horse_skull', x: 51, y: 10 },
+    { id: 'hf_sword_cairn', x: 53, y: 8 }, { id: 'hf_sword_cairn_mossed', x: 54, y: 12 },
     /* the Long Barrows */
-    { id: 'skull', x: 34, y: 22 },
-    { id: 'mu_barrow_mound_a', x: 20, y: 5 }, { id: 'mu_barrow_mound_b', x: 10, y: 35 }, { id: 'mu_barrow_mound_c', x: 43, y: 37 },
-    { id: 'mu_barrow_door', x: 32, y: 18 }, { id: 'mu_sword_marker', x: 24, y: 14 }, { id: 'mu_sword_marker', x: 30, y: 26 }, { id: 'mu_urns', x: 23, y: 16 },
-    { id: 'mu_grave_open', x: 33, y: 16 }, { id: 'mu_kerbstones', x: 30, y: 20 }, { id: 'mu_coffin_lid', x: 26, y: 22 },
-    /* the Sergeants' Row */
-    { id: 'mu_shields_leaning', x: 39, y: 6 }, { id: 'mu_sword_marker', x: 42, y: 8 }, { id: 'mu_sword_marker', x: 48, y: 7 }, { id: 'mu_sword_marker', x: 53, y: 8 },
-    { id: 'mu_sword_marker', x: 54, y: 12 }, { id: 'mu_horse_skull', x: 45, y: 10 }, { id: 'mu_horse_skull', x: 51, y: 10 }, { id: 'hf_banded_shield', x: 42, y: 11 },
-    { id: 'mu_grave_goods', x: 49, y: 9 },
-    /* the Captain's Barrow */
-    { id: 'bone_pile', x: 41, y: 33 }, { id: 'skull', x: 46, y: 24 },
-    { id: 'mu_barrow_door', x: 50, y: 30 }, { id: 'mu_grave_goods', x: 53, y: 29 }, { id: 'mu_standard_fallen', x: 44, y: 31 }, { id: 'hf_standing_stone', x: 42, y: 26 },
-    { id: 'hf_standing_stone', x: 44, y: 35 }, { id: 'hf_standing_stone_leaning', x: 55, y: 27 }, { id: 'mu_bier_unburned', x: 39, y: 29 }, { id: 'mu_cairn', x: 43, y: 22 },
+    { id: 'hf_standing_stone_leaning', x: 22, y: 18 }, { id: 'hf_sword_cairn', x: 24, y: 14 }, { id: 'mu_urns', x: 23, y: 16 }, { id: 'hf_standing_stone', x: 32, y: 18 }, { id: 'mu_grave_open', x: 33, y: 16 }, { id: 'mu_dead_hawthorn', x: 33, y: 24 },
+    { id: 'mu_sword_marker', x: 30, y: 26 },
+    /* the Captain's Barrow: its door, in the ground's own paint, stands open over the ring of flat stones Hask walks */
+    { id: 'hf_standing_stone', x: 42, y: 26 }, { id: 'hf_standing_stone_leaning', x: 43, y: 22 }, { id: 'hf_standing_stone', x: 55, y: 27 }, { id: 'hf_banner_grave', x: 50, y: 30 },
+    { id: 'mu_bier_unburned', x: 39, y: 29 }, { id: 'hf_spears', x: 44, y: 35 }, { id: 'mu_heather_mound_c', x: 43, y: 37 },
     /* the Wet Hollow */
-    { id: 'bones', x: 8, y: 35 },
-    { id: 'hf_kerb_ring', x: 6, y: 26 }, { id: 'mu_urns', x: 15, y: 28 }, { id: 'mu_cairn', x: 12, y: 26 }, { id: 'mu_dead_hawthorn', x: 7, y: 33 },
-    /* the Biers */
-    { id: 'mu_bier_unburned', x: 30, y: 31 }, { id: 'mu_bier_unburned', x: 27, y: 34 }, { id: 'mu_bier_unburned', x: 24, y: 35 }, { id: 'hf_pyre_unlit', x: 31, y: 33 },
-    { id: 'mu_coffin_lid', x: 26, y: 36 }, { id: 'mu_grave_open', x: 20, y: 33 }, { id: 'mu_dead_hawthorn', x: 19, y: 31 },
-    /* scenery, once the gather nodes (cut 2026-11-29): standing oaks, to swap for a March tree kind */
-    { id: 'alder', x: 4, y: 13 }, { id: 'alder', x: 15, y: 14 }, { id: 'alder', x: 22, y: 18 }, { id: 'alder', x: 33, y: 24 },
-    /* SCENES (lane/art-gen 2026-12-07): the company's camp against the north bank (a tent down, the kettle cold, the drum split, pikes
-       racked, rations, the boots they took off), and a burial in the south-west corner (spade, wreath, a helm on the cross) */
-    { id: 'mu_tent_collapsed', x: 10, y: 5 }, { id: 'mu_bedroll_pack', x: 11, y: 5 }, { id: 'mu_campfire_kettle', x: 12, y: 6 },
-    { id: 'mu_drum_fallen', x: 14, y: 5 }, { id: 'mu_pike_rack', x: 15, y: 5 }, { id: 'mu_ration_sacks', x: 16, y: 5 }, { id: 'mu_boots_row', x: 14, y: 6 },
-    { id: 'mu_grave_spade', x: 6, y: 31 }, { id: 'mu_wreath_stones', x: 7, y: 32 }, { id: 'mu_grave_marker_helm', x: 6, y: 33 },
+    { id: 'mu_cairn', x: 12, y: 26 }, { id: 'mu_urns', x: 15, y: 28 },
+    /* the burial in the south-west corner: a spade, a wreath, a helm on the cross, and the last barrow they raised */
+    { id: 'mu_grave_spade', x: 6, y: 31 }, { id: 'mu_wreath_stones', x: 7, y: 32 }, { id: 'mu_grave_marker_helm', x: 6, y: 33 }, { id: 'mu_dead_hawthorn', x: 7, y: 33 }, { id: 'mu_heather_mound_b', x: 10, y: 35 },
+    /* the Biers: the dead carried this far, and a pyre nobody lit */
+    { id: 'mu_dead_hawthorn', x: 19, y: 31 }, { id: 'mu_bier_unburned', x: 30, y: 31 }, { id: 'mu_bier_unburned', x: 27, y: 34 }, { id: 'mu_bier_unburned', x: 24, y: 35 }, { id: 'hf_pyre_unlit', x: 31, y: 33 }, { id: 'mu_grave_open', x: 20, y: 33 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop, on the road in */

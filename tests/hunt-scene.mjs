@@ -1260,7 +1260,7 @@ async function rules(M) {
       const at = (t, o) => M.WI.windDraws(map, t, view, 32, { floor: [], air: [], glow: [] }, o), all = (d) => d.floor.concat(d.air, d.glow);
       const brook = (x, y) => map.ground[y * map.w + x] === 'brook', beat = M.WID.WIND_BEAT_MS;
       const water = all(at(9000, { bits: 'off' }));
-      ok('SC-44', water.length > 0 && water.every((r) => brook(Math.floor(r.x / 32), Math.floor(r.y / 32)) && brook(Math.floor((r.x + r.w - 1) / 32), Math.floor((r.y + r.h - 1) / 32))),
+      ok('SC-44', (row.stream ? water.length > 0 : !water.length) && water.every((r) => brook(Math.floor(r.x / 32), Math.floor(r.y / 32)) && brook(Math.floor((r.x + r.w - 1) / 32), Math.floor((r.y + r.h - 1) / 32))),
         id + ': with Particles off only ripples are left, each on the open brook');
       const some = all(at(9000)), less = all(at(9000, { bits: 'less' }));
       ok('SC-44', some.length > less.length && less.length > water.length, id + ': Fewer particles draws fewer');

@@ -56,6 +56,13 @@ function pieceOf({ of, hues, stems = [[0, 0, false]] }) {
   for (const [right, down, turned] of stems) for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const c = p.at(turned ? p.w - 1 - x : x, y); if (c) data.set([...rgb(c).slice(0, 3), 255], ((y + down) * width + x + right) * 4); }
   return { width, height, data };
 }
+/** A piece the game has, given to a ground under a name of its own: `of` 'set/id', its colors moved by `hues`, its class by `kind`. The rest of it, its source too, is the first one's. */
+export function twin({ tool, place, set, id, of, hues = {}, kind, what }) {
+  const at = (q) => join(ROOT, ART_DIR, q), from = JSON.parse(readFileSync(at(of + '.json'), 'utf8')), img = decodePNG(readFileSync(at(join(dirname(of), from.source))));
+  for (let i = 0; i < img.data.length; i += 4) { const to = img.data[i + 3] && hues['#' + Buffer.from(img.data.subarray(i, i + 3)).toString('hex')]; if (to) img.data.set(rgb(to), i); }
+  writeFileSync(at(join(set, id + '.png')), encodePNG(img));
+  writeFileSync(at(join(set, id + '.json')), JSON.stringify({ ...from, id, class: kind || from.class, source: id + '.png', drawn: 'tools/world-art/' + tool + '.mjs', of, notes: place + ': ' + what + ' (' + of + ', every line of it its own).' }, null, 2) + '\n');
+}
 /** A painter's run: writes its sheet and its pieces, or with --check says whether the committed sheet is this one's. `pieces`: { id, set, of, hues, stems, kind, what }. */
 export function runPainter({ tool, place, set, sheet, paint, pieces = [] }) {
   const file = join(ROOT, ART_DIR, set, sheet + '.png'), img = paint();

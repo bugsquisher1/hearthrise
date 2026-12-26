@@ -42,4 +42,10 @@ export const HUNT_WIND = Object.freeze({
     dust: box(dust('atmos-dust', 34, 28, 13, 8)),
     stream: row({ way: 'e', every: 3, under: box(box(28, 19, 9, 5), box(55, 19, 5, 5)) }),
   }),
+  /* the barrow heath: nothing stands in the wind's way, so it comes over the mounds fast and takes the last leaves with it */
+  muster_barrows: row({
+    gust: row({ long: 150, speed: 52, beds: box(bed('tuft', [58, 38], 2, 6, 17, 9), bed('tuft', [58, 38], 34, 7, 20, 10), bed('tuft', [60, 40], 20, 17, 13, 7), bed('tuft', [60, 40], 41, 24, 14, 7), bed('tuft', [62, 40], 21, 29, 12, 8)) }),
+    drift: box(drift(1.6, [30, 7], 7, 'leaf', 'atmos-leaf-rust', 'atmos-leaf-brown')),
+    dust: box(dust('atmos-dust', 0, 8, 19, 5), dust('atmos-dust', 34, 7, 20, 8), dust('atmos-dust', 41, 24, 14, 7)),
+  }),
 });

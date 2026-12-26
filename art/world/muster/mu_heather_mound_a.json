@@ -1,0 +1,37 @@
+{
+  "id": "mu_heather_mound_a",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "mu_heather_mound_a.png",
+  "frame": [
+    128,
+    112
+  ],
+  "anchor_px": [
+    64,
+    111
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_image_pro",
+    "object": "04fe5a84-4916-4de2-b286-f64e0c1bc34f",
+    "name": "S1 Barrow Mound A"
+  },
+  "notes": "The Muster Barrows: a barrow gone over to heather (muster/mu_barrow_mound_a, every line of it its own).",
+  "drawn": "tools/world-art/muster-ground.mjs",
+  "of": "muster/mu_barrow_mound_a"
+}

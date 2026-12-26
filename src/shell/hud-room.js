@@ -551,7 +551,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const rows = lines.map((l) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight);
       for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth && e !== tip && !e.closest('.is-coach-waiting')) way.push(rel(e));   // a coach card, folded too
       for (const e of worldHud.querySelectorAll('.hi-medal, .hi-medal .hi-name')) if (e.offsetWidth) way.push(rel(e));   // the medallion stands over its bar, the hero's name over it (hunting review H142)
-      const fx = Array.from(worldHud.querySelectorAll('.hi-fx')).filter((e) => e.offsetWidth).map(rel);   // the effects beside it: clear of them wherever a place is, as of the hero
+      const fx = Array.from(worldHud.querySelectorAll('.hi-fx')).filter((e) => e.offsetWidth).map(rel);   // clear of the effects where a place is
       way.push(...dockBars(worldHud.ownerDocument, rel));   // under 1280 px the menu is a row over the bar: a notice lay under it (town review T166)
       at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean).concat(fx), boxWidth: width, gap });
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another

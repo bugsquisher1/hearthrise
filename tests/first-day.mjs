@@ -267,7 +267,7 @@ const MUTANTS = [
   ['the hero stands at the entrance again while the loot falls', 'src/hunt-view/hero-roster.js', 'else read.viewed = mine;', '', 'FD-BOSS'],
   ['the report covers the boss\'s loot', 'src/session/boss-hold.js', 'Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS)', 'at', 'FD-BOSS'],
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
-  ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],
+  ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', '    this._noteBossEnd(now);\n', '', 'FD-BOSS'],
   ['the replay never ends', 'src/shell/coach-replay.js', 'else AT.delete(ctx.character);', '', 'FD-REPLAY'],
   ['the hunt walks past an unspent first point', 'src/core/hunt/pull-cycle.js', 'return !pointWaits(h, k);', 'return true;', 'FD-TALENT'],
   ['a page stands over a window it is not about', 'src/shell/coach-pages.js', '(!win && top)', 'false', 'FD-STEPS'],

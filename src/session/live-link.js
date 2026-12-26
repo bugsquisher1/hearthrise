@@ -81,7 +81,7 @@ const IDLE = Object.freeze({
   worldAt: () => null, selfUnit: () => null, catchUpSlice: () => null, advance: () => 0, reseed: () => null,
 });
 
-/* How far past the screen a boss's empty room is looked at for the hunt's end (_noteBossEnd): the prediction's own lead, and the party's next blow. */
+/* How far past the screen _noteBossEnd looks: the prediction's lead and the party's next blow. */
 const BOSS_END_MS = 2500;
 
 export class LiveLink {
@@ -478,7 +478,8 @@ export class LiveLink {
     const n = this._advance(clientNow, now);
     this._noteDry();
     this._noteEnd(now);
-    this._noteBoss(now); this._noteBossEnd(now);
+    this._noteBoss(now);
+    this._noteBossEnd(now);
     return n;
   }
 
@@ -552,8 +553,7 @@ export class LiveLink {
     this._asked?.();
   }
 
-  /* HIS HUNT ENDS WITH THE LAST OF HIS ROOM: a rat that outlived him fell after his save, and nothing asked again until the next poll (15 s of an empty
-     Cellar before his card, filmed 2026-12-26). The room clear on screen is asked about like any end. Once a boss. */
+  /* HIS HUNT ENDS WITH THE LAST OF HIS ROOM: a rat that outlived him fell after his save, and nothing asked again until the next poll (15 s of an empty Cellar). Once a boss. */
   _noteBossEnd(now) {
     if (this._bossNoted === null || this._bossOver === this._bossNoted || this._end !== null || this._boss !== null || this.failure !== null) return;
     if (typeof this.engine.endsOnBoss !== 'function' || !this.engine.endsOnBoss()) return;

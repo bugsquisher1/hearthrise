@@ -1092,6 +1092,5 @@
   :root[data-ui="iron"] :is(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row)::-webkit-scrollbar-thumb { border-color: var(--m-paper-3); background: var(--m-ink-2); box-shadow: none; }
 }
 
-/* a window has the room the HUD has not, and English is the shortest: small text a step up there on a screen of some height (owner 2026-12-26: "some secondary text is quite small"); at 15.5 px
-   everywhere the slots, tabs and top bar cut their words, most in Portuguese and Polish (tests/iron-top.mjs, iron-languages.mjs, phone-touch.mjs) */
+/* small text a step up in a tall screen's windows, in English (owner 2026-12-26: "some secondary text is quite small"); the HUD, a laptop, Portuguese and Polish have no room for it */
 @media (min-height: 900px) { :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: calc(15.5px * var(--ui-scale, 1)); } }

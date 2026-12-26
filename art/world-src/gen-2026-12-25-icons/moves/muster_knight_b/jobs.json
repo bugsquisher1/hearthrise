@@ -65,5 +65,13 @@
  "death.0 north": {
   "job": "02f045a7-1f88-4f42-884c-4563d9e4a413",
   "usage": 2
+ },
+ "attack.7 east": {
+  "job": "5868405c-c672-4e8e-9e71-5befbcdb9633",
+  "usage": 2
+ },
+ "attack.7 south": {
+  "job": "8d2e868f-053f-41aa-b660-82ce46875402",
+  "usage": 2
  }
 }

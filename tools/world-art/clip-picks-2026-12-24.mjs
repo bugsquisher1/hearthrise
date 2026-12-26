@@ -39,7 +39,6 @@ const TABLE = [
   ['wardrobe8', BOW, 'death', { s: '024568', e: '024568', n: '024568', w: '024568' }],
   ['kilnfolk', 'the_burnmaster', 'attack', { nw: [3, '023578'] }],
   ['holdkeep', 'lord_krell', 'attack', { e: [3, '012458'], n: [3, '012458'] }],
-  ['pyrefolk', 'charred_pikeman', 'attack', { nw: [3, '012458'] }],
 ];
 const GEN = 'art/world-src/gen-2026-12-24-redraws/raw/';
 const TIDY_PX = 8;   // loose specks up to this size, touching nothing, are left out of a roll

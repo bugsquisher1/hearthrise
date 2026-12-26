@@ -138,4 +138,10 @@ export const PICKS = Object.freeze({
   camp_boar: { from: 'camp_boar', set: 'fellfolk', cls: 'beast_wide', lift: 2, rim: [2, 5], newest: true },
   pitch_pine: { from: 'pitch_pine', set: 'fellfolk', cls: 'brute_wide', lift: 2, rim: [2, 5], newest: true, shrink: 7 / 8,
     clips: { attack: { by: { e: [0, 2, 3, 7, 1, 8], w: [0, 2, 3, 7, 1, 8] } } } },
+  /* THE PYRE FIELD. What the fires left: three men burned into one, a man who carries his furnace, a hound with coals in its ribs, and smoke that lies down like a snake. */
+  provost: { from: 'provost', set: 'pyrefolk', cls: 'boss', lift: 1, rim: [-1], newest: true },
+  charred_pikeman: { from: 'charred_pikeman', set: 'pyrefolk', cls: 'beast_wide', lift: 2, newest: true, holdLegs: true, shrink: 7 / 8 },
+  stoker: { from: 'stoker', set: 'pyrefolk', cls: 'brute_wide', lift: 2, newest: true, shrink: 7 / 8 },
+  lurcher: { from: 'lurcher', set: 'pyrefolk', cls: 'beast_wide', rim: [-1], newest: true, shrink: 7 / 8 },
+  pyre_wraith: { from: 'pyre_wraith', set: 'pyrefolk', cls: 'brute_wide', rim: [-2], newest: true, shrink: 7 / 8 },
 });

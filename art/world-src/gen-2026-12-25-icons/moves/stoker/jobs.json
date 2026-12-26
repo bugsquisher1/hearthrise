@@ -1,0 +1,77 @@
+{
+ "rot": {
+  "job": "4a0c7767-7fcf-4c46-9265-42dc9461828c",
+  "dir": "south-east",
+  "words": "A huge wide hunched creature with soot black skin on long thick arms and short legs, a big rounded shell of glowing orange coals on its back like a snail, one long iron rake with bent teeth held low in one hand.",
+  "seed": 930,
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "d21dc7fa-9ac6-4dac-8a79-eb4dd8628f57",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "ef956283-4fff-4377-848a-d6ab9755ce23",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "69c2bb32-806c-4822-a20f-5b62667495ff",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "7843cd1f-7a21-461a-a01b-92b43e57cad7",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "a5319fc7-ff3c-4d5d-97b5-1cf4a63bdc50",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "8abdb15d-1119-4125-84f5-12921ee9af97",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "f4ddc23c-e324-465b-8cab-3b73d8dd20b6",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "dfa83da5-e655-4824-a6f3-30643bdcdb99",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "850d37f6-fc0f-47cc-8147-d812833ab42e",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "cf5a1ebf-66a5-4517-b174-d49c3d65d902",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "646d6e2a-d37e-4ad9-93cf-0d4b6466a85c",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "492c91eb-b346-4a7c-8a15-8797db6d8005",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "20b18813-553e-4d72-bcdd-03de4bbe532e",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "f228d184-d77b-4697-84bf-9a4db9eaab0e",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "11a68710-1961-4e55-a919-36801d41ea54",
+  "usage": 1
+ },
+ "attack.7 south": {
+  "job": "53c163bd-149f-4b4d-87dc-24674009ea04",
+  "usage": 1
+ },
+ "attack.7 east": {
+  "job": "e4f3d079-85c8-4177-a367-8e858adb3685",
+  "usage": 1
+ }
+}

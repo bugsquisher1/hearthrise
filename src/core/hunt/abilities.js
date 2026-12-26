@@ -457,7 +457,7 @@ function tryCast(inst, hero, h, own, slot, cx, sc, react) {
  */
 export function firstUsable(inst, hero, sc, only) {
   const h = hero && inst.heroes && inst.heroes[hero.id];
-  if (!h || !h.hs) return null;
+  if (!h || !h.hs || hasEffect(hero, 'stuns')) return null;   // (knocked down: knockdown.js)
   /* THE ROWS AS THIS HERO CASTS THEM (src/core/hunt/talent-rows.js rowsFor: its Roads modifiers on cooldown, mana, output, tiles; the
      shared table itself for a hero with none). Every read below and the pick it answers (fire casts pick.row) go through this one name. */
   const ABILITIES = rowsFor(hero);

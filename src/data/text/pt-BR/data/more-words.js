@@ -1017,6 +1017,7 @@ export const MORE_WORDS = {
   'Pulled': 'Puxado',
   'Kept': 'Mantido',
   'Shackled': 'Acorrentado',
+  'Knocked Down': 'Derrubado',
   'Scythe': 'Foice',
   'Practice Scythe': 'Foice de Treino',
   'Iron Scythe': 'Foice de Ferro',

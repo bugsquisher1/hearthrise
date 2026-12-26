@@ -89,7 +89,11 @@ const windup = (row) => Object.freeze({ ...row, element: row.element === undefin
 
 export const MONSTER_ROLES = Object.freeze({
   /* SPLASH 800 (designer, lane/movement-dials 12-06, 12-targets 8.9.1 V4-3): a back row that stands bunched with no front takes the brute's swing together */
+  /* KNOCKS (Tyler, 2026-12-25: a big enemy's hit puts the tank down, so a second front fighter matters): src/core/hunt/knockdown.js. `everyMs` once a tank,
+     `turns` how many enemies leave it, `heldBy` the guards it stands through. How long it is down: statuses.js knocked_down.
+     MEASURED at Depth 35 (seven real parties' copies, Bold): every enemy turning, or a knockdown each 20 s, was too hard at Hask's Ford. */
   brute: Object.freeze({ name: 'Brute', reach: 'front', range: 0, pins: true, splash: Object.freeze({ r: 1, pm: 800 }), targets: 'Targets: front row', answer: 'Recommended: shields, armor',
+    knocks: Object.freeze({ everyMs: 60000, turns: 3, heldBy: Object.freeze(['standing_fast']) }),
     armor: 0.5, secondsToKill: 6, pressure: 0.03, windupShare: 0.28, windupSize: 0.13,
     windup: windup({ n: 'Heavy Blow', shape: 'cone', len: 2, range: 1, windupMs: 1600 }) }),
   shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Recommended: Challenge, back-row armor',

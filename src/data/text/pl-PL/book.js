@@ -189,6 +189,7 @@ export const BOOK = Object.freeze({
   switching: 'Zmiana celu',
   switch_death: 'Gdy cel zginie, stworzenie wybiera następny zgodnie ze swoją rolą.',
   switch_near: 'Stworzenia biorą na cel tylko bohaterów blisko stada. Stworzenie zmienia cel, gdy zbliży się bohater lepiej pasujący do jego roli. Chmary tego nie robią.',
+  switch_down: 'Ciężki cios Osiłka może przewrócić tanka na {secs} s, najwyżej raz na {every} s. Do {n} stworzeń atakujących tanka zwraca się wtedy przeciwko innemu bohaterowi z pierwszego rzędu, a gdy go nie ma, przeciwko tylnemu rzędowi. {stand} temu zapobiega.',
   challenge_1: 'Zmusza pobliskie stworzenia do atakowania tanka. Osiłki, Osłaniacze i Chmary potem przy nim zostają. Strzelcy i Czarownicy zostają tylko wtedy, gdy tank wciąż używa umiejętności {challenge}.',
   challenge_2: 'Tropiciele odrywają się wcześniej, a {challenge} nie przejmie ich ponownie, dopóki nie minie pełny czas działania. Jedyny Tropiciel, który zostaje przy tanku, to {creature}.',
   range: 'Zasięg',

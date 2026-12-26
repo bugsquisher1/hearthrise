@@ -312,6 +312,16 @@ export function shedFrom(inst, sc, u) {
   return n;
 }
 
+/** Hero `h` is knocked down (knockdown.js KD-4): the `n` nearest monsters on it turn on whom their role takes without it, no longer held. */
+export function turnOff(inst, sc, h, n) {
+  const on = engagedMonstersOf(inst).filter((m) => m.target === h.id).sort((a, b) => dist2(a, h) - dist2(b, h) || a.id - b.id);
+  for (const m of on.slice(0, n)) {
+    const id = aimOf(inst, m, null);
+    if (id === null || id === h.id) continue;
+    retarget(inst, m, id, sc); m.holdMs = 0; m.queued = false;
+  }
+}
+
 /** Is monster `m` held where it is: its hold runs, and `on`, the hero it is after, is the one who holds it. A Stalker that broke off a Challenge halfway
     (monster-roles.js heldPm) is after somebody else with that hold still running, so it is loose. */
 export const heldThere = (m, on) => m.holdMs > 0 && !!on && (isTank(on) || on.role === 'skirmisher' || (m.statuses || []).some((st) => st.s === 'kept' && st.src === on.id && st.left > 0));

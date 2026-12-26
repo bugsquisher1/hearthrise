@@ -21415,7 +21415,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 149
+   "typed": 150
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -21998,6 +21998,7 @@
    "pin": "count",
    "keys": [
     "armor",
+    "everyMs",
     "everyS",
     "heldPm",
     "maxHitPm",
@@ -22006,11 +22007,12 @@
     "range",
     "seconds",
     "secondsToKill",
+    "turns",
     "windupMs",
     "windupShare",
     "windupSize"
    ],
-   "typed": 35
+   "typed": 37
   },
   "src/data/monster-spells.js#MEND_CAP": {
    "pin": "count",

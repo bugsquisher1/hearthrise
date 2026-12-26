@@ -414,6 +414,16 @@ async function pure(base) {
       const drawn = BLOWS.filter((text) => log.draws.some((d) => d.src && d.a.length === 4 && d.src.width + 'x' + d.src.height === sizeOf(text)));
       if (!log.draws.length) fails.push('WT-BUDGET CONTROL the burst drew nothing');
       else if (JSON.stringify(drawn) !== JSON.stringify(['4444', '55555', '666666'])) fails.push('WT-BUDGET six blows over one monster draw ' + JSON.stringify(drawn) + ', want its three latest');
+      /* a townsperson and another player on one tile, the townsperson drawn first: the player's name keeps its place, the townsperson's stands above it */
+      const crowd = { hero: null, t: 0, floats: [], units: [{ id: 'a', x: 2, y: 4, anim: 'idle', dir: 's', plate: { text: 'Harry', kind: 'folk' } },
+        { id: 'a', x: 2, y: 4, anim: 'idle', dir: 's', plate: { text: 'Marlow (18)', kind: 'peer' } }] };
+      log.draws.length = 0;
+      cb.sync(crowd);
+      await new Promise((r) => setTimeout(r, 0));
+      const nameAt = (text) => { const d = log.draws.find((x) => x.src && x.a.length === 4 && x.src.width === T.typeWidth(text, 'plate') && x.src.height === T.typeHeight('plate')); return d && { t: d.a[1], b: d.a[1] + d.a[3] }; };
+      const folkName = nameAt('Harry'), peerName = nameAt('Marlow (18)');
+      if (!folkName || !peerName) fails.push('WT-WORLD CONTROL a townsperson\'s name or the player\'s beside it was not drawn');
+      else if (folkName.b > peerName.t) fails.push('WT-WORLD a townsperson\'s name does not give a player\'s its place: ' + JSON.stringify({ folkName, peerName }));
       /* WT-PLACE on the World's canvas: a second blow stands beside the first, and stays there when the first is gone */
       const two = (id, text, age) => ({ id, text, kind: 'hit', unit: 5, x: 5, y: 3, age, life: 1000 });
       const pair = Object.assign({}, burst, { floats: [two('a', '4444', 990), two('b', '333', 300)] }), lone = Object.assign({}, burst, { floats: [two('b', '333', 316)] });
@@ -511,6 +521,7 @@ const MUTANTS = [
   ['WT-DRAW a color of its own', 'src/render/world-type.js', '    if (!colour) continue;\n    g.fillStyle = colour;', "    g.fillStyle = colour || '#ffffff';"],
   ['WT-DRAW every line painted again', 'src/render/world-type.js', '    if (c) { kept.delete(k); kept.set(k, c); return c; }', '    if (false) return c;'],
   ['WT-WORLD names back in the web face', 'src/world/render/canvas-backend.js', "typed: wt.covers(p.text, 'plate') && (!p.title || wt.covers(p.title, 'plate'))", 'typed: false'],
+  ['WT-WORLD a townsperson\'s name laid before a player\'s', 'src/world/render/canvas-backend.js', "p.kind === 'folk' ? 2 : 1", "p.kind === 'folk' ? 1 : 1"],
   ['WT-WORLD floats back in the web face', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));", 'const face = null;'],
   ['WT-WORLD a heavy blow in the plain figures', 'src/world/render/canvas-backend.js', "const face = f.heavy && wt.covers(f.text, 'big') ? 'big'", "const face = false ? 'big'"],
   ['WT-WORLD the bleed badge back in the web face', 'src/world/render/canvas-backend.js', "typed = wt.covers(text, 'bold'), dot", 'typed = false, dot'],

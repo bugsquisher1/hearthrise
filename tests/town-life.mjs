@@ -26,7 +26,7 @@
 //             every stop open, reached from the town's start, never a station stand or an exit; a path between stops; over a
 //             whole loop each changes only on FOLK_TICK_HZ and stands on whole art px (a walker costs that many paints a
 //             second, never the frame rate), reaches every stop, walks at most 40% of its loop (work in bursts, not pacing),
-//             carries no name plate and is never a player; only a map with townsfolk gets them
+//             carries a name plate only when it has a name (in the townsfolk's own color, and not while its bubble says it) and is never a player; only a map with townsfolk gets them
 //   TL-SAY    a press on Harry or Ellie (a row with `says`) is theirs, never when a hero stands before them, and shows their name and next
 //             line over their head for a few seconds, their face to the camera while they rest; no line twice before all are said
 //   TL-TURN   a turning piece (the mill's waterwheel) is its building's own pixels: frame 0 is the art, every frame its outline
@@ -381,7 +381,7 @@ export function problems(env) {
     units.forEach((u, i) => {
       seen[i].add(Math.round(u.x) + ',' + Math.round(u.y));
       if (Math.abs(u.x * T - Math.round(u.x * T)) > 1e-6 || Math.abs(u.y * T - Math.round(u.y * T)) > 1e-6) bad('TL-FOLK', rows[i].id + ' off the art px grid at ' + u.x + ',' + u.y);
-      if (u.plate) bad('TL-FOLK', rows[i].id + ' carries a name plate');
+      if (rows[i].name ? !u.plate || u.plate.kind !== 'folk' || u.plate.text !== playerText(rows[i].name) : u.plate) bad('TL-FOLK', rows[i].id + ' is named ' + JSON.stringify(u.plate) + ' over their head');
       if (u.ref && u.ref.player) bad('TL-FOLK', rows[i].id + ' is drawn as a player');
     });
   }
@@ -399,6 +399,8 @@ export function problems(env) {
     if (act.kind !== 'folk' || act.who !== r.id) bad('TL-SAY', 'a press on ' + r.id + ' means ' + JSON.stringify(act));
     if (press([{ id: 'outfit_knight', ref: { player: { id: 'x', slot: 0 } } }, hit]).kind === 'folk') bad('TL-SAY', r.id + ' takes the press of a hero standing before them');
     const heard = [];
+    /* where they rest, the name over them lies on no hero standing one tile behind */
+    for (const [x, y] of r.route) if (STATIONS.some((q) => q.stands.concat(q.overflow || []).some(([sx, sy]) => sx === x && sy === y - 1))) bad('TL-SAY', r.id + '\'s name lies on a hero standing behind their stop ' + x + ',' + y);
     r.says.forEach((key, n) => {
       const at = t0 + n * 60000;
       folk.speak(r.id, at);
@@ -406,6 +408,7 @@ export function problems(env) {
       if (!b || b.who !== playerText(r.name) || b.x !== v.x || b.y !== v.y || /[{}]/.test(b.text)) bad('TL-SAY', r.id + ' line ' + n + ' reads ' + JSON.stringify(b));
       else heard.push(b.text);
       if (v.anim === 'idle' && v.dir !== 's') bad('TL-SAY', r.id + ' speaks with their back to the player (' + v.dir + ')');
+      if (v.plate) bad('TL-SAY', r.id + '\'s name stands twice while they speak');
       if (folk.bubbles(at + 20000).length) bad('TL-SAY', r.id + ' is still speaking 20 s later');
       const list = b && composeFrame(town, book, { hero: null, t: at, bubbles: [b] }, { ox: 0, oy: 0, w: town.w * T, h: town.h * T }, tables, T).bubbles;
       if (b && (list.length !== 1 || list[0].who !== b.who || !(list[0].y < (b.y + 1) * T - 30))) bad('TL-SAY', r.id + '\'s bubble is not drawn over their head: ' + JSON.stringify(list));
@@ -762,12 +765,15 @@ function selftest() {
     }) },
     'a townsperson of its own body dyed': { folk: folkWith(3, () => ({ dye: '2.5.0.0' })) },
     'the hearth-hand has no lines': { folk: folkWith(7, () => ({ says: undefined })) },
+    'a named one rests right in front of a hero\'s stand': { folk: folkWith(7, (r) => { const [x, y] = STATIONS.find((q) => q.id === 'hearth').stands[0]; return { route: [[x, y + 1, 9000, 'n'], ...r.route.slice(1)] }; }) },
     'the wood hauler says one line over': { folk: folkWith(6, (r) => ({ says: [r.says[0], r.says[0], r.says[1]] })) },
     'a press walks through a named townsperson': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.says)) }, o) },
     'a named townsperson takes the press of a hero before them': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.player)) }, o) },
     'two townsfolk in one body': { folk: folkWith(1, () => ({ body: 'folk_market_woman', dye: undefined })) },
     'a walker moves every frame': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => (u.anim === 'walk' ? Object.assign({}, u, { x: u.x + (now % 62.5) / 32 / 62.5 }) : u)) }); } },
     'a townsperson with a name plate': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => Object.assign({}, u, { plate: { text: 'Hob', kind: 'peer' } })) }); } },
+    'a name stands over a speaker and in their bubble': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u, i) => (a[2][i].name ? Object.assign({}, u, { plate: { text: playerText(a[2][i].name), kind: 'folk' } }) : u)) }); } },
+    'a named townsperson with no name over them': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => Object.assign({}, u, { plate: undefined })) }); } },
     'a townsperson drawn as a player': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => Object.assign({}, u, { ref: { player: { id: 'x', name: 'Hob' } } })) }); } },
     'a townsperson never leaves its first stop': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u, i) => Object.assign({}, u, { x: a[2][i].route[0][0], y: a[2][i].route[0][1] })) }); } },
     'the cellar gets townsfolk': { folkExtras: () => ({ units: () => [] }) },

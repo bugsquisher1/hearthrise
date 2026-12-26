@@ -2,7 +2,7 @@
 // src/data/world/pool-light.js — WHAT LIGHTS THE WORLD, AND HOW A LIGHT FALLS (display only; core/pool-light.js, render/light-paint.js).
 //
 // A light is a pool of flat steps with a ragged edge, stopped at walls. Its color is --world-light-<tint>, what it ADDS to the picture at its
-// middle: terrain.js LIGHTS name a tint for a map's own lights, LIT_PROPS for things drawn burning that cast none there, FLASH for effects.
+// middle: drawn.js LIGHTS name a tint for a map's own lights, LIT_PROPS for things drawn burning that cast none there, FLASH for effects.
 // Tile units; art px where a name says px. A ground's own light: hunt-light.js. The town's hours: core/town-hour.js.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════

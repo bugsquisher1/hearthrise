@@ -27,10 +27,11 @@ const { createGroundPainter, surface } = await imp('world/core/ground-paint.js')
 const { STREETS, STREET_TEXTURES } = await imp('data/world/town/streets.js');
 const { WORLD_MAPS } = await imp('data/world/maps/index.js');
 const MC = await imp('world/core/map-compile.js');
-const TR = await imp('data/world/terrain.js');
+const TR = await imp('data/world/drawn.js');
 const { GLOW } = await imp('data/world/pool-light.js');
-const manifest = (set) => JSON.parse(read('assets/world/atlas-' + set + '.json'));
+const manifest = (set) => openManifest(JSON.parse(read('assets/world/atlas-' + set + '.json')));
 const { TOWN_SETS } = await imp('data/world/atlas-sets.js');
+const { openManifest } = await imp('data/world/art-budget.js');
 const sprites = Object.assign({}, ...TOWN_SETS.map((s) => manifest(s).sprites));
 const row = WORLD_MAPS.find((m) => m.id === 'town_common');
 const map = MC.compileMap(row, { materials: TR.MATERIALS, sprites: new Proxy(sprites, { get: (t, k) => t[k] || { class: 'decal', footprint: [1, 1], frame: [32, 32], anchor: [16, 31] } }), openClasses: TR.OPEN_CLASSES, lights: TR.LIGHTS });

@@ -161,7 +161,7 @@ const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.
 async function sheetsOf(mapId) {
   const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
   const [{ ATLAS_SETS }, { WORLD_MAPS }, bookm, mapc, ter, ss] = await Promise.all(['src/data/world/atlas-sets.js', 'src/data/world/maps/index.js',
-    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/scene-sets.js'].map(imp));
+    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/drawn.js', 'src/world/scene-sets.js'].map(imp));
   const manifests = {};
   for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);
@@ -182,7 +182,7 @@ const PHONE_FRAME = Object.freeze({ W: 826, H: 338, z: 2, bottom: 93 });
 async function townStands() {
   const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
   const [{ ATLAS_SETS }, { WORLD_MAPS }, bookm, mapc, ter, comp, { STATIONS }, { FOLK }, { castBox }, cam] = await Promise.all(['src/data/world/atlas-sets.js', 'src/data/world/maps/index.js',
-    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/terrain.js', 'src/world/core/compose.js', 'src/data/world/stations.js',
+    'src/world/core/book.js', 'src/world/core/map-compile.js', 'src/data/world/drawn.js', 'src/world/core/compose.js', 'src/data/world/stations.js',
     'src/data/world/town/folk.js', 'src/world/core/shadows.js', 'src/world/core/camera.js'].map(imp));
   const manifests = {};
   for (const s of ATLAS_SETS) manifests[s] = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')));

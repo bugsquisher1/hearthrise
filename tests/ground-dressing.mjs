@@ -50,7 +50,7 @@ async function pure(base) {
   const out = [];
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   const [bookm, maps, terrain, compose, mapc, sets, dress, dressing] = await Promise.all(['src/world/core/book.js', 'src/data/world/maps/index.js',
-    'src/data/world/terrain.js', 'src/world/core/compose.js', 'src/world/core/map-compile.js', 'src/data/world/atlas-sets.js',
+    'src/data/world/drawn.js', 'src/world/core/compose.js', 'src/world/core/map-compile.js', 'src/data/world/atlas-sets.js',
     'src/data/world/dressing/dress.js', 'src/data/world/dressing/index.js'].map(imp));
   const manifests = {};
   for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));

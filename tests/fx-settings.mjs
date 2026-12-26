@@ -9,7 +9,7 @@
 //   node tests/fx-settings.mjs              the rules
 //   node tests/fx-settings.mjs --mutate     every planted defect must turn a NAMED rule red (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/hunt-view/fx-queue.js src/hunt-view/scene-fx.js src/hunt-view/scene.js src/data/fx-tier.js src/hunt-view/melee-hit.js src/render/melee-marks.js src/data/fx-sets.js src/shell/settings-model.js src/world/core/pool-light.js src/world/core/hunt-atmos.js src/world/core/compose.js src/session/residue.js
+// mutant-anchors: src/hunt-view/fx-queue.js src/hunt-view/scene-fx.js src/hunt-view/scene.js src/data/fx-tier.js src/hunt-view/melee-hit.js src/render/melee-marks.js src/hunt-view/strong-hit.js src/render/power-marks.js src/data/fx-sets.js src/shell/settings-model.js src/world/core/pool-light.js src/world/core/hunt-atmos.js src/world/core/compose.js src/session/residue.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // The real CharacterSession, timeline and scene over the shipped atlases, one crowded instant: a tank's plain blow and Power Strike, a ranger's
@@ -28,6 +28,9 @@
 //         arc across the struck body, turned to the swing, with sparks past it, and that body gives way and comes back; a shot, a tick and a blow from afar do
 //         not, an ability or a second foe gets the sparks alone, a big body gives 1 px; Basic Attack Effects, Particles, the opacity slider and
 //         Reduced Motion each hold; the numbers, their places and the bars are the same with it and without
+//   FS-10 A STRONG ABILITY LANDS HARDER (src/hunt-view/strong-hit.js, owner 2026-12-26: "slightly more visual impact on powerful abilities"): one used every 10
+//         seconds or more breaks one crown out of the ground a landing, in its element's tones, a longer one a wider; every foe throws shards and gives way; a quick ability, a
+//         tick, a gather, a monster and a big move with a landing of its own have none; it is gone in half a second and Particles holds the shards
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -196,6 +199,24 @@ async function rules(M) {
     const at = (rec, calm) => { const l = M.K.composeFrame(map, M.book, { t: 0, roofAlpha: {}, hero: null, units: [{ ...body(full), bar: 0.5, recoil: rec }], stillIdle: calm }, view, M.tables, 32), d = l.sprites.find((x) => x.kind === 'unit'); return [d.x, l.bars.map((b) => b.x).join()]; };
     const [a, b, c] = [at(null, false), at([4, 0], false), at([4, 0], true)];
     ok('FS-9', b[0] - a[0] === 4 && c[0] - a[0] === 1 && a[1] === b[1], 'a rat pushed 4 px is drawn ' + (b[0] - a[0]) + ' over, ' + (c[0] - a[0]) + ' with Reduced Motion, its bar at ' + b[1] + ' from ' + a[1]); }
+  { const { createStrongHits } = await import(pathToFileURL(join(M.base, 'src/hunt-view/strong-hit.js')).href + V), { POWER_LOOK: P } = await import(pathToFileURL(join(M.base, 'src/render/power-marks.js')).href + V);
+    const show = { party: 'all', basic: true, bits: 'full' }, by = { tier: T.strong, big: false, lift: 0.5, owner: 'self', show }, A = { x: 5, y: 5 }, B = { x: 9, y: 5 };
+    const ev = (more) => ({ type: 'dmg', u: 1, t: 101, amount: 9, ability: 'stagger', element: null, ...more }), land = (e, how, h = createStrongHits()) => h.land(ev(e), 1000, A, B, { ...by, ...how });
+    const px = (e, age = 120) => e.paint([0, 0], age, 1), wide = (l) => Math.max(...l.map((p) => Math.abs(p.x))), tones = (l) => new Set(l.map((p) => p.tone)), hit = land({});
+    ok('FS-10', hit && hit.first && hit.fx.length === 2 && px(hit.fx[0]).length > 80 && px(hit.fx[1]).length > 8 && hit.push.dx === 1 && hit.push.far === 2, 'a strong ability lands as ' + JSON.stringify(hit && [hit.first, hit.fx.map((e) => px(e).length), hit.push]));
+    ok('FS-10', wide(px(land({}, { tier: T.long }).fx[0], 300)) > wide(px(hit.fx[0], 300)) + 6 && wide(px(land({}, { tier: T.long }).fx[0], P.lifeMs - 1)) < 48, 'an ability waited for longest opens no wider crown, or one past the pack');
+    ok('FS-10', hit.fx.every((e) => e.life <= 600 && !px(e, P.lifeMs).length), 'its marks outstay 0.6 seconds');
+    ok('FS-10', [['ember', 'ember'], ['frost', 'frost'], ['poison', 'venom']].every(([element, tone]) => tones(px(land({ element }).fx[0])).has(tone)) && !tones(px(hit.fx[0])).has('ember'), 'the crown is not in its element\'s tones');
+    ok('FS-10', [land({}, { tier: T.frequent }), land({ dot: true }), land({ burst: true }), land({ amount: 0 })].every((r) => r === null), 'a quick ability, a tick, a gather or a blow that did no harm lands as a strong one');
+    const pack = createStrongHits(), rings = [101, 102, 103].map((t) => land({ t }, {}, pack));
+    ok('FS-10', rings.map((r) => [r.first, r.fx.length].join()).join(' ') === 'true,2 false,1 false,1', 'one landing on three foes: ' + rings.map((r) => [r.first, r.fx.length].join()).join(' '));
+    const own = createStrongHits(); own.drawn({ u: 1, ability: 'stagger' });
+    ok('FS-10', land({}, {}, own) === null && land({ ability: 'siege_bolt' }, {}, own) !== null, 'a big move is drawn landing twice, or takes the others\' landing');
+    ok('FS-10', land({}, { show: { ...show, bits: 'off' } }) === null && px(land({}, { show: { ...show, bits: 'less' } }).fx[1]).length < px(hit.fx[1]).length && land({}, { big: true }).push.far === 1, 'Particles never reaches the landing, or a big body is thrown about');
+    /* on the real scene: the viewed hero's Stagger and its party's Arrowfall on the queen */
+    const queen = { x: 15, y: 7 }, ground = (r) => r.f.fx.filter((e) => e.pixels && e.lift === 0 && e.x === queen.x && e.y === queen.y).length, dim = await fight(M, { fxSelf: on(0) }, 90), all = await fight(M, {}, 90);
+    ok('FS-10', ground(all) >= 1 && ground(all) <= 2 && ground(dim) === ground(all) - 1, 'the strong abilities on the queen open ' + ground(all) + ' crowns, ' + ground(dim) + ' with the hero\'s own effects at 0');
+    ok('FS-10', all.f.kick && (all.f.kick.x || all.f.kick.y), 'the viewed hero\'s strong ability never moves the screen: ' + JSON.stringify(all.f.kick)); }
   return fails;
 }
 
@@ -216,6 +237,17 @@ const Q = 'src/hunt-view/fx-queue.js', MUTANTS = [
   ['a set turns the danger marks down (FS-7)', 'src/data/fx-sets.js', '[FX_ALPHA_ROW.self, self],', '[FX_ALPHA_ROW.self, self], [FX_ALPHA_ROW.marks, 50],'],
   ['Monster Spell Effects at 0 hides the danger marks (FS-7)', 'src/hunt-view/scene.js', 'alpha: read.fx ? read.fx.marks : 1', 'alpha: read.fx ? read.fx.monster : 1'],
   ['the numbers go with Basic Attack Effects (FS-7)', 'src/hunt-view/scene.js', 'if (!read.shown(type, isBoss(u), u, by)) return;', 'if (!read.shown(type, isBoss(u), u, by) || !read.show.basic) return;'],
+  ['a quick ability lands as a strong one (FS-10)', 'src/hunt-view/strong-hit.js', 'by.tier < STRONG_FROM || ', ''],
+  ['a tick lands as a strong ability (FS-10)', 'src/hunt-view/strong-hit.js', 'ev.dot || ', ''],
+  ['every foe opens a crown (FS-10)', 'src/hunt-view/strong-hit.js', 'landed.get(ev.u) !== key', 'true'],
+  ['a big move lands twice (FS-10)', 'src/hunt-view/strong-hit.js', ' || (drawn.has(ev.u) && drawn.get(ev.u).has(ev.ability))', ''],
+  ['Particles never reaches the shards (FS-10)', 'src/hunt-view/strong-hit.js', 'CHIPS_AT[by.show.bits] / CHIPS_AT.full', '1'],
+  ['a boss is thrown by an ability (FS-10)', 'src/hunt-view/strong-hit.js', 'by.big ? 1 : PUSH', 'PUSH'],
+  ['the crown is one color for every element (FS-10)', 'src/hunt-view/strong-hit.js', 'POWER_TONES[ev.element] || ', ''],
+  ['the longest abilities open no wider crown (FS-10)', 'src/render/power-marks.js', 'S = long ? L.long : L.strong, k', 'S = L.strong, k'],
+  ['the crown never goes (FS-10)', 'src/render/power-marks.js', 'if (!(k >= 0) || k >= 1) return [];', ''],
+  ['the scene never opens the crown (FS-10)', 'src/hunt-view/scene.js', 'for (const e of hard.fx) push(e);', ''],
+  ['a strong ability never moves the screen (FS-10)', 'src/hunt-view/scene.js', 'if (hard.first && ev.u === read.viewed) kicks.push({ at: land, amp: SCREEN_KICK.dealt });', ''],
   ['the arc is never turned to the swing (FS-9)', 'src/render/melee-marks.js', 'a0 = Math.atan2(hit.dy, hit.dx)', 'a0 = 0'],
   ['a struck body stays pushed (FS-9)', 'src/render/melee-marks.js', 'if (!(age >= 0) || age >= MELEE_LOOK.giveMs) return null;', 'if (age >= MELEE_LOOK.giveMs) return [1, 0];'],
   ['every foe of one swing gets an arc (FS-9)', 'src/hunt-view/melee-hit.js', '!ev.follow && swings.get(ev.u) !== at', '!ev.follow'],

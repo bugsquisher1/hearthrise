@@ -29,7 +29,7 @@ import { EDGE_VEIL, CORNERS } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
-import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
+import { HEAD_SIGNS, HIT_WEIGHT } from '../../data/hunt-vfx.js';
 import { createWorldType } from '../../render/world-type.js';
 import { say } from '../../data/lang.js';
 import { createDropPaint } from './drop-paint.js';
@@ -317,9 +317,10 @@ export function createCanvasBackend(o) {
 
   /* A MONSTER'S AIM: a 5 x 3 pixel pointer in its target's colour (yours or another hero's) with a dark rim, at screen resolution over
      its name when it shows one (so a name never hides it), leaning a pixel toward the hero it attacks */
+  const UNDER_SIGN = 25;   // art px: a number's rise and its height, less the air under a sign
   const AIM_PX = [[-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [0, 0], [1, 0], [0, 1]];
   function aims(list, at, nameTop) {
-    const p = Math.max(2, Math.round(z));
+    const p = Math.max(2, Math.round(z)), out = [];
     for (const a of list.aims || []) {
       let [x, y] = at(a.x + a.dx, a.y);
       const top = a.unit != null ? nameTop.get(a.unit) : undefined;
@@ -328,7 +329,9 @@ export function createCanvasBackend(o) {
       for (const [i, j] of AIM_PX) ctx.fillRect(x + (i - 1) * p, y + (j - 1) * p, 3 * p, 3 * p);
       ctx.fillStyle = tone(a.self ? 'plate-self' : 'plate-peer');
       for (const [i, j] of AIM_PX) ctx.fillRect(x + i * p, y + j * p, p, p);
+      out.push({ l: x - 3 * p, r: x + 4 * p, t: y - 2 * p, b: y + 3 * p });
     }
+    return out;
   }
 
   /* A mask's signature: the view, its colour, and every shape (a cast by its frame and its sheet being in) or lamp (the hero's moves). */
@@ -513,9 +516,9 @@ export function createCanvasBackend(o) {
     /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate */
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
-    aims(list, at, nameTop); const step = Number(tone('float-step')) || 0;   // Settings, Combat Text Size: Large is one whole type px more
+    const aimed = aims(list, at, nameTop), signs = (list.fx || []).filter((e) => HEAD_SIGNS.has(e.id) && e.alpha > 0).map((e) => { const [l, t] = at(e.x, e.y), [r, b] = at(e.x + e.w, e.y + (HEAD_SIGNS.get(e.id) || e.h)); return { l, r, t, b }; }); const step = Number(tone('float-step')) || 0;   // Settings, Combat Text Size: Large is one whole type px more
     /* A float never prints over another or a name (core/plates.js placeFloats): each is measured over the middle of its body, a heavy one at
-       its pop's size, every laid plate standing first 2 px higher; one that would touch stands beside or above. budgetFloats (ART_DIRECTION 11):
+       its pop's size, every laid plate and head sign (hunt-vfx.js HEAD_SIGNS) standing first 2 px higher; one that would touch stands beside or above, off a pointer too if it can. budgetFloats (ART_DIRECTION 11):
        3 over a unit, 8 on screen, the latest kept. */
     const floats = budgetFloats(list.floats || []).map((f) => {
       const big = f.kind === 'kill' || f.big;
@@ -525,8 +528,9 @@ export function createCanvasBackend(o) {
       const face = f.heavy && wt.covers(f.text, 'big') ? 'big' : ['bold', 'plate'].find((n) => wt.covers(f.text, n));
       const [x, y] = at(f.x, f.y);
       const top = f.unit != null ? nameTop.get(f.unit) : undefined;
-      const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
-      const foot = y - lift;
+      /* over its unit's name; under the sign over its body: as much lower as it rises, so it is read on its own body and rises at the others' speed */
+      const base = f.base != null ? at(f.x, f.base)[1] : null, under = top === undefined && base !== null && signs.some((q) => x > q.l && x < q.r && base > q.b && base - q.b < 14 * z);
+      const lift = under ? -UNDER_SIGN * z : top !== undefined && base !== null ? Math.max(0, base - (top - 2)) : 0, foot = y - lift;
       if (face) {
         const tf = wt.scale(face, zs) + step, most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
         const w = wt.width(f.text, face) * room;
@@ -540,7 +544,7 @@ export function createCanvasBackend(o) {
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
     const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, word: f.kind === 'ability' || f.kind === 'supply' })), {
-      plates: laid.map(({ box }) => box).concat(markHits).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: barBoxes, gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
+      plates: laid.map(({ box }) => box).concat(markHits, signs).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: [...barBoxes, ...aimed], gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
     floats.forEach(({ f, face, x: mid, k, px, box }, i) => {
       const x = mid + Math.round(spots[i].dx), y = box.b - Math.round(spots[i].up);
       ctx.globalAlpha = f.alpha;

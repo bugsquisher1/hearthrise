@@ -206,6 +206,9 @@ export const DEATH_FX = row({
     'Extra Dimensional': 'fx_death_wisp' }),
 });
 
+/* What hangs over a monster's head for seconds, and how many of its frame's rows are drawn, from the top: a number stays under it, never on it (canvas-backend.js). */
+export const HEAD_SIGNS = new Map([[EVENT_FX.mark.fx, 15]]);
+
 /* A BLOW'S WEIGHT (ART_DIRECTION §11): a hero's critical hit prints gold, `scale` times a hit's size, with a `popMs` pop to `pop` and back; so
    does, in its own red, a blow that took a hero at least `heavyShare` of its max HP (combat-juice.js weightOf). */
 export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });

@@ -28,11 +28,11 @@ export const GRIT = Object.freeze(['spark', 'dust', 'dust', 'dust-dark', 'steel-
 const { flat } = BIG_MOVE_LOOK;
 const TAU = Math.PI * 2;
 /* the i-th of a fixed scatter, 0 to 1 */
-const spot = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
-const clamp = (v) => Math.max(0, Math.min(1, v));
+export const spot = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+export const clamp = (v) => Math.max(0, Math.min(1, v));
 
 /* `alpha`: the owner's opacity; put(x, y, tone, n) keeps the last pixel put on a spot */
-function sheet(alpha, draw) {
+export function sheet(alpha, draw) {
   const set = new Map(), a = clamp(alpha);
   draw((x, y, tone, n = 16) => { const k = Math.round(n * a); if (k > 0) { x = Math.round(x); y = Math.round(y); set.set(x + ',' + y, { x, y, tone, n: k }); } });
   return [...set.values()];

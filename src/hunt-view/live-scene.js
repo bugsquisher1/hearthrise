@@ -9,7 +9,7 @@
  * away and back keeps every death, bleed stack and effect it played (S5). A new key (another hunt) replaces it.
  * Each pane has its own sprite book, so the scene draws from the one showing it now (wardrobe.js S15).
  * endLiveScene(cs): the character's hunt is over (or shows no live scene): its scene stops listening and is forgotten.
- * @param {(cs: object, o: {key: string, book: object, wear?: (id: string) => boolean, falls?: () => boolean, peers?: () => object[]}) => object} make
+ * @param {(cs: object, o: {key: string, book: object, wear?: (id: string) => boolean, falls?: () => boolean, peers?: () => object[], busy?: readonly any[][]}) => object} make
  */
 export function liveScenes(make) {
   /* CharacterSession -> { key, scene, off }. Weak: a closed character takes its scene with it. */

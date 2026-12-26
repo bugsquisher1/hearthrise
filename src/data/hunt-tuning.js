@@ -46,6 +46,8 @@ export const HUNT_TUNING = Object.freeze({
      a route pocket ahead in the lap that the walking leader comes this many tiles of, inside its area and in sight, sees him and is
      pulled where he stands (src/core/hunt/pull-cycle.js packOnTheWay). */
   passNotice: 5,
+  /* A pack spread round its room (grounds/shape.js den) is pulled when the walking leader comes this many tiles of one of it, in sight. */
+  packNotice: 3,
   /* hunt_instances.world's UTF-8 byte cap (tests/hunt-core/world-size.mjs; its CHECK, 1680). */
   worldMaxBytes: 32768,
   /* THE LIVE LOOK-AHEAD (Tyler 2026-10-20): a settle answer seeds the viewer's browser with this many
@@ -67,7 +69,7 @@ export function validate() {
   const T = HUNT_TUNING;
   const posInt = (k, v) => { if (!Number.isInteger(v) || v <= 0) out.push(k + ' must be a positive integer, got ' + v); };
   for (const k of ['stepMs', 'pathNodeCap', 'blockedRepathMs', 'blockedAvoidRadius', 'trailLen',
-    'trailSpacing', 'followRepathMs', 'oocRegenPermillePerS', 'corpseMs', 'regroupMs', 'regroupRadius', 'passNotice', 'worldMaxBytes', 'liveSeeds', 'partyShareRangePm']) posInt(k, T[k]);
+    'trailSpacing', 'followRepathMs', 'oocRegenPermillePerS', 'corpseMs', 'regroupMs', 'regroupRadius', 'passNotice', 'packNotice', 'worldMaxBytes', 'liveSeeds', 'partyShareRangePm']) posInt(k, T[k]);
   posInt('stepCost.straight', T.stepCost.straight);
   posInt('stepCost.diagonal', T.stepCost.diagonal);
   if (!Number.isInteger(T.leashMarginDefault) || T.leashMarginDefault < 0) out.push('leashMarginDefault must be an integer >= 0');

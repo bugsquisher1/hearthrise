@@ -15,7 +15,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { MONSTERS } from '../../data/monsters.js';
+import { MONSTERS, monsterRangeOf } from '../../data/monsters.js';
 import { MONSTER_ROLES, ROWS, CLOSE } from '../../data/monster-roles.js';
 import { HUNT_ROLES, CHALLENGE } from '../../data/hunt-roles.js';
 import { dangerOn } from './danger.js';
@@ -124,6 +124,10 @@ const keptOn = (m) => m.holdMs > 0 && Array.isArray(m.statuses) && m.statuses.so
 /** Would monster `m` turn off a tank the moment its hold ends: its role aims at the back row, whoever holds it (reaimOf). A Stalker's hold is its own (heldPm). */
 export const wanders = (inst, m) => { const r = roleOf(inst, m); return !!r && r.reach === 'back' && !keepsTarget(inst, m); };
 
+/* THE RUN IN (Tyler 2026-12-26: "the initial target is the 'first one in line'"): a pulled pack runs at the hero in front (pull-cycle.js startPull),
+   and each monster looks round for the hero its role wants only once it can hit him: beside him, or as far off as it shoots from. */
+const runsIn = (inst, m, h, role) => h.id === inst.world.leader && !m.queued && cheb(m, h) > Math.max(1, monsterRangeOf((inst.monsters || MONSTERS)[m.kind]) || role.range);
+
 /**
  * A ROLE KEEPS TO ITS REACH (targeting.js chooseTargets, every sub-step): the hero monster `m` turns on now, or null to keep its target.
  * At its aim (aimOf) the hero its reach wants may still be walking in, outside the pack's area, and a Challenge takes it for a while;
@@ -139,7 +143,7 @@ export function reaimOf(inst, m) {
   if (!role || role.reach === 'spread' || held(role, m, inst)) return null;
   if (keptOn(m)) return null;
   const cur = inst.world.units.find((u) => u.id === m.target && u.alive && isHero(u));
-  if (cur && keepsTarget(inst, m)) return null;
+  if (cur && (keepsTarget(inst, m) || runsIn(inst, m, cur, role))) return null;
   const keep = ROW_OF_REACH[role.reach];
   /* (on a hero of its row it keeps it, whoever its reach would pick: asked first, the pick reads every hero) */
   if (cur && keep && rowOf(cur) === keep) return null;

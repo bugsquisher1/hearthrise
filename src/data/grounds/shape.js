@@ -24,11 +24,16 @@ const RING = Object.freeze([[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [
 export const pocket = (room, ...spawns) => Object.freeze({ room: Object.freeze(room),
   spawns: Object.freeze(spawns.map(([monster, x, y]) => Object.freeze({ monster, x, y }))) });
 
-/** A box pocket: the tank's `pull` tile, `base` monsters as built and `more` to a full box of 8, on the ring round it. */
-export const box = (room, pull, base, more) => {
-  const pack = base.concat(more).map((monster, i) => Object.freeze({ monster, x: pull[0] + RING[i][0], y: pull[1] + RING[i][1] }));
-  return Object.freeze({ room: Object.freeze(room), pull: Object.freeze(pull), spawns: Object.freeze(pack.slice(0, base.length)), pack: Object.freeze(pack) });
+const packed = (room, pull, base, more, at, spread) => {
+  const pack = base.concat(more).map((monster, i) => Object.freeze({ monster, x: at[i][0], y: at[i][1] }));
+  return Object.freeze({ room: Object.freeze(room), pull: Object.freeze(pull), spawns: Object.freeze(pack.slice(0, base.length)), pack: Object.freeze(pack), ...spread });
 };
+/** A box pocket: the tank's `pull` tile, `base` monsters as built and `more` to a full box of 8, on the ring round it. */
+export const box = (room, pull, base, more) => packed(room, pull, base, more, RING.map(([x, y]) => [pull[0] + x, pull[1] + y]));
+
+/** A DEN (Tyler 2026-12-26: "lets have them doing something around the maps ... not so uniformly structured"): a box pocket whose eight stand where
+    `at` says, round their room and busy (what each does is the page's: src/data/world/pack-scenes.js). `pull` is the open ground they run in to. */
+export const den = (room, pull, base, more, ...at) => packed(room, pull, base, more, at, { spread: true });
 
 /** A BOSS'S WAVE: a pocket's `adds` rows, [monster, x, y] each, the shape of its spawns (pull-cycle.js spawnAdds places them when his
     `phases` line is crossed, src/core/hunt/boss-phases.js). Only a pocket holding a boss with phases may carry them (hunt-grounds.js

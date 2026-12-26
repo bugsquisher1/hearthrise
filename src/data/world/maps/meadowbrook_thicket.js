@@ -94,13 +94,28 @@ export default Object.freeze({
   buildings: Object.freeze([]),
   path: Object.freeze([[7, 17], [11, 17], [11, 21], [7, 21]]),
   spawns: Object.freeze([
-    [15, 18], [16, 19], [15, 20], [14, 19], [16, 18], [16, 20], [14, 20], [14, 18],
-    [17, 3], [18, 4], [17, 5], [16, 4], [18, 3], [18, 5], [16, 5], [16, 3],
-    [50, 5], [51, 6], [50, 7], [49, 6], [51, 5], [51, 7], [49, 7], [49, 5],
-    [45, 19], [46, 20], [45, 21], [44, 20], [46, 19], [46, 21], [44, 21], [44, 19],
-    [51, 32], [52, 33], [51, 34], [50, 33], [52, 32], [52, 34], [50, 34], [50, 32],
-    [10, 32], [11, 33], [10, 34], [9, 33], [11, 32], [11, 34], [9, 34], [9, 32],
+    [14, 16], [15, 16], [18, 16], [12, 22], [13, 22], [19, 20], [17, 17], [17, 22],
+    [17, 3], [18, 4], [19, 3], [14, 3], [20, 5], [15, 3], [13, 6], [15, 6],
+    [48, 8], [52, 9], [46, 4], [54, 6], [53, 3], [49, 3], [51, 4], [52, 4],
+    [41, 21], [43, 21], [44, 19], [48, 18], [49, 23], [44, 23], [50, 20], [46, 23],
+    [44, 34], [42, 36], [44, 36], [47, 36], [50, 31], [48, 36], [42, 31], [46, 30],
+    [13, 31], [15, 31], [7, 31], [12, 36], [16, 33], [13, 36], [7, 35], [9, 30],
   ]),
+  /* what each of a pack is doing before the heroes come (src/hunt-view/pack-life.js), in its pack's order */
+  busy: Object.freeze([
+    /* P0: two pups scrap and one sleeps by its mother; two more trot round the chopping block */
+    [['play', 'e'], ['play', 'w'], ['lie', 'sw'], ['pace', 0, -2], ['pace', 2, 0], ['lie', 'w'], ['lie', 'e'], ['pace', -2, -1]],
+    /* P1: three at a fallen deer, a wolf watching the path up from the clearing */
+    [['eat', 'e'], ['eat', 'n'], ['eat', 'w'], ['play', 'e'], ['lie', 'w'], ['play', 'w'], ['watch', 's', 'sw'], ['pace', -2, 0]],
+    /* P2: the briarcoats rest along the briars, a wolf watching the bridge */
+    [['lie', 'e'], ['lie', 'w'], ['watch', 'w', 'sw'], ['pace', -2, 1], ['lie', 'sw'], ['pace', -2, 0], ['play', 'e'], ['play', 'w']],
+    /* P3: the Dire Gray eats first, one wolf let in beside it, the rest waiting */
+    [['eat', 'e'], ['eat', 'w'], ['lie', 'sw'], ['watch', 'n', 'ne'], ['lie', 'w'], ['watch', 'w', 'nw'], ['pace', 0, 2], ['lie', 'nw']],
+    /* P4: Old Grayjaw lies by her den, two at her deer, the pups at play */
+    [['lie', 'e'], ['eat', 'e'], ['eat', 'w'], ['play', 'e'], ['watch', 'ne', 'e'], ['play', 'w'], ['lie', 'e'], ['pace', -2, 0]],
+    /* P5: two at the deer by the forager's camp, the briarcoats in the ferns, a wolf watching the ford */
+    [['eat', 'e'], ['eat', 'w'], ['lie', 'se'], ['play', 'e'], ['watch', 'e', 'se'], ['play', 'w'], ['lie', 'ne'], ['pace', 2, 1]],
+  ].map((rows) => Object.freeze(rows.map((r) => Object.freeze(r))))),
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 19, to: 'town_common' }]),
   start: Object.freeze([1, 19]),

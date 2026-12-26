@@ -41,6 +41,7 @@ import { staleIndex } from './unit-index.js';
 import { pickLeader, kites, roomAt, ROOM_MAX } from './roles.js';
 import { holderTank, turnTanks, pickInForce, roleOf } from './targeting.js';
 import { aimOf } from './shooters.js';
+import { roleOf as monsterRole } from './monster-roles.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
 import { healTaken } from './heal-cut.js';
 import { dangerOn, pullBegins, pullEnds, readyToPull, respawnMsOf, breaksOff, packDown, packWhole } from './danger.js';
@@ -274,8 +275,8 @@ function startPull(inst, sc, k, p) {
   pack.woundsUntil = 0;
   pack.aggro = true;
   pack.holder = k.id;
-  /* (a SHOOTER aims at the hero farthest from it instead: shooters.js aimOf) */
-  for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);
+  /* THE WHOLE PACK RUNS AT THE HERO IN FRONT (Tyler 2026-12-26), whatever its roles want after (monster-roles.js runsIn). Off the scale a shooter aims as it did */
+  for (const m of packMonsters(inst, p)) m.target = monsterRole(inst, m) ? k.id : aimOf(inst, m, k.id);
   staleIndex(inst);
   clearGoal(k);
   inst.world.phase = PHASE.FIGHT;
@@ -387,8 +388,13 @@ function travel(inst, sc, k) {
     else awaitPack(inst, k, p);
     return;
   }
-  const c = { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
+  const pk = inst.ground.pockets[p];
+  /* (a pack spread round its room, grounds/shape.js den: he walks for its open ground, not its middle) */
+  const c = pk.spread ? { x: pk.pull[0], y: pk.pull[1] }
+    : { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
   const here = inArea(inst, p, k.x, k.y);
+  /* A SPREAD PACK SEES HIM COMING: the first of it he comes this near, in sight, rouses the rest */
+  if (here && pk.spread && !kites(k) && mons.some((m) => cheb(m, k) <= HUNT_TUNING.packNotice && los(inst.grid, k, m))) { startPull(inst, sc, k, p); return; }
   if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }
   const arrived = !!k.goal && k.x === k.goal[0] && k.y === k.goal[1] && atRest(k);
   /* WALLED OFF: the pack stands on the leader's next step and no way round it reaches the goal. A melee leader's way (below) goes round

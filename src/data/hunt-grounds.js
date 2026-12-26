@@ -132,7 +132,7 @@ import { HUNT_INDEX } from './hunts.js';
 import { MONSTERS } from './monsters.js';
 import { PARTY } from './party.js';
 /* the shape helpers (pocket, box) live with the ground packs, which build their grounds with the same ones */
-import { pocket, box, addRows, FULL_BOX, foldRows } from './grounds/shape.js';
+import { pocket, box, den, addRows, FULL_BOX, foldRows } from './grounds/shape.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { TRAINING_PLACES, TRAINING_SKILLS, trainingHuntId } from './training.js';
 import { TOWER_RULES, CATACOMB_RULES } from './tower.js';
@@ -197,17 +197,23 @@ const BASE_GROUNDS = Object.freeze({
     start: Object.freeze([[1, 19], [1, 18], [2, 19], [1, 20]]),
     pockets: Object.freeze([
       /* P0 Woodcutters' Clearing: whelps, the first lesson */
-      box([5, 13, 21, 24], [15, 19], ['gray_whelp', 'gray_whelp'], ['gray_wolf', 'gray_whelp', 'gray_whelp', 'gray_wolf', 'gray_whelp', 'gray_whelp']),
+      den([5, 13, 21, 24], [15, 19], ['gray_whelp', 'gray_whelp'], ['gray_wolf', 'gray_whelp', 'gray_whelp', 'gray_wolf', 'gray_whelp', 'gray_whelp'],
+        [14, 16], [15, 16], [18, 16], [12, 22], [13, 22], [19, 20], [17, 17], [17, 22]),
       /* P1 Birch Glade: the wolves proper */
-      box([2, 1, 22, 8], [17, 4], ['gray_wolf', 'gray_whelp'], ['gray_wolf', 'gray_whelp', 'gray_wolf', 'gray_whelp', 'gray_wolf', 'gray_whelp']),
+      den([2, 1, 22, 8], [17, 4], ['gray_wolf', 'gray_whelp'], ['gray_wolf', 'gray_whelp', 'gray_wolf', 'gray_whelp', 'gray_wolf', 'gray_whelp'],
+        [17, 3], [18, 4], [19, 3], [14, 3], [20, 5], [15, 3], [13, 6], [15, 6]),
       /* P2 Briar Hollow, over the bridge: the briarcoats (bring a club, not a bow) */
-      box([38, 1, 57, 11], [50, 6], ['briarcoat_wolf', 'briarcoat_wolf'], ['gray_wolf', 'briarcoat_wolf', 'gray_wolf', 'briarcoat_wolf', 'gray_whelp', 'gray_whelp']),
+      den([38, 1, 57, 11], [50, 6], ['briarcoat_wolf', 'briarcoat_wolf'], ['gray_wolf', 'briarcoat_wolf', 'gray_wolf', 'briarcoat_wolf', 'gray_whelp', 'gray_whelp'],
+        [48, 8], [52, 9], [46, 4], [54, 6], [53, 3], [49, 3], [51, 4], [52, 4]),
       /* P3 Oak Stand: a Dire Gray leads */
-      box([36, 15, 57, 24], [45, 20], ['dire_gray', 'gray_wolf'], ['gray_wolf', 'gray_wolf', 'briarcoat_wolf', 'gray_whelp', 'dire_gray', 'gray_wolf']),
+      den([36, 15, 57, 24], [45, 20], ['dire_gray', 'gray_wolf'], ['gray_wolf', 'gray_wolf', 'briarcoat_wolf', 'gray_whelp', 'dire_gray', 'gray_wolf'],
+        [41, 21], [43, 21], [44, 19], [48, 18], [49, 23], [44, 23], [50, 20], [46, 23]),
       /* P4 Grayjaw's Den: the den mother and her two */
-      box([38, 28, 57, 38], [51, 33], ['grayjaw', 'gray_wolf', 'gray_wolf'], ['gray_whelp', 'dire_gray', 'gray_whelp', 'gray_wolf', 'gray_whelp']),
+      den([38, 28, 57, 38], [46, 33], ['grayjaw', 'gray_wolf', 'gray_wolf'], ['gray_whelp', 'dire_gray', 'gray_whelp', 'gray_wolf', 'gray_whelp'],
+        [44, 34], [42, 36], [44, 36], [47, 36], [50, 31], [48, 36], [42, 31], [46, 30]),
       /* P5 Fern Hollow, back over the ford */
-      box([3, 27, 20, 38], [10, 33], ['gray_wolf', 'gray_whelp'], ['briarcoat_wolf', 'gray_whelp', 'gray_wolf', 'gray_whelp', 'briarcoat_wolf', 'gray_whelp']),
+      den([3, 27, 20, 38], [10, 33], ['gray_wolf', 'gray_whelp'], ['briarcoat_wolf', 'gray_whelp', 'gray_wolf', 'gray_whelp', 'briarcoat_wolf', 'gray_whelp'],
+        [13, 31], [15, 31], [7, 31], [12, 36], [16, 33], [13, 36], [7, 35], [9, 30]),
     ]),
     route: Object.freeze([0, 1, 2, 3, 4, 5]),
     respawnMs: 60000, pullDist: 1.5,

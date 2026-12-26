@@ -2,7 +2,7 @@
 
 **Última atualização:** 28 de dezembro de 2026
 
-**Em vigor:** desde 4 de novembro de 2026, para o teste de Hearthrise na web, só para convidados. Uma nova data entra aqui quando o lançamento na Steam abrir.
+**Em vigor:** desde 4 de novembro de 2026, para o beta aberto de Hearthrise na web. Uma nova data entra aqui quando o lançamento na Steam abrir.
 
 Estes Termos de Serviço ("Termos") regem seu acesso a Hearthrise e o uso dele, um jogo feito e mantido pelo seu desenvolvedor ("o Desenvolvedor", "nós"). Ao criar uma conta ou jogar Hearthrise, você concorda com estes Termos e com a nossa Política de Privacidade. Se você não concorda, não jogue.
 
@@ -88,9 +88,9 @@ Podemos detectar, bloquear, suspender e reverter contas que:
 
 Uma suspensão pode ser curta ou permanente, e não devemos nada a você por progresso, ouro ou itens perdidos.
 
-## 9. Testes e limpezas
+## 9. Testes e reinícios
 
-Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, podem ser apagados a qualquer momento durante os testes e **serão apagados antes de Hearthrise abrir no Acesso Antecipado da Steam**. Quando isso acontecer, todos começam de novo, e nada do que você conquistou passa adiante. Avisaremos antes no nosso servidor do Discord quando pudermos. Não jogue esperando que seu progresso dure.
+Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, **podem ser reiniciados a qualquer momento durante o desenvolvimento**. Quando possível, um reinício é anunciado antes no servidor do Discord. Ainda não está decidido se os heróis do beta na web passam para o lançamento na Steam. Não jogue esperando que seu progresso dure.
 
 ## 10. Isenção de garantias
 

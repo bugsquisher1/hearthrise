@@ -63,8 +63,9 @@ export const slamPixels = (x, y, age, alpha, size = 1) => sheet(alpha, (put) => 
   }
 });
 
-/* an axe, its haft along x: from, to, the row, its tone */
-const AXE = [[-6, 5, 0, 'dust'], [3, 5, -1, 'steel'], [2, 6, -2, 'steel'], [2, 6, -3, 'steel'], [1, 7, -4, 'steel'], [1, 6, -5, 'steel-lit']].flatMap(([a, b, y, tone]) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, y, y === -4 && (i === 0 || a + i === b) ? 'steel-lit' : tone]));
+/** An axe, its haft along x: from, to, the row, its tone.
+    @type {[number, number, string][]} */
+const AXE = /** @type {[number, number, number, string][]} */ ([[-6, 5, 0, 'dust'], [3, 5, -1, 'steel'], [2, 6, -2, 'steel'], [2, 6, -3, 'steel'], [1, 7, -4, 'steel'], [1, 6, -5, 'steel-lit']]).flatMap(([a, b, y, tone]) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, y, y === -4 && (i === 0 || a + i === b) ? 'steel-lit' : tone]));
 const AXE_SIZE = 2.6;
 
 /** A thrown axe: `trail` its spots, the newest first, `age` ms in the air; the two spin opposite ways (`side`). The turn is by eighths, so its pixels stay hard. */
@@ -97,7 +98,7 @@ export const clangPixels = (x, y, k, alpha) => sheet(alpha, (put) => {
 export const javelinPixels = (x, y, a, way, far, alpha) => sheet(alpha, (put) => {
   const c = Math.cos(a), s = Math.sin(a), LONG = Math.max(18, Math.min(38, far - 8));
   if (way) for (let i = 0; i < 30; i++) { const d = way > 0 ? i : -LONG - i, w = 2 * (1 - i / 30); for (let j = -w; j <= w; j++) put(x + c * d - s * j, y + s * d + c * j, 'spark', Math.round(10 * (1 - i / 30))); }
-  for (const [thick, edge] of [[3, true], [1.5, false]]) for (let d = 0; d <= LONG; d += 0.5) for (let j = -thick; j <= thick; j += 0.5) {
+  for (const [thick, edge] of /** @type {[number, boolean][]} */ ([[3, true], [1.5, false]])) for (let d = 0; d <= LONG; d += 0.5) for (let j = -thick; j <= thick; j += 0.5) {
     const head = d < 10, wide = head ? (thick * Math.min(1, d / 4 + 0.2) * (d > 6 ? 1.4 : 1)) : thick * 0.8;
     if (Math.abs(j) <= wide) put(x - c * d - s * j, y - s * d + c * j, edge ? 'steel-edge' : head ? (j < 0 ? 'steel-lit' : 'steel') : 'dust');
   }

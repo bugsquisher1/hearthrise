@@ -105,7 +105,8 @@ const flungOf = (foes, by, place, ms, aim) => {
 /** May a thrown body be drawn at (x, y) of the ground hunt `huntId` plays on (no ground known: anywhere)? */
 export const openOn = (huntId) => (x, y) => { const g = huntId ? huntGroundOf(huntId) : null; return !g || walkable(g.grid, Math.round(x), Math.round(y)); };
 /** Where a launched foe that stands at `at` comes down, tiles from there: away from the shooter `by`, spread out round the burst at `c`, as far as the ground
-    stays open (`open(x, y)`: may a body be drawn there). */
+    stays open (`open(x, y)`: may a body be drawn there).
+    @param {{x: number, y: number}} at @param {{x: number, y: number}} by @param {{x: number, y: number}} c @param {(x: number, y: number) => boolean} [open] */
 export function flightOf(at, by, c, open = () => true) {
   const unit = (x, y) => { const d = Math.hypot(x, y); return d > 0.01 ? [x / d, y / d] : [0, 0]; };
   const [ax, ay] = unit(at.x - by.x, at.y - by.y), [cx, cy] = unit(at.x - c.x, at.y - c.y), [ux, uy] = unit(ax + cx * FLUNG.wide, ay + cy * FLUNG.wide);

@@ -24,6 +24,12 @@ export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
    Shelter, Stagger, Parry, Gash, Sweeping Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last forty-four, each weapon's own of 2026-12-23, by
    tools/world-art/weapon-ability-tiles.py). A new ability with no tile is a tests/pixel-icons.mjs finding. */
 export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
+/* signs with no item or ability behind them: a status effect a creature lays (fx_*), a task's or a window's mark (sign_*) */
+export const SIGN_DIR = 'assets/icons-bundle/pixel/signs/';
+/* glyph key -> the picture drawn for it, for a row with room for 32 px (src/shell/widgets/bits.js signHtml) */
+export const SIGN_OF = Object.freeze({ uiTrophy: 'sign_trophy', uiBanner: 'sign_banner', navCharacter: 'sign_hero', navProfile: 'sign_hero', uiPeople: 'sign_hero', uiKey: 'sign_key', uiSprout: 'sign_sprout',
+  uiHourglass: 'sign_hourglass', uiMap: 'sign_map', navHouse: 'sign_house', uiHome: 'sign_house', uiChest: 'sign_chest', navInventory: 'sign_bag', navBounty: 'sign_scroll', navDungeons: 'sign_tower', uiFlame: 'sign_tower',
+  uiWarn: 'sign_warn', uiLock: 'sign_lock', uiCrown: 'sign_crown', uiShield: 'fx_shield' });
 export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_strike', 'stagger', 'rend', 'hunters_mark', 'flame_volley', 'precision_shot',
   'fireball', 'frost_lance', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'green_sickness', 'protective_ward', 'hoarfrost', 'raking_shot', 'turning_cut', 'spring_tide',
   'frost_slam', 'shelter', 'parry', 'gash',

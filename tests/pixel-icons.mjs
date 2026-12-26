@@ -112,7 +112,9 @@ import { SUPPLY_PICK_IDS, supplyPick } from '../tools/world-art/import-item-icon
 /* the Shop's food and drinks are picks too: each file holds exactly what the importer writes */
 const SUPPLY_PICK_ICONS = Object.freeze(Object.fromEntries(SUPPLY_PICK_IDS.map((id) => [id, () => id])));
 import { factionIcon } from '../tools/world-art/faction-icons.mjs';
-import { FACTION_ART } from '../src/data/item-art.js';
+import { FACTION_ART, SIGN_DIR, SIGN_OF } from '../src/data/item-art.js';
+import { STATUSES } from '../src/data/statuses.js';
+import { signOf } from '../src/shell/widgets/iron-effects.js';
 import { TITLE_ART } from '../src/shell/windows/character/title-art.js';
 import { titleBadge } from '../tools/world-art/import-title-badges-2026-12-06.mjs';
 import { TITLES } from '../src/data/titles.js';
@@ -124,6 +126,8 @@ const DIR = 'assets/icons-bundle/pixel/items';
 const SUPPLY = 'assets/icons-bundle/pixel/supplies';
 const HEADS = 'assets/icons-bundle/pixel/heads';
 const ABILITY = 'assets/icons-bundle/pixel/abilities';
+/* every sign a status effect or a task can ask for, and no other */
+const SIGN_ART = [...new Set([...Object.values(SIGN_OF), ...Object.keys(STATUSES).map((id) => signOf({ kind: 'status', id }).slice(SIGN_DIR.length, -4))])];
 const FACTION = 'assets/icons-bundle/pixel/factions';
 const TITLE = 'assets/icons-bundle/pixel/titles';
 /** The title badges' finish as checkDrawn's pair: each id "draws" itself, titleBadge finishes its pick. */
@@ -571,7 +575,8 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), SUPPLY_PICK_ICONS, supplyPick), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),
+  ...checkIcons(join(ROOT, SIGN_DIR), SIGN_ART), ...checkDuplicates(join(ROOT, SIGN_DIR), SIGN_ART, []),
   ...checkTitleList(TITLE_ART), ...checkIcons(join(ROOT, TITLE), TITLE_ART), ...checkDuplicates(join(ROOT, TITLE), TITLE_ART, []),
   ...checkDrawn(join(ROOT, TITLE), TITLE_DRAW, titleBadge)];
-report(`pixel-icons: ${ids.length} items + ${supplyIds.length} supplies + ${headIds.length} heads + ${FACTION_ART.length} faction icons + ${TITLE_ART.length} title badges`, findings);
+report(`pixel-icons: ${ids.length} items + ${supplyIds.length} supplies + ${headIds.length} heads + ${FACTION_ART.length} faction icons + ${TITLE_ART.length} title badges + ${SIGN_ART.length} signs`, findings);
 process.exit(findings.length ? 1 : 0);

@@ -1378,13 +1378,15 @@ async function countRule({ fails, open, shot }) {
           const list = document.querySelector('.char-unit-heroes'), own = list.querySelector('.char-tab-row');
           [...list.children].slice(many).forEach((li) => li.remove());
           while (list.children.length < many) list.append(own.cloneNode(true));
-          return [...list.querySelectorAll('.char-tab')].map((b) => { const g = b.querySelector('.char-badge'); if (g.textContent !== says) g.textContent = says; g.classList.add('is-on');
-            const r = g.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b.querySelector('.char-tab-name')); return { x: r.left, y: r.top, w: r.width, h: r.height, name: t.getBoundingClientRect().left }; });
+          return [...list.querySelectorAll('.char-tab')].map((b) => { const g = b.querySelector('.char-badge'), kept = g.textContent === says && g.classList.contains('is-on'); if (g.textContent !== says) g.textContent = says; g.classList.add('is-on');
+            const r = g.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b.querySelector('.char-tab-name')); return { x: r.left, y: r.top, w: r.width, h: r.height, name: t.getBoundingClientRect().left, kept }; });
         }, [heroes, n]);
         await stage();
         await p.waitForTimeout(80);
         const was = await stage(), png = (await p.screenshot({ clip: { x: 0, y: 0, width: size.width, height: 80 } })).toString('base64'), now = await stage();
-        if (JSON.stringify(was) !== JSON.stringify(now)) continue;
+        /* a count the page took off since `was` is not in the picture (red one run in three on a busy machine, 2026-12-26) */
+        const at0 = (l) => JSON.stringify(l.map(({ kept, ...x }) => x));
+        if (at0(was) !== at0(now) || !now.every((x) => x.kept)) continue;
         got = await p.evaluate(async ([src, rows]) => {
           const img = new Image(); img.src = 'data:image/png;base64,' + src; await img.decode();
           const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;

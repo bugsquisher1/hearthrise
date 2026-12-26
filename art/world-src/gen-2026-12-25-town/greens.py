@@ -67,6 +67,28 @@ def snap(im):
     return Image.fromarray(np.dstack([palette(a[:, :, :3]), (a[:, :, 3] > 127) * 255]).astype(np.uint8), 'RGBA')
 
 
+def write(name, k, im, tree, loads, sheet):
+    im = im.crop(im.getbbox())
+    if name == 'bent_pine': im = im.crop((0, 0, im.width, im.height - 2))   # one root tip hung under the ones it stands on
+    w, h = im.size
+    foot = np.asarray(im)[h - 3:, :, 3].max(0).nonzero()[0]
+    ax = int(round((foot.min() + foot.max()) / 2)) if tree else w // 2
+    # the foot in the middle of its frame: a tree stands on its trunk, wherever its crown leans
+    half = max(ax, w - ax)
+    frame = Image.new('RGBA', (2 * half + 2, h + 1)); frame.paste(im, (half - ax + 1, 0))
+    flat = name in FLAT
+    id_ = name if loads else 'town_' + name
+    cls = 'part' if loads else 'crown' if tree else 'decal' if flat else 'green'
+    frame.save(OUT / f'{id_}.png')
+    (OUT / f'{id_}.json').write_text(json.dumps({
+        'id': id_, 'class': cls, 'style': 's1', 'material': 'native', 'source': f'{id_}.png', 'frame': list(frame.size),
+        'anchor_px': [half + 1, h - 1], 'footprint': [1, 1],
+        'anims': [{'name': 'idle', 'fps': 0, 'loop': False, 'dirs': {'s': 1}}],
+        'pixellab': lab(sheet),
+        'notes': 'Cut from ' + sheet + '.png by art/world-src/gen-2026-12-25-town/greens.py' + ('' if k == 1 else f', at {k} of its drawn size') + '.',
+    }, indent=1) + '\n')
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     for sheet, names in sheets.SHEETS.items():
@@ -76,27 +98,11 @@ if __name__ == '__main__':
         for name, im in zip(names, got):
             if name == 'spruce': im = green_again(im)
             tree = name in WHOLE
+            raw = im
             k = 1 if tree or loads else SIZE.get(name, SMALL)
             im = snap(im) if k == 1 else shrink(im, k)
-            im = im.crop(im.getbbox())
-            if name == 'bent_pine': im = im.crop((0, 0, im.width, im.height - 2))   # one root tip hung under the ones it stands on
-            w, h = im.size
-            foot = np.asarray(im)[h - 3:, :, 3].max(0).nonzero()[0]
-            ax = int(round((foot.min() + foot.max()) / 2)) if tree else w // 2
-            # the foot in the middle of its frame: a tree stands on its trunk, wherever its crown leans
-            half = max(ax, w - ax)
-            frame = Image.new('RGBA', (2 * half + 2, h + 1)); frame.paste(im, (half - ax + 1, 0))
-            flat = name in FLAT
-            id_ = name if loads else 'town_' + name
-            cls = 'part' if loads else 'crown' if tree else 'decal' if flat else 'green'
-            frame.save(OUT / f'{id_}.png')
-            (OUT / f'{id_}.json').write_text(json.dumps({
-                'id': id_, 'class': cls, 'style': 's1', 'material': 'native', 'source': f'{id_}.png', 'frame': list(frame.size),
-                'anchor_px': [half + 1, h - 1], 'footprint': [1, 1],
-                'anims': [{'name': 'idle', 'fps': 0, 'loop': False, 'dirs': {'s': 1}}],
-                'pixellab': lab(sheet),
-                'notes': 'Cut from ' + sheet + '.png by art/world-src/gen-2026-12-25-town/greens.py' + ('' if k == 1 else f', at {k} of its drawn size') + '.',
-            }, indent=1) + '\n')
+            write(name, k, im, tree, loads, sheet)
+            if name == 'crab_apple': write('crab_apple_young', SMALL, shrink(raw, SMALL), tree, loads, sheet)   # low enough for a hero to stand right behind
     for name, a in textures.made():
         n = a.shape[0] // 32
         id_ = 'townside_' + name

@@ -2,7 +2,7 @@
 // src/data/world/pool-light.js — WHAT LIGHTS THE WORLD, AND HOW A LIGHT FALLS (display only; core/pool-light.js, render/light-paint.js).
 //
 // A light is a pool of flat steps with a ragged edge, stopped at walls. Its color is --world-light-<tint>, what it ADDS to the picture at its
-// middle: terrain.js LIGHTS name a tint for a map's own lights, LIT_PROPS for things drawn burning that cast none there, FLASH for effects.
+// middle: drawn.js LIGHTS name a tint for a map's own lights, LIT_PROPS for things drawn burning that cast none there, FLASH for effects.
 // Tile units; art px where a name says px. A ground's own light: hunt-light.js. The town's hours: core/town-hour.js.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
@@ -12,7 +12,7 @@ export const LIT_PROPS = Object.freeze({
   gg_watch_brazier: [4, 'brazier'], kh_brazier: [4, 'brazier'], kh_hall_fire: [4, 'hearth'], lk_draw_kiln: [4, 'hearth'],
   gs_furnace: [4.5, 'greenfire'], gs_fire_grate: [1.5, 'greenfire'], cw_great_clamp: [3, 'ember'], cd_kobold_shrine: [3, 'torch'],
   bc_cookpot: [2.5, 'torch'], cd_lamp_hook: [2.5, 'torch'], pf_ember_pile: [1.5, 'ember'], tower_cinders_pile: [1.5, 'ember'],
-  cw_small_clamp: [1.5, 'ember'], cd_blue_caps: [1.5, 'bluecap'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
+  cw_small_clamp: [1.5, 'ember'], cd_blue_caps: [1.5, 'bluecap'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_thin_mushrooms: [2, 'bluecap'], mg_giant_mushrooms: [2.5, 'bluecap'], mg_moss_willow: [3.5, 'bluecap'], mg_spring_house: [2.5, 'bluecap'], mg_moss_boulder: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
   /* the Sewer: what the town washed down glows a sickly green, low, under the outfalls and in the caps and slime */
   sw_outfall: [2.5, 'sludge'], pipe_outflow: [2, 'sludge'], drowned_lantern: [2.5, 'sludge'], sw_moss_mound: [2, 'sludge'], sw_slime_barrel: [2, 'sludge'], sw_sludge_pool: [1.5, 'sludge'],
   havora_cook_spit: [2.5, 'hearth'], havora_cook_cauldron: [2, 'hearth'], havora_bread_oven: [2.5, 'hearth'],

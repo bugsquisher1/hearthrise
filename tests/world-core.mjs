@@ -87,7 +87,7 @@ async function load(base) {
     'src/world/core/grid.js', 'src/world/core/zsort.js', 'src/world/core/roofs.js', 'src/world/core/shadows.js',
     'src/world/core/camera.js', 'src/world/core/map-compile.js', 'src/world/core/path.js', 'src/world/core/wang.js',
     'src/world/core/scene-route.js', 'src/world/core/compose.js', 'src/world/render/null-backend.js',
-    'src/world/core/book.js', 'src/data/world/maps/index.js', 'src/data/world/terrain.js', 'src/data/hunts.js',
+    'src/world/core/book.js', 'src/data/world/maps/index.js', 'src/data/world/drawn.js', 'src/data/hunts.js',
     'src/data/world/atlas-sets.js', 'src/data/world/art-budget.js',
     'src/world/scene-sets.js', 'src/data/hunt-outfits.js', 'src/data/hunt-grounds.js', 'src/data/hunt-vfx.js',
     'src/data/world/house-layouts.js', 'src/world/home-scene.js', 'src/world/render/ground-chunks.js', 'src/world/render/canvas-backend.js',
@@ -1162,6 +1162,7 @@ async function check(M) {
     let making = null;
     /* a hero's own edge (render/hero-rim.js): one frame's few px, no part of the map's */
     const hf = book.sprite(HERO).frame, heroEdge = (c) => c.width === hf[0] + 2 && c.height === hf[1] + 1;
+    const lamp = (w) => w % 2 === 1;   // a light's pool or halo (render/light-paint.js) stands round its middle px; a veil tile is an even square
     const mock = () => {
       const st = {};
       const c = { width: 0, height: 0, addEventListener() {}, setAttribute() {}, remove() {}, classList: { add() {}, remove() {} },
@@ -1169,7 +1170,7 @@ async function check(M) {
       const g = new Proxy(st, {
         get: (t, k) => (k in t ? t[k]
           : k === 'getImageData' ? (x, y, w, h) => { if (w * h > 1 && !heroEdge(c)) reads++; return { data: new Uint8ClampedArray(w * h * 4).fill(200) }; }
-          : k === 'createImageData' ? (w, h) => { if (!heroEdge(c)) { made++; if (making) making.push(c); } return { data: new Uint8ClampedArray(w * h * 4) }; }
+          : k === 'createImageData' ? (w, h) => { if (!heroEdge(c) && !lamp(w)) { made++; if (making) making.push(c); } return { data: new Uint8ClampedArray(w * h * 4) }; }
           : () => g),
         set: (t, k, v) => { t[k] = v; return true; },
       });
@@ -1197,18 +1198,19 @@ async function check(M) {
     };
     const firsts = [];
     for (const r of M.maps.WORLD_MAPS) {
-      if (r.kind !== 'hunt' || firsts.length >= 3) continue;
+      /* every map with a veil takes a place among the kept, a painted one too, whose edge is no pixel read back; the last must read its own */
+      if (r.kind !== 'hunt' || (firsts.length >= 3 && firsts.at(-1)[1].reads > 0)) continue;
       const f = pane(r.id);
-      if (f.reads > 0 && f.veils > 0) firsts.push([r.id, f]); else veilCanvases.delete(r.id);
+      if (f.veils > 0) firsts.push([r.id, f]); else veilCanvases.delete(r.id);
     }
     ok('W8', firsts.length >= 3, 'only ' + firsts.length + ' hunt map(s) show past their edge in a 1440x900 World with the hero in a corner: W8 needs three to prove the switch and the veils kept');
     if (firsts.length < 3) return;
-    const [a, b, c] = firsts.map(([id]) => id);
+    const [b, c] = firsts.slice(-2).map(([id]) => id), older = firsts.slice(0, -2).map(([id]) => id);
     const again = pane(c);
     ok('W8', again.reads === 0 && again.veils === 0, 'a pane mounted again on ' + c + ' read ' + again.reads + ' line(s) of its ground back and made ' + again.veils
       + ' veil tile(s): a hero switch pays the map\'s edge again inside its first frame (perf-budget run 48700821277)');
     const kept = (id) => veilCanvases.get(id).filter((v) => v.width > 0).length;
-    ok('W8', kept(a) === 0 && kept(b) > 0 && kept(c) > 0, 'the veils kept after ' + firsts.length + ' maps: ' + a + ' ' + kept(a) + ', ' + b + ' ' + kept(b) + ', ' + c + ' ' + kept(c)
+    ok('W8', older.every((id) => kept(id) === 0) && kept(b) > 0 && kept(c) > 0, 'the veils kept after ' + firsts.length + ' maps: ' + older.map((id) => id + ' ' + kept(id)).join(', ') + ', ' + b + ' ' + kept(b) + ', ' + c + ' ' + kept(c)
       + ' tile(s) with pixels (want the last two maps kept and the ones before given back)');
   });
 

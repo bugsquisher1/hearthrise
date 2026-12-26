@@ -47,7 +47,7 @@ function streetPaint(doc) {
       }
       readied = { sheet, pal, of };
     }
-    const own = (x, y) => m.ground[y * m.w + x], stays = m.streets.keep;
+    const own = (x, y) => m.ground[y * m.w + x], stays = m.streets.keep || [], wet = m.streets.water || ['water', 'deck'];
     const laid = new Uint8Array(m.w * m.h);
     for (let i = 0; i < laid.length; i++) laid[i] = stays.includes(m.ground[i]) ? 1 : 0;
     /* a patch's outer row is drawn as the old pale setts round it: the street's stones take it */
@@ -67,10 +67,10 @@ function streetPaint(doc) {
       while (plot(x, y + h) && plot(x + w - 1, y + h)) h++;
       plots.push([x, y, w, h]);
     }
-    const [hx, hy, hw, hh] = m.streets.hand;
-    const by = (x, y) => m.streets.lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : m.streets.tiles[own(x, y)] || null);
-    return createGroundPainter({ plan: { ...m.streets, walls, by, plots }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
-      water: (x, y) => { const k = own(x, y); return k === 'water' || k === 'deck'; }, keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
+    const [hx, hy, hw, hh] = m.streets.hand || [0, 0, m.w, m.h], lots = m.streets.lots || {}, tiles = m.streets.tiles || {};
+    const by = (x, y) => lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : tiles[own(x, y)] || null);
+    return createGroundPainter({ plan: { ...m.streets, walls, by, plots, wood: m.streets.wood ? (x, y) => m.streets.wood.includes(own(x, y)) : null }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
+      water: (x, y) => wet.includes(own(x, y)), keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
   }
   return { painterOf };
 }

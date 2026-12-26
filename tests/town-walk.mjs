@@ -147,7 +147,7 @@ async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
   const [acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations, herald] = await Promise.all(['src/session/account-session.js', 'src/session/town-presence.js',
     'src/data/town-presence.js', 'src/data/world/maps/index.js', 'src/world/town-scene.js', 'src/world/core/map-compile.js', 'src/world/core/book.js',
-    'src/data/world/atlas-sets.js', 'src/data/world/terrain.js', 'src/session/hero-look.js', 'src/data/hunt-roles.js', 'src/data/world/stations.js', 'src/session/town-here.js'].map((p) => import(u(p))));
+    'src/data/world/atlas-sets.js', 'src/data/world/drawn.js', 'src/session/hero-look.js', 'src/data/hunt-roles.js', 'src/data/world/stations.js', 'src/session/town-here.js'].map((p) => import(u(p))));
   return { base, acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations, herald,
     catalogue: readFileSync(join(base, 'supabase/migrations', CATALOGUE), 'utf8') };
 }

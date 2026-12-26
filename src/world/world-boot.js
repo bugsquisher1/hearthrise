@@ -28,7 +28,7 @@
 // a hunt) switches once its sheets have arrived, the last frame holding meanwhile.
 // ════════════════════════════════════════════════════════════════════════
 import { BUILD } from '../build-info.js';
-import { OPEN_CLASSES } from '../data/world/terrain.js';
+import { OPEN_CLASSES } from '../data/world/drawn.js';
 import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS } from '../data/monsters.js';

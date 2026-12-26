@@ -30,6 +30,7 @@ PICKS = {
     'havora_home_p13': ('town2/havora_home_p13-b', 0),
     'havora_home_p14': ('town2/havora_home_p14-b', 0),
     'havora_home_p15': ('town2/havora_home_p15-b', 0),
+    'havora_fisher_guild': ('town4/havora_fisher_guild-c', 0),
     'havora_sewer_works': ('town2/havora_sewer_works-b', 0),
     'mill': ('town2/mill-b', 0),
     'smithy': ('town2/smithy-b', 0),

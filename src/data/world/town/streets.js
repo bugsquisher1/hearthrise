@@ -11,14 +11,16 @@ const road = (of, w, ...pts) => Object.freeze({ of, w, pts: Object.freeze(pts) }
 const yard = (of, rect, round) => Object.freeze({ of, rect: Object.freeze(rect), round });
 
 /** The textures the ground is painted from (art/world/townside), by the painter's names after the `_`. */
-export const STREET_TEXTURES = Object.freeze(['grass', 'dirt', 'cobble', 'gravel', 'water'].map((n) => 'townside_' + n));
+export const STREET_TEXTURES = Object.freeze(['grass', 'dirt', 'cobble', 'gravel', 'water', 'sand', 'rock', 'field'].map((n) => 'townside_' + n));
 
 export const STREETS = Object.freeze({
-  /* the middle of town, [x, y, w, h], is laid by the rows below alone; everywhere else the map's own ground says where the dirt, the paving and
-     the gravel lie (`tiles`), and the rows are laid over it. The materials of `keep` stay the map's own tiles */
+  /* the middle of town, [x, y, w, h], has its streets laid by the rows below alone; everywhere else the map's own ground says where the dirt, the
+     paving and the gravel lie (`tiles`), and the rows are laid over it. Sand, rock and plowed fields lie where the map has them, everywhere. The materials of `keep` stay the map's own tiles */
   hand: Object.freeze([98, 4, 64, 60]),
   tiles: Object.freeze({ earth: 'dirt', cobble: 'cobble', flagstone: 'cobble', setts: 'cobble', gravel: 'gravel' }),
-  keep: Object.freeze(['rock', 'cliff', 'peak', 'sand', 'planks', 'tilled', 'beach', 'deck']),
+  lots: Object.freeze({ sand: 'sand', beach: 'sand', rock: 'rock', cliff: 'rock', peak: 'peak', tilled: 'field' }),
+  sea: 90,   // south of this row the water is the sea: its waves lie across
+  keep: Object.freeze(['planks', 'deck']),
   roads: Object.freeze([
     /* the High Street */
     road('cobble', 4.6, [92, 51], [111, 51], [118, 51], [124, 50.4], [131, 49]),

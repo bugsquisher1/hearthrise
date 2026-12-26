@@ -206,7 +206,7 @@ export function createGroundChunks(o) {
       return [{ rect: [ob.x + (s.footprint[0] - wide) / 2, ob.y + s.footprint[1] - deep, wide, deep], cast: Math.min(72, s.frame[1] * 0.24) }];
     });
     const [hx, hy, hw, hh] = m.streets.hand;
-    const by = (x, y) => (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : m.streets.tiles[own(x, y)] || null);
+    const by = (x, y) => m.streets.lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : m.streets.tiles[own(x, y)] || null);
     return createGroundPainter({ plan: { ...m.streets, walls, by }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
       water: (x, y) => { const k = own(x, y); return k === 'water' || k === 'deck'; }, keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
   }

@@ -8,8 +8,8 @@
 // the same camera is the same stakes, one behind the other: each stands upright at its own foot, the next one south drawn over
 // it, so the run reads as a column of stake tips falling toward the viewer with the last stake whole. This lays that column from
 // the strip's own stakes (no pixel of its own):
-//   havora_palisade_v0..v3   a seamless 128 px loop, one 32 px row each: three stakes to a row, feet 11 px apart, staggered a
-//                            px or two either way of the band's middle (where the east-west run's end post stands), cut whole
+//   havora_palisade_v0..v3   a seamless 128 px loop, one 32 px row each: three stakes to a row, feet 11 px apart, in two files
+//                            either side of the band's middle (where the east-west run's end post stands), cut whole
 //   havora_palisade_vn       the north end of a free run: the same, its first stake's tip the run's top
 //   havora_palisade_vs       the south end: two stakes and the strip's thick post as the last, a run that ends on a post
 // Each frame is 64 x 128 (footprint 2 x 1, the row's bottom the anchor): a stake rises 96 px over its foot. At a corner the
@@ -33,10 +33,10 @@ export const STAKES = Object.freeze([[1, 11], [11, 20], [20, 30], [30, 40], [40,
   [124, 134], [134, 144], [144, 153], [153, 163], [163, 172], [173, 182], [182, 191], [191, 200], [201, 211], [217, 226], [226, 235], [236, 246]]);
 export const POST = Object.freeze([71, 86]);
 /* the column: the band's middle (frame x 32 of 64, the anchor), stakes' feet 11 px apart down a row, the last on the row's foot,
-   set alternately 3-5 px either side of the middle (a palisade's stakes are driven in a staggered pair of files, so the run has
-   the band's body and not one pole's) */
+   set alternately 7-9 px either side of the middle: two files of stakes, so each shows its whole point over the next one's shoulder
+   and the run reads as a wall of stakes, not one pole */
 const VW = 64, VH = 128, CX = 32, FEET = Object.freeze([9, 20, 31]);
-const JIGGLE = Object.freeze([-5, 4, -4, 5, -3, 4, -5, 3, -4, 5, -4, 4]);
+const JIGGLE = Object.freeze([-9, 8, -8, 9, -7, 8, -9, 7, -8, 9, -8, 8]);
 
 /** The 256 x 96 strip from its eight slices. */
 export function strip(read) {

@@ -17,10 +17,10 @@ export const PEOPLE_TEXT = Object.freeze({
 
   /* What the two say in town when pressed (src/data/world/town/folk.js), in turn. Their words only (@sentence: NPC talk is lore). They
      stand there from a hero's first day: nothing of the road past Lord Krell, and nothing of either side. */
-  say_hearth_hand_1: 'Careful of the sparks. They like new boots.',
-  say_hearth_hand_2: 'This fire has never gone out. It won\'t on my watch.',
-  say_hearth_hand_3: 'Cold? Stand closer. There\'s room.',
-  say_harry_1: 'Half the wood in that fire came off my cart.',
-  say_harry_2: '{hearth_hand} says I stack it wrong. The fire never complains.',
-  say_harry_3: 'Heading out? Come back safe.',
+  say_hearth_hand_1: 'I do all the work here.',
+  say_hearth_hand_2: '{harry}\'s on break again.',
+  say_hearth_hand_3: 'I ate {harry}\'s lunch.',
+  say_harry_1: 'I do all the work here.',
+  say_harry_2: 'Don\'t tell {hearth_hand} I\'m on break.',
+  say_harry_3: 'Someone ate my lunch.',
 });

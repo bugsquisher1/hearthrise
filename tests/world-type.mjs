@@ -12,7 +12,7 @@
 // ci-run: node tests/world-type.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
 //
-// mutant-anchors: src/data/world/world-type.js src/render/world-type.js src/world/render/canvas-backend.js src/app/hero-create.js src/world/core/plates.js
+// mutant-anchors: src/world/render/speech.js src/data/world/world-type.js src/render/world-type.js src/world/render/canvas-backend.js src/app/hero-create.js src/world/core/plates.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // On the real modules (src/data/world/world-type.js, src/render/world-type.js, src/world/render/canvas-backend.js over a fake canvas,
@@ -22,6 +22,7 @@
 //   WT-COVER    every word the World can show is in the plate face: a hero's name and title (the server's rules), a peer's plate, every
 //               monster, item, loot line, ability source, hunt, home deed, boss shout and sign; every number a float or the bleed badge
 //               prints is in the bold figures, a heavy blow's in the big ones
+//   WT-SPEECH   a townsperson's bubble (src/world/render/speech.js) stays on the canvas and clear of the zoom buttons on its right edge
 //   WT-RING     a line's raster is its measured size, its ink every glyph's and only theirs, ringed on all 8 sides of every inked pixel
 //               and nowhere else; a text the face lacks a letter of measures 0 and rasters nothing
 //   WT-FLOOR    typeScale is the least whole scale at or over the World's zoom that stands a face's rows 12 CSS px tall, at every zoom
@@ -141,7 +142,7 @@ async function pure(base) {
     const TH = await Promise.all(['', 'pt-BR/', 'pl-PL/'].map((l) => imp('src/data/text/' + l + 'people.js')));
     for (const m of TH) {
       const rows = Object.values(m).find((v) => v && typeof v === 'object' && v.say_harry_1);
-      plate('a townsperson\'s line', Object.entries(rows || {}).filter(([k]) => k.startsWith('say_')).map(([, v]) => String(v).replace('{hearth_hand}', rows.hearth_hand)));
+      plate('a townsperson\'s line', Object.entries(rows || {}).filter(([k]) => k.startsWith('say_')).map(([, v]) => String(v).replace('{hearth_hand}', rows.hearth_hand).replace('{harry}', rows.harry)));
     }
     plate('a hunt', Object.values(HU.HUNT_INDEX).map((h) => 'Walking to ' + h.name + ' (12 s)'));
     plate('a boss shout', Object.values(BC.BOSS_CALL_WORDS.shout));
@@ -150,6 +151,17 @@ async function pure(base) {
     /* the hunt scene's numbers (src/hunt-view/scene.js addFloat): a blow String(n), a heal '+' + n, XP '+' + n + ' XP', a mark's count String(n) */
     for (const [face, list] of [['bold', ['0123456789', '+7', '+48 XP', '×3']], ['big', ['1234567890']]]) {
       for (const s of list) if (!T.typeCovers(s, face)) fails.push('WT-COVER the ' + face + ' figures lack ' + JSON.stringify(lacks(s, face)) + ' of ' + JSON.stringify(s));
+    }
+  }
+
+  { // WT-SPEECH
+    const { drawSpeech } = await imp('src/world/render/speech.js');
+    for (const dpr of [1, 2]) {
+      let right = 0, left = 1e9;
+      const ctx = { measureText: (x) => ({ width: x.length * 6 }), fillText() {}, fillRect(x, y, w) { right = Math.max(right, x + w); left = Math.min(left, x); } };
+      const wt = { covers: () => false, scale: () => 2 * dpr };
+      for (const x of [0, 799 * dpr]) drawSpeech(ctx, { who: 'Ellie', text: 'I do all the work here.', x, y: 200 }, { wt, zs: 2 * dpr, px: 12 * dpr, dpr, width: 800 * dpr, tone: () => '', family: 'x' });
+      if (!(right > 0) || right > (800 - 48) * dpr || left < 0) fails.push('WT-SPEECH a townsperson\'s bubble at x' + dpr + ' runs from ' + left + ' to ' + right + ' of ' + 800 * dpr + ', under the zoom buttons or off the canvas');
     }
   }
 
@@ -178,7 +190,7 @@ async function pure(base) {
     const p = WORLD_TYPE.faces.plate, wOf = (ch) => p.glyphs[ch].split(' ')[0].length;
     const ab = T.typeWidth('A B', 'plate'), wantAB = wOf('A') + p.track + p.space + p.track + wOf('B') + 2;
     if (ab !== wantAB) fails.push('WT-RING "A B" measures ' + ab + ' art px, its glyphs, tracking, a space and the ring ' + wantAB);
-    if (T.typeWidth('é', 'plate') !== 0 || T.typeRaster('Zoë', 'plate') !== null || T.typeCovers('', 'plate') || T.typeCovers('A', 'no_face')) {
+    if (T.typeWidth('ë', 'plate') !== 0 || T.typeRaster('Zoë', 'plate') !== null || T.typeCovers('', 'plate') || T.typeCovers('A', 'no_face')) {
       fails.push('WT-RING a text the face lacks a letter of (or an empty one) measures or rasters as if drawn');
     }
   }
@@ -489,6 +501,7 @@ const MUTANTS = [
   ['WT-FACES a figure off the baseline', 'src/data/world/world-type.js', "1: '.#. ##. .#. .#. .#. .#. ###',", "1: '.#. ##. .#. .#. .#. ### ...',"],
   ['WT-COVER a letter names use dropped', 'src/data/world/world-type.js', "        k: '#... #... #..# #.#. ##.. #.#. #..#',\n", ''],
   ['WT-COVER a letter only a townsperson\'s Polish line uses dropped', 'src/data/world/world-type.js', "        ł: '.#. .#. .## .#. ##. .#. .#.',\n", ''],
+  ['WT-SPEECH a bubble runs under the zoom buttons', 'src/world/render/speech.js', 'const RIGHT_CSS = 56;', 'const RIGHT_CSS = 4;'],
   ['WT-COVER the badge sign out of the bold figures', 'src/data/world/world-type.js', "'×': '...... ...... ##..## .####. ..##.. .####. ##..##',", ''],
   ['WT-RING a four-sided ring (corners open)', 'src/render/world-type.js', 'const yy = y + dy, xx = x + dx;', 'if (dx && dy) continue; const yy = y + dy, xx = x + dx;'],
   ['WT-RING the measure leaves out the ring', 'src/render/world-type.js', 'return layout(text, faceOf(face)).ink + 2 * RING;', 'return layout(text, faceOf(face)).ink;'],

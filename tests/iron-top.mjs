@@ -1370,6 +1370,7 @@ async function countRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { inTown(e); e.name = 'Dinah'; } });
   const p = o.page;
   if (!o.up || !(await wait(p, () => { const i = document.querySelector('.it-heroes .it-face > *'); return !!i && (i.localName !== 'img' || i.naturalWidth > 0); }, null, 8000))) { fails.push('IT-34 no portrait in the top bar'); await o.ctx.close(); return; }
+  await wait(p, () => !document.querySelector('.is-opening'), null, 6000);   // the sign-in's picture lies over the bar until the town's first frame (src/app/opening.js)
   await p.evaluate(() => document.fonts.ready);
   if (await p.evaluate(() => document.querySelectorAll('.it-heroes canvas').length)) fails.push('IT-34 a portrait in the top bar is a canvas');
   for (const size of [VIEW.viewport, NARROW[0]]) {

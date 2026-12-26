@@ -524,7 +524,7 @@ const MUTANTS = [
   ['LO-5 the party stays on the road after it joined', 'src/shell/windows/town-iron/camp.js', 'if (from === to || still(doc)) { put(to); stand(); return; }', 'if (from !== to || still(doc)) { put(from); stand(); return; }'],
   ['LO-6 a change does not move the heroes', 'src/shell/windows/character/iron-faction.js', 'stand = at * (1 - 2 * done);', 'stand = at;'],
   ['LO-7 the looks hang over their boards', 'src/shell/windows/shop-iron/wardrobe.js', 'Object.freeze([2, 6, 60, 54])', 'Object.freeze([2, 0, 60, 54])'],
-  ['LO-7 the fitting room pushes the facts out of view', 'src/styles/iron-shop.css', '[data-tab="wardrobe"] .sp-stage { height: 174px; }', '[data-tab="wardrobe"] .sp-stage { height: 316px; }'],
+  ['LO-7 the fitting room pushes the facts out of view', 'src/styles/iron-shop.css', '.sp-counter:not([data-low="1"]) > .sp-stage { height: 174px; }', '.sp-counter:not([data-low="1"]) > .sp-stage { height: 316px; }'],
   ['LO-7 a hero\'s name stands beside a small face', 'src/styles/iron-shop.css', '.sp-who:not(.is-under) > .hh-seg { flex-direction: row;', '.sp-who > .hh-seg { flex-direction: row;'],
   ['LO-7 a raised ax pushes the face out of its square', 'src/render/outfit-sprite.js', 'top: doc ? tops[sprite] : top', 'top'],
   ['LO-7 a hunt pushes the facts out of view', 'src/shell/windows/shop-iron/wardrobe.js', "for (const low of ['0', '1', '2'])", "for (const low of ['0'])"],

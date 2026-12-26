@@ -345,7 +345,7 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   };
   const fits = [], at = new Map();
   for (const [id, n] of left) {
-    if (n < 1 || !goes(id) || (cur && losesSkill(id, cur, o.role))) continue;
+    if (n < 1 || !goes(id) || (curIt && losesSkill(id, cur, o.role))) continue;
     /* a Trait on either side: more steps than the worn one, the bag's own fixed Traits counted */
     const its = itemStepsPm(slot, id, o.role);
     if (its === null || ((traited || (!idle && carries(id, o.role))) && !enough(its))) continue;

@@ -11,7 +11,7 @@ const drawn = (el) => !!el && el.getClientRects().length > 0;
 
 /* A new card that starts at the hearth puts the hero's sheet away, once: it lies over the hearth (played 2026-12-26). Raised again it stays the player's. */
 let led = '';
-function putAway(doc, key) {
+function lowerSheet(doc, key) {
   if (led === key) return;
   led = key;
   if (doc.documentElement.getAttribute('data-sheet') === 'hero') doc.documentElement.removeAttribute('data-sheet');
@@ -25,7 +25,7 @@ export function phoneRing(plan, roots) {
     const line = el.ownerDocument.querySelector('.ph-menu ' + (el.closest('.hk-tasks, .hk-tasks-go') ? '[data-ph="tasks"]' : '[data-hs-open="' + win + '"]'));
     if (drawn(line)) return line;   // the menu is up: the window's own press in it
     const row = RAISES.find(([sheet]) => el.closest(sheet)), press = row && el.ownerDocument.querySelector(row[1]);
-    if (drawn(press)) { if (row[1] === '.ph-hearth') putAway(press.ownerDocument, plan.join()); return press; }
+    if (drawn(press)) { if (row[1] === '.ph-hearth') lowerSheet(press.ownerDocument, plan.join()); return press; }
   }
   return null;
 }

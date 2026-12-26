@@ -414,3 +414,4 @@
 {"id":"65dd9e09","on":"2026-12-26","fn":"hr-accrue","bytes":742,"why":"The tank knockdown's second front fighter: knockdown.js picks who steps up, statuses.js Stepped Up"}
 {"id":"3b4b243f","on":"2026-12-26","fn":"hr-accrue","bytes":77,"why":"No tank falls in a World or Clan boss's room, and a reaction casts nothing from the ground (security's read)"}
 {"id":"fdbb4d3e","on":"2026-12-26","fn":"hr-accrue","bytes":3862,"why":"off-tanks group enemies up (group-up.js, Tyler 2026-12-26): the taunt drags to the tank, and a free tile beside it is found"}
+{"id":"7335496a","on":"2026-12-26","fn":"hr-accrue","bytes":20,"why":"only the javelin steps up beside the tank, never a second sword and shield (group-up.js)"}

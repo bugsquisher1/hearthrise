@@ -9,7 +9,8 @@
 //                tank that shoot or cast from a distance, or stand more than two tiles off. A stray keeps its target. It walks as before when no tile is
 //                free, when the tank has no clear line to it, and when it is a boss, a Brute or a Warder (drag.js movable).
 //   GU-3 STAND   in the fight the off-tank stands on the nearest free tile beside the tank, while enemies leave one: with eight or more to come, every
-//                tile there is theirs. A Distance other than 1 or its role's own, the back row, Chase off or keeping away: it stands where it would have (roles.js).
+//                tile there is theirs. Only the javelin steps up: a second sword and shield beside the first, 64 hunts at Depth 35, lost a hero in 9 against 3, and
+//                where it stood before, dragging all the same, in 3. A Distance other than 1 or its role's own, the back row, Chase off or keeping away: it stands where it would have (roles.js).
 //   MEASURED (tools/real-parties, Bold, 2026-12-26; results in the commit): without the strays it earned nothing. The holding tank's Challenge has taken
 //                nearly all an off-tank could, and what stood off was the shooters and casters that one holds.
 //
@@ -66,7 +67,7 @@ export function groupUp(inst, sc, u, took, at, n) {
 
 /** GU-3: off-tank `h` beside its tank (roles.js positionHeroes). True while it walks there or stands there (`marked`: a tile under a wind-up, which a hero that throws leaves). */
 export function standByTank(inst, h, mons, marked) {
-  const k = h.nearTank === true && h.chase ? tankFor(inst, h) : null;
+  const k = h.nearTank === true && h.chase && roleOf(h).leads ? tankFor(inst, h) : null;
   if (!k) return false;
   const ok = (x, y) => cheb({ x, y }, k) <= 1 && !(marked && !roleOf(h).melee && marked(x, y));
   /* an open spot is one no enemy needs: with eight or more on the way in, each tile beside the tank is one of theirs */

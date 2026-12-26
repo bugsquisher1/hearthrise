@@ -89,6 +89,8 @@ const cases = {
     if (at !== 1) return 'with open spots it stands ' + at + ' tiles from the tank';
     const many = scene(M, [[16, 4, 2], [16, 3, 2], [16, 5, 2], [15, 5, 2], [15, 3, 2], [17, 4, 2], [17, 3, 2], [17, 5, 2]]);
     const G = await of(M, 'src/core/hunt/group-up.js');
+    const second = scene(M, [[16, 4, 2], [16, 3, 2]], { role: 'tank', runs: 1 });
+    if (G.standByTank(second.inst, second.h, second.mons, null)) return 'a second sword and shield stepped up beside the first';
     return G.standByTank(many.inst, many.h, many.mons, null) ? 'with eight enemies coming it took one of their tiles' : null;
   },
   picks: async (M) => {
@@ -121,10 +123,11 @@ const mutants = [
   { name: 'the holding tank drags', case: 'second-tank', edits: [[GU, 'return k && k !== u ? k : null;', "return k === u ? inst.world.units.find((o) => o.role === 'tank' && o !== u) : k;"]] },
   { name: "a second tank's Challenge drags nobody", case: 'second-tank', edits: [[AB, '      groupUp(inst, sc, u, turns, u, CHALLENGE_GROUPS);\n', '']] },
   { name: 'it groups up round itself', case: 'no-tank', edits: [[GU, 'return k && k !== u ? k : null;', 'return k || u;']] },
-  { name: 'it never steps up', case: 'stands', edits: [[GU, 'h.nearTank === true && h.chase ?', 'false ?']] },
+  { name: 'it never steps up', case: 'stands', edits: [[GU, 'h.nearTank === true && h.chase && roleOf(h).leads ?', 'false ?']] },
+  { name: 'a second tank steps up too', case: 'stands', edits: [[GU, 'h.chase && roleOf(h).leads', 'h.chase']] },
   { name: "it takes an enemy's tile", case: 'stands', edits: [[GU, ' + 1 > AROUND_TANK) return false;', ' > 99) return false;']] },
   { name: 'a picked Distance is ignored', case: 'picks', edits: [['src/core/hunt/roles.js', '[undefined, null, 1, ROLE_DEFAULTS[role] && ROLE_DEFAULTS[role].dist].includes(own.dist)', 'true']] },
-  { name: 'Chase off is ignored', case: 'picks', edits: [[GU, 'h.nearTank === true && h.chase ?', 'h.nearTank === true ?']] },
+  { name: 'Chase off is ignored', case: 'picks', edits: [[GU, 'h.chase && roleOf(h).leads', 'roleOf(h).leads']] },
   { name: 'nobody groups up in a real hunt', case: 'both-paths', edits: [[GU, 'if (best && cheb(best, k) < cheb(m, k)) pullOnto', 'if (false) pullOnto']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
 ];
 

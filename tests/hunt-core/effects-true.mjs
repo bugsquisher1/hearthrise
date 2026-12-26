@@ -303,7 +303,9 @@ function readPages(M, kit, [name, was, now], e) {
     /* the newest curse laid on each monster, a moved one or the hero's own: whose tick this is */
     const last = new Map();
     for (const x of w.b) {
-      if (x.type === 'status_on' && x.status === 'slow_rot') last.set(x.t, x.stacks !== 1 ? null : x.from !== undefined ? moved : cast);
+      /* (cast again on a curse that moved here, it keeps the share it moved with: status.js applyStatus) */
+      if (x.type === 'status_on' && x.status === 'slow_rot') last.set(x.t, x.stacks !== 1 ? null : x.from !== undefined || last.get(x.t) === moved ? moved : cast);
+      if (x.type === 'status_off' && x.status === 'slow_rot') last.delete(x.t);
       const into = x.type === 'dmg' && x.u === w.me && x.ability === 'slow_rot' && kind.has(x.t) && !fell.has(x.t + ' ' + x.atMs) && last.get(x.t);
       if (into) (into[kind.get(x.t)] = into[kind.get(x.t)] || []).push(x.crit ? x.amount / CRIT : x.amount);
     }

@@ -197,7 +197,7 @@ function drawPages(k, el, sc, o) {
   for (const b of el.querySelectorAll('.bk-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-sec') === (o.sec === 'items' ? 'bestiary' : o.sec)));
   const tops = [L.scrollTop, R.scrollTop];
   /* a page is measured at its full height as it is drawn (window-fit.js ends it on a whole row afterwards) */
-  for (const p of [L, R]) { p.replaceChildren(); p.classList.remove('is-gilt', 'is-tight', 'is-tighter'); p.style.maxHeight = ''; redrawn(p); }
+  for (const p of [L, R]) { p.replaceChildren(); p.classList.remove('is-gilt', 'is-tight', 'is-tighter', 'is-tightest'); p.style.maxHeight = ''; redrawn(p); }
   el.classList.toggle('is-gilt', !!el.bkGilt);
   PAGES[o.sec](k, L, R, o);
   [L, R].forEach((p, n) => { p.scrollTop = same ? tops[n] : p.scrollTop; p.dispatchEvent(new (k.doc.defaultView.Event)('scroll')); });

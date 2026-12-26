@@ -84,12 +84,13 @@ const kit = (M, seat, level, over) => ({
 const plainBar = (M, hunt, own) => (role, s) => M.P.refBar(hunt).concat(s === 1 ? [{ id: 't_never', action: { type: 'ability', id: own }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and' }] : []);
 
 const RULES = {
-  /* STRENGTH (Tyler 2026-12-25; it moved no blow on an open ground, tests of 2026-12-22 to 24): a bare 100 on a made-up piece no formula sizes */
+  /* (four hours: one read 17.7%, two 18.2% and four 19.1% of a worth of 19.5%, the dice of a few hundred hits)
+     STRENGTH (Tyler 2026-12-25; it moved no blow on an open ground, tests of 2026-12-22 to 24): a bare 100 on a made-up piece no formula sizes */
   'IT-6': (M) => {
     const bad = [], rows = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id].slot === 'weapon').flatMap((id) => M.BM.statLines(id).filter((s) => ['strB', 'rangeStrB', 'magicStrB'].includes(s.key)).map((s) => [id, s.label]));
     for (const [id, label] of rows) if (!/Strength$/.test(label)) bad.push(id + ' says "' + label + '"');
     if (rows.length < 20) bad.push('CONTROL: only ' + rows.length + ' damage rows');
-    const L = 100, S = M.strength, at = (key) => hits(M, 'muster_barrows', L, 1, kit(M, 1, L, key ? { charm: 'test_' + key } : {}));
+    const L = 100, S = M.strength, at = (key) => hits(M, 'muster_barrows', L, 1, { ...kit(M, 1, L, key ? { charm: 'test_' + key } : {}), spanMs: 4 * 3600000 });
     /* (the hero's own Level counts gear under it for POWER.weightGearBelowPm; the ground counts all of it once more, groundGearPm) */
     const add = 100 * S.strengthPointPm(L), short = Math.max(0, 1000 * L - M.DG.gearPartPm(M.P.kitFor(L, 'melee_dps', true), M.ITEMS)), under = Math.min(add, short);
     const steps = (under * M.POWER.weightGearBelowPm + (add - under) * M.POWER.weightGearPm + add * (M.POWER.groundGearPm - 1000)) / 1e6;

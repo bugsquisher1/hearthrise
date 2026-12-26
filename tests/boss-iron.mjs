@@ -199,7 +199,10 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(150);
         if (await count() !== 4 || !/Fights 4 .* 10m 30s /.test(await figs())) fails.push('BI-3 four fights do not read the server\'s total: ' + await figs());
         const b = await page.locator(W + '.bf-slide [data-step="1"]').boundingBox();
-        await page.mouse.move(b.x + 6, b.y + 6); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up();
+        await page.mouse.move(b.x + 6, b.y + 6); await page.mouse.down();
+        /* held till it has gone on, 6 s at most: in 0.9 s a busy machine drew one step */
+        for (let i = 0; i < 60 && !(await count() > 6); i++) await page.waitForTimeout(100);
+        await page.mouse.up();
         if (!(await count() > 6)) fails.push('BI-3 a held step stops at ' + await count());
         await press(page, '.bf-slide [data-step="max"]');
         await page.waitForTimeout(150);

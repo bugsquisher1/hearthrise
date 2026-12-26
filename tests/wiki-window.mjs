@@ -469,13 +469,16 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         if (!/Physical and Ice/.test(deals)) fails.push('WK-10 the Slake\'s page reads ' + JSON.stringify(deals));
         const figs = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .wk-page:not([hidden]) .wk-lineup .hw-hd-mon')).map((li) => {
           const c = li.querySelector('canvas'), css = parseFloat(c.style.width) || 0;
-          return { id: li.getAttribute('data-monster'), drawn: li.classList.contains('is-drawn'), x2: css > 0 && c.width === css && css % 2 === 0, link: li.hasAttribute('data-hs-goto') };
+          return { id: li.getAttribute('data-monster'), drawn: li.classList.contains('is-drawn'), x2: css > 0 && c.width === css && css % 2 === 0, link: li.hasAttribute('data-hs-goto'), over: Math.max(0, Math.round(css - li.getBoundingClientRect().width)) };
         }), W);
         await wait(page, (w) => { const l = document.querySelectorAll(w + ' .wk-page:not([hidden]) .wk-lineup .hw-hd-mon'); return l.length > 0 && Array.from(l).every((li) => li.classList.contains('is-drawn')); }, W, 6000);
         const drawn = await figs();
         const wantMons = (await src('src/shell/wiki-model.js')).groundPages().reduce((n, g) => n + g.monsters.length, 0);
         if (drawn.length !== wantMons || drawn.some((f) => !f.drawn || !f.x2 || !f.link))
           fails.push('WK-8 the grounds\' creatures read ' + JSON.stringify(drawn.filter((f) => !f.drawn || !f.x2 || !f.link).slice(0, 3)) + ' (' + drawn.length + ' figures of ' + wantMons + ')');
+        /* ...and no figure is wider than its column: the redrawn ones stood in their neighbor's, and the page scrolled sideways (2026-12-26) */
+        const wide = drawn.filter((f) => f.over);
+        if (wide.length) fails.push('WK-8 a creature is wider than its column: ' + JSON.stringify(wide.map((f) => f.id + ' by ' + f.over).slice(0, 12)));
         if (shots) { await page.waitForTimeout(200); await page.screenshot({ path: join(shots, 'wiki-desktop-grounds-1440x900.png') }); }
         fails.push(...await traitPage(page, shots, '1440x900'));
         await page.click(W + ' .hw-tab[data-tab="formulas"]');
@@ -663,6 +666,7 @@ const MUTANTS = [
   ['a shut page\'s ground is no link', 'src/shell/windows/wiki-body.js', "linkHtml(h.ground, targetOf({ kind: 'hunt', hunt: h.hunt }))", 'esc(h.ground)'],
   ['the Chronicle has no page list again (WK-7)', 'src/shell/windows/wiki-body.js', "'</p>' + tocHtml(ctx, c)", "'</p>'"],
   ['a found page in the list turns to nothing (WK-7)', 'src/shell/windows/wiki-body.js', "if (at) at.scrollIntoView({ block: 'start' });", 'if (at) void at;'],
+  ['a creature stands in its neighbor\'s column (WK-8)', 'src/styles/book.css', 'minmax(min(100%, 190px), 1fr)', 'minmax(124px, 1fr)'],
   ['the grounds\' creatures are names, never figures (WK-8)', 'src/shell/windows/wiki-body.js', "cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));", "cls(li, 'is-drawn', false);"],
   ['the engine\'s hits grow with the wrong share of Health (WK-10)', 'src/shell/ground-fight.js', 'hit: refHealth(scaleRow(g).refLevel) *', 'hit: 1.2 * refHealth(scaleRow(g).refLevel) *'],
   ['a ground\'s page forgets its elements (WK-10)', 'src/shell/ground-fight.js', 'if (s && (s.hitPm > 0', 'if (false && (s.hitPm > 0'],

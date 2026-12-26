@@ -233,6 +233,7 @@ function paintFigures(root, ctx) {
     const id = li.getAttribute('data-monster'), c = li.querySelector('canvas');
     if (c.getAttribute('data-drawn') === id || !ART.has(id)) continue;
     cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));
+    cls(li, 'is-wide', (parseFloat(c.style.width) || c.width) > 124);   // the narrowest column (windows.css): a creature past it takes two
     c.setAttribute('data-drawn', id);
   }
 }

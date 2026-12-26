@@ -12,7 +12,7 @@
 //   buildsFrom(list)            the saved builds (hr_talent_builds' answer), normalized; useQuote(tl, b) what wearing one costs
 // One parse an envelope: the section is replaced whole by each one.
 // ════════════════════════════════════════════════════════════════════════
-import { bothAt, buildOn, cleanBuild, pointsAt, spentHearth, spentRoad } from '../core/roads.js';
+import { bothAt, buildOn, cleanBuild, pointsAt, spentHearth, spentRoad, grantsOf, standingBuild } from '../core/roads.js';
 import { FAVORED, FIRST_ROAD, ROAD_RULES, roadOf, STEPS } from '../data/roads.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -51,6 +51,11 @@ export function talentsOf(cs) {
 export function buildOf(tl, weapon) {
   if (!tl.on.has(weapon)) tl.on.set(weapon, buildOn(tl, weapon));
   return tl.on.get(weapon);
+}
+/** The Critical Chance hero `cs`'s Talents add with the weapon in its hand at `level`, in percent (the fight adds it to its gear's, src/core/hunt/amount.js critChancePm). */
+export function talentCritPct(cs, level) {
+  const tl = talentsOf(cs);
+  return tl ? (grantsOf(standingBuild(buildOf(tl, tl.hand), level)).self.crit || 0) / 100 : 0;
 }
 export function pointsLeft(tl, weapon) {
   const b = buildOf(tl, weapon);

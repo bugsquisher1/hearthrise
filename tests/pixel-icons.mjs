@@ -107,6 +107,9 @@ import { DRAW as TOOL_ICONS } from '../tools/world-art/tool-icons.mjs';
 import { SIGNATURE_PICK_IDS, signaturePick as signatureImage } from '../tools/world-art/import-signature-icons-2026-12-05.mjs';
 /* the 46 Signatures are PixelLab picks finished by their importer: the file must hold exactly what the importer writes */
 const SIGNATURE_ICONS = Object.freeze(Object.fromEntries(SIGNATURE_PICK_IDS.map((id) => [id, () => id])));
+import { SUPPLY_PICK_IDS, supplyPick } from '../tools/world-art/import-item-icons-2026-12-05.mjs';
+/* the Shop's food and drinks are picks too: each file holds exactly what the importer writes */
+const SUPPLY_PICK_ICONS = Object.freeze(Object.fromEntries(SUPPLY_PICK_IDS.map((id) => [id, () => id])));
 import { factionIcon } from '../tools/world-art/faction-icons.mjs';
 import { FACTION_ART } from '../src/data/item-art.js';
 import { TITLE_ART } from '../src/shell/windows/character/title-art.js';
@@ -563,7 +566,7 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), MOLD_ICON, moldImage), ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), KLUB_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
+  ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), SUPPLY_PICK_ICONS, supplyPick), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),
   ...checkTitleList(TITLE_ART), ...checkIcons(join(ROOT, TITLE), TITLE_ART), ...checkDuplicates(join(ROOT, TITLE), TITLE_ART, []),

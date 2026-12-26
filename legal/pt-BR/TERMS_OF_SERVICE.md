@@ -1,6 +1,6 @@
 # Termos de Serviço — Hearthrise
 
-**Última atualização:** 4 de novembro de 2026
+**Última atualização:** 28 de dezembro de 2026
 
 **Em vigor:** desde 4 de novembro de 2026, para o teste de Hearthrise na web, só para convidados. Uma nova data entra aqui quando o lançamento na Steam abrir.
 
@@ -32,6 +32,8 @@ De acordo com estes Termos, damos a você uma licença pessoal, não exclusiva, 
 * Usar o jogo para assediar, abusar ou prejudicar outros jogadores.
 * Raspar ou extrair os arquivos do jogo para uso comercial.
 * Contornar os limites que definimos (as regras de login, os limites de pedidos, o limite de heróis jogando ao mesmo tempo).
+
+O código, a arte, os textos e o design de Hearthrise pertencem a quem criou o jogo. Todos os direitos reservados. Os programas, as fontes, os sons e as músicas feitos por outras pessoas pertencem a elas.
 
 ## 4. Ouro, itens e compras
 

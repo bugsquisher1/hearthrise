@@ -1,6 +1,6 @@
 # Terms of Service — Hearthrise
 
-**Last updated:** November 4, 2026
+**Last updated:** December 28, 2026
 
 **In effect:** from November 4, 2026, for the open beta of Hearthrise on the web. A new date goes here when the Steam release opens.
 
@@ -34,6 +34,8 @@ Subject to these Terms, we give you a personal, non-exclusive, non-transferable,
 * Use the game to harass, abuse or harm other players.
 * Scrape or extract the game's assets for commercial use.
 * Get around the limits we set (the sign-in rules, the rate limits, the limit on heroes playing at once).
+
+Hearthrise's code, art, writing and design belong to its maker. All rights reserved. Software, fonts, sounds and music made by other people belong to them.
 
 ## 4. Gold, items and purchases
 

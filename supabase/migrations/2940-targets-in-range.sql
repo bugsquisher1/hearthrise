@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/2940-targets-in-range.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12). It runs after 2775 and after any other full replace of the metric rows: re-derive
--- the block from the merged registry (below) when a lane between them changed it. BEFORE the hr-accrue deploy and the client that saves them.
+-- the block from the merged registry (below) when a lane between them changed it. Before the client that saves them; the engine reads none of these rows.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- WHY (owner 2026-12-25): the window called enemies_in_aoe "Targets in Range", and it counts what one cast would hit: 1 on a single-target

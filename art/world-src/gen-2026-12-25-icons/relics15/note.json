@@ -1,0 +1,40 @@
+{
+ "calls": {
+  "hammers": {
+   "slots_n": 64,
+   "job": "12cc2b86-2ecf-4154-9ee7-5de5b0687002",
+   "object": "00bf6d50-be4f-4f7d-9780-fc3263407e39",
+   "styles": [
+    "refs/wolfram_warhammer.png",
+    "refs/charred_sabre.png",
+    "refs/mithril_javelin.png",
+    "refs/churchyard_scythe.png"
+   ],
+   "ids": [
+    "stable_trolls_maul",
+    "stable_trolls_maul_b",
+    "stable_trolls_maul_c",
+    "stable_trolls_maul_d",
+    "hearth_masons_maul",
+    "hearth_masons_maul_b",
+    "hearth_masons_maul_c",
+    "hearth_masons_maul_d",
+    "quarry_maul",
+    "heartgarnet_maul",
+    "burnmasters_maul",
+    "passing_bell_hammer",
+    "dunns_mallet",
+    "old_splinter",
+    "old_splinter_b",
+    "old_splinter_c"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 64, rest from the description",
+   "balance_before": 6405,
+   "balance_after_submit": 6405,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 6351
+}

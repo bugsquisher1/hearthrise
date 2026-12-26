@@ -36,7 +36,7 @@ export async function requestDeletion(account, password, typed, key) {
   if (!wordTyped(typed)) return { ok: false, code: 'word' };
   if (!password) return { ok: false, code: 'password' };
   const proof = await account.auth.signIn(account.auth.email(), password);
-  if (!proof.ok) return { ok: false, code: proof.message === AUTH_COPY.network ? 'network' : proof.message === AUTH_COPY.rateLimited ? 'rate_limited' : 'password' };
+  if (!proof.ok) return { ok: false, code: proof.message === AUTH_COPY.network ? 'network' : proof.message === AUTH_COPY.rateLimited ? 'rate_limited' : proof.message === AUTH_COPY.captcha ? 'other' : 'password' };
   const ans = await account.server.rpc('hr_account_delete_request', { p_confirm: ACCOUNT_DELETE_WORD, p_idem: key || newIdem() });
   const body = bodyOf(ans);
   if (ans.ok && body.ok === true) {

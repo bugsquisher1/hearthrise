@@ -528,7 +528,7 @@ const cases = {
       'ash_collar', 'fresh_ash', 'watering_round', 'chalk_line', 'timbered_back', 'stitched_hide']) {
       const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
-      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,
+      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(),
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
         onWindow: (out) => {
           for (const m of out.members) unit[m.hunt.unit_id] = m.key.split(':')[1];
@@ -592,7 +592,8 @@ const mutants = [
   { name: 'only a flagged row is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row && row.boss === true;']] },
   { name: 'every monster of a run is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row;']] },
   { name: 'Poison no longer counts as poisoned', case: 'poison-counts', edits: [[TR, 'STATUSES[st.s].countsAs === id', 'STATUSES[st.s].countsAs === null']] },
-  { name: 'Hangman\'s Knot waits for half health again', case: 'home', edits: [[TD, "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health'", "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_50'), tip: '−{pct}% damage taken while any party member is below 50% health'"]] },
+  /* (under_50, the line it had, holds on 14% of the hits since gear counts twice, 2026-12-25: the armor's weight split is felt twice there) */
+  { name: 'Hangman\'s Knot waits for a third of its health', case: 'home', edits: [[TD, "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health'", "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_30'), tip: '−{pct}% damage taken while any party member is below 30% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
   { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },

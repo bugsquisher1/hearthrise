@@ -167,7 +167,7 @@ async function guard(X) {
 
   /* CT-WORTH: what a yard night (12 hours) of Defense and of the weapon skill buy the reference hero, in the danger scale's steps (Defense
      through the monster's landed chance and what it lands, the weapon skill through the hero's landed chance and what it lands: each rating's skill
-     part, member.js skillOffPm and skillDefPm, the first ten levels at POWER.weightSkillPm),
+     part, member.js skillOffPm and skillDefPm, POWER.weightSkillPm a level),
      and what each night's fee asks (each hour at its skill's level then): the price of a night is its hours and its gold */
   {
     const { TH, XP, DG } = X;

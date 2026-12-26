@@ -67,6 +67,8 @@
 /* ── WHAT IS WRITTEN ON A PAGE ── */
 :root[data-ui="iron"] .bk .bk-title { margin: 0; font: 700 var(--t-h2)/1.2 var(--f-display); color: var(--k-map-ink); text-wrap: balance; }
 :root[data-ui="iron"] .bk-sub { display: flex; justify-content: space-between; gap: calc(5 * var(--m-ap)); padding: 0 0 calc(3 * var(--m-ap)); font-weight: 700; color: var(--k-map-mark); }
+/* a role that opens its page: its underline takes no height from the page */
+:root[data-ui="iron"] .bk .bk-pages .bk-sub .bk-link { border: 0; line-height: inherit; text-decoration: underline; text-underline-offset: 2px; }
 :root[data-ui="iron"] .bk .bk-h { margin: calc(5 * var(--m-ap)) 0 calc(2 * var(--m-ap)); display: flex; justify-content: space-between; align-items: baseline; gap: calc(5 * var(--m-ap)); padding-bottom: 1px; border-bottom: calc(1 * var(--m-ap)) solid var(--k-map-ink); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-map-wax); }
 :root[data-ui="iron"] .bk .bk-h:first-child { margin-top: 0; }
 :root[data-ui="iron"] .bk .bk-h > small { font: 500 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; color: var(--k-map-mark); }

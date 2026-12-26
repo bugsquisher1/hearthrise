@@ -321,7 +321,7 @@ declare
     'hr_carry_ranks', 'hr_carry_tops',
     /* the Signatures that drop, their homes and bases (1156-signature-drops-catalogue.generated.sql), and the Hearth Chest's by lock
        (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
-    'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules',
+    'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules', 'hr_signature_names',
     /* Keep going's ends and floor, and the road the Hunts list recommends from (1185-keep-going-catalogue.generated.sql) */
     'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds', 'hr_talent_health',
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */

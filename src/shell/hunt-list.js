@@ -344,7 +344,7 @@ export function provenGround(levels, rows, usual, est, bests, party) {
   const lo = Math.min(...levels), top = Math.max(...levels), holds = (r) => r.band[0] <= lo && top <= r.band[1];
   const pool = rows.filter((r) => r.hunt === usual.hunt || (holds(r) && own(r))).map((r) => ({ r, gold: own(r).balanceH || 0,
     xp: Math.max(holds(r) ? own(r).xpH : 0, r.hunt === usual.hunt && est ? est.xp : 0) }));
-  const most = Math.max(...pool.map((x) => x.xp)), first = pool.filter((x) => x.xp * 1000 >= most * (1000 - TIE_PM)).sort((x, y) => y.gold - x.gold || y.xp - x.xp || (y.r.hunt === usual.hunt) - (x.r.hunt === usual.hunt))[0].r;
+  const most = Math.max(...pool.map((x) => x.xp)), first = pool.filter((x) => x.xp * 1000 >= most * (1000 - TIE_PM)).sort((x, y) => y.gold - x.gold || y.xp - x.xp || Number(y.r.hunt === usual.hunt) - Number(x.r.hunt === usual.hunt))[0].r;
   return pool.length > 1 ? first : null;
 }
 /** The ground marked Recommended, of adviceOf's answer: the proven one, else the usual pick. */

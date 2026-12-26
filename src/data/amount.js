@@ -34,6 +34,10 @@
 //                  it was. A move's own share (abilities.js hitRange, healPm) multiplies it. The item Level moves it only through the rating
 //   fitLevel       the Level blowTopBp was fitted at (Muster Barrows' reference company): the pipeline's reference output reads the measured
 //                  table there and holds that share of a reference health at every Level (src/core/reference-company.js 'steps')
+//   firstBonus     THE FIRST ARMOR SET AND TALENTS (owner 2026-12-25: early gear and Talents worth 10 to 15%). The set is item Level 0, as an empty
+//                  slot is, so it added no power to a hunt. On the two starting grounds a filled helmet, legs or boots slot adds this much to
+//                  every blow, hundredths of a percent, and the first Road Talents their own (roads.js firstStepBp). A bonus only: nobody hits
+//                  softer for an empty slot, and on every other ground nothing moves
 //   pressurePm     D-3, THE MONSTER SIDE'S CALIBRATION: what share of its row's blow a monster lands at a gap of 0. Today's armor chain took
 //                  40 to 50% of a blow at the reference company (mitigation.js: a heavy front's absorb at its 60% cap, a medium back's 50%
 //                  dodge, a light back's ward under the cap); the chain is gone on the scale, and this one number puts the reference
@@ -49,14 +53,19 @@
 //                  party held the same step on 8 grounds, 0 deaths in 108 party-hours before and after, Level XP within 1.3%
 //   cutSteps       THE GEAR CUTS ON THE SCALE (owner 2026-12-22: Reinforced and Heavy cost accuracy and gave nothing back here, Fitted and
 //                  True the reverse): item Levels a cut adds to its piece's part of ONE rating, as defenseSplit does. Reinforced and Fitted
-//                  move both defense ratings (src/core/hunt/amount.js defenseGearPm), Heavy and True the offense rating (danger.js gearPartPm).
+//                  move both defense ratings (src/core/hunt/amount.js defenseGearPm). Heavy and True move the Strength on the card, and Strength
+//                  is their share here (strengthSteps)
 //                  15, a weight's own split and under a tier (20). Cloth 5: its accuracy cut moves a hit chance by about a point, a third of
 //                  what plate's moves (MEASURED at the reference monsters), so its protection moves a third as far
+//   strengthSteps  WHAT STRENGTH IS WORTH ON THE SCALE (Tyler 2026-12-25; it added nothing there, so the number on every weapon was a dead
+//                  one): the steps a whole kit's offense points (gear-profiles.js GEAR_CURVES) would add, spread evenly over them, for each point
+//                  a piece has over or under the usual (src/core/strength-part.js). 70 keeps a Heavy or True weapon at its 15 item Levels
+//                  times the weapon's share (about 5.5 steps)
 //   ammoSteps      ARROWS, BOLTS AND WHETSTONES ON THE SCALE (systems audit item 1, 2026-12-22: the scale read no ammo, so a Dawnpoint arrow
 //                  hit like the free one). Steps each adds to the attacks and abilities of the hero that carries it: about 1.4% a rung, the
 //                  last at conditionalStepsMax (one tier). The free rungs add 0. A store shot adds BASIC_EFFECT_SHARE of its steps
-//   (crit)         D-8: a critical blow is no longer a second roll. A hero's crit chance c (gear, sets, Keen) is worth its mean,
-//                  1 + c x (critMult - 1), as conditional steps, held to conditionalStepsMax on its own outside the gear slice (27 D-8)
+//   (crit)         A CRITICAL HIT IS ROLLED (Tyler 2026-12-25, over 27 D-8's mean in steps): a hero's chance (gear, set, ring, food, Talents, at
+//                  most COMBAT_BALANCE.critCap) on every blow, ability and tick, worth COMBAT_BALANCE.critMult (amount.js critChancePm)
 // Every other D-8 multiplier (the weapon weakness, bane, an element's bonus, a mark, a slow, the hero's resistances, Tempering) is turned
 // into conditional steps the same way, by src/core/hunt/amount.js stepsOf (exact, no logarithm: the browser and the edge agree to the bit).
 //
@@ -68,6 +77,7 @@ export const AMOUNT = Object.freeze({
   rollSpreadPm: 200,
   fitLevel: 60,
   blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, neutral: 580 }),
+  firstBonus: Object.freeze({ grounds: Object.freeze(['mill_cellar', 'millrace_sewer']), slots: Object.freeze({ helmet: 160, pants: 210, boots: 110 }) }),
   pressurePm: 450,
   defenseSplit: Object.freeze({
     heavy: Object.freeze({ armorSteps: 15, wardSteps: -15, shieldArmorSteps: 52 }),
@@ -76,8 +86,8 @@ export const AMOUNT = Object.freeze({
   }),
   cutSteps: Object.freeze({
     armor: Object.freeze({ heavy: 15, medium: 15, light: 5 }),
-    weapon: 15,
   }),
+  strengthSteps: 70,
   ammoSteps: Object.freeze({
     iron_arrows: 4, steel_arrows: 8, mithril_arrows: 12, rune_arrows: 15, emberhead_arrows: 18, dawnpoint_arrows: 20,
     iron_bolts: 4, steel_bolts: 8, mithril_bolts: 12, rune_bolts: 15, emberhead_bolts: 18, dawnpoint_bolts: 20,

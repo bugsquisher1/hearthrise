@@ -282,7 +282,7 @@ export function factsOf(a, ctx) {
     if (self && self.takenPm < 0) numbers.push(t(self.each ? 'bar.effect_guard_hits' : 'bar.effect_guard', Object.assign({ pct: -heldMorePct(self.takenPm), secs: secs(self.durationMs) }, self.each ? { n: r.selfStacks } : null)));
     if (self && self.thorns) numbers.push(t('bar.effect_thorns', { pct: thornPct(self, k.version), secs: secs(self.durationMs) }));
     if (self && self.castPm) numbers.push(t('bar.effect_next', { action: nextCastName(self), pct: self.castPm / 10, secs: secs(self.durationMs) }));
-    if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
+    if (self && self.gathers && self.castPm) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
     if (self && self.drinksPm) numbers.push(t('bar.effect_drinks', { pct: self.drinksPm / 10, secs: secs(self.durationMs) }));
     if (r.spreads) numbers.push(t('bar.effect_spreads', { n: r.spreads }));
     if (r.drags) numbers.push(t('bar.effect_drags', { n: r.drags, tiles: r.reach }));

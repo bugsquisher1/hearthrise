@@ -24,6 +24,7 @@
 //   HC-9  A MONSTER'S SPECIAL BLOW WINDS UP (hunt-motion.js SKILL_MOTION.monster): longer than its plain swing, its blow frame on the event.
 //   HC-10 A BOW SHOOTS THE WAY IT IS DRAWN (STANCE aim): the looks whose north and south shots lose the bow aim east or west.
 //   HC-8  AN ABILITY'S OWN CLIP (clip-hook.js H8): the scythe's pull and spin play a look's `reap` and `circle` where it has them.
+//   HC-12 A LEAP AND A GATHER (big-moves.js): a leap is one swing that lands with the hero, a gathering Fireball one cast and one blast.
 //   HC-7  THE KNIGHT STRIKES WITH THE SWORD (Tyler 2026-12-20: "the animation attacks with the shield more than the sword in some angles"):
 //         its south-east and south-west swings are the a1 r1 sword thrusts (the r2 rolls punched out the shield arm and flung the shield),
 //         and its north-west swing, like the Dawnward's, is the 12-24 redraw (the earlier rolls punched with an empty hand). Its east swing is the 12-20 re-roll
@@ -197,6 +198,24 @@ async function rules(M) {
     ok('HC-6', sk && onBlow && onBlow.anim === 'skill' && onBlow.frame === sk.hit, 'the berserker\'s skill plays its own cross-slash clip on its blow frame: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
     ok('HC-6', basic && basic.anim === 'attack', 'a basic blow keeps the swing: ' + JSON.stringify(basic && basic.anim));
   }
+  { // HC-12 A LEAP AND A GATHER (big-moves.js HM-3): a leaping hero is in the air, weapon raised, and its one swing comes down as it lands; a mage whose
+    // Fireball gathers casts once, and the blast is one, drawn where it goes off, never a burst on every monster at once
+    const T = S0 + 2000, mons = [{ u: 101, kind: 'rat', x: 15, y: 10 }, { u: 102, kind: 'rat', x: 15, y: 11 }], land = 520, boom = 1060;
+    const strip = (d) => d && [d.anim, d.frame, d.hop || 0];
+    const leap = fight(M, mons, [{ type: 'cast', atMs: T, u: 1, t: 101, ability: 'anvil_drop', leap: land }, { type: 'dmg', atMs: T + land, hitMs: T, u: 1, t: 101, amount: 9, ability: 'anvil_drop' }],
+      { outfit: 'berserker', role: 'melee_dps', track: [{ u: 1, x: 14, y: 10, atMs: T, dur: land, pull: true }] });
+    const [off, up, down, stood] = [T - 40, T + land / 2, T + land + 1, T + land + 900].map((t) => unit(leap.at(t), 1)), hit = M.book.sprite('outfit_berserker').anims.attack.hit ?? 3;
+    ok('HC-12', off && !off.hop && !/attack|skill/.test(off.anim) && up.hop > 20 && up.anim === 'attack' && up.x > 11 && up.x < 13 && !down.hop && down.x === 14 && /attack|skill/.test(down.anim) && down.frame >= 2 && !stood.hop && stood.anim !== 'attack',
+      'one leap, raised, landing on its blow (frame ' + hit + '): ' + JSON.stringify([off, up, down, stood].map(strip)));
+    const cast = (over) => fight(M, mons, [{ type: 'cast', atMs: T, u: 1, t: 101, ability: 'fireball', ...(over ? { gather: { x: 15, y: 10 } } : {}) },
+      ...mons.map((m) => ({ type: 'dmg', atMs: T + (over ? boom : 0), u: 1, t: m.u, amount: 9, ability: 'fireball', element: 'fire', ...(over ? { hitMs: T, burst: true } : {}) }))], { outfit: 'sorcerer', role: 'mage' });
+    const g = cast(true), poses = Array.from({ length: 60 }, (_, i) => unit(g.at(T - 300 + i * 30), 1)), late = poses.slice(38).filter((d) => /attack|skill/.test(d.anim)).length;
+    ok('HC-12', poses.some((d) => /attack|skill/.test(d.anim)) && late === 0, 'the mage casts once, not again as it goes off: ' + late + ' frames of a second cast');
+    const drawnAt = (f, t) => { f.at(t - 40); f.tl.advance(t); return f.scene.frame(t).fx; };
+    const bursts = drawnAt(cast(true), T + boom + 40).filter((e) => e.id === 'fx_fire_rune_burst').length, plain = drawnAt(cast(false), T + 40).filter((e) => e.id === 'fx_fire_rune_burst').length, one = drawnAt(cast(true), T + boom + 40).filter((e) => e.pixels).length;
+    ok('HC-12', bursts === 0 && plain === 2 && one === 1, 'one blast for a gather, a burst on each for a plain Fireball: ' + JSON.stringify([bursts, plain, one]));
+  }
+
   { // HC-8 (H8): a look drawn with an ability's own clip plays it for that ability, on its own blow frame; a look without it swings as ever
     const T = S0 + 2000, bz = M.book.sprite('outfit_berserker').anims, spun = { ...bz.attack, fps: 16, hit: 0 };
     const own = { ...M.book, sprite: (id) => { const s = M.book.sprite(id); return id === 'outfit_berserker' ? { ...s, anims: { ...s.anims, reap: bz.attack, circle: spun } } : s; },
@@ -298,7 +317,11 @@ const MUTANTS = [
   ['a drawn bow aims north again (HC-10)', 'src/data/hunt-motion.js', "['bellfounder', 'pyre_sworn', 'frost_reaver']", "['bellfounder', 'frost_reaver']"],
   ['a skill lands its blow at the end of its order (HC-5)', 'src/hunt-view/clip-hook.js', 'const k = seq ? seq.indexOf(hit) : -1;', 'const k = seq ? seq.length - 1 : -1;'],
   ['a status tick flinches (HC-3)', 'src/hunt-view/clip-hook.js', '&& ev.amount > 0 && !ev.dot ? ev.t : null;', '&& ev.amount > 0 ? ev.t : null;'],
-  ['a cast on a friend swings (HC-3)', 'src/hunt-view/clip-hook.js', "if (ev.type === 'cast') return foes(ev.u, ev.t) ? ev.u : null;", "if (ev.type === 'cast') return ev.u;"],
+  ['a cast on a friend swings (HC-3)', 'src/hunt-view/clip-hook.js', "if (ev.type === 'cast') return !ev.leap && foes(ev.u, ev.t) ? ev.u : null;", "if (ev.type === 'cast') return ev.u;"],
+  ['a leap swings as it takes off (HC-12)', 'src/hunt-view/clip-hook.js', '!ev.leap && foes(ev.u, ev.t)', 'foes(ev.u, ev.t)'],
+  ['a gather\'s blast swings the mage again (HC-12)', 'src/hunt-view/clip-hook.js', '|| ev.follow || ev.burst', '|| ev.follow'],
+  ['a gather flashes a burst on every monster (HC-12)', 'src/hunt-view/scene.js', 'if (!ev.burst) for (const fx of', 'for (const fx of'],
+  ['a leaping hero stays on the ground (HC-12)', 'src/hunt-view/scene.js', 'if (up) out.hop = up;', ''],
   ['a swing counts its frames from the blow, not its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', 'const i = Math.floor(((now - act.w.start) * act.w.fps) / 1000);', 'const i = Math.max(0, Math.floor(((now - act.at) * act.w.fps) / 1000));'],
   ['the wind-up is drawn from nothing queued (HC-3)', 'src/hunt-view/clip-hook.js', 'for (const ev of tl.upcoming(now, CLIP_RULES.leadCapMs)) {', 'for (const ev of [{ type: \'miss\', u: 101, t: 1, atMs: now + 100 }]) {'],
   ['the recoil is dropped where no flinch is drawn (HC-2)', 'src/hunt-view/clip-hook.js', 'return now - h.at < CLIP_RULES.recoilMs ? { recoil: [h.dx, h.dy] } : null;', 'return null;'],

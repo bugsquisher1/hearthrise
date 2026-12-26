@@ -17,7 +17,7 @@
   "the change was intended. Never edit a hash by hand to make a build green —",
   "a red hash is the check working."
  ],
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "project": "nezapsylztqbbwuwembx",
  "postgres": {
   "production": "17.x",
@@ -25337,7 +25337,9 @@
     "2800-fuller-grounds-trait-pieces-catalogue.generated.sql",
     "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql",
     "2822-early-weapons-trait-pieces-catalogue.generated.sql",
-    "2830-klappas-klub-trait-pieces-catalogue.generated.sql"
+    "2830-klappas-klub-trait-pieces-catalogue.generated.sql",
+    "2867-bellowsmouth-trait-pieces-catalogue.generated.sql",
+    "2869-new-weapon-signatures-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "7449c57184950745fce50fe8b4c0f30c",
@@ -25346,12 +25348,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "08d5a73897ccef4409bea937f78553df",
-    "norm_len": 496,
+    "md5": "5a24883d9156eb5b4f9e98ca2f4df40e",
+    "norm_len": 505,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.51 release by 2830-klappas-klub-trait-pieces-catalogue.generated.sql: only the comment naming the file differs from live."
+   "why": "STAGED for the December 26 release by 2869-new-weapon-signatures-trait-pieces-catalogue.generated.sql: only the comment naming the file differs from live."
   },
   {
    "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -25645,7 +25647,9 @@
     "2800-fuller-grounds-trait-pieces-catalogue.generated.sql",
     "2806-open-hobbs-fell-trait-pieces-catalogue.generated.sql",
     "2822-early-weapons-trait-pieces-catalogue.generated.sql",
-    "2830-klappas-klub-trait-pieces-catalogue.generated.sql"
+    "2830-klappas-klub-trait-pieces-catalogue.generated.sql",
+    "2867-bellowsmouth-trait-pieces-catalogue.generated.sql",
+    "2869-new-weapon-signatures-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
     "md5": "687746ba1cdd0bdbe49f47393113a727",
@@ -25654,12 +25658,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "ec5fc18ae8e293e54342cc9529445e3d",
-    "norm_len": 692,
+    "md5": "6d919cedd9a78cb883b79955b6b7922b",
+    "norm_len": 701,
     "source": "computed-from-replay"
    },
    "agree": false,
-   "why": "STAGED for the v0.3.51 release by 2830-klappas-klub-trait-pieces-catalogue.generated.sql: only the comment naming the file differs from live."
+   "why": "STAGED for the December 26 release by 2869-new-weapon-signatures-trait-pieces-catalogue.generated.sql: only the comment naming the file differs from live."
   },
   {
    "sig": "hr_piece_unchest()",

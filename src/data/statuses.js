@@ -136,6 +136,8 @@ export const STATUS_KEYS = Object.freeze({
   /* the Chain Scythe's: the mark of a pull, two monsters on one chain, and what the next swing or pull brings */
   pulled: Object.freeze({ combine: 'strongest' }),
   stunned: Object.freeze({ combine: 'strongest' }),
+  steady: Object.freeze({ combine: 'strongest' }),
+  kept: Object.freeze({ combine: 'strongest' }),
   shackled: Object.freeze({ combine: 'strongest' }),
   gather_in: Object.freeze({ combine: 'strongest' }),
   last_sheaf: Object.freeze({ combine: 'strongest' }),
@@ -285,6 +287,10 @@ export const STATUSES = Object.freeze({
   /* THE CHAIN SCYTHE'S (owner's yes 2026-12-24; the numbers test-hunted the same day). SHACKLED's share was 350: the party with no tank earned 22% more. */
   pulled: Object.freeze({ id: 'pulled', name: 'Pulled', key: 'pulled', hidden: true, durationMs: 6000, maxStacks: 1, pulled: true }),
   stunned: Object.freeze({ id: 'stunned', name: 'Stunned', key: 'stunned', hidden: true, durationMs: 1000, maxStacks: 1, stuns: true }),
+  /* after a leap's or a lift's Stun: no other of theirs lands for four seconds past it (big-moves.js stunFrom) */
+  steady: Object.freeze({ id: 'steady', name: 'Steady', key: 'steady', hidden: true, durationMs: 5000, maxStacks: 1, mark: true }),
+  /* turned by a throw or a leap: a Stalker, which breaks off a Challenge halfway, stays for all of that hold (monster-roles.js reaimOf) */
+  kept: Object.freeze({ id: 'kept', name: 'Kept', key: 'kept', hidden: true, durationMs: 1000, maxStacks: 1, mark: true }),
   shackled: Object.freeze({ id: 'shackled', name: 'Shackled', key: 'shackled', hidden: true, durationMs: 8000, maxStacks: 1, linkPm: 200 }),
   gather_in: Object.freeze({ id: 'gather_in', name: 'Gather In', key: 'gather_in', hidden: true, durationMs: 12000, maxStacks: 1, feedsPm: 25 }),
   last_sheaf: Object.freeze({ id: 'last_sheaf', name: 'Last Sheaf', key: 'last_sheaf', hidden: true, durationMs: 12000, maxStacks: 1, shellsPm: 30 }),

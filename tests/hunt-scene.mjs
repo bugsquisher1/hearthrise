@@ -1115,6 +1115,23 @@ async function rules(M) {
       'an attack and what met it are said over its monster: ' + JSON.stringify([named.said, no.said, yes.said]));
   }
 
+  { // SC-16d: A BOSS'S INTERRUPTS ARE SAID OVER IT (monster-spells.js, two in a row): Interrupted as one ends, Can't Be Interrupted for as long as a
+    // firm wind-up lasts; an ordinary monster's end says nothing.
+    const said = async (boss) => {
+      const clock = { t: C0 }, e = envelope(7, S0), sp = (id, atMs, o) => ({ id, type: 'spell', atMs, u: 103, t: 1, spell: 'tail_lash', shape: 'ring', x: 15, y: 7, dx: 0, dy: 0, r: 1, len: 0, ms: 1600, ...o });
+      if (!boss) Object.assign(e.hunt.pose.units.find((u) => u.u === 103), { kind: 'rat', boss: false });
+      e.hunt_events.push(sp('k:i1', S0 + 200), { id: 'k:i2', type: 'spell_end', atMs: S0 + 600, u: 103, spell: 'tail_lash', why: 'interrupted' },
+        sp('k:i3', S0 + 1900, { firm: true }), { id: 'k:i4', type: 'spell_end', atMs: S0 + 3500, u: 103, spell: 'tail_lash', why: 'landed' });
+      const cs = session(M, clock, [e]);
+      await cs.load();
+      const v = viewer(M, cs);
+      return [300, 800, 2000, 3300, 3700].map((ms) => v.at(at(S0 + ms)).floats.map((x) => x.text).filter((x) => /nterrupted/.test(x)).join());
+    };
+    const boss = await said(true), rat = await said(false);
+    ok('SC-16', JSON.stringify(boss) === JSON.stringify(['', 'Interrupted', "Can't Be Interrupted", "Can't Be Interrupted", '']) && !/^Interrupted/.test(rat.join('')),
+      "a boss's interrupts are said over it, an ordinary monster's are not: " + JSON.stringify([boss, rat]));
+  }
+
   { // SC-16c: A HARD SHELL SHOWS (src/hunt-view/shells.js): the bubble stands on the monster from its Thick Skin to the break, on it alone,
     // and a shell whose end never arrives stops by its own length.
     const clock = { t: C0 }, e = envelope(7, S0);
@@ -1540,7 +1557,9 @@ const MUTANTS = [
   ['a broken shell stays on the monster (SC-16)', 'src/hunt-view/shells.js', "  if (held) shells.set(ev.t, [held[0], Math.min(held[1], start)]);\n", ''],
   ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
   ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
-  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "case 'spell_end': marks.close(ev.u); if", "case 'spell_end': if"],
+  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); if", "      case 'spell_end': if"],
+  ['nothing says a boss was interrupted (SC-16)', 'src/hunt-view/scene.js', "if (ev.why === 'interrupted' && isBoss(ev.u)) say(", 'if (false) say('],
+  ['nothing says a boss can not be interrupted (SC-16)', 'src/hunt-view/scene.js', 'if (ev.firm === true) say(', 'if (false) say('],
   ['a boss turns its back on a hero beside it (SC-44)', 'src/hunt-view/scene.js', '!walks && wide)', 'false)'],
   ['a boss stands over the hero beside it (SC-44)', 'src/hunt-view/scene.js', 'upright, now, wide)', 'upright, now)'],
   ['a boss between two heroes is drawn over one of them (SC-44)', 'src/hunt-view/stand-aside.js', 'if (side && s !== side) return 0;', ''],

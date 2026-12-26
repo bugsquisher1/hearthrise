@@ -957,7 +957,7 @@ async function pileRule({ fails, open, shot }) {
         await shot(o.page, 'quick-3-stopped');
         await o.page.waitForTimeout(LOOK);
         await o.page.click(W + '.cb-offer >> nth=0');
-        if (!(await wait(o.page, (w) => /Opened 80 for 164,800 gp\. Daily cache limit reached/.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 10000))) fails.push('EI-29 the choice does not carry it on to the day\'s end: ' + (await text(o.page, W)).slice(0, 400));
+        if (!(await wait(o.page, (w) => /Opened 80 caches for 164,800 gp\. Daily cache limit reached/.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 10000))) fails.push('EI-29 the choice does not carry it on to the day\'s end: ' + (await text(o.page, W)).slice(0, 400));
         if (sent(o.s, 'hr_cache_pick').length !== 1 || sent(o.s, 'hr_cache_open').length || bag.join() !== '0,0,10,30') fails.push('EI-29 it left ' + bag + ' after ' + sent(o.s, 'hr_cache_pick').length + ' choices');
         if (await drawn(o.page, quick) || await drawn(o.page, W + '[data-hs-act="cb-all"]')) fails.push('EI-29 a pile is still offered past the day');
         await shot(o.page, 'quick-4-day');

@@ -87,9 +87,9 @@ export const EARLY_TEXT = Object.freeze({
   /* QUICK OPEN: the pile opened in one press. The question holds the whole rule: what it costs, what is kept, what stops it */
   cb_quick: 'Quick Open ({count})',
   cb_quick_tip: 'Keeps the reward with the highest Shop Value from each cache. Stops at Rares and upgrades.',
-  cb_ask_quick: 'Open {count} caches for {gold}? The reward with the highest Shop Value is kept from each. Stops at Rares and upgrades.',
+  cb_ask_quick: 'Open {count} caches for {gold}? The reward with the highest Shop Value is kept from each, and the other {rest} are lost. Opening stops at Rares and upgrades.',
   cb_quick_busy: 'Opening caches…',
-  cb_quick_done: 'Opened {count} for {gold}.',
+  cb_quick_done: 'Opened {count} caches for {gold}.',
   cb_kept: 'Rewards Kept',
   cb_opened: 'Caches Opened',
   cb_owned: 'Equal or Better Owned',

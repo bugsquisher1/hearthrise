@@ -79,7 +79,7 @@ export const EARLY = {
   cb_each: 'Opłata pobierana przy otwarciu każdej skrzynki',
   cb_quick: 'Szybkie otwieranie ({count})',
   cb_quick_tip: 'Zachowuje z każdej skrzynki nagrodę o najwyższej wartości w sklepie. Zatrzymuje się przy rzadkich przedmiotach i ulepszeniach.',
-  cb_ask_quick: 'Otworzyć skrzynki ({count}) za {gold}? Z każdej zostaje nagroda o najwyższej wartości w sklepie. Zatrzymuje się przy rzadkich przedmiotach i ulepszeniach.',
+  cb_ask_quick: 'Otworzyć skrzynki ({count}) za {gold}? Z każdej zostaje nagroda o najwyższej wartości w sklepie, a {rest} pozostałe przepadają. Otwieranie zatrzymuje się przy rzadkich przedmiotach i ulepszeniach.',
   cb_quick_busy: 'Otwieranie skrzynek…',
   cb_quick_done: 'Otwarte skrzynki: {count} za {gold}.',
   cb_kept: 'Wybrane nagrody',

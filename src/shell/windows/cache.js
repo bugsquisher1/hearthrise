@@ -384,7 +384,7 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   /* a pile of gold and choices made unseen: the first press says how many, what they cost and what is kept, the second opens them */
   if (action === 'cb-quick') {
     const pile = openAllOf(unlockedOf(v.stacks), sc.at, goldOf(cs));
-    if (!askStands(sc, 'quick')) { armAsk(sc, 'quick', t('early.cb_ask_quick', { count: whole(pile.count), gold: gold(pile.gold) })); again(); return true; }
+    if (!askStands(sc, 'quick')) { armAsk(sc, 'quick', t('early.cb_ask_quick', { count: whole(pile.count), gold: gold(pile.gold), rest: CACHE.offers - 1 })); again(); return true; }
     dropAsk(sc);
     sc.run = 'best';
     openPile(ctx, sc, again);

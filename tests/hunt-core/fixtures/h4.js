@@ -74,8 +74,8 @@ export async function loadData(M) {
   return { CD: { ...await imp('src/data/consumables.js'), ...await imp('src/data/checks/consumables.js') }, AD: { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') }, DD: await imp('src/data/danger.js'), ST: { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') }, HR: { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') }, SB: await imp('src/data/supply-basics.js'), CM: await imp('src/data/condition-metrics.js'), kit: await imp('src/data/start-kit.js'), XP: await imp('src/core/xp.js'), runes: { ...await imp('src/data/runes.js'), ...await imp('src/data/checks/runes.js') }, SC: await imp('src/data/stonecraft.js'), shell };
 }
 
-/** fixtures/h1.js `suite`, with this lane's data modules on M (M.CD, M.AD). */
-export async function suiteH4(name, cases, mutants) {
+/** fixtures/h1.js `suite`, with this lane's data modules on M (M.CD, M.AD). `per`: how many mutants share a process (judgeMutants). */
+export async function suiteH4(name, cases, mutants, { per } = {}) {
   const R = makeReport(name);
   const load = async (root) => { const M = await loadCore(root); return Object.assign(M, await loadData(M)); };
   if (!inMutantBatch()) {
@@ -95,7 +95,7 @@ export async function suiteH4(name, cases, mutants) {
     /* `also`: more trees the mutant needs (a shell mutant plants the whole src: fixtures/h1.js plant) */
     const p = plant(mu.edits, mu.also || []);
     try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
-  });
+  }, { per });
   named.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
   if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + (mutants || []).length + ' mutants caught');
   R.finish();

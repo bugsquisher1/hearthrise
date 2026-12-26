@@ -595,4 +595,5 @@ const mutants = [
   { name: 'better ammo hits no harder than its half', case: 'supplies', edits: [[AM, ': source.ammoSt || 0) + mightSteps(source);', ': (source.ammoSt || 0) / 2) + mightSteps(source);']] },
   { name: 'the second half of a drink never lands', case: 'supplies', edits: [['src/core/hunt/consumables.js', 'u[OT_KEY[stat]] = later > 0 ?', "u[OT_KEY[stat]] = later > 0 && stat === 'hp' ?"]] },
 ].map((m) => ({ ...m, also: ['src', 'tests/hunt-core/fixtures', ...PLAY_TREES] }));
-await suiteH4('hunt-core/effects-true', cases, mutants);
+/* seven a process: one held all 14 whole play trees, 1,190 MB (run 51915197559) */
+await suiteH4('hunt-core/effects-true', cases, mutants, { per: 7 });

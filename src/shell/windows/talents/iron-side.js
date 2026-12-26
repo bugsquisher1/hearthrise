@@ -8,14 +8,13 @@ import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
-import { lightWords, statusCard } from '../../status-words.js';
+import { lightWords, litNumbers, statusCard } from '../../status-words.js';
 import { abilityIcon, iconOf } from './iron-art.js';
 import { bonusesOf, panelOf } from './panel.js';
 import { footOf, popOf } from './pops.js';
 
 /* a sentence with its numbers and its status words lit; `book`: the words open their own card (not inside a button) */
 const lit = (line, book) => lightWords(litNumbers(line), book && ((id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"'));
-const litNumbers = (line) => line.split(/(\d+(?:[.,]\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('');
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const pic = (ctx, icon, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(iconOf(ctx.doc, icon)) + '" alt="" draggable="false">';
 

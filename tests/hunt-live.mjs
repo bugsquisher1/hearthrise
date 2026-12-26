@@ -2717,7 +2717,7 @@ async function stallOf(base) {
 }
 
 /* For tests/hunt-scene-live.mjs: the same members, server and start point; for tests/hunt-core/mend-cap.mjs (its viewed half): the run. */
-export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, rowsOf, run });
+export const HARNESS = Object.freeze({ T0, load, memberOf, server, deadlyRows, rowsOf, run, practiceTree });
 
 async function main() {
   if (process.argv.includes('--mutate')) return mutate();

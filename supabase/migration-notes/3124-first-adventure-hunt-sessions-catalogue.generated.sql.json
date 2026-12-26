@@ -1,9 +1,9 @@
 {
-  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole hunt sessions catalogue with the Mill Cellar's four new monsters, their kill bounds and the rat meat's value, and the Slime and Hive Wasp the engine before it still puts there (tools/lib/retired-spawns.mjs). After 3120 and 3122. EDGE-ORDER: either (both engines' saves are accepted on it; it goes on before the tutorial's own engine, so no save is refused between the two). Never apply an older list again: it drops the new goods from players' bags.",
   "cuts": {
     "hr_hunt_roster": [
       "hive_wasp",
       "slime"
     ]
-  }
+  },
+  "note": "APPLIED 2026-12-26 by the Coordinator (v0.3.52, 12:53 UTC, one file a call by the apply tool). Was: STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole hunt sessions catalogue with the Mill Cellar's four new monsters, their kill bounds and the rat meat's value, and the Slime and Hive Wasp the engine before it still puts there (tools/lib/retired-spawns.mjs). After 3120 and 3122. EDGE-ORDER: either (both engines' saves are accepted on it; it goes on before the tutorial's own engine, so no save is refused between the two). Never apply an older list again: it drops the new goods from players' bags."
 }

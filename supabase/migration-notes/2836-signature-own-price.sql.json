@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (2026-12-25, claude/project-thread-j8kh6k): the store pays for a Signature by its own drop hours: Klappa's Klub 3,284 gp, not 14,781. The Market's lowest price for a Signature is that price too. hr_piece_sell, hr_trait_pieces_view and hr_market_piece_list read hr_piece_bid, spliced and pinned by md5. GOLD: S-375, second read. Before the hr-accrue deploy. EDGE-ORDER: before."
+  "note": "APPLIED 2026-12-26 by the Coordinator (v0.3.52, 12:46 UTC, one file a call by the apply tool). Was: STAGED, NOT APPLIED (2026-12-25, claude/project-thread-j8kh6k): the store pays for a Signature by its own drop hours: Klappa's Klub 3,284 gp, not 14,781. The Market's lowest price for a Signature is that price too. hr_piece_sell, hr_trait_pieces_view and hr_market_piece_list read hr_piece_bid, spliced and pinned by md5. GOLD: S-375, second read. Before the hr-accrue deploy. EDGE-ORDER: before."
 }

@@ -52,7 +52,7 @@ if (step === 'rot' && W.dir && (W.dir !== 'south' || process.env.TURN === 'v3'))
 } else {
   const jobs = [];
   for (const [clip, c] of Object.entries({ ...M.clips, ...W.clips })) if (only ? only.split(',').includes(clip) : !c.from) for (const f of facing ? facing.split(',') : FACE) if (!existsSync(`${D}/${clip}${T}/${f}/0.png`)) jobs.push([clip, c, f]);
-  await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) {
+  await Promise.all(Array.from({ length: Number(process.env.LANES) || 6 }, async () => { while (jobs.length) {
     const [clip, c, f] = jobs.shift(), key = `${clip}${T} ${f}`;
     try {
       if (!note[key]) {

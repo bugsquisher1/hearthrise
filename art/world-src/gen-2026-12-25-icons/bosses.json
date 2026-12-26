@@ -114,8 +114,39 @@
   },
   "grayjaw_s": {
    "size": 72,
-   "seeds": [67, 68, 69],
+   "seeds": [
+    67,
+    68,
+    69
+   ],
    "description": "Old Grayjaw, the mother of a wolf den, a giant old she-wolf, facing the viewer, the whole body small and complete inside the picture with empty space on every side, seen slightly from above, full body on four legs, three times the size of a common wolf. Silver gray and white shaggy fur, a heavy matted mane full of small bones and burrs, a long scarred gray jaw with one broken fang and one very long yellow fang, one ear gone, pale yellow eyes, a broken hunter's spear stuck in her shoulder, huge front paws with black claws spread wide."
+  },
+  "bannerman": {
+   "seeds": [
+    91,
+    92,
+    93,
+    94
+   ],
+   "description": "The Bannerman, the dead sergeant of a mercenary company, a tall skeleton in dented steel plate armor with a dark red cloak, an open faced helmet, a heavy steel shield on one arm, the other hand holding up a very tall pole with a huge torn red and white banded banner hanging from it. Facing the viewer, seen slightly from above, full body."
+  },
+  "coldwell": {
+   "seeds": [
+    91,
+    92,
+    93,
+    94
+   ],
+   "description": "Coldwell, the dead keeper of an ice cellar, a big stooped old man frozen white with frost, a heavy brown fur coat stiff with ice, a long frozen beard, pale blue glowing eyes, a black book hanging on an iron chain from his belt, a ring of big keys, one bare blue hand held out, cold breath frozen on his collar. Facing the viewer, seen slightly from above, full body."
+  },
+  "color_sergeant": {
+   "seeds": [
+    95,
+    96,
+    97,
+    98
+   ],
+   "description": "The Color Sergeant, a very broad squat dead soldier, every plate of his armor bright turquoise green like an old copper roof, teal and pale green all over, a round open helmet with a skull face inside it, river shells and brown mud on his shoulders, held in both fists one thick broken wooden flag pole like a club, a torn faded red and white flag wrapped round its top end with a loose tail hanging down. Facing the viewer, seen slightly from above, full body."
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

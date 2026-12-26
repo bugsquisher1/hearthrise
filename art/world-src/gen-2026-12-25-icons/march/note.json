@@ -1,0 +1,83 @@
+{
+ "calls": {
+  "ford": {
+   "slots_n": 16,
+   "job": "5986dd5e-08a9-43cd-81f2-6a106604b6ff",
+   "object": "e1f3fc58-4270-4c8c-ba7a-7ca3356b6d17",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "banded_pikeman_a",
+    "banded_pikeman_b",
+    "banded_pikeman_c",
+    "fordsunk_a",
+    "fordsunk_b",
+    "ledger_wight_a",
+    "ledger_wight_b",
+    "ledger_wight_c"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 5372,
+   "balance_after_submit": 5372,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "ice": {
+   "slots_n": 16,
+   "job": "96227600-074d-458b-8a97-5e8ec0a98716",
+   "object": "be71541c-1d88-4c6a-80d8-ef19df714364",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "ice_block_a",
+    "ice_block_b",
+    "ice_cutter_a",
+    "ice_cutter_b",
+    "sleet_sprite_a",
+    "sleet_sprite_b",
+    "frozen_pikeman_a",
+    "frozen_pikeman_b"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 5372,
+   "balance_after_submit": 5372,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "slake": {
+   "slots_n": 16,
+   "job": "130ffe90-880a-45f5-8979-db7b3062dce8",
+   "object": "4fe551db-8aab-469c-a337-5d8a8261cf14",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "greened_pikeman_a",
+    "greened_pikeman_b",
+    "greened_pikeman_c",
+    "bargeman_a",
+    "bargeman_b",
+    "mudlark_a",
+    "mudlark_b",
+    "mudlark_c"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 5372,
+   "balance_after_submit": 5372,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 5302
+}

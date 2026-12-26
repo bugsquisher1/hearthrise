@@ -1,0 +1,25 @@
+{
+ "calls": {
+  "s1": {
+   "slots_n": 64,
+   "job": "eafa9bcf-98db-4dd1-a2e1-12585dc18f91",
+   "object": "16e55eea-f543-449e-88b1-e21edc5910df",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "ids": [
+    "color_sergeant"
+   ],
+   "slots": "slot i = ids[i % 1] for i < 64, rest from the description",
+   "balance_before": 4975,
+   "balance_after_submit": 4975,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4867
+}

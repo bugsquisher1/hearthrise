@@ -1,0 +1,17 @@
+{
+ "groups": {
+  "s1": {
+   "slots": 64,
+   "description": "the head of one creature as a small square portrait icon for a dark fantasy pixel art hunting game, the head alone fills the whole picture, facing the viewer, light from the upper left, strong readable silhouette, bold dark outline, clear light and dark shapes, only the head and the tops of the shoulders, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "heads/heads/c36.png",
+    "heads/heads/c23.png",
+    "heads/heads/c21.png",
+    "heads/heads/c27.png"
+   ],
+   "items": {
+    "color_sergeant": "head and shoulders of a dead soldier, a bare white skull inside a round open helmet of teal copper green metal, broad armor shoulders crusted with brown river shells, a red and white striped flag behind one shoulder"
+   }
+  }
+ }
+}

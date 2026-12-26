@@ -4,6 +4,7 @@
 // Their name, then their line on as many rows as it needs, in the World's own letters where the face has them all (Polish and Portuguese
 // letters it lacks fall back to the web face, never under the 12 px floor). Stepped corners and a stepped tail in whole art px, as the art is.
 //   wrapWords(text, max, measure)   the line in rows no wider than `max` (a word longer than that stands alone). Pure
+//   evenWords(text, max, measure)   those rows evened out, no row more
 //   drawSpeech(ctx, b, o)           paints { who, text } with its tail's tip on (b.x, b.y), kept on the canvas
 // ════════════════════════════════════════════════════════════════════════
 
@@ -21,6 +22,15 @@ export function wrapWords(text, max, measure) {
   }
   return rows;
 }
+/** The same rows, evened out: the narrowest `max` that needs no row more, so no last word stands alone. Pure. */
+export function evenWords(text, max, measure) {
+  let rows = wrapWords(text, max, measure);
+  for (;;) {
+    const widest = Math.max(...rows.map(measure)), next = wrapWords(text, widest - 1, measure);
+    if (next.length > rows.length || Math.max(...next.map(measure)) >= widest) return rows;
+    rows = next;
+  }
+}
 
 /**
  * @param {CanvasRenderingContext2D} ctx
@@ -32,7 +42,7 @@ export function drawSpeech(ctx, b, o) {
   ctx.font = '600 ' + o.px + 'px ' + o.family;
   const measure = (s) => (typed ? wt.width(s, 'plate') * k : Math.ceil(ctx.measureText(s).width));
   const lineH = typed ? (wt.height('plate') + 1) * k : Math.round(o.px * 1.25), pad = 4 * k, step = k;
-  const rows = wrapWords(b.text, Math.min(ROW_ART * k, o.width - 2 * pad - 4 - RIGHT_CSS * o.dpr), measure);
+  const rows = evenWords(b.text, Math.min(ROW_ART * k, o.width - 2 * pad - 4 - RIGHT_CSS * o.dpr), measure);
   const w = Math.max(measure(b.who), ...rows.map(measure)) + 2 * pad, h = lineH * (rows.length + 1) + 2 * pad - k, tail = 3 * step;
   const left = Math.max(4, Math.min(o.width - w - RIGHT_CSS * o.dpr, Math.round(b.x - w / 2))), top = Math.max(4, Math.round(b.y - h - tail)), over = top + h + tail <= b.y + 1;
   /* a box with its corners stepped in by one, drawn as three bars; the line's box under the paper's */

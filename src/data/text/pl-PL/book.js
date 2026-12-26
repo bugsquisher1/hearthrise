@@ -356,7 +356,7 @@ export const BOOK = Object.freeze({
   combat_skills: 'Umiejętności bojowe',
   trade_skills: 'Zbieractwo, rzemiosło',
   /* Słowniczek nowej Księgi (src/data/text/book.js) */
-  word_stoke: 'Samospalanie',
+  word_stoke: 'Automatyczne spalanie',
   word_temper: 'Hartowanie',
   word_hunting_block: 'Dodatkowy czas polowania',
   word_tally: 'Zlecenia łowieckie',

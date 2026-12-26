@@ -21,8 +21,9 @@ const line = (el) => el.querySelector(':scope > [data-hs-door]');
 const lineHtml = (words) => '<p class="hh-empty is-on" data-hs-door role="status">' + esc(words) + '</p>';
 
 /** `url`: the window's module at the door's own stamp, never a literal import() (tests/module-preload.mjs). `pick`: its renderer.
- *  `also`: what else it needs before it is built (its stylesheet, ./lazy-sheet.js), as in ./body-loader.js. */
-export function windowDoor(id, url, pick, also = undefined) {
+ *  `also`: what else it needs before it is built (its stylesheet, ./lazy-sheet.js), as in ./body-loader.js.
+ *  `named`: its title until its code has come, where the window's own is not its row's; null keeps the row's. */
+export function windowDoor(id, url, pick, also = undefined, named = undefined) {
   const door = bodyLoader(url, 'controls.loading', also);
   const win = () => (door.body ? pick(door.body) : null);
   const mounts = new Set();   // the shells waiting for a window that opens itself (followWhen)
@@ -50,7 +51,7 @@ export function windowDoor(id, url, pick, also = undefined) {
   /* what else the shell asks a renderer (shell.js onExtra, window-head.js paintHead): the window's own answer, once it has come */
   Object.defineProperty(renderDoor, 'events', { get: () => { const w = win(); return (w && w.events) || []; } });
   renderDoor.inner = (ctx, el) => { const w = shown(el); return w && w.inner ? w.inner(ctx, el) : null; };
-  renderDoor.title = (ctx) => { const w = win(); return w && w.title ? w.title(ctx) : null; };
+  renderDoor.title = (ctx) => { const w = win(); return w ? (w.title ? w.title(ctx) : null) : named ? named(ctx) : null; };
   /** Set by a window that opens itself. @type {(ctx: any, refresh: (id: string) => void) => () => void} */
   renderDoor.follow = undefined;
   /* its code before anyone opens it (renderers.js warmWindows); `refresh` paints it if it was opened meanwhile */

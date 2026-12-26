@@ -2,7 +2,7 @@
 // src/session/flame-sections.js — THE ACCOUNT'S INNER FLAME, AS THE SERVER SENDS IT (the `flame` section, 1063-flame-temper.sql
 //   hr_flame_view, restated by 1074-inner-flame-luck.sql with `hunts`; 21-flame-temper-imbue-loot.md section 1.5).
 //
-//   flameOf(cs)             { level, height, room, luckPm, burnPpm, keep, sellRest, stoke, fuel, hunts } or null (no section: the inner_flame switch
+//   flameOf(cs)             { level, height, room, luckPm, burnPpm, keep, sellRest, burnBones, keepBones, stoke, fuel, hunts } or null (no section: the inner_flame switch
 //                           is off, so nothing shows). height and room are milli-points, burnPpm the share of the height a hunted
 //                           hero-hour burns (parts per million), keep the stoke rule's target ('full' | 'two_thirds' | 'off', null when
 //                           the server sent another word), stoke the rule as the server holds it (sent back whole when one part
@@ -33,6 +33,8 @@ export function flameOf(cs) {
     burnPpm: whole(raw.burn_ppm) ? raw.burn_ppm : null, keep: stoke && STOKE_KEEPS.includes(stoke.keep) ? stoke.keep : null,
     /* the stoke rule's "Sell the rest" (1250-flame-sell-rest.sql: the settle sells the Remains the fire did not take) */
     sellRest: !!stoke && stoke.sell_rest === true, stoke,
+    /* the Bones a hunt's start may burn (3186-hearth-spare-bones.sql): on or off, and how many stay; null while the server names no amount */
+    burnBones: !!stoke && stoke.burn_bones !== false, keepBones: stoke && whole(stoke.keep_bones) ? stoke.keep_bones : null,
     fuel: Object.freeze(fuel), hunts: Object.freeze(hunts) });
 }
 

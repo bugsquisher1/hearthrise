@@ -257,6 +257,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_cache_quote: 'read-only: the caches this hero holds, each one\'s fee, the offer the server holds open and the day\'s count (ground-caches.js askCaches)',
   hr_cache_open: 'one cache opened in town at the fee the read showed; the server re-prices, takes the cache and the fee, draws the offer; refuses quote_changed, offer_open, cache_day_cap (ground-caches.js openCache)',
   hr_cache_pick: 'one thing of the server\'s own open offer kept, by its place in the offer; refuses no_offer, not_offered (ground-caches.js pickOffer)',
+  hr_cache_open_best: 'a pile of caches opened at the fee the read showed, as many as the purse, the day and one press allow, the server keeping the reward worth the most of each; refuses quote_changed, offer_open, item_locked, cache_day_cap (ground-caches.js openBest)',
   hr_cache_open_many: 'a stack under an open plan opened, as many as the purse, the day and one press allow, each pick the plan\'s; refuses no_plan, quote_changed (ground-caches.js openPlanned)',
   hr_guide_quote: 'read-only: the party\'s guide, its shares and the next share\'s price (party-guide.js askGuide)',
   hr_guide_hire: 'gold for one share of the party\'s guide at the fee the read showed; the server re-prices under the party lock, refuses quote_changed (party-guide.js hireGuide)',

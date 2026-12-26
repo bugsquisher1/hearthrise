@@ -14,6 +14,7 @@
 //   node tools/world-art/sewer-ground.mjs --check   the committed paint is this file's
 // mutant-anchors: none — an import tool; tests/world-assets.mjs judges what it writes
 // ════════════════════════════════════════════════════════════════════════
+import { isMain } from '../../tests/_is-main.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodePNG, encodePNG } from './png.mjs';
@@ -240,7 +241,7 @@ export function paintSewer() {
   return { width: W, height: H, data };
 }
 
-if (process.argv[1] && process.argv[1].endsWith('sewer-ground.mjs')) {
+if (isMain(import.meta.url)) {
   const file = join(ROOT, ART_DIR, 'sewer', 'sewer_ground.png'), img = paintSewer();
   if (process.argv.includes('--check')) {
     const same = Buffer.compare(Buffer.from(decodePNG(readFileSync(file)).data), img.data) === 0;

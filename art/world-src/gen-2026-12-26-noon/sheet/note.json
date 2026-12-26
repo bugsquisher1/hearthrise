@@ -1,0 +1,83 @@
+{
+ "calls": {
+  "cw": {
+   "slots_n": 16,
+   "job": "47f22702-3657-44ed-8e8d-540933e6b692",
+   "object": "d833a8e3-1c76-4e85-80f6-cafc0c023ca1",
+   "styles": [
+    "styles/wk_feed_barrel.png",
+    "styles/mc_cask.png",
+    "styles/wk_charred_beams.png"
+   ],
+   "ids": [
+    "lantern_post",
+    "copper_lumps",
+    "green_rocks",
+    "pot_stack",
+    "timber_stack",
+    "pick_barrel",
+    "stew",
+    "bone_heap"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1051,
+   "balance_after_submit": 1051,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "gs": {
+   "slots_n": 16,
+   "job": "7d313852-99ca-485c-9ca2-ccb1d4d1c417",
+   "object": "54d1c587-4d45-47d1-9df4-10e7ea3ecb7a",
+   "styles": [
+    "styles/wk_feed_barrel.png",
+    "styles/mc_cask.png",
+    "styles/wk_charred_beams.png"
+   ],
+   "ids": [
+    "slag_lumps",
+    "mould",
+    "bars",
+    "coal",
+    "vent",
+    "ladle",
+    "broken_crucible",
+    "tong_rack"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1051,
+   "balance_after_submit": 1051,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "hf": {
+   "slots_n": 16,
+   "job": "d0445c4a-1fb3-435c-93fe-42122777272f",
+   "object": "4eb306b1-235b-49e8-8b9f-0357b65acbeb",
+   "styles": [
+    "styles/wk_charred_beams.png",
+    "styles/mg_carved_stone.png",
+    "styles/th_mossy_rocks.png"
+   ],
+   "ids": [
+    "spears",
+    "helm_stake",
+    "grave",
+    "shield_heap",
+    "river_rocks",
+    "cattails",
+    "mud_dead",
+    "cairn"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1051,
+   "balance_after_submit": 1051,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 950
+}

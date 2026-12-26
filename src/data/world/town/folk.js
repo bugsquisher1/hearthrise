@@ -11,7 +11,7 @@
 //                  this tick, twice the life beat (src/data/world/ambient-life.js), so a walker in view
 //                  costs at most this many paints a second, never the frame rate (tests/perf-budget.mjs
 //                  town paints, budget 25)
-//   FOLK_IDLE_FPS  a resting townsperson breathes at this rate (every 4th tick)
+//                  (a resting one breathes at every body's pace: src/render/motion.js)
 //   FOLK_WALK_FPS  its walk clip turns at this rate (every 2nd tick)
 //   FOLK           map id -> its people: { id, body (the person's own sprite in art/world/townsfolk, idle and walk in eight
 //                  facings, drawn as it is: never a hero's outfit, never dyed, never another townsperson's), speed (tiles a second: a
@@ -25,7 +25,6 @@ import { LIFE_BEAT_FPS } from '../ambient-life.js';
 import { at, TOWN_MAP } from './plan.js';
 
 export const FOLK_TICK_HZ = LIFE_BEAT_FPS * 2;
-export const FOLK_IDLE_FPS = LIFE_BEAT_FPS / 2;
 export const FOLK_WALK_FPS = LIFE_BEAT_FPS;
 
 /* one stop of a route, in plan coordinates (town/plan.js) */

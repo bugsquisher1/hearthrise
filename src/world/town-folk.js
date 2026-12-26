@@ -14,9 +14,10 @@
 //   folkExtras(map, sprites)                 -> createWalkScene options: { units } on a map with townsfolk, else {}
 // PURE: no DOM, no window, no G.
 // ════════════════════════════════════════════════════════════════════════
-import { FOLK, FOLK_TICK_HZ, FOLK_IDLE_FPS, FOLK_WALK_FPS } from '../data/world/town/folk.js';
+import { FOLK, FOLK_TICK_HZ, FOLK_WALK_FPS } from '../data/world/town/folk.js';
 import { findPath } from './core/path.js';
 import { diagonalOf } from './core/facing.js';
+import { breathFrame } from '../render/motion.js';
 import { GRIDS } from '../data/world/art-budget.js';
 
 const FOLK_TICK_MS = 1000 / FOLK_TICK_HZ;
@@ -85,9 +86,8 @@ export function createTownFolk(map, sprites, rows = FOLK[map.id] || []) {
         const into = local - leg.from;
         const base = { id: row.body, dye: row.dye, ref: Object.freeze({ folk: row.id }) };
         if (!leg.walk) {
-          const n = frames(row.body, 'idle', leg.face.diag || leg.face.dir);
           return Object.assign(base, { x: leg.at[0], y: leg.at[1], anim: 'idle', dir: leg.face.dir, diag: leg.face.diag,
-            frame: (Math.floor((q * FOLK_IDLE_FPS) / 1000) + who) % n });
+            frame: breathFrame(sprites && sprites[row.body], q, who) || 0 });
         }
         const p = along(leg, into, row.speed);
         const n = frames(row.body, 'walk', p.diag || p.dir);

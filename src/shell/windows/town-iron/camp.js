@@ -66,7 +66,7 @@ const shade = (X, Y) => { const s = pxCanvas(18, 4, (r) => r(0, 0, 18, 4, 'rgba(
 function figure(host, who, dir, X, Y) {
   const f = folk(who, 'idle', dir);
   if (!f) return;
-  const fw = f.image.width / f.n, s = strip(f.image, fw, f.n, X - fw / 2, Y - 58, f.fps);
+  const fw = f.image.width / f.n, s = strip(f.image, fw, f.n, X - fw / 2, Y - 58, f.fps, { at: X, breath: f.breath });
   host.appendChild(shade(X, Y));
   if (s) host.appendChild(s);
 }

@@ -13,6 +13,8 @@ export const LIT_PROPS = Object.freeze({
   gs_furnace: [4.5, 'greenfire'], gs_fire_grate: [1.5, 'greenfire'], cw_great_clamp: [3, 'ember'], cd_kobold_shrine: [3, 'torch'],
   bc_cookpot: [2.5, 'torch'], cd_lamp_hook: [2.5, 'torch'], pf_ember_pile: [1.5, 'ember'], tower_cinders_pile: [1.5, 'ember'],
   cw_small_clamp: [1.5, 'ember'], cd_blue_caps: [1.5, 'bluecap'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
+  /* the Sewer: what the town washed down glows a sickly green, low, under the outfalls and in the caps and slime */
+  sw_outfall: [2.5, 'sludge'], pipe_outflow: [2, 'sludge'], drowned_lantern: [2.5, 'sludge'], sw_moss_mound: [2, 'sludge'], sw_slime_barrel: [2, 'sludge'], sw_sludge_pool: [1.5, 'sludge'],
   havora_cook_spit: [2.5, 'hearth'], havora_cook_cauldron: [2, 'hearth'], havora_bread_oven: [2.5, 'hearth'],
 });
 

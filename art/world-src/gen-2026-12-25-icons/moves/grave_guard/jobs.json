@@ -1,0 +1,57 @@
+{
+ "rot": {
+  "object": "593fa08f-7a68-4a20-8ecb-c28e37424e82",
+  "job": "3daab675-79fa-4624-bfcc-80373ac50973",
+  "words": "A very broad skeleton guard in dusty dark plate armor, a tall carved gray gravestone slab held upright on one arm as a shield, a broken gray stone angel wing on the other shoulder, one short heavy iron mace held low in the other hand.",
+  "seed": 935,
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "bbd33c87-28e9-4905-93c6-b076417d6ff1",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "5f6b6d8a-7b26-4ef6-96b6-13a6b11404ba",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "97704b5f-3f59-4536-bc15-39ff0f7da479",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "06f8d1ef-2d23-4eaa-9895-b9c668302983",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "5fb58476-ede9-4453-be1c-d1147ba6925c",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "76c9cdcc-b1a5-46cf-9f26-736d16ecb6be",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "b6e821bb-95c1-4604-be00-520167116a20",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "733dbaea-c285-45dd-b586-b74b6bdc2718",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "c2889adc-cd51-4432-b257-ce39af50413a",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "5aaada3d-27fc-4db2-a5dc-40c26abaccdc",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "6f2c3703-f5e9-47fa-afde-69d555ea2cf0",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "751cf7c2-3395-45e1-b9e0-02a889455109",
+  "usage": 1
+ }
+}

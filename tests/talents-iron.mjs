@@ -210,13 +210,13 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
       else {
         const left = await said(page, '.itl-left'), tabs = await said(page, '.itl-tabs'), foot = await said(page, '.itl-foot');
-        if (!new RegExp('Road Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
+        if (!new RegExp('Tree Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
         if (!new RegExp('Sword ?' + spentRoad(MID) + ' .*Hearth ?' + spentHearth(MID), 'i').test(tabs)) fails.push('TI-2 the tabs say ' + tabs);
         if (!/Free Until Level 40/i.test(foot) || !/Auto-Allocate.*Off/i.test(foot)) fails.push('TI-2 the foot says ' + foot);
         if (await page.$(W + '.itl-pop')) fails.push('TI-2 a hero that has chosen is asked again: ' + await said(page, '.itl-pop'));
       }
       await ctx.close();
-      /* only Hearth Points wait (every other Level): it opens on the Hearth, and the tab and the hero's face are lit (played 2026-12-25: "Road Points Available 0") */
+      /* only Hearth Points wait (every other Level): it opens on the Hearth, and the tab and the hero's face are lit (played 2026-12-25: "Tree Points Available 0") */
       const h = await start({ mutateEnv: hero(22, talentsAt(22, 'sword', [{ ...autoBuild('sword', 22), hearth: MID.hearth }])) });
       if (!h.up || !(await opened(h.page))) fails.push('TI-2 CONTROL: the window did not open for a hero with Hearth Points');
       else {
@@ -232,7 +232,7 @@ async function checks(overrides, shots, opts) {
         await q.page.waitForTimeout(400);
         const box = await said(q.page, '.itl-pop');
         await shot(q.page, 'talents-iron-refunded');
-        if (!new RegExp('Refunded.*Road Points Available ' + pointsAt(22).road + ' Hearth Points Available ' + pointsAt(22).hearth, 'i').test(box)) fails.push('TI-2 the points given back read ' + box.slice(0, 200));
+        if (!new RegExp('Refunded.*Tree Points Available ' + pointsAt(22).road + ' Hearth Points Available ' + pointsAt(22).hearth, 'i').test(box)) fails.push('TI-2 the points given back read ' + box.slice(0, 200));
         await q.page.keyboard.press('Escape');
         await q.page.waitForTimeout(400);
         if (await q.page.$(W + '.itl-pop')) fails.push('TI-2 the question comes back in the same opening');
@@ -434,7 +434,7 @@ async function checks(overrides, shots, opts) {
         if (!map || r.itl || r.skin || asked.length) fails.push('TI-7 with ' + what + ' the window is not today\'s style: ' + JSON.stringify([map, r, asked]));
         if (r.wide > 1 || r.out.length) fails.push('TI-7 with ' + what + ' the window is cut: ' + JSON.stringify(r));
         if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
-        if (await said(page, '.rw-left') !== 'Road Points ' + LEFT.road + ' Hearth Points ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
+        if (await said(page, '.rw-left') !== 'Tree Points ' + LEFT.road + ' Hearth Points ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
         await page.evaluate((q) => document.querySelector(q).click(), W + at('s|' + FIRST + '|' + STEP));
         await page.waitForTimeout(400);
         await shot(page, 'talents-' + what.replace(/ /g, '-') + '-talent');
@@ -513,7 +513,7 @@ async function checks(overrides, shots, opts) {
         /* the picked Road's own press spends the point, and stands there for the next */
         await press(page, road);
         await shot(page, 'talents-iron-road');
-        if (!/Learn Rank/i.test(await side()) || !/Cost 1 Road Point Points Available 20/i.test(await side()) || takes(s).length) fails.push('TI-11 a picked Road does not offer its rank with its cost: ' + await side());
+        if (!/Learn Rank/i.test(await side()) || !/Cost 1 Tree Point Points Available 20/i.test(await side()) || takes(s).length) fails.push('TI-11 a picked Road does not offer its rank with its cost: ' + await side());
         let last = null;
         for (let k = 1; k <= 3; k++) {
           [last] = await page.evaluate(PLACES, W);

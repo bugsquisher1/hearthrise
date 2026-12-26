@@ -1,0 +1,169 @@
+{
+ "rot": {
+  "object": "9974b644-b807-4338-88aa-773faa896b5a",
+  "job": "f0ae029d-14fb-452b-99b8-0f9a85f8b4ae",
+  "words": "A crab like creature of black slag rock with bright orange molten metal glowing in its back, two hot yellow eyes, big jagged claws and stubby rock legs.",
+  "seed": 701,
+  "usage": 1
+ },
+ "idle east": {
+  "job": "22f2ee94-16ad-4beb-af06-f47412c3a755",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "af6c02dc-0bc1-42a2-981d-30d914fb9ef7",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "04206df8-a0ad-46de-b2a3-a28ef8943841",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "1bbdb5a0-ea5f-4ed7-834c-25a323869737",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "e1633d19-4dc2-4ba9-9367-04bc8a584ad8",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "278b21eb-c458-4ebe-bb44-d602c5558b45",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "94b3bc07-a8bc-4bb9-ab7f-556f9bfe38d5",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "28dc1040-b492-4417-9479-affa2089783c",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "e70ac108-d25b-4b9d-a855-30af98584ad6",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "4ac05029-71fb-4421-8eff-9439b1a09bae",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "b693f5f9-bf30-431b-803c-8ef2ba4d789c",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "7e8f6bfc-e01e-4083-94c0-aa073921e25b",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "1d619e77-fa11-44fc-aab4-1e8e6e4444b2",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "3a8475cc-9bb7-480b-98dd-90444b5dd295",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "45f8255c-4ba1-4867-ae7c-bbe9878a51c3",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "bbb871f8-3792-4eb4-93e3-88e26dbda896",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "6ad32cda-05ef-4fcc-a721-6a69d1e22dd2",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "da26ab5f-583b-4239-b6d5-2a4ea3037624",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "b1cab974-7108-41f1-a93d-fde84fc788b1",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "893ada2e-5c80-4fcc-b7aa-ddec23777b28",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "c0ee3134-5efb-46f0-944b-1d569d679d57",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "aa5bec07-5df5-48ba-bf95-342ade1fbcd0",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "9aa6c128-ee8d-4ed6-8a78-7aca8df546f6",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "bf1a4038-76f3-4811-b8bd-684cb894ed7f",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "b21eb3e0-d7cc-495e-bba6-ab8993875ddc",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "4f4bd4a5-5e13-44e8-944b-56a17185fe68",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "faac9ed5-51f2-408d-8caf-4b33b813e32d",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "f934e3a8-fb10-43eb-b43a-36aa491a6f36",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "214e8c31-bf4a-425a-84f1-ce0899934ce0",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "32b6e98b-5241-4688-9953-fbd7670b092b",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "7ad9afcf-d66b-45df-97bd-0bd93aaa047d",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "33facde9-9ff5-44c5-9a13-69b21baeb2d4",
+  "usage": 1
+ },
+ "death south": {
+  "job": "7482014b-5a66-4fa9-991e-4a5da30167ea",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "356123cf-4e91-47c4-8da6-dce7ef3ab2f3",
+  "usage": 1
+ },
+ "death east": {
+  "job": "a866b0ea-6fd5-41c0-a511-93b66fd4264a",
+  "usage": 1
+ },
+ "death north": {
+  "job": "1b620d71-d431-4f2b-b9be-7950a69259eb",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "f4062df5-0826-43b0-a341-33df51ce7686",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "68884047-1211-4ebe-b656-c4354233bc61",
+  "usage": 1
+ },
+ "death west": {
+  "job": "1928e587-6f9f-44bf-bb3e-83bb1a509614",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "2fb8c83c-7cea-4c00-94c1-63d984e9b11b",
+  "usage": 1
+ }
+}

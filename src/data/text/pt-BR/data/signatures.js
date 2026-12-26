@@ -39,7 +39,7 @@ export const SIGNATURES = {
   'Ferry Pennies': 'Moedas da Balsa',
   'Using a recovery ability while below #% health halves the next hit from each adjacent monster': 'Usar uma habilidade de recuperação com menos de #% de vida reduz pela metade o dano do próximo golpe de cada monstro adjacente',
   'Bannerman\'s Pavise': 'Pavês do Porta-estandarte',
-  'Challenge or Pinning Throw: your party takes #% less damage for #s': 'Desafio ou Arremesso Cravado: seu grupo sofre #% menos dano por # s',
+  'Challenge, Shield Throw or Pinning Throw: your party takes #% less damage for #s': 'Desafio, Arremesso de Escudo ou Arremesso Cravado: seu grupo sofre #% menos dano por # s',
   'Lock-Keeper\'s Chain': 'Corrente do Guarda da Eclusa',
   'Party members take #% less damage while Spring Tide or Held Breath recharges': 'Membros do grupo sofrem #% menos dano enquanto Maré da Primavera ou Fôlego Preso recarrega',
   'Greened Bracers': 'Braçadeiras Esverdeadas',

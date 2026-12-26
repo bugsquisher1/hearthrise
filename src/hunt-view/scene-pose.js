@@ -32,7 +32,7 @@ export function facingOf(dx, dy) {
 /* S15 A BOSS KEEPS ITS FACE IN THE FIGHT, AND NEVER HIDES A HERO: its body is as wide as three tiles, so a foe up and to one side stands beside it,
    not behind. Standing or striking it turns side on to that foe, where its back would show for a whole fight. By sprite class, the tiles from its middle
    to a hero's that keep the hero in sight (stand-aside.js A4). */
-export const BIG_BODIES = Object.freeze({ boss: 1.6, miniboss: 1.4 });
+export const BIG_BODIES = Object.freeze({ boss: 1.6, champion: 1.4, miniboss: 1.4 });
 export const sideOn = (f, big) => (big && f.diag?.[0] === 'n' ? { dir: f.diag[1], diag: null } : f);
 
 /* S13 HOW A HERO STANDS IN A FIGHT (src/data/hunt-motion.js STANCE): an aim-only shooter looses only on the facings its clip raises

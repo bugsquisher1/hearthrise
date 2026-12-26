@@ -466,6 +466,7 @@ const SIGS = Object.freeze({
   old_splinter: { kit: 'skirmisher', bar: ['impale'], does: (e, p, x) => e.type === 'cast' && e.u === x.me && e.how === 'spit' },
   next_of_kin: { kit: 'grimoire', bar: ['slow_rot'], does: (e, p, x) => e.type === 'dmg' && e.u === x.me && e.ability === 'slow_rot' && x.b.some((o) => o.type === 'dmg' && o.u === x.me && o.ability === 'slow_rot' && o.atMs === e.atMs && o.t !== e.t) },
   hags_long_list: { kit: 'grimoire', bar: ['slow_rot', 'last_page'], windowMs: 8000, does: (e, p, x) => e.u === x.me && !x.hero(e.t) && (e.ability === 'last_page' || lays('last_page', 'foe')(e, p, x)) },
+  'bannermans_pavise shield_throw': { kit: 'tank', bar: ['shield_throw'], does: lays('guarded', 'hero'), then: ['taken', less(0)] },
 });
 /* the scene one of them is read in, the same for both sides */
 const sceneFor = (r, seat) => (r.free ? null : (w) => {

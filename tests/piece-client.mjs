@@ -231,6 +231,7 @@ async function pure(base) {
      7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Very Rare Iron Sword (the same 20 item Levels) with Pruning Cut II */
   const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
   tw('a worn Palisade Sword against a Steel Sword of fewer steps (its Trait outweighs better numbers)', { steel_sword: 1 }, 'palisade_sword', null);
+  tw('a worn Palisade Sword against a Fine Steel Sword (30960: more than its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
   tw('a worn Palisade Sword against a Rune Sword of more steps (CONTROL)', { rune_sword: 1 }, 'palisade_sword', 'rune_sword');
   tw('a worn Palisade Sword against a Mithril Sword of more steps (its weapon counted once kept the Palisade Sword on)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);

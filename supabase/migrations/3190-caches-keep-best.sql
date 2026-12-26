@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- 3180-caches-keep-best.sql — A PILE OF CACHES OPENED IN ONE PRESS, THE REWARD WORTH THE MOST KEPT FROM EACH
+-- 3190-caches-keep-best.sql — A PILE OF CACHES OPENED IN ONE PRESS, THE REWARD WORTH THE MOST KEPT FROM EACH
 --   (claude/project-thread-c5090u, 2026-12-26; Tyler, on a button that opens all caches and takes the most valuable item from each: "Yes, add it").
 --
--- STATUS: supabase/migration-notes/3180-caches-keep-best.sql.json. PRE-EA SECURITY LIST: 13-security-list.md S-433.
+-- STATUS: supabase/migration-notes/3190-caches-keep-best.sql.json. PRE-EA SECURITY LIST: 13-security-list.md S-433.
 -- ORDER: after 2345-caches-to-storage.sql (hr_room_split, hr_storage_land and the verbs beside this one). It restates no function. One transaction by the
 --   apply tool; never begin/commit here. EDGE: none. CLIENT: after it.
 --
@@ -34,14 +34,14 @@ begin
 end $mig$;
 
 alter table public.cache_steered add column if not exists asked boolean not null default false;
-comment on column public.cache_steered.asked is '3180-caches-keep-best.sql: opening a pile stopped on this piece for this hero once; it does not stop on it again.';
+comment on column public.cache_steered.asked is '3190-caches-keep-best.sql: opening a pile stopped on this piece for this hero once; it does not stop on it again.';
 
 -- WHY A CACHE'S REWARDS WAIT FOR THE PLAYER: 'rare', 'upgrade' or null. Writes down the upgrade it stopped for, so the caller's subtransaction holds it.
 create or replace function public.hr_cache_asks(p_user uuid, p_slot int, p_cache text, p_offers jsonb)
 returns text language plpgsql volatile set search_path = public, pg_catalog as $fn$
 declare v_item text; v_keys text[]; v_left bigint; h record;
 begin
-  -- CACHES-KEEP-BEST (3180-caches-keep-best.sql). Wider than hr_cache_upgrade_for (what a cache leads to): a piece over a worn Rare of a lower item
+  -- CACHES-KEEP-BEST (3190-caches-keep-best.sql). Wider than hr_cache_upgrade_for (what a cache leads to): a piece over a worn Rare of a lower item
   -- Level is a choice too, and so is one the hero's Level can't wear yet: the window calls it a Future upgrade. A hero whose own bag holds one as good, or a copy lying with another hero or in Storage, is already answered.
   if exists (select 1 from jsonb_array_elements(p_offers) o where o->>'kind' = 'trait') then return 'rare'; end if;
   select c.item_id, c.keys into v_item, v_keys from jsonb_array_elements(p_offers) o join public.hr_cache_rows c on c.cache = p_cache and c.kind = 'gear' and c.item_id = o->>'item'
@@ -87,7 +87,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_key text; v_fee bigint; v_have bigint; v_max int; v_n int := 0; v_id uuid := gen_random_uuid(); v_a jsonb;
   v_offers jsonb; v_one jsonb; v_stop text; v_all jsonb := '[]'::jsonb; v_items jsonb := '{}'::jsonb; v_try jsonb; v_put jsonb; v_coin bigint := 0;
 begin
-  -- CACHES-KEEP-BEST (3180-caches-keep-best.sql): THE PAID PRESS FOR A PILE. Contract and refusals: this file's header.
+  -- CACHES-KEEP-BEST (3190-caches-keep-best.sql): THE PAID PRESS FOR A PILE. Contract and refusals: this file's header.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
   if not public.hr_flag_on('ground_caches') then return jsonb_build_object('ok', false, 'error', 'not_open'); end if;
@@ -182,7 +182,7 @@ end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_cache_open_best';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_cache_open_best', 'p_slot integer, p_item text, p_fee bigint, p_idem uuid', 'authenticated',
-   'added 3180-caches-keep-best.sql: MONEY - opens a pile of caches, keeps the reward worth the most at the Shop from each, and stops on a Rare, an upgrade or no room with the offer open');
+   'added 3190-caches-keep-best.sql: MONEY - opens a pile of caches, keeps the reward worth the most at the Shop from each, and stops on a Rare, an upgrade or no room with the offer open');
 
 -- ── §4 SELF-CHECK, executed and rolled back ──
 -- (a) presses until the pile is gone: every reward kept is the dearest of its three, no Rare is ever kept unasked, each stop leaves its offer, and the purse, the

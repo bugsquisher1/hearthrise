@@ -24,7 +24,7 @@
 //   CC-4  WHO A PIECE IS FOR: a gear offer says who of the company it is an upgrade for (loot-for.js); coin and a Trait piece name none.
 //   CC-5  LIVE PLAY v0.3.36: Open is off during the hunt the server's section names; the panel stays to say a Keep's answer; a sealed cache's
 //         tooltip names opening it.
-//   CC-8  A PILE OPENED IN ONE PRESS (3180): the item and the held fee sent once; why it stopped, what was kept and what went to Storage come back.
+//   CC-8  A PILE OPENED IN ONE PRESS (3190): the item and the held fee sent once; why it stopped, what was kept and what went to Storage come back.
 //   CC-6  AN OPENED CACHE'S PICK SURVIVES A RELOAD (blind player 2026-12-22): a session that never asked asks once from the bag's door and finds the
 //         offer the server holds; a refused read is not asked again at once by the bag's repaints.
 // ════════════════════════════════════════════════════════════════════════
@@ -96,7 +96,7 @@ async function pure(base) {
     await done7;
     if (!/^You kept .+\. Sent to Storage: .+\.$/.test(String(line))) out.push('CC-7 a pick sent to Storage reads ' + JSON.stringify(line));
   }
-  /* CC-8 A PILE (3180): one press sends the item and the held fee, and answers what was opened, why it stopped and what went to Storage */
+  /* CC-8 A PILE (3190): one press sends the item and the held fee, and answers what was opened, why it stopped and what went to Storage */
   sent.length = 0;
   answers.push(ok({ ok: true, version: 10, cache: OPEN, opened: { item: C, n: 7, fee: 7 * 2060, items: { sluice_crust: 4 }, coin: 12360, left: 3, stop: 'upgrade', stored: { sluice_crust: 4 } } }));
   const pile = await GC.openBest(account, cs, C), a8 = (sent[0] || [])[1] || {};

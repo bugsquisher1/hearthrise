@@ -27,14 +27,14 @@
 //        their cap: bag_and_storage_full, nothing moves. Two free spaces in either: two open, and what went to Storage is there and said. A find
 //        already held takes no space; one cache alone opens in its own. The day's inflow limit is asked for the most the caches could hold. A pick
 //        goes to Storage when the bag is full, and with no room there either the offer stays open.
-//   GC-9 KEEP BEST (3180-caches-keep-best.sql): a pile opened in one press keeps from each cache the reward the Shop pays the most for, never a Rare. It
+//   GC-9 KEEP BEST (3190-caches-keep-best.sql): a pile opened in one press keeps from each cache the reward the Shop pays the most for, never a Rare. It
 //        stops with the rewards open on a Rare, on a piece better than any own hero wears (the opener or another; over a worn Rare of a lower item Level too) once
 //        a hero and a piece, and never for one already owned, and on a reward neither the bag nor Storage holds, with what was kept before it safe. It
 //        opens what the purse, the day and one press pay for; a replay, a locked pile, an open offer, another fee and an empty purse move nothing.
 //   GC-8 THE WAIT (2345): gold spent by another hero while a planned press waits: it opens what the purse still pays for, or says insufficient_gold,
 //        and nothing moves.
 //
-// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2120-cache-room.sql supabase/migrations/2321-cache-steer-once.sql supabase/migrations/2345-caches-to-storage.sql supabase/migrations/3180-caches-keep-best.sql
+// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2120-cache-room.sql supabase/migrations/2321-cache-steer-once.sql supabase/migrations/2345-caches-to-storage.sql supabase/migrations/3190-caches-keep-best.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
 // ci-run: node tools/gen-ground-caches.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest

@@ -4,7 +4,7 @@
 // EVERY CACHE THE PARTY HOLDS, OPENED WITHOUT LEAVING THE WINDOW (andyklappa 2026-12-25: a hero to find, a press to open, one to confirm, one to choose and
 // one to keep, for each). The strip on top holds each own hero's caches; pressing one puts it on the stone with its price and what may be inside. Open pays
 // for it, and Open All pays for one, waits for the choice, then opens the next, until none is left. QUICK OPEN (Tyler 2026-12-26: 14 of 15 accounts held 8 to
-// 230) asks once with the total, then the server opens the pile and keeps the reward worth the most at the Shop from each (3180-caches-keep-best.sql); a Rare or an
+// 230) asks once with the total, then the server opens the pile and keeps the reward worth the most at the Shop from each (3190-caches-keep-best.sql); a Rare or an
 // upgrade stops it, its rewards up to choose from, and the choice starts it again. Each reward says which heroes it is an upgrade for. THE
 // PRESS ON A REWARD KEEPS IT: there is no second one. What was kept stands under the stone between two caches, and at the end. Closing never costs anything: a sealed cache stays in its
 // bag, and an opened one keeps the same three rewards on the server until one is chosen, a reload included.

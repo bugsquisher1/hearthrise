@@ -7,7 +7,7 @@
 //   cachesOf(cs)   { loading, off, why, q }, q { caches: { item: { fee, coin } }, offer: { id, item, offers } or null, day: { done, max }, press }
 //   openCache(account, cs, item)       ONE hr_cache_open at the fee the held quote shows
 //   pickOffer(account, cs, n)          ONE hr_cache_pick: offer `n` of the one the server holds
-//   openBest(account, cs, item)        ONE hr_cache_open_best (3180-caches-keep-best.sql): up to a press of one stack, the reward worth the most at the
+//   openBest(account, cs, item)        ONE hr_cache_open_best (3190-caches-keep-best.sql): up to a press of one stack, the reward worth the most at the
 //                                      Shop kept from each; `opened.stop` says why the last one waits for the player: rare, upgrade or room
 //   openPlanned(account, cs)           ONE hr_cache_open_many for each cache the bag holds under an open plan, at the held quote's fee
 // An ok answer IS the character (rule 11) and its `cache` the fresh quote; a refusal's quote takes the held one's place before its words are

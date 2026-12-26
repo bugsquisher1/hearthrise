@@ -73,6 +73,10 @@
 //   WC-15 NO WINDOW MOVES THE TOWN (Tyler 2026-12-25, "I really fucking hate this camera shift when i open and close windows in town"), ?ui=iron: every
 //         window there is, opened, switched and closed at the Hearth with the party out hunting at 2560x1271, 1911x936 and 1366x768, on the shore at
 //         1911x936 and in the Westwood's corner (Chat's own) at 1366x768, never moves a drawn frame; the hero's next step still takes the room a closed Chat gave back
+//   WC-16 A HERO IN TRAINING, THE TOWN AND ITS PANELS STILL (Tyler 2026-12-26, "this is the problem i'm having with the camera man"), ?ui=iron: four
+//         heroes training at 1912x962, the server answering through all of it: Heroes opened and closed, Chat pressed and dragged, abilities hovered,
+//         another hero picked. The town never moves, and the training bar, its panel and Tasks stand in every drawn frame where they stood; a session
+//         that starts and ends on screen moves no town either
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Windows, camera and right-click (play.html)"):
 //  WINDOWS, CAMERA AND RIGHT-CLICK (Tyler's playtest, 2026-10-18): the X
@@ -708,12 +712,78 @@ async function townStandsStill(browser, base) {
   return fails;
 }
 
+/* ── WC-16: A HERO IN TRAINING (see the header) ── each server answer hid the training bar and its panel, and the next press of a window brought them
+   back, Tasks stepping aside each time. Read every frame: a panel gone for one frame is the flicker. */
+const TRAINING_PANELS = ['hunt-topbar', 'analyzer', 'tally'];   // tally: the Tasks list
+const trainingEnv = (slot, skill = 'defense') => {
+  const e = Object.assign(huntEnvFor(0, 'A'), { name: PARTY[slot][0], hero_slots: [0, 1, 2, 3] }), id = 'training_yard_' + skill;
+  delete e.party;
+  e.tally = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 4, target: 120, keep: false, done: false }], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [] };
+  e.state.active_id = id;
+  e.hunt = Object.assign({}, e.hunt, { hunt_id: id, hero: Object.assign({}, e.hunt.hero, { unit: 1 }), pose: { at_ms: e.hunt.pose.at_ms, units: [{ u: 1, side: 'hero', x: 1, y: 1 }] } });
+  return e;
+};
+async function trainingStands(browser, base) {
+  const fails = [], tag = 'WC-16 [1912x962]', [hx, hy] = HEARTH_STAND, at = (x) => Object.assign({}, STAND, { station: 'hearth_square', x, y: hy, gx: x, gy: hy, at: [x, hy] });
+  const more = { env: { 0: trainingEnv(0), 1: trainingEnv(1), 2: trainingEnv(2), 3: trainingEnv(3) }, stands: { 0: at(hx), 1: at(hx + 1), 2: at(hx + 2), 3: at(hx + 3) } };
+  const { ctx, page, errors, up, s } = await playOne(browser, base, { width: 1912, height: 962 }, null, more.stands[0], true, more);
+  const answer = async (slot, env) => { const e = Object.assign(clone(env), { version: ++s.version }); await page.evaluate(([topic, v]) => window.__hub.send(topic, { t: 'state', frame: v.version, env: v }), ['hr:' + UID + ':' + slot, e]); };
+  /* every frame while `act` runs and 500 ms on, an answer of the server each 120 ms: how far the town moved, and each panel's places (`gone` a frame without it) */
+  const watched = async (act) => {
+    await page.evaluate((ids) => {
+      const c = window.__still = { x: [], y: [], at: Object.fromEntries(ids.map((id) => [id, []])), on: true };
+      const read = () => {
+        const p = window.__world && window.__world.screenOf(0, 0);
+        if (p) { c.x.push(p.x); c.y.push(p.y); }
+        for (const id of ids) { const e = document.querySelector('[data-hs-widget="' + id + '"]'), r = e && e.getBoundingClientRect(), v = r && r.width > 0 ? Math.round(r.left) + ',' + Math.round(r.top) : 'gone'; if (!c.at[id].includes(v)) c.at[id].push(v); }
+        if (c.on) requestAnimationFrame(read);
+      };
+      read();
+    }, TRAINING_PANELS);
+    let on = true;
+    const answers = (async () => { while (on) { await answer(0, s.env[0]); await page.waitForTimeout(120); } })();
+    try { await act(); await page.waitForTimeout(500); } finally { on = false; await answers; }
+    return page.evaluate(() => { const c = window.__still; c.on = false; const far = (v) => Math.round((Math.max(...v) - Math.min(...v)) * 10) / 10; return { x: far(c.x), y: far(c.y), n: c.x.length, at: c.at }; });
+  };
+  const still = (m, what, panels = 'still') => {   // `beside`: a window that opens may push a panel aside, or lie on Tasks
+    if (m.n < 5) fails.push('HARNESS ' + tag + ' drew ' + m.n + ' frames: ' + what);
+    if (m.x || m.y) fails.push(tag + ' the town moved ' + m.x + ', ' + m.y + ' px: ' + what);
+    if (panels) for (const id of TRAINING_PANELS) if (panels === 'beside' ? id !== 'tally' && m.at[id].includes('gone') : m.at[id].length > 1) fails.push(tag + ' the ' + id + ' panel came and went or moved (' + m.at[id].slice(0, 4).join(' / ') + '): ' + what);
+  };
+  try {
+    if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && document.querySelectorAll('.char-tab[data-slot]').length > 3, null, 20000))) { fails.push('HARNESS ' + tag + ' the town did not mount with four heroes'); return fails; }
+    await page.waitForTimeout(1500);
+    await page.click('.hk-tasks-go');
+    await page.waitForTimeout(400);
+    for (const id of TRAINING_PANELS) if (!(await page.evaluate((q) => !!document.querySelector('[data-hs-widget="' + q + '"]'), id))) fails.push('HARNESS ' + tag + ' no ' + id + ' panel while the hero trains');
+    still(await watched(() => page.waitForTimeout(600)), 'the server answered');
+    for (const id of ['party', 'inventory', 'character']) {
+      still(await watched(() => page.evaluate((w) => window.__wm().open(w), id)), id + ' opened', 'beside');
+      still(await watched(() => page.evaluate((w) => window.__wm().close(w), id)), id + ' closed', 'beside');
+    }
+    await page.evaluate(() => window.__wm().open('chat'));
+    await page.waitForTimeout(400);
+    const head = await page.locator('[data-hs-win="chat"] .hk-head').first().boundingBox();
+    if (!head) fails.push('HARNESS ' + tag + ' Chat is not open');
+    else {
+      const x = head.x + head.width * 0.8, y = head.y + head.height / 2;
+      for (const [dx, dy] of [[0, 0], [40, -120], [0, 0]]) still(await watched(async () => { await page.mouse.move(x, y); await page.mouse.down(); if (dx || dy) await page.mouse.move(x + dx, y + dy, { steps: 8 }); await page.mouse.up(); }), dx ? 'Chat dragged' : 'Chat pressed');
+    }
+    const bar = await page.locator('[data-hs-widget="action-bar"]').first().boundingBox();
+    still(await watched(async () => { for (let i = 1; i < 6; i++) { await page.mouse.move(bar.x + bar.width * i / 6, bar.y + bar.height * 0.6); await page.waitForTimeout(120); } await page.mouse.move(900, 300); }), 'abilities hovered');
+    for (const env of [townEnvFor(0), trainingEnv(0, 'melee')]) still(await watched(async () => { s.env[0] = Object.assign(env, { hero_slots: [0, 1, 2, 3] }); }), 'the training ' + (env.hunt ? 'began' : 'ended'), '');
+    still(await watched(() => page.waitForTimeout(400)), 'the server answered after a new training began');
+    if (errors.length) fails.push(tag + ' console errors: ' + errors.slice(0, 3).join(' | '));
+  } finally { await ctx.close().catch(() => {}); }
+  return fails;
+}
+
 /* THE PAGES, AND THE RULES EACH READS. A mutant runs the pages of the rules its name tags (pagesOf), the plain run and the clean control
    all of them: every mutant ran every page, about 37 s each on CI, 17 of in-page-2's 28 minutes (run 42096671527), so the job's full
    sweep never finished and the next run swept in full again. */
 const PAGES_OF = { 'WC-1': ['wide'], 'WC-2': ['wide'], 'WC-5': ['wide'], 'WC-5b': ['wide'], 'WC-3': ['desk'], 'WC-4': ['desk'], 'WC-6': ['desk', 'bar'],
-  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'], 'WC-15': ['still'] };
-const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus', 'still'];
+  'WC-7': ['hunt'], 'WC-8': ['zoom'], 'WC-9': ['viewer'], 'WC-10': ['box'], 'WC-11': ['void'], 'WC-12': ['hearth'], 'WC-13': ['fight'], 'WC-14': ['menus'], 'WC-15': ['still'], 'WC-16': ['train'] };
+const PAGES = ['wide', 'desk', 'bar', 'hunt', 'zoom', 'viewer', 'box', 'void', 'hearth', 'fight', 'menus', 'still', 'train'];
 /** The pages a mutant's tagged rules read; null when a name tags none, or one no page reads (main refuses those as HARNESS). */
 function pagesOf(name) {
   const tags = String(name).match(/\bWC-\d+b?\b/g) || [];
@@ -932,6 +1002,7 @@ async function checks(overrides, pages = null) {
     if (on('fight')) fails.push(...(await fightInView(browser, base)));   // WC-13
     if (on('menus')) fails.push(...(await stillInMenus(browser, base)));  // WC-14
     if (on('still')) fails.push(...(await townStandsStill(browser, base)));  // WC-15
+    if (on('train')) fails.push(...(await trainingStands(browser, base)));  // WC-16
   } catch (e) {
     /* a step that threw is HARNESS, never a rule (2026-10-22, tests/_mutant-verdict.mjs) */
     fails.push(harnessFail('a page step', e));
@@ -1220,6 +1291,7 @@ const MUTANTS = [
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],
   ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
   ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', '(hunt || fresh || was !== stood)', '(hunt || fresh)'],
+  ['each server answer hides a training hero\'s panels until the next press (WC-16)', 'src/world/world-boot.js', "turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');", "turn.aim(activityOf(view()) ? 'hunt' : 'town');"],
   ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
 ];
 

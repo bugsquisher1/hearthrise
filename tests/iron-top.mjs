@@ -855,12 +855,12 @@ async function turnRule({ fails, open, shot }) {
   const never = await o.page.evaluate(async () => {
     const { createSceneTurn, COMING_MAX_MS } = await import('/src/world/scene-turn.js'), panel = document.createElement('div'), names = [], out = [];
     let at = 1;
-    const turn = createSceneTurn({ panel, name: (sc) => names.push(sc.kind), onScene: () => {}, now: () => at });
+    const turn = createSceneTurn({ panel, name: (sc) => names.push(sc.kind), onScene: () => names.push('panels'), now: () => at });
     turn.aim('town'); turn.route({ kind: 'town' });
     for (const t of [1, COMING_MAX_MS, COMING_MAX_MS + 1]) { at = t; turn.aim('hunt'); out.push(panel.hasAttribute('data-coming')); }
     return out.concat(names).join();
   });
-  if (never !== 'true,true,false,town') fails.push('IT-22 a ground that never loads keeps the hunt\'s panels away: ' + never);
+  if (never !== 'true,true,false,town,panels') fails.push('IT-22 a ground that never loads keeps the hunt\'s panels away: ' + never);
   o.s.onCall = (name) => { if (name === 'hr_hunt_enter') { Object.assign(o.s.env, clone(hunt)); held = true; } };
   await o.page.evaluate(() => {
     const L = window.__turn = [], small = document.createElement('canvas'), g = small.getContext('2d', { willReadFrequently: true }), seen = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };
@@ -1476,6 +1476,7 @@ const MUTANTS = [
   ['IT-22 the hunt\'s panels do not wait for its ground (H105)', 'src/app/world-pane.js', " && !pane.hasAttribute('data-coming');", ';'],
   ['IT-22 the page is named before the ground is drawn (H105)', 'src/world/scene-turn.js', 'if (!waits || !named) turn(sc);', 'turn(sc);'],
   ['IT-22 Hunts turns to the hunt over the town (H105)', 'src/shell/windows/hunts.js', "if (iron && now && !sc.nowShown && !sc.opened &&", 'if (false &&'],
+  ['IT-22 the panels held back wait for the next press to come back', 'src/world/scene-turn.js', 'if (over) onScene();', ''],
   ['IT-22 a ground that never loads keeps the panels away (H105)', 'src/world/scene-turn.js', 'on && now() - from < COMING_MAX_MS', 'on'],
   ['IT-19 the slain hero\'s whole line falls under its bars', 'src/shell/widgets/party-panel.js', 'card && fellSeat(seen) ? drawnHud().slainWord() : words', 'words'],
   ['IT-1 a resting hero shows no Stamina', 'src/shell/widgets/iron-top.js', "cls(tab, 'is-resting', rests);", "cls(tab, 'is-resting', false);"],

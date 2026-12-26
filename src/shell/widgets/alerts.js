@@ -102,8 +102,8 @@ function addSeal(row, a) {
   row.parts.push(a);
   row.keys.push(a.key);
   if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
-  const names = [...new Set(row.parts.map((p) => p.hero))], places = [...new Set(row.parts.map((p) => p.place))], n = row.parts.length;
-  row.find = { ...row.find, name: t('summary.rp_seal', { count: n, n: String(n), rarity: standingWord(a.piece) }), lead: names.join(', ') + (places.length === 1 && places[0] ? ' · ' + places[0] : '') };
+  const names = [...new Set(row.parts.map((p) => p.hero))], n = row.parts.length;
+  row.find = { ...row.find, name: t('summary.rp_seal', { count: n, n: String(n), rarity: standingWord(a.piece) }), lead: names.join(', ') };
   row.text = row.find.name;
 }
 

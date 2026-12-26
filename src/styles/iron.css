@@ -1052,14 +1052,14 @@
 /* the square of unopened Rares on the return card (the Inventory's own is iron-inventory.css): the seal is drawn over the whole socket */
 :root[data-ui="iron"] .ir-seal .m-socket { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .rr-square[hidden] { display: none; }
-/* A FIND: its own wax seal (or the piece) on the plate, hero and ground over the name (widgets/alerts.js `is-find`). A Rare shows the seal's disc,
+/* A FIND: its own wax seal (or the piece) on the plate, the hero under the name (widgets/alerts.js `is-find`). A Rare shows the seal's disc,
    its ribbon under the plate; a Very Rare or a Signature (`is-big`) the whole seal and larger words. Just found, the seal is stamped on and one
    band of its light crosses the plate, in whole steps (owner 2026-12-26: "the rare seal notification deserves more excitement") */
-:root[data-ui="iron"] .hw-alert.is-find { display: grid; grid-template: 'seal name name' auto 'seal lead go' auto 'seal traits traits' auto 'seal note note' auto / auto 1fr auto; align-items: center; gap: 0 calc(5 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-alert.is-find { display: grid; grid-template: 'seal name name' auto 'seal lead go' auto 'seal traits share' auto 'seal note note' auto / auto 1fr auto; align-items: center; gap: 0 calc(5 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-alert.is-find > .hw-alert-glyph { grid-area: seal; }
 :root[data-ui="iron"] .hw-alert.is-find > .hw-alert-text { display: contents; }
 :root[data-ui="iron"] .hw-alert.is-find > .hw-alert-do { grid-area: go; min-height: 0; height: calc(15 * var(--m-ap)); padding-block: 0; }
-:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-share { grid-column: 2 / -1; justify-self: end; }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-share { grid-area: share; justify-self: end; min-height: 0; height: calc(15 * var(--m-ap)); padding-block: 0; margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hw-alert.is-find .hw-find-name { grid-area: name; padding-right: calc(9 * var(--m-ap)); font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
 :root[data-ui="iron"] .hw-alert.is-find .hw-find-lead { grid-area: lead; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
 :root[data-ui="iron"] .hw-alert.is-find .hw-find-traits { grid-area: traits; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--std-ink); }

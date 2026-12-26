@@ -103,10 +103,10 @@ export const SEAL_FALL = Object.freeze({
    whoever stands there, so it never covers the fight. */
 const light = (o) => Object.freeze(o);
 export const MOMENT_LIGHT = Object.freeze({
-  rare: light({ tall: 40, wide: 6, riseMs: 260, holdMs: 1500, motes: 3, ring: 18 }),
-  level: light({ tall: 54, wide: 9, riseMs: 320, holdMs: 1300, motes: 5, ring: 26 }),
-  epic: light({ tall: 66, wide: 8, riseMs: 420, holdMs: 4600, motes: 5, ring: 26 }),
-  unique: light({ tall: 92, wide: 11, riseMs: 600, holdMs: 4600, motes: 8, ring: 36 }),
+  rare: light({ tall: 58, wide: 9, riseMs: 260, holdMs: 1700, motes: 4, ring: 22 }),
+  level: light({ tall: 88, wide: 17, riseMs: 320, holdMs: 1500, motes: 8, ring: 34 }),
+  epic: light({ tall: 84, wide: 12, riseMs: 420, holdMs: 4600, motes: 5, ring: 26 }),
+  unique: light({ tall: 112, wide: 15, riseMs: 600, holdMs: 4600, motes: 8, ring: 36 }),
 });
 export const MOMENT_FADE_MS = 500, MOMENT_RING_MS = 560;
 

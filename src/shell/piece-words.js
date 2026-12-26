@@ -20,7 +20,7 @@
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
 //                         `cue`: every find chimes as it falls, a rarer one longer (sounds.js `rare`, `find`, `signature`; owner 2026-12-26: a
-//                         Rare seal went by in silence), and `find` is its words in lines (hero and ground, the Seal), drawn large by
+//                         Rare seal went by in silence), and `find` is its words in lines (the hero, the Seal), drawn large by
 //                         widgets/alerts.js, largest for a big find (isBigFind). A sealed find's press opens the Hunt Report on its Seal;
 //                         one found opened (Auto-Open Seals) reads its standing and hero, its name and its Traits there
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
@@ -119,7 +119,7 @@ export function pieceNewsOf(cs, told, who, nowMs) {
     id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
     /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
     ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: reportWord(),
-      cue: findCue(p), find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } }
+      cue: findCue(p), find: { lead: who, name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } }
       : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
         cue: findCue(p), find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } }),
     hero: who, place, at: p.atMs }; });

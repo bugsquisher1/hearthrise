@@ -2,6 +2,8 @@
 
 **Twój tank może zostać przewrócony.** Ciężki cios Osiłka może przewrócić tanka na 1,5 sekundy, najwyżej raz na 20 sekund. Najbliższy inny bohater w roli Tanka, DPS wręcz lub Drugiego Tanka zyskuje wtedy efekt „Na pierwszej linii” na 20 sekund: podstawowe ataki są szybsze o 100%, a otrzymywane obrażenia mniejsze o 7%. Do 2 wrogów atakujących tanka zwraca się przeciwko temu bohaterowi. Przerwanie ciosu lub użycie zdolności „Nieugięta Postawa” zapobiega przewróceniu. Nie dzieje się to w walkach z Bossem świata ani bossem klanu.
 
+**Trzy nowe zdolności ostateczne.** Z Nawiązką jest w drzewku talentów Dom Bramny, Powalenie w Oblężeniu, a Wszyscy Razem w Przepatrywaczu. Każda odblokowuje się przy ósmym punkcie w swoim drzewku. Dodaj ją do paska akcji z okna Talentów.
+
 **Znajdź zdolność ostateczną swojej broni.** W Talentach ma teraz złotą ramkę i własną nazwę. Kliknij ją, aby zobaczyć, co robi i czego wymaga, a potem kliknij Zaplanuj build, aby wypróbować build z tą zdolnością.
 
 **Większe okna Pracy i Sklepu.** Na szerokim ekranie oba okna korzystają teraz z miejsca po bokach. Praca pokazuje więcej bez przewijania, a Sklep podczas polowania pokazuje ponad dwa razy więcej przedmiotów na ekranie o szerokości 1920 pikseli.

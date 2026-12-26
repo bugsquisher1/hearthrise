@@ -1368,7 +1368,7 @@ async function pureRules(M, base) {
        second press; beside a friend's seat the hero on screen alone, as ever */
     const bar = async (account, cs) => {
       log.length = 0;
-      const dom = fakeDom(), btn = dom.el.querySelector('.is-leave'), ctx = { character: cs, account, now: () => 0, wm: { openIds: () => [], rows: () => [] } };
+      const dom = fakeDom(), btn = dom.el.querySelector('.is-leave'), ctx = { character: cs, account, now: () => 0, wm: { openIds: () => [], isOpen: () => false, rows: () => [] } };
       M.TB.renderHuntTopbar.patch(dom.el, ctx);
       const own = btn.querySelector('.ht-leave-own'), word = own.hidden ? '-' : own.textContent;
       await M.TB.renderHuntTopbar.act(ctx, dom.el, 'leave', { type: 'click' }, btn);

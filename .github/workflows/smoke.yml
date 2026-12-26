@@ -4527,6 +4527,13 @@ jobs:
         run: |
           node tests/button-system.mjs
           node tools/mutant-gate.mjs node tests/button-system.mjs --selftest
+      # tests/calm-breath.mjs
+      - name: Nobody bounces - a standing body breathes slowly, a walk is a walk, and a person's idle is their own still
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/calm-breath.mjs
+          node tools/mutant-gate.mjs node tests/calm-breath.mjs --mutate
       # tests/captcha.mjs
       - name: Security check at sign-in - one pass a press, off without a key, never a locked door
         if: ${{ !cancelled() }}

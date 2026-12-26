@@ -4275,9 +4275,9 @@ const DB_ARMS = {
     }
     /* ONE and THREE spaces left: the hunt ends on the drop that takes the last (three: a kind already sent takes no second space). PLACED: Storage has two
        spaces and holds every drop already, so nothing takes a space and the hunt goes on, as with none left at all (FULL). MIXED: two spaces in the bag, none in Storage, which
-       holds Bones and Wolf Pelt: the wolf's three drops fill the bag past it, the two that have a place take no space of it, and the second kind without one ends it */
+       holds Bones and Raw Rat Meat: the drops fill the bag past it, the two that have a place take no space of it, and the second kind without one ends it */
     for (const [name, free, placed, mixed] of [['LAST', 1], ['THREE', 3], ['PLACED', 2, true], ['FULL', 0, true], ['MIXED', 0, true, true]]) {
-    const kept = [...new Set(drops)].filter((id, i) => !mixed || i % 2 === 1);
+    const kept = [...new Set(drops)].filter((id) => !mixed || id === 'bones' || id === 'raw_rat_meat');   // by name: a kind added to the rat's drops moved every second one (2026-12-26)
     const room = await setup(placed ? null : free, mixed ? 2 : 1);
     if (placed) { await db.query('insert into public.account_bank (user_id, item_id, qty) select $1, unnest($2::text[]), 1', [UID, kept]); await storageWith(db, UID, free, drops); }
     await db.query('savepoint bag_room');

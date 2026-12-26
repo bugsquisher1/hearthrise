@@ -322,7 +322,7 @@ export function createHuntScene(o) {
     const { dir, diag } = facingOf(0, 1);
     const name = read.huntName || t('battle.the_hunt');
     return { id, unit, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye, glow: read.glow,
-      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(clips.idle, now, Math.max(0, unit)),
+      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(book.sprite(id), now, Math.max(0, unit)),
       plate: { text: left > 0 ? t('battle.walking_to_s', { name, left: Math.ceil(left / 1000) }) : (m && m.name) || t('battle.hero'), kind: 'self' } };
   }
 
@@ -414,7 +414,7 @@ export function createHuntScene(o) {
     const walk = clips.walk, air = hops.get(u); ({ x, y } = heldAt(air, now, x, y));   // drawn in by a fire (big-moves.js)
     const moving = walks && !under && !!walk;
     /* VW-11: the walk frame advances with distance walked, at the clip's fps when moving at the playback speed. */
-    let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);
+    let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(book.sprite(id), now, u);
     let anim = corpse ? corpse.anim : moving ? 'walk' : clips.idle ? 'idle' : walk ? 'walk' : 'idle';
     /* A STANDING unit plays the one-shot its events give it (clip-hook.js): a wind-up, a swing, a flinch, or 1 art px of recoil. */
     let shot = !under && !walks ? windAt(winds, book, u, id, now, { dir, diag, hx, hy }) || hook.clipAt(u, id, slides && act ? Math.min(now, act.w.end - 1) : now, act, { dir, diag, hx, hy }) : null;

@@ -15,6 +15,7 @@ import { heldImage } from '../../render/images.js';
 import { loadAtlasSet } from '../../world/atlas.js';
 import { SQUARE, FIRE, LAMPS, NIGHT, WARM, STRENGTHS, lightAt, lampField, litSquare, lampGlows } from './scene-light.js';
 import { loadFigures, edged, FRAME } from './figures.js';
+import { breathAt } from '../../render/motion.js';
 
 const ART = 'assets/ui/iron/door/';
 const FRAME_MS = 33, CALM_MS = 400;
@@ -144,7 +145,7 @@ export function createScene(win, version) {
     if (f.y - f.cy > 1) return ['walk', 's', Math.floor(now / 125)];
     /* a hero at the fire looks round now and then */
     const glance = f.dir === 'n' && (now / 1000 + f.ph * 6.1) % 17 < 2.2;
-    return ['idle', glance ? (f.x < 800 ? 'se' : 'sw') : f.dir, Math.floor(now / 200 + f.ph)];
+    return ['idle', glance ? (f.x < 800 ? 'se' : 'sw') : f.dir, breathAt(now + f.ph * 1000)];
   }
   function drawHero(g, f, now) {
     f.cx += (f.x - f.cx) * 0.16; f.cy += (f.y - f.cy) * 0.16;

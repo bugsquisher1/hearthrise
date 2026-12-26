@@ -252,7 +252,7 @@ async function wardrobeRules(open, shot, fails) {
     await pick(PLACE);
     if (sets().length) fails.push('LO-8 picking sent ' + JSON.stringify(sets()));
     /* the figure breathes, so one picture after a press differs from one before it by itself: every breath of the back is seen first, and none comes back */
-    const breaths = async () => { const seen = new Set(); for (let i = 0; i < 12; i++) { seen.add(await page.$eval(S + '.sp-back', (c) => c.toDataURL())); await page.waitForTimeout(110); } return seen; }, before = await breaths();
+    const breaths = async () => { const seen = new Set(); for (let i = 0; i < 20; i++) { seen.add(await page.$eval(S + '.sp-back', (c) => c.toDataURL())); await page.waitForTimeout(200); } return seen; }, before = await breaths();
     await page.click(S + '[data-hs-act="wd-turn"]');
     await page.waitForTimeout(150);
     if ([...(await breaths())].some((x) => before.has(x))) fails.push('LO-8 Turn did not turn the figure in the mirror');

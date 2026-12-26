@@ -2500,7 +2500,7 @@ const MUTANTS = [
   ['a mate\'s end asks for a start point besides (LV-44)', 'src/session/live-link.js', '    if (asked === true && this._end !== null) this.want = false;', '    if (false) this.want = false;', /^LV-44: a mate's end the server/],
   ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;\n', '', /^LV-44: the end outlived/],
   /* Tyler 2026-12-23: a boss's death on screen is saved then (LV-44b) */
-  ['a boss killed waits for the ordinary poll (LV-44b)', 'src/session/live-link.js', '    this._noteBoss(now);\n', '', /^LV-44b: \(.*his death was asked/],
+  ['a boss killed waits for the ordinary poll (LV-44b)', 'src/session/live-link.js', '    this._noteBoss(now);', '', /^LV-44b: \(.*his death was asked/],
   ['a boss killed inside the floor waits it out (LV-44b)', 'src/session/live-link.js', "this._bossLook ? 'end' : on;", 'this._bossLook ? on : on;', /^LV-44b: \(a mate saved.*(told of the save|took the asks)/],
   ['a boss\'s save is asked for again and again (LV-44b)', 'src/session/live-link.js', '    if (this.settledToMs > this._boss) {', '    if (false) {', /^LV-44b: \(.*came in the/],
   ['a boss killed is asked about at every frame (LV-44b)', 'src/session/live-link.js', 'if (at === null || at === this._bossNoted || now < at) return;', 'if (at === null || now < at) return;', /^LV-44b: /],
@@ -2538,7 +2538,7 @@ const MUTANTS = [
   ['a read carries no clock (LV-0)', 'src/session/character-session.js', '      if (Number.isSafeInteger(ms)) this.timeline.ingest({ serverNowMs: ms }, this._now());\n    }\n    const h = this.read', '    }\n    const h = this.read', /^LV-0/],
   ['no stand-in before the first swing (LV-1)', 'src/hunt-view/scene.js', '    if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);', '', /^LV-1/],
   /* NOTHING RUNS ON THE SPOT (Tyler 2026-12-08): the stand-in walking out the travel at the entrance, and a standing unit drawn walking */
-  ['the stand-in runs on the spot at the entrance (LV-1)', 'src/hunt-view/scene.js', "      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(clips.idle, now, Math.max(0, unit)),", "      anim: 'walk', frame: Math.floor(now / 125),", /^LV-1: the hero ran on the spot/],
+  ['the stand-in runs on the spot at the entrance (LV-1)', 'src/hunt-view/scene.js', "      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(book.sprite(id), now, Math.max(0, unit)),", "      anim: 'walk', frame: Math.floor(now / 125),", /^LV-1: the hero ran on the spot/],
   ['a standing unit plays its walk (LV-1)', 'src/hunt-view/scene.js', '    const moving = walks && !under && !!walk;', '    const moving = !under && !!walk;', /^LV-1: a unit played its walk on a spot/],
   /* Sentry JAVASCRIPT-4C: a hunt this build cannot predict never throws in the frame loop and falls back (LV-28). */
   ['a start point naming an unknown monster is run, and a swing that throws escapes (LV-28)', 'src/hunt-view/live-engine.js',

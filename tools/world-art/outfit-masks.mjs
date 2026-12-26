@@ -70,6 +70,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 import { hsv, materialOf } from './material.mjs';
 import { WEAPON_MASKS, NO_WEAPON, weaponFrame } from './weapon-masks.mjs';
 import { WARDROBE_LOOKS } from './wardrobe-looks.mjs';
+import { isLift, liftRow, raised } from './calm-breath.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Hero set -> its mask set (src/data/world/atlas-sets.js MASK_SETS, read the other way). */
@@ -502,38 +503,38 @@ export function cellsOf(sc, [fw, fh]) {
 const sidecarOf = (root, set, sprite) => JSON.parse(readFileSync(join(root, dirOf(set), sprite + '.json'), 'utf8'));
 const FRAME = [64, 64];
 
-/** One outfit's mask sheet, the same size and layout as its source sheet. PURE over its inputs. */
-export function maskSheet(sheet, sc, spec, outfit) {
-  const out = createImage(sheet.width, sheet.height);
+/* A calm breath is the still moved (calm-breath.mjs), so its dye and its weapon are the still's moved by the same rows: `paint(cell)` answers a cell's own keys, painted on a frame of its own. */
+function paintCells(sheet, sc, paint) {
+  const out = createImage(sheet.width, sheet.height), [fw, fh] = FRAME;
+  let still = null, stillKeys = null;
   for (const cell of cellsOf(sc, FRAME)) {
-    const frame = crop(sheet, cell.x, cell.y, FRAME[0], FRAME[1]);
-    /* a colour-ruled look's dye never reaches its weapon: the weapon key is cut out of every region; a hooded look reads the key to tell the staff's foot from a boot */
-    const weapon = (spec.colours || spec.hooded) && WEAPON_MASKS[outfit] ? weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px }) : null;
-    const region = maskFrame(frame, spec, { anchor: sc.anchor_px, dir: cell.dir, weapon });
-    for (let p = 0; p < region.length; p++) {
-      if (region[p] < 0 || (spec.colours && weapon && weapon[p])) continue;
-      const i = ((cell.y + ((p / FRAME[0]) | 0)) * sheet.width + cell.x + (p % FRAME[0])) * 4;
-      out.data.set(MASK_COLOURS[region[p]], i);
-      out.data[i + 3] = 255;
-    }
+    const frame = crop(sheet, cell.x, cell.y, fw, fh), breath = cell.anim === 'idle' && cell.i > 0 && isLift(still, frame, cell.i, sc.anchor_px[1]);
+    const keys = breath ? raised(stillKeys, liftRow(cell.i, sc.anchor_px[1])) : paint(frame, cell);
+    if (cell.i === 0) { still = frame; stillKeys = keys; }
+    blit(out, keys, 0, 0, fw, fh, cell.x, cell.y);
   }
   return out;
 }
 
-/** One outfit's weapon sheet: the same size and layout as its source sheet, WEAPON_KEY where the hero's weapon is. PURE over its inputs. */
-export function weaponSheet(sheet, sc, outfit) {
-  const out = createImage(sheet.width, sheet.height);
-  for (const cell of cellsOf(sc, FRAME)) {
-    const w = weaponFrame(crop(sheet, cell.x, cell.y, FRAME[0], FRAME[1]), outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px });
-    for (let p = 0; p < w.length; p++) {
-      if (!w[p]) continue;
-      const i = ((cell.y + ((p / FRAME[0]) | 0)) * sheet.width + cell.x + (p % FRAME[0])) * 4;
-      out.data.set(WEAPON_KEY, i);
-      out.data[i + 3] = 255;
-    }
+/** One outfit's mask sheet, the same size and layout as its source sheet. PURE over its inputs. */
+export const maskSheet = (sheet, sc, spec, outfit) => paintCells(sheet, sc, (frame, cell) => {
+  /* a colour-ruled look's dye never reaches its weapon: the weapon key is cut out of every region; a hooded look reads the key to tell the staff's foot from a boot */
+  const out = createImage(FRAME[0], FRAME[1]), weapon = (spec.colours || spec.hooded) && WEAPON_MASKS[outfit] ? weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px }) : null;
+  const region = maskFrame(frame, spec, { anchor: sc.anchor_px, dir: cell.dir, weapon });
+  for (let p = 0; p < region.length; p++) {
+    if (region[p] < 0 || (spec.colours && weapon && weapon[p])) continue;
+    out.data.set(MASK_COLOURS[region[p]], p * 4);
+    out.data[p * 4 + 3] = 255;
   }
   return out;
-}
+});
+
+/** One outfit's weapon sheet: the same size and layout as its source sheet, WEAPON_KEY where the hero's weapon is. PURE over its inputs. */
+export const weaponSheet = (sheet, sc, outfit) => paintCells(sheet, sc, (frame, cell) => {
+  const out = createImage(FRAME[0], FRAME[1]), w = weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px });
+  for (let p = 0; p < w.length; p++) if (w[p]) { out.data.set(WEAPON_KEY, p * 4); out.data[p * 4 + 3] = 255; }
+  return out;
+});
 
 /** Every shipped mask: [{ outfit, sprite, id, base, set, sidecar, image }] from the tree's sources (`base` the hero set, `set` its mask set). */
 export function buildMasks(root = ROOT) {

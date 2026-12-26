@@ -111,6 +111,24 @@ function inBox(x, y, [x0, y0, w, h], r) {
   return r - Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - Math.min(Math.max(qx, qy), 0);
 }
 
+/** How far apart two canvas pixels are, all three channels summed; under SHADE they are one color, shifted by a browser that guards what is read from a canvas. */
+export const apart = (a, b) => Math.abs((a & 255) - (b & 255)) + Math.abs(((a >> 8) & 255) - ((b >> 8) & 255)) + Math.abs(((a >> 16) & 255) - ((b >> 16) & 255));
+export const SHADE = 13;
+
+/**
+ * What a hunting ground's plan (open-grounds.js) lays on tile point (x, y), by name: 'field' where it is mown, 'ash' where it burned, a yard's or a lane's own
+ * ('dirt', 'gravel', 'cobble'), else 'grass'. A tile's word, not the painter's ragged edge: for the plain ground (street-paint.js).
+ */
+export function groundNameAt(plan, x, y) {
+  const inside = (rows) => (rows || []).find((b) => x > b.rect[0] && y > b.rect[1] && x < b.rect[0] + b.rect[2] && y < b.rect[1] + b.rect[3]);
+  if (inside(plan.ash)) return 'ash';
+  if (inside(plan.stubble)) return 'field';
+  const yard = inside(plan.yards);
+  if (yard) return yard.of;
+  const lane = plan.roads.find((r) => r.pts.slice(1).some((q, i) => toLine(x, y, r.pts[i], q) < r.w / 2));
+  return lane ? lane.of : 'grass';
+}
+
 const GRASS = 1, DIRT = 2, COBBLE = 3, GRAVEL = 4, WATER = 5, BANK = 6, SAND = 7, ROCK = 8, FACE = 9;
 const NOTHING = () => -400;
 const CLIFF = 26;   // px: how tall a peak's face stands

@@ -122,7 +122,7 @@ const CLIFF = 26;   // px: how tall a peak's face stands
  *   plan.plots: the plowed beds [x, y, w, h]
  *   A hunting ground's own (open-grounds.js): plan.ash, burned ground; plan.stubble, a mown field; plan.calm, where a party fights: boxes { rect, round }. In the calm
  *   every surface is drawn in toward its middle tone, so what stands on it reads; plan.over: ground laid over the grass in a ramp of its own, { of: the texture
- *   it is drawn from, ramp, boxes, near: 'wood' | 'water', reach, ragged (px) }, the first that covers a px; plan.wood(x, y): is tile (x, y) wood; plan.lift: that middle made lighter, for a dark place; plan.hues: { surface: { '#from': '#to' } }, the place's own season
+ *   it is drawn from, ramp, boxes, near: 'wood' | 'water', reach, ragged (px), apart: kept out of the calm }, the first that covers a px; plan.wood(x, y): is tile (x, y) wood; plan.lift: that middle made lighter, for a dark place; plan.hues: { surface: { '#from': '#to' } }, the place's own season
  * @param {{grass, dirt, cobble, gravel, water, sand, rock, field}} o.surfaces  surface()
  * @param {Uint32Array} o.pal  the palette, 0xAABBGGRR
  * @param {(x: number, y: number) => boolean} o.water  is tile (x, y) water
@@ -145,7 +145,7 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
     const to = toRamp(pal, o.ramp), B = patches(o.boxes), s = S[o.of], rag = o.ragged ?? 40, seed = 50 + i * 3;
     const edge = o.near === 'wood' ? (x, y) => (softAt(wood, w, h, T, x, y) - 0.5) * 2.1 * T + o.reach : o.near === 'water' ? (x, y) => river(x, y) + o.reach : (x, y) => depth({ lines: [], boxes: B }, x, y);
     const px = Uint8Array.from(s.px, (c) => to[c]);
-    return { s, px, soft: calmed({ px }, pal, plan.lift), kind: o.of === 'grass' ? GRASS : DIRT, f: (x, y) => edge(x, y) + (noise(x, y, 58, seed) - 0.5) * rag + (noise(x, y, 17, seed + 1) - 0.5) * rag * 0.6 };
+    return { s, px, soft: calmed({ px }, pal, plan.lift), kind: o.of === 'grass' ? GRASS : DIRT, apart: !!o.apart, f: (x, y) => edge(x, y) + (noise(x, y, 58, seed) - 0.5) * rag + (noise(x, y, 17, seed + 1) - 0.5) * rag * 0.6 };
   });
   const OVER = 13;
   const patch = (B, size, ragged, seed) => (B.length ? (x, y) => depth({ lines: [], boxes: B }, x, y) + (noise(x, y, size, seed) - 0.5) * ragged + (noise(x, y, size / 3, seed + 1) - 0.5) * ragged * 0.5 : NOTHING);
@@ -241,7 +241,7 @@ export function createGroundPainter({ plan, surfaces, pal, water, keep = () => f
             const f = S.field.px[q];
             kind[o] = weed ? GRASS : DIRT; col[o] = weed ? S.grass.px[g] : STRAW[quiet ? soft.field[f] : f]; if (bv < 3 && !weed) col[o] = dark[col[o]]; continue;
           }
-          const top = over.findIndex((o, k) => at(grid[OVER + k], i, j) + (o.kind === GRASS ? o.s.lum[spot(o.s, x, y)] * 0.3 : -S.grass.lum[spot(S.grass, x, y)] * 0.7) > 0);
+          const top = over.findIndex((o, k) => !(quiet && o.apart) && at(grid[OVER + k], i, j) + (o.kind === GRASS ? o.s.lum[spot(o.s, x, y)] * 0.3 : -S.grass.lum[spot(S.grass, x, y)] * 0.7) > 0);
           if (top >= 0 && at(fd, i, j) < 0) { const o2 = over[top], q = spot(o2.s, x, y); kind[o] = o2.kind; col[o] = quiet ? o2.soft[o2.px[q]] : o2.px[q]; continue; }
           const fv = at(ff, i, j);
           if (fv > 0) { const c = S.field.px[spot(S.field, x, y)]; kind[o] = DIRT; col[o] = fv < 3 ? deep[c] : lush < 0.3 ? dark[c] : c; continue; }

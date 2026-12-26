@@ -32,11 +32,11 @@ export default Object.freeze({
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* THE OLD WOOD (2026-12-26): the great trees, standing in the wood itself: oaks over the clearings, firs by the brook, birches at Birch Glade */
-    { id: 'town_oak', x: 4, y: 14 }, { id: 'town_oak', x: 23, y: 14 }, { id: 'town_oak', x: 38, y: 14 }, { id: 'town_oak', x: 56, y: 14 }, { id: 'town_oak', x: 24, y: 22 }, { id: 'town_oak', x: 37, y: 28 },
-    { id: 'town_fir', x: 2, y: 27 }, { id: 'town_fir', x: 35, y: 20 }, { id: 'town_fir', x: 23, y: 28 }, { id: 'town_fir', x: 58, y: 28 }, { id: 'town_spruce', x: 1, y: 13 }, { id: 'town_spruce', x: 33, y: 17 }, { id: 'town_spruce', x: 26, y: 29 }, { id: 'town_spruce', x: 34, y: 29 }, { id: 'town_dead_oak', x: 34, y: 38 }, { id: 'town_dead_oak', x: 44, y: 13 },
-    { id: 'town_birch', x: 25, y: 8 }, { id: 'town_birch', x: 3, y: 9 }, { id: 'town_birch', x: 8, y: 10 }, { id: 'town_birch', x: 22, y: 10 },
+    { id: 'town_oak', x: 2, y: 16 }, { id: 'town_oak', x: 23, y: 14 }, { id: 'town_oak', x: 37, y: 16 }, { id: 'town_oak', x: 58, y: 15 }, { id: 'town_oak', x: 25, y: 21 }, { id: 'town_oak', x: 26, y: 24 },
+    { id: 'town_fir', x: 2, y: 27 }, { id: 'town_fir', x: 33, y: 20 }, { id: 'town_fir', x: 23, y: 28 }, { id: 'town_fir', x: 58, y: 28 }, { id: 'town_spruce', x: 1, y: 13 }, { id: 'town_spruce', x: 33, y: 17 }, { id: 'town_spruce', x: 26, y: 29 }, { id: 'town_spruce', x: 34, y: 29 }, { id: 'town_dead_oak', x: 34, y: 38 }, { id: 'town_dead_oak', x: 41, y: 14 },
+    { id: 'town_birch', x: 32, y: 13 }, { id: 'town_birch', x: 1, y: 4 }, { id: 'town_birch', x: 6, y: 15 }, { id: 'town_birch', x: 24, y: 17 },
     /* what the wood is made of: the fallen oak, the briar walls of Briar Hollow and the crags, each in the wood's own edge; roots and rot at the clearings' sides */
-    { id: 'th_fallen_oak', x: 13, y: 9 }, { id: 'th_briar_wall', x: 52, y: 12 }, { id: 'th_briar_wall', x: 39, y: 10 }, { id: 'th_crag', x: 14, y: 12 }, { id: 'th_crag', x: 44, y: 26 }, { id: 'th_briar_wall', x: 34, y: 23 },
+    { id: 'th_fallen_oak', x: 15, y: 10 }, { id: 'th_briar_wall', x: 52, y: 12 }, { id: 'th_briar_wall', x: 39, y: 10 }, { id: 'th_crag', x: 14, y: 12 }, { id: 'th_crag', x: 44, y: 26 }, { id: 'th_briar_wall', x: 34, y: 23 },
     { id: 'th_roots', x: 20, y: 16 }, { id: 'th_shelf_log', x: 7, y: 22 }, { id: 'th_deer', x: 43, y: 36 }, { id: 'th_deer', x: 19, y: 31 }, { id: 'th_roots', x: 54, y: 19 }, { id: 'th_bracken', x: 37, y: 19 }, { id: 'th_bracken', x: 21, y: 21 }, { id: 'th_shelf_log', x: 56, y: 33 },
     /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */
     { id: 'pine', x: 6, y: 16 }, { id: 'pine', x: 17, y: 14 }, { id: 'pine', x: 18, y: 23 }, { id: 'pine', x: 8, y: 22 },

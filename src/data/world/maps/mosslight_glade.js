@@ -36,10 +36,10 @@ export default Object.freeze({
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* THE WET WOOD (2026-12-26): willows along the brook, dead oaks and bent pines behind them */
-    { id: 'town_willow', x: 20, y: 18 }, { id: 'mg_moss_willow', x: 33, y: 17 }, { id: 'mg_moss_willow', x: 24, y: 29 }, { id: 'town_willow', x: 54, y: 34 }, { id: 'town_willow', x: 2, y: 17 },
+    { id: 'town_willow', x: 20, y: 18 }, { id: 'mg_moss_willow', x: 33, y: 17 }, { id: 'mg_moss_willow', x: 24, y: 29 }, { id: 'town_willow', x: 54, y: 34 }, { id: 'town_willow', x: 1, y: 17 },
     { id: 'town_dead_oak', x: 28, y: 17 }, { id: 'town_dead_oak', x: 37, y: 26 }, { id: 'town_dead_oak', x: 55, y: 28 }, { id: 'town_bent_pine', x: 57, y: 17 }, { id: 'town_bent_pine', x: 1, y: 10 }, { id: 'town_spruce', x: 24, y: 28 }, { id: 'town_spruce', x: 38, y: 16 },
     /* what glows: the great willows, the caps, the spring-house the poachers sleep by; and the goblins' wheel at the Sluice */
-    { id: 'mg_spring_house', x: 19, y: 3 }, { id: 'mg_moss_willow', x: 51, y: 10 }, { id: 'mg_moss_willow', x: 36, y: 10 }, { id: 'mg_sluice_wheel', x: 53, y: 17 },
+    { id: 'mg_spring_house', x: 19, y: 3 }, { id: 'mg_moss_willow', x: 54, y: 11 }, { id: 'mg_moss_willow', x: 37, y: 11 }, { id: 'mg_sluice_wheel', x: 53, y: 17 },
     { id: 'mg_thin_mushrooms', x: 20, y: 26 }, { id: 'mg_thin_mushrooms', x: 6, y: 34 }, { id: 'mg_thin_mushrooms', x: 42, y: 2 }, { id: 'mg_thin_mushrooms', x: 56, y: 6 }, { id: 'mg_thin_mushrooms', x: 5, y: 12 }, { id: 'mg_thin_mushrooms', x: 51, y: 13 }, { id: 'mg_thin_mushrooms', x: 34, y: 36 }, { id: 'mg_thin_mushrooms', x: 24, y: 12 },
     { id: 'mg_moss_log', x: 16, y: 26 }, { id: 'mg_moss_log', x: 40, y: 7 }, { id: 'mg_vine_coil', x: 4, y: 6 }, { id: 'mg_vine_coil', x: 13, y: 12 }, { id: 'mg_vine_coil', x: 48, y: 7 }, { id: 'mg_vine_coil', x: 17, y: 36 },
     /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */

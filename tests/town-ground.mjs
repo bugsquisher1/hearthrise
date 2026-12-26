@@ -10,6 +10,7 @@
 //   TG-5  every light with a flame puts it inside its own drawing, and every glow names a light the game has
 //   TG-6  a hunting ground painted this way keeps only its wood on its sheet (every walkable tile is the open color the painter lays over),
 //         and every tile a pack stands on is in the calm the painter leaves for the fight
+//   TG-7  a big tree on a hunting ground hides at most one tile a hero can stand on (its opaque px over a third of a body)
 //
 //   node tests/town-ground.mjs            the rules
 //   node tests/town-ground.mjs --mutate   each planted defect turns its rule red
@@ -53,6 +54,33 @@ const OPEN_GROUNDS = WORLD_MAPS.filter((m) => m.kind === 'hunt' && m.streets).ma
   const png = decodePNG(readFileSync(join(ROOT, 'art/world', { wickstead: 'stead-floor', meadowbrook_thicket: 'forest-floor', mosslight_glade: 'glade-floor' }[m.id], m.ground + '.png')));
   return { row: m, w: png.width, px: new Uint32Array(Uint8Array.from(png.data).buffer) };
 });
+
+/** The big trees' own drawings: id -> is its px (x, y) opaque. */
+const TREES = (() => {
+  const own = {};
+  for (const set of ['townside', 'glade']) {
+    const at = manifest(set), pages = [''].concat(['.2', '.3']).map((n) => { try { return decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + n + '.png'))); } catch { return null; } });
+    for (const [id, s] of Object.entries(at.sprites)) {
+      if (s.class !== 'crown' && id !== 'mg_moss_willow') continue;
+      const [fx, fy, page = 0] = Object.values(Object.values(s.anims)[0].dirs)[0][0], p = pages[page];
+      own[id] = { s, solid: (x, y) => x >= 0 && y >= 0 && x < s.frame[0] && y < s.frame[1] && p.data[((fy + y) * p.width + fx + x) * 4 + 3] > 128 };
+    }
+  }
+  return own;
+})();
+
+/** The open tiles behind placed tree `o` where more than a third of a standing body is under it. */
+function hidden(row, o) {
+  const { s, solid } = TREES[o.id], X = o.x * T + (s.footprint[0] * T) / 2 - s.anchor[0], Y = (o.y + s.footprint[1]) * T - 1 - s.anchor[1], B = MC.BASE_BODY, out = [];
+  const open = (x, y) => { const m = TR.MATERIALS[row.legend[(row.rows[y] || '')[x]]]; return !!m && !m.solid && !row.blocks.some(([a, b, n]) => b === y && x >= a && x < a + n); };
+  for (let y = Math.max(0, Math.floor(Y / T)); y < o.y; y++) for (let x = Math.floor(X / T); x <= (X + s.frame[0]) / T; x++) {
+    if (!open(x, y)) continue;
+    let n = 0;
+    for (let j = 0; j < B.h; j++) for (let i = 0; i < B.w; i++) if (solid(x * T + (T - B.w) / 2 + i - X, y * T + T - 1 - B.h + j - Y)) n++;
+    if (n > (B.w * B.h) / 3) out.push([x, y]);
+  }
+  return out;
+}
 
 /** A chunk of the river and one of the streets. */
 const CHUNKS = (() => {
@@ -124,6 +152,11 @@ export function findings(o = {}) {
     if (shut > all * 0.02) say('TG-6', g.row.id + ': ' + shut + ' of ' + all + ' open tiles are not the color its painter lays over: they stay bare');
     const off = g.row.spawns.filter(([x, y]) => !(st.calm || []).some(({ rect: [a, b, c, d] }) => x + 0.5 > a && y + 0.5 > b && x + 0.5 < a + c && y + 0.5 < b + d));
     if (off.length) say('TG-6', g.row.id + ': a pack stands outside the calm ground at ' + off[0]);
+    /* TG-7 */
+    for (const t of (o.trees || g.row.objects).filter((q) => TREES[q.id])) {
+      const h = hidden(g.row, t);
+      if (h.length > 1) say('TG-7', g.row.id + ': ' + t.id + ' at ' + [t.x, t.y] + ' stands in front of ' + h.length + ' tiles a hero walks, such as ' + h[0]);
+    }
   }
   return bad;
 }
@@ -140,6 +173,7 @@ const MUTANTS = [
   ['TG-5', 'a glow for a light there is none of', () => ({ glow: { tints: { moonbeam: [10, 1] } } })],
   ['TG-6', 'a painter looking for another color than the sheet has', () => ({ streets: { open: 0xff000000 } })],
   ['TG-6', 'a fight on the busy ground', () => ({ streets: { calm: [] } })],
+  ['TG-7', 'a birch in front of the path to the bridge', () => ({ trees: [{ id: 'town_birch', x: 25, y: 8 }] })],
 ];
 
 if (process.argv.includes('--mutate')) {

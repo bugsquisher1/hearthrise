@@ -75,7 +75,7 @@ export const GLADE_GROUND = Object.freeze({
   open: OPEN,
   water: Object.freeze(['brook', 'planks']),
   wood: Object.freeze(['thicket']),
-  lift: 1.4,
+  lift: 1.6,
   hues: Object.freeze({
     grass: Object.freeze({ '#4a5a2a': '#2c4a2c', '#3d6234': '#2e4a52', '#557a3e': '#4f7a80', '#6b7a38': '#3d6234', '#73944c': '#86b4b4' }),
     dirt: Object.freeze({ '#8a6440': '#6a6865', '#6e4c30': '#4f4e52', '#a88457': '#6a6865', '#553a26': '#3a3a3e', '#3d2a1d': '#2c2e33', '#4a2e18': '#3a3a3e', '#7a4f26': '#4a4d54' }),
@@ -87,8 +87,8 @@ export const GLADE_GROUND = Object.freeze({
   ]),
   yards: Object.freeze([]),
   over: Object.freeze([
-    Object.freeze({ of: 'grass', ramp: MOSS_LIGHT, near: 'water', reach: 16, ragged: 44 }),
-    Object.freeze({ of: 'grass', ramp: MOSS_LIGHT, near: 'wood', reach: 12, ragged: 66 }),
+    Object.freeze({ of: 'grass', ramp: MOSS_LIGHT, apart: true, near: 'water', reach: 16, ragged: 44 }),
+    Object.freeze({ of: 'grass', ramp: MOSS_LIGHT, apart: true, near: 'wood', reach: 12, ragged: 66 }),
   ]),
-  calm: Object.freeze([patch([8, 26, 11, 9], 3), patch([34, 28, 11, 8], 3), patch([41.6, 11.6, 9, 6], 2), patch([44, 1.6, 11, 6], 2), patch([23, 3, 10, 7], 2), patch([5, 4.4, 10, 8], 2)]),
+  calm: Object.freeze([patch([8, 26, 11, 9], 3), patch([32.6, 27, 14, 9.6], 3), patch([41, 11, 10.6, 7], 2), patch([44, 1.6, 11, 6], 2), patch([23, 3, 10, 7], 2), patch([5, 4.4, 10, 8], 2)]),
 });

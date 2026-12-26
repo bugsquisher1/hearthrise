@@ -147,6 +147,54 @@
     98
    ],
    "description": "The Color Sergeant, a very broad squat dead soldier, every plate of his armor bright turquoise green like an old copper roof, teal and pale green all over, a round open helmet with a skull face inside it, river shells and brown mud on his shoulders, held in both fists one thick broken wooden flag pole like a club, a torn faded red and white flag wrapped round its top end with a loose tail hanging down. Facing the viewer, seen slightly from above, full body."
+  },
+  "color_sergeant_low": {
+   "seeds": [
+    111,
+    112,
+    113
+   ],
+   "description": "The Color Sergeant, a drowned dead soldier grown into the riverbed, extremely wide and low like a giant crab, crouched on all fours with huge thick forearms planted far apart, his back one great domed shell of corroded turquoise green copper breastplates and round helmets fused together with river shells and mud, a small bare skull face low at the front under the shell's rim, a wet red and white striped company flag wrapped tight round his body and dragging behind him. No pole, no staff, no weapon, much wider than he is tall. Facing the viewer, seen slightly from above, full body."
+  },
+  "color_sergeant_wrapped": {
+   "seeds": [
+    114,
+    115,
+    116
+   ],
+   "description": "The Color Sergeant, a bloated drowned dead soldier wrapped from head to knee in a soaking red and white striped company flag like a burial cloth, very short and very wide, a hunched mound of a body with no neck, only a skull face showing in a gap of the cloth, two enormous corroded turquoise green copper gauntlets hanging to the ground like clubs, river weed and shells on him. No pole, no staff, no shield. Facing the viewer, seen slightly from above, full body."
+  },
+  "muster_knight": {
+   "seeds": [
+    121,
+    122,
+    123
+   ],
+   "description": "The Barrow Knight, a mounted enemy: a dead knight in full dark silver burial plate armor with a closed helmet and cold blue light in the visor, riding a skeleton war horse in rusted horse armor and a torn dark blue burial cloth, the knight and horse one compact solid shape, a heavy lance held low along the horse's side, grave dirt and pale roots hanging off both of them. Facing the viewer, seen slightly from above, full body."
+  },
+  "foreman_hobb": {
+   "seeds": [
+    124,
+    125,
+    126
+   ],
+   "description": "Hobb the foreman, a small mean old ogre no bigger than a child with a big nose and a leather cap, sitting high on the shoulders of a gigantic dull gray green ogre who is his mount, the giant wearing a wooden log yoke like a saddle and a sack over his head, the small foreman pointing forward with one hand and holding the reins with the other, the giant holding one huge long two handled timber saw across his body. Facing the viewer, seen slightly from above, full body."
+  },
+  "provost": {
+   "seeds": [
+    127,
+    128,
+    129
+   ],
+   "description": "The Provost, a dead military hangman three times the height of a man, very tall and very thin, burnt black bones with orange embers glowing in the cracks, a wide brimmed iron helmet, a whole wooden gallows beam strapped across his back and shoulders, three small burning skulls hanging from the beam on ropes and swinging beside his head, a long charge scroll in one bony hand, a heavy iron hook in the other. Facing the viewer, seen slightly from above, full body."
+  },
+  "gatekeeper": {
+   "seeds": [
+    130,
+    131,
+    132
+   ],
+   "description": "The Gatekeeper, an enormous living man in black iron armor, nearly as wide as he is tall, a small bald head with a heavy jaw sunk between his shoulders, a whole iron portcullis gate strapped to his left arm as a shield taller than himself, a great ring of huge keys on his belt, a smoking black iron pitch bucket on a chain in his right hand. Facing the viewer, seen slightly from above, full body."
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

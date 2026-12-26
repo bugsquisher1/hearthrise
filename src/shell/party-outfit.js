@@ -59,26 +59,47 @@ export const fullWords = (names) => (names && names.length ? listWords(names, 4)
 /** The row's words: whose gear it is, and what the purse keeps. */
 export const outfitWords = (plan) => [t('shop.outfit_words', { who: listWords(plan.names, 4), left: gold(plan.left) }), fullWords(plan.full)].filter(Boolean).join(' · ');
 
+/* The pieces of `left` the hero's bag has space for, bought into `took`; answers the first refusal, or null */
+async function buySome(h, left, took, tick) {
+  for (const b of left) {
+    if (!bagTakes(h, b.id)) continue;
+    tick();
+    const r = await h.edgeIntent('shop_buy', { offer: b.offer, qty: 1, shown: b.gold });
+    if (!r || !r.ok) return r || { ok: false, error: 'network' };
+    took.push(b);
+  }
+  return null;
+}
+
 /* One hero's buys, `mine`: as many as its bag has space for, put on, then the rest into the space that made (what comes off goes to Storage when the bag is
    full: wear-room.js). `no`: the first refusal of a buy, which ends the press; `worn`: of an Equip; `full`: pieces are left and the bag takes none. */
 async function buyFor(account, h, mine, tick) {
   let left = mine, n = 0;
   while (left.length) {
     const took = [];
-    let no = null;
-    for (const b of left) {
-      if (!bagTakes(h, b.id)) continue;
-      tick();
-      const r = await h.edgeIntent('shop_buy', { offer: b.offer, qty: 1, shown: b.gold });
-      if (!r || !r.ok) { no = r || { ok: false, error: 'network' }; break; }
-      took.push(b); n += 1;
-    }
-    const worn = took.length ? await putOn(account, h, took) : null;
-    if (no || (worn && !worn.ok)) return { n, no, worn };
-    if (!took.length) return { n, full: true };
+    const no = await buySome(h, left, took, tick);
+    if (!took.length) return { n, no, full: !no };
+    n += took.length;
+    const worn = await putOn(account, h, took);
+    if (no || !worn || !worn.ok) return { n, no, worn: worn && worn.ok ? null : worn || { ok: false, error: 'network' } };
     left = left.filter((b) => !took.includes(b));
   }
   return { n };
+}
+
+/* Every hero's, one hero after another; `stuck` gathers the names a full bag stopped */
+async function buyAll(account, plan, heroAt, tick, stuck) {
+  let bought = 0, worn = null;
+  for (const slot of new Set(plan.buys.map((b) => b.slot))) {
+    const h = heroAt(slot);
+    if (!h) continue;
+    const r = await buyFor(account, h, plan.buys.filter((b) => b.slot === slot), tick);
+    bought += r.n;
+    if (r.no) return Object.assign({}, r.no, { bought });
+    if (r.worn && !worn) worn = r.worn;
+    if (r.full) stuck.push(nameOf(h) || '');
+  }
+  return worn || (stuck.length ? { ok: false, error: 'bag_full', verb: 'shop_buy', bought } : { ok: true });
 }
 
 /**
@@ -114,19 +135,7 @@ export function outfitPress(ctx, cs, sc, repaint, plan) {
   const count = plan.buys.length;
   let out = 0;
   const tick = () => { out += 1; sc.msg = t('shop.outfit_busy', { n: out, count }); repaint(); }, stuck = [];
-  return runIntent(sc, repaint, async () => {
-    let bought = 0, worn = null;
-    for (const slot of new Set(plan.buys.map((b) => b.slot))) {
-      const h = heroAt(slot);
-      if (!h) continue;
-      const r = await buyFor(ctx.account, h, plan.buys.filter((b) => b.slot === slot), tick);
-      bought += r.n;
-      if (r.no) return Object.assign({}, r.no, { bought });
-      if (r.worn && !worn) worn = r.worn;
-      if (r.full) stuck.push(nameOf(h) || '');
-    }
-    return worn || (stuck.length ? { ok: false, error: 'bag_full', verb: 'shop_buy', bought } : { ok: true });
-  }, t('town.buying'), () => doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), cs).then((r) => {
+  return runIntent(sc, repaint, () => buyAll(ctx.account, plan, heroAt, tick, stuck), t('town.buying'), () => doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), cs).then((r) => {
     /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
     const part = /** @type {{ ok: boolean, bought?: number }} */ (r);
     if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [(r.error === 'bag_full' && fullWords(stuck.filter(Boolean))) || sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }

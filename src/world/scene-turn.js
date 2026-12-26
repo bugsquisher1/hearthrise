@@ -7,7 +7,7 @@
 // no hunt's panel until then; windows/hunts.js stays open). Never past COMING_MAX_MS: a ground that does not load hides nothing.
 // Without `onScene` the pane is named as the World's route says, at once.
 //
-//   aim(kind)     the scene wanted now, every frame and with every answer of the server
+//   aim(kind)     the scene wanted now, every frame and with every answer of the server; a hunt no longer on its way gives its panels back at once
 //   route(sc)     the route has a new scene ready to draw
 //   drawing(sc)   its first frame is about to be drawn: named, then the panels take their places, so that frame is framed by them
 // ════════════════════════════════════════════════════════════════════════
@@ -20,12 +20,15 @@ export function createSceneTurn({ panel, name, onScene, now = Date.now }) {
   function aim(kind) {
     const on = waits && !!named && kind === 'hunt' && named.kind !== 'hunt';
     if (!on) from = 0; else if (!from) from = now();
-    panel.toggleAttribute('data-coming', on && now() - from < COMING_MAX_MS);
+    const coming = on && now() - from < COMING_MAX_MS, over = !coming && panel.hasAttribute('data-coming');
+    panel.toggleAttribute('data-coming', coming);
+    if (over) onScene();
+    return over;
   }
-  const turn = (sc) => { named = sc; name(sc); aim(sc.kind); };
+  const turn = (sc) => { named = sc; name(sc); return aim(sc.kind); };
   return {
     aim,
     route(sc) { if (!waits || !named) turn(sc); },
-    drawing(sc) { if (waits && named !== sc) { turn(sc); onScene(); } },
+    drawing(sc) { if (waits && named !== sc) { if (!turn(sc)) onScene(); } },
   };
 }

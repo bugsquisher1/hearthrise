@@ -89,7 +89,7 @@
 
 **Uma nova Grande Fogueira.** A Grande Fogueira de Havora foi reconstruída: nova chaminé, guardiões de pedra, degraus largos, um fogo maior e uma nova praça em volta.
 
-**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.
+**A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera. Enquanto um herói treina, a barra de treino e as Tarefas também ficam no lugar.
 
 **Correções menores.**
 - No Relatório da Caçada, um item Raro sai da linha Lacres quando você equipa, vende, guarda ou dá o item. Itens Guardados diz para onde foi cada peça.

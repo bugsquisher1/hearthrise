@@ -96,7 +96,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **A new Great Hearth.** The Great Hearth in Havora is rebuilt: a new chimney, stone keepers, wide steps, a bigger fire and a new square around it.
 
-**The town holds still.** Opening or closing a window in town no longer moves the camera.
+**The town holds still.** Opening or closing a window in town no longer moves the camera. While a hero trains, the training bar and Tasks stay in place too.
 
 **Smaller fixes.**
 - In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.

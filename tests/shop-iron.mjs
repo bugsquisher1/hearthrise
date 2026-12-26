@@ -250,7 +250,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('SI-14')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: inHunt(kitted) });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: inHunt((e) => { kitted(e); e.hero_slots = [0, 1, 2, 3]; }) });
       if (!up || !(await openShop(page))) fails.push('SI-14 the Shop did not open');
       else {
         /* the counter in a small laptop's hunt: every hero's upgrades, and on Sell the press that sells */
@@ -260,7 +260,7 @@ async function checks(overrides, shots, opts) {
         await tab(page, 'sell');
         const sell = await seen('[data-hs-act="sell-spare"]');
         await shot(page, 'shop-iron-laptop-sell');
-        if (rows.length !== 2 || rows.includes(false) || !sell.length || sell.includes(false)) fails.push('SI-14 the counter at 1366x641 in a hunt reads ' + JSON.stringify([rows, sell]));
+        if (rows.length !== 4 || rows.includes(false) || !sell.length || sell.includes(false)) fails.push('SI-14 the counter at 1366x641 in a hunt reads ' + JSON.stringify([rows, sell]));
       }
       await ctx.close();
     }

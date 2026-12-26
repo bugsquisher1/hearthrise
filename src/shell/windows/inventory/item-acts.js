@@ -38,6 +38,7 @@ import { subjectOf, afterIt, huntHold, HANDED } from './item-facts.js';
 import { friendSeats } from './item-presses.js';
 import { tw } from './iron-words.js';
 import { actAtStore } from './store-side.js';
+import { asksMenu, openThingMenu } from './thing-menu.js';
 import { toFoot } from './item-place.js';
 import { outHunting } from '../../training-words.js';
 
@@ -69,6 +70,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   if (actPair(ctx, action, ev, el)) return true;   // both items side by side: Compare, or the pointer over the worn one
   /* the tooltip says less than the window open on the same thing: it stays down there */
   if (type === 'mouseover' && el.matches('.is-cur, .is-picked') && !st.sc.slot && subjectOf(st)) { hideTip(ctx.doc); return true; }
+  if (asksMenu(action, ev, el)) { openThingMenu(ctx, st, action, ev, el, repaint, thingPress); return true; }
   if (st.door && actAtStore(ctx, st, action, ev, el, repaint)) return true;
   if (type === 'keydown') return keyItem(ctx, st, ev, el, repaint);
   if (type === 'pointerdown' && action === 'piece-open') sc.touch = !!ev.pointerType && ev.pointerType !== 'mouse';   // a finger has no Ctrl
@@ -124,6 +126,15 @@ function lockRare(st, sub, repaint) {
   const on = !sub.piece.locked;
   st.sc.ask = null;
   speak(st, repaint, () => lockPieces(st.account, st.cs, sub.same || [sub.piece], on), t(on ? 'satchel.locking' : 'satchel.unlocking'), null, 'item');
+}
+
+/* an entry of a Rare's or a worn piece's menu: that piece is what Item Details is open on, then it is Item Details' own press, question and answer */
+function thingPress(ctx, what, action, ev, el, repaint) {
+  const { sc } = stateOf(ctx);
+  open(sc, what);
+  if (action === 'it-look') { repaint(); return; }
+  actItem(ctx, action, ev, el, repaint);
+  if (action === 'it-store') sc.itNext = null;   // put away from the menu: its neighbor was never asked for
 }
 
 /* one subject at a time; the slot's list and an old answer leave with the last one */

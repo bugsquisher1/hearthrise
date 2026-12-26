@@ -342,12 +342,12 @@ export const itemDoors = Object.freeze({ wear, doSell, doNamed, doRule, unlock: 
 function openMenu(ctx, body, st, id, at, repaint) {
   hideTip(ctx.doc);
   const sc = st.sc;
+  sc.menu = { id, was: sc.cursor };   // `was`: what stood picked, back once the menu shuts with nothing pressed
   sc.cursor = id;
-  sc.menu = { id };
   /* The bag's own menu: its repaint closes only this one, never a menu another surface opened (float-menu.js). */
   sc.menuOwner = {
     onAct: (action, e, b) => (MENU.act && MENU.act(ctx, action, repaint, b)) || actInventory(ctx, body, action, e, b, repaint),
-    onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
+    onClose: () => { if (sc.menu) { sc.cursor = sc.menu.was; sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };
   openFloatMenu(ctx.doc, (MENU.draw || menuHtml)(ctx, st, id), at, sc.menuOwner);

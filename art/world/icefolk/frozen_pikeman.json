@@ -17,11 +17,11 @@
     1
   ],
   "rim": {
-    "steps": 5,
+    "steps": 1,
     "into": {
       "shadow": [
         "stone",
-        7
+        8
       ]
     }
   },

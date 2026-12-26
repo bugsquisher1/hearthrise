@@ -15,6 +15,11 @@ import { POOL, GLOW, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
 import { boxesOf, poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
 import { lightOf } from '../core/hunt-light.js';
 
+/* The rings each pool was worked out as, by its key, for the page: a hero switch opens a new World over the same lamps, and working them all out
+   again was a third of its long frame (2026-12-26). Numbers only, never a canvas; let go past SHAPES, the oldest first. `rock`: the materials it was cut at. */
+const SHAPES = 48;
+/** @type {Map<string, { rock: any, L: ReturnType<typeof poolLevels> }>} */
+const shapes = new Map();
 const KEEP = 64;   // baked pools kept: a wide town view's 22 lamps at both their sizes, and its windows
 /* the town's sky by its hour (core/town-hour.js): day, evening, night */
 const SKIES = Object.freeze(['light-day', 'light-evening', 'light-night']);
@@ -44,11 +49,15 @@ export function createLightPaint({ doc, tone, art, restored }) {
     const { tint, r, seed, x, y } = p, key = keyOf(p, map);
     let b = pools.get(key);
     if (b) { pools.delete(key); pools.set(key, b); return b; }
-    const { materials } = art().tables, rock = (px, py) => rockAt(map, materials, Math.floor((x + px) / T), Math.floor((y + py) / T));
+    const { materials } = art().tables, had = shapes.get(key + '|' + T), rock = (px, py) => rockAt(map, materials, Math.floor((x + px) / T), Math.floor((y + py) / T));
     /* a torch hangs on the wall it lights from: its rays start at the first open spot under it */
     let from = 0;
-    if (p.walls) while (from < 2.5 * T && rock(0, from)) from += 4;
-    const L = poolLevels({ r, seed, wall: p.walls ? rock : null, deep: POOL.wall * T, from: from < 2.5 * T ? from : 0 });
+    const kept = !!had && had.rock === materials;
+    if (p.walls && !kept) while (from < 2.5 * T && rock(0, from)) from += 4;
+    const L = kept ? had.L : poolLevels({ r, seed, wall: p.walls ? rock : null, deep: POOL.wall * T, from: from < 2.5 * T ? from : 0 });
+    shapes.delete(key + '|' + T);
+    shapes.set(key + '|' + T, { rock: materials, L });
+    if (shapes.size > SHAPES) shapes.delete(shapes.keys().next().value);
     const c = doc.createElement('canvas'), g = c.getContext('2d');
     c.width = L.w; c.height = L.h;
     const img = g.createImageData(L.w, L.h), color = rgbOf('light-' + tint);

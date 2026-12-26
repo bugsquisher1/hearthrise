@@ -4,6 +4,7 @@
 //   actsHtml(st, ctx, sub, o)   the presses, or the question that stands in their place (sc.ask)
 //     st   the bag's state with `level` and `away` (the hero is out hunting)      sub   item-facts.js subjectOf
 //     o    { rows, mine: the viewed hero's row, price: one's shop price or null, slim: two columns, brief: only Equip (the whole table is open),
+//          menu: the presses as a right-click menu's entries (thing-menu.js), each with why it is off under it,
 //          tiny: a screen under TINY_VIEW: Equip and Sell stand on one line with More, which holds the rest }
 // One press is lit: Equip on the hero it does most for, else what the stack is for, else Sell. The rest stand in columns under it. A press that is off
 // keeps its words, and why it is off is a label and value row under them all: the server's own rule, never a guess.
@@ -50,12 +51,17 @@ export const bestOf = (rows) => rows.find((r) => r.verdict === 'best') || (rows[
     Available in Town: review 2026-12-23 H174). Pure. */
 export const whyRows = (rows) => rows.filter(([label, reason]) => !rows.some(([l, r]) => l !== label && r === reason && l.split(', ').includes(label)));
 
+/** One entry of a right-click menu, why it is off on its own line under it. */
+export const entryHtml = (label, act, busy = false, no = '', attrs = {}) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"'
+  + Object.entries(attrs).map(([k, v]) => (v === null || v === undefined ? '' : ' ' + k + '="' + esc(String(v)) + '"')).join('') + (busy || no ? ' disabled' : '') + '>' + esc(label) + '</button>'
+  + (no && no !== label ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(no) + '</small>' : '');
+
 export function actsHtml(st, ctx, sub, o) {
-  if (st.sc.ask) return askHtml(st, sub, o);
+  if (st.sc.ask && !o.menu) return askHtml(st, sub, o);
   const { sc } = st, busy = sc.pending, why = new Map(), first = [], rest = [];
   const off = (label, reason) => { why.set(label + reason, [label, reason]); return reason; };
   /* `no`: why it is off, or '' */
-  const btn = (list, label, act, no, attrs = {}, lit = false) => list.push(IK.btn(label, { act, primary: lit && !no, off: busy || !!no, attrs: Object.assign({ 'data-off-why': no || null }, attrs) }));
+  const btn = (list, label, act, no, attrs = {}, lit = false) => list.push(o.menu ? entryHtml(label, act, busy, no, attrs) : IK.btn(label, { act, primary: lit && !no, off: busy || !!no, attrs: Object.assign({ 'data-off-why': no || null }, attrs) }));
   const town = t('details.why_town');
   /* on a very short screen the hero's own row says the Level it asks, so no second line does */
   const needOff = o.tiny ? (label, reason) => reason : off;
@@ -63,7 +69,7 @@ export function actsHtml(st, ctx, sub, o) {
   /* ── what the item is for ── */
   const equipPress = (r, act, lit, over = null) => {
     const h = huntHold(r, sub.id, sub.piece), label = h ? t('details.why_equip', { why: h.why }) : '';
-    btn(first, over ? t('details.replace', { item: wornName(over) }) : t('details.equip_on', { hero: r.hero.name }), act, h ? (h.town ? off(label, town) : off(t('controls.equip'), h.why)) : '', { 'data-hero': r.hero.slot, 'data-slot': over ? r.slot : null }, lit);
+    btn(first, over ? t('details.replace', { item: wornName(over) }) : o.menu && r.hero.slot === st.cs.slot ? t('controls.equip') : t('details.equip_on', { hero: r.hero.name }), act, h ? (h.town ? off(label, town) : off(t('controls.equip'), h.why)) : '', { 'data-hero': r.hero.slot, 'data-slot': over ? r.slot : null }, lit);
   };
   const { mine, rows } = o, best = bestOf(rows), other = best && best !== mine ? best : null;
   if (sub.slot) {
@@ -79,6 +85,7 @@ export function actsHtml(st, ctx, sub, o) {
     const rings = mine && !mine.need ? ringsOf(itemOf(sub.piece || sub.id), mine.hero) : [], lead = mine === best || (!best && mine && mine.verdict !== 'downgrade' && mine.verdict !== 'same' && ledTo(mine));
     if (rings.length) rings.forEach((x, i) => equipPress(Object.assign({}, mine, { slot: x.slot }), 'it-equip', lead && !i, x.worn));
     else if (mine && mine.verdict !== 'cannot' && mine.verdict !== 'worn' && !mine.copy) equipPress(mine, 'primary', lead);
+    else if (mine && mine.need && o.menu) btn(first, t('controls.equip'), 'primary', mine.need.req === 'level' ? t('item.need_level', { level: mine.need.level }) : t('item.need_skill', { skill: skillWord(mine.need.req), level: mine.need.level }));
     else if (mine && mine.need && !best) btn(first, t('details.equip_on', { hero: mine.hero.name }), 'primary', needOff(mine.need.req === 'level' ? t('details.need_level') + ' ' + whole(mine.need.level) : t('details.need_skill', { skill: skillWord(mine.need.req) }) + ' ' + whole(mine.need.level),
       mine.need.req === 'level' ? t('details.why_level', { have: whole(mine.need.have) }) : t('details.why_skill', { skill: skillWord(mine.need.req), have: whole(mine.need.have) })));
   } else useOf(st, sub, (label, no, attrs, act = 'primary') => btn(first, label, act, no ? off(label, no) : '', attrs, true), town);
@@ -92,6 +99,7 @@ export function actsHtml(st, ctx, sub, o) {
       if (sub.piece.locked) btn(rest, t('details.unlock'), 'm-lock', '');
     }
   }
+  if (o.menu) return first.concat(rest).join('');
   /* a very short screen: Equip and Sell stay out, the rest waits behind More, so the heroes' comparison has the room (2026-12-23). A reason goes with its press */
   const fold = o.tiny && rest.length > 2, all = sc.itMore === sub.key;
   if (fold) {

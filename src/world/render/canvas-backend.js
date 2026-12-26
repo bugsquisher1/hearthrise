@@ -359,6 +359,7 @@ export function createCanvasBackend(o) {
      step a monster took and each px the camera moved (2026-12-26, Meadowbrook Thicket at 4x CPU: 26 frames a second for the last map's 40). The layer
      is CAST_PAD wider than the view on every side: a walking camera reads it from another corner, and a shadow that comes into the list draws it again. */
   const CAST_PAD = 64;
+  const OFF_TIE = 1 / 256;   // a sheared px on the line between two of the art's went to either by the layer's own corner: nudged off it, the same one from every corner
   const castHolds = ({ ox, oy, w, h }) => !!castAt && ox >= castAt.x && oy >= castAt.y && ox + w <= castAt.x + castAt.w && oy + h <= castAt.y + castAt.h && Number.isInteger(ox - castAt.x) && Number.isInteger(oy - castAt.y);
   function drawCasts(list, view) {
     castAt = { x: view.ox - CAST_PAD, y: view.oy - CAST_PAD, w: view.w + 2 * CAST_PAD, h: view.h + 2 * CAST_PAD };
@@ -370,7 +371,7 @@ export function createCanvasBackend(o) {
     for (const sh of list.shadows) {
       if (sh.type !== 'cast') continue;
       const [a, b, c, d, e, f] = sh.m, src = source(sh.sprite);
-      s.setTransform(a, b, c, d, e - castAt.x, f - castAt.y);
+      s.setTransform(a, b, c, d, e - castAt.x + OFF_TIE, f - castAt.y + OFF_TIE);
       s.drawImage(src.img, src.sx, src.sy, sh.sprite.w, sh.sprite.h, sh.sprite.x, sh.sprite.y, sh.sprite.w, sh.sprite.h);
     }
     s.setTransform(1, 0, 0, 1, 0, 0);

@@ -538,3 +538,4 @@
 {"id":"7814667f","on":"2026-12-26","move":{"town":{"gzipBytes":142}},"why":"Talent Tree is a longer word than Road in the first screen's texts"}
 {"id":"5872755d","on":"2026-12-26","move":{"town":{"gzipBytes":977}},"why":"placing combat numbers so none touch (core/plates.js placeFloats, +0.8 KB, drawn with every fight)"}
 {"id":"04ba2cc1","on":"2026-12-26","move":{"sign-in":{"gzipBytes":-73},"town":{"gzipBytes":-12366}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -73; town gzipBytes -12366"}
+{"id":"53c3de9d","on":"2026-12-26","move":{"town":{"gzipBytes":174}},"why":"the town's snow lies in round drifts (src/world/town-snow.js: the noise bent and turned, thinner beside other ground)"}

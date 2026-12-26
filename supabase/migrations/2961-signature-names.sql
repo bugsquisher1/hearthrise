@@ -12,7 +12,7 @@
 --
 -- ── WHAT ────────────────────────────────────────────────────────────────────
 --   hr_signature_names     one row a Signature: its name, src/data/signatures.js's own (tests/clan-boss-db.mjs CB-NAMES holds the two equal). A later
---                          Signature adds its row in its own migration; until it does, the line names its base item, as before.
+--                          Signature whose drop is staged before this file is named here (2868's Bellowsmouth Wand); one after it adds its row in its own migration; until it does, the line names its base item, as before.
 --   hr_clan_boss_resolve   the line of a won Signature says that name. Rare and Very Rare pieces keep their item's.
 -- EXPLOIT SURFACE: none added. A catalogue of public names, RLS on, no policy, no grant to any client role. Who wins what does not change.
 -- LOCKS, EDGE, CLIENT: none.

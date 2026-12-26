@@ -285,27 +285,30 @@ function readMove(M, kit, [name, was, now], e) {
     : mv.stuns && stuns * 2 < casts.length ? 'it Stuns in ' + stuns + ' of ' + casts.length + ' casts' : plain ? 'the ability does it without the pick' : null;
   return ['talent ' + name, why && e.k + ': ' + why];
 }
-/* THE CURSES THAT MOVE (roads.js PAGES): every other monster is near its end, so it falls cursed. What a curse ticks for where it moved to, against what it
-   ticked for on the one that fell; without the pick none moves */
+/* THE CURSES THAT MOVE (roads.js PAGES): every other monster is near its end, so it falls cursed. What a curse ticks for where it moved to, against what a
+   curse the hero cast ticks for on the same kind of monster (each kind takes its own share of a blow); without the pick none moves */
 function readPages(M, kit, [name, was, now], e) {
-  const at = partyFor(M, kit), old = [], moved = [];
+  const at = partyFor(M, kit), cast = {}, moved = {};
   let moves = 0, plain = 0;
   at.base.bar = (r, i) => (i === at.seat ? [slot('slow_rot')] : null);
   const ends = (w) => { SCENES.full(w); w.units.filter((u) => u.side === 'mon' && u.alive).forEach((u, i) => { if (i % 2 === 0) u.hp = Math.max(1, Math.round(u.maxHp * 0.3)); }); };
   M.lab({ ...at, spanMs: 1500000, windowMs: 12000, force: ends, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
     if (n !== 'now') return;
-    const turns = (list) => list.filter((x) => x.type === 'status_on' && x.from !== undefined);
-    const ticks = (k, t, from, to) => w.b.filter((x) => x.type === 'dmg' && x.u === w.me && x.t === t && x.ability === k.status && x.atMs > from && x.atMs <= to).map((x) => (x.crit ? x.amount / CRIT : x.amount));
-    plain += turns(w.a).length;
-    for (const k of turns(w.b)) {
-      moves++;
-      if (k.stacks !== 1) continue;
-      old.push(...ticks(k, k.from, 0, k.atMs));
-      moved.push(...ticks(k, k.t, k.atMs, (w.b.find((x) => x.type === 'status_on' && x.status === k.status && x.t === k.t && x.atMs > k.atMs) || { atMs: Infinity }).atMs));
+    const turns = (list) => list.filter((x) => x.type === 'status_on' && x.from !== undefined), kind = new Map([...w.B.values()].map((u) => [u.id, u.kind]));
+    /* a tick that fells its monster is cut to the Health it had left, so it says nothing of the curse's strength */
+    const fell = new Set(w.b.filter((x) => x.type === 'kill').map((x) => x.t + ' ' + x.atMs));
+    plain += turns(w.a).length; moves += turns(w.b).length;
+    /* the newest curse laid on each monster, a moved one or the hero's own: whose tick this is */
+    const last = new Map();
+    for (const x of w.b) {
+      if (x.type === 'status_on' && x.status === 'slow_rot') last.set(x.t, x.stacks !== 1 ? null : x.from !== undefined ? moved : cast);
+      const into = x.type === 'dmg' && x.u === w.me && x.ability === 'slow_rot' && kind.has(x.t) && !fell.has(x.t + ' ' + x.atMs) && last.get(x.t);
+      if (into) (into[kind.get(x.t)] = into[kind.get(x.t)] || []).push(x.crit ? x.amount / CRIT : x.amount);
     }
   } });
-  const mean = (l) => l.reduce((a, x) => a + x, 0) / l.length, got = mean(moved) / mean(old) - 1, want = e.bp / 10000;
-  const why = moves < 20 || old.length < 100 || moved.length < 100 ? 'only ' + moves + ' curses moved' : near(got, want) > 0.3 * want ? 'a moved curse ticks ' + pct(1 + got) + ' where the card says ' + pct(1 + want) : plain ? 'curses move without the pick' : null;
+  const total = (l) => l.reduce((a, x) => a + x, 0), both = Object.keys(moved).filter((k) => cast[k] && cast[k].length >= 10), old = both.flatMap((k) => cast[k]), after = both.flatMap((k) => moved[k]);
+  const got = total(after) / both.reduce((a, k) => a + moved[k].length * total(cast[k]) / cast[k].length, 0) - 1, want = e.bp / 10000;
+  const why = moves < 20 || old.length < 100 || after.length < 100 ? 'only ' + moves + ' curses moved' : near(got, want) > 0.3 * want ? 'a moved curse ticks ' + pct(1 + got) + ' where the card says ' + pct(1 + want) : plain ? 'curses move without the pick' : null;
   return ['talent ' + name, why && e.k + ': ' + why];
 }
 /* every step of a weapon type's three Roads that adds something */

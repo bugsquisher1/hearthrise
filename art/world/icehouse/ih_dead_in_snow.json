@@ -1,0 +1,32 @@
+{
+  "id": "ih_dead_in_snow",
+  "class": "decal",
+  "style": "s1",
+  "drawn": "tools/world-art/ice-ground.mjs",
+  "of": "ford/hf_mud_dead",
+  "material": "native",
+  "source": "ih_dead_in_snow.png",
+  "frame": [
+    58,
+    48
+  ],
+  "anchor_px": [
+    29,
+    47
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Icehouse: one of the company, where the snow has him. hf_mud_dead's own drawing in the ice's colors, by tools/world-art/ice-ground.mjs."
+}

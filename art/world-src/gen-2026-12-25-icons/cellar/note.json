@@ -1,0 +1,92 @@
+{
+ "calls": {
+  "cellar": {
+   "slots_n": 16,
+   "job": "66a1586b-9970-47f4-a653-43e0b20020b4",
+   "object": "c66807cf-7e8f-4a64-a24e-91876ec0d164",
+   "styles": [
+    "styles/cistern_spider_48.png",
+    "styles/culvert_bat.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "cellar_spider_a",
+    "cellar_spider_b",
+    "cellar_spider_c",
+    "cellar_spider_d",
+    "cellar_spider_e",
+    "cellar_spider_f",
+    "cellar_spider_g",
+    "cellar_spider_h",
+    "giant_rat_a",
+    "giant_rat_b",
+    "giant_rat_c",
+    "giant_rat_d",
+    "giant_rat_e",
+    "giant_rat_f",
+    "giant_rat_g",
+    "giant_rat_h"
+   ],
+   "slots": "slot i = ids[i % 16] for i < 16, rest from the description",
+   "balance_before": 9750,
+   "balance_after_submit": 9750,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "gnawler": {
+   "slots_n": 16,
+   "job": "3cacf9c7-cc92-4157-9ad5-8452c8a551b0",
+   "object": "5124df1b-77ee-4f10-8762-5a3662b418ea",
+   "styles": [
+    "sample2/monsters/c02.png",
+    "sample2/monsters/c03.png",
+    "sample2/monsters/c04.png",
+    "styles/rat_king.png"
+   ],
+   "ids": [
+    "gnawler_a",
+    "gnawler_b",
+    "gnawler_c",
+    "gnawler_d",
+    "gnawler_e",
+    "gnawler_f",
+    "gnawler_g",
+    "gnawler_h"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 9750,
+   "balance_after_submit": 9750,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "small": {
+   "slots_n": 64,
+   "job": "ce2d7aa9-2024-4e6d-a41c-a9c4967b26b1",
+   "object": "9471daba-62df-4a58-aa54-7c8312ce7a71",
+   "styles": [
+    "wheat",
+    "giant_rat_hide",
+    "lobster"
+   ],
+   "ids": [
+    "rat_a",
+    "rat_b",
+    "rat_c",
+    "rat_d",
+    "grain_beetle_a",
+    "grain_beetle_b",
+    "grain_beetle_c",
+    "grain_beetle_d"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 9750,
+   "balance_after_submit": 9750,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9670
+}

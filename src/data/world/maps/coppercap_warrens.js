@@ -14,9 +14,9 @@
 // 3x3 but the bridge); 986 open tiles where there were 981. The pillars and the chasm rows stand.
 // The chasm ('~') blocks a step, not a shot; its two end lips are part of it.
 //
-// ART (style 1): the ground is PixelLab map d7bff9e2 (`warrens_ground`, art/world/warren), the
-// cut-corner cave wall and the chasm painted from these rows. Ore veins are the gather nodes
-// hunt-grounds.js `gather` lists, on the same tiles; torches hang on wall faces.
+// ART (style 1): `warrens_ground` (art/world/warren) is painted by rule from these rows, its floors, walls and
+// chasm and what stands against the rock: tools/world-art/warrens-ground.mjs. The pieces that stand on the
+// floor come from tools/world-art/import-ground-pieces.mjs.
 //
 // The pockets, packs, pull tiles and route are src/data/hunt-grounds.js `coppercap_warrens`;
 // `spawns` here lists every pack tile at full density so the map lint proves each is open floor.
@@ -34,53 +34,40 @@ export default Object.freeze({
   blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
-    /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */
-    { id: 'cw_copper_vein', x: 4, y: 9 }, { id: 'cw_copper_vein', x: 16, y: 13 }, { id: 'cw_copper_vein', x: 3, y: 11 }, { id: 'cw_copper_vein', x: 27, y: 7 },
-    { id: 'cw_copper_vein', x: 41, y: 5 }, { id: 'cw_copper_vein', x: 30, y: 12 }, { id: 'cw_copper_vein', x: 39, y: 12 }, { id: 'cw_iron_vein', x: 56, y: 9 },
-    { id: 'cw_iron_vein', x: 48, y: 11 }, { id: 'cw_coal_seam', x: 45, y: 28 }, { id: 'cw_coal_seam', x: 57, y: 27 }, { id: 'cw_coal_seam', x: 44, y: 35 },
-    { id: 'cw_coal_seam', x: 57, y: 30 }, { id: 'cw_iron_vein', x: 22, y: 30 }, { id: 'cw_iron_vein', x: 35, y: 29 }, { id: 'cw_gold_seam', x: 2, y: 30 },
-    { id: 'cw_gold_seam', x: 2, y: 34 },
+    /* the ore they are cutting (hunt-grounds.js `gather` lists the same tiles) */
+    { id: 'cw_ore_lumps', x: 4, y: 9 }, { id: 'cw_ore_lumps', x: 16, y: 13 }, { id: 'cw_ore_lumps', x: 3, y: 11 }, { id: 'cw_ore_lumps', x: 27, y: 7 },
+    { id: 'cw_ore_lumps', x: 41, y: 5 }, { id: 'cw_ore_lumps', x: 30, y: 12 }, { id: 'cw_green_boulders', x: 39, y: 12 }, { id: 'cw_ore_lumps_iron', x: 56, y: 9 },
+    { id: 'cw_ore_lumps_iron', x: 48, y: 11 }, { id: 'cw_coal_heap', x: 45, y: 28 }, { id: 'cw_coal_heap', x: 57, y: 27 }, { id: 'cw_coal_heap', x: 44, y: 35 },
+    { id: 'cw_coal_heap', x: 57, y: 30 }, { id: 'cw_ore_lumps_iron', x: 22, y: 30 }, { id: 'cw_ore_lumps_iron', x: 35, y: 29 }, { id: 'cw_ore_lumps_gold', x: 2, y: 30 },
+    { id: 'cw_ore_lumps_gold', x: 2, y: 34 },
     /* the Drop: the plank bridge (the one 1-tile choke), two spans meeting on one pair of posts so it lands on both rims */
     { id: 'cw_plank_bridge_wide', x: 51, y: 21 }, { id: 'cw_plank_bridge_wide', x: 51, y: 23 },
-    /* torches on the wall faces, a brazier in the hall and at the heap */
-    { id: 'wall_torch', x: 12, y: 5 }, { id: 'wall_torch', x: 31, y: 2 }, { id: 'wall_torch', x: 40, y: 4 }, { id: 'wall_torch', x: 52, y: 2 },
-    { id: 'wall_torch', x: 50, y: 31 }, { id: 'wall_torch', x: 29, y: 30 }, { id: 'wall_torch', x: 5, y: 24 }, { id: 'wall_torch', x: 11, y: 24 },
-    { id: 'brazier', x: 12, y: 34 }, { id: 'brazier', x: 5, y: 13 },
-    /* mine timbers */
-    { id: 'support_post', x: 20, y: 12 }, { id: 'support_post', x: 26, y: 6 }, { id: 'support_post', x: 42, y: 10 }, { id: 'support_post', x: 44, y: 27 },
-    { id: 'support_post', x: 22, y: 29 },
-    /* P0 the Spoil Heap: sacks, a wrecked cart, the rails up from the ramp */
-    { id: 'sack_pile', x: 5, y: 14 }, { id: 'sack_pile', x: 14, y: 7 }, { id: 'collapsed_cart', x: 17, y: 8 }, { id: 'cw_rails', x: 8, y: 16 },
+    /* torches on the wall faces, lanterns on posts where the goblins work, a brazier at the heap */
+    { id: 'wall_torch', x: 12, y: 5 }, { id: 'wall_torch', x: 31, y: 2 }, { id: 'wall_torch', x: 40, y: 4 }, { id: 'wall_torch', x: 50, y: 31 },
+    { id: 'wall_torch', x: 29, y: 30 }, { id: 'wall_torch', x: 5, y: 24 }, { id: 'wall_torch', x: 11, y: 24 }, { id: 'brazier', x: 5, y: 13 },
+    { id: 'cw_lantern_post', x: 20, y: 12 }, { id: 'cw_lantern_post', x: 26, y: 6 }, { id: 'cw_lantern_post', x: 42, y: 10 }, { id: 'cw_lantern_post', x: 44, y: 27 },
+    { id: 'cw_lantern_post', x: 22, y: 29 }, { id: 'cw_lantern_post', x: 54, y: 5 }, { id: 'cw_lantern_post', x: 47, y: 25 },
+    /* P0 the Spoil Heap: timbers for the galleries, a wrecked cart, the rails up from the ramp */
+    { id: 'cw_timber_stack', x: 5, y: 14 }, { id: 'cw_timber_stack', x: 14, y: 7 }, { id: 'collapsed_cart', x: 17, y: 8 }, { id: 'cw_rails', x: 8, y: 16 },
     { id: 'cw_rails', x: 8, y: 17 }, { id: 'cw_rails', x: 8, y: 18 }, { id: 'cw_rails', x: 8, y: 19 }, { id: 'cw_rails', x: 8, y: 20 },
     { id: 'cw_rails', x: 8, y: 21 }, { id: 'cw_rails', x: 8, y: 22 }, { id: 'cw_rails', x: 8, y: 23 }, { id: 'cw_rails', x: 8, y: 24 },
-    /* P1 the Copper Face */
-    { id: 'corner_rubble', x: 42, y: 5 }, { id: 'corner_rubble', x: 26, y: 10 }, { id: 'exposed_dirt', x: 34, y: 12 }, { id: 'exposed_dirt', x: 29, y: 7 },
-    /* P2 the Tool Store: crates, barrels, the pick rack, stolen pots */
-    { id: 'crates', x: 56, y: 16 }, { id: 'barrels', x: 48, y: 16 }, { id: 'cw_tool_rack', x: 51, y: 4 }, { id: 'cw_copper_pots', x: 48, y: 18 },
-    { id: 'corner_rubble', x: 57, y: 7 },
-    /* P3 the Coal Gallery */
-    { id: 'exposed_dirt', x: 47, y: 33 }, { id: 'exposed_dirt', x: 50, y: 37 }, { id: 'corner_rubble', x: 56, y: 25 },
-    /* P4 the Foreman's Cut */
-    { id: 'corner_rubble', x: 26, y: 26 }, { id: 'mushrooms', x: 31, y: 34 }, { id: 'exposed_dirt', x: 33, y: 31 },
-    /* P5 the Chief's Hall: the cart at the ramp foot, his throne between the gold */
-    { id: 'cw_mine_cart', x: 6, y: 26 }, { id: 'cw_throne', x: 2, y: 32 }, { id: 'cw_helm_totem', x: 34, y: 4 }, { id: 'cw_copper_pots', x: 12, y: 27 }, { id: 'bones', x: 6, y: 36 },
-    /* the floor scatter: stalagmites and spoil along the walls */
-    { id: 'sack_pile', x: 51, y: 3 }, { id: 'cw_stalagmite', x: 36, y: 5 }, { id: 'cw_stalagmite', x: 54, y: 5 }, { id: 'cw_stalagmite', x: 11, y: 6 },
-    { id: 'cw_stalagmite', x: 31, y: 8 }, { id: 'cw_stalagmite', x: 26, y: 11 }, { id: 'cw_stalagmite', x: 7, y: 12 }, { id: 'cw_stalagmite', x: 56, y: 15 },
-    { id: 'cw_stalagmite', x: 47, y: 25 }, { id: 'cw_stalagmite', x: 11, y: 26 }, { id: 'cw_stalagmite', x: 14, y: 29 }, { id: 'cw_stalagmite', x: 31, y: 29 },
-    { id: 'sack_pile', x: 48, y: 30 }, { id: 'cw_stalagmite', x: 14, y: 34 }, { id: 'sack_pile', x: 35, y: 35 }, { id: 'cw_stalagmite', x: 9, y: 36 },
-    { id: 'cw_stalagmite', x: 28, y: 36 }, { id: 'cw_stalagmite', x: 32, y: 36 },
-    /* the floor scatter: rubble, seep puddles and copper stains */
-    { id: 'cw_rubble', x: 9, y: 7 }, { id: 'cw_puddle', x: 19, y: 10 }, { id: 'cw_puddle', x: 37, y: 12 }, { id: 'cw_puddle', x: 49, y: 12 },
-    { id: 'cw_puddle', x: 52, y: 15 }, { id: 'cw_ore_stain', x: 49, y: 17 }, { id: 'cw_rubble', x: 56, y: 17 }, { id: 'cw_puddle', x: 52, y: 27 },
-    { id: 'cw_ore_stain', x: 13, y: 29 }, { id: 'cw_puddle', x: 34, y: 29 }, { id: 'cw_rubble', x: 6, y: 34 }, { id: 'cw_ore_stain', x: 50, y: 36 },
-    /* SCENES (lane/art-gen 2026-12-07): the goblins' camp in the south-west hall (their fire, their dice, where they sleep) and a
-       working face in the east, the ore they cut still in its basket and sacks by the cart that broke */
-    { id: 'cw_cookfire', x: 12, y: 33 }, { id: 'cw_dice_crate', x: 14, y: 33 }, { id: 'cw_goblin_bedroll', x: 11, y: 35 }, { id: 'cw_candle_skull', x: 13, y: 35 },
-    { id: 'cw_timber_prop', x: 58, y: 26 }, { id: 'cw_bucket_chain', x: 58, y: 27 }, { id: 'cw_ore_basket', x: 58, y: 28 }, { id: 'cw_ore_sacks', x: 58, y: 29 },
-    { id: 'cw_slag_heap', x: 57, y: 26 }, { id: 'cw_pick_stuck', x: 56, y: 27 }, { id: 'cw_powder_keg', x: 57, y: 28 }, { id: 'cw_broken_wheelbarrow', x: 57, y: 29 },
-    { id: 'cw_rope_coil', x: 56, y: 28 },
+    /* P1 the Copper Face: his totem over it */
+    { id: 'cw_helm_totem', x: 34, y: 4 },
+    /* P2 the Tool Store: picks by the barrel, the pots they stole */
+    { id: 'cw_pick_crate', x: 56, y: 16 }, { id: 'cw_pick_barrel', x: 48, y: 16 }, { id: 'cw_tool_rack', x: 51, y: 4 }, { id: 'cw_pot_stack_tall', x: 48, y: 18 },
+    { id: 'sack_pile', x: 51, y: 3 }, { id: 'cw_green_boulders', x: 56, y: 15 },
+    /* P5 the Chief's Hall: the full cart at the ramp foot, the copper they are pouring, his pots */
+    { id: 'cw_ore_cart', x: 6, y: 26 }, { id: 'cw_pot_stack', x: 2, y: 32 }, { id: 'cw_pot_stack_tall', x: 12, y: 27 }, { id: 'cw_melting_pot', x: 12, y: 33 },
+    { id: 'cw_stew', x: 14, y: 33 }, { id: 'cw_dice_crate', x: 14, y: 34 }, { id: 'cw_goblin_bedroll', x: 11, y: 35 }, { id: 'cw_candle_skull', x: 13, y: 35 },
     { id: 'cw_drying_hides', x: 3, y: 33 }, { id: 'cw_crate_stolen', x: 4, y: 35 },
+    /* stone teeth and spoil along the walls */
+    { id: 'cw_green_boulders', x: 36, y: 5 }, { id: 'cw_stalagmite', x: 11, y: 6 }, { id: 'cw_stalagmite', x: 31, y: 8 }, { id: 'cw_green_boulders', x: 26, y: 11 },
+    { id: 'cw_stalagmite', x: 7, y: 12 }, { id: 'cw_stalagmite', x: 11, y: 26 }, { id: 'cw_stalagmite', x: 14, y: 29 }, { id: 'cw_stalagmite', x: 31, y: 29 },
+    { id: 'cw_timber_stack', x: 48, y: 30 }, { id: 'cw_pick_barrel', x: 35, y: 35 }, { id: 'cw_stalagmite', x: 9, y: 36 },
+    { id: 'cw_stalagmite', x: 28, y: 36 }, { id: 'cw_stalagmite', x: 32, y: 36 },
+    /* the shaft in the east (lane/art-gen 2026-12-07): the windlass over it, what comes up, what broke */
+    { id: 'cw_timber_prop', x: 58, y: 26 }, { id: 'cw_bucket_chain', x: 58, y: 27 }, { id: 'cw_windlass', x: 57, y: 28 }, { id: 'cw_ore_sacks', x: 58, y: 29 },
+    { id: 'cw_slag_heap', x: 57, y: 26 }, { id: 'cw_pick_stuck', x: 56, y: 27 }, { id: 'cw_broken_wheelbarrow', x: 57, y: 29 }, { id: 'cw_rope_coil', x: 56, y: 28 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[27, 9], [31, 9], [31, 11], [27, 11]]),

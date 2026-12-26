@@ -28,6 +28,7 @@ import { fittingRoom } from '../town-iron/fitting-room.js';
 import { beat } from '../town-iron/strip.js';
 import { askHtml, heroAt, heroesOf, paintFaces, saidHtml, whoHtml } from './parts.js';
 import { fitShelves, shelfHtml } from './shelves.js';
+import { breathAt } from '../../../render/motion.js';
 
 /* a look on its shelf: this part of its 64 px frame, feet on the board (every wardrobe look's idle ends at row 58) */
 const STAND = Object.freeze([2, 6, 60, 54]);
@@ -120,7 +121,7 @@ function patchRoom(stage, ctx, r, f, dir, priced, again) {
   STANDS.set(stage, Object.assign(now, { sprite: f.sprite, dyes, dirs: [dir, TURN[(at + TURN.length / 2) % TURN.length]] }));
   const draw = () => {
     const { art } = artNow();
-    if (art) [stage.querySelector('.sp-me'), stage.querySelector('.sp-back')].forEach((c, i) => { if (c) drawOutfit(c, art, now.sprite, { dir: now.dirs[i], frame: now.frame, dyes: now.dyes, masks: MASKS }); });
+    if (art) [stage.querySelector('.sp-me'), stage.querySelector('.sp-back')].forEach((c, i) => { if (c) drawOutfit(c, art, now.sprite, { dir: now.dirs[i], frame: breathAt(now.frame * 200), dyes: now.dyes, masks: MASKS }); });
   };
   draw();
   if (fresh) beat(stage.querySelector('.sp-me'), 200, () => { now.frame++; draw(); return true; });

@@ -5,7 +5,7 @@
 // One row per hunt map id; src/world/core/hunt-light.js reads it and the canvas backend draws it. Every piece is whole
 // art pixels: an ambient multiply tone, a flat shadow mask, flat steps of --world-void. No blur, no gradient.
 //   ambient  the --world-light-<ambient> token multiplied over the frame in place of the map's light kind: a darker
-//            ground makes its torches' pools (terrain.js LIGHTS) read as pools
+//            ground makes its torches' pools (drawn.js LIGHTS) read as pools
 //   shadow   the drop shadows' strength on this ground (in place of --world-shadow-alpha): a dim floor needs a deeper contact
 //   haze     [--world-haze-<name>, its share] laid on the floor alone, under every actor: it quiets a noisy ground
 //   rim      a cave's banded dark, in --world-void: `at` are the elliptic distances from the World's middle (1 = the edge of the uncovered

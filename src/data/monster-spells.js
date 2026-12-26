@@ -132,6 +132,7 @@ export const MONSTER_SPELLS = {
   /* MARKED: the tiles fill first; Melee holds and takes it, a free ranged hero or caster steps off, a shield braces it. */
   venom_spray: { n: 'Venom Spray', shape: 'ring', r: 1, range: 1, windupMs: 1600, cdMs: 12000, hitPm: 2000, element: 'poison' }, // the Barn Spider (Wickstead)
   tail_lash: { n: 'Tail Lash', shape: 'cone', len: 2, range: 1, windupMs: 1600, cdMs: 12000, hitPm: 2000, element: null },     // the Rat King. Measured as a ring r2 (4F), not yet as this cone
+  gnawing_lunge: { n: 'Gnawing Lunge', shape: 'cone', len: 2, range: 1, windupMs: 3000, cdMs: 12000, hitPm: 2000, element: null }, // the Gnawler (Mill Cellar): the wind-up a new hero learns to interrupt
   slag_toss: { n: 'Slag Toss', shape: 'cone', len: 4, range: 1, windupMs: 1800, cdMs: 14000, hitPm: 1200, element: 'ember' },  // Chief Coppercap. 4F
   /* DODGEABLE ON REGULARS (Tyler 2026-11-08: more spells a hero can step out of, and dodging is where you stand, never a roll):
      one a ground, each a different shape so a ground reads by its mark. The Thicket and the Mill Cellar keep none: a first

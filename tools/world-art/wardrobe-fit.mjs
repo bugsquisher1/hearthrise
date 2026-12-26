@@ -20,14 +20,14 @@ import { isMain } from '../../tests/_is-main.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const FACINGS = ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw'];
 
-/** Clear the idle px of `sheet` (sidecar `sc`) outside FIGURE; returns how many it cleared. */
+/** Clear the idle px of `sheet` (sidecar `sc`) outside FIGURE; returns how many it cleared. A breath's lifted head keeps its one row above (calm-breath.mjs): a portrait draws the still. */
 export function fitIdle(sheet, sc) {
   const [fx, fy, fw, fh] = FIGURE;
   let cleared = 0, row = 0;
   for (const a of sc.anims) for (const d of FACINGS) {
     if (!a.dirs[d]) continue;
     if (a.name === 'idle') for (let c = 0; c < a.dirs[d]; c++) for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-      if (x >= fx && y >= fy && x < fx + fw && y < fy + fh) continue;
+      if (x >= fx && y >= fy - (c ? 1 : 0) && x < fx + fw && y < fy + fh) continue;
       const i = ((row * 64 + y) * sheet.width + c * 64 + x) * 4 + 3;
       if (sheet.data[i]) { sheet.data[i] = 0; cleared++; }
     }

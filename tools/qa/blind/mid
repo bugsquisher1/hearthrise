@@ -1,0 +1,3 @@
+#!/bin/bash
+# mid LETTER : dev, a party past the Cellar standing in town, The Sewer hunted for some hours, back in town
+cd /home/user/blind; B="--think x --because dev"; ./town $1 3 >/dev/null; ./play $1 key h $B >/dev/null; sleep 1; ./play $1 click 1097 738 $B >/dev/null; sleep 4; ./play $1 leave ${2:-8} $B | sed -n 1,3p

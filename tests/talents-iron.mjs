@@ -30,7 +30,7 @@
 //   TI-12 the three Traits a Road names can be found, worn together and add up: an open ground, three slots, three keys (no browser: `--pure`)
 //   TI-11 a picked Road spends its own points (owner, 2026-12-24): its press learns the next rank and stands there for the one after; the board's + and a
 //         press on the picked Road or attribute spend one, a double-click only picks; a Talent is never chosen for the player (a phone's one press comes with the picked one) and a Vow asks first
-//   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the two Talents has its own press, whole, in three
+//   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
@@ -210,13 +210,13 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
       else {
         const left = await said(page, '.itl-left'), tabs = await said(page, '.itl-tabs'), foot = await said(page, '.itl-foot');
-        if (!new RegExp('Road Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
+        if (!new RegExp('Tree Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
         if (!new RegExp('Sword ?' + spentRoad(MID) + ' .*Hearth ?' + spentHearth(MID), 'i').test(tabs)) fails.push('TI-2 the tabs say ' + tabs);
         if (!/Free Until Level 40/i.test(foot) || !/Auto-Allocate.*Off/i.test(foot)) fails.push('TI-2 the foot says ' + foot);
         if (await page.$(W + '.itl-pop')) fails.push('TI-2 a hero that has chosen is asked again: ' + await said(page, '.itl-pop'));
       }
       await ctx.close();
-      /* only Hearth Points wait (every other Level): it opens on the Hearth, and the tab and the hero's face are lit (played 2026-12-25: "Road Points Available 0") */
+      /* only Hearth Points wait (every other Level): it opens on the Hearth, and the tab and the hero's face are lit (played 2026-12-25: "Tree Points Available 0") */
       const h = await start({ mutateEnv: hero(22, talentsAt(22, 'sword', [{ ...autoBuild('sword', 22), hearth: MID.hearth }])) });
       if (!h.up || !(await opened(h.page))) fails.push('TI-2 CONTROL: the window did not open for a hero with Hearth Points');
       else {
@@ -232,7 +232,7 @@ async function checks(overrides, shots, opts) {
         await q.page.waitForTimeout(400);
         const box = await said(q.page, '.itl-pop');
         await shot(q.page, 'talents-iron-refunded');
-        if (!new RegExp('Refunded.*Road Points Available ' + pointsAt(22).road + ' Hearth Points Available ' + pointsAt(22).hearth, 'i').test(box)) fails.push('TI-2 the points given back read ' + box.slice(0, 200));
+        if (!new RegExp('Refunded.*Tree Points Available ' + pointsAt(22).road + ' Hearth Points Available ' + pointsAt(22).hearth, 'i').test(box)) fails.push('TI-2 the points given back read ' + box.slice(0, 200));
         await q.page.keyboard.press('Escape');
         await q.page.waitForTimeout(400);
         if (await q.page.$(W + '.itl-pop')) fails.push('TI-2 the question comes back in the same opening');
@@ -434,7 +434,7 @@ async function checks(overrides, shots, opts) {
         if (!map || r.itl || r.skin || asked.length) fails.push('TI-7 with ' + what + ' the window is not today\'s style: ' + JSON.stringify([map, r, asked]));
         if (r.wide > 1 || r.out.length) fails.push('TI-7 with ' + what + ' the window is cut: ' + JSON.stringify(r));
         if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
-        if (await said(page, '.rw-left') !== 'Road Points ' + LEFT.road + ' Hearth Points ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
+        if (await said(page, '.rw-left') !== 'Tree Points ' + LEFT.road + ' Hearth Points ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
         await page.evaluate((q) => document.querySelector(q).click(), W + at('s|' + FIRST + '|' + STEP));
         await page.waitForTimeout(400);
         await shot(page, 'talents-' + what.replace(/ /g, '-') + '-talent');
@@ -513,7 +513,7 @@ async function checks(overrides, shots, opts) {
         /* the picked Road's own press spends the point, and stands there for the next */
         await press(page, road);
         await shot(page, 'talents-iron-road');
-        if (!/Learn Rank/i.test(await side()) || !/Cost 1 Road Point Points Available 20/i.test(await side()) || takes(s).length) fails.push('TI-11 a picked Road does not offer its rank with its cost: ' + await side());
+        if (!/Learn Rank/i.test(await side()) || !/Cost 1 Tree Point Points Available 20/i.test(await side()) || takes(s).length) fails.push('TI-11 a picked Road does not offer its rank with its cost: ' + await side());
         let last = null;
         for (let k = 1; k <= 3; k++) {
           [last] = await page.evaluate(PLACES, W);
@@ -625,6 +625,16 @@ async function checks(overrides, shots, opts) {
         }
       }
       await ctx.close();
+      /* and where a big move makes it a choice of three (roads.js, the Axes' Let It Fly): each still has its press, whole */
+      const axes = await start({ lang, viewport: { width: 1920, height: 880 }, mutateEnv: hero(21, talentsAt(21, 'dual_axe', [handBuild('dual_axe', { thresher: 7, bloodletting: 1 })]), { town: false, weapon: 'dual_axe' }), shippedFonts: true });
+      if (!axes.up || !(await opened(axes.page))) fails.push('TI-12 CONTROL: the Axes\' window did not open in ' + lang);
+      else for (const sel of ['s|thresher|7', 'r|thresher']) {
+        await press(axes.page, at(sel));
+        await shot(axes.page, 'talents-iron-choice-of-three-' + sel[0] + '-' + lang);
+        const three = await axes.page.evaluate(PLACES, W);
+        if (three.map((b) => b.pick).join() !== 'in_the_thick,clean_stroke,let_fly' || three.some((b) => b.off || b.cut)) fails.push('TI-12 two points and a choice of three in ' + lang + ', and the presses are ' + JSON.stringify(three));
+      }
+      await axes.ctx.close();
     }
     if (runs('TI-8')) {
       const { ctx, page, errors, up } = await start({ mutateEnv: hero(6, talentsAt(6, null), { weapon: null }) });
@@ -653,7 +663,7 @@ async function pure(base = ROOT) {
       const parts = panelOf(v, { sel, pick: null }), gray = parts.filter((p) => p.p === 'act' && p.label && p.off), what = 'TI-12 ' + r.id + ' at ' + n + ' steps, Level ' + L + ', ' + sel;
       if (gray.some((p) => !p.why || p.why === 'Choose One')) fails.push(what + ': ' + gray[0].label + ' is gray and says "' + gray[0].why + '"');
       const next = sel === roadSel(r.id) || sel === stepSel(r.id, n), two = parts.filter((p) => p.p === 'option' && p.learn && !p.learn.off);
-      if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== 2) fails.push(what + ': ' + two.length + ' of the two Talents can be learned');
+      if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== r[STEPS[n]].length) fails.push(what + ': ' + two.length + ' of the ' + r[STEPS[n]].length + ' Talents can be learned');
     }
   }
   const last = TALENT_RESET.perDay - 1, at = [];
@@ -718,6 +728,7 @@ const MUTANTS = [
   ['TI-11 a phone shows one Talent of two', 'src/styles/roads.css', '.rw-body.is-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }', '.rw-body.is-choice { }'],
   ['TI-12 a Talent that can be learned has a gray press', DIR + 'panel.js', "off: v.busy } : null;", "off: v.busy || !picked } : null;"],
   ['TI-11 a phone shows the press before the choice', DIR + 'index.js', "p.choice === 'open' ? ''", "p.choice === 'none' ? ''"],
+  ['TI-12 three Talents stand open and hide the third', DIR + 'iron-side.js', "(p.fold ? ' is-fold' : '')", "''"],
   ['TI-12 the press on a Talent learns another', DIR + 'presses.js', "sc.pick = el.getAttribute('data-pick') || sc.pick;", "sc.pick = sc.pick || 'thick_oak';"],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];

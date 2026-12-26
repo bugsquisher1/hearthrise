@@ -40,13 +40,12 @@ import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
 import { ratingPm, bandAbs, entryReadyPm } from '../bands.js';
 import { ledgerSteps, clampLedger } from '../power-ledger.js';
-import { POWER_LEDGER } from '../../data/power-ledger.js';
 import { temperLevelsOn } from '../temper-steps.js';
 import { plusLevelsOn } from '../gear-level.js';
 import { auraRowsOn } from './auras.js';
 import { withTraits } from './trait-rules.js';
 import { familyOf } from './monster-roles.js';
-import { imbueRows, bellyPm } from '../imbue.js';
+import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { isHero, isMonster } from './sides.js';
@@ -156,8 +155,11 @@ export function stepsOf(mult) {
   if (STEPS.size < 4096) STEPS.set(mult, n);
   return n;
 }
-/* a gain held to the conditional ceiling; a cost whole */
+/* ONE SOURCE's gain held to the conditional ceiling; a cost whole. Every card of such a source says the held number (heldMorePct), and several
+   sources ADD UP (Tyler 2026-12-25, "all these %'s should add up"): a limit on their sum took back what the cards promised */
 const held = (n) => (n > CAP ? CAP : n);
+/** The most ONE status or mark adds to a blow, permille: the ceiling above, for the readers that add sources up (damage.js, status-effects.js). */
+export const SOURCE_MOST_PM = Math.round((ratioOf(CAP) - 1) * 1000);
 /** WHAT A MARK, A SICKNESS AND A CHILL REALLY DO in a hunt, for the words beside them (src/shell/action-facts.js): the whole percent a blow
     moves once the row's permille is held steps, as blowAmount applies it. A Mark of 200 and a Sickness of 100 both answer 7. */
 export const heldMorePct = (pm) => Math.round((ratioOf(held(stepsOf(1 + pm / 1000))) - 1) * 100);
@@ -175,7 +177,7 @@ export function protectionPct(snap, ward) {
   const u = { ...snap, heroLv: snap.level };
   const again = gearTwice(ward ? u.wardPm : u.armorGearPm, 0);
   const gap = (defensePm(u, ward) - defensePm({ ...u, armorGearPm: 0, wardPm: 0 }, ward)) / 1000 + again;
-  const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
+  const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'meal', raises: 'defense', steps: stepsForPm(int(u.armorPm) - int(u.wornCutPm), true), key: 'steady' }], u.heroLv).defense;
   return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
 /** ONE BASIC ATTACK, for the hero sheet, before the monster's armor: `ground` { min, max } on a hunting ground at a monster of the hero's Level,
@@ -190,16 +192,16 @@ export function damageRange(snap) {
   const top = Math.max(1, int(u.maxHit)) * ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might);
   return { ground: { min: at(1000 - AMOUNT.rollSpreadPm), max: at(1000 + AMOUNT.rollSpreadPm) }, hall: { min: 1, max: Math.ceil(top) } };
 }
-/* a damage meal's steps for +`pm` permille, at its own most inside the slice */
-const mealSteps = (pm) => Math.min(POWER_LEDGER.mealStepsMax, stepsOf(1 + pm / 1000));
-/** The percent a meal's buff of `magnitude` percent really moves in a hunt (its slice's cap counted): `defense` off every hit, `damage` on every
+/* a damage meal's steps for +`pm` permille, whole: 4% on the card is 4% on every hit, beside any imbuement (Tyler 2026-12-25) */
+const mealSteps = (pm) => stepsForPm(pm);
+/** The percent a meal's buff of `magnitude` percent really moves in a hunt: `defense` off every hit, `damage` on every
     hit. Null for any other buff, which pays its own number. */
 export function mealPct(type, magnitude) {
   if (type !== 'defense' && type !== 'damage') return null;
   const defense = type === 'defense', pm = Math.round(magnitude * 10);
-  const row = defense ? { slice: 'temper', raises: 'defense', steps: cutStepsOf(pm), key: 'steady' } : { slice: 'consumable', raises: 'offense', steps: mealSteps(pm), key: 'food' };
+  const row = defense ? { slice: 'meal', raises: 'defense', steps: stepsForPm(pm, true), key: 'steady' } : { slice: 'meal', raises: 'offense', steps: mealSteps(pm), key: 'food' };
   const steps = clampLedger([row], 1)[row.raises];
-  return defense ? (1 - 1 / ratioOf(steps)) * 100 : (ratioOf(steps) - 1) * 100;
+  return defense ? (1 - 1 / ratioAt(steps)) * 100 : (ratioAt(steps) - 1) * 100;
 }
 
 /** THE GEAR PART BY ARMOR WEIGHT (data/amount.js defenseSplit): { armorPm, wardPm }, each piece's item Level plus its weight's split in
@@ -239,9 +241,8 @@ export const firstBonus = (g, u) => (g && FIRST.grounds.includes(g.id) ? (10000 
     rungs and for no ammo. */
 export const ammoStepsOf = (id, sharePm) => (own(AMOUNT.ammoSteps, id) ? (AMOUNT.ammoSteps[id] * (Number.isInteger(sharePm) ? sharePm : 1000)) / 1000 : 0);
 
-/* the D-8 multipliers a hero carries, as ledger rows of the consumable slice (a damage
-   food, and its worn imbuements: src/core/imbue.js, each firing on its own condition or waiting and taking its room, 21 D-11) and the
-   temper slice (a steady meal's cut, at its cap of 5; a cape's and boots' own cut is gear, blowAmount below; Temper itself is item Levels in the gear part, defenseGearPm above). `other` is the monster on the
+/* the D-8 multipliers a hero carries, as ledger rows of the consumable slice (its worn imbuements: src/core/imbue.js, each firing on its own
+   condition or waiting and taking its room, 21 D-11) and the meal slice (a damage food's gain and a steady meal's cut, whole; a cape's and boots' own cut is gear, blowAmount below; Temper itself is item Levels in the gear part, defenseGearPm above). `other` is the monster on the
    blow's other side */
 /* A cut of `pm` permille off every hit, as whole steps. */
 const cutStepsOf = (pm) => stepsOf(1000 / (1000 - Math.min(999, Math.max(0, pm))));
@@ -252,9 +253,9 @@ function heroRows(u, channel, c, inst, other) {
   const rows = u.imbues ? imbueRows(u.imbues, channel, { family: other ? familyOf(inst, other) : null, element: c.element || null }, u.heroLv) : [];
   const add = (slice, steps, key) => { if (steps) rows.push({ slice, raises: channel, steps, key }); };
   if (channel === 'offense' || channel === 'heal') {
-    add('consumable', mealSteps(int(u.buffDmgPm)), 'food');
+    add('meal', mealSteps(int(u.buffDmgPm)), 'food');
   }
-  if (channel === 'defense') add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), 'steady');
+  if (channel === 'defense') add('meal', stepsForPm(int(u.armorPm) - int(u.wornCutPm), true), 'steady');
   return rows;
 }
 
@@ -287,9 +288,11 @@ export function chainHeal(inst, u, n, c) {
   return steps || k !== 1 ? Math.max(1, Math.round(n * k * ratioAt(steps))) : n;
 }
 
-/* WHAT THE STATUSES ON A BLOW ALREADY MAKE OF IT on the scale (`pm`: a boon on its dealer, a guard on its target), as the held steps
+/* THE STEPS OF WHAT SEVERAL STATUSES ADD UP TO (`pm`, a gain or a cost): whole, each source having been held to its own card's number */
+const sumSteps = (pm) => stepsOf(Math.max(1, 1000 + pm) / 1000);
+/* WHAT THE STATUSES ON A BLOW ALREADY MAKE OF IT on the scale (`pm`: a boon on its dealer, a guard on its target), as the steps
    blowAmount counts: the share the Talents' party limits stand beside (road-rows.js) */
-const heldMult = (pm) => (pm ? ratioOf(held(stepsOf(Math.max(1, 1000 + pm) / 1000))) : 1);
+const statusMult = (pm) => (pm ? ratioOf(sumSteps(pm)) : 1);
 
 /**
  * ONE BLOW ON THE SCALE (damage.js hurt): c = { source, target, mean (the move's mean, in the source's units: a hero's thousandths of its top,
@@ -315,7 +318,7 @@ export function blowAmount(inst, c) {
       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       /* THE TALENTS (road-rows.js): plain shares, the same way */
-      if (source.roads) base *= roadDealt(inst, source, target, c, heldMult(Math.max(0, int(c.dealerPm))));
+      if (source.roads) base *= roadDealt(inst, source, target, c, statusMult(Math.max(0, int(c.dealerPm))));
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
       gap += gearAgainSteps(inst.ground, source, source.gearPm);
       cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(c) + weaponSteps(c)
@@ -326,22 +329,21 @@ export function blowAmount(inst, c) {
   } else {
     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
     base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
-    if (target.roads) base *= roadTaken(inst, target, { party: heldMult(int(c.guardedPm)), foes: heldMult(Math.min(0, int(c.dealerPm))) / heldMult(int(c.slowPm)) });
+    if (target.roads) base *= roadTaken(inst, target, { party: statusMult(int(c.guardedPm)), foes: statusMult(Math.min(0, int(c.dealerPm))) / statusMult(int(c.slowPm)) });
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
     gap -= gearAgainSteps(inst.ground, target, c.ward ? target.wardPm : target.armorGearPm);
     cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
     /* WHAT A CAPE AND BOOTS TAKE OFF EVERY HIT (`wornCutPm`) is the gear's own, whole: it used to share the meal's cap of 5 steps, so every
        cape from 3% to 31% took off the same 1.7% (owner 2026-12-22) */
     cond -= cutStepsOf(int(target.wornCutPm));
-    /* the hero's resistance to this blow's element: a held gain for the hero, a weakness a whole cost */
-    const e = stepsOf(1000 / Math.max(1, c.el));
-    cond -= e > 0 ? held(e) : e;
+    /* the hero's resistance to this blow's element, every worn piece's added up (elements.js resistProfile), or its weakness: whole both ways */
+    cond -= stepsOf(1000 / Math.max(1, c.el));
   }
-  /* a mark on the target and a slow on the source: each a held conditional step (27 section 2.1) */
+  /* the marks on the target, the boons and the slows on the source: each source at its card's number, added up (27 section 2.1) */
   /* (a status that lowers what a unit takes or deals is a whole cost the other way: a hero's guard, Weakened) */
-  if (c.markPm) cond += held(stepsOf(Math.max(1, 1000 + c.markPm) / 1000));
-  if (c.dealerPm) cond += held(stepsOf(Math.max(1, 1000 + c.dealerPm) / 1000));
-  if (c.slowPm > 0) cond -= held(stepsOf(1 + c.slowPm / 1000));
+  if (c.markPm) cond += sumSteps(c.markPm);
+  if (c.dealerPm) cond += sumSteps(c.dealerPm);
+  if (c.slowPm > 0) cond -= sumSteps(c.slowPm);
   const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;
   const roll = c.rng.int(1000 - sp, 1000 + sp);

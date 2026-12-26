@@ -13,7 +13,7 @@
 //   TD-4  CACHE    on a cache day the first pay brings the ground's cache (bag, its own ledger row, the claim); the second that day does not.
 //   TD-5  ON HUNT  a task taken during a hunt: the window the take fell in counts nothing, the next one counts, with the hunt viewed and with
 //                  the browser closed; it is paid in town, never on the hunt.
-//   TD-6  ENTRY    the opening hunt's own take is still the Cellar's rats, switch on or off; elsewhere it takes a task posted today.
+//   TD-6  ENTRY    the opening hunt takes none at its door, switch on or off (3024: the first day's own step takes the rats); elsewhere it takes a task posted today.
 //   TD-8  STORAGE  (2340-tally-to-storage.sql) her pick and the cache with no slot in the bag go to Storage, the pick first into the bag's last slot; one
 //                  of each, journalled as gone there, said by the section; Storage full too: nothing moves, and the next ask after room is made pays once.
 //   TD-9  HUNT END a hunt that ends with a full bag pays into Storage, with the hunt viewed and with the browser closed.
@@ -26,6 +26,7 @@
 import { isMain } from './_is-main.mjs';
 import { TALLY_TASKS, boardFacts } from '../src/data/tally-tasks.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
+import { MONSTERS } from '../src/data/monsters.js';
 
 /* the day the server counts from (hr_tally_today) */
 const BOARD_EPOCH = '2026-01-01';
@@ -184,7 +185,8 @@ const ARMS = {
     const off = await entry(U, 'mill_cellar');
     await turnOn(db);
     const on = await entry(V, 'mill_cellar');
-    if (off !== CELLAR || on !== CELLAR) out.push(`the opening hunt takes ${off} with the switch off and ${on} with it on, want ${CELLAR}`);
+    /* the tutorial's hunt gives none at its door (3024-no-cellar-task-at-the-door.sql): the client takes the first task where the lesson names it (src/app/first-entry.js) */
+    if (off !== null || on !== null) out.push(`the opening hunt takes ${off} with the switch off and ${on} with it on, want none at the Cellar's door`);
     await atLevel(db, M, V, 34);
     const n = await today(db);
     for (const g of new Set(TALLY_TASKS.filter((t) => t.daily).map((t) => t.hunt))) {
@@ -286,6 +288,8 @@ const ARMS = {
       const pick = await one(db, 'select public.hr_tally_held_pick($1, 0, $2)', [U, CELLAR]);
       const left = await rpc(db, U, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
       if (!left || left.ok !== true) out.push(`${door}: CONTROL: the Leave answered ` + JSON.stringify(left));
+      /* the first two minutes' finds leave the bag: a rat gives most of its kinds at every kill now, and a kind already in the bag never fills it */
+      await db.query("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = any ($2)", [U, ['rat', 'wolf'].flatMap((m) => MONSTERS[m].drops.map((d) => d.id))]);
       await db.query('update public.player_state set bank_cap = 1 where user_id = $1 and slot = 0', [U]);
       await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.kind is distinct from 'supply' order by i.item_id limit 2 on conflict do nothing", [U, pick.item]);
       /* Storage full too, the pay's own kind in it: only then does a full bag end the hunt (2580-hunt-loot-to-storage.sql), and the pay still has its place */

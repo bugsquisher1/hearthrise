@@ -1,0 +1,38 @@
+{
+ "ruin": {
+  "job": "1c680553-1ca3-4aad-b0a1-001bbb702b24",
+  "seed": 1031,
+  "est": 12,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "What is left of a burned farmhouse: a tall grey stone chimney and one stone gable wall still standing, charred black beams leaning and fallen, the roof gone, scraps of burned thatch, low broken walls. One single prop for a burned medieval farm in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, dull golds, greys and charred black, nothing bright, no people, no fire, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "granary": {
+  "job": "3e941003-f967-4e93-977c-cf539b5e4d7c",
+  "seed": 1032,
+  "est": 12,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A small timber granary raised on mushroom-shaped staddle stones, facing straight to the front, an old brown thatched roof, its plank door broken open, grain sacks spilling out of the doorway. One single prop for a burned medieval farm in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, dull golds, greys and charred black, nothing bright, no people, no fire, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "shed": {
+  "job": "3169f854-cb5d-4082-bef8-ab7425f2eafb",
+  "seed": 1033,
+  "est": 12,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A wide open-fronted cart shed facing straight to the front, a sagging old thatched roof on thick oak posts, a wooden hay cart loaded with dull hay standing inside. One single prop for a burned medieval farm in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, dull golds, greys and charred black, nothing bright, no people, no fire, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "tree": {
+  "job": "66b1baa8-4f80-45e8-a2c4-f399d1eaf921",
+  "seed": 1034,
+  "est": 12,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "An old bent apple tree with a thick twisted trunk and a full round crown of dull green and rust brown leaves, small dark red apples among them. One single prop for a burned medieval farm in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, dull golds, greys and charred black, nothing bright, no people, no fire, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

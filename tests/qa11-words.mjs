@@ -122,7 +122,7 @@ async function pure(base) {
     for (const t of TALLY_TASKS) {
       const words = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }).join(' · ');
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
-      if (t.hunt === 'mill_cellar') { if (!/, about 3m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
+      if (t.hunt === 'mill_cellar') { if (!/, about 2m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       /* the daily board's tasks are counted for a four alone (owner 2026-12-12: nothing is tuned on a lone hero): a party reads its time, a hero alone its Level */
       if (t.daily) {
         const party = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');

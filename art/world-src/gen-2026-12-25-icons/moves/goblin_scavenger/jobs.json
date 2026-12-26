@@ -1,0 +1,177 @@
+{
+ "rot": {
+  "object": "3ed05457-6ae8-4974-8d1d-06d510927228",
+  "job": "6e42a63d-14fb-4d4e-955f-f5d9241e5451",
+  "words": "A small green goblin with big ears wearing a metal colander as a helmet, a big brown sack of stolen spoons and pots on his back, a black frying pan raised in one hand.",
+  "seed": 600,
+  "usage": 1
+ },
+ "idle south": {
+  "job": "c845dbda-e0da-4827-8a13-cef81efa2368",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "3a42c102-7946-4ea1-b276-09f235136720",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "5978ebdd-7359-4e04-90bf-39156d2df3fa",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "4cc04be4-1c64-4fa5-8322-6815308e69a2",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "9a8f7c66-65e3-4e1d-be2c-9214e38f70d5",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "79f0176c-3119-41c2-aa6f-cabaea563110",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "4b8f113e-7daf-47df-a503-a12ddb31a373",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "da2bcb2b-9087-4737-8bae-540edf529baa",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "dd877b8c-893f-4ac9-885e-d8440bdb13e0",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "78204f7b-cf67-485b-a6ee-c16267fd9236",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "1e428d4d-4936-4a3e-b6ea-65f4cfbe7870",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "a5166ab5-cf72-4e36-9c28-3a30465e37c2",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "17803fc4-9751-49c8-9a78-a76bb412a37c",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "d903e4fc-6ff3-486a-9fd1-5810826f9f0b",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "c3cc6c55-b2f8-4c23-abb6-1e53ed05509a",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "9768bc51-9591-485b-a204-ff8488fd6c68",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "1bcf6acd-8754-4f50-821b-fab5fb403f46",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "93465762-4ecf-44c8-8ac6-f7fb4eda72a2",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "be1ab9e8-13d6-49a2-a329-9f09336dc162",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "1aea025a-bada-45ba-86cb-0934d008891e",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "341343a7-2106-488b-8dcf-650e5b62aa60",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "e8649de3-715a-4622-88c8-b65538ef45c3",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "07d63d4d-b054-42dd-b1a7-c34d1fd930da",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "54b64487-bbb8-42d2-aac1-0975228b0c55",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "f3d8daa4-290e-4757-8bda-e7916ebd11da",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "119c30de-71a4-42e8-8fb2-671ba857361e",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "16f8c530-0471-4c1f-b3f2-76ca95b86709",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "80b84605-3506-4b8e-8496-406c33ab912c",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "bb4342db-3930-433a-85de-6cdfa06300a7",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "00ed6c38-5e7d-4e4b-b4cd-0b01f251e895",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "54227c16-e174-440f-b70b-e1b8f0e1fc2a",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "921c3408-81e0-4414-b1ed-f3dbea6239bb",
+  "usage": 1
+ },
+ "death south": {
+  "job": "716339bb-dffb-401a-99ce-e12f0ebf67ed",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "4d35559f-3f0b-4bd0-ab50-61e27f100500",
+  "usage": 1
+ },
+ "death east": {
+  "job": "1c5fc03d-179f-4815-bb7e-8fe7c2becf83",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "f16fd8e7-b611-4762-99cf-6ec94e2dc4e2",
+  "usage": 1
+ },
+ "death north": {
+  "job": "4e9cd0fc-6b35-4965-a655-9564b309e2a9",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "5f216eb4-ce98-46df-a528-2b55cd7da114",
+  "usage": 1
+ },
+ "death west": {
+  "job": "e7a0118c-1bd7-42bd-813f-34e4766f4b65",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "09f4d7c7-92df-4fde-ac73-29ec8770645e",
+  "usage": 1
+ },
+ "attack.2 north-west": {
+  "job": "79e7c19a-7930-4631-ac31-1a555e26f17e",
+  "usage": 1
+ },
+ "attack.2 north-east": {
+  "job": "a0040f42-f85a-4f07-9b01-14ebf73f4a98",
+  "usage": 1
+ }
+}

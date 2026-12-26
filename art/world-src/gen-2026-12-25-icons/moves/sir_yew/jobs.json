@@ -1,0 +1,208 @@
+{
+ "rot": {
+  "object": "5dbddaf6-428f-4e61-9692-b7caae5917e4",
+  "job": "a7ac0780-2905-4e31-9a98-65a7aa934474",
+  "words": "A huge armored knight grown out of a yew hedge: dark steel helmet with a black slit, a crown of bare twigs, shoulder plates and armor of dense clipped green leaves, a dark red cape, brown root legs and root hands, a giant two handed steel sword.",
+  "seed": 75,
+  "usage": 2
+ },
+ "idle south-east": {
+  "job": "a7ef8f59-88b3-41fa-9b57-1f4e3c41100f",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "9b7adfed-8b5d-42aa-8522-7c89afbb2c73",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "e362c57f-c48f-4315-a693-8a2f7d29d5bd",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "46fafc73-28da-4da8-9519-4138c8390ead",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "d1f611ac-0823-4a79-b7e0-bd4502664877",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "2ac525ab-ec18-4997-a96f-1013a7c672e0",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "4b9c590a-0cca-4aad-97ac-a4be03ff2773",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "a6189645-e2e0-4c84-be13-3e0809778c98",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "99ac0317-8b8e-4d3a-b8ed-45d1c19d0ef3",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "d8061993-72b3-4c68-9170-1a614c85d28f"
+ },
+ "walk east": {
+  "job": "a3879130-9574-43aa-ac63-e60f20d6511f",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "b56251c1-b1ce-4d38-b429-197ecc8df3b6",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "3457dcc3-4609-454c-b285-3f537bd5b1df",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "57e872c0-267c-4673-8c40-933d8a3b007d",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "8cedbc12-631b-4e6d-8771-1099c3e964c2",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "d27c2471-cf4f-4585-9473-3b84519e1bb2",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "e1144896-cbab-4824-b68c-98804cc47265",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "5cd6709c-105d-49d3-a105-8fce152c8ca3",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "8e165cad-82f4-4f3a-90a5-14c80e3eb3f4",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "e2281303-8b3a-4d6d-90fe-815d3ef8e547",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "4f748ccb-3053-4312-be34-632b4e3c4f10",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "d1d26b6a-ec49-40c7-9865-9cb0d0b9abcc",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "a7736763-dfda-4c36-84af-605a93e03847",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "697c7d1f-69d2-457d-94a1-a35cf5ace1e5",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "298ee9ee-604f-41af-9685-d50bad42cd5a",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "035a2a5e-5981-4f68-8d2d-6e9577842903",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "14df8e89-be59-40a3-bc90-e10b230af4b5",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "1929cdf4-5b98-4590-b55a-c6770f3ab780",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "1881ff2c-203c-47ce-950b-a4f4100370cb",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "f695fb66-573b-4469-b4b6-1d5c763a0280",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "41a0bfd0-ab2b-4295-a30f-5276f55f84c4",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "28da9980-77bb-4972-90b3-20daf2933a40",
+  "usage": 2
+ },
+ "death south": {
+  "job": "c8e3376e-e572-4d5e-b9f9-ee74af2fb5fa",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "111a7cd0-3894-442c-b49f-2114b7d0fc9c",
+  "usage": 2
+ },
+ "death east": {
+  "job": "403da22c-19ba-4d59-809a-9b0f576d0b3c",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "aa5562e5-fe3a-4806-9a24-93addeef055c",
+  "usage": 2
+ },
+ "death north": {
+  "job": "dca6c987-4f74-4d1b-9b6f-7b33f74bc3ca",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "cbc94a30-4c3e-41c1-be12-e12aba11677d",
+  "usage": 2
+ },
+ "death west": {
+  "job": "8b393089-1172-4d48-9c59-3afb7ea896f7",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "835a92de-c3af-4ba4-8daa-c8eb8faaca40",
+  "usage": 2
+ },
+ "walk.2 south-east": {
+  "job": "fbc794ae-4576-46d6-8efd-e880891356b9",
+  "usage": 2
+ },
+ "walk.2 north": {
+  "job": "875de4f6-9c89-4b8e-895b-d549965db422",
+  "usage": 2
+ },
+ "walk.2 north-east": {
+  "job": "d87834fe-d305-4fc4-9a9e-86007b53c50f",
+  "usage": 2
+ },
+ "idle.2 north": {
+  "job": "48b0bb09-7dd1-46af-adde-ec7c7767974f",
+  "usage": 1
+ },
+ "idle.2 north-east": {
+  "job": "18fb8dec-92f0-4b7f-bea3-0a25270f2808",
+  "usage": 1
+ },
+ "walk.2 north-west": {
+  "job": "e6fec342-0079-4d5b-a43f-c8c738753da3",
+  "usage": 2
+ },
+ "idle.2 north-west": {
+  "job": "1a7c6f13-968e-4cc5-a742-b94677e6295c",
+  "usage": 1
+ },
+ "hit.2 north-east": {
+  "job": "ff1784dd-1abb-40be-9ecf-6e41b7cbdb3f",
+  "usage": 2
+ },
+ "hit.2 north-west": {
+  "job": "b9d71ea6-f2fb-416a-be38-1c3714b565cc",
+  "usage": 2
+ },
+ "hit.2 north": {
+  "job": "ba58afa3-afb0-4b60-a566-70051df75329",
+  "usage": 2
+ }
+}

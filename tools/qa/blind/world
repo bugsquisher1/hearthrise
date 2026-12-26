@@ -1,0 +1,7 @@
+#!/bin/bash
+# world SITE DIR LETTER : start a blind world and wait until it is ready
+export PATH=/opt/node24/bin:$PATH; cd /home/user/blind
+case $3 in a) P=8100;; b) P=8110;; c) P=8120;; esac
+[ -f $2.pid ] && kill $(cat $2.pid) 2>/dev/null && sleep 3; rm -rf $2
+nohup node rig.mjs $1 /home/user/blind/$2 $P > $2.log 2>&1 & echo $! > $2.pid
+for i in $(seq 1 140); do [ -f $2/ready ] && echo ready && exit 0; kill -0 $(cat $2.pid) 2>/dev/null || { tail -30 $2.log | cut -c1-400; exit 1; }; sleep 2; done; echo slow

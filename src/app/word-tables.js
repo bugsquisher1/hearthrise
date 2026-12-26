@@ -166,7 +166,7 @@ import { default as data_world_maps_mill_cellar_default } from '../data/world/ma
 import { default as data_world_maps_millrace_sewer_default } from '../data/world/maps/millrace_sewer.js';
 import { default as data_world_maps_mosslight_glade_default } from '../data/world/maps/mosslight_glade.js';
 import { default as data_world_maps_sandbox_hd64_default } from '../data/world/maps/sandbox_hd64.js';
-import { TOWN_MAPS as data_world_maps_town_TOWN_MAPS } from '../data/world/maps/town.js';
+import { TOWN_MAPS as data_world_maps_town_maps_TOWN_MAPS } from '../data/world/maps/town-maps.js';
 import { default as data_world_maps_town_common_default } from '../data/world/maps/town_common.js';
 import { default as data_world_maps_wickstead_default } from '../data/world/maps/wickstead.js';
 import { MONSTER_NAMES as data_world_monster_names_MONSTER_NAMES } from '../data/world/monster-names.js';
@@ -339,7 +339,7 @@ export const WORD_TABLES = [
   data_world_maps_millrace_sewer_default,
   data_world_maps_mosslight_glade_default,
   data_world_maps_sandbox_hd64_default,
-  data_world_maps_town_TOWN_MAPS,
+  data_world_maps_town_maps_TOWN_MAPS,
   data_world_maps_town_common_default,
   data_world_maps_wickstead_default,
   data_world_monster_names_MONSTER_NAMES,

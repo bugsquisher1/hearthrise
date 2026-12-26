@@ -6,7 +6,8 @@
 //   node tools/world-art/import-heads-2026-12-25.mjs --check   exit 1 when a written head differs from a fresh one; write nothing
 //
 // SOURCE: art/world-src/gen-2026-12-25-icons/heads/picks/<creature id>.png, one PixelLab pick each (the calls are in heads/note.json), locked to the
-// world's palette as the item icons are. The file is the CREATURE's id, never its drawing's (src/data/monster-art.js headPathFor).
+// world's palette as the item icons are. The file is the CREATURE's id, never its drawing's (src/data/monster-art.js headPathFor); the Ledger Wight
+// alone has no face of his own name, so his is wight.png.
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

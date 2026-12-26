@@ -10,6 +10,7 @@
 //              where the hunt's mode pays no coin (`pay`: the Burning Tower, the Catacombs)
 //   A SEAL     a Rare, Very Rare or Signature the hunt found (`seals`, piece-sections.js findsIn) falls as its wax seal from the next creature to die,
 //              whatever the pace, ahead of the rest: it takes no place of theirs. Its id is sealId(rarity), a picture of its own (drop-paint.js)
+//   boss()     a boss's loot falls from his own body, moments after him: his kill is saved at once (live-link.js _noteBoss)
 //   told()     what is still to fall and what fell since the last call, by find-hold.js's keys: the alert, the chat and the feed speak as it falls
 //   dropsOf    those items as the scene's own effect records (scene.js keeps them with its others and drops them when their life is over)
 //   fallPose   where one stands `age` ms in: the hop and lift in screen px, how opaque it is, its sparks' turn (the canvas backend draws it)
@@ -18,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { isRareItem } from '../core/rare-items.js';
 import { LOOT_FALL, SEAL_FALL } from '../data/hunt-vfx.js';
+import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
 import { itemKey } from '../session/find-hold.js';
 
@@ -68,6 +70,15 @@ export function createLootFall() {
       fell.push(...out.map((w) => [itemKey(w.item), now]));
       waiting = waiting.filter((w) => !out.includes(w));
       return out.map((w) => w.item);
+    },
+    /** A BOSS'S OWN LOOT, from his own body: his kill is saved as he falls, so what that save adds falls where he lies, one of each item he carries, what a
+        hero wears first. [] until it comes; the seals he owes with it. */
+    boss(kind, now) {
+      const his = waiting.filter((w) => carries(kind, w.item)), worn = (w) => Number(!(ITEMS[w.item] || {}).slot);
+      const out = his.filter((w, i) => his.findIndex((x) => x.item === w.item) === i).sort((a, b) => worn(a) - worn(b)).slice(0, LOOT_FALL.boss);
+      waiting = waiting.filter((w) => !his.includes(w));
+      fell.push(...out.map((w) => [itemKey(w.item), now]));
+      return out.length ? [...this.seal(now), ...out.map((w) => w.item)] : [];
     },
     /** { owes, fell }: the keys still to fall, and [key, ms ago] of each that fell since this was last asked. */
     told(now) {

@@ -44,9 +44,10 @@ const pressed = (r) => ' role="option" data-hs-act="cfg" data-x="pick" data-type
 const tick = '<i class="cfa-tick" role="img" data-tip="held" aria-label="' + esc(t('ironhud.on_bar')) + '">✓</i>';
 
 const familyOf = (id) => { const r = ABILITIES[id], f = r && r.rune && ITEMS[r.rune] ? ITEMS[r.rune].family : null; return f && RUNE_FAMILIES[f] ? RUNE_FAMILIES[f].label : ''; };
-const abilityHtml = (ctx, r) => '<button type="button" class="cfa-ab' + lock(r) + '"' + pressed(r) + '>' + actionIconHtml(ctx.glyphs, r.action) + '<span><b>' + esc(r.name) + '</b><small>'
-  + (r.locked ? esc(r.need || '') : (r.amount > 0 ? '<u class="is-mana">' + esc(t('configure.mana', { n: r.amount })) + '</u>' : '') + '<u>' + esc(r.cooldown) + '</u>' + esc(familyOf(r.action.id))) + '</small></span>' + tick + '</button>';
-const part = (name, rows, ctx) => (rows.length ? IK.sec(name) + '<div class="cfa-two">' + rows.map((r) => abilityHtml(ctx, r)).join('') + '</div>' : '');
+/* `out`: the ability on the bar this one takes the place of, said before it is pressed (a player, 2026-12-25: "my skill goes away when i added other one") */
+const abilityHtml = (ctx, r, out) => '<button type="button" class="cfa-ab' + lock(r) + '"' + pressed(r) + '>' + actionIconHtml(ctx.glyphs, r.action) + '<span><b>' + esc(r.name) + '</b><small>'
+  + (out && !r.locked ? '<u class="is-swap">' + esc(t('configure.swaps', { name: out })) + '</u>' : r.locked ? esc(r.need || '') : (r.amount > 0 ? '<u class="is-mana">' + esc(t('configure.mana', { n: r.amount })) + '</u>' : '') + '<u>' + esc(r.cooldown) + '</u>' + esc(familyOf(r.action.id))) + '</small></span>' + tick + '</button>';
+const part = (name, rows, ctx, outOf) => (rows.length ? IK.sec(name) + '<div class="cfa-two">' + rows.map((r) => abilityHtml(ctx, r, outOf(r.action.id))).join('') + '</div>' : '');
 
 /* a supply's cells: what it restores or adds, its price, the price of a hundred, what is carried */
 const DASH = '—';
@@ -65,13 +66,13 @@ const RUN = Object.freeze({ food: 'hud.food', drink: 'hud.drink', ammo: 'ironhud
 
 /**
  * Draw the list. `q`: { tab, shown (shownRows), groups (../../bar-groups.js groups, each { id, lanes }), worn, pick (the pick's key), onBar (the keys other
- * slots hold), empty (what a list with no row says) }.
+ * slots hold), outOf (an ability's id -> the name of the one on the bar it takes the place of, or ''), empty (what a list with no row says) }.
  */
 export function patchList(host, ctx, q) {
   let h = '';
   if (q.tab === 'spells') {
     const free = q.shown.rows.filter(usable);
-    h = q.groups.map((g) => part(t('ironhud.group_' + g.id), free.filter((r) => g.lanes.includes(ABILITIES[r.action.id].lane)), ctx)).join('') + part(t('configure.locked'), q.shown.rows.filter((r) => !usable(r)), ctx);
+    h = q.groups.map((g) => part(t('ironhud.group_' + g.id), free.filter((r) => g.lanes.includes(ABILITIES[r.action.id].lane)), ctx, q.outOf)).join('') + part(t('configure.locked'), q.shown.rows.filter((r) => !usable(r)), ctx, q.outOf);
   } else {
     for (const kind of ['food', 'drink', 'ammo']) {
       const rows = q.shown.rows.filter((r) => r.kind === kind);

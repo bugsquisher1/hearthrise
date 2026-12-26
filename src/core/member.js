@@ -634,6 +634,7 @@ export function frozenSide(row) {
   const rolled = (v) => ({ accuracy: v.accuracy, critChance: v.critChance, weak: { damageMult: v.damageMult, itemMult: v.itemMult || 1, baneMult: v.baneMult || 1 } });
   const member = {
     key: row.key, seat: row.seat, unitId: Number.isInteger(row.unitId) ? row.unitId : null, hs, state, fx: {},
+    levelUnknown: true,   // combat-sim.js levelKnown
     family: f.family, armoured: f.armoured === true, shield: f.shield === true,
     bonus: () => 0, weakness: () => ({ dropMult: 1, damageMult: 1 }), relicMult: () => 1,
     rollsVs: (r, kind) => {

@@ -306,11 +306,11 @@ const ARMS = {
       await db.query(`select public.hr_tally_count($1, 0, $2, '{"kills": 3, "km": {"gray_wolf": 3}}'::jsonb)`, [H.UIDS[0], h.sid]);
       const w2 = await heldRow(db, H.UIDS[0], THICKET);
       if (!w2 || w2.kills !== 0) problems.push(`${door}: gray wolves killed in the Cellar moved the Thicket task to ${w2 && w2.kills}`);
-      /* her 9 rats are met before the Cellar ends (18 -> 9, lane/cellar-pace), so the count's cap hides what it counted: a short mixed window says it */
+      /* her 2 rats are met before the Cellar ends (9 -> 2, the first adventure), so the count's cap hides what it counted: a short mixed window says it */
       await db.query('update public.hero_tally_tasks set kills = 0, done_at = null where user_id = $1 and task_id = $2', [H.UIDS[0], CELLAR]);
-      await db.query(`select public.hr_tally_count($1, 0, $2, '{"kills": 5, "km": {"rat": 2, "slime": 3}}'::jsonb)`, [H.UIDS[0], h.sid]);
+      await db.query(`select public.hr_tally_count($1, 0, $2, '{"kills": 4, "km": {"rat": 1, "slime": 3}}'::jsonb)`, [H.UIDS[0], h.sid]);
       const mix = await heldRow(db, H.UIDS[0], CELLAR);
-      if (!mix || mix.kills !== 2) problems.push(`${door}: 2 rats and 3 slimes moved the rats task by ${mix && mix.kills}`);
+      if (!mix || mix.kills !== 1) problems.push(`${door}: 1 rat and 3 slimes moved the rats task by ${mix && mix.kills}`);
       await db.query('rollback to savepoint tt2');
     }
     return problems;
@@ -687,11 +687,11 @@ const ARMS = {
     await X.H.character(db, M, A, {});
     await X.H.character(db, M, B, {});
     await take(db, A, CELLAR, 'light');
-    await db.query('update public.hero_tally_tasks set kills = 7 where user_id = $1', [A]);
+    await db.query('update public.hero_tally_tasks set kills = 1 where user_id = $1', [A]);
     const d = await rpc(db, B, 'select public.hr_tally_drop(0, $1, $2::uuid)', [CELLAR, idem()]);
     const s = await rpc(db, B, 'select public.hr_tally_set(0, $1, true, null, null, $2::uuid)', [CELLAR, idem()]);
     const a = await heldRow(db, A, CELLAR);
-    if (!a || a.kills !== 7 || a.keep) problems.push('a stranger\'s drop / set reached A\'s task: ' + JSON.stringify({ a, d, s }));
+    if (!a || a.kills !== 1 || a.keep) problems.push('a stranger\'s drop / set reached A\'s task: ' + JSON.stringify({ a, d, s }));
     if (!d || d.error !== 'not_held' || !s || s.error !== 'not_held') problems.push('a stranger naming A\'s task answered ' + JSON.stringify({ d, s }));
     const args = await q(db, `select p.proname, pg_get_function_identity_arguments(p.oid) a from pg_proc p
                                where p.proname in ('hr_tally_view', 'hr_tally_accept', 'hr_tally_drop', 'hr_tally_set', 'hr_tally_collect')`);
@@ -780,6 +780,8 @@ const ARMS = {
       if (!n || n.ok !== true) throw new Error('name refused: ' + JSON.stringify(n));
       const r = await take(db, U, CELLAR, 'light');
       if (!r || r.ok !== true) throw new Error('take refused: ' + JSON.stringify(r));
+      /* a held task keeps its own count: long enough that the first window leaves it running (the row asks for 2) */
+      await db.query('update public.hero_tally_tasks set target = 40 where user_id = $1 and task_id = $2', [U, CELLAR]);
     } });
     const exec = H.makeExec(db);
     await db.query('savepoint tt12');

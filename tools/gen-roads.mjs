@@ -5,7 +5,7 @@
 // The server's Talent verbs (talent-roads.sql) check every build a player sends against these rows, so no Road, Talent, limit or
 // Level is typed twice:
 //   hr_talent_config       one row: live (THE SWITCH), the Levels and point counts of ROAD_RULES, the Hearth's attributes, the Favored Enemies
-//   hr_talent_roads        every Road: its weapon type, the two Talents at each pick, what auto-spend takes beside it, whether it is offered first
+//   hr_talent_roads        every Road: its weapon type, the two or three Talents at each pick, what auto-spend takes beside it, whether it is offered first
 //   hr_talent_disciplines  a worn set's role key (hr_hunt_weapon_of) to its weapon type (src/data/hunt-roles.js ROLE_KEYS)
 // What an effect is worth is the engine's (src/core/roads.js grantsOf) and never reaches the server.
 //
@@ -30,7 +30,7 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '2625-javelin-roads-catalogue.generated.sql';
+export const OUT_NAME = '2866-hammerfall-roads-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* the Levels each Road's auto-spend is walked at */
 const WALKED = [2, 14, 15, 29, 30, 52, 61, 99, 100, 200, 300, 700, 1000];
@@ -105,8 +105,8 @@ create table if not exists public.hr_talent_roads (
   id          text primary key check (id ~ '^[a-z][a-z_]{1,31}$'),
   weapon      text not null,
   ord         int not null unique,
-  c1          text[] not null check (cardinality(c1) = 2),
-  c2          text[] not null check (cardinality(c2) = 2),
+  c1          text[] not null check (cardinality(c1) between 2 and 3),
+  c2          text[] not null check (cardinality(c2) between 2 and 3),
   picks       int[] not null check (cardinality(picks) = 2),
   hearth      text[] not null check (cardinality(hearth) = 3),
   first_offer boolean not null
@@ -115,6 +115,10 @@ create table if not exists public.hr_talent_disciplines (
   role_key   text primary key,
   discipline text not null
 );
+-- (a pick may offer a third Talent; a table made by an older file still says two)
+alter table public.hr_talent_roads drop constraint if exists hr_talent_roads_c1_check, drop constraint if exists hr_talent_roads_c2_check;
+alter table public.hr_talent_roads add constraint hr_talent_roads_c1_check check (cardinality(c1) between 2 and 3),
+  add constraint hr_talent_roads_c2_check check (cardinality(c2) between 2 and 3);
 do $mig$
 declare v_t text;
 begin

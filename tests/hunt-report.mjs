@@ -255,14 +255,14 @@ const ARMS = {
     /* Muster Barrows: the bucket 600 reads at its middle (B600, depthAt), the bucket 630 at the step the hunt stands at (632, its own "Held Depth");
        the bucket 650 held 5 minutes is left out, and Cooked Shrimp, a fourth source, out of the line but not of the shares */
     const LEDGER = Object.assign({}, SCALE, { heal: { mend: 410, greater_mend: 300, shelter: 190, cooked_shrimp: 100 }, took: { 0: 640, 1: 360 },
-      sup: { 630: [4180, 3600000], 600: [2000, 1800000], 650: [900, 300000] }, attacks: { roost: 12, tail_lash: 3, feed: 2 }, countered: { roost: 7, feed: 2 }, seats: { 0: 'Bran', 1: 'Ash' } });
+      sup: { 630: [4180, 3600000], 600: [2000, 1800000], 650: [900, 300000] }, attacks: { roost: 12, gnawing_lunge: 3, no_such_move: 3, feed: 2 }, countered: { roost: 7, gnawing_lunge: 2, feed: 2 }, seats: { 0: 'Bran', 1: 'Ash' } });
     const csOf = (sections, cards) => ({ slot: 0, read: (k) => sections[k], record: { residue: { huntSummaries: cards || [] } } });
     const view = { session_id: 's7', ended: true, session: Object.assign({}, HUNT_VIEW.session, { tally: { kills: 50, report: LEDGER } }) };
     const viewed = X.REC.depthFactsOf(csOf({ hunt: view }), 's7');
     /* QA pass 7: two seats make it the party's healing, never beside a slot's "% of own healing" as one whole */
     const LINES = ['Party Healing Done: Mend 41%, Greater Mend 30%, Shelter 19%', 'Damage Taken: Bran 64%, Ash 36%', `Supplies Purchased per Hour at Depth ${B600}: 4,000`, `Supplies Purchased per Hour at Depth ${D632}: 4,180`,
-      /* (an attack with a Counter: `attacks` holds all the party met, so 12 with 7 countered landed 5; a word the game has no attack for, tail_lash here, is left out) */
-      'Roost: Landed 5, Countered 7', 'Feed: Landed 0, Countered 2',
+      /* (an attack with a Counter: `attacks` holds all the party met, so 12 with 7 countered landed 5; a word the game has no attack for is left out; a boss's own wind-up, interrupted twice of three, comes after) */
+      'Roost: Landed 5, Countered 7', 'Feed: Landed 0, Countered 2', 'Gnawing Lunge: Landed 1, Countered 2',
       /* QA pass 11 A13: 21,928 XP beside three mates' 26,300 from one hunt, and nothing said why */
       'Each hero\'s Level XP for a kill depends on their own Level'];
     const got = X.W.ledgerLines(viewed);
@@ -274,7 +274,7 @@ const ARMS = {
     /* the end card's risk block ends on them, the residue keeps them, the return card shows them */
     const f = X.HR.reportFacts(X.RS.reportFrom(LEDGER), { hunt: MUSTER, risk: 'steady', step: 632 });
     const lines = X.W.riskLines(f, null).map((l) => l.text);
-    if (JSON.stringify(lines.slice(-10)) !== JSON.stringify([...CAUSE_ROWS, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-10)));
+    if (JSON.stringify(lines.slice(-11)) !== JSON.stringify([...CAUSE_ROWS, ...LINES])) out.push('the risk block ends on ' + JSON.stringify(lines.slice(-11)));
     const card = X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: f });
     if (JSON.stringify(X.W.ledgerLines(card.report.depth)) !== JSON.stringify(LINES)) out.push('the residue changed the ledger: ' + JSON.stringify(card.report.depth));
     const back = X.AWAY.awayBlockOf(csOf({}, [card]), { session: 's7', facts: { hunt: MUSTER } });

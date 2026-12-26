@@ -2,15 +2,15 @@
   "id": "havora_home_p10",
   "class": "lot",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "havora_home_p10.png",
   "frame": [
-    378,
-    327
+    358,
+    309
   ],
   "anchor_px": [
-    189,
-    326
+    179,
+    308
   ],
   "footprint": [
     14,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "b618c188-271f-4a09-bf08-cbd0cb45f725",
-    "seed": 610,
-    "size": [
-      448,
-      384
+    "tool": "generate-image-v2",
+    "image": "34f57744-511d-4ffd-8cb7-ce16073da259",
+    "seed": 1017,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p10-b.png"
   },
   "notes": "Home P10 (plan x88-101 y62-71), town lot: jettied stone and timber town house, slate roof, well and stable yard."
 }

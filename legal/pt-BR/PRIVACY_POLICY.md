@@ -1,6 +1,6 @@
 # Política de Privacidade — Hearthrise
 
-**Última atualização:** 24 de dezembro de 2026
+**Última atualização:** 28 de dezembro de 2026
 
 **Em vigor:** desde 4 de novembro de 2026, para o teste aberto de Hearthrise na web. Uma nova data entra aqui quando o lançamento na Steam abrir.
 
@@ -15,7 +15,7 @@
 * Hearthrise só funciona online. Seus personagens, itens e ouro ficam nos nossos servidores, não no seu aparelho.
 * Você entra com um endereço de e-mail e uma senha.
 * Enquanto você joga, coletamos dados de uso do jogo. Se você ligar em Ajustes, também coletamos uma gravação da tela do jogo. **A gravação vem desligada por padrão.** O texto digitado e o chat ficam ocultos nela.
-* Seus personagens e seu progresso serão apagados antes do Acesso Antecipado na Steam e podem ser apagados entre as fases de teste. Não jogue esperando que o progresso dure.
+* Seus personagens e seu progresso podem ser reiniciados durante o desenvolvimento. Não jogue esperando que o progresso dure.
 * Não vendemos suas informações. O jogo não mostra anúncios e não carrega nenhum código de publicidade.
 
 ## 1. Quem somos
@@ -97,7 +97,7 @@ Nossos fornecedores podem tratar informações nos Estados Unidos e em outros pa
 
 ## 7. Por quanto tempo guardamos
 
-* **Sua conta e seus personagens:** até a conta ser excluída, ou até uma limpeza (seção 8).
+* **Sua conta e seus personagens:** até a conta ser excluída, ou até um reinício (seção 8).
 * **Mensagens do chat público e do grupo:** apagadas depois de 60 dias.
 * **Sussurros:** apagados depois de 30 dias.
 * **Histórico de caçadas:** cada personagem mantém mais ou menos as últimas 20 caçadas.
@@ -112,9 +112,9 @@ Nossos fornecedores podem tratar informações nos Estados Unidos e em outros pa
 * **Registros mantidos depois que uma conta é excluída:** veja a seção 9. Eles não levam nome, e-mail nem ID de conta.
 * **E-mails que você nos envia:** pelo tempo necessário para responder.
 
-## 8. Limpezas: seu progresso será apagado
+## 8. Reinícios: seu progresso pode ser apagado
 
-Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, podem ser apagados a qualquer momento durante os testes e **serão apagados antes de Hearthrise abrir no Acesso Antecipado da Steam**. Quando acontece uma limpeza, o progresso guardado desses personagens é apagado e todos começam de novo. Avisaremos antes no nosso servidor do Discord quando pudermos. Não jogue esperando que dure o que você conquistar, e não gaste dinheiro de verdade com nada por causa disso. O jogo não tem compras com dinheiro real hoje.
+Hearthrise está em teste. Seus personagens, e tudo o que eles têm e fizeram, **podem ser reiniciados a qualquer momento durante o desenvolvimento**. Ainda não está decidido se os heróis do beta na web passam para o lançamento na Steam. Quando acontece um reinício, o progresso guardado desses personagens é apagado e todos começam de novo. Quando possível, um reinício é anunciado antes no servidor do Discord. Não jogue esperando que dure o que você conquistar, e não gaste dinheiro de verdade com nada por causa disso. O jogo não tem compras com dinheiro real hoje.
 
 ## 9. Suas escolhas e seus direitos
 

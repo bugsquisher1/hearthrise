@@ -34,19 +34,23 @@ export function creaturePage(k, L, R, o) {
   const { rec, short } = o, c = k.lib.creatures.get(o.id), known = rec.known(c.id), rank = rec.rank(c.id), gilt = rank >= MASTERY.length;
   for (const p of [L, R]) p.classList.toggle('is-gilt', gilt);
   L.append(nameRow(k, c, o, gilt), swash(k.doc, gilt), kindRow(k, c));
-  const height = Math.max(short ? DRAWING.short : DRAWING.tall, leastHeight(k.doc, c.id, known));
-  const draw = (h) => { const d = k.el('div', 'bk-scene', illustration(k.doc, c.id, o.w, h, { known, gilt })); if (gilt) d.append(copyOf(k.doc, stamp(k.doc, t('book.mastered').toUpperCase(), t('book.kills_n', { count: masteryKills(c.id)[3], n: whole(masteryKills(c.id)[3]) })))); return d; };
-  let scene = draw(height);
+  const look = { known, gilt, half: false }, least = () => leastHeight(k.doc, c.id, look);
+  const draw = (h) => { const d = k.el('div', 'bk-scene', illustration(k.doc, c.id, o.w, h, look)); if (gilt) d.append(copyOf(k.doc, stamp(k.doc, t('book.mastered').toUpperCase(), t('book.kills_n', { count: masteryKills(c.id)[3], n: whole(masteryKills(c.id)[3]) })))); return d; };
+  let height = Math.max(short ? DRAWING.short : DRAWING.tall, least()), scene = draw(height);
   L.append(scene);
   if (rec.log && known && hasText('fieldnotes.note_' + c.id)) L.append(k.note(t('fieldnotes.note_' + c.id), 'is-field'));
   const titles = [...trophyRows(k, c, rec), ...slayerRows(k, c, o), ...titleRows(k, c, rec)];
   if (rec.log) L.append(mastery(k, c, o));
   if (!short) L.append(...titles);
   /* a page a little too long gives up some of the drawing before it scrolls */
-  const over = L.scrollHeight - L.clientHeight;
-  if (over > 1) { const h = Math.max(leastHeight(k.doc, c.id, known), (height - over - 2) & ~1); if (h < height) { const s = draw(h); scene.replaceWith(s); scene = s; } }
+  const over = () => L.scrollHeight - L.clientHeight;
+  const lower = () => { const h = Math.max(least(), (height - over() - 2) & ~1); if (over() > 1 && h < height) { const s = draw(h); scene.replaceWith(s); scene = s; height = h; } };
   /* ...then the medals' pictures, and the reward's line: the next medal and every tooltip still say them */
-  for (const cls of ['is-tight', 'is-tighter']) if (L.scrollHeight - L.clientHeight > 1) L.classList.add(cls);
+  const tighten = () => { for (const cls of ['is-tight', 'is-tighter']) if (over() > 1) L.classList.add(cls); };
+  lower(); tighten();
+  /* a creature too tall for the page even so is drawn half as large, and the medals come back */
+  if (over() > 1) { L.classList.remove('is-tight', 'is-tighter'); look.half = true; lower(); tighten(); }
+  if (over() > 1) L.classList.add('is-tightest');   // one with a drawing of its own keeps it, and the four medals under the bar go
   facts(k, R, c, short ? titles : []);
   drops(k, R, c, o);
   const drawn = studies(k, c, o, known, rank);
@@ -114,7 +118,10 @@ function mastery(k, c, o) {
     done ? k.el('div', 'is-left', k.el('b', '', t('book.mastered')), k.el('small', '', t('book.at_kills', { count: marks[3], n: whole(marks[3]) }))) : k.el('div', 'is-left', k.el('b', '', whole(marks[rank] - kills)), k.el('small', '', t('book.kills_left'))),
     pays(at) && k.el('div', 'is-reward', k.el('span', '', t('book.reward')), k.el('b', '', rewardOf(at))));
   hover(next, () => rankTip(at));
-  const medals = k.el('div', 'bk-medals', ...MASTERY.map((_, i) => { const d = k.el('div', rank > i ? 'is-on' : '', k.picture(medal(k.doc, i, rank > i)), k.el('b', '', rankName(i)), k.el('span', '', whole(marks[i]))); hover(d, () => rankTip(i)); return d; }));
+  /* a tutorial creature has no rank ahead, and keeps every one earned before it was one */
+  const shown = MASTERY.map((_, i) => i).filter((i) => !c.once || rank > i);
+  const medals = k.el('div', 'bk-medals', ...shown.map((i) => { const d = k.el('div', rank > i ? 'is-on' : '', k.picture(medal(k.doc, i, rank > i)), k.el('b', '', rankName(i)), k.el('span', '', whole(marks[i]))); hover(d, () => rankTip(i)); return d; }));
+  if (c.once) return k.el('section', 'bk-mastery', k.head(t(rank ? 'book.mastery' : 'book.kills'), count), rank > 0 && medals);
   return k.el('section', 'bk-mastery', k.head(t('book.mastery'), count), next, killBar(k.doc, kills, o.w, marks), medals);
 }
 

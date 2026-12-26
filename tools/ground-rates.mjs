@@ -42,9 +42,12 @@ export const LEANS = Object.freeze(leansOf(DANGER_GROUNDS, HUNT_INDEX, OPEN_HUNT
 const OPEN_IDS = OPEN_HUNTS.map((h) => h.id);
 /** Where a ground's drop past its last Level is judged, off which grounds are open. */
 export const pastOf = (g) => nextPast(g, DANGER_GROUNDS, HUNT_INDEX, OPEN_IDS);
+/* A number Tyler ruled on, kept whatever the ground's plays solve. The Mill Cellar's gold (Tyler, 2026-12-26: "mill cellar doesn't matter it's just a
+   tutorial"): the tutorial's slower Cellar solves to 150,980 and keeps what it paid before. */
+export const HELD = Object.freeze({ mill_cellar: Object.freeze({ coinPm: 131900 }) });
 const solved = (g, reading) => {
   const row = DANGER_GROUNDS[g], entrySteps = solveEntrySteps(reading.entry, row, PAY), fadeSteps = solveFadeSteps(reading.past ?? [], row, PAY, RATE_RULE, FADE_MOST[g]);
-  return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...(entrySteps === null ? {} : { entrySteps }), ...(fadeSteps === null ? {} : { fadeSteps }) };
+  return { ...solveRates(reading, row, wage(row.refLevel), PAY.refKillsHead, LEANS[g]), ...HELD[g], ...(entrySteps === null ? {} : { entrySteps }), ...(fadeSteps === null ? {} : { fadeSteps }) };
 };
 /** A ground whose first Levels are played too: any with Levels under its reference. */
 export const hasEntry = (g) => !isStart(DANGER_GROUNDS[g]) && DANGER_GROUNDS[g].entryLevel < DANGER_GROUNDS[g].refLevel;

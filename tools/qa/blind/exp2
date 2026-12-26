@@ -1,0 +1,5 @@
+#!/bin/bash
+cd /home/user/blind; for f in *.pid; do p=$(cat $f); grep -qa rig.mjs /proc/$p/cmdline 2>/dev/null && { pkill -9 -P $p; kill -9 $p; }; done; sleep 5; ./world site-dev $1 a | tail -1; [ -f $1/ready ] && ./start a 0 >/dev/null
+[ -f $1/ready ] || { tail -c 1500 $1.log; exit 1; }
+./till a "Press the food slot" 40|tail -1; ./ev a "$(cat /tmp/w/hook.js)"; ./play a click 274 728 --think x --because dev >/dev/null; ./press a "Add Supply"; ./press a "Cooked Shrimp"; ./press a Save
+sleep 8; ./ev a "JSON.stringify([window.__log,window.__cs.live.lessonDoor()])"; ./play a watch 6

@@ -655,32 +655,39 @@ async function checks(overrides, shots) {
         await ctx.close();
       }
       /* THE FIGURE holds every outfit: no opaque art px of any idle facing lies outside it (a new outfit with a taller plume would be cut), but the
-         FIGURE_WIDE looks (wings), which must each really overflow */
+         FIGURE_WIDE looks (wings), which must each really overflow. A portrait draws the still alone (checked below: a crop asked for a breath draws the
+         still), so only a breath's lifted head may stand in the one row above it (tools/world-art/calm-breath.mjs) */
       const { ctx, page, up } = await open();
       if (up) {
         const out = await page.evaluate(async () => {
-          const { FIGURE, FIGURE_WIDE } = await import('/src/render/outfit-sprite.js');
+          const { FIGURE, FIGURE_WIDE, drawOutfit } = await import('/src/render/outfit-sprite.js');
           /* every hero set the portrait draws from (heroes, and factionwear since heroes is full) */
           const { HERO_SETS } = await import('/src/data/world/atlas-sets.js');
           const { openManifest } = await import('/src/data/world/art-budget.js');
           const [fx, fy, fw, fh] = FIGURE, bad = [], overflowed = new Set();
-          let n = 0;
+          let n = 0, stills = 0;
           for (const set of HERO_SETS) {
             const man = openManifest(await (await fetch('/assets/world/atlas-' + set + '.json')).json());
             const img = new Image(); img.src = '/assets/world/atlas-' + set + '.png'; await img.decode();
             const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
             const g = c.getContext('2d'); g.drawImage(img, 0, 0);
             n += Object.keys(man.sprites).length;
-            for (const [id, s] of Object.entries(man.sprites)) for (const [dir, frames] of Object.entries(s.anims.idle.dirs)) for (const [sx, sy] of frames) {
+            for (const [id, s] of Object.entries(man.sprites)) for (const [dir, frames] of Object.entries(s.anims.idle.dirs)) for (const [i, [sx, sy]] of frames.entries()) {
               const d = g.getImageData(sx, sy, s.frame[0], s.frame[1]).data;
               for (let y = 0; y < s.frame[1]; y++) for (let x = 0; x < s.frame[0]; x++) {
-                if (d[(y * s.frame[0] + x) * 4 + 3] && (x < fx || y < fy || x >= fx + fw || y >= fy + fh)) {
+                if (d[(y * s.frame[0] + x) * 4 + 3] && (x < fx || y < fy - (i ? 1 : 0) || x >= fx + fw || y >= fy + fh)) {
                   if (FIGURE_WIDE.includes(id)) overflowed.add(id); else bad.push(id + ' ' + dir + ' at ' + x + ',' + y);
                   y = s.frame[1]; break;
                 }
               }
             }
+            const shown = (o) => { const k = document.createElement('canvas'); drawOutfit(k, { manifest: man, image: img }, 'outfit_bellstone_champion', o); return k.toDataURL(); };
+            if (man.sprites.outfit_bellstone_champion) {
+              if (shown({ crop: FIGURE, frame: 2 }) !== shown({ crop: FIGURE })) bad.push('a portrait asked for a breath draws the breath, its head cut');
+              if (shown({ frame: 2 }) !== shown({})) stills++;   // CONTROL: that breath is another drawing
+            }
           }
+          if (!stills) bad.push('CONTROL: no breath differs from its still');
           for (const id of FIGURE_WIDE) if (!overflowed.has(id)) bad.push(id + ' is listed in FIGURE_WIDE but its idle fits the figure');
           return { n, bad: [...new Set(bad)].slice(0, 6) };
         });
@@ -871,6 +878,7 @@ const MUTANTS = [
   ['the wardrobe shows the whole frame again (CW-10)', 'src/shell/windows/character/index.js', "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE)", "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), null)"],
   ['a wide look is dropped from FIGURE_WIDE (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', ", "export const FIGURE_WIDE = Object.freeze(["],
   ['a look that fits is listed as wide (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', ", "export const FIGURE_WIDE = Object.freeze(['outfit_hold_captain', 'outfit_roost_drakehide', "],
+  ['a portrait breathes out of its box (CW-10)', 'src/render/outfit-sprite.js', 'opt.frame > 0 && !opt.crop ?', 'opt.frame > 0 ?'],
   ['the FIGURE is cut to the body (CW-10)', 'src/render/outfit-sprite.js', 'export const FIGURE = Object.freeze([13, 15, 42, 45]);', 'export const FIGURE = Object.freeze([16, 19, 32, 40]);'],
   ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = swatchColors(d.outfit, shown);', 'const worn = shown;'],
 ];

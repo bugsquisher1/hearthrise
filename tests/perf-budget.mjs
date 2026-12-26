@@ -133,8 +133,8 @@ const PROBES = [
     '    if (typeof character.liveAdvance === \'function\') window.__perf.time(\'engine\', () => character.liveAdvance(now));'],
   ['src/world/world-boot.js', '    tl.advance(now);\n    const f = scene.frame(now);',
     '    const f = window.__perf.time(\'scene\', () => { tl.advance(now); return scene.frame(now); });\n    window.__perf.track(now, f);'],
-  ['src/world/world-boot.js', '    backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast));',
-    '    window.__perf.time(\'draw\', () => backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, stillIdle: idleMotion.still() }, cast)));'],
+  ['src/world/world-boot.js', '    backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast));',
+    '    window.__perf.time(\'draw\', () => backend.sync(Object.assign({ name: sc.kind === \'hunt\' ? null : name, title: sc.kind === \'hunt\' ? null : G.playerTitle, roofAlpha, t: now, edges: edges.now(), stillIdle: idleMotion.still() }, cast)));'],
   ['src/world/world-boot.js', '    last = t; DRAWN.frames++;\n    try { step(dt); }', '    last = t; DRAWN.frames++;\n    try { window.__perf.time(\'frame\', () => step(dt)); }'],
   ['src/shell/shell.js', 'const ticker = host.setInterval(() => { if (!doc.hidden) patchComponents(); }, DISPLAY_TICK_MS);',
     'const ticker = host.setInterval(() => { if (!doc.hidden) window.__perf.time(\'shellTick\', patchComponents); }, DISPLAY_TICK_MS);'],
@@ -179,7 +179,9 @@ const MUTANTS = [
   ["the analyzer clock runs from each answer's arrival (live v0.2.23)", 'src/shell/widgets/analyzer.js',
     "const sessionMs = sessionClockMs(a, serverNowOf(ctx.character), scope === 'party')", "const sessionMs = a.sessionMs === null ? null : a.sessionMs + live", /^analyzer/],
   ['a shadow mask kept although a monster moved', 'src/world/render/canvas-backend.js',
-    "else if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;", "else if (sh.type === 'ellipse') k += '|e';", /^PB-PIX/, 'pix'],
+    "if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;", "if (sh.type === 'ellipse') k += '|e';", /^PB-PIX/, 'pix'],
+  ['the kept shadows of trees and walls stay where the camera was when it walks on', 'src/world/render/canvas-backend.js',
+    'if (cast) s.drawImage(casts.c, view.ox - castAt.x, view.oy - castAt.y,', 'if (cast) s.drawImage(casts.c, CAST_PAD, CAST_PAD,', /^PB-PIX/, 'pix'],
   ['the world sheets handed to the canvas as <img> (its first draw prepares a whole sheet inside the frame: v0.2.50, run 40321779709)', 'src/render/images.js',
     "  const bitmap = !!win && typeof win.createImageBitmap === 'function';", '  const bitmap = false;', /^sheets/],
   ['the town derived inside the frame that enters it (main run 40417203016: a 117 ms frame back from the hunt)', 'src/world/world-boot.js',
@@ -212,7 +214,7 @@ const MUTANTS = [
   ['a town frame shown without the sheet of a shadow falling in from a sprite past the view (named by the sprite\'s box)', 'src/world/render/canvas-backend.js',
     'meets(castBox(sh.sprite, sh.m))', 'meets(sh.sprite)', /^PB-VIEW/, 'pix'],
   ['a chunk baked with a hole is kept for ever', 'src/world/render/ground-chunks.js',
-    'const stale = (key) => holed.has(key) && complete(key);', 'const stale = () => false;', /^PB-VIEW/, 'pix'],
+    '(holed.has(key) && complete(key)) ||', '', /^PB-VIEW/, 'pix'],
   ['the ground kept although the camera moved', 'src/world/render/canvas-backend.js',
     '    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);\n    s.add(decals);\n', '    s.add(view.w); s.add(view.h);\n    s.add(decals);\n', /^PB-PIX/, 'pix'],
   ['the real town repainted every frame', 'src/world/render/canvas-backend.js',
@@ -458,7 +460,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   const q = location.search;
   const [{ createCanvasBackend: A }, { createCanvasBackend: B }, { loadAtlases }, { compileMap }, { WORLD_MAPS, SCENE_MAPS }, TER, { STUB_SPRITE }, { BUILD }, { STATIONS }, { groundOf }] = await Promise.all([
     import('/src/world/render/canvas-backend.js' + q), import('/src/world/render/canvas-backend.redraw.js' + q), import('/src/world/atlas.js' + q),
-    import('/src/world/core/map-compile.js' + q), import('/src/data/world/maps/index.js' + q), import('/src/data/world/terrain.js' + q),
+    import('/src/world/core/map-compile.js' + q), import('/src/data/world/maps/index.js' + q), import('/src/data/world/drawn.js' + q),
     import('/src/world/core/book.js' + q), import('/src/build-info.js' + q), import('/src/data/world/stations.js' + q), import('/src/world/core/compose.js' + q)]);
   const { book, images } = await loadAtlases({ doc: document, version: BUILD.cache });
   const sprites = new Proxy(book.sprites, { get: (t, k) => t[k] || STUB_SPRITE });
@@ -508,6 +510,19 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     out.frames++;
   }
   out.kept = a.snapshot().masks;
+  /* UNDER TREES: their shadows are kept in a layer wider than the view (canvas-backend.js drawCasts), read from another corner as the hero walks */
+  const wood = compileMap(WORLD_MAPS.find((m) => m.id === 'meadowbrook_thicket'), tables);
+  a.setMap(wood); b.setMap(wood);
+  for (let i = 0; i < 90; i++) {
+    t += 50;
+    const state = { hero: { x: 14 + i * 0.12, y: 14 + (i % 30) * 0.05, anim: 'walk', dir: 'e' }, units: [{ id: 'drain_rat', x: 18, y: 15, anim: 'idle', dir: 's' }], t };
+    a.sync(state); b.sync(state);
+    const pa = px('a'), pb = px('b');
+    let n = 0; for (let k = 0; k < pa.length; k++) if (pa[k] !== pb[k]) n++;
+    if (n) out.differ.push(['wood ' + i, n]);
+    out.frames++;
+  }
+  a.setMap(map); b.setMap(map); hx = 20; hy = 18;
   /* PB-IDLE: THE SAME LIST PAINTS NOTHING. A scene that stands paints only when a clip's frame turns; the ground of a camera
      that stands is composed once. */
   const blits = { n: 0 };
@@ -625,8 +640,9 @@ async function pixelRule(browser, extra) {
   const src = files['src/world/render/canvas-backend.js'] ?? readFileSync(join(ROOT, 'src/world/render/canvas-backend.js'), 'utf8');
   /* the backend that keeps nothing: every mask, the ground and the frame itself made again every frame */
   const redraw = src.replace('if (sig !== shadeSig) {', 'if (true) {').replace('if (sig !== litSig) {', 'if (true) {')
+    .replace('if (cast && (cast !== castSig || !castHolds(view)))', 'if (cast)')
     .replace('const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);').replace('if (s.end()) { floorGood = false;', 'if ((s.end(), true)) { floorGood = false;');
-  if (redraw === src || redraw.split('if (true) {').length !== 3 || !redraw.includes('(frameChanged(list, fv), true)') || !redraw.includes('if ((s.end(), true))')) return ['PB-PIX harness: the keep checks in canvas-backend.js are not found'];
+  if (redraw === src || redraw.split('if (true) {').length !== 3 || !redraw.includes('if (cast) drawCasts') || !redraw.includes('(frameChanged(list, fv), true)') || !redraw.includes('if ((s.end(), true))')) return ['PB-PIX harness: the keep checks in canvas-backend.js are not found'];
   const { server, port } = await H.serve(Object.assign({}, files, { 'perf-pix.html': PIX_PAGE, 'src/world/render/canvas-backend.redraw.js': redraw }));
   const launch = browser === 'chromium' ? (await import('./_chrome.mjs')).launchOptions({ headless: true }) : { headless: true };
   const b = await pw[browser].launch(launch);

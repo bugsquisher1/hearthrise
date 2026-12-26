@@ -29,7 +29,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-03-25: Tyler 11-09 renamed five titles (Wolfslayer, Warden, Crownbreaker, Sewerlord, Slagbreaker); ids unchanged, so holders keep them. */
 /* 2027-02-28 carries the sample of five. The two prizes of Call out (lane/c-boss-call) land in this forward file, the same full replace, whichever order the two lanes apply in. */
 /* 1677 (owner 2026-12-22): the Bestiary's Slayer titles join, and the table learns which they are. */
-export const OUT_FILE = '2810-open-hobbs-fell-titles-catalogue.generated.sql';
+/* 3127-first-adventure-titles-catalogue (The First Adventure, 2026-12-25): 2810 is history by then and this forward file carries it whole. */
+export const OUT_FILE = '3127-first-adventure-titles-catalogue.generated.sql';
 /* the catalogue in force before it: what a rollback re-applies */
 export const WAS_FILE = '2027-03-25-title-names-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);

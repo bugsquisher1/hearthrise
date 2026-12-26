@@ -38,49 +38,26 @@ export const LAYS = Object.freeze({
   outfit_slake_corsair: { ne: '001250' },
   outfit_druid: { se: '011345' },
   /* monsters */
-  ...reskin(['barrow_knight', 'provost'], { e: '023100', w: '022100', sw: '013010' }),
-  ...reskin(['sir_yew', 'captain_hask'], { w: '032100', sw: '022105', ne: '023105' }),
-  ...reskin(['lost_visitor', 'dead_collier', 'dead_teamster'], { ne: '023500', n: '023500', nw: '023500' }),
-  ...reskin(['stoker', 'turncoat_smelter'], { w: '034550' }),
-  ...reskin(['pan_fire', 'crucible'], { s: '001234', se: '001234', e: '002145', nw: '002120', w: '001230', sw: '001230' }),
-  ...reskin(['goblin_scavenger', 'goblin_coaler'], { sw: '023150' }),
-  ...reskin(['pit_drowned'], { s: '023450', se: '023450', ne: '023450', nw: '023450', sw: '023450' }),
+  ...reskin(['dead_collier', 'dead_teamster'], { ne: '023500', n: '023500', nw: '023500' }),
+  ...reskin(['pan_fire'], { s: '001234', se: '001234', e: '002145', nw: '002120', w: '001230', sw: '001230' }),
   the_burnmaster: { s: '123450', se: '123450', e: '034150', ne: '034150', n: '123450', w: '024150', sw: '023150' },
   tanyard_flesher: { s: '123450', se: '123450', e: '023450', ne: '023450', n: '123450', nw: '023150', w: '023450', sw: '023140' },
   hide_slinger: { s: '123450', se: '123450', e: '034510', ne: '023150', n: '123450', nw: '023415', w: '034510', sw: '134510' },
-  frozen_pikeman: { n: '011245', ne: '011245' },
   lime_burner: { s: '034210', nw: '032105', w: '044150', sw: '032005', se: '012045' },
   mother_brannock: { n: '011240', w: '012240', sw: '012340', se: '012340', e: '012240', nw: '012240', ne: '012340' },
-  bargeman: { e: '122450', w: '031050' },
   bog_soldier: { ne: '011340', w: '122010' },
-  charred_pikeman: { e: '023450', w: '033110' },
-  hobgoblin_foreman: { e: '002420', se: '011245' },
-  sleet_sprite: { e: '011210', sw: '011510', n: '012245' },
-  sergeant_brill: { e: '023510', sw: '023140' },
   gaffer_nibb: { sw: '033210', ne: '023100' },
   wagonmaster: { e: '023450', sw: '013510', w: '012435' },
   ash_carrier: { sw: '013210' },
-  rook_poacher: { n: '012330' },
-  ice_cutter: { e: '014240' },
   ledge_wyvern: { se: '023540' },
   body_taker: { n: '023500', sw: '043150', ne: '043210' },
-  banded_deserter: { w: '023105' },
   ash_sower: { s: '023410', se: '013240' },
   salt_boiler: { s: '123450', ne: '123410', e: '012340' },
   moss_hag: { n: '023410', sw: '123540' },
-  chief_coppercap: { w: '023150', sw: '043210', n: '012320' },
-  goblin_skulker: { w: '023100', se: '023540' },
   pan_priest_ancel: { s: '023450', nw: '023450' },
-  glade_poacher: { nw: '222345' },
-  goblin_sluicer: { ne: '022450' },
-  ogre_hurler: { s: '123450' },
   troll_brewer: { se: '034510' },
   troll_picker: { se: '034510' },
-  grave_guard: { e: '023100', sw: '023100' },
-  gatekeeper: { w: '023110' },
   char_oak: { s: '012325', nw: '012325' },
-  bannerman: { nw: '012340' },
-  hasks_lookout: { sw: '01230' },
 });
 
 /** The flinches whose rolls drew a burst of their own: sprite -> facing -> the clean frames, in order. */
@@ -96,9 +73,8 @@ export const FLINCHES = Object.freeze({
   mother_brannock: { w: '00000', sw: '01341' },
   peat_brute: { s: '00000', se: '04440', e: '00000', n: '01110', w: '01441', sw: '04440' },
   bog_soldier: { s: '04440', se: '04440', ne: '01221', nw: '04440', w: '04440', sw: '04440' },
-  ice_cutter: { s: '01110', se: '01110', e: '04440', ne: '01110', n: '01110', nw: '00000', w: '01441', sw: '02344' },
-  ...reskin(['chalk_golem', 'the_old_furnace'], { s: '00000', se: '01110', e: '01110', sw: '01110' }),
-  ...reskin(['yard_bull', 'topiary_bull'], { w: '03443' }),
+  ...reskin(['chalk_golem'], { s: '00000', se: '01110', e: '01110', sw: '01110' }),
+  ...reskin(['yard_bull'], { w: '03443' }),
   char_oak: { n: '00000' },
   gaffer_nibb: { s: '04440', sw: '03330', e: '01110', w: '01110', nw: '01110', ne: '01220' },
   reek: { s: '01440', sw: '01110', se: '01440', e: '01341' },
@@ -107,19 +83,11 @@ export const FLINCHES = Object.freeze({
 
 /** A fall that never lies down plays its neighbour's: sprite -> facing -> the facing it falls as (its corpse with it). */
 export const FALLS = Object.freeze({
-  ...reskin(['dire_gray', 'lurcher'], { s: 'se', n: 'e', ne: 'e', nw: 'sw', w: 'sw' }),
-  grayjaw: { s: 'se', n: 'ne', nw: 'sw', w: 'sw' },
-  briarcoat_wolf: { nw: 'sw', w: 'sw' },
-  brook_bear: { s: 'nw', se: 'ne', e: 'ne', n: 'nw', w: 'nw', sw: 'nw' },
 });
 
 /** Facings whose attack frames carry loose specks: sprite -> facing -> the largest speck, in pixels, that is left out. */
 export const TIDY = Object.freeze({
-  ...reskin(['camp_boar', 'orchard_boar'], { se: 12, sw: 12 }),
-  rook_poacher: { nw: 14 },
-  hasks_lookout: { s: 10, se: 6 },
   bone_wall: { nw: 8 },
-  granary_rat: { ne: 6, nw: 6, w: 6 },
   lord_krell: { w: 14, sw: 14 },
 });
 

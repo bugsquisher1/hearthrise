@@ -147,7 +147,7 @@ async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
   const [acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations, herald] = await Promise.all(['src/session/account-session.js', 'src/session/town-presence.js',
     'src/data/town-presence.js', 'src/data/world/maps/index.js', 'src/world/town-scene.js', 'src/world/core/map-compile.js', 'src/world/core/book.js',
-    'src/data/world/atlas-sets.js', 'src/data/world/terrain.js', 'src/session/hero-look.js', 'src/data/hunt-roles.js', 'src/data/world/stations.js', 'src/session/town-here.js'].map((p) => import(u(p))));
+    'src/data/world/atlas-sets.js', 'src/data/world/drawn.js', 'src/session/hero-look.js', 'src/data/hunt-roles.js', 'src/data/world/stations.js', 'src/session/town-here.js'].map((p) => import(u(p))));
   return { base, acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations, herald,
     catalogue: readFileSync(join(base, 'supabase/migrations', CATALOGUE), 'utf8') };
 }
@@ -1266,8 +1266,8 @@ const PURE_MUTANTS = [
   ['the walkers are not capped', 'src/session/town-presence.js', '{ if (list.length >= this.limits.cap) break; list.push(w); }', '{ list.push(w); }'],
   ['a read never sends its cursor', 'src/session/town-presence.js', 'p_cursor: whole ? null : this._cursor', 'p_cursor: null'],
   ['no whole read every fullEveryMs', 'src/session/town-presence.js', 'const whole = this._cursor === null || now - this._fullAt >= this.limits.fullEveryMs;', 'const whole = this._cursor === null;'],
-  ['the area is ignored', 'src/session/town-presence.js', 'if (win) for (const [k, w] of this._known) if (!inArea(w.x, w.y) && !inArea(w.gx, w.gy)) this._known.delete(k);', 'void win;'],
-  ['a body walking into the area is dropped', 'src/session/town-presence.js', 'if (!inArea(w.x, w.y) && !inArea(w.gx, w.gy))', 'if (!inArea(w.x, w.y))'],
+  ['the area is ignored', 'src/session/town-presence.js', 'if (win) for (const [k, w] of this._known) if (!w.work && !inArea(w.x, w.y) && !inArea(w.gx, w.gy)) this._known.delete(k);', 'void win;'],
+  ['a body walking into the area is dropped', 'src/session/town-presence.js', 'if (!w.work && !inArea(w.x, w.y) && !inArea(w.gx, w.gy))', 'if (!w.work && !inArea(w.x, w.y))'],
   ['a tile is published before the server stand', 'src/session/town-presence.js', '    if (!this.me()) return false;\n    this._want = place;', '    this._want = place;'],
   ['the body never takes the server stand', 'src/session/town-presence.js', '    return m ? [m.x, m.y] : null;\n', '    return null;\n'],
   ['a shown-again body has no place of its own', 'src/session/town-presence.js', '    if (p) return [p.x, p.y];\n', ''],
@@ -1299,7 +1299,7 @@ const PURE_MUTANTS = [
 ];
 const PAGE_MUTANTS = [
   ['the World never tells the presence it is in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);\n", ''],
-  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark });'],
+  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });'],
   ['a switch starts the hero at the map start', 'src/world/world-boot.js', "const at = held ? town.placeOn(map.id) : heroPosOn(G, map.id);", 'const at = heroPosOn(G, map.id);'],
   ['each pane mount makes a new display scratch', 'src/app/world-pane.js', '  const scratch = scratchOf(character);', "  const scratch = { choice: 'town' };"],
   ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],

@@ -68,6 +68,7 @@ function judge(P, hunt, say) {
     const c = play(P, hunt, roles, CUTS.closed);
     if (!(w.kills > 0 && w.mends > 0)) return name + ': killed ' + w.kills + ' and mended ' + w.mends + ' times (a hunt that plays nothing proves nothing)';
     if (JSON.stringify(w) !== JSON.stringify(c)) return name + ': watched it played ' + JSON.stringify(w) + ', with the browser closed ' + JSON.stringify(c);
+    for (const secret of hunt.more || []) { const again = play(P, hunt, roles, CUTS.closed, secret); for (const k of ['xp', 'kills', 'mends']) w[k] += again[k]; }
     seen.push({ name, ...w });
     for (const [key, floor, what] of [['xp', hunt.xpFloorPm, 'Level XP'], ['mends', hunt.mendFloorPm, 'casts of Greater Mend']]) {
       const by = seen.slice().sort((a, b) => a[key] - b[key]);

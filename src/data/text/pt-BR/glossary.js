@@ -29,7 +29,7 @@ export const GLOSSARY = {
   tip_defense: 'Faz os monstros errarem mais. Treina com os golpes recebidos usando armadura.',
   word_roads: 'Talentos',
   word_vows: 'Juramentos',
-  tip_vows: 'O último Talento de um Caminho: um bônus grande com uma desvantagem permanente. Desbloqueia no Nível {level}.',
+  tip_vows: 'O último Talento de uma Árvore de Talentos: um bônus grande com uma desvantagem permanente. Desbloqueia no Nível {level}.',
   word_temper: 'Têmpera',
   tip_temper: 'Adiciona graus a um espaço de equipamento, e cada grau vale +2 Níveis de Item. Os graus ficam no espaço, mas um item de categoria superior os desativa até serem restaurados por uma taxa.',
   word_inner_flame: 'Sorte',
@@ -58,5 +58,5 @@ export const GLOSSARY = {
   tip_condition: 'Quando um espaço pode ser usado. Com mais de uma condição, escolha se todas precisam ser verdadeiras ou se basta uma.',
   tip_runes: 'Feitiços com runas usam primeiro as marcadas. Quando elas acabam, o herói compra mais ou sai da caçada, conforme o ajuste do espaço.',
   tip_town_work: 'Serviços que os heróis fazem na cidade entre as caçadas, até um limite de horas por dia. Um serviço produz itens e treina a habilidade usada.',
-  tip_roads: '1 ponto por Nível do {level} ao {steady}, e com menos frequência depois. Gasto nos 3 Caminhos de cada Tipo de Arma ou n’A Fogueira.',
+  tip_roads: '1 ponto por Nível do {level} ao {steady}, e com menos frequência depois. Gasto nas 3 Árvores de Talentos de cada Tipo de Arma ou n’A Fogueira.',
 };

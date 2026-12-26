@@ -408,7 +408,7 @@ const MUTANTS = [
   ['a dead unit\'s statuses end in the log', 'EN-ONCE', 'src/hunt-view/combat-log.js', "    if (ev.type === 'kill') { held.delete(ev.t); return true; }", "    if (ev.type === 'kill') return true;"],
   ['a status tick floats its own number', 'EN-FLOAT', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;\n",
     "      case 'status_tick': if (Number.isFinite(ev.amount)) num(ev.t, ev.amount, start); break;\n      case 'miss': glance(ev, start); break;\n"],
-  ['a dot flies its dealer\'s bolt', 'EN-FLOAT', 'src/hunt-view/scene.js', 'const flies = !!bolt && !ev.dot;', 'const flies = !!bolt;'],
+  ['a dot flies its dealer\'s bolt', 'EN-FLOAT', 'src/hunt-view/scene.js', 'const flies = !!bolt && !ev.dot && !ev.burst;', 'const flies = !!bolt;'],
   ['a heal of nothing floats +0', 'EN-FLOAT', 'src/hunt-view/scene.js', "if (ev.amount > 0) addFloat(ev.t, 'heal',", "if (true) addFloat(ev.t, 'heal',"],
   ['a status is not named by its row', 'EN-NAME', 'src/render/source-names.js', '  if (Object.hasOwn(STATUSES, id)) return STATUSES[id].name;\n', ''],
   ['an engine piece is not named', 'EN-NAME', 'src/render/source-names.js', "  if (hasText('fight.piece_' + id)) return t('fight.piece_' + id);\n", ''],

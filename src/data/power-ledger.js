@@ -10,13 +10,17 @@
 // imbuements and the rest of the consumable slice, goods a hero buys with a band (21 D-16). Where luck comes from
 // is the ground's gate on what drops (src/data/gear-steps.js maxRankAt), never a cap on what the hero wears.
 // THE SLICES (19 section 1; the engine's clamp is src/core/power-ledger.js):
-//   gear        Traits and the Signature together, at most conditionalStepsMax (src/data/gear-steps.js: it stays there), at every Level
+// EVERY CARD COUNTS WHOLE (Tyler 2026-12-25, "all these %'s should add up"): what a hero finds or eats has NO limit on its sum. Until then Traits
+// stopped at 20 steps together, a meal at 6 and the meal and the imbuements at 12, so a 4% meal gave 2% and no card said so.
+//   gear        ordinary Traits and the Signature, no limit, at every Level
+//   synergy     Traits that wait on a party member or an ability, no limit, at every Level
+//   meal        a damage meal's gain and a steady meal's cut, no limit, at every Level (one meal is eaten at a time)
 //   build       talent ranks, crossroads, waystones and vows, at most buildStepsMax x ramp, on the NET of gains and costs (a
 //               vow's cost always bites, so it may buy past the cap only by paying for it; costs are never clamped)
-//   consumable  imbuements, the draught and the camp pot, at most consumableStepsMax, at every Level (they are BOUGHT with a band, not grown
+//   consumable  imbuements, at most consumableStepsMax, at every Level (they are BOUGHT with a band, not grown
 //               into: an imbuement's band is its Level gate, wearAhead and the contest curve, 21 D-16, lane/designer-imbue-calls 2026-11-27)
-//   temper      a steady meal's cut, at most temperStepsMax, at every Level. Temper's own ranks are item Levels in the gear part, at most
-//               temperGearStepsMax on a whole kit (src/data/temper.js; tools/gen-flame-temper.mjs refuses a table past it)
+// (Temper's ranks take no slice: they are item Levels in the gear part, at most temperGearStepsMax on a whole kit, src/data/temper.js;
+// tools/gen-flame-temper.mjs refuses a table past it.)
 //   clan        clan, castle, arena and event buffs, at most clanStepsMax, ZERO until clans ship (20-v030-the-roads.md: "a new clan slice
 //               of 4 steps, zero until clans ship"; ledger row 16: a new source takes a slice or is refused)
 // Party-scope rows count once a party, in the wearer's slice. Level, the gear base, Inner Flame, the risk stance, roles, party size,
@@ -26,11 +30,9 @@
 // STARTING VALUES, NOT RULINGS (the Lab tunes them; in band is enough):
 //   rampLevel 200          19 section 2: Level 200 is where a whole build is at full size (the third vow, the final form). Lever band 120 to 200 (V8)
 //   buildStepsMax 14       19 section 1 row 7: the choice ceiling, 10% pace (1b and 17 v3 section 9: 5 to 10%)
-//   consumableStepsMax 12  imbuement 4 each, draught 3, camp pot 2, held to 12 (owner 2026-12-23: imbuements twice the size; 6 before)
-//   temperStepsMax 5       the slice's cap, which a steady meal's cut reads (src/core/hunt/amount.js heroRows)
+//   consumableStepsMax 12  three imbuements of 4, the most a hero wears, so none is cut (owner 2026-12-23: imbuements twice the size; 6 before)
 //   temperGearStepsMax 10  19 section 1 row 4: ranks 1 to 5 on a whole kit, two gear steps a rank (one until 2026-12-22, systems audit item 16)
 //   rankStepsMax 4         the Challenge's ranks at Level 200 with every spare point in it (owner 2026-12-22), on hits taken while taunting alone
-//   synergyStepsMax 19     Traits that wait on a party member or an ability, 7% together beside the gear slice's 7.2% (owner 2026-12-24)
 //   clanStepsMax 4         20-v030-the-roads.md: everything at once 55 + 4 = 59, under three tiers (60)
 //
 // PURE ESM. Data only. Imports nothing (src/data/gear-steps.js reads rampLevel here for maxRankAt).
@@ -40,26 +42,22 @@ export const POWER_LEDGER = Object.freeze({
   rampLevel: 200,
   buildStepsMax: 14,
   consumableStepsMax: 12,
-  /* the most a damage meal adds, alone or beside them: what it did before the imbuements doubled */
-  mealStepsMax: 6,
-  temperStepsMax: 5,
   temperGearStepsMax: 10,
   rankStepsMax: 4,
   clanStepsMax: 4,
-  synergyStepsMax: 19,
 });
 
-/* THE SLICES, by the name a ledger row names (`slice`). `max` the cap in steps (null: the gear table's conditionalStepsMax), `ramps` true
+/* THE SLICES, by the name a ledger row names (`slice`). `max` the cap in steps (null: no limit, every row counts whole), `ramps` true
    when the cap and its rows grow in with the hero's Level (only what a hero grows into), `signed` true when the cap holds the net of gains
    and costs (else gains only). */
 export const LEDGER_SLICES = Object.freeze({
   gear: Object.freeze({ max: null, ramps: false, signed: false }),
-  synergy: Object.freeze({ max: POWER_LEDGER.synergyStepsMax, ramps: false, signed: false }),
+  synergy: Object.freeze({ max: null, ramps: false, signed: false }),
   build: Object.freeze({ max: POWER_LEDGER.buildStepsMax, ramps: true, signed: true }),
   /* whole at every Level (21 D-16): x ramp it made a Level 60 imbuement 0.6 of a step, a fraction the whole-step rounding then gave one hero
      and not another (CONFLICTS 2026-11-27 worn imbuements (2)) */
   consumable: Object.freeze({ max: POWER_LEDGER.consumableStepsMax, ramps: false, signed: false }),
-  temper: Object.freeze({ max: POWER_LEDGER.temperStepsMax, ramps: false, signed: false }),
+  meal: Object.freeze({ max: null, ramps: false, signed: false }),
   /* the rows no lane writes since the three Roads (2026-12-23): they counted idle Talent points and the Challenge's ranks */
   ranks: Object.freeze({ max: POWER_LEDGER.rankStepsMax, ramps: false, signed: true }),
   /* closed (`open: false`): its cap is 0 until clans ship, so a row written early counts nothing */

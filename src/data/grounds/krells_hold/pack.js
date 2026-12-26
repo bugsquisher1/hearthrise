@@ -230,9 +230,8 @@ export default definePack({
      2026-11-14; the numbers are on Krell's row and on `spells`). A key holder has cleared the Tower Stairs, so the middle is who walks in. */
   hall: {
     key: 'hall_key',
-    /* WHAT WINS, SAID AT THE DOOR (lane/d-march-balance, the v0.2.132 re-play lost 0 of 6 on the bars a party is handed). The start bar's Salted
-       Shrimp is the loss (0 to 5% at every Level, 40 tries a row). `storeFloor` is said to every hero and in red to a bar under it
-       (boss-hall-pane.js). `words.bars` are the tuned bar's changes from the one a party is handed, one label line each (Tyler 2026-11-14: a good
+    /* WHAT WINS, SAID AT THE DOOR (lane/d-march-balance, the v0.2.132 re-play lost 0 of 6 on the bars a party is handed). `storeFloor`
+       is said to every hero and in red to a bar under it (boss-hall-pane.js). `words.bars` are the tuned bar's changes from the one a party is handed, one label line each (Tyler 2026-11-14: a good
        bar is one a person spent time tuning, and an untouched one should mostly lose): each is a "good bar but" row of boss-call-table.mjs that
        loses most when it is taken away (Krell's row).
        THE CARD IS PLAYED AS WRITTEN (the QA audit's F22, 2026-11-15; tests/boss-hall-advice.mjs reads these lines, builds that bar and party, and
@@ -251,9 +250,10 @@ export default definePack({
        cheapest store food every party it names wins on). Two formulas moved the fight, not this room: on the to-hit ratio alone (src/data/to-hit.js)
        a third and fourth tank won 2 of 40 at 85, out of time; with the spell rule (every cast a share of the caster's blow) every one of the 36
        parties wins 40 of 40 on Swordfish and 38 to 40 of 40 on Salted Lobster, and on Salted Trout 23 to 31 of 40 in 19 of them (deaths). So
-       the card asks for Lobster, at 180 gold a bite against Swordfish's 432. Read again with each weapon type's own abilities (2026-12-23): the card's
-       four wins 27 of 40 on Trout, so the floor stands. */
-    storeFloor: 'salted_trout',
+       the card asks for Lobster, at 180 gold a bite against Swordfish's 432.
+       SALTED SHRIMP SINCE EVERY WEAPON INTERRUPTS (2026-12-25): the card's four ends enough of his wind-ups to win on the cheapest store food
+       (the start bar's), so no dearer one is the floor. A hero whose Level eats better is still told so (weak-food.js hallFood). */
+    storeFloor: 'salted_shrimp',
     /* THE HALL'S SWITCH (lane/hall-formula, 2026-11-23): ON. Lord Krell and Captain Hask fight on the stat formula at their boss kinds
        (src/core/hunt/hall-formula.js; the dials are src/data/bosses.js BOSS_KINDS.hall and .add), not on the hand lines on their rows below,
        which only a switch turned off reads. FITTED AT THE FLOOR (85: the Level a key holder first walks in, and the Level this card speaks

@@ -1,0 +1,49 @@
+{
+ "tail": "Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone texture placed by hand, clear shapes that still read from far away. Light falls from the upper left, right sides darker. Plain empty background. The whole building fits inside the picture with a small empty margin on every side.",
+ "jobs": {
+  "worn-a": {
+   "description": "The Great Hearth, the giant old public fireplace at the heart of a town, used every day for a hundred years. Same building as the first reference: tall tapering chimney of warm tan sandstone with a dark slate cupola and a long deep red banner with a gold flame, wide pale round arch, two tall hooded stone figures each holding a small iron bowl of fire in both hands, blue slate side roofs, wide half round steps. The fire is fierce and rich: deep red outer flames, strong orange tongues, a bright yellow white heart, many separate pointed flames, on big charred split logs with glowing red embers and grey ash spilling round them. Black soot climbs from the top of the arch up the chimney, and scorch marks darken the arch stones and the firebox. Dark iron bands with brass rivets strap the chimney and the arch. Stones have chipped edges, a few cracks, uneven tan and brown colors, dark deep joints and a little moss low down. Steps are worn in the middle. Under the left roof a full stack of split logs, bark and pale cut ends, with an axe in a chopping block. Under the right roof hang iron pots, a ladle, tongs and a poker, with a long pale stone table that fills the front of the right wing.",
+   "w": 352,
+   "h": 448,
+   "seed": 851,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "hearth2/both-a.png",
+     "w": 352,
+     "h": 448,
+     "use": "The building to keep: same shape, size, place in the picture, camera, chimney, banner, arch, hooded figures, roofs and steps. Add age, wear and detail to it."
+    },
+    {
+     "file": "hearth-today.png",
+     "w": 352,
+     "h": 448,
+     "use": "Take only the fire's strong reds and bright highlights, the rough weathered stone texture, the tools and the firewood. Not the grey color, not the building's shape, not the letter on the banner."
+    }
+   ]
+  },
+  "worn-b": {
+   "description": "The Great Hearth, the giant old public fireplace at the heart of a town, used every day for a hundred years. Same building as the first reference: tall tapering chimney of warm tan sandstone with a dark slate cupola and a long deep red banner with a gold flame, wide pale round arch, two tall hooded stone figures each holding a small iron bowl of fire in both hands, blue slate side roofs, wide half round steps. The fire is fierce and rich: deep red outer flames, strong orange tongues, a bright yellow white heart, many separate pointed flames, on big charred split logs with glowing red embers and grey ash spilling round them. Black soot climbs from the top of the arch up the chimney, and scorch marks darken the arch stones and the firebox. Dark iron bands with brass rivets strap the chimney and the arch. Stones have chipped edges, a few cracks, uneven tan and brown colors, dark deep joints and a little moss low down. Steps are worn in the middle. Under the left roof a full stack of split logs, bark and pale cut ends, with an axe in a chopping block. Under the right roof hang iron pots, a ladle, tongs and a poker, with a long pale stone table that fills the front of the right wing.",
+   "w": 352,
+   "h": 448,
+   "seed": 852,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "hearth2/both-a.png",
+     "w": 352,
+     "h": 448,
+     "use": "The building to keep: same shape, size, place in the picture, camera, chimney, banner, arch, hooded figures, roofs and steps. Add age, wear and detail to it."
+    },
+    {
+     "file": "hearth-today.png",
+     "w": 352,
+     "h": 448,
+     "use": "Take only the fire's strong reds and bright highlights, the rough weathered stone texture, the tools and the firewood. Not the grey color, not the building's shape, not the letter on the banner."
+    }
+   ]
+  }
+ }
+}

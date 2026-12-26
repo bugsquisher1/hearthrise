@@ -7,7 +7,7 @@
 // no "your" is the one struck or the one striking; a healing Trait raises shields too. Pure; the words are data/text/character.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/character.js';
-import { TRAITS, GEAR_STEPS, traitSizeOf } from '../data/gear-steps.js';   // the Traits through their one door (tests/gear-steps.mjs GS-6)
+import { TRAITS, traitSizeOf } from '../data/gear-steps.js';   // the Traits through their one door (tests/gear-steps.mjs GS-6)
 import { dec } from '../data/lang.js';
 import { t } from './player-text.js';
 
@@ -81,11 +81,11 @@ export function traitSentence(id, rank) {
   if (tr.does) return Object.hasOwn(ACTS, tr.does) ? t(ACTS[tr.does], { p, n: dec(shown), cap: pct(tr.capPct || 0) }) : '';
   if (w.metric === 'enemies_in_aoe') return tr.move === 'area' && tr.raises === 'offense' ? t('character.tr_deal_area', { p, count: w.value }) : '';
   if (w.metric === 'target_weak' && tr.move === 'spell') return t('character.tr_deal_spell_weak', { p });
-  if (tr.trade === 'heal') return t('character.tr_trade_heal', { gain: pct(GEAR_STEPS.shownPct.tradeGain[rank - 1]), p });
+  if (tr.trade === 'heal') return t('character.tr_trade_heal', { gain: pct(traitSizeOf(tr).gainShown[rank - 1]), p });
   if (w.metric === 'shielded' && party) return t('character.tr_deal_shielded', { p });
   const cond = condition(w, tr);
   if (cond === null) return '';
-  if (tr.trade) return t('character.tr_trade', { gain: pct(GEAR_STEPS.shownPct.tradeGain[rank - 1]), p, cond });
+  if (tr.trade) return t('character.tr_trade', { gain: pct(traitSizeOf(tr).gainShown[rank - 1]), p, cond });
   const from = ['effect_missing', 'target_is_boss'].includes(w.metric), ally = w.metric === 'ally_hp_pct';
   const line = tr.raises === 'heal' ? (ally && w.subject === 'lowest' ? t('character.tr_heal_on', { p, on: cond }) : t(ally ? 'character.tr_heal_tank' : 'character.tr_heal', { p, cond }))
     : tr.raises === 'offense' ? t(party ? 'character.tr_deal_party' : DEAL[tr.move] || 'character.tr_deal', { p, cond })

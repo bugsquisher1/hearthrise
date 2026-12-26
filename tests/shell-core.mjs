@@ -2140,9 +2140,9 @@ async function runTests(mods) {
       };
       const LEGS = [going('legs', 'bronze_platelegs', ID)], BOOTS = going('boots', 'bronze_boots');
       const cases = [
-        ['left before it went on', run(env('s-1', LEGS, {}), env(null, null, {}), env(null, null, {})), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first.'],
-        ['two of them, into another hunt', run(env('s-1', LEGS.concat(BOOTS), {}), env('s-2', null, {})), 'Not equipped on Dinah: Bronze Platelegs, Bronze Boots. The hunt ended first.'],
-        ['over a plain one of the same base', run(env('s-1', LEGS, { legs: 'bronze_platelegs' }), env(null, null, { legs: 'bronze_platelegs' })), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first.'],
+        ['left before it went on', run(env('s-1', LEGS, {}), env(null, null, {}), env(null, null, {})), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first. Press Equip Upgrades again in town.'],
+        ['two of them, into another hunt', run(env('s-1', LEGS.concat(BOOTS), {}), env('s-2', null, {})), 'Not equipped on Dinah: Bronze Platelegs, Bronze Boots. The hunt ended first. Press Equip Upgrades again in town.'],
+        ['over a plain one of the same base', run(env('s-1', LEGS, { legs: 'bronze_platelegs' }), env(null, null, { legs: 'bronze_platelegs' })), 'Not equipped on Dinah: Bronze Platelegs. The hunt ended first. Press Equip Upgrades again in town.'],
         ['still in the hunt', run(env('s-1', LEGS, {}), env('s-1', LEGS, {})), ''],
         ['landed, then left', run(env('s-1', LEGS, {}), env('s-1', null, { legs: 'bronze_platelegs' }, 'legs'), env(null, null, {})), ''],
         ['landed in the end\'s own read', run(env('s-1', LEGS, {}), env(null, null, { legs: 'bronze_platelegs' }, 'legs')), ''],

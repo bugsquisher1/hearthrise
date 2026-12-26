@@ -1,0 +1,9 @@
+#!/bin/bash
+# togate DIR LETTER WEAPON "Crowd" "Interrupt" X : a new world played to the report after the Gnawler (dev shortcut)
+cd /home/user/blind; L=$2; for f in *.pid; do p=$(cat $f); grep -qa rig.mjs /proc/$p/cmdline 2>/dev/null && { pkill -9 -P $p; kill -9 $p; }; done; sleep 2; ./world site-dev $1 $L | tail -1; [ -f $1/ready ] || { grep -m3 "rror" $1.log | cut -c1-400; exit 1; }
+./start $L $3 >/dev/null; ./till $L "to heal in a fight" 40; ./play $L click 274 728 --think x --because dev | grep Picture; ./press $L "Add Supply"; ./press $L "Cooked Shrimp"; ./press $L Save
+./till $L "Spiders Ahead" 60; ./play $L click ${6:-450} 728 --think x --because dev | grep Picture; ./press $L "$4"; ./press $L Save
+./till $L "Your Party Awaits" 80; ./press $L "Recruit Heroes"; ./press $L "Recruit 3 Heroes"; ./till $L "Fight The Gnawler" 8; ./press $L "Fight The Gnawler"
+./till $L "Interrupt the Gnawler" 15; ./play $L click ${7:-450} 728 --think x --because dev | grep Picture; ./press $L "$5"; ./press $L Save
+./till $L "Interrupted" 40
+./till $L "Hunt Report" 60; ./play $L look | grep -E "Pict|Next|Give|Equip"

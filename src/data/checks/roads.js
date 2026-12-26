@@ -30,7 +30,7 @@ export function validate(d = {}, known = {}) {
     effects(r.rank, at + 'its rank ');
     const picks = new Set();
     for (const c of ['c1', 'c2']) {
-      if (!Array.isArray(r[c]) || r[c].length !== 2) { out.push(at + c + ' offers two Talents'); continue; }
+      if (!Array.isArray(r[c]) || (r[c].length !== 2 && r[c].length !== 3)) { out.push(at + c + ' offers two or three Talents'); continue; }
       for (const o of r[c]) {
         if (!isId(o.id) || picks.has(o.id)) out.push(at + 'Talent ' + o.id + ' needs an id of its own');
         picks.add(o.id);

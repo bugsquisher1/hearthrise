@@ -1,0 +1,96 @@
+{
+ "tail": "One single thing from an old battlefield at a muddy river crossing where a company of soldiers died, late autumn, wet, cold greens and browns, dull steel, faded red cloth in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+ "jobs": {
+  "barrow": {
+   "description": "A burial mound covered with dark wet grass, seen from the front, a low doorway of three big old stones in it, black inside, a rusty helmet on its top stone.",
+   "w": 176,
+   "h": 120,
+   "seed": 2801,
+   "est": 6
+  },
+  "banner": {
+   "description": "A tall leaning war banner on a pole stuck in the mud, long torn faded red cloth with a plain pale band across it.",
+   "w": 72,
+   "h": 128,
+   "seed": 2802,
+   "est": 6
+  },
+  "watchtower": {
+   "description": "A broken wooden watchtower on four posts, its roof half gone, one leg snapped and leaning, arrows stuck in its planks.",
+   "w": 120,
+   "h": 152,
+   "seed": 2803,
+   "est": 6
+  },
+  "bridge_pier": {
+   "description": "The ruined end of an old stone bridge, one broken arch and its thick pier, mossy blocks fallen at its foot.",
+   "w": 144,
+   "h": 120,
+   "seed": 2804,
+   "est": 6
+  },
+  "willow": {
+   "description": "A big old weeping willow, a thick split trunk, long hanging dull green and yellow leaves.",
+   "w": 144,
+   "h": 144,
+   "seed": 2805,
+   "est": 6
+  },
+  "alder": {
+   "description": "A tall thin alder tree in late autumn, a dark straight trunk, sparse crown of dull brown and yellow leaves.",
+   "w": 112,
+   "h": 144,
+   "seed": 2806,
+   "est": 6
+  },
+  "pine": {
+   "description": "A tall ragged dark pine tree, bare broken twigs on its lower trunk.",
+   "w": 96,
+   "h": 152,
+   "seed": 2807,
+   "est": 6
+  },
+  "bare_oak": {
+   "description": "An old bare oak, thick crooked branches, no leaves, two crows' nests in it, moss on its trunk.",
+   "w": 144,
+   "h": 144,
+   "seed": 2808,
+   "est": 6
+  },
+  "shield_wall": {
+   "description": "A row of five big battered round shields standing in mud side by side with broken spears stuck between them, seen from the front.",
+   "w": 144,
+   "h": 80,
+   "seed": 2809,
+   "est": 6
+  },
+  "ferry": {
+   "description": "A wrecked flat river ferry barge half sunk on its side, broken planks, a torn rope and a bent railing.",
+   "w": 168,
+   "h": 96,
+   "seed": 2810,
+   "est": 6
+  },
+  "gibbet": {
+   "description": "A crooked wooden gallows post with a rusty iron cage hanging from it, a skeleton in the cage.",
+   "w": 80,
+   "h": 136,
+   "seed": 2811,
+   "est": 6
+  },
+  "fallen_tree": {
+   "description": "A big fallen tree trunk lying on its side, roots torn up on one end, moss and shelf mushrooms on it.",
+   "w": 168,
+   "h": 88,
+   "seed": 2812,
+   "est": 6
+  },
+  "dead_horse": {
+   "description": "The bare skeleton of a war horse lying on its side in torn harness and a faded red saddle cloth.",
+   "w": 120,
+   "h": 80,
+   "seed": 2813,
+   "est": 6
+  }
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "rot": {
+  "object": "7ddf8f1b-062f-4364-b76d-747aa5ff6ffa",
+  "job": "02f58ca0-8b1d-4928-b83f-677cc3468dd5",
+  "words": "A drowned dead soldier grown into one extremely wide and low creature like a giant crab, crouched on four huge armored fists planted far apart, his back one great domed shell of corroded gray green breastplates with a round pale turquoise plate, river shells and mud, a small bare white skull face low at the front under the rim of the shell, a red and white striped flag wrapped round the shell and trailing behind him.",
+  "seed": 112,
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "3dca9700-e27f-4471-b3a6-27e8e06174a0",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "39a6c098-d6aa-4908-b882-e2ffd94fdba6",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "bdaa6078-695a-4e07-9a81-fe8206e21086",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "c3989ca9-2915-4efa-9752-c3877e51271b",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "41b40a08-1516-469f-92fd-d19de5abb68f",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "256627e7-85e7-4e54-b775-60a616ae9af9",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "33ef8062-16ee-4f63-afb9-e74d5fc3c312",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "157a9768-fbd4-42dd-a241-cf2c142a3786",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "bee2beab-a9f1-4e47-9f6a-61bb71d1eb6d",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "aaeda688-ae11-4032-a5ca-8a2ccc47ee31",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "96da6565-fa65-4ee4-9fc3-6dc68601a21a",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "b8eaecaf-ddbf-42f1-b0ec-742944207a75",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "a7fd002d-eff3-4fb1-8ffe-86e6f4022957",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "5d8f75d2-620a-45d8-9c3d-17bedf9fa1b7",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "84656923-de90-4ff4-9fd8-e1315d678d67",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "a92cc14b-1774-43b0-97c0-b598240b8f5c",
+  "usage": 2
+ },
+ "death south": {
+  "job": "1786ad86-03db-4f9b-b52f-cbced4d6bf56",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "f2e7d825-19d9-4468-8438-827aaeb40302",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "50d01b2d-5d7b-479b-8b87-2405e73b5a0e",
+  "usage": 2
+ },
+ "death east": {
+  "job": "e73bb21a-9dcc-4a58-9ebc-77ff784760b5",
+  "usage": 2
+ },
+ "death north": {
+  "job": "56fc3216-caad-4d3a-b461-da9f686f590a",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "2e4a3524-0077-4f26-a33b-eacacf750686",
+  "usage": 2
+ },
+ "death west": {
+  "job": "df7ec56d-5b1e-4481-b1e6-ccb85b63a75b",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "9ab55900-8e20-489d-bfc5-c7a0dcc0cc2e",
+  "usage": 2
+ },
+ "walk.4 north": {
+  "job": "1449125b-fe08-425d-a43d-fbac77cf664f",
+  "usage": 2
+ },
+ "walk.4 west": {
+  "job": "ff72e0a2-6c91-44f1-bb49-13a824ac939b",
+  "usage": 2
+ },
+ "walk.4 north-west": {
+  "job": "d4b9e478-5796-4dd6-a3dc-8da41f66e6bc",
+  "usage": 2
+ },
+ "walk.4 south-west": {
+  "job": "33985e6d-b4b2-406c-b490-69ef8b990c42",
+  "usage": 2
+ },
+ "walk.4 south": {
+  "job": "5b957868-ccd0-4ce6-8aa0-0e318b854105",
+  "usage": 2
+ },
+ "attack.4 west": {
+  "job": "77e8d65c-87ca-4b3a-85ce-0e0ba5b1507a",
+  "usage": 2
+ }
+}

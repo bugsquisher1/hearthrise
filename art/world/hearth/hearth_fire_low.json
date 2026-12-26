@@ -1,0 +1,37 @@
+{
+  "id": "hearth_fire_low",
+  "class": "blaze",
+  "style": "s1",
+  "material": "light",
+  "source": "hearth_fire_low.png",
+  "frame": [
+    92,
+    84
+  ],
+  "anchor_px": [
+    50,
+    65
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 8,
+      "loop": true,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "animate_image of an inpaint_image_pro_flash still (the flames) on the 2026-11-17 Hearth's firebox crop",
+    "image": "d1764a77",
+    "seed": 12,
+    "still": "aa2c98e5 (seed 9; alternate 6a2cde9a, seed 31)",
+    "source": "art/world-src/gen-2026-11-17/great-hearth (firebox-crop-128x128-at128-248, fire-still-s9-aa2c98e5, fire-anim-s12-d1764a77)"
+  },
+  "notes": "The Great Hearth's fire burnt low, waiting (src/app/iron/scene.js). Lies over great_hearth with its top-left on the hearth frame px (128, 252): the anchor is the firebox's centre, hearth px (178, 317). Written by tools/world-art/hearth-fire.mjs."
+}

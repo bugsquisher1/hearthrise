@@ -28,7 +28,7 @@
 import { HUNT_ROLES, roleForWeapon } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { DANGER_GROUNDS, PAY } from '../../data/danger.js';
-import { recommendation, advisedHunt } from '../hunt-list.js';
+import { recommendation, advisedHunt, exitLevel } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
 import { rosterOf, stateWords, seatOffline, leaveOrDisband, disbandWord, leaveWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
 import { rejoinOf, rejoinOff, rejoinWord } from './hunts.js';
@@ -115,7 +115,8 @@ export function partyOutgrew(hunt, members) {
   const g = Object.values(HUNT_GROUNDS).find((x) => x.hunt === hunt);
   const lv = members.map((m) => m.level).filter(Number.isInteger);
   if (!g || !lv.length) return false;
-  if (Number.isInteger(g.endsAtLevel) && lv.some((l) => l >= g.endsAtLevel)) return true;
+  const at = exitLevel(g, lv.length > 1);
+  if (at !== null) return lv.some((l) => l >= at);
   return Array.isArray(g.band) && Number.isInteger(g.band[1]) && lv.every((l) => l > g.band[1]);
 }
 

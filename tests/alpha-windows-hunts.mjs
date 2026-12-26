@@ -113,7 +113,7 @@ async function huntsPure(imp) {
   const STORE = FIXTURE.hunt_settings.store;
   /* Who lives here: each creature's share of the ground's spawn points (Tyler 10-18: a common majority, some uncommon, a rare). */
   const cellar = residentsOf('mill_cellar').map((m) => m.id + ':' + m.band + ':' + m.level).join();
-  if (cellar !== 'rat:common:2,slime:uncommon:2,hive_wasp:uncommon:4') fails.push('AW-25 the Mill Cellar lives as ' + cellar);
+  if (cellar !== 'cellar_spider:common:4,grain_beetle:uncommon:3,cellar_rat:uncommon:1,rat:uncommon:2,gnawler:rare:5') fails.push('AW-25 the Mill Cellar lives as ' + cellar);
   const thicket = residentsOf('meadowbrook_thicket').map((m) => m.id + ':' + m.band).join();
   if (thicket !== 'gray_whelp:common,gray_wolf:common,briarcoat_wolf:uncommon,dire_gray:rare,grayjaw:rare') fails.push('AW-25 the Thicket lives as ' + thicket);
   for (const r of huntRows()) if (!residentsOf(r.hunt).some((m) => m.band === 'common')) fails.push('AW-25 ' + r.hunt + ' has no common creature');
@@ -754,12 +754,12 @@ async function checks(overrides, shots, opts) {
       const W = '[data-hs-win="hunts"] ';
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-25 the Hunts window did not open for a Level 1 hero');
       else {
-        const drawn = await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 3, W, 8000);
+        const drawn = await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 5, W, 8000);
         const list = await page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-hunt')).map((li) => [li.dataset.hunt, li.classList.contains('is-picked') ? 'picked' : '',
           li.querySelector('.hw-hunt-lv').textContent, li.querySelector('.hw-hunt-fit').getAttribute('data-tone'), li.querySelector('.hw-hunt-fit').textContent,
           li.querySelector('.hw-hunt-fits').textContent, li.querySelector('.hw-hunt-bestline').textContent, li.querySelector('.hw-hunt-glyph').title].join(':')), W);
         /* the Cellar reads Levels 1-4: its hunt ends at Level 5 (hunt-grounds.js endsAtLevel), and the list reads the band's top as the Level under it */
-        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Recommended::Heroes: 1–4',
+        const want = ['mill_cellar:picked:Levels 1–4:in:In Range:Tutorial::Heroes: 1–4',
           /* the Sewer first, the Thicket after it (Tyler 2026-12-22): two steps in a row */
           'millrace_sewer::Levels 5–9:above:Above Your Level:::Heroes: 1–4',
           'meadowbrook_thicket::Levels 8–14:above:Above Your Level:::Heroes: 1–4',
@@ -798,13 +798,13 @@ async function checks(overrides, shots, opts) {
         if (await seen() !== unfolded) fails.push('AW-25F the next answer folded them again: ' + await seen());
         await page.click(W + '[data-hs-close="hunts"]'); await page.waitForTimeout(300);
         if (!(await openWin(page, 'h', 'hunts')) || await seen() !== folded) fails.push('AW-25F a fresh opening shows ' + await seen());
-        await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 3, W, 8000);
+        await wait(page, (w) => document.querySelectorAll(w + '.hw-hd-mon.is-drawn').length === 5, W, 8000);
         /* AW-25 A SPACE BETWEEN THE PARTS (lane a-first-board-copy, the class of "Paid today 0 of 3resets"): a reader gets the words apart, the
            eye a dot between them (format.js sepHtml), and the picked ground's page reads its band the same way */
         const readLine = await page.evaluate((w) => { const li = document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"]');
           const seen = (n) => (n ? n.innerText.replace(/\u00a0/g, ' ') : null);
           return [seen(li.querySelector('.hw-hunt-band')), seen(li.querySelector('.hw-hunt-sub')), seen(document.querySelector(w + '.hw-hd-band'))]; }, W);
-        if (readLine[0] !== 'Levels 1–4 · In Range' || readLine[1] !== 'Recommended' || !/ · In Range$/.test(readLine[2] || ''))
+        if (readLine[0] !== 'Levels 1–4 · In Range' || readLine[1] !== 'Tutorial' || !/ · In Range$/.test(readLine[2] || ''))
           fails.push('AW-25 a reader gets ' + JSON.stringify(readLine));
         /* The picked ground's page: who lives here as the world draws them, at a whole-number scale on one ground line. */
         const page1 = () => page.evaluate((w) => {
@@ -824,7 +824,7 @@ async function checks(overrides, shots, opts) {
         const p = await page1();
         /* x2: every side even, and shown at the canvas's own size (no CSS scaling; layout may land it on a sub-pixel). */
         if (!drawn || p.mons.some((m) => !m.drawn || !m.w || m.w % 2 || m.h % 2 || Math.abs(m.cw - m.w) > 0.5 || Math.abs(m.ch - m.h) > 0.5)) fails.push('AW-25 the creatures are not drawn at x2 from the world art: ' + JSON.stringify(p.mons));
-        if (new Set(p.mons.map((m) => m.ground)).size !== 1 || p.mons.some((m) => !m.inside)) fails.push('AW-25 the creatures do not stand on one ground line, inside it: ' + JSON.stringify(p.mons.map((m) => [m.ground, m.inside])));
+        if (new Set(p.mons.slice(0, 4).map((m) => m.ground)).size !== 1 || p.mons[4].ground <= p.mons[0].ground || p.mons.some((m) => !m.inside)) fails.push('AW-25 the creatures do not stand four to a ground line, the boss on the next, inside it: ' + JSON.stringify(p.mons.map((m) => [m.ground, m.inside])));
         const mons = p.mons.map((m) => m.id + ':' + m.how + (m.carrier ? ':carrier' : '')).join('|');
         /* AW-25 NO LINE STARTS OR ENDS ON A DOT (v0.2.131 gate: "Level 22" over "· uncommon"; v0.2.130: "Meadowbrook Thicket ·"). Measured:
            in 240 px cards every card draws its dot; narrowed until the cards and the list lines wrap, every dot still drawn has words
@@ -853,14 +853,14 @@ async function checks(overrides, shots, opts) {
         if (!dots.cards) fails.push('AW-25 CONTROL: narrowed, no creature card wrapped');
         if (!dots.goDots) fails.push('AW-25 CONTROL: no Go as line has a dot to measure');
         if (dots.narrow.alone.length) fails.push('AW-25 a wrapped line starts or ends on a dot: ' + JSON.stringify(dots.narrow.alone));
-        if (p.name !== 'Mill Cellar' || p.theme !== HUNTS.mill_cellar.theme || mons !== 'rat:Level 2 · common|slime:Level 2 · uncommon|hive_wasp:Level 4 · uncommon:carrier')
+        if (p.name !== 'Mill Cellar' || p.theme !== HUNTS.mill_cellar.theme || mons !== 'cellar_spider:Level 4 · common|grain_beetle:Level 3 · uncommon|cellar_rat:Level 1 · uncommon|rat:Level 2 · uncommon|gnawler:Level 5 · boss')
           fails.push('AW-25 the Mill Cellar page reads ' + JSON.stringify({ name: p.name, theme: p.theme, mons }));
-        /* the fixture hero wears Leather Boots, so the medium line reads first; the Cellar's one Rare is the Hive Wasp's
-           Queen's Comb (the Great Hearth's named fuel, src/data/hearth.js), so the wasp carries and the Rare heading shows */
+        /* the fixture hero wears Leather Boots, so the medium line reads first; the Cellar holds no Rare since the Hive Wasp left it
+           (2026-12-25), so no creature carries one and the heading is away */
         /* each line with its chance per kill, alone (the engine's rows: the pure AW-25 works the math from them) */
         /* the fixture hero's way (a sword, Leather Boots) wears only the medium line: the server pays it no other (prize-fit.js lootFitOf) */
         if (p.sets.join('|') !== 'Helmets: Leather · ' + CELLAR_ODDS || p.per !== 'chance per kill, solo'
-          || p.rares.join('|') !== "Queen's Comb / Hive Wasp" || !p.raresShown)
+          || p.rares.length || p.raresShown)
           fails.push('AW-25 the Cellar\'s drops read ' + JSON.stringify([p.sets, p.per, p.rares, p.raresShown]));
         if (p.bests.length) fails.push('AW-25 with no best the page reads ' + JSON.stringify(p.bests));
         /* AW-25L EVERY DROP IS ON THE CARD (QA audit 2026-11-18 N9: ten minutes in the Cellar dropped 21 Rat Tail, Venom Sac, Stinger, Hide and Sticky Core, and
@@ -868,11 +868,11 @@ async function checks(overrides, shots, opts) {
         const lootRows = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '.hw-hd-mats .hw-hd-rare')).map((n) => ({ id: n.dataset.item, shown: n.getClientRects().length > 0 })), W);
         const lootMore = () => page.evaluate((w) => { const b = document.querySelector(w + '.hw-hd-mats-more'); return b && b.getClientRects().length ? b.textContent : null; }, W);
         const lootBefore = await lootRows(), moreSaid = await lootMore();
-        const LOOT_WANT = ['hive_wasp_stinger', 'giant_rat_hide', 'sticky_core', 'silk_thread', 'wheat', 'bones', 'cache_mill_cellar'];
+        const LOOT_WANT = ['bones', 'raw_rat_meat', 'wheat', 'leather_helmet', 'giant_rat_hide', 'silk_thread', 'apprentice_helmet', 'bronze_helm', 'cache_mill_cellar'];
         const lootMissing = LOOT_WANT.filter((id) => !lootBefore.some((x) => x.id === id));
         const lootHidden = lootBefore.filter((x) => !x.shown).length;
-        /* seven rows fit, so the Cellar hides none and offers no "more" since the junk cut (lane/hunt-drops-2); AW-25M opens the Thicket for that */
-        if (lootMissing.length || lootBefore.length !== LOOT_WANT.length || lootHidden || moreSaid !== null)
+        /* nine since the Gnawler gives a helmet of each weight (2026-12-25): six show and the press names the other three; AW-25M opens the Thicket's */
+        if (lootMissing.length || lootBefore.length !== LOOT_WANT.length || lootHidden !== 3 || moreSaid !== '+3 more')
           fails.push('AW-25L the Cellar\'s loot reads ' + JSON.stringify({ lootBefore, moreSaid, lootMissing }));
         if (shots) await shot(page, 'hunts-1440x900-cellar-level1');
         /* The server's best arrives: the line and the page take it (replaced, never kept from before). */
@@ -883,7 +883,7 @@ async function checks(overrides, shots, opts) {
         if (best !== 'Best 7,141 Level XP/h' || p2.bests.join('|') !== 'Best: 7,141 Level XP/h, 1,859 gp Profit/h') fails.push('AW-25 the server\'s best reads ' + JSON.stringify([best, p2.bests]));
         /* the list line has both its parts only now (no best, no second part): a reader gets them apart */
         const both = await page.evaluate((w) => document.querySelector(w + '.hw-hunt[data-hunt="mill_cellar"] .hw-hunt-sub').innerText.replace(/\u00a0/g, ' '), W);
-        if (both !== 'Recommended · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
+        if (both !== 'Tutorial · Best 7,141 Level XP/h') fails.push('AW-25 a reader gets the tag and the best as ' + JSON.stringify(both));
         /* AW-25b THE PICK FOLLOWS THE ADVICE until the player picks by hand (lane/b-first-hour: the Cellar, picked for a
            Level 1 hero, stayed picked at Level 5 while the coach sent the hero on). */
         const pickedNow = () => page.evaluate((w) => (document.querySelector(w + '.hw-hunt.is-picked') || {}).dataset?.hunt, W);
@@ -1338,7 +1338,7 @@ const MUTANTS = [
   ['AW-25 the band ignores the floor', 'src/shell/hunt-list.js', "  if (rangeWords(r, level)) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?", "  if (false) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?"],
   ['AW-25 a ground with no best says nothing', 'src/shell/hunt-list.js', 'gold: gold(b.balanceH) }) }) : \'\';', 'gold: gold(b.balanceH) }) }) : \'No best yet\';'],
   ['AW-25 the creatures are never drawn', 'src/shell/windows/hunt-detail.js', '  const ok = drawCreature(c, ART, id, how);', '  const ok = false;'],
-  ['AW-25 each creature stands at its own height', 'src/shell/windows/hunt-detail.js', "  style(lineup, '--stand-h', tallest ? tallest + 'px' : null);\n", ''],
+  ['AW-25 each creature stands at its own height', 'src/styles/windows.css', "grid-row: span 3; grid-template-rows: subgrid; justify-items: center;", "justify-items: center; align-content: start;"],
   /* 'hunts:' is judged by the pure Hunts rules (huntsPure) on a planted copy of src: the page runs at a 1x screen, so only the pure 125/150 % arm sees it */
   ['hunts: AW-25 a creature is drawn x2 in CSS px and stretched 2.5x on a 125 % screen', 'src/render/creature-sprite.js', '  const k = Math.max(1, Math.floor(scale * dpr + 1e-9));', '  const k = scale;'],
   ['AW-25 the phone shows the list and the page at once', 'src/styles/windows.css', '  .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n', '  .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }\n'],

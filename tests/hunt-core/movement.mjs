@@ -140,6 +140,17 @@ const cases = {
     const back = party((i) => [10 + i, 3]).findIndex((u) => u.goal || u.path.length);
     return back >= 0 ? 'follower ' + (back + 1) + ' was in the regroup\'s reach and walked on, onto the leader\'s tile' : null;
   },
+  /* 2026-12-26, the Slake: the first pull was over, the leader had walked four tiles, and the third follower's slot is six back on the trail. With
+     no slot it never moved, eight tiles out, and the regroup waited for it until the hunt ended no_fight. */
+  'a-trail-too-short-still-regroups': (M) => {
+    const lead = hero(M, 1, 15, 4), f = [hero(M, 2, 14, 3), hero(M, 3, 9, 3), hero(M, 4, 7, 4)];
+    const w = world(M, [lead, ...f], { leader: 1 });
+    w.trail = [[13, 3], [14, 3], [15, 3], [15, 4]];
+    const inst = instOf(M, w);
+    M.movement.occupancy(inst); M.movement.followTrail(inst);
+    if (!f[2].goal || f[2].goal[0] !== 15 || f[2].goal[1] !== 4) return 'a follower eight tiles out with no slot on the trail stood there (goal ' + JSON.stringify(f[2].goal) + '), and the regroup waits for it forever';
+    return f[1].goal ? 'a follower inside the regroup\'s reach with no slot walked onto the leader\'s tile' : null;
+  },
   /* RO-07: no two heroes claim one tile. */
   'spot-claimed-once': (M) => {
     const a = hero(M, 1, 12, 2); const b = hero(M, 2, 12, 5);
@@ -200,7 +211,11 @@ const mutants = [
   { name: 'a follower waits past the regroup\'s reach (the Slake, 2026-12-22)', case: 'follower-past-the-regroup-walks',
     edits: [[MV, 'cheb(u, k) <= HUNT_TUNING.regroupRadius && ', '']] },
   { name: 'the party keeps to a trail that does not lead to its leader (2026-12-23)', case: 'a-leader-back-at-the-entrance-is-walked-to',
-    edits: [[MV, 'const cut = cheb({ x: tx, y: ty }, k) > HUNT_TUNING.regroupRadius;', 'const cut = false;']] },
+    edits: [[MV, 'const cut = idx < 0 || cheb({ x: tx, y: ty }, k) > HUNT_TUNING.regroupRadius;', 'const cut = false;']] },
+  { name: 'a follower with no slot on a short trail stands past the regroup\'s reach (the Slake, 2026-12-26)', case: 'a-trail-too-short-still-regroups',
+    edits: [[MV, 'if (idx < 0 && cheb(u, k) <= HUNT_TUNING.regroupRadius) continue;', 'if (idx < 0) continue;']] },
+  { name: 'a follower with no slot walks onto a leader in reach', case: 'a-trail-too-short-still-regroups',
+    edits: [[MV, 'if (idx < 0 && cheb(u, k) <= HUNT_TUNING.regroupRadius) continue;', '']] },
   { name: 'a claimed spot is not reserved', case: 'spot-claimed-once',
     edits: [[MV, "  return inst.world.units.some((v) => v !== hero && v.alive && isHero(v) && v.spot && v.spot[0] === x && v.spot[1] === y);", '  return false;']] },
   { name: 'no hysteresis', case: 'hysteresis-holds-spot',

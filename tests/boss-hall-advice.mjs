@@ -230,11 +230,11 @@ const MUTANTS = [
   /* THE FOOD IS THE FLOOR (HA-FLOOR, lane/c-engine-reds): the card before the spell rule, Swordfish, where every party wins on Lobster. This
      was the "Salted Lobster" mutant that ESCAPED HA-WIN (staging run 44870672285); its twin "the first fix's card (Salted Lobster, two heroes
      from 88)" is retired with it: on the Lobster card it is the "two heroes from Level 88" mutant above. The new abilities moved the floor one
-     step down, to Trout (v0.3.44). */
-  { name: 'the card\'s food is Salted Lobster (one step dearer than every party needs)', edits: [[PACK, "storeFloor: 'salted_trout',", "storeFloor: 'salted_lobster',"]], want: /HA-FLOOR krells_hold's card asks for Salted Lobster, and every party it names also wins on Salted Trout/ },
-  /* one step under the floor: deaths under his enrage */
+     step down, to Trout (v0.3.44), and an interrupt on every weapon to Shrimp, the cheapest there is (2026-12-25). */
+  { name: 'the card\'s food is Salted Lobster (two steps dearer than every party needs)', edits: [[PACK, "storeFloor: 'salted_shrimp',", "storeFloor: 'salted_lobster',"]], want: /HA-FLOOR krells_hold's card asks for Salted Lobster, and every party it names also wins on Salted Trout/ },
+  /* too little of it: deaths under his enrage */
   { name: 'everyone eats at 40%', edits: [[PACK, "bars: ['Everyone: Eat under 75%',", "bars: ['Everyone: Eat under 40%',"]], want: /HA-WIN/ },
-  { name: 'the card\'s food is the start bar\'s Salted Shrimp', edits: [[PACK, "storeFloor: 'salted_trout',", "storeFloor: 'salted_shrimp',"]], want: /HA-WIN/ },
+  { name: 'the card\'s food is Salted Trout (one step dearer than every party needs)', edits: [[PACK, "storeFloor: 'salted_shrimp',", "storeFloor: 'salted_trout',"]], want: /HA-FLOOR krells_hold's card asks for Salted Trout, and every party it names also wins on Salted Shrimp/ },
   /* HIS HEALTH IS THE HALL KIND'S LEVER since the hall's switch (lane/hall-formula: src/core/hunt/hall-formula.js; his row's hand `hp` is read
      only with the switch off). Half as much again ESCAPED on set/v0.2.144 (GitHub 45879403066), the card's four winning 39 of 40 on
      the clean tree and 36 of 40 at x1.5; at x2 it won 8 of 40. x1.5 since 2026-12-24: twice his health is past the table's own limit */
@@ -267,7 +267,7 @@ async function main() {
   const t0 = Date.now();
   const bad = await guard(REPO, { table: process.argv.includes('--table') });
   for (const p of bad) console.log('FAIL  ' + p);
-  console.log(bad.length ? 'boss-hall-advice: ' + bad.length + ' FAILED' : 'boss-hall-advice: green (every line on the card read, every party it names wins ' + Math.round(RATE * 100) + '%+ of ' + SEEDS + ' in the gear before his first win, and its food is the floor: a party loses one step cheaper, ' + Math.round((Date.now() - t0) / 1000) + ' s)');
+  console.log(bad.length ? 'boss-hall-advice: ' + bad.length + ' FAILED' : 'boss-hall-advice: green (every line on the card read, every party it names wins ' + Math.round(RATE * 100) + '%+ of ' + SEEDS + ' in the gear before his first win, and no cheaper store food wins, ' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(bad.length ? 1 : 0);
 }
 

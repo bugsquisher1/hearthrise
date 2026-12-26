@@ -73,8 +73,9 @@ const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
    (site-notice.js), and the sign-up limit is said as a day's wait (auth.js). +2 KB.
    2026-12-25 (3070): 48 files, 526.4 KB: every spot for new players taken, said with a link to the Discord server (auth.js, sign-in.js, boot.js). +1 KB.
    2026-12-25 (chat and sign-up joined): 48 files, 527.6 KB: the captcha's line and token (auth.js, supabase-bootstrap.js), built switched off, beside sign-up spots. +1 KB.
-   2026-12-25 (itch.io page check): 48 files, 528.2 KB: boot.js asks src/app/other-site.js where the page is framed. +1 KB. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 529 * 1024 });
+   2026-12-25 (itch.io page check): 48 files, 528.2 KB: boot.js asks src/app/other-site.js where the page is framed. +1 KB.
+   2026-12-25 (the new moves): 48 files, 526.2 KB: the game-half list names their two modules. +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 530 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',

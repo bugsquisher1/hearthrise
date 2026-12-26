@@ -409,15 +409,16 @@ const cases = {
     return R.readyNow && A.movesNamed('hoarfrost').some((m) => R.readyNow(x.h, m, 100)) && x.h.cds.ember_bed === 100 ? null : 'a reaction that readies Hoarfrost leaves Ember Bed cooling: ' + JSON.stringify(x.h.cds);
   },
   'a-signature-holds-both': async (M) => {
-    const SG = (await of(M, 'src/data/signatures.js')).SIGNATURES, SR = await of(M, 'src/core/hunt/signature-rules.js'), RX = await of(M, 'src/core/hunt/reactions.js'), L = await of(M, 'src/shell/item-lore.js'), A = M.AD.ABILITIES;
-    /* one cast in a fight where every rule could start: a Chilled monster (`hp` 3: one blow from falling) with two beside it, a hero at 30% of its Health,
+    const TR = await of(M, 'src/core/hunt/talent-rows.js'), SG = (await of(M, 'src/data/signatures.js')).SIGNATURES, SR = await of(M, 'src/core/hunt/signature-rules.js'), RX = await of(M, 'src/core/hunt/reactions.js'), L = await of(M, 'src/shell/item-lore.js'), A = M.AD.ABILITIES;
+    /* one cast in a fight where every rule could start: a Chilled monster (`hp` 3: one blow from falling) with two beside it and one behind it, a hero at 30% of its Health,
        and after it a blow that breaks any shield */
     const after = (hp, id, sig) => {
-      const row = A[id], x = beset(M, [{ x: 13, y: 3, hp }, { x: 13, y: 4 }, { x: 13, y: 2 }]), late = { ...x.b.cds };
+      const x = beset(M, [{ x: 13, y: 3, hp }, { x: 13, y: 4 }, { x: 13, y: 2 }, { x: 15, y: 3 }]), late = { ...x.b.cds };
       Object.assign(x.b, { hp: 3000, maxHp: 10000, mana: 500, maxMana: 500, maxHit: 1000 }); Object.assign(x.k, { hp: 3000, maxHp: 10000, x: 12, y: 5 }); x.inst.heroes[1].hs = runes(M);
       for (const m of A[id].disciplines.flatMap((d) => Object.values(A).filter((r) => r.disciplines && r.disciplines.includes(d)))) late[m.id] = 60000;
       x.b.cds = late; x.sc.rng = { int: (lo, hi) => hi, chance: () => false };
       if (sig) SR.syncSignature(x.b, { wornSignature: sig });
+      const row = TR.shapeNow(x.b, A[id], x.sc.atMs);   // the move as this hero casts it, its Signature worn
       for (const m of x.ms) M.status.applyStatus(x.inst, m, M.status.statusRow('chill'), { u: 1, maxHit: 1, runeTier: 1 }, x.sc);
       M.abilities.fire(x.inst, x.b, { row, target: row.target === 'self' ? x.b : row.target === 'ally' ? x.k : x.ms[0], lines: [] }, x.sc);
       RX.drainReactions(x.inst, x.sc); M.damage.landHit(x.inst, x.sc, x.ms[1], x.b, 2900, null, { id: 't', exact: true });
@@ -426,7 +427,7 @@ const cases = {
     };
     const wrong = [];
     for (const s of Object.values(SG)) {
-      if (!s.move || s.aura || s.needs) continue;
+      if (!s.move || s.aura || s.needs || s.gathers) continue;   // (a gather moves monsters, which this reading leaves out: big-moves.mjs gather-pulls)
       for (const [id, r] of Object.entries(A)) if (r.pair && (M.AD.isMove(id, s.move) || s.reacts.some((x) => x.of && M.AD.isMove(id, x.of)))) {
         const starts = L.startsRule(s, r), did = [3, BIG.hp].some((hp) => after(hp, id, s.id) !== after(hp, id, null));
         if (starts !== did) wrong.push(s.id + ' with ' + id + (did ? ' works and is not said' : ' is said to start it and does nothing'));
@@ -480,7 +481,7 @@ const mutants = [
   { name: 'armor cuts a Barbed tick', case: 'barbed-ignores-armor', edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '']] },
   { name: 'a wide area strikes a 3x3', case: 'hail-reaches-wider', edits: [['src/data/abilities.js', 'ABILITY_RULES.areaSide + (row.side || 0) +', 'ABILITY_RULES.areaSide +']] },
   { name: 'Ember Bed leaves no fire', case: 'ember-bed-burns', edits: [['src/data/abilities.js', ", patch: 'ember_bed'", '']] },
-  { name: 'Hush strikes what it silences', case: 'hush-silences', edits: [['src/core/hunt/abilities.js', 'if (landsBlow(row)) strike(m);', 'strike(m);']] },
+  { name: 'Hush strikes what it silences', case: 'hush-silences', edits: [['src/core/hunt/abilities.js', 'if (landsBlow(row)) strike(m, loop', 'strike(m, loop']] },
   { name: 'Slip Away turns nobody', case: 'slip-away', edits: [['src/core/hunt/abilities.js', 'if (row.sheds) shedFrom(inst, sc, u);', '']] },
   { name: 'Slip Away takes a Challenged monster off its tank', case: 'slip-away', edits: [['src/core/hunt/targeting.js', 'if (m.target !== u.id || m.holdMs > 0) continue;', 'if (m.target !== u.id) continue;']] },
   { name: 'a monster still reaches for the hero that slipped away', case: 'slip-away', edits: [['src/core/hunt/monster-roles.js', "if (hasEffect(h, 'unseen')) {", 'if (false) {']] },
@@ -507,7 +508,7 @@ const mutants = [
   { name: 'Limepot poisons nobody', case: 'limepot', edits: [['src/data/abilities.js', "element: 'poison', status: 'limed'", "element: 'poison'"]] },
   { name: 'a hero dug in loads no faster', case: 'dug-in', edits: [['src/core/hunt/damage.js', 'slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst)', 'slowed(u, COMBAT_BALANCE.tickMs, inst)']] },
   { name: 'digging in costs nothing', case: 'dug-in', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: 250', 'quickPm: 1000']] },
-  { name: 'Shield Bash weakens nothing', case: 'shield-bash', edits: [['src/data/abilities.js', "hitPm: 450, status: 'bashed'", 'hitPm: 450']] },
+  { name: 'Shield Bash weakens nothing', case: 'shield-bash', edits: [['src/data/abilities.js', "hitPm: 450, interrupts: true, status: 'bashed'", 'hitPm: 450']] },
   { name: 'Iron Wall shells the party', case: 'iron-wall', edits: [['src/data/abilities.js', "target: 'self', shieldPm: 7000, base: 60,", "target: 'party', radius: 8, shieldPm: 7000, base: 60,"]] },
   { name: 'nothing that hits a hero is hurt', case: 'bristle', edits: [['src/core/hunt/damage.js', 'for (const th of thornsOf(target)) {', 'for (const th of []) {']] },
   { name: 'a tick is hurt back', case: 'bristle', edits: [['src/core/hunt/damage.js', "isMonster(source) && !(ability && ability.dot) && Array.isArray(target.statuses)", 'isMonster(source) && Array.isArray(target.statuses)']] },

@@ -16,7 +16,7 @@
 // DISPLAY ONLY (CLAUDE.md §6): catalogue facts, nothing a player can spend, no intent and no residue.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../../render/ui-skin.js';
-import { prop, attr, text, cls, style } from '../../render/paint.js';
+import { prop, attr, text, cls } from '../../render/paint.js';
 import { whole, chance, listWords, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
@@ -219,8 +219,7 @@ export function renderWiki(ctx) {
     + '</div>';
 }
 
-/* The figures on the ground pages in view: their art asked for once (the page patched again when it lands), each drawn once on its canvas,
-   and every figure of a ground standing at its tallest one's height, feet on one line (hunt-detail.js's lineup). */
+/* The figures on the ground pages in view: their art asked for once (the page patched again when it lands), each drawn once on its canvas. */
 function paintFigures(root, ctx) {
   const lis = Array.from(root.querySelectorAll('section[data-wk-sec="grounds"]:not([hidden]) .wk-page:not([hidden]) .hw-hd-mon'));
   if (!lis.length) return;
@@ -235,10 +234,6 @@ function paintFigures(root, ctx) {
     if (c.getAttribute('data-drawn') === id || !ART.has(id)) continue;
     cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));
     c.setAttribute('data-drawn', id);
-  }
-  for (const ul of root.querySelectorAll('.wk-lineup')) {
-    const tallest = Math.max(0, ...Array.from(ul.querySelectorAll('.hw-hd-mon.is-drawn canvas'), (c) => parseFloat(c.style.height) || c.height));
-    style(ul, '--stand-h', tallest ? tallest + 'px' : null);
   }
 }
 

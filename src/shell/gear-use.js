@@ -7,6 +7,7 @@
 //   who     the best upgrade of a slot for ANOTHER hero, over all that hero's own Equip Upgrades finds (loot-for.js judgeFor)
 //   spare   Sell Spare Gear would sell it (loot-for.js spareOf), so many of the stack
 //   keep    the rest: a trade, a tie, a Level not met, a locked stack, another armor's piece worth its place
+//   betterOwned(cs, id)          the hero's own bag already holds one as good for that place (the Cache window's rewards)
 //   upgradesFor(cs)              Equip Upgrades' plan          gearRead(ctx)   one read of the account, kept while its sections stand
 //   gearGroups(ctx, cs, list)    a bag's stacks in those four, then what is no gear
 //   useOfSquare(read, cs, x)     one square's use and the hero it is for, for the marks (widgets/gear-marks.js)
@@ -19,7 +20,7 @@ import { baseOfCut } from '../data/gear-cuts.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { bagOf, bankOf, equipmentOf, presetsOf, roleOf, rulesOf, shopOf, skillsOf } from '../session/item-sections.js';
-import { freePiecesOf, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
+import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { huntGear } from './gear-gate.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
@@ -47,6 +48,12 @@ const lockedOn = (cs, id) => { const r = rulesOf(cs); return !!r && r.locked.has
 
 /** Equip Upgrades' plan for a hero, or null before the server has said what it wears. */
 export const upgradesFor = (cs) => (equipmentOf(cs) ? upgradeOf(cs) : null);
+
+/** Does Equip Upgrades already have a piece as good as `id` waiting for that place? Then one more is no upgrade. */
+export function betterOwned(cs, id) {
+  const j = judgeFor(cs, id), plan = j ? upgradesFor(cs) : null, p = plan && plan.picks.find((x) => x.slot === j.slot);
+  return !!p && gearLevel(p.id, p.piece ? pieceById(cs, p.piece) : null) >= gearLevel(id);
+}
 
 /* the best piece of the account for each slot of `cs` that lies in another hero's bag or in Storage: [{ id }], each over what it wears and what its own
    Equip Upgrades would put there. Read from the top Item Level down and stopped at the first that is an upgrade, so a bag of spares costs nothing */
@@ -91,7 +98,10 @@ function readAll(ctx) {
   const plans = new Map(heroes.map((h) => [h, upgradesFor(h)])), picks = new Map(heroes.map((h) => [h, new Set((plans.get(h) ? plans.get(h).picks : []).map((p) => p.piece || p.id))]));
   const loose = [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
   const top = bySlot(loose.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a)), who = new Map();
-  for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) if (!who.has(id)) who.set(id, h);
+  const want = new Map();
+  for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) want.set(id, [...(want.get(id) || []), h]);
+  /* several could use it: the one Item Details recommends it for (a hood wore one hero's face and was recommended for another, 2026-12-26) */
+  for (const [id, l] of want) { const best = l.length > 1 ? rowsFor(id, heroes).find((r) => r.verdict === 'best') : null; who.set(id, best && l.includes(best.hero.cs) ? best.hero.cs : l[0]); }
   /* a free Rare: the hero whose Equip Upgrades takes it, else the one Item Details recommends it for */
   for (const p of rares) {
     const taker = heroes.find((h) => picks.get(h).has(p.id)), best = taker ? null : rowsFor(p, heroes).find((r) => r.verdict === 'best');

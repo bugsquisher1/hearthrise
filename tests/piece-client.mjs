@@ -215,8 +215,10 @@ async function pure(base) {
   if (closed(robed).pants) out.push('PC-5 a Start took a tank\'s Rare robe legs off for ' + closed(robed).pants);
   const lent = CW.wearLinesFor([{ slot: 0, env: heroEnv({}, [['pants', { base: 'apprentice_pants', traits: idle }]], legs) }, { slot: 1, env: heroEnv({ iron_platelegs_fitted: 1 }, [], { slot: 1 }) }]).filter((l) => l.slot === 0 && l.equip_slot === 'pants');
   if (lent.length) out.push('PC-5 a Start took a tank\'s Rare robe legs off for another hero\'s piece: ' + JSON.stringify(lent));
-  /* ...a helm of its own weight, and a sword of exactly as many steps (a tie keeps the Rare) */
-  const kept = [['helmet', 'iron_helm', 'steel_helm'], ['weapon', 'steel_sword', 'mithril_sword']].map(([k, base, plain]) => closed(heroEnv({ [plain]: 1 }, [[k, { base, traits: idle }]], { equipment: { [k]: base } }))[k]).filter(Boolean);
+  /* ...a helm of its own weight, and a sword a tier under the plain one: its idle Trait still counts. Only a plain piece of more steps than all of it takes its place */
+  const kept = [['helmet', 'iron_helm', 'steel_helm'], ['weapon', 'banded_sword', 'steel_sword']].map(([k, base, plain]) => closed(heroEnv({ [plain]: 1 }, [[k, { base, traits: idle }]], { equipment: { [k]: base } }))[k]).filter(Boolean);
+  const grown = closed(heroEnv({ mithril_sword: 1 }, [['weapon', { base: 'steel_sword', traits: idle }]], { equipment: { weapon: 'steel_sword' } })).weapon;
+  if (grown !== 'mithril_sword') out.push('PC-5 a Start kept a Rare steel sword over a mithril sword of more steps than all of it: ' + JSON.stringify(grown || null));
   if (kept.length) out.push('PC-5 a Start took a worn Rare off for ' + kept.join(' and '));
   /* a Rare taken off for a better plain piece is freed by the server, never a bag copy: the Start never hands its base to another hero */
   const two = CW.wearLinesFor([{ slot: 0, env: heroEnv({ rune_platebody: 1 }, [['body', { traits: R1 }]]) },
@@ -229,6 +231,7 @@ async function pure(base) {
      7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Very Rare Iron Sword (the same 20 item Levels) with Pruning Cut II */
   const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
   tw('a worn Palisade Sword against a Steel Sword of fewer steps (its Trait outweighs better numbers)', { steel_sword: 1 }, 'palisade_sword', null);
+  tw('a worn Palisade Sword against a Fine Steel Sword (30960: more than its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
   tw('a worn Palisade Sword against a Rune Sword of more steps (CONTROL)', { rune_sword: 1 }, 'palisade_sword', 'rune_sword');
   tw('a worn Palisade Sword against a Mithril Sword of more steps (its weapon counted once kept the Palisade Sword on)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);

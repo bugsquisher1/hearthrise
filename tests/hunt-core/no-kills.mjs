@@ -30,7 +30,7 @@ import { makeReport, ROOT, plant, judgeMutants, inMutantBatch } from './fixtures
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { casesDone } from '../_mutant-batch.mjs';
 
-const { loadPlay, PLAY_TREES, stageOf } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+const { loadPlay, PLAY_TREES, loopCellar } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
 /* THE STALL AS IT PLAYED BEFORE NK-1 (far-under, late-joiner): a fall back heals the pack at once (src/data/danger.js DANGER.woundsMs 0) */
 const STALL = ['src/data/danger.js', '  woundsMs: 60000,', '  woundsMs: 0,'];
@@ -162,8 +162,8 @@ const SPAN = H.NO_KILL_END_MIN;
     `stall`: the runner on the planted stall (STALL) far-under and late-joiner play; the others play `p`. */
 async function allCases(root, p, only, stall = p) {
   const G = await imp(root, 'src/data/hunt-grounds.js');
-  /* THE CELLAR'S QUIET ROOM AS A STAGE (play-ground.mjs stageOf): Level 10 heroes past its Level 5 exit; the subject is the no-kill end */
-  const CELLAR = stageOf(G.HUNT_GROUNDS.mill_cellar);
+  /* THE CELLAR'S QUIET ROOM AS A STAGE (play-ground.mjs loopCellar): Level 10 heroes past its Level 5 exit; the subject is the no-kill end */
+  const CELLAR = loopCellar(G.HUNT_GROUNDS.mill_cellar);
   const out = [];
   for (const [name, f] of [['far-under', () => far(stall, SPAN)], ['party-kills', () => partyKills(p, SPAN, CELLAR)], ['late-joiner', () => lateJoiner(stall, SPAN)],
     ['restart', () => restart(root, p, SPAN)], ['yard', () => yard(p, SPAN, G)]]) {
@@ -182,7 +182,7 @@ if (!inMutantBatch()) {
   const G = await imp(ROOT, 'src/data/hunt-grounds.js');
   const D = await imp(ROOT, 'src/data/danger.js');
   const HUNTS = await imp(ROOT, 'src/data/hunts.js');
-  const grounds = Object.keys(G.OPEN_GROUNDS).map((id) => ({ id, L: HUNTS.HUNT_INDEX[id].band[0],
+  const grounds = Object.keys(G.OPEN_GROUNDS).filter((id) => G.HUNT_GROUNDS[id].rooms !== true).map((id) => ({ id, L: HUNTS.HUNT_INDEX[id].band[0],
     start: Math.max(0, ((D.DANGER_GROUNDS[id] && D.DANGER_GROUNDS[id].floorStep) || 0) - D.DANGER.startMargin) }));
   let gaps = null;
   try { gaps = quietGaps(P, SPAN, D, grounds, 3600000); } catch (e) { gaps = 'threw ' + (e && e.stack || e); }

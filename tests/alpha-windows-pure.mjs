@@ -58,7 +58,7 @@ async function pure() {
   const corner = [999, 1000, 1493, 12000, 999999, 1250000].map(cornerCount).join('|');
   if (corner !== '999|1k|1.4k|12k|999k|1.2kk') fails.push('AW-0c the corner counts read ' + corner);
   const pocketOn = (phone) => { const el = { textContent: '', classList: { toggle() {}, contains: () => false } };
-    const li = { querySelector: () => el, ownerDocument: { defaultView: { matchMedia: () => ({ matches: phone }) } } };
+    const li = { querySelector: () => el, classList: { contains: () => false }, getAttribute: () => 'logs', ownerDocument: { defaultView: { matchMedia: () => ({ matches: phone }) } } };
     patchCount(li, 1493, false); return el.textContent; };
   if (pocketOn(true) !== '1.4k' || pocketOn(false) !== '1,493') fails.push('AW-0c 1,493 in a pocket reads ' + JSON.stringify({ phone: pocketOn(true), desktop: pocketOn(false) }));
   const { edgeBody, withReceipt } = await imp('src/session/edge-intents.js');

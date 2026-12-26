@@ -3,6 +3,7 @@ export const LOG = {
   party_member: 'Aliado',
   spell: '{who} está conjurando {spell}.',
   spell_group: '{who} está conjurando {spell} no grupo inteiro.',
+  spell_firm: '{who} está conjurando {spell}. Não pode ser interrompido.',
   attack: '{who} usa {spell}.',
   countered: '{who} neutraliza {spell} com {ability}.',
   no_effect: '{ability} de {who} não tem efeito contra {spell}.',

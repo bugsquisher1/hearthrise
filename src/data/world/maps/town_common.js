@@ -18,9 +18,11 @@
 // (compose.js blendTiles); Hearth Square's paving is a patch over it. A material no pair draws yet
 // (a placeholder site) stays a placeholder tone.
 import { at, TOWN_NAME, TOWN_MAP } from '../town/plan.js';
+import { STREETS } from '../town/streets.js';
 import { GROUND_ROWS, GROUND_LEGEND } from '../town/ground.js';
 import { SITES, SCENERY, SHOWPIECES, EXITS, PATCHES, AMBIENT, BLEND } from '../town/sites.js';
 import { GREENERY } from '../town/greenery.js';
+import { PLANTS } from '../town/plants.js';
 import { WEAR } from '../town/wear.js';
 import { PALISADE } from '../town/palisade.js';
 import { SCREE } from '../town/mountain.js';
@@ -49,6 +51,7 @@ export default Object.freeze({
   legend: GROUND_LEGEND,
   rows: GROUND_ROWS,
   blend: BLEND,
+  streets: STREETS,
   patches: Object.freeze(PATCHES.map((p) => Object.freeze({ terrain: p.terrain, rect: Object.freeze(at(p.rect[0], p.rect[1]).concat(p.rect[2], p.rect[3])) }))),
   /* daylight on the river, the mill race and the harbour (src/world/core/ambient.js); the chimneys smoke wherever the homes stand */
   life: Object.freeze(['water']),
@@ -61,6 +64,7 @@ export default Object.freeze({
     ...SCENERY.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
     ...STATIONS.flatMap((s) => s.props),
     ...GREENERY.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
+    ...PLANTS.map(([id, x, y, open]) => Object.freeze(Object.assign({ id }, tile(x, y), open ? { open } : {}))),
     ...PALISADE.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
     ...SCREE.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
     ...PIERS.map(([id, x, y]) => Object.freeze(Object.assign({ id }, tile(x, y)))),
@@ -85,6 +89,9 @@ export default Object.freeze({
      split log went, the fourth stall became a trader's stock; the gate and harbour yards' twin crates and barrels became other props in place.
      No way, stand or door moved; every open cell still reached
      73d6bf6b -> 1adfc0d6: the square's six identical benches became two benches and a flower barrel, a hay bale, a bench and a stool at
-     uneven gaps over the same bench stands (three cells opened); no way, stand or door moved */
-  maskHash: '1adfc0d6',
+     uneven gaps over the same bench stands (three cells opened); no way, stand or door moved
+     1adfc0d6 .. 9745510d -> b1080049: the town redrawn (2026-12-25): four trees stood on a house front or a way and moved a few tiles, one spruce and
+     the lamppost under the Guild Hall's roof went; no way, stand or door moved
+     b1080049 -> 27d3f46b: ten trees that hid a stand by the gate, the mill, the farm or the Westwood stand a few tiles off, or are a low young one */
+  maskHash: '27d3f46b',
 });

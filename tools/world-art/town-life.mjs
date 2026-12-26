@@ -55,6 +55,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const LIGHT_N = Math.hypot(1, 1, 1.2);
 
 /** A blank frame of keys. */
+/* a ripple's own two shades, off the water it lies on: its lit crest and the trough under it */
+const SWELL = '#4f7a80', DEEP = '#1a2c44';
 const blank = (w, h) => Array.from({ length: h }, () => new Array(w).fill(null));
 
 /**
@@ -173,26 +175,53 @@ const GLINTS = Object.freeze({
 });
 
 /**
- * FLOW: the water's ripples on the one breeze. A T x T tile of light wave marks (nothing else: the water's own tile shows
- * between them) laid on every open water cell in step, so the marks slide east as one sheet, a pixel a frame, wrapping at the
- * tile's edge so neighbouring cells meet with no seam; each mark swells and thins on its own phase as it goes.
- *   marks  how many; len  their length range; rows  the rows they keep clear of each other
+ * FLOW: the water's ripples. A square tile of thin broken crests, each over its own dark trough (nothing else: the painted water shows between
+ * them), laid on every open water cell in step. A ripple opens from its middle, drifts a little east on the one breeze, breaks in two and is
+ * gone, each on its own part of the loop, so no two crests of the water move alike (owner, 2026-12-25: "gentle animated ripples"). It wraps at
+ * the tile's edge, so neighbouring cells meet with no seam.
+ *   marks  how many; len  their longest, a range; n  frames
  */
 function flow(o) {
-  const rnd = rng(o.seed);
-  const marks = [];
-  for (let i = 0; i < o.marks; i++) marks.push({ x: Math.floor(rnd() * o.size), y: Math.floor((i + rnd() * 0.6) * (o.size / o.marks)), len: o.len[0] + Math.floor(rnd() * (o.len[1] - o.len[0] + 1)), ph: rnd() });
-  const frames = [];
-  for (let f = 0; f < o.size; f++) {
-    const px = blank(o.size, o.size);
+  const rnd = rng(o.seed), S = o.size;
+  const marks = Array.from({ length: o.marks }, (_, i) => ({ x: Math.floor(rnd() * S), y: Math.floor((i + rnd() * 0.7) * (S / o.marks)), len: o.len[0] + Math.floor(rnd() * (o.len[1] - o.len[0] + 1)), ph: (i * 0.618 + rnd() * 0.2) % 1 }));
+  return Array.from({ length: o.n }, (_, f) => {
+    const px = blank(S, S);
     for (const m of marks) {
-      const swell = Math.sin(2 * Math.PI * (f / o.size + m.ph));
-      const len = Math.max(1, m.len + Math.round(swell * 1.5));
-      for (let k = 0; k < len; k++) px[m.y][(m.x + f + k) % o.size] = swell > 0.6 && k === Math.floor(len / 2) ? 'b' : 'a';
+      const t = (f / o.n + m.ph) % 1;
+      if (t > 0.72) continue;   // still water for the rest of it
+      const u = t / 0.72, half = (m.len / 2) * Math.sin(Math.PI * Math.min(1, u * 1.25) * 0.5), gone = u > 0.5 ? ((u - 0.5) / 0.5) * (half + 1) : 0, x0 = m.x + Math.floor(u * 5);
+      for (let k = -Math.round(half); k <= Math.round(half); k++) {
+        if (Math.abs(k) < gone) continue;
+        const x = (((x0 + k) % S) + S) % S, bow = Math.abs(k) > half * 0.72 && half > 3 ? 1 : 0;
+        px[(m.y + bow) % S][x] = u > 0.2 && u < 0.62 && Math.abs(k) < half * 0.55 ? 'a' : SWELL;
+        const under = (m.y + bow + 1) % S;
+        if (!px[under][x]) px[under][x] = DEEP;
+      }
     }
-    frames.push(px);
-  }
-  return frames;
+    return px;
+  });
+}
+
+/**
+ * LAP: the water at its bank. A thin line of light comes in the last few px to the edge, breaks against it and draws back as dots.
+ * side: which way the bank lies from it (n, s, w, e); its anchor is the edge's middle.
+ */
+function lap(o) {
+  const W = o.side === 'n' || o.side === 's' ? 32 : 8, H = W === 32 ? 8 : 32, L = 32, rnd = rng(o.seed), n = 16;
+  const wob = Array.from({ length: L }, (_, i) => Math.round(Math.sin((i / L) * 2 * Math.PI + 1) * 0.9 + (rnd() - 0.5) * 0.7)), late = Array.from({ length: L }, (_, i) => Math.floor(3 * (1 + Math.sin((i / L) * 2 * Math.PI)) * 0.5));
+  return Array.from({ length: n }, (_, f) => {
+    const px = blank(W, H);
+    for (let i = 0; i < L; i++) {
+      const t = (f - late[i] + n) % n;
+      if (t > 11) { if (i === 9 && t < 14) { const y = o.side === 'n' || o.side === 'w' ? 5 : 2; if (W === 32) px[y][i] = SWELL; else px[i][y] = SWELL; } continue; }
+      const out = t < 6 ? 6 - t : t < 8 ? 0 : t - 7;   // px from the edge: in, against it, back out
+      if (t < 2 && (i * 7) % 3) continue;   // it gathers from dots
+      if (t >= 8 && (i * 5 + t) % (t - 5)) continue;   // and goes back to them
+      const d = Math.max(0, Math.min(7, out + wob[i])), c = t >= 5 && t < 8 ? 'a' : SWELL;
+      if (o.side === 'n') px[d][i] = c; else if (o.side === 's') px[7 - d][i] = c; else if (o.side === 'w') px[i][d] = c; else px[i][7 - d] = c;
+    }
+    return px;
+  });
 }
 
 /**
@@ -302,15 +331,15 @@ function cut(o) {
 }
 const STIRS = Object.freeze({
   /* the brown hen, head down at the dirt: it lifts its head to look and pecks again */
-  p02_hen_brown: { set: 'havora', of: 'havora_home_p02', seed: [155, 228], part: [163, 222, 172, 236], moves: [[0, 0], [0, -1], [0, -2], [0, -2], [0, -1], [0, 0], [0, 0], [0, 0]] },
+  p02_hen_brown: { set: 'havora', of: 'havora_home_p02', seed: [128, 188], part: [133, 185, 143, 195], moves: [[0, 0], [0, -1], [0, -2], [0, -2], [0, -1], [0, 0], [0, 0], [0, 0]] },
   /* the white hen pecks */
-  p02_hen_white: { set: 'havora', of: 'havora_home_p02', seed: [237, 232], part: [226, 220, 235, 232], moves: [[0, 0], [0, 0], [0, 1], [0, 2], [0, 1], [0, 0], [0, 0], [0, 0]] },
+  p02_hen_white: { set: 'havora', of: 'havora_home_p02', seed: [200, 194], part: [189, 186, 196, 195], moves: [[0, 0], [0, 0], [0, 1], [0, 2], [0, 1], [0, 0], [0, 0], [0, 0]] },
   /* the goat nods as it chews */
-  p02_goat: { set: 'havora', of: 'havora_home_p02', box: [66, 192, 79, 214], part: [66, 192, 79, 214], moves: [[0, 0], [0, 0], [0, 0], [0, 1], [0, 1], [0, 0], [0, 0], [0, 0]] },
+  p02_goat: { set: 'havora', of: 'havora_home_p02', box: [55, 160, 68, 181], part: [55, 160, 68, 181], moves: [[0, 0], [0, 0], [0, 0], [0, 1], [0, 1], [0, 0], [0, 0], [0, 0]] },
 });
 const CUTS = Object.freeze({ havora_home_p02_still: { set: 'havora', of: 'havora_home_p02', pieces: ['p02_hen_brown', 'p02_hen_white', 'p02_goat'] } });
 
-const FLOW = () => flow({ size: 32, marks: 7, len: [2, 5], seed: 0xf10a });
+const FLOW = () => flow({ size: 32, marks: 2, len: [8, 15], n: 32, seed: 0xf10a });
 
 /* THE CLIPS: frame size, anchor (the point the map places: a chimney's mouth, the fire's mouth, a wave's centre), class and
    rate. A smoke frame's anchor sits left of centre: the breeze carries the column east. */
@@ -327,11 +356,15 @@ export const CLIPS = Object.freeze({
   p02_hen_white: { cls: 'stir', fps: LIFE_BEAT_FPS / 2, stir: STIRS.p02_hen_white, draw: () => stir(STIRS.p02_hen_white) },
   p02_goat: { cls: 'stir', fps: LIFE_BEAT_FPS / 2, stir: STIRS.p02_goat, draw: () => stir(STIRS.p02_goat) },
   havora_home_p02_still: { cls: 'lot', fps: LIFE_BEAT_FPS / 2, twin: CUTS.havora_home_p02_still, draw: () => cut(CUTS.havora_home_p02_still) },
-  mill_wheel: { cls: 'turning', fps: LIFE_BEAT_FPS, draw: () => wheel({ of: 'mill', box: [139, 76, 13, 42], period: 14 }) },
-  /* the same ripples two cells square (the open sea in a quarter of the draws): the T tile's pattern four times over */
-  water_flow_2: { cls: 'ripple', fps: LIFE_BEAT_FPS, draw: () => FLOW().map((px) => [...px, ...px].map((line) => [...line, ...line])) },
+  mill_wheel: { cls: 'turning', fps: LIFE_BEAT_FPS, draw: () => wheel({ of: 'mill', box: [132, 60, 11, 57], period: 19 }) },
+  /* more of them on a tile two cells square (the open sea in a quarter of the draws) */
+  water_flow_2: { cls: 'ripple', fps: LIFE_BEAT_FPS, draw: () => flow({ size: 64, marks: 8, len: [10, 27], n: 32, seed: 0xf20b }) },
+  water_lap_n: { cls: 'ripple', fps: LIFE_BEAT_FPS / 2, draw: () => lap({ side: 'n', seed: 0x1a9 }) },
+  water_lap_s: { cls: 'ripple', fps: LIFE_BEAT_FPS / 2, draw: () => lap({ side: 's', seed: 0x1aa }) },
+  water_lap_w: { cls: 'ripple', fps: LIFE_BEAT_FPS / 2, draw: () => lap({ side: 'w', seed: 0x1ab }) },
+  water_lap_e: { cls: 'ripple', fps: LIFE_BEAT_FPS / 2, draw: () => lap({ side: 'e', seed: 0x1ac }) },
 });
-const ANCHORS = Object.freeze({ chimney_smoke: [10, 44], hearth_smoke: [18, 90], hearth_embers: [20, 36], water_glint_a: [5, 2], water_glint_b: [6, 1], water_flow: [0, 0], water_flow_2: [0, 0], mill_wheel: [0, 0], p02_hen_brown: [0, 0], p02_hen_white: [0, 0], p02_goat: [0, 0] });
+const ANCHORS = Object.freeze({ chimney_smoke: [10, 44], hearth_smoke: [18, 90], hearth_embers: [20, 36], water_glint_a: [5, 2], water_glint_b: [6, 1], water_flow: [0, 0], water_flow_2: [0, 0], water_lap_n: [0, 0], water_lap_s: [0, 0], water_lap_w: [0, 0], water_lap_e: [0, 0], mill_wheel: [0, 0], p02_hen_brown: [0, 0], p02_hen_white: [0, 0], p02_goat: [0, 0] });
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 

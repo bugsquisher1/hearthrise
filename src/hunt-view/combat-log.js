@@ -160,7 +160,7 @@ export function lineOf(ev, n) {
     }
     /* A monster's spell winding up (monster-spells.js): the screen marks it, the log names it (a group spell reaches everyone). */
     /* An attack with a Counter (src/data/foe-attacks.js) is no spell: it is used. */
-    case 'spell': return line('status', t(isAttack(ev.spell) ? 'log.attack' : ev.shape === 'group' ? 'log.spell_group' : 'log.spell', { who: a, spell: abilityName(ev.spell) }));
+    case 'spell': return line('status', t(ev.firm === true ? 'log.spell_firm' : isAttack(ev.spell) ? 'log.attack' : ev.shape === 'group' ? 'log.spell_group' : 'log.spell', { who: a, spell: abilityName(ev.spell) }));
     /* THE COUNTER MET IT, or another answer to a wind-up changed nothing (foe-attacks.js): the hero, its ability and the attack */
     case 'counter': return line('status', t(ev.ok === true ? 'log.countered' : 'log.no_effect', { who: a, ability: abilityName(ev.ability), spell: abilityName(ev.spell) }));
     case 'status_on': case 'status_off': return line('status', statusWords(ev, b));

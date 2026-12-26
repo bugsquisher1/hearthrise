@@ -1,0 +1,67 @@
+{
+ "calls": {
+  "wolves": {
+   "slots_n": 16,
+   "job": "b501a9e6-2170-4f8e-bd41-783bdd075242",
+   "object": "7079ed7c-83d6-4883-9e63-1e094c5fbf76",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/cistern_spider_48.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "gray_whelp_a",
+    "gray_whelp_b",
+    "gray_wolf_a",
+    "gray_wolf_b",
+    "gray_wolf_c",
+    "briarcoat_wolf_a",
+    "briarcoat_wolf_b",
+    "briarcoat_wolf_c",
+    "dire_gray_a",
+    "dire_gray_b",
+    "dire_gray_c",
+    "dire_gray_d"
+   ],
+   "slots": "slot i = ids[i % 12] for i < 12, rest from the description",
+   "balance_before": 8650,
+   "balance_after_submit": 8650,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "farm": {
+   "slots_n": 16,
+   "job": "e6929889-699c-472c-9adf-885504b9cc2d",
+   "object": "a511d531-4bd7-41e1-96d1-b773eedce363",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/cistern_spider_48.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "granary_rat_a",
+    "granary_rat_b",
+    "granary_rat_c",
+    "barn_wasp_a",
+    "barn_wasp_b",
+    "barn_wasp_c",
+    "barn_spider_a",
+    "barn_spider_b",
+    "orchard_boar_a",
+    "orchard_boar_b",
+    "orchard_boar_c",
+    "turncoat_a",
+    "turncoat_b",
+    "turncoat_c"
+   ],
+   "slots": "slot i = ids[i % 14] for i < 14, rest from the description",
+   "balance_before": 8650,
+   "balance_after_submit": 8650,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 8569
+}

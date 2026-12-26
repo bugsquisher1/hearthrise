@@ -1,0 +1,9 @@
+{
+ "tail": "One single prop for a wet mossy hollow at dusk in a dark fantasy medieval pixel art game, high three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, flat shades with hard edges, worn and wet, dark teals, wet greys and bark browns, the moss and mushroom caps are the only light part, drawn in flat pale blue-green, no people, no text, no halo, no light rays, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "springhouse": { "description": "A ruined little stone spring-house, half its walls fallen down, its roof mostly gone, moss over the stones, a small pool of pale blue-green water in its broken doorway.", "w": 160, "h": 144, "seed": 1051, "est": 6 },
+  "mushrooms": { "description": "Three giant pale mushrooms of different heights growing together, thick grey stems, wide caps with flat pale blue-green gills showing underneath.", "w": 96, "h": 112, "seed": 1052, "est": 6 },
+  "willow": { "description": "A bent old willow tree with a thick dark twisted trunk, its drooping branches hung with long strands of pale blue-green moss.", "w": 144, "h": 144, "seed": 1053, "est": 6 },
+  "wheel": { "description": "A crooked goblin-built wooden sluice: a long water trough on uneven poles running to a small wooden water wheel, patched planks, green copper stains and rusty nails. No animals, no goblins.", "w": 128, "h": 112, "seed": 1054, "est": 6 }
+ }
+}

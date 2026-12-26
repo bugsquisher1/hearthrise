@@ -50,7 +50,7 @@ export const BENCH_TEXT = Object.freeze({
   made_of: '{made} of {amount} {item}',
   /* THE WORK DAY in the foot: a length, never a clock time (the owner, 2026-12-22) */
   day_none: 'None today',
-  buy_time: 'Buy Job Time',
+  buy_time: 'Buy Work Time',
   /* THE WORKSTATIONS (1502-work-benches.sql; the owner 2026-12-22 04:28Z named the tiers): one a making trade, bought tier by tier for the whole
      account, each tier faster than the last */
   stations: 'Workstations',
@@ -126,7 +126,7 @@ export const BENCH_TEXT = Object.freeze({
   stop_note: 'Finished items are kept. Unused ingredients return to Storage.',
   stop_ask: 'Stop making {item}?',
   /* THE FOOT */
-  day_hero: '{name}\'s Work Time Left',
+  day_hero: '{name}\'s Work Time Remaining',
   resets_in: 'Resets In',
   goes_to_storage: 'Finished goods go to Storage',
   /* THE WORKSTATIONS window's own lines */
@@ -159,7 +159,7 @@ export const BENCH_TEXT = Object.freeze({
   then_rest: 'Rests in town',
   train_waited: 'Training did not start after the last job.',
   /* THE ORDER'S TWO WARNINGS: job time daily buying pays for (rule_ms) and Storage without the slots the start asks for */
-  time_bought: 'Extra Job Time',
+  time_bought: 'Extra Work Time',
   time_bought_for: '{time} for {gold}',
   time_bought_from: '{time}, from {gold}',
   slots_short: 'Storage Slots: {n} needed, {free} free',

@@ -1,0 +1,169 @@
+{
+ "rot": {
+  "object": "48783f06-c008-4a69-8df6-8a3f459af08b",
+  "job": "b5e21b82-01b2-4a43-9174-c90381786a79",
+  "words": "A stocky veteran sergeant boss in heavy plate armor with a red and white striped tabard, a steel helmet with a tall red crest, a grey moustache, a bundle of captured swords on his back, a tall axe headed halberd in one hand.",
+  "seed": 77,
+  "usage": 1
+ },
+ "idle east": {
+  "job": "9e6d5670-723c-42a3-acc8-54750b656470",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "70f53284-471e-4f6b-a833-6faefb2a0dd6",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "1814c168-60ae-4ca2-b09f-11763e91ca4e",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "486f4bf2-14f5-4fd0-b505-79abb02bdcf3",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "17e34cd9-b6b1-476c-a714-45853e5d3805",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "290e49cf-eae6-4e4a-a3af-8fd3433bf4df",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "8c1cffb2-3b5d-4544-941d-00f5eb49608f",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "d2e41f1b-cb52-404d-a353-f1fb55d44bb1",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "bbee1cac-78b4-4c17-a2f9-aed82a47ed1e",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "86a7e186-fc80-416d-9241-6c3a12791401",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "468657fc-9fe4-4c70-9f7a-cfc186911b20",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "99c4ad70-9994-4bc1-9d54-2713dd66cb76",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "dc548628-5cac-4a8a-8e93-fe20e4e079a3",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "e3df546f-bdc7-40d6-824b-32cfe6a6488b",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "0e62c094-ae2b-4b34-b426-176629956431",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "828ad9ed-61ff-4e5a-a9e7-197a73a65b1b",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "62af2875-cbb4-4245-b32e-3c487a5b8ed6",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "66297223-2535-41f3-ace2-0cfed0349813",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "7091e93e-239b-4899-98bc-a2156af8458a",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "55a8eab9-8e28-4b5e-82d5-8fc9ac7e6c06",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "f65eea10-b425-49d0-80b0-52691a89748c",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "1d608ddf-0c7d-4c5f-9f58-916d965f9248",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "dc8bff86-c519-4acb-87fa-80b24b1a9c00",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "27592fac-5ad7-425e-b9aa-48405b0da11c",
+  "usage": 2
+ },
+ "hit south": {
+  "job": "a9e01799-ca5d-499c-9ccb-afd82859b36e",
+  "usage": 2
+ },
+ "hit south-east": {
+  "job": "8212598e-9122-4022-a81f-db605cc66825",
+  "usage": 2
+ },
+ "hit east": {
+  "job": "2c9261ab-68f8-4ec0-bccc-9fbcf67df68a",
+  "usage": 2
+ },
+ "hit north-east": {
+  "job": "1aa80b99-59c8-4fd3-bf86-0acca524bb27",
+  "usage": 2
+ },
+ "hit north": {
+  "job": "2e04da91-34da-4396-a4d6-d0b2927a8e90",
+  "usage": 2
+ },
+ "hit north-west": {
+  "job": "75cdee6f-6263-400e-a9b9-254ecf4c33e7",
+  "usage": 2
+ },
+ "hit west": {
+  "job": "0b028b4b-3706-4d46-be7d-31e080860aa4",
+  "usage": 2
+ },
+ "hit south-west": {
+  "job": "b332c36e-189e-4949-8ce1-2385a807b613",
+  "usage": 2
+ },
+ "death south": {
+  "job": "449be9cb-472e-4d32-8f51-916c348cb48f",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "00860905-22f3-4645-9df9-b1303fedf29f",
+  "usage": 2
+ },
+ "death east": {
+  "job": "8334e112-5d02-4a07-8f50-dc1035cf8ab8",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "8231d209-584c-467f-8f3d-aa5995a74bd8",
+  "usage": 2
+ },
+ "death north": {
+  "job": "9384b43c-1661-4bf8-8a7f-9473f2bf9fb4",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "52532014-39cb-45c3-b2e5-d1afea357b1e",
+  "usage": 2
+ },
+ "death west": {
+  "job": "3b66941c-4b8d-425d-9348-7f21c03e0105",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "765363b0-1028-45a5-821c-0929194d7f2c",
+  "usage": 2
+ }
+}

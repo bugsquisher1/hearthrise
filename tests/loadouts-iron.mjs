@@ -35,7 +35,7 @@
 //   LD-18 a press on a loadout's gear opens that slot in the Inventory, for New Loadout and the one in use alone; a slot nothing in the bag fits leads on to
 //         the Shop, Storage and Market, and a press on Storage opens it (2026-12-24: both were dead ends)
 //   LD-19 the bar's Loadout menu lists the saved loadouts, the one in use marked, and a press on another equips it with one intent; an ability's own menu says
-//         Change Ability (2026-12-24: the menu only named the one in use)
+//         Edit Slot, the words the first day's Gnawler step names (2026-12-24: the menu only named the one in use)
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -678,7 +678,7 @@ async function barMenu(open, shot, fails) {
   await page.click('.hi-rows .hb-slot:not(.is-empty)', { timeout: 4000 }).catch((e) => fails.push('LD-19 ' + e.message.split('\n')[0]));
   await page.waitForTimeout(300);
   const word = await page.evaluate(() => { const m = document.querySelector('.hi-menu'); return m ? m.innerText : ''; });
-  if (!/change ability/i.test(word) || /configure|disable/i.test(word)) fails.push('LD-19 an ability\'s menu reads ' + JSON.stringify(word));
+  if (!/edit slot/i.test(word) || /configure|disable/i.test(word)) fails.push('LD-19 an ability\'s menu reads ' + JSON.stringify(word));
   await close(r, fails, 'LD-19');
 }
 

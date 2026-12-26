@@ -1,0 +1,173 @@
+{
+ "rot": {
+  "job": "7c554ff1-6981-4c4e-a47e-725ee008642c",
+  "dir": "south-east",
+  "words": "A big bull clipped out of a boxwood hedge, dense green leaves cut into heavy muscles, long curved pale wooden horns, brown branch legs.",
+  "seed": 409,
+  "usage": 1
+ },
+ "idle east": {
+  "job": "7a815fb5-f52e-48e1-a56a-e1f2e2bf2857",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "131dfb4b-427a-4023-981f-1a60a3762704",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "57fcde51-8464-41de-8a88-4c78fe1a7927",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "9b84ceb9-7129-480d-b903-030b072a8a44",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "fff76234-31f0-4503-8560-f4527ae85ab8",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "1669af18-e6dd-4a82-8f59-583cf7bb160a",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "1676369b-c3c4-49d1-ae56-4d8dd757c681",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "cf9f326a-7aec-4532-804a-0ce88e86eab8",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "6ab4f4f6-fff5-4ff6-896b-a69b462a1c05",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "d7cecbde-0ea4-4bbd-97e9-b5c116738d82",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "74438b70-32b2-4f76-94f7-9e31b37be490",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "7aa030fc-66f2-409e-9a3f-ba74b657d950",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "4bea4f01-07e0-4796-8ce2-7fe5fb92f92e",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "61566aa6-eaa9-48cf-a36b-13ace0a582eb",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "c60e005b-b0d1-4623-89ac-f4ff830afcb9",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "5005a7c0-99f3-4fa2-ae7e-1143e331e715",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "9ff967d0-0a85-4f9f-87e0-6988e0310d03",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "69cac486-227e-42f6-aec0-64fe7116d029",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "28b58a7c-5e78-4b46-bad6-bdd4f030330a",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "0a13d6cd-71db-45b9-8f61-46d0952d1e46",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "190cda61-38e1-4116-89ea-615491b77802",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "6b58f0bf-9ae4-432b-808b-d49bb79846eb",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "0a7dd9cc-5938-4831-8939-d93fba26a949",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "0a32089a-7007-4c4b-9050-1ee290ded66e",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "3003156f-982c-4ddf-9915-f134678191f8",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "7af779db-accf-4504-b034-a2f6269620e2",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "a2bbba5f-5f2b-4071-a089-0fc04d081967",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "60a126a2-93ca-4c5c-a523-2dd7803eeff6",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "f2781ca8-c00a-4a3a-89f4-94335e64ec12",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "d0c86057-861a-48f1-aef1-f2ed50711a63",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "5b14ecd7-9661-45b2-b66d-9f54a434766e",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "fbb74fc4-79ed-4534-a7c0-68f69fb215f1",
+  "usage": 1
+ },
+ "death south": {
+  "job": "920e889c-52a6-434d-8727-4510e5b54151",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "d890c5a5-2852-4991-b8f0-3ba854839c35",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "5a6b2467-8fc0-47c9-98b4-e159630b2047",
+  "usage": 1
+ },
+ "death north": {
+  "job": "f81fa152-99a9-4886-99c7-0ad007e19606",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "cf687726-3596-4ca2-8cec-40bcf33098ba",
+  "usage": 1
+ },
+ "death east": {
+  "job": "c49180ba-de83-4ffe-81b4-dbabfd3c3b69",
+  "usage": 1
+ },
+ "death west": {
+  "job": "4d6a17ab-eca2-469f-a358-dcd197423751",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "c9d4f200-e305-4f64-a7f7-67eab82a7ff6",
+  "usage": 1
+ },
+ "idle.4 south": {
+  "job": "3ab11bff-541c-48ba-8b6c-b31abb418589",
+  "usage": 1
+ }
+}

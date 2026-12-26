@@ -302,10 +302,10 @@ Each sample goes through the Lab before it grows: rows 1 and 2 through V1 and V3
 **How it plays:** every slot has three or more Traits, every seat has four or more sized on it (and more it can use), and each ground drops four to six of them. A Rare rolls one from the ground you hunt. A Very Rare rolls two, and they never do the same job twice.
 
 - **Home:** `src/data/traits.js` (40 rows, numbered as in the doc), re-exported through `src/data/gear-steps.js` so a scale ground still reads its pool from `traitPool(id)`. Still hidden: nothing rolls, drops, plays or shows them, and `tests/gear-steps.mjs` GS-6 holds it.
-- **Sizes:** the steps stay the source (`traitSteps` 4 / 7 / 10). Cards show clean numbers, +1.5 / 2.5 / 3.5% (`GEAR_STEPS.shownPct`), each within a quarter of a point of its steps at `powerStep` 0.35%. In band, as ruled.
+- **Sizes:** the steps stay the source (`traitSteps` 4 / 7 / 10). They are the budget a Trait is priced and picked at. While its condition holds it lands `traitPower` (2) times that, because it holds for a third to a half of a hunt (Tyler 2026-12-25). Cards show what lands, +3 / 5 / 7% (`GEAR_STEPS.shownPct`), each within a quarter of a point of its steps at `powerStep` 0.35%. The six Traits that do something else (`does`) keep their own numbers. In band, as ruled.
 - **Similar Traits share a stacking key**, so they never stack: Soft Scale and Ram's Head, Barred Door and Banded Oath, Tarred Through and Floodmark, First Rank and Early Start, Pyre Tender and Long Rite, Slack Water and Ledge Footing, Goaded and Bolting Team, Keeper's Carry and Stair Bearer, Full Wick with Banked Coals and Full Cellar, Numbed and Sour Vault, Captain's Due and Raised Colors. GS-5 reads the groups from the doc, so a new group there is red until its key is shared.
 - **Party-wide Traits** (Snuffed, Raised Colors, Banded Oath) give every hero the rule, and only one copy in a party counts.
-- **Hask's Bargain is the first trade Trait.** While above 90% health its offense rises by `tradeSteps` (7 / 13 / 18, shown +2.5 / 4.5 / 6.5%) and its defense falls by the rank's `traitSteps` (shown +1.5 / 2.5 / 3.5% damage taken). Net it is 3 / 6 / 8 steps, never over one rank's budget, and its gain stays under `conditionalStepsMax`. The engine reads `trade: true` as two rule rows on one `when` (wave 4).
+- **Hask's Bargain is the first trade Trait.** While above 90% health its offense rises by `tradeSteps` (7 / 13 / 18, shown +5 / 9.5 / 13.5%) and its defense falls by the rank's `traitSteps` (shown +3 / 5 / 7% damage taken), both doubled by `traitPower`. Its budget nets 3 / 6 / 8 steps, never over one rank's. The engine reads `trade: true` as two rule rows on one `when` (wave 4).
 - **Bottom of the Quiver's exploit is closed by a start floor.** A Trait that pays for running low counts only on a hunt that started with at least twice its threshold (`startMin`, 100 arrows against 50), so carrying 50 arrows never keeps it on. GS-4 makes every future running-low Trait carry the same floor.
 
 **The Very Rare pair rule** (the roller plays it in wave 4. Its data is the keys, `GEAR_STEPS.traitSlots` and `GEAR_STEPS.veryRareBanned`, and `tests/gear-steps.mjs` GS-5 plays it to prove every slot can roll a pair):
@@ -429,7 +429,7 @@ The 8-cell dominance count can't tell a strong Trait from the only live Trait in
 
 - **Hask's Bargain** paid its cost in damage taken, so on a back-row hero who is rarely struck it was free offense. Below 90% health the trade lives where the blows land: the front pays it and gains on the same blows, and a hero who is never hit gets nothing from it. Its numbers are unchanged (net 3 / 6 / 8 steps).
 - **First Rank and Early Start** read the hero's own health, which a strong four keeps over 90% most of the hunt. Reading the target's health makes them the opening of each kill, alike for every seat. Over 90% was too narrow in packed pulls (2 to 6%: the area casts wear a target down before it is picked), so the line is 70%.
-- **Nothing was shrunk.** Every rank keeps its steps (4 / 7 / 10, shown +1.5 / 2.5 / 3.5%).
+- **Nothing was shrunk.** Every rank keeps its steps (4 / 7 / 10, shown +3 / 5 / 7%).
 - **V7 still owes the full check** on every scale ground and seat (read on the five open Trait grounds, 2026-12-05: 8.12). Watch next: a slot with no live Trait for a seat (the body for a mage, the boots for a tank) makes its least-dead Trait "dominant". The fix there is the pool's next batch, a live Trait for that seat, not a smaller number.
 - **Tests:** `tests/hunt-core/trait-rules.mjs` (a scene for the target's health; the real settle wears Hask's Bargain on the tank, where it holds), `tests/gear-steps.mjs` (tooltips).
 
@@ -2341,3 +2341,15 @@ Played on the same seeds with and without the bonus, a hero in starter gear with
 **A lone hero in the Sewer.** On the bar it is given, a lone hammer nets 1.8 to 2.1 times the wage at Levels 5 to 9 (1.85 to 1.88 on the live rules, without this change), a mage 1.5 to 1.7, a bow 0.9, a four 1.3 to 1.4 a head; on a recorded player's bar the hammer nets 1.0 to 1.1 (4 seeds each). The stored rows told the hammer a quarter less and the bow up to a third more, so every lone role's rows from Level 5 to 60 were played again. (At 85 and past, a lone hammer really makes about 1.1 to 1.8 times its row there, but the other grounds' lone rows that far past their bands are as old: correcting the Sewer's alone would send a Level 125 back to it. They wait for one replay of every ground.) At Levels 10 and 11 a lone hammer is kept in the Sewer, and it does earn more there: 1.4 of the hours table and 1.9 net at its hold, 1.3 and 1.5 in the Thicket at its hold, 1.05 and 1.1 on arriving there. The pay stays: it is about an hour of a hero's life, some 5,000 gold once, and the small-company share would cut the bow too. GA-SOLO holds the Sewer at 2.2 of the wage and 1.8 of a four's head, judged on hours really played (it held 1.6 and 1.4 against the wrong rows).
 
 **The party already pays.** Each hero of a four earns 1.5 to 2.2 times what it earns alone, a tank and healer 1.2 and 1.4, so nothing was added there.
+
+## 44. A far ground is judged on the four (2026-12-26; tests/far-ground.mjs FG-2)
+
+**How it plays:** a party far under a ground's Level kills about half of what a party at that Level kills there, with bosses met from the front as before.
+
+**Found:** walking round to a boss's front costs a lone hammer at Muster Barrows' own Level 2.4% of its kills (105.6 to 103.0 an hour). The Level 30 hammer on Careful is no stronger (57.3 to 57.4), and reads 0.557 of it, over FG-2's 0.55. MEASURED, 24 seeds of an hour on both engines.
+
+**The four, on both engines:** a Level 30 four on Careful reads 0.45 (tank, healer, hammer, mage, 16 seeds) and 0.51 (hammer, bow, mage, healer, 6 seeds), the same with and without the walk to within 0.002.
+
+**Ruled:** no dial moves. FG-2 judges fours at 0.55 with no allowance, since every account hunts as a four. The lone Level 30 hammer at Muster Barrows on Careful alone may read up to 0.57; every other lone cell stays at 0.55.
+
+**Owed, found on the way:** at Hask's Ford a Level 20 four with no tank (hammer, bow, mage, healer) on Careful reads 0.60, over FG-2 (0.597, 10 seeds, the same number on the engine without the walk). With a tank it reads 0.50. No guard read a four before, so this is older than the change. It waits for the next balance pass, whose dial is `POWER.underKitSteps`; then that four joins the test's `FOURS`.

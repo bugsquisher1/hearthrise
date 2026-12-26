@@ -50,18 +50,19 @@ const KLUB = Object.freeze([
   '................................',
 ]);
 
-function draw() {
+/** Rows of letters as a 32 px picture, each letter its color in `ink`. */
+export function drawRows(rows, ink) {
   const data = new Uint8Array(32 * 32 * 4);
-  KLUB.forEach((row, y) => [...row].forEach((c, x) => {
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '.') return;
-    data.set([1, 3, 5].map((i) => parseInt(INK[c].slice(i, i + 2), 16)).concat(255), (y * 32 + x) * 4);
+    data.set([1, 3, 5].map((i) => parseInt(ink[c].slice(i, i + 2), 16)).concat(255), (y * 32 + x) * 4);
   }));
   return { width: 32, height: 32, data };
 }
 /** id -> () => the icon. */
-export const DRAW = Object.freeze({ klappas_club: draw });
+export const DRAW = Object.freeze({ klappas_club: () => drawRows(KLUB, INK) });
 
 if (isMain(import.meta.url)) {
-  writeFileSync(join(DIR, 'klappas_club.png'), encodePNG(draw()));
+  writeFileSync(join(DIR, 'klappas_club.png'), encodePNG(DRAW.klappas_club()));
   console.log('klappas-klub-icon: wrote klappas_club.png');
 }

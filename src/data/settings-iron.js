@@ -29,7 +29,7 @@ const LIVE = new Map(SETTINGS.map((r) => [r.id, r]));
 const WORDS = Object.freeze({
   'ui.language': 'lang', 'ui.style': 'style', 'screen.fps': 'fps', 'ui.tips': 'tips', 'ui.windowOpacity': 'alpha', 'ui.idleMotion': 'idle', 'ui.monsterNames': 'names', 'ui.showEveryWindow': 'every',
   'ui.stackWindows': 'stack', 'ui.useLines': 'uses', 'sound.on': 'sfx', 'sound.volume': 'vol', 'sound.ambient': 'amb', 'sound.music': 'vmus', 'fx.self': 'fx_self', 'fx.peer': 'fx_peer',
-  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'fx.set': 'fx_set', 'fx.party': 'fx_party', 'fx.basic': 'fx_basic', 'fx.bits': 'fx_bits', 'fx.flash': 'flash', 'motion.reduced': 'motion', 'chat.crier': 'crier', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
+  'fx.monster': 'fx_monster', 'fx.marks': 'fx_marks', 'fx.set': 'fx_set', 'fx.party': 'fx_party', 'fx.basic': 'fx_basic', 'fx.bits': 'fx_bits', 'fx.edge': 'fx_edge', 'fx.flash': 'flash', 'motion.reduced': 'motion', 'chat.crier': 'crier', 'social.blocked': 'blocked', 'help.replay': 'replay', 'account.streamer': 'streamer', 'account.data': 'data', 'account.delete': 'del',
   'panel.alerts': 'hud_alerts', 'panel.online': 'hud_online', 'panel.chat-peek': 'hud_chat', 'panel.events': 'hud_events', 'panel.hunt-topbar': 'hud_bar',
   'panel.party': 'hud_party', 'panel.analyzer': 'hud_an', 'panel.tally': 'hud_tally', 'panel.boss-bar': 'hud_boss', 'panel.action-bar': 'hud_act',
   'ui.hudWindow': 'hud_open', 'help.report': 'report', 'help.wiki': 'book', 'help.credits': 'credits',
@@ -109,7 +109,7 @@ export const PAGES = Object.freeze([
   page('display', sec('screen', 'device', ['ui.style', 'screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),
   page('combat',
     sec('presets', 'hero', ['text.from', 'loot.ground', ...FLOATS.flatMap((f) => FLOAT_TARGETS.map((t) => 'float.' + f + '.' + t))], 'presets')),
-  page('effects', sec('shown', 'all', ['fx.set', 'fx.party', 'fx.basic', 'fx.bits']), sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
+  page('effects', sec('shown', 'all', ['fx.set', 'fx.party', 'fx.basic', 'fx.bits', 'fx.edge']), sec('opacity', 'all', ['fx.self', 'fx.peer', 'fx.monster', 'fx.marks'])),
   page('sound', sec('sound', 'all', ['sound.on', 'sound.volume', 'sound.fight', 'sound.loot', 'sound.ui', 'sound.ambient', 'sound.place', 'sound.music', 'sound.back'])),
   page('alerts', sec('background', 'device', ['alert.desk'], 'desk'), sec('when', 'all', ALERT_PICKS.map((p) => 'alert.' + p.id)), sec('confirm', 'all', ['buy.confirm'])),
   page('access', sec('motion', 'all', ['motion.reduced', 'text.size', 'fx.flash', 'fx.markColor']), sec('related', null, [], 'related')),

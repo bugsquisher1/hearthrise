@@ -37,7 +37,7 @@ import { ALPHA_CUT } from '../../src/data/world/palette.js';
 import { ROOT, ART_DIR } from './build.mjs';
 import { plant } from './port-hunt-sim.mjs';
 import { measureFrame } from './measure.mjs';
-import { HUNT_CLIPS } from './hunt-clips.mjs';
+import { HUNT_CLIPS, GONE } from './hunt-clips.mjs';
 import { BARROW_CLIPS } from './barrow-clips.mjs';
 import { CATACOMB_CLIPS } from './catacomb-clips.mjs';
 import { BELLSTONE_CLIPS } from './bellstone-clips.mjs';
@@ -46,6 +46,8 @@ import { WARDROBE_CLIPS } from './wardrobe-looks.mjs';
 import { SKIN_CLIPS } from './skin-looks.mjs';
 import { dropSpecks } from './strike-lays.mjs';
 import { holdLegs } from './idle-legs.mjs';
+import { calmSheet } from './calm-breath.mjs';
+import { HERO_SETS } from '../../src/data/world/atlas-sets.js';
 import { withRedraws } from './clip-picks-2026-12-24.mjs';
 import { zoneClips } from './zone-picks-2026-12-14.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -216,7 +218,8 @@ export function importSprite(row, sc0, sheet0) {
     rows[a.name][d].forEach((f, i) => blit(sheet, f, 0, 0, fw, fh, i * fw, r * fh));
     r++;
   }
-  if (row.clips.idle && sc.class === 'character') holdLegs(sheet, sc);   // a hero breathes from the waist up (idle-legs.mjs), a redrawn idle too
+  /* a person's redrawn idle gives its still alone: the breath is made from that (calm-breath.mjs), so a re-run never brings a redrawn head back */
+  if (row.clips.idle && sc.class === 'character') { if (HERO_SETS.includes(row.set)) calmSheet(sheet, sc); else holdLegs(sheet, sc); }
   /* provenance: the clips this tool wrote and where from, beside the generation record */
   sc.pixellab = Object.assign({}, sc.pixellab, { clips: Object.fromEntries(Object.entries(row.clips).map(([name, clip]) => [name,
     Object.fromEntries(FACINGS.filter((d) => clip.dirs[d]).map((d) => [d, clip.dirs[d].mirror ? 'mirror of ' + clip.dirs[d].mirror : clip.dirs[d].dir + (clip.dirs[d].lay ? ' lay ' + clip.dirs[d].lay.join(' ') : '')]))])) });
@@ -230,6 +233,7 @@ function run(argv) {
   const only = argv.includes('--id') ? argv[argv.indexOf('--id') + 1] : null;
   let stale = 0, done = 0;
   for (const row of withRedraws(withFacings9(HUNT_CLIPS.concat(WARDROBE_CLIPS, SKIN_CLIPS, BARROW_CLIPS, CATACOMB_CLIPS, zoneClips(), BELLSTONE_CLIPS)))) {
+    if (GONE.has(row.set + '/' + row.id)) continue;   // the later tables still name bodies drawn again whole
     if (only && row.id !== only) continue;
     const dir = join(ROOT, ART_DIR, row.set), jp = join(dir, row.id + '.json');
     const sc0 = JSON.parse(readFileSync(jp, 'utf8'));

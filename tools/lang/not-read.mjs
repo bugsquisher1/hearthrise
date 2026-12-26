@@ -8,6 +8,7 @@ export const NOT_READ = Object.freeze([
   [/ TUTORIAL_ANCHORS\.\w+\.about$/, 'what a tutorial mark points at, for the code\'s reader'],
   [/ TUTORIAL_ANCHORS\./, 'selectors'],
   [/ HUNT_TUTORIAL\.\d+\.hooks\./, 'selectors'],
+  [/ PAGES\.\w+\.\d+\.hooks$/, 'selectors: what a tutorial page outlines'],
   [/ FIRE_REFERENCE_DAY\./, 'where a number came from'],
   [/ NO_STORE_PARTNER\./, 'why a supply has no store row'],
   [/ HOTKEYS\.\d+\.code$/, 'a key\'s code'],

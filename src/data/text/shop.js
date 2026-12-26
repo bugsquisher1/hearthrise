@@ -59,7 +59,7 @@ export const SHOP_TEXT = Object.freeze({
   premium_ended: 'Ended {when}. Hunting Day: {free}h',
   premium_off: 'Inactive. Hunting Day: {free}h',
   premium_hunt_day: 'Hunting Day: {on}h (base {off}h)',
-  premium_work_day: 'Job Time: {on}h a day (base {off}h)',
+  premium_work_day: 'Work Time: {on}h a day (base {off}h)',
   premium_reset: 'Daily Talent Reset: Free',
   premium_analyzer: 'Hunt Analyzer: Full Statistics',
   premium_outfits: 'Outfits: {names}',

@@ -86,7 +86,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE DAILY BOARD (2026-12-22, backlog brief 2): 1405 is applied history. Nine tasks from Wickstead to the Warrens, Bellstone Cut's first, and five
    new columns: what each task does on the daily board (src/data/tally-tasks.js boardFacts). 1555-tally-daily-board.sql reads them, behind its switch. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1554-tally-daily-catalogue.generated.sql is history; Tamsin's catalogue whole: the Sewer comes before the Thicket, the Rat King pays 4600 gp (was 4700). */
-export const OUT_FILE = '1637-early-levels-tally-catalogue.generated.sql';
+/* TWO GIANT RATS (2026-12-25): the Cellar's one walk holds three. */
+export const OUT_FILE = '3128-first-rats-two-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

@@ -1,0 +1,169 @@
+{
+ "rot": {
+  "job": "f1d690f5-16c6-425f-a952-4d2cc771d396",
+  "dir": "south-west",
+  "words": "A lean wild wolf pup on four legs, thin ribs, big paws, long narrow muzzle, dusty gray back and dirty white belly, its thin tail hanging low and straight down behind its hind legs. Not a dog.",
+  "seed": 901,
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "858a4de2-b698-4051-9b0f-65b3edca0abe",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "8b9388b4-f77e-48d5-8ff7-032e8a91e8c7",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "60fc5f9f-e652-4007-9e5b-69cc5df03303",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "a3fe37e0-8b87-4085-9d70-a7984df5dcb6",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "0436687c-d52b-49ac-88b0-1e7b00e6d4c4",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "1c24be28-8b22-4ca2-b77e-568cb04778e8",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "81334c46-1162-4628-aaff-c7ef4bfad80a",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "0942d06d-3431-4ca5-a976-40825741aa11",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "e69b7a84-b30e-4750-82ab-d1dff5ee978a",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "5a11d72c-2ec8-4b6a-abb4-a52337635de0",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "01897b39-9eed-4458-ae26-15e50ff643a6",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "8e686b47-34e5-47eb-89de-4f0aecb97a5e",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "d11c8786-7312-4e31-8e16-97451c729dd3",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "40af1ff9-3aa1-44ad-9155-7fd5712880cf",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "d8f32398-6dd7-4115-b2d1-cd756443e09b",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "8f04cbc1-b8b4-4ed5-ae0b-23433f050224",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "c8e4d1fa-36c9-466b-bfbb-546f6e10f918",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "4ac6be76-a8f1-4329-b3c9-a484213d8c14",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "59107465-3b67-484f-9b82-3d34db19d522",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "e0070033-70cd-48f1-8d5b-96315d127713",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "83c970e5-1cce-48fd-bf4f-e17fa91e3b92",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "f97502a8-b767-4d5a-9e83-8f17f777f9af",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "c3397672-fe41-49d0-a158-5d27dddb5a2b",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "ef8f0fb2-243d-43c2-b23b-f1c1e3a41f54",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "637a12aa-c78a-4d9e-91dd-98ff7b3fc308",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "f83d28bb-83d2-4f12-a27d-62365e46bf72",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "16f4ca7d-85c0-4e36-98a4-3f86581086bf",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "acd4bc22-9f56-4ca2-88f0-93e3f9416113",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "0b1a0255-01df-48d6-99ef-1595f7543d90",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "fc23d020-2712-44e9-a43c-c5eb2bef4203",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "043e3f42-c1d1-4a03-93c2-7b00c6ddc73b",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "19e3f95b-1812-44e4-8a4c-a7e61c9a7a3e",
+  "usage": 1
+ },
+ "death south": {
+  "job": "90898ceb-423a-423f-a6f9-e8c700a6d427",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "aac492d9-b51f-4748-86b6-fe5fba62ef4b",
+  "usage": 1
+ },
+ "death east": {
+  "job": "1f09b24c-6838-4400-8900-9ff0d574dace",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "0ec3371c-0a87-4aac-9c45-ac9fd29702e1",
+  "usage": 1
+ },
+ "death north": {
+  "job": "94d57812-18c1-4fda-a54e-3892572372b5",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "b16124f3-0ec0-4e9a-810c-50be1554481e",
+  "usage": 1
+ },
+ "death west": {
+  "job": "fd712226-f30b-4f62-ad5c-3f5878a6fd31",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "e98a4bcb-738b-4ac2-b2ac-6dc40c18776d",
+  "usage": 1
+ }
+}

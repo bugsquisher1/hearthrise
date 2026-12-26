@@ -1,0 +1,27 @@
+{
+ "calls": {
+  "kobolds": {
+   "slots_n": 16,
+   "job": "6e9f1b3c-3aec-4a06-9a7b-3390bd554b8d",
+   "object": "a68125f6-ba56-4742-8526-1a142f6a7713",
+   "styles": [
+    "sewer/rats_bats/c09.png",
+    "sewer/spiders_slimes/c04.png",
+    "styles/rat.png"
+   ],
+   "ids": [
+    "kobold_a",
+    "kobold_b",
+    "kobold_c",
+    "kobold_d"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 9417,
+   "balance_after_submit": 9417,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 9350
+}

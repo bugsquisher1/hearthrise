@@ -314,7 +314,7 @@ function drivers(db) {
   return { q, one, as, gate, exec, purse, newAccount, seedPurse, apply, state, options, sellable };
 }
 
-/* Heroes `slots` of account `uid` on Mill Cellar `mins` minutes ago: solo each, or one party of them. */
+/* Heroes `slots` of account `uid` on Mill Cellar (or `o.hunt`) `mins` minutes ago: solo each, or one party of them. */
 async function hunting(d, uid, slots, o = {}) {
   await d.q('update public.hr_hunt_config set enabled = true where id');
   if (o.party) {
@@ -325,12 +325,12 @@ async function hunting(d, uid, slots, o = {}) {
       if (!r || r.ok !== true) throw harness('invite_own refused: ' + JSON.stringify(r));
     }
     const party = await d.one('select public.hr_hunt_party_of($1::uuid, $2)', [uid, slots[0]]);
-    await d.q("update public.hunt_parties set hunt_id = 'mill_cellar' where id = $1", [party]);
+    await d.q('update public.hunt_parties set hunt_id = $2 where id = $1', [party, o.hunt || 'mill_cellar']);
   }
   const sids = {};
   for (const s of slots) {
     await d.as(uid); await d.gate();
-    const e = await d.one(`select public.hr_hunt_enter($1, 'mill_cellar', $2::jsonb, 0, null, gen_random_uuid())`, [s, JSON.stringify(o.bag || [])]);
+    const e = await d.one(`select public.hr_hunt_enter($1, $3, $2::jsonb, 0, null, gen_random_uuid())`, [s, JSON.stringify(o.bag || []), o.hunt || 'mill_cellar']);
     if (!e || e.ok !== true) throw harness(`enter (slot ${s}) refused: ${JSON.stringify(e)}`);
     sids[s] = e.session.id;
   }
@@ -710,10 +710,10 @@ async function huntArms(mutate, M) {
   {
     const u = await d.newAccount();
     await d.seedPurse(u, 300);                                    // exactly the default floor (300)
-    /* the party plays the Cellar's Danger scale since the tier rows retired (1072-retire-tier-chain.sql: Steady, step 0, where a Normal tier
+    /* The Sewer: a party walks out of the Mill Cellar once its Gnawler falls (2026-12-25), before the watched settle below. The party plays the ground's Danger scale since the tier rows retired (1072-retire-tier-chain.sql: Steady, step 0, where a Normal tier
        played it as built), whose first pulls hit at once: each hero carries its own food so no store use spends the purse (at its floor)
        before the window's coins come (the bill below is the one store spend this arm plants) */
-    await hunting(d, u, [0, 1], { party: true, mins: 14, seed: G5_SEED, bag: [{ item: 'cooked_shrimp', qty: 20 }] });
+    await hunting(d, u, [0, 1], { party: true, hunt: 'millrace_sewer', mins: 14, seed: G5_SEED, bag: [{ item: 'cooked_shrimp', qty: 20 }] });
     const inst = await d.one('select count(distinct instance_id)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [u]);
     ok(inst === 1, `G5: the two own heroes hunt ${inst} instances`);
     const from = Number(await d.one('select floor(extract(epoch from i.settled_to) * 1000)::bigint::text from public.hunt_instances i join public.hunt_sessions h on h.instance_id = i.id where h.user_id = $1 and h.slot = 0', [u]));
@@ -730,7 +730,7 @@ async function huntArms(mutate, M) {
       ok(!c.bad.length && c.purse === 300 + c0 + c1 - bill.gold && c.purse >= 300, `G5: the chain ${JSON.stringify(c.bad)}; purse ${c.purse}, expected ${300 + c0 + c1 - bill.gold}`);
     }
     for (const door of ['tick', 'settle']) {
-      /* the rest of the hunt: the browser closed (the tick, to 4 min: the party outgrows the Cellar seconds later), then watched (the player's settle, to now) */
+      /* the rest of the hunt: the browser closed (the tick, to 4 min), then watched (the player's settle, to now) */
       const v = await M.HS.settleHunt(door === 'tick' ? { exec: d.exec, user: u, slot: 0, mode: 'tick', grounds: {}, atMs: from + 4 * 60000 }
         : { exec: d.exec, user: u, slot: 1, mode: 'settle', bucket: null, project: true, live: true, grounds: {} });
       say(`G5 ${door}: ${v && v.outcome}; purse ${await d.purse(u)}`);

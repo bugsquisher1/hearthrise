@@ -10,10 +10,11 @@
 // steps up at most YIELD_STEPS lines and is left out if it is still not clear, so a dense pull shows the names it has room
 // for, each over its own monster, never a tower of them; it is laid after every plate that does not yield. A plate whose owner is (even half) on the canvas slides in from the edge rather
 // than being cut. The box is the press area too: a right-click on a name, or on its title, picks its owner.
-// Floats never print over each other either (stackFloats): the newest keeps its spot and an older one it would touch is pushed
-// up clear of it, so a burst reads as a column with the newest at the foot. Nor over a name: the laid plates stand first, and a
-// float that would touch one rises to stand on it (qa-late-1211 a: a blow over a monster beside Hollis printed on the H of
-// "Hollis"). A plate may carry a TAIL, the Bleed mark after a name (`o.tail`, px): the name stays centred and the plate's box takes the mark in,
+// Floats never print over each other either (placeFloats; owner 2026-12-26: "The damage numbers ... are beginning to overlap"): the first of
+// a burst stands over the middle of its body, the next beside it half a line up, then the other side, then a line higher, with air between
+// them, and each keeps the place it took until it fades, so no number jumps as another lands. Nor over a name: the laid plates stand first
+// (qa-late-1211 a: a blow over a monster beside Hollis printed on the H of "Hollis"), and a place off every other body's health bar is taken
+// before one on it. The marks without a name stack (stackFloats). A plate may carry a TAIL, the Bleed mark after a name (`o.tail`, px): the name stays centred and the plate's box takes the mark in,
 // so no other name lies on it. A boss's name also keeps off the bars of the heroes beside it (`o.bars`; owner 2026-12-23: "Rat King" and
 // his mark lay over two heroes' health) while a line within BAR_STEPS is clear of them. And no more stand at once than the budget (budgetFloats, ART_DIRECTION 11): a four-hero fight keeps its latest
 // numbers, never a tower of them over one monster.
@@ -108,4 +109,71 @@ export function stackFloats(boxes, plates = []) {
     laid.push({ l: b.l, r: b.r, t: b.t - d, b: b.b - d });
   }
   return up;
+}
+
+/** A burst's first three places, [side, lines up]: the middle, then half a line up on either side; a side is far enough to clear the widest float over the
+ *  same body. Past them a float takes the nearest clear place around its body, under its head too, never low
+ *  on the body beside it: on its own body it says whose it is better than a line high over it. A word (an ability, a supply) looks from a line up, and leaves the foot to the numbers. */
+const FAN = Object.freeze([[0, 0], [1, 0.5], [-1, 0.5]]);
+const LOW = 26;   // art px under its first place: the middle of a short body
+const ROWS = Object.freeze([-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3]);
+const COLUMNS = Object.freeze([0, 1 / 3, -1 / 3, 2 / 3, -2 / 3, 1, -1]);
+
+/**
+ * Where each float stands. The oldest is placed first and keeps the place it took (`mem`), so a number being read never moves for a new one;
+ * of two the same age a big one goes first, then a heavy one, then the earlier. A new one takes the FAN's first place, then the nearest one, that is
+ * clear of every name and every float, a place on another body's health bar counting as a line further; with none clear it rises over the middle until it is.
+ * Every float rises at one speed, so two clear of each other stay clear while their bodies stand; one a walk brings within half the air is placed again.
+ * @param {{id?:any, unit?:any, l:number, r:number, t:number, b:number, age?:number, rest?:number, big?:boolean, heavy?:boolean, word?:boolean}[]} boxes  each
+ *   float's box in screen px over the middle of its body, and how far it still rises (`rest`): it is placed clear of the names on its whole way up
+ * @param {{plates?:{l:number, r:number, t:number, b:number}[], bars?:{l:number, r:number, t:number, b:number, unit?:any}[], gapX?:number,
+ *   gapY?:number, reach?:number, unit?:number, mem?:Map<any, {side:number, up:number}>}} [o]  the laid names; the health bars; the air
+ *   between two floats; the furthest a float may stand to the side of its body (a long word only rises); the screen px of one art px, which
+ *   `mem` is kept in so a zoom moves nothing; the places taken, by float id, rewritten to the floats given
+ * @returns {{dx:number, up:number}[]} how far aside and up each one stands (screen px), in the boxes' order
+ */
+export function placeFloats(boxes, o = {}) {
+  const { plates = [], bars = [], gapX = 0, gapY = 0, reach = Infinity, unit = 1, mem = new Map() } = o;
+  const ageOf = (b) => (Number.isFinite(b.age) ? b.age : 0), rank = (b) => (b.big ? 2 : b.heavy ? 1 : 0);
+  const order = boxes.map((_, i) => i).sort((i, j) => ageOf(boxes[j]) - ageOf(boxes[i]) || rank(boxes[j]) - rank(boxes[i]) || i - j);
+  const laid = [], out = boxes.map(() => ({ dx: 0, up: 0 })), next = new Map();
+  for (const i of order) {
+    const b = boxes[i], w = b.r - b.l, h = b.b - b.t;
+    const on = (list, dx, up, gx, gy) => list.find((q) => b.l + dx < q.r + gx && b.r + dx > q.l - gx && b.t - up < q.b + gy && b.b - up > q.t - gy);
+    const names = (dx, up, rest) => plates.find((q) => b.l + dx < q.r && b.r + dx > q.l && b.t - up - rest < q.b && b.b - up > q.t);
+    const clear = (dx, up, air = 1, rest = b.rest || 0) => !names(dx, up, rest) && !on(laid, dx, up, gapX * air, gapY * air);
+    const others = bars.filter((q) => q.unit === undefined || q.unit !== b.unit);
+    const had = b.id === undefined ? undefined : mem.get(b.id);
+    let at = had && clear(had.side * unit, had.up * unit, 0.5, 0) ? { dx: had.side * unit, up: had.up * unit } : null;
+    if (!at) {
+      const kin = laid.filter((q) => b.unit !== undefined && q.unit === b.unit), side = Math.ceil(kin.reduce((m, q) => Math.max(m, (q.r - q.l + w) / 2), w) + gapX);
+      const line = h + gapY, foot = b.word ? line : 0, ok = (p) => Math.abs(p.dx) <= reach && clear(p.dx, p.up);
+      const far = (p) => Math.hypot(p.dx, (p.up - foot) * (p.up < foot ? 1.5 : 1.3)) + (on(others, p.dx, p.up, 0, 0) ? line : 0);
+      const fan = (b.word ? [] : FAN).map(([s, k]) => ({ dx: s * side, up: Math.ceil(k * line) }));
+      at = fan.find((p) => ok(p) && !on(others, p.dx, p.up, 0, 0)) || null;
+      if (!at) {
+        const wide = Number.isFinite(reach) ? reach : 2 * side;
+        for (const k of ROWS) for (const c of COLUMNS) {
+          const q = { dx: Math.round(c * wide), up: Math.ceil(k * line) };
+          if (q.up < 0 && (Math.abs(q.dx) > w / 2 || q.up < -LOW * unit)) continue;   // low and aside, or lower still, is the next body
+          if (ok(q) && (!at || far(q) < far(at))) at = q;
+        }
+      }
+    }
+    if (!at) {
+      let up = 0;
+      for (let q, n = 0; n <= plates.length + laid.length; n++) {   // each step passes one name or number for good, so it ends
+        if ((q = names(0, up, b.rest || 0))) up = Math.ceil(b.b - q.t);
+        else if ((q = on(laid, 0, up, gapX, gapY))) up = Math.ceil(b.b - q.t + gapY);
+        else break;
+      }
+      at = { dx: 0, up };
+    }
+    out[i] = at;
+    laid.push({ l: b.l + at.dx, r: b.r + at.dx, t: b.t - at.up, b: b.b - at.up, unit: b.unit });
+    if (b.id !== undefined) next.set(b.id, { side: at.dx / unit, up: at.up / unit });
+  }
+  mem.clear();
+  for (const [k, v] of next) mem.set(k, v);
+  return out;
 }

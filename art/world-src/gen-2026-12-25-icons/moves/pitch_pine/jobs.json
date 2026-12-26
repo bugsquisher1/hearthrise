@@ -1,0 +1,73 @@
+{
+ "rot": {
+  "object": "fec7985d-facc-4c85-b9e7-8faa12c340dc",
+  "job": "dedbcfc6-2773-4f72-a54b-f9aedff472f8",
+  "words": "A walking dead pine tree, a tall bare broken trunk of torn dark bark on a wide skirt of spider like roots, thick black pitch in the cuts of its trunk, a small iron bucket nailed to it, a few bare branches for arms.",
+  "seed": 928,
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "aefc642b-ecb3-4bba-b53b-be5f760d7424",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "9405721e-56fe-460a-8e0b-07c1be931260",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "8fa4bcf4-1f38-4fc4-a507-98b94809e925",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "40fe693f-c689-4221-9c06-4761a86c793d",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "18de1175-24e8-4057-85cc-6eecdc92d34d",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "07818185-3d09-4c8d-9058-df3d057fe273",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "0ad03bb9-1dcc-4bf6-953b-af9a2dbffa27",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "f23da3ee-7902-4a68-ad99-b3b67a7c3230",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "236b2269-bc85-45cd-9d6c-17d91bbec95e",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "fb7a9aab-08df-4d4f-aa78-5dcf1c11d798",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "86686c21-8ca3-4d52-a265-95193a0f54d1",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "fb2e5fdf-7bee-45c4-bdcc-1d87267b1339",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "6f84abb1-629f-4029-9927-53bc29bfce28",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "f5e564b9-d8b1-42c5-87c3-030cb7cd48c6",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "d7c6d031-b80a-41d6-a976-bcf1b12133e4",
+  "usage": 1
+ },
+ "attack.7 south": {
+  "job": "b79295f6-906b-4eb3-b85f-3a7c0f8285a0",
+  "usage": 1
+ }
+}

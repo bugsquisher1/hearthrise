@@ -1,0 +1,69 @@
+{
+ "rot": {
+  "job": "9d16a330-3205-4002-9f0c-647f8dda30f1",
+  "dir": "south-west",
+  "words": "A mutated giant boar, barrel fat and low to the ground, dark bristles, four long crooked pale tusks, a torn grain sack hooked on its tusks, short thick legs, a short tail.",
+  "seed": 927,
+  "usage": 1
+ },
+ "walk.0 south-west": {
+  "job": "4a09960b-a267-4b9f-8282-2a27b5fb828a",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "c541d14a-59ad-4312-9a02-6691cd207ab7",
+  "usage": 1
+ },
+ "attack.0 west": {
+  "job": "b8b53420-6aee-488b-9070-96a6bccf5aba",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "d788e9db-e834-4694-8e04-4bfdbd5fbe3c",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "992fbb9d-33b8-42b0-bfeb-345ae16de8ce",
+  "usage": 1
+ },
+ "walk.0 west": {
+  "job": "7513cf69-2c67-40a5-9757-4f13be412f29",
+  "usage": 1
+ },
+ "attack.0 south-west": {
+  "job": "e837f64c-503b-4b55-a874-852c2dc73135",
+  "usage": 1
+ },
+ "walk.0 north-west": {
+  "job": "c476e276-01c8-427b-b84f-59e653454781",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "d2fd159f-6b6d-46da-b30e-884b838a592e",
+  "usage": 1
+ },
+ "attack.0 north-west": {
+  "job": "7c45e242-48e3-4339-8c9e-046a8627ed6c",
+  "usage": 1
+ },
+ "death.0 south-west": {
+  "job": "31a16ff5-2af5-44f6-b756-b976bad62d8c",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "694de340-fa5a-48ca-b898-caf55e0e6d8b",
+  "usage": 1
+ },
+ "death.0 west": {
+  "job": "e2592a49-3dd0-4c62-978d-600140f919f4",
+  "usage": 1
+ },
+ "death.0 north-west": {
+  "job": "63f9ba28-b34a-4ad2-b9b2-80d3c09c22ee",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "3984697e-ce59-4c01-9ab0-0566148f1d66",
+  "usage": 1
+ }
+}

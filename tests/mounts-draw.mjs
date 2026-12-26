@@ -159,7 +159,7 @@ const MUTANTS = [
   ['the hero rides before the art lands', 'src/world/worn-sets.js', 'u.ride && !landed.has(set)', 'u.ride && false', 'MD-LAZY'],
   ['a failed set counts as landed', 'src/world/worn-sets.js', 'if (a && b) landed.add(set)', 'landed.add(set)', 'MD-LAZY'],
   ['every sign-in fetches the mounts', 'src/data/world/atlas-sets.js', ' && !Object.hasOwn(MOUNT_SETS, s)', '', 'MD-LAZY'],
-  ['the rider sits on the ground', 'src/world/core/compose.js', 'lift: seat ? -seat.y : 0', 'lift: 0', 'MD-ART'],
+  ['the rider sits on the ground', 'src/world/core/compose.js', 'lift: seat ? -seat.y : u.hop || 0', 'lift: 0', 'MD-ART'],
   ['the cut rows stay a gap', 'src/world/render/canvas-backend.js', 'x, y + row, d.w, rest)', 'x, y + row + rows, d.w, rest)', 'MD-CUT'],
 ];
 

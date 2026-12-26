@@ -1,0 +1,3 @@
+#!/bin/bash
+# ph2 DIR : a phone world played to the Gnawler's report (dev shortcut)
+cd /home/user/blind; ./ph1 $1 | tail -4; ./press a "Recruit Party"; ./press a "Recruit 3 Heroes"; sleep 6; ./pw a 8; ./till a "Hunt summary" 60; ./pw a 1; echo DONE2

@@ -45,6 +45,9 @@ import { GEAR_STEPS, DANGER } from '../data/danger.js';
 import { wage, powSquare } from '../data/wage.js';
 import { createRng } from './rng.js';
 
+/* a stream of meat: one cut makes one meal, and the hunt did its gathering */
+const isMeat = (stream) => stream === 'meat' || stream === 'rat_meat';
+
 const pm = (x) => Math.round(x * 1000);
 const UH = 1e6;
 const HOUR_MS = 3600000;
@@ -120,7 +123,7 @@ export function tradeCatalogue(kinds = KINDS, levers = TRADE_LEVERS, lines = LIN
     });
     const rawShare = mats.filter((m) => m.raw).reduce((a, m) => a + m.share, 0);
     /* a roast's raw good is hunted (the meat stream): the hunt did the gathering, so the cook's own share is all its work */
-    const roast = !from.length && (k.hunted || []).some((h) => h.stream === 'meat');
+    const roast = !from.length && (k.hunted || []).some((h) => isMeat(h.stream));
     const ownUh = Math.round(from.length ? R * (S.make + S.refine * rawShare) : roast ? R * (S.make + S.refine) : R);
     const kitHours = k.line ? effectHours(k) : 0;
     const hunted = (k.hunted || []).map((h) => Object.freeze({ stream: h.stream, pm: Math.round(levers.cover[h.stream] * h.share * kitHours * 1000) }));
@@ -232,7 +235,7 @@ export function jobRecipes(cat = null) {
     for (const i of n.inputs) { if (!i.face) ok = false; else { town[i.face] = (town[i.face] || 0) + i.n; kindOf.set(i.face, i.kind); } }
     for (const h of n.hunted) {
       /* one cut of meat makes one meal, as one fish does (TRADE_LEVERS.perInput.meal) */
-      const u = h.stream === 'meat' ? setGoods(n.kind, n.face) : huntedUnits(h.stream, h.pm, c);
+      const u = isMeat(h.stream) ? setGoods(n.kind, n.face) : huntedUnits(h.stream, h.pm, c);
       if (!h.face || !u) ok = false; else hunted[h.face] = (hunted[h.face] || 0) + u;
     }
     Object.assign(hunted, KINDS[n.kind].finds);

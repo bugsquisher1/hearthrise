@@ -227,7 +227,7 @@ const mutants = [
   { name: 'the bleed ignores its rune tier', case: 'bleed-shares-the-blow',
     edits: [['src/core/hunt/status.js', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));', '  return Math.max(1000, hit * row.blowPm);']] },
   { name: 'Power Strike at half its share (half a swing again, as before the rule)', case: 'power-strike-beats-a-swing',
-    edits: [[AD, "    target: 'enemy', hitPm: 720, base: [7, 13] }),", "    target: 'enemy', hitPm: 350, base: [7, 13] }),"]] },
+    edits: [[AD, "    target: 'enemy', hitPm: 720, base: [7, 13], interrupts: true }),", "    target: 'enemy', hitPm: 350, base: [7, 13] }),"]] },
   { name: 'the axes keep Power Strike (32-3 undone: the axes over the bar budget)', case: 'bar-budget',
     edits: [[AD, "disciplines: ['shield', ...(FIST_LINE.live", "disciplines: ['shield', 'dual_axe', ...(FIST_LINE.live"]] },
   { name: 'the beginner\'s floor is dropped (a Level 1 strike a share of a blow of 4)', case: 'the-first-hours-hold',

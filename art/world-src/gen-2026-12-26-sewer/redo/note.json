@@ -1,0 +1,20 @@
+{
+ "outfall": {
+  "job": "30d5fa4b-7f37-4c19-bcef-b3d0d1adba43",
+  "seed": 1021,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A round brick arch set flat in a sewer wall, closed by thick upright rusty iron bars, black dark behind them, a sheet of green-black water pouring straight down from under the bars. One single prop for a dirty old town sewer in a dark fantasy medieval pixel art game, flat straight front view, facing the viewer squarely, left and right halves mirrored, top and bottom edges perfectly level, not turned, not at an angle, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, greys and dark greens, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "sluice": {
+  "job": "0dd51ac1-66ba-48b5-9ae3-499780cde69b",
+  "seed": 1022,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A heavy square wooden sluice gate in an upright iron frame flat against a grey brown brick wall, level wet planks with level iron straps, a rusted iron hand wheel centered on top. One single prop for a dirty old town sewer in a dark fantasy medieval pixel art game, flat straight front view, facing the viewer squarely, left and right halves mirrored, top and bottom edges perfectly level, not turned, not at an angle, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns, greys and dark greens, no text, no glow, no floor, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ }
+}

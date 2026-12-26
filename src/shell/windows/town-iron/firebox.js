@@ -12,7 +12,7 @@ import { beat, still } from './strip.js';
 const AP = 4;
 /** Where the gauge stands in a picture `w` by `h` art px: its left edge, its top (shorter in a low picture, so its Full mark is always in it), its foot.
     The hearth's sprite is cut so its firebox is centred at the foot. */
-export const gaugeAt = (w, h) => { const x = 178 - (w >> 1), y = 372 - h; return { x: 217 - x, top: Math.max(6, 268 - y), foot: 342 - y }; };
+export const gaugeAt = (w, h) => { const x = 178 - (w >> 1), y = 376 - h; return { x: 220 - x, top: Math.max(6, 268 - y), foot: 342 - y }; };
 
 function backdrop(w, h, X0, Y0) {
   const c = el('canvas');
@@ -30,33 +30,28 @@ function backdrop(w, h, X0, Y0) {
   return c;
 }
 
-/* THE FIRE is two pictures: the glow on the side walls, and the flames, which grow over the wood and the coals as the fire fills. The sheet holds both in
-   one frame, the glow running into the flames' own red edge (town review T58: cut straight down between them, a low fire stood square). So each row is
-   walked in from its wall to the first pixel hotter than red: up to RIM px short of that is wall. A full fire is the sheet as it was drawn. */
-const FW = 64, FH = 62, RIM = 2, REACH = [12, 46];
-const hot = (d, q) => d[q + 3] > 0 && d[q + 1] > 90;
-let parts = null;
-function partsOf(sheet) {
-  if (parts && parts.sheet === sheet) return parts;
-  const W = sheet.width, sheetData = () => sheet.getContext('2d').getImageData(0, 0, W, FH), walls = sheetData(), fire = sheetData();
-  for (let row = 0; row < FH; row++) for (let f = 0; f < W; f += FW) {
-    const at = (x) => (row * W + f + x) * 4;
-    let l = 0, r = FW - 1;
-    while (l < REACH[0] && !hot(fire.data, at(l))) l++;
-    while (r > REACH[1] && !hot(fire.data, at(r))) r--;
-    for (let x = 0; x < FW; x++) (x < l - RIM || x > r + RIM ? fire : walls).data[at(x) + 3] = 0;
+/* THE FIRE grows over the wood as it fills: the town's own sheet, drawn lower and narrower for a low fire. The sheet leaves out the logs that lie before
+   the flames, so they are laid over a drawn-down fire again from the picture behind it: what no frame ever covers, under row LOGS. */
+const FW = 92, FH = 84, LOGS = 44, FIRE = Object.freeze([128, 252]);
+let front = null;
+function logsOf(sheet, bg, X, Y) {
+  if (front && front.sheet === sheet && front.bg === bg) return front.c;
+  const c = el('canvas'), g = c.getContext('2d'), d = sheet.getContext('2d').getImageData(0, 0, sheet.width, FH).data;
+  c.width = FW; c.height = FH;
+  g.drawImage(bg, X, Y, FW, FH, 0, 0, FW, FH);
+  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+    let bare = y >= LOGS;
+    for (let f = 0; bare && f < sheet.width; f += FW) bare = d[(y * sheet.width + f + x) * 4 + 3] === 0;
+    if (!bare) g.clearRect(x, y, 1, 1);
   }
-  const [a, b] = [walls, fire].map((d) => { const c = el('canvas'); c.width = W; c.height = FH; c.getContext('2d').putImageData(d, 0, 0); return c; });
-  parts = { sheet, walls: a, fire: b };
-  return parts;
+  front = { sheet, bg, c };
+  return c;
 }
-function flames(x, sheet, k, i, X, Y) {
-  const { walls, fire } = partsOf(sheet), sx = (i % 8) * FW, wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k)), tall = Math.round(FH * (0.36 + 0.64 * k));
-  x.globalAlpha = k;
-  x.drawImage(walls, sx, 0, FW, FH, X, Y, FW, FH);
-  x.globalAlpha = 1;
+function flames(x, sheet, bg, k, i, X, Y) {
+  const wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k)), tall = Math.round(FH * (0.36 + 0.64 * k));
   x.imageSmoothingEnabled = false;
-  x.drawImage(fire, sx, 0, FW, FH, X + (FW - wide) / 2, Y + FH - tall, wide, tall);
+  x.drawImage(sheet, (i % 8) * FW, 0, FW, FH, X + (FW - wide) / 2, Y + FH - tall, wide, tall);
+  x.drawImage(logsOf(sheet, bg, X, Y), X, Y);
 }
 function coals(r, i, X, Y) {
   const n = rn(9);
@@ -77,7 +72,7 @@ function gauge(r, at, k, keep) {
 
 /** The picture into `host`, `w` by `h` art px. It repaints itself from `fire` (`fire.forge`: the forging, with no gauge); `fire.draw` asks for one now. */
 export function drawFirebox(host, w, h, fire) {
-  const X0 = 178 - (w >> 1), Y0 = 372 - h, c = el('canvas'), bg = backdrop(w, h, X0, Y0), at = gaugeAt(w, h), quiet = still(host.ownerDocument);
+  const X0 = 178 - (w >> 1), Y0 = 376 - h, c = el('canvas'), bg = backdrop(w, h, X0, Y0), at = gaugeAt(w, h), quiet = still(host.ownerDocument);
   c.width = w; c.height = h;
   c.style.width = w * AP + 'px'; c.style.height = h * AP + 'px';
   const x = c.getContext('2d');
@@ -88,9 +83,9 @@ export function drawFirebox(host, w, h, fire) {
     shown = quiet || Math.abs(fire.full - shown) < 0.004 ? fire.full : shown + (fire.full - shown) * 0.16;
     x.clearRect(0, 0, w, h);
     x.drawImage(bg, 0, 0);
-    if (shown > 0.01 && IMG.hf_base) flames(x, IMG.hf_base, shown, i, 146 - X0, 282 - Y0); else coals(r, i, 146 - X0, 282 - Y0);
+    if (shown > 0.01 && IMG.hf_base) flames(x, IMG.hf_base, bg, shown, i, FIRE[0] - X0, FIRE[1] - Y0); else coals(r, i, FIRE[0] + 18 - X0, FIRE[1] + 28 - Y0);
     const g = 0.1 + 0.24 * shown, f = 1 + 0.05 * Math.sin(i * 1.7);
-    lit(x, 178 - X0, 322 - Y0, 92 * f, g, '255,170,80'); lit(x, 178 - X0, 322 - Y0, 46 * f, g * 0.8, '255,190,100');
+    lit(x, 178 - X0, 326 - Y0, 92 * f, g, '255,170,80'); lit(x, 178 - X0, 326 - Y0, 46 * f, g * 0.8, '255,190,100');
     if (!fire.forge) gauge(r, at, shown, (FLAME.stokeKeeps[fire.keep] || 0) / 1000);
     i++;
   };

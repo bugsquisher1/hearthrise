@@ -39,7 +39,7 @@ export async function suite(name, cases, mutants) {
     for (const [cn, fn] of Object.entries(cases)) {
       if (only && !only.has(cn)) continue;
       let why = null;
-      try { why = fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+      try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
       R.ok(!why, cn + ': ' + why);
     }
   }

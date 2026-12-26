@@ -52,7 +52,7 @@ async function pure(base) {
       ['Premium: 12h hunting day', 'Premium: 12h hunting day (3 days left)', 'Premium: +2h stamina cap'], 'the stamina panel\'s line, on, ending, off');
   }
   { // PW-GIVES
-    is('PW-GIVES', W.premiumGives(), ['Hunting Day: 12h (base 10h)', 'Job Time: 10h a day (base 8h)', 'Daily Talent Reset: Free', 'Hunt Analyzer: Full Statistics',
+    is('PW-GIVES', W.premiumGives(), ['Hunting Day: 12h (base 10h)', 'Work Time: 10h a day (base 8h)', 'Daily Talent Reset: Free', 'Hunt Analyzer: Full Statistics',
       'Outfits: Quarry Brute, Hedge Witch and Dawnward', 'Wardrobe: 21 Shop Looks'], 'what Premium gives');
   }
   return fails;

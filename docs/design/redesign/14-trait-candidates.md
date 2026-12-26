@@ -7,11 +7,12 @@ Pick the ones you like. 5 already exist in the data (marked ✓). Nothing is liv
 ## How Traits work
 
 - **Rare** items roll 1 Trait. **Very Rare** items roll 2.
-- Traits have 3 ranks, shown below as **R1 / R2 / R3**.
+- Traits have 3 ranks, listed below as **R1 / R2 / R3**.
 - Hunting deeper raises your odds of a Rare and of higher ranks. R2 from Depth 8, R3 from Depth 15.
 - Each hunting ground has its own Trait pool. A Rare rolls its slot first (the piece that dropped), then one Trait from that ground's Traits for that slot, at most 2 a ground and slot (`GEAR_STEPS.traitRoll`, 2026-11-22). A Trait only rolls where its ground drops its slot.
 - A Trait only works when its condition is met.
-- All Traits and the Signature on a hero together are capped at one gear tier's worth (20 steps), half that until Level 100, full at 200 (`19-power-ledger.md`, 2026-11-22).
+- Every Trait and the Signature on a hero count whole, with no limit on their sum (`19-power-ledger.md`, 2026-12-25). Two Traits of one key never add: the larger counts.
+- The sizes below are what a Trait averages. While its condition holds it lands twice that, and its card says so: +3 / 5 / 7% (`GEAR_STEPS.traitPower`, 2026-12-25).
 - A ground rolls only the ranks its entry Level allows: rank 1 from entry 40, rank 2 from 70, rank 3 from 100. Muster Barrows rolls rank 1.
 
 ---

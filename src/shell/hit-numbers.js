@@ -10,6 +10,9 @@
 //                             every ability the worn weapon has at its skill level; `skillUp` adds that many levels to the weapon's skill
 //   hitChange(now, then)      what a swap does: { was, basic: [least, most] before and after, hits: [the two Hit Chances], basicPm, abilitiesPm, healsPm, hitPm }, each Pm a change in thousandths, null where the two
 //                             weapons share no ability of that kind; `basicPm` is a blow that lands, `hitPm` the change in Hit Chance
+//   damageParts(hero)         what each thing on the hero adds to its damage: { parts: [{ id, pm }], totalPm, allTraitsPm }, thousandths over the same hero with
+//                             nothing worn, eaten or learned, every attack used each time it is ready. The parts go on one after another, so multiplied
+//                             together they are the total; `allTraitsPm` is the total while every worn Trait's rule holds at once
 //   castAt(hero, id, ...)     what one cast lands with no hunt running, for the ability's card
 // THE TARGET is one creature of the hero's own Level with no armor, weakness or resistance: what the sheet's Damage row is read against. Both stand at
 // full Health with no status and no other hero, so a Trait or a Talent that waits on anything else is not counted.
@@ -24,7 +27,7 @@ import { RUNE_TIERS, versionLevel } from '../data/runes.js';
 import { fixedTraitsOf, GEAR_STEPS } from '../data/gear-steps.js';
 import { STAT_FORMULA } from '../data/balance-sheet.js';
 import { evasionFor } from '../data/to-hit.js';
-import { disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
+import { disciplineOf, wornRoleKey, ROLE_KEYS } from '../data/hunt-roles.js';
 import { skillXpForLevel } from '../core/xp.js';
 import { COMBAT_BALANCE, equipmentStats, playerCombatRolls } from '../core/combat.js';
 import { combatWorn, heroSnapshot, loadoutOf } from '../core/member.js';
@@ -81,6 +84,10 @@ export function swapped(now, then) {
   return { ...then, sheet: { hit: Math.min(100, Math.max(0, now.sheet.hit + (b.accuracy - a.accuracy) * 100)), crit: Math.max(0, now.sheet.crit + (b.critPm - a.critPm) / 10) } };
 }
 
+/* a hero's Trait rules with nothing left to wait on but being alive */
+const held = (e) => ({ ...e, t: { ...e.t, when: { metric: 'self_hp_pct', op: 'gte', value: 0 }, move: undefined, startMin: undefined } });
+const heldRules = (r) => ({ ...r, offense: r.offense.map(held), party: r.party.map(held) });
+
 export function heroUnit(hero, bare = false) {
   const worn = combatWorn(hero.equipment, ITEMS), kit = loadoutOf(worn, ITEMS), profile = kit.profile, equipment = bare ? {} : worn;
   const eq = bare ? { ...equipmentStats(null, ITEMS), weaponType: kit.eq.weaponType } : kit.eq, setBonus = bare ? null : kit.setBonus;
@@ -88,12 +95,15 @@ export function heroUnit(hero, bare = false) {
   const c = { eq, equipment, items: ITEMS, bonus, setBonus, profile, temperSteps: hero.temperSteps || null, wornRarity: hero.wornRarity || null };
   const foe = { evasion: evasionFor(STAT_FORMULA.heroHit, hero.level) }, { maxHp, maxMana } = vitalsOf({ levelXp: hero.levelXp, equipment, items: ITEMS }), own = hero.sheet || {};
   const u = { ...heroSnapshot({ skills: hero.xp, levelXp: hero.levelXp }, c), id: 1, side: SIDE.company, alive: true, heroLv: hero.level, hp: maxHp, maxHp, mana: maxMana, maxMana, target: 2, statuses: [], shield: 0,
+    role: (ROLE_KEYS[wornRoleKey(hero.equipment, ITEMS)] || ROLE_KEYS.neutral).roles[0],   // (what says a basic attack is a spell or a ranged one, for the Traits on those)
     accuracy: Number.isFinite(own.hit) ? own.hit / 100 : playerCombatRolls(foe, { ...c, skills: hero.xp }).accuracy, skill: profile.damageSkill };
   /* (the server's own chance: a companion's part of it is not told to the browser) */
   if (Number.isFinite(own.crit)) u.critPm = Math.round(own.crit * 10);
   const imbues = wornImbuesOf(hero.imbues), roads = partyRoads([roadGrants({ roads: hero.roads }, hero.level)]);
   if (imbues) Object.assign(u, { imbues });
   syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });
+  const held = /** @type {any} */ (u);
+  if (hero.allTraits && held.traitRules) held.traitRules = heldRules(held.traitRules);
   if (roads) syncRoads(u, roads[0], maxHp);
   return u;
 }
@@ -127,8 +137,8 @@ export function basicHit(hero, bare = false) {
   return { min, max };
 }
 
-export function hitTable(hero, skillUp = 0) {
-  const { u, level, cast, basic } = faceOff(hero, skillUp), d = disciplineOf(wornRoleKey(hero.equipment, ITEMS));
+export function hitTable(hero, skillUp = 0, bare = false) {
+  const { u, level, cast, basic } = faceOff(hero, skillUp, bare), d = disciplineOf(wornRoleKey(hero.equipment, ITEMS));
   const row = (id, kind, [min, max], everyMs, times, more) => {
     const avg = ((min + max) / 2) * (kind === 'hit' ? critMean(u) : 1);
     return { id, kind, min, max, avg, everyMs, perSec: avg * times * (1000 / everyMs), tier: 0, hits: 1, ...more };
@@ -145,11 +155,13 @@ export function hitTable(hero, skillUp = 0) {
 
 const FINE = 1000, mid = ([a, b]) => a + b;
 /* every ability of `hero` as its one unrounded size, by kind: { basic, hit: Map, heal: Map } */
-function sizes(hero) {
-  const { u, cast, basic } = faceOff(hero), crit = critMean(u), out = { basic: mid(basic(FINE)) * crit, hit: new Map(), heal: new Map() };
-  for (const x of hitTable(hero).slice(1)) {
-    const r = rowFor(u, x.id);
-    out[x.kind === 'hit' ? 'hit' : 'heal'].set(x.id, mid(cast(r, versionOf(r, x.tier || 1).outPm, FINE).span) * (x.kind === 'hit' ? crit : 1));
+function sizes(hero, bare = false) {
+  const { u, cast, basic } = faceOff(hero, 0, bare), crit = critMean(u), out = { basic: mid(basic(FINE)) * crit, hit: new Map(), heal: new Map(), perSec: 0 };
+  out.perSec = (out.basic * u.accuracy) / COMBAT_BALANCE.tickMs;
+  for (const x of hitTable(hero, 0, bare).slice(1)) {
+    const r = rowFor(u, x.id), size = mid(cast(r, versionOf(r, x.tier || 1).outPm, FINE).span) * (x.kind === 'hit' ? crit : 1);
+    out[x.kind === 'hit' ? 'hit' : 'heal'].set(x.id, size);
+    if (x.kind === 'hit') out.perSec += (size * x.hits) / x.everyMs;
   }
   return out;
 }
@@ -157,6 +169,26 @@ export function hitChange(now, then) {
   const a = sizes(now), b = sizes(then), pm = (x, y) => Math.round((y / x - 1) * 1000);
   const mean = (kind) => { const l = [...a[kind]].filter(([id]) => b[kind].has(id)).map(([id, x]) => b[kind].get(id) / x); return l.length ? Math.round((l.reduce((n, x) => n + x, 0) / l.length - 1) * 1000) : null; };
   return { was: faceOff(now).basic(), basic: faceOff(then).basic(), hits: [now, then].map((h) => Math.round(heroUnit(h).accuracy * 1000)), basicPm: pm(a.basic, b.basic), abilitiesPm: mean('hit'), healsPm: mean('heal'), hitPm: Math.round((heroUnit(then).accuracy - heroUnit(now).accuracy) * 1000) };
+}
+
+/* what is put back on a hero with nothing, in this order: the damage each one adds stands on all before it */
+/** @type {ReadonlyArray<[string, (h: any) => any]>} */
+const PARTS = Object.freeze([
+  ['equipment', (h) => ({ equipment: { ...h.equipment, ammo: undefined } })], ['upgrades', (h) => ({ temperSteps: h.temperSteps, wornRarity: h.wornRarity })], ['ammo', (h) => ({ equipment: h.equipment })],
+  ['traits', (h) => ({ traits: h.traits })], ['talents', (h) => ({ roads: h.roads })], ['food', (h) => ({ buffs: h.buffs })], ['imbues', (h) => ({ imbues: h.imbues })],
+  ['world_boss', (h) => ({ bossBuff: h.bossBuff })], ['style', (h) => ({ dealtPm: h.dealtPm })],
+]);
+export function damageParts(hero) {
+  /* the server's two chances are of the whole hero: what they are over the engine's own stays on it at every step */
+  const plain = (h, bare) => heroUnit({ ...h, sheet: null }, bare), whole = plain(hero, false), own = hero.sheet || { hit: whole.accuracy * 100, crit: whole.critPm / 10 };
+  const rate = (h, bare = false) => {
+    const u = plain(h, bare);
+    return sizes({ ...h, sheet: { hit: Math.min(100, Math.max(0, own.hit + (u.accuracy - whole.accuracy) * 100)), crit: Math.max(0, own.crit + (u.critPm - whole.critPm) / 10) } }, bare).perSec;
+  };
+  const pm = (x, y) => Math.round((y / x - 1) * 1000);
+  let on = { ...hero, ...NOTHING, roads: null, dealtPm: 1000 }, last = rate(on, true);
+  const none = last, parts = PARTS.map(([id, put]) => { on = { ...on, ...put(hero) }; const was = last; last = rate(on); return { id, pm: pm(was, last) }; });
+  return { parts, totalPm: pm(none, last), allTraitsPm: pm(none, rate({ ...on, allTraits: true })) };
 }
 
 /** What one cast of `id` lands for `hero` with no hunt running, in the shape of a hunt's own reading (src/hunt-view/cast-view.js castView), `version` and

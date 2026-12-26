@@ -34,6 +34,7 @@ export { channelFor } from './channel-for.js';
 export { watchTabLeft } from './tab-left.js';
 export { reconnectDelay } from '../session/frame-channel.js';
 export { mountWorldPane } from './world-pane.js';
+export { openGame } from './opening.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';
 export { renderHeroCreate } from './hero-create-door.js';
 /* an account set to be deleted signs in to its way back (1322-account-privacy.sql): the screen and its one ask */

@@ -65,7 +65,7 @@ const CASES = {
 const T = 'src/core/hunt/targeting.js';
 const MUTANTS = [
   { name: 'a stalker is held the whole hold', case: 'stalker', edits: [['src/data/monster-roles.js', 'heldPm: 500', 'heldPm: 1000']] },
-  { name: 'a held creature is Challenged again', case: 'stalker', edits: [[T, 'm.target !== k.id && !(m.holdMs > 0) && cheb(m, k)', 'm.target !== k.id && cheb(m, k)']] },
+  { name: 'a held creature is Challenged again', case: 'stalker', edits: [[T, 'm.target !== k.id && (!(m.holdMs > 0) || lent(m)) && cheb(m, k)', 'm.target !== k.id && cheb(m, k)']] },
   { name: 'a second tank takes from the main tank', case: 'second', edits: [[T, '(holds || onNonTank(m))', 'true']] },
   { name: 'a pinned creature is not held', case: 'pinning', edits: [[T, 'o.queued = false; o.holdMs = ms; }', 'o.queued = false; }']] },
   { name: 'a pull turns the creature on the scythe', case: 'reap', edits: [['src/core/hunt/drag.js', 'setDown(inst, m, best.x, best.y); m.queued = false;', 'setDown(inst, m, best.x, best.y); m.queued = false; m.target = u.id;']] },

@@ -32,7 +32,7 @@
 import { isMain } from './_is-main.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -209,11 +209,11 @@ export const skipsShardControl = (env = process.env, argv = process.argv) => !!e
 const NOTE_MS = 3600e3;
 /* the gate's own switches say which proofs run, never what a page does */
 const GATE_SWITCH = /^HR_(?:MUTANT_|GATE_|RELEASE_PROOFS|OWN_SWEEP|SLOT_)/;
-/** The commit and every edit on disk, as one line; null when git cannot say (then no note is left or read). */
-function treeOf() {
-  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** The commit and every edit on disk, as one line; null when git cannot say (then no note is left or read). Whole object ids: git writes
+ *  longer short ones once the gate has fetched more history, and the first note of every job was lost to that (run 51876403731, 4 of 10). */
+export function treeOf(root = join(dirname(fileURLToPath(import.meta.url)), '..'), diff = ['diff', 'HEAD', '--no-ext-diff', '--binary', '--full-index']) {
   const h = createHash('sha256');
-  for (const args of [['rev-parse', 'HEAD'], ['diff', 'HEAD', '--no-ext-diff', '--binary'], ['ls-files', '--others', '--exclude-standard']]) {
+  for (const args of [['rev-parse', 'HEAD'], diff, ['ls-files', '--others', '--exclude-standard']]) {
     const r = spawnSync('git', args, { cwd: root, maxBuffer: 1e9 });
     if (r.status !== 0) return null;
     h.update(r.stdout).update('\0');
@@ -392,7 +392,7 @@ async function caseSelftest(c = { caseVerdict, answerVerdict, caughtBy, missWhy 
 }
 
 /* A plain run's note answers for one job, one tree and one hour, and for a caller that says its control is its plain run. */
-async function noteSelftest(n = { leavePlainNote, plainGreenAgo, cleanControl }) {
+async function noteSelftest(n = { leavePlainNote, plainGreenAgo, cleanControl, treeOf }) {
   const dir = mkdtempSync(join(tmpdir(), 'hr-note-'));
   try {
     const env = { GITHUB_ACTIONS: 'true', RUNNER_TEMP: dir, GITHUB_RUN_ID: '1', GITHUB_RUN_ATTEMPT: '1', GITHUB_JOB: 'in-page-3' };
@@ -421,6 +421,11 @@ async function noteSelftest(n = { leavePlainNote, plainGreenAgo, cleanControl })
     want('a control that is its plain run', await code({ samePlain: true, ago: () => 5 }), 0);
     want('a control that is its plain run, with no note', await code({ samePlain: true, ago: () => null }), 1);
     want('a control that is not its plain run', await code({ ago: () => 5 }), 1);
+    const repo = join(dir, 'repo'), git = (...a) => spawnSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a]);
+    mkdirSync(repo); git('init', '-q'); writeFileSync(join(repo, 'a'), '1\n'); git('add', '-A'); git('commit', '-qm', 'x'); writeFileSync(join(repo, 'a'), '2\n');
+    git('config', 'core.abbrev', '7'); const short = n.treeOf(repo); git('config', 'core.abbrev', '14');
+    want('one tree under longer short ids', !!short && n.treeOf(repo) === short, true);
+    writeFileSync(join(repo, 'a'), '3\n'); want('another edit on disk', n.treeOf(repo) === short, false);
     return out;
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
@@ -628,11 +633,12 @@ if (isMain(import.meta.url) && process.argv.includes('--selftest')) {
   ]) { const f = batchSelftest(impl); console.log(f.length ? `  caught  planted: ${label}` : `  MISSED  planted: ${label}`); if (!f.length) batchMissed++; }
   const notes = await noteSelftest();
   for (const f of notes) console.log('  FAILED ' + f);
-  const N = { leavePlainNote, plainGreenAgo, cleanControl };
+  const N = { leavePlainNote, plainGreenAgo, cleanControl, treeOf };
   for (const [label, impl] of [
     ['a red plain run leaves a note', { ...N, leavePlainNote: (c, o) => leavePlainNote(0, o) }],
     ['a note answers for any tree', { ...N, plainGreenAgo: (o) => plainGreenAgo({ ...o, tree: () => 'a' }) }],
     ['a note answers for any job', { ...N, plainGreenAgo: (o) => plainGreenAgo({ ...o, env: { ...o.env, GITHUB_JOB: 'in-page-3' } }) }],
+    ['short object ids in the tree', { ...N, treeOf: (r) => treeOf(r, ['diff', 'HEAD', '--no-ext-diff', '--binary']) }],
     ['every control takes the note', { ...N, cleanControl: (r, o) => cleanControl(r, { ...o, samePlain: true }) }],
   ]) { const f = await noteSelftest(impl); console.log(f.length ? `  caught  planted: ${label}` : `  MISSED  planted: ${label}`); if (!f.length) batchMissed++; }
   const bad = notes.length + real.length + cases.length + caseMissed + batch.length + batchMissed + (old.length ? 0 : 1) + (always.length ? 0 : 1) + (never.length ? 0 : 1) + (nameless.length ? 0 : 1) + (unmeasured.length ? 0 : 1)

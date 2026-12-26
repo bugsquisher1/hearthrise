@@ -1,0 +1,69 @@
+{
+ "rot": {
+  "object": "44030262-cdc4-4714-ae9f-4131359e0347",
+  "job": "f3dfaf1a-8fd6-4349-8751-e6d673bbbb50",
+  "words": "Three burnt black skeleton soldiers melted together into one low crawling tangle of black bones with three skulls and many arms, calm dim orange eyes, one long burnt black pike held low at the front.",
+  "seed": 929,
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "e59cae50-042b-4942-998f-ea626341443b",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "dc49c452-0dd5-41bf-b1a4-fbf75a02fbcd",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "587c0805-3d6e-4257-9216-7f14153a2aa2",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "595ddb1d-132b-489e-96ac-d043ad2f7650",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "032b07c0-c92d-494f-ab38-046f2c51e148",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "aad97245-7559-4713-b0cb-47a298e8586e",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "ede2f315-d0f5-417f-b6c2-6aae67fba8f6",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "6b742743-6b48-4eb4-83b9-757ffa246d27",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "7d32cdd9-56c7-4ad2-a038-ddc012a9c5f2",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "d073be00-1b46-437a-a8b4-c18e332ef073",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "8b0d61e3-9e0f-463d-af01-e2d5ab143cbf",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "affa8ee7-cb11-4786-a5b9-d7d406d08a9b",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "55590ec7-01b7-4150-9799-e31539d0b42e",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "50817c8a-8cd5-49ca-a1fa-2bf10c29e955",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "4b979073-5782-4710-9ce7-24338188768b",
+  "usage": 1
+ }
+}

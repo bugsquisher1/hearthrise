@@ -1,0 +1,85 @@
+{
+ "rot": {
+  "object": "4120ea51-537b-4f85-b2e5-970f56f3edd3",
+  "job": "7aeeb6ca-ad64-4f52-9977-b9ea38736e5e",
+  "words": "A skeleton soldier wearing his own closed upright wooden coffin round his body like a barrel, his skull in an iron kettle hat looking out of a hole in the lid, thin bone arms and legs sticking out through the planks, one long pike held in one hand.",
+  "seed": 922,
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "2b67cc52-a967-4258-9830-d1935f793c5c",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "99f387e1-6686-438a-9e20-610fdb567f5f",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "8bb6ba4f-8ebe-4d6c-9504-e4a1f4d974cf",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "9d2c6d74-d399-4564-9330-712a1cb1fd46",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "01be80f7-e1de-43c7-90b0-653c05c9eff2",
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "de11bd89-0183-4196-97d6-331a42cf93d7",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "39a9dbe8-56e3-47ce-8149-8b0a5d392e60",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "ef279368-a992-4388-b3f6-64e77f7e732d",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "f66da974-99fb-4c40-987b-9561e3614556",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "3585febd-2c7e-4881-b7cd-8147307b6765",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "0fb631fe-7d2e-4e41-9b27-27dcabe69d2e",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "ff81e678-2faa-4fcb-9187-24b9290bd8c0",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "5caf63a7-9e32-4f43-adb5-54a0fc0e1405",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "5ef5a056-9235-4ac1-ab5f-827e7fc20ccd",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "220af38e-ccb8-4b59-a239-13053cdd79bd",
+  "usage": 1
+ },
+ "attack.4 north": {
+  "job": "5a9d991a-3ca2-4a2e-a3ae-1b89cb228a05",
+  "usage": 1
+ },
+ "attack.4 east": {
+  "job": "3a266a10-2d8c-406f-abb4-bea0c7a22ccf",
+  "usage": 1
+ },
+ "attack.4 north-east": {
+  "job": "024d80b1-6375-4bbe-a9c5-428758a87d1f",
+  "usage": 1
+ },
+ "attack.4 south-east": {
+  "job": "92d66985-c162-488e-b47f-7bfb016f2817",
+  "usage": 1
+ }
+}

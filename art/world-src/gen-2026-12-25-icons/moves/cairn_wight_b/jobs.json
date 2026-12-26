@@ -1,0 +1,85 @@
+{
+ "rot": {
+  "object": "223b5e5a-eaef-4d39-9ffd-b072780f3b0c",
+  "job": "d790cff9-0af4-49dc-9fdb-32f3c5a11c61",
+  "words": "A walking burial cairn, a broad creature made of flat mossy gray standing stones stacked into thick legs, a wide body and long heavy stone arms, one flat stone slab on top like a cap, and one calm pale blue ghost face held in the hollow under the slab.",
+  "seed": 921,
+  "usage": 1
+ },
+ "walk.0 south-east": {
+  "job": "494264b8-8684-4fb8-ab75-7c6353241644",
+  "usage": 1
+ },
+ "walk.0 north": {
+  "job": "eafa4e48-474f-4a4c-bfc4-1b3b17ffdd07",
+  "usage": 1
+ },
+ "walk.0 east": {
+  "job": "f4283d73-3c81-4fb6-a4af-a31a0adf1c8f",
+  "usage": 1
+ },
+ "attack.0 south-east": {
+  "job": "e8b69fcb-e993-4937-9d74-172684718682",
+  "usage": 1
+ },
+ "walk.0 north-east": {
+  "job": "4e06ed22-a33d-490f-a3c0-8f48c3cbcbc6",
+  "usage": 1
+ },
+ "walk.0 south": {
+  "job": "05a7fb92-c859-4e3d-ab62-3b2393cec86c",
+  "usage": 1
+ },
+ "attack.0 east": {
+  "job": "c4aee2de-2253-4cd6-bc67-ca4244d8e75b",
+  "usage": 1
+ },
+ "attack.0 north-east": {
+  "job": "a0f80041-a3d3-4a08-80af-648708bac88e",
+  "usage": 1
+ },
+ "attack.0 south": {
+  "job": "f63dbea4-b2e3-4e8b-ae0c-c962f80e9e18",
+  "usage": 1
+ },
+ "attack.0 north": {
+  "job": "e57bfe76-928e-4c84-965a-2c0a045bfc76",
+  "usage": 1
+ },
+ "death.0 south": {
+  "job": "c4f5db2d-a815-432e-a7f5-c4cac16a07fd",
+  "usage": 1
+ },
+ "death.0 south-east": {
+  "job": "175bba53-92ca-4fcc-8328-e398f86c0a59",
+  "usage": 1
+ },
+ "death.0 east": {
+  "job": "6382904f-6b9d-475f-be92-0fa4a10b0519",
+  "usage": 1
+ },
+ "death.0 north": {
+  "job": "df009016-5ea1-4249-ac23-c2484fd94b9c",
+  "usage": 1
+ },
+ "death.0 north-east": {
+  "job": "bb81cabe-b882-46ec-a520-8d456013cfbe",
+  "usage": 1
+ },
+ "attack.4 south-east": {
+  "job": "953981ad-46c5-418f-83cb-71e59a7111f5",
+  "usage": 1
+ },
+ "attack.4 east": {
+  "job": "460b88c5-e7d7-4671-81af-542069beb5a1",
+  "usage": 1
+ },
+ "attack.4 north": {
+  "job": "6add7c41-aa2b-4245-aac5-018b4dc46371",
+  "usage": 1
+ },
+ "attack.4 south": {
+  "job": "bb30455c-c1df-400c-a08d-c74caec5ecfe",
+  "usage": 1
+ }
+}

@@ -32,6 +32,9 @@
 //               it touches stands on its top, the oldest of a burst on top of all; touching edges and floats clear of each other stay put;
 //               none is ever pushed down. Nor over a name plate (qa-late-1211 a: "16" printed on the H of "Hollis"): a float that
 //               touches a laid plate stands on its top, a burst over one stands as a column on it, a plate never moves
+//   WT-PLACE    floats in a crowded fight (src/world/core/plates.js placeFloats, owner 2026-12-26): the first stands over the middle of its
+//               body, a burst to either side, then the nearest clear place, never low on the next body; air between any two, none on a
+//               name or on another body's health bar while another place is clear, and none moves once placed, on the World's canvas too
 //   WT-BUDGET   no more floats than the budget (src/world/core/plates.js budgetFloats, ART_DIRECTION 11; qa-mid-1211 g: a four-hero
 //               fight stood five numbers on one monster): 3 over a unit and 8 on screen, a big one (a Level) kept before a heavy blow and
 //               a heavy blow before a light one, then the latest; a float over no unit counts to the screen alone; the World's canvas
@@ -266,6 +269,45 @@ async function pure(base) {
     }
   }
 
+  { // WT-PLACE
+    const { placeFloats } = await imp('src/world/core/plates.js');
+    const hit = (p, q, gx = 0, gy = 0) => p.l < q.r + gx && p.r > q.l - gx && p.t < q.b + gy && p.b > q.t - gy;
+    const num = (id, unit, age, more) => ({ id, unit, age, l: 100, r: 128, t: 80, b: 100, ...more }), at = (q, p) => ({ l: q.l + p.dx, r: q.r + p.dx, t: q.t - p.up, b: q.b - p.up });
+    const AIR = { gapX: 8, gapY: 4, reach: 60 };
+    const same = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('WT-PLACE ' + what + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
+    same('one number stands over the middle of its body', placeFloats([num(1, 1, 0)], AIR), [{ dx: 0, up: 0 }]);
+    same('three at once: the first in the middle, one on each side half a line up', placeFloats([num(1, 1, 0), num(2, 1, 0), num(3, 1, 0)], AIR), [{ dx: 0, up: 0 }, { dx: 36, up: 12 }, { dx: -36, up: 12 }]);
+    same('a heavy blow takes the middle from a light one of its moment', placeFloats([num(1, 1, 0), num(2, 1, 0, { heavy: true })], AIR), [{ dx: 36, up: 12 }, { dx: 0, up: 0 }]);
+    same('a word too long to stand aside goes above', placeFloats([num(1, 1, 0, { l: 60, r: 168 }), num(2, 1, 0, { l: 60, r: 168 })], AIR), [{ dx: 0, up: 0 }, { dx: 0, up: 24 }]);
+    same('a place off another body\'s health bar is taken first', placeFloats([num(1, 1, 0)], { ...AIR, bars: [{ l: 90, r: 126, t: 96, b: 99, unit: 2 }] }), [{ dx: 36, up: 12 }]);
+    same('its own bar moves nothing', placeFloats([num(1, 1, 0)], { ...AIR, bars: [{ l: 90, r: 126, t: 96, b: 99, unit: 1 }] }), [{ dx: 0, up: 0 }]);
+    same('a number that would rise into a name starts over it', placeFloats([num(1, 1, 0, { rest: 28 })], { ...AIR, plates: [{ l: 60, r: 170, t: 60, b: 70 }, { l: 60, r: 170, t: 118, b: 130 }] }), [{ dx: 0, up: 48 }]);
+    same('past three the nearest clear place: a line up, then on its own body', placeFloats([1, 2, 3, 4, 5].map((id) => num(id, 1, 0)), AIR), [{ dx: 0, up: 0 }, { dx: 36, up: 12 }, { dx: -36, up: 12 }, { dx: 0, up: 24 }, { dx: 0, up: -24 }]);
+    { const low = placeFloats([1, 2, 3, 4, 5, 6, 7].map((id) => num(id, 1, 0)), { ...AIR, unit: 2 }).filter((p) => p.up < 0 && Math.abs(p.dx) > 14); if (low.length) fails.push('WT-PLACE a number stands low on the next body: ' + JSON.stringify(low)); }
+    same('a word stands a line up and leaves the foot to the number', placeFloats([num(1, 1, 0, { word: true }), num(2, 1, 0)], AIR), [{ dx: 0, up: 24 }, { dx: 0, up: 0 }]);
+    let seed = 11;
+    const rnd = (n) => { seed = (seed * 48271) % 2147483647; return Math.floor((seed / 2147483647) * n); };
+    /* a crowded fight: six bodies a tile apart, blows at any moment, every number a second long and rising: none over another or a name, with air; none moves once placed */
+    for (let round = 0; round < 12; round++) {
+      const spots = Array.from({ length: 6 }, (_, u) => ({ u, x: 100 + (u % 3) * 64, y: 140 + Math.floor(u / 3) * 64 })), plates = [{ l: 150, r: 210, t: 96, b: 110 }];
+      const born = Array.from({ length: 40 }, (_, i) => ({ id: 'r' + round + ':' + i, s: spots[rnd(6)], start: rnd(3000), w: 14 + rnd(3) * 12, heavy: rnd(6) === 0 })), mem = new Map(), was = new Map();
+      let bad = null;
+      for (let now = 0; now < 4000 && !bad; now += 1000 / 60) {
+        const live = born.filter((f) => now >= f.start && now - f.start < 1000), boxes = live.map((f) => { const b = f.s.y - (28 * (now - f.start)) / 1000; return { id: f.id, unit: f.s.u, age: now - f.start, rest: 28 - (28 * (now - f.start)) / 1000, heavy: f.heavy, l: f.s.x - f.w / 2, r: f.s.x + f.w / 2, t: b - 18, b }; });
+        const got = placeFloats(boxes, { ...AIR, plates, unit: 2, mem }), laid = boxes.map((q, i) => at(q, got[i]));
+        for (const [i, p] of laid.entries()) {
+          if (laid.some((q, j) => j > i && hit(p, q, 7.9, 3.9))) bad = 'two numbers stand on each other';
+          if (plates.some((q) => hit(p, q))) bad = 'a number prints on a name';
+          const w = was.get(boxes[i].id);
+          if (w && (Math.abs(w.dx - got[i].dx) > 0.01 || Math.abs(w.up - got[i].up) > 0.01) && !plates.some((q) => hit(at(boxes[i], w), q))) bad = 'a number moved from ' + JSON.stringify(w) + ' to ' + JSON.stringify(got[i]) + ' while it was read';
+          was.set(boxes[i].id, got[i]);
+        }
+        if (mem.size !== boxes.length) bad = 'the places kept are ' + mem.size + ' for ' + boxes.length + ' numbers';
+      }
+      if (bad) { fails.push('WT-PLACE round ' + round + ': ' + bad); break; }
+    }
+  }
+
   { // WT-BUDGET
     const { budgetFloats, FLOATS_PER_UNIT, FLOATS_ON_SCREEN } = await imp('src/world/core/plates.js');
     if (FLOATS_PER_UNIT !== 3 || FLOATS_ON_SCREEN !== 8) fails.push('WT-BUDGET the budget is ' + FLOATS_PER_UNIT + ' a unit and ' + FLOATS_ON_SCREEN + ' on screen, want ART_DIRECTION 11\'s 3 and 8');
@@ -340,7 +382,7 @@ async function pure(base) {
         return d && { text, l: d.a[0], t: d.a[1], r: d.a[0] + d.a[2], b: d.a[1] + d.a[3] };
       }).filter(Boolean);
       for (const [i, p] of rects.entries()) for (const q of rects.slice(i + 1)) {
-        if (p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t) fails.push('WT-WORLD the floats ' + JSON.stringify(p.text) + ' and ' + JSON.stringify(q.text) + ' print over each other: ' + JSON.stringify([p, q]));
+        if (p.l < q.r + 2 * z && p.r > q.l - 2 * z && p.t < q.b + z && p.b > q.t - z) fails.push('WT-WORLD the floats ' + JSON.stringify(p.text) + ' and ' + JSON.stringify(q.text) + ' stand with no air between them: ' + JSON.stringify([p, q]));
       }
       /* WT-BUDGET on the World's canvas: six blows over one monster (no badge) draw its three latest (each a length of its own, so a
          drawn line's size names it) */
@@ -354,6 +396,26 @@ async function pure(base) {
       const drawn = BLOWS.filter((text) => log.draws.some((d) => d.src && d.a.length === 4 && d.src.width + 'x' + d.src.height === sizeOf(text)));
       if (!log.draws.length) fails.push('WT-BUDGET CONTROL the burst drew nothing');
       else if (JSON.stringify(drawn) !== JSON.stringify(['4444', '55555', '666666'])) fails.push('WT-BUDGET six blows over one monster draw ' + JSON.stringify(drawn) + ', want its three latest');
+      /* WT-PLACE on the World's canvas: a second blow stands beside the first, and stays there when the first is gone */
+      const two = (id, text, age) => ({ id, text, kind: 'hit', unit: 5, x: 5, y: 3, age, life: 1000 });
+      const pair = Object.assign({}, burst, { floats: [two('a', '4444', 990), two('b', '333', 300)] }), lone = Object.assign({}, burst, { floats: [two('b', '333', 316)] });
+      const seen = [];
+      for (const s of [pair, lone]) {
+        log.draws.length = 0;
+        cb.sync(s);
+        await new Promise((r) => setTimeout(r, 0));
+        const d = log.draws.find((x) => x.src && x.a.length === 4 && x.src.width + 'x' + x.src.height === sizeOf('333'));
+        seen.push(d ? d.a : null);
+      }
+      if (!seen[0] || !seen[1]) fails.push('WT-PLACE CONTROL the second blow was not drawn: ' + JSON.stringify(seen));
+      else if (seen[0][0] !== seen[1][0] || Math.abs(seen[0][1] - seen[1][1]) > 2) fails.push('WT-PLACE a number moved when the one beside it was gone: ' + JSON.stringify(seen));
+      /* a heavy blow keeps the room its pop grows into: at the pop's height the blow beside it still has its air */
+      log.draws.length = 0;
+      cb.sync(Object.assign({}, burst, { floats: [Object.assign(two('c', '128', 60), { heavy: true }), two('d', '333', 0)] }));
+      await new Promise((r) => setTimeout(r, 0));
+      const [grown, light] = [['128', 'big'], ['333', 'bold']].map(([text, face]) => log.draws.find((x) => x.src && x.a.length === 4 && x.src.width === T.typeWidth(text, face) && x.src.height === T.typeHeight(face)));
+      if (!grown || !light) fails.push('WT-WORLD CONTROL the heavy blow or the one beside it was not drawn');
+      else if (light.a[0] - (grown.a[0] + grown.a[2]) < 4 * z - 1 && grown.a[1] - (light.a[1] + light.a[3]) < 2 * z - 1) fails.push('WT-WORLD a heavy blow pops into the one beside it: ' + JSON.stringify([grown.a, light.a]));
       /* WT-STACK on the World's canvas (qa-late-1211 a): a blow over a nameless monster beside the hero, starting on the hero's title,
          draws clear of the hero's name and title */
       const beside = Object.assign({}, state, { units: [Object.assign({}, state.units[0], { badge: 0 }), { id: 'a', unit: 6, x: 3, y: 3, anim: 'idle', dir: 's' }],
@@ -435,9 +497,21 @@ const MUTANTS = [
   ['WT-WORLD the Bleed mark lies on the name', 'src/world/render/canvas-backend.js', 'put(m, Math.round(box.r - m.w - 1),', 'put(m, Math.round(box.l),'],
   ['WT-STACK floats print over each other', 'src/world/core/plates.js', '      for (const q of laid) if (b.l < q.r && b.r > q.l && b.t - d < q.b && b.b - d > q.t) { d = b.b - q.t; moved = true; }\n', ''],
   ['WT-STACK the oldest float keeps its spot', 'src/world/core/plates.js', 'ageOf(i) - ageOf(j) || j - i', 'ageOf(j) - ageOf(i) || i - j'],
-  ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', '      const y = box.b - rise[i];', '      const y = box.b;'],
+  ['WT-WORLD the floats drawn where they would stand', 'src/world/render/canvas-backend.js', 'y = box.b - Math.round(spots[i].up);', 'y = box.b;'],
   ['WT-STACK floats print over the names (qa-late-1211 a)', 'src/world/core/plates.js', 'const laid = plates.map((q) => ({ l: q.l, r: q.r, t: q.t, b: q.b })), up', 'const laid = [], up'],
-  ['WT-STACK the World lays the floats with no names', 'src/world/render/canvas-backend.js', 'const rise = stackFloats(floats.map((d) => d.box), laid.map(', 'const rise = stackFloats(floats.map((d) => d.box), [].map('],
+  ['WT-STACK the World lays the floats with no names', 'src/world/render/canvas-backend.js', 'plates: laid.map(({ box }) => box).concat(markHits)', 'plates: [].concat(markHits)'],
+  ['WT-PLACE the newest is placed first', 'src/world/core/plates.js', 'ageOf(boxes[j]) - ageOf(boxes[i]) || rank', 'ageOf(boxes[i]) - ageOf(boxes[j]) || rank'],
+  ['WT-PLACE a light blow takes the middle', 'src/world/core/plates.js', '|| rank(boxes[j]) - rank(boxes[i]) || i - j);\n  const laid = [], out', '|| i - j);\n  const laid = [], out'],
+  ['WT-PLACE no place is kept', 'src/world/core/plates.js', 'const had = b.id === undefined ? undefined : mem.get(b.id);', 'const had = undefined;'],
+  ['WT-PLACE no air between two', 'src/world/core/plates.js', '!on(laid, dx, up, gapX * air, gapY * air)', '!on(laid, dx, up, 0, 0)'],
+  ['WT-PLACE a number rises into a name', 'src/world/core/plates.js', 'b.t - up - rest < q.b', 'b.t - up < q.b'],
+  ['WT-PLACE on another body\'s health bar', 'src/world/core/plates.js', 'const others = bars.filter((q) => q.unit === undefined || q.unit !== b.unit);', 'const others = [];'],
+  ['WT-PLACE its own bar pushes it off', 'src/world/core/plates.js', 'const others = bars.filter((q) => q.unit === undefined || q.unit !== b.unit);', 'const others = bars;'],
+  ['WT-PLACE the first clear place, not the nearest', 'src/world/core/plates.js', '(!at || far(q) < far(at))', '!at'],
+  ['WT-PLACE low on the next body', 'src/world/core/plates.js', '(Math.abs(q.dx) > w / 2 || q.up < -LOW * unit)', 'q.up < -LOW * unit'],
+  ['WT-PLACE a word takes the foot', 'src/world/core/plates.js', 'foot = b.word ? line : 0', 'foot = 0'],
+  ['WT-PLACE the World gives a float no name of its own', 'src/world/render/canvas-backend.js', '({ ...box, id: f.id, unit: f.unit', '({ ...box, unit: f.unit'],
+  ['WT-PLACE the drawing list drops it', 'src/world/core/compose.js', 'if (h) floats.push({ id: f.id, text', 'if (h) floats.push({ text'],
   ['WT-BUDGET the World draws every float (qa-mid-1211 g)', 'src/world/render/canvas-backend.js', 'const floats = budgetFloats(list.floats || []).map((f) => {', 'const floats = (list.floats || []).map((f) => {'],
   ['WT-BUDGET no budget over one unit', 'src/world/core/plates.js', '    if (n >= perUnit) continue;\n', ''],
   ['WT-BUDGET no budget on the screen', 'src/world/core/plates.js', '    if (kept.size >= screen) break;\n', ''],

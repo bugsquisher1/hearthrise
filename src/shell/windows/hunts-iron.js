@@ -48,7 +48,7 @@ const plaqueHtml = (r) => '<li class="hw-hunt ik-panel" role="option" data-hs-ac
 /* the one heading, over the first ground above the party: { hunt: its key among the lines, head } */
 const ABOVE = Object.freeze({ hunt: '~above', head: 'hunts.fit_under' });
 /* the word a ground's line carries: hunted now, the plan's next, or never hunted (hunt-list.js freshGround) */
-const TAGS = Object.freeze({ now: 'depth.hunting_now', next: 'hunts.next_mark', fresh: 'hunts.key_not_hunted' });
+const TAGS = Object.freeze({ now: 'depth.hunting_now', next: 'hunts.next_mark', fresh: 'hunts.key_not_hunted', tutorial: 'hunts.tag_tutorial' });
 
 const inRegion = (list, region) => list.filter((r) => regionOf(r.hunt) === region);
 
@@ -124,7 +124,7 @@ export function patchGrounds(root, ctx, sc, v) {
       text(pay.firstElementChild, xp ? whole(best.xpH) : '');
       text(pay.lastElementChild, xp ? ' ' + t('depth.per_hour') : '');
       prop(pay, 'hidden', !xp);
-      const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
+      const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : r.tutorial ? 'tutorial' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
       text(tag.firstElementChild, r.rec ? t('hunts.tag_right_level') : '');
       text(tag.children[1], said ? t(TAGS[said]) : '');
       prop(tag, 'hidden', !r.rec && !said);

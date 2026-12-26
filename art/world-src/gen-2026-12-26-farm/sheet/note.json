@@ -1,0 +1,42 @@
+{
+ "calls": {
+  "props": {
+   "slots_n": 16,
+   "job": "69345b93-6238-4ff7-a504-eb55a434af2b",
+   "object": "4f7c7173-f1da-408c-9020-eeb5cf5c0c77",
+   "styles": [
+    "styles/wk_hay_rick.png",
+    "styles/wk_hoe_rake.png",
+    "styles/wk_grain_sledge.png"
+   ],
+   "ids": [
+    "wheat_stook",
+    "charred_beams",
+    "plough",
+    "apple_crates",
+    "burned_door",
+    "camp_kit",
+    "broken_wall",
+    "feed_barrel"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 1492,
+   "balance_after_submit": 1492,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10,
+   "description": "a single outdoor prop for a dark fantasy medieval pixel art hunting game, a burned farm at harvest time taken over by deserter soldiers, high top-down three quarter view from above, light from the upper left, one dark outline, worn and dirty, muted browns, dull golds, greys and charred black, nothing bright, big clear shape, hard edged flat shades, no text, no glow, no fire, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "items": {
+    "wheat_stook": "three dull gold wheat sheaves tied with straw cord and leaning together in a stook",
+    "charred_beams": "a heap of charred black roof beams and broken grey roof slates",
+    "plough": "a wooden farm plough with a dark iron blade, tipped over on its side",
+    "apple_crates": "two wooden apple crates full of dull red windfall apples, one crate stove in with apples rolling out",
+    "burned_door": "a scorched wooden farmhouse door with black iron hinges lying on a heap of stone rubble",
+    "camp_kit": "a soldiers' camp kit, a battered round shield, two spears and an iron helmet leaning on a tree stump",
+    "broken_wall": "a low piece of grey dry-stone field wall, broken down with a gap in the middle and fallen stones",
+    "feed_barrel": "a split wooden feed barrel with dull golden grain running out of its broken side"
+   }
+  }
+ },
+ "balance_after_all": 1476
+}

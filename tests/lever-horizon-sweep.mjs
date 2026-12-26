@@ -347,7 +347,8 @@ export async function play(db) {
     if (!c || !(c.ok === true || c.created === true)) return [`HARNESS: hr_create_character answered ${JSON.stringify(c)}`];
     const item = await one('select item_id from public.hr_items order by item_id limit 1');
     const eslot = await one('select equip_slot from public.hr_temper_slots order by equip_slot limit 1');
-    const ground = await one('select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id order by coalesce(h.band_min, 0), g.hunt_id limit 1');
+    /* not the first ground, the tutorial's: a bar or Talent change there plays at once by design (3022-cellar-bar-at-once.sql) */
+    const ground = 'millrace_sewer';
     const ASK = [
       ['hr_temper_rank', 'select public.hr_temper_rank(0, $1, 0, $2::uuid)', () => [eslot, key()]],
       ['hr_temper_seat', 'select public.hr_temper_seat(0, $1, 0, $2::uuid)', () => [eslot, key()]],

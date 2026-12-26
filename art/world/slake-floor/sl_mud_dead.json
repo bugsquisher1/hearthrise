@@ -1,0 +1,32 @@
+{
+  "id": "sl_mud_dead",
+  "class": "decal",
+  "style": "s1",
+  "drawn": "tools/world-art/slake-ground.mjs",
+  "of": "ford/hf_mud_dead",
+  "material": "native",
+  "source": "sl_mud_dead.png",
+  "frame": [
+    58,
+    48
+  ],
+  "anchor_px": [
+    29,
+    47
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The Slake: one of the company, where the river left him. hf_mud_dead's own drawing in the Slake's colors, by tools/world-art/slake-ground.mjs."
+}

@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { createSteer, standOn, walkClip } from './steer-local.js';
 import { pickFacing } from './core/facing.js';
+import { breathOffset } from '../render/motion.js';
 import { rideOf } from './core/riding.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
@@ -131,7 +132,7 @@ export function createPartyFollow(o = {}) {
         const { anim, age } = walkClip(sprites[b.id], at, f.steer.restMs(now), pickFacing);
         /* standing, a follower faces the way the party faces; it rides for as long as its lead's walk, so a turn's short pause never
            drops it off its mount for a blink */
-        units.push({ id: b.id, x: onPixel(at.x), y: onPixel(at.y), dir: at.moving ? at.dir : lead.dir, diag: at.moving ? at.diag : null, anim, age,
+        units.push({ id: b.id, x: onPixel(at.x), y: onPixel(at.y), dir: at.moving ? at.dir : lead.dir, diag: at.moving ? at.diag : null, anim, age: at.moving ? age : age + breathOffset(i + 1),
           dye: b.dye == null ? null : b.dye, glow: b.glow == null ? null : b.glow, plate: b.plate || null, ref: b.ref || null, party: true,
           ride: map.kind === 'town' ? rideOf(b.mount, lead.riding ? { ...at, moving: true, far: true } : at) : null });
       });

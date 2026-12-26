@@ -16,6 +16,7 @@ import { CRIER_BAG_FULL_PM } from '../data/town-criers.js';
 import { tallyOf } from './tally-sections.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { groundOfHunt } from '../data/hunt-grounds.js';
 
 const heldOf = (rows, id) => ((rows || []).find((r) => r.id === id) || { qty: 0 }).qty;
 
@@ -43,6 +44,7 @@ export function crierFactsOf(cs) {
     untempered: !!temper && Object.values(temper).some((r) => r.itemLevel !== null && r.rank === 0 && r.cap > 0 && !!r.quote && !!r.quote.kit
       && heldOf(bag, r.quote.kit) + heldOf(bank, r.quote.kit) >= r.quote.kits),
     no_task: !!tally && tally.held.length === 0 && tally.recent.length === 0,   // once she has paid this hero she calls no one to a board it knows (QA pass 13)
-    task_open: open && task && ground ? { label: task.label, count: open.target - open.kills, ground, hunt: open.hunt } : false,
+    /* ...and never to a ground this hero's Level has shut (Mill Cellar after the Gnawler) */
+    task_open: open && task && ground && !((groundOfHunt(open.hunt) || {}).endsAtLevel <= lv.level) ? { label: task.label, count: open.target - open.kills, ground, hunt: open.hunt } : false,
   };
 }

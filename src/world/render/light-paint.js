@@ -11,11 +11,16 @@
 //   mask(light, view, map, T)             the pools, made again
 //   light(g, light, view)                 the sky and the pools over the picture
 // ════════════════════════════════════════════════════════════════════════
-import { POOL, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
-import { poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
+import { POOL, GLOW, PANES, PANE_GLASS } from '../../data/world/pool-light.js';
+import { boxesOf, poolLevels, poolsOf, rockAt } from '../core/pool-light.js';
 import { lightOf } from '../core/hunt-light.js';
 
-const KEEP = 48;   // baked pools kept
+/* The rings each pool was worked out as, by its key, for the page: a hero switch opens a new World over the same lamps, and working them all out
+   again was a third of its long frame (2026-12-26). Numbers only, never a canvas; let go past SHAPES, the oldest first. `rock`: the materials it was cut at. */
+const SHAPES = 48;
+/** @type {Map<string, { rock: any, L: ReturnType<typeof poolLevels> }>} */
+const shapes = new Map();
+const KEEP = 64;   // baked pools kept: a wide town view's 22 lamps at both their sizes, and its windows
 /* the town's sky by its hour (core/town-hour.js): day, evening, night */
 const SKIES = Object.freeze(['light-day', 'light-evening', 'light-night']);
 
@@ -44,11 +49,15 @@ export function createLightPaint({ doc, tone, art, restored }) {
     const { tint, r, seed, x, y } = p, key = keyOf(p, map);
     let b = pools.get(key);
     if (b) { pools.delete(key); pools.set(key, b); return b; }
-    const { materials } = art().tables, rock = (px, py) => rockAt(map, materials, Math.floor((x + px) / T), Math.floor((y + py) / T));
+    const { materials } = art().tables, had = shapes.get(key + '|' + T), rock = (px, py) => rockAt(map, materials, Math.floor((x + px) / T), Math.floor((y + py) / T));
     /* a torch hangs on the wall it lights from: its rays start at the first open spot under it */
     let from = 0;
-    if (p.walls) while (from < 2.5 * T && rock(0, from)) from += 4;
-    const L = poolLevels({ r, seed, wall: p.walls ? rock : null, deep: POOL.wall * T, from: from < 2.5 * T ? from : 0 });
+    const kept = !!had && had.rock === materials;
+    if (p.walls && !kept) while (from < 2.5 * T && rock(0, from)) from += 4;
+    const L = kept ? had.L : poolLevels({ r, seed, wall: p.walls ? rock : null, deep: POOL.wall * T, from: from < 2.5 * T ? from : 0 });
+    shapes.delete(key + '|' + T);
+    shapes.set(key + '|' + T, { rock: materials, L });
+    if (shapes.size > SHAPES) shapes.delete(shapes.keys().next().value);
     const c = doc.createElement('canvas'), g = c.getContext('2d');
     c.width = L.w; c.height = L.h;
     const img = g.createImageData(L.w, L.h), color = rgbOf('light-' + tint);
@@ -62,13 +71,19 @@ export function createLightPaint({ doc, tone, art, restored }) {
     return b;
   }
 
-  /** The part of `view` its pools touch, [x, y, w, h] in view px, or null: every pass keeps to it, so a small light costs a small light.
-   * @returns {[number, number, number, number] | null} */
-  function boxOf(ps, view) {
-    let l = view.w, t = view.h, r = 0, b = 0;
-    for (const p of ps) { l = Math.min(l, p.x - p.r - view.ox); r = Math.max(r, p.x + p.r + 1 - view.ox); t = Math.min(t, p.y - p.r - view.oy); b = Math.max(b, p.y + p.r + 1 - view.oy); }
-    l = Math.max(0, l); t = Math.max(0, t); r = Math.min(view.w, r); b = Math.min(view.h, b);
-    return r > l && b > t ? [l, t, r - l, b - t] : null;
+  /** The glow round a `tint` flame, baked once: its rings as px of light on nothing. */
+  function halo(tint) {
+    const key = 'glow|' + tint;
+    let b = pools.get(key);
+    if (b) { pools.delete(key); pools.set(key, b); return b; }
+    const [r, share] = GLOW.tints[tint], L = poolLevels(/** @type {any} */ ({ r, steps: GLOW.steps, rag: 1, squash: 1, seed: 4 })), c = doc.createElement('canvas'), g = c.getContext('2d'), color = rgbOf('light-' + tint);
+    c.width = L.w; c.height = L.h;
+    const img = g.createImageData(L.w, L.h);
+    for (let i = 0; i < L.at.length; i++) if (L.at[i]) { const q = share * Math.pow(L.at[i] / GLOW.steps, 1.6), j = i * 4; for (let k = 0; k < 3; k++) img.data[j + k] = Math.round(255 * color[k] * q); img.data[j + 3] = 255; }
+    g.putImageData(img, 0, 0);
+    b = { c, r: L.r, ry: L.ry };
+    pools.set(key, b);
+    return b;
   }
 
   /** Building `d`'s dark panes as lit glass, baked from its own art so its bars and frames stay. */
@@ -118,10 +133,14 @@ export function createLightPaint({ doc, tone, art, restored }) {
       const points = (map.lights || []).map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint }));
       let baked = 0;
       for (const p of poolsOf({ map, state, sprites: [], points, view, T, dusk: Math.min(1, state.hour || 0) })) {
-        if (pools.has(keyOf(p, map))) continue;
-        if (baked && !more()) return false;
-        pool(p, map, T);
-        baked++;
+        /* a town's lamps breathe on one beat: baked at one size only, their first beat made a dozen pools in one frame */
+        for (const r of (map.kind === 'town' && p.breath) || [p.r]) {
+          const q = { ...p, r };
+          if (pools.has(keyOf(q, map))) continue;
+          if (baked && !more()) return false;
+          pool(q, map, T);
+          baked++;
+        }
       }
       return true;
     },
@@ -138,13 +157,13 @@ export function createLightPaint({ doc, tone, art, restored }) {
       if (c) { g.globalAlpha = dusk * (d.alpha == null ? 1 : d.alpha); g.drawImage(c, d.x - view.ox, d.y - view.oy); g.globalAlpha = 1; }
     },
     mask(light, view, map, T) {
-      const box = boxOf(light.pools, view), m = pooled.g;
-      if (!box) return;
+      const boxes = boxesOf(light.pools, view), m = pooled.g;
+      if (!boxes.length) return;
       fit(pooled.c, view);
       m.globalCompositeOperation = 'source-over';
       m.globalAlpha = 1;
       m.fillStyle = css([0, 0, 0]);
-      m.fillRect(...box);
+      for (const [x, y, w, h] of boxes) m.fillRect(x, y, w, h);
       m.globalCompositeOperation = 'lighten';
       for (const p of light.pools) {
         const b = pool(p, map, T);
@@ -154,24 +173,24 @@ export function createLightPaint({ doc, tone, art, restored }) {
       m.globalAlpha = 1;
     },
     light(g, light, view) {
-      const box = boxOf(light.pools, view);
-      if (box) {   // the picture before the sky: the frame is opaque, so nothing of what was here is left
-        const [x, y, w, h] = box;
+      const boxes = boxesOf(light.pools, view);
+      if (boxes.length) {   // the picture before the sky: the frame is opaque, so nothing of what was here is left
         fit(copy.c, view);
         copy.g.globalCompositeOperation = 'source-over';
-        copy.g.drawImage(g.canvas, x, y, w, h, x, y, w, h);
+        for (const [x, y, w, h] of boxes) copy.g.drawImage(g.canvas, x, y, w, h, x, y, w, h);
         copy.g.globalCompositeOperation = 'multiply';
-        copy.g.drawImage(pooled.c, x, y, w, h, x, y, w, h);
+        for (const [x, y, w, h] of boxes) copy.g.drawImage(pooled.c, x, y, w, h, x, y, w, h);
       }
       if (light.sky.some((v) => v < 1)) {
         g.globalCompositeOperation = 'multiply';
         g.fillStyle = css(light.sky);
         g.fillRect(0, 0, view.w, view.h);
       }
-      if (box) {
-        const [x, y, w, h] = box;
+      if (boxes.length) {
         g.globalCompositeOperation = 'lighter';
-        g.drawImage(copy.c, x, y, w, h, x, y, w, h);
+        for (const [x, y, w, h] of boxes) g.drawImage(copy.c, x, y, w, h, x, y, w, h);
+        for (const p of light.pools) if (GLOW.tints[p.tint]) { const b = halo(p.tint); g.globalAlpha = p.k; const [fx, fy] = p.flame || [0, 0]; g.drawImage(b.c, p.x + fx - b.r - view.ox, p.y + fy - b.ry - view.oy); }
+        g.globalAlpha = 1;
       }
       g.globalCompositeOperation = 'source-over';
     },

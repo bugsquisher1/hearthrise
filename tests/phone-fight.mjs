@@ -42,6 +42,7 @@ const LOST = (qs) => qs.flatMap((q) => {
     return at && (e.contains(at) || at.contains(e)) ? [] : [q + ' lies under ' + (at ? at.className : 'nothing') + ' (' + box + ')'];
   });
 });
+const SEWER = (e) => { e.hunt.hunt_id = 'millrace_sewer'; };   // the Mill Cellar shows no Analyzer and no Report (iron-hud.css THE FIRST FIGHT)
 /* the menu's windows, and what must stand on the page of each. Talents, Hearth, Training and the Tower are not in this stub hero's menu: they are looked at by hand */
 const TOWN = (e) => {
   e.farm_land = { cap: 3, plot_level: 1, upgrade: { level: 2, gold: 510, farming: 5 }, plots: [0, 1].map((i) => ({ i, crop: 'turnip', ready: !i, ready_in_s: i * 9000, waterable: false, by: 0, by_name: 'Tyler' })) };
@@ -145,7 +146,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   }
   for (const [side, viewport] of Object.entries(SIZES)) {
     if (!runs('PF-2', 'PF-3', 'PF-4', 'PF-5')) break;
-    const { ctx, page, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } } });
+    const { ctx, page, errors } = await open({ viewport, touch: true, before: NEW, mutateEnv: SEWER, residue: { coach: { hidden: true } } });
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'))) { fails.push('PF-2 ' + side + ': the heroes and the hearth never came'); await ctx.close(); continue; }
     await page.waitForTimeout(600);
     const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };

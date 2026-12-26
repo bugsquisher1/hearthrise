@@ -2,15 +2,15 @@
   "id": "havora_gatehouse",
   "class": "hall",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "havora_gatehouse.png",
   "frame": [
-    510,
-    307
+    494,
+    298
   ],
   "anchor_px": [
-    255,
-    306
+    247,
+    297
   ],
   "footprint": [
     16,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "f2321dee-5f24-4a83-b8e9-3a3792a37880",
-    "seed": 501,
-    "size": [
-      576,
-      448
+    "tool": "generate-image-v2",
+    "image": "a3f1bda7-7250-4d61-bceb-9ee17d566283",
+    "seed": 1003,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_gatehouse-b.png"
   },
   "notes": "Havora's gatehouse (plan x75-90 y5-14, Blueprint v0.5 x2): central gate tower, open oak gates, two round towers, guard houses. It straddles the palisade (rows 8-9 meet its towers); heroes arrive in its yard to the south (stations.js gatehouse)."
 }

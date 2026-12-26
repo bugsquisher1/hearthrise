@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+# pw LETTER [n] : press what the gold ring stands on, n times, printing it and the tip on screen
+import subprocess,sys,json,time
+L=sys.argv[1]; n=int(sys.argv[2]) if len(sys.argv)>2 else 1
+JS="(()=>{const e=[...document.querySelectorAll('[data-coach-ring]')].find(x=>x.getClientRects().length);const b=e&&e.getBoundingClientRect();return {tip:[...document.querySelectorAll('.hs-pointer')].filter(x=>x.getClientRects().length).map(x=>x.innerText.replace(/\\n+/g,' / ')).join(' || '),ring:e?[Math.round(b.x+b.width/2),Math.round(b.y+b.height/2),e.innerText.replace(/\\n+/g,' ').slice(0,40)]:null}})()"
+def play(*a): return subprocess.run(['./play',L,*a],capture_output=True,text=True).stdout
+for i in range(n):
+    o=play('eval',JS)
+    try: d=json.loads(o[o.index('{'):])
+    except Exception: print(o[:300]); break
+    print(d)
+    if not d['ring']: break
+    o=play('click',str(d['ring'][0]),str(d['ring'][1]),'--think','x','--because','dev'); print(o.split('\n')[1]); time.sleep(.6)

@@ -1,0 +1,265 @@
+{
+ "rot": {
+  "object": "4a0f3e5a-a494-46e6-a226-e02941af581c",
+  "job": "95e4fb8f-53c2-4bb9-b70b-3720383c3cd5",
+  "words": "A small hunched creature of packed gray snow with a long beard of white icicles, pale eyes, short thick arms, one hand raised holding one jagged lump of ice.",
+  "seed": 823,
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "7527becb-e937-4898-a2c9-bf9643d1be35",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "3b1cf7cc-6fba-4e06-95fd-d3ccd7471d6e",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "f909d64c-2290-41ba-bde2-053e419464fc",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "e7708926-e972-4041-815a-f5ba4a70e32b",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "d85fd8fc-2d88-4297-b163-6fb0b2954579",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "7f6d9eee-7727-4138-a8c0-3d3bdbc33fa0",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "66e4ab03-b6f8-4ff0-82ae-9891285f0b58",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "e1109fcc-97fb-46b5-95a1-ce3ee8f14ebb",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "f8093d86-22fa-4145-8a9e-6286bbbdc98d",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "69ac7e40-d324-49ab-828c-a6714d5865b7",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "4ed75c48-e773-4236-809a-c2d3623402e9",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "c63798ba-7b49-4c84-b507-54291e9a8653",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "a3c0f70b-478e-49fa-bc6f-f769784667d0",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "80e36ef9-f2c7-4234-a6b8-641376edf30d",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "31aed634-dd80-4c59-bd8f-8f48c16fa225",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "cb339664-f03a-404c-a382-31755acbc7ad",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "2dbf5c0f-5444-43cd-a609-fda03a0e7783",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "0b7f6a1a-98f9-4b59-af28-0e25fafef75c",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "7098a87a-2288-42f9-95cc-7508ecaec92d",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "41a06dc8-f780-429d-92e7-b12ab634e1d2",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "e04c3250-4023-4895-9406-cd075239c147",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "f5a5bbc1-12f7-4e4f-b7d5-a0eee79b830b",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "e0776d26-bebf-4c89-ba3e-194734666694",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "c3b09f38-ab38-429b-b175-1034d038628e",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "500133ec-b34a-41e3-b397-69a980ff6ad4",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "d8d73484-bbf0-469e-9f63-63879bf49459",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "001c4e8c-29e0-4e38-9cb2-5fb7653ab227",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "c78ccaea-bf43-4578-9ae9-b8266750d243",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "73e3d691-2481-4377-934e-ca87b3c1fa3c",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "397f4067-64f2-440b-9828-a9d1f854c320",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "2a6c0bf4-1e4c-49d1-a1bb-7aaa82eea16f",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "09993159-5d40-4bd6-859f-623cb4f8f00f",
+  "usage": 1
+ },
+ "death south": {
+  "job": "ba62a797-9bbb-484d-acde-1d9d276b2fff",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "efd6b370-9f49-48e8-9ed2-5b8d6d6a7588",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "86a2fd0d-ed5b-46f6-be09-e058953f1dea",
+  "usage": 1
+ },
+ "death east": {
+  "job": "e1956e81-848a-45f2-9839-1b49735b9f37",
+  "usage": 1
+ },
+ "death north": {
+  "job": "1c6f6664-1a9a-43a9-8919-ed32bde2fbd0",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "b7e3a045-644b-44c9-b2ad-90ede53df2a9",
+  "usage": 1
+ },
+ "death west": {
+  "job": "b2db4f6a-3f37-4b3d-9e07-1269416a174a",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "b8496660-d767-49df-adb6-3a2b9048b86c",
+  "usage": 1
+ },
+ "death.4 south-east": {
+  "job": "b04026a5-2f46-4767-bfbd-ef801069a231",
+  "usage": 1
+ },
+ "death.4 north-east": {
+  "job": "3c3b0f39-83de-4bb6-956b-8d38fa96237a",
+  "usage": 1
+ },
+ "death.4 east": {
+  "job": "757819c2-09dc-4037-9611-e62aded2bd51",
+  "usage": 1
+ },
+ "death.4 north": {
+  "job": "90a6d207-d39e-4cd4-a63e-bd6f23a7599d",
+  "usage": 1
+ },
+ "death.4 south": {
+  "job": "87baaaaf-f0c1-4b44-8af7-d08450cd81c0",
+  "usage": 1
+ },
+ "death.4 north-west": {
+  "job": "e4e36ace-3a2f-4f5e-b56c-c2d4277c46c8",
+  "usage": 1
+ },
+ "death.4 west": {
+  "job": "e5ad17e9-ba63-4d5b-bf28-feeb1df5dfa2",
+  "usage": 1
+ },
+ "death.4 south-west": {
+  "job": "6c0e8115-ed84-4382-8060-9339a9610736",
+  "usage": 1
+ },
+ "walk.4 north-east": {
+  "job": "aa6eec9e-9af9-48e5-bec1-262d8b37707e",
+  "usage": 1
+ },
+ "walk.4 south-east": {
+  "job": "16f80d7d-019d-4533-ae10-5fa61e429065",
+  "usage": 1
+ },
+ "walk.4 north": {
+  "job": "e5c0801e-78e2-4d65-aee2-43318a4aca97",
+  "usage": 1
+ },
+ "walk.4 south": {
+  "job": "2f8b9f4f-8faa-44e4-abf1-b8207b092e6f",
+  "usage": 1
+ },
+ "walk.4 north-west": {
+  "job": "9dde2485-b6bb-484b-ab52-ecb29d38a183",
+  "usage": 1
+ },
+ "walk.4 east": {
+  "job": "14210f84-2481-46ce-b041-c7b7c238153d",
+  "usage": 1
+ },
+ "walk.4 west": {
+  "job": "8d43fd53-3735-4eb6-bb2c-bfa36b33f08b",
+  "usage": 1
+ },
+ "walk.4 south-west": {
+  "job": "c207af62-9d63-467c-bca1-644402341530",
+  "usage": 1
+ },
+ "attack.4 south-east": {
+  "job": "785f0363-eb89-4d4e-8657-96e27ef5bccc",
+  "usage": 1
+ },
+ "attack.4 south": {
+  "job": "8b751ccb-76f9-4979-ac2d-f3e8c950f313",
+  "usage": 1
+ },
+ "attack.4 east": {
+  "job": "695129da-3328-4612-abe7-35e1aac68635",
+  "usage": 1
+ },
+ "attack.4 north-east": {
+  "job": "aed5ffdd-673a-438a-85e3-2c024dce88a2",
+  "usage": 1
+ },
+ "attack.4 north": {
+  "job": "602d3c4f-be1f-46ef-9307-0af316450cf5",
+  "usage": 1
+ },
+ "attack.4 west": {
+  "job": "e0486e61-1958-436d-83ab-570967661ab7",
+  "usage": 1
+ },
+ "attack.4 north-west": {
+  "job": "53ef255d-5ee7-41c1-a9ce-ea47eeb6bc43",
+  "usage": 1
+ },
+ "attack.4 south-west": {
+  "job": "21f23f40-17d9-4159-b4c8-87ca6909c492",
+  "usage": 1
+ }
+}

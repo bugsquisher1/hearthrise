@@ -44,7 +44,7 @@ export function contents(k, box, o) {
   const head = (words, count) => k.el('div', 'bk-group', k.el('span', '', words), k.el('span', '', count));
   const creature = (id) => {
     const c = lib.creatures.get(id), known = rec.known(id), kills = rec.kills(id), rank = rec.rank(id);
-    const pips = rec.log && known && k.el('span', 'bk-pips' + (rank >= MASTERY.length ? ' is-all' : ''), ...MASTERY.map((_, i) => k.el('i', rank > i ? 'is-on' : '')));
+    const pips = rec.log && known && (rank > 0 || !c.once) && k.el('span', 'bk-pips' + (rank >= MASTERY.length ? ' is-all' : ''), ...MASTERY.slice(0, c.once ? rank : MASTERY.length).map((_, i) => k.el('i', rank > i ? 'is-on' : '')));
     return row(['bestiary', id], c.name, { pic: headOf(k.doc, id, known ? 'color' : 'blot'), under: rec.ready.includes(id) ? t('book.title_waits') : (c.boss ? t('book.boss') + ', ' : '') + t('book.level_n', { level: whole(c.level) }), waits: rec.ready.includes(id), faint: !known, count: rec.log && known ? whole(kills) : '', pips });
   };
   const ground = (id) => { const g = lib.grounds.get(id); return row(['grounds', id], g.name, { count: span(g.band) }); };

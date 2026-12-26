@@ -14,19 +14,20 @@
 //
 // THE STORE'S RUNES (supply-basics.js, one a family a tier) are the Chalked tablet in plain stone: every
 // colour mapped by its lightness onto the shadow and stone ramps, so the basic rune reads as the
-// crafted one without its colour; a deeper one carries its tier's numeral (the rune ladder, 2026-11-05,
-// no generations). The Chalked partner is written only when the family has none (plain_fire_rune.png
-// was drawn by hand before this tool and is kept).
+// crafted one, with only the carved mark in a dull shade of its element (icon audit, 2026-12-25: six gray runes were told
+// apart by their marks alone); a deeper one carries its tier's numeral (the rune ladder, 2026-11-05, no generations).
 // The Ice and Poison Chalked tablets were recoloured once from the old Chaos and Death Rune tablets
 // (frost and venom ramps on the mark); every other Chalked tablet is its family's old rune icon.
 //
-//   node tools/world-art/rune-icons.mjs           write the deeper tiers and their store runes (and any missing Plain) of every crafted family
+//   node tools/world-art/rune-icons.mjs           write the deeper tiers and their store runes of every crafted family
 //   node tools/world-art/rune-icons.mjs --check   exit 1 when a written tier icon differs from a fresh one
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePNG, encodePNG } from './png.mjs';
+import { snapTo } from './lock.mjs';
+import { PALETTE } from './palette.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -67,7 +68,10 @@ export function stamp(base, n) {
 const PLAIN = Object.freeze(['#0b0a0c', '#17141a', '#231d1f', '#2f2723', '#3a3a3e', '#4f4e52', '#6a6865', '#8a867d', '#aaa49a'].map(rgb));
 const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 
-/** `base` in plain stone: every opaque pixel onto PLAIN by its lightness among the tablet's own colours. */
+/* The top face's middle, where the mark is cut, and how much of its own colour it keeps in plain stone. */
+const inMark = (x, y) => Math.abs(x - 15.5) / 10 + Math.abs(y - 12) / 7 < 1, KEEP = 0.62;
+
+/** `base` in plain stone: every opaque pixel onto PLAIN by its lightness among the tablet's own colours; the mark keeps a dull shade of its element. */
 export function plain(base) {
   const out = { width: base.width, height: base.height, data: Uint8Array.from(base.data) };
   let lo = Infinity, hi = -Infinity;
@@ -75,9 +79,11 @@ export function plain(base) {
   for (let i = 0; i < out.data.length; i += 4) {
     if (!out.data[i + 3]) continue;
     const k = hi > lo ? Math.round(((lum(out.data, i) - lo) / (hi - lo)) * (PLAIN.length - 1)) : 0;
-    [out.data[i], out.data[i + 1], out.data[i + 2]] = PLAIN[k];
+    const own = [out.data[i], out.data[i + 1], out.data[i + 2]], p = i / 4, x = p % out.width;
+    const c = inMark(x, (p - x) / out.width) ? own.map((v, n) => v * KEEP + PLAIN[k][n] * (1 - KEEP)) : PLAIN[k];
+    [out.data[i], out.data[i + 1], out.data[i + 2]] = c;
   }
-  return out;
+  return snapTo(out, PALETTE);
 }
 
 async function main() {
@@ -92,7 +98,7 @@ async function main() {
     const base = decodePNG(readFileSync(src));
     const store = BASIC_SUPPLIES.find((b) => b.partner === runeId(f, 1));
     const storeFile = store ? join(ROOT, 'assets', 'icons-bundle', 'pixel', 'supplies', store.id + '.png') : null;
-    if (!check && storeFile && !existsSync(storeFile)) { writeFileSync(storeFile, encodePNG(plain(base))); console.log('wrote supplies/' + store.id + '.png'); }
+    if (!check && storeFile) { writeFileSync(storeFile, encodePNG(plain(base))); console.log('wrote supplies/' + store.id + '.png'); }
     for (const t of RUNE_TIERS.slice(1)) {
       const file = join(DIR, runeId(f, t.tier) + '.png');
       const png = encodePNG(stamp(base, t.tier));

@@ -123,7 +123,7 @@ import { CLASSES, MANIFEST_VERSION, FACINGS, READABLE } from '../src/data/world/
 import { spawnFloorLuminance, frameRing, contrast } from '../tools/world-art/ring-contrast.mjs';
 import { PALETTE_ID, RAMPS } from '../tools/world-art/palette.mjs';
 import { restyle, restyleProblems, LINE } from '../tools/world-art/restyle.mjs';
-import { style1Findings, reachableRefs, codeSets, RETIRED_SETS } from '../tools/world-art/style1.mjs';
+import { isPaintedGround, style1Findings, reachableRefs, codeSets, RETIRED_SETS } from '../tools/world-art/style1.mjs';
 import { readSidecars, listSets, setGrid, framesOf } from '../tools/world-art/build.mjs';
 /* every set the renderer can load, on any art grid (the sandbox's hd64 set loads on its first entry) */
 import { LOADED_SETS as ATLAS_SETS, MASK_SETS, KEY_SETS, HERO_SETS, WORN_SETS } from '../src/data/world/atlas-sets.js';
@@ -133,7 +133,7 @@ import { OUTFITS, OUTFIT_VERSIONS } from '../src/data/hunt-outfits.js';
 import { HELD } from '../tools/world-art/outfit-masks.mjs';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { HUNT_ART_ALIAS } from '../src/data/monster-art.js';
-import { effectIds, DEATH_FX, PROJECTILE } from '../src/data/hunt-vfx.js';
+import { effectIds, DEATH_FX, HIT_FX, PROJECTILE } from '../src/data/hunt-vfx.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
 import { clipFacing } from '../src/world/core/facing.js';
@@ -187,9 +187,9 @@ const REQUIRED = {
   slime: { set: 'hunt', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
   hive_wasp: { set: 'mill', class: 'vermin_flier', anims: ['idle', 'walk'], dirs: FACINGS },
   // Wickstead's rat, wasp and spider, each its own drawing (the live-ground contract checks the blow and fall)
-  granary_rat: { set: 'stead', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
+  granary_rat: { set: 'stead', class: 'hound', anims: ['idle', 'walk'], dirs: FACINGS },
   barn_wasp: { set: 'stead', class: 'vermin_flier', anims: ['idle', 'walk'], dirs: FACINGS },
-  barn_spider: { set: 'stead', class: 'vermin', anims: ['idle', 'walk'], dirs: FACINGS },
+  barn_spider: { set: 'stead', class: 'hound', anims: ['idle', 'walk'], dirs: FACINGS },
   loot_bag: { set: 'mill', class: 'clutter', anims: ['idle'], dirs: PROP },
   // town stations: combat at the mill hatch, gather at the woodpile, artisan at the anvil;
   // the crier speaks from the notice board
@@ -221,14 +221,14 @@ const REQUIRED = {
     .map(([id, cls]) => [id, { set: 'sewerfolk', class: cls, anims: ['idle', 'walk'], dirs: FACINGS }])),
   // the Meadowbrook Thicket's wolves and the Coppercap Warrens' goblins (2026-10-18): idle, walk and the
   // blow (choreo.js `attack`) in all eight facings, the fall (`death`) in the four cardinals
-  ...Object.fromEntries([['gray_whelp', 'forest', 'vermin'], ['gray_wolf', 'forest', 'vermin'], ['briarcoat_wolf', 'forest', 'vermin'],
-    ['dire_gray', 'forest', 'beast'], ['grayjaw', 'forest', 'beast'], ['goblin_scavenger', 'warren', 'vermin'], ['goblin_skulker', 'warren', 'vermin'],
-    ['goblin_digger', 'warren', 'vermin'], ['hobgoblin_foreman', 'warren', 'character'], ['chief_coppercap', 'warren', 'brute'],
+  ...Object.fromEntries([['gray_whelp', 'forest', 'vermin'], ['gray_wolf', 'forest', 'beast'], ['briarcoat_wolf', 'forest', 'beast'],
+    ['dire_gray', 'forest', 'beast_wide'], ['grayjaw', 'forest', 'miniboss'], ['orchard_boar', 'forest', 'beast_wide'], ['goblin_scavenger', 'warren', 'hound'], ['goblin_skulker', 'warren', 'hound'],
+    ['goblin_digger', 'warren', 'hound'], ['hobgoblin_foreman', 'warren', 'brute_wide'], ['chief_coppercap', 'warren', 'champion'],
     /* Mosslight Glade's five (lane b-mosslight-art, 2026-10-22) */
-    ['carrion_crow', 'glade', 'vermin_flier'], ['glade_poacher', 'glade', 'character'], ['walking_vine', 'glade', 'vermin'],
-    ['goblin_sluicer', 'glade', 'vermin'], ['rook_poacher', 'glade', 'character'],
+    ['carrion_crow', 'glade', 'great_flier'], ['glade_poacher', 'glade', 'brute'], ['walking_vine', 'glade', 'brute'],
+    ['goblin_sluicer', 'glade', 'hound'], ['rook_poacher', 'glade', 'champion'],
     /* Wickstead's Turncoat */
-    ['turncoat', 'stead', 'character']]
+    ['turncoat', 'stead', 'brute']]
     .map(([id, set, cls]) => [id, { set, class: cls, anims: ['idle', 'walk', 'attack'], dirs: FACINGS, also: { death: UNIT } }])),
   // the ground scenery once drawn as gather nodes (cut with the nodes, 2026-11-29; the sprites stay as map props): a full and a spent sprite each
   ...Object.fromEntries([['mb_hollow_oak', 'sapling'], ['mb_hollow_oak_stump', 'wreck'], ['mb_oak_stump', 'wreck'], ['mb_pine_stump', 'decal'],
@@ -420,7 +420,9 @@ function kitInput(atlases, over = {}) {
   const groundSource = (tid) => {
     const a = atlases.find((x) => x.manifest.terrain[tid]);
     const f = a && join(ROOT, ART_DIR, a.manifest.set, tid + '.json');
-    return f && existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).pixellab || {} : null;
+    if (!f || !existsSync(f)) return null;
+    const sc = JSON.parse(readFileSync(f, 'utf8'));
+    return isPaintedGround(sc) ? { byRule: true } : sc.pixellab || {};
   };
   return { kits: over.kits || REGION_KITS, signatureMax: SIGNATURE_MAX, maps: over.maps || GROUND_MAPS, sprites, groundSource,
     loadedSets: ATLAS_SETS, retiredSets: RETIRED_SETS, classes: CLASSES };
@@ -517,13 +519,27 @@ function plantedUnits(units, count, w = 64, h = 64) {
 }
 
 /* COMBAT EFFECTS (lane/art-gen-1209-combat): every effect the hunt table names ships in the vfx set; every monster family that
-   can die has its own death burst; every arrow the shop sells flies its own head. Inputs are plain so --selftest can plant. */
+   can die has its own death burst; every arrow the shop sells flies its own head; a boss's blow, which can land on the whole
+   party at once, never hides them (the Rat King's did, 2026-12-25). Inputs are plain so --selftest can plant. */
+const HERO_BOX = [25, 38], COVER_MAX = 0.5;   // a hero's body, art px, and the most of it one frame of that blow may cover
+function heroCover(id) {
+  const side = JSON.parse(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.json'), 'utf8')), im = decodePNG(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.png')));
+  const [w, h] = side.frame, [bw, bh] = HERO_BOX, x0 = (w - bw) >> 1, y0 = (h - bh) >> 1;
+  let most = 0;
+  for (let f = 0; f * w < im.width; f++) {
+    let n = 0;
+    for (let y = Math.max(0, y0); y < Math.min(h, y0 + bh); y++) for (let x = Math.max(0, x0); x < Math.min(w, x0 + bw); x++) if (im.data[(y * im.width + f * w + x) * 4 + 3]) n++;
+    most = Math.max(most, n / (bw * bh));
+  }
+  return most;
+}
 function combatFxFindings(seen, { ids = effectIds(), families = [...new Set(Object.values(MONSTERS).map((m) => m.family))].filter((f) => f && f !== 'Dummy'),
-  deathFamily = DEATH_FX.family, arrows = Object.keys(ITEMS).filter((k) => ITEMS[k].slot === 'ammo' && k.endsWith('_arrows')), ammo = PROJECTILE.ammo } = {}) {
+  deathFamily = DEATH_FX.family, arrows = Object.keys(ITEMS).filter((k) => ITEMS[k].slot === 'ammo' && k.endsWith('_arrows')), ammo = PROJECTILE.ammo, cover = heroCover(HIT_FX.boss) } = {}) {
   const out = [];
   for (const id of ids) if (!seen[id] || seen[id].set !== 'vfx') out.push(`combat-fx: "${id}" is named by src/data/hunt-vfx.js but is not a sprite of the vfx set`);
   for (const f of families) if (!deathFamily[f]) out.push(`combat-fx: monster family ${f} has no death burst (hunt-vfx.js DEATH_FX.family)`);
   for (const a of arrows) if (!ammo[a]) out.push(`combat-fx: arrow ${a} flies no art of its own (hunt-vfx.js PROJECTILE.ammo)`);
+  if (cover > COVER_MAX) out.push(`combat-fx: a boss's blow (${HIT_FX.boss}) covers ${Math.round(cover * 100)}% of the hero it strikes, at most ${COVER_MAX * 100}%`);
   return out;
 }
 
@@ -717,6 +733,10 @@ function selftest(atlases) {
   s1('a world sprite claiming a drawing script', 's1-source', planted({ class: 'barrel', drawn: 'tools/world-art/glance-spark.mjs' }));
   s1('a standing sprite claiming the season\'s script', 's1-source', planted({ class: 'tree', drawn: 'tools/world-art/season-art.mjs' }));
   s1('a building claiming the town-life script', 's1-source', planted({ class: 'lot', drawn: 'tools/world-art/town-life.mjs' }));
+  /* a floor painted by rule is one of the named, by its own script, and a floor */
+  s1('a floor nobody named, claiming a painter', 's1-source', planted({ class: 'terrain', painted: true, drawn: 'tools/world-art/cellar-ground.mjs' }));
+  s1('the Cellar\'s floor claiming another script', 's1-source', planted({ id: 'cellar_ground', class: 'terrain', painted: true, drawn: 'tools/world-art/town-life.mjs' }));
+  s1('a standing sprite under a painted floor\'s name', 's1-source', planted({ id: 'cellar_ground', class: 'barrel', painted: true, drawn: 'tools/world-art/cellar-ground.mjs' }));
   s1('a twin of art no set carries', 's1-source', planted({ class: 'fixture', drawn: 'tools/world-art/town-life.mjs', of: 'nokit/no_such_sprite' }));
   { const inp = style1Input(); oldSidecar(inp); const set = inp.atlasSets.find((x) => (inp.sidecars[x] || []).some((sc) => sc.id === 'barrel_old'));
     inp.sidecars[set] = inp.sidecars[set].concat([{ id: 'twin_old', class: 'barrel', style: 's1', drawn: 'tools/world-art/town-life.mjs', of: set + '/barrel_old', source: 'twin_old.png' }]);
@@ -750,7 +770,7 @@ function selftest(atlases) {
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [kit] ${kind} (kinds hit: ${[...kinds].join(', ') || 'none'})`); }
   };
   kitCase('the Glade placing a Barrow March prop (another region\'s kit)', 'place', { maps: placing('mosslight_glade', 'hf_pikes_fallen') });
-  kitCase('Wickstead placing the Warrens\' throne (another ground\'s signature)', 'signature', { maps: placing('wickstead', 'cw_throne') });
+  kitCase('Wickstead placing the Warrens\' melting pot (another ground\'s signature)', 'signature', { maps: placing('wickstead', 'cw_melting_pot') });
   kitCase('Wickstead placing a variant of the Sewer\'s signature', 'signature', { maps: placing('wickstead', 'grate_bridge_short') });
   kitCase('a ground with three signature pieces', 'shape', { kits: withGh((k) => ({ grounds: { ...k.grounds, wickstead: { family: 'meadow', signature: ['a_one', 'a_two', 'a_three'] } } })) });
   kitCase('a hunting ground no region claims', 'region', { kits: withGh((k) => ({ grounds: Object.fromEntries(Object.entries(k.grounds).filter(([g]) => g !== 'mosslight_glade')) })) });
@@ -1045,8 +1065,8 @@ function selftest(atlases) {
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  /* [combat-fx]: a named effect missing from the vfx set, a family with no burst, an arrow with no art; the shipped tree is the control */
-  const FX_MUTANTS = 3;
+  /* [combat-fx]: a named effect missing from the vfx set, a family with no burst, an arrow with no art, a boss's blow drawn over the whole hero; the shipped tree is the control */
+  const FX_MUTANTS = 4;
   {
     const seenFx = {};
     for (const { manifest: m } of atlases) if (!KEY_SETS[m.set]) for (const id of Object.keys(m.sprites)) seenFx[id] = { set: m.set };
@@ -1056,6 +1076,7 @@ function selftest(atlases) {
       ['an effect the table names that no atlas holds', { ids: [...effectIds(), 'fx_no_such_burst'] }],
       ['a monster family with no death burst', { deathFamily: { ...DEATH_FX.family, Vermin: undefined } }],
       ['an arrow that flies no art of its own', { ammo: { ...PROJECTILE.ammo, rune_arrows: undefined } }],
+      ["a boss's blow that hides the hero it strikes", { cover: 0.97 }],
     ];
     for (const [name, over] of cases) {
       if (combatFxFindings(seenFx, over).length) console.log(`  ✓ ${name}: caught by [combat-fx]`);

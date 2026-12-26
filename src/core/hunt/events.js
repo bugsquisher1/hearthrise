@@ -42,7 +42,8 @@ export const EVENT_TYPES = Object.freeze({
      clearing it). The stair opens; the next room stands TOWER_RULES.stairMs later. */
   floor: Object.freeze(['floor', 'by']),
   /* monster-spells.js: a monster's telegraphed area spell. `spell` STARTS its mark: the shape (shapes.js kind, origin x, y,
-     aim offset dx, dy, r, len) and the windup `ms` it lands after (marks.js markTiles: the tiles to draw, the server's own).
+     aim offset dx, dy, r, len) and the windup `ms` it lands after (marks.js markTiles: the tiles to draw, the server's own). `firm`: a boss's cast no
+     interrupt ends.
      `spell_end` CLOSES it: why 'landed' (hits: the heroes struck), 'killed' or 'reset' (the caster fell or left the fight), 'countered',
      'interrupted' (a hero's Stagger ended it) or 'parried' (it landed on a Parried caster: nothing, a `miss` with parried on each).
      A MEND (shape 'mend') names the packmate it lands on as `t`, at its tile, and marks nothing; its landing is a `heal` naming

@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG } from './png.mjs';
+import { CLASSES } from '../../src/data/world/art-budget.js';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -33,8 +34,11 @@ function idleRows(sc) {
   return out;
 }
 
+/** The frame a sidecar's sheet is cut in: its class's (a wide body is 96 x 72, not a hero's 64 x 64). */
+const frameOf = (sc) => sc.frame || (CLASSES[sc.class] || CLASSES.character).frame;
+
 /** Hold the legs of every idle frame on its still; returns the pixels it changed. */
-export function holdLegs(sheet, sc, fw = 64, fh = 64) {
+export function holdLegs(sheet, sc, fw = frameOf(sc)[0], fh = frameOf(sc)[1]) {
   const knee = sc.anchor_px[1] - KNEE_ROWS;
   let moved = 0;
   for (const { row, n } of idleRows(sc)) for (let i = 1; i < n; i++) for (let y = knee; y < fh; y++) for (let x = 0; x < fw; x++) {

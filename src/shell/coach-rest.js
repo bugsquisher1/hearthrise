@@ -26,6 +26,14 @@ export function firstHourOf(cs) {
   const lv = cs ? levelOf(cs) : null;
   return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
 }
+/* THE FIRST THREE DAYS' TOWN ALWAYS SAYS WHAT IS NEXT (round 0, 2026-12-25: back in town at Level 7, one Got it left the screen with nothing to do until the
+   next Level): under this Level a Got it in town quiets nothing. A goal's own Got it still ends that goal for good (hunt-tutorial.js nextGoal `read`). */
+const FIRST_DAY_BELOW = 25;
+/** Is `cs` a hero of the first three days, standing in town? Display only. */
+export function firstTownOf(cs) {
+  const lv = cs ? levelOf(cs) : null, h = cs ? huntOf(cs) : null;
+  return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_DAY_BELOW && !(h && !h.ended);
+}
 /* A TIP LEFT ALONE GIVES WAY TO THE NEXT LESSON (played 2026-12-23: "Party Roles" folded unread, and Challenge, Distance and Equipment waited behind it for
    the whole first Sewer hunt). A card a read finishes that has had its open time under the hunt bar is passed by for the next PACED card, at that card's own
    moment; with none due it stays as its tab. The player's press on the tab still opens it. Per character, display scratch. */
@@ -88,4 +96,18 @@ export function noteCoachWindows(ctx) {
   const left = Object.assign({}, r);
   delete left.quiet; delete left.quietIn;
   return cs.setResidue('coach', left);
+}
+
+export const visitOf = (cs) => { const h = huntOf(cs); return (h && h.sessionId ? String(h.sessionId).slice(0, 56) : 'none') + (h && h.huntId && !h.ended ? ':in' : ':town'); };
+/* A NEW LEVEL IS A CHANGE (the designer's 2026-12-10 re-read: a Got it on Depth kept "Your recruits are ready" quiet for a whole Thicket hunt, Level 5 to
+   10 in 2 h 45 min, one visit): the quiet is this visit's at the server's Level, so a hunting day that climbs shows the card at the next Level */
+export const quietKey = (cs) => { const lv = levelOf(cs); return (visitOf(cs) + '.' + (lv ? lv.level : 0)).slice(-64); };
+/* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
+export const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === quietKey(cs); };
+/* the card a Got it raised waits for its own moment, and never holds back a PACED one behind it whose moment is now (round 0: food ran low and the Rat King
+   fell with nothing said, a quiet card standing in front) */
+export function pacedBehind(cs, card, without) {
+  const past = [];
+  for (let c = card; c && past.length < 12; c = without(past)) { if (c.paced && !quietOn(cs, c)) return c; if (past.includes(c.id)) return null; past.push(c.id); }
+  return null;
 }

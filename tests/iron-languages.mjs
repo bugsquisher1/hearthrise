@@ -145,6 +145,8 @@ const market = (s) => (body) => {
 /* In the page: the words under `sel` that run out of the box holding them (`clip`: a box that hides its overflow, else the element itself), and
    the pairs under `apart` whose drawn words meet. Words are measured by a Range, so a cell wider than its word is no fault; its height
    counts the face's own room over and under the letters, 4 px of it free. */
+/* the press stays in its column under the hero (2026-12-26: its place grows with its words since the column became .iv-ups, so no word is cut and the press hung 25 px out) */
+const PLACE = (q) => { const b = document.querySelector(q), at = b.closest('.iv-ups'); if (!at) return ['CONTROL: the press has no column']; const out = Math.round(b.getBoundingClientRect().right - at.getBoundingClientRect().right); return out > 4 ? ['the press hangs ' + out + ' px out of its column'] : []; };
 const FIT = ({ sel, apart }) => {
   const out = [], seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible';
   const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, name = (e) => e.textContent.trim().slice(0, 40);
@@ -262,7 +264,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(400);
           /* put up and measured in one step: the window's next patch takes the press away again (red on a busy machine, 2026-12-23) */
           const put = ([q, words]) => { const e = document.querySelector(q), b = e.querySelector('button'); e.classList.add('is-on'); b.textContent = words; };
-          say('IL-11', await page.evaluate('(' + put + ')(' + JSON.stringify([wear, lang === 'pt-BR' ? PT_WIDGETS.equip_upgrades : PL_WIDGETS.equip_upgrades]) + '), (' + FIT + ')(' + JSON.stringify({ sel: wear + ' > button' }) + ')')); await shot(page, 'inventory-' + lang + '-' + viewport.width);
+          say('IL-11', await page.evaluate('(' + put + ')(' + JSON.stringify([wear, lang === 'pt-BR' ? PT_WIDGETS.equip_upgrades : PL_WIDGETS.equip_upgrades]) + '), (' + FIT + ')(' + JSON.stringify({ sel: wear + ' > button' }) + ').concat((' + PLACE + ')(' + JSON.stringify(wear + ' > button') + '))')); await shot(page, 'inventory-' + lang + '-' + viewport.width);
         }
       }
       if (runs('IL-6')) {

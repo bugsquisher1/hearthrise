@@ -7,12 +7,12 @@
   "material": "native",
   "source": "havora_home_p02_still.png",
   "frame": [
-    378,
-    297
+    316,
+    250
   ],
   "anchor_px": [
-    189,
-    296
+    158,
+    249
   ],
   "footprint": [
     12,

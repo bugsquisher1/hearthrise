@@ -95,6 +95,7 @@ import { DRAW as NAMED_PIECE_ICONS } from '../tools/world-art/named-piece-icons.
 import { DRAW as LAST_POOL_PART_ICONS } from '../tools/world-art/last-pool-part-icons.mjs';
 import { DRAW as WORLD_BOSS_ICONS } from '../tools/world-art/world-boss-icons.mjs';
 import { DRAW as KLUB_ICONS } from '../tools/world-art/klappas-klub-icon.mjs';
+import { DRAW as BELLOWSMOUTH_ICONS } from '../tools/world-art/bellowsmouth-icon.mjs';
 import { DRAW as BANDED_ICONS } from '../tools/world-art/banded-weapon-icons.mjs';
 /* the ground caches' (lane/hunt-drops-3), cut from the world's own containers */
 import { DRAW as CACHE_ICONS } from '../tools/world-art/cache-icons.mjs';
@@ -111,7 +112,9 @@ import { SUPPLY_PICK_IDS, supplyPick } from '../tools/world-art/import-item-icon
 /* the Shop's food and drinks are picks too: each file holds exactly what the importer writes */
 const SUPPLY_PICK_ICONS = Object.freeze(Object.fromEntries(SUPPLY_PICK_IDS.map((id) => [id, () => id])));
 import { factionIcon } from '../tools/world-art/faction-icons.mjs';
-import { FACTION_ART } from '../src/data/item-art.js';
+import { FACTION_ART, SIGN_DIR, SIGN_OF } from '../src/data/item-art.js';
+import { STATUSES } from '../src/data/statuses.js';
+import { signOf } from '../src/shell/widgets/iron-effects.js';
 import { TITLE_ART } from '../src/shell/windows/character/title-art.js';
 import { titleBadge } from '../tools/world-art/import-title-badges-2026-12-06.mjs';
 import { TITLES } from '../src/data/titles.js';
@@ -123,6 +126,8 @@ const DIR = 'assets/icons-bundle/pixel/items';
 const SUPPLY = 'assets/icons-bundle/pixel/supplies';
 const HEADS = 'assets/icons-bundle/pixel/heads';
 const ABILITY = 'assets/icons-bundle/pixel/abilities';
+/* every sign a status effect or a task can ask for, and no other */
+const SIGN_ART = [...new Set([...Object.values(SIGN_OF), ...Object.keys(STATUSES).map((id) => signOf({ kind: 'status', id }).slice(SIGN_DIR.length, -4))])];
 const FACTION = 'assets/icons-bundle/pixel/factions';
 const TITLE = 'assets/icons-bundle/pixel/titles';
 /** The title badges' finish as checkDrawn's pair: each id "draws" itself, titleBadge finishes its pick. */
@@ -239,14 +244,15 @@ export function weaponKind(it) {
   if (it.weaponType === 'ranged') return it.discipline || (it.twoHanded ? 'bow' : 'crossbow');
   return it.discipline === 'scythe' ? 'scythe' : it.weaponType;   // (a Chain Scythe hits as an axe does)
 }
-/** id -> kind for every picture the looks and bowshape rules hold: the items but their cuts (the cuts rule has those), and the weapon Signatures. */
-export function weaponKinds(items, cutOf, signatures) {
+/** id -> kind for every picture the looks and bowshape rules hold: the items but their cuts (the cuts rule has those), and the weapon Signatures (`drops`, SIGNATURE_DROPS). */
+export function weaponKinds(items, cutOf, signatures, drops = {}) {
   const out = {};
   for (const [id, it] of Object.entries(items)) { const k = Object.hasOwn(cutOf, id) ? null : weaponKind(it); if (k) out[id] = k; }
   /* a Signature row says 'ranged' or 'magic'; its name says which */
   for (const [id, s] of Object.entries(signatures)) if (s.slot === 'cape' || s.slot === 'pants') out[id] = weaponKind(s);
+  else if (s.slot === 'weapon' && drops[id] && ['scythe', 'javelin', 'grimoire'].includes(weaponKind(items[drops[id].base]))) out[id] = weaponKind(items[drops[id].base]);   // (the kind its name never says)
   else if (s.slot === 'weapon') {
-    out[id] = s.weapon === 'ranged' ? (/crossbow/i.test(s.name) ? 'crossbow' : 'bow') : s.weapon === 'magic' ? (/wand/i.test(s.name) ? 'wand' : 'staff') : s.weapon;
+    out[id] = s.weapon === 'ranged' ? (/crossbow/i.test(s.name) ? 'crossbow' : 'bow') : s.weapon === 'magic' ? (/wand/i.test(id + s.name) ? 'wand' : 'staff') : s.weapon;
   }
   return out;
 }
@@ -313,7 +319,7 @@ export function checkCuts(dir, want) {
 }
 async function loadKinds() {
   const at = (p) => import(pathToFileURL(join(ROOT, p)).href);
-  return weaponKinds((await at('src/data/items.js')).ITEMS, (await at('src/data/gear-cuts.js')).CUT_OF, (await at('src/data/signatures.js')).SIGNATURES);
+  return weaponKinds((await at('src/data/items.js')).ITEMS, (await at('src/data/gear-cuts.js')).CUT_OF, (await at('src/data/signatures.js')).SIGNATURES, (await at('src/data/signatures.js')).SIGNATURE_DROPS);
 }
 const readLooks = () => JSON.parse(readFileSync(join(ROOT, LOOKS), 'utf8'));
 /** --looked id=kind ...: what a person saw, written down with the picture's pixels. */
@@ -565,11 +571,12 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), MOLD_ICON, moldImage), ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), KLUB_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
+  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), KLUB_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BELLOWSMOUTH_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), SUPPLY_PICK_ICONS, supplyPick), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),
+  ...checkIcons(join(ROOT, SIGN_DIR), SIGN_ART), ...checkDuplicates(join(ROOT, SIGN_DIR), SIGN_ART, []),
   ...checkTitleList(TITLE_ART), ...checkIcons(join(ROOT, TITLE), TITLE_ART), ...checkDuplicates(join(ROOT, TITLE), TITLE_ART, []),
   ...checkDrawn(join(ROOT, TITLE), TITLE_DRAW, titleBadge)];
-report(`pixel-icons: ${ids.length} items + ${supplyIds.length} supplies + ${headIds.length} heads + ${FACTION_ART.length} faction icons + ${TITLE_ART.length} title badges`, findings);
+report(`pixel-icons: ${ids.length} items + ${supplyIds.length} supplies + ${headIds.length} heads + ${FACTION_ART.length} faction icons + ${TITLE_ART.length} title badges + ${SIGN_ART.length} signs`, findings);
 process.exit(findings.length ? 1 : 0);

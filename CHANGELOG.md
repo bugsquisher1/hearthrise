@@ -5,7 +5,28 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
-## v0.3.52 — 2026-12-26 (Every Weapon Drops)
+## v0.3.52 — 2026-12-26 (New Moves and Signatures)
+
+**Nine new moves.** Every weapon now has a big one. Eight are new Talents, one for each weapon, and no hero loses points for them. The ninth is on Updraft, a new Signature wand from the Greenfire Smelter.
+- **Hammerfall (Hammer):** you leap up to 6 tiles into the enemies and Stun them.
+- **Let It Fly (Dual Axes):** both axes fly out at every enemy around you and hit again on the way back.
+- **Through the Ranks (Sword):** you dash through up to 3 enemies and back.
+- **Bowled Over (Crossbow):** a bolt bursts and launches the enemies around its target.
+- **Short Fuse (Bow):** your arrows stay in their targets, then explode one after another.
+- **Tear Loose (Javelin):** your javelins tear loose and fly back to you, hitting again.
+- **Breaking Wave (Staff):** your healing sends out a wave that damages and Stuns enemies.
+- **Loose Binding (Grimoire):** when an enemy you cursed dies, your curses move to the next one.
+- **Updraft (Wand):** Fireball lifts the enemies around it and pulls them into the blast.
+
+**Every weapon can interrupt.** One or more abilities of each weapon now stop an enemy's current attack or spell. A boss can't be interrupted more than 2 times in a row.
+
+**Six new Signatures.** Two each for the Chain Scythe, the Javelin and the Grimoire: Hobb's Come-Along, Sower's Regret, The Gatekeeper's Answer, The Old Splinter, Next of Kin and The Hag's Long List.
+
+**Shield Throw for tanks.** From Melee 30, a hero with a shield can hit an enemy up to 7 tiles away, interrupt it, Stun it and turn it away from an ally. A tank on the Basic Setup uses it at once, in a hunt already running too. Enemy Attacking, a new rule on the action bar, uses an ability when an enemy goes for your ranged heroes.
+
+**Bonuses add up in full.** Some bonuses were held to a limit no screen showed. Traits worn together, food, marks on enemies and the World Boss bonus now count in full, and the Damage tab shows their total.
+
+**Stronger Traits.** Most Traits that work only some of the time are twice as strong.
 
 **Every weapon can drop for every hero.** Hunts now drop plain weapons, shields and spellbooks of every kind, not only the kind your heroes hold. The other kinds are rarer, about one in five of the usual chance. Meadowbrook Thicket and Wickstead drop all ten Iron weapons.
 
@@ -19,7 +40,11 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Depth Limit up to 35.** On Bold you can raise a party's Depth Limit from 25 to 35. Past Depth 25 is dangerous and heroes can die there, and going deeper doesn't always pay more. The limit stays at 25 until you raise it.
 
-**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Road Talents each add damage. Their cards show how much.
+**A new tutorial.** The first day now teaches the game one step at a time. In the Mill Cellar a new hero spends a Talent Point, adds food and picks abilities, then the party fights the Gnawler and learns to interrupt his bite. In town come gear, cooking and tasks, then the first hunt in The Sewer. Select the Mill Cellar in Hunts and press Replay Tutorial to read it again.
+
+**A better start.** In the Mill Cellar and The Sewer, your first helmet, legs and boots and your first three Talents each add damage. Their cards show how much.
+
+**Roads are now Talent Trees.** Only the name changed. Road Points are now Tree Points.
 
 **Past a ground's Levels.** The pay of a hunting ground drops more slowly once a hero is above its last Level.
 
@@ -34,6 +59,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 **Marks on every piece of gear.** Each square shows the Item Level, a green arrow for an upgrade and a hero's face when it is an upgrade for someone else. Spare gear is dimmed. The Gear tab explains every mark.
 
 **Compare two items side by side.** Compare replaces Trade-off in Item Details, the Shop, All Heroes and the Hunt Report. It shows both items in full, with the change in hits.
+
+**Open all your caches at once.** On a computer, the Cache window shows every hero's caches, and Open All opens them one after another. Click a reward to keep it and the next cache opens. Gear names the hero it is an upgrade for. Each cache is paid for as it opens, with no second question.
 
 **Lock your Rares.** Lock Item works on Rares and better. A locked item can't be sold, given away, broken down or changed until you unlock it. You can still equip and store it.
 
@@ -53,23 +80,41 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Updates load on their own.** Leave the game open during an update and the new version loads when you come back. Your hunts keep running. If you left a window open, press Reload at the top of the screen.
 
-**New monsters in The Sewer.** The Sewer's monsters and the Rat King have new art and animations, and so does the Rat in the Mill Cellar. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+**New monsters on sixteen hunting grounds.** Dozens of monsters have new art and animations, from the Rat in the Mill Cellar and the Rat King to Krell's Hold. A shield that is up shows as four small shields around the hero. Hits, heals and other effects are easier to see.
+
+**Twelve hunting grounds redrawn.** The Mill Cellar, The Sewer, Coppercap Warrens and Greenfire Smelter have new floors, walls and rooms, and The Sewer and Coppercap Warrens are brighter. Wickstead, Meadowbrook Thicket, Mosslight Glade, Hask's Ford, The Icehouse, The Slake and Quickthorn Maze have new ground. Bellstone Cut is a stepped stone quarry around a flooded pit.
+
+**Melee hits look stronger.** Each swing now has an arc or a ring, with sparks, and pushes the enemy back for a moment. The tank's hits are the biggest. Only the look changed, not the damage.
+
+**Damage numbers no longer overlap.** In a crowded fight every number has its own spot and stays there until it fades.
 
 **New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.
 
 **Calmer combat effects.** Settings has new choices under Effects: Combat Effects (Full, Reduced or Minimal), Party Effects, Basic Attack Effects and Particles. No setting can hide a danger mark.
 
-**The town holds still.** Opening or closing a window in town no longer moves the camera.
+**Havora redrawn.** The town has new streets, houses, trees and a new river. Heroes at work now walk past the Great Hearth to put their goods in Storage, where everyone in town sees them.
+
+**Heroes are easier to see.** Every hero has an outline and a clear shadow. For brighter outlines, turn on Stronger Hero Outlines in the Settings, under Effects.
+
+**A new Great Hearth.** The Great Hearth in Havora is rebuilt: a new chimney, stone keepers, wide steps, a bigger fire and a new square around it.
+
+**The town holds still.** Opening or closing a window in town no longer moves the camera. While a hero trains, the training bar and Tasks stay in place too.
 
 **Smaller fixes.**
 - In the Hunt Report, a Rare leaves the Seals row once you equip, sell, store or give it. Loot Kept says where each piece went.
 - The Hunt Analyzer counts gold earned in the Burning Tower.
 - Party XP/h is right for a hero who joins or rejoins a hunt already running.
 - Clan chat names the Signature a hero won.
+- Shield Throw also triggers Bannerman's Pavise.
+- A party no longer stands still when a ranged hero falls behind.
 - Equip Upgrades and Item Details go by the hero's role, so a tank is no longer told to wear a robe over platelegs.
 - A Rare's card and every comparison count the extra Defense its rarity adds.
 - Damage in Overview shows the same Basic Attack as the Damage tab.
+- When a new ability takes another one's place on the action bar, Configure Action names the one it replaces before you save.
+- Long windows no longer stop scrolling during a hunt.
 - The Book explains which hero each creature attacks and when it switches targets, under Hunting Grounds.
+- Status effects, Tasks and the Hunt Report have new signs. Sewer Fever, Venom, Dipped Arrows, Hask's Price and Choking now show with the negative effects.
+- The Terms say more plainly that progress can be reset during development.
 
 ## v0.3.50 — 2026-12-26 (Christmas and Sound)
 

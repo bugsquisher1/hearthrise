@@ -182,6 +182,8 @@ export const SETWIN = {
   row_fx_bits_full: 'Pełne',
   row_fx_bits_less: 'Ograniczone',
   row_fx_bits_off: 'Wył.',
+  row_fx_edge: 'Mocniejsze kontury bohaterów',
+  row_fx_edge_h: 'Jaśniejsze kontury wokół bohaterów, w mieście i na polowaniach.',
   row_fx_self: 'Efekty zaklęć bohatera',
   row_fx_self_h: 'Krycie efektów ataków, zaklęć i leczenia bohatera.',
   row_fx_peer: 'Efekty zaklęć innych bohaterów',

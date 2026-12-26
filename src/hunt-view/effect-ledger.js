@@ -28,7 +28,7 @@ const readyAt = (u, k) => (u && u.cds && Number.isInteger(u.cds[k]) ? u.cds[k] :
 export function clockOf(s) {
   if (!s) return null;
   const r = (s.reacts || []).find((x) => x.clockMs && x.per === undefined);
-  return r ? r.clockMs : (s.costs && s.costs.clockMs) || (s.save && s.save.clockMs) || null;
+  return r ? r.clockMs : (s.costs && s.costs.clockMs) || (s.save && s.save.clockMs) || (s.gathers && s.gathers.clockMs) || null;
 }
 
 /* the reactions of `w` that could lay it: a status by its id, or a shield */

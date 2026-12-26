@@ -34,6 +34,13 @@ Sizes are the most a source gives on the cell that suits it best, at full size (
 | 16 | **Clan buffs, event rewards** | Reserved | 0 until designed. A new source takes a slice or is refused | | | |
 | 17 | **Factions** | Looks and social | 0 steps. A side gives no stat, step or rule. `validateFactions` refuses a row that names one | No slice | None | Doc (`25-factions.md`) |
 
+**EVERY CARD COUNTS WHOLE (Tyler, 2026-12-25; replaces the caps in rows 4 to 6 and 10).** Tyler: "all these %'s should add up", and of a 4% meal that gave 2%: "What is making the game do that? That's the bigger problem." What a hero finds or eats has no limit on its sum: the gear slice (Traits and the Signature), the synergy slice (19 steps until now) and a meal (6 steps, and inside the imbuements' 12) all count whole. Marks and statuses on one blow add up as well, where they shared 20 steps. ONE source still gives at most `conditionalStepsMax` (20, 7%), and its card says that number.
+
+- **Still limited, and why:** two Traits of one key (the larger counts, so two halves of one rule never make an always-on number); Critical Chance (60%); the Talents' party shares (`roads.js` LIMITS); a hero's own guards (50%).
+- **Measured on real parties** (`tools/real-parties`, Bold, Depth 25, 4 hunts of 10 hours each, seven parties of Levels 15 to 45): 0 to 0.7% more kills, no death. Few of them wear enough to have reached a limit.
+- **The strongest four that can be worn** (a Very Rare in every slot with its two best damage Traits, full Temper, imbuements and a 4% meal): 4 to 11% more kills than under the limits, no death. At Levels 60 to 150, an estimate: 8 to 16%.
+- **Held by** `tests/hunt-core/amount.mjs` `sources` (every pair, and all together) and `tests/hunt-core/effects-true.mjs` (each card alone).
+
 **How they add up (COMPUTED).**
 
 | Reading | Sum | In depths | In pace | Target | Verdict |

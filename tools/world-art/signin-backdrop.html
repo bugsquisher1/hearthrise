@@ -17,8 +17,11 @@ import { STUB_SPRITE } from '../../src/world/core/book.js';
 import { compileMap } from '../../src/world/core/map-compile.js';
 import { createCanvasBackend } from '../../src/world/render/canvas-backend.js';
 import { WORLD_MAPS } from '../../src/data/world/maps/index.js';
-import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../../src/data/world/terrain.js';
+import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../../src/data/world/drawn.js';
 import { BUILD } from '../../src/build-info.js';
+import { loadExtras } from '../../src/world/extras-door.js';
+
+await loadExtras();   // the painted ground, as the World has it before it opens
 
 const q = new URLSearchParams(location.search);
 const AW = +q.get('w'), AH = +q.get('h');
@@ -44,7 +47,7 @@ try {
   const t = 1700000000000;
   const state = { hero: { x: AX, y: AY }, camera: { x: AX, y: AY }, name: '', t, units: [], roofAlpha: {} };
   /* frames until every chunk under the view is baked (the ground bakes ahead in idle time) and the picture holds */
-  for (let i = 0; i < 40; i++) { backend.sync(state); await new Promise((r) => setTimeout(r, 50)); }
+  for (let i = 0; i < 80; i++) { backend.sync(state); await new Promise((r) => setTimeout(r, 50)); }
   const snap = backend.snapshot();
   const canvas = stage.querySelector('canvas');
   window.backdrop = { url: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height, z: snap.z, stubbed: snap.stubbed.length };

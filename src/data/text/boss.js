@@ -39,4 +39,9 @@ export const WORLD_BOSS_TEXT = Object.freeze({
   off_member: 'Party leader only',
   over: 'Event ended',
   off_level: '{who} is below Level {level}',
+  won: '{boss} Defeated',
+  won_fight: 'Boss Fight',
+  won_stopped: 'Attacks Interrupted',
+  won_lost: 'Heroes Lost',
+  won_upgrades: 'Upgrades Found',
 });

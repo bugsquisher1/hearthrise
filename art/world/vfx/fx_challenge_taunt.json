@@ -2,29 +2,31 @@
   "id": "fx_challenge_taunt",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/house-fx.mjs",
   "material": "light",
   "source": "fx_challenge_taunt.png",
   "frame": [
-    46,
-    64
+    61,
+    61
   ],
   "anchor_px": [
-    23,
-    55
+    30,
+    60
   ],
   "footprint": [
     1,
     1
   ],
+  "blend": "over",
   "anims": [
     {
       "name": "play",
       "fps": 9,
       "loop": false,
       "dirs": {
-        "s": 8
+        "s": 6
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/challenge_taunt by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "The tank's shout: arcs of sound beside the head and a gold call mark, nothing on the ground, where red means danger. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

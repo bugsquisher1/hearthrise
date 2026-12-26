@@ -3,6 +3,9 @@
    them out over the painted night. Every size of pixel art is a whole multiple of its own px. ══ */
 
 /* ── THE STAGE: the night, the forged name, the tagline, what can be pressed on the square ── */
+:root[data-ui="iron"] .idoor.is-behind { z-index: 60; opacity: 1; transition: opacity 220ms ease-out; }   /* over the game until the World's first frame (src/app/opening.js) */
+:root[data-ui="iron"] .idoor.is-behind.is-going { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .idoor.is-behind { transition: none; } }
 :root[data-ui="iron"] .idoor { position: fixed; inset: 0; overflow: hidden; background: var(--k-void); color: var(--k-ink); font: 500 var(--t-micro)/1.4 var(--f-ui); }
 :root[data-ui="iron"] .id-world { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 :root[data-ui="iron"] .id-name { --z: 2; --heat: 0; display: none; position: absolute; width: calc(309px * var(--z)); height: calc(54px * var(--z)); pointer-events: none; image-rendering: pixelated;

@@ -465,14 +465,24 @@ export const COMBAT = [
     perturb: P(),
     flags: [flag('contradictory', 'Chill carries its own tier ladder (1000..1667) where every other tiered effect reads the rune step (1000..1400)', '44 X-TIER-LADDER-TWINS, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
-  L('spell.answers', 'spells', 'content', 'The answers to a wind-up: Parried\'s window and the push bound', {
-    at: [at('src/data/statuses.js', "key: 'parried', durationMs: 2000,"), at(ABIL, 'pushMaxMs: 4000')],
-    def: 'Parry (the sword\'s) lays Parried on its target: that monster\'s next blow inside durationMs, a swing or a wind-up\'s landing, lands nothing and spends the stack; Stagger (the hammer\'s) ends its target\'s wind-up and holds its next swing back the row\'s pushMs, never past ABILITY_RULES.pushMaxMs (docs/design/redesign/23-spell-audit.md section 4, wave 3)',
-    range: 'durationMs whole sub-steps (validate); pushMaxMs whole sub-steps, a bound (two swings), not a balance value',
+  L('spell.answers', 'spells', 'content', 'The answers to a wind-up: Parried\'s window, the push bound and a boss\'s limit', {
+    at: [at('src/data/statuses.js', "key: 'parried', durationMs: 2000,"), at(ABIL, 'pushMaxMs: 4000'), at(ABIL, 'bossInterrupts: 2')],
+    def: 'Parry (the sword\'s) lays Parried on its target: that monster\'s next blow inside durationMs, a swing or a wind-up\'s landing, lands nothing and spends the stack; Stagger (the hammer\'s) ends its target\'s wind-up and holds its next swing back the row\'s pushMs, never past ABILITY_RULES.pushMaxMs; a boss\'s wind-ups end at most ABILITY_RULES.bossInterrupts times in a row, its next one goes through (docs/design/redesign/23-spell-audit.md section 4, wave 3)',
+    range: 'durationMs whole sub-steps (validate); pushMaxMs whole sub-steps, a bound (two swings), not a balance value; bossInterrupts whole, 0 or more',
     touches: 'blows taken from the monsters a sword or a hammer answers, so damage taken, supplies and deaths of a party that slots them', out: ['takenPerH', 'deathsPer1000h', 'suppliesPerH'], f: ['C-STATUS', 'C-AREA'],
-    tests: [['tests/hunt-core/abilities.mjs', 'parry-spends-the-next-blow, stagger-ends-a-wind-up, wave3-both-paths']], testReads: ['STATUSES', 'ABILITY_RULES'],
+    tests: [['tests/hunt-core/abilities.mjs', 'parry-spends-the-next-blow, stagger-ends-a-wind-up, wave3-both-paths'], ['tests/hunt-core/monster-spells.mjs', 'boss-two-in-a-row']], testReads: ['STATUSES', 'ABILITY_RULES'],
     perturb: NP('not-built', 'no played bar slots Parry or Stagger yet: both are the player\'s picks, off every default bar (23 section 9 step 8 re-runs the move table)'),
     ev: 'CONFIRMED (read; tests/hunt-core/abilities.mjs)' }),
+  L('spell.big-moves', 'spells', 'content', 'The moves that leap, throw, tear loose and run', {
+    at: [at('src/data/roads.js', 'export const LEAP = '), at('src/data/roads.js', 'export const LOOP = '), at('src/data/roads.js', 'export const RIP = '), at('src/data/roads.js', 'export const FLING = '),
+      at('src/data/roads.js', 'export const FUSE = '), at('src/data/roads.js', 'export const DASH = '), at('src/data/roads.js', 'export const PAGES = '), at('src/data/roads.js', 'export const WAVE = '),
+      at('src/core/hunt/big-moves.js', 'const BIG_APART_MS = '), at('src/core/hunt/big-moves.js', 'u.roads.pages / 10')],
+    def: 'eight Talents, one a weapon: how far each reaches (tiles), its own clock beside the ability\'s (clockMs), the share round a Skewer\'s target (restPm), its time on screen (ms), how long one keeps a party mate\'s waiting, and Steady, which keeps an enemy just stunned from being stunned again (statuses.js)',
+    range: 'clocks and times whole sub-steps; restPm 0..1000; tiles 1..8',
+    touches: 'hits on a pack, so kills and pay of a party that picks one; settled on real parties 2026-12-25', out: [...KILL], f: ['C-AREA'],
+    tests: [['tests/hunt-core/big-moves.mjs', 'every move, watched and with the browser closed']], testReads: ['LEAP', 'FLING', 'WAVE'],
+    perturb: NP('not-built', 'no played bar picks one yet'),
+    ev: 'CONFIRMED (read; tests/hunt-core/big-moves.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {
     at: [at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
     rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count')]),
@@ -851,7 +861,7 @@ export const COMBAT = [
   L('amount.ammo-steps', 'base-damage', 'global', 'What arrows, bolts and whetstones add on a scaled ground', {
     at: [at('src/data/amount.js', 'ammoSteps: Object.freeze({')],
     def: 'steps each ammo adds to every blow of the hero that carries it; a store shot adds BASIC_EFFECT_SHARE of them; the free rungs (bronze, coarse) add 0',
-    range: 'steps, rising with the tier, never over conditionalStepsMax (20, one tier)',
+    range: 'steps, rising with the tier, never over conditionalStepsMax (20, one tier: the most one source gives)',
     touches: 'whether bought or made ammo pays for itself, so the Work jobs that make it have a buyer', out: [...KILL], f: ['C-TIER'],
     tests: [['tests/item-truth.mjs', 'IT-1 an arrow and a whetstone add the steps their row says']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'the matrix kits carry the free ammo'),

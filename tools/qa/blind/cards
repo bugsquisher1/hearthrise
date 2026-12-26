@@ -1,0 +1,3 @@
+#!/bin/bash
+# cards LETTER N : dev, the card shown in town, then Got It, N times
+cd /home/user/blind; for i in $(seq 1 ${2:-12}); do ./play $1 look | grep -B6 "Hide Tips" | grep -v "^\[press\] [0-9]\|^\[press\] Hide\|^Time" ; echo --; [ $i = ${2:-12} ] || ./press $1 "Got It" >/dev/null || break; sleep 1; done

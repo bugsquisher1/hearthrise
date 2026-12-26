@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (The First Adventure, 2026-12-25): the whole hunts catalogue with the Mill Cellar spawning Rats, Giant Rats, Grain Beetles and Cellar Spiders, and the Slime and Hive Wasp the engine before it still puts there (tools/lib/retired-spawns.mjs). After 3120 (their hr_activities rows). EDGE-ORDER: either (both engines' saves are accepted on it; it goes on before the tutorial's own engine, so no save is refused between the two). Undo: none needed; the engine alone goes back."
+}

@@ -48,6 +48,8 @@
 //   attacks, countered   THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js), on the scale: { attack id: n } the company met (each one that
 //          ran its wind-up out, or was ended by its Counter), and of those the ones its Counter met; every hero alike. A poison met in one
 //          window and lifted in the next counts once in each map, so no window needs another. What landed is the difference.
+//          A BOSS'S OWN WIND-UPS (src/data/monster-spells.js) count the same: met when one lands, is parried or is interrupted, and
+//          `countered` when a hero's interrupt ended it.
 //   sup    the hero's OWN store bill and time by held step: { bucket: [gold, ms] }, the bucket the step's first HUNT_REPORT.supStep
 //          multiple. The step at an event is walked off the window's `danger` events (the step changes only where a pull ends): the
 //          first one's `step` before it, each one's `to` after it, the roster's end step with none. The time is the window's span cut
@@ -64,6 +66,7 @@ import { HUNT_REPORT } from '../../data/hunt-report.js';
 import { ARMOUR_SLOTS } from '../../data/gear-tiers.js';
 import { DANGER, RISKS } from '../../data/danger.js';
 import { isAttack } from '../../data/foe-attacks.js';
+import { MONSTERS } from '../../data/monsters.js';
 
 /* The Danger scale's bounds a fall is read against (the server's own, hr_danger_rules.step_max and hr_danger_stances.fall_pm): no step
    past the scale's last, and a fall back reads under some stance's trigger (a death reads 0). */
@@ -93,7 +96,7 @@ function lower(a, b) {
  * every unit's kind.
  */
 export function reportEvent(ev, ids, kinds, reportOf, scale = null) {
-  if (scale) ledgerEvent(ev, ids, reportOf, scale);
+  if (scale) ledgerEvent(ev, ids, kinds, reportOf, scale);
   switch (ev.type) {
     case 'dmg': {
       /* a blow at a hero from anyone but a hero, with its HP after it and its max */
@@ -137,8 +140,10 @@ export function reportEvent(ev, ids, kinds, reportOf, scale = null) {
 
 /* The ends of a wind-up that met the company: it landed, a Parry turned it, or its Counter ended it (its monster's own death or reset is none) */
 const MET = Object.freeze(['landed', 'parried', 'countered']);
+/* ...and of a boss's own wind-up, which an interrupt ends */
+const ENDED = Object.freeze(['landed', 'parried', 'interrupted']);
 /* THE LEDGER'S COUNTERS off one event (the header's `heal`, `took`, `sup` gold); `scale.at` the step the walk stands at (ledgerWalk). */
-function ledgerEvent(ev, ids, reportOf, scale) {
+function ledgerEvent(ev, ids, kinds, reportOf, scale) {
   const every = (ev2, fn) => { for (const id of [...ids].sort((a, b) => a - b)) fn(reportOf(id, ev2)); };
   if (ev.type === 'heal' && ids.has(ev.u)) {
     const n = nat(ev.amount), src = ev.ability || ev.item || 'heal';
@@ -152,6 +157,8 @@ function ledgerEvent(ev, ids, reportOf, scale) {
   } else if (isAttack(ev.spell) && ((ev.type === 'spell_end' && MET.includes(ev.why)) || (ev.type === 'counter' && ev.ok === true))) {
     const k = ev.type === 'counter' ? 'countered' : 'attacks';
     every(ev, (r) => { r[k] = r[k] || {}; bump(r[k], ev.spell, 1); });
+  } else if (ev.type === 'spell_end' && ENDED.includes(ev.why) && !isAttack(ev.spell) && !ids.has(ev.u) && (MONSTERS[kinds[ev.u]] || {}).boss === true) {
+    every(ev, (r) => { for (const k of ev.why === 'interrupted' ? ['attacks', 'countered'] : ['attacks']) { r[k] = r[k] || {}; bump(r[k], ev.spell, 1); } });
   } else if (ev.type === 'danger' && nat(ev.to) !== null) scale.at = ev.to;
 }
 

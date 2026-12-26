@@ -1,0 +1,128 @@
+{
+ "groups": {
+  "glade": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on dark green grass, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "carrion_crow_a": "a huge carrion crow with ragged black wings spread wide, blue sheen on the feathers, bald pink neck, long bone white beak, yellow eyes, a strip of red meat in its claws",
+    "carrion_crow_b": "a giant ragged crow hopping forward with wings half open, glossy black and slate blue feathers, pale scarred beak, bare grey ruff round its neck",
+    "glade_poacher_a": "a forest poacher in a patched green and brown hooded cloak, face painted with mud, a drawn hunting bow, dead rabbits hanging from his belt",
+    "glade_poacher_b": "a bearded poacher in a leather cap with antler points, brown fur vest, longbow in one hand and an iron leg trap swinging from the other",
+    "glade_poacher_c": "a lean poacher crouched in a leaf covered cloak, bow at full draw, quiver of green feathered arrows on his back",
+    "walking_vine_a": "a walking plant monster made of thick twisted green vines, a big open purple flower mouth full of thorns for a head, root legs, long whip arms",
+    "walking_vine_b": "a hunched creature of braided vines and moss with a glowing yellow bulb inside its rib cage of roots, long dangling thorn arms",
+    "walking_vine_c": "a tall shambling vine creature, leafy green mane, wooden mask like face with a hollow mouth, tangled root feet",
+    "goblin_sluicer_a": "a stocky goblin gold washer, green skin, arms stained bright copper green to the elbows, holding a wide dented metal pan like a shield and a small shovel, water dripping from it",
+    "goblin_sluicer_b": "a fat goblin in rolled up trousers and rubbery wading boots, a big round sieve of gravel held in both hands, copper nuggets shining in it, long ears, angry scowl",
+    "brook_bear_a": "a huge brown bear on all four legs, thick wet fur dripping, river weed hanging from its neck, a silver fish in its jaws, long pale claws",
+    "brook_bear_b": "a massive bear with a dark brown coat and a lighter tan face, standing in a wide stance with its mouth open roaring, scars across its snout, wet mossy shoulders",
+    "brook_bear_c": "a big river bear rearing halfway up, reddish brown fur, broad shoulders, small round ears, long black claws raised"
+   }
+  },
+  "maze": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on bright green hedge and pale brown earth, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "lost_visitor_a": "a ghostly dead garden visitor in torn old fashioned fine clothes, tall top hat, pale blue grey skin, a small paper ticket held out in one hand, twigs grown through his coat",
+    "lost_visitor_b": "a thin undead lady in a rotted garden party dress and a wide broken straw hat, hedge leaves growing out of her shoulder, holding a torn parasol like a club",
+    "lost_visitor_c": "an undead gentleman with a long grey beard full of leaves, ragged tail coat, a broken walking cane, hollow glowing eyes",
+    "quickthorn_a": "a small fierce hedge creature, a round clipped bush with two short branch legs, a wide mouth of long thorns, white blossoms on its head, tiny red eyes",
+    "quickthorn_b": "a running hawthorn bush creature, spiky dark green leaves, long white thorns pointing outward all over, bright red berries, stick arms",
+    "quickthorn_c": "a wild unclipped hedge imp, half still trimmed flat and square, half bursting with long thorny shoots, red berry eyes",
+    "rosehip_a": "a walking rose plant with one enormous deep red rosehip fruit for a head, split open in a grin full of yellow seeds, thorny stem body, leaf hands",
+    "rosehip_b": "a fat red rosehip bulb monster on root legs, crown of dry brown petals on top, mouth pursed to spit seeds, two thorny vine arms",
+    "rosehip_c": "a tall rose monster, a big dark red bloom with teeth in its middle, thorned stem body, round red hips swinging from its arms",
+    "topiary_bull_a": "a big bull clipped out of a boxwood hedge, dense dark and light green leaves cut into heavy muscles, long curved pale wooden horns, brown branch legs, two hollow eyes",
+    "topiary_bull_b": "a charging hedge bull, square clipped green leaf body with bare brown branches showing at its joints, huge twisted wooden horns, a flower wreath round its neck",
+    "topiary_bull_c": "a hulking topiary bull, head low, overgrown leafy mane, one broken horn, rusty garden shears stuck in its back",
+    "sir_yew_a": "a towering knight clipped from a dark green yew hedge, square leafy armor, branch fingers round a long steel sword, red yew berries for eyes, a real rusted helmet sitting on his head",
+    "sir_yew_b": "a hedge knight with a tall leafy plume, a round shield woven of branches and a real iron longsword, dark needle leaves for armor, a torn red cloak"
+   }
+  },
+  "quarry": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on a gray stone floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "banded_deserter_a": "a deserter soldier in a dirty red and white striped tabard over mail, dented iron helmet, chipped short sword and a battered round shield with its badge scratched off",
+    "banded_deserter_b": "a burly deserter with a bandaged head, red and white striped tabard, a heavy wood axe in both hands, stolen loot sack on his back",
+    "banded_deserter_c": "a scarred deserter in half his armor, one bare tattooed arm, striped red and white sash, broken spear used as a club, wooden shield",
+    "cut_jackdaw_a": "a big jackdaw bird with black wings spread, pale silver grey neck feathers, white eyes, a gold necklace hanging from its beak",
+    "cut_jackdaw_b": "a giant thieving jackdaw hopping forward, glossy black feathers, ash grey hood, a shiny silver spoon held in one claw, bright pale eye",
+    "cut_jackdaw_c": "a fat black jackdaw with its wings raised, grey ruff, brass buttons and coins stuck in its feathers",
+    "turncoat_bowman_a": "a turncoat archer in a deep red hood and leather coat, longbow drawn, quiver of red feathered arrows at the hip, a torn company banner tied round his waist",
+    "turncoat_bowman_b": "a bowman with a red scarf over his face, dark brown leather armor, tall yew bow, arrows stuck in the ground sheath on his back",
+    "turncoat_bowman_c": "a woman archer with a shaved head, red and brown quilted coat, big recurved bow at full draw, bracers",
+    "pit_drowned_a": "a drowned undead soldier, bloated blue green skin, soaked rotten uniform with a gold and red tabard, water pouring from his mouth, pond weed on his helmet, long reaching hands",
+    "pit_drowned_b": "a drowned quarry worker, swollen pale green body, a rusty pickaxe dragged in one hand, rope still tied round his waist, black water dripping, glowing white eyes",
+    "pit_drowned_c": "a waterlogged undead man on bent legs, barnacles and weed over his shoulder, open jaw, torn wet coat, claws out",
+    "sergeant_brill_a": "a big hard sergeant in polished plate and a red plumed helmet, thick grey moustache, red cloak, a two handed halberd, a dozen stolen swords strapped on his back",
+    "sergeant_brill_b": "a barrel chested war sergeant, red horsehair crest, steel breastplate with gold trim, a heavy mace in one hand and a bundle of stolen blades under the other arm"
+   }
+  },
+  "warrens": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on a gray and brown dirt mine floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "goblin_scavenger_a": "a small green goblin wearing a metal colander as a helmet, a huge sack of stolen pots and spoons on his back, a frying pan raised as a weapon, big ears",
+    "goblin_scavenger_b": "a skinny goblin junk thief with a door hinge necklace, a copper kettle on his head, a rusty ladle in one hand and a pot lid shield in the other",
+    "goblin_scavenger_c": "a grinning goblin bent under a pile of scrap metal tied with rope, long nose, patched brown shorts, a bent fork spear",
+    "goblin_skulker_a": "a thin dark green goblin in a black hood, a covered oil lamp glowing faintly in one hand and a curved throwing knife in the other, crouched low",
+    "goblin_skulker_b": "a hooded goblin sneak with long arms and bright yellow eyes, belt full of knives, one knife held by the blade ready to throw",
+    "goblin_skulker_c": "a wiry goblin assassin wrapped in dirty rags, only his glowing eyes and long ears showing, two jagged daggers",
+    "goblin_digger_a": "a muscled goblin miner with a big iron pickaxe over his shoulder, leather apron, a lit candle stuck on his helmet, dirty bandaged hands",
+    "goblin_digger_b": "a broad goblin digger with a drill like iron helmet with a candle, huge forearms, a heavy pickaxe in both hands, coal dust on green skin",
+    "goblin_digger_c": "a squat goblin miner, goggles pushed up, shovel in one hand and lit dynamite bundle in the other, thick leather belt",
+    "hobgoblin_foreman_a": "a huge hobgoblin overseer, dark orange brown skin covered with burn scars, spiked leather harness, a long coiled whip in one hand and an iron hammer in the other, tusks",
+    "hobgoblin_foreman_b": "a hulking hobgoblin boss of the mine, bald scarred head, one white eye, thick iron collar, a chain with a heavy hook swung in one hand, leather apron",
+    "hobgoblin_foreman_c": "a massive hobgoblin with an iron half mask, burned arms wrapped in bandages, a giant mallet resting on his shoulder",
+    "goblin_brute_a": "a very fat goblin guard with a cauldron lid strapped to his belly, a spiked club, tiny helmet, big underbite",
+    "goblin_brute_b": "a goblin guard in copper pot armor, a long meat fork spear, green skin, crooked teeth"
+   }
+  },
+  "smelter": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, bright enough to read on a dark brown dirt floor, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "slagling_a": "a small lump of black cooling slag rock with short legs, bright orange molten cracks glowing across it, two hot yellow eyes, dripping molten metal",
+    "slagling_b": "a crab like creature of black slag, molten orange glowing in its middle, four stubby rock legs, small jagged claws",
+    "slagling_c": "a rolling heap of dark cinders and slag with a wide glowing orange mouth, tiny legs, sparks rising from its back",
+    "goblin_coaler_a": "a goblin coal carrier black with soot, red glowing coals heaped in an iron basket on his back, tongs holding one burning coal ready to throw, bright yellow eyes",
+    "goblin_coaler_b": "a goblin in a thick leather hood and big scorched gloves, a shovel full of burning orange coals, soot covered green skin",
+    "goblin_coaler_c": "a grinning sooty goblin with singed ears, a bucket of glowing embers in one hand, throwing a hot coal with the other",
+    "crucible_a": "a big black iron melting pot walking on three bent iron legs, bright molten copper bubbling and spilling over its rim, two rivet eyes, green flames below",
+    "crucible_b": "a squat clay and iron crucible creature on three clawed legs, glowing orange liquid metal inside, a chain handle over its top, drips of molten copper",
+    "crucible_c": "a tilted iron cauldron monster with a jagged crack for a mouth, molten copper pouring from its teeth, three short legs",
+    "turncoat_smelter_a": "a big human blacksmith gone bad, heavy leather apron and welding hood with a dark eye slit, long iron tongs holding a glowing bar, burned bare arms",
+    "turncoat_smelter_b": "a bald bearded smelter with a thick leather apron, iron shoulder plate, a huge sledgehammer with a glowing orange head, soot on his face",
+    "turncoat_smelter_c": "a tall smelter in a full leather smock and iron face mask, a long ladle of molten copper held in both hands",
+    "the_old_furnace_a": "a giant walking brick furnace, round red clay brick body with a wide iron grate mouth full of roaring fire, thick stone legs, iron pipe arms, a smoking chimney on its back",
+    "the_old_furnace_b": "a huge golem built from an old iron furnace, copper bands and rivets, glowing fire behind its barred belly door, massive brick fists, smoke from its shoulders"
+   }
+  }
+ }
+}

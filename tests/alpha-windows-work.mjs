@@ -46,6 +46,7 @@
 //   AW-J9 THE IRON WORK BOARD IN A HUNT AT 1366x768 (?ui=iron): the picked job's Start is in view, off, and says why no job can start
 //   AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card
 // ════════════════════════════════════════════════════════════════════════
+import { PAGES } from '../src/data/tutorial-pages.js';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, quotesAnswer } from './_client-harness.mjs';
@@ -393,14 +394,14 @@ async function jobWordRules(base) {
   want('rung_locked', no({ error: 'rung_locked', trade: 'smithing', need: 21, level: 3 }), 'Requires Smithing 21, now 3');
   want('short_inputs', no({ error: 'short_inputs', item: 'copper_ore' }), 'Not enough Copper Ore');
   want('quote_changed', no({ error: 'quote_changed' }), 'The price changed. Check it again.');
-  want('work_cap', leftAs(no({ error: 'work_cap' })), 'No job time left today. Resets in {left}.');
+  want('work_cap', leftAs(no({ error: 'work_cap' })), 'No Work Time left today. Resets in {left}.');
   want('a collect the sweep made first', IW.refusalText({ ok: false, error: 'no_job', verb: 'trade_job_end' }, at(null)), 'Already collected');
   want('a collect too early', IW.refusalText({ ok: false, error: 'not_due', verb: 'trade_job_end' }, at(null)), 'Not done yet');
   /* EVERY SHUT ROW SAYS WHY, with the hero's own number (QA 9, 10, 16): the Level now, the fee and what is missing, the good and where it comes from */
   const row = (quote, o) => ({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', band: 0, rLevel: 1, inputs: { copper_ore: 2 }, quote, ...o });
   const purse = (g) => at(null, { state: { active_kind: 'idle', gold: g, gold_v: 1 } });
   want('rung_locked row', JW.shutWords(purse(0), row({ ok: false, error: 'rung_locked', need: 21, level: 3 })), 'Requires Smithing 21, now 3');
-  want('work_cap row', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap' })), 'No job time left today');
+  want('work_cap row', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap' })), 'No Work Time left today');
   want('insufficient_gold row', JW.shutWords(purse(36), row({ ok: false, error: 'insufficient_gold', fee: 113, countCap: 10 })), 'Cost: 113 gp (77 gp short)');
   want('an unknown refusal row', JW.shutWords(purse(0), row({ ok: false, error: 'bad_recipe' })), 'Not open yet');
   want('an open row', JW.shutWords(purse(0), row({ ok: true, count: 1, fee: 0 })), '');
@@ -507,6 +508,11 @@ async function jobWordRules(base) {
   await step(1000); await step(1500); await step(5000); await step(16000); await step(16000); await step(20000);
   ended.sections.trade_jobs = { trades: {}, job: null }; await step(90000);
   if (asked.join() !== 'false,true,false,true,false,true,false' || loads !== 3) fails.push('AW-J2 a job past its end was read ' + loads + ' times: ' + asked.join());
+  /* ...and with the account the first ask collects it, once; what follows only reads */
+  let reads = 0; const collects = [], over = hero({ trade_jobs: { trades: {}, job: job() } }, t0 + 4 * 3600000 + 5000); over.status = 'live'; over.slot = 1; over.load = async () => { reads++; return true; };
+  const till = { server: { rpc: async (n, a) => { collects.push(n + ':' + a.p_early); return { ok: false, body: { ok: false, error: 'offline' } }; } } };
+  for (const ms of [0, 16000, 32000]) { over.clock += ms; TP.settleDoneJob(over, till); for (let k = 0; k < 8; k++) await new Promise((r) => setTimeout(r, 0)); }
+  if (collects.join() !== 'hr_trade_job_end:false' || reads !== 2) fails.push('AW-J2 a finished job on an open page asked ' + collects.join() + ' and read ' + reads + ' times');
   /* A RUNNING JOB'S FINISHED TRIES LAND (1365-job-landing.sql): one ask a try done past what the section says landed, none between tries, none
      past the end, none on a server that sends no `landed`; an ask that brought nothing waits; the line says what is in Storage */
   const lj = (o) => job({ attempt_ms: 240000, count: 60, ends_at: new Date(t0 + 4 * 3600000).toISOString(), started_at: new Date(t0).toISOString(), ...o });
@@ -688,7 +694,7 @@ async function checks(overrides, shots, opts) {
         const tj = s.env.trade_jobs;
         if (name === 'hr_trade_job_start') tj.job = { id: '11111111-1111-4111-8111-111111111111', recipe: b.p_recipe, name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0,
           count: b.p_count, fee: b.p_fee, started_at: s.env.now, ends_at: new Date(Date.parse(s.env.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false };
-        if (name === 'hr_trade_job_end') { tj.last = { id: tj.job.id, recipe: tj.job.recipe, name: tj.job.name, face: tj.job.face, settled_at: s.env.now, result: { end: 'early', attempts: 2, plain: 2, fine: 0, master: 0, xp: 1440 } }; tj.job = null; }
+        if (name === 'hr_trade_job_end' && tj.job) { tj.last = { id: tj.job.id, recipe: tj.job.recipe, name: tj.job.name, face: tj.job.face, settled_at: s.env.now, result: { end: 'early', attempts: 2, plain: 2, fine: 0, master: 0, xp: 1440 } }; tj.job = null; }
         if (name === 'hr-accrue' && b.verb === 'set_activity' && b.activity && b.activity.kind === 'idle') Object.assign(s.env.state, { active_kind: 'idle', active_id: null });
       };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
@@ -732,7 +738,7 @@ async function checks(overrides, shots, opts) {
         if (titleLines !== 1) fails.push('AW-22T the Work band takes ' + titleLines + ' lines');
         /* the window: the work day, the Jobs list, the trades; no gathering node and no bench row anywhere */
         const day = await say(W + ' .hw-work-day');
-        if (!/^Job Time Left: 8\s?h\s+Resets in \d+(h|m)/.test(day || '')) fails.push('AW-22 the work day reads ' + JSON.stringify(day));
+        if (!/^Work Time Remaining: 8\s?h\s+Resets in \d+(h|m)/.test(day || '')) fails.push('AW-22 the work day reads ' + JSON.stringify(day));
         const old = await page.evaluate((w) => document.querySelectorAll(w + ' .hw-work-row:not(.hw-job), ' + w + ' [data-hs-act="work-go"][data-kind], ' + w + ' [data-hs-act="open-skill"]').length, W);
         if (old) fails.push('AW-22 the Work window still draws ' + old + ' gathering or bench control(s)');
         await page.click(W + ' .hw-tab[data-tab="skills"]');
@@ -896,14 +902,17 @@ async function checks(overrides, shots, opts) {
           const working = await jobLine();
           if (!working || !working.on || !working.collect || working.stop) fails.push('AW-22 before its end the job reads ' + JSON.stringify(working));
           /* ...Collect waits for the SERVER's done (audit 2026-12-07): the page's own re-read past the end brings `due` */
+          /* the page's own collect is refused here, so the player's press is still owed */
+          const takes = s.onCall; s.onCall = () => {}; s.answer = Object.assign({}, s.answer, { hr_trade_job_end: () => ({ ok: false, error: 'busy' }) });
           s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { due: true });
           const ended = await wait(page, (w) => !document.querySelector(w + ' [data-hs-act="tjob-collect"]').disabled, W, 9000);
           const doneLine = await jobLine();
           if (!ended || !doneLine || doneLine.text !== 'Cook Shrimp: done' || !doneLine.stop) fails.push('AW-22 past its end the job reads ' + JSON.stringify(doneLine));
-          else await page.click(W + ' [data-hs-act="tjob-collect"]');
+          s.onCall = takes; delete s.answer.hr_trade_job_end;
+          if (ended) await page.click(W + ' [data-hs-act="tjob-collect"]');
           await page.waitForTimeout(900);
           const coll = sent(s, 'hr_trade_job_end');
-          if (coll.length !== 2 || coll[1].body.p_early !== false) fails.push('AW-22 Collect sent ' + JSON.stringify(coll.slice(1).map((c) => c.body)));
+          if (coll.length !== 3 || coll[1].body.p_early !== false || coll[2].body.p_early !== false) fails.push('AW-22 Collect sent ' + JSON.stringify(coll.slice(1).map((c) => c.body)));
           s.env.trade_jobs.job = { id: '66666666-6666-4666-8666-666666666666', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, count: 10, fee: 0, started_at: s.clock(-60000), ends_at: s.clock(1500), attempt_ms: 1000, due: false };
           await pushEnvelope(page, s);
           s.env.trade_jobs.job = null;   // the sweep: no frame tells the page
@@ -1183,15 +1192,21 @@ async function checks(overrides, shots, opts) {
       /* (the shipped faces: the stand-in ones are no player's, and nine trades stood 21 px over the sheet on the real ones while this rule was green) */
       const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: fresh, shippedFonts: true });
       if (up) {
-        const ptr = await page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent : null; });
-        if (!ptr || !/Open Hunts, pick the Mill Cellar and press Enter\./.test(ptr)) fails.push('AW-17 a fresh character sees no pointer to Hunts: ' + JSON.stringify(ptr));
+        /* the first card says what the game is, a page at a time (src/data/tutorial-pages.js to_the_cellar), then where the first hunt starts */
+        const said = () => page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
+        const next = async () => { await page.evaluate(() => { const b = document.querySelector('.hs-pointer [data-hs-act="coach-got"]'); if (b) b.click(); }); await page.waitForTimeout(300); };
+        const hello = await said();
+        if (!/^\s*Welcome to Hearthrise/.test(hello || '')) fails.push('AW-17 a fresh character is not told what the game is first: ' + JSON.stringify(hello));
+        for (let i = 0; i < PAGES.to_the_cellar.length; i++) await next();
+        const ptr = await said();
+        if (!ptr || !/^The First Hunt .*Mill Cellar.*Start Tutorial$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
         if (shots) await shot(page, 'alpha-922x423-first-minute');
-        /* AW-17b THE RING (designer playtest 2026-10-24: on a phone nothing said which of 16 icons is Hunts): the card's
-           control wears the gold ring, and the card goes INTO the window it points at: the Hunts icon, then (the phone
-           shows the list first) the Mill Cellar's line, with the card at the top of the sheet. */
+        /* AW-17b ONE PRESS (Tyler 2026-12-25: a player with no idea what this game is): the card itself starts the first hunt, so nothing else is
+           ringed (until then a gold ring stood on the Hunts icon, then on the Mill Cellar's line). A player who opens Hunts anyway has the card at
+           the top of the sheet, with no Start over the list's own. */
         const ringed = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-coach-ring]')).map((e) => (e.getAttribute('data-hs-open') || e.getAttribute('data-hunt') || e.className) + (e.getClientRects().length ? '' : ':hidden')));
         const r0 = await ringed();
-        if (r0.join() !== 'hunts') fails.push('AW-17b a fresh character\'s ring is on ' + JSON.stringify(r0) + ', wanted the Hunts icon');
+        if (r0.length) fails.push('AW-17b a fresh character\'s ring is on ' + JSON.stringify(r0) + ' beside a card with its own Start Tutorial');
         /* AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card. */
         const cross = await page.evaluate(() => {
           const p = document.createElement('p'); p.className = 'hs-pointer has-close';
@@ -1205,10 +1220,9 @@ async function checks(overrides, shots, opts) {
         if (await openWin(page, 'h', 'hunts')) {
           await page.waitForTimeout(400);
           const r1 = await ringed();
-          const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="hunts"] > .hs-win-coach .hs-pointer'); return p ? p.textContent : null; });
-          if (r1.join() !== 'mill_cellar') fails.push('AW-17b with Hunts open on the phone the ring is on ' + JSON.stringify(r1) + ', wanted the Mill Cellar line');
-          /* inside the window it says its words for there (board 2026-10-25 #20: never "Open Hunts" over the open Hunts), and the ringed line first (playtest 10-29) */
-          if (!inWin || !/Select Mill Cellar, then the Enter button/.test(inWin) || /Open Hunts/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
+          const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="hunts"] > .hs-win-coach .hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
+          if (r1.length) fails.push('AW-17b with Hunts open on the phone the ring is on ' + JSON.stringify(r1));
+          if (!inWin || !/The First Hunt/.test(inWin) || !/Got It/.test(inWin) || /Start Tutorial/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
           if (shots) await shot(page, 'alpha-922x423-first-minute-hunts');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
@@ -1310,13 +1324,13 @@ const MUTANTS = [
   ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) : ', ' : '],
   ['jobs: a job names a hero out hunting (AW-J2c)', 'src/shell/job-words.js', 'o !== cs && !outHunting(o)', 'o !== cs'],
   ['jobs: a job names the first holder, not the fullest (AW-J2c)', 'src/shell/job-words.js', 'b.qty - a.qty || a.slot - b.slot', 'a.slot - b.slot'],
-  ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
+  ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job || (q && q.part) ? null : shortOf(r, v.held);', '  const short = null;'],
   ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'purse, job, off: list.off, why: startJobBlock(cs),', "purse, job, off: list.off, why: '',"],
   ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "list.off && !list.loading ? offWords(list.why) : ''", "''"],
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
   ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],
   ['AW-22 Collect stops instead', 'src/shell/windows/work-jobs.js', '() => endTradeJob(ctx.account, cs, false)', '() => endTradeJob(ctx.account, cs, true)'],
-  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleDoneJob(p); ', ''],
+  ['AW-22 a job past its end is never re-read', 'src/shell/shell.js', 'settleDoneJob(p, ctx.account); ', ''],
   ['AW-22 a running job\'s tries never land', 'src/shell/shell.js', ' landDoneTries(ctx.account, p);', ''],
   ['AW-17 a tab keeps the last pane\'s trim', 'src/shell/window-fit.js', 'if (tab) held.delete(a); else if', 'if'],
   ['AW-22 the shut jobs lead the list again', 'src/shell/windows/work-jobs.js', 'fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));', 'fold.shown.slice();'],

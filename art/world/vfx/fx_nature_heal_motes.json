@@ -2,30 +2,31 @@
   "id": "fx_nature_heal_motes",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/house-fx.mjs",
   "material": "light",
   "source": "fx_nature_heal_motes.png",
   "frame": [
-    18,
-    33
+    45,
+    56
   ],
   "anchor_px": [
-    9,
-    24
+    22,
+    55
   ],
   "footprint": [
     1,
     1
   ],
-  "blend": "add",
+  "blend": "over",
   "anims": [
     {
       "name": "play",
-      "fps": 8,
+      "fps": 11,
       "loop": false,
       "dirs": {
-        "s": 8
+        "s": 9
       }
     }
   ],
-  "notes": "Ported from prototypes/hunt-sim-assets/vfx/nature_heal_motes by tools/world-art/port-hunt-sim.mjs: frames unscaled, anchor as the sim drew it."
+  "notes": "A big heal: a ring at the feet, leaves lifting, the gold cross of its icon rising. Drawn by tools/world-art/house-fx.mjs: hard pixels, palette colors."
 }

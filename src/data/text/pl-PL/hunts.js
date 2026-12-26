@@ -43,6 +43,8 @@ export const HUNTS = {
   seats_under: 'Poniżej Poziomu {level} (ryzyko śmierci): {who}',
   share_you: 'Udział w XP Poziomu: {pct}% (znacznie poniżej Poziomu {top})',
   share_seat: '{name}, udział w XP Poziomu: {pct}% (znacznie poniżej Poziomu {top})',
+  replay_tutorial: 'Powtórz samouczek',
+  tag_tutorial: 'Samouczek',
   tag_right_level: 'Zalecane',
   lean_xp: 'To łowisko świetnie nadaje się do zdobywania XP. Zysk będzie mniejszy.',
   lean_gold: 'To łowisko świetnie nadaje się do zdobywania złota. XP będzie mniej.',

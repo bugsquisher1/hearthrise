@@ -1,0 +1,181 @@
+{
+ "rot": {
+  "job": "ba35b52d-83c4-4df4-8fcb-440c76b72564",
+  "dir": "south-west",
+  "words": "A small ordinary cellar rat, plain grey fur, round pink ears, low on all four legs, long thin pink tail.",
+  "seed": 50,
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "8c331013-2461-4b05-95b8-a733caaa0785",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "0ab05bcb-4088-49d8-bd50-0de3271d92d3",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "5b9ccb08-4a10-4918-abe4-22b36d72eac6",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "e506d2d5-11b0-4a7d-b87d-af73fc1cc783",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "2c7f6510-6bff-4ead-aa12-1daeacacb173",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "73e96a06-b770-467e-b59e-ded4c9080541",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "8ab3b725-45a1-4881-b556-3986f2bca8c5",
+  "usage": 1
+ },
+ "death south": {
+  "job": "80dbf121-2319-4b37-929b-b995ade57fa0",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "4b37caed-e095-4d25-8b0c-5d4ef9e1d8d0",
+  "usage": 1
+ },
+ "death east": {
+  "job": "0a48bd10-acc8-462b-8ccd-a4facc038d60",
+  "usage": 1
+ },
+ "idle north": {
+  "job": "cbd216ec-4439-4228-80df-75156d9f33a8",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "86718c86-3ee8-4327-b440-0dcdc3e548b2",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "bbb92b7f-0be7-4273-9152-7a45ec72c208",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "e7859774-59af-4858-baf9-419f3b834ad0",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "7f0d7e80-ce15-4c84-be85-f6b991f8283f",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "e2057cf9-0c01-405c-a3a0-150aaeb8202f",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "22e474bf-275a-4481-bf32-147f940b4b25",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "7e573db6-a022-4e9a-a582-b0a539be3748",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "78869be7-69ab-470e-aa6d-4c969eb5be8c",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "6fe4d071-eead-47a3-9f47-18ea0b724ee5",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "1238de80-08e2-4c78-82ea-406d654d0938",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "66edbd38-d2ba-41b5-8bf3-491e15edc804",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "2902db2a-1645-4e5f-91ca-873989c00897",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "98c3250e-f207-467b-9b74-3f44b0d187f7",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "7df04e9c-44e8-4191-af4f-4013a9362850",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "60af93ad-fe7c-410b-a1e0-a8762fc734b6",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "1e7ff600-ccc6-4a70-af0c-fcbab167704c",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "d1de7740-11b1-4f8e-b0f7-3b0694847bc0",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "e4da37be-e4f0-42d6-812d-ca1322f20f2a",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "ec899b5b-9381-49cf-b99b-57349d2523c6",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "950c3afd-f0fa-47a8-844b-5433d945f67f",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "c04fabdc-e247-4cde-b5e4-a3307476d14e",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "18c9edbe-8fb3-4a8b-bef6-e923897fdbe0",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "94f97120-9123-42a7-87dc-b845f03a9c15",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "db67d332-d435-49e3-a96a-282ecafb1d4b",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "5f442702-4a08-4e21-9eb3-6f3801eb7dce",
+  "usage": 1
+ },
+ "death north": {
+  "job": "d2fada13-6c12-4f8b-b200-12a06c3686d5",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "8f41f904-9510-40e7-80ad-8661e5a84c94",
+  "usage": 1
+ },
+ "death west": {
+  "job": "10b0b645-1e49-4b5e-b203-0ea4d88cddb9",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "062d3891-23a7-44a8-ba5e-0356249a93e2",
+  "usage": 1
+ },
+ "hit.2 east": {
+  "job": "19eb1977-4355-47c6-9c53-8771ea7f1e98",
+  "usage": 1
+ },
+ "hit.2 north-east": {
+  "job": "b600a43a-30cd-49fc-86b7-655c9740cf91",
+  "usage": 1
+ },
+ "hit.2 south": {
+  "job": "2286bb24-4081-43a3-bd07-09af204d9766",
+  "usage": 1
+ }
+}

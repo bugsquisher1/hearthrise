@@ -55,7 +55,7 @@
 //             over your hero behind it; it stands on the Hearth's west side, over the log stack; its candles turn on the beat; a tap
 //             anywhere on it does what the same tap does without it
 //   TL-SNOW   the season's snow (src/world/town-snow.js): it lies in its dates only and never before its art is in; at most one frame a tile, each
-//             one the sheet has; none reaches over water, rock or a floor, and none but loose flakes lies on the Great Hearth's stands; it is
+//             one the sheet has; none reaches over water, rock or a floor, and no drift ends in a line over six tiles long, none but loose flakes lies on the Great Hearth's stands; it is
 //             baked into the ground's chunks (over the ground, under all a frame draws, untappable), never composed a frame, and goes as it melts
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
@@ -83,10 +83,11 @@ import { CHEST_FLASH } from '../src/data/world/hearth-moods.js';
 import { CHEST_LOCKS, SEAM as CHEST_SEAM } from '../tools/world-art/tower-art.mjs';
 import { RAMPS } from '../tools/world-art/palette.mjs';
 import { WORLD_MAPS } from '../src/data/world/maps/index.js';
-import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../src/data/world/terrain.js';
+import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../src/data/world/drawn.js';
 import { ATLAS_SETS } from '../src/data/world/atlas-sets.js';
 import { EMITTERS, SURFACES, LIFE_BEAT_FPS, GLANCES, SWAYS } from '../src/data/world/ambient-life.js';
 import { FOLK, FOLK_TICK_HZ } from '../src/data/world/town/folk.js';
+import { breathFrame } from '../src/render/motion.js';
 import { createTownFolk, folkExtras } from '../src/world/town-folk.js';
 import { STATIONS } from '../src/data/world/stations.js';
 import { reachFrom } from '../src/world/core/path.js';
@@ -128,19 +129,20 @@ export function problems(env) {
 
   /* TL-FIRE: a tongue's end is a run of flame with no flame over it; the flames alone, never the walls they light (no redder than #da5f0c) */
   const clear = (px, x, y) => px(x, y)[3] < 128;
+  const OWN_SHAPE = new Set(['hearth_fire_low', 'hearth_fire_grate']);   // two fires of their own, never a hue of the town's: the sign-in square's waiting fire and the Tavern's grate. They end in a point like it
   for (const id of Object.keys(env.manifests.hearth.sprites).filter((k) => /^hearth_fire/.test(k))) {
     for (let n = 0; n < book.sprite(id).anims.idle.dirs.s.length; n++) {
       const f = env.fireFrame(book, id, n), base = env.fireFrame(book, 'hearth_fire', n), hot = (x, y) => y >= 0 && x >= 0 && x < f.w && f.px(x, y)[3] >= 128 && f.px(x, y)[0] >= 230;
       let other = 0, flat = 0;
-      for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (clear(f.px, x, y) !== clear(base.px, x, y)) other++;
+      for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (!OWN_SHAPE.has(id) && clear(f.px, x, y) !== clear(base.px, x, y)) other++;
       if (other) bad('TL-FIRE', id + ' frame ' + n + ' is not the plain fire\'s shape (' + other + ' px)');
-      if (id !== 'hearth_fire') continue;
+      if (id !== 'hearth_fire' && !OWN_SHAPE.has(id)) continue;
       for (let x = 0, run = 0; x <= f.w; x++) { run = hot(x, 0) ? run + 1 : 0; flat = Math.max(flat, run); }
       if (flat > 2) bad('TL-FIRE', id + ' frame ' + n + ' is cut flat at its top, ' + flat + ' px wide');
       let y = 0;   // the fire's own highest row, the sparks beside it left out: the first with flame still under it eight rows on
       while (y < f.h && ![...Array(f.w).keys()].some((x) => hot(x, y) && Array.from({ length: 8 }, (_, d) => d + 1).every((d) => [-1, 0, 1, 2, -2].some((s) => hot(x + s, y + d))))) y++;
       const wide = [...Array(f.w).keys()].filter((x) => hot(x, y) && (hot(x - 1, y) || hot(x + 1, y))).length;
-      if (y > 8 || wide > 4) bad('TL-FIRE', id + ' frame ' + n + ' does not end in a point: ' + wide + ' px wide on row ' + y);
+      if ((y > 8 && id !== 'hearth_fire_low') || wide > 4) bad('TL-FIRE', id + ' frame ' + n + ' does not end in a point: ' + wide + ' px wide on row ' + y);
     }
   }
 
@@ -178,6 +180,10 @@ export function problems(env) {
     if (lying(from, false).length) bad('TL-SNOW', 'the snow is drawn before its art is in');
     const flat = lying(from), snow = Array.from({ length: flat.length / 3 }, (_, n) => ({ x: flat[n * 3], y: flat[n * 3 + 1], i: flat[n * 3 + 2] })), cells = book.sprite('season_snow').anims.idle.dirs.s.length;
     if (snow.length < 1000 || lying(until - 60000).length !== flat.length) { bad('TL-SNOW', 'the snow does not lie through its dates (' + snow.length + ' tiles)'); continue; }
+    /* the longest straight edge of a drift: neighbors along a side that are all half under (corner shapes 3 and 12 run east, 5 and 10 south) */
+    const shape = new Map(snow.filter((o) => o.i < FLAKES).map((o) => [o.y * W + o.x, (o.i >> 2) + 1])), edge = (k, q, d) => { let n = 0; while (shape.get(k + n * d) === q) n++; return n; };
+    const long = Math.max(...[...shape].map(([k, q]) => ([3, 12].includes(q) ? edge(k, q, 1) : [5, 10].includes(q) ? edge(k, q, W) : 0)));
+    if (long > 6) bad('TL-SNOW', 'a drift ends in a straight line ' + long + ' tiles long');
     if (new Set(snow.map((o) => o.y * W + o.x)).size !== snow.length) bad('TL-SNOW', 'two frames lie on one tile');
     if (snow.some((o) => !(Number.isInteger(o.i) && o.i >= 0 && o.i < cells))) bad('TL-SNOW', 'a frame the sheet does not have');
     const wrong = snow.filter((o) => !['grass', 'earth', 'cobble', 'flagstone'].includes(town.ground[o.y * W + o.x]));
@@ -501,8 +507,8 @@ export function problems(env) {
     for (const t of [t0, t0 + g.holdMs, t0 + 2 * g.holdMs]) {
       const view = { ox: o.x * T - 200, oy: o.y * T - 200, w: 400, h: 400 };
       const d = env.composeFrame(town, book, { t }, view, tables, T).sprites.find((x) => x.id === id);
-      const face = env.glanceOf(id, o.x, o.y, t), clip = book.sprite(id).anims.idle;
-      const want = book.frame(id, 'idle', face, Math.floor((t * clip.fps) / 1000) % book.frames(id, 'idle', face));
+      const face = env.glanceOf(id, o.x, o.y, t);
+      const want = book.frame(id, 'idle', face, breathFrame(book.sprite(id), t));
       if (!d || d.sx !== want.sx || d.sy !== want.sy) bad('TL-GLANCE', id + ' drawn facing other than its glance at t+' + (t - t0));
     }
   }
@@ -671,6 +677,7 @@ function selftest() {
   const mutants = {
     /* TL-FIRE */
     'the fire cut flat at its top': { fireFrame: fire((f) => (x, y) => f.px(x, Math.min(f.h - 1, y + 9))) },
+    'the waiting fire cut flat at its top': { fireFrame: fire((f, id) => (x, y) => f.px(x, id === 'hearth_fire_low' ? Math.min(f.h - 1, y + 40) : y)) },
     'one frame ends in a stump': { fireFrame: fire((f, id, n) => (x, y) => (n === 3 && y < 12 ? [0, 0, 0, 0] : f.px(x, y))) },
     'a fuel\'s fire keeps the old shape': { fireFrame: fire((f, id) => (x, y) => (id === 'hearth_fire_honey' && y === 0 && x > 25 && x < 38 ? [207, 162, 92, 255] : f.px(x, y))) },
     'a chimney point in the sky beside it': { emitters: Object.assign({}, EMITTERS, { havora_home_p09: [{ clip: 'chimney_smoke', at: [3, 2] }] }) },
@@ -756,7 +763,9 @@ function selftest() {
     /* TL-SNOW */
     'the snow never melts': { createTownSeason: (o) => { const s = createTownSeason(o); return { frame: s.frame, snow: (t) => s.snow(Math.min(t, Date.parse(SEASONS[0].until) - 1)) }; } },
     'the snow drawn before its art is in': { createTownSeason: (o) => { const s = createTownSeason({ sprites: o.sprites, landed: () => true }); return { frame: createTownSeason(o).frame, snow: s.snow }; } },
-    'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
+    'a drift with a ruled edge': { createTownSeason: (o) => { const s = createTownSeason(o), ruled = (f) => { const lies = new Set(); for (let i = 0; i < f.length; i += 3) lies.add(f[i] + ',' + f[i + 1]); const row = (y) => Array.from({ length: 9 }, (_, i) => [3 + i, y, 8]);
+      for (let y = 54; ; y++) if (row(y).every(([x]) => !lies.has(x + ',' + y))) return Int16Array.from([...f, ...row(y).flat()]); }; return { frame: s.frame, snow: (t) => (s.snow(t).length ? ruled(s.snow(t)) : s.snow(t)) }; } },
+    'snow at the fire': { createTownSeason: (o) => { const s = createTownSeason(o), hot = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: { _: 0.7, ':': 0.72 }, melt: [[0, 0, 0]] })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? hot : new Int16Array(0)) }; } },
     'snow on the river': { createTownSeason: (o) => { const s = createTownSeason(o), wet = layTownSnow(Object.assign({}, SEASONS[0].snow, { cover: Object.assign({ '~': 0.6 }, SEASONS[0].snow.cover) })); return { frame: s.frame, snow: (t) => (s.snow(t).length ? wet : new Int16Array(0)) }; } },
     'the snow composed each frame again': { composeFrame: (m, b, st, ...r) => { const l = composeFrame(m, b, st, ...r); return Object.assign({}, l, { decals: Array.from(st.snow || [], () => ({ id: 'season_snow' })).concat(l.decals) }); } },
     'a chunk keeps its picture when the snow comes': { createGroundChunks: (o) => { const g = createGroundChunks(o); return Object.assign({}, g, { snowOn: (f) => !!f && !g.was && (g.was = true) }); } },

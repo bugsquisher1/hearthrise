@@ -1,0 +1,34 @@
+{
+  "id": "mg_moss_log",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "mg_moss_log.png",
+  "frame": [
+    54,
+    41
+  ],
+  "anchor_px": [
+    27,
+    40
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_1_direction_object",
+    "object": "7304dfb8-58b5-45c1-a695-20b462279c49"
+  },
+  "notes": "The Mosslight Glade (art/world-src/gen-2026-12-26-glade/sheet/props/c15.png), cut to its opaque box by tools/world-art/import-ground-pieces.mjs; pixels unscaled."
+}

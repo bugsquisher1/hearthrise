@@ -64,6 +64,8 @@ import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict, harnessFail } from './_mutant-verdict.mjs';
 
 const CELLAR = 'cellar_giant_rats';
+/* the first task a Start into a ground hands over (GR-78). The Cellar's door gives none (3024-no-cellar-task-at-the-door.sql) */
+const WHELPS = 'thicket_gray_whelps';
 const GLADE = 'glade_poachers';
 const idem = () => crypto.randomUUID();
 
@@ -337,20 +339,20 @@ const ARMS = {
   'TP-8': async (db, M, X) => {
     const out = [];
     const P = await party(db, M, X.H);
-    const r = await take(db, P.A, CELLAR);
+    const r = await take(db, P.A, WHELPS);
     if (!r || r.ok !== true) return ['CONTROL: the leader\'s take answered ' + JSON.stringify(r)];
-    if (!(await asks(db, P.C)).some((a) => a.task === CELLAR)) return ['CONTROL: C was not asked'];
-    /* C then holds the Cellar task through the Start's entry take (GR-78), a door that never reads the cards */
-    const hunt = await one(db, 'select hunt_id from public.hr_tally_tasks where task_id = $1', [CELLAR]);
+    if (!(await asks(db, P.C)).some((a) => a.task === WHELPS)) return ['CONTROL: C was not asked'];
+    /* C then holds the Thicket's whelps through the Start's entry take (GR-78), a door that never reads the cards */
+    const hunt = await one(db, 'select hunt_id from public.hr_tally_tasks where task_id = $1', [WHELPS]);
     const got = await one(db, 'select public.hr_tally_take_on_entry($1::uuid, 0, $2)', [P.C, hunt]);
-    if (got !== CELLAR || !(await holds(db, P.C, CELLAR))) return ['CONTROL: the entry take took ' + JSON.stringify(got)];
-    const left = (await asks(db, P.C)).filter((a) => a.task === CELLAR);
+    if (got !== WHELPS || !(await holds(db, P.C, WHELPS))) return ['CONTROL: the entry take took ' + JSON.stringify(got)];
+    const left = (await asks(db, P.C)).filter((a) => a.task === WHELPS);
     if (left.length) out.push('a card stands for a task the hero holds (its Take could only be refused already_held): ' + JSON.stringify(left));
     /* the entry take clears the card's row itself (1203-tally-own-take.sql), so none is left to stand again once the task is paid */
-    if ((await one(db, 'select count(*)::int from public.hero_tally_asks where user_id = $1 and slot = 0 and task_id = $2', [P.C, CELLAR])) !== 0) return out.concat('the entry take left the card\'s row standing');
+    if ((await one(db, 'select count(*)::int from public.hero_tally_asks where user_id = $1 and slot = 0 and task_id = $2', [P.C, WHELPS])) !== 0) return out.concat('the entry take left the card\'s row standing');
     /* a card a take in flight wrote just after this hero's own take landed (two backends; its end state planted here): still never listed */
-    await db.query('insert into public.hero_tally_asks (user_id, slot, task_id, party_id, from_user, from_slot, reason) values ($1, 0, $2, $3, $4, 0, null)', [P.C, CELLAR, P.party, P.A]);
-    if ((await asks(db, P.C)).some((a) => a.task === CELLAR)) out.push('a card a take in flight left is listed for a task the hero holds');
+    await db.query('insert into public.hero_tally_asks (user_id, slot, task_id, party_id, from_user, from_slot, reason) values ($1, 0, $2, $3, $4, 0, null)', [P.C, WHELPS, P.party, P.A]);
+    if ((await asks(db, P.C)).some((a) => a.task === WHELPS)) out.push('a card a take in flight left is listed for a task the hero holds');
     return out;
   },
   'TP-9': async (db, M, X) => {

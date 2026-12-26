@@ -124,7 +124,7 @@ async function pure(base) {
     is('QW-AWAY', t('away.carry_short', { items: '149 Cooked Shrimp' }), 'You\'re 149 Cooked Shrimp short of what the last hunt used.', 'the short line');
     is('QW-AWAY', [PA.inviteeName({ ok: true, invited: 'Avalyn' }, 'avalyn'), PA.inviteeName({ ok: true }, 'avalyn')], ['Avalyn', 'avalyn'], 'the invite line\'s name');
     const lv = (...l) => l.map((level) => ({ level }));
-    is('QW-AWAY', [PR.partyOutgrew('mill_cellar', lv(6, 3)), PR.partyOutgrew('mill_cellar', lv(3, 4)), PR.partyOutgrew('mill_cellar', [])], [true, false, false], 'a party past the Cellar');
+    is('QW-AWAY', [PR.partyOutgrew('mill_cellar', lv(8, 3)), PR.partyOutgrew('mill_cellar', lv(3, 4)), PR.partyOutgrew('mill_cellar', [])], [true, false, false], 'a party past the Cellar (its own Level since the Gnawler waits for the recruits)');
   }
   return fails;
 }
@@ -148,7 +148,7 @@ const MUTANTS = [
   ['QW-KEYS Help keeps its keys on touch', 'src/shell/windows/settings.js', '(keyless ? withoutKeys(l) : l)', 'l'],
   ['QW-AWAY the short line says no why', 'src/data/text/away.js', "{items} short of what the last hunt used.',\n", "{items} short.',\n"],
   ['QW-AWAY the invite names the box\'s spelling', 'src/shell/windows/party.js', "r && typeof r.invited === 'string' && r.invited ? r.invited : typed", 'typed'],
-  ['QW-AWAY an outgrown ground stays the party\'s', 'src/shell/windows/party-roster.js', 'if (Number.isInteger(g.endsAtLevel) && lv.some((l) => l >= g.endsAtLevel)) return true;', ''],
+  ['QW-AWAY an outgrown ground stays the party\'s', 'src/shell/windows/party-roster.js', 'if (at !== null) return lv.some((l) => l >= at);', ''],
 ];
 
 process.exit(await runPureGuard({ guard: GUARD, green: 'a slot counts each food, supplies say Store, Help says what the game does, stamina reads its day, goods are named, one minus, Level XP, a farm never sown, keyless Help, the return card\'s short line',

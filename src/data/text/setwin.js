@@ -203,6 +203,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_fx_bits_full: 'Full',
   row_fx_bits_less: 'Reduced',
   row_fx_bits_off: 'Off',
+  row_fx_edge: 'Stronger Hero Outlines',
+  row_fx_edge_h: 'Brighter outlines around heroes, in town and on hunts.',
   row_fx_self: 'Own Spell Effects',
   row_fx_self_h: 'Opacity of the hero\'s attack, spell and healing effects.',
   row_fx_peer: 'Other Heroes\' Spell Effects',

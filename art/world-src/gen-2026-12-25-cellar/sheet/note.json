@@ -1,0 +1,42 @@
+{
+ "calls": {
+  "props": {
+   "slots_n": 16,
+   "job": "ac1232ec-d59b-46c0-b351-6848106df184",
+   "object": "a7239316-1bd9-4861-905f-d0a9cd6c9ec7",
+   "styles": [
+    "styles/sack_pile.png",
+    "styles/millstone.png",
+    "styles/crates.png"
+   ],
+   "ids": [
+    "grain_drift",
+    "flour_stack",
+    "cask",
+    "grain_bin",
+    "rat_nest",
+    "millstone",
+    "crock_rack",
+    "gnawed_crate"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 16, rest from the description",
+   "balance_before": 2586,
+   "balance_after_submit": 2586,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10,
+   "description": "a single dungeon prop for a dark fantasy medieval pixel art hunting game, a dirty old mill cellar overrun by rats, high top-down three quarter view from above, light from the upper left, one dark outline, worn and dirty, muted browns and greys, big clear shape, hard edged flat shades, no text, no glow, no floor, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "items": {
+    "grain_drift": "a heavy wide drift of spilled golden grain with two burst brown sacks half buried in it",
+    "flour_stack": "a stack of plump pale flour sacks three high, the bottom sack gnawed open and leaking white flour",
+    "cask": "one big wine-dark wooden cask lying on its side in a timber cradle, iron hoops, a wooden spigot in its round front end",
+    "grain_bin": "a heavy square timber grain bin with an open top, full of golden grain, a wooden scoop stuck in the grain",
+    "rat_nest": "a large round rat nest of shredded sacking, straw and small white bones with a dark hollow in the middle, no animals",
+    "millstone": "a big round grey millstone with a square hole and a deep crack across it, leaning on a squared wooden block",
+    "crock_rack": "a low wide timber shelf rack holding clay crocks, glass jars and a round yellow cheese",
+    "gnawed_crate": "a splintered wooden crate with gnawed broken boards and rat tooth marks, a few pale purple turnips rolling out"
+   }
+  }
+ },
+ "balance_after_all": 2486
+}

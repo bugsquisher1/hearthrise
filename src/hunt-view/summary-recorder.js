@@ -24,6 +24,7 @@ import { levelOf, deathLogOf } from '../session/character-sections.js';
 import { skillLevelsOf, skillsOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
 import { reportFrom, huntReportOf } from '../session/report-sections.js';
+import { bossHoldLeft } from '../session/boss-hold.js';
 import { reportFacts } from './hunt-report.js';
 import { dangerOf } from '../session/danger-sections.js';
 
@@ -333,6 +334,7 @@ export function passEnded(cs, mates) {
 /** True once per freshly ended hunt: the shell opens the window when it is. */
 export function takeFresh(cs) {
   const a = attach(cs);
+  if (a.fresh !== null && bossHoldLeft(cs, Date.now()) > 0) return false;   // his loot is still falling: the report waits (boss-hold.js)
   const f = a.fresh;
   a.fresh = null;
   if (f !== null) a.shown = f;

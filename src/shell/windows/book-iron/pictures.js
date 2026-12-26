@@ -4,6 +4,7 @@
 //   want(doc, ids, again)       asks for what a page of creatures `ids` draws; true once all of it is here, else `again` runs when it is
 //   pose(doc, id, k, mode)      a creature's pose: s front, q three-quarter, e side, n back, a mid-attack, c fallen. mode: color, ink, blot (a silhouette)
 //   portrait(doc, id, known)    its illustration: drawn for the four that have one, else its three-quarter pose on a grid twice as fine
+//   half(doc, id, known)        that pose on the sprite's own grid, half as tall, for a page with no room; null for the four
 //   anatomy(doc, id)            its drawn anatomy sheet, or null
 //   headOf(doc, id, mode)       its 32 px head; draws itself when the file is in
 //   hero(doc)                   a hero's outline on the same fine grid, to stand beside it for scale
@@ -128,6 +129,10 @@ const stand = (doc, id) => once('stand:' + id, () => { const p = cut(doc, artOf(
 const drawn = (id) => { const f = FILES.get(plate(id)); return f && f.img; };
 export const portrait = (doc, id, known) => once('portrait:' + id + known, () => {
   const img = drawn(id), src = img ? copyOf(doc, img) : stand(doc, id);
+  return src && (known ? src : tone(doc, src, 'blot'));
+});
+export const half = (doc, id, known) => once('half:' + id + known, () => {
+  const src = drawn(id) ? null : cut(doc, artOf(id), 'q') || cut(doc, artOf(id), 's');
   return src && (known ? src : tone(doc, src, 'blot'));
 });
 /** The World's own sprite at the portrait's grid: what a hero's size is read against. */

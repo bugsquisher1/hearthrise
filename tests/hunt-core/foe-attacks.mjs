@@ -219,6 +219,17 @@ const cases = {
     if (of(sc, 'spell_end')[0].why !== 'landed') return 'Stagger ended a Hook Swing';
     const no = of(sc, 'counter');
     if (no.length !== 1 || no[0].ok !== false || no[0].ability !== 'stagger') return 'Stagger met the attack without No Effect: ' + JSON.stringify(no);
+    /* a boss's two in a row (monster-spells.js STOPPED): his attack is no less its Counter's, never firm, and neither starts nor clears the count */
+    const boss = (counter) => {
+      const u = foe(M, 10, 'rat_king', 14, 3, { spellCds: { '*stopped': 2, drain_ambush: 1e9, sewer_fever: 1e9 } }), i = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), u]), s = recorder(M, 7);
+      for (let ms = 0; ms <= 60000 && !of(s, 'spell_end').length; ms += 100) {
+        s.atMs = ms; M.movement.occupancy(i); M.spells.castSpells(i, s);
+        if (u.cast && u.cast.left < u.cast.ms / 2) { M.spells.interrupt(i, u, s, i.world.units[0], 'stagger'); if (counter) M.foe.counterLands(i, s, i.world.units[0], u, u.cast.counter); }
+      }
+      return { spell: of(s, 'spell')[0], end: (of(s, 'spell_end')[0] || {}).why, left: u.spellCds['*stopped'] };
+    };
+    const met = boss(false);
+    if (!met.spell || met.spell.firm || !M.FA.isAttack(met.spell.spell) || met.end !== 'landed' || met.left !== 2) return "a boss's attack with a Counter reads his two in a row: " + JSON.stringify(met);
     /* a Parry standing on it turns nothing and is kept for the next blow */
     const p = foe(M, 10, 'kobold_tosher', 14, 3, { statuses: [{ s: 'parried', src: 1, left: 60000, next: 0, scale: 1000 }], swingLeftMs: 60000 }), i2 = fight(M, [H(M, 1, 13, 3, 'tank', { target: 10 }), p]);
     const s2 = recorder(M, 7); run(M, i2, s2, 21);
@@ -452,6 +463,15 @@ cases.hush = (M) => {
   return starts(lash) === 1 ? null : 'Hush stopped an attack that has a Counter';
 };
 
+/* A BOSS'S OWN WIND-UPS on the hunt report (Tyler 2026-12-25: the report never said the Gnawler was interrupted): one lands, one a hero's Stagger ends; a rat's is no boss's */
+cases.interrupted = (M) => {
+  const end = (u, spell, why, atMs) => ({ type: 'spell_end', atMs, u, spell, why, hits: 0 });
+  const roster = { heroes: [1, 2], kinds: { 10: 'gnawler', 11: 'rat' }, scale: { step: 1, fromMs: 0, toMs: 9000, seats: { 1: 0, 2: 1 } } };
+  const list = [end(10, 'gnawing_lunge', 'landed', 1000), end(11, 'gnawing_lunge', 'interrupted', 1500), end(10, 'gnawing_lunge', 'interrupted', 2000), end(10, 'gnawing_lunge', 'killed', 3000)];
+  const h = M.tally.tallyEvents(list, roster).heroes, got = [1, 2].map((id) => M.report.reportProposal(h[id].report, null, null)).map((r) => [r.attacks, r.countered]);
+  return JSON.stringify(got) === JSON.stringify([1, 2].map(() => [{ gnawing_lunge: 2 }, { gnawing_lunge: 1 }])) ? null : 'the report counts ' + JSON.stringify(got);
+};
+
 cases.report = (M) => {
   const party = [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger'), H(M, 3, 9, 3, 'healer')];
   const sp = foe(M, 10, 'cistern_spider', 14, 3, { spellCds: { mf_brute: 1e9 } }), bat = foe(M, 11, 'culvert_bat', 13, 4, { spellCds: { roost: 9000 } }), inst = fight(M, [...party, sp, bat]);
@@ -650,6 +670,8 @@ const mutants = [
   { name: 'a long wind-up is read as any', case: 'signs', edits: [['src/core/hunt/conditions.js', 'r.windupMs >= 3000 && !r.hides && !r.calls', 'r.windupMs > 0']] },
   { name: "Krell's page keeps his old spells", case: 'page', edits: [['src/shell/windows/boss-iron.js', '(huntPlayOf(row.hunt).monsters || MONSTERS)[boss]', 'MONSTERS[boss]']] },
   { name: 'the page and the bar still hasten one', case: 'page', edits: [['src/data/foe-attacks.js', 'phases.hasten && !attacksOn(kind) ?', 'phases.hasten ?']] },
+  { name: 'an interrupted bite is no attack met', case: 'interrupted', edits: [['src/core/hunt/report.js', "'landed', 'parried', 'interrupted'", "'landed', 'parried'"]] },
+  { name: "a rat's wind-up counts as a boss's", case: 'interrupted', edits: [['src/core/hunt/report.js', ' && (MONSTERS[kinds[ev.u]] || {}).boss === true', '']] },
   { name: 'a curse is read as poison', case: 'signs', edits: [['src/core/hunt/conditions.js', '!!r.counter && !!r.healCutPm', '!!r.counter']] },
 ];
 

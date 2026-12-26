@@ -2,15 +2,15 @@
   "id": "havora_home_p01",
   "class": "lot",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_home_p01.png",
   "frame": [
-    320,
-    296
+    298,
+    279
   ],
   "anchor_px": [
-    160,
-    295
+    149,
+    278
   ],
   "footprint": [
     10,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "4c67ce73-3333-4ea7-b639-28804539db31",
-    "seed": 515,
-    "size": [
-      320,
-      320
+    "tool": "generate-image-v2",
+    "image": "ace9ff1d-93b6-4c60-accd-d8fec6c4ea5b",
+    "seed": 1010,
+    "references": [
+      "hearth3"
     ],
-    "cost": 15,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p01-b.png"
   },
   "notes": "Home P01 (plan x16-25 y14-21), the NW crooked shacks: a leaning plank hut under patched thatch, cabbage patch, woodpile, washing line, picket fence."
 }

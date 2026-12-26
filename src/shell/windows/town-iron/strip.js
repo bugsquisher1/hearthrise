@@ -5,13 +5,14 @@
 // nothing. Under reduced motion each stands on its first frame. A hero wears their own outfit in their own colors (src/render/outfit-sprite.js).
 // ════════════════════════════════════════════════════════════════════════
 import { attr } from '../../../render/paint.js';
-import { motionReduced } from '../../../render/motion.js';
+import { motionReduced, breathAt } from '../../../render/motion.js';
 import { outfitArt, outfitMasks, dyesOf } from '../../../render/outfit-sprite.js';
 import { recolourPixels } from '../../../world/hero-dye.js';
 import { lookColors } from '../../../data/outfits.js';
 import { heroSprite } from '../../../session/hero-look.js';
 import { outfitOf } from '../../../session/character-sections.js';
 import { el, IMG, LOADED } from './brush.js';
+import { BREATH } from '../../../data/world/motion.js';
 
 /** Whether the player asked for less motion. */
 export const still = (doc) => { const w = doc.defaultView; return !w || !w.matchMedia || motionReduced(w); };
@@ -32,18 +33,19 @@ export const pxCss = (o) => Object.entries(o).map(([k, v]) => k + ':' + v + 'px'
 
 const place = (c, X, Y, w, h) => { c.className = 'ti-live'; c.style.cssText = pxCss({ left: (X * 2) | 0, top: (Y * 2) | 0, width: w * 2, height: h * 2 }); };
 
-/** `im`'s `n` frames of `fw` px played at `fps` with its top left at X, Y; o.at the first frame, o.once: played through, then gone. Null with no picture. */
-export function strip(im, fw, n, X, Y, fps, o = /** @type {{at?: number, once?: boolean, done?: () => void}} */ ({})) {
+/** `im`'s `n` frames of `fw` px played at `fps` with its top left at X, Y; o.at the first frame, o.once: played through, then gone; o.breath: a body at rest, on the calm beats of render/motion.js. Null with no picture. */
+export function strip(im, fw, n, X, Y, fps, o = /** @type {{at?: number, once?: boolean, breath?: boolean, done?: () => void}} */ ({})) {
   if (!im || !im.width) return null;
   const c = el('canvas');
   c.width = fw; c.height = im.height;
   place(c, X, Y, fw, im.height);
   const x = c.getContext('2d');
   if (!x) return null;
-  let i = o.at || 0;
-  const draw = () => { x.clearRect(0, 0, fw, c.height); x.drawImage(im, (i % n) * fw, 0, fw, c.height, 0, 0, fw, c.height); };
+  let i = o.breath ? 0 : o.at || 0;
+  const pic = () => (o.breath ? breathAt(i * BREATH.beatMs, o.at) : i) % n;
+  const draw = () => { x.clearRect(0, 0, fw, c.height); x.drawImage(im, pic() * fw, 0, fw, c.height, 0, 0, fw, c.height); };
   draw();
-  beat(c, 1000 / fps, () => {
+  beat(c, o.breath ? BREATH.beatMs : 1000 / fps, () => {
     i++;
     if (o.once && i >= n) { c.remove(); if (o.done) o.done(); return false; }
     draw();
@@ -52,9 +54,9 @@ export function strip(im, fw, n, X, Y, fps, o = /** @type {{at?: number, once?: 
   return c;
 }
 
-/** A townsperson's clip as a strip: { image, n, fps }; 'reeve' is the packed one. Null before its sheet has come. */
+/** A townsperson's clip as a strip: { image, n, fps, breath: it stands at rest }; 'reeve' is the packed one. Null before its sheet has come. */
 export function folk(name, clip = 'idle', dir = 's') {
-  if (name === 'reeve') return IMG.reeve ? { image: IMG.reeve, n: 4, fps: 5 } : null;
+  if (name === 'reeve') return IMG.reeve ? { image: IMG.reeve, n: 4, fps: 5, breath: true } : null;
   const art = [...LOADED.values()].find((s) => s.manifest.sprites && s.manifest.sprites[name]), row = art && art.manifest.sprites[name], a = row && (row.anims[clip] || row.anims.idle), at = a && (a.dirs[dir] || a.dirs.s);
   if (!at) return null;
   const c = el('canvas'), [w, h] = row.frame;
@@ -62,12 +64,12 @@ export function folk(name, clip = 'idle', dir = 's') {
   const x = c.getContext('2d');
   if (!x) return null;
   at.forEach(([sx, sy], i) => x.drawImage(art.image, sx, sy, w, h, i * w, 0, w, h));
-  return { image: c, n: at.length, fps: a.fps || 5 };
+  return { image: c, n: at.length, fps: a.fps || 5, breath: a === row.anims.idle };
 }
 
 /** One of the account's heroes in a scene: a canvas with their feet at X, Y, their own look painted when it lands. o.pause: beats held between two rounds of the clip. */
 export function actor(doc, cs, clip, dir, X, Y, o = /** @type {{pause?: number}} */ ({})) {
-  const c = el('canvas'), W = 48, H = 50, sprite = heroSprite(cs), v = new URL(import.meta.url).searchParams.get('v') || '';
+  const c = el('canvas'), W = 48, H = 50, sprite = heroSprite(cs), seat = Number(cs.slot) || 0, v = new URL(import.meta.url).searchParams.get('v') || '';
   c.width = W; c.height = H;
   place(c, X - W / 2, Y - 46, W, H);
   if (!/^http/.test(doc.baseURI || '')) return c;
@@ -92,9 +94,10 @@ export function actor(doc, cs, clip, dir, X, Y, o = /** @type {{pause?: number}}
       return f;
     });
     let i = 0, rest = 0;
-    const draw = () => { g.clearRect(0, 0, W, H); g.drawImage(frames[i % frames.length], (fw - W) / 2, 12, W, H, 0, 0, W, H); };
+    const breath = a === row.anims.idle, pic = () => (breath ? breathAt(i * BREATH.beatMs, seat) : i) % frames.length;
+    const draw = () => { g.clearRect(0, 0, W, H); g.drawImage(frames[pic()], (fw - W) / 2, 12, W, H, 0, 0, W, H); };
     draw();
-    beat(c, 1000 / (a.fps || 5), () => { if (rest > 0) { rest--; return true; } i++; if (o.pause && i % frames.length === 0) rest = o.pause; draw(); return true; });
+    beat(c, breath ? BREATH.beatMs : 1000 / (a.fps || 5), () => { if (rest > 0) { rest--; return true; } i++; if (o.pause && i % frames.length === 0) rest = o.pause; draw(); return true; });
   }).catch(() => {});   // the room stands without them; the next opening asks again
   attr(c, 'aria-hidden', 'true');
   return c;

@@ -83,6 +83,7 @@ export const LOOT_FALL = Object.freeze({
   frontTiles: 0.6,                // they land this far in front of the body, never on it
   coins: 'coins', coinsArt: 'assets/ui/iron/hud/drop-coins.png',   // the gold every kill pays, one heap a body; its amount is the Analyzer's
   most: 3,                        // items one body shows, Rares first: a save's loot falls over the next bodies, never as one heap
+  boss: 5, bossMs: 12000,         // ...and a boss's own body, while his save is this fresh
   each: 6,                        // one item's pieces a save lets fall: more than that is a pile no body would show
   strayMs: 10000,                 // an item no body on screen could have held falls from any after this long
   keepMs: 120000,                 // and one nothing fell for in this long is only in the loot list
@@ -104,7 +105,7 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
     harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
-    shield_bash: 'fx_shield_blow', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
+    shield_bash: 'fx_shield_blow', shield_throw: 'fx_shield_blow', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
     anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
     press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
     barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',

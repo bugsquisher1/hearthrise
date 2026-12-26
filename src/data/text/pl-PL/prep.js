@@ -115,7 +115,7 @@ export const PREP = {
   carry_head: 'Zabierz na to polowanie',
   carry_note: 'Używasz tylko tego, co jest na pasku akcji.',
   carry_none: 'Nie ma czego zabrać',
-  carry_line: 'w plecaku {have}, na polowaniu {inHunt}',
+  carry_line: 'w torbie {have}, na polowaniu {inHunt}',
   carry_press: 'Zabierz {n}',
   putting_on_bar: 'Umieszczanie na pasku…',
   in_storage: 'W Magazynie: {n} {item}',

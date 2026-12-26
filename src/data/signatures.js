@@ -6,7 +6,7 @@
 //
 // A Signature is a NAMED PIECE WITH ONE FIXED RULE nothing else gives: no roll, no ranks, one home. A hero plays ONE: the first it equipped
 // (the server's projection hands that one; a second worn Signature does nothing). Its size is 10 steps (half a gear tier) on the cell that
-// suits it best, inside the hero's gear slice with Traits (conditionalStepsMax 20), measured on the dominance check (29 section 3.8), never
+// suits it best, in the hero's gear slice beside its Traits, measured on the dominance check (29 section 3.8), never
 // typed as steps: a Signature's rule is a mechanic (a shield, a cooldown, a mark moved, a reset, a timed boon), and the Lab reads what it buys.
 //
 // A RULE IS REACTION ROWS, the engine pieces Signatures and Traits share (src/core/hunt/reactions.js; the vocabulary the tests hold
@@ -159,6 +159,8 @@
 const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best: Object.freeze(row.best),
   ...(row.saves ? { saves: Object.freeze({ ...row.saves }) } : {}),
   ...(row.costs ? { costs: Object.freeze({ ...row.costs }) } : {}), ...(row.aura ? { aura: Object.freeze({ ...row.aura }) } : {}), ...(row.save ? { save: Object.freeze({ ...row.save }) } : {}),
+  ...(row.gathers ? { gathers: Object.freeze({ ...row.gathers }) } : {}),
+  ...Object.fromEntries(['follows', 'skewers', 'also', 'keeps'].filter((k) => row[k]).map((k) => [k, Object.freeze({ ...row[k], ...(Array.isArray(row[k].of) ? { of: Object.freeze(row[k].of) } : {}) })])),
   ...(row.raise ? { raise: Object.freeze({ ...row.raise }) } : {}),
   reacts: Object.freeze(row.reacts.map((r) => Object.freeze({ ...r }))) });
 
@@ -250,8 +252,9 @@ export const SIGNATURES = Object.freeze({
   /* ── BATCH 3 (lane/signatures-batch-3) ── */
   bannermans_pavise: sig({ id: 'bannermans_pavise', n: 1, name: 'Bannerman\'s Pavise', slot: 'shield', move: 'challenge',
     home: { kind: 'monster', id: 'bannerman' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Challenge or Pinning Throw: your party takes 12.5% less damage for 3s',
+    tip: 'Challenge, Shield Throw or Pinning Throw: your party takes 12.5% less damage for 3s',
     reacts: [{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 },
+      { on: 'hit', of: 'shield_throw', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 },
       { on: 'hit', of: 'pinning_throw', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 }] }),
   lock_keepers_chain: sig({ id: 'lock_keepers_chain', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
     home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
@@ -392,7 +395,7 @@ export const SIGNATURES = Object.freeze({
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
-    /* (the tip says 7%, not Emboldened's 10%: a hunt holds a bonus like it to 20 power steps, amount.js heldMorePct) */
+    /* (the tip says 7%, not Emboldened's 10%: a hunt holds ONE bonus like it to 20 power steps, amount.js heldMorePct, and adds several up) */
     tip: 'Casting Flame Strike, Rime Strike, Kindled Edge, Rimed Edge, Slow Rot, Kindling Page, Shackle or Tangle increases your party\'s damage by 7% for 4s',
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }, { on: 'cast', of: 'slow_rot', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 },
       { on: 'cast', of: 'shackle', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
@@ -413,6 +416,43 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'gray_whelp' }, best: { seat: 'melee_dps', ground: 'meadowbrook_thicket' },
     tip: 'Sweeping Blow hits 3 or more: your next Sunder Armor or Anvil Drop deals double damage',
     reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
+  /* THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S, two each (Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction is
+     src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas.
+     STRENGTHS, seven real parties, Bold at Depth 25, one hero on the weapon, kills against the same hero with none (four one-hour hunts each,
+     on v0.3.52's joined set): Come-Along +2 to 8% (at its full strength it was +4 to 13%), Sower's Regret +3 to 8%, Answer +2.5 to 4% when its hero leads
+     and nothing behind another tank, Old Splinter 0 to 5%, Next of Kin 0 to 7%, Long List 0 to 7%. A Reap made ready read nothing: the burst is
+     Sower's Regret's worth (at 30% it was +5 to 15%). */
+  hobbs_come_along: sig({ id: 'hobbs_come_along', n: 56, name: 'Hobb\'s Come-Along', slot: 'weapon', weapon: 'axe', move: 'reap',
+    home: { kind: 'monster', id: 'foreman_hobb' }, best: { seat: 'melee_dps', ground: 'hobbs_fell' },
+    tip: 'Reap: a free Full Circle or Harvest Ring follows at once. This extra swing deals 60% of its normal damage, uses no rune and starts no cooldown',
+    follows: { of: 'reap', move: 'full_circle', ms: 400, pm: 600 }, reacts: [] }),
+  gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
+    home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
+    tip: 'During Shield Brace or Hold Ground: every hit you take throws a free javelin at the attacker for 70% of a basic attack',
+    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held'], do: 'answer', pm: 700 }] }),
+  next_of_kin: sig({ id: 'next_of_kin', n: 58, name: 'Next of Kin', slot: 'weapon', weapon: 'magic', move: 'slow_rot',
+    home: { kind: 'monster', id: 'ledger_wight' }, best: { seat: 'mage', ground: 'hasks_ford' },
+    tip: 'Slow Rot or Kindling Page: also hits the nearest other enemy within 5 tiles',
+    also: { of: ['slow_rot', 'kindling_page'], to: 'near', r: 5 }, reacts: [] }),
+  sowers_regret: sig({ id: 'sowers_regret', n: 60, name: 'Sower\'s Regret', slot: 'weapon', weapon: 'axe', move: 'reap',
+    home: { kind: 'monster', id: 'ash_sower' }, best: { seat: 'melee_dps', ground: 'ash_gardens' },
+    tip: 'When an enemy dies within 15s of being pulled by you: its body bursts, dealing 15% of its max health to enemies next to it, and Reap is ready again',
+    keeps: { status: 'pulled', ms: 15000 },
+    reacts: [{ on: 'death', has: 'pulled', mine: true, do: 'ready', move: 'reap' }, { on: 'death', has: 'pulled', mine: true, do: 'burst', pm: 150, r: 1 }] }),
+  old_splinter: sig({ id: 'old_splinter', n: 61, name: 'The Old Splinter', slot: 'weapon', weapon: 'ranged', move: 'impale',
+    home: { kind: 'monster', id: 'yard_bull' }, best: { seat: 'skirmisher', ground: 'the_tanyards' },
+    tip: 'Impale or Barbed Spear: goes through every enemy in a line 5 tiles long',
+    skewers: { of: ['impale', 'barbed_spear'], len: 5, ms: 420 }, reacts: [] }),
+  hags_long_list: sig({ id: 'hags_long_list', n: 62, name: 'The Hag\'s Long List', slot: 'weapon', weapon: 'magic', move: 'last_page',
+    home: { kind: 'monster', id: 'moss_hag' }, best: { seat: 'mage', ground: 'sallow_moss' },
+    tip: 'Last Page: also hits every enemy affected by your Slow Rot or Kindling Page',
+    also: { of: ['last_page'], to: 'cursed' }, reacts: [] }),
+  /* THE FIRST THAT MOVES A MONSTER (Tyler, 2026-12-25: "yep fireball is sick"; #56 to #58 are kept for the Scythe, the Javelin and the Grimoire).
+     The Old Furnace's bellows (base willow_wand): it breathes in before it blows. Its rule is no reaction: `gathers`, src/core/hunt/big-moves.js */
+  bellowsmouth_wand: sig({ id: 'bellowsmouth_wand', n: 59, name: 'Updraft', slot: 'weapon', weapon: 'magic', move: 'fireball',
+    home: { kind: 'monster', id: 'the_old_furnace' }, best: { seat: 'mage', ground: 'greenfire_smelter' },
+    tip: 'Fireball or Hailfall: lifts enemies within 4 tiles, pulls them into the blast and Stuns them until the spell lands (once every 30s). Bosses, Brutes and Warders are not lifted',
+    gathers: { of: 'fireball', r: 4, holdMs: 200, clockMs: 30000 }, reacts: [] }),
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
@@ -466,6 +506,15 @@ export const SIGNATURE_DROPS = Object.freeze({
   quarry_chain: drop('bellstone_cut', 'iron_belt'),
   /* 10 hours a hero (Tyler, 2026-12-24), so a party of four finds one in its first evenings there: a drop no new player meets is wasted on the Thicket */
   klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),
+  /* the Greenfire Smelter, off the Old Furnace itself */
+  bellowsmouth_wand: drop('greenfire_smelter', 'willow_wand'),
+  /* the Chain Scythe's, the Javelin's and the Grimoire's (Tyler, 2026-12-25), each at the tier its ground drops */
+  hobbs_come_along: drop('hobbs_fell', 'mithril_scythe'),
+  gatekeepers_answer: drop('krells_hold', 'rune_javelin'),
+  next_of_kin: drop('hasks_ford', 'willow_grimoire'),
+  sowers_regret: drop('ash_gardens', 'rune_scythe'),
+  old_splinter: drop('the_tanyards', 'ember_javelin'),
+  hags_long_list: drop('sallow_moss', 'duskwood_grimoire'),
   /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
   lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
   lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),

@@ -9,7 +9,8 @@
 // the server charges it, storeUsePrice):
 //   FG-1  on Careful and Steady the far hour pays at most OWN_MAX of its own ground's best of the two, in Level XP and in net gold (coin and
 //         sold loot less the store bill)
-//   FG-2  on Careful and Steady it kills at most KILLS_MAX of what the same style at the ground's entry Level kills an hour: a drop is a kill's
+//   FG-2  on Careful and Steady it kills at most KILLS_MAX of what the same style at the ground's entry Level kills an hour: a drop is a kill's.
+//         A PARTY OF FOUR is held to it too (FOURS: every account hunts as a four, Tyler 2026-12-12); one lone cell has a written allowance (LONE_MAX)
 //   FG-3  Careful and Steady never die there (C-3), and Bold does
 //   FG-4  one engine: the watched and the closed far hunt answer alike, digit for digit
 //   FG-6  the page's words are the pay's (src/shell/hunt-list.js aboveWords, LOSES_GOLD_UNDER; QA pass 12: "loses gold" over a Level 30 that made
@@ -57,11 +58,19 @@ export const WORDS = Object.freeze([
 const SAYS = Object.freeze({ low: 'Few kills, little XP or gold', can: 'Few kills, can lose gold', loses: 'Few kills, loses gold' });
 export const SAFE = Object.freeze(['careful', 'steady']);
 export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
+/* FG-2 for a party of four: [Level, styles, the far ground]. The rule a player meets, at KILLS_MAX with no allowance.
+   OWED, not judged yet: a Level 20 four with no tank reads 0.60 at Hask's Ford on Careful, before and after the walk (12-targets section 44). */
+export const FOURS = Object.freeze([[30, ['hammer', 'bow', 'mage', 'healer'], 'muster_barrows'], [30, ['tank', 'healer', 'hammer', 'mage'], 'muster_barrows'], [20, ['tank', 'healer', 'hammer', 'mage'], 'hasks_ford']]);
+/* THE ONE ALLOWANCE, a lone hero's (12-targets section 44). Bosses are met from the front since 2026-12-26 (src/core/hunt/roles.js metInFront), and
+   that walk costs a lone hammer at the Barrows' own Level 2.4% of its kills (105.6 to 103.0 an hour, 24 seeds), so the far hammer, no stronger
+   (57.3 to 57.4), reads 0.557 of it. The fours read 0.45 and 0.51 with and without the walk. Every other cell keeps KILLS_MAX. */
+export const LONE_MAX = Object.freeze({ '30:hammer:mosslight_glade:muster_barrows:careful': 0.57 });
 /* ROWS[2]'s own sample on Bold: a Level 20 hammer at Hask's Ford falls about once in 4 to 5 hours, so two hours read no death by luck (2026-12-22: 0 of 2
    and 3 of 16 on one engine, 1 of 2 and 4 of 16 on the one before it). */
-const HOURS = 1, SEEDS = 2, BOLD_SEEDS = 16;
+const HOURS = 1, SEEDS = 2, BOLD_SEEDS = 16, FOUR_SEEDS = 4;
 const WORLD_FILE = join(tmpdir(), 'hr-far-ground-world.json');
 const key = (r, what) => r.join(':') + ':' + what;
+const fourKey = (f, what) => 'four:' + f[0] + ':' + f[1].join('+') + ':' + f[2] + ':' + what;
 const wordKey = (x, i) => 'words:' + x.slice(0, 3).join(':') + ':' + x[4 + i].join(':');
 
 /** The measured world: { [row:what]: { ground, xp, net, kills, deaths } }, what = own:<stance> | far:<stance> | level | closed. */
@@ -76,6 +85,10 @@ export async function measure() {
   }
   add(ROWS[2], 'closed', { ground: ROWS[2][3], start: DANGER_GROUNDS[ROWS[2][3]].floorStep, windowMs: 600000 });
   for (const x of WORDS) for (const i of [0, 1]) cells.push({ id: wordKey(x, i), ground: x[1], L: x[0], styles: [x[4 + i][0]], risk: x[2], start: DANGER_GROUNDS[x[1]].floorStep, hours: HOURS, seeds: SEEDS, holdLevel: true, windowMs: 10000, startBar: x[4 + i][1] });
+  for (const f of FOURS) for (const what of [...SAFE, 'level']) {
+    const D = DANGER_GROUNDS[f[2]], far = what !== 'level';
+    cells.push({ id: fourKey(f, what), ground: f[2], L: far ? f[0] : D.entryLevel, styles: f[1].slice(), risk: far ? what : 'steady', ...(far ? { start: D.floorStep } : {}), hours: HOURS, seeds: FOUR_SEEDS, holdLevel: true, windowMs: 10000 });
+  }
   const got = await playCells(ROOT, cells);
   const w = {};
   for (const c of cells) {
@@ -105,10 +118,20 @@ export function judge(w) {
       lines.push(`  ${name.padEnd(36)} ${String(under).padStart(2)} under  ${s.padEnd(8)} XP ${xp.toFixed(2)} and gold ${net.toFixed(2)} of its own (${own}), kills ${kills.toFixed(2)} of a Level ${DANGER_GROUNDS[far].entryLevel}'s, deaths ${f.deaths}`);
       if (xp > OWN_MAX) red.push(`FG-1 ${name} on ${s}: ${xp.toFixed(2)} of its own ground's Level XP, over ${OWN_MAX}`);
       if (net > OWN_MAX) red.push(`FG-1 ${name} on ${s}: ${net.toFixed(2)} of its own ground's net gold, over ${OWN_MAX}`);
-      if (kills > KILLS_MAX) red.push(`FG-2 ${name} on ${s}: ${kills.toFixed(2)} of an at-Level hero's kills, over ${KILLS_MAX}`);
+      const most = LONE_MAX[key(r, s)] || KILLS_MAX;
+      if (kills > most) red.push(`FG-2 ${name} on ${s}: ${kills.toFixed(3)} of an at-Level hero's kills, over ${most}`);
       if (f.deaths !== 0) red.push(`FG-3 ${name} on ${s}: ${f.deaths} death(s), and Careful and Steady never die (C-3)`);
     }
     if (!(at('far:bold').deaths > 0)) red.push(`FG-3 ${name} on bold: no death, so a far ground is no risk on Bold`);
+  }
+  for (const f of FOURS) {
+    const name = `Four at Level ${f[0]} (${f[1].join(', ')}) at ${f[2]}`, base = w[fourKey(f, 'level')], under = DANGER_GROUNDS[f[2]].entryLevel - f[0];
+    if (under < FAR_UNDER || !base || !(base.kills > 0)) { red.push(`FG-2 ${name}: CONTROL, ${under} Levels under the entry, and an at-Level four ${base ? 'killed nothing' : 'was never measured'}`); continue; }
+    for (const s of SAFE) {
+      const c = w[fourKey(f, s)], kills = c ? c.kills / base.kills : NaN;
+      lines.push(`  ${name} ${s}: kills ${kills.toFixed(3)} of an at-Level four's`);
+      if (!(kills <= KILLS_MAX)) red.push(`FG-2 ${name} on ${s}: ${kills.toFixed(3)} of an at-Level four's kills, over ${KILLS_MAX}`);
+    }
   }
   for (const x of WORDS) {
     const [L, ground, risk, want] = x, name = `Level ${L} at ${ground} on ${risk}`, nets = [0, 1].map((i) => (w[wordKey(x, i)] || {}).net);
@@ -133,6 +156,11 @@ export function mutants(w) {
     ['the far hour pays its own ground\'s Level XP', 'FG-1', plant((m) => { c(m, 'far:steady').xp = Math.max(c(m, 'own:careful').xp, c(m, 'own:steady').xp); })],
     ['the far hour pays its own ground\'s gold', 'FG-1', plant((m) => { c(m, 'far:careful').net = Math.max(c(m, 'own:careful').net, c(m, 'own:steady').net); })],
     ['a far hero kills as an at-Level one does', 'FG-2', plant((m) => { c(m, 'far:careful').kills = c(m, 'level').kills; })],
+    ['a far four kills over the limit', 'FG-2', plant((m) => { m[fourKey(FOURS[0], 'careful')].kills = m[fourKey(FOURS[0], 'level')].kills * 0.56; })],
+    ['a far four was never played', 'FG-2', plant((m) => { delete m[fourKey(FOURS[1], 'steady')]; })],
+    ['the lone hammer passes its allowance', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:careful')].kills = m[key(ROWS[5], 'level')].kills * 0.58; })],
+    ['the allowance reaches its Steady too', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:steady')].kills = m[key(ROWS[5], 'level')].kills * 0.56; })],
+    ['the allowance reaches another way to fight', 'FG-2', plant((m) => { m[key(ROWS[6], 'far:careful')].kills = m[key(ROWS[6], 'level')].kills * 0.56; })],
     ['Steady dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:steady').deaths = 1; })],
     ['Bold never dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:bold').deaths = 0; })],
     ['a cell was never played', 'FG-1', plant((m) => { delete m[key(r, 'far:steady')]; })],
@@ -154,7 +182,7 @@ async function main() {
   console.log(v.lines.join('\n'));
   if (!argv.includes('--mutate')) {
     for (const x of v.red) console.error('  ✗ ' + x);
-    console.log(v.red.length ? `far-ground: ${v.red.length} red` : 'far-ground: green (' + ROWS.length + ' rows, OWN_MAX ' + OWN_MAX + ', KILLS_MAX ' + KILLS_MAX + ')');
+    console.log(v.red.length ? `far-ground: ${v.red.length} red` : 'far-ground: green (' + ROWS.length + ' rows, ' + FOURS.length + ' fours, OWN_MAX ' + OWN_MAX + ', KILLS_MAX ' + KILLS_MAX + ')');
     process.exit(v.red.length ? 1 : 0);
   }
   if (v.red.length) { console.error('HARNESS: the measured world is red before a plant: ' + v.red[0]); process.exit(2); }

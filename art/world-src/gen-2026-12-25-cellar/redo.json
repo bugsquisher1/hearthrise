@@ -1,0 +1,6 @@
+{
+ "tail": "One single prop for a dirty old mill cellar in a dark fantasy medieval pixel art game, high three quarter view from above, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, muted browns and greys, no text, no glow, no floor, no ground shadow, plain empty background.",
+ "jobs": {
+  "stair": { "description": "A steep worn wooden cellar stair going up through an open trapdoor in a grey brown brick wall, seen from the front, plain bare empty steps with nothing lying on them, warm daylight falling on the top steps, the lower steps dark.", "w": 64, "h": 96, "seed": 982, "est": 6 }
+ }
+}

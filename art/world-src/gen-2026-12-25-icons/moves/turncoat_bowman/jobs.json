@@ -1,0 +1,176 @@
+{
+ "rot.old2": {
+  "object": "4a828cf0-e750-4d21-9ac9-b79ad47b11af",
+  "job": "5e47ff37-8beb-4327-8c52-8d5fe2f2a610",
+  "words": "A bowman with a dark red scarf and hood over his face, dark brown leather armor, a tall bow held upright in one hand, a quiver of red feathered arrows on his back.",
+  "seed": 507,
+  "usage": 1
+ },
+ "rot": {
+  "object": "34613803-be44-46a9-ab6e-243e9417cd74",
+  "job": "e1067d7c-6051-4e47-8c0a-972ed73f47e2",
+  "words": "A bowman with a dark red scarf and hood over his face, dark brown leather armor, a tall bow held upright in one hand, a quiver of red feathered arrows on his back.",
+  "seed": 707,
+  "usage": 1
+ },
+ "idle north": {
+  "job": "cc81afdc-074f-4d2e-b097-09edb80283ec",
+  "usage": 1
+ },
+ "idle north-west": {
+  "job": "27717c7d-cbf0-40d8-9760-e161ac574367",
+  "usage": 1
+ },
+ "idle east": {
+  "job": "384bb6c4-5b4f-42c8-8b20-b5fa5fc88b2f",
+  "usage": 1
+ },
+ "idle north-east": {
+  "job": "cb62e952-9171-4d26-af48-aa187e8e18fc",
+  "usage": 1
+ },
+ "idle south-east": {
+  "job": "7f26263b-56b1-4dc6-8413-81cc8d82a268",
+  "usage": 1
+ },
+ "idle south": {
+  "job": "bfbefe9c-06a7-45ec-960a-9c82e05bd793",
+  "usage": 1
+ },
+ "idle west": {
+  "job": "8b77b327-ab28-4c10-9e8e-b45dd3ab4f76",
+  "usage": 1
+ },
+ "idle south-west": {
+  "job": "9f9182a7-47a2-4d91-a326-51696012c8c1",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "8f3201f8-6cdd-4b4a-a18b-afd878b976ff",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "291ff0da-0d80-4aa2-a6a7-f794cafe17c9",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "31f67635-caef-4e5c-be0d-bb80e037b51b",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "8fbd822d-8b35-428b-bbef-0acd04c1f737",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "df9de37a-8a58-4b06-b213-13b0affa974d",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "594b37fd-b8e8-4887-8d3b-6aae8a111813",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "96078cdd-d6cc-46bd-85a4-c7310fa5bd16",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "b7f5c49a-7283-48d4-a9fc-fe810c5e3a6a",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "bb05d0c1-6734-475c-8f64-65bb9220b108",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "769c57ec-173a-4fe2-a09d-557759a733b1",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "e9238384-8f9f-468f-b5b4-db288e2408d9",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "c60f782d-1e23-4151-be95-acaa2ee9471f",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "b87e1edf-67eb-4b13-9837-26dcf75d842b",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "76d31d0a-e5ef-4a14-8fee-59de4ccbfc08",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "563adad1-e2a6-497f-ab6e-575007dbe9ea",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "89bab1ff-6065-48e1-afc4-247b96c038fa",
+  "usage": 1
+ },
+ "hit south": {
+  "job": "79de53b1-7471-41da-8318-b5d6f8d7c285",
+  "usage": 1
+ },
+ "hit south-east": {
+  "job": "f622f0d7-b501-43c2-adf9-0d6b5b4b0b1b",
+  "usage": 1
+ },
+ "hit east": {
+  "job": "7353b4ce-2bc3-4980-bfaa-54cd8f701b86",
+  "usage": 1
+ },
+ "hit north-east": {
+  "job": "f035d787-681b-4b8a-82b1-eba0f4a3bb14",
+  "usage": 1
+ },
+ "hit north": {
+  "job": "b6578e50-c2fe-4fe5-8e0a-43d6344914ca",
+  "usage": 1
+ },
+ "hit north-west": {
+  "job": "eaa6e813-8592-448c-937f-0ccedd0b05dd",
+  "usage": 1
+ },
+ "hit west": {
+  "job": "57104518-f8de-4fe4-b9ab-d48b61e87989",
+  "usage": 1
+ },
+ "hit south-west": {
+  "job": "ec9e79e5-b57f-4397-859f-719205b766eb",
+  "usage": 1
+ },
+ "death south": {
+  "job": "f8eccea9-f3b5-4b1a-a318-0c1a709f0e48",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "879e9512-22c9-4c06-bb8e-37d5e591a2c7",
+  "usage": 1
+ },
+ "death east": {
+  "job": "5085298d-44d7-4f8e-a6c1-6366a6fb2bd3",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "b59a0b3e-1e00-4ed5-9de9-9c1262bd7fa3",
+  "usage": 1
+ },
+ "death north": {
+  "job": "8a1f8aad-d3b6-4449-a078-d0ff5e05c239",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "fee8bd94-aeb0-4ceb-add9-7108c234aa21",
+  "usage": 1
+ },
+ "death west": {
+  "job": "6ef7f5f5-66f4-4d8a-814f-66788496d1f8",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "1d59bf6a-b127-44f3-b0f0-e2f5140f0718",
+  "usage": 1
+ }
+}

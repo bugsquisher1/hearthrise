@@ -20,6 +20,8 @@ const LID = 1250, READY = 1900, WAIT = 3900;
 const INKS = Object.freeze(['low', 'mid', 'high', 'dark', 'gloom', 'spark', 'coal']);
 /* the 4 x 4 order a fade is dithered in */
 const DITHER = Object.freeze([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]);
+/* the scene's row the chest stands on */
+const FOOT = TOWER_ART.CHEST_AT.y + TOWER_ART.CHEST_AT.h;
 const LIVE = new WeakMap(), ART = new Map();
 
 function picture(doc, src) {
@@ -49,7 +51,7 @@ function edgeOf(doc, w, h, top, tall, ink) {
 
 /* one frame at `t` ms into this chest; `now` turns what never stops (the fire, the rays) */
 function draw(s, t, now) {
-  const { x, w, h, a, ink, floor, find } = s, cx = Math.round(w / 2), X0 = cx - 262, Y0 = floor - 89, OX = cx - 32, OY = floor - 79, lock = cx - 12 + Math.max(0, METALS.indexOf(s.metal)) * 8;
+  const { x, w, h, a, ink, floor, find } = s, cx = Math.round(w / 2), X0 = cx - 262, Y0 = floor - FOOT, OX = cx - 32, OY = floor - 79, lock = cx - 12 + Math.max(0, METALS.indexOf(s.metal)) * 8;
   const px = (X, Y, c, ww = 1, hh = 1) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), ww, hh); };
   const cut = (img, f, X, Y, fw, fh) => { if (img) x.drawImage(img, f * fw, 0, fw, fh, X, Y, fw, fh); };
   x.globalAlpha = 1; px(0, 0, ink.dark, w, h);
@@ -69,7 +71,7 @@ function draw(s, t, now) {
   /* Cinders off the fire and into the chest, more of them for a dearer boost */
   for (let i = 0, n = s.boost * 14; i < n; i++) {
     const p = (t - 120 - i * (820 / n)) / 420;
-    if (p >= 0 && p <= 1) px(X0 + 150 + (cx - X0 - 150) * p, Y0 + 44 - Math.sin(p * Math.PI) * (24 + i * 7 % 22) + (i * 5 % 9) - p * 4, p < .4 ? ink.spark : ink.coal, i % 4 ? 1 : 2);
+    if (p >= 0 && p <= 1) px(X0 + 150 + (cx - X0 - 150) * p, Y0 + TOWER_ART.FIRE_AT.y + 72 - Math.sin(p * Math.PI) * (24 + i * 7 % 22) + (i * 5 % 9) - p * 4, p < .4 ? ink.spark : ink.coal, i % 4 ? 1 : 2);
   }
   /* sixteen blades of light behind a find, turning a step at a time */
   if (find && t > 1750) {
@@ -127,7 +129,7 @@ export function playChest(host, o) {
   const x = canvas.getContext('2d'), /** @type {Record<string, string>} */ ink = {};
   for (const n of INKS) ink[n] = view.getComputedStyle(host.querySelector('.ic-ink[data-ink="' + n + '"]')).color;
   const box = TOWER_ART.FIREBOX, s = { key: o.key, canvas, x, w, h, floor, ink, metal: o.metal, boost: o.boost, find: !!o.find, from: null, now: 0, said: false, onNext: o.onNext, a: /** @type {Record<string, any>} */ ({ always: [] }),
-    edge: edgeOf(doc, w, h, floor - 89, box.h, ink.dark), outline: null };
+    edge: edgeOf(doc, w, h, floor - FOOT, box.h, ink.dark), outline: null };
   x.imageSmoothingEnabled = false;
   LIVE.set(host, s);
   const pic = (n, src) => picture(doc, src).then((i) => { s.a[n] = i; });

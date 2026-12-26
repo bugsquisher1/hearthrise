@@ -1,4 +1,25 @@
-## v0.3.52 — 2026-12-26 (Wypada każda broń)
+## v0.3.52 — 2026-12-26 (Nowe ciosy i unikaty)
+
+**Dziewięć nowych ciosów.** Każda broń ma teraz własny potężny cios. Osiem to nowe talenty, po jednym dla każdej broni, i żaden bohater nie traci przez nie punktów. Dziewiąty daje Ciąg Kominowy, nowa unikatowa różdżka z Huty Zielonego Ognia.
+- **Spadający Młot (młot):** skaczesz do 6 pól między wrogów i ogłuszasz ich.
+- **Niech Leci (toporki):** oba toporki lecą we wszystkich wrogów wokół ciebie i trafiają ponownie w drodze powrotnej.
+- **Przez Szeregi (miecz):** przebiegasz przez maksymalnie 3 wrogów i wracasz.
+- **Zwalenie z Nóg (kusza):** bełt wybucha i wyrzuca w powietrze wrogów wokół celu.
+- **Krótki Lont (łuk):** strzały zostają w celach, a potem wybuchają jedna po drugiej.
+- **Wyrwanie (oszczep):** oszczepy wyrywają się z celów i wracają do ciebie, trafiając ponownie.
+- **Przybój (kostur):** twoje leczenie wysyła falę, która zadaje obrażenia i ogłusza wrogów.
+- **Luźna Oprawa (grymuar):** gdy ginie wróg, na którego rzucono twoje klątwy, przechodzą one na następnego.
+- **Ciąg Kominowy (różdżka):** Kula Ognia unosi wrogów wokół i wciąga ich w wybuch.
+
+**Każda broń może przerywać.** Co najmniej jedna umiejętność każdej broni przerywa teraz bieżący atak lub zaklęcie wroga. Bossa nie można przerwać więcej niż 2 razy z rzędu.
+
+**Sześć nowych unikatów.** Po dwa dla kosy, oszczepu i grymuaru: Zaproszenie Hobba, Żal Siewcy, Odpowiedź Odźwiernego, Stara Drzazga, Najbliższy Krewny i Długa Lista Wiedźmy.
+
+**Rzut Tarczą dla tanków.** Od poziomu 30 Walki wręcz bohater z tarczą może trafić wroga oddalonego o maksymalnie 7 pól, przerwać jego atak, ogłuszyć go i odciągnąć od sojusznika. Tank na Podstawowym zestawie używa go od razu, także na trwającym polowaniu. „Wróg atakuje”, nowa reguła paska akcji, używa umiejętności, gdy wróg rusza na twoich bohaterów dystansowych.
+
+**Premie sumują się w całości.** Niektóre premie miały limit, którego nie pokazywało żadne okno. Cechy noszone razem, jedzenie, znaki na wrogach i premia za Bossa świata liczą się teraz w całości, a karta Obrażenia pokazuje ich sumę.
+
+**Silniejsze Cechy.** Większość Cech, które działają tylko przez część czasu, jest dwa razy silniejsza.
 
 **Każda broń może wypaść każdemu bohaterowi.** Na polowaniach wypadają teraz zwykłe bronie, tarcze i księgi zaklęć każdego rodzaju, nie tylko tego, którego używają bohaterowie. Inne rodzaje są rzadsze, mają około jednej piątej zwykłej szansy. W Gąszczu Meadowbrook i w Wickstead wypada wszystkie dziesięć żelaznych broni.
 
@@ -12,7 +33,11 @@
 
 **Limit Głębi do 35.** Na Śmiałym możesz podnieść Limit Głębi drużyny z 25 do 35. Poniżej Głębi 25 jest niebezpiecznie i bohaterowie mogą tam zginąć, a głębsze polowanie nie zawsze daje więcej. Limit wynosi 25, dopóki go nie podniesiesz.
 
-**Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty Drogi zwiększają obrażenia. Ich opisy podają, o ile.
+**Nowy samouczek.** Pierwszy dzień uczy teraz gry krok po kroku. W Piwnicy Młyna nowy bohater wydaje punkt talentu, dodaje jedzenie i wybiera zdolności, a potem drużyna walczy z Gryzoniem i uczy się przerywać jego ugryzienie. W mieście czekają wyposażenie, gotowanie i zadania, a po nich pierwsze polowanie w Kanałach. Wybierz Piwnicę Młyna w oknie Polowania i kliknij Powtórz samouczek, aby przeczytać go jeszcze raz.
+
+**Lepszy początek.** W Piwnicy Młyna i Kanałach pierwszy hełm, pierwsze nogawice i buty oraz trzy pierwsze talenty zwiększają obrażenia. Ich opisy podają, o ile.
+
+**Drogi to teraz drzewka talentów.** Zmieniła się tylko nazwa. Punkty Drogi to teraz punkty drzewka.
 
 **Powyżej Poziomów łowiska.** Nagrody na łowisku spadają wolniej, gdy bohater przekroczy jego ostatni Poziom.
 
@@ -27,6 +52,8 @@
 **Oznaczenia na każdej części sprzętu.** Każde pole pokazuje Poziom przedmiotu, zieloną strzałkę przy ulepszeniu i twarz bohatera, gdy to ulepszenie dla kogoś innego. Zbędny sprzęt jest przyciemniony. Karta Sprzęt objaśnia wszystkie oznaczenia.
 
 **Porównaj dwa przedmioty obok siebie.** Przycisk Porównaj zastępuje słowo Kompromis w opisie przedmiotu, w Sklepie, w oknie Wszyscy bohaterowie i w raporcie z polowania. Pokazuje oba przedmioty w całości oraz zmianę trafień.
+
+**Otwórz wszystkie skrzynki naraz.** Na komputerze okno Skrzynka pokazuje skrzynki wszystkich bohaterów, a przycisk Otwórz wszystkie otwiera je jedną po drugiej. Kliknij nagrodę, aby ją zatrzymać, a otworzy się następna skrzynka. Przy sprzęcie widać, dla którego bohatera jest ulepszeniem. Opłata za każdą skrzynkę jest pobierana przy otwarciu, bez pytania o potwierdzenie.
 
 **Zablokuj swoje Rzadkie przedmioty.** Zablokuj przedmiot działa na przedmiotach Rzadkich i lepszych. Zablokowanego przedmiotu nie można sprzedać, oddać, rozłożyć ani zmienić, dopóki go nie odblokujesz. Nadal można go założyć i przechowywać.
 
@@ -46,20 +73,38 @@
 
 **Aktualizacje wczytują się same.** Zostaw grę otwartą podczas aktualizacji, a nowa wersja wczyta się, gdy wrócisz. Twoje polowania trwają dalej. Jeśli jakieś okno zostało otwarte, naciśnij Odśwież u góry ekranu.
 
-**Nowe potwory w Kanałach.** Potwory w Kanałach i Król Szczurów mają nowy wygląd i animacje, podobnie jak Szczur w Piwnicy Młyna. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
+**Nowe potwory na szesnastu łowiskach.** Dziesiątki potworów mają nowy wygląd i animacje, od Szczura w Piwnicy Młyna i Króla Szczurów po Twierdzę Krella. Aktywną tarczę widać jako cztery małe tarcze wokół bohatera. Ciosy, leczenie i inne efekty są lepiej widoczne.
+
+**Dwanaście łowisk narysowanych od nowa.** Piwnica Młyna, Kanały, Nory Miedzianego Łba i Huta Zielonego Ognia mają nowe podłogi, ściany i pomieszczenia, a w Kanałach i Norach jest jaśniej. Wickstead, Gąszcz Meadowbrook, Polana Mchoświatła, Bród Haska, Lodownia, Grzęzawisko i Głogowy Labirynt mają nowe podłoże. Kamieniołom Dzwonny schodzi teraz stopniami do zalanego wyrobiska.
+
+**Ciosy wręcz wyglądają na mocniejsze.** Każdy zamach ma teraz łuk lub krąg i iskry, a wróg na chwilę się cofa. Ciosy tanka są największe. Zmienił się tylko wygląd, nie obrażenia.
+
+**Liczby obrażeń już na siebie nie nachodzą.** W dużej walce każda liczba ma własne miejsce i zostaje tam, aż zniknie.
 
 **Nowe ikony przedmiotów.** Setki broni, części pancerza oraz przedmiotów Rzadkich i Unikatowych mają nowe ikony, więc rozpoznasz każdy z nich bez najeżdżania kursorem.
 
 **Spokojniejsze efekty walki.** W Ustawieniach, w sekcji Efekty, są nowe opcje: Efekty walki (Pełne, Ograniczone lub Minimalne), Efekty drużyny, Efekty podstawowych ataków i Cząsteczki. Żadna opcja nie ukrywa znaku zagrożenia.
 
-**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.
+**Havora narysowana od nowa.** Miasto ma nowe ulice, domy, drzewa i nową rzekę. Pracujący bohaterowie przechodzą teraz obok Wielkiego Paleniska, aby odłożyć towary do Magazynu, i widzi ich całe miasto.
+
+**Bohaterów lepiej widać.** Każdy bohater ma kontur i wyraźny cień. Jaśniejsze kontury włączysz w Ustawieniach, w sekcji Efekty, opcją Mocniejsze kontury bohaterów.
+
+**Nowe Wielkie Palenisko.** Wielkie Palenisko w Havorze zostało przebudowane: ma nowy komin, kamiennych strażników, szerokie schody, większy ogień i nowy plac wokół.
+
+**Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery. Gdy bohater trenuje, pasek treningu i Zadania też stoją w miejscu.
 
 **Mniejsze poprawki.**
 - W raporcie z polowania Rzadki przedmiot znika z rzędu Pieczęcie, gdy go założysz, sprzedasz, schowasz lub oddasz. Zachowany łup podaje, gdzie trafiła każda część.
 - Analiza polowania liczy złoto zdobyte w Płonącej Wieży.
 - XP/h drużyny jest poprawne dla bohatera, który dołącza lub wraca do trwającego polowania.
 - Czat klanu podaje nazwę unikatu zdobytego przez bohatera.
+- Rzut Tarczą uruchamia też efekt przedmiotu Pawęż Chorążego.
+- Drużyna nie stoi już w miejscu, gdy bohater dystansowy zostanie w tyle.
 - Zakładaj lepszy sprzęt i opis przedmiotu kierują się rolą bohatera, więc tank nie dostaje już propozycji założenia szaty zamiast płytowych nogawic.
 - Karta Rzadkiego przedmiotu i każde porównanie uwzględniają dodatkową Obronę z rzadkości.
 - Obrażenia w Przeglądzie pokazują ten sam zwykły atak co karta Obrażenia.
+- Gdy nowa umiejętność zajmuje na pasku akcji miejsce innej, okno Ustaw akcję podaje przed zapisaniem, którą zastępuje.
+- Długie okna nie przestają się już przewijać podczas polowania.
 - Księga wyjaśnia w dziale Łowiska, którego bohatera atakuje każde stworzenie i kiedy zmienia cel.
+- Efekty, Zadania i raport z polowania mają nowe znaki. Gorączka Kanałowa, Jad, Zatrute Strzały, Cena Haska i Dławienie są teraz wśród negatywnych efektów.
+- Regulamin mówi wyraźniej, że postępy mogą zostać usunięte w trakcie tworzenia gry.

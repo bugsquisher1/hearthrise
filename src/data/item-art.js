@@ -24,6 +24,12 @@ export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
    Shelter, Stagger, Parry, Gash, Sweeping Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last forty-four, each weapon's own of 2026-12-23, by
    tools/world-art/weapon-ability-tiles.py). A new ability with no tile is a tests/pixel-icons.mjs finding. */
 export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
+/* signs with no item or ability behind them: a status effect a creature lays (fx_*), a task's or a window's mark (sign_*) */
+export const SIGN_DIR = 'assets/icons-bundle/pixel/signs/';
+/* glyph key -> the picture drawn for it, for a row with room for 32 px (src/shell/widgets/bits.js signHtml) */
+export const SIGN_OF = Object.freeze({ uiTrophy: 'sign_trophy', uiBanner: 'sign_banner', navCharacter: 'sign_hero', navProfile: 'sign_hero', uiPeople: 'sign_hero', uiKey: 'sign_key', uiSprout: 'sign_sprout',
+  uiHourglass: 'sign_hourglass', uiMap: 'sign_map', navHouse: 'sign_house', uiHome: 'sign_house', uiChest: 'sign_chest', navInventory: 'sign_bag', navBounty: 'sign_scroll', navDungeons: 'sign_tower', uiFlame: 'sign_tower',
+  uiWarn: 'sign_warn', uiLock: 'sign_lock', uiCrown: 'sign_crown', uiShield: 'fx_shield' });
 export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_strike', 'stagger', 'rend', 'hunters_mark', 'flame_volley', 'precision_shot',
   'fireball', 'frost_lance', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'green_sickness', 'protective_ward', 'hoarfrost', 'raking_shot', 'turning_cut', 'spring_tide',
   'frost_slam', 'shelter', 'parry', 'gash',
@@ -34,7 +40,7 @@ export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_st
   'pinning_throw', 'impale', 'spear_volley', 'hunters_resolve', 'shield_brace', 'finishing_throw', 'barbed_spear', 'hold_ground',
   'reap', 'long_cut', 'full_circle', 'shackle', 'gather_in', 'far_hook', 'harvest_ring', 'tangle', 'last_sheaf',
   'ink_lash', 'unwrite', 'slow_rot', 'turn_the_page', 'blood_ledger', 'last_page', 'kindling_page',
-  'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath',
+  'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'shield_throw', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath',
   'mend']);   // no weapon casts Mend (2026-12-23), but its Road is on the Talents map until the new Talents replace it
 
 /* THE SHOP'S BASIC SUPPLIES (salted food, thin drinks, plain ammo) are not items, so they are not under
@@ -75,4 +81,8 @@ export const ITEM_ART_AHEAD = Object.freeze([
   /* batch 6, the last-pool grounds' five (re-dyed placeholders: tools/world-art/last-pool-part-icons.mjs) */
   'fleshers_strop', 'burnmasters_tally', 'sallows_wreath', 'kobold_idol', 'grave_lantern',
   /* batch 7, Bellstone Cut's */
-  'quarry_chain']);
+  'quarry_chain',
+  /* the Greenfire Smelter's (tools/world-art/bellowsmouth-icon.mjs) */
+  'bellowsmouth_wand',
+  /* the Chain Scythe's, the Javelin's and the Grimoire's Signatures (tools/world-art/import-signature-icons-2026-12-05.mjs PICKS_NEW_WEAPONS) */
+  'hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'old_splinter', 'next_of_kin', 'hags_long_list']);

@@ -148,10 +148,20 @@ const BASE_GROUNDS = Object.freeze({
     /* the foot of the stair under the arch */
     start: Object.freeze([[12, 4], [11, 4], [13, 4], [12, 5]]),
     pockets: Object.freeze([
-      pocket([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]),
-      pocket([4, 5, 10, 10], ['rat', 7, 8], ['slime', 8, 6], ['hive_wasp', 5, 6]),
+      /* FIVE ROOMS IN ORDER (`rooms`; The First Adventure, Tyler 2026-12-25): each pack comes up when the hero reaches it, whole for any
+         party. A lone hero's hunt ends with the spiders; the last room is a party's (`partyRoom`: Tyler 2026-12-25, "introduce the 3 recruits to
+         fight gnawler"), and his death ends its hunt. `lesson`: what the bar is asked before the room (src/data/cellar-lessons.js) */
+      pocket([12, 4, 21, 10], ['cellar_rat', 16, 7], ['cellar_rat', 17, 6], ['cellar_rat', 17, 8]),
+      Object.freeze({ ...pocket([4, 4, 13, 10], ['rat', 8, 7], ['rat', 7, 8], ['rat', 7, 6]), lesson: 'talents' }),
+      Object.freeze({ ...pocket([12, 4, 21, 10], ['grain_beetle', 17, 7], ['grain_beetle', 18, 6], ['grain_beetle', 18, 8], ['grain_beetle', 19, 7]), lesson: 'food' }),
+      Object.freeze({ ...pocket([4, 4, 13, 10], ['cellar_spider', 8, 7], ['cellar_spider', 7, 6], ['cellar_spider', 7, 8], ['cellar_spider', 9, 6], ['cellar_spider', 9, 8], ['cellar_spider', 6, 7], ['cellar_spider', 6, 5], ['cellar_spider', 6, 9]), lesson: 'crowd' }),
+      Object.freeze({ ...pocket([12, 4, 21, 10], ['gnawler', 18, 7]), lesson: 'interrupt',
+        adds: Object.freeze([{ monster: 'cellar_rat', x: 19, y: 5 }, { monster: 'cellar_rat', x: 20, y: 7 }, { monster: 'cellar_rat', x: 19, y: 9 }]) }),
     ]),
-    route: Object.freeze([0, 1]),
+    route: Object.freeze([0, 1, 2, 3, 4]),
+    rooms: true,
+    /* the route's step a party of two or more starts at, and a lone hero stops short of */
+    partyRoom: 4,
     /* 32 s (Coordinator ruling 2026-10-29, report #69): with every pack down the hero now walks on and waits at the next
        spawn (pull-cycle.js awaitPack), where it stood ~3 s of every 30 s lap on the pocket it had cleared. 32 s keeps the
        measured floor pay (L1 solo 1,829.5 g/h, was 1,828.5; 30 s would be 1,930, over the Thicket's: forest-cave
@@ -159,6 +169,8 @@ const BASE_GROUNDS = Object.freeze({
     respawnMs: 32000, pullDist: 1.5, groupFit: 'both',
     /* the Thicket's floor (the board's 2026-11-19 complete balance look, change 1: idle first heroes sat here for hours past it) */
     endsAtLevel: 5,
+    /* ...and the Level the door shuts to a party: the recruits come at Level 5, with the Gnawler still to fight (3021-party-cellar-door.sql) */
+    partyEndsAtLevel: 8,
     /* the full box and no more */
     densityMax: Object.freeze([8, 8, 8, 8]),
   }),
@@ -474,6 +486,7 @@ const isBoss = (s) => !!(MONSTERS[s.monster] && MONSTERS[s.monster].boss === tru
     row keeps its as-built pack at any size. */
 export function pullRows(ground, p, size) {
   const pk = ground.pockets[p];
+  if (ground.rooms === true) return pk.spawns.slice();
   const n = Math.floor(Number(size) || 0);
   const rows = pk.pack || pk.spawns;
   if (n <= 0 || !rows.some((s) => !isBoss(s))) return pk.spawns.slice();

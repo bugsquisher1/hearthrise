@@ -20,6 +20,7 @@ import { SIGNATURES } from '../../src/data/signatures.js';
 import { isMain } from '../../tests/_is-main.mjs';
 import { DRAW as CAPE_ICONS } from './cape-icons.mjs';
 import { DRAW as KLUB_ICONS } from './klappas-klub-icon.mjs';
+import { DRAW as BELLOWSMOUTH_ICONS } from './bellowsmouth-icon.mjs';
 import { DRAW as LAST_POOL_PLACEHOLDERS } from './last-pool-part-icons.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -37,14 +38,17 @@ const LAST_POOL = new Set(['fleshers_strop', 'burnmasters_tally', 'sallows_wreat
 /** Batch 7's one (Quarry Chain, 2026-12-22): a pick drawn on lane/art-gen-2026-12-14, 32x32, binary alpha. */
 export const PICKS_GAPS = join(ROOT, 'art', 'world-src', 'gen-2026-12-14', 'items-gaps', 'picks');
 const GAPS = new Set(['quarry_chain']);
+/** The new weapons' (2026-12-25): picks drawn on claude/project-thread-7ik9ml 964f37ca2f, 44a86c98b8 and d01e6d7a7e, 32x32, binary alpha. */
+export const PICKS_NEW_WEAPONS = join(ROOT, 'art', 'world-src', 'gen-2026-12-25-icons', 'new-weapon-signatures');
+const NEW_WEAPONS = new Set(['hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'old_splinter', 'next_of_kin', 'hags_long_list']);
 
 /** Every Signature's piece, in the data's order. */
 /* an id still drawn as a placeholder by last-pool-part-icons.mjs has no pick yet and stays out */
 export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIGNATURES : Object.values(SIGNATURES)).map((s) => s.id)
-  .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id) && !Object.hasOwn(CAPE_ICONS, id) && !Object.hasOwn(KLUB_ICONS, id) && !PICKED.has(id)));   // the Sergeant's cape was drawn as a sash: cape-icons.mjs
+  .filter((id) => !Object.hasOwn(LAST_POOL_PLACEHOLDERS, id) && !Object.hasOwn(CAPE_ICONS, id) && !Object.hasOwn(KLUB_ICONS, id) && !Object.hasOwn(BELLOWSMOUTH_ICONS, id) && !PICKED.has(id)));   // the Sergeant's cape was drawn as a sash: cape-icons.mjs
 
 /** One Signature's icon from its pick, finished and checked. */
-export const signaturePick = (id) => iconOf(id, LAST_POOL.has(id) ? PICKS_LAST_POOL : GAPS.has(id) ? PICKS_GAPS : SECOND.has(id) ? PICKS_S4 : PICKS);
+export const signaturePick = (id) => iconOf(id, LAST_POOL.has(id) ? PICKS_LAST_POOL : GAPS.has(id) ? PICKS_GAPS : NEW_WEAPONS.has(id) ? PICKS_NEW_WEAPONS : SECOND.has(id) ? PICKS_S4 : PICKS);
 
 function main() {
   const check = process.argv.includes('--check');

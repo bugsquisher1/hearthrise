@@ -185,10 +185,10 @@ function readReport(path = REPORT) {
 }
 
 function mutate(report) {
-  /* the two House defects of EL-WEEK, read with the block card a little later than it ships (0.9 of a day of pay, not 0.75): since the early gold
-     of 12-targets 41 every shape is offered the card on day 1, and a purse the card can take is never idle. The shipped House reads green at 0.9
-     (0.35 of a day, 0.82 without the dummy), so the red is the House's own */
-  const CARD_LATE = { offerDays: 0.9 };
+  /* the two House defects of EL-WEEK, read with the block card later than it ships (1.1 days of pay, not 0.75): since the early gold
+     of 12-targets 41 every shape is offered the card on day 1, and a purse the card can take is never idle. The shipped House reads green at 1.1
+     (0.44 of a day, 0.83 without the dummy; at 0.9 the two defects hid once gear counted twice), so the red is the House's own */
+  const CARD_LATE = { offerDays: 1.1 };
   const plants = [
     ['EL-PRICE', 'a typed price on the Salted Lobster', () => ({ basics: BASIC_SUPPLIES.map((b) => (b.id === 'salted_lobster' ? { ...b, price: 180 } : b)) })],
     ['EL-PRICE', 'a store row with no crafted partner to price it', () => ({ basics: [...BASIC_SUPPLIES, { id: 'salted_mystery', kind: 'heal', partner: 'nothing_here', heals: 50, price: 5 }] })],

@@ -115,7 +115,8 @@ export const ROLE_RULES = Object.freeze({
   /* EVERY DEFAULT BAR HOLDS ITS WEAPON'S COUNTER (abilities.js `counter`, owner 2026-12-23), last, so a boss's one answer is on a bar nobody edited:
      Stand Fast, Parry and Purifying Spring joined the five that stood here. A four on default bars, Steady, 5 grounds from Level 12 to 80, with a
      Mage and with a Bow, 2 seeds x 2 h: the three together +2.8% XP and more gold on 9 of 10, no one of them a cost. */
-  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),
+  /* (SHIELD THROW right under Challenge, 2026-12-25: above it, it delays the Challenge that holds the pack. From Level 30, its unlock.) */
+  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),
   /* One Melee damage set for every key that plays it (hunt-spawn heroSetup keeps the slots its discipline holds). Each weapon type casts
      its own moves (owner 2026-12-23, "No weapons should share skills"): a strike at one target and one at the whole fight, so a sword alone
      holds Lunge and Cross Cut, a club or hammer Sunder Armor and Sweeping Blow, two axes Harrow and Rend (its one strike at one target, on its

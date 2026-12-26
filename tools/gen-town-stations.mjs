@@ -430,7 +430,7 @@ export async function inputs(root) {
 export async function walkableFrom(root) {
   const u = (p) => pathToFileURL(join(root, ...p.split('/'))).href;
   const [mapc, bookm, terrain, sets, maps, path] = await Promise.all(['src/world/core/map-compile.js', 'src/world/core/book.js',
-    'src/data/world/terrain.js', 'src/data/world/atlas-sets.js', 'src/data/world/maps/index.js', 'src/world/core/path.js'].map((p) => import(u(p))));
+    'src/data/world/drawn.js', 'src/data/world/atlas-sets.js', 'src/data/world/maps/index.js', 'src/world/core/path.js'].map((p) => import(u(p))));
   const manifests = {};
   for (const set of sets.LOADED_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(root, 'assets', 'world', 'atlas-' + set + '.json'), 'utf8')));
   const book = bookm.createBook(manifests);

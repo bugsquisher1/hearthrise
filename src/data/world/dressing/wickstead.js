@@ -12,14 +12,14 @@ export default Object.freeze([
   { ids: ['square_decal_moss_a', 'square_decal_moss_b', 'square_decal_puddle_a'], where: 'edge', clusters: 6, per: [1, 2], spread: 2, gap: 5, seed: 6 },
   { ids: ['cracked_flagstone', 'exposed_dirt'], near: { id: 'wk_well_head', r: 3 }, where: 'floor', clusters: 1, per: [2, 3], spread: 2, gap: 2, seed: 7 },
   /* the Turncoats' camp in the yard: ash from their fires, scraps and broken crates */
-  { ids: ['bone_pile', 'straw', 'pebbles'], where: 'open', clusters: 5, per: [1, 3], spread: 3, gap: 8, seed: 8 },
-  { ids: ['square_decal_chips_a', 'square_decal_chips_b', 'grain_spill'], where: 'floor', clusters: 5, per: [1, 3], spread: 2, gap: 6, seed: 9 },
+  { ids: ['bone_pile', 'straw', 'pebbles'], where: 'edge', clusters: 4, per: [1, 3], spread: 3, gap: 8, seed: 8 },
+  { ids: ['square_decal_chips_a', 'square_decal_chips_b', 'grain_spill'], where: 'edge', clusters: 4, per: [1, 3], spread: 2, gap: 6, seed: 9 },
   /* the Turncoats' story (lane/art-gen-1209-env): their bedrolls in the yard, the farm's sign and fence pulled down, the granary's sacks gnawed open, a wasp nest knocked off the barn */
-  { id: 'wk_turncoat_bedroll', where: 'open', clusters: 3, per: [1, 1], spread: 1, gap: 9, seed: 21 },
+  { id: 'wk_turncoat_bedroll', near: { id: 'wk_turncoat_kit', r: 6 }, where: 'edge', clusters: 2, per: [1, 1], spread: 1, gap: 9, seed: 21 },
   { id: 'wk_burnt_fence', where: 'edge', clusters: 3, per: [1, 1], spread: 1, gap: 10, seed: 22 },
   { id: 'wk_gnawed_sack', near: { id: 'wk_old_barn', r: 6 }, where: 'floor', clusters: 2, per: [1, 1], spread: 1, gap: 4, seed: 23 },
   { id: 'wk_fallen_wasp_nest', near: { id: 'wk_old_barn', r: 5 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 24 },
   { id: 'wk_fallen_sign', where: 'edge', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 25 },
   /* the leavings of who came before (lane/art-gen-1210b, p2) */
-  { ids: ['wk_spilled_pail', 'wk_dead_wasps', 'wk_dropped_scythe', 'wk_web_patch', 'wk_turnip_spill'], where: 'open', clusters: 2, per: [1, 2], spread: 2, gap: 6, seed: 41 },
+  { ids: ['wk_spilled_pail', 'wk_dead_wasps', 'wk_dropped_scythe', 'wk_web_patch', 'wk_turnip_spill'], where: 'edge', clusters: 2, per: [1, 2], spread: 2, gap: 6, seed: 41 },
 ]);

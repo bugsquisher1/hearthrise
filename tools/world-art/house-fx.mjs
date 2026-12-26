@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// tools/world-art/house-fx.mjs — FOUR EFFECTS DRAWN BY RULE, EACH TOLD FROM ITS NEIGHBORS (the owner's notes, 2026-12-25; no generation).
+// tools/world-art/house-fx.mjs — SEVEN EFFECTS DRAWN BY RULE, EACH TOLD FROM ITS NEIGHBORS (the owner's notes, 2026-12-25; no generation).
 //
 //   fx_shield_blow              Shield Bash on its target: a steel shield face, then the burst in white, steel and muted gold (it was blue, and read as ice)
 //   fx_cast_knight_shield_bash  the same shield, raised by the tank who bashes (it was a white disc)
 //   fx_arcane_barrier           a shield that is UP: four small blue wards circling the body for as long as it holds
 //   fx_hunters_mark             a bone and green sigil over the marked one. Red is kept for danger and for the target ring, so it holds none
+//   fx_challenge_taunt          the tank's shout: the sound arcs of its icon beside the head, bone and steel (it was an orange-red ring on the ground, and read as danger)
+//   fx_nature_heal_motes        a big heal: the gold cross of its icon rising through pale green leaves (it was a green ball and a scatter of plus signs)
+//   fx_melee_slash              a plain cut in steel, a third thinner (it was ice blue, and read as frost)
 //
 // The shapes are the ability's own icon each time (assets/icons-bundle/pixel/abilities), so the bar and the field name one thing alike. The burst is
 // the PixelLab drawing art/world-src/gen-2026-12-25-icons/fx laid by import-spell-fx-2026-12-25.mjs, its cold colors turned to metal. Hard pixels, palette colors.
@@ -102,12 +105,72 @@ const SIGHT = Object.freeze([
 ]);
 const sight = () => [0, 0, 0, 1, 1, 1].map((k) => { const im = createImage(15, 15); stamp(im, SIGHT[k], 0, 0); return im; });
 
+/* A big shout, a big heal and a plain cut (2026-12-25, the strength ladder in docs/ART_DIRECTION.md section 14). */
+const CALL = Object.freeze(['.kkk.', 'kGwGk', 'kGwGk', 'kGGGk', '.kGk.', '.kgk.', '..k..', '.kkk.', '.kGk.', '.kkk.']);
+/* the shout: where the head is in the drawing, half the angle an arc opens, how far out each frame's arcs stand and their ink, nearest first */
+const SHOUT = Object.freeze({ w: 63, h: 66, head: 34, open: 0.62, waves: [[[13, 'w']], [[14, 'w'], [20, 'w']], [[16, 'w'], [23, 'S']], [[19, 'S'], [26, 's']], [[23, 's'], [29, 's']], [[27, 'd']]] });
+/** Challenge: arcs of sound go out from both sides of the shouting tank's head, over a gold call mark. Nothing on the ground. */
+function shout() {
+  const { w, h, head, open, waves } = SHOUT, cx = w >> 1;
+  return waves.map((arcs, f) => {
+    const im = createImage(w, h);
+    for (const pass of ['k', 'ink']) for (const [r, ink] of arcs) for (let a = -open; a <= open; a += 0.02) for (const side of [-1, 1]) {
+      const x = cx + side * Math.cos(a) * r, y = head + Math.sin(a) * r;
+      if (pass === 'ink') { dot(im, Math.round(x), Math.round(y), ink); if (Math.abs(a) < open * 0.6) dot(im, Math.round(x - side), Math.round(y), ink); }
+      else for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [-2 * side, 0]]) dot(im, Math.round(x) + dx, Math.round(y) + dy, 'k');
+    }
+    stamp(im, CALL, cx - 2, f === 0 ? 3 : f === 1 ? 0 : 1, f === 5 ? { w: 'g', G: 'g', g: 'o' } : {});
+    return im;
+  });
+}
+
+const CROSS = Object.freeze(['...kkkkk...', '...kwGgk...', '...kwGgk...', 'kkkkwGgkkkk', 'kwwwwGGGGgk', 'kGGGGwGGggk', 'kggggGggogk', 'kkkkwGgkkkk', '...kwGgk...', '...kGgok...', '...kkkkk...']);
+const LEAF = Object.freeze({ l: ['...kkkk', '..kmmmk', '.kmwmMk', 'kmwmMk.', 'kmmMk..', 'kkkk...'], r: ['kkkk...', 'kmmmk..', 'kmwmMk.', '.kmwmMk', '..kMmMk', '...kkkk'], s: ['.kkk', 'kmmk', 'kmMk', 'kkk.'] });
+/* the leaves of a big heal: across from the middle, the height it starts at, which leaf, the frame it lifts off */
+const LIFTED = Object.freeze([[-15, 2, 'l', 0], [11, 1, 'r', 0], [-9, 0, 's', 1], [6, 3, 's', 0], [-18, 4, 's', 2], [15, 3, 'l', 1], [-12, 1, 'r', 2], [9, 0, 'l', 3], [-3, 1, 's', 2]]);
+/** A big heal: a pale green ring opens at the feet, leaves and gold sparks lift off it, and the icon's gold cross rises from the chest to over the head. */
+function bigHeal() {
+  const w = 47, h = 58, cx = w >> 1, foot = h - 6, out = [];
+  for (let f = 0; f < 9; f++) {
+    const im = createImage(w, h), rx = [9, 14, 18, 20, 21, 22, 22, 0, 0][f];
+    if (rx) for (let a = 0; a < 6.2832; a += 0.02) {
+      if (f > 3 && Math.floor(a * 6) % (f - 2) !== 0) continue;   // the ring breaks up as it dies
+      const x = Math.round(cx + Math.cos(a) * rx), y = Math.round(foot + Math.sin(a) * rx * 0.24);
+      dot(im, x, y, f < 4 ? 'm' : 'M'); if (f < 4) dot(im, x, y + 1, 'M');
+    }
+    for (const [dx, up, leaf, from] of LIFTED) {
+      const t = f - from, rows = LEAF[leaf];
+      if (t < 0 || t > 5) continue;
+      stamp(im, t > 4 ? LEAF.s : rows, cx + dx - (rows[0].length >> 1) + [0, 1, 1, 0, -1, -1][t], foot - up - 3 - t * 7);
+      if (t > 0 && t < 5) dot(im, cx + dx + 2, foot - up + 3 - t * 7, 'G');
+    }
+    if (f > 0 && f < 8) stamp(im, CROSS, cx - 5, [0, 26, 19, 13, 8, 5, 3, 2][f], f === 7 ? { w: 'g', G: 'g', g: 'o' } : {});
+    out.push(im);
+  }
+  return out;
+}
+
+/** A plain cut: the sim's crescent with its ice turned to steel and its tail thinned, so a basic swing sits under every ability. */
+function plainCut() {
+  return [0, 1, 2, 3].map((k) => {
+    const im = decodePNG(readFileSync(join(ROOT, 'prototypes', 'hunt-sim-assets', 'vfx', 'melee_slash', k + '.png')));
+    for (let i = 0; i < im.data.length; i += 4) if (im.data[i + 3]) {
+      const light = 0.3 * im.data[i] + 0.59 * im.data[i + 1] + 0.11 * im.data[i + 2];
+      im.data.set(rgb(INK[light > 235 ? 'w' : light > 200 ? 'S' : light > 160 ? 's' : light > 60 ? 'd' : 'k']), i);
+    }
+    return im;
+  });
+}
+
 const DRAWN = 'tools/world-art/house-fx.mjs';
 export const HOUSE_FX = Object.freeze({
   fx_shield_blow: { frames: shieldBlow, fps: 14, loop: false, sits: 'mid', notes: 'Shield Bash lands: a steel shield face, then white, steel and muted gold. Its burst is PixelLab, art/world-src/gen-2026-12-25-icons/fx/shield_blow-1, its cold colors turned to metal.' },
   fx_cast_knight_shield_bash: { frames: shieldRaised, fps: 16, loop: false, sits: 'mid', notes: 'The tank who bashes raises the shield of the ability\'s icon.' },
   fx_arcane_barrier: { frames: barrier, fps: 8, loop: true, sits: 'mid', notes: 'A shield that is up: four small wards circling the body for as long as it holds.' },
   fx_hunters_mark: { frames: sight, fps: 6, loop: true, sits: 'foot', gap: 9, notes: "Hunter's Mark: a bone and green sigil over the marked one, clear of the health bar and the target's caret. Red is kept for danger." },
+  fx_challenge_taunt: { frames: shout, fps: 9, loop: false, sits: 'foot', gap: 9, notes: "The tank's shout: arcs of sound beside the head and a gold call mark, nothing on the ground, where red means danger." },
+  fx_nature_heal_motes: { frames: bigHeal, fps: 11, loop: false, sits: 'foot', notes: 'A big heal: a ring at the feet, leaves lifting, the gold cross of its icon rising.' },
+  fx_melee_slash: { frames: plainCut, fps: 16, loop: false, sits: 'mid', notes: 'A plain cut in steel. Its shape is the sim\'s, prototypes/hunt-sim-assets/vfx/melee_slash.' },
 });
 
 if (isMain(import.meta.url)) {

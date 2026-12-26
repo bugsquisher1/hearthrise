@@ -1,0 +1,159 @@
+{
+ "tail": "",
+ "jobs": {
+  "grass-a": {
+   "description": "Old short meadow grass, muted deep olive and moss greens in soft irregular clumps of many sizes, some patches a little warmer and drier, some darker and lusher, a few tiny clover leaves and blades. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1101,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  },
+  "dirt-a": {
+   "description": "A trodden earth street, packed warm brown soil worn smooth, darker damp hollows and paler dusty patches in irregular shapes, small embedded stones and a few straws. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1102,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  },
+  "cobble-a": {
+   "description": "An old cobbled street of rounded field stones, each stone 14 to 28 pixels wide, no two alike, fitted by hand in loose uneven rows, muted warm grey, tan and brown with a lit upper left edge, dark earth joints, some moss in the joints, a few sunken and cracked stones. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1103,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  },
+  "gravel-a": {
+   "description": "A river bank of mixed gravel and pebbles, 4 to 14 pixels wide, muted grey, tan and rust brown stones packed in dark wet sand, a few bigger flat river stones. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1104,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  },
+  "water-a": {
+   "description": "Slow deep river water, muted dark teal and blue green, long soft wandering bands of a slightly lighter and slightly darker shade, a few thin broken ripple lines, no foam, no fish, no plants. Dark fantasy MMORPG ground, detailed pixel art seen straight from above, flat, the texture fills the whole picture from edge to edge with the same density everywhere, no border, no path, no object, no focal point. Every shade a hard edged pixel shape placed by hand, no blur, no dithering, no sparkle. Even light, no big shadows, calm enough that small characters standing on it stay easy to see.",
+   "w": 512,
+   "h": 512,
+   "seed": 1105,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "ground": true
+  },
+  "trees-a": {
+   "description": "Four different old leafy trees in a two by two grid, each about 210 pixels tall: a huge broad spreading oak with a thick gnarled trunk, a slender pale barked birch with a loose airy crown, a weeping willow with long hanging branches, a rounded maple turning rust and amber. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle. Crisp dark outlines, hard edged shades, every leaf clump, board and stone its own shape and shade, worn and weathered. Warm light from the upper left, right and lower sides darker. Plain empty background, no ground, no cast shadow. Every object stands alone with a wide empty gap around it, nothing touches, nothing is cut off, no text.",
+   "w": 512,
+   "h": 512,
+   "seed": 1111,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: camera, outlines, palette, light and amount of detail. Do not draw this building."
+    }
+   ]
+  },
+  "trees-b": {
+   "description": "Six different trees in a grid of three across and two down, each 150 to 220 pixels tall: a tall narrow dark spruce, a broad old fir with sagging lower branches, a crooked wind bent pine with a bare lower trunk, a young small spruce, a crab apple tree with small red fruit, a leafless dead oak with moss. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle. Crisp dark outlines, hard edged shades, every leaf clump, board and stone its own shape and shade, worn and weathered. Warm light from the upper left, right and lower sides darker. Plain empty background, no ground, no cast shadow. Every object stands alone with a wide empty gap around it, nothing touches, nothing is cut off, no text.",
+   "w": 512,
+   "h": 512,
+   "seed": 1112,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: camera, outlines, palette, light and amount of detail. Do not draw this building."
+    }
+   ]
+  },
+  "green-a": {
+   "description": "Sixteen small plants and forest things in a grid of four across and four down, each 50 to 100 pixels wide: round shrub, wide low shrub, berry bush, fern clump, tall grass clump, blue wildflowers, white daisies, red poppies, mossy tree stump, stump with an axe, fallen mossy log, mushrooms, big mossy boulder, group of three stones, small rock, ivy covered low stone wall end. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle. Crisp dark outlines, hard edged shades, every leaf clump, board and stone its own shape and shade, worn and weathered. Warm light from the upper left, right and lower sides darker. Plain empty background, no ground, no cast shadow. Every object stands alone with a wide empty gap around it, nothing touches, nothing is cut off, no text.",
+   "w": 512,
+   "h": 512,
+   "seed": 1113,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: camera, outlines, palette, light and amount of detail. Do not draw this building."
+    }
+   ]
+  },
+  "river-a": {
+   "description": "Twelve river side things in a grid of four across and three down, each 60 to 120 pixels wide: tall cattail reeds, short reeds, lily pads with one flower, a group of wet river stones, one big flat river rock, a driftwood log, an earth bank edge with hanging roots, a small wooden fishing dock on posts seen from the front, a moored wooden rowboat, a fish drying rack, a woven fish trap with a net, a mooring post with rope. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle. Crisp dark outlines, hard edged shades, every leaf clump, board and stone its own shape and shade, worn and weathered. Warm light from the upper left, right and lower sides darker. Plain empty background, no ground, no cast shadow. Every object stands alone with a wide empty gap around it, nothing touches, nothing is cut off, no text.",
+   "w": 512,
+   "h": 512,
+   "seed": 1114,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: camera, outlines, palette, light and amount of detail. Do not draw this building."
+    }
+   ]
+  },
+  "street-a": {
+   "description": "Twelve town street things in a grid of four across and three down, each 50 to 110 pixels wide: iron street lamp with a lit yellow lantern, hand cart loaded with sacks, stone well with a slate roof, stacked barrels and a crate, stone flower planter, wooden signpost with three blank arrows, simple oak bench, low mossy field stone wall, wooden hitching rail, firewood stack, market handbarrow with cabbages, old carved milestone. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle. Crisp dark outlines, hard edged shades, every leaf clump, board and stone its own shape and shade, worn and weathered. Warm light from the upper left, right and lower sides darker. Plain empty background, no ground, no cast shadow. Every object stands alone with a wide empty gap around it, nothing touches, nothing is cut off, no text.",
+   "w": 512,
+   "h": 512,
+   "seed": 1115,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: camera, outlines, palette, light and amount of detail. Do not draw this building."
+    }
+   ]
+  },
+  "bridge-a": {
+   "description": "An old heavy town bridge seen from high above, crossing a river from left to right, its deck of thick worn oak planks laid across the way, low walls of big warm tan sandstone blocks along its upper and lower sides, stout stone end posts with iron lanterns, two stone piers under the near side with dark arches, moss and water stains. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle. Crisp dark outlines, hard edged shades, every leaf clump, board and stone its own shape and shade, worn and weathered. Warm light from the upper left, right and lower sides darker. Plain empty background, no ground, no cast shadow. Every object stands alone with a wide empty gap around it, nothing touches, nothing is cut off, no text.",
+   "w": 288,
+   "h": 256,
+   "seed": 1116,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: camera, outlines, palette, light and amount of detail. Do not draw this building."
+    },
+    {
+     "file": "../../world/havora/havora_bridge_span.png",
+     "w": 282,
+     "h": 192,
+     "use": "The bridge to replace: keep its outline, its width and height, its camera and its open deck. Do not copy its flat look."
+    }
+   ]
+  },
+  "loads-a": {
+   "description": "Six small bundles of goods a worker carries on one shoulder, in a grid of three across and two down, each about 30 pixels wide and 18 tall with a wide empty gap: a bundle of three short logs tied with rope, a wicker basket heaped with grey ore, a wicker basket of silver fish, a wicker basket of cabbages and carrots, a tied flour sack, a small wooden crate with a rope. Pixel art for a dark fantasy MMORPG seen from high above at a three quarter angle, crisp dark outline, light from the upper left, plain empty background.",
+   "w": 192,
+   "h": 128,
+   "seed": 1121,
+   "est": 6
+  }
+ }
+}

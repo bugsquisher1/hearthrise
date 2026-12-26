@@ -48,14 +48,16 @@ async function loadAll(root) {
 const FOUR = Object.freeze(['tank', 'melee_dps', 'ranger', 'healer']);
 const COMMON = Object.freeze({ holdLevel: true, windowMs: 60000, options: () => ({ stance: 'balanced' }) });
 
-/* The mean basic hit of the hero in seat `seat` on each monster kind, { kind: { n, mean } }, over one played hunt. */
+/* The mean basic hit of the hero in seat `seat` on each monster kind, { kind: { n, mean } }, over one played hunt. A blow that fells its monster is cut to
+   the Health it had left, so it says nothing of the hero's strength and is left out (it read 100 Strength a point too low, 2026-12-25). */
 function hits(M, hunt, level, seat, o) {
   const sums = {};
   M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 3600000, plan: { risk: 'steady', danger: o.danger || 0 }, ...o,
     onWindow: (out) => {
       const me = out.members[seat].hunt.unit_id;
+      const fell = new Set(out.events.filter((e) => e.type === 'kill').map((e) => e.t + ' ' + e.atMs));
       for (const e of out.events) {
-        if (e.type !== 'dmg' || e.u !== me || e.ability !== 'basic' || (o.only && !o.only(e)) || !(out.units[e.t] && M.MONSTERS[out.units[e.t][0]])) continue;
+        if (e.type !== 'dmg' || e.u !== me || e.ability !== 'basic' || fell.has(e.t + ' ' + e.atMs) || (o.only && !o.only(e)) || !(out.units[e.t] && M.MONSTERS[out.units[e.t][0]])) continue;
         const s = sums[out.units[e.t][0]] || (sums[out.units[e.t][0]] = { n: 0, sum: 0 });
         s.n += 1; s.sum += e.amount;
       }
@@ -82,12 +84,13 @@ const kit = (M, seat, level, over) => ({
 const plainBar = (M, hunt, own) => (role, s) => M.P.refBar(hunt).concat(s === 1 ? [{ id: 't_never', action: { type: 'ability', id: own }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and' }] : []);
 
 const RULES = {
-  /* STRENGTH (Tyler 2026-12-25; it moved no blow on an open ground, tests of 2026-12-22 to 24): a bare 100 on a made-up piece no formula sizes */
+  /* (four hours: one read 17.7%, two 18.2% and four 19.1% of a worth of 19.5%, the dice of a few hundred hits)
+     STRENGTH (Tyler 2026-12-25; it moved no blow on an open ground, tests of 2026-12-22 to 24): a bare 100 on a made-up piece no formula sizes */
   'IT-6': (M) => {
     const bad = [], rows = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id].slot === 'weapon').flatMap((id) => M.BM.statLines(id).filter((s) => ['strB', 'rangeStrB', 'magicStrB'].includes(s.key)).map((s) => [id, s.label]));
     for (const [id, label] of rows) if (!/Strength$/.test(label)) bad.push(id + ' says "' + label + '"');
     if (rows.length < 20) bad.push('CONTROL: only ' + rows.length + ' damage rows');
-    const L = 100, S = M.strength, at = (key) => hits(M, 'muster_barrows', L, 1, kit(M, 1, L, key ? { charm: 'test_' + key } : {}));
+    const L = 100, S = M.strength, at = (key) => hits(M, 'muster_barrows', L, 1, { ...kit(M, 1, L, key ? { charm: 'test_' + key } : {}), spanMs: 4 * 3600000 });
     /* (the hero's own Level counts gear under it for POWER.weightGearBelowPm; the ground counts all of it once more, groundGearPm) */
     const add = 100 * S.strengthPointPm(L), short = Math.max(0, 1000 * L - M.DG.gearPartPm(M.P.kitFor(L, 'melee_dps', true), M.ITEMS)), under = Math.min(add, short);
     const steps = (under * M.POWER.weightGearBelowPm + (add - under) * M.POWER.weightGearPm + add * (M.POWER.groundGearPm - 1000)) / 1e6;

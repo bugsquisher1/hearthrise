@@ -1,0 +1,47 @@
+{
+ "square_general_store-a": {
+  "job": "c80ac2f0-8f44-416e-b238-5748d9021b4a",
+  "seed": 901,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The town's general store, a grand old trading house two floors tall and the busiest shop in town. Lower floor of big worn warm tan sandstone blocks with dark deep joints, upper floor of heavy carved dark oak beams with cream plaster, cracked and stained. A steep blue slate roof with crooked rows, two dormers with lit yellow windows, moss along the eaves and a stout tan chimney with a slate cap. Across the front right a wide open shop counter under a striped deep red and cream awning, its shelves crowded with pots, sausages, cloth, lanterns, bottles and tools, warm lamplight inside. A plank door with iron straps on the left. A hanging iron sign with golden scales on the right corner. Barrels and crates of vegetables at the foot of the wall. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone, wood and slate texture placed by hand, every block and tile its own shade, clear shapes that still read from far away. Warm light from the upper left, right sides darker. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+  "status": "completed",
+  "usage": 25
+ },
+ "square_depot-a": {
+  "job": "370a7d33-1131-4caa-9352-eeadc1f1276f",
+  "seed": 902,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The town's great storehouse, broad and heavy like a stone barn. Walls of huge worn warm tan sandstone blocks with dark joints and iron corner bands with brass bolts, a wide low blue slate roof over a carved oak gable, a loft door with a rope hoist holding a crate, a big iron key emblem in the middle of the front. Two wide round arched doorways with thick iron bound oak doors, one standing half open on a dim room of stacked chests and sacks. A lit iron lantern beside each door. Crates, chests and barrels along the wall, a stout tan chimney. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone, wood and slate texture placed by hand, every block and tile its own shade, clear shapes that still read from far away. Warm light from the upper left, right sides darker. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+  "status": "completed",
+  "usage": 25
+ },
+ "square_bank-a": {
+  "job": "aadda2c4-04d7-4591-8434-80f64013a644",
+  "seed": 903,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The town's old bank, a proud fortress of money. Two floors of dressed pale and tan sandstone, tall corner pillars, narrow windows with thick iron bars, a steep blue slate roof with three small gables and gold tipped iron spikes along the ridge. In the middle a carved stone porch with a great round gold coin emblem over a heavy iron door, two hooded stone statues holding small bowls of fire either side of wide worn steps. Long deep red banners hang on both sides. Soot, chips and cracks in the stone. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone, wood and slate texture placed by hand, every block and tile its own shade, clear shapes that still read from far away. Warm light from the upper left, right sides darker. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+  "status": "completed",
+  "usage": 25
+ },
+ "square_barracks-a": {
+  "job": "340e7339-97f3-43ed-a20c-197fd06f8dbc",
+  "seed": 904,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The town guard's barracks, long, low and tough. Lower walls of rough warm tan sandstone, upper wall of dark oak beams, a long blue slate roof with worn and patched rows, a square stone watch tower at the right end with a slate cap and a small fire basket. An open dark doorway with a deep red banner of crossed swords beside it, a rack of spears and swords and round shields to the left, a board full of bounty papers to the right, narrow barred windows, two lit iron torches. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone, wood and slate texture placed by hand, every block and tile its own shade, clear shapes that still read from far away. Warm light from the upper left, right sides darker. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+  "status": "completed",
+  "usage": 15
+ },
+ "havora_tavern-a": {
+  "job": "1a439de5-fa58-4646-85ad-654ec8630646",
+  "seed": 905,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The town's tavern, old, crooked and warm. Lower floor of worn warm tan sandstone, a leaning upper floor of dark oak beams and cream plaster, a sagging dark red tile roof with moss, two dormers, a big tan chimney. A deep timber porch over a round topped oak door, many small paned windows glowing golden, a hanging sign with a copper tankard, lanterns on the beams, ale barrels, a bench and stacked mugs along the front wall. Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone, wood and slate texture placed by hand, every block and tile its own shade, clear shapes that still read from far away. Warm light from the upper left, right sides darker. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+  "status": "completed",
+  "usage": 25
+ }
+}

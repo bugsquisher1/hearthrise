@@ -526,7 +526,12 @@ const ARMS = {
     const rows = await q(db, `select p.proname, p.prosrc from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
       and p.prosrc ~* 'insert\\s+into\\s+public\\.player_(action_sets|hunt_presets)'`);
     if (rows.length < 5) out.push(`only ${rows.length} writers found: the search broke, not the rule`);
-    for (const r of rows) if (!/hr_setup_locked\s*\(/.test(r.prosrc)) out.push(`${r.proname} writes a setup number and never asks hr_setup_locked`);
+    /* a hero's very first bar (3020-first-hero-bar.sql): a trigger on the hero's own birth, preset 0, only where no bar is stored, and no role can call it */
+    const BIRTH = 'hr_first_hero_bar';
+    if (Number(await one(db, `select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = $1 and (p.prorettype <> 'trigger'::regtype
+      or has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')
+      or p.prosrc !~ 'values \\(new\\.user_id, 0, 0,' or p.prosrc !~ 'on conflict do nothing')`, [BIRTH]))) out.push(BIRTH + ' is more than a new hero\'s first bar');
+    for (const r of rows) if (r.proname !== BIRTH && !/hr_setup_locked\s*\(/.test(r.prosrc)) out.push(`${r.proname} writes a setup number and never asks hr_setup_locked`);
     return out;
   },
 

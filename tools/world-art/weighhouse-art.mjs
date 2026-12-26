@@ -163,7 +163,11 @@ function earthPatch({ islands = [], door = false } = {}) {
       if (n != null && rampOf(n) !== 'leaf' && rampOf(n) !== 'moss') put(out, tx * T + x, FOOT_TOP + ty * T + y, n);
     }
   }
-  return despeck(out, 6);
+  const clean = despeck(out, 6);
+  /* the earth itself is the painted streets' own (art/world/townside), in step with the ground round the plot (plan 94, 55), so no edge shows between them */
+  const dirt = lock(decodePNG(readFileSync(join(ROOT, 'art/world/townside/townside_dirt.png'))), 'native'), AX = 118 * T, AY = 61 * T - F;
+  for (let y = 0; y < F; y++) for (let x = 0; x < F; x++) if (at(clean, x, y) != null) put(clean, x, y, at(dirt, (AX + x) % dirt.width, (AY + y) % dirt.height));
+  return clean;
 }
 
 /* The footing: the finished wall's own stones, seen from above; a low front run with a gap for the door. */

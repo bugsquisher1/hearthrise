@@ -123,7 +123,7 @@ export async function loadTraitKits(root) {
   function theoryKits(seats, rooms, rates, taken, o = {}) {
     const n = seats.length;
     const weight = weightOf(seats, taken), rate = rateOf(rates);
-    const CAP = GEAR_STEPS.conditionalStepsMax;
+    const CAP = Infinity;   // (Traits add up with no limit since 2026-12-25: src/data/power-ledger.js)
     const pool = Array.isArray(o.pool) ? ids.filter((id) => o.pool.includes(id)) : ids;
     /* a kit of Rares (perPiece 1) holds one Trait a piece: the room a worn kit gives, over a Very Rare's two */
     const per = Number.isInteger(o.perPiece) && o.perPiece >= 1 && o.perPiece <= PER_PIECE ? o.perPiece : PER_PIECE;

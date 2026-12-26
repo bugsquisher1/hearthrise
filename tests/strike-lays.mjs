@@ -86,7 +86,7 @@ export function check(T, book = sheets()) {
 
 const real = { LAYS, FLINCHES, FALLS, TIDY };
 if (process.argv.includes('--selftest')) {
-  const book = sheets().filter((b) => ['the_burnmaster', 'dire_gray', 'camp_boar'].includes(b.of));
+  const book = sheets().filter((b) => ['the_burnmaster', 'dead_collier'].includes(b.of));
   const only = (t) => Object.fromEntries(Object.entries(t).filter(([id]) => book.some((b) => b.of === id)));
   const base = Object.fromEntries(Object.entries(real).map(([k, t]) => [k, only(t)]));
   const plant = (over) => ({ ...base, ...over });
@@ -98,8 +98,8 @@ if (process.argv.includes('--selftest')) {
     ['a swing with no blow place', plant({ LAYS: { the_burnmaster: { ...base.LAYS.the_burnmaster, s: '124' } } }), 'SL-3'],
     ['an order the atlas was not built to', plant({ LAYS: { the_burnmaster: { ...base.LAYS.the_burnmaster, s: '023140' } } }), 'SL-2'],
     ['a flinch showing the burst again', plant({ FLINCHES: { the_burnmaster: { ...base.FLINCHES.the_burnmaster, s: '01231' } } }), 'SL-5'],
-    ['a fall as a facing that falls as another', plant({ FALLS: { dire_gray: { s: 'n', n: 'e' } } }), 'SL-1'],
-    ['a wolf that lies as another facing than its table', plant({ FALLS: { dire_gray: { s: 'sw' } } }), 'SL-4'],
+    ['a fall as a facing that falls as another', plant({ FALLS: { dead_collier: { s: 'n', n: 'e' } } }), 'SL-1'],
+    ['a fall that lies as another facing than its table', plant({ FALLS: { dead_collier: { s: 'sw' } } }), 'SL-4'],
   ];
   let bad = 0;
   for (const [what, T, code] of cases) {

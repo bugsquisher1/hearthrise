@@ -1,0 +1,19 @@
+{
+ "groups": {
+  "props": {
+   "slots": 16,
+   "description": "a single outdoor prop for a dark fantasy medieval pixel art hunting game, a burned farm at harvest time taken over by deserter soldiers, high top-down three quarter view from above, light from the upper left, one dark outline, worn and dirty, muted browns, dull golds, greys and charred black, nothing bright, big clear shape, hard edged flat shades, no text, no glow, no fire, no floor, no ground, no shadow, no people, transparent background, nothing else appears in the frame",
+   "styles": ["styles/wk_hay_rick.png", "styles/wk_hoe_rake.png", "styles/wk_grain_sledge.png"],
+   "items": {
+    "wheat_stook": "three dull gold wheat sheaves tied with straw cord and leaning together in a stook",
+    "charred_beams": "a heap of charred black roof beams and broken grey roof slates",
+    "plough": "a wooden farm plough with a dark iron blade, tipped over on its side",
+    "apple_crates": "two wooden apple crates full of dull red windfall apples, one crate stove in with apples rolling out",
+    "burned_door": "a scorched wooden farmhouse door with black iron hinges lying on a heap of stone rubble",
+    "camp_kit": "a soldiers' camp kit, a battered round shield, two spears and an iron helmet leaning on a tree stump",
+    "broken_wall": "a low piece of grey dry-stone field wall, broken down with a gap in the middle and fallen stones",
+    "feed_barrel": "a split wooden feed barrel with dull golden grain running out of its broken side"
+   }
+  }
+ }
+}

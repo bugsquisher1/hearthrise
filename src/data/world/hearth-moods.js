@@ -19,7 +19,8 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { CHEST_LAYERS } from './town/sites.js';
+/** The Hearth Chest's two sprites, in the order they are drawn (where they stand: town/sites.js AMBIENT). */
+export const CHEST_LAYERS = Object.freeze(['hearth_chest', 'hearth_chest_smoke']);
 
 const flame = (id, words) => Object.freeze({ fire: 'hearth_fire_' + id, flare: 'hearth_flare_' + id, sparks: 'hearth_burn_sparks_' + id, words });
 export const CHEST_FLAMES = Object.freeze({ chest: flame('chest', 'burns green') });

@@ -86,6 +86,9 @@
 @container tally (min-width: 760px) {
   :root[data-ui="iron"] .hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
   :root[data-ui="iron"] .hw-tally :is(.ht-row, .ht-entry):nth-child(2) { border-top: 0; }
+  /* two tasks side by side: the monster's face takes no line from the name and its ground */
+  :root[data-ui="iron"] .hw-tally .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 94px auto; column-gap: 6px; }
+  :root[data-ui="iron"] .hw-tally .ht-row.has-face > .ht-face { width: 36px; height: 36px; }
 }
 /* more tasks under the foot: an arrow there, on no task's words, until she is scrolled to the end */
 :root[data-ui="iron"] .hw-tally.is-more::after { content: ''; position: sticky; bottom: 2px; z-index: 2; flex: none; align-self: center; width: calc(6 * var(--m-ap)); height: calc(3 * var(--m-ap)); margin-top: calc(-3 * var(--m-ap)); pointer-events: none; color: var(--k-head); background: linear-gradient(currentColor 0 0) 0 0 / 100% var(--m-ap) no-repeat, linear-gradient(currentColor 0 0) 50% var(--m-ap) / calc(4 * var(--m-ap)) var(--m-ap) no-repeat, linear-gradient(currentColor 0 0) 50% calc(2 * var(--m-ap)) / calc(2 * var(--m-ap)) var(--m-ap) no-repeat; }
@@ -491,14 +494,14 @@
   font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
 /* ── the marks on a square of gear (src/shell/widgets/gear-marks.js) ── */
-:root[data-ui="iron"] .gm { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+:root[data-ui="iron"] .gm-marks { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 :root[data-ui="iron"] .ik-sock.has-gm .hw-need { display: none; }   /* the Item Level turned red says it */
 :root[data-ui="iron"] .gm-il { position: absolute; left: calc(2 * var(--m-ap)); bottom: var(--m-ap); font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-head);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .gm-il.is-fine { color: var(--k-lamp-1); }
 :root[data-ui="iron"] .gm-il.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] :is(.gm-cut, .gm-up, .gm-who) { image-rendering: pixelated; }
-:root[data-ui="iron"] .gm > :is(.gm-cut, .gm-up, .gm-who) { position: absolute; top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .gm-marks > :is(.gm-cut, .gm-up, .gm-who) { position: absolute; top: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .gm-cut { left: calc(2 * var(--m-ap)); width: 14px; height: 14px; background: 0 0 / 64px 64px no-repeat; background-position: -50px -50px; }   /* the cut's own mark, off its icon's corner */
 :root[data-ui="iron"] .gm-cut.is-reinforced { background-image: url('../../assets/icons-bundle/pixel/items/steel_boots_reinforced.png'); }
 :root[data-ui="iron"] .gm-cut.is-fitted { background-image: url('../../assets/icons-bundle/pixel/items/steel_boots_fitted.png'); }
@@ -615,6 +618,8 @@
 /* the kit's tip brings its own plate: its host draws none, or the plate stands inside a second one */
 :root[data-ui="iron"] .hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .ik-tip-rule { height: var(--m-ap); margin: calc(3 * var(--m-ap)) 0; background: var(--k-rule-dark); }
+/* the padlock, drawn: the Shop's own on a bag cell */
+:root[data-ui="iron"] .hw-lock > .hs-glyph { width: calc(5 * var(--m-ap)); height: calc(6 * var(--m-ap)); fill: none; background: url('../../assets/ui/iron/shop/lock.png') 0 0 / 100% 100%; image-rendering: pixelated; }
 /* a status effect named in a sentence, and the line that says when to use an ability (src/shell/status-words.js, ability-says.js) */
 :root[data-ui="iron"] .ik-kw { font-weight: 700; color: var(--k-gold); }
 :root[data-ui="iron"] .ik-kw[tabindex] { cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }

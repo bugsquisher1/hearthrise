@@ -1,0 +1,105 @@
+{
+ "rot": {
+  "object": "c237e9af-06b0-4cdd-bdf6-ead378f5c2da",
+  "job": "90ebd174-aaf7-436a-9afa-50145fae4eae",
+  "words": "Captain Hask, a big dead mercenary captain, a grinning bare skull under a wide fan shaped crest of red horsehair, black plate armor edged in gold, an enormous dark red cloak, a fat leather purse and gold coins on his belt, one long curved saber held low in one hand.",
+  "seed": 101,
+  "usage": 2
+ },
+ "walk north": {
+  "job": "734f416b-8785-4d0a-9593-f71880bc08a7",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "693a2417-bf21-4285-a443-b35409235276",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "458a1afb-fe01-422f-9aba-aefe8e9979d9",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "8e14d2a0-c6b6-4997-906c-116c03f343e2",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "351800f5-76e8-4957-8a39-6f99c27ef6b8",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "5cc5ec30-9229-4d07-a390-53a821f2a7de",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "0942cd21-4581-46c3-a006-0bc970ec8f7c",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "03531729-534f-4ba1-b3ac-ce00589bd4ef",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "4eb68c1d-db33-44fc-8953-57e34d47e60c",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "85a30a0d-790d-47cd-9b1d-26c09b9982bd",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "017a702f-0b41-4fb9-9193-573ce7195278",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "06f9eb6b-ce19-4182-8400-73d81ab4a5a9",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "fbba85af-aef0-4e05-8707-d30bfe28117f",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "61fb6c98-ed29-4aa3-933f-393a29c3eec9",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "54a8425e-2d4b-43a8-b7e0-b99eeda86f4b",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "9a4436bd-23f1-4ed1-9220-aea44e737885",
+  "usage": 2
+ },
+ "death south": {
+  "job": "297c64b7-5c63-462d-bc5c-f6c5e219e70a",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "60284fa7-3b2d-4308-9f19-0428cf6184ff",
+  "usage": 2
+ },
+ "death east": {
+  "job": "1a4b743b-1f41-481d-a123-64dd50f1c717",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "2fd30cc9-2b91-4343-8517-29c70cb115aa",
+  "usage": 2
+ },
+ "death north": {
+  "job": "3595f8ca-3028-4e64-be82-4acbaa78a4a3",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "18f18c22-2cc2-4f71-8f83-8c2adf64b8c0",
+  "usage": 2
+ },
+ "death west": {
+  "job": "f145da0f-948e-45f1-846d-a75cccb310f7",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "2001f2e5-30e7-4bd7-afc1-c8995f925ec0",
+  "usage": 2
+ }
+}

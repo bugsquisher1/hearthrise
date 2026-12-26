@@ -167,7 +167,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['IS-1 a size without room is offered', 'src/render/size-frame.js', 'Math.round(w * 100 / size) >= FLOOR.w', 'w >= FLOOR.w'],
-  ['IS-2 the pick is not asked for as the page loads', 'src/app/boot.js', 'if (sizePicked(window)) import(', 'if (sizePicked(window) && 0) import('],
+  ['IS-2 the pick is not asked for as the page loads', 'src/app/boot.js', '(!sizePicked(window) ? startApp', '(1 ? startApp'],
   ['IS-2 a pick in the frame is not drawn', 'src/render/interface-size.js', 'if (f) fitFrame(f, win.parent, SIZE_PARTS); else', 'if (f) return; else'],
   ['IS-3 the frame never hears the window change', 'src/render/size-frame.js', "  win.addEventListener('resize', () => fitFrame(f, win, parts));\n", ''],
   ['IS-4 words stand in boxes measured in art px', 'src/styles/tokens.css', '--m-tp: max(var(--m-ap), 2px);', '--m-tp: var(--m-ap);'],

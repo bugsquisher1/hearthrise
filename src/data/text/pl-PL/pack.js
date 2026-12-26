@@ -7,6 +7,7 @@ import { HEARTH } from './hearth.js';
 import { CARRY } from './carry.js';
 import { ROSTER } from './roster.js';
 import { EARLY } from './early.js';
+import { GIFT } from './gift.js';
 import { ENTRY } from './entry.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
@@ -92,6 +93,7 @@ import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { CREW } from './crew.js';
 import { READY } from './ready.js';
+import { GEAR } from './gear.js';
 import { BOSSFIGHT } from './bossfight.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
@@ -136,6 +138,7 @@ const SURFACES = {
   tasks: TASKS,
   roster: ROSTER,
   early: EARLY,
+  gift: GIFT,
   entry: ENTRY,
   character: CHARACTER,
   sinks: SINKS,
@@ -219,6 +222,7 @@ const SURFACES = {
   jewel: JEWEL,
   crew: CREW,
   ready: READY,
+  gear: GEAR,
   bossfight: BOSSFIGHT,
 };
 /** @type {Record<string, string | { one: string, other: string }>} */

@@ -20,7 +20,10 @@
 //   GC-8  THE LEVERS STAY IN THEIR BANDS (the approved drops redesign, 2026-12-20): Fine 1 in 8 to 1 in 3 at +2 to +4 item Levels, a cut 200 to
 //         400 permille, another weight's armor 150 to 500 permille of its pace
 //   GC-9  ANOTHER WEIGHT'S ARMOR (lootShareOf, rollDropTable): a plate hero lands leather and cloth at OFF_WEIGHT_PM of the plate's pace, in the same
-//         shares of shapes, with no draw added; another way's weapon, off-hand or named piece never; a hero with no weapon lands every row whole
+//         shares of shapes, with no draw added; another kind of plain weapon at OFF_WEAPON_PM; another way's named piece never; no weapon lands every row whole
+//   GC-12 EVERY WEAPON IS LOOTABLE (Tyler 2026-12-24, "make sure all weapons are lootable cause it don't feel that way at all"): each kind of weapon, the
+//         shield and the spellbook drop at every tier from Iron on an open ground within 22 hours a hero by the drop formula, for every fighting style above none,
+//         and the first Iron ones by Wickstead
 //   GC-7  SPARE FOR THE WHOLE ACCOUNT (playtest 2026-12-18: a tank's Sell spare gear took the hood the mage would wear): a piece any open
 //         hero has a use for is never in the sale (loot-for.js spareOf), nor is armor of a weight its holder does not wear (lane/hunt-drops), nor what
 //         another of its saved loadouts wears, and one no hero wants still is
@@ -45,7 +48,12 @@ import { rollDropTable } from '../src/core/drops.js';
 import { rngFrom, mulberry32 } from '../src/core/rng.js';
 import { judgePiece } from '../src/core/upgrade-pick.js';
 import { lootShareOf } from '../src/core/prize-fit.js';
-import { OFF_WEIGHT_PM } from '../src/data/loot-bands.js';
+import { OFF_WEAPON_PM, OFF_WEIGHT_PM } from '../src/data/loot-bands.js';
+import { GEAR_LADDERS } from '../src/data/gear-tiers.js';
+import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { SHIELD_LADDER } from '../src/data/shields.js';
+import { hoursOf } from '../src/core/drop-rate.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { townSteps } from '../src/shell/back-in-town.js';
 import { companyTown } from '../src/shell/company-chores.js';
@@ -117,11 +125,30 @@ export function check(o) {
       for (const id of Object.keys(o.roll(rows, null, b).dropped)) whole[baseOfCut(id)] = (whole[baseOfCut(id)] || 0) + 1;
     }
     if (a.drawn !== b.drawn) out.push('GC-9 the fit moved the stream: ' + a.drawn + ' draws, ' + b.drawn + ' without it');
-    const wantShare = { iron_helm: 1, iron_sword: 1, studded_helmet: OFF_WEIGHT_PM / 1000, apprentice_helmet: OFF_WEIGHT_PM / 1000, longbow: 0, kingsgrate: 0 };
+    const wantShare = { iron_helm: 1, iron_sword: 1, studded_helmet: OFF_WEIGHT_PM / 1000, apprentice_helmet: OFF_WEIGHT_PM / 1000, longbow: OFF_WEAPON_PM / 1000, kingsgrate: 0 };
     for (const { id } of rows) { const r = (n[id] || 0) / (whole[id] || 1); if (Math.abs(r - wantShare[id]) > 0.02) out.push('GC-9 ' + id + ' lands at ' + r.toFixed(3) + ' of its pace for a plate hero, want ' + wantShare[id]); }
     const all = Object.values(shapes).reduce((x, y) => x + y, 0) || 1, fineShare = (1000 * (shapes[(CUT_IDS.studded_helmet || {}).fine] || 0)) / all;
     if (Math.abs(fineShare - FINE.dropPm) > 30) out.push('GC-9 another weight lands Fine ' + fineShare.toFixed(0) + ' pm of its finds, want ' + FINE.dropPm);
     if (o.share({}) !== null) out.push('GC-9 a hero with no weapon narrows its drops');
+  }
+  /* GC-12: per rung, the hours a hero of the piece's own way hunts for one on the open ground that drops it soonest (every row of the piece there) */
+  {
+    const soonest = {}, on = {};
+    for (const g of Object.values(OPEN_GROUNDS)) {
+      const rate = {}, add = (r, m) => { const h = hoursOf(r.ch, m, g); if (h) rate[r.id] = (rate[r.id] || 0) + 1 / h; };
+      for (const m of new Set(g.route.flatMap((p) => (g.pockets[p].pack || g.pockets[p].spawns).map((s) => s.monster)))) for (const r of o.rows(m)) add(r, m);
+      for (const r of o.groundRows(g)) add(r, null);
+      on[g.id] = rate;
+      for (const [id, n] of Object.entries(rate)) soonest[id] = Math.min(soonest[id] || Infinity, 1 / n);
+    }
+    const rungs = GEAR_LADDERS.filter((l) => l.key.startsWith('weapon:') || l.key === 'spellbook').map((l) => [l.key, l.ids.slice(1)]).concat([['shield', SHIELD_LADDER.slice(1)]]);
+    if (rungs.length < 12) out.push('GC-12 CONTROL: ' + rungs.length + ' kinds of weapon read, want ten weapons, the spellbook and the shield');
+    const ways = ['iron_sword', 'iron_hatchets', 'iron_warhammer', 'iron_scythe', 'iron_javelin', 'longbow', 'oak_crossbow', 'oak_staff', 'oak_wand', 'oak_grimoire'].map((weapon) => o.share({ weapon }));
+    for (const [kind, ids] of rungs) for (const id of ids.filter(Boolean)) {
+      if (!(soonest[id] <= 22)) out.push('GC-12 ' + kind + ' ' + id + ' drops ' + (soonest[id] ? 'once in ' + soonest[id].toFixed(1) + ' hours at best, want 22 or less' : 'on no open ground'));
+      if (ways.some((f) => !(f({ id }) > 0))) out.push('GC-12 ' + kind + ' ' + id + ' never lands for a hero of another fighting style');
+    }
+    for (const [kind, ids] of rungs) if (!on.wickstead[ids[0]] || !on.meadowbrook_thicket[ids[0]]) out.push('GC-12 no ' + kind + ' drops in Meadowbrook Thicket and in Wickstead');
   }
   /* GC-4 */
   const read = (id) => { const j = o.judge(HERO, id); return j ? [j.verdict, (j.up || []).join(), (j.down || []).join()].join(' ') : 'none'; };
@@ -206,6 +233,7 @@ export function check(o) {
     ['a sidegrade stays once, its other copies go', { iron_platelegs_reinforced: 5, iron_sword_true: 4 }, 'iron_platelegs_reinforced*4,iron_sword_true*3'],
     ['a plain helm goes beside the True one that beats it', { iron_helm: 1, iron_helm_fine: 1 }, 'iron_helm*1'],
     ['...and stays with no better one held', { iron_helm: 1 }, ''],
+    ['of another kind of weapon the best stays', { oak_wand: 2, oak_wand_fine: 1, longbow: 1 }, 'oak_wand*2'],
     ['of another weight the best of a slot stays', { adept_body: 1, adept_body_fine: 2, studded_body: 1 }, 'adept_body*1,adept_body_fine*1'],
   ]) if (spareIn(rows, [one]) !== want) out.push('GC-10 ' + what + ': sells "' + spareIn(rows, [one]) + '", want "' + want + '"');
   /* ...a mate's sidegrade is no reason to hold it, a mate's upgrade is: one copy a hero */
@@ -218,6 +246,16 @@ export function check(o) {
   const richIn = (rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(rich, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [rich, bare2]).lines.map((l) => l.item + '*' + l.qty).join(); };
   for (const [what, rows, want] of [['two different rings a mate would wear both stay', { seam_jasper_band: 1, ruby_signet: 1 }, ''], ['...the weaker one goes beside two better', { seam_jasper_band: 1, ruby_signet: 2 }, 'seam_jasper_band*1'],
     ['a sword with its own Trait stays beside a stronger plain one', { palisade_sword: 1, ember_sword: 1 }, ''], ['...where a plain one goes', { iron_sword: 1, ember_sword: 1 }, 'iron_sword*1']]) if (richIn(rows) !== want) out.push('GC-10 ' + what + ': sells "' + richIn(rows) + '", want "' + want + '"');
+  /* ...and a stack over what is worn, or one Equip upgrades wants, leaves one a place (played 2026-12-25: a mage in Rare Apprentice pants kept 11 Fine Scholar ones after every sale) */
+  const low = hero(0, 'Hollis', { weapon: 'willow_wand', pants: 'apprentice_pants', ring1: 'banded_signet', ring2: 'banded_signet' }, 45);
+  const lowIn = (rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(low, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [low]).lines.map((l) => l.item + '*' + l.qty).join(); };
+  for (const [what, rows, want] of [['the extra copies of pieces over the worn one go', { scholar_pants_fine: 11, scholar_pants: 3 }, 'scholar_pants_fine*10,scholar_pants*2'], ['...the last one stays', { scholar_pants_fine: 1 }, ''],
+    ['...two of a ring', { seam_jasper_band: 5 }, 'seam_jasper_band*3']]) if (lowIn(rows) !== want) out.push('GC-10 ' + what + ': sells "' + lowIn(rows) + '", want "' + want + '"');
+  /* ...and the best weapon of each other kind the hero's skill swings (played 2026-12-25: a scythe just bought for 21,000 gp was on the list for 46) */
+  const smith = hero(0, 'Hollis', { weapon: 'steel_warhammer' }, 45);
+  const arms = (rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(smith, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [smith]).lines.map((l) => l.item + '*' + l.qty).join(); };
+  for (const [what, rows, want] of [['a hammer hero\'s one scythe stays', { iron_scythe: 1 }, ''], ['...its second copy goes', { iron_scythe: 2 }, 'iron_scythe*1'], ['the better of two swords stays', { iron_sword: 1, banded_sword: 1 }, 'iron_sword*1'],
+    ['an older hammer goes', { iron_warhammer: 1 }, 'iron_warhammer*1'], ['a bow goes', { longbow: 1 }, 'longbow*1']]) if (arms(rows) !== want) out.push('GC-10 ' + what + ': sells "' + arms(rows) + '", want "' + want + '"');
   /* GC-11 THE PRACTICE GEAR IS SPARE FROM LEVEL 10 (played 2026-12-24: six practice weapons in a Level 60 bag, no sale took one), and stays before it */
   const kitIn = (level) => { const h = hero(0, 'Hollis', { weapon: 'iron_sword' }, level), b = ['practice_sword', 'practice_bow', 'practice_staff'].map((id) => ({ id, qty: 1 }));
     return o.spare(h, b, { locked: new Set(['practice_staff']), loot: {} }, { bids: new Map(b.map((x) => [x.id, 1])), store: null }, [h]).lines.map((l) => l.item).join(); };
@@ -253,7 +291,7 @@ export function check(o) {
 }
 
 const live = () => ({ cutOfDrop, baseOf: baseOfCut, roll: rollDropTable, price: vendorPriceOf, judge: judgePiece, town: townSteps, company: companyTown, words: lootForWords,
-  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
+  top: topLoot, cats: BAG_CATS, shown: catShown, held: kindsHeld, kinds: patchKinds, spare: spareOf, share: lootShareOf, rows: (m) => (MONSTERS[m] || {}).drops || [], groundRows: (g) => g.drops || [], levers: { fine: FINE, cuts: GEAR_CUTS, off: OFF_WEIGHT_PM } });
 
 const MUTANTS = [
   ['GC-3', 'a Fine piece sells as its base', (o) => { o.price = (items, id) => vendorPriceOf(items, baseOfCut(id)); }],
@@ -264,6 +302,9 @@ const MUTANTS = [
   ['GC-9', 'only its own weight again', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => f(d) === 1); }; }],
   ['GC-9', 'every weight whole', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => (f(d) > 0 ? 1 : 0)); }; }],
   ['GC-9', 'another weight on its own die', (o) => { o.roll = (t, m, rng, fit) => rollDropTable(t, m, rng, fit && ((d) => { const s = fit(d); return s > 0 && s < 1 ? rng.next() < s : s; })); }],
+  ['GC-12', 'a weapon of another kind never lands (the live game until 2026-12-24)', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => (f(d) === OFF_WEAPON_PM / 1000 ? 0 : f(d))); }; }],
+  ['GC-12', 'one kind drops nowhere', (o) => { o.rows = (m) => ((MONSTERS[m] || {}).drops || []).filter((r) => r.id !== 'mithril_javelin'); o.groundRows = (g) => (g.drops || []).filter((r) => r.id !== 'mithril_javelin'); }],
+  ['GC-12', 'the first grounds drop no weapon', (o) => { o.groundRows = (g) => (['wickstead', 'meadowbrook_thicket'].includes(g.id) ? [] : g.drops || []); o.rows = (m) => (['barn_spider', 'barn_wasp', 'granary_rat', 'orchard_boar', 'turncoat'].includes(m) ? [] : (MONSTERS[m] || {}).drops || []); }],
   ['GC-7', 'the hood of his own tier sold too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: [...r.lines, { item: 'adept_helmet', qty: 1 }] }; }; }],
   ['GC-11', 'the practice weapons never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => !b.id.startsWith('practice_')), rules, shop, heroes); }],
   ['GC-7', 'an outgrown hood never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => b.id !== HOOD), rules, shop, heroes); }],
@@ -271,6 +312,8 @@ const MUTANTS = [
   ['GC-10', 'every copy of a sidegrade kept (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes), k = keepsOf(cs, bag, heroes); return { ...r, lines: r.lines.filter((l) => !k.has(l.item)) }; }; }],
   ['GC-10', 'the second of two different rings sold (review 2026-12-24)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes), two = bag.some((b) => b.id === 'ruby_signet'); return two && !r.lines.length ? { ...r, lines: [{ item: 'seam_jasper_band', qty: 1 }] } : r; }; }],
   ['GC-10', 'a sword with its own Trait sold as beaten (review 2026-12-24)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return bag.some((b) => b.id === 'palisade_sword') ? { ...r, lines: [{ item: 'palisade_sword', qty: 1 }] } : r; }; }],
+  ['GC-10', 'the whole stack over the worn piece kept (played 2026-12-25)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: r.lines.filter((l) => !l.item.startsWith('scholar_pants')) }; }; }],
+  ['GC-10', 'a scythe just bought is on the list (played 2026-12-25)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return bag.length === 1 && bag[0].id === 'iron_scythe' && !r.lines.length ? { ...r, lines: [{ item: 'iron_scythe', qty: 1 }] } : r; }; }],
   ['GC-10', 'a worn-out bag offers nothing', (o) => { o.spare = (cs, bag, rules, shop, heroes) => ({ ...spareOf(cs, bag, rules, shop, heroes), lines: [] }); }],
   ['GC-10', 'the sale takes the last copy too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: r.lines.map((l) => ({ ...l, qty: bag.find((b) => b.id === l.item).qty })) }; }; }],
   ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],

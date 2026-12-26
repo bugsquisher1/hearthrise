@@ -1,6 +1,7 @@
 // tools/world-art/first-grounds-picks-2026-12-25.mjs — WHICH DRAWINGS THE FIRST GROUNDS' CREATURES WEAR (import-first-grounds-2026-12-25.mjs lays them).
 //   from    the folder under moves/ · set, cls  its atlas set and size class (src/data/world/art-budget.js) · hover  a flier's height
 //   takes   { clip: { facing | all: take } }, the second or third drawing where the first went wrong
+//   newest  every facing lays the last take drawn of it, unless `takes` names one · shrink  a drawing made too large for its kind, brought to this share of it · strand  a thin tail keeps its colour through a shrink
 //   clips   { clip: { lay, by: { facing: lay }, fps, hit } }, over the importer's own defaults · extra  clips past the five every creature has
 //   swap    { clip: { facing: other clip } } · mirror  { clip: { facing: facing } }, for a creature the same on both sides
 //   turn    { clip: { facing: facing } }, another facing's drawing as it is · melt  a body of ooze that sinks in these steps in place of a drawn death
@@ -30,11 +31,13 @@ export const PICKS = Object.freeze({
     mirror: { attack: { w: 'e', sw: 'se' }, hit: { e: 'w' }, lunge: { sw: 'se' }, stagger: { sw: 'se' } }, turn: { idle: SIDE_ON, attack: SIDE_ON, hit: SIDE_ON, windup: SIDE_ON, lunge: SIDE_ON, stagger: SIDE_ON },
     clips: { attack: { by: { n: [1, 2, 3, 2, 1, 0] } }, hit: { by: { n: [1, 2, 2, 1, 0] } }, windup: { lay: [1, 2, 3, 4, 5, 6], by: { s: [2, 3, 4, 5, 6, 7], n: [1, 2, 3, 4, 3, 4] } },
       lunge: { hit: 3, by: { s: [1, 2, 2, 4, 5, 6, 7, 8], n: [4, 3, 2, 1, 0, 0, 0, 1] } }, stagger: { by: { n: [4, 3, 2, 1, 0, 1, 0, 0] } } } },
-  rat_king_clan: { from: 'rat_king_clan', set: 'clanboss', cls: 'boss', crumb: 0.004, holdLegs: true,
-    takes: { attack: { all: 3, e: 2, ne: 2 }, death: { all: 3, n: 2 }, walk: { all: 2 } } },
+  /* Tyler, 2026-12-25: "All the tails are disgusting let's remove that everything else is great". A plain red cloak falls down his back in every view. */
+  rat_king_clan: { from: 'rat_king_plain', set: 'clanboss', cls: 'boss', crumb: 0.01, holdLegs: true,
+    takes: { idle: { all: 3, e: '', n: '', w: '', se: '' }, walk: { all: 2, s: 3, sw: 3 }, attack: { all: 3 }, hit: { e: 3, nw: 3 }, death: { all: 2, s: 3, sw: 3 } },
+    mirror: { attack: { e: 'w' } } },   // facing east the mace came out of his mouth
   /* THE SEWER. Eyes opened on the Drain Rat's back when it walked away, and a moon rose over two of its deaths. */
   sewer_rat: { from: 'drain_rat', set: 'sewerfolk', cls: 'hound', lift: 1, swap: { attack: { n: 'hit' } }, mirror: { idle: { ne: 'nw' } },
-    clips: { walk: { by: { n: [1, 0, 1, 0] } }, attack: { by: { se: [1, 2, 3, 5, 6, 0] } }, death: { by: { n: [1, 2, 3, 4, 5, 6], se: [1, 2, 3, 4, 5, 6], sw: [1, 2, 3, 4, 5, 6] } } } },
+    clips: { walk: { by: { n: [1, 1, 0, 0, 1, 1, 0, 0] } }, attack: { by: { se: [1, 2, 3, 5, 6, 0] } }, death: { by: { n: [1, 2, 3, 4, 5, 6], se: [1, 2, 3, 4, 5, 6], sw: [1, 2, 3, 4, 5, 6] } } } },
   /* its wings turned brown from the side, and it never fell seen from behind */
   sewer_bat: { from: 'culvert_bat', set: 'sewerfolk', cls: 'great_flier', hover: 8, swap: { attack: { e: 'walk' } }, mirror: { attack: { w: 'e' }, hit: { w: 'e' }, death: { se: 'sw', nw: 'sw' } }, turn: { death: { ne: 'e', n: 's' } } },
   /* its death flashed blue and grew horns: it sinks into its own puddle instead */
@@ -45,5 +48,74 @@ export const PICKS = Object.freeze({
     turn: { attack: { nw: 'w', ne: 'e' } }, clips: { attack: { by: { n: [1, 2, 4, 8, 8, 0], se: [1, 2, 2, 5, 5, 8], w: [1, 2, 3, 6, 7, 8] } } } },
   /* drawn without the green glass on its back, which no clip could hold still, and marked again here; a flash burst from its flinch, so it ducks as its bite starts */
   sewer_spider: { from: 'cistern_plain', set: 'sewerfolk', cls: 'hound', spindly: 6, mark: [8, 12], mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { se: 'sw', e: 'w', ne: 'nw' }])),
-    swap: { hit: { s: 'attack' } }, clips: { walk: { by: { s: [1, 2, 3, 4, 3, 2], sw: [0, 4, 5, 6, 7, 8] } }, attack: { by: { w: [1, 2, 3, 5, 7, 8], sw: [1, 3, 4, 5, 5, 8] } }, hit: { by: { s: [1, 2, 2, 1, 0], sw: [1, 2, 2, 1, 0] } } } },
+    swap: { hit: { s: 'attack' } }, clips: { walk: { by: { s: [1, 2, 3, 4, 4, 3, 2, 1], sw: [0, 4, 4, 5, 6, 7, 8, 8] } }, attack: { by: { w: [1, 2, 3, 5, 7, 8], sw: [1, 3, 4, 5, 5, 8] } }, hit: { by: { s: [1, 2, 2, 1, 0], sw: [1, 2, 2, 1, 0] } } } },
+  /* MEADOWBROOK THICKET. */
+  gray_whelp: { from: 'gray_whelp_b', set: 'forest', cls: 'vermin', newest: true, shrink: 2 / 3 },
+  gray_wolf: { from: 'gray_wolf', set: 'forest', cls: 'beast', newest: true, shrink: 3 / 4 },
+  briarcoat_wolf: { from: 'briarcoat_b', set: 'forest', cls: 'beast', newest: true, shrink: 3 / 4 },
+  dire_gray: { from: 'dire_gray_b', set: 'forest', cls: 'beast_wide', newest: true, shrink: 7 / 8, lift: 2, mirror: { idle: { se: 'sw' } } },
+  /* puffs of breath and a second tusk grew on three facings, and her harness came off as she bit: each of those lays its other side's */
+  grayjaw: { from: 'grayjaw', set: 'forest', cls: 'miniboss', newest: true, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { se: 'sw', e: 'w', nw: 'ne' }])) },
+  /* a plain wild boar, drawn beside the one with apple boughs on its back (moves/orchard_boar); from straight behind an ear grew into a paddle */
+  orchard_boar: { from: 'orchard_boar_b', set: 'forest', cls: 'beast_wide', newest: true, shrink: 7 / 8, turn: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { n: 'ne' }])) },
+  /* WICKSTEAD. */
+  granary_rat: { from: 'granary_rat_b', set: 'stead', cls: 'hound', newest: true, shrink: 3 / 4, strand: true, spindly: 4 },
+  barn_wasp: { from: 'barn_wasp', set: 'stead', cls: 'vermin_flier', newest: true, shrink: 5 / 8, hover: 6, mirror: { hit: { ne: 'nw' } } },
+  barn_spider: { from: 'barn_spider', set: 'stead', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 6, mirror: { hit: { se: 'sw' } } },
+  turncoat: { from: 'turncoat_b', set: 'stead', cls: 'brute', newest: true, shrink: 3 / 4 },
+  /* MOSSLIGHT GLADE. */
+  carrion_crow: { from: 'carrion_crow', set: 'glade', cls: 'great_flier', newest: true, shrink: 3 / 4, hover: 8 },
+  glade_poacher: { from: 'glade_poacher', set: 'glade', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
+  walking_vine: { from: 'walking_vine', set: 'glade', cls: 'brute', newest: true, shrink: 3 / 4 },
+  goblin_sluicer: { from: 'goblin_sluicer', set: 'glade', cls: 'hound', newest: true, shrink: 5 / 8 },
+  /* its walk up and to the right was drawn from straight behind, though it stands and strikes there from the side */
+  brook_bear: { from: 'brook_bear', set: 'glade', cls: 'beast_wide', newest: true, shrink: 7 / 8, turn: { walk: { ne: 'e' } } },
+  /* down and to the right he stood with the bow in his other hand and set it down between shots */
+  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', newest: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
+  /* THE MAZE. */
+  lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
+  quickthorn: { from: 'quickthorn', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 3 },
+  rosehip: { from: 'rosehip', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, swap: { idle: { n: 'walk' } } },
+  topiary_bull: { from: 'topiary_bull', set: 'mazefolk', cls: 'beast_wide', newest: true, shrink: 7 / 8 },
+  sir_yew: { from: 'sir_yew', set: 'mazefolk', cls: 'champion', newest: true, shrink: 7 / 8 },
+  /* BELLSTONE CUT. */
+  pit_drowned: { from: 'pit_drowned', set: 'bellstone', cls: 'brute', newest: true, shrink: 3 / 4 },
+  /* up and to the left he walked with the axe in his other hand */
+  banded_deserter: { from: 'banded_deserter', set: 'bellstone', cls: 'brute_wide', newest: true, shrink: 7 / 8, turn: { walk: { nw: 'n' } } },
+  cut_jackdaw: { from: 'cut_jackdaw', set: 'bellstone', cls: 'hound', newest: true, shrink: 3 / 4, mirror: { idle: { e: 'w' } } },
+  turncoat_bowman: { from: 'turncoat_bowman', set: 'bellstone', cls: 'brute', newest: true, holdLegs: true, shrink: 3 / 4 },
+  sergeant_brill: { from: 'sergeant_brill', set: 'bellstone', cls: 'champion', newest: true },
+  /* THE COPPERCAP WARRENS. */
+  goblin_scavenger: { from: 'goblin_scavenger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8 },
+  goblin_skulker: { from: 'goblin_skulker', set: 'warren', cls: 'hound', newest: true, shrink: 3 / 4 },
+  goblin_digger: { from: 'goblin_digger', set: 'warren', cls: 'hound', newest: true, shrink: 5 / 8, stir: 9 },
+  chief_coppercap: { from: 'chief_coppercap', set: 'warren', cls: 'champion', newest: true, holdLegs: true, shrink: 3 / 4 },
+  hobgoblin_foreman: { from: 'hobgoblin_foreman', set: 'warren', cls: 'brute_wide', newest: true, holdLegs: true, shrink: 3 / 4 },
+  /* THE OLD SMELTER. */
+  slagling: { from: 'slagling', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 5 },
+  goblin_coaler: { from: 'goblin_coaler', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
+  crucible: { from: 'crucible', set: 'smeltfolk', cls: 'hound', newest: true, shrink: 3 / 4 },
+  turncoat_smelter: { from: 'turncoat_smelter', set: 'smeltfolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, stir: 5 },
+  the_old_furnace: { from: 'the_old_furnace', set: 'smeltfolk', cls: 'champion', newest: true, shrink: 7 / 8 },
+  /* HASK'S FORD. */
+  banded_pikeman: { from: 'banded_pikeman', set: 'march', cls: 'brute_wide', newest: true, shrink: 3 / 4 },
+  fordsunk: { from: 'fordsunk', set: 'march', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  /* the Ledger Wight: the march set's id for him (monster-art.js HUNT_ART_ALIAS) */
+  wight: { from: 'ledger_wight', set: 'march', cls: 'brute', newest: true, shrink: 3 / 4, lift: 1 },
+  bannerman: { from: 'bannerman', set: 'march', cls: 'champion', newest: true, shrink: 7 / 8 },
+  /* THE ICEHOUSE. */
+  /* three of its falls left the block standing, so it melts where it stands, as the Sewer's slime does */
+  ice_block: { from: 'ice_block', set: 'icefolk', cls: 'hound', newest: true, shrink: 3 / 4, melt: [0.94, 0.8, 0.64, 0.5, 0.38, 0.3, 0.24] },
+  /* up and to the left his back hid the saw, so he takes his other side there */
+  ice_cutter: { from: 'ice_cutter', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 3 / 4, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { nw: 'ne' }])) },
+  sleet_sprite: { from: 'sleet_sprite', set: 'icefolk', cls: 'brute', newest: true, shrink: 3 / 4 },
+  frozen_pikeman: { from: 'frozen_pikeman', set: 'icefolk', cls: 'brute_wide', newest: true, shrink: 7 / 8 },
+  /* his left side barely lifted a hand to strike, and a scrap of coat flew off it as he walked: both take his right side's */
+  coldwell: { from: 'coldwell', set: 'icefolk', cls: 'champion', newest: true, mirror: Object.fromEntries(['idle', 'walk', 'attack', 'death', 'hit'].map((c) => [c, { w: 'e', sw: 'se' }])) },
+  /* THE SLAKE. */
+  /* two shoots grew out of his back as he walked down the screen */
+  greened_pikeman: { from: 'greened_pikeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, turn: { walk: { s: 'se' } } },
+  bargeman: { from: 'bargeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1 },
+  mudlark: { from: 'mudlark', set: 'slake', cls: 'hound', newest: true, shrink: 3 / 4, lift: 1 },
+  color_sergeant: { from: 'color_sergeant', set: 'slake', cls: 'champion', newest: true },
 });

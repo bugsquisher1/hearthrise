@@ -28,8 +28,11 @@
 //                  src/session/player-switch.js. The row's default is sw.defaultOn. A slider
 //                  row's switch holds a value, sw { field, min, max, step, initial }: its
 //                  default is sw.initial and its options are sw's range and step)
+//                | { store: 'set', sets, other } (a choice that writes several switches at
+//                  once and is read off them; `other` is its word when they match none:
+//                  src/data/fx-sets.js)
 //                | { store: 'none' } (hotkeys, actions, notes)
-//   options      choice: [{ value, label }];  slider: { min, max, step, unit? } (the unit follows the value shown)
+//   options      choice: [{ value, label, off? }] (off: shown, never picked);  slider: { min, max, step, unit? } (the unit follows the value shown)
 //   key          hotkey rows: the key;  action rows: `run` names a
 //                CharacterSession method, or `open` names the window it opens
 //                (a panel that owns its own reads and intents, e.g. Blocked players)
@@ -51,8 +54,10 @@ import { ACCOUNT_GRACE_DAYS } from './account-rules.js';
 import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
-import { SOUND_ON } from './sounds.js';
-import { SOUND_VOLUME } from './sound-switches.js';
+import { FX_CUSTOM, FX_SETS } from './fx-sets.js';
+import { FLASH, FX_BASIC, FX_BITS, FX_PARTY, MOTION } from './play-switches.js';
+import { AMBIENT_ON, MUSIC_VOLUME } from './sounds.js';
+import { SOUND_ON, SOUND_VOLUME } from './sound-switches.js';
 import { TIPS } from './tips.js';
 import { LANGUAGES, LANGUAGE_PICK } from './lang.js';
 import { SHOW_EVERY_WINDOW, STACK_WINDOWS } from './the-path.js';
@@ -65,8 +70,8 @@ export const SETTING_CATEGORIES = Object.freeze([
   cat('gameplay', 'Gameplay', 'Hunt defaults and alerts.'),
   cat('interface', 'Interface', 'Which panels show and how windows behave.'),
   cat('combat_text', 'Combat text', 'What pops up over monsters and heroes.'),
-  cat('effects', 'Effects', 'How strongly spells, hits and danger marks show in a hunt.'),
-  cat('sound', 'Sound', 'Sound effects and their volume.'),
+  cat('effects', 'Effects', 'How spells, hits and danger marks show in a hunt.'),
+  cat('sound', 'Sound', 'Sound and its volume.'),
   cat('chat_social', 'Chat & Social', 'Privacy and Discord.'),
   cat('controls', 'Controls', 'Keys.'),
   cat('account', 'Account', 'Your data, and deleting your account.'),
@@ -117,11 +122,22 @@ const LOOK_ROWS = [row({
   bind: Object.freeze({ store: 'style' }),
   visibleWhen: (ctx) => !!ctx?.styleOffered && ctx.styleOffered(),
 }), row({
+  /* HOW OFTEN THE WORLD IS DRAWN (src/render/device-prefs.js): this device's own. Half the frames is about half the work of a hunt left open for hours */
+  id: 'screen.fps',
+  category: 'interface',
+  label: 'Frame Rate Limit',
+  help: 'A lower limit uses less power.',
+  type: 'choice',
+  scope: 'device',
+  default: '60',
+  options: Object.freeze([Object.freeze({ value: '30', label: '30 FPS' }), Object.freeze({ value: '60', label: '60 FPS' }), Object.freeze({ value: 'none', label: 'No Limit' })]),
+  bind: Object.freeze({ store: 'device', id: 'fps' }),
+}), row({
   /* SHOW TIPS (Tyler 2026-11-11, src/data/tips.js): the player's switch, kept for every hero; off hides the coach's cards and quiets the town criers */
   id: 'ui.tips',
   category: 'interface',
   label: TIPS.label,
-  help: 'Shows coach cards under the icons and the criers\' calls in Local chat.',
+  help: 'Shows guide cards under the menu icons, and tips from townsfolk in Global chat.',
   type: 'toggle',
   default: TIPS.defaultOn,
   bind: Object.freeze({ store: 'switch', field: TIPS.field, sw: TIPS }),
@@ -185,8 +201,10 @@ const LOOK_ROWS = [row({
 })];
 
 /* ── Effects (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"; src/data/fx-alpha.js): one slider per
-   owner of an effect, a player switch kept for every hero, applied to the hunt while it is dragged ── */
-const FX_ROWS = FX_ALPHA.map((f) => row({
+   owner of an effect, a player switch kept for every hero, applied to the hunt while it is dragged. Round them (owner 2026-12-25), the
+   one pick for all of it, what shows at all, and the two a player may need: fewer flashes, less motion. Nothing here hides a danger mark. ── */
+const words = (o) => Object.freeze(Object.entries(o).map(([value, label]) => Object.freeze({ value, label })));
+const FX_SLIDERS = FX_ALPHA.map((f) => row({
   id: 'fx.' + f.id,
   category: 'effects',
   label: f.label,
@@ -196,19 +214,62 @@ const FX_ROWS = FX_ALPHA.map((f) => row({
   options: Object.freeze({ min: f.min, max: f.max, step: f.step, unit: '%' }),
   bind: Object.freeze({ store: 'switch', field: f.field, sw: f }),
 }));
+const FX_ROWS = [row({
+  id: 'fx.set', category: 'effects', label: 'Combat Effects',
+  help: 'Changes all combat effect settings at once. Danger marks never change.',
+  type: 'choice', default: 'full',
+  options: Object.freeze([...words({ full: 'Full', less: 'Reduced', min: 'Minimal' }), Object.freeze({ value: FX_CUSTOM, label: 'Custom', off: true })]),
+  bind: Object.freeze({ store: 'set', sets: FX_SETS, other: FX_CUSTOM }),
+}), ...FX_SLIDERS, row({
+  id: 'fx.party', category: 'effects', label: 'Party Effects',
+  help: 'Effects from other heroes. Strong abilities have a cooldown of 10 seconds or more.',
+  type: 'choice', default: FX_PARTY.initial, options: words({ all: 'All', strong: 'Strong Abilities Only' }),
+  bind: Object.freeze({ store: 'switch', field: FX_PARTY.field, sw: FX_PARTY }),
+}), row({
+  id: 'fx.basic', category: 'effects', label: 'Basic Attack Effects',
+  help: 'Marks and sparks from basic attacks. Arrows, bolts and numbers always show.',
+  type: 'toggle', default: FX_BASIC.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: FX_BASIC.field, sw: FX_BASIC }),
+}), row({
+  id: 'fx.bits', category: 'effects', label: 'Particles',
+  help: 'Small pieces that fly off a hit, and dust and pollen in the air.',
+  type: 'choice', default: FX_BITS.initial, options: words({ full: 'Full', less: 'Reduced', off: 'Off' }),
+  bind: Object.freeze({ store: 'switch', field: FX_BITS.field, sw: FX_BITS }),
+}), row({
+  id: 'fx.flash', category: 'effects', label: 'Flashing Effects',
+  help: 'Bright flashes from level-ups, finds and strong hits. When off, they fade in and don\'t light the ground.',
+  type: 'toggle', default: FLASH.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: FLASH.field, sw: FLASH }),
+}), row({
+  id: 'motion.reduced', category: 'effects', label: 'Reduced Motion',
+  help: 'Holds fires, sparks and idle animations still and skips chest animations. Fights keep moving.',
+  type: 'choice', default: MOTION.initial, options: words({ auto: 'Device Setting', on: 'On', off: 'Off' }),
+  bind: Object.freeze({ store: 'switch', field: MOTION.field, sw: MOTION }),
+})];
 
 /* ── Sound (fit bar A4, owner 2026-12-12; src/data/sounds.js): the player's switch and volume, kept for every hero ── */
 const SOUND_ROWS = [row({
-  id: 'sound.on', category: 'sound', label: 'Sound effects',
-  help: 'Plays a sound for hits, loot, Level ups, buying and selling.',
+  id: 'sound.on', category: 'sound', label: 'Sound',
+  help: 'Turns all sound on or off.',
   type: 'toggle', default: SOUND_ON.defaultOn,
   bind: Object.freeze({ store: 'switch', field: SOUND_ON.field, sw: SOUND_ON }),
 }), row({
   id: 'sound.volume', category: 'sound', label: 'Sound volume',
-  help: 'How loud the sound effects play.',
+  help: 'Volume of all sound.',
   type: 'slider', default: SOUND_VOLUME.initial,
   options: Object.freeze({ min: SOUND_VOLUME.min, max: SOUND_VOLUME.max, step: SOUND_VOLUME.step, unit: '%' }),
   bind: Object.freeze({ store: 'switch', field: SOUND_VOLUME.field, sw: SOUND_VOLUME }),
+}), row({
+  id: 'sound.ambient', category: 'sound', label: 'Background Sound',
+  help: 'Wind, fire, water and other sounds of each place.',
+  type: 'toggle', default: AMBIENT_ON.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: AMBIENT_ON.field, sw: AMBIENT_ON }),
+}), row({
+  id: 'sound.music', category: 'sound', label: 'Music Volume',
+  help: 'Calm music, played now and then. Scales with Sound Volume.',
+  type: 'slider', default: MUSIC_VOLUME.initial,
+  options: Object.freeze({ min: MUSIC_VOLUME.min, max: MUSIC_VOLUME.max, step: MUSIC_VOLUME.step, unit: '%' }),
+  bind: Object.freeze({ store: 'switch', field: MUSIC_VOLUME.field, sw: MUSIC_VOLUME }),
 })];
 
 /* ── Interface: show or hide each HUD panel, then the HUD layout window (fade, put back a moved panel, reset) ── */
@@ -301,6 +362,7 @@ export function validateSettings(rows = SETTINGS, cats = SETTING_CATEGORIES) {
       : r.type === 'slider' && r.bind.sw.initial === r.default && ['min', 'max', 'step'].every((k) => r.options && r.options[k] === r.bind.sw[k])))) {
       throw new Error(where + ': a switch is a toggle, a slider or a choice with its data row\'s field, default and range');
     }
+    if (r.bind && r.bind.store === 'set' && !(r.type === 'choice' && [...r.bind.sets.map((s) => s.id), r.bind.other].join() === r.options.map((o) => o.value).join())) throw new Error(where + ': a set\'s options are its sets, then its other word');
     if (r.type === 'choice' && !(Array.isArray(r.options) && r.options.some((o) => o.value === r.default))) throw new Error(where + ': a choice default must be one of its options');
     if (r.type === 'slider' && !(r.options && r.options.min < r.options.max && typeof r.default === 'number')) throw new Error(where + ': a slider needs min < max and a numeric default');
     if (r.type === 'hotkey' && !r.key) throw new Error(where + ': a hotkey row names its key');

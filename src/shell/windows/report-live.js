@@ -7,6 +7,7 @@
 //
 //   toldOf(ctx, cur, cards)  the cards the header and Net Profit sum, and the loot rows to count by   ·   evenOf(cards)  whether they were saved together
 //   comingHome(ctx, cur)  whether a hero of the party is still on its way out, so its part is missing
+//   sinceOf(ctx, cur)  when the hunt began, the party's start for a hero who rejoined
 //   counted(card)  whether the server has counted that hero yet   ·   allOwn(ctx)  whether every seat of the party is this account's   ·   readMates(ctx, cur, cards)  the player's other heroes read again after a save
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
@@ -44,12 +45,18 @@ export function allOwn(ctx, cards = null) {
 export function toldOf(ctx, cur, cards) {
   const cs = ctx.character, a = cur && cur.live ? analyzerOf(cs) : null;
   if (!a) return { list: cur ? [...cards.values()] : [], loot: null };
-  const p = partyMembershipOf(cs), ms = sessionClockMs(a, serverNowOf(cs));
-  const whole = !!p && !!a.party && p.seats.length > 1 && allOwn(ctx);
+  const p = partyMembershipOf(cs), whole = !!p && !!a.party && p.seats.length > 1 && allOwn(ctx), ms = sessionClockMs(a, serverNowOf(cs), whole);
   const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero), one = asCard(view, ms);
   /* with a friend along, each own hero is its own save and what the kills since it paid (hunting review 2026-12-23 H128: only the hero on screen counted) */
   const even = !whole && evenOf(cards), mate = (slot, c) => { const o = c.live && even ? ctx.peers().find((x) => x.slot === slot) : null, v = o ? analyzerOf(o) : null; return v ? asCard(mateNow(cs, v.hero), ms) : c; };
   return { list: whole ? [one] : [...cards].map(([slot, c]) => (slot === cs.slot ? one : mate(slot, c))), loot: whole || cards.size === 1 ? view.loot : null };
+}
+
+/** When the running hunt `cur` tells began: for a hero who rejoined its party's, the party's start, as the Duration beside it says ("Hunting since 7:20 PM"
+ *  over 6h 34m, played 2026-12-25). */
+export function sinceOf(ctx, cur) {
+  const p = partyMembershipOf(ctx.character), on = p && allOwn(ctx) ? ctx.peers().filter((o) => (partyMembershipOf(o) || {}).id === p.id).map(liveSummaryOf) : [];
+  return Math.min(cur.since, ...on.filter((c) => c && c.hunt === cur.hunt && c.since).map((c) => c.since));
 }
 
 /** False for a hero of a running hunt before its first save, about 90 s in: its zeros are no results (town review 2026-12-23 T108: "Healing Done 0"). Pure. */

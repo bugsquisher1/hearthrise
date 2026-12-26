@@ -18,7 +18,7 @@ import { TOWN_ZOOM } from '../data/world/view-zoom.js';
 import { FX_ALPHA_ROW } from '../data/fx-alpha.js';
 import { SOUND_VOLUME } from '../data/sound-switches.js';
 import { KEY_PICK } from '../data/key-picks.js';
-import { ALERT_PICKS, CHAT_SIZE, CONFIRM_OVER, FLASH, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, TEXT_FROM, TEXT_SIZE } from '../data/play-switches.js';
+import { ALERT_PICKS, CHAT_SIZE, CONFIRM_OVER, FLASH, FX_BITS, FX_PARTY, MARK_COLOR, MOTION, SFX_FIGHT, SFX_LOOT, SFX_UI, TEXT_FROM, TEXT_SIZE } from '../data/play-switches.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -383,12 +383,19 @@ const SANITIZERS = Object.freeze({
   textSize: wordPick(TEXT_SIZE),    // display preference: the combat text's size, one for every hero (src/shell/play-prefs.js); gates and spends nothing
   markColor: wordPick(MARK_COLOR),  // display preference: the danger marks' color, one for every hero (src/shell/play-prefs.js); gates and spends nothing
   flashFx: sanitizeSwitch,          // display preference: bright flashes, or a fade in their place, one for every hero (src/shell/play-prefs.js); gates and spends nothing
+  fxParty: wordPick(FX_PARTY),      // display preference: whether other heroes' small effects show in a hunt, one for every hero (src/hunt-view/fx-queue.js); gates and spends nothing
+  fxBasic: sanitizeSwitch,          // display preference: whether plain attacks leave a mark or a spark, one for every hero (the same file); gates and spends nothing
+  fxBits: wordPick(FX_BITS),        // display preference: how many loose pixels fly, one for every hero (the same file); gates and spends nothing
   motion: wordPick(MOTION),         // display preference: less motion, over the device's own setting, one for every hero (src/render/motion.js); gates and spends nothing
   sfxFight: valuePick(SFX_FIGHT),   // display preference: the fight sounds' share of the volume, one for every hero (src/shell/sound-watch.js); gates and spends nothing
   sfxLoot: valuePick(SFX_LOOT),     // display preference: the loot sounds' share of the volume, the same way
   sfxUi: valuePick(SFX_UI),         // display preference: the interface sounds' share of the volume, the same way
+  ambOn: sanitizeSwitch,   // display preference: whether each place's background sound plays, one for every hero (src/render/ambience.js); gates and spends nothing
+  ambVol: valuePick(SFX_UI),        // display preference: the background sound's share of the volume, the other shares' range (AMBIENT_VOLUME in src/data/sounds.js)
+  musVol: valuePick(SFX_UI),        // display preference: the music's share of the volume, the same range (MUSIC_VOLUME in src/data/sounds.js)
   sfxBack: sanitizeSwitch,          // display preference: whether sound plays while another window is in use, one for every hero; gates and spends nothing
   chatSize: wordPick(CHAT_SIZE),    // display preference: the size of Chat's lines, one for every hero (src/shell/windows/chat-iron.js); gates and spends nothing
+  crierShown: sanitizeSwitch,       // display preference: whether Chat shows the Town Crier's lines and the townsfolk's tips, one for every hero (the same file); gates and spends nothing
   chatClean: sanitizeSwitch,        // display preference: whether Chat hides offensive words, one for every hero (the same file); gates and spends nothing
   keys: wordPick(KEY_PICK),         // display preference: the keys the player moved, one for every hero (src/data/key-picks.js, src/shell/key-map.js); gates and spends nothing
   buyAsk: wordPick(CONFIRM_OVER),   // display preference: the gold a purchase asks first from, one for every hero (src/shell/spend-ask.js); it adds a question and spends nothing

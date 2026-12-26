@@ -1,0 +1,31 @@
+{
+ "description": "a one of a kind legendary relic that a player hunts for hundreds of hours, one real physical object someone could hold or wear, 32 px pixel art, a dramatic asymmetrical silhouette no ordinary item has, an unusual material, intricate craftsmanship, one small jewel bright accent color against rich materials bright enough to read on a black background, deep shadows on the lower right, crisp bright highlights on the upper left edges, continuous dark outline, fills the icon corner to corner, no glow, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "relicround2": {
+   "styles": [
+    "refs/barrow_knights_blade.png",
+    "refs/heartgarnet_maul.png",
+    "refs/first_harvest_scythe.png",
+    "refs/hearth_masons_maul.png"
+   ],
+   "items": {
+    "floodwater_hatchets": "two legendary hatchets with their handles crossed in an x, both heads wide single bitted axe heads at the top, one head of sea green old bronze set with a big white pearl, the other head carved from a pale giant pike jaw with teeth as its edge, dark rope wrapped handles",
+    "marls_billhooks": "two legendary billhooks with their handles crossed in an x, long bright steel blades that hook inward at the top like beaks, handles of twisted green thorn briar, one pink rose tied where the handles cross",
+    "raftwright_hatchets": "two rare hatchets with their handles crossed in an x, polished pale steel axe heads shaped like boat hulls with brass rivets, handles bound in bright blue rope",
+    "cordwood_hatchets": "two legendary hatchets with their handles crossed in an x, thick split log handles with pale wood and brown bark, black iron axe heads with a sharp bright edge and one large burning orange rune cut in each head",
+    "coal_runners_bow": "one legendary bow lying diagonal with one taut string, thick limbs of pale gray forged iron links, at the top tip and at the bottom tip a small iron basket holding orange coals, red leather grip, no arrow",
+    "steeplejacks_bow": "one legendary bow lying diagonal with one taut string, thick curved limbs built of red brick with pale mortar lines, a gold weathercock standing on the top tip, brass grip",
+    "ferrymans_bow": "one rare bow lying diagonal with one taut string, thick limbs carved as two long silver pike fish with scales whose tails meet at the rope grip, fish heads at the tips biting the string",
+    "bargemans_pole": "a legendary wizard staff, one thick pole lying diagonal corner to corner, honey colored river wood wrapped in green water weed, a large iron boat hook at the top curled around a round glowing aqua glass ball",
+    "old_ash_rake": "a legendary wizard staff, one thick pole of pale ash wood lying diagonal corner to corner, the head is a wide iron rake with five long curved teeth holding one burning orange coal, copper bands",
+    "dunns_mallet": "a rare two handed wooden mallet lying diagonal, a huge round light oak head with iron bands and a carved bearded face on its side, red leather grip",
+    "last_bearer_javelin": "a legendary long throwing spear lying diagonal corner to corner, a glossy black shaft with three silver coffin handles, a long jagged white bone point, one purple silk ribbon tied below the point",
+    "churchyard_scythe": "a legendary war scythe, a thick pole made of joined pale bones, a huge blade shaped like a raven wing with separate steel blue feathers, a small skull where the blade meets the pole, a short chain",
+    "tollkeepers_sword": "a rare sword lying diagonal corner to corner, a wide bright steel blade, the guard is a brass weighing scale with two little pans hanging from it, a gold coin as the pommel, blue cord grip",
+    "watchmans_sword": "a legendary sword lying diagonal corner to corner, a wide notched steel blade, the guard is a square brass lantern with yellow glass panes, brown leather grip",
+    "sowers_regret": "a legendary war scythe, a thick charred black wooden pole with glowing orange cracks, two green leaves sprouting from the middle of the pole, a large dark steel blade with a burning orange edge, a short chain",
+    "hearth_masons_cloak": "a legendary long cloak seen from behind hanging full length, closed cloth with no opening, wide shoulders and a collar, deep red cloth woven in a brick pattern with pale mortar lines, a gray fur hem, a gold clasp"
+   }
+  }
+ }
+}

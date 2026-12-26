@@ -772,7 +772,7 @@ export const MONSTERS = {
   gray_whelp: { name: 'Gray Wolf Pup', icon: '🐺', tier: 1, level: 5, cls: 'mammal', family: 'Mammal',
     role: 'swarm',
     hp: 11, atk: 4, aim: 15, evasion: 7, def: 0, xp: 18, gp: [2, 4], formula: true, speed: 3800,
-    drops: [{ id: 'raw_wolf_meat', everyHours: 0.0733, ch: 0.262, band: 'common' }, { id: 'bones', everyHours: 0.064, ch: 0.3, band: 'common' }, { id: 'whelp_milk_tooth', everyHours: 0.32, ch: 0.06, band: 'uncommon' }, { id: 'klappas_club', everyHours: 2.5, ch: 0.00768, band: 'scarce' },
+    drops: [{ id: 'raw_wolf_meat', everyHours: 0.0733, ch: 0.262, band: 'common' }, { id: 'bones', everyHours: 0.064, ch: 0.3, band: 'common' }, { id: 'whelp_milk_tooth', everyHours: 0.32, ch: 0.06, band: 'uncommon' },
       { id: 'bronze_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }, { id: 'leather_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }, { id: 'apprentice_boots', everyHours: 2.327, ch: 0.00825, band: 'scarce' }] },
   /* gp [2, 5] -> [3, 5] (lane b-supplies-bury; designer 2026-10-21, c-loot-loop: KEPT). Eating at 60% (Tyler 10-21) doubles a fresh
      Thicket hero's Salted Shrimp; with only the four-slot pelts (Grayjaw always, Briarcoat 30%) the Thicket nets 1,714 g/h vs the
@@ -821,7 +821,7 @@ export const MONSTERS = {
     hp: 135, atk: 24, aim: 33, evasion: 18, def: 2, xp: 606, gp: [11, 31], formula: true, speed: 4400,
     drops: [{ id: 'bones', everyHours: 0.0615, ch: 0.48, band: 'common' }, { id: 'iron_ore', everyHours: 0.154, ch: 0.192, band: 'common' }, { id: 'skulkers_shiv', everyHours: 0.3846, ch: 0.0768, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 0.7, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.7, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.7, ch: 0.0422, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 0.7, ch: 0.0422, band: 'scarce' },
+      { id: 'coppercap_shield', everyHours: 0.73, ch: 0.0405, band: 'scarce' },
       { id: 'willow_longbow', everyHours: 5.64, ch: 0.00524, band: 'rare' }, { id: 'willow_crossbow', everyHours: 5.64, ch: 0.00524, band: 'rare' },
       /* the first tier-3 gloves (lane b-unsourced-items): a Rare, since the Shop owns the slot's basic */
       { id: 'steel_gauntlets', everyHours: 5.64, ch: 0.00524, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 5.64, ch: 0.00524, band: 'rare' }, { id: 'scholar_gloves', everyHours: 5.64, ch: 0.00524, band: 'rare' }] },
@@ -844,7 +844,7 @@ export const MONSTERS = {
     spells: ['lash_sweep'],
     drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'coal', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'foremans_lash', everyHours: 2.5, ch: 0.0768, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 17.5, ch: 0.011, band: 'rare' }] },
+      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 12.9, ch: 0.0149, band: 'rare' }] },
   chief_coppercap: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, boss: true,
     /* one override (element): the polished cauldron he wears for a crown sheds frost. */
     elements: { frost: 25, poison: -15 },
@@ -854,7 +854,7 @@ export const MONSTERS = {
     drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'coppercaps_tallow', everyHours: 2.78, ch: 0.138, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 9.48, ch: 0.0405, band: 'scarce' }, { id: 'boarhide_body', everyHours: 9.48, ch: 0.0405, band: 'scarce' }, { id: 'scholar_body', everyHours: 9.48, ch: 0.0405, band: 'scarce' },
       { id: 'coppercap_shield', everyHours: 9.48, ch: 0.0405, band: 'scarce' }, { id: 'steelgrate', everyHours: 30, ch: 0.0128, band: 'rare' }, { id: 'war_crown', everyHours: 29.6, ch: 0.013, band: 'rare' },
-      { id: 'willow_wand', everyHours: 36.4, ch: 0.0105, band: 'rare' }, { id: 'willow_spellbook', everyHours: 36.4, ch: 0.0105, band: 'rare' }, { id: 'willow_staff', everyHours: 36.4, ch: 0.0105, band: 'rare' },
+      { id: 'willow_wand', everyHours: 25.7, ch: 0.0149, band: 'rare' }, { id: 'willow_spellbook', everyHours: 25.7, ch: 0.0149, band: 'rare' }, { id: 'willow_staff', everyHours: 25.7, ch: 0.0149, band: 'rare' },
       /* the Cauldron and his Rares keep him in the trophy band (125-150 h) and the rare band (20 h) a hero on the tier path (drop-tables.mjs); the Cauldron 274 h since steel is item Level 40 (lane/scale-grounds-2) */
       { id: 'verdigris_cake', everyHours: 36.4, ch: 0.0105, band: 'rare' }, { id: 'coppercaps_cauldron', everyHours: 325, ch: 0.00118, band: 'trophy' }] },
 
@@ -895,7 +895,7 @@ export const MONSTERS = {
     weaponWeak: 'ranged', weaponResist: [],
     role: 'swarm',
     hp: 33, atk: 13, aim: 44, evasion: 12, def: 1, xp: 101, gp: [5, 14], formula: true, speed: 4400,
-    drops: [{ id: 'bone_chips', everyHours: 0.0348, ch: 0.397, band: 'common' }, { id: 'crow_quill', everyHours: 0.2173, ch: 0.0636, band: 'uncommon' }, { id: 'iron_boots', everyHours: 1.69, ch: 0.00818, band: 'scarce' }, { id: 'studded_boots', everyHours: 1.69, ch: 0.00818, band: 'scarce' }, { id: 'adept_boots', everyHours: 1.69, ch: 0.00818, band: 'scarce' }, { id: 'iron_sword', everyHours: 1.69, ch: 0.00818, band: 'scarce' },
+    drops: [{ id: 'bone_chips', everyHours: 0.0348, ch: 0.397, band: 'common' }, { id: 'crow_quill', everyHours: 0.2173, ch: 0.0636, band: 'uncommon' }, { id: 'iron_boots', everyHours: 1.69, ch: 0.00818, band: 'scarce' }, { id: 'studded_boots', everyHours: 1.69, ch: 0.00818, band: 'scarce' }, { id: 'adept_boots', everyHours: 1.69, ch: 0.00818, band: 'scarce' }, { id: 'iron_sword', everyHours: 1.75, ch: 0.0079, band: 'scarce' },
       { id: 'iron_belt', everyHours: 15.55, ch: 0.000889, band: 'rare' }, { id: 'studded_belt', everyHours: 15.55, ch: 0.000889, band: 'rare' }, { id: 'adept_belt', everyHours: 15.55, ch: 0.000889, band: 'rare' }] },
   glade_poacher: { name: 'Glade Poacher', icon: '🏹', tier: 2, level: 19, cls: 'human', family: 'Human',
     /* glass that hits like a cart: the ground's hardest blow before the sluice */
@@ -904,15 +904,15 @@ export const MONSTERS = {
     /* a volley down a line of tiles, on the glass poacher (not Rook): it dies fast, so it casts in few Normal fights (lane/d-spell-tuning) */
     spells: ['poachers_volley'],
     drops: [{ id: 'wolf_pelt', everyHours: 0.148, ch: 0.239, band: 'common' }, { id: 'bones', everyHours: 0.0889, ch: 0.397, band: 'common' }, { id: 'snare_wire', everyHours: 0.5556, ch: 0.0636, band: 'uncommon' },
-      { id: 'iron_platelegs', everyHours: 1.59, ch: 0.0222, band: 'scarce' }, { id: 'studded_pants', everyHours: 1.59, ch: 0.0222, band: 'scarce' }, { id: 'adept_pants', everyHours: 1.59, ch: 0.0222, band: 'scarce' }, { id: 'longbow', everyHours: 1.59, ch: 0.0222, band: 'scarce' }, { id: 'iron_hatchets', everyHours: 24.7, ch: 0.00143, band: 'rare' }, { id: 'houndskin_cloak', everyHours: 24.7, ch: 0.00143, band: 'rare' }] },
+      { id: 'iron_platelegs', everyHours: 1.59, ch: 0.0222, band: 'scarce' }, { id: 'studded_pants', everyHours: 1.59, ch: 0.0222, band: 'scarce' }, { id: 'adept_pants', everyHours: 1.59, ch: 0.0222, band: 'scarce' }, { id: 'longbow', everyHours: 1.645, ch: 0.0215, band: 'scarce' }, { id: 'iron_hatchets', everyHours: 14.7, ch: 0.0024, band: 'rare' }, { id: 'houndskin_cloak', everyHours: 24.7, ch: 0.00143, band: 'rare' }] },
   walking_vine: { name: 'Walking Vine', icon: '🌿', tier: 2, level: 22, cls: 'plant', family: 'Plant',
     /* the tank: slow and woody; a blade cuts it, an arrow sticks, fire takes it */
     role: 'brute',
     hp: 52, atk: 12, aim: 37, evasion: 19, def: 5, xp: 199, gp: [8, 23], formula: true, speed: 2400,
     spells: ['spore_cloud'],
     drops: [{ id: 'magic_essence', everyHours: 0.16, ch: 0.199, band: 'common' }, { id: 'mosslight_tendril', everyHours: 0.5, ch: 0.0636, band: 'uncommon' }, { id: 'iron_helm', everyHours: 2.1, ch: 0.0151, band: 'scarce' }, { id: 'studded_helmet', everyHours: 2.1, ch: 0.0151, band: 'scarce' }, { id: 'adept_helmet', everyHours: 2.1, ch: 0.0151, band: 'scarce' },
-      { id: 'oak_staff', everyHours: 2.1, ch: 0.0151, band: 'scarce' },
-      { id: 'bramble_blade', everyHours: 30.8, ch: 0.00103, band: 'rare' }, { id: 'oak_wand', everyHours: 30.8, ch: 0.00103, band: 'rare' }, { id: 'oak_spellbook', everyHours: 30.8, ch: 0.00103, band: 'rare' }, { id: 'mosslight_clump', everyHours: 30.8, ch: 0.00103, band: 'rare' }] },
+      { id: 'oak_staff', everyHours: 2.17, ch: 0.0146, band: 'scarce' },
+      { id: 'bramble_blade', everyHours: 30.8, ch: 0.00103, band: 'rare' }, { id: 'oak_wand', everyHours: 19.4, ch: 0.00164, band: 'rare' }, { id: 'oak_spellbook', everyHours: 19.4, ch: 0.00164, band: 'rare' }, { id: 'mosslight_clump', everyHours: 30.8, ch: 0.00103, band: 'rare' }] },
   goblin_sluicer: { name: 'Goblin Sluicer', icon: '👺', tier: 3, level: 26, cls: 'humanoid', family: 'Humanoid',
     /* one override (element): soaked from the spring run, so fire hisses off it. */
     elements: { ember: 25, poison: -15 },
@@ -920,7 +920,7 @@ export const MONSTERS = {
     hp: 81, atk: 23, aim: 52, evasion: 23, def: 8, xp: 346, gp: [12, 36], formula: true, speed: 3000,
     drops: [{ id: 'copper_ore', everyHours: 0.2222, ch: 0.477, band: 'common' }, { id: 'bones', everyHours: 0.2667, ch: 0.397, band: 'common' }, { id: 'sluice_crust', everyHours: 1.667, ch: 0.0636, band: 'uncommon' },
       { id: 'iron_platebody', everyHours: 2.667, ch: 0.0397, band: 'scarce' }, { id: 'studded_body', everyHours: 2.667, ch: 0.0397, band: 'scarce' }, { id: 'adept_body', everyHours: 2.667, ch: 0.0397, band: 'scarce' },
-      { id: 'iron_warhammer', everyHours: 2.667, ch: 0.0397, band: 'scarce' }, { id: 'ironbound_shield', everyHours: 32.5, ch: 0.00326, band: 'rare' },
+      { id: 'iron_warhammer', everyHours: 2.76, ch: 0.0384, band: 'scarce' }, { id: 'ironbound_shield', everyHours: 21.8, ch: 0.00486, band: 'rare' },
       { id: 'iron_gauntlets', everyHours: 32.5, ch: 0.00326, band: 'rare' }, { id: 'studded_gloves', everyHours: 32.5, ch: 0.00326, band: 'rare' }, { id: 'adept_gloves', everyHours: 32.5, ch: 0.00326, band: 'rare' }] },
   rook_poacher: { name: 'Rook the Poacher', icon: '🏹', tier: 3, level: 29, cls: 'human', family: 'Human',
     /* the poachers' chief, camped in the ruined spring-house; the crows know his whistle. The rare carrier. */
@@ -936,7 +936,7 @@ export const MONSTERS = {
     hp: 57, atk: 17, aim: 38, evasion: 19, def: 6, xp: 225, gp: [8, 26], formula: true, speed: 3000,
     /* the Pelt .18 to .21 (lane/d-harder-monsters, 2026-11-19): the bear's tenth more HP slowed the pull, and the Keep's five took 2.2 h at the Glade's Dangerous 6 (the bar is 2 h) */
     drops: [{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.477, band: 'common' }, { id: 'bear_pelt', everyHours: 0.85, ch: 0.187, band: 'common' }, { id: 'brook_bear_tooth', everyHours: 2.5, ch: 0.0636, band: 'uncommon' },
-      { id: 'iron_javelin', everyHours: 3.18, ch: 0.05, band: 'scarce' }, { id: 'bear_claw', everyHours: 45, ch: 0.00353, band: 'rare' }] },
+      { id: 'iron_javelin', everyHours: 3.29, ch: 0.0483, band: 'scarce' }, { id: 'bear_claw', everyHours: 45, ch: 0.00353, band: 'rare' }] },
 
   /* ══ Wickstead, levels 8-18, solo, mixed (lane b-greenhaven-6, designer 2026-10-28): roles and economy in the
      src/data/hunt-grounds.js header. THE LOOT BANDS: tier-1 boots (rats) and helmets (wasps), tier-2 legs (spiders) and

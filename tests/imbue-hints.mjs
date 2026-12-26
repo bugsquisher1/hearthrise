@@ -12,11 +12,13 @@
 //   IH-4  what a hunt's report says an imbuement did: the server's count goes report section -> summary -> words, one unit a kind, and an id the
 //         catalogue lost is left out
 //   IH-5  the hunt's alert for an imbuement that ran out says whose it was and that the hunt goes on; another hero's unit says nothing
+//   IH-6  every imbuement says what it does to a hero under its Level, with the Level beside it, in the item card, Item Details and a job's line, a
+//         cache's offer included (a player, 2026-12-25: the card said only "Requires Level 40"); a hero at the Level reads no Level short
 //
 // ci-step: client-guards | Imbuement hints - the ground's line, the idle mark, the creature's page and the Hunt Report's words
 // ci-run: node tests/imbue-hints.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/imbue-hints.mjs --mutate
-// mutant-anchors: src/shell/imbue-hints.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/shell/hunt-event-alerts.js
+// mutant-anchors: src/shell/imbue-hints.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/shell/hunt-event-alerts.js src/shell/imbue-words.js src/shell/windows/item-tip.js src/shell/windows/inventory/item-facts.js
 // ════════════════════════════════════════════════════════════════════════
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -72,6 +74,20 @@ export async function check(root = ROOT) {
   const end = dry({});
   if (!end || !/Undead Slayer II ran out, and Storage has no other\. .+ hunts on without it\.$/.test(end.text)) out.push('IH-5 the end reads ' + JSON.stringify(end));
   if (dry({ u: 4 })) out.push('IH-5 another hero\'s imbuement is told: ' + JSON.stringify(dry({ u: 4 })));
+  /* IH-6 */
+  const W = await at('src/shell/imbue-words.js'), TIP = await at('src/shell/windows/item-tip.js'), IF = await at('src/shell/windows/inventory/item-facts.js'), IT = (await at('src/data/items.js')).ITEMS;
+  let short = 0;
+  for (const item of Object.keys(IT)) {
+    const id = W.imbueOfItem(item);
+    if (!id) continue;
+    const r = R.imbueRuleOf(id), does = r.tip.replace('{pct}', String(r.pm / 10)), from = W.imbueWornFrom(id), need = 'Requires Level ' + from;
+    const at6 = (level) => ({ card: TIP.tipHtml(item, { level }).replace(/<[^>]*>/g, ' '), details: JSON.stringify(IF.effectsOf(item)), job: W.imbueJobLine(item, level) });
+    for (const [k, v] of Object.entries(at6(from))) if (!v.includes(does) || (k !== 'card' && v.includes(need))) out.push('IH-6 ' + item + ' at its Level, ' + k + ': ' + v.slice(0, 200));
+    if (from < 2) continue;
+    short++;
+    for (const [k, v] of Object.entries(at6(from - 1))) if (!v.includes(does) || !v.includes(k === 'details' ? '["Required Level","' + from + '"]' : need)) out.push('IH-6 ' + item + ' a Level short, ' + k + ': ' + v.slice(0, 200));
+  }
+  if (short < 5) out.push('IH-6 only ' + short + ' imbuements ask a Level: nothing to judge');
   return { out };
 }
 
@@ -84,6 +100,10 @@ const MUTANTS = [
   { name: 'thousandths are read as whole ones', rule: 'IH-4', edits: [['src/session/report-sections.js', 'Math.floor(m[k] / 1000)', 'm[k]']] },
   { name: 'the kept report drops them', rule: 'IH-4', edits: [['src/session/hunt-summaries.js', "...(Array.isArray(v.imb) ? {", "...(Array.isArray(v.none) ? {"]] },
   { name: 'the end is never told', rule: 'IH-5', edits: [['src/shell/hunt-event-alerts.js', '!(imbue && ev.u === undefined)', 'true']] },
+  { name: 'the card hides the effect under the Level', rule: 'IH-6', edits: [['src/shell/windows/item-tip.js', 'const eff = imbueEffect(imb);', "const eff = (imbueNeed(imb, opt.level) || {}).short ? '' : imbueEffect(imb);"]] },
+  { name: 'the card drops the Level', rule: 'IH-6', edits: [['src/shell/windows/item-tip.js', 'imb ? imbueNeed(imb, opt.level) : needOf(', 'needOf(']] },
+  { name: 'Item Details drops the Level', rule: 'IH-6', edits: [['src/shell/windows/inventory/item-facts.js', '...(imbueWornFrom(imb) > 1 ?', '...(false ?']] },
+  { name: 'a job drops the Level', rule: 'IH-6', edits: [['src/shell/imbue-words.js', 'level < from ?', 'false ?']] },
 ];
 
 if (isMain(import.meta.url)) {

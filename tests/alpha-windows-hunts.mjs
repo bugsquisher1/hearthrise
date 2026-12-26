@@ -209,13 +209,13 @@ async function huntsPure(imp) {
       if (hadKing === undefined) delete MV[KING].dropBonus; else MV[KING].dropBonus = hadKing;
     }
   }
-  /* AW-25 THE HERO'S OWN WAY (lane/scarce-set-way, CLAUDE.md §6): under personal loot the server lands only the gear the roller's worn way wears
-     (src/core/prize-fit.js lootFitOf, handed to the roller by hunt-rewards.js payPersonal), so every list that names or prices a drop for this
+  /* AW-25 THE HERO'S OWN WAY (lane/scarce-set-way, CLAUDE.md §6): under personal loot the server lands the gear the roller's worn way wears whole, another
+     kind's plain pieces in part and the rest never (src/core/prize-fit.js lootFitOf and lootShareOf, handed to the roller by hunt-rewards.js payPersonal), so every list that names or prices a drop for this
      hero reads through it: the gear lines (scarceSetOf, its chance the roller's own over the fitting rows alone), the Rares, the other loot,
      the Book's ground pages and the bestiary's drops. Before the fix the gear line counted every way's rows: a mage was shown plate odds. */
   {
     const { lootOf: lootFor, materialsOf } = await imp('src/shell/hunt-ground-facts.js');
-    const { lootFitOf } = await imp('src/core/prize-fit.js');
+    const { lootFitOf, lootShareOf } = await imp('src/core/prize-fit.js');
     const { rollDropTable } = await imp('src/core/drops.js');
     const { weaknessInfo } = await imp('src/core/combat.js');
     const { monsterFactsOf } = await imp('src/shell/monster-facts.js');
@@ -225,7 +225,8 @@ async function huntsPure(imp) {
     const near = (a, b) => Math.abs(a - b) < 1e-12;
     let narrowed = 0;
     for (const eq of [{ weapon: 'oak_staff' }, { weapon: 'longbow' }, { weapon: 'iron_sword', boots: 'leather_boots' }]) {
-      const fit = lootFitOf(eq), who = eq.weapon;
+      const fit = lootFitOf(eq), part = lootShareOf(eq), who = eq.weapon;
+      const never = (id) => (SIGNATURE_DROPS[id] ? !fit({ id: SIGNATURE_DROPS[id].base }) : !(part({ id }) > 0));
       const pages = new Map(groundPages(eq).map((g) => [g.id, g]));
       for (const r of huntRows()) {
         const g = Object.values(HUNT_GROUNDS).find((x) => x.hunt === r.hunt);
@@ -239,11 +240,14 @@ async function huntsPure(imp) {
         if (gear.some((e) => e.lines.length > 1 || e.weapons.some((n) => !Object.values(ITEMS).some((it) => it.n === n && fit({ id: it.id }))))) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown another way\'s gear: ' + gear.map((e) => e.lines.join(',') + ':' + e.weapons.join(',')).join('|'));
         if (scarceSetOf(r.hunt, wornWeightOf(eq)).map((e) => e.chance).join() !== gear.map((e) => e.chance).join()) narrowed += 1;
         const named = [...raresOf(r.hunt, eq), ...lootFor(r.hunt, eq), ...materialsOf(r.hunt, eq), ...((pages.get(r.hunt) || {}).drops || [])].map((x) => x.id);
-        const odd = named.filter((id) => !fit({ id: SIGNATURE_DROPS[id] ? SIGNATURE_DROPS[id].base : id }));
+        const odd = named.filter(never);
         if (odd.length) fails.push('AW-25 ' + who + ' on ' + r.hunt + ' is shown drops the server never pays it: ' + [...new Set(odd)].join(','));
         for (const id of Object.keys(pts)) {
-          const f = monsterFactsOf(id, r.hunt, eq), bad = f ? f.drops.filter((d) => !fit({ id: SIGNATURE_DROPS[d.id] ? SIGNATURE_DROPS[d.id].base : d.id })).map((d) => d.id) : [];
+          const f = monsterFactsOf(id, r.hunt, eq), bad = f ? f.drops.map((d) => d.id).filter(never) : [];
           if (bad.length) fails.push('AW-25 the ' + id + ' page shows ' + who + ' drops the server never pays it: ' + bad.join(','));
+          /* ...and leaves out none it can land (Tyler 2026-12-24: weapons it doesn't carry drop too), each at the share it lands */
+          const hid = f ? PAYS(r.hunt)[id].drops.filter((d) => ITEMS[d.id] && ['weapon', 'offhand'].includes(ITEMS[d.id].type) && part(d) > 0 && !f.drops.some((x) => x.id === d.id)).map((d) => d.id) : [];
+          if (hid.length) fails.push('AW-25 the ' + id + ' page hides from ' + who + ' weapons it can find: ' + hid.join(','));
         }
       }
     }
@@ -253,6 +257,10 @@ async function huntsPure(imp) {
       const g = OPEN_G.muster_barrows, k = 0.25 * dangerDial(g, 200, 4).dropPm / 1000, at = { step: 200, size: 4 };
       const plain = raresOf(g.hunt), mine = raresOf(g.hunt, null, at), off = mine.filter((x, i) => !x.signature && !near(x.chance, plain[i].chance * k));
       if (!mine.length || off.length || mine.some((x, i) => x.signature && !near(x.chance, plain[i].chance / 4))) fails.push('AW-25 a hero in a party of four is shown the whole party\'s chance: ' + JSON.stringify(off.slice(0, 2)));
+    }
+    {
+      const at = (eq) => (raresOf('mosslight_glade', eq).find((x) => x.id === 'iron_hatchets') || {}).chance, own = at({ weapon: 'iron_hatchets' }), other = at({ weapon: 'longbow' });
+      if (!(own > 0) || !near(other, own * lootShareOf({ weapon: 'longbow' })({ id: 'iron_hatchets' }))) fails.push('AW-25 the Glade shows Iron Hatchets to an archer at ' + other + ', beside ' + own + ' to a hero who fights with them');
     }
     if (!narrowed) fails.push('AW-25 CONTROL: no way narrows any ground\'s gear, so the way check reads nothing');
   }
@@ -331,6 +339,9 @@ async function huntsPure(imp) {
     const sc = { opened: true, tab: 'loot' }, later = { opened: false, tab: 'loot' }, free = { opened: true, tab: 'loot' };
     HS.coachedTab(sc, 'wickstead'); HS.coachedTab(later, 'wickstead'); HS.coachedTab(free, null);
     if (sc.tab !== 'overview' || later.tab !== 'loot' || free.tab !== 'loot') fails.push('AW-FIN3-7 a coached opening stands on ' + [sc.tab, later.tab, free.tab].join());
+    /* ...and the page stays on the ground the party is on its way to, never the advice's (played 2026-12-25) */
+    const moves = [{}, { pick: 'hasks_ford', auto: true }, { pick: 'hasks_ford', auto: false }, { pick: 'hasks_ford', auto: true, pending: true }, { pick: 'hasks_ford', auto: true, closeOnHunt: true }].map(HS.followsAdvice);
+    if (moves.join() !== 'true,true,false,false,false') fails.push('AW-FIN3-8 the pick follows the advice with none, its own, a hand\'s, one being sent and one on its way: ' + moves.join());
   }
   return fails;
 }
@@ -754,26 +765,26 @@ async function checks(overrides, shots, opts) {
           'meadowbrook_thicket::Levels 8–14:above:Above Your Level:::Heroes: 1–4',
           /* Wickstead, Greenhaven's sixth (lane b-greenhaven-6, opened on its art v0.2.63), from Level 12 since 2026-12-22: 11 Levels over a Level 1 hero, so it folds */
           'wickstead::Levels 12–18:far:Above Your Level:::Heroes: 1–4',
-          'mosslight_glade::Levels 16–31:far:Above Your Level:More XP::Heroes: 1–4',
-          'quickthorn_maze::Levels 18–27:far:Above Your Level:More XP::Heroes: 1–4',
-          'bellstone_cut::Levels 24–35:far:Above Your Level:More Gold::Heroes: 1–4',
-          'coppercap_warrens::Levels 32–50:far:Above Your Level:More Gold::Heroes: 1–4',
+          'mosslight_glade::Levels 16–31:far:Above Your Level:::Heroes: 1–4',
+          'quickthorn_maze::Levels 18–27:far:Above Your Level:::Heroes: 1–4',
+          'bellstone_cut::Levels 24–35:far:Above Your Level:::Heroes: 1–4',
+          'coppercap_warrens::Levels 32–50:far:Above Your Level:::Heroes: 1–4',
           /* the Barrow March's five grounds (v0.2.132: their packs opened, src/data/grounds status open) */
           /* the Ford reads 40-52 since its re-cut (lane/v0312-grounds, src/data/hunts.js band 40-52, was 45-60) */
-          'greenfire_smelter::Levels 36–46:far:Above Your Level:More XP::Heroes: 1–4',
-          'hasks_ford::Levels 40–52:far:Above Your Level:More XP::Heroes: 1–4',
-          'the_icehouse::Levels 45–54:far:Above Your Level:More XP::Heroes: 1–4',
-          'the_slake::Levels 50–65:far:Above Your Level:More XP::Heroes: 1–4',
-          'muster_barrows::Levels 55–75:far:Above Your Level:More XP::Heroes: 1–4',
-          'hobbs_fell::Levels 62–69:far:Above Your Level:More Gold::Heroes: 1–4',
-          'pyre_field::Levels 70–90:far:Above Your Level:More XP::Heroes: 1–4',
-          'krells_hold::Levels 85–110:far:Above Your Level:More Gold::Heroes: 1–4',
+          'greenfire_smelter::Levels 36–46:far:Above Your Level:::Heroes: 1–4',
+          'hasks_ford::Levels 40–52:far:Above Your Level:::Heroes: 1–4',
+          'the_icehouse::Levels 45–54:far:Above Your Level:::Heroes: 1–4',
+          'the_slake::Levels 50–65:far:Above Your Level:::Heroes: 1–4',
+          'muster_barrows::Levels 55–75:far:Above Your Level:::Heroes: 1–4',
+          'hobbs_fell::Levels 62–69:far:Above Your Level:::Heroes: 1–4',
+          'pyre_field::Levels 70–90:far:Above Your Level:::Heroes: 1–4',
+          'krells_hold::Levels 85–110:far:Above Your Level:::Heroes: 1–4',
           'ash_gardens::Levels 90–99:far:Above Your Level:::Heroes: 1–4',
           'the_tanyards::Levels 95–104:far:Above Your Level:::Heroes: 1–4',
-          'lime_kilns::Levels 104–112:far:Above Your Level:More XP::Heroes: 1–4',
+          'lime_kilns::Levels 104–112:far:Above Your Level:::Heroes: 1–4',
           'sallow_moss::Levels 118–127:far:Above Your Level:::Heroes: 1–4',
-          'charwood::Levels 136–150:far:Above Your Level:More XP::Heroes: 1–4',
-          'cobalt_delvings::Levels 136–150:far:Above Your Level:More Gold::Heroes: 1–4',
+          'charwood::Levels 136–150:far:Above Your Level:::Heroes: 1–4',
+          'cobalt_delvings::Levels 136–150:far:Above Your Level:::Heroes: 1–4',
           'gallowgate::Levels 157–168:far:Above Your Level:::Heroes: 1–4'];
         if (list.join('|') !== want.join('|')) fails.push('AW-25 the list lines read ' + JSON.stringify(list));
         /* AW-25F THE FAR GROUNDS WAIT BEHIND ONE LINE (2026-12-18: a Level 1 hero read 14 lines of "Far above level"): what is in view, one press opens
@@ -1269,7 +1280,7 @@ const MUTANTS = [
   ['AW-25 a creature card\'s dot can end its line','src/shell/windows/hunt-detail.js', "text(how.querySelector('.hw-hd-mon-lv'), lv);", "text(how.querySelector('.hw-hd-mon-lv'), lv && lv + ' ·');"],
   ['AW-25 the dot outlives the break that took its space', 'src/styles/hunt.css', '.hh-sep-t { font-size: 0; font-size-adjust: none; word-spacing: 0; }', '.hh-sep-t { font-size-adjust: none; word-spacing: 0; }'],
   ['AW-25 a list line\'s band and its fit run together in text', 'src/shell/windows/hunts.js', "prop(band.previousElementSibling, 'hidden', !fit || !fit.words);", "prop(band.previousElementSibling, 'hidden', true);"],
-  ['AW-25 a list line\'s tag and best run together in text', 'src/shell/windows/hunts.js', "prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag.words || !best);", "prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', true);"],
+  ['AW-25 a list line\'s tag and best run together in text', 'src/shell/windows/hunts.js', "prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', !tag || !best);", "prop(li.querySelector('.hw-hunt-sub .hw-hunt-sep'), 'hidden', true);"],
   ['AW-25 the page\'s band and its fit run together in text', 'src/shell/windows/hunt-detail.js', "prop(band.querySelector('.hw-hunt-sep'), 'hidden', !fitWordsShown);", "prop(band.querySelector('.hw-hunt-sep'), 'hidden', true);"],
   ['AW-25 the area casters back on each card (it grows a line)', 'src/shell/windows/hunt-detail.js', "'.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)));", "'.hw-hd-mon-band'), t('monster.how_' + (m.boss ? 'boss' : m.band)) + (m.casts && m.casts.length ? ' · casts ' + m.casts.join(' and ') : ''));"],
   ['AW-25 the ground page reads the catalogue\'s drops, not the ground\'s', 'src/shell/ground-fight.js', 'export const rowsOn = (g) => (g && huntPlayOf(g.id).monsters) || MONSTERS;', 'export const rowsOn = (g) => (g && MONSTERS) || huntPlayOf;'],
@@ -1323,7 +1334,7 @@ const MUTANTS = [
   /* The Hunts window, master-detail (designer plan 2026-10-22): AW-25 .. AW-29. */
   ['AW-25 every creature reads common', 'src/shell/hunt-ground-facts.js', "  if (share >= SHARE_BANDS.common) return 'common';", "  return 'common';"],
   ['AW-25 a Scarce piece reads as the ground\'s Rare (odds, not the band)', 'src/core/rare-items.js', 'd.ch < 1 && REVEAL_BANDS.includes(bandOf(d));', 'd.ch < 1 && d.ch <= 0.05;'],
-  ['AW-25 every line says Right for your level', 'src/shell/hunt-list.js', "if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');", "return t('hunts.tag_right_level');"],
+  ['AW-25 every line says Right for your level', 'src/shell/hunt-list.js', "if (rec && rec.said && pickOf(rec).hunt === r.hunt) return t('hunts.tag_right_level');", "return t('hunts.tag_right_level');"],
   ['AW-25 the band ignores the floor', 'src/shell/hunt-list.js', "  if (rangeWords(r, level)) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?", "  if (false) return { words: t('hunts.fit_under'), tone: r.band[0] - level < FAR_UNDER_LEVELS ?"],
   ['AW-25 a ground with no best says nothing', 'src/shell/hunt-list.js', 'gold: gold(b.balanceH) }) }) : \'\';', 'gold: gold(b.balanceH) }) }) : \'No best yet\';'],
   ['AW-25 the creatures are never drawn', 'src/shell/windows/hunt-detail.js', '  const ok = drawCreature(c, ART, id, how);', '  const ok = false;'],
@@ -1348,7 +1359,8 @@ const MUTANTS = [
   ['AW-28 a hero alone is offered no party path', 'src/shell/windows/hunts.js', '    partyBlock: !follower && (!party || party.isLeader) ? {', '    partyBlock: !follower && !!party && party.isLeader ? {'],
   ['AW-28 Bring your heroes offers a hero already in a party', 'src/shell/hunt-go.js', ' && bringable(o, cs) && inTown(o))', ' && inTown(o))'],
   ['hunts: AW-28b Bring your heroes names a hero that is hunting', 'src/shell/hunt-go.js', ' && bringable(o, cs) && inTown(o))', ' && bringable(o, cs))'],
-  ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if ((!sc.pick || sc.auto) && list.length) {', '  if (!sc.pick && list.length) {'],
+  ['AW-25b the pick never follows the advice once set', 'src/shell/windows/hunts.js', '  if (followsAdvice(sc) && list.length) {', '  if (!sc.pick && list.length) {'],
+  ['hunts: AW-FIN3-8 the page turns to the advice while the party is on its way', 'src/shell/windows/hunt-scratch.js', '(!!sc.auto && !sc.pending && !sc.closeOnHunt)', '!!sc.auto'],
 ];
 
 const COMPANION = {};

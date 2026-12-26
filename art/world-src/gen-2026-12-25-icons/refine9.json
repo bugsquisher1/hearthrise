@@ -1,0 +1,25 @@
+{
+ "description": "a single physical piece of fantasy equipment for an inventory bag, 32 px pixel art, one real object someone could hold or wear, instantly recognizable, solid volume with rich metallic depth: deep dark shadows on the lower right, narrow bright highlights only on the upper left edges, continuous dark outline, fills the icon corner to corner, no glow, no sparks, no halo, no floating bits, transparent background, nothing else appears in the frame, a famous one of a kind treasure with a silhouette no other weapon has",
+ "groups": {
+  "treasures": {
+   "styles": [
+    "refs/iron_hatchets.png",
+    "refs/rune_sword.png",
+    "refs/steel_platebody.png",
+    "refs/rune_scythe.png"
+   ],
+   "items": {
+    "barrow_knights_blade": "an ancient broad sword lying diagonal, notched steel blade with a chipped edge wrapped near the guard in dead roots, a wide downturned gold guard, a blue gem pommel",
+    "barrow_knights_blade_b": "an ancient greatsword lying diagonal, a wide steel blade with a forked broken tip and a blue inlay line down the middle, a heavy gold guard shaped like two horse heads",
+    "firstfell_hatchets": "two axes with their long handles crossed in an x, handles made of real pale antlers with branching points, broad old steel axe heads",
+    "firstfell_hatchets_b": "two axes with their long handles crossed in an x, pale birch handles with bark, giant round bearded axe heads carved like tree rings",
+    "cordwood_hatchets": "two axes with their long handles crossed in an x, thick split log handles with bark and yellow wood ends, heavy wedge shaped iron axe heads bound with rope",
+    "floodwater_hatchets": "two axes with their long handles crossed in an x, green black driftwood handles, sea green bronze axe heads curling like breaking waves, a snail shell at the crossing",
+    "charred_sabre": "a wide curved saber lying diagonal, soot black burnt blade with jagged orange hot edge, a brass basket guard, a charred leather grip",
+    "teamsters_mitts": "a pair of big worn brown leather mittens hanging side by side from one leather rein, iron horse bit ring between them, dark stitches",
+    "lychgate_leggings": "plate leg armour with a waist and two separate legs, knee plates shaped like small pointed gate roofs, iron bars pattern on the thighs, bone edges",
+    "hearth_masons_cloak": "a heavy cloak seen from behind, broad shoulders with a brass clasp, the whole cloth woven like dark red bricks, an orange ember colored hem"
+   }
+  }
+ }
+}

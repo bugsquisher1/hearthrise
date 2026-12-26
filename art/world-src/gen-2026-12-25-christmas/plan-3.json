@@ -1,0 +1,669 @@
+{
+ "santa/rot-twohand-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one two-handed axe with a brown wooden shaft upright at the side",
+   "name": "gift santa twohand 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-sword-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-sword.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one steel longsword upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift santa sword 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-bow-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-bow.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one tall wooden longbow upright at the side, a quiver of arrows behind the shoulder",
+   "name": "gift santa bow 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-staff-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-staff.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one tall gnarled wooden staff with a pale blue crystal at its top upright at the side",
+   "name": "gift santa staff 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-scythe-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-scythe.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding upright one tall harvest scythe with a brown wooden pole and a huge wide curved steel blade above the head, a pale chain hanging from the pole to the other hand",
+   "name": "gift santa scythe 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-javelin-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-javelin.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding one long javelin with a steel tip upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift santa javelin 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "santa/rot-grimoire-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/santa-grimoire.png"
+   },
+   "description": "an old winter warrior with a big white beard, a deep dark red hood edged in dirty white fur, a long dark red wool coat with white fur at the cuffs, front and hem, an iron plate on one shoulder, a wide black belt, black boots, and a bulging brown leather sack slung on the back that covers the back when seen from behind, holding a very large open spell book with cream pages in both hands in front of the chest",
+   "name": "gift santa grimoire 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#aaa49a",
+     "#5e1a1f",
+     "#8e1f1f",
+     "#3e1216",
+     "#553a26",
+     "#8a867d",
+     "#e6dcbc",
+     "#6a6865",
+     "#2a1c14",
+     "#4f4e52",
+     "#3d2a1d",
+     "#c9bfa0",
+     "#6e4c30",
+     "#3a3a3e",
+     "#2f2723",
+     "#8a6440",
+     "#dcae86",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#c4ccd2",
+     "#969aa1",
+     "#6e727a",
+     "#4a2e18",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "krampus/south-sword-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one straight steel longsword with a plain iron guard held upright in the hand on the left of the picture, and a round wooden shield with an iron rim and an iron boss on the arm on the right of the picture, held in front of that side of the body. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-bow-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one tall wooden longbow with a pale string, as tall as the body, held upright in the hand on the left of the picture, and a leather quiver with a few arrows showing over the shoulder. The other hand is empty. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-staff-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one tall gnarled wooden wizard staff, a little taller than the body, held upright in the hand on the left of the picture, its top holding one pale blue crystal in a twist of wood. The other hand is empty. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-scythe-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one great harvest scythe, as tall as one and a quarter bodies, held upright in the hand on the left of the picture: a straight brown wooden pole standing beside the body from the ground to above the head, and a huge wide curved steel blade at its top arching over the head to the RIGHT. A pale iron chain hangs in a loop from the pole to the other hand. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-javelin-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one long slim javelin with a bright leaf-shaped steel tip held upright in the hand on the left of the picture, its tip above the head, and a round wooden shield with an iron rim and an iron boss on the arm on the right of the picture, held in front of that side of the body. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "krampus/south-grimoire-21": {
+  "path": "/edit-image-pro-flash",
+  "body": {
+   "image": {
+    "$file": "south/krampus.png"
+   },
+   "method": "text",
+   "no_background": true,
+   "seed": 21,
+   "description": "Replace the axe of this pixel art horned beast Krampus with shaggy dark fur, crossed iron chains with a brass bell and a long red tongue. The hero now holds one very large open spell book held open in front of the chest in both hands, as wide as the shoulders: two bright cream pages with a dark line down the middle and small lines of writing, dark red leather covers with brass corners. No other weapon. Keep the long pale horns, the face with its red tongue, the dark fur, the crossed chains, the brass bell and the hooves exactly the same. The big axe is gone completely. The figure keeps facing straight toward the viewer and keeps the same colours, pixel size, body size and feet position. One dark outline, crisp hard pixels, no glow, no motion lines, nothing else in the picture."
+  }
+ },
+ "snowman/rot-twohand-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one two-handed axe with a brown wooden shaft upright at the side",
+   "name": "gift snowman twohand 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-sword-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-sword.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one steel longsword upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift snowman sword 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-bow-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-bow.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one tall wooden longbow upright at the side, a quiver of arrows behind the shoulder",
+   "name": "gift snowman bow 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-staff-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-staff.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one tall gnarled wooden staff with a pale blue crystal at its top upright at the side",
+   "name": "gift snowman staff 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-scythe-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-scythe.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding upright one tall harvest scythe with a brown wooden pole and a huge wide curved steel blade above the head, a pale chain hanging from the pole to the other hand",
+   "name": "gift snowman scythe 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-javelin-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-javelin.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding one long javelin with a steel tip upright in one hand and a round wooden shield with an iron rim on the other arm",
+   "name": "gift snowman javelin 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ },
+ "snowman/rot-grimoire-41": {
+  "path": "/create-object-pro-flash",
+  "body": {
+   "first_frame": {
+    "$file": "south/snowman-grimoire.png"
+   },
+   "description": "a living snowman warrior: a packed snow head with a carrot nose and coal eyes under a dented iron pot helmet, a dark red scarf, a broad round body of white snow in a brown leather harness, iron shoulder plates and gauntlets, brown boots; from behind the helmet, the scarf, the white snow back and the crossed leather straps show and no face, holding a very large open spell book with cream pages in both hands in front of the chest",
+   "name": "gift snowman grimoire 41",
+   "view": "high top-down",
+   "first_frame_direction": "south",
+   "seed": 41,
+   "target_palette": {
+    "colors": [
+     "#0b0a0c",
+     "#4f4e52",
+     "#c4ccd2",
+     "#c8e6e0",
+     "#86b4b4",
+     "#3a3a3e",
+     "#6a6865",
+     "#6e4c30",
+     "#6e727a",
+     "#2c2e33",
+     "#4a2e18",
+     "#7a4f26",
+     "#8e1f1f",
+     "#969aa1",
+     "#17141a",
+     "#5e1a1f",
+     "#aaa49a",
+     "#2a1c14",
+     "#3e1216",
+     "#4f7a80",
+     "#f2a03a",
+     "#a8e4ff",
+     "#4fa8e8",
+     "#a8743a"
+    ]
+   },
+   "n_directions": 8
+  }
+ }
+}

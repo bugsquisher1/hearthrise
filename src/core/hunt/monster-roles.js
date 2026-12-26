@@ -118,6 +118,9 @@ export function reachPick(inst, m, role) {
    Challenge that takes it has it for good. Its role's other rows turn as reaimOf says. */
 const keepsTarget = (inst, m) => (inst.monsters || MONSTERS)[m.kind].keepsTarget === true;
 
+/** Would monster `m` turn off a tank the moment its hold ends: its role aims at the back row, whoever holds it (reaimOf). A Stalker's hold is its own (heldPm). */
+export const wanders = (inst, m) => { const r = roleOf(inst, m); return !!r && r.reach === 'back' && !keepsTarget(inst, m); };
+
 /**
  * A ROLE KEEPS TO ITS REACH (targeting.js chooseTargets, every sub-step): the hero monster `m` turns on now, or null to keep its target.
  * At its aim (aimOf) the hero its reach wants may still be walking in, outside the pack's area, and a Challenge takes it for a while;

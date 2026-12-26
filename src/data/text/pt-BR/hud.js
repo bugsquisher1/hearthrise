@@ -118,6 +118,8 @@ export const HUD = {
   depth_open: 'Abrir o Guia de Profundidade',
   fell_back_more: '{n}+',
   purse: 'Ouro',
+  sound_on: 'Som: Ligado',
+  sound_off: 'Som: Desligado',
   leaving: 'Saindo…',
   leaving_now: 'Saindo agora…',
   leaving_late: 'Ainda saindo…',

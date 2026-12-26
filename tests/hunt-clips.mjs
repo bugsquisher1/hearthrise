@@ -72,6 +72,7 @@ function fight(M, mons, events, hero = { outfit: 'knight', role: 'tank' }) {
     if (m.from) track.push({ u: m.u, x: m.from[0], y: m.from[1], atMs: S0 - 9000 });
     track.push({ u: m.u, x: m.x, y: m.y, atMs: S0 - 8000 });
   }
+  if (hero.track) track.push(...hero.track);
   const units = { 1: ['knight', 200, 200] };
   for (const m of mons) units[m.u] = [m.kind, 50, 50];
   tl.ingest({ serverNowMs: S0 - 9000, fromMs: S0 - 9000, units, track, events: events.map((e, i) => Object.assign({ id: 'e' + i }, e)) }, S0 - 9000);
@@ -206,6 +207,18 @@ async function rules(M) {
     const hit = bz.attack.hit;
     ok('HC-8', got[0] === 'reap ' + hit && got[1] === 'reap ' + (hit - 1) && got[2] === 'circle 0' && got[3] === 'circle 2' && !/circle/.test(got[4]),
       'the pull and the spin play their own clips, each blow frame on its event: ' + JSON.stringify(got));
+    /* H10: on its own hook the hero holds that throw the whole way, whatever it strikes meanwhile, and its feet never run */
+    const ride = fight(Object.assign({}, M, { book: own }), [{ u: 101, kind: 'rat', x: 15, y: 10 }],
+      [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability: 'far_hook', element: null }, { type: 'dmg', atMs: T + 100, u: 1, t: 101, amount: 9, ability: 'basic', element: null }],
+      { outfit: 'berserker', role: 'melee_dps', track: [{ u: 1, x: 14, y: 10, atMs: T, dur: 320, pull: true }] });
+    const poses = [5, 60, 120, 180, 240, 310].map((ms) => unit(ride.at(T + ms), 1));
+    ok('HC-8', poses.every((d, i) => d && d.anim === 'reap' && d.x > 10 && d.x < 14 && (!i || (d.x > poses[i - 1].x && d.frame >= poses[i - 1].frame))),
+      'a hook\'s ride is one throw, held to the landing: ' + JSON.stringify(poses.map((d) => d && [d.anim, d.frame, d.x])));
+    /* killed on the chain, the body still slides in to where the chain sets it down, with no jump */
+    const caught = fight(M, [{ u: 101, kind: 'rat', x: 15, y: 10 }], [{ type: 'kill', atMs: T + 100, u: 1, t: 101 }],
+      { outfit: 'berserker', role: 'melee_dps', track: [{ u: 101, x: 11, y: 10, atMs: T, dur: 320, pull: true }] });
+    const path = Array.from({ length: 40 }, (_, i) => unit(caught.at(T + i * 16), 101)), leaps = path.map((d, i) => (i ? Math.abs(d.x - path[i - 1].x) : 0));
+    ok('HC-8', path[39].under && path[39].x === 11 && Math.max(...leaps) < 0.35, 'a monster killed on the chain lies where it lands: at ' + path[39].x + ', ' + Math.max(...leaps).toFixed(2) + ' tiles its longest frame');
     const plain = [at(own, 'cleave', T + 1), at(M.book, 'reap', T + 1), at(own, 'basic', T + 1)].map((d) => d && d.anim);
     ok('HC-8', plain[0] === 'skill' && plain[1] === 'skill' && plain[2] === 'attack', 'another ability, or a look without the clip, plays as before: ' + JSON.stringify(plain));
   }
@@ -275,6 +288,9 @@ const MUTANTS = [
   ['a dropped blow keeps its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', '    look(now) {\n      ahead = new Map();', '    look(now) {\n      ahead = ahead || new Map();'],
   ['a swing starts on its blow, not before it (HC-3)', 'src/hunt-view/clip-hook.js', 'const lead = c ? Math.min(CLIP_RULES.leadCapMs, ((use ? k : hit) * 1000) / c.fps) : 0;', 'const lead = 0;'],
   ['the pull plays no clip of its own (HC-8)', 'src/hunt-view/scene.js', 'clip: (ev) => (isHero(ev.u) && ABILITY_CLIP[ev.ability]) || null', 'clip: () => null'],
+  ['the next blow takes over the hook\'s ride (HC-8)', 'src/hunt-view/scene.js', '(slides && hook.throwAt(u, id, tl.clientAt(p.pull))) || ', ''],
+  ['a body killed on the chain stops halfway (HC-8)', 'src/hunt-view/scene.js', 'if (fell.until !== null) {', 'if (false) {'],
+  ['a hooked hero runs on air (HC-8)', 'src/hunt-view/scene.js', 'walks = p.moving && !slides;', 'walks = p.moving;'],
   ['a queued pull winds up as a plain blow (HC-8)', 'src/hunt-view/clip-hook.js', 'push({ t: ev.t, at, seq: seqOf(u, ev), clip: clipFor(ev) });', 'push({ t: ev.t, at, seq: seqOf(u, ev) });'],
   ['a look without the clip is asked for it (HC-8)', 'src/hunt-view/clip-hook.js', 'clip && clipOf(id, clip) ? clip', 'clip ? clip'],
   ['a skill swings as a basic blow (HC-5)', 'src/hunt-view/clip-hook.js', "(isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null)", 'null'],

@@ -48,7 +48,7 @@ export function resolve(ctx, key) {
   const [kind, a, b] = String(key || '').split(':'), base = { key, kind, cs: null, id: null, qty: 1, piece: null, slot: null, locked: false };
   if (kind === 'p') {
     const p = freePiecesOf(ctx.character).concat(storedPiecesOf(ctx.character)).find((x) => x.id === a);
-    return p ? { ...base, id: p.base, piece: p } : null;
+    return p ? { ...base, id: p.base, piece: p, locked: p.locked } : null;
   }
   if (kind === 's') {
     const r = own(bankOf(ctx.character), a);
@@ -58,7 +58,8 @@ export function resolve(ctx, key) {
   if (!cs) return null;
   if (kind === 'w') {
     const id = (equipmentOf(cs) || {})[b];
-    return id ? { ...base, cs, id, slot: b, piece: wornPieceOf(cs, b) || null } : null;
+    const p = wornPieceOf(cs, b) || null;
+    return id ? { ...base, cs, id, slot: b, piece: p, locked: !!p && p.locked } : null;
   }
   const r = kind === 'b' ? own(bagOf(cs), b) : null;
   return r ? { ...base, cs, id: r.id, qty: r.qty, locked: lockedBy(cs, r.id) } : null;

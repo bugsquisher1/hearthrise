@@ -33,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { flatSteps, parseWorkflow } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { guardFileOf, guardSources, PROOF_FLAG, touchedBy, unwrapGate } from './lib/guard-deps.mjs';
+import { jobKey } from './lib/job-seconds.mjs';
 import { capsFor, needsOf, runNode, runPool } from './lib/test-pool.mjs';
 import { STILL_SHOWS, stillShows } from './guards-for.local.mjs';
 import { theDiff } from './preflight.local.mjs';
@@ -44,7 +45,7 @@ const SECONDS = join(ROOT, 'tools', 'command-seconds.json');
 const REPO = 'bugsquisher1/hearthrise';
 export const MACHINES = 12;          // lane-tests.yml's `before` matrix; the selftest holds the two together
 const MINUTES = 55;
-/* A command under this on GitHub is not in command-seconds.json; one nobody has timed yet counts as this too. */
+/* What a command nobody has timed yet counts as. */
 const QUICK_S = 10;
 /* A proof longer than this gets its --still-shows twin, which takes about a third of it (iron-centre 90 of 275 s, iron-item-look 152 of 457). */
 const LONG_PROOF_S = 120;
@@ -277,20 +278,26 @@ function measure(ids) {
     for (let page = 1; ; page++) {
       const { jobs } = JSON.parse(ghApi([`repos/${REPO}/actions/runs/${id}/jobs?per_page=100&page=${page}`]));
       for (const j of jobs.filter((x) => ['success', 'failure'].includes(x.conclusion))) {
-        for (const [c, s] of Object.entries(secondsIn(ghApi([`repos/${REPO}/actions/jobs/${j.id}/logs`])))) all[c] = Math.max(all[c] || 0, s);
+        const log = ghApi([`repos/${REPO}/actions/jobs/${j.id}/logs`]);
+        for (const [c, s] of Object.entries(secondsIn(log))) all[c] = Math.max(all[c] || 0, s);
+        /* the whole job's time, for a job whose guards run side by side (tools/lib/job-seconds.mjs) */
+        const took = Math.round((Date.parse(j.completed_at) - Date.parse(j.started_at)) / 1000);
+        if (log.includes('tools/ci-slot.sh')) all[jobKey(j.name)] = Math.max(all[jobKey(j.name)] || 0, took);
       }
       if (jobs.length < 100) break;
     }
   }
   /* a command these runs did not play keeps its old time, while smoke.yml still runs it */
-  const live = new Set(flatSteps(parseWorkflow(readFileSync(WORKFLOW, 'utf8'))).flatMap((s) => s.run.map((c) => unwrapGate(c).split(' #')[0].trim())));
+  const jobs = parseWorkflow(readFileSync(WORKFLOW, 'utf8'));
+  const live = new Set([...jobs.map((j) => jobKey(j.name)), ...flatSteps(jobs).flatMap((s) => s.run.map((c) => unwrapGate(c).split(' #')[0].trim()))]);
   writeSeconds({ ...Object.fromEntries(Object.entries(readSeconds()).filter(([c]) => live.has(c))), ...all });
   return 0;
 }
 function writeSeconds(all) {
-  const kept = Object.entries(all).filter(([, s]) => s > QUICK_S).sort(([a], [b]) => (a < b ? -1 : 1));
+  /* the quick ones too: a command missing here is one nobody has timed (tools/lib/job-seconds.mjs) */
+  const kept = Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1));
   writeFileSync(SECONDS, `{\n${kept.map(([c, s]) => `${JSON.stringify(c)}: ${s}`).join(',\n')}\n}\n`);
-  console.log(`before-release: ${kept.length} commands over ${QUICK_S} s written to tools/command-seconds.json`);
+  console.log(`before-release: ${kept.length} times written to tools/command-seconds.json`);
 }
 
 // ── --selftest ─────────────────────────────────────────────────────────────

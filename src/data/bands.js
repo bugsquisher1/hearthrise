@@ -8,7 +8,7 @@
 // step is its RATING, 04 section 1's weighted mean of its Level, its skill and its gear, every part counted in Levels:
 //   rating = L + wGear x (gear - L) + the skill part (0 at the usual skill for the weapon worn, USUAL_SKILL below)
 //     gear        the kit's gear part (src/data/gear-steps.js: item Level x slot weight, a whole kit at X is X)
-//     skill part  wSkill for each skill level over or under the usual one, for the first skillFullLevels, then wSkillPast (danger.js POWER;
+//     skill part  wSkill for each skill level over or under the usual one; past skillFullLevels UNDER it, wSkillPast (danger.js POWER;
 //                 src/core/bands.js skillPartPm): the weapon's skill in the offense rating, Defense in the defense rating
 //     skillLevel  (read under a ground's entry alone, src/core/hunt/amount.js underEntrySteps) the Level at which the reference career
 //                 reaches the hero's skill for its style (src/core/bands.js skillLevelPm, the skill

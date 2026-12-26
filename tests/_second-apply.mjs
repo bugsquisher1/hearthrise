@@ -72,9 +72,10 @@ async function listRefusal(db, sql) {
 /**
  * Run `steps` ([{ file, sql }], in order) again over `db`, which already holds them once. Answers what is wrong, [] when nothing is.
  * `at(file)`: a database holding the chain up to and with that file, run once. An older whole list refused because a later file's list
- * holds more is excused here, and so is run a second time there, where no later list hides what it does.
+ * holds more is excused here, and so is run a second time there, where no later list hides what it does. `at` null leaves that part out
+ * and `onExcused` is told which files it was owed (tests/schema-drift.mjs under the midnight clock).
  */
-export async function secondApply(db, steps, { at }) {
+export async function secondApply(db, steps, { at, onExcused = () => {} }) {
   const before = await stateDigest(db);
   const problems = [], excused = [];
   for (const [i, { file, sql }] of steps.entries()) {
@@ -85,7 +86,8 @@ export async function secondApply(db, steps, { at }) {
     else problems.push(`${file}: the second apply RAISED: ${why.split('\n')[0].slice(0, 240)}`);
   }
   problems.push(...moved(before, await stateDigest(db)));
-  for (const { file, sql } of excused) {
+  onExcused(excused.map((x) => x.file));
+  for (const { file, sql } of at ? excused : []) {
     const own = await at(file);
     try {
       const once = await stateDigest(own), why = await apply(own, sql);

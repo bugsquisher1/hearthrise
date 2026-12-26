@@ -8,7 +8,7 @@
 //   node tests/clan-boss-db.mjs            the guard
 //   node tests/clan-boss-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/2785-clan-boss.sql src/data/clan-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
+// mutant-anchors: supabase/migrations/2785-clan-boss.sql supabase/migrations/2961-signature-names.sql src/data/clan-boss.js src/data/danger.js tools/balance-program/world-boss-points.mjs
 //
 //   CB-DATA    the server's rule, his attacks and the points of a fall are the data's, number for number
 //   CB-OFF     the switch as it ships: no section, every verb refuses clan_boss_closed, his room is refused at the other doors, nothing written; closed again
@@ -20,6 +20,7 @@
 //   CB-BROKEN  an attack broken once is named once, is in what the engine reads of both hunts, closed and viewed, and is never countered again
 //   CB-FALL    he falls once: one clan line, both hunts sent home, one piece for two fighters
 //   CB-SPOILS  a claim and a withdrawal; the piece goes to one claimer, the other's next roll is 20 better; a second resolve moves nothing
+//   CB-NAMES   a won Signature is announced by its own name, and the server's names are the data's
 //   CB-CACHE   a cache for each two hours, once, to Storage and the journal; the same key replays
 //   CB-HOURS   the eighth hour ends the account's part: its hunt goes home, the door refuses it and a settle past it adds nothing
 //
@@ -31,6 +32,7 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { CLAN_BOSS } from '../src/data/clan-boss.js';
+import { SIGNATURES } from '../src/data/signatures.js';
 import { CALL_ATTACKS, FOE_ATTACKS, FOE_ATTACK_SPELLS } from '../src/data/foe-attacks.js';
 import { EVENT_GROUNDS } from '../src/data/danger.js';
 import { pointsOfFall, calledStep } from '../tools/balance-program/world-boss-points.mjs';
@@ -299,6 +301,16 @@ async function fightArm(boot) {
   await tick(db);
   if ((await pieces())[0].winner) bad.push('CB-SPOILS a piece was given before the claims closed');
   await db.query('update public.hr_clan_boss_fights set claims_end = now()');
+  /* CB-NAMES: a Signature is announced by its own name, never its base item's, and the server's names are the data's */
+  const names = await q(db, 'select signature_id as id, name from public.hr_signature_names order by 1'), mine = Object.values(SIGNATURES).map((s) => ({ id: s.id, name: s.name })).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const off = mine.filter((s) => !names.some((x) => same(x, s))).concat(names.filter((x) => !mine.some((s) => same(x, s))));
+  if (off.length) bad.push('CB-NAMES hr_signature_names and src/data/signatures.js differ on ' + off.slice(0, 3).map((x) => x.id).join(', ') + ' (a new Signature adds its row in its own migration)');
+  await whatIf(db, async () => {
+    const sig = SIGNATURES.bannermans_pavise;
+    await db.query("update public.hr_clan_boss_spoils set rarity = 'signature', traits = '[]', signature_id = $1, base = (select base from public.hr_signature_drops where signature_id = $1), slot = 'shield'", [sig.id]);
+    await tick(db);
+    if (await lines(db, 'won ' + sig.name + ' from the Rat King%') !== 1) bad.push('CB-NAMES a won ' + sig.name + ' is announced as ' + JSON.stringify(await q(db, "select body from public.chat_messages where body like 'won %'")));
+  });
   await tick(db); await tick(db);
   const p = (await pieces())[0], lost = p.winner === A ? B : A;
   const held = await num(db, 'select count(*) from public.trait_pieces where instance_id = $1', [f.id]), rows = await num(db, "select count(*) from public.player_ledger where intent = 'clan_boss_spoils'");
@@ -349,6 +361,7 @@ const ARMS = { door: doorArm, fight: fightArm };
 const F = (n, a) => 'public.' + n + '(' + a + ')';
 const CREDIT = F('hr_clan_boss_credit', 'text,integer,timestamptz,timestamptz,jsonb'), TICK = F('hr_clan_boss_tick', '');
 const MUTANTS = [
+  { name: 'a Signature is announced by its base item', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'where g.signature_id = s.signature_id', repl: 'where false', want: /CB-NAMES a won/ },
   { name: 'the switch is not asked', arm: 'door', fn: F('hr_clan_boss_begin', 'text,integer,uuid'), find: 'if not public.hr_feature_on(', repl: 'if false and not public.hr_feature_on(', want: /CB-OFF/ },
   { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.clan_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /CB-DOOR the ordinary door/ },
   { name: 'a refused four stays in', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'and public.hr_level_of(h.user_id, h.slot) < r.min_level', repl: 'and h.slot = p_slot and public.hr_level_of(h.user_id, h.slot) < r.min_level', want: /CB-DOOR a four with one under/ },

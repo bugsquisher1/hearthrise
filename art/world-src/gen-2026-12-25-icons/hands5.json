@@ -1,0 +1,89 @@
+{
+ "description": "a single game item icon for an inventory bag, 32 px pixel art, one bold unmistakable silhouette that fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, few flat colours, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "gloves": {
+   "styles": [
+    "cutters_mitts",
+    "kingsgrate",
+    "steel_platebody",
+    "snakeskin_gloves"
+   ],
+   "items": {
+    "bronze_gauntlets": "a single simple open bronze bracer tied with leather cord, warm orange bronze",
+    "iron_gauntlets": "a pair of chainmail mittens in dull gray iron rings with a brown leather palm",
+    "banded_gauntlets": "one stout forearm guard made of wide dark iron hoops with bright brass rivets, fist closed",
+    "steel_gauntlets": "one steel gauntlet with a huge flared bell shaped cuff, open hand pointing up, bright polished steel",
+    "rune_gauntlets": "one heavy square stone white gauntlet, closed fist facing forward, a glowing blue rune carved on the back of the hand",
+    "ember_gauntlets": "one black iron clawed fist wrapped in tall orange flames, glowing cracks",
+    "dawn_gauntlets": "one golden gauntlet, open palm up, with a radiant sun disc on it and small feather shaped wings at the cuff",
+    "cobalt_gauntlets": "one gauntlet of dark stone with big sharp blue crystals growing from the knuckles and the wrist",
+    "wolfram_gauntlets": "one monstrous dark clawed gauntlet with long pale talons and bone spikes, pale bright edges, a red gem on the wrist",
+    "leather_gloves": "a pair of plain tan leather work gloves lying crossed",
+    "studded_gloves": "one brown leather fingerless glove with a row of big round steel studs across the knuckles",
+    "banded_leather_gloves": "one long brown leather archer glove with three wide straps and brass buckles up the forearm",
+    "boarhide_gloves": "a pair of thick furry brown mittens with a white boar tusk on each",
+    "snakeskin_gloves": "one long green scaled glove with a coiled snake wrapped around the wrist, snake head on the hand",
+    "chitin_gloves": "one glove made of orange brown beetle shell segments ending in a crab like pincer",
+    "wyvernhide_gloves": "one teal scaled glove with a small folded leathery wing fin along the forearm",
+    "dragonhide_gloves": "one dark red scaled dragon claw glove with three huge ivory talons spread wide",
+    "dawnhide_gloves": "one golden furred lion paw glove with bright claws and a cream cuff",
+    "drakehide_gloves": "one bright green scaled glove with a row of tall spikes along the back",
+    "eelskin_gloves": "one slick dark blue glove with bright yellow lightning sparks around the fingers",
+    "apprentice_gloves": "a pair of plain cream knitted mittens joined by a cord",
+    "adept_gloves": "one light blue cloth glove with a white star on the back and a wide folded cuff",
+    "banded_robe_gloves": "one long red cloth sleeve glove wound with gold ribbon in a spiral",
+    "scholar_gloves": "one green fingerless writing glove holding a white feather quill",
+    "warlock_gloves": "one crimson glove, hand raised, with an open eye in the middle of the palm",
+    "sorcerer_gloves": "one deep blue glove with a swirling bright blue orb floating above the open palm",
+    "archmage_gloves": "one white and gold glove with a jeweled ring on every finger and a big blue gem on the back",
+    "duskweave_gloves": "one violet gray lace glove with long trailing threads and a silver crescent moon on the back",
+    "samite_gloves": "a pair of elegant shining white silk long gloves folded over with gold trim and pearl buttons",
+    "cerecloth_gloves": "one hand wrapped in pale burial bandages, loose ends hanging, faint green glow between the wraps",
+    "watchknight_gloves": "one dark steel glove with a bright gold lantern shape built into the back of the hand",
+    "cobalt_gauntlets_b": "a pair of bright blue metal fists with jagged ice blue crystal knuckles, seen from the front"
+   }
+  },
+  "belts": {
+   "styles": [
+    "mithril_belt",
+    "kingsgrate",
+    "bramble_blade",
+    "watchknight_belt"
+   ],
+   "items": {
+    "bronze_belt": "a belt of joined round bronze discs, warm orange bronze",
+    "iron_belt": "a thick gray iron chain belt with a heavy hook clasp",
+    "banded_belt": "a broad dark iron girdle of stacked bands with bright brass rivets",
+    "steel_belt": "a polished steel belt with a large round shield shaped buckle with a cross ridge",
+    "rune_belt": "a belt of square white stone tablets, each with a glowing blue rune",
+    "ember_belt": "a black iron belt with a buckle shaped like a small burning furnace, orange flames rising",
+    "dawn_belt": "a golden belt with a huge radiant sun buckle and long rays",
+    "cobalt_belt": "a dark stone belt studded with tall sharp blue crystals standing up around it",
+    "wolfram_belt": "a belt of pale spine bones and dark spikes with a horned skull buckle with red eyes",
+    "leather_belt": "a simple rolled up tan leather strap with a plain square buckle",
+    "studded_belt": "a brown leather belt laid diagonal, covered in big round steel studs",
+    "banded_leather_belt": "a brown leather belt with two leather pouches and a brass ring hanging from it",
+    "boarhide_belt": "a wide furry brown belt with two crossed white boar tusks as a buckle",
+    "snakeskin_belt": "a green snake curled in a circle biting its own tail, worn as a belt",
+    "chitin_belt": "a belt of overlapping orange brown beetle shell plates with a beetle buckle",
+    "wyvernhide_belt": "a teal scaled belt with a buckle shaped like spread leathery wings",
+    "dragonhide_belt": "a dark red scaled belt with a snarling dragon head buckle with ivory teeth",
+    "dawnhide_belt": "a golden fur belt with a lion head buckle with a full mane",
+    "drakehide_belt": "a bright green scaled belt with a ridge of spikes and one big yellow reptile eye as a buckle",
+    "eelskin_belt": "a slick dark blue belt twisted like a figure eight knot with bright yellow lightning sparks",
+    "apprentice_belt": "a plain cream rope tied in a loop with two frayed tassels hanging",
+    "adept_belt": "a light blue cloth sash wrapped around, with a white star clasp and one long hanging end",
+    "banded_robe_belt": "a red cloth waistband laced up the front with gold cord like a corset",
+    "scholar_belt": "a green cloth belt with a small book and an ink bottle hanging from it",
+    "warlock_belt": "a crimson belt with a hanging shrunken skull and a buckle shaped like an open eye",
+    "sorcerer_belt": "a deep blue sash circling a floating bright blue orb",
+    "archmage_belt": "a white and gold belt with a big blue gem in the middle and three hanging gold chains with jewels",
+    "duskweave_belt": "a violet gray shawl belt with a fringe of long threads and a silver crescent moon clasp",
+    "samite_belt": "a shining white silk bow with gold trim and pearls, two long flowing tails",
+    "cerecloth_belt": "pale burial bandages wound into a belt with a black beetle amulet and loose torn ends",
+    "watchknight_belt": "a dark steel belt with a small lit gold lantern hanging from it",
+    "ember_belt_b": "a belt of glowing orange coals linked with black chain, small flames licking up"
+   }
+  }
+ }
+}

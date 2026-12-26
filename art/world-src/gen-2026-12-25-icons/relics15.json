@@ -1,0 +1,31 @@
+{
+ "description": "the most desirable trophy in a dark fantasy game, one real physical object someone could hold or wear, 32 px pixel art, a bold chunky silhouette that fills the whole icon corner to corner, big simple shapes readable at tiny size, one large striking feature, two strong saturated colors against dark metal, polished highlights on the upper left, deep shadows on the lower right, continuous dark outline, no glow, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "hammers": {
+   "styles": [
+    "refs/wolfram_warhammer.png",
+    "refs/charred_sabre.png",
+    "refs/mithril_javelin.png",
+    "refs/churchyard_scythe.png"
+   ],
+   "items": {
+    "stable_trolls_maul": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a black iron anvil with four golden horseshoes bolted around it, thick iron chain wrapped on it, crimson leather handle",
+    "stable_trolls_maul_b": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a gnarled dark oak stump bound in spiked iron bands, golden horseshoe on its face, crimson horse hair tassel",
+    "stable_trolls_maul_c": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a gray stone troll fist clenched, iron shackle on its wrist, golden horseshoe over the knuckles, red wrapped handle",
+    "stable_trolls_maul_d": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive square iron head has two big curved golden horseshoes as its spiked edges, one side with a long steel spike, red leather straps",
+    "hearth_masons_maul": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a block of white marble split by wide cracks full of bright orange lava, gold corner caps, dark wood handle with gold rings",
+    "hearth_masons_maul_b": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a white marble hearth with an arched opening full of orange coals on its side, gold spikes on top, gold banded handle",
+    "hearth_masons_maul_c": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is red brick and white marble with a gold flame crest on top and a pointed gold back spike, black iron handle",
+    "hearth_masons_maul_d": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is polished white marble carved as a roaring lion with orange fire in its open mouth, gold mane, dark handle",
+    "quarry_maul": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is one raw deep blue ore boulder with bright cyan crystals sticking out of one side, bound in iron bands, leather handle",
+    "heartgarnet_maul": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is one huge faceted heart shaped red garnet gem with sharp edges held in black iron claws, gold rings on the handle",
+    "burnmasters_maul": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a black iron furnace with a glowing orange grate on its side and two short chimneys, copper handle",
+    "passing_bell_hammer": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a bronze church bell mounted sideways, a skull engraved on it, gold rim, black iron spike on the back",
+    "dunns_mallet": "a legendary two handed war hammer lying diagonal from lower left to upper right with a long handle, the massive head is a round oak barrel with iron spikes around both rims and a carved bearded face, red leather handle",
+    "old_splinter": "a legendary throwing javelin lying diagonal corner to corner, one very long straight thin shaft of pale split broken wood with three black iron bands, a small straight ivory horn point at the upper right end",
+    "old_splinter_b": "a legendary long thin wooden throwing spear lying diagonal corner to corner, straight pale splintered wood shaft with ragged splinters, black iron rings, a short straight white horn tip",
+    "old_splinter_c": "a long slim javelin lying diagonal corner to corner, straight raw pale wood with a split running along it, iron wire bindings, a small sharp straight bone point"
+   }
+  }
+ }
+}

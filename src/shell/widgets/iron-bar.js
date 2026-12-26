@@ -14,6 +14,7 @@
 // Every value is the server's; what is open or closed is display state (../hud-folds.js). The switch-off bar is action-bar.js's own markup.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
+import { castAt, hitHeroOf } from '../hit-numbers.js';
 import { castView, conditionsNow, restores as restoredBy } from '../../hunt-view/cast-view.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls, prop, style } from '../../render/paint.js';
@@ -252,7 +253,9 @@ function draftPlans(n) {
 const restores = (n) => (kind, amount) => (n.hero ? restoredBy(n.ctx.character.live, n.hero.unit, kind === 'food' ? 'hp' : 'mana', amount) : null) ?? amount;
 
 function tipOfSlot(el, i) {
-  const n = NOW.get(el), v = n.view(i), live = n.hero && v.cast ? castView(n.ctx.character.live, n.hero.unit, v.sl.action.id, v.cast.version, v.cast.pm) : null;
+  const n = NOW.get(el), v = n.view(i), k = v.cast, id = v.sl.action.id;
+  /* (a hunt's own reading while one runs, else the hero as it stands) */
+  const live = !k ? null : (n.hero && castView(n.ctx.character.live, n.hero.unit, id, k.version, k.pm)) || castAt(hitHeroOf(n.ctx.character), id, k.version, k.pm);
   return slotTipHtml({ ...v, role: n.role, store: n.castCtx.store, facts: n.castCtx, live, manaNow: n.v.mana, read: n.hero ? conditionsNow(n.ctx.character.live, n.hero.unit, v.sl) : null });
 }
 
@@ -260,8 +263,8 @@ function tipOfSlot(el, i) {
 function tipOfEmpty(el, hit) {
   const n = NOW.get(el), id = hit.getAttribute('data-later'), o = n.offers[hit.closest('.hi-gp.is-r') ? 1 : 0];
   if (!id) return emptyTipHtml(hit.classList.contains('is-plus') ? o.add.map((x) => actionName({ type: 'ability', id: x })) : []);
-  const sl = { action: { type: 'ability', id }, conditions: [], join: 'and' }, why = slotWhy(sl, n.facts);
-  return why ? slotTipHtml({ sl, why, st: slotState(sl, why, null, null), cast: castOf(sl.action, n.castCtx), rank: null, role: n.role, store: n.castCtx.store, facts: n.castCtx, live: null, read: null }) : emptyTipHtml([actionName(sl.action)]);
+  const sl = { action: { type: 'ability', id }, conditions: [], join: 'and' }, why = slotWhy(sl, n.facts), cast = castOf(sl.action, n.castCtx);
+  return why ? slotTipHtml({ sl, why, st: slotState(sl, why, null, null), cast, rank: null, role: n.role, store: n.castCtx.store, facts: n.castCtx, live: cast && castAt(hitHeroOf(n.ctx.character), id, cast.version, cast.pm), read: null }) : emptyTipHtml([actionName(sl.action)]);
 }
 
 function tipOfHead(el, x) {

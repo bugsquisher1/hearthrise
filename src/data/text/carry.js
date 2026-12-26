@@ -13,7 +13,7 @@ export const CARRY_TEXT = Object.freeze({
   none_help: 'Requires an item for the same slot with no Trait and the same tier or higher, in the Inventory or Storage.',
   book: 'View in Book',
   /* the two pieces, and each Trait as it will be */
-  old: 'Destroyed',
+  old: 'Will Be Destroyed',
   from_bag: 'Inventory',
   from_storage: 'Storage',
   up: 'Was {was}',
@@ -27,6 +27,7 @@ export const CARRY_TEXT = Object.freeze({
   cant: Object.freeze({ one: '1 Incompatible Item', other: '{count} Incompatible Items' }),
   cant_lower: 'Lower Tier than {name}',
   /* the price and the press */
+  price: 'Price',
   parts: 'Parts',
   parts_of: '{need} from {ground}',
   parts_have: '({have} owned)',
@@ -39,4 +40,14 @@ export const CARRY_TEXT = Object.freeze({
   short_go: 'Source: {ground}',
   short_gold: '{gold} more required.',
   no_work: 'Daily Work limit reached.',
+  /* a Signature weapon's upgrade (inventory/upgrade.js): {name} is the Signature, {kind} a weapon type */
+  sig_none: 'No Weapon to Use',
+  sig_none_help: 'Weapon Type: {kind}. Requires a weapon above Item Level {level} with no Trait, in the Inventory or Storage.',
+  sig_onto: 'Weapon Used',
+  sig_effect: 'Signature Effect',
+  sig_same: 'Unchanged',
+  sig_cost: 'Cost',
+  sig_have: '({have} owned)',
+  sig_pay: 'Upgrade — {gold}',
+  sig_done: '{name} is now Item Level {level}.',
 });

@@ -105,12 +105,12 @@ export const GEAR_ECONOMY = [
     tests: [['tests/gear-steps.mjs', 'GS-2 the tier and wear ahead']], testReads: ['GEAR_STEPS', 'tierLevel'],
     perturb: NP('not-built', 'the power step (R9) reads it; no engine path does yet'),
     ev: 'STATED (04 section 1 worked value; wearAhead JUDGMENT, half a tier)' }),
-  L('gear.cuts', 'equipment', 'archetype', 'Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight drops', {
-    at: [at('src/data/gear-profiles.js', 'dropPm: 200, levels: 3, salePm: 1500'), at('src/data/loot-bands.js', 'OFF_WEIGHT_PM = 250'), at('src/data/gear-profiles.js', "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),")],
-    def: 'a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance (src/core/prize-fit.js lootShareOf)',
-    range: 'pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8); the shapes of one kind summing under 1000',
+  L('gear.cuts', 'equipment', 'archetype', 'Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops', {
+    at: [at('src/data/gear-profiles.js', 'dropPm: 200, levels: 3, salePm: 1500'), at('src/data/loot-bands.js', 'OFF_WEIGHT_PM = 150'), at('src/data/loot-bands.js', 'OFF_WEAPON_PM = 200'), at('src/data/gear-profiles.js', "reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "true: Object.freeze({ kind: 'weapon', up: 'aim', down: 'damage', pm: 300, dropPm: 250 }),"), at('src/data/gear-profiles.js', "heavy: Object.freeze({ kind: 'weapon', up: 'damage', down: 'aim', pm: 300, dropPm: 250 }),")],
+    def: 'a cut moves pm permille of the profile from one stat to another (same tier, same price); dropPm is the share of a plain drop that lands as each cut, the standard piece taking what the cuts and Fine leave (src/data/gear-cuts.js cutOfDrop); Fine adds `levels` item Levels at the same wear Level and sells at salePm; plain armor of a weight the hero does not wear lands at OFF_WEIGHT_PM of its chance and a plain weapon or off-hand of another kind at OFF_WEAPON_PM (src/core/prize-fit.js lootShareOf)',
+    range: 'pm 200 to 400; Fine 125 to 333 permille of plain drops, 2 to 4 item Levels; another weight 150 to 500 permille (tests/gear-cuts.mjs GC-8), another kind of weapon above 0 (GC-12); the shapes of one kind summing under 1000',
     touches: 'which plain piece suits which hero, so how often Top loot reads Upgrade or Sidegrade, and how much plain gear is sold', out: [...KILL, ...SURVIVE], f: [],
-    tests: [['tests/gear-cuts.mjs', 'GC-1 every plain kind lands in its cuts']], testReads: ['GEAR_CUTS', 'FINE', 'OFF_WEIGHT_PM', 'cutOfDrop'],
+    tests: [['tests/gear-cuts.mjs', 'GC-1 every plain kind lands in its cuts']], testReads: ['GEAR_CUTS', 'FINE', 'OFF_WEIGHT_PM', 'OFF_WEAPON_PM', 'cutOfDrop'],
     perturb: NP('not-built', 'the cut stat shift is read by the item rows; no engine path re-derives them from the dial'),
     ev: 'STATED (30-gear-cuts.md, the drops redesign Tyler approved 2026-12-20)' }),
   L('gear.slot-weights', 'equipment', 'archetype', 'Gear slot weights', {
@@ -163,10 +163,10 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'dark: SIGNATURE_RULES.live false, nothing drops or hands one; only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs)'),
     ev: 'STATED (15-signature-candidates.md starting values; the Lab sizes them)' }),
   L('gear.rarity-hours', 'equipment', 'global', 'The rarity ladder in hunted hours, depth on the Rare odds, the top rank and the made piece\'s roll', {
-    at: [at('src/data/base-drops.js', 'export const EVERY_HOURS'), at('src/data/drop-hours.js', 'chDigits: 3,'), at('src/data/drop-hours.js', '    rare: Object.freeze({ everyHours: 8, valueHours: 20,'), at('src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 80'),
-      at('src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45'), at('src/data/drop-hours.js', 'depthPm: Object.freeze([1000, 2000]),'),
+    at: [at('src/data/base-drops.js', 'export const EVERY_HOURS'), at('src/data/base-drops.js', 'export const FIRST_WEAPONS = Object.freeze({ meadowbrook_thicket: 16, wickstead: 10 })'), at('src/data/drop-hours.js', 'chDigits: 3,'), at('src/data/drop-hours.js', '    rare: Object.freeze({ everyHours: 8, valueHours: 20,'), at('src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 80'),
+      at('src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45'), at('src/data/signatures.js', "  klappas_club: drop('meadowbrook_thicket', 'klappas_club', 10),"), at('src/data/drop-hours.js', 'depthPm: Object.freeze([1000, 2000]),'),
       at('src/data/drop-hours.js', 'topRankPm: 500,'), at('src/data/drop-hours.js', 'topRankMaxPm: 800,')],
-    def: 'a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home; each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
+    def: 'a Rare (one Trait) about every 8 hunted hours a hero at depth 1 and every 4 at depth 20 (lane/hunt-drops 2026-12-20; its price reads valueHours 20, src/core/piece-value.js), a Very Rare (two) every 80 (12-targets 8.14; valueHours 40), a given Signature every 45 on its home (Klappa\'s Klub every 10, its own row\'s hours); each chance is 1 / (hours x the ground\'s reference kills a head an hour), / heroes at the kill; depth multiplies the Rare and Very Rare odds x1 at depth 1 to x3 at depth 20, read against the reference\'s depth; the top open rank lands topRankPm x (1 + luck), at most topRankMaxPm; a made cape or jewel rolls at its part\'s hours over the rung\'s',
     range: 'each rung inside its band (rare 6 to 12, very rare 60 to 120, signature 30 to 60: DF-3); depth x1 to x2 (band x1.5 to x3); top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
     touches: 'hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame\'s worth', out: [], f: [],
     tests: [['tests/drop-formula.mjs', 'DF-3 the ladder, DF-4 the roller, DF-5 the settle']], testReads: ['DROP_HOURS'],
@@ -243,9 +243,9 @@ export const GEAR_ECONOMY = [
   /* THE TALENTS (owner approved 2026-12-23): the Roads, The Hearth and the Favored Enemy, src/data/roads.js. They multiply a hero's own
      numbers and never enter the build slice. Off behind hr_talent_config.live */
   L('roads.rules', 'equipment', 'global', 'The Talents: points a Level, the second Road and Vow, Bonus Ranks, both Talents at a choice', {
-    at: [at('src/data/roads.js', 'hearthMax: 10,'), at('src/data/roads.js', 'secondRoadLevel: 100,'), at('src/data/roads.js', 'roadPoints: 26,'), at('src/data/roads.js', 'bonusTop: 5,'), at('src/data/roads.js', 'bothFrom: 300,'),
+    at: [at('src/data/roads.js', 'hearthMax: 10,'), at('src/data/roads.js', 'secondRoadLevel: 100,'), at('src/data/roads.js', 'roadPoints: 26,'), at('src/data/roads.js', 'bonusTop: 5,'), at('src/data/roads.js', 'bothFrom: 300,'), at('src/data/roads.js', 'firstStepBp: 150,'),
       at('src/core/roads.js', 'road: Math.min(R.roadPoints, Math.floor(L / 2)) + over(Math.min(L, 200), 50, 10) + over(L, 200, 50),')],
-    def: 'one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; an unspent point costs nothing but itself',
+    def: 'one point a Level to 61, a Road Point on even Levels and a Hearth Point on odd ones, then one every tenth Level to 200 and every fiftieth past it (src/core/roads.js pointsAt); one Road past step 7, a second from secondRoadLevel; n Bonus Ranks on a full line are worth bonusTop x n / (n + bonusHalfway) ranks; each of the first firstSteps Road steps on the weapon in hand also adds firstStepBp of damage on the two starting grounds; an unspent point costs nothing but itself',
     range: 'Level 61: 26 Road and 30 Hearth Points; Level 1000: 57 and 60. Bonus Ranks never past 5 ranks a line (endless ones broke 8 of 24 Roads). First Vow 30, second Vow 200, both Talents from 300, at most 5',
     touches: 'how many Talents a hero holds at a Level and what the late Levels still add', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/hunt-core/roads.mjs', 'points, steps, the second Road, Bonus Ranks'], ['tests/talent-roads.mjs', 'TR-TWINS: the server gives the same points at every Level']], testReads: ['ROAD_RULES'],
@@ -334,6 +334,14 @@ export const GEAR_ECONOMY = [
     tests: [['tests/temper-steps.mjs', 'TS-5 carry-over'], ['tests/carry-over-db.mjs', 'CO-7, CO-8']], testReads: ['CARRY', 'CARRY_RANK_FROM'],
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
+  L('signature.upgrade', 'economy', 'global', 'A Signature weapon\'s upgrade: its price', {
+    at: [at('src/data/carry-ranks.js', 'export const SIGNATURE_UPGRADE = Object.freeze({ steps: 40 });')],
+    def: 'a better plain weapon of the same kind is used up and the Signature takes its item Level and stats, for the gold of carrying `steps` Trait steps to that item Level (carry.price; a Rare\'s Trait at rank 3 is ten), with no parts and no work-hours',
+    range: 'steps 20 to 60',
+    touches: 'how long a Signature weapon stays in use, and where a full purse goes', out: GOLD, f: [],
+    tests: [['tests/signature-upgrade-db.mjs', 'SU-1 the server asks this price, SU-2 never a richer sale']], testReads: ['upgradeFee'],
+    perturb: NP('not-in-runs', 'a purse price: no measured hunt pays it'),
+    ev: 'STATED (Tyler 2026-12-24: every Signature weapon can be upgraded for gold; four times a rank 3 carry is his price)' }),
   L('reroll.price', 'economy', 'global', 'Trait reroll: the price of another Trait', {
     at: [at('src/data/group-sinks.js', '    Object.freeze({ from: 0, gold: Object.freeze([20000, 50000, 100000]) }),', { count: 4 }), at('src/data/group-sinks.js', '  offers: 2,'), at('src/data/group-sinks.js', '  dayMax: 60,')],
     def: 'a flat price in gold by the band of the piece\'s item Level and the Trait\'s rank, the same for every reroll; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse',
@@ -483,7 +491,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('party.tank-rules', 'party', 'archetype', 'Challenge and the healer\'s peel', {
     at: [at('src/data/hunt-roles.js', 'export const CHALLENGE = '), at('src/data/hunt-roles.js', "healer: Object.freeze({ label: 'Healer'")],
-    def: 'Challenge takes every monster within 6 tiles not on a tank and holds it 8 s (not under 90% HP holder); a Healer\'s basic draws a free monster 18% of the time',
+    def: 'Challenge takes every monster within 6 tiles not on a tank and holds it 10 s (not under 90% HP holder), and renews a shooter or caster it holds with 2 s or less left (renewMs); a Healer\'s basic draws a free monster 18% of the time',
     range: 'tiles, ms, permille',
     touches: 'who takes damage in a party (the front hero takes 92 to 100% on nine of 14 grounds)', out: SURVIVE, f: ['C-TARGET'],
     tests: [['tests/hunt-core/party-defense.mjs', 'the tank holds']], testReads: ['CHALLENGE'],

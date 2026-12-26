@@ -1,0 +1,31 @@
+{
+ "description": "a single physical piece of fantasy equipment for an inventory bag, 32 px pixel art, one real object someone could hold or wear, instantly recognizable, solid volume with rich metallic depth: deep dark shadows on the lower right, narrow bright highlights only on the upper left edges, continuous dark outline, fills the icon corner to corner, no glow, no sparks, no halo, no floating bits, transparent background, nothing else appears in the frame",
+ "groups": {
+  "round3": {
+   "styles": [
+    "refs/snakeskin_gloves.png",
+    "refs/practice_grimoire.png",
+    "refs/roast_wolf.png",
+    "refs/archmage_gloves.png"
+   ],
+   "items": {
+    "wyvern_barb_crossbow": "a loaded crossbow seen from above, a thick wooden stock with a trigger and stirrup, two short bent bone limbs at the front with a taut string, a green wyvern stinger as the bolt",
+    "salted_lobster": "a whole red lobster with two big claws lying on a bed of coarse white salt in a shallow wooden tray",
+    "salted_shark": "a thick raw shark steak, pink gray meat with gray skin on the edge and a round bone, crusted with coarse white salt, on brown paper",
+    "rune_javelin": "a long throwing spear lying diagonal from corner to corner, a thin straight pale wood shaft with gold rings, a long sharp pointed four sided pale steel head with one small inlaid blue rune",
+    "death_roll_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, black leather cover with a silver skull fixed in the middle and iron corners, a red ribbon",
+    "runewood_grimoire": "a thick closed book seen at an angle, its spine on the left and the cream page edges visible, pale carved white wood cover with one large inlaid blue rune and gold corners",
+    "duskweave_gloves": "one violet gray woven cloth glove with five fingers, deep folds, silver stitching, a wide fringed open cuff with a small crescent button",
+    "warlock_gloves": "one dark crimson leather glove with five fingers lying diagonal, strong folds and highlights, a wide gold rimmed pointed open cuff with a black lining",
+    "eelskin_gloves": "a pair of slick dark blue eel leather gloves side by side, fingers down, thin yellow piping on the seams, wide open cuffs with a fin",
+    "drakehide_gloves": "one thick bright green scaled leather glove with five fingers ending in short ivory claws, dark green shadows, a row of spikes on the open cuff",
+    "scholar_gloves": "one dark green cloth glove with five fingers, ink stained finger tips, a gold rimmed folded open cuff with a small feather pinned on it",
+    "hall_fire_wand": "a short stubby magic wand lying diagonal, only two thirds as long as the frame, a thick carved red wood handle, a small black iron cage at the tip holding one glowing orange coal",
+    "chitin_gloves": "one brown orange beetle shell armored gauntlet with five clear jointed fingers, smooth large overlapping shell plates, an open cuff",
+    "wyvernhide_gloves": "one teal scaled leather glove with five fingers, a folded leathery wing flap along the wrist, an open cuff",
+    "samite_gloves": "a pair of long white silk evening gloves lying crossed, blue gray shadows in the folds, gold trimmed open cuffs",
+    "goldenroot_tea": "a simple brass teapot with a lid and a curved spout, a twisted yellow ginger like root beside it"
+   }
+  }
+ }
+}

@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/gear-use.mjs — WHAT A SQUARE OF GEAR SAYS IT IS (src/shell/gear-use.js; Tyler 2026-12-25: "we need to better show what is what with all this gear").
+//
+//   node tests/gear-use.mjs             the guard
+//   node tests/gear-use.mjs --selftest  every planted fault must be caught
+//
+//   GU-UP     the Upgrades group holds Equip Upgrades' own picks, no more and no fewer
+//   GU-WHO    a piece is For Other Heroes when it is another hero's best upgrade of its slot; a locked one never is
+//   GU-SPARE  Spare Gear is what Sell Spare Gear would sell less what another hero is marked for, and Sell All sells exactly the squares it shows
+//   GU-WHOLE  every copy in the bag stands in one group, none lost and none twice
+//   GU-SHUT   with a hero not opened yet nothing in Storage is called spare (played 2026-12-25: a mage's upgrade read as spare)
+//   GU-FRESH  a changed bag is read again on the next paint
+// ci-step: client-guards | Gear groups - each piece is an upgrade, another hero's, a choice or spare, and Sell All sells what it shows
+// ci-run: node tests/gear-use.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/gear-use.mjs --selftest
+// mutant-anchors: none — every mutant is planted in memory
+// Exit: 0 green · 1 red · 2 harness error.
+// ════════════════════════════════════════════════════════════════════════
+import * as Use from '../src/shell/gear-use.js';
+import { spareSaleOf } from '../src/shell/windows/all-heroes/sell.js';
+import { spareOf } from '../src/shell/loot-for.js';
+import { bagOf, rulesOf, shopOf } from '../src/session/item-sections.js';
+
+const J = JSON.stringify, SKILLS = Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((k) => [k, { level: 45, xp: 0 }]));
+const KIT = { weapon: 'steel_sword', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'iron_boots', gloves: 'steel_gauntlets' };
+const HELD = { steel_boots: 3, steel_boots_fine: 1, steel_platelegs_reinforced: 4, iron_helm: 2, iron_platebody: 5, steel_sword_true: 2, bronze_helm: 1 };
+const PRICES = Object.fromEntries(Object.keys(HELD).map((id) => [id, 10]));
+
+function hero(slot, equipment, inventory, o = {}) {
+  const s = { name: 'H' + slot, equipment, inventory, level: { xp: 1, level: 45, into: 0, need: 100 }, skills: SKILLS, bag_rules: { locked: o.locked || [], loot: {} }, shop: { offers: [], bids: PRICES }, bank: o.bank || {} };
+  return { slot, status: 'ready', read: (k) => s[k], record: { residue: {} }, s };
+}
+const world = (heroes, shut = []) => ({ character: heroes[0], peers: () => heroes, account: { notOpen: () => shut } });
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const ids = (l) => l.map((r) => r.id).sort().join();
+
+async function check(o) {
+  const out = [], ok = (c, m) => { if (!c) out.push(m); };
+  const one = hero(0, KIT, HELD), two = hero(1, { ...KIT, boots: 'steel_boots_fine', helmet: 'bronze_helm' }, {}), ctx = world([one, two]);
+  const read = o.read(ctx), g = o.groups(ctx, one, bagOf(one));
+  const picks = [...read.picks.get(one)].sort().join();
+  ok(picks && ids(g.up) === picks, 'GU-UP the group shows ' + ids(g.up) + ', the button puts on ' + picks);
+  ok(ids(g.who) === 'iron_helm', 'GU-WHO the bare-headed mate: For Other Heroes shows "' + ids(g.who) + '", want the Iron Helm');
+  ok(o.use(read, one, { id: 'iron_helm' }).hero === two, 'GU-WHO the Iron Helm is not marked for the mate');
+  const sale = spareOf(one, bagOf(one), rulesOf(one), shopOf(one), [one, two]).lines.filter((l) => !picks.split(',').includes(l.item) && l.item !== 'iron_helm').map((l) => l.item + '*' + l.qty).sort().join();
+  const shown = g.spare.map((r) => r.id + '*' + r.qty).sort().join(), sold = spareSaleOf(one, g.spare).lines.map((l) => l.item + '*' + l.qty).sort().join();
+  ok(sale.includes('iron_platebody*5'), 'GU-SPARE (CONTROL) Sell Spare Gear sells "' + sale + '"');
+  ok(shown === sale && sold === shown, 'GU-SPARE the group shows "' + shown + '", Sell All sells "' + sold + '", Sell Spare Gear "' + sale + '"');
+  const sum = {};
+  for (const r of [...g.up, ...g.who, ...g.keep, ...g.spare, ...g.rest]) sum[r.id] = (sum[r.id] || 0) + r.qty;
+  ok(Object.keys(HELD).every((id) => sum[id] === HELD[id]), 'GU-WHOLE the groups hold ' + J(sum) + ' of ' + J(HELD));
+
+  const lockedOne = hero(0, KIT, HELD, { locked: ['iron_helm', 'iron_platebody'] }), lg = o.groups(world([lockedOne, two]), lockedOne, bagOf(lockedOne));
+  ok(!/iron_helm|iron_platebody/.test(ids(lg.who) + ids(lg.spare)), 'GU-WHO a locked piece is offered: ' + ids(lg.who) + ' / ' + ids(lg.spare));
+
+  const bank = { iron_platebody: 1 }, host = hero(0, KIT, {}, { bank });
+  const open = world([host]), shut = world([host], [{ slot: 1 }]);
+  ok(o.use(o.read(open), null, { id: 'iron_platebody' }).use === 'spare', 'GU-SHUT (CONTROL) an outgrown body in Storage is not spare');
+  await tick();
+  ok(o.use(o.read(shut), null, { id: 'iron_platebody' }).use === 'keep', 'GU-SHUT a hero is not opened, and a piece in Storage is called spare');
+
+  one.s.inventory = { ...HELD, iron_platebody: 1 };
+  await tick();
+  ok(o.groups(ctx, one, bagOf(one)).spare.some((r) => r.id === 'iron_platebody' && r.qty === 1), 'GU-FRESH four sold, and the group still shows them');
+  return out;
+}
+
+const live = () => ({ read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups });
+const MUTANTS = [
+  ['GU-UP', 'an upgrade left among the choices', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, up: g.up.slice(1), keep: g.keep.concat(g.up.slice(0, 1)) }; }; }],
+  ['GU-WHO', 'a mate\'s upgrade sold as spare', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, who: [], spare: g.spare.concat(g.who) }; }; }],
+  ['GU-WHO', 'a lock not read', (o) => { o.groups = (ctx, cs, list) => Use.gearGroups(world(ctx.peers().map((h) => (h === cs ? Object.assign(h, { read: (k) => (k === 'bag_rules' ? { locked: [], loot: {} } : h.s[k]) }) : h))), cs, list); }],
+  ['GU-SPARE', 'the whole stack under Spare Gear', (o) => { o.groups = (ctx, cs, list) => { const g = Use.gearGroups(ctx, cs, list); return { ...g, spare: g.spare.concat(g.keep.slice(0, 1)) }; }; }],
+  ['GU-WHOLE', 'the kept copies of a split stack lost', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, keep: g.keep.filter((r) => !g.spare.some((s) => s.id === r.id)) }; }; }],
+  ['GU-SHUT', 'a hero not opened is passed over', (o) => { o.read = (ctx) => ({ ...Use.gearRead(ctx), all: true }); }],
+  ['GU-FRESH', 'the first read kept for good', (o) => { const had = new Map(); o.groups = (ctx, cs, list) => { if (!had.has(cs)) had.set(cs, Use.gearGroups(ctx, cs, list)); return had.get(cs); }; }],
+];
+
+const red = await check(live());
+if (red.length) { console.error('gear-use: RED\n  ' + red.join('\n  ')); process.exit(1); }
+let missed = 0;
+if (process.argv.includes('--selftest')) for (const [rule, name, plant] of MUTANTS) {
+  await tick();
+  const o = live();
+  plant(o);
+  if (!(await check(o)).some((l) => l.startsWith(rule + ' '))) { console.error('MISSED  ' + rule + ' ' + name); missed++; }
+}
+if (missed) process.exit(1);
+console.log('gear-use: the groups are Equip Upgrades\' and Sell Spare Gear\'s own answers, whole and fresh' + (process.argv.includes('--selftest') ? '; ' + MUTANTS.length + ' of ' + MUTANTS.length + ' planted faults caught' : ''));

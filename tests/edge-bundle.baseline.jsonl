@@ -337,6 +337,7 @@
 {"id":"e8fc81f5","on":"2026-12-24","fn":"hr-accrue","bytes":6394,"why":"death replays (the last half minute before a death, kept for the Hunt Report) and training heroes counted as in town"}
 {"id":"5b4744d5","on":"2026-12-24","fn":"hr-accrue","bytes":649,"why":"the Tower and the Catacombs count a hero's gear twice"}
 {"id":"a399ecef","on":"2026-12-25","fn":"hr-accrue","bytes":785,"why":"one pay rule for every ground: src/data/ground-rates.js (29 solved rows) and the lean on Level XP"}
+{"id":"cdd0b6d4","on":"2026-12-25","fn":"hr-accrue","bytes":1554,"why":"Strength on worn gear moves the blow on hunting grounds (src/core/strength-part.js) and critical hits are rolled"}
 {"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
 {"id":"04a4f2b6","on":"2026-12-25","fn":"hr-accrue","bytes":9012,"why":"The First Adventure: the Mill Cellar's five rooms and their three lessons at the doors, four new creatures, Raw Rat Meat and Roast Rat with their recipe"}
 {"id":"b348014f","on":"2026-12-25","fn":"hr-accrue","bytes":154,"why":"The Mill Cellar's doors refill the heroes' mana (pull-cycle.js, one line), so a lesson's ability can be cast in its room."}
@@ -344,3 +345,36 @@
 {"id":"c00e4c6b","on":"2026-12-25","fn":"hr-accrue","bytes":318,"why":"The tutorial's Talents door (pull-cycle.js pointWaits): the hunt waits for the first Talent Point to be spent, so the engine reads the hero's build at a lesson"}
 {"id":"2f048bcd","on":"2026-12-25","fn":"hr-accrue","bytes":141,"why":"a hunt saved on a ground since rebuilt (the Mill Cellar's five rooms) starts over instead of stopping: 141 bytes in combat-sim.js"}
 {"id":"f1dc89a7","on":"2026-12-25","fn":"hr-accrue","bytes":17,"why":"the two parts and the comb that left the Mill Cellar drop from their nearest kin: 17 bytes of drop rows"}
+{"id":"7f127eff","on":"2026-12-25","fn":"hr-accrue","bytes":848,"why":"the first armor set and the first Road Talents are felt: bareBp and firstStepBp, with their readers (owner 2026-12-25)"}
+{"id":"aace9a73","on":"2026-12-25","fn":"hr-accrue","bytes":641,"why":"the played pay table grew: a ground's pay past its last Level now falls over 40 Levels instead of a few, so more of its rows differ"}
+{"id":"8b4dd686","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"a few bytes more from the merge with the v0.3.49 set (f5e780636a)"}
+{"id":"e7666ba8","on":"2026-12-25","fn":"hr-accrue","bytes":232,"why":"gear counted again against a hunting ground's own kit, and Bold's deeper Depth rows (Tyler 2026-12-25)"}
+{"id":"78d2f03a","on":"2026-12-25","fn":"hr-accrue","bytes":3,"why":"the played pay table on stronger gear, 3 bytes"}
+{"id":"1c4b9199","on":"2026-12-25","fn":"hr-accrue","bytes":2,"why":"empty armor slots and the first Talents count in a blow (12-targets 43), on the joined gear and pay"}
+{"id":"34290dfc","on":"2026-12-25","fn":"hr-accrue","bytes":218,"why":"the starting grounds' bonus for the first pieces and Talents (12-targets 43)"}
+{"id":"5244afca","on":"2026-12-25","fn":"hr-accrue","bytes":909,"why":"Klappa's Klub: one Signature row and its drop, the hidden Grand Slam status, a row's own drop hours in the Signature roll, and an area move that counts the monsters it hit (1.1 KB)"}
+{"id":"1f5b1637","on":"2026-12-25","fn":"hr-accrue","bytes":7,"why":"the Signature roll's own-hours read, with a home that names none (8 bytes)"}
+{"id":"64d60847","on":"2026-12-25","fn":"hr-accrue","bytes":656,"why":"hr-accrue +656: the off-kind weapon share (prize-fit.js, loot-bands.js), the first weapons of the Thicket and Wickstead (base-drops.js)"}
+{"id":"743f9126","on":"2026-12-25","fn":"hr-accrue","bytes":36,"why":"hr-accrue +36: the rare weapon rows' hours, one decimal more each"}
+{"id":"d2baa360","on":"2026-12-25","fn":"hr-accrue","bytes":4,"why":"Wide Embers asks whether the ability lands a hit (Hush lands none)"}
+{"id":"8dc9f312","on":"2026-12-25","fn":"hr-accrue","bytes":427,"why":"translated page lines the engine carries but never says: sign-up limit, Music and the sound credit (v0.3.50, 0.4 KB; no engine deploy needed for them)"}
+{"id":"15beffdf","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"hr-accrue +15: off-kind weapon share on the merged tree"}
+{"id":"a1d5d9bc","on":"2026-12-25","fn":"hr-accrue","bytes":673,"why":"the Banded Scythe, Javelin and Grimoire: three rows, their stats and lines, and four weapon words"}
+{"id":"d92c249f","on":"2026-12-25","fn":"hr-accrue","bytes":78,"why":"The Shop's Level 10 shelf lists the Iron Hatchets, Oak Wand, Ironbound Shield and Oak Spellbook (four ids in supply-basics.js)."}
+{"id":"f9396fb7","on":"2026-12-25","fn":"hr-accrue","bytes":357,"why":"a cleared pack stays down until its lap ends (pull-cycle.js doneThisLap)"}
+{"id":"6c307ed3","on":"2026-12-25","fn":"hr-accrue","bytes":15,"why":"Gash on the axes' starting bar: one slot in ROLE_RULES (15 bytes)"}
+{"id":"e1397087","on":"2026-12-25","fn":"hr-accrue","bytes":112,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 112 bytes"}
+{"id":"1439f02e","on":"2026-12-25","fn":"hr-accrue","bytes":8,"why":"the character sheet's Damage and Protection count gear a second time, as the hunting ground's blow does (gearTwice, CS-G1, CS-G4): 120 bytes in all"}
+{"id":"ae227927","on":"2026-12-25","fn":"hr-accrue","bytes":38,"why":"Equip Upgrades counts gear as often as a hunt does (upgrade-pick.js, PC-5, PC-12)"}
+{"id":"c3d4977e","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: the runes line and the new weapons' rows in one bundle (+1 byte)"}
+{"id":"6ce4bc4b","on":"2026-12-25","fn":"hr-accrue","bytes":1749,"why":"two honest target rules in the combat engine: Targets in Range (what the ability reaches) beside Targets Hit, Target Resists Party, and Weak/Resists reading the weapon type as the damage does (2940)"}
+{"id":"77dee45f","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release: one more byte where the parts meet"}
+{"id":"5c96852a","on":"2026-12-25","fn":"hr-accrue","bytes":320,"why":"the engine leaves out a saved status it has no row for, so a hunt survives going back a release (under 400 bytes)"}
+{"id":"4eab0692","on":"2026-12-25","fn":"hr-accrue","bytes":1,"why":"the joined release with the saved-status fix: one byte where the parts meet"}
+{"id":"d0a82eef","on":"2026-12-25","fn":"hr-accrue","bytes":1396,"why":"Equip Upgrades (upgrade-pick.js) counts a Trait only for a hero who can use it, so a tank in a healing robe takes its platelegs at a Start too"}
+{"id":"490eac05","on":"2026-12-25","fn":"hr-accrue","bytes":292,"why":"a Start (company_wear) weighs a worn Rare's Traits whole, whoever wears it; only a press reads them by role: 0.3 KB in upgrade-pick.js"}
+{"id":"3eb79994","on":"2026-12-25","fn":"hr-accrue","bytes":118,"why":"upgrade-pick.js: Equip Upgrades counts the Defense a Rare's rarity adds (118 bytes; a Start hands over no free Rare)"}
+{"id":"b83bda5f","on":"2026-12-25","fn":"hr-accrue","bytes":480,"why":"a tank's Challenge renews the shooters it holds (targeting.js renewable, monster-roles.js wanders): the old Hold Fast's place"}
+{"id":"802bdd45","on":"2026-12-25","fn":"hr-accrue","bytes":27,"why":"only the holding tank renews"}
+{"id":"1f906932","on":"2026-12-25","fn":"hr-accrue","bytes":676,"why":"the tank's Challenge renews a shooter it holds (Tyler's yes, 2026-12-25): one rule in targeting.js and its reader in monster-roles.js"}
+{"id":"58551c08","on":"2026-12-25","fn":"hr-accrue","bytes":28,"why":"Haul In pays on what a Challenge holds on (2026-12-25)"}

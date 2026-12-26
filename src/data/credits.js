@@ -9,8 +9,9 @@
 //   ICON_LICENSE     the licence the site gives every icon (CC BY 3.0) and the credit it asks for ("Icons made by {author}.
 //                    Available on https://game-icons.net")
 //   FONTS            the self-hosted faces (assets/fonts) and their SIL OFL 1.1 files, published beside them
+//   MUSIC            the music's tracks and who made them
 //   LIBRARIES        the third-party code bundled under src/vendor/; their full licence texts are legal/THIRD_PARTY_NOTICES.txt
-// Hand-drawn glyphs (src/data/glyphs-extra.js), the sound effects (assets/audio/CREDITS.md, made in code) and the World's art are
+// Hand-drawn glyphs (src/data/glyphs-extra.js), the sounds (assets/audio/CREDITS.md: public-domain recordings, no credit asked) and the World's art are
 // Hearthrise's own and need no row. PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -77,5 +78,11 @@ export const LIBRARIES = Object.freeze([
     copyright: 'Copyright (c) 2018 Contributors (https://github.com/rrweb-io/rrweb/graphs/contributors)', url: 'https://github.com/rrweb-io/rrweb' }),
   Object.freeze({ name: 'Sentry JavaScript SDK (browser, captureConsole)', version: '11.4.0', file: 'src/vendor/sentry-browser-11.4.0.min.js', license: 'MIT',
     copyright: 'Copyright (c) 2012 Functional Software, Inc. dba Sentry', url: 'https://github.com/getsentry/sentry-javascript' }),
+]);
+/** The music (src/data/music.js), public domain (CC0); The Cynic Project asks to be named. The recordings under the sounds: assets/audio/CREDITS.md. */
+export const MUSIC = Object.freeze([
+  Object.freeze({ name: 'A New Town', by: 'The Cynic Project (cynicmusic.com, pixelsphere.org)', url: 'https://opengameart.org/content/a-new-town-rpg-theme' }),
+  Object.freeze({ name: 'The Old Tower Inn', by: 'RandomMind', url: 'https://opengameart.org/content/medieval-the-old-tower-inn' }),
+  Object.freeze({ name: 'Exploration', by: 'RandomMind', url: 'https://opengameart.org/content/medieval-exploration' }),
 ]);
 export const NOTICES_FILE = 'legal/THIRD_PARTY_NOTICES.txt';

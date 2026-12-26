@@ -6,7 +6,7 @@
   "source": "rat_king_clan.png",
   "pixellab": {
     "tool": "generate_8_rotations_v3, animate_with_text_v3",
-    "image": "gen-2026-12-25-icons/moves/rat_king_clan"
+    "image": "gen-2026-12-25-icons/moves/rat_king_plain"
   },
   "anchor_px": [
     64,
@@ -109,5 +109,5 @@
       }
     }
   ],
-  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/rat_king_clan); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/rat_king_plain); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

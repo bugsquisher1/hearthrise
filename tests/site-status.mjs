@@ -183,7 +183,8 @@ async function check(root) {
         ok('SS-6', heard.length === 2 && heard[0] === '{"ui":"iron"}' && heard[1] === null, 'every answer must be handed on, a failed one as null: ' + JSON.stringify(heard));
         /* a slow answer (2 s): a browser that never heard the team waits for it and starts in the new interface; one that did starts at once in what it was told */
         const { startWith } = await import(pathToFileURL(join(root, 'src/app/site-notice.js')).href + '?t=' + Math.random()), { skinPicked, COMPUTER_QUERY } = await import(pathToFileURL(join(root, 'src/render/ui-skin.js')).href);
-        for (const [told, want] of [['', '2000 iron'], ['iron', '700 iron']]) {
+        /* no answer within the wait: a first visit starts in the new interface all the same (outside audit 2026-12-25) */
+        for (const [told, want, slow] of [['', '2000 iron'], ['iron', '700 iron'], ['', '2500 iron', true], ['off', '700 ', true]]) {
           const keep = new Map(told ? [['hr-ui-team', told]] : []), w = fakeDoc().win, due = [], real = globalThis.fetch;
           let began = null, answer = null;
           Object.assign(w, { location: { search: '' }, matchMedia: (q) => ({ matches: q === COMPUTER_QUERY }), setTimeout: (f, ms) => { due.push([ms, f]); }, HearthriseStorage: { get: (k) => keep.get(k) || null, set: (k, v) => keep.set(k, v), remove: (k) => keep.delete(k) } });
@@ -192,9 +193,9 @@ async function check(root) {
           try {
             let at = 0;
             startWith(w, () => {}, () => { began = began || at + ' ' + skinPicked(w); });
-            for (at = 100; at <= 3000; at += 100) { for (const [ms, f] of due) if (ms === at) f(); if (at === 2000) answer(); await tick(); }
+            for (at = 100; at <= 3000; at += 100) { for (const [ms, f] of due) if (ms === at) f(); if (at === 2000 && !slow) answer(); await tick(); }
           } finally { globalThis.fetch = real; }
-          ok('SS-6', began === want, 'a page that ' + (told ? 'heard the team before' : 'never heard the team') + ' started at ' + began + ' on an answer that took 2 s, want ' + want);
+          ok('SS-6', began === want, 'a page that ' + (told ? 'heard the team before' : 'never heard the team') + ' started at ' + began + (slow ? ' on no answer' : ' on an answer that took 2 s') + ', want ' + want);
         }
       } finally { rmSync(at, { recursive: true, force: true }); }
     });
@@ -227,6 +228,7 @@ const MUTANTS = [
   ['a test of today\'s windows is played in the new interface (SS-7)', 'tools/site-status.mjs', ' && !ofToday(test)', ''],
   ['a guard\'s world serves the live switch (SS-7)', 'tools/qa/local-world.mjs', "held && rel === 'status.json' ? testStatus() : ", ''],
   ['a slow first visit draws today\'s interface (SS-6)', 'src/app/site-notice.js', 'heardBefore(win) ? TEAM_WAIT_MS : FIRST_WAIT_MS', 'TEAM_WAIT_MS'],
+  ['a first visit no answer reached draws today\'s interface (SS-6)', 'src/app/site-notice.js', "    if (!heard && !heardBefore(win)) heardTeam(win, 'iron');\n", ''],
   ['the page never hears the switch (SS-6)', 'src/app/site-notice.js', '        if (o.heard) o.heard(text);\n', ''],
 ];
 

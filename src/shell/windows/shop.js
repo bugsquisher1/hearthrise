@@ -63,7 +63,8 @@ import { heroGroundOf } from '../widgets/first-target.js';
 import { holdAsks, leaveAsks } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
-import { sellPiece } from '../../session/piece-intents.js';
+import { REFUSAL_WORDS } from '../../data/refusal-words.js';
+import { sellPiece, lockPieces } from '../../session/piece-intents.js';
 import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
 import { paneDoor } from '../window-door.js';
 import { uiIron } from '../../render/ui-skin.js';
@@ -250,7 +251,7 @@ export function pieceSales(cs) {
   const sec = piecesOf(cs);
   if (!sec) return { pieces: [], left: 0 };
   return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,
-    why: p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null })) };
+    why: p.locked ? REFUSAL_WORDS.item_locked : p.sell === null ? t('bag.piece_store_none') : sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null })) };
 }
 
 /** A Rare's line on the Sell tab: its Traits, then its real item Level (piece-words.js levelWords), never "Item Level 0" (critic 2026-12-21 P2-5). Pure. */
@@ -271,12 +272,13 @@ function patchPieceSales(root, st, ctx, sales) {
     patch: (li, s) => {
       text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
       /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
-      text(li.querySelector('small'), pieceLine(s.piece));
+      text(li.querySelector('small'), pieceLine(s.piece) + (s.piece.locked ? t('town.locked') : ''));
       const b = li.querySelector('button');
       /* off for a rule, the button says which (say-why SW-2), as the bag's own Sell does */
-      text(b, s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));
-      prop(b, 'disabled', sc.pending || !!s.why);
-      attr(b, 'data-off-why', s.why);
+      text(b, s.piece.locked ? t('controls.unlock') : s.why || t('shop.piece_sell_for', { gold: gold(s.price) }));   // locked, the press unlocks it (2950-rare-lock.sql)
+      attr(b, 'data-hs-act', s.piece.locked ? 'unlock-piece' : 'sell-piece');
+      prop(b, 'disabled', sc.pending || (!!s.why && !s.piece.locked));
+      attr(b, 'data-off-why', s.piece.locked ? null : s.why);
     },
   });
 }
@@ -476,6 +478,11 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     const s = pieceSales(cs).pieces.find((x) => x.piece.id === el.getAttribute('data-piece'));
     sc.confirm = s && !s.why ? { piece: s.piece.id, total: s.price } : null;
     repaint();
+    return true;
+  }
+  if (action === 'unlock-piece') {
+    const s = pieceSales(cs).pieces.find((x) => x.piece.id === el.getAttribute('data-piece'));
+    if (s && s.piece.locked) runIntent(sc, repaint, () => lockPieces(ctx.account, cs, [s.piece], false), t('satchel.unlocking'), null, cs);
     return true;
   }
   if (action === 'confirm-yes' && sc.confirm && sc.confirm.piece) {

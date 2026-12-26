@@ -19,6 +19,8 @@ const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const PCT = Object.freeze({ self_hp_pct: ['health', 'ironhud.health_now'], self_mana_pct: ['mana', 'ironhud.mana_now'], party_hp_pct: ['party', 'ironhud.what_party'], ally_hp_pct: ['ally', 'ironhud.what_ally'] });
 /* the share a percent condition reads, when the bar has a name for it (an ally picked by role has none) */
 const pctOf = (c) => (Object.hasOwn(PCT, c.metric) && ['lt', 'lte', 'gt', 'gte'].includes(c.op) && !(c.metric === 'ally_hp_pct' && c.subject && c.subject !== 'lowest') ? PCT[c.metric] : null);
+/* the two counts of targets: in range of the hero, and hit by one cast */
+const HITS = Object.freeze({ enemies_in_range: ['ironhud.when_targets', 'ironhud.w_targets', 'ironhud.targets'], enemies_in_aoe: ['ironhud.when_hits', 'ironhud.w_hits', 'ironhud.hits'] });
 const under = (c) => String(c.subject || 'under_50').replace('under_', '');
 
 /** A line of the Status block: `tone` 'wait' | 'loss' | 'mana' | ''. */
@@ -32,7 +34,7 @@ export function whenWords(c) {
   const p = pctOf(c);
   if (p) return t('ironhud.is_' + c.op, { what: t('ironhud.what_' + p[0]), n: c.value });
   if (c.metric === 'allies_below' && c.op === 'gte') return t('ironhud.when_heroes', { n: c.value, pct: under(c) });
-  if (c.metric === 'enemies_in_aoe' && c.op === 'gte') return t('ironhud.when_area', { n: c.value });
+  if (HITS[c.metric] && c.op === 'gte') return t(HITS[c.metric][0], { n: c.value });
   return upper(conditionTip(c));
 }
 
@@ -56,7 +58,7 @@ function waitRow({ c, now }) {
   const p = pctOf(c), row = (label, v) => (v === null || v === undefined ? '' : IK.row(label, v)), says = (what) => line(t('ironhud.wait_for', { what }), 'wait');
   if (p) return says(t(OP_WORDS[c.op], { what: t('ironhud.what_' + p[0]), n: c.value })) + row(t(p[1]), now === null ? null : now + '%');
   const n = c.op === 'gt' ? c.value + 1 : c.value, least = c.op === 'gte' || c.op === 'gt';
-  if (c.metric === 'enemies_in_aoe' && least) return says(t('ironhud.w_targets', { n, count: n })) + row(t('ironhud.targets'), now);
+  if (HITS[c.metric] && least) return says(t(HITS[c.metric][1], { n, count: n })) + row(t(HITS[c.metric][2]), now);
   if (c.metric === 'allies_below' && least) return says(t('ironhud.w_heroes', { n, count: n, pct: under(c) })) + row(t('ironhud.heroes_low', { pct: under(c) }), now);
   if (c.metric === 'in_fight' && c.value === true) return says(t('ironhud.w_combat'));
   return IK.row(t('ironhud.wait_other'), whenWords(c), { cls: 'hi-st-wait' });

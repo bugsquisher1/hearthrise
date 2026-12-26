@@ -120,7 +120,7 @@ export function patchAction(host, ctx, v, lastTab) {
   markup(host.querySelector('.cfa-tabs'), tabsHtml(q.tab, q.shown, v.all));
   const onBar = new Set(q.wires.filter((w, i) => w && i !== s.open).map((w) => keyOf(w.action)));
   patchList(list, ctx, { tab: q.tab, shown: q.shown, groups: q.strip.lanes, worn: q.facts.worn, pick: keyOf(d.action), onBar, empty: q.table.empty });
-  const w = whenHtml(d, { risk: q.risk, note: q.note, bad: s.error && Number.isInteger(s.error.condition) ? s.error.condition : null });
+  const w = whenHtml(d, { risk: q.risk, note: q.note, bad: s.error && Number.isInteger(s.error.condition) ? s.error.condition : null, discipline: q.set.discipline });
   prop(host.querySelector('.cfa-when'), 'hidden', !d.action.id);
   markup(host.querySelector('.cfa-when-h'), w.head);
   markup(host.querySelector('.cfa-when ol'), w.list);
@@ -244,7 +244,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (action === 'cfg-f' && ev.type === 'change' && hit.getAttribute('data-f') === 'value') {
     /* a typed value is kept inside its test's range, and the box says what was kept */
     const c = s.draft.conditions[Number(hit.getAttribute('data-i'))];
-    if (c && metricOf(c).range) hit.value = String(/\d/.test(hit.value) ? within(c, hit.value) : c.value);
+    if (c && metricOf(c).range) hit.value = String(/\d/.test(hit.value) ? within(c, hit.value, s.draft.action) : c.value);
     return undefined;
   }
   if (action !== 'cfg' || ev.type !== 'click') return undefined;

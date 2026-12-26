@@ -48,7 +48,7 @@ import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
 import { MONSTER_CLASSES } from '../data/monster-classes.js';
-import { t } from '../render/player-text.js'; import { ironStat, levelSwap } from './iron-stats.js';
+import { t } from '../render/player-text.js'; import { ironStat, defenseOf, levelSwap } from './iron-stats.js';
 import { weightOf, banePctOf } from '../core/upgrade-pick.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { isRareRow, isRareItem } from '../core/rare-items.js';
@@ -309,7 +309,7 @@ export const storeSpent = (shop, id) => !!(shop && shop.store && shop.store.good
 /** The lines one sale may carry (edge-intents.js EDGE_LIMITS.sellLines, the engine's MAX_SELL_LINES); the summary's Sell step takes one sale's worth. */
 export const SELL_LINES_MAX = 64;
 /* Worth keeping against what is worn: an empty slot it could fill, or a higher tier than the piece there (an item with no tier: the safe side). */
-function aboveWorn(id, worn) {
+export function aboveWorn(id, worn) {
   const it = ITEMS[id];
   if (!Number.isInteger(it.tier)) return true;
   return expandItemSlot(it.slot).some((s) => { const w = worn && worn[s] ? ITEMS[worn[s]] : null; return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });
@@ -323,13 +323,13 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter
  * piece, a higher tier than the piece worn in that slot, the start kit, a chest's find (soldByHand), or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
- * bag (the server's inventory). `o.kit`: the start kit's gear goes too (Sell spare gear, from KIT_SPARE_LEVEL on). `worn`: equipmentOf. Ids, in the bag's order. Pure.
+ * bag (the server's inventory). `o.kit`: the start kit's gear goes too (from KIT_SPARE_LEVEL on). `o.over`: only copies over what is kept (loot-for.js spareOf), so an upgrade's extras go too. `worn`: equipmentOf. Ids, in the bag's order. Pure.
  */
 export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && (!isStartKit(r.id) || (!!o && !!o.kit)) && !soldByHand(r.id) && !rare(r.id) && ((!!o && !!o.over) || (!wanted.has(r.id) && !aboveWorn(r.id, worn)))
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 
@@ -406,19 +406,19 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The three damage numbers say where they count: on the open
-   grounds a weapon's blow comes from its item Level alone (src/core/hunt/amount.js; systems audit 2026-12-22, tests/item-truth.mjs). */
+/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The Strengths: src/core/strength-part.js. Ammo's counts against a called boss alone. */
 const STATS = Object.freeze([
-  ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
-  ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],
-  ['magicAtkB', t('shell.magic_accuracy')], ['magicStrB', t('shell.magic_damage')],
+  ['atkB', t('shell.melee_accuracy')], ['strB', t('bag.iv_strength')], ['defB', t('shell.defense')],
+  ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('bag.iv_ranged_str')],
+  ['magicAtkB', t('shell.magic_accuracy')], ['magicStrB', t('bag.iv_magic_str')],
   ['critB', t('shell.critical_chance'), 'pct'], ['mightPm', t('shell.damage_healing'), 'more'], ['steadyPm', t('shell.damage_taken'), 'cut'],
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's) */
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
 
 /* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Medium armor" on the plan). */
-const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
+const AMMO_STR = Object.freeze({ strB: t('shell.melee_damage'), rangeStrB: t('shell.ranged_damage'), magicStrB: t('shell.magic_damage') });
+const statLabel = (it, k, label) => { if (it.slot === 'ammo' && AMMO_STR[k]) return AMMO_STR[k]; const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
@@ -440,12 +440,12 @@ export function baneKindName(cls) {
 const baneValue = (it, cls) => (it ? banePctOf(baneMultFor(cls, baneIndex({ piece: 'it' }, { it }))) / 100 : 0);
 const baneLabel = (cls) => t('item.stat_bane', { kind: baneKindName(cls) });
 
-/** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). */
-export function statLines(id) {
+/** An item's stats as [{ key, label, value, text }] (non-zero only): the ladder's numbers, then its own attribute (a resistance, a bane). `piece`: the Rare it is, or null. */
+export function statLines(id, piece = null) {
   const it = ITEMS[id];
   const out = [];
   for (const [k, label, kind] of STATS) {
-    const v = statValue(it, k);
+    const v = k === 'defB' ? defenseOf(id, piece) : statValue(it, k);
     if (!v) continue;
     out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(v)) : kind === 'more' ? cutWords(Math.abs(v)) : Math.abs(v)) });   // a loss takes the true minus sign (language guide §4; play-through 2026-12-22: the Rare card's "-1")
   }
@@ -464,19 +464,19 @@ export function statLines(id) {
     a whole gain or a whole loss (Kingstooth against the Iron Sword: "+7% Damage to Vermin monsters").
     `p` { piece, worn }: the Rare `id` is and the Rare worn there, each its row or null: what a rarity, or a Tower weapon's own row, adds stands in
     no stat, so where the two differ the step in item Level is said first (./iron-stats.js levelSwap). */
-export function compare(id, worn, hero, p = {}) {
+export function compare(id, worn, hero, p = /** @type {any} */ ({})) {
   const a = ITEMS[id], b = worn ? ITEMS[worn] : null;
   const out = /** @type {any[]} */ (levelSwap(id, worn, p));
   for (const [k, label, kind] of STATS) {
     /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */
     if (k === 'defB' && a && b && statLabel(a, k, label) !== statLabel(b, k, label)) {
-      const va = statValue(a, k), vb = statValue(b, k);
+      const va = defenseOf(id, p.piece), vb = defenseOf(worn, p.worn);
       if (va) out.push({ label: statLabel(a, k, label), delta: va, text: '+' + va });
       if (vb) out.push({ label: statLabel(b, k, label), delta: -vb, text: '−' + vb });
       continue;
     }
-    const d = statValue(a, k) - statValue(b, k);
+    const d = k === 'defB' ? defenseOf(id, p.piece) - (b ? defenseOf(worn, p.worn) : 0) : statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
     out.push({ key: k, label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : kind === 'more' ? cutWords(Math.abs(d)) : Math.abs(d)) });
   }

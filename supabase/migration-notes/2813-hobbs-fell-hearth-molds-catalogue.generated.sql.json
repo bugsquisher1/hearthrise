@@ -1,9 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (2026-12-24, claude/project-thread-49qmae; tools/gen-hearth-molds.mjs): Hobb's Fell's five monster parts and its ground join the Hearth Mold's lists, for 2670 is applied by then and never runs again. Every other row is written over with its own values. After 2812 and 2672. EDGE-ORDER: after. No player row.",
-  "cuts": {
-    "hr_mold_parts": [
-      "hive_wasp_stinger",
-      "sticky_core"
-    ]
-  }
+  "note": "APPLIED 2026-12-25 by the Coordinator (v0.3.49, 13:15 UTC, by the release tool; landed bodies read back). Was: STAGED, NOT APPLIED (2026-12-24, claude/project-thread-49qmae; tools/gen-hearth-molds.mjs): Hobb's Fell's five monster parts and its ground join the Hearth Mold's lists, for 2670 is applied by then and never runs again. Every other row is written over with its own values. After 2812 and 2672. EDGE-ORDER: after. No player row."
 }

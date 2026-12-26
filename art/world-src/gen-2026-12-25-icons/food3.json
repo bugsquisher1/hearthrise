@@ -1,0 +1,59 @@
+{
+ "description": "a single food or drink icon for an inventory bag, 32 px pixel art, appetizing and full of character, one bold unmistakable silhouette that fills the icon corner to corner, recognizable even in grayscale, bold dark outline, bright highlights against deep shadows, warm saturated colours, few flat colours, no tiny detail, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "shop": {
+   "styles": [
+    "cooked_trout",
+    "roast_wolf",
+    "bear_steak",
+    "cooked_shrimp"
+   ],
+   "items": {
+    "salted_shrimp": "five curled pink shrimp piled in a small open wooden box of coarse white salt",
+    "salted_trout": "two dried split silver trout tied together at the tails with a thick twine bow, salt crystals on them",
+    "salted_lobster": "a small open wooden barrel full of white salt with a big red lobster claw and tail sticking out of the top",
+    "salted_swordfish": "a thick pink swordfish steak half wrapped in brown paper tied with string, the long pointed bill sticking out",
+    "salted_shark": "a big dark red slab of dried shark meat with a gray fin still on it, hanging from an iron meat hook, white salt crust",
+    "new_sausages": "a plump string of four linked brown sausages tied with twine",
+    "new_black_bread": "a round dark loaf of rye bread with a cross cut on top, a thick slice cut away showing the crumb",
+    "new_cheese": "a big yellow wedge of cheese with holes and a red wax rind",
+    "new_ham": "a whole smoked ham with a string net and a bone end, one slice cut off showing pink meat",
+    "new_pork_pie": "a tall golden raised meat pie with a crimped crust and a wedge missing showing the filling",
+    "thin_turnip_juice": "a small plain clay cup of pale milky juice with a round purple and white turnip slice on the rim",
+    "thin_carrot_juice": "a rough wooden mug of orange juice with a whole small carrot and its green top sticking out",
+    "thin_tomato_juice": "a round glass flask of red juice stopped with a cloth rag, a small tomato tied to its neck",
+    "thin_pumpkin_cider": "a drinking flask made of a small dried orange gourd with a wooden stopper and a cord",
+    "thin_goldenroot_tea": "a dented tin cup of yellow tea with steam curling up and a knobbly golden root across the top",
+    "thin_emberfruit_cordial": "a squat dark stone bottle with a glowing red orange berry on the cork and one glowing crack"
+   }
+  },
+  "crafted": {
+   "styles": [
+    "cooked_trout",
+    "roast_wolf",
+    "bear_steak",
+    "cooked_shrimp"
+   ],
+   "items": {
+    "turnip_juice_a": "a tall curved glass of creamy white and violet juice, swirling fast, with a whole purple turnip and long green leaves blown back like wings",
+    "turnip_juice_b": "a fancy glass bottle with small white wings, pale violet juice inside, a turnip shaped stopper",
+    "carrot_juice_a": "a tall glass of bright orange juice with a big splash whirling out of the top, two crossed carrots behind it",
+    "carrot_juice_b": "a bright orange bottle shaped like a giant carrot with green leaves as the stopper, golden shine",
+    "tomato_juice_a": "a heavy iron rimmed tankard overflowing with thick bright red juice, a crushed tomato bursting on top",
+    "tomato_juice_b": "a red glass bottle shaped like a clenched fist, a green tomato stalk as the stopper",
+    "pumpkin_cider_a": "a whole hollowed orange pumpkin used as a steaming bowl of golden cider, a wooden ladle and a cinnamon stick in it",
+    "pumpkin_cider_b": "a big round orange pumpkin shaped jug with a handle, golden cider foaming over the top, warm steam heart shape",
+    "goldenroot_tea_a": "an ornate golden teapot with a long curved spout, steam rising in a spiral",
+    "goldenroot_tea_b": "an hourglass shaped golden glass bottle full of glowing amber tea, a twisted golden root around it",
+    "emberfruit_cordial_a": "a tall black iron goblet of burning red orange drink, flames rising from it, a glowing fruit on the rim",
+    "emberfruit_cordial_b": "a round glass bottle holding living fire, orange flames bursting from its neck, black iron claws around it",
+    "cooked_frostfin": "a pale blue whole fish on a bed of crushed ice on a round dark plate, long icicles hanging from its fins",
+    "cooked_goldgill": "a shining golden fish steak with grill marks and a slice of lemon, glowing edges",
+    "cooked_swordfish": "a whole grilled swordfish with a long sharp bill, skewered diagonally like a sword, crisp golden skin",
+    "cooked_moonfish": "a round silver fish fillet curved into a crescent moon shape on a dark blue plate, tiny stars of salt",
+    "raw_rat_meat": "a small raw red haunch of meat with a long thin pink rat tail still attached",
+    "roast_rat": "a whole roasted golden brown rat on a wooden skewer, long curled crisp tail, little feet up"
+   }
+  }
+ }
+}

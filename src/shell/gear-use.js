@@ -1,0 +1,153 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/gear-use.js — WHAT EACH PIECE OF GEAR IS TO THE ACCOUNT: an upgrade here, one for another hero, one to compare, or spare.
+//
+// Tyler 2026-12-25: "we need to better show what is what with all this gear". Four bags held rows of gray boots, and nothing on a square said which
+// were an upgrade, whose, or which could go. The game knew: this file asks the rules that already press the buttons and never makes one of its own.
+//   up      Equip Upgrades would put it on this hero (upgrade-line.js upgradeOf), so the group and the button count the same pieces
+//   who     the best upgrade of a slot for ANOTHER hero, over all that hero's own Equip Upgrades finds (loot-for.js judgeFor)
+//   spare   Sell Spare Gear would sell it (loot-for.js spareOf), so many of the stack
+//   keep    the rest: a trade, a tie, a Level not met, a locked stack, another armor's piece worth its place
+//   upgradesFor(cs)              Equip Upgrades' plan          gearRead(ctx)   one read of the account, kept while its sections stand
+//   gearGroups(ctx, cs, list)    a bag's stacks in those four, then what is no gear
+//   useOfSquare(read, cs, x)     one square's use and the hero it is for, for the marks (widgets/gear-marks.js)
+//   upgradesWaiting(ctx)         how many squares are an upgrade for someone: View Upgrades shows while there is one
+//   askUpgrades() / takeUpgradesAsked()   View Upgrades was pressed, so All Heroes opens on its Gear tab, once
+// Display only: every press is judged by the server.
+// ════════════════════════════════════════════════════════════════════════
+import { ITEMS } from '../data/items.js';
+import { baseOfCut } from '../data/gear-cuts.js';
+import { expandItemSlot } from '../data/gathering.js';
+import { itemLevelOf } from '../core/hunt/danger.js';
+import { bagOf, bankOf, equipmentOf, presetsOf, roleOf, rulesOf, shopOf, skillsOf } from '../session/item-sections.js';
+import { freePiecesOf, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { huntGear } from './gear-gate.js';
+import { upgradeOf } from './widgets/upgrade-line.js';
+import { itemOf, rowsFor } from './item-verdicts.js';
+import { judgeFor, spareOf } from './loot-for.js';
+
+/** The worn slots in the order a hero is read. */
+const SLOTS = Object.freeze(['weapon', 'shield', 'helmet', 'cape', 'body', 'gloves', 'belt', 'pants', 'boots', 'necklace', 'earrings', 'ring1']);
+
+/** Is it a piece a hero wears (ammunition is a supply)? */
+export const isGear = (id) => { const it = ITEMS[id]; return !!it && !!it.slot && it.slot !== 'ammo'; };
+/** The Item Level a square says: a Rare's with its bonus. */
+/** A count's words on an iron square: beside an Item Level it says it is a count (×3). In the text, not the stylesheet, so a copy or a screen reader has it too. */
+export const countWords = (gear, words) => (gear && words ? '×' + words : words);
+export const gearLevel = (id, piece = null) => (piece ? itemOf(piece).il : isGear(id) ? itemLevelOf(ITEMS[id]) || 0 : 0);
+const slotRank = (id) => { const all = expandItemSlot(ITEMS[id].slot), i = SLOTS.findIndex((k) => all.includes(k)); return i < 0 ? SLOTS.length : i; };
+/** Gear slot by slot, the highest Item Level first and the plain piece before its cuts; what is no gear keeps its order, last. */
+export function bySlot(list) {
+  const gear = list.filter((r) => isGear(r.id)), cut = (id) => Number(baseOfCut(id) !== id);
+  return gear.sort((a, b) => slotRank(a.id) - slotRank(b.id) || gearLevel(b.id) - gearLevel(a.id) || cut(a.id) - cut(b.id)).concat(list.filter((r) => !isGear(r.id)));
+}
+
+const heroesIn = (ctx) => (typeof ctx.peers === 'function' ? ctx.peers() : [ctx.character]).filter((c) => c && c.status !== 'closed' && c.record).sort((a, b) => a.slot - b.slot);
+const lockedOn = (cs, id) => { const r = rulesOf(cs); return !!r && r.locked.has(id); };
+
+/** Equip Upgrades' plan for a hero, or null before the server has said what it wears. */
+export const upgradesFor = (cs) => (equipmentOf(cs) ? upgradeOf(cs) : null);
+
+/* the best piece of the account for each slot of `cs` that lies in another hero's bag or in Storage: [{ id }], each over what it wears and what its own
+   Equip Upgrades would put there. Read from the top Item Level down and stopped at the first that is an upgrade, so a bag of spares costs nothing */
+function wantedBy(cs, plan, loose) {
+  const eq = equipmentOf(cs) || {}, own = new Set((bagOf(cs) || []).map((r) => r.id)), out = [], done = new Set();
+  const worn = (k) => (eq[k] ? gearLevel(eq[k], wornPieceOf(cs, k) || null) : 0);
+  const planned = new Map(plan ? plan.picks.map((p) => [p.slot, gearLevel(p.id)]) : []);
+  for (const id of loose) {
+    if (own.has(id)) continue;
+    const il = gearLevel(id), open = expandItemSlot(ITEMS[id].slot).filter((k) => !done.has(k) && !planned.has(k) && il >= worn(k));
+    const better = expandItemSlot(ITEMS[id].slot).filter((k) => !done.has(k) && planned.has(k) && il > planned.get(k));
+    if (!open.length && !better.length) continue;
+    const j = judgeFor(cs, id);
+    if (!j || j.verdict !== 'upgrade' || !open.concat(better).includes(j.slot)) continue;
+    done.add(j.slot);
+    out.push(id);
+  }
+  return out;
+}
+
+let kept = { key: '', read: null }, now = null;
+/**
+ * ONE READ OF THE ACCOUNT, kept while its bags, worn sets, Levels, locks, Storage and Rares stand. A window paints some 200 squares in one go and nothing
+ * lands in between, so one paint asks once whether they still stand.
+ * @returns {{ heroes: any[], all: boolean, plans: Map<any, any>, picks: Map<any, Set<string>>, who: Map<string, any>, spare: Map<any, Map<string, number>> }}
+ *   `picks`: each hero's own picks (item ids, and a Rare's own id); `who`: item id or Rare id -> the hero it is the best upgrade for; `spare`: per hero, item -> copies
+ */
+export function gearRead(ctx) {
+  if (now && now.ctx === ctx && now.cs === ctx.character) return now.read;
+  const read = readAll(ctx);
+  now = { ctx, cs: ctx.character, read };
+  queueMicrotask(() => { now = null; });
+  return read;
+}
+function readAll(ctx) {
+  const heroes = heroesIn(ctx), bank = bankOf(ctx.character) || [], rares = freePiecesOf(ctx.character).concat(storedPiecesOf(ctx.character));
+  const shop = (cs) => { const s = shopOf(cs); return s ? [...s.bids] : null; };
+  /* a hero this page has not opened is not judged, so nothing in Storage is called spare or out of reach before all are */
+  const all = !(ctx.account && typeof ctx.account.notOpen === 'function' && ctx.account.notOpen().length);
+  const key = JSON.stringify([all, bank, rares, heroes.map((h) => { const r = rulesOf(h); return [h.slot, equipmentOf(h), bagOf(h), (levelOf(h) || {}).level, skillsOf(h), roleOf(h), presetsOf(h), !!huntGear(h), r && [[...r.locked], r.loot], shop(h)]; })]);
+  if (kept.key === key && kept.read.heroes.every((h, i) => h === heroes[i])) return kept.read;
+  const plans = new Map(heroes.map((h) => [h, upgradesFor(h)])), picks = new Map(heroes.map((h) => [h, new Set((plans.get(h) ? plans.get(h).picks : []).map((p) => p.piece || p.id))]));
+  const loose = [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
+  const top = bySlot(loose.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a)), who = new Map();
+  for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) if (!who.has(id)) who.set(id, h);
+  /* a free Rare: the hero whose Equip Upgrades takes it, else the one Item Details recommends it for */
+  for (const p of rares) {
+    const taker = heroes.find((h) => picks.get(h).has(p.id)), best = taker ? null : rowsFor(p, heroes).find((r) => r.verdict === 'best');
+    if (taker || best) who.set(p.id, taker || best.hero.cs);
+  }
+  const spare = new Map(heroes.map((h) => {
+    const lines = spareOf(h, bagOf(h) || [], rulesOf(h), shopOf(h), heroes).lines.filter((l) => !picks.get(h).has(l.item) && !(who.has(l.item) && who.get(l.item) !== h));
+    return [h, new Map(lines.map((l) => [l.item, l.qty]))];
+  }));
+  kept = { key, read: { heroes, all, plans, picks, who, spare } };
+  return kept.read;
+}
+
+/** What a square is: { use: 'up' | 'who' | 'keep' | 'spare' | '', hero } — `cs` the hero whose bag holds it, or null for Storage and the Rares.
+    x: { id, piece?, eq? }. A worn piece is none of them. */
+export function useOfSquare(read, cs, x) {
+  if (x.eq || (!x.piece && !isGear(x.id))) return { use: '', hero: null };
+  const k = x.piece ? x.piece.id : x.id;
+  if (cs && read.picks.has(cs) && read.picks.get(cs).has(k)) return { use: 'up', hero: cs };
+  const hero = read.who.get(k) || null;
+  if (hero && hero !== cs && !(cs && lockedOn(cs, x.id))) return { use: 'who', hero };
+  if (x.piece) return { use: 'keep', hero: null };
+  if (cs) return { use: (read.spare.get(cs) || new Map()).has(x.id) ? 'spare' : 'keep', hero: null };
+  return { use: !read.all || read.heroes.some((h) => judgeFor(h, x.id)) ? 'keep' : 'spare', hero: null };
+}
+
+/**
+ * A bag's stacks as the Gear tab groups them: { up, who, keep, spare, rest }. `up` leads with the free Rares this hero's Equip Upgrades would put on
+ * ({ id, piece }), so its count is the button's. A stack with one to keep and more to sell stands in both, each with its own count.
+ */
+export function gearGroups(ctx, cs, list) {
+  const read = gearRead(ctx), out = { up: [], who: [], keep: [], spare: [], rest: [] };
+  const rares = new Map(freePiecesOf(ctx.character).map((p) => [p.id, p])), plan = read.plans.get(cs);
+  for (const p of plan ? plan.picks : []) if (p.piece && rares.has(p.piece)) out.up.push({ id: rares.get(p.piece).base, qty: 1, piece: rares.get(p.piece) });
+  for (const r of list) {
+    const use = useOfSquare(read, cs, r).use, sells = use === 'spare' ? Math.min(r.qty, read.spare.get(cs).get(r.id)) : 0;
+    if (!use) out.rest.push(r);
+    else if (use !== 'spare') out[use].push(r);
+    else { out.spare.push({ ...r, qty: sells }); if (sells < r.qty) out.keep.push({ ...r, qty: r.qty - sells }); }
+  }
+  /* what this hero itself has a choice over comes first, then what waits for another */
+  const own = (r) => Number(!judgeFor(cs, r.id));
+  out.keep.sort((a, b) => own(a) - own(b));
+  return out;
+}
+
+/** The squares that are an upgrade for someone, over every bag, Storage and the Rares. */
+export function upgradesWaiting(ctx) {
+  const read = gearRead(ctx), held = new Set(freePiecesOf(ctx.character).concat(storedPiecesOf(ctx.character)).map((p) => p.id));
+  let n = 0;
+  for (const h of read.heroes) for (const r of bagOf(h) || []) if (['up', 'who'].includes(useOfSquare(read, h, r).use)) n++;
+  for (const r of bankOf(ctx.character) || []) if (useOfSquare(read, null, r).use === 'who') n++;
+  for (const id of held) if (read.who.has(id)) n++;
+  return n;
+}
+
+let asked = false;
+export const askUpgrades = () => { asked = true; };
+export const takeUpgradesAsked = () => { const was = asked; asked = false; return was; };

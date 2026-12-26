@@ -33,7 +33,7 @@ export function groundPage(k, L, R, o) {
   let first = true;
   for (const [words, list, from] of [['book.rare_drops', g.drops.filter((d) => d.from), true], ['book.common_materials', g.drops.filter((d) => !d.from), false]]) {
     if (!list.length) continue;
-    R.append(k.head(t(words), first && t('book.chance_per_kill')), k.el('div', 'bk-two', ...list.map((d) => k.loot(d.id, d.chance, { under: from ? d.from : null }))));
+    R.append(k.head(t(words), first && t('book.chance_per_kill')), k.el(list.length > 1 ? 'section' : 'div', 'bk-two', ...list.map((d) => k.loot(d.id, d.chance, { under: from ? d.from : null }))));
     first = false;
   }
   const here = k.lib.traits.filter((x) => x.home && x.home.hunt === g.id);

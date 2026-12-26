@@ -5,10 +5,11 @@
 // A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press turns the whole window to this page,
 // and the head's Back (index.js renderInventory.inner) turns it back. Top to bottom, one thing each:
 //     Move <its Trait> onto another piece.                                         How it works (the Book)
-//     the stage    old piece, Destroyed -> new piece; each Trait as it WILL be: its rank, what it does, what it was
+//     the stage    old piece, Will Be Destroyed -> new piece; each Trait as it WILL be: its rank, what it does, what it was
 //     Carry onto   one row a plain piece from the bag or Storage, a radio group: the pick repaints the stage and the foot
 //     the foot     the one sentence in the way · Parts · Work · [Carry over · 35,452 gp]
 // Once carried the page stays: the new piece with its Traits, and Equip.
+// A Signature weapon has no Trait to carry: on one, this page is its upgrade (upgrade.js), with the same list, keys and Back.
 // EVERY NUMBER IS THE SERVER'S (src/session/carry-over.js: hr_carry_quotes' answer for this hero and piece), the Traits' new ranks with it;
 // nothing here prices, ranks or checks a rule. The press is OFF until that answer says it may go, and the line over it says why. The first
 // press asks (the piece's base is destroyed: armed-ask.js), the second sends ONE hr_carry_over at the fee the button shows.
@@ -37,6 +38,9 @@ import { askCarry, carryOf, carryOver } from '../../../session/carry-over.js';
 import { pieceName, pieceLevel } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
 import { linkHtml, targetOf } from '../../goto.js';
+import { upgrades } from '../../../core/signature-upgrade.js';
+import { patchUpgrade, pressUpgrade } from './upgrade.js';
+import { cardHtml, factHtml, handTo, levelWords } from './carry-bits.js';
 
 /** The page's skeleton, built once into the Inventory's place for it. */
 export function carryPageHtml() {
@@ -54,7 +58,6 @@ const and = (list) => listWords(list, Infinity);
 const names = (traits) => and(traits.map((x) => traitName(x.id) || x.id));
 const named = (traits) => and(traits.map((x) => ((traitName(x.id) || x.id) + ' ' + rankWord(x.rank)).trim()));
 const topOf = (traits) => traits.reduce((m, x) => Math.max(m, x.rank), 0);
-const levelWords = (il) => (Number.isInteger(il) ? t('item.piece_item_level', { level: whole(il) }) : '');
 
 /* A target the player can do something about: it may go, or is short of parts. Anything else the server refused is a piece that can't take it. */
 const canTake = (q) => q.ok || q.error === 'short_parts';
@@ -82,9 +85,6 @@ export function carryOffWhy(st, c, q, o) {
 }
 
 /* ── The stage ── */
-const cardHtml = (kind, icon, name, small, tag, need = '') => '<div class="hw-co-card ' + kind + '"><span class="hw-ico">' + icon + '</span>'
-  + (name ? '<b>' + esc(name) + '</b>' : '') + (small ? '<small>' + esc(small) + '</small>' : '') + (need ? '<small>' + esc(need) + '</small>' : '') + (tag ? '<small class="hw-co-tag">' + esc(tag) + '</small>' : '') + '</div>';
-
 /** One Trait as it will be: its pips and name, the rank it was and will be, what it does there, then what it was, or what the next rank asks. Pure. */
 export function traitHtml(now, was) {
   const up = now.rank > was, gain = up ? traitGain(now.id, was) : null, next = now.rank + 1;
@@ -119,24 +119,16 @@ function rowHtml(ctx, p, x, on) {
 }
 const cantHtml = (ctx, p, x) => '<li class="hw-fit"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span><span class="hw-fit-name"><b>' + esc(itemName(x.base)) + '</b><small class="hw-fit-delta">'
   + esc(x.quote.error === 'lower_tier' ? t('carry.cant_lower', { name: pieceName(p) }) : refusalWords(x.quote.error)) + '</small></span></li>';
-/* a price: what it takes, then what there is of it (a phone leaves that out until it falls short: carry.css) */
-const factHtml = (label, value, held, short) => '<div class="mf-fact' + (short ? ' is-short' : '') + '"><dt>' + esc(label) + '</dt><dd>' + esc(value) + ' <span class="hw-co-held">' + esc(held) + '</span></dd></div>';
-const costsHtml = (c, q) => q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
+export const costsHtml = (c, q, poor) => (poor ? factHtml(t('carry.price'), gold(q.fee), '', true) : '') + q.parts.map((x) => factHtml(t('carry.parts'), t('carry.parts_of', { need: whole(x.need), ground: huntName(x.ground) }), t('carry.parts_have', { have: whole(x.have) }), x.have < x.need)).join('')
   + (c.work.needMs !== null && c.work.leftMs !== null ? factHtml(t('carry.work'), hoursWords(c.work.needMs), t('carry.work_left', { left: hoursWords(c.work.leftMs) }), c.work.leftMs < c.work.needMs) : '');
 
-/* where a press or the server's answer leaves the hand: the picked row, the button, or the slot line's own press once the page is shut */
-function handTo(page, sc, o) {
-  const want = sc.carryHand;
-  if (!want) return;
-  const el = want === 'row' ? page.querySelector('.hw-co-list [aria-checked="true"]') : page.querySelector('.hw-co-foot > button');
-  if (!el || el.disabled || !el.getClientRects().length) { if (!o.waits) sc.carryHand = null; return; }
-  sc.carryHand = null;
-  el.focus({ preventScroll: want === 'press' });
-  if (want === 'row') el.scrollIntoView({ block: 'nearest' });
-}
+/** What the press says: the gold is short, or its price; the question, then Equip once carried. Pure. */
+export const pressWords = ({ done, asking, row }) => (done ? t('controls.equip') : asking ? t('controls.sure') : row && row.state === 'gold' ? t('carry.row_gold')
+  : row && row.quote.fee !== null ? t('carry.pay', { gold: gold(row.quote.fee) }) : t('bag.carry'));
 
 /** Draw the page for the piece it is open on (st.sc.carry), asking the server when an answer is owed. */
 export function patchCarry(page, st, ctx, o) {
+  if (upgrades(freePiece(st, st.sc.carry))) { patchUpgrade(page, st, ctx, o, freePiece(st, st.sc.carry)); return; }
   const sc = st.sc, p = freePiece(st, sc.carry), done = sc.carryDone && sc.carryDone.id === sc.carry ? sc.carryDone : null;
   if (!done) askCarry(st.account, st.cs, p.id, false, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
   const c = carryOf(st.cs, p.id), { go, cant } = done ? { go: [], cant: [] } : carryRows(st, c);
@@ -167,22 +159,24 @@ export function patchCarry(page, st, ctx, o) {
   const why = page.querySelector('.hw-co-foot > .hw-why'), short = !said && !!row && row.state === 'parts' && off === t('carry.short_parts', { count: row.quote.short ? row.quote.short.need - row.quote.short.have : 0 });
   cls(why, 'is-ask', asking);
   markup(why, esc(said || off) + (short ? ' ' + linkHtml(t('carry.short_go', { ground: huntName(row.quote.short.ground) }), targetOf({ kind: 'hunt', hunt: row.quote.short.ground })) : ''));
+  const poor = !!row && row.state === 'gold';   // the press says the gold is short, so the price stands with the other costs
   prop(page.querySelector('.hw-co-foot'), 'hidden', empty);
-  markup(page.querySelector('.hw-co-costs'), row ? costsHtml(c, row.quote) : '');
+  markup(page.querySelector('.hw-co-costs'), row ? costsHtml(c, row.quote, poor) : '');
   const b = page.querySelector('.hw-co-foot > button');
   attr(b, 'data-hs-act', done ? 'wear-piece' : 'carry-to');
   attr(b, 'data-piece', done ? p.id : null);
-  text(b, done ? t('controls.equip') : asking ? t('controls.sure') : row && row.quote.fee !== null ? t('carry.pay', { gold: gold(row.quote.fee) }) : t('bag.carry'));
+  text(b, pressWords({ done: !!done, asking, row }));
   prop(b, 'hidden', !!(need && need.short));   // a Level away: the line says it, and there is nothing to press
   prop(b, 'disabled', sc.pending || !!off || (!done && !row));
   attr(b, 'data-off-why', off || null);
   handTo(page, sc, { waits: c.loading || sc.pending });
 }
 
-/* The page shut: the slot line it was opened from takes over, its Carry over press with the hand. */
+/* The page shut: the slot line it was opened from takes over, its Carry over press with the hand; opened from Item Details, the bag and that window do. */
 function shut(sc) {
   dropAsk(sc);
-  Object.assign(sc, { carry: null, carryTo: null, carryDone: null, carryHand: null });
+  if (sc.carryItem) sc.slot = null;
+  Object.assign(sc, { carry: null, carryTo: null, carryDone: null, carryHand: null, carryItem: false });
 }
 
 /* the page opens or shuts: the shell's refresh paints the body AND the head (its Back and name follow at once, not on the next tick) */
@@ -196,7 +190,7 @@ export function actCarry(st, action, el, repaint, send) {
     if (sc.pending || !freePiece(st, id)) return true;
     dropAsk(sc);
     Object.assign(sc, { carry: id, carryTo: null, carryDone: null, carryHand: 'row', msg: '', msgAt: null });
-    askCarry(st.account, st.cs, id, true, repaint);
+    if (!upgrades(freePiece(st, id))) askCarry(st.account, st.cs, id, true, repaint);
     repage(st, repaint);
     return true;
   }
@@ -211,6 +205,7 @@ export function actCarry(st, action, el, repaint, send) {
     return true;
   }
   if (action !== 'carry-to') return false;
+  if (upgrades(p)) return pressUpgrade(st, p, el, repaint);
   const target = p ? carryOf(st.cs, p.id).targets.find((x) => x.base === sc.carryTo) : null;
   if (sc.pending || !p || !target || !target.quote.ok || el.disabled) return true;
   /* the old base is destroyed: the first press says so and asks, the second carries */

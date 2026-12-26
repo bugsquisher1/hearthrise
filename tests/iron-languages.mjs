@@ -289,11 +289,13 @@ async function checks(overrides, shots, opts) {
             say('IL-3 ' + t, await page.evaluate(FIT, { apart: MARKET + '.mk-lh > span' })); await shot(page, 'market-' + t + '-' + lang + '-' + viewport.width);
             if (['sell', 'mine'].includes(t)) say('IL-3 ' + t, await page.evaluate(ROW_NAME, [MARKET, LONG_ITEM[lang]]));
           }
-          await page.click(MARKET + '.ik-tab[data-tab="browse"]'); say('IL-3 index', await page.evaluate(FIT, { sel: MARKET + '.mk-tabx' })); await page.click(MARKET + '.mk-tabx:last-child');
+          await page.click(MARKET + '.ik-tab[data-tab="browse"]'); say('IL-3 index', await page.evaluate(FIT, { sel: MARKET + '.mk-tabx' })); await page.click(MARKET + '.mk-tabx[data-cat="pieces"]');
           for (const [drop, v] of [['trait', 'last_file'], ['rank', '3']]) {
             await page.click(MARKET + '[data-hs-act="mi-drop"][data-drop="' + drop + '"]'); await page.click(MARKET + '[data-hs-act="mi-pick"][data-drop="' + drop + '"][data-v="' + v + '"]'); await page.waitForTimeout(350);
             say('IL-3 ' + drop, await page.evaluate(FIT, { sel: MARKET + '.mk-drop', apart: MARKET + ':is(.mk-drop, .mk-tools > .hh-tool)' })); await shot(page, 'market-' + drop + '-' + lang + '-' + viewport.width);
           }
+          await page.click(MARKET + '.mk-tabx[data-cat="wanted"]'); await page.waitForTimeout(350);
+          say('IL-3 wanted', await page.evaluate(FIT, { apart: MARKET + '.mk-lh > span' })); await shot(page, 'market-wanted-' + lang + '-' + viewport.width);
         }
       }
       await A.ctx.close();

@@ -49,6 +49,7 @@
 :root[data-ui="iron"] .mk-g-rares { grid-template-columns: 44px minmax(0, 1fr) 68px 76px 118px; }
 :root[data-ui="iron"] .mk-g-sell { grid-template-columns: 44px minmax(0, 1fr) 84px 92px 108px; }
 :root[data-ui="iron"] .mk-g-sellp { grid-template-columns: 44px minmax(0, 1fr) 64px 104px 108px; }
+:root[data-ui="iron"] .mk-g-wanted { grid-template-columns: 44px minmax(0, 1fr) 84px 118px; }
 :root[data-ui="iron"] .mk-g-offers { grid-template-columns: 44px minmax(0, 1fr) 86px 102px 76px 118px; }
 :root[data-ui="iron"] .mk-g-mine { grid-template-columns: 44px minmax(0, 1fr) 106px 74px 88px 100px; }
 :root[data-ui="iron"] .mk-g-minep { grid-template-columns: 44px minmax(0, 1fr) 74px 92px 116px; }
@@ -63,6 +64,7 @@
 :root[data-ui="iron"] .mk-lr > :not(.mk-ic) { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .mk-ic { padding: 0 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .mk-ic .hh-icon { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .mk-ic > svg { display: block; width: 32px; height: 32px; }   /* a Rare Wanted's slot */
 :root[data-ui="iron"] .mk-ic .hh-std::before { display: none; }
 :root[data-ui="iron"] .mk-nm > b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.15 var(--f-ui); }
 /* a long name takes a second line, never an ellipsis: "Reinforced Mithril Pl…" stood for two pieces in one list. In a row with a small line (setRow's

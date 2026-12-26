@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Make Market buy offers easy to find, claude/project-thread-9oyqd6, 2026-12-26): the Market's Wanted read answers everything other players want when no item is named, for Browse's Wanted page. Restates hr_market_wants, md5 pinned on 1705's body; same signature, same grants. After 1705. ORDER: this file, then the engine, then the page; either half alone answers bad_request and the page says nothing is wanted."
+}

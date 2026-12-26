@@ -70,7 +70,7 @@ export const EDGE_INTENTS = Object.freeze({
   company_wear: Object.freeze(['slots']),
 });
 
-/* The `market` object's subfields per verb (hr-accrue request.js readMarket); a browse's are all optional. */
+/* The `market` object's subfields per verb (hr-accrue request.js readMarket); a browse's are all optional, and the Wanted read's (no item named: everything wanted). */
 export const MARKET_FIELDS = Object.freeze({
   market_list: Object.freeze(['source', 'item', 'qty', 'ask_each']),
   market_cancel: Object.freeze(['listing']),
@@ -86,7 +86,7 @@ export const MARKET_FIELDS = Object.freeze({
   market_wants: Object.freeze(['items']),
   market_piece_wants: Object.freeze(['pieces']),
 });
-const MARKET_OPTIONAL = Object.freeze({ market_browse: true, market_pieces: true });
+const MARKET_OPTIONAL = Object.freeze({ market_browse: true, market_pieces: true, market_wants: true });
 /* The rarities a piece listing has (hr-accrue request.js PIECE_RARITIES, market_piece_listings.rarity's CHECK). */
 export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature', 'mold', 'hearthforged']);
 

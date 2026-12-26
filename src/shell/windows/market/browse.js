@@ -31,6 +31,7 @@ import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample, soldWords, twinKeys } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey, cancelAsks, cancelWord } from './state.js';
+import { WANTED_KIND } from '../../market-wanted.js';
 import { raresHtml, raresFindHtml, patchRares, actRares, RARES_KIND } from './rares.js';
 import { pieceTitle } from '../../market-news.js';
 import { bidsWords } from '../../market-wanted.js';
@@ -87,7 +88,8 @@ function rowLi(ctx, id) {
 export function listOf(sc, view) {
   const ids = sc.query ? searchIds(sc.query, SEARCH_MAX, sc.events) : sc.forSale || [];
   const known = ids.map((id) => sc.known.get(id)).filter(Boolean);
-  return browseRows(known, { cat: sc.query ? 'all' : view.cat, sort: view.sort });
+  /* the shelf the new interface alone has (iron-wanted.js), remembered by a player back in this one: everything */
+  return browseRows(known, { cat: sc.query || view.cat === WANTED_KIND ? 'all' : view.cat, sort: view.sort });
 }
 
 /* The count the player asked for, from a chip or the box. */

@@ -186,6 +186,9 @@ async function rules(M) {
     ok('FS-9', mark(full).length === 1 && body(full).recoil && body(full).recoil[0] >= 3 && !full.on(rat).some((e) => ['fx_weapon_trail', 'fx_melee_slash', 'fx_hit_blunt'].includes(e.id)), 'the tank\'s blow on the rat draws ' + mark(full).length + ' marks, moves it ' + body(full).recoil + ', beside ' + full.ids.join());
     ok('FS-9', mark(off).length === 0 && !(body(off).recoil && Math.hypot(...body(off).recoil) > 1.5), 'with Basic Attack Effects off it draws ' + mark(off).length + ' and moves the rat ' + body(off).recoil);
     ok('FS-9', hot(full) > 0 && px(bare).length > 0 && hot(bare) === 0, 'sparks at Particles Full and Off: ' + [hot(full), hot(bare)]);
+    const least = { basic: false, party: 'strong', bits: 'off' }, few = { basic: true, party: 'strong', bits: 'less' }, slam = { skill: true, plain: false, tier: T.frequent }, seen = (how) => { const r = blow({}, [1, 0], how); return [blade(r.px).length > 0, r.px.some((p) => p.tone === 'ember'), !!r.m.giveAt(101, 1001)].join(); };
+    ok('FS-9', [seen({ show: least }), seen({ ...slam, show: least })].every((s) => s === 'false,false,false'), 'Combat Effects at Minimal still draws a blow (arc, sparks, push): ' + [seen({ show: least }), seen({ ...slam, show: least })].join(' '));
+    ok('FS-9', seen({ show: few }) === 'true,true,true' && seen({ show: few, owner: 'peer' }) === 'false,false,false', 'Reduced (arc, sparks, push) draws ' + seen({ show: few }) + ' for the viewed hero and ' + seen({ show: few, owner: 'peer' }) + ' for another');
     ok('FS-9', px(dim).length === 0, 'at 0 opacity it still paints ' + px(dim).length + ' pixels');
     const still = (r) => JSON.stringify([r.f.floats.map((x) => [x.text, x.x, x.y, x.age]), r.f.units.map((u) => [u.unit, u.x, u.y, u.bar])]);
     ok('FS-9', still(full) === still(off), 'a number, a place or a bar changed with the melee effect');
@@ -221,7 +224,8 @@ const Q = 'src/hunt-view/fx-queue.js', MUTANTS = [
   ['a tick is a blow (FS-9)', 'src/hunt-view/melee-hit.js', 'ev.dot || ', ''],
   ['a boss is thrown about (FS-9)', 'src/hunt-view/melee-hit.js', 'by.big ? 1 : ', ''],
   ['Basic Attack Effects never reaches the push (FS-9)', 'src/hunt-view/melee-hit.js', ' || hiddenFx({ tier: by.tier, plain: by.plain }, by.owner, by.show)', ''],
-  ['Particles never reaches the sparks (FS-9)', 'src/hunt-view/melee-hit.js', 'sparks: by.show ? CHIPS_AT[by.show.bits] / CHIPS_AT.full : 1', 'sparks: 1'],
+  ['Particles never reaches the sparks (FS-9)', 'src/hunt-view/melee-hit.js', 'sparks: share,', 'sparks: 1,'],
+  ['Minimal still pushes the monsters (FS-9)', 'src/hunt-view/melee-hit.js', 'if (share > 0) given.set(', 'given.set('],
   ['the old spark is drawn under the arc (FS-9)', 'src/hunt-view/scene.js', 'own && plain && !ev.element && !ev.crit ? null : id', 'id'],
   ['the struck body never moves (FS-9)', 'src/hunt-view/scene.js', 'under || hero ? null : melee.giveAt(u, now)', 'null'],
   ['Reduced Motion pushes it as far (FS-9)', 'src/world/core/compose.js', 'state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil', 'u.recoil'],

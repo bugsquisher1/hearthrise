@@ -344,7 +344,7 @@ export function createHuntScene(o) {
     }
     const hero = isHero(u);
     const m = read.heroes.get(u);
-    const sp = book.sprite(id);
+    const sp = book.sprite(id), wide = BIG_BODIES[sp.class];
     const clips = sp.anims || {};
     /* Facing: the way it walks; standing, toward the blow it is winding up or swinging, else the foe its next blow is
        queued at (the one it walked up to), else what it last acted on since its last move (no turning back between
@@ -357,8 +357,8 @@ export function createHuntScene(o) {
     /* S12 BEFORE facing, so a monster drawn aside faces the hero from where it is drawn, never the floor beside him */
     if (!hero && !dead.has(u)) {
       const foe = (act || hook.next(u) || hook.last(u) || {}).t;
-      const shift = aside.shiftOf(u, p, foe, upright, now, BIG_BODIES[sp.class]);   // stand-aside.js
-      if (shift) p = Object.assign({}, p, { x: p.x + shift, shift });
+      const shift = aside.shiftOf(u, p, foe, upright, now, wide);   // stand-aside.js
+      if (shift) p = Object.assign({}, p, { x: p.x + shift, shift: wide && shift });
     }
     let hx = p.hx, hy = p.hy;
     /* S14 ONE FACING A CLIP: a one-shot reads its foe at its event's instant (`held`), so a foe crossing an octant line never turns it */
@@ -366,7 +366,7 @@ export function createHuntScene(o) {
     /* ...from the tile it stood on or stepped to at that instant (its own next step never turns it either). Walking, the tile its step
        rolls to is where the server struck from: the draw rolls behind at its own pace (SC-25), so it never swings past its foe (SC-10) */
     const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);
-    const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) + (BIG_BODIES[sp.class] && p.shift ? p.shift : 0) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;
+    const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) + (p.shift || 0) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;
     if (walks && act) {
       /* WALKING WHILE IT STRIKES: it turns to its foe for the blow's window (kept only if its attack clip has that facing) */
       const q = tl.positionAt(act.t, look);
@@ -378,7 +378,7 @@ export function createHuntScene(o) {
       const q = s && tl.positionAt(s.t, look);
       if (q && (q.x !== ox || q.y !== oy)) { hx = q.x - ox; hy = q.y - oy; }
     }
-    let { dir, diag } = sideOn(facingOf(hx, hy), !walks && BIG_BODIES[sp.class]);   // S15
+    let { dir, diag } = sideOn(facingOf(hx, hy), !walks && wide);   // S15
     /* S13 HOW A HERO STANDS IN A FIGHT (scene-pose.js aimSide, guardPose): an aim-only shooter turns to its foe's side */
     const stance = hero ? STANCE[id] || null : null;
     if (stance && stance.aim && (act || (!walks && hook.next(u)))) {

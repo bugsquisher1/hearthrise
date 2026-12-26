@@ -27,10 +27,17 @@ export function createStandAside() {
     return d;
   };
   /* A4: the shift that clears every hero it would cover, or 0 */
-  const clearOf = (u, p, heroes, clear) => {
-    const hid = heroes.filter((h) => p.y - h.y > -0.1 && p.y - h.y <= HIDES && Math.abs(p.x - h.x) < clear).map((h) => p.x - h.x);
-    const side = Math.sign(hid.find((dx) => dx !== 0) || (hid.length ? (u % 2 ? 1 : -1) : 0));
-    return hid.every((dx) => dx * side >= 0) ? side * Math.min(WIDE_MOST, Math.max(0, ...hid.map((dx) => clear - Math.abs(dx)))) : 0;
+  const clearOf = (p, heroes, clear) => {
+    let side = 0, far = 0;
+    for (const h of heroes) {
+      const dx = p.x - h.x, up = p.y - h.y;
+      if (up < 0 || up > HIDES || Math.abs(dx) >= clear) continue;
+      const s = Math.sign(dx) || side || 1;
+      if (side && s !== side) return 0;
+      side = s;
+      far = Math.max(far, clear - Math.abs(dx));
+    }
+    return side * Math.min(WIDE_MOST, far);
   };
   return {
     /** Monster `u`'s sideways shift at place `p`, `heroes` the heroes drawn this frame, `foe` the unit it fights, `clear` a big body's room (A4; 0 for a one-tile body). */
@@ -50,7 +57,7 @@ export function createStandAside() {
         if (d > best) { best = d; to = c; }
         if (d >= MIN_GAP - 1e-6) break;
       }
-      if (clear && !p.moving) to = clearOf(u, p, heroes, clear) || to;
+      if (clear && !p.moving) to = clearOf(p, heroes, clear) || to;
       const step = was ? (SLIDE * (now - was.at)) / 1000 : Infinity;
       const shift = was ? was.shift + Math.max(-step, Math.min(step, to - was.shift)) : to;
       spots.set(u, { x: p.x, y: p.y, to, shift, side: Math.sign(to) || side, at: now });

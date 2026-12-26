@@ -73,7 +73,7 @@
 
 **Novos monstros em dezesseis áreas de caça.** Dezenas de monstros têm novos desenhos e animações, do Rato do Porão do Moinho e do Rei dos Ratos até a Fortaleza do Krell. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
 
-**Oito áreas de caça redesenhadas.** O Porão do Moinho, o Esgoto, as Tocas do Testa-de-Cobre e a Fundição do Fogo Verde têm novos pisos, paredes e salas, e o Esgoto e as Tocas estão mais claros. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão. A Pedreira da Pedra-sino é uma pedreira em degraus em volta de um poço inundado.
+**Nove áreas de caça redesenhadas.** O Porão do Moinho, o Esgoto, as Tocas do Testa-de-Cobre e a Fundição do Fogo Verde têm novos pisos, paredes e salas, e o Esgoto e as Tocas estão mais claros. Wickstead, o Matagal de Meadowbrook, a Clareira do Musgo-luz e o Vau do Hask têm um novo chão. A Pedreira da Pedra-sino é uma pedreira em degraus em volta de um poço inundado.
 
 **Os golpes corpo a corpo parecem mais fortes.** Cada golpe agora tem um arco ou um anel, com faíscas, e empurra o inimigo para trás por um instante. Os golpes do tanque são os maiores. Só o visual mudou, não o dano.
 

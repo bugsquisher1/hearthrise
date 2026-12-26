@@ -99,11 +99,11 @@ export const PICKS = Object.freeze({
   turncoat_smelter: { from: 'turncoat_smelter', set: 'smeltfolk', cls: 'brute_wide', newest: true, shrink: 7 / 8, stir: 5 },
   the_old_furnace: { from: 'the_old_furnace', set: 'smeltfolk', cls: 'champion', newest: true, shrink: 7 / 8 },
   /* HASK'S FORD. */
-  banded_pikeman: { from: 'banded_pikeman', set: 'march', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 5] },
-  fordsunk: { from: 'fordsunk', set: 'march', cls: 'brute_wide', newest: true, shrink: 7 / 8, lift: 1, rim: [1, 1] },
+  banded_pikeman: { from: 'banded_pikeman', set: 'march', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [1, 8] },
+  fordsunk: { from: 'fordsunk', set: 'march', cls: 'brute_wide', newest: true, shrink: 7 / 8, lift: 1, rim: [3, 8] },
   /* the Ledger Wight: the march set's id for him (monster-art.js HUNT_ART_ALIAS) */
-  wight: { from: 'ledger_wight', set: 'march', cls: 'brute', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 5] },
-  bannerman: { from: 'bannerman', set: 'march', cls: 'champion', newest: true, shrink: 7 / 8, lift: 1, rim: [4, 6] },
+  wight: { from: 'ledger_wight', set: 'march', cls: 'brute', newest: true, shrink: 3 / 4, lift: 1, rim: [2, 8] },
+  bannerman: { from: 'bannerman', set: 'march', cls: 'champion', newest: true, shrink: 7 / 8, lift: 1, rim: [1, 7, 'cloth'] },
   /* THE ICEHOUSE. */
   /* three of its falls left the block standing, so it melts where it stands, as the Sewer's slime does */
   ice_block: { from: 'ice_block', set: 'icefolk', cls: 'hound', newest: true, shrink: 3 / 4, melt: [0.94, 0.8, 0.64, 0.5, 0.38, 0.3, 0.24] },

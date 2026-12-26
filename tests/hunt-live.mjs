@@ -2119,6 +2119,14 @@ function rules(M) {
     /* a browser's peer carries no Level XP (member.js frozenSide), so it hunts on until the server's settle says both are home: never ended early */
     ok('LV-OUTGROWN-TWO', verdicts.length >= 3 && off.length === 0 && !E.ended(), 'viewed: ' + off.length + ' of ' + verdicts.length + ' commits did not match the prediction, the browser ended by itself: ' + E.ended());
   }
+  { /* LV-GNAWLER-FIRST a party at the Cellar's last Level walks in on its last room (hunt-spawn.js partyRoom), and the browser stands it there from the
+       first step: a mate's Level XP never reaches a browser and read as Level 1, so it showed 18 s of rats the server never had (Tyler 2026-12-25). */
+    const exit = M.HG.huntGroundOf('mill_cellar').ground.endsAtLevel, party = [['a', 0, 'tank'], ['b', 1, 'healer']].map(([u, seat, role]) => Object.assign(memberOf(M, u, seat, role, exit), { levelXp: M.XP.charXpForLevel(exit) }));
+    const srv = server(M, party, { exit: true }), E = M.LE.createLiveEngine({ items: M.ITEMS, monsters: M.MONSTERS }), verdicts = [];
+    E.seed(srv.live(party[0].user, 0));
+    for (let t = T0; t <= T0 + 8000; t += 100) { E.advance(t, () => {}); if (t > T0 && (t - T0) % 4000 === 0) verdicts.push(E.reconcile(srv.commit(t).check)); }
+    ok('LV-GNAWLER-FIRST', verdicts.length === 2 && verdicts.every((v) => v === 'match'), 'viewed: a party at Level ' + exit + ' entering the Cellar, the first commits read ' + verdicts.join(', '));
+  }
   { /* LV-YARD the yard never ends for no blows (Tyler 2026-11-16), viewed and with the browser closed */
     const SPAN = (M.HSD.NO_FIGHT_END_MIN + 2) * 60000;
     for (const [hunt, role, skill, weapon] of [['training_yard_ranged', 'ranger', 'ranged', 'shortbow'], ['training_yard_magic', 'mage', 'magic', 'apprentice_wand']]) {
@@ -2506,6 +2514,7 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort());
 const MUTANTS = [
   /* LV-STEPS (lane/stage3-pipeline): the browser's peer fights on the pipeline's reads from its frozen row */
   ["the browser's peer drops its weapon's top (LV-STEPS)", 'src/core/member.js', 'blowBp: snap.blowBp || 0,', 'blowBp: 0,', /^LV-STEPS: viewed/],
+  ['a mate reads as Level 1, so the browser starts the party in another room (LV-GNAWLER-FIRST)', 'src/core/member.js', 'levelUnknown: true,', '', /^LV-GNAWLER-FIRST/],
   ['the first friend to the exit ends the hunt for both (LV-OUTGROWN-TWO)', 'src/core/combat-sim.js', 'levelNow: lowest });', 'levelNow: endsAt === null ? null : charLevelFromXp(m.state.levelXp) });', /^LV-OUTGROWN-TWO: browser closed/],
   ['a party-only spell casts alone (LV-TANK)', 'src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '', /^LV-TANK: a tank alone: browser closed/],
   ['an effect ends when its length says, never when it goes (LV-FX)', 'src/hunt-view/effect-ledger.js', "    if (was) was.to = ev.atMs;\n", '', /^LV-FX: the effects say otherwise/],

@@ -210,6 +210,9 @@ function cascadeFrom(m, why, members, own, at) {
   }
 }
 
+/* A mate in a browser carries no Level XP and read as Level 1, so the browser stood a party of four at the Mill Cellar's first rats for the 18 seconds
+   until the server's answer, which had them at the Gnawler (played 2026-12-25). The server knows every hero's. */
+const levelKnown = (m) => m.levelUnknown !== true;
 /* OUTGROWN (action-rules.js): `levelNow` is the LOWEST Level still hunting, so a party goes home when its last hero reaches the ground's `endsAt`
    (2026-12-22). A browser's peer carries no Level XP (member.js frozenSide): a viewed party hunts on until the server's settle ends it. */
 function readLevels(members, endsAt) {
@@ -448,7 +451,7 @@ export function simulateHuntInstance(inst, ctx) {
           const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
-            { entering: standing.length, lowest: Math.min(...standing.map((x) => charLevelFromXp(x.state.levelXp))), density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
+            { entering: standing.length, lowest: Math.min(...standing.filter(levelKnown).map((x) => charLevelFromXp(x.state.levelXp))), density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
           if (plan) openDanger(world, plan.risk, tier.step);
           fresh = true;
           /* A restarted instance's fresh world counts on from its stored swing (the seed index never repeats). */

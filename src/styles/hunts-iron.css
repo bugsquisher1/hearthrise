@@ -660,10 +660,13 @@
 
 /* ON A WIDE SCREEN (Tyler 2026-12-26: "take up more room so you don't have to scroll as much") the grounds stand two to a line, the map and the page as wide as
    they were: twice the grounds in view over a hunt, and all of them in town */
-@media (max-width: 2299px), (max-height: 1199px) {
 @container hunts (min-width: 1780px) {
   :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .is-iron > .hw-hunts-cols { grid-template-columns: 604px minmax(0, 1fr) 460px; margin-block: -12px -10px; }
   :root[data-ui="iron"] .is-iron .hw-hunt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(3 * var(--m-ap)); align-content: start; }
   :root[data-ui="iron"] .is-iron .hw-hunt-head { grid-column: 1 / -1; }
 }
+/* ...but not on a big screen (2560 x 1440), where the page is drawn larger and the window stands tall */
+@media (min-width: 2300px) and (min-height: 1200px) {
+  :root[data-ui="iron"]:is(:lang(en), :not(:lang(en))) .is-iron > .hw-hunts-cols { grid-template-columns: 392px minmax(0, 1fr) 640px; margin-block: 0; }
+  :root[data-ui="iron"] .is-iron .hw-hunt-list { display: block; }
 }

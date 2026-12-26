@@ -154,7 +154,7 @@ export const ABILITY = {
   hint_limepot: 'Najlepiej działa przeciw grupom wrogów.',
   does_dug_in: 'Na {secs} s przyspiesza twoje zwykłe ataki o {faster}%, ale otrzymujesz o {worse}% więcej obrażeń.',
   hint_dug_in: 'Użyj, gdy nie atakuje cię żaden wróg.',
-  does_pinning_throw: 'Trafia jednego wroga, przerywa jego bieżący atak lub zaklęcie i nakłada Wychłodzenie, które zmniejsza zadawane przez niego obrażenia. Zmusza też maksymalnie {turns} wrogów, twój cel i stojących najbliżej niego, do atakowania cię przez {hold} s i przyciąga ich do twojego tanka. Wrogów, którzy już atakują twojego tanka, też może przyciągnąć, ale nadal atakują tanka. Bossów, Osiłków i Osłaniaczy nie da się przyciągnąć.',
+  does_pinning_throw: 'Trafia jednego wroga, przerywa jego bieżący atak lub zaklęcie i nakłada Wychłodzenie, które zmniejsza zadawane przez niego obrażenia. Zmusza też maksymalnie {turns} wrogów, twój cel i stojących najbliżej niego, do atakowania cię przez {hold} s i przyciąga ich do tanka drużyny. Wrogowie, którzy już atakują tanka, też mogą zostać przyciągnięci, ale nie zmieniają celu. Bossów, Osiłków i Osłaniaczy nie da się przyciągnąć.',
   hint_pinning_throw: 'Użyj, gdy wrogowie atakują resztę drużyny lub stoją daleko od twojego tanka.',
   does_impale: 'Trafia maksymalnie {max} wrogów na krótkiej linii i nakłada Krwawienie.',
   hint_impale: 'Najlepiej działa, gdy wrogowie stoją w rzędzie.',

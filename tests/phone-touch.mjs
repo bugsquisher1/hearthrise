@@ -1519,6 +1519,7 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
   if (TIP_ROWS.length < 150) { fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: only ' + TIP_ROWS.length + ' rows of tips'); return; }
   const out = await page.evaluate(([q, list, cap, once]) => {
     const p = document.querySelector(q); if (!p) return null;
+    if (p.classList.contains('is-middle')) return ['CONTROL: the card in the middle of the screen, not the one that stands here'];
     const t = p.querySelector('.hs-coach-text'), b = p.querySelector('b'), keep = [b.textContent, t.textContent], bad = [];
     for (const c of list) {
       b.textContent = c.title; t.textContent = c.words;
@@ -3295,7 +3296,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 290, 185], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
-      const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 0));
+      const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 5000));   // Level 5, past the tutorial: its cards stand in the middle, at a width of their own (2026-12-25)
       if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const w = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (w.up) {
@@ -3446,7 +3447,7 @@ const MUTANTS = [
   ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ }'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
-  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex;'],
+  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex; flex-direction: column;'],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }\n', ''],

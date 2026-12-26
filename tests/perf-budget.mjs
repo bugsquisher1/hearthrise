@@ -499,7 +499,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (i === 195) { hx = 20; hy = 18; }
     const o = only(i);
     return { hero: { x: hx, y: hy, anim: (i >= 40 && i < 80) || (i > 150 && i < 190) ? 'walk' : 'idle', dir: 'e' }, floats: o.floats, fx: o.fx, props: o.props,
-      units: [{ id: 'drain_rat', x: rx, y: 19, anim: i >= 100 && i < 140 ? 'walk' : 'idle', dir: 'e', bar: o.bar, plate: o.plate, alpha: o.alpha, recoil: o.recoil, grey: o.grey }, { id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t };
+      units: [{ id: 'sewer_rat', x: rx, y: 19, anim: i >= 100 && i < 140 ? 'walk' : 'idle', dir: 'e', bar: o.bar, plate: o.plate, alpha: o.alpha, recoil: o.recoil, grey: o.grey }, { id: 'sewer_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t };
   };
   for (let i = 0; i < 345; i++) {
     const state = framesAt(i);
@@ -509,13 +509,13 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (n) out.differ.push([i, n]);
     out.frames++;
   }
-  out.kept = a.snapshot().masks;
+  out.kept = a.snapshot().masks; out.stubbed = [...new Set(a.snapshot().stubbed)];
   /* UNDER TREES: their shadows are kept in a layer wider than the view (canvas-backend.js drawCasts), read from another corner as the hero walks */
   const wood = compileMap(WORLD_MAPS.find((m) => m.id === 'meadowbrook_thicket'), tables);
   a.setMap(wood); b.setMap(wood);
   for (let i = 0; i < 90; i++) {
     t += 50;
-    const state = { hero: { x: 14 + i * 0.12, y: 14 + (i % 30) * 0.05, anim: 'walk', dir: 'e' }, units: [{ id: 'drain_rat', x: 18, y: 15, anim: 'idle', dir: 's' }], t };
+    const state = { hero: { x: 14 + i * 0.12, y: 14 + (i % 30) * 0.05, anim: 'walk', dir: 'e' }, units: [{ id: 'sewer_rat', x: 18, y: 15, anim: 'idle', dir: 's' }], t };
     a.sync(state); b.sync(state);
     const pa = px('a'), pb = px('b');
     let n = 0; for (let k = 0; k < pa.length; k++) if (pa[k] !== pb[k]) n++;
@@ -528,7 +528,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   const blits = { n: 0 };
   const di = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function (...r) { blits.n++; return di.apply(this, r); };
-  const still = (clock) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t: clock });
+  const still = (clock) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'sewer_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t: clock });
   /* it came to rest out of frames that all differed: held within a few (canvas-backend.js UNREAD_FRAMES; world-core.mjs W5 counts them) */
   for (let i = 0; i < 10; i++) a.sync(still(t));
   const k0 = a.snapshot().kept; blits.n = 0;
@@ -543,7 +543,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   out.idle.floorMade = k3.floorMade - k2.floorMade; out.idle.floorKept = k3.floorKept - k2.floorKept;
   CanvasRenderingContext2D.prototype.drawImage = di;
   /* A press still finds this frame's record on a name a held frame kept on screen. */
-  const named = (ref) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's', ref, plate: { text: 'Ada', kind: 'peer' } }], t });
+  const named = (ref) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'sewer_rat', x: 23, y: 17, anim: 'idle', dir: 's', ref, plate: { text: 'Ada', kind: 'peer' } }], t });
   a.sync(named({ player: { id: 'old' } }));
   const nameAt = a.snapshot().names[0];
   a.sync(named({ player: { id: 'new' } }));
@@ -659,6 +659,8 @@ async function pixelRule(browser, extra) {
     console.log(`  PB-IDLE ${browser}: ${JSON.stringify(r.idle)}`);
     const f = [];
     if (r.differ.length) f.push(`PB-PIX a kept layer painted different pixels from a re-drawn one on ${r.differ.length} frame(s) (first: frame ${r.differ[0][0]}, ${r.differ[0][1]} bytes)`);
+    /* a monster whose sprite was renamed stands as a stub, with no corpse tone and no clip to keep or lose (the Drain Rat, sewer_rat since 2026-12-25) */
+    if (r.stubbed.length) f.push(`PB-PIX harness: no sheet holds ${r.stubbed.join(', ')}, so the frames prove nothing about it`);
     if (!(r.kept.kept > 0)) f.push('PB-PIX no mask was ever kept: the World re-draws both masks every frame');
     const d = r.idle;
     /* one is the backend's own heal (HEAL_MS), should this slow machine cross its 5 s inside the 100 frames */

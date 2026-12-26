@@ -9,7 +9,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Training Items triple XP.** They used to double it. The hours each one lasts and the prices stay the same, and hours your heroes already have left count too.
 
-**Five hunting grounds redrawn.** Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground, trees and moving grass and leaves. The Ash Gardens are a burned garden with charred statues and embers in the air. The Tanyards have vats, hanging hides and stained gutters. The monsters of The Ash Gardens and The Tanyards are redrawn too.
+**The Ash Gardens and The Tanyards redrawn.** The Ash Gardens are a burned garden with charred statues and embers in the air. The Tanyards have vats, hanging hides and stained gutters. Their monsters are redrawn too. Wickstead, Meadowbrook Thicket and Mosslight Glade get a second, bigger redraw, with new ground, trees and moving grass and leaves.
 
 **See what other players want to buy.** The Market has a new Wanted page under Browse. It lists everything other players want, with the items you own first. When you sell, items another player wants come first, with the price they pay. Item Details shows that price too.
 

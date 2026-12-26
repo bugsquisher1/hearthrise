@@ -486,6 +486,9 @@ async function check(M) {
     const ho = town.objects.find((o) => o.id === 'great_hearth'), hsp = book.sprite('great_hearth');
     ok('C10', !!hs && !!ho && hs.box.x === ho.x * T + Math.floor((ho.fw * T) / 2) - hsp.anchor[0] && hs.box.y === (ho.y + ho.fh) * T - 1 - hsp.height
       && hs.box.w === hsp.frame[0] && hs.box.h === hsp.height, 'the town names the Great Hearth a showpiece, its box the art drawn: ' + JSON.stringify(hs && hs.box));
+    /* ...measured from the art's visible top: the Great Hearth of 2026-12-25 fills its frame, so its anchor is its height too. One 40 px shorter in the same frame tells them apart. */
+    const low = M.mapc.compileMap(rows.town_common, Object.assign({}, tables, { sprites: Object.assign({}, tables.sprites, { great_hearth: Object.assign({}, tables.sprites.great_hearth, { height: hsp.height - 40 }) }) })).shows.find((s) => s.id === 'great_hearth');
+    ok('C10', !!low && low.box.y === hs.box.y + 40 && low.box.h === hs.box.h - 40, 'a showpiece with bare rows over its art is boxed from the art, not the frame: ' + JSON.stringify(low && low.box));
     const idle = M.stations.STATION_BY_ID.hearth_square.stands, first = idle[0], flank = idle.find((p) => p[1] < first[1]);
     const HEARTH_FLAME_PX = 98;   // the flame on the banner, art px under the art's visible top
     const TOWN_STAGES = [['1440x900', 1422, 828, 178], ['1280x800', 1262, 728, 178], ['922x423', 904, 371, 93], ['1920x1080', 1902, 1008, 178]];

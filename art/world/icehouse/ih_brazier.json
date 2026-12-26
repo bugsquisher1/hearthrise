@@ -1,0 +1,32 @@
+{
+  "id": "ih_brazier",
+  "class": "fixture",
+  "style": "s1",
+  "drawn": "tools/world-art/ice-ground.mjs",
+  "of": "hold/kh_brazier",
+  "material": "native",
+  "source": "ih_brazier.png",
+  "frame": [
+    24,
+    39
+  ],
+  "anchor_px": [
+    12,
+    38
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 8,
+      "loop": true,
+      "dirs": {
+        "s": 5
+      }
+    }
+  ],
+  "notes": "The Icehouse: Krell's brazier, burning by the cutters' road. kh_brazier's own drawing, so the ground loads one set and not the whole Hold."
+}

@@ -9,17 +9,17 @@ import { rgb, stone, VOID } from './stonework.mjs';
 
 const pick = (p, list) => list[Math.min(list.length - 1, Math.floor(p * list.length))];
 
-/** A drawing cut to its opaque box: { w, h, at(x, y) -> '#rrggbb' or null }, its colors moved by `hues`. `file` under art/. */
-export function drawing(file, hues) {
-  const { width: W, height: H, data: d } = decodePNG(readFileSync(join(ROOT, 'art', file)));
+/** A drawing cut to its opaque box: { w, h, at(x, y) -> '#rrggbb' or null }, its colors moved by `hues` (a map, or a function of the color). `file` under art/; `box` one frame of it. */
+export function drawing(file, hues, box) {
+  const { width: W, height: H, data: d } = decodePNG(readFileSync(join(ROOT, 'art', file))), [bx, by, bw, bh] = box || [0, 0, W, H];
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] >= 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) if (d[(y * W + x) * 4 + 3] >= 128) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const w = x1 - x0 + 1, h = y1 - y0 + 1, px = new Array(w * h).fill(null);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const p = ((y0 + y) * W + x0 + x) * 4;
     if (d[p + 3] < 128) continue;
     const c = '#' + [0, 1, 2].map((k) => d[p + k].toString(16).padStart(2, '0')).join('');
-    px[y * w + x] = (hues && hues[c]) || c;
+    px[y * w + x] = (typeof hues === 'function' ? hues(c) : hues && hues[c]) || c;
   }
   return { w, h, at: (x, y) => px[y * w + x] };
 }

@@ -204,7 +204,7 @@ const MUTANTS = [
   ['ore goes to Storage again', 'TR-8', 'src/data/world/town/trips.js', "goods('load_ore', 'ore_pile')", "goods('load_ore', 'storage')"],
   ['everybody warms up on one tile', 'TR-8', 'src/world/town-trips.js', 'warm = pick(rules.fire, 13)', 'warm = rules.fire[0]'],
   ['the railings are walked on', 'TR-9', 'src/world/core/map-compile.js', 'of row.rails || []', 'of []'],
-  ['the near railing is walked on', 'TR-9', 'src/data/world/town/sites.js', 'y + 1 + BRIDGE_PLANKS, 8, 5 - BRIDGE_PLANKS', 'y + 2 + BRIDGE_PLANKS, 8, 1'],
+  ['the near railing is walked on', 'TR-9', 'src/data/world/town/sites.js', '+ 1 + BRIDGE_PLANKS, 8, 5 - BRIDGE_PLANKS', '+ 2 + BRIDGE_PLANKS, 8, 1'],
   ['a tap takes it from its stand', 'TR-5', 'src/world/walk-scene.js', "act.kind === 'window') land(now);", "act.kind === 'window') feet.at(null);"],
 ];
 

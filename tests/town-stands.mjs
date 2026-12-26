@@ -712,15 +712,15 @@ const WALK_MUTANTS = [
   ['every step of the view sends the whole town again', VIEW, "or (b.why = 'work' and not (", "or (false and not ("],
   ['walking up to the stands sends nobody', VIEW, "or (b.why = 'work' and not (", "or b.why = 'work' or (b.why = 'work' and not ("],
 ];
-/* ...and in 3226-training-in-its-yard.sql's (TS-11) */
+/* ...and in 3226-training-in-its-yard.sql's (TS-11); a fifth value is how many times the function holds the text */
 const YARD_MUTANTS = [
-  ['a hero in training leaves town (the bug)', 'public.hr_town_moves_settle(text,integer,uuid,integer)', "if v_kind = 'combat' or exists (select 1 from public.hunt_sessions h where h.user_id = r.user_id and h.slot = r.slot and h.ended_at is null and public.hr_hunt_away(h.hunt_id)", "if v_kind = 'combat' or exists (select 1 from public.hunt_sessions h where h.user_id = r.user_id and h.slot = r.slot and h.ended_at is null"],
-  ['its page is refused the town', VIEW, 'h.slot = v_slot and h.ended_at is null and public.hr_hunt_away(h.hunt_id)', 'h.slot = v_slot and h.ended_at is null'],
+  ['a hero in training leaves town (the bug)', 'public.hr_town_moves_settle(text,integer,uuid,integer)', 'h.ended_at is null and public.hr_hunt_away(h.hunt_id)', 'h.ended_at is null', 2],
+  ['its page is refused the town', VIEW, 'h.ended_at is null and public.hr_hunt_away(h.hunt_id)', 'h.ended_at is null', 2],
   ['its training is no work', 'public.hr_town_doing(uuid,integer)', "then 'training' else", "then 'combat' else"],
   ['its body is not read without a page', BODIES, "then 'training' else", "then 'combat' else"],
   ['training ends at the gate', 'public.hr_town_note_move()', 'and public.hr_hunt_away(old.active_id)', ''],
 ];
-const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]), BLOCK_MUTANTS.map((m) => [...m, blocked]), WALK_MUTANTS.map((m) => [...m, walks]), YARD_MUTANTS.map((m) => [...m, trainees]));
+const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]), BLOCK_MUTANTS.map((m) => [...m, blocked]), WALK_MUTANTS.map((m) => [...m, walks]), YARD_MUTANTS.map(([n, fn, from, to, times]) => [n, fn, from, to, trainees, times]));
 /* every mutant as [name, migration file, from, to] */
 const ALL_MUTANTS = MUTANTS.map(([n, f, t]) => [n, FILE, f, t]).concat(NEXT_MUTANTS.map(([n, p, f, t]) => [n, p.split('/').pop(), f, t]));
 
@@ -731,11 +731,11 @@ async function main() {
   const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
   /* ONE MUTANT, IN ITS OWN PROCESS (the parent's --mutate spawns this): exit 0 caught, 10 escaped, 20 a harness fault */
   if (process.argv.includes('--mutant') && Number(process.argv[process.argv.indexOf('--mutant') + 1]) >= ALL_MUTANTS.length) {
-    const [name, fn, from, to, rule] = DB_MUTANTS[Number(process.argv[process.argv.indexOf('--mutant') + 1]) - ALL_MUTANTS.length];
+    const [name, fn, from, to, rule, times = 1] = DB_MUTANTS[Number(process.argv[process.argv.indexOf('--mutant') + 1]) - ALL_MUTANTS.length];
     const { db } = await bootReplay();
     const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn]));
-    if (def.split(from).length !== 2) { console.log('harness: anchor matches ' + (def.split(from).length - 1) + ' times'); process.exit(20); }
-    await db.exec(def.replace(from, () => to));
+    if (def.split(from).length !== times + 1) { console.log('harness: anchor matches ' + (def.split(from).length - 1) + ' times'); process.exit(20); }
+    await db.exec(def.split(from).join(to));
     let fails;
     try { fails = await rule(db); } catch (e) { fails = ['refused: ' + e.message]; }
     console.log(fails.length ? fails[0].slice(0, 90) : 'NOT caught: ' + name);

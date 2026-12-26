@@ -172,7 +172,7 @@ const ROWS = [
   { id: 'training_yard', district: 'training', kind: 'training', opens: win('training'), props: DUMMIES,
     stands: DUMMIES.flatMap(([, x, y]) => [[x, y + 1], [x - 1, y + 1], [x + 1, y + 1]]), overflow: [], fallback: 'square_benches' },
   { id: 'training_range', district: 'training', kind: 'training', opens: win('training'), props: BUTTS,
-    stands: [[59, 67], [61, 67], [60, 70], [58, 69], [62, 69], [61, 74], [59, 70], [61, 72]], overflow: [], fallback: 'training_yard' },
+    stands: [[61, 67], [58, 67], [60, 70], [58, 69], [62, 69], [61, 74], [59, 70], [61, 72]], overflow: [], fallback: 'training_yard' },
   { id: 'training_runes', district: 'training', kind: 'training', opens: win('training'), props: RUNES,
     stands: [[69, 74], [67, 74], [72, 73], [65, 73], [74, 73], [70, 76], [73, 74], [64, 74]], overflow: [], fallback: 'training_yard' },
   /* GATHERING: one hero to a tree, a rock, a stretch of shore or a plot */

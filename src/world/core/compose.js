@@ -426,7 +426,7 @@ function standingOf(map, book, tables, T) {
 /**
  * @param {object} map       compileMap() output
  * @param {object} book      createBook()
- * @param {{hero: {x:number,y:number,plate?:object}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
+ * @param {{hero: {x:number,y:number,plate?:object}|null, name?: string, title?: string|null, roofAlpha?: object, struck?: Record<string, number>|null, seeThrough?: Record<string, number>|null, t?: number,
  *          units?: ({x: number, y: number, anim?: string, dir?: string, diag?: string} & Record<string, any>)[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
  *          stillIdle?: boolean, edges?: {over: string|null, chosen: string|null, strong: boolean}, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null, bits?: 'full'|'less'|'off', floats?: any[], fx?: any[], ambientSwap?: Object<string, string>|null}} state

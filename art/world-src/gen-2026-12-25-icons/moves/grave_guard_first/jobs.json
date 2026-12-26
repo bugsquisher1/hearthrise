@@ -1,0 +1,105 @@
+{
+ "rot": {
+  "object": "c6a5d90f-ebbb-47a1-a251-46bc575c766c",
+  "job": "47b846ac-deb7-4bc9-8ccd-afd984ad6edb",
+  "words": "A dead soldier with a bare skull in dark rusty mail, holding a huge upright wooden coffin lid as tall as he is on one arm like a door sized shield, one spiked iron mace held low in the other hand.",
+  "seed": 913,
+  "usage": 1
+ },
+ "walk south": {
+  "job": "c6e8d069-84ad-4cec-9e22-b9aa6eaea403",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "5d0fc0ab-5718-4a30-b8cc-9372317dfd6c",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "c4525887-06b7-41be-9217-47c572174472",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "ea60083e-9889-4b6e-b67f-a18f763be2d3",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "6951b0bd-6489-4133-96a5-44d0cf871670",
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "9f4e1f4a-0945-4ff4-9435-4428742839f8",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "628f219f-eec9-4d4d-bdae-40e3039b5723",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "231cae4b-e187-4b35-a915-5b427ff65b01",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "73c8d21b-6d1a-47ae-8a70-25b2297ffb45",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "d670b689-cedb-4948-adc2-f3ad97245306",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "f5b403eb-ccc3-4919-a048-37598f3607bf",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "4ced6598-5a6e-4c25-bd75-caec4b80f859",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "e28c6d61-474d-4360-8aef-3df886c058f4",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "b2d9e4a9-6b64-4bf2-acd8-bf3b127c04c1",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "1e7f3202-2abf-450e-99aa-336e6fc1fe2b",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "a0f616b0-acc5-4b4e-99a9-c1e1423e5507",
+  "usage": 1
+ },
+ "death south": {
+  "job": "d0e72b9c-37d1-4310-ba68-e57e51d40ff6",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "5635a5e0-ab1d-4068-816f-30db1c5e4620",
+  "usage": 1
+ },
+ "death east": {
+  "job": "f4c4ff11-f55a-4f2f-a4a8-07fd488d999a",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "ba2a67d5-ee8c-446c-8810-6110df22ccbf",
+  "usage": 1
+ },
+ "death north": {
+  "job": "d5434235-4035-4eaa-a21b-95b73f0d522e",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "0bc30193-7e5d-4be8-9f0b-958ebfd9abc2",
+  "usage": 1
+ },
+ "death west": {
+  "job": "cb0571f4-2c76-4913-a7ad-6beca5c17acc",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "c5153c4d-bdf4-4114-b8d6-6ce5bd91e335",
+  "usage": 1
+ }
+}

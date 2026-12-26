@@ -1,0 +1,113 @@
+{
+ "rot": {
+  "job": "05e00839-06c3-4952-b297-f2e9df17ece7",
+  "dir": "south-east",
+  "words": "A tall lanky hill ogre with gray skin, very long arms and a drooping nose, a basket of firewood strapped on his back, one big yellow split log held up on his shoulder in one hand.",
+  "seed": 906,
+  "usage": 1
+ },
+ "walk east": {
+  "job": "bcfb19c2-5373-45d9-ab83-addd1e27f0e3",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "d1547960-ea7b-43ce-8623-0a7efd2108cd",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "a9af0584-e7df-4a43-a27b-fb57a7c72cce",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "3d963bc1-e349-42a3-b7a6-a74f9c8b4993",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "6b51e2aa-615f-4180-bd90-9e5340e82aea",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "02395335-f2b2-421e-b055-5f23397313d6",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "5ea2c419-c9b0-4d0e-9b31-1025f99c1485",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "19844f2a-ff1c-4971-af87-20b8ccf70e44",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "6ccfee23-3e35-4d11-9298-b417b8342773",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "d331a59c-4b60-4ff7-9ea0-dce077b372a1",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "357a5459-1cd6-4547-9536-69df5281cb6f",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "66aa700e-202c-4f2f-ad6a-4cf4a2486e07",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "81d22b32-d3cd-4ad9-8b2b-88421a3eb2fb",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "d483f9d3-ec4a-4027-b00a-fb8a8c3af274",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "6111146f-a2ba-4fdd-9f24-0e4eebd5f50a",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "b473431a-fdf0-4c22-a3a9-af57721dec45",
+  "usage": 2
+ },
+ "death south": {
+  "job": "21998da1-dfe1-4595-8c9b-48370b2d3955",
+  "usage": 2
+ },
+ "death south-east": {
+  "job": "0a230235-68b5-4a5d-ab28-a43eb0d0bae5",
+  "usage": 2
+ },
+ "death east": {
+  "job": "9989685c-f394-4aa1-a60b-4c56bea02235",
+  "usage": 2
+ },
+ "death north-east": {
+  "job": "0f10a8fa-fe27-4339-a4b3-894c6c55cf4d",
+  "usage": 2
+ },
+ "death north": {
+  "job": "085d8602-4d63-46a6-8bb2-bfe580a28703",
+  "usage": 2
+ },
+ "death north-west": {
+  "job": "f92a72c5-e9fa-49eb-a1af-f0c662eb1177",
+  "usage": 2
+ },
+ "death west": {
+  "job": "ba8e8764-abb1-4ec0-9559-be8739e87564",
+  "usage": 2
+ },
+ "death south-west": {
+  "job": "6d0078b8-969e-42b3-998d-67e9ef094f9b",
+  "usage": 2
+ },
+ "walk.4 south": {
+  "job": "59a9ea7d-52c5-48ff-a1d2-3810bf2b7053",
+  "usage": 2
+ },
+ "death.4 south-east": {
+  "job": "c7bde958-3af1-4018-9360-a8d80c2c5c52",
+  "usage": 2
+ }
+}

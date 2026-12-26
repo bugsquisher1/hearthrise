@@ -1,0 +1,109 @@
+{
+ "rot": {
+  "object": "54e72494-42e3-4957-a8c0-80b797f9295d",
+  "job": "e2953098-d1a3-4a11-9c0b-ee0f744fb62c",
+  "words": "A walking pine tree, a cone of dark green needles on top of a thick brown trunk with a carved face of small amber eyes and amber sap, two thick root legs, two thin branch arms, one small iron bucket hanging from one branch hand.",
+  "seed": 907,
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "a85e1812-a45b-41fc-be3e-9d1f68d5afe1",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "38b8beb3-8a64-41f5-8880-a89a4e0a6619",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "95aa13a8-7ae8-4945-88d4-8a98abad76c0",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "55c864ee-fcc3-49d0-ae66-633701008b5e",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "d88c0db5-05da-480b-8280-7cc2ce022805",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "9c594e63-91ea-4391-b575-e2e6687ad800",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "c2c0fb6b-089a-4741-a336-a52778b5422a",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "84fb9bba-adb1-4567-8591-5abf3df5686d",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "969e165a-671d-4f84-ae51-360f60230daf",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "b3d5f858-4b9d-4aad-b5f1-f12fc895cc40",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "9bf70d89-645e-457d-aed7-2b3b40ed5d49",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "c3448a95-2dcf-4b64-87ae-118f4f794ee7",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "a3d26da6-4025-4e19-a776-f4c11295fb10",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "97347c7c-5ab2-40fd-af5c-a357e63a319e",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "b153ae7e-db74-4f20-b82d-410f57453e3f",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "d37dc94a-69aa-4936-acb4-e00236f9006a",
+  "usage": 1
+ },
+ "death south": {
+  "job": "820253aa-d39e-4a47-a27a-0a2456a19478",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "d039413f-6641-4944-8cda-6046446988ed",
+  "usage": 1
+ },
+ "death east": {
+  "job": "6b13f958-09a3-4edd-8e06-93dd944bf7fd",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "9235006f-490e-4cea-b218-6199de4d2897",
+  "usage": 1
+ },
+ "death west": {
+  "job": "567fbd88-9287-4d82-8032-5142dae2167c",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "016dee4e-1ade-4f2c-939a-91f6f233cb75",
+  "usage": 1
+ },
+ "death north": {
+  "job": "8eebd16b-f8d1-45cc-8f82-86ba5d578f6a",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "2212aa77-489e-4742-b556-c7b016d0734e",
+  "usage": 1
+ },
+ "attack.4 west": {
+  "job": "c77f40ae-c9a5-496e-850d-a4e93fad21cb",
+  "usage": 1
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "rot": {
+  "job": "1bd23669-5e82-40f3-b1a4-cb09ccecad6a",
+  "dir": "south-east",
+  "words": "A lean living woman scout with a long black braid, a green cloak, gray trousers and brown boots, a small bone whistle on a cord at her chest, one throwing hatchet held in one hand.",
+  "seed": 914,
+  "usage": 1
+ },
+ "walk north-east": {
+  "job": "b97be0e7-d098-4b19-b39c-3f4c984408d9",
+  "usage": 1
+ },
+ "walk north-west": {
+  "job": "3f1e2d69-5b59-4078-af51-c4f3db8f976d",
+  "usage": 1
+ },
+ "walk south": {
+  "job": "279ee165-20b4-497e-8799-08779c68df61",
+  "usage": 1
+ },
+ "walk south-east": {
+  "job": "ef4f22be-4e2e-4fe8-a1ff-188b88fbd117",
+  "usage": 1
+ },
+ "walk north": {
+  "job": "73a74336-40f2-4d5e-af46-f10d1226e8fd",
+  "usage": 1
+ },
+ "walk east": {
+  "job": "c2289e71-72d8-408f-ad96-8c2db9cc71d5",
+  "usage": 1
+ },
+ "walk west": {
+  "job": "91e8e039-fdd0-4e0d-ba99-368f844f6428",
+  "usage": 1
+ },
+ "walk south-west": {
+  "job": "9b342ae8-987f-4b2c-a2dd-e5c220d68dfe",
+  "usage": 1
+ },
+ "attack south": {
+  "job": "9003e409-0a15-4aac-9298-457c73aa96b2",
+  "usage": 1
+ },
+ "attack south-east": {
+  "job": "ce8294c8-210d-4ae2-8f95-f1a5a2cd4daf",
+  "usage": 1
+ },
+ "attack east": {
+  "job": "b1197dfe-7be8-40ca-91e5-bc3b63ccf42d",
+  "usage": 1
+ },
+ "attack north-east": {
+  "job": "22f3d129-938a-4110-a012-029125832034",
+  "usage": 1
+ },
+ "attack north": {
+  "job": "46411c74-751f-4f90-b4b6-e2ed392a8712",
+  "usage": 1
+ },
+ "attack north-west": {
+  "job": "8a7b7792-1aa4-4f3e-8231-9db2b582d018",
+  "usage": 1
+ },
+ "attack west": {
+  "job": "9f7893a3-0ac8-4ba0-ba18-bbee1943bf27",
+  "usage": 1
+ },
+ "attack south-west": {
+  "job": "d26bda12-8dc9-40c4-8237-39620f5991fa",
+  "usage": 1
+ },
+ "death south": {
+  "job": "6e2151a5-08ff-4f4d-8ae1-5c1a24892607",
+  "usage": 1
+ },
+ "death south-east": {
+  "job": "4a7fe1b5-5384-4988-bad5-b0e28f789e81",
+  "usage": 1
+ },
+ "death east": {
+  "job": "6dc46e51-7f15-42a5-b2a5-0d74e31c7ec5",
+  "usage": 1
+ },
+ "death north-east": {
+  "job": "daa9e5bf-2c4d-4cec-8f7b-1a0e82063d90",
+  "usage": 1
+ },
+ "death north": {
+  "job": "633a54c1-0aa4-46e3-9c37-7af6c0eac14f",
+  "usage": 1
+ },
+ "death north-west": {
+  "job": "c19f1a7e-fbc2-4c44-bf07-aadd071cb87c",
+  "usage": 1
+ },
+ "death west": {
+  "job": "ad349428-803b-463e-ad8e-7f7f1bbf5047",
+  "usage": 1
+ },
+ "death south-west": {
+  "job": "e5f11c44-ef01-4573-8cea-5a7191246d80",
+  "usage": 1
+ }
+}

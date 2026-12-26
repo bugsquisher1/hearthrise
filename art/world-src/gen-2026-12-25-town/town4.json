@@ -1,0 +1,27 @@
+{
+ "tail": "Detailed pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. Crisp dark outlines, hard edged shades, rich stone, wood and slate texture placed by hand, every block and tile its own shade, clear shapes that still read from far away. Warm light from the upper left, right sides darker. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side, and fills the whole width of the picture.",
+ "jobs": {
+  "havora_fisher_guild-c": {
+   "description": "One very wide, long building that fills the whole width of the picture edge to edge, about 480 pixels wide, drawn large. The fishers' guild hall, a long old boathouse of dark weathered timber on a warm tan sandstone base. A big grey brown shingle roof patched with planks and moss, two dormers with lit windows, a tan chimney. A carved wooden fish sign with brass scales over wide double doors. Nets with cork floats hang on the wall, an upturned rowing boat rests on trestles, oars, fish baskets, crab pots, drying fish on lines, lanterns, a small side shed with a stable door.",
+   "w": 496,
+   "h": 320,
+   "seed": 1106,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "../../world/havora/havora_fisher_guild.png",
+     "w": 496,
+     "h": 316,
+     "use": "The building to replace: keep its outline, its full width and height, its camera, and the exact places of its doors, steps, fences and gaps. Do not copy its flat look or its grey colors."
+    },
+    {
+     "file": "town1/square_general_store-a.png",
+     "w": 384,
+     "h": 320,
+     "use": "The look to match: warm tan sandstone, slate, dark oak, lit yellow windows, the camera, the amount of detail and wear. Do not draw this building."
+    }
+   ]
+  }
+ }
+}

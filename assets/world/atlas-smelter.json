@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-smelter.png",
 "size":[2048,1400],
-"pixels":"b85ac2112b75489256169bb8bef6d4f31cc24c55a86e22cc0534f9c7d282102d",
+"pixels":"979712d507ce7329ca480cedd0526241fc76f92e8aa25518fd023ca688c4f416",
 "sprites":{
 "gs_bars":{"class":"wreck","layer":"prop","frame":[54,42],"anchor":[27,41],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":40,"contact":[30,39],"shadow":{"kind":"ellipse","w":26,"h":9,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[577,0]]}}}},
 "gs_bars_hot":{"class":"wreck","layer":"prop","frame":[50,37],"anchor":[25,36],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":37,"contact":[27,36],"shadow":{"kind":"ellipse","w":26,"h":9,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[838,0]]}}}},

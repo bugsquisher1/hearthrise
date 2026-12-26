@@ -136,7 +136,7 @@ function slagAt(px, py, bank) {
   if (e < gap + 1.6) return '#1f3322';
   const p = hash2(s.id, 1, 45), f = noise(px * 0.6, py * 1.8, 7, 46);
   if (s.lit && e < gap + 4) return p > 0.5 ? '#3a3a3e' : '#2c2e33';
-  return f > 0.74 ? '#2c2e33' : f < 0.2 && swell > 0.5 ? '#1f3322' : p > 0.5 ? '#17141a' : '#231d1f';
+  return f > 0.74 ? '#2c2e33' : f < 0.2 && swell > 0.5 ? '#1f3322' : p > 0.5 ? '#17141a' : '#16241a';
 }
 
 /* ── the heaps ──────────────────────────────────────────────────────── */

@@ -82,11 +82,11 @@ function groundAt(px, py, wood, wet, bar) {
   return c;
 }
 /** The bar of gravel under the crossing: round stones, the river running through it in threads. */
-function barAt(px, py, wet, blot, grain) {
+function barAt(px, py, wet, blot, grain, dry) {
   const v = py - px * 0.1, thread = Math.abs(noise(px * 0.34, v * 1.1, 34, 52) - 0.5) + (blot - 0.5) * 0.06, s = stone(px, py, 9, 7, 51, 3), p = hash2(s.id, 1, 53);
-  if (wet < 6 + blot * 8) return grain > 0.6 ? '#86b4b4' : '#4f7a80';
-  if (thread < 0.026) return grain > 0.66 ? '#c4ccd2' : '#4f7a80';
-  if (thread < 0.045) return '#3a4652';
+  if (!dry && wet < 6 + blot * 8) return grain > 0.6 ? '#86b4b4' : '#4f7a80';
+  if (!dry && thread < 0.026) return grain > 0.66 ? '#c4ccd2' : '#4f7a80';
+  if (!dry && thread < 0.045) return '#3a4652';
   if (s.edge < 1) return thread < 0.12 ? '#2c2e33' : '#3d2a1d';
   const c = p > 0.86 ? '#8a867d' : p > 0.6 ? '#6a6865' : p > 0.34 ? '#6e4c30' : p > 0.16 ? '#4f4e52' : '#553a26';
   return s.lit && s.edge < 2.2 && p > 0.4 ? '#8a867d' : thread < 0.1 && p < 0.7 ? '#4f4e52' : c;
@@ -120,6 +120,18 @@ export function paintFord() {
     else if (toRiver[i] < 30 + blot * 24) c = toRiver[i] < 4 ? VOID : toRiver[i] < 9 ? '#2a1c14' : turf(px, py, DRY, 27, 0.8);
     else c = grain > 0.72 ? '#1f3322' : grain > 0.3 ? '#16241a' : '#17141a';
     data.set(rgb(c), i * 4);
+  }
+  /* nobody wades: where a thread runs under a foothold of the crossing, the bar's stones stand up through it */
+  const THREAD = new Set(['#4f7a80', '#86b4b4', '#3a4652', '#c4ccd2', '#5c6c7a', '#8a9aa8'].map((c) => rgb(c).slice(0, 3).join()));
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    if (ROWS[y][x] !== ':') continue;
+    const fx = x * T + 16, fy = y * T + 28; let wet = 0;
+    for (let py = fy - 3; py < fy + 4; py++) for (let px = fx - 6; px < fx + 7; px++) if (THREAD.has([...data.subarray((py * W + px) * 4, (py * W + px) * 4 + 3)].join())) wet++;
+    if (wet < 38) continue;
+    for (let py = fy - 12; py < Math.min(H, fy + 13); py++) for (let px = fx - 16; px < fx + 17; px++) {
+      if (Math.hypot((px - fx) / 13, (py - fy) / 8.5) + (noise(px, py, 9, 54) - 0.5) * 0.5 > 1 || river[py * W + px]) continue;
+      data.set(rgb(barAt(px, py, 99, 0.5, 0.5, true)), (py * W + px) * 4);
+    }
   }
   const solid = (x, y) => cell(x, y) === '#' && wood[y * W + x] === 1;
   const onMound = (x, y) => BARROWS.some((m) => ((x / T - m.x) / (m.a + 0.5)) ** 2 + ((y / T - m.y) / (m.b + 0.4)) ** 2 < 1);

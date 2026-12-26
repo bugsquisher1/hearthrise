@@ -14,7 +14,7 @@
 import { ABILITIES, pairedWith } from '../../../data/abilities.js';
 import { STATUSES } from '../../../data/statuses.js';
 import { EFFECTS, FAVORED, HEARTH, LEAP, LOOP, PAGES, TWICE, WAVE, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
-import { bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
+import { autoSpend, bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { hasText, t } from '../../../render/player-text.js';
 import '../../../data/text/late/roads.js';
@@ -23,6 +23,7 @@ import { dec, joinWords } from '../../../data/lang.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { huntOpenIn } from '../../../session/roster-read.js';
 import { buildOf, talentsOf } from '../../../session/talent-sections.js';
+import { abilityName } from '../../widgets/bits.js';
 
 export const FULL = STEPS.length, VOW = FULL - 1;
 /** A plan may stand for any Level: the server judges a saved one at the last (1946 hr_talent_build_save). */
@@ -46,6 +47,16 @@ export function viewOf(cs, sc) {
 export const stepsOn = (b, id) => b.steps[id] || 0;
 export const ranksOn = (b, id) => b.hearth[id] || 0;
 export const keepsBoth = (b, id, c) => b.both.includes(id + '.' + c);
+/** THE BIG MOVE of Road `r`: the Talent of its second pick that gives an ability a new form, or null. It is always the last of three. */
+const BIG = Object.freeze([...Object.keys(TWICE), 'leap', 'wave', 'pages']);
+export const bigOf = (r) => r.c2.find((o) => o.fx.some((e) => BIG.includes(e.k))) || null;
+/** The ability Road `id` teaches (abilities.js `tree`): a big move that comes with its eighth step, whichever Talent is picked there; or null. */
+export const skillOf = (id) => Object.values(ABILITIES).find((a) => a.tree === id && a.active) || null;
+/** The big move of Road `r` by its name, a Talent's or an ability's, or ''. */
+export const bigIn = (r) => { const o = bigOf(r), a = skillOf(r.id); return o ? o.n : a ? abilityName(a.id) : ''; };
+export const BIG_AT = STEPS.indexOf('c2');
+/** The big move of a weapon type that is no Talent: an ability of its own, or a Signature's. */
+export const BIG_ELSEWHERE = Object.freeze({ shield: Object.freeze({ ability: 'shield_throw' }), destruction: Object.freeze({ signature: 'bellowsmouth_wand' }) });
 /** The Roads walked past the seventh step, the furthest first. */
 export const deepRoads = (b) => Object.keys(b.steps).filter((id) => b.steps[id] > ROAD_RULES.half).sort((x, y) => b.steps[y] - b.steps[x] || (b.bonus[y] || 0) - (b.bonus[x] || 0));
 /** The Road a build is known by: its furthest, or null. */
@@ -95,6 +106,16 @@ export function without(b, id, k) {
   return cleanBuild({ ...b, steps, bonus });
 }
 export const atRank = (b, id, n) => cleanBuild({ ...b, hearth: { ...b.hearth, [id]: n } });
+/** Is Road `id` held at its seventh step by another one the hero walked further (until a reset, or Level 100)? */
+export const heldBack = (v, id) => { const deep = deepRoads(v.b); return !v.plan && deep.length > 0 && !deep.includes(id) && deep.length >= roadsOpen(v); };
+/** A whole build at the hero's Level (or the first one that reaches it) with the big move of Road `id`: its Road first, placed as auto-spend would, the
+    hero's own Hearth kept. For the planner: nothing is spent. */
+export function bigBuild(v, id) {
+  const r = roadOf(id), b = autoSpend(cleanBuild({ weapon: r.weapon, follow: id, hearth: v.own.hearth }), Math.max(v.now, BIG_LEVEL));
+  return bigOf(r) ? switched(b, id, 'c2', bigOf(r).id) : b;
+}
+/** The first Level with the points for a big move. */
+export const BIG_LEVEL = (() => { let L = 1; while (pointsAt(L).road <= BIG_AT) L++; return L; })();
 /** Does this press walk a Road past its seventh step for the first time (what the hero is asked about)? */
 export const commits = (v, id, k) => !v.plan && k >= ROAD_RULES.half && stepsOn(v.b, id) <= ROAD_RULES.half;
 
@@ -108,7 +129,8 @@ export function stepName(id, k) {
 }
 export function whyWords(v, block, n, id) {
   switch (block.why) {
-    case 'level': return t('roads.requires_level', { level: block.level });
+    case 'level': if (id && block.level === ROAD_RULES.secondRoadLevel && heldBack(v, id)) return t('roads.requires_reset');
+      return t('roads.requires_level', { level: block.level });
     case 'roads': return t('roads.roads_chosen');
     case 'pick': return t('roads.requires', { what: pickName(id, block.at) });
     case 'choose': return t('roads.choose_one');

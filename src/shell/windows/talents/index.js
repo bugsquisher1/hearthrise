@@ -24,7 +24,7 @@ import { nameKey } from '../../inline-name.js';
 import { bonusesOf, panelOf, pickOf, rankSel, roadSel, settle, stepSel } from './panel.js';
 import { footOf, popOf } from './pops.js';
 import { actTalents, askOnce, fresh, scratchOf } from './presses.js';
-import { FULL, fxKey, isPick, keepsBoth, keptWords, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
+import { bigIn, FULL, fxKey, isPick, keepsBoth, keptWords, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
 
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const tab = (label, n, on, act, attrs) => '<button type="button" role="tab" class="hw-tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + attrsOf(attrs) + '>' + esc(label) + (n ? '<b>' + whole(n) + '</b>' : '') + '</button>';
@@ -52,10 +52,11 @@ const chosen = (on) => (on ? ' is-sel" aria-pressed="true"' : '"');
 const STOPS = Object.freeze([[0, 1, 2], [3], [4, 5, 6], [7], [8, 9, 10], [11]]);
 function stopHtml(v, sel, r, ks, i) {
   const n = stepsOn(v.b, r.id), k = ks.find((x) => x >= n), at = k === undefined ? ks[ks.length - 1] : k, got = ks.filter((x) => x < n).length, c = STEPS[at], tone = toneOf(v, r.id, at);
+  const big = c === 'c2' && !got ? bigIn(r) : '';
   const name = c === 'rank' ? t('roads.ranks_n', { from: i * 1.5 + 1, to: i * 1.5 + 3 }) : c === 'vow' ? r.vow.n
-    : got ? (keepsBoth(v.b, r.id, c) ? keptWords(r.id, c) : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n) : pickName(r.id, c);
+    : got ? (keepsBoth(v.b, r.id, c) ? keptWords(r.id, c) : r[c].find((o) => o.id === v.b.picks[r.id + '.' + c]).n) : big || pickName(r.id, c);
   return '<button type="button" class="rw-stop is-' + tone + (isPick(at) ? ' is-pick' : c === 'vow' ? ' is-vow' : '') + chosen(sel.kind === 's' && sel.id === r.id && ks.includes(sel.n)) + ' data-hs-act="tl-pick" data-sel="' + stepSel(r.id, at) + '"><span>' + esc(name) + '</span>'
-    + (c === 'vow' ? '<small>' + esc(t('roads.vow')) + '</small>' : got && c === 'rank' ? '<b>' + esc(t('roads.rank_max', { n: got, max: ks.length })) + '</b>' : '') + '</button>';
+    + (c === 'vow' ? '<small>' + esc(t('roads.vow')) + '</small>' : big ? '<small>' + esc(t('roads.big_move')) + '</small>' : got && c === 'rank' ? '<b>' + esc(t('roads.rank_max', { n: got, max: ks.length })) + '</b>' : '') + '</button>';
 }
 const roadHtml = (v, sel, r, open) => { const n = stepsOn(v.b, r.id), more = v.b.bonus[r.id] || 0;
   return '<div class="rw-road' + (open === r.id ? ' is-open' : '') + '"><button type="button" class="rw-name' + chosen(sel.kind === 'r' && sel.id === r.id) + ' data-hs-act="tl-pick" data-sel="' + roadSel(r.id) + '"><b>' + esc(r.n) + '</b><span>' + esc(r.focus) + '</span>' + (n ? '<small>' + esc(t('roads.rank_max', { n: n + more, max: FULL })) + '</small>' : '') + '</button></div>'; };

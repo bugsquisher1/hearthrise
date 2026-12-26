@@ -28,7 +28,8 @@
 //   HM-3 A FIREBALL SWINGS ONCE: a gather's blow comes from the fire, not from the mage, so its events (`burst`) wind up no second cast.
 import { GATHER_MOTION } from '../data/world/motion.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
-import { WAVE } from '../data/roads.js';
+import { ROADS, WAVE } from '../data/roads.js';
+import { SIGNATURES } from '../data/signatures.js';
 import { STATUSES } from '../data/statuses.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { walkable } from '../core/hunt/grid.js';
@@ -41,6 +42,12 @@ const RIP_LOOK = Object.freeze({ outMs: 260, eachMs: 45, homeMs: 380, tug: 0.5, 
 
 /* a blow of the release (HM-17), never of a cast of its own */
 const gaveBack = (e) => e.type === 'dmg' && e.ability === 'give_it_back';
+
+/* a Talent by the effect that gives its ability a new form */
+const talentName = (k) => { for (const r of ROADS) for (const o of r.c2) if (o.fx.some((e) => e.k === k)) return o.n; return ''; };
+/** HM-18 A BIG MOVE GOES BY ITS OWN NAME: what stands over its hero at cast `ev`, Through the Ranks and not Cross Cut; '' for an ordinary cast, one that
+    found nobody to throw at too. A Signature's javelin (`spit`) and a thrown shield keep their ability's. */
+export const bigName = (ev) => (ev.plain ? '' : ev.leap ? talentName('leap') : ev.wave ? talentName('wave') : ev.gather ? SIGNATURES.bellowsmouth_wand.name : ev.loop && ev.how ? talentName(ev.how) : '');
 
 /** How long the blow of cast event `ev` waits for its landing on screen, ms (0: it lands as it is cast). */
 export const holdMs = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap ? ev.leap : ev.loop ? ev.loop : ev.wave ? ev.wave : ev.gather ? boomMs : 0);

@@ -257,6 +257,8 @@ async function checks(overrides, shots, opts) {
         if (!r.name || r.under < 2 || r.text < 40 || r.raw) fails.push('BK-1 the page ' + sec + '/' + id + ' at ' + viewport.width + ' ' + JSON.stringify(r));
         if (!r.seen) fails.push('BK-1 the index at ' + viewport.width + ' does not show the open page, ' + sec + '/' + id);
         if (sec === 'traits' && !HOW_TO.includes(id) && !r.right) fails.push('BK-1 the right page of ' + id + '\'s Traits at ' + viewport.width + ' is blank');
+        /* the Rat King's page is a little too long on a laptop: the medals' pictures go and their counts stay */
+        if (id === 'rat_king' && sec === 'bestiary' && !(await page.evaluate((w) => { const m = document.querySelector(w + '.bk-medals'); return !!m && m.getClientRects().length > 0; }, W))) fails.push('BK-1 the Rat King\'s medals are gone at ' + viewport.width);
         if (sec === 'bestiary' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
         if (isGuidePage(id) && sec === 'grounds' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
         if (sec === 'grounds' && !isGuidePage(id) && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
@@ -488,9 +490,10 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['BK-1 a page too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'const over = () => L.scrollHeight - L.clientHeight;', 'const over = () => 0;'],
   ['BK-1 a tall creature keeps its full size on a low page', 'src/shell/windows/book-iron/page-creature.js', 'look.half = true;', ''],
   ['BK-1 a page with its own drawing keeps the medals it has no room for', 'src/shell/windows/book-iron/page-creature.js', "if (over() > 1) L.classList.add('is-tightest');", ''],
-  ['BK-1 a page a little too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (false && '],
+  ['BK-1 a page a little too long loses its medals', 'src/shell/windows/book-iron/page-creature.js', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (', 'for (const cls of [\'is-tight\', \'is-tighter\']) if (false && '],
   ['pure: BK-1 a workstation\'s material names a trade it has not', 'src/shell/windows/book-iron/bits.js', "trades = jobs.filter((p) => /** @type {any} */ (p.place).trade)", 'trades = jobs'],
   ['BK-1 the index stops at the first creature with a kill mark', 'src/shell/windows/book-iron/book.js', "box.querySelector('.bk-entry-row.is-on')", "box.querySelector('.is-on')"],
   ['BK-1 the Traits leave the right page blank', 'src/shell/windows/book-iron/page-reading.js', '  R.append(head, ...entries);\n  if (R.scrollHeight <= R.clientHeight + 2) return;\n', ''],

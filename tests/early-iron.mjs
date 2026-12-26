@@ -25,7 +25,8 @@
 //   EI-9  a Rare open on the report during a hunt (H76, H78): the hero is told what its role uses and Item Details' verdict; the sheet keeps what the item
 //         gives; Equip held off by the hunt says so in a label under the press, over no name and no tab; put on, its slot says Equipping and how long
 //         one press closes a running hunt's report: Continue Hunting, never Close beside it
-//   EI-10 a Cache opened from the report (H84): every own hero's caches in one window; Open All pays one at a time and opens the next after each choice, a double-click choosing once
+//   EI-10 a Cache opened from the report (H84): every own hero's caches in one window; Open All pays one at a time and opens the next after each choice, a double-click choosing once,
+//         a press in the first half second or on rewards no longer held choosing nothing
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
 //   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
 //   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
@@ -167,6 +168,7 @@ async function cacheRule({ fails, open, shot }) {
         if (paid.length !== 1 || paid[0].p_fee !== FEE) fails.push('EI-2 the open asked ' + JSON.stringify(paid));
         await shot(o.page, 'early-cache');
         /* the press on a reward is the choice: the server is asked for that one, once, with nothing to press after it */
+        await o.page.waitForTimeout(LOOK);
         await o.page.click(W + '.cb-offer >> nth=1');
         await wait(o.page, (w) => { const e = document.querySelector(w + '.cb'); return !!e && e.dataset.step === 'done'; }, W, 6000);
         const took = sent(o.s, 'hr_cache_pick').map((c) => c.body);
@@ -538,6 +540,8 @@ const PARTY = 'aaaaaaaa-0000-4000-8000-0000000000a7';
 const homeParty = (hunting) => ({ id: PARTY, leader_seat: 0, self_seat: 0, max: 4, hunt: hunting ? 'meadowbrook_thicket' : null, leave_together: true, invited: [],
   members: ['Tyler', 'Mira', 'Wren', 'Bram'].map((name, seat) => ({ seat, name, level: 20, role: 'tank', hunting: hunting && seat > 0, away: false, online: true })) });
 const presses = (page) => page.$$eval(HS + '.hsum-actions > button', (l) => l.filter((b) => b.getClientRects().length).map((b) => { const r = b.getBoundingClientRect(); return b.textContent.trim() + ' @' + Math.round(r.left) + '-' + Math.round(r.right) + (b.disabled ? ' off' : ''); }));
+/* the Cache window's rewards take no press for half a second after they appear */
+const LOOK = 700;
 const until = async (ok, ms = 4000) => { for (let i = 0; i < ms / 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 100)); return ok(); };
 const homeReport = (hunting, stamina) => {
   const f = firstHunt({ card: { reason: 'left', lvFrom: 4, hunt: 'meadowbrook_thicket', preset: 0, hoursLimit: null } });
@@ -860,19 +864,30 @@ async function heldRule({ fails, open, shot }) {
     if (!(await shows('.cb-party [data-hs-act="cb-go"]', 4))) fails.push('EI-10 not every hero\'s cache is in the window: ' + (await text(o.page, W)).slice(0, 300));
     if (!(await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="cb-all"]'); return !!b && !b.hidden && !b.disabled && /8,240/.test(b.textContent); }, W, 6000))) fails.push('EI-10 Open All does not say what all four cost: ' + (await text(o.page, W + '.cb-foot')));
     else {
+      const press = (detail) => o.page.evaluate(([w, d]) => document.querySelectorAll(w + '.cb-offer')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: d })), [W, detail]);
+      const mark = (key) => o.page.evaluate(([w, k]) => { const b = document.querySelectorAll(w + '.cb-offer')[1], was = b ? b.getAttribute('data-offer') : ''; if (b) b.setAttribute('data-offer', k); return was; }, [W, key]);
       await o.page.click(W + '[data-hs-act="cb-all"]');
       for (let n = 1; n <= 4; n++) {
         if (!(await shows('.cb-offer', 3)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.cb-offer'); return !!b && !b.disabled; }, W, 6000))) { fails.push('EI-10 cache ' + n + ' does not open by itself after the last choice: ' + (await text(o.page, W)).slice(0, 300)); break; }
         const paid = sent(o.s, 'hr_cache_open').length;
         if (paid !== n) fails.push('EI-10 ' + paid + ' caches are paid for as the rewards of ' + n + ' show: each is paid as it opens');
         if (n === 2) await shot(o.page, 'early-next-cache');
-        if (n > 1) await o.page.click(W + '.cb-offer >> nth=1');
+        if (n > 1) {
+          /* a slow second click lands on rewards that came up a moment ago; and a press on a row of rewards no longer held asks for nothing */
+          if (n === 3) await press(1);
+          await o.page.waitForTimeout(LOOK);
+          if (n === 4) { const was = await mark('0:gone'); await press(1); await o.page.waitForTimeout(300); await mark(was); }
+          if (sent(o.s, 'hr_cache_pick').length !== n - 1) fails.push('EI-10 ' + (n === 4 ? 'a press on rewards no longer held' : 'a press as the rewards appear') + ' keeps one');
+          else await o.page.click(W + '.cb-offer >> nth=1');
+        }
         else {   // a double-click chooses once: its second half would fall on the next cache's rewards
           const at = await o.page.locator(W + '.cb-offer').nth(1).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;
+          await o.page.waitForTimeout(LOOK);
           await o.page.mouse.click(x, y);
           await until(() => sent(o.s, 'hr_cache_open').length === 2);
           await wait(o.page, (w) => { const b = document.querySelector(w + '.cb-offer'); return !!b && !b.disabled; }, W, 6000);
-          await o.page.evaluate((w) => document.querySelectorAll(w + '.cb-offer')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 })), W);
+          await o.page.waitForTimeout(LOOK);
+          await press(2);
           await o.page.waitForTimeout(300);
         }
         await until(() => sent(o.s, 'hr_cache_pick').length === n);
@@ -1391,7 +1406,9 @@ const MUTANTS = [
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 only the hero on screen\'s caches are in the window', 'src/shell/windows/cache.js', 'const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs)', 'const v = viewOf({ ...ctx, peers: null }, sc), cs = v.cs, c = cachesOf(cs)'],
   ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all';", 'sc.run = false;'],
-  ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', "v.step === 'open' && !(ev.detail > 1)", "v.step === 'open'"],
+  ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
+  ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],
+  ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],
   ['EI-1 two names on each other', 'src/shell/shell.js', "for (const w of wins) w.classList.toggle('is-plate-under'", "for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under'"],
   ['EI-1 the weapons stand in one row and the last are hidden', 'src/styles/early.css', 'display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px;', 'display: flex; gap: 2px;'],

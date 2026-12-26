@@ -53,7 +53,10 @@ const LINES = 5;   // a reward's stat lines at most: the window never scrolls at
 
 /* the window's own state, one a window manager: `at` the stack in hand ({ slot, item }), `run` whether Open All goes on after a choice, `opening` { fee } while one is
    being paid for, `paid` what the opened one cost, `kept` what was chosen since the window opened ([{ cs, item, qty, coin, rare }], `cs` whose cache it was), `wear` the last piece kept that another press can put on ({ cs, to, item }), `held` the slots of the heroes who had a cache as it opened: their columns stay */
-const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, held: null });
+const SCRATCH = new WeakMap(), FRESH = Object.freeze({ at: null, run: false, opening: null, paid: null, wear: null, kept: null, opened: 0, held: null, shown: null });
+/* rewards take no press for this long after they appear: the next cache's come up under the pointer that chose the last one's */
+const LOOK_MS = 500;
+const offerKey = (v) => v.cs.slot + ':' + v.id, clockOf = (ctx) => ctx.doc.defaultView.performance.now();
 function scratchOf(shell) {
   let s = SCRATCH.get(shell.wm);
   if (!s) { s = holdAsks('cache', { ...FRESH, pending: false, msg: '' }, {}, FRESH); SCRATCH.set(shell.wm, s); }
@@ -217,6 +220,8 @@ renderCache.patch = function patchCache(body, ctx) {
   const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs), ground = v.item ? cacheGroundOf(v.item) : null, sealed = v.step === 'sealed', going = sc.run && sc.pending;
   if (v.item) sc.at = { slot: cs.slot, item: v.item };
   attr(root, 'data-step', v.step);
+  if (v.step !== 'open' || opened) sc.shown = null;
+  if (v.step === 'open' && !sc.pending && (!sc.shown || sc.shown.key !== offerKey(v))) sc.shown = { key: offerKey(v), at: clockOf(ctx) };
   paintParty(root.querySelector('.cb-party'), ctx, sc, v);
   text(root.querySelector('.cb-kick'), [ground ? huntName(ground) : '', ground && heroes.length > 1 ? nameOf(cs) : ''].filter(Boolean).join(' · '));
   text(root.querySelector('h3'), v.item ? itemName(v.item) : t(v.step === 'done' ? 'early.cb_kept' : 'early.cb_none'));
@@ -233,8 +238,8 @@ renderCache.patch = function patchCache(body, ctx) {
   prop(box, 'hidden', !sealed);
   if (sealed && box.getAttribute('data-item') !== v.item) { attr(box, 'data-item', v.item); box.innerHTML = itemIconHtml(ctx.glyphs, v.item); }
   rows(root.querySelector('.cb-offers'), v.offers.map((o, n) => ({ o, n })), {
-    key: (x) => v.id + ':' + x.n,
-    build: (x) => element(ctx.doc, '<li><button type="button" class="cb-offer" data-hs-act="cb-pick" data-n="' + x.n + '"><span class="cb-pic">'
+    key: (x) => offerKey(v) + ':' + x.n,
+    build: (x) => element(ctx.doc, '<li><button type="button" class="cb-offer" data-hs-act="cb-pick" data-offer="' + esc(offerKey(v)) + '" data-n="' + x.n + '"><span class="cb-pic">'
       + (x.o.kind === 'coin' ? '<canvas width="' + COINS[0] + '" height="' + COINS[1] + '" aria-hidden="true"></canvas>' : itemIconHtml(ctx.glyphs, x.o.item || x.o.base))
       + '<span class="cb-ups"></span></span><span class="cb-kind"></span><b class="cb-name"></b><span class="cb-use"></span><span class="cb-line"></span></button><dl class="cb-facts"></dl></li>'),
     patch: (li, x) => {
@@ -322,8 +327,12 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   if (action === 'cb-close') { ctx.wm.close('cache'); return true; }
   if (sc.pending || el.disabled) return true;
   const v = viewOf(ctx, sc), cs = v.cs;
-  /* the rest of a double-click is no choice of the next cache's */
-  if (action === 'cb-pick') { if (v.step === 'open' && !(ev.detail > 1)) keep(ctx, sc, v, Number(el.getAttribute('data-n')), again); return true; }
+  /* the rest of a double-click, a press before the rewards could be read, or one on rewards no longer held: none is a choice */
+  if (action === 'cb-pick') {
+    const read = !!sc.shown && clockOf(ctx) - sc.shown.at >= LOOK_MS, held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v);
+    if (held && read && !(ev.detail > 1)) keep(ctx, sc, v, Number(el.getAttribute('data-n')), again);
+    return true;
+  }
   if (action === 'cb-wear') { wearLast(ctx, sc, again); return true; }
   if (v.step !== 'sealed') return true;
   if (action === 'cb-go') { dropAsk(sc); Object.assign(sc, { at: { slot: Number(el.getAttribute('data-slot')), item: el.getAttribute('data-item') }, msg: '' }); again(); return true; }

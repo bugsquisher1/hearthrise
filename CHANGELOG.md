@@ -82,6 +82,8 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Five hunting grounds redrawn.** The Mill Cellar and The Sewer have new floors, walls and rooms, and The Sewer is brighter. Wickstead, Meadowbrook Thicket and Mosslight Glade have new ground.
 
+**Melee hits look stronger.** Each swing now has an arc or a ring, with sparks, and pushes the enemy back for a moment. The tank's hits are the biggest. Only the look changed, not the damage.
+
 **Damage numbers no longer overlap.** In a crowded fight every number has its own spot and stays there until it fades.
 
 **New item icons.** Hundreds of weapons, armor pieces, Rares and Signatures have new icons, so you can tell what each one is without hovering over it.

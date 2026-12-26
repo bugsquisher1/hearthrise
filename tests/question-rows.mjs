@@ -10,7 +10,7 @@
 // ci-run: node tests/question-rows.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
 //
-// mutant-anchors: src/styles/windows.css src/shell/windows/work-jobs.js src/shell/windows/hunts.js src/shell/windows/work.js
+// mutant-anchors: src/styles/windows.css src/shell/windows/work-jobs.js src/shell/windows/hunts.js src/shell/windows/work.js src/shell/launcher-coach.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs): the real buttons are pressed, the real boxes measured, at 1440x900 and 844x390.
 //   QR-SELL   the Shop's sale pushed every row 91 to 147 px, so another stack's Sell stood under the cursor: asked on the first row and on one scrolled to, no
@@ -176,6 +176,7 @@ async function checks(overrides, shots, opts = {}) {
 }
 
 const MUTANTS = [
+  ['QR-SELL a tip\'s ring takes the list back to its button while the player scrolls', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
   ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
   ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
   ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 0; }\n', '  .hw-sell-ask { top: 40px; }\n'],

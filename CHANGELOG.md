@@ -19,6 +19,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Smaller fixes.**
 - The game looks right in browsers that hide what a page can read, like Tor and LibreWolf.
+- Distance 1 now works for heroes with javelins, bows, crossbows, wands, staves and grimoires. They stand next to their target.
 
 ## v0.3.52 — 2026-12-26 (New Moves and Signatures)
 

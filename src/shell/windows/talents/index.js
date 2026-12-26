@@ -88,7 +88,7 @@ const DRAW = {
   skill: (p) => '<p class="rw-fx"><b>' + esc(p.name) + '</b>' + (p.badge ? ' <small>' + esc(p.badge) + '</small>' : '') + '<br>' + esc(p.text) + '</p>',
   act: (p) => '<div class="rw-act"><p>' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + (p.choice === 'open' ? '' : press(p.label, p.act, p)) + '</div>',
   choice: (p) => '<button type="button" class="rw-option' + (p.on ? ' is-sel' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.value ? '<small>' + esc(p.value) + '</small>' : '') + '</b><span class="rw-two">' + esc(p.small) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</span>'
-    + (p.facts || []).map(([k, x, tone]) => '<span>' + esc(k) + ' <em class="is-' + tone + '">' + esc(x) + '</em></span>').join('') + '</button>',
+    + (p.facts || []).map(([k, x, tone]) => '<span>' + (k ? esc(k) + ' ' : '') + '<em class="is-' + tone + '">' + esc(x) + '</em></span>').join('') + '</button>',
   more: (p) => '<details class="hs-more rw-more"><summary class="hh-tool is-link">' + esc(t('controls.details')) + '</summary><div class="rw-more-in">' + partsHtml(p.rows) + '</div></details>',
   list: (p) => partsHtml(p.rows),
   name: (p) => '<label class="rw-build"><span>' + esc(p.label) + '</span><input type="text" maxlength="24" value="' + esc(p.value) + '" data-hs-act="tl-name" data-build="' + p.id + '" autocomplete="off" spellcheck="false"></label>',
@@ -99,7 +99,7 @@ const partsHtml = (all) => { const parts = all.filter((p) => !p.wide), rest = pa
    says, never scrolled away */
 function sideHtml(v, sc, now) {
   const p = popOf(v, sc, now);
-  if (p) return '<div class="rw-head"><h3>' + esc(p.title) + '</h3></div><div class="rw-body">' + partsHtml(p.parts) + '</div>' + (p.acts.length ? '<div class="rw-acts">' + p.acts.map((b) => press(b.label, b.act, b)).join('') + '</div>' : '');
+  if (p) return '<div class="rw-head"><h3>' + esc(p.title) + '</h3>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</div><div class="rw-body">' + partsHtml(p.parts) + '</div>' + (p.acts.length ? '<div class="rw-acts">' + p.acts.map((b) => press(b.label, b.act, b)).join('') + '</div>' : '');
   const all = sc.side === 'bonuses', parts = all ? bonusesOf(v) : panelOf(v, sc), acts = parts.filter((x) => x.p === 'act');
   return '<div class="hw-tabs" role="tablist">' + [['talent', 'roads.tab_talent'], ['bonuses', 'roads.tab_bonuses']].map(([id, key]) => tab(t(key), 0, sc.side === id, 'tl-side', { 'data-side': id })).join('') + '</div><div class="rw-body' + (parts.some((x) => x.p === 'option') ? ' is-choice' : '') + '">' + partsHtml(parts.filter((x) => x.p !== 'act')) + '</div>' + (acts.length ? '<div class="rw-deeds">' + partsHtml(acts) + '</div>' : '');
 }

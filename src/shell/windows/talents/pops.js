@@ -122,9 +122,10 @@ export function bigFor(w) {
 }
 /** Every big move of weapon type `w` by name: its Roads', then its own ('' for the Chain Scythe, which has none). */
 export const bigsOf = (w) => [...roadsOf(w).map(bigIn), (bigFor(w) || { name: '' }).name].filter(Boolean).join(', ');
+/* the gold names are said once, beside the title: ten cards that each said it read as a wall */
 function weaponsPop(v) {
-  return { title: t('roads.weapon_types'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
-    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon, facts: bigsOf(w) ? [[t('roads.big_move'), bigsOf(w), 'big']] : null }; }) };
+  return { title: t('roads.weapon_types'), sub: t('roads.big_move'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
+    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon, facts: bigsOf(w) ? [['', bigsOf(w), 'big']] : null }; }) };
 }
 
 export function popOf(v, sc, now) {

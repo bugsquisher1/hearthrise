@@ -317,6 +317,8 @@ export const REGION_KITS = Object.freeze({
       square_decal_chips_a square_decal_chips_b square_decal_soot
       square_decal_leaves_a square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b square_decal_tuft_a square_decal_tuft_b
       hf_arrow_cart_side hf_barrel_raft hf_broken_cart hf_cart_axle hf_cart_wheel hf_dropped_goods hf_hask_campfire hf_looted_trunk hf_spilled_crates
+      hf_spears hf_spears_axe hf_helm_grave hf_helm_grave_old hf_cloth_grave hf_banner_grave hf_shield_heap hf_shield_heap_split hf_river_rocks hf_cattails
+      hf_mud_dead hf_mud_dead_sword hf_sword_cairn hf_sword_cairn_mossed hf_dim_alder
       hf_sunk_cart hf_toll_chest
       mb_barrow_sword mb_bronze_mask mb_dug_grave mb_grave_goods_pile mb_grave_torque mb_grave_urn mb_helm_on_spear mb_horn_cup mb_offering_bowl
       mb_ring_of_spears mb_shield_cairn

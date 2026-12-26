@@ -141,7 +141,7 @@ async function pure(base) {
     const TH = await Promise.all(['', 'pt-BR/', 'pl-PL/'].map((l) => imp('src/data/text/' + l + 'people.js')));
     for (const m of TH) {
       const rows = Object.values(m).find((v) => v && typeof v === 'object' && v.say_harry_1);
-      plate('a townsperson\'s line', Object.entries(rows || {}).filter(([k]) => k.startsWith('say_')).map(([, v]) => String(v).replace('{hearth_hand}', rows.hearth_hand)));
+      plate('a townsperson\'s line', Object.entries(rows || {}).filter(([k]) => k.startsWith('say_')).map(([, v]) => String(v).replace('{hearth_hand}', rows.hearth_hand).replace('{harry}', rows.harry)));
     }
     plate('a hunt', Object.values(HU.HUNT_INDEX).map((h) => 'Walking to ' + h.name + ' (12 s)'));
     plate('a boss shout', Object.values(BC.BOSS_CALL_WORDS.shout));
@@ -178,7 +178,7 @@ async function pure(base) {
     const p = WORLD_TYPE.faces.plate, wOf = (ch) => p.glyphs[ch].split(' ')[0].length;
     const ab = T.typeWidth('A B', 'plate'), wantAB = wOf('A') + p.track + p.space + p.track + wOf('B') + 2;
     if (ab !== wantAB) fails.push('WT-RING "A B" measures ' + ab + ' art px, its glyphs, tracking, a space and the ring ' + wantAB);
-    if (T.typeWidth('é', 'plate') !== 0 || T.typeRaster('Zoë', 'plate') !== null || T.typeCovers('', 'plate') || T.typeCovers('A', 'no_face')) {
+    if (T.typeWidth('ë', 'plate') !== 0 || T.typeRaster('Zoë', 'plate') !== null || T.typeCovers('', 'plate') || T.typeCovers('A', 'no_face')) {
       fails.push('WT-RING a text the face lacks a letter of (or an empty one) measures or rasters as if drawn');
     }
   }

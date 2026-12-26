@@ -119,7 +119,7 @@ export function createTownFolk(map, sprites, rows = FOLK[map.id] || []) {
     bubbles(now) {
       if (!said || now >= said.until) return [];
       const u = api.frame(now)[said.who];
-      return [{ who: t(rows[said.who].name), text: t(said.line, { hearth_hand: t('people.hearth_hand') }), x: u.x, y: u.y, body: u.id }];
+      return [{ who: t(rows[said.who].name), text: t(said.line, { hearth_hand: t('people.hearth_hand'), harry: t('people.harry') }), x: u.x, y: u.y, body: u.id }];
     },
     /** Each townsperson's loop (a test probe): its legs and its length in ms. */
     loops: () => loops,

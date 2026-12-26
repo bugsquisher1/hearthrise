@@ -1,0 +1,83 @@
+{
+ "description": "one real physical object for a fantasy game, 32 px pixel art, big simple readable shape filling the icon, natural materials with rich detail, highlights on the upper left, deep shadows on the lower right, continuous dark outline, no glow, no floating bits, no face unless named, transparent background, nothing else in the frame",
+ "groups": {
+  "clothes": {
+   "styles": [
+    "refs/samite_body.png",
+    "refs/warlock_boots.png",
+    "refs/cerecloth_pants.png",
+    "refs/woolen_cloak.png"
+   ],
+   "items": {
+    "adept_body": "a long sleeved mage robe top standing upright with an open V neck, light blue cloth with a gray blue sash and white trim, seen from the front as worn, not folded, not rolled, no person",
+    "archmage_body": "a grand archmage robe top standing upright with wide sleeves and a high collar, white cloth with royal blue lining, gold trim and a big blue gem at the chest, seen from the front as worn, not folded, not rolled, no person",
+    "scholar_body": "a scholar robe top standing upright with long sleeves, dark green cloth with orange trim, a cream collar and a small book on the belt, seen from the front as worn, not folded, not rolled, no person",
+    "sorcerer_body": "a sorcerer robe top standing upright with wide sleeves, deep navy cloth with orange flame trim and gold clasps down the front, seen from the front as worn, not folded, not rolled, no person",
+    "adept_boots": "a pair of soft cloth slippers standing side by side with open tops and gray soles, light blue cloth, white bows, seen from the front as worn, not folded, not rolled, no person",
+    "apprentice_boots": "a pair of plain gray cloth slippers standing side by side with open tops, patched toes, rope ties, seen from the front as worn, not folded, not rolled, no person",
+    "scholar_boots": "a pair of dark green cloth slippers standing side by side with open tops, orange trim and brass buckles, seen from the front as worn, not folded, not rolled, no person",
+    "sorcerer_boots": "a pair of navy cloth slippers with curled pointed toes standing side by side with open tops, orange flame trim, seen from the front as worn, not folded, not rolled, no person",
+    "adept_pants": "the lower half of a mage robe, a waistband with a white sash and wide light blue cloth split in the front over two trouser legs, seen from the front as worn, not folded, not rolled, no person",
+    "apprentice_pants": "the lower half of a plain robe, a rope belt and wide gray cloth split in the front over two trouser legs, patched, seen from the front as worn, not folded, not rolled, no person",
+    "archmage_pants": "the lower half of a grand robe, a gold belt with a blue gem and wide white cloth split in the front over two royal blue trouser legs, gold hem, seen from the front as worn, not folded, not rolled, no person",
+    "scholar_pants": "the lower half of a scholar robe, a brown belt with brass buckle and wide dark green cloth split in the front over two trouser legs, orange hem, seen from the front as worn, not folded, not rolled, no person",
+    "sorcerer_pants": "the lower half of a sorcerer robe, a gold belt and wide navy cloth split in the front over two trouser legs, orange flame hem, seen from the front as worn, not folded, not rolled, no person",
+    "graypelt_cloak": "a hooded cloak hanging full length from broad shoulders, thick gray wolf fur with a paler collar and a bone clasp, seen from the front as worn, not folded, not rolled, no person",
+    "houndskin_cloak": "a cloak hanging full length from broad shoulders, short tan and dark brown hound hide with ragged edges and a red cord, seen from the front as worn, not folded, not rolled, no person",
+    "traveler_cape": "a travel cape hanging full length from broad shoulders with a hood, moss green wool with a brown leather collar and a brass pin, seen from the front as worn, not folded, not rolled, no person"
+   }
+  },
+  "materials": {
+   "styles": [
+    "refs/iron_ore.png",
+    "refs/wolf_pelt.png",
+    "refs/tomato.png",
+    "refs/rooks_whistle.png"
+   ],
+   "items": {
+    "carrot": "one fresh bright orange carrot lying diagonal with a bushy green leaf top, ridged skin, a little soil",
+    "turnip_juice": "a round clay mug filled with pale violet juice, one white and purple turnip leaning against it",
+    "shrimp": "one raw pink gray shrimp curled in a C shape, long feelers, small legs, tail fan",
+    "bear_pelt": "a big flat brown bear hide spread out with four paws and claws and the head at the top, shaggy edges",
+    "troll_hide": "a thick folded slab of rough gray green troll skin with warts and torn edges, tied with cord",
+    "swarm_heart": "a pulsing dark red insect heart shaped organ wrapped in honeycomb with small wasp wings on its sides",
+    "goblin_ear": "one big pointed green goblin ear cut off, torn edge, a brass ring through it",
+    "demon_shard": "a jagged tall shard of dark red horn crystal with black veins and a sharp tip",
+    "gold_ore": "a chunk of brown rock with thick shiny yellow gold nuggets sticking out",
+    "mithril_ore": "a chunk of dark slate rock with bright teal silver metal veins and crystals",
+    "dawnstone_ore": "a chunk of pale cream stone with bands of bright sunrise gold and pink crystals",
+    "hawthorn_sprig": "a short woody twig with sharp thorns, dark green lobed leaves and a cluster of red berries",
+    "split_rosehip": "one red rosehip fruit cut open in half showing pale seeds inside, a green leafy crown",
+    "road_carnelian": "a rough uncut orange brown gemstone like a river pebble with smooth bands",
+    "camp_boar_tusk": "a short thick yellowed boar tusk with a cracked tip and a strip of leather tied around its root",
+    "boxwood_horn": "a small green painted wooden hunting horn with brass rings and a carrying cord"
+   }
+  },
+  "odds": {
+   "styles": [
+    "refs/rooks_whistle.png",
+    "refs/iron_ore.png",
+    "refs/woolen_cloak.png",
+    "refs/big_bones.png"
+   ],
+   "items": {
+    "smelters_tongs": "a pair of heavy black iron smelting tongs lying crossed open, gripping a lump of green slag",
+    "furnace_hinge": "a big heavy rusty iron strap hinge opened flat with round bolt holes and a thick pin",
+    "nose_ring": "a thick brass bull nose ring with an opening and two round ball ends",
+    "maze_ticket": "a torn cream paper ticket with a green hedge maze printed on it and a red stamp",
+    "oilskin_scarf": "a long dark olive waxed cloth scarf loosely knotted with two wet hanging ends",
+    "yew_plume": "a stiff green helmet plume made of yew needles in a brass holder",
+    "pit_silt": "a small wooden bowl heaped with dark brown wet mud with tiny bones in it",
+    "pike_ferrule": "a hollow steel cone cap for the end of a pike pole, two rivets, a stump of broken wood inside",
+    "void_censer": "a round silver church censer lying diagonal on a long chain with a handle ring, holes in its lid, violet coal inside",
+    "iron_whetstone": "a long rectangular dark gray grinding stone in an iron tray with a leather loop",
+    "mithril_whetstone": "a long rectangular pale teal grinding stone in a polished silver tray with engraved corners",
+    "coarse_whetstone": "a rough chunky rectangular tan grinding stone with a worn groove and a rope loop",
+    "drakehide_helmet": "a big green scaled leather helmet with cheek guards, two small horns and a drake crest",
+    "wasp_sting": "a short magic wand lying diagonal, a wooden handle ending in a big black and yellow striped wasp stinger",
+    "hunter_necklace": "a thick leather cord necklace with a large bear claw in the middle and big carved wooden beads",
+    "warlords_torc": "a thick open neck ring of twisted dark iron with two bronze boar heads on its ends and red gem eyes"
+   }
+  }
+ }
+}

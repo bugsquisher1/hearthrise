@@ -525,3 +525,5 @@
 {"id":"ed32a03a","on":"2026-12-25","move":{"sign-in":{"gzipBytes":75},"town":{"gzipBytes":71}},"why":"boot.js asks for src/app/other-site.js when the page stands in a frame: two lines, no new file for a page in none"}
 {"id":"14319063","on":"2026-12-25","move":{"town":{"gzipBytes":99}},"why":"the Sewer, the Cellar's rats and the Rat King drawn again: their drawings' names, five body sizes and three sheets join the tables the town's art reads first"}
 {"id":"b63cd76e","on":"2026-12-25","move":{"town":{"gzipBytes":132}},"why":"the count on a gear square is written by the page instead of the stylesheet, a few bytes"}
+{"id":"fbc6351f","on":"2026-12-26","move":{"town":{"gzipBytes":188}},"why":"a boss is drawn beside the hero it fights and keeps its face to the camera: the shift in stand-aside.js and one turn in scene-pose.js, both read by every hunt"}
+{"id":"9b4a7b0a","on":"2026-12-26","move":{"town":{"modules":1,"gzipBytes":10285,"files":1}},"why":"the new moves drawn in a hunt (hunt-view/big-moves.js and its marks), Shield Throw and the Enemy Attacking rule with their words, joined with the combat effect settings"}

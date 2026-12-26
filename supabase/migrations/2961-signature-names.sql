@@ -3,6 +3,8 @@
 --
 -- STATUS: supabase/migration-notes/2961-signature-names.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name: after 2785 (hr_clan_boss_resolve, the body it splices).
+--        After 2868 and 2870 too, whose seven new Signatures it names: the Bellowsmouth Wand, and the Chain Scythe's, the Javelin's and the Grimoire's six
+--        (they had files of their own, 2993 and 3092, until those lists moved before this one; its §3 refuses a Signature that drops with no name).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-387.
 --
 -- ── WHY ─────────────────────────────────────────────────────────────────────
@@ -10,7 +12,7 @@
 --
 -- ── WHAT ────────────────────────────────────────────────────────────────────
 --   hr_signature_names     one row a Signature: its name, src/data/signatures.js's own (tests/clan-boss-db.mjs CB-NAMES holds the two equal). A later
---                          Signature adds its row in its own migration; until it does, the line names its base item, as before.
+--                          Signature whose drop is staged before this file is named here (2868's Bellowsmouth Wand); one after it adds its row in its own migration; until it does, the line names its base item, as before.
 --   hr_clan_boss_resolve   the line of a won Signature says that name. Rare and Very Rare pieces keep their item's.
 -- EXPLOIT SURFACE: none added. A catalogue of public names, RLS on, no policy, no grant to any client role. Who wins what does not change.
 -- LOCKS, EDGE, CLIENT: none.
@@ -33,6 +35,7 @@ insert into public.hr_signature_names (signature_id, name) values
   ('bannermans_pavise', 'Bannerman''s Pavise'),
   ('bargemans_pole', 'Bargeman''s Pole'),
   ('barrow_knights_blade', 'Barrow Knight''s Blade'),
+  ('bellowsmouth_wand', 'Bellowsmouth Wand'),
   ('brewers_apron', 'Brewer''s Apron'),
   ('brood_bracers', 'Brood Bracers'),
   ('bulls_tooth', 'Bull''s Tooth'),
@@ -48,12 +51,15 @@ insert into public.hr_signature_names (signature_id, name) values
   ('fledgling_claw', 'Fledgling Claw'),
   ('fleshers_strop', 'Flesher''s Strop'),
   ('floodwater_hatchets', 'Floodwater Hatchets'),
+  ('gatekeepers_answer', 'The Gatekeeper''s Answer'),
   ('gatekeepers_plate', 'Gatekeeper''s Plate'),
   ('grave_guards_mail', 'Grave Guard''s Mail'),
   ('grave_lantern', 'Grave Lantern'),
   ('greened_bracers', 'Greened Bracers'),
+  ('hags_long_list', 'The Hag''s Long List'),
   ('hall_fire_wand', 'Hall Fire Wand'),
   ('hearth_masons_cloak', 'Hearth Mason''s Cloak'),
+  ('hobbs_come_along', 'Hobb''s Come-Along'),
   ('klappas_club', 'Klappa''s Klub'),
   ('kobold_idol', 'Kobold Idol'),
   ('lamplighters_robe', 'Lamplighter''s Robe'),
@@ -63,7 +69,9 @@ insert into public.hr_signature_names (signature_id, name) values
   ('lock_keepers_chain', 'Lock-Keeper''s Chain'),
   ('lurchers_collar', 'Ash Wolf''s Fang'),
   ('lychgate_leggings', 'Lychgate Leggings'),
+  ('next_of_kin', 'Next of Kin'),
   ('night_carters_boots', 'Night Carter''s Boots'),
+  ('old_splinter', 'The Old Splinter'),
   ('ossuary_helm', 'Ossuary Helm'),
   ('pikemans_gauntlets', 'Pikeman''s Gauntlets'),
   ('provosts_longbow', 'Provost''s Longbow'),
@@ -73,6 +81,7 @@ insert into public.hr_signature_names (signature_id, name) values
   ('sallows_wreath', 'Sallow''s Wreath'),
   ('sergeants_sash', 'Sergeant''s Cape'),
   ('slake_waders', 'Slake Waders'),
+  ('sowers_regret', 'Sower''s Regret'),
   ('stable_trolls_maul', 'Stable Troll''s Maul'),
   ('stokers_ring', 'Stoker''s Ring'),
   ('teamsters_mitts', 'Teamster''s Mitts'),

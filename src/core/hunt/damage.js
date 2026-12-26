@@ -75,6 +75,7 @@ import { shotCredit, noteShot } from './signature-costs.js';
 import { auraEffects } from './signature-auras.js';
 import { saversOf, saveFall, fallBackNow } from './fall-save.js';
 import { roomSave, roomHurt } from './room-fall.js';
+import { turnPages } from './big-moves.js';
 
 /* A store shot's share of its partner's ammo bonus, permille. */
 const BASIC_SHOT_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
@@ -368,7 +369,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
-  if ((r.killed || r.felled) && isMonster(target)) burstOf(inst, sc, target);
+  if ((r.killed || r.felled) && isMonster(target)) { burstOf(inst, sc, target); turnPages(inst, sc, target); }
   if (r.dmg > 0 && isMonster(target) && !(ability && ability.link)) crossLink(inst, sc, source, target, r.dmg);
   if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */

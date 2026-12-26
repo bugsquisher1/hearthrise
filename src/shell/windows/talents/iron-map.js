@@ -22,7 +22,7 @@ import { FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { draw } from '../character/iron-parts.js';
 import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
-import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
+import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, keptWords, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
   share, signed, stateOf, stepName, stepsOn, toneOf, totalsOf, weaponName } from './reading.js';
 import { costWords, onBoard, pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
 
@@ -44,7 +44,7 @@ function press(ctx, sc, o) {
   const on = sc.sel === o.sel || (o.kind === 'road' && sc.sel === o.alt), planned = o.tone === 'planned';
   return '<button type="button" class="ik-sock v0 itl-n is-' + o.kind + ' is-' + (planned ? 'locked is-planned' : o.tone) + (o.tone === 'learned' || o.kind === 'road' ? ' is-eq' : '') + (on ? ' is-cur' : '') + (o.shut ? ' is-shut' : '') + (sc.pulse && sc.pulse.sel === o.sel ? ' is-landing' : '')
     + '"' + at(...o.at) + ' data-hs-act="tl-pick" data-sel="' + esc(o.sel) + '" data-ic-tip="' + o.tip + '" aria-pressed="' + on + '" aria-label="' + esc(o.name + ', ' + o.state) + '">'
-    + (o.half ? '<span class="itl-half">' + o.half.map((x) => img(iconOf(ctx.doc, x))).join('') + '</span>' : img(iconOf(ctx.doc, o.icon), 'itl-art')) + (o.lock ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>';
+    + (o.half ? '<span class="itl-half' + (o.half.length > 2 ? ' is-three' : '') + '">' + o.half.map((x) => img(iconOf(ctx.doc, x))).join('') + '</span>' : img(iconOf(ctx.doc, o.icon), 'itl-art')) + (o.lock ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>';
 }
 const stud = (sc, o) => '<button type="button" class="itl-stop' + (sc.sel === o.sel ? ' is-cur' : '') + '"' + put({ left: o.x - 10, top: o.y - 9 }) + ' data-hs-act="tl-pick" data-sel="' + esc(o.sel) + '" data-ic-tip="' + o.tip + '" aria-label="' + esc(o.name + ', ' + o.state) + '"></button>';
 
@@ -70,10 +70,10 @@ function roadHtml(ctx, sc, v, book, r, i) {
     const vow = kind === 'vow', both = got && !vow && keepsBoth(v.b, r.id, kind), held = got && !vow && !both ? r[kind].findIndex((o) => o.id === v.b.picks[r.id + '.' + kind]) : -1, o = held >= 0 ? r[kind][held] : null, stTone = toneOf(v, r.id, k), lock = !got && !!lockOf(v, r.id, k);
     const deep = deepRoads(v.b), card = vow ? { name: r.vow.n, sub: t('roads.vow'), lines: saysAll(r.vow.fx.concat(r.vow.cost), v.weapon), rows: [[t('roads.status'), state]] }
       : o ? { name: o.n, sub: name, lines: saysAll(o.fx, v.weapon) }
-        : { name, sub: both ? t('roads.both') : t('roads.choose_one'), lines: r[kind].map((x) => x.n + ': ' + saysAll(x.fx, v.weapon).join(' ')), rows: both ? [] : [[t('roads.status'), state]] };
+        : { name, sub: both ? keptWords(r.id, kind) : t('roads.choose_one'), lines: r[kind].map((x) => x.n + ': ' + saysAll(x.fx, v.weapon).join(' ')), rows: both ? [] : [[t('roads.status'), state]] };
     html += press(ctx, sc, { kind: 'pick', tone: stTone === 'available' && !opensNext(v, r.id, k) ? 'locked' : stTone, at: [X, y, PLACE.pick], sel, name: o ? o.n : name, state, lock, shut: k >= ROAD_RULES.half && !deep.includes(r.id) && deep.length >= roadsOpen(v), tip: tip(sel, card),
-      icon: vow ? ['talent', r.id, 'vow', 0] : ['talent', r.id, kind, Math.max(0, held)], half: vow || o ? null : [['talent', r.id, kind, 0], ['talent', r.id, kind, 1]] });
-    const words = o ? o.n : name, small = both ? t('roads.both') : vow && !got ? t('roads.vow') : !vow && opensNext(v, r.id, k) ? t('roads.choose_one') : '';
+      icon: vow ? ['talent', r.id, 'vow', 0] : ['talent', r.id, kind, Math.max(0, held)], half: vow || o ? null : r[kind].map((x, i) => ['talent', r.id, kind, i]) });
+    const words = o ? o.n : name, small = both ? keptWords(r.id, kind) : vow && !got ? t('roads.vow') : !vow && opensNext(v, r.id, k) ? t('roads.choose_one') : '';
     html += '<span class="itl-label is-pick' + (got ? ' is-mine' : '') + '"' + put({ left: X + 29, top: y - 22, width: last ? 86 : 98 }) + '><i>' + esc(words) + (small ? '<small>' + esc(small) + '</small>' : '') + '</i></span>';
   });
   return html;

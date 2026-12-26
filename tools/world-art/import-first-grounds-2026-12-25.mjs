@@ -11,7 +11,7 @@
 //   specks     a loose crumb the model drew beside the body is dropped (`crumb`, a share of the body)
 //   colours    snapped to the colours the creature's eight stills wear (plus its row's `also`), so a clip can't shimmer or turn a mace to an axe
 //   the floor  no pixel under the contact row, no foot more than HOP over it: the frame moves up or down whole, never redrawn
-//   the idle   idle-clip.mjs idleFrames, as every creature's
+//   the idle   idle-clip.mjs idleFrames, as every creature's; one that bobs or steps on the spot breathes instead (steady-gait.mjs), and a walk keeps to its own width
 // Repeatable: every file is a function of art/world-src and PICKS. Then: build.mjs --set <set>, tests/world-assets.mjs.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
@@ -22,6 +22,7 @@ import { lock, snapTo } from './lock.mjs';
 import { measureFrame, countBelow } from './measure.mjs';
 import { idleFrames } from './idle-clip.mjs';
 import { holdLegs } from './idle-legs.mjs';
+import { calm, breath, steadyWalk } from './steady-gait.mjs';
 import { PICKS } from './first-grounds-picks-2026-12-25.mjs';
 import { CLASSES, FACINGS } from '../../src/data/world/art-budget.js';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
@@ -152,8 +153,11 @@ export function importOne(id, row) {
       const src = raw(name, d);
       if (name === 'idle') {
         const still = laid(src[0], d, `idle ${d}`, []), at = markAt(d).map(([x, y, hex]) => [x + seat[d][0], y + seat[d][1], hex]);
-        clips.idle.frames[d] = idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir).frames.map((f) => (at.length ? marked(f, still, at) : f));
-        if (row.spindly) clips.idle.frames[d] = clips.idle.frames[d].map((im, i) => { const dy = toFloor(im, ay, tips, i ? HOP : 1), o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
+        const drawnIdle = (keep) => idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir, keep).frames
+          .map((im, i) => { const dy = row.spindly ? toFloor(im, ay, tips, i ? HOP : 1) : 0; if (!dy) return im; const o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
+        const attempt = (keep) => { try { return drawnIdle(keep); } catch { return null; } };   // no loop of this clip moves enough, or stands still enough
+        const steady = row.hover ? drawnIdle() : [attempt(), attempt(calm)].find((fr) => fr && calm(fr)) || breath(still);
+        clips.idle.frames[d] = steady.map((f) => (at.length ? marked(f, still, at) : f));
         continue;
       }
       if (name === 'death' && row.melt) {
@@ -164,6 +168,7 @@ export function importOne(id, row) {
       }
       const lay = (def.by || {})[d] || def.lay;
       clips[name].frames[d] = lay.map((i) => laid(i ? src[Math.min(i, src.length - 1)] : raw('idle', d)[0], d, `${name} ${d} ${i}`));
+      if (name === 'walk' && !row.hover) clips.walk.frames[d] = steadyWalk(clips.walk.frames[d]);
       if (name === 'death') { clips.corpse ||= { ...CLIPS.corpse, frames: {} }; clips.corpse.frames[d] = [laid(src[(def.by || {})[d] ? lay[lay.length - 1] : src.length - 1], d, `corpse ${d}`)]; }
     }
     for (const [d, of] of Object.entries(twin)) for (const c of name === 'death' ? ['death', 'corpse'] : [name]) clips[c].frames[d] = clips[c].frames[of].map(turned);

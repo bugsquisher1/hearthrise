@@ -43,6 +43,12 @@ const SEED = '-4611686018427387904';
 
 /* The live-shaped hard grounds at a full box (density 8), a lone kiting ranger, and a melee + healer pair on another map:
    every positioning path (tank hold and open ground, melee walk, ranged spot, kite), the bar, the supplies, the rewards. */
+/* RE-PINNED 2026-12-25 (claude/project-thread-f9bg8m, EVERY WEAPON INTERRUPTS): worlds, timelines, tallies and kills moved where a hero casts
+   Power Strike, Precision Shot, Frost Lance or Pestilence at a monster winding up, which now lands nothing (src/data/abilities.js `interrupts`).
+   Proof: an archive of 3b08b83d8d, the commit before the change, holds every pin here (red on index-writers alone, the leap's line below).
+   Written again on the join with 9788230f02 (Hask's Ford, below): every kill count is the interrupts' own, worlds and timelines hold both rules. */
+/* RE-PINNED 2026-12-25 (the same branch, A BOSS IS INTERRUPTED AT MOST TWICE IN A ROW): warrens-4's timeline from the Chief's third wind-up on, kills
+   288 as before. Proof: ABILITY_RULES.bossInterrupts at 99 holds every pin. */
 /* RE-PINNED 2026-11-12 (lane/d-solo-fifteen), DATA ONLY, THE ENGINE UNCHANGED. The pins were stamped on d86e0ac4f (lane/r-engine-profile, 2026-11-10). Proof, by
    laying files into an archive of that commit and running this test there: the CURRENT src/core and supabase/functions/hr-accrue over the pin's data hold
    every pin (the engine profile lane's byte-identity, played); the current src/data moves them. One current data file at a time into the pin's tree:
@@ -412,6 +418,8 @@ const SEED = '-4611686018427387904';
 /* RE-PINNED 2026-12-25 (Tyler, "Deeper limit, stronger gear"), A NUMBER MEANT TO MOVE IT: muster-steps-4 alone, 205 kills to 196: its four wear kits under
    the Barrows' own item Level, and gear counts twice on a hunting ground (danger.js POWER.groundGearPm). Proved: at groundGearPm 1000 it kills 208
    (the rolled critical hits), and the four tier hunts hold every kill, world and timeline either way. */
+/* RE-PINNED 2026-12-26 (Tyler, "all these %'s should add up"), A RULE CHANGE MEANT TO MOVE IT: muster-steps-4 alone, 199 kills to 203: marks, statuses and
+   meals no longer share one limit (amount.js, power-ledger.js), so each adds what its card says. The four tier hunts stand on no Danger scale and hold. */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -526,6 +534,7 @@ const WRITERS = [
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.target = null;', 'fallen drops the index'],
   ['src/core/hunt/drag.js', 'setDown(inst, u, best.x, best.y); u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
+  ['src/core/hunt/big-moves.js', 'u.target = m.id;', 'a hero\'s target, in no kept list (leapTo)'],
   ['src/core/hunt/pull-cycle.js', 'h.target = null;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', 'startPull drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = false;', 'a pack\'s alive, not a unit\'s'],

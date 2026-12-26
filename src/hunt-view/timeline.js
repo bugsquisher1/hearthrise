@@ -48,6 +48,9 @@
 //   T17 A PULL (the Chain Scythe, src/core/hunt/drag.js): one step several tiles long, drawn as a quick eased slide over its own `dur`, never
 //      a walk at the unit's pace and never T8's fade: the player must see who was pulled and to whom. The slide leaves from where the unit is
 //      DRAWN (mid-step too) and closes on where it stands by then, so a step taken before the slide is over bends it and never cuts it short.
+//      A step may `wait` before it slides (a gathered monster, until the Fireball is over it: big-moves.js).
+//   T18 A HELD BLOW (big-moves.js): an event drawn later than it was settled plays at its `atMs` and keeps the engine's instant as `hitMs`. The bar keeps
+//      the HP until the blow is drawn (every base after `hitMs` already has it), its monster stands until then, and a rebase drops it only by `hitMs`.
 //   T11 FORGET (the live view, which reads no pose): forget(u) drops a unit the scene has
 //      finished drawing (its corpse has lain), steps and book, once nothing it holds is still
 //      to play (no step rolling or ahead of the instant shown, no queued event naming it).
@@ -154,7 +157,7 @@ export function createTimeline(o) {
     }
   }
 
-  function addStep(u, x, y, atMs, dur, far, pull) {
+  function addStep(u, x, y, atMs, dur, far, pull, wait) {
     if (![u, x, y, atMs].every(isInt)) return false;
     let a = steps.get(u);
     if (!a) { if (past(u, atMs)) return false; a = []; steps.set(u, a); }
@@ -164,7 +167,7 @@ export function createTimeline(o) {
     if (i > 0 && a[i - 1].x === x && a[i - 1].y === y) return false;   // T7: holds its tile already
     a.splice(i, 0, isInt(dur) && dur > 0 ? { x, y, atMs, d: 0, hx: 0, hy: 1, dur } : { x, y, atMs, d: 0, hx: 0, hy: 1 });
     if (far) a[i].far = true;   // T8: a far ease, drawn as a fade
-    if (pull) a[i].pull = true;   // T17: dragged, not walked
+    if (pull) { a[i].pull = true; a[i].wait = isInt(wait) && wait > 0 ? wait : 0; }   // T17: dragged, not walked
     derive(a, i);
     if (a.length > cfg.maxSteps) a.splice(0, a.length - cfg.maxSteps);
     return true;
@@ -188,7 +191,7 @@ export function createTimeline(o) {
       if (!isInt(u) || !Array.isArray(v) || typeof v[0] !== 'string' || !isInt(v[1]) || v[1] <= 0) continue;
       let r = book.get(u);
       if (!r && (past(u, fromMs) || (gone.has(u) && v[2] === 0))) continue;   // T11: the engine lists a corpse longer than the screen draws it
-      if (!r) { r = { kind: v[0], maxHp: v[1], maxAt: fromMs, bases: [], deltas: [], kills: [] }; book.set(u, r); }
+      if (!r) { r = { kind: v[0], maxHp: v[1], maxAt: fromMs, bases: [], deltas: [], kills: [], held: [] }; book.set(u, r); }
       /* Max HP is each batch's, never the first one's: a Level-up mid-hunt raises it (Brannoc 10-22:
          150/150 in the hunt through Level 5 while the server held 190). The newest batch sizes the bar. */
       if (fromMs >= r.maxAt) { r.maxHp = v[1]; r.maxAt = fromMs; }
@@ -203,10 +206,12 @@ export function createTimeline(o) {
   function noteDelta(ev) {
     const r = book.get(ev.t);
     if (!r) return;
-    if (ev.type === 'kill') { if (r.kills.length < 8) r.kills.push(ev.atMs); return; }   // T13: a unit dies once (a restart may hand it back)
+    const hit = isInt(ev.hitMs) ? ev.hitMs : ev.atMs;
+    if (hit < ev.atMs && r.held.length < 512) r.held.push([hit, ev.atMs, ev.type === 'dmg' && Number.isFinite(ev.amount) ? ev.amount : 0]);   // T18
+    if (ev.type === 'kill') { if (r.kills.length < 8) r.kills.push(hit); return; }   // T13: a unit dies once (a restart may hand it back)
     if (!Number.isFinite(ev.amount)) return;
     const d = ev.type === 'heal' ? ev.amount : -ev.amount;
-    r.deltas.push([ev.atMs, d]);
+    r.deltas.push([hit, d]);
     if (r.deltas.length > 512) r.deltas.splice(0, r.deltas.length - 512);
   }
 
@@ -217,7 +222,7 @@ export function createTimeline(o) {
     noteUnits(b.endUnits, b.toMs);   // T13: the window's end, the next base known at once
     let ns = 0, ne = 0;
     /* a step may carry its roll's own duration (`dur`, the live engine's drawn timing); else it rolls over tileMs */
-    for (const s of Array.isArray(b.track) ? b.track : []) if (s && addStep(s.u, s.x, s.y, s.atMs, s.dur, false, s.pull)) ns++;
+    for (const s of Array.isArray(b.track) ? b.track : []) if (s && addStep(s.u, s.x, s.y, s.atMs, s.dur, false, s.pull, s.wait)) ns++;
     for (const ev of Array.isArray(b.events) ? b.events : []) {
       if (!ev || typeof ev.type !== 'string' || !isInt(ev.atMs)) continue;
       const k = eventKey(ev);
@@ -254,11 +259,11 @@ export function createTimeline(o) {
     const p = walkAt(a, t, i);
     /* T17: the newest pull still sliding: from where the unit was drawn as it was caught, onto its place now */
     let j = i;
-    const slides = (s) => s.pull && t < s.atMs + s.dur;
+    const slides = (s) => s.pull && t < s.atMs + s.wait + s.dur;
     while (j > 0 && !slides(a[j]) && t - a[j].atMs < SLIDE_WITHIN_MS) j--;
     if (j === 0 || !slides(a[j])) return p;
-    const s = a[j], from = placeAt(a, s.atMs, j - 1), k = Math.max(0, t - s.atMs) / s.dur, f = k * k * (3 - 2 * k);
-    return Object.assign({ tx: p.x, ty: p.y }, p, { until: s.atMs + s.dur, x: from.x + (p.x - from.x) * f, y: from.y + (p.y - from.y) * f, moving: true, pull: s.atMs });
+    const s = a[j], from = placeAt(a, s.atMs, j - 1), k = Math.max(0, t - s.atMs - s.wait) / s.dur, f = k * k * (3 - 2 * k);
+    return Object.assign({ tx: p.x, ty: p.y }, p, { until: s.atMs + s.wait + s.dur, x: from.x + (p.x - from.x) * f, y: from.y + (p.y - from.y) * f, moving: true, pull: s.atMs });
   }
   /* The same with every pull landed at once: the unit's own steps. */
   function walkAt(a, t, i) {
@@ -355,11 +360,11 @@ export function createTimeline(o) {
        restarted prediction hands the same event back and it must play then (kept in `seen`, a death
        dropped here was never drawn and the monster stood at its last tile, its bar emptied by the
        dmg the book had already counted: live v0.2.21). Its HP change leaves the book with it. */
-    for (let i = queue.length - 1; i >= 0; i--) if (queue[i].atMs > atMs) { seen.delete(queue[i].key); queue.splice(i, 1); }
+    for (let i = queue.length - 1; i >= 0; i--) if ((queue[i].hitMs ?? queue[i].atMs) > atMs) { seen.delete(queue[i].key); queue.splice(i, 1); }
     for (const r of book.values()) {
       for (let i = r.deltas.length - 1; i >= 0; i--) if (r.deltas[i][0] > atMs) r.deltas.splice(i, 1);
       for (let i = r.bases.length - 1; i > 0; i--) if (r.bases[i][0] > atMs) r.bases.splice(i, 1);
-      r.kills = r.kills.filter((k) => k <= atMs);
+      r.kills = r.kills.filter((k) => k <= atMs); r.held = r.held.filter((h) => h[0] <= atMs);
     }
     for (const [u, at] of leaves) if (at > atMs || positions.has(u)) leaves.delete(u);   // T16: the restarted prediction says again
     let n = 0;
@@ -409,6 +414,9 @@ export function createTimeline(o) {
 
   /** The unit's kind from the book (T6), or null. */
   function kindOf(u) { const r = book.get(u); return r ? r.kind : null; }
+  const heldOf = (r, t) => r.held.filter((h) => h[0] <= t && t < h[1]);
+  /** T18: has a blow on unit `u` been settled that the screen has yet to show at client time `now`? */
+  function heldAt(u, now) { const r = book.get(u), t = serverAt(now); return !!r && t !== null && heldOf(r, t).length > 0; }
   /** { hp, maxHp } of a booked unit at the server instant shown at client time `now` (T6), or null. */
   function hpAt(u, now) {
     const r = book.get(u);
@@ -431,7 +439,9 @@ export function createTimeline(o) {
     }
     /* The max of the batch the instant falls in (its base), so a raise shows from the batch that made it. */
     const max = base[2] || r.maxHp;
-    const alive = base[1] > 0 && !r.kills.some((at) => at >= base[0] && at <= t);
+    const held = heldOf(r, t);
+    for (const h of held) hp += h[2];   // T18: not landed on screen yet
+    const alive = held.length > 0 || (base[1] > 0 && !r.kills.some((at) => at >= base[0] && at <= t));
     /* THE DEAD HOLD NO HP (playtest loop 3, 2026-12-20: "Rat King 15%" nine seconds after he fell): the next base is full again, and the climb to it
        was drawn across his corpse */
     return { hp: alive ? Math.max(1, Math.min(max, hp)) : 0, maxHp: max };
@@ -442,7 +452,7 @@ export function createTimeline(o) {
   function clear() { steps.clear(); queue.length = 0; book.clear(); gone.clear(); leaves.clear(); }
 
   return {
-    ingest, reconcile, advance, positionAt, clientAt, kindOf, hpAt, serverNowAt, serverClockAt, rebase, clear, forget, upcoming,
+    ingest, reconcile, advance, positionAt, clientAt, kindOf, hpAt, heldAt, serverNowAt, serverClockAt, rebase, clear, forget, upcoming,
     /** T9: play `ms` behind the server from now on. */
     setDelay(ms) { if (Number.isFinite(ms) && ms >= 0) cfg.delayMs = ms; },
     delayMs: () => cfg.delayMs,

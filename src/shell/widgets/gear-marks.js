@@ -6,7 +6,7 @@
 //                  draws the plain icon and says the cut here. A Rare's gem stands there, and a Rare has no cut
 //   top right      a green arrow: an upgrade for the hero whose bag it is; a face: the hero it is an upgrade for
 //   dimmed         spare: what Sell Spare Gear would sell
-// What a piece is to whom is ../gear-use.js. The look is styles/iron.css (.gm).
+// What a piece is to whom is ../gear-use.js. The look is styles/iron.css (.gm-marks).
 //   marksHtml(ctx, cs, x, use)   the marks as a string, for a grid written whole (All Heroes)     x: { id, piece?, eq? }
 //   markSquare(el, ctx, cs, x)   the marks on a square that stands: Inventory, Storage, the Shop, the Hunt Report
 //   patchView(press, ctx)        the View Upgrades press of a window: it opens All Heroes on its Gear tab
@@ -49,7 +49,7 @@ const faceMark = (cs) => '<img class="gm-who" alt="" draggable="false" data-who=
 export function marksHtml(ctx, cs, x, u) {
   if (!x.piece && !isGear(x.id)) return '';
   const read = gearRead(ctx), use = u || useOfSquare(read, cs, x), cut = cutOf(x), short = !x.eq && (cs ? !!rowNeed(cs, x.id) : read.all && read.heroes.length > 0 && read.heroes.every((h) => rowNeed(h, x.id)));
-  return '<span class="gm" aria-hidden="true">' + levelMark(gearLevel(x.id, x.piece || null), short ? ' is-short' : cut && cut.cut === 'fine' ? ' is-fine' : '') + (cut ? cutMark(cut.cut) : '')
+  return '<span class="gm-marks" aria-hidden="true">' + levelMark(gearLevel(x.id, x.piece || null), short ? ' is-short' : cut && cut.cut === 'fine' ? ' is-fine' : '') + (cut ? cutMark(cut.cut) : '')
     + (use.use === 'up' ? '<i class="gm-up"></i>' : use.use === 'who' ? faceMark(use.hero) : '') + '</span>';
 }
 
@@ -95,7 +95,7 @@ const KEY = 'steel_boots';
 /** The key: each mark on a square beside what it means. `icon(id)` draws an item. */
 export function keyHtml(ctx, icon) {
   const read = gearRead(ctx), other = read.heroes.find((h) => h !== ctx.character) || null;
-  const row = (marks, words, extra = '') => '<li><span class="ik-sock has-gm' + extra + '">' + icon(KEY) + '<span class="gm">' + marks + '</span></span><span>' + esc(words) + '</span></li>';
+  const row = (marks, words, extra = '') => '<li><span class="ik-sock has-gm' + extra + '">' + icon(KEY) + '<span class="gm-marks">' + marks + '</span></span><span>' + esc(words) + '</span></li>';
   const cut = (kind, words) => '<li class="is-cut">' + cutMark(kind) + '<span>' + esc(words) + '</span></li>';
   return '<ul class="gm-key">' + row(levelMark(40, ''), t('gear.key_level')) + row(levelMark(43, ' is-fine'), t('gear.key_fine')) + row(levelMark(60, ' is-short'), t('gear.key_short'))
     + row('<i class="gm-up"></i>', t('gear.key_up')) + (other ? row(faceMark(other), t('gear.key_who')) : '')

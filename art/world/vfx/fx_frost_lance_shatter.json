@@ -6,11 +6,11 @@
   "material": "light",
   "source": "fx_frost_lance_shatter.png",
   "frame": [
-    52,
+    54,
     58
   ],
   "anchor_px": [
-    26,
+    27,
     29
   ],
   "footprint": [
@@ -24,9 +24,9 @@
       "fps": 12,
       "loop": false,
       "dirs": {
-        "s": 9
+        "s": 6
       }
     }
   ],
-  "notes": "A lance of ice breaks into shards. PixelLab, art/world-src/gen-2026-12-25-icons/fx/frost_burst-3, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
+  "notes": "A lance of ice breaks into shards; its first five frames were half as strong again as Fireball and are left out. PixelLab, art/world-src/gen-2026-12-25-icons/fx/frost_burst-3, imported by tools/world-art/import-spell-fx-2026-12-25.mjs: pixels unscaled."
 }

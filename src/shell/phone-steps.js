@@ -22,7 +22,7 @@ export function phoneCard(ctx, c) {
   if (c && ctx.wm && c.id === 'cellar_food' && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', textIn: t('coach.cellar_food_in') };
   /* ...and so are the abilities, on the tab the last pick was on: after the food lesson that is Food & Drink, and the step has to lead back to Spells */
   if (c && ctx.wm && otherSlot(ctx, c)) return otherSlot(ctx, c);
-  if (c && ctx.wm && (c.id === 'cellar_crowd' || c.id === 'cellar_interrupt' || c.id === 'first_roast') && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action' };
+  if (c && ctx.wm && (c.id === 'cellar_crowd' || c.id === 'cellar_interrupt' || c.id === 'first_roast') && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', door: true };   // no Got It there: its row cut the words in half
   if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
   if (c.id === 'talent_point' && ctx.wm.isOpen('talents')) return { ...c, rings: FOLLOW };

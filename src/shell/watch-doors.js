@@ -11,6 +11,8 @@
 //   mountTownCriers(win, account)   ./town-criers.js: the townspeople's tips in Global chat. The first is CRIER_CLOCK.firstMs after the hero
 //                                   stands in town; a lost file is a quiet town
 //   mountNoticeWatch(win, account)  ./notice-watch.js: what the Game Master announced, a planned shutdown's countdown above all
+//   itemMenus(ctx, root)            ./item-menu.js, on the first right-click no window took: the menu of an item its own window has none for (the
+//                                   Shop, the Market, the Hunt Report, a link in Chat). The shell's own call, after its windows' listeners
 // ════════════════════════════════════════════════════════════════════════
 import { lateImport } from '../utils/late-import.js';
 
@@ -18,6 +20,7 @@ import { lateImport } from '../utils/late-import.js';
 const BODY_URL = new URL('./sound-watch.js', import.meta.url).href + new URL(import.meta.url).search;
 const PICTURES_URL = new URL('./pictures-back.js', import.meta.url).href + new URL(import.meta.url).search;
 const CRIERS_URL = new URL('./town-criers.js', import.meta.url).href + new URL(import.meta.url).search;
+const ITEM_URL = new URL('./item-menu.js', import.meta.url).href + new URL(import.meta.url).search;
 const NOTICES_URL = new URL('./notice-watch.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /** @returns {{ destroy(): void }} */
@@ -31,3 +34,4 @@ export const mountSoundWatch = (win, account) => behind(BODY_URL, (m) => m.mount
 export const mountPicturesBack = (doc) => behind(PICTURES_URL, (m) => m.mountPicturesBack(doc));
 export const mountTownCriers = (win, account) => behind(CRIERS_URL, (m) => m.mountTownCriers(win, account));
 export const mountNoticeWatch = (win, account) => behind(NOTICES_URL, (m) => m.mountNoticeWatch(win, account));
+export const itemMenus = (ctx, root) => root.addEventListener('contextmenu', (e) => { if (!e.defaultPrevented) lateImport(ITEM_URL).then((m) => m.openItemMenu(ctx, e), () => {}); });

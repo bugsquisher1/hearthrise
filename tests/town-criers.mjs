@@ -284,11 +284,11 @@ async function pureRules(M) {
     try {
       const keyOf = (l) => l.id.split(':').slice(1, 3).join('/');
       /* one page's life in town, `ms` long: the lines said, in order, and when */
-      const visit = async (o, ms) => {
+      const visit = async (o, ms, rand) => {
         const cs = hero(M, o), { acct } = account(M, [cs]);
         acct.social.chat.start();
         await tick();
-        const m = mounted(M, acct), seen = new Set(), out = [];
+        const m = mounted(M, acct, { rand }), seen = new Set(), out = [];
         for (let at = 0; at <= ms; at += 20 * SEC) { m.at(at); for (const l of m.said()) if (!seen.has(l.id)) { seen.add(l.id); out.push({ key: keyOf(l), at, words: l.parts.map((p) => p.text).join('') }); } }
         return { out, facts: M.facts.crierFactsOf(cs) };
       };
@@ -307,10 +307,9 @@ async function pureRules(M) {
       }
       /* A RELOAD CARRIES ON: short visits, a page each, hear a new tip every time until all are heard (the Blessing tip came first on every load) */
       kept.clear();
-      const loads = [], draw = Math.random;
-      /* the draw held on the first of the tips still unheard: twelve free draws of thirty repeat only nine times in ten, so a page that forgot what was heard could pass by luck */
-      Math.random = () => 0;
-      try { for (let i = 0; i < 12; i++) loads.push((await visit({ done: true, lv: 12 }, CRIER_CLOCK.firstMs)).out.map((x) => x.key).join()); } finally { Math.random = draw; }
+      const loads = [];
+      /* the lot pinned to the first tip: a page that forgot what it said repeats it every time, not only when the draw falls that way */
+      for (let i = 0; i < 12; i++) loads.push((await visit({ done: true, lv: 12 }, CRIER_CLOCK.firstMs, () => 0)).out.map((x) => x.key).join());
       if (new Set(loads).size !== loads.length || loads.includes('')) fail('TC-10 twelve page loads repeat a tip: ' + loads.join(' > '));
       /* ...and with no Blessing held too, where the Blessing line is one among them */
       kept.clear();

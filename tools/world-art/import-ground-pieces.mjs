@@ -3,7 +3,7 @@
 // Each pick cut to its opaque box (width padded even so the anchor centres), anchored bottom-centre, pixels unscaled, a palette-locked
 // pick declared `native` (lock.mjs importMaterial). Repeatable. Then: build.mjs --set <set>.
 //
-//   node tools/world-art/import-ground-pieces.mjs [mill|sewer|stead|forest|glade|warren]
+//   node tools/world-art/import-ground-pieces.mjs [mill|sewer|stead|forest|glade|warren|smelter|ford]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodePNG, encodePNG, createImage, blit } from './png.mjs';
@@ -13,7 +13,7 @@ import { isMain } from '../../tests/_is-main.mjs';
 
 const SRC = 'art/world-src/gen-2026-12-';
 const MC = 'a7239316-1bd9-4861-905f-d0a9cd6c9ec7', SW = '12c5ba2e-ee29-40e8-b05b-b7fee197adac', FM = '4f7c7173-f1da-408c-9020-eeb5cf5c0c77', TH = 'df19f0f1-47c1-4153-8acb-702a3c570ad7', GL = '7304dfb8-58b5-45c1-a695-20b462279c49',
-  CW = 'd833a8e3-1c76-4e85-80f6-cafc0c023ca1', GS = '54d1c587-4d45-47d1-9df4-10e7ea3ecb7a';   // the props sheets
+  CW = 'd833a8e3-1c76-4e85-80f6-cafc0c023ca1', GS = '54d1c587-4d45-47d1-9df4-10e7ea3ecb7a', HF = '4eb306b1-235b-49e8-8b9f-0357b65acbeb';   // the props sheets
 /* one lump of ore drawn once, its metal poured again: copper as drawn, iron, gold */
 const IRON = { '#f2a03a': '#8a9aa8', '#ffd36a': '#c4ccd2', '#b5835f': '#5c6c7a', '#a8743a': '#4a4d54', '#c49a5c': '#8a9aa8', '#dcae86': '#c4ccd2', '#7a4f26': '#3a4652', '#cfa25c': '#8a9aa8', '#8a6440': '#5c6c7a' };
 const GOLD = { '#f2a03a': '#e8c547', '#b5835f': '#cfa25c', '#c49a5c': '#e8c547', '#dcae86': '#ffd36a', '#8a6440': '#a8743a' };
@@ -109,6 +109,39 @@ export const GROUND_PIECES = Object.freeze({
   cw_pick_crate: ['sheet/cw/c13.png', 'wagon', 'wood', CW],
   cw_stew: ['sheet/cw/c14.png', 'wagon', 'wood', CW],
   cw_bone_heap: ['sheet/cw/c07.png', 'decal', 'wood', CW],
+  } },
+  smelter: { of: 'The Greenfire Smelter', src: SRC + '26-noon', pieces: {
+  gs_slag_lumps: ['sheet/gs/c00.png', 'wreck', 'stone', GS],
+  gs_slag_spill: ['sheet/gs/c08.png', 'decal', 'stone', GS],
+  gs_moulds_hot: ['sheet/gs/c01.png', 'wreck', 'stone', GS],
+  gs_moulds: ['sheet/gs/c09.png', 'wreck', 'stone', GS],
+  gs_bars_hot: ['sheet/gs/c02.png', 'wreck', 'stone', GS],
+  gs_bars: ['sheet/gs/c10.png', 'wreck', 'stone', GS],
+  gs_coal: ['sheet/gs/c03.png', 'wreck', 'stone', GS],
+  gs_coal_spill: ['sheet/gs/c11.png', 'decal', 'stone', GS],
+  gs_vent: ['sheet/gs/c04.png', 'decal', 'stone', GS],
+  gs_vent_low: ['sheet/gs/c12.png', 'decal', 'stone', GS],
+  gs_ladle: ['sheet/gs/c05.png', 'wagon', 'stone', GS],
+  gs_crucible: ['sheet/gs/c06.png', 'wreck', 'wood', GS],
+  gs_crucible_split: ['sheet/gs/c14.png', 'wagon', 'wood', GS],
+  gs_tong_rack: ['sheet/gs/c07.png', 'wagon', 'wood', GS],
+  gs_tool_rack: ['sheet/gs/c15.png', 'wagon', 'wood', GS],
+  } },
+  ford: { of: "Hask's Ford", src: SRC + '26-noon', pieces: {
+  hf_spears: ['sheet/hf/c00.png', 'heap', 'wood', HF],
+  hf_spears_axe: ['sheet/hf/c08.png', 'heap', 'wood', HF],
+  hf_helm_grave: ['sheet/hf/c01.png', 'decal', 'wood', HF],
+  hf_helm_grave_old: ['sheet/hf/c09.png', 'decal', 'wood', HF],
+  hf_cloth_grave: ['sheet/hf/c02.png', 'fixture', 'wood', HF],
+  hf_banner_grave: ['sheet/hf/c10.png', 'fixture', 'wood', HF],
+  hf_shield_heap: ['sheet/hf/c03.png', 'wagon', 'wood', HF],
+  hf_shield_heap_split: ['sheet/hf/c11.png', 'wagon', 'wood', HF],
+  hf_river_rocks: ['sheet/hf/c12.png', 'decal', 'stone', HF],
+  hf_cattails: ['sheet/hf/c05.png', 'decal', 'wood', HF],
+  hf_mud_dead: ['sheet/hf/c06.png', 'decal', 'wood', HF],
+  hf_mud_dead_sword: ['sheet/hf/c14.png', 'decal', 'wood', HF],
+  hf_sword_cairn: ['sheet/hf/c07.png', 'heap', 'stone', HF],
+  hf_sword_cairn_mossed: ['sheet/hf/c15.png', 'heap', 'stone', HF],
   } },
 });
 

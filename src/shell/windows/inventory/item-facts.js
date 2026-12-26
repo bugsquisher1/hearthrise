@@ -48,7 +48,7 @@ export function subjectOf(st) {
     const id = st.eq[sc.worn];
     return id ? { key: 'worn:' + sc.worn, id, piece: wornPieceOf(st.cs, sc.worn), slot: sc.worn, qty: 1 } : null;
   }
-  const id = sc.cursor;
+  const id = sc.menu ? sc.menu.was : sc.cursor;   // a stack's menu stands alone: Item Details never opens under it with the same presses
   if (st.door && sc.look !== id) return null;   // beside Storage a press moves the item: its menu opens this (store-side.js)
   return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
 }

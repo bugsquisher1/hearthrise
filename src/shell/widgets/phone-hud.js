@@ -109,7 +109,7 @@ export function mountPhoneHud(ctx, worldHud) {
   hudSheet(doc);
   if (!doc.querySelector('link[data-ui-sheet="phone"]')) doc.head.appendChild(sheetLink(doc, 'phone', SHEET_URL));
   const root = element(doc, '<div class="ph"><button type="button" class="ph-top" data-ph="hunt"><b></b><span></span><em class="ph-gold"><i aria-hidden="true"></i><u></u></em></button>'
-    + '<div class="ph-scenes" role="group" aria-label="' + t('controls.show') + '" hidden>' + [['town', t('door.town')], ['home', t('door.home')]].map(([x, word]) => '<button type="button" data-ph="scene" data-scene="' + x + '" aria-pressed="false">' + word + '</button>').join('') + '</div>'
+    + '<div class="ph-scenes" role="group" aria-label="' + t('controls.show') + '" hidden>' + [['town', t('door.town')], ['home', t('door.home')]].map(([x, word]) => '<button type="button" class="ph-scene" data-ph="scene" data-scene="' + x + '" aria-pressed="false">' + word + '</button>').join('') + '</div>'
     + '<nav class="ph-row" aria-label="' + t('shell.windows') + '"><div class="ph-side is-l"></div><button type="button" class="ph-hearth" data-ph="menu"><span class="ph-medal" aria-hidden="true">' + medalHtml() + '</span><b></b></button><div class="ph-side is-r"></div></nav>'
     + '<section class="ph-menu ik-win" role="menu"><div class="ph-scroll"></div></section></div>');
   worldHud.appendChild(root);

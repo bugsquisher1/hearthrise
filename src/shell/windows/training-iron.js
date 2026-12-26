@@ -15,6 +15,7 @@ import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { TRAINING_GEAR, TRAINING_RATE_PM, trainingFee, trainingGearId } from '../../data/training.js';
 import { PROPERTY_TIERS } from '../../data/homestead-tiers.js';
 import { quoteFor } from '../../session/training-sections.js';
@@ -31,7 +32,7 @@ import { aheadHtml, hoursPart, stopsHtml } from './training-iron/results.js';
 import { whileOpen } from '../while-open.js';
 
 /* the stick, in art px: the left column's width at two screen px each */
-const STICK = 388;   // CSS px wide, of whole art px
+const STICK = 388;   // CSS px wide, of whole art px; the column's own width on the new phone look
 const FLAME_MS = 140;
 const TIPS = new WeakMap();   // a window's root -> what each thing in it says under the pointer
 const SKILL_TIPS = Object.freeze({ melee: 'yard.tip_melee', ranged: 'yard.tip_ranged', magic: 'yard.tip_magic', defense: 'yard.tip_defense' });
@@ -96,7 +97,7 @@ function patchStick(root, p, tips) {
   prop(box, 'hidden', !f);
   if (!f) return;
   const a = f.now, reach = !f.reach || f.reach.level > a.level ? 1 : f.reach.pct, pays = reach > a.pct || reach === 1, stops = reach < 1 && pays;
-  const ap = wholePx(root.ownerDocument.defaultView, 2), w = Math.floor(STICK / ap), stick = box.querySelector('canvas');
+  const ap = wholePx(root.ownerDocument.defaultView, 2), w = Math.floor((phoneLook(root.ownerDocument) ? Math.min(STICK, box.clientWidth || STICK) : STICK) / ap), stick = box.querySelector('canvas');
   style(stick, 'width', w * ap + 'px'); style(stick, 'height', HIGH * ap + 'px');
   paintStick(stick, w, { reach, done: a.pct, pin: stops, frame: !p.run ? null : calm ? 0 : Math.floor(p.now / FLAME_MS) });
   const left = (v) => 'left:' + along(w, v) * ap + 'px', close = stops && reach - a.pct < 0.42, broke = f.reachEnd.includes('gold');

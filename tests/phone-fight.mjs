@@ -277,7 +277,7 @@ const MUTANTS = [
   ['PF-7 the town windows keep their two columns', CSS, '.hs-win-body :is(.ti, .tr, .bt, .so-host, .so, .si, [data-farm-door]) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }', '.hs-win-body :is(.tr, .bt) { flex: 1 1 0; display: flex; flex-direction: column; height: auto; }'],
   ['PF-7 the Book opened on a page keeps its list over it', 'src/shell/windows/book-iron/book.js', "one && sc.list", 'one'],
   ['PF-8 a hidden control leads nowhere', 'src/shell/widgets/phone-hud.js', "if (of === 'action-bar') return face;", "if (of === 'action-bar') return null;"],
-  ['PF-8 Supplies opens where the old bar was', CSS, '#panel-world .hi-bar > .hi-supwin { left: -20px !important;', '#panel-world .hi-bar > .hi-supwin { left: 200px !important;'],
+  ['PF-8 Supplies opens where the old bar was', CSS, '#panel-world .hi-bar > .hi-supwin { left: -20px;', '#panel-world .hi-bar > .hi-supwin { left: 200px;'],
   ['PF-8 the abilities squeezed beside the facts', CSS, '.cfa .cfa-mid { flex: 1 1 0; display: flex;', '.cfa .cfa-mid { flex: 1 1 0; display: grid;'],
   ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
   ['PF-5 the report never gets its room', CSS, 'flex-direction: column; box-sizing: border-box; height: 100%; }', 'flex-direction: column; }'],

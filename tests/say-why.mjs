@@ -202,6 +202,11 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  /* the new phone look's row (2026-12-26): what stands there is a picture and a line, not an action refused */
+  'src/shell/widgets/phone-hud.js': [
+    { cond: '!own', words: "attr(b, 'aria-label', f.name)", where: 'a friend\'s hero in the row of faces: its name and Health are the whole of it, and no sheet of yours stands behind it' },
+    { cond: '!away', words: "name: t('door.to", where: 'the line over the World in town: it only names the place; on a hunt it opens the hunt\'s sheet' },
+  ],
   /* the clicking pass (2026-12-24): the bar's Loadout menu, a hero's card and Preparation's press for everybody */
   'src/shell/widgets/iron-loadouts.js': [
     { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },

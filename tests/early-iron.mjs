@@ -46,6 +46,7 @@
 //   EI-24 upgrades on a return to a hunt still running: Equip Upgrades on the foot, nobody leaves; what the hunt refuses is named, and Equip and Go Back In asks first
 //   EI-25 a finished hunt's report keeps its best finds: a Very Rare is counted and stands on the shelf beside the Rare, and leads (playtest 2026-12-24)
 //   EI-28 Loot Kept keeps what was equipped, sold, stored or given, dimmed and marked, with no press left on it; found again, it is as it was (2026-12-25)
+//   EI-29 a ground's name is whole on the report at every width, in Polish too, and only one with no room is drawn smaller (the 50-party audit, 2026-12-26)
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
@@ -179,6 +180,26 @@ async function cacheRule({ fails, open, shot }) {
   }
   if (o.errors.length) fails.push('EI-2 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
+}
+
+/* EI-29 a ground's name stands whole on the report in Polish, its longest ("Głogowy Labir..." at 2560 wide, the 50-party audit 2026-12-26), and one that fits keeps its size */
+async function placeRule({ fails, open, shot }) {
+  for (const [hunt, width, height, lang] of [['quickthorn_maze', 2560, 1300, 'pl-PL'], ['quickthorn_maze', 1366, 768, 'pl-PL'], ['coppercap_warrens', 1366, 768, 'pl-PL'], ['millrace_sewer', 1366, 768, 'en']]) {
+    const base = homeReport(false, 15120000), where = hunt + ' ' + lang + ' at ' + width;
+    Object.assign(base.residue.huntSummaries[0], { hunt, xp: 3214496, gold: 420590, ms: 28920000, kills: 1802 });
+    const o = await open({ ...base, viewport: { width, height }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    /* as wide a night's figures leave it: 285 px for the name once they are drawn, so a name fitted before them is caught */
+    if (lang !== 'en') await o.page.addStyleTag({ content: '.rp-head:has(.rp-figs dd:not(:empty)) .rp-place { max-width: 285px; }' });
+    if (!o.up || !(await openReport(o)) || !(await dressed(o.page))) fails.push('EI-29 CONTROL: no report of ' + where);
+    else {
+      await o.page.waitForTimeout(500);
+      await shot(o.page, 'early-place-' + hunt + '-' + width);
+      const n = await o.page.$eval(HS + '.hsum-title', (e) => ({ words: e.textContent, wide: e.scrollWidth, room: e.clientWidth, down: /is-(mid|long)/.test(e.className) }));
+      if (n.wide > n.room) fails.push('EI-29 the ground\'s name is cut, ' + where + ': ' + JSON.stringify(n));
+      if (lang === 'en' && n.down) fails.push('EI-29 a name with room is drawn small: ' + JSON.stringify(n));
+    }
+    await o.ctx.close();
+  }
 }
 
 async function deathRule({ fails, open, shot }) {
@@ -1353,11 +1374,12 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-29', placeRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-29 a long ground name keeps its size', 'src/shell/windows/hunt-summary-iron.js', "if (el.scrollWidth > w) cls(el, step, true);", ''],
   ['EI-26 the word Trade-off comes back', 'src/shell/windows/report-stage.js', "v && row.verdict !== 'tradeoff' ? v.words", 'v ? v.words'],
   ['EI-26 no comparison under the pointer', 'src/shell/windows/hunt-summary.js', "renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);", 'renderHuntSummary.events = Object.freeze([]);'],
   ['EI-26 the comparison names no Trait\'s words', 'src/shell/pair-view.js', "traitRules(piece || id).map((r) => [r.head, r.text])", "traitRules(piece || id).map((r) => [r.head, ''])"],

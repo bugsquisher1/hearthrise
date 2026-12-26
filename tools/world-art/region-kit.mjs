@@ -10,7 +10,7 @@
 //     kits          REGION_KITS
 //     maps          WORLD_MAPS rows (only kind 'hunt' rows are grounds)
 //     sprites       id -> { set, class } for every sprite a LOADED set carries
-//     groundSource  terrain id -> its sidecar's `pixellab` record (or null when no loaded set carries the terrain)
+//     groundSource  terrain id -> its sidecar's `pixellab` record, `byRule` true on a floor its own script paints (or null when no loaded set carries the terrain)
 //   -> [{ rule: 'kit', kind, detail }], kind one of shape | region | place | signature | family | pending | piece | sets
 // mutant-anchors: none — tests/world-assets.mjs --selftest plants every kind into in-memory copies of the kits and maps
 
@@ -66,6 +66,7 @@ export function kitFindings(d) {
     if (fam && src) {
       const named = [].concat(src.map ? [src.map] : [], src.tileset ? String(src.tileset).split(',') : [], (src.retiled && src.retiled.tilesets) || []);
       const stray = named.filter((x) => !fam.maps.includes(x) && !fam.tilesets.includes(x));
+      if (!named.length && src.byRule) continue;   // painted by its own script (style1.mjs PAINTED_GROUNDS): it wears no tile family
       if (!named.length) add('family', `${m.id}'s ground ${m.ground} names no PixelLab map or tileset, so its tile family cannot be read`);
       else if (stray.length) add('family', `${m.id}'s ground ${m.ground} is painted from ${stray.join(', ')}, outside ${kid}'s ${g.family} family`);
     }

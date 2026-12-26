@@ -59,7 +59,8 @@ function groundAt(px, py, wood, wet) {
       if (room === 'camp') { if (noise(px * 0.6, py * 1.4, 26, 47) > 0.7) c = low; if (hash2(px >> 1, py, 48) > 0.995) c = high; }
       if (room === 'sluice') {   /* gravel washed clean, a vein of copper in it where the sluice ran out */
         const s = stone(px, py, 11, 8, 49, 3), p = hash2(s.id, 1, 50), vein = Math.abs(noise(px, py, 70, 51) - 0.5);
-        c = s.edge < 1.1 ? (vein < 0.05 ? '#2e4a52' : low) : s.lit && s.edge < 2.4 && p > 0.62 ? high : vein < 0.045 && p > 0.4 ? '#4f7a80' : p > 0.93 ? '#a8743a' : p > 0.8 ? '#4a4d54' : mid;
+        if (deep > 0.3 + (blot - 0.5) * 0.3) c = s.edge < 1 && p > 0.3 ? '#4a4d54' : vein < 0.03 && p > 0.62 ? '#4f7a80' : p > 0.975 ? '#8a6440' : mid;   /* under the fight: worn flat, no edge catches the light */
+        else c = s.edge < 1.1 ? (vein < 0.05 ? '#2e4a52' : low) : s.lit && s.edge < 2.4 && p > 0.62 ? high : vein < 0.045 && p > 0.4 ? '#4f7a80' : p > 0.93 ? '#a8743a' : p > 0.8 ? '#4a4d54' : mid;
       }
       if (room === 'spring') {   /* moss, lit from under */
         c = turf(px, py, [low, low, mid, mid, high], 27, 0.3);

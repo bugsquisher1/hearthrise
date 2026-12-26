@@ -73,6 +73,7 @@ export function spotsOf(pk, pack, open, seed) {
     const q = best((t) => far(t) >= ROOM && runs(i, t)) || best((t) => far(t) >= 1 && runs(i, t));
     if (!q) continue;   // no floor for it: it rests on its own tile
     /** @type {any} */ const s = { x: q.t.x, y: q.t.y, what: does[i], dir: SIDES[Math.floor(roll() * SIDES.length)] };
+    if (s.what === 'lie') s.dir = s.dir.includes('w') ? 'w' : 'e';   // seen from the side it lies, from any other it sprawls
     if (s.what === 'work') { const n = Math.floor(roll() * 4), four = WALLS.map((w, j) => WALLS[(n + j) % 4]); s.dir = (four.find(([, dx, dy]) => !open(s.x + dx, s.y + dy)) || four[0])[0]; }   // at a wall when one is beside it
     taken.push(q.t);
     if (s.what === 'pace') {

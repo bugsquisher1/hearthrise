@@ -7,7 +7,7 @@
 //   BT-2 the boss hits harder every step, and only in a trial
 //   BT-3 armor decides Damage Absorbed, a healer's gear decides Healing, a weapon decides Damage (real players' heroes, tools/real-parties)
 //   BT-4 the blow that fells a hero scores nothing, and nothing scores past the end
-//   BT-5 every group's allies wear pieces the game has, every Level has one group, and a week's boss changes on Monday 00:00 UTC
+//   BT-5 every group's allies wear pieces the game has and every Level has one group
 //   BT-6 an ordinary hero stands on the Damage board to the end; no hero outlasts the other two
 //
 // ci-step: db-replay-4 | Boss Trials - the fight and its scores
@@ -16,11 +16,19 @@ import { isMain } from './_is-main.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ITEMS } from '../src/data/items.js';
-import { TRIAL, TRIAL_BOARDS, TRIAL_BOARD_IDS, TRIAL_BOSSES, TRIAL_GROUPS, trialGroupOf, trialKitOf, trialWeekOf } from '../src/data/trials.js';
+import { TRIAL, TRIAL_BOARDS, TRIAL_BOARD_IDS, TRIAL_BOSSES, TRIAL_GROUPS, trialKitOf } from '../src/data/trials.js';
 import { trialFight, trialTry, trialScores } from '../src/core/arena/trial.js';
 import { trialPm } from '../src/core/hunt/trial-rows.js';
 import { charLevelFromXp } from '../src/core/xp.js';
 import { trialHeroOf } from '../supabase/functions/hr-accrue/trial-hero.js';
+
+/* what the database must also say (3231-boss-trials.sql hr_trial_group, hr_trial_week; TS-ROWS holds the two together): a Level's group, and the week an
+   instant falls in, Monday to Monday 00:00 UTC, with its boss */
+export const trialGroupOf = (level) => TRIAL_GROUPS.find((g) => level >= g.from && (g.to === null || level <= g.to)) || null;
+export function trialWeekOf(ms) {
+  const week = Math.floor((ms - Date.UTC(1970, 0, 5)) / 604800000);
+  return { week, boss: TRIAL_BOSSES[week % TRIAL_BOSSES.length] };
+}
 
 const parties = JSON.parse(readFileSync(fileURLToPath(new URL('../tools/real-parties/parties.json', import.meta.url)), 'utf8'));
 const seatOf = (party, role) => parties.find((p) => p.id === party).read.members.find((m) => trialHeroOf(m).hero.role === role);
@@ -54,8 +62,6 @@ export function check({ fight = trialFight, scores = trialScores, boards = TRIAL
 
   for (const g of TRIAL_GROUPS) for (const b of TRIAL_BOARD_IDS) for (const w of boards[b].allies) for (const id of Object.values(trialKitOf(w, g.gear).equipment)) need(!!ITEMS[id], 'BT-5 no such piece ' + id);
   for (let l = 1; l <= 300; l++) need(TRIAL_GROUPS.filter((g) => l >= g.from && (g.to === null || l <= g.to)).length === 1, 'BT-5 Level ' + l);
-  const mon = Date.UTC(2026, 11, 28), a = trialWeekOf(mon - 1), b = trialWeekOf(mon);
-  need(b.week === a.week + 1 && b.fromMs === mon && a.toMs === mon && a.boss !== b.boss, 'BT-5 the week turns on Monday');
 
   need(go(dps, 'damage').ended === 'time' && go(seatOf('P1', 'melee_dps'), 'damage').ended === 'time', 'BT-6 Damage ended early');
   need(one.ended === 'fell' && go(healer, 'healing').ended === 'fell', 'BT-6 a hero outlasted the boss');

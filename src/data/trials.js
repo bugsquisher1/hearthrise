@@ -28,7 +28,6 @@ export const TRIAL_GROUPS = Object.freeze([
   Object.freeze({ id: 'mid', from: 25, to: 39, level: 30, gear: 'steel' }),
   Object.freeze({ id: 'high', from: 40, to: null, level: 45, gear: 'steel' }),
 ]);
-export const trialGroupOf = (level) => TRIAL_GROUPS.find((g) => level >= g.from && (g.to === null || level <= g.to)) || null;
 
 /** THE BOARDS: the three allies beside the hero, and the boss's blow on each: `blowPm` of its own from the start, and
     `growPm` more every step, on what it was. Damage keeps a hero standing to the end in ordinary gear. The other two outgrow everyone, so those
@@ -59,12 +58,3 @@ export const TRIAL_BOSSES = Object.freeze([
   ROOM('rat_king', 'millrace_sewer', CALLED_GROUNDS.millrace_sewer_called, 'the Tail-Lashed', 'the Tailcutter'),
   ROOM('lord_krell', 'krells_hold', HALL_GROUNDS.krells_hold_hall, 'the Coal-Scarred', 'the Coalbreaker'),
 ]);
-
-/* a week runs from Monday 00:00 UTC (1970-01-05 was one) */
-const WEEK_MS = 604800000, FIRST_MONDAY_MS = 345600000;
-/** The week `ms` falls in: its number, its first and last instant, and its boss's room. */
-export function trialWeekOf(ms) {
-  const week = Math.floor((ms - FIRST_MONDAY_MS) / WEEK_MS), fromMs = FIRST_MONDAY_MS + week * WEEK_MS;
-  return { week, fromMs, toMs: fromMs + WEEK_MS, boss: trialBossOf(week) };
-}
-export const trialBossOf = (week) => TRIAL_BOSSES[((week % TRIAL_BOSSES.length) + TRIAL_BOSSES.length) % TRIAL_BOSSES.length];

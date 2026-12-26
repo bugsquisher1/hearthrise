@@ -26,7 +26,8 @@ import { runTrialFight, runTrialFilm } from '../supabase/functions/hr-accrue/tri
 import { parseIntent } from '../supabase/functions/hr-accrue/request.js';
 import { requiresKey, collectsFirst } from '../supabase/functions/hr-accrue/intents.js';
 import { openClip } from '../src/core/hunt/death-clip.js';
-import { TRIAL, TRIAL_BOSSES, TRIAL_GROUPS, trialGroupOf, trialWeekOf } from '../src/data/trials.js';
+import { TRIAL, TRIAL_BOSSES, TRIAL_GROUPS } from '../src/data/trials.js';
+import { trialGroupOf, trialWeekOf } from './boss-trials.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q, makeExec, ROOT } = H;

@@ -4,7 +4,7 @@
 --   Any hand edit FAILS `node tools/gen-title-catalogue.mjs --check`.
 -- A row moves no value: hr_title_buy counts the hero's kills and re-quotes from it under its lock, and answers quote_changed if the price moved.
 -- RLS on, no policy, no client grant: a client reads a title through the `titles` section. No begin/commit.
--- REVERSIBLE: re-apply the catalogue file applied before this one (3127-first-adventure-titles-catalogue.generated.sql); the column stays, and a held title
+-- REVERSIBLE: re-apply the catalogue file applied before this one (2027-03-25-title-names-catalogue.generated.sql); the column stays, and a held title
 --   that file doesn't have reads as none until this one is applied again. NEVER drop the table or its functions: every envelope, every chat line
 --   and the town look read them. ON THE EA SECURITY LIST.
 -- ════════════════════════════════════════════════════════════════════════

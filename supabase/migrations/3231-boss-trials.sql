@@ -241,12 +241,17 @@ end $fn$;
 
 create or replace function public.hr_trial_saved(p_user uuid, p_board text)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
-declare v_b public.hr_trial_best%rowtype;
+declare c_min constant int := 10; v_b public.hr_trial_best%rowtype; v_over int;
 begin
   -- BOSS-TRIALS (3231-boss-trials.sql): the caller's own best of this week, to be played again. Never another account's.
   if p_user is null or not public.hr_admitted(p_user) then return jsonb_build_object('ok', false, 'error', 'closed'); end if;
   if not public.hr_feature_on('boss_trials', p_user) then return jsonb_build_object('ok', false, 'error', 'feature_off'); end if;
-  if not public.hr_rate_ok(p_user, 'boss_trial_film', 10, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  if not public.hr_rate_ok(p_user, 'boss_trial_film', c_min, interval '1 minute') then
+    v_over := public.hr_rate_over(p_user, 'boss_trial_film') - c_min;
+    if public.hr_rate_sample_weight(v_over) > 0 then
+      perform public.hr_record_rejection(p_user, 0, 'boss_trial_film', 'rate_limited', jsonb_build_object('limit', c_min, 'per', '1 minute'), public.hr_rate_sample_weight(v_over)); end if;
+    return jsonb_build_object('ok', false, 'error', 'rate_limited');
+  end if;
   select * into v_b from public.hr_trial_best b where b.week = public.hr_trial_week(now()) and b.board = p_board and b.user_id = p_user and b.member is not null;
   if not found then return jsonb_build_object('ok', false, 'error', 'no_replay'); end if;
   return jsonb_build_object('ok', true, 'week', v_b.week, 'boss', (public.hr_trial_boss(v_b.week)).boss, 'board', v_b.board, 'group', v_b.grp, 'seed', v_b.seed, 'score', v_b.score, 'member', v_b.member,
@@ -285,18 +290,26 @@ begin
 end $mig$;
 
 -- ── §6 THE GRANTS ────────────────────────────────────────────────────────────
+revoke all on function public.hr_trial_week(timestamptz) from public, anon, authenticated, service_role;
+revoke all on function public.hr_trial_boss(integer) from public, anon, authenticated, service_role;
+revoke all on function public.hr_trial_group(uuid, integer) from public, anon, authenticated, service_role;
+revoke all on function public.hr_trial_view(uuid, text, text) from public, anon, authenticated, service_role;
+revoke all on function public.hr_boss_trials(text, text) from public, anon, authenticated, service_role;
+revoke all on function public.hr_trial_open(uuid, integer, text, uuid) from public, anon, authenticated, service_role;
+revoke all on function public.hr_trial_close(uuid, uuid, bigint, jsonb, jsonb) from public, anon, authenticated, service_role;
+revoke all on function public.hr_trial_saved(uuid, text) from public, anon, authenticated, service_role;
+revoke all on function public.hr_trial_turn() from public, anon, authenticated, service_role;
 do $grants$
-declare v_sig text; v_role text;
+declare v_role text;
 begin
-  foreach v_sig in array array['public.hr_trial_week(timestamp with time zone)', 'public.hr_trial_boss(integer)', 'public.hr_trial_group(uuid,integer)', 'public.hr_trial_view(uuid,text,text)', 'public.hr_boss_trials(text,text)',
-      'public.hr_trial_open(uuid,integer,text,uuid)', 'public.hr_trial_close(uuid,uuid,bigint,jsonb,jsonb)', 'public.hr_trial_saved(uuid,text)', 'public.hr_trial_turn()'] loop
-    execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
-    foreach v_role in array array['hr_engine', 'hr_tick'] loop
-      if exists (select 1 from pg_roles where rolname = v_role) then execute format('revoke all on function %s from %I', v_sig, v_role); end if;
-    end loop;
+  foreach v_role in array array['hr_engine', 'hr_tick'] loop
+    if exists (select 1 from pg_roles where rolname = v_role) then
+      execute format('revoke all on function %s from %I', $f$public.hr_trial_week(timestamptz), public.hr_trial_boss(integer), public.hr_trial_group(uuid, integer), public.hr_trial_view(uuid, text, text), public.hr_boss_trials(text, text), public.hr_trial_open(uuid, integer, text, uuid), public.hr_trial_close(uuid, uuid, bigint, jsonb, jsonb), public.hr_trial_saved(uuid, text), public.hr_trial_turn()$f$, v_role);
+    end if;
   end loop;
   if exists (select 1 from pg_roles where rolname = 'hr_engine') then
-    grant execute on function public.hr_trial_open(uuid, integer, text, uuid), public.hr_trial_close(uuid, uuid, bigint, jsonb, jsonb), public.hr_trial_saved(uuid, text) to hr_engine; end if;
+    grant execute on function public.hr_trial_open(uuid, integer, text, uuid), public.hr_trial_close(uuid, uuid, bigint, jsonb, jsonb), public.hr_trial_saved(uuid, text) to hr_engine;
+  end if;
 end $grants$;
 grant execute on function public.hr_boss_trials(text, text) to authenticated;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_boss_trials';

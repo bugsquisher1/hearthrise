@@ -33,7 +33,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 3230 (Boss Trials, 2026-12-26): the same rows; a refill now leaves every title another file owns, by its order from 10000 up. */
 export const OUT_FILE = '3230-boss-trial-titles-catalogue.generated.sql';
 /* the catalogue in force before it: what a rollback re-applies */
-export const WAS_FILE = '3127-first-adventure-titles-catalogue.generated.sql';
+export const WAS_FILE = '2027-03-25-title-names-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 const PRICE_MAX = 1000000000;

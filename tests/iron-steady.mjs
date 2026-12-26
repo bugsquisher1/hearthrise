@@ -573,6 +573,9 @@ async function checks(overrides, shots, opts) {
       await p.waitForTimeout(PACE.watchMs);
       const each = Math.round((await restyles() - from) / PACE.watchMs * 1000);
       if (each > PACE.most) fails.push('IY-12 in ' + where + ' a page nobody touches restyles ' + each + ' times a second, want ' + PACE.most + ' at most');
+      /* ...and the fires are held, read off the animations themselves: a runner that draws under PACE.most frames a second restyles too seldom to tell (runs 51910674927, 51915197559) */
+      const free = await p.evaluate(() => document.getAnimations().filter((a) => a.animationName && a.playState === 'running' && a.effect && a.effect.getTiming().iterations === Infinity && a.effect.getKeyframes().some((k) => /^steps/.test(k.easing))).map((a) => a.animationName));
+      if (free.length) fails.push('IY-12 in ' + where + ' these fires run with the screen: ' + [...new Set(free)].join(', '));
       const seen = await p.evaluate(async (ms) => { const at = new Set(), h = document.querySelector('.hi-hearth'), end = performance.now() + ms;
         while (performance.now() < end) { at.add(getComputedStyle(h).backgroundPositionX); await new Promise((r) => setTimeout(r, 40)); }
         return at.size; }, 2000);

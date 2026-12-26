@@ -6,7 +6,7 @@
 // never starts for a player who asked for less motion. `light` is a fire's warm edge on the side that faces it.
 // The look is the server's: an outfit it named, else the hero's role's own (hunt-outfits.js outfitSprite). Nothing here is a number.
 // ════════════════════════════════════════════════════════════════════════
-import { motionReduced } from '../../../render/motion.js';
+import { motionReduced, breathAt } from '../../../render/motion.js';
 import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../../../render/outfit-sprite.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { lookColors } from '../../../data/outfits.js';
@@ -70,7 +70,7 @@ const live = new Set();   // the canvases that breathe: { canvas, doc, art, mask
 let timer = 0, beat = 0;
 
 function drawBeat(f) {
-  const frame = (beat + f.off) % 4, light = f.light ? Math.round(f.light * FLICKER[(beat + f.off) % 6] * 100) / 100 : 0;
+  const frame = breathAt(beat * STEP_MS, f.off), light = f.light ? Math.round(f.light * FLICKER[(beat + f.off) % 6] * 100) / 100 : 0;
   const img = litFrame(f.doc, f.art, f.masks, f.sprite, f.dyes, [f.sprite, f.dyes.join(','), !!f.masks, f.dir, frame, light].join('|'), { dir: f.dir, frame, light });
   if (!img) return;
   const c = f.canvas, g = c.getContext('2d');
@@ -93,7 +93,7 @@ export function paintFigures(root, doc) {
   for (const canvas of root.querySelectorAll('canvas[data-so-sprite]:not([data-so-drawn])')) {
     attr(canvas, 'data-so-drawn', '');
     const sprite = canvas.getAttribute('data-so-sprite'), dyes = dyesFor(doc, sprite, canvas.getAttribute('data-so-dye')), face = canvas.hasAttribute('data-so-face');
-    const f = { canvas, doc, art: null, masks: null, sprite, dyes, dir: canvas.getAttribute('data-so-dir') || 's', light: Number(canvas.getAttribute('data-so-light')) || 0, off: Math.floor(Math.random() * 4) };
+    const f = { canvas, doc, art: null, masks: null, sprite, dyes, dir: canvas.getAttribute('data-so-dir') || 's', light: Number(canvas.getAttribute('data-so-light')) || 0, off: Math.floor(Math.random() * 18) };
     const put = () => {
       if (!canvas.isConnected) return;
       if (!face) { drawBeat(f); return; }

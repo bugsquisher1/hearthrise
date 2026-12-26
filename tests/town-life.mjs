@@ -87,6 +87,7 @@ import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../src/data/world/drawn.js';
 import { ATLAS_SETS } from '../src/data/world/atlas-sets.js';
 import { EMITTERS, SURFACES, LIFE_BEAT_FPS, GLANCES, SWAYS } from '../src/data/world/ambient-life.js';
 import { FOLK, FOLK_TICK_HZ } from '../src/data/world/town/folk.js';
+import { breathFrame } from '../src/render/motion.js';
 import { createTownFolk, folkExtras } from '../src/world/town-folk.js';
 import { STATIONS } from '../src/data/world/stations.js';
 import { reachFrom } from '../src/world/core/path.js';
@@ -506,8 +507,8 @@ export function problems(env) {
     for (const t of [t0, t0 + g.holdMs, t0 + 2 * g.holdMs]) {
       const view = { ox: o.x * T - 200, oy: o.y * T - 200, w: 400, h: 400 };
       const d = env.composeFrame(town, book, { t }, view, tables, T).sprites.find((x) => x.id === id);
-      const face = env.glanceOf(id, o.x, o.y, t), clip = book.sprite(id).anims.idle;
-      const want = book.frame(id, 'idle', face, Math.floor((t * clip.fps) / 1000) % book.frames(id, 'idle', face));
+      const face = env.glanceOf(id, o.x, o.y, t);
+      const want = book.frame(id, 'idle', face, breathFrame(book.sprite(id), t));
       if (!d || d.sx !== want.sx || d.sy !== want.sy) bad('TL-GLANCE', id + ' drawn facing other than its glance at t+' + (t - t0));
     }
   }

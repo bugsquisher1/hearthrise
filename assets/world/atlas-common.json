@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-common.png",
 "size":[2048,1484],
-"pixels":"8dde2bfdee7046bf65c5815e51c4c18000227983fd011371bf5ec461a7f8676e",
+"pixels":"7a16a543757258d216f9ca31968c34c53f1cd6128123d27159e89645383a9b55",
 "sprites":{
 "alder":{"class":"sapling","layer":"unit","frame":[64,89],"anchor":[32,88],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":84,"contact":[18,40],"shadow":{"kind":"cast","height":84,"base":[18,40]},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[323,729]]}}}},
 "alder_b":{"class":"sapling","layer":"unit","frame":[64,91],"anchor":[32,90],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":85,"contact":[27,49],"shadow":{"kind":"cast","height":85,"base":[27,49]},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[65,729]]}}}},

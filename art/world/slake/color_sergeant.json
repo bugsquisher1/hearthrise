@@ -1,16 +1,16 @@
 {
   "id": "color_sergeant",
-  "class": "champion",
+  "class": "miniboss",
   "style": "s1",
   "material": "native",
   "source": "color_sergeant.png",
   "pixellab": {
     "tool": "generate_8_rotations_v3, animate_with_text_v3",
-    "image": "gen-2026-12-25-icons/moves/color_sergeant"
+    "image": "gen-2026-12-25-icons/moves/color_sergeant_b"
   },
   "anchor_px": [
     56,
-    100
+    90
   ],
   "footprint": [
     1,
@@ -18,11 +18,11 @@
   ],
   "lift": 1,
   "rim": {
-    "steps": 3,
+    "steps": 2,
     "into": {
       "shadow": [
         "stone",
-        3
+        4
       ]
     }
   },
@@ -119,5 +119,5 @@
       }
     }
   ],
-  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/color_sergeant); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/color_sergeant_b); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

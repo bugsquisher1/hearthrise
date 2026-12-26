@@ -118,7 +118,9 @@ export const PICKS = Object.freeze({
   greened_pikeman: { from: 'greened_pikeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [2, 2], turn: { walk: { s: 'se' } } },
   bargeman: { from: 'bargeman', set: 'slake', cls: 'brute_wide', newest: true, shrink: 3 / 4, lift: 1, rim: [3, 4] },
   mudlark: { from: 'mudlark', set: 'slake', cls: 'hound', newest: true, shrink: 3 / 4, lift: 1, rim: [2, 4] },
-  color_sergeant: { from: 'color_sergeant', set: 'slake', cls: 'champion', newest: true, lift: 1, rim: [3, 3] },
+  /* Tyler, 2026-12-25: he and the Bannerman read as twins. He went into the river wrapped in the flag and came out the same way (note_color_sergeant):
+     low, wide, on four fists, and no pole */
+  color_sergeant: { from: 'color_sergeant_b', set: 'slake', cls: 'miniboss', newest: true, shrink: 5 / 6, lift: 1, rim: [2, 4] },
   /* THE MUSTER BARROWS. */
   barrow_pikeman: { from: 'barrow_pikeman', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 3 / 4 },
   /* a piece of antler flew off it as it crept down and to the right */

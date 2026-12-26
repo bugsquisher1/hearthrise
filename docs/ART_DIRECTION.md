@@ -162,13 +162,34 @@ One coherent, realistic set, cut from public-domain recordings (`tools/audio/`, 
 ## 14. Monsters and combat effects (Tyler's brief and approval, 2026-12-25)
 Classic fantasy with its feet on the ground, stranger as Levels rise. A creature is remembered for its body, an effect for what it did.
 
-**Approved, copy their quality:** Gray Wolf (a natural creature), Barn Wasp and Barn Spider (small and readable), Turncoat (a person), the Rat King (a boss). Monster Claws (a basic hit), Power Strike and Frost Lance (impact), Fireball.
+**This look is approved and protected.** Tyler, 2026-12-25, on the 49 monsters of the first ten grounds: "All of it is amazing protect this art style direction!" New work is laid beside those 49 at the same scale and must look like the same hand drew it. A change to the look itself is Tyler's decision. The before and after of all ten grounds: `art/world-src/gen-2026-12-25-icons/review/before-after-grounds-1` to `-3`.
+
+**Copy their quality:** Gray Wolf (a natural creature), Barn Wasp and Barn Spider (small and readable), Turncoat (a person), the Rat King (a boss). Monster Claws (a basic hit), Power Strike and Frost Lance (impact), Fireball.
 
 ### The creature
 - **One idea, told by the body.** With every detail covered, the outline still names it. Then one mark of its own life: a scar, a limp, a stolen harness, flour on its back. Never two.
 - **It doesn't wear its ground.** A wolf in an orchard is a wolf. The ground shows on at most one creature in four.
 - **The mix is a ground's, never a creature's.** Levels 1 to 19: about 60% natural, 30% changed (adapted, sick, armored), 10% supernatural. Levels 20 to 59: 45, 35, 20. Level 60 and up: 30, 35, 35. A creature that works never changes to fit the number.
-- **No two monsters share a body.** A new color on an old drawing is not a new monster.
+- **No two monsters share a body.** A new color on an old drawing is not a new monster. Leaders least of all: the Bannerman and the Color Sergeant were both tall armored men with a flag, and Tyler read them as twins. Black out a new leader and lay the outline beside every other leader within two grounds.
+
+### Body shapes to reach for
+Tyler, 2026-12-25: "explore more variety in boss anatomy and proportions going forward", so that every ground feels "like discovering something genuinely unfamiliar". A ground from the Muster Barrows up has at least two of these, one of them its leader where the leader's note allows. Two arms, two legs and a weapon is the last answer, not the first.
+
+| Shape | What makes it read |
+|---|---|
+| Spectral creatures | A body with parts missing, never only a pale color |
+| Swarms acting as one | One outline made of many, with gaps |
+| Mounted enemies | Two heads at two heights |
+| Very wide, low creatures | At least half again as wide as tall |
+| Mutated animals | A real animal first, then one part gone wrong |
+| Possessed objects of the ground | Still the object at rest; it moves the way it was built to |
+| Serpents | A long body on the ground with no legs |
+| Small, very dangerous people | Below a hero's shoulder, one oversized weapon or load |
+| Many heads | The heads apart, so the outline shows each one |
+| Parasites | The host and the thing on it are two colors and two shapes |
+| Living structures that stay put | Rooted or built in; only its ends move |
+
+The name, the note and the way it fights come first: a shape that needs a new name or a new fight is a proposal, not a redraw. A creature that never moves needs a fight made for it.
 
 ### Size (T = 32, a hero 38 tall; `art-budget.js` holds each class)
 | Category | Longest side, art px | Beside a hero | Example |
@@ -223,6 +244,7 @@ Strength is an effect's size times its brightness on its biggest frame, with a b
 Red on the ground is danger or the target ring, and nothing else uses it.
 
 ### Mistakes made once
+- A dark monster on a dark floor (the Ford, the Icehouse, the Slake) lost its outline. `lift` alone washed it out; a lit edge (`rim` in the picks file, `lock.mjs` rimLight) kept the color and met the ring rule of §4.
 - A shield drawn as a ring round the hero read as a selection box. It became four small shields.
 - Shield Bash in white and blue read as ice.
 - A boss's blow with a solid cream burst hid four heroes at once.

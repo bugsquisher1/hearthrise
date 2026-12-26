@@ -581,7 +581,7 @@ export function createCanvasBackend(o) {
     for (const b of list.bubbles || []) {
       if (!b.who) { bubble(b, at, font(4.2)); continue; }
       const [x, y] = at(b.x, b.y);
-      drawSpeech(ctx, { who: b.who, text: b.text, x, y }, { wt, zs, px: font(4.2), width: W, tone, family: css('--f-ui') || 'sans-serif' });
+      drawSpeech(ctx, { who: b.who, text: b.text, x, y }, { wt, zs, px: font(4.2), dpr, width: W, tone, family: css('--f-ui') || 'sans-serif' });
     }
   }
 

@@ -9,6 +9,8 @@
 
 /** The widest row of a line, in art px of the type. */
 const ROW_ART = 124;
+/** The World's zoom buttons stand on its right edge: a bubble keeps this clear of it, CSS px. */
+const RIGHT_CSS = 56;
 
 export function wrapWords(text, max, measure) {
   const rows = [];
@@ -23,16 +25,16 @@ export function wrapWords(text, max, measure) {
 /**
  * @param {CanvasRenderingContext2D} ctx
  * @param {{who: string, text: string, x: number, y: number}} b  x, y in the canvas's px
- * @param {{wt: any, zs: number, px: number, width: number, tone: (name: string) => string, family: string}} o  px: the web face's size
+ * @param {{wt: any, zs: number, px: number, dpr: number, width: number, tone: (name: string) => string, family: string}} o  px: the web face's size
  */
 export function drawSpeech(ctx, b, o) {
   const { wt, zs, tone } = o, typed = wt.covers(b.who, 'plate') && wt.covers(b.text, 'plate'), k = wt.scale('plate', zs);
   ctx.font = '600 ' + o.px + 'px ' + o.family;
   const measure = (s) => (typed ? wt.width(s, 'plate') * k : Math.ceil(ctx.measureText(s).width));
   const lineH = typed ? (wt.height('plate') + 1) * k : Math.round(o.px * 1.25), pad = 4 * k, step = k;
-  const rows = wrapWords(b.text, Math.min(ROW_ART * k, o.width - 2 * pad - 8), measure);
+  const rows = wrapWords(b.text, Math.min(ROW_ART * k, o.width - 2 * pad - 4 - RIGHT_CSS * o.dpr), measure);
   const w = Math.max(measure(b.who), ...rows.map(measure)) + 2 * pad, h = lineH * (rows.length + 1) + 2 * pad - k, tail = 3 * step;
-  const left = Math.max(4, Math.min(o.width - w - 4, Math.round(b.x - w / 2))), top = Math.max(4, Math.round(b.y - h - tail)), over = top + h + tail <= b.y + 1;
+  const left = Math.max(4, Math.min(o.width - w - RIGHT_CSS * o.dpr, Math.round(b.x - w / 2))), top = Math.max(4, Math.round(b.y - h - tail)), over = top + h + tail <= b.y + 1;
   /* a box with its corners stepped in by one, drawn as three bars; the line's box under the paper's */
   const box = (l, t, bw, bh, fill) => { ctx.fillStyle = fill; ctx.fillRect(l + step, t, bw - 2 * step, bh); ctx.fillRect(l, t + step, bw, bh - 2 * step); };
   box(left - step, top - step, w + 2 * step, h + 2 * step, tone('bubble-line'));

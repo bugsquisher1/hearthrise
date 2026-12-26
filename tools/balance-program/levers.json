@@ -8763,7 +8763,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, hpPm: 380, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
+     "text": "mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, hpPm: 390, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),",
      "binding": "ROWS"
     },
     {

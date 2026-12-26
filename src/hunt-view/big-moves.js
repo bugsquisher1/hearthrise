@@ -28,7 +28,8 @@
 import { GATHER_MOTION } from '../data/world/motion.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
 import { STATUSES } from '../data/statuses.js';
-import { WAVE } from '../data/roads.js';
+import { ROADS, WAVE } from '../data/roads.js';
+import { SIGNATURES } from '../data/signatures.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
 import { walkable } from '../core/hunt/grid.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, HAIL, axePixels, blastPixels, clangPixels, javelinPixels, orbPixels, pagePixels, shadePixels, shieldPixels, slamPixels, slashPixels, wavePixels } from '../render/big-move-marks.js';
@@ -37,6 +38,12 @@ const { flyMs, slideMs, riseMs, boomMs, outMs, up, wide, deep, turn } = GATHER_M
 /* the javelins (HM-5): out and home, ms, the tug a foe takes; the wave (HM-6): how far and how high it throws a foe, tiles and art px, and out, down and back, ms */
 const RIP_LOOK = Object.freeze({ outMs: 260, eachMs: 45, homeMs: 380, tug: 0.5, tugMs: 380, up: 12 }), SHOVE = Object.freeze({ far: 1.3, up: 20, outMs: 340, stayMs: 260, backMs: 600 }),
   FLUNG = Object.freeze({ boltMs: 45, eachMs: 40, far: 2.4, up: 60, wide: 0.55, stayMs: 380, backMs: 700 }), FUSED = Object.freeze({ outMs: 190, eachMs: 45, tug: 0.3, tugMs: 260, up: 10 }), SPIT = Object.freeze({ eachMs: 62, past: 1.4, tug: 0.35, tugMs: 260, up: 6 }), DOWN = Object.freeze({ far: 0.6, up: 14, outMs: 260, stayMs: 1100, backMs: 320 }), PAGE = Object.freeze({ flyMs: 620, eachMs: 45, n: 8, few: 3 }), ANSWER_MS = PROJECTILE.flightMs;
+
+/* a Talent by the effect that gives its ability a new form */
+const talentName = (k) => { for (const r of ROADS) for (const o of r.c2) if (o.fx.some((e) => e.k === k)) return o.n; return ''; };
+/** HM-15 A BIG MOVE GOES BY ITS OWN NAME: what stands over its hero at cast `ev`, Through the Ranks and not Cross Cut; '' for an ordinary cast, one that
+    found nobody to throw at too. A Signature's javelin (`spit`) and a thrown shield keep their ability's. */
+export const bigName = (ev) => (ev.plain ? '' : ev.leap ? talentName('leap') : ev.wave ? talentName('wave') : ev.gather ? SIGNATURES.bellowsmouth_wand.name : ev.loop && ev.how ? talentName(ev.how) : '');
 
 /** How long the blow of cast event `ev` waits for its landing on screen, ms (0: it lands as it is cast). */
 export const holdMs = (ev) => (ev.type !== 'cast' || ev.plain ? 0 : ev.leap ? ev.leap : ev.loop ? ev.loop : ev.wave ? ev.wave : ev.gather ? boomMs : 0);

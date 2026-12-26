@@ -72,7 +72,7 @@ import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
-import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, layAt, openOn } from './big-moves.js'; import { STATUSES } from '../data/statuses.js'; import { windSeen, windAt } from './wind-clip.js';
+import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, bigName, heldAt, hopOf, hopsOf, layAt, openOn } from './big-moves.js'; import { STATUSES } from '../data/statuses.js'; import { windSeen, windAt } from './wind-clip.js';
 import { liveScenes } from './live-scene.js'; import { t } from '../render/player-text.js';
 import { packLife } from './pack-door.js';
 import { createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js';
@@ -255,7 +255,7 @@ export function createHuntScene(o) {
       case 'cast': {
         const r = CAST_FX.ability[ev.ability] || CAST_FX.role[roleOf(ev.u)];
         if (r) addFx(r.fx, start, at(ev.u), r.lift, Math.min(CAST_FX.maxMs, r.lifeMs || CAST_FX.maxMs), undefined, ev.u, tierBy(ev));
-        addFloat(ev.u, 'ability', abilityName(ev.ability), 'ability', start, false, false, isHero(ev.u) ? ev.u : read.viewed);
+        addFloat(ev.u, 'ability', bigName(ev) || abilityName(ev.ability), 'ability', start, false, false, isHero(ev.u) ? ev.u : read.viewed);
         break;
       }
       case 'kill': {

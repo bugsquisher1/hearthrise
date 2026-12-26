@@ -3,7 +3,7 @@
 // Character window's Faction tab src/shell/windows/character/faction.js, src/shell/faction-words.js).
 //
 // One row per sentence, read by t('factions.<key>'). Labels read as labels (Tyler 2026-11-14: "Standing: 12 h", "Swap: 4 h 10 m
-// left", "Next swap: in 3 days"). The only lore lines are Holly's and Venn's own spoken words (the `said_` rows), and every name in
+// left", "Next swap: in 3 days"). The only lore lines are Ellie's and Venn's own spoken words (the `said_` rows), and every name in
 // them is a placeholder filled from src/data/text/people.js. Every number is the server's (the `factions` section, a refusal's figures).
 // ════════════════════════════════════════════════════════════════════════
 
@@ -36,10 +36,10 @@ export const FACTIONS_TEXT = Object.freeze({
   busy_join: 'Joining…',
   joined: 'Joined the {side}',
 
-  /* What Holly and Venn say. Their words only (@sentence: NPC talk is lore). */
-  said_holly_join: '{rowe} is too old for the road now, so it\'s me. I\'m going up to Morrow to put that coal out and give those people a proper rest. Walk with me if you want to help.',
+  /* What Ellie and Venn say. Their words only (@sentence: NPC talk is lore). */
+  said_hearth_hand_join: '{rowe} is too old for the road now, so it\'s me. I\'m going up to Morrow to put that coal out and give those people a proper rest. Walk with me if you want to help.',
   said_venn_join: 'The old way is what got my company killed. I\'m not putting it back. We\'re taking Morrow for the people who dig it and fight for it. {harry} has the cart loaded.',
-  said_holly_swap: 'You want in? Then keep a vigil with us first, on our ground. After that you\'re one of us.',
+  said_hearth_hand_swap: 'You want in? Then keep a vigil with us first, on our ground. After that you\'re one of us.',
   said_venn_swap: 'You\'ll have to prove it on our ground first. Then we\'ll talk.',
 
   /* The Faction tab. */
@@ -79,7 +79,7 @@ export const FACTIONS_TEXT = Object.freeze({
   pieces_head: 'Outfit Pieces',
   piece_flamebearer: 'Flamebearer',
   piece_flamebearer_shield: 'Hearth Shield',
-  piece_flamebearer_light: '{holly}\'s Light',
+  piece_flamebearer_light: '{hearth_hand}\'s Light',
   piece_emberkeeper: 'Emberkeeper',
   piece_emberkeeper_lantern: '{harry}\'s Lantern',
   piece_emberkeeper_coal: 'Kept Coal',

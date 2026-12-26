@@ -35,6 +35,7 @@ import { traitName, traitUse } from '../../../render/source-names.js';
 import { signatureRuleOf, signatureNeedOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
+import { traitAttr, traitAttrs } from '../../trait-tip.js';
 import { itemOf, ammoDamage, stackClash, stackMates } from '../../item-verdicts.js';
 import { hitsAfter, changePct } from '../../hit-swap.js';
 import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
@@ -93,7 +94,7 @@ export function headHtml(st, ctx, sub, price, sold) {
 /* Traits of one kind count once on a hero, a party's once in the party: red with what takes its place on this hero, else the names, on the Trait's own tooltip */
 function stackHtml(tr, item, mine, rows) {
   const hit = stackClash(tr.id, item, mine, rows);
-  return hit ? IK.row(t('details.no_stack'), traitName(hit.id) + ' (' + (hit.hero ? hit.hero.name : hit.item.piece ? pieceName({ base: hit.item.id, signature: hit.item.signature }) : itemName(hit.item.id)) + ')', { tone: 'loss', cls: 'it-needs' }) : '';
+  return hit ? IK.row(t('details.no_stack'), traitName(hit.id) + ' (' + (hit.hero ? hit.hero.name : hit.item.piece ? pieceName({ base: hit.item.id, signature: hit.item.signature }) : itemName(hit.item.id)) + ')', { tone: 'loss', cls: 'it-needs', attrs: traitAttrs([hit]) }) : '';
 }
 const stackTip = (id) => { const l = stackMates(id).map(traitName).concat(traitUse(id).party ? [t('details.no_stack_party')] : []); return l.length ? t('details.no_stack') + ': ' + l.join(', ') : ''; };
 function traitsHtml(st, id, piece, mine, rows) {
@@ -168,12 +169,12 @@ export function rowHtml(r, most, lines = 2) {
   const plain = r.need ? reqWords(r.need) : r.ammo ? t('details.no_weapon') : r.verdict === 'worn' ? t('details.worn_now') : r.verdict === 'build' ? roleWords(r) : r.verdict === 'same' ? t('details.no_change') : '';
   if (plain) return '<span>' + esc(plain) + '</span>';
   const g = r.gain.filter((x) => x.used), l = r.lost.filter((x) => x.used), bits = [], words = [];
-  const bit = (c, w) => { bits.push('<b class="' + c + '">' + esc(w) + '</b>'); words.push(w); };
+  const bit = (c, w, of) => { bits.push('<b class="' + c + '"' + traitAttr(of) + '>' + esc(w) + '</b>'); words.push(w); };
   if (r.levels) bit(tone(r.levels), t('item.item_level') + ' ' + levelStep(r.levels));
   const sig = g.some((x) => x.signature), n = g.filter((x) => !x.signature).length;
-  if (sig) bit('is-gain', t('details.gain_signature'));
-  if (n) bit('is-gain', t('details.gain_trait', { count: n }));
-  if (l.length) bit('is-loss', t('details.lose_trait', { count: l.length }));
+  if (sig) bit('is-gain', t('details.gain_signature'), g.filter((x) => x.signature));
+  if (n) bit('is-gain', t('details.gain_trait', { count: n }), g.filter((x) => !x.signature));
+  if (l.length) bit('is-loss', t('details.lose_trait', { count: l.length }), l);
   if (r.freed) bit('is-loss', t('details.offhand_empty'));
   const main = r.changes.filter((c) => c.main), up = (c) => c.delta > 0, said = (c) => statName(c.key) + ' ' + statText(c.key, c.delta);
   /* a row is two lines at most, one on a short screen, or the third and fourth hero leave the window at 1366 (item sweep 2026-12-23); the rest is in Compare All Stats */
@@ -196,7 +197,7 @@ function tableHtml(rows, me, item, x) {
   }
   const none = (r) => r.verdict === 'cannot' || r.verdict === 'worn', td = (words, c = '') => '<td' + (c ? ' class="' + c + '"' : '') + '>' + esc(words) + '</td>';
   const over = (r) => (r.verdict === 'cannot' ? '–' : r.verdict === 'worn' ? t('details.verdict_worn') : [r.worn, r.off].filter(Boolean).map((x) => itemName(x.id)).join(', ') || t('details.empty_slot'));
-  const line = (label, cell, c = '') => '<tr' + (c ? ' class="' + c + '"' : '') + '><th scope="row">' + esc(label) + '</th>' + rows.map(cell).join('') + '</tr>';
+  const line = (label, cell, c = '', of = null) => '<tr' + (c ? ' class="' + c + '"' : '') + '><th scope="row"' + traitAttr(of) + '>' + esc(label) + '</th>' + rows.map(cell).join('') + '</tr>';
   return '<table class="it-table"><tr><td></td>' + rows.map((r) => '<th scope="col"' + (r.hero.slot === me ? ' class="is-me"' : '') + '>' + esc(r.hero.name) + '</th>').join('') + '</tr>'
     + line(t('details.replaces'), (r) => td(over(r), r.verdict === 'worn' ? 'is-whole' : ''), 'it-over')
     + (rows.some((r) => r.levels) ? line(t('item.item_level'), (r) => (none(r) ? td('–', 'is-dim') : r.levels ? td(levelStep(r.levels), tone(r.levels)) : td('0', 'is-dim'))) : '')
@@ -204,7 +205,7 @@ function tableHtml(rows, me, item, x) {
     + (moved('basicPm') ? line(t('details.hits_basic'), (r) => (hits.get(r) ? '<td>' + hitWords(hits.get(r), '<br>') + '</td>' : td('–', 'is-dim'))) : '')
     + [['hitPm', 'sheet.hit_chance'], ['abilitiesPm', 'details.hits_abilities'], ['healsPm', 'details.hits_heals']].filter(([k]) => moved(k)).map(([k, label]) => line(t(label), (r) => { const v = hits.get(r) && hits.get(r)[k]; return Number.isInteger(v) ? td(changePct(v), v ? tone(v) : 'is-dim') : td('–', 'is-dim'); })).join('')
     + (rows.some((r) => r.freed) ? line(t('satchel.offhand'), (r) => (r.freed ? td(t('details.empty_slot'), 'is-loss') : td('–', 'is-dim'))) : '')
-    + traits.map((x) => line(x.signature ? t('item.rarity_signature') : traitRules({ base: '', traits: [x] })[0].head, (r) => (r.gain.some((y) => same(x, y)) ? td(t('details.new'), 'is-gain') : r.lost.some((y) => same(x, y)) ? td(t('details.lost'), 'is-loss') : td('–', 'is-dim')))).join('')
+    + traits.map((x) => line(x.signature ? t('item.rarity_signature') : traitRules({ base: '', traits: [x] })[0].head, (r) => (r.gain.some((y) => same(x, y)) ? td(t('details.new'), 'is-gain') : r.lost.some((y) => same(x, y)) ? td(t('details.lost'), 'is-loss') : td('–', 'is-dim')), '', [x])).join('')
     + line(t('details.result'), (r) => '<td class="is-' + VERDICT[r.verdict] + '">' + (r.verdict === 'tradeoff' ? pairBtn({ slot: r.hero.slot, eq: r.slot, x }, 'is-link') : esc(t('details.verdict_' + r.verdict))) + '</td>', 'it-end') + '</table>';
 }
 const same = (a, b) => (a.signature || null) === (b.signature || null) && a.id === b.id && a.rank === b.rank;

@@ -27,6 +27,8 @@
 //             whole loop each changes only on FOLK_TICK_HZ and stands on whole art px (a walker costs that many paints a
 //             second, never the frame rate), reaches every stop, walks at most 40% of its loop (work in bursts, not pacing),
 //             carries no name plate and is never a player; only a map with townsfolk gets them
+//   TL-SAY    a press on Harry or Ellie (a row with `says`) is theirs, never when a hero stands before them, and shows their name and next
+//             line over their head for a few seconds, their face to the camera while they rest; no line twice before all are said
 //   TL-TURN   a turning piece (the mill's waterwheel) is its building's own pixels: frame 0 is the art, every frame its outline
 //   TL-SWAY   a banner or an awning is drawn as its twin: the same class, frame, anchor and footprint, frame 0 its art exactly,
 //             no pixel more than 2 px from where the art had it, on the half beat, each placed one from its own frame
@@ -89,6 +91,7 @@ import { EMITTERS, SURFACES, LIFE_BEAT_FPS, GLANCES, SWAYS } from '../src/data/w
 import { FOLK, FOLK_TICK_HZ } from '../src/data/world/town/folk.js';
 import { breathFrame } from '../src/render/motion.js';
 import { createTownFolk, folkExtras } from '../src/world/town-folk.js';
+import { t as playerText } from '../src/render/player-text.js';
 import { STATIONS } from '../src/data/world/stations.js';
 import { reachFrom } from '../src/world/core/path.js';
 import { openManifest } from '../src/data/world/art-budget.js';
@@ -385,6 +388,31 @@ export function problems(env) {
   if (offTick) bad('TL-FOLK', 'the townsfolk changed between ticks ' + offTick + ' time(s): a walker would cost the frame rate');
   if (changes / ((loopMs + 1000) / 1000) > FOLK_TICK_HZ) bad('TL-FOLK', 'the townsfolk changed ' + changes + ' times in ' + Math.round(loopMs / 1000) + ' s, over ' + FOLK_TICK_HZ + ' a second');
   rows.forEach((r, i) => { for (const [x, y] of r.route) if (!seen[i].has(x + ',' + y)) bad('TL-FOLK', r.id + ' never reaches its stop ' + x + ',' + y); });
+  /* TL-SAY: a press on a named one is theirs unless a hero stands over them; their name and their lines in turn stand over them, then go;
+     they face the camera while they rest and speak; the others say nothing */
+  const named = rows.filter((r) => r.says);
+  if (named.length < 2) bad('TL-SAY', named.length + ' townsfolk speak, not the two of the Great Hearth');
+  const press = (hits) => env.tapAction(town, { tile: [0, 0], hits }, { opens: TAP_OPENS, sites: SITE_OPENS, maps: {} });
+  rows.forEach((r, i) => {
+    const u = folk.frame(t0)[i], hit = { id: u.id, tx: null, ty: null, ref: u.ref }, act = press([hit]);
+    if (!r.says) { if (act.kind === 'folk' || folk.speak(r.id, t0) || folk.bubbles(t0).length) bad('TL-SAY', r.id + ' has no line and speaks'); return; }
+    if (act.kind !== 'folk' || act.who !== r.id) bad('TL-SAY', 'a press on ' + r.id + ' means ' + JSON.stringify(act));
+    if (press([{ id: 'outfit_knight', ref: { player: { id: 'x', slot: 0 } } }, hit]).kind === 'folk') bad('TL-SAY', r.id + ' takes the press of a hero standing before them');
+    const heard = [];
+    r.says.forEach((key, n) => {
+      const at = t0 + n * 60000;
+      folk.speak(r.id, at);
+      const [b] = folk.bubbles(at + 1), v = folk.frame(at + 1)[i];
+      if (!b || b.who !== playerText(r.name) || b.x !== v.x || b.y !== v.y || /[{}]/.test(b.text)) bad('TL-SAY', r.id + ' line ' + n + ' reads ' + JSON.stringify(b));
+      else heard.push(b.text);
+      if (v.anim === 'idle' && v.dir !== 's') bad('TL-SAY', r.id + ' speaks with their back to the player (' + v.dir + ')');
+      if (folk.bubbles(at + 20000).length) bad('TL-SAY', r.id + ' is still speaking 20 s later');
+      const list = b && composeFrame(town, book, { hero: null, t: at, bubbles: [b] }, { ox: 0, oy: 0, w: town.w * T, h: town.h * T }, tables, T).bubbles;
+      if (b && (list.length !== 1 || list[0].who !== b.who || !(list[0].y < (b.y + 1) * T - 30))) bad('TL-SAY', r.id + '\'s bubble is not drawn over their head: ' + JSON.stringify(list));
+    });
+    if (new Set(heard).size !== r.says.length) bad('TL-SAY', r.id + ' says ' + new Set(heard).size + ' of ' + r.says.length + ' lines in as many presses');
+  });
+
   if (!env.folkExtras(town, book.sprites).units) bad('TL-FOLK', 'the walk scene of the town gets no townsfolk');
   const cellar = compile(WORLD_MAPS.find((m) => m.id === 'mill_cellar'));
   if (env.folkExtras(cellar, book.sprites).units) bad('TL-FOLK', 'a map with no townsfolk gets them');
@@ -655,7 +683,7 @@ export function problems(env) {
 
 /* one frame of a hearth sprite: its size and its pixels */
 const fireFrame = (book, id, n) => { const f = book.frame(id, 'idle', 's', n), img = sheet(f.set); return { w: f.w, h: f.h, px: (x, y) => { const i = ((f.sy + y) * img.width + f.sx + x) * 4; return img.data.subarray(i, i + 4); } }; };
-const real = () => ({ seasons: SEASONS, createTownSeason, fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, createGroundChunks, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
+const real = () => ({ tapAction, seasons: SEASONS, createTownSeason, fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, createGroundChunks, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
 
 function selftest() {
   const ok = problems(real());
@@ -733,6 +761,10 @@ function selftest() {
       return Object.assign(s, { folk_carter: Object.assign({}, b, { anims: Object.assign({}, b.anims, { walk: Object.assign({}, b.anims.walk, { dirs }) }) }) });
     }) },
     'a townsperson of its own body dyed': { folk: folkWith(3, () => ({ dye: '2.5.0.0' })) },
+    'the hearth-hand has no lines': { folk: folkWith(7, () => ({ says: undefined })) },
+    'the wood hauler says one line over': { folk: folkWith(6, (r) => ({ says: [r.says[0], r.says[0], r.says[1]] })) },
+    'a press walks through a named townsperson': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.says)) }, o) },
+    'a named townsperson takes the press of a hero before them': { tapAction: (m, p, o) => tapAction(m, { ...p, hits: p.hits.filter((h) => !(h.ref && h.ref.player)) }, o) },
     'two townsfolk in one body': { folk: folkWith(1, () => ({ body: 'folk_market_woman', dye: undefined })) },
     'a walker moves every frame': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => (u.anim === 'walk' ? Object.assign({}, u, { x: u.x + (now % 62.5) / 32 / 62.5 }) : u)) }); } },
     'a townsperson with a name plate': { createTownFolk: (...a) => { const f = createTownFolk(...a); return Object.assign({}, f, { frame: (now) => f.frame(now).map((u) => Object.assign({}, u, { plate: { text: 'Hob', kind: 'peer' } })) }); } },

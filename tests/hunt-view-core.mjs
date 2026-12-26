@@ -227,6 +227,9 @@ async function rules(M) {
       // HM-12, HM-13: one javelin goes through a line, each foe struck as the point reaches it; an answer is thrown from the hand to the attacker; a Last Page on many sends few pages to each
       const spit = move('spit', 420).filter((e, i) => i !== 3 && i !== 4), [near, far] = [when(spit, 2)[0], when(spit, 3)[0]], back = M.BM.hopsOf(spit[0], 0, spot);
       ok('TL-18', near > 60 && far > near + 40 && far <= 420 && back.length === 2 && back[0][1].push.x > 0.2 && inked(spit[0], near) > 20 && M.BM.bigFx(spit[0], 0, spot)[0].life > far, 'the javelin strikes the near foe first and flies on past the last, got ' + JSON.stringify([near, far, back]));
+      // HM-15: a big move goes by its Talent's name, an ordinary cast and a Signature's javelin by the ability's
+      const named = [{ leap: 1 }, { wave: 1 }, { gather: 1 }, ...['rip', 'toss', 'spit'].map((how) => ({ loop: 1, how })), {}, { leap: 1, plain: true }].map((e) => M.BM.bigName(e)).join('|');
+      ok('TL-18', named === 'Hammerfall|Breaking Wave|Updraft|Tear Loose||||', 'a big move stands under its own name, got ' + named);
       const threw = (ability, t) => inked({ type: 'dmg', atMs: at, u: 1, t: 2, amount: 4, ability }, t); ok('TL-18', threw('gatekeepers_answer', 150) > 20 && threw('gatekeepers_answer', 230) === 0 && threw('basic', 150) === 0, 'the answer is a javelin in flight, and a basic attack is not');
       // HM-15: a tank knocked down falls, lies there and gets up the way it fell, on its own tile, for as long as the status holds it
       const downMs = M.STATUSES.knocked_down.durationMs, [, floor] = M.BM.hopsOf({ type: 'status_on', atMs: at, u: 2, t: 1, status: 'knocked_down' }, 0, spot)[0] || [0, null], lay = [100, downMs / 2, downMs - 100, downMs].map((ms) => M.BM.layAt(floor, ms));

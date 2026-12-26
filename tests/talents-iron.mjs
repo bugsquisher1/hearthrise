@@ -33,6 +33,9 @@
 //   TI-12 (report 86) a choice the hero has the points for never shows a gray Learn: each of the Talents (two, or three with a big move) has its own press, whole, in three
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
+//   TI-13 (Tyler, 2026-12-26, "where is Tear Loose?") a weapon's big move can be found: its place on the map says its name and Special Ability before it is learned, its
+//         panel says what it takes and never a Level the hero needn't wait for, and Plan Build fills the planner with it and sends nothing until
+//         Save Build; a hero on Auto-Allocate with no point left opens on it. And (pure) all eight weapon types with one in their Talents name it, the Wand and the shield say where theirs is, and every such plan can be worn
 //   TI-10 (review 2026-12-24) in a hunt on a laptop a panel over the foot starts inside the page and keeps its presses in view; the foot has room for every
 //         Road's name and price in Portuguese and Polish; on a phone the first question's presses stay beside the Road list, in three languages
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -330,6 +333,26 @@ async function checks(overrides, shots, opts) {
       }
       await h.ctx.close();
     }
+    if (runs('TI-13')) {
+      const own = handBuild('javelin', { long_throw: 12, pinned_down: 7, rear_guard: 6 }, { crit: 10, health: 10, guard: 5 }), spot = 's|pinned_down|7';
+      const { ctx, page, s, up } = await start({ mutateEnv: hero(51, talentsAt(51, 'javelin', [own]), { weapon: 'mithril_javelin' }) });
+      s.answer = { hr_talent_builds: () => ({ ok: true, builds: [] }), hr_talent_build_save: () => Object.assign(s.next(), { ok: true, builds: [] }) };
+      if (!up || !(await opened(page))) fails.push('TI-13 CONTROL: the window did not open');
+      else {
+        const map = await said(page, '.itl-map');
+        if (!/Tear Loose Special Ability/i.test(map)) fails.push('TI-13 the map does not name the big move: ' + map.slice(0, 400));
+        await press(page, at(spot));
+        const side = await said(page, '.itl-side');
+        if (!/Tear Loose/.test(side) || !/Requires a Reset/i.test(side) || /Level 100/i.test(side)) fails.push('TI-13 the big move\'s panel reads ' + side.slice(0, 400));
+        await press(page, act('tl-plan-big'));
+        const asked = s.calls.map((c) => c.name).filter((n) => /talent/.test(n) && n !== 'hr_talent_builds');
+        if (asked.length) fails.push('TI-13 Plan Build asked the server: ' + asked.join());
+        await press(page, act('tl-plan-save'), 900);
+        const all = sent(s, 'hr_talent_build_save').map((c) => c.body), b = all[0] && all[0].p_build;
+        if (all.length !== 1 || !b || b.picks['pinned_down.c2'] !== 'tear_loose' || b.steps.pinned_down <= 7 || spentRoad(b) > pointsAt(51).road) fails.push('TI-13 Save Build sent ' + JSON.stringify(all).slice(0, 400));
+      }
+      await ctx.close();
+    }
     if (runs('TI-5')) {
       const kept = (o) => ({ name: null, weapon: 'sword', used: true, active: false, build: stored(MID), hearth: MID.hearth, ...o }), list = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Long Night' })];
       const { ctx, page, s, up } = await start({ mutateEnv: hero(22, { ...AT22, active: 1, builds: 2 }) });
@@ -625,14 +648,14 @@ async function checks(overrides, shots, opts) {
         }
       }
       await ctx.close();
-      /* and where a big move makes it a choice of three (roads.js, the Axes' Let It Fly): each still has its press, whole */
+      /* and where a big move makes it a choice of three (roads.js, the Axes' Let It Fly): it stands first, open, and each still has its press, whole */
       const axes = await start({ lang, viewport: { width: 1920, height: 880 }, mutateEnv: hero(21, talentsAt(21, 'dual_axe', [handBuild('dual_axe', { thresher: 7, bloodletting: 1 })]), { town: false, weapon: 'dual_axe' }), shippedFonts: true });
       if (!axes.up || !(await opened(axes.page))) fails.push('TI-12 CONTROL: the Axes\' window did not open in ' + lang);
       else for (const sel of ['s|thresher|7', 'r|thresher']) {
         await press(axes.page, at(sel));
         await shot(axes.page, 'talents-iron-choice-of-three-' + sel[0] + '-' + lang);
         const three = await axes.page.evaluate(PLACES, W);
-        if (three.map((b) => b.pick).join() !== 'in_the_thick,clean_stroke,let_fly' || three.some((b) => b.off || b.cut)) fails.push('TI-12 two points and a choice of three in ' + lang + ', and the presses are ' + JSON.stringify(three));
+        if (three.map((b) => b.pick).join() !== 'let_fly,in_the_thick,clean_stroke' || three.some((b) => b.off || b.cut)) fails.push('TI-12 two points and a choice of three in ' + lang + ', and the presses are ' + JSON.stringify(three));
       }
       await axes.ctx.close();
     }
@@ -654,7 +677,7 @@ async function pure(base = ROOT) {
   const imp = (f) => import(pathToFileURL(join(base, f)).href), fails = [];
   const { viewOf } = await imp('src/shell/windows/talents/reading.js'), { footOf, popOf } = await imp('src/shell/windows/talents/pops.js'), { TALENT_RESET } = await imp('src/data/talent-reset.js');
   /* TI-12: every Road's panel and every step's, at every number of steps, with too few points and with enough, at Levels under and over each gate */
-  const { panelOf, stepSel, roadSel } = await imp('src/shell/windows/talents/panel.js'), { ROADS, STEPS } = await imp('src/data/roads.js');
+  const { panelOf, settle, stepSel, roadSel } = await imp('src/shell/windows/talents/panel.js'), { ROADS, STEPS } = await imp('src/data/roads.js');
   for (const r of ROADS) for (let n = 0; n < STEPS.length; n++) for (const L of [2 * n || 1, 2 * n + 2, 29, 40]) {
     const b = handBuild(r.weapon, n ? { [r.id]: n } : {});
     if (spentRoad(b) > pointsAt(L).road) continue;
@@ -684,6 +707,23 @@ async function pure(base = ROOT) {
     const ts = traits.map((x) => TRAITS[x]);
     if (ts.length !== 3 || ts.some((x) => !x || !OPEN_GROUNDS[x.source])) fails.push('TI-12 ' + id + ' names a Trait no hero can find: ' + traits.join());
     else for (const f of ['slot', 'key']) if (new Set(ts.map((x) => x[f])).size < 3) fails.push('TI-12 ' + id + ' names two Traits of one ' + f + ', and only one of them counts: ' + traits.join());
+  }
+  /* TI-13 */
+  const { bigOf, bigBuild, BIG_AT, BIG_ELSEWHERE, BIG_LEVEL } = await imp('src/shell/windows/talents/reading.js'), { stepBlock, autoSpend } = await imp('src/core/roads.js'), big = ROADS.filter(bigOf);
+  const names = big.map((r) => r.weapon).sort().join();
+  if (names !== 'club,crossbow,dual_axe,grimoire,javelin,ranged,restoration,sword' || Object.keys(BIG_ELSEWHERE).sort().join() !== 'destruction,shield') fails.push('TI-13 the weapon types with a big move read ' + names);
+  /* nearly every hero is on Auto-Allocate, which never takes one: with nothing left to spend the window opens on it; with a point to spend, or by hand, on the next step */
+  const opensOn = (o, steps) => { const sec = talentsAt(51, 'javelin', [handBuild('javelin', steps, {}, o.b)], { auto: o.auto }), sc = { view: 'javelin', weapon: 'javelin', sel: null, pick: null }; settle(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, sc), sc); return sc.sel; };
+  const ALL = { long_throw: 12, pinned_down: 7, rear_guard: 6 }, TAKEN = { pinned_down: 12, long_throw: 7, rear_guard: 6 }, spot = stepSel('pinned_down', BIG_AT);
+  const opened4 = [opensOn({ auto: true }, ALL) === spot, opensOn({ auto: false }, ALL) === spot, opensOn({ auto: true }, { long_throw: 11, pinned_down: 7, rear_guard: 6 }) === spot, opensOn({ auto: true, b: { picks: { 'pinned_down.c2': 'tear_loose' } } }, TAKEN) === spot];
+  if (opened4.join() !== 'true,false,false,false') fails.push('TI-13 where the window opens: ' + opened4.join());
+  for (const r of big) for (const L of [5, BIG_LEVEL, 51, 120]) {
+    const sec = talentsAt(L, r.weapon, [autoBuild(r.weapon, L)]), b = bigBuild(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? sec : undefined) }, { view: r.weapon, weapon: r.weapon }), r.id), at = Math.max(L, BIG_LEVEL);
+    let on = handBuild(r.weapon, {}), why = null;
+    for (const id of Object.keys(b.steps).sort((x, y) => b.steps[y] - b.steps[x])) for (let k = 0; k < b.steps[id]; k++) { why = why || stepBlock(on, id, at); on = { ...on, steps: { ...on.steps, [id]: k + 1 } }; }
+    if (b.steps[r.id] <= BIG_AT || b.picks[r.id + '.c2'] !== bigOf(r).id || spentRoad(b) > pointsAt(at).road || why) fails.push('TI-13 the plan for ' + r.id + ' at Level ' + L + ' can\'t be worn: ' + JSON.stringify([b.steps, b.picks, why]));
+    /* Auto-Allocate stays on when the build is put on, and it keeps the big move at every Level after */
+    if (autoSpend({ ...b, follow: r.id }, at + 60).picks[r.id + '.c2'] !== bigOf(r).id) fails.push('TI-13 Auto-Allocate takes the big move of ' + r.id + ' back');
   }
   return fails;
 }
@@ -730,10 +770,14 @@ const MUTANTS = [
   ['TI-11 a phone shows the press before the choice', DIR + 'index.js', "p.choice === 'open' ? ''", "p.choice === 'none' ? ''"],
   ['TI-12 three Talents stand open and hide the third', DIR + 'iron-side.js', "(p.fold ? ' is-fold' : '')", "''"],
   ['TI-12 the press on a Talent learns another', DIR + 'presses.js', "sc.pick = el.getAttribute('data-pick') || sc.pick;", "sc.pick = sc.pick || 'thick_oak';"],
+  ['TI-13 the big move has no name on the map', DIR + 'reading.js', '|| null;\nexport const BIG_AT', '&& null;\nexport const BIG_AT'],
+  ['TI-13 a hero on Auto-Allocate is never shown it', DIR + 'panel.js', 'const big = v.tl.auto && ', 'const big = false && '],
+  ['TI-13 the way to it reads as a Level', DIR + 'reading.js', 'block.level === ROAD_RULES.secondRoadLevel && heldBack(v, id)', 'false'],
+  ['TI-13 the plan leaves the big move out', DIR + 'reading.js', "return switched(b, id, 'c2', bigOf(r).id);", 'return b;'],
   ['TI-8 a new hero opens on a locked Talent', DIR + 'panel.js', 'stepSel(id, stepsOn(v.b, id)) : roadSel(first)', 'stepSel(id, VOW) : roadSel(first)'],
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
-  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
+  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: {}, judges: { 'TI-13 a hero on Auto-Allocate': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

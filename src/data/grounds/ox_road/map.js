@@ -4,7 +4,7 @@
 //
 // THE GRID: LAYOUT A (Tyler's pick 2026-11-19, art/review/morrow-kit/ox-road-sketches/A-jam-at-the-broken-bridge.png, cells exported from that
 // sketch by .scratch/kit/ox-mkmap.mjs): one long road. It comes in from Carter's Rest at the west (rows 20-22) where the hero starts by
-// Holly's Vigil (her brazier and wood stack on the north verge), and runs east to the bridge over the stream (x44-49, rows 21-23), its middle
+// Ellie's Vigil (her brazier and wood stack on the north verge), and runs east to the bridge over the stream (x44-49, rows 21-23), its middle
 // span down (x46-48 water). The train stands nose to tail on the road facing west, the crossing that never opened; its last wagon went
 // through the broken span. A turnout south of the road by the start, a ford below the bridge (rows 28-30), and the coal runners' path from
 // the ford up the hill to the north edge, its two coal seams by the path. Crags frame the corners.

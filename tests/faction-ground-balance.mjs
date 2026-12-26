@@ -89,7 +89,7 @@ async function arms(F, S, H) {
   refused('a ground the kit paints in another region', 'FG-KIT', { edit: (gs) => gs.map((h) => (h.id === 'the_slake' ? { ...h, region: 'greenhaven' } : h)) });
   refused('a join monster that is no boss', 'FG-JOIN', { ctx: { rules: { ...F.FACTION_RULES, joinAfter: 'rat' } } });
   refused('a join monster that does not exist', 'FG-JOIN', { ctx: { rules: { ...F.FACTION_RULES, joinAfter: 'zz_nobody' } } });
-  refused('a piece that spells a hero\'s name', 'FG-RULES', { ctx: { stock: { ...F.FACTION_STOCK, hollys_light: { side: sides[0], mark: 600, kind: 'outfit_addon' } } } });
+  refused('a piece that spells a hero\'s name', 'FG-RULES', { ctx: { stock: { ...F.FACTION_STOCK, ellies_light: { side: sides[0], mark: 600, kind: 'outfit_addon' } } } });
   /* FG-STOCK: a side gives no power (19-power-ledger.md row 17, 25-factions.md section 3), and the stock's own shape */
   const first = Object.keys(F.FACTION_STOCK).find((id) => F.FACTION_STOCK[id].kind === 'outfit');
   refused('a piece that names a stat', 'FG-RULES', { ctx: { stock: { ...F.FACTION_STOCK, [first]: { ...F.FACTION_STOCK[first], attackPm: 20 } } } });
@@ -164,7 +164,7 @@ export const MUTANTS = {
   hall_free: { why: 'a hall may pay a side its ground doesn\'t', factions: [["if (r.standingFor !== want) out.push(", "if (false) out.push("]] },
   kit_ignored: { why: 'a region kit may paint a ground of another region', factions: [["&& h.region !== reg) out.push(", "&& false) out.push("]] },
   join_any: { why: 'any monster opens joining', factions: [["if (!krell || krell.boss !== true) out.push(", "if (!krell) out.push("]] },
-  names_allowed: { why: 'a piece may spell a hero\'s name', factions: [["if (/holly|harry|venn|rowe/i.test(id)) out.push(", "if (false) out.push("]] },
+  names_allowed: { why: 'a piece may spell a hero\'s name', factions: [["if (/elli?[ey]|harry|venn|rowe/i.test(id)) out.push(", "if (false) out.push("]] },
   stock_power: { why: 'a piece may name a stat or a step', factions: [["if (!STOCK_KEYS.has(k)) out.push(", "if (false) out.push("]] },
   side_power: { why: 'a side may name a modifier or a rule', factions: [["if (!FACTION_KEYS.has(k)) out.push(", "if (false) out.push("]] },
   side_missing: { why: 'a side may have no FACTIONS row', factions: [["if (!own(sides, s)) out.push(", "if (false) out.push("]] },

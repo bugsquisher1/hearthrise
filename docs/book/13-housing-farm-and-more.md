@@ -80,7 +80,7 @@ From the Homestead up, buy a dummy per combat skill and train with no hourly fee
 | Key Warden | A rare find in any Hearth Chest key |
 | Flamebearer, Emberkeeper | Faction standing (later patch) |
 
-- Faction add-ons: Hearth Shield, Holly's Light, Harry's Lantern, Kept Coal (later).
+- Faction add-ons: Hearth Shield, Ellie's Light, Harry's Lantern, Kept Coal (later).
 - 16 dyes. A hero's colors cost 1,500 gold + 50 a Level, up to 10 a day.
 - Outfits are looks only.
 

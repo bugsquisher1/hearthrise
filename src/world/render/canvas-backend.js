@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced } from '../../render/motion.js';
 import { bytesOf, readsTrue } from '../../render/true-pixels.js';
-import { zoomFor, isUltrawide, phoneZoom, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
+import { zoomFor, isUltrawide, phoneZoom, frameView, viewAt, INSET_PARTS, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { phoneLook } from '../../render/phone-look.js';
@@ -24,6 +24,7 @@ import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
+import { drawSpeech } from './speech.js';
 import { extras } from '../extras-door.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity } from '../core/hunt-light.js';
@@ -577,7 +578,11 @@ export function createCanvasBackend(o) {
       ctx.fillText(f.text, x, y);
     });
     ctx.globalAlpha = 1;
-    for (const b of list.bubbles || []) bubble(b, at, font(4.2));
+    for (const b of list.bubbles || []) {
+      if (!b.who) { bubble(b, at, font(4.2)); continue; }
+      const [x, y] = at(b.x, b.y);
+      drawSpeech(ctx, { who: b.who, text: b.text, x, y }, { wt, zs, px: font(4.2), dpr, width: W, tone, family: css('--f-ui') || 'sans-serif' });
+    }
   }
 
   /* A speech bubble: a boxed line with a tail, its foot on (b.x, b.y); its line in the plate letters, ringless on the bubble. */
@@ -616,7 +621,7 @@ export function createCanvasBackend(o) {
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
     const hunt = map.kind === 'hunt' && !state.qaFrame;
     frameBy(hunt, state.hero);
-    const ins = Object.assign(art(framed), framed.keep ? { keep: art(framed.keep) } : {}, framed.medal ? { medal: art(framed.medal) } : {});
+    const ins = Object.assign(art(framed), ...INSET_PARTS.map((q) => (framed[q] ? { [q]: art(framed[q]) } : null)));
     /* a phone keeps its hunt's monsters in view (camera.js fightFit): under four tiles tall, a hero standing back and its fight do not both fit */
     const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
     /* the lean toward the fight glides (camera.js steadyLead), from a fresh frame or another hero taken whole */

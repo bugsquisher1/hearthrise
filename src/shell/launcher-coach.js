@@ -578,13 +578,16 @@ export function ringCoach(ctx, card, roots) {
   for (const r of roots) for (const el of r.querySelectorAll('[data-coach-ring]')) if (el !== target) el.removeAttribute('data-coach-ring');
   /* a ring that lands below a window's fold (Tamsin's Take under her weight row, a ground low in the list) is scrolled
      into view inside its window as it lands, and while a window just opened still grows (the Rat King's Take, 1366x768): only the window's own scroll box moves, never the page or the World */
-  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); LANDED.set(target, Date.now()); }
-  if (target && !onReport(target) && Date.now() - LANDED.get(target) < SETTLES_MS) revealInWindow(target);
+  if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); LANDED.set(target, { ends: Date.now() + SETTLES_MS, at: scrollOf(target) }); }
+  const land = target && !onReport(target) ? LANDED.get(target) : null;
+  if (land && scrollOf(target) !== land.at) land.ends = 0;   // the player scrolled: the list is theirs (the Shop's sale list went back to its top on a phone, 2026-12-26)
+  if (land && Date.now() < land.ends) { revealInWindow(target); land.at = scrollOf(target); }
   return target;
 }
 
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
    its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
-const LANDED = new WeakMap(), SETTLES_MS = 1500;   // a ringed control -> when its ring came
+const LANDED = new WeakMap(), SETTLES_MS = 1500;   // a ringed control -> until when it is kept in view, and how far its window stood scrolled
+const scrollOf = (el) => { let px = 0; for (let p = el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) px += p.scrollTop; return px; };
 const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);
 const onReport = (el) => { const w = el.closest('[data-hs-win]'); return !!w && REPORTS.includes(w.getAttribute('data-hs-win')); };

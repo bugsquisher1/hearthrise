@@ -2502,7 +2502,7 @@ const MUTANTS = [
   /* Tyler 2026-12-23: a boss's death on screen is saved then (LV-44b) */
   ['a boss killed waits for the ordinary poll (LV-44b)', 'src/session/live-link.js', '    this._noteBoss(now);\n', '', /^LV-44b: \(.*his death was asked/],
   ['a boss killed inside the floor waits it out (LV-44b)', 'src/session/live-link.js', "this._bossLook ? 'end' : on;", 'this._bossLook ? on : on;', /^LV-44b: \(a mate saved.*(told of the save|took the asks)/],
-  ['a boss\'s save is asked for again and again (LV-44b)', 'src/session/live-link.js', '    if (this.settledToMs > this._boss) {\n', '    if (false) {\n', /^LV-44b: \(.*came in the/],
+  ['a boss\'s save is asked for again and again (LV-44b)', 'src/session/live-link.js', '    if (this.settledToMs > this._boss) {', '    if (false) {', /^LV-44b: \(.*came in the/],
   ['a boss killed is asked about at every frame (LV-44b)', 'src/session/live-link.js', 'if (at === null || at === this._bossNoted || now < at) return;', 'if (at === null || now < at) return;', /^LV-44b: /],
   ['a boss\'s save that fails is asked for with no wait (LV-44b)', 'src/session/live-link.js', '    if (this._boss !== null) this._bossN++;\n', '', /^LV-44b: \(no answer.*while none was answered/],
   ['every kill is asked about (LV-44b)', 'src/hunt-view/hud-ledger.js', 'if (row && monsters[row[0]] && monsters[row[0]].boss === true) s.boss = ev.atMs;', 'if (row) s.boss = ev.atMs;', /^LV-44b: .*a lesser kill/],

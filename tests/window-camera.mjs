@@ -96,6 +96,7 @@ import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verd
 import { pressAccount } from './_bar.mjs';
 import WARRENS from '../src/data/world/maps/coppercap_warrens.js';
 import CELLAR from '../src/data/world/maps/mill_cellar.js';
+import SEWER from '../src/data/world/maps/millrace_sewer.js';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { SHOWPIECES } from '../src/data/world/town/sites.js';
 import { at as planAt } from '../src/data/world/town/plan.js';
@@ -428,10 +429,11 @@ const SIZES = [['1440x900', { width: 1440, height: 900 }], ['1280x800', { width:
    audit's band: the room clamped only the uncovered World, and the void showed under and below the short panels);
    on the patrol's east corner, a panel's width from the art's edge, the void shows only as far as the hero's ring
    needs. The WC-7 rules hold on both. */
-function cellarEnv(at) {
+/* `ground`: the new interface shows no Analyzer and no online count in the Mill Cellar, a new hero's first fight (iron-hud.css data-first-fight), so a rule about them plays The Sewer */
+function cellarEnv(at, ground = 'mill_cellar') {
   const e = clone(FIXTURE);
-  e.state = Object.assign({}, e.state, { active_kind: 'combat', active_id: 'mill_cellar' });
-  e.hunt = Object.assign({}, e.hunt, { hunt_id: 'mill_cellar', hero: Object.assign({}, e.hunt.hero, { unit: 1 }),
+  e.state = Object.assign({}, e.state, { active_kind: 'combat', active_id: ground });
+  e.hunt = Object.assign({}, e.hunt, { hunt_id: ground, hero: Object.assign({}, e.hunt.hero, { unit: 1 }),
     pose: { at_ms: e.hunt.pose.at_ms, units: [{ u: 1, side: 'hero', x: at[0], y: at[1] }, { u: 101, side: 'monster', kind: 'rat', x: at[0] - 1, y: at[1] }] } });
   e.hunt_track = [];
   e.hunt_events = [];
@@ -481,7 +483,8 @@ async function huntVoid(browser, base) {
         const lo = v.canvas[i] + v.inset[i ? 'top' : 'left'], hi = v.canvas[i + 2] - v.inset[i ? 'bottom' : 'right'];
         if (v.art[i + 2] - v.art[i] >= hi - lo && (lo < v.art[i] - 2 || hi > v.art[i + 2] + 2)) fails.push('WC-11 [' + tag + '] ' + spot + ': the art spans the uncovered World on ' + (i ? 'y' : 'x') + ' (' + [lo, hi].map(Math.round) + ') but it reaches past the art (' + [v.art[i], v.art[i + 2]].map(Math.round) + '): the camera left the map');
       }
-      if (at === CELLAR_EAST && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
+      /* only a panel on the right shows World past that edge, and on a phone the Mill Cellar has none since its tips went (2026-12-25) */
+      if (at === CELLAR_EAST && (vp.width > 1024 || v.inset.right) && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
       /* the edge carries on past the art: the tile just past each edge is at least EDGE_CARRIES as bright as the tile just inside it
          (the old void was 60% of the cellar's dark rock, a forest's a fraction), so no seam and no black band */
       for (const [side, band] of await edgePixels(page, v, past)) {
@@ -1108,7 +1111,7 @@ async function townZoom(browser, base) {
   });
   for (const vp of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
     const tag = 'iron ' + vp.width + 'x' + vp.height;
-    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(CELLAR.start), null, true);
+    const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(SEWER.start, 'millrace_sewer'), null, true);
     const hunt = up && await wait(page, () => { const t = window.__world.stats(); return t.kind === 'hunt' && document.querySelector('[data-hs-widget="analyzer"] .hs-wfold') && document.querySelector('.hi-dock'); });
     if (!hunt) fails.push('WC-8 [' + tag + '] the hunt did not mount under the switch');
     else {

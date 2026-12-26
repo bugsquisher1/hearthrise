@@ -524,7 +524,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           else {
             await k.page.waitForTimeout(2200);   // the residue's debounce: the server holds "seen"
             await k.page.reload({ waitUntil: 'load' });
-            if (!(await wait(k.page, () => document.querySelector('#panel-world[data-slot="1"]') && document.querySelector('.hs-launchers')))) fails.push('DP-14 [' + tag + '] CONTROL: the reload did not come back to the hero shown');
+            if (!(await wait(k.page, () => document.querySelector('#panel-world[data-slot="1"]') && document.querySelector('.hs-launchers') && !document.querySelector('.is-opening')))) fails.push('DP-14 [' + tag + '] CONTROL: the reload did not come back to the hero shown');
             await k.page.waitForTimeout(600);
             await k.page.evaluate(() => document.activeElement && document.activeElement.blur());
             for (const key of desk ? ['b', 'v'] : ['v']) { await k.page.keyboard.press(key); await k.page.waitForTimeout(300); }

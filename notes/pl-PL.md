@@ -79,6 +79,10 @@
 
 **Spokojniejsze efekty walki.** W Ustawieniach, w sekcji Efekty, są nowe opcje: Efekty walki (Pełne, Ograniczone lub Minimalne), Efekty drużyny, Efekty podstawowych ataków i Cząsteczki. Żadna opcja nie ukrywa znaku zagrożenia.
 
+**Havora narysowana od nowa.** Miasto ma nowe ulice, domy, drzewa i nową rzekę. Pracujący bohaterowie przechodzą teraz obok Wielkiego Paleniska, aby odłożyć towary do Magazynu, i widzi ich całe miasto.
+
+**Bohaterów lepiej widać.** Każdy bohater ma kontur i wyraźny cień. Jaśniejsze kontury włączysz w Ustawieniach, w sekcji Efekty, opcją Mocniejsze kontury bohaterów.
+
 **Nowe Wielkie Palenisko.** Wielkie Palenisko w Havorze zostało przebudowane: ma nowy komin, kamiennych strażników, szerokie schody, większy ogień i nowy plac wokół.
 
 **Miasto stoi w miejscu.** Otwieranie i zamykanie okien w mieście nie przesuwa już kamery.

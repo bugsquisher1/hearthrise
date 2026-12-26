@@ -22,8 +22,9 @@ import { FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { draw } from '../character/iron-parts.js';
 import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
-import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, keptWords, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
+import { bigOf, changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, keptWords, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
   share, signed, stateOf, stepName, stepsOn, toneOf, totalsOf, weaponName } from './reading.js';
+import { bigFor } from './pops.js';
 import { costWords, onBoard, pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
 
 const FIRE = Object.freeze({ w: 72, h: 60 });
@@ -42,7 +43,7 @@ const label = (c, box, name, small = '') => '<span class="itl-label ' + c + '"' 
 /* one press on the stone. `o`: { kind, tone, at, sel, icon, half (two icons), lock, shut, name, state, tip } */
 function press(ctx, sc, o) {
   const on = sc.sel === o.sel || (o.kind === 'road' && sc.sel === o.alt), planned = o.tone === 'planned';
-  return '<button type="button" class="ik-sock v0 itl-n is-' + o.kind + ' is-' + (planned ? 'locked is-planned' : o.tone) + (o.tone === 'learned' || o.kind === 'road' ? ' is-eq' : '') + (on ? ' is-cur' : '') + (o.shut ? ' is-shut' : '') + (sc.pulse && sc.pulse.sel === o.sel ? ' is-landing' : '')
+  return '<button type="button" class="ik-sock v0 itl-n is-' + o.kind + ' is-' + (planned ? 'locked is-planned' : o.tone) + (o.tone === 'learned' || o.kind === 'road' ? ' is-eq' : '') + (on ? ' is-cur' : '') + (o.shut ? ' is-shut' : '') + (o.big ? ' is-big' : '') + (sc.pulse && sc.pulse.sel === o.sel ? ' is-landing' : '')
     + '"' + at(...o.at) + ' data-hs-act="tl-pick" data-sel="' + esc(o.sel) + '" data-ic-tip="' + o.tip + '" aria-pressed="' + on + '" aria-label="' + esc(o.name + ', ' + o.state) + '">'
     + (o.half ? '<span class="itl-half' + (o.half.length > 2 ? ' is-three' : '') + '">' + o.half.map((x) => img(iconOf(ctx.doc, x))).join('') + '</span>' : img(iconOf(ctx.doc, o.icon), 'itl-art')) + (o.lock ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>';
 }
@@ -68,13 +69,15 @@ function roadHtml(ctx, sc, v, book, r, i) {
     const y = PLACE.base + UP[k], sel = stepSel(r.id, k), name = stepName(r.id, k), state = stateOf(v, r.id, k), got = n > k;
     if (kind === 'rank') { html += stud(sc, { x: X, y, sel, name, state, tip: tip(sel, { name, sub: state, lines: saysAll(r.rank, v.weapon) }) }); return; }
     const vow = kind === 'vow', both = got && !vow && keepsBoth(v.b, r.id, kind), held = got && !vow && !both ? r[kind].findIndex((o) => o.id === v.b.picks[r.id + '.' + kind]) : -1, o = held >= 0 ? r[kind][held] : null, stTone = toneOf(v, r.id, k), lock = !got && !!lockOf(v, r.id, k);
-    const deep = deepRoads(v.b), card = vow ? { name: r.vow.n, sub: t('roads.vow'), lines: saysAll(r.vow.fx.concat(r.vow.cost), v.weapon), rows: [[t('roads.status'), state]] }
-      : o ? { name: o.n, sub: name, lines: saysAll(o.fx, v.weapon) }
+    /* the spot of a big move goes by that move's name and picture until another Talent stands there */
+    const big = kind === 'c2' ? bigOf(r) : null, shows = big && !got, mine = !!big && o === big, rest = shows ? r.c2.filter((x) => x !== big) : [];
+    const deep = deepRoads(v.b), card = shows ? { name: big.n, sub: t('roads.big_move'), lines: [...saysAll(big.fx, v.weapon), t('roads.choose_one') + ': ' + t('roads.any_of', { a: big.n, b: rest[0].n, c: rest[1].n })], rows: [[t('roads.status'), state]] } : vow ? { name: r.vow.n, sub: t('roads.vow'), lines: saysAll(r.vow.fx.concat(r.vow.cost), v.weapon), rows: [[t('roads.status'), state]] }
+      : o ? { name: o.n, sub: mine ? t('roads.big_move') : name, lines: saysAll(o.fx, v.weapon), rows: big && !mine ? [[t('roads.big_move'), big.n], [t('roads.switch'), t('roads.free_town')]] : [] }
         : { name, sub: both ? keptWords(r.id, kind) : t('roads.choose_one'), lines: r[kind].map((x) => x.n + ': ' + saysAll(x.fx, v.weapon).join(' ')), rows: both ? [] : [[t('roads.status'), state]] };
-    html += press(ctx, sc, { kind: 'pick', tone: stTone === 'available' && !opensNext(v, r.id, k) ? 'locked' : stTone, at: [X, y, PLACE.pick], sel, name: o ? o.n : name, state, lock, shut: k >= ROAD_RULES.half && !deep.includes(r.id) && deep.length >= roadsOpen(v), tip: tip(sel, card),
-      icon: vow ? ['talent', r.id, 'vow', 0] : ['talent', r.id, kind, Math.max(0, held)], half: vow || o ? null : r[kind].map((x, i) => ['talent', r.id, kind, i]) });
-    const words = o ? o.n : name, small = both ? keptWords(r.id, kind) : vow && !got ? t('roads.vow') : !vow && opensNext(v, r.id, k) ? t('roads.choose_one') : '';
-    html += '<span class="itl-label is-pick' + (got ? ' is-mine' : '') + '"' + put({ left: X + 29, top: y - 22, width: last ? 86 : 98 }) + '><i>' + esc(words) + (small ? '<small>' + esc(small) + '</small>' : '') + '</i></span>';
+    html += press(ctx, sc, { kind: 'pick', tone: stTone === 'available' && !opensNext(v, r.id, k) ? 'locked' : stTone, at: [X, y, PLACE.pick], sel, name: o ? o.n : shows ? big.n + ', ' + t('roads.big_move') : name, state, lock, big: shows || mine, shut: k >= ROAD_RULES.half && !deep.includes(r.id) && deep.length >= roadsOpen(v), tip: tip(sel, card),
+      icon: vow ? ['talent', r.id, 'vow', 0] : ['talent', r.id, kind, shows ? r.c2.indexOf(big) : Math.max(0, held)], half: vow || o || shows ? null : r[kind].map((x, i) => ['talent', r.id, kind, i]) });
+    const words = o ? o.n : shows ? big.n : name, small = shows || mine ? t('roads.big_move') : big && !both ? big.n : both ? keptWords(r.id, kind) : vow && !got ? t('roads.vow') : !vow && opensNext(v, r.id, k) ? t('roads.choose_one') : '';
+    html += '<span class="itl-label is-pick' + (got ? ' is-mine' : '') + (big && !both ? ' is-big' : '') + '"' + put({ left: X + (big ? 33 : 29), top: y - 22, width: last ? 86 : big ? 94 : 98 }) + '><i>' + esc(words) + (small ? '<small>' + esc(small) + '</small>' : '') + '</i></span>';
   });
   return html;
 }
@@ -82,7 +85,7 @@ function roadHtml(ctx, sc, v, book, r, i) {
 function upperHtml(v, book) {
   const deep = deepRoads(v.b), two = roadsOpen(v) > 1, tip = book.add('upper', { name: t('roads.upper'), sub: t(two ? 'roads.two_roads_type' : 'roads.one_road_type'), rows: [[t('roads.points_range', { from: 1, to: ROAD_RULES.half }), t('roads.every_road')],
     [t('roads.points_range', { from: ROAD_RULES.half + 1, to: FULL }), t(two ? 'roads.two_roads' : 'roads.one_road')], [t('roads.chosen'), deep.map((id) => roadOf(id).n).join(', ') || '\u2013'], [t('roads.second_road'), t('roads.level', { level: ROAD_RULES.secondRoadLevel })]] })['data-ic-tip'];
-  return [[ROAD_X[0], t('roads.upper')], [ROAD_X[1], t(two ? 'roads.two_roads' : 'roads.one_road')]].map(([x, words]) => '<span class="itl-upper"' + put({ left: x + 29, width: ROAD_X[1] - ROAD_X[0] - 58, top: PLACE.base - 201 }) + ' data-ic-tip="' + tip + '"><i></i>' + esc(words) + '<i></i></span>').join('');
+  return [[ROAD_X[0], t('roads.upper')], [ROAD_X[1], t(two ? 'roads.two_roads' : 'roads.one_road')]].map(([x, words]) => '<span class="itl-upper"' + put({ left: x + 29, width: ROAD_X[1] - ROAD_X[0] - 58, top: PLACE.base - 189 }) + ' data-ic-tip="' + tip + '"><i></i>' + esc(words) + '<i></i></span>').join('');
 }
 
 // ── THE HEARTH'S ATTRIBUTES ─────────────────────────────────────────────
@@ -114,6 +117,11 @@ function attributesHtml(ctx, sc, v, book) {
 const BASE = Object.freeze(['dealt', 'crit', 'taken', 'hp', 'heal', 'mana']), ROWS = 10;
 /** Does a name stand on two lines beside its number (and what that becomes)? Then one row fewer fits over the fire (tests/talents-iron.mjs TI-1). */
 export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 24;
+/* under the build's name: the weapon type, or a big move that is no Talent, with where it comes from in its card */
+function otherHtml(v, book) {
+  const big = bigFor(v.weapon);
+  return !big || !big.lines.length ? '<p>' + esc(weaponName(v.weapon)) + '</p>' : '<p class="is-big" data-ic-tip="' + book.add('big', { name: big.name, sub: t('roads.big_move') + ', ' + big.from, lines: big.lines })['data-ic-tip'] + '">' + esc(t('roads.big_move')) + ' <b>' + esc(big.name) + '</b></p>';
+}
 function summaryHtml(v, sc, book) {
   const S = totalsOf(v.b), p = pressOf(v, sc), next = p && (!p.block || p.block.why === 'points') ? changesOf(v.b, p.build) : [], to = new Map(next.map((c) => [c.key, c.to])), bp = (k) => (S.has(k) ? S.get(k).bp : 0);
   const deep = deepRoads(v.b), main = mainRoad(v.b), r = main ? roadOf(main) : null, rank = new Set(r ? r.rank.concat(stepsOn(v.b, main) === FULL ? r.vow.fx.concat(r.vow.cost) : []).map(fxKey) : []);
@@ -124,7 +132,7 @@ function summaryHtml(v, sc, book) {
     return '<div class="itl-line' + (two(k) ? ' is-two' : '') + '" data-ic-tip="' + book.add('sum|' + k, card)['data-ic-tip'] + '"><span>' + esc(fxShort(k)) + '</span><b class="is-' + tone + '">' + signed(x) + (to.has(k) ? ' <i>\u203a</i> <em>' + signed(to.get(k)) + '</em>' : full ? ' <i>' + esc(t('roads.max')) + '</i>' : '') + '</b></div>';
   };
   const more = rest.length - shown.length;
-  return '<h4>' + esc(r ? (deep.length > 1 ? deep : [main]).map((id) => roadOf(id).n).join(' & ') : t('roads.no_road')) + '</h4><p>' + esc(weaponName(v.weapon)) + '</p>' + shown.map(line).join('')
+  return '<h4>' + esc(r ? (deep.length > 1 ? deep : [main]).map((id) => roadOf(id).n).join(' & ') : t('roads.no_road')) + '</h4>' + otherHtml(v, book) + shown.map(line).join('')
     + (more > 0 ? '<div class="itl-line"><button type="button" class="hs-goto" data-hs-act="tl-side" data-side="bonuses">' + esc(t('roads.more_n', { count: more })) + '</button></div>' : '') + (shown.length && base.length ? '<hr class="ik-groove">' : '') + base.map(line).join('')
     + (keys.length ? '' : '<div class="itl-line"><span>' + esc(t('roads.no_bonuses')) + '</span></div>');
 }

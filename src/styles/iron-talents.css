@@ -74,9 +74,17 @@
 :root[data-ui="iron"] .itl .itl-n.is-shut > :is(.itl-art, .itl-half) { filter: grayscale(1) brightness(.5); }
 :root[data-ui="iron"] .itl .itl-n:is(:hover, :focus-visible) > :is(.itl-art, .itl-half) { filter: brightness(1.18); }
 :root[data-ui="iron"] .itl .itl-n > .itl-lock { inset: auto; position: absolute; z-index: 3; right: -5px; bottom: -5px; width: 18px; height: 20px; image-rendering: pixelated; }
+/* a big move: its own picture, never gone gray, in a gold frame with a stud at each corner; learned, the frame is lit */
+:root[data-ui="iron"] .itl .itl-n.is-big { --itl-au: color-mix(in srgb, var(--k-gold) 82%, var(--k-void)); --itl-stud: linear-gradient(var(--k-tl-open), var(--k-tl-open)); }
+:root[data-ui="iron"] .itl .itl-n.is-big, :root[data-ui="iron"] .itl .itl-n.is-big:is(.is-locked, .is-available, .is-learned) { box-shadow: 0 0 0 2px var(--k-void), 0 0 0 5px var(--itl-au), 0 0 0 6px color-mix(in srgb, var(--k-gold) 40%, var(--k-void)), 0 0 0 8px var(--k-void), 0 0 16px 8px color-mix(in srgb, var(--k-gold) 30%, transparent); }
+:root[data-ui="iron"] .itl .itl-n.is-big.is-learned { --itl-au: var(--k-tl-open); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 5px var(--itl-au), 0 0 0 6px var(--k-tl-lit), 0 0 0 8px var(--k-void), 0 0 20px 10px color-mix(in srgb, var(--k-tl-lit) 52%, transparent); }
+:root[data-ui="iron"] .itl .itl-n.is-big::after { content: ''; position: absolute; inset: -8px; z-index: 2; pointer-events: none; box-shadow: none; animation: none; background: var(--itl-stud) 0 0 / 8px 8px, var(--itl-stud) 100% 0 / 8px 8px, var(--itl-stud) 0 100% / 8px 8px, var(--itl-stud) 100% 100% / 8px 8px; background-repeat: no-repeat; }
+:root[data-ui="iron"] .itl .itl-n.is-big.is-locked > .itl-art { filter: brightness(.9); }
+:root[data-ui="iron"] .itl .itl-n.is-big:is(:hover, :focus-visible) > .itl-art { filter: brightness(1.18); }
 /* the picked one: four bright corners */
 :root[data-ui="iron"] .itl .itl-n:is(.is-cur, :focus-visible)::before { content: ''; position: absolute; inset: -7px; left: -7px; top: -7px; width: auto; height: auto; transform: none; z-index: 3; pointer-events: none; --itl-k: linear-gradient(var(--k-tl-cur), var(--k-tl-cur));
   background: var(--itl-k) 0 0 / 10px 2px, var(--itl-k) 0 0 / 2px 10px, var(--itl-k) 100% 0 / 10px 2px, var(--itl-k) 100% 0 / 2px 10px, var(--itl-k) 0 100% / 10px 2px, var(--itl-k) 0 100% / 2px 10px, var(--itl-k) 100% 100% / 10px 2px, var(--itl-k) 100% 100% / 2px 10px; background-repeat: no-repeat; }
+:root[data-ui="iron"] .itl .itl-n.is-big:is(.is-cur, :focus-visible)::before { inset: -12px; left: -12px; top: -12px; }
 /* the heat of a spent point arrives: the talent stays dark until then, then flares once */
 :root[data-ui="iron"] .itl .is-landing > .itl-art { animation: itl-land .9s both ease-out; }
 @keyframes itl-land { 0%, 40% { filter: brightness(.5) saturate(.4); } 52% { filter: brightness(2.3) saturate(1.2); } 100% { filter: none; } }
@@ -100,8 +108,11 @@
 :root[data-ui="iron"] .itl-label.is-road { text-align: center; font-size: var(--t-small); color: var(--k-title); }
 :root[data-ui="iron"] .itl-label.is-road.is-favored { text-align: left; }
 :root[data-ui="iron"] .itl-label.is-pick { display: flex; align-items: center; height: 44px; }
+:root[data-ui="iron"] .itl-label.is-pick.is-big { align-items: flex-end; box-sizing: border-box; padding-bottom: 3px; }   /* two or three lines: they grow upward, clear of the line under them */
 :root[data-ui="iron"] .itl-label.is-pick > i { font-style: normal; }
 :root[data-ui="iron"] .itl-label.is-mine { color: var(--k-tl-own); }
+:root[data-ui="iron"] .itl-label.is-big:not(.is-mine) { color: var(--k-title); }
+:root[data-ui="iron"] .itl-label.is-big small, :root[data-ui="iron"] .itl-facts > .is-big { color: var(--k-gold); }
 :root[data-ui="iron"] .itl-label.is-more { text-align: right; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-tl-lit); }
 :root[data-ui="iron"] .itl-label.is-value { text-align: center; font: 700 var(--t-small)/1.1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
 :root[data-ui="iron"] .itl-label.is-value.is-zero { color: var(--k-meta); }
@@ -115,6 +126,8 @@
 :root[data-ui="iron"] .itl-sum { position: absolute; left: 16px; top: 16px; width: 214px; text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 0 5px var(--k-void); }
 :root[data-ui="iron"] .itl-sum > h4 { margin: 0 0 1px; font: 700 var(--t-body)/1.15 var(--f-display); letter-spacing: .02em; color: var(--k-title); }
 :root[data-ui="iron"] .itl-sum > p { margin-bottom: 8px; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-meta); }
+:root[data-ui="iron"] .itl-sum > p.is-big { color: var(--k-gold); }
+:root[data-ui="iron"] .itl-sum > p.is-big > b { color: var(--k-value); }
 :root[data-ui="iron"] .itl-line { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; white-space: nowrap; text-align: left; font: 500 var(--t-small)/1.45 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .itl-line.is-two > span { white-space: normal; }
 :root[data-ui="iron"] .itl-line > b { flex: none; font-weight: 700; color: var(--k-value); }
@@ -162,6 +175,8 @@
 :root[data-ui="iron"] .itl-none { color: var(--k-count); }
 
 :root[data-ui="iron"] .itl .itl-option.is-sel .itl-option-head > b { color: var(--k-title); }
+:root[data-ui="iron"] .itl .itl-option.is-big { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-gold) 70%, transparent), 0 0 10px color-mix(in srgb, var(--k-gold) 22%, transparent); }
+:root[data-ui="iron"] .itl-option.is-big .itl-option-head > :is(b, em) { color: var(--k-gold); }
 :root[data-ui="iron"] .itl-option-head > em { font-style: normal; }
 :root[data-ui="iron"] .itl-change i { font-style: normal; font-weight: 500; color: var(--k-meta); }
 :root[data-ui="iron"] .itl-change em { font-style: normal; }
@@ -219,4 +234,5 @@
 :root[data-ui="iron"] .itl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .itl :is(.itl-grid, .itl-three) > .itl-choice { margin: 0; align-content: start; }
 :root[data-ui="iron"] .itl-pop:has(> .itl-three) > .ik-row { max-width: 300px; }
+:root[data-ui="iron"] .itl-grid .itl-facts { grid-template-columns: minmax(0, 1fr); }
 :root[data-ui="iron"] .itl-three .itl-facts { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }

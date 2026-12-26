@@ -74,6 +74,7 @@ import { healTaken } from './heal-cut.js';
 import { hasEffect } from './status-effects.js';
 import { spendFlag, spendOnce } from './status.js';
 import { breaksOff } from './danger.js';
+import { knockDown } from './knockdown.js';
 import { isEnemy, isAlly, isMonster, isHero } from './sides.js';
 import { queueOn, reactorsOf } from './react-queue.js';
 
@@ -266,6 +267,7 @@ function land(inst, sc, u, sp) {
     const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp) && h.shieldWorn === true ? braced : plain;
     landHit(inst, sc, u, h, piped ? (lo + top) / 2 : sc.rng.int(lo, top), sp.element || null, tag, false);
   }
+  if (struck.length && marked(sp)) knockDown(inst, sc, u, struck);
   /* the landing was the caster's blow: a one-blow status it held (statuses.js `once`, Blunted) is spent on it */
   if (struck.length) spendOnce(u, sc);
 }

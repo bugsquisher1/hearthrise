@@ -9,7 +9,7 @@
 // ci-run: node tests/phone-first-day.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
 //
-// mutant-anchors: src/styles/summary.css src/styles/windows.css src/styles/app.css src/styles/tower.css
+// mutant-anchors: src/styles/summary.css src/styles/windows.css src/styles/app.css src/styles/tower.css src/styles/roads.css
 // mutant-writes-tree: no — a mutant is the stylesheet the page is served
 // mutant-rule-functions: measure
 //
@@ -21,6 +21,8 @@
 //   PD-2 TWO RECRUITS WHOLE OVER THEIR PRESS: a recruit's weapon and name share a line and its job is the one line under them.
 //   PD-3 A HERO'S NAME IS WHOLE on the hero list of four ("B...", "O..."), PLAY inside its own row.
 //   PD-4 THE TOWER'S NEXT KEY IS WHOLE beside the floors ("Bronze Ke").
+//   PD-5 THE TALENTS TIP NEVER LIES ON THE BUTTON IT RINGS: Auto-Allocate Points can be pressed under it, in three languages (the 50-party audit, 2026-12-26);
+//        with the ring on Follow Talent Tree it stands at the sheet's foot as before.
 // Exit 0 green, 1 red, 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,6 +36,13 @@ import { renderAway } from '../src/shell/windows/away.js';
 import { recruitsHtml } from '../src/shell/windows/recruits-pane.js';
 import { characterListHtml } from '../src/app/character-list.js';
 import { renderTower } from '../src/shell/windows/tower.js';
+import { renderBody as renderTalents } from '../src/shell/windows/talents/index.js';
+import { COACH_TEXT as EN_COACH } from '../src/data/text/coach.js';
+import { ROADS_TEXT as EN_ROADS } from '../src/data/text/roads.js';
+import { COACH as PT_COACH } from '../src/data/text/pt-BR/coach.js';
+import { ROADS as PT_ROADS } from '../src/data/text/pt-BR/roads.js';
+import { COACH as PL_COACH } from '../src/data/text/pl-PL/coach.js';
+import { ROADS as PL_ROADS } from '../src/data/text/pl-PL/roads.js';
 import { STARTER_PICKS } from '../src/data/how-to-play.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,7 +51,9 @@ const VIEWS = [[750, 342], [844, 390], [922, 423]];
 const LINKED = [...readFileSync(join(ROOT, 'play.html'), 'utf8').matchAll(/<link rel="stylesheet" href="(src\/styles\/[a-z]+\.css)/g)].map((m) => m[1]);
 /* ...and the sheets a window brings (src/shell/lazy-sheet.js PLACED), at their place before app.css */
 const PLACED = /PLACED = Object\.freeze\(\[([^\]]+)\]/.exec(readFileSync(join(ROOT, 'src/shell/lazy-sheet.js'), 'utf8'))[1].match(/[a-z]+/g).map((n) => 'src/styles/' + n + '.css');
-const SHEETS = LINKED.flatMap((s) => (s === 'src/styles/app.css' ? [...PLACED, s] : [s]));
+const SHEETS = LINKED.flatMap((s) => (s === 'src/styles/app.css' ? [...PLACED, s] : [s])).concat('src/styles/roads.css');
+/* the tip's words and its button's, each language's own table */
+const TIPS = [[EN_COACH, EN_ROADS], [PT_COACH, PT_ROADS], [PL_COACH, PL_ROADS]].map(([c, r]) => [c.talents_auto, r.auto + ': ' + r.off]);
 const FOUR = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((name, slot) => ({ slot, exists: true, name, level: 10 }));
 
 const inGame = (win, id, style) => '<div class="app is-game" id="app"><main class="game"><section class="panel active" id="panel-world" data-scene="town"><div class="world-stage">'
@@ -54,13 +65,14 @@ const PAGES = {
   away: () => inGame(renderAway(), 'away', 'height:186px;overflow-y:auto'),
   recruits: () => inGame('<div class="hw-command">' + recruitsHtml() + '</div>', 'characters', 'height:calc(100vh - 94px);overflow-y:auto'),
   list: () => '<div class="app is-auth" id="app"><main class="auth"><div class="auth-card" style="width:453px">' + characterListHtml({ roster: FOUR, open: new Set(), email: 'a@b.test', stated: 4, limit: 4, note: '', failed: '' }) + '</div></main></div>',
+  talents: () => inGame(renderTalents({ character: {} }), 'talents', 'height:calc(100vh - 94px);overflow-y:auto').replace('<div class="hs-win-body"', '<div class="hs-win-coach"><p class="hs-pointer" role="note"><b>Talents</b><span class="hs-coach-text"></span></p></div><div class="hs-win-body"'),
   tower: () => inGame(renderTower(null).replace('class="hw-pane tt-pane" data-pane="climb"', 'class="hw-pane tt-pane is-on" data-pane="climb"'), 'tower'),
 };
 const pageOf = (k) => '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
   + SHEETS.map((s) => '<link rel="stylesheet" href="/' + s + '">').join('') + '</head><body class="client-page">' + PAGES[k]() + '</body></html>';
 
 /* In the page: fill the skeleton as its patch does, then read the boxes. */
-function measure({ kind, picks }) {
+function measure({ kind, picks, tips }) {
   const $ = (q) => document.querySelector(q), $$ = (q) => Array.from(document.querySelectorAll(q));
   const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
   const over = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
@@ -106,6 +118,20 @@ function measure({ kind, picks }) {
       const v = box(p), g = box(p.querySelector('.char-go')), n = box(p.querySelector('.char-name'));
       if (g.t < v.t || g.b > v.b + 1 || g.r > v.r || over(g, n)) bad.push('PD-3 PLAY leaves its row or lies over the name');
     }
+  } else if (kind === 'talents') {
+    const foot = $('.rw-foot'), side = $('.rw-side'), card = $('.hs-pointer');
+    side.innerHTML = '<div class="rw-body"></div><div class="rw-acts"><button type="button" class="hw-primary is-on">Follow Talent Tree</button></div>';
+    for (const [words, press] of tips) {
+      card.querySelector('.hs-coach-text').textContent = words;
+      foot.innerHTML = '<button type="button" class="hh-tool">' + press + '</button><button type="button" class="hh-tool">Reset Talents</button>';
+      for (const b of [foot.firstElementChild, side.querySelector('.hw-primary')]) {
+        $$('[data-coach-ring]').forEach((e) => e.removeAttribute('data-coach-ring')); b.setAttribute('data-coach-ring', '');
+        const r = box(b), c = box(card), low = innerHeight - c.b, own = b.closest('.rw-foot');
+        if (r.h < 40 || c.h < 40 || c.t < 0) bad.push('PD-5 CONTROL: the button or the tip is not drawn: ' + JSON.stringify([r, c]));
+        if (over(r, c)) bad.push('PD-5 the tip lies on ' + b.textContent + ', the button it rings');
+        if (!own && low > 30) bad.push('PD-5 with the ring on ' + b.textContent + ' the tip stands ' + Math.round(low) + ' px over the foot');
+      }
+    }
   } else {
     const n = $('.tt-next-name'), next = $('.tt-next');
     n.textContent = 'Bronze Key'; $('.tt-next-floor').textContent = 'Floor 5';
@@ -136,7 +162,7 @@ async function run(over = {}) {
       for (const [width, height] of VIEWS) {
         await page.setViewportSize({ width, height });
         await page.evaluate(() => Promise.all(['400 16px "Alegreya Sans"', '700 16px "Alegreya Sans"', '700 16px Cinzel'].map((f) => document.fonts.load(f))).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
-        const bad = await page.evaluate(measure, { kind, picks: STARTER_PICKS.map(({ name, does }) => ({ name, does })) });
+        const bad = await page.evaluate(measure, { kind, picks: STARTER_PICKS.map(({ name, does }) => ({ name, does })), tips: TIPS });
         fails.push(...bad.map((b) => b + ' (' + width + 'x' + height + ')'));
       }
     }
@@ -144,13 +170,14 @@ async function run(over = {}) {
   return fails;
 }
 
-const S = 'src/styles/summary.css', W = 'src/styles/windows.css', A = 'src/styles/app.css', T = 'src/styles/tower.css';
+const S = 'src/styles/summary.css', W = 'src/styles/windows.css', A = 'src/styles/app.css', T = 'src/styles/tower.css', R = 'src/styles/roads.css';
 const MUTANTS = [
   ['the return card stacks its press over OK again', S, 'bottom: -10px; z-index: 2; margin: 0 72px 0 -10px; padding: 6px 0 8px 10px;', 'bottom: 50px; z-index: 2; margin: 0 -10px; padding: 6px 10px 8px;'],
   ['the press lies over OK', S, 'margin: 0 72px 0 -10px;', 'margin: 0 -10px;'],
   ['the Summary link lies under the press', S, ' > .haway-lead-acts { bottom: 50px;', ' > .haway-lead-acts { bottom: -10px;'],
   ['a recruit takes two lines and its job a third', W, '  .hw-recruit { flex-wrap: wrap; row-gap: 0; }\n  .hw-recruit-job { display: contents; }\n', ''],
   ['four heroes\' names are cut by PLAY', A, 'display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 10px;', ''],
+  ['the Talents tip lies on Auto-Allocate Points', R, '> .hs-pointer:not(.is-min) { bottom: 60px; }', '> .hs-pointer:not(.is-min) { }'],
   ['the Tower\'s key is cut', T, 'grid-template-columns: minmax(0, 264px) minmax(92px, 1fr);', 'grid-template-columns: 264px minmax(0, 1fr);'],
 ];
 

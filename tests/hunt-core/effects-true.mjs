@@ -176,7 +176,9 @@ const WHOLE = ['dealt', 'crit', 'type', 'basic', 'bleed', 'affliction', 'heal', 
 const HURT = ['healLow', 'heal', 'healIn', 'allyLowTaken', 'allyHealIn', 'food', 'allyFood'], WORN = ['mid', 'lowTaken', 'shielded', 'shield', 'recov'], AT_ME = ['taken', 'lowTaken', 'guard'];
 /* a Talent that waits on something rare is read for longer, and a guard over windows that hold it from its cast to its end */
 const GUARDED = { spanMs: 180000, windowMs: 12000 };
-const PLAY = { old_scars: { spanMs: 2400000 }, broken_seals: { spanMs: 900000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' } };
+const PLAY = { old_scars: { spanMs: 2400000 }, broken_seals: { spanMs: 900000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' },
+  /* (an off-tank beside a tank seldom has three on it since it drags what it taunts to that tank, group-up.js) */
+  firm_ground: { alone: true, scene: 'held' } };
 /* a bar that holds the ability a Talent is about, where the hero's own does not, and on what ground */
 const BARS = { raised_shield: ['iron_wall'], hot_iron: ['flame_strike'], ready_guard: ['stand_fast'], hot_edge: ['kindled_edge'], ready_blade: ['parry'], second_breath: ['reprisal'], blood_debt: ['reprisal'], ready_swing: ['crack_plate'], ready_axes: ['rend'],
   red_meal: ['red_harvest'], old_scars: ['red_harvest'], last_one_up: ['red_harvest'], keen_eye: ['hunters_mark'], quick_crank: ['siege_bolt'], pavise: ['take_cover'], from_cover: ['take_cover'], long_barb: ['pinning_throw'], quick_throw: ['pinning_throw'],
@@ -294,7 +296,7 @@ function readPages(M, kit, [name, was, now], e) {
   let moves = 0, plain = 0;
   at.base.bar = (r, i) => (i === at.seat ? [slot('slow_rot')] : null);
   const ends = (w) => { SCENES.full(w); w.units.filter((u) => u.side === 'mon' && u.alive).forEach((u, i) => { if (i % 2 === 0) u.hp = Math.max(1, Math.round(u.maxHp * 0.3)); }); };
-  M.lab({ ...at, spanMs: 1500000, windowMs: 12000, force: ends, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
+  M.lab({ ...at, spanMs: 6000000, windowMs: 12000, force: ends, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
     if (n !== 'now') return;
     const turns = (list) => list.filter((x) => x.type === 'status_on' && x.from !== undefined), kind = new Map([...w.B.values()].map((u) => [u.id, u.kind]));
     /* a tick that fells its monster is cut to the Health it had left, so it says nothing of the curse's strength */
@@ -303,7 +305,9 @@ function readPages(M, kit, [name, was, now], e) {
     /* the newest curse laid on each monster, a moved one or the hero's own: whose tick this is */
     const last = new Map();
     for (const x of w.b) {
-      if (x.type === 'status_on' && x.status === 'slow_rot') last.set(x.t, x.stacks !== 1 ? null : x.from !== undefined ? moved : cast);
+      /* (cast again on a curse that moved here, it keeps the share it moved with: status.js applyStatus) */
+      if (x.type === 'status_on' && x.status === 'slow_rot') last.set(x.t, x.stacks !== 1 ? null : x.from !== undefined || last.get(x.t) === moved ? moved : cast);
+      if (x.type === 'status_off' && x.status === 'slow_rot') last.delete(x.t);
       const into = x.type === 'dmg' && x.u === w.me && x.ability === 'slow_rot' && kind.has(x.t) && !fell.has(x.t + ' ' + x.atMs) && last.get(x.t);
       if (into) (into[kind.get(x.t)] = into[kind.get(x.t)] || []).push(x.crit ? x.amount / CRIT : x.amount);
     }
@@ -457,7 +461,7 @@ const SIGS = Object.freeze({
     let n = 0, free = 0;
     for (const e of x.b) if (e.u === x.me && (e.type === 'miss' || (e.type === 'dmg' && e.ability === 'basic'))) { if (n === 3) { free++; n = 0; } if (e.type === 'dmg') n++; }
     return [[(x.outA.hunt.uses.steel_arrows || 0) - free, x.outB.hunt.uses.steel_arrows || 0]]; } },
-  hearth_masons_cloak: { kit: 'healer', hp: 0.01, held: true, plan: { risk: 'bold', danger: 1 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
+  hearth_masons_cloak: { kit: 'healer', spanMs: 1800000, hp: 0.01, held: true, plan: { risk: 'bold', danger: 1 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
   riverstone_earrings: { kit: 'healer', hp: 0.4, mana: 0.3, ends: (x) => [[x.b.filter((e) => e.type === 'heal' && e.u === x.me && ((x.M.ABILITIES[e.ability] || {}).rune || '').includes('water')).length * (x.p[0] / 100) * x.A.get(x.me).maxMana, x.B.get(x.me).mana - x.A.get(x.me).mana]] },
   sergeants_sash: { kit: 'healer', hp: 1, mana: 0.3, windowMs: 6000, ends: (x) => [...x.A.values()].filter((u) => x.hero(u.id) && !x.b.some((e) => e.u === u.id && ['cast', 'drink'].includes(e.type))).map((u) => [(u.mana - Math.round(u.maxMana * 0.3)) * (1 + x.p[0] / 100), x.B.get(u.id).mana - Math.round(u.maxMana * 0.3)]) },
   bellowsmouth_wand: { kit: 'mage', bar: ['fireball'], does: (e, p, x) => e.type === 'cast' && e.ability === 'fireball' && x.b.some((o) => o.atMs === e.atMs && lays('stunned', 'foe')(o, p, x)) },

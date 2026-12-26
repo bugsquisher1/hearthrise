@@ -119,7 +119,7 @@
 //         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays, and
 //         in Portuguese and Polish words it still leaves the tabs, the fold and the close whole
 //   PH-27 EVERY CARD'S WORDS FIT: each tutorial card's words (three times over since the one-line cards) whole without a scroll, in the town's card, beside a sheet and under the
-//         hunt bar, up to the length each room holds (under the hunt bar the cards a hunt can show, each title on one line, its presses on a row under the words); a longer
+//         hunt bar, up to the length each room holds (under the hunt bar the cards a hunt can show, each title on one line, its presses on a row under the words; in the middle of the screen in three languages, its press in reach); a longer
 //         card's corner shows the gold tip until its words end; at 1440x900 no title of three words or more ends on one word
 //   PH-28 HOW THIS HERO FIGHTS (GR-24, nine pick cards since v0.3.48): the lead and the first way (at twice their English) whole with no scroll,
 //        "More below" while a way is under the fold and gone at its end, every way reachable; a refusal keeps Enter town on screen
@@ -1536,6 +1536,24 @@ async function wordsFit(page, sel, field, under, tag, where, fails, hunting = fa
   }, [sel, rows, under, TIP_ROWS]);
   if (out === null) fails.push('PH-27 [' + tag + ' ' + where + '] CONTROL: no open card');
   else if (out.length) fails.push('PH-27 [' + tag + ' ' + where + '] cut: ' + out.join('; '));
+}
+/* THE CARD IN THE MIDDLE (shell.css .is-middle, the tutorial's own, 2026-12-25) grows with its words, so nothing in it scrolls: every row of the
+   tips, in three languages, leaves its words whole and its press on the screen, clear of the bar at the foot. */
+async function middleFits(page, tag, fails) {
+  const out = await page.evaluate((rows) => {
+    const p = document.querySelector('.hs-launchers > .hs-pointer.is-middle:not(.is-min)'); if (!p) return null;
+    const t = p.querySelector('.hs-coach-text'), keep = t.textContent, bad = [];
+    for (const c of rows) {
+      t.textContent = c.words;
+      const r = window.__r(p), w = window.__r(t), cut = !(w.height > 8) || w.bottom > r.bottom || w.right > r.right + 1 || p.scrollHeight > p.clientHeight + 1;
+      const go = p.querySelector('.hs-coach-got'), g = go && window.__r(go), on = !!g && g.width > 0 && g.bottom <= innerHeight && window.__hits(go);
+      if (cut || !on || r.top < 0 || r.left < 0 || r.right > innerWidth) bad.push(c.id + ' (' + c.words.length + ' characters' + (cut ? ', cut' : '') + (on ? '' : ', its press is off or covered') + ', ends at ' + Math.round(r.bottom) + ' of ' + innerHeight + ')');
+    }
+    t.textContent = keep;
+    return bad;
+  }, TIP_ROWS);
+  if (out === null) fails.push('PH-27 [' + tag + ' in the middle] CONTROL: no card in the middle');
+  else if (out.length) fails.push('PH-27 [' + tag + ' in the middle] ' + out.length + ' do not fit: ' + out.slice(0, 6).join('; '));
 }
 const PARTY_NOW = () => { const w = document.querySelector('.hs-widget.is-party'), f = w.querySelector('.hs-wfold'), m = w.querySelector('.hp-m');
   return { folded: w.classList.contains('is-folded'), box: window.__r(w), panel: window.__r('.hp-party'), member: !!m && m.getClientRects().length > 0, fold: !!f && f.getClientRects().length > 0 && window.__hits(f), said: f ? f.getAttribute('aria-expanded') : null }; };
@@ -3298,6 +3316,8 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const tag = tagOf(vp);
       const o = await open(vp, ALPHA, (env) => reading(env, 'styles', 5000));   // Level 5, past the tutorial: its cards stand in the middle, at a width of their own (2026-12-25)
       if (o.up) { await wordsFit(o.page, '.hs-launchers > .hs-pointer:not(.is-min)', 'text', town, tag, 'town', fails); await shot(o.page, 'card-town-' + tag); await done(o, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
+      const m = await open(vp, ALPHA, (env) => reading(env, 'styles', 0));
+      if (m.up) { await middleFits(m.page, tag, fails); await shot(m.page, 'card-middle-' + tag); await done(m, tag); } else fails.push('PH-27 [' + tag + '] the town did not mount');
       const w = await open(vp, ALPHA, (env) => reading(env, 'to_the_cellar', 0));
       if (w.up) {
         await w.page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
@@ -3623,6 +3643,8 @@ const MUTANTS = [
      its cue, so a wider font lengthens the scroll and cuts nothing. Measured at twice the English (HOW_TWICE): the first way ends 139 px (667x375)
      and 154 px (844x390) above the step's foot with or without the rule, and the lead 59 and 74 px, of which the wide font takes 19. No rule here
      reads the font's width any more; PH-7, PH-26 and PH-27 keep their own font-size-adjust lines. */
+  ['PH-27 the card in the middle is held to one line', 'src/styles/shell.css', 'width: min(400px, 80vw); max-height: none;', 'width: min(400px, 80vw); max-height: 60px;'],
+  ['PH-27 the card in the middle starts too low on a phone', 'src/styles/shell.css', 'is-middle.is-middle:not(.is-min) { inset-block-start: 88px; }', 'is-middle.is-middle:not(.is-min) { inset-block-start: 260px; }'],
   ['PH-27 the tip never goes', 'src/styles/shell.css', "  .hs-pointer:not(.is-min) > .hs-coach-text::after { content: ''; display: block; height: .5lh; margin: -.5lh -14px 0 0; background: var(--bg-2); }\n", ''],
   ['PH-28 the lead stays in the column', 'src/styles/app.css', '  .hero-how-lead { position: absolute; left: 0; top: 66px; width: 200px; margin: 0; line-height: 1.3; }\n', ''],
   /* the rule is three short rows since the iron play-test (P1-4), so the lead is moved further down to run past the step */

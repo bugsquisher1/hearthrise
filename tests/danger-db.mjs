@@ -431,10 +431,11 @@ async function depthAtTheEnd(boot) {
      beside a shield). With a combat skill worth 2 steps a level (2026-12-24)
      and no soft cap over the usual one (2026-12-25; this four holds every skill at 60, Defense 39 over with no shield) it falls back 11 s in, and the
      first hero, whose hunt is viewed, dies in the same window: the save before is 5 s in, ahead of both. With gear counted twice (2026-12-25) that is a fall 25 s in and the death at 44 from
-     a start at 690, and the three left fall again at 63, so the window ends at 55. With the first adventure's abilities (2026-12-26) the start is 710:
-     the first hero falls back 11 and 25 s in and dies at 44, the four's last fall of the window. The leaver's four falls back 16, 30 and 53 s in. */
+     a start at 690, and the three left fall again at 63, so the window ends at 55. With each hero's own Armor Expertise (3195, 2026-12-26) the start is
+     780: the four falls back 24 and 41 s in, the first hero dies at 59 and the next fall is at 77, so the window ends at 68. The leaver's four falls back 17 and 46 s in, so its
+     save is at 10. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 40, DIES = { risk: 'bold', held: four(710), talents: false, gear: (i) => OURS[i], seq: [at(5), at(55)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(780), talents: false, gear: (i) => OURS[i], seq: [at(5), at(68)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });
@@ -442,7 +443,7 @@ async function depthAtTheEnd(boot) {
     if (!open.w || !last || last.to !== open.w.danger || !(last.at > ANCHOR + 180e3 && last.at < ANCHOR + END * 1000)) problems.push('DZ-10 CONTROL ' + name + ': the last fall ' + JSON.stringify(last) + ' is not one in the last window down to ' + (open.w && open.w.danger));
     for (const x of a.seats) { if (x.why !== 'stamina') problems.push('DZ-10 CONTROL ' + name + ': seat ' + x.seat + ' ended ' + x.why); kept(name + ', a fall right before the end', x, open.w.risk, open.w.danger, a.steps.at(-2)); }
     /* seat 3 leaves alone between two falls of one window (a longer one: the three who stay fall later) */
-    const b = await play(which, { ...A, seq: [at(20), at(240)], entered: leaves(3, LEAVE) });
+    const b = await play(which, { ...A, seq: [at(10), at(240)], entered: leaves(3, LEAVE) });
     const x = b.seats[3], before = (b.seats[0].falls || []).filter((f) => f.at < ANCHOR + LEAVE * 1000).at(-1);
     if (x.why !== 'left' || b.seats.slice(0, 3).some((s) => s.why)) problems.push('DZ-10 CONTROL ' + name + ': seat 3 was to leave alone, the four ended ' + JSON.stringify(b.seats.map((s) => s.why)));
     else {

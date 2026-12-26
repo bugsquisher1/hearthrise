@@ -64,7 +64,7 @@ import { patchParts } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
-import { heldCard, coachGround } from '../launcher-coach.js';
+import { heldCard, coachGround, sentGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
 import { patchHolds, yardHold, actStopJobs, HOLD_ACTS } from '../stop-jobs.js';
 import { patchPlan, actPlan, PLAN_ACTS, stanceHtml, patchStance, sayFoot } from './company-pane.js';
@@ -273,10 +273,10 @@ renderHunts.patch = function patchHunts(body, shown) {
      as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
   if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
   if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;   // nor the ground it has just died on, until picked by hand again (played 2026-12-24)
-  const coached = coachGround(heldCard(shown));
-  coachedTab(sc, coached);
+  const tip = heldCard(shown);
+  coachedTab(sc, coachGround(tip));
   sc.opened = false; sc.door = false;
-  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, coached, level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;

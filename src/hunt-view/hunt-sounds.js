@@ -6,6 +6,7 @@
 //                                  blowSoundOf), or crit when it is heavy (r.heavy, which ./sound-cues.js reads with
 //                                  combat-juice.js weightOf); a blow ON the viewed hero: hurt.
 //                                  A status tick and a blow by someone else: none
+//                          cast    Topple and All Together, whoever makes one; the first blow of a Give It Back
 //                          kill    a boss falls: boss; any other monster: kill; the viewed hero falls: death
 //                          level   the viewed hero's Level (a skill level is a log line, no sound)
 //                          rare_drop  any rare drop in the hunt (the party shares the moment)
@@ -28,7 +29,9 @@ export function huntSoundOf(ev, r) {
   if (!ev || !r) return null;
   const v = r.viewed;
   switch (ev.type) {
+    case 'cast': return ev.how === 'maul' ? 'topple' : ev.how === 'meet' ? 'together' : null;   // (its file holds the swing, then the blow as it lands)
     case 'dmg':
+      if (ev.first && ev.ability === 'give_it_back') return 'give_back';
       if (ev.dot || !(ev.amount > 0) || v === null) return null;
       if (ev.u === v && !r.isHero(ev.t)) return r.heavy ? 'crit' : blowSoundOf(ev.element, r.weapon);
       return ev.t === v ? 'hurt' : null;

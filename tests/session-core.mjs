@@ -327,8 +327,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/imbue-intents.js': { rule: 1 },
   /* lane/temper-pane: a Temper rank and a re-seat at the shown price, one askVia each on the one rule */
   'src/session/temper-intents.js': { rule: 2 },
-  /* the Talents (1946-talent-roads.sql): learn, auto-spend, the reset, and a build saved, used and deleted, one askVia each on talent-intents.js press */
-  'src/session/talent-intents.js': { rule: 6 },
+  /* the Talents (1946-talent-roads.sql): learn, the Armor Expertise, auto-spend, the reset, and a build saved, used and deleted, one askVia each on talent-intents.js press */
+  'src/session/talent-intents.js': { rule: 7 },
   /* lane/carry-over (1144): Carry over at the quoted fee, one askVia on the one rule (registered by lane/talents-ux: it was in no row, red on 496f5b17e3) */
   'src/session/carry-over.js': { rule: 1 },
   /* lane/trait-reroll (1368-trait-reroll.sql, 1369-party-guide.sql): the paid reroll and its pick through one press, and a guide's share */
@@ -459,6 +459,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/temper-intents.js', 'rankTemper', 'hr_temper_rank', ['weapon', 3929]],
   ['src/session/temper-intents.js', 'seatTemper', 'hr_temper_seat', ['weapon', 1375]],
   ['src/session/talent-intents.js', 'learnTalents', 'hr_talent_learn', ['shield', { steps: { gatehouse: 1 }, picks: {}, both: [], bonus: {} }, {}, null]],
+  ['src/session/talent-intents.js', 'setExpertise', 'hr_talent_expertise_set', ['dodge']],
   ['src/session/talent-intents.js', 'setTalentAuto', 'hr_talent_auto_set', ['shield', 'gatehouse']],
   ['src/session/talent-intents.js', 'resetTalents', 'hr_talent_reset', [1200]],
   ['src/session/talent-intents.js', 'saveBuild', 'hr_talent_build_save', [{ weapon: 'shield' }]],

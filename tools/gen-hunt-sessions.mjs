@@ -171,7 +171,7 @@ import { PARTY } from '../src/data/party.js';
 import { SESSION_CONFIG } from '../src/session/config.js';
 import { PREMIUM_LOGIN_REWARD } from '../src/data/premium.js';
 import { WORLD_VERSION, SHAPE, FIELDS as WORLD_FIELDS } from '../src/core/hunt/world-state.js';
-import { landsAs, landShares } from '../src/data/gear-cuts.js';
+import { landsAs } from '../src/data/gear-cuts.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
@@ -499,7 +499,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 3124-first-adventure-hunt-sessions-catalogue (The First Adventure, 2026-12-25): 2934 is history by then and this forward file carries it whole. */
 /* 3150-training-items-triple-hunt-sessions-catalogue (claude/project-thread-3s00ud, 2026-12-26; Tyler: a training item triples XP): 3124 is staged before it and this
    forward file carries it whole. Only hr_training_rules.boost_pm moves, 2000 -> 3000. EDGE: this file FIRST, then the engine (the bound rises before the pay). */
-export const OUT_NAME = '3150-training-items-triple-hunt-sessions-catalogue.generated.sql';
+/* 3197-plain-gear-hunt-sessions-catalogue (claude/project-thread-jubq88, 2026-12-26; Tyler: "an Iron Platebody is just an Iron Platebody, so they stack"): 3180 is
+   history by then and this forward file carries it whole. A boss call's page lists each piece once, where it listed its cuts; the drop needs already name the base. The cuts keep their
+   price for the pieces heroes own. EDGE-ORDER: either. */
+export const OUT_NAME = '3197-plain-gear-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1040,14 +1043,10 @@ function calledRows(S) {
     if ('fee' in c) throw new Error(`call ${c.id} still names the one-fight fee: a fight's price is its \`fight\``);
     /* WHAT A WIN CAN DROP, AS THE PAGE SAYS IT (audit F24, 2026-11-15: "Why would I pay to fight the Rat King for nothing?"): his own table, in its order, each
        row's odds in parts per million (hr_boss_calls.drops; the quote hands it to the page, which lists it and never reads monsters.js for it). Whole ppm only. */
-    /* A plain piece lands as itself or one of its cuts (src/data/gear-cuts.js landShares), so the page lists each at its share of the row's odds */
-    const drops = (S.monsters[c.monster].drops || []).flatMap((d) => {
+    const drops = (S.monsters[c.monster].drops || []).map((d) => {
       const ppm = Math.round(d.ch * 1000000);
       if (!(Number.isInteger(ppm) && ppm >= 1 && ppm <= 1000000 && Math.abs(d.ch * 1000000 - ppm) < 1e-6)) throw new Error(`call ${c.id}: ${d.id} drops at ${d.ch}, not whole parts per million in 1..1e6 (the page says the odds)`);
-      return landShares(d.id).map(([item, pm]) => {
-        if ((ppm * pm) % 1000 !== 0) throw new Error(`call ${c.id}: ${item}, ${pm} permille of ${d.id}'s ${ppm} ppm, is not whole parts per million (the page says the odds)`);
-        return { item, ppm: (ppm * pm) / 1000, band: String(d.band || '') };
-      });
+      return { item: d.id, ppm, band: String(d.band || '') };
     });
     if (!drops.length) throw new Error(`call ${c.id}: a win drops nothing, so the page has nothing to name`);
     /* HIS LEVEL, for the page's danger line (a called row is on no roster, so hr_monster_level knows none of it): the called row's own. */
@@ -1275,6 +1274,10 @@ export function actionIdRows() {
   for (const x of Object.values(SUPPLIES)) if (attackItem(x.id)) ids.push(['attack_with_item', x.id]);
   return ids.sort((a, b) => (a[0] + ':' + a[1] < b[0] + ':' + b[1] ? -1 : 1));
 }
+
+/* the abilities a Talent Tree teaches (src/data/abilities.js `tree`), left out of the pair rule's count */
+const TREE_OWN = Object.values(ABILITIES).filter((a) => a.tree).map((a) => a.id).sort();
+const treeOwn = (at) => (TREE_OWN.length ? ` and ${at}.ability_id <> all (array[${TREE_OWN.map(sq).join(', ')}]::text[])` : '');
 
 export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
 function renderRaw(src) {
@@ -2290,10 +2293,11 @@ begin
    where a.takes is not null and exists (select 1 from public.hr_hunt_abilities b where b.ability_id <> a.ability_id
            and (b.ability_id = a.takes or b.takes = a.takes) and b.disciplines && a.disciplines);
   if v_t is not null then raise exception 'a weapon type holds two answers to one old move: %', v_t; end if;
-  -- PAIR (2026-12-23): one early ability and one later, of one weapon type; the early one is no later one itself.
+  -- PAIR (2026-12-23): one early ability and one later, of one weapon type; the early one is no later one itself. A Talent Tree's own ability
+  -- (2026-12-26) stands beside a pair as its third.
   select string_agg(a.ability_id, ', ') into v_t from public.hr_hunt_abilities a
    where a.pair is not null and (not exists (select 1 from public.hr_hunt_abilities b where b.ability_id = a.pair and b.pair is null and b.disciplines = a.disciplines)
-           or exists (select 1 from public.hr_hunt_abilities c where c.pair = a.pair and c.ability_id <> a.ability_id));
+           or exists (select 1 from public.hr_hunt_abilities c where c.pair = a.pair and c.ability_id <> a.ability_id${treeOwn('c')})${treeOwn('a')});
   if v_t is not null then raise exception 'no pair of one weapon type''s two abilities: %', v_t; end if;
   -- THE AREA ABILITIES AND THE PARTY HEALS (2027-04-15; src/data/abilities.js AREA_TARGETS and target 'party'): each is in the bar's vocabulary,
   -- active, on the lane, disciplines, rune and ammo the data names, so the bar check accepts a slot naming one (Turning Cut, Raking Shot,

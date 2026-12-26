@@ -1,13 +1,13 @@
 // src/data/checks/roads.js: the row checks of src/data/roads.js. Only tests and tools read them, so they stay out of the hunt engine the
 // server runs (tests/edge-bundle.mjs) and out of the game's own files. Pure ESM.
-import { ROAD_RULES, EFFECTS, TYPE_READS, ROADS, HEARTH, FAVORED, FIRST_ROAD } from '../roads.js';
+import { ROAD_RULES, EFFECTS, TYPE_READS, ROADS, HEARTH, EXPERTISE, FAVORED, FIRST_ROAD } from '../roads.js';
 
 const BY_ID = new Map(ROADS.map((r) => [r.id, r]));
 /** Every problem with the rows (or `d`, tables of the same shape: a test plants a defective one), as strings. Empty = valid.
     `known` { weapons, roles } (ids, src/data/abilities.js and monster-roles.js) is handed in: this module imports nothing.
     @param {any} [d] @param {{ weapons?: string[], roles?: string[] }} [known] */
 export function validate(d = {}, known = {}) {
-  const roads = d.roads || ROADS, hearth = d.hearth || HEARTH, enemies = d.favored || FAVORED;
+  const roads = d.roads || ROADS, hearth = d.hearth || HEARTH, enemies = d.favored || FAVORED, experts = d.expertise || EXPERTISE;
   const out = [], ids = new Set(), perWeapon = new Map();
   const isId = (s) => typeof s === 'string' && /^[a-z][a-z_]{1,31}$/.test(s);
   const effects = (list, at) => {
@@ -51,6 +51,9 @@ export function validate(d = {}, known = {}) {
   if (!d.roads) for (const w of perWeapon.keys()) if (!BY_ID.has(FIRST_ROAD[w]) || BY_ID.get(FIRST_ROAD[w]).weapon !== w) out.push('weapon type ' + w + ' is offered one of its own Roads first');
   for (const h of hearth) { effects([h.fx], 'attribute ' + h.id + ': '); if (!helps(h.fx)) out.push('attribute ' + h.id + ' helps'); }
   if (hearth.length * ROAD_RULES.hearthMax !== 2 * ROAD_RULES.hearthPoints) out.push('the Hearth Points fill half the Hearth');
+  for (const x of experts) { effects([x.fx], 'expertise ' + x.id + ': '); if (!isId(x.id) || !helps(x.fx)) out.push('expertise ' + x.id + ' helps'); }
+  if (new Set(experts.map((x) => x.id)).size !== experts.length) out.push('an expertise is listed once');
+  for (const w of experts.flatMap((x) => x.for)) if (known.weapons && !known.weapons.includes(w)) out.push('expertise: ' + w + ' is not a weapon type');
   const roles = enemies.flatMap((f) => f.roles);
   if (new Set(roles).size !== roles.length) out.push('a monster role is one Favored Enemy');
   if (known.roles) for (const r of roles) if (!known.roles.includes(r)) out.push('role ' + r + ' is not a monster role');

@@ -51,14 +51,15 @@ export function abilityNumbers(id) {
   if (r.drags) out.pulls = r.drags;
   if (r.reach) out.reach = r.reach;
   if (r.hastens) out.sooner = secs(r.hastens.ms);
-  if (r.stunMs) out.down = secs(r.stunMs);
+  if (r.stunMs || r.topplesMs) out.down = secs(r.stunMs || r.topplesMs);
+  if (self && self.releases) { out.cap = self.maxStacks; out.tiles = self.releases; }
   if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
 }
 /* what the status a cast leaves on its own hero is worth: a faster attack, a stronger next cast, health or a shield off each enemy hit, a slower enemy */
 function selfNumbers(s, out) {
   if (s.quickPm) out.faster = s.quickPm / 10;
-  if (s.castPm) { out.up = s.castPm / 10; out.cap = (s.castPm * s.maxStacks) / 10; }
+  if (s.castPm > 0) { out.up = s.castPm / 10; out.cap = (s.castPm * s.maxStacks) / 10; }
   if (s.drinksPm) out.drink = s.drinksPm / 10;
   if (s.feedsPm || s.shellsPm) { out.each = dec((s.feedsPm || s.shellsPm) / 10); out.swing = SWING_MAX; }
   if (s.stallsMs) out.delay = secs(s.stallsMs);

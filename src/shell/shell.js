@@ -397,13 +397,13 @@ export function mountShell(root, o) {
   let lastInset = '', phoneHud = NO_PHONE; const plateTall = createPlateTall();   // phoneHud: the new phone look's row and sheets (widgets/phone-hud.js), mounted under the widgets below
   function insetNow(alertToo = true) {
     const b = shell.getBoundingClientRect(), box = { width: b.width, height: b.height };
-    const widgets = [];
+    const widgets = []; let fold = 0;   // of the hunt bar: the ground's name it folds away on a low screen
     const rel = (r, left = r.left - b.left) => ({ left, top: r.top - b.top, width: r.width, height: r.height });
     for (const el of worldHud.querySelectorAll('[data-hs-widget]')) {
       if (hud.isMoved(el.getAttribute('data-hs-widget')) || el.querySelector(':scope > .hk-tasks')) continue;   // the player's own, like a floating window; the Tasks list lies over the World (widgets/iron-tasks.js)
       const r = el.getBoundingClientRect();
-      const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left;
-      widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: Object.assign(rel(r, left), { height: plateTall(el, r.height) }) });
+      const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left, tall = plateTall(el, r.height); fold = Math.max(fold, tall - r.height);
+      widgets.push({ anchor: hud.layoutOf(el.getAttribute('data-hs-widget')).anchor, rect: Object.assign(rel(r, left), { height: tall }) });
     } for (const r of phoneHud.foot()) widgets.push({ anchor: 'bc', rect: rel(r) });
     /* What else the camera clears: a phone's coach card at the hunt bar's right end (playtest 10-29 #10), and an alert in a hunt (`alertToo`; heroAt asks without it): the phone's by its half, the desktop's, only one no place cleared (hud-room.js onSpot: a whisper slid the whole World, QA pass 11), by the SIDE costing less.
        Never a desktop's coach card: it stands clear of the hero, and every window folds it, so the World slid 136 px beside the Great Hearth as each opened and closed (Tyler 2026-12-24; WC-14). */
@@ -417,7 +417,7 @@ export function mountShell(root, o) {
       const q = rel(alert), clear = phoneMq.matches ? null : hudInsetOf(widgets, box);
       widgets.push({ anchor: !clear ? side(alert) : q.left + q.width - clear.left <= b.width - clear.right - q.left ? 'ml' : 'mr', rect: q });
     }
-    return phoneMq.matches ? sheetKeep(hudInsetOf(widgets, box), layer, b.width) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud);   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
+    return phoneMq.matches ? sheetKeep(hudInsetOf(widgets, box), layer, b.width) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
   }
   function publishInset() {
     const inset = insetNow();

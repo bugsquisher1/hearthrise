@@ -726,7 +726,7 @@ async function checks(overrides, shots, opts) {
           tag.hidden = false;   // the ground picked by now may carry no tag
           ['Recommended', 'Not Yet Hunted'].forEach((s, i) => { tag.children[i].textContent = s; });
           tag.style.width = Math.floor([...tag.children].reduce((n, e) => n + e.getBoundingClientRect().width, 0) - 10) + 'px';
-          const bad = [...tag.children].filter((e) => e.getClientRects().length > 1).map((e) => e.textContent);
+          const end = tag.getBoundingClientRect().right, bad = [...tag.children].filter((e) => e.offsetHeight > 24 || e.getClientRects().length > 1 || e.getBoundingClientRect().right > end + 1).map((e) => e.textContent);   // past the edge too (the audit's 1366x641, 2026-12-26)
           tag.style.width = ''; tag.hidden = off; was.forEach((s, i) => { tag.children[i].textContent = s; }); return bad; }, W);
         if (broken.length) fails.push('HU-41 a tag breaks across two lines' + size + ' ' + broken);
         if (open.over.length) fails.push('HU-41 a ground\'s Levels lie over its pay' + size + ' ' + JSON.stringify(open.over));
@@ -1198,7 +1198,8 @@ const MUTANTS = [
   ['HU-24 the press puts nothing on the bar', 'src/shell/windows/hunts.js', ': addWeaponMoves(to))', ': Promise.resolve({ ok: true }))'],
   ['HU-20 the food that is out is not named', 'src/shell/windows/hunt-iron-prep.js', "COLS.filter(([k]) => UNIT[k] && cells[k]", "COLS.filter(([k]) => false && cells[k]"],
   ['HU-41 the list holds one region', 'src/shell/windows/hunts-iron.js', 'ledgerLines(list, low, rec), {', 'ledgerLines(inRegion(list, regionOf(sc.pick)), low, rec), {'],
-  ['HU-41 a tag breaks in the middle', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { white-space: nowrap; }', '.hw-hunt-tag > * { }'],
+  ['HU-41 a tag breaks in the middle', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { display: inline-block; white-space: nowrap; }', '.hw-hunt-tag > * { }'],
+  ['HU-41 two tags run past the card\'s edge', 'src/styles/hunts-iron.css', '.hw-hunt-tag > * { display: inline-block; white-space: nowrap; }', '.hw-hunt-tag > * { white-space: nowrap; }'],
   ['HU-41 the recommended ground opens at the list\'s edge', 'src/shell/windows/hunts.js', 'showLine(root, sc.pick, iron)', 'showLine(root, sc.pick, false)'],
   ['HU-45 a leaning ground says nothing of it', 'src/shell/windows/ground-pays.js', '  li.append(icon);', ''],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],

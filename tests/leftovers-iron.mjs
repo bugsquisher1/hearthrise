@@ -219,7 +219,7 @@ const FITTING = (q) => {
     scrolls: Math.max(0, pan.scrollHeight - pan.clientHeight), purse: box('.sp-purse').height > 0 };
 };
 async function wardrobeLooks(open, shot, fails) {
-  for (const [name, o] of [['closed', { heroes: 4 }], ['open', { heroes: 4, open: true, kept: [PLACE] }], ['hunt', { heroes: 4 }]]) for (const viewport of name === 'hunt' ? [SIZES[0], { width: 1366, height: 740 }] : SIZES) {
+  for (const [name, o] of [['closed', { heroes: 4 }], ['open', { heroes: 4, open: true, kept: [PLACE] }], ['hunt', { heroes: 4 }]]) for (const viewport of name === 'hunt' ? [SIZES[0], { width: 1366, height: 718 }] : SIZES) {
     const at = ' (' + name + ') at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: name === 'hunt' ? hunting(wardrobe(o)) : wardrobe(o), shippedFonts: true });
     if (!up || !(await wardrobeUp(page))) fails.push('LO-7 the Wardrobe did not open' + at);
     else {
@@ -524,7 +524,7 @@ const MUTANTS = [
   ['LO-5 the party stays on the road after it joined', 'src/shell/windows/town-iron/camp.js', 'if (from === to || still(doc)) { put(to); stand(); return; }', 'if (from !== to || still(doc)) { put(from); stand(); return; }'],
   ['LO-6 a change does not move the heroes', 'src/shell/windows/character/iron-faction.js', 'stand = at * (1 - 2 * done);', 'stand = at;'],
   ['LO-7 the looks hang over their boards', 'src/shell/windows/shop-iron/wardrobe.js', 'Object.freeze([2, 6, 60, 54])', 'Object.freeze([2, 0, 60, 54])'],
-  ['LO-7 the fitting room pushes the facts out of view', 'src/styles/iron-shop.css', '.sp-stage { height: 174px; }', '.sp-stage { height: 316px; }'],
+  ['LO-7 the fitting room pushes the facts out of view', 'src/styles/iron-shop.css', '.sp-counter:not([data-low="1"]) > .sp-stage { height: 174px; }', '.sp-counter:not([data-low="1"]) > .sp-stage { height: 316px; }'],
   ['LO-7 a hero\'s name stands beside a small face', 'src/styles/iron-shop.css', '.sp-who:not(.is-under) > .hh-seg { flex-direction: row;', '.sp-who > .hh-seg { flex-direction: row;'],
   ['LO-7 a raised ax pushes the face out of its square', 'src/render/outfit-sprite.js', 'top: doc ? tops[sprite] : top', 'top'],
   ['LO-7 a hunt pushes the facts out of view', 'src/shell/windows/shop-iron/wardrobe.js', "for (const low of ['0', '1', '2'])", "for (const low of ['0'])"],

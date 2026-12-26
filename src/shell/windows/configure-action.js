@@ -30,6 +30,7 @@ import { heroTitle } from '../hero-title.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { METRICS, MAX_CONDITIONS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
+import { treesOf } from '../../session/played-slot.js';
 import { vitalsOf } from '../../session/party-sections.js';
 import { biggestBlowOn } from '../../core/hunt/pull-cycle.js';
 import { carriedOf, skillsOf, equipmentOf } from '../../session/item-sections.js';
@@ -244,7 +245,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const tab = tabShown(cs, s, v);
   /* What a use costs and lands is this hero's (cast-facts.js): its bag, the server's store rows, its skills, its supply setting, its worn ammo. */
   const facts = { bag, store: set.store, skills: skillsOf(cs), set, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo };
-  const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, worn: facts.worn, picked: d.action });
+  const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, trees: treesOf(cs), set, worn: facts.worn, picked: d.action });
   const picked = rowIn(table, d.action);
   /* THE TOP LINE */
   text(root.querySelector('.ca-rank'), t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));

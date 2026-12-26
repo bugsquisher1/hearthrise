@@ -76,7 +76,7 @@ export const LIGHTS = Object.freeze({
   /* a home's gate braziers, and Hearth Square's four standing ones */
   hearth_brazier: light(3, 'brazier'),
   hearth_brazier_tall: light(3.5, 'brazier'),
-  /* Holly's Vigil on the Ox Road: her fire basket by the road's west end, where a hunt starts */
+  /* Ellie's Vigil on the Ox Road: her fire basket by the road's west end, where a hunt starts */
   mh_vigil_brazier: light(4, 'brazier'),
   /* the teamsters' lanterns that mark the Ox Road's pockets: on a stake, on a leaning pole, on a waymark cairn */
   mh_lantern_stake: light(2.5, 'torch'),

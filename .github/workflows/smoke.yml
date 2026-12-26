@@ -1095,7 +1095,7 @@ jobs:
           node tools/gen-flame-temper.mjs --check
           node tools/mutant-gate.mjs node tools/gen-flame-temper.mjs --selftest
       # tests/gear-cuts.mjs
-      - name: Gear cuts - drop shares, no draw added, one price, the sidegrade read, the end card's spare row
+      - name: Gear cuts - plain pieces drop as themselves, no draw added, one price, the sidegrade read, the end card's spare row
         if: ${{ !cancelled() }}
         background: true
         run: |
@@ -5169,6 +5169,13 @@ jobs:
         run: |
           node tests/training-forecast.mjs
           node tools/mutant-gate.mjs node tests/training-forecast.mjs --mutate
+      # tests/trait-tip.mjs
+      - name: A Trait named alone says what it does under the pointer
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/trait-tip.mjs
+          node tools/mutant-gate.mjs node tests/trait-tip.mjs --mutate
       # tests/type-tokens.mjs
       - name: Type tokens - every window size is a --t-* step over the 14.5 px floor, every face a --f-* token
         if: ${{ !cancelled() }}

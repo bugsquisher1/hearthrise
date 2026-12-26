@@ -83,8 +83,9 @@ const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pant
 /* DZ-6's four, one metal lower in helm and body: with each weapon type's own abilities (Stand Fast on the shield's bar, 2026-12-23) the steel four fell 9
    times in 630 s and exactly 12 in 990 s, so report_falls_max's cap went unexercised again; and with no Talents learned (1946-talent-roads.sql):
    with a Level 60 hero's own the four fall twice. With a combat skill worth 2 steps a level (2026-12-24) they fall 12 times in 1,170 s and
-   the 13th comes 1,255 s in, so both doors play 1,350 s */
-const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody' });
+   the 13th comes 1,255 s in, so both doors play 1,350 s.
+   Off-tanks group enemies beside the tank (2026-12-26): they fell 12 times in all of it, so the legs are iron as well */
+const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody', pants: 'iron_platelegs' });
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 

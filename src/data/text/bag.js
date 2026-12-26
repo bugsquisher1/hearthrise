@@ -174,7 +174,7 @@ export const BAG_TEXT = Object.freeze({
   hunt_goes_on: 'Your hero puts it on within a minute.',
   hunt_going_on: 'Equipping: {item}',
   /* the hunt ended before it went on: an alert line (src/shell/town-news.js notWornWatch) */
-  not_worn: 'Not equipped on {who}: {items}. The hunt ended first. Press Equip Upgrades again in town.',
+  not_worn: 'Not equipped on {who}: {items}. The hunt ended first.',
   not_worn_heroes: 'Items not equipped on {count} heroes. The hunt ended first.',
   hunt_weapon_only: 'Only another {type} can be equipped during a hunt.',
   hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',

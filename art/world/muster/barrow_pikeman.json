@@ -1,23 +1,31 @@
 {
   "id": "barrow_pikeman",
-  "class": "brute",
+  "class": "brute_wide",
   "style": "s1",
   "material": "native",
   "source": "barrow_pikeman.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/barrow_pikeman_b"
+  },
   "anchor_px": [
-    32,
-    58
+    48,
+    66
   ],
   "footprint": [
     1,
     1
   ],
-  "overhang_px": [
-    0,
-    0,
-    5,
-    0
-  ],
+  "lift": 1,
+  "rim": {
+    "steps": 3,
+    "into": {
+      "shadow": [
+        "stone",
+        4
+      ]
+    }
+  },
   "anims": [
     {
       "name": "idle",
@@ -39,20 +47,21 @@
       "fps": 10,
       "loop": true,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
-        "se": 6,
-        "sw": 6,
-        "ne": 6,
-        "nw": 6
+        "s": 8,
+        "e": 8,
+        "n": 8,
+        "w": 8,
+        "se": 8,
+        "sw": 8,
+        "ne": 8,
+        "nw": 8
       }
     },
     {
       "name": "attack",
       "fps": 10,
       "loop": false,
+      "hit": 3,
       "dirs": {
         "s": 6,
         "e": 6,
@@ -69,10 +78,10 @@
       "fps": 10,
       "loop": false,
       "dirs": {
-        "s": 6,
-        "e": 6,
-        "n": 6,
-        "w": 6,
+        "s": 7,
+        "e": 7,
+        "n": 7,
+        "w": 7,
         "se": 7,
         "sw": 7,
         "ne": 7,
@@ -110,25 +119,5 @@
       }
     }
   ],
-  "pixellab": {
-    "tool": "ramp re-pour of banded_pikeman (0 generations)",
-    "from": "march/banded_pikeman",
-    "object": "fd5d913f-f372-41a2-b45b-098b375b3570",
-    "onto": [
-      "#17141a",
-      "#231d1f",
-      "#2c2e33",
-      "#4a4d54",
-      "#6e727a",
-      "#969aa1",
-      "#aaa49a"
-    ],
-    "clips": {
-      "attack": {
-        "nw": "art/world-src/gen-2026-12-24-redraws/raw/barrow_pikeman/attack/nw/r1 lay 0 1 2 4 5 8"
-      }
-    }
-  },
-  "notes": "The Barrow Pikeman is the Ford's Banded Pikeman out of a barrow, his leathers grave-cold: every earth pixel of march/banded_pikeman's locked frames, by luminance rank, onto #17141a #231d1f #2c2e33 #4a4d54 #6e727a #969aa1 #aaa49a by tools/world-art/import-barrow-2026-11-14.mjs. No pixel moved, none drawn. Combat clips (attack) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn.",
-  "lift": 3
+  "notes": "Drawn 2026-12-25 for the first hunting grounds (art/world-src/gen-2026-12-25-icons/moves/barrow_pikeman_b); laid by tools/world-art/import-first-grounds-2026-12-25.mjs, its picks in first-grounds-picks-2026-12-25.mjs. One whole-pixel shift a facing, never scaled or redrawn."
 }

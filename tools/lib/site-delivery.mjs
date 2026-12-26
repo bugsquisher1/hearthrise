@@ -72,7 +72,6 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/talents/iron.js': 'src/shell/windows/talents.js imports the new interface\'s Talents window by URL on its first open while the switch is on',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Talents window of a phone by URL on its first open',
   'src/shell/death-replay-view.js': 'the hunt report imports a death\'s replay by URL on Watch Replay\'s first press',
-  'src/shell/party-outfit.js': 'src/shell/coach-outfit.js imports the Shop\'s own plan by URL the first time a tip asks if the party has pieces to buy',
   'src/shell/windows/hearth-forge.js': 'the Great Hearth imports the Hearthforge tab by URL on its first open, while its switch is on',
   'src/shell/windows/wiki-body.js': 'src/shell/windows/wiki.js imports the Book (the Chronicle and the wiki) by URL on the window\'s first open (lane/set-reds-1202)',
   'src/shell/windows/book-iron/book.js': 'src/shell/windows/wiki.js imports the new interface\'s Book by URL on the window\'s first open while the switch is on',
@@ -144,6 +143,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/sound-watch.js': 'src/shell/watch-doors.js imports the sound effects\' watch and player by URL once an account is made (lane/sound-fit)',
   'src/shell/town-criers.js': 'src/shell/watch-doors.js imports the townspeople\'s tips and their words by URL once an account is made (2026-12-23)',
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
+  'src/world/extras.js': 'src/world/extras-door.js imports the town\'s painted ground, its walks to Storage and the heroes\' edge by URL beside the first scene\'s sheets (the town\'s boot path, 2026-12-26)',
   'src/world/hunt-maps.js': 'src/world/hunt-door.js imports the hunting grounds\' maps by URL behind the town, or first when the hero is in a fight (lane/town-perf-1217)',
   'src/shell/windows/inventory/index.js': 'src/shell/renderers.js imports the Inventory by URL on the window\'s first open (the town\'s boot path, 2026-12-22)',
   'src/shell/windows/character/index.js': 'src/shell/renderers.js imports Character by URL on the window\'s first open (the town\'s boot path, 2026-12-22)',
@@ -201,6 +201,8 @@ export const RUNTIME_MODULES = Object.freeze({
 });
 /* What every runtime entry's importer runs inside: the game half, the entry's literal import() (src/app/boot.js). */
 export const RUNTIME_AFTER = 'src/app/game-half.js';
+/* This one comes after the World's own code too, whose modules it shares: they stay one chunk. */
+export const RUNTIME_AFTER_WORLD = Object.freeze({ 'src/world/extras.js': 'src/world/world-boot.js' });
 /* But these run BEFORE the game half (src/data/lang.js: the tables are put in the language, then the game's modules read them), or in its place (the zoomed frame, which imports nothing). The tables reach the
    data modules alone, so those are one chunk of their own beside the game half's. */
 export const RUNTIME_BEFORE = Object.freeze(['src/app/in-language.js', 'src/app/in-polish.js', 'src/render/size-frame.js', 'src/app/other-site.js']);
@@ -350,8 +352,10 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
         let text = read(site(a.path));
         for (const m of text.matchAll(BARE_RE)) needs.push([site(a.path), posix.normalize(posix.join(posix.dirname(site(a.path)), m[1].split(/[?#]/)[0]))]);
         if (site(a.path) in RUNTIME_MODULES && !RUNTIME_BEFORE.includes(site(a.path))) {   // bundled after the game half (RUNTIME_AFTER): one line, ahead of its own imports
-          const up = posix.relative(posix.dirname(site(a.path)), RUNTIME_AFTER);
-          text = 'import ' + JSON.stringify(up.startsWith('.') ? up : './' + up) + ';\n' + text;
+          for (const first of [RUNTIME_AFTER_WORLD[site(a.path)], RUNTIME_AFTER].filter(Boolean)) {
+            const up = posix.relative(posix.dirname(site(a.path)), first);
+            text = 'import ' + JSON.stringify(up.startsWith('.') ? up : './' + up) + ';\n' + text;
+          }
         }
         if (text.includes('import.meta.url')) {
           const self = JSON.stringify(ROOT_MARK + site(a.path));

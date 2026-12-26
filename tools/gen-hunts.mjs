@@ -79,8 +79,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    1562-world-boss.sql's door stands: a ground with no hr_hunts row reads as Level 0, so every check that takes "the lowest ground" took his closed room. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1563-world-boss-hunts-catalogue.generated.sql is history; the hunt grounds whole: bands Sewer 5 to 9, Meadowbrook Thicket 8 to 14, Wickstead 12 to 18. */
 /* THE CLAN BOSS (owner 2026-12-24, src/data/clan-boss.js): his room joins hr_hunts, once 2785-clan-boss.sql's door stands, whole after 1633. */
-/* THE FIRST ADVENTURE (2026-12-25): 2786 is history. The Mill Cellar's new vermin join its spawn rows once 2808-open-hobbs-fell-items-catalogue has named them in hr_activities. */
-export const OUT_NAME = '3026-mill-cellar-vermin-hunts-catalogue.generated.sql';
+export const OUT_NAME = '2786-clan-boss-hunts-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

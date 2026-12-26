@@ -23,7 +23,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
 import { atlasPaths, openManifest, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
-import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../data/world/terrain.js';
+import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../data/world/drawn.js';
 import { createBook, STUB_SPRITE } from './core/book.js';
 /* Each atlas image loads once per page (src/render/images.js): a remounted pane and the Character
    window's outfit preview reuse the decoded image instead of fetching it again. */

@@ -1,6 +1,8 @@
 // src/data/text/pt-BR/data/slayer-titles.js — the Bestiary's Slayer titles (src/data/slayer-titles.js), English: Portuguese (src/data/lang.js). Words: tools/lang/glossary.json.
 export const SLAYER_TITLES = {
   'the Giant Rat Slayer': 'Matador de Ratos Gigantes',
+  'the Slime Slayer': 'Matador de Gosmas',
+  'the Hive Wasp Slayer': 'Matador de Vespas da Colmeia',
   'the Drain Rat Slayer': 'Matador de Ratos do Ralo',
   'the Sump Slime Slayer': 'Matador de Gosmas do Fosso',
   'the Culvert Bat Slayer': 'Matador de Morcegos da Galeria',
@@ -112,8 +114,4 @@ export const SLAYER_TITLES = {
   'the Ogre Hurler Slayer': 'Matador de Ogros Arremessadores',
   'the Pitch Pine Slayer': 'Matador de Pinheiros de Piche',
   'the Slayer of Hobb': 'Matador de Hobb',
-  'the Rat Slayer': 'Matador de Ratos',
-  'the Grain Beetle Slayer': 'Matador de Besouros do Grão',
-  'the Cellar Spider Slayer': 'Matador de Aranhas do Porão',
-  'the Gnawler Slayer': 'Matador do Roedor',
 };

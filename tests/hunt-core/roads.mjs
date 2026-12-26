@@ -137,15 +137,14 @@ const cases = {
         was = b;
       }
     }
-    /* ...and every line about it says so: the other Roads are named wherever a language says where the points go (the first day's tip says only that
-       each new point is spent: early.js gs_auto, 2026-12-25) */
-    for (const [lang, others] of [['', /other Roads/], ['pt-BR/', /outros/], ['pl-PL/', /pozostał/]]) {
-      for (const [file, line] of [['roads.js', /^ *auto_tip: .*$/m], ['setguide.js', /^ *top_talents_2: .*$/m]]) {
+    /* ...and every line about it says so: the other Roads are named wherever a language says where the points go */
+    for (const [lang, others] of [['', /other Trees/], ['pt-BR/', /outr[oa]s/], ['pl-PL/', /pozostał/]]) {
+      for (const [file, line] of [['roads.js', /^ *auto_tip: .*$/m], ['setguide.js', /^ *top_talents_2: .*$/m], ['early.js', /^ *gs_auto: .*$/m]]) {
         const said = (line.exec(readFileSync(join(ROOT, 'src/data/text', lang, file), 'utf8')) || [''])[0];
         if (!others.test(said)) return lang + file + ' says Auto-Allocate keeps to one Road: ' + said.trim();
       }
     }
-    if (!/Auto-Allocate spends [^.]*other Roads/.test(readFileSync(join(ROOT, 'src/data/how-to-play.js'), 'utf8'))) return 'how-to-play.js says Auto-Allocate keeps to one Road';
+    if (!/Auto-Allocate spends [^.]*other Trees/.test(readFileSync(join(ROOT, 'src/data/how-to-play.js'), 'utf8'))) return 'how-to-play.js says Auto-Allocate keeps to one Talent Tree';
     const sworn = M.R.autoSpend(M.R.cleanBuild({ weapon: 'shield', follow: 'gatehouse', steps: { gatehouse: 12 } }), 60);
     if (M.R.pointsAt(60).road !== M.R.spentRoad(sworn)) return 'a hero with its Vow keeps a point back';
     const own = M.R.autoSpend(M.R.cleanBuild({ weapon: 'shield', follow: 'gatehouse', steps: { gatehouse: 4 }, picks: { 'gatehouse.c1': 'deep_breath' } }), 30);
@@ -338,7 +337,7 @@ const mutants = [
   { name: 'conditional cuts with no limit', case: 'cuts-and-their-limits', edits: [[RR, 'BP + Math.max(-LIMITS.lowTaken, when)', 'BP + when']] },
   { name: 'a hero\'s own cut with no limit', case: 'cuts-and-their-limits', edits: [[C, 'Math.max(-LIMITS[k], bp)', 'bp']] },
   { name: 'a hero shields itself with its party cut', case: 'the-party-shares', edits: [[RR, 'if (!x || j === i) return;', 'if (!x) return;']] },
-  { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: heldMult(int(c.guardedPm))', 'party: 1']] },
+  { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: statusMult(int(c.guardedPm))', 'party: 1']] },
   { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, 'if (r.counter && a.counter) o.cdPm', 'if (r.counter) o.cdPm']] },
   { name: 'a Vow that costs Health costs none', case: 'counters-and-health', edits: [[RR, 'u.maxHp = r.hp > 0 ? Math.max(u.maxHp, max) : max;', 'u.maxHp = Math.max(u.maxHp, max);']] },

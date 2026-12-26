@@ -211,8 +211,7 @@ export const SUMMARY_TEXT = Object.freeze({
   times_row: '{time} · {why}',
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
-  end_outgrown: 'Ready for the next hunting ground.',
-  end_boss_down: '{boss} was defeated.',
+  end_outgrown: 'You\'ve outgrown this hunting ground.',
   end_outgrown_plain: 'Ground outgrown',
   end_heals_out: 'Ran out of food',
   end_ammo_out: 'Ran out of ammo',
@@ -283,7 +282,6 @@ export const SUMMARY_TEXT = Object.freeze({
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */
   rr_break: 'Break Seal',
   rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
-  rp_seals_what: 'Seals hold Rare or better equipment. Open one, then equip it.',
   rr_auto: 'Auto-Open Seals',
   rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',
   rr_opening: 'Opening',

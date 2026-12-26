@@ -82,7 +82,7 @@ export const TRADE_LEVERS = Object.freeze({
   tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1 }),
   /* 09 5.4 THE COVER RULE: a hero who uses a hunting stream's sinks fully burns cover hour-units for each hour-unit that hero drops
      (an hour-unit is what one hunted hero-hour drops, 13-market 3.2). A hunted input is a share of its stream's cover, never a count */
-  cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0, rat_meat: 1.0 }),
+  cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2, meat: 1.0 }),
 });
 
 /* THE NUMBERS 21 OWNS, READ HERE, NEVER COPIED (lane/flame-temper-build's rows; 21-flame-temper-imbue-loot.md sections 2.2 and 3.2):
@@ -170,8 +170,6 @@ const BASE_KINDS = {
      fifth of a meal's set, so an evening's meat fills one. Its work is the cook's share alone: the hunt did the gathering (`hunted` meat is its
      raw good, counted one for one, never by the cover rule) */
   roast: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.1, alt: true, effect: 1, opens: 1, hunted: [hunted('meat', 1)], rolls: 'step', ships: 'v030' }),
-  /* THE RATS' ROAST (The First Adventure, Tyler 2026-12-25): the same rule on the rats' meat, the first job a new party is shown */
-  rat_roast: freeze({ trade: 'cooking', stage: 'make', line: 'meal', split: 0.1, alt: true, effect: 1, opens: 1, hunted: [hunted('rat_meat', 1)], rolls: 'step', ships: 'v030' }),
   /* THE CHARGE LINE (09 3.2): one kind a style, each the whole charge line, so the bill is the same for every style */
   honing_stone: freeze({ trade: 'smithing', stage: 'make', line: 'charge', split: 1, effect: 1, opens: 1, from: [share('bar', 1)], rolls: 'step', ships: 'v030' }),
   arrowhead: freeze({ trade: 'smithing', stage: 'make', budget: Object.freeze({ of: 'arrow', share: 0.5 }), opens: 1, from: [share('bar', 1)], ships: 'v030' }),
@@ -365,7 +363,6 @@ export const KIT_FACES = Object.freeze({
   meal: Object.freeze(['cooked_shrimp', 'cooked_trout', 'cooked_pikeperch', 'cooked_goldgill', 'cooked_lobster', 'cooked_swordfish', 'cooked_frostfin', 'cooked_shark', 'cooked_moonfish']),
   /* the roasts: wolf from the Thicket's wolves (band 0), bear from the Glade's Brook Bear (band 1). No open ground past them drops a meat */
   roast: Object.freeze(['roast_wolf', 'bear_steak']),
-  rat_roast: Object.freeze(['roast_rat']),
   /* the crop a drink is pressed from (drinks.js: the turnip's juice is the first mana drink, the carrot's the second), and the drink */
   grain: Object.freeze(['turnip', 'carrot', 'tomato', 'pumpkin', 'goldenroot', 'emberfruit']),
   drink: Object.freeze(['turnip_juice', 'carrot_juice', 'tomato_juice', 'pumpkin_cider', 'goldenroot_tea', 'emberfruit_cordial']),
@@ -599,7 +596,6 @@ export const KIT_BATCHES = Object.freeze([
   ]),
   /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): the two meats the open grounds drop and nothing cooked */
   batch('roasts', [
-    kitRow('rat_roast', 0, 'Cook Rat Meat'),
     kitRow('roast', 0, 'Cook Wolf Meat'),
     kitRow('roast', 1, 'Cook Bear Steaks'),
   ]),

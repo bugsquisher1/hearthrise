@@ -296,11 +296,11 @@ export function check(M) {
   ok('IH-13', g.rank.get(0) === 1 && g.rank.get(2) === 2, 'priority is not the abilities\' own order: ' + JSON.stringify([...g.rank]));
   ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
   const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('crack_plate'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
-  const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at25 = M.groupOffers(bg.groups, bare, 'club', lv(25));   // (Sweeping Blow opens at Level 1 since the Mill Cellar teaches it: Anvil Drop is the first lock)
-  ok('IH-13', at1[0].add.join() === 'turning_cut,stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'anvil_dropmelee25,quake_linemelee35' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
-  ok('IH-13', at25[0].add.includes('anvil_drop') && !at25[0].later.some((x) => x.id === 'anvil_drop'), 'at Melee Level 25 Anvil Drop is still locked: ' + JSON.stringify(at25[0]));
+  const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
+  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5,anvil_dropmelee25,quake_linemelee35' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
+  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.some((x) => x.id === 'turning_cut'), 'at Melee Level 5 Sweeping Blow is still locked: ' + JSON.stringify(at5[0]));
   const cells = M.groupCells([0], 1, false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], null, true, at1[0]);
-  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && cells[2].plus && cells[2].slot === 1 && cells.slice(3).map((c) => c.empty && !c.plus && c.later && c.later.id).join() === 'anvil_drop,quake_line', 'the free cells are ' + JSON.stringify(cells));
+  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).map((c) => c.empty && !c.plus && c.later && c.later.id).join() === 'anvil_drop,quake_line', 'the free cells are ' + JSON.stringify(cells));
   ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
   const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
   ok('IH-13', stops(M.groupCells([0], 1, false)) === 2 && stops(cells) === 5, 'the keyboard reaches ' + stops(M.groupCells([0], 1, false)) + ' cells with one ability and nothing to add');
@@ -471,8 +471,14 @@ export function check(M) {
   ok('IH-33', ['Guarded', 'Takes 10% less damage.', 'Source|Quarry Chain'].every((w) => tip33(worn33).includes(w)) && !tip33(worn33).includes('Cast By'), 'Quarry Chain\'s effect says ' + tip33(worn33));
   ok('IH-33', ['Absorbs 80 damage.', 'Source|Protective Ward', 'Cast By|Wren'].every((w) => tip33(ward33).includes(w)), 'a friend\'s shield says ' + tip33(ward33));
   ok('IH-33', ['Negative Effect', 'Source|' + MONSTERS.rat_king.name].every((w) => tip33(bad33).includes(w)), 'a creature\'s poison says ' + tip33(bad33));
-  /* (the bar shows what stands on a hero: a status an ability lays on its enemy, a pull or a Trait's mark leaves on one, or a creature's own attack lays on itself is not told there) */
-  const onFoe33 = new Set(['pulled', 'hauled', ...Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape === 'self' && a.lays).map((a) => a.lays), ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
+  /* a creature's attack one Counter takes off (Sewer Fever) is as bad for its hero as a poison a cleanse does, and each effect of a creature's has a picture */
+  const laid33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 9, src: { k: 'monster', id: 'rat_king' }, pw: null }], signature: null }, { unit: 1, at: 100 });
+  const kind33 = Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape !== 'self' && a.lays).map((a) => a.lays).filter((id) => laid33(id).bad.length !== 1);
+  ok('IH-33', !kind33.length, 'a creature\'s attack stands with the good effects: ' + kind33.join());
+  const bare33 = Object.keys(STATUSES).filter((id) => !existsSync(new URL('../' + laid33(id).good.concat(laid33(id).bad)[0].icon, import.meta.url)));
+  ok('IH-33', !bare33.length, 'no picture for ' + bare33.join());
+  /* (the bar shows what stands on a hero: a status an ability lays on its enemy, a pull, a lift or a Trait's mark leaves on one, or a creature's own attack lays on itself is not told there) */
+  const onFoe33 = new Set(['pulled', 'hauled', 'steady', 'kept', ...Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape === 'self' && a.lays).map((a) => a.lays), ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
   const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });

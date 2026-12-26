@@ -63,10 +63,6 @@ export function fightTip(id, val, s) {
 const STATE = new WeakMap();   // the bar element -> { at, keyed, touch, timer, held, off }
 const stateOf = (el) => { if (!STATE.has(el)) STATE.set(el, { at: null, keyed: false, touch: -Infinity, timer: 0, held: false, off: 0 }); return STATE.get(el); };
 let tips = 0;
-/* The last pointer was a finger: the browser then names whatever comes under the old touch as hovered (Play closed Create Hero, and "Distance" stood over the
-   tutorial's Next for the whole first hunt, played on a phone 2026-12-25). A finger opens a tooltip by holding. */
-let finger = false;
-if (typeof document !== 'undefined' && document.addEventListener) for (const on of ['pointerdown', 'pointermove']) document.addEventListener(on, (e) => { finger = e.pointerType === 'touch'; }, { capture: true, passive: true });
 
 /** Draw (or redraw) the tooltip over control `c`. */
 function show(el, ctx, c) {
@@ -110,7 +106,7 @@ export function fightTipEvent(el, ctx, ev, t0) {
   if (!c) return false;
   const st = stateOf(el), now = ev.timeStamp;
   switch (ev.type) {
-    case 'mouseover': if (!finger && now - st.touch > TAP_ECHO_MS) show(el, ctx, c); return false;
+    case 'mouseover': if (now - st.touch > TAP_ECHO_MS) show(el, ctx, c); return false;
     case 'mouseout': if (now - st.touch > TAP_ECHO_MS && !c.contains(ev.relatedTarget)) hideFightTip(el); return false;
     case 'focusin': if (ev.target.matches(':focus-visible') && now - st.touch > TAP_ECHO_MS) { show(el, ctx, c); st.keyed = true; } return false;
     /* (only words the focus opened: a pressed control goes off while it saves and loses its focus with the pointer still on it) */

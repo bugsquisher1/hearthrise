@@ -1,2 +1,0 @@
-#!/bin/bash
-cd /home/user/blind; ./start $1 "$2"; sleep 2; ./play $1 wait 12 >/dev/null; ./press $1 "Recruit Heroes"; ./press $1 "Recruit 3 Heroes"; sleep 3; ./press $1 Close

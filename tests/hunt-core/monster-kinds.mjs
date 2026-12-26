@@ -246,9 +246,9 @@ const cases = {
     }
     if (!M.MS.mends(MEND) || M.MS.mends(RING) || M.MS.marked(MEND) || !M.MS.marked(RING)) return 'a mend is marked, or a ring mends';
     /* the biggest blow a hunt can land passes over a mend, and still prices a strike */
-    const before = M.hunt['pull-cycle'].biggestBlowOn('millrace_sewer', null).hit;
-    const mended = withSpells(M, [{ ...MEND, hitPm: 4000 }], () => withRows(M, { drain_rat: { spells: ['t_mend'] } }, () => M.hunt['pull-cycle'].biggestBlowOn('millrace_sewer', null).hit));
-    const struck = withSpells(M, [RING], () => withRows(M, { drain_rat: { spells: ['t_ring'] } }, () => M.hunt['pull-cycle'].biggestBlowOn('millrace_sewer', null).hit));
+    const before = M.hunt['pull-cycle'].biggestBlowOn('mill_cellar', null).hit;
+    const mended = withSpells(M, [{ ...MEND, hitPm: 4000 }], () => withRows(M, { slime: { spells: ['t_mend'] } }, () => M.hunt['pull-cycle'].biggestBlowOn('mill_cellar', null).hit));
+    const struck = withSpells(M, [RING], () => withRows(M, { slime: { spells: ['t_ring'] } }, () => M.hunt['pull-cycle'].biggestBlowOn('mill_cellar', null).hit));
     if (mended !== before) return 'a mend priced as a blow: the Cellar\'s biggest blow went ' + before + ' -> ' + mended;
     if (!(struck > before)) return 'the fixture strike moved no biggest blow (' + before + ' -> ' + struck + '): the check proves nothing';
     return withSpells(M, [MEND], () => withRows(M, { slime: { spells: ['t_mend'] } }, () => M.MS.validate(M.MONSTERS).join('; ') || null));

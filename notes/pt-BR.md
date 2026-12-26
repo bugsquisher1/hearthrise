@@ -1,4 +1,25 @@
-## v0.3.52 — 2026-12-26 (Toda Arma Cai)
+## v0.3.52 — 2026-12-26 (Novos Golpes e Armas Exclusivas)
+
+**Nove golpes novos.** Toda arma agora tem um golpe especial. Oito são novos Talentos, um para cada arma, e nenhum herói perde pontos por causa deles. O nono está em Pé de Vento, uma nova varinha Exclusiva da Fundição do Fogo Verde.
+- **Queda do Martelo (Martelo):** você salta até 6 quadrados para cima dos inimigos e os atordoa.
+- **Deixa Voar (Machadinhas):** as duas machadinhas voam em todos os inimigos ao seu redor e acertam de novo na volta.
+- **Entre as Fileiras (Espada):** você avança através de até 3 inimigos e volta.
+- **Pelos Ares (Besta):** um virote explode e lança os inimigos em volta do alvo.
+- **Pavio Curto (Arco):** suas flechas ficam nos alvos e depois explodem uma após a outra.
+- **Arrancar (Dardo):** seus dardos se soltam e voltam para você, acertando de novo.
+- **Arrebentação (Cajado):** sua cura solta uma onda que causa dano e atordoa os inimigos.
+- **Encadernação Solta (Tomo):** quando um inimigo que você amaldiçoou morre, suas maldições passam para o próximo.
+- **Pé de Vento (Varinha):** Bola de Fogo ergue os inimigos em volta e os puxa para a explosão.
+
+**Toda arma pode interromper.** Uma ou mais habilidades de cada arma agora interrompem o ataque ou feitiço atual de um inimigo. Um chefe não pode ser interrompido mais de 2 vezes seguidas.
+
+**Seis novas armas Exclusivas.** Duas para a Foice, duas para o Dardo e duas para o Tomo: Vem Cá do Hobb, Remorso do Semeador, A Resposta do Guardião do Portão, A Velha Farpa, Parente Mais Próximo e A Longa Lista da Bruxa.
+
+**Arremesso de Escudo para tanques.** A partir de Corpo a Corpo 30, um herói com escudo pode atingir um inimigo a até 7 quadrados de distância, interromper e atordoar esse inimigo e afastá-lo de um aliado. Um tanque na Montagem básica já usa a habilidade, também em uma caçada em andamento. Inimigo Atacando, uma nova regra da barra de ações, usa uma habilidade quando um inimigo vai atrás dos seus heróis de ataque à distância.
+
+**Os bônus somam por inteiro.** Alguns bônus tinham um limite que nenhuma tela mostrava. Traços usados juntos, comida, marcas nos inimigos e o bônus do Chefe Mundial agora contam por inteiro, e a aba Dano mostra o total.
+
+**Traços mais fortes.** A maioria dos Traços que só funcionam em parte do tempo está duas vezes mais forte.
 
 **Toda arma pode cair para todo herói.** As caçadas agora dão armas comuns, escudos e grimórios de todos os tipos, não só do tipo que seus heróis usam. Os outros tipos são mais raros, com cerca de um quinto da chance normal. O Matagal de Meadowbrook e Wickstead dão todas as dez armas de Ferro.
 
@@ -12,7 +33,9 @@
 
 **Limite de Profundidade até 35.** No Ousado, você pode subir o Limite de Profundidade do grupo de 25 para 35. Passar da Profundidade 25 é perigoso e os heróis podem morrer, e ir mais fundo nem sempre rende mais. O limite fica em 25 até você mudar.
 
-**Um começo melhor.** No Porão do Moinho e no Esgoto, seu primeiro capacete, suas primeiras perneiras e botas e seus três primeiros Talentos de Caminho aumentam o dano. Os cartões mostram quanto.
+**Um começo melhor.** No Porão do Moinho e no Esgoto, seu primeiro capacete, suas primeiras perneiras e botas e seus três primeiros Talentos aumentam o dano. Os cartões mostram quanto.
+
+**Os Caminhos agora são Árvores de Talentos.** Só o nome mudou. Os Pontos de Caminho agora são Pontos de Árvore.
 
 **Acima do nível da área.** O que uma área de caça paga cai mais devagar quando o herói passa do último nível dela.
 
@@ -46,11 +69,21 @@
 
 **As atualizações carregam sozinhas.** Deixe o jogo aberto durante uma atualização e a nova versão carrega quando você voltar. Suas caçadas continuam. Se você deixou uma janela aberta, aperte Recarregar no topo da tela.
 
-**Novos monstros no Esgoto.** Os monstros do Esgoto e o Rei dos Ratos têm novos desenhos e animações, e o Rato do Porão do Moinho também. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
+**Novos monstros em dezesseis áreas de caça.** Dezenas de monstros têm novos desenhos e animações, do Rato do Porão do Moinho e do Rei dos Ratos até a Fortaleza do Krell. Um escudo ativo aparece como quatro pequenos escudos em volta do herói. Golpes, curas e outros efeitos estão mais fáceis de ver.
+
+**Cinco áreas de caça redesenhadas.** O Porão do Moinho e o Esgoto têm novos pisos, paredes e salas, e o Esgoto está mais claro. Wickstead, o Matagal de Meadowbrook e a Clareira do Musgo-luz têm um novo chão.
+
+**Os números de dano não se sobrepõem mais.** Em uma luta cheia, cada número tem o próprio lugar e fica ali até sumir.
 
 **Novos ícones de itens.** Centenas de armas, armaduras, itens Raros e Exclusivos têm novos ícones, para você reconhecer cada um sem passar o mouse por cima.
 
 **Efeitos de combate mais calmos.** As Configurações têm novas opções em Efeitos: Efeitos de Combate (Completos, Reduzidos ou Mínimos), Efeitos do Grupo, Efeitos de Ataque Básico e Partículas. Nenhuma opção esconde uma marca de perigo.
+
+**Havora redesenhada.** A cidade tem novas ruas, casas e árvores e um novo rio. Heróis trabalhando agora passam pela Grande Fogueira para guardar o que produziram no Depósito, e todos na cidade os veem.
+
+**É mais fácil ver os heróis.** Todo herói tem um contorno e uma sombra nítida. Para contornos mais claros, ative Contorno Mais Forte nos Heróis nas Configurações, em Efeitos.
+
+**Uma nova Grande Fogueira.** A Grande Fogueira de Havora foi reconstruída: nova chaminé, guardiões de pedra, degraus largos, um fogo maior e uma nova praça em volta.
 
 **A cidade fica parada.** Abrir ou fechar uma janela na cidade não move mais a câmera.
 
@@ -59,7 +92,11 @@
 - O Analisador de Caçada conta o ouro ganho na Torre Ardente.
 - O XP/h do Grupo está certo para um herói que entra ou volta a uma caçada em andamento.
 - O chat do clã diz o nome da arma ou peça Exclusiva que um herói ganhou.
+- Arremesso de Escudo também ativa o Pavês do Porta-estandarte.
+- Um grupo não fica mais parado quando um herói de ataque à distância fica para trás.
 - Equipar Melhorias e Detalhes do Item seguem a função do herói, então o Tanque não recebe mais a sugestão de trocar perneiras de placas por uma túnica.
 - O cartão de um item Raro e todas as comparações contam a Defesa extra da raridade.
 - O Dano na Visão Geral mostra o mesmo Ataque Básico da aba Dano.
 - O Livro explica qual herói cada criatura ataca e quando ela troca de alvo, em Áreas de Caça.
+- Efeitos de status, Tarefas e o Relatório da Caçada têm novos sinais. Febre do Esgoto, Peçonha, Flechas Envenenadas, O Preço de Hask e Sufocado agora aparecem com os efeitos negativos.
+- Os Termos dizem com mais clareza que o progresso pode ser apagado durante o desenvolvimento.

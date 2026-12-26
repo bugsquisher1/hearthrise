@@ -187,7 +187,7 @@ const MUTANTS = [
      mutant takes both down, and the Hunts icon rings */
   ['the tip\'s ring stays while the offer stands (FO-5)', { 'src/shell/launcher-coach.js': (js) => swapOnce(
     swapOnce(js, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return false;'),
-    'const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
+    'const plan = !all.length || coachOnScreen(roots, card) ? all :', 'const plan = true ? all :') }, 'FO-5', OFFER_SIZES[0]],
 ];
 /* a mutant's one swap: its anchor must stand exactly once, or the mutant is a harness fault (never a silent no-op) */
 function swapOnce(text, from, to) {

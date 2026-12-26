@@ -83,12 +83,6 @@ export function heldOn(tally, hunt) {
   return tally ? tally.held.filter((x) => countsIn(x, hunt)) : [];
 }
 
-/** The first of `list`'s grounds with an unfinished held task whose Levels fit a hero of `level`: its hunt id, or null. Pure. */
-export function taskGround(tally, list, level) {
-  const row = Number.isInteger(level) ? list.find((r) => r.band[0] <= level && level <= r.band[1] && heldOn(tally, r.hunt).some((x) => !x.done)) : null;
-  return row ? row.hunt : null;
-}
-
 /** A task's label opening a line ("The Rat King"), or its id. Pure. */
 export const labelOf = (task) => { const row = tallyTask(task); return row ? row.label.charAt(0).toUpperCase() + row.label.slice(1) : task; };
 

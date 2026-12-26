@@ -335,7 +335,7 @@
 :root[data-ui="iron"] .hsum-foot > .rp-guide[hidden], :root[data-ui="iron"] .is-said > .rp-guide { display: none; }
 
 /* the panel above carries the way on, so the foot does not say it twice; the next chore is the Tasks list's to name */
-:root[data-ui="iron"] :is(.is-way, .is-leading) .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
+:root[data-ui="iron"] .is-way .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
 
 /* THE SCREEN ROUND THE REPORT DIMS IN A HUNT (the owner's Welcome Back, 5-welcome-back-1366): the dock, the count of players and the feed keep their
    places and still answer a press (hunting review H17: the dock left and "2 online" stood alone). Only what the report lies over waits (iron-hud.css). */
@@ -379,8 +379,6 @@
 
 /* A RUNNING HUNT'S SEALS ON ONE LINE (1366x641; report-stage.js stagePick `fold`): the squares beside their heading, and the stage is the heroes' and what
    each has gained. A square's press opens them as everywhere else, pressed again it folds them */
-:root[data-ui="iron"] .rp-seals-what { margin: calc(2 * var(--m-ap)) 0 0; }
-:root[data-ui="iron"] .rp-seals.is-folded > .rp-seals-what { display: none; }
 :root[data-ui="iron"] .rp-seals.is-folded { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-seals.is-folded > .ik-sec { flex: 1; margin: 0; }
 :root[data-ui="iron"] .rp-seals.is-folded > .rp-shelf { display: flex; justify-content: flex-end; gap: calc(2 * var(--m-ap)); margin: 0; }

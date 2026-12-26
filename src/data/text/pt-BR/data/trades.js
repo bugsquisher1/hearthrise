@@ -30,7 +30,6 @@ export const TRADES = {
   'Pull Carrots': 'Colher Cenouras',
   'Smelt Iron Bars': 'Fundir Barras de Ferro',
   'Saw Oak Planks': 'Serrar Tábuas de Carvalho',
-  'Cook Rat Meat': 'Assar Carne de Rato',
   'Cook Wolf Meat': 'Assar Carne de Lobo',
   'Cook Bear Steaks': 'Grelhar Bifes de Urso',
   'Cook Trout': 'Cozinhar Truta',

@@ -47,7 +47,10 @@ export const reactsOn = (u, on) => !!u && u.alive === true && Array.isArray(u.re
 const carries = (t, id) => !!t && Array.isArray(t.statuses) && t.statuses.some((st) => st.s === id && st.left > 0);
 const under = (t, pm, was) => !!t && Number(t.maxHp) > 0 && (Number.isInteger(was) ? was : Math.floor(Number(t.hp) || 0)) * 1000 < pm * Math.floor(Number(t.maxHp));
 const markedAt = (t, atMs) => !!t && Number.isInteger(t.markPm) && t.markPm > 0 && Number.isInteger(t.markUntil) && t.markUntil > atMs;
-const holdsNow = (u, row, ctx, atMs) => (row.has === undefined || carries(ctx.t, row.has)) && (row.belowPm === undefined || under(row.on === 'cast' ? u : ctx.t, row.belowPm, ctx.was))
+/* (2026-12-25) `mine` the status `has` names is one the wearer laid (Sower's Regret: its own pull), `while` the wearer carries one of these
+   itself (The Gatekeeper's Answer: braced) */
+const laid = (u, t, id) => !!t && Array.isArray(t.statuses) && t.statuses.some((st) => st.s === id && st.src === u.id && st.left > 0);
+const holdsNow = (u, row, ctx, atMs) => (row.has === undefined || (row.mine ? laid(u, ctx.t, row.has) : carries(ctx.t, row.has))) && (row.while === undefined || row.while.some((id) => carries(u, id))) && (row.belowPm === undefined || under(row.on === 'cast' ? u : ctx.t, row.belowPm, ctx.was))
   && (row.marked !== true || markedAt(ctx.t, atMs));
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const FAMILY = new Map();

@@ -171,7 +171,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('krells_hold', 40, 0, 1062, 9773, 1000, 1000, 160, 8),
   ('lime_kilns', 130, 75, 1062, 5672, 1054, 1000, 205, 8),
   ('meadowbrook_thicket', 110, 65, 1062, 64554, 1000, 1000, 210, 8),
-  ('mill_cellar', 120, 0, 1062, 196634, 1000, 1000, 170, 8),
+  ('mill_cellar', 120, 0, 1062, 215607, 1000, 1000, 170, 8),
   ('mill_pond', 160, 60, 1001, 14979, 13334, 1000, 900, 0),
   ('millrace_sewer', 51, 0, 1062, 18802, 1000, 7100, 135, 8),
   ('mosslight_glade', 60, 10, 1062, 23111, 1000, 1000, 160, 8),

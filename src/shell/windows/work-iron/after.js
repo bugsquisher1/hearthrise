@@ -18,7 +18,7 @@ import { TRADES } from '../../../data/trades.js';
 import { trainingOf } from '../../../data/training.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { kitHead } from './supplies.js';
-import { shutWords, opensNow } from '../../job-words.js';
+import { shutWords } from '../../job-words.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 
 /** The panel and its press, once a window. */
@@ -30,7 +30,7 @@ const squeezed = (root, cs) => { const h = huntOf(cs); return !!h && !h.ended &&
 
 export const afterOn = (root, cs, view) => squeezed(root, cs) && !view.trade && !view.pick && !view.tiers;
 
-export const readyJobs = (list, rack) => list.filter((r) => rack.includes(r.trade) && opensNow(r)).sort((a, b) => b.rLevel - a.rLevel || rack.indexOf(a.trade) - rack.indexOf(b.trade));
+export const readyJobs = (list, rack) => list.filter((r) => rack.includes(r.trade) && r.quote && r.quote.ok).sort((a, b) => b.rLevel - a.rLevel || rack.indexOf(a.trade) - rack.indexOf(b.trade));
 
 const readyHtml = (doc, g, r) => element(doc, '<li><button type="button" class="wk-job" data-hs-act="wjob" data-id="' + esc(r.id) + '" data-trade="' + esc(r.trade) + '" data-wk-item="' + esc(r.face) + '">'
   + '<span class="ik-sock wk-job-ic">' + itemIconHtml(g, r.face) + '</span><span class="wk-job-w"><b class="wk-job-name"></b><small class="wk-job-line"></small></span></button></li>');

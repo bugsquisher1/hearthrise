@@ -19,6 +19,7 @@
 //                  number of beats, so a turn is a frame the beat already paints) }; each placed one starts at its own face
 //   SURFACES       material -> how it moves and the light it catches: `flows` ([id, cells square], biggest first: ripples laid
 //                  on every open cell in step, so the surface slides east on the town's one breeze, as the smoke leans), `clips` (one picked per glint),
+//                  `laps`: the clip along its edge by which way the bank lies, on a map whose ground is painted (streets.js);
 //                  about one open cell in `every`, `seed` the hash's. A map opts in by naming the material in its row's `life`.
 //
 // PURE ESM. Data only.
@@ -32,27 +33,27 @@ const chimney = (x, y) => Object.freeze({ clip: 'chimney_smoke', at: Object.free
 export const EMITTERS = Object.freeze({
   /* the Great Hearth: its flue's smoke out of the slate cupola's openings, and sparks lifting out of the fire's mouth (the fire's anchor is
      hearth px 178, 313: the Hearth redrawn 2026-11-17) */
-  great_hearth: Object.freeze([Object.freeze({ clip: 'hearth_smoke', at: Object.freeze([176, 66]) }), Object.freeze({ clip: 'hearth_embers', at: Object.freeze([178, 298]) })]),
+  great_hearth: Object.freeze([Object.freeze({ clip: 'hearth_smoke', at: Object.freeze([175, 50]) }), Object.freeze({ clip: 'hearth_embers', at: Object.freeze([178, 302]) })]),
   /* the shacks' stovepipes (P01, P02) and the homes' stacks */
-  havora_home_p01: Object.freeze([chimney(217, 2)]),
+  havora_home_p01: Object.freeze([chimney(202, 2)]),
   /* P02's yard: its two hens peck and its goat nods (town-life.mjs stir: cut from its still twin, SWAYS) */
-  havora_home_p02: Object.freeze([chimney(245, 2), piece('p02_hen_brown', 143, 212), piece('p02_hen_white', 225, 219), piece('p02_goat', 64, 190)]),
-  havora_home_p06: Object.freeze([chimney(256, 2)]),
-  havora_home_p09: Object.freeze([chimney(291, 3)]),
-  havora_home_p10: Object.freeze([chimney(40, 2)]),
-  havora_home_p11: Object.freeze([chimney(338, 3)]),
-  havora_home_p12: Object.freeze([chimney(405, 3)]),
-  havora_home_p13: Object.freeze([chimney(318, 3)]),
-  havora_home_p14: Object.freeze([chimney(263, 17)]),
-  havora_home_p15: Object.freeze([chimney(272, 3), chimney(367, 3)]),
+  havora_home_p02: Object.freeze([chimney(206, 2), piece('p02_hen_brown', 120, 178), piece('p02_hen_white', 189, 184), piece('p02_goat', 53, 158)]),
+  havora_home_p06: Object.freeze([chimney(253, 2)]),
+  havora_home_p09: Object.freeze([chimney(220, 2)]),
+  havora_home_p10: Object.freeze([chimney(37, 2)]),
+  havora_home_p11: Object.freeze([chimney(325, 2)]),
+  havora_home_p12: Object.freeze([chimney(315, 2)]),
+  havora_home_p13: Object.freeze([chimney(249, 2)]),
+  havora_home_p14: Object.freeze([chimney(251, 16)]),
+  havora_home_p15: Object.freeze([chimney(261, 2), chimney(363, 2)]),
   /* the tavern's kitchen, the guilds by the water, the mill's and the smithy's stacks, the general store */
-  havora_tavern: Object.freeze([chimney(301, 3)]),
+  havora_tavern: Object.freeze([chimney(285, 2)]),
   havora_fisher_guild: Object.freeze([chimney(309, 3)]),
-  havora_harbor_office: Object.freeze([chimney(321, 55)]),
-  /* the mill's smoke, and its waterwheel turning: the wheel's paddle face, mill px 139-151 x 76-117 (the rim and its spoke slot stay) */
-  mill: Object.freeze([chimney(111, 34), Object.freeze({ clip: 'mill_wheel', at: Object.freeze([139, 76]) })]),
-  smithy: Object.freeze([chimney(136, 32)]),
-  square_general_store: Object.freeze([chimney(301, 21)]),
+  havora_harbor_office: Object.freeze([chimney(288, 45)]),
+  /* the mill's smoke, and its waterwheel turning: the wheel's paddle face, mill px 132-142 x 60-116 (the rim stays) */
+  mill: Object.freeze([chimney(92, 2), Object.freeze({ clip: 'mill_wheel', at: Object.freeze([132, 60]) })]),
+  smithy: Object.freeze([chimney(152, 2)]),
+  square_general_store: Object.freeze([chimney(293, 2)]),
 });
 
 /* Tamsin (the crier stands in for her) looks to her board, west of her, and back to the square; the smith to his forge, north */
@@ -75,5 +76,5 @@ export const SWAYS = Object.freeze({ ty_banner: 'ty_banner_sway', square_market_
 export const BUMP = Object.freeze({ block: 3, slots: 2 });
 
 export const SURFACES = Object.freeze({
-  water: Object.freeze({ flows: Object.freeze([Object.freeze(['water_flow_2', 2]), Object.freeze(['water_flow', 1])]), clips: Object.freeze(['water_glint_a', 'water_glint_b']), every: 2, seed: 0x61f7 }),
+  water: Object.freeze({ flows: Object.freeze([Object.freeze(['water_flow_2', 2]), Object.freeze(['water_flow', 1])]), clips: Object.freeze(['water_glint_a', 'water_glint_b']), laps: Object.freeze({ n: 'water_lap_n', s: 'water_lap_s', w: 'water_lap_w', e: 'water_lap_e' }), every: 2, seed: 0x61f7 }),
 });

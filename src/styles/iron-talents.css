@@ -59,6 +59,10 @@
 :root[data-ui="iron"] .itl .itl-half > img { position: absolute; left: 0; top: 0; width: 32px; height: 32px; max-width: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .itl .itl-half > img + img { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 :root[data-ui="iron"] .itl .itl-half::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 47%, var(--k-void) 47%, var(--k-void) 53%, transparent 53%); }
+:root[data-ui="iron"] .itl .itl-half.is-three > img { clip-path: inset(0 67% 0 0); }
+:root[data-ui="iron"] .itl .itl-half.is-three > img + img { clip-path: inset(0 34% 0 34%); }
+:root[data-ui="iron"] .itl .itl-half.is-three > img + img + img { clip-path: inset(0 0 0 67%); }
+:root[data-ui="iron"] .itl .itl-half.is-three::after { background: linear-gradient(to right, transparent 31%, var(--k-void) 31%, var(--k-void) 36%, transparent 36%, transparent 64%, var(--k-void) 64%, var(--k-void) 69%, transparent 69%); }
 /* learned: full color in lit bronze. Available: a gold edge. Locked: carved in cold stone */
 :root[data-ui="iron"] .itl .itl-n.is-learned { box-shadow: 0 0 0 2px var(--k-void), 0 0 12px 2px color-mix(in srgb, var(--k-tl-lit) 42%, transparent); }
 :root[data-ui="iron"] .itl .itl-n.is-available { box-shadow: 0 0 0 2px var(--k-tl-open), 0 0 0 4px var(--k-void); }
@@ -142,6 +146,10 @@
 :root[data-ui="iron"] .itl .itl-pick > * { grid-area: 1 / 1; }
 :root[data-ui="iron"] .itl .itl-pick > .itl-option { padding-bottom: 36px; }
 :root[data-ui="iron"] .itl .itl-pick > .itl-option ~ button { place-self: end; margin: 0 8px 10px 0; }
+:root[data-ui="iron"] .itl .itl-pick.is-three > .itl-option { padding-bottom: 0; }
+:root[data-ui="iron"] .itl .itl-pick.is-three > .itl-option ~ button { place-self: start end; margin: 5px 6px 0 0; }
+:root[data-ui="iron"] .itl-pick.is-three .itl-option-head { min-height: 30px; padding-right: 108px; }
+:root[data-ui="iron"] .itl .itl-option.is-fold > .itl-fx { display: none; }
 :root[data-ui="iron"] .itl .itl-option:is(.is-still, :disabled) { cursor: default; }
 :root[data-ui="iron"] .itl-option-head { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 1px; font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .itl-option-head > img { width: 24px; height: 24px; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--k-void); }

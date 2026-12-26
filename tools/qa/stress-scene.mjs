@@ -19,6 +19,7 @@
 //   await s.close();                             // s.world, s.sql, s.uid for anything else (a setting's row, a second party)
 // A helper and a tool, no guard. Not covered: a party of four different players, and the closed grounds' bosses.
 // ════════════════════════════════════════════════════════════════════════
+import { isMain } from '../../tests/_is-main.mjs';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -48,11 +49,12 @@ const PARTY = Object.freeze([
   { name: 'Tam', skill: 'restoration', bar: ['greater_mend', 'circle_of_renewal', 'protective_ward', 'nettle_field', 'thorn_ward', 'clear_spring'],
     gear: { ...WORN, weapon: 'willow_staff', helmet: 'banded_robe_helmet', body: 'banded_robe_body', gloves: 'banded_robe_gloves', belt: 'banded_robe_belt', pants: 'banded_robe_pants', boots: 'banded_robe_boots', necklace: 'wolfbone_torc' } },
 ]);
-const LEVEL = 36, SKILL = 60, DEPTH_1 = 30, DEPTH_STEP = (500 - 30) / 24;   // danger at Depth 1, and a depth's worth of it (Depth 25 is 500)
+const LEVEL = 36, SKILL = 60, levelOn = (ground) => Math.max(LEVEL, (HUNT_INDEX[ground].band || [0, 0])[1]),   // a ground above them asks for its own Levels
+   DEPTH_1 = 30, DEPTH_STEP = (500 - 30) / 24;   // danger at Depth 1, and a depth's worth of it (Depth 25 is 500)
 const ACCOUNT = 'stress';
 
 /** The account's four heroes, geared and set; their Skills high enough that every move on the bar is open. */
-async function settleParty(p, sql) {
+async function settleParty(p, sql, level) {
   await p.createHero(PARTY[0].name);
   const uid = (await sql('select user_id from public.character_names where name = $1', [PARTY[0].name]))[0].user_id;
   const cols = (await sql("select column_name c from information_schema.columns where table_schema = 'public' and table_name = 'player_state' and is_generated = 'NEVER' order by ordinal_position"))
@@ -64,7 +66,7 @@ async function settleParty(p, sql) {
       await sql(`insert into public.player_state (slot, ${cols}) select $2::int, ${cols} from public.player_state where user_id = $1 and slot = 0 on conflict do nothing`, [uid, s]);
       await sql('insert into public.character_names (user_id, slot, name, canonical) values ($1, $2, $3, lower($3)) on conflict do nothing', [uid, s, h.name]);
     }
-    await sql('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = $3', [uid, LEVEL, s]);
+    await sql('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = $3', [uid, level, s]);
     for (const k of ['defense', 'magic', 'melee', 'ranged']) {
       await sql(`insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, $2, $3, public.hr_skill_xp_for_level($3, $4))
         on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [uid, s, k, SKILL]);
@@ -92,7 +94,7 @@ export async function openStress({ ground = 'wickstead', depth = 25, boss = fals
   const world = await openWorld({ site });
   const sql = async (q, v) => (await world.db.query(q, v || [])).rows;
   let p = await world.play({ account: ACCOUNT, ...SIZES['1366x768'] });
-  const uid = await settleParty(p, sql);
+  const uid = await settleParty(p, sql, levelOn(ground));
   p.page.setDefaultTimeout(20000);
   await p.reload();
   await p.page.waitForSelector('.hs-launchers');
@@ -175,7 +177,7 @@ export async function film(p, secs, to) {
   return { file: to + '.mp4', frames: shots.length, fps: Math.round((shots.length - 1) / (shots[shots.length - 1][1] - shots[0][1])) };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
   const ground = arg('ground', 'wickstead'), out = arg('out', 'art/review/stress'), sizes = arg('sizes', Object.keys(SIZES).join(',')).split(',');
   const bad = sizes.find((s) => !SIZES[s]);

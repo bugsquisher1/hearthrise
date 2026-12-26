@@ -45,7 +45,7 @@ export const ART = {
 };
 
 /* every monster's name, by the article it takes (the death card, the Hunt Report, System chat) */
-const O = 'Rato|Besouro do Grão|O Roedor|Rato Gigante|Javali Selvagem|Filhote de Lobo|Goblin|Kobold|Aprendiz de Bruxa|Batedor de Carteiras|Esqueleto Frágil|Diabrete|Elemental do Fogo|'
+const O = 'Rato Gigante|Javali Selvagem|Filhote de Lobo|Goblin|Kobold|Aprendiz de Bruxa|Batedor de Carteiras|Esqueleto Frágil|Diabrete|Elemental do Fogo|'
   + 'Espantalho|Morcego Gigante|Enxame de Gafanhotos|Limo|Cervo|Lobo|Guinchador|Hobgoblin|Gnoll|Mago Sombrio|Esqueleto|Tumulário|Pesadelo|Elemental da Água|'
   + 'Elemental do Ar|Golem de Pedra|Lince|Carneiro Montês|Lobo Atroz|Goblin Brutamontes|Troll de Rocha|Bruxo|Desertor|Zumbi|Carniçal|Diabo de Fogo|'
   + 'Filhote de Serpe|Elemental da Terra|Golem de Barro|Enxame da Peste|Urso|Lobo Invernal|Goblin Senhor da Guerra|Troll da Montanha|Ogro|Minotauro|Adepto|'
@@ -68,7 +68,7 @@ const O = 'Rato|Besouro do Grão|O Roedor|Rato Gigante|Javali Selvagem|Filhote d
   + 'Descarnador do Curtume|Rato do Tanque|Fundeiro do Curtume|Touro do Pátio|Indigente Amortalhado|Carroceiro da Noite|Guardião Dunn|Wyvern Filhote|'
   + 'Wyvern da Escarpa|Wyvern Macho|Wyvern do Penhasco|Costas-de-musgo|'
   + 'Goblin Carvoeiro|Fundidor Vira-casaca|Cadinho|Visitante Perdido|Espinheiro Vivo|Touro de Buxo|Sir Teixo';
-const A = 'Aranha do Porão|Gosma|Vespa da Colmeia|Mandrágora|Salamandra|Aranha Venenosa|Centopeia|Trepadeira do Brejo|Aranha Gigante|Planta Carnívora|Serpe da Caverna|'
+const A = 'Gosma|Vespa da Colmeia|Mandrágora|Salamandra|Aranha Venenosa|Centopeia|Trepadeira do Brejo|Aranha Gigante|Planta Carnívora|Serpe da Caverna|'
   + 'Partícula do Vazio|Pantera Noturna|Dríade|Banshee do Túmulo|Fúria|Gárgula|Casca Estelar|Mãe da Ninhada|Mandíbula de Pedra|Noiva Vampira|Draconia|'
   + 'Brasa Anciã|A Bruxa do Brejo|Gosma do Fosso|Aranha da Cisterna|Trepadeira Andante|Vespa do Estábulo|Aranha do Estábulo|Sarça das Cinzas|'
   + 'Cuspideira de Sementes|Irmã Marl|Gralha da Pedreira|Fumarada|Fagulha do Forno|Bruxa do Musgo|Gaivota da Salina|Mãe Brannock|Sanguessuga da Cripta|'

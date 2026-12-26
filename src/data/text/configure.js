@@ -16,6 +16,7 @@ export const CONFIGURE_TEXT = Object.freeze({
   test_enemies_in_aoe: 'Targets Hit',
   test_party_hp_pct: 'Party Health',
   test_enemy_casting: 'Enemies Casting',
+  test_enemy_attacking: 'Enemy Attacking',
   test_in_fight: 'In Combat',
   test_target_weak: 'Target Is Weak to This',
   test_target_resists: 'Target Resists This',
@@ -58,6 +59,7 @@ export const CONFIGURE_TEXT = Object.freeze({
   /* WHOSE (a hero's role is src/shell/role-name.js's) */
   who_lowest: 'Lowest',
   who_self: 'This Hero',
+  who_ranged: 'Any Ranged Hero',
   under: '{pct}% Health',
   at_self: 'at This Hero',
   at_any: 'at Any Hero',

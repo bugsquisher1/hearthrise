@@ -23,7 +23,7 @@ import { toolTip } from '../work-bench.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
-import { KINDS, TRADES, WORK_BENCHES } from '../../../data/trades.js';
+import { TRADES, WORK_BENCHES } from '../../../data/trades.js';
 import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { workCategoryOf } from '../../../data/work-categories.js';
@@ -33,7 +33,7 @@ import { trainingOf } from '../../../data/training.js';
 import { jobListOf, askJobQuotes } from '../../../session/job-quotes.js';
 import { goldOf, heldOf, nameOf, shopOf } from '../../../session/item-sections.js';
 import { leaveAsks } from '../../armed-ask.js';
-import { shutWords, opensNow, startJobBlock } from '../../job-words.js';
+import { shutWords, startJobBlock } from '../../job-words.js';
 import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { tradeProgress } from '../skills.js';
 import { leadRow, answerLine } from '../work-jobs.js';
@@ -157,7 +157,7 @@ function tradeOf(st, view) {
   if (view.trade && TRADES[view.trade]) return view.trade;
   const job = st.jobs && st.jobs.job;
   if (job && job.trade && RACK.includes(job.trade)) return job.trade;
-  const open = st.list.rows.find((r) => opensNow(r) && RACK.includes(r.trade));
+  const open = st.list.rows.find((r) => r.quote && r.quote.ok && RACK.includes(r.trade));
   return open ? open.trade : RACK[0];
 }
 
@@ -166,8 +166,7 @@ function pickOf(st, view, shown) {
   const job = st.jobs && st.jobs.job;
   if (view.pick && shown.some((r) => r.id === view.pick)) return view.pick;
   if (job && shown.some((r) => r.id === job.recipe)) return job.recipe;
-  /* what the last hunt brought home comes first: the rats' meat before the shrimp of the start kit */
-  const open = shown.find((r) => opensNow(r) && !!(KINDS[r.kind] && KINDS[r.kind].alt)) || shown.find(opensNow) || shown[0];
+  const open = shown.find((r) => r.quote && r.quote.ok) || shown[0];
   return open ? open.id : null;
 }
 
@@ -266,8 +265,8 @@ export function patchIron(root, ctx, st0) {
   rows(root.querySelector('.wk-jobs'), shown, { key: (r) => r.id, build: (r) => jobHtml(doc, ctx.glyphs, r), patch: (li, r) => {
     const b = li.firstElementChild;
     text(b.querySelector('.wk-job-name'), goodsName(r.face, r.name));
-    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t(job.due ? 'bench.crew_done' : 'bench.running') : shutWords(cs, r) || (opensNow(r) ? whatOf(r.face) : r.quote ? '' : t('controls.loading')));
-    cls(b, 'is-shut', !!r.quote && !opensNow(r));
+    text(b.querySelector('.wk-job-line'), job && job.recipe === r.id ? t(job.due ? 'bench.crew_done' : 'bench.running') : shutWords(cs, r) || (r.quote && r.quote.ok ? whatOf(r.face) : r.quote ? '' : t('controls.loading')));
+    cls(b, 'is-shut', !!(r.quote && !r.quote.ok));
     cls(b, 'is-working', !!job && job.recipe === r.id);
     attr(b, 'aria-selected', String(r.id === pick));
   } });

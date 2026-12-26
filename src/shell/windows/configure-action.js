@@ -37,7 +37,7 @@ import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
 import { spendable } from '../widgets/vitals-hub.js';
-import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, valueIds, blankCondition, doorRule, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
+import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, valueIds, blankCondition, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
@@ -407,7 +407,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
       /* A slot with no condition yet, or still holding the last pick's own untouched, starts with its action's own, written
          on it: food at HP below 50%, drink at mana below 30%, a heal or a shield under its threshold, an area at two monsters
          (nothing hidden behind it). Conditions the player changed are theirs and stay (bar-draft.js conditionsAfterPick). */
-      d.conditions = doorRule(cs.live?.lessonDoor?.(), d.action) || conditionsAfterPick(d.conditions, was, d.action);
+      d.conditions = conditionsAfterPick(d.conditions, was, d.action);
     }
     else if (x === 'all') v.all = true;
     else if (x === 'find') {

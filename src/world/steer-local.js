@@ -232,6 +232,13 @@ export function createSteer(map, at, o = {}) {
       const k = advance(now);
       return { x, y, dir, diag, moving: !!leg, walked: walked + (leg ? leg.dist * k : 0), far: legs.length > 0 || walked >= 1 };
     },
+    /** Set it down at (px, py), anywhere on the ground, and step onto that tile: a hero drawn elsewhere (town-trips.js) goes on from where it is seen. */
+    setAt(px, py, now) {
+      const tx = Math.round(px), ty = Math.round(py), dist = Math.hypot(tx - px, ty - py);
+      x = px; y = py; legs = []; goal = null; held = null; walked = 0;
+      if (!dist) { rest(now); return; }
+      leg = { ox: tx, oy: ty, fx: px, fy: py, tx, ty, t0: now, ms: (1000 * dist) / speed, dist };
+    },
     /** How long the hero has stood still (0 while walking, and while keys are held). */
     restMs(now) {
       if (restSince === null) restSince = now;

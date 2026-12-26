@@ -1,5 +1,0 @@
-#!/bin/bash
-# ph1 DIR : a phone world played to the first report (dev shortcut)
-cd /home/user/blind; B='--think x --because dev'; PHONE=1 ./world site-dev $1 a | tail -2
-./press a "Create Hero" >/dev/null; ./play a click 132 101 $B >/dev/null; ./play a type Pip $B>/dev/null; ./press a "Sword and Shield">/dev/null; ./press a Play; sleep 5; ./pw a 3
-./till a "to heal in a fight" 35; ./pw a 5; ./till a "Spiders Ahead" 60; ./pw a 5; ./till a "Hunt summary|Leveled" 60; ./play a look | sed -n 2,60p | cut -c1-140; ./pw a 1; echo DONE

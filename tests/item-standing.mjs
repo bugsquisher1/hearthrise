@@ -179,7 +179,7 @@ async function pure(base) {
     const flame = { shield: ['flame_strike', 'rime_strike'], sword: ['kindled_edge', 'rimed_edge'] }, idol = { ...flame, scythe: ['shackle', 'tangle'], grimoire: ['slow_rot', 'kindling_page'] };
     /* sid: [the base its piece is, { weapon type: the abilities that start its rule }] */
     const STARTS = {
-      lurchers_collar: ['cobalt_necklace', { ranged: ['hunters_mark'] }], bannermans_pavise: ['mithril_shield', { shield: ['challenge'], javelin: ['pinning_throw'] }],
+      lurchers_collar: ['cobalt_necklace', { ranged: ['hunters_mark'] }], bannermans_pavise: ['mithril_shield', { shield: ['challenge', 'shield_throw'], javelin: ['pinning_throw'] }],
       bargemans_pole: ['maple_staff', { restoration: ['greater_mend', 'slow_water'] }], barrow_knights_blade: ['mithril_sword', { shield: ['power_strike', 'shield_bash'], sword: ['cross_cut', 'half_moon'] }],
       burnmasters_tally: ['cobalt_necklace', { grimoire: ['last_page'], destruction: ['fireball', 'hailfall'] }], charred_sabre: ['mithril_sword', flame], ferry_pennies: ['mithril_earrings', mend],
       fleshers_strop: ['mithril_belt', { ranged: ['precision_shot', 'barbed_arrow'], crossbow: ['siege_bolt'], javelin: ['impale', 'barbed_spear'], grimoire: ['ink_lash'] }], grave_guards_mail: ['mithril_platebody', shells],
@@ -190,7 +190,9 @@ async function pure(base) {
       coal_runners_bow: ['maple_bow', { ranged: ['flame_volley', 'rime_volley'] }], drovers_hat: ['mithril_helm', shells], floodwater_hatchets: ['practice_hatchets', { dual_axe: ['rend'] }],
       ledgehide_breeches: ['mithril_platelegs', { sword: ['parry'], javelin: ['shield_brace', 'hold_ground'] }], ossuary_helm: ['mithril_helm', { shield: ['frost_slam'] }], stable_trolls_maul: ['mithril_warhammer', { club: ['stagger'] }],
       teamsters_mitts: ['mithril_gauntlets', { shield: ['power_strike', 'shield_bash'], sword: ['lunge', 'press_on'], club: ['crack_plate'], javelin: ['finishing_throw'], scythe: ['long_cut', 'far_hook'] }], the_wood_book: ['mithril_shield', { destruction: ['frost_lance', 'ember_dart'] }],
-      klappas_club: ['klappas_club', { club: ['turning_cut'] }], troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
+      klappas_club: ['klappas_club', { club: ['turning_cut'] }], bellowsmouth_wand: ['willow_wand', { destruction: ['fireball', 'hailfall'] }],
+      hobbs_come_along: ['mithril_scythe', { scythe: ['reap'] }], sowers_regret: ['rune_scythe', { scythe: ['reap'] }], gatekeepers_answer: ['rune_javelin', { javelin: ['shield_brace', 'hold_ground'] }],
+      old_splinter: ['ember_javelin', { javelin: ['impale', 'barbed_spear'] }], next_of_kin: ['willow_grimoire', { grimoire: ['slow_rot', 'kindling_page'] }], hags_long_list: ['duskwood_grimoire', { grimoire: ['last_page'] }], troll_pickers_hooks: ['practice_hatchets', { dual_axe: ['gash'] }], wyvern_barb_crossbow: ['maple_crossbow', { crossbow: ['skewer', 'caltrops'] }],
     };
     const named = Object.values(SG.SIGNATURES).filter((s) => s.move).map((s) => s.id).sort().join();
     if (named !== Object.keys(STARTS).sort().join()) out.push('IS-6 the table and the Signatures that name an ability differ: ' + named);
@@ -248,8 +250,8 @@ async function pure(base) {
     const two = { base: 'iron_sword', slot: 'weapon', rarity: 'rare', traits: [{ id: 'file_breaker', rank: 3 }, { id: 'hasks_bargain', rank: 2 }] };
     const tip = TIP.tipHtml('iron_sword', { piece: two });
     const lines = tip.match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || [];
-    if (lines.length !== 2 || !lines[0].includes('<small>File Breaker III</small>+3.5% area damage when hitting 3+ enemies')
-      || !lines[1].includes('<small>Hask&#39;s Bargain II</small>+4.5% damage below 90% health, but +2.5% damage taken') || /\{(pct|gain)\}/.test(tip)) {
+    if (lines.length !== 2 || !lines[0].includes('<small>File Breaker III</small>+7% area damage when hitting 3+ enemies')
+      || !lines[1].includes('<small>Hask&#39;s Bargain II</small>+9.5% damage below 90% health, but +5% damage taken') || /\{(pct|gain)\}/.test(tip)) {
       out.push('IS-2 a Rare\'s card names its Traits as ' + JSON.stringify(lines));
     }
     if (/hw-tip-trait/.test(TIP.tipHtml('steel_sword', {})) || /hw-tip-trait/.test(TIP.tipHtml(sig, {})) || /hw-tip-trait/.test(TIP.tipHtml('iron_sword', { piece: { base: 'iron_sword', signature: sig } }))) {
@@ -258,7 +260,7 @@ async function pure(base) {
     /* (lane/d-tower-chests 2026-12-10) a plain item that always carries a Trait (a Tower weapon, traits.js fixedOn) names it on its card
        like a Rare does, so the chest's best find says what it is for */
     const fixed = (TIP.tipHtml('bierguard_sword', {}).match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || []);
-    if (fixed.length !== 1 || !fixed[0].includes('<small>Pruning Cut III</small>+3.5% damage vs targets below 50% health')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
+    if (fixed.length !== 1 || !fixed[0].includes('<small>Pruning Cut III</small>+7% damage vs targets below 50% health')) out.push('IS-2 a Tower weapon\'s card names its Trait as ' + JSON.stringify(fixed));
   }
   /* (lane/tower-trait-reads) a Tower weapon reads as the Rare it is, the way a Trait piece does: framed in the bag, named with its Trait and
      rank on every list (piece-words.js nameWithTraits: the pocket, the compare's worn side), "Rare" on its kind line and its worn slot; a
@@ -386,7 +388,7 @@ const MUTANTS = [
   ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of traitRules(opt.piece)) h +="],
   ['a plain item reads as no piece', 'src/shell/piece-words.js', "(typeof p === 'string' ? itemTraits(p) : ", "(typeof p === 'string' ? [] : "],
   ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],
-  ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', dec(shown.tradeGain[i]))", ''],
+  ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', dec(traitSizeOf(TRAITS[id]).gainShown[i]))", ''],
   ['a Signature reads as unsellable stock', 'src/shell/item-lore.js', '  if (!ITEMS[id] && Object.hasOwn(SIGNATURES, id)) {', '  if (false) {'],
   ['the frame is drawn over the icon', 'src/styles/hunt.css', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: relative; }', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: static; }'],
 ];

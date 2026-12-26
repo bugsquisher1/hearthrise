@@ -5,7 +5,6 @@
 //   node tests/job-whys.mjs              the guard
 //   node tests/job-whys.mjs --selftest   the proof: each planted fault must turn its arm red
 //
-//   JW-PART   goods for less than one batch still make what they can on a phone (job-quotes.js partListOf)
 //   JW-ROWS   every job the server can run (src/core/trades.js jobRecipes, the catalogue hr_trade_recipes is generated from) has a row in
 //             src/data/job-whys.js, and no row names a kind no job has
 //   JW-VOICE  each row is a Used For term, not a sentence (CLAUDE.md §11): no end stop, semicolon, em dash or colon, none of the hype words, under 48 characters
@@ -25,7 +24,6 @@ import { jobRecipes } from '../src/core/trades.js';
 import { WORK_CATEGORIES } from '../src/data/work-categories.js';
 import { TRADES } from '../src/data/trades.js';
 import { TRADE_ABOUT } from '../src/data/skill-guide.js';
-import { askJobQuotes, jobListOf, partListOf } from '../src/session/job-quotes.js';
 import { aboutHtml } from '../src/shell/windows/work-jobs.js';
 
 /** The faults in the category rows: [] when every trade sits in exactly one category and every id is unique. */
@@ -61,19 +59,6 @@ function aboutFaults(about = TRADE_ABOUT, recipes = jobRecipes(), html = aboutHt
     for (const v of verbs) if (!new RegExp('\\b' + v + '\\b').test(s)) out.push(t + ' does not name its ' + v + ' jobs: ' + s);
     if (!html(t).includes(s.slice(0, 20))) out.push(t + ' is not on the picked job\'s card');
   }
-  return out;
-}
-
-/** JW-PART: goods in hand for less than one batch still cook in the phone's Work window (played 2026-12-25: 6 Raw Rat Meat of a batch's 23 made nothing there). */
-async function partFaults(list = partListOf) {
-  const cs = { status: 'open', slot: 0, record: { version: 1 }, now: () => 1, read: (k) => (k === 'trade_jobs' ? { job: null } : null) };
-  const row = (id, order) => ({ id, name: 'Cook', face: 'roast_rat', trade: 'cooking', band: 0, inputs: { raw_rat_meat: 23 }, quote: { ok: false, error: 'short_inputs' }, order });
-  const open = { ok: true, lot: 1, max: 6, amount: 6, count: 6, made: 6, needs: { raw_rat_meat: 6 }, spent_ms: 30000 };
-  const body = { ok: true, version: 1, at: null, recipes: [row('rat_roast_b0', open), row('roast_b0', { ok: false, error: 'short_inputs', lot: 1 })] };
-  await new Promise((done) => { if (!askJobQuotes({ server: { rpc: async () => ({ ok: true, body }) } }, cs, true, done)) done(); });
-  const [some, none] = list(cs).rows, out = [];
-  if (!some || !some.quote.ok || some.quote.part !== 6) out.push('JW-PART six in hand of a batch of 23 reads ' + JSON.stringify(some && some.quote));
-  if (!none || none.quote.ok) out.push('JW-PART none in hand reads open: ' + JSON.stringify(none && none.quote));
   return out;
 }
 
@@ -122,14 +107,13 @@ if (process.argv.includes('--selftest')) {
     ['a trade no one explains', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: undefined })],
     ['a trade that hides a job that raises it', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: 'Woodcrafting turns logs into planks. Train it with Saw jobs' })],
     ['a card without the sentence', () => aboutFaults(TRADE_ABOUT, jobRecipes(), () => '')],
-    ['less than a batch in hand makes nothing', () => partFaults(jobListOf)],
     ['a cost from the wrong number', () => check(JOB_WHYS, jobRecipes(), (cs, r, a, p) => whyFacts(cs, Object.assign({}, r, { quote: r.quote && Object.assign({}, r.quote, { made: r.quote.made * 2 }) }), a, p))],
   ];
   let bad = 0;
-  for (const [name, run] of plants) { const red = (await run()).length > 0; console.log((red ? '  caught  ' : '  MISSED  ') + name); if (!red) bad++; }
+  for (const [name, run] of plants) { const red = run().length > 0; console.log((red ? '  caught  ' : '  MISSED  ') + name); if (!red) bad++; }
   process.exit(bad ? 1 : 0);
 }
-const fails = check().concat(await partFaults());
+const fails = check();
 for (const f of fails) console.log('  ✗ ' + f);
 console.log(fails.length ? 'job-whys: ' + fails.length + ' RED' : 'job-whys: green');
 process.exit(fails.length ? 1 : 0);

@@ -16,9 +16,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf, placesOf, tradeLevelOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { partListOf as jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
+import { jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
-import { startTradeJob, startTradeOrder, endTradeJob } from '../../session/trade-intents.js';
+import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { levelOf } from '../../session/character-sections.js';
 import { TRADES, KINDS } from '../../data/trades.js';
@@ -192,7 +192,7 @@ export function pickWords(cs, r, v) {
   if (!q.ok) return shutWords(cs, r);
   if (poorOf(q, v.purse)) return feeShort(cs, startGold(q));
   /* one short phrase, never two values on a dot: "8 m for 226 gp", "8 m, free" */
-  const time = q.lenMs !== null && Number.isFinite(q.lenMs) ? keep(leftWords(q.lenMs)) : '';
+  const time = q.lenMs !== null && Number.isFinite(q.lenMs) ? keep(hoursWords(q.lenMs)) : '';
   const cost = startGold(q), fee = keep(gold(cost));
   if (!time) return cost > 0 ? fee : t('work.jobs_free');
   return cost > 0 ? t('work.pick_time_fee', { time, fee }) : t('work.pick_time_free', { time });
@@ -346,7 +346,7 @@ export function inputWords(r) {
 export function quoteLine(cs, r, v) {
   if (v.job) return null;
   const q = r.quote;
-  const hours = q && q.ok && q.lenMs !== null ? leftWords(q.lenMs) : '';
+  const hours = q && q.ok && q.lenMs !== null ? hoursWords(q.lenMs) : '';
   /* a kit's hours are its goods over what a hunted hour burns of them (hourGoodsOf), never over a try's goods */
   const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;
   return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) : quoteWords(q, hours, perHour, r.face);
@@ -365,16 +365,16 @@ function patchRow(cs, li, r, sc, v) {
   const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);
-  const short = v.job || (q && q.part) ? null : shortOf(r, v.held);
+  const short = v.job ? null : shortOf(r, v.held);
   /* THE AMOUNT: the row's words and its Start are the picked count's server quote ("Loading…" while it is asked, the server's why if refused) */
   const s = startRowOf(cs, r);
   const said = saidOf(cs, s, v);
   /* an open row only; while a job runs it is unsaid and its room kept, as the quote's (no row moves under the press). Never off: a pick
      only asks a quote, and Start is what the server judges */
   const amt = li.querySelector('.hw-job-count'), box = li.querySelector('.hw-job-amt');
-  attr(box, 'hidden', q && q.ok && !q.part ? null : '');
+  attr(box, 'hidden', q && q.ok ? null : '');
   style(box, 'visibility', v.job ? 'hidden' : '');
-  if (amt && q && q.ok && !q.part) {
+  if (amt && q && q.ok) {
     attr(amt, 'max', String(q.count));
     /* never over a number the player is typing */
     if (li.ownerDocument.activeElement !== amt) prop(amt, 'value', String(s.picked ? s.picked.count : q.count));
@@ -524,7 +524,7 @@ function startRow(ctx, id, sc, repaint) {
   const r = w ? startRowOf(cs, w) : null;
   const v = { purse: goldOf(cs), job: s && s.job, off: list.off, why: startJobBlock(cs), offWhy: listWhyOf(list) };
   if (!r || !startable(r, v)) { if (sc.msg === t('work.job_starting')) sc.msg = ''; if (!(r && sayOff(sc, repaint, offWhyOf(v, saidOf(cs, r, v))))) repaint(); return; }
-  runIntent(sc, repaint, () => (r.quote.part ? startTradeOrder(ctx.account, cs, r.id, r.quote.part, startGold(r.quote)) : startTradeJob(ctx.account, cs, r.id, r.quote.count, startGold(r.quote))), t('work.job_starting'), (a) => startedSaid(sc, a), cs);
+  runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, startGold(r.quote)), t('work.job_starting'), (a) => startedSaid(sc, a), cs);
 }
 
 /** A START PRESSED OVER A COUNT NOT YET IN (QA pass 16 B, played: the first Start after typing a count only committed the number). The press

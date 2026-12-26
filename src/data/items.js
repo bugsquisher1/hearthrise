@@ -415,8 +415,6 @@ export const ITEMS={
     buff:{type:'gather_speed', magnitude:2, durationMs:180000}},
   /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): what Cooking makes of the two hunted meats. Each heals a quarter more than its band's fish
      (Cooked Shrimp 96, Cooked Trout 168), so a wolf hunt feeds the next one */
-  /* the Mill Cellar's and The Sewer's meat (Tyler 2026-12-25: "we can just make meat drop from the rats or something always"): a new party's first meal, a quarter over the Shop's shrimp */
-  roast_rat:             {n:'Roast Rat', icon:'🍖', v:2, heals:120, foodTier:1, foodClass:'healing'},
   roast_wolf:            {n:'Roast Wolf', icon:'🍖', v:2, heals:120, foodTier:1, foodClass:'healing'},
   bear_steak:            {n:'Bear Steak', icon:'🍖', v:2, heals:210, foodTier:2, foodClass:'healing'},
   goldgill:              {n:'Raw Goldgill', icon:'🐟', v:20, heals:132},
@@ -488,7 +486,6 @@ export const ITEMS={
   },
 
 
-  raw_rat_meat:     {n:'Raw Rat Meat',     icon:'🍖', v:2,  cookedFrom:null},
   raw_wolf_meat:    {n:'Raw Wolf Meat',    icon:'🍖', v:5,  cookedFrom:null},
   raw_bear_meat:    {n:'Raw Bear Meat',    icon:'🍖', v:15, cookedFrom:null},
   bronze_bar: {n:'Bronze Bar', icon:'🟫', v:25},
@@ -918,7 +915,7 @@ const RAW_DROPS = [
   'bone_chips', 'venom_sac', 'silk_thread', 'grave_dust', 'plague_ichor',
   'bear_pelt', 'bear_claw', 'dire_fang', 'shadow_pelt', 'razor_claw',
   'shadow_thread', 'void_chitin', 'death_steel', 'brute_plate',
-  'raw_rat_meat', 'raw_wolf_meat', 'raw_bear_meat',
+  'raw_wolf_meat', 'raw_bear_meat',
   /* the gems monsters carry for the jeweler (src/data/jewelry.js) */
   'road_carnelian', 'seam_jasper',
 ];

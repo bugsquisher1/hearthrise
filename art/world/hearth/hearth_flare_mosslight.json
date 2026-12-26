@@ -1,16 +1,16 @@
 {
   "id": "hearth_flare_mosslight",
-  "class": "vfx",
+  "class": "blaze",
   "style": "s1",
   "material": "light",
   "source": "hearth_flare_mosslight.png",
   "frame": [
-    55,
-    50
+    92,
+    84
   ],
   "anchor_px": [
-    25,
-    34
+    50,
+    65
   ],
   "footprint": [
     1,
@@ -27,11 +27,11 @@
     }
   ],
   "pixellab": {
-    "tool": "animate_image",
-    "image": "fd7867aa-b04e-496c-bdbe-ffdab6e75f56",
-    "seed": 22,
-    "cost": 2,
-    "source": "great_hearth firebox crop (112,196) 128x104, first = last frame"
+    "tool": "animate_image of an inpaint_image_pro_flash still (the flames) on the 2026-11-17 Hearth's firebox crop",
+    "image": "d1764a77",
+    "seed": 12,
+    "still": "aa2c98e5 (seed 9; alternate 6a2cde9a, seed 31)",
+    "source": "art/world-src/gen-2026-11-17/great-hearth (firebox-crop-128x128-at128-248, fire-still-s9-aa2c98e5, fire-anim-s12-d1764a77)"
   },
   "notes": "hearth_flare with its flame pixels (where it differs from hearth_flare_verdigris) re-poured onto the mosslight ramp by tools/world-art/hearth-flames.mjs; free recolour, no generation. Same placement as hearth_flare."
 }

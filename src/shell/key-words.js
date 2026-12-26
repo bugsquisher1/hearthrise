@@ -23,7 +23,7 @@ export const withoutKeys = (text) => String(text).replace(KEY, '').replace(t('co
  *  the new UI (?ui=iron), whose Inventory keeps the loot rules behind More in town and whose Hunts press reads Start Hunt. Pure. */
 /* The cards that send a hero into a hunt from the Hunts window: under the new UI its button reads Start Hunt, never Enter (copy-tonight QA #1). */
 const START = ['coach.iron_start', 'coach.iron_start_in'];   // out of the window, inside it
-const IRON_START = Object.freeze({ into_the_thicket: START, go_below: ['coach.iron_start_party', 'coach.iron_start_party_in'] });
+const IRON_START = Object.freeze({ to_the_cellar: START, into_the_thicket: START, back_down: START, go_below: ['coach.iron_start_party', 'coach.iron_start_party_in'] });
 const ironText = (card, inWin) => {
   if (card.id === 'loot_rules') return t('coach.loot_rules_iv');
   if (card.id === 'talent_point') return t('coach.iron_talents');   // Talents is a window of its own there, not a tab of Character

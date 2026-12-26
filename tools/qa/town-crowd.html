@@ -23,13 +23,16 @@ import { reachFrom } from '../../src/world/core/path.js';
 import { createCanvasBackend } from '../../src/world/render/canvas-backend.js';
 import { createTownCast } from '../../src/world/town-scene.js';
 import { WORLD_MAPS } from '../../src/data/world/maps/index.js';
-import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../../src/data/world/terrain.js';
+import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../../src/data/world/drawn.js';
 import { STATION_BY_ID } from '../../src/data/world/stations.js';
 import { TOWN_PRESENCE } from '../../src/data/town-presence.js';
 import { OUTFITS } from '../../src/data/hunt-outfits.js';
 import { WORN_SETS, MOUNT_SETS } from '../../src/data/world/atlas-sets.js';
 import { MOUNTS } from '../../src/data/mounts.js';
 import { BUILD } from '../../src/build-info.js';
+import { loadExtras } from '../../src/world/extras-door.js';
+
+await loadExtras();   // the painted ground, as the World has it before it opens
 
 const q = new URLSearchParams(location.search);
 const N = q.has('n') ? +q.get('n') : 40, SECONDS = +q.get('s') || 10, WALK = q.has('walk') ? +q.get('walk') : 25;

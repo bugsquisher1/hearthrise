@@ -11,7 +11,6 @@ function fileFor(id) { return String(id) + '.png'; }
 export const HEAD_DIR = 'assets/icons-bundle/pixel/heads/';
 /** The 30 live creatures. */
 export const HEAD_ART = Object.freeze([
-  'cellar_rat', 'grain_beetle', 'cellar_spider', 'gnawler',
   'rat', 'gray_wolf', 'brook_bear', 'kobold_tosher', 'culvert_bat', 'barn_spider', 'barn_wasp', 'briarcoat_wolf', 'carrion_crow', 'cistern_spider',
   'dire_gray', 'drain_rat', 'granary_rat', 'gray_whelp', 'grayjaw', 'hive_wasp', 'orchard_boar', 'rat_king', 'chief_coppercap', 'glade_poacher',
   'goblin_digger', 'goblin_scavenger', 'goblin_skulker', 'goblin_sluicer', 'hobgoblin_foreman', 'rook_poacher', 'slime', 'sump_slime', 'turncoat', 'walking_vine']);

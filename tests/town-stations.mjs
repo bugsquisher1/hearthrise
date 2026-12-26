@@ -67,7 +67,7 @@ let M;
 try {
   const [stations, plan, maps, mapc, path, terrain, bookm, sets, skills, gathering, windows, hunts, trades] = await Promise.all([
     'src/data/world/stations.js', 'src/data/world/town/plan.js', 'src/data/world/maps/index.js', 'src/world/core/map-compile.js',
-    'src/world/core/path.js', 'src/data/world/terrain.js', 'src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/skills.js',
+    'src/world/core/path.js', 'src/data/world/drawn.js', 'src/world/core/book.js', 'src/data/world/atlas-sets.js', 'src/data/skills.js',
     'src/data/gathering.js', 'src/data/shell-windows.js', 'src/data/hunts.js', 'src/data/trades.js'].map(imp));
   const budget = await imp('src/data/world/art-budget.js'), camera = await imp('src/world/core/camera.js');
   const manifests = {};
@@ -97,7 +97,8 @@ function check(S, editRow = null) {
   const map = M.mapc.compileMap(row, M.tables);
   const reach = M.path.reachFrom(map.mask, map.w, map.h, row.start);
   const exits = new Set(map.exits.map((e) => e.x + ',' + e.y));
-  const props = new Set(map.objects.map((o) => o.x + ',' + o.y));
+  /* a stair laid flat is stood on (the Great Hearth's lower steps, 2026-12-25) */
+  const props = new Set(map.objects.filter((o) => M.tables.sprites[o.id].class !== 'stair').map((o) => o.x + ',' + o.y));
   const seen = new Map();
   let total = 0;
   for (const s of S.STATIONS) {

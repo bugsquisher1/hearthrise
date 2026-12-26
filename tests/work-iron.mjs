@@ -512,10 +512,9 @@ async function checks(overrides, shots, opts) {
       await click(page, '.wk-busy-ask [data-hs-act="confirm-yes"]', 700).catch(() => {});
       const after = await row();
       if (ends().length !== 1 || ends()[0].p_early !== true || after.job !== 'ore_b0' || after.busy !== null || after.ask !== null || !after.start) fails.push('WK-14 the yes' + at + ' sent ' + JSON.stringify(ends()) + ' and left ' + JSON.stringify(after));
-      /* A FINISHED JOB IS COLLECTED BY ITSELF (town-poll.js settleDoneJob, 2026-12-25): no Collect to find, the goods land and the order is free */
-      job(s.env, true); await pushEnvelope(page, s); await page.waitForTimeout(700);
+      job(s.env, true); await pushEnvelope(page, s); await page.waitForTimeout(400);
       const due = await row();
-      if (ends().length !== 2 || ends()[1].p_early !== false || due.busy !== null || !due.start) fails.push('WK-14 a finished job' + at + ' sent ' + JSON.stringify(ends()) + ' and reads ' + JSON.stringify(due));
+      if (!lang && due.busy !== 'Finished|Cooked Shrimp||Collect') fails.push('WK-14 a finished job' + at + ' reads ' + JSON.stringify(due));
       if (errors.length) fails.push('WK-14 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
@@ -852,7 +851,7 @@ const MUTANTS = [
     ['WK-12 a small laptop\'s hunt opens on an order nobody can start', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'false'],
     ['WK-12 four materials run over the board', 'src/styles/iron-work.css', ' :is(.wk-in, .wk-out) { min-width: 0; width: 86px; }', ' .wk-none { width: 86px; }'],
     ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],
-    ['WK-12 jobs the hero cannot start are listed', 'src/shell/job-words.js', '!!r.quote && (r.quote.ok ||', '!!r.quote && (true ||'],
+    ['WK-12 jobs the hero cannot start are listed', 'src/shell/windows/work-iron/after.js', 'r.quote && r.quote.ok)', 'r.quote)'],
     ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
     ['WK-13 a picked job stays under the list\'s foot', 'src/shell/windows/work-iron/body.js', "b.scrollIntoView({ block: 'nearest' });", ''],
     ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],

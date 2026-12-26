@@ -1,0 +1,38 @@
+{
+ "bench_w": {
+  "job": "26451a8b-a5ba-4533-82f5-f2899a823e52",
+  "seed": 861,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A long heavy oak bench curved like the left part of a circle, its open side toward the right, thick planks, iron brackets, stone feet, worn smooth seat, no back. Pixel art prop for a dark fantasy MMORPG town, seen from high above at a three quarter top-down angle, one crisp dark outline, clear shades with hard edges, light from the upper left, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "bench_s": {
+  "job": "1d57c699-7c07-403b-8378-01899f3cdceb",
+  "seed": 862,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A long heavy oak bench gently curved like the bottom part of a circle, seen from behind and above, thick planks, iron brackets, stone feet, worn smooth seat. Pixel art prop for a dark fantasy MMORPG town, seen from high above at a three quarter top-down angle, one crisp dark outline, clear shades with hard edges, light from the upper left, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "brazier": {
+  "job": "666a03a1-7900-4fd8-b461-e2536d655517",
+  "seed": 863,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall black iron brazier standing on three clawed feet, a wide riveted bowl with brass rings, heaped with glowing red coals and a deep orange and red fire. Pixel art prop for a dark fantasy MMORPG town, seen from high above at a three quarter top-down angle, one crisp dark outline, clear shades with hard edges, light from the upper left, plain empty background.",
+  "status": "completed",
+  "usage": 5
+ },
+ "banner": {
+  "job": "622daed9-d775-4409-a9e7-8c8e65ab917b",
+  "seed": 864,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall dark oak pole with an iron crossbar, a long heavy dark blue cloth guild banner hanging from it with a plain gold border and torn swallow tail end, standing in a square stone foot. Pixel art prop for a dark fantasy MMORPG town, seen from high above at a three quarter top-down angle, one crisp dark outline, clear shades with hard edges, light from the upper left, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

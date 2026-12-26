@@ -19,11 +19,11 @@ import { loadFigures, edged, FRAME } from './figures.js';
 const ART = 'assets/ui/iron/door/';
 const FRAME_MS = 33, CALM_MS = 400;
 /* the banner's sheet: 24 frames of wind; where its cloth hangs, and where the forged name stands across it (its second row) */
-const BANNER = Object.freeze({ w: 60, h: 94, n: 24, x: 770, y: 354 });
-export const NAME_Y = 366;
+const BANNER = Object.freeze({ w: 60, h: 94, n: 24, x: 770, y: 338 });
+export const NAME_Y = 350;
 /** The notice board, in the square's art px. */
 export const BOARD = Object.freeze({ x: 969, y: 663, w: 46, h: 49 });
-const SMOKE = Object.freeze({ w: 80, h: 122, n: 16, x: 760, y: 220 });
+const SMOKE = Object.freeze({ w: 80, h: 122, n: 16, x: 759, y: 199 });
 const PUFFS = Object.freeze({ size: 50, w: [14, 18, 22, 26, 30, 34, 38, 42, 46, 50] });
 /* the scene's own paint: embers as they cool, the picked hero's gold, the pale edge under the pointer, the board's lit rim, a shadow */
 const paintOf = (doc) => ({ ember: ['--k-new', '--k-ember-3', '--k-ember-1'].map((n) => tokenOf(doc, n)), picked: tokenOf(doc, '--k-new'), hover: tokenOf(doc, '--k-map-bone'), board: tokenOf(doc, '--k-new'), shade: 'rgba(6,6,14,.45)' });
@@ -107,7 +107,7 @@ export function createScene(win, version) {
   function drawBreeze(g, now) {
     for (let i = 0; i < 24; i++) {
       const T = 19000, u = ((now + i * T / 24) % T) / T, k = Math.min(9, Math.floor(u * 10)), w = PUFFS.w[k];
-      const x = 812 + u * 250 + Math.sin(u * 9 + i) * 5, y = 326 + u * 74 + Math.sin(u * 6 + i * 1.7) * 9;
+      const x = 812 + u * 250 + Math.sin(u * 9 + i) * 5, y = 306 + u * 74 + Math.sin(u * 6 + i * 1.7) * 9;
       g.globalAlpha = Math.min(1, u * 7) * (1 - u) * 0.3;
       g.drawImage(art.puffs, k * PUFFS.size, 0, w, w, Math.round(x - w / 2) - view.x, Math.round(y - w / 2) - view.y, w, w);
     }
@@ -120,12 +120,12 @@ export function createScene(win, version) {
       g.drawImage(fire.image, at[0], at[1], w, h, x - view.x, y - view.y, w, h);
     };
     if (state.lit) put('hearth_fire', Math.floor(now / 125), FIRE[0], FIRE[1]);
-    else if (!state.cold) put('hearth_flare', Math.floor(now / 130) % 6, FIRE[0] + 4, FIRE[1] + 13);
-    if (burst) { const n = Math.max(0, Math.floor((now - burst) / 83)); if (n < 8) put('hearth_burn_sparks', n, FIRE[0] - 6, FIRE[1] - 4); else burst = 0; }
+    else if (!state.cold) put('hearth_fire_low', Math.floor(now / 140), FIRE[0], FIRE[1]);
+    if (burst) { const n = Math.max(0, Math.floor((now - burst) / 83)); if (n < 8) put('hearth_burn_sparks', n, FIRE[0] + 10, FIRE[1] + 35); else burst = 0; }
   }
   function drawEmbers(g) {
     if (sparks.length < (state.lit ? 16 : 5) && Math.random() < (state.lit ? 0.14 : 0.03)) {
-      sparks.push({ x: 785 + Math.random() * 32, y: 600, v: 0.25 + Math.random() * 0.35, s: Math.random() * 6, l: 60 + Math.random() * 110, a: 0 });
+      sparks.push({ x: 776 + Math.random() * 48, y: 588, v: 0.25 + Math.random() * 0.35, s: Math.random() * 6, l: 60 + Math.random() * 110, a: 0 });
     }
     sparks = sparks.filter((p) => {
       p.a++; p.y -= p.v;

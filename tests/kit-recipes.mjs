@@ -129,7 +129,7 @@ const ARMS = {
     const metal = ['ore', 'bar', 'temper_kit', 'fish', 'meal'];
     const want = {
       /* no arrowhead or arrow at band 0: its arrow is the free Bronze rung (12-targets 23.6), held below */
-      0: ['ore', 'meal', 'roast', 'rat_roast', 'log', 'fish', 'rune_stone', 'grain', 'bar', 'shaft', 'cut_stone', 'honing_stone', 'drink', ...runes],
+      0: ['ore', 'meal', 'roast', 'log', 'fish', 'rune_stone', 'grain', 'bar', 'shaft', 'cut_stone', 'honing_stone', 'drink', ...runes],
       1: ['ore', 'arrowhead', 'arrow', 'bolt', 'meal', 'roast', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit', ...runes],
       2: later3,
       3: later3,

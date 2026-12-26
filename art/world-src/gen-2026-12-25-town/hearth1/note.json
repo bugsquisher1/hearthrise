@@ -1,0 +1,38 @@
+{
+ "open-a": {
+  "job": "291a32c4-84d5-4f6b-ac3c-ff558cb1ce28",
+  "seed": 811,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The Great Hearth, the giant public fireplace a whole town gathers round. One enormous wide arched fire mouth fills the middle, three times as wide as a man is tall, with a big roaring fire of flat orange and yellow flames on huge split logs. Heavy warm tan and brown sandstone blocks, a massive curved keystone arch of paler stone round the mouth, two thick carved stone pillars either side topped with burning iron bowls. A broad tapering chimney rises behind with a dark slate cupola on top and a long deep red banner hanging down it. Low side wings with slate roofs hold stacked firewood on the left. A wide bare stone ledge on the right of the fire. Three broad worn steps in front lit orange by the fire. Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground.",
+  "status": "completed",
+  "usage": 25
+ },
+ "chapel-a": {
+  "job": "4b9a3609-1199-4a23-bc4b-dbf3e6881d44",
+  "seed": 821,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The Great Hearth, the heart of an old fortified town: a mighty fireplace built like a small chapel. A tall pointed arch opens on a huge blazing fire of flat orange and yellow flames. Two hooded stone figures, taller than a man, are carved into the pillars on both sides, holding the arch on their shoulders. Warm dark brown stone below, paler tan stone on the edges, a steep blue-grey slate roof with copper trim, one stout chimney with an iron cage cap, a long deep red banner over the arch. Neat piles of split logs under the left roof, black iron pots and tongs hung under the right one, a bare low stone table right of the fire. Wide half round steps in front, warm with firelight. Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground.",
+  "status": "completed",
+  "usage": 25
+ },
+ "open-b": {
+  "job": "db3c41dd-cba8-4e46-ae36-3bd951f91bba",
+  "seed": 812,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The Great Hearth, the giant public fireplace a whole town gathers round. One enormous wide arched fire mouth fills the middle, three times as wide as a man is tall, with a big roaring fire of flat orange and yellow flames on huge split logs. Heavy warm tan and brown sandstone blocks, a massive curved keystone arch of paler stone round the mouth, two thick carved stone pillars either side topped with burning iron bowls. A broad tapering chimney rises behind with a dark slate cupola on top and a long deep red banner hanging down it. Low side wings with slate roofs hold stacked firewood on the left. A wide bare stone ledge on the right of the fire. Three broad worn steps in front lit orange by the fire. Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground.",
+  "status": "completed",
+  "usage": 25
+ },
+ "chapel-b": {
+  "job": "9a2db124-a00b-4f5b-beaf-b8a13139a422",
+  "seed": 822,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The Great Hearth, the heart of an old fortified town: a mighty fireplace built like a small chapel. A tall pointed arch opens on a huge blazing fire of flat orange and yellow flames. Two hooded stone figures, taller than a man, are carved into the pillars on both sides, holding the arch on their shoulders. Warm dark brown stone below, paler tan stone on the edges, a steep blue-grey slate roof with copper trim, one stout chimney with an iron cage cap, a long deep red banner over the arch. Neat piles of split logs under the left roof, black iron pots and tongs hung under the right one, a bare low stone table right of the fire. Wide half round steps in front, warm with firelight. Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground.",
+  "status": "completed",
+  "usage": 25
+ }
+}

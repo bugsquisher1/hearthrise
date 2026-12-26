@@ -52,6 +52,9 @@ export function validate(rows = ABILITIES) {
     if (r.vsStatus !== undefined && !(r.vsStatus && Object.prototype.hasOwnProperty.call(STATUSES, r.vsStatus.status) && permille(r.vsStatus.pm, 1001, 3000) && landsBlow(r))) bad('vsStatus is { status, pm: 1001..3000 } on a row that lands blows');
     if (r.low !== undefined && !(r.low && permille(r.low.pct, 1, 99) && permille(r.low.pm, 1001, 3000) && landsBlow(r))) bad('low is { pct: 1..99 of the target\'s health, pm: 1001..3000 } on a row that lands blows');
     if (r.turnsMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.turnsMs) && r.turnsMs > 0 && r.turnsMs % step === 0 && landsBlow(r))) bad('turnsMs is whole sub-steps on a row that hits one monster');
+    if (r.keeps !== undefined && !(r.keeps === true && r.turnsMs)) bad('keeps is true beside turnsMs');
+    if (r.stunMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.stunMs) && r.stunMs >= STATUSES.stunned.durationMs && r.stunMs % step === 0)) bad('stunMs is whole sub-steps, at least a Stun, on a row that takes one monster');
+    if (r.tossMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.tossMs) && r.tossMs > 0 && landsBlow(r))) bad('tossMs is a time in the air on a row that hits one monster');
     if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, 3) && landsBlow(r))) bad('spreads is 1..3 tiles on a row that hits one monster');
     if (r.turns !== undefined && !(r.turnsMs && permille(r.turns, 2, 3))) bad('turns is 2..3 monsters beside turnsMs');
     if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');

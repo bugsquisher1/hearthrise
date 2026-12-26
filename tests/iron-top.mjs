@@ -172,8 +172,7 @@ async function townRule({ fails, open, shot, runs }) {
   await o.ctx.close();
 }
 
-const FOUR = (e) => { e.tally = TALLY; e.hunt.hunt_id = 'millrace_sewer';   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
-  const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'millrace_sewer', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
+const FOUR = (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
 async function huntRule({ fails, open, shot, runs }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: FOUR });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
@@ -668,7 +667,7 @@ async function detailsRule({ fails, open, shot }) {
 
 /* a phone draws no skin (ui-skin.js), and the strip is mounted once: its parts go back where the live strip made them */
 async function handRule({ fails, open }) {
-  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; e.hunt.hunt_id = 'millrace_sewer'; } }), p = o.page;
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; } }), p = o.page;
   if (!o.up || !(await wait(p, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar') && !!document.querySelector('.hi-dock-c'), GO, 8000))) { fails.push('IT-15 no hunt on screen'); await o.ctx.close(); return; }
   await p.waitForTimeout(900);
   const drag = async (from, to) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 }); await p.mouse.move(to.x, to.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(400); };
@@ -1365,6 +1364,7 @@ async function countRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { inTown(e); e.name = 'Dinah'; } });
   const p = o.page;
   if (!o.up || !(await wait(p, () => { const i = document.querySelector('.it-heroes .it-face > *'); return !!i && (i.localName !== 'img' || i.naturalWidth > 0); }, null, 8000))) { fails.push('IT-34 no portrait in the top bar'); await o.ctx.close(); return; }
+  await wait(p, () => !document.querySelector('.is-opening'), null, 6000);   // the sign-in's picture lies over the bar until the town's first frame (src/app/opening.js)
   await p.evaluate(() => document.fonts.ready);
   if (await p.evaluate(() => document.querySelectorAll('.it-heroes canvas').length)) fails.push('IT-34 a portrait in the top bar is a canvas');
   for (const size of [VIEW.viewport, NARROW[0]]) {
@@ -1379,13 +1379,15 @@ async function countRule({ fails, open, shot }) {
           const list = document.querySelector('.char-unit-heroes'), own = list.querySelector('.char-tab-row');
           [...list.children].slice(many).forEach((li) => li.remove());
           while (list.children.length < many) list.append(own.cloneNode(true));
-          return [...list.querySelectorAll('.char-tab')].map((b) => { const g = b.querySelector('.char-badge'); if (g.textContent !== says) g.textContent = says; g.classList.add('is-on');
-            const r = g.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b.querySelector('.char-tab-name')); return { x: r.left, y: r.top, w: r.width, h: r.height, name: t.getBoundingClientRect().left }; });
+          return [...list.querySelectorAll('.char-tab')].map((b) => { const g = b.querySelector('.char-badge'), kept = g.textContent === says && g.classList.contains('is-on'); if (g.textContent !== says) g.textContent = says; g.classList.add('is-on');
+            const r = g.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b.querySelector('.char-tab-name')); return { x: r.left, y: r.top, w: r.width, h: r.height, name: t.getBoundingClientRect().left, kept }; });
         }, [heroes, n]);
         await stage();
         await p.waitForTimeout(80);
         const was = await stage(), png = (await p.screenshot({ clip: { x: 0, y: 0, width: size.width, height: 80 } })).toString('base64'), now = await stage();
-        if (JSON.stringify(was) !== JSON.stringify(now)) continue;
+        /* a count the page took off since `was` is not in the picture (red one run in three on a busy machine, 2026-12-26) */
+        const at0 = (l) => JSON.stringify(l.map(({ kept, ...x }) => x));
+        if (at0(was) !== at0(now) || !now.every((x) => x.kept)) continue;
         got = await p.evaluate(async ([src, rows]) => {
           const img = new Image(); img.src = 'data:image/png;base64,' + src; await img.decode();
           const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
@@ -1430,7 +1432,7 @@ const MUTANTS = [
   ['IT-36 the picture of an available one is no press', 'src/shell/widgets/iron-equip.js', "go && { ...go, say })", 'null)'],
   ['IT-27 its window keeps the last name', 'src/shell/widgets/iron-equip.js', "  text(pane.querySelector('.ik-plate'), lastSlotName(p.of));", ''],
   ['IT-28 the frame says nothing of his Bleed', 'src/shell/widgets/iron-boss.js', "v.fell ? 0 : bleedOn(cs, null, v.monster)", '0'],
-  ['IT-28 a pointer on the World\'s mark says nothing', 'src/app/world-pane.js', 'personOf, onScene, onMark });', 'personOf, onScene });'],
+  ['IT-28 a pointer on the World\'s mark says nothing', 'src/app/world-pane.js', 'personOf, onScene, onMark, onFirst: drawn });', 'personOf, onScene });'],
   ['IT-28 its tooltip lies over the fight', 'src/shell/widgets/iron-bleed.js', '() => bleedTipHtml(n), false, true);', '() => bleedTipHtml(n));'],
   ['IT-28 the Bleed over, his frame keeps it', 'src/shell/widgets/iron-bleed.js', "else if (ev.type === 'status_off') w.on.delete(ev.t);", ''],
   ['IT-28 the World\'s tooltip stays as the mark goes', 'src/world/world-boot.js', '    if (pointer || marked) readMark();\n', ''],
@@ -1449,7 +1451,7 @@ const MUTANTS = [
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],
-  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu):not(:has(.hi-dock-g .is-menu [data-coach-ring])) .hs-launchers > .hs-pointer'],
+  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer'],
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],

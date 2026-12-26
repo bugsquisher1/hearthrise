@@ -53,7 +53,7 @@ const PLACE_FORMS = { w: 0, do: 1, z: 2 };
 /* The short word alone, for a place with no row ("w: Nowe Łowisko" reads, "w Nowe Łowisko" does not). */
 const LEADS = { w: 'tu: ', do: 'cel: ', z: 'łowisko: ' };
 /* someone a hero calls out */
-const PEOPLE = { 'Gryzoń': 'Gryzonia', 'Król Szczurów': 'Króla Szczurów', 'Wódz Miedziany Łeb': 'Wodza Miedzianego Łba', 'boss': 'bossa' };
+const PEOPLE = { 'Król Szczurów': 'Króla Szczurów', 'Wódz Miedziany Łeb': 'Wodza Miedzianego Łba', 'boss': 'bossa' };
 
 /* a monster whose English reads alike for one and for many ("Fordsunk"), beside its count on Tamsin's board */
 const MANY = { 'Topielec z Brodu': 'Topielce z Brodu' };

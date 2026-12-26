@@ -6,8 +6,8 @@
   "material": "native",
   "source": "mill_wheel.png",
   "frame": [
-    13,
-    42
+    11,
+    57
   ],
   "anchor_px": [
     0,
@@ -23,7 +23,7 @@
       "fps": 8,
       "loop": true,
       "dirs": {
-        "s": 14
+        "s": 19
       }
     }
   ],

@@ -1,0 +1,12 @@
+// src/world/extras.js — THE WORLD'S LATE HALF: the town's and homes' maps, the painted ground, the heroes' walks to Storage, the edge round a
+// hero. Asked for at sign-in with the town's art (prewarm.js) and in before the World opens (extras-door.js), so what a player waits for at the
+// sign-in screen stays small (tools/build-site.mjs SITE-10).
+import { TOWN_MAPS } from '../data/world/maps/town-maps.js';
+import { openTown } from './hunt-door.js';
+
+export { TOWN_MAPS };
+export { createStreetPaint } from './render/street-paint.js';
+export { createHeroRim } from './render/hero-rim.js';
+export { createTownTrips, createTripFeet } from './town-trips.js';
+
+openTown(TOWN_MAPS);

@@ -242,7 +242,7 @@ export const AWAY = {
   needs_gear_hunting: { one: '{count} herói está caçando com equipamento melhor na bolsa.', other: '{count} heróis estão caçando com equipamento melhor na bolsa.' },
   needs_gear_held: 'Não dá para equipar {items} durante uma caçada.',
   needs_gear_lower: 'Voltar para a caçada pode diminuir a Profundidade.',
-  needs_equipped: { one: '{count} melhoria será equipada em até um minuto. Sair da caçada antes disso cancela a troca.', other: '{count} melhorias serão equipadas em até um minuto. Sair da caçada antes disso cancela a troca.' },
+  needs_equipped: { one: '{count} melhoria será equipada em até um minuto.', other: '{count} melhorias serão equipadas em até um minuto.' },
   needs_equip: 'Equipar Melhorias',
   needs_regear: 'Equipar Melhorias e Caçar',
   regear_busy: 'Voltando para casa…',

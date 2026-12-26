@@ -1,7 +1,0 @@
-#!/bin/bash
-# chain LETTER [weapon place] : dev, Cellar by the clock, recruits, then each Havora step, printing the card shown after each press
-cd /home/user/blind; B="--think x --because dev"; L=$1
-c(){ echo "== $1"; ./play $L look | awk '/^Picture/{print} /Hide Tips|Got It|Next:/{print prev; print} {prev=$0}' | cut -c1-230; }
-./start $L $2; ./play $L wait 12 $B >/dev/null; ./press $L "Recruit Heroes"; ./press $L "Recruit 3 Heroes"; sleep 4; c report; ./press $L Close; sleep 1; c town
-./play $L click 1392 675 $B >/dev/null; ./press $L Next; ./press $L "Follow Road"; sleep 2; ./play $L look | grep -i "close" ; ./play $L key Escape $B >/dev/null; sleep 1; c after-talents
-./play $L key g $B >/dev/null; sleep 1; c work; ./press $L 20; ./press $L "Start Cooking"; sleep 3; c cooking; ./play $L key Escape $B >/dev/null; sleep 2; c after-work

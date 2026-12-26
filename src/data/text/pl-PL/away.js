@@ -247,7 +247,7 @@ export const AWAY = {
   needs_gear_hunting: '{count} [bohater poluje|bohaterów poluje|bohaterów poluje], a lepszy sprzęt leży w torbie.',
   needs_gear_held: 'Podczas polowania nie można założyć: {items}.',
   needs_gear_lower: 'Powrót na polowanie może zmniejszyć Głębię.',
-  needs_equipped: 'W ciągu minuty zostaną założone lepsze przedmioty: {count}. Wcześniejsze opuszczenie polowania to anuluje.',
+  needs_equipped: 'W ciągu minuty zostaną założone lepsze przedmioty: {count}.',
   needs_equip: 'Załóż ulepszenia',
   needs_regear: 'Załóż ulepszenia i poluj',
   regear_busy: 'Powrót do domu…',

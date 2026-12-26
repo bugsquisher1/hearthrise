@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SESSION_CONFIG } from './config.js';
 import { openJobOf } from './trade-sections.js';
-import { landTradeJob, endTradeJob } from './trade-intents.js';
+import { landTradeJob } from './trade-intents.js';
 import { partyMembershipOf } from './party-sections.js';
 import { huntOf } from './hunt-sections.js';
 import { tallyOf } from './tally-sections.js';
@@ -32,19 +32,17 @@ export function townAskDue(running, busy, lastAskMs, receivedAtMs, nowMs) {
  * tells no one: the record kept "done, Collect" with the goods, the XP and the bag from before. Every open hero whose job's end (the
  * server's own) has passed is re-read (one hr_load, no settle: its pointer is idle), each ask JOB_WAIT further from the last up to a
  * minute, until the record no longer holds that job. Returns true when it asked.
- * With the account, the first ask collects it (hr_trade_job_end, as the window's Collect; its answer is the whole character): the 13 seconds of the
- * first meal took up to two minutes to reach the bar (played 2026-12-25). A collect that brought nothing is followed by the reads above.
  */
-export function settleDoneJob(cs, account = null) {
+export function settleDoneJob(cs) {
   const job = cs && typeof cs.read === 'function' && typeof cs.load === 'function' ? openJobOf(cs) : null;
   const serverNow = job && typeof cs.serverNow === 'function' ? cs.serverNow() : null;
   if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;
-  return readAgain(JOBS, cs, job.id, account ? () => endTradeJob(account, cs, false) : null);
+  return readAgain(JOBS, cs, job.id);
 }
 const JOBS = new WeakMap();
 
 /* One more read of `cs` over `key` (the ended job, the ended day), kept in `asks`: each townPollMs further from the last, up to a minute. True when it asked. */
-function readAgain(asks, cs, key, first = null) {
+function readAgain(asks, cs, key) {
   let a = asks.get(cs);
   if (!a || a.key !== key) { a = { key, at: -Infinity, n: 0, busy: false }; asks.set(cs, a); }
   const now = typeof cs.now === 'function' ? cs.now() : Date.now();
@@ -52,8 +50,7 @@ function readAgain(asks, cs, key, first = null) {
   a.busy = true;
   a.at = now;
   a.n += 1;
-  const ask = first && a.n === 1 ? first : () => cs.load();
-  Promise.resolve().then(ask).catch(() => false).then(() => { a.busy = false; });
+  Promise.resolve().then(() => cs.load()).catch(() => false).then(() => { a.busy = false; });
   return true;
 }
 

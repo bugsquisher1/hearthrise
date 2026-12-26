@@ -33,8 +33,8 @@ import { plusLevelsOf } from './gear-level.js';
    piece (the server's `pieces`) takes a plain one only when its GEAR PART beats the piece's gear part AND Traits, in thousandths of a step:
    plain = item Level x the slot's weight (GEAR_STEPS.slotPm, twoHand's for a two-handed weapon: danger.js gearPartPm), as often as a hunt counts
    gear (POWER.groundGearPm: twice since 2026-12-25, where a Trait counts once); piece = its base's
-   + 1000 x each Trait's steps by rank (a trade: tradeSteps), capped at conditionalStepsMax (power-ledger.js). It must still beat the base
-   on the numbers below; a Trait is counted whole, so the pick keeps the Rare. A Signature or an unknown Trait is the player's call.
+   + 1000 x each Trait's steps by rank (a trade: tradeSteps), added up: its budget, half of what it lands while it holds (traitPower), since one
+   holds for a third to a half of a hunt. It must still beat the base on the numbers below. A Signature or an unknown Trait is the player's call.
    An item that always carries a Trait (a Tower weapon: fixedTraitsOf) is priced so, worn or in the bag, as hr_worn_traits_of (1071) plays
    it: a piece's Traits plus hr_piece_fixed's of every worn item. */
 const slotWeightPm = (slot, it) => (slot === 'weapon' && it && it.twoHanded === true
@@ -55,7 +55,7 @@ export function traitHelps(id, role) {
   if (row.raises === 'heal') return role === 'healer';
   return row.move === 'spell' ? role === 'mage' : row.move === 'ranged' ? role === 'ranger' || role === 'skirmisher' : role !== 'healer';
 }
-/* Traits' steps for `role`, capped, x 1000; null for one the steps do not price */
+/* Traits' steps for `role`, x 1000; null for one the steps do not price */
 function traitsPm(list, role) {
   let steps = 0;
   for (const x of list) {
@@ -64,7 +64,7 @@ function traitsPm(list, role) {
     if (!traitHelps(x.id, role)) continue;
     steps += (row.trade === true ? GEAR_STEPS.tradeSteps : GEAR_STEPS.traitSteps)[x.rank - 1];
   }
-  return Math.min(steps, GEAR_STEPS.conditionalStepsMax) * 1000;
+  return steps * 1000;
 }
 const carries = (id, role) => fixedTraitsOf(id).some((x) => traitHelps(x.id, role));
 /* a plain item's (or a bare slot's, 0) worth with the Traits it always carries */
@@ -303,7 +303,8 @@ function tradeOf(slot, cur, now, fits, worn, o, set) {
 /* THE +SKILL A ROLE FIGHTS WITH (`meleePlus` and its kin, special-attributes.js) stands in none of the numbers: a tank's Mossback Defense Cloak went off for the
    Focus Cloak of the same Level, by itself at a Start. Does `id` give up some of what `cur` has without standing at a higher item Level? */
 const SKILL_PLUS = Object.freeze({ tank: ['defensePlus', 'meleePlus'], melee_dps: ['meleePlus'], ranger: ['rangedPlus'], skirmisher: ['rangedPlus'], mage: ['magicPlus'], healer: ['magicPlus'] });
-const losesSkill = (id, cur, role) => (SKILL_PLUS[role] || []).some((k) => num(ITEMS[id][k]) < num(ITEMS[cur][k])) && itemLevelOf(ITEMS[id]) <= itemLevelOf(ITEMS[cur]);
+/* (a worn piece this page's catalogue doesn't hold, in a tab older than the item, has no skill to lose) */
+const losesSkill = (id, cur, role) => !!ITEMS[cur] && (SKILL_PLUS[role] || []).some((k) => num(ITEMS[id][k]) < num(ITEMS[cur][k])) && itemLevelOf(ITEMS[id]) <= itemLevelOf(ITEMS[cur]);
 
 /* one bag piece over another: better numbers (and, a Trait on either, no fewer steps), or more steps at the same numbers */
 const beats = (x, c, role) => !losesSkill(x.id, c.id, role) && (x.carries || c.carries
@@ -345,7 +346,7 @@ function bestFor(slot, worn, left, o, wasBare = false) {
   };
   const fits = [], at = new Map();
   for (const [id, n] of left) {
-    if (n < 1 || !goes(id) || (cur && losesSkill(id, cur, o.role))) continue;
+    if (n < 1 || !goes(id) || (curIt && losesSkill(id, cur, o.role))) continue;
     /* a Trait on either side: more steps than the worn one, the bag's own fixed Traits counted */
     const its = itemStepsPm(slot, id, o.role);
     if (its === null || ((traited || (!idle && carries(id, o.role))) && !enough(its))) continue;

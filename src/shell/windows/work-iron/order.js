@@ -51,7 +51,7 @@ import { skillWord, trainingRefusal } from '../../training-words.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { tipAttrs } from './tips.js';
 
-const PRESETS = Object.freeze([20, 100, 500]);
+const PRESETS = Object.freeze([100, 500, 1000]);
 const TYPING_MS = 400;
 const art = (file) => new URL('../../../../assets/ui/iron/work/' + file + '.png', import.meta.url).href;
 const GATHER = Object.freeze(['mining', 'woodcutting', 'fishing', 'farming']);

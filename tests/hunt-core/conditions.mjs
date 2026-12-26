@@ -69,7 +69,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (2624, the same day), then the attacks with a Counter: the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/2940-targets-in-range.sql';
+const METRICS_MIGRATION = 'supabase/migrations/3080-enemy-attacking.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -83,6 +83,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    and the Healer's Pestilence on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
 const BAR_MIGRATION = 'supabase/migrations/2860-axes-starting-bar.sql';   // Gash on the axes' (2026-12-25)
+const TANK_BAR_MIGRATION = 'supabase/migrations/3082-tank-starting-bar.sql';   // the tank's own rows, over them (Shield Throw, 2026-12-25)
 
 async function load(root) {
   const M = await loadCore(root);
@@ -453,6 +454,29 @@ const cases = {
     const vs = (id, metric) => M.cond.testSlot(inst, h, row, ab(id, [c(metric, 'eq', true)])).pass;
     if (!vs('ink_lash', 'target_resists') || vs('ink_lash', 'target_weak')) return 'Ink Lash at ' + stone + ', which resists magic, does not read as resisted';
     return vs('blood_ledger', 'target_resists') ? 'an ability that strikes nothing reads as resisted' : null;
+  },
+  /* ENEMY ATTACKING (owner 2026-12-25: "if enemy is attacking x character"): who the enemy is after, in the ability's reach; the attack goes to that enemy */
+  'whom-an-enemy-is-after': (M) => {
+    const h = hero(M, 1, 12, 3, { role: 'melee_dps', target: 10 }), tank = hero(M, 2, 13, 3, { role: 'tank' }), healer = hero(M, 3, 8, 3, { role: 'healer' });
+    const near = mon(M, 10, 0, 13, 4, { target: 2 }), on = mon(M, 11, 0, 9, 3, { target: 3 });
+    const inst = instOf(M, world(M, [h, tank, healer, near, on])), row = heroRow(M, { range: 1 });
+    inst.grid = openGrid(M); inst.heroes = { 1: row };
+    const is = (who, id = 'far_hook', u = h) => M.cond.testSlot(inst, u, row, ab(id, [c('enemy_attacking', 'eq', true, who)])).pass;
+    if (!is('ranged') || !is('healer') || !is()) return 'an enemy after the Healer does not read as one after a ranged hero';
+    if (is('self') || is('mage') || is('melee_dps')) return 'it reads as after a hero it is not after';
+    if (is('ranged', 'power_strike')) return 'a blow that reaches one tile answers for an enemy three away';
+    if (!is('ranged', 'iron_wall')) return 'an ability that strikes nothing asks for its reach';
+    on.target = 1; if (!is('self') || is('melee_dps')) return 'an enemy after the hero itself does not read as so';
+    on.target = 2; if (is('ranged')) return 'an enemy after the tank reads as after a ranged hero';
+    /* an off-tank holds what it pinned; a Stalker that broke off the tank's Challenge is after the Healer with that hold still running */
+    const off = hero(M, 4, 8, 4, { role: 'skirmisher' }); inst.world.units.push(off);
+    on.target = 4; if (!is('ranged')) return 'an enemy loose on the off-tank does not read';
+    on.holdMs = 4000; if (is('ranged')) return 'what the off-tank holds reads as loose';
+    on.target = 3; if (!is('ranged')) return 'one that broke off a hold does not read';
+    /* the cast goes to it, not to the one the hero fights */
+    const cx = { inst, u: h, h: row, slot: ab('far_hook'), aim: null, ally: null };
+    M.cond.holds(cx, c('enemy_attacking', 'eq', true, 'ranged'));
+    return cx.foe === on ? null : 'the attack is not aimed at the enemy after the Healer';
   },
   'priority-fallback': (M) => {
     const run = (hp) => {
@@ -1365,6 +1389,11 @@ const cases = {
     try { roles = readFileSync(join(M.root, VIEW_MIGRATION), 'utf8'); } catch { return VIEW_MIGRATION + ' is missing'; }
     let bars;
     try { bars = readFileSync(join(M.root, BAR_MIGRATION), 'utf8'); } catch { return BAR_MIGRATION + ' is missing'; }
+    let tank;
+    try { tank = readFileSync(join(M.root, TANK_BAR_MIGRATION), 'utf8'); } catch { return TANK_BAR_MIGRATION + ' is missing'; }
+    /* (the tank's rows are the last of the block: roles in order of their name) */
+    const others = between(bars, 'role-rules').split('\n').filter((l) => !l.startsWith("  ('tank',")).join('\n');
+    bars = '-- ⟦role-rules⟧\n' + others + (others.endsWith(',') ? '\n' : ',\n') + between(tank, 'tank-rules') + '\n-- ⟦/role-rules⟧';
     let acts;
     try { acts = readFileSync(join(M.root, 'supabase/migrations', ACTION_IDS_MIGRATION()), 'utf8'); } catch { return 'the hunt-sessions catalogue is missing'; }
     const from = { limits: truth, 'action-ids': acts, 'role-rules': bars, metrics: area };
@@ -1514,7 +1543,7 @@ const mutants = [
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Kindled Edge by default, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([slot('lunge'),", "  melee_dps: Object.freeze([NO_STORE('kindled_edge'), slot('lunge'),"], NO_STORE_ROW] },
   /* Rend stands on the axes' default set since the spell rule (lane/c-spell-rule 2026-11-21: the axes lost Power Strike and Cleave, Tyler 32-2 and 32-3) */
@@ -1542,13 +1571,13 @@ const mutants = [
   { name: 'Arcane Barrier can never fire (HP under 0%)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('arcane_barrier')", "slot('arcane_barrier', [{ metric: 'self_hp_pct', op: 'lt', value: 0 }])"]] },
   { name: 'a new style holds a slot that waits for nobody and never fires', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('power_strike', [{ metric: 'target_is_boss', op: 'eq', value: true }])]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('power_strike', [{ metric: 'target_is_boss', op: 'eq', value: true }])]),"]] },
   { name: 'monsters do not fill the diagonal tiles of the box', case: 'full-box', edits: [['src/core/hunt/roles.js', '  if (dx && dy && (!walkable(inst.grid, tx + dx, ty) || !walkable(inst.grid, tx, ty + dy))) return false;', '  if (dx && dy) return false;']] },
   { name: 'the smallest pick sets the pull (the rule before Tyler 10-20)', case: 'density-pull',
     edits: [['src/data/hunt-grounds.js', "  const lead = list.find((h) => h.lead === true)\n    || list", "  const lead = list.filter((h) => h.density > 0).sort((a, b) => a.density - b.density)[0]\n    || list"]] },
   { name: 'the lowest seat chooses, not the leader', case: 'density-pull', edits: [['src/data/hunt-grounds.js', "  const lead = list.find((h) => h.lead === true)\n    || list", "  const lead = list"]] },
   { name: 'the settle never hands the member its leader flag', case: 'density-pull', edits: [['src/core/member.js', ' density: h.density || 0, lead: h.lead === true,', ' density: h.density || 0,']] },
-  { name: 'the first packs spawn at the opening hero\'s pick alone', case: 'density-pull', edits: [['src/core/combat-sim.js', '            { entering: standing.length, density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw', '            { entering: standing.length, tier, monsters: monsOf(!!plan), ...(tw']] },
+  { name: 'the first packs spawn at the opening hero\'s pick alone', case: 'density-pull', edits: [['src/core/combat-sim.js', '            { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw', '            { tier, monsters: monsOf(!!plan), ...(tw']] },
   { name: 'respawns read every member\'s pick, smallest first (Andy 10-20, v0.2.20)', case: 'density-laps',
     edits: [['src/core/combat-sim.js', '        pickOf(members.filter((m) => !m.left && m.unitId !== null)));', '        Math.min(...members.filter((m) => !m.left && m.unitId !== null).map((m) => m.hero.density)));']] },
   { name: 'a full box walls the leader off the pull tile (no pull from the ring\'s edge)', case: 'density-laps',
@@ -1560,7 +1589,7 @@ const mutants = [
     edits: [['src/core/elements.js', '  if (!monster || !isElement(element)) return 1000;', "  if (element === 'poison' && monster && monster.elements && monster.elements.poison === 50) return 0;\n  if (!monster || !isElement(element)) return 1000;"],
       ['src/core/hunt/damage.js', '  const el = elementOn(target, element);\n', '  const el = elementOn(target, element);\n  if (el === 0) return { dmg: 0, absorbed: 0, killed: false };\n']] },
   { name: '[tank runes] Frost Slam on the tank\'s default bar (Tyler 2026-11-19: not on it)', case: 'area-moves-default',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
   { name: 'the Healer\'s Counter falls off its default bar', case: 'counter-default', edits: [['src/data/rule-subjects.js', "slot('spring_tide'), slot('clear_spring')]),", "slot('spring_tide')]),"]] },
   { name: 'a weapon type with two Counters', case: 'counter-default', edits: [['src/data/abilities.js', "ab({ id: 'harrow', n: 'Harrow', type: 'area',", "ab({ id: 'harrow', n: 'Harrow', type: 'area', counter: true,"]] },
   { name: 'the area moves fall off the default bars (the v0.2.127 P1)', case: 'area-moves-default',
@@ -1568,7 +1597,7 @@ const mutants = [
   { name: 'Flame Volley falls off the bow\'s default set again', case: 'default-rune-spells',
     edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", "slot('raking_shot', RAKING_WHEN),\n"]] },
   { name: 'the tank\'s default set casts Flame Strike (a rune spell to speed a lone tank, ruled out 2026-11-19)', case: 'default-rune-spells',
-    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('flame_strike'), slot('power_strike')]),"]] },
+    edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('shield_throw'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), slot('flame_strike'), slot('power_strike')]),"]] },
   { name: 'a Mark is read with no clock (a run-out Mark still holds)', case: 'roads-metrics', edits: [['src/core/hunt/conditions.js', 'int(t.markPm) > 0 && int(t.markUntil) > cx.atMs', 'int(t.markPm) > 0']] },
   { name: 'the last move is read off any lane for every slot', case: 'roads-metrics', edits: [['src/core/hunt/conditions.js', "cx.u.lastMove[row ? row.lane : 'any']", "cx.u.lastMove.any"]] },
   /* lane/moves-wave-3: my target's wind-up */
@@ -1576,6 +1605,9 @@ const mutants = [
   { name: 'any monster\'s wind-up reads as my target\'s', case: 'winding-up-metric', edits: [['src/core/hunt/conditions.js', 'target_winding_up: (cx) => { const t = foeTarget(cx);', "target_winding_up: (cx) => { const t = cx.inst.world.units.find((x) => x.alive && x.cast && sideOf(x) !== sideOf(cx.u));"]] },
   { name: 'a cast never writes the last move (no rotation)', case: 'roads-rotation-span', edits: [['src/core/hunt/abilities.js', '{ [row.lane]: row.id, any: row.id });', '{});']] },
   { name: 'the last move is not persisted (a settle cut forgets it)', case: 'roads-rotation-span', edits: [['src/core/hunt/abilities.js', ", ['lastMove', 'json'], ['openOn'", ", ['openOn'"]] },
+  { name: 'what an off-tank holds counts as loose', case: 'whom-an-enemy-is-after', edits: [['src/core/hunt/conditions.js', ' && !heldThere(m, t); };', '; };']] },
+  { name: 'the rule reads any hero', case: 'whom-an-enemy-is-after', edits: [['src/core/hunt/conditions.js', 'return !!t && named(t) &&', 'return !!t &&']] },
+  { name: 'the attack keeps the hero\'s own target', case: 'whom-an-enemy-is-after', edits: [['src/core/hunt/conditions.js', '!!foeWhere(cx, after)', 'engagedFoes(cx.inst, cx.u).some(after)']] },
   { name: 'a migration row drifts from the registry', case: 'sql-rows', edits: [['src/data/condition-metrics.js', "say: 'your target is a boss', value: 'bool', ops: Object.freeze(['eq'])", "say: 'your target is a boss', value: 'bool', ops: Object.freeze(['eq', 'ne'])"]] },
   { name: 'the start kit bar drifts from the server one', case: 'sql-rows', edits: [['src/data/start-kit.js', "startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 30)", "startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 35)"]] },
   { name: 'a store food is no slot item', case: 'sql-rows', edits: [['src/data/consumables.js', "    .map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price, b.partner)),", "    .filter(() => false).map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price, b.partner)),"]] },

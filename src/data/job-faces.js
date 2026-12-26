@@ -32,9 +32,7 @@ import { GEAR_STEPS } from './danger.js';
 export const STREAM_FACES = Object.freeze({ remains: Object.freeze(['bones', 'bones', 'bones', 'grave_dust', 'big_bones',
   'big_bones', 'big_bones', 'dragon_bones', 'big_bones']),
   /* the meat a band's bodies drop, the roast's raw good (trades.js KINDS.roast): gray wolves at band 0, the Brook Bear at band 1 */
-  meat: Object.freeze(['raw_wolf_meat', 'raw_bear_meat']),
-  /* ...and the rats' own, band 0 alone (the Mill Cellar, The Sewer) */
-  rat_meat: Object.freeze(['raw_rat_meat']) });
+  meat: Object.freeze(['raw_wolf_meat', 'raw_bear_meat']) });
 
 /** The item a hunted stream drops at `band` (null: none named). */
 export const streamFaceOf = (stream, band) => (STREAM_FACES[stream] && STREAM_FACES[stream][band]) || null;

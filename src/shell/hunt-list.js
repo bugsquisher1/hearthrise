@@ -87,12 +87,10 @@ export function huntRows() {
          exit, so the list, the advice and the summary's next ground never hold a Level the server would refuse it at. */
       hunt: g.hunt, name: h.name, theme: h.theme || '',
       band: shownBand(g.hunt),
-      endsAt: exitLevel(g, false), partyEndsAt: exitLevel(g, true),
+      endsAt: Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null,
       /* WHO MAY COME is the server's party size on every ground, never the ground's start tiles: two tiles read "up to 1 more"
          on the Thicket while the server walked in four (panel 2026-11-01; heroes past the tiles stand beside them). */
       heroes: PARTY.maxSize,
-      /* the tutorial's own hunt (the Mill Cellar's rooms): on the list and the map, never a pick anything recommends (Tyler 2026-12-25) */
-      tutorial: g.rooms === true,
       packs: g.pockets.length, packMin: Math.min(...sizes), packMax: Math.max(...sizes),
       respawnS: Math.round(g.respawnMs / 1000),
       boss: g.pockets.some((p) => p.spawns.some((s) => MONSTERS[s.monster] && MONSTERS[s.monster].boss === true)),
@@ -228,15 +226,14 @@ export function seatsOutgrown(r, party, level) {
   if (!r || !Number.isInteger(r.endsAt)) return [];
   const seats = party ? party.seats.map((s) => ({ name: s.name, level: s.seat === party.me ? level : s.level, me: s.seat === party.me }))
     : [{ name: '', level, me: true }];
-  const at = seats.length > 1 ? r.partyEndsAt : r.endsAt;
-  return seats.filter((s) => Number.isInteger(s.level) && s.level >= at);
+  return seats.filter((s) => Number.isInteger(s.level) && s.level >= r.endsAt);
 }
 
 /** Enter's off line for seatsOutgrown's heroes: "Ground outgrown at Level 5: Wren, Level 5", alone "Ground outgrown at Level 5, pick a harder one"; '' for nobody. Pure. */
 export function outgrownWords(r, seats, party) {
   if (!seats.length) return '';
   if (!party) return t('hunts.off_outgrown', { level: r.endsAt });
-  return t('hunts.off_outgrown_party', { level: r.partyEndsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
+  return t('hunts.off_outgrown_party', { level: r.endsAt, who: listWords(seats.map((s) => t('hunts.seat_lv', { name: s.name, level: s.level })), Infinity) });
 }
 
 /** "Under Level 16 (death risk): Sorrel (9), Oren (12)" or '' for nobody; on Careful and Steady, which fall back before a death, no death is
@@ -295,7 +292,7 @@ export function recommendation(levels, rows = huntRows(), pays = null) {
   if (!lv.length) return { row: rows[0] || null, said: false };
   const lo = Math.min(...lv), top = Math.max(...lv);
   const open = rows.filter((r) => !(Number.isInteger(r.endsAt) && top >= r.endsAt)), on = open.length ? open : rows;
-  const can = on.filter((r) => !r.tutorial && pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
+  const can = on.filter((r) => pays && Object.hasOwn(pays, r.hunt)), best = bestPaid(can, pays);
   if (best) {
     const enough = Math.max(...can.map((r) => pays[r.hunt])) * NEXT_BAND_PM;
     /* ...never DOWN to a ground it has outgrown too (lane/ladder-10-30, C-11): past Wickstead's band a four was sent back to the lower Sewer, whose band
@@ -331,7 +328,7 @@ export const FRESH_PM = 850;
 export function freshGround(levels, rows, pays, usual, hunted) {
   if (!hunted || !pays || !usual || !hunted.has(usual.hunt) || !Object.hasOwn(pays, usual.hunt) || !levels.length) return null;
   const lo = Math.min(...levels), top = Math.max(...levels), enough = pays[usual.hunt] * FRESH_PM;
-  return rows.filter((r) => !r.tutorial && !hunted.has(r.hunt) && r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt) && pays[r.hunt] * 1000 >= enough)
+  return rows.filter((r) => !hunted.has(r.hunt) && r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt) && pays[r.hunt] * 1000 >= enough)
     .sort((x, y) => pays[y.hunt] - pays[x.hunt] || y.band[0] - x.band[0] || (x.name < y.name ? -1 : 1))[0] || null;
 }
 /**
@@ -412,7 +409,6 @@ export function nextGroundFrom(hunt, advice, rows = huntRows()) {
  * then Enter" over the Thicket, picked for a Level 4 hero minutes from Level 5). `level`: the hero's own Level, the server's: the advice counts a Level
  * minutes away as reached (adviceLevel), and the Cellar is open until it IS reached. After a death the window opens on the recommendation itself.
  * A ground never hunted (`rec.fresh`) goes before both: the window opens on it until the hero has hunted there once, but never over a hunt still open.
- * `tasked`: a ground with an unfinished held task the hero's Level fits, or null: before the advice, which sent newcomers past the task they had just taken (2026-12-25).
  * `last`: { huntId, endReason } of the hero's latest hunt, or null. Null when there is no row at all.
  */
 export function openingPick(rec, list, last, coach = null, level = null) {
@@ -422,8 +418,6 @@ export function openingPick(rec, list, last, coach = null, level = null) {
   const open = (hunt, at = top) => list.find((r) => r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt));
   const named = coach ? open(coach, level) : null;
   if (named) return named;
-  const paid = tasked && !(last && last.endReason === 'died') ? open(tasked) : null;
-  if (paid) return paid;
   if (rec && rec.fresh && !(last && (last.endReason === null || last.endReason === 'died'))) return rec.fresh;
   const was = last && last.endReason !== 'died' ? open(last.huntId) : null;
   return was && advised && was.band[0] > advised.band[0] ? was : advised;

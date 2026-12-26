@@ -99,7 +99,7 @@ insert into public.hr_mold_parts (item_id, type, band, hunt_id, named) values
   ('gibbet_feather', 'vermin', 3, 'gallowgate', true), ('glowing_copper_fleck', 'raider', 1, 'coppercap_warrens', true), ('granary_whisker', 'vermin', 0, 'wickstead', true),
   ('gray_dewclaw', 'beast', 0, 'meadowbrook_thicket', true), ('grayjaw_whisker', 'beast', 0, 'meadowbrook_thicket', false), ('green_rivet', 'undead', 1, 'the_slake', true),
   ('hag_spade_head', 'elemental', 3, 'sallow_moss', true), ('hasks_coin', 'undead', 1, 'muster_barrows', false), ('hawthorn_sprig', 'plant', 0, 'quickthorn_maze', true),
-  ('hive_wasp_stinger', 'vermin', 0, 'wickstead', false), ('hobbs_salt', 'raider', 1, 'hobbs_fell', false), ('hurlers_splinter', 'raider', 1, 'hobbs_fell', true),
+  ('hive_wasp_stinger', 'vermin', 0, 'mill_cellar', false), ('hobbs_salt', 'raider', 1, 'hobbs_fell', false), ('hurlers_splinter', 'raider', 1, 'hobbs_fell', true),
   ('ice_shard', 'elemental', 1, 'the_icehouse', false), ('jackdaw_hoard', 'vermin', 0, 'bellstone_cut', true), ('kennel_tag', 'beast', 2, 'pyre_field', true),
   ('kiln_door_hinge', 'undead', 2, 'lime_kilns', false), ('knotted_tails', 'vermin', 0, 'millrace_sewer', false), ('kobold_scale', 'raider', 0, 'millrace_sewer', true),
   ('lamp_oil_flask', 'raider', 3, 'cobalt_delvings', true), ('ledger_leaf', 'undead', 1, 'hasks_ford', true), ('lime_ball', 'raider', 2, 'the_tanyards', true),
@@ -117,7 +117,7 @@ insert into public.hr_mold_parts (item_id, type, band, hunt_id, named) values
   ('smelters_tongs', 'raider', 1, 'greenfire_smelter', false), ('smolder_coal', 'elemental', 3, 'charwood', false), ('snare_wire', 'raider', 0, 'mosslight_glade', true),
   ('soldiers_badge', 'undead', 3, 'sallow_moss', true), ('soot_knot', 'elemental', 3, 'charwood', true), ('sowers_bag', 'raider', 2, 'ash_gardens', true),
   ('spitter_seed', 'plant', 2, 'ash_gardens', true), ('split_rosehip', 'plant', 0, 'quickthorn_maze', true), ('spore_sac', 'plant', 3, 'cobalt_delvings', true),
-  ('sticky_core', 'vermin', 0, 'millrace_sewer', false), ('sump_membrane', 'vermin', 0, 'millrace_sewer', true), ('toll_token', 'undead', 1, 'hasks_ford', false),
+  ('sticky_core', 'vermin', 0, 'mill_cellar', true), ('sump_membrane', 'vermin', 0, 'millrace_sewer', true), ('toll_token', 'undead', 1, 'hasks_ford', false),
   ('torn_company_badge', 'raider', 0, 'wickstead', false), ('urn_shard', 'undead', 1, 'muster_barrows', true), ('warrant_seal', 'undead', 2, 'pyre_field', false),
   ('whelp_milk_tooth', 'beast', 0, 'meadowbrook_thicket', true), ('wisp_glass', 'elemental', 3, 'sallow_moss', true), ('yew_plume', 'plant', 0, 'quickthorn_maze', false)
 on conflict (item_id) do update set type = excluded.type, band = excluded.band, hunt_id = excluded.hunt_id, named = excluded.named;
@@ -162,7 +162,7 @@ begin
   for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_mold_parts', 'hive_wasp_stinger'), ('hr_mold_parts', 'sticky_core')$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;

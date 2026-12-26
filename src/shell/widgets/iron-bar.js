@@ -151,7 +151,6 @@ function patchGroups(el, n, two) {
   n.plan.groups.forEach((g, k) => {
     const gp = el.querySelector('.hi-gp.is-' + 'lr'[k]), rows = gp.querySelector('.hi-rows'), label = t('ironhud.group_' + g.id);
     text(gp.querySelector('.hi-gh'), label);
-    gp.setAttribute('data-lanes', g.lanes.join(' '));   // where a tip's free slot is: a healer's damage abilities stand on the right (iron-coach.js ring)
     const cells = groupCells(g.at, n.plan.next, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
     if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
   });
@@ -427,7 +426,7 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
     const page = win.querySelector('.hi-add'), was = page.classList.contains('is-open');
     closePop(el);
     if (was) return;
-    fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).castCtx.bag, restores(NOW.get(el)), bankOf(cs));
+    fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).castCtx.bag, restores(NOW.get(el)));
     style(page, '--hi-was', win.querySelector('.hi-rules').offsetHeight + 'px');   // never shorter than the rules it takes the place of
     openLayer(el, 'pop', page, { doc: ctx.doc, go: hit, keeps: (n) => win.contains(n), onClose: repaint });
     repaint();

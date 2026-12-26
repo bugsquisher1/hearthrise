@@ -11,7 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { CONSUMABLES } from '../../data/consumables.js';
 import { settingsOf } from '../../session/hunt-sections.js';
-import { serverBar, sendBar, swapPlan, startConditions, strongFirst } from '../bar-draft.js';
+import { serverBar, sendBar, swapPlan, startConditions } from '../bar-draft.js';
 import { putOnBar } from '../bar-assign.js';
 import { belowOf } from '../bar-groups.js';
 
@@ -43,11 +43,10 @@ export function draftSet(cs, set) {
   return { ...set, slots: d.bar.map((w) => (w ? { ...w, count: counts.get(w.action.id) } : { empty: true })) };
 }
 
-/** Put `id` where its kind's rules read it: own stock before the shop's (bar-assign.js), the stronger first, a shop food or drink after the kind's last rule. The new bar, or null when it is full. Pure. */
+/** Put `id` where its kind's rules read it: own stock before the shop's (bar-assign.js), a shop food or drink after the kind's last rule. The new bar, or null when it is full. Pure. */
 export function withSupply(bar, id, rules) {
   const c = CONSUMABLES[id];
-  if (!c) return putOnBar(bar, id);
-  if (c.source !== 'store') { const on = putOnBar(bar, id); return on && strongFirst(on, id); }
+  if (!c || c.source !== 'store') return putOnBar(bar, id);
   const action = { type: 'consume', id }, last = rules.length ? rules[rules.length - 1] : -1;
   const after = bar.findIndex((w, i) => !w && i > last), free = after >= 0 ? after : bar.findIndex((w) => !w);
   if (free < 0) return null;

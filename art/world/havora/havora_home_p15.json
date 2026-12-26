@@ -2,7 +2,7 @@
   "id": "havora_home_p15",
   "class": "lot",
   "style": "s1",
-  "material": "stone",
+  "material": "native",
   "source": "havora_home_p15.png",
   "frame": [
     640,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "bd001665-3943-49e0-9581-7b3e4280385c",
-    "seed": 625,
-    "size": [
-      640,
-      320
+    "tool": "generate-image-v2",
+    "image": "a3577975-c0ec-45c6-a982-a5eb48b21a30",
+    "seed": 1022,
+    "references": [
+      "hearth3"
     ],
-    "cost": 25,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p15-b.png"
   },
   "notes": "Home P15 (plan x138-157 y80-87), the grandest waterfront estate: stone mansion, crest, formal box-hedge garden, iron railings."
 }

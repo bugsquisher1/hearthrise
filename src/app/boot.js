@@ -146,7 +146,7 @@ function startApp(win, site) {
   let watchers = [];   // the account's page-level watchers: the press acknowledgement, ?debug=live
   let pane = null;
   let strip = null;
-  let paneSeq = 0;
+  let paneSeq = 0, opening;
   let openAfter = null;
   let standing = null;   // the windows open on the hero being left, for the one shown next (world-pane.js)
   let creating = null;
@@ -171,7 +171,7 @@ function startApp(win, site) {
     if (creating) { creating.destroy(); creating = null; }
     if (reconnect) { reconnect.stop(); reconnect = null; }
     if (pane) { pane.destroy(); pane = null; }
-    standing = null;
+    standing = null; opening?.over();
     if (strip) { strip.destroy(); strip = null; }
     root.innerHTML = '';
   }
@@ -464,14 +464,8 @@ function startApp(win, site) {
     if (!strip) await loadGlyphs(win);   // the strip and the shell draw from the atlas: never mounted before it has run
     if (!account) return;
     if (!strip) {
-      clear();
-      root.className = 'app is-game'; again = null;
-      const nav = doc.createElement('nav');
-      const main = doc.createElement('main');
-      main.className = 'game';
-      root.appendChild(nav);
-      root.appendChild(main);
-      strip = G.mountCharacterStrip(nav, { account, alerts, glyphs: () => win.HR_GLYPHS || {}, soon: () => soon });
+      opening = G.openGame(win, root, clear); again = null;   // ./opening.js
+      strip = G.mountCharacterStrip(opening.nav, { account, alerts, glyphs: () => win.HR_GLYPHS || {}, soon: () => soon });
     }
     await showPane();
   }
@@ -490,7 +484,7 @@ function startApp(win, site) {
     if (typeof cs.whenCurrent === 'function') await cs.whenCurrent();
     if (seq !== paneSeq || acc !== account) return;
     if (pane) { standing = pane.standing(); pane.destroy(); pane = null; }
-    const p = await G.mountWorldPane(main, cs, { screen: root, account: acc, alerts, goTo, standing,
+    const p = await G.mountWorldPane(main, cs, { screen: root, account: acc, alerts, goTo, standing, opening,
       peers: () => (acc ? acc.characters() : [cs]) });
     if (seq !== paneSeq) { p.destroy(); return; }
     standing = null;

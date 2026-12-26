@@ -162,7 +162,7 @@ export function drawTavern(host, doc, lively) {
   if (lively) fireworks(host, doc, w, h);
   const over = (draw) => { const c = pxCanvas(w, h, draw); c.classList.add('ti-live', 'ti-layer'); host.appendChild(c); };
   over((r, x) => theRoom(r, x, w, h, lively));
-  const fire = strip(IMG.hf_base, 64, 8, L - 1, fl - 62, 8);
+  const fire = strip(IMG.hf_grate, 64, 8, L - 1, fl - 62, 8);
   if (fire) { fire.classList.add('is-grate'); host.appendChild(fire); }
   person(host, 'folk_market_woman', 'idle', 's', BX + 36, fl - 13, 0);
   over((r, x) => theBar(r, x, BX, fl));

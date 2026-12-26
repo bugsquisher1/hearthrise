@@ -27,7 +27,7 @@ const SPRITES = {
   crane: ['havora', 'havora_hand_crane'], oven: ['havora', 'havora_bread_oven'], plaque: ['havora', 'havora_weighhouse_plaque'], rope: ['havora', 'havora_rope_coil'],
   wh_staked: ['havora', 'havora_weighhouse_staked'], wh_footings: ['havora', 'havora_weighhouse_footings'], wh_framed: ['havora', 'havora_weighhouse_framed'],
   wh_walled: ['havora', 'havora_weighhouse_walled'], wh_finished: ['havora', 'havora_weighhouse_finished'],
-  greath: ['hearth', 'great_hearth'], ghspark: ['hearth', 'hearth_burn_sparks'], hf_base: ['hearth', 'hearth_fire'], hf_cinnabar: ['hearth', 'hearth_fire_cinnabar'], hf_quicklime: ['hearth', 'hearth_fire_quicklime'], hf_borax: ['hearth', 'hearth_fire_borax'],
+  greath: ['hearth', 'great_hearth'], ghstair: ['hearth', 'hearth_stair'], hf_grate: ['hearth', 'hearth_fire_grate'], ghspark: ['hearth', 'hearth_burn_sparks'], hf_base: ['hearth', 'hearth_fire'], hf_cinnabar: ['hearth', 'hearth_fire_cinnabar'], hf_quicklime: ['hearth', 'hearth_fire_quicklime'], hf_borax: ['hearth', 'hearth_fire_borax'],
   hl_cinnabar: ['hearth', 'hearth_flare_cinnabar'], hl_quicklime: ['hearth', 'hearth_flare_quicklime'], hl_borax: ['hearth', 'hearth_flare_borax'],
   vigilfire: ['morrow', 'mh_vigil_brazier'], watchfire: ['morrow', 'ox_watch_brazier'], bedrolls: ['morrow', 'mh_vigil_bedrolls'], shrine: ['morrow', 'ox_wayside_shrine'], vigilwood: ['morrow', 'mh_vigil_wood'],
   harrycart: ['morrow', 'mh_harrys_cart'], orepile: ['morrow', 'ox_ore_basket_pile'], kegs: ['morrow', 'mh_kegs'], milestone: ['morrow', 'ox_mile_stone'],

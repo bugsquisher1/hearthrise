@@ -43,7 +43,6 @@ export const OPENED_BY = (() => {
   const m = new Map();
   for (const r of THE_PATH) for (const w of r.opens) { if (!m.has(w)) m.set(w, []); m.get(w).push(r.id); }
   for (const [w, id] of Object.entries(EXTRA)) m.set(w, [id]);
-  m.get('skills-trade').push('party_ready');   // the first meal is cooked before The Sewer (The First Adventure, chapter 2)
   return m;
 })();
 

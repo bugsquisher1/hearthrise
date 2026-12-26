@@ -1,2 +1,0 @@
-#!/bin/bash
-cd /home/user/blind; ./play $1 eval "$2"

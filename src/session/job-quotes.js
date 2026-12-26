@@ -292,13 +292,6 @@ export function jobListOf(cs) {
     : { loading: !(h && h.off), off: true, why: h ? h.why : null, rows: [], last: null, stock: {}, use: {}, work: null };
 }
 
-/** The same list for the window that starts whole batches (a phone's Work, ../shell/windows/work-jobs.js): a row whose goods in hand make less than one batch
-    is quoted by its order, `part` the amount its Start sends (played on a phone, 2026-12-25: 6 Raw Rat Meat of a batch's 23 could not be cooked). */
-export function partListOf(cs) {
-  const list = jobListOf(cs), part = (r) => !!r.quote && !r.quote.ok && r.quote.error === 'short_inputs' && !!r.order && r.order.ok;
-  return list.rows.some(part) ? { ...list, rows: list.rows.map((r) => (part(r) ? { ...r, quote: { ...r.order, fee: 0, part: r.order.amount } } : r)) } : list;
-}
-
 /** A refused start's own fresh quote: the row's, whole, in place of the one the press was made on. A picked amount goes with it: the
     player reads the fresh whole quote and picks again. */
 export function replaceQuote(cs, recipe, quote) {

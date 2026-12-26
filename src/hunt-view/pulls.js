@@ -4,11 +4,13 @@
 // tiles between tell it from a step on foot: more than one, or one that brought it beside the monster it threw at. Pure, display only.
 import { ABILITIES } from '../data/abilities.js';
 import { PULL_SLIDE_MS } from '../data/world/motion.js';
+import { bigSteps, holdBlows } from './big-moves.js';
 
 /** Marks, in place, each step of `track` that a pull in `events` made: its `pull`, and the slide's own `dur`. A step the monster took on its own feet
     in the same instant is dropped: the timeline keeps one step per unit and instant (T2), and where it ended is where the chain left it.
-    `stood`: unit -> { x, y }, where each stood before this track. */
+    `stood`: unit -> { x, y }, where each stood before this track. A leap's and a gather's steps are timed, and their blows held, by big-moves.js. */
 export function markPulls(track, events, stood) {
+  const big = bigSteps(events);
   const at = new Set(events.filter((e) => e.type === 'status_on' && e.status === 'pulled').map((e) => e.t + ':' + e.atMs));
   const threw = new Map(events.filter((e) => e.type === 'cast' && ABILITIES[e.ability] && ABILITIES[e.ability].hooks).map((e) => [e.u + ':' + e.atMs, e.t]));
   const off = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -20,10 +22,14 @@ export function markPulls(track, events, stood) {
     const was = before(s.u, i), foe = before(threw.get(k), i);
     if (was && (off(s, was) > 1 || (foe && off(was, foe) > 1 && off(s, foe) <= 1))) at.add(k);
   }
+  for (const s of track) if (big.has(s.u + ':' + s.atMs)) at.add(s.u + ':' + s.atMs);
   for (let i = track.length - 1; at.size && i >= 0; i--) {
     const s = track[i], k = s.u + ':' + s.atMs;
     if (!at.has(k)) continue;
     if (track.some((o, j) => j > i && o.pull && o.u === s.u && o.atMs === s.atMs)) track.splice(i, 1);
-    else { s.pull = true; s.dur = PULL_SLIDE_MS; }
+    else { s.pull = true; s.dur = PULL_SLIDE_MS; Object.assign(s, big.get(k)); }
   }
+  /* where unit `u` stands at `atMs`: a batch runs on for seconds after a cast, and its last step is not where the cast found anyone */
+  const at0 = (u, atMs) => { let j = track.length - 1; while (j >= 0 && (track[j].u !== u || track[j].atMs > atMs)) j--; return j >= 0 ? track[j] : stood && stood.get(u); };
+  holdBlows(events, at0);
 }

@@ -347,7 +347,7 @@ export const AWAY_TEXT = Object.freeze({
   needs_gear_hunting: { one: '{count} hero is hunting with better gear in the bag.', other: '{count} heroes are hunting with better gear in their bags.' },
   needs_gear_held: '{items} can\'t be equipped during a hunt.',
   needs_gear_lower: 'Returning to the hunt can reduce its Depth.',
-  needs_equipped: { one: '{count} upgrade will be equipped within a minute. Leaving the hunt first cancels it.', other: '{count} upgrades will be equipped within a minute. Leaving the hunt first cancels them.' },
+  needs_equipped: { one: '{count} upgrade will be equipped within a minute.', other: '{count} upgrades will be equipped within a minute.' },
   needs_equip: 'Equip Upgrades',
   needs_regear: 'Equip Upgrades and Hunt',
   /* ...while it runs: {s} the seconds to the server's leave instant */

@@ -615,13 +615,12 @@ async function nodeRules(M) {
     // once a minute) with real latency. The session asks before the seeds run out: no frame waits for them,
     // and it asks at most about twice as often as the ordinary poll.
     const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
-    for (const mi of mis) mi.huntId = 'millrace_sewer';   // a party's Cellar is one boss room behind a lesson's door (2026-12-25)
     let frames = 0, dry = 0, asks = 0;
     await playLive(M, LM, book, mis, 120000, ({ s, cs, T0 }) => {
       if (s < T0 + 2000) return;
       frames++;
       if (cs.live.stalled()) dry++;   // a prediction that ran and then ran out of seeds
-    }, { hunt: 'millrace_sewer', viewer: 'a', otherFirst: true, latencyMs: 850, seedless: (n) => { asks = n + 1; return 'SNNSSSSNSNNSSSNSNN'[n % 18] === 'N'; } });
+    }, { viewer: 'a', otherFirst: true, latencyMs: 850, seedless: (n) => { asks = n + 1; return 'SNNSSSSNSNNSSSNSNN'[n % 18] === 'N'; } });
     const cap = Math.ceil((120000 / M.CFG.SESSION_CONFIG.huntPollMs) * 2) + 4;
     console.log(`  LV-11 half the answers seedless, 850 ms latency: ${frames} frames, ${dry} with the prediction out of seeds, ${asks} asks in 120 s (cap ${cap})`);
     ok('LV-11', frames > 0 && dry === 0, `the prediction ran out of seeds for ${dry} of ${frames} frames (the hunt stood still, then caught up)`);
@@ -678,10 +677,8 @@ async function nodeRules(M) {
     // (2,345) and 106 (2,235); 88 s has the widest margin (a window 4 tiles off, 1 unit forgotten).
     // 177.5 s SINCE THE NEW ABILITIES (v0.3.44): the join forgot nothing at 36-160 s. Scanned every 2.5 s to 240 s: 175-180 s is one plateau (a window 5
     // tiles off, 1 unit forgotten, settled 2,285 ms).
-    // 72 s SINCE THE NEW CELLAR (2026-12-25, a party's is one boss room): scanned every 8 s to 164 s, 68-76 s is one plateau (a window 3.2 tiles off, 1 unit
-    // forgotten, settled 2,234 ms).
     const delay = M.CFG.SESSION_CONFIG.liveDelayMs, ask = M.CFG.SESSION_CONFIG.liveAskMs, ease = M.CFG.SESSION_CONFIG.liveEaseMs, LAT = 850;
-    for (const [tag, back, quiet] of [['first ask a commit', 72000, 15000], ['first ask a start point', 53000, 0]]) {
+    for (const [tag, back, quiet] of [['first ask a commit', 177500, 15000], ['first ask a start point', 53000, 0]]) {
       const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
       const SW = [LIVE_H.T0 + 30000, LIVE_H.T0 + back];
       const r = { first: null, snapOff: null, liveAt: null, easeEndAt: null, easeTiles: 0, step: 0, speed: 0, speedPlay: 0, unnamed: 0, windowOff: 0, forgot: 0, deadSeen: 0, stood: 0, stoodIds: new Set() };
@@ -1426,7 +1423,7 @@ async function nodeRules(M) {
     const START = 30;
     const heroes = () => {
       const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
-      mis.forEach((mi, i) => { mi.huntId = 'millrace_sewer'; mi.hero = LM.SPAWN.heroSetup({ weaponType: i ? 'hammer' : 'shield', options: {}, bar: [
+      mis.forEach((mi, i) => { mi.hero = LM.SPAWN.heroSetup({ weaponType: i ? 'hammer' : 'shield', options: {}, bar: [
         { action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' },
         { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 90 }], join: 'and' }], partyRoles: ['tank', 'melee_dps'], leaveTogether: true, lead: i === 0 }); });
       return mis;
@@ -1471,7 +1468,7 @@ async function nodeRules(M) {
       for (const [k, moved] of [['hp', bar && bar.hp < bar.maxHp && v.hp < bar.maxHp], ['food', food && food.qty < START]]) if (moved && first[k] === undefined) first[k] = cs.now();
       if (first.row === undefined && M.HUDP.heroNow(cs, { supplies: [], waste: 0, balance: 0 }).supplies.some((x) => x.item === 'cooked_shrimp' && x.count > 0)) first.row = cs.now();
       rows = since; cost = v.mana;
-    }, { hunt: 'millrace_sewer', env: unsaved, clears: true });
+    }, { env: unsaved, clears: true });
     const stats = cs.liveStats();
     const late = (k, ev) => (first[k] === undefined || seen[ev] === undefined ? null : first[k] - seen[ev]);
     console.log('  LV-43 units named ' + named + ' ms after the first swing; hit -> HP ' + late('hp', 'hit') + ' ms, eat -> food ' + late('food', 'eat') + ' ms, eat -> supplies row ' + late('row', 'eat') + ' ms, cast -> mana ' + late('mana', 'cast')
@@ -1490,7 +1487,7 @@ async function nodeRules(M) {
     }
     /* BROWSER CLOSED: the same two heroes settled in ONE go to the prediction's own instant hold the mana and the bag the HUD showed there */
     const at = cs.live.nextAt() - LM.CB.tickMs, mis = heroes();
-    const closed = LIVE_H.server(LM, mis, { hunt: 'millrace_sewer' });
+    const closed = LIVE_H.server(LM, mis);
     closed.commit(at);
     const world = LM.WS.decodeStored(JSON.parse(closed.inst.world));
     const g = cs.live.gainsSince(LIVE_H.T0), shown = g.playedAt(closed.inst.settled_to_ms) || { heroes: {}, used: {} };
@@ -1717,7 +1714,7 @@ async function nodeRules(M) {
     // every switch; the scene must be the character's, so a monster drawn dead before the switch is never
     // drawn standing after it, no corpse plays its fall a second time, and a corpse that has not lain its time
     // still lies on the way back (a new scene forgot the deaths it played: the restart's a17 rule hid them all).
-    const SW = [LIVE_H.T0 + 37800, LIVE_H.T0 + 39300];   // a corpse from 37.4 s still lies on the return (it lies 3 s)
+    const SW = [LIVE_H.T0 + 39500, LIVE_H.T0 + 41000];   // a corpse from 39.1 s still lies on the return (it lies 3 s)
     const fell = new Map();   // unit -> 'before' | 'after': first drawn dead before or after the switch
     const lies = new Map();   // unit -> { anim, frame, dir } last drawn dead
     const firstDead = new Map();   // unit -> the frame it was first drawn dead
@@ -2600,7 +2597,7 @@ const MUTANTS = [
   /* LV-43 (QA pass 11 B): the HUD before the first save */
   ['the hero\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit: int(hero.unit) ?? (bool(h.ended) ? null : livesOf(cs).find((x) => x.self)?.unit ?? null),', 'unit: int(hero.unit),', /^LV-43: the HP orb/],
   ['a mate\'s unit waits for the first save (LV-43)', 'src/session/hunt-sections.js', 'unit ?? livesOf(cs).find((y) => y.seat === seat)?.unit ?? null;', 'unit ?? null;', /^LV-43: a mate's row/],
-  ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'now?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
+  ['mana waits for the save (LV-43)', 'src/session/character-sections.js', 'liveHeroOf(cs, hero.unit)?.mana ?? hero.mana', 'hero.mana', /^LV-43: (the mana moved|mana read)/],
   ['a mate\'s mana waits for the save (LV-43)', 'src/shell/widgets/party-panel.js', '{ ...was, unit, ...liveHeroOf(cs, unit) };', '{ ...was, unit };', /^LV-43: (mana read|the mateMana moved)/],
   ['the prediction keeps no hero between swings (LV-43)', 'src/hunt-view/hud-ledger.js', 'heroes: heroesAt(s.world), moves', 'heroes: undefined, moves', /^LV-43/],
   ['food counts the save\'s stock, not the uses played since (LV-43)', 'src/shell/hud-predict.js', '({ ...l, qty: stockNow(l.qty, since.used, l.id) })', '({ ...l })', /^LV-43: the (food|HUD)/],
@@ -2617,7 +2614,7 @@ const MUTANTS = [
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],
   /* r09: the hub reads heroVitalsOf, the one reader it shares with the Character tab and the party panel's own row. */
-  ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', 'const live = liveHpOf(cs, hero.unit, hero.hpMax),', 'const live = null,', /^LV-15/],
+  ["the hub reads the last commit's HP (LV-15, live v0.2.22)", 'src/session/character-sections.js', '    const live = liveHpOf(cs, hero.unit, hero.hpMax);', '    const live = null;', /^LV-15/],
   ['a new hunt reads no mana before its first settle (LV-15c, Fingerguns 10-25)', 'src/session/character-sections.js', '?? hero.mana ?? hero.manaMax, manaMax', '?? hero.mana, manaMax', /^LV-15c/],
   /* r09: the panel's own row reads heroVitalsOf; the commit's HP is the roster row's m.hp. */
   ["the party panel reads the last commit's HP (LV-15, live v0.2.22)", 'src/shell/widgets/party-panel.js', 'level: v.level, hp: v.hp, hpMax: v.hpMax', 'level: v.level, hp: m.hp, hpMax: m.hpMax', /^LV-15/],

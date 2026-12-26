@@ -61,8 +61,6 @@ const cases = {
       const list = M.MS.spellsOf(m);
       if (!list.length) continue;
       const kinds = list.map((s) => (M.MS.marked(M.MS.spellRow(s)) ? 'marked' : 'group'));
-      /* the tutorial's boss teaches one thing, his marked bite (Tyler 2026-12-25: "teach the interrupt mechanic on the boss") */
-      if (id === 'gnawler') { if (kinds.join() !== 'marked') return 'the Gnawler casts ' + kinds + ': want his marked bite alone'; continue; }
       if (m.boss && JSON.stringify(kinds) !== '["marked","group"]') return 'boss ' + id + ' casts ' + JSON.stringify(list) + ' (' + kinds + '): want his marked hit, then his group pulse';
       if (!m.boss && list.length !== 1) return id + ' carries ' + list.length + ' spells: a regular carries one';
     }

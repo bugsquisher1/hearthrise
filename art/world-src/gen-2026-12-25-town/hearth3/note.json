@@ -1,0 +1,20 @@
+{
+ "worn-a": {
+  "job": "b53fd640-8879-4c80-808d-e52d7a060477",
+  "seed": 851,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The same Great Hearth as the first reference picture: the same shape, size, position, colors, tall chimney, slate cupola, red banner with the gold flame, pale arch, two hooded stone figures with fire bowls, blue slate wings and half round steps. Now old and used every day. Every stone block has its own shade, chipped corners and fine cracks. Black soot has climbed the pale arch above the fire and up the front of the chimney. The stones round the opening are scorched dark brown. Grey ash and glowing orange embers lie round the logs. Two riveted black iron bands with brass bolts wrap the chimney, an iron rail with brass knobs crosses the front of the ledge. The steps are worn hollow in the middle, with chipped edges and a little green moss at the sides. Left wing: split logs with visible rings and bark, an axe in a block, a bundle of kindling. Right wing: an iron poker, a coal shovel, long tongs and a black kettle on hooks. A long pale stone table stands in front of the right wing. Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, clear shades with hard pixel edges, rich hand placed stone texture. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+  "status": "completed",
+  "usage": 25
+ },
+ "worn-b": {
+  "job": "7804757c-0ff0-4679-93de-de21094f9af7",
+  "seed": 852,
+  "est": 25,
+  "endpoint": "generate-image-v2",
+  "prompt": "The same Great Hearth as the first reference picture: the same shape, size, position, colors, tall chimney, slate cupola, red banner with the gold flame, pale arch, two hooded stone figures with fire bowls, blue slate wings and half round steps. Now old and used every day. Every stone block has its own shade, chipped corners and fine cracks. Black soot has climbed the pale arch above the fire and up the front of the chimney. The stones round the opening are scorched dark brown. Grey ash and glowing orange embers lie round the logs. Two riveted black iron bands with brass bolts wrap the chimney, an iron rail with brass knobs crosses the front of the ledge. The steps are worn hollow in the middle, with chipped edges and a little green moss at the sides. Left wing: split logs with visible rings and bark, an axe in a block, a bundle of kindling. Right wing: an iron poker, a coal shovel, long tongs and a black kettle on hooks. A long pale stone table stands in front of the right wing. Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, clear shades with hard pixel edges, rich hand placed stone texture. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+  "status": "completed",
+  "usage": 25
+ }
+}

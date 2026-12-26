@@ -38,10 +38,7 @@ export const LAYS = Object.freeze({
   outfit_slake_corsair: { ne: '001250' },
   outfit_druid: { se: '011345' },
   /* monsters */
-  ...reskin(['barrow_knight', 'provost'], { e: '023100', w: '022100', sw: '013010' }),
-  ...reskin(['captain_hask'], { w: '032100', sw: '022105', ne: '023105' }),
   ...reskin(['dead_collier', 'dead_teamster'], { ne: '023500', n: '023500', nw: '023500' }),
-  ...reskin(['stoker'], { w: '034550' }),
   ...reskin(['pan_fire'], { s: '001234', se: '001234', e: '002145', nw: '002120', w: '001230', sw: '001230' }),
   the_burnmaster: { s: '123450', se: '123450', e: '034150', ne: '034150', n: '123450', w: '024150', sw: '023150' },
   tanyard_flesher: { s: '123450', se: '123450', e: '023450', ne: '023450', n: '123450', nw: '023150', w: '023450', sw: '023140' },
@@ -49,7 +46,6 @@ export const LAYS = Object.freeze({
   lime_burner: { s: '034210', nw: '032105', w: '044150', sw: '032005', se: '012045' },
   mother_brannock: { n: '011240', w: '012240', sw: '012340', se: '012340', e: '012240', nw: '012240', ne: '012340' },
   bog_soldier: { ne: '011340', w: '122010' },
-  charred_pikeman: { e: '023450', w: '033110' },
   gaffer_nibb: { sw: '033210', ne: '023100' },
   wagonmaster: { e: '023450', sw: '013510', w: '012435' },
   ash_carrier: { sw: '013210' },
@@ -59,13 +55,9 @@ export const LAYS = Object.freeze({
   salt_boiler: { s: '123450', ne: '123410', e: '012340' },
   moss_hag: { n: '023410', sw: '123540' },
   pan_priest_ancel: { s: '023450', nw: '023450' },
-  ogre_hurler: { s: '123450' },
   troll_brewer: { se: '034510' },
   troll_picker: { se: '034510' },
-  grave_guard: { e: '023100', sw: '023100' },
-  gatekeeper: { w: '023110' },
   char_oak: { s: '012325', nw: '012325' },
-  hasks_lookout: { sw: '01230' },
 });
 
 /** The flinches whose rolls drew a burst of their own: sprite -> facing -> the clean frames, in order. */
@@ -91,13 +83,10 @@ export const FLINCHES = Object.freeze({
 
 /** A fall that never lies down plays its neighbour's: sprite -> facing -> the facing it falls as (its corpse with it). */
 export const FALLS = Object.freeze({
-  lurcher: { s: 'se', n: 'e', ne: 'e', nw: 'sw', w: 'sw' },
 });
 
 /** Facings whose attack frames carry loose specks: sprite -> facing -> the largest speck, in pixels, that is left out. */
 export const TIDY = Object.freeze({
-  camp_boar: { se: 12, sw: 12 },
-  hasks_lookout: { s: 10, se: 6 },
   bone_wall: { nw: 8 },
   lord_krell: { w: 14, sw: 14 },
 });

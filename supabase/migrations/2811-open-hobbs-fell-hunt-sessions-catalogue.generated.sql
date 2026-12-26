@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 8b7d6224d226e76cf804d42d1948a9a4d4864270bd59c5c5a40e80df515f000f
---   69 supplies, 246 hunts (named + training), 46 limits, 23 end reasons,
---   1571 vendor values, 53 store supplies paid per use, 5 target modes,
+--   digest: ff8403d6d85d13391fac5b554365593ffe881bc678b56255939ed99ee6c5c2f9
+--   68 supplies, 243 hunts (named + training), 46 limits, 23 end reasons,
+--   1569 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 39 hunt grounds
 --
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
@@ -838,7 +838,6 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('mithril_bolts', 'ammo', true, 0, null),
   ('mithril_whetstone', 'ammo', false, 0, null),
   ('pumpkin_cider', 'mana', false, 0, null),
-  ('roast_rat', 'heal', true, 120, null),
   ('roast_wolf', 'heal', true, 120, null),
   ('rune_arrows', 'ammo', true, 0, null),
   ('rune_bolts', 'ammo', true, 0, null),
@@ -941,7 +940,6 @@ insert into public.hr_hunt_action_ids (type, id) values
   ('consume', 'emberfruit_cordial'),
   ('consume', 'goldenroot_tea'),
   ('consume', 'pumpkin_cider'),
-  ('consume', 'roast_rat'),
   ('consume', 'roast_wolf'),
   ('consume', 'salted_lobster'),
   ('consume', 'salted_shark'),
@@ -993,7 +991,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('bannerman', 74, 1648, '{"big_bones":1,"grave_dust":1,"toll_token":1,"coppercap_shield":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"cache_hasks_ford":1}'::jsonb),
   ('bargeman', 53, 1049, '{"bones":1,"coal":1,"barge_nail":1,"steel_platelegs":1,"boarhide_pants":1,"scholar_pants":1,"steel_warhammer":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"cache_the_slake":1}'::jsonb),
   ('barn_spider', 17, 156, '{"silk_thread":1,"loft_web":1,"bronze_platelegs":1,"leather_pants":1,"apprentice_pants":1,"bronze_gauntlets":1,"apprentice_gloves":1,"cache_wickstead":1}'::jsonb),
-  ('barn_wasp', 10, 92, '{"barn_wasp_sting":1,"hive_wasp_stinger":1,"queens_comb":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1,"wasp_sting":1,"cache_wickstead":1}'::jsonb),
+  ('barn_wasp', 10, 92, '{"barn_wasp_sting":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1,"wasp_sting":1,"cache_wickstead":1}'::jsonb),
   ('barrow_king', 200, 828, '{"big_bones":1,"steel_bar":1,"barrowking_mantle":1}'::jsonb),
   ('barrow_knight', 104, 504, '{"big_bones":1,"steel_bar":1,"mithril_gauntlets":1}'::jsonb),
   ('barrow_pikeman', 50, 1306, '{"bones":1,"bone_chips":1,"coffin_nail":1,"mithril_boots":1,"snakeskin_boots":1,"warlock_boots":1,"mithril_helm":1,"snakeskin_helmet":1,"warlock_helmet":1,"mithril_sword":1,"mithril_faced_shield":1,"cache_muster_barrows":1}'::jsonb),
@@ -1012,8 +1010,6 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('carrion_crow', 14, 151, '{"bone_chips":1,"crow_quill":1,"iron_boots":1,"studded_boots":1,"adept_boots":1,"iron_sword":1,"iron_belt":1,"studded_belt":1,"adept_belt":1,"cache_mosslight_glade":1}'::jsonb),
   ('carrion_swarm', 236, 857, '{"plague_ichor":1,"swarm_heart":1}'::jsonb),
   ('cave_wyrm', 102, 515, '{"dragon_scale":1,"iron_ore":1,"mithril_ore":1,"coal":1,"snakeskin_gloves":1}'::jsonb),
-  ('cellar_rat', 1, 18, '{"bones":1,"raw_rat_meat":1,"cache_mill_cellar":1}'::jsonb),
-  ('cellar_spider', 1, 27, '{"silk_thread":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"cache_mill_cellar":1}'::jsonb),
   ('centipede', 40, 188, '{"void_chitin":1,"iron_ore":1,"coal":1}'::jsonb),
   ('chained_demon', 254, 962, '{"demon_shard":1,"hell_ember":1,"death_steel":1,"yew_staff":1}'::jsonb),
   ('chalk_golem', 105, 2821, '{"coal":1,"chalk_heart":1,"ember_platebody":1,"dragonhide_body":1,"archmage_body":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_lime_kilns":1}'::jsonb),
@@ -1067,7 +1063,6 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('giant_spider', 98, 429, '{"silk_thread":1,"spider_eye":1,"shadow_thread":1,"wraithglass_drops":1}'::jsonb),
   ('gibbet_crow', 100, 2829, '{"bone_chips":1,"grave_dust":1,"gibbet_feather":1,"wolfram_helm":1,"wolfram_platebody":1,"wolfram_platelegs":1,"wolfram_boots":1,"wolfram_gauntlets":1,"wolfram_belt":1,"eelskin_helmet":1,"eelskin_body":1,"eelskin_pants":1,"eelskin_boots":1,"eelskin_gloves":1,"eelskin_belt":1,"cerecloth_helmet":1,"cerecloth_body":1,"cerecloth_pants":1,"cerecloth_boots":1,"cerecloth_gloves":1,"cerecloth_belt":1,"wolfram_sword":1,"wolfram_warhammer":1,"rowan_bow":1,"rowan_staff":1,"rowan_wand":1,"wolfram_hatchets":1,"rowan_crossbow":1,"wolfram_javelin":1,"wolfram_scythe":1,"rowan_grimoire":1,"rowan_codex":1,"wolfram_shield":1,"cache_gallowgate":1}'::jsonb),
   ('glade_poacher', 13, 158, '{"wolf_pelt":1,"bones":1,"snare_wire":1,"iron_platelegs":1,"studded_pants":1,"adept_pants":1,"longbow":1,"iron_hatchets":1,"houndskin_cloak":1,"cache_mosslight_glade":1}'::jsonb),
-  ('gnawler', 20, 210, '{"bones":1,"raw_rat_meat":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1}'::jsonb),
   ('gnoll', 17, 83, '{"wolf_pelt":1,"iron_ore":1,"willow_longbow":1}'::jsonb),
   ('gnoll_packlord', 40, 185, '{"bones":1,"wolf_pelt":1,"iron_ore":1,"packlord_band":1}'::jsonb),
   ('goblin', 8, 36, '{"bones":1,"bronze_sword":1}'::jsonb),
@@ -1079,7 +1074,6 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('goblin_skulker', 31, 809, '{"bones":1,"iron_ore":1,"skulkers_shiv":1,"steel_platebody":1,"boarhide_body":1,"scholar_body":1,"coppercap_shield":1,"willow_longbow":1,"willow_crossbow":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"cache_coppercap_warrens":1}'::jsonb),
   ('goblin_sluicer', 36, 468, '{"copper_ore":1,"bones":1,"sluice_crust":1,"iron_platebody":1,"studded_body":1,"adept_body":1,"iron_warhammer":1,"ironbound_shield":1,"iron_gauntlets":1,"studded_gloves":1,"adept_gloves":1,"cache_mosslight_glade":1}'::jsonb),
   ('goblin_warlord', 100, 438, '{"brute_plate":1,"warlord_badge":1,"steel_helm":1,"warlords_torc":1}'::jsonb),
-  ('grain_beetle', 1, 30, '{"wheat":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"cache_mill_cellar":1}'::jsonb),
   ('granary_rat', 9, 73, '{"bones":1,"granary_whisker":1,"bronze_boots":1,"leather_boots":1,"apprentice_boots":1,"cache_wickstead":1}'::jsonb),
   ('grave_banshee', 286, 936, '{"wraith_veil":1,"grave_dust":1,"vamp_dust":1,"ancient_rune":1}'::jsonb),
   ('grave_guard', 89, 2189, '{"big_bones":1,"grave_dust":1,"barrow_nail":1,"rune_platelegs":1,"wyvernhide_pants":1,"sorcerer_pants":1,"runebound_shield":1,"rune_belt":1,"wyvernhide_belt":1,"sorcerer_belt":1,"rune_javelin":1,"cache_krells_hold":1}'::jsonb),
@@ -1095,7 +1089,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('hasks_lookout', 53, 1395, '{"bones":1,"iron_bar":1,"lookouts_whistle":1,"rune_helm":1,"wyvernhide_helmet":1,"sorcerer_helmet":1,"yew_bow":1,"rune_gauntlets":1,"wyvernhide_gloves":1,"sorcerer_gloves":1,"yew_crossbow":1,"cache_krells_hold":1}'::jsonb),
   ('hellhound', 130, 513, '{"demon_shard":1,"hell_ember":1,"big_bones":1,"coal":1}'::jsonb),
   ('hide_slinger', 59, 1652, '{"bones":1,"coal":1,"lime_ball":1,"ember_helm":1,"dragonhide_helmet":1,"archmage_helmet":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_the_tanyards":1}'::jsonb),
-  ('hive_wasp', 3, 36, '{"silk_thread":1,"hive_wasp_stinger":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"queens_comb":1}'::jsonb),
+  ('hive_wasp', 2, 36, '{"silk_thread":1,"hive_wasp_stinger":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"queens_comb":1,"cache_mill_cellar":1}'::jsonb),
   ('hobgoblin', 22, 89, '{"iron_ore":1,"iron_sword":1,"rat_stick":1}'::jsonb),
   ('hobgoblin_foreman', 80, 2113, '{"big_bones":1,"iron_ore":1,"coal":1,"foremans_lash":1,"steel_platebody":1,"boarhide_body":1,"scholar_body":1,"coppercap_shield":1,"steel_hatchets":1,"cache_coppercap_warrens":1}'::jsonb),
   ('ice_block', 29, 542, '{"magic_essence":1,"ice_shard":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"cache_the_icehouse":1}'::jsonb),
@@ -1151,7 +1145,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('pyre_wraith', 62, 1213, '{"grave_dust":1,"wraith_veil":1,"shroud_pin":1,"yew_staff":1,"yew_wand":1,"yew_spellbook":1,"cache_pyre_field":1}'::jsonb),
   ('quicklime_wight', 65, 1856, '{"bones":1,"grave_dust":1,"lime_shroud":1,"ember_helm":1,"dragonhide_helmet":1,"archmage_helmet":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_lime_kilns":1}'::jsonb),
   ('quickthorn', 14, 171, '{"magic_essence":1,"hawthorn_sprig":1,"iron_hatchets":1,"iron_helm":1,"studded_helmet":1,"adept_helmet":1,"cache_quickthorn_maze":1}'::jsonb),
-  ('rat', 1, 25, '{"raw_rat_meat":1,"wheat":1,"bones":1,"giant_rat_hide":1,"cache_mill_cellar":1}'::jsonb),
+  ('rat', 1, 25, '{"wheat":1,"bones":1,"giant_rat_hide":1,"cache_mill_cellar":1}'::jsonb),
   ('rat_king', 239, 2762, '{"bones":1,"knotted_tails":1,"crown_shard":1,"kingsgrate":1,"rat_kings_knot":1,"rat_kings_crown":1}'::jsonb),
   ('rat_king_called', 0, 0, '{"bones":1,"knotted_tails":1,"crown_shard":1,"kingsgrate":1,"rat_kings_knot":1,"rat_kings_crown":1,"kingstooth":1}'::jsonb),
   ('rat_king_clan', 110, 10000, '{}'::jsonb),
@@ -1172,7 +1166,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('skeleton', 20, 98, '{"bones":1,"bone_chips":1,"iron_ore":1,"iron_belt":1}'::jsonb),
   ('slagling', 24, 414, '{"magic_essence":1,"slag_glass":1,"willow_wand":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"cache_greenfire_smelter":1}'::jsonb),
   ('sleet_sprite', 30, 658, '{"magic_essence":1,"sleet_ball":1,"willow_wand":1,"willow_spellbook":1,"cache_the_icehouse":1}'::jsonb),
-  ('slime', 3, 30, '{"sticky_core":1}'::jsonb),
+  ('slime', 1, 30, '{"sticky_core":1,"cache_mill_cellar":1}'::jsonb),
   ('small_wolf', 9, 38, '{"wolf_pelt":1,"bones":1,"raw_wolf_meat":1}'::jsonb),
   ('smolder', 581, 18695, '{"big_bones":1,"coal":1,"smolder_coal":1,"smolders_poker":1}'::jsonb),
   ('soot_devil', 86, 2291, '{"coal":1,"soot_knot":1,"cobalt_helm":1,"cobalt_platebody":1,"cobalt_platelegs":1,"cobalt_boots":1,"cobalt_gauntlets":1,"cobalt_belt":1,"drakehide_helmet":1,"drakehide_body":1,"drakehide_pants":1,"drakehide_boots":1,"drakehide_gloves":1,"drakehide_belt":1,"samite_helmet":1,"samite_body":1,"samite_pants":1,"samite_boots":1,"samite_gloves":1,"samite_belt":1,"cobalt_sword":1,"cobalt_warhammer":1,"juniper_bow":1,"juniper_staff":1,"juniper_wand":1,"cobalt_hatchets":1,"juniper_crossbow":1,"cobalt_javelin":1,"cobalt_scythe":1,"juniper_grimoire":1,"juniper_codex":1,"cobalt_shield":1,"cache_charwood":1}'::jsonb),
@@ -1182,7 +1176,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('stone_golem', 15, 87, '{"copper_ore":1,"iron_ore":1,"coal":1,"iron_gauntlets":1}'::jsonb),
   ('stonejaw', 586, 1857, '{"war_crown":1,"captain_medal":1,"death_steel":1,"warlord_badge":1}'::jsonb),
   ('storm_elemental', 548, 1673, '{"magic_essence":1,"ancient_rune":1,"dawnstone_ore":1,"rune_bar":1,"runewood_staff":1}'::jsonb),
-  ('sump_slime', 22, 191, '{"sump_membrane":1,"sticky_core":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"cache_millrace_sewer":1}'::jsonb),
+  ('sump_slime', 22, 191, '{"sump_membrane":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"cache_millrace_sewer":1}'::jsonb),
   ('tanyard_flesher', 62, 1474, '{"bones":1,"flesher_blade":1,"ember_platelegs":1,"dragonhide_pants":1,"archmage_pants":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_the_tanyards":1}'::jsonb),
   ('the_burnmaster', 146, 4156, '{"bones":1,"coal":1,"kiln_door_hinge":1,"burnmasters_maul":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"ember_javelin":1,"ember_scythe":1,"runewood_grimoire":1,"runewood_codex":1,"ember_tower_shield":1,"cache_lime_kilns":1}'::jsonb),
   ('the_old_furnace', 61, 1288, '{"magic_essence":1,"coal":1,"furnace_hinge":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"greenfire_wand":1,"cache_greenfire_smelter":1}'::jsonb),
@@ -1336,7 +1330,7 @@ insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn
   ('krells_hold_hall', 'krells_hold_hall', 1, 4, 600000, 4, '{8,8,8,8}'::int[], null),
   ('lime_kilns', 'lime_kilns', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
   ('meadowbrook_thicket', 'meadowbrook_thicket', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
-  ('mill_cellar', 'mill_cellar', 5, 22, 32000, 4, '{8,8,8,8}'::int[], 5),
+  ('mill_cellar', 'mill_cellar', 2, 5, 32000, 4, '{8,8,8,8}'::int[], 5),
   ('mill_pond', 'mill_pond', 1, 3, 15000, 4, '{8,8,8,8}'::int[], null),
   ('millrace_sewer', 'millrace_sewer', 6, 19, 90000, 4, '{8,8,10,12}'::int[], null),
   ('millrace_sewer_called', 'millrace_sewer_called', 1, 4, 600000, 4, '{8,8,8,8}'::int[], null),
@@ -1428,11 +1422,9 @@ insert into public.hr_hunt_ground_spawns (hunt_id, monster_id, n) values
   ('meadowbrook_thicket', 'gray_whelp', 20),
   ('meadowbrook_thicket', 'gray_wolf', 17),
   ('meadowbrook_thicket', 'grayjaw', 1),
-  ('mill_cellar', 'cellar_rat', 6),
-  ('mill_cellar', 'cellar_spider', 8),
-  ('mill_cellar', 'gnawler', 1),
-  ('mill_cellar', 'grain_beetle', 4),
+  ('mill_cellar', 'hive_wasp', 1),
   ('mill_cellar', 'rat', 3),
+  ('mill_cellar', 'slime', 1),
   ('mill_pond', 'mossback', 1),
   ('mill_pond', 'mossback_poacher', 2),
   ('millrace_sewer', 'cistern_spider', 2),
@@ -1520,8 +1512,6 @@ insert into public.hr_hunt_roster (monster_id) values
   ('camp_boar'),
   ('captain_hask'),
   ('carrion_crow'),
-  ('cellar_rat'),
-  ('cellar_spider'),
   ('chalk_golem'),
   ('char_oak'),
   ('charred_pikeman'),
@@ -1545,13 +1535,11 @@ insert into public.hr_hunt_roster (monster_id) values
   ('gatekeeper'),
   ('gibbet_crow'),
   ('glade_poacher'),
-  ('gnawler'),
   ('goblin_coaler'),
   ('goblin_digger'),
   ('goblin_scavenger'),
   ('goblin_skulker'),
   ('goblin_sluicer'),
-  ('grain_beetle'),
   ('granary_rat'),
   ('grave_guard'),
   ('gravedigger_ox'),
@@ -1564,6 +1552,7 @@ insert into public.hr_hunt_roster (monster_id) values
   ('hangman_crale'),
   ('hasks_lookout'),
   ('hide_slinger'),
+  ('hive_wasp'),
   ('hobgoblin_foreman'),
   ('ice_block'),
   ('ice_cutter'),
@@ -1609,6 +1598,7 @@ insert into public.hr_hunt_roster (monster_id) values
   ('sister_marl'),
   ('slagling'),
   ('sleet_sprite'),
+  ('slime'),
   ('smolder'),
   ('soot_devil'),
   ('stoker'),
@@ -2104,8 +2094,6 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('carrion_crow', 0, true),
   ('carrion_swarm', 0, true),
   ('cave_wyrm', 0, true),
-  ('cellar_rat', 0, true),
-  ('cellar_spider', 0, true),
   ('centipede', 0, true),
   ('chained_demon', 0, true),
   ('chalk_golem', 0, true),
@@ -2165,7 +2153,6 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('goblin_sluicer', 0, true),
   ('goblin_warlord', 0, true),
   ('goblin_warren', 0, false),
-  ('grain_beetle', 0, true),
   ('granary_rat', 0, true),
   ('grave_banshee', 0, true),
   ('grave_guard', 0, true),
@@ -3445,13 +3432,11 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('ratcatchers_grimoire', 65),
   ('ratters_hood', 33),
   ('raw_bear_meat', 2),
-  ('raw_rat_meat', 1),
   ('raw_wolf_meat', 1),
   ('razor_claw', 50),
   ('reek_jar', 39),
   ('riftmaw_husk', 4200),
   ('road_carnelian', 40),
-  ('roast_rat', 1),
   ('roast_wolf', 1),
   ('rooks_moss_charm', 7),
   ('rooks_whistle', 350),
@@ -4048,16 +4033,16 @@ insert into public.hr_boss_halls (hall_id, hunt_id, monster_id, key_item, limit_
 do $$
 declare v_role text; v_t text;
 begin
-  if (select count(*) from public.hr_hunt_action_ids) <> 44
+  if (select count(*) from public.hr_hunt_action_ids) <> 43
      or exists (select 1 from public.hr_hunt_action_ids where type = 'attack_with_item' and (id like '%\_rune' or id like '%\_whetstone'))
      or exists (select 1 from public.hr_hunt_action_ids a where not (a.type = 'attack_with_item' and a.id = 'loaded')
                  and not exists (select 1 from public.hr_items i where i.item_id = a.id)
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
-     or (select count(*) from public.hr_hunt_supplies) <> 69
-     or (select count(*) from public.hr_hunt_travel) <> 246
+     or (select count(*) from public.hr_hunt_supplies) <> 68
+     or (select count(*) from public.hr_hunt_travel) <> 243
      or (select count(*) from public.hr_hunt_limits) <> 46
      or (select count(*) from public.hr_hunt_end_reasons) <> 23
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1571
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1569
      or (select count(*) from public.hr_hunt_basic_supplies) <> 53
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
@@ -4067,12 +4052,12 @@ begin
      or (select count(*) from public.hr_hunt_resumable_kinds) <> 3
      or (select count(*) from public.hr_hunt_lanes) <> 4
      or (select count(*) from public.hr_hunt_set_options) <> 10
-     or (select count(*) from public.hr_hunt_kill_bounds) <> 240
+     or (select count(*) from public.hr_hunt_kill_bounds) <> 236
      or (select count(*) from public.hr_hunt_abilities) <> 91
      or (select count(*) from public.hr_hunt_grounds) <> 39
      or (select count(*) from public.hr_hunt_grounds where density_max is null) <> 0
-     or (select count(*) from public.hr_hunt_ground_spawns) <> 138
-     or (select count(*) from public.hr_hunt_roster) <> 123
+     or (select count(*) from public.hr_hunt_ground_spawns) <> 136
+     or (select count(*) from public.hr_hunt_roster) <> 121
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
      or (select count(*) from public.hr_hunt_weapons) <> 405
@@ -4100,7 +4085,7 @@ begin
     raise exception 'a hunt ground''s respawn_ms is not hunt-grounds.js respawnMs'; end if;
   -- THE KILL BOUND'S BASE is the room as built for every group (Tyler 2026-11-11): every ground's spawns, as generated.
   if exists (select 1 from public.hr_hunt_grounds g where (g.ground_id, g.pockets, g.spawns) not in
-               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('great_drain', 1, 3), ('greenfire_smelter', 6, 12), ('hasks_ford', 6, 12), ('hobbs_fell', 6, 13), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 5, 22), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('quickthorn_maze', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
+               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('great_drain', 1, 3), ('greenfire_smelter', 6, 12), ('hasks_ford', 6, 12), ('hobbs_fell', 6, 13), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 2, 5), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('quickthorn_maze', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
     raise exception 'a hunt ground''s spawns is not its rows as built (no party pull on Normal)'; end if;
   -- The world fields the party section reads by name are all there, at the generator's positions.
   if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"openOn":49,"openPm":50,"statuses":51,"laneAt":52,"otHp":53,"otMana":54,"ruleHold":55,"ruleWait":56,"fightMs":57,"took":58,"leechMilli":59},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb
@@ -4769,9 +4754,11 @@ begin
     ('mill_cellar', 'bronze_helm', 1),
     ('mill_cellar', 'cache_mill_cellar', 1),
     ('mill_cellar', 'giant_rat_hide', 1),
+    ('mill_cellar', 'hive_wasp_stinger', 1),
     ('mill_cellar', 'leather_helmet', 1),
-    ('mill_cellar', 'raw_rat_meat', 1),
+    ('mill_cellar', 'queens_comb', 1),
     ('mill_cellar', 'silk_thread', 1),
+    ('mill_cellar', 'sticky_core', 1),
     ('mill_cellar', 'wheat', 1),
     ('millrace_sewer', 'apprentice_body', 1),
     ('millrace_sewer', 'apprentice_boots', 1),
@@ -4798,7 +4785,6 @@ begin
     ('millrace_sewer', 'rat_kings_crown', 1),
     ('millrace_sewer', 'rat_kings_knot', 1),
     ('millrace_sewer', 'silk_thread', 1),
-    ('millrace_sewer', 'sticky_core', 1),
     ('millrace_sewer', 'sump_membrane', 1),
     ('millrace_sewer_called', 'bones', 1),
     ('millrace_sewer_called', 'crown_shard', 1),
@@ -5009,7 +4995,6 @@ begin
     ('sallow_moss', 'wisp_glass', 1),
     ('the_burning_tower', 'bones', 1),
     ('the_burning_tower', 'giant_rat_hide', 1),
-    ('the_burning_tower', 'raw_rat_meat', 1),
     ('the_burning_tower', 'wheat', 1),
     ('the_icehouse', 'big_bones', 1),
     ('the_icehouse', 'boarhide_body', 1),
@@ -5121,11 +5106,9 @@ begin
     ('the_tanyards', 'runewood_wand', 1),
     ('unmarked_bone_wing', 'bones', 1),
     ('unmarked_bone_wing', 'giant_rat_hide', 1),
-    ('unmarked_bone_wing', 'raw_rat_meat', 1),
     ('unmarked_bone_wing', 'wheat', 1),
     ('unmarked_flooded_wing', 'bones', 1),
     ('unmarked_flooded_wing', 'giant_rat_hide', 1),
-    ('unmarked_flooded_wing', 'raw_rat_meat', 1),
     ('unmarked_flooded_wing', 'wheat', 1),
     ('wickstead', 'apprentice_belt', 1),
     ('wickstead', 'apprentice_body', 1),
@@ -5143,7 +5126,6 @@ begin
     ('wickstead', 'cache_wickstead', 1),
     ('wickstead', 'farmhouse_crook', 1),
     ('wickstead', 'granary_whisker', 1),
-    ('wickstead', 'hive_wasp_stinger', 1),
     ('wickstead', 'leather_belt', 1),
     ('wickstead', 'leather_body', 1),
     ('wickstead', 'leather_boots', 1),
@@ -5151,7 +5133,6 @@ begin
     ('wickstead', 'leather_pants', 1),
     ('wickstead', 'loft_web', 1),
     ('wickstead', 'orchard_boar_tusk', 1),
-    ('wickstead', 'queens_comb', 1),
     ('wickstead', 'road_carnelian', 1),
     ('wickstead', 'silk_thread', 1),
     ('wickstead', 'torn_company_badge', 1),
@@ -6190,8 +6171,10 @@ begin
     ('whelp_milk_tooth'),
     ('cache_mill_cellar'),
     ('giant_rat_hide'),
-    ('raw_rat_meat'),
+    ('hive_wasp_stinger'),
+    ('queens_comb'),
     ('silk_thread'),
+    ('sticky_core'),
     ('cache_millrace_sewer'),
     ('cistern_venom_gland'),
     ('crown_shard'),
@@ -6202,7 +6185,6 @@ begin
     ('rat_incisor'),
     ('rat_kings_crown'),
     ('rat_kings_knot'),
-    ('sticky_core'),
     ('sump_membrane'),
     ('kingstooth'),
     ('bear_claw'),
@@ -6354,10 +6336,8 @@ begin
     ('cache_wickstead'),
     ('farmhouse_crook'),
     ('granary_whisker'),
-    ('hive_wasp_stinger'),
     ('loft_web'),
     ('orchard_boar_tusk'),
-    ('queens_comb'),
     ('road_carnelian'),
     ('torn_company_badge'),
     ('wasp_sting')
@@ -6401,7 +6381,7 @@ begin
   for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
     execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
         and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
-        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$values ('hr_hunt_ground_spawns', 'mill_cellar/hive_wasp'), ('hr_hunt_ground_spawns', 'mill_cellar/slime'), ('hr_hunt_roster', 'hive_wasp'), ('hr_hunt_roster', 'slime')$cuts$) into v_gone;
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
     if v_gone is not null then
       v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
     end if;

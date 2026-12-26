@@ -594,12 +594,12 @@
 .hw-hd-h { margin: 18px 0 10px; }
 /* its first section follows the ground's facts closely: a 768 px screen shows its creatures whole above the bar (window-manager.js DOCK_ROOM_PX) */
 .hw-hd-head + .hw-hd-h { margin: 2px 0 0; }
-/* Who lives here: each creature as the world draws it (x2), in even columns, all standing at the tallest one's
-   height (--stand-h, set from the drawn art) on a pixel ground shadow (assets/ui/ground-shadow.png, x2), its name
+/* Who lives here: each creature as the world draws it (x2), in even columns, feet on one line: a line is as
+   tall as its own tallest (the Rat King's height left a hole over his rats), on a pixel ground shadow (assets/ui/ground-shadow.png, x2), its name
    and how common it is under it. */
-.hw-hd-lineup { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); row-gap: 14px; column-gap: 6px; margin: 0; padding: 0; list-style: none; }
-.hw-hd-mon { display: flex; flex-direction: column; align-items: center; padding: 0; text-align: center; min-width: 0; }
-.hw-hd-stand { display: flex; align-items: flex-end; justify-content: center; align-self: stretch; height: calc(var(--stand-h, 45px) + 6px); padding: 0 0 4px;
+.hw-hd-lineup { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 0 6px; margin: 0; padding: 0; list-style: none; }
+.hw-hd-mon { display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: center; margin-bottom: 14px; text-align: center; min-width: 0; }
+.hw-hd-stand { display: flex; align-items: flex-end; justify-content: center; justify-self: stretch; min-height: 51px; padding: 0 0 4px;
   background: url('../../assets/ui/ground-shadow.png') 50% 100% / calc(24 * var(--art-px)) calc(5 * var(--art-px)) no-repeat; image-rendering: pixelated; }
 .hw-hd-mon-name { margin-top: 6px; padding: 0 4px; max-width: 100%; font-size: var(--t-small); font-weight: 700; line-height: 1.2; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :is(:lang(pt), :lang(pl)) .hw-hd-mon-name { overflow: visible; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
@@ -1134,9 +1134,12 @@
      y 179, under the pinned foot, with 93 px of page over it): the page opens on it, the facts after. */
   .hw-hd-head > .hw-hd-name { order: -2; }
   .hw-hd-head > .hw-hunt-warn { order: -1; }
-  .hw-hunt-detail .hw-hd-mon { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); align-content: center; column-gap: 4px; text-align: left; }
-  /* each line as tall as its own creatures (the Rat King's height under every one cut the Sewer's first line at the foot, PH-40) */
-  .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; align-self: end; height: auto; min-height: 50px; }
+  .hw-hunt-detail .hw-hd-mon { display: grid; grid-row: auto; grid-template: none / minmax(56px, auto) minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 4px; text-align: left; }
+  /* one pixel of art a CSS pixel here (two or three of the screen's own): the redrawn creatures stand up to 100 px at twice that, and the first line
+     lay half under the foot (PH-40) */
+  .hw-hunt-detail .hw-hd-sprite { zoom: .5; }
+  .hw-hunt-detail .hw-hd-head + .hw-hd-h { margin-top: 6px; }
+  .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; align-self: end; min-height: 50px; }
   .hw-hunt-detail .hw-hd-mon-name { align-self: end; min-height: 40px; margin: 0; white-space: normal; text-align: left; }
   .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }
   .hw-pick.is-on { flex-wrap: wrap; }
@@ -1274,8 +1277,6 @@
 /* ── The alert lines (src/shell/widgets/alerts.js): newest on top; with none, not there at all ── */
 .hs-widget.is-alerts:has(.hw-alerts.is-empty) { pointer-events: none; }
 .hw-alerts.is-empty { display: none; }
-/* a tutorial page in the middle of the screen is read first: a notice lay over its Next on a phone (played 2026-12-25) */
-.app:has(.hs-pointer.is-middle) .hs-widget.is-alerts { visibility: hidden; }
 .hw-alert-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; width: var(--hs-alert-w, 360px); max-width: calc(100vw - 24px); max-height: var(--hs-room, none); overflow-y: auto; }
 /* Each alert is a HUD plate in the thin steel frame; its kind is the 4 px bar inside its left edge (gold a rare
    find, red a fall, steel the rest). */

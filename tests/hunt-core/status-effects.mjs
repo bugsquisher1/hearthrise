@@ -264,7 +264,7 @@ const mutants = [
   { name: 'a heal tick overheals', case: 'heal-over-time', edits: [['src/core/hunt/status.js', 'got = Math.max(0, Math.min(cut, missing));', 'got = Math.max(0, cut);']] },
   { name: 'a heal tick hurts', case: 'heal-over-time', edits: [['src/core/hunt/status.js', '    unit.hp = Math.floor(Number(unit.hp) || 0) + got;', '    unit.hp = Math.floor(Number(unit.hp) || 0) - got;']] },
   { name: 'Armor Break never reads', case: 'armor-break', edits: [['src/core/hunt/damage.js', "  const pm = red > 0 ? effectPm(target, 'armorPm') : 0;", '  const pm = 0;']] },
-  { name: 'a dealer\'s status deals nothing', case: 'dealt-and-taken', edits: [['src/core/hunt/damage.js', "  const dealtPm = source ? effectPm(source, 'dealtPm') : 0;", '  const dealtPm = 0;']] },
+  { name: 'a dealer\'s status deals nothing', case: 'dealt-and-taken', edits: [['src/core/hunt/damage.js', "  const dealtPm = source ? effectPm(source, 'dealtPm', null, undefined, mostOn(inst)) : 0;", '  const dealtPm = 0;']] },
   { name: 'a negative takenPm is dropped', case: 'dealt-and-taken', edits: [['src/core/hunt/status-effects.js', '    if (!v) continue;', '    if (!(v > 0)) continue;']] },
   { name: 'Poison deals physical', case: 'poison-ticks', edits: [['src/data/statuses.js', "blowPm: 20, tierPermille: TIERS, damageType: 'poison' }", "blowPm: 20, tierPermille: TIERS, damageType: 'physical' }"]] },
   { name: 'a smaller shield replaces a bigger one', case: 'shield-rule', edits: [['src/core/hunt/shields.js', '  if (!t || t.alive !== true || !(n > int(t.shield))) return false;', '  if (!t || t.alive !== true) return false;']] },

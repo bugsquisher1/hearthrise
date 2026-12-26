@@ -555,7 +555,7 @@ const MUTANTS = [
     id: 'world-not-carried',
     what: 'the engine drops the instance world at a window boundary (the shipped P3 defect, instance-shaped)',
     file: 'src/core/combat-sim.js',
-    from: '  let world = inst.world || null;',
+    from: '  let world = inst.world && !(ctx.ground && ctx.ground.pockets && Array.isArray(inst.world.packs) && inst.world.packs.length !== ctx.ground.pockets.length) ? inst.world : null;',
     to: '  let world = null; for (const m of inst.members) m.unitId = null;',
   },
   {

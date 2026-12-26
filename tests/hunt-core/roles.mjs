@@ -1,7 +1,6 @@
 // tests/hunt-core/roles.mjs — src/core/hunt/roles.js + src/data/hunt-roles.js (spec §3.2 #1-10; parity RO-01..18).
 // Run by run-all.mjs.
 import { suite, H, E, inst2, sc2, run, world, groundRow } from './fixtures/h2.js';
-import { loopCellar } from './fixtures/play-ground.mjs';
 
 const R = 'src/core/hunt/roles.js';
 const aggro0 = () => [{ aggro: true, holder: 1 }, { aggro: false, holder: null }, { aggro: false, holder: null }];
@@ -34,7 +33,7 @@ const NOTCH = Object.freeze([
  * tile and its room (roles.js roomAt) at the pull and at 30 s, and whether the pack ever reset (a leash break).
  */
 function boxFight(M, gid, p, at, o = {}) {
-  const { ground: row, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt), ground = row.rooms === true ? loopCellar(row) : row;   // (its corners, with packs that stand from the start)
+  const { ground, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt);
   const hero = { role: 'tank', maxHp: 1e9, hp: 1e9, acc: 0, maxHit: 0, def: 1e6, element: '' };
   if (o.chase === false) hero.settings = { chase: false, dist: 1 };
   const w = M.hs.newHuntWorld(ground, grid, [hero], { density: o.density || 8 });
@@ -79,7 +78,6 @@ function hiddenTank(M, gid, p, roles, density, dist) {
   w.units = w.units.filter((u) => u.side !== 'mon' || u.pocket === p);
   w.packs.forEach((pk, q) => { if (q !== p) Object.assign(pk, { alive: false, respawnAtMs: 1e15 }); });
   w.routeIdx = ground.route.indexOf(p);
-  if (ground.rooms === true) w.phaseMs = 0;   // (no lesson at the door: these four have no bar)
   const hs = w.units.filter((u) => u.side === 'hero');
   const heroes = Object.fromEntries(hs.map((k) => [k.id, { hs: M.AR.newHuntSession({ id: 'hidden-tank', huntFromMs: 0, purse: 1e9 }),
     slots: M.conditions.heroSlots([], null), actionSet: 'hunt', range: M.roleData.HUNT_ROLES[k.role].range, ammo: null }]));
@@ -173,9 +171,6 @@ const OPEN_CASES = Object.freeze([
      reach even when it is worse than his own" is read here (it walks him out to room 51 and a box of 2) */
   ['millrace_sewer', 2, [26, 32], 'the channel room, engaged by its wall (room 51)', 6],
 ]);
-
-/* the packs a party meets on `g`: every one, or on a ground of rooms the party's own */
-const partyRoute = (g) => new Set(g.rooms === true ? [g.route[g.partyRoom]] : g.route);
 
 const cases = {
   /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "we need to fix pathing so that the tank doesn't stand next to the
@@ -419,7 +414,7 @@ const cases = {
     /* (the Glade first: the case it was found on, and the first a mutant fails) */
     for (const gid of ['mosslight_glade', ...Object.keys(M.grounds.HUNT_GROUNDS).filter((g) => g !== 'mosslight_glade')]) {
       /* (Distance 5, where the walls hid him, and the healer's own default, 3 since 2026-12-23) */
-      for (const p of partyRoute(M.grounds.HUNT_GROUNDS[gid])) for (const roles of SEATS) for (const density of [3, 5, 8]) for (const dist of [5, M.RS.ROLE_DEFAULTS.healer.dist]) {
+      for (const p of new Set(M.grounds.HUNT_GROUNDS[gid].route)) for (const roles of SEATS) for (const density of [3, 5, 8]) for (const dist of [5, M.RS.ROLE_DEFAULTS.healer.dist]) {
         const r = hiddenTank(M, gid, p, roles, density, dist);
         const where = gid + ' P' + p + ', a pull of ' + density + ', seats ' + roles.join('/') + ', Distance ' + dist;
         if (r.n < 8) return where + ': the fight was read ' + r.n + ' times';

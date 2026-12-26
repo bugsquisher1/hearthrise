@@ -1,0 +1,49 @@
+{
+ "tail": "Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground. The whole building fits inside the picture with a small empty margin on every side.",
+ "jobs": {
+  "both-a": {
+   "description": "The Great Hearth, the giant public fireplace a whole town gathers round, facing straight toward the viewer and perfectly symmetrical in its walls. A very wide pale stone round arch in the middle opens on a huge roaring fire of flat orange and yellow flames on big split logs. Two tall hooded stone figures stand beside the arch as its pillars, each holding a small iron bowl of fire. Behind rises a tall broad tapering chimney of warm tan sandstone blocks with a dark slate cupola on top and a long deep red banner with a gold flame on it. Left and right are complete low side wings with steep blue slate roofs, both ends fully visible with empty space beside them: split logs stacked under the left roof, black iron pots under the right roof, a long bare pale stone table in front of the right wing. Wide half round stone steps in front, warm with firelight.",
+   "w": 352,
+   "h": 448,
+   "seed": 841,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "hearth1/open-b.png",
+     "w": 352,
+     "h": 448,
+     "use": "The main design: the tall tapering chimney with its slate cupola and banner, the pale round arch, the big log fire and the straight-on view. Keep all of it."
+    },
+    {
+     "file": "hearth1/chapel-a.png",
+     "w": 352,
+     "h": 448,
+     "use": "Take only these parts: the two hooded stone figures beside the arch, the blue slate roofs, the half round steps lit by the fire, and the firewood and hanging pots under the side roofs."
+    }
+   ]
+  },
+  "both-b": {
+   "description": "The Great Hearth, the giant public fireplace a whole town gathers round, facing straight toward the viewer and perfectly symmetrical in its walls. A very wide pale stone round arch in the middle opens on a huge roaring fire of flat orange and yellow flames on big split logs. Two tall hooded stone figures stand beside the arch as its pillars, each holding a small iron bowl of fire. Behind rises a tall broad tapering chimney of warm tan sandstone blocks with a dark slate cupola on top and a long deep red banner with a gold flame on it. Left and right are complete low side wings with steep blue slate roofs, both ends fully visible with empty space beside them: split logs stacked under the left roof, black iron pots under the right roof, a long bare pale stone table in front of the right wing. Wide half round stone steps in front, warm with firelight.",
+   "w": 352,
+   "h": 448,
+   "seed": 842,
+   "est": 25,
+   "endpoint": "generate-image-v2",
+   "refs": [
+    {
+     "file": "hearth1/open-b.png",
+     "w": 352,
+     "h": 448,
+     "use": "The main design: the tall tapering chimney with its slate cupola and banner, the pale round arch, the big log fire and the straight-on view. Keep all of it."
+    },
+    {
+     "file": "hearth1/chapel-a.png",
+     "w": 352,
+     "h": 448,
+     "use": "Take only these parts: the two hooded stone figures beside the arch, the blue slate roofs, the half round steps lit by the fire, and the firewood and hanging pots under the side roofs."
+    }
+   ]
+  }
+ }
+}

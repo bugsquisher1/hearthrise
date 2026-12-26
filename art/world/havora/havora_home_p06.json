@@ -2,15 +2,15 @@
   "id": "havora_home_p06",
   "class": "lot",
   "style": "s1",
-  "material": "wood",
+  "material": "native",
   "source": "havora_home_p06.png",
   "frame": [
     320,
-    287
+    289
   ],
   "anchor_px": [
     160,
-    286
+    288
   ],
   "footprint": [
     10,
@@ -27,15 +27,13 @@
     }
   ],
   "pixellab": {
-    "tool": "create_image_pro",
-    "image": "387043e0-978f-40cb-ac09-e7776e9d7193",
-    "seed": 606,
-    "size": [
-      320,
-      320
+    "tool": "generate-image-v2",
+    "image": "1c18ec52-db2e-4c32-a214-0805162fb8b7",
+    "seed": 1015,
+    "references": [
+      "hearth3"
     ],
-    "cost": 15,
-    "style": "common/square_general_store"
+    "source": "gen-2026-12-25-town/town2/havora_home_p06-b.png"
   },
   "notes": "Home P06 (plan x48-57 y66-73): tiny log cabin, mossy plank roof, pumpkin patch, bean poles, beehive, hurdle fence."
 }

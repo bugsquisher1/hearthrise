@@ -285,8 +285,8 @@ export function simulateHuntInstance(inst, ctx) {
   const tick = Number.isInteger(ctx.tickMs) && ctx.tickMs > 0 ? ctx.tickMs : COMBAT_BALANCE.tickMs;
   const toMs = Math.floor(Number(ctx.toMs) || 0);
   const members = inst.members;
-  /* A GROUND REBUILT UNDER A RUNNING HUNT (another number of packs than the saved world stands: the Mill Cellar's five rooms, 2026-12-25) starts over at its
-     first room; its saved packs name pockets that are gone, and the walk to a new one threw. A world with no pack list is as it was. */
+  /* A GROUND REBUILT UNDER A RUNNING HUNT (another number of packs than the saved world stands: the Mill Cellar goes from two to five rooms, and back again if
+     the engine is put back) starts over at its first pack; its saved packs name pockets that are gone, and the walk to one threw. No pack list: as it was. */
   let world = inst.world && !(ctx.ground && ctx.ground.pockets && Array.isArray(inst.world.packs) && inst.world.packs.length !== ctx.ground.pockets.length) ? inst.world : null;
   /* THE GROUND'S ROWS (huntPlayOf): a hall's table or the ground's own drop rows, the same for every swing of this span. */
   const play = huntPlayOf(ctx.ground.id);
@@ -377,8 +377,7 @@ export function simulateHuntInstance(inst, ctx) {
   const boundaryReads = () => {
     for (const m of members) m.hs.fightAtMs = world && m.unitId !== null ? world.fightAt : null;
     for (const m of members) m.hs.killAtMs = world && m.unitId !== null && !train ? world.killAt : null;
-    /* (a ground of `rooms` ends once its last room is down: hunt-grounds.js mill_cellar) */
-    readLevels(members, ctx.ground && ctx.ground.rooms === true && !(world && world.runs > 0) ? null : endsAt);
+    readLevels(members, endsAt);
     if (tw) for (const m of members) m.hs.floorEndsAtMs = world && m.unitId !== null ? towerEndsAt(world, tw) : null;
     if (train) trainingReads(members, train);
   };
@@ -448,7 +447,7 @@ export function simulateHuntInstance(inst, ctx) {
           const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
-            { entering: standing.length, density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
+            { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
           if (plan) openDanger(world, plan.risk, tier.step);
           fresh = true;
           /* A restarted instance's fresh world counts on from its stored swing (the seed index never repeats). */
@@ -498,7 +497,7 @@ export function simulateHuntInstance(inst, ctx) {
         if (m.left || m.unitId === null) continue;
         byUnit.set(m.unitId, m);
         /* A TRAINING GROUND SHUTS THE BAR (src/core/hunt/training.js): the plain basic alone, no stop rule: the yard spends no supply. */
-        heroes[m.unitId] = { hs: m.hs, slots: train ? TRAINING_SLOTS : m.hero.slots, lead: m.hero.lead === true, build: m.hero.roads || null, stopRules: train ? [] : m.hero.stopRules, actionSet: m.hero.actionSet,
+        heroes[m.unitId] = { hs: m.hs, slots: train ? TRAINING_SLOTS : m.hero.slots, stopRules: train ? [] : m.hero.stopRules, actionSet: m.hero.actionSet,
           range: m.hero.range, rollsVs: m.rollsVs, shotRolls: m.shotRolls, ammo: m.hero.ammo, arm: m.hero.arm || null, items: ctx.items || null, skills: m.state.skills };
       }
       /* MONSTER DENSITY for the packs that spawn from here: the party leader's pick (Tyler 2026-10-20),

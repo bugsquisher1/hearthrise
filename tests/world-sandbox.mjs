@@ -43,7 +43,7 @@ async function load(base) {
   const [sb, data, walk, steer, store, mapc, nullb, bookm, maps, terrain, sets, camera, presence] = await Promise.all([
     'src/world/sandbox-scene.js', 'src/data/world/sandbox.js', 'src/world/walk-scene.js', 'src/world/steer-local.js', 'src/world/store.js',
     'src/world/core/map-compile.js', 'src/world/render/null-backend.js', 'src/world/core/book.js', 'src/data/world/maps/index.js',
-    'src/data/world/terrain.js', 'src/data/world/atlas-sets.js', 'src/world/core/camera.js', 'src/session/town-presence.js',
+    'src/data/world/drawn.js', 'src/data/world/atlas-sets.js', 'src/world/core/camera.js', 'src/session/town-presence.js',
   ].map(imp));
   const manifest = (set) => openManifest(JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   const artOf = (list) => {

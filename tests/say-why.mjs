@@ -206,6 +206,10 @@ export const REASONS = Object.freeze({
   'src/shell/widgets/iron-loadouts.js': [
     { cond: 'held || l.off', words: "l.off && l.why ? l.name + ' · ' + l.why", where: 'a loadout in the bar\'s menu during a hunt: its own line names the weapon type it needs; while the server answers, the bar\'s line says Equipping' },
   ],
+  /* Combat Effects' Custom: never picked, it is what the box reads once a setting under it was moved by hand, and its own word says so */
+  'src/shell/windows/settings.js': [
+    { cond: 'o.off', words: "' disabled' : '') + '>' + esc(o.label)", where: 'Custom in the Combat Effects box of the older Settings window: the same state' },
+  ],
   /* Hunt Preparation: a loadout, a place in the party */
   'src/shell/windows/hunt-ready-hero.js': [
     { cond: 'v.off && x[0] !== \'party-invite\'', words: "text(el.querySelector('p'), t('hunts.strip_open'))", where: 'Bring in an open spot while a press is out: the foot\'s own line says which press' },
@@ -538,7 +542,7 @@ export const REASONS = Object.freeze({
     /* a job row's Start (startable): one reason a line, each with the words that say it, so none can be dropped behind another.
        `off` is !startable(s, v); `!quoting` only turns a Start ON (a typed count being quoted keeps its press, QA pass 16 B), never off */
     { cond: '(off && !quoting) || sc.pending', words: '!q.ok ? shutWords(cs, r)', where: 'the quote is a refusal: the row\'s quote line says the trade Level, the ground to hunt, the day used, the fee' },
-    { cond: '(off && !quoting) || sc.pending', words: 'const short = v.job || (q && q.part) ? null : shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from (while a job runs the line above the rows says why)' },
+    { cond: '(off && !quoting) || sc.pending', words: 'const short = v.job ? null : shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from (while a job runs the line above the rows says why)' },
     { cond: '(off && !quoting) || sc.pending', words: 'poorOf(q, v.purse) ? feeShort(cs, startGold(q))', where: 'the purse is under the price on screen: the row says the price and how much more it takes' },
     { cond: '(off && !quoting) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
     { cond: '(off && !quoting) || sc.pending', words: 'offWords(list.why)', where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
@@ -638,6 +642,7 @@ export const REASONS = Object.freeze({
     { cond: '!!v.busy || !ctx.account', words: "v.busy === 'others' ? t('setwin.others_busy')", where: 'Download Data and Sign Out Others only while a press is being answered: the press itself says so' },
   ],
   'src/shell/windows/settings-iron/control.js': [
+    { cond: 'o.off', words: "esc(o.k ? t('setwin.row_' + o.k) : o.label)", where: 'Custom in the Combat Effects box: the state its own settings make, moved one by one below it' },
     { cond: '!!(off && off(r))', words: "if (r.type !== 'toggle') prop(c, 'disabled'", where: 'the four volumes while Sound Effects is off: that switch stands over them (../settings-iron.js)' },
   ],
   'src/shell/windows/settings-iron/privacy.js': [
@@ -1050,7 +1055,7 @@ const MUTANTS = [
   ['the bag line\'s stop drops its refusal', 'src/shell/windows/inventory/bury.js',
     "  return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => t('work.job_stopped'));",
     "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => t('work.job_stopped'));"],
-  ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job || (q && q.part) ? null : shortOf(r, v.held);', '  const short = null;'],
+  ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['every Start is off while a job runs, with no words (QA pass 10)', 'src/shell/windows/work-jobs.js', "v.job ? t('work.jobs_one') : v.hold || ''", "v.hold || ''"],
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) :', " : poorOf(q, v.purse) ? '' :"],
   ['the bag lists on a paused market', 'src/shell/windows/inventory/menu.js', '  if (tradingShut(st.cs)) h +=', '  if (false) h +='],

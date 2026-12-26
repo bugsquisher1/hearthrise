@@ -22,6 +22,8 @@
 // PURE ESM. Display data only.
 // ════════════════════════════════════════════════════════════════════════
 
+import { CHEST_LAYERS } from '../hearth-moods.js';
+
 export const SITES = Object.freeze([
   /* every lot of Blueprint v0.5 x2 has its style-1 art (SCENERY, art/world/havora): no placeholder footprint is left */
 ].map((r) => Object.freeze(r)));
@@ -30,16 +32,16 @@ export const SITES = Object.freeze([
 export const SCENERY = Object.freeze([
   /* HEARTH SQUARE: the Great Hearth (footprint 11 x 4, x112-122 y45-48; its fire is the map's ambient loop) on its ring of
      hearthstone (the paving, tools/world-art/hearth-plaza.mjs), the ring of halls, the market stalls (trade, later), the benches,
-     and the wear of the paving. lane/a-havora-art (Tyler 2026-11-16, "the hearth area to be perfect"): two iron braziers framing
-     the ring's south corners (y54: no stand behind them), the six benches one family (two seats to each), and
+     and the wear of the paving. lane/a-havora-art (Tyler 2026-11-16, "the hearth area to be perfect"): four standing
+     braziers (2026-12-25: two at the ring's south corners, two where the lane comes up to it, on columns with no stand behind them), the benches one family, and
      no street lamp, ink-blot soot or stray puddle on the square: the Hearth is its light and its soot is in the paving */
-  ['great_hearth', 112, 45],
+  ['great_hearth', 112, 45], ['hearth_stair', 115, 49],
   ['square_general_store', 106, 30], ['square_depot', 118, 30], ['square_bank', 113, 16], ['square_barracks', 108, 66],
   /* the market's stalls down the square's east edge: three, not four in a ruled column (lane/fix137-hearth-chest-art, Tyler 2026-11-17:
      "symmetry is kind of weird sometimes"), at uneven gaps, a trader's stock (crates, a sack, barrels) where the fourth stood */
   ['square_market_stall', 129, 44], ['square_market_stall', 129, 49], ['square_market_stall', 129, 56],
   ['crates', 130, 52], ['sack_tall', 131, 52], ['barrels', 130, 53],
-  ['hearth_brazier', 111, 54], ['hearth_brazier', 124, 54],
+  ['hearth_brazier_tall', 111, 56], ['hearth_brazier_tall', 122, 56], ['hearth_brazier_tall', 111, 61], ['hearth_brazier_tall', 122, 61],
   /* the fuel corners either side of the Hearth, never one side's mirror (lane/fix137-hearth-chest-art, Tyler 2026-11-17: "the buckets and
      logs are exactly the same on each side"): WEST the long log stack (the station's), a split log waiting to be thrown and the fire bucket;
      EAST the charcoal sacks against the Hearth's end, the chopping block with its axe (the station's) and the bark chips it threw; the
@@ -53,10 +55,10 @@ export const SCENERY = Object.freeze([
   ['square_decal_tuft_b', 111, 47], ['square_decal_tuft_a', 123, 44],
   /* the square's seats over the bench stands (stations.js square_benches, x123-128 on y56 and y59: the stands are the server's, so the
      seats move, never the stands): not two rows of three identical benches (lane/fix137-hearth-chest-art, the Coordinator's review), but a
-     sitting corner at uneven gaps: two benches and a flower barrel on the back row, a hay bale, a bench and a stool on the front, the two
-     rows' benches off each other's columns */
-  ['ty_bench_pair', 123, 55], ['barrel_planter', 125, 55], ['ty_bench_pair', 127, 55],
-  ['hay_bale', 123, 58], ['ty_bench_pair', 124, 58], ['table', 127, 58],
+     sitting corner at uneven gaps (2026-12-25): curved benches, a flower barrel beside the back one and a hay bale beside the front one, the two
+     off each other's columns, and a curved bench on the ring's west side, open to the fire */
+  ['hearth_bench', 123, 55], ['barrel_planter', 127, 55], ['hay_bale', 124, 58], ['hearth_bench', 126, 58],
+  ['hearth_bench_side', 103, 56],
   ['square_decal_chips_a', 123, 48], ['square_decal_moss_a', 131, 59],
   ['square_decal_leaves_a', 110, 58], ['square_decal_tuft_a', 103, 59],
   ['lamppost', 101, 47],
@@ -86,7 +88,7 @@ export const SCENERY = Object.freeze([
   /* THE EAST QUAY (lane/a-havora-dock 2026-10-26): the estates' yard between P14 and P15, a lane of beaten earth from
      the road down to the end of P13's dock, cargo where the dock meets the lane */
   ['crates', 133, 82], ['barrels', 133, 83], ['sack_stack', 138, 74], ['cart_wheel', 139, 74], ['barrels', 157, 79], ['crates', 157, 74],
-  ['lamppost', 139, 79],
+
   /* THE HARBOUR SQUARE in front of P13 (lane/a-havora-dock round 3): two fish stalls, a cargo stack by the lane, lamps */
   ['square_market_stall', 123, 84], ['square_market_stall', 127, 85], ['cabbage_crate', 134, 82], ['sack_stack', 132, 82], ['sack_pile', 134, 84], ['barrel_stack', 131, 84], ['lamppost', 122, 82], ['lamppost', 130, 82], ['lamppost', 135, 86], ['havora_nets', 125, 82],
   /* THE HARBOUR (lane/a-havora-dock round 2): bollards along the quay wall and at the pier heads, nets, rope, the yard's
@@ -136,10 +138,10 @@ export const SCENERY = Object.freeze([
    object, the tiles where the hero stands near it, and the tiles over which the framing eases off.
    THE GREAT HEARTH (Tyler's UI audit 2026-11-18: centred on a new hero, 1440x900 cut off its chimney, banner and crest, the
    town's best picture): from the counters (y37) down to the fuel stands (y50), Tamsin's yard (x102) to the east flank (x128),
-   easing off over the field and past the flanks. `cuts`: where the World's top may cut it when its top does not fit: over the banner's rod, else under its
-   tail (px under its top), never through it */
+   easing off over the field and past the flanks. `cuts`: where the World's top may cut it when its top does not fit: over the banner, else through
+   its top folds, else under its tail (px under its top), never through its flame */
 export const SHOWPIECES = Object.freeze([
-  Object.freeze({ id: 'great_hearth', x: 112, y: 45, near: Object.freeze([102, 37, 27, 14]), fade: 6, cuts: Object.freeze([58, 138]) }),
+  Object.freeze({ id: 'great_hearth', x: 112, y: 45, near: Object.freeze([102, 37, 27, 14]), fade: 6, cuts: Object.freeze([63, 82, 187]) }),
 ]);
 
 /* the ways out of town onto a hunting ground's map: the mill's cellar hatch, the sewer grate */
@@ -197,11 +199,10 @@ export const BLEND = Object.freeze({
    order: the chest, its smoke (over it); the town hides both together (CHEST_LAYERS). It casts no light on the stone (lane/a-chest-glow-139,
    Tyler 2026-11-18, "concentrate the color around the keyhole and fittings": its green is its keyholes' and hasps'). The seat is
    the Hearth's: a redrawn Hearth moves CHEST_SEAT, and the Tower window follows it (tools/world-art/tower-window-art.mjs chestFoot).
-   THE HEARTH REDRAWN (2026-11-17, art/world/hearth/great_hearth.json): its firebox's centre is hearth px (178, 313), tile (117, 48) lifted 99
-   and 2 across (the fire loop's anchor, tools/world-art/hearth-fire.mjs), and it was built with a stone DAIS right of the firebox for the
-   chest, two iron chain rings at its front: the chest's foot is the dais top's front edge, hearth px (290, 364), tile (121, 48) lifted 48
-   and 14 left. */
-const CHEST_SEAT = Object.freeze({ x: 121, y: 48, lift: 48, dx: -14 });
-export const CHEST_LAYERS = Object.freeze(['hearth_chest', 'hearth_chest_smoke']);
+   THE HEARTH REDRAWN (2026-12-25, art/world/hearth/great_hearth.json): its firebox's centre is hearth px (178, 317), tile (117, 48) lifted 99
+   and 2 across (the fire loop's anchor, tools/world-art/hearth-fire.mjs). The chest stands squarely on the ledge right of the firebox: its
+   foot is on the ledge's lit front stones, hearth px (284, 358), tile (120, 48) lifted 58 and 12 across. */
+const CHEST_SEAT = Object.freeze({ x: 120, y: 48, lift: 58, dx: 12 });
+export { CHEST_LAYERS };
 export const AMBIENT = Object.freeze([Object.freeze({ id: 'hearth_fire', x: 117, y: 48, lift: 99, dx: 2 }),
   ...CHEST_LAYERS.map((id) => Object.freeze(Object.assign({ id }, CHEST_SEAT)))]);

@@ -26,6 +26,7 @@
 import { BUILD } from '../build-info.js';
 import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { trainingOf } from '../data/training.js';
 import { loadExtras } from './extras-door.js';
 import { createHuntDoor, huntIndex, ROW_OF } from './hunt-door.js';
 import { compileMap } from './core/map-compile.js';
@@ -86,9 +87,9 @@ async function sheetsOf(run, o, sets) {
 export function placesOf(answers, standOf) {
   const hunts = new Set(), stands = new Map();
   for (const a of answers) {
-    const st = (a && a.state) || {}, job = a && a.trade_jobs && a.trade_jobs.job;
-    if (st.active_kind === 'combat') { if (HUNT_INDEX[st.active_id]) hunts.add(st.active_id); continue; }
-    const at = standOf(st.active_kind === 'training' ? { kind: 'training' } : job ? { kind: 'trade', trade: job.trade } : null);
+    const st = (a && a.state) || {}, train = st.active_kind === 'combat' ? trainingOf(st.active_id) : null, job = a && a.trade_jobs && a.trade_jobs.job;
+    if (st.active_kind === 'combat' && !train) { if (HUNT_INDEX[st.active_id]) hunts.add(st.active_id); continue; }
+    const at = standOf(train ? { kind: 'training', skill: train.skill } : job ? { kind: 'trade', trade: job.trade } : null);
     stands.set(at.join(), at);
   }
   if (!hunts.size && !stands.size) { const at = standOf(null); stands.set(at.join(), at); }

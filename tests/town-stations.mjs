@@ -56,7 +56,7 @@ const imp = (p) => import(pathToFileURL(join(ROOT, p)).href + V);
 
 /* THE PLAN'S COUNTS (worst → stands, PRIORITY_BOARD "Real town plan" rev 2): a station may hold more, never fewer */
 const PLAN_MIN = Object.freeze({
-  shop: 40, storage: 40, tally: 15, hunter: 13, gatehouse: 50, tavern_kitchen: 26, training_yard: 24,
+  shop: 40, storage: 40, tally: 15, hunter: 13, gatehouse: 50, tavern_kitchen: 26, training_yard: 24, training_range: 8, training_runes: 8,
   shore: 40, river_bank: 13, mine: 30, rune_block: 15, westwood: 40, farm: 30, hearth: 24,
 });
 const PLAN_GROUPS = Object.freeze({ hearth_square: Object.freeze([['hearth', 'hearth_square', 'square_benches'], 130]),

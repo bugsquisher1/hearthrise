@@ -124,8 +124,8 @@ export function createPackLife() {
     }
     if (lies(spot) && falls >= 4) {
       if (what === 'graze') return { dx: 0, dy: 0, dir, anim: 'death', frame: GRAZE[Math.floor(t / 210) % GRAZE.length] };
-      const down = Math.floor(((now - since) * DOWN_FPS) / 1000);   // down once, then a slow breath between the fall's last two frames
-      return { dx: 0, dy: 0, dir, anim: 'death', frame: down < falls - 1 ? Math.max(0, down) : falls - 1 - (t % 3400 < 700 ? 1 : 0) };
+      const down = Math.floor(((now - since) * DOWN_FPS) / 1000), low = falls - 3;   // down once, its head up and nodding now and then: never the fall's last frame, which is a body
+      return { dx: 0, dy: 0, dir, anim: 'death', frame: down < low ? Math.max(0, down) : low + (t % 2700 < 900 ? 1 : 0) };
     }
     return idle(dir);
   };
@@ -164,7 +164,7 @@ export function createPackLife() {
       const stand = stands[own.i], home = () => { const r = { ...(run ? stand : { dx: 0, dy: 0 }), ...face }; units.set(u, { dx: r.dx, dy: r.dy, at: now, run, own: !run }); return r; };
       if (!run) return home();
       if (mine <= lay) {
-        const n = o.clips.death ? o.frames('death', spot.dir) : 0, up = lay && n >= 4 ? Math.min(spot.what === 'graze' ? 2 : n - 1, Math.floor((1 - mine / lay) * n)) : 0;
+        const n = o.clips.death ? o.frames('death', spot.dir) : 0, up = lay && n >= 4 ? Math.min(spot.what === 'graze' ? 2 : n - 3, Math.floor((1 - mine / lay) * n)) : 0;
         return keep({ dx: run.dx, dy: run.dy, ...(up > 0 ? { dir: spot.dir, anim: 'death', frame: up } : face) }, run);
       }
       const all = needs[own.i] - lay, k = 1 - Math.min(1, (mine - lay) / all);

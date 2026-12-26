@@ -3,7 +3,8 @@
 //
 // Of the page alone: the engine stands every pack where it always did (src/data/hunt-grounds.js) and never reads this. src/hunt-view/pack-spots.js
 // finds each monster of a pack a place on its map's open floor, and gives it something from its list here; src/hunt-view/pack-life.js draws it.
-//   lie    lies down          graze  head down, pulling at the ground        talk  stands facing another, a pair
+//   lie    lies with its head up, only a body whose fall has such a frame (never as it lies dead)
+//   graze  head down, pulling at the ground   talk  stands facing another, a pair
 //   spar   a pair, trading snaps or blows   work  swings at what lies before it, now and then     pace  walks a few tiles off and back
 //   watch  stands, looking one way and then another    root  stands as it grew or was built, facing one way
 // A list is read in the pack's order: the first of a kind takes its first, the next its second, round again. A pair left without a mate watches.
@@ -11,7 +12,7 @@ const list = (s) => Object.freeze(s.split(' '));
 
 /** By the monster's class (src/data/monsters.js `className`). */
 export const CLASS_MANNERS = Object.freeze({
-  Mammal: list('lie pace graze watch'),
+  Mammal: list('graze pace watch'),
   Vermin: list('pace watch'),
   Humanoid: list('talk talk pace work watch'),
   Human: list('talk talk watch pace'),
@@ -26,8 +27,9 @@ export const CLASS_MANNERS = Object.freeze({
 
 /** By the monster, where its class says too little. */
 export const MANNERS = Object.freeze({
-  gray_whelp: list('spar spar lie pace pace lie'), gray_wolf: list('lie pace graze watch'),
-  briarcoat_wolf: list('lie watch pace'), dire_gray: list('watch lie'), grayjaw: list('lie'),
+  gray_whelp: list('spar spar watch pace pace'), gray_wolf: list('lie pace graze watch'),
+  briarcoat_wolf: list('watch graze pace'), dire_gray: list('watch graze'), grayjaw: list('lie'),
+  brook_bear: list('lie pace graze watch'), camp_boar: list('lie pace graze watch'),
   drain_rat: list('pace work watch pace'), granary_rat: list('work pace watch'), pit_rat: list('pace work watch'), cellar_rat: list('pace'),
   sump_slime: list('root pace'), goblin_digger: list('work'), goblin_coaler: list('work pace'), goblin_sluicer: list('work talk talk'), kobold_delver: list('work'),
   ice_cutter: list('work'), troll_picker: list('work talk talk'), stoker: list('work'), lime_burner: list('work pace'), farmhand: list('work talk talk'),
@@ -45,16 +47,16 @@ export const mannerOf = (id, cls, n) => { const l = MANNERS[id] || CLASS_MANNERS
 const rows = (l) => Object.freeze(l.map((pack) => pack && Object.freeze(pack.map((r) => Object.freeze(r)))));
 export const PLACED = Object.freeze({
   meadowbrook_thicket: rows([
-    /* two pups scrap and one sleeps by its mother; two more trot round the chopping block */
-    [[14, 16, 'spar', 'e'], [15, 16, 'spar', 'w'], [18, 16, 'lie', 'sw'], [12, 22, 'pace', 0, -2], [13, 22, 'pace', 2, 0], [19, 20, 'lie', 'w'], [17, 17, 'lie', 'e'], [17, 22, 'pace', -2, -1]],
-    /* three at a fallen deer, a wolf asleep below them */
-    [[17, 3, 'graze', 'e'], [18, 4, 'graze', 'n'], [19, 3, 'graze', 'w'], [14, 3, 'spar', 'e'], [20, 5, 'watch', 's'], [15, 3, 'spar', 'w'], [19, 6, 'lie', 's'], [15, 6, 'pace', 2, 0]],
-    /* the briarcoats rest along the briars, a wolf asleep on the trail from the bridge */
-    [[48, 8, 'lie', 'e'], [52, 9, 'lie', 'w'], [46, 4, 'lie', 'sw'], [54, 6, 'pace', -2, 1], [53, 3, 'watch', 'w'], [49, 3, 'pace', -2, 0], [51, 4, 'spar', 'e'], [52, 4, 'spar', 'w']],
+    /* two pups scrap and one stands by its mother; two more trot round the chopping block */
+    [[14, 16, 'spar', 'e'], [15, 16, 'spar', 'w'], [18, 16, 'lie', 'w'], [12, 22, 'pace', 0, -2], [13, 22, 'pace', 2, 0], [19, 20, 'lie', 'w'], [17, 17, 'watch', 'e'], [17, 22, 'pace', -2, -1]],
+    /* three at a fallen deer, a wolf lying below them */
+    [[17, 3, 'graze', 'e'], [18, 4, 'graze', 'n'], [19, 3, 'graze', 'w'], [14, 3, 'spar', 'e'], [20, 5, 'watch', 's'], [15, 3, 'spar', 'w'], [19, 6, 'lie', 'w'], [15, 6, 'pace', 2, 0]],
+    /* the briarcoats nose along the briars, a wolf lies on the trail from the bridge */
+    [[48, 8, 'graze', 'e'], [52, 9, 'watch', 'w'], [46, 4, 'lie', 'w'], [54, 6, 'pace', -2, 1], [53, 3, 'watch', 'w'], [49, 3, 'pace', -2, 0], [51, 4, 'spar', 'e'], [52, 4, 'spar', 'w']],
     /* the Dire Gray eats first, one wolf let in beside it, the rest waiting */
-    [[41, 21, 'graze', 'e'], [43, 21, 'graze', 'w'], [44, 19, 'lie', 'sw'], [48, 18, 'lie', 'ne'], [49, 23, 'watch', 'n'], [44, 23, 'watch', 'w'], [50, 20, 'pace', 0, 2], [46, 23, 'lie', 'nw']],
+    [[41, 21, 'graze', 'e'], [43, 21, 'graze', 'w'], [44, 19, 'lie', 'w'], [48, 18, 'lie', 'e'], [49, 23, 'watch', 'n'], [44, 23, 'watch', 'w'], [50, 20, 'pace', 0, 2], [46, 23, 'lie', 'w']],
     null,
-    /* two at the deer by the forager's camp, the briarcoats in the ferns, a wolf asleep on the way from the ford */
-    [[13, 31, 'graze', 'e'], [15, 31, 'graze', 'w'], [7, 31, 'watch', 'e'], [12, 36, 'spar', 'e'], [16, 33, 'lie', 'e'], [13, 36, 'spar', 'w'], [7, 35, 'lie', 'ne'], [9, 30, 'pace', 2, 1]],
+    /* two at the deer by the forager's camp, the briarcoats in the ferns, a wolf lying on the way from the ford */
+    [[13, 31, 'graze', 'e'], [15, 31, 'graze', 'w'], [7, 31, 'watch', 'e'], [12, 36, 'spar', 'e'], [16, 33, 'lie', 'e'], [13, 36, 'spar', 'w'], [7, 35, 'watch', 'ne'], [9, 30, 'pace', 2, 1]],
   ]),
 });

@@ -16,7 +16,7 @@
 //   PK-FLOOR  a place, a pacer's way and the straight run home are open floor, no two of a pack nearer than a tile, no run over 6.2 tiles
 //   PK-LOOSE  no pack rests in its ring: five or more of a pack of eight stand off the ring's tiles, in three or more directions
 //   PK-ENGINE the tiles a pack runs home to are the ones the engine stands it on, at three pack sizes
-//   PK-REST   with nobody near, each is drawn at its place, at something; a pacer never leaves its way
+//   PK-REST   with nobody near, each is drawn at its place, at something; a pacer never leaves its way, and none lies as a dead one does
 //   PK-HOME   heroes walk in at a walk, or fast: when the leader stands where a fight opens every one is on its own tile, up, turned to him, and none
 //             moved further in a frame than a run
 //   PK-FIGHT  one that fights, or whose tile the engine changed, is the engine's: its run closes within 1.3 seconds and never starts again
@@ -99,6 +99,8 @@ async function rules(root) {
       for (; t < 112000; t += 100) draw(life, t, AWAY).forEach((d, k) => {
         const s = spots[k], h = pack[k];
         if (!d || !d.anim) { bad.push('PK-REST ' + at + ': its ' + k + ' does nothing'); return; }
+        if (d.anim === 'death' && d.frame >= frames('death', s.dir) - 1) bad.push('PK-REST ' + at + ': its ' + k + ' (' + h.monster + ') lies as a dead one does');
+        if (s.what === 'lie' && s.dir !== 'e' && s.dir !== 'w') bad.push('PK-REST ' + at + ': its ' + k + ' (' + h.monster + ') sprawls, facing ' + s.dir);
         if (Math.hypot(d.dx - (s.x - h.x), d.dy - (s.y - h.y)) > (s.what === 'pace' ? Math.hypot(s.dx, s.dy) : 0) + 1e-6) bad.push('PK-REST ' + at + ': its ' + k + ' is drawn off its place');
       });
       /* a hero walks in from each side the map lets him, slow and fast */
@@ -156,6 +158,7 @@ const MUTANTS = [
   ['places are found in the walls (PK-FLOOR)', S, 'if (!open(Math.round(', 'if (dx > 99 && !open(Math.round('],
   ['the page guesses where a pack\'s spare monsters stand (PK-ENGINE)', L, 'on.add(x + \',\' + y);', ''],
   ['the pack keeps its ring (PK-LOOSE)', S, 'd >= NEAR && d <= FAR', 'd >= 0.9 && d <= 1.5'],
+  ['one asleep lies as a dead one does (PK-REST)', L, 'low = falls - 3', 'low = falls - 2'],
   ['the pack is always up (PK-REST)', L, 'NOTICE = 8.6', 'NOTICE = 900'],
   ['nobody sees them come (PK-HOME)', L, 'CLOSE = 3.6, NOTICE = 8.6', 'CLOSE = 0.1, NOTICE = 0.1'],
   ['they pop home (PK-HOME)', L, 'RUN = 5.8', 'RUN = 40'],

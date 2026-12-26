@@ -1,0 +1,19 @@
+{
+ "groups": {
+  "kilns": {
+   "slots": 16,
+   "description": "a single full body game creature for a dark fantasy pixel art hunting game, standing still, facing the viewer, seen slightly from above, strong readable silhouette, bold dark outline, clear light and dark shapes, light from the upper left, bright enough to read on gray stone and gray ash, an unusual body shape that nobody would confuse with another creature, no blur, no ground, no shadow, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/brook_bear.png",
+    "styles/chief_coppercap.png",
+    "styles/rat.png"
+   ],
+   "items": {
+    "kiln_mote": "a heavy round lump of black crusty slag like a rough snail shell, soft bright orange molten slag oozing out from under it like the foot of a snail and pulling it along, one wide jagged crack across the front of the shell glowing yellow and orange like a mouth, no eyes, low and wide",
+    "lime_burner": "a gaunt dead man, bald and bleached bone white, still walled up in a big broken slab of red brown brick wall that he wears around his body like a heavy square coat, his head, his two thin white arms and his two thin white legs sticking out through holes in the bricks, a very long iron rake held in both hands",
+    "quicklime_wight": "an empty burial shroud standing up by itself, the white cloth set hard like cracked plaster in stiff heavy folds, nobody inside it, a deep black hole where the face should be, a big broken hole in its chest showing that it is hollow and dark inside, its two wide stiff sleeves cupped together in front holding a heap of white powder",
+    "chalk_golem": "a walking oven with no head: a squat wide round tower built of big pale cream chalk blocks, standing on two enormous flat round feet as big as cart wheels, a wide arched oven mouth in its belly full of bright orange fire, a broken round chimney rim on top, two short thick arms made of stacked chalk blocks"
+   }
+  }
+ }
+}

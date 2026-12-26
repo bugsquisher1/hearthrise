@@ -266,6 +266,20 @@
     145
    ],
    "description": "Mother Brannock, the huge old mistress of the tanyard, an extremely broad heavy woman in layered brown hides and a big pale fur collar, dozens of lit yellow tallow candles stuck on her shoulders and in her gray hair with wax running down over her like armor, a long wooden candle dipping pole carried in both hands with a row of thick unlit candles hanging from it on strings, a stern old face. Facing the viewer, seen slightly from above, full body."
+  },
+  "the_burnmaster_split": {
+   "seeds": [
+    146,
+    147
+   ],
+   "description": "The Burnmaster, the dead old master of a row of stone kilns, a huge heavy hunched bald man split down the middle: one half of his body is cracked white chalk, the other half is black burnt charcoal with bright orange embers glowing in the cracks, a long scorched leather apron, a round topped black iron oven door as tall as his chest chained to one forearm as a shield, its inner side glowing red hot, a heavy square coal hammer in the other hand. Facing the viewer, seen slightly from above, full body."
+  },
+  "the_burnmaster_chimney": {
+   "seeds": [
+    148,
+    149
+   ],
+   "description": "The Burnmaster, the dead old master of a row of stone kilns who grew into his own oven: an enormous broad old man with a long white chalk beard, a broken red brick kiln arch standing up out of his back and shoulders like a collar with orange fire glowing behind his head, one arm white cracked chalk holding a heavy square coal hammer, the other arm black burnt charcoal with orange cracks and a round topped black iron oven door chained to it as a shield, a scorched leather apron. Facing the viewer, seen slightly from above, full body."
   }
  },
  "tail": " Dark fantasy pixel art, strong readable silhouette that fills the picture, bold dark outline, clear light and dark shapes, no blur, no ground, no shadow, nothing else in the picture."

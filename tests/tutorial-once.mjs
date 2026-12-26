@@ -31,6 +31,7 @@
 //   TO-17 while a boss is fought every tip under the hunt bar is its title alone, in the first hour too, unless the player opened it (the same test)
 //   TO-19 a paced tip left alone gives way to the next one at its moment, and none opens twice
 //   TO-20 ?ui=iron: the first steps after recruiting, each the next press for the window that is open (src/shell/iron-steps.js; owner 2026-12-23)
+//   TO-21 a player who presses every tip away still has the first Sewer hunt one press away, and Hunts glows while nobody is out (Tyler 2026-12-26)
 //   TO-18 every line of Next Steps is a press the player can make now, with the way to it on the card; nothing to press, no card (owner 2026-12-23)
 //   TO-21 Got it on What next is for good and for the account: the goal it named leads on no later visit and no other hero; a hall work (a look)
 //         comes after every other goal (two players, 2026-12-23)
@@ -499,6 +500,41 @@ export async function rules(base) {
     if (!cut || fight.slice(0, 5).join() !== [cut, false, false, cut, cut].join() || fight[5] === cut) fails.push('TO-19 a boss met 8 s into a tip leaves it ' + JSON.stringify(fight) + ' (the open card), want the same one open again for its time once he is down');
     if (!seen.at(-1).endsWith(':tab')) fails.push('TO-19 after every lesson the coach still stands open: ' + JSON.stringify(seen));
   }
+  /* TO-21 A PLAYER WHO READS NOTHING STILL GETS TO HUNT (a new player's first minutes, 2026-12-26: Got It on Next: The Sewer left the party in town with nothing lit) */
+  {
+    const is = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('TO-21 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
+    const cs = hero(0, null), go = T.HUNT_TUTORIAL.find((r) => r.id === 'go_below'), seen = (hid) => (T.currentCard({ charLevel: 6, levelXp: 3000, huntId: null, self: 0, inParty: true, partyTop: 6, advised: 'millrace_sewer', visited: new Set(['mill_cellar']), read: new Set(), hid }, [go]) || {}).id || null;
+    is('the Sewer tip after a Got It', [seen(new Set()), seen(new Set(['go_below']))], ['go_below', 'go_below']);
+    const foot = (inWin) => { const h = L.coachHtml(cs, { ...go }, inWin, false); return [/data-hs-act="coach-start">Start Hunt</.test(h), /data-hs-act="coach-got"/.test(h)]; };
+    is('its presses in town (Start Hunt, Got It), then in the Hunts window', [foot(false), foot(true)], [[true, false], [false, false]]);
+    /* the glow: `at` seconds of the same scene, asked at each */
+    const I = await imp('src/shell/idle-ring.js'), Q = await imp('src/shell/launcher.js'), rows = [{ id: 'hunts', label: 'Hunts', key: 'm' }, { id: 'wiki', label: 'Book', key: 'k' }];
+    const lit = (o, ats) => {
+      const h = hero(0, null), mate = hero(1, null), d = h.record.data; let now = 0;
+      d.stamina = { ms: o.stamina ?? 36e5, at: null, max_ms: 864e5, hunting: false }; delete d.hunt; delete mate.record.data.hunt;
+      if (o.level) d.level = { ...d.level, level: o.level };
+      if (o.job) d.trade_jobs = o.job;
+      if (o.mateHunts) mate.record.data.hunt = o.mateHunts;
+      const c = { character: h, account: null, now: () => now, peers: () => [h, mate], glyphs: {}, wm: { openIds: () => o.open || [], rows: () => rows, isOpen: () => false } };
+      let drawn = false;   // the icon row is drawn again only when noteIdle says so, so what it holds is what the player sees
+      return ats.map((s) => { now = s * 1000; if (I.noteIdle(c, o.card || null, (o.rings ? o.rings.includes(s) : o.ring) || null)) drawn = I.idleLit(h); return drawn; });
+    };
+    is('Hunts with nothing up', lit({}, [0, 2, 4]), [false, false, true]);
+    is('Hunts under a tip that lights nothing', lit({ card: { id: 'goal' } }, [0, 4, 21]), [false, false, true]);
+    is('Hunts while a tip rings a control', lit({ card: { id: 'add_skill' }, ring: {} }, [0, 30]), [false, false]);
+    is('Hunts as a control is ringed, then none', lit({ rings: [5] }, [0, 4, 5, 6, 10]), [false, true, false, false, true]);
+    is('Hunts under an open window', lit({ open: ['wiki'] }, [0, 30]), [false, false]);
+    is('Hunts with no stamina left', lit({ stamina: 6e4 }, [0, 30]), [false, false]);
+    /* Start Hunt with the meal still cooking (played 2026-12-26: "Skipperk is busy in town.", and no way on): Hunts opens, where Stop Job is; any other refusal is said on the tip */
+    const G = await imp('src/shell/coach-start.js'), job = { job: { id: 'j1', trade: 'cooking', recipe: 'roast_rat', count: 1, started_at: '2026-12-26T00:00:00Z', ends_at: '2099-01-01T00:00:00Z' } };
+    const press = async (held) => { const h = hero(0, null), opened = [], line = { textContent: '' }; delete h.record.data.hunt; if (held) h.record.data.trade_jobs = job; h.enterHunt = async () => ({ ok: false, error: 'busy' });
+      await G.startTutorial({ character: h, account: null, peers: () => [h], wm: { open: (id) => opened.push(id) } }, { start: 'millrace_sewer' }, { querySelector: (q) => (q === '.hs-coach-text' ? line : null) });
+      return [opened.join(), line.textContent !== '']; };
+    is('Start Hunt refused with a job running, then with none', [await press(true), await press(false)], [['hunts', false], ['', true]]);
+    is('Hunts with the hero at a job', lit({ job }, [0, 30]), [false, false]);
+    is('Hunts at Level 25', lit({ level: 25 }, [0, 30]), [false, false]);
+    is('Hunts with another hero out', lit({ mateHunts: { session_id: 'h1', hunt_id: 'millrace_sewer', ended: false } }, [0, 30]), [false, false]);
+  }
   /* TO-20 THE FIRST STEPS IN THE NEW UI (owner 2026-12-23: close the Hunt Report, Talents with Auto-Allocate Points, close, Tasks, the Rat King for the whole party): the
      same tutorial cards, each saying the next press for the window that is open, with a control to ring; a wrong window or an older hero is never told to close anything */
   {
@@ -705,6 +741,14 @@ export async function rules(base) {
 }
 
 const MUTANTS = [
+  ['a Got It takes the first real hunt away (TO-21)', 'src/data/hunt-tutorial.js', 'facts.hid.has(r.id) && !r.stays', 'facts.hid.has(r.id)', 'TO-21'],
+  ['the Sewer tip has a Got It again (TO-21)', 'src/data/hunt-tutorial.js', 'stays: true, start: SEWER', 'stays: true', 'TO-21'],
+  ['Start Hunt with a meal cooking leaves no way on (TO-21)', 'src/shell/coach-start.js', "{ ctx.wm.open('hunts'); return; }", '{}', 'TO-21'],
+  ['Hunts never glows (TO-21)', 'src/shell/idle-ring.js', 's.lit = now - s.since', 's.lit = 0 * now', 'TO-21'],
+  ['the icon row is never drawn again for the glow (TO-21)', 'src/shell/idle-ring.js', 'return s.lit !== wasLit;', 'return false;', 'TO-21'],
+  ['Hunts glows beside a ringed control (TO-21)', 'src/shell/idle-ring.js', 'if (ring || !idleNow', 'if (!idleNow', 'TO-21'],
+  ['Hunts glows while another hero hunts (TO-21)', 'src/shell/idle-ring.js', ' && !ctx.peers().some(hunts)', '', 'TO-21'],
+  ['Hunts glows with nothing left to hunt on (TO-21)', 'src/shell/idle-ring.js', 'st.shownMs >= STAMINA_MS && ', '', 'TO-21'],
   ['a hero in a friend\'s party is called back (TO-9)', 'src/data/hunt-tutorial.js', ' && h.withFriend !== true', '', 'TO-9'],
   ['an own party reads as a friend\'s (TO-9)', 'src/session/party-sections.js', '.map((x) => x.id)).size > 1;', '.map((x) => x.id)).size > 0;', 'TO-9'],
   ['the new bar\'s lessons count its slots (TO-15)', 'src/data/hunt-tutorial.js', '(f.grouped ? f.grouped.spot(f.slots[i]) : slotWords([i]))', 'slotWords([i])', 'TO-15'],

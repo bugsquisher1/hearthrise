@@ -48,6 +48,7 @@ export const COACH_TEXT = Object.freeze({
   start_cellar: 'Rats have taken over the Mill Cellar. This tutorial pauses to explain each step. Normal hunts never pause.',
   start_cellar_go: 'Start Tutorial',
   start_gnawler_go: 'Fight the Gnawler',
+  start_sewer_go: 'Start Hunt',
   next_page: 'Next',
   back_to_fight_t: 'Back to the Hunt',
   back_to_fight: 'Close this window to continue.',
@@ -188,7 +189,7 @@ export const COACH_TEXT = Object.freeze({
   /* inside Heroes the card says the roles once (iron play-test: the town line and this one both printed them, with a standing instruction) */
   recruit_town_in: 'Party Roles: one Tank, one Healer, the rest DPS.',
   next_recruit_town: 'Recruit Heroes',
-  go_below: 'Enter The Sewer with the party.',
+  go_below: 'Later hunts start from the Hunts window.',
   go_below_in: 'Press Enter with Party.',
   /* a finished trade job holds its hero until it is collected: the server refuses a hunt while the job is unsettled (trade_job_open), and its own
      sweep collects a finished job within about a minute (1073-k1-job-slice.sql section 5), so the line never says "until you do" */
@@ -412,7 +413,6 @@ export const COACH_TEXT = Object.freeze({
   loot_rules_iv: 'In the Inventory, press More, then Loot Rules, and set one item to Sell.',
   iron_start: 'Open Hunts, pick {ground} and press Start Hunt.',
   iron_start_in: 'Select {ground}, then Start Hunt.',
-  iron_start_party: 'Open Hunts and select {ground}.',
   iron_start_party_in: 'Press Start Hunt.',
   iron_loadout_head: 'Save a Loadout',
   iron_loadout: 'Open Loadouts (P), then press New Loadout and Save Loadout.',

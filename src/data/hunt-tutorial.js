@@ -152,7 +152,7 @@ export function coachIcon(card, open) {
   return a && a.icon && !open(a.window) ? a.window : null;
 }
 
-const MORE = ['start', 'door', 'ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced', 'hooksFirst'];
+const MORE = ['start', 'stays', 'door', 'ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced', 'hooksFirst'];
 const freeze = (v) => (Array.isArray(v) ? Object.freeze(v.map(freeze)) : v && typeof v === 'object' ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]))) : v);
 /* `next`: the card's action for the hunt summary's Next press (NEXT_ACTION below), only where its title says what happened, not what to do */
 const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title, text, anchor, done: freeze(done),
@@ -529,9 +529,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* ...and eaten: the meal goes on the bar, ahead of the shrimp (iron-draft.js strongFirst) */
   step('first_roast', t('coach.first_roast_title'), t('coach.first_roast'), 'world', orGotIt({ kind: 'on_bar', item: ROAST }),
     { gotIt: true, paced: true, hooks: ROAST_HOOKS, when: [IN_TOWN, { kind: 'unvisited', hunt: SEWER }, { kind: 'any', of: [{ kind: 'stored_item', item: ROAST }, { kind: 'carries', item: ROAST }] }] }),
+  /* THE FIRST REAL HUNT IS ONE PRESS, AND ITS CARD STAYS UNTIL IT IS MADE (2026-12-26: a new player pressed Got It on every tip without reading, this one and the
+     five after it in seven seconds, and stood in town with nothing marked for the rest of the visit): its own button starts the hunt, and it has no Got It */
   step('go_below', 'Enter The Sewer as a Party',
     t('coach.go_below'),
-    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
+    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, stays: true, start: SEWER, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
      Back from the first hunt on the scale, once for the account (the taught list). Not `knowledge`: a four levels together would pass it by. */
@@ -1178,7 +1180,7 @@ export function currentCard(facts, rows = HUNT_TUTORIAL) {
     /* the Mill Cellar is a fight: only its doors speak there */
     if (facts.huntId === CELLAR && !r.door) continue;
     if (past && (!r.reactive || r.dayOne)) continue;
-    if (facts.hid instanceof Set && facts.hid.has(r.id)) continue;
+    if (facts.hid instanceof Set && facts.hid.has(r.id) && !r.stays) continue;
     /* NEVER A CARD FOR A WINDOW THE TOP BAR HIDES (lane/ux-reveal, path-sections.js): passed by until the Path shows it */
     if (!windowShown(facts, coachWindow(r))) continue;
     if (!onWay(r, facts)) continue;

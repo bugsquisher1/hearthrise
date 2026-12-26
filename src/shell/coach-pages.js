@@ -25,7 +25,8 @@ const LEFT = new Set(['talents', 'character']);
 const onScreen = (doc, q) => !q || (!!doc && [...doc.querySelectorAll(q)].some((e) => e.getClientRects().length > 0));
 
 /* the tutorial's own button names nothing else on the screen */
-const begun = (card) => (card && card.start && !card.rings ? { ...card, said: true, whole: true, holdOpen: true, rings: [] } : card);
+/* (one that stays, the first real hunt, keeps its ring on Hunts: every hunt after it starts there) */
+const begun = (card) => (card && card.start && !card.stays && !card.rings ? { ...card, said: true, whole: true, holdOpen: true, rings: [] } : card);
 
 export function pagedCard(ctx, card) {
   if (card && ctx.character && bossEnding(ctx.character, Date.now())) return null;
@@ -50,11 +51,12 @@ export function backToFight(ctx, card) {
     rings: ['[data-hs-win="' + top + '"] .hs-win-head [data-hs-close]'] };
 }
 
+const GO = Object.freeze({ last_room: 'coach.start_gnawler_go', go_below: 'coach.start_sewer_go' });
 const btn = (act, words) => '<button type="button" class="hs-coach-got" data-hs-act="' + act + '">' + esc(words) + '</button>';
 export const stepFoot = (card) => '<span class="hs-coach-foot">' + (card.page ? (card.replay ? '<button type="button" class="hs-coach-off" data-hs-act="coach-close">' + esc(t('coach.replay_end')) + '</button>' : card.door ? '' : '<button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips')) + '</button>') + btn('coach-got', card.got)
-  : btn('coach-start', t(card.id === 'last_room' ? 'coach.start_gnawler_go' : 'coach.start_cellar_go'))) + '</span>';
+  : btn('coach-start', t(GO[card.id] || 'coach.start_cellar_go'))) + '</span>';
 /** Does `card` stand in the middle of the screen: a page about nothing on it, or the tutorial's own button? */
-export const inMiddle = (card, inWin) => !inWin && !!card.rings && !card.rings.length && (card.page || !!card.start);
+export const inMiddle = (card, inWin) => !inWin && !!card.rings && !card.rings.length && (card.page || (!!card.start && !card.stays));
 
 export function turnPage(ctx, card) {
   const cs = ctx.character, c = coachOf(cs);

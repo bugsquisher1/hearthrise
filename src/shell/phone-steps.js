@@ -23,7 +23,8 @@ export function phoneCard(ctx, c) {
   /* ...and so are the abilities, on the tab the last pick was on: after the food lesson that is Food & Drink, and the step has to lead back to Spells */
   if (c && ctx.wm && otherSlot(ctx, c)) return otherSlot(ctx, c);
   if (c && ctx.wm && (c.id === 'cellar_crowd' || c.id === 'cellar_interrupt' || c.id === 'first_roast') && ctx.wm.isOpen('configure-action')) return { ...c, win: 'configure-action', door: true };   // no Got It there: its row cut the words in half
-  if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
+  if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('hunt-summary')) return { ...c, win: 'hunt-summary', door: true, said: true, text: t('coach.recruit_summary'), textIn: null, rings: ['[data-hs-win="hunt-summary"] [data-hs-act="next-ground"][data-hs-goto="' + gotoKey(targetOf({ kind: 'recruits' })) + '"]'] };
+  if (c && ctx.wm && c.id === 'recruit_town' && ctx.wm.isOpen('characters')) return { ...c, door: true };   // ...and none beside Recruit 3 Heroes: pressed there, it left the hero to hunt alone
   if (!c || !ctx.wm || !FIRST_STEPS.has(c.id) || !sewerAhead(ctx.character)) return c;
   if (c.id === 'cook_first' && ctx.wm.isOpen('skills-trade')) return { ...c, textIn: t('coach.cook_first_phone') };   // its press reads Start
   if (c.id === 'roast_wait') c = { ...c, text: t('coach.roast_wait_phone') };   // no Work Time bar here
@@ -31,7 +32,7 @@ export function phoneCard(ctx, c) {
   const over = LEFT_OPEN.find((id) => ctx.wm.isOpen(id));
   /* the Gnawler's own button comes along: his fight is started from the tip, never from Hunts */
   if (over && c.id === 'last_room') return { ...c, win: over, startIn: true, said: true, whole: true, holdOpen: true, textIn: null, rings: [] };
-  return over && coachWindow(c) !== over && !ctx.wm.isOpen(coachWindow(c)) ? { ...c, win: over, beside: true, textIn: c.text } : c;
+  return over && coachWindow(c) !== over && !ctx.wm.isOpen(coachWindow(c)) ? { ...c, win: over, beside: true, textIn: c.text, startIn: !!c.stays } : c;
 }
 /* a new party, its first ground for four still ahead */
 const sewerAhead = (cs) => { const seen = groundsSeenOf(cs), p = partyMembershipOf(cs); return seen instanceof Set && !seen.has('millrace_sewer') && !!p && p.seats.length > 1; };

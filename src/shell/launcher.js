@@ -15,6 +15,7 @@ import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
+import { idleLit } from './idle-ring.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { keyOf } from './key-map.js';
@@ -83,7 +84,7 @@ const iconHtml = (ctx, r, on, ringed, marks) => {
   const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r, marks);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + (n ? ', ' + esc(words) : '') + '"'
-    + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
+    + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : r.id === 'hunts' && idleLit(ctx.character) ? ' data-idle-ring="' + esc(t('coach.start_sewer_go')) + '"' : '') + '>'
     + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + (n ? '<span class="hs-launch-count" aria-hidden="true">' + n + '</span>' : '') + '</button>';
 };
 const readyAttrs = (label, ready) => (ready.length ? ' title="' + esc(markWords(ready)) + '" aria-label="' + esc(label + ', ' + markWords(ready)) + '"' : '');

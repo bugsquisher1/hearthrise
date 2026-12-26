@@ -21,6 +21,7 @@ import { MENU_ENTRIES } from '../data/social-menu.js';
 import { refusalWords } from './intent-words.js';
 import { ASK_STANDS_MS } from './armed-ask.js';
 import { openFloatMenu, closeFloatMenu } from './windows/float-menu.js';
+import { lateImport } from '../utils/late-import.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
 import { t } from '../render/player-text.js';
@@ -79,6 +80,14 @@ export function entriesFor(target, providers) {
       ask: typeof row.ask === 'string' ? row.ask.replace('{name}', target.name || '') : '' });
   }
   return out;
+}
+
+/** An item its own window has no menu for (the Shop, the Market, the Hunt Report, a link in Chat): the one item menu, ./item-menu.js. */
+export function itemMenus(ctx, root) {
+  root.addEventListener('contextmenu', (e) => {
+    const el = !e.defaultPrevented && e.target.closest('[data-item],[data-piece],[data-it]');
+    if (el) lateImport(new URL('./item-menu.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => m.openItemMenu(ctx, el, e), () => {});
+  });
 }
 
 /**

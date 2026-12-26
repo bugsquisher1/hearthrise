@@ -17,7 +17,7 @@
 // ci-step: in-page-74 | A right-click opens the game's own menu or nothing, on every screen
 // ci-run: node tests/right-click.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/right-click.mjs --mutate
-// mutant-anchors: src/app/boot.js src/shell/shell.js src/shell/item-menu.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/thing-menu.js
+// mutant-anchors: src/app/boot.js src/shell/context-menu.js src/shell/item-menu.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/thing-menu.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
 
@@ -158,7 +158,7 @@ const MUTANTS = [
   ['RC-3 an empty square has a menu', INV + 'thing-menu.js', "'.hw-slot:not(.is-empty)'", "'.nothing'"],
   ['RC-4 Item Details opens under a stack\'s menu', INV + 'item-facts.js', 'sc.menu ? sc.menu.was : sc.cursor', 'sc.cursor'],
   ['RC-4 a menu shut keeps its item picked', INV + 'actions.js', 'if (sc.menu) { sc.cursor = sc.menu.was; ', 'if (sc.menu) { '],
-  ['RC-5 no item menu outside the bag', 'src/shell/shell.js', "!e.defaultPrevented && e.target.closest('[data-item],", "false && e.target.closest('[data-item],"],
+  ['RC-5 no item menu outside the bag', 'src/shell/context-menu.js', "!e.defaultPrevented && e.target.closest('[data-item],", "false && e.target.closest('[data-item],"],
   ['RC-5 a Rare on the Shop\'s counter is taken for a plain item', 'src/shell/item-menu.js', " || (/^piece:(.+)/.exec(at('data-good') || '') || [])[1]", ''],
 ];
 

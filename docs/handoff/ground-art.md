@@ -36,7 +36,8 @@ Shared code in 732d771f86 (wind, trees drawn into a wood's sheet, plain ground w
 
 ## Drawings
 - Second PixelLab account only, plan drawings, never credits. The key is on Tyler's PC only: never print, save or commit it. 1,096 were left before the noon batch; stop at 300.
-- The noon jobs are in `art/world-src/gen-2026-12-26-noon` (cw, gs, hf, sheets: about 250 in all). They were stopped partway for usage. Pictures and note.json go to `claude/project-thread-py05ie-draw`. Running `node draw.mjs cw.json` again fetches what is already paid for and draws only the rest; `icons-batch.mjs sheets.json sheet` does the same for the small props.
+- The noon jobs are in `art/world-src/gen-2026-12-26-noon`. Drawn and pushed, not looked at yet: all 12 Coppercap pieces (`cw`) and the three small prop sheets (Coppercap, Greenfire, Ford), 624f65e617d on `claude/project-thread-py05ie-draw`. 101 used, about 950 left, $0 credits.
+- Not drawn: the big pieces for Greenfire and Hask's Ford. `node draw.mjs gs.json` and `node draw.mjs hf.json` on Tyler's PC, about 150 drawings.
 - `view.mjs OUT COLS files...` lays pictures out to look at.
 
 ## How a ground is made

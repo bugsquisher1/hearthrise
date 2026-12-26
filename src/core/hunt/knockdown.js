@@ -7,19 +7,28 @@
 //                  Parry or a step off the mark stops it. Only a tank falls, and only while another hero of its side stands.
 //   KD-2 STAND FAST  a tank holding a guard its role row names in `heldBy` stays up. It is the shield's own answer.
 //   KD-3 HOW OFTEN  once a tank every `everyMs`, whoever hits it, so a room of Brutes never keeps one on the ground.
-//   KD-4 WHOM IT FREES  the `turns` nearest monsters on that tank take whom their role takes without it: another front fighter first
-//                  (reachPick), else the back row, and turn back once the tank stands, as their role always has them (reaimOf).
+//   KD-4 WHO STEPS UP  the nearest other front fighter (a tank, a Melee DPS or an Off-Tank) standing gains Stepped Up (statuses.js), and the `turns`
+//                  nearest monsters on the tank turn on it. With none, no monster turns: a party without one loses only the tank's time down.
 // ════════════════════════════════════════════════════════════════════════
 import { dangerOn } from './danger.js';
 import { roleIdOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow } from './status.js';
+import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { isAlly } from './sides.js';
+import { dist2 } from './grid.js';
+import { hasEffect } from './status-effects.js';
 import { livingHeroesOf } from './unit-index.js';
 import { turnOff } from './targeting.js';
 
 const KEY = '~k:down';
 const wait = (h) => (h.cds && Number.isInteger(h.cds[KEY]) ? h.cds[KEY] : 0);
+
+/* a role that fights in front: hand to hand, or one that leads without a tank (hunt-roles.js `leads`) */
+const fightsInFront = (h) => { const r = HUNT_ROLES[h.role]; return !!r && (r.melee || r.leads === true); };
+/* WHO STEPS UP for the fallen `h` (KD-4): the nearest, ties by id, or null */
+const nextInFront = (inst, h) => livingHeroesOf(inst).filter((o) => o !== h && isAlly(o, h) && fightsInFront(o) && !hasEffect(o, 'stuns'))
+  .sort((a, b) => dist2(a, h) - dist2(b, h) || a.id - b.id)[0] || null;
 
 /** The heroes monster `u`'s marked wind-up just struck: a tank among them falls (KD-1 to KD-4). Answers how many fell. */
 export function knockDown(inst, sc, u, struck) {
@@ -33,7 +42,8 @@ export function knockDown(inst, sc, u, struck) {
     if (!livingHeroesOf(inst).some((o) => o !== h && isAlly(o, h))) continue;
     applyStatus(inst, h, statusRow('knocked_down'), { u: u.id, maxHit: 1 }, sc);
     h.cds = Object.assign({}, h.cds || {}, { [KEY]: sc.atMs + row.everyMs });
-    turnOff(inst, sc, h, row.turns);
+    const next = nextInFront(inst, h);
+    if (next) { applyStatus(inst, next, statusRow('stepped_up'), { u: next.id, maxHit: 1 }, sc); turnOff(inst, sc, h, row.turns, next); }
     n++;
   }
   return n;

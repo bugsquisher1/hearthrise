@@ -1029,6 +1029,7 @@ export const MORE_WORDS = {
   'Kept': 'Sprowokowany',
   'Shackled': 'Skuty',
   'Knocked Down': 'Przewrócenie',
+  'Stepped Up': 'Na pierwszej linii',
   'Scythe': 'Kosa',
   'Practice Scythe': 'Kosa Ćwiczebna',
   'Iron Scythe': 'Żelazna Kosa',

@@ -9,7 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/book.js';
 import { t } from '../../../render/player-text.js';
-import { whole } from '../../../render/format.js';
+import { whole, secondsWords } from '../../../render/format.js';
 import { abilityName } from '../../widgets/bits.js';
 import { CHALLENGE } from '../../../data/hunt-roles.js';
 import { MONSTER_ROLES } from '../../../data/monster-roles.js';
@@ -25,7 +25,7 @@ const secs = (ms) => t('book.secs', { n: whole(ms / 1000) }), tiles = (n) => t('
 
 /** All the page says: its table, its rows of numbers and its sentences. */
 function said() {
-  const C = ABILITIES.challenge, reap = ABILITIES.reap, pin = ABILITIES.pinning_throw, challenge = abilityName('challenge');
+  const C = ABILITIES.challenge, reap = ABILITIES.reap, pin = ABILITIES.pinning_throw, down = STATUSES.knocked_down, up = STATUSES.stepped_up, challenge = abilityName('challenge');
   const keeps = Object.keys(MONSTERS).find((id) => MONSTERS[id].keepsTarget), health = C.trigger.find((c) => c.metric === 'self_hp_pct');
   return {
     roles: [...groupBy(Object.entries(MONSTER_ROLES), ([, r]) => r.reach)].map(([reach, list]) => [list.map(([id]) => t('book.role_' + id)).join(', '), t(AIMS[reach])]),
@@ -39,7 +39,7 @@ function said() {
     help: [[t('book.help_tank'), t('book.help_tank_1', { challenge })],
       [t('book.help_scythe'), t('book.help_scythe_1', { reap: abilityName('reap'), n: whole(reap.drags), tiles: whole(reap.reach) })],
       [t('book.help_javelin'), t('book.help_javelin_1', { pinning: abilityName('pinning_throw'), n: whole(pin.turns), secs: whole(pin.turnsMs / 1000) })],
-      [STATUSES.knocked_down.name, t('book.switch_down', { secs: whole(STATUSES.knocked_down.durationMs / 1000), every: whole(MONSTER_ROLES.brute.knocks.everyMs / 1000), n: whole(MONSTER_ROLES.brute.knocks.turns), stand: abilityName('stand_fast') })]],
+      [down.name, t('book.switch_down', { secs: secondsWords(down.durationMs / 1000), name: up.name, quick: whole(up.quickPm / 10), less: whole(-up.takenPm / 10), long: secondsWords(up.durationMs / 1000), every: secondsWords(MONSTER_ROLES.brute.knocks.everyMs / 1000), n: whole(MONSTER_ROLES.brute.knocks.turns), stand: abilityName('stand_fast') })]],
   };
 }
 

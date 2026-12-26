@@ -2,7 +2,9 @@
 //
 //   falls        a tank a Brute's marked wind-up strikes is Knocked Down for the status's time; no other role falls, no other kind of monster does it
 //   stays-up     Stand Fast holds it up; a second hit inside the clock does nothing; a hero with nobody else standing never falls
-//   turns        the nearest enemies on it (the role's `turns`) take the other front fighter, held no longer, the rest stay; with no front fighter they take the back row
+//   turns        the nearest enemies on it (the role's `turns`) take the other front fighter, held no longer, the rest stay; with no front fighter nothing turns
+//   steps-up     the nearest other front fighter standing gains Stepped Up: its swings take half as long, for the status's time
+//   cleansed     a cleanse stands the tank up and leaves Stepped Up on
 //   down         a hero on the ground casts nothing and swings at nothing, and does both again once it stands
 //   both-paths   the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt, with tanks on the ground in it
 import { join } from 'node:path';
@@ -52,10 +54,31 @@ const cases = {
     return x.hit() === 1 ? null : 'it never fell again';
   },
   turns: async (M) => {
-    const who = async (mates) => { const x = await pack(M, { mates }); x.hit(); return x.mons.map((m) => m.target + ':' + m.holdMs).join(' '); };
-    const front = await who(['mage', 'melee_dps']), back = await who(['mage']);
+    const who = async (mates, near = (x) => x) => { const x = near(await pack(M, { mates })); x.hit(); return x.mons.map((m) => m.target + ':' + m.holdMs).join(' '); };
+    const front = await who(['mage', 'melee_dps']), back = await who(['mage', 'healer', 'ranger']);
     if (front !== '3:0 1:4000 3:0 1:4000') return 'with a second front fighter: ' + front;
-    return back === '2:0 1:4000 2:0 1:4000' ? null : 'with none: ' + back;
+    if (back !== '1:4000 1:4000 1:4000 1:4000') return 'with none, a creature turned: ' + back;
+    /* and one that aims anew leaves the tank on the ground alone (reachPick) */
+    const S = await of(M, 'src/core/hunt/shooters.js'), x = await pack(M), aim = () => S.aimOf(x.inst, x.mons[0], null), first = aim(); x.hit();
+    return first === 1 && aim() === 2 ? null : 'a Brute aiming anew took hero ' + first + ', then with the tank down ' + aim();
+  },
+  'steps-up': async (M) => {
+    const { STATUSES } = await of(M, 'src/data/statuses.js'), D = await of(M, 'src/core/hunt/damage.js'), ms = STATUSES.stepped_up.durationMs;
+    const up = (x) => x.w.units.filter((u) => (u.statuses || []).some((s) => s.s === 'stepped_up' && s.left > 0)).map((u) => u.id).join();
+    for (const r of ['melee_dps', 'skirmisher', 'tank']) { const x = await pack(M, { mates: ['mage', r] }); x.hit(); if (up(x) !== '3') return 'with a ' + r + ' beside it, hero ' + (up(x) || 'none') + ' stepped up'; }
+    const none = await pack(M, { mates: ['mage', 'healer', 'ranger'] }); none.hit(); if (up(none)) return 'a back-row hero stepped up';
+    /* two of them: the nearer one, and never one on the ground itself */
+    const two = await pack(M, { mates: ['melee_dps', 'melee_dps'] }); two.w.units.find((u) => u.id === 3).x = 11; two.hit(); if (up(two) !== '3') return 'the farther one stepped up: ' + up(two);
+    const lies = await pack(M, { mates: ['melee_dps', 'tank'] }); lies.w.units.find((u) => u.id === 2).statuses = [{ s: 'knocked_down', left: 1000, src: 4, next: 0, scale: 1000 }]; lies.hit(); if (up(lies) !== '3') return 'a hero on the ground stepped up: ' + up(lies);
+    const x = await pack(M), h = x.w.units.find((u) => u.id === 2), swing = () => { D.restart(h, x.inst); return h.swingLeftMs; }, was = swing(); x.hit();
+    if (swing() !== was / 2) return 'its swing takes ' + swing() + ' ms of ' + was;
+    x.run(ms - 100); if (up(x) !== '2') return 'it ended early';
+    x.run(200); return up(x) ? 'it ran past ' + ms + ' ms' : null;
+  },
+  cleansed: async (M) => {
+    /* Purifying Spring stands a tank up early; the hero who stepped up keeps it (harmful is what a cleanse reads) */
+    const { STATUSES, harmful } = await of(M, 'src/data/statuses.js');
+    return !harmful(STATUSES.knocked_down) ? 'a cleanse leaves the tank on the ground' : harmful(STATUSES.stepped_up) ? 'a cleanse takes Stepped Up off' : null;
   },
   down: async (M) => {
     const x = await pack(M, { bar: ['power_strike'] }), D = await of(M, 'src/core/hunt/damage.js');
@@ -64,7 +87,7 @@ const cases = {
     x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
     x.hit(); const lying = acts();
     if (lying !== '0:0') return 'on the ground it cast and swung ' + lying;
-    x.run(3100); const up = acts();
+    x.run(1600); const up = acts();
     return up === '1:1' ? null : 'back on its feet it cast and swung ' + up;
   },
   'both-paths': async (M) => {
@@ -79,8 +102,8 @@ const cases = {
     if (canon(shut) !== canon(seen)) return 'the closed and the viewed windows told two stories (' + shut.length + ' and ' + seen.length + ' events)';
     const falls = shut.filter((e) => e.type === 'status_on' && e.status === 'knocked_down');
     if (!falls.length) return 'ten minutes at Hask\'s Ford knocked nobody down';
-    const near = falls.find((e, i) => i && e.t === falls[i - 1].t && e.atMs - falls[i - 1].atMs < 60000);
-    return near ? 'the same tank fell twice in a minute, at ' + near.atMs : null;
+    const near = falls.find((e, i) => i && e.t === falls[i - 1].t && e.atMs - falls[i - 1].atMs < 20000);
+    return near ? 'the same tank fell twice in 20 seconds, at ' + near.atMs : null;
   },
 };
 
@@ -92,8 +115,13 @@ const mutants = [
   { name: 'every heavy hit knocks it down', case: 'stays-up', edits: [[KD, ' || wait(h) > sc.atMs', '']] },
   { name: 'a hero alone falls', case: 'stays-up', edits: [[KD, '    if (!livingHeroesOf(inst).some((o) => o !== h && isAlly(o, h))) continue;\n', '']] },
   { name: 'every enemy turns', case: 'turns', edits: [['src/core/hunt/targeting.js', 'on.slice(0, n)', 'on']] },
-  { name: 'nobody turns', case: 'turns', edits: [[KD, '    turnOff(inst, sc, h, row.turns);\n', '']] },
-  { name: 'they pick the tank on the ground again', case: 'turns', edits: [['src/core/hunt/monster-roles.js', " || hasEffect(h, 'stuns')", '']] },
+  { name: 'nobody turns', case: 'turns', edits: [[KD, 'turnOff(inst, sc, h, row.turns, next); ', '']] },
+  { name: 'a Brute picks the tank on the ground again', case: 'turns', edits: [['src/core/hunt/monster-roles.js', " || hasEffect(h, 'stuns')", '']] },
+  { name: 'the back row steps up', case: 'steps-up', edits: [[KD, ' && fightsInFront(o)', '']] },
+  { name: 'an Off-Tank never steps up', case: 'steps-up', edits: [[KD, '(r.melee || r.leads === true)', 'r.melee']] },
+  { name: 'the farthest steps up', case: 'steps-up', edits: [[KD, 'dist2(a, h) - dist2(b, h)', 'dist2(b, h) - dist2(a, h)']] },
+  { name: 'one on the ground steps up', case: 'steps-up', edits: [[KD, " && !hasEffect(o, 'stuns')", '']] },
+  { name: 'stepping up gives no speed', case: 'steps-up', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: -70', 'takenPm: -70']] },
   { name: 'it casts from the ground', case: 'down', edits: [['src/core/hunt/abilities.js', " || hasEffect(hero, 'stuns')) return null;", ') return null;']] },
   { name: 'no Brute ever knocks', case: 'both-paths', edits: [['src/core/hunt/monster-spells.js', '  if (struck.length && marked(sp)) knockDown(inst, sc, u, struck);\n', '']], also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'] },
 ];

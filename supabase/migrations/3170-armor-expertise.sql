@@ -33,19 +33,18 @@ alter table public.hero_talent_log add constraint hero_talent_log_verb_check che
 
 -- ── §2 THE ENGINE'S READ AND THE PAGE'S: one key each, spliced on 1946's bodies ──
 do $mig$
-declare r record; v_oid oid; v_src text; v_def text;
+declare r record; v_src text; v_def text;
 begin
   for r in select * from (values
       ('public.hr_talents_live_of(uuid,integer)', '4e2439b1dc56dce804108574dc5cb38e', $o$'favored', t.favored)$o$, $n$'favored', t.favored, 'expertise', t.expertise)$n$),
       ('public.hr_talents_view(uuid,integer)', '348c49d5b3574a0731f3a3998d4a25c8', $o$'favored', s->'favored',$o$,
         $n$'favored', s->'favored', 'expertise', (select t.expertise from public.hero_talents t where t.user_id = p_user and t.slot = p_slot),$n$)
       ) x(sig, pre, was, now) loop
-    v_oid := to_regprocedure(r.sig);
-    v_src := (select replace(p.prosrc, chr(13), '') from pg_proc p where p.oid = v_oid);
+    v_src := (select replace(p.prosrc, chr(13), '') from pg_proc p where p.oid = r.sig::regprocedure);
     continue when position(r.now in v_src) > 0;
     if v_src is null or md5(v_src) <> r.pre then
       raise exception '3170 PIN: % is not the image this file splices (md5 %): another file moved it; re-derive', r.sig, md5(v_src); end if;
-    v_def := replace(pg_get_functiondef(v_oid), chr(13), '');
+    v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
     if length(v_def) - length(replace(v_def, r.was, '')) <> length(r.was) then raise exception '3170 SPLICE: % does not hold its line once', r.sig; end if;
     execute replace(v_def, r.was, r.now);
   end loop;

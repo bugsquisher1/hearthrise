@@ -83,6 +83,18 @@ async function readable(db, uid) {
 /* where a piece is named: a row of its finder's with one of its Traits, or with its own id and its item */
 const namedIn = (seen, pieces) => Object.entries(seen).filter(([t, rows]) => pieces.some((p) => rows.some((row) => (t === 'envelope' || row.includes(p.user_id))
   && (p.traits.some((x) => row.includes('"' + x.id + '"') || row.includes('[[trait:' + x.id + ':')) || (row.includes(p.id) && row.includes('"' + p.base + '"')))))).map(([t]) => t);
+/* THE SAME PIECE, PLAIN: since plain pieces drop as themselves (3171-plain-gear), a hero can find a plain Mithril Sword on the hunt that sealed a Rare one.
+   The settle's journal says what was found plain (delta.i): that many are the hero's own to read, so they leave the envelope before a sealed Rare is
+   looked for, and one more than the journal says stays in and is a name told. */
+async function lessPlain(db, uid, env) {
+  const found = {};
+  for (const { i } of (await db.query("select meta->'delta'->'i' as i from public.player_ledger where user_id = $1 and slot = 0 and meta->'delta' ? 'i'", [uid])).rows) for (const [id, n] of Object.entries(i)) found[id] = (found[id] || 0) + n;
+  const e = JSON.parse(env), places = [e.inventory, e.hunt?.session?.tally?.loot, e.hunt_analyzer?.hero?.loot];
+  if (Array.isArray(e.hunt?.loot)) e.hunt.loot = e.hunt.loot.filter((l) => !(found[l.item] && l.count <= found[l.item]));
+  for (const o of places) for (const id of Object.keys(o || {})) if (found[id] && Number(o[id]) <= found[id]) delete o[id];
+  for (const id of Object.keys(found)) if (e.shop?.bids && !(e.inventory && id in e.inventory)) delete e.shop.bids[id];   // what the Shop pays for what the bag holds
+  return JSON.stringify(e);
+}
 const fillBag = (db, uid) => db.query(`update public.player_state set bank_cap = greatest(1, (select count(*) from public.player_inventory i where i.user_id = $1 and i.slot = 0))
   where user_id = $1 and slot = 0`, [uid]);
 
@@ -137,6 +149,7 @@ async function theCase(boot) {
       for (const [who, uid] of [['its own account', a], ['another account', b]]) {
         const seen = await readable(r.db, uid);
         if (!seen.player_ledger || !seen.chat_messages || !seen.chat_messages.some((x) => x.includes('Rare Seal.'))) problems.push('RO-5 CONTROL: ' + name + ', ' + who + ' reads no line of a sealed Rare');
+        if (who === 'its own account') seen.envelope = [await lessPlain(r.db, uid, seen.envelope[0])];
         const at = namedIn(who === 'another account' ? { ...seen, envelope: [] } : seen, shut);
         if (at.length) problems.push('RO-5 ' + name + ': an unopened Rare is named to ' + who + ' in ' + at.join(', '));
       }
@@ -147,7 +160,9 @@ async function theCase(boot) {
       const sealed = await want();
       if (sealed !== '{}') problems.push('RO-5 ' + name + ': the orders that fit an unopened Rare were told: ' + sealed);
       await r.db.query('update public.trait_pieces set unopened = false where id = $1::uuid', [p0.id]);
-      const at = namedIn(await readable(r.db, a), [p0]);
+      const open = await readable(r.db, a);
+      open.envelope = [await lessPlain(r.db, a, open.envelope[0])];
+      const at = namedIn(open, [p0]);
       if (!at.includes('envelope') || !at.includes('trait_pieces') || await want() === '{}') problems.push('RO-5 CONTROL: ' + name + ', an opened Rare is told in ' + (at.join(', ') || 'nothing') + ', orders ' + await want());
       await r.db.query('update public.trait_pieces set unopened = true where id = $1::uuid', [p0.id]);
       await r.db.query('delete from public.market_wanted where user_id = $1::uuid', [b]);

@@ -21,7 +21,7 @@ import { ROOT, ART_DIR } from './build.mjs';
 import { lock, snapTo } from './lock.mjs';
 import { measureFrame, countBelow } from './measure.mjs';
 import { idleFrames } from './idle-clip.mjs';
-import { holdLegs } from './idle-legs.mjs';
+import { holdLegs, KNEE_ROWS } from './idle-legs.mjs';
 import { calm, breath, steadyWalk } from './steady-gait.mjs';
 import { PICKS } from './first-grounds-picks-2026-12-25.mjs';
 import { CLASSES, FACINGS } from '../../src/data/world/art-budget.js';
@@ -151,7 +151,7 @@ export function importOne(id, row) {
   const cls = CLASSES[row.cls], [fw, fh] = cls.frame, [ax, ay] = cls.anchor, floor = ay - (row.hover || 0), share = row.crumb ?? 0.03, tips = row.spindly || 0;
   const folder = (clip, d, take) => join(ROOT, MOVES, row.from, clip + (take > 1 ? '.' + take : ''), NAME[d]);
   /* the take a facing lays: the one its row names, else (`newest`) the last one drawn, else the first */
-  const dirOf = (clip, d) => folder(clip, d, ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all ?? (row.newest ? [6, 5, 4, 3, 2].find((n) => existsSync(folder(clip, d, n))) : 1) ?? 1);
+  const dirOf = (clip, d) => folder(clip, d, ((row.takes || {})[clip] || {})[d] ?? ((row.takes || {})[clip] || {}).all ?? (row.newest ? [8, 7, 6, 5, 4, 3, 2].find((n) => existsSync(folder(clip, d, n))) : 1) ?? 1);
   /* `swap` { clip: { facing: other clip } }: a facing whose own drawing went wrong takes another clip's */
   const raw = (clip, d) => read(((row.swap || {})[clip] || {})[d] || clip, d);
   const read = (clip, d) => readdirSync(dirOf(clip, d)).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => decodePNG(readFileSync(join(dirOf(clip, d), f)))).map((im) => (row.shrink ? brought(row.strand ? filled(im) : im, row.shrink) : im));
@@ -192,8 +192,9 @@ export function importOne(id, row) {
         const still = laid(src[0], d, `idle ${d}`, []), at = markAt(d).map(([x, y, hex]) => [x + seat[d][0], y + seat[d][1], hex]);
         const drawnIdle = (keep) => idleFrames(still, src.map((f) => swept(f, share)), row.hover || row.spindly ? null : ay, row.stir, keep).frames
           .map((im, i) => { const dy = row.spindly ? toFloor(im, ay, tips, i ? HOP : 1) : 0; if (!dy) return im; const o = createImage(fw, fh); blit(o, im, 0, 0, fw, fh, 0, dy, true); return o; });
+        const stands = (fr) => calm(fr, row.holdLegs ? ay - KNEE_ROWS : fh);
         const attempt = (keep) => { try { return drawnIdle(keep); } catch { return null; } };   // no loop of this clip moves enough, or stands still enough
-        const steady = row.hover ? drawnIdle() : [attempt(), attempt(calm)].find((fr) => fr && calm(fr)) || breath(still);
+        const steady = row.hover ? drawnIdle() : [attempt(), attempt(stands)].find((fr) => fr && stands(fr)) || breath(still);
         clips.idle.frames[d] = steady.map((f) => (at.length ? marked(f, still, at) : f));
         continue;
       }

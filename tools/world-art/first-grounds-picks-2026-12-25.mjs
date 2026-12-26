@@ -6,7 +6,7 @@
 //   swap    { clip: { facing: other clip } } · mirror  { clip: { facing: facing } }, for a creature the same on both sides
 //   turn    { clip: { facing: facing } }, another facing's drawing as it is · melt  a body of ooze that sinks in these steps in place of a drawn death
 //   lift    whole value steps up its ramps, for a body that sinks into its dark floor (build.mjs lockOf)
-//   rim     [steps, stone steps]: the ring just inside the outline lifted that far, for a dark body on the darkest floors (lock.mjs rimLight)
+//   rim     [steps, stone steps, ...ramps]: the ring just inside the outline lifted that far, for a dark body on the darkest floors; [-steps]: darkened, for a light floor (lock.mjs rimLight)
 //   stir    how few pixels of its idle may move (idle-clip.mjs MIN_MOTION asks 12) · spindly  legs too thin to be read as feet: how far their tips may reach under the contact row
 //   mark    [dx, dy]: the creature was drawn without its mark; moves/<from>/mark.json holds it on the still, whose corner sits here on the clips' canvas
 //   also    palette colours its stills don't wear and its clips may (the inside of a mouth) · crumb  the smallest loose piece kept, a share of the body
@@ -72,7 +72,7 @@ export const PICKS = Object.freeze({
   /* its walk up and to the right was drawn from straight behind, though it stands and strikes there from the side */
   brook_bear: { from: 'brook_bear', set: 'glade', cls: 'beast_wide', newest: true, shrink: 7 / 8, turn: { walk: { ne: 'e' } } },
   /* down and to the right he stood with the bow in his other hand and set it down between shots */
-  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', lift: 1, rim: [1, 2], newest: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
+  rook_poacher: { from: 'rook_poacher', set: 'glade', cls: 'champion', lift: 1, rim: [1, 2], newest: true, holdLegs: true, mirror: Object.fromEntries(['idle', 'death', 'hit'].map((c) => [c, { se: 'sw' }])), clips: { attack: { by: { se: [3, 3, 5, 6, 6, 3], sw: [3, 3, 5, 6, 6, 3] } } } },
   /* THE MAZE. */
   lost_visitor: { from: 'lost_visitor', set: 'mazefolk', cls: 'brute', lift: 1, rim: [2, 3], newest: true, shrink: 3 / 4 },
   quickthorn: { from: 'quickthorn', set: 'mazefolk', cls: 'hound', newest: true, shrink: 3 / 4, spindly: 3 },

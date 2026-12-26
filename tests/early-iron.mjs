@@ -913,10 +913,10 @@ async function heldRule({ fails, open, shot }) {
    and what they cost, nothing is paid before the second press; the server's stop puts its rewards up, the choice starts it again; past the day the rest stay sealed */
 /* `w`: { w.bag, w.day, w.gold, offer, w.stopAt, w.room }, what the stub server holds and when its next pile stops */
 async function pileWorld(open, view, w) {
-  const DAY = 200;
+  const DAY = 200, COIN = FEE * 1.5;   // (a cache holds half again its fee in gold, as on live)
   let turn = 0, purseAt = 1000;
-  const PRIZE = { ...OFFER, offers: [OFFER.offers[0], OFFER.offers[1], { kind: 'parts', item: 'sluice_crust', qty: 4 }] };
-  const quote = (slot) => ({ ok: true, caches: w.bag[slot] > 0 ? { [C]: { fee: FEE, coin: 6864 } } : {}, offer: w.offer && w.offer.slot === slot ? w.offer.o : null, day: { done: w.day, max: DAY }, press: 25 });
+  const PRIZE = { ...OFFER, offers: [OFFER.offers[0], { kind: 'coin', qty: COIN }, { kind: 'parts', item: 'sluice_crust', qty: 4 }] };
+  const quote = (slot) => ({ ok: true, caches: w.bag[slot] > 0 ? { [C]: { fee: FEE, coin: COIN } } : {}, offer: w.offer && w.offer.slot === slot ? w.offer.o : null, day: { done: w.day, max: DAY }, press: 25 });
   const o = await open({ ...view, shippedFonts: true, names: ['Bram', 'Mira', 'Wren', 'Cass'], mutateEnv: (e) => {
     inTown(e); e.party = homeParty(false); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
   }, each: (e, slot = 0) => {
@@ -931,7 +931,7 @@ async function pileWorld(open, view, w) {
       turn += n;
       if (w.stopAt && turn >= w.stopAt) { n -= turn - w.stopAt; stop = w.room ? 'room' : 'upgrade'; w.stopAt = 0; turn = 0; w.offer = { slot: b.p_slot, o: PRIZE }; }
       w.bag[b.p_slot] -= n; w.day += n; w.gold -= n * FEE;
-      return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), opened: { item: C, n, fee: n * FEE, items: { sluice_crust: 3 }, coin: 1000 * n, left: w.bag[b.p_slot], stop } });
+      return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), opened: { item: C, n, fee: n * FEE, items: { sluice_crust: 3 }, coin: COIN * n, left: w.bag[b.p_slot], stop } });
     },
     hr_cache_pick: (b) => { w.offer = null; return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), took: PRIZE.offers[b.p_n] }); },
   };
@@ -1013,7 +1013,7 @@ async function pilePhoneRule({ fails, open, shot }) {
         await wait(o.page, (q) => { const b = document.querySelector(q + '[data-hs-act="cache-keep"]'); return !!b && !b.disabled; }, P, 6000);
         await shot(o.page, 'phone-3-stopped');
         await o.page.click(P + '[data-hs-act="cache-keep"] >> nth=0');
-        if (!(await reads(P + '.hw-cache-why', 'Opened 30 caches for 61,800 gp\\. Rewards Kept: 30,000 gp, 6 Sluice Crusts, Fine Adept Sash\\.')) || w.bag[0]) fails.push('EI-29 a phone\'s pile ends on ' + JSON.stringify([await why(), w.bag[0], asked().length]));
+        if (!(await reads(P + '.hw-cache-why', 'Opened 30 caches for 61,800 gp\\. Rewards Kept: 92,700 gp, 6 Sluice Crusts, Fine Adept Sash\\.')) || w.bag[0]) fails.push('EI-29 a phone\'s pile ends on ' + JSON.stringify([await why(), w.bag[0], asked().length]));
         await shot(o.page, 'phone-4-done');
       }
     }

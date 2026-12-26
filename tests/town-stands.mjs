@@ -564,7 +564,7 @@ async function blocked(db) {
 }
 
 /* TS-10: A HERO AT A JOB IS SENT TO ITS WHOLE TOWN (3130-town-work-walks.sql): from the far corner every worker is listed and stays listed as the view
-   moves, an idle hero there is not, one that stops working is told gone, and what a town of 60 at work costs a read is printed. */
+   moves, walking up to the stands sends them and walking away does not, an idle hero there is not, one that stops working is told gone, and what a town of 60 at work costs a read is printed. */
 async function walks(db) {
   const fails = [], fail = (m) => fails.push('TS-10 ' + m), N = 59;
   await people(db, N + 2);
@@ -583,6 +583,11 @@ async function walks(db) {
   await db.query("update public.town_seen set seen_at = now()");
   const c1 = await view(db, V, 0, 0, 0), t1 = performance.now(), c2 = await view(db, V, 0, 60, 40, c1.cursor, 0, 0), ms2 = performance.now() - t1;
   if (c2.full !== false || c2.walkers.some((w) => here.includes(w.id))) fail('a view that moved is sent the heroes at work again: ' + c2.walkers.length);
+  const by = (await db.query("select round(avg(s.x))::int as x, round(avg(s.y))::int as y from public.town_bodies b join public.hr_town_stands s using (map_id, station_id, stand_no) where b.user_id = any ($1)", [here])).rows[0];
+  const up = await view(db, V, 0, by.x, by.y, c2.cursor, 0, 0), got = up.walkers.filter((w) => here.includes(w.id)).length;
+  if (up.full !== false || got < here.length / 2) fail('walking up to the stands sends ' + got + ' of ' + here.length + ' heroes at work');
+  const off = await view(db, V, 0, 0, 0, up.cursor, by.x, by.y);
+  if (off.walkers.some((w) => here.includes(w.id)) || (off.gone || []).some((g) => here.includes(g.id))) fail('walking away from the stands sends or drops a hero at work');
   await work(db, here[0], 0, 'idle', null);
   await view(db, V, 0, 60, 40, c2.cursor, 60, 40);
   const c3 = await view(db, V, 0, 0, 0, c2.cursor, 60, 40);
@@ -651,7 +656,8 @@ const BLOCK_MUTANTS = [
 /* ...and in 3130-town-work-walks.sql's (TS-10) */
 const WALK_MUTANTS = [
   ['a hero at a job is sent only near its stand (the bug)', VIEW, "or b.why = 'work' as inside", 'as inside'],
-  ['every step of the view sends the whole town again', VIEW, "or b.why = 'work') as was_inside", ') as was_inside'],
+  ['every step of the view sends the whole town again', VIEW, "or (b.why = 'work' and not (", "or (false and not ("],
+  ['walking up to the stands sends nobody', VIEW, "or (b.why = 'work' and not (", "or b.why = 'work' or (b.why = 'work' and not ("],
 ];
 const DB_MUTANTS = JOB_MUTANTS.map((m) => [...m, jobs]).concat(DEATH_MUTANTS.map((m) => [...m, deaths]), HIDE_MUTANTS.map((m) => [...m, hiders]), PLAN_MUTANTS.map((m) => [...m, plans]), BLOCK_MUTANTS.map((m) => [...m, blocked]), WALK_MUTANTS.map((m) => [...m, walks]));
 /* every mutant as [name, migration file, from, to] */

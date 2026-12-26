@@ -5,10 +5,12 @@
 -- WHY. The client draws a hero at work carrying its goods past the Great Hearth to Storage now and then (src/world/town-trips.js: a pure
 --   function of the hero's stand and the clock, the same in every browser). hr_town_view names only the bodies whose STAND is near what the
 --   viewer looks at, so a player at the Hearth was never told of the miner walking by.
--- THE CONTRACT. hr_town_view, two lines SPLICED: a body on its work's stand (why 'work') counts as inside the viewer's area, before
---   and now. Everything else about who is listed stands: the viewer's own town instance only, held, not hidden, no block either way, admitted,
+-- THE CONTRACT. hr_town_view, two lines SPLICED: a body on its work's stand (why 'work') counts as inside the viewer's area now, and
+--   before too while it is outside the area itself; walking up to the stands sends them again, for a viewer that never got them (a full town,
+--   a page from before this file). Everything else about who is listed stands: the viewer's own town instance only, held, not hidden, no block either way, admitted,
 --   live, at most view_cap (own, party, friends, then nearest). Idle heroes are listed by the area, as before; one that hunts or trains has no body here.
--- WHAT A PLAYER NEWLY RECEIVES: the same fields it is sent of that hero on walking up to its stand, and no more; no new name, key or table.
+-- WHAT A PLAYER NEWLY RECEIVES: the same fields it is sent of that hero on walking up to its stand, and no more; no new name, key or table. A hero at work that its player
+--   steers has its position sent to the whole town, no longer only to who is near.
 -- MONEY SURFACE: none. Writes nothing. COST: no new read; tests/town-stands.mjs TS-10 measures the answer with 60 heroes at work.
 -- REVERSIBILITY: replace each new line by the old one (the pairs in §1).
 
@@ -25,7 +27,7 @@ begin
                  or b.why = 'work' as inside,$n$),
     ($o$b.gy between v_py - v_hh and v_py + v_hh)) as was_inside,$o$,
      $n$b.gy between v_py - v_hh and v_py + v_hh)
-                 or b.why = 'work') as was_inside,$n$)) q(was, now) loop
+                 or (b.why = 'work' and not ((b.x between v_cx - v_hw and v_cx + v_hw and b.y between v_cy - v_hh and v_cy + v_hh) or (b.gx between v_cx - v_hw and v_cx + v_hw and b.gy between v_cy - v_hh and v_cy + v_hh)))) as was_inside,$n$)) q(was, now) loop
     if length(v_def) - length(replace(v_def, r.was, '')) <> length(r.was) then
       raise exception '3130 PIN: hr_town_view no longer holds a line this file moves; re-derive: %', r.was; end if;
     v_def := replace(v_def, r.was, r.now);

@@ -134,7 +134,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
   }
   const fields = [
     (x, y) => (softAt(x, y) - 0.5) * 2.1 * T + (noise(x, y, 46, 3) - 0.5) * 16,
-    (x, y) => depth(laid.cobble, x, y) + (noise(x, y, 70, 5) - 0.5) * 26,
+    (x, y) => depth(laid.cobble, x, y) + (noise(x, y, 110, 5) - 0.5) * 48 + (noise(x, y, 34, 6) - 0.5) * 16,
     (x, y) => Math.max(depth(laid.dirt, x, y), depth(laid.cobble, x, y) - 2) + (noise(x, y, 64, 7) - 0.5) * 38 + (noise(x, y, 22, 8) - 0.5) * 14,
     (x, y) => depth(laid.gravel, x, y) + (noise(x, y, 52, 9) - 0.5) * 30,
     (x, y) => noise(x, y, 150, 11) + (noise(x, y, 40, 12) - 0.5) * 0.5,   // how lush the grass, how damp the dirt
@@ -178,7 +178,7 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
         return v;
       };
       const X = x0 - M, Y = y0 - M;
-      const streetAt = (cx, cy) => { const c = Math.max(-30, at(fc, cx - X, cy - Y)), m = noise(cx, cy, 90, 13), lost = m > 0.8 ? (m - 0.8) * 200 : 0; return c - lost; };
+      const streetAt = (cx, cy) => { const c = Math.max(-30, at(fc, cx - X, cy - Y)), m = noise(cx, cy, 90, 13), lost = m > 0.7 ? (m - 0.7) * 420 : 0; return c - lost; };
       const stonyAt = (cx, cy) => { const wv = at(fw, cx - X, cy - Y); return Math.max(at(fg, cx - X, cy - Y), wv + 8 + at(fm, cx - X, cy - Y) * 46 - 20); };
       for (let j = 0; j < side; j++) {
         if (j % 16 === 15) yield;
@@ -200,10 +200,10 @@ export function createGroundPainter({ plan, surfaces: S, pal, water, keep = () =
           const ri = spot(S.grass, x, y), grass = -at(fd, i, j) + S.grass.lum[ri] * 0.35;
           if (grass > 0) {
             const c = S.grass.px[ri];
-            kind[o] = GRASS; col[o] = lush + S.grass.lum[ri] * 0.004 > 0.72 ? dry[c] : lush - S.grass.lum[ri] * 0.004 < 0.3 ? dark[c] : c;
+            kind[o] = GRASS; col[o] = lush + S.grass.lum[ri] * 0.011 > 0.72 ? dry[c] : lush - S.grass.lum[ri] * 0.011 < 0.3 ? dark[c] : c;
           } else {
             const di = spot(S.dirt, x, y), c = S.dirt.px[di];
-            kind[o] = DIRT; col[o] = lush + S.dirt.lum[di] * 0.004 > 0.74 ? lit[c] : lush - S.dirt.lum[di] * 0.004 < 0.28 ? dark[c] : c;
+            kind[o] = DIRT; col[o] = lush + S.dirt.lum[di] * 0.009 > 0.74 ? lit[c] : lush - S.dirt.lum[di] * 0.009 < 0.28 ? dark[c] : c;
           }
         }
       }

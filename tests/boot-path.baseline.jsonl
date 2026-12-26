@@ -550,3 +550,4 @@
 {"id":"7d18fe2e","on":"2026-12-26","move":{"town":{"gzipBytes":445}},"why":"packs at rest: the camera's look to the next pack and the door that fetches the rest of it after the town (src/hunt-view/pack-door.js)"}
 {"id":"999abe19","on":"2026-12-26","move":{"town":{"gzipBytes":156}},"why":"the Hunt Report opens in a turn of its own (a 200 ms stop is now two shorter ones), and a hero switch and the walk home reuse the lamps and snow already worked out"}
 {"id":"b82828ee","on":"2026-12-26","move":{"sign-in":{"gzipBytes":68},"town":{"gzipBytes":619}},"why":"the roster's answers handed to the prewarm, which paints the ground where each hero stands or hunts before Play (0.6-0.9 s sooner to the first picture)"}
+{"id":"0d436403","on":"2026-12-26","move":{"town":{"gzipBytes":180}},"why":"the next release's join: right click on every window (part 2), the check for browsers that hand back made-up pixels, and the Market's Wanted lines; 100 bytes over the last ceiling"}

@@ -997,7 +997,7 @@ const MUTANTS = [
   ['AW-112 the Sell names a price of its own', 'src/shell/windows/shop.js', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell,', 'return { left: sec.sellLeft, pieces: freePiecesOf(cs).map((p) => ({ piece: p, price: p.sell + 1,'],
   ['AW-112 the day\'s sales spent, a Rare still sells', 'src/shell/windows/shop.js', "sec.sellLeft <= 0 ? t('bag.piece_sales_spent') : null", 'null'],
   /* QA pass 11 B */
-  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (!onReport(target)) revealInWindow(target); }', 'revealInWindow(target); }'],
+  ['AW-106 the coach scrolls the end card to its row', 'src/shell/launcher-coach.js', 'if (target && !onReport(target) && ', 'if (target && '],
   ['AW-107 the question sticks over its press', 'src/styles/summary.css', '.haway .hh-intent-msg:not(:empty) { position: static; }\n', ''],
   ['AW-109 the head says the longest absence, not the player\'s', 'src/shell/return-report.js', 'return most - least < ONE_SPAN_MS ? most : least;', 'return most;'],
   ['AW-109 no line says its own span', 'src/shell/windows/away.js', "[b.place, goneOf(a) - one >= ONE_SPAN_MS ? awayFor(goneOf(a)) : '']", '[b.place]'],

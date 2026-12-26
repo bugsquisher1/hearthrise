@@ -277,6 +277,8 @@ export const COACH = {
   pg_depth: 'Drużyna schodzi głębiej, gdy wygrywa. Głębiej potwory są silniejsze i dają więcej XP i złota.',
   pg_risk_t: 'Ryzyko polowania',
   pg_risk: 'Przy Ostrożnym i Zwykłym drużyna wycofa się, zanim ktoś zginie. Przy Śmiałym bohater może zginąć.',
+  talents_title: 'Talenty',
+  talents_auto: 'Wybierz drzewko talentów i kliknij Rozwijaj to drzewko talentów. Nowe punkty będą wydawane automatycznie.',
   cellar_food_title: 'Dodaj jedzenie',
   last_room_title: 'Walka z Gryzoniem',
   last_room: 'Rządzi w Piwnicy Młyna i jeden bohater go nie pokona.',

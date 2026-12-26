@@ -150,7 +150,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
 
 /** THE ENGINE AS ITS LINK DRIVES IT: this engine and the link's stand-in before it loads (live-link.js IDLE) share it. The rest
  * (heroUnits, tower, spellWait, lessonDoor, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
- * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null), end: () => ({ at: number, shown: number } | null), bossFell: () => (number | null),
+ * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null), end: () => ({ at: number, shown: number } | null), bossFell: () => (number | null), endsOnBoss?: () => boolean,
  *   seededUntil: () => (number | null), seed: (live: any) => boolean, stop: () => void, catchingUp: () => boolean,
  *   behindMs: (serverNowMs: number) => number, openCasts: () => object[], sameSetup: (live: any) => boolean, peersStale: (hc: any) => boolean,
  *   reconcile: (hc: any) => string, check: (hc: any) => string, worldAt: (swingIndex: number) => (string | null), selfUnit: () => (number | null),

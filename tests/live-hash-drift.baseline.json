@@ -3970,6 +3970,24 @@
       "agree": true
     },
     {
+      "sig": "hr_cache_asks(p_user uuid, p_slot integer, p_cache text, p_offers jsonb)",
+      "name": "hr_cache_asks",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3190-caches-keep-best.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "662764834f279a688c9b7059f5318a65",
+        "norm_len": 3659,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.54 release by 3190-caches-keep-best.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 3190-caches-keep-best.sql."
+    },
+    {
       "sig": "hr_cache_day_left(p_user uuid)",
       "name": "hr_cache_day_left",
       "tracked_by": [
@@ -4060,6 +4078,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_cache_open_best(p_slot integer, p_item text, p_fee bigint, p_most integer, p_idem uuid)",
+      "name": "hr_cache_open_best",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3190-caches-keep-best.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "1d4d5512d792515b4137cfaf16f094b0",
+        "norm_len": 8404,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.54 release by 3190-caches-keep-best.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 3190-caches-keep-best.sql."
     },
     {
       "sig": "hr_cache_open_many(p_slot integer, p_item text, p_fee bigint, p_idem uuid)",
@@ -4294,7 +4330,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2693995423aa38d9e643a58f1a749306",
@@ -9865,7 +9902,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -9908,7 +9946,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -9951,7 +9990,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -9995,7 +10035,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -10062,7 +10103,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -10107,7 +10149,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -10175,7 +10218,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -10198,7 +10242,8 @@
         "restate"
       ],
       "touched_by": [
-        "1074-inner-flame-luck.sql"
+        "1074-inner-flame-luck.sql",
+        "3186-hearth-spare-bones.sql"
       ],
       "live": {
         "md5": "d0015b31a76b516d4482d9a755035bbc",
@@ -10207,11 +10252,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d0015b31a76b516d4482d9a755035bbc",
-        "norm_len": 807,
+        "md5": "81819a5a8db25873d8257ebfbf744901",
+        "norm_len": 1206,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.54 release by 1074-inner-flame-luck.sql, 3186-hearth-spare-bones.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3186-hearth-spare-bones.sql."
     },
     {
       "sig": "hr_flame_settle(p_instance uuid, p_hunt text, p_members jsonb)",
@@ -10240,10 +10286,29 @@
       "agree": true
     },
     {
+      "sig": "hr_flame_spare_bones(p_user uuid, p_slot integer, p_session uuid)",
+      "name": "hr_flame_spare_bones",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3186-hearth-spare-bones.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "2c08748a893ea10ec59a2917e65752ef",
+        "norm_len": 6200,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.54 release by 3186-hearth-spare-bones.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 3186-hearth-spare-bones.sql."
+    },
+    {
       "sig": "hr_flame_stoke_clamp(p_rule jsonb)",
       "name": "hr_flame_stoke_clamp",
       "tracked_by": [
         "chain",
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -10267,7 +10332,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -10276,11 +10342,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c26d94e65892c8a8ee421ee8a922527e",
-        "norm_len": 1290,
+        "md5": "64faf2acb223d56d43b72eff7b4057b3",
+        "norm_len": 1663,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.54 release by 1063-flame-temper-catalogue.generated.sql, 1069-gear-phase-b-flame-temper-catalogue.generated.sql, 1138-pity-margin-flame-temper-catalogue.generated.sql, 1187-levers-flame-fuel-ref-catalogue.generated.sql, 1231-loot-choices-flame-temper-catalogue.generated.sql, 1246-gear-cuts-flame-temper-catalogue.generated.sql, 1253-new-grounds-flame-temper-catalogue.generated.sql, 1332-bellstone-flame-temper-catalogue.generated.sql, 1373-banded-weapons-flame-temper-catalogue.generated.sql, 1395-banded-armor-flame-temper-catalogue.generated.sql, 1402-hunt-drops-flame-temper-catalogue.generated.sql, 1432-junk-cut-flame-temper-catalogue.generated.sql, 1454-temper-early-flame-temper-catalogue.generated.sql, 1561-world-boss-flame-temper-catalogue.generated.sql, 1578-temper-two-levels-flame-temper-catalogue.generated.sql, 1594-journeyman-flame-temper-catalogue.generated.sql, 1927-free-imbue-flame-temper-catalogue.generated.sql, 2625-javelin-flame-temper-catalogue.generated.sql, 2754-imbuements-flame-temper-catalogue.generated.sql, 2933-banded-kinds-flame-temper-catalogue.generated.sql, 3041-stronger-gear-flame-temper-catalogue.generated.sql, 3185-spare-bones-flame-temper-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3185-spare-bones-flame-temper-catalogue.generated.sql."
     },
     {
       "sig": "hr_flame_stoke_set(p_rule jsonb, p_slot integer, p_idem uuid)",
@@ -10292,7 +10359,8 @@
       "touched_by": [
         "1063-flame-temper.sql",
         "1130-lever-sweep.sql",
-        "2730-training-in-town.sql"
+        "2730-training-in-town.sql",
+        "3186-hearth-spare-bones.sql"
       ],
       "live": {
         "md5": "c2be3135eea50b2651c55b9b80baff02",
@@ -10301,11 +10369,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c2be3135eea50b2651c55b9b80baff02",
-        "norm_len": 3040,
+        "md5": "f4ada3087e8a42e20dff06b4af72d784",
+        "norm_len": 3400,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.54 release by 1063-flame-temper.sql, 1130-lever-sweep.sql, 2730-training-in-town.sql, 3186-hearth-spare-bones.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3186-hearth-spare-bones.sql."
     },
     {
       "sig": "hr_flame_temper_settle()",
@@ -10386,7 +10455,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -10412,7 +10482,8 @@
       "touched_by": [
         "1063-flame-temper.sql",
         "1074-inner-flame-luck.sql",
-        "1250-flame-sell-rest.sql"
+        "1250-flame-sell-rest.sql",
+        "3186-hearth-spare-bones.sql"
       ],
       "live": {
         "md5": "ed0f0cd8174f9550760bca1d3660fcbb",
@@ -10421,11 +10492,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ed0f0cd8174f9550760bca1d3660fcbb",
-        "norm_len": 1678,
+        "md5": "479de0af27013dca1666ee8f93f84d0a",
+        "norm_len": 1818,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.54 release by 1063-flame-temper.sql, 1074-inner-flame-luck.sql, 1250-flame-sell-rest.sql, 3186-hearth-spare-bones.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3186-hearth-spare-bones.sql."
     },
     {
       "sig": "hr_flame_walk(p_height bigint, p_points bigint, p_carry bigint, p_spans jsonb, p_drops jsonb, p_keep_pm integer, p_tops jsonb)",
@@ -10454,7 +10526,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -10497,7 +10570,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -14404,7 +14478,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -19383,7 +19458,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1d350a97d3239dc0564ed49a1c088007",
@@ -19426,7 +19502,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e6acd5778db434dd749867060c274660",
@@ -19514,7 +19591,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -25851,7 +25929,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -25894,7 +25973,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -31399,7 +31479,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -31468,7 +31549,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "42fbc66aff850a895a5a8ad58c085038",
@@ -31511,7 +31593,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -31554,7 +31637,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -31621,7 +31705,8 @@
         "2625-javelin-flame-temper-catalogue.generated.sql",
         "2754-imbuements-flame-temper-catalogue.generated.sql",
         "2933-banded-kinds-flame-temper-catalogue.generated.sql",
-        "3041-stronger-gear-flame-temper-catalogue.generated.sql"
+        "3041-stronger-gear-flame-temper-catalogue.generated.sql",
+        "3185-spare-bones-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ab7253bea0d9553236c11bea3340edba",

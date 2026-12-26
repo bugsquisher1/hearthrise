@@ -447,7 +447,8 @@ async function keepBest(boot) {
     if (o.stop) {
       if (o.stop !== 'rare') problems.push('GC-9 a hero in the ground\'s own pieces stopped on ' + o.stop + ': ' + brief(r.cache.offer.offers));
       rares++;
-      const no = await best(db, a, fee);
+      let no;
+      try { no = await best(db, a, fee); } catch (e) { no = { threw: String(e && e.message).slice(0, 120) }; }   // whether the pile gets as far as a second offer is luck
       if (!no || no.error !== 'offer_open' || await snapshot(db, a) !== s) problems.push('GC-9 want offer_open, got ' + brief(no));
       await free();
       const k = await pick(db, a, r.cache.offer.id, r.cache.offer.offers.findIndex((x) => x.kind === 'trait'));

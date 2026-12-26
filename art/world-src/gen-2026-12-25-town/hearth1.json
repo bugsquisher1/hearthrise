@@ -1,0 +1,69 @@
+{
+ "tail": "Pixel art for a dark fantasy MMORPG town seen from high above at a three quarter top-down angle, front wall and roof both visible, facing straight south. One crisp dark outline round every shape, few flat shades with hard edges, no speckle, no noise, no dithering, no blur. Light falls from the upper left, right sides darker. Large clear shapes that read from far away. Plain empty background, no ground, no people, no letters.",
+ "jobs": {
+  "open-a": {
+   "description": "The Great Hearth, the giant public fireplace a whole town gathers round. One enormous wide arched fire mouth fills the middle, three times as wide as a man is tall, with a big roaring fire of flat orange and yellow flames on huge split logs. Heavy warm tan and brown sandstone blocks, a massive curved keystone arch of paler stone round the mouth, two thick carved stone pillars either side topped with burning iron bowls. A broad tapering chimney rises behind with a dark slate cupola on top and a long deep red banner hanging down it. Low side wings with slate roofs hold stacked firewood on the left. A wide bare stone ledge on the right of the fire. Three broad worn steps in front lit orange by the fire.",
+   "w": 352,
+   "h": 448,
+   "seed": 811,
+   "est": 25,
+   "endpoint": "create-image-pro",
+   "refs": [
+    {
+     "file": "hearth-today.png",
+     "w": 352,
+     "h": 448,
+     "use": "Layout, camera angle and height only: the same kind of town monument seen from the same place. Redesign it as described, with bolder shapes, warmer stone and fewer, flatter shades."
+    }
+   ]
+  },
+  "open-b": {
+   "description": "The Great Hearth, the giant public fireplace a whole town gathers round. One enormous wide arched fire mouth fills the middle, three times as wide as a man is tall, with a big roaring fire of flat orange and yellow flames on huge split logs. Heavy warm tan and brown sandstone blocks, a massive curved keystone arch of paler stone round the mouth, two thick carved stone pillars either side topped with burning iron bowls. A broad tapering chimney rises behind with a dark slate cupola on top and a long deep red banner hanging down it. Low side wings with slate roofs hold stacked firewood on the left. A wide bare stone ledge on the right of the fire. Three broad worn steps in front lit orange by the fire.",
+   "w": 352,
+   "h": 448,
+   "seed": 812,
+   "est": 25,
+   "endpoint": "create-image-pro",
+   "refs": [
+    {
+     "file": "hearth-today.png",
+     "w": 352,
+     "h": 448,
+     "use": "Layout, camera angle and height only: the same kind of town monument seen from the same place. Redesign it as described, with bolder shapes, warmer stone and fewer, flatter shades."
+    }
+   ]
+  },
+  "chapel-a": {
+   "description": "The Great Hearth, the heart of an old fortified town: a mighty fireplace built like a small chapel. A tall pointed arch opens on a huge blazing fire of flat orange and yellow flames. Two hooded stone figures, taller than a man, are carved into the pillars on both sides, holding the arch on their shoulders. Warm dark brown stone below, paler tan stone on the edges, a steep blue-grey slate roof with copper trim, one stout chimney with an iron cage cap, a long deep red banner over the arch. Neat piles of split logs under the left roof, black iron pots and tongs hung under the right one, a bare low stone table right of the fire. Wide half round steps in front, warm with firelight.",
+   "w": 352,
+   "h": 448,
+   "seed": 821,
+   "est": 25,
+   "endpoint": "create-image-pro",
+   "refs": [
+    {
+     "file": "hearth-today.png",
+     "w": 352,
+     "h": 448,
+     "use": "Layout, camera angle and height only: the same kind of town monument seen from the same place. Redesign it as described, with bolder shapes, warmer stone and fewer, flatter shades."
+    }
+   ]
+  },
+  "chapel-b": {
+   "description": "The Great Hearth, the heart of an old fortified town: a mighty fireplace built like a small chapel. A tall pointed arch opens on a huge blazing fire of flat orange and yellow flames. Two hooded stone figures, taller than a man, are carved into the pillars on both sides, holding the arch on their shoulders. Warm dark brown stone below, paler tan stone on the edges, a steep blue-grey slate roof with copper trim, one stout chimney with an iron cage cap, a long deep red banner over the arch. Neat piles of split logs under the left roof, black iron pots and tongs hung under the right one, a bare low stone table right of the fire. Wide half round steps in front, warm with firelight.",
+   "w": 352,
+   "h": 448,
+   "seed": 822,
+   "est": 25,
+   "endpoint": "create-image-pro",
+   "refs": [
+    {
+     "file": "hearth-today.png",
+     "w": 352,
+     "h": 448,
+     "use": "Layout, camera angle and height only: the same kind of town monument seen from the same place. Redesign it as described, with bolder shapes, warmer stone and fewer, flatter shades."
+    }
+   ]
+  }
+ }
+}

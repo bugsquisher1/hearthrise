@@ -287,7 +287,7 @@ const MUTANTS = [
   ['H3', 'kills read off the G.stats residue', 'src/world/beat.js', [['kills: n(g.combatKillsThisFoe),', 'kills: n(g.stats && g.stats.kills),']]],
   ['H4', 'the bag names its item', 'src/world/hunt-scene.js', [["units.push({ id: 'loot_bag',", "units.push({ plate: { text: o.itemOf ? o.itemOf() : '', kind: 'ambient' }, id: 'loot_bag',"]]],
   ['H9', 'the bag lands on the corpse', 'src/world/choreo.js', [['const spot = bagSpot(at);', 'const spot = at;']]],
-  ['H6', 'the hunt camera unbounded again: half the cellar view past the map', 'src/world/core/camera.js', [['    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;']]],
+  ['H6', 'the hunt camera unbounded again: half the cellar view past the map', 'src/world/core/camera.js', [['    const s = Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a; const s = 0;']]],
   ['H6', 'a small hunt map no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
   ['H10', 'the healer stands behind the medallion again', 'src/world/core/camera.js', [['if (hunt && o.party) own =', 'if (false) own =']]],
   ['H10', 'the lift takes the hero under the hunt bar', 'src/world/core/camera.js', [['Math.min(most, Math.max(...need))', 'Math.max(...need)']]],

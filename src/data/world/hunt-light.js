@@ -13,9 +13,10 @@
 //            whole art px, like the torches' pools: a hard-edged band, never a gradient
 // A ground with no row keeps its map's light kind; one with no rim darkens at the corners (CORNERS). A new ground is a row here.
 //
-// EDGE_VEIL (every hunt): the ground drawn past the map (canvas-backend.js edgeFill) fades to --world-void over `tiles`
+// EDGE_VEIL (a hunt): the ground drawn past the map (canvas-backend.js edgeFill) fades to --world-void over `tiles`
 // tiles in flat steps, slow at first (the first tile carries the ground on) and solid (`cap` 16) at the end, its line ragged
-// by up to `rag` art px in `run`-px steps along the edge: no hard line where the map ends, and no repeated band past it.
+// by up to `rag` art px in `run`-px steps along the edge: no hard line where the map ends. ROCK_VEIL is the same past a side of
+// black rock (a cellar, a sewer, a cave), where the dark comes within a tile; HOME_VEIL past a home's grass.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -80,4 +81,6 @@ export const HUNT_LIGHT = Object.freeze({
  *  them. A ring that crossed the open ground read as a line painted on it. The town and a home have none. */
 export const CORNERS = row({ at: Object.freeze([1.05, 1.22, 1.38]), n: Object.freeze([2, 2, 3]) });
 
-export const EDGE_VEIL = row({ tiles: 2, rag: 10, run: 4, cap: 16 });
+export const EDGE_VEIL = row({ tiles: 5, rag: 10, run: 4, cap: 16 });
+export const HOME_VEIL = row({ tiles: 2, rag: 10, run: 4, cap: 16 });
+export const ROCK_VEIL = row({ tiles: 1, rag: 10, run: 4, cap: 16 });

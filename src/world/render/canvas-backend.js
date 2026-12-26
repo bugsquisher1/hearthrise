@@ -27,7 +27,7 @@ import { castBox } from '../core/shadows.js';
 import { extras } from '../extras-door.js';
 import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity } from '../core/hunt-light.js';
-import { EDGE_VEIL, CORNERS } from '../../data/world/hunt-light.js';
+import { EDGE_VEIL, HOME_VEIL, ROCK_VEIL, CORNERS } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
@@ -38,11 +38,9 @@ import { createDropPaint } from './drop-paint.js';
 import { createLightPaint } from './light-paint.js';
 
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
-const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the map (edgeFill)
-const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
+const EDGE_BAND = 3, HOME_BAND = 2;   // the map's outer tiles the edge fill mirrors past a hunt, and past a home (its roof stands three rows in, home-stretch.js)
 const EDGE_DARK = 60;  // edgeIn: r + g + b at or under this is the art's black margin
-const EDGE_LIT = 0.5;  // edgeIn: a line of tiles with more than this share lit is where the art begins
-const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, the void
+const EDGE_LIT = 0.35;  // edgeIn: an outer row of tiles with no more than this share lit is a room's black rock (the Cellar, the Sewer, the Warrens: 0 to 0.29; every open ground: 0.42 and up)
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
 const DARK_MS = 24;   // ...and with no frame drawn yet nothing on screen can stutter: the town opens sooner, each slice and the rest of its frame under a long task's 50
@@ -750,38 +748,45 @@ export function createCanvasBackend(o) {
     edgeFill(g, view);
     for (const d of decals) blit(g, d, view);
   }
-  /* THE GROUND PAST THE MAP (the centred hunt camera shows it): each tile repeats the map's outer EDGE_BAND tiles, folded so an
-     edge carries on, darkened by the ragged veil (veilTile), capped short of solid. */
+  /* THE GROUND PAST THE MAP (the centred hunt camera shows it): the map's outer EDGE_BAND tiles mirrored, px for px, there and back
+     again, so whatever the edge cuts (a willow, a wall) carries on with no seam (2026-12-26), darkened by the ragged veil (veilTile).
+     Past a side of black rock (edgeIn) there is only more rock: its outer tile once, gone within it, never a second room beside the first. */
   function edgeFill(g, view) {
     const mw = map.w, mh = map.h;
     const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);
     if (tx0 >= 0 && ty0 >= 0 && tx1 <= mw && ty1 <= mh) return;
     const e = edgeIn();
     if (!e) return;   // the ground not whole yet: the void, until every chunk holds its art (the floor's signature reads page.edges)
-    const fold = (t, n, lo, hi) => {
-      if (t >= 0 && t < n) return t;
-      const d = t < 0 ? -1 - t : t - n, b = Math.max(1, Math.min(EDGE_BAND, n - lo - hi)), i = d % (2 * b), k = i < b ? i : 2 * b - 1 - i;
-      return t < 0 ? lo + k : n - 1 - hi - k;
+    const hunt = map.kind === 'hunt', open = hunt ? EDGE_VEIL : HOME_VEIL, band = hunt ? EDGE_BAND : HOME_BAND;
+    const fold = (t, n) => {
+      if (t >= 0 && t < n) return [t, false];
+      const d = t < 0 ? -1 - t : t - n, b = Math.min(band, n), i = d % (2 * b), back = i < b, k = back ? i : 2 * b - 1 - i;
+      return [t < 0 ? k : n - 1 - k, back];   // back: this tile is seen in the mirror
     };
     for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) {
       const dx = tx < 0 ? -tx : tx >= mw ? tx - mw + 1 : 0, dy = ty < 0 ? -ty : ty >= mh ? ty - mh + 1 : 0;
       if (!dx && !dy) continue;
-      if (Math.max(dx, dy) > EDGE_VEIL_TILES) continue;   // past the veil: the void groundOn laid (no repeated band of the edge)
-      const sx = fold(tx, mw, e.l, e.r) * T, sy = fold(ty, mh, e.t, e.b) * T, cx = Math.floor(sx / CHUNK), cy = Math.floor(sy / CHUNK);
+      const rock = (tx < 0 && e.l) || (tx >= mw && e.r) || (ty < 0 && e.t) || (ty >= mh && e.b);
+      const veil = rock ? ROCK_VEIL : open;
+      if (Math.max(dx, dy) > veil.tiles) continue;   // past the veil: the void groundOn laid (no repeated band of the edge)
+      const [fx, mx] = fold(tx, mw), [fy, my] = fold(ty, mh), sx = fx * T, sy = fy * T, cx = Math.floor(sx / CHUNK), cy = Math.floor(sy / CHUNK);
       const x = tx * T - view.ox, y = ty * T - view.oy;
-      g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, sy - cy * CHUNK, T, T, x, y, T, T);
-      g.drawImage(veilTile(tx, ty, Math.max(dx, dy)), x, y);
+      g.save();
+      g.translate(mx ? x + T : x, my ? y + T : y);
+      g.scale(mx ? -1 : 1, my ? -1 : 1);
+      g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, sy - cy * CHUNK, T, T, 0, 0, T, T);
+      g.restore();
+      g.drawImage(veilTile(tx, ty, veil), x, y);
     }
   }
-  /* WHERE EACH EDGE'S ART BEGINS (tiles in from the left, right, top, bottom): a painted hunt's art often has a black margin
-     past its walls, and repeating that is the black band again. Per edge, the first line of tiles in whose middle row is
-     mostly lit (over EDGE_LIT of its px brighter than EDGE_DARK), at most EDGE_SEEK in; read once per map from the baked
-     ground, only once every chunk holds its art (before that the edge itself, not kept). */
+  /* WHICH SIDES OF THE MAP ARE BLACK ROCK (left, right, top, bottom): a cellar's or a cave's art runs out into its own dark. Per side, the
+     outer row of tiles, read along its middle: no more than EDGE_LIT of its px brighter than EDGE_DARK. Read once per map from the baked
+     ground, only once every chunk holds its art (null before that). */
   function edgeIn() {
     const kept = page.edges.get(mapKey);
     if (kept) return kept;
     /* a painted town (streets.js) is ground to its last px, and wider than the chunks kept: read whole, it was painted again every frame (2026-12-26) */
-    if (map.streets) { const whole = { l: 0, r: 0, t: 0, b: 0 }; page.edges.set(mapKey, whole); return whole; }
+    if (map.streets) { const whole = { l: false, r: false, t: false, b: false }; page.edges.set(mapKey, whole); return whole; }
     const all = [];
     for (let cy = 0; cy * CHUNK < map.h * T; cy++) for (let cx = 0; cx * CHUNK < map.w * T; cx++) all.push([cx, cy]);
     if (!ground.whole(all)) { for (const [cx, cy] of all) ground.get(cx, cy); if (!ground.whole(all)) return null; }
@@ -794,25 +799,20 @@ export function createCanvasBackend(o) {
         if (!d) continue;   // a canvas with no pixels to read (a test's stub)
         for (let i = 0; i < d.length; i += 4) { n++; if (d[i] + d[i + 1] + d[i + 2] > EDGE_DARK) on++; }
       }
-      return n > 0 && on / n > EDGE_LIT;
+      return n === 0 || on / n > EDGE_LIT;
     };
     const mid = T >> 1, W0 = map.w * T, H0 = map.h * T;
-    const seek = (line) => { for (let k = 0; k < EDGE_SEEK; k++) if (line(k)) return k; return 0; };
-    const e = {
-      l: seek((k) => lit(k * T + mid, 0, 1, H0)), r: seek((k) => lit(W0 - k * T - mid - 1, 0, 1, H0)),
-      t: seek((k) => lit(0, k * T + mid, W0, 1)), b: seek((k) => lit(0, H0 - k * T - mid - 1, W0, 1)),
-    };
+    const e = { l: !lit(mid, 0, 1, H0), r: !lit(W0 - mid - 1, 0, 1, H0), t: !lit(0, mid, W0, 1), b: !lit(0, H0 - mid - 1, W0, 1) };
     page.edges.set(mapKey, e);
     return e;
   }
   /* THE RAGGED VEIL past the map (core/hunt-light.js veilDensity): stepped flat darkness of --world-void, each art px one of
      the veil's steps (no dither mesh, no gradient), its start ragged along the edge. A tile within the veil is its own, built
-     once per map and kept; further out every tile is one flat step at the cap, so the ground past it still reads faintly */
-  function veilTile(tx, ty, d) {
-    if (d > EDGE_VEIL_TILES + 1) d = EDGE_VEIL_TILES + 1;
+     once per map and kept. */
+  function veilTile(tx, ty, veil) {
     if (page.veils.get(mapKey) !== veils) veils = veilsOf(page, mapKey);
     const byMap = veils;
-    const key = d > EDGE_VEIL_TILES ? 'far@' + T : tx + ',' + ty + '@' + T;
+    const key = tx + ',' + ty + '@' + T;
     let c = byMap.get(key);
     if (c) return c;
     c = doc.createElement('canvas');
@@ -821,7 +821,7 @@ export function createCanvasBackend(o) {
     if (!px) { byMap.set(key, c); return c; }   // a canvas with no pixels to write (a test's stub)
     const [r, gr, b] = bytesOf(tone('void'));   // one pass of whole px, not a fill per px
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
-      const n = d > EDGE_VEIL_TILES ? EDGE_VEIL.cap : veilDensity(tx * T + x, ty * T + y, W0, H0, T), i = (y * T + x) * 4;
+      const n = veilDensity(tx * T + x, ty * T + y, W0, H0, T, veil), i = (y * T + x) * 4;
       px[i] = r; px[i + 1] = gr; px[i + 2] = b; px[i + 3] = Math.round((255 * n) / 16);
     }
     h.putImageData(img, 0, 0);

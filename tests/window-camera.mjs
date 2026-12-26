@@ -97,6 +97,7 @@ import { pressAccount } from './_bar.mjs';
 import WARRENS from '../src/data/world/maps/coppercap_warrens.js';
 import CELLAR from '../src/data/world/maps/mill_cellar.js';
 import SEWER from '../src/data/world/maps/millrace_sewer.js';
+import { ART_KEEP_TILES } from '../src/world/core/camera.js';
 import WICKSTEAD from '../src/data/world/maps/wickstead.js';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
 import { SHOWPIECES } from '../src/data/world/town/sites.js';
@@ -332,8 +333,11 @@ function framed(v, tag) {
     /* the camera was told what the panels cover (measured where it arrives, the backend: 2026-10-22 it had {0,0,0,0}) */
     if (a < v.open[i] - clo - 2 || b < chi - v.open[i + 2] - 2) out.push(tag + ': the camera\'s strips on ' + ax + ' (' + [a, b].map(Math.round) + ') are short of the panels\' (' + [v.open[i] - clo, chi - v.open[i + 2]].map(Math.round) + ')');
     /* the dead zone: the lean toward the fight (camera.js FIGHT_LEAN_MAX_TILES, 2) and a quarter tile of the eased follow, away
-       from the map's edges; at an edge the camera stops on the map (Coordinator 2026-12-09), tests/world-core.mjs C9 */
-    if (Math.abs(off) > DEAD_ZONE_TILES * v.tile && !(v.art && (clo + a >= v.art[i] - 2 && clo + a <= v.art[i] + 2 || chi - b >= v.art[i + 2] - 2 && chi - b <= v.art[i + 2] + 2 || v.art[i + 2] - v.art[i] <= chi - b - clo - a + 2))) out.push(tag + ' stands ' + (off / v.tile).toFixed(1) + ' tiles off the middle of the uncovered World on ' + ax + ' (uncovered ' + [lo, hi].map(Math.round) + ', canvas ' + [clo, chi].map(Math.round) + ')');
+       from the map's edges; at an edge the camera stops on the map (Coordinator 2026-12-09), tests/world-core.mjs C9. On a wide screen the whole canvas stops on the map too,
+       while the hero keeps ART_KEEP_TILES of open World beside it (2026-12-26) */
+    const kept = ART_KEEP_TILES * v.tile, near = off < 0 ? p - clo - a : chi - b - p, over = !v.art ? 0 : off < 0 ? v.art[i] - clo : chi - v.art[i + 2];   // over: the void past the map on that side
+    const stopped = !!v.art && near >= kept - 2 && (Math.abs(over) <= 2 || over > 0 && near <= kept + 2);
+    if (Math.abs(off) > DEAD_ZONE_TILES * v.tile && !stopped && !(v.art && (clo + a >= v.art[i] - 2 && clo + a <= v.art[i] + 2 || chi - b >= v.art[i + 2] - 2 && chi - b <= v.art[i + 2] + 2 || v.art[i + 2] - v.art[i] <= chi - b - clo - a + 2))) out.push(tag + ' stands ' + (off / v.tile).toFixed(1) + ' tiles off the middle of the uncovered World on ' + ax + ' (uncovered ' + [lo, hi].map(Math.round) + ', canvas ' + [clo, chi].map(Math.round) + ')');
     if (p - lo < ring - 2 || hi - p < ring - 2) out.push(tag + ': the hero\'s ring is under a panel on ' + ax + ' (hero ' + Math.round(p) + ', uncovered ' + [lo, hi].map(Math.round) + ')');
   }
   return out;
@@ -444,6 +448,7 @@ function cellarEnv(at, ground = 'mill_cellar') {
 /* WC-11: the tile past each edge of the map's art (where the canvas shows a whole tile past it, CSS `past`: left, top,
    right, bottom) beside the tile just inside it, as [side, {outside, inside}]: their mean r + g + b off the World canvas,
    along the art's span on the canvas (never a corner). */
+const WIDE = ['2560x911', { width: 2560, height: 911 }];
 const EDGE_CARRIES = 0.8;
 const DEAD_ZONE_TILES = 2.25;   // framed(): how far off the middle of the uncovered World the viewed hero may stand
 const edgePixels = (page, v, past) => page.evaluate(([canvasBox, artBox, past, tile]) => {
@@ -464,12 +469,31 @@ const edgePixels = (page, v, past) => page.evaluate(([canvasBox, artBox, past, t
     ['bottom', past[3], () => [mean(sx0, ab, sx1, ab + tile), mean(sx0, ab - tile, sx1, ab)]]];
   return sides.filter(([, p]) => p >= tile).map(([side, , f]) => { const [outside, inside] = f(); return [side, { outside, inside }]; });
 }, [v.canvas, v.art, past, v.tile]);
+/* WC-11: the half tile past the art's left edge against the half tile inside it, in the mirror and as it lies: the mean difference in r + g + b a px */
+const edgeMirror = (page, v) => page.evaluate(([al, ct, cb, tile]) => {
+  const cv = document.querySelector('#panel-world canvas'), r = cv.getBoundingClientRect(), k = cv.width / r.width, w = Math.round(tile * k / 2), W = 2 * w, x = Math.round((al - r.left) * k) - w;
+  const y = Math.round((ct + (cb - ct) * 0.3 - r.top) * k), h = Math.round((cb - ct) * 0.4 * k), d = cv.getContext('2d').getImageData(x, y, W, h).data;
+  const at = (px, py) => { const i = 4 * (py * W + px); return d[i] + d[i + 1] + d[i + 2]; };
+  let mirrored = 0, repeated = 0;
+  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) { mirrored += Math.abs(at(w - 1 - px, py) - at(w + px, py)); repeated += Math.abs(at(px, py) - at(w + px, py)); }
+  return { mirrored: Math.round(mirrored / (w * h)), repeated: Math.round(repeated / (w * h)) };
+}, [v.art[0], v.canvas[1], v.canvas[3], v.tile]);
+/* WC-11: the brightest column of World past the art's right edge (its mean r + g + b), from the screen's middle third */
+const ROCK_LIT = 45;
+const pastRight = (page, v) => page.evaluate(([ar, ct, cr, cb]) => {
+  const cv = document.querySelector('#panel-world canvas'), r = cv.getBoundingClientRect(), k = cv.width / r.width, x = Math.round((ar - r.left) * k), w = Math.floor((cr - ar) * k);
+  const y = Math.round((ct + (cb - ct) / 3 - r.top) * k), h = Math.round((cb - ct) / 3 * k), d = cv.getContext('2d').getImageData(x, y, w, h).data;
+  let top = 0;
+  for (let px = 0; px < w; px++) { let s = 0; for (let py = 0; py < h; py++) { const i = 4 * (py * w + px); s += d[i] + d[i + 1] + d[i + 2]; } top = Math.max(top, s / h); }
+  return top;
+}, [v.art[2], v.canvas[1], v.canvas[2], v.canvas[3]]);
 async function huntVoid(browser, base) {
   const fails = [];
   /* each spot on its own mount: the hunt scene walks a moved unit tile by tile (it never jumps one), so a pushed pose is not where the hero stands */
-  for (const [tag, vp] of SIZES) for (const [spot, at, ground, map] of [['the start tile', CELLAR.start, 'mill_cellar', CELLAR], ['the east corner', CELLAR_EAST, 'mill_cellar', CELLAR],
+  for (const [tag, vp] of [...SIZES, WIDE]) for (const [spot, at, ground, map] of [['the start tile', CELLAR.start, 'mill_cellar', CELLAR], ['the east corner', CELLAR_EAST, 'mill_cellar', CELLAR],
     /* the Cellar's new art ends in black rock, so a black band past it reads as bright as its edge (2026-12-25): Wickstead's snow is where a band shows */
     ['Wickstead\'s west edge', WICKSTEAD.start, 'wickstead', WICKSTEAD]]) {
+    if (vp === WIDE[1] && at !== CELLAR_EAST) continue;   // the ultrawide: the one page that shows enough past the Cellar to find a second room there
     const { ctx, page, errors, up } = await playOne(browser, base, vp, cellarEnv(at, ground));
     try {
       const ok = up && await wait(page, ([x, y, id]) => { const t = window.__world.stats(); return t.kind === 'hunt' && t.scene === id && t.hunt && t.hunt.hero
@@ -493,6 +517,16 @@ async function huntVoid(browser, base) {
          (the old void was 60% of the cellar's dark rock, a forest's a fraction), so no seam and no black band */
       for (const [side, band] of await edgePixels(page, v, past)) {
         if (band.inside > 0 && band.outside / band.inside < EDGE_CARRIES) fails.push('WC-11 [' + tag + '] ' + spot + ': past the art\'s ' + side + ' edge is a dark band, ' + Math.round(100 * band.outside / band.inside) + '% as bright as the edge inside it');
+      }
+      /* and it is the edge in the mirror, so a tree the map's edge cuts closes instead of starting over at a straight seam (owner's v0.3.53 at 3440x1440,
+         2026-12-26). Past the Cellar's black rock is more black rock: no second room beside the first */
+      if (map === WICKSTEAD && past[0] > v.tile) {
+        const m = await edgeMirror(page, v);
+        if (!(m.mirrored < 0.85 * m.repeated)) fails.push('WC-11 [' + tag + '] ' + spot + ': past the art\'s left edge the ground starts over instead of mirroring it (' + JSON.stringify(m) + ')');
+      }
+      if (at === CELLAR_EAST && past[2] > v.tile) {
+        const lit = await pastRight(page, v);
+        if (lit > ROCK_LIT) fails.push('WC-11 [' + tag + '] ' + spot + ': a lit room shows past the Cellar\'s black rock (r + g + b up to ' + Math.round(lit) + ')');
       }
     } finally {
       if (errors.length) fails.push('WC-11 [' + tag + '] ' + spot + ' console errors: ' + errors.slice(0, 3).join(' | '));
@@ -1273,9 +1307,11 @@ const MUTANTS = [
   ['the bitmap takes the stage\'s border box again: 2 px over, art columns lost (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    const r = host.getBoundingClientRect();\n    W = Math.max(1, Math.round(r.width * dpr));\n    H = Math.max(1, Math.round(r.height * dpr));'],
   ['the bitmap takes the stage\'s rounded client box: a row off at a fractional DPR (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    W = Math.max(1, Math.round(host.clientWidth * dpr));\n    H = Math.max(1, Math.round(host.clientHeight * dpr));'],
   /* ("the hunt camera holds the hero only a tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
-  ['the hunt camera unbounded again: the hero centred, half the screen past the map (WC-11, 2026-12-09)', 'src/world/core/camera.js', '    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;'],
+  ['the hunt camera unbounded again: the hero centred, half the screen past the map (WC-11, 2026-12-09)', 'src/world/core/camera.js', '    const s = Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a; const s = 0;'],
   ['past the map is flat void again: the black band (WC-11, N10)', 'src/world/render/canvas-backend.js', '    edgeFill(g, view);\n', ''],
-  ['past the map darkens to solid void a tile out: the black band (WC-11)', 'src/data/world/hunt-light.js', 'export const EDGE_VEIL = row({ tiles: 2, rag: 10, run: 4, cap: 16 });', 'export const EDGE_VEIL = row({ tiles: 0.25, rag: 10, run: 4, cap: 16 });'],
+  ['past the map darkens to solid void a tile out: the black band (WC-11)', 'src/data/world/hunt-light.js', 'export const EDGE_VEIL = row({ tiles: 5, rag: 10, run: 4, cap: 16 });', 'export const EDGE_VEIL = row({ tiles: 0.25, rag: 10, run: 4, cap: 16 });'],
+  ['the edge past the map starts over at a straight seam: a tree cut in half (WC-11, 2026-12-26)', 'src/world/render/canvas-backend.js', 'g.scale(mx ? -1 : 1, my ? -1 : 1);', 'g.scale(1, 1); g.translate(mx ? -T : 0, my ? -T : 0);'],
+  ['a second Cellar beside the first: its floor mirrored past its black rock (WC-11, 2026-12-26)', 'src/world/render/canvas-backend.js', 'const veil = rock ? ROCK_VEIL : open;', 'const veil = open;'],
   ['a new hero stands under the medallion (WC-12, ?ui=iron)', 'src/shell/hud-room.js', "{ left: Math.round(left), right: 0, top: 0, bottom } })", "{ left: Math.round(left), right: 0, top: 0, bottom: 0 } })"],
   ['the town frames no showpiece: a new hero never sees the Hearth\'s top (WC-12)', 'src/world/core/camera.js', 'show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;', 'show = null;'],
   ['a pane mounted mid-hunt never hears the HUD inset (WC-7)', 'src/shell/shell.js', 'insetListeners.add(fn); fn(insetNow());', 'insetListeners.add(fn);'],

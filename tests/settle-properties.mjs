@@ -556,7 +556,7 @@ export async function bootDb() {
 
 const DB_T0 = Date.UTC(2026, 10, 18, 9, 0, 0);
 const DB_SPAN_MAX = 12 * 60000;
-const dbHeroArb = fc.record({
+const dbHeroAny = fc.record({
   level: fc.integer({ min: 3, max: 30 }),
   stock: fc.integer({ min: 0, max: 30 }),            // Cooked Shrimp in the backpack
   packed: fc.oneof(fc.constant(0), fc.integer({ min: 0, max: 30 })),   // ...of which packed (half the bags empty: the store feeds them)
@@ -564,6 +564,11 @@ const dbHeroArb = fc.record({
   onEmpty: fc.constantFrom('switch', 'end'),
   hurt: sometimes(fc.integer({ min: 5, max: 200 })),
 });
+/* One in five comes low, hurt and with nothing to eat or spend: heroes grew sturdier until a death was 1 case in 80 here (measured
+   2026-12-26, three seeds of 200) and the nightly fell under DB_FLOOR's death by luck. */
+const dbHeroArb = fc.oneof({ weight: 4, arbitrary: dbHeroAny }, { weight: 1, arbitrary: fc.record({
+  level: fc.integer({ min: 3, max: 10 }), stock: fc.constant(0), packed: fc.constant(0), gold: fc.constant(0),
+  onEmpty: fc.constantFrom('switch', 'end'), hurt: fc.integer({ min: 5, max: 40 }) }) });
 const dbScenarioArb = fc.record({
   ground: fc.constantFrom('rats', 'mixed', 'ghouls'),
   heroes: fc.array(dbHeroArb, { minLength: 1, maxLength: 4 }),

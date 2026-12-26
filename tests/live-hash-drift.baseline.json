@@ -22427,7 +22427,8 @@
       ],
       "touched_by": [
         "1457-market-wanted.sql",
-        "1705-wanted-top-quantity.sql"
+        "1705-wanted-top-quantity.sql",
+        "3160-wanted-list.sql"
       ],
       "live": {
         "md5": "692101096311c67bc13e318993b65905",
@@ -22436,11 +22437,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "692101096311c67bc13e318993b65905",
-        "norm_len": 1617,
+        "md5": "eafdb7b24c51b98cdfd6c683fe99ddcb",
+        "norm_len": 2342,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.53 release by 1457-market-wanted.sql, 1705-wanted-top-quantity.sql, 3160-wanted-list.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 3160-wanted-list.sql."
     },
     {
       "sig": "hr_market_word_tell()",

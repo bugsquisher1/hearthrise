@@ -354,7 +354,7 @@ const MUTANTS = [
   ['MW-PIECE nobody can ask for a Very Rare the grounds drop', 'src/shell/market-wanted.js', "WANT_PICKS = Object.freeze(['rare', 'very_rare'])", "WANT_PICKS = Object.freeze(['rare'])"],
   ['MW-SELL the price ignores the bid', 'src/shell/windows/market/sell.js', 'if (bidEach !== null && f.bidFor !== id && f.typed !== id)', 'if (false)'],
   ['MW-TAGS the bag reads what players want on every paint', 'src/shell/market-demand.js', '  s.delete(kind);\n', '\n'],
-  ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', ' || tradingShut(cs)) return Promise.resolve();', ') return Promise.resolve();'],
+  ['MW-SHUT the bag asks a closed market', 'src/shell/market-demand.js', 'if (tradingShut(cs) || (!again', 'if ((!again'],
   ['MW-TAGS the tip never says the Wanted', 'src/shell/windows/item-tip.js', 'const want = opt.want && Number.isSafeInteger(opt.want.each) ? opt.want : null;', 'const want = null;'],
   ['MW-PHONE where it goes is squeezed to its arrow', 'src/styles/market.css', '  .hw-mk-do > .hw-mk-wopen { order: 1; flex: 1 1 100%; }\n', ''],
   ['MW-PHONE what it is runs into where it drops', 'src/shell/windows/market/browse.js', "(/[.!?]$/.test(x) ? x : x + '.')", 'x'],

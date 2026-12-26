@@ -20,8 +20,8 @@
 //
 // THE GROUND IS PAINTED HERE TOO, WHERE THE HEROES ARE: it is laid px by px (core/ground-paint.js), and painted after Play the player waited for it
 // (2026-12-26: 1.1 s to the town's first picture where the tiled one took 0.3). The roster says who works where and who hunts: what fills the screen round
-// each stand is painted once the textures are read, a hunting ground whole, its files fetched first. The World finds it kept (render/street-paint.js) and
-// paints what is left: the World opening ends this.
+// each stand is painted once the textures are read. The World finds it kept (render/street-paint.js) and paints what is left: the World opening ends this.
+// A hunting ground is one finished picture: its files are fetched, and nothing is painted for it.
 // ════════════════════════════════════════════════════════════════════════
 import { BUILD } from '../build-info.js';
 import { SCENE_MAPS } from '../data/world/maps/town.js';
@@ -106,8 +106,7 @@ function paintPlaces(run, o, win, slices, town, images, answers) {
     await createHuntDoor({ win, o, book, live: run.live, wake() {} }).load();   // never, for a pass that has ended
     for (const id of new Set(places.hunts.map((h) => huntIndex()[h]))) {
       if (!run.live() || !ROW_OF[id]) return;
-      const ground = compileMap(ROW_OF[id], tables), sheets = await sheetsOf(run, o, await sceneSetsSliced(ground, ROW_OF[id], book, tables, slices));
-      if (run.live()) await new Promise((next) => steps(painted(paint, ground, { book, images: Object.assign({}, images, sheets) }, squaresOf(ground, ground.start, Infinity, Infinity)), () => next(null)));
+      await sheetsOf(run, o, await sceneSetsSliced(compileMap(ROW_OF[id], tables), ROW_OF[id], book, tables, slices));
     }
   });
 }

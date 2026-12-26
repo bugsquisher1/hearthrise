@@ -10,7 +10,7 @@
 //   bytesOf(hex)        a token's color as [r, g, b], never asked of a canvas
 //   urlOf(canvas)       the canvas as a picture's address, '' where it would be a picture of made-up colors
 // ═══════════════════════════════════════════════════════════
-const PROBE = ['#184020', '#a06030', '#d0d0b0', '#305090'], NEAR = 24;   // NEAR: how far a shade may be shifted and still be the one that was drawn
+const PROBE = [[24, 64, 32], [160, 96, 48], [208, 208, 176], [48, 80, 144]], NEAR = 24;   // NEAR: how far a shade may be shifted and still be the one that was drawn
 
 /** @type {WeakMap<Document, boolean>} */
 const KNOWN = new WeakMap();
@@ -25,10 +25,10 @@ export function readsTrue(doc) {
 function probe(doc) {
   const g = doc.createElement('canvas').getContext('2d', { willReadFrequently: true });
   if (!g || !g.getImageData) return true;
-  PROBE.forEach((ink, x) => { g.fillStyle = ink; g.fillRect(x, 0, 1, 1); });   // never one flat color: some browsers hand a flat picture back as it is
+  PROBE.forEach((ink, x) => { g.fillStyle = 'rgb(' + ink.join() + ')'; g.fillRect(x, 0, 1, 1); });   // never one flat color: some browsers hand a flat picture back as it is
   const { data } = g.getImageData(0, 0, PROBE.length, 1) || {};
   /* a canvas with no pixels to read (a test's stub) reads true */
-  return !data || data.length < 5 || PROBE.filter((ink, x) => bytesOf(ink).some((v, k) => Math.abs(data[x * 4 + k] - v) > NEAR)).length < 2;
+  return !data || data.length < 5 || PROBE.filter((ink, x) => ink.some((v, k) => Math.abs(data[x * 4 + k] - v) > NEAR)).length < 2;
 }
 
 /** @param {HTMLCanvasElement} canvas @returns {string} */

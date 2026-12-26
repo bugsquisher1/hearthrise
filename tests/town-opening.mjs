@@ -32,9 +32,9 @@ const gate = async (text) => { const s = text || await read(GATE); if (!s.includ
 /* TO-5: the frame the World's loop is started in, and the frame its first turn comes in (`__at`, counted by the page itself) */
 const LOOP = 'src/world/world-boot.js', loopAt = [['        running = true; last = 0;\n', 'start'], ['  function frame(t) {\n', 'turn']];
 const loop = async (text) => loopAt.reduce((s, [at, n]) => { if (!s.includes(at)) throw new Error('town-opening: the hook anchor moved'); return s.replace(at, at + `    (window.__at ??= {}).${n} ??= window.__frame;\n`); }, text || await read(LOOP));
-/* TO-6: how many squares of ground were begun (`__laid`), on maps how many tiles wide (`__wide`) */
+/* TO-6: how many squares of ground were begun (`__laid`) */
 const PAINT = 'src/world/core/ground-paint.js', paintAt = '  function* steps(x0, y0, size, out) {\n';
-const counted = async () => { const s = await read(PAINT); if (!s.includes(paintAt)) throw new Error('town-opening: the hook anchor moved'); return s.replace(paintAt, paintAt + '    globalThis.__laid = (globalThis.__laid || 0) + 1; (globalThis.__wide ??= new Set()).add(w);\n'); };
+const counted = async () => { const s = await read(PAINT); if (!s.includes(paintAt)) throw new Error('town-opening: the hook anchor moved'); return s.replace(paintAt, paintAt + '    globalThis.__laid = (globalThis.__laid || 0) + 1;\n'); };
 
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
@@ -103,9 +103,15 @@ async function checks(overrides) {
     await page.context().close();
   };
   const settle = async (p, now) => { let laid = 0; for (let i = 0, was = -1; i < 40; i++) { laid = await now(p); if (laid && laid === was) break; was = laid; await p.waitForTimeout(500); } return laid; };
-  /* a hero out hunting: its ground is painted whole (60 x 40 tiles are 12 squares), and none of the town, where nobody stands */
+  /* a hero out hunting: its ground is one finished picture, whose sheet is fetched before Play, and none of the town is painted, where nobody stands */
   const afield = async () => {
-    const { page } = await enter(browser, base, true, async (p) => { const laid = await settle(p, (q) => q.evaluate(() => /** @type {any} */ (window).__laid || 0)); const wide = await p.evaluate(() => Array.from(/** @type {any} */ (window).__wide || []).join()); if (laid !== 12 || wide !== '60') fails.push('TO-6 with a hero hunting at Wickstead ' + laid + ' squares of a map ' + wide + ' tiles wide were painted before Play, not its ground\'s 12 (60 wide)'); return true; }, 'wickstead');
+    const { page } = await enter(browser, base, true, async (p) => {
+      /* asked of the network, never the page's own list of files, which stops at 250 */
+      const got = await p.waitForEvent('requestfinished', { predicate: (r) => /\/atlas-stead-floor\.png/.test(r.url()), timeout: 20000 }).then(() => true, () => false);
+      const laid = await p.evaluate(() => /** @type {any} */ (window).__laid || 0);
+      if (!got || laid) fails.push('TO-6 with a hero hunting at Wickstead ' + (got ? '' : 'its ground\'s sheet was not fetched before Play, and ') + laid + ' squares of the town were painted for nobody');
+      return true;
+    }, 'wickstead');
     await page.context().close();
   };
   const ahead = async () => {
@@ -131,6 +137,7 @@ const MUTANTS = [
   ['a World with no frame hides for good (TO-4)', 'src/app/opening.js', '  timer = win.setTimeout(drawn, LONGEST_MS);\n', ''],
   ['the town waits for Play to be painted (TO-6)', 'src/world/prewarm.js', '  for (const [x, y] of squares)', '  for (const [x, y] of [])'],
   ['a hunting hero\'s ground waits for Play (TO-6)', 'src/world/prewarm.js', 'hunts.add(st.active_id); continue;', 'continue;'],
+  ['a hunting hero\'s ground is never fetched ahead (TO-6)', 'src/world/prewarm.js', '      await sheetsOf(run, o, await sceneSetsSliced(', '      if (run.taken) await sheetsOf(run, o, await sceneSetsSliced('],
   ['the World\'s first turn comes in the frame that shows its page (TO-5)', 'src/world/world-boot.js', 'win.requestAnimationFrame(frames ? frame : () => { raf = win.requestAnimationFrame(frame); });', 'win.requestAnimationFrame(frame);'],
 ];
 

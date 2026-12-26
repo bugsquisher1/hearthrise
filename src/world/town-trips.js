@@ -14,12 +14,20 @@
 //   createTripFeet(trips, map)   -> { at(stand, station, clock), out(), land(steer, now), load() }   one hero's trips over its own feet:
 //                                   a trip never moves the feet, and they take over where it was seen when it ends early
 // `load`: the load's sprite while it carries, null on the way back. A walker with a load goes on foot (far: false: core/riding.js).
+// It rides on the hero's BACK (CARRY): behind it when it faces you, over its back when it walks away, never over its head (Tyler
+// 2026-12-26: a miner drawn whole under its basket).
 // ════════════════════════════════════════════════════════════════════════
 import { findPath, walkable } from './core/path.js';
 import { diagonalOf } from './core/facing.js';
 import { facingFor, WALK_TILES_PER_S } from './steer-local.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { TRIPS } from '../data/world/town/trips.js';
+
+/* Where a load hangs on a hero, by the way it faces: [across, up] from its feet, art px, and whether it is drawn over the hero. */
+const CARRY = Object.freeze({
+  s: [0, 18, false], se: [-8, 14, false], e: [-11, 14, false], ne: [-8, 5, true],
+  n: [0, 5, true], nw: [8, 5, true], w: [11, 14, false], sw: [8, 14, false],
+});
 
 /** A stand's own number, the same in every browser. */
 const seedOf = ([x, y]) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -101,7 +109,11 @@ export function createTripFeet(trips, map) {
       out = null;
       return true;
     },
-    /** The load it carries, a unit of its own drawn just before it, or null. */
-    load: () => (out && out.load ? { id: out.load, x: onPixel(out.x), y: onPixel(out.y) + 1 / T, dir: 's' } : null),
+    /** The load on its back, a unit of its own (`hop`: how high it hangs), or null. */
+    load() {
+      if (!out || !out.load) return null;
+      const [across, up, over] = CARRY[out.diag || out.dir];
+      return { id: out.load, x: onPixel(out.x) + across / T, y: onPixel(out.y) + (over ? 1 : -1) / T, dir: 's', hop: up };
+    },
   };
 }

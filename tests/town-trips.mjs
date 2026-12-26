@@ -13,6 +13,8 @@
 //   TR-4  the people of the town: a new report, or the job's end, on the way never jumps it, and it walks on to its stand
 //   TR-5  the hero on screen: out on a trip its `place` stays its stand (nothing is sent), and a tap sends it on from where it is seen
 //   TR-6  sixty heroes at work bring somebody walking into view of the fire nearly always, eight most of the time
+//   TR-7  a load never hides the hero carrying it (Tyler 2026-12-26, "Yeva" under a basket of ore): as drawn, every kind of load, whichever way
+//         the hero walks, leaves its head and at least a third of its body clear, on the hero you play and on everyone else
 //
 // mutant-anchors: src/world/town-trips.js src/world/town-scene.js src/world/walk-scene.js
 // ci-step: in-page-24 | Town trips - a hero at work carries its goods past the Hearth, the same in every browser
@@ -31,15 +33,15 @@ const T0 = Date.UTC(2026, 11, 26, 18, 0, 0), FRAME = 50, STEP = 3.2 * FRAME / 10
 
 async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href);
-  const [{ compileMap }, { WORLD_MAPS }, terrain, { createBook }, trips, { STATIONS }, { TRIPS }, { createTownCast }, { createWalkScene }] = await Promise.all([
+  const [{ compileMap }, { WORLD_MAPS }, terrain, { createBook }, trips, { STATIONS }, { TRIPS }, { createTownCast }, { createWalkScene }, { composeFrame }, { BASE_BODY }] = await Promise.all([
     imp('src/world/core/map-compile.js'), imp('src/data/world/maps/index.js'), imp('src/data/world/drawn.js'), imp('src/world/core/book.js'), imp('src/world/town-trips.js'),
-    imp('src/data/world/stations.js'), imp('src/data/world/town/trips.js'), imp('src/world/town-scene.js'), imp('src/world/walk-scene.js')]);
+    imp('src/data/world/stations.js'), imp('src/data/world/town/trips.js'), imp('src/world/town-scene.js'), imp('src/world/walk-scene.js'), imp('src/world/core/compose.js'), imp('src/world/core/map-compile.js')]);
   await (await imp('src/world/extras-door.js')).loadExtras();   // the World waits for it before any scene opens
   const at = join(ROOT, 'assets/world'), sheets = {};
   for (const f of readdirSync(at)) if (/^atlas-.*\.json$/.test(f)) sheets[f.slice(6, -5)] = JSON.parse(readFileSync(join(at, f), 'utf8'));
   const book = createBook(sheets);
   const map = compileMap(WORLD_MAPS.find((m) => m.id === 'town_common'), { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, lights: terrain.LIGHTS });
-  return { ...trips, map, sprites: { ...book.sprites, ...Object.fromEntries(Object.values(TRIPS.town_common.loads).map((id) => [id, book.sprites[id] || {}])) }, open: terrain.OPEN_CLASSES, stations: STATIONS.filter((s) => TRIPS.town_common.loads[s.id]), TRIPS: TRIPS.town_common, createTownCast, createWalkScene };
+  return { ...trips, map, book, composeFrame, BASE_BODY, tables: { materials: terrain.MATERIALS }, sprites: { ...book.sprites, ...Object.fromEntries(Object.values(TRIPS.town_common.loads).map((id) => [id, book.sprites[id] || {}])) }, open: terrain.OPEN_CLASSES, stations: STATIONS.filter((s) => TRIPS.town_common.loads[s.id]), TRIPS: TRIPS.town_common, createTownCast, createWalkScene };
 }
 
 async function rules(root) {
@@ -114,6 +116,28 @@ async function rules(root) {
   if (Math.hypot(f.hero.x - seen.x, f.hero.y - seen.y) > STEP + 0.05) fail('TR-5', 'a tap jumps it from where it is seen');
   if (!f.place.gx || (f.place.gx === p[0] && f.place.gy === p[1])) fail('TR-5', 'a tap while it is out is lost');
 
+  /* TR-7: what is drawn over the hero, a walk of every kind of load past the camera, by the hero on screen and by another player */
+  const HEAD = 8, kinds = new Set(), ways = new Set();
+  for (const s of stations) {
+    const p = s.stands[0], l = A.loopOf(p, s.id), leave = T0 - ((T0 + l.phase * l.loop) % l.loop) + l.work, me = { work: true, station: s.id, at: p };
+    const mine = m.createWalkScene(map, { at: p, sprites: m.sprites, openClasses: m.open, maps: {} }), cast = m.createTownCast(map, { sprites: m.sprites });
+    for (let t = 0; t < l.loop - l.work; t += 400) {
+      const f = mine.frame({ walkers: [], me, clock: leave + t }, 1000 + t), peers = cast.frame([walker({ x: p[0], y: p[1], gx: p[0], gy: p[1], station: s.id })], 1000 + t, leave + t);
+      for (const [who, state] of [['your hero', { hero: f.hero, units: f.units }], ['another player', { hero: null, units: peers }]]) {
+        const h = who === 'your hero' ? f.hero : peers.find((u) => u.ref);
+        const { sprites } = m.composeFrame(map, m.book, state, { ox: h.x * map.T - 60, oy: h.y * map.T - 60, w: 120, h: 120 }, m.tables, map.T);
+        const units = sprites.filter((d) => d.kind === 'unit'), at = units.findIndex((d) => d.id === h.id), load = units.findIndex((d) => /^load_/.test(d.id));
+        if (load < 0) continue;
+        kinds.add(units[load].id); ways.add(h.diag || h.dir);
+        if (load < at) continue;   // behind the hero
+        const { w, h: tall } = m.BASE_BODY, x = (h.x + 0.5) * map.T - w / 2, y = (h.y + 1) * map.T - tall, u = units[load], d = { x: u.x + 1, y: u.y + 1, w: u.w - 2, h: u.h - 2 };   // its drawn pixels: a load's frame has a clear pixel all round
+        const over = (y0, y1) => Math.max(0, Math.min(x + w, d.x + d.w) - Math.max(x, d.x)) * Math.max(0, Math.min(y1, d.y + d.h) - Math.max(y0, d.y));
+        if (over(y, y + HEAD) || over(y, y + tall) > w * tall * 2 / 3) fail('TR-7', who + ' walking ' + (h.diag || h.dir) + ' is hidden by its ' + u.id + ' (' + Math.round(100 * over(y, y + tall) / (w * tall)) + '% of the body)');
+      }
+    }
+  }
+  if (kinds.size < new Set(Object.values(TRIPS.loads)).size || !ways.has('n') || !ways.has('s')) fail('TR-7', 'saw only ' + [...kinds] + ' walking ' + [...ways]);
+
   /* TR-6: what a player at the fire sees */
   const near = (n) => {
     const who = Array.from({ length: n }, (_, i) => stands[(i * 53 + 11) % stands.length]);
@@ -133,6 +157,7 @@ const MUTANTS = [
   ['it hardly works', 'TR-3', 'src/world/town-trips.js', 'Math.max(rules.workMs, away * rules.workShare)', 'away * 0.2'],
   ['a new report jumps it home', 'TR-4', 'src/world/town-scene.js', 'if (!out && Math.hypot(', 'if (Math.hypot('],
   ['the job\'s end jumps it home', 'TR-4', 'src/world/town-scene.js', 'if (w.work !== true && p.feet.land(p.steer, now))', 'if (false)'],
+  ['a load is drawn over its hero whichever way it faces', 'TR-7', 'src/world/town-trips.js', '(over ? 1 : -1)', '1'],
   ['its trip is told to the server', 'TR-5', 'src/world/walk-scene.js', 'place: { map: map.id, x: here[0]', 'place: { map: map.id, x: Math.round(at.x)'],
   ['a tap takes it from its stand', 'TR-5', 'src/world/walk-scene.js', "act.kind === 'window') land(now);", "act.kind === 'window') feet.at(null);"],
 ];

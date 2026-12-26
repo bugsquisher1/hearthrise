@@ -14,6 +14,7 @@
 - Gra wygląda poprawnie w przeglądarkach, które ukrywają to, co strona może odczytać, takich jak Tor i LibreWolf.
 - Dystans 1 działa teraz u bohaterów z oszczepem, łukiem, kuszą, różdżką, kosturem lub grymuarem. Stają obok celu.
 - Polowania na ultraszerokich ekranach nie są już zbyt mocno przybliżone.
+- Bohaterowie niosący towary w mieście nie chowają się już pod ładunkiem. Drzewa nie zasłaniają już bohatera na polowaniach.
 
 ## v0.3.52 — 2026-12-26 (Nowe ciosy i unikaty)
 

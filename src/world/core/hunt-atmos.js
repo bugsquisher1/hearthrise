@@ -80,7 +80,7 @@ export function atmosOf(map, T, rows = HUNT_ATMOS) {
  * @param {number} t
  * @param {{ox: number, oy: number, w: number, h: number}} view
  * @param {number} T
- * @param {{still?: boolean, bits?: 'full'|'less'|'off', rows?: object, units?: object[]}} [o]  bits: the viewer's Particles setting; units: whose feet raise dust
+ * @param {{still?: boolean, bits?: 'full'|'less'|'off', rows?: object, units?: {x: number, y: number, anim?: string, dir?: string, diag?: string}[]}} [o]  bits: the viewer's Particles setting; units: whose feet raise dust
  */
 export function atmosDraws(map, t, view, T, o = {}) {
   const out = { floor: [], air: [], glow: [] };

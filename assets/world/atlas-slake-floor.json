@@ -5,7 +5,7 @@
 "T":32,
 "image":"atlas-slake-floor.png",
 "size":[2048,1348],
-"pixels":"d6ca8792c35daffa4915b36e3bf75eef9a73b1d6dfbd60d72daec899301721ea",
+"pixels":"816f8e0a43e7edb76839e400655bfe126dd00bdc3f6e2fc1a974b1b4233fb430",
 "sprites":{
 "sl_mud_dead":{"class":"decal","layer":"decal","frame":[58,48],"anchor":[29,47],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":47,"contact":[29,44],"shadow":null,"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[148,0]]}}}},
 "sl_mud_dead_sword":{"class":"decal","layer":"decal","frame":[58,44],"anchor":[29,43],"footprint":[1,1],"overhang":[0,0,0,0],"hover":0,"height":42,"contact":[15,46],"shadow":null,"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[207,0]]}}}},

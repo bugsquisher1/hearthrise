@@ -208,7 +208,7 @@ export const EARLY_TEXT = Object.freeze({
   gs_report_home: 'Close this report. Cook a meal, spend Talent Points and take a task before the next hunt.',
   gs_close_talents: 'Close Talents to continue.',
   gs_close_tally: 'Close Tamsin\'s Tally to continue.',
-  gs_close_work: 'Close Work to continue. The job goes on by itself.',
+  gs_close_work: 'Close Work to continue.',
   gs_talents: 'Open Talents to spend the first points.',
   gs_auto: 'Pick a Talent Tree, then press Follow Talent Tree. New points are then spent automatically.',
   gs_tasks: 'Open Tasks, then press Task Board.',

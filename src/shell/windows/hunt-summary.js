@@ -20,7 +20,7 @@ import { rows, text, cls, prop, attr, element as li } from '../../render/paint.j
 import { whole, gold } from '../../render/format.js';
 import { itemName, itemIconHtml, signHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
-import { itemLines, rareLines } from './hunt-summary-lines.js';
+import { itemLines, rareLines, wonOver } from './hunt-summary-lines.js';
 import { isBigFind } from '../piece-words.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
@@ -248,7 +248,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   cls(card, 'is-on', !!cur || bare);
   cls(root, 'is-empty', !cur && !bare);
   if (cur) {
-    const title = root.querySelector('.hsum-title'), ground = groundTitle(cur); text(title, ground); cls(title, 'is-long', ground.length > 22);
+    const title = root.querySelector('.hsum-title'), won = ironOn(ctx) ? wonOver(cur) : '', ground = won ? t('boss.won', { boss: won }) : groundTitle(cur); text(title, ground); cls(title, 'is-won', !!won); cls(title, 'is-long', ground.length > 22);
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(sinceOf(ctx, cur)) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js), or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
@@ -264,7 +264,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
     const wall = ironOn(ctx) ? '' : wallWords(climb, nameOf(cs), (levelOf(cs) || {}).level);
-    const why = cur.live ? '' : last ? (offer ? t('early.lr_awaits', { boss: MONSTERS[last.boss].name, count: offer.slots.length }) : t('early.lr_left')) : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(toldEnd(ctx, cs, cur), nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, floorOf(cs, cur)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
+    const why = cur.live ? '' : won ? groundTitle(cur) : last ? (offer ? t('early.lr_awaits', { boss: MONSTERS[last.boss].name, count: offer.slots.length }) : t('early.lr_left')) : climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') : [reasonWords(toldEnd(ctx, cs, cur), nameOf(cs), st && !ironOn(ctx) ? st.shownMs : null, floorOf(cs, cur)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);

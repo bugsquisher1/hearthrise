@@ -36,4 +36,9 @@ export const WORLD_BOSS = {
   off_member: 'Tylko przywódca drużyny',
   over: 'Wydarzenie zakończone',
   off_level: '{who} ma Poziom poniżej {level}',
+  won: 'Zwycięstwo: {boss}',
+  won_fight: 'Walka z bossem',
+  won_stopped: 'Przerwane ataki',
+  won_lost: 'Straceni bohaterowie',
+  won_upgrades: 'Znalezione ulepszenia',
 };

@@ -81,6 +81,11 @@ export function stepCard(ctx, card) {
   if (!card) return card;
   const other = otherSlot(ctx, card);
   if (other) return other;
+  /* the interrupt is picked and its condition is not set: the words name the list the ring stands on, no longer the pick */
+  if (card.needs && ctx.wm.isOpen(CFG)) {
+    const d = draftOf(ctx.character).draft, tests = ((d && d.conditions) || []).map((c) => c.metric);
+    if (d && d.action && d.action.id === card.spell && !tests.includes(card.needs)) return { ...card, textIn: t('coach.cellar_interrupt_rule') };
+  }
   const id = RULES[card.id], step = STEPS[card.id];
   if (id) {
     const pop = '.hi-pop.is-' + id;

@@ -114,7 +114,10 @@ function mastery(k, c, o) {
     done ? k.el('div', 'is-left', k.el('b', '', t('book.mastered')), k.el('small', '', t('book.at_kills', { count: marks[3], n: whole(marks[3]) }))) : k.el('div', 'is-left', k.el('b', '', whole(marks[rank] - kills)), k.el('small', '', t('book.kills_left'))),
     pays(at) && k.el('div', 'is-reward', k.el('span', '', t('book.reward')), k.el('b', '', rewardOf(at))));
   hover(next, () => rankTip(at));
-  const medals = k.el('div', 'bk-medals', ...MASTERY.map((_, i) => { const d = k.el('div', rank > i ? 'is-on' : '', k.picture(medal(k.doc, i, rank > i)), k.el('b', '', rankName(i)), k.el('span', '', whole(marks[i]))); hover(d, () => rankTip(i)); return d; }));
+  /* a tutorial creature has no rank ahead, and keeps every one earned before it was one */
+  const shown = MASTERY.map((_, i) => i).filter((i) => !c.once || rank > i);
+  const medals = k.el('div', 'bk-medals', ...shown.map((i) => { const d = k.el('div', rank > i ? 'is-on' : '', k.picture(medal(k.doc, i, rank > i)), k.el('b', '', rankName(i)), k.el('span', '', whole(marks[i]))); hover(d, () => rankTip(i)); return d; }));
+  if (c.once) return k.el('section', 'bk-mastery', k.head(t(rank ? 'book.mastery' : 'book.kills'), count), rank > 0 && medals);
   return k.el('section', 'bk-mastery', k.head(t('book.mastery'), count), next, killBar(k.doc, kills, o.w, marks), medals);
 }
 

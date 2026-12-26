@@ -1650,6 +1650,9 @@
 .ht-list { list-style: none; margin: 4px 0 6px; padding: 0; }
 .ht-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 118px auto; column-gap: 8px; row-gap: 2px; align-items: center; min-height: 56px; padding: 4px 0; border-top: 2px solid var(--steel-sep); }
 .ht-row:first-child { border-top: 0; }
+/* the monster she names, as on a task already taken */
+.ht-row.has-face { grid-template-columns: 44px minmax(0, 1fr) 44px 118px auto; }
+.ht-row.has-face > .ht-face { display: grid; width: 44px; height: 44px; place-items: center; background: var(--bg-1); box-shadow: var(--hw-well); }
 /* the tasks far above the hero, behind their one line: the same rows at the same width, no rail */
 .ht-far-more .hs-more-in { display: block; margin-top: 2px; padding-left: 0; border-left: 0; }
 .ht-far-more .ht-far { margin: 0; }
@@ -1690,6 +1693,8 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .ht-voice { font-size: var(--t-micro); }
   .ht-row { grid-template-columns: minmax(0, 1fr) 44px 88px auto; column-gap: 6px; }
+  .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 76px auto; }
+  .ht-row.has-face > .ht-face { width: 36px; height: 36px; }
   .ht-take { padding: 0 10px; }
   .ht-acts .hh-tool, .ht-keep { min-height: 36px; }
   .ht-pick { padding-bottom: 4px; }

@@ -41,7 +41,7 @@ export function besideSpot(ring, panel, h, width, height, gap, lo = gap, w = DOO
 /** The control the coach rings now on the World and its frame (`doc`), never one inside a window, with the panel it stands in, or null. */
 export function ringedOnHud(doc) {
   const ring = Array.from(doc.querySelectorAll('[data-coach-ring]')).find((e) => e.getClientRects().length && !e.closest('.hs-win'));
-  return ring ? { ring, panel: ring.closest('.hi-supwin, .hi-menu, .hs-launch-menu') || (ring.offsetHeight > TALL ? ring : null), bar: ring.closest('[data-hs-widget="action-bar"]') } : null;
+  return ring ? { ring, panel: ring.closest('.hi-supwin, .hi-menu, .hs-launch-menu') || (ring.offsetHeight > TALL ? ring : null), bar: ring.closest('[data-hs-widget="action-bar"]'), dock: ring.closest('.hi-dock') } : null;
 }
 
 /** Stand a door's `card` in `host` (whose corner is `from`) beside `ring`; unseen while its control is not on screen. */

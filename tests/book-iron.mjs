@@ -110,6 +110,9 @@ async function pure(base = ROOT) {
     if (marks[0] !== (c.boss ? 250 : 2500)) bad('the first rank of ' + c.id + (c.boss ? ', a boss,' : ''), marks[0]);
     if (!c.homes.length || !lib.grounds.has(c.homes[0].hunt)) bad('no ground for', c.id);
   }
+  /* (the tutorial's five alone: Tyler 2026-12-25, "The Gnawler should only have 1 kill in the bestiary") */
+  const once = [...lib.creatures.values()].filter((c) => c.once).map((c) => c.id).sort().join();
+  if (once !== 'cellar_rat,cellar_spider,gnawler,grain_beetle,rat') bad('the creatures with no rank to chase', once);
   for (const g of lib.grounds.keys()) if (!BOOK_HABITAT[g]) bad('no habitat drawn for', g);
   for (const it of lib.items.values()) if (it.slot && !hasText('book.slot_' + it.slot)) bad('no name for the slot', it.slot);
   const { LISTS, wordOf, tipOf } = await imp('src/shell/windows/book-iron/model.js'), { RISKS } = await imp('src/data/danger.js'), { ITEM_DESC } = await imp('src/data/item-descriptions.js');

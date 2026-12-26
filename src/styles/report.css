@@ -23,6 +23,9 @@
 :root[data-ui="iron"] .rp-place .hsum-when { order: 1; margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .rp-place .hsum-title { order: 2; flex: 1 0 100%; font: 700 var(--t-h1)/1.12 var(--f-display); letter-spacing: .02em; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .rp-place .hsum-title.is-long { font-size: var(--t-lead); }   /* "Unmarked Catacombs, Flooded Wing" whole */
+:root[data-ui="iron"] .rp-place .hsum-title.is-won { color: var(--k-gold); font-size: var(--t-h1); animation: rp-won .7s steps(7) both; }
+@keyframes rp-won { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .rp-place .hsum-title.is-won { animation: none; } }
 :root[data-ui="iron"] .rp-place .hsum-reason { order: 3; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .rp-place .hsum-reason[hidden] { display: none; }
 :root[data-ui="iron"] .rp-depth { order: 4; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }

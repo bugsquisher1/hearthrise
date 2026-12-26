@@ -245,7 +245,7 @@ function entryHtml(h) {
 
 function rowHtml(r) {
   const task = esc(r.task);
-  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span></small></span>'
+  return '<li class="ht-row" data-task="' + task + '" data-hs-find="' + task + '"><span class="ht-face"></span><span class="ht-row-name"><b></b><small><span class="ht-row-go"></span>' + sepHtml('ht-row-sep', true) + '<span class="ht-row-lvl"></span></small></span>'
     + '<span class="ht-pocket"></span><span class="ht-pay"><b></b><small class="ht-pay-name"></small><small class="ht-pay-cache"></small></span>'
     + '<button type="button" class="hh-tool ht-take" data-hs-act="take" data-task="' + task + '"></button></li>';
 }
@@ -297,7 +297,7 @@ function patchEntry(li, h, st) {
 }
 
 function patchRow(li, r, st, folded = false) {
-  text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target));
+  text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target)); patchFace(li, r.monster, st);
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
   /* behind the fold its one line already says far above: the row doesn't say it again */
   const lvl = rowLevelParts(r, { level: folded ? null : st.level, party: st.party });

@@ -193,7 +193,7 @@ export const EARLY = {
   gs_report_home: 'Zamknij ten raport. Ugotuj posiłek, wydaj punkty talentów i weź zlecenie przed następnym polowaniem.',
   gs_close_talents: 'Zamknij Talenty, aby przejść dalej.',
   gs_close_tally: 'Zamknij Zlecenia Tamsin, aby przejść dalej.',
-  gs_close_work: 'Zamknij okno Praca, aby kontynuować. Bohater będzie pracować dalej.',
+  gs_close_work: 'Zamknij okno Praca, aby przejść dalej.',
   gs_talents: 'Otwórz Talenty, aby wydać pierwsze punkty.',
   gs_auto: 'Wybierz drzewko talentów i kliknij Rozwijaj to drzewko talentów. Nowe punkty będą wydawane automatycznie.',
   gs_tasks: 'Otwórz Zadania i kliknij Tablicę zleceń.',

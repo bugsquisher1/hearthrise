@@ -43,6 +43,7 @@ import { placesOpened } from '../next-unlock.js';
 import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
+import { bossWon, wonOver } from './hunt-summary-lines.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/details.js';
 import '../../data/text/late/boss.js';
@@ -104,6 +105,15 @@ export function highlightsOf(cur, cards, heroes) {
   const firsts = [...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))].filter((m) => MONSTERS[m]).sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss)).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
   const opened = placesOpened(cur.lvFrom, cur.lvTo).slice(0, 2).map((p) => [t('early.nu_opened'), p.name, 'gold']);
   return [...opened, ...bests, ...firsts, ...retreatsOf(depthOf(cur, cards), cards.size > 1), ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
+}
+
+/* THE BOSS'S FIGHT, ROW BY ROW: his attacks an interrupt stopped, of all he began (the engine's count, ../../core/hunt/report.js `countered`; no row where it kept none), the heroes
+   lost, what the party took and the upgrades it found */
+function wonRows(boss, list, heroes, cards, ups) {
+  const own = new Set(MONSTERS[boss].spells || []), counts = list.map((c) => ((c.report && c.report.depth && c.report.depth.attacks) || []).filter((a) => own.has(a[0]))).find((a) => a.length) || [];
+  const stopped = counts.reduce((n, a) => n + a[2], 0), all = counts.reduce((n, a) => n + a[1] + a[2], 0), lost = heroes.reduce((n, o) => n + deathsOf(o, cards.get(o.slot)).length, 0), took = sumOf(list, (c) => c.taken);
+  return [all > 0 ? [t('boss.won_stopped'), whole(stopped) + ' / ' + whole(all), stopped > 0 ? 'gold' : ''] : null, [t('boss.won_lost'), whole(lost), lost > 0 ? 'loss' : 'gold'],
+    took !== null ? [t('ironhud.taken'), whole(took)] : null, ups > 0 ? [t('boss.won_upgrades'), whole(ups), 'gold'] : null].filter(Boolean);
 }
 
 /* THE RETREATS on the Danger scale (final walkthrough 2026-12-22: the report never said the party fell back): how many, the last one in the row's
@@ -206,9 +216,6 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss'), event = !!cur && cur.points !== null && cur.points !== undefined;
   /* ...and that a reward waits, which only his panel in Hunts said (played 2026-12-23) */
   if (event) fight.unshift([t('boss.points'), (cur.points > 0 ? '+' : '') + whole(cur.points), 'gold'], ...((worldBossOf(cs) || {}).due > 0 ? [[t('boss.rewards'), t('boss.ready'), 'gold']] : []));
-  text(boss.querySelector('.ik-sec span'), t(event ? 'boss.heading' : 'widgets.the_boss'));
-  prop(boss, 'hidden', !fight.length);
-  factRow(boss.querySelector('.rp-rows'), doc, fight);
   /* ── Seals ── */
   const seals = left.querySelector('.rp-seals'), any = stacks.length + finds.length + st.hold.size > 0, can = !!sec && typeof sec.autoOpen === 'boolean';
   cls(seals, 'is-folded', folded);
@@ -282,6 +289,15 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   /* (every hero of the account: the columns beside it change with the pick, and Equip All must not) */
   st.plans = () => (here && !cur.live ? kept.map((r) => planOf(holds(r), account, r.it, r.to)).filter(Boolean) : []);
   const plans = new Map(st.plans().map((p) => [p.item, p]));
+  /* A BOSS BEATEN FOR THE FIRST TIME (Tyler 2026-12-25: "the boss victory needs a bigger payoff"): what the party did to him, each number the server's own */
+  const beat = !fight.length && list.map(bossWon).find(Boolean), named = !!beat && list.some(wonOver);
+  /* (an upgrade put on is still one he gave) */
+  if (beat && (!st.won || st.won.id !== cur.id)) st.won = { id: cur.id, ups: 0 };
+  if (beat) fight.push(...wonRows(beat, list, heroes, cards, st.won.ups = Math.max(st.won.ups, plans.size)));
+  cls(boss, 'is-won', !!beat);
+  text(boss.querySelector('.ik-sec span'), beat ? (named ? t('boss.won_fight') : t('boss.won', { boss: MONSTERS[beat].name })) : t(event ? 'boss.heading' : 'widgets.the_boss'));
+  prop(boss, 'hidden', !fight.length);
+  factRow(boss.querySelector('.rp-rows'), doc, fight);
   /* a new player's first find waits for its press, so the press is what shows the upgrade (Tyler 2026-12-25) */
   if (plans.size && !st.loot && !st.looked && isFirst(ctx.character)) st.loot = null;
   else lootPick(st, kept, (r) => here && holds(r).length > 0);
@@ -326,7 +342,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(net, 'hidden', !sums || sums.coins === null || (!!end && end.kind === 'train'));
   text(net.querySelector('.rp-tot'), coming ? '\u2014' : sums && sums.net !== null ? gold(sums.net) : '');
   factRow(net.querySelector('.rp-rows'), doc, !coming && sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
-  const lines = highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes);
+  /* (the boss the report is headed by is no second line) */
+  const lines = highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes).filter(([, name]) => !beat || name !== MONSTERS[beat].name);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);
   /* ── while the recruits stand where the hero's results were, the figures those said (H165: a healer's Healing Done too) ── */

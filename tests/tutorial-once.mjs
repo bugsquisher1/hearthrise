@@ -304,7 +304,7 @@ export async function rules(base) {
     if (!/f\.huntId === 'mill_cellar'\) return null;/.test(readFileSync(join(base, 'src/session/tutorial-sections.js'), 'utf8'))) fails.push('TO-15 What next speaks in the Mill Cellar');
     const wind = { metric: 'target_winding_up', op: 'eq', value: true };
     const own = (id, conditions = []) => ({ type: 'ability', id, conditions, enabled: true, usable: true, count: null });
-    const DOORS = [['food', food, /^This slot holds food\. Press it to add some\.$/, null], ['crowd', own('turning_cut'), /^Sweeping Blow is made for several enemies\. Press the empty slot to add it\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /^Press the empty slot to add Stagger\.$/, 'stagger']];
+    const DOORS = [['food', food, /^Press this slot to add food\.$/, null], ['crowd', own('turning_cut'), /^Press the empty slot to add Sweeping Blow\.$/, 'turning_cut'], ['interrupt', own('stagger', [wind]), /^Press the empty slot to add Stagger\.$/, 'stagger']];
     const { barSays } = await imp('src/shell/widgets/iron-coach.js');
     /* the free slot it rings stands in the group that will hold the ability: a healer's damage ability goes on the right, a fighter's on the left (played with a Staff, 2026-12-25) */
     const { barGroups } = await imp('src/shell/bar-groups.js');

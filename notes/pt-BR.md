@@ -2,9 +2,11 @@
 
 **Seu tanque pode ser derrubado.** O golpe pesado de um Brutamontes pode derrubar seu tanque por 1,5 segundo, no máximo uma vez a cada 20 segundos. O outro Tanque, DPS Corpo a Corpo ou Segundo Tanque mais próximo recebe então Na Linha de Frente por 20 segundos: ataques básicos 100% mais rápidos e 7% menos dano recebido. Até 2 inimigos que atacavam o tanque passam a atacar esse herói. Interromper o golpe ou usar Firmar Posição evita a queda. Isso não acontece nas lutas contra o Chefe Mundial ou o Chefe do Clã.
 
-**Encontre a Habilidade Especial da sua arma.** Nos Talentos, ela agora tem uma moldura dourada e o próprio nome. Clique nela para ver o que ela faz e do que precisa, depois clique em Planejar Build para testar uma build com ela.
+**Encontre a Habilidade Suprema da sua arma.** Nos Talentos, ela agora tem uma moldura dourada e o próprio nome. Clique nela para ver o que ela faz e do que precisa, depois clique em Planejar Build para testar uma build com ela.
 
 **Janelas de Trabalho e Loja maiores.** Em telas largas, as duas janelas agora usam o espaço dos lados. Trabalho mostra mais sem rolar, e a Loja mostra mais que o dobro de itens durante uma caçada em uma tela de 1920 pixels de largura.
+
+**Os trabalhadores levam as cargas ao lugar certo.** Os heróis em trabalhos agora carregam toras, minério, peixes, colheitas e comida para lugares em volta da Grande Fogueira.
 
 **Correções menores.**
 - Seus heróis não ficam mais escondidos atrás das barras no topo da tela durante uma caçada.

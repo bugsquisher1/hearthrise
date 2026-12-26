@@ -35,7 +35,7 @@ export function facingOf(dx, dy) {
    not behind. Standing or striking it turns side on to that foe, where its back would show for a whole fight. By sprite class, the tiles from its middle
    to a hero's that keep the hero in sight (stand-aside.js A4). */
 export const BIG_BODIES = Object.freeze({ boss: 1.6, champion: 1.4, miniboss: 1.4 });
-export const sideOn = (f, big) => (big && f.diag?.[0] === 'n' ? { dir: f.diag[1], diag: null } : f);
+export const sideOn = (f, big) => (!big || !f.diag ? f : f.diag[0] === 'n' ? { dir: f.diag[1], diag: null } : { dir: 's', diag: null });
 
 /* S13 HOW A HERO STANDS IN A FIGHT (src/data/hunt-motion.js STANCE): an aim-only shooter looses only on the facings its clip raises
    the bow on, turned to the side its foe is on (hx, hy toward it); `was` the side it last shot to (a foe straight above or below keeps it). */

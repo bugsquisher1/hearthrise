@@ -27,7 +27,7 @@ import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { VITALS } from '../../data/core-model.js';
 import { MONSTERS, monsterSpeedOf } from '../../data/monsters.js';
 import { atTier } from './dial.js';
-import { AI_REPATH_MS, HUNT_ROLES } from '../../data/hunt-roles.js';
+import { AI_REPATH_MS, HUNT_ROLES, BOSS_FRONT } from '../../data/hunt-roles.js';
 import { HUNT_GROUNDS, pullRows, monstersOn } from '../../data/hunt-grounds.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { DANGER } from '../../data/danger.js';
@@ -38,7 +38,7 @@ import { inArea, resetPack, healPack, isAdd } from './leash.js';
 import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest, wayRound } from './movement.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
-import { pickLeader, kites, roomAt, ROOM_MAX } from './roles.js';
+import { pickLeader, kites, metInFront, roomAt, ROOM_MAX } from './roles.js';
 import { holderTank, turnTanks, pickInForce, roleOf } from './targeting.js';
 import { aimOf } from './shooters.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
@@ -387,14 +387,21 @@ function travel(inst, sc, k) {
     else awaitPack(inst, k, p);
     return;
   }
-  const c = { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
+  /* (a boss with his pack, or one with a room to himself (called, Clan, World), is met from the south, roles.js metInFront: the tile to the side the
+     leader comes from. Where the pack's middle is south of him already, a leader coming from there walks to it as ever: a longer walk to a boss who
+     faces south anyway cost the Warrens 1% of its kills. Any other boss alone is walked straight up to, and stepToFront turns him. A Melee leader's
+     walk only: one who doesn't walk round the monsters (an Off-Tank) went back and forth before a half dead pack) */
+  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;
+  const own = !!inst.ground.call || inst.ground.worldBoss === true;
+  const b = rounds && (own || mons.length > 1) ? mons.find((m) => metInFront(inst, m)) : null;
+  const mid = { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
+  const c = !b || (k.y > b.y && mid.y > b.y) ? mid : { x: b.x + (k.x <= b.x ? -1 : 1), y: b.y + BOSS_FRONT.south };
   const here = inArea(inst, p, k.x, k.y);
   if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }
   const arrived = !!k.goal && k.x === k.goal[0] && k.y === k.goal[1] && atRest(k);
   /* WALLED OFF: the pack stands on the leader's next step and no way round it reaches the goal. A melee leader's way (below) goes round
      wherever a short way does, so a pack monster on his next step walls him. A full box (density 8) rings the pull tile, so its centre
      is never reached; a melee leader pulls from the ring's edge (a kiter keeps its range rule above). A ring with a gap is walked round. */
-  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;
   const step = k.path && k.path[0];
   const walled = !kites(k) && !!step && !!k.goal && atRest(k) && mons.some((m) => m.x === step[0] && m.y === step[1])
     && (rounds || (!!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1])));
@@ -405,7 +412,7 @@ function travel(inst, sc, k) {
   }
   if (k.goal && k.aiMs > 0) return;
   occupancy(inst);
-  const g = freeNear(inst.grid, Math.round(c.x), Math.round(c.y), 2, (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)))
+  const g = freeNear(inst.grid, Math.round(c.x), Math.round(c.y), 2, (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)) || !inArea(inst, p, x, y))
     || [mons[0].x, mons[0].y];
   /* A MELEE LEADER'S WAY IN GOES ROUND THE MONSTERS (Tyler 2026-12-07 "the tank zigzags"), never a longer detour than a side-step's
      (movement.js wayRound) */

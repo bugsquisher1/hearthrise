@@ -73,8 +73,7 @@ import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
 import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, heldAt, hopOf, hopsOf, openOn } from './big-moves.js'; import { windSeen, windAt } from './wind-clip.js';
-import { liveScenes } from './live-scene.js';
-import { t } from '../render/player-text.js';
+import { liveScenes } from './live-scene.js'; import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js';
 import { SCENE_TIMING } from './scene-timing.js';
 export { readHunt, SCENE_TIMING };   // the scene's reader and clocks, on its public surface (tests drive scenes with them)

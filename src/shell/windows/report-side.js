@@ -30,7 +30,7 @@ import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
 import { isFirst } from '../iron-steps.js';
-import { planOf, whyOn, wornBy, itemSays } from './report-wear.js';
+import { wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
 import { pieceName, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
@@ -287,7 +287,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(sec2, 'hidden', !kept.length);
   attr(sec2, 'data-first', st.looked ? null : '1');
   /* (every hero of the account: the columns beside it change with the pick, and Equip All must not) */
-  st.plans = () => (here && !cur.live ? kept.map((r) => planOf(holds(r), account, r.it, r.to)).filter(Boolean) : []);
+  st.plans = () => (here && !cur.live ? kept.map((r) => wearPress(holds(r), account, r.it, r.to)).filter(Boolean) : []);
   const plans = new Map(st.plans().map((p) => [p.item, p]));
   /* A BOSS BEATEN FOR THE FIRST TIME (Tyler 2026-12-25: "the boss victory needs a bigger payoff"): what the party did to him, each number the server's own */
   const beat = !fight.length && list.map(bossWon).find(Boolean), named = !!beat && list.some(wonOver);

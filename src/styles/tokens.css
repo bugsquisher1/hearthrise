@@ -418,12 +418,15 @@ body[data-theme="hearthlight"] {
   /* the town and the home (src/world/{town,home}-scene.js): other players
      (dimmer when away), room signposts, the crier's bubble, the walk mark */
   --world-plate-peer:    #a6e39a;
+  --world-plate-foe:     #f08a7a;   /* an arena's other party */
   --world-plate-gm:      #e8c547;
+  --world-plate-folk:    #a9cfe8;   /* a named townsperson: neither you, another player nor a Game Master */
   --world-plate-away:    #8fa489;
   --world-plate-sign:    #e8d6a8;
   --world-bubble-bg:     #f3ead6;
   --world-bubble-line:   #2a2018;
   --world-bubble-ink:    #1c1712;
+  --world-bubble-name:   #8e1f1f;
   --world-walk-mark:     rgba(242, 234, 216, .7);
   /* A monster spell's danger mark on the ground (src/world/core/mark-shapes.js): the wash is the palette's blood, its
      opacity the Danger marks slider's; the line is the palette's torch, always solid, so it reads on grass, stone and dark floors */

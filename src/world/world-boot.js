@@ -336,7 +336,7 @@ export async function bootWorld(panel, opts) {
     });
     lastHunt = { live: true, units: units.map((u) => ({ id: u.id, unit: u.unit, x: u.x, y: u.y, anim: u.anim, frame: u.frame, dir: u.dir, diag: u.diag })),
       hero: f.hero, floats: f.floats.length, fx: f.fx.map((e) => e.id), marks: f.marks.map((m) => m.kind + ':' + m.fill), stats: scene.stats() };
-    return { hero: f.hero, units, fight: f.fight, foes: f.foes, mates: f.mates, way: f.way, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick, bits: f.bits };
+    return { hero: f.hero, camera: f.camera, units, fight: f.fight, foes: f.foes, mates: f.mates, way: f.way, floats: f.floats, fx: f.fx, marks: f.marks, kick: f.kick, bits: f.bits };
   }
 
   function huntState(G, sc, map, name, now) {
@@ -402,7 +402,7 @@ export async function bootWorld(panel, opts) {
       f.objectSwap = townWorksSwap(map, town.extras());
       /* THE FARM (town-farm.js): every planted plot's crop at the stage the server's plot data names */
       const field = farmFieldOf(character), crops = farmCropProps(field);
-      if (farmRipe(field)) f.bubbles = [FARM_MARK];   // ...and a ! over the farm's crate while one is ready to harvest
+      if (farmRipe(field)) f.bubbles = f.bubbles.concat(FARM_MARK);   // ...and a ! over the farm's crate while one is ready to harvest
       if (crops.length) f.props = (f.props || []).concat(crops);
       /* THE SEASON'S DECORATION (town-season.js): the Christmas tree by the Hearth and the snow, between its dates or while a live event has them */
       const decor = opened ? decorOf(character) : null, tree = opened ? season.frame(map, f.hero, now, decor) : [];

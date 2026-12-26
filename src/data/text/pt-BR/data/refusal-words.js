@@ -73,6 +73,7 @@ export const REFUSAL_WORDS = {
   'Own listing': 'Seu próprio anúncio',
   'Storage full': 'Depósito cheio',
   'Bag and Storage full': 'Bolsa e Depósito cheios',
+  'Bag and Storage full. Sell an item first.': 'Bolsa e Depósito cheios. Venda um item primeiro.',
   'Chest full': 'Baú cheio',
   'Daily spending limit reached': 'Limite diário de gastos atingido',
   'That listing isn\'t available. Try the next one.': 'Esse anúncio não está disponível. Tente o próximo.',

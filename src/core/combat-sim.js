@@ -51,7 +51,7 @@ import { stepSwing } from './hunt/world-step.js';
 import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
 import { pullLeader, holdPick } from './hunt/pull-cycle.js';
-import { settingsOf } from './hunt/roles.js';
+import { settingsOf, nearTankOf } from './hunt/roles.js';
 import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
@@ -121,7 +121,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
 const roundPmAt = (ctx, ms, atMs) => (typeof ctx.dmgPmOf === 'function' ? ctx.dmgPmOf(inWorld(ms), atMs) - 1000 : 0);   // A TAVERN ROUND: permille on every member's damage (partyDmgFor)
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
-function syncUnit(u, m, roles, atMs, roundPm) {
+export function syncUnit(u, m, roles, atMs, roundPm) {
   const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
   /* THE LEVEL, for the party's level share (xp-share.js) and nothing else: a level gained mid-window counts from the next kill, never persisted, like `mit`. */
@@ -160,6 +160,8 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   u.regenPm = m.state.regenPm;
   const s = settingsOf(m.hero.role, m.hero.settings, roles);
   u.dist = s.dist; u.chase = s.chase; u.tmode = s.tmode; u.stance = s.stance;
+  /* STEPS UP BESIDE THE TANK (group-up.js), the same: never persisted */
+  if (nearTankOf(m.hero.role, m.hero.settings)) u.nearTank = true; else if (u.nearTank !== undefined) delete u.nearTank;
   /* THE KIND FIRST (targeting.js kindOf): never persisted, so written here at every boundary like the gear values above, absent with none */
   const k = m.hero.settings && m.hero.settings.tkind;
   if (typeof k === 'string' && k) u.tkind = k; else if (u.tkind !== undefined) delete u.tkind;

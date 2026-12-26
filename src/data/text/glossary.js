@@ -59,7 +59,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_remains: 'Remains',
   tip_remains: 'Bones, claws and dust from monsters. Burn them at the Great Hearth for luck.',
   word_stoke: 'Auto-Burn',
-  tip_stoke: 'Burns spare Remains during hunts, keeping the Hearth\'s fire full or at 2/3. Remains needed for crafts are kept.',
+  tip_stoke: 'Burns spare Remains during hunts to keep the Hearth\'s fire at the chosen level, full or 2/3. Bones burn only above the amount set at the Hearth.',
   word_storage: 'Storage',
   tip_storage: 'The account\'s chest in town. Deposit stacks here to free bag space.',
   word_town_work: 'Jobs',

@@ -142,6 +142,16 @@ function tavernSide(ctx, sc, now) {
       + (b && b.hours[i] ? '<small>' + esc(t('estate.plus_hours', { n: whole(b.hours[i]) })) + '</small>' : '') + '</div>').join('') + '</div>' : '')
     + (s && s.rounds ? IK.sec(t('estate.recent_rounds')) + none(s.rounds) + s.rounds.filter((r) => r.fromMs <= now).slice(0, 4).map((r) => IK.row(r.by || t('estate.someone'), lasting(r, now) ? t('estate.ago_now') : agoWords(r.untilMs, now), lasting(r, now) ? { tone: 'gain' } : {})).join('') : '') };
 }
+/* THE OWNER BEHIND HER BAR, over the counter as Bess stands over the Shop's: a line as the tab opens, the next with each press on her. Display only.
+   Her lines are the World's (folk.js), named again here: importing that file would put one more module on the town's first load (SITE-10). TI-10 holds the two together. */
+const KEEPER_SAYS = ['people.say_tavern_keeper_1', 'people.say_tavern_keeper_2', 'people.say_tavern_keeper_3', 'people.say_tavern_keeper_4'];
+let said = -1;   // the line she says now; each visit starts on the next
+function patchKeeper(root, opened, on) {
+  const top = root.querySelector('.ti-top');
+  cls(top, 'is-on', on);
+  if (on && (opened || said < 0)) said = (said + 1) % KEEPER_SAYS.length;
+  markup(top, on ? '<button type="button" class="ti-owner" data-hs-act="owner"><span class="ti-owner-name"><b>' + esc(t('people.tavern_keeper')) + '</b><small>' + esc(t('people.tavern_keeper_role')) + '</small></span><span class="ti-owner-say">' + esc(t(KEEPER_SAYS[Math.max(0, said)])) + '</span></button>' : '');
+}
 function patchTavernScene(scene, ctx, sc, now, w, h) {
   const up = roundAt(sc.sinks, now), at = signsAt(h);
   markup(scene.querySelector('.ti-over'), '<div class="ti-tavernsign" style="top:' + at.name + 'px"><i></i><b>' + esc(t('estate.tankard')) + '</b></div>'
@@ -242,6 +252,7 @@ export function patchIron(root, ctx, sc, repaint) {
   if (w && h) paint();
   keepingFocus(root, () => {
     const pan = root.querySelector('.ti-pan'), side = tab === 'works' ? worksSide(ctx, sc, ws) : (tab === 'round' ? tavernSide : hearthSide)(ctx, sc, now), said = tab === 'works' ? ws : sc;
+    patchKeeper(root, pan.getAttribute('data-at') !== tab, tab === 'round');
     markup(pan, side.pan);
     if (pan.getAttribute('data-at') !== tab) { attr(pan, 'data-at', tab); pan.scrollTop = 0; }
     markup(root.querySelector('.ti-foot'), ('ask' in side ? '' : saidHtml(said.msg)) + side.foot);
@@ -274,6 +285,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   if (ev.type !== 'click') return false;
   if (action === 'firetip' || action === 'fueltip') return true;
   if (action === 'tab') { if (!ws.pending) dropAsk(ws); if (!sc.pending) dropAsk(sc); ws.msg = ''; ws.peek = false; return false; }
+  if (action === 'owner') { said = (said + 1) % KEEPER_SAYS.length; repaint(); return true; }
   if (action === 'peek') { ws.peek = !ws.peek; repaint(); return true; }
   if (action === 'gift-add' || action === 'gift-max') {
     const n = Number(el.getAttribute('data-amount'));

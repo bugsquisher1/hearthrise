@@ -499,7 +499,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 3124-first-adventure-hunt-sessions-catalogue (The First Adventure, 2026-12-25): 2934 is history by then and this forward file carries it whole. */
 /* 3150-training-items-triple-hunt-sessions-catalogue (claude/project-thread-3s00ud, 2026-12-26; Tyler: a training item triples XP): 3124 is staged before it and this
    forward file carries it whole. Only hr_training_rules.boost_pm moves, 2000 -> 3000. EDGE: this file FIRST, then the engine (the bound rises before the pay). */
-export const OUT_NAME = '3150-training-items-triple-hunt-sessions-catalogue.generated.sql';
+/* 3180-tree-abilities-hunt-sessions-catalogue (claude/project-thread-pohvtp, 2026-12-26): 3150 is staged before it and this forward file carries it whole. hr_hunt_abilities
+   and hr_hunt_action_ids gain the three abilities a Talent Tree teaches (Give It Back, All Together, Topple), each beside a pair as its third, and the world shape moves with
+   their status. EDGE: this file FIRST, then the engine. */
+export const OUT_NAME = '3180-tree-abilities-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1275,6 +1278,10 @@ export function actionIdRows() {
   for (const x of Object.values(SUPPLIES)) if (attackItem(x.id)) ids.push(['attack_with_item', x.id]);
   return ids.sort((a, b) => (a[0] + ':' + a[1] < b[0] + ':' + b[1] ? -1 : 1));
 }
+
+/* the abilities a Talent Tree teaches (src/data/abilities.js `tree`), left out of the pair rule's count */
+const TREE_OWN = Object.values(ABILITIES).filter((a) => a.tree).map((a) => a.id).sort();
+const treeOwn = (at) => (TREE_OWN.length ? ` and ${at}.ability_id <> all (array[${TREE_OWN.map(sq).join(', ')}]::text[])` : '');
 
 export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
 function renderRaw(src) {
@@ -2290,10 +2297,11 @@ begin
    where a.takes is not null and exists (select 1 from public.hr_hunt_abilities b where b.ability_id <> a.ability_id
            and (b.ability_id = a.takes or b.takes = a.takes) and b.disciplines && a.disciplines);
   if v_t is not null then raise exception 'a weapon type holds two answers to one old move: %', v_t; end if;
-  -- PAIR (2026-12-23): one early ability and one later, of one weapon type; the early one is no later one itself.
+  -- PAIR (2026-12-23): one early ability and one later, of one weapon type; the early one is no later one itself. A Talent Tree's own ability
+  -- (2026-12-26) stands beside a pair as its third.
   select string_agg(a.ability_id, ', ') into v_t from public.hr_hunt_abilities a
    where a.pair is not null and (not exists (select 1 from public.hr_hunt_abilities b where b.ability_id = a.pair and b.pair is null and b.disciplines = a.disciplines)
-           or exists (select 1 from public.hr_hunt_abilities c where c.pair = a.pair and c.ability_id <> a.ability_id));
+           or exists (select 1 from public.hr_hunt_abilities c where c.pair = a.pair and c.ability_id <> a.ability_id${treeOwn('c')})${treeOwn('a')});
   if v_t is not null then raise exception 'no pair of one weapon type''s two abilities: %', v_t; end if;
   -- THE AREA ABILITIES AND THE PARTY HEALS (2027-04-15; src/data/abilities.js AREA_TARGETS and target 'party'): each is in the bar's vocabulary,
   -- active, on the lane, disciplines, rune and ammo the data names, so the bar check accepts a slot naming one (Turning Cut, Raking Shot,

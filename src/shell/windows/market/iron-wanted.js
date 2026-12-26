@@ -21,6 +21,7 @@ import { readWanted, readItem, sellStack, calmDown } from './state.js';
 import { freeToSell } from './sell-pieces.js';
 import { slotGlyph } from './wanted.js';
 import { pieceSmall } from './iron-rares.js';
+import { marksOf, traitAttrs } from '../../trait-tip.js';
 import { gp, shopBid, leftShort, leafHtml, rowEl, cell, setRow, noneIn, dealHtml, patchDeal, headHtml, patchHead, marketHtml, patchMarket, weigh, gateRow, rowsHtml } from './iron-parts.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
@@ -93,8 +94,8 @@ export function patchWantedRare(v) {
   const { cs, sheet } = v, w = pickedWant(v), c = w.crit, have = heldFor(cs, w);
   patchHead(sheet, critName(c), t('market.want_head'), c.rarity);
   markup(sheet.querySelector('[data-p="l"]'), IK.sec(t('market.mi_rare_wanted')) + rowsHtml([[t('market.want_slot'), slotWords(c.slot)], [t('market.want_rarity'), t('item.rarity_' + c.rarity)], [t('market.mi_min_rank'), c.minRank > 1 ? ROMAN[c.minRank] : t('market.mi_any_rank')]])
-    + IK.sec(t(c.traits.length > 1 ? 'market.want_traits' : 'market.mi_traits')) + rowsHtml(c.traits.length ? c.traits.map((id) => [traitName(id) || id]) : [[t('market.want_any_trait')]]));
-  markup(sheet.querySelector('[data-p="r"]'), w.own ? '' : IK.sec(t('bag.piece_strip')) + rowsHtml(have.pieces.length ? have.pieces.map((p) => [pieceName(p), pieceSmall(p)]) : [[t('market.mi_no_rares')]]));
+    + IK.sec(t(c.traits.length > 1 ? 'market.want_traits' : 'market.mi_traits')) + (c.traits.length ? c.traits.map((id) => IK.row(traitName(id) || id, '', { attrs: traitAttrs([{ id, rank: c.minRank }]) })).join('') : rowsHtml([[t('market.want_any_trait')]])));
+  markup(sheet.querySelector('[data-p="r"]'), w.own ? '' : IK.sec(t('bag.piece_strip')) + (have.pieces.length ? have.pieces.map((p) => IK.row(pieceName(p), pieceSmall(p), { attrs: traitAttrs(marksOf(p)) })).join('') : rowsHtml([[t('market.mi_no_rares')]])));
   patchWantDeal(v, w, have, null);
   weigh(v, null);
 }

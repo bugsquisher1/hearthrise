@@ -22,7 +22,8 @@
 :root[data-ui="iron"] .rp-place > .hsum-head::before, :root[data-ui="iron"] .rp-place > .hsum-head::after { display: none; }   /* the live card's rule and stud: with no box to stand in they fell to the window's foot (hunting review H10) */
 :root[data-ui="iron"] .rp-place .hsum-when { order: 1; margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .rp-place .hsum-title { order: 2; flex: 1 0 100%; font: 700 var(--t-h1)/1.12 var(--f-display); letter-spacing: .02em; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .rp-place .hsum-title.is-long { font-size: var(--t-lead); }   /* "Unmarked Catacombs, Flooded Wing" whole */
+:root[data-ui="iron"] .rp-place .hsum-title:is(.is-mid, .is-long) { font-size: var(--t-h2); }   /* a name too wide for its column steps down until it is whole (hunt-summary-iron.js fitTitle) */
+:root[data-ui="iron"] .rp-place .hsum-title.is-long { font-size: var(--t-lead); white-space: normal; }   /* "Unmarked Catacombs, Flooded Wing" whole */
 :root[data-ui="iron"] .rp-place .hsum-title.is-won { color: var(--k-gold); font-size: var(--t-h1); animation: rp-won .7s steps(7) both; }
 @keyframes rp-won { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .rp-place .hsum-title.is-won { animation: none; } }
@@ -308,6 +309,7 @@
 :root[data-ui="iron"] .rr-verdict.is-bare > button { margin-left: 0; }
 :root[data-ui="iron"] .rr-facts .is-gain, :root[data-ui="iron"] .rr-facts .is-gain > b { color: var(--k-gain); }
 :root[data-ui="iron"] .rr-facts .is-loss, :root[data-ui="iron"] .rr-facts .is-loss > b { color: var(--k-loss); }
+:root[data-ui="iron"] .rr-facts [data-traits] { cursor: help; }   /* its card says what the Trait does (../shell/trait-tip.js) */
 :root[data-ui="iron"] .rr-more { font: 700 var(--t-micro)/1.25 var(--f-ui); color: var(--k-head); cursor: help; }
 
 /* ── the foot: its facts at the left, or in their place the line that answers a press, and the presses at the right in one order, so nothing moves under

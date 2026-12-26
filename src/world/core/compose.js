@@ -587,7 +587,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       if (art) place(over, u.x, u.y, Object.assign({ i: seat.i }, on));
     }
     /* A HERO STANDS OUT (render/hero-rim.js): its rim, and the dark spot right under its feet. Whoever wears a hero's name plate is one */
-    const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : null;
+    const who = u.under || u.grey ? null : isHero || (u.plate && u.plate.kind === 'self') ? 'self' : u.plate && (u.plate.kind === 'peer' || u.plate.kind === 'gm') ? 'peer' : u.plate && u.plate.kind === 'foe' ? 'foe' : null;
     if (who) {
       const edges = state.edges || /** @type {{over?: string, chosen?: string, strong?: boolean}} */ ({}), key = who === 'self' ? 'self' : edgeKey(u.ref), picked = !!key && (key === edges.over || key === edges.chosen);
       d.rim = (picked ? 'picked-' + who : who === 'peer' && (map.kind === 'hunt' || u.party) ? 'party' : who) + (edges.strong ? '+' : '');
@@ -638,8 +638,12 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
     return 0;
   };
-  /* A speech bubble over a map object ({ text, x, y } in tiles: the speaker's tile). */
+  /* A speech bubble over a map object ({ text, x, y } in tiles: the speaker's tile), or over a townsperson ({ who, text, x, y, body }). */
   for (const b of state.bubbles || []) {
+    if (b.body) {
+      bubbles.push({ who: b.who, text: b.text, x: (b.x + 0.5) * T, y: (b.y + 1) * T - 1 - (book.sprite(b.body).height || 20 * k) - 2 * k });
+      continue;
+    }
     const o = map.objects.find((m) => m.x === b.x && m.y === b.y);
     if (!o) continue;
     const s = book.sprite(o.id);

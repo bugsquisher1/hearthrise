@@ -384,6 +384,53 @@ def grudge(im):
     for x, y in ((5, 6), (9, 4), (22, 4), (26, 6)): line(c, x, y, x + 1, y + 2, 'ff8a7a', 1)
     line(c, 15, 3, 15, 5, 'ff8a7a'); put(im, c)
 @icon
+def give_it_back(im):
+    # the shield in front, and every blow it took going back out: eight wedges of light, long and short, on a dull red ring
+    h = layer(); arc(h, 15.5, 15.5, 12, 0, 360, '7a0a1e', 2); put(im, h); w = layer()
+    for i in range(8):
+        a = math.radians(i * 45 + 22.5); far = 13 if i % 2 else 12
+        for r in range(7, far + 1):
+            t = (r - 7) / (far - 7); wide = 2.2 * (1 - t)
+            for k in range(-2, 3):
+                if abs(k) <= wide: dot(w, round(15.5 + r * math.cos(a) - k * math.sin(a)), round(15.5 + r * math.sin(a) + k * math.cos(a)), 'fff3b0' if abs(k) < 0.6 and t < 0.6 else 'ffc83c' if t < 0.7 else 'f07a18')
+    put(im, outline(w)); l = layer(); art(l, HEATER, 11, 10, PLATE)
+    dot(l, 16, 14, 'ffd75a'); dot(l, 16, 15, 'ffd75a'); dot(l, 15, 15, 'e0a030'); dot(l, 17, 15, 'e0a030'); put(im, outline(l))
+@icon
+def topple(im):
+    # a maul coming down on a brute's horned helm, already tipped over, and stars round it
+    g = layer()
+    for x in range(3, 29): dot(g, x, 26, '9a7a4e'); dot(g, x, 27, '7a5c3a'); dot(g, x, 28, '5e4428')
+    put(im, g); m = layer(); line(m, 4, 4, 11, 9, '9a6236', 2); line(m, 4, 6, 10, 10, '5a3418'); put(im, outline(m)); m = layer()
+    for i in range(10):
+        for j in range(7): dot(m, round(10 + i * 0.62 + j * 0.62), round(12 - i * 0.62 + j * 0.62), 'eef3f6' if j == 0 else 'c4ccd2' if j < 3 else '8a9aa8' if j < 5 else '5c6c7a')
+    for i in range(10): dot(m, round(10.6 + i * 0.62 + 3), round(12 - i * 0.62 + 3), '8a9aa8')
+    put(im, outline(m)); l = layer()
+    art(l, ["bb...........bb", "bBb.........bBb", ".bBb.hhhhh.bBb.", "..bBhhggggdBb..", "...hhgggggddd..", "...hggggggggd..", "...hkkkggkkkd..", "...hgkkggkkgd..", "...hggggggggd..", "...hggdkkdggd..", "....hgdkkdgd..."][::-1], 11, 15,
+        {'b': 'f0e2c0', 'B': 'b89a68', 'h': 'aeb9c2', 'g': '6c7a86', 'd': '465362', 'k': '1a0f08'}); put(im, outline(l)); s = layer()
+    for x, y in ((24, 6), (27, 11), (6, 20)): dot(s, x, y, 'fff3b0'); [dot(s, x + a, y + b, 'ffc83c') for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    put(im, outline(s))
+@icon
+def all_together(im):
+    # an arrow, a sword, a spear and a spell from the four corners, met on one point
+    def shaft(x0, y0, x1, y1, a, b):
+        l = layer(); line(l, x0, y0, x1, y1, a); line(l, x0 + 1, y0, x1 + 1, y1, b); return l
+    l = shaft(4, 5, 11, 12, WOOD[0], WOOD[2])
+    for k in range(3): dot(l, 4 + k, 3 + k, 'e8344a'); dot(l, 3 + k, 6 + k, 'b3122a')
+    put(im, outline(l)); l = shaft(4, 27, 12, 19, 'ffffff', '9fb4c2'); line(l, 5, 27, 12, 20, 'dbe6ee'); line(l, 5, 22, 9, 26, 'e8c547'); put(im, outline(l))
+    l = shaft(27, 4, 21, 10, WOOD[0], WOOD[2]); art(l, ["..mM", ".mMd", "mMd.", "Md.."], 18, 10, {'m': 'eef3f6', 'M': '9fb0bc', 'd': '5c6c7a'}); put(im, outline(l)); l = layer()
+    for i in range(7):
+        r = 0.8 + i * 0.35
+        for x in range(32):
+            for y in range(32):
+                if math.hypot(x - (27 - i), y - (27 - i)) <= r: dot(l, x, y, 'dff6ff' if i > 4 and math.hypot(x - 21, y - 21) < 1.6 else '8fdcff' if i > 2 else '3f8fd0')
+    put(im, outline(l)); b = layer()
+    for r, c in ((7, 'f07a18'), (5, 'ffc83c'), (3, 'fff3b0')):
+        for x in range(32):
+            for y in range(32):
+                dx, dy = x - 15.5, y - 15.5; q = math.hypot(dx, dy)
+                if q <= r * (0.5 + 0.5 * abs(math.cos(2 * math.atan2(dy, dx)))): dot(b, x, y, c)
+    put(im, outline(b))
+@icon
 def caltrops(im):
     g = layer()
     for x in range(3, 29):

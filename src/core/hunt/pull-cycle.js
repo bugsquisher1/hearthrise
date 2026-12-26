@@ -480,7 +480,7 @@ function awaitPack(inst, k, p) {
    regains that permille of max HP a second on top, while hurt, in a fight or out of one, never
    multiplied by the regen rate (a wiki formula, per 100 ms sub-step, carried below one HP in hpMilli):
      milli-HP += floor(maxHp x (rate x regenPm + selfHealPm x 1000) x 100 / 1,000,000) */
-function tickHeroes(inst, sc) {
+export function tickHeroes(inst, sc) {
   const rate = inst.world.phase !== PHASE.FIGHT ? HUNT_TUNING.oocRegenPermillePerS : VITALS.inFightRegenPermillePerS;
   for (const h of heroes(inst)) {
     if (!h.alive) continue;

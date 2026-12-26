@@ -47,6 +47,7 @@ import { renderTraining } from './windows/training-door.js';
 import { renderTower } from './windows/tower-door.js';
 import { renderTalents } from './windows/talents.js';
 import { uiIron } from '../render/ui-skin.js';
+import { t } from '../render/player-text.js';
 import { lazySheet, summarySheet, characterSheet, sheets } from './lazy-sheet.js';
 import { windowDoor } from './window-door.js';
 import { awayLinesOf } from './return-report.js';
@@ -68,7 +69,9 @@ import '../world/hunt-door.js';
    SITE-10, tests/boot-path-heavy.mjs). Each URL is written whole: the site build reads it to bundle the window with the game (RUNTIME_MODULES), and
    one built by a helper was served beside the bundle, a second copy of the game's modules on the first open (build-site SITE-12). */
 const stamp = new URL(import.meta.url).search;
-const renderHuntSummary = windowDoor('hunt-summary', new URL('./windows/hunt-summary.js', import.meta.url).href + stamp, (m) => m.renderHuntSummary, summarySheet);
+/* a window the new interface names otherwise says so while its code loads too ("Hunt summary", then "Hunt Report": the 50-party audit, 2026-12-26) */
+const ironName = (key) => (ctx) => (uiIron(ctx.doc) ? t(key) : null);
+const renderHuntSummary = windowDoor('hunt-summary', new URL('./windows/hunt-summary.js', import.meta.url).href + stamp, (m) => m.renderHuntSummary, summarySheet, ironName('summary.ir_title'));
 const renderTally = windowDoor('tally', new URL('./windows/tally.js', import.meta.url).href + stamp, (m) => m.renderTally);
 const renderStorage = windowDoor('storage', new URL('./windows/storage.js', import.meta.url).href + stamp, (m) => m.renderStorage);
 const renderShop = windowDoor('shop', new URL('./windows/shop.js', import.meta.url).href + stamp, (m) => m.renderShop);
@@ -88,7 +91,7 @@ const renderCharacter = windowDoor('character', new URL('./windows/character/ind
 const renderParty = windowDoor('hunt-party', new URL('./windows/party.js', import.meta.url).href + stamp, (m) => m.renderParty);
 const renderMonster = windowDoor('monster', new URL('./windows/monster.js', import.meta.url).href + stamp, (m) => m.renderMonster);
 /* two that open themselves: the return card once the alert centre holds an away line, the join prompt once the server offers this hero a side */
-const renderAway = windowDoor('away', new URL('./windows/away.js', import.meta.url).href + stamp, (m) => m.renderAway, summarySheet);
+const renderAway = windowDoor('away', new URL('./windows/away.js', import.meta.url).href + stamp, (m) => m.renderAway, summarySheet, ironName('away.ir_title'));
 renderAway.follow = renderAway.followWhen((ctx, fn) => {
   if (!ctx.alerts || typeof ctx.alerts.subscribe !== 'function') return () => {};
   const offs = [ctx.alerts.subscribe(fn), ctx.wm.subscribe(fn)];

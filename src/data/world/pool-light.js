@@ -9,7 +9,7 @@
 
 /** Lit things already drawn on the grounds that cast no light of their own: sprite id -> [radius in tiles, tint]. A cold-drawn fire is not here. */
 export const LIT_PROPS = Object.freeze({
-  gg_watch_brazier: [4, 'brazier'], kh_brazier: [4, 'brazier'], kh_hall_fire: [4, 'hearth'], lk_draw_kiln: [4, 'hearth'],
+  gg_watch_brazier: [4, 'brazier'], kh_brazier: [4, 'brazier'], kh_hall_fire: [4, 'hearth'], lk_draw_kiln: [5, 'hearth'],
   gs_furnace: [4.5, 'greenfire'], gs_fire_grate: [1.5, 'greenfire'], cw_great_clamp: [3, 'ember'], cd_kobold_shrine: [3, 'torch'],
   bc_cookpot: [2.5, 'torch'], cd_lamp_hook: [2.5, 'torch'], pf_ember_pile: [1.5, 'ember'], tower_cinders_pile: [1.5, 'ember'],
   cw_small_clamp: [1.5, 'ember'], cd_blue_caps: [1.5, 'bluecap'], mg_glow_mushrooms: [1.5, 'bluecap'], mg_thin_mushrooms: [2, 'bluecap'], mg_giant_mushrooms: [2.5, 'bluecap'], mg_moss_willow: [3.5, 'bluecap'], mg_spring_house: [2.5, 'bluecap'], mg_moss_boulder: [1.5, 'bluecap'], mg_moss_lantern: [2, 'greenfire'],
@@ -25,6 +25,8 @@ export const LIT_PROPS = Object.freeze({
   fell_lantern_post: [5, 'lamp'], fell_pitch_fire: [4, 'hearth'],
   /* the Pyre Field: the Great Pyre, the pyres still alight, and the priests' braziers */
   pf_great_pyre: [8, 'hearth'], pf_pyre_fire: [6, 'hearth'], pf_pyre_fire_turned: [6, 'hearth'], pf_brazier: [3, 'brazier'],
+  /* the Lime Kilns: a fire in every open mouth, and the burners' baskets of coals */
+  lk_kiln_fire: [6, 'hearth'], lk_kiln_fire_turned: [6, 'hearth'], lk_burners_kiln: [5, 'hearth'], lk_coal_basket: [3.5, 'brazier'],
   /* Krell's Hold: torches on the walls, candles in the Crypt */
   kh_wall_torch: [5, 'torch'], kh_candle_stand: [3, 'candle'], kh_gatehouse: [4, 'torch'],
   /* the Warrens: the goblins' lanterns, and the copper on the boil */

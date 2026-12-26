@@ -57,4 +57,9 @@ export const HUNT_WIND = Object.freeze({
     drift: box(drift(2.6, [9, 11], 9, 'flake', 'atmos-ash-pale', 'atmos-ash'), drift(0.7, [8, -20], 6, 'flake', 'atmos-ember')),
     dust: box(dust('atmos-ash-pale', 3, 3, 53, 34)),
   }),
+  /* the Lime Kilns: lime dust off the raked beds, and what goes up the kilns */
+  lime_kilns: row({
+    drift: box(drift(1.6, [10, 4], 7, 'flake', 'atmos-ash-pale'), drift(0.9, [6, -22], 6, 'flake', 'atmos-ember')),
+    dust: box(dust('atmos-ash-pale', 3, 3, 54, 33)),
+  }),
 });

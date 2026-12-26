@@ -64,6 +64,12 @@ export const HUNT_LIGHT = Object.freeze({
     shadow: 0.5,
     rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
   }),
+  /* the Lime Kilns: a clear night on white chalk, and every kiln burning */
+  lime_kilns: row({
+    ambient: 'kilns',
+    shadow: 0.5,
+    rim: row({ at: Object.freeze([0.88, 1.08, 1.28]), n: Object.freeze([2, 2, 2]) }),
+  }),
   /* the Thicket: green shade under the canopy */
   meadowbrook_thicket: row({
     ambient: 'thicket',
@@ -83,7 +89,6 @@ export const HUNT_LIGHT = Object.freeze({
   gallowgate: row({ ambient: 'gallowgate', haze: Object.freeze(['gallowgate', 0.06]) }),
   greenfire_smelter: row({ ambient: 'smelter' }),
   hasks_ford: row({ ambient: 'ford' }),
-  lime_kilns: row({ ambient: 'kilns' }),
   mosslight_glade: row({ ambient: 'mosslight' }),
   quickthorn_maze: row({ ambient: 'maze' }),
   sallow_moss: row({ ambient: 'moss', haze: Object.freeze(['moss', 0.14]) }),

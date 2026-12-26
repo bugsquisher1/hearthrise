@@ -335,7 +335,7 @@ export const REGION_KITS = Object.freeze({
       fell_log_single fell_stump fell_stump_old fell_wedge_maul fell_pitch_pot fell_salt_sacks fell_log_stack fell_wood_cart fell_bunk_tent fell_lantern_post fell_pitch_fire fell_firewood fell_axe_stump fell_cut_logs pine
       salt_pan_cracked salt_rake salt_brine_buckets salt_sacks salt_cone salt_cart salt_coal_barrow salt_drying_rack salt_gull_post salt_lectern
       ty_wet_skins ty_bark_heap ty_horn_pile ty_hide_stack ty_tallow_cask ty_glue_pot ty_dye_tub ty_lime_barrow ty_fleshing_beam ty_scraper_rack
-      lk_coal_heap lk_broken_kiln_door lk_white_footprints lk_burners_hut lk_cart_of_chalk lk_chalk_stack lk_lime_sacks lk_quench_barrel lk_rake_and_shovel lk_slaked_tub
+      lk_coal_heap lk_broken_kiln_door lk_white_footprints lk_burners_hut lk_cart_of_chalk lk_chalk_stack lk_lime_sacks lk_quench_barrel lk_rake_and_shovel lk_slaked_tub lk_burners_kiln lk_kiln_fire lk_kiln_fire_turned lk_coal_basket
       ih_cut_hole ih_rope_coil ih_ice_blocks ih_ice_saw ih_sawdust_heap ih_straw_bales ih_sledge ih_tongs ih_frozen_barrel ih_pike_in_ice
       ih_soldier_in_ice ih_soldier_in_ice_b ih_block_stack ih_snow_boulder ih_brazier ih_dead_in_snow ih_dead_in_snow_sword ih_spears_in_snow
       ag_ash_spill ag_stepping_stones ag_broken_urn ag_seed_sacks ag_thorn_clump ag_ash_basket ag_cold_frame ag_rake_and_hoe ag_trellis ag_watering_can

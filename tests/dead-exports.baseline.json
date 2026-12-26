@@ -60,7 +60,6 @@
     "src/data/town-presence.js TOWN_VISIT",
     "src/data/world/art-budget.js READABLE",
     "src/data/world/region-kits.js SIGNATURE_MAX",
-    "src/data/world/stations.js stationFor",
     "src/data/world/town/plan.js DISTRICTS",
     "src/shell/hunt-ground-facts.js bigPullLine",
     "src/shell/hunt-list.js recommendedHunt",

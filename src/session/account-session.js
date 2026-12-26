@@ -263,6 +263,8 @@ export class AccountSession {
   characters() { return Array.from(this._chars.values()).sort((a, b) => a.slot - b.slot); }
   character(slot) { return this._chars.get(slot) || null; }
   /** The open character's TownPresence, or null. */
+  /** What the roster's read said of each hero not opened since (hr_boot): the World's art is fetched ahead by it (src/world/prewarm.js). */
+  rosterAnswers() { return Array.from(this._rosterReads.values(), (r) => r.ans && r.ans.body).filter(Boolean); }
   townOf(slot) { return this._towns.get(slot) || null; }
 
   /**

@@ -10,6 +10,9 @@ import { PALETTE_ALL } from '../../data/world/palette.js';
 /* the painted ground's textures (streets.js STREET_TEXTURES, the same order) and how each is read */
 const HOW = Object.freeze({ cobble: { stones: true, joint: 48 }, gravel: { stones: true, joint: 52 } });
 const HOUSES = Object.freeze(['hall', 'building', 'landmark', 'lot']);
+/* THE PAINTED SQUARES THE PAGE KEEPS, one byte a px (a quarter of its canvas): a town painted while the hero is picked (../prewarm.js), come home to or shown
+   for the next hero is copied, never painted again. The least lately shown goes first. */
+const KEPT_SQUARES = 40, CLEAR = 255;
 const LOOK_EVERY = 16;   // textures' tiles between two looks at the clock
 
 /** @type {WeakMap<Document, ReturnType<typeof streetPaint>>} */
@@ -21,6 +24,7 @@ export function createStreetPaint(doc) {
 }
 function streetPaint(doc) {
   let readied = null;
+  const squares = new Map();   // ground, corner and size -> its px
   const made = new WeakMap();   // map -> its painter: a town come home to is not made again
   /* the painter of map `m`, its textures read off their sheet once; in short slices (a generator) */
   function* painterOf(m, art, T) {
@@ -77,10 +81,30 @@ function streetPaint(doc) {
     }
     const [hx, hy, hw, hh] = m.streets.hand || [0, 0, m.w, m.h], lots = m.streets.lots || {}, tiles = m.streets.tiles || {};
     const by = (x, y) => lots[own(x, y)] || (x >= hx && y >= hy && x < hx + hw && y < hy + hh ? null : tiles[own(x, y)] || null);
-    const painter = createGroundPainter({ plan: { ...m.streets, walls, by, plots, wood: m.streets.wood ? (x, y) => m.streets.wood.includes(own(x, y)) : null }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
-      water: (x, y) => wet.includes(own(x, y)), keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 });
+    const painter = keeping(m.id + '|' + JSON.stringify([T, walls, plots]), readied.pal, createGroundPainter({ plan: { ...m.streets, walls, by, plots, wood: m.streets.wood ? (x, y) => m.streets.wood.includes(own(x, y)) : null }, surfaces: readied.of, pal: readied.pal, w: m.w, h: m.h, T,
+      water: (x, y) => wet.includes(own(x, y)), keep: (x, y) => x >= m.w || y >= m.h || laid[y * m.w + x] === 1 }));
     made.set(m, { of: readied, T, painter });
     return painter;
+  }
+  /* `painter`, each square it lays kept under `ground` */
+  function keeping(ground, pal, painter) {
+    const at = new Map(Array.from(pal, (c, i) => [c, i]));
+    at.set(0, CLEAR);
+    return { *steps(x0, y0, size, out) {
+      const key = ground + '|' + [x0, y0, size], had = squares.get(key);
+      if (had) {
+        squares.delete(key); squares.set(key, had);
+        for (let i = 0; i < had.length; i++) out[i] = had[i] === CLEAR ? 0 : pal[had[i]];
+        return out;
+      }
+      yield* painter.steps(x0, y0, size, out);
+      yield;
+      const px = new Uint8Array(out.length);
+      for (let i = 0, was = 0, is = CLEAR; i < px.length; i++) { if (out[i] !== was) is = /** @type {number} */ (at.get(was = out[i])); px[i] = is; }
+      if (squares.size >= KEPT_SQUARES) squares.delete(squares.keys().next().value);
+      squares.set(key, px);
+      return out;
+    }, paint(x0, y0, size, out) { const it = this.steps(x0, y0, size, out); while (!it.next().done); return out; } };
   }
   return { painterOf };
 

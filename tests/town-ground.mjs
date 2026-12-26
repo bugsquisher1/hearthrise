@@ -13,6 +13,8 @@
 //   TG-7  a big tree on a hunting ground hides at most one tile a hero can stand on (its opaque px over a third of a body)
 //   TG-8  a browser that guards what is read from a canvas still shows the ground: one that shifts each color a shade (Brave, Safari's private windows)
 //         paints the same picture, one that hands back made-up pixels (Tor, LibreWolf) lays plain tiles on a hunting ground's every open cell
+//   TG-9  a square once painted is kept for the page: painted for the next hero's town it is copied, the same px, and a town with its houses elsewhere
+//         never gets the old one's ground
 //
 //   node tests/town-ground.mjs            the rules
 //   node tests/town-ground.mjs --mutate   each planted defect turns its rule red
@@ -88,11 +90,11 @@ function hidden(row, o) {
 /** The painter render/street-paint.js makes for map `m` where the browser hands `read(v, i)` back for pixel i of a canvas. */
 const SHEET = (() => { const p = decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-townside.png'))); return { w: p.width, px: new Uint32Array(Uint8Array.from(p.data).buffer) }; })();
 const { createStreetPaint } = await imp('world/render/street-paint.js'), TERRAINS = (await imp('world/core/book.js')).createBook({ townside: manifest('townside') }).terrains;
-function painterIn(read, m) {
+function painterIn(read, m, page = {}, has = sprites) {
   const canvas = () => { const c = { width: 0, height: 0, px: null }; c.getContext = () => ({
     drawImage(img, sx, sy, w, h, dx, dy) { c.px = c.px || new Uint32Array(c.width * c.height); for (let y = 0; y < h; y++) c.px.set(img.px.subarray((sy + y) * img.w + sx, (sy + y) * img.w + sx + w), (dy + y) * c.width + dx); },
     getImageData: () => ({ data: { buffer: Uint32Array.from(c.px, read).buffer } }) }); return c; };
-  const it = createStreetPaint({ createElement: canvas }).painterOf(m, { book: { terrains: TERRAINS, sprites }, images: { townside: SHEET }, tables: { materials: TR.MATERIALS } }, T);
+  const it = createStreetPaint(Object.assign(page, { createElement: canvas })).painterOf(m, { book: { terrains: TERRAINS, sprites: has }, images: { townside: SHEET }, tables: { materials: TR.MATERIALS } }, T);
   for (let r = it.next(); ; r = it.next()) if (r.done) return r.value;
 }
 const SHIFTED = (by) => (v, i) => (i % 3 ? v : (v ^ (by << (8 * ((i / 3) % 3)))) >>> 0), MADE_UP = (v, i) => (0xff000000 | Math.imul(i + 1, 2654435761)) >>> 0;
@@ -186,6 +188,15 @@ export function findings(o = {}) {
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (!(TR.MATERIALS[m.ground[y * m.w + x]] || {}).trees && !laid.has(x + ',' + y)) bare++;
     if (bare) say('TG-8', g.row.id + ': ' + bare + ' open cells are one flat green in a browser that hands back made-up pixels');
   }
+  /* TG-9 */
+  const page = {}, turns = (P9, out9) => { const q = P9.steps(CHUNKS.square[0] * SIZE, CHUNKS.square[1] * SIZE, SIZE, out9); let k = 0; while (!q.next().done) k++; return k; };
+  const one = new Uint32Array(SIZE * SIZE), two = new Uint32Array(SIZE * SIZE), bare = new Uint32Array(SIZE * SIZE);
+  turns(painterIn((v) => v, map, page), one);
+  const again = turns(painterIn((v) => v, Object.assign({}, map), o.forgets ? {} : page), two), houses = o.oneTown ? sprites : {};
+  turns(painterIn((v) => v, Object.assign({}, map), page, houses), bare);
+  if (again) say('TG-9', 'the next hero\'s town paints ' + again + ' slices of a square this page has painted');
+  if (one.some((v, i) => v !== two[i] || v !== plainly[i])) say('TG-9', 'a square kept for the page is not the one that was painted');
+  if (!one.some((v, i) => v !== bare[i])) say('TG-9', 'a town without its houses is given the ground of the one with them');
   return bad;
 }
 
@@ -203,6 +214,8 @@ const MUTANTS = [
   ['TG-6', 'a fight on the busy ground', () => ({ streets: { calm: [] } })],
   ['TG-8', 'colors shifted further than the palette can put right', () => ({ shift: 64 })],
   ['TG-8', 'no plain ground', () => ({ streets: { open: 0 } })],
+  ['TG-9', 'nothing is kept', () => ({ forgets: true })],
+  ['TG-9', 'one ground for every town', () => ({ oneTown: true })],
   ['TG-7', 'a birch in front of the path to the bridge', () => ({ trees: [{ id: 'town_birch', x: 25, y: 8 }] })],
 ];
 

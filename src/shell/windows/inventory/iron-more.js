@@ -23,7 +23,7 @@ export const moreHtml = () => '<details class="hs-more iv-more"><summary class="
   + BAG_SORTS.map(([id, l]) => '<button type="button" class="hh-tool is-link" data-hs-act="sort-by" data-sort="' + id + '">' + esc(l) + '</button>').join('') + '</div>'
   + '<div class="iv-facts"><div class="iv-weights" title="' + esc(WEIGHT_ORDER.map(weightSentence).join(' ')) + '"></div>'
   + '<div class="ik-row"><span>' + esc(t('bag.iv_worth')) + '</span><b class="hw-value is-gold"></b></div></div>'
-  + press('sell-junk', t('bag.iv_sell_junk'), ' hidden') + press('tab', t('bag.iv_rules'), ' data-tab="hunt" hidden', ' iv-rules') + bagToolsHtml()
+  + '<div class="iv-lows">' + press('all-heroes', t('bag.iv_heroes'), '', ' iv-heroes') + '<button type="button" class="hh-tool iv-grow" data-hs-act="bag-grow" hidden></button></div>' + press('sell-junk', t('bag.iv_sell_junk'), ' hidden') + press('tab', t('bag.iv_rules'), ' data-tab="hunt" hidden', ' iv-rules') + bagToolsHtml()
   + '<div class="iv-dispatch">' + press('dispatch', tw('controls.dispatch_loot')) + '<p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p></div>' + planCopyHtml()
   + '<label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + tw('satchel.advanced_view') + '</label></div></details>';
 
@@ -49,6 +49,6 @@ export function foldMore(root) {
   folding.add(root);
   root.addEventListener('click', (e) => {
     const more = root.querySelector('.iv-more[open]');
-    if (more && (!more.contains(e.target) || e.target.closest('[data-hs-act="sell-junk"], .iv-rules'))) more.open = false;
+    if (more && (!more.contains(e.target) || e.target.closest('[data-hs-act="sell-junk"], .iv-rules, .iv-lows'))) more.open = false;
   });
 }

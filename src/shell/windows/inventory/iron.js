@@ -240,7 +240,8 @@ export function fitIronBag(root, repaint) {
   if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css)
   const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
   const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
-  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';
+  const low = LOW.get(root) || 0, room = Math.min(cap, roomOverBar(frame, need + low - extraOf(root))), want = need + low > room + 1 ? 'short' : 'full';
+  if (want === 'full') setLow(root, 0, 0); else if (was === 'short') fitLow(root, () => frame.offsetHeight - body.clientHeight + tallOf(root) - Math.min(cap, room));
   if (want === was && root.hasAttribute('data-form')) return;
   root.setAttribute('data-form', want);
   if (want === was) return;
@@ -248,6 +249,25 @@ export function fitIronBag(root, repaint) {
   try { repaint(); } finally { FITTING.delete(root); }
 }
 const FITTING = new WeakSet();
+/* THE LOW FORM (the 50-party audit, 2026-12-26: at 1366x641 in a hunt Upgrade Bag hung under the frame, and beside Storage the whole foot lay on the action
+   bar): where even four rows are too tall, Upgrade Bag and the second line's All Heroes wait in More, then the bag gives up rows. */
+const LOW = new WeakMap();   // the px the low form has saved, so the short one comes back with the room for it
+const LEAST = Object.freeze({ wide: 3, folded: 1 });   // beside Storage a tip's card takes the height of three rows until it is read
+function setLow(root, rows, saved) {
+  cls(root, 'is-low', !!rows);
+  if (rows && rows < ROWS.short) root.style.setProperty('--iv-rows', String(rows)); else root.style.removeProperty('--iv-rows');
+  if (rows) LOW.set(root, saved); else LOW.delete(root);
+}
+/* `past()`: how far the window runs past its room as it stands */
+function fitLow(root, past) {
+  const asks = past() + (LOW.get(root) || 0);
+  if (asks <= 1) { setLow(root, 0, 0); return; }
+  const now = rowsOf(root), step = extraOf(root) / (ROWS.full - ROWS.short);
+  cls(root, 'is-low', true);
+  const rows = Math.max(LEAST[root.classList.contains('is-folded') ? 'folded' : 'wide'], Math.min(ROWS.short, now - Math.ceil((past() - 1) / step)));
+  setLow(root, rows, 0);
+  LOW.set(root, asks - past());
+}
 /* the window's own content, without the Item Details window standing beside it */
 const tallOf = (root) => Math.max(root.clientHeight, ...[...root.children].filter((e) => !e.classList.contains('iv-item')).map((e) => e.offsetTop + e.offsetHeight));
 /* the room a placed window has over the action bar (../../iron-place.js roomOver); a docked one is capped by the shell */
@@ -258,7 +278,8 @@ function roomOverBar(frame, short) {
 /* the px two more rows take, read off the frame every page stands in (iron-inventory.css .iv-view: its rows of 24 art px, less the last gap), never
    off the bag's squares or the worn set: Key Ring and Loot Rules hide the squares and Storage folds the worn set away, so it read 0, each form
    called for the other, and the game froze (town review T79) */
+const rowsOf = (root) => parseFloat(root.style.getPropertyValue('--iv-rows')) || (root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full);
 function extraOf(root) {
-  const rows = root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full;
+  const rows = rowsOf(root);
   return (ROWS.full - ROWS.short) * root.querySelector('.iv-view').offsetHeight * 24 / (rows * 24 - 2);
 }

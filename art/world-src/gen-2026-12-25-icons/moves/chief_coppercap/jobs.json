@@ -224,5 +224,25 @@
  "idle.2 north-east": {
   "job": "2b3818fa-b5b8-4308-ae93-ddffdfd2ae50",
   "usage": 1
+ },
+ "attack.4 south-west": {
+  "job": "cef30e29-fdfd-4703-84fc-c174df4e5ca9",
+  "usage": 2
+ },
+ "attack.4 north-east": {
+  "job": "674b4b50-a415-4fb2-b12e-933aa151fcb6",
+  "usage": 2
+ },
+ "attack.4 east": {
+  "job": "f55db0ed-cd79-44e0-8dc9-2eba6608291b",
+  "usage": 2
+ },
+ "attack.4 west": {
+  "job": "da8ecc5e-e6e4-4809-b038-39c3ab9c628b",
+  "usage": 2
+ },
+ "death.4 south-west": {
+  "job": "191c28b3-40bc-4ce5-878a-d4b918837083",
+  "usage": 2
  }
 }

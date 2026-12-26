@@ -109,6 +109,7 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
     [/^PAY\.coinPm$/, 'the scale\'s coin level (lever danger.coin-level, levers.mjs), read by danger.js dangerDial, not a ground or tier coin dial'],
     [/^DANGER_GROUNDS\.\*\.coinPm$/, 'a scale ground\'s own coin level in PAY.coinPm\'s place (lever danger.ground-rates), solved by tools/ground-rates.mjs, read by danger.js coinLevelOf'],
     [/^DANGER_GROUNDS\.\*\.(boss|rest)XpPm$/, 'which kill of a ground pays its Level XP, an hour the same (lever danger.boss-pay, levers.mjs; tests/hunt-core/danger.mjs bosspay), read by danger.js killWeight'],
+    [/^LATE\.xpPm$/, 'what the later Levels keep of a kill\'s Level XP, never over 1 (lever danger.late-xp, levers.mjs; tests/hunt-core/danger.mjs late), read by danger.js lateXpOf'],
     [/^GEAR_STEPS\.dominanceMaxPm$/, 'gear-steps.js GEAR_STEPS re-exported by danger.js (lane/r9), the same Trait guard as in gear-steps.js']],
   /* a boss kind is its base role (the elite) times its encounter's row: the boss side of the monster stat formula, as STAT_FORMULA above is
      the monster side. What a boss pays is what it is written to, not a lever a player stacks (levers.mjs registers it as mon.boss-kinds) */

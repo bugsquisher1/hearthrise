@@ -27,7 +27,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wage, levelStep } from './wage.js';
 import { charXpForLevel, charLevelFromXp } from './xp.js';
-import { hoursForLevel } from './hunt/danger.js';
+import { hoursForLevel, lateXpOf } from './hunt/danger.js';
 import { DANGER_GROUNDS, openStepOf } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { GROUND_PAY, GROUND_PAY_OWN } from '../data/ground-pay.js';
@@ -87,7 +87,7 @@ export function roundAbout(g) {
 export function levelXpIn(xp, pm) {
   let left = pm / 1000, at = xp, level = charLevelFromXp(xp);
   for (;;) {
-    const from = charXpForLevel(level), next = charXpForLevel(level + 1), hours = hoursForLevel(level), rest = (hours * (next - at)) / (next - from);
+    const from = charXpForLevel(level), next = charXpForLevel(level + 1), hours = hoursForLevel(level) / lateXpOf(level), rest = (hours * (next - at)) / (next - from);
     if (left <= rest) return Math.floor(at - xp + (left * (next - from)) / hours + 1e-6);
     left -= rest; at = next; level += 1;
   }

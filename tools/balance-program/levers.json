@@ -8554,6 +8554,58 @@
    "authored": "1b6c7d7073a1bb1b"
   },
   {
+   "id": "danger.late-xp",
+   "category": "monster-rewards",
+   "name": "What the later Levels keep of a kill's Level XP",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const LATE = Object.freeze({ from: 50, to: 100, xpPm: 840 });",
+     "binding": "LATE"
+    }
+   ],
+   "definition": "a scale kill's Level XP x 1 through Level `from`, a straight line to xpPm / 1000 at Level `to`, and that past it (src/core/hunt/danger.js lateXpOf, by the hero's own Level). Never over 1, so the server's ceiling a kill (hr_danger_level_xp_max) bounds it with no change",
+   "range": "xpPm 800 to 1000: under 800 a ground re-read by tools/ground-rates.mjs strays past xpBand and its kill rate would give the XP back",
+   "touches": "the hours a Level takes from 50 on. Never gold, loot, skill XP, supplies or a fight",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "P01",
+    "P02"
+   ],
+   "reach": {
+    "feeds": 9,
+    "closure": 77
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "late: nothing moves through Level 50, no Level past it is a wall, and it holds from Level 100",
+      "reads": [
+       "LATE"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix cells play under Level 50 and on Steady",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (three real parties raised to Levels 45 to 100, Bold, Depth 25, 2026-12-26: v0.3.50 against the December 26 release, 4% fewer hours a Level at 60, 8% at 80, 16% at 100)",
+   "authored": "3f9594b1785e3610"
+  },
+  {
    "id": "danger.coin-level",
    "category": "monster-rewards",
    "name": "The scale's coin level",
@@ -21944,6 +21996,14 @@
     "to"
    ],
    "typed": 4
+  },
+  "src/data/danger.js#LATE": {
+   "pin": "count",
+   "keys": [
+    "from",
+    "xpPm"
+   ],
+   "typed": 2
   },
   "src/data/danger.js#BAND_RULE": {
    "pin": "count",

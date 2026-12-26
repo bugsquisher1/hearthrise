@@ -24,7 +24,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
+import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, LATE, depthLimitOk } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -351,12 +351,16 @@ export const xpLeanOf = (ground) => {
   return row && Number.isInteger(row.xpPm) ? row.xpPm / 1000 : 1;
 };
 
+/** WHAT A LATER LEVEL KEEPS OF A KILL'S LEVEL XP (src/data/danger.js LATE): 1 through LATE.from, a straight line to LATE.xpPm at LATE.to, and that past it.
+    Never over 1, so the server's one ceiling a kill still bounds it. */
+export const lateXpOf = (level) => 1 - ((1000 - LATE.xpPm) * Math.max(0, Math.min(LATE.to - LATE.from, (Number.isInteger(level) ? level : 1) - LATE.from))) / (1000 * (LATE.to - LATE.from));
+
 /**
  * ONE HERO'S LEVEL XP FOR ONE KILL, ALONE (xp-share.js divides it by the heroes at the kill): the share of its own Level the hours
  * table gives one kill at the reference rate, times the depth ratio. 04 section 5: "a kill pays a share of the killer's own Level".
  */
 export function levelShareXp(level, step, ground) {
-  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground);
+  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground) * lateXpOf(level);
 }
 /** THE MOST ONE KILL PAYS a hero of `level` alone at any step, on a ground that leans to no side: the share at the scale's kill rate and the gap's ceiling, and every
     deep row whole past it. The server's ceiling a kill (tools/gen-danger.mjs hr_danger_level_xp_max) is this number. */

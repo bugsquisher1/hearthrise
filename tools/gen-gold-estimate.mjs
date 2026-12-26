@@ -59,7 +59,7 @@ async function load(root) {
   const onScale = Object.keys(danger.DANGER_GROUNDS);
   return { pay: data.GROUND_PAY, own: data.GROUND_PAY_OWN, onScale, open: onScale.filter((g) => hunts.HUNT_INDEX[g] && hunts.HUNT_INDEX[g].staged !== true),
     floorStep: Object.fromEntries(onScale.map((g) => [g, danger.openStepOf(danger.DANGER_GROUNDS[g])])),
-    floorLevel: Object.fromEntries(onScale.map((g) => [g, hunts.HUNT_INDEX[g] ? hunts.HUNT_INDEX[g].band[0] : null])), payPm: est.payPm, estimate: est.estimate, levelXpIn: est.levelXpIn, xpFor: xp.charXpForLevel };
+    floorLevel: Object.fromEntries(onScale.map((g) => [g, hunts.HUNT_INDEX[g] ? hunts.HUNT_INDEX[g].band[0] : null])), payPm: est.payPm, estimate: est.estimate, levelXpIn: est.levelXpIn, late: danger.LATE, xpFor: xp.charXpForLevel };
 }
 
 const whole = (v) => Number.isSafeInteger(v);
@@ -100,9 +100,12 @@ export function rowsOf(d) {
     if (r.shape === 'pair') { const c = { size: 3, role: null, own: 2 }; pins.push({ hunt: r.hunt, ...c, L: mid, open: r.hold[0] - 7, want: wantOf(r.hunt, { ...c, level: mid, open: r.hold[0] - 7 }) }); }
   }
   /* the climb: from the start and the middle of a Level, an hour inside it and hours through several */
-  const climbs = [1, 5, 6, 8, 10, 16, 40, 100].flatMap((L) => { const a = d.xpFor(L), m = a + Math.floor((d.xpFor(L + 1) - a) / 2); return [[a, 700], [m, 900], [m, 1500]]; }).map(([xp, pm]) => ({ xp, pm, want: d.levelXpIn(xp, pm) }));
-  return { rows: out, pins, climbs, grounds: [...new Set(out.map((r) => r.hunt))] };
+  const climbs = [1, 5, 6, 8, 10, 16, 40, 60, 100].flatMap((L) => { const a = d.xpFor(L), m = a + Math.floor((d.xpFor(L + 1) - a) / 2); return [[a, 700], [m, 900], [m, 1500]]; }).map(([xp, pm]) => ({ xp, pm, want: d.levelXpIn(xp, pm) }));
+  return { rows: out, pins, climbs, late: d.late, grounds: [...new Set(out.map((r) => r.hunt))] };
 }
+
+/* what a later Level keeps of a kill's Level XP: the twin of danger.js lateXpOf */
+const lateSql = (late, level) => `(1 - ${1000 - late.xpPm} * greatest(0, least(${late.to - late.from}, ${level} - ${late.from})) / ${1000 * (late.to - late.from)}.0)`;
 
 export function buildSql(r) {
   const rowCase = r.rows.flatMap((x) => [`    when '${x.hunt} ${x.shape}' then '{${x.flat.join(',')}}'::int[]`, `    when '${x.hunt} ${x.shape} own' then '{${x.own.join(',')}}'::int[]`]).join('\n');
@@ -231,7 +234,7 @@ returns bigint language plpgsql stable set search_path = public, pg_catalog as $
 declare v_left numeric := p_pm / 1000.0; v_at bigint := p_xp; v_l int := public.hr_char_level(p_xp); v_from bigint; v_next bigint; v_hours numeric; v_rest numeric;
 begin
   loop
-    v_from := public.hr_char_xp_for_level(v_l); v_next := public.hr_char_xp_for_level(v_l + 1); v_hours := public.hr_danger_hours_for(v_l);
+    v_from := public.hr_char_xp_for_level(v_l); v_next := public.hr_char_xp_for_level(v_l + 1); v_hours := public.hr_danger_hours_for(v_l) / ${lateSql(r.late, 'v_l')};
     if v_hours is null then return null; end if;
     v_rest := v_hours * (v_next - v_at) / (v_next - v_from);
     if v_left <= v_rest then return floor(v_at - p_xp + v_left * (v_next - v_from) / v_hours + 0.000001); end if;
@@ -261,7 +264,7 @@ begin
     into v_n, v_low, v_own
     from (select m.user_id, m.slot, public.hr_hunt_role_of(m.user_id, m.slot) as role from public.hunt_party_members m where m.party_id = v_pid
           union select p_user, p_slot, v_role) s;
-  v_rate := (public.hr_char_xp_for_level(v_lv + 1) - public.hr_char_xp_for_level(v_lv))::numeric / (public.hr_danger_hours_for(v_lv) * 1000);
+  v_rate := (public.hr_char_xp_for_level(v_lv + 1) - public.hr_char_xp_for_level(v_lv))::numeric / (public.hr_danger_hours_for(v_lv) * 1000) * ${lateSql(r.late, 'v_lv')};
   -- the hours left in this Level: an hour that ends inside it is one rate, one that climbs past it walks the Levels (hr_level_xp_in)
   v_rest := (public.hr_char_xp_for_level(v_lv + 1) - v_xp) / (v_rate * 1000);
   v_wage := public.hr_wage(v_low);

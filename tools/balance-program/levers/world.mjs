@@ -327,6 +327,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'the Depth Limit: the deepest step a stance and a limit allow, and its pay']], testReads: ['DEEP', 'DEPTH_LIMIT'],
     perturb: NP('not-in-runs', 'the matrix cells play Steady'),
     ev: 'MEASURED (the decision audit\'s combined run, 2026-12-23: Bold to Depth 25 best-geared, a death every 64 h)' }),
+  L('danger.late-xp', 'monster-rewards', 'global', 'What the later Levels keep of a kill\'s Level XP', {
+    at: [at(DZ, 'export const LATE = Object.freeze({')],
+    def: 'a scale kill\'s Level XP x 1 through Level `from`, a straight line to xpPm / 1000 at Level `to`, and that past it (src/core/hunt/danger.js lateXpOf, by the hero\'s own Level). Never over 1, so the server\'s ceiling a kill (hr_danger_level_xp_max) bounds it with no change',
+    range: 'xpPm 800 to 1000: under 800 a ground re-read by tools/ground-rates.mjs strays past xpBand and its kill rate would give the XP back',
+    touches: 'the hours a Level takes from 50 on. Never gold, loot, skill XP, supplies or a fight', out: PACE, f: ['P01', 'P02'],
+    tests: [['tests/hunt-core/danger.mjs', 'late: nothing moves through Level 50, no Level past it is a wall, and it holds from Level 100']], testReads: ['LATE'],
+    perturb: NP('not-in-runs', 'the matrix cells play under Level 50 and on Steady'),
+    ev: 'MEASURED (three real parties raised to Levels 45 to 100, Bold, Depth 25, 2026-12-26: v0.3.50 against the December 26 release, 4% fewer hours a Level at 60, 8% at 80, 16% at 100)' }),
   L('danger.coin-level', 'monster-rewards', 'global', 'The scale\'s coin level', {
     at: [at(DZ, 'floor: 0.575, coinPm: 6100,')],
     def: 'a scale kill\'s coin is its row\'s roll x coinPm / 1000, before the pull\'s share and the depth ratio (src/core/hunt/danger.js dangerDial)',

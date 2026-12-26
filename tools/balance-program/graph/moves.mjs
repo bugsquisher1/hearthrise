@@ -160,6 +160,7 @@ export const LEVER_MOVES = Object.freeze({
   'spell.answers': [['-tier.dmg', 'a Parried monster\'s next blow lands nothing, and a Staggered one loses its wind-up and swings pushMs later (abilities.js answer, damage.js resolveAttacks, monster-spells.js land)']],
   /* THE OPENING GAP (lane/regen-throw EP-6): a start ground pays its XP gap from openStep + PAY.openGap, not its band's refStep (danger.js payRefOf) */
   'danger.open-gap': [['~kill.xp', 'the start ground XP gap is read from openStep + openGap (danger.js payRefOf, hunt/danger.js gapOf)']],
+  'danger.late-xp': [['+kill.xp', 'from Level 50 a scale kill pays the hero\'s Level share x lateXpOf(Level), at most 1 (danger.js levelShareXp)']],
   'danger.deep': [['+kill.xp', 'on Bold a hunt climbs past its ground\'s top to its Depth Limit and each step there pays 1 + payStepXp more (danger.js DEEP)']],
   'danger.pay': [['+kill.xp', 'on a stance a kill pays a share of the killer\'s own Level from the hours table (danger.js levelShareXp, read by xp-share.js), x the depth ratio'],
     ['+kill.coin', 'on a stance a kill\'s coin is the roll x the pull\'s share x the depth ratio at the wage\'s coin ratio (dangerDial coinPm, read by hunt-rewards.js payKill)']],

@@ -442,7 +442,7 @@ returns bigint language plpgsql stable set search_path = public, pg_catalog as $
 declare v_left numeric := p_pm / 1000.0; v_at bigint := p_xp; v_l int := public.hr_char_level(p_xp); v_from bigint; v_next bigint; v_hours numeric; v_rest numeric;
 begin
   loop
-    v_from := public.hr_char_xp_for_level(v_l); v_next := public.hr_char_xp_for_level(v_l + 1); v_hours := public.hr_danger_hours_for(v_l);
+    v_from := public.hr_char_xp_for_level(v_l); v_next := public.hr_char_xp_for_level(v_l + 1); v_hours := public.hr_danger_hours_for(v_l) / (1 - 160 * greatest(0, least(50, v_l - 50)) / 50000.0);
     if v_hours is null then return null; end if;
     v_rest := v_hours * (v_next - v_at) / (v_next - v_from);
     if v_left <= v_rest then return floor(v_at - p_xp + v_left * (v_next - v_from) / v_hours + 0.000001); end if;
@@ -472,7 +472,7 @@ begin
     into v_n, v_low, v_own
     from (select m.user_id, m.slot, public.hr_hunt_role_of(m.user_id, m.slot) as role from public.hunt_party_members m where m.party_id = v_pid
           union select p_user, p_slot, v_role) s;
-  v_rate := (public.hr_char_xp_for_level(v_lv + 1) - public.hr_char_xp_for_level(v_lv))::numeric / (public.hr_danger_hours_for(v_lv) * 1000);
+  v_rate := (public.hr_char_xp_for_level(v_lv + 1) - public.hr_char_xp_for_level(v_lv))::numeric / (public.hr_danger_hours_for(v_lv) * 1000) * (1 - 160 * greatest(0, least(50, v_lv - 50)) / 50000.0);
   -- the hours left in this Level: an hour that ends inside it is one rate, one that climbs past it walks the Levels (hr_level_xp_in)
   v_rest := (public.hr_char_xp_for_level(v_lv + 1) - v_xp) / (v_rate * 1000);
   v_wage := public.hr_wage(v_low);
@@ -1360,9 +1360,12 @@ begin
     (8134150::bigint, 700, 95058::bigint),
     (8471537::bigint, 900, 122218::bigint),
     (8471537::bigint, 1500, 203697::bigint),
-    (176519670::bigint, 700, 406180::bigint),
-    (179256732::bigint, 900, 522231::bigint),
-    (179256732::bigint, 1500, 870385::bigint)) c(xp, pm, want) loop
+    (31776970::bigint, 700, 192577::bigint),
+    (32745852::bigint, 900, 247599::bigint),
+    (32745852::bigint, 1500, 412666::bigint),
+    (176519670::bigint, 700, 341191::bigint),
+    (179256732::bigint, 900, 438674::bigint),
+    (179256732::bigint, 1500, 731124::bigint)) c(xp, pm, want) loop
     if abs(public.hr_level_xp_in(v_r.xp, v_r.pm) - v_r.want) > 1 then
       raise exception 'VERIFY(j): an hour at % permille from % XP pays % in SQL, % in src/core/gold-estimate.js', v_r.pm, v_r.xp, public.hr_level_xp_in(v_r.xp, v_r.pm), v_r.want; end if;
   end loop;

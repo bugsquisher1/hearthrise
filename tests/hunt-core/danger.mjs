@@ -595,7 +595,7 @@ const CASES = {
     /* (at the row's refLevel, 60, and at Levels under the entry: what the Level moves between and past them is the case level) */
     for (const L of [1, 9, 40, 60]) {
       const toNext = M.xp.charXpForLevel(L + 1) - M.xp.charXpForLevel(L);
-      const perHour = (M.danger.levelShareXp(L, ref, g) * PAY.refKillsHead) / lean;   // less the ground's lean (src/data/ground-rates.js)
+      const perHour = (M.danger.levelShareXp(L, ref, g) * PAY.refKillsHead) / lean / M.danger.lateXpOf(L);   // less the ground's lean (src/data/ground-rates.js)
       if (Math.abs(perHour * M.danger.hoursForLevel(L) / toNext - 1) > 1e-9) return 'Level ' + L + ' at the reference step earns ' + perHour + ' an hour, the table ' + (toNext / M.danger.hoursForLevel(L));
       const deeper = M.danger.levelShareXp(L, ref + 1, g) / M.danger.levelShareXp(L, ref, g);
       if (Math.abs(deeper - (1 + PAY.payStepXp)) > 1e-9) return 'a step deeper pays x' + deeper;
@@ -613,7 +613,7 @@ const CASES = {
       const kills = Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead, L = row.refLevel;
       if (kills < PAY.refKillsHead) return id + ' splits the table over ' + kills + ' kills a head, under the scale\'s ' + PAY.refKillsHead;
       const toNext = M.xp.charXpForLevel(L + 1) - M.xp.charXpForLevel(L);
-      const rate = M.danger.levelShareXp(L, row.refStep, { id }) * kills * M.danger.hoursForLevel(L) / toNext;
+      const rate = M.danger.levelShareXp(L, row.refStep, { id }) * kills * M.danger.hoursForLevel(L) / toNext / M.danger.lateXpOf(L);
       /* a leaning ground's Level XP (tools/lib/ground-rates.mjs lean) is its row's xpPm of the table */
       if (Math.abs(rate - (row.xpPm ?? 1000) / 1000) > 1e-9) return id + ' at its reference pays ' + rate + 'x the table at its own kill rate';
     }
@@ -646,6 +646,22 @@ const CASES = {
     return null;
   },
   /* A WALKING BOSS PAYS BY ITS HEALTH, and an hour there pays what it paid (the kill mix measured 2026-12-22: danger.js bossXpPm's note) */
+  /* THE LATER LEVELS (src/data/danger.js LATE; Tyler 2026-12-26): nothing moves through Level 50, a kill pays a little less with every Level past it, no Level
+     is a wall, and only Level XP moves */
+  late(M) {
+    const { LATE, DANGER_GROUNDS } = M.dangerData, D = M.danger;
+    const paid = (id, L) => D.levelShareXp(L, DANGER_GROUNDS[id].refStep, { id }) / D.levelShareAt(L, D.refKillsOf({ id }));
+    for (const L of [1, 9, 30, LATE.from]) if (D.lateXpOf(L) !== 1) return 'Level ' + L + ' is paid ' + D.lateXpOf(L) + ' of a kill';
+    for (let L = LATE.from; L < 400; L++) {
+      const a = D.lateXpOf(L), b = D.lateXpOf(L + 1);
+      if (L < LATE.to ? !(b < a && a - b < 0.01) : b !== a) return 'Level ' + (L + 1) + ' is paid ' + b + ' of a kill, Level ' + L + ' ' + a;
+    }
+    if (Math.abs(D.lateXpOf(400) - LATE.xpPm / 1000) > 1e-12) return 'Level 400 is paid ' + D.lateXpOf(400) + ' of a kill';
+    /* the engine's kill carries it: at a ground's reference, Level 100 against the table */
+    const id = 'the_tanyards', row = DANGER_GROUNDS[id], got = paid(id, row.refLevel) / ((row.xpPm ?? 1000) / 1000);
+    if (row.refLevel !== 100) return 'CONTROL: the Tanyards\' reference is Level ' + row.refLevel;
+    return Math.abs(got - LATE.xpPm / 1000) > 1e-9 ? 'a kill at Level 100 pays ' + got + ' of the table' : null;
+  },
   bosspay(M) {
     const D = M.danger, G = M.dangerData.DANGER_GROUNDS, MIX = { millrace_sewer: [8, 464], coppercap_warrens: [9, 441], charwood: [8, 472], muster_barrows: [6, 414] };
     let paid = 0;
@@ -746,7 +762,7 @@ const CASES = {
         for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 5, row.topStep + 60]) {
           if (s < 0) continue;
           const gap = Math.min(cap + Math.max(0, Math.min(s - row.topStep, M.dangerData.DEEP.stepsPerDepth * (M.dangerData.DEPTH_LIMIT.max - M.dangerData.DEPTHS))), s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
-          const xp = D.levelShareXp(L, s, gid) / share(L) / ((row.xpPm ?? 1000) / 1000);
+          const xp = D.levelShareXp(L, s, gid) / share(L) / ((row.xpPm ?? 1000) / 1000) / D.lateXpOf(L);
           if (Math.abs(xp / xpOf(gap) - 1) > 1e-9) return what + ' pays x' + xp + ' of its Level share, the gap ' + gap + ' says ' + xpOf(gap);
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
           if (Math.abs(coin / coinOf(gap) - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + coinOf(gap);
@@ -760,7 +776,7 @@ const CASES = {
       }
       /* F-1: past its band's top every Level is paid less at Depth 20, to the floors, and two tiers past it under the table whoever is pinned there (played, a
          company is under it one tier past: tests/ground-advice.mjs GA-OUT) */
-      const top = M.hunts.HUNT_INDEX[id].band[1], two = top + 2 * GEAR_STEPS.tierSteps, at = (L) => D.levelShareXp(L, row.topStep, gid) / share(L) / ((row.xpPm ?? 1000) / 1000);
+      const top = M.hunts.HUNT_INDEX[id].band[1], two = top + 2 * GEAR_STEPS.tierSteps, at = (L) => D.levelShareXp(L, row.topStep, gid) / share(L) / ((row.xpPm ?? 1000) / 1000) / D.lateXpOf(L);
       if (!(at(two) < 1)) return id + ' at Depth 20 pays a Level ' + two + ' x' + at(two) + ' of the table, two tiers past its band';
       for (let L = top; L < top + 60; L++) {
         if (!(at(L + 1) < at(L) || Math.abs(at(L) - PAY.floor) < 1e-9)) return id + ' at Depth 20 pays a Level ' + (L + 1) + ' no less than a Level ' + L; /* 1e-9 as the arms above: at() divides the floor back out of the Level share (owner's yes, 2026-12-14) */
@@ -1384,8 +1400,10 @@ const MUTANTS = [
   { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay', 'levelSteps: 1, entryFadeLevels: 10, partyPay']] },
   { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1 });']] },
   { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
-  { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground);', '  return levelShareAt(level, refKillsOf(ground)) * xpLeanOf(ground);']] },
-  { name: 'a leaning ground teaches what an even one does', case: 'pay', edits: [['src/core/hunt/danger.js', ' * deepRate(ground, step) * xpLeanOf(ground);', ' * deepRate(ground, step);']] },
+  { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground) * lateXpOf(level);', '  return levelShareAt(level, refKillsOf(ground)) * xpLeanOf(ground) * lateXpOf(level);']] },
+  { name: 'a later Level is paid as before (LATE)', case: 'late', edits: [['src/core/hunt/danger.js', ' * xpLeanOf(ground) * lateXpOf(level);', ' * xpLeanOf(ground);']] },
+  { name: 'Level 50 is a wall: the whole of LATE at once', case: 'late', edits: [['src/core/hunt/danger.js', 'Math.min(LATE.to - LATE.from, (Number.isInteger(level) ? level : 1) - LATE.from)', '(level > LATE.from ? LATE.to - LATE.from : 0)']] },
+  { name: 'a leaning ground teaches what an even one does', case: 'pay', edits: [['src/core/hunt/danger.js', ' * deepRate(ground, step) * xpLeanOf(ground) * lateXpOf(level);', ' * deepRate(ground, step) * lateXpOf(level);']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */
   { name: 'a ground\'s own coin level is never read', case: 'coinlevel', edits: [['src/core/hunt/danger.js', 'if (lvl !== PAY.coinPm) dial', 'if (lvl === PAY.coinPm) dial']] },

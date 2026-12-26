@@ -27,11 +27,12 @@ import { FOE_ATTACK_SPELLS } from '../../../src/data/foe-attacks.js';
 
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
 
-/** The hours table's Level XP a head an hour at Level L: the XP to the next Level over the hours that Level takes (danger.js hoursForLevel). */
+/** The hours table's Level XP a head an hour at Level L: the XP to the next Level over the hours that Level takes (danger.js hoursForLevel), less what a later
+    Level keeps of a kill (lateXpOf). */
 export async function tableRate(root, L) {
-  const { hoursForLevel } = await imp(root, 'src/core/hunt/danger.js');
+  const { hoursForLevel, lateXpOf = () => 1 } = await imp(root, 'src/core/hunt/danger.js');
   const XP = await imp(root, 'src/core/xp.js');
-  return (XP.charXpForLevel(L + 1) - XP.charXpForLevel(L)) / hoursForLevel(L);
+  return ((XP.charXpForLevel(L + 1) - XP.charXpForLevel(L)) / hoursForLevel(L)) * lateXpOf(L);
 }
 
 /** The step a company holds before (the ground's reference step) less the game's start margin. */

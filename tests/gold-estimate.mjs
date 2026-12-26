@@ -105,7 +105,7 @@ const ARMS = {
     if (!e || e.open !== floor || e.pay !== Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4) || e.xp !== wantXp || e.gold !== wantGold) out.push('the window is sent ' + JSON.stringify(e) + ', want ' + JSON.stringify({ open: floor, pay: Math.trunc((p[1] + p[3] + p[4] + p[6]) / 4), xp: wantXp, gold: wantGold }));
     /* THE CLIMB (2026-12-22): the hour is walked minute by minute here, each at the rate of the Level the hero has reached; a company told its first
        Level's rate all hour was promised 100,000 where 63,000 was paid. An hour that ends inside its Level is that one rate */
-    const rate = (L) => (X.XP.charXpForLevel(L + 1) - X.XP.charXpForLevel(L)) / X.DG.hoursForLevel(L);
+    const rate = (L) => (X.XP.charXpForLevel(L + 1) - X.XP.charXpForLevel(L)) / X.DG.hoursForLevel(L) * X.DG.lateXpOf(L);
     const walk = (xp, pm) => { let at = xp; for (let i = 0; i < 36000; i++) at += (rate(X.XP.charLevelFromXp(Math.floor(at))) * pm) / 36e6; return at - xp; };
     for (const [L, pm] of [[5, 710], [6, 720], [8, 830], [10, 1020], [20, 900], [60, 1000]]) {
       const from = X.XP.charXpForLevel(L), got = X.GE.levelXpIn(from, pm), want = walk(from, pm);

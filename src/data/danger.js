@@ -133,6 +133,13 @@ export const DANGER = Object.freeze({
 // monsters stay equal to each other. Set on both or neither (tools/gen-danger.mjs); no pair, every kill pays the share as before.
 export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, openGap: 120, friendPay: 0.05, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });
 
+/* THE LATER LEVELS TAKE A LITTLE LONGER (Tyler, 2026-12-26: "it just seems like leveling will be too fast"). From Level `from` a hunting ground's
+   kill pays a little less Level XP with every Level, down to `xpPm` / 1000 of it at Level `to` and past it. It eases in, so no Level is a wall. Only Level XP:
+   gold, loot, skill XP, supplies and what the monsters do are untouched, and it reads the hero's own Level, so no ground is a worse hunt than another.
+   MEASURED (three real parties raised to Levels 50 to 100, Bold, Depth 25): the December 26 release took 4 to 16% off the hours a Level took on v0.3.50, and
+   this puts them back. */
+export const LATE = Object.freeze({ from: 50, to: 100, xpPm: 840 });
+
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
 // A hero's GEAR PART is the gear table's (src/data/gear-steps.js, lane/g-gear-steps): each worn piece adds its item Level x its slot's
 // weight (GEAR_STEPS.slotPm, summing to 1000; a two-handed weapon carries GEAR_STEPS.twoHand's), so a whole kit at item Level X is X. The

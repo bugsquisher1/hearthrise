@@ -719,7 +719,7 @@
    "hr_cache_draw(p_user uuid, p_slot integer, p_item text)",
    "hr_cache_enter(p_verb text, p_user uuid, p_slot integer, p_idem uuid, p_key text)",
    "hr_cache_open(p_slot integer, p_item text, p_fee bigint, p_idem uuid)",
-   "hr_cache_open_best(p_slot integer, p_item text, p_fee bigint, p_idem uuid)",
+   "hr_cache_open_best(p_slot integer, p_item text, p_fee bigint, p_most integer, p_idem uuid)",
    "hr_cache_open_many(p_slot integer, p_item text, p_fee bigint, p_idem uuid)",
    "hr_cache_pick(p_slot integer, p_offer uuid, p_n integer, p_idem uuid)",
    "hr_cache_piece(p_user uuid, p_slot integer, p_item text, p_offer jsonb, p_instance uuid, p_unit integer)",

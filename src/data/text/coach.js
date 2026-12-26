@@ -71,7 +71,7 @@ export const COACH_TEXT = Object.freeze({
   pg_roads_t: 'Talent Trees',
   pg_roads: 'Each weapon has three Talent Trees. Each Tree makes a hero better at one way of fighting.',
   pg_health_t: 'Health',
-  pg_health: 'A hero that runs low on Health with no way to heal ends the hunt early.',
+  pg_health: 'A hero that runs low on health with no way to heal ends the hunt early.',
   pg_food_t: 'Food',
   pg_food: 'Food restores Health during a fight. Set it up once, and the hero eats automatically.',
   pg_abilities_t: 'The Action Bar',

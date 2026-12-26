@@ -18,7 +18,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, element as li } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
-import { itemName, itemIconHtml } from '../widgets/bits.js';
+import { itemName, itemIconHtml, signHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
 import { isBigFind } from '../piece-words.js';
@@ -431,7 +431,7 @@ function patchTown(root, ctx, sc, town) {
       cls(el, 'is-done', s.done);
       const ico = el.querySelector('.hsum-ico');
       const want = s.done ? 'done' : s.icon ? 'item:' + s.icon : s.glyph || 'shield';
-      if (ico.getAttribute('data-ico') !== want) { ico.setAttribute('data-ico', want); ico.innerHTML = s.done ? glyphSvg(ctx.glyphs, 'uiCheck') : s.icon ? itemIconHtml(ctx.glyphs, s.icon) : glyphSvg(ctx.glyphs, s.glyph || 'uiShield'); }
+      if (ico.getAttribute('data-ico') !== want) { ico.setAttribute('data-ico', want); ico.innerHTML = s.done ? glyphSvg(ctx.glyphs, 'uiCheck') : s.icon ? itemIconHtml(ctx.glyphs, s.icon) : signHtml(ctx.glyphs, s.glyph || 'uiShield'); }
       text(el.querySelector('b'), s.title);
       text(el.querySelector('small'), s.words); attr(el, 'title', s.tip || null);   // a step's explanation is its hover (Bless: what one does)
       const btn = el.querySelector('button');

@@ -2,8 +2,8 @@
 // parity PC-02..16). A solo hunt is a party of one: every case here runs the same code a party does.
 // Run by run-all.mjs.
 import { suite, H, E, inst2, sc2, run, world, partyWorld, PARTY_GROUND, groundRow } from './fixtures/h2.js';
-import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
 import { member, T0 } from './fixtures/h1.js';
 
 const P = 'src/core/hunt/pull-cycle.js';
@@ -418,16 +418,20 @@ const cases = {
     if (at[7] !== 0) return 'at 7 (a gap in the ring) the leader pulled ' + at[7] + ' tile(s) from the pull tile, want 0 (walked in)';
     return waited[7] === 0 ? null : 'at 7 the leader walked into a monster on his way in and stood ' + waited[7] + ' ms blocked (the zigzag\'s side-step), want never';
   },
-  /* A GROUND REBUILT UNDER A RUNNING HUNT (combat-sim.js; the Mill Cellar went from two packs to five rooms, 2026-12-25): a hunt saved with the old
-     packs starts over on the new ones and is paid on; it used to throw at the walk to a pack it never had, so the hunt could never be settled again. */
+  /* A GROUND REBUILT UNDER A RUNNING HUNT (combat-sim.js): a hunt saved on another number of packs (more, as when the five-room Mill Cellar's engine is put
+     back, or fewer) starts over on the ground's own and is paid on; it used to throw at the walk to a pack that is gone, so the hunt could never be settled. */
   'rebuilt-ground-starts-over': async (M) => {
-    const { ground, grid } = (await import(pathToFileURL(join(M.root, 'src/core/hunt-ground.js')).href)).huntGroundOf('mill_cellar'), m = member(M, 'a', { unitId: 1, hp: 200, maxHp: 200 });
-    const world = M.spawn.newHuntWorld(ground, grid, [Object.assign({ role: m.hero.role, maxHp: 200, maxMana: 60 }, m.snapshot())]);
-    world.packs = world.packs.slice(0, 2); world.units = world.units.filter((u) => u.side === 'hero');
-    let r = null;
-    try { r = M.cs.simulateHuntInstance({ world, nextSwingAtMs: T0, members: [m] }, { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('rebuilt', d, i), monsters: M.MONSTERS, ground, grid, toMs: T0 + 120000 }); } catch (e) { return 'the saved hunt stopped for good: ' + e.message; }
-    if (r.world.packs.length !== ground.pockets.length) return 'the world stands on ' + r.world.packs.length + ' packs of the ground\'s ' + ground.pockets.length;
-    return m.state.stats.kills > 0 ? null : 'two minutes on, the hunt that started over killed nothing';
+    const { ground, grid } = (await import(pathToFileURL(join(M.root, 'src/core/hunt-ground.js')).href)).huntGroundOf('mill_cellar'), n = ground.pockets.length;
+    for (const saved of [n + 3, 1]) {
+      const m = member(M, 'a', { unitId: 1, hp: 200, maxHp: 200 });
+      const world = M.spawn.newHuntWorld(ground, grid, [Object.assign({ role: m.hero.role, maxHp: 200, maxMana: 60 }, m.snapshot())]);
+      world.packs = Array.from({ length: saved }, (_, i) => ({ ...world.packs[i % n] })); world.routeIdx = saved - 1; world.units = world.units.filter((u) => u.side === 'hero');
+      let r = null;
+      try { r = M.cs.simulateHuntInstance({ world, nextSwingAtMs: T0, members: [m] }, { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('rebuilt', d, i), monsters: M.MONSTERS, ground, grid, toMs: T0 + 120000 }); } catch (e) { return 'a hunt saved on ' + saved + ' packs stopped for good: ' + e.message; }
+      if (r.world.packs.length !== n) return 'a hunt saved on ' + saved + ' packs stands on ' + r.world.packs.length + ' of the ground\'s ' + n;
+      if (!(m.state.stats.kills > 0)) return 'two minutes on, the hunt saved on ' + saved + ' packs killed nothing';
+    }
+    return null;
   },
   /* THE WAY ROUND IS NEVER A WALK ROUND THE MAP (movement.js wayRound): two rats of the pack stand in the door between the rooms, the
      only other way the corridor loop, 14 steps longer. The leader walks the plain way to the door and pulls there (walled); he never

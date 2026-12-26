@@ -76,6 +76,7 @@
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
 //   SC-43 A SHIELD THAT IS UP SHOWS ON EVERY HERO: its wards circle each one who holds a shield now, a party mate as well as the viewed one
+//   SC-44 A BOSS KEEPS ITS FACE IN THE FIGHT AND NEVER HIDES A HERO: a foe up and beside a boss's wide body is met side on, the boss drawn clear of him
 //   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
@@ -117,6 +118,7 @@
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -1114,6 +1116,23 @@ async function rules(M) {
       'an attack and what met it are said over its monster: ' + JSON.stringify([named.said, no.said, yes.said]));
   }
 
+  { // SC-16d: A BOSS'S INTERRUPTS ARE SAID OVER IT (monster-spells.js, two in a row): Interrupted as one ends, Can't Be Interrupted for as long as a
+    // firm wind-up lasts; an ordinary monster's end says nothing.
+    const said = async (boss) => {
+      const clock = { t: C0 }, e = envelope(7, S0), sp = (id, atMs, o) => ({ id, type: 'spell', atMs, u: 103, t: 1, spell: 'tail_lash', shape: 'ring', x: 15, y: 7, dx: 0, dy: 0, r: 1, len: 0, ms: 1600, ...o });
+      if (!boss) Object.assign(e.hunt.pose.units.find((u) => u.u === 103), { kind: 'rat', boss: false });
+      e.hunt_events.push(sp('k:i1', S0 + 200), { id: 'k:i2', type: 'spell_end', atMs: S0 + 600, u: 103, spell: 'tail_lash', why: 'interrupted' },
+        sp('k:i3', S0 + 1900, { firm: true }), { id: 'k:i4', type: 'spell_end', atMs: S0 + 3500, u: 103, spell: 'tail_lash', why: 'landed' });
+      const cs = session(M, clock, [e]);
+      await cs.load();
+      const v = viewer(M, cs);
+      return [300, 800, 2000, 3300, 3700].map((ms) => v.at(at(S0 + ms)).floats.map((x) => x.text).filter((x) => /nterrupted/.test(x)).join());
+    };
+    const boss = await said(true), rat = await said(false);
+    ok('SC-16', JSON.stringify(boss) === JSON.stringify(['', 'Interrupted', "Can't Be Interrupted", "Can't Be Interrupted", '']) && !/^Interrupted/.test(rat.join('')),
+      "a boss's interrupts are said over it, an ordinary monster's are not: " + JSON.stringify([boss, rat]));
+  }
+
   { // SC-16c: A HARD SHELL SHOWS (src/hunt-view/shells.js): the bubble stands on the monster from its Thick Skin to the break, on it alone,
     // and a shell whose end never arrives stops by its own length.
     const clock = { t: C0 }, e = envelope(7, S0);
@@ -1129,6 +1148,24 @@ async function rules(M) {
     const shows = (now) => M.SH.shellsAt(lone, [{ unit: 5, id: 'x', x: 1, y: 1 }], now, () => 1).length;
     ok('SC-16', shows(6900) === 1 && shows(7100) === 0 && M.SH.shellsAt(lone, [{ unit: 5, id: 'x', x: 1, y: 1, under: true }], 2000, () => 1).length === 0,
       'a shell with no end seen stops by its own length, and a corpse wears none');
+  }
+
+  { // SC-44 A BOSS KEEPS ITS FACE IN THE FIGHT AND NEVER HIDES A HERO (scene-pose.js sideOn, stand-aside.js A4): the Rat King fighting a hero up and to
+    // his left, right or straight above stands side on to him, drawn far enough aside that the hero is in sight; a rat in the same place turns north-west on
+    // its own tile; between two heroes the King keeps his tile
+    const drawn = async (kind, x, y, mate) => {
+      const body = envelope(7, S0), foe = { u: 109, side: 'monster', kind, x: 14, y: 10, hp: 900, hp_max: 900 }, two = mate || [4, 4];
+      body.hunt.pose.units = body.hunt.pose.units.filter((q) => q.side !== 'monster').map((q) => (q.u === 1 ? Object.assign({}, q, { x, y }) : q.u === 2 ? Object.assign({}, q, { x: two[0], y: two[1] }) : q)).concat([foe]);
+      body.hunt_track = [{ u: 1, x, y, atMs: S0 - 1000 }, { u: 2, x: two[0], y: two[1], atMs: S0 - 1000 }, { u: 109, x: 14, y: 10, atMs: S0 - 1000 }];
+      body.hunt_events = [{ id: 'f:1', type: 'dmg', atMs: S0 + 1000, u: 109, t: 1, amount: 4, ability: 'basic', element: null }];
+      const cs = session(M, { t: C0 }, [body]);
+      await cs.load();
+      const v = viewer(M, cs), seen = new Set();
+      for (let s = S0 + 100; s < S0 + 2000; s += 50) { const d = unitOf(v.at(at(s)), 109); if (d) seen.add((d.diag || d.dir) + ' ' + Math.round(d.x * 10) / 10); }
+      return Array.from(seen).join();
+    };
+    const got = [await drawn('rat_king', 13, 9), await drawn('rat_king', 15, 9), await drawn('rat_king', 14, 9), await drawn('rat_king', 13, 9, [15, 10]), await drawn('rat', 13, 9)];
+    ok('SC-44', JSON.stringify(got) === '["w 14.6","e 13.4","w 15","w 14","nw 14"]', 'the Rat King must stand side on and clear of a hero up and left, up and right and straight above, on his tile between two, and a rat as before: ' + JSON.stringify(got));
   }
 
   { // SC-43: a shield's wards stand on every hero that holds one, for as long as it holds, never on the viewed hero alone
@@ -1453,7 +1490,7 @@ const MUTANTS = [
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
   ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!walks', 'const act = swing && !p.moving && (!walks'],
-  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;', 'const ox = stood ? stood.x : p.x, oy = stood ? stood.y : p.y;'],
+  ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) + (p.shift || 0) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;', 'const ox = stood ? stood.x : p.x, oy = stood ? stood.y : p.y;'],
   ['a walking hero slides through its whole swing (SC-42)', 'src/hunt-view/scene.js', 'const swing = hook.onTheMove(act, now) ? ', 'const swing = act ? '],
   ['a one-shot turns with a foe that walks (SC-35)', 'src/hunt-view/scene.js', 'look = held === null ? now : held;', 'look = now;'],
   ['a swing turns with its own next step (SC-35)', 'src/hunt-view/scene.js', 'const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);', 'const stood = p.moving ? p : null;'],
@@ -1516,12 +1553,17 @@ const MUTANTS = [
   ['a monster wears the hero\'s spark (SC-14)', 'src/hunt-view/scene.js', 'isHero(ev.t) ? GLANCE_FX.hero : GLANCE_FX.monster', 'GLANCE_FX.hero'],
   ['a barrier floats a 0 (SC-14)', 'src/hunt-view/scene.js', 'if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(', 'num('],
   ['the spark names art the atlas lacks (SC-5)', 'src/data/hunt-vfx.js', "hero: 'fx_glance_spark'", "hero: 'fx_glance_sparks'"],
-  ['a spell draws no mark (SC-16)', 'src/hunt-view/scene.js', "      case 'spell': marks.open(ev, start, read.huntId); windSeen", "      case 'spell': windSeen"],
+  ['a spell draws no mark (SC-16)', 'src/hunt-view/scene.js', "      case 'spell': marks.open(ev, start, read.huntId); if", "      case 'spell': if"],
   ['a hard shell shows nothing (SC-16)', 'src/hunt-view/scene.js', "shields.concat(shellsAt(shells, units, now, alphaOf))", 'shields'],
   ['a broken shell stays on the monster (SC-16)', 'src/hunt-view/shells.js', "  if (held) shells.set(ev.t, [held[0], Math.min(held[1], start)]);\n", ''],
   ['a hiding monster is drawn whole (SC-16)', 'src/hunt-view/scene.js', "    if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;\n", ''],
   ['nothing says a Counter met the attack (SC-16)', 'src/hunt-view/scene.js', "      case 'counter': addFloat(", "      case 'countered': addFloat("],
-  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "case 'spell_end': marks.close(ev.u); windSeen", "case 'spell_end': windSeen"],
+  ['a spell_end leaves its mark standing (SC-16)', 'src/hunt-view/scene.js', "      case 'spell_end': marks.close(ev.u); if", "      case 'spell_end': if"],
+  ['nothing says a boss was interrupted (SC-16)', 'src/hunt-view/scene.js', "if (ev.why === 'interrupted' && isBoss(ev.u)) say(", 'if (false) say('],
+  ['nothing says a boss can not be interrupted (SC-16)', 'src/hunt-view/scene.js', 'if (ev.firm === true) say(', 'if (false) say('],
+  ['a boss turns its back on a hero beside it (SC-44)', 'src/hunt-view/scene.js', '!walks && wide)', 'false)'],
+  ['a boss stands over the hero beside it (SC-44)', 'src/hunt-view/scene.js', 'upright, now, wide)', 'upright, now)'],
+  ['a boss between two heroes is drawn over one of them (SC-44)', 'src/hunt-view/stand-aside.js', 'if (side && s !== side) return 0;', ''],
   ['a mate under a barrier looks bare (SC-43)', 'src/hunt-view/scene.js', ".concat(units.filter((d) => isHero(d.unit))), (u) => (read.play", ", (u) => (read.play"],
   ['a fallen caster keeps its mark (SC-16)', 'src/hunt-view/scene.js', 'gone: (u) => dead.has(u) || serverDead(u)', 'gone: () => false'],
   ['a group spell marks nobody (SC-16)', 'src/hunt-view/spell-marks.js', 'if (m.group) for (const h of o.heroes)', 'if (m.group) for (const h of [])'],
@@ -1567,6 +1609,7 @@ const MUTANTS = [
   ['the canvas list drops the opacity (SC-17)', 'src/world/core/compose.js', "angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });", "angle: Number.isFinite(e.angle) ? e.angle : 0 });"],
 ];
 
+const BATCH = 40;
 async function main() {
   if (!process.argv.includes('--mutate')) {
     const fails = await rules(await load(ROOT));
@@ -1574,15 +1617,28 @@ async function main() {
     console.log(fails.length ? 'hunt-scene: ' + fails.length + ' rule(s) RED' : 'hunt-scene: no restart on a new envelope, each event once, inside the track, frame-rate independent, every event mapped, drawn from the shipped atlases, toggles kept');
     process.exit(fails.length ? 1 : 0);
   }
+  /* --only=<text>: just the mutants whose name holds that text */
+  const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice('--only='.length);
+  const all = MUTANTS.filter(([name]) => !only || name.includes(only));
+  /* A LOADED COPY IS NEVER FREED (an import stays for the life of the process), and one process over every copy ran out of memory (2026-12-25): each
+     BATCH of mutants is a process of its own (--from=N), its clean control first. The worst exit code of them stands. */
+  const from = process.argv.find((a) => a.startsWith('--from=')), first = from ? Number(from.slice('--from='.length)) : 0;
+  if (!from && all.length > BATCH) {
+    let worst = 0;
+    for (let i = 0; i < all.length; i += BATCH) {
+      const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--from=' + i], { stdio: 'inherit' });
+      worst = Math.max(worst, r.status === null ? 2 : r.status);
+    }
+    console.log('hunt-scene --mutate: ' + all.length + ' mutants in ' + Math.ceil(all.length / BATCH) + ' processes, ' + (worst ? 'exit ' + worst : 'every one caught'));
+    process.exit(worst);
+  }
+  const picked = all.slice(first, first + BATCH);
   const clean = await cleanControl(async () => rules(await load(ROOT)));
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (SC-n); a copy that cannot load, a run that throws, or a line with no rule id is HARNESS,
      never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: this loop scored ANY fail line as the catch). */
   const counts = { caught: 0, harness: 0, escaped: 0 };
-  /* --only=<text>: just the mutants whose name holds that text */
-  const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice('--only='.length);
-  const picked = MUTANTS.filter(([name]) => !only || name.includes(only));
   for (const [name, file, from, to] of picked) {
     const tmp = mkdtempSync(join(tmpdir(), 'hr-huntscene-'));
     try {

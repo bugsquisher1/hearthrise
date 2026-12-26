@@ -562,7 +562,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (o.plate) { const hd = head(d); plates.push({ text: o.plate.text, kind: o.plate.kind, x: hd.cx, y: hd.top, alpha: 1, id: o.id, ref: o.ref || null }); }
   }
   /* A unit: { id, x, y, anim, dir, diag, age (ms into the clip) | frame (the clip frame itself, a
-     walk chosen by distance), alpha, grey (0..1 toward its corpse tone), recoil ([dx, dy] art px), under (drawn
+     walk chosen by distance), alpha, grey (0..1 toward its corpse tone), recoil ([dx, dy] art px), hop (art px off the ground in a leap, name and bar with it), under (drawn
      beneath the standing: a corpse), plate:{text,title?,kind,alpha?,yields? (gives way in a crowd: core/plates.js)}, bar, barKind, mana, badge, target, dye, pour, glow (a weapon glow tier), ride (riding.js rideOf: a mount under it, drawn on a town map only) }.
      dir is the cardinal; diag the diagonal of a diagonal step, drawn when the clip has it (core/facing.js). */
   function unit(u, isHero) {
@@ -576,8 +576,8 @@ export function composeFrame(map, book, state, view, tables, T) {
     const on = ride ? { anim: 'walk', dir: book.facing(ride.id, 'walk', u.dir || 's', u.diag), kind: 'unit', alpha: u.alpha, ref: u.ref } : null;
     const seat = ride ? seatOf(ride, book.sprite(ride.id).seats[on.dir]) : null;
     if (ride) place(ride.id, u.x, u.y, Object.assign({ i: seat.i }, on));
-    const d = place(u.id, u.x, u.y, { anim, dir, i, kind: 'unit', alpha: u.alpha, ref: u.ref, bias: u.under ? -UNDER : 0, shadow: u.under || ride ? false : undefined,
-      dx: seat ? seat.x : 0, lift: seat ? -seat.y : 0 });
+    const d = place(u.id, u.x, u.y, { anim, dir, i, kind: 'unit', alpha: u.alpha, ref: u.ref, bias: u.under ? -UNDER : 0, shadow: u.under || ride || u.hop ? false : undefined,
+      dx: seat ? seat.x : 0, lift: seat ? -seat.y : u.hop || 0 });
     if (ride) {
       const feet = book.sprite(u.id).anchor[1];
       Object.assign(d, { cut: [feet - RIDER_CUT.up, RIDER_CUT.rows] });

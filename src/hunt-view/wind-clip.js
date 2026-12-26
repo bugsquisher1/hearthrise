@@ -23,7 +23,8 @@ export function windSeen(winds, ev, start) {
   if (w && w.end === null) winds.set(ev.u, { ...w, end: start, why: ev.why });
 }
 
-/** The frame unit `u` (drawn as sprite `id`, standing in facing `f`) shows of its wind-up at `now`, or null: { anim, frame, dir, diag }. */
+/** The frame unit `u` (drawn as sprite `id`, standing in facing `f`) shows of its wind-up at `now`, or null: { anim, frame, dir, diag }.
+ * @returns {{ anim: string, frame: number, dir?: string, diag?: string, recoil?: number[] } | null} */
 export function windAt(winds, book, u, id, now, f) {
   const w = winds.get(u), anims = w && now >= w.start ? (book.sprite(id) || {}).anims || {} : null;
   if (!w || !anims || !anims[WIND.windup]) return null;

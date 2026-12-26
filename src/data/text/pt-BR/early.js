@@ -196,7 +196,7 @@ export const EARLY = {
   gs_close_tally: 'Feche a janela Contagem para continuar.',
   gs_close_work: 'Feche Trabalho para continuar. O trabalho segue sozinho.',
   gs_talents: 'Abra Talentos para gastar os primeiros pontos.',
-  gs_auto: 'Escolha uma Árvore de Talentos e pressione Seguir Árvore de Talentos. Novos pontos são gastos sozinhos.',
+  gs_auto: 'Escolha uma Árvore de Talentos e pressione Seguir Árvore de Talentos. Novos pontos são gastos automaticamente.',
   gs_tasks: 'Abra Tarefas e pressione Quadro de Tarefas.',
   gs_tank: 'Desafio força os inimigos próximos a atacar {name} em vez do resto do grupo. Pressione {name} na lista do Grupo para ver na Barra de Ação.',
   gs_bars: 'Pressione {name} na lista do Grupo para ajustar a Barra de Ação e as Regras de Combate.',

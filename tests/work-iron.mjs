@@ -742,7 +742,7 @@ async function checks(overrides, shots, opts) {
       await shot(page, 'work-iron-warnings-' + viewport.width + 'x' + viewport.height + (lang ? '-' + lang : ''));
       if (bad.length) fails.push('WK-19 the order' + at + ': ' + bad.slice(0, 4).join(' | '));
       /* one new kind, no slot free, one kept for a listing: it may be the cooked shrimp's, so Start stays on */
-      if (!r.bought || !r.why || !r.start || (!lang && (r.bought !== 'Extra Job Time2h for 1,200 gp' || r.why !== 'Storage Slots: 1 needed, 0 free' || !/6,200 gp/.test(r.tip)))) fails.push('WK-19 the order' + at + ' reads ' + JSON.stringify(r));
+      if (!r.bought || !r.why || !r.start || (!lang && (r.bought !== 'Extra Work Time2h for 1,200 gp' || r.why !== 'Storage Slots: 1 needed, 0 free' || !/6,200 gp/.test(r.tip)))) fails.push('WK-19 the order' + at + ' reads ' + JSON.stringify(r));
       if (!lang && viewport.height === 768) {
         await click(page, '[data-hs-act="wamt"][data-n="100"]', 400);
         const small = await facts();

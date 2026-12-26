@@ -66,7 +66,7 @@ let tips = 0;
 /* The last pointer was a finger: the browser then names whatever comes under the old touch as hovered (Play closed Create Hero, and "Distance" stood over the
    tutorial's Next for the whole first hunt, played on a phone 2026-12-25). A finger opens a tooltip by holding. */
 let finger = false;
-if (typeof document !== 'undefined' && document.addEventListener) for (const on of ['pointerdown', 'pointermove']) document.addEventListener(on, (e) => { finger = e.pointerType === 'touch'; }, { capture: true, passive: true });
+if (typeof document !== 'undefined' && document.addEventListener) for (const on of ['pointerdown', 'pointermove']) document.addEventListener(on, (e) => { finger = (/** @type {PointerEvent} */ (e)).pointerType === 'touch'; }, { capture: true, passive: true });
 
 /** Draw (or redraw) the tooltip over control `c`. */
 function show(el, ctx, c) {

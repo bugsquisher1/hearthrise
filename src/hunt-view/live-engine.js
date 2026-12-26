@@ -93,7 +93,7 @@ function castsOf(world, atMs) {
     const from = atMs - (c.ms - c.left);
     /* (a mend names the packmate it lands on: monster-spells.js begin) */
     out.push({ id: 'cast.' + u.id + '.' + from, type: 'spell', atMs: from, u: u.id, t: isInt(c.t) ? c.t : isInt(u.target) ? u.target : u.id, spell: c.s,
-      shape: c.kind, x: c.x, y: c.y, dx: c.dx || 0, dy: c.dy || 0, r: c.r || 0, len: c.len || 0, ms: c.ms, ...(c.hide === true ? { hide: true } : {}) });
+      shape: c.kind, x: c.x, y: c.y, dx: c.dx || 0, dy: c.dy || 0, r: c.r || 0, len: c.len || 0, ms: c.ms, ...(c.hide === true ? { hide: true } : {}), ...(c.firm === true ? { firm: true } : {}) });
   }
   return out;
 }
@@ -116,7 +116,7 @@ export function timeSteps(steps, speedOf, memo) {
     if (m.x === s.x && m.y === s.y) continue;   // an anchor on the tile it is rolling to or holds
     const budget = Math.floor((Number(speedOf(s.u)) * sub) / 1000);   // movement.js stepUnit's budget
     const adjacent = Math.max(Math.abs(s.x - m.x), Math.abs(s.y - m.y)) === 1;
-    if (!adjacent || s.pull || !(budget > 0)) { memo.set(s.u, { x: s.x, y: s.y, end: s.atMs + (s.pull ? s.dur : 0), first: null }); continue; }
+    if (!adjacent || s.pull || !(budget > 0)) { memo.set(s.u, { x: s.x, y: s.y, end: s.atMs + (s.pull ? s.dur + (s.wait || 0) : 0), first: null }); continue; }
     const start = Number.isFinite(m.end) && m.end >= s.atMs && m.end < s.atMs + sub ? m.end : s.atMs;
     const end = start + (stepCost(m.x, m.y, s.x, s.y) * sub) / budget;
     const at = Math.min(Math.round(start), s.atMs + sub - 1);   // never the next sub-step's instant: a pull there would be dropped for it (timeline.js T2)
@@ -436,7 +436,8 @@ export function createLiveEngine(o) {
      */
     spellWait(kind, spell) {
       const u = st && st.world && !st.ended ? st.world.units.find((x) => x.side === 'mon' && x.alive && x.kind === kind) : null;
-      if (!u || !u.spellCds) return null;
+      /* (a hurt boss with no target keeps its interrupt count alone: monster-spells.js outWaits, no wait to read) */
+      if (!u || !u.spellCds || !(u.cast || isInt(u.target))) return null;
       return { leftMs: Math.max(0, Number(u.spellCds[spell]) || 0), casting: u.cast && u.cast.s === spell ? Math.max(0, u.cast.left) : null, atMs: st.next };
     },
     /** The lesson this prediction's heroes wait at a door for (pull-cycle.js lessonDoor), or null. Display only. */

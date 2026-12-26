@@ -195,7 +195,7 @@ export const EARLY = {
   gs_close_tally: 'Zamknij Zlecenia Tamsin, aby przejść dalej.',
   gs_close_work: 'Zamknij okno Praca, aby kontynuować. Bohater będzie pracować dalej.',
   gs_talents: 'Otwórz Talenty, aby wydać pierwsze punkty.',
-  gs_auto: 'Wybierz drzewko talentów i kliknij Podążaj tym drzewkiem talentów. Nowe punkty wydadzą się automatycznie.',
+  gs_auto: 'Wybierz drzewko talentów i kliknij Rozwijaj to drzewko talentów. Nowe punkty będą wydawane automatycznie.',
   gs_tasks: 'Otwórz Zadania i kliknij Tablicę zleceń.',
   gs_tank: 'Wyzwanie zmusza pobliskich wrogów do atakowania bohatera {name} zamiast reszty drużyny. Kliknij kartę tego bohatera na liście drużyny, aby zobaczyć Wyzwanie na pasku akcji.',
   gs_bars: 'Kliknij bohatera {name} na liście drużyny, aby ustawić jego pasek akcji i Zasady walki.',

@@ -1,0 +1,57 @@
+{
+ "description": "one real physical object for a dark fantasy game, 32 px pixel art, big simple readable shape filling the icon, two strong colors, one large feature, highlights on the upper left, deep shadows on the lower right, continuous dark outline, no glow, no floating bits, no face unless named, transparent background, nothing else in the frame",
+ "groups": {
+  "effects": {
+   "styles": [
+    "refs/tomato.png",
+    "refs/dawnbound_amulet.png",
+    "refs/kobold_idol.png",
+    "refs/big_bones.png"
+   ],
+   "items": {
+    "fx_bleed": "three claw cuts in torn pale skin with thick red blood running down",
+    "fx_sickness": "a green swollen stomach shaped flask of bile with a cork, thick sickly green slime dripping over its side",
+    "fx_poison": "a coiled green viper with its mouth open and one drop of venom on its fang",
+    "fx_burning": "a hand wrapped in bright orange fire, red palm, yellow flame tips",
+    "fx_chill": "a boot frozen inside a big pale blue block of ice",
+    "fx_armor_break": "a steel breastplate split in two by a wide jagged crack down the middle",
+    "fx_weakened": "a steel sword blade bent and snapped in half, the broken tip hanging down",
+    "fx_silenced": "a mouth sewn shut with thick black thread stitches, red lips, pale skin",
+    "fx_stunned": "a dented steel helmet tilted to one side with a big round dent in its top",
+    "fx_curse": "a black iron coin with a purple eye carved in it, hung on a broken chain",
+    "fx_fever": "a dead gray rat hanging by its tail, red eyes, wet fur",
+    "fx_choking": "an iron collar closed tight around a thick rope knot",
+    "fx_shield": "a round blue glass shield with a wide gold rim, one white highlight",
+    "fx_healing": "a red heart shaped fruit with a green leaf bandage wrapped around it",
+    "fx_stronger": "a clenched fist in a gold gauntlet raised straight up",
+    "fx_slow": "a boot stuck in a thick brown puddle of tar, tar strings on the heel"
+   }
+  },
+  "signs": {
+   "styles": [
+    "refs/kobold_idol.png",
+    "refs/iron_ore.png",
+    "refs/dawn_helm.png",
+    "refs/the_wood_book.png"
+   ],
+   "items": {
+    "sign_trophy": "a boss trophy, a horned beast skull mounted on a dark wooden shield plaque",
+    "sign_banner": "a red cloth clan banner on a wooden pole with a gold trim and a gold sun",
+    "sign_hero": "a knight helmet with a red plume, seen from the front",
+    "sign_key": "a big old brass key with a round bow",
+    "sign_sprout": "a green sprout with two big leaves growing from a mound of brown soil",
+    "sign_hourglass": "a wooden hourglass with gold sand",
+    "sign_map": "an unrolled parchment map with a red cross and a dotted road",
+    "sign_house": "a small stone cottage with a red roof and a lit yellow window",
+    "sign_chest": "a closed wooden chest with iron bands and a brass lock",
+    "sign_bag": "a brown leather backpack with a flap and two brass buckles",
+    "sign_party": "three small wooden soldier figures standing side by side, red, blue and green tunics",
+    "sign_scroll": "a rolled parchment notice with a red wax seal",
+    "sign_tower": "a tall round gray stone tower with a lit window and a battlement top",
+    "sign_warn": "a brass warning bell with a wooden handle",
+    "sign_lock": "a big closed iron padlock with a brass face and a keyhole",
+    "sign_crown": "a gold crown with three points and one red gem, seen from the front"
+   }
+  }
+ }
+}

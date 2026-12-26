@@ -7,11 +7,20 @@
 
 export const PEOPLE_TEXT = Object.freeze({
   /* The First Flame's hero. A hero joins that side through her. */
-  holly: 'Holly',
+  hearth_hand: 'Ellie',
   /* The Last Ember's quartermaster. A hero joins that side through her. */
   venn: 'Quartermaster Venn',
-  /* Holly's teacher, the Keeper at the Great Hearth. Neutral. */
+  /* Ellie's teacher, the Keeper at the Great Hearth. Neutral. */
   rowe: 'Rowe',
   /* Venn's cart driver. */
   harry: 'Harry',
+
+  /* What the two say in town when pressed (src/data/world/town/folk.js), in turn. Their words only (@sentence: NPC talk is lore). They
+     stand there from a hero's first day: nothing of the road past Lord Krell, and nothing of either side. */
+  say_hearth_hand_1: 'I do all the work here.',
+  say_hearth_hand_2: '{harry}\'s on break again.',
+  say_hearth_hand_3: 'I ate {harry}\'s lunch.',
+  say_harry_1: 'I do all the work here.',
+  say_harry_2: 'Don\'t tell {hearth_hand} I\'m on break.',
+  say_harry_3: 'Someone ate my lunch.',
 });

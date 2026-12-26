@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { ABILITIES, abilitySkill, areaSpec, heals, landsBlow, partyOnly, shells, versionOf } from '../../../data/abilities.js';
+import { ABILITIES, abilitySkill, areaSpec, heals, landsBlow, learnedMove, partyOnly, shells, versionOf } from '../../../data/abilities.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { CONSUMABLE_RULES } from '../../../data/consumables.js';
 import { ITEMS } from '../../../data/items.js';
@@ -21,7 +21,7 @@ import { gold, whole, MINUS } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { abilitySub, hintHtml, saysHtml, statusRows } from '../../ability-says.js';
-import { weaponsFor } from '../../action-facts.js';
+import { treeNeed, weaponsFor } from '../../action-facts.js';
 import { storeChoices } from '../../bar-draft.js';
 import { castOf } from '../../cast-facts.js';
 import { runeTiers, withSupply } from '../../rune-supply.js';
@@ -66,6 +66,7 @@ function abilityRows(a, c, p) {
   return (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown', during(r.cdMs)) + row('ironhud.mana_cost', k.mana > 0 ? whole(k.mana) : t('ironhud.none'))
     + (fits ? '' : row('configure.weapon', weaponsFor(r), { tone: 'loss' }))
     + (short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock }), { tone: 'loss' }) : '')
+    + (r.tree ? row('configure.unlocked', treeNeed(r), learnedMove(r.id, c.trees) === r.id ? {} : { tone: 'loss' }) : '')
     + effectRows(k) + statusRows(r, k.version)
     + row('configure.targets', targetsOf(r))
     + (r.ammo > 0 ? row('ironhud.ammo_used', t('configure.per_cast', { n: r.ammo })) : '')

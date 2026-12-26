@@ -184,7 +184,7 @@ const cases = {
 
 const mutants = [
   { name: '[spell-roles] heroSetup stops reading the discipline lists', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt-spawn.js', '(id) => moveOf(discipline, id)', '(id) => id']] },
+    edits: [['src/core/hunt-spawn.js', '(id) => learnedMove(moveOf(discipline, id), steps)', '(id) => id']] },
   { name: '[weapon abilities] no rule counts the Counters', case: 'every-row-field-has-a-reader',
     edits: [['src/data/checks/abilities.js', '&& countersOf(d).filter((id) => !rows[id].pair).length !==', '&& 0 !==']] },
   { name: '[late abilities] a bar plays both of a pair (nothing asks pairOf)', case: 'every-row-field-has-a-reader',

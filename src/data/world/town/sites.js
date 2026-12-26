@@ -47,7 +47,12 @@ export const SCENERY = Object.freeze([
      EAST the charcoal sacks against the Hearth's end, the chopping block with its axe (the station's) and the bark chips it threw; the
      west's chips where the logs are carried to the fire */
   ['fuel_log', 111, 48], ['bucket', 111, 49],
+  /* WHERE THE WORKERS BRING THEIR GOODS (Tyler 2026-12-26, "put all of the 'locations' around the hearth"; town/trips.js `places`): the wood pile
+     is the west corner's own (with town/plants.js's stack), the ore pile lies off the ring's south-west (Tyler: "ore should maybe go into like a rock pile"), the cook fires off its south-east */
+  ['town_ore_pile', 110, 53],
   ['sack_pile', 123, 45], ['square_decal_chips_b', 113, 51],
+  /* Harry's firewood cart (town/folk.js wood_hauler), on the way in from the west */
+  ['tc_firewood_cart', 106, 43],
   /* THE HEARTH'S WING ENDS ON THE GROUND (hearth-wings-139, Tyler 2026-11-18: "hearthwings look fine"): the wings end in dressed stone
      caps that stand on the paving as built stone does, so the scree and the moss strand laid to take in the old ragged, ivied ends are
      gone; weeds still grow in the joints by each end (flat decals that block nothing, never one side's mirror): WEST under the log stack,
@@ -55,9 +60,9 @@ export const SCENERY = Object.freeze([
   ['square_decal_tuft_b', 111, 47], ['square_decal_tuft_a', 123, 44],
   /* the square's seats over the bench stands (stations.js square_benches, x123-128 on y56 and y59: the stands are the server's, so the
      seats move, never the stands): not two rows of three identical benches (lane/fix137-hearth-chest-art, the Coordinator's review), but a
-     sitting corner at uneven gaps (2026-12-25): curved benches, a flower barrel beside the back one and a hay bale beside the front one, the two
-     off each other's columns, and a curved bench on the ring's west side, open to the fire */
-  ['hearth_bench', 123, 55], ['barrel_planter', 127, 55], ['hay_bale', 124, 58], ['hearth_bench', 126, 58],
+     corner at uneven gaps: the cook fires behind the back row (2026-12-26: a spit, a cauldron, the crops' crate and town/plants.js's fish rack,
+     where a bench and a flower barrel stood), a hay bale and a curved bench by the front row, and a curved bench on the ring's west side */
+  ['havora_cook_spit', 123, 55], ['cabbage_crate', 125, 54], ['havora_cook_cauldron', 126, 55], ['hay_bale', 124, 58], ['hearth_bench', 126, 58],
   ['hearth_bench_side', 103, 56],
   ['square_decal_chips_a', 123, 48], ['square_decal_moss_a', 131, 59],
   ['square_decal_leaves_a', 110, 58], ['square_decal_tuft_a', 103, 59],

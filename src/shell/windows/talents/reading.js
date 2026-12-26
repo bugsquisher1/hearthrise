@@ -23,6 +23,7 @@ import { dec, joinWords } from '../../../data/lang.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { huntOpenIn } from '../../../session/roster-read.js';
 import { buildOf, talentsOf } from '../../../session/talent-sections.js';
+import { abilityName } from '../../widgets/bits.js';
 
 export const FULL = STEPS.length, VOW = FULL - 1;
 /** A plan may stand for any Level: the server judges a saved one at the last (1946 hr_talent_build_save). */
@@ -49,6 +50,10 @@ export const keepsBoth = (b, id, c) => b.both.includes(id + '.' + c);
 /** THE BIG MOVE of Road `r`: the Talent of its second pick that gives an ability a new form, or null. It is always the last of three. */
 const BIG = Object.freeze([...Object.keys(TWICE), 'leap', 'wave', 'pages']);
 export const bigOf = (r) => r.c2.find((o) => o.fx.some((e) => BIG.includes(e.k))) || null;
+/** The ability Road `id` teaches (abilities.js `tree`): a big move that comes with its eighth step, whichever Talent is picked there; or null. */
+export const skillOf = (id) => Object.values(ABILITIES).find((a) => a.tree === id && a.active) || null;
+/** The big move of Road `r` by its name, a Talent's or an ability's, or ''. */
+export const bigIn = (r) => { const o = bigOf(r), a = skillOf(r.id); return o ? o.n : a ? abilityName(a.id) : ''; };
 export const BIG_AT = STEPS.indexOf('c2');
 /** The big move of a weapon type that is no Talent: an ability of its own, or a Signature's. */
 export const BIG_ELSEWHERE = Object.freeze({ shield: Object.freeze({ ability: 'shield_throw' }), destruction: Object.freeze({ signature: 'bellowsmouth_wand' }) });
@@ -107,7 +112,7 @@ export const heldBack = (v, id) => { const deep = deepRoads(v.b); return !v.plan
     hero's own Hearth kept. For the planner: nothing is spent. */
 export function bigBuild(v, id) {
   const r = roadOf(id), b = autoSpend(cleanBuild({ weapon: r.weapon, follow: id, hearth: v.own.hearth }), Math.max(v.now, BIG_LEVEL));
-  return switched(b, id, 'c2', bigOf(r).id);
+  return bigOf(r) ? switched(b, id, 'c2', bigOf(r).id) : b;
 }
 /** The first Level with the points for a big move. */
 export const BIG_LEVEL = (() => { let L = 1; while (pointsAt(L).road <= BIG_AT) L++; return L; })();
